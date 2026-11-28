@@ -1,4 +1,4 @@
-// JS mirror of tokens.css for three.js materials and shaders, held to it by tests/unit/sameLists.test.ts (D-391).
+// JS mirror of tokens.css for what reads colours in code (the backdrop's paper, canvases), held to it by tests/unit/sameLists.test.ts (D-391).
 export const colors = {
   bg: '#000000',
   fgDim: '#8a8a8a',

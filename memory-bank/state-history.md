@@ -1666,3 +1666,8 @@ Offered, not asked for: a deck's column width, the document reader's window.
 ## Done (the mascot's sphere from @atem-lab/kit, D-441, 2026-11-28)
 - AgentOrb.tsx draws its sphere with the kit's agent parts (v0.5.0); its moods and the pomegranate unchanged.
 - Checked: twelve gallery states pixel for pixel before and after, full motion without errors, tsc, vitest 1281, every check, the build.
+
+## Done (the kit at v0.5.1 after a review, the dev server back, D-442, 2026-11-28)
+- A review of the kit, the site and this app found `npm run dev` empty since D-440 (StrictMode's second mount on a lost context); the kit v0.5.1 fixes it and the rest of what the review found; `src/three` → `src/backdrop`; stale three.js notes gone.
+- Checked: the dev server and the build in headless Chrome, tsc, vitest 1281, check:kit/repeats/gallery, the build; the kit's 32 checks on GPU and SwiftShader.
+

@@ -30,7 +30,7 @@ feature comes back as a piece, and check them with the user then.
 
 ## Stack, hosting, backend
 - All rights reserved (D-439): LICENSE grants no licence, package.json `UNLICENSED`; the same in every ATEM repo.
-- Static React SPA on GitHub Pages, deployed by Actions, at https://north-star.atem-lab.com/ (D-430; the repo in the `atem-lab` org, whose site repo `atem-lab.github.io` holds atem-lab.com, D-428, D-429: the name `atem` typed with a block cursor, a row a product, North Star's product page told by scrolling, the legal pages, D-433); three.js via @react-three/fiber for the backdrop (D-001, D-003).
+- Static React SPA on GitHub Pages, deployed by Actions, at https://north-star.atem-lab.com/ (D-430; the repo in the `atem-lab` org, whose site repo `atem-lab.github.io` holds atem-lab.com, D-428, D-429: the name `atem` typed with a block cursor, a row a product, North Star's product page told by scrolling, the legal pages, D-433); the backdrop from @atem-lab/kit in plain WebGL (D-440, replacing three.js via @react-three/fiber, D-001, D-003).
 - No app server: the browser talks to Firebase directly (Auth, Firestore, RTDB europe-west1); rules enforce security
   (D-002, D-014). The only server code: Cloud Functions (Blaze since 2026-11-23): the workspace key (D-079, D-427), atem-lab.com's waitlist (`joinWaitlist`, D-429; `tellWaitlist` emails the lab, D-431; confirmed by email, the contact form, deleting an account, the legal links: D-432), RTDB's copy of
   who may do what (D-426), cleanups (a deleted workspace's data and files, documents' files no summary points to, D-425).
@@ -107,7 +107,7 @@ feature comes back as a piece, and check them with the user then.
   native `<select>` (`src/ui/patterns/Select.tsx`) (D-093). `▸`/`▾` only open or fold something, never lead a row of actions (D-189).
 - Scroll bars (D-105, D-377): one look, thin and square (a 4 px `--fg-dim` thumb, 6 px cyan on hover, 8 px held), set only by the `--scroll-*` tokens and drawn only in global.css; `data-scrollbar='none'` for a row with no bar; check:kit refuses any other, the kit too (`scrollbar-width` on an element brings Chrome's system bar back).
 - Defaults always dark theme, full motion, background on, whatever the OS; changed only in Settings → display (D-063,
-  D-069), which also holds the interface's size, a slider 75–150 % (100 by default) for everything on the screen, the world keeping canvas px (D-417, replacing D-348's hud size); no background strength (D-385). Light theme via tokens under `[data-theme='light']` and `usePalette()` (three.js too;
+  D-069), which also holds the interface's size, a slider 75–150 % (100 by default) for everything on the screen, the world keeping canvas px (D-417, replacing D-348's hud size); no background strength (D-385). Light theme via tokens under `[data-theme='light']` and `usePalette()` (the backdrop too;
   `Palette` only what WebGL reads, D-321), bg `#f3f3f3` (D-342), its ground dark as dark's, what stands on it (a docked column, the HUD's tools on the rail) in dark's colours (D-421), no-flash script (D-069); the backdrop prints bolder, darker glyphs in light (D-342). Light's accents the strongest of each hue that reads no worse on white; its cards have their own `--type-*` colours (idea violet); a card's colour tints its panel head and rows there (`--panel-tint`, none in dark) (D-368).
 - Controls are empty and round, a lamp says what's on (D-384, docs/specs/controls.md, DESIGN.md §6; built 2026-11-15,
   replacing D-344's cells): nothing behind a button at rest, a round shade under the pointer or the keyboard; its kind
@@ -178,7 +178,7 @@ feature comes back as a piece, and check them with the user then.
 - Backdrop: flows by itself (no pointer) in generations every ~9 s (D-026, D-028); 30 fps on demand, one texel per cell
   (D-063); a cell is 9 device px, stars by a sine-free hash, light ink near-black (D-172); full on the landing, the workspaces page and an empty canvas, 0.5 with one piece, gone from two, fading 1.2 s between, its canvas unmounted at 0 so it costs nothing (D-385).
 - The backdrop's waves are in colour (D-386): a wave's hue follows the flow's folds along one ribbon of the accents (cyan → blue → magenta → yellow → cyan), about one wave in three white; colour in rgb and the glyph's weight in alpha, so a dark hue prints as heavy a glyph; light and dark each have their own strength (`INK`) to read alike. It starts as the flow: no welcome intro, no night sky on the light landing.
-- The field's math (`FIELD_GLSL`, `flow(p)`) and the glyph ramp come from `@atem-lab/kit` at a tag, shared with atem-lab.com; change them there, then bump the tag here (D-438); the backdrop and the curtain are the kit's (v0.5.0) given the app's clock, theme and level; no three.js (D-439, D-440); the mascot's sphere is the kit's agent, its moods this app's (D-441).
+- The field's math (`FIELD_GLSL`, `flow(p)`) and the glyph ramp come from `@atem-lab/kit` at a tag, shared with atem-lab.com; change them there, then bump the tag here (D-438); the backdrop and the curtain are the kit's (v0.5.1, D-442: a canvas may take a new one after `stop()`, as StrictMode does) given the app's clock, theme and level, in `src/backdrop/`; no three.js (D-440); the mascot's sphere is the kit's agent, its moods this app's (D-441).
 - Landing (D-340): the backdrop on the whole screen (no scrim), the name in JetBrains Mono, no HUD, sign-in a `Button` `md`.
 - Motion `full | reduced | system` (default full), read through `useMotion().reduced`; background on/off (D-030, D-063).
 
@@ -207,7 +207,7 @@ feature comes back as a piece, and check them with the user then.
 - A write draws what it changed (D-287): unchanged docs and cards keep their objects; `useWs()` redraws a component only
   when a field it read changes (`useWsNow()` for handlers); cards, table rows, matrix heads and kanban tasks are memoised
   on what they show, their handlers through a ref, a piece's frame too (D-288). The workspace's code is its own chunk
-  (fetched ahead, one reload after a deploy); three.js, Firebase and React are files of their own that keep their names
+  (fetched ahead, one reload after a deploy); Firebase and React are files of their own that keep their names
   across deploys (D-288).
 - Piece names (D-223, D-365, D-379): in the top edge of every piece, 14 px close to 18 px far on screen, `--fg` caps weight 500,
   after the kind's tab, a solid cell in its colour with a drawn icon and word (`▦ PLANE 01 PAZAR`), under 50 % zoom only the icon (D-370); `…` first, then the

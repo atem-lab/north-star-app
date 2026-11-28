@@ -249,7 +249,7 @@ Line numbers are from that day. *Checked* = the drift was looked at again by han
 Where the repeats are now: not in what is drawn (the kit holds), but in behaviour, between layers, and in the folders
 the checks skip. About 1,500–2,000 lines could go; what matters more is that several copies no longer agree.
 
-**Not read, so unknown, not clean:** `src/three`, threads (Threads.tsx, ThreadInbox.tsx), most of CardPanel.tsx and
+**Not read, so unknown, not clean:** `src/backdrop`, threads (Threads.tsx, ThreadInbox.tsx), most of CardPanel.tsx and
 CanvasView.tsx, Agent.module.css (1,112 lines), presence, `database.rules.json`, most gallery and scene files (seen
 only by grep).
 
@@ -413,7 +413,7 @@ merges (R1.5–R1.7, the demo) and R3.
 - **R4.1–R4.4, the checks (2026-11-17, D-391).**
   - R4.1: `check:kit` gained `code` rules, looking in .ts too and inside src/ui: `windowKeys` (a key, pointer, mouse,
     wheel or click listener on `window`/`document` outside ui/foundation), `rafLoop` (a function handed back to
-    `requestAnimationFrame`, outside ui/foundation and src/three), `storage` (`localStorage.` outside state/local.ts),
+    `requestAnimationFrame`, outside ui/foundation and src/backdrop), `storage` (`localStorage.` outside state/local.ts),
     `rawCut` (`.slice(0, nn)` or `.length > nn` in model/, ops/, data/, outside limits.ts), `kitRaw` (a raw
     `<button>`/`<input>`/`<textarea>` in src/ui outside the primitives that are it). Today's 115 in 58 files are in
     scripts/kit-baseline.json (windowKeys 31, rawCut 32, rafLoop 24, kitRaw 17, storage 11) and counted apart, so

@@ -61,7 +61,7 @@ The app talks to Firebase only through **`src/data/`**, so another swap would st
 
 - **Vite + React + TypeScript**
 - **@atem-lab/kit** for the backdrop (D-440): ATEM's ASCII backdrop in plain WebGL, shared with atem-lab.com, given the app's
-  clock, theme and level (`src/three/Backdrop.tsx`); no three.js
+  clock, theme and level (`src/backdrop/Backdrop.tsx`); no three.js
 - **Zustand** for local UI state (selection, canvas view, display, motion)
 - **React Router** with **BrowserRouter** (plain paths, no `#`, D-070). GitHub Pages has no rewrites, so the build copies
   `index.html` to `404.html`; every deep link boots the app. All paths come from `src/app/paths.ts`
@@ -70,7 +70,7 @@ The app talks to Firebase only through **`src/data/`**, so another swap would st
 
 ### Rendering strategy (hybrid)
 Fully WebGL text editing is painful and inaccessible. So:
-- **WebGL (@atem-lab/kit):** the flowing ASCII backdrop (`src/three/Backdrop.tsx`), and the curtain's cell-by-cell reveal (its mask).
+- **WebGL (@atem-lab/kit):** the flowing ASCII backdrop (`src/backdrop/Backdrop.tsx`), and the curtain's cell-by-cell reveal (its mask).
 - **DOM:** the canvas and every piece on it (planes and their cards, links, text, matrices, tables, kanbans, documents),
   panels, menus and settings, styled in the same ASCII language. The canvas is a transformed DOM layer that pans and
   zooms (`CanvasView.tsx`); only what's on screen is drawn (`visible.ts`); a few dense things paint into a 2D `<canvas>`
@@ -270,7 +270,7 @@ must be in Firebase Auth → Settings → Authorized domains. Workspaces are sha
 src/
   app/            App.tsx (routes), paths.ts (every URL, D-070)
   views/          landing/, workspaces/, workspace/ (the canvas and every piece, panel, dock, menu)
-  three/          the ASCII backdrop and its effect (WebGL)
+  backdrop/       the kit's ASCII backdrop given the app's clock, theme and level (WebGL), and the scene clock
   ui/             ASCII-styled DOM components (Frame, Marks, Ink, Menu, Select, HazardConfirm, Settings, Hud…)
   data/           Firebase adapter, one file per collection, hooks, history (undo), export/import
   io/             the export bundle's format

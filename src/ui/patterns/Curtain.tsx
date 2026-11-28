@@ -6,9 +6,9 @@ import type { Backdrop as KitBackdrop, MaskMode } from '@atem-lab/kit/backdrop.j
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useCurtain } from '../../state/curtain'
-import { useKitBackdrop } from '../../three/Backdrop'
+import { useKitBackdrop } from '../../backdrop/Backdrop'
 import { isReducedMotion } from '../../state/motion'
-import { stepBackdropDim } from '../../three/sceneClock'
+import { stepBackdropDim } from '../../backdrop/sceneClock'
 import styles from './Curtain.module.css'
 import { Spinner } from '../primitives/Spinner'
 
