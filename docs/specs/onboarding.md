@@ -370,7 +370,8 @@ Rejected: (a) the same page with every store made per-instance (a rewrite of hot
   `set()`, timed to the click, because the demo realm writes nothing (until the ops layer's memory backend, §6.3). Targets by `data-*` selectors, never coordinates (they
   survive layout changes). At the end it holds 1 s, then breaks the stage cell by cell and rebuilds the first frame.
 - **Clock**: the director drives `requestAnimationFrame` time; `seek(t)` for headless shots and the poster; the app's
-  own `__advance` for the cell reveals; reduced motion → `seek(poster)` and stop.
+  clock for the cell reveals is `performance.now()` (sceneClock.ts), which the director drives too (`__advance` went
+  with three.js, D-440); reduced motion → `seek(poster)` and stop.
 - **Talking to the app**: `postMessage` (`play`, `pause`, `seek`, `scene`, `theme`, `motion`) and back (`ready`,
   `loop`, `error`). One iframe reused for every demo: made when the workspace is idle (`requestIdleCallback` with no timeout, and only once the camera has been still
   500 ms; tips on; dropped when tips go off or the coach unmounts), kept

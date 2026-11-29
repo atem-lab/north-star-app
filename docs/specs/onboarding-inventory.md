@@ -269,9 +269,8 @@ cards `addCard` (cards.ts:95), text `addLabel` (labels.ts:79), links `createEdge
 **Free: `?`** (bound nowhere). Single letters taken outside menus: `c`, `t`, `0`; in a plane `g`, `a`.
 
 ## D. Dev hooks on window (DEV only)
-`__curtain` (curtain.ts:52-54), `__sweep` (Curtain.tsx:36), `__advance` (Backdrop.tsx:14-16), `__backdrop`
-(Backdrop.tsx:93), `__sceneTime` (sceneClock.ts:72-74), `__kanbanUi` (Kanban.tsx:169). `useCanvasView` and others are
-not on window.
+`__curtain` (state/curtain.ts:53), `__sweep` (Curtain.tsx:36), `__sceneTime` (backdrop/sceneClock.ts:62), `__kanbanUi`
+(Kanban.tsx:178). `useCanvasView` and others are not on window. (`__advance` and `__backdrop` went with three.js, D-440.)
 
 ## E. Entrance primitives for a new modal
 - `runCells(el, 'enter'|'exit', delay, ms, onDone?, sweep?)` (src/ui/primitives/Appear.tsx:27): 9 px cells on the viewport grid,

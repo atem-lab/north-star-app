@@ -1671,6 +1671,10 @@ Offered, not asked for: a deck's column width, the document reader's window.
 - A review of the kit, the site and this app found `npm run dev` empty since D-440 (StrictMode's second mount on a lost context); the kit v0.5.1 fixes it and the rest of what the review found; `src/three` → `src/backdrop`; stale three.js notes gone.
 - Checked: the dev server and the build in headless Chrome, tsc, vitest 1281, check:kit/repeats/gallery, the build; the kit's 32 checks on GPU and SwiftShader.
 
+
+## Done (the kit at v0.5.2 after a second review, D-443, 2026-11-29)
+- The field no longer goes blank after an hour or two; a stopped canvas out of the page lets go of its GPU context; the gallery's backdrop area on `src/backdrop/`; three specs' stale dev hooks; the apple-touch icon sharp.
+- Checked: the dev server with twenty curtains, tsc, vitest 1281, check:kit/repeats/gallery, the build; the kit's 47 checks on GPU and SwiftShader.
 ## Done (the agent on the server, D-434 P1–P5, 2026-11-25 → 2026-11-26)
 - P1 the loop resumable (TurnState, onStep, resume), the new models' prices; P2 the run on the server as the person (Cloud Tasks, leases, checkpoints in Storage, RTDB's live channel), the app's column on it where switched on, own keys in the browser or the account; P3 the ledger (hold, settle, guesses), a workspace key's limits, `setWorkspaceAi`, the hash-chained audit log; P4 North Star's key (`lab/*`, `admins/{uid}`, invites, agreeing once, `paid by`); P5 the backoffice (`/backoffice`, `labBoard`, Settings' `SideList`); then the lab's alert mails from `sweepAgent`. Commits 219d13f … 0bd770a.
 - Checked: rules 804/0, unit 1281, end to end on the emulators 106/106, the app headless (agent 9/9, lab 7/7, backoffice 18/18), eval:quick 59/59; CI green.

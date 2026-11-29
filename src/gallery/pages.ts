@@ -25,7 +25,7 @@ export const AREAS: Area[] = [
   { id: 'screens', name: 'screens', test: /^src\/(views\/|app\/|main\.tsx|gallery\/)/, about: 'whole pages: landing, workspaces, the app' },
   { id: 'onboarding', name: 'onboarding', test: /^src\/onboarding\//, about: 'the welcome, lessons, hints, the guide' },
   { id: 'agent', name: 'agent', test: /^src\/agent\//, about: 'the agent’s column and its previews' },
-  { id: 'backdrop', name: 'backdrop', test: /^src\/three\//, about: 'the WebGL backdrop behind everything' },
+  { id: 'backdrop', name: 'backdrop', test: /^src\/backdrop\//, about: 'the WebGL backdrop behind everything' },
   { id: 'other', name: 'other', test: /./, about: '' },
 ]
 
