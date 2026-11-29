@@ -15,7 +15,7 @@ something is finished, add its entry to state-history.md and leave at most one l
 
 ## Live vs not yet
 - Live at https://north-star.atem-lab.com/ (D-430, 2026-11-24; https://atem-lab.com/north-star/ is the product page and sends old links on; the repo is `atem-lab/north-star-app`, renamed from `north-star` so the product page could have that path; D-428); every push to `main` redeploys. `refactor/north-star-1.5` was merged into `main` (fast-forward) and pushed 2026-10-27; Pages deployed.
-- Rules: Firestore and RTDB rules last deployed 2026-11-23 with D-426 and D-427, storage.rules with D-425; `npm run deploy:rules` leaves Storage out, `npm run deploy:storage` is its own.
+- Rules: Firestore and RTDB rules and indexes last deployed 2026-11-26 with D-434 (functions too), storage.rules with D-425; `npm run deploy:rules` leaves Storage out, `npm run deploy:storage` is its own.
 - **On Blaze since 2026-11-23.** Deployed: `cleanUpWorkspaceAi` (europe-west3, Firestore's region); `AI_KEY_SECRET` set.
   All functions deployed, database + firestore rules released with the push (61ba696, 2026-11-23); the bucket
   (europe-west3) and D-425's storage.rules live, `FILES_LIVE` on. Old function builds deleted after a day (the user set the policy, both regions, 2026-11-23).
@@ -35,7 +35,7 @@ something is finished, add its entry to state-history.md and leave at most one l
      **Waiting for OpenAI credit:** the four runs in agent-pipeline.md §7, then routing and the map's default (D-341).
   2. In the app: both go buttons checked headless on the stub 2026-11-02 (`job demo`); `/restructure` on a real model
      still to see; the preview pick saved with the chat (a rules change). Every agent bug: docs/specs/agent-bugs.md (its table).
-- **The agent on the server (D-434, docs/specs/agent-server.md, P0–P6):** P0 but what waits for the user (evals on the new models ≈ $12, the OpenAI project, KMS, the letters, the audit log bucket); P1–P5 done and checked on the emulators (§17–§21; P4 North Star's key, its admin by `admins/{uid}` made by hand; P5 the backoffice at `/backoffice`); on only where switched on (`northstar.agent.server`); rules, indexes, RTDB rules and all functions deployed 2026-11-26 (the push is the other session's). Next P6: the user grants Service Account Token Creator to the compute SA, makes `admins/{uid}`, a separate OpenAI project with a hard limit, the privacy paragraph; the lab's alert mails built (§21), to deploy; then the person's own calls in Settings.
+- **The agent on the server (D-434, docs/specs/agent-server.md, P0–P6):** P1–P5 built, checked on the emulators, pushed and deployed 2026-11-26 (state-history; §17–§21): the loop on the server, the ledger and limits, the audit log, North Star's key, the backoffice at `/backoffice`, the lab's alert mails. Still off unless switched on (`?agentServer=1`, `northstar.agent.server`). **The user next:** Service Account Token Creator for `713462306576-compute@…` (custom tokens), `admins/{uid}` by hand, a separate OpenAI project with a hard limit, its key in the backoffice, then a try; the privacy paragraph (§11); KMS, the audit log bucket, evals ≈ $12, the letters. Code left: OpenAI's own figure beside ours (P6), a person's own calls in Settings.
 - Several canvases (D-302): all four sessions built (D-305–D-307, D-309) and checked (D-311); a shared piece's delete asks
   which (D-313); pushed;
   rules deployed.
