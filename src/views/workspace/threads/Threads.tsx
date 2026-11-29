@@ -541,7 +541,7 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
               <PromptList
                 role="listbox"
                 label="Name a card"
-                entries={cardMatches.map((c) => ({ key: c.id, label: c.title, glyph: <TypeBadge type={c.type} className={styles.badge} />, hint: planeName(c), onSelect: () => pickCard(c) }))}
+                entries={cardMatches.map((c) => ({ key: c.id, label: <span className={styles.cardPick}><TypeBadge type={c.type} className={styles.badge} />{c.title}</span>, words: c.title, hint: planeName(c), onSelect: () => pickCard(c) }))}
                 picked={cardMatches[cardPick.at]?.id ?? null}
                 q=""
                 empty={suggest.q.trim() ? 'no card by that name' : 'type a card’s name'}
