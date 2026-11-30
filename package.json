@@ -24,6 +24,7 @@
     "check:scenes:full": "node scripts/check-scenes.mjs",
     "check:tokens": "node scripts/check-tokens.mjs",
     "check:kit": "node scripts/check-kit.mjs",
+    "atem-kit": "node scripts/atem-kit.mjs",
     "check:repeats": "node scripts/check-repeats.mjs",
     "test": "vitest run",
     "eval": "node evals/cli.mjs",

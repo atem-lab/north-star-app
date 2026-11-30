@@ -1675,6 +1675,9 @@ Offered, not asked for: a deck's column width, the document reader's window.
 ## Done (the kit at v0.5.2 after a second review, D-443, 2026-11-29)
 - The field no longer goes blank after an hour or two; a stopped canvas out of the page lets go of its GPU context; the gallery's backdrop area on `src/backdrop/`; three specs' stale dev hooks; the apple-touch icon sharp.
 - Checked: the dev server with twenty curtains, tsc, vitest 1281, check:kit/repeats/gallery, the build; the kit's 47 checks on GPU and SwiftShader.
+## Done (`npm run atem-kit`, D-445, 2026-11-30)
+- A kit tag and its icons in one step; first run: favicon.ico from the v0.5.3 release.
+- Checked: a second run changes nothing; the build.
 ## Done (the kit at v0.5.3 after a third review, D-444, 2026-11-30)
 - The kit: a canvas gets its context back however soon it returns, a canvas taken out later lets go, the field restarts every 6 h so it flows for weeks; here the curtain stays covered without WebGL, check:kit's rafLoop exemption narrowed, D-440/D-443 notes current.
 - Checked: the kit's 53 checks on GPU and SwiftShader; tsc, vitest, check:kit/repeats/gallery/memory, the build; the dev server with curtains.

@@ -44,6 +44,9 @@ Functions in `functions/` for the assistant's shared workspace key (D-079).
   where a shared home exists (D-391: a window key or pointer listener, a frame loop, localStorage, a cut at a typed
   number in model/ops/data, a raw element in the kit's patterns), today's in the baseline, new ones refused; the dev
   pages (src/demo, src/gallery, every example) are read too (D-400), counted apart
+- `npm run atem-kit -- <tag>`: moves to that tag of @atem-lab/kit (the shared backdrop, mark and agent, not src/ui's kit)
+  and brings its icons from the tag's release into public/, index.html asking for a changed one with a new `?v=`
+  (D-445); without a tag, only the icons of the tag installed
 - `npm run check:repeats`: an exported name declared in two files, copied blocks (jscpd), unused files and exports
   (knip), no more than scripts/repeats-baseline.json (D-391); `-- --names` is the fast part the hook and commits run,
   the whole runs in CI's own job (~10 s, tools in its own cache); `-- --write` lowers the baseline, `-- --admit names`
