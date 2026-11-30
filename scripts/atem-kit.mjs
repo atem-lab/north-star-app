@@ -3,13 +3,16 @@
 //   npm run atem-kit             the icons of the tag installed now (package.json)
 // The icons come from the tag's release (icons.zip, drawn by the kit's CI, so its CI must have finished): each file in
 // public/ that the release has for North Star (icons/north-star/) becomes the release's, and index.html asks for a
-// changed one with a new ?v=, so browsers fetch it again. Nothing in public/ changes if the download fails.
+// changed one with a new ?v=, so browsers fetch it again: index.html first, then the files, so a run stopped in between
+// finds them still different next time and asks for them anew again. A failed download changes nothing in public/;
+// with a tag, package.json has moved by then (run it again without the tag once the release is there).
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const asked = process.argv[2];
 if (asked && !/^v\d+\.\d+\.\d+$/.test(asked)) { console.error(`atem-kit: '${asked}' is not a tag like v0.5.4`); process.exit(1); }
 if (asked) execFileSync('npm', ['install', `github:atem-lab/kit#${asked}`], { cwd: root, stdio: 'inherit' });
@@ -30,7 +33,6 @@ try {
   for (const f of readdirSync(join(root, 'public'))) {
     const mine = join(root, 'public', f), theirs = join(from, f);
     if (!existsSync(theirs) || readFileSync(mine).equals(readFileSync(theirs))) continue;
-    copyFileSync(theirs, mine);
     changed.push(f);
   }
   // index.html: "/favicon.ico" → "/favicon.ico?v=2", "?v=2" → "?v=3".
@@ -41,9 +43,10 @@ try {
     html = html.replace(at, (_, v) => `"/${f}?v=${v ? Number(v) + 1 : 2}"`);
   }
   writeFileSync(page, html);
+  for (const f of changed) copyFileSync(join(from, f), join(root, 'public', f));
   console.log(changed.length ? `atem-kit: icons from ${tag}: ${changed.join(' ')}` : `atem-kit: the icons are ${tag}'s`);
 } catch (e) {
-  console.error(`atem-kit: ${e.message}; public/ is as it was`);
+  console.error(`atem-kit: ${e.message}${asked ? `; package.json is at ${asked}: once the release is there, run npm run atem-kit (no tag) for its icons` : ''}`);
   process.exitCode = 1;
 } finally {
   rmSync(tmp, { recursive: true, force: true });
