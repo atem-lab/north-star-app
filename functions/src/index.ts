@@ -24,7 +24,7 @@ import { BadRequest, cleanBody, MODEL_ID, modelsAllowed } from './request.js'
 import { scrub, seal, unseal } from './seal'
 import { KEY_ALLOWED_MAX, KEY_MODELS_MAX } from '../../src/model/limits'
 import type { Deps as AgentDeps } from './agent/serve'
-import { langOf, readWaitlistBody, WaitlistError, waitlistNotice, type WaitlistEntry } from './waitlist.js'
+import { type Lang, langOf, readWaitlistBody, WaitlistError, waitlistNotice, type WaitlistEntry } from './waitlist.js'
 
 initializeApp()
 setGlobalOptions({ region: 'europe-west1', maxInstances: 10 })
@@ -440,26 +440,36 @@ async function underLimit(what: string, max: number): Promise<boolean> {
 
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex')
 
-// ---- The waitlist (D-429): an email for a product that isn't out yet, on it only once its owner confirmed (D-432) ----
-
-export const joinWaitlist = onRequest({ cors: ORIGINS, maxInstances: 2, secrets: [RESEND_API_KEY] }, async (req, res) => {
+// What the site's three forms share (D-446): POST only, the language of the page that sent it, a refusal answered in that
+// language, and a bot's request dropped quietly. Gives the checked body and the language, or null once it has answered.
+type FormAnswer = { status(code: number): { json(body: unknown): unknown }; json(body: unknown): unknown }
+function siteForm<T>(req: { method: string; body: unknown }, res: FormAnswer, read: (body: unknown) => T | 'bot', Refusal: typeof WaitlistError | typeof ContactError): { lang: Lang; said: T } | null {
   const lang = langOf(req.body)
   if (req.method !== 'POST') {
     res.status(405).json({ error: inLang(POST_ONLY, lang) })
-    return
+    return null
   }
-  let entry: ReturnType<typeof readWaitlistBody>
+  let said: T | 'bot'
   try {
-    entry = readWaitlistBody(req.body)
+    said = read(req.body)
   } catch (e) {
-    if (!(e instanceof WaitlistError)) throw e
+    if (!(e instanceof Refusal)) throw e
     res.status(400).json({ error: inLang(e.message, lang) })
-    return
+    return null
   }
-  if (entry === 'bot') {
+  if (said === 'bot') {
     res.json({ ok: true })
-    return
+    return null
   }
+  return { lang, said }
+}
+
+// ---- The waitlist (D-429): an email for a product that isn't out yet, on it only once its owner confirmed (D-432) ----
+
+export const joinWaitlist = onRequest({ cors: ORIGINS, maxInstances: 2, secrets: [RESEND_API_KEY] }, async (req, res) => {
+  const form = siteForm(req, res, readWaitlistBody, WaitlistError)
+  if (!form) return
+  const { lang, said: entry } = form
   const id = `${entry.product}_${sha256(entry.email)}`
   const pending = db().doc(`waitlistPending/${id}`)
   const [on, was] = await db().getAll(db().doc(`waitlist/${id}`), pending)
@@ -484,19 +494,9 @@ export const joinWaitlist = onRequest({ cors: ORIGINS, maxInstances: 2, secrets:
 
 // The button on the page the email links to: a press, so a mail scanner opening the link confirms nothing.
 export const confirmWaitlist = onRequest({ cors: ORIGINS, maxInstances: 2 }, async (req, res) => {
-  const lang = langOf(req.body)
-  if (req.method !== 'POST') {
-    res.status(405).json({ error: inLang(POST_ONLY, lang) })
-    return
-  }
-  let asked: ReturnType<typeof readConfirmBody>
-  try {
-    asked = readConfirmBody(req.body)
-  } catch (e) {
-    if (!(e instanceof WaitlistError)) throw e
-    res.status(400).json({ error: inLang(e.message, lang) })
-    return
-  }
+  const form = siteForm(req, res, readConfirmBody, WaitlistError)
+  if (!form) return
+  const { lang, said: asked } = form
   const { id, token } = asked
   const pending = db().doc(`waitlistPending/${id}`)
   const list = db().doc(`waitlist/${id}`)
@@ -539,23 +539,9 @@ export const tellWaitlist = onDocumentCreated({ document: 'waitlist/{id}', regio
 // ---- The contact form (D-432): sent to the lab, kept nowhere else ----
 
 export const contact = onRequest({ cors: ORIGINS, maxInstances: 2, secrets: [RESEND_API_KEY] }, async (req, res) => {
-  const lang = langOf(req.body)
-  if (req.method !== 'POST') {
-    res.status(405).json({ error: inLang(POST_ONLY, lang) })
-    return
-  }
-  let said: ReturnType<typeof readContactBody>
-  try {
-    said = readContactBody(req.body)
-  } catch (e) {
-    if (!(e instanceof ContactError)) throw e
-    res.status(400).json({ error: inLang(e.message, lang) })
-    return
-  }
-  if (said === 'bot') {
-    res.json({ ok: true })
-    return
-  }
+  const form = siteForm(req, res, readContactBody, ContactError)
+  if (!form) return
+  const { lang, said } = form
   if (!(await underLimit('contact', CONTACTS_A_DAY))) {
     res.status(429).json({ error: inLang(BUSY, lang) })
     return
