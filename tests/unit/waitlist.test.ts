@@ -1,12 +1,18 @@
 // atem-lab.com's waitlist (D-429, functions/src/waitlist.ts): what the function takes in, and what it refuses.
 import { describe, expect, it } from 'vitest'
-import { readWaitlistBody, WAITLIST_EMAIL_MAX, WaitlistError, waitlistNotice } from '../../functions/src/waitlist'
+import { langOf, readWaitlistBody, WAITLIST_EMAIL_MAX, WaitlistError, waitlistNotice } from '../../functions/src/waitlist'
 import { EMAIL_MAX } from '../../src/model/limits'
 
 describe('the waitlist', () => {
   it('keeps an email trimmed and lowercased, with its product', () => {
-    expect(readWaitlistBody({ email: '  Ada@Example.COM ', product: 'orrery' })).toEqual({ email: 'ada@example.com', product: 'orrery' })
-    expect(readWaitlistBody({ email: 'ada@example.com', product: 'granat' })).toEqual({ email: 'ada@example.com', product: 'granat' })
+    expect(readWaitlistBody({ email: '  Ada@Example.COM ', product: 'orrery' })).toEqual({ email: 'ada@example.com', product: 'orrery', lang: 'en' })
+    expect(readWaitlistBody({ email: 'ada@example.com', product: 'granat' })).toEqual({ email: 'ada@example.com', product: 'granat', lang: 'en' })
+  })
+
+  it('keeps the language of the page it came from: German, or else English', () => {
+    expect(readWaitlistBody({ email: 'ada@example.com', product: 'orrery', lang: 'de' })).toMatchObject({ lang: 'de' })
+    for (const lang of ['en', 'fr', 'DE', 42, null, undefined]) expect(readWaitlistBody({ email: 'ada@example.com', product: 'orrery', lang })).toMatchObject({ lang: 'en' })
+    for (const body of [null, undefined, 'de', {}]) expect(langOf(body)).toBe('en')
   })
 
   it('refuses what is not an email', () => {
@@ -32,7 +38,7 @@ describe('the waitlist', () => {
 
 describe('the notice to the lab', () => {
   it('names the address, the product and how many are on its list', () => {
-    const n = waitlistNotice({ email: 'ada@example.com', product: 'orrery' }, 12)
+    const n = waitlistNotice({ email: 'ada@example.com', product: 'orrery', lang: 'en' }, 12)
     expect(n.to).toEqual(['atahankilic.dev@gmail.com'])
     expect(n.from).toBe('ATEM <hello@atem-lab.com>')
     expect(n.subject).toBe('New on the Orrery waitlist: ada@example.com')
@@ -40,8 +46,12 @@ describe('the notice to the lab', () => {
   })
 
   it('says Orrery for a name left from Granat, and leaves the count out when it is not known', () => {
-    const n = waitlistNotice({ email: 'b@c.de', product: 'granat' }, null)
+    const n = waitlistNotice({ email: 'b@c.de', product: 'granat', lang: 'en' }, null)
     expect(n.subject).toBe('New on the Orrery waitlist: b@c.de')
     expect(n.text).toContain('b@c.de joined the Orrery waitlist.')
+  })
+
+  it('says when someone came from the German page', () => {
+    expect(waitlistNotice({ email: 'b@c.de', product: 'orrery', lang: 'de' }, 3).text).toContain('b@c.de joined the Orrery waitlist (3 on the list), from the German page.')
   })
 })

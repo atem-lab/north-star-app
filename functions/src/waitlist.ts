@@ -1,6 +1,7 @@
 // atem-lab.com's waitlist (D-429): someone leaves an email for a product that isn't out yet (Orrery, once Granat). The page is
 // static, so the email comes here and goes to `waitlist/{product}_{sha256(email)}`, which no client can read or write
-// (firestore.rules denies every collection it doesn't name). Only the email, the product and when it came are kept.
+// (firestore.rules denies every collection it doesn't name). Only the email, the product, the page's language and when
+// it came are kept.
 
 // Products with a waitlist today. Granat was renamed Orrery (2026-11-23); `granat` stays for a page still open from before.
 export const WAITLIST_PRODUCTS = ['orrery', 'granat'] as const
@@ -13,7 +14,12 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export class WaitlistError extends Error {}
 
-export type WaitlistEntry = { email: string; product: WaitlistProduct }
+// The language of the page the request came from (atem-lab.com is in English and, under /de/, German: D-446): the
+// answer and the confirmation come in it. Anything else is English.
+export type Lang = 'en' | 'de'
+export const langOf = (body: unknown): Lang => ((body as { lang?: unknown } | null)?.lang === 'de' ? 'de' : 'en')
+
+export type WaitlistEntry = { email: string; product: WaitlistProduct; lang: Lang }
 
 // The request's body, checked. `website` is a field no person sees (a bot fills it): such a request is dropped quietly.
 export function readWaitlistBody(body: unknown): WaitlistEntry | 'bot' {
@@ -25,7 +31,7 @@ export function readWaitlistBody(body: unknown): WaitlistEntry | 'bot' {
   if (typeof email !== 'string') throw new WaitlistError('Enter your email.')
   const clean = email.trim().toLowerCase()
   if (clean.length > WAITLIST_EMAIL_MAX || !EMAIL.test(clean)) throw new WaitlistError("That doesn't look like an email.")
-  return { email: clean, product: product as WaitlistProduct }
+  return { email: clean, product: product as WaitlistProduct, lang: langOf(body) }
 }
 
 // ---- Telling the lab (D-431): a new name on a list sends one email to the lab's own inbox, through Resend ----
@@ -39,10 +45,11 @@ const PRODUCT_NAMES: Record<WaitlistProduct, string> = { orrery: 'Orrery', grana
 export function waitlistNotice(entry: WaitlistEntry, count: number | null) {
   const name = PRODUCT_NAMES[entry.product]
   const place = count ? ` (${count} on the list)` : ''
+  const from = entry.lang === 'de' ? ', from the German page' : ''
   return {
     from: NOTICE_FROM,
     to: [NOTICE_TO],
     subject: `New on the ${name} waitlist: ${entry.email}`,
-    text: `${entry.email} joined the ${name} waitlist${place}.\n\nAll of it: Firebase console → Firestore → waitlist\nhttps://console.firebase.google.com/project/north-star-db/firestore/databases/-default-/data/~2Fwaitlist\n`,
+    text: `${entry.email} joined the ${name} waitlist${place}${from}.\n\nAll of it: Firebase console → Firestore → waitlist\nhttps://console.firebase.google.com/project/north-star-db/firestore/databases/-default-/data/~2Fwaitlist\n`,
   }
 }

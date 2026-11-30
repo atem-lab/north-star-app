@@ -8020,3 +8020,10 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
 - *How:* the icons come from the tag's release (`icons.zip`, drawn by the kit's CI, so the tag's CI must have finished); each file in public/ the release has for North Star becomes the release's; index.html asks for a changed one with a new `?v=` (from none: `?v=2`). Without a tag, it brings the icons of the tag in package.json. A failed download changes nothing.
 - *First run (v0.5.3):* favicon.ico as CI draws it (four corner pixels of the 48 px size); `/favicon.ico?v=2`.
 - *Checked:* a second run changes nothing; the build keeps `?v=2` and copies public/.
+
+### D-446 · 2026-12-01 · Accepted (the user: "almanca hukuki sayfaları ve onay e-postasını da yap", atem-lab.com going German first)
+**The site's three functions keep the language of the page a request came from, and answer and write in it.**
+- *Why:* atem-lab.com is now in English and, under `/de/`, German. Someone who joined Orrery's waitlist from the German page got an English email linking to the English confirm page, and German forms showed English errors.
+- *How:* the forms send `lang` (the page's `<html lang>`); `langOf` takes `de`, anything else is English. `joinWaitlist` keeps it with the entry (`waitlistPending`, then `waitlist`: for the later "Orrery is ready" email) and `confirmMail` writes in German to `/de/confirm.html`, with the German Impressum and privacy links. Every answer of `joinWaitlist`, `confirmWaitlist` and `contact` goes through `inLang` (`GERMAN` in mail.ts); a sentence with no German stays English, and tests/unit/mail.test.ts fails when a thrown sentence has none. The notice to the lab says when someone came from the German page. An entry from before has no `lang` and reads as English.
+- *Privacy:* the site's privacy policy (both languages) names the language among what the waitlist keeps.
+- *Not yet:* deployed (`npm run deploy:functions`, by the user's word).

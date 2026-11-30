@@ -19,12 +19,12 @@ import { onTaskDispatched } from 'firebase-functions/tasks'
 import { fateOf, GONE_NAME, isFresh } from './account.js'
 import { isOwner, mayUseKey, type Access, type Workspace } from './access.js'
 import { accessOf, docAccessOf, sameAccess, sameDocAccess } from './mirror.js'
-import { confirmMail, CONFIRMS_A_DAY, ContactError, contactMail, CONTACTS_A_DAY, type Mail, PENDING_KEPT_MS, readConfirmBody, readContactBody, RESEND_AFTER_MS } from './mail.js'
+import { BUSY, confirmMail, CONFIRMS_A_DAY, CONTACT_FAILED, ContactError, contactMail, CONTACTS_A_DAY, inLang, LINK_USED, type Mail, MAIL_FAILED, PENDING_KEPT_MS, POST_ONLY, readConfirmBody, readContactBody, RESEND_AFTER_MS } from './mail.js'
 import { BadRequest, cleanBody, MODEL_ID, modelsAllowed } from './request.js'
 import { scrub, seal, unseal } from './seal'
 import { KEY_ALLOWED_MAX, KEY_MODELS_MAX } from '../../src/model/limits'
 import type { Deps as AgentDeps } from './agent/serve'
-import { readWaitlistBody, WaitlistError, waitlistNotice, type WaitlistEntry } from './waitlist.js'
+import { langOf, readWaitlistBody, WaitlistError, waitlistNotice, type WaitlistEntry } from './waitlist.js'
 
 initializeApp()
 setGlobalOptions({ region: 'europe-west1', maxInstances: 10 })
@@ -439,13 +439,13 @@ async function underLimit(what: string, max: number): Promise<boolean> {
 }
 
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex')
-const BUSY = 'Too many today. Try again tomorrow, or write to the address in the Impressum.'
 
 // ---- The waitlist (D-429): an email for a product that isn't out yet, on it only once its owner confirmed (D-432) ----
 
 export const joinWaitlist = onRequest({ cors: ORIGINS, maxInstances: 2, secrets: [RESEND_API_KEY] }, async (req, res) => {
+  const lang = langOf(req.body)
   if (req.method !== 'POST') {
-    res.status(405).json({ error: 'POST only.' })
+    res.status(405).json({ error: inLang(POST_ONLY, lang) })
     return
   }
   let entry: ReturnType<typeof readWaitlistBody>
@@ -453,7 +453,7 @@ export const joinWaitlist = onRequest({ cors: ORIGINS, maxInstances: 2, secrets:
     entry = readWaitlistBody(req.body)
   } catch (e) {
     if (!(e instanceof WaitlistError)) throw e
-    res.status(400).json({ error: e.message })
+    res.status(400).json({ error: inLang(e.message, lang) })
     return
   }
   if (entry === 'bot') {
@@ -469,14 +469,14 @@ export const joinWaitlist = onRequest({ cors: ORIGINS, maxInstances: 2, secrets:
     return
   }
   if (!(await underLimit('confirm', CONFIRMS_A_DAY))) {
-    res.status(429).json({ error: BUSY })
+    res.status(429).json({ error: inLang(BUSY, lang) })
     return
   }
   const token = randomBytes(32).toString('hex')
   await pending.set({ ...entry, tokenHash: sha256(token), askedAt: FieldValue.serverTimestamp(), sentAt: Date.now() })
   if (!(await sendMail(confirmMail(entry, id, token)))) {
     await pending.delete()
-    res.status(502).json({ error: "We couldn't send the email. Try again later." })
+    res.status(502).json({ error: inLang(MAIL_FAILED, lang) })
     return
   }
   res.json({ ok: true })
@@ -484,8 +484,9 @@ export const joinWaitlist = onRequest({ cors: ORIGINS, maxInstances: 2, secrets:
 
 // The button on the page the email links to: a press, so a mail scanner opening the link confirms nothing.
 export const confirmWaitlist = onRequest({ cors: ORIGINS, maxInstances: 2 }, async (req, res) => {
+  const lang = langOf(req.body)
   if (req.method !== 'POST') {
-    res.status(405).json({ error: 'POST only.' })
+    res.status(405).json({ error: inLang(POST_ONLY, lang) })
     return
   }
   let asked: ReturnType<typeof readConfirmBody>
@@ -493,7 +494,7 @@ export const confirmWaitlist = onRequest({ cors: ORIGINS, maxInstances: 2 }, asy
     asked = readConfirmBody(req.body)
   } catch (e) {
     if (!(e instanceof WaitlistError)) throw e
-    res.status(400).json({ error: e.message })
+    res.status(400).json({ error: inLang(e.message, lang) })
     return
   }
   const { id, token } = asked
@@ -505,12 +506,12 @@ export const confirmWaitlist = onRequest({ cors: ORIGINS, maxInstances: 2 }, asy
     const d = p.data()!
     if (Date.now() - (d.sentAt as number) > PENDING_KEPT_MS) return false
     if (!timingSafeEqual(Buffer.from(d.tokenHash as string, 'hex'), Buffer.from(sha256(token), 'hex'))) return false
-    if (!on.exists) tx.create(list, { email: d.email, product: d.product, askedAt: d.askedAt, createdAt: FieldValue.serverTimestamp(), confirmedAt: FieldValue.serverTimestamp() })
+    if (!on.exists) tx.create(list, { email: d.email, product: d.product, lang: d.lang === 'de' ? 'de' : 'en', askedAt: d.askedAt, createdAt: FieldValue.serverTimestamp(), confirmedAt: FieldValue.serverTimestamp() })
     tx.delete(pending)
     return true
   })
   if (done) res.json({ ok: true })
-  else res.status(410).json({ error: 'This link was used already or is older than 7 days. If you are not on the list, join again.' })
+  else res.status(410).json({ error: inLang(LINK_USED, lang) })
 })
 
 // Unconfirmed addresses go after 7 days, and the day counters with them.
@@ -538,8 +539,9 @@ export const tellWaitlist = onDocumentCreated({ document: 'waitlist/{id}', regio
 // ---- The contact form (D-432): sent to the lab, kept nowhere else ----
 
 export const contact = onRequest({ cors: ORIGINS, maxInstances: 2, secrets: [RESEND_API_KEY] }, async (req, res) => {
+  const lang = langOf(req.body)
   if (req.method !== 'POST') {
-    res.status(405).json({ error: 'POST only.' })
+    res.status(405).json({ error: inLang(POST_ONLY, lang) })
     return
   }
   let said: ReturnType<typeof readContactBody>
@@ -547,7 +549,7 @@ export const contact = onRequest({ cors: ORIGINS, maxInstances: 2, secrets: [RES
     said = readContactBody(req.body)
   } catch (e) {
     if (!(e instanceof ContactError)) throw e
-    res.status(400).json({ error: e.message })
+    res.status(400).json({ error: inLang(e.message, lang) })
     return
   }
   if (said === 'bot') {
@@ -555,11 +557,11 @@ export const contact = onRequest({ cors: ORIGINS, maxInstances: 2, secrets: [RES
     return
   }
   if (!(await underLimit('contact', CONTACTS_A_DAY))) {
-    res.status(429).json({ error: BUSY })
+    res.status(429).json({ error: inLang(BUSY, lang) })
     return
   }
   if (!(await sendMail(contactMail(said)))) {
-    res.status(502).json({ error: "We couldn't send it. Write to the address in the Impressum." })
+    res.status(502).json({ error: inLang(CONTACT_FAILED, lang) })
     return
   }
   res.json({ ok: true })

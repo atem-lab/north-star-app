@@ -19,7 +19,7 @@ something is finished, add its entry to state-history.md and leave at most one l
 - **On Blaze since 2026-11-23.** Deployed: `cleanUpWorkspaceAi` (europe-west3, Firestore's region); `AI_KEY_SECRET` set.
   All functions deployed, database + firestore rules released with the push (61ba696, 2026-11-23); the bucket
   (europe-west3) and D-425's storage.rules live, `FILES_LIVE` on. Old function builds deleted after a day (the user set the policy, both regions, 2026-11-23).
-- atem-lab.com (repo `atem-lab/atem-lab.github.io`, its own session; D-429, D-433): the lab's page, North Star's product page, the legal pages, Orrery's waitlist and the contact form, their functions here (D-431, D-432) deployed, Resend works (the user, 2026-11-25). Left: a way to write to the list when Orrery is ready. Deleting an account tried live, works (the user, 2026-11-25).
+- atem-lab.com (repo `atem-lab/atem-lab.github.io`, its own session; D-429, D-433): the lab's page, North Star's product page, the legal pages, Orrery's waitlist and the contact form, their functions here (D-431, D-432) deployed, Resend works (the user, 2026-11-25). The site is German too under `/de/`; the functions keep the page's language and write the confirmation in German (D-446), written and tested, NOT deployed yet (`npm run deploy:functions`, the user's word). Left: a way to write to the list when Orrery is ready (in each entry's `lang`). Deleting an account tried live, works (the user, 2026-11-25).
 
 ## In progress
 - Pushed and live (checked against origin/main 2026-11-01): D-332 grid dots, D-331 away (RTDB rules deployed), D-330
