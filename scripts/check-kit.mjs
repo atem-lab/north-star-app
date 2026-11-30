@@ -66,8 +66,8 @@ const RULES = {
 RULES.code = [
   ['windowKeys', /\b(?:window|document)\.addEventListener\(\s*['"](?:key|pointer|mouse|wheel|click|contextmenu)/g, /^src\/ui\/foundation\//],
   // A loop: the frame's own function handed back to requestAnimationFrame (a one-off passes an arrow). The backdrop's
-  // clock (src/backdrop) is its own.
-  ['rafLoop', /requestAnimationFrame\(\s*[A-Za-z_$][\w$.]*\s*\)/g, /^src\/(?:ui\/foundation|backdrop)\//],
+  // loop is the kit's, so src/backdrop has none of its own.
+  ['rafLoop', /requestAnimationFrame\(\s*[A-Za-z_$][\w$.]*\s*\)/g, /^src\/ui\/foundation\//],
   ['storage', /\b(?:local|session)Storage\./g, /^src\/state\/local\.ts$/],
   ['rawCut', /\.slice\(0,\s*\d{2,}\)|\.length\s*(?:>=?|<=?)\s*\d{2,}/g, /^src\/model\/limits\.ts$/, /^src\/(?:model|ops|data)\//],
   // The raw element's homes are the primitives that are it.

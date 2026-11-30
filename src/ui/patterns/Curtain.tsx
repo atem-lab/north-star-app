@@ -41,6 +41,7 @@ export function Curtain({ field = true }: { field?: boolean }) {
   // (nothing is drawn yet anyway) so the page can't flash through while shaders compile.
   const cover = useRef<HTMLDivElement>(null)
   const drawn = useRef(false)
+  const leaving = useRef(false)
 
   // A page that starts loading with the curtain down (going from one page to another) is not shown half made while
   // the curtain decides whether to come: it stays hidden (App's `revealed`) and its entrances wait, before any paint.
@@ -68,6 +69,7 @@ export function Curtain({ field = true }: { field?: boolean }) {
         shownAt.current = performance.now()
         sweep.current = { phase: 'covering', startedAt: performance.now() }
         drawn.current = false
+        leaving.current = false
         setRevealing(false)
         setMounted(true)
         setRevealed(false)
@@ -77,7 +79,8 @@ export function Curtain({ field = true }: { field?: boolean }) {
   }, [mounted, revealing, busy, setRevealed])
 
   const onFrame = (effect: KitBackdrop) => {
-    if (!drawn.current && cover.current) {
+    // Only a drawn backdrop takes over from the cover's background: without WebGL the canvas is see-through.
+    if (!drawn.current && cover.current && effect.webgl) {
       drawn.current = true
       cover.current.style.background = 'transparent'
     }
@@ -89,8 +92,9 @@ export function Curtain({ field = true }: { field?: boolean }) {
     if (s.phase === 'covering' && p >= 1) mode = 'covered'
     // Sweep slightly past 1 so the jittered last cells clear too.
     effect.setMask(mode, p * 1.05)
-    if (s.phase === 'revealing' && p >= 1) {
-      // Unmount on the next tick, outside the render loop.
+    if (s.phase === 'revealing' && p >= 1 && !leaving.current) {
+      // Unmount on the next tick, outside the render loop (once).
+      leaving.current = true
       window.setTimeout(() => {
         setMounted(false)
         setRevealing(false)
