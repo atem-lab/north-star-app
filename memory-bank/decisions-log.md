@@ -8047,3 +8047,9 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
 - *Here:* only the version (`npm run atem-kit -- v0.5.6`, the icons the same). Not a setting and not the motion level (D-063, D-069 stand): the animation stays on, the kit only draws it coarser where it must. `adapt` is left at its default.
 - *Checked:* the kit's 57 checks on a GPU and on SwiftShader (one new: slow frames halve the canvas, `adapt: false` brings it back); in headless Chrome on SwiftShader at 3840×2160 the time between frames went from 118 ms to about 20 ms; here tsc, vitest, check:kit/memory, the build.
 
+### D-450 · 2026-12-01 · Accepted (the user, after comparing candidates in the browser's own tab bar: "A5 ve N7 olsun, kit'e taşı", then "G1 kalsın, apple-touch da şu anki gibi kalsın. Geri kalan her adımı da yap")
+**The kit at v0.5.7: the favicon is the colour cursor alone, without its black square.**
+- *Why:* in a tab ATEM's white cursor and North Star's cyan one, each in a black square, were hard to tell apart, and a favicon cannot move: the colour cursor is the one that never blinks, so it is the one that fits.
+- *What the kit draws:* the cursor alone on nothing, 8 × 16 on its 16-px grid (x 4, y 0), so the tab's own colour is its ground. A frame of the field is mud at 16 px, so each is drawn by hand from the same colours and holds still: North Star's one cyan wave coming down over blue to navy (ATEM's a field of all its colours, Orrery's the wave in its reds). `favicon.svg` is the same picture.
+- *Here:* only the version and its icons (`npm run atem-kit -- v0.5.7`): `public/favicon.ico` and `public/favicon.svg` are the new ones, `index.html` asks for them anew. The touch and app icons keep their black square and are unchanged (iOS and Android need an opaque square).
+- *Checked:* the kit's 57 checks (the favicon's pixels at 16, 32 and 48, its colours, the SVG against the canvas); here tsc, vitest, check:kit/memory, the build.
