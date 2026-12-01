@@ -1684,6 +1684,9 @@ Offered, not asked for: a deck's column width, the document reader's window.
 ## Done (the kit at v0.5.5, atem-kit after a stopped run, D-447, 2026-12-01)
 - atem-kit writes index.html before copying icons and runs from a path with spaces; the kit v0.5.5.
 - Checked: atem-kit in a copy (red before, green after); tsc, vitest, check:kit/repeats/memory, the build.
+## Done (the kit at v0.5.8, the touch icon, D-452, 2026-12-02)
+- The touch and app icons are the favicon's cursor, 62 % tall, on their black square (the kit's `variant: 'fav'`); here `public/apple-touch-icon.png` with `?v=2`; atem-lab.com moved too.
+- Checked: the kit's 60 checks and CI; old against new on a local page. Not on a real phone.
 ## Done (the agent on the server, D-434 P1–P5, 2026-11-25 → 2026-11-26)
 - P1 the loop resumable (TurnState, onStep, resume), the new models' prices; P2 the run on the server as the person (Cloud Tasks, leases, checkpoints in Storage, RTDB's live channel), the app's column on it where switched on, own keys in the browser or the account; P3 the ledger (hold, settle, guesses), a workspace key's limits, `setWorkspaceAi`, the hash-chained audit log; P4 North Star's key (`lab/*`, `admins/{uid}`, invites, agreeing once, `paid by`); P5 the backoffice (`/backoffice`, `labBoard`, Settings' `SideList`); then the lab's alert mails from `sweepAgent`. Commits 219d13f … 0bd770a.
 - Checked: rules 804/0, unit 1281, end to end on the emulators 106/106, the app headless (agent 9/9, lab 7/7, backoffice 18/18), eval:quick 59/59; CI green.
