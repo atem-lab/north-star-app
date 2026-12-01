@@ -36,6 +36,7 @@ feature comes back as a piece, and check them with the user then.
   who may do what (D-426), cleanups (a deleted workspace's data and files, documents' files no summary points to, D-425).
 - Plain paths (`/workspaces/<id>`, `?focus=<id>`, `beside=`), BrowserRouter, index.html copied to 404.html; signing out
   goes to `/`; a link opened signed out continues after sign-in; paths only via `src/app/paths.ts` (D-070, D-174, D-248).
+- The app is `noindex` (the tag in index.html, so in 404.html too): search engines list the product page at atem-lab.com/north-star/ instead (D-448).
 - Local dev and tests on emulators: a `demo-` project, test users Alice/Bob/Carol, RTDB on 9010 (D-020).
 - Every deploy (rules, indexes, functions) is asked for first, after `npm run test:rules`; `deploy:rules` leaves
   Storage out (`deploy:storage`, its own); an index deploy never deletes Firebase's indexes (D-322).

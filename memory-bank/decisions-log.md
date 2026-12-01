@@ -8033,3 +8033,9 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
 - *atem-kit:* it copied icons one by one and wrote index.html after, so a copy that failed half way left some icons new with no new `?v=` for good; now index.html first, then the files. Its path is read with `fileURLToPath` (a checkout in a folder with a space failed). Tested in a copy at a path with a space, with a read-only icon stopping the first run: red before, green after.
 - *Here:* the kit's version (this app's own fonts are @fontsource, so the kit's font change doesn't reach it); D-444's and D-445's wording made exact (the first curtain; what a failed download leaves); state-history in order.
 - *Checked:* tsc, vitest, check:kit/repeats/memory, the build.
+
+### D-448 · 2026-12-01 · Accepted (the user, after a review of atem-lab.com's SEO: "ilk üç işi yap")
+**The app asks search engines not to list it: `<meta name="robots" content="noindex">` in index.html.**
+- *Why:* north-star.atem-lab.com could be listed with the title "North Star" and no description, and stood against North Star's product page (https://atem-lab.com/north-star/, in English and German) for the same search. The product page is the one to find; it has the button into the app.
+- *How:* the tag in index.html; 404.html is its copy (D-070), so every path carries it. No robots.txt that forbids crawling: a crawler must read the page to see the tag.
+- *Not changed:* the links from atem-lab.com into the app stay as they are.
