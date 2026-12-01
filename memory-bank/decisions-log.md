@@ -8039,3 +8039,11 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
 - *Why:* north-star.atem-lab.com could be listed with the title "North Star" and no description, and stood against North Star's product page (https://atem-lab.com/north-star/, in English and German) for the same search. The product page is the one to find; it has the button into the app.
 - *How:* the tag in index.html; 404.html is its copy (D-070), so every path carries it. No robots.txt that forbids crawling: a crawler must read the page to see the tag.
 - *Not changed:* the links from atem-lab.com into the app stay as they are.
+
+### D-449 · 2026-12-01 · Accepted (the user, after PageSpeed gave atem-lab.com's desktop 65 for the backdrop's drawing: "üçünü de yap", then "yap hepsini")
+**The kit at v0.5.6: the backdrop gives way on a machine that can't keep up.**
+- *Why:* on a machine with no graphics card every pixel of the backdrop is the processor's work; PageSpeed's desktop run of atem-lab.com counted 34 s of it. The same backdrop is behind this app.
+- *What the kit does:* when its frames have come slower than 20 a second for two seconds it draws at half the canvas px (a quarter of the pixels, the glyphs as big as before, softer), and if that is still too slow at most 12 times a second; once, after ten smooth seconds, it tries one step finer again. `adapt: false` keeps full detail, `quality` says where it is. A machine that keeps up sees no change.
+- *Here:* only the version (`npm run atem-kit -- v0.5.6`, the icons the same). Not a setting and not the motion level (D-063, D-069 stand): the animation stays on, the kit only draws it coarser where it must. `adapt` is left at its default.
+- *Checked:* the kit's 57 checks on a GPU and on SwiftShader (one new: slow frames halve the canvas, `adapt: false` brings it back); in headless Chrome on SwiftShader at 3840×2160 the time between frames went from 118 ms to about 20 ms; here tsc, vitest, check:kit/memory, the build.
+
