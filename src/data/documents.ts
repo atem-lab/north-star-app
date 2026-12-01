@@ -11,7 +11,8 @@
 // piece shows one (`docId`).
 import { collection, deleteField, doc, getDoc, query, updateDoc, where, writeBatch, type DocumentReference } from 'firebase/firestore'
 import { useEffect, useMemo, useState } from 'react'
-import { db, storageOf, useEmulators } from './firebase'
+import { storageOf, useEmulators } from './firebase'
+import { db } from './store'
 import { absent, tracked } from './history'
 import { useDoc, useQuery, type WithId } from './hooks'
 

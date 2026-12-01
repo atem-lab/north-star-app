@@ -33,7 +33,8 @@ const fake = vi.hoisted(() => {
   return { DEL, INC, data, calls, batches, ref, merge, update, next: () => `auto${++auto}` }
 })
 
-vi.mock('../../src/data/firebase', () => ({ db: () => ({}), firebase: { auth: { currentUser: { uid: 'u-alice', displayName: 'Alice' } } } }))
+vi.mock('../../src/data/firebase', () => ({ firebase: { auth: { currentUser: { uid: 'u-alice', displayName: 'Alice' } } } }))
+vi.mock('../../src/data/store', () => ({ db: () => ({}), realtime: null }))
 vi.mock('../../src/data/hooks', () => ({ useDoc: () => null, useQuery: () => null, useWorkspaceCollection: () => null }))
 vi.mock('firebase/firestore', () => {
   type Q = { path: string; order?: 'asc' | 'desc'; max?: number }

@@ -6,7 +6,8 @@
 // People edit it in the agent's column (saveNotes: the same op the agent proposes, update_notes, through runUi: one
 // undo step, as the person); the agent proposes changes through its preview (src/agent/changeset.ts).
 import { doc, onSnapshot } from 'firebase/firestore'
-import { db, firebase, isDemo } from './firebase'
+import { firebase, isDemo } from './firebase'
+import { db } from './store'
 import { runUi } from '../ops/firestore'
 import { updateNotes } from '../ops/notes'
 import { NOTES_ID } from '../model/notes'

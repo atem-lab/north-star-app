@@ -14,7 +14,8 @@ import {
   writeBatch,
 } from 'firebase/firestore'
 import { useMemo } from 'react'
-import { db, firebase, isDemo } from './firebase'
+import { firebase, isDemo } from './firebase'
+import { db } from './store'
 import { useDoc, usePaged, useQuery, type WithId } from './hooks'
 import type { AuthUser } from './auth'
 import { deleteThread } from './threads'

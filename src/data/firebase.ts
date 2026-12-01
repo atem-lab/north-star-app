@@ -1,17 +1,11 @@
 // The only entry point to Firebase. All DB access goes through src/data/ (CLAUDE.md).
 // The web config is public by design; security lives in firestore.rules / database.rules.json.
+// Here: the app and the sign-in, all the landing needs (D-451). Firestore and the Realtime Database are store.ts',
+// loaded with the first signed-in page; Functions and Storage load when something asks (below).
 import { initializeApp, type FirebaseApp } from 'firebase/app'
 import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth'
-import { connectDatabaseEmulator, getDatabase, type Database } from 'firebase/database'
 import type { Functions } from 'firebase/functions'
 import type { FirebaseStorage } from 'firebase/storage'
-import {
-  connectFirestoreEmulator,
-  initializeFirestore,
-  memoryLocalCache,
-  persistentLocalCache,
-  type Firestore,
-} from 'firebase/firestore'
 
 const env = import.meta.env
 
@@ -39,7 +33,7 @@ const config = useEmulators
 
 export const isConfigured = Boolean(config.apiKey && config.projectId)
 
-type Services = { app: FirebaseApp; auth: Auth; firestore: Firestore; rtdb: Database | null }
+type Services = { app: FirebaseApp; auth: Auth }
 
 // Our Cloud Functions live next to the Realtime Database (D-079).
 const REGION = 'europe-west1'
@@ -61,21 +55,8 @@ export const firebase: Services | null = isConfigured && !isDemo ? init() : null
 function init(): Services {
   const app = initializeApp(config)
   const auth = getAuth(app)
-  // Offline cache: instant reloads, edits survive a flaky connection.
-  // The emulator data is throwaway, so keep its cache in memory.
-  const firestore = initializeFirestore(app, {
-    localCache: useEmulators ? memoryLocalCache() : persistentLocalCache(),
-  })
-  // Realtime Database: ephemeral presence and cursors only (D-016).
-  const rtdb = config.databaseURL ? getDatabase(app) : null
-
-  if (useEmulators) {
-    connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
-    connectFirestoreEmulator(firestore, '127.0.0.1', 8080)
-    if (rtdb) connectDatabaseEmulator(rtdb, '127.0.0.1', 9010)
-  }
-
-  return { app, auth, firestore, rtdb }
+  if (useEmulators) connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+  return { app, auth }
 }
 
 // Cloud Functions (the workspace key, D-079) and Storage (documents' files, D-232) wait for Blaze: each loads the first
@@ -111,9 +92,4 @@ export function storageOf(): Promise<FirebaseStorage> {
     if (useEmulators) connectStorageEmulator(s, '127.0.0.1', 9199)
     return s
   }))
-}
-
-export function db(): Firestore {
-  if (!firebase) throw new Error('Firebase is not configured')
-  return firebase.firestore
 }

@@ -2,7 +2,7 @@
 // project title. Not bound to a component: each sits on the canvas (`pieceId: 'canvas'`) or on a plane (its id), at x/y
 // (top-left) in that space's px (D-050, D-118, D-130, D-156–D-158).
 import { collection, doc, type DocumentReference } from 'firebase/firestore'
-import { db } from './firebase'
+import { db } from './store'
 import { } from '../model/grid'
 import { discardNew } from './history'
 import { forgetRecent, present, runUi, runUiWith } from '../ops/firestore'

@@ -20,7 +20,7 @@
 // for the callers; labels, undo keys and typing merges as before.
 import { collection, doc } from 'firebase/firestore'
 import type { Card } from './cards'
-import { db } from './firebase'
+import { db } from './store'
 import { runUi, runUiWith } from '../ops/firestore'
 import { updateMatrix } from '../ops/matrix'
 import { axisAdd, axisRemove, axisUpdate, updateCell } from '../ops/lens'

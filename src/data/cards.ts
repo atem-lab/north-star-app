@@ -2,7 +2,7 @@
 // (D-037, D-040), at home on one plane (`pieceId`) at x/y in that plane's px (its top-left corner); other planes it's on
 // keep its spot there in `places` (D-281, places.ts). A competitor keeps its title as `name`.
 import { collection, doc } from 'firebase/firestore'
-import { db } from './firebase'
+import { db } from './store'
 import { discardNew } from './history'
 import type { Edge } from './edges'
 import { forgetRecent, present, runUi, runUiWith, startUiWith } from '../ops/firestore'

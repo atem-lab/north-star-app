@@ -47,6 +47,9 @@ Functions in `functions/` for the assistant's shared workspace key (D-079).
 - `npm run atem-kit -- <tag>`: moves to that tag of @atem-lab/kit (the shared backdrop, mark and agent, not src/ui's kit)
   and brings its icons from the tag's release into public/, index.html asking for a changed one with a new `?v=`
   (D-445); without a tag, only the icons of the tag installed
+- `npm run check:bundle`: what the first screen downloads (D-451): a later moment's code reached by static imports from
+  src/main.tsx is refused with the chain that brings it; after a build, the first load's gzipped size against its
+  budget (scripts/bundle-baseline.json, only shrinks: `-- --write`); `-- --list` prints what is in it
 - `npm run check:repeats`: an exported name declared in two files, copied blocks (jscpd), unused files and exports
   (knip), no more than scripts/repeats-baseline.json (D-391); `-- --names` is the fast part the hook and commits run,
   the whole runs in CI's own job (~10 s, tools in its own cache); `-- --write` lowers the baseline, `-- --admit names`
@@ -93,6 +96,12 @@ Functions in `functions/` for the assistant's shared workspace key (D-079).
 - Gallery (D-324, docs/specs/gallery.md): a new component in a covered folder (`src/ui`, `src/views/workspace`, `src/views/workspaces`, `src/onboarding`), or a real change to one,
   ships in the same change with its `X.gallery.tsx` beside it; `npm run check:gallery` must pass.
   The gallery is dev only: never in a build input, never imported by the app.
+- Loading (D-451, docs/specs/loading.md): code and data load at their moment: first (the landing and the session
+  check), right after (the workspaces page, Firestore), when opened (settings, the agent, editors, importing). A new
+  dependency or feature starts at "when opened": `import()` it where it is used, or `lazy()` it with a fallback that
+  holds the curtain; Firestore and the Realtime Database are reached only through `src/data/store.ts`, never from
+  `src/data/firebase.ts` or the landing. A screen's own data shows it; what hangs off it fills in after.
+  `npm run check:bundle` must pass.
 - Onboarding (D-315): every new user-facing feature, or a real change to one, ships in the same change with its
   lesson in `src/onboarding/lessons.ts` (words, trigger, scene; a changed feature bumps its lesson's version) and a
   line in `src/onboarding/releases.ts`; `npm run check:lessons` must pass. Until onboarding is built, add or change

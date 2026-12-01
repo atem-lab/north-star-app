@@ -3,7 +3,7 @@
 // the new version. Not again within a minute, so a chunk that really can't load shows its error (App's `Crash`)
 // instead of looping.
 import type { ComponentType } from 'react'
-import { keepSession, readSession } from '../state/local'
+import { keepLocal, keepSession, readLocal, readSession } from '../state/local'
 
 const RELOADED = 'north-star.chunk-reload'
 const RELOAD_GAP_MS = 60_000 // tokens-ok: how long a reload counts as just done, not a design value
@@ -24,6 +24,18 @@ function reloadOnce(error: unknown): never {
 }
 
 export const loadWorkspace = () => import('../views/workspace/canvas/WorkspaceLayout').catch(reloadOnce)
+
+// The workspaces page and what it brings (the data layer's Firestore, the settings): a signed-in page's code, so the
+// landing loads without it (D-451).
+export const loadWorkspaces = () => import('../views/workspaces/Workspaces').catch(reloadOnce)
+
+// Whoever was signed in here last time most likely still is: the workspaces page's code is asked for as the app
+// starts, beside the session check and not after it. Only a mark that someone was, never who.
+const SIGNED_IN = 'north-star.signed-in'
+export const rememberSignedIn = (is: boolean) => void keepLocal(SIGNED_IN, is ? '1' : null)
+export function fetchSignedInAhead() {
+  if (readLocal(SIGNED_IN)) void import('../views/workspaces/Workspaces').catch(() => {})
+}
 
 // A chunk the page can do without (the onboarding's coach on the workspaces page): reloads once like the workspace's,
 // and past that draws nothing rather than taking the page down.

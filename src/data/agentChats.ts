@@ -7,7 +7,8 @@
 // Not content: no undo step, no change log (chats are nobody's work on the canvas). Never the key, never a tool's raw
 // result: what's saved is what src/agent/chats.ts' chatDocs gives.
 import { collection, doc, getDoc, getDocs, limit, orderBy, query, updateDoc, where, writeBatch, type QueryConstraint } from 'firebase/firestore'
-import { db, firebase, isDemo } from './firebase'
+import { firebase, isDemo } from './firebase'
+import { db } from './store'
 import { chatTitle, FIRST_PAGE, pageChats, type ChatBody, type ChatCursor, type ChatSummary } from '../agent/chats'
 
 export type ChatListItem = ChatSummary & { id: string }

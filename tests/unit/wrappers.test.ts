@@ -37,7 +37,8 @@ const fake = vi.hoisted(() => {
   return { DEL, data, commits, ref, patch, merge }
 })
 
-vi.mock('../../src/data/firebase', () => ({ db: () => ({}), firebase: { auth: { currentUser: { uid: 'u-alice' } } }, useEmulators: false }))
+vi.mock('../../src/data/firebase', () => ({ firebase: { auth: { currentUser: { uid: 'u-alice' } } }, useEmulators: false }))
+vi.mock('../../src/data/store', () => ({ db: () => ({}), realtime: null }))
 vi.mock('firebase/firestore', () => {
   const snap = (path: string) => ({ exists: () => fake.data.has(path), data: () => structuredClone(fake.data.get(path)) })
   return {

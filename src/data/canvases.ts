@@ -3,7 +3,7 @@
 // own text say which they're on (`canvasId`, missing = `main`); text on a plane goes where its plane goes. Cards, links,
 // tasks and documents stay the workspace's, so a card can be on planes on different canvases.
 import { doc } from 'firebase/firestore'
-import { db } from './firebase'
+import { db } from './store'
 import type { Label } from './labels'
 import type { WithId } from './hooks'
 import type { Piece } from './model'

@@ -3,7 +3,7 @@
 import { collection, getDoc, getDocs, query, where } from 'firebase/firestore'
 import { BUNDLE_COLLECTIONS, makeBundle, type Bundle, type BundleCollection, type BundleDocument, type Raw } from '../io/bundle'
 import { bodyRef, filesAvailable, readFile, type DocBody } from './documents'
-import { db } from './firebase'
+import { db } from './store'
 
 // `leftOut`: documents that are files (images, PDFs) that stayed behind: before Storage is live (D-083), or one that
 // couldn't be read. With it, a file travels in the .zip under files/<id>/ with its thumbnail (D-425).

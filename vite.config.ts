@@ -31,7 +31,15 @@ export default defineConfig({
       output: {
         codeSplitting: {
           groups: [
-            { name: 'firebase', test: /node_modules[\\/](firebase|@firebase|idb)[\\/]/, priority: 2 },
+            // Firebase in the moments it is needed (D-451): the app and the sign-in with the landing; Firestore and the
+            // Realtime Database with the first signed-in page; Storage and Functions when something asks for them. Each
+            // with its `firebase/x` door (a re-export): left in the first group, it would bring the rest with the landing.
+            // What they all stand on, and the sign-in, first: a group takes what its modules import too, so without
+            // this the shared base would go to Firestore's file and the landing would fetch that after all.
+            { name: 'firebase', test: /node_modules[\\/](@?firebase[\\/](app|auth|util|component|logger)|idb|tslib)[\\/]/, priority: 6 },
+            { name: 'firebase-data', test: /node_modules[\\/](@?firebase[\\/](firestore|database|webchannel-wrapper)|re2js)[\\/]/, priority: 5 },
+            { name: 'firebase-storage', test: /node_modules[\\/]@?firebase[\\/]storage[\\/]/, priority: 4 },
+            { name: 'firebase-functions', test: /node_modules[\\/]@?firebase[\\/]functions[\\/]/, priority: 3 },
             { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler|motion|motion-dom|motion-utils|framer-motion|zustand)[\\/]/, priority: 1 },
           ],
         },

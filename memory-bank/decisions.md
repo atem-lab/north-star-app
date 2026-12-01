@@ -36,6 +36,7 @@ feature comes back as a piece, and check them with the user then.
   who may do what (D-426), cleanups (a deleted workspace's data and files, documents' files no summary points to, D-425).
 - Plain paths (`/workspaces/<id>`, `?focus=<id>`, `beside=`), BrowserRouter, index.html copied to 404.html; signing out
   goes to `/`; a link opened signed out continues after sign-in; paths only via `src/app/paths.ts` (D-070, D-174, D-248).
+- What loads when (D-451, docs/specs/loading.md): first (the landing, the session check: `data/firebase.ts` is the app and Auth only), right after (the workspaces page with Firestore and the Realtime Database, made in `data/store.ts`; asked for as the app starts when someone was signed in last time), when opened (settings, the agent, editors, importing). `npm run check:bundle` refuses a later moment's code reached from src/main.tsx and a first load over its budget.
 - The app is `noindex` (the tag in index.html, so in 404.html too): search engines list the product page at atem-lab.com/north-star/ instead (D-448).
 - Local dev and tests on emulators: a `demo-` project, test users Alice/Bob/Carol, RTDB on 9010 (D-020).
 - Every deploy (rules, indexes, functions) is asked for first, after `npm run test:rules`; `deploy:rules` leaves

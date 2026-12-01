@@ -14,7 +14,8 @@ import type { Source, Usage } from '../agent/contract'
 import { keepLocal, readLocal } from '../state/local'
 import { MOVE_SAID_MAX } from '../model/limits'
 import { cut } from '../model/words'
-import { callFunction, db, firebase } from './firebase'
+import { callFunction, firebase } from './firebase'
+import { db, realtime } from './store'
 
 // Whether chats run on the server (D-434): only where it's been switched on in this browser (`northstar.agent.server` =
 // 1, or `?agentServer=1` once), until it's deployed and opened to everyone; on the emulators it needs the functions
@@ -76,7 +77,7 @@ const parse = <T,>(v: unknown): T | null => {
 // this screen, and its end. This tab counts as watching while it's open (the server moves nothing on a screen nobody
 // looks at). Returns the stop.
 export function watchRun(uid: string, run: string, on: { event: (e: RunEvent) => void; move: (m: Move) => void; end: (e: RunEnd) => void }): () => void {
-  const rtdb = firebase?.rtdb
+  const rtdb = realtime
   if (!rtdb) return () => {}
   const live = ref(rtdb, `agentLive/${uid}/${run}`)
   const here = ref(rtdb, `agentCtl/${uid}/${run}/here`)
@@ -106,7 +107,7 @@ export function watchRun(uid: string, run: string, on: { event: (e: RunEvent) =>
   }
 }
 
-const ctl = (uid: string, run: string, part: string) => ref(firebase!.rtdb!, `agentCtl/${uid}/${run}/${part}`)
+const ctl = (uid: string, run: string, part: string) => ref(realtime!, `agentCtl/${uid}/${run}/${part}`)
 export const stopRun = (uid: string, run: string) => set(ctl(uid, run, 'stop'), true)
 // The job stops after the step under way (D-328), told while the run works.
 export const stopAfterStep = (uid: string, run: string, on: boolean) => set(ctl(uid, run, 'after'), on)

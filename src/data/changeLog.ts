@@ -13,7 +13,8 @@
 //
 // READ by the agent: the newest entries, live, with the people's names for whats_new (agentStore's snapshot).
 import { addDoc, collection, limit, onSnapshot, orderBy, query } from 'firebase/firestore'
-import { db, firebase, isDemo } from './firebase'
+import { firebase, isDemo } from './firebase'
+import { db } from './store'
 import { onTracked, useHistory, type TrackedMeta } from './history'
 import { getRealWs } from '../state/wsStore'
 import { changeEntry, fromChangeDoc, mergeEntries, toChangeDoc, type ChangeEntry } from '../model/changeLog'

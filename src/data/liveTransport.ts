@@ -19,7 +19,7 @@ import {
 import { fromBase64, toBase64 } from '../model/base64'
 import { LIVE_DROP_BATCH } from '../model/limits'
 import { whenDocMirrored, type DocAccess } from './access'
-import { firebase } from './firebase'
+import { realtime } from './store'
 import type { LivePacket, LiveState, LiveTransport } from './liveText'
 
 type Stored = { s?: unknown; v?: unknown }
@@ -33,7 +33,7 @@ const packetOf = (snap: DataSnapshot): LivePacket | null => {
 
 // `doc`: the document's summary as this tab reads it, what the copy must say before RTDB's rules agree.
 export function rtdbLive(wid: string, id: string, uid: string, doc: DocAccess): LiveTransport {
-  const rtdb = firebase?.rtdb
+  const rtdb = realtime
   if (!rtdb) throw new Error('Firebase is not configured')
   const root = `live/${wid}/${id}`
   const stateRef = ref(rtdb, `${root}/state`)

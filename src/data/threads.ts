@@ -5,7 +5,8 @@
 // `threadReads/{your uid}`: each thread's `lastAt` when you last had it open.
 import { useCallback, useSyncExternalStore } from 'react'
 import { arrayUnion, collection, doc, getDoc, getDocs, increment, limit, onSnapshot, orderBy, query, setDoc, updateDoc, writeBatch, deleteField } from 'firebase/firestore'
-import { db, firebase } from './firebase'
+import { firebase } from './firebase'
+import { db } from './store'
 import { useQuery, type Live, type WithId } from './hooks'
 import { MENTIONS_MAX, MESSAGE_MAX, type Thread, type ThreadMessage, type ThreadReads, type ThreadTarget } from './model'
 import { authorName } from '../model/words'

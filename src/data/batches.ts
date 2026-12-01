@@ -2,7 +2,7 @@
 // where a batch's rules read other docs), each filled by `put`. The caller commits them one after the other where a rule
 // reads what the last one left (a workspace's delete). Import cuts by bytes too, so it keeps its own.
 import { writeBatch, type WriteBatch } from 'firebase/firestore'
-import { db } from './firebase'
+import { db } from './store'
 import { ATOMIC_WRITE_BYTES, ATOMIC_WRITE_MAX, WRITE_BATCH_MAX } from '../model/limits'
 
 export function inBatches<T>(items: readonly T[], put: (batch: WriteBatch, item: T) => void, size = WRITE_BATCH_MAX): WriteBatch[] {

@@ -9,7 +9,6 @@ import {
 import { useEffect, useState } from 'react'
 import { ACCOUNT_DELETE_MS } from '../ui/foundation/feel'
 import { firebase, functionsOf, isDemo, useEmulators } from './firebase'
-import { leavePresence } from './presence'
 
 export type AuthUser = { id: string; email: string | null; name: string | null; photoURL: string | null }
 
@@ -112,6 +111,7 @@ export async function deleteAccount() {
 
 export async function signOut() {
   if (!firebase) return
-  await leavePresence()
+  // Presence is a signed-in page's code (D-451): whoever signs out has it already.
+  await (await import('./presence')).leavePresence()
   return fbSignOut(firebase.auth)
 }

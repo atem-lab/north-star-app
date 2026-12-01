@@ -7,7 +7,7 @@ import { create } from 'zustand'
 import { accents } from '../styles/tokens'
 import type { AuthUser } from './auth'
 import { whenMember } from './access'
-import { firebase } from './firebase'
+import { realtime } from './store'
 import { AWAY_AFTER_MS } from '../ui/foundation/feel'
 import { authorName } from '../model/words'
 
@@ -298,7 +298,7 @@ export function usePresenceSession(wid: string, user: AuthUser | null, view: Pre
   const photo = safePhoto(user?.photoURL)
 
   useEffect(() => {
-    const rtdb = firebase?.rtdb
+    const rtdb = realtime
     if (!rtdb || !uid) return
     const node = ref(rtdb, `presence/${wid}/${uid}`)
     mine = { node, data: { name: name.slice(0, 80), color: presenceColor(uid), photo, view: 'canvas' }, since: null, ready: false }

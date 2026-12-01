@@ -12,7 +12,8 @@ const fsm = vi.hoisted(() => ({
   refuse: false,
 }))
 
-vi.mock('../data/firebase', () => ({ firebase: { firestore: {} } }))
+vi.mock('../data/firebase', () => ({ firebase: {} }))
+vi.mock('../data/store', () => ({ db: () => ({}) }))
 vi.mock('firebase/firestore', () => ({
   doc: (_db: unknown, ...path: string[]) => ({ path: path.join('/') }),
   onSnapshot: (_ref: unknown, _opts: unknown, next: Listener['next'], error: Listener['error']) => {

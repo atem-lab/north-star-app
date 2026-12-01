@@ -14,11 +14,14 @@ import { DUR } from '../ui/foundation/motionTokens'
 import { Curtain } from '../ui/patterns/Curtain'
 import { runCells } from '../ui/primitives/Appear'
 import { Landing } from '../views/landing/Landing'
-import { Workspaces } from '../views/workspaces/Workspaces'
 import { BACKOFFICE, WORKSPACES } from './paths'
-import { fetchWorkspaceAhead, loadWorkspace } from './chunks'
+import { fetchSignedInAhead, fetchWorkspaceAhead, loadWorkspace, loadWorkspaces, rememberSignedIn } from './chunks'
 import { Crash } from './Crash'
 
+// The first load is the landing's (D-451, docs/specs/loading.md): a signed-in page's code comes when someone is signed
+// in, asked for at once when they were last time.
+fetchSignedInAhead()
+const Workspaces = lazy(() => loadWorkspaces().then((m) => ({ default: m.Workspaces })))
 // A workspace's code comes with it (chunks.ts): the landing and the workspaces page load without it.
 const WorkspaceLayout = lazy(() => loadWorkspace().then((m) => ({ default: m.WorkspaceLayout })))
 // The backoffice (D-434): its own chunk, fetched only by whoever opens it.
@@ -66,6 +69,9 @@ function Shell() {
   useEffect(() => {
     if (user) fetchWorkspaceAhead()
   }, [user])
+  useEffect(() => {
+    if (!isLoading) rememberSignedIn(Boolean(user))
+  }, [isLoading, user])
 
   return (
     <>
@@ -80,7 +86,14 @@ function Shell() {
             <Routes location={shown}>
               {user ? (
                 <>
-                  <Route path={WORKSPACES} element={<Workspaces user={user} />} />
+                  <Route
+                    path={WORKSPACES}
+                    element={
+                      <Suspense fallback={<HoldCurtain name="workspaces-code" />}>
+                        <Workspaces user={user} />
+                      </Suspense>
+                    }
+                  />
                   <Route
                     path={`${WORKSPACES}/:wid`}
                     element={

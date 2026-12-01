@@ -1,20 +1,19 @@
 // What the workspaces page shows of each workspace without loading it (D-338, docs/specs/workspaces-page.md §3): your
-// last visit, its picture, who changed what since, tasks new for you, who's here now; and the writers that keep the
-// visit and the picture up to date from inside a workspace. A few reads each, never the workspace's content.
+// last visit, its picture, who changed what since, tasks new for you, who's here now. A few reads each, never the
+// workspace's content; the writers that keep the visit and the picture up to date from inside a workspace are
+// glanceWriters.ts' (they read the workspace's data, so they come with its code, D-451).
 //
 // The gallery (no Firebase) reads `setDemoGlance`'s made-up values instead; the app never sets them.
-import { collection, doc, documentId, getDoc, limit, onSnapshot, orderBy, query, setDoc, updateDoc, where } from 'firebase/firestore'
+import { collection, doc, documentId, limit, onSnapshot, orderBy, query, where } from 'firebase/firestore'
 import { onValue, ref } from 'firebase/database'
-import { useEffect, useRef, useState } from 'react'
-import { db, firebase, isDemo } from './firebase'
+import { useEffect, useState } from 'react'
+import { firebase, isDemo } from './firebase'
+import { db, realtime } from './store'
 import { useDoc, useQuery, type Live } from './hooks'
 import type { Member, Presence, ThreadReads } from './model'
 import { assignColors, presenceColor } from './presence'
-import type { WorkspaceData } from './workspaceData'
-import { piecesOn } from './canvases'
-import { MAIN } from '../model/canvases'
 import { fromChangeDoc, type ChangeEntry } from '../model/changeLog'
-import { makeSummary, readSummary, type Summary, type SummaryDoc } from '../model/summary'
+import { readSummary, type Summary, type SummaryDoc } from '../model/summary'
 
 // ── The gallery's made-up values ──────────────────────────────────────────────────────────────────────────────────
 export type DemoGlance = { visited?: number; summary?: Summary | null; since?: ChangeEntry[]; newTasks?: number; here?: string[]; names?: Record<string, string> }
@@ -58,95 +57,11 @@ export function useVisits(wids: readonly string[], uid: string): Live<Record<str
   return state
 }
 
-// You're in it now: written on open and on leaving (a hidden tab, closing it, going elsewhere), at most once a minute.
-// The rules want `seen` on a new read-marks doc, so only a first write brings an empty one (as markTasksSeen does).
-const VISIT_EVERY_MS = 60_000
-let lastVisit: Record<string, number> = {}
-async function markVisited(wid: string, force = false) {
-  const user = firebase?.auth.currentUser
-  if (!user || isDemo) return
-  const now = Date.now()
-  if (!force && now - (lastVisit[wid] ?? 0) < VISIT_EVERY_MS) return
-  lastVisit = { ...lastVisit, [wid]: now }
-  const r = doc(db(), 'workspaces', wid, 'threadReads', user.uid)
-  try {
-    await updateDoc(r, { visited: now, updatedAt: now })
-  } catch {
-    // Not there yet: the rules refuse an update with no `seen` (permission-denied, not not-found), so look first; a
-    // merge with `seen: {}` on one that's there would empty its threads' read marks.
-    const there = await getDoc(r).then((d) => d.exists()).catch(() => true)
-    if (!there) await setDoc(r, { seen: {}, visited: now, updatedAt: now }, { merge: true }).catch(() => {})
-  }
-}
-export function useMarkVisits(wid: string) {
-  useEffect(() => {
-    void markVisited(wid, true)
-    const leave = () => void markVisited(wid, true)
-    const onHide = () => document.hidden && leave()
-    document.addEventListener('visibilitychange', onHide)
-    window.addEventListener('pagehide', leave)
-    return () => {
-      document.removeEventListener('visibilitychange', onHide)
-      window.removeEventListener('pagehide', leave)
-      leave()
-    }
-  }, [wid])
-}
-
 // ── The picture ───────────────────────────────────────────────────────────────────────────────────────────────────
 export function useSummary(wid: string): Live<Summary | null> {
   const got = useDoc<SummaryDoc>(isDemo ? null : `workspaces/${wid}/summary/main`)
   if (isDemo) return live(demo[wid]?.summary ?? null)
   return { ...got, data: readSummary(got.data) }
-}
-
-// Kept up to date by owners and editors from what their browser has loaded: when it differs from the last written,
-// at most every 5 minutes, and once on leaving (a hidden tab, closing it, going elsewhere). Viewers never write it.
-const SUMMARY_EVERY_MS = 5 * 60_000
-const SUMMARY_CHECK_MS = 60_000
-function summaryOf(data: WorkspaceData) {
-  const first = data.canvases[0]?.id ?? MAIN
-  const pieces = [...piecesOn(first, data.pieces, data.spots)].sort((a, b) => a.createdAt - b.createdAt)
-  return makeSummary(pieces, data.cards, data.places)
-}
-export function useSummaryWriter(wid: string, data: WorkspaceData, loading: boolean, editor: boolean) {
-  const latest = useRef(data)
-  latest.current = data
-  useEffect(() => {
-    const user = firebase?.auth.currentUser
-    if (!editor || loading || !user || isDemo) return
-    let written = ''
-    let writtenAt = 0
-    const keyOf = (s: ReturnType<typeof summaryOf>) => `${s.pieces}|${s.cards}`
-    const write = (force: boolean) => {
-      const s = summaryOf(latest.current)
-      const key = keyOf(s)
-      if (key === written || (!force && Date.now() - writtenAt < SUMMARY_EVERY_MS)) return
-      written = key
-      writtenAt = Date.now()
-      const d: SummaryDoc = { by: user.uid, at: Date.now(), ...s }
-      setDoc(doc(db(), 'workspaces', wid, 'summary', 'main'), d).catch(() => {})
-    }
-    // What's there already: written now when this browser's differs (a workspace nobody pictured yet, or changed).
-    getDoc(doc(db(), 'workspaces', wid, 'summary', 'main'))
-      .then((snap) => {
-        const was = snap.data() as SummaryDoc | undefined
-        if (was) ((written = `${was.pieces}|${was.cards}`), (writtenAt = was.at))
-        write(true)
-      })
-      .catch(() => {})
-    const timer = window.setInterval(() => write(false), SUMMARY_CHECK_MS)
-    const onHide = () => document.hidden && write(true)
-    const leave = () => write(true)
-    document.addEventListener('visibilitychange', onHide)
-    window.addEventListener('pagehide', leave)
-    return () => {
-      window.clearInterval(timer)
-      document.removeEventListener('visibilitychange', onHide)
-      window.removeEventListener('pagehide', leave)
-      leave()
-    }
-  }, [wid, editor, loading])
 }
 
 // ── Since you left ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -204,7 +119,7 @@ export function useHereNow(wid: string, memberIds: readonly string[], uid: strin
   const key = memberIds.join(' ')
   useEffect(() => {
     if (isDemo) return setHere((demo[wid]?.here ?? []).map((name) => ({ uid: name, name, color: presenceColor(name) })))
-    const rtdb = firebase?.rtdb
+    const rtdb = realtime
     if (!rtdb) return
     const members = new Set(key.split(' '))
     return onValue(

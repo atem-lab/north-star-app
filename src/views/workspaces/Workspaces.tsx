@@ -8,9 +8,7 @@ import { useNavigate } from 'react-router-dom'
 import { workspacePath } from '../../app/paths'
 import type { AuthUser } from '../../data/auth'
 import type { WithId } from '../../data/hooks'
-import { importWorkspace } from '../../data/importWorkspace'
 import type { Workspace } from '../../data/model'
-import { readBundle } from '../../io/bundle'
 import {
   acceptInvite,
   createWorkspace,
@@ -159,6 +157,8 @@ export function Workspaces({ user }: { user: AuthUser }) {
     setBusy(true)
     setNote({ text: `importing ${f.name}…` })
     try {
+      // Reading a file and writing a workspace from it: fetched when someone imports one (D-451).
+      const [{ importWorkspace }, { readBundle }] = await Promise.all([import('../../data/importWorkspace'), import('../../io/bundle')])
       const result = await importWorkspace(await readBundle(f), user.id, authorName(user))
       learn('ws-made')
       if (!result.skipped) return go(result.workspaceId)

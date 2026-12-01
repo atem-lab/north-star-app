@@ -5,13 +5,14 @@
 // and says nothing. Shape and merge: src/onboarding/seenMerge.ts.
 import { deleteField, doc, onSnapshot, setDoc, type DocumentSnapshot } from 'firebase/firestore'
 import { firebase } from './firebase'
+import { db } from './store'
 import { cleanSeenState, mergeSeenState, type SeenState } from '../onboarding/seenMerge'
 import { SANDBOX_KEY } from '../onboarding/devSandbox'
 import { keepLocal, keepSession, readLocal, readSession } from '../state/local'
 
 const localKey = (uid: string) => `north-star:onboarding:${uid}`
 
-const seenRef = (uid: string) => doc(firebase!.firestore, 'users', uid, 'private', 'onboarding')
+const seenRef = (uid: string) => doc(db(), 'users', uid, 'private', 'onboarding')
 
 export function readLocalSeen(uid: string): SeenState | null {
   try {

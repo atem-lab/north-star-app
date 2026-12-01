@@ -6,7 +6,8 @@
 import { collection, doc, getDoc, query, where } from 'firebase/firestore'
 import { KEY_ALLOWED_MAX, KEY_MODELS_MAX } from '../model/limits'
 import type { Role } from './model'
-import { callFunction, db, firebase, functionUrl } from './firebase'
+import { callFunction, firebase, functionUrl } from './firebase'
+import { db } from './store'
 import { useDoc, useQuery } from './hooks'
 
 export type KeyAccess = 'everyone' | 'chosen'

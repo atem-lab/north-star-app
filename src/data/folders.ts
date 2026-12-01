@@ -3,7 +3,7 @@
 // (firestore.rules' content shapes): every member sees them, owners and editors make, rename, move and delete them. A document is moved by its author, or by an
 // owner or editor once it's shared (firestore.rules). Every write through tracked(): one undo step each.
 import { collection, deleteField, doc, setDoc, updateDoc, writeBatch } from 'firebase/firestore'
-import { db } from './firebase'
+import { db } from './store'
 import { absent, tracked } from './history'
 import type { WithId } from './hooks'
 import type { Doc } from './documents'
