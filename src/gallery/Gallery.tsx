@@ -27,6 +27,68 @@ useHistory.subscribe((s, prev) => {
   if (s.notice && s.notice !== prev.notice && s.notice.text === READ_ONLY) countRefused()
 })
 
+// A state's frame is the whole gallery again, and in dev that is every module asked for one by one (some 850). A
+// dozen frames asking at once is more than the browser gives a page: requests fail, and those frames stay empty. So
+// the frames load a few at a time, in the order they stand, and one that came up empty is loaded again.
+const FRAMES_AT_ONCE = 3
+const FRAME_TRIES = 2
+let framesLoading = 0
+const framesWaiting: (() => void)[] = []
+function takeTurn(go: () => void) {
+  if (framesLoading < FRAMES_AT_ONCE) {
+    framesLoading++
+    go()
+  } else framesWaiting.push(go)
+  return () => {
+    const i = framesWaiting.indexOf(go)
+    if (i >= 0) framesWaiting.splice(i, 1)
+  }
+}
+function giveTurn() {
+  framesLoading--
+  const next = framesWaiting.shift()
+  if (!next) return
+  framesLoading++
+  next()
+}
+
+function TileView({ src, title }: { src: string; title: string }) {
+  const [on, setOn] = useState(false)
+  const turn = useRef<'none' | 'has' | 'gave'>('none')
+  const tries = useRef(0)
+  const give = () => {
+    if (turn.current !== 'has') return
+    turn.current = 'gave'
+    giveTurn()
+  }
+  useEffect(() => {
+    turn.current = 'none'
+    const leave = takeTurn(() => {
+      turn.current = 'has'
+      setOn(true)
+    })
+    return () => {
+      leave()
+      give()
+    }
+  }, [])
+  return (
+    <iframe
+      className={styles.tileView}
+      src={on ? src : undefined}
+      tabIndex={-1}
+      title={title}
+      onLoad={(e) => {
+        const w = e.currentTarget.contentWindow as (Window & { __gallery?: unknown }) | null
+        if (!on || !w || w.location.href === 'about:blank') return
+        // The entry sets `__gallery` once it has run: without it, its modules didn't all come.
+        if (!w.__gallery && tries.current++ < FRAME_TRIES) return w.location.reload()
+        give()
+      }}
+    />
+  )
+}
+
 type Address = { c: string | null; s: string | null; theme: 'dark' | 'light'; motion: 'full' | 'reduced'; on: 'page' | 'piece'; zoom: '1' | '2'; alone: boolean; side: 'map' | 'tree' }
 
 const subscribeHash = (on: () => void) => {
@@ -219,7 +281,7 @@ export function Gallery() {
                     {names.map((n) => (
                       <button key={n} className={styles.tile} onClick={() => go({ s: stateSlug(n) })} title={`open ${n}, large and live`}>
                         <span className={styles.tileFrame} data-small={specOf(entry.states[n]).size !== 'full' || undefined}>
-                          <iframe className={styles.tileView} src={`gallery.html${hashOf({ ...a, c: entry.id, s: stateSlug(n), alone: true })}`} loading="lazy" tabIndex={-1} title={n} />
+                          <TileView src={`gallery.html${hashOf({ ...a, c: entry.id, s: stateSlug(n), alone: true })}`} title={n} />
                         </span>
                         <span className={styles.tileName}>{n}</span>
                       </button>

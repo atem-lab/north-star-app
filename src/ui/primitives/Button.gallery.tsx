@@ -60,6 +60,17 @@ export default example({
     hover: { render: () => <Button data-g="b" onClick={none}>edit</Button>, hover: '[data-g="b"]' },
     'primary hover': { render: () => <Button tone="primary" data-g="p" onClick={none}>save</Button>, hover: '[data-g="p"]' },
     'danger hover': { render: () => <Button tone="danger" data-g="d" onClick={none}>delete</Button>, hover: '[data-g="d"]' },
+    // D-453: a button that asked a server. The light runs round it while it works, and closes into a ring for how it
+    // went; the main one is black and white at rest and wakes when pointed at.
+    'at work, and how it ended (D-453)': () =>
+      row([
+        ['the main one, at rest (point at it)', <Button tone="primary" onClick={none}>save</Button>],
+        ['working', <Button tone="primary" working onClick={none}>save</Button>],
+        ['it went well', <Button tone="primary" ended="well" onClick={none}>save</Button>],
+        ['it did not', <Button tone="primary" ended="ill" onClick={none}>save</Button>],
+        ['a plain one working', <Button working onClick={none}>check</Button>],
+        ['a danger one working', <Button tone="danger" working onClick={none}>delete…</Button>],
+      ]),
     'md accents': () =>
       row((['magenta', 'cyan', 'yellow', 'blue', 'green'] as const).map((a) => [a, <Button size="md" accent={a} onClick={none}>create workspace</Button>])),
     'md hover': { render: () => <Button size="md" data-g="m" onClick={none}>create workspace</Button>, hover: '[data-g="m"]' },
