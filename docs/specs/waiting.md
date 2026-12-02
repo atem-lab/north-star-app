@@ -86,7 +86,12 @@ ending is its ring at once, the cursor is in colour and still.
 - **Looked at and left**: a sent message already shows at once (Firestore draws a write before the server has it),
   so there is nothing to wait for but the button. The workspaces page's rows have no room to stand a value in: "since
   you left" and "new tasks" are there only when there is something to say, which isn't known before it comes.
-- **Still to do**: the ring on the rest of the buttons that ask a server; `focus` used where content arrives.
+- **Finished 2026-12-03**: the ending ring on the remaining buttons that ask a server (the export's download,
+  deleting the account, agreeing to North Star's key); `focus` where content was waited for (the agent's notes, the
+  backoffice's board, a PDF's pages); a failed import is said once, at the foot.
+- **Tried in the app on the emulators 2026-12-03**: sending files (two in, one refused: the red ring stays with its
+  reason), a thread's send button, the export, importing (well, and a broken file), deleting a workspace. Not tried
+  with a real wait: the agent's column at work (it needs a key) and a PDF.
 - **What needs more than a look**: an upload's progress (today's call reports none), a delete's count (the cascade
   knows how many things there are and tells nobody), the light's speed along a long thin edge (a conic stroke goes
   faster along the long sides).

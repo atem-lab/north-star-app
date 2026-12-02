@@ -9,6 +9,7 @@ import type { PromptEntry } from '../../ui/foundation/promptModel'
 import { InPlaceMenu } from '../../ui/patterns/InPlaceMenu'
 import { Markdown } from '../../ui/primitives/Markdown'
 import { Soft } from '../../ui/primitives/Soft'
+import { useArrived } from '../../ui/foundation/arrived'
 import { Spinner } from '../../ui/primitives/Spinner'
 import { ago } from '../../ui/foundation/ago'
 import { Field } from '../../ui/primitives/Field'
@@ -110,6 +111,8 @@ export function NotesView() {
   const viewer = isViewer(wid)
   const ws = useWs()
   const doc = ws.documents?.find((d) => d.id === NOTES_ID)
+  // The notes were waited for here: they come into focus (D-453).
+  const arrived = useArrived(!text && !!doc)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
   const [said, setSaid] = useState('')
@@ -154,7 +157,7 @@ export function NotesView() {
         </div>
       ) : (
         <>
-          <div className={styles.page}>{text ? <Markdown text={text} /> : doc ? <Soft label="reading what the agent remembers" lines={4} /> : <p className={styles.none}>Nothing yet. Tell the agent "remember …", or write the first lines here.</p>}</div>
+          <div className={[styles.page, arrived && styles.arrive].filter(Boolean).join(' ')}>{text ? <Markdown text={text} /> : doc ? <Soft label="reading what the agent remembers" lines={4} /> : <p className={styles.none}>Nothing yet. Tell the agent "remember …", or write the first lines here.</p>}</div>
           <div className={styles.foot}>
             <ButtonGroup>
               {!viewer && (

@@ -71,7 +71,7 @@ RULES.code = [
   ['storage', /\b(?:local|session)Storage\./g, /^src\/state\/local\.ts$/],
   // D-453: "loading…", "saving…" written where something waits. Waiting is shown by the kit (Soft, Loading, Light,
   // `<Button working>`), which is its home.
-  ['waitWord', /\b(?:loading|saving|sending|checking|deleting|importing|exporting|uploading|packing|thinking)\b[^'"`<{}\n]*(?:…|\.\.\.)/gi, /^src\/ui\//],
+  ['waitWord', /\b(?:loading|saving|sending|checking|deleting|importing|exporting|uploading|packing|thinking|asking|reading|opening)\b[^'"`<{}\n]*(?:…|\.\.\.)/gi, /^src\/ui\//],
   ['rawCut', /\.slice\(0,\s*\d{2,}\)|\.length\s*(?:>=?|<=?)\s*\d{2,}/g, /^src\/model\/limits\.ts$/, /^src\/(?:model|ops|data)\//],
   // The raw element's homes are the primitives that are it.
   ['kitRaw', /<(?:button|input|textarea)\b/g, /^src\/ui\/primitives\/(?:Button|ToolButton|Checkbox|Chip|Field|Tabs|Slider)\.tsx$/, /^src\/ui\//],

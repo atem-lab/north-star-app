@@ -24,6 +24,7 @@ import {
   useWorkspace } from '../../../data/workspaces'
 import { useHoldCurtain } from '../../../state/curtain'
 import { useWork } from '../../../state/work'
+import { useEnded } from '../../../ui/foundation/ended'
 import { Button } from '../../../ui/primitives/Button'
 import { AutosaveField } from '../../../ui/primitives/AutosaveField'
 import { DecodeText } from '../../../ui/primitives/DecodeText'
@@ -178,16 +179,18 @@ function WorkspaceSettings({ page, wid, workspace, requests }: SettingsProps) {
 function ExportSection({ wid, workspace }: { wid: string; workspace: WorkspaceCtx['workspace'] }) {
   const { user } = useAuth()
   const [busy, setBusy] = useState(false)
+  const [ended, end] = useEnded()
   const [error, setError] = useState<string | null>(null)
   const [packed, setPacked] = useState<string | null>(null)
 
   const run = async () => {
     if (!user) return
     setBusy(true)
+    end()
     setError(null)
     setPacked(null)
     // Packing reads the whole workspace: said at the foot too, so the settings can be closed meanwhile (D-453).
-    const { start, end } = useWork.getState()
+    const { start, end: endJob } = useWork.getState()
     const job = start(`Packing ${workspace.name}`)
     try {
       const { bundle, leftOut } = await exportWorkspace(wid, user.id, workspace)
@@ -199,10 +202,12 @@ function ExportSection({ wid, workspace }: { wid: string; workspace: WorkspaceCt
           `${n(bundle.cells.length, 'cell')} and ${n(bundle.documents.length, 'document')}.` +
           (leftOut ? ` ${n(leftOut, 'file')} (images, PDFs) stayed behind: ${filesAvailable ? "they couldn't be read." : "files can't travel until Storage is live."}` : ''),
       )
-      end(job, 'well', `${workspace.name} is packed`)
+      end('well')
+      endJob(job, 'well', `${workspace.name} is packed`)
     } catch (e) {
       setError((e as Error).message)
-      end(job, 'ill', `${workspace.name} wasn't packed`, (e as Error).message)
+      end('ill')
+      endJob(job, 'ill', `${workspace.name} wasn't packed`, (e as Error).message)
     } finally {
       setBusy(false)
     }
@@ -215,7 +220,7 @@ function ExportSection({ wid, workspace }: { wid: string; workspace: WorkspaceCt
           label="the workspace as a .zip"
           hint="Everything on every canvas and the documents you can see, to import again from the workspaces page. Members, invite codes and threads stay here."
         >
-          <Button tone="primary" onClick={() => void run()} working={busy}>
+          <Button tone="primary" onClick={() => void run()} working={busy} ended={ended}>
             download .zip
           </Button>
         </Row>

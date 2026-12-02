@@ -208,7 +208,7 @@ function PdfPages({ d }: { d: WithId<Doc> }) {
           </Button>
         </div>
       )}
-      <div ref={box} className={styles.pdf} data-dark={dark || undefined} />
+      <div ref={box} className={[styles.pdf, state === 'shown' && styles.arrive].filter(Boolean).join(' ')} data-dark={dark || undefined} />
       {state === 'shown' && (d.pages ?? 0) > PDF_PAGES && <p className={styles.note}>{plural((d.pages ?? 0) - PDF_PAGES, 'more page')}: download it to read them.</p>}
     </>
   )

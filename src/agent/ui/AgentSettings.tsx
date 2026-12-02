@@ -15,6 +15,7 @@ import { EFFORTS, PAYS, pickable, readKey, suggested, useAgentSettings, type Pay
 import { plainError } from './errors'
 import styles from './AgentSettings.module.css'
 import { Button } from '../../ui/primitives/Button'
+import { Spinner } from '../../ui/primitives/Spinner'
 import { useEnded } from '../../ui/foundation/ended'
 import { ButtonGroup } from '../../ui/primitives/ButtonGroup'
 import { Field } from '../../ui/primitives/Field'
@@ -274,13 +275,15 @@ function PaySection() {
   const pay = useAgentSettings((x) => x.pay)
   const lab = useAgentSettings((x) => x.lab)
   const [busy, setBusy] = useState(false)
+  const [agreed, endAgree] = useEnded()
   const [said, setSaid] = useState<string | null>(null)
   useEffect(() => void labStatusOf().then((l) => useAgentSettings.getState().setLab(l), () => {}), [])
   const agree = () => {
     setBusy(true)
+    endAgree()
     void agreeToLab()
       .then(() => labStatusOf())
-      .then((l) => (useAgentSettings.getState().setLab(l), setSaid("Thanks. North Star's key is yours to use.")), (e) => setSaid(plainError((e as Error)?.message ?? String(e)).text))
+      .then((l) => (useAgentSettings.getState().setLab(l), endAgree('well'), setSaid("Thanks. North Star's key is yours to use.")), (e) => (endAgree('ill'), setSaid(plainError((e as Error)?.message ?? String(e)).text)))
       .finally(() => setBusy(false))
   }
   const eur = (c: number) => `€${(c / 100).toFixed(2)}`
@@ -293,7 +296,7 @@ function PaySection() {
         label="North Star's key"
         wide={lab?.state === 'open' && !lab.agreed}
         hint={
-          !lab ? 'Asking…' : lab.state !== 'open' ? LAB_WORDS[lab.state] : lab.agreed ? `${eur(lab.usedCents)} of ${eur(lab.limitCents)} this month. It starts again on ${lab.resets}. Models: ${lab.models.join(', ')}.` : (
+          !lab ? <Spinner /> : lab.state !== 'open' ? LAB_WORDS[lab.state] : lab.agreed ? `${eur(lab.usedCents)} of ${eur(lab.limitCents)} this month. It starts again on ${lab.resets}. Models: ${lab.models.join(', ')}.` : (
             <>
               A free allowance of {eur(lab.limitCents)} a month, paid by North Star. Your requests and the workspace content they need go through North
               Star's server to OpenAI; we keep counts and cost, never your words; OpenAI keeps abuse logs for 30 days. It can change or stop.{' '}
@@ -305,7 +308,7 @@ function PaySection() {
         }
       >
         {lab?.state === 'open' && !lab.agreed ? (
-          <Button tone="main" working={busy} onClick={agree}>
+          <Button tone="main" working={busy} ended={agreed} onClick={agree}>
             I agree, use it
           </Button>
         ) : (

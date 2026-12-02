@@ -133,3 +133,8 @@
 .dl[data-sign='gap'] {
   color: var(--fg-faint);
 }
+
+/* What was waited for comes into focus (D-453). */
+.arrive {
+  composes: focus from '../../ui/foundation/Enter.module.css';
+}

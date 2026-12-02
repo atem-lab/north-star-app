@@ -260,3 +260,8 @@ a.cite:hover {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
 }
+
+/* A PDF's pages were waited for (its reader, then the file): they come into focus (D-453). */
+.arrive {
+  composes: focus from '../../../ui/foundation/Enter.module.css';
+}

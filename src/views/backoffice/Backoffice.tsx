@@ -19,6 +19,7 @@ import { Choice } from '../../ui/primitives/Choice'
 import { CommitField } from '../../ui/primitives/CommitField'
 import { Empty } from '../../ui/primitives/Empty'
 import { Soft } from '../../ui/primitives/Soft'
+import { useArrived } from '../../ui/foundation/arrived'
 import { Field } from '../../ui/primitives/Field'
 import { HazardConfirm } from '../../ui/patterns/HazardConfirm'
 import { Select } from '../../ui/patterns/Select'
@@ -71,6 +72,8 @@ function BackofficeView({ board, error, onRead }: { board: Board | null; error: 
   const [said, setSaid] = useState<{ text: string; tone?: 'error' } | null>(null)
   const [busy, setBusy] = useState(false)
   const [callsOf, setCallsOf] = useState<string>('')
+  // The board was waited for here: it comes into focus (D-453).
+  const arrived = useArrived(!board && !error)
   const current = PAGES.find((p) => p.id === page)!
   // Each change: said in words, then the board read again.
   const act = async (what: () => Promise<unknown>, done: string) => {
@@ -108,7 +111,7 @@ function BackofficeView({ board, error, onRead }: { board: Board | null; error: 
               <Button onClick={() => window.history.back()}>back</Button>
             </ButtonGroup>
           </header>
-          <div className={styles.page} key={page}>
+          <div className={[styles.page, arrived && styles.arrive].filter(Boolean).join(' ')} key={page}>
             {said && <Note tone={said.tone}>{said.text}</Note>}
             {error && <Note tone="error">{error}</Note>}
             {!board ? (

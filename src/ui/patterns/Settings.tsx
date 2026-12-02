@@ -16,6 +16,7 @@ import { useMotion, type MotionPref } from '../../state/motion'
 import { themeAccent, useTheme, type ThemePref } from '../../state/theme'
 import { AgentSettings } from '../../agent/ui/AgentSettings'
 import { Button } from '../primitives/Button'
+import { useEnded } from '../foundation/ended'
 import { Avatar } from '../primitives/Avatar'
 import { Choice } from '../primitives/Choice'
 import { Slider } from '../primitives/Slider'
@@ -191,19 +192,21 @@ function BackofficeLink({ uid }: { uid: string }) {
 function DeleteAccount() {
   const [ask, setAsk] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [ended, end] = useEnded()
   const [error, setError] = useState<string | null>(null)
   const go = () => {
     setAsk(false)
     setBusy(true)
+    end()
     setError(null)
     deleteAccount()
-      .catch((e: Error) => setError(e.message))
+      .catch((e: Error) => (end('ill'), setError(e.message)))
       .finally(() => setBusy(false))
   }
   return (
     <>
       <Row label="delete account" hint="This also deletes any workspace you're the only member of.">
-        <Button tone="danger" working={busy} onClick={() => setAsk(true)}>
+        <Button tone="danger" working={busy} ended={ended} onClick={() => setAsk(true)}>
           delete…
         </Button>
       </Row>

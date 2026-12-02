@@ -171,8 +171,8 @@ export function Workspaces({ user }: { user: AuthUser }) {
       const n = result.skipped
       setNote({ text: `Imported. ${n} ${n === 1 ? 'thing was' : 'things were'} left out: broken, or pointing at something not in the file.`, tone: 'ok', open: result.workspaceId })
     } catch (e) {
+      // Said once, at the foot, where it stays until dismissed.
       end(job, 'ill', `${cut(f.name, 28)} wasn't imported`, (e as Error).message)
-      setNote({ text: (e as Error).message, tone: 'warn' })
     } finally {
       setBusy(false)
       if (file.current) file.current.value = ''
