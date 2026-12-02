@@ -164,8 +164,8 @@ function Members({ n, wid, workspace, run }: { n: number; wid: string; workspace
       )}
       {members.hasMore && (
         <div className={styles.more}>
-          <Button onClick={members.more} disabled={members.loadingMore}>
-            {members.loadingMore ? 'loading…' : 'show more'}
+          <Button onClick={members.more} working={members.loadingMore}>
+            show more
           </Button>
           <span className={styles.dim}>
             {listed.length} of {total}

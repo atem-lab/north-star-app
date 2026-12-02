@@ -209,6 +209,8 @@
   --dur-blink: 1s; /* a caret's or a pulse's beat */
   --dur-work-turn: 2600ms; /* the light of work going once round a thing */
   --dur-work-close: 420ms; /* the light closing into a whole ring when the work ends */
+  --dur-soft: 1700ms; /* the light passing through a soft shape that stands for what isn't there yet */
+  --dur-focus: 700ms; /* what was waited for coming into focus */
 
   /* The light of work (D-453, docs/specs/waiting.md): the screen is black and white at rest, and what is working has
      light running round its edge: the four accents as one stroke, and the stroke again, blurred, as its glow. When the
@@ -225,6 +227,9 @@
   --work-dark: 55%; /* how much of the way round is dark: the rest is the stroke of light */
   --ended-well: var(--accent-green);
   --ended-ill: #ff4b55;
+  /* What isn't there yet (Soft.tsx) and its coming (Enter.module.css `focus`): how blurred and how far below it starts. */
+  --focus-blur: 12px;
+  --focus-rise: 8px;
 
   --mark-spring: cubic-bezier(0.3, 1.8, 0.5, 1);
 

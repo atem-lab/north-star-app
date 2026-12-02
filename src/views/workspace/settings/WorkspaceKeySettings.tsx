@@ -13,6 +13,7 @@ import { centsTyped, eurText, microToCents, monthOf, USD_PER_EUR } from '../../.
 import { CommitField } from '../../../ui/primitives/CommitField'
 import { FIT_WORDS, KNOWN_MODELS, SUGGESTED } from '../../../agent/models'
 import { Button } from '../../../ui/primitives/Button'
+import { useEnded, type Ended } from '../../../ui/foundation/ended'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Checkbox } from '../../../ui/primitives/Checkbox'
 import { Choice } from '../../../ui/primitives/Choice'
@@ -45,16 +46,20 @@ export function WorkspaceKeyView({ wid, workspace, me, config, names, spend = []
   const owner = role === 'owner'
   const [said, setSaid] = useState<{ text: string; tone?: 'error' } | null>(null)
   const [busy, setBusy] = useState(false)
+  // A save that was refused: the ring round the form's button (D-453); why is said beside it.
+  const [ended, end] = useEnded()
   const [replacing, setReplacing] = useState(false)
   const has = !!config?.hasKey
 
   const run = async (what: () => Promise<unknown>, done: string) => {
     setBusy(true)
+    end()
     setSaid(null)
     try {
       await what()
       setSaid({ text: done })
     } catch (e) {
+      end('ill')
       setSaid({ text: (e as Error)?.message ?? String(e), tone: 'error' })
     } finally {
       setBusy(false)
@@ -121,6 +126,7 @@ export function WorkspaceKeyView({ wid, workspace, me, config, names, spend = []
           ) : (
             <KeyForm
               busy={busy}
+              ended={ended}
               onCancel={replacing ? () => setReplacing(false) : undefined}
               onSave={(key) =>
                 void run(async () => {
@@ -205,7 +211,7 @@ export function WorkspaceKeyView({ wid, workspace, me, config, names, spend = []
 }
 
 // The key's form: pasted, then saved (checked with OpenAI first); the backoffice's key too (D-434).
-export function KeyForm({ busy, onSave, onCancel, label = "the workspace's OpenAI key" }: { busy: boolean; onSave: (key: string) => void; onCancel?: () => void; label?: string }) {
+export function KeyForm({ busy, ended, onSave, onCancel, label = "the workspace's OpenAI key" }: { busy: boolean; ended?: Ended; onSave: (key: string) => void; onCancel?: () => void; label?: string }) {
   const [draft, setDraft] = useState('')
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -220,7 +226,7 @@ export function KeyForm({ busy, onSave, onCancel, label = "the workspace's OpenA
             cancel
           </Button>
         )}
-        <Button tone="main" type="submit" disabled={!draft.trim()} working={busy}>
+        <Button tone="main" type="submit" disabled={!draft.trim()} working={busy} ended={ended}>
           save
         </Button>
       </ButtonGroup>

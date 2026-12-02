@@ -10,7 +10,7 @@ import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
 import { DOC_LIMITS, DocumentError, docRights, downloadDocument, emptyDocuments, filesAvailable, newDocument, refusal, renameDocument, shareDocument, typeOfFile, uploadFile, uploadMarkdown, useFileUrl, type Doc, type DocCol, type DocKind, type DocumentsSetup } from '../../../data/documents'
 import { setDocumentsSetup } from '../../../data/pieces'
-import { useHistory } from '../../../data/history'
+import { useWork } from '../../../state/work'
 import { useAuth } from '../../../data/auth'
 import { roleOf } from '../../../data/workspaces'
 import { type Bounds, type PlaneCam } from '../../../state/canvasView'
@@ -87,8 +87,7 @@ export const useDocUi = create<{
   // A document the agent proposes, read before it's made (D-381, D-382): its text in the reader's own view, beside the
   // agent's column; the preview's `create` makes it. Not a document yet: nothing here is written.
   draft: DocDraft | null
-  uploads: { name: string; state: 'sending' | 'done' | 'refused'; why?: string }[]
-}>(() => ({ pages: {}, readers: [], sideBySide: false, listHidden: false, readerAt: null, readerZooms: {}, readerWeights: {}, renaming: null, unsharing: null, drag: null, dropped: null, placing: null, deleting: null, reading: null, editing: false, beside: false, draft: null, uploads: [] }))
+}>(() => ({ pages: {}, readers: [], sideBySide: false, listHidden: false, readerAt: null, readerZooms: {}, readerWeights: {}, renaming: null, unsharing: null, drag: null, dropped: null, placing: null, deleting: null, reading: null, editing: false, beside: false, draft: null }))
 
 export type DocDraft = {
   // The preview's item it is (the agent's), so a new preview closes it.
@@ -508,31 +507,32 @@ const dragOut = (docId: string) => (e: ReactPointerEvent<HTMLElement>) => {
 
 // Files given to the workspace (dropped, or picked from `[upload]`): a .md, and an image or a PDF where files are kept
 // (D-425: Storage, `filesAvailable`); anything else says why not.
-// Each upload's line shows in the list's tools until it's done. The new documents' ids, in order.
+// They go up as work in the background (src/state/work.ts, D-453): the foot of the screen says how many are in, and
+// which were left out and why. The new documents' ids, in order.
 export async function uploadFiles(wid: string, who: { uid: string; name: string }, files: File[]): Promise<string[]> {
-  const say = useHistory.getState().say
+  const { start, step, end } = useWork.getState()
   const ids: string[] = []
-  for (const f of files) {
+  const out: string[] = []
+  const job = start(files.length === 1 ? `Sending ${cut(files[0].name, 28)}` : `Sending ${files.length} files`, files.length > 1 ? files.length : undefined)
+  for (const [i, f] of files.entries()) {
     const why = refusal(f)
-    const line = { name: f.name, state: why ? ('refused' as const) : ('sending' as const), ...(why ? { why } : {}) }
-    useDocUi.setState((s) => ({ uploads: [...s.uploads.filter((u) => u.name !== f.name), line] }))
     if (why) {
-      say(`${f.name}: ${why}`)
+      out.push(`${cut(f.name, 28)}: ${why}`)
+      step(job, i + 1)
       continue
     }
     const type = typeOfFile(f)
     try {
       // A file (an image, a PDF, D-425): its size, pages and thumbnail worked out here, then it goes up.
       ids.push(type === 'text/markdown' ? await uploadMarkdown(wid, who, f) : await uploadFile(wid, who, f, await import('./fileFacts').then((m) => m.fileFacts(f, type ?? ''))))
-      useDocUi.setState((s) => ({ uploads: s.uploads.map((u) => (u.name === f.name ? { ...u, state: 'done' } : u)) }))
     } catch (e) {
-      const msg = e instanceof DocumentError ? e.message : "couldn't upload it"
-      useDocUi.setState((s) => ({ uploads: s.uploads.map((u) => (u.name === f.name ? { ...u, state: 'refused', why: msg } : u)) }))
-      say(`${f.name}: ${msg}`)
+      out.push(`${cut(f.name, 28)}: ${e instanceof DocumentError ? e.message : "couldn't upload it"}`)
     }
+    step(job, i + 1)
   }
-  // The lines go a moment after the last one's done.
-  setTimeout(() => useDocUi.setState((s) => ({ uploads: s.uploads.filter((u) => u.state === 'sending') })), 2400)
+  const n = ids.length
+  if (out.length) end(job, 'ill', files.length === 1 ? 'Not sent' : `${n} of ${files.length} files are in`, out.join(' · '))
+  else end(job, 'well', n === 1 ? `${cut(files[0].name, 28)} is in` : `${n} files are in`)
   return ids
 }
 
@@ -593,18 +593,11 @@ export function DocumentsTools({ piece, editor, toolClass, compact = false }: { 
   const count = useMemo(() => listed(documents, setup, user?.id).length, [documents, setup, user?.id])
   const p = pagesOf(setup, count, useDocUi((s) => s.pages[piece.id]))
   const go = (at: number) => useDocUi.setState((s) => ({ pages: { ...s.pages, [piece.id]: at } }))
-  const uploads = useDocUi((s) => s.uploads)
   // In a console its own tool class (CanvasView's, scaled with the console); in a dock the kit's Button alone.
   const tool = toolClass
   const kindValue = setup.kinds?.length === 1 ? setup.kinds[0] : ALL
   return (
     <span className={styles.tools} role="group" aria-label="Documents">
-      {uploads.map((u) => (
-        <span key={u.name} className={styles.upload} data-state={u.state} title={u.why}>
-          {u.state === 'sending' ? '◌' : u.state === 'done' ? '✓' : '×'} {cut(u.name, 18)}
-          {u.why ? ` · ${u.why}` : ''}
-        </span>
-      ))}
       <PageArrows p={p} go={go} toolClass={tool} />
       {editor && (
         <>

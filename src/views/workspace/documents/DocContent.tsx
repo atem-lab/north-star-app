@@ -12,6 +12,7 @@ import { ago } from '../../../ui/foundation/ago'
 import { Markdown } from '../../../ui/primitives/Markdown'
 import styles from './DocContent.module.css'
 import { numText } from '../../../ui/primitives/Rule'
+import { Soft } from '../../../ui/primitives/Soft'
 import { plural } from '../../../model/words'
 
 // Each kind's mark (D-232): a square in its colour and a short name.
@@ -87,7 +88,7 @@ export const DocContent = memo(function DocContent({ d, body, loading = false, f
         </h1>
       )}
       {loading && !body ? (
-        <p className={styles.note}>loading…</p>
+        <Soft label="opening the document" lines={5} />
       ) : failed && !body ? (
         <p className={styles.note}>This document&apos;s text couldn&apos;t be read. Reload the page to try again.</p>
       ) : editor ? (
@@ -198,7 +199,7 @@ function PdfPages({ d }: { d: WithId<Doc> }) {
   }, [d.path])
   return (
     <>
-      {state === 'loading' && <p className={styles.note}>loading…</p>}
+      {state === 'loading' && <Soft label="reading the file" lines={4} />}
       {state === 'failed' && <p className={styles.note}>This file couldn&apos;t be read.</p>}
       {state === 'shown' && (
         <div className={styles.pdfTools}>

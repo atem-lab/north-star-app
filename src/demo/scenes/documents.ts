@@ -4,7 +4,7 @@
 // `share with everyone`: the mark goes, everyone here sees it now (each write shown with set()).
 import type { Doc } from '../../data/documents'
 import type { WithId } from '../../data/hooks'
-import { useDocUi } from '../../views/workspace/documents/Documents'
+import { useWork } from '../../state/work'
 import { aim, camera, cursor, key, onStage, run, set, wait, type Scene } from '../director'
 import { AT, base, rightClick } from '../fixtures/kit'
 import { closeIn, row } from '../fixtures/o10'
@@ -50,13 +50,13 @@ const scene: Scene = {
     { at: 300, do: cursor.to(UPLOAD, 900) },
     { do: wait(350) },
     { do: cursor.press() },
-    // Off the dock, which grows as the upload's name comes into it.
+    // Off the dock; the upload is said at the foot of the screen (D-453).
     { do: cursor.to(onStage(560, 330), 600) },
-    { at: 1800, do: run(() => useDocUi.setState({ uploads: [{ name: FILE, state: 'sending' }] }), 'it goes up') },
+    { at: 1800, do: run(() => useWork.setState({ jobs: [{ id: 1, says: `Sending ${FILE}` }] }), 'it goes up') },
     {
       at: 2400,
       do: run((c) => {
-        useDocUi.setState({ uploads: [{ name: FILE, state: 'done' }] })
+        useWork.setState({ jobs: [{ id: 1, says: `${FILE} is in`, ended: 'well' }] })
         const ws = c.store.get()
         c.store.set({ ...ws, documents: [mine, ...ws.documents] })
         c.store.tell()

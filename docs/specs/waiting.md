@@ -3,8 +3,9 @@
 How the app says it is working, and how the work ended. One rule, chosen by the user from ten rounds of previews
 (`docs/specs/loading-preview/`, round 6 the idea, 8 the button, 9 the ending, 10 the strength).
 
-Status: W1 (the tokens, `Light`, the cursor, the main button, the first buttons that work) built 2026-12-02. W2 and
-W3 below are not started.
+Status: W1 (the tokens, `Light`, the cursor, the main button, the first buttons that work) built 2026-12-02. W2 (the
+soft shapes, coming into focus, work in the background at the foot, the ring on the first buttons) built 2026-12-03.
+What is left is in §4.
 
 ---
 
@@ -55,19 +56,32 @@ The user found round 6's glow "a thick band" and chose the fine one. All of it i
 - `Button`: `tone="primary"` is white and awake; `working` runs the light round any button and keeps its word (it
   takes no second press and is not `disabled`: it is busy, not unavailable); `ended="well" | "ill"` is the ring.
 
+- `src/ui/primitives/Soft.tsx`: what isn't there yet, in its place. `Soft` is lines of text on their way (black and
+  white, a slow light through them, the room held); `SoftValue` one value on its way inside a line of words.
+- `focus` in `src/ui/foundation/Enter.module.css`: what was waited for comes out of a blur, a little below its place.
+  Only for what was waited for while on screen: `useArrived(loading)` (src/ui/foundation/arrived.ts) says which.
+- `src/state/work.ts` and `Toast`: work that goes on while you do something else (files going up, a workspace being
+  packed) is said in one place, the foot of the screen where the notices are: a line each with how far it is when
+  that is known, the light round it, and how it ended. One that went well leaves after a moment; one that did not
+  stays, with its reason, until it is sent away. `Toast` is part of `WorkspaceScreen`, so a lesson's scene shows it.
+- `useEnded()` (src/ui/foundation/ended.ts): how a control's work ended, for `<Button ended>`; a green ring is held
+  1.6 s, a red one stays until the next try.
+
 **Reduced motion** (Settings → display): nothing travels. The whole edge is lit and steady in the four colours, an
 ending is its ring at once, the cursor is in colour and still.
 **Light theme**: the same four colours (the theme's own, darker accents); the glow is held back.
 
 ## 4. Not done yet
 
-- **W2, the rest of the family** (round 6 shows them): what arrives comes into focus out of a blur (`Appear` has the
-  cell-by-cell entrance today; which one a region uses is to be decided with the HUD's redesign); the soft shapes that
-  stand for content not there yet; a late value's stand-in; the island at the foot for work that goes on in the
-  background (uploads, exports, a delete); the light round a panel, the prompt's line and a sent message.
-- **W3, every place that waits** (the list is in docs/specs/loading.md's research and round 4's page): the words
-  "loading…" in documents, the agent's memory and the editor; the uploads' `◌`; "Loading" in a thread; the curtain's
-  line. `check:kit` then refuses a hand-written waiting word outside `src/ui`.
+- **Where W2 is used so far**: a document's text and a PDF, a thread's messages, the agent's memory and its chats,
+  the backoffice's board (`Soft`); the editor and the shared text (`Loading`, the cursor and a word); uploads and the
+  export (the foot); the agent's key (check: a ring either way; save: red when refused) and the workspace's key.
+  `focus` is written and not yet used anywhere: each place it goes needs its own look at what wraps the content.
+- **Still to do**: the light round a panel while its content loads and round the agent while it works; a sent
+  message shown at once with the light on it; a late value's stand-in on the workspaces page's rows (`SoftValue`);
+  importing a workspace and deleting one at the foot; the ring on the rest of the buttons that ask a server.
+- **W3, the check**: `check:kit` refuses a hand-written waiting word ("loading…", "saving…") outside `src/ui`. The
+  ones found by hand are gone; the check is what keeps them out.
 - **What needs more than a look**: an upload's progress (today's call reports none), a delete's count (the cascade
   knows how many things there are and tells nobody), the light's speed along a long thin edge (a conic stroke goes
   faster along the long sides).

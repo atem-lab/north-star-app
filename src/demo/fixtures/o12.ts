@@ -9,6 +9,7 @@ import { Markdown } from '../../ui/primitives/Markdown'
 import { useDocUi } from '../../views/workspace/documents/Documents'
 import { camOf, setCam } from '../../state/canvasView'
 import { isReducedMotion } from '../../state/motion'
+import { useWork } from '../../state/work'
 import type { Task } from '../../data/tasks'
 import { run, type Action } from '../director'
 import { DAY } from '../time'
@@ -87,7 +88,7 @@ Ordering the night before is too early for some: try a 10 am window for the same
 
 // The documents' own state (which are open beside the list, an upload going) as it is when nothing's open: a module
 // store, so each loop starts from it.
-export const docsShut = (readerAt: number | null = null): Action => run(() => useDocUi.setState({ readers: [], sideBySide: false, listHidden: false, readerAt, readerZooms: {}, readerWeights: {}, renaming: null, placing: null, deleting: null, uploads: [] }), 'no documents open')
+export const docsShut = (readerAt: number | null = null): Action => run(() => (useDocUi.setState({ readers: [], sideBySide: false, listHidden: false, readerAt, readerZooms: {}, readerWeights: {}, renaming: null, placing: null, deleting: null }), useWork.setState({ jobs: [] })), 'no documents open')
 
 // The canvas's camera gliding (eased both ends) to a canvas point in the stage's middle at a zoom: as camera.set, over
 // `ms` (a person scrolling along something long).

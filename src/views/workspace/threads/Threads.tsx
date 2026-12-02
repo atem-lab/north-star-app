@@ -38,6 +38,7 @@ import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { cardRefsForEditing, withCardRefs } from '../../../model/cardRefs'
 import { HazardConfirm } from '../../../ui/patterns/HazardConfirm'
 import { Field } from '../../../ui/primitives/Field'
+import { Soft } from '../../../ui/primitives/Soft'
 import { PromptList } from '../../../ui/patterns/PromptList'
 import { PromptField } from '../../../ui/primitives/PromptField'
 import styles from './Threads.module.css'
@@ -449,7 +450,11 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
               : 'Start a thread here: everyone in the workspace sees it, viewers too. @ mentions someone.'}
           </li>
         )}
-        {thread && messages.isLoading && <li className={styles.lead}>Loading</li>}
+        {thread && messages.isLoading && (
+          <li>
+            <Soft label="loading the thread" lines={[0.3, 0.82, 0.36, 0.6]} />
+          </li>
+        )}
         {messages.data.map((m: WithId<ThreadMessage>, i) => {
           // One writer's messages in a row are one run: their circle and name once, on top; a new day or the `NEW` line
           // starts another.

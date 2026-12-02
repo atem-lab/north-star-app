@@ -18,6 +18,7 @@ import { Checkbox } from '../../ui/primitives/Checkbox'
 import { Choice } from '../../ui/primitives/Choice'
 import { CommitField } from '../../ui/primitives/CommitField'
 import { Empty } from '../../ui/primitives/Empty'
+import { Soft } from '../../ui/primitives/Soft'
 import { Field } from '../../ui/primitives/Field'
 import { HazardConfirm } from '../../ui/patterns/HazardConfirm'
 import { Select } from '../../ui/patterns/Select'
@@ -111,7 +112,7 @@ function BackofficeView({ board, error, onRead }: { board: Board | null; error: 
             {said && <Note tone={said.tone}>{said.text}</Note>}
             {error && <Note tone="error">{error}</Note>}
             {!board ? (
-              !error && <Empty>Reading…</Empty>
+              !error && <Soft label="reading the lab's board" lines={6} />
             ) : page === 'overview' ? (
               <Overview {...ctx} />
             ) : page === 'people' ? (

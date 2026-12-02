@@ -19,6 +19,7 @@ import { DOC_LIMITS } from '../../../model/shapes'
 import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { CommitField } from '../../../ui/primitives/CommitField'
+import { Loading } from '../../../ui/primitives/Loading'
 import { Window } from '../../../ui/patterns/Window'
 import { EdgeColumn } from '../../../ui/patterns/EdgeColumn'
 import { PanelHead } from '../../../ui/patterns/PanelHead'
@@ -27,7 +28,6 @@ import { DocContent, splitTitle } from './DocContent'
 import { useDocActions, useDocUi, type DocAct, type DocDraft } from './Documents'
 import { wordsOf } from '../../../model/notes'
 import styles from './DocReader.module.css'
-import content from './DocContent.module.css'
 import { authorName } from '../../../model/words'
 
 const DocEditor = lazy(() => import('./DocEditor'))
@@ -68,7 +68,7 @@ export function DocReaderView({ d, body, loading, failed, me, onClose, onDownloa
   // Just written (`untitled`, nothing in it yet): the keys start in its name, picked, so a name typed replaces it.
   const fresh = writing && d.title === 'untitled' && !rest.trim()
   const editor = writing ? (
-    <Suspense fallback={<p className={content.note}>loading the editor…</p>}>
+    <Suspense fallback={<Loading label="the editor" />}>
       <DocEditor
         // A page per document: another one opened while writing gets its own (never the first one's text).
         key={d.id}

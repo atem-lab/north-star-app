@@ -245,15 +245,6 @@
   gap: var(--space-half);
 }
 
-.upload {
-  color: var(--accent-cyan);
-  white-space: nowrap;
-}
-
-.upload[data-state='refused'] {
-  color: var(--accent-yellow);
-}
-
 /* A document's actions as marks (D-232): faint, lit on hover; never open the document. */
 .actions {
   justify-content: flex-end;

@@ -15,6 +15,7 @@ import { EFFORTS, PAYS, pickable, readKey, suggested, useAgentSettings, type Pay
 import { plainError } from './errors'
 import styles from './AgentSettings.module.css'
 import { Button } from '../../ui/primitives/Button'
+import { useEnded } from '../../ui/foundation/ended'
 import { ButtonGroup } from '../../ui/primitives/ButtonGroup'
 import { Field } from '../../ui/primitives/Field'
 import { plural } from '../../model/words'
@@ -70,6 +71,9 @@ function KeyRow({ provider, onSaid }: { provider: ProviderId; onSaid: (s: { text
   const hint = local ? (provider === 'anthropic' ? s.claudeHint : s.hint) : (kept?.hint ?? '')
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
+  // How the last check and the last save went: the ring round its button (D-453); the words are `onSaid`'s.
+  const [checked, endCheck] = useEnded()
+  const [saved, endSave] = useEnded()
   const [where, setWhere] = useState<KeptWhere>('this browser')
 
   const save = () => {
@@ -77,10 +81,11 @@ function KeyRow({ provider, onSaid }: { provider: ProviderId; onSaid: (s: { text
     if (!key) return
     if (serverAgentOn() && where === 'my account') {
       setBusy(true)
+      endSave()
       onSaid(null)
       void keepKeyInAccount(provider, key).then(
-        () => (setDraft(''), onSaid({ text: `Kept in your account. ${p.name} accepted it.` })),
-        (e) => onSaid({ text: plainError((e as Error)?.message ?? String(e)).text, tone: 'error' }),
+        () => (setDraft(''), endSave('well'), onSaid({ text: `Kept in your account. ${p.name} accepted it.` })),
+        (e) => (endSave('ill'), onSaid({ text: plainError((e as Error)?.message ?? String(e)).text, tone: 'error' })),
       ).finally(() => setBusy(false))
       return
     }
@@ -99,6 +104,7 @@ function KeyRow({ provider, onSaid }: { provider: ProviderId; onSaid: (s: { text
 
   const check = async () => {
     setBusy(true)
+    endCheck()
     onSaid(null)
     try {
       if (devStubWanted()) {
@@ -117,8 +123,10 @@ function KeyRow({ provider, onSaid }: { provider: ProviderId; onSaid: (s: { text
         ids = (await listModels(readKey())).filter(canChat)
         s.setModels(ids)
       }
+      endCheck('well')
       onSaid({ text: `Your ${p.name} key works: ${plural(ids.length, 'model')} it can use for the agent.` })
     } catch (e) {
+      endCheck('ill')
       onSaid({ text: plainError((e as Error)?.message ?? String(e)).text, tone: 'error' })
     } finally {
       setBusy(false)
@@ -154,7 +162,7 @@ function KeyRow({ provider, onSaid }: { provider: ProviderId; onSaid: (s: { text
           </span>
           <ButtonGroup>
             {local && (
-              <Button onClick={() => void check()} working={busy}>
+              <Button onClick={() => void check()} working={busy} ended={checked}>
                 check
               </Button>
             )}
@@ -182,7 +190,7 @@ function KeyRow({ provider, onSaid }: { provider: ProviderId; onSaid: (s: { text
             onChange={setDraft}
           />
           {serverAgentOn() && <Choice label="keep it in" bare options={WHERE} value={where} onChange={(w: KeptWhere) => setWhere(w)} />}
-          <Button tone="main" type="submit" disabled={!draft.trim()} working={busy}>
+          <Button tone="main" type="submit" disabled={!draft.trim()} working={busy} ended={saved}>
             save
           </Button>
         </form>

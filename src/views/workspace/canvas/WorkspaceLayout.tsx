@@ -23,12 +23,12 @@ import {
   useJoinRequests,
   useWorkspace } from '../../../data/workspaces'
 import { useHoldCurtain } from '../../../state/curtain'
+import { useWork } from '../../../state/work'
 import { Button } from '../../../ui/primitives/Button'
 import { AutosaveField } from '../../../ui/primitives/AutosaveField'
 import { DecodeText } from '../../../ui/primitives/DecodeText'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import { Note, Row, Section, type WorkspacePage } from '../../../ui/patterns/Settings'
-import { Toast } from '../../../ui/patterns/Toast'
 import { previewCanvasName, previewHasCanvas, subscribePreview } from '../../../agent/preview'
 import { useWorkspaceStore, WorkspaceContext, type WorkspaceCtx } from './context'
 import { PeopleSettings } from '../settings/PeopleSettings'
@@ -109,7 +109,6 @@ function Loaded({ wid, workspace }: { wid: string; workspace: WorkspaceCtx['work
         settingsBadge={requests.data.length}
       >
         {!isLoading && <DocReader />}
-        <Toast />
         <Coach />
       </WorkspaceScreen>
       {/* The agent (S14, D-312): over the app's box, on the right (D-435). */}
@@ -187,6 +186,9 @@ function ExportSection({ wid, workspace }: { wid: string; workspace: WorkspaceCt
     setBusy(true)
     setError(null)
     setPacked(null)
+    // Packing reads the whole workspace: said at the foot too, so the settings can be closed meanwhile (D-453).
+    const { start, end } = useWork.getState()
+    const job = start(`Packing ${workspace.name}`)
     try {
       const { bundle, leftOut } = await exportWorkspace(wid, user.id, workspace)
       download(zipBundle(bundle), `${fileSlug(workspace.name)}-${new Date().toISOString().slice(0, 10)}.zip`)
@@ -197,8 +199,10 @@ function ExportSection({ wid, workspace }: { wid: string; workspace: WorkspaceCt
           `${n(bundle.cells.length, 'cell')} and ${n(bundle.documents.length, 'document')}.` +
           (leftOut ? ` ${n(leftOut, 'file')} (images, PDFs) stayed behind: ${filesAvailable ? "they couldn't be read." : "files can't travel until Storage is live."}` : ''),
       )
+      end(job, 'well', `${workspace.name} is packed`)
     } catch (e) {
       setError((e as Error).message)
+      end(job, 'ill', `${workspace.name} wasn't packed`, (e as Error).message)
     } finally {
       setBusy(false)
     }

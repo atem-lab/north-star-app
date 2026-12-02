@@ -4,9 +4,12 @@
 // editors (one undo step, as the person); and a notes change in the preview as a line diff (+ added, − taken out).
 // DOM text only (never under the ASCII effect); tokens only; the list's build-up is PromptPanel's.
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import type { PromptEntry } from '../../ui/foundation/promptModel'
 import { InPlaceMenu } from '../../ui/patterns/InPlaceMenu'
 import { Markdown } from '../../ui/primitives/Markdown'
+import { Soft } from '../../ui/primitives/Soft'
+import { Spinner } from '../../ui/primitives/Spinner'
 import { ago } from '../../ui/foundation/ago'
 import { Field } from '../../ui/primitives/Field'
 import { useWs } from '../../views/workspace/canvas/context'
@@ -21,7 +24,7 @@ import { firstName } from '../../model/words'
 
 // `01 ── CHATS` as the column's other views start.
 // A section's head: the kit's Rule (D-326), its words faint after the line.
-function Rule({ n, label, aside }: { n: string; label: string; aside?: string }) {
+function Rule({ n, label, aside }: { n: string; label: string; aside?: ReactNode }) {
   return <KitRule n={n} name={label} aside={aside} />
 }
 
@@ -83,7 +86,7 @@ export function ChatsView({ beside = false }: { beside?: boolean } = {}) {
   ]
   return (
     <div className={styles.view} data-agent-chats>
-      <Rule n="01" label="chats" aside={list ? undefined : 'loading…'} />
+      <Rule n="01" label="chats" aside={list ? undefined : <Spinner />} />
       <p className={styles.lead}>Saved for you, private unless you share one. Pick one to go on with it.</p>
       <InPlaceMenu
         height="full"
@@ -151,7 +154,7 @@ export function NotesView() {
         </div>
       ) : (
         <>
-          <div className={styles.page}>{text ? <Markdown text={text} /> : <p className={styles.none}>{doc ? 'loading…' : 'Nothing yet. Tell the agent "remember …", or write the first lines here.'}</p>}</div>
+          <div className={styles.page}>{text ? <Markdown text={text} /> : doc ? <Soft label="reading what the agent remembers" lines={4} /> : <p className={styles.none}>Nothing yet. Tell the agent "remember …", or write the first lines here.</p>}</div>
           <div className={styles.foot}>
             <ButtonGroup>
               {!viewer && (

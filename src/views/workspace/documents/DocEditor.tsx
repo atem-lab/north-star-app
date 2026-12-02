@@ -28,6 +28,7 @@ import Image from '@tiptap/extension-image'
 import { useEffect, useReducer, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
+import { Loading } from '../../../ui/primitives/Loading'
 import { Field } from '../../../ui/primitives/Field'
 import { Select } from '../../../ui/patterns/Select'
 import { LIVE_TEXT_PAUSE_MS } from '../../../ui/foundation/feel'
@@ -415,9 +416,8 @@ export function DocEditor({ text, onSave, label, autoFocus = false, live }: Prop
           </div>
         )}
       </div>
-      {opening !== 'open' && (
-        <p className={styles.opening}>{opening === 'failed' ? "This document's shared text couldn't be opened. Reload the page to try again." : 'opening the shared text…'}</p>
-      )}
+      {opening !== 'open' &&
+        (opening === 'failed' ? <p className={styles.opening}>This document&apos;s shared text couldn&apos;t be opened. Reload the page to try again.</p> : <Loading label="the shared text" className={styles.opening} />)}
       <div
         ref={host}
         className={styles.host}

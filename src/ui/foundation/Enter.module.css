@@ -25,7 +25,23 @@
   }
 }
 
+/* Coming into focus (D-453, docs/specs/waiting.md): what was waited for arrives out of a blur, a little below its
+   place. For content that stood as soft shapes (Soft.tsx) a moment before; never for what was there all along
+   (`useArrived` says which). */
+.focus {
+  animation: focus var(--enter-ms, var(--dur-focus)) var(--ease-out) both;
+}
+
+@keyframes focus {
+  from {
+    opacity: 0;
+    filter: blur(var(--focus-blur));
+    transform: translateY(var(--focus-rise));
+  }
+}
+
 :global(html[data-motion='reduced']) .enter,
-:global(html[data-motion='reduced']) .rise {
+:global(html[data-motion='reduced']) .rise,
+:global(html[data-motion='reduced']) .focus {
   animation: none;
 }

@@ -11,6 +11,7 @@ import { swapCam } from '../../../state/canvasView'
 import { isReducedMotion } from '../../../state/motion'
 import { DUR } from '../../../ui/foundation/motion'
 import { Hud } from '../../../ui/patterns/Hud'
+import { Toast } from '../../../ui/patterns/Toast'
 import { PeopleHere } from './PeopleHere'
 import type { WorkspacePage } from '../../../ui/patterns/Settings'
 import { runCells } from '../../../ui/primitives/Appear'
@@ -94,6 +95,9 @@ export function WorkspaceScreen({ shown, loading = false, editor, canvasName, se
       {!loading && <Places editor={editor} />}
       {/* The finder (⌘F, the side nav's compass): nothing drawn until it's opened. */}
       {!loading && <Finder />}
+      {/* What was just done, and the work going on in the background (D-453): part of the screen, so a lesson's
+          scene shows it as the app does. */}
+      <Toast />
       {children}
     </div>
   )
