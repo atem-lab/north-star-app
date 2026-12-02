@@ -18,7 +18,8 @@ What it took from its references (two pictures by others, kept out of the repo s
 
 1. **Black first.** True black background, with white/grey content.
 2. **Colour = meaning.** An accent appears only for state, category, selection, collaborators,
-   or AI output.
+   or AI output. Still, an accent is one of those; the four accents *moving together* mean one thing only: the app
+   is working (D-453, [specs/waiting.md](specs/waiting.md)). At rest the controls are black and white.
 3. **ASCII is the material.** Backgrounds, transitions, edges, loaders and empty states are made of
    glyphs. Readable content stays crisp.
 4. **Depth with purpose.** 3D gives spatial memory (where ideas live) and smooth travel between views.

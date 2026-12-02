@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waiting · the indicator and its sizes</title>
+<!-- A preview to choose from (D-451's follow-up), not the app: serve the repo's root and open /docs/specs/loading-preview/.
+     The app's own tokens and faces; everything else here is drawn by hand to look like the app's pieces. -->
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/inter/opsz.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/jetbrains-mono/index.css">
+<link rel="stylesheet" href="../../../src/styles/tokens.css">
+<style>
+  :root { --ui: 1; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-sans, 'Inter Variable', system-ui, sans-serif); -webkit-font-smoothing: antialiased; }
+  body { padding-bottom: 120px; }
+  .mono { font-family: var(--font-mono); }
+  button { font: inherit; color: inherit; }
+
+  /* The bar: which indicator everything below draws with, and how long things take. */
+  .bar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 12px 24px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px dashed var(--line); font: 400 12px/1 var(--font-mono); color: var(--fg-dim); }
+  .bar b { font-weight: 500; color: var(--fg-strong); letter-spacing: 0.08em; }
+  .tabs { display: inline-flex; flex-wrap: wrap; gap: 2px; }
+  .tabs button, .pill { height: 26px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--fg-dim); font: 400 12px/1 var(--font-mono); cursor: pointer; white-space: nowrap; }
+  .tabs button:hover, .pill:hover { background: color-mix(in srgb, var(--fg) 10%, transparent); color: var(--fg-strong); }
+  .tabs button[aria-pressed='true'] { background: var(--fg-strong); color: var(--bg); }
+  .sp { flex: 1; }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  h1 { margin: 56px 0 8px; font: 500 clamp(40px, 6vw, 84px)/1 var(--font-sans, sans-serif); letter-spacing: -0.045em; color: var(--fg-strong); }
+  .lede { max-width: 46em; margin: 0 0 8px; font-size: 16px; line-height: 1.5; color: var(--fg-muted); }
+  h2 { display: flex; align-items: baseline; gap: 12px; margin: 72px 0 6px; font: 500 28px/1.1 var(--font-sans, sans-serif); letter-spacing: -0.03em; color: var(--fg-strong); }
+  h2 i { font: 400 12px/1 var(--font-mono); font-style: normal; color: var(--accent-magenta); letter-spacing: 0.08em; }
+  .say { max-width: 52em; margin: 0 0 20px; font-size: 14px; line-height: 1.55; color: var(--fg-muted); }
+  .say code { font: 400 0.92em var(--font-mono); color: var(--fg); }
+
+  /* The indicator itself: a glyph's cell (or a few) wide, so what follows never shifts as it moves. */
+  .ind { display: inline-block; white-space: pre; font-family: var(--font-mono); color: var(--accent-cyan); line-height: 1; vertical-align: baseline; }
+  .ind i { font-style: normal; }
+
+  /* Drawn ones (not glyphs): a box an em tall, so they sit in a line of text at its size and take its colour. */
+  .ind.m { display: inline-flex; align-items: center; justify-content: center; height: 1em; vertical-align: -0.14em; }
+  .ind.m svg { display: block; width: 1em; height: 1em; }
+  .still *, .still *::before, .still *::after { animation-play-state: paused !important; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .m-arc { animation: spin 1.1s linear infinite; }
+  .m-arc circle { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; animation: arc 1.6s ease-in-out infinite; }
+  @keyframes arc { 0% { stroke-dasharray: 6 100; stroke-dashoffset: 0; } 50% { stroke-dasharray: 62 100; stroke-dashoffset: -18; } 100% { stroke-dasharray: 6 100; stroke-dashoffset: -100; } }
+  .m-comet { width: 0.9em; height: 0.9em; border-radius: 50%; background: conic-gradient(from 0deg, transparent 12%, currentColor); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 0.14em), #000 calc(100% - 0.13em)); mask: radial-gradient(farthest-side, transparent calc(100% - 0.14em), #000 calc(100% - 0.13em)); animation: spin 0.9s linear infinite; }
+  .m-dots { display: inline-flex; gap: 0.16em; }
+  .m-dots i { width: 0.22em; height: 0.22em; border-radius: 50%; background: currentColor; animation: hop 1.1s ease-in-out infinite; }
+  .m-dots i:nth-child(2) { animation-delay: 0.13s; } .m-dots i:nth-child(3) { animation-delay: 0.26s; }
+  @keyframes hop { 0%, 60%, 100% { transform: translateY(0); opacity: 0.35; } 30% { transform: translateY(-0.28em); opacity: 1; } }
+  .m-lamp { position: relative; width: 0.4em; height: 0.4em; margin: 0 0.3em; border-radius: 50%; background: currentColor; box-shadow: 0 0 0.5em currentColor; }
+  .m-lamp::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1px solid currentColor; animation: ping 1.4s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+  @keyframes ping { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3.2); opacity: 0; } }
+  .m-cursor { width: 0.52em; height: 1em; border-radius: 0.1em; background: linear-gradient(160deg, #2de2e6, #3d7bff, #ff3d9a, #ffd23f, #2de2e6, #3d7bff, #ff3d9a) 0 0/100% 600%; box-shadow: 0 0 0.7em color-mix(in srgb, #3d7bff 55%, transparent); animation: flow 2.6s linear infinite; }
+  @keyframes flow { to { background-position: 0 100%; } }
+  .m-star { animation: twinkle 1.5s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .m-star path { fill: currentColor; }
+  @keyframes twinkle { 0%, 100% { transform: scale(0.5) rotate(0deg); opacity: 0.45; } 50% { transform: scale(1) rotate(90deg); opacity: 1; } }
+  .m-morph { width: 0.62em; height: 0.62em; background: currentColor; animation: morph 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  @keyframes morph { 0%, 100% { border-radius: 14%; transform: rotate(0deg); } 33% { border-radius: 50%; transform: rotate(90deg) scale(0.78); } 66% { border-radius: 50% 14%; transform: rotate(180deg); } }
+  .m-line { position: relative; width: 2.4em; height: 0.14em; border-radius: 1em; background: color-mix(in srgb, currentColor 20%, transparent); overflow: hidden; }
+  .m-line::before { content: ''; position: absolute; inset: 0; width: 45%; border-radius: inherit; background: linear-gradient(90deg, #2de2e6, #3d7bff, #ff3d9a, #ffd23f); animation: slide 1.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  @keyframes slide { from { transform: translateX(-110%); } to { transform: translateX(245%); } }
+  .shim { background: linear-gradient(90deg, var(--fg-dim) 35%, var(--fg-strong) 50%, var(--fg-dim) 65%) 0 0/250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: sheen 1.6s linear infinite; }
+  @keyframes sheen { from { background-position: 120% 0; } to { background-position: -130% 0; } }
+  .group { grid-column: 1 / -1; margin: 18px 0 2px; font: 500 11px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-dim); }
+  .group:first-child { margin-top: 0; }
+
+  /* The candidates. */
+  .cands { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .cand { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 18px 18px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg-raised); text-align: left; cursor: pointer; transition: border-color 200ms; }
+  .cand:hover { border-color: var(--line-hover, #3a3a3a); }
+  .cand[aria-pressed='true'] { border-color: var(--accent-cyan); box-shadow: 0 0 0 1px var(--accent-cyan); }
+  .cand .big { display: grid; place-items: center; height: 108px; border-radius: 12px; background: var(--bg); font-size: 44px; overflow: hidden; }
+  .cand .big .ind[data-kind='field'] { font-size: 15px; line-height: 1.15; }
+  .cand .big .ind[data-kind='decode'], .cand .big .ind[data-kind='shimmer'] { font-size: 22px; }
+  .cand .big .ind[data-kind='type'] { font-size: 26px; }
+  .cand .name { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font: 500 13px/1 var(--font-mono); color: var(--fg-strong); letter-spacing: 0.04em; }
+  .cand .name em { font: 400 11px/1 var(--font-mono); font-style: normal; color: var(--fg-faint); }
+  .cand p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--fg-muted); }
+  .cand .small { display: flex; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px dashed var(--line); font: 400 14px/1 var(--font-mono); color: var(--fg-muted); }
+
+  /* The app's pieces, drawn after it. */
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .frame { border: 1px solid var(--line); border-radius: 24px; background: var(--bg-raised); overflow: hidden; }
+  .cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px dashed var(--line); font: 400 11px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-dim); }
+  .cap .pill { height: 22px; padding: 0 10px; font-size: 11px; text-transform: none; letter-spacing: 0; }
+  .body { padding: 18px; min-height: 196px; box-sizing: border-box; }
+  .loading { display: flex; align-items: center; gap: 8px; margin: 0; font: 400 14px/1.2 var(--font-mono); color: var(--fg-muted); }
+  .note { margin: 0; font: 400 14px/1.4 var(--font-mono); color: var(--fg-dim); }
+  .note.warn { color: var(--accent-magenta); }
+  .title { margin: 0 0 14px; font: 500 18px/1.2 var(--font-sans, sans-serif); letter-spacing: -0.01em; color: var(--fg-strong); }
+  .person { display: flex; align-items: center; gap: 10px; height: 40px; border-bottom: 1px dashed var(--line); font-size: 14px; color: var(--fg); }
+  .person i { width: 22px; height: 22px; border-radius: 50%; background: var(--c); }
+  .person em { margin-left: auto; font: 400 12px/1 var(--font-mono); font-style: normal; color: var(--fg-dim); }
+  .doc p { margin: 0 0 10px; font-size: 14px; line-height: 1.55; color: var(--fg); }
+  .doc h4 { margin: 0 0 10px; font: 500 18px/1.2 var(--font-sans, sans-serif); color: var(--fg-strong); }
+  .in { animation: in 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes in { from { opacity: 0; transform: translateY(6px); } }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--fg-strong); font: 400 13px/1 var(--font-mono); cursor: pointer; white-space: nowrap; transition: background-color 200ms, color 200ms, transform 70ms; }
+  .btn:hover:not(:disabled) { background: color-mix(in srgb, var(--fg) 12%, transparent); }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn.primary { background: var(--accent-cyan); color: #000; font-weight: 500; }
+  .btn.primary .ind { color: #000; }
+  .btn.danger { color: var(--accent-magenta); }
+  .btn.danger .ind { color: var(--accent-magenta); }
+  .btn:disabled { cursor: default; }
+  .btn .ind { margin-right: 2px; }
+  .inl { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+  .field { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font: 400 14px/1 var(--font-mono); color: var(--fg); }
+  .field .sign { width: 1ch; color: var(--accent-magenta); }
+  .field input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; }
+  .more { display: flex; justify-content: center; padding-top: 12px; }
+
+  /* The page: the curtain over a page, its status at the corner. */
+  .page { position: relative; height: 420px; border: 1px solid var(--line); border-radius: 24px; background: #000; overflow: hidden; }
+  .page .under { position: absolute; inset: 0; padding: 40px 56px; }
+  .page .under h3 { margin: 0 0 22px; font: 500 64px/1 var(--font-sans, sans-serif); letter-spacing: -0.045em; color: #fff; }
+  .page .under .ws { display: grid; grid-template-columns: 1.4fr 1fr; height: 190px; border: 1px solid #2a2a2a; border-radius: 18px; overflow: hidden; }
+  .page .under .ws div:first-child { background: radial-gradient(#2a2a2a 1.2px, transparent 1.6px) 0 0/18px 18px; }
+  .page .under .ws div:last-child { padding: 18px; background: #0b0b0b; font: 500 20px/1.2 var(--font-sans, sans-serif); color: #fff; }
+  .page canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .page .status { position: absolute; right: 24px; bottom: 16px; display: flex; align-items: center; gap: 8px; font: 400 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a8a; transition: opacity 200ms; }
+  .page .status .ind { font-size: 14px; color: var(--accent-magenta); }
+  .page .status.gone { opacity: 0; }
+  .page .under { transition: opacity 300ms, filter 400ms; }
+  .page.dim .under { opacity: 0.3; }
+  .page.blur .under { filter: blur(16px) saturate(0.5); opacity: 0.55; }
+  .page .topline { position: absolute; left: 0; top: 0; height: 2px; width: 0; background: linear-gradient(90deg, #2de2e6, #3d7bff, #ff3d9a, #ffd23f); box-shadow: 0 0 12px #3d7bff; opacity: 0; }
+  .page .mid { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; gap: 10px; font: 400 14px/1 var(--font-mono); color: #ededed; }
+  .page.blur .mid { display: flex; }
+  .page .mid .ind { font-size: 20px; }
+
+  /* Skeletons: the shape of what is coming, in six ways. */
+  .skels { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+  .skels .body { min-height: 236px; }
+  .skels .cap b { font-weight: 500; color: var(--fg-strong); }
+  .sk { margin: 0; font: 400 14px/1 var(--font-mono); color: var(--fg-faint); white-space: pre; overflow: hidden; }
+  .sk .r { display: flex; align-items: center; gap: 10px; height: 40px; border-bottom: 1px dashed var(--line); }
+  .sk .r.t { height: 22px; margin-bottom: 14px; border: 0; font-size: 18px; }
+  .sk .r.l { height: 22px; border: 0; }
+  .sk .r.gap { height: 10px; border: 0; }
+  .sk .r .end { margin-left: auto; font-size: 12px; }
+  .sk i { font-style: normal; }
+  .sk .hot { color: var(--accent-cyan); }
+  .sk.fieldy { color: inherit; opacity: 0.6; }
+  .sb { display: inline-block; height: 0.72em; border-radius: 4px; background: color-mix(in srgb, var(--fg) 14%, transparent); }
+  .sk .sb.dot, .sk.sheen .sb.dot, .sk.aurora .sb.dot, .sk.soft .sb.dot { width: 22px; height: 22px; border-radius: 50%; }
+  .sk.breathe .sb { animation: breathe 1.4s ease-in-out infinite; }
+  @keyframes breathe { 50% { opacity: 0.45; } }
+  .sk.sheen .sb { border-radius: 6px; background: linear-gradient(90deg, color-mix(in srgb, var(--fg) 10%, transparent) 30%, color-mix(in srgb, var(--fg) 26%, transparent) 50%, color-mix(in srgb, var(--fg) 10%, transparent) 70%) 0 0/300% 100%; animation: sheen 1.5s linear infinite; }
+  .sk.aurora .sb { border-radius: 6px; background: linear-gradient(90deg, #2de2e6, #3d7bff, #ff3d9a, #ffd23f, #2de2e6) 0 0/300% 100%; opacity: 0.4; animation: flowx 3.2s linear infinite; }
+  @keyframes flowx { to { background-position: 300% 0; } }
+  .sk.soft .sb { height: 0.95em; border-radius: 8px; filter: blur(4px); background: color-mix(in srgb, var(--fg) 22%, transparent); }
+  .focusin { animation: focus 620ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .focusin .in { animation: none; }
+  @keyframes focus { from { filter: blur(14px); opacity: 0.2; transform: scale(1.02); } }
+  .ol { display: flex; align-items: center; height: 39px; margin-bottom: 6px; padding: 0 12px; border: 1px dashed var(--line-hover, #3a3a3a); border-radius: 12px; box-sizing: border-box; }
+  .ol.t { width: 40%; height: 26px; margin-bottom: 14px; }
+  .ol.l { height: 20px; border-radius: 8px; }
+  .wcard { display: grid; grid-template-columns: 1.3fr 1fr; height: 190px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .wcard .pic { background: radial-gradient(var(--line-hover, #3a3a3a) 1.2px, transparent 1.6px) 0 0/16px 16px; }
+  .wcard .txt { padding: 16px; background: var(--bg); }
+  .wcard .txt b { display: block; margin-bottom: 10px; font: 500 20px/1.2 var(--font-sans, sans-serif); color: var(--fg-strong); }
+  .wcard .txt span { display: block; margin-bottom: 6px; font: 400 12px/1.3 var(--font-mono); color: var(--fg-dim); }
+  [data-final] { color: var(--fg-faint); }
+
+  /* The quiet rule, as a line of time. */
+  .time { position: relative; height: 64px; margin-top: 18px; border-top: 1px dashed var(--line); font: 400 11px/1 var(--font-mono); color: var(--fg-faint); }
+  .time .track { position: absolute; left: 0; right: 0; top: 22px; height: 6px; border-radius: 6px; background: color-mix(in srgb, var(--fg) 10%, transparent); }
+  .time .work, .time .shown { position: absolute; top: 22px; height: 6px; border-radius: 6px; }
+  .time .work { background: var(--fg-dim); }
+  .time .shown { top: 34px; background: var(--accent-cyan); }
+  .time .tick { position: absolute; top: 8px; bottom: 16px; width: 1px; background: var(--accent-magenta); }
+  .time .tick span { position: absolute; top: 44px; left: -12px; white-space: nowrap; color: var(--fg-dim); }
+  .legend { display: flex; gap: 18px; margin-top: 6px; font: 400 11px/1 var(--font-mono); color: var(--fg-dim); }
+  .legend i { display: inline-block; width: 14px; height: 6px; margin-right: 6px; border-radius: 6px; vertical-align: 1px; }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <b>WAITING</b>
+  <span>indicator <span class="tabs" id="kinds"></span></span>
+  <span>it takes <span class="tabs" id="takes"></span></span>
+  <span class="sp"></span>
+  <span>motion <span class="tabs" id="motion"><button data-v="full" aria-pressed="true">full</button><button data-v="reduced">reduced</button></span></span>
+  <span>theme <span class="tabs" id="theme"><button data-v="dark" aria-pressed="true">dark</button><button data-v="light">light</button></span></span>
+</header>
+
+<main>
+  <h1>Waiting</h1>
+  <p class="lede">One indicator, four sizes of waiting. Pick an indicator (here or in the bar) and everything below is drawn with it; "it takes" sets how long each made-up load runs, so you can see the same piece when it is quick and when it is slow.</p>
+
+  <h2><i>01</i> The indicator</h2>
+  <p class="say">Two families. <b>Glyphs</b>: the first is what the app has today, the rest say "working" in the same language (a mono cell, the backdrop's ramp, the cursor). <b>Drawn</b>: shapes, not characters; they owe nothing to the ASCII look and would sit with a redrawn HUD. Both take the size and colour of the text they stand in.</p>
+  <div class="cands" id="cands"></div>
+
+  <h2><i>02</i> Page</h2>
+  <p class="say">The whole screen changes. Three ways: the curtain, as today, with the indicator and one line at the corner; the page you are leaving dimmed under a thin line at the top; or the page blurred with the indicator in the middle.</p>
+  <div class="page" id="page">
+    <div class="under"><h3>Workspaces</h3><div class="ws"><div></div><div>Lunchpost</div></div></div>
+    <canvas></canvas>
+    <div class="topline"></div>
+    <div class="mid"><span class="ind" data-auto></span><span data-says="opening workspace…"></span></div>
+    <div class="status"><span class="ind" data-auto></span><span id="pageSays">checking your session</span></div>
+  </div>
+  <div class="more" style="gap:18px; align-items:center; font: 400 12px/1 var(--font-mono); color: var(--fg-dim)"><span>the page waits under <span class="tabs" id="pageMode"><button data-v="curtain" aria-pressed="true">the curtain</button><button data-v="line">a line at the top</button><button data-v="blur">a blur</button></span></span><button class="btn" id="pageGo">open it again</button></div>
+
+  <h2><i>03</i> Region</h2>
+  <p class="say">A window, a panel or a list fills in. The line sits where the content will be and the region keeps its height, so nothing jumps when it comes. It ends in one of three ways, all in the same place: it came, there was nothing, it failed.</p>
+  <div class="row">
+    <div class="frame"><div class="cap">Settings · people <button class="pill" data-run="people">load again</button></div><div class="body" id="people"></div></div>
+    <div class="frame"><div class="cap">A document <button class="pill" data-run="doc">load again</button></div><div class="body doc" id="doc"></div></div>
+    <div class="frame"><div class="cap">The three ends <span class="tabs" id="ends"><button data-v="came" aria-pressed="true">came</button><button data-v="none">nothing</button><button data-v="failed">failed</button></span></div><div class="body" id="end"></div></div>
+  </div>
+
+  <h2><i>04</i> Skeleton</h2>
+  <p class="say">Instead of one line, the shape of what is coming. Nine ways: four drawn ones (bars, a sheen passing over them, the brand's colours flowing in them, a blur that comes into focus), then ones made of the app's own glyphs. The same content loads in all of them: switch it here.</p>
+  <div class="inl" style="margin-bottom:16px; font: 400 12px/1 var(--font-mono); color: var(--fg-dim)"><span>content <span class="tabs" id="skWhat"><button data-v="people" aria-pressed="true">a list</button><button data-v="doc">a document</button><button data-v="card">a workspace's card</button></span></span><button class="btn" id="skGo" style="height:26px;padding:0 12px;font-size:12px">load again</button></div>
+  <div class="skels" id="skels"></div>
+
+  <h2><i>05</i> Inline</h2>
+  <p class="say">One control is working. The indicator goes inside it, before its word; the word stays (no "deleting…"), the control can't be pressed again, and it keeps its width.</p>
+  <div class="frame"><div class="body" style="min-height:0">
+    <div class="inl">
+      <button class="btn primary" data-busy>create workspace</button>
+      <button class="btn" data-busy>show more</button>
+      <button class="btn danger" data-busy>delete</button>
+      <button class="btn" data-busy>import .zip</button>
+      <label class="field" style="flex:1; min-width:260px"><span class="sign" id="sign">&gt;</span><input id="prompt" placeholder="paste an invite code, then Enter" autocomplete="off"></label>
+    </div>
+  </div></div>
+
+  <h2><i>06</i> Quiet</h2>
+  <p class="say">Most waits are short. An indicator that shows for a tenth of a second is a flicker, so it waits <code>300 ms</code> before showing, and once shown it stays at least <code>400 ms</code>. Run it at each speed: at "quick" nothing shows at all.</p>
+  <div class="frame"><div class="body" style="min-height:0">
+    <div class="inl"><button class="btn primary" id="quietGo">run</button><p class="loading" id="quietLine" style="min-height:1.2em"></p></div>
+    <div class="time" id="time"><div class="track"></div></div>
+    <div class="legend"><span><i style="background:var(--fg-dim)"></i>the work</span><span><i style="background:var(--accent-cyan)"></i>the indicator on screen</span><span><i style="background:var(--accent-magenta);width:1px;height:10px"></i>300 ms</span></div>
+  </div></div>
+</main>
+
+<script type="module">
+// ── The indicators: each a function of its step, always the same width. ─────────────────────────────────────────────
+const RAMP = ' .·:-=+*#%@'
+const STOPS = ['#2de2e6', '#3d7bff', '#ff3d9a', '#ffd23f']
+const ping = (i, n) => { const m = i % (2 * n - 2); return m < n ? m : 2 * n - 2 - m }
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+// A patch of something like the backdrop's field: glyphs from its ramp, moving as it does.
+function field(i, cols, rows) {
+  const t = i * 0.16
+  let out = ''
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const v = 0.5 + 0.5 * Math.sin(x * 0.75 + t * 1.3 + 1.4 * Math.sin(y * 1.1 - t * 0.7 + x * 0.21))
+      const c = 0.5 + 0.5 * Math.sin(x * 0.33 - y * 0.5 + t * 0.45)
+      const g = RAMP[Math.min(RAMP.length - 1, Math.floor(v * v * RAMP.length))]
+      out += `<i style="color:${STOPS[Math.min(3, Math.floor(c * 4))]}">${g === ' ' ? ' ' : esc(g)}</i>`
+    }
+    if (y < rows - 1) out += '\n'
+  }
+  return out
+}
+const SCRAMBLE = '.·:-=+*#%@/\\<>[]'
+const KINDS = {
+  quarter: { name: 'quarter', tag: 'today', step: 120, says: 'A quarter block turning in its cell. What the app draws now: the curtain, the prompt, the agent’s steps.', draw: (i) => '▖▘▝▗'[i % 4] },
+  ramp: { name: 'ramp', tag: '1 cell', step: 85, says: 'One cell of the backdrop: its ramp from nothing to @ and back, as if the field were breathing there.', draw: (i) => RAMP[ping(i, RAMP.length)] },
+  fill: { name: 'cursor fill', tag: '1 cell', step: 80, says: 'The block cursor filling from the left and emptying, the brand’s mark doing the work.', draw: (i) => ' ▏▎▍▌▋▊▉█'[ping(i, 9)] },
+  braille: { name: 'braille', tag: '1 cell', step: 80, says: 'Six dots going round. Finer and quieter than the quarter; a terminal’s own spinner.', draw: (i) => '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'[i % 10] },
+  scan: { name: 'scan', tag: '5 cells', step: 75, says: 'A light running along a short line with a tail from the ramp, like the line under Orrery on the site.', draw: (i) => { const p = i % 9; let s = ''; for (let c = 0; c < 5; c++) { const d = p - c; s += d === 0 ? '#' : d === 1 ? '=' : d === 2 ? ':' : '·' } return s } },
+  bracket: { name: 'bracket', tag: '5 cells', step: 110, says: 'A block going to and fro between brackets. Reads as a machine at work; the widest of them.', draw: (i) => { const p = ping(i, 3); return '[' + ' '.repeat(p) + '█' + ' '.repeat(2 - p) + ']' } },
+  field: { name: 'field', tag: '5 cells, in colour', step: 70, says: 'A small window onto the backdrop itself: its glyphs and its colours flowing. The only one in more than one colour.', html: true, draw: (i, big) => (big ? field(i, 15, 5) : field(i, 5, 1)) },
+  type: { name: 'typing', tag: 'after the words', step: 260, after: true, says: 'No spinner: the cursor after the words, typing its dots and taking them back. The site’s name does this.', draw: (i) => { const n = ping(i, 4); return '.'.repeat(n) + '█' + ' '.repeat(3 - n) } },
+  decode: { name: 'decode', tag: 'the words themselves', step: 45, label: true, says: 'No spinner: the words come out of noise, hold, and go back into it. The app’s text decode, looping.', draw: (i, big, text = 'loading') => { const n = text.length, m = i % (n * 2 + 26); const known = m < n ? m : m < n + 20 ? n : Math.max(0, n - (m - n - 20)); let s = ''; for (let k = 0; k < n; k++) s += k < known || text[k] === ' ' ? text[k] : SCRAMBLE[(i * 7 + k * 13) % SCRAMBLE.length]; return s } },
+}
+
+for (const k of Object.values(KINDS)) k.group = 'glyphs'
+const STAR = 'M12 1C12.8 8 16 11.2 23 12 16 12.8 12.8 16 12 23 11.2 16 8 12.8 1 12 8 11.2 11.2 8 12 1Z'
+Object.assign(KINDS, {
+  arc: { name: 'arc', tag: 'drawn', group: 'drawn', says: 'A thin ring whose arc grows and catches up with itself. The quiet standard; reads as "working" to anyone.', css: '<svg class="m-arc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" pathLength="100"/></svg>' },
+  comet: { name: 'comet', tag: 'drawn', group: 'drawn', says: 'A ring that fades along its length, so it looks like one point with a tail going round.', css: '<span class="m-comet"></span>' },
+  star: { name: 'north star', tag: 'drawn', group: 'drawn', says: 'A four-point star that turns and swells: the product’s own name as its sign of work.', css: `<svg class="m-star" viewBox="0 0 24 24"><path d="${STAR}"/></svg>` },
+  colour: { name: 'colour cursor', tag: 'drawn, in colour', group: 'drawn', says: 'The brand’s second cursor: the block filled with its colours, flowing, never blinking. The logo, working.', css: '<span class="m-cursor"></span>' },
+  lamp: { name: 'lamp', tag: 'drawn', group: 'drawn', says: 'A lit dot sending out a ring, as the "live" lamp on the site. Says "alive" more than "busy".', css: '<span class="m-lamp"></span>' },
+  dots: { name: 'three dots', tag: 'drawn', group: 'drawn', says: 'Three dots hopping one after another. Friendly; what chat uses for "typing".', css: '<span class="m-dots"><i></i><i></i><i></i></span>' },
+  morph: { name: 'morph', tag: 'drawn', group: 'drawn', says: 'One shape turning from a square to a circle to a leaf and back. Playful, a little heavier.', css: '<span class="m-morph"></span>' },
+  line: { name: 'line', tag: 'drawn, in colour', group: 'drawn', says: 'A short track with the brand’s colours running along it. Calm; the only one that reads as a bar.', css: '<span class="m-line"></span>' },
+  shimmer: { name: 'shimmer', tag: 'the words themselves', group: 'drawn', label: true, shimmer: true, says: 'No sign at all: a light passes through the words. What assistants use for "thinking".', draw: (i, big, text = 'loading') => text },
+})
+
+let kind = 'quarter', reduced = false, takes = 1600
+const t0 = performance.now()
+function paint() {
+  const now = performance.now() - t0
+  for (const el of document.querySelectorAll('.ind')) {
+    const name = el.dataset.kind || kind, k = KINDS[name]
+    if (el._name !== name) {
+      el._name = name; el._v = undefined
+      el.classList.toggle('m', !!k.css); el.classList.toggle('shim', !!k.shimmer)
+      if (el.dataset.auto !== undefined) el.style.display = k.label ? 'none' : ''
+      if (k.css) el.innerHTML = k.css
+    }
+    if (k.css) continue
+    const i = reduced ? (k.label ? 1e6 - (1e6 % ((el.dataset.text || 'loading').length * 2 + 26)) + (el.dataset.text || 'loading').length : 0) : Math.floor(now / k.step)
+    const v = k.draw(i, el.dataset.big !== undefined, el.dataset.text)
+    if (el._v === v) continue
+    el._v = v
+    if (k.html) el.innerHTML = v; else el.textContent = v
+  }
+  // The words themselves, where the indicator is the words.
+  for (const el of document.querySelectorAll('[data-says]')) {
+    const k = KINDS[kind]
+    el.classList.toggle('shim', !!k.shimmer)
+    const v = k.label ? k.draw(reduced ? 1e6 - (1e6 % (el.dataset.says.length * 2 + 26)) + el.dataset.says.length : Math.floor(now / k.step), false, el.dataset.says) : el.dataset.says
+    if (el.textContent !== v) el.textContent = v
+  }
+  paintSkeletons(now)
+  requestAnimationFrame(paint)
+}
+
+// A waiting line as the app's `Loading`: the indicator, then what is on its way (or the words, then the cursor).
+const line = (says) => (KINDS[kind].after
+  ? `<p class="loading" role="status"><span data-says="${says}"></span><span class="ind" data-auto></span></p>`
+  : `<p class="loading" role="status"><span class="ind" data-auto></span><span data-says="${says}…"></span></p>`)
+
+// ── The bar. ────────────────────────────────────────────────────────────────────────────────────────────────────────
+const tabs = (el, on) => el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; for (const o of el.querySelectorAll('button')) o.setAttribute('aria-pressed', o === b); on(b.dataset.v) })
+const kinds = document.getElementById('kinds'), cands = document.getElementById('cands')
+function pick(k) {
+  kind = k
+  for (const b of document.querySelectorAll('[data-pick]')) b.setAttribute('aria-pressed', b.dataset.pick === k)
+  runAll()
+}
+let group = ''
+for (const [k, v] of Object.entries(KINDS)) {
+  if (v.group !== group) { group = v.group; cands.insertAdjacentHTML('beforeend', `<p class="group">${group}</p>`); kinds.insertAdjacentHTML('beforeend', `<span style="padding:0 6px;color:var(--fg-faint)">${group === 'glyphs' ? '' : '·'}</span>`) }
+  kinds.insertAdjacentHTML('beforeend', `<button data-pick="${k}" aria-pressed="${k === kind}">${v.name}</button>`)
+  const big = v.label ? `<span class="ind" data-kind="${k}" data-text="loading people"></span>` : v.after ? `<span style="font:400 26px var(--font-mono);color:var(--fg-muted)">loading</span><span class="ind" data-kind="${k}"></span>` : `<span class="ind" data-kind="${k}" data-big></span>`
+  const small = v.label ? `<span class="ind" data-kind="${k}" data-text="opening the editor" style="color:var(--fg-muted)"></span>` : v.after ? `opening the editor<span class="ind" data-kind="${k}"></span>` : `<span class="ind" data-kind="${k}"></span>opening the editor…`
+  cands.insertAdjacentHTML('beforeend', `<button class="cand" data-pick="${k}" aria-pressed="${k === kind}"><span class="big" style="${v.after ? 'display:flex;justify-content:center;align-items:center;gap:2px' : ''}">${big}</span><span class="name">${v.name}<em>${v.tag}</em></span><p>${v.says}</p><span class="small">${small}</span></button>`)
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-pick]'); if (b) pick(b.dataset.pick) })
+const takesEl = document.getElementById('takes')
+for (const [ms, name] of [[150, 'quick 150 ms'], [600, '600 ms'], [1600, '1.6 s'], [5000, 'slow 5 s']]) takesEl.insertAdjacentHTML('beforeend', `<button data-v="${ms}" aria-pressed="${ms === takes}">${name}</button>`)
+tabs(takesEl, (v) => { takes = +v; runAll() })
+tabs(document.getElementById('motion'), (v) => { reduced = v === 'reduced'; document.documentElement.classList.toggle('still', reduced) })
+tabs(document.getElementById('theme'), (v) => { document.documentElement.dataset.theme = v })
+
+// ── The quiet rule: nothing for SHOW_AFTER, then at least STAY. `show` and `hide` draw; returns when it may end. ─────
+const SHOW_AFTER = 300, STAY = 400
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+async function wait(work, show, hide) {
+  let shownAt = 0
+  const timer = setTimeout(() => { shownAt = performance.now(); show() }, SHOW_AFTER)
+  const got = await work
+  clearTimeout(timer)
+  if (shownAt) { const left = STAY - (performance.now() - shownAt); if (left > 0) await sleep(left); hide() }
+  return got
+}
+
+// ── Region. ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+const PEOPLE = [['Mara Lindqvist', 'owner', '#2de2e6'], ['Jonas Weber', 'editor', '#ff3d9a'], ['Ayşe Demir', 'editor', '#ffd23f'], ['Tom Okafor', 'viewer', '#3dff8a']]
+const peopleHtml = '<p class="title in">People</p>' + PEOPLE.map(([n, r, c], k) => `<div class="person in" style="--c:${c};animation-delay:${k * 40}ms"><i></i>${n}<em>${r}</em></div>`).join('')
+const docHtml = '<h4 class="in">Interview notes, week 3</h4><p class="in">Eleven of fourteen office workers eat at their desk at least three days a week, and nine of them said the queue is why.</p><p class="in" style="animation-delay:60ms">Price came up once. Nobody asked for more choice: they asked to know it would be there at 12:10.</p>'
+let end = 'came'
+const runs = {
+  people: (el) => region(el, 'loading people', () => peopleHtml),
+  doc: (el) => region(el, 'opening the document', () => docHtml),
+  end: (el) => region(el, 'loading tasks', () => (end === 'came' ? '<p class="title in">Tasks</p><div class="person in" style="--c:#2de2e6"><i></i>Call the canteen<em>Fri</em></div><div class="person in" style="--c:#ff3d9a;animation-delay:40ms"><i></i>Price the portion counter<em>Mon</em></div>' : end === 'none' ? '<p class="note in">No tasks yet. Add one from any card.</p>' : '<p class="note warn in">The tasks couldn’t be loaded. <button class="btn" data-run="end" style="height:26px;padding:0 10px">try again</button></p>')),
+}
+let turn = {}
+async function region(el, says, html) {
+  const mine = (turn[el.id] = (turn[el.id] || 0) + 1)
+  el.innerHTML = ''
+  const got = await wait(sleep(takes).then(html), () => mine === turn[el.id] && (el.innerHTML = line(says)), () => {})
+  if (mine === turn[el.id]) el.innerHTML = got
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-run]'); if (b) runs[b.dataset.run](document.getElementById(b.dataset.run)) })
+tabs(document.getElementById('ends'), (v) => { end = v; runs.end(document.getElementById('end')) })
+
+// ── Skeletons. ──────────────────────────────────────────────────────────────────────────────────────────────────────
+// What is coming, as rows: a title, rows with a mark and an end, lines of text. Each way below draws these rows.
+const wrap = (text, n) => { const out = []; let line = ''; for (const w of text.split(' ')) { if ((line + ' ' + w).trim().length > n) { out.push(line); line = w } else line = (line + ' ' + w).trim() } if (line) out.push(line); return out }
+const DOC = ['Eleven of fourteen office workers eat at their desk at least three days a week, and nine of them said the queue is why.', 'Price came up once. Nobody asked for more choice: they asked to know it would be there at 12:10.']
+const SHAPES = {
+  people: [{ k: 't', n: 6 }, ...PEOPLE.map(([name, role]) => ({ k: 'r', mark: true, n: name.length, end: role.length }))],
+  doc: [{ k: 't', n: 23 }, ...DOC.flatMap((p, i) => [...wrap(p, 34).map((l) => ({ k: 'l', n: l.length })), ...(i ? [] : [{ k: 'gap' }])])],
+  card: [{ k: 't', n: 9 }, { k: 'l', n: 30 }, { k: 'l', n: 22 }, { k: 'gap' }, { k: 'l', n: 32 }, { k: 'l', n: 32 }, { k: 'l', n: 32 }, { k: 'l', n: 32 }],
+}
+const cardHtml = '<div class="wcard in"><div class="pic"></div><div class="txt"><b>Lunchpost</b><span>yesterday · 14 cards</span><span>Jonas changed 3 cards</span><span>2 tasks new for you</span></div></div>'
+const CONTENT = { people: () => peopleHtml, doc: () => docHtml, card: () => cardHtml }
+// A row of glyphs, drawn each frame by `glyphs(row, col, step)`; `mark` is the round thing a list's row starts with.
+const glyphRows = (shape, mode, cls = '') => `<div class="sk ${cls}" data-sk="${mode}">` + shape.map((r, y) => r.k === 'gap' ? '<div class="r gap"></div>' : `<div class="r ${r.k}">${r.mark ? `<span data-g="${y},0,2"></span>` : ''}<span data-g="${y},${r.mark ? 3 : 0},${r.n}"></span>${r.end ? `<span class="end" data-g="${y},40,${r.end}"></span>` : ''}</div>`).join('') + '</div>'
+const SKELETONS = {
+  bars: { name: 'bars', says: 'The usual: grey bars where the words will be, breathing a little.', draw: (shape) => bars(shape, 'breathe') },
+  sheen: { name: 'bars + a sheen', says: 'The bars with a light passing over them, left to right. What most products ship; reads at once.', draw: (shape) => bars(shape, 'sheen') },
+  aurora: { name: 'bars in the brand’s colours', says: 'The bars filled with cyan, blue, magenta and yellow flowing through them, faint. The colour cursor, as a skeleton.', draw: (shape) => bars(shape, 'aurora') },
+  focus: { name: 'out of focus, then sharp', says: 'Soft blurred shapes while it loads; the content then comes into focus over them, as Orrery’s name does on the site.', draw: (shape) => bars(shape, 'soft breathe'), arrive: (html) => `<div class="focusin">${html}</div>` },
+  _bars: { draw: (shape, cls) => `<div class="sk ${cls}">` + shape.map((r) => r.k === 'gap' ? '<div class="r gap"></div>' : `<div class="r ${r.k}">${r.mark ? '<span class="sb dot"></span>' : ''}<span class="sb" style="width:${r.n}ch"></span>${r.end ? `<span class="sb end" style="width:${r.end}ch"></span>` : ''}</div>`).join('') + '</div>' },
+  outline: { name: 'outline + the indicator', says: 'Dashed frames for the pieces, and the one indicator with its line in the first. Structure from hairlines, movement from the indicator alone.', draw: (shape, says) => shape.map((r, i) => r.k === 'gap' ? '<div style="height:8px"></div>' : `<div class="ol ${r.k}">${i === 1 ? line(says) : ''}</div>`).join('') },
+  dots: { name: 'dots', says: 'Each letter that is coming is a dot. Still: the quietest of the glyph ones, a page not yet printed.', draw: (shape) => glyphRows(shape, 'dots') },
+  scan: { name: 'dots + a scan', says: 'The dots, and a light from the ramp passing over them row after row. The skeleton is its own indicator.', draw: (shape) => glyphRows(shape, 'scan') },
+  field: { name: 'the field', says: 'Where the words will be, the backdrop shows through: its glyphs and colours flowing inside the shape of the content.', draw: (shape) => glyphRows(shape, 'field', 'fieldy') },
+  decode: { name: 'noise that becomes the words', says: 'The real layout from the start, its letters still noise; when it comes, the noise settles into the words. Nothing is swapped.', own: true },
+}
+const bars = (shape, cls) => SKELETONS._bars.draw(shape, cls)
+function glyph(mode, y, x, i) {
+  if (mode === 'dots') return '·'
+  if (mode === 'scan') { const p = (i * 1.4 - y * 5) % 70, d = p - x; return d >= 0 && d < 1.4 ? '<i class="hot">#</i>' : d >= 1.4 && d < 2.8 ? '<i class="hot">=</i>' : d >= 2.8 && d < 4.2 ? '<i class="hot">:</i>' : '·' }
+  const t = i * 0.11, v = 0.5 + 0.5 * Math.sin(x * 0.42 + t * 1.3 + 1.4 * Math.sin(y * 0.9 - t * 0.7 + x * 0.12)), c = 0.5 + 0.5 * Math.sin(x * 0.16 - y * 0.4 + t * 0.45)
+  return `<i style="color:${STOPS[Math.min(3, Math.floor(c * 4))]}">${esc(RAMP[Math.min(RAMP.length - 1, 2 + Math.floor(v * (RAMP.length - 2)))])}</i>`
+}
+function paintSkeletons(now) {
+  const i = reduced ? 0 : Math.floor(now / 70)
+  for (const sk of document.querySelectorAll('[data-sk]')) {
+    const mode = sk.dataset.sk
+    if (sk._i === i || (mode === 'dots' && sk._i !== undefined)) continue
+    sk._i = i
+    for (const el of sk.querySelectorAll('[data-g]')) { const [y, x0, n] = el.dataset.g.split(',').map(Number); let h = ''; for (let x = 0; x < n; x++) h += glyph(mode, y, x0 + x, i); el.innerHTML = h }
+  }
+  // Noise in place of each letter; `data-at` is how many letters have settled (all of them once it came).
+  const j = reduced ? 0 : Math.floor(now / 90)
+  for (const el of document.querySelectorAll('[data-final]')) {
+    const text = el.dataset.final, known = Math.floor(+el.dataset.at || 0)
+    if (el._j === j && el._k === known) continue
+    el._j = j; el._k = known
+    let v = ''
+    for (let k = 0; k < text.length; k++) v += k < known || text[k] === ' ' ? text[k] : SCRAMBLE[(j * 5 + k * 13 + text.length) % SCRAMBLE.length]
+    el.textContent = v
+    if (known >= text.length) el.style.color = 'inherit'
+  }
+}
+// The content as it will be, every text in it held back as noise.
+function asNoise(html) {
+  const box = document.createElement('div')
+  box.innerHTML = html.replaceAll(' in"', '"').replaceAll('class="in"', '')
+  const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT)
+  const texts = []
+  while (walk.nextNode()) if (walk.currentNode.nodeValue.trim()) texts.push(walk.currentNode)
+  for (const t of texts) { const s = document.createElement('span'); s.dataset.final = t.nodeValue; s.dataset.at = 0; t.replaceWith(s) }
+  return box.innerHTML
+}
+let skWhat = 'people', skTurn = 0
+const skels = document.getElementById('skels')
+delete SKELETONS._bars.name
+for (const [k, v] of Object.entries(SKELETONS).filter(([, v]) => v.name)) skels.insertAdjacentHTML('beforeend', `<div class="frame"><div class="cap"><b>${v.name}</b></div><div class="body" id="sk-${k}"></div><p class="say" style="margin:0;padding:0 18px 16px;font-size:13px">${v.says}</p></div>`)
+async function runSkeletons() {
+  const mine = ++skTurn, says = { people: 'loading people', doc: 'opening the document', card: 'loading workspaces' }[skWhat]
+  for (const [k, v] of Object.entries(SKELETONS).filter(([, v]) => v.name)) {
+    const el = document.getElementById(`sk-${k}`)
+    el.innerHTML = ''
+    wait(sleep(takes), () => { if (mine === skTurn) el.innerHTML = v.own ? asNoise(CONTENT[skWhat]()) : v.draw(SHAPES[skWhat], says) }, () => {}).then(async () => {
+      if (mine !== skTurn) return
+      const held = [...el.querySelectorAll('[data-final]')]
+      if (!v.own || !held.length) return (el.innerHTML = v.arrive ? v.arrive(CONTENT[skWhat]()) : CONTENT[skWhat]())
+      // The noise settles into the words, a letter at a time, every text at once.
+      const from = performance.now(), most = Math.max(...held.map((h) => h.dataset.final.length))
+      await new Promise((r) => { const step = () => { const p = Math.min(1, (performance.now() - from) / 520); for (const h of held) h.dataset.at = p * most; p < 1 && mine === skTurn ? requestAnimationFrame(step) : r() }; step() })
+    })
+  }
+}
+tabs(document.getElementById('skWhat'), (v) => { skWhat = v; runSkeletons() })
+document.getElementById('skGo').addEventListener('click', runSkeletons)
+
+// ── Inline. ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+async function busy(b) {
+  if (b.disabled) return
+  const word = b.dataset.word || (b.dataset.word = b.textContent)
+  b.style.minWidth = b.offsetWidth + 'px'
+  b.disabled = true
+  const k = () => KINDS[kind]
+  await wait(sleep(takes), () => { b.innerHTML = k().label ? `<span data-says="${word}"></span>` : k().after ? `${word}<span class="ind" data-auto></span>` : `<span class="ind" data-auto></span>${word}` }, () => {})
+  b.textContent = word
+  b.disabled = false
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-busy]'); if (b) busy(b) })
+const sign = document.getElementById('sign'), prompt = document.getElementById('prompt')
+prompt.addEventListener('keydown', async (e) => {
+  if (e.key !== 'Enter' || prompt.disabled) return
+  prompt.disabled = true
+  await wait(sleep(takes), () => { sign.innerHTML = KINDS[kind].label || KINDS[kind].after ? '<span class="ind" data-kind="quarter" style="color:var(--accent-magenta)"></span>' : '<span class="ind" data-auto style="color:var(--accent-magenta)"></span>'; sign.style.width = 'auto' }, () => {})
+  sign.textContent = '>'; sign.style.width = ''
+  prompt.disabled = false; prompt.value = ''; prompt.focus()
+})
+
+// ── Quiet: the same rule, drawn on a line of time. ──────────────────────────────────────────────────────────────────
+const time = document.getElementById('time'), quietLine = document.getElementById('quietLine')
+document.getElementById('quietGo').addEventListener('click', async (e) => {
+  const b = e.currentTarget
+  if (b.disabled) return
+  b.disabled = true
+  const span = Math.max(takes, SHOW_AFTER + STAY) * 1.25, x = (ms) => `${(ms / span) * 100}%`
+  time.innerHTML = `<div class="track"></div><div class="work" style="left:0;width:0"></div><div class="shown" style="left:${x(SHOW_AFTER)};width:0"></div><div class="tick" style="left:${x(SHOW_AFTER)}"><span>300 ms</span></div>`
+  const work = time.querySelector('.work'), shown = time.querySelector('.shown')
+  const from = performance.now()
+  let on = 0, off = 0, done = 0
+  const draw = () => {
+    const at = performance.now() - from
+    work.style.width = x(Math.min(at, done || at, takes))
+    if (on) shown.style.width = x((off || at) - on)
+    if (!off && (!done || on)) requestAnimationFrame(draw); else if (!on) work.style.width = x(takes)
+  }
+  requestAnimationFrame(draw)
+  await wait(sleep(takes).then(() => (done = performance.now() - from)), () => { on = performance.now() - from; shown.style.left = x(on); quietLine.innerHTML = line('saving').replace(/^<p[^>]*>|<\/p>$/g, '') }, () => { off = performance.now() - from; quietLine.innerHTML = '' })
+  if (!on) quietLine.innerHTML = '<span style="color:var(--fg-faint)">done before anything showed</span>'
+  setTimeout(() => { if (!on) quietLine.innerHTML = '' }, 1400)
+  b.disabled = false
+})
+
+// ── Page: the kit's backdrop over a page, opening cell by cell as the app's curtain does. ───────────────────────────
+const page = document.getElementById('page'), pageSays = document.getElementById('pageSays'), status = page.querySelector('.status')
+let curtain = null
+try {
+  const { backdrop } = await import('/node_modules/@atem-lab/kit/src/backdrop.js')
+  curtain = backdrop(page.querySelector('canvas'), { transparent: true, calm: 0 })
+} catch { page.querySelector('canvas').style.background = '#000' }
+let pageTurn = 0, pageMode = 'curtain'
+const topline = page.querySelector('.topline')
+async function openPage() {
+  const mine = ++pageTurn
+  const cv = page.querySelector('canvas')
+  page.classList.remove('dim', 'blur')
+  topline.style.transition = 'none'; topline.style.width = '0'; topline.style.opacity = 0
+  if (pageMode !== 'curtain') {
+    // The page you are leaving stays, dimmed under a line or blurred under the indicator, for as long as it takes.
+    cv.style.display = 'none'
+    status.classList.add('gone')
+    page.classList.add(pageMode === 'line' ? 'dim' : 'blur')
+    const long = Math.max(700, takes)
+    if (pageMode === 'line') { void topline.offsetWidth; topline.style.opacity = 1; topline.style.transition = `width ${long}ms cubic-bezier(0.1, 0.7, 0.2, 1)`; topline.style.width = '88%' }
+    await sleep(long)
+    if (mine !== pageTurn) return
+    if (pageMode === 'line') { topline.style.transition = 'width 180ms, opacity 300ms 180ms'; topline.style.width = '100%'; topline.style.opacity = 0 }
+    page.classList.remove('dim', 'blur')
+    return
+  }
+  cv.style.display = ''
+  curtain ? curtain.setMask('covered') : (cv.style.opacity = 1)
+  status.classList.remove('gone')
+  for (const [says, share] of [['checking your session', 0.3], ['loading workspaces', 0.7]]) {
+    pageSays.dataset.says = says; pageSays.textContent = says
+    await sleep(Math.max(350, takes * share))
+    if (mine !== pageTurn) return
+  }
+  status.classList.add('gone')
+  const from = performance.now()
+  await new Promise((r) => { const step = () => { const p = Math.min(1, (performance.now() - from) / 700); if (mine !== pageTurn) return r(); curtain ? curtain.setMask('revealing', p) : (cv.style.opacity = 1 - p); p < 1 ? requestAnimationFrame(step) : r() }; step() })
+  if (mine === pageTurn) cv.style.display = 'none'
+}
+document.getElementById('pageGo').addEventListener('click', openPage)
+tabs(document.getElementById('pageMode'), (v) => { pageMode = v; openPage() })
+
+function runAll() {
+  for (const id of ['people', 'doc', 'end']) runs[id](document.getElementById(id))
+  runSkeletons()
+  openPage()
+}
+requestAnimationFrame(paint)
+runAll()
+</script>
+</body>
+</html>

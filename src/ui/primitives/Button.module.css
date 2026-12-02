@@ -53,17 +53,29 @@
   color: var(--fg-strong);
 }
 
-/* primary: the one that goes, a solid cyan pill; at most one on a surface. */
+/* primary: the one that goes, filled with the ground's opposite (white on dark, black on light); at most one on a
+   surface. No colour at rest (D-453, docs/specs/waiting.md): pointing at it wakes the light of work round its edge
+   (Light.tsx, `ready`), and the fill stays as it is. */
 :where(.sm[data-tone='primary']) {
-  background: var(--accent-cyan);
-  color: var(--on-accent);
+  background: var(--fg-strong);
+  color: var(--bg);
   font-weight: var(--weight-medium);
 }
 
 :where(.sm[data-tone='primary']:hover:not(:disabled)),
 :where(.sm[data-tone='primary']:focus-visible) {
-  background: color-mix(in srgb, var(--accent-cyan) var(--mix-near), var(--fg-strong));
-  color: var(--on-accent);
+  background: var(--fg-strong);
+  color: var(--bg);
+}
+
+/* A button that carries the light (the main one always; any other while it works or has just ended) is what the light
+   is placed in. While it works it takes no press, and keeps its look: it is busy, not unavailable. */
+:where(.sm[data-lit], .md[data-lit]) {
+  position: relative;
+}
+
+:where(.sm[data-working], .md[data-working]) {
+  cursor: progress;
 }
 
 /* danger: magenta ink at rest too; with no cell behind it, it has to read as danger before it's pointed at. */

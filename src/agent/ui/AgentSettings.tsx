@@ -154,8 +154,8 @@ function KeyRow({ provider, onSaid }: { provider: ProviderId; onSaid: (s: { text
           </span>
           <ButtonGroup>
             {local && (
-              <Button onClick={() => void check()} disabled={busy}>
-                {busy ? 'checking' : 'check'}
+              <Button onClick={() => void check()} working={busy}>
+                check
               </Button>
             )}
             <Button tone="danger" disabled={busy} onClick={remove}>
@@ -182,8 +182,8 @@ function KeyRow({ provider, onSaid }: { provider: ProviderId; onSaid: (s: { text
             onChange={setDraft}
           />
           {serverAgentOn() && <Choice label="keep it in" bare options={WHERE} value={where} onChange={(w: KeptWhere) => setWhere(w)} />}
-          <Button tone="main" type="submit" disabled={!draft.trim() || busy}>
-            {busy ? 'checking' : 'save'}
+          <Button tone="main" type="submit" disabled={!draft.trim()} working={busy}>
+            save
           </Button>
         </form>
       )}
@@ -297,8 +297,8 @@ function PaySection() {
         }
       >
         {lab?.state === 'open' && !lab.agreed ? (
-          <Button tone="main" disabled={busy} onClick={agree}>
-            {busy ? 'saving' : 'I agree, use it'}
+          <Button tone="main" working={busy} onClick={agree}>
+            I agree, use it
           </Button>
         ) : (
           <span className={styles.usage}>{lab?.state === 'open' ? 'yours to use' : ''}</span>

@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waiting · colour means work</title>
+<!-- Round 6 of the waiting preview (D-451's follow-up). One idea, shown inside one session of the app instead of a
+     catalogue: the app is black and white at rest, and colour appears only where it is working. Serve the repo's root
+     and open /docs/specs/loading-preview/round6.html. Drawn by hand after the app; nothing here is the app. -->
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/inter/opsz.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/jetbrains-mono/index.css">
+<style>
+  @property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  :root {
+    --sans: 'Inter Variable', system-ui, sans-serif; --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+    --bg: #000; --fg: #ededed; --strong: #fff; --dim: #8a8a8a; --muted: #b0b0b0; --faint: #5c5c5c; --line: rgba(255, 255, 255, 0.1);
+    --c1: #2de2e6; --c2: #3d7bff; --c3: #ff3d9a; --c4: #ffd23f;
+    --glow: 0.75; --rate: 1;
+    --out: cubic-bezier(0.16, 1, 0.3, 1);
+    --spring: linear(0, 0.32 6%, 0.76 14%, 1.02 23%, 1.09 30%, 1.06 38%, 1.01 50%, 0.995 62%, 1);
+    interpolate-size: allow-keywords;
+  }
+  :root[data-light='white'] { --c1: #fff; --c2: #fff; --c3: #fff; --c4: #fff; }
+  :root[data-power='quiet'] { --glow: 0.32; }
+  html, body { margin: 0; min-height: 100%; background: #050505; color: var(--fg); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: #fff; color: #000; }
+  :focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
+  html { scrollbar-color: #444 transparent; scrollbar-width: thin; }
+  button { font: inherit; color: inherit; }
+
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 40px; align-items: end; padding: clamp(18px, 1.6vw, 32px) clamp(20px, 2.4vw, 56px) 0; }
+  .top h1 { margin: 0; font: 500 clamp(30px, 3vw, 60px)/1 var(--sans); letter-spacing: -0.04em; color: var(--strong); }
+  .top h1 span { color: var(--faint); }
+  .top p { max-width: 38em; margin: 0; font-size: clamp(15px, 1.05vw, 20px); line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+  .ctl { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; font: 400 12px/1 var(--mono); color: var(--dim); }
+  .tabs { display: inline-flex; gap: 2px; margin-left: 6px; }
+  .tabs button { height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--dim); font: 400 12px/1 var(--mono); cursor: pointer; white-space: nowrap; transition: color 200ms, background-color 200ms; }
+  .tabs button:hover { color: #fff; }
+  .tabs button[aria-pressed='true'] { background: #fff; color: #000; }
+  .sp { flex: 1; }
+  .ctl a { color: inherit; text-decoration: none; } .ctl a:hover { color: #fff; }
+
+  /* The beats of one session: what is happening now is lit, and says what the light is doing. */
+  .show { display: grid; grid-template-columns: clamp(220px, 17vw, 340px) minmax(0, 1fr); gap: clamp(20px, 2vw, 44px); align-items: start; margin: 18px clamp(20px, 2.4vw, 56px) 40px; }
+  .beats { display: flex; flex-direction: column; }
+  .beats button { position: relative; padding: 14px 0 14px 18px; border: 0; border-left: 1px solid var(--line); background: none; text-align: left; cursor: pointer; color: var(--faint); transition: color 300ms; }
+  .beats button::before { content: ''; position: absolute; left: -1px; top: 0; width: 1px; height: var(--p, 0%); background: #fff; }
+  .beats button b { display: block; font: 500 clamp(17px, 1.25vw, 24px)/1.15 var(--sans); letter-spacing: -0.02em; }
+  .beats button span { display: grid; grid-template-rows: 0fr; margin-top: 0; font-size: clamp(13px, 0.86vw, 16px); line-height: 1.45; color: var(--muted); opacity: 0; transition: grid-template-rows 400ms var(--out), opacity 300ms, margin-top 400ms var(--out); }
+  .beats button span i { min-height: 0; overflow: hidden; font-style: normal; }
+  .beats button:hover { color: var(--muted); }
+  .beats button[aria-current='true'] { color: #fff; }
+  .beats button[aria-current='true'] span { grid-template-rows: 1fr; margin-top: 8px; opacity: 1; }
+
+  /* The app's window: drawn 1280 by 720 and enlarged to the screen. */
+  .frame { min-width: 0; }
+  .win { position: relative; width: 1280px; height: 720px; zoom: var(--z, 1); border-radius: 18px; background: #000; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 40px 120px -40px #000; isolation: isolate; }
+  .field { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .crumb { position: absolute; left: 28px; top: 22px; margin: 0; font: 400 12px/1 var(--mono); color: var(--faint); }
+  .crumb b { font-weight: 400; color: var(--muted); }
+  .me { position: absolute; left: 24px; bottom: 22px; width: 26px; height: 26px; border-radius: 50%; background: var(--c1); color: #000; font: 500 11px/26px var(--mono); text-align: center; }
+
+  .mainc { position: absolute; left: 150px; top: 108px; width: 560px; }
+  .mainc h2 { margin: 0 0 26px; font: 500 84px/1 var(--sans); letter-spacing: -0.045em; color: #fff; }
+  .mainc h2 sup { margin-left: 8px; font: 400 13px/1 var(--mono); letter-spacing: 0; color: var(--c3); vertical-align: top; position: relative; top: 10px; }
+  .prompt { position: relative; display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 20px; border-radius: 999px; background: rgba(255, 255, 255, 0.045); box-shadow: inset 0 0 0 1px var(--line); font: 400 16px/1 var(--mono); color: #fff; }
+  .prompt .sign { color: var(--c3); }
+  .prompt .ph { color: var(--faint); }
+  .rows { margin-top: 22px; }
+  .none { margin: 6px 4px; font-size: 15px; line-height: 1.5; color: var(--dim); }
+  .wrow { position: relative; display: grid; grid-template-columns: 1.25fr 1fr; height: 148px; border-radius: 18px; background: rgba(18, 18, 18, 0.86); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; cursor: default; }
+  .wrow .pic { position: relative; background: radial-gradient(rgba(255, 255, 255, 0.16) 1.2px, transparent 1.6px) 0 0/18px 18px; }
+  .wrow .pic i { position: absolute; border-radius: 4px; background: var(--c); }
+  .wrow .meta { padding: 20px; }
+  .wrow .meta b { display: block; margin-bottom: 12px; font: 500 22px/1.2 var(--sans); letter-spacing: -0.02em; color: #fff; }
+  .wrow .meta span { display: block; font: 400 12px/1.7 var(--mono); color: var(--dim); }
+
+  .panel { position: absolute; right: 22px; top: 22px; bottom: 22px; width: 430px; display: flex; flex-direction: column; border-radius: 22px; background: rgba(13, 13, 13, 0.8); backdrop-filter: blur(22px) saturate(1.3); box-shadow: inset 0 0 0 1px var(--line), 0 30px 80px -30px #000; opacity: 0; transform: translateX(28px) scale(0.985); transition: opacity calc(360ms / var(--rate)) var(--out), transform calc(620ms / var(--rate)) var(--spring); }
+  .panel.open { opacity: 1; transform: none; }
+  .panel header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 22px 24px 0; }
+  .panel header b { font: 500 13px/1 var(--mono); letter-spacing: 0.02em; color: var(--muted); }
+  .panel header span { font: 400 12px/1 var(--mono); color: var(--faint); }
+  .pbody { position: relative; flex: 1; padding: 22px 24px 24px; overflow: hidden; }
+  .pbody h3 { margin: 0 0 14px; font: 500 24px/1.2 var(--sans); letter-spacing: -0.02em; color: #fff; }
+  .pbody p { margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: var(--fg); }
+  .bubble { width: fit-content; max-width: 86%; margin: 0 0 18px auto !important; padding: 10px 15px; border-radius: 18px 18px 5px 18px; background: rgba(255, 255, 255, 0.09); color: #fff !important; }
+  .step { display: flex; align-items: baseline; gap: 10px; margin: 0 0 6px !important; font: 400 13px/1.5 var(--mono) !important; color: var(--muted) !important; }
+  .step em { margin-left: auto; font-style: normal; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .step .dot { flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--faint); transform: translateY(-2px); }
+  .answer { margin-top: 16px !important; }
+
+  /* ── The light. ─────────────────────────────────────────────────────────────────────────────────────────────── */
+  /* A thing that is working has light running round its edge: the brand's four colours as one moving stroke, and
+     the same stroke again, blurred, as its glow. At rest there is no colour on it at all. */
+  .aura::before, .aura::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; opacity: 0; transition: opacity calc(420ms / var(--rate)) ease;
+    background: conic-gradient(from var(--a), transparent 0 52%, var(--c1) 66%, var(--c2) 78%, var(--c3) 89%, var(--c4) 97%, transparent 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: orbit calc(2.4s / var(--rate)) linear infinite; }
+  .aura::after { inset: -4px; padding: 6px; filter: blur(12px); }
+  .aura.on::before { opacity: 1; }
+  .aura.on::after { opacity: var(--glow); }
+  @keyframes orbit { to { --a: 360deg; } }
+  /* The cursor: white and blinking at rest; filled with the colours, flowing and steady, while it works. */
+  .cur { display: inline-block; width: 0.52em; height: 1.08em; border-radius: 0.1em; vertical-align: -0.2em; background: #fff; animation: blink calc(1.06s / var(--rate)) steps(1) infinite; }
+  .cur.work { background: linear-gradient(180deg, var(--c1), var(--c2), var(--c3), var(--c4), var(--c1), var(--c2)) 0 0/100% 500%; box-shadow: 0 0 0.9em color-mix(in srgb, var(--c2) calc(var(--glow) * 90%), transparent); animation: flow calc(2.2s / var(--rate)) linear infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes flow { to { background-position: 0 100%; } }
+  /* What is not there yet: soft shapes with a slow light passing through them. */
+  .sk { display: block; height: 11px; margin: 0 0 13px; border-radius: 6px; background: linear-gradient(100deg, rgba(255, 255, 255, 0.07) 38%, rgba(255, 255, 255, 0.17) 50%, rgba(255, 255, 255, 0.07) 62%) 0 0/260% 100%; animation: sheen calc(1.7s / var(--rate)) ease-in-out infinite; }
+  .sk.h { height: 22px; width: 62%; margin-bottom: 20px; border-radius: 8px; }
+  @keyframes sheen { from { background-position: 120% 0; } to { background-position: -140% 0; } }
+  /* A value on its way in a line of text. */
+  .ghost { display: inline-block; height: 0.8em; border-radius: 0.3em; vertical-align: -0.05em; background: rgba(255, 255, 255, 0.14); }
+
+  /* ── The island: everything that works in the background says so in one place. ──────────────────────────────── */
+  .island { position: absolute; left: 414px; bottom: 26px; z-index: 5; translate: -50% 0; display: flex; flex-direction: column; gap: 10px; width: auto; height: auto; min-height: 44px; box-sizing: border-box; padding: 12px 18px; border-radius: 22px; background: rgba(22, 22, 22, 0.78); backdrop-filter: blur(24px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 18px 50px -18px #000; font: 400 13px/1.2 var(--mono); color: #fff; white-space: nowrap; overflow: hidden; opacity: 0; scale: 0.7; transition: opacity calc(260ms / var(--rate)) ease, scale calc(560ms / var(--rate)) var(--spring), width calc(560ms / var(--rate)) var(--spring), height calc(560ms / var(--rate)) var(--spring); }
+  .island.show { opacity: 1; scale: 1; }
+  .island .l { display: flex; align-items: center; gap: 12px; min-height: 20px; }
+  .island em { margin-left: auto; padding-left: 18px; font-style: normal; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .island .bar { flex: none; width: 96px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+  .island .bar i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); border-radius: inherit; background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3), var(--c4)); }
+  .island .l.done .bar i { background: #fff; }
+  .island .name { width: 150px; overflow: hidden; text-overflow: ellipsis; }
+  .tick { flex: none; width: 15px; height: 15px; }
+  .tick path { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 20; stroke-dashoffset: 20; animation: draw calc(420ms / var(--rate)) var(--out) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  /* ── The same rule, smaller: the places the window above has no room for. ───────────────────────────────────── */
+  .more { margin: clamp(40px, 5vw, 96px) clamp(20px, 2.4vw, 56px) 96px; }
+  .more h2 { margin: 0 0 10px; font: 500 clamp(26px, 2.6vw, 48px)/1.04 var(--sans); letter-spacing: -0.035em; color: #fff; }
+  .more > p { max-width: 46em; margin: 0 0 26px; font-size: clamp(15px, 1vw, 19px); line-height: 1.45; color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(300px, 22vw, 520px), 1fr)); gap: 18px; }
+  .tile h3 { margin: 14px 0 4px; font: 500 clamp(17px, 1.25vw, 23px)/1.15 var(--sans); letter-spacing: -0.02em; color: #fff; }
+  .tile p { margin: 0; font-size: clamp(13px, 0.86vw, 16px); line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+  .tst { position: relative; width: 360px; height: 190px; zoom: var(--z, 1); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px; padding: 0 26px; box-sizing: border-box; border-radius: 16px; background: #0b0b0b; box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; line-height: 1.5; color: var(--fg); overflow: hidden; }
+  .b2 { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 18px; border-radius: 999px; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); font: 400 13px/1 var(--mono); color: #fff; white-space: nowrap; }
+  .b2.main { background: #fff; color: #000; font-weight: 500; }
+  .b2 .tick path { stroke: currentColor; }
+  .trow { display: flex; align-items: center; gap: 12px; width: 100%; }
+  .trow > span:first-child { flex: 1; min-width: 0; }
+  .tst small { display: block; min-height: 18px; font: 400 12px/18px var(--mono); color: var(--dim); }
+  .tmsg { position: relative; width: fit-content; max-width: 90%; padding: 8px 13px; border-radius: 16px 16px 16px 5px; background: rgba(255, 255, 255, 0.07); color: #fff; }
+  .tmsg.mine { align-self: flex-end; border-radius: 16px 16px 5px 16px; background: rgba(255, 255, 255, 0.11); transition: opacity calc(400ms / var(--rate)); }
+  .tmsg.going { opacity: 0.6; }
+  /* What cannot be undone works in one colour: the hazard's. */
+  .undo { --c1: #ff3d9a; --c2: #ff3d9a; --c3: #ff3d9a; --c4: #ff3d9a; }
+  .undo .b2 { color: #ff3d9a; box-shadow: inset 0 0 0 1px rgba(255, 61, 154, 0.5); overflow: hidden; }
+  .undo .b2 u { position: absolute; left: 0; bottom: 0; height: 2px; width: calc(var(--p, 0) * 100%); background: #ff3d9a; }
+  /* With motion reduced the light stands: the whole edge lit and steady, the cursor in colour and still, what
+     arrives fading in where it belongs. */
+  .still .aura::before, .still .aura::after { animation: none; background: linear-gradient(120deg, var(--c1), var(--c2), var(--c3), var(--c4)); }
+  .still .cur.work { animation: none; background-size: 100% 100%; background-image: linear-gradient(180deg, var(--c1), var(--c2), var(--c3), var(--c4)); }
+  .still .sk { animation: none; }
+  /* On a light ground the same light, its glow held back. */
+  .lightg { background: #f3f3f1; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); color: #111; --glow: 0.5; }
+  .lightg .b2 { background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16); color: #111; }
+  .lightg .cur { background: #111; } .lightg small { color: #666; } .lightg .ghost { background: rgba(0, 0, 0, 0.14); }
+
+  @media (max-width: 900px) { .top { grid-template-columns: 1fr; } .show { grid-template-columns: 1fr; } .beats { flex-direction: row; flex-wrap: wrap; gap: 0 18px; } .beats button { border-left: 0; padding: 6px 0; } .beats button span { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Black and white at rest.<br><span>Colour means it is working.</span></h1>
+  <p>One rule for every wait in the app, from a button to the whole page. Nothing is added to the screen to say “loading”: the thing that is working takes light on its own edge, and the cursor fills with colour. When the work is done the colour is gone.</p>
+  <div class="ctl">
+    <span>it takes<span class="tabs" id="takes"></span></span>
+    <span>watch at<span class="tabs" id="rate"><button data-v="1" aria-pressed="true">full speed</button><button data-v="0.5">half</button><button data-v="0.25">a quarter</button></span></span>
+    <span>the light<span class="tabs" id="light"><button data-v="colour" aria-pressed="true">in colour</button><button data-v="white">white</button></span></span>
+    <span>how strong<span class="tabs" id="power"><button data-v="full" aria-pressed="true">full</button><button data-v="quiet">quiet</button></span></span>
+    <span class="sp"></span>
+    <a href="round4.html">the block, round 4 ›</a>
+  </div>
+</header>
+<div class="show">
+<nav class="beats" id="beats" aria-label="One session, in five moments"></nav>
+<div class="frame">
+  <div class="win" id="win">
+    <canvas class="field"></canvas>
+    <p class="crumb"># north-star / <b id="crumb">workspaces</b></p>
+    <div class="mainc" id="mainc">
+      <h2>Workspaces<sup id="n">00</sup></h2>
+      <label class="prompt aura" id="prompt"><span class="sign">&gt;</span><span class="typed"></span><i class="cur"></i><span class="ph">name a workspace, or paste an invite code</span></label>
+      <div class="rows" id="rows"></div>
+    </div>
+    <aside class="panel aura" id="panel"><header><b id="ptitle"></b><span id="pmeta"></span></header><div class="pbody" id="pbody"></div></aside>
+    <div class="island aura" id="island"></div>
+    <span class="me">A</span>
+  </div>
+</div>
+</div>
+
+<section class="more">
+  <h2>The same rule, smaller</h2>
+  <p>What the window has no room to show: a button, a value that is late, a message on its way, a thing that can’t be undone, and the two cases the app has to keep working in, motion reduced and a light ground.</p>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<script type="module">
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
+let rate = 1, takes = 2400, gen = 0, at = 0
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms / rate))
+const play = (el, frames, o = {}) => el.animate(frames, { fill: 'both', ...o, duration: (o.duration || 0) / rate, delay: (o.delay || 0) / rate }).finished.catch(() => {})
+const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)'
+function seconds(el) {
+  const from = performance.now()
+  const tick = () => { if (!el.isConnected || el.dataset.stop) return; el.textContent = (((performance.now() - from) * rate) / 1000).toFixed(1) + ' s'; requestAnimationFrame(tick) }
+  tick()
+  return () => { el.dataset.stop = 1 }
+}
+// What arrives comes into focus: out of a blur, up a few px, in a beat of its own.
+const arrive = (els, gap = 70, from = 0) => Promise.all([els].flat().map((el, i) => play(el, [{ opacity: 0, filter: 'blur(14px)', transform: 'translateY(10px) scale(0.985)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 760, delay: from + i * gap, easing: OUT })))
+const leave = (el) => play(el, [{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(8px)' }], { duration: 260, easing: 'ease-in' })
+async function type(el, text, ms, alive) { for (const ch of text) { if (!alive()) return; el.textContent += ch; await sleep(ms) } }
+
+// ── The app's pieces. ───────────────────────────────────────────────────────────────────────────────────────────────
+const win = $('#win'), mainc = $('#mainc'), rows = $('#rows'), prompt = $('#prompt'), panel = $('#panel'), pbody = $('#pbody'), island = $('#island')
+const typed = $('.typed', prompt), cur = $('.cur', prompt), ph = $('.ph', prompt)
+const PIC = '<i style="--c:#3dff8a;left:10%;top:16%;width:22%;height:14%"></i><i style="--c:#ff3d9a;left:40%;top:38%;width:22%;height:14%"></i><i style="--c:#ededed;left:70%;top:14%;width:22%;height:14%"></i><i style="--c:#ffd23f;left:10%;top:62%;width:22%;height:14%"></i><i style="--c:#2de2e6;left:40%;top:74%;width:22%;height:14%"></i><i style="--c:#2de2e6;left:70%;top:56%;width:22%;height:14%"></i>'
+const ROW = `<div class="wrow aura" id="row"><div class="pic">${PIC}</div><div class="meta"><b>Lunchpost</b><span>just now · 14 cards</span><span>Jonas changed 3 cards</span><span>2 tasks new for you</span></div></div>`
+const ROW_SK = `<div class="wrow"><div class="pic" style="background:none"></div><div class="meta"><i class="sk h" style="width:58%"></i><i class="sk" style="width:74%"></i><i class="sk" style="width:60%"></i><i class="sk" style="width:46%"></i></div></div>`
+const DOC = '<h3>Interview notes, week 3</h3><p>Eleven of fourteen office workers eat at their desk at least three days a week, and nine of them said the queue is why.</p><p>Price came up once. Nobody asked for more choice: they asked to know it would be there at 12:10.</p><p>Two would pay more to skip the queue. Both work on the fourth floor.</p>'
+const DOC_SK = '<i class="sk h"></i>' + [100, 96, 64, 0, 100, 88, 0, 97, 52].map((w) => (w ? `<i class="sk" style="width:${w}%"></i>` : '<i style="display:block;height:8px"></i>')).join('')
+const FILES = [['interviews.pdf', 8.1], ['canteen-prices.png', 2.4], ['pilot-plan.md', 0.4]]
+const ANSWER = 'The lunch queue. It rests on two interviews and one count; the other two problems have five and seven pieces each. One more round of interviews on the fourth floor would settle it.'
+const TICK = '<svg class="tick" viewBox="0 0 16 16"><path d="M3 8.5 6.5 12 13 4.5"/></svg>'
+const WORK = '<i class="cur work"></i>'
+
+let field = null
+try { const { backdrop } = await import('/node_modules/@atem-lab/kit/src/backdrop.js'); field = backdrop($('.field'), { calm: 0 }) } catch { /* no field: the window is plain black */ }
+const dim = (v) => field?.setDim(v)
+const say = (html, on = true) => { island.innerHTML = html; island.classList.add('show'); island.classList.toggle('on', on) }
+const hush = () => island.classList.remove('show', 'on')
+
+// The screen as each moment finds it, set at once (so any moment can be started from).
+function stand(n) {
+  for (const a of win.getAnimations({ subtree: true })) if (a.constructor.name === 'Animation') a.cancel()
+  hush(); island.innerHTML = ''
+  prompt.classList.remove('on'); typed.textContent = ''; ph.style.display = ''; cur.className = 'cur'
+  mainc.style.opacity = n === 0 ? 0 : 1
+  $('#n').textContent = n <= 1 ? '00' : '01'
+  rows.innerHTML = n <= 1 ? '<p class="none">No workspaces yet. Name one above and it opens on its own canvas.</p>' : ROW
+  panel.classList.toggle('open', n >= 3); panel.classList.remove('on')
+  $('#ptitle').textContent = n === 4 ? 'agent' : 'interviews.md'; $('#pmeta').textContent = n === 4 ? '' : 'shared'
+  pbody.innerHTML = n === 3 ? DOC : n === 4 ? '<p class="bubble">Which problem has the least evidence?</p>' : ''
+  dim(n === 0 ? 1 : 0.28)
+}
+
+// ── One session, in five moments. ───────────────────────────────────────────────────────────────────────────────────
+const BEATS = [
+  { name: 'The page opens', says: 'The backdrop is the app’s colour, so it is the page’s wait: it comes up full, the island says where you are going, and the page comes into focus as the colour steps back.',
+    async run(alive) {
+      say(`<div class="l">${WORK}<span>Opening workspaces</span><em></em></div>`)
+      seconds($('em', island))
+      await sleep(Math.max(1100, takes)); if (!alive()) return
+      say(`<div class="l">${TICK}<span>Workspaces</span></div>`, false)
+      dim(0.28); mainc.style.opacity = 1
+      await arrive([$('h2', mainc), prompt, rows], 110, 120)
+      await sleep(500); hush()
+    } },
+  { name: 'A workspace is started', says: 'You type and press Enter. The line you typed in takes the light on its edge and its cursor fills with colour; the row that is coming stands as soft shapes, then comes into focus.',
+    async run(alive) {
+      await sleep(500); ph.style.display = 'none'
+      await type(typed, 'Lunchpost', 75, alive); await sleep(380); if (!alive()) return
+      prompt.classList.add('on'); cur.className = 'cur work'
+      await leave($('.none', rows)); rows.innerHTML = ROW_SK; arrive(rows.firstElementChild)
+      await sleep(takes); if (!alive()) return
+      prompt.classList.remove('on'); cur.className = 'cur'; typed.textContent = ''; ph.style.display = ''
+      await leave(rows.firstElementChild); rows.innerHTML = ROW; $('#n').textContent = '01'
+      await Promise.all([arrive(rows.firstElementChild), arrive($('#n'))])
+    } },
+  { name: 'A document opens', says: 'The panel is there at once with the shape of the text in it, light running round the panel. The lines come into focus one after another, top down, as you would read them.',
+    async run(alive) {
+      await sleep(500); const row = $('#row'); row?.classList.add('on'); await sleep(260); if (!alive()) return
+      $('#ptitle').textContent = 'interviews.md'; $('#pmeta').textContent = 'shared'; pbody.innerHTML = DOC_SK
+      panel.classList.add('open', 'on'); row?.classList.remove('on')
+      await sleep(takes); if (!alive()) return
+      panel.classList.remove('on')
+      await Promise.all($$('.sk', pbody).map((s, i) => play(s, [{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: i * 18 })))
+      pbody.innerHTML = DOC
+      await arrive([...pbody.children], 95)
+    } },
+  { name: 'Files go up', says: 'Work that goes on while you do something else lives in one place: the island at the foot. It grows to hold each file with how far it has got, and closes with one line when they are there.',
+    async run(alive) {
+      await sleep(500)
+      say(`<div class="l">${WORK}<span>Sending 3 files to Lunchpost</span></div>`)
+      await sleep(700); if (!alive()) return
+      island.innerHTML = FILES.map(([n]) => `<div class="l"><span class="name">${n}</span><span class="bar"><i></i></span><em>0%</em></div>`).join('')
+      const lines = $$('.l', island), from = performance.now()
+      const one = async ([, mb], i) => {
+        const total = Math.max(600, (takes * 1.3 * mb) / 8.1)
+        while (alive()) {
+          const p = Math.min(1, ((performance.now() - from) * rate) / total)
+          lines[i].style.setProperty('--p', p); $('em', lines[i]).textContent = Math.round(p * 100) + '%'
+          if (p >= 1) break
+          await sleep(50)
+        }
+        lines[i].classList.add('done'); $('em', lines[i]).textContent = 'there'
+      }
+      await Promise.all(FILES.map(one)); if (!alive()) return
+      await sleep(350)
+      say(`<div class="l">${TICK}<span>3 files in Lunchpost</span></div>`, false)
+      await sleep(1500); hush()
+    } },
+  { name: 'The agent works', says: 'The longest wait, and the one worth watching. Light runs round the agent’s panel for as long as it works; each step is timed as it happens; the answer is set down by the coloured cursor, which goes white and blinks when it is your turn.',
+    async run(alive) {
+      await sleep(400)
+      await leave(pbody); $('#ptitle').textContent = 'agent'; $('#pmeta').textContent = ''
+      pbody.innerHTML = '<p class="bubble">Which problem has the least evidence?</p>'; for (const a of pbody.getAnimations()) a.cancel()
+      await arrive($('.bubble', pbody)); if (!alive()) return
+      panel.classList.add('on')
+      const T = Math.max(1400, takes)
+      const step = async (text, ms) => { pbody.insertAdjacentHTML('beforeend', `<p class="step">${WORK}<span>${text}</span><em></em></p>`); const p = pbody.lastElementChild; arrive(p); const stop = seconds($('em', p)); await sleep(ms); stop(); $('.cur', p).outerHTML = '<i class="dot"></i>' }
+      await step('thinking', T * 0.22); if (!alive()) return
+      await step('reading 14 cards and their evidence', T * 0.3); if (!alive()) return
+      await step('comparing what each problem rests on', T * 0.48); if (!alive()) return
+      pbody.insertAdjacentHTML('beforeend', `<p class="answer"><span></span>${WORK}</p>`)
+      const out = $('.answer span', pbody)
+      for (const w of ANSWER.split(' ')) { if (!alive()) return; out.textContent += w + ' '; await sleep(48) }
+      panel.classList.remove('on'); $('.answer .cur', pbody).className = 'cur'
+      await sleep(1600)
+    } },
+]
+
+// ── The same rule, smaller. Every tile plays at the same moment: work, arrive, rest. ────────────────────────────────
+const fadeIn = (el) => play(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 })
+const TILES = [
+  { name: 'A button', says: 'Its word stays. The light runs round it for as long as it works, then a tick and the word it ends on.',
+    html: '<span class="b2 main aura">create workspace</span><span class="b2 aura">show more</span>',
+    async run(st, alive) { const bs = $$('.b2', st); bs.forEach((b) => b.classList.add('on')); await sleep(takes); if (!alive()) return; bs.forEach((b) => b.classList.remove('on')); bs[0].innerHTML = TICK + 'created'; await sleep(1300); bs[0].textContent = 'create workspace' } },
+  { name: 'An answer to a press', says: 'Checking a key: the button works, and what it found comes into focus on the line that was waiting for it.',
+    html: '<div class="trow"><span>OpenAI key<small class="res"><i class="ghost" style="width:16ch"></i></small></span><span class="b2 aura">check</span></div>',
+    async run(st, alive) { const b = $('.b2', st), r = $('.res', st); r.innerHTML = 'sk-…a91f · kept in this browser'; await sleep(600); b.classList.add('on'); r.innerHTML = '<i class="ghost" style="width:22ch"></i>'; await sleep(takes * 0.6); if (!alive()) return; b.classList.remove('on'); r.innerHTML = '<span style="display:inline-block;color:#fff">It works: 12 models can be used</span>'; await arrive(r.firstElementChild) } },
+  { name: 'A value that is late', says: 'Each number is its own read. A soft shape holds its place; the number comes into focus there, and the line never moves.',
+    html: '<p style="margin:0;font:400 13px/2 var(--mono);color:var(--muted)">yesterday · <span data-v="14"></span> cards<br>Jonas changed <span data-v="3"></span> cards<br><span data-v="2"></span> tasks new for you</p>',
+    async run(st, alive) { const vs = $$('[data-v]', st); vs.forEach((v) => (v.innerHTML = `<i class="ghost" style="width:${v.dataset.v.length + 0.4}ch"></i>`)); await Promise.all(vs.map(async (v, i) => { await sleep(takes * (0.35 + i * 0.3)); if (!alive()) return; v.innerHTML = `<span style="display:inline-block;color:#fff">${v.dataset.v}</span>`; await arrive(v.firstElementChild) })) } },
+  { name: 'A message on its way', says: 'It is in the thread the moment you send it, a little faint, with the light on it; when the server has it, it is simply there.',
+    html: '<p class="tmsg" style="margin:0">At the door. The till is where the queue is.</p><div class="slot" style="align-self:stretch;display:flex;flex-direction:column;min-height:38px"></div>',
+    async run(st, alive) { const slot = $('.slot', st); slot.innerHTML = ''; await sleep(700); if (!alive()) return; slot.innerHTML = '<p class="tmsg mine going aura on" style="margin:0">Then we count at both.</p>'; const m = slot.firstElementChild; await arrive(m); await sleep(takes * 0.7); if (!alive()) return; m.classList.remove('going', 'on') } },
+  { name: 'What can’t be undone', cls: 'undo', says: 'The same light in one colour, the hazard’s. Deleting a workspace knows how many things there are, so it also says how far it is.',
+    html: '<span>Delete Lunchpost and everything in it.<small class="res"></small></span><span class="b2 aura">delete<u></u></span>',
+    async run(st, alive) { const b = $('.b2', st), r = $('.res', st); r.textContent = ''; b.style.setProperty('--p', 0); await sleep(700); b.classList.add('on'); const from = performance.now(), long = takes * 1.1; while (alive()) { const p = Math.min(1, ((performance.now() - from) * rate) / long); b.style.setProperty('--p', p); r.textContent = `${Math.round(p * 530)} of 530 things`; if (p >= 1) break; await sleep(50) } if (!alive()) return; b.classList.remove('on'); b.style.setProperty('--p', 0); r.textContent = 'deleted' } },
+  { name: 'With motion reduced', cls: 'still', says: 'Nothing travels. The edge is lit and steady, the cursor is in colour and still, and what arrives fades in where it belongs.',
+    html: '<p style="margin:0;font:400 14px/1 var(--mono);color:#fff">&gt; Lunchpost <i class="cur work"></i></p><span class="b2 aura">create workspace</span><small class="res"></small>',
+    async run(st, alive) { const b = $('.b2', st), r = $('.res', st), c = $('.cur', st); r.textContent = ''; c.className = 'cur work'; b.classList.add('on'); await sleep(takes); if (!alive()) return; b.classList.remove('on'); c.className = 'cur'; r.innerHTML = '<span style="color:#fff">created</span>'; fadeIn(r.firstElementChild) } },
+  { name: 'On a light ground', cls: 'lightg', says: 'The app has a light theme. The light is the same four colours; only its glow is held back so it doesn’t wash the page.',
+    html: '<p style="margin:0;font:400 14px/1 var(--mono)">&gt; Lunchpost <i class="cur work"></i></p><span class="b2 aura">create workspace</span><small class="res"></small>',
+    async run(st, alive) { const b = $('.b2', st), r = $('.res', st), c = $('.cur', st); r.innerHTML = ''; c.className = 'cur work'; b.classList.add('on'); await sleep(takes); if (!alive()) return; b.classList.remove('on'); c.className = 'cur'; r.innerHTML = '<span style="display:inline-block;color:#111">created</span>'; arrive(r.firstElementChild) } },
+]
+const tiles = $('#tiles')
+TILES.forEach((t) => tiles.insertAdjacentHTML('beforeend', `<div class="tile"><div class="tst ${t.cls || ''}">${t.html}</div><h3>${t.name}</h3><p>${t.says}</p></div>`))
+const tsts = $$('.tst', tiles)
+let tgen = 0
+async function playTiles() {
+  const my = ++tgen, alive = () => my === tgen
+  TILES.forEach((t, i) => { tsts[i].innerHTML = t.html })
+  while (alive()) { await Promise.all(TILES.map((t, i) => t.run(tsts[i], alive))); if (!alive()) return; await sleep(2200) }
+}
+
+// ── The session plays through, again and again; a moment's name starts from it. ─────────────────────────────────────
+const beats = $('#beats')
+BEATS.forEach((b, i) => beats.insertAdjacentHTML('beforeend', `<button data-i="${i}"><b>${b.name}</b><span><i>${b.says}</i></span></button>`))
+const marks = $$('button', beats)
+async function playFrom(n) {
+  const my = ++gen, alive = () => my === gen
+  for (let i = n; alive(); i = (i + 1) % BEATS.length) {
+    at = i
+    marks.forEach((m, k) => { m.setAttribute('aria-current', k === i); m.style.setProperty('--p', k < i ? '100%' : '0%') })
+    stand(i)
+    const from = performance.now()
+    const bar = () => { if (!alive() || at !== i) return; marks[i].style.setProperty('--p', Math.min(100, ((performance.now() - from) * rate) / (takes * 2 + 4200) * 100) + '%'); requestAnimationFrame(bar) }
+    bar()
+    await BEATS[i].run(alive)
+    if (!alive()) return
+    marks[i].style.setProperty('--p', '100%')
+    await sleep(1500)
+  }
+}
+beats.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) playFrom(+b.dataset.i) })
+const tabs = (el, on) => el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; for (const o of $$('button', el)) o.setAttribute('aria-pressed', o === b); on(b.dataset.v) })
+for (const [ms, name] of [[900, '0.9 s'], [2400, '2.4 s'], [5000, '5 s']]) $('#takes').insertAdjacentHTML('beforeend', `<button data-v="${ms}" aria-pressed="${ms === takes}">${name}</button>`)
+tabs($('#takes'), (v) => { takes = +v; playFrom(at); playTiles() })
+tabs($('#rate'), (v) => { rate = +v; document.documentElement.style.setProperty('--rate', v); playFrom(at); playTiles() })
+tabs($('#light'), (v) => { document.documentElement.dataset.light = v })
+tabs($('#power'), (v) => { document.documentElement.dataset.power = v })
+// The window is drawn 1280 px wide and enlarged to the screen, never taller than what is left of it.
+const fit = () => { for (const t of tsts) t.style.setProperty('--z', (t.parentElement.clientWidth / 360).toFixed(3)); const frame = $('.frame'), w = frame.clientWidth, top = frame.getBoundingClientRect().top + scrollY; win.style.setProperty('--z', Math.max(0.5, Math.min(w / 1280, (innerHeight - top - 30) / 720)).toFixed(3)) }
+addEventListener('resize', fit)
+await document.fonts.ready
+fit(); playFrom(0); playTiles()
+</script>
+</body>
+</html>

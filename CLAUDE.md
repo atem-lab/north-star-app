@@ -102,6 +102,10 @@ Functions in `functions/` for the assistant's shared workspace key (D-079).
   holds the curtain; Firestore and the Realtime Database are reached only through `src/data/store.ts`, never from
   `src/data/firebase.ts` or the landing. A screen's own data shows it; what hangs off it fills in after.
   `npm run check:bundle` must pass.
+- Waiting (D-453, docs/specs/waiting.md): black and white at rest; colour that moves means work. Something that waits
+  shows it with the kit's parts only: `Light` round the thing that works (`<Button working>` for a button, which keeps
+  its word: never "saving…"), `Spinner` (the cursor in colour) in a line of text, `ended="well" | "ill"` for how it
+  went (a ring, no tick or cross; a failure stays and says why). The main button has no colour at rest.
 - Onboarding (D-315): every new user-facing feature, or a real change to one, ships in the same change with its
   lesson in `src/onboarding/lessons.ts` (words, trigger, scene; a changed feature bumps its lesson's version) and a
   line in `src/onboarding/releases.ts`; `npm run check:lessons` must pass. Until onboarding is built, add or change

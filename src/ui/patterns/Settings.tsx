@@ -203,8 +203,8 @@ function DeleteAccount() {
   return (
     <>
       <Row label="delete account" hint="This also deletes any workspace you're the only member of.">
-        <Button tone="danger" disabled={busy} onClick={() => setAsk(true)}>
-          {busy ? 'deleting…' : 'delete…'}
+        <Button tone="danger" working={busy} onClick={() => setAsk(true)}>
+          delete…
         </Button>
       </Row>
       {error && <Note tone="error">{error}</Note>}

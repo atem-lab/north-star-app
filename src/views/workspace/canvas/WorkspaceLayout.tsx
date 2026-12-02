@@ -211,8 +211,8 @@ function ExportSection({ wid, workspace }: { wid: string; workspace: WorkspaceCt
           label="the workspace as a .zip"
           hint="Everything on every canvas and the documents you can see, to import again from the workspaces page. Members, invite codes and threads stay here."
         >
-          <Button tone="primary" onClick={() => void run()} disabled={busy}>
-            {busy ? 'packing' : 'download .zip'}
+          <Button tone="primary" onClick={() => void run()} working={busy}>
+            download .zip
           </Button>
         </Row>
       </Section>

@@ -1,0 +1,118 @@
+/* The light of work (src/ui/primitives/Light.tsx, D-453, docs/specs/waiting.md): a stroke of the four accents running
+   round its host's edge, and the same stroke blurred as its glow. Its strength is tokens (--work-*). The angle and the
+   arc are registered so they can be animated. */
+@property --light-turn {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --light-arc {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 45%;
+}
+
+.light {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.light::before,
+.light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: var(--work-line);
+  border-radius: inherit;
+  opacity: 0;
+  background: conic-gradient(
+    from var(--light-turn),
+    transparent 0 var(--work-dark),
+    var(--work-1) calc(var(--work-dark) + (97% - var(--work-dark)) * 0.3),
+    var(--work-2) calc(var(--work-dark) + (97% - var(--work-dark)) * 0.56),
+    var(--work-3) calc(var(--work-dark) + (97% - var(--work-dark)) * 0.8),
+    var(--work-4) 97%,
+    transparent 100%
+  );
+  /* Only the ring is kept: the box with its padding cut out of it. */
+  mask:
+    linear-gradient(var(--fg-strong) 0 0) content-box exclude,
+    linear-gradient(var(--fg-strong) 0 0);
+  transition: opacity var(--dur-med) var(--ease-out);
+  animation: turn var(--dur-work-turn) linear infinite;
+}
+
+.light::after {
+  inset: calc(var(--work-reach) * -1);
+  padding: calc(var(--work-reach) + var(--work-line));
+  filter: blur(var(--work-soft));
+}
+
+@keyframes turn {
+  to {
+    --light-turn: 360deg;
+  }
+}
+
+/* Working: the stroke and its glow. */
+.light[data-light='work']::before {
+  opacity: 1;
+}
+
+.light[data-light='work']::after {
+  opacity: var(--work-bright);
+}
+
+/* Ready: nothing, until its host is pointed at or has the keyboard; then the light wakes, fainter than at work. */
+:is(:hover, :focus-visible):not(:disabled) > .light[data-light='ready']::before {
+  opacity: 1;
+}
+
+:is(:hover, :focus-visible):not(:disabled) > .light[data-light='ready']::after {
+  opacity: calc(var(--work-bright) * var(--work-wake));
+}
+
+/* Ended: the stroke closes into a whole ring in one colour, green when it went well and red when it did not. */
+.light:is([data-light='well'], [data-light='ill'])::before,
+.light:is([data-light='well'], [data-light='ill'])::after {
+  opacity: 1;
+  background: conic-gradient(from var(--light-turn), var(--ended) 0 var(--light-arc), transparent var(--light-arc));
+  animation:
+    turn var(--dur-work-turn) linear infinite,
+    close var(--dur-work-close) var(--ease-out) forwards;
+}
+
+.light:is([data-light='well'], [data-light='ill'])::after {
+  opacity: var(--work-bright);
+}
+
+.light[data-light='well'] {
+  --ended: var(--ended-well);
+}
+
+.light[data-light='ill'] {
+  --ended: var(--ended-ill);
+}
+
+@keyframes close {
+  to {
+    --light-arc: 100%;
+  }
+}
+
+/* With motion reduced nothing travels (global.css would otherwise spin it in no time at all): the whole edge is lit
+   and steady in the four colours, and an ending is its ring at once. */
+:global(html[data-motion='reduced']) .light::before,
+:global(html[data-motion='reduced']) .light::after {
+  background: linear-gradient(120deg, var(--work-1), var(--work-2), var(--work-3), var(--work-4));
+  animation: none;
+}
+
+:global(html[data-motion='reduced']) .light:is([data-light='well'], [data-light='ill'])::before,
+:global(html[data-motion='reduced']) .light:is([data-light='well'], [data-light='ill'])::after {
+  background: var(--ended);
+  animation: none;
+}

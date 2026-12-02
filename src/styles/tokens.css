@@ -207,6 +207,24 @@
   --dur-exit: 192ms; /* a component breaking cell by cell on its way out */
   --dur-slow: 600ms;
   --dur-blink: 1s; /* a caret's or a pulse's beat */
+  --dur-work-turn: 2600ms; /* the light of work going once round a thing */
+  --dur-work-close: 420ms; /* the light closing into a whole ring when the work ends */
+
+  /* The light of work (D-453, docs/specs/waiting.md): the screen is black and white at rest, and what is working has
+     light running round its edge: the four accents as one stroke, and the stroke again, blurred, as its glow. When the
+     work ends the same light closes into a whole ring in one colour. The strength is the one the user chose ("Fine"). */
+  --work-1: var(--accent-cyan);
+  --work-2: var(--accent-blue);
+  --work-3: var(--accent-magenta);
+  --work-4: var(--accent-yellow);
+  --work-line: 1px; /* the stroke */
+  --work-reach: 1.5px; /* how far the glow goes past it */
+  --work-soft: 5px; /* the glow's blur */
+  --work-bright: 0.4; /* the glow's strength */
+  --work-wake: 0.5; /* how much of the glow shows when the main button is only pointed at */
+  --work-dark: 55%; /* how much of the way round is dark: the rest is the stroke of light */
+  --ended-well: var(--accent-green);
+  --ended-ill: #ff4b55;
 
   --mark-spring: cubic-bezier(0.3, 1.8, 0.5, 1);
 
@@ -421,6 +439,9 @@
   --accent-yellow: #b47500;
   --accent-blue: #1955ff;
   --accent-green: #009a43;
+  /* The light of work on white: its glow held back so it doesn't wash the page; a red that reads on white. */
+  --work-bright: 0.24;
+  --ended-ill: #d92b36;
 
   --pom-skin: #c0142b;
   --pom-shade: #e3a0aa;

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waiting · the main button, on dark and on light</title>
+<!-- Round 8 of the waiting preview (D-451's follow-up). Round 7's answer was "glass, perhaps"; here are five buttons
+     that start from glass, each on the dark ground and on the light one, all pressed at the same moment. Serve the
+     repo's root and open /docs/specs/loading-preview/round8.html. -->
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/inter/opsz.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/jetbrains-mono/index.css">
+<style>
+  @property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  :root { --sans: 'Inter Variable', system-ui, sans-serif; --mono: 'JetBrains Mono Variable', ui-monospace, monospace; --dim: #8a8a8a; --muted: #b0b0b0; --faint: #5c5c5c; --line: rgba(255, 255, 255, 0.1);
+    --c1: #2de2e6; --c2: #3d7bff; --c3: #ff3d9a; --c4: #ffd23f; --glow: 0.75; --rate: 1; --out: cubic-bezier(0.16, 1, 0.3, 1); }
+  html, body { margin: 0; min-height: 100%; background: #050505; color: #ededed; font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: #fff; color: #000; }
+  :focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
+  html { scrollbar-color: #444 transparent; scrollbar-width: thin; }
+  button { font: inherit; color: inherit; }
+
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 40px; align-items: end; padding: clamp(18px, 1.6vw, 32px) clamp(20px, 2.4vw, 56px) 0; }
+  .top h1 { margin: 0; font: 500 clamp(30px, 3vw, 60px)/1 var(--sans); letter-spacing: -0.04em; color: #fff; }
+  .top h1 span { color: var(--faint); }
+  .top p { max-width: 40em; margin: 0; font-size: clamp(15px, 1.05vw, 20px); line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+  .ctl { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; font: 400 12px/1 var(--mono); color: var(--dim); }
+  .tabs { display: inline-flex; gap: 2px; margin-left: 6px; }
+  .tabs button { height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--dim); font: 400 12px/1 var(--mono); cursor: pointer; white-space: nowrap; transition: color 200ms, background-color 200ms; }
+  .tabs button:hover { color: #fff; }
+  .tabs button[aria-pressed='true'] { background: #fff; color: #000; }
+  .sp { flex: 1; } .ctl a { color: inherit; text-decoration: none; } .ctl a:hover { color: #fff; }
+
+  .cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 1.1vw, 24px); padding: clamp(18px, 1.8vw, 36px) clamp(20px, 2.4vw, 56px) 80px; }
+  .col h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 6px; font: 500 clamp(19px, 1.5vw, 30px)/1.05 var(--sans); letter-spacing: -0.03em; color: #fff; }
+  .col h2 i { font: 400 11px/1 var(--mono); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+  .col > p { min-height: 5.8em; margin: 0 0 14px; font-size: clamp(13px, 0.86vw, 16px); line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+  .col h3 { margin: 18px 0 8px; font: 400 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+
+  /* The app's screen, drawn 380 px wide and enlarged to its column. */
+  .scr { --ground: #000; --ink: #fff; --sub: #8a8a8a; --quiet: #5c5c5c; --ln: rgba(255, 255, 255, 0.1); --well: rgba(255, 255, 255, 0.045);
+    position: relative; width: 380px; zoom: var(--z, 1); margin-bottom: 14px; border-radius: 18px; background: var(--ground); box-shadow: inset 0 0 0 1px var(--ln); overflow: hidden; }
+  .scr.lt { --ground: #f4f4f2; --ink: #111; --sub: #666; --quiet: #9a9a98; --ln: rgba(0, 0, 0, 0.1); --well: rgba(0, 0, 0, 0.045); --glow: 0.45; }
+  .blk { padding: 18px 20px 16px; border-bottom: 1px dashed var(--ln); }
+  .blk:last-child { border-bottom: 0; }
+  .blk > small { display: block; margin: 0 0 12px; font: 400 11px/1 var(--mono); color: var(--quiet); }
+  .blk b { display: block; margin: 0 0 4px; font: 500 15px/1.3 var(--sans); color: var(--ink); }
+  .blk span.t { display: block; margin: 0 0 14px; font-size: 13px; line-height: 1.45; color: var(--sub); }
+  .inp { display: flex; align-items: center; height: 40px; margin: 0 0 12px; padding: 0 16px; border-radius: 999px; background: var(--well); box-shadow: inset 0 0 0 1px var(--ln); font: 400 13px/1 var(--mono); color: var(--ink); }
+  .acts { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+  .acts.wide { justify-content: space-between; }
+  .sec { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; font: 400 13px/1 var(--mono); color: var(--sub); white-space: nowrap; }
+  .sendbox { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 6px 0 16px; border-radius: 999px; background: var(--well); box-shadow: inset 0 0 0 1px var(--ln); font-size: 14px; color: var(--ink); }
+  .sendbox > span:first-child { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sendbox .pri { flex: none; }
+  .states { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; align-items: start; gap: 8px; }
+  .states div { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; font: 400 10px/1 var(--mono); color: var(--quiet); }
+  .cur { display: inline-block; width: 0.5em; height: 1.05em; margin-left: 5px; border-radius: 0.1em; background: currentColor; animation: blink calc(1.06s / var(--rate)) steps(1) infinite; }
+  .on .cur, .cur.work { background: linear-gradient(180deg, var(--c1), var(--c2), var(--c3), var(--c4), var(--c1), var(--c2)) 0 0/100% 500%; animation: flow calc(2.2s / var(--rate)) linear infinite; }
+  @keyframes blink { 50% { opacity: 0; } } @keyframes flow { to { background-position: 0 100%; } }
+  .ptr { position: absolute; left: 0; top: 0; z-index: 4; width: 18px; height: 18px; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
+
+  /* The light, as round 6 has it. */
+  .aura { position: relative; }
+  .aura::before, .aura::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; opacity: 0; transition: opacity calc(380ms / var(--rate)) ease;
+    background: conic-gradient(from var(--a), transparent 0 52%, var(--c1) 66%, var(--c2) 78%, var(--c3) 89%, var(--c4) 97%, transparent 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: orbit calc(2.4s / var(--rate)) linear infinite; }
+  .aura::after { inset: -4px; padding: 6px; filter: blur(12px); }
+  .aura.on::before { opacity: 1; } .aura.on::after { opacity: var(--glow); }
+  @keyframes orbit { to { --a: 360deg; } }
+  .tick { flex: none; width: 14px; height: 14px; margin-right: 6px; }
+  .tick path { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 20; stroke-dashoffset: 20; animation: draw calc(420ms / var(--rate)) var(--out) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  /* ── The main button, five ways. `hover`, `press`, `on` (working) and `off` are its states. ─────────────────── */
+  .pri { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 16px; border-radius: 999px; font: 500 13px/1 var(--mono); white-space: nowrap; transition: background-color calc(200ms / var(--rate)), box-shadow calc(260ms / var(--rate)), color 200ms, transform calc(90ms / var(--rate)), opacity 200ms; }
+  .pri.press { transform: scale(0.96); }
+  .pri.off { opacity: 0.38; }
+  .pri { color: var(--ink); }
+  /* 1. Solid: filled with the ground's opposite. White on dark, near black on light. */
+  .o-solid .pri { background: var(--ink); color: var(--ground); }
+  .o-solid .pri.hover { background: color-mix(in srgb, var(--ink) 80%, var(--ground)); }
+  /* 2. Solid, awake: the same, and pointing at it wakes the light. */
+  .o-swake .pri { background: var(--ink); color: var(--ground); }
+  .o-swake .pri.hover::before { opacity: 1; } .o-swake .pri.hover::after { opacity: 0.45; }
+  /* 3. Glass with depth: lit from above, a soft shadow under it. A key you could press, not an outline. */
+  .o-lit .pri { background: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.05)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 0 0 1px rgba(255, 255, 255, 0.13), 0 8px 18px -8px #000; }
+  .o-lit .pri.hover { background: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.1)); }
+  .o-lit .lt .pri { background: linear-gradient(180deg, #fff, #e9e9e6); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(0, 0, 0, 0.13), 0 5px 12px -6px rgba(0, 0, 0, 0.4); }
+  .o-lit .lt .pri.hover { background: linear-gradient(180deg, #fff, #f6f6f4); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(0, 0, 0, 0.2), 0 8px 16px -6px rgba(0, 0, 0, 0.45); }
+  /* 4. The cursor: no fill and no line. The main button is the one the cursor stands after. */
+  .o-cursor .pri { padding: 0 12px; font-weight: 500; }
+  .o-cursor .pri.hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+  /* 5. Lifted: it stands off the page on light of its own (on dark) or on its shadow (on light). */
+  .o-halo .pri { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 26px -4px rgba(255, 255, 255, 0.42); }
+  .o-halo .pri.hover { background: rgba(255, 255, 255, 0.18); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 0 34px -2px rgba(255, 255, 255, 0.6); }
+  .o-halo .lt .pri { background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), 0 10px 24px -10px rgba(0, 0, 0, 0.5); }
+  .o-halo .lt .pri.hover { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14), 0 14px 30px -10px rgba(0, 0, 0, 0.6); }
+
+  @media (max-width: 1300px) { .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } .col > p { min-height: 0; } }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } .top { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>The main button.<br><span>On the dark ground and on the light one.</span></h1>
+  <p>Five buttons with no colour at rest, each drawn twice: on the app’s dark ground, and on its light theme under it. White comes first, since glass alone made too little difference. In all ten screens the same button is pointed at, pressed, works and finishes at the same moment, so what you compare is how each one holds up on both grounds.</p>
+  <div class="ctl">
+    <span>it takes<span class="tabs" id="takes"><button data-v="1200">1.2 s</button><button data-v="2600" aria-pressed="true">2.6 s</button><button data-v="5000">5 s</button></span></span>
+    <span>watch at<span class="tabs" id="rate"><button data-v="1" aria-pressed="true">full speed</button><button data-v="0.5">half</button><button data-v="0.25">a quarter</button></span></span>
+    <span class="sp"></span>
+    <a href="round7.html">‹ round 7</a>
+  </div>
+</header>
+<main class="cols" id="cols"></main>
+
+<script type="module">
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
+let rate = 1, takes = 2600, gen = 0
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms / rate))
+const play = (el, frames, o = {}) => el.animate(frames, { fill: 'both', ...o, duration: (o.duration || 0) / rate, delay: (o.delay || 0) / rate }).finished.catch(() => {})
+const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)'
+const TICK = '<svg class="tick" viewBox="0 0 16 16"><path d="M3 8.5 6.5 12 13 4.5"/></svg>'
+const PTR = '<svg class="ptr" viewBox="0 0 18 18"><path d="M3 2l11 6.2-4.9 1.2L7 14.5z" fill="#fff" stroke="#000" stroke-width="1"/></svg>'
+
+const WAYS = [
+  { k: 'solid', name: 'White', tag: 'round 7', says: 'Filled with the ground’s opposite: white on dark, near black on light. The one filled thing on either screen, and the plainest way to keep colour for work.' },
+  { k: 'swake', name: 'White, awake', tag: 'round 7', says: 'The same fill, and pointing at it wakes the light: a faint turn of it round the edge before you press. On light the black button takes the light as well as the white one does on dark.' },
+  { k: 'lit', name: 'Glass, with depth', tag: 'new', says: 'Glass that is more than an outline: lit from above, a soft shadow under it. On light it becomes a raised white key. Quieter than a fill, clearer than round 7’s glass.' },
+  { k: 'cursor', name: 'The cursor', tag: 'new', says: 'No fill and no line at all. The main button is the word the cursor stands after, blinking; pressed, the cursor fills with colour. The brand’s own mark as the call to act.' },
+  { k: 'halo', name: 'Lifted', tag: 'new', says: 'It stands off the page: on dark by a light of its own, on light by its shadow. The most visible of the five without being filled.' },
+]
+const label = (k, word) => word + (k === 'cursor' ? '<i class="cur"></i>' : '')
+const screen = (k) => `
+  <div class="blk"><small>settings · the agent</small><b>OpenAI key</b><span class="t">Kept in this browser only. Checked before it is saved.</span><div class="inp">sk-proj-••••••••••••a91f</div><div class="acts"><span class="sec">cancel</span><span class="pri aura" data-main>${label(k, 'save')}</span></div></div>
+  <div class="blk"><div class="acts wide"><span class="sec" style="padding-left:0">skip</span><span style="display:flex;gap:4px"><span class="sec">‹ back</span><span class="pri aura">${label(k, 'next')}</span></span></div></div>
+  <div class="blk"><div class="sendbox"><span>Then we count at both.</span><span class="pri aura">${label(k, 'send')}</span></div></div>
+  <div class="blk"><div class="states"><div><span class="pri aura">${label(k, 'save')}</span>rest</div><div><span class="pri aura hover">${label(k, 'save')}</span>pointed at</div><div><span class="pri aura on">${label(k, 'save')}</span>working</div><div><span class="pri aura off">${label(k, 'save')}</span>can’t yet</div></div></div>`
+
+const cols = $('#cols')
+for (const w of WAYS) cols.insertAdjacentHTML('beforeend', `<section class="col o-${w.k}" data-k="${w.k}"><h2>${w.name}<i>${w.tag}</i></h2><p>${w.says}</p><div class="scr">${screen(w.k)}${PTR}</div><div class="scr lt">${screen(w.k)}${PTR}</div></section>`)
+const scrs = $$('.scr')
+const fit = () => { for (const c of $$('.col')) for (const sc of $$('.scr', c)) sc.style.setProperty('--z', (c.clientWidth / 380).toFixed(3)) }
+
+// One press, in all five at the same moment: the pointer comes, it is pointed at, pressed, works, is done.
+async function press(scr, alive) {
+  const b = $('[data-main]', scr), p = $('.ptr', scr), rest = label(scr.closest('.col').dataset.k, 'save')
+  b.className = 'pri aura'; b.innerHTML = rest
+  const to = { x: b.offsetLeft + b.offsetWidth * 0.62, y: b.offsetTop + b.offsetHeight * 0.58 }, from = { x: 70, y: 240 }
+  p.style.transform = `translate(${from.x}px, ${from.y}px)`
+  await sleep(900); if (!alive()) return
+  await play(p, [{ transform: `translate(${from.x}px, ${from.y}px)` }, { transform: `translate(${to.x}px, ${to.y}px)` }], { duration: 620, easing: OUT })
+  b.classList.add('hover'); await sleep(1100); if (!alive()) return
+  b.classList.add('press'); await sleep(130); b.classList.remove('press', 'hover'); b.classList.add('on')
+  await sleep(takes); if (!alive()) return
+  b.classList.remove('on'); b.innerHTML = TICK + 'saved'
+  await sleep(500)
+  await play(p, [{ transform: `translate(${to.x}px, ${to.y}px)` }, { transform: `translate(${from.x}px, ${from.y}px)` }], { duration: 700, easing: OUT })
+  await sleep(700); if (!alive()) return
+  b.innerHTML = rest
+}
+async function loop() {
+  const my = ++gen, alive = () => my === gen
+  for (const s of scrs) for (const a of s.getAnimations({ subtree: true })) if (a.constructor.name === 'Animation') a.cancel()
+  while (alive()) { await Promise.all(scrs.map((s) => press(s, alive))); if (!alive()) return; await sleep(900) }
+}
+const tabs = (el, on) => el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; for (const o of $$('button', el)) o.setAttribute('aria-pressed', o === b); on(b.dataset.v) })
+tabs($('#takes'), (v) => { takes = +v; loop() })
+tabs($('#rate'), (v) => { rate = +v; document.documentElement.style.setProperty('--rate', v); loop() })
+addEventListener('resize', fit)
+await document.fonts.ready
+fit(); loop()
+</script>
+</body>
+</html>

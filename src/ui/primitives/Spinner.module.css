@@ -1,7 +1,26 @@
-/* The one spinner (D-326): a glyph's cell wide, so the text after it never shifts as it turns. */
+/* The one sign of work in a line (D-326, D-453): the cursor in the four accents, flowing down it. A glyph's cell wide
+   (the block and the space after it), so the text after it never shifts. */
 .spinner {
   display: inline-block;
-  width: 1ch;
-  color: var(--accent-cyan);
-  font-family: var(--font-mono);
+  flex: none;
+  width: 0.52em;
+  height: 1.05em;
+  margin-right: 0.08em;
+  border-radius: 0.1em;
+  vertical-align: -0.2em;
+  background: linear-gradient(180deg, var(--work-1), var(--work-2), var(--work-3), var(--work-4), var(--work-1), var(--work-2)) 0 0 / 100% 500%;
+  animation: flow var(--dur-work-turn) linear infinite;
+}
+
+@keyframes flow {
+  to {
+    background-position: 0 100%;
+  }
+}
+
+/* Reduced motion: in colour and still (global.css would otherwise run it in no time at all). */
+:global(html[data-motion='reduced']) .spinner {
+  background-size: 100% 100%;
+  background-image: linear-gradient(180deg, var(--work-1), var(--work-2), var(--work-3), var(--work-4));
+  animation: none;
 }

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waiting · how it ends</title>
+<!-- Round 9 of the waiting preview (D-451's follow-up). The main button is "white, awake" (round 8). This round: how
+     the work ends. Instead of a tick or a cross, the light that ran round the thing closes into a whole ring, green
+     when it went well and red when it did not. Three ways, on both grounds, a success and a failure of each. Serve
+     the repo's root and open /docs/specs/loading-preview/round9.html. -->
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/inter/opsz.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/jetbrains-mono/index.css">
+<style>
+  @property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  @property --arc { syntax: '<percentage>'; inherits: false; initial-value: 48%; }
+  :root { --sans: 'Inter Variable', system-ui, sans-serif; --mono: 'JetBrains Mono Variable', ui-monospace, monospace; --dim: #8a8a8a; --muted: #b0b0b0; --faint: #5c5c5c; --line: rgba(255, 255, 255, 0.1);
+    --c1: #2de2e6; --c2: #3d7bff; --c3: #ff3d9a; --c4: #ffd23f; --ok: #3dff8a; --bad: #ff4b55; --glow: 0.75; --rate: 1; --out: cubic-bezier(0.16, 1, 0.3, 1); }
+  html, body { margin: 0; min-height: 100%; background: #050505; color: #ededed; font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: #fff; color: #000; }
+  :focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
+  html { scrollbar-color: #444 transparent; scrollbar-width: thin; }
+  button { font: inherit; color: inherit; }
+
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 40px; align-items: end; padding: clamp(18px, 1.6vw, 32px) clamp(20px, 2.4vw, 56px) 0; }
+  .top h1 { margin: 0; font: 500 clamp(30px, 3vw, 60px)/1 var(--sans); letter-spacing: -0.04em; color: #fff; }
+  .top h1 span { color: var(--faint); }
+  .top p { max-width: 40em; margin: 0; font-size: clamp(15px, 1.05vw, 20px); line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+  .ctl { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; font: 400 12px/1 var(--mono); color: var(--dim); }
+  .tabs { display: inline-flex; gap: 2px; margin-left: 6px; }
+  .tabs button { height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--dim); font: 400 12px/1 var(--mono); cursor: pointer; white-space: nowrap; transition: color 200ms, background-color 200ms; }
+  .tabs button:hover { color: #fff; }
+  .tabs button[aria-pressed='true'] { background: #fff; color: #000; }
+  .sp { flex: 1; } .ctl a { color: inherit; text-decoration: none; } .ctl a:hover { color: #fff; }
+
+  .grid { display: grid; grid-template-columns: clamp(200px, 15vw, 320px) repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.1vw, 22px); padding: clamp(18px, 1.8vw, 36px) clamp(20px, 2.4vw, 56px) 0; align-items: start; }
+  .hd { font: 400 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); padding-bottom: 2px; }
+  .way h2 { margin: 0 0 8px; font: 500 clamp(20px, 1.6vw, 32px)/1.05 var(--sans); letter-spacing: -0.03em; color: #fff; }
+  .way h2 i { display: block; margin-bottom: 8px; font: 400 11px/1 var(--mono); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
+  .way p { margin: 0; font-size: clamp(13px, 0.86vw, 16px); line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+  .rule { grid-column: 1 / -1; height: 1px; background: var(--line); }
+
+  .scr { --ground: #000; --ink: #fff; --sub: #8a8a8a; --quiet: #5c5c5c; --ln: rgba(255, 255, 255, 0.1); --well: rgba(255, 255, 255, 0.045);
+    position: relative; width: 340px; zoom: var(--z, 1); border-radius: 16px; background: var(--ground); box-shadow: inset 0 0 0 1px var(--ln); overflow: hidden; padding: 18px 20px 16px; box-sizing: border-box; }
+  .scr.lt { --ground: #f4f4f2; --ink: #111; --sub: #666; --quiet: #9a9a98; --ln: rgba(0, 0, 0, 0.1); --well: rgba(0, 0, 0, 0.045); --glow: 0.45; --ok: #14a455; --bad: #d92b36; }
+  .scr b { display: block; margin: 0 0 4px; font: 500 15px/1.3 var(--sans); color: var(--ink); }
+  .scr .t { display: block; min-height: 38px; margin: 0 0 12px; font-size: 13px; line-height: 1.45; color: var(--sub); transition: color 300ms; }
+  .scr .t.bad { color: var(--bad); }
+  .inp { display: flex; align-items: center; height: 40px; margin: 0 0 12px; padding: 0 16px; border-radius: 999px; background: var(--well); box-shadow: inset 0 0 0 1px var(--ln); font: 400 13px/1 var(--mono); color: var(--ink); }
+  .acts { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+  .sec { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; font: 400 13px/1 var(--mono); color: var(--sub); }
+  .ptr { position: absolute; left: 0; top: 0; z-index: 4; width: 18px; height: 18px; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
+
+  /* The light at work (round 6), and the same light when the work has ended: it closes into a whole ring in one
+     colour, the green of "it went well" or the red of "it did not". */
+  .aura { position: relative; }
+  .aura::before, .aura::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; opacity: 0; transition: opacity calc(380ms / var(--rate)) ease;
+    background: conic-gradient(from var(--a), transparent 0 52%, var(--c1) 66%, var(--c2) 78%, var(--c3) 89%, var(--c4) 97%, transparent 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: orbit calc(2.4s / var(--rate)) linear infinite; }
+  .aura::after { inset: -4px; padding: 6px; filter: blur(12px); }
+  .aura.on::before, .aura.hover::before { opacity: 1; } .aura.on::after { opacity: var(--glow); } .aura.hover::after { opacity: calc(var(--glow) * 0.55); }
+  @keyframes orbit { to { --a: 360deg; } }
+  .aura.ok::before, .aura.ok::after, .aura.bad::before, .aura.bad::after { opacity: 1; background: conic-gradient(from var(--a), var(--end) 0 var(--arc), transparent var(--arc)); animation: orbit calc(2.4s / var(--rate)) linear infinite, close calc(420ms / var(--rate)) var(--out) forwards; }
+  .aura.ok::after, .aura.bad::after { opacity: var(--glow); }
+  .aura.ok { --end: var(--ok); } .aura.bad { --end: var(--bad); }
+  @keyframes close { from { --arc: 48%; } to { --arc: 100%; } }
+
+  /* The main button: white, awake (round 8). */
+  .pri { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 16px; border-radius: 999px; background: var(--ink); color: var(--ground); font: 500 13px/1 var(--mono); white-space: nowrap; transition: background-color calc(300ms / var(--rate)), color calc(300ms / var(--rate)), transform calc(90ms / var(--rate)); }
+  .pri.press { transform: scale(0.96); }
+  /* The wash: the button itself takes the colour for a moment, then gives it back. */
+  .wash .pri.ok { background: var(--ok); color: #000; } .wash .pri.bad { background: var(--bad); color: #fff; }
+  .tick { flex: none; width: 14px; height: 14px; margin-right: 6px; }
+  .tick path { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; animation: draw calc(420ms / var(--rate)) var(--out) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  /* The same ending on bigger things. */
+  .more { padding: clamp(40px, 4vw, 80px) clamp(20px, 2.4vw, 56px) 96px; }
+  .more h2 { margin: 0 0 10px; font: 500 clamp(26px, 2.6vw, 48px)/1.04 var(--sans); letter-spacing: -0.035em; color: #fff; }
+  .more > p { max-width: 46em; margin: 0 0 26px; font-size: clamp(15px, 1vw, 19px); line-height: 1.45; color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.1vw, 22px); }
+  .tile h3 { margin: 12px 0 4px; font: 500 clamp(16px, 1.15vw, 22px)/1.15 var(--sans); letter-spacing: -0.02em; color: #fff; }
+  .tile p { margin: 0; font-size: clamp(13px, 0.86vw, 16px); line-height: 1.45; color: var(--muted); }
+  .tst { position: relative; width: 340px; height: 170px; zoom: var(--z, 1); display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 0 22px; box-sizing: border-box; border-radius: 16px; background: #000; box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; color: var(--dim); overflow: hidden; }
+  .prompt { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px; border-radius: 999px; background: rgba(255, 255, 255, 0.045); box-shadow: inset 0 0 0 1px var(--line); font: 400 14px/1 var(--mono); color: #fff; }
+  .prompt .sign { color: var(--c3); }
+  .cur { display: inline-block; width: 0.5em; height: 1.05em; border-radius: 0.1em; background: #fff; animation: blink calc(1.06s / var(--rate)) steps(1) infinite; }
+  .cur.work { background: linear-gradient(180deg, var(--c1), var(--c2), var(--c3), var(--c4), var(--c1), var(--c2)) 0 0/100% 500%; animation: flow calc(2.2s / var(--rate)) linear infinite; }
+  @keyframes blink { 50% { opacity: 0; } } @keyframes flow { to { background-position: 0 100%; } }
+  .says { min-height: 18px; margin: 0 4px; font: 400 12px/18px var(--mono); transition: color 300ms; }
+  .says.bad { color: var(--bad); } .says.ok { color: var(--ok); }
+  .isl { align-self: center; display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 18px; border-radius: 21px; background: rgba(26, 26, 26, 0.9); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); font: 400 13px/1 var(--mono); color: #fff; white-space: nowrap; }
+  .isl em { font-style: normal; color: var(--dim); }
+
+  @media (max-width: 1200px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .way { grid-column: 1 / -1; } .hd:first-child { display: none; } .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .top { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>How it ends.<br><span>The light closes green, or red.</span></h1>
+  <p>The button is white and awake, as chosen. While it works the four colours run round it; when the work ends the light closes into a whole ring in one colour and the word says what happened. No tick, no cross: the colour is the mark. A failure stays lit and says why, until you act.</p>
+  <div class="ctl">
+    <span>it takes<span class="tabs" id="takes"><button data-v="1200">1.2 s</button><button data-v="2400" aria-pressed="true">2.4 s</button><button data-v="5000">5 s</button></span></span>
+    <span>watch at<span class="tabs" id="rate"><button data-v="1" aria-pressed="true">full speed</button><button data-v="0.5">half</button><button data-v="0.25">a quarter</button></span></span>
+    <span class="sp"></span>
+    <a href="round8.html">‹ round 8</a>
+  </div>
+</header>
+<main class="grid" id="grid">
+  <span class="hd"></span><span class="hd">it went well · dark</span><span class="hd">it did not · dark</span><span class="hd">it went well · light</span><span class="hd">it did not · light</span>
+</main>
+<section class="more">
+  <h2>The same ending, on bigger things</h2>
+  <p>Whatever carried the light while it worked carries the answer: the line you typed in, the island at the foot. Drawn with the ring alone.</p>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<script type="module">
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
+let rate = 1, takes = 2400, gen = 0
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms / rate))
+const play = (el, frames, o = {}) => el.animate(frames, { fill: 'both', ...o, duration: (o.duration || 0) / rate, delay: (o.delay || 0) / rate }).finished.catch(() => {})
+const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)'
+const TICK = '<svg class="tick" viewBox="0 0 16 16"><path d="M3 8.5 6.5 12 13 4.5"/></svg>', CROSS = '<svg class="tick" viewBox="0 0 16 16"><path d="M4 4 12 12M12 4 4 12"/></svg>'
+const PTR = '<svg class="ptr" viewBox="0 0 18 18"><path d="M3 2l11 6.2-4.9 1.2L7 14.5z" fill="#fff" stroke="#000" stroke-width="1"/></svg>'
+const REST = 'Kept in this browser only. Checked before it is saved.', WHY = 'OpenAI refused this key. Check it and try again.'
+
+const WAYS = [
+  { k: 'icon', tag: 'rounds 6 to 8', name: 'A tick, a cross', says: 'What the earlier rounds drew: the light goes out and a mark is drawn before the word. Clear, and a second language beside the light.' },
+  { k: 'ring', tag: 'your idea', name: 'The ring', says: 'The light that was running closes into a whole ring: green, held a moment, then gone; red, and it stays. The word changes; nothing else is drawn.' },
+  { k: 'wash', tag: 'the ring, louder', name: 'The ring and a wash', says: 'The ring, and the button itself takes the colour for a moment before giving it back. Hard to miss; the one filled colour the screen ever shows.' },
+]
+const screen = (lt) => `<div class="scr ${lt ? 'lt' : ''}"><b>OpenAI key</b><span class="t">${REST}</span><div class="inp">sk-proj-••••••••••••a91f</div><div class="acts"><span class="sec">cancel</span><span class="pri aura">save</span></div>${PTR}</div>`
+const grid = $('#grid'), runs = []
+WAYS.forEach((w, i) => {
+  if (i) grid.insertAdjacentHTML('beforeend', '<div class="rule"></div>')
+  grid.insertAdjacentHTML('beforeend', `<div class="way"><h2><i>${w.tag}</i>${w.name}</h2><p>${w.says}</p></div>` + [0, 1, 0, 1].map((bad, j) => `<div class="cell ${w.k}" data-bad="${bad}">${screen(j > 1)}</div>`).join(''))
+})
+for (const c of $$('.cell')) runs.push({ el: c, scr: $('.scr', c), way: c.classList[1], bad: c.dataset.bad === '1' })
+
+// One press in all twelve at the same moment: pointed at (the light wakes), pressed, works, ends.
+async function press({ scr, way, bad }, alive) {
+  const b = $('.pri', scr), p = $('.ptr', scr), t = $('.t', scr)
+  b.className = 'pri aura'; b.textContent = 'save'; t.textContent = REST; t.className = 't'
+  const to = { x: b.offsetLeft + b.offsetWidth * 0.62, y: b.offsetTop + b.offsetHeight * 0.58 }, from = { x: 60, y: 150 }
+  p.style.transform = `translate(${from.x}px, ${from.y}px)`
+  await sleep(800); if (!alive()) return
+  await play(p, [{ transform: `translate(${from.x}px, ${from.y}px)` }, { transform: `translate(${to.x}px, ${to.y}px)` }], { duration: 600, easing: OUT })
+  b.classList.add('hover'); await sleep(900); if (!alive()) return
+  b.classList.add('press'); await sleep(130); b.classList.remove('press', 'hover'); b.classList.add('on')
+  await sleep(takes); if (!alive()) return
+  b.classList.remove('on')
+  const word = bad ? 'not saved' : 'saved'
+  if (way === 'icon') b.innerHTML = (bad ? CROSS : TICK) + word
+  else { b.textContent = word; b.classList.add(bad ? 'bad' : 'ok') }
+  if (bad) { t.textContent = WHY; t.classList.add('bad') }
+  // The wash gives the colour back after a moment; the ring of a success goes after its hold, a failure's stays.
+  if (way === 'wash') { await sleep(700); if (!alive()) return; b.style.background = 'var(--ink)'; b.style.color = 'var(--ground)' }
+  await sleep(way === 'wash' ? 700 : 1400); if (!alive()) return
+  if (!bad) b.classList.remove('ok')
+  await play(p, [{ transform: `translate(${to.x}px, ${to.y}px)` }, { transform: `translate(${from.x}px, ${from.y}px)` }], { duration: 700, easing: OUT })
+  await sleep(bad ? 1900 : 900)
+  b.style.background = ''; b.style.color = ''
+}
+
+// The bigger things, with the ring alone.
+const TILES = [
+  { name: 'The prompt, and it went well', says: 'The line closes green, the cursor goes white again, the new row comes.', html: '<label class="prompt aura"><span class="sign">&gt;</span><span class="ty">Lunchpost</span><i class="cur"></i></label><p class="says"></p>',
+    async run(st, alive) { const p = $('.prompt', st), c = $('.cur', st), s = $('.says', st); p.className = 'prompt aura'; c.className = 'cur'; s.textContent = ''; s.className = 'says'; await sleep(900); p.classList.add('on'); c.className = 'cur work'; await sleep(takes); if (!alive()) return; p.classList.remove('on'); p.classList.add('ok'); c.className = 'cur'; s.textContent = 'Lunchpost is made'; s.classList.add('ok'); await sleep(1500); p.classList.remove('ok') } },
+  { name: 'The prompt, and it did not', says: 'The line closes red and stays red, with the reason under it, until you type again.', html: '<label class="prompt aura"><span class="sign">&gt;</span><span class="ty">Q7F2-KD</span><i class="cur"></i></label><p class="says"></p>',
+    async run(st, alive) { const p = $('.prompt', st), c = $('.cur', st), s = $('.says', st); p.className = 'prompt aura'; c.className = 'cur'; s.textContent = ''; s.className = 'says'; await sleep(900); p.classList.add('on'); c.className = 'cur work'; await sleep(takes); if (!alive()) return; p.classList.remove('on'); p.classList.add('bad'); c.className = 'cur'; s.textContent = 'No workspace has this code.'; s.classList.add('bad'); await sleep(2600) } },
+  { name: 'The island, and it went well', says: 'The island closes green with its one line, then leaves.', html: '<div class="isl aura"><span class="w">Sending 3 files</span><em>62%</em></div>',
+    async run(st, alive) { const i = $('.isl', st); i.className = 'isl aura on'; $('.w', i).textContent = 'Sending 3 files'; $('em', i).textContent = ''; i.style.opacity = 1; const from = performance.now(); while (alive()) { const q = Math.min(1, ((performance.now() - from) * rate) / takes); $('em', i).textContent = Math.round(q * 100) + '%'; if (q >= 1) break; await sleep(60) } if (!alive()) return; i.classList.remove('on'); i.classList.add('ok'); $('.w', i).textContent = '3 files in Lunchpost'; $('em', i).textContent = ''; await sleep(1700); i.classList.remove('ok') } },
+  { name: 'The island, and one did not', says: 'It closes red and stays, saying which one and what to do.', html: '<div class="isl aura"><span class="w">Sending 3 files</span><em>62%</em></div>',
+    async run(st, alive) { const i = $('.isl', st); i.className = 'isl aura on'; $('.w', i).textContent = 'Sending 3 files'; $('em', i).textContent = ''; const from = performance.now(); while (alive()) { const q = Math.min(0.71, ((performance.now() - from) * rate) / takes); $('em', i).textContent = Math.round(q * 100) + '%'; if (q >= 0.71) break; await sleep(60) } if (!alive()) return; i.classList.remove('on'); i.classList.add('bad'); $('.w', i).textContent = 'interviews.pdf is too big'; $('em', i).textContent = '2 of 3 in'; await sleep(2800) } },
+]
+const tiles = $('#tiles')
+TILES.forEach((t) => tiles.insertAdjacentHTML('beforeend', `<div class="tile"><div class="tst">${t.html}</div><h3>${t.name}</h3><p>${t.says}</p></div>`))
+const tsts = $$('.tst')
+
+const fit = () => { for (const c of $$('.cell')) $('.scr', c).style.setProperty('--z', (c.clientWidth / 340).toFixed(3)); for (const t of tsts) t.style.setProperty('--z', (t.parentElement.clientWidth / 340).toFixed(3)) }
+async function loop() {
+  const my = ++gen, alive = () => my === gen
+  for (const r of runs) for (const a of r.scr.getAnimations({ subtree: true })) if (a.constructor.name === 'Animation') a.cancel()
+  ;(async () => { while (alive()) { await Promise.all(TILES.map((t, i) => t.run(tsts[i], alive))); if (!alive()) return; await sleep(1400) } })()
+  while (alive()) { await Promise.all(runs.map((r) => press(r, alive))); if (!alive()) return; await sleep(600) }
+}
+const tabs = (el, on) => el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; for (const o of $$('button', el)) o.setAttribute('aria-pressed', o === b); on(b.dataset.v) })
+tabs($('#takes'), (v) => { takes = +v; loop() })
+tabs($('#rate'), (v) => { rate = +v; document.documentElement.style.setProperty('--rate', v); loop() })
+addEventListener('resize', fit)
+await document.fonts.ready
+fit(); loop()
+</script>
+</body>
+</html>

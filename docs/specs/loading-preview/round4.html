@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waiting · the block, where the app really waits</title>
+<!-- Round 4 of the waiting preview (D-451's follow-up): one world, Slab, in the places where the app waits today
+     (each with the file it lives in), beside what that place shows now. Serve the repo's root and open
+     /docs/specs/loading-preview/round4.html. Everything here is drawn by hand after the app; nothing is the app. -->
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/inter/opsz.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/jetbrains-mono/index.css">
+<link rel="stylesheet" href="../../../src/styles/tokens.css">
+<style>
+  :root { --ui: 1; --rate: 1; --sans: 'Inter Variable', system-ui, sans-serif; --out: cubic-bezier(0.16, 1, 0.3, 1); --hard: cubic-bezier(0.76, 0, 0.24, 1); }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--fg); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--fg-strong); color: var(--bg); }
+  :focus-visible { outline: 1px solid var(--fg-strong); outline-offset: 3px; }
+  html { scrollbar-color: var(--fg-faint) transparent; scrollbar-width: thin; }
+  button { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  .mono { font-family: var(--font-mono); }
+
+  .app { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
+  /* The places, by what the block does there. */
+  .rail { position: sticky; top: 0; align-self: start; height: 100vh; box-sizing: border-box; padding: 26px 0 26px 28px; overflow-y: auto; }
+  .rail h1 { margin: 0 0 22px; font: 500 22px/1.1 var(--sans); letter-spacing: -0.03em; color: var(--fg-strong); }
+  .rail button { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; width: 100%; padding: 7px 14px 7px 0; border: 0; background: none; text-align: left; font: 400 15px/1.25 var(--sans); color: var(--fg-dim); cursor: pointer; transition: color 200ms; }
+  .rail button:hover { color: var(--fg-strong); }
+  .rail button[aria-pressed='true'] { color: var(--fg-strong); }
+  .rail button[aria-pressed='true']::before { content: ''; align-self: center; flex: none; width: 0.42em; height: 0.9em; margin-right: -2px; background: var(--fg-strong); order: -1; }
+  .rail button em { font: 400 10px/1 var(--font-mono); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-faint); white-space: nowrap; }
+  .rail a { display: inline-block; margin-top: 22px; font: 400 12px/1 var(--font-mono); color: var(--fg-dim); text-decoration: none; }
+  .rail a:hover { color: var(--fg-strong); }
+
+  .main { min-width: 0; padding: 22px 32px 56px 20px; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; font: 400 12px/1 var(--font-mono); color: var(--fg-dim); }
+  .tabs { display: inline-flex; gap: 2px; margin-left: 6px; }
+  .tabs button { height: 26px; padding: 0 11px; border: 0; border-radius: 999px; background: none; color: var(--fg-dim); font: 400 12px/1 var(--font-mono); cursor: pointer; white-space: nowrap; transition: color 200ms, background-color 200ms; }
+  .tabs button:hover { color: var(--fg-strong); }
+  .tabs button[aria-pressed='true'] { background: var(--fg-strong); color: var(--bg); }
+  .sp { flex: 1; }
+  .what { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 32px; align-items: end; margin: 26px 0 18px; }
+  .what h2 { margin: 0; font: 500 clamp(30px, 4vw, 52px)/1.02 var(--sans); letter-spacing: -0.04em; color: var(--fg-strong); }
+  .what code { justify-self: end; font: 400 12px/1.4 var(--font-mono); color: var(--fg-dim); text-align: right; }
+  .what p { grid-column: 1 / -1; max-width: 56em; margin: 0; font-size: 16px; line-height: 1.5; color: var(--fg-muted); text-wrap: pretty; }
+  .what p b { font-weight: 500; color: var(--fg-strong); }
+
+  .panes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .panes.one { grid-template-columns: minmax(0, 1fr); }
+  .tag { display: flex; justify-content: space-between; margin: 0 0 8px; font: 500 11px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-dim); }
+  .pane.new .tag { color: var(--fg-strong); }
+  .stage { position: relative; height: var(--h, 320px); border: 1px solid var(--line); border-radius: 14px; background: var(--bg-raised); overflow: hidden; box-sizing: border-box; }
+  .stage.dark { background: var(--bg); }
+  .pad { position: absolute; inset: 0; padding: 22px; box-sizing: border-box; }
+
+  /* ── The block and what it does. ────────────────────────────────────────────────────────────────────────────── */
+  /* At rest: the caret. */
+  .caret { display: inline-block; width: 0.56em; height: 1.08em; vertical-align: -0.2em; background: currentColor; animation: blink calc(1.06s / var(--rate)) steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  /* Working, in its own cell: the mark. */
+  .mk { display: inline-block; width: 0.56em; height: 1.08em; vertical-align: -0.2em; background: currentColor; animation: pass calc(1.05s / var(--rate)) var(--hard) infinite; }
+  @keyframes pass { 0% { clip-path: inset(0 100% 0 0); } 46%, 54% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 0 100%); } }
+  /* Passing over a thing: the thing keeps its place and its words, turned inside out where the block is. */
+  .slab { position: absolute; top: 0; bottom: 0; left: 0; width: var(--sw, 22%); background: #fff; mix-blend-mode: difference; pointer-events: none; will-change: transform; animation: sweep calc(var(--st, 1.15s) / var(--rate)) var(--hard) infinite; }
+  @keyframes sweep { from { transform: translateX(-110%); } to { transform: translateX(var(--far, 465%)); } }
+  .passing { position: relative; overflow: hidden; }
+  .passing::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 30%; background: #fff; mix-blend-mode: difference; pointer-events: none; animation: sweep calc(1s / var(--rate)) var(--hard) infinite; --far: 345%; }
+  /* Filling: how much is done, when that is known. `--p` is the share, 0 to 1. */
+  .fill { position: relative; overflow: hidden; }
+  .fill::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--p, 0) * 100%); background: #fff; mix-blend-mode: difference; pointer-events: none; transition: width calc(160ms / var(--rate)) linear; }
+  .fill.danger::after { background: repeating-linear-gradient(115deg, #fff 0 9px, #000 9px 18px) 0 0/200% 100%; animation: tape calc(0.7s / var(--rate)) linear infinite; }
+  @keyframes tape { to { background-position: -21px 0; } }
+  /* Steps, when they are known: one block each. */
+  .tally { display: inline-flex; gap: 3px; vertical-align: -0.12em; }
+  .tally i { width: 0.42em; height: 0.92em; box-sizing: border-box; border: 1px solid currentColor; opacity: 0.45; }
+  .tally i.on { background: currentColor; opacity: 1; }
+  .tally i.now { opacity: 1; animation: blink calc(0.5s / var(--rate)) steps(1) infinite; background: currentColor; }
+  /* A value that is not there yet: a block its size. */
+  .rd { display: inline-block; height: 0.86em; vertical-align: -0.08em; background: color-mix(in srgb, currentColor 34%, transparent); }
+  /* The parts of a thing that is not there yet: hard blocks where they will be. */
+  .sk b { position: absolute; background: color-mix(in srgb, var(--fg) 13%, transparent); }
+  .foot { position: absolute; left: 22px; right: 22px; bottom: 16px; display: flex; justify-content: space-between; gap: 12px; font: 500 11px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cnt { font-variant-numeric: tabular-nums; }
+
+  /* ── Today's own signs, as the app draws them. ──────────────────────────────────────────────────────────────── */
+  .spn { display: inline-block; width: 1ch; font-family: var(--font-mono); color: var(--accent-cyan); }
+  .lnote { margin: 0; font: 400 14px/1.4 var(--font-mono); color: var(--fg-dim); }
+
+  /* ── The app's pieces, drawn after it. ──────────────────────────────────────────────────────────────────────── */
+  .h3 { margin: 0 0 18px; font: 500 46px/1 var(--sans); letter-spacing: -0.04em; color: var(--fg-strong); }
+  .h3 sup { margin-left: 6px; font: 400 12px/1 var(--font-mono); letter-spacing: 0; color: var(--accent-magenta); vertical-align: top; }
+  .pf { position: relative; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px; border-bottom: 1px dashed var(--line); font: 400 16px/1 var(--font-mono); color: var(--fg-strong); overflow: hidden; }
+  .pf .sign { flex: none; width: 1ch; color: var(--accent-magenta); }
+  .pf .late { margin-left: auto; font-size: 11px; letter-spacing: 0.1em; color: var(--fg-strong); }
+  .wcard { display: grid; grid-template-columns: 1.3fr 1fr; height: 132px; margin-top: 18px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .wcard .pic { position: relative; background: radial-gradient(var(--line-hover, #3a3a3a) 1.2px, transparent 1.6px) 0 0/16px 16px; }
+  .wcard .pic i { position: absolute; border-radius: 3px; background: var(--c); }
+  .wcard .meta { padding: 14px 16px; background: var(--bg); min-width: 0; }
+  .wcard .meta b { display: block; margin-bottom: 10px; font: 500 20px/1.2 var(--sans); color: var(--fg-strong); }
+  .wcard .meta span { display: block; height: 18px; margin-bottom: 4px; font: 400 12px/18px var(--font-mono); color: var(--fg-dim); white-space: nowrap; }
+  .chat { display: flex; flex-direction: column; gap: 14px; font-size: 14px; line-height: 1.5; }
+  .chat .me { align-self: flex-end; max-width: 80%; padding: 9px 14px; border-radius: 16px 16px 4px 16px; background: color-mix(in srgb, var(--fg) 10%, transparent); color: var(--fg-strong); }
+  .chat .think, .chat li { display: flex; align-items: baseline; gap: 9px; margin: 0; font: 400 13px/1.5 var(--font-mono); color: var(--fg-muted); }
+  .chat ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .chat li em, .chat .think em { margin-left: auto; font-style: normal; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+  .chat .ans { margin: 0; color: var(--fg); min-height: 3em; }
+  .chat .mk, .chat .caret { color: var(--fg-strong); }
+  .dochead { display: flex; align-items: center; justify-content: space-between; margin: 0 0 16px; font: 400 12px/1 var(--font-mono); color: var(--fg-dim); }
+  .dochead b { font: 500 18px/1.2 var(--sans); color: var(--fg-strong); }
+  .sheets { display: flex; gap: 14px; }
+  .sheet { width: 150px; aspect-ratio: 1 / 1.414; background: #e9e9e6 repeating-linear-gradient(#e9e9e6 0 11px, #c9c9c4 11px 12px) 16px 22px/calc(100% - 32px) 100% no-repeat; box-shadow: 0 10px 24px -12px #000; }
+  .doc h4 { margin: 0 0 12px; font: 500 20px/1.2 var(--sans); letter-spacing: -0.01em; color: var(--fg-strong); }
+  .doc p { margin: 0 0 10px; font-size: 15px; line-height: 1.55; color: var(--fg); }
+  .doc .thin { display: inline-block; width: 1px; height: 1.1em; vertical-align: -0.2em; background: var(--accent-cyan); animation: blink 1.06s steps(1) infinite; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .chip { position: relative; display: inline-flex; align-items: center; gap: 10px; height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; font: 400 12px/1 var(--font-mono); color: var(--fg); white-space: nowrap; }
+  .chip em { font-style: normal; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+  .chip.wide { width: 100%; box-sizing: border-box; justify-content: space-between; height: 38px; border-radius: 0; border-color: var(--fg-dim); color: var(--fg-strong); }
+  .chip.wide em { color: inherit; }
+  .drop { display: grid; place-items: center; height: 96px; margin-bottom: 14px; border: 1px dashed var(--line-hover, #3a3a3a); border-radius: 14px; font: 400 13px/1 var(--font-mono); color: var(--fg-dim); }
+  .stack { display: flex; flex-direction: column; gap: 8px; }
+  .thread { display: flex; flex-direction: column; height: 100%; }
+  .thread ul { flex: 1; display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+  .thread li { position: relative; display: grid; grid-template-columns: 22px 1fr; gap: 2px 10px; font-size: 14px; line-height: 1.45; color: var(--fg); }
+  .thread li i { grid-row: span 2; width: 22px; height: 22px; border-radius: 50%; background: var(--c); }
+  .thread li b { font: 500 12px/1.2 var(--font-mono); color: var(--fg-dim); }
+  .thread li.lead { display: block; font: 400 14px/1 var(--font-mono); color: var(--fg-dim); }
+  .send { display: flex; align-items: center; gap: 10px; height: 42px; margin-top: 12px; padding: 0 6px 0 16px; border: 1px solid var(--line); border-radius: 999px; font: 400 14px/1 var(--sans); color: var(--fg-strong); }
+  .send span { flex: 1; }
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--fg-strong); font: 400 13px/1 var(--font-mono); white-space: nowrap; overflow: hidden; }
+  .btn.primary { background: var(--accent-cyan); color: #000; font-weight: 500; }
+  .btn.danger { color: var(--accent-magenta); }
+  .btn.dim { opacity: 0.45; }
+  .setrow { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 14px; color: var(--fg); }
+  .setrow > span:first-child { flex: 1; min-width: 0; }
+  .setrow small { display: block; margin-top: 3px; font: 400 12px/1.3 var(--font-mono); color: var(--fg-dim); }
+  .hazard { margin-top: 18px; padding: 16px; border: 1px solid color-mix(in srgb, var(--accent-magenta) 55%, transparent); border-radius: 16px; }
+  .hazard p { margin: 0 0 12px; font-size: 14px; line-height: 1.45; color: var(--fg); }
+  .hazard .chip.wide { border-color: var(--accent-magenta); color: var(--accent-magenta); }
+  .under { position: absolute; inset: 0; padding: 30px 30px; box-sizing: border-box; }
+  .curtain { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .status { position: absolute; right: 22px; bottom: 16px; display: flex; align-items: center; gap: 8px; font: 400 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-dim); }
+  .status .spn { color: var(--accent-magenta); font-size: 14px; }
+  .status.block { color: var(--fg-strong); font-weight: 500; letter-spacing: 0.1em; }
+
+  /* The seven things one block does. */
+  .seven { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr; }
+  .seven > div { display: flex; flex-direction: column; justify-content: space-between; padding: 22px; border-right: 1px dashed var(--line); border-bottom: 1px dashed var(--line); min-width: 0; }
+  .seven > div:nth-child(4n) { border-right: 0; } .seven > div:nth-child(n + 5) { border-bottom: 0; }
+  .seven .show { display: flex; align-items: center; min-height: 64px; font: 400 22px/1 var(--font-mono); color: var(--fg-strong); }
+  .seven b { display: block; margin: 0 0 6px; font: 500 20px/1 var(--sans); letter-spacing: -0.02em; color: var(--fg-strong); }
+  .seven span { font-size: 13px; line-height: 1.4; color: var(--fg-muted); }
+  .seven .box { position: relative; width: 100%; height: 44px; border: 1px solid var(--fg-dim); display: flex; align-items: center; padding: 0 12px; box-sizing: border-box; font: 400 13px/1 var(--font-mono); overflow: hidden; }
+  .seven .last { grid-column: span 2; }
+  @keyframes fillup { from { --p: 0; } to { --p: 1; } }
+  @property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+  @media (max-width: 1080px) { .app { grid-template-columns: 1fr; } .rail { position: static; height: auto; padding: 20px 20px 0; } .rail nav { display: flex; flex-wrap: wrap; gap: 0 18px; } .rail button { width: auto; padding-right: 0; } .rail button em { display: none; } .main { padding: 16px 20px 40px; } }
+  @media (max-width: 760px) { .panes { grid-template-columns: 1fr; } .what { grid-template-columns: 1fr; } .what code { justify-self: start; text-align: left; } .seven { position: static; grid-template-columns: 1fr 1fr; } .stage:has(.seven) { height: auto; } .seven > div { border-right: 0; } .seven .last { grid-column: span 2; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <h1>The block,<br>where the app waits</h1>
+    <nav id="rail" aria-label="Where the app waits"></nav>
+    <a href="round3.html">‹ the three worlds</a>
+  </aside>
+  <div class="main">
+    <div class="bar">
+      <span>it takes<span class="tabs" id="takes"></span></span>
+      <span>watch at<span class="tabs" id="rate"><button data-v="1" aria-pressed="true">full speed</button><button data-v="0.5">half</button><button data-v="0.25">a quarter</button></span></span>
+      <span class="sp"></span>
+      <span>theme<span class="tabs" id="theme"><button data-v="dark" aria-pressed="true">dark</button><button data-v="light">light</button></span></span>
+    </div>
+    <div class="what"><h2 id="name"></h2><code id="where"></code><p id="note"></p></div>
+    <div class="panes" id="panes">
+      <section class="pane old"><p class="tag"><span>today</span></p><div class="stage"></div></section>
+      <section class="pane new"><p class="tag"><span>the block</span><span id="does"></span></p><div class="stage"></div></section>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
+let rate = 1, takes = 2400, scene = 'seven', gen = 0
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms / rate))
+const play = (el, frames, o = {}) => el.animate(frames, { fill: 'both', ...o, duration: (o.duration || 0) / rate, delay: (o.delay || 0) / rate }).finished.catch(() => {})
+const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)', HARD = 'cubic-bezier(0.76, 0, 0.24, 1)'
+// A count of seconds that runs while its element is in the page; `after`: unseen until that many ms have gone.
+function seconds(el, after = 0) {
+  const from = performance.now()
+  if (after) el.style.visibility = 'hidden'
+  const tick = () => { if (!el.isConnected || el.dataset.stop) return; const ms = (performance.now() - from) * rate; if (ms >= after) el.style.visibility = ''; el.textContent = (ms / 1000).toFixed(2) + ' s'; requestAnimationFrame(tick) }
+  tick()
+  return () => { el.dataset.stop = 1; return ((performance.now() - from) * rate / 1000).toFixed(2) + ' s' }
+}
+// Today's spinner: the quarter block turning, a step every 120 ms.
+setInterval(() => { const g = '▖▘▝▗'[Math.floor(performance.now() * rate / 120) % 4]; for (const el of $$('.spn')) el.textContent = g }, 40)
+// Letters arriving one by one.
+async function type(el, text, ms, alive) { for (const ch of text) { if (!alive()) return; el.textContent += ch; await sleep(ms) } }
+// The last pass: the block crosses `box` once, `content` appearing behind it and `gone` (what stood for it) going before it.
+async function print(box, content, gone, ms = 600, share = 0.22) {
+  box.style.position ||= 'relative'
+  if (getComputedStyle(box).overflow === 'visible') box.style.overflow = 'hidden'
+  $$(':scope > .slab', box).forEach((s) => s.remove())
+  const slab = document.createElement('i')
+  slab.className = 'slab'; slab.style.animation = 'none'; slab.style.setProperty('--sw', share * 100 + '%')
+  box.append(slab)
+  const far = (1 / share + 0.2) * 100, from = -1.1 * share * 100, to = (far / 100) * share * 100, o = { duration: ms, easing: HARD }
+  await Promise.all([
+    play(slab, [{ transform: 'translateX(-110%)' }, { transform: `translateX(${far}%)` }], o),
+    play(content, [{ clipPath: `inset(-2px ${100 - from}% -2px 0)` }, { clipPath: `inset(-2px ${100 - to}% -2px 0)` }], o),
+    gone ? play(gone, [{ clipPath: `inset(0 0 0 ${from}%)` }, { clipPath: `inset(0 0 0 ${to}%)` }], o) : null,
+  ])
+  slab.remove(); gone?.remove()
+  content.style.clipPath = ''
+  for (const a of content.getAnimations()) a.cancel()
+}
+// A value arriving where its block stood: the block's leading edge writes it.
+async function reveal(rd, text) {
+  const s = document.createElement('span')
+  s.textContent = text
+  s.style.cssText = 'display:inline-block; background: linear-gradient(currentColor, currentColor) no-repeat; background-size: 0.5em 100%;'
+  rd.replaceWith(s)
+  await play(s, [{ clipPath: 'inset(0 100% 0 0)', backgroundPosition: '-0.5em 0' }, { clipPath: 'inset(0 -0.6em 0 0)', backgroundPosition: 'calc(100% + 0.6em) 0' }], { duration: 420, easing: HARD })
+  s.style.background = ''
+}
+const blocks = (list) => `<div class="sk">${list.map(([x, y, w, h]) => `<b style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></b>`).join('')}</div>`
+
+// ── The places. Each plays once: `old` as the app shows it today, `new` with the block. ─────────────────────────────
+const WS_META = ['yesterday · 14 cards', 'Jonas changed 3 cards', '2 tasks new for you']
+const picture = '<i style="--c:#3dff8a;left:10%;top:16%;width:22%;height:14%"></i><i style="--c:#ff3d9a;left:40%;top:38%;width:22%;height:14%"></i><i style="--c:#ededed;left:70%;top:14%;width:22%;height:14%"></i><i style="--c:#ffd23f;left:10%;top:62%;width:22%;height:14%"></i><i style="--c:#2de2e6;left:40%;top:74%;width:22%;height:14%"></i><i style="--c:#2de2e6;left:70%;top:56%;width:22%;height:14%"></i>'
+const wcard = (meta = WS_META, pic = picture) => `<div class="wcard"><div class="pic">${pic}</div><div class="meta"><b>Lunchpost</b>${meta.map((m) => `<span>${m}</span>`).join('')}</div></div>`
+const MSGS = [['Mara', '#2de2e6', 'Do we count portions at the door or at the till?'], ['Jonas', '#ff3d9a', 'At the door. The till is where the queue is.'], ['Ayşe', '#ffd23f', 'Then the counter needs to work offline.']]
+const msg = ([who, c, text]) => `<li style="--c:${c}"><i></i><b>${who}</b><span>${text}</span></li>`
+const ANSWER = 'The lunch queue. It rests on two interviews and one count; the other two problems have five and seven pieces each.'
+const DOC = '<h4>Interview notes, week 3</h4><p><span class="at"></span>Eleven of fourteen office workers eat at their desk at least three days a week, and nine of them said the queue is why.</p><p>Price came up once. Nobody asked for more choice: they asked to know it would be there at 12:10.</p>'
+const FILES = [['interviews.pdf', 8.1], ['canteen-prices.png', 2.4], ['pilot-plan.md', 0.1]]
+
+const SCENES = {
+  seven: {
+    name: 'One block, seven things', tag: 'the family', where: 'the kit: one component, seven props', h: 430, one: true,
+    note: 'The block is the brand’s cursor. Everything the app does while it waits is this one shape doing one of seven things, and which one is decided by <b>what the app knows</b>: nothing, how long, how much, how many, or what.',
+    new(st) {
+      st.innerHTML = `<div class="seven">
+        <div><div class="show">ask the agent <i class="caret" style="margin-left:6px"></i></div><p><b>Rest</b><span>Nothing is happening: the caret, blinking. The same block as all the others.</span></p></div>
+        <div><div class="show"><i class="mk" style="margin-right:10px"></i> thinking</div><p><b>Mark</b><span>Working, and nothing more is known. It passes through its own cell.</span></p></div>
+        <div><div class="show"><div class="box passing">create workspace</div></div><p><b>Pass</b><span>A thing is working. The block crosses it; its words stay, turned inside out.</span></p></div>
+        <div><div class="show"><div class="box fill" style="animation: fillup calc(2.6s / var(--rate)) linear infinite; justify-content: space-between">interviews.pdf <span>8.1 MB</span></div></div><p><b>Fill</b><span>How much is known. The block is as wide as what is done.</span></p></div>
+        <div><div class="show"><span class="tally" style="font-size:26px"><i class="on"></i><i class="on"></i><i class="now"></i><i></i><i></i></span></div><p><b>Tally</b><span>How many is known. One block a step; the one being done blinks.</span></p></div>
+        <div><div class="show" style="font-size:16px">Jonas changed&nbsp;<i class="rd" style="width:1.2ch"></i>&nbsp;cards</div><p><b>Stand-in</b><span>A value not there yet: a block its size, in its place. Nothing moves when it comes.</span></p></div>
+        <div class="last"><div class="show"><div class="box" id="printDemo" style="border:0;padding:0;height:50px;font:500 30px/50px var(--sans);letter-spacing:-0.03em"><span>Interview notes, week 3</span></div></div><p><b>Print</b><span>The thing is there. The block’s last pass leaves it behind: what arrives is written, never swapped in.</span></p></div>
+      </div>`
+      const box = $('#printDemo', st), text = $('span', box)
+      ;(async function again() { if (!box.isConnected) return; text.style.clipPath = 'inset(0 100% 0 0)'; await sleep(700); if (!box.isConnected) return; await print(box, text, null, 700, 0.12); await sleep(1900); again() })()
+      return new Promise(() => {})
+    },
+  },
+
+  prompt: {
+    name: 'The prompt starts a workspace', tag: 'pass, print', where: 'views/workspaces/Workspaces.tsx · ui/primitives/PromptField.tsx', h: 330,
+    note: 'One line finds, starts or joins. Today its <code>&gt;</code> turns into the spinner. With the block, <b>the caret you were typing with goes to work</b>: it crosses the line, and the new workspace is printed under it.',
+    async run(st, alive, isNew) {
+      st.innerHTML = `<div class="pad"><p class="h3">Workspaces<sup>01</sup></p><div class="pf"><span class="sign">&gt;</span><span class="typed"></span><i class="caret"></i><span class="late cnt"></span></div><div class="made"></div></div>`
+      const pf = $('.pf', st), typed = $('.typed', st), caret = $('.caret', st), sign = $('.sign', st), made = $('.made', st)
+      if (!isNew) caret.style.cssText = 'width:1px;background:var(--accent-cyan)'
+      await sleep(500); await type(typed, 'Lunchpost', 70, alive); await sleep(350)
+      if (!alive()) return
+      let stop
+      if (isNew) { caret.remove(); pf.classList.add('passing'); stop = seconds($('.late', st), 1000) }
+      else { sign.innerHTML = '<span class="spn"></span>'; caret.remove(); typed.style.color = 'var(--fg-dim)' }
+      await sleep(takes)
+      if (!alive()) return
+      pf.classList.remove('passing'); stop?.(); $('.late', st).textContent = ''
+      sign.textContent = '>'; typed.textContent = ''; typed.style.color = ''; typed.after(caret); caret.style.cssText = isNew ? '' : 'width:1px;background:var(--accent-cyan)'
+      made.innerHTML = wcard(['just now · 0 cards', 'nobody else yet', ''], '')
+      if (isNew) { const c = $('.wcard', made); c.style.clipPath = 'inset(0 100% 0 0)'; await print(made, c, null, 620) }
+      else await play(made, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 })
+    },
+  },
+
+  agent: {
+    name: 'The agent works', tag: 'mark, tally, count', where: 'agent/ui/Agent.tsx', h: 380,
+    note: 'The longest wait in the app, and the only one made of steps. Today: a spinner and “thinking…”, then each step’s time once it is over. With the block: <b>the seconds run while it works</b>, a tally says how far along it is, and the answer is typed by the same block.',
+    async run(st, alive, isNew) {
+      st.innerHTML = `<div class="pad"><div class="chat"><p class="me">Which problem has the least evidence?</p><div class="work"></div><p class="ans"></p></div></div>`
+      const work = $('.work', st), ans = $('.ans', st)
+      const T = Math.max(1200, takes), steps = [['read 14 cards and their evidence', 0.22], ['compare what each problem rests on', 0.4]]
+      await sleep(500)
+      if (!alive()) return
+      if (isNew) {
+        work.innerHTML = `<p class="think"><i class="mk"></i><span>thinking</span><span class="tally" style="margin-left:6px"><i></i><i></i><i></i></span><em class="cnt"></em></p><ul></ul>`
+        seconds($('.think em', work))
+      } else work.innerHTML = `<p class="think"><span class="spn"></span> thinking…</p><ul></ul>`
+      const ul = $('ul', work), tally = $$('.tally i', work)
+      await sleep(T * 0.2)
+      for (let i = 0; i < steps.length; i++) {
+        if (!alive()) return
+        const [text, share] = steps[i]
+        if (!isNew && !i) $('.think', work).remove()
+        ul.insertAdjacentHTML('beforeend', isNew ? `<li><i class="mk"></i><span>${text}</span><em class="cnt"></em></li>` : `<li><span class="spn"></span><span>${text}</span><em></em></li>`)
+        const li = ul.lastElementChild
+        let stop
+        if (isNew) { tally[i].className = 'now'; stop = seconds($('em', li)) }
+        await sleep(T * share)
+        if (!alive()) return
+        if (isNew) { tally[i].className = 'on'; stop(); $('.mk', li).style.animation = 'none' }
+        else { $('.spn', li).outerHTML = '<span style="width:1ch">·</span>'; $('em', li).textContent = ((T * share) / 1000).toFixed(1) + 's' }
+      }
+      if (isNew) { tally[2].className = 'now'; ans.innerHTML = '<span></span><i class="caret" style="margin-left:2px"></i>'; for (const w of ANSWER.split(' ')) { if (!alive()) return; $('span', ans).textContent += w + ' '; await sleep(55) } tally[2].className = 'on'; $('.think em', work).dataset.stop = 1; $('.think .mk', work).style.animation = 'none'; $('.think span', work).textContent = 'done' }
+      else { await sleep(T * 0.18); if (!alive()) return; ans.textContent = ANSWER; play(ans, [{ opacity: 0 }, { opacity: 1 }], { duration: 160 }) }
+    },
+  },
+
+  file: {
+    name: 'A PDF opens', tag: 'blocks, pass, print', where: 'views/workspace/documents/DocContent.tsx', h: 380,
+    note: 'Its reader is 1.7 MB of code and then the file. Today: the word “loading…”. The document’s summary already says <b>how many pages and what shape</b>, so the block can stand as the pages, cross them, and print them.',
+    async run(st, alive, isNew) {
+      st.innerHTML = `<div class="pad"><p class="dochead"><b>interviews.pdf</b><span>3 pages · 8.1 MB</span></p><div class="body" style="position:relative;height:230px"></div></div>`
+      const body = $('.body', st)
+      await sleep(300)
+      if (isNew) {
+        body.innerHTML = blocks([[0, 0, 150, 212], [164, 0, 150, 212]]) + '<i class="slab"></i>'
+        st.insertAdjacentHTML('beforeend', '<p class="foot"><span>reading the file</span><span class="cnt"></span></p>')
+        seconds($('.foot .cnt', st))
+      } else body.innerHTML = '<p class="lnote">loading…</p>'
+      await sleep(takes)
+      if (!alive()) return
+      const html = '<div class="sheets"><div class="sheet"></div><div class="sheet"></div></div>'
+      if (isNew) { $('.foot', st).remove(); const sk = $('.sk', body); body.insertAdjacentHTML('beforeend', html); const c = $('.sheets', body); c.style.clipPath = 'inset(0 100% 0 0)'; await print(body, c, sk, 660) }
+      else { body.innerHTML = html; play(body, [{ opacity: 0 }, { opacity: 1 }], { duration: 160 }) }
+    },
+  },
+
+  editor: {
+    name: 'The editor arrives', tag: 'mark, rest', where: 'documents/DocReader.tsx · documents/DocEditor.tsx', h: 330,
+    note: 'Pressing “write” fetches the editor (630 KB), then opens the shared text. Today the page says so in two lines of words under the document. With the block <b>the caret is there at once, working</b>, where you will type; when it rests and blinks, you can.',
+    async run(st, alive, isNew) {
+      st.innerHTML = `<div class="pad doc">${DOC}<p class="lnote say"></p></div>`
+      const at = $('.at', st), say = $('.say', st)
+      await sleep(500)
+      if (!alive()) return
+      let stop
+      if (isNew) { at.innerHTML = '<i class="mk" style="margin-right:3px;color:var(--fg-strong)"></i>'; st.insertAdjacentHTML('beforeend', '<p class="foot"><span>the editor</span><span class="cnt"></span></p>'); stop = seconds($('.foot .cnt', st), 1000) }
+      else say.textContent = 'loading the editor…'
+      await sleep(takes * 0.6)
+      if (!alive()) return
+      if (isNew) $('.foot span', st).textContent = 'the shared text'; else say.textContent = 'opening the shared text…'
+      await sleep(takes * 0.4)
+      if (!alive()) return
+      if (isNew) { stop(); $('.foot', st).remove(); at.innerHTML = '<span></span><i class="caret" style="margin:0 3px 0 1px;color:var(--fg-strong)"></i>' }
+      else { say.textContent = ''; at.innerHTML = '<span></span><i class="thin"></i>' }
+      await sleep(900); await type($('span', at), 'Note: ', 90, alive)
+    },
+  },
+
+  uploads: {
+    name: 'Files go up', tag: 'fill', where: 'views/workspace/documents/Documents.tsx', h: 330,
+    note: 'Dropped files show as <code>◌ name</code> until they are <code>✓</code>. A file’s size is known and how much has gone can be, so here the block <b>fills</b>: each file is a bar as wide as what has been sent. (It needs the resumable upload, which reports progress; today’s call does not.)',
+    async run(st, alive, isNew) {
+      st.innerHTML = `<div class="pad"><div class="drop">3 files dropped</div><div class="${isNew ? 'stack' : 'tools'}"></div></div>`
+      const box = st.querySelector('.stack, .tools')
+      await sleep(400)
+      const one = async ([name, mb], i) => {
+        box.insertAdjacentHTML('beforeend', isNew ? `<div class="chip wide fill"><span>${name}</span><em>0.0 / ${mb.toFixed(1)} MB</em></div>` : `<span class="chip">◌ ${name}</span>`)
+        const el = box.lastElementChild, total = Math.max(350, (takes * mb) / 8.1), from = performance.now()
+        while (alive()) {
+          const p = Math.min(1, ((performance.now() - from) * rate) / total)
+          if (isNew) { el.style.setProperty('--p', p); $('em', el).textContent = `${(p * mb).toFixed(1)} / ${mb.toFixed(1)} MB` }
+          if (p >= 1) break
+          await sleep(60)
+        }
+        if (!alive()) return
+        if (isNew) { $('em', el).textContent = 'there'; await sleep(450); el.style.setProperty('--p', 0); el.style.borderColor = 'var(--line)'; el.style.color = 'var(--fg)' }
+        else el.textContent = `✓ ${name}`
+      }
+      await Promise.all(FILES.map(one))
+    },
+  },
+
+  values: {
+    name: 'A workspace’s row fills in', tag: 'stand-in, print', where: 'views/workspaces/pieces.tsx · data/glance.ts', h: 330,
+    note: 'The list comes first; each row’s picture, “since you left” and new tasks are <b>five separate reads</b> that arrive when they arrive. Today each appears when it comes. With the block every value has a stand-in its own size, and each is written in its place: the row never moves.',
+    async run(st, alive, isNew) {
+      const T = Math.max(900, takes)
+      st.innerHTML = `<div class="pad"><p class="h3">Workspaces<sup>01</sup></p>${wcard(isNew ? ['<i class="rd" data-v="yesterday" style="width:9ch"></i> · <i class="rd" data-v="14" style="width:2ch"></i> cards', '<i class="rd" data-v="Jonas" style="width:5ch"></i> changed <i class="rd" data-v="3" style="width:1ch"></i> cards', '<i class="rd" data-v="2" style="width:1ch"></i> tasks new for you'] : ['', '', ''], '')}</div>`
+      const pic = $('.pic', st), spans = $$('.meta span', st)
+      if (isNew) pic.innerHTML = '<div class="sk" style="position:absolute;inset:0">' + picture.replaceAll('border-radius', 'x').replaceAll('--c:', 'background:color-mix(in srgb, var(--fg) 13%, transparent);--x:') + '</div>'
+      const arrive = async (share, fn) => { await sleep(T * share); if (alive()) await fn() }
+      await Promise.all([
+        arrive(0.3, async () => (isNew ? Promise.all($$('.rd', spans[0]).map((r) => reveal(r, r.dataset.v))) : (spans[0].textContent = WS_META[0]))),
+        arrive(0.55, async () => { if (!isNew) return void (pic.innerHTML = picture); const sk = $('.sk', pic); pic.insertAdjacentHTML('beforeend', `<div class="got" style="position:absolute;inset:0">${picture}</div>`); const g = $('.got', pic); g.style.clipPath = 'inset(0 100% 0 0)'; await print(pic, g, sk, 560) }),
+        arrive(0.8, async () => (isNew ? Promise.all($$('.rd', spans[1]).map((r) => reveal(r, r.dataset.v))) : (spans[1].textContent = WS_META[1]))),
+        arrive(1, async () => (isNew ? Promise.all($$('.rd', spans[2]).map((r) => reveal(r, r.dataset.v))) : (spans[2].textContent = WS_META[2]))),
+      ])
+    },
+  },
+
+  thread: {
+    name: 'A thread opens, a message goes', tag: 'blocks, print, pass', where: 'views/workspace/threads/Threads.tsx', h: 380,
+    note: 'Opening a thread reads its messages (“Loading” today); sending one waits for the server before it shows. With the block the messages stand as blocks and are printed, and <b>a sent message is there at once</b>, the block crossing it until the server has it.',
+    async run(st, alive, isNew) {
+      st.innerHTML = `<div class="pad"><div class="thread"><ul></ul><div class="send"><span></span><b class="btn primary">send</b></div></div></div>`
+      const ul = $('ul', st), input = $('.send span', st), btn = $('.send .btn', st)
+      ul.style.position = 'relative'
+      await sleep(300)
+      if (isNew) ul.innerHTML = blocks([0, 1, 2].flatMap((i) => [[0, i * 58, 22, 22], [32, i * 58 + 2, 44, 10], [32, i * 58 + 22, 230 - i * 40, 12]])) + '<i class="slab"></i>'
+      else ul.innerHTML = '<li class="lead">Loading</li>'
+      await sleep(takes * 0.6)
+      if (!alive()) return
+      if (isNew) { const sk = $('.sk', ul); ul.insertAdjacentHTML('beforeend', `<div class="got" style="display:flex;flex-direction:column;gap:14px">${MSGS.map(msg).join('')}</div>`); const g = $('.got', ul); g.style.clipPath = 'inset(0 100% 0 0)'; await print(ul, g, sk, 600); ul.innerHTML = MSGS.map(msg).join('') }
+      else ul.innerHTML = MSGS.map(msg).join('')
+      ul.style.overflow = ''
+      await sleep(700); await type(input, 'We could count at both and compare.', 32, alive); await sleep(300)
+      if (!alive()) return
+      const mine = ['You', '#3dff8a', input.textContent]
+      input.textContent = ''
+      if (isNew) { ul.insertAdjacentHTML('beforeend', msg(mine)); ul.lastElementChild.classList.add('passing') } else btn.classList.add('dim')
+      await sleep(takes * 0.4)
+      if (!alive()) return
+      if (isNew) ul.lastElementChild.classList.remove('passing'); else { btn.classList.remove('dim'); ul.insertAdjacentHTML('beforeend', msg(mine)) }
+    },
+  },
+
+  commands: {
+    name: 'A key is checked, a workspace deleted', tag: 'pass, fill, count', where: 'agent/ui/AgentSettings.tsx · ui/patterns/Settings.tsx · data/workspaces.ts', h: 400,
+    note: 'Today a working button changes its word (“check” → “checking”, “delete…” → “deleting…”). With the block <b>the word stays and the button works</b>. Deleting a workspace reads everything in it first, so it knows how many things there are: the bar fills as they go, in hazard tape.',
+    async run(st, alive, isNew) {
+      st.innerHTML = `<div class="pad"><div class="setrow"><span>OpenAI key<small class="res">sk-…a91f · kept in this browser</small></span><b class="btn check">check</b><b class="btn danger">remove</b></div><div class="hazard"><p>Delete Lunchpost and everything in it. This can’t be undone.</p><div class="del"></div></div></div>`
+      const check = $('.check', st), res = $('.res', st), del = $('.del', st)
+      del.innerHTML = isNew ? '<div class="chip wide"><span>delete…</span><em></em></div>' : '<b class="btn danger" style="border:1px solid currentColor">delete…</b>'
+      await sleep(700)
+      if (!alive()) return
+      let stop
+      if (isNew) { check.classList.add('passing'); res.innerHTML = 'asking OpenAI · <span class="cnt"></span>'; stop = seconds($('.cnt', res)) } else { check.textContent = 'checking'; check.classList.add('dim') }
+      await sleep(takes * 0.4)
+      if (!alive()) return
+      check.classList.remove('passing', 'dim'); check.textContent = 'check'
+      if (isNew) { const took = stop(); res.innerHTML = `<span>it works: gpt-5 and 11 other models · ${took}</span>`; res.style.color = 'var(--fg-strong)'; const s = $('span', res); s.style.cssText = 'display:inline-block;clip-path:inset(0 100% 0 0)'; await print(res, s, null, 460, 0.1) } else res.textContent = 'It works: gpt-5 and 11 other models.'
+      await sleep(900)
+      if (!alive()) return
+      const bar = del.firstElementChild, total = 530, long = takes * 0.9, from = performance.now()
+      if (isNew) { bar.classList.add('fill', 'danger'); $('span', bar).textContent = 'deleting Lunchpost' } else { bar.textContent = 'deleting…'; bar.classList.add('dim') }
+      while (alive()) {
+        const p = Math.min(1, ((performance.now() - from) * rate) / long)
+        if (isNew) { bar.style.setProperty('--p', p); $('em', bar).textContent = `${Math.round(p * total)} of ${total} things` }
+        if (p >= 1) break
+        await sleep(60)
+      }
+      if (!alive()) return
+      if (isNew) { bar.classList.remove('fill', 'danger'); $('span', bar).textContent = 'deleted'; $('em', bar).textContent = '' } else { bar.textContent = 'deleted'; bar.classList.remove('dim') }
+    },
+  },
+
+  page: {
+    name: 'A page opens', tag: 'mark, count, print', where: 'ui/patterns/Curtain.tsx · app/App.tsx', h: 400, dark: true,
+    note: 'The curtain is the backdrop over the page, and it stays: it is the app’s face. Today its corner has the spinner and a line. With the block, <b>the mark, the line, and after a second the count</b>; when the page is there the block crosses once and the page is under it.',
+    async run(st, alive, isNew) {
+      st.innerHTML = `<div class="under"><p class="h3">Workspaces<sup>01</sup></p>${wcard()}</div><canvas class="curtain"></canvas>${isNew ? '<p class="status block"><i class="mk"></i><span class="says">checking your session</span><span class="cnt"></span></p>' : '<p class="status"><span class="spn"></span><span class="says">checking your session</span></p>'}`
+      const cv = $('canvas', st), under = $('.under', st), status = $('.status', st), says = $('.says', st)
+      let curtain = null
+      try { curtain = backdrop(cv, { transparent: true, calm: 0 }); curtain.setMask('covered') } catch { cv.style.background = 'var(--bg)' }
+      const stop = isNew ? seconds($('.cnt', st), 1000) : null
+      const long = Math.max(900, takes)
+      await sleep(long * 0.35); says.textContent = 'loading workspaces'; await sleep(long * 0.65)
+      if (!alive()) return curtain?.stop()
+      stop?.()
+      if (isNew) {
+        // The block's last pass takes the curtain with it.
+        cv.style.display = 'none'; curtain?.stop(); status.remove()
+        under.style.clipPath = 'inset(0 100% 0 0)'
+        await print(st, under, null, 720, 0.16)
+      } else {
+        status.remove()
+        const from = performance.now()
+        await new Promise((r) => { const step = () => { const p = Math.min(1, ((performance.now() - from) * rate) / 700); curtain ? curtain.setMask('revealing', p) : (cv.style.opacity = 1 - p); p < 1 && alive() ? requestAnimationFrame(step) : r() }; step() })
+        curtain?.stop(); cv.style.display = 'none'
+      }
+    },
+  },
+}
+let backdrop = null
+try { backdrop = (await import('/node_modules/@atem-lab/kit/src/backdrop.js')).backdrop } catch { /* the page's curtain is then plain black */ }
+
+// ── Both panes at the same moment, again and again: wait, arrive, rest. ─────────────────────────────────────────────
+const [oldSt, newSt] = $$('.stage')
+async function loop() {
+  const my = ++gen, alive = () => my === gen, sc = SCENES[scene]
+  $('#name').textContent = sc.name; $('#where').textContent = sc.where; $('#note').innerHTML = sc.note; $('#does').textContent = sc.tag
+  $('#panes').classList.toggle('one', !!sc.one); $('.pane.old').hidden = !!sc.one
+  // Each place is drawn at its own size (about 640 px wide) and then enlarged to the pane, so on a wide screen it is
+  // big enough to read from where you sit; never taller than the window.
+  const pane = $('.pane.new'), top = pane.getBoundingClientRect().top + 30
+  const z = Math.max(1, Math.min(pane.clientWidth / (sc.one ? 1180 : 640), (innerHeight - top - 28) / sc.h, 2.6))
+  for (const st of [oldSt, newSt]) { for (const a of st.getAnimations({ subtree: true })) a.cancel(); st.innerHTML = ''; st.style.zoom = z; st.style.setProperty('--h', sc.h + 'px'); st.classList.toggle('dark', !!sc.dark) }
+  if (sc.one) return void sc.new(newSt)
+  while (alive()) {
+    await Promise.all([sc.run(oldSt, alive, false), sc.run(newSt, alive, true)])
+    if (!alive()) return
+    await sleep(2200)
+  }
+}
+const tabs = (el, on) => el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; for (const o of $$('button', el)) o.setAttribute('aria-pressed', o === b); on(b.dataset.v) })
+for (const [k, s] of Object.entries(SCENES)) $('#rail').insertAdjacentHTML('beforeend', `<button data-v="${k}" aria-pressed="${k === scene}"><span>${s.name}</span><em>${s.tag}</em></button>`)
+tabs($('#rail'), (v) => { scene = v; loop() })
+for (const [ms, name] of [[150, 'no time'], [800, '0.8 s'], [2400, '2.4 s'], [6000, '6 s']]) $('#takes').insertAdjacentHTML('beforeend', `<button data-v="${ms}" aria-pressed="${ms === takes}">${name}</button>`)
+tabs($('#takes'), (v) => { takes = +v; loop() })
+tabs($('#rate'), (v) => { rate = +v; document.documentElement.style.setProperty('--rate', v); loop() })
+tabs($('#theme'), (v) => { document.documentElement.dataset.theme = v })
+let resized = 0
+addEventListener('resize', () => { clearTimeout(resized); resized = setTimeout(loop, 250) })
+await document.fonts.ready
+loop()
+</script>
+</body>
+</html>

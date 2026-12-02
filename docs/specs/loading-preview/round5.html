@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waiting · what else a block can do</title>
+<!-- Round 5 of the waiting preview (D-451's follow-up): Slab taken further. Five real places of the app, and for each
+     several different things a block can do there, playing in step so they can be told apart. Serve the repo's root
+     and open /docs/specs/loading-preview/round5.html. Drawn by hand after the app; nothing here is the app. -->
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/inter/opsz.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/jetbrains-mono/index.css">
+<link rel="stylesheet" href="../../../src/styles/tokens.css">
+<style>
+  :root { --ui: 1; --rate: 1; --sans: 'Inter Variable', system-ui, sans-serif; --out: cubic-bezier(0.16, 1, 0.3, 1); --hard: cubic-bezier(0.76, 0, 0.24, 1); }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  body { padding-bottom: 120px; overflow-x: hidden; }
+  ::selection { background: var(--fg-strong); color: var(--bg); }
+  :focus-visible { outline: 1px solid var(--fg-strong); outline-offset: 3px; }
+  html { scrollbar-color: var(--fg-faint) transparent; scrollbar-width: thin; scroll-behavior: smooth; }
+  button { font: inherit; color: inherit; }
+
+  .bar { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; padding: 14px 32px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); font: 400 12px/1 var(--font-mono); color: var(--fg-dim); }
+  .bar a { color: inherit; text-decoration: none; } .bar a:hover { color: var(--fg-strong); }
+  .bar nav { display: flex; gap: 18px; }
+  .tabs { display: inline-flex; gap: 2px; margin-left: 6px; }
+  .tabs button { height: 26px; padding: 0 11px; border: 0; border-radius: 999px; background: none; color: var(--fg-dim); font: 400 12px/1 var(--font-mono); cursor: pointer; white-space: nowrap; transition: color 200ms, background-color 200ms; }
+  .tabs button:hover { color: var(--fg-strong); }
+  .tabs button[aria-pressed='true'] { background: var(--fg-strong); color: var(--bg); }
+  .sp { flex: 1; }
+
+  .lede { margin: clamp(28px, 4vw, 56px) 32px 0; }
+  .lede h1 { max-width: 16em; margin: 0; font: 500 clamp(40px, 5.2vw, 88px)/1 var(--sans); letter-spacing: -0.04em; color: var(--fg-strong); text-wrap: balance; }
+  .lede p { max-width: 44em; margin: 20px 0 0; font-size: clamp(16px, 1.1vw, 21px); line-height: 1.45; color: var(--fg-muted); text-wrap: pretty; }
+
+  section { margin: clamp(56px, 6vw, 110px) 32px 0; scroll-margin-top: 70px; }
+  .where { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 32px; align-items: end; margin: 0 0 22px; }
+  .where h2 { margin: 0; font: 500 clamp(28px, 2.8vw, 48px)/1.04 var(--sans); letter-spacing: -0.035em; color: var(--fg-strong); }
+  .where code { justify-self: end; font: 400 12px/1.4 var(--font-mono); color: var(--fg-dim); text-align: right; }
+  .where p { grid-column: 1 / -1; max-width: 52em; margin: 0; font-size: clamp(14px, 0.95vw, 17px); line-height: 1.5; color: var(--fg-muted); }
+  .row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 16px; }
+  .cell h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 4px; font: 500 clamp(18px, 1.5vw, 26px)/1.1 var(--sans); letter-spacing: -0.025em; color: var(--fg-strong); }
+  .cell h3 i { font: 400 11px/1 var(--font-mono); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-faint); white-space: nowrap; }
+  .cell > p { min-height: 4.4em; margin: 0 0 12px; font-size: clamp(13px, 0.85vw, 15px); line-height: 1.45; color: var(--fg-muted); text-wrap: pretty; }
+  .stage { position: relative; width: 420px; height: var(--h); zoom: var(--z, 1); border: 1px solid var(--line); border-radius: 12px; background: var(--bg-raised); overflow: hidden; box-sizing: border-box; }
+  .stage.dark { background: var(--bg); }
+  .pad { position: absolute; inset: 0; padding: 22px; box-sizing: border-box; }
+  .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+
+  /* The block's plain moves, as round 4 had them. */
+  .caret { display: inline-block; width: 0.56em; height: 1.08em; vertical-align: -0.2em; background: currentColor; animation: blink calc(1.06s / var(--rate)) steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .mk { display: inline-block; width: 0.56em; height: 1.08em; vertical-align: -0.2em; background: currentColor; animation: pass calc(1.05s / var(--rate)) var(--hard) infinite; }
+  @keyframes pass { 0% { clip-path: inset(0 100% 0 0); } 46%, 54% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 0 100%); } }
+  .slab { position: absolute; top: 0; bottom: 0; left: 0; width: var(--sw, 22%); background: #fff; mix-blend-mode: difference; pointer-events: none; animation: sweep calc(1.15s / var(--rate)) var(--hard) infinite; }
+  @keyframes sweep { from { transform: translateX(-110%); } to { transform: translateX(var(--far, 465%)); } }
+  .passing { position: relative; overflow: hidden; }
+  .passing::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 30%; background: #fff; mix-blend-mode: difference; animation: sweep calc(1s / var(--rate)) var(--hard) infinite; --far: 345%; }
+  .sk b { position: absolute; background: color-mix(in srgb, var(--fg) 13%, transparent); }
+  .foot { position: absolute; left: 22px; right: 22px; bottom: 16px; z-index: 3; display: flex; justify-content: space-between; gap: 12px; font: 500 11px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cnt { font-variant-numeric: tabular-nums; }
+  .tally { display: inline-flex; gap: 3px; vertical-align: -0.12em; }
+  .tally i { width: 0.42em; height: 0.92em; box-sizing: border-box; border: 1px solid currentColor; opacity: 0.45; }
+  .tally i.on { background: currentColor; opacity: 1; } .tally i.now { background: currentColor; opacity: 1; animation: blink calc(0.5s / var(--rate)) steps(1) infinite; }
+
+  /* The app's pieces, drawn after it. */
+  .under { position: absolute; inset: 0; padding: 26px; box-sizing: border-box; }
+  .big { margin: 0 0 16px; font: 500 44px/1 var(--sans); letter-spacing: -0.04em; color: var(--fg-strong); }
+  .wcard { display: grid; grid-template-columns: 1.3fr 1fr; height: 124px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .wcard .pic { position: relative; background: radial-gradient(var(--line-hover, #3a3a3a) 1.2px, transparent 1.6px) 0 0/16px 16px; }
+  .wcard .pic i { position: absolute; border-radius: 3px; background: var(--c); }
+  .wcard .meta { padding: 14px; background: var(--bg-raised); }
+  .wcard .meta b { display: block; margin-bottom: 8px; font: 500 18px/1.2 var(--sans); color: var(--fg-strong); }
+  .wcard .meta span { display: block; font: 400 11px/1.6 var(--font-mono); color: var(--fg-dim); white-space: nowrap; }
+  .docx { position: relative; }
+  .docx .ln { position: relative; display: table; font-size: 14px; line-height: 23px; color: var(--fg); white-space: nowrap; }
+  .docx .ln.t { margin-bottom: 10px; font: 500 19px/24px var(--sans); letter-spacing: -0.01em; color: var(--fg-strong); }
+  .docx .ln.gap { margin-top: 9px; }
+  .docx .ln.wait { color: transparent; background: color-mix(in srgb, var(--fg) 13%, transparent) content-box; padding: 5px 0; line-height: 13px; margin-bottom: 0; }
+  .docx .ln.t.wait { padding: 3px 0; line-height: 18px; margin-bottom: 10px; }
+  .docx .ln .hd { position: absolute; top: 2px; bottom: 2px; left: 0; width: 8px; background: var(--fg-strong); }
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 22px; border: 1px solid var(--fg-dim); border-radius: 999px; background: none; color: var(--fg-strong); font: 400 14px/1 var(--font-mono); white-space: nowrap; overflow: hidden; }
+  .res { height: 16px; margin: 0; font: 400 12px/16px var(--font-mono); color: var(--fg-dim); }
+  .chat { display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.5; }
+  .chat .me { align-self: flex-end; max-width: 86%; margin: 0; padding: 8px 13px; border-radius: 16px 16px 4px 16px; background: color-mix(in srgb, var(--fg) 10%, transparent); color: var(--fg-strong); }
+  .chat ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .chat li, .chat .think { display: flex; align-items: baseline; gap: 9px; margin: 0; font: 400 12.5px/1.5 var(--font-mono); color: var(--fg-muted); }
+  .chat li em, .chat .think em { margin-left: auto; font-style: normal; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+  .chat .ans { margin: 0; color: var(--fg); }
+  .chat .mk, .chat .caret { color: var(--fg-strong); }
+
+  /* ── The new moves. ─────────────────────────────────────────────────────────────────────────────────────────── */
+  /* Bars: a code of blocks of many widths, running; then the bars lift away one by one. */
+  .barcode { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, #fff 0 22px, transparent 22px 30px, #fff 30px 34px, transparent 34px 58px, #fff 58px 70px, transparent 70px 76px, #fff 76px 80px, transparent 80px 112px, #fff 112px 140px, transparent 140px 150px, #fff 150px 154px, transparent 154px 210px); mix-blend-mode: difference; animation: conveyor calc(1.6s / var(--rate)) linear infinite; }
+  @keyframes conveyor { to { background-position: 210px 0; } }
+  .strip { position: absolute; top: 0; bottom: 0; background: var(--bg); }
+  /* Ticker: a band the page's opposite colour, the name running through it. */
+  .band { position: absolute; left: 0; right: 0; top: 50%; height: 92px; margin-top: -46px; background: var(--fg-strong); color: var(--bg); overflow: hidden; display: flex; align-items: center; }
+  .band .run { flex: none; white-space: nowrap; font: 500 64px/1 var(--sans); letter-spacing: -0.035em; animation: tick calc(5s / var(--rate)) linear infinite; }
+  .band.small { top: auto; bottom: 0; height: 34px; margin: 0; }
+  .band.small .run { font: 500 12px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; animation-duration: calc(9s / var(--rate)); }
+  @keyframes tick { to { transform: translateX(-50%); } }
+  /* Mosaic: the thing under big cells; some light up while it waits, then they go in no order. */
+  .mosaic { position: absolute; inset: 0; display: grid; }
+  .mosaic i { background: var(--tile, var(--bg)); }
+  .mosaic i.lit { background: var(--fg-strong); }
+  /* Shutter: slats over the thing; a light steps down them, then they close up. */
+  .slat { position: absolute; left: 0; right: 0; background: var(--bg-raised); box-shadow: inset 0 -1px 0 var(--line); transform-origin: top; }
+  .slat.lit { background: var(--fg-strong); }
+  /* Collapse: one solid block the size of the thing, which becomes the caret. */
+  .solid { position: absolute; inset: 0; background: var(--fg-strong); color: var(--bg); }
+  .solid .foot { color: inherit; }
+  /* Ink: a letter is a block first, then itself. */
+  .ink i { display: inline-block; width: 1ch; font-style: normal; }
+  .ink i.b { background: currentColor; color: transparent; }
+  .word.b { background: currentColor; color: transparent !important; }
+  /* Flap: tiles that turn through the letters until they reach theirs. */
+  .flap { display: inline-flex; gap: 3px; perspective: 400px; }
+  .flap i { display: grid; place-items: center; width: 22px; height: 32px; background: var(--fg-strong); color: var(--bg); font: 500 18px/1 var(--font-mono); font-style: normal; }
+  .flap i.turn { animation: turn calc(70ms / var(--rate)) linear; }
+  @keyframes turn { from { transform: rotateX(-80deg); } }
+  /* Grow: the block starts where the press was. */
+  .grow { position: absolute; top: 0; bottom: 0; background: #fff; mix-blend-mode: difference; }
+  /* Walk: a block going round the control's own edge. */
+  .walk { position: absolute; left: 0; top: 0; width: 14px; height: 5px; margin: -2.5px 0 0 -7px; background: var(--fg-strong); offset-path: inset(0 round 999px); offset-rotate: auto; animation: walk calc(1.5s / var(--rate)) linear infinite; }
+  @keyframes walk { to { offset-distance: 100%; } }
+  /* Stack: each step a bar; a finished one is solid. */
+  .stack { display: flex; flex-direction: column; gap: 3px; }
+  .stack .s { position: relative; display: flex; justify-content: space-between; align-items: center; height: 28px; padding: 0 10px; box-sizing: border-box; border: 1px solid var(--fg-dim); font: 400 12px/1 var(--font-mono); color: var(--fg-strong); overflow: hidden; white-space: nowrap; transition: height calc(380ms / var(--rate)) var(--hard), background-color 0s; }
+  .stack .s.done { background: var(--fg-strong); border-color: var(--fg-strong); color: var(--bg); }
+  .stack.shut .s { height: 5px; color: transparent; padding: 0; }
+
+  @media (max-width: 1100px) { .row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cell > p { min-height: 0; } }
+  @media (max-width: 620px) { .row { grid-template-columns: 1fr; } section, .lede { margin-left: 16px; margin-right: 16px; } .bar { padding: 12px 16px; } .bar nav { display: none; } .where { grid-template-columns: 1fr; } .where code { justify-self: start; text-align: left; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <nav id="jump"></nav>
+  <span class="sp"></span>
+  <span>it takes<span class="tabs" id="takes"></span></span>
+  <span>watch at<span class="tabs" id="rate"><button data-v="1" aria-pressed="true">full speed</button><button data-v="0.5">half</button><button data-v="0.25">a quarter</button></span></span>
+  <span>theme<span class="tabs" id="theme"><button data-v="dark" aria-pressed="true">dark</button><button data-v="light">light</button></span></span>
+  <a href="round4.html">round 4 ›</a>
+</header>
+<div class="lede">
+  <h1>A block can do more than pass.</h1>
+  <p>Five places where the app really waits, and for each a handful of different things one solid block can do there. Every row plays in step, so what you compare is the move and nothing else. The first in each row is the plain pass from the last round.</p>
+</div>
+<main id="main"></main>
+
+<script type="module">
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
+let rate = 1, takes = 2600, gen = 0
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms / rate))
+const play = (el, frames, o = {}) => el.animate(frames, { fill: 'both', ...o, duration: (o.duration || 0) / rate, delay: (o.delay || 0) / rate }).finished.catch(() => {})
+const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)', HARD = 'cubic-bezier(0.76, 0, 0.24, 1)'
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
+function seconds(el) {
+  const from = performance.now()
+  const tick = () => { if (!el.isConnected || el.dataset.stop) return; el.textContent = (((performance.now() - from) * rate) / 1000).toFixed(2) + ' s'; requestAnimationFrame(tick) }
+  tick()
+  return () => { el.dataset.stop = 1; return (((performance.now() - from) * rate) / 1000).toFixed(2) + ' s' }
+}
+// Something done again and again while `alive` and until the returned stop is called.
+function every(ms, alive, fn) { let on = true; (async () => { while (on && alive()) { fn(); await sleep(ms) } })(); return () => (on = false) }
+// The plain last pass: the block crosses `box` once, `content` appearing behind it, `gone` going before it.
+async function print(box, content, gone, ms = 600, share = 0.22) {
+  $$(':scope > .slab', box).forEach((s) => s.remove())
+  const slab = document.createElement('i')
+  slab.className = 'slab'; slab.style.animation = 'none'; slab.style.setProperty('--sw', share * 100 + '%')
+  box.append(slab)
+  const far = (1 / share + 0.2) * 100, from = -1.1 * share * 100, to = (far / 100) * share * 100, o = { duration: ms, easing: HARD }
+  await Promise.all([
+    play(slab, [{ transform: 'translateX(-110%)' }, { transform: `translateX(${far}%)` }], o),
+    play(content, [{ clipPath: `inset(-2px ${100 - from}% -2px 0)` }, { clipPath: `inset(-2px ${100 - to}% -2px 0)` }], o),
+    gone ? play(gone, [{ clipPath: `inset(0 0 0 ${from}%)` }, { clipPath: `inset(0 0 0 ${to}%)` }], o) : null,
+  ])
+  slab.remove(); gone?.remove(); content.style.clipPath = ''
+  for (const a of content.getAnimations()) a.cancel()
+}
+const foot = (says) => `<p class="foot"><span>${says}</span><span class="cnt"></span></p>`
+
+// ── What the places hold. ───────────────────────────────────────────────────────────────────────────────────────────
+const picture = '<i style="--c:#3dff8a;left:10%;top:16%;width:22%;height:14%"></i><i style="--c:#ff3d9a;left:40%;top:38%;width:22%;height:14%"></i><i style="--c:#ededed;left:70%;top:14%;width:22%;height:14%"></i><i style="--c:#ffd23f;left:10%;top:62%;width:22%;height:14%"></i><i style="--c:#2de2e6;left:40%;top:74%;width:22%;height:14%"></i><i style="--c:#2de2e6;left:70%;top:56%;width:22%;height:14%"></i>'
+const PAGE = `<div class="under"><p class="big">Lunchpost</p><div class="wcard"><div class="pic">${picture}</div><div class="meta"><b>The plan</b><span>14 cards · 5 links</span><span>Jonas changed 3</span><span>2 tasks for you</span></div></div></div>`
+const LINES = [['t', 'Interview notes, week 3'], ['', 'Eleven of fourteen office workers eat at their desk'], ['', 'at least three days a week, and nine of them said'], ['', 'the queue is why.'], ['gap', 'Price came up once. Nobody asked for more choice:'], ['', 'they asked to know it would be there at 12:10.']]
+const doc = (wait) => `<div class="pad"><div class="docx">${LINES.map(([c, t]) => `<div class="ln ${c} ${wait ? 'wait' : ''}"><span class="tx">${t}</span></div>`).join('')}</div></div>`
+const ANSWER = 'The lunch queue. It rests on two interviews and one count; the other two have five and seven each.'
+const STEPS = [['read 14 cards and their evidence', 0.22], ['compare what each problem rests on', 0.4]]
+const chat = '<div class="pad"><div class="chat"><p class="me">Which problem has the least evidence?</p><div class="work"></div><p class="ans"></p></div></div>'
+const T = () => Math.max(1200, takes)
+
+// ── The places and the moves. `run(st, alive)` plays one move once: wait, then arrive. ──────────────────────────────
+const PLACES = [
+  {
+    id: 'page', name: 'A page opens', where: 'ui/patterns/Curtain.tsx · app/App.tsx', h: 250, dark: true,
+    says: 'The whole screen changes; nothing of the next page can show yet. The longest look anyone takes at a wait, so the one place it may be loud.',
+    moves: [
+      { name: 'Pass', tag: 'round 4', says: 'One block crosses the dark and the seconds are counted. Its last crossing leaves the page.',
+        async run(st, alive) {
+          st.innerHTML = PAGE + foot('opening Lunchpost') + '<i class="slab" style="--sw:15%; --far:680%"></i>'
+          const under = $('.under', st); under.style.clipPath = 'inset(0 100% 0 0)'; seconds($('.cnt', st))
+          await sleep(T()); if (!alive()) return
+          $('.foot', st).remove(); await print(st, under, null, 720, 0.15)
+        } },
+      { name: 'Bars', tag: 'new', says: 'A code of blocks of every width runs across, like something being read. The page is behind eight bars, which lift away one after another.',
+        async run(st, alive) {
+          st.innerHTML = PAGE + '<div class="barcode"></div>' + foot('opening Lunchpost')
+          const under = $('.under', st); under.style.visibility = 'hidden'; seconds($('.cnt', st))
+          await sleep(T()); if (!alive()) return
+          $('.barcode', st).remove(); $('.foot', st).remove(); under.style.visibility = ''
+          const n = 8, strips = Array.from({ length: n }, (_, i) => { const s = document.createElement('i'); s.className = 'strip'; s.style.cssText = `left:${(i * 100) / n}%; width:${100 / n + 0.2}%`; st.append(s); return s })
+          await Promise.all(strips.map((s, i) => play(s, [{ transform: 'none' }, { transform: `translateY(${i % 2 ? 101 : -101}%)` }], { duration: 420, delay: i * 55, easing: HARD })))
+          strips.forEach((s) => s.remove())
+        } },
+      { name: 'Ticker', tag: 'new', says: 'A band the page’s opposite colour, the name of where you are going running through it at full size. It thins to a line and the page opens from it.',
+        async run(st, alive) {
+          const word = 'Opening Lunchpost — '
+          st.innerHTML = PAGE + `<div class="band"><span class="run">${word.repeat(6)}</span></div><p class="foot" style="justify-content:flex-end"><span class="cnt"></span></p>`
+          const under = $('.under', st), band = $('.band', st); under.style.clipPath = 'inset(50% 0 50% 0)'; seconds($('.cnt', st))
+          await sleep(T()); if (!alive()) return
+          $('.foot', st).remove()
+          await play(band, [{ transform: 'scaleY(1)' }, { transform: 'scaleY(0.03)' }], { duration: 300, easing: HARD })
+          play(band, [{ opacity: 1 }, { opacity: 0 }], { duration: 500 })
+          await play(under, [{ clipPath: 'inset(50% 0 50% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 640, easing: OUT })
+          band.remove(); under.style.clipPath = ''
+        } },
+      { name: 'Mosaic', tag: 'new', says: 'The app’s curtain already opens cell by cell. Here the cells are the size of slabs: a few light up while it waits, and then they go in no order.',
+        async run(st, alive) {
+          const cols = 8, rows = 5
+          st.innerHTML = PAGE + `<div class="mosaic" style="grid-template-columns:repeat(${cols},1fr)">${'<i></i>'.repeat(cols * rows)}</div>` + foot('opening Lunchpost')
+          const cells = $$('.mosaic i', st); seconds($('.cnt', st))
+          const stop = every(110, alive, () => { const c = cells[Math.floor(Math.random() * cells.length)]; c.classList.add('lit'); setTimeout(() => c.classList.remove('lit'), 230 / rate) })
+          await sleep(T()); stop(); if (!alive()) return
+          $('.foot', st).remove()
+          await Promise.all(shuffle([...cells]).map((c, i) => play(c, [{ opacity: 1 }, { opacity: 1, background: 'var(--fg-strong)', offset: 0.5 }, { opacity: 0 }], { duration: 120, delay: i * 16, easing: 'steps(2)' })))
+          $('.mosaic', st).remove()
+        } },
+    ],
+  },
+  {
+    id: 'region', name: 'A document arrives', where: 'views/workspace/documents/DocContent.tsx · DocReader.tsx', h: 240,
+    says: 'A region whose shape is known before its content: lines of text, pages of a PDF, a picture with its proportions. The most common wait in the app.',
+    moves: [
+      { name: 'Pass', tag: 'round 4', says: 'Blocks stand as the lines, the slab crosses them, and its last pass prints the text.',
+        async run(st, alive) {
+          st.innerHTML = doc(true) + '<i class="slab"></i>' + foot('opening the document'); seconds($('.cnt', st))
+          await sleep(takes); if (!alive()) return
+          $('.foot', st).remove(); $('.slab', st).remove()
+          const old = $('.pad', st); st.insertAdjacentHTML('beforeend', doc(false)); const now = st.lastElementChild
+          now.style.clipPath = 'inset(0 100% 0 0)'; await print(st, now, old, 600)
+        } },
+      { name: 'Raster', tag: 'new', says: 'Printed as a printer prints: a head runs along each line in turn and the words are behind it. The wait ends top to bottom, as you read.',
+        async run(st, alive) {
+          st.innerHTML = doc(true) + foot('opening the document'); seconds($('.cnt', st))
+          const lines = $$('.ln', st)
+          lines[0].insertAdjacentHTML('afterbegin', '<i class="hd caret" style="width:8px;height:auto"></i>')
+          await sleep(takes); if (!alive()) return
+          $('.foot', st).remove(); $('.hd', st).remove()
+          for (const ln of lines) {
+            if (!alive()) return
+            ln.classList.remove('wait')
+            const hd = document.createElement('i'); hd.className = 'hd'; ln.append(hd)
+            const ms = 70 + ln.textContent.length * 3.2
+            await Promise.all([play(hd, [{ left: '0%' }, { left: '100%' }], { duration: ms, easing: 'linear' }), play($('.tx', ln), [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: ms, easing: 'linear' })])
+            hd.remove()
+          }
+        } },
+      { name: 'Shutter', tag: 'new', says: 'Slats over the text. One lit slat steps down them while it waits; then they shut one after another from the top, and the text is behind.',
+        async run(st, alive) {
+          const n = 8, h = 240 / n
+          st.innerHTML = doc(false) + Array.from({ length: n }, (_, i) => `<i class="slat" style="top:${i * h}px;height:${h + 0.5}px"></i>`).join('') + foot('opening the document'); seconds($('.cnt', st))
+          const slats = $$('.slat', st); let k = 0
+          const stop = every(130, alive, () => { slats.forEach((s, i) => s.classList.toggle('lit', i === k % n)); k++ })
+          await sleep(takes); stop(); if (!alive()) return
+          $('.foot', st).remove(); slats.forEach((s) => s.classList.remove('lit'))
+          await Promise.all(slats.map((s, i) => play(s, [{ transform: 'scaleY(1)' }, { transform: 'scaleY(0)' }], { duration: 300, delay: i * 55, easing: HARD })))
+          slats.forEach((s) => s.remove())
+        } },
+      { name: 'Collapse', tag: 'new', says: 'The whole region is one block, in the page’s opposite colour. When the text is there the block shrinks to a caret at its first letter: the wait becomes the cursor.',
+        async run(st, alive) {
+          st.innerHTML = doc(false) + '<div class="solid">' + foot('opening the document') + '</div>'; seconds($('.cnt', st))
+          const solid = $('.solid', st)
+          await sleep(takes); if (!alive()) return
+          play($('.foot', solid), [{ opacity: 1 }, { opacity: 0 }], { duration: 120 })
+          await play(solid, [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(24px 389px 194px 22px)' }], { duration: 560, easing: HARD })
+          await play(solid, [{ opacity: 1 }, { opacity: 0, offset: 0.25 }, { opacity: 1, offset: 0.5 }, { opacity: 0, offset: 0.75 }, { opacity: 0 }], { duration: 1100, easing: 'steps(4)' })
+          solid.remove()
+        } },
+      { name: 'Mosaic', tag: 'new', says: 'The text is under coarse tiles that shift their greys while it waits, a picture not yet sharp. The tiles go in no order.',
+        async run(st, alive) {
+          const cols = 7, rows = 4
+          st.innerHTML = doc(false) + `<div class="mosaic" style="grid-template-columns:repeat(${cols},1fr)">${'<i></i>'.repeat(cols * rows)}</div>` + foot('opening the document'); seconds($('.cnt', st))
+          const cells = $$('.mosaic i', st), shade = (c) => c.style.setProperty('--tile', `color-mix(in srgb, var(--fg) ${6 + Math.floor(Math.random() * 5) * 4}%, var(--bg-raised))`)
+          cells.forEach(shade)
+          const stop = every(90, alive, () => shade(cells[Math.floor(Math.random() * cells.length)]))
+          await sleep(takes); stop(); if (!alive()) return
+          $('.foot', st).remove()
+          await Promise.all(shuffle([...cells]).map((c, i) => play(c, [{ opacity: 1 }, { opacity: 0 }], { duration: 90, delay: i * 20, easing: 'steps(1)' })))
+          $('.mosaic', st).remove()
+        } },
+    ],
+  },
+  {
+    id: 'line', name: 'A line says what is happening', where: 'ui/primitives/Loading.tsx · Curtain’s status · the agent’s “thinking…”', h: 120,
+    says: 'Where there is room for a few words and nothing else. Today: the spinner and the words.',
+    moves: [
+      { name: 'Mark', tag: 'round 4', says: 'The block passing through its own cell, then the words and the seconds.',
+        async run(st, alive) {
+          st.innerHTML = '<div class="center"><p class="mono" style="margin:0;font:400 16px/1 var(--font-mono);color:var(--fg-strong)"><i class="mk" style="margin-right:10px"></i><span class="w">opening the document</span> <span class="cnt" style="color:var(--fg-dim);margin-left:8px"></span></p></div>'
+          const stop = seconds($('.cnt', st))
+          await sleep(takes); if (!alive()) return
+          stop(); $('.mk', st).style.animation = 'none'; $('.w', st).textContent = 'the document is open'
+        } },
+      { name: 'Ink', tag: 'new', says: 'No sign beside the words: each letter is a block first and itself a moment later, as if the ink took time. A block keeps crossing the words while it waits.',
+        async run(st, alive) {
+          st.innerHTML = '<div class="center"><p class="ink" style="margin:0;font:400 16px/1.2 var(--font-mono);color:var(--fg-strong)"></p></div>'
+          const p = $('.ink', st)
+          const write = async (text) => { p.innerHTML = ''; for (const ch of text) { if (!alive()) return; const i = document.createElement('i'); i.textContent = ch === ' ' ? ' ' : ch; if (ch !== ' ') i.className = 'b'; p.append(i); setTimeout(() => i.classList.remove('b'), 130 / rate); await sleep(34) } }
+          await write('opening the document')
+          let k = 0; const cells = $$('i', p)
+          const stop = every(55, alive, () => { cells.forEach((c, i) => c.classList.toggle('b', i === k % (cells.length + 6) && c.textContent.trim() !== '')); k++ })
+          await sleep(takes); stop(); if (!alive()) return
+          await write('the document is open')
+        } },
+      { name: 'Flap', tag: 'new', says: 'A departure board: tiles that turn through the letters until each reaches its own. A change of state is a change you can hear in your head.',
+        async run(st, alive) {
+          const n = 8, A = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+          st.innerHTML = `<div class="center"><span class="flap">${'<i> </i>'.repeat(n)}</span><p class="res cnt"></p></div>`
+          const tiles = $$('.flap i', st), stop = seconds($('.cnt', st))
+          const to = (text) => Promise.all(tiles.map(async (t, i) => { const want = (text[i] || ' ').toUpperCase(); let at = A.indexOf(t.textContent); const end = A.indexOf(want); let turns = 0; while (alive() && (at !== end || turns < 3 + i)) { at = (at + 1) % A.length; if (turns >= 3 + i && at !== end) { /* keep turning to it */ } t.textContent = A[at]; t.classList.remove('turn'); void t.offsetWidth; t.classList.add('turn'); turns++; await sleep(42); if (turns > 60) { t.textContent = want; break } } }))
+          await to('OPENING')
+          await sleep(takes); if (!alive()) return
+          stop(); await to('OPEN')
+        } },
+      { name: 'Ticker', tag: 'new', says: 'A thin band at the foot of the region, the words running through it. It takes no room from the content and can be read from across the room.',
+        async run(st, alive) {
+          const word = 'opening the document — '
+          st.innerHTML = `<div class="band small"><span class="run">${word.repeat(10)}</span></div>`
+          const band = $('.band', st)
+          await play(band, [{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 260, easing: OUT })
+          await sleep(takes); if (!alive()) return
+          await play(band, [{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 220, easing: HARD })
+          st.innerHTML = '<div class="center"><p style="margin:0;font:400 16px/1 var(--font-mono);color:var(--fg-strong)">the document is open</p></div>'
+        } },
+    ],
+  },
+  {
+    id: 'control', name: 'A control works', where: 'Button · PromptField · every “check”, “save”, “send”', h: 130,
+    says: 'A press that goes to a server and comes back in a second or two. Today the button’s word changes (“check” becomes “checking”).',
+    moves: [
+      { name: 'Pass', tag: 'round 4', says: 'The block crosses the control; its word stays and is turned inside out as it goes.',
+        async run(st, alive) {
+          st.innerHTML = '<div class="center"><b class="btn">create workspace</b><p class="res"></p></div>'
+          await sleep(500); $('.btn', st).classList.add('passing')
+          await sleep(takes); if (!alive()) return
+          $('.btn', st).classList.remove('passing'); $('.res', st).textContent = 'created'
+        } },
+      { name: 'Grow', tag: 'new', says: 'The block begins where the press was and grows to both ends, so the control is held, inverted, for as long as it works; it leaves to the right.',
+        async run(st, alive) {
+          st.innerHTML = '<div class="center"><b class="btn">create workspace<i class="grow" style="left:32%;width:0"></i></b><p class="res"></p></div>'
+          const g = $('.grow', st)
+          await sleep(500)
+          await play(g, [{ left: '32%', width: '0%' }, { left: '0%', width: '100%' }], { duration: 300, easing: OUT })
+          const stop = seconds($('.res', st))
+          await sleep(takes); if (!alive()) return
+          stop()
+          await play(g, [{ left: '0%', width: '100%' }, { left: '100%', width: '0%' }], { duration: 320, easing: HARD })
+          $('.res', st).textContent = 'created'
+        } },
+      { name: 'Ink', tag: 'new', says: 'Nothing is laid over the control. Its own letters turn to blocks, one after another, and back: the word is working.',
+        async run(st, alive) {
+          st.innerHTML = `<div class="center"><b class="btn ink">${[...'create workspace'].map((c) => `<i>${c === ' ' ? '&nbsp;' : c}</i>`).join('')}</b><p class="res"></p></div>`
+          const cells = $$('.btn i', st); let k = 0
+          await sleep(500)
+          const stop = every(60, alive, () => { cells.forEach((c, i) => c.classList.toggle('b', (i === k % cells.length || i === (k - 1) % cells.length) && c.textContent.trim() !== '')); k++ })
+          await sleep(takes); stop(); if (!alive()) return
+          cells.forEach((c) => c.classList.remove('b')); $('.res', st).textContent = 'created'
+        } },
+      { name: 'Walk', tag: 'new', says: 'A small block goes round the control’s own edge. The control’s face is left alone entirely; only its outline is busy.',
+        async run(st, alive) {
+          st.innerHTML = '<div class="center"><b class="btn" style="overflow:visible">create workspace</b><p class="res"></p></div>'
+          const b = $('.btn', st)
+          await sleep(500); b.insertAdjacentHTML('beforeend', '<i class="walk"></i>')
+          if (!CSS.supports('offset-path', 'inset(0 round 999px)')) { b.style.overflow = 'hidden'; b.classList.add('passing') }
+          await sleep(takes); if (!alive()) return
+          $('.walk', b)?.remove(); b.classList.remove('passing'); $('.res', st).textContent = 'created'
+        } },
+    ],
+  },
+  {
+    id: 'agent', name: 'The agent works', where: 'agent/ui/Agent.tsx', h: 300,
+    says: 'The longest wait in the app and the only one made of steps: seconds to minutes, each step timed. The wait is the product here, so it should be worth watching.',
+    moves: [
+      { name: 'Tally', tag: 'round 4', says: 'The mark, a tally of the steps, and the seconds running beside each step while it is being done.',
+        async run(st, alive) {
+          st.innerHTML = chat
+          const work = $('.work', st), ans = $('.ans', st)
+          await sleep(400)
+          work.innerHTML = '<p class="think"><i class="mk"></i><span>thinking</span><span class="tally" style="margin-left:6px"><i></i><i></i><i></i></span><em class="cnt"></em></p><ul></ul>'
+          const all = seconds($('.think em', work)), tally = $$('.tally i', work), ul = $('ul', work)
+          await sleep(T() * 0.2)
+          for (let i = 0; i < STEPS.length; i++) {
+            if (!alive()) return
+            ul.insertAdjacentHTML('beforeend', `<li><i class="mk"></i><span>${STEPS[i][0]}</span><em class="cnt"></em></li>`)
+            const li = ul.lastElementChild, stop = seconds($('em', li)); tally[i].className = 'now'
+            await sleep(T() * STEPS[i][1]); if (!alive()) return
+            stop(); tally[i].className = 'on'; $('.mk', li).style.animation = 'none'
+          }
+          tally[2].className = 'now'; ans.innerHTML = '<span></span><i class="caret" style="margin-left:2px"></i>'
+          for (const w of ANSWER.split(' ')) { if (!alive()) return; $('span', ans).textContent += w + ' '; await sleep(50) }
+          tally[2].className = 'on'; all(); $('.think .mk', work).style.animation = 'none'
+        } },
+      { name: 'Stack', tag: 'new', says: 'Each step is a bar. The one being done has the block crossing it; a finished one turns solid, with its time. When the answer comes the stack shuts to a few thin lines above it.',
+        async run(st, alive) {
+          st.innerHTML = chat
+          const work = $('.work', st), ans = $('.ans', st)
+          await sleep(400)
+          work.innerHTML = '<div class="stack"></div>'
+          const stack = $('.stack', work)
+          const step = async (text, ms) => { stack.insertAdjacentHTML('beforeend', `<div class="s passing"><span>${text}</span><em class="cnt" style="font-style:normal"></em></div>`); const s = stack.lastElementChild, stop = seconds($('em', s)); await sleep(ms); stop(); s.classList.remove('passing'); s.classList.add('done') }
+          await step('thinking', T() * 0.2)
+          for (const [text, share] of STEPS) { if (!alive()) return; await step(text, T() * share) }
+          if (!alive()) return
+          await sleep(250); stack.classList.add('shut'); await sleep(420)
+          ans.innerHTML = '<span></span><i class="caret" style="margin-left:2px"></i>'
+          for (const w of ANSWER.split(' ')) { if (!alive()) return; $('span', ans).textContent += w + ' '; await sleep(50) }
+        } },
+      { name: 'Ink', tag: 'new', says: 'The steps are quiet lines. The answer is where the block is: every word lands as a block its own length and becomes the word, so you watch it being set.',
+        async run(st, alive) {
+          st.innerHTML = chat
+          const work = $('.work', st), ans = $('.ans', st)
+          await sleep(400)
+          work.innerHTML = '<p class="think"><i class="mk"></i><span>thinking</span><em class="cnt"></em></p><ul></ul>'
+          const all = seconds($('.think em', work)), ul = $('ul', work)
+          await sleep(T() * 0.2)
+          for (const [text, share] of STEPS) { if (!alive()) return; ul.insertAdjacentHTML('beforeend', `<li><span style="width:1ch">·</span><span>${text}</span><em></em></li>`); const li = ul.lastElementChild; await sleep(T() * share); $('em', li).textContent = ((T() * share) / 1000).toFixed(1) + ' s' }
+          if (!alive()) return
+          all(); $('.think .mk', work).style.animation = 'none'
+          for (const w of ANSWER.split(' ')) { if (!alive()) return; const s = document.createElement('span'); s.className = 'word b'; s.textContent = w; ans.append(s, ' '); setTimeout(() => s.classList.remove('b'), 150 / rate); await sleep(58) }
+        } },
+    ],
+  },
+]
+
+// ── Every row plays its moves at the same moment, again and again: wait, arrive, rest. ──────────────────────────────
+const main = $('#main')
+for (const p of PLACES) {
+  $('#jump').insertAdjacentHTML('beforeend', `<a href="#${p.id}">${p.name.toLowerCase()}</a>`)
+  main.insertAdjacentHTML('beforeend', `<section id="${p.id}"><div class="where"><h2>${p.name}</h2><code>${p.where}</code><p>${p.says}</p></div><div class="row" style="--n:${p.moves.length}">${p.moves.map((m) => `<div class="cell"><h3>${m.name}<i>${m.tag}</i></h3><p>${m.says}</p><div class="stage ${p.dark ? 'dark' : ''}" style="--h:${p.h}px"></div></div>`).join('')}</div></section>`)
+  p.stages = $$(`#${p.id} .stage`)
+}
+// A stage is drawn 420 px wide and enlarged to its cell, so it reads on a wide screen.
+function fit() { for (const p of PLACES) { const w = p.stages[0].parentElement.clientWidth; for (const st of p.stages) st.style.setProperty('--z', (w / 420).toFixed(3)) } }
+async function loopPlace(p, alive) {
+  while (alive()) {
+    for (const st of p.stages) { for (const a of st.getAnimations({ subtree: true })) a.cancel(); st.innerHTML = '' }
+    await Promise.all(p.moves.map((m, i) => m.run(p.stages[i], alive)))
+    if (!alive()) return
+    await sleep(2400)
+  }
+}
+function start() { const my = ++gen, alive = () => my === gen; fit(); for (const p of PLACES) loopPlace(p, alive) }
+const tabs = (el, on) => el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; for (const o of $$('button', el)) o.setAttribute('aria-pressed', o === b); on(b.dataset.v) })
+for (const [ms, name] of [[900, '0.9 s'], [2600, '2.6 s'], [6000, '6 s']]) $('#takes').insertAdjacentHTML('beforeend', `<button data-v="${ms}" aria-pressed="${ms === takes}">${name}</button>`)
+tabs($('#takes'), (v) => { takes = +v; start() })
+tabs($('#rate'), (v) => { rate = +v; document.documentElement.style.setProperty('--rate', v); start() })
+tabs($('#theme'), (v) => { document.documentElement.dataset.theme = v })
+let resized = 0
+addEventListener('resize', () => { clearTimeout(resized); resized = setTimeout(fit, 200) })
+await document.fonts.ready
+start()
+</script>
+</body>
+</html>

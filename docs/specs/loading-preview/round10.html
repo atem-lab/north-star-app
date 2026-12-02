@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waiting · how strong the light is</title>
+<!-- Round 10 of the waiting preview (D-451's follow-up). The light is chosen (round 6), the button (round 8) and the
+     ending (round 9, the ring). Left to choose: how strong the light is. Four strengths side by side on the same
+     things, and a fifth you set yourself. Serve the repo's root and open /docs/specs/loading-preview/round10.html. -->
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/inter/opsz.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/jetbrains-mono/index.css">
+<style>
+  @property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  :root { --sans: 'Inter Variable', system-ui, sans-serif; --mono: 'JetBrains Mono Variable', ui-monospace, monospace; --dim: #8a8a8a; --muted: #b0b0b0; --faint: #5c5c5c; --line: rgba(255, 255, 255, 0.1);
+    --c1: #2de2e6; --c2: #3d7bff; --c3: #ff3d9a; --c4: #ffd23f; --ok: #3dff8a; --bad: #ff4b55; }
+  html, body { margin: 0; min-height: 100%; background: #050505; color: #ededed; font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: #fff; color: #000; }
+  :focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
+  html { scrollbar-color: #444 transparent; scrollbar-width: thin; }
+  button { font: inherit; color: inherit; }
+
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 40px; align-items: end; padding: clamp(18px, 1.6vw, 32px) clamp(20px, 2.4vw, 56px) 0; }
+  .top h1 { margin: 0; font: 500 clamp(30px, 3vw, 60px)/1 var(--sans); letter-spacing: -0.04em; color: #fff; }
+  .top h1 span { color: var(--faint); }
+  .top p { max-width: 40em; margin: 0; font-size: clamp(15px, 1.05vw, 20px); line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+  .ctl { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; font: 400 12px/1 var(--mono); color: var(--dim); }
+  .tabs { display: inline-flex; gap: 2px; margin-left: 6px; }
+  .tabs button { height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--dim); font: 400 12px/1 var(--mono); cursor: pointer; white-space: nowrap; transition: color 200ms, background-color 200ms; }
+  .tabs button:hover { color: #fff; }
+  .tabs button[aria-pressed='true'] { background: #fff; color: #000; }
+  .sp { flex: 1; } .ctl a { color: inherit; text-decoration: none; } .ctl a:hover { color: #fff; }
+
+  .cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 1.1vw, 22px); padding: clamp(18px, 1.8vw, 36px) clamp(20px, 2.4vw, 56px) 80px; align-items: start; }
+  .col h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 6px; font: 500 clamp(19px, 1.5vw, 30px)/1.05 var(--sans); letter-spacing: -0.03em; color: #fff; }
+  .col h2 i { font: 400 11px/1 var(--mono); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+  .col > p { min-height: 4.4em; margin: 0 0 14px; font-size: clamp(13px, 0.86vw, 16px); line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+  .facts { margin: 12px 0 0; font: 400 11px/1.7 var(--mono); color: var(--faint); }
+  .knobs { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 10px; align-items: center; margin-top: 14px; font: 400 11px/1 var(--mono); color: var(--dim); }
+  .knobs input { width: 100%; accent-color: #fff; }
+  .knobs output { min-width: 4ch; text-align: right; color: #fff; font-variant-numeric: tabular-nums; }
+
+  /* The app's things, all at work at once, drawn 340 px wide and enlarged to the column. */
+  .scr { --ground: #000; --ink: #fff; --sub: #8a8a8a; --ln: rgba(255, 255, 255, 0.1); --well: rgba(255, 255, 255, 0.045); --panel: #0e0e0e; --k: 1;
+    position: relative; width: 340px; zoom: var(--z, 1); display: flex; flex-direction: column; gap: 22px; padding: 26px 22px; box-sizing: border-box; border-radius: 16px; background: var(--ground); box-shadow: inset 0 0 0 1px var(--ln); overflow: hidden; }
+  .lt .scr { --ground: #f4f4f2; --ink: #111; --sub: #666; --ln: rgba(0, 0, 0, 0.1); --well: rgba(0, 0, 0, 0.045); --panel: #fff; --k: 0.6; --ok: #14a455; --bad: #d92b36; }
+  .prompt { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px; border-radius: 999px; background: var(--well); box-shadow: inset 0 0 0 1px var(--ln); font: 400 14px/1 var(--mono); color: var(--ink); }
+  .prompt .sign { color: var(--c3); }
+  .cur { display: inline-block; width: 0.5em; height: 1.05em; border-radius: 0.1em; background: linear-gradient(180deg, var(--c1), var(--c2), var(--c3), var(--c4), var(--c1), var(--c2)) 0 0/100% 500%; animation: flow 2.2s linear infinite; }
+  @keyframes flow { to { background-position: 0 100%; } }
+  .btns { display: flex; align-items: center; justify-content: space-between; }
+  .pri { display: inline-flex; align-items: center; height: 34px; padding: 0 16px; border-radius: 999px; background: var(--ink); color: var(--ground); font: 500 13px/1 var(--mono); white-space: nowrap; }
+  .panel { height: 132px; padding: 16px 18px; box-sizing: border-box; border-radius: 18px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--ln); }
+  .panel b { display: block; margin-bottom: 14px; font: 500 12px/1 var(--mono); color: var(--sub); }
+  .sk { display: block; height: 10px; margin-bottom: 11px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+  .isl { align-self: center; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 18px; border-radius: 20px; background: color-mix(in srgb, var(--ink) 9%, var(--ground)); box-shadow: inset 0 0 0 1px var(--ln); font: 400 13px/1 var(--mono); color: var(--ink); white-space: nowrap; }
+  .isl em { font-style: normal; color: var(--sub); }
+
+  /* The light, with everything about its strength as a number.
+       --lw    how thick the line is
+       --gs    how far the glow reaches past the line
+       --gb    how soft the glow is
+       --go    how bright the glow is (0: none)
+       --tail  how much of the way round is dark (more: a shorter stroke of light)
+       --spd   how long one turn takes */
+  .aura { position: relative; }
+  .aura::before, .aura::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: var(--lw); pointer-events: none;
+    background: conic-gradient(from var(--a), transparent 0 var(--tail), var(--c1) calc(var(--tail) + (97% - var(--tail)) * 0.3), var(--c2) calc(var(--tail) + (97% - var(--tail)) * 0.56), var(--c3) calc(var(--tail) + (97% - var(--tail)) * 0.8), var(--c4) 97%, transparent 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: orbit var(--spd) linear infinite; }
+  .aura::after { inset: calc(var(--gs) * -1); padding: calc(var(--gs) + var(--lw)); filter: blur(var(--gb)); opacity: calc(var(--go) * var(--k)); }
+  .aura.ok::before, .aura.ok::after { background: var(--ok); animation: none; } .aura.bad::before, .aura.bad::after { background: var(--bad); animation: none; }
+  @keyframes orbit { to { --a: 360deg; } }
+
+  @media (max-width: 1300px) { .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } .col > p { min-height: 0; } }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } .top { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>How strong is the light?<br><span>From a hairline to what round 6 drew.</span></h1>
+  <p>The same things at work in every column: the line you typed in, the main button, a panel, the island, and the two endings. Only the light’s strength differs. The band you saw as thick is the glow behind the line, so the columns go from no glow at all to the one from round 6. The last column is yours: move its sliders.</p>
+  <div class="ctl">
+    <span>ground<span class="tabs" id="ground"><button data-v="dark" aria-pressed="true">dark</button><button data-v="light">light</button></span></span>
+    <span class="sp"></span>
+    <a href="round9.html">‹ round 9</a>
+  </div>
+</header>
+<main class="cols" id="cols"></main>
+
+<script type="module">
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
+const WAYS = [
+  { name: 'Hairline', tag: 'no glow', says: 'A one-pixel line of light and nothing behind it. Precise and quiet; on a busy screen you find it only if you look.', v: { lw: 1, gs: 0, gb: 0, go: 0, tail: 58, spd: 2.6 } },
+  { name: 'Fine', tag: 'a breath of glow', says: 'The same line with a faint, tight glow: enough to lift it off the page, not enough to read as a band.', v: { lw: 1, gs: 1.5, gb: 5, go: 0.4, tail: 55, spd: 2.6 } },
+  { name: 'Medium', tag: 'between', says: 'A slightly heavier line and a soft glow about half of round 6’s. Clearly lit, still an edge and not a frame.', v: { lw: 1.5, gs: 3, gb: 8, go: 0.55, tail: 52, spd: 2.4 } },
+  { name: 'Strong', tag: 'round 6', says: 'What you have seen so far: a wide soft glow behind the line. It carries across a room, and it is the thick band.', v: { lw: 1.5, gs: 4, gb: 12, go: 0.75, tail: 52, spd: 2.4 } },
+  { name: 'Yours', tag: 'set it', says: 'Start from Fine and move the sliders. The numbers under it are what I would build from.', v: { lw: 1, gs: 1.5, gb: 5, go: 0.4, tail: 55, spd: 2.6 }, own: true },
+]
+const scene = `<div class="scr">
+  <label class="prompt aura"><span class="sign">&gt;</span>Lunchpost <i class="cur"></i></label>
+  <div class="btns"><span class="pri aura">save</span><span class="pri aura ok">saved</span><span class="pri aura bad">not saved</span></div>
+  <div class="panel aura"><b>interviews.md</b><i class="sk" style="width:62%;height:16px;margin-bottom:16px"></i><i class="sk"></i><i class="sk" style="width:86%"></i><i class="sk" style="width:54%"></i></div>
+  <div class="isl aura"><span>Sending 3 files</span><em>62%</em></div>
+</div>`
+const KNOBS = [['lw', 'line', 0.5, 3, 0.25, 'px'], ['gs', 'reach', 0, 8, 0.5, 'px'], ['gb', 'softness', 0, 20, 1, 'px'], ['go', 'brightness', 0, 1, 0.05, ''], ['tail', 'dark part', 20, 80, 1, '%'], ['spd', 'one turn', 1, 6, 0.1, 's']]
+const cols = $('#cols')
+const set = (col, v) => { for (const [k, , , , , unit] of KNOBS) col.style.setProperty('--' + k, v[k] + unit) }
+const facts = (v) => `line ${v.lw} px · glow reach ${v.gs} px, soft ${v.gb} px, bright ${v.go}<br>dark ${v.tail}% of the way round · one turn ${v.spd} s`
+for (const w of WAYS) {
+  cols.insertAdjacentHTML('beforeend', `<section class="col"><h2>${w.name}<i>${w.tag}</i></h2><p>${w.says}</p>${scene}${w.own ? `<div class="knobs">${KNOBS.map(([k, name, min, max, step]) => `<label for="k-${k}">${name}</label><input id="k-${k}" type="range" min="${min}" max="${max}" step="${step}" value="${w.v[k]}" data-k="${k}"><output></output>`).join('')}</div>` : ''}<p class="facts">${facts(w.v)}</p></section>`)
+  const col = cols.lastElementChild
+  set(col, w.v)
+  if (w.own) {
+    const show = () => { for (const i of $$('input', col)) { w.v[i.dataset.k] = +i.value; i.nextElementSibling.textContent = i.value } set(col, w.v); $('.facts', col).innerHTML = facts(w.v) }
+    col.addEventListener('input', show); show()
+  }
+}
+const fit = () => { for (const c of $$('.col')) $('.scr', c).style.setProperty('--z', (c.clientWidth / 340).toFixed(3)) }
+$('#ground').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; for (const o of $$('#ground button')) o.setAttribute('aria-pressed', o === b); cols.classList.toggle('lt', b.dataset.v === 'light') })
+addEventListener('resize', fit)
+await document.fonts.ready
+fit()
+</script>
+</body>
+</html>

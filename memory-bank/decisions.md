@@ -92,6 +92,7 @@ feature comes back as a piece, and check them with the user then.
   same lists as src/model/clean.ts), on create and update; code kept only for old data is deleted.
 - Only the workspace's content loads up front; documents, people and usage load where shown, paged (`usePaged`), with a
   `Loading` line (D-083, D-098).
+- Waiting (D-453, docs/specs/waiting.md): black and white at rest, colour that moves means work. `Light` runs the four accents round what is working and closes into a green or red ring when it ends (no tick, no cross; a failure stays); `Spinner` is the cursor in colour; a working button keeps its word (`working`, `ended`); the main button is white on dark and black on light and wakes the light when pointed at. Strength is `--work-*` ("Fine").
 
 ## Design language (DESIGN.md has the spec)
 - 3D ASCII, mostly black and white with vivid accents (D-004); the backdrop alone is in colour (D-386). WebGL only behind; readable or editable text is DOM, never

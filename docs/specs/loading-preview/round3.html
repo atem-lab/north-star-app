@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waiting · three worlds, side by side</title>
+<!-- Round 3 of the waiting preview (D-451's follow-up): three whole ways of waiting, each one idea carried through a
+     page, a canvas, a list, a text, a control and a mark. All three play the same thing at the same moment, so the
+     difference is what you see. Serve the repo's root and open /docs/specs/loading-preview/round3.html. -->
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/inter/opsz.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/jetbrains-mono/index.css">
+<link rel="stylesheet" href="../../../src/styles/tokens.css">
+<style>
+  :root { --ui: 1; --rate: 1; --sans: 'Inter Variable', system-ui, sans-serif; --out: cubic-bezier(0.16, 1, 0.3, 1); --hard: cubic-bezier(0.76, 0, 0.24, 1); }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--fg); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--fg-strong); color: var(--bg); }
+  :focus-visible { outline: 1px solid var(--fg-strong); outline-offset: 3px; }
+  html { scrollbar-color: var(--fg-faint) transparent; scrollbar-width: thin; }
+  button { font: inherit; color: inherit; }
+
+  /* The scenes: what is loading. The whole screen below plays the one chosen, in all three worlds at once. */
+  .scenes { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px clamp(16px, 2.6vw, 40px); padding: 26px 32px 0; }
+  .scenes button { padding: 0; border: 0; background: none; font: 500 clamp(26px, 3.6vw, 46px)/1.1 var(--sans); letter-spacing: -0.035em; color: var(--fg-faint); cursor: pointer; transition: color 300ms var(--out); }
+  .scenes button:hover { color: var(--fg-dim); }
+  .scenes button[aria-pressed='true'] { color: var(--fg-strong); }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; padding: 16px 32px 0; font: 400 12px/1 var(--font-mono); color: var(--fg-dim); }
+  .bar a { color: inherit; text-decoration: none; } .bar a:hover { color: var(--fg-strong); }
+  .tabs { display: inline-flex; gap: 2px; margin-left: 6px; }
+  .tabs button { height: 26px; padding: 0 11px; border: 0; border-radius: 999px; background: none; color: var(--fg-dim); font: 400 12px/1 var(--font-mono); cursor: pointer; white-space: nowrap; transition: color 200ms, background-color 200ms; }
+  .tabs button:hover { color: var(--fg-strong); }
+  .tabs button[aria-pressed='true'] { background: var(--fg-strong); color: var(--bg); }
+  .sp { flex: 1; }
+  [hidden] { display: none !important; }
+
+  /* Three worlds, side by side. A world's name shows it alone, at the full width. */
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding: 26px 32px 56px; }
+  .col { min-width: 0; }
+  .head { display: block; width: 100%; padding: 0 0 14px; border: 0; background: none; text-align: left; cursor: pointer; }
+  .head b { display: flex; align-items: baseline; justify-content: space-between; font: 500 clamp(26px, 2.6vw, 38px)/1 var(--sans); letter-spacing: -0.035em; color: var(--fg-strong); }
+  .head b i { font: 400 11px/1 var(--font-mono); font-style: normal; letter-spacing: 0; color: var(--fg-faint); transition: color 200ms; }
+  .head:hover b i { color: var(--fg-strong); }
+  .head span { display: block; margin-top: 10px; min-height: 4.3em; font-size: 14px; line-height: 1.4; color: var(--fg-muted); text-wrap: pretty; }
+  .cols[data-solo] { grid-template-columns: minmax(0, 1fr); max-width: 980px; margin: 0 auto; }
+  .cols[data-solo] .col:not([data-on]) { display: none; }
+  .cols[data-solo] .head span { min-height: 0; max-width: 46em; font-size: 16px; }
+
+  .stage { position: relative; height: var(--h, 300px); border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); overflow: hidden; container-type: inline-size; }
+  .stage.dark { background: var(--bg); }
+  .content { position: absolute; inset: 0; padding: 18px; box-sizing: border-box; }
+  .fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
+  /* The app's pieces, drawn after it. */
+  .title { margin: 0 0 14px; font: 500 18px/22px var(--sans); letter-spacing: -0.01em; color: var(--fg-strong); }
+  .person { display: flex; align-items: center; gap: 10px; height: 40px; box-sizing: border-box; border-bottom: 1px dashed var(--line); font-size: 14px; color: var(--fg); }
+  .person i { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--c); }
+  .person em { margin-left: auto; font: 400 12px/1 var(--font-mono); font-style: normal; color: var(--fg-dim); }
+  .content h4 { margin: 0 0 12px; font: 500 18px/22px var(--sans); letter-spacing: -0.01em; color: var(--fg-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .txt { margin: 0 0 10px; font-size: 14px; line-height: 22px; color: var(--fg); }
+  .note { margin: 0; font: 400 14px/22px var(--font-mono); color: var(--fg-dim); }
+  .note.warn { color: var(--accent-magenta); }
+  .links { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .links line { stroke: var(--fg-dim); stroke-width: 1; }
+  .card { position: absolute; box-sizing: border-box; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--t) 17%, var(--bg-raised)); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fg-strong) 12%, transparent); }
+  .card u { display: inline-block; padding: 4px 8px; border-radius: 99px; background: var(--t); color: #000; font: 600 10px/1 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; text-decoration: none; }
+  .card b { display: block; margin-top: 10px; font: 400 15px/1.2 var(--sans); color: var(--fg-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .under { padding: 30px 28px; }
+  .under h3 { display: inline-block; margin: 0 0 20px; font: 500 clamp(34px, 12cqw, 68px)/1 var(--sans); letter-spacing: -0.04em; color: var(--fg-strong); }
+  .ws { display: grid; grid-template-columns: 1.3fr 1fr; height: clamp(150px, 46cqw, 260px); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .ws .pic { background: radial-gradient(var(--line-hover, #3a3a3a) 1.2px, transparent 1.6px) 0 0/16px 16px; }
+  .ws .meta { padding: 14px; background: var(--bg-raised); }
+  .ws .meta b { display: block; margin-bottom: 8px; font: 500 18px/1.2 var(--sans); color: var(--fg-strong); }
+  .ws .meta span { display: block; margin-bottom: 5px; font: 400 11px/1.4 var(--font-mono); color: var(--fg-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .controls { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 8px 4px; }
+  .controls .rowb { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: var(--fg-strong); font: 400 13px/1 var(--font-mono); cursor: pointer; white-space: nowrap; overflow: hidden; transition: background-color 200ms, transform 70ms; }
+  .btn:hover:not(:disabled) { background: color-mix(in srgb, var(--fg) 12%, transparent); }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn.primary { background: var(--accent-cyan); color: #000; font-weight: 500; }
+  .btn.danger { color: var(--accent-magenta); }
+  .btn:disabled { cursor: default; }
+  .field { position: relative; align-self: stretch; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font: 400 14px/1 var(--font-mono); color: var(--fg-dim); overflow: hidden; }
+  .field .sign { flex: none; display: inline-flex; align-items: center; min-width: 1ch; color: var(--accent-magenta); }
+  .marks { position: absolute; inset: 0; display: grid; grid-template-rows: 1.25fr 1fr; }
+  .marks > div { display: flex; align-items: center; justify-content: space-around; gap: 16px; padding: 0 22px; color: var(--fg-strong); }
+  .marks .inv { background: var(--fg-strong); color: var(--bg); }
+  .marks .line { font: 400 14px/1 var(--font-mono); display: flex; align-items: center; gap: 9px; }
+
+  /* ── The marks: an em tall, the colour of the text they stand in. ───────────────────────────────────────────── */
+  .mk { display: inline-flex; align-items: center; justify-content: center; height: 1em; vertical-align: -0.14em; flex: none; }
+  .mk-slab { width: 0.58em; }
+  .mk-slab i { width: 100%; height: 100%; background: currentColor; animation: pass calc(1.05s / var(--rate)) var(--hard) infinite; }
+  @keyframes pass { 0% { clip-path: inset(0 100% 0 0); } 46%, 54% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 0 100%); } }
+  .mk-hz { position: relative; width: 1.9em; }
+  .mk-hz::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: currentColor; opacity: 0.38; }
+  .mk-hz i { position: absolute; top: 50%; left: 0; width: 0.2em; height: 0.2em; min-width: 3px; min-height: 3px; margin-top: -0.1em; border-radius: 50%; background: currentColor; box-shadow: 0 0 0.5em 0.06em color-mix(in srgb, currentColor 70%, transparent); animation: glide calc(1.9s / var(--rate)) cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; }
+  @keyframes glide { to { left: calc(100% - 0.2em); } }
+  .mk-cs svg { display: block; width: 1.08em; height: 1em; overflow: visible; }
+  .mk-cs path { transform-box: fill-box; transform-origin: center; animation: breathe calc(2.6s / var(--rate)) ease-in-out infinite; }
+  @keyframes breathe { 0%, 100% { transform: scale(0.72) rotate(0deg); } 50% { transform: scale(1) rotate(90deg); } }
+  .mk-cs line { stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: join calc(2.6s / var(--rate)) var(--out) infinite; }
+  .mk-cs line:nth-of-type(2) { animation-name: join2; } .mk-cs line:nth-of-type(3) { animation-name: join3; }
+  .mk-cs circle { fill: currentColor; }
+  .mk-cs .ns { fill: var(--accent-cyan); }
+  .inv .mk-cs .ns, .btn.primary .mk-cs .ns, .btn.danger .mk-cs .ns, .sign .mk-cs .ns { fill: currentColor; }
+  @keyframes join { 0% { stroke-dashoffset: 1; opacity: 0.6; } 18%, 84% { stroke-dashoffset: 0; opacity: 0.6; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+  @keyframes join2 { 0%, 18% { stroke-dashoffset: 1; opacity: 0.6; } 36%, 84% { stroke-dashoffset: 0; opacity: 0.6; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+  @keyframes join3 { 0%, 36% { stroke-dashoffset: 1; opacity: 0.6; } 54%, 84% { stroke-dashoffset: 0; opacity: 0.6; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+
+  /* ── Slab ───────────────────────────────────────────────────────────────────────────────────────────────────── */
+  .slab { position: absolute; top: 0; bottom: 0; left: 0; width: var(--sw, 22%); background: #fff; mix-blend-mode: difference; will-change: transform; animation: sweep calc(1.15s / var(--rate)) var(--hard) infinite; }
+  @keyframes sweep { from { transform: translateX(-110%); } to { transform: translateX(var(--far, 465%)); } }
+  .sl-sk { position: absolute; inset: 0; }
+  .sl-sk b { position: absolute; background: color-mix(in srgb, var(--fg) 13%, transparent); }
+  .sl-foot { position: absolute; left: 18px; right: 18px; bottom: 14px; display: flex; justify-content: space-between; font: 500 11px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-strong); font-variant-numeric: tabular-nums; }
+  .sl-big { position: absolute; left: 22px; bottom: 26px; font: 500 30cqw/0.8 var(--font-mono); letter-spacing: -0.06em; color: var(--fg-strong); font-variant-numeric: tabular-nums; }
+  .cols[data-solo] .sl-big { font-size: 22cqw; }
+  .sl-top { position: absolute; left: 28px; right: 28px; top: 30px; display: flex; justify-content: space-between; font: 500 11px/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-strong); }
+  .btn.is-slab::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 34%; background: #fff; mix-blend-mode: difference; animation: sweep calc(0.95s / var(--rate)) var(--hard) infinite; --far: 305%; }
+
+  /* ── Horizon ────────────────────────────────────────────────────────────────────────────────────────────────── */
+  .hz-line, .hz-rule { position: absolute; height: 1px; transform-origin: left; }
+  .hz-line { left: 18px; right: 18px; background: var(--fg-strong); }
+  .hz-rule { background: var(--fg-dim); }
+  .hz-pt { position: absolute; width: 5px; height: 5px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--fg-strong); box-shadow: 0 0 12px 2px color-mix(in srgb, var(--fg-strong) 65%, transparent); }
+  .hz-pt.to-fro { animation: tofro calc(2.3s / var(--rate)) cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; }
+  @keyframes tofro { from { left: 18px; } to { left: calc(100% - 18px); } }
+  .hz-says { position: absolute; left: 18px; font: 400 12px/1 var(--font-mono); color: var(--fg-muted); white-space: nowrap; }
+  .btn.is-hz::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 7px; height: 1px; background: linear-gradient(90deg, transparent, currentColor, transparent) 0 0/36% 100% no-repeat, color-mix(in srgb, currentColor 22%, transparent); animation: run calc(1.5s / var(--rate)) cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; }
+  @keyframes run { from { background-position: -60% 0, 0 0; } to { background-position: 160% 0, 0 0; } }
+
+  /* ── Constellation ──────────────────────────────────────────────────────────────────────────────────────────── */
+  .cs { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .cs .e { stroke: var(--fg-strong); stroke-width: 1; opacity: 0.5; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .cs .n { fill: var(--c, var(--fg-strong)); transform-box: fill-box; transform-origin: center; }
+  .cs .n.lit { animation: twinkle calc(2.4s / var(--rate)) ease-in-out infinite; }
+  @keyframes twinkle { 50% { opacity: 0.45; } }
+  .cs .flare { stroke: var(--c, var(--accent-cyan)); stroke-width: 1; transform-box: fill-box; transform-origin: center; animation: flare calc(2.2s / var(--rate)) ease-in-out infinite; }
+  @keyframes flare { 0%, 100% { transform: scale(0.45); opacity: 0.35; } 50% { transform: scale(1); opacity: 1; } }
+  .cs .far { fill: var(--fg-dim); }
+  .cs .pulse { fill: none; stroke: var(--fg-strong); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 0.05 0.95; animation: travel calc(2.4s / var(--rate)) linear infinite; }
+  @keyframes travel { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .cs-says { position: absolute; font: 400 12px/1 var(--font-mono); color: var(--fg-muted); white-space: nowrap; }
+
+  @media (max-width: 1020px) { .cols { grid-template-columns: 1fr; max-width: 620px; margin: 0 auto; } .head span { min-height: 0; } }
+  @media (max-width: 620px) { .scenes, .bar { padding-left: 16px; padding-right: 16px; } .cols { padding: 22px 16px 40px; } }
+</style>
+</head>
+<body>
+
+<nav class="scenes" id="scenes" aria-label="What is loading"></nav>
+<div class="bar">
+  <span>it takes<span class="tabs" id="takes"></span></span>
+  <span>watch at<span class="tabs" id="rate"><button data-v="1" aria-pressed="true">full speed</button><button data-v="0.5">half</button><button data-v="0.25">a quarter</button></span></span>
+  <span id="endsBox" hidden>it ends<span class="tabs" id="ends"><button data-v="came" aria-pressed="true">there</button><button data-v="none">empty</button><button data-v="failed">failed</button></span></span>
+  <span class="sp"></span>
+  <span>theme<span class="tabs" id="theme"><button data-v="dark" aria-pressed="true">dark</button><button data-v="light">light</button></span></span>
+  <a href="index.html">rounds 1 and 2 ›</a>
+</div>
+<main class="cols" id="cols"></main>
+
+<script type="module">
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
+let rate = 1, takes = 1600, scene = 'canvas', end = 'came', gen = 0
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms / rate))
+const play = (el, frames, o = {}) => el.animate(frames, { fill: 'both', ...o, duration: (o.duration || 0) / rate, delay: (o.delay || 0) / rate }).finished.catch(() => {})
+const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)', HARD = 'cubic-bezier(0.76, 0, 0.24, 1)'
+const svg = (tag, attrs) => { const el = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) el.setAttribute(k, attrs[k]); return el }
+// A count of seconds that runs while its element is in the page (slowed with everything else).
+function seconds(el) {
+  const from = performance.now()
+  const tick = () => { if (!el.isConnected) return; el.textContent = (((performance.now() - from) * rate) / 1000).toFixed(2); requestAnimationFrame(tick) }
+  tick()
+}
+// The quiet rule: nothing for 300 ms; what showed stays 400 ms.
+async function wait(work, show) {
+  let shownAt = 0, done = false
+  sleep(300).then(() => { if (!done) { shownAt = performance.now(); show() } })
+  await work
+  done = true
+  if (shownAt) { const left = 400 / rate - (performance.now() - shownAt); if (left > 0) await new Promise((r) => setTimeout(r, left)) }
+  return !!shownAt
+}
+
+// ── What loads. A shape says where a thing's parts will be before the thing is there. ───────────────────────────────
+const PEOPLE = [['Mara Lindqvist', 'owner', '#2de2e6'], ['Jonas Weber', 'editor', '#ff3d9a'], ['Ayşe Demir', 'editor', '#ffd23f'], ['Tom Okafor', 'viewer', '#3dff8a']]
+const TYPE = { customer: 'var(--type-customer)', problem: 'var(--type-problem)', idea: 'var(--type-idea)', feature: 'var(--type-feature)', competitor: 'var(--type-competitor)' }
+const CARDS = [['customer', 'Office workers', 0, 0], ['problem', 'The lunch queue', 0.5, 0.33], ['idea', 'Home cooks sell lunch', 1, 0.03], ['competitor', 'Stubenkoch', 0, 0.66], ['feature', 'Portion counter', 0.5, 1], ['feature', 'Pickup at 12:10', 1, 0.62]]
+const LINKS = [[0, 1], [1, 2], [2, 5], [1, 4], [3, 1]]
+const SCENES = {
+  canvas: {
+    name: 'A canvas', h: 'fill', dark: true, says: 'opening Lunchpost',
+    shape(w, h) {
+      const cw = Math.min(210, w * 0.36), ch = 74, pad = 20, foot = 36
+      const cards = CARDS.map(([type, title, fx, fy]) => ({ type, title, x: pad + fx * (w - 2 * pad - cw), y: pad + fy * (h - 2 * pad - foot - ch), w: cw, h: ch }))
+      return {
+        w, h, cards,
+        blocks: cards.map((c) => [c.x, c.y, c.w, c.h]),
+        rules: cards.map((c) => [c.x, c.y + c.h, c.w]),
+        lead: h - 30,
+        stars: { nodes: cards.map((c) => ({ x: c.x + c.w / 2, y: c.y + c.h / 2, c: TYPE[c.type] })), edges: LINKS, north: 2, big: true },
+      }
+    },
+    html: (s) => `<svg class="links">${LINKS.map(([a, b]) => `<line x1="${s.cards[a].x + s.cards[a].w / 2}" y1="${s.cards[a].y + s.cards[a].h / 2}" x2="${s.cards[b].x + s.cards[b].w / 2}" y2="${s.cards[b].y + s.cards[b].h / 2}"/>`).join('')}</svg>` + s.cards.map((c) => `<div class="card" style="left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;--t:${TYPE[c.type]}"><u>${c.type}</u><b>${c.title}</b></div>`).join(''),
+  },
+  page: { name: 'A page', h: 'fill', dark: true, says: 'opening workspaces', html: () => '<h3>Workspaces</h3><div class="ws"><div class="pic"></div><div class="meta"><b>Lunchpost</b><span>yesterday · 14 cards</span><span>Jonas changed 3 cards</span><span>2 tasks new for you</span></div></div>' },
+  list: {
+    name: 'A list', h: 252, says: 'loading people',
+    shape(w, h) {
+      const rows = PEOPLE.map(([n, r], i) => ({ y: 54 + 40 * i, name: n.length * 7.3, role: r.length * 7.3 }))
+      // Down the list as a snake: along a row, down at its end, back along the next.
+      const path = [[22, 29]]
+      rows.forEach((r, i) => (i % 2 ? path.push([w - 22, r.y + 20], [29, r.y + 20]) : path.push([29, r.y + 20], [w - 22, r.y + 20])))
+      return {
+        w, h,
+        blocks: [[18, 20, 62, 18], ...rows.flatMap((r) => [[18, r.y + 9, 22, 22], [50, r.y + 14, r.name, 12], [w - 18 - r.role, r.y + 15, r.role, 10]])],
+        rules: rows.map((r) => [18, r.y + 39, w - 36]), lead: 46, saysAt: 22,
+        stars: { nodes: path.map(([x, y]) => ({ x, y })), edges: path.slice(1).map((_, i) => [i, i + 1]), north: 0, path: true },
+      }
+    },
+    html: () => '<p class="title">People</p>' + (end === 'came' ? PEOPLE.map(([n, r, c]) => `<div class="person" style="--c:${c}"><i></i><span>${n}</span><em>${r}</em></div>`).join('') : end === 'none' ? '<p class="note">Nobody else yet. Invite someone with a code from this page.</p>' : '<p class="note warn">The people couldn’t be loaded. Try again.</p>'),
+  },
+  text: {
+    name: 'A text', h: 252, says: 'opening the document',
+    shape(w, h) {
+      const lines = [[52, 1], [74, 1], [96, 0.6], [128, 1], [150, 0.82]].map(([y, share]) => ({ y, w: (w - 36) * share }))
+      const path = [[22, 31]]
+      lines.forEach((l, i) => (i % 2 ? path.push([18 + l.w, l.y + 11], [20, l.y + 11]) : path.push([20, l.y + 11], [18 + l.w, l.y + 11])))
+      return {
+        w, h,
+        blocks: [[18, 20, Math.min(208, w - 60), 18], ...lines.map((l) => [18, l.y + 5, l.w, 12])],
+        rules: lines.map((l) => [18, l.y + 19, l.w]), lead: 46, saysAt: 22,
+        stars: { nodes: path.map(([x, y]) => ({ x, y })), edges: path.slice(1).map((_, i) => [i, i + 1]), north: 0, path: true },
+      }
+    },
+    html: () => '<h4>Interview notes, week 3</h4><p class="txt">Eleven of fourteen office workers eat at their desk at least three days a week, and nine of them said the queue is why.</p><p class="txt">Price came up once. Nobody asked for more choice: they asked to know it would be there at 12:10.</p>',
+  },
+  control: { name: 'A control', h: 252 },
+  mark: { name: 'The mark', h: 252 },
+}
+
+// ── The three worlds. Each: its mark, a page opening, a thing filling in, a control working. ────────────────────────
+const WORLDS = {
+  slab: {
+    name: 'Slab',
+    says: 'The cursor, at the size of whatever is loading. A solid block passes over the thing and turns it inside out; its last pass leaves the real thing behind. Time is told as it is: seconds, counted.',
+    mark: () => '<span class="mk mk-slab"><i></i></span>',
+    pageStart(fx, says) {
+      fx.innerHTML = `<div class="sl-sk"><div class="sl-top"><span>${says}</span><span>north star</span></div><div class="sl-big">0.00</div></div><div class="slab" style="--sw:16%; --far:640%"></div>`
+      seconds($('.sl-big', fx))
+    },
+    pageHide: (under) => (under.style.clipPath = 'inset(0 100% 0 0)'),
+    pageEnd: (fx, under) => WORLDS.slab.print(fx, under, 640, 0.16, 720),
+    start(fx, s, says) {
+      fx.innerHTML = `<div class="sl-sk">${s.blocks.map(([x, y, w, h]) => `<b style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></b>`).join('')}<div class="sl-foot"><span>${says}</span><span><span class="t">0.00</span> s</span></div></div><div class="slab"></div>`
+      seconds($('.t', fx))
+    },
+    end: (fx, content) => WORLDS.slab.print(fx, content, 465, 0.22, 600),
+    // The last pass: the block crosses once more, the real thing appearing behind it and the blocks gone before it.
+    async print(fx, content, far, share, ms) {
+      const slab = $('.slab', fx)
+      slab.style.animation = 'none'
+      const from = -1.1 * share * 100, to = (far / 100) * share * 100, o = { duration: ms, easing: HARD }
+      await Promise.all([
+        play(slab, [{ transform: 'translateX(-110%)' }, { transform: `translateX(${far}%)` }], o),
+        play(content, [{ clipPath: `inset(0 ${100 - from}% 0 0)` }, { clipPath: `inset(0 ${100 - to}% 0 0)` }], o),
+        play($('.sl-sk', fx), [{ clipPath: `inset(0 0 0 ${from}%)` }, { clipPath: `inset(0 0 0 ${to}%)` }], o),
+      ])
+    },
+    inlineStart: (b) => b.classList.add('is-slab'),
+    inlineEnd: (b) => b.classList.remove('is-slab'),
+  },
+
+  horizon: {
+    name: 'Horizon',
+    says: 'One hairline. A point of light travels it while you wait, and whatever arrives rises from a line of its own. Nothing is drawn that will not be there after.',
+    mark: () => '<span class="mk mk-hz"><i></i></span>',
+    pageStart(fx, says) {
+      fx.innerHTML = `<span class="hz-says" style="left:28px; top:calc(58% - 24px)">${says}</span><i class="hz-line" style="left:0; right:0; top:58%"></i><i class="hz-pt" style="top:58%; left:0"></i>`
+      play($('.hz-line', fx), [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 700, easing: OUT })
+      // It knows roughly how far: fast at first, then ever slower, never arriving by itself.
+      this.going = $('.hz-pt', fx).animate([{ left: '0%' }, { left: '86%' }], { duration: Math.max(900, takes * 1.25) / rate, easing: 'cubic-bezier(0.1, 0.7, 0.2, 1)', fill: 'both' })
+    },
+    pageHide: (under) => (under.style.clipPath = 'inset(58% 0 42% 0)'),
+    async pageEnd(fx, under) {
+      const pt = $('.hz-pt', fx), at = getComputedStyle(pt).left
+      this.going.cancel()
+      await play(pt, [{ left: at }, { left: '100%' }], { duration: 220, easing: 'ease-in' })
+      play($('.hz-says', fx), [{ opacity: 1 }, { opacity: 0 }], { duration: 160 })
+      play(pt, [{ opacity: 1 }, { opacity: 0 }], { duration: 200 })
+      play($('.hz-line', fx), [{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-in' })
+      await play(under, [{ clipPath: 'inset(58% 0 42% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 820, easing: OUT })
+    },
+    start(fx, s, says) {
+      fx.innerHTML = `<span class="hz-says" style="top:${(s.saysAt ?? s.lead - 22)}px">${says}</span><i class="hz-line" style="top:${s.lead}px"></i><i class="hz-pt to-fro" style="top:${s.lead}px"></i>` + s.rules.map(([x, y, w]) => `<i class="hz-rule" style="left:${x}px; top:${y}px; width:${w}px"></i>`).join('')
+      play($('.hz-line', fx), [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 520, easing: OUT })
+      $$('.hz-rule', fx).forEach((r, i) => play(r, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 620, delay: 140 + i * 90, easing: OUT }))
+    },
+    async end(fx, content) {
+      play(fx, [{ opacity: 1 }, { opacity: 0 }], { duration: 480, easing: 'ease-out' })
+      const kids = [...content.children].filter((k) => !k.matches('.links')), links = $('.links', content)
+      if (links) play(links, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 300 })
+      await Promise.all(kids.map((k, i) => play(k, [{ clipPath: 'inset(100% 0 0 0)', transform: 'translateY(12px)' }, { clipPath: 'inset(-4px 0 -4px 0)', transform: 'none' }], { duration: 660, delay: i * 66, easing: OUT })))
+    },
+    inlineStart: (b) => b.classList.add('is-hz'),
+    inlineEnd: (b) => b.classList.remove('is-hz'),
+  },
+
+  constellation: {
+    name: 'Constellation',
+    says: 'What is coming shows first as stars where its parts will be, joined by lines: the wait draws the thing’s outline, then each star opens into its part. On a canvas the stars are the cards, in their colours, and the lines their links.',
+    mark: () => '<span class="mk mk-cs"><svg viewBox="0 0 26 24"><line x1="11.5" y1="10.4" x2="21" y2="5" pathLength="1"/><line x1="11.5" y1="13.6" x2="22" y2="19.5" pathLength="1"/><path class="ns" d="M9 4.5C9.5 9.4 11.6 11.5 16.5 12 11.6 12.5 9.5 14.6 9 19.5 8.5 14.6 6.4 12.5 1.500 12 6.4 11.5 8.5 9.400 9 4.5Z"/><circle cx="21" cy="5" r="1.7"/><circle cx="22" cy="19.5" r="1.4"/></svg></span>',
+    // Stars joined one edge after another, each edge drawn from a star already lit; `north` is the one with the flare.
+    draw(fx, { nodes, edges, north = 0, path, big }, says, far = 0) {
+      const w = fx.clientWidth, h = fx.clientHeight
+      const s = svg('svg', { class: 'cs', viewBox: `0 0 ${w} ${h}` })
+      let seed = 7
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+      for (let i = 0; i < far; i++) s.append(svg('circle', { class: 'far', cx: rnd() * w, cy: rnd() * h, r: 0.5 + rnd() * 0.7, opacity: 0.25 + rnd() * 0.5 }))
+      const lit = new Set([path ? 0 : edges[0][0]])
+      const order = edges.map(([a, b]) => (lit.has(a) ? (lit.add(b), [a, b]) : (lit.add(a), [b, a])))
+      const lines = order.map(([a, b]) => svg('line', { class: 'e', x1: nodes[a].x, y1: nodes[a].y, x2: nodes[b].x, y2: nodes[b].y, pathLength: 1 }))
+      const N = nodes[north]
+      const fl = big ? 18 : 11
+      const flare = svg('path', { class: 'flare', d: `M${N.x - fl} ${N.y}H${N.x + fl}M${N.x} ${N.y - fl}V${N.y + fl}` })
+      const dots = nodes.map((n, i) => { const c = svg('circle', { class: 'n', cx: n.x, cy: n.y, r: big ? (i === north ? 5 : 4) : i === north ? 3.2 : 2.3 }); c.style.setProperty('--c', n.c || (i === north ? 'var(--accent-cyan)' : 'var(--fg-strong)')); c.style.opacity = 0; return c })
+      if (N.c) flare.style.setProperty('--c', N.c)
+      flare.style.visibility = 'hidden'
+      s.append(...lines, flare, ...dots)
+      fx.replaceChildren(s)
+      const first = order[0][0]
+      if (says) fx.insertAdjacentHTML('beforeend', `<span class="cs-says" style="left:${path ? nodes[0].x + 16 : 18}px; top:${path ? nodes[0].y - 6 : h - 24}px">${says}</span>`)
+      const token = (this.token = {})
+      const light = (i) => { dots[i].style.opacity = 1; if (i === north) flare.style.visibility = ''; return play(dots[i], [{ transform: 'scale(0)' }, { transform: 'scale(2)', offset: 0.5 }, { transform: 'scale(1)' }], { duration: 380, easing: OUT }).then(() => dots[i].isConnected && dots[i].classList.add('lit')) }
+      ;(async () => {
+        light(first)
+        await sleep(240)
+        for (let i = 0; i < lines.length; i++) {
+          if (this.token !== token || !s.isConnected) return
+          await play(lines[i], [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: path ? 200 : 300, easing: 'cubic-bezier(0.5, 0, 0.2, 1)' })
+          light(order[i][1])
+        }
+        if (path && this.token === token && s.isConnected) s.insertBefore(svg('polyline', { class: 'pulse', points: nodes.map((n) => `${n.x},${n.y}`).join(' '), pathLength: 1 }), flare)
+      })()
+    },
+    pageStart(fx, says) {
+      const page = fx.parentElement, at = page.getBoundingClientRect()
+      const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left - at.left, t: r.top - at.top, r: r.right - at.left, b: r.bottom - at.top } }
+      const h = box($('h3', page)), c = box($('.ws', page)), m = box($('.ws .meta', page)), y = h.b - 8
+      // The page's own outline: the title's line, then round the card and up its fold.
+      const pts = [[h.l, y], [h.r, y], [c.r, c.t], [c.r, c.b], [m.l, c.b], [m.l, c.t], [c.l, c.t], [c.l, c.b], [m.l, c.b]]
+      this.eye = pts[0]
+      this.draw(fx, { nodes: pts.map(([x, yy]) => ({ x, y: yy })), edges: pts.slice(1).map((_, i) => [i, i + 1]), path: true }, null, 60)
+      fx.insertAdjacentHTML('beforeend', `<span class="cs-says" style="left:${h.l}px; top:${y - 34}px">${says}</span>`)
+    },
+    pageHide: (under) => (under.style.clipPath = 'circle(0px at 0 0)'),
+    async pageEnd(fx, under) {
+      this.token = null
+      const [x, y] = this.eye
+      play(fx, [{ opacity: 1 }, { opacity: 0 }], { duration: 520, delay: 120, easing: 'ease-out' })
+      await play(under, [{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(150% at ${x}px ${y}px)` }], { duration: 900, easing: 'cubic-bezier(0.3, 0, 0.1, 1)' })
+    },
+    start(fx, s, says) { this.draw(fx, s.stars, says) },
+    async end(fx, content, s) {
+      this.token = null
+      const all = []
+      if (s.cards) {
+        // Each star opens into its card, in the order the stars were joined; the lines stay: they were the links.
+        const order = [...new Set(LINKS.flat())]
+        play($('.links', content), [{ opacity: 0 }, { opacity: 1 }], { duration: 300 })
+        play(fx, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 260, easing: 'ease-out' })
+        $$('.card', content).forEach((c, i) => all.push(play(c, [{ clipPath: 'circle(0% at 50% 50%)', transform: 'scale(0.82)' }, { clipPath: 'circle(120% at 50% 50%)', transform: 'none' }], { duration: 620, delay: order.indexOf(i) * 80, easing: OUT })))
+        return Promise.all(all)
+      }
+      play(fx, [{ opacity: 1 }, { opacity: 0 }], { duration: 360, easing: 'ease-out' })
+      ;[...content.children].forEach((k, i) => {
+        const d = i * 70, face = $('i', k), role = $('em', k), name = $('span', k)
+        if (face) all.push(play(face, [{ transform: 'scale(0.14)', opacity: 0.4 }, { transform: 'scale(1.12)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 520, delay: d, easing: OUT }))
+        if (role) all.push(play(role, [{ opacity: 0, transform: 'translateX(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: d + 120, easing: OUT }))
+        all.push(play(name || k, [{ clipPath: 'inset(-4px 100% -4px 0)' }, { clipPath: 'inset(-4px -2% -4px 0)' }], { duration: 560, delay: d + (face ? 60 : 0), easing: OUT }))
+      })
+      return Promise.all(all)
+    },
+    inlineStart: (b) => b.insertAdjacentHTML('afterbegin', WORLDS.constellation.mark()),
+    inlineEnd: (b) => $('.mk', b)?.remove(),
+  },
+}
+
+// ── One world playing the scene, once. `alive` goes false when something else was asked for meanwhile. ──────────────
+async function runScene(col, alive) {
+  const w = WORLDS[col.world], sc = SCENES[scene], { stage, content, fx } = col
+  for (const a of stage.getAnimations({ subtree: true })) a.cancel()
+  content.style.clipPath = ''; fx.style.opacity = ''; fx.innerHTML = ''
+  content.className = 'content' + (scene === 'page' ? ' under' : '')
+  if (scene === 'mark') {
+    const m = w.mark()
+    content.innerHTML = `<div class="marks"><div>${[16, 28, 56, 104].map((s) => `<span style="font-size:${s}px">${m}</span>`).join('')}</div><div class="inv"><span class="line">${m}opening the document</span><span style="font-size:44px">${m}</span></div></div>`
+    return
+  }
+  if (scene === 'control') {
+    if (!$('.controls', content)) content.innerHTML = '<div class="controls"><div class="rowb"><button class="btn primary">create workspace</button><button class="btn">show more</button></div><div class="rowb"><button class="btn danger">delete</button><button class="btn">import .zip</button></div><div class="field"><span class="sign">&gt;</span>paste an invite code, then Enter</div></div>'
+    const btns = $$('.btn', content), sign = $('.sign', content)
+    for (const b of btns) { w.inlineEnd(b); b.classList.remove('is-slab', 'is-hz'); b.style.minWidth = b.offsetWidth + 'px'; b.disabled = true }
+    sign.textContent = '>'
+    const shown = await wait(sleep(takes), () => { if (!alive()) return; btns.forEach((b) => w.inlineStart(b)); sign.innerHTML = w.mark() })
+    if (!alive()) return
+    if (shown) { btns.forEach((b) => w.inlineEnd(b)); sign.textContent = '>' }
+    btns.forEach((b) => (b.disabled = false))
+    return
+  }
+  if (scene === 'page') {
+    content.innerHTML = sc.html()
+    w.pageHide(content)
+    w.pageStart(fx, sc.says)
+    await sleep(Math.max(900, takes))
+    if (!alive()) return
+    await w.pageEnd(fx, content)
+    if (alive()) { fx.innerHTML = ''; fx.style.opacity = '' }
+    return
+  }
+  const shape = sc.shape(stage.clientWidth, stage.clientHeight)
+  content.innerHTML = ''
+  const shown = await wait(sleep(takes), () => alive() && w.start(fx, shape, sc.says))
+  if (!alive()) return
+  content.innerHTML = sc.html(shape)
+  if (shown) await w.end(fx, content, shape)
+  else await play(content, [{ opacity: 0 }, { opacity: 1 }], { duration: 160 })
+  if (alive()) { fx.innerHTML = ''; fx.style.opacity = '' }
+}
+// All three at the same moment, again and again: wait, arrive, rest.
+async function loop() {
+  const my = ++gen, alive = () => my === gen
+  const sc = SCENES[scene]
+  // A canvas and a page take the height of the window; the smaller things keep their own.
+  const fill = Math.min(640, Math.max(340, innerHeight - (cols.find((c) => c.el.offsetParent)?.stage.getBoundingClientRect().top ?? 0) - scrollY - 40))
+  for (const c of cols) { c.stage.style.setProperty('--h', (sc.h === 'fill' ? fill : sc.h) + 'px'); c.stage.classList.toggle('dark', !!sc.dark); c.content.innerHTML = '' }
+  $('#endsBox').hidden = scene !== 'list'
+  while (alive()) {
+    await Promise.all(cols.map((c) => runScene(c, alive)))
+    if (!alive() || scene === 'mark') return
+    await sleep(1700)
+  }
+}
+
+// ── The page around them. ───────────────────────────────────────────────────────────────────────────────────────────
+const tabs = (el, on) => el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; for (const o of $$('button', el)) o.setAttribute('aria-pressed', o === b); on(b.dataset.v) })
+const colsEl = $('#cols')
+const cols = Object.entries(WORLDS).map(([k, w]) => {
+  colsEl.insertAdjacentHTML('beforeend', `<section class="col" data-world="${k}"><button class="head"><b>${w.name}<i>alone</i></b><span>${w.says}</span></button><div class="stage"><div class="content"></div><div class="fx"></div></div></section>`)
+  const el = colsEl.lastElementChild
+  return { world: k, el, stage: $('.stage', el), content: $('.content', el), fx: $('.fx', el) }
+})
+colsEl.addEventListener('click', (e) => {
+  const head = e.target.closest('.head')
+  if (!head) return
+  const col = head.parentElement, solo = colsEl.dataset.solo === col.dataset.world
+  for (const c of $$('.col', colsEl)) { c.toggleAttribute('data-on', !solo && c === col); $('.head i', c).textContent = !solo && c === col ? 'all three' : 'alone' }
+  solo ? delete colsEl.dataset.solo : (colsEl.dataset.solo = col.dataset.world)
+  loop()
+})
+for (const [k, s] of Object.entries(SCENES)) $('#scenes').insertAdjacentHTML('beforeend', `<button data-v="${k}" aria-pressed="${k === scene}">${s.name}</button>`)
+tabs($('#scenes'), (v) => { scene = v; loop() })
+for (const [ms, name] of [[150, 'no time'], [600, '0.6 s'], [1600, '1.6 s'], [5000, '5 s']]) $('#takes').insertAdjacentHTML('beforeend', `<button data-v="${ms}" aria-pressed="${ms === takes}">${name}</button>`)
+tabs($('#takes'), (v) => { takes = +v; loop() })
+tabs($('#rate'), (v) => { rate = +v; document.documentElement.style.setProperty('--rate', v); loop() })
+tabs($('#ends'), (v) => { end = v; loop() })
+tabs($('#theme'), (v) => { document.documentElement.dataset.theme = v })
+let resized = 0
+addEventListener('resize', () => { clearTimeout(resized); resized = setTimeout(loop, 250) })
+await document.fonts.ready
+loop()
+</script>
+</body>
+</html>

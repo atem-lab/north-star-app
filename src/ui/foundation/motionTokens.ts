@@ -17,6 +17,9 @@ export const DUR = {
   glide: 420,
   slow: 600,
   blink: 1000,
+  // The light of work (D-453): once round a thing, and closing into a ring when the work ends.
+  workTurn: 2600,
+  workClose: 420,
   // A component breaking cell by cell on its way out: 0.6 of its build-up (Appear's exit).
   exit: 192,
   // A piece's console appearing and leaving, cell by cell (D-264).

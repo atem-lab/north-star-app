@@ -6,7 +6,7 @@ export default example({
   place: 'feedback/loading',
   also: ['motion/loops'],
   file: 'src/ui/primitives/Spinner.tsx',
-  note: 'the one spinner (D-326): ▖ ▘ ▝ ▗ a step every DUR.snap, still under reduced motion; the caller’s class colours it',
+  note: 'the one sign of work in a line (D-326, D-453): the cursor filled with the four accents, flowing; in colour and still under reduced motion; the caller’s class sizes it',
   states: {
     alone: () => <Spinner />,
     'in a line': () => (

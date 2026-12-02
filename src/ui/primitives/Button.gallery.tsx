@@ -36,6 +36,10 @@ export default example({
         ['pressed, its own colour', <Button pressed style={{ '--button-on': 'var(--accent-green)' } as CSSProperties} onClick={none}>done</Button>],
         ['disabled', <Button disabled onClick={none}>edit</Button>],
         ['primary disabled', <Button tone="primary" disabled onClick={none}>make matrix</Button>],
+        ['primary, at work (its word stays)', <Button tone="primary" working onClick={none}>save</Button>],
+        ['at work, any tone', <Button working onClick={none}>check</Button>],
+        ['it went well', <Button tone="primary" ended="well" onClick={none}>saved</Button>],
+        ['it did not', <Button tone="primary" ended="ill" onClick={none}>not saved</Button>],
       ]),
     icons: () =>
       row([

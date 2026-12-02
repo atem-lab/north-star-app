@@ -220,8 +220,8 @@ export function KeyForm({ busy, onSave, onCancel, label = "the workspace's OpenA
             cancel
           </Button>
         )}
-        <Button tone="main" type="submit" disabled={!draft.trim() || busy}>
-          {busy ? 'checking' : 'save'}
+        <Button tone="main" type="submit" disabled={!draft.trim()} working={busy}>
+          save
         </Button>
       </ButtonGroup>
     </form>
