@@ -53,6 +53,7 @@ import { SKILLS } from '../skills'
 import { Checkbox } from '../../ui/primitives/Checkbox'
 import { Button } from '../../ui/primitives/Button'
 import { ButtonGroup } from '../../ui/primitives/ButtonGroup'
+import { Loading } from '../../ui/primitives/Loading'
 import { Spinner } from '../../ui/primitives/Spinner'
 import { PromptField } from '../../ui/primitives/PromptField'
 import { Num, Rule } from '../../ui/primitives/Rule'
@@ -407,7 +408,7 @@ function Box() {
             running={running}
             data={{ 'data-agent-input': true }}
             value={text}
-            placeholder={running ? 'working…' : pending ? 'changes are waiting: open the chat' : entries ? 'go on with the chat…' : `ask the AI about ${ask}… (/ for skills)`}
+            placeholder={running ? 'at work' : pending ? 'changes are waiting: open the chat' : entries ? 'go on with the chat…' : `ask the AI about ${ask}… (/ for skills)`}
             label="Ask the agent"
             onFocus={(e) => {
               remember(e.relatedTarget)
@@ -486,6 +487,7 @@ function Column() {
       portal={false}
       escape={false}
       behind={useBehind('agent')}
+      working={running}
       width="var(--agent-col-w)"
       className={styles.column}
       label="The agent"
@@ -905,9 +907,7 @@ function AgentAnswer({ entry }: { entry: Extract<Entry, { kind: 'agent' }> }) {
         </ol>
       )}
       {entry.running && !entry.live && !entry.steps.some((s) => s.running) && (
-        <p className={styles.thinking}>
-          <Spinner className={styles.spinner} /> thinking…
-        </p>
+        <Loading label="thinking" className={styles.thinking} />
       )}
       {(entry.text || entry.live) && (
         <div className={styles.answerText}>

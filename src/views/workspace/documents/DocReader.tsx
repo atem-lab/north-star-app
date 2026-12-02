@@ -129,7 +129,7 @@ export function DocReaderView({ d, body, loading, failed, me, onClose, onDownloa
   )
   if (docked)
     return (
-      <EdgeColumn label={d.title} onClose={onClose} offset="var(--ai-w, 0px)" width="var(--doc-beside-w)" className={styles.beside} data-doc-beside>
+      <EdgeColumn label={d.title} onClose={onClose} offset="var(--ai-w, 0px)" width="var(--doc-beside-w)" className={styles.beside} working={loading && !body} data-doc-beside>
         <PanelHead className={styles.besideHead} kind={draft ? "the agent's draft" : 'document'} tone={draft ? 'var(--accent-cyan)' : undefined} onClose={onClose} />
         {page}
         {foot}

@@ -587,7 +587,7 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
               if (e.key === 'Escape') closeThread()
             }}
           >
-            <Button icon type="submit" tone="primary" className={styles.send} disabled={!text.trim() || busy} aria-label="send" title="send (↵)">
+            <Button icon type="submit" tone="primary" className={styles.send} disabled={!text.trim()} working={busy} aria-label="send" title="send (↵)">
               <SendIcon />
             </Button>
           </PromptField>

@@ -69,6 +69,9 @@ RULES.code = [
   // loop is the kit's, so src/backdrop has none of its own.
   ['rafLoop', /requestAnimationFrame\(\s*[A-Za-z_$][\w$.]*\s*\)/g, /^src\/ui\/foundation\//],
   ['storage', /\b(?:local|session)Storage\./g, /^src\/state\/local\.ts$/],
+  // D-453: "loading…", "saving…" written where something waits. Waiting is shown by the kit (Soft, Loading, Light,
+  // `<Button working>`), which is its home.
+  ['waitWord', /\b(?:loading|saving|sending|checking|deleting|importing|exporting|uploading|packing|thinking)\b[^'"`<{}\n]*(?:…|\.\.\.)/gi, /^src\/ui\//],
   ['rawCut', /\.slice\(0,\s*\d{2,}\)|\.length\s*(?:>=?|<=?)\s*\d{2,}/g, /^src\/model\/limits\.ts$/, /^src\/(?:model|ops|data)\//],
   // The raw element's homes are the primitives that are it.
   ['kitRaw', /<(?:button|input|textarea)\b/g, /^src\/ui\/primitives\/(?:Button|ToolButton|Checkbox|Chip|Field|Tabs|Slider)\.tsx$/, /^src\/ui\//],
@@ -80,6 +83,7 @@ RULES.code = [
 const HINT = {
   windowKeys: 'a key or pointer listener on the window: use ui/foundation (useEscapeLayer, useDismiss, pressDrag, dragPointer, panPointer, keysTaken)',
   rafLoop: "a frame loop by hand: use ui/foundation/motion.ts' tween()",
+  waitWord: 'a waiting word written by hand ("loading…"): show it with the kit (docs/specs/waiting.md): Soft for what isn\'t there yet, Loading for a line, <Button working>, Light',
   storage: 'local or session storage by hand: use state/local.ts (readLocal, readLocalJson, keepLocal, readSession, keepSession)',
   rawCut: 'a cut at a typed number: name it in model/limits.ts and import it',
   kitRaw: 'a raw element inside the kit: build the pattern from the primitives (Button, Field, Checkbox…)',

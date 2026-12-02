@@ -77,11 +77,16 @@ ending is its ring at once, the cursor is in colour and still.
   the backoffice's board (`Soft`); the editor and the shared text (`Loading`, the cursor and a word); uploads and the
   export (the foot); the agent's key (check: a ring either way; save: red when refused) and the workspace's key.
   `focus` is written and not yet used anywhere: each place it goes needs its own look at what wraps the content.
-- **Still to do**: the light round a panel while its content loads and round the agent while it works; a sent
-  message shown at once with the light on it; a late value's stand-in on the workspaces page's rows (`SoftValue`);
-  importing a workspace and deleting one at the foot; the ring on the rest of the buttons that ask a server.
-- **W3, the check**: `check:kit` refuses a hand-written waiting word ("loading…", "saving…") outside `src/ui`. The
-  ones found by hand are gone; the check is what keeps them out.
+- **Also built 2026-12-03**: a column at work has the light round it (`<EdgeColumn working>`: the agent while it
+  works, a document beside the list while its text is on its way); a thread's send button works instead of going
+  faint; importing a workspace and deleting one are said at the foot of the workspaces page; the agent's "thinking"
+  is the kit's `Loading` line.
+- **The check**: `check:kit` refuses a waiting word written by hand ("loading…", "saving…", rule `waitWord`) outside
+  `src/ui`; there are none left, so its baseline is empty.
+- **Looked at and left**: a sent message already shows at once (Firestore draws a write before the server has it),
+  so there is nothing to wait for but the button. The workspaces page's rows have no room to stand a value in: "since
+  you left" and "new tasks" are there only when there is something to say, which isn't known before it comes.
+- **Still to do**: the ring on the rest of the buttons that ask a server; `focus` used where content arrives.
 - **What needs more than a look**: an upload's progress (today's call reports none), a delete's count (the cascade
   knows how many things there are and tells nobody), the light's speed along a long thin edge (a conic stroke goes
   faster along the long sides).

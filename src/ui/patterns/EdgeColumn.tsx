@@ -20,6 +20,7 @@ import { usePresence } from 'motion/react'
 import { DUR } from '../foundation/motionTokens'
 import { isReducedMotion } from '../../state/motion'
 import { useSheetColumn } from '../foundation/sheet'
+import { Light } from '../primitives/Light'
 import styles from './EdgeColumn.module.css'
 
 type Props = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
@@ -37,11 +38,13 @@ type Props = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
   elRef?: RefObject<HTMLElement | null>
   // Behind another column in the same place (the right side's tabs, D-435): there, not shown, no press, no keys.
   behind?: boolean
+  // What it holds is on its way, or it is doing something long (the agent): the light of work round it (D-453).
+  working?: boolean
   children: ReactNode
   'data-learn'?: string
 }
 
-export function EdgeColumn({ side = 'right', offset = '0px', width, label, onClose, escape = true, portal = true, elRef, behind, className, style, children, ...rest }: Props) {
+export function EdgeColumn({ side = 'right', offset = '0px', width, label, onClose, escape = true, portal = true, elRef, behind, working, className, style, children, ...rest }: Props) {
   const own = useRef<HTMLElement>(null)
   const root = elRef ?? own
   useEscapeLayer(() => onClose?.(), { on: escape && !!onClose && !behind, root })
@@ -70,6 +73,7 @@ export function EdgeColumn({ side = 'right', offset = '0px', width, label, onClo
       style={{ [side]: offset, '--column-off': offset, ...(width !== undefined ? { '--column-w': typeof width === 'number' ? `${width}px` : width } : {}), ...style } as CSSProperties}
     >
       {children}
+      <Light state={working ? 'work' : 'off'} />
     </aside>
   )
   return portal ? createPortal(column, document.body) : column

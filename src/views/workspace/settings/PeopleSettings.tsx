@@ -153,7 +153,7 @@ function Members({ n, wid, workspace, run }: { n: number; wid: string; workspace
   return (
     <Section n={n} label="members" count={total} note="An owner manages people and the invite code and can delete the workspace; there is always at least one. An editor changes everything on the canvas. A viewer reads everything and keeps their own documents.">
       {members.isLoading ? (
-        <Loading label="loading people…" />
+        <Loading label="the people" />
       ) : members.error ? (
         <Note tone="error">! Couldn&apos;t load the people list.</Note>
       ) : (

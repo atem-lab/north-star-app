@@ -41,6 +41,8 @@ import { Label } from '../../ui/primitives/Label'
 import { PromptField } from '../../ui/primitives/PromptField'
 import { Num, numText, Rule } from '../../ui/primitives/Rule'
 import { Hud } from '../../ui/patterns/Hud'
+import { Toast } from '../../ui/patterns/Toast'
+import { useWork } from '../../state/work'
 import { HazardConfirm } from '../../ui/patterns/HazardConfirm'
 import type { PromptEntry } from '../../ui/foundation/promptModel'
 import { ContextMenu } from '../../ui/patterns/ContextMenu'
@@ -52,7 +54,7 @@ import { PieceCard } from '../../ui/patterns/PieceCard'
 import { WorkspacePicture } from './WorkspacePicture'
 import styles from './Workspaces.module.css'
 import { keysTaken } from '../../ui/foundation/focus'
-import { codeText, people, plural, authorName } from '../../model/words'
+import { codeText, people, plural, authorName, cut } from '../../model/words'
 import { loadOptional } from '../../app/chunks'
 
 // The onboarding's coach (D-315), loaded apart from this page (it's shared with the workspace's chunk).
@@ -155,16 +157,21 @@ export function Workspaces({ user }: { user: AuthUser }) {
   const importFile = async (f: File | undefined) => {
     if (!f) return
     setBusy(true)
-    setNote({ text: `importing ${f.name}…` })
+    setNote(null)
+    // Said at the foot (D-453): it can take a while, and the page stays usable meanwhile.
+    const { start, end } = useWork.getState()
+    const job = start(`Importing ${cut(f.name, 28)}`)
     try {
       // Reading a file and writing a workspace from it: fetched when someone imports one (D-451).
       const [{ importWorkspace }, { readBundle }] = await Promise.all([import('../../data/importWorkspace'), import('../../io/bundle')])
       const result = await importWorkspace(await readBundle(f), user.id, authorName(user))
       learn('ws-made')
+      end(job, 'well', `${cut(f.name, 28)} is imported`)
       if (!result.skipped) return go(result.workspaceId)
       const n = result.skipped
       setNote({ text: `Imported. ${n} ${n === 1 ? 'thing was' : 'things were'} left out: broken, or pointing at something not in the file.`, tone: 'ok', open: result.workspaceId })
     } catch (e) {
+      end(job, 'ill', `${cut(f.name, 28)} wasn't imported`, (e as Error).message)
       setNote({ text: (e as Error).message, tone: 'warn' })
     } finally {
       setBusy(false)
@@ -358,11 +365,19 @@ export function Workspaces({ user }: { user: AuthUser }) {
           onConfirm={() => {
             const { w, kind } = ask
             setAsk(null)
-            ;(kind === 'delete' ? deleteWorkspace(w.id, w.inviteCode, user.id) : leaveWorkspace(w.id, user.id)).catch((e: Error) => setNote({ text: e.message, tone: 'warn' }))
+            if (kind !== 'delete') return void leaveWorkspace(w.id, user.id).catch((e: Error) => setNote({ text: e.message, tone: 'warn' }))
+            // Deleting reads and removes everything in it: said at the foot while it goes (D-453).
+            const { start, end } = useWork.getState()
+            const job = start(`Deleting ${w.name}`)
+            deleteWorkspace(w.id, w.inviteCode, user.id).then(
+              () => end(job, 'well', `${w.name} is deleted`),
+              (e: Error) => end(job, 'ill', `${w.name} wasn't deleted`, e.message),
+            )
           }}
         />
       )}
 
+      <Toast />
       <Suspense fallback={null}>
         <Coach />
         <Listed loading={workspaces.isLoading} empty={workspaces.data.length === 0} />
