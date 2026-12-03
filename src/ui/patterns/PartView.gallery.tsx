@@ -1,7 +1,17 @@
-import { useState, type CSSProperties } from 'react'
-import { example } from '../../gallery/example'
-import { allParts, part, type Part } from '../../state/part'
+import { useState, type CSSProperties, type ReactNode } from 'react'
+import { example, type GalleryCtx } from '../../gallery/example'
+import { PAZAR } from '../../gallery/canvas'
+import { none } from '../../gallery/samples'
+import { DOC_TEXTS } from '../../demo/fixtures/o12'
+import { Crash } from '../../app/Crash'
+import { backofficePage, workspacePage, workspacesPage } from '../../app/app.parts'
+import { allParts, holdPart, part, type Part } from '../../state/part'
+import { useWork, type Job } from '../../state/work'
+import { DocReaderView } from '../../views/workspace/documents/DocReader'
+import { Curtain } from './Curtain'
 import { PartFailed, PartView, PartWait } from './PartView'
+import { SettingsButton } from './Settings'
+import { Toast } from './Toast'
 
 // Every parts file, so every part of the app is declared here (they hold only what to fetch, and fetch nothing).
 import.meta.glob('/src/**/*.parts.ts', { eager: true })
@@ -26,6 +36,65 @@ function Shown({ make, focus }: { make: () => Part<typeof text>; focus?: boolean
     </div>
   )
 }
+
+// ---- The real places, with their part held back (state/part.ts `holdPart`, dev only): what a person sees while the
+// code comes, and when its fetch fails.
+function Held({ name, how, children }: { name: string; how: 'waiting' | 'failed'; children: ReactNode }) {
+  // Before anything under it asks for the part.
+  useState(() => holdPart(name, how))
+  return <>{children}</>
+}
+
+// Settings, opened on the agent's page.
+const openAgentPage = async (c: GalleryCtx) => {
+  c.click('[aria-label^="Account"]')
+  await c.wait(60)
+  ;[...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] nav button')].find((x) => x.textContent?.trim() === 'the agent')?.click()
+}
+const settings = (how: 'waiting' | 'failed') => ({
+  render: () => (
+    <Held name="settings: the agent" how={how}>
+      <SettingsButton />
+    </Held>
+  ),
+  setup: openAgentPage,
+})
+
+// A document being written: the editor is the part.
+const [, interviews] = PAZAR.documents
+const writing = (how: 'waiting' | 'failed') => () => (
+  <Held name="document editor" how={how}>
+    <DocReaderView d={interviews} body={{ text: DOC_TEXTS[interviews.title] }} me="demo" editing onClose={none} onDownload={none} onPlace={none} onEdit={none} onSave={none} />
+  </Held>
+)
+
+// A page whose code is coming: the app's own curtain, held by the page's part.
+const page = (of: Part<unknown>) => ({
+  size: 'full' as const,
+  render: () => (
+    <Held name={of.name} how="waiting">
+      <Curtain />
+      <PartView of={of}>{() => null}</PartView>
+    </Held>
+  ),
+})
+
+// A page whose code could not be fetched after the one reload: the app's error screen, as a tab left open across a
+// deploy gets it.
+function Throws(): never {
+  throw new Error('Failed to fetch dynamically imported module (the gallery’s own, to show this screen)')
+}
+const pageFailed = {
+  size: 'full' as const,
+  render: () => (
+    <Crash at="/gallery">
+      <Throws />
+    </Crash>
+  ),
+}
+
+// Code asked for in a handler shows in its caller's own place: the line at the foot.
+const foot = (jobs: Omit<Job, 'id'>[]) => ({ size: 'full' as const, render: () => <Toast />, setup: (_c: GalleryCtx) => useWork.setState({ jobs: jobs.map((j, i) => ({ ...j, id: i + 1 })) }) })
 
 // ---- Every part of the app: when it comes, what stands there meanwhile, what a failed fetch shows.
 const MOMENT = { after: 'right after the first screen', workspace: 'when a workspace opens', opened: 'when opened' } as const
@@ -78,11 +147,21 @@ export default example({
   name: 'PartView',
   place: 'feedback/loading',
   file: 'src/ui/patterns/PartView.tsx',
-  note: 'code that comes later, drawn (D-458): what stands there while it comes and what a failed fetch shows are the part’s own, declared with it (*.parts.ts); “every part” lists them all, so a new part shows up here by itself',
+  note: 'code that comes later (D-458): each place of the app that waits for code, as a person sees it while the code comes and when its fetch fails. The real components, their part held back (dev only). The onboarding’s code shows nothing while it comes: the page is simply there without it',
   states: {
-    'every part': { render: () => <EveryPart />, size: 'full', note: 'every part of the app (state/part.ts): when its code comes, what a person sees meanwhile, and when the fetch fails. Drawn live where the part draws it itself; in words where the curtain, the page or the caller shows it' },
-    waiting: () => <Shown make={() => never} />,
-    'comes into focus': () => <Shown make={comes} focus />,
-    failed: () => <Shown make={fails} />,
+    'a page: its code coming': { ...page(workspacePage as Part<unknown>), note: 'opening a workspace before its code is here: the curtain, its line bottom right' },
+    'the workspaces page: its code coming': page(workspacesPage as Part<unknown>),
+    'the backoffice: its code coming': page(backofficePage as Part<unknown>),
+    'a page: its code could not be fetched': { ...pageFailed, note: 'after the one reload onto the new version did not help' },
+    'settings, the agent’s page: coming': settings('waiting'),
+    'settings, the agent’s page: failed': settings('failed'),
+    'writing a document: the editor coming': writing('waiting'),
+    'writing a document: the editor failed': writing('failed'),
+    'importing a workspace: its code coming': { ...foot([{ says: 'Importing lunchpost.zip' }]), note: 'the importer’s code comes on the click; the line at the foot is there from the click on' },
+    'importing a workspace: failed': foot([{ says: 'lunchpost.zip wasn’t imported', ended: 'ill', why: 'Failed to fetch dynamically imported module' }]),
+    'the bare part: waiting': () => <Shown make={() => never} />,
+    'the bare part: comes into focus': () => <Shown make={comes} focus />,
+    'the bare part: failed': () => <Shown make={fails} />,
+    'every part, in words': { render: () => <EveryPart />, size: 'full', note: 'every part of the app from the parts files themselves (a new one shows up here by itself): when its code comes, what stands there meanwhile, and when the fetch fails' },
   },
 })

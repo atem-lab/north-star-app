@@ -48,10 +48,20 @@ const PARTS: Part<unknown>[] = []
 export const allParts = (): readonly Part<unknown>[] => PARTS
 if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as { __parts: Part<unknown>[] }).__parts = PARTS
 
+// Dev only, for the gallery: a part kept from coming (`waiting`) or made to fail (`failed`), so what a person sees
+// meanwhile can be looked at in its real place. Never in the app's build.
+const HELD = import.meta.env.DEV ? new Map<string, 'waiting' | 'failed'>() : null
+export function holdPart(name: string, how: 'waiting' | 'failed' | null) {
+  if (how) HELD?.set(name, how)
+  else HELD?.delete(name)
+}
+
 export function part<M>(name: string, moment: Moment, fetch: () => Promise<M>, shows: Shows): Part<M> {
   let here: M | null = null
   let asking: Promise<M> | null = null
   const ask = () => {
+    const held = HELD?.get(name)
+    if (held) return held === 'waiting' ? new Promise<M>(() => {}) : Promise.reject<M>(new Error(`${name}: held back as failed (dev)`))
     if (asking) return asking
     const came = loadBegan('part', name)
     return (asking = fetch().then(
@@ -68,7 +78,7 @@ export function part<M>(name: string, moment: Moment, fetch: () => Promise<M>, s
     moment,
     shows,
     load: () => ask().catch(reloadOnce),
-    now: () => here,
+    now: () => (HELD?.has(name) ? null : here),
     ahead: () => void ask().catch(() => {}),
   }
   PARTS.push(p as Part<unknown>)
