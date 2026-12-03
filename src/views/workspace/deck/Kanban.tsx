@@ -77,6 +77,7 @@ import { keysTaken } from '../../../ui/foundation/focus'
 import { CheckIcon, CloseIcon, LimitIcon, NextIcon, PrevIcon } from '../../../ui/primitives/hudIcons'
 import { plural } from '../../../model/words'
 import { PieceLayer } from '../canvas/PieceLayer'
+import { focusNow } from '../../../state/address'
 
 // Its parts in its own px: model/world.ts (D-325).
 export const K = DECK_PX
@@ -135,7 +136,7 @@ export function taskBox(piece: WithId<Piece>, tasks: Task[], id: string): Bounds
 // kanban is live (`pending`); already there, picked at once and brought into view. In the focus of a timeline showing it
 // (D-298), it stays there: the task picked on the timeline, the view moved to it if it's off the screen.
 export function goToTask(piece: WithId<Piece>, tasks: Task[], task: Pick<Task, 'id'>, pieces: WithId<Piece>[] = []) {
-  const focus = new URLSearchParams(location.search).get('focus')
+  const focus = focusNow()
   const here = focus ? pieces.find((p) => p.id === focus) : undefined
   if (here?.kind === 'timeline' && timelineKanbans(here, pieces).some((k) => k.id === piece.id) && showOnTimeline(piece.id, task.id)) return
   useKanbanUi.setState({ pending: { piece: piece.id, task: task.id } })

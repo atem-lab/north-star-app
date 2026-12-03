@@ -49,6 +49,7 @@ import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { PackageBand, PlaneCard, type Detail } from '../cards/PlaneCard'
 import { keysTaken } from '../../../ui/foundation/focus'
 import { boxDrag, pressDrag, type DragBox } from '../../../ui/foundation/dragPointer'
+import { focusNow } from '../../../state/address'
 export type { Detail }
 
 // How a card is drawn by how big it is on screen (D-111, D-153): everything while its small text (8 px) is 4 px or more;
@@ -340,7 +341,7 @@ function usePlaneKeys(live: boolean, editor: boolean, cards: Card[], labels: Lab
       const texts = labels.filter((l) => ids.includes(l.id))
       const stop = () => (e.preventDefault(), e.stopImmediatePropagation())
       const mod = e.metaKey || e.ctrlKey
-      const plane = new URLSearchParams(location.search).get('focus')
+      const plane = focusNow()
       const paste = () => {
         if (!plane || (!clipboard.cards.length && !clipboard.labels.length)) return
         stop()
@@ -358,7 +359,7 @@ function usePlaneKeys(live: boolean, editor: boolean, cards: Card[], labels: Lab
       if ((e.key === 'Delete' || e.key === 'Backspace') && cardMulti.length && editor) {
         stop()
         setSelection([])
-        const plane = new URLSearchParams(location.search).get('focus')
+        const plane = focusNow()
         return plane ? deleteHere(wid, plane, picked, { edges, places, pieces }, texts) : undefined
       }
       const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key] as [number, number] | undefined

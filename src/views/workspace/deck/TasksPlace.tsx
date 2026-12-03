@@ -22,6 +22,7 @@ import { PlaceFind } from '../places/Places'
 import { usePlace } from '../places/placeStore'
 import { BoardAndDays, Days, deckTab, Mine } from './TasksSide'
 import styles from './TasksPlace.module.css'
+import { focusNow } from '../../../state/address'
 
 type Tab = 'mine' | 'all' | string
 
@@ -85,7 +86,7 @@ export function TasksPlace({ page = false, editor, head }: { page?: boolean; edi
   const two = !!deck && !ofCards && withDays && page
   const deckW = two ? Math.round(box.w * inner) : box.w
   // A task or a card picked while its plane is in focus glides the plane to the card (as the side view did, D-300).
-  const inFocus = () => !!linked && linked.kind === 'plane' && new URLSearchParams(window.location.search).get('focus') === linked.id
+  const inFocus = () => !!linked && linked.kind === 'plane' && focusNow() === linked.id
   const onTask = (t: Task) => {
     const card = t.cardId ? now().cards.find((c) => c.id === t.cardId) : undefined
     if (card && linked && inFocus()) glidePlaneTo(card, linked.id, now().cards, now().places)

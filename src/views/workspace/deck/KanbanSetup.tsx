@@ -27,6 +27,7 @@ import { useWs } from '../canvas/context'
 import m from '../matrix/Matrix.module.css'
 import { Button } from '../../../ui/primitives/Button'
 import { plural } from '../../../model/words'
+import { focusNow } from '../../../state/address'
 
 const TAB_NAME: Record<KanbanTab, string> = { holds: 'holds', cards: 'cards', cols: 'columns', boxes: 'boxes' }
 
@@ -164,7 +165,7 @@ function HeldTasks({ piece, held, onDone }: { piece: WithId<Piece>; held: Task[]
     const { w, h } = PIECE_SIZE.kanban
     const id = await addPiece(wid, 'kanban', [piece.x + piece.w + GRID + w / 2, piece.y + h / 2], pieces, { ...emptyKanban(), ...toCards }, `${piece.name || 'deck'} · cards`)
     openSetup(id, 'cards' satisfies KanbanTab)
-    if (new URLSearchParams(location.search).get('focus') === piece.id) findGo({ kind: 'lens', space: id, k: 0, focus: id })
+    if (focusNow() === piece.id) findGo({ kind: 'lens', space: id, k: 0, focus: id })
     else setEditing(id, true)
   }
 

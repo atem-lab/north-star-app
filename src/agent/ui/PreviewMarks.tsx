@@ -31,6 +31,7 @@ import { previewState, setBeforeOpen, subscribePreview, type MarkChange, type Pr
 import styles from './PreviewMarks.module.css'
 import { tokenPx } from '../../styles/cssToken'
 import { plural } from '../../model/words'
+import { addressNow } from '../../state/address'
 
 function usePreview(): PreviewState | null {
   return useSyncExternalStore(subscribePreview, previewState, () => null)
@@ -67,7 +68,7 @@ const rectOf = (el: Element): Rect => {
 function inPiece(el: Element, piece: string): boolean {
   const p = pieceOfEl(el)
   if (p) return p === piece
-  const q = new URLSearchParams(location.search)
+  const q = addressNow()
   return q.get('focus') === piece || (q.get('beside') ?? '').split(',').includes(piece)
 }
 
@@ -78,7 +79,7 @@ export function pictureOf(el: Element): Element | null {
   const p = el.parentElement?.closest('[data-target^="plane:"][data-kind="plane"]')
   if (!p) return null
   const id = p.getAttribute('data-target')!.slice(6)
-  const q = new URLSearchParams(location.search)
+  const q = addressNow()
   return q.get('focus') === id || (q.get('beside') ?? '').split(',').includes(id) ? null : p
 }
 
@@ -281,7 +282,7 @@ export function PreviewMarks() {
       const next: typeof found = []
       for (const t of targets) {
         if (t.line) continue
-        const focused = !!new URLSearchParams(location.search).get('focus')
+        const focused = !!addressNow().get('focus')
         const els = elementsOf(t).filter((el) => {
           // Under a focus the canvas is behind it: nothing there is marked, fresh or not.
           if (focused && el.closest('[data-canvas-world]')) return false
@@ -379,7 +380,7 @@ export function PreviewMarks() {
           if (!inPicture(d, el)) out.push(d)
         })
         // Gone to another canvas: where it was on this one (the canvas's transform read off a plane drawn here).
-        if (t.away && !new URLSearchParams(location.search).get('focus') && stWs.canvas === t.away.to) {
+        if (t.away && !addressNow().get('focus') && stWs.canvas === t.away.to) {
           const ref = stWs.pieces.find((p) => p.kind === 'plane' && p.id !== t.id && document.querySelector(`[data-target="plane:${p.id}"]`))
           const el = ref && document.querySelector(`[data-target="plane:${ref.id}"]`)
           if (ref && el) {
