@@ -173,6 +173,20 @@ What the measure said, before → after:
   the page shows now (chunks.ts): 5.3 → 3.4 s on the slow connection (one run each).
 - The code grew by 1.5 KB gzipped at every moment (the parts' own code); the baseline was raised by hand for it.
 
-Still to do in step 2: check:bundle by moment and by part, from the build's own list of files; then what is
-misplaced, one at a time (the coach's busy.ts bringing the views to the workspaces page, export and the agent in
-every workspace); which parts are asked for ahead, and on what sign.
+**check:bundle by moment and by part (2026-12-03).** After a build it reads every part's declaration back from
+the built files (a part's name and its `import()` stay side by side there, with the files Vite fetches along) and
+holds, in scripts/bundle-baseline.json, a budget for each later moment and each part: right after the first screen
+643 KB gzipped in all (of 650), a workspace 897 KB (of 900), and for a part that comes when opened what it adds to
+an open workspace (the editor 193 KB, pdf.js 129, Claude's client 77, Storage 11, the backoffice 9, Settings' agent
+page 4…). A part with no budget, or one the check can't find in the build, is refused. `-- --list` prints each
+moment's files. Not counted: pdf.js's worker (378 KB, fetched by the worker itself).
+
+What that list shows is misplaced, each still to do:
+
+- **The workspaces page fetches about 200 KB it does not use**: the coach's file (125 KB, and 18 KB of styles) and
+  the documents' (56 KB). The coach's busy watch (onboarding/busy.ts) reads the views' small stores, and those live
+  in the views' own files (`useMatrixUi` in Matrix.tsx, `useTableUi`, `useKanbanUi`, `useDocUi`, the finder's), so
+  the views come along. The way out is for those stores to have files of their own; it touches the views, so it is
+  done when no other session is in them.
+- Export's reader (7 KB) and the agent's models (6 KB) come with every workspace.
+- Which parts are asked for ahead, and on what sign: to be chosen with the user, with these numbers.

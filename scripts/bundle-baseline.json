@@ -2,5 +2,22 @@
   "reach": [
     "src/onboarding/"
   ],
-  "firstLoadKb": 185
+  "firstLoadKb": 185,
+  "momentsKb": {
+    "after": 650,
+    "workspace": 900
+  },
+  "partsKb": {
+    "document editor": 198,
+    "pdf.js": 132,
+    "anthropic": 79,
+    "firebase storage": 12,
+    "backoffice": 11,
+    "settings: the agent": 5,
+    "firebase functions": 5,
+    "importing": 4,
+    "file facts": 2,
+    "pdf reader": 2,
+    "presence": 1
+  }
 }

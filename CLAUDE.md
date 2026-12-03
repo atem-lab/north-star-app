@@ -54,9 +54,10 @@ Functions in `functions/` for the assistant's shared workspace key (D-079).
   headless Chrome, a small and a big seeded workspace, cold and warm, local and slow; code KB, listeners and documents
   read held by scripts/loads-baseline.json (only shrinks: `-- --write`), times printed; `-- --list` every listener and
   file, `-- <name part>` some moments (about two minutes, by hand; run it before and after any change to what loads)
-- `npm run check:bundle`: what the first screen downloads (D-451): a later moment's code reached by static imports from
-  src/main.tsx is refused with the chain that brings it; after a build, the first load's gzipped size against its
-  budget (scripts/bundle-baseline.json, only shrinks: `-- --write`); `-- --list` prints what is in it
+- `npm run check:bundle`: what each moment downloads (D-451, D-458): a later moment's code reached by static imports from
+  src/main.tsx is refused with the chain that brings it; after a build, the gzipped size of the first load, of each
+  later moment and of each part against its budget (scripts/bundle-baseline.json, only shrinks: `-- --write`, which
+  also takes a new part in); `-- --list` prints what is in each
 - `npm run check:repeats`: an exported name declared in two files, copied blocks (jscpd), unused files and exports
   (knip), no more than scripts/repeats-baseline.json (D-391); `-- --names` is the fast part the hook and commits run,
   the whole runs in CI's own job (~10 s, tools in its own cache); `-- --write` lowers the baseline, `-- --admit names`
