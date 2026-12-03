@@ -32,6 +32,16 @@ export default example({
         b?.click()
       },
     },
+    'open: the agent': {
+      render: () => <SettingsButton />,
+      setup: async (c) => {
+        c.click('[aria-label^="Account"]')
+        await c.wait(60)
+        const b = [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] nav button')].find((x) => x.textContent?.trim() === 'the agent')
+        b?.click()
+      },
+      note: 'this page’s code is fetched the first time it opens (D-451): soft lines until it is here, then it comes into focus; opened again it is simply there',
+    },
     parts: () => (
       <div style={{ width: 640, display: 'grid', gap: 'var(--space-6)' }}>
         <Section n={1} label="general" count={4} note="Only owners change the name.">

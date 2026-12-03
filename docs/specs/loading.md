@@ -3,7 +3,8 @@
 Code and data each have a moment they are needed. Nothing is fetched before its moment, and nothing a screen needs
 is left for the screen to wait on. The rule is held by a check (`npm run check:bundle`), not by this page.
 
-Status: L1 (the rule, the check, the landing's first load) built 2026-12-02. L2 and L3 below are not started.
+Status: L1 (the rule, the check, the landing's first load) built 2026-12-02. Of L2, Settings' agent page is built
+(2026-12-03); the rest of L2 and L3 below are not started.
 
 ---
 
@@ -75,10 +76,21 @@ and takes the mark away. Not checked: production's sign-in with Google, a phone,
 
 ## 4. Not done yet
 
-- **L2, the signed-in pages.** Settings (31 KB gzipped: the agent's settings, the OpenAI client) loads with the
-  workspaces page though it shows only when opened; opening it lazily needs a waiting state for the window, which is
-  a design choice. The motion library (about 40 KB gzipped of the React file) is in the first load for
-  `MotionConfig`.
+- **L2, the signed-in pages: Settings' agent page done 2026-12-03, the rest not.** The agent's page of Settings
+  (the keys, the models, the provider's client) is fetched the first time that page is opened (`AgentPage` in
+  Settings.tsx): soft lines until it is there, then it comes into focus; opened again it is simply there; a fetch
+  that failed stays and says so. Settings' own window, account and display stay with the workspaces page (they are
+  its HUD). Measured on the build, gzipped: the workspaces page in all 419 → 409 KB. The 31 KB once written here was
+  the whole Settings file; 16 KB of it is the window and the kit's parts the page needs anyway. It is not fetched
+  ahead (the future task below), so its first opening waits for about 4 KB and what it brings. Still there: the
+  motion library (about 40 KB gzipped of the React file) is in the first load for `MotionConfig`.
+- **A future task (the user, 2026-12-03): fetching ahead as one rule for every "when opened" part.** A part opened
+  later (settings' agent page, the agent, the editor, the PDF reader, importing, the backoffice) could be fetched
+  before it is opened: while the page is idle, or when the pointer or the keyboard comes near what opens it. Today
+  only the workspaces page and a workspace's code are asked for ahead, each by hand in `chunks.ts`. It is not to be
+  added part by part (it was begun for Settings alone and taken out the same day): it needs one plan first, with one
+  shared way to say "fetch this ahead", which parts get it and on what sign (idle, near, both), what it costs on a
+  slow or paid connection, and what each part shows if it is opened before its code is there.
 - **L3, a workspace's data.** Opening a workspace starts 20 listeners (every canvas, card, task, thread, document
   summary, matrix cell) and the curtain holds for all of them (workspaceData.ts): so nothing pops in after the canvas
   shows, and a delete in its first moments sees what hangs off a card. Showing the canvas on what it draws and

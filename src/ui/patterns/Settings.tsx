@@ -3,8 +3,9 @@
 // export, D-246). The agent's page (your own key, the model, usage: S14, D-312) is under you.
 // Its layout (D-404): the page's title and the close stay in a head that never scrolls, only what's under it moves; a
 // page's groups are numbered rules (`01 KEYS ──`), a setting's control sits at the row's right edge.
+// The agent's page is fetched when it is first opened (D-451, `AgentPage`); the rest is here from the start.
 // On the one Window (D-359): focus kept inside and given back, Escape (a menu in it first) and the scrim close it.
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { deleteAccount, signOut, useAuth } from '../../data/auth'
 import { useNavigate } from 'react-router-dom'
 import { useLabAdmin } from '../../data/backoffice'
@@ -14,9 +15,12 @@ import { useDisplay, type BackgroundPref } from '../../state/display'
 import { UI_SIZE } from '../foundation/feel'
 import { useMotion, type MotionPref } from '../../state/motion'
 import { themeAccent, useTheme, type ThemePref } from '../../state/theme'
-import { AgentSettings } from '../../agent/ui/AgentSettings'
+import { reloadOnce } from '../../app/reload'
 import { Button } from '../primitives/Button'
 import { useEnded } from '../foundation/ended'
+import { useArrived } from '../foundation/arrived'
+import enter from '../foundation/Enter.module.css'
+import { Soft } from '../primitives/Soft'
 import { Avatar } from '../primitives/Avatar'
 import { Choice } from '../primitives/Choice'
 import { Slider } from '../primitives/Slider'
@@ -164,7 +168,7 @@ export function SettingsButton({ workspace, workspaceName, badge = 0 }: Props) {
                   </Section>
                 )}
 
-                {current.id === 'agent' && <AgentSettings />}
+                {current.id === 'agent' && <AgentPage />}
 
                 {workspace && WORKSPACE_PAGES.includes(current.id) && workspace(current.id as WorkspacePage)}
               </div>
@@ -173,6 +177,47 @@ export function SettingsButton({ workspace, workspaceName, badge = 0 }: Props) {
         </Window>
       )}
     </>
+  )
+}
+
+// The agent's page (the keys, the models, the provider's client) is most of Settings' code and is seen by few: fetched
+// when that page first opens (D-451), not ahead of it (fetching ahead is a future task for every such part,
+// docs/specs/loading.md §4). Kept once fetched, so the page opened again draws at once. A fetch that failed is asked
+// for anew the next time, after one reload like the workspace's.
+let agentSettings: ComponentType | null = null
+let askingAgentSettings: Promise<ComponentType> | null = null
+const agentSettingsNow = () => agentSettings
+function loadAgentSettings(): Promise<ComponentType> {
+  return (askingAgentSettings ??= import('../../agent/ui/AgentSettings').then(
+    (m) => (agentSettings = m.AgentSettings),
+    (e) => {
+      askingAgentSettings = null
+      return reloadOnce(e)
+    },
+  ))
+}
+
+// The agent's page (D-451): its code comes the first time the page opens. Until then it stands as soft lines, then
+// comes into focus (D-453); opened again it is simply there. A fetch that failed stays and says so.
+function AgentPage() {
+  const [Page, setPage] = useState(agentSettingsNow)
+  const [failed, setFailed] = useState(false)
+  const arrived = useArrived(!Page && !failed)
+  useEffect(() => {
+    if (Page) return
+    let here = true
+    loadAgentSettings().then(
+      (P) => here && setPage(() => P),
+      () => here && setFailed(true),
+    )
+    return () => void (here = false)
+  }, [Page])
+  if (failed) return <Note tone="error">This page couldn't be fetched. Check your connection, then open it again.</Note>
+  if (!Page) return <Soft label="The agent's settings" lines={6} />
+  return (
+    <div className={arrived ? `${styles.fetched} ${enter.focus}` : styles.fetched}>
+      <Page />
+    </div>
   )
 }
 
