@@ -78,7 +78,7 @@ twice as long. With the 1 px stroke of a control the light on a column could not
 ## 4. Not done yet
 
 - **Where W2 is used so far**: a document's text and a PDF, a thread's messages, the agent's memory and its chats,
-  the backoffice's board (`Soft`); the editor and the shared text (`Loading`, the cursor and a word); uploads and the
+  the backoffice's board (`Soft`); the editor's code (`Soft`, nine lines, so its window keeps a page's room: D-458) and the shared text (`Loading`, the cursor and a word); uploads and the
   export (the foot); the agent's key (check: a ring either way; save: red when refused) and the workspace's key.
   `focus` is written and not yet used anywhere: each place it goes needs its own look at what wraps the content.
 - **Also built 2026-12-03**: a column at work has the light round it (`<EdgeColumn working>`: the agent while it

@@ -2,7 +2,11 @@
 import { part } from '../../../state/part'
 
 // The editor (Tiptap, Yjs): when someone starts writing.
-export const docEditor = part('document editor', 'opened', () => import('./DocEditor'), { waits: { as: 'line', says: 'the editor' }, fails: 'says' })
+export const docEditor = part('document editor', 'opened', () => import('./DocEditor'), {
+  // Soft lines, as many as hold a page's room: the window doesn't shrink to one line while the editor comes.
+  waits: { as: 'soft', says: 'the editor', lines: 9 },
+  fails: 'says',
+})
 // pdf.js with its worker's address: the first time a PDF is met.
 export const pdfjs = part('pdf.js', 'opened', () => Promise.all([import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.mjs?url')]), {
   waits: { as: 'caller', says: 'soft lines where the pages will be; an upload’s line at the foot' },

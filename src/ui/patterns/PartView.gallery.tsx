@@ -6,6 +6,7 @@ import { DOC_TEXTS } from '../../demo/fixtures/o12'
 import { Crash } from '../../app/Crash'
 import { backofficePage, workspacePage, workspacesPage } from '../../app/app.parts'
 import { allParts, holdPart, part, type Part } from '../../state/part'
+import { NOT_FETCHED } from '../../state/reload'
 import { useWork, type Job } from '../../state/work'
 import { DocReaderView } from '../../views/workspace/documents/DocReader'
 import { Curtain } from './Curtain'
@@ -158,7 +159,7 @@ export default example({
     'writing a document: the editor coming': writing('waiting'),
     'writing a document: the editor failed': writing('failed'),
     'importing a workspace: its code coming': { ...foot([{ says: 'Importing lunchpost.zip' }]), note: 'the importer’s code comes on the click; the line at the foot is there from the click on' },
-    'importing a workspace: failed': foot([{ says: 'lunchpost.zip wasn’t imported', ended: 'ill', why: 'Failed to fetch dynamically imported module' }]),
+    'importing a workspace: failed': foot([{ says: 'lunchpost.zip wasn’t imported', ended: 'ill', why: NOT_FETCHED }]),
     'the bare part: waiting': () => <Shown make={() => never} />,
     'the bare part: comes into focus': () => <Shown make={comes} focus />,
     'the bare part: failed': () => <Shown make={fails} />,

@@ -17,13 +17,25 @@ export function reloaded(): boolean {
   return true
 }
 
+// Code that couldn't be fetched, in words a person can read: what a part's `load()` fails with (state/part.ts), so
+// whoever shows the failure's message (a line at the foot, the chat) shows this and not the browser's own sentence
+// ("Failed to fetch dynamically imported module"), which stays as its `cause`.
+export const NOT_FETCHED = 'This couldn’t be fetched. Check your connection, then try again.'
+export class NotFetched extends Error {
+  constructor(cause: unknown) {
+    super(NOT_FETCHED, { cause })
+    this.name = 'NotFetched'
+  }
+}
+
 // A file of code that can't be fetched reads the same in every browser once it's thrown: a dynamic import's failure.
-export const isChunkError = (e: unknown) =>
-  e instanceof Error && /dynamically imported module|Importing a module script failed|error loading dynamically/i.test(e.message)
+const fetchFailed = (e: unknown) => e instanceof Error && /dynamically imported module|Importing a module script failed|error loading dynamically/i.test(e.message)
+export const isChunkError = (e: unknown) => e instanceof NotFetched || fetchFailed(e)
 
 // For a fetch of code that failed: reloads if that is what failed (anything else, a part that threw as it ran, is not
 // a new version's doing), then hands the failure on.
 export function reloadOnce(error: unknown): never {
-  if (isChunkError(error)) reloaded()
-  throw error
+  if (!isChunkError(error)) throw error
+  reloaded()
+  throw error instanceof NotFetched ? error : new NotFetched(error)
 }

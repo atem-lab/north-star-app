@@ -8,6 +8,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Part } from '../../state/part'
 import { useHoldCurtain } from '../../state/curtain'
+import { NOT_FETCHED } from '../../state/reload'
 import { useArrived } from '../foundation/arrived'
 import enter from '../foundation/Enter.module.css'
 import { Loading } from '../primitives/Loading'
@@ -53,7 +54,7 @@ export function PartWait({ of }: { of: Part<unknown> }) {
 export function PartFailed() {
   return (
     <p className={styles.failed} role="alert">
-      This couldn’t be fetched. Check your connection, then open it again.
+      {NOT_FETCHED}
     </p>
   )
 }
