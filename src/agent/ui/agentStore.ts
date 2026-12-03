@@ -58,6 +58,7 @@ import type { MemberInfo } from '../read'
 import type { DiffLine } from '../../model/notes'
 import { useDocUi } from '../../views/workspace/documents/Documents'
 import { cut } from '../../model/words'
+import { whenWhole } from '../../state/whole'
 
 
 // ---- What the chat shows
@@ -558,6 +559,8 @@ async function turn(chat: Chat, text: string, n: number) {
   const mine = () => get().chat.id === chat.id
   const on = entryEvents(chat, id)
   try {
+    // The agent reads the workspace in memory: never part of one (D-458, state/whole.ts).
+    await whenWhole()
     const stub = stubOn()
     const provider = providerOf(model)
     const key = stub ? '' : readKey(provider)

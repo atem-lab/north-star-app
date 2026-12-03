@@ -208,3 +208,29 @@ Leaner than §2.2 planned: no list of declared sources; the key is the name, and
   places), and the one-time reads.
 - The measure holds listeners and documents only now; the code's size is check:bundle's alone.
 
+**Step 4, the write rule and tiers (2026-12-03).** A workspace opens in two tiers (workspaceData.ts): the frame
+(pieces, canvases, spots, the cards, text, places, links, tasks, threads, document summaries), which the curtain
+waits for; and the fill (matrix cells, evidence, competitors' features, comparisons, folders), asked for when the
+frame has answered. `whole` is both. **Nothing writes before the workspace is whole** (state/whole.ts): the layout
+locks every tracked write, undo and redo with history.ts' own lock (the one a viewer and the agent's preview use)
+and the reason ("The rest of this workspace is still coming. Try again in a moment."); the agent waits for it
+before a turn; the lock lifts by itself. When the rest takes longer than 0.7 s the foot says "Opening the rest of
+<name>" until it is here. Simpler than §2.3 planned: a write is refused with its reason, not held back and run
+later (it is a moment, and nothing can go wrong in it).
+
+What the measure said, before → after (the big seeded workspace):
+
+| | Ready, cold | Warm | Slow, cold | Documents the curtain waited for |
+|---|---|---|---|---|
+| A big workspace | 4.2 → 0.56 s | 0.76 → 0.40 s | 23.0 → 8.0 s | 5,310 → 467 |
+| A small workspace | 0.33 → 0.32 s | 0.20 → 0.21 s | 6.7 → 6.4 s | 138 → 54 |
+
+Held by a flow (tests/flows/whole.flow.mjs, 5.1): with the rest kept back (`?holdRest` on the address, dev only),
+a delete is refused and says why, the card stays; the rest let in, the delete goes through.
+
+Not done, and seen in the pictures: **what the fill draws stands empty until it comes.** A matrix shows its rows
+and columns with empty squares, then fills; a card's evidence count and a competitor's feature strip appear a
+moment later; a table sorted by a cell's value may change its order. The foot's line says more is coming, but the
+pieces themselves should say it (`Soft` in their cells): a design step in the views, to look at with the user.
+`?holdRest` on a workspace's address in dev shows that moment for as long as wanted.
+

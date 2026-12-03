@@ -5,7 +5,10 @@ import { useMemo, useRef } from 'react'
 import { CARD_COLLECTION, type Card, type CardFields } from './cards'
 import type { Folder } from './folders'
 import type { WithId } from './hooks'
-import { useWorkspaceCollection } from './hooks'
+import { useQuery, useWorkspaceCollection } from './hooks'
+import { collection, query } from 'firebase/firestore'
+import { db } from './store'
+import { useRestHeld } from '../state/whole'
 import type { Label } from './labels'
 import type { Cell } from './matrix'
 import type { Edge } from './edges'
@@ -62,7 +65,21 @@ function useSame<T>(list: T[]): T[] {
   return kept.current
 }
 
-export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading: boolean; error: Error | null } {
+// A collection of the second tier (D-458): asked for only once `on`, and waiting until then.
+function useLater<T>(wid: string, name: string, on: boolean) {
+  const live = useQuery<T>(on ? query(collection(db(), 'workspaces', wid, name)) : null, `${wid}/${name}`)
+  return on ? live : { ...live, isLoading: true }
+}
+
+// A workspace opens in two tiers (D-458, docs/specs/loads.md):
+// - the frame: what the canvas can't be drawn without (pieces, canvases, spots, the cards, text, places, links, tasks,
+//   threads, document summaries). `isLoading` is these, and the curtain waits for them only.
+// - the fill: drawn on the canvas but big and not what it stands on (matrix cells, evidence, competitors' features,
+//   comparisons), and folders (only the Docs place reads them). Asked for once the frame has answered: listeners
+//   started together answer together, so asked for with the frame they would hold it back (measured: a big
+//   workspace's frame is there in 0.24 s, with the cells in 4.4 s).
+// `whole`: both tiers here. Nothing writes before that (state/whole.ts).
+export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading: boolean; whole: boolean; error: Error | null } {
   const pieces = useWorkspaceCollection<Piece>(wid, 'pieces')
   const canvasDocs = useWorkspaceCollection<Omit<Canvas, 'id'>>(wid, 'canvases')
   // Each step is src/model/fromDocs.ts' (the ops' project runs the same ones, S3).
@@ -80,18 +97,24 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
   const packages = useWorkspaceCollection<CardDoc>(wid, CARD_COLLECTION.package)
   const labelDocs = useWorkspaceCollection<Omit<Label, 'id'>>(wid, 'labels')
   const labels = useSame(useMemo(() => labelsFrom(labelDocs.data as RawDoc[]), [labelDocs.data]))
-  const cells = useWorkspaceCollection<Cell>(wid, 'cells')
-  const evidence = useWorkspaceCollection<Omit<Evidence, 'id'>>(wid, 'evidence')
-  const competitorFeatures = useWorkspaceCollection<Omit<CompetitorFeature, 'id'>>(wid, 'competitorFeatures')
-  const comparisons = useWorkspaceCollection<Omit<Comparison, 'id'>>(wid, 'comparisons')
   const edges = useWorkspaceCollection<Omit<Edge, 'id'>>(wid, 'edges')
   const threadDocs = useWorkspaceCollection<Thread>(wid, 'threads')
   const tasks = useWorkspaceCollection<Omit<Task, 'id'>>(wid, 'tasks')
   const placeDocs = useWorkspaceCollection<Omit<Place, 'id'>>(wid, 'places')
-  const folders = useWorkspaceCollection<Folder>(wid, 'folders')
-  const threads = useSame(useMemo(() => threadsFrom(threadDocs.data as unknown as RawDoc[]), [threadDocs.data]))
   const { user } = useAuth()
   const documents = useDocuments(wid, user?.id)
+  const frame = [canvasDocs, spotDocs, pieces, customers, problems, competitors, ideas, features, packages, labelDocs, placeDocs, edges, threadDocs, tasks, documents]
+  const framed = !frame.some((l) => l.isLoading)
+  // (A flow may hold the rest back, dev only: state/whole.ts.)
+  const held = useRestHeld()
+  const rest = framed && !held
+  const cells = useLater<Cell>(wid, 'cells', rest)
+  const evidence = useLater<Omit<Evidence, 'id'>>(wid, 'evidence', rest)
+  const competitorFeatures = useLater<Omit<CompetitorFeature, 'id'>>(wid, 'competitorFeatures', rest)
+  const comparisons = useLater<Omit<Comparison, 'id'>>(wid, 'comparisons', rest)
+  const folders = useLater<Folder>(wid, 'folders', rest)
+  const fill = [cells, evidence, competitorFeatures, comparisons, folders]
+  const threads = useSame(useMemo(() => threadsFrom(threadDocs.data as unknown as RawDoc[]), [threadDocs.data]))
   const cards = useMemo(
     () =>
       cardsFrom({
@@ -107,10 +130,10 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
   const places = useSame(useMemo(() => placesFrom(placeDocs.data as RawDoc[], pieces.data, cards), [placeDocs.data, pieces.data, cards]))
   // Each card says the planes it's on when that's more than its home (D-281); the others stay the same objects.
   const placed = useSame(useMemo(() => placedFrom(cards, places), [cards, places]))
-  // Every listener: the canvas shows once all of them have answered (links, tasks and threads too, so they don't pop in
-  // after it, and a delete in the first moments sees what hangs off a card), and any one's error is the workspace's.
-  const all = [canvasDocs, spotDocs, pieces, customers, problems, competitors, ideas, features, packages, labelDocs, cells, placeDocs,
-    evidence, competitorFeatures, comparisons, edges, threadDocs, tasks, documents, folders]
+  // The canvas shows once the frame has answered (links, tasks and threads with it, so they don't pop in after it); the
+  // fill follows, and nothing writes until it is here too (`whole`), so a delete in the first moments sees what hangs
+  // off a card. Any listener's error is the workspace's.
+  const all = [...frame, ...fill]
   // The same object while nothing in it changed (the workspace's context is built from it).
   const data = useMemo(
     () => ({ canvases, spots, pieces: shared, cards: placed, labels, threads, cells: cells.data, evidence: evidence.data, competitorFeatures: competitorFeatures.data, comparisons: comparisons.data, edges: edges.data, documents: documents.data, tasks: tasks.data, places, folders: folders.data }),
@@ -118,7 +141,8 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
   )
   return {
     data,
-    isLoading: all.some((l) => l.isLoading),
+    isLoading: !framed,
+    whole: framed && !fill.some((l) => l.isLoading),
     error: all.find((l) => l.error)?.error ?? null,
   }
 }

@@ -7,5 +7,6 @@ import { useCanvasView } from '../state/canvasView'
 import { useRightColumn } from '../ui/foundation/rightColumn'
 import { usePlace } from '../views/workspace/places/placeStore'
 import { useThreadView } from '../views/workspace/threads/threadView'
+import { holdRest, isWhole } from '../state/whole'
 
-;(window as unknown as { __flow: unknown }).__flow = { signIn, seed, stores: { useCanvasView, usePlace, useThreadView, useRightColumn, useHistory } }
+;(window as unknown as { __flow: unknown }).__flow = { signIn, seed, stores: { useCanvasView, usePlace, useThreadView, useRightColumn, useHistory }, whole: isWhole, letRest: () => holdRest(false) }

@@ -1,10 +1,11 @@
 // /workspaces/:wid: loads one workspace and its canvas (D-036, D-174). There are no pages: the old views are archived
 // (src/archive/, D-177) and come back as pieces on the canvas.
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { WORKSPACES } from '../../../app/paths'
 import { useAuth } from '../../../data/auth'
 import { setReadOnly } from '../../../data/history'
+import { setWhole } from '../../../state/whole'
 import type { WithId } from '../../../data/hooks'
 import type { JoinRequest } from '../../../data/model'
 import { usePresenceSession } from '../../../data/presence'
@@ -46,6 +47,32 @@ import { plural } from '../../../model/words'
 import { WORKSPACE_NAME_MAX } from '../../../model/limits'
 
 const VIEWER = "You're a viewer in this workspace: an owner can make you an editor."
+const NOT_WHOLE = 'The rest of this workspace is still coming. Try again in a moment.'
+// The rest coming for longer than this is said at the foot (most workspaces are whole before it).
+const SAY_REST_AFTER_MS = 700 // tokens-ok: how long the rest may take unsaid, a wait's patience, not a design value
+
+// Reading may be partial, writing never is (D-458, state/whole.ts): until the whole workspace is here every tracked
+// write, undo and redo is refused with the reason, and the agent waits. When the rest takes a while the foot says so,
+// and stops saying it when it is here.
+function useWholeGate(whole: boolean, loading: boolean, name: string) {
+  useLayoutEffect(() => {
+    setWhole(whole)
+    setReadOnly(whole ? null : NOT_WHOLE, 'loading')
+    return () => {
+      setWhole(true)
+      setReadOnly(null, 'loading')
+    }
+  }, [whole])
+  useEffect(() => {
+    if (whole || loading) return
+    let job: number | null = null
+    const t = setTimeout(() => (job = useWork.getState().start(`Opening the rest of ${name}`)), SAY_REST_AFTER_MS)
+    return () => {
+      clearTimeout(t)
+      if (job !== null) useWork.getState().drop(job)
+    }
+  }, [whole, loading, name])
+}
 
 export function WorkspaceLayout() {
   const { wid = '' } = useParams()
@@ -60,16 +87,17 @@ export function WorkspaceLayout() {
 }
 
 function Loaded({ wid, workspace }: { wid: string; workspace: WorkspaceCtx['workspace'] }) {
-  const { data, isLoading, error } = useWorkspaceData(wid)
+  const { data, isLoading, whole, error } = useWorkspaceData(wid)
   useHoldCurtain('canvas', isLoading)
   // One of its collections couldn't be read: never opened on part of itself (every write decides from what is loaded,
   // so a delete or an undo here would go wrong, D-458); it says so instead.
   if (error) return <Status text="Part of this workspace couldn't be read. Reload the page to try again." back />
-  return <Opened wid={wid} workspace={workspace} data={data} isLoading={isLoading} />
+  return <Opened wid={wid} workspace={workspace} data={data} isLoading={isLoading} whole={whole} />
 }
 
-function Opened({ wid, workspace, data, isLoading }: { wid: string; workspace: WorkspaceCtx['workspace']; data: WorkspaceData; isLoading: boolean }) {
+function Opened({ wid, workspace, data, isLoading, whole }: { wid: string; workspace: WorkspaceCtx['workspace']; data: WorkspaceData; isLoading: boolean; whole: boolean }) {
   const { user } = useAuth()
+  useWholeGate(whole, isLoading, workspace.name)
   const [params] = useSearchParams()
   // A plane in focus (D-184) is the view: its name ends the breadcrumb, and the canvas's `+` goes away.
   const focusId = params.get('focus')
