@@ -2,6 +2,7 @@
 // in the same order: what it is (a status, a profile, a plan), what backs it (evidence, parts), what it touches (its
 // links by meaning, then the rest), tags, notes. A section's add sits at its rule's right end; an empty section is just
 // its rule. Everything is edited in place and undoable; viewers only read. A card named in a row goes to it.
+import { useSearchParams } from 'react-router-dom'
 import { AnimatePresence } from 'motion/react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
@@ -100,7 +101,8 @@ export function CardPanel({ cards, labels = [], editor, selected, onClose }: Pan
   const many = cards.filter((c) => multi.includes(c.id))
   const texts = labels.filter((l) => multi.includes(l.id))
   const count = many.length + texts.length
-  const plane = new URLSearchParams(location.search).get('focus')
+  // The router's address (the window's in the app; a demo stage's or the gallery's own router there).
+  const plane = useSearchParams()[0].get('focus')
   const shared = many.filter((c) => plane && elsewhere(c, places, plane).length)
   const card = cards.find((c) => c.id === id)
   // Enter shut it on a card just made (D-250); the card stays selected.
@@ -946,7 +948,7 @@ function PlaneName({ name }: { name: string }) {
 function PlanesSection({ n, card, editor }: P) {
   const { wid, cards, places, pieces, edges, canvases, canvas } = useWs()
   const picker = usePicker()
-  const focus = new URLSearchParams(location.search).get('focus')
+  const focus = useSearchParams()[0].get('focus')
   const on = planesOf(card, places)
   // On another canvas, with its name first (D-302's session 4).
   const name = (id: string) => planeTitle(id, { pieces, canvases, canvas })

@@ -14,8 +14,8 @@ flows to write, most valuable first. Each one: the steps, what must be true at t
 
 A flow is written failing first when it comes from a fault found by hand. ✅ marks the built ones: tests/flows/
 focus-escape, escape-chain (§1), panels (§2, §5) agent-corner (2.10, 2.11), remaining (the rest of §1, §2 and §5), undo and writes (§4). 1.8 takes three Escapes: the dock's
-`linked` drawer, opened last, closes first. 2.4 and 2.8 run in the app on the emulators: the demo's stage doesn't keep
-the address (and CardPanel reads the focused plane from `location.search`). With only a left column open the sheet's right side is its gap
+`linked` drawer, opened last, closes first. 2.8 runs in the app on the emulators: the demo's stage doesn't keep the
+address; 2.4 runs on a stage and in the app (CardPanel reads the router's address, D-455). With only a left column open the sheet's right side is its gap
 (8 px), not 0: panels' 2.6 compares with that.
 
 ## 1. Escape: what opened last closes first, the next one goes on down

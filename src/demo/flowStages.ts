@@ -21,6 +21,15 @@ export const FLOW_STAGES: Record<string, Scene> = {
     route: focusRoute(),
     size: [960, 600],
   }),
+  // 01 Lunch (1000 wide) in focus with a card at its left and one at its right edge, where a card's panel would cover it
+  // unless the view makes room (flows.md 2.4).
+  'plane-edge': stage({
+    id: 'plane-edge',
+    fixture: smallPlane([moved('c-office', PLANE_K, 0, 0), moved('r-greasy', PLANE_K, 800, 250)]),
+    view: 'focus',
+    route: focusRoute(),
+    size: [960, 600],
+  }),
   // The same, with the agent closed in its corner (its orb), as in the app.
   get 'plane-focus-agent'() {
     return { ...FLOW_STAGES['plane-focus'], id: 'plane-focus-agent', agent: true }

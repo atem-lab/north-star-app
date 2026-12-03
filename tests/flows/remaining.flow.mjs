@@ -155,19 +155,24 @@ export default [
       if ((await view(f)).selected !== 'p-lunch') throw new Error('the plane is no longer selected')
     },
   },
-  {
-    name: "2.4 a card at the plane's right edge stays whole beside its panel; closed, the view back",
-    // The real app: CardPanel finds the focused plane in `location.search`, which on a stage is demo.html's (the
-    // stage's route is the router's alone), so there the view never moves for the panel.
-    seed: EDGE,
-    open: edgeFocus,
+  // On a stage and in the app: the view moves for the panel by the router's address (CardPanel), the same in both.
+  ...[
+    { ground: 'on a stage', stage: 'plane-edge', id: () => 'r-greasy', cam: () => window.__demoStores.useCanvasView.getState().planeCam },
+    { ground: 'in the app', seed: EDGE, open: edgeFocus, id: (f) => f.ids.cards['Lunch is greasy and dear'], cam: () => window.__flow.stores.useCanvasView.getState().planeCam },
+  ].map(({ ground, id: idOf, cam: camIn, ...where }) => ({
+    name: `2.4 a card at the plane's right edge stays whole beside its panel; closed, the view back (${ground})`,
+    ...where,
     async run(f) {
-      const id = f.ids.cards['Lunch is greasy and dear']
+      const id = idOf(f)
       const CARD = `[data-target="card:${id}"]`
-      const cam = () => f.read(() => window.__flow.stores.useCanvasView.getState().planeCam)
+      const cam = () => f.read(camIn)
       await f.until('the card is drawn', async () => (await f.count(CARD)) > 0)
       const before = await cam()
+      // Covered by where the panel will be, to start with: else the flow proves nothing.
+      const startsUnder = await f.read((sel) => [...document.querySelectorAll(sel)].pop().getBoundingClientRect().right > innerWidth - 400, CARD)
+      if (!startsUnder) throw new Error("the card doesn't start where the panel would cover it")
       await f.click(CARD)
+      await f.tick(LEAVE)
       await f.until("the card's panel opened", (s) => s.cardSelected === id && s.columns.length === 1 && s.sheetRight > 0)
       await f.tick(LEAVE)
       // What's seen: the screen left of where the sheet has drawn back to.
@@ -178,12 +183,13 @@ export default [
       }, CARD)
       if (!(card.x >= 0 && card.r <= edge)) throw new Error(`the card isn't whole beside the panel: ${JSON.stringify({ card, edge })}`)
       await f.key('Escape')
+      await f.tick(LEAVE)
       await f.until('the panel left, still in focus', (s) => s.focused && !s.cardSelected && s.columns.length === 0 && s.sheetRight === 0)
       await f.tick(LEAVE)
       const back = await cam()
       if (Math.abs(back.ox - before.ox) > 1 || Math.abs(back.oy - before.oy) > 1 || back.zoom !== before.zoom) throw new Error(`the view isn't back: ${JSON.stringify({ before, back })}`)
     },
-  },
+  })),
   {
     name: '2.8 Talk from the HUD is in the address; closed, it is gone',
     seed: LUNCH,
