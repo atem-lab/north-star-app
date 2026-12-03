@@ -210,6 +210,16 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
               }
             />
   )
+  // Nothing said in the workspace yet: the same words and way on in the column and on the page, each with its title.
+  const nothingYet = (title: string) => (
+    <>
+      <h3 className={title}>Nothing said yet.</h3>
+      <p>A channel is talk that isn't about one thing. To say something about a thing, right-click it on the canvas and pick comment.</p>
+      <Button tone="primary" onClick={startNaming}>
+        start a channel
+      </Button>
+    </>
+  )
   const nameField = (className?: string) => (
     // Closed with the keyboard still in it (Escape, not a press elsewhere): back to the conversation's prompt.
     <AddField className={className} value={naming ?? ''} onChange={setNaming} onAdd={makeChannel} onClose={() => (document.activeElement?.getAttribute('aria-label') === "A new channel's name" && toPrompt(), setNaming(null))} label="A new channel's name" placeholder="name, e.g. pilot" maxLength={CHANNEL_NAME_MAX} />
@@ -226,11 +236,7 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
       {naming !== null && !page && <div className={styles.naming}>{nameField()}</div>}
       {page && !all.length ? null : nothing ? (
         <div className={styles.empty}>
-          <h3 className={styles.emptyTitle}>Nothing said yet.</h3>
-          <p>A channel is talk that isn't about one thing. To say something about a thing, right-click it on the canvas and pick comment.</p>
-          <Button tone="primary" onClick={startNaming}>
-            start a channel
-          </Button>
+          {nothingYet(styles.emptyTitle)}
         </div>
       ) : (
         <ol className={styles.rows}>
@@ -307,11 +313,7 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
     ) : !all.length ? (
       <div className={styles.invite}>
         <Label className={styles.kicker}>talk</Label>
-        <h3 className={styles.inviteTitle}>Nothing said yet.</h3>
-        <p>A channel is talk that isn't about one thing. To say something about a thing, right-click it on the canvas and pick comment.</p>
-        <Button tone="primary" onClick={startNaming}>
-          start a channel
-        </Button>
+        {nothingYet(styles.inviteTitle)}
       </div>
     ) : (
       <div className={styles.invite}>
