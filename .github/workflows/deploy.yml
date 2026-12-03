@@ -80,7 +80,8 @@ jobs:
       - run: npm run check:scenes
 
   # What a person does, step by step, in the real components (check:flows, tests/flows/): Escape out of a focus with a
-  # panel on the way… Its own job, as the scenes': red without holding the deploy.
+  # panel on the way… on the demo's stages, and what writes (undo, making, deleting) in the app on the emulators (Java,
+  # their jars cached). Its own job, as the scenes': red without holding the deploy.
   flows:
     runs-on: ubuntu-latest
     steps:
@@ -89,6 +90,14 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('package-lock.json') }}
       - run: npm ci
       - run: npm run check:flows
 

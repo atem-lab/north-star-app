@@ -33,14 +33,15 @@ export async function headless(who) {
 }
 
 // A dev server on a free port; `stop` ends it (the whole group: npx and the vite under it).
-export async function devServer() {
+// `env`: more for vite (check:flows' writing flows: VITE_USE_EMULATORS).
+export async function devServer(env = {}) {
   const port = await new Promise((ok) => {
     const s = createServer().listen(0, () => {
       const { port } = s.address()
       s.close(() => ok(port))
     })
   })
-  const server = spawn('npx', ['vite', '--port', String(port), '--strictPort'], { cwd: root, stdio: ['ignore', 'pipe', 'inherit'], detached: true })
+  const server = spawn('npx', ['vite', '--port', String(port), '--strictPort'], { cwd: root, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'inherit'], detached: true })
   await new Promise((ok, no) => {
     server.stdout.on('data', (d) => String(d).includes('ready in') && ok())
     server.on('exit', (c) => no(new Error(`vite stopped (${c})`)))

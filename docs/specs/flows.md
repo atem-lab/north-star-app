@@ -66,17 +66,20 @@ These widen what flows can reach. Each is a small change, done once.
 - ✅ **The agent on the stage.** The app mounts it in `WorkspaceLayout` (which loads from Firestore), the demo only
   `WorkspaceScreen`; a stage's `agent: true` mounts `<Agent />` beside it, its code loaded only then (views.tsx). Stage
   `plane-focus-agent`. It opens with the demo's made-up person and no Firebase; sending a message is not tried.
-- **Writes into the stage's store.** Today every write is refused. For flows, a mode where `src/data/` writes go to the
-  stage's store instead (the store already exists: makeStore), so undo, delete, make, move can be tried. Bigger: it
-  touches the data layer's seam; the other way is flows on the emulators (slower, needs Java, a seeded workspace).
+- ✅ **Writes, on the emulators** (the user's pick over a fake Firestore in the page, 2026-12-03): a flow with `seed`
+  (a bundle's collections, as an export's workspace.json; tests/flows/seeds/) runs in the real app on the emulators,
+  signed in as Alice, on a workspace of its own made by the app's import (src/data/flowSeed.ts through `window.__flow`,
+  dev only), opened at `open(ids)`; `f.ids` maps the import's new ids back by piece name and card title; real time,
+  `f.until(what, ok)` waits for a write to land. The runner starts the emulators (auth, firestore, database) unless they
+  already answer, and stops only its own. The demo's stages stay for what doesn't write: faster, the same every run.
 - **More readings in `f.state()`:** the left column's name, the finder open, the hazard confirm open, the selected plane
   and label, the orb's box, the thread open.
 
-## 4. Once writes work (§3)
+## 4. What writes (on the emulators, §3)
 
 | # | Flow | Steps | At the end |
 |---|------|-------|------------|
-| 4.1 | Undo a delete | select a card, Delete, ⌘Z | the card back, its links too |
+| 4.1 | ✅ Undo a delete | select a card, Delete, ⌘Z, ⇧⌘Z | back, then gone again (undo.flow.mjs) |
 | 4.2 | Make and name a card | `+` → problem, type, Enter | one card, named, panel open, one undo step |
 | 4.3 | Escape while naming | `+` → problem, Esc | no card left behind |
 | 4.4 | Drag then undo | drag a card, ⌘Z | where it was |
