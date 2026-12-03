@@ -1,7 +1,8 @@
 // The UI is built from the kit (D-326, docs/foundation-audit-2026-10-31.md): outside src/ui, counts what the kit already
 // is (a raw <button>, <input>, <textarea>, an own role="dialog" or portal; in CSS a bracket drawn by hand, a caps label
 // declared by hand, the old `small`/`button` composes) and fails when a file has more than scripts/kit-baseline.json
-// allows. The baseline only shrinks: moving an area onto the kit lowers it (`--write`). A line that truly needs its own
+// allows. The baseline only shrinks: moving an area onto the kit lowers it (`--write`), and a count under its baseline
+// is refused until that is done, so freed room can't be used again. A line that truly needs its own
 // says why with `// kit-ok: why` (TSX) or `/* kit-ok: why */` (CSS). `--admit <rule>` takes today's hits of a rule that's
 // new into the baseline once (the rule then only stops new ones).
 // Behaviour too (D-391, docs/specs/shared-code.md R4.1), the `code` rules: what has one shared home and got written
@@ -210,7 +211,12 @@ if (over.length) {
   )
   process.exit(1)
 }
+// Less than the baseline allows: the room that was freed is taken away at once (the user, 2026-12-03: what was put
+// right must not be done again in the place it left). Until the baseline is lowered, nothing passes.
+if (under.length) {
+  console.error(`check:kit: less by hand than the baseline says, which is good; lower the baseline so it stays so (npm run check:kit -- --write):\n  ${under.join('\n  ')}`)
+  process.exit(1)
+}
 console.log(
-  `check:kit: ${ui} hand-made left in ${uiFiles} files; behaviour by hand: ${code} in ${codeFiles} files; the dev pages (gallery, examples, demo): ${devs} in ${devFiles} files (in the baseline, only shrinks)` +
-    (under.length ? ` (${under.length} below the baseline: npm run check:kit -- --write)` : ''),
+  `check:kit: ${ui} hand-made left in ${uiFiles} files; behaviour by hand: ${code} in ${codeFiles} files; the dev pages (gallery, examples, demo): ${devs} in ${devFiles} files (in the baseline, only shrinks)`,
 )
