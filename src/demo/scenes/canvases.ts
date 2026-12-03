@@ -4,22 +4,15 @@
 // picks `Launch week`: the canvas breaks cell by cell and the other builds (the real one, its own camera, fitted), the
 // breadcrumb now naming it. Going there writes nothing.
 import { cursor, onStage, aim, wait, type Scene } from '../director'
-import { AT, base } from '../fixtures/kit'
+import { LAUNCH, twoCanvases } from '../fixtures/kit'
 import { calm, cornerOnly, sideOnly } from '../fixtures/o13'
-import { P } from '../fixtures/pazar'
 
-const LAUNCH = 'c-launch'
-const ON_LAUNCH = new Set<string>([P.deck, P.days, P.docs])
 const CRUMB = '[data-learn="crumb"]'
 const ROW = aim(`[role="menu"] [data-key="${LAUNCH}"]`, 0.3, 0.5)
 
 const scene: Scene = {
   id: 'canvases',
-  fixture: {
-    ...base,
-    canvases: [...base.canvases, { id: LAUNCH, name: 'Launch week', order: 1, createdAt: AT }],
-    pieces: base.pieces.map((p) => (ON_LAUNCH.has(p.id) ? { ...p, canvasId: LAUNCH } : p)),
-  },
+  fixture: twoCanvases(),
   view: 'canvas',
   size: [640, 400],
   length: 6200,

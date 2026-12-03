@@ -7,13 +7,23 @@ import type { Label } from '../../data/labels'
 import type { Card } from '../../data/cards'
 import type { TableSetup } from '../../data/table'
 import { key, pointOf, run, type Action, type Step, type Target } from '../director'
-import { pazar, workspace, WID } from './pazar'
+import { P, pazar, workspace, WID } from './pazar'
 import { planeArea, useCanvasView } from '../../state/canvasView'
 import { isReducedMotion } from '../../state/motion'
 import { ease, onStage, putStyle } from '../stageKit'
 
 export const base = { ...pazar, wid: WID, workspace }
 export const AT = workspace.createdAt + 8 * 24 * 3600 * 1000
+
+// Pazar on two canvases (D-302): `Main` the planes, the matrix and the table; `Launch week` (`LAUNCH`) the deck, its days
+// and the research. The `canvases` lesson's scene and check:flows' `two-canvases` stage.
+export const LAUNCH = 'c-launch'
+const ON_LAUNCH = new Set<string>([P.deck, P.days, P.docs])
+export const twoCanvases = () => ({
+  ...base,
+  canvases: [...base.canvases, { id: LAUNCH, name: 'Launch week', order: 1, createdAt: AT }],
+  pieces: base.pieces.map((p) => (ON_LAUNCH.has(p.id) ? { ...p, canvasId: LAUNCH } : p)),
+})
 
 // A clear stretch of the canvas, left of every Pazar piece (they start at x 0): new things appear here.
 export const CLEAR = { x: -1600, y: 0 }

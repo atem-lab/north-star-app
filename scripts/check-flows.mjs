@@ -20,7 +20,7 @@ import { devServer, headless } from './headless.mjs'
 import { root } from './lib.mjs'
 
 const READY_MS = 60000
-const EMULATORS_MS = 180000
+const EMULATORS_MS = 60000
 const debug = (...a) => process.env.FLOWS_DEBUG && console.log(...a)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const only = process.argv[2]
@@ -116,35 +116,42 @@ const answers = (port) => fetch(`http://127.0.0.1:${port}/`).then(
 )
 
 // The emulators the writing flows need, started here unless they already run (the person's own: then left running).
+// They start in about 10 s; now and then one hangs on its way up (the Database emulator, its log empty, seen 2026-12-03):
+// then the whole group is stopped and started again, up to three tries.
 async function emulators() {
-  if ((await answers(8080)) && (await answers(9099)) && (await answers(9010))) return { stop: () => {} }
-  console.log('check:flows: starting the emulators (auth, firestore, database)')
-  const p = spawn('npx', ['firebase', 'emulators:start', '--only', 'auth,firestore,database', '--project', 'demo-north-star'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], detached: true })
-  let out = ''
-  await new Promise((ok, no) => {
-    const t = setTimeout(() => no(new Error(`the emulators didn't start in ${EMULATORS_MS / 1000} s:\n${out.slice(-2000)}`)), EMULATORS_MS)
-    const hear = (d) => {
-      out += String(d)
-      if (out.includes('All emulators ready')) (clearTimeout(t), ok())
-    }
-    p.stdout.on('data', hear)
-    p.stderr.on('data', hear)
-    p.on('exit', (c) => (clearTimeout(t), no(new Error(`the emulators stopped (${c}):\n${out.slice(-2000)}`))))
-  })
-  // The whole group (npx, the CLI, its Java), and waited for: a Firestore emulator left behind holds its port.
-  return {
-    stop: async () => {
-      const gone = new Promise((r) => p.once('exit', r))
+  if ((await answers(8080)) && (await answers(9099)) && (await answers(9010))) return { stop: async () => {} }
+  let last
+  for (let n = 1; n <= 3; n++) {
+    console.log(`check:flows: starting the emulators (auth, firestore, database)${n > 1 ? `, try ${n}` : ''}`)
+    const p = spawn('npx', ['firebase', 'emulators:start', '--only', 'auth,firestore,database', '--project', 'demo-north-star'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], detached: true })
+    const exited = new Promise((r) => p.once('exit', r))
+    // The whole group (npx, the CLI, its Java), and waited for: a Firestore emulator left behind holds its port.
+    const stop = async () => {
       try {
         process.kill(-p.pid, 'SIGINT')
       } catch {}
-      const late = await Promise.race([gone.then(() => false), sleep(15000).then(() => true)])
+      const late = await Promise.race([exited.then(() => false), sleep(15000).then(() => true)])
       if (late)
         try {
           process.kill(-p.pid, 'SIGKILL')
         } catch {}
-    },
+    }
+    let out = ''
+    const ready = await new Promise((ok) => {
+      const t = setTimeout(() => ok(false), EMULATORS_MS)
+      const hear = (d) => {
+        out += String(d)
+        if (out.includes('All emulators ready')) (clearTimeout(t), ok(true))
+      }
+      p.stdout.on('data', hear)
+      p.stderr.on('data', hear)
+      void exited.then(() => (clearTimeout(t), ok(false)))
+    })
+    if (ready) return { stop }
+    last = out
+    await stop()
   }
+  throw new Error(`the emulators didn't start in three tries:\n${last.slice(-2000)}`)
 }
 
 const staged = flows.filter((f) => !f.seed)
@@ -153,25 +160,47 @@ const { launch } = await headless('check:flows')
 const browser = await launch()
 const stops = []
 const problems = []
-const run = async (flow, make) => {
+// A flow's ground failing to come up (`start`: the emulators slow to take a write, a page that never loads) is tried
+// once more in a fresh browser; a step of the flow itself failing never is.
+class StartFailed extends Error {}
+const run = async (flow, make, again = true) => {
   const name = `${flow.file.replace('.flow.mjs', '')}: ${flow.name}`
   const { page, close } = await make()
   await page.setViewport({ width: 960, height: 600 })
   const said = []
   page.on('pageerror', (e) => said.push(`error: ${e.message.slice(0, 260)}`))
   page.on('console', (m) => m.type() === 'error' && said.push(m.text().replace(/\s+/g, ' ').slice(0, 260)))
-  page.on('requestfailed', (r) => debug('    request failed', r.url().slice(0, 200), r.failure()?.errorText))
+  // The emulators run no functions: a workspace whose copy of who may do what (D-426) isn't in the Realtime Database
+  // after ACCESS_ASK_MS asks `syncAccess` for it, and Chrome logs the refused load. One such line is let go for each
+  // syncAccess request that failed; any other refused load still fails the flow.
+  let asked = 0
+  page.on('requestfailed', (r) => {
+    if (r.url().includes('/syncAccess')) asked++
+    debug('    request failed', r.url().slice(0, 200), r.failure()?.errorText)
+  })
+  const unasked = () => {
+    for (let i = said.length - 1; i >= 0 && asked > 0; i--) if (said[i] === 'Failed to load resource: net::ERR_CONNECTION_REFUSED') (said.splice(i, 1), asked--)
+  }
   try {
     debug('  start', name)
-    const f = await flow.start(page, said)
+    const f = await flow.start(page, said).catch((e) => {
+      throw new StartFailed(e.message)
+    })
     await flow.run(f)
+    unasked()
     for (const w of new Set(said)) problems.push(`${name}: ${w}`)
     if (!said.length) console.log(`  ok  ${name}`)
   } catch (e) {
+    unasked()
+    if (e instanceof StartFailed && again) {
+      console.log(`  again  ${name}: ${e.message.slice(0, 160)}`)
+      await close().catch(() => {})
+      return run(flow, make, false)
+    }
     problems.push(`${name}: ${e.message.slice(0, 600)}`)
     for (const w of new Set(said)) problems.push(`${name}: ${w}`)
   }
-  await close()
+  await close().catch(() => {})
 }
 try {
   if (staged.length) {
@@ -207,10 +236,15 @@ try {
           start: async (page, said) => {
             await page.goto(`${server.url}/`, { waitUntil: 'load', timeout: READY_MS })
             await waitIn(page, () => !!window.__flow, 'the app never set window.__flow (VITE_USE_EMULATORS?)')
-            const ids = await page.evaluate(async (seed) => {
-              await window.__flow.signIn('Alice')
-              return window.__flow.seed(seed)
-            }, flow.seed)
+            const ids = await Promise.race([
+              page.evaluate(async (seed) => {
+                await window.__flow.signIn('Alice')
+                return window.__flow.seed(seed)
+              }, flow.seed),
+              sleep(READY_MS).then(() => {
+                throw new Error(`signing in and seeding took over ${READY_MS / 1000} s`)
+              }),
+            ])
             debug('    seeded', JSON.stringify(ids))
             await page.goto(`${server.url}${flow.open ? flow.open(ids) : `/workspaces/${ids.wid}`}`, { waitUntil: 'load', timeout: READY_MS })
             await waitIn(page, () => !!window.__curtain?.getState().revealed && !!window.__flow, 'the workspace never showed')
@@ -221,12 +255,12 @@ try {
             return f
           },
         },
-        // A browser context each: its own sign-in and storage, a few connections only (emulators: the 6th load in one
-        // tab stalls).
+        // A browser each: its own sign-in and storage, a few connections only (emulators: the 6th load in one tab
+        // stalls), and one that goes down (seen once, a run of many) takes only its flow with it.
         async () => {
-          const context = await browser.createBrowserContext()
-          const page = await context.newPage()
-          return { page, close: () => context.close() }
+          const own = await launch()
+          const page = await own.newPage()
+          return { page, close: () => own.close() }
         },
       )
   }

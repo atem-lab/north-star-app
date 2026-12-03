@@ -1688,6 +1688,7 @@ Offered, not asked for: a deck's column width, the document reader's window.
 - A card's panel closed in focus never left (SidePanel's `usePresence()` held AnimatePresence; EdgeColumn's clock restarted on each draw), keeping Escape and the agent's orb: fixed in SidePanel.tsx and EdgeColumn.tsx.
 - `npm run check:flows` (scripts/check-flows.mjs, tests/flows/focus-escape.flow.mjs, src/demo/flowStages.ts, `__demo.tick`, `__demo.route`), CI job `flows`; tests/unit/edgeColumnLeaves.test.ts.
 - Checked: the flows 3/3 (the two panel flows and the unit test fail on the old code), unit 1305, tsc, check:kit/tokens/gallery/repeats names. The orb back in its corner: checked by agent-corner.flow.mjs (fails on the old SidePanel).
+- Then check:flows grew to 39 flows: writes on the emulators (seeds in tests/flows/seeds/, src/data/flowSeed.ts), the rest of docs/specs/flows.md on demo stages; two full runs in a row clean.
 
 ## Done (the kit at v0.5.8, the touch icon, D-452, 2026-12-02)
 - The touch and app icons are the favicon's cursor, 62 % tall, on their black square (the kit's `variant: 'fav'`); here `public/apple-touch-icon.png` with `?v=2`; atem-lab.com moved too.
