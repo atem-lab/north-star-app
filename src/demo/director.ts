@@ -63,6 +63,9 @@ export type Scene = {
   // Done to the fresh stage before it settles (a camera put somewhere, a piece's view framed): part of the first frame,
   // not a step.
   setup?: Action[]
+  // The agent mounted beside the screen (its orb in the corner), as the app's WorkspaceLayout does: check:flows' stages
+  // (flowStages.ts). The lessons' scenes leave it out (its lessons wait for its redesign, D-312).
+  agent?: boolean
   steps: Step[]
 }
 

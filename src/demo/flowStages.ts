@@ -20,4 +20,8 @@ export const FLOW_STAGES: Record<string, Scene> = {
     route: focusRoute(),
     size: [960, 600],
   }),
+  // The same, with the agent closed in its corner (its orb), as in the app.
+  get 'plane-focus-agent'() {
+    return { ...FLOW_STAGES['plane-focus'], id: 'plane-focus-agent', agent: true }
+  },
 }

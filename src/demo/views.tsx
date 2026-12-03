@@ -3,7 +3,7 @@
 // stage's own store. WorkspaceLayout itself can't be mounted (it loads the workspace from Firestore).
 // The side nav is the app's own (SideNav.tsx); a pick in its `+` menu is refused like every write (the scene shows what
 // it would have made with set()).
-import { useContext, useLayoutEffect } from 'react'
+import { lazy, Suspense, useContext, useLayoutEffect } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { MAIN, setCanvasHere } from '../data/canvases'
 import { useCanvasSwap, WorkspaceScreen } from '../views/workspace/canvas/WorkspaceScreen'
@@ -35,7 +35,19 @@ function useShownCanvas(wid: string) {
   return shown
 }
 
-export function CanvasScreen() {
+// Loaded only by a stage that asks for it (`agent`): the lessons' scenes never pull the agent's code in.
+const Agent = lazy(() => import('../agent/ui/Agent').then((m) => ({ default: m.Agent })))
+
+export function CanvasScreen({ agent = false }: { agent?: boolean }) {
   const { wid } = useWs()
-  return <WorkspaceScreen shown={useShownCanvas(wid)} editor />
+  return (
+    <>
+      <WorkspaceScreen shown={useShownCanvas(wid)} editor />
+      {agent && (
+        <Suspense fallback={null}>
+          <Agent />
+        </Suspense>
+      )}
+    </>
+  )
 }

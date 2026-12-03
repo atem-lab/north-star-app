@@ -57,7 +57,7 @@ export function Stage({ scene, onReady, onError }: { scene: Scene; onReady: (c: 
         <Navigator onNavigate={onNavigate} />
         <WorkspaceContext.Provider value={store}>
           <div ref={root} className={styles.stage} data-scene={scene.id} style={{ width: w, height: h, transform: scale === 1 ? undefined : `scale(${scale})` }}>
-            <CanvasScreen />
+            <CanvasScreen agent={scene.agent} />
           </div>
           {/* The hand and the key chip over everything the page draws, what it puts in the body too (a card's panel, a
               menu): a layer of the stage's size and scale, last in the body. */}

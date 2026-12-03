@@ -13,7 +13,7 @@ flows to write, most valuable first. Each one: the steps, what must be true at t
   checked yet (§3).
 
 A flow is written failing first when it comes from a fault found by hand. ✅ marks the built ones: tests/flows/
-focus-escape, escape-chain (§1) and panels (§2, §5). With only a left column open the sheet's right side is its gap
+focus-escape, escape-chain (§1), panels (§2, §5) and agent-corner (2.10). With only a left column open the sheet's right side is its gap
 (8 px), not 0: panels' 2.6 compares with that.
 
 ## 1. Escape: what opened last closes first, the next one goes on down
@@ -56,17 +56,16 @@ sheet that never comes back, breaks the layout everywhere after it.
 | 2.7 | ✅ A place as the page | open Docs, `full`, then back | the page, then the canvas again with focus kept | built |
 | 2.8 | Place in the address | open Talk, read the route | `?place=talk`; back closes it | stage (the demo doesn't keep places in the address: `usePlaceAddress` is WorkspaceLayout's) |
 | 2.9 | ✅ Leaving focus with a panel open | click card, `[unfocus]` | panel gone with the focus, sheet 0 | built |
-| 2.10 | Agent and card share the right | ⌘J, click card, switch tabs, close both | tabs while both, the orb back in its corner after | agent |
+| 2.10 | ✅ The orb back in its corner | a card's panel opened, closed by Esc or `×` | the orb stepped left of the panel, then back where it was | built (agent-corner) |
+| 2.11 | Agent and card share the right | ⌘J, click card, switch tabs, close both | tabs while both, the orb back in its corner after | ready (stage `plane-focus-agent`) |
 
 ## 3. Making the stage able to do more
 
 These widen what flows can reach. Each is a small change, done once.
 
-- **The agent on the stage.** The agent is mounted by `WorkspaceLayout` (the app's, which loads the workspace from
-  Firestore), not by `WorkspaceScreen`, which is what the demo mounts. The lessons never needed it (the agent's lessons
-  wait for its redesign, D-312). To have it: a stage option (`agent: true`) that mounts `<Agent />` beside
-  `CanvasScreen`, checking that nothing in it reaches Firebase when the demo has none (its keys and chats would need
-  stubs or be left empty). Then `f.state()` reads the orb's box.
+- ✅ **The agent on the stage.** The app mounts it in `WorkspaceLayout` (which loads from Firestore), the demo only
+  `WorkspaceScreen`; a stage's `agent: true` mounts `<Agent />` beside it, its code loaded only then (views.tsx). Stage
+  `plane-focus-agent`. It opens with the demo's made-up person and no Firebase; sending a message is not tried.
 - **Writes into the stage's store.** Today every write is refused. For flows, a mode where `src/data/` writes go to the
   stage's store instead (the store already exists: makeStore), so undo, delete, make, move can be tried. Bigger: it
   touches the data layer's seam; the other way is flows on the emulators (slower, needs Java, a seeded workspace).
