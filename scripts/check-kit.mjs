@@ -86,7 +86,9 @@ RULES.code = [
   // D-458: a live read is a source (data/live.ts): shared by everyone who reads the same key, answered the same three
   // ways, measured. The hooks built on it (data/hooks.ts) are its home; a listener written by hand is none of that.
   // One-time reads are counted with them: each is a wait someone sees and nothing measures.
-  ['rawRead', /\b(?:onSnapshot|getDocs?|getDocFromCache|getDocsFromServer|getCountFromServer|onValue|onChildAdded|onChildRemoved)\(/g, /^src\/data\/(?:hooks|live|reads)\.ts$/],
+  ['rawRead', /\b(?:onSnapshot|getDocs?|getDocFromCache|getDocsFromServer|getCountFromServer|onValue|onChildAdded|onChildRemoved|httpsCallable|getBlob|getBytes|getDownloadURL)\(/g, /^src\/data\/(?:hooks|live|reads|firebase)\.ts$/],
+  // A request made with fetch: counted where it is made, through state/net.ts' `request(what)`.
+  ['rawFetch', /(?<![\w.$])fetch\(/g, /^src\/state\/net\.ts$/],
 ]
 const HINT = {
   windowKeys: 'a key or pointer listener on the window: use ui/foundation (useEscapeLayer, useDismiss, pressDrag, dragPointer, panPointer, keysTaken)',
@@ -96,7 +98,8 @@ const HINT = {
   rawCut: 'a cut at a typed number: name it in model/limits.ts and import it',
   kitRaw: 'a raw element inside the kit: build the pattern from the primitives (Button, Field, Checkbox…)',
   laterCode: 'code loaded later by hand (import(), lazy()): declare it as a part in a *.parts.ts file beside what uses it (state/part.ts, docs/specs/loads.md), then part.load() in a handler or <PartView> to draw it',
-  rawRead: 'a read from the server written by hand: in a component read it with the query hooks (data/hooks.ts: useQuery, useDoc, usePaged); elsewhere with data/reads.ts (fetchDoc, fetchDocs, watchDoc, watchQuery, watchValue…): measured, and a live one says what a failure does (docs/specs/loads.md)',
+  rawRead: 'a read from the server written by hand: in a component read it with the query hooks (data/hooks.ts: useQuery, useDoc, usePaged); elsewhere with data/reads.ts (fetchDoc, fetchDocs, fetchFile, watchDoc, watchQuery, watchValue…), a server function with callFunction (data/firebase.ts): measured, and a live one says what a failure does (docs/specs/loads.md)',
+  rawFetch: "a bare fetch(): make the request with state/net.ts' request(what)(url, init), which counts it (its name and how long it took, never what was sent)",
   kindSwitch: "a piece kind told apart by its name in a view: read it from the kind record (canvas/pieceKinds.tsx: PIECE_KINDS, kindRecord, LensTools, LensSetup), or say why with kit-ok",
 }
 const isCode = (name) => name in HINT

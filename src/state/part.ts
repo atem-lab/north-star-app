@@ -56,7 +56,7 @@ export function holdPart(name: string, how: 'waiting' | 'failed' | null) {
   else HELD?.delete(name)
 }
 
-export function part<M>(name: string, moment: Moment, fetch: () => Promise<M>, shows: Shows): Part<M> {
+export function part<M>(name: string, moment: Moment, get: () => Promise<M>, shows: Shows): Part<M> {
   let here: M | null = null
   let asking: Promise<M> | null = null
   const ask = () => {
@@ -64,7 +64,7 @@ export function part<M>(name: string, moment: Moment, fetch: () => Promise<M>, s
     if (held) return held === 'waiting' ? new Promise<M>(() => {}) : Promise.reject<M>(new Error(`${name}: held back as failed (dev)`))
     if (asking) return asking
     const came = loadBegan('part', name)
-    return (asking = fetch().then(
+    return (asking = get().then(
       (m) => (came(), (here = m)),
       (e) => {
         came({ failed: true })

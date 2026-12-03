@@ -247,6 +247,19 @@ connection's own state in presence, and an agent's run on the server, whose fail
 Not shared yet: `usePaged` (the members, in six places) and these listeners outside the hooks, each of which has
 one caller.
 
+**Every other request too (2026-12-04; the user: "her türlü fetch requesti").** What was still outside:
+- A server function is called only through `callFunction` (data/firebase.ts), which counts it by its name; the two
+  places that went round it (the access copy, deleting an account) use it now.
+- A file's bytes come through `fetchFile` (data/reads.ts), counted by its folder, never by its name.
+- A request made with `fetch` goes through `request(what)` (`src/state/net.ts`): the agent's calls to OpenAI and
+  to Claude, and the font it draws pictures with. Counted by the name given and how long the answer's head took;
+  never the address, the headers or the body, which carry a person's key and words.
+check:kit's `rawRead` now refuses `httpsCallable`, `getBlob`, `getBytes` and `getDownloadURL` by hand too, and its
+new `rawFetch` a bare `fetch(`; both at 0. The measure counts these as `calls` (a workspace's opening makes one on
+the emulators: the ask for the access copy, which the server keeps by itself where functions run).
+Outside still: writes (they have their own door, `tracked`, and are not counted), uploads to Storage, and the
+Realtime Database's two transactions in live writing.
+
 ## 7. Open, to look at with the user (noted 2026-12-03: "sonra bakarız")
 
 Things seen on the way that are a choice of look or of words, left as they are:

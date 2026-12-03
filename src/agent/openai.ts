@@ -34,6 +34,7 @@
 import { joinSources, type ImagePart, type ModelEvent, type ModelMessage, type ModelRequest, type ModelResponse, type Source, type StopReason, type ToolCall, type ToolDef, type Usage } from './contract'
 import { abortError, ProviderError, respondFrom, type ProviderErrorKind, type StreamingModel } from './provider'
 import { WEB_SEARCHES } from './web'
+import { request } from '../state/net'
 
 const OPENAI_API = 'https://api.openai.com/v1'
 
@@ -453,7 +454,7 @@ export function openaiModel(o: OpenAIOptions): OpenAIModel {
   const via = o.via
   if (!key && !via) throw new OpenAIError('An OpenAI key is needed (Settings → the agent).', 'auth')
   const base = o.baseUrl ?? OPENAI_API
-  const h: Http = { key, model: o.model, fetch: o.fetch ?? ((...a) => fetch(...a)), sleep: o.sleep ?? defaultSleep }
+  const h: Http = { key, model: o.model, fetch: o.fetch ?? request('openai'), sleep: o.sleep ?? defaultSleep }
   async function* stream(req: ModelRequest): AsyncGenerator<ModelEvent> {
     const body = requestBody(req, o)
     const headers = { 'Content-Type': 'application/json', Accept: 'text/event-stream' }
@@ -482,7 +483,7 @@ export function openaiModel(o: OpenAIOptions): OpenAIModel {
 export async function listModels(rawKey: string, o: Pick<OpenAIOptions, 'fetch' | 'baseUrl' | 'sleep'> & { signal?: AbortSignal } = {}): Promise<string[]> {
   const key = typeof rawKey === 'string' ? rawKey.trim() : ''
   if (!key) throw new OpenAIError('An OpenAI key is needed (Settings → the agent).', 'auth')
-  const h: Http = { key, model: 'the model list', fetch: o.fetch ?? ((...a) => fetch(...a)), sleep: o.sleep ?? defaultSleep }
+  const h: Http = { key, model: 'the model list', fetch: o.fetch ?? request('openai: models'), sleep: o.sleep ?? defaultSleep }
   const res = await send(h, `${o.baseUrl ?? OPENAI_API}/models`, { method: 'GET', headers: { Authorization: `Bearer ${key}` } }, o.signal)
   const j = (await res.json()) as { data?: { id?: string }[] }
   return [...new Set((j.data ?? []).map((m) => m.id).filter((x): x is string => typeof x === 'string'))].sort()

@@ -2,12 +2,15 @@
 // call (the hooks, data/hooks.ts, are the other; check:kit's `rawRead` refuses one anywhere else). Each is written to
 // the loads list (state/loads.ts), so what a moment reads is measured where it is read; and a live one must say what
 // a failure does, since a listener with nothing for that fails without a word.
-// - once: `fetchDoc`, `fetchDocs`, `fetchDocCached` (the browser's cache only, never the server)
+// - once: `fetchDoc`, `fetchDocs`, `fetchDocCached` (the browser's cache only, never the server), `fetchFile` (a
+//   file's bytes from Storage)
 // - live, Firestore: `watchDoc`, `watchQuery`
 // - live, the Realtime Database: `watchValue` (`once`: its first answer only), `watchAdded`, `watchRemoved`
 import { getDoc, getDocFromCache, getDocs, onSnapshot, type CollectionReference, type DocumentData, type DocumentReference, type DocumentSnapshot, type Query, type QuerySnapshot, type SnapshotListenOptions } from 'firebase/firestore'
 import { onChildAdded, onChildRemoved, onValue, type DataSnapshot, type Query as RtQuery } from 'firebase/database'
 import { loadBegan } from '../state/loads'
+import { firebaseStorage } from './data.parts'
+import { storageOf } from './firebase'
 
 // A failure nobody can act on (the connection's own state): said here so it is a choice, not a thing forgotten.
 export const quiet = () => {}
@@ -53,4 +56,10 @@ export function watchAdded(q: RtQuery, on: (snap: DataSnapshot) => void, fail: (
 
 export function watchRemoved(q: RtQuery, on: (snap: DataSnapshot) => void, fail: (e: Error) => void): () => void {
   return onChildRemoved(q, on, fail)
+}
+
+// A file's bytes from Storage, read through the rules (never a download link, which anyone holding it could open).
+// Counted by the folder it is in, not by its name (a file's name is the person's own).
+export function fetchFile(path: string): Promise<Blob> {
+  return once(`file: ${path.split('/').slice(0, -1).join('/')}`, () => Promise.all([storageOf(), firebaseStorage.load()]).then(([st, { ref, getBlob }]) => getBlob(ref(st, path))), () => 1)
 }

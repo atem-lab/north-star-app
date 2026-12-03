@@ -39,6 +39,7 @@ import { addUsage, joinSources, type Source, type WebUse } from './contract'
 import { abortError, claudeModern, ProviderError, respondFrom, type ProviderErrorKind, type StreamingModel } from './provider'
 import { fitsStrict, redact, type Effort } from './openai'
 import { WEB_SEARCHES } from './web'
+import { request } from '../state/net'
 
 export type AnthropicOptions = {
   key: string
@@ -291,7 +292,7 @@ function plainFailure(e: unknown, model: string, key: string): Error {
 export type AnthropicModel = StreamingModel
 
 const clientOf = (key: string, o: Pick<AnthropicOptions, 'fetch' | 'baseUrl'>) =>
-  new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true, maxRetries: 2, ...(o.fetch ? { fetch: o.fetch } : {}), ...(o.baseUrl ? { baseURL: o.baseUrl } : {}) })
+  new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true, maxRetries: 2, fetch: o.fetch ?? request('claude'), ...(o.baseUrl ? { baseURL: o.baseUrl } : {}) })
 
 export function anthropicModel(o: AnthropicOptions): AnthropicModel {
   // Trimmed: a key pasted with a space or a newline still works.

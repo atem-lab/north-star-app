@@ -7,6 +7,7 @@ import latin from '@fontsource-variable/inter/files/inter-latin-opsz-normal.woff
 import latinExt from '@fontsource-variable/inter/files/inter-latin-ext-opsz-normal.woff2?url'
 import type { ImagePart } from '../contract'
 import { PICTURE_FONT } from '../picture'
+import { request } from '../../state/net'
 
 const FACES = [
   { family: PICTURE_FONT, url: latin },
@@ -59,7 +60,7 @@ let style: Promise<string> | null = null
 const fontStyle = () =>
   (style ??= Promise.all(
     FACES.map(async (f) => {
-      const src = await dataUrl(await (await fetch(f.url)).blob())
+      const src = await dataUrl(await (await request('a font')(f.url)).blob())
       return `@font-face{font-family:'${f.family}';font-weight:100 900;src:url(${src}) format('woff2')}`
     }),
   ).then(

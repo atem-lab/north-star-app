@@ -7,6 +7,7 @@ import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth'
 import type { Functions } from 'firebase/functions'
 import type { FirebaseStorage } from 'firebase/storage'
 import { firebaseFunctions, firebaseStorage } from './data.parts'
+import { loadBegan } from '../state/loads'
 
 const env = import.meta.env
 
@@ -76,11 +77,18 @@ export function functionsOf(): Promise<Functions> {
 }
 
 // A callable function's answer; a refusal comes back as an Error in the function's own words (never the SDK's code).
-export async function callFunction<T>(name: string, data: unknown, fallback: string): Promise<T> {
-  const [f, { httpsCallable }] = await Promise.all([functionsOf(), firebaseFunctions.load()])
+// The one way a server function is called (check:kit's `rawRead` refuses `httpsCallable` anywhere else), counted in
+// the loads list by its name and how long it took, never by what was sent (D-458). `timeout`: for one that may take
+// longer than the SDK waits.
+export async function callFunction<T>(name: string, data: unknown, fallback: string, opts: { timeout?: number } = {}): Promise<T> {
+  const answered = loadBegan('call', `function: ${name}`)
   try {
-    return (await httpsCallable(f, name)(data)).data as T
+    const [f, { httpsCallable }] = await Promise.all([functionsOf(), firebaseFunctions.load()])
+    const got = (await httpsCallable(f, name, opts)(data)).data as T
+    answered()
+    return got
   } catch (e) {
+    answered({ failed: true })
     throw new Error((e as Error)?.message || fallback)
   }
 }

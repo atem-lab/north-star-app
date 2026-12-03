@@ -10,7 +10,7 @@
 // The pieces (pieces.ts): a `documents` piece lists them (a table or a shelf of sheets, `DocumentsSetup`); a `document`
 // piece shows one (`docId`).
 import { collection, deleteField, doc, query, updateDoc, where, writeBatch, type DocumentReference } from 'firebase/firestore'
-import { fetchDoc } from './reads'
+import { fetchDoc, fetchFile } from './reads'
 import { useEffect, useMemo, useState } from 'react'
 import { storageOf, useEmulators } from './firebase'
 import { db } from './store'
@@ -217,8 +217,8 @@ const blobs = new Map<string, Promise<Blob>>()
 export function readFile(path: string): Promise<Blob> {
   let got = blobs.get(path)
   if (!got) {
-    got = Promise.all([storageOf(), firebaseStorage.load()]).then(([st, { ref: fileRef, getBlob }]) => getBlob(fileRef(st, path)))
-    got.catch(() => blobs.delete(path))
+    const read = (got = fetchFile(path))
+    read.catch(() => blobs.delete(path))
     blobs.set(path, got)
   }
   return got

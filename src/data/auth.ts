@@ -8,8 +8,8 @@ import {
 } from 'firebase/auth'
 import { useEffect, useState } from 'react'
 import { ACCOUNT_DELETE_MS } from '../ui/foundation/feel'
-import { firebase, functionsOf, isDemo, useEmulators } from './firebase'
-import { firebaseFunctions, presenceCode } from './data.parts'
+import { callFunction, firebase, isDemo, useEmulators } from './firebase'
+import { presenceCode } from './data.parts'
 
 export type AuthUser = { id: string; email: string | null; name: string | null; photoURL: string | null }
 
@@ -101,12 +101,7 @@ export async function deleteAccount() {
   const user = firebase?.auth.currentUser
   if (!firebase || !user) return
   await freshSignIn("That's a different Google account. Sign in with the one you want to delete.", 'Your account was not deleted. Sign in with Google to confirm.')
-  const [f, { httpsCallable }] = await Promise.all([functionsOf(), firebaseFunctions.load()])
-  try {
-    await httpsCallable(f, 'deleteAccount', { timeout: ACCOUNT_DELETE_MS })({})
-  } catch (e) {
-    throw new Error((e as Error)?.message || "The account couldn't be deleted. Try again.")
-  }
+  await callFunction('deleteAccount', {}, "The account couldn't be deleted. Try again.", { timeout: ACCOUNT_DELETE_MS })
   await fbSignOut(firebase.auth)
 }
 

@@ -3,24 +3,28 @@
     "sources": 0,
     "docs": 0,
     "waitedDocs": 0,
-    "reads": 0
+    "reads": 0,
+    "calls": 0
   },
   "workspaces page": {
     "sources": 14,
     "docs": 3,
     "waitedDocs": 2,
-    "reads": 0
+    "reads": 0,
+    "calls": 0
   },
   "workspace: small": {
     "sources": 28,
     "docs": 141,
     "waitedDocs": 57,
-    "reads": 2
+    "reads": 2,
+    "calls": 1
   },
   "workspace: big": {
     "sources": 28,
     "docs": 5313,
     "waitedDocs": 470,
-    "reads": 2
+    "reads": 2,
+    "calls": 1
   }
 }
