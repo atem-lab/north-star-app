@@ -134,6 +134,8 @@ export default example({
   PlaneLinks, TextItems, Matrix, Table, Kanban, CardKanban, Timeline, Documents, DocumentPiece: on the canvas, in
   focus, unframed, edit mode, picked. `[grid]`: every state at once, each in a frame of its own (`&alone`), so their
   stores never meet. gallery.html gives the fixtures' clock (`window.__demoClock`): real time, dates from Pazar's day
+  The frames load three at a time, in the order they stand, and one that came up empty is loaded again: a frame is
+  the whole gallery (some 850 modules in dev), and a dozen asking at once left most of them empty (2026-12-03).
   (20 Oct 2026). The check covers `src/views/workspace` too, with a `PENDING` list (G3's components) that only shrinks.
 - **G3 — panels, screens, onboarding (built).** Every component in `src/views/workspace` and `src/onboarding` has
   its example (the check's `PENDING` is empty; `src/onboarding` covered). Helpers beside canvas.tsx: `panels.tsx`

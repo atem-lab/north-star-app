@@ -71,6 +71,10 @@ The user found round 6's glow "a thick band" and chose the fine one. All of it i
 ending is its ring at once, the cursor is in colour and still.
 **Light theme**: the same four colours (the theme's own, darker accents); the glow is held back.
 
+**Round something as big as a panel** (`<Light wide>`, a docked column): the stroke is 2 px, its glow stays on it
+(three of a docked column's sides lie on the screen's edge, where a glow going outward is cut) and one turn takes
+twice as long. With the 1 px stroke of a control the light on a column could not be seen at all (2026-12-03).
+
 ## 4. Not done yet
 
 - **Where W2 is used so far**: a document's text and a PDF, a thread's messages, the agent's memory and its chats,

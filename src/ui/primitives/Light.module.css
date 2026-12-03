@@ -57,6 +57,20 @@
   }
 }
 
+/* Round something as big as a panel (`wide`): a hair's stroke is lost on an edge that long, and three of its sides
+   may lie on the screen's own edge where a glow going outward is cut. So the stroke is wider, its glow stays on it,
+   and it takes longer over the longer way. */
+.light[data-wide] {
+  --work-line: var(--work-line-wide);
+  --work-reach: 0px;
+  --work-soft: var(--work-soft-wide);
+}
+
+.light[data-wide]::before,
+.light[data-wide]::after {
+  animation-duration: var(--dur-work-turn-wide);
+}
+
 /* Working: the stroke and its glow. */
 .light[data-light='work']::before {
   opacity: 1;
@@ -83,6 +97,11 @@
   animation:
     turn var(--dur-work-turn) linear infinite,
     close var(--dur-work-close) var(--ease-out) forwards;
+}
+
+.light[data-wide]:is([data-light='well'], [data-light='ill'])::before,
+.light[data-wide]:is([data-light='well'], [data-light='ill'])::after {
+  animation-duration: var(--dur-work-turn-wide), var(--dur-work-close);
 }
 
 .light:is([data-light='well'], [data-light='ill'])::after {

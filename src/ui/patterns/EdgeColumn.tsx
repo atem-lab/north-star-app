@@ -73,7 +73,7 @@ export function EdgeColumn({ side = 'right', offset = '0px', width, label, onClo
       style={{ [side]: offset, '--column-off': offset, ...(width !== undefined ? { '--column-w': typeof width === 'number' ? `${width}px` : width } : {}), ...style } as CSSProperties}
     >
       {children}
-      <Light state={working ? 'work' : 'off'} />
+      <Light state={working ? 'work' : 'off'} wide />
     </aside>
   )
   return portal ? createPortal(column, document.body) : column

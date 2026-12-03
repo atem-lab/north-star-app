@@ -208,6 +208,7 @@
   --dur-slow: 600ms;
   --dur-blink: 1s; /* a caret's or a pulse's beat */
   --dur-work-turn: 2600ms; /* the light of work going once round a thing */
+  --dur-work-turn-wide: 5200ms; /* once round something as big as a panel: the same pace over a longer way */
   --dur-work-close: 420ms; /* the light closing into a whole ring when the work ends */
   --dur-soft: 1700ms; /* the light passing through a soft shape that stands for what isn't there yet */
   --dur-focus: 700ms; /* what was waited for coming into focus */
@@ -220,6 +221,8 @@
   --work-3: var(--accent-magenta);
   --work-4: var(--accent-yellow);
   --work-line: 1px; /* the stroke */
+  --work-line-wide: 2px; /* the stroke round something as big as a panel, where a hair is lost */
+  --work-soft-wide: 10px; /* and its glow's blur */
   --work-reach: 1.5px; /* how far the glow goes past it */
   --work-soft: 5px; /* the glow's blur */
   --work-bright: 0.4; /* the glow's strength */

@@ -19,6 +19,7 @@ export const DUR = {
   blink: 1000,
   // The light of work (D-453): once round a thing, and closing into a ring when the work ends.
   workTurn: 2600,
+  workTurnWide: 5200,
   workClose: 420,
   // A soft shape's light passing through it, and what was waited for coming into focus (D-453).
   soft: 1700,
