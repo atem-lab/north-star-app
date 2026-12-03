@@ -101,6 +101,29 @@ jobs:
       - run: npm ci
       - run: npm run check:flows
 
+  # What each moment loads (measure:loads, D-458): the app's own build on the emulators in headless Chrome, a small and a
+  # big seeded workspace; the listeners started, the documents read (and how many of them the curtain waited for), the
+  # one-time reads and the calls are held by scripts/loads-baseline.json. Times are printed, never failed on: this
+  # machine is not a person's. Its own job, as the flows': red without holding the deploy.
+  loads:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      - run: npm run measure:loads
+
   # Copied blocks and unused files or exports (check:repeats, D-391: jscpd and knip, installed in the job's own cache).
   # Its own job, as gallery-live: it shows red without holding the deploy.
   repeats:

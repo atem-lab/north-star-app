@@ -256,6 +256,10 @@ if (jsonAt) (writeFileSync(jsonAt, JSON.stringify(rows, null, 1)), console.log(`
 // ---- The baseline: counts only, and only those that were the same in every run.
 // Not the code's size: check:bundle holds that, for every moment and part, from the build itself.
 const HELD = ['sources', 'docs', 'waitedDocs', 'reads', 'calls']
+// What the curtain waited for depends a little on how fast the machine is: a small listener beside the workspace's
+// own (the members, who read what) answers just before or just after the curtain lets go. A few documents of room; a
+// heavy collection back in the frame is hundreds over.
+const room = (k, was) => (k === 'waitedDocs' ? Math.max(10, Math.ceil(was / 20)) : 0)
 const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null
 const now = Object.fromEntries(rows.map((r) => [r.name, Object.fromEntries(HELD.filter((k) => r.counts[k] !== null).map((k) => [k, k.endsWith('Kb') ? Math.ceil(r.counts[k]) : r.counts[k]]))]))
 if (flag('--write')) {
@@ -272,7 +276,7 @@ if (flag('--write')) {
     for (const [k, v] of Object.entries(counts)) {
       const was = baseline[name]?.[k]
       if (was === undefined) continue
-      if (v > was) over.push(`${name}: ${k} ${v}, over its ${was}`)
+      if (v > was + room(k, was)) over.push(`${name}: ${k} ${v}, over its ${was}`)
       if (v < was) under.push(`${name}: ${k} ${was} → ${v}`)
     }
   if (over.length) {
