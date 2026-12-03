@@ -11,8 +11,9 @@ import { setReadOnly } from '../data/history'
 import { useCurtain } from '../state/curtain'
 import { useMotion } from '../state/motion'
 import { useTheme } from '../state/theme'
-import { load, onError, onLoop, pause, play, record, seek, type Ctx, type Scene } from './director'
+import { load, onError, onLoop, pause, play, record, seek, tick, type Ctx, type Scene } from './director'
 import { SCENES } from './sceneList'
+import { FLOW_STAGES } from './flowStages'
 import { Stage } from './Stage'
 import { watchDemoCss } from './demoCss'
 import { fresh } from './realm'
@@ -28,7 +29,7 @@ setReadOnly('the demo writes nothing', 'demo')
 // No curtain here: the stage is the page from the first frame, entrances play at once.
 useCurtain.getState().setRevealed(true)
 
-window.__demo = { ready: false, t: 0, refused: 0, loops: 0, record, seek: async () => {}, play: () => {}, pause: () => {} }
+window.__demo = { ready: false, t: 0, refused: 0, loops: 0, record, seek: async () => {}, play: () => {}, pause: () => {}, tick }
 
 // A write a handler tried (a drop, a click that would make something) fails on the missing Firebase: counted, not an
 // error, since refusing it is the point. Only a handler's: what throws while drawing is caught by the stage's boundary
@@ -84,16 +85,18 @@ function failed(message: string) {
 onError(failed)
 
 let shown: Scene | null = null
+let shownFlow = false
 // The window's size the scene was drawn at: the stage scales to it once, as it mounts. The frame made another size (the
 // coach fitting it to the scene) draws the scene again.
 let drawnAt = { w: 0, h: 0 }
 // The latest show(): one started after it (a resize, another scene) makes it stop before saying it's ready.
 let showing = 0
 window.addEventListener('resize', () => {
-  if (shown && (innerWidth !== drawnAt.w || innerHeight !== drawnAt.h)) void show(shown.id)
+  if (shown && (innerWidth !== drawnAt.w || innerHeight !== drawnAt.h)) void show(shown.id, shownFlow)
 })
-async function show(id: string) {
-  const s = SCENES[id]
+// `flow`: a stage for check:flows (flowStages.ts), held still: the check moves its clock (`tick`) between real presses.
+async function show(id: string, flow = false) {
+  const s = flow ? FLOW_STAGES[id] : SCENES[id]
   const demo = window.__demo
   const mine = ++showing
   demo.ready = false
@@ -104,6 +107,7 @@ async function show(id: string) {
   }
   demo.error = undefined
   shown = s
+  shownFlow = flow
   Object.assign(demo, { scene: s.id, length: s.length, poster: s.poster, size: s.size })
   drawnAt = { w: innerWidth, h: innerHeight }
   await load(s, mount(s))
@@ -114,7 +118,7 @@ async function show(id: string) {
   // drag's client px are the stage's own (the app divides them by its zoom only).
   tell('ready', { size: s.size })
   // Opened on its own (a check, a look by hand): it plays; in the coach's frame the coach says when.
-  if (window.parent === window && !useMotion.getState().reduced) play()
+  if (window.parent === window && !flow && !useMotion.getState().reduced) play()
 }
 
 onLoop(() => {
@@ -142,7 +146,8 @@ window.addEventListener('message', (e) => {
   } else if (m.type === 'scene' && typeof m.scene === 'string') void show(m.scene)
 })
 
-void show(new URLSearchParams(location.hash.slice(1)).get('scene') ?? 'canvas-fit')
+const asked = new URLSearchParams(location.hash.slice(1))
+void (asked.get('flow') ? show(asked.get('flow')!, true) : show(asked.get('scene') ?? 'canvas-fit'))
 
 // Dev only: the stores, for checks by hand.
 if (import.meta.env.DEV) (window as unknown as { __demoStores: unknown }).__demoStores = { useCanvasView, useKanbanUi }

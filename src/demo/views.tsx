@@ -4,7 +4,7 @@
 // The side nav is the app's own (SideNav.tsx); a pick in its `+` menu is refused like every write (the scene shows what
 // it would have made with set()).
 import { useContext, useLayoutEffect } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { MAIN, setCanvasHere } from '../data/canvases'
 import { useCanvasSwap, WorkspaceScreen } from '../views/workspace/canvas/WorkspaceScreen'
 import { useWs, WorkspaceContext } from '../views/workspace/canvas/context'
@@ -12,7 +12,10 @@ import { useWs, WorkspaceContext } from '../views/workspace/canvas/context'
 // The router's navigate, for the director's `ui.focus`.
 export function Navigator({ onNavigate }: { onNavigate: (go: (to: string) => void) => void }) {
   const navigate = useNavigate()
+  const at = useLocation()
   useLayoutEffect(() => onNavigate((to) => navigate(to)), [navigate, onNavigate])
+  // Where the stage is, for check:flows (`?focus=` while a piece is in focus).
+  useLayoutEffect(() => void (window.__demo.route = at.pathname + at.search), [at])
   return null
 }
 

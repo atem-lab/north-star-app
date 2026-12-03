@@ -47,15 +47,20 @@ type Props = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
 export function EdgeColumn({ side = 'right', offset = '0px', width, label, onClose, escape = true, portal = true, elRef, behind, working, className, style, children, ...rest }: Props) {
   const own = useRef<HTMLElement>(null)
   const root = elRef ?? own
-  useEscapeLayer(() => onClose?.(), { on: escape && !!onClose && !behind, root })
   const [present, safeToRemove] = usePresence()
+  // Leaving, it hears Escape no more: the next one is for what's under it (a plane's focus).
+  useEscapeLayer(() => onClose?.(), { on: escape && !!onClose && !behind && present, root })
   useSheetColumn(root, side, present)
-  // Leaving: the sheet travels back over it first (Sheet.module.css's time), then it goes.
+  // Leaving: the sheet travels back over it first (Sheet.module.css's time), then it goes. The clock starts once, when it
+  // starts leaving: `safeToRemove` is a new function on every draw of what holds it, and a holder that draws more often
+  // than that time (a card's panel while the view glides home) kept it from ever going (tests/unit/edgeColumnLeaves).
+  const remove = useRef(safeToRemove)
+  remove.current = safeToRemove
   useEffect(() => {
     if (present) return
-    const t = setTimeout(() => safeToRemove?.(), isReducedMotion() ? 0 : DUR.slow)
+    const t = setTimeout(() => remove.current?.(), isReducedMotion() ? 0 : DUR.slow)
     return () => clearTimeout(t)
-  }, [present, safeToRemove])
+  }, [present])
   const column = (
     <aside
       ref={root}

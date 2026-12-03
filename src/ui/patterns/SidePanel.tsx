@@ -13,7 +13,7 @@ import { EdgeColumn } from './EdgeColumn'
 import { PanelHead } from './PanelHead'
 import { RightTabs } from './RightTabs'
 import { useBehind, useRightColumn, useThingPanel } from '../foundation/rightColumn'
-import { usePresence } from 'motion/react'
+import { useIsPresent } from 'motion/react'
 import { dragPanelWidth, keepPanelWidth } from './panelWidth'
 
 type Props = {
@@ -41,7 +41,9 @@ export function SidePanel({ kind, tone, title, label, of, onClose, actions, widt
   // Where its right edge is on the screen, read as a drag starts (what's beside it or the agent's column can move it).
   const edge = useRef(0)
   const agent = useRightColumn((s) => s.agent)
-  const [present] = usePresence()
+  // Read, never `usePresence()`: that one makes the leaving wait for a `safeToRemove` this never calls, so a closed panel
+  // stayed for good, keeping Escape and the sheet (2026-12-03). EdgeColumn is what says when it may go.
+  const present = useIsPresent()
   useThingPanel(kind, of ?? label, present)
   return (
     <EdgeColumn

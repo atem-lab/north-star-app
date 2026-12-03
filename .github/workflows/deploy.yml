@@ -79,6 +79,19 @@ jobs:
       - run: npm ci
       - run: npm run check:scenes
 
+  # What a person does, step by step, in the real components (check:flows, tests/flows/): Escape out of a focus with a
+  # panel on the way… Its own job, as the scenes': red without holding the deploy.
+  flows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check:flows
+
   # Copied blocks and unused files or exports (check:repeats, D-391: jscpd and knip, installed in the job's own cache).
   # Its own job, as gallery-live: it shows red without holding the deploy.
   repeats:

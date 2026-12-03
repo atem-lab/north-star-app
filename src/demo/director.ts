@@ -849,6 +849,27 @@ export async function seek(t: number) {
   await busy
 }
 
+// The clock moved on by `ms` in frames, and nothing else: no step of the scene, no loop. What `npm run check:flows`
+// drives a stage with between its real key presses and clicks (scripts/check-flows.mjs), the page drawing each frame.
+export async function tick(ms: number) {
+  const go = async () => {
+    for (let left = ms; left > 1e-6; left -= FRAME) {
+      const dt = Math.min(FRAME, left)
+      stepClock(dt)
+      await yieldTask()
+      await yieldTask()
+      await yieldTask()
+      stepAnimations(dt)
+    }
+    for (let i = 0; i < 3; i++) {
+      stepClock(0)
+      await yieldTask()
+    }
+  }
+  busy = busy.then(go)
+  await busy
+}
+
 export const onLoop = (f: () => void) => void (listeners.loop = f)
 export const onError = (f: (message: string) => void) => void (listeners.error = f)
 // What the scenes check reads: the presses since the scene last started, and frames shown at a seam.
@@ -874,6 +895,9 @@ export type DemoHandle = {
   seek: (t: number) => Promise<void>
   play: () => void
   pause: () => void
+  // check:flows (scripts/check-flows.mjs): the clock moved on by `ms`, held otherwise; where the stage's router is.
+  tick: (ms: number) => Promise<void>
+  route?: string
 }
 
 declare global {

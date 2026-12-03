@@ -40,6 +40,9 @@ Functions in `functions/` for the assistant's shared workspace key (D-079).
 - `npm run check:scenes`: every lesson's scene (src/demo/scenes) played to its end in headless Chrome; a step that finds
   nothing, or an error on the page, fails it (D-401; about a minute, by hand and in CI's own job); `-- <name part>` runs
   some; `check:scenes:full` is the long one with pictures (needs DEMO_URL and PUPPETEER_CORE)
+- `npm run check:flows`: what a person does, step by step (tests/flows/*.flow.mjs), with real keys and clicks in headless
+  Chrome on the demo realm's stages (src/demo/flowStages.ts), the clock moved only by the flow (D-455; ~30 s, CI's own
+  job); a fault found by hand gets its failing flow first; `-- <name part>` runs some, `FLOWS_DEBUG=1` prints each step
 - `npm run check:kit`: hand-made UI outside src/ui no more than scripts/kit-baseline.json (D-326); and behaviour written by hand
   where a shared home exists (D-391: a window key or pointer listener, a frame loop, localStorage, a cut at a typed
   number in model/ops/data, a raw element in the kit's patterns), today's in the baseline, new ones refused; the dev

@@ -1684,6 +1684,11 @@ Offered, not asked for: a deck's column width, the document reader's window.
 ## Done (the kit at v0.5.5, atem-kit after a stopped run, D-447, 2026-12-01)
 - atem-kit writes index.html before copying icons and runs from a path with spaces; the kit v0.5.5.
 - Checked: atem-kit in a copy (red before, green after); tsc, vitest, check:kit/repeats/memory, the build.
+## Done (check:flows, Escape out of focus after a panel, D-455, 2026-12-03)
+- A card's panel closed in focus never left (SidePanel's `usePresence()` held AnimatePresence; EdgeColumn's clock restarted on each draw), keeping Escape and the agent's orb: fixed in SidePanel.tsx and EdgeColumn.tsx.
+- `npm run check:flows` (scripts/check-flows.mjs, tests/flows/focus-escape.flow.mjs, src/demo/flowStages.ts, `__demo.tick`, `__demo.route`), CI job `flows`; tests/unit/edgeColumnLeaves.test.ts.
+- Checked: the flows 3/3 (the two panel flows and the unit test fail on the old code), unit 1305, tsc, check:kit/tokens/gallery/repeats names. Not checked by me in the running app: the orb back in its corner.
+
 ## Done (the kit at v0.5.8, the touch icon, D-452, 2026-12-02)
 - The touch and app icons are the favicon's cursor, 62 % tall, on their black square (the kit's `variant: 'fav'`); here `public/apple-touch-icon.png` with `?v=2`; atem-lab.com moved too.
 - Checked: the kit's 60 checks and CI; old against new on a local page. Not on a real phone.
