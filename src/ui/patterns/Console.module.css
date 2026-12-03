@@ -49,7 +49,7 @@
    little under it. No corner L's anywhere now. */
 .console:not([data-at='foot']):not([data-full]) {
   padding-inline: calc(var(--space-2) * var(--cs, 1));
-  border-radius: var(--radius-full);
+  border-radius: calc(var(--radius-control) * var(--cs, 1));
   box-shadow: 0 0 0 var(--mark-w) var(--mk);
 }
 

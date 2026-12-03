@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corners · one scale, before and after</title>
+<!-- Round 4 of the button preview (2026-12-03, D-456). Every tile is the real component from the gallery, twice:
+     left from the code before this work, right from the code now. To run it: the new code's dev server on 5179
+     (npm run dev -- --port 5179), the old code's on 5180 (git worktree add <dir> d19d909, link node_modules, vite
+     --port 5180), then open http://localhost:5179/docs/specs/button-preview/corners.html. A preview, not app code. -->
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/inter/opsz.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/jetbrains-mono/index.css">
+<style>
+  :root { --sans: 'Inter Variable', system-ui, sans-serif; --mono: 'JetBrains Mono Variable', ui-monospace, monospace; }
+  html, body { margin: 0; background: #0b0b0d; color: #ededed; font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 22px; padding: 12px 20px; background: #0b0b0dee; backdrop-filter: blur(8px); border-bottom: 1px solid #ffffff1f; }
+  .name { font-family: var(--mono); font-size: 12px; letter-spacing: 0.05em; color: #9a9a9a; }
+  .small { padding: 6px 12px; border: 1px solid #ffffff2e; border-radius: 8px; background: none; color: #ddd; font: 12px var(--mono); cursor: pointer; }
+  .small[aria-pressed='true'] { border-color: #2de2e6; color: #2de2e6; }
+  .sp { flex: 1; }
+  .rule { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px; align-items: center; padding: 22px 20px 6px; max-width: 1400px; }
+  .rule h1 { margin: 0 0 8px; font-size: 22px; font-weight: 600; }
+  .rule p { margin: 0 0 8px; font-size: 14px; line-height: 1.55; color: #c9c9c9; max-width: 760px; }
+  .rule b { color: #fff; }
+  table { border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  td, th { padding: 5px 18px 5px 0; text-align: left; vertical-align: top; color: #c9c9c9; }
+  th { font: 500 11px var(--mono); letter-spacing: 0.05em; color: #8a8a8a; }
+  td:first-child { font-family: var(--mono); color: #fff; white-space: nowrap; }
+  td.was { color: #8a8a8a; white-space: nowrap; }
+  /* The ladder: the five corners, each inside the next, to scale. A drawing of the rule, not of the app. */
+  .ladder { position: relative; width: 360px; height: 236px; border: 1px solid #ffffff59; border-radius: 24px; font: 11px var(--mono); color: #9a9a9a; }
+  .ladder i { position: absolute; font-style: normal; }
+  .ladder .w { top: 9px; left: 24px; }
+  .ladder .menu { position: absolute; inset: 32px 8px 8px 150px; border: 1px solid #ffffff59; border-radius: 16px; }
+  .ladder .menu > i { top: 8px; left: 14px; }
+  .ladder .row { position: absolute; inset: 30px 8px auto 8px; height: 30px; border-radius: 8px; background: #ffffff1f; display: flex; align-items: center; justify-content: space-between; padding: 0 4px 0 10px; color: #ededed; }
+  .ladder .chip { padding: 2px 7px; border: 1px solid #ffffff59; border-radius: 4px; color: #c9c9c9; }
+  .ladder .box { position: absolute; inset: 44px auto auto 12px; width: 122px; height: 74px; border-radius: 12px; background: #ffffff14; }
+  .ladder .box > i { top: 9px; left: 12px; }
+  .ladder .btn { position: absolute; left: 12px; bottom: 12px; height: 24px; padding: 0 12px; border-radius: 8px; background: #fff; color: #000; display: flex; align-items: center; }
+  .ladder .dot { position: absolute; left: 96px; bottom: 19px; width: 10px; height: 10px; border-radius: 99px; background: #2de2e6; }
+  main { display: grid; gap: 22px; padding: 18px 20px 60px; }
+  section { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+  section > h2 { grid-column: 1 / -1; margin: 0; font-size: 13px; font-weight: 400; color: #b5b5b5; }
+  section > h2 b { font-family: var(--mono); font-weight: 500; color: #fff; }
+  .side { font: 11px var(--mono); letter-spacing: 0.05em; color: #8a8a8a; }
+  .side[data-new] { color: #2de2e6; }
+  iframe { width: 100%; border: 1px solid #ffffff1f; border-radius: 6px; background: #000; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <span class="name">CORNERS · BEFORE AND AFTER</span>
+  <span class="sp"></span>
+  <button class="small" data-theme="dark" aria-pressed="true">dark</button>
+  <button class="small" data-theme="light" aria-pressed="false">light</button>
+</header>
+<div class="rule">
+  <div>
+    <h1>One scale of corners, picked by size</h1>
+    <p>Before, a thing’s corner came from <b>what kind it was</b>: every control a full pill whatever its size, surfaces 14, 16 or 24. So a 16 px chip, a 24 px button, a 32 px field and the notice were all “fully round”, and nothing lined up with the menu or the window it sat in.</p>
+    <p>Now a corner comes from <b>how big the thing is</b>, on one ladder of five steps. Each thing that sits inside another is one or two steps smaller, so their corners run side by side (the drawing). Only what is a dot stays a circle.</p>
+    <table>
+      <tr><th>CORNER</th><th>FOR</th><th>BEFORE</th></tr>
+      <tr><td>4 · chip</td><td>up to a line of small text tall: chips, tags, a card’s type badge, a card named in a message, tags on canvas cards</td><td class="was">pill (square on the canvas)</td></tr>
+      <tr><td>8 · control</td><td>24 to 36 px tall: buttons, tabs, tick rows, options, fields, picked rows in menus and lists, a piece’s console. A button is a third of its height: 8, 10, 12 at its three sizes</td><td class="was">pill</td></tr>
+      <tr><td>12 · box</td><td>several lines: a textarea, a message, an option card, a tip, the notice, a thread’s row, a dock’s and a setup’s top corners</td><td class="was">pill, 12, 14 or 16</td></tr>
+      <tr><td>16 · surface</td><td>what floats: menus, popovers; a card on the canvas</td><td class="was">16</td></tr>
+      <tr><td>24 · window</td><td>modals, the hazard box, the main screen as a sheet</td><td class="was">24</td></tr>
+      <tr><td>circle</td><td>only a dot: lamps, marks, counts, people, a slider’s knob</td><td class="was">circle</td></tr>
+    </table>
+  </div>
+  <div class="ladder" aria-hidden="true">
+    <i class="w">window 24</i>
+    <div class="box"><i>box 12</i></div>
+    <div class="btn">button 8</div><span class="dot"></span>
+    <div class="menu"><i>menu 16</i><div class="row">row 8 <span class="chip">chip 4</span></div></div>
+  </div>
+</div>
+<main id="stage"></main>
+<script>
+const OLD = 'http://localhost:5180', NEW = location.origin
+// [gallery component, state before, state now (when its name changed), what to look at, height]
+const TILES = [
+  ['button', 'sm-tones', '', 'buttons: tones, a switch, at work, how it ended', 520],
+  ['button', 'md-accents', 'every-size-every-feature', 'before: the page’s own button. now: one button, every feature at 24, 30 and 36', 800],
+  ['chip', 'tags', '', 'chips', 200],
+  ['chip', 'soft', '', 'soft chips (what waits for you)', 200],
+  ['field', 'filled', '', 'a field', 200],
+  ['field', 'multiline', '', 'a field of several lines', 220],
+  ['options', 'one-of', '', 'options in a row', 200],
+  ['options', 'cards', '', 'options as cards', 260],
+  ['tabs', 'tabs', '', 'tabs', 200],
+  ['dialog', 'new-workspace', '', 'a window (24): its fields and its foot', 420],
+  ['menu', 'open', '', 'a menu (16) and its picked row (8)', 380],
+  ['select', 'open', '', 'a select', 340],
+  ['settings', 'open-display', '', 'Settings: the side list’s row, switches', 620],
+  ['wizardshell', 'a-middle-step', '', 'a wizard', 560],
+  ['hazardconfirm', 'default', '', 'the hazard confirm', 520],
+  ['toast', 'with-action', '', 'the notice', 240],
+  ['console', 'a-piece-s-a-pill-under-its-edge', '', 'a piece’s console', 260],
+  ['console', 'on-the-screen-s-foot-a-drawer-open', '', 'the foot’s dock with its drawer', 300],
+  ['planecard', 'long-title-tags', '', 'a card on the canvas (16) with its type badge and tags', 300],
+  ['planecard', 'a-competitor-open', '', 'a competitor’s features inside its card', 420],
+  ['talk', 'a-conversation-and-the-rail', '', 'Talk: rows, messages, the composer', 640],
+  ['docs-place', 'in-a-folder', '', 'Docs: the tree’s rows', 560],
+  ['card-panel', 'customer', '', 'a card’s panel', 620],
+  ['workspace-screen', '', '', 'the workspace: the HUD, pieces (square, as before), the sheet', 640],
+]
+let theme = 'dark'
+const src = (origin, c, s) => `${origin}/gallery.html#c=${c}${s ? `&s=${s}` : ''}&theme=${theme}&motion=full&alone`
+const stage = document.getElementById('stage')
+let round = 0
+// Frames load two at a time from each server: a dev server asked for many pages at once leaves some without their
+// modules. One that drew nothing is asked for again.
+const build = () => {
+  const mine = ++round
+  stage.textContent = ''
+  const queues = { [OLD]: [], [NEW]: [] }
+  for (const [c, was, now, about, h] of TILES) {
+    const sec = document.createElement('section')
+    sec.innerHTML = `<h2><b>${c}</b> · ${about}</h2><span class="side">BEFORE</span><span class="side" data-new>NOW</span>`
+    for (const [origin, s] of [[OLD, was], [NEW, now || was]]) {
+      const f = document.createElement('iframe')
+      f.height = h
+      sec.append(f)
+      queues[origin].push([f, src(origin, c, s)])
+    }
+    stage.append(sec)
+  }
+  const next = (origin) => {
+    if (mine !== round) return
+    const job = queues[origin].shift()
+    if (!job) return
+    const [f, url] = job
+    let done = false
+    const go = () => { if (!done) { done = true; next(origin) } }
+    f.addEventListener('load', () => setTimeout(go, 300))
+    setTimeout(go, 8000)
+    f.src = url
+  }
+  // The old code's frames are another origin: this page can't see whether one drew, so they go one by one.
+  next(OLD); next(NEW); next(NEW)
+}
+for (const b of document.querySelectorAll('[data-theme]'))
+  b.onclick = () => {
+    theme = b.dataset.theme
+    document.querySelectorAll('[data-theme]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+    build()
+  }
+build()
+</script>
+</body>
+</html>

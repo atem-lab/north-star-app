@@ -10,7 +10,7 @@
   padding: var(--space-2) var(--space-4);
   /* A pill with a line (D-387): one line of words, the shape of the buttons. */
   border-color: var(--line-hover);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-box);
   color: var(--fg);
   font-size: var(--text-sm);
   white-space: nowrap;

@@ -12,7 +12,7 @@
 }
 
 .option {
-  composes: sm from './Button.module.css';
+  composes: button from './Button.module.css';
 }
 
 /* Tabs: one row, never a second. As wide as their row, each from its words' width sharing what's left; when their

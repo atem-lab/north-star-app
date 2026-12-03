@@ -15,7 +15,7 @@
 }
 
 .option {
-  composes: sm from '../primitives/Button.module.css';
+  composes: button from '../primitives/Button.module.css';
   box-shadow: inset 0 0 0 var(--line-w) var(--line);
   transition:
     color var(--dur-fast) var(--ease-out),
@@ -57,7 +57,7 @@
   justify-content: flex-start;
   gap: var(--space-half);
   height: auto;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--radius-box);
   border-radius: var(--space-3);
   /* A card's sample, label and line are reading text, in the page's face. */
   font-family: inherit;

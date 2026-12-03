@@ -28,7 +28,7 @@
 /* tag: a framed pill on the chip shade (a card's or task's #tags). */
 .chip[data-variant='tag'] {
   padding: 0 var(--space-2);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-chip);
   border: var(--line-w) solid var(--line);
   background: var(--chip);
   color: var(--fg);
@@ -57,7 +57,7 @@
 /* kind: caps, a pill framed in its colour (a link's kind). */
 .chip[data-variant='kind'] {
   padding: 0 var(--space-2);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-chip);
   border: var(--line-w) solid var(--chip-tone, var(--line-hover));
   background: var(--bg);
   color: var(--chip-tone, var(--fg-dim));
@@ -70,7 +70,7 @@
    so a pale accent still reads on its own wash in the light theme. */
 .chip[data-variant='soft'] {
   padding: 0 var(--space-2);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-chip);
   background: color-mix(in srgb, var(--chip-tone, var(--fg)) var(--mix-pick), transparent);
   color: color-mix(in srgb, var(--chip-tone, var(--fg)) var(--mix-strong), var(--fg-strong));
   letter-spacing: normal;
@@ -78,7 +78,8 @@
 
 /* world: sized in the world's tokens, so it zooms with what it sits on (a card face's #tags; a link's kind a step
    bigger). */
-/* On the canvas nothing changes with the controls (D-384): a card's tags and a link's kind stay square and tight. */
+/* On the canvas a card's tags and a link's kind are tight, with the chip's own small corner (D-456): they sit on a
+   round card, where a square one read as another kit's. */
 .chip[data-scale='world'] {
   font-size: var(--w-text-2xs);
   line-height: var(--lh-body);
@@ -86,7 +87,6 @@
 
 .chip[data-scale='world']:is([data-variant='tag'], [data-variant='kind']) {
   padding: 0 var(--space-1);
-  border-radius: 0;
 }
 
 .chip[data-scale='world'][data-variant='kind'] {

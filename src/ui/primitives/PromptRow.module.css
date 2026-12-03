@@ -8,7 +8,7 @@
   min-height: var(--control-sm);
   /* With the list's step in from the frame, its words sit where they did before the frame was round. */
   padding: 0 var(--space-2) 0 var(--space-1);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-control);
   color: var(--fg);
   white-space: nowrap;
   cursor: pointer;
@@ -50,7 +50,7 @@
    ticked), lit in the row's tone while on. Only its room and its colour are here. The row is the button: this one is
    only drawn, and takes no pointer of its own. */
 .box {
-  composes: sm from './Button.module.css';
+  composes: button from './Button.module.css';
   --button-on: var(--tone, var(--accent-cyan));
   flex: none;
   width: var(--control-xs);
@@ -88,7 +88,7 @@
   align-items: baseline;
   padding-block: var(--space-1);
   /* Two lines tall: a box's corners, not a pill's ends. */
-  border-radius: var(--radius-box);
+  border-radius: var(--radius-control);
 }
 
 .sub {

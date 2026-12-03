@@ -1,7 +1,6 @@
 import { example } from '../../gallery/example'
 import { Button } from './Button'
 import { ButtonGroup } from './ButtonGroup'
-import { ToolButton } from './ToolButton'
 import { Avatar } from './Avatar'
 import { FitIcon, ThreadsIcon } from './hudIcons'
 import { none } from '../../gallery/samples'
@@ -38,10 +37,10 @@ export default example({
     // The HUD's column (D-402): icons and a person's circle, every seen gap one; the circle says `data-filled`.
     'stacked (a HUD column)': () => (
       <ButtonGroup vertical label="tools">
-        <ToolButton label="fit" onClick={none}><FitIcon /></ToolButton>
-        <ToolButton label="threads" dot onClick={none}><ThreadsIcon /></ToolButton>
+        <Button icon size="md" label="fit" onClick={none}><FitIcon /></Button>
+        <Button icon size="md" label="threads" dot onClick={none}><ThreadsIcon /></Button>
         <span data-filled><Avatar name="Ada" color="var(--accent-cyan)" /></span>
-        <ToolButton label="fit" onClick={none}><FitIcon /></ToolButton>
+        <Button icon size="md" label="fit" onClick={none}><FitIcon /></Button>
       </ButtonGroup>
     ),
     'loose, for comparison': () => (

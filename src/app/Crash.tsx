@@ -37,7 +37,7 @@ export class Crash extends Component<Props, State> {
       <main className={styles.crash} role="alert">
         <p>{text}</p>
         <div className={styles.actions}>
-          <Button size="md" tone="primary" onClick={() => location.reload()}>
+          <Button size="lg" tone="primary" onClick={() => location.reload()}>
             reload
           </Button>
           <Button link onClick={() => location.assign(import.meta.env.BASE_URL.replace(/\/$/, '') + WORKSPACES)}>

@@ -140,7 +140,7 @@ Values will be tuned against contrast checks (WCAG AA for text).
 
 - Boxes drawn with box characters (`┌─┐│└┘`) or 1px lines that echo them
 - **Surfaces are round with a line** (D-387, [specs/surfaces.md](specs/surfaces.md), built 2026-11-16): the page's
-  black, a thin line, round corners, no shadow. A window 24 px (`--radius-window`); a menu 16 px, a squircle
+  black, a thin line, round corners, no shadow. Every corner is on one scale picked by size (D-456, docs/specs/corners.md: chip 4, control 8, box 12, menu 16, window 24; a circle only for a dot), which replaces the pills and the 14 px named below. A window 24 px (`--radius-window`); a menu 16 px, a squircle
   (`--radius-menu`), its line cyan while the keyboard is in it; a box inside a window, a tab's top corners and a tip
   14 px (`--radius-box`); the toast a pill. What rises from the floor is a tab: the foot dock, its drawer, a setup
   panel, the threads dock (top corners round, the line cyan while in use). A window doesn't clip (a menu opened in it
@@ -171,9 +171,7 @@ Values will be tuned against contrast checks (WCAG AA for text).
   (save, add, make, apply, done: **at most one on a surface**), `"danger"` magenta ink, `"hazard"` the solid magenta
   one where deleting is the point (the hazard confirm). `icon` is a glyph alone in a 24 px circle (a pill when it holds
   more); a symbol on it is drawn, never typed (`CloseIcon`, `PrevIcon`, `MoreIcon`… in `hudIcons.tsx`: one 12-unit box, 1.25em in the
-  button, so every icon button's drawing is the same size); letters stay letters (`B`, `100%`). `md` is the page's: a white 36 px pill, its
-  accent wiping in on hover. `link` (a name that goes somewhere) has no pill. The HUD's ToolButton is an `icon` at
-  30 px (`--control`). A caller's class only places a button (margin, flex, shown on hover), never repaints, repads or
+  button, so every icon button's drawing is the same size); letters stay letters (`B`, `100%`). Sizes (D-454): `md` is 30 px (`--control`), the HUD's tools (an `icon` with an 18 px drawing); `lg` 36 px, the page's (the landing's sign-in, a `primary`). A size is only its numbers: every tone, `pressed`, `icon`, `dot`/`badge`, `working` and `ended` work at each. `link` (a name that goes somewhere) has no pill. The corner is `--radius-control`. A caller's class only places a button (margin, flex, shown on hover), never repaints, repads or
   resizes it.
 - **The lamp says what's on** (D-384): anything that can be on (a switch, a tab, a choice, a checkbox, a trigger that
   narrows) has a small round light before its word (`--lamp`, in em), a hollow ring while off, filled and glowing while
@@ -312,7 +310,7 @@ Values will be tuned against contrast checks (WCAG AA for text).
   open beside it as a column on the left ground (`full`: the page, in the canvas's place in the main sheet); the right
   is the thing selected and the agent at the far right. On the left edge bare buttons: the open page's actions in the
   middle (the canvas's side nav, or a page's own), the places at the foot over who's here, you and the gear.
-- The side nav's tools at the middle of the left edge (D-178): ToolButton cells like the gear (D-344); the `+` a drawn 18 px (every icon's size, D-402)
+- The side nav's tools at the middle of the left edge (D-178): HUD tools (Button `icon` `md`) like the gear (D-344); the `+` a drawn 18 px (every icon's size, D-402)
   magenta `+` in its cell, its menu opening right.
 - Bottom-left corner, `--space-3` from the edges, top to bottom (D-175, D-193): people here (D-169: squares, no names,
   overlapping, name on hover, `+N` past four; a click follows), Talk, Tasks and Docs (D-412), your square (initial,

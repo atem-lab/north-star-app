@@ -2,14 +2,14 @@
 // keys, tips on/off), as `?` does. A magenta dot on it while something new is still unseen.
 import { openGuide } from './Coach'
 import { useGuideDot, useGuideShown } from './Guide'
-import { ToolButton } from '../ui/primitives/ToolButton'
+import { Button } from '../ui/primitives/Button'
 import { GuideIcon } from '../ui/primitives/hudIcons'
 
 export function GuideTool() {
   const dot = useGuideDot()
   const open = useGuideShown((s) => s.open)
   return (
-    <ToolButton
+    <Button icon size="md"
       pressed={open}
       label={`Guide: every note again${dot ? ', something new' : ''}`}
       dot={dot}
@@ -18,6 +18,6 @@ export function GuideTool() {
       onClick={openGuide}
     >
       <GuideIcon />
-    </ToolButton>
+    </Button>
   )
 }

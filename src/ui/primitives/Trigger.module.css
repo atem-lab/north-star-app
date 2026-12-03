@@ -3,7 +3,7 @@
    round shade a hover gives; narrowing what you see (`data-active`, a filter) Button's lamp lights before it. Menu.module.css and Select.module.css compose these;
    neither draws its own. */
 .trigger {
-  composes: sm from './Button.module.css';
+  composes: button from './Button.module.css';
   justify-content: flex-start;
   min-width: 0;
   max-width: 100%;

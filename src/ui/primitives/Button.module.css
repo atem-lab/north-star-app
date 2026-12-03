@@ -5,19 +5,25 @@
    class (a margin, `flex: 1`) always wins, even though files composing this one bring these rules again after the
    caller's CSS. Callers only place it (D-344). */
 
-/* ── sm: the 24 px pill ── */
-:where(.sm) {
+/* ── the button; 24 px unless a size says more ── */
+:where(.button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  /* 24 px at 12 px text; it grows with its text where that grows (a console as the canvas zooms out, D-264). */
-  height: var(--button-h, max(var(--control-sm), 2em));
+  /* 24 px at 12 px text; it grows with its text where that grows (a console as the canvas zooms out, D-264). Its
+     height and its drawn glyph's size are named once here, so a size below only says its numbers and an icon, the
+     lamp's room and the corners follow. */
+  --_h: var(--button-h, max(var(--control-sm), 2em));
+  --_icon: 1.25em;
+  height: var(--_h);
   /* One side padding for every worded button, tab, trigger and option, so words in a row sit the same distance
      apart everywhere; enough for a word to clear the round ends. Nothing composing this sets its own. */
   padding: 0 var(--button-pad, var(--space-3));
   border: 0;
-  border-radius: var(--radius-full);
+  /* Its corner is a third of its height (tokens.css, D-456): 8 px at 24, 10 at 30, 12 at 36, and still right when a
+     console's text grows with the canvas's zoom. What composes this (tabs, tick rows, triggers, options) follows. */
+  border-radius: calc(var(--_h) * var(--control-round));
   background: none;
   color: var(--fg-dim);
   font: inherit;
@@ -37,63 +43,63 @@
 }
 
 /* What can't be pressed takes no shade and keeps its ink (`:not(:disabled)`), so no rule has to undo a hover. */
-:where(.sm:hover:not(:disabled)),
-:where(.sm:focus-visible) {
+:where(.button:hover:not(:disabled)),
+:where(.button:focus-visible) {
   background: var(--wash-3);
   color: var(--fg-strong);
 }
 
-:where(.sm:active:not(:disabled)) {
+:where(.button:active:not(:disabled)) {
   background: var(--wash-2);
   transform: scale(var(--press-scale));
 }
 
 /* main: a row's strong one (a dock's `unfocus`, a wizard's `next`): the strong ink at rest. */
-:where(.sm[data-tone='main']) {
+:where(.button[data-tone='main']) {
   color: var(--fg-strong);
 }
 
 /* primary: the one that goes, filled with the ground's opposite (white on dark, black on light); at most one on a
    surface. No colour at rest (D-453, docs/specs/waiting.md): pointing at it wakes the light of work round its edge
    (Light.tsx, `ready`), and the fill stays as it is. */
-:where(.sm[data-tone='primary']) {
+:where(.button[data-tone='primary']) {
   background: var(--fg-strong);
   color: var(--bg);
   font-weight: var(--weight-medium);
 }
 
-:where(.sm[data-tone='primary']:hover:not(:disabled)),
-:where(.sm[data-tone='primary']:focus-visible) {
+:where(.button[data-tone='primary']:hover:not(:disabled)),
+:where(.button[data-tone='primary']:focus-visible) {
   background: var(--fg-strong);
   color: var(--bg);
 }
 
 /* A button that carries the light (the main one always; any other while it works or has just ended) is what the light
-   is placed in. While it works it takes no press, and keeps its look: it is busy, not unavailable. */
-:where(.sm[data-lit], .md[data-lit]) {
+   is placed in; one with a mark on its corner (`dot`, `badge`) what the mark is placed on. While it works it takes no press, and keeps its look: it is busy, not unavailable. */
+:where(.button:is([data-lit], [data-mark])) {
   position: relative;
 }
 
-:where(.sm[data-working], .md[data-working]) {
+:where(.button[data-working]) {
   cursor: progress;
 }
 
 /* danger: magenta ink at rest too; with no cell behind it, it has to read as danger before it's pointed at. */
-:where(.sm[data-tone='danger']),
-:where(.sm[data-tone='danger']:hover:not(:disabled)),
-:where(.sm[data-tone='danger']:focus-visible) {
+:where(.button[data-tone='danger']),
+:where(.button[data-tone='danger']:hover:not(:disabled)),
+:where(.button[data-tone='danger']:focus-visible) {
   color: var(--accent-magenta);
 }
 
 /* hazard: the solid magenta one, where deleting is the point (the hazard confirm). */
-:where(.sm[data-tone='hazard']) {
+:where(.button[data-tone='hazard']) {
   background: var(--accent-magenta);
   color: var(--on-accent);
   font-weight: var(--weight-medium);
 }
 
-:where(.sm[data-tone='hazard']:hover:not(:disabled)),
-:where(.sm[data-tone='hazard']:focus-visible) {
+:where(.button[data-tone='hazard']:hover:not(:disabled)),
+:where(.button[data-tone='hazard']:focus-visible) {
   background: color-mix(in srgb, var(--accent-magenta) var(--mix-near), var(--fg-strong));
   color: var(--on-accent);
 }
@@ -103,19 +109,19 @@
    `--button-on` gives the light another colour (a status's own, a checklist's green). The one place this look is
    written: everything that can be on composes `sm` and takes it from here, what has no aria state (a tick drawn inside
    a row that is the button) by `data-on`. check:kit refuses a copy. */
-:where(.sm:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [data-on], [data-active='true'])) {
+:where(.button:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [data-on], [data-active='true'])) {
   color: var(--fg-strong);
 }
 
 /* A glyph alone has no room for a lamp, so the glyph is the light: its colour, and a soft glow. On a drawn icon the
    glow goes on the drawing, so a badge on the button's corner doesn't glow with it. It's the one state shown mostly by
    colour, so `aria-pressed` must stay on it. */
-:where(.sm[data-icon]:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [data-on], [data-active='true'])) {
+:where(.button[data-icon]:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [data-on], [data-active='true'])) {
   color: var(--button-on, var(--accent-cyan));
 }
 
-:where(.sm[data-icon]:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [data-on], [data-active='true']):not(:has(svg))),
-:where(.sm[data-icon]:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [data-on], [data-active='true']) svg) {
+:where(.button[data-icon]:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [data-on], [data-active='true']):not(:has(svg))),
+:where(.button[data-icon]:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [data-on], [data-active='true']) svg) {
   filter: drop-shadow(0 0 0.3em var(--button-on, var(--accent-cyan)));
 }
 
@@ -125,7 +131,7 @@
    (`data-icon`) has no room for it. Written here once, beside "on"; no part draws its own.
    `data-tick` is a lamp with no word: a tick box (a checklist's box beside typed text, a prompt row's). Always there,
    on or off, at the one size a row of them shares. */
-:where(.sm:is([aria-pressed], [aria-checked], [aria-selected], [data-on], [data-active], [data-tick]):not([data-icon], [data-link]))::before {
+:where(.button:is([aria-pressed], [aria-checked], [aria-selected], [data-on], [data-active], [data-tick]):not([data-icon], [data-link]))::before {
   content: '';
   flex: none;
   width: var(--lamp);
@@ -135,55 +141,56 @@
   box-shadow: inset 0 0 0 var(--line-w) var(--fg-faint);
 }
 
-:where(.sm:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [data-on], [data-active='true']):not([data-icon], [data-link]))::before {
+:where(.button:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [data-on], [data-active='true']):not([data-icon], [data-link]))::before {
   background: var(--button-on, var(--accent-cyan));
   box-shadow: 0 0 var(--lamp-glow) var(--button-on, var(--accent-cyan));
 }
 
-:where(.sm:disabled) {
+:where(.button:disabled) {
   opacity: var(--o-faint);
   cursor: not-allowed;
 }
 
 /* tick: only the lamp, in a button's room. */
-:where(.sm[data-tick]) {
+:where(.button[data-tick]) {
   min-width: max(var(--control-sm), 2em);
   padding: 0;
 }
 
-:where(.sm[data-tick])::before {
+:where(.button[data-tick])::before {
   width: var(--tick-lamp);
   height: var(--tick-lamp);
   margin-right: 0;
 }
 
 /* icon: a glyph alone in a circle (a pill when it holds more: `‹ back`, `100%`), the same text size as every button. */
-:where(.sm[data-icon]) {
-  min-width: max(var(--control-sm), 2em);
+:where(.button[data-icon]) {
+  min-width: var(--_h);
   padding: 0 var(--space-2);
 }
 
 /* A drawn glyph (hudIcons.tsx's `CloseIcon`, `PrevIcon`…): one box for all of them, so every icon button's drawing is the
    same size and sits at the same height; 1.25em, which makes its ink as tall as a capital letter beside it. */
-:where(.sm > svg) {
+:where(.button > svg) {
   flex: none;
-  width: 1.25em;
-  height: 1.25em;
+  width: var(--_icon);
+  height: var(--_icon);
 }
 
 /* A drawn glyph alone is wider than a typed one (1.25em against a letter), and with the icon's side padding it made an
    oval, 31 × 24. It gives the difference back, so the button is the same 24 px circle a typed `×` gets. */
-:where(.sm[data-icon] > svg:only-child) {
-  margin-inline: calc((var(--control-sm) - 1.25em) / 2 - var(--space-2));
+/* "Alone" counts no mark on the corner and no light: they lie over the button, not in its row. */
+:where(.button[data-icon] > svg:first-child:not(:has(~ :not([aria-hidden], [data-placement])))) {
+  margin-inline: calc((var(--_h) - var(--_icon)) / 2 - var(--space-2));
 }
 
 /* look: drawn inside something that is itself the button; it lights with its target. */
-:where(.sm[data-look]) {
+:where(.button[data-look]) {
   cursor: inherit;
 }
 
 /* link: a name that goes somewhere, in the text around it: no pill. */
-:where(.sm[data-link]) {
+:where(.button[data-link]) {
   /* Text, not a cell: laid out like the words around it (never centred in a row it fills). */
   display: inline-block;
   height: auto;
@@ -197,8 +204,8 @@
   white-space: normal;
 }
 
-:where(.sm[data-link]:hover:not(:disabled)),
-:where(.sm[data-link]:focus-visible) {
+:where(.button[data-link]:hover:not(:disabled)),
+:where(.button[data-link]:focus-visible) {
   background: none;
   color: var(--fg-strong);
   text-decoration: underline;
@@ -206,74 +213,54 @@
   text-underline-offset: var(--underline-offset);
 }
 
-:where(.sm[data-link]:active:not(:disabled)) {
+:where(.button[data-link]:active:not(:disabled)) {
   background: none;
   transform: none;
 }
 
-/* ── md: the page's button, a white pill; the accent wipes in from the left on hover, inside the pill ── */
-:where(.md) {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: var(--control-lg);
-  padding: 0 var(--space-4);
-  border: 0;
-  border-radius: var(--radius-full);
-  background: var(--fg-strong);
-  color: var(--bg);
-  font: inherit;
-  font-family: var(--font-display);
+/* ── sizes: the same button, bigger. A size says only its numbers; every tone, the lamp, the lit glyph, the light of
+   work and its endings, a mark on the corner are the rules above, at any size. ── */
+
+/* md: 30 px, the HUD's tools and a place's head. Its drawn glyph is the HUD's one size (`--tool-icon`, D-343). */
+:where(.button[data-size='md']) {
+  --_h: var(--button-h, var(--control));
+  --_icon: var(--tool-icon);
+}
+
+/* lg: 36 px, the page's (the landing's sign-in, the crash page's reload): a step up in type, more air at the sides. */
+:where(.button[data-size='lg']) {
+  --_h: var(--button-h, var(--control-lg));
+  padding: 0 var(--button-pad, var(--space-4));
   font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  line-height: var(--lh-none);
-  letter-spacing: normal;
-  text-transform: none;
-  cursor: pointer;
-  isolation: isolate;
-  overflow: hidden;
-  transition: color var(--dur-fast) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
 
-:where(.md)::before {
-  content: '';
+:where(.button[data-size='lg'][data-icon]) {
+  padding: 0 var(--space-2);
+}
+
+/* A finger (D-422): a glyph alone at the HUD's size is 30 px, under a fingertip; on a touch screen it answers a little
+   round it, a bit wider than tall so neighbours above and below stay apart. Drawn the same. */
+@media (pointer: coarse) {
+  :where(.button[data-size='md'][data-icon]:not([data-look]))::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
+  }
+
+  :where(.button[data-size='md'][data-icon]) {
+    position: relative;
+  }
+}
+
+/* ── a mark on its corner: something new (`dot`, magenta as a mention's, D-166); a count is CountBadge's ── */
+:where(.dot) {
   position: absolute;
-  inset: 0;
-  z-index: var(--z-under);
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--dur-med) var(--ease-out);
-}
-
-:where(.md:hover)::before,
-:where(.md:focus-visible)::before {
-  transform: scaleX(1);
-}
-
-:where(.md:hover),
-:where(.md:focus-visible) {
-  color: var(--on-accent);
-}
-
-:where(.md:active) {
-  transform: scale(var(--press-scale));
-}
-
-:where(.md:disabled) {
-  opacity: var(--o-faint);
-  cursor: not-allowed;
-}
-
-:where(.md:disabled)::before {
-  display: none;
-}
-
-:where(.md:disabled:hover) {
-  color: var(--bg);
-}
-
-:where(.label) {
-  white-space: nowrap;
+  top: calc(-1 * var(--space-1));
+  right: calc(-1 * var(--space-1));
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: var(--radius-full);
+  background: var(--accent-magenta);
+  box-shadow: 0 0 0 var(--line-w-bold) var(--bg);
+  pointer-events: none;
 }

@@ -21,7 +21,7 @@ to the scale; what visibly changes is listed below (all agreed) and checked in b
 | Opacity | 69 | none | 10 distinct |
 | `color-mix` amounts | ~60 | `--card-tint` | 23 distinct (3 % → 96 %) |
 | Durations and eases | ~110 | `--dur-*`, `--ease-out` | 14 raw durations, 2 raw eases |
-| Radius | 0 | | cards' squircle corners (D-380: `--w-card-radius`, `--w-card-radius-sm`); controls fully round (D-384: `--radius-full`, a textarea's `--radius-well`); pieces square |
+| Radius | 0 | | cards' squircle corners (D-380: `--w-card-radius`, `--w-card-radius-sm`); controls and surfaces on one scale by size (D-456, [corners.md](corners.md)); before: controls fully round (D-384: `--radius-full`, a textarea's `--radius-well`); pieces square |
 
 Colour and spacing are in good shape. Sizes, type inside the world, line heights, layers, opacity and shadows are where
 the 940 raw px and the inconsistency really are.
@@ -162,7 +162,7 @@ up" may need to give way to "round down" in dense lists (kanban sheets, the tabl
 - **The sheet** (D-387): `--sheet-gap` (`--space-2`: how far the main screen draws in while a column is docked),
   `--ground` (what the column lies on: `#121215`, light `#e2e2e5`), `--lift` with `--lift-shade` (the lifted screen's
   shadow), `--sheet-rim` (its lit edge), `--sheet-rail-w` (60 px: how far it draws back off the HUD's tools on the left, D-389).
-- **Controls' shape and lamp** (D-384, [controls.md](controls.md)): `--radius-full` 999 px (every pill and circle),
+- **Controls' shape and lamp** (D-384, [controls.md](controls.md)): `--radius-full` 999 px (every pill and circle), `--radius-control` (a button's corner and what composes it, D-454; today the same),
   `--radius-well` (`--space-4`, a `<textarea>`); a worded control's side padding is `--space-3` (`--button-pad`); the lamp
   `--lamp` 0.5em, `--lamp-gap` 0.55em, `--lamp-glow` 0.55em (in em: it grows with a console's text), `--tick-lamp` 8
   (a tick row's).

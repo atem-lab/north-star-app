@@ -56,7 +56,7 @@
 
 .stack .person {
   position: relative;
-  /* As tall as the square in it (Avatar's hud size, a ToolButton's cell, D-344, D-348). */
+  /* As tall as the square in it (Avatar's hud size, a HUD tool's cell, D-344, D-348). */
   height: var(--hud-tool);
   max-width: none;
   padding: 0;
@@ -90,7 +90,7 @@
   left: calc(100% + var(--space-2));
   transform: translateY(-50%);
   padding: var(--space-half) var(--space-2);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-chip);
   background: var(--peer);
   color: var(--on-accent);
   font-family: var(--font-mono);

@@ -23,7 +23,6 @@ import { useEscapeLayer } from '../../../ui/foundation/useEscapeLayer'
 import { Button } from '../../../ui/primitives/Button'
 import { Label } from '../../../ui/primitives/Label'
 import { Empty } from '../../../ui/primitives/Empty'
-import { ToolButton } from '../../../ui/primitives/ToolButton'
 import { BinIcon, DownloadIcon, EditIcon, FolderIcon, WriteIcon } from '../../../ui/primitives/hudIcons'
 import { CardRow } from '../cards/CardRow'
 import { PlaceFind } from '../places/Places'
@@ -401,16 +400,16 @@ export function DocsTools() {
   return (
     <>
       {make.folder && (
-        <ToolButton label="New folder" title="a new folder here" onClick={make.folder}>
+        <Button icon size="md" label="New folder" title="a new folder here" onClick={make.folder}>
           <FolderIcon />
-        </ToolButton>
+        </Button>
       )}
-      <ToolButton label="Write a document" title="write a new document (only you see it until you share it)" onClick={make.write}>
+      <Button icon size="md" label="Write a document" title="write a new document (only you see it until you share it)" onClick={make.write}>
         <WriteIcon />
-      </ToolButton>
-      <ToolButton label="Upload documents" title={filesAvailable ? 'add .md files, images and PDFs' : 'add .md files (images and PDFs come with Storage)'} onClick={() => input.current?.click()}>
+      </Button>
+      <Button icon size="md" label="Upload documents" title={filesAvailable ? 'add .md files, images and PDFs' : 'add .md files (images and PDFs come with Storage)'} onClick={() => input.current?.click()}>
         <DownloadIcon />
-      </ToolButton>
+      </Button>
       <input /* kit-ok: the hidden file picker the upload tool opens */
         ref={input}
         type="file"

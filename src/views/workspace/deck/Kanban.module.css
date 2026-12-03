@@ -495,7 +495,7 @@
   margin-left: var(--space-half);
   padding: var(--space-1) var(--space-2);
   border: var(--line-w) solid var(--line);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--fg-dim);
   font: inherit;

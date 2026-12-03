@@ -55,7 +55,7 @@
   padding: 0 var(--space-3);
   border: 0;
   /* A pill, as every row that's picked from (D-387); the one you're on is filled, nothing else marks it. */
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-control);
   background: none;
   color: var(--fg-muted);
   font: inherit;

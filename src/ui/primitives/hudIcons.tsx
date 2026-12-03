@@ -1,5 +1,5 @@
-// The HUD's icons (D-343): every ToolButton's glyph, drawn alike on one 18-unit grid with 1.5 strokes and square ends,
-// so the side nav and the corner read as one set. ToolButton sizes them (`--tool-icon`); none sets its own size. Before,
+// The HUD's icons (D-343): every HUD tool's glyph, drawn alike on one 18-unit grid with 1.5 strokes and square ends,
+// so the side nav and the corner read as one set. Button's `md` sizes them (`--tool-icon`); none sets its own size. Before,
 // each was drawn where it was used: 18, 20 and 16 units, strokes 1.2–1.6, and the gear a text glyph (smaller).
 // A new HUD tool draws its icon here.
 

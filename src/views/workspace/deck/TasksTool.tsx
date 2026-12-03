@@ -11,7 +11,7 @@ import { finished } from '../../../data/tasks'
 import { useReads } from '../../../data/threads'
 import { useWs } from '../canvas/context'
 import { openPlace, usePlace } from '../places/placeStore'
-import { ToolButton } from '../../../ui/primitives/ToolButton'
+import { Button } from '../../../ui/primitives/Button'
 import { DeckIcon } from '../../../ui/primitives/hudIcons'
 import { plural } from '../../../model/words'
 
@@ -30,7 +30,7 @@ export function TasksTool() {
   // Nothing counts as new until your read marks are in.
   const fresh = reads.isLoading ? 0 : mine.filter((t) => (t.givenAt ?? 0) > lookedAt && t.givenBy !== me).length
   return (
-    <ToolButton
+    <Button icon size="md"
       data-learn="tasks"
       pressed={open}
       badge={fresh}
@@ -40,6 +40,6 @@ export function TasksTool() {
       onClick={() => openPlace('tasks')}
     >
       <DeckIcon />
-    </ToolButton>
+    </Button>
   )
 }

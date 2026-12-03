@@ -26,7 +26,7 @@ import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { usePlace } from '../places/placeStore'
 import { DocsTools } from '../documents/DocsPlace'
 import { newChannel } from '../threads/ThreadInbox'
-import { ToolButton } from '../../../ui/primitives/ToolButton'
+import { Button } from '../../../ui/primitives/Button'
 import { PlusIcon } from '../../../ui/primitives/hudIcons'
 import { PIECE_GLYPH, TEXT_GLYPH } from './glyphs'
 import { useWs } from './context'
@@ -44,9 +44,9 @@ export function SideNav({ wid, focused, editor }: { wid: string; focused?: WithI
       <>
         {page === 'docs' && <DocsTools />}
         {page === 'talk' && (
-          <ToolButton label="New channel" title="a new channel in Talk" onClick={newChannel}>
+          <Button icon size="md" label="New channel" title="a new channel in Talk" onClick={newChannel}>
             <PlusIcon />
-          </ToolButton>
+          </Button>
         )}
         <FinderTool />
         <GuideTool />

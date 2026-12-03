@@ -99,5 +99,6 @@ twice as long. With the 1 px stroke of a control the light on a column could not
 - **What needs more than a look**: an upload's progress (today's call reports none), a delete's count (the cascade
   knows how many things there are and tells nobody), the light's speed along a long thin edge (a conic stroke goes
   faster along the long sides).
-- **The page button** (`size="md"`, the landing's): still wipes an accent in on hover. It is colour at rest's edge;
-  left for the HUD's redesign.
+- **The page button**: done by D-454 (2026-12-03). There is no page button of its own any more: the landing's sign-in
+  is the one button at `lg`, `primary`, so white at rest and waking the light when pointed at; it works while Google's
+  window is open.

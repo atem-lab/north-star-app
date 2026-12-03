@@ -8,7 +8,7 @@
   min-width: 0;
   padding: var(--space-2) var(--space-3);
   border: 0;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-control);
   background: var(--wash-1);
   color: var(--fg-strong);
   font: inherit;
@@ -59,7 +59,7 @@
 /* Too tall for a pill. */
 textarea.field {
   overflow: hidden;
-  border-radius: var(--radius-well);
+  border-radius: var(--radius-box);
   line-height: var(--lh-body);
 }
 

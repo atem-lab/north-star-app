@@ -8,7 +8,16 @@ import styles from './Landing.module.css'
 
 export function Landing({ error }: { error?: string | null }) {
   const [signInError, setSignInError] = useState<string | null>(null)
+  // Who is being signed in (D-453): that button works until the session is there (the landing then goes) or it fails.
+  const [going, setGoing] = useState<string | null>(null)
   const shownError = signInError ?? error
+  const signIn = (who: string, run: () => Promise<unknown>) => {
+    setSignInError(null)
+    setGoing(who)
+    run()
+      .catch((e: Error) => setSignInError(e.message))
+      .finally(() => setGoing(null))
+  }
 
   return (
     <main className={styles.page}>
@@ -26,13 +35,14 @@ export function Landing({ error }: { error?: string | null }) {
             // Local emulators: fake Google users, so two "people" can be tested in two windows.
             <span className={styles.testUsers}>
               {['Alice', 'Bob', 'Carol'].map((name) => (
-                <Button key={name} size="md" accent="green" onClick={() => signInAsTestUser(name).catch((e: Error) => setSignInError(e.message))}>
+                // Each is a way in, so each is the page's main button (dev only: the real page has one).
+                <Button key={name} size="lg" tone="primary" working={going === name} onClick={() => signIn(name, () => signInAsTestUser(name))}>
                   {name}
                 </Button>
               ))}
             </span>
           ) : isConfigured ? (
-            <Button size="md" onClick={() => (setSignInError(null), signInWithGoogle().catch((e: Error) => setSignInError(e.message)))}>
+            <Button size="lg" tone="primary" working={going === 'google'} ended={signInError ? 'ill' : undefined} onClick={() => signIn('google', signInWithGoogle)}>
               sign in with Google
             </Button>
           ) : (

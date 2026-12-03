@@ -185,7 +185,7 @@
   align-items: center;
   gap: var(--space-1);
   padding-left: calc(var(--depth, 0) * var(--space-3));
-  border-radius: var(--radius-box);
+  border-radius: var(--radius-control);
 }
 
 .treeRow[data-here] {

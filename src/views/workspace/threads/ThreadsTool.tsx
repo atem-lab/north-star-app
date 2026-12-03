@@ -6,7 +6,7 @@ import type { Thread } from '../../../data/model'
 import { isNew, useReads } from '../../../data/threads'
 import { myUid } from './Threads'
 import { openPlace, usePlace } from '../places/placeStore'
-import { ToolButton } from '../../../ui/primitives/ToolButton'
+import { Button } from '../../../ui/primitives/Button'
 import { ThreadsIcon } from '../../../ui/primitives/hudIcons'
 import { plural } from '../../../model/words'
 
@@ -17,7 +17,7 @@ export function ThreadsTool({ wid, threads }: { wid: string; threads: WithId<Thr
   const fresh = threads.filter((t) => !t.resolved && isNew(t, seen, t.id, me))
   const mentions = fresh.filter((t) => t.mentions?.includes(me)).length
   return (
-    <ToolButton
+    <Button icon size="md"
       pressed={open}
       badge={mentions}
       dot={fresh.length > 0}
@@ -27,6 +27,6 @@ export function ThreadsTool({ wid, threads }: { wid: string; threads: WithId<Thr
       onClick={() => openPlace('talk')}
     >
       <ThreadsIcon />
-    </ToolButton>
+    </Button>
   )
 }

@@ -146,7 +146,7 @@
 
   /* Controls (D-384, docs/specs/controls.md): what's filled is fully round, and what's on says so with a lamp, a small
      round light before its word. The lamp is in em, so it grows with a console's text as the canvas zooms (D-264). */
-  --radius-full: 999px; /* every pill and circle */
+  --radius-full: 999px; /* only what is a dot: a lamp, a mark, a count, a person, a slider's knob */
   --ground: #121215; /* what a docked column lies on, under the main screen */
   --lift-shade: rgba(0, 0, 0, 0.7);
   --sheet-rim: rgba(255, 255, 255, 0.16); /* the lifted screen's lit edge */
@@ -323,11 +323,16 @@
   --dot-lg: calc(10px * var(--ui)); /* scale squares, bigger handles */
   --arrow: calc(7px * var(--ui)); /* every CSS-triangle arrowhead */
   --lead: calc(12px * var(--ui)); /* a numbered rule's magenta lead (D-277) */
-  --radius-well: var(--space-4); /* a <textarea>'s well: too tall for a pill */
   /* Surfaces (D-387, docs/specs/surfaces.md): round with a line. */
+  /* Corners (D-456, docs/specs/corners.md): one scale, picked by how big a thing is, never by what kind it is. A
+     corner grows with its thing, and each thing that sits inside another is a step (4 px) or two smaller, so nested
+     corners run alongside each other: a chip in a row, a row in a menu, a menu in a window. */
+  --radius-chip: calc(4px * var(--ui)); /* up to a line of small text tall: a chip, a tag, a type's badge */
+  --radius-control: calc(8px * var(--ui)); /* a control or a row, 24 to 36 px tall: a field, a picked row, a 24 px button */
+  --control-round: calc(1 / 3); /* a button's corner is this much of its height, so 8, 10, 12 px at its three sizes and right at any zoom */
+  --radius-box: calc(12px * var(--ui)); /* a box of several lines: a textarea, a message, an option card, a tip, the notice; a tab's top corners */
+  --radius-menu: calc(16px * var(--ui)); /* a surface that floats: a menu's frame, a popover (a card on the canvas is this, in world px) */
   --radius-window: calc(24px * var(--ui)); /* a modal, the hazard box, the main screen as a sheet */
-  --radius-menu: calc(16px * var(--ui)); /* a menu's frame, a popover */
-  --radius-box: calc(14px * var(--ui)); /* a tab's top corners, a box inside a window, a tip */
   --sheet-gap: var(--space-2); /* how far the main screen draws in from the window while a column is docked */
   --sheet-rail-w: calc(60px * var(--ui)); /* and from the left, off the HUD's tools: their strip and its margins (D-389) */
   --tick-lamp: calc(8px * var(--ui)); /* a tick row's lamp */
