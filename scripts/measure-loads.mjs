@@ -13,8 +13,8 @@
 // Each moment cold (nothing kept in the browser) and warm (opened again: the cache answers), on this machine's
 // connection to the emulators ("local": no network, so the time is the app's own work) and on a slow one.
 //
-// What it holds (scripts/loads-baseline.json, only shrinks): the counts, which are the same on every run: code KB,
-// listeners, documents. Times differ from run to run and machine to machine: printed, never failed on.
+// What it holds (scripts/loads-baseline.json, only shrinks): the counts, which are the same on every run: listeners
+// and documents (the code's size is check:bundle's to hold). Times differ from run to run and machine to machine: printed, never failed on.
 //   npm run measure:loads              all of it (about two minutes), checked against the baseline
 //   npm run measure:loads -- big       only the moments with `big` in their name
 //   npm run measure:loads -- --list    every listener of every moment, with its time
@@ -249,7 +249,8 @@ for (const r of rows) {
 if (jsonAt) (writeFileSync(jsonAt, JSON.stringify(rows, null, 1)), console.log(`\nthe whole report: ${jsonAt}`))
 
 // ---- The baseline: counts only, and only those that were the same in every run.
-const HELD = ['codeKb', 'sources', 'docs', 'waitedDocs']
+// Not the code's size: check:bundle holds that, for every moment and part, from the build itself.
+const HELD = ['sources', 'docs', 'waitedDocs']
 const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null
 const now = Object.fromEntries(rows.map((r) => [r.name, Object.fromEntries(HELD.filter((k) => r.counts[k] !== null).map((k) => [k, k.endsWith('Kb') ? Math.ceil(r.counts[k]) : r.counts[k]]))]))
 if (flag('--write')) {

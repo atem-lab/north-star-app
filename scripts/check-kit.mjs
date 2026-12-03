@@ -82,6 +82,10 @@ RULES.code = [
   // D-458: code that comes later is a part, declared in a `*.parts.ts` file (state/part.ts): one way to wait for it, to
   // fail, to be fetched ahead, and measured. A type written `import('…').X` is not a load.
   ['laterCode', /(?<![:<]\s?)\bimport\(|\blazy\(/g, /\.parts\.ts$/],
+  // D-458: a live read is a source (data/live.ts): shared by everyone who reads the same key, answered the same three
+  // ways, measured. The hooks built on it (data/hooks.ts) are its home; a listener written by hand is none of that.
+  // One-time reads are counted with them: each is a wait someone sees and nothing measures.
+  ['rawRead', /\b(?:onSnapshot|getDocs?|getDocFromCache|getDocsFromServer|getCountFromServer|onValue|onChildAdded|onChildRemoved)\(/g, /^src\/data\/(?:hooks|live)\.ts$/],
 ]
 const HINT = {
   windowKeys: 'a key or pointer listener on the window: use ui/foundation (useEscapeLayer, useDismiss, pressDrag, dragPointer, panPointer, keysTaken)',
@@ -91,6 +95,7 @@ const HINT = {
   rawCut: 'a cut at a typed number: name it in model/limits.ts and import it',
   kitRaw: 'a raw element inside the kit: build the pattern from the primitives (Button, Field, Checkbox…)',
   laterCode: 'code loaded later by hand (import(), lazy()): declare it as a part in a *.parts.ts file beside what uses it (state/part.ts, docs/specs/loads.md), then part.load() in a handler or <PartView> to draw it',
+  rawRead: 'a read from the server written by hand: read it with the query hooks (data/hooks.ts: useQuery, useDoc, usePaged), which share one listener per key, say waiting, here or failed the same way, and are measured (docs/specs/loads.md)',
   kindSwitch: "a piece kind told apart by its name in a view: read it from the kind record (canvas/pieceKinds.tsx: PIECE_KINDS, kindRecord, LensTools, LensSetup), or say why with kit-ok",
 }
 const isCode = (name) => name in HINT

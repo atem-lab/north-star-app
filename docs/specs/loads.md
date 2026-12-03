@@ -190,3 +190,21 @@ What that list shows is misplaced, each still to do:
   done when no other session is in them.
 - Export's reader (7 KB) and the agent's models (6 KB) come with every workspace.
 - Which parts are asked for ahead, and on what sign: to be chosen with the user, with these numbers.
+
+**Step 3, sources (2026-12-03; its first half).** `src/data/live.ts`: a source is something read live, known by
+its key. Whoever reads the same key shares one listener and one answer; one that comes while it is answered has it
+at once, with no wait drawn; the last to leave stops it. `useQuery` and `useDoc` (data/hooks.ts) are built on it,
+so every one of their callers got this without changing: a document's text read in five places, a thread's messages
+in two, the summary per card. A read that isn't asked for (no query) gives one still answer, not a new one each time.
+Leaner than §2.2 planned: no list of declared sources; the key is the name, and the measure holds the counts.
+
+- **A workspace never opens on part of itself.** One of its listeners failing used to give an empty list and the
+  canvas opened without that collection, saying nothing, with every write deciding from what was loaded. It says so
+  now and offers the way back (WorkspaceLayout's `Loaded`).
+- **check:kit's `rawRead`** refuses a read written by hand outside the hooks (`onSnapshot`, `getDoc(s)`, `onValue`,
+  …). Today's are in its baseline, which only shrinks: 57 in 18 files (workspaces.ts 16, threads.ts 6,
+  agentServer.ts 5, liveTransport.ts 4, exportWorkspace.ts 4…). They are the rest of this step: the 8 listeners and
+  13 Realtime Database listeners that are not shared or measured yet, `usePaged` (the members, listened to in six
+  places), and the one-time reads.
+- The measure holds listeners and documents only now; the code's size is check:bundle's alone.
+

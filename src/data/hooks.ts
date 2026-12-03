@@ -1,45 +1,43 @@
 // Live Firestore subscriptions as React state.
 import { collection, doc, limit, onSnapshot, orderBy, query, type Query, type QueryConstraint } from 'firebase/firestore'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { firebase } from './firebase'
 import { db } from './store'
 import { loadBegan } from '../state/loads'
+import { sourceListen, sourceNow, type Live, type Start } from './live'
 
 export type WithId<T> = T & { id: string }
 
-export type Live<T> = { data: T; isLoading: boolean; error: Error | null }
+export type { Live } from './live'
 
-function useSnapshot<T>(subscribe: ((set: (v: T) => void, fail: (e: Error) => void) => () => void) | null, initial: T, deps: unknown[]): Live<T> {
-  const [state, setState] = useState<Live<T>>({ data: initial, isLoading: Boolean(subscribe), error: null })
+// Stable answers for a read that isn't asked for (no query, no path): nothing, and not waiting.
+const NO_LIST: Live<never[]> = { data: [], isLoading: false, error: null }
+const NO_DOC: Live<null> = { data: null, isLoading: false, error: null }
+const EMPTY: never[] = []
+const never = () => () => {}
 
-  useEffect(() => {
-    if (!subscribe) {
-      setState({ data: initial, isLoading: false, error: null })
-      return
-    }
-    setState((s) => ({ ...s, isLoading: true }))
-    return subscribe(
-      (data) => setState({ data, isLoading: false, error: null }),
-      (error) => setState({ data: initial, isLoading: false, error }),
-    )
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps)
-
-  return state
+// One source read as React state (live.ts): whoever reads the same key shares its listener and its answer.
+function useSource<T>(key: string | null, initial: T, start: Start<T> | null, none: Live<T>): Live<T> {
+  const on = key !== null && start !== null
+  const startRef = useRef(start)
+  startRef.current = start
+  const subscribe = useCallback((changed: () => void) => (on ? sourceListen<T>(key, initial, (set, fail) => startRef.current!(set, fail), changed) : never()), [key, on]) // eslint-disable-line react-hooks/exhaustive-deps
+  return useSyncExternalStore(subscribe, () => (on ? sourceNow<T>(key, initial) : none))
 }
 
 // A doc that didn't change keeps its object from the snapshot before, so what's drawn from it stays memoised: one card's
 // title changing makes one new object, not one per doc in its collection.
+// `key` names the query: two calls with the same key are the same query, and share one listener.
 export function useQuery<T>(q: Query | null, key: string): Live<WithId<T>[]> {
-  return useSnapshot<WithId<T>[]>(
+  return useSource<WithId<T>[]>(
+    q ? `q:${key}` : null,
+    EMPTY,
     q &&
       ((set, fail) => {
         let last = new Map<string, WithId<T>>()
-        const answered = loadBegan('source', key)
         return onSnapshot(
           q,
           (snap) => {
-            answered({ docs: snap.size, cache: snap.metadata.fromCache })
             const changed = new Set(snap.docChanges().map((c) => c.doc.id))
             const next = new Map<string, WithId<T>>()
             const list = snap.docs.map((d) => {
@@ -49,31 +47,30 @@ export function useQuery<T>(q: Query | null, key: string): Live<WithId<T>[]> {
               return v
             })
             last = next
-            set(list)
+            set(list, { docs: snap.size, cache: snap.metadata.fromCache })
           },
-          (e) => (answered({ failed: true }), fail(e)),
+          fail,
         )
       }),
-    [],
-    [key],
+    NO_LIST,
   )
 }
 
 // Without Firebase (the onboarding's demo realm, D-315; no config) there's no doc: null, not loading.
 export function useDoc<T>(path: string | null): Live<WithId<T> | null> {
-  return useSnapshot<WithId<T> | null>(
-    !path || !firebase
-      ? null
-      : (set, fail) => {
-        const answered = loadBegan('source', path)
-        return onSnapshot(
-          doc(db(), path),
-          (snap) => (answered({ docs: snap.exists() ? 1 : 0, cache: snap.metadata.fromCache }), set(snap.exists() ? { ...(snap.data() as T), id: snap.id } : null)),
-          (e) => (answered({ failed: true }), fail(e)),
-        )
-      },
+  const on = !!path && !!firebase
+  return useSource<WithId<T> | null>(
+    on ? `d:${path}` : null,
     null,
-    [path],
+    on
+      ? (set, fail) =>
+          onSnapshot(
+            doc(db(), path),
+            (snap) => set(snap.exists() ? { ...(snap.data() as T), id: snap.id } : null, { docs: snap.exists() ? 1 : 0, cache: snap.metadata.fromCache }),
+            fail,
+          )
+      : null,
+    NO_DOC,
   )
 }
 

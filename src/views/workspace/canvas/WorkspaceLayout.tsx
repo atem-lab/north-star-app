@@ -8,7 +8,7 @@ import { setReadOnly } from '../../../data/history'
 import type { WithId } from '../../../data/hooks'
 import type { JoinRequest } from '../../../data/model'
 import { usePresenceSession } from '../../../data/presence'
-import { useWorkspaceData } from '../../../data/workspaceData'
+import { useWorkspaceData, type WorkspaceData } from '../../../data/workspaceData'
 import { useMarkVisits, useSummaryWriter } from '../../../data/glanceWriters'
 import { canvasOf, MAIN, setCanvasHere } from '../../../data/canvases'
 import { usePlaceAddress } from '../places/placeAddress'
@@ -60,9 +60,16 @@ export function WorkspaceLayout() {
 }
 
 function Loaded({ wid, workspace }: { wid: string; workspace: WorkspaceCtx['workspace'] }) {
-  const { user } = useAuth()
-  const { data, isLoading } = useWorkspaceData(wid)
+  const { data, isLoading, error } = useWorkspaceData(wid)
   useHoldCurtain('canvas', isLoading)
+  // One of its collections couldn't be read: never opened on part of itself (every write decides from what is loaded,
+  // so a delete or an undo here would go wrong, D-458); it says so instead.
+  if (error) return <Status text="Part of this workspace couldn't be read. Reload the page to try again." back />
+  return <Opened wid={wid} workspace={workspace} data={data} isLoading={isLoading} />
+}
+
+function Opened({ wid, workspace, data, isLoading }: { wid: string; workspace: WorkspaceCtx['workspace']; data: WorkspaceData; isLoading: boolean }) {
+  const { user } = useAuth()
   const [params] = useSearchParams()
   // A plane in focus (D-184) is the view: its name ends the breadcrumb, and the canvas's `+` goes away.
   const focusId = params.get('focus')
