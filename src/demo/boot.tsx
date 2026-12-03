@@ -19,6 +19,9 @@ import { watchDemoCss } from './demoCss'
 import { fresh } from './realm'
 import { useCanvasView } from '../state/canvasView'
 import { useKanbanUi } from '../views/workspace/deck/Kanban'
+import { usePlace } from '../views/workspace/places/placeStore'
+import { useThreadView } from '../views/workspace/threads/threadView'
+import { useRightColumn } from '../ui/foundation/rightColumn'
 
 // Anything that slips through to a write is refused (the toast that would say so isn't mounted here).
 // `:hover` and `:focus-visible` for the made-up input (demoCss.ts): the build rewrote its CSS already; the dev server
@@ -150,4 +153,4 @@ const asked = new URLSearchParams(location.hash.slice(1))
 void (asked.get('flow') ? show(asked.get('flow')!, true) : show(asked.get('scene') ?? 'canvas-fit'))
 
 // Dev only: the stores, for checks by hand.
-if (import.meta.env.DEV) (window as unknown as { __demoStores: unknown }).__demoStores = { useCanvasView, useKanbanUi }
+if (import.meta.env.DEV) (window as unknown as { __demoStores: unknown }).__demoStores = { useCanvasView, useKanbanUi, usePlace, useThreadView, useRightColumn }

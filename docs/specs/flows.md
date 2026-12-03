@@ -1,0 +1,95 @@
+# Flows: what to check, step by step (D-455)
+
+`npm run check:flows` runs `tests/flows/*.flow.mjs` in headless Chrome on the demo realm's stages
+(`src/demo/flowStages.ts`, opened as `demo.html#flow=<id>`). The keys and clicks are real, the clock moves only by
+`f.tick(ms)`, and `f.state()` reads the route, the canvas's view, the docked columns and the sheet. This page lists the
+flows to write, most valuable first. Each one: the steps, what must be true at the end, and what it needs.
+
+**Needs**, in short:
+- **ready**: the stage and the helpers as they are today.
+- **stage**: a new stage in flowStages.ts (another fixture or view) or a new reading in `f.state()`.
+- **agent**: the agent mounted on the stage (§3); today it isn't.
+- **writes**: the demo refuses every write (`setReadOnly`), so whatever makes, moves or deletes something can't be
+  checked yet (§3).
+
+A flow is written failing first when it comes from a fault found by hand. ✅ marks the built ones: tests/flows/
+focus-escape, escape-chain (§1) and panels (§2, §5). With only a left column open the sheet's right side is its gap
+(8 px), not 0: panels' 2.6 compares with that.
+
+## 1. Escape: what opened last closes first, the next one goes on down
+
+Escape is shared by the most layers (useEscapeLayer's stack, CanvasView's own chain, threads, setups, the finder), and
+a fault in one of them takes keys from the rest without a sign. The order in a focus: a selected card → a setup → a
+document beside → a piece beside → the focus itself.
+
+| # | Flow | Steps | At the end | Needs |
+|---|------|-------|------------|-------|
+| 1.1 | ✅ Escape leaves focus | focus, Esc | not in focus, no column, sheet 0 | built |
+| 1.2 | ✅ A card's panel, then focus | click card, Esc, (wait / don't), Esc | panel gone, out of focus | built |
+| 1.3 | ✅ Two cards in a row | click card A, click card B, Esc, Esc | one panel the whole time (B's), then gone, then out of focus | built |
+| 1.4 | ✅ Selection of several | shift-click two cards, Esc, Esc | `2 selected` panel, then none, then out of focus | built |
+| 1.5 | ✅ A selected link | click a link's chip, Esc, Esc | link let go (still in focus), then out of focus | built |
+| 1.6 | A text selected | click a label in the plane, Esc, Esc | label let go, then out of focus | stage (a label on the plane) |
+| 1.7 | A setup open | in a matrix's or table's focus, open `[setup]`, Esc, Esc | setup closes (focus stays), then out of focus | stage (a matrix in focus) |
+| 1.8 | A piece beside | open `[⇆ table]` from the focus dock, Esc, Esc | the pane beside closes, then out of focus | stage (a table stuck to the plane) |
+| 1.9 | Documents beside a list | in a documents list's focus open two readers, Esc ×3 | the last reader closes, then the other, then out | stage |
+| 1.10 | ✅ The finder over focus | ⌘F, Esc, Esc | finder closes, focus stays; then out of focus | built |
+| 1.11 | ✅ A menu over a panel | open a card's panel, open a picker in it, Esc, Esc, Esc | picker, panel, focus, in that order | built |
+| 1.12 | ✅ Escape in a field | open a card's panel, type in its notes, Esc | the field keeps its Escape (left, text kept); the panel stays; the next Esc closes the panel | built |
+| 1.13 | ✅ A thread over focus | right-click a card → comment, Esc, Esc | thread closes, focus stays; then out | built |
+| 1.14 | On the canvas | select a plane, Esc | let go; Esc again does nothing harmful | stage (canvas view) |
+| 1.15 | The hazard confirm | edit mode, Delete on a plane, Esc | confirm gone, nothing deleted, the plane still selected | stage (canvas, edit mode) |
+
+## 2. Panels, columns and the sheet
+
+The sheet (the main screen drawing back from a docked column) is shared by every column. A column that stays, or a
+sheet that never comes back, breaks the layout everywhere after it.
+
+| # | Flow | Steps | At the end | Needs |
+|---|------|-------|------------|-------|
+| 2.1 | ✅ Panel open and closed by `×` | click card, click the panel's `×` | column gone, sheet 0, card let go | built |
+| 2.2 | ✅ Closed by a click on the plane | click card, click empty plane | as 2.1 | built |
+| 2.3 | ✅ Open, close, open fast | click card, Esc, click it again within 100 ms | one column, not leaving, sheet open | built |
+| 2.4 | The card stays whole beside its panel | click a card at the right edge | the card's box inside what's seen of the plane; closed, the view back where it was | stage (a card at the edge) |
+| 2.5 | ✅ Talk, Tasks, Docs open and closed | each place's HUD button, then its close | one left column at a time, sheet back to 0 after | built |
+| 2.6 | ✅ A place and the card's panel together | open Tasks, click a card | both columns, the sheet drawn back from both; close each, sheet 0 | built |
+| 2.7 | ✅ A place as the page | open Docs, `full`, then back | the page, then the canvas again with focus kept | built |
+| 2.8 | Place in the address | open Talk, read the route | `?place=talk`; back closes it | stage (the demo doesn't keep places in the address: `usePlaceAddress` is WorkspaceLayout's) |
+| 2.9 | ✅ Leaving focus with a panel open | click card, `[unfocus]` | panel gone with the focus, sheet 0 | built |
+| 2.10 | Agent and card share the right | ⌘J, click card, switch tabs, close both | tabs while both, the orb back in its corner after | agent |
+
+## 3. Making the stage able to do more
+
+These widen what flows can reach. Each is a small change, done once.
+
+- **The agent on the stage.** The agent is mounted by `WorkspaceLayout` (the app's, which loads the workspace from
+  Firestore), not by `WorkspaceScreen`, which is what the demo mounts. The lessons never needed it (the agent's lessons
+  wait for its redesign, D-312). To have it: a stage option (`agent: true`) that mounts `<Agent />` beside
+  `CanvasScreen`, checking that nothing in it reaches Firebase when the demo has none (its keys and chats would need
+  stubs or be left empty). Then `f.state()` reads the orb's box.
+- **Writes into the stage's store.** Today every write is refused. For flows, a mode where `src/data/` writes go to the
+  stage's store instead (the store already exists: makeStore), so undo, delete, make, move can be tried. Bigger: it
+  touches the data layer's seam; the other way is flows on the emulators (slower, needs Java, a seeded workspace).
+- **More readings in `f.state()`:** the left column's name, the finder open, the hazard confirm open, the selected plane
+  and label, the orb's box, the thread open.
+
+## 4. Once writes work (§3)
+
+| # | Flow | Steps | At the end |
+|---|------|-------|------------|
+| 4.1 | Undo a delete | select a card, Delete, ⌘Z | the card back, its links too |
+| 4.2 | Make and name a card | `+` → problem, type, Enter | one card, named, panel open, one undo step |
+| 4.3 | Escape while naming | `+` → problem, Esc | no card left behind |
+| 4.4 | Drag then undo | drag a card, ⌘Z | where it was |
+| 4.5 | Delete a plane, confirm | edit, Delete, confirm | gone; ⌘Z brings it back with its cards |
+| 4.6 | A task across columns | drag a task in a deck to the next column | moved, one undo step |
+
+## 5. Other keys
+
+| # | Flow | Steps | At the end | Needs |
+|---|------|-------|------------|-------|
+| 5.1 | `0` fits | on the canvas, pan away, `0` | every plane in view | stage (canvas) |
+| 5.2 | ✅ `t` opens Tasks | press `t` on the canvas and in focus | Tasks open; not when typing in a field | built |
+| 5.3 | ✅ Keys in a field are the field's | type `t`, `0`, `c` in a card's notes | nothing opens, nothing moves | built |
+| 5.4 | ✅ A docked panel takes its keys | Delete while pointing in a card's panel | the card stays | built |
+| 5.5 | ⌥2 another canvas | a stage with two canvases, ⌥2 | the second canvas shown, the camera its own | stage |

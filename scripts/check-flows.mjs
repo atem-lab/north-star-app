@@ -46,6 +46,9 @@ function helpers(page, said) {
       await all[all.length - 1].click()
       await f.tick(0)
     },
+    // Anything else read in the page; the stage's stores are on `window.__demoStores` (useCanvasView, usePlace,
+    // useThreadView, useRightColumn, useKanbanUi).
+    read: (fn, ...args) => page.evaluate(fn, ...args),
     count: (selector) => page.evaluate((s) => document.querySelectorAll(s).length, selector),
     // What the checks read: where the stage's router is, the canvas's view, the docked columns (leaving or not) and how
     // far the sheet has drawn back from the right.
@@ -57,6 +60,10 @@ function helpers(page, said) {
           route: window.__demo.route ?? '',
           focused: new URLSearchParams((window.__demo.route ?? '').split('?')[1] ?? '').has('focus'),
           cardSelected: v?.cardSelected ?? null,
+          cardMulti: v?.cardMulti ?? [],
+          linkSelected: v?.linkSelected ?? null,
+          place: window.__demoStores?.usePlace.getState().open ?? null,
+          thread: window.__demoStores?.useThreadView.getState().openId ?? window.__demoStores?.useThreadView.getState().draft ?? null,
           columns: [...document.querySelectorAll('aside[role=dialog]')].map((c) => (c.getAttribute('aria-label') ?? '') + (c.hasAttribute('data-leaving') ? ' (leaving)' : '')),
           sheetRight: sheet ? parseFloat(getComputedStyle(sheet).getPropertyValue('--sheet-x1')) || 0 : 0,
         }
