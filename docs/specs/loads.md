@@ -234,3 +234,30 @@ moment later; a table sorted by a cell's value may change its order. The foot's 
 pieces themselves should say it (`Soft` in their cells): a design step in the views, to look at with the user.
 `?holdRest` on a workspace's address in dev shows that moment for as long as wanted.
 
+## 7. Open, to look at with the user (noted 2026-12-03: "sonra bakarız")
+
+Things seen on the way that are a choice of look or of words, left as they are:
+
+- **What the fill draws while it comes.** A matrix stands with empty squares until its cells are here; a card's
+  evidence count and a competitor's feature strip appear a moment later; a table sorted by a cell may change its
+  order. The pieces themselves should say more is coming (`Soft` in their cells). `?holdRest=1` on a workspace's
+  address in dev holds that moment.
+- **The loading screens as a whole**, now that the gallery shows them side by side (PartView's examples): the
+  curtain's line and its words per page; the page's error screen ("A new version is out. Reload to get it."); the
+  editor's nine soft lines; Settings' agent page; the foot's line for an import. Each was kept as it was or given
+  the nearest kit part; none was designed as a set.
+- **The curtain never shows for under 0.9 s at the start** (Curtain.tsx `MIN_BOOT_MS`), and for 0.4 s later. A
+  workspace's data is there in about 0.3 s now, so the curtain is the longer wait on a fast connection.
+- **"Part of this workspace couldn't be read"** (a collection's listener failed): one line and the way back. Not
+  seen with a real failure.
+- **A write refused before the workspace is whole** says "The rest of this workspace is still coming. Try again in
+  a moment." at the foot. A press that simply waited and then went through might feel better; it was kept a refusal
+  because nothing can go wrong in it.
+- **Gaps the list of parts shows**: signing out says nothing when presence's code can't be fetched; a task's "show
+  on…" does nothing when the places' store can't be.
+- **Which parts are asked for ahead**, and on what sign (idle, the pointer near): today only the two pages. The
+  numbers are in §6 (the editor adds 193 KB, pdf.js 129, Settings' agent page 4).
+- **The workspaces page's 200 KB it doesn't use** (the onboarding's busy watch reads stores that live in the
+  views' files): to do when no other session is in the views.
+- **The board** (`loads.html`) and **the measure in CI**: not built.
+
