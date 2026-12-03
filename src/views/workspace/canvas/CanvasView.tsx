@@ -272,7 +272,6 @@ export function CanvasView() {
   const focusedBox = focused && focusedDocuments ? `${contentOf(focused)?.w}x${contentOf(focused)?.h}:${listHidden}` : ''
   useEffect(() => {
     if (focusedBox && useCanvasView.getState().focusArrived) fitRef.current()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusedBox])
   // Go to (D-196): the side nav's list asks through `useGoTo`; no keys (D-201).
   // A place in the space you're in glides there; one in a plane, from outside it, waits for the plane to come into focus.

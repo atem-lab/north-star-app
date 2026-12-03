@@ -10,6 +10,7 @@ import { useEnded, type Ended } from '../../src/ui/foundation/ended'
 import { useArrived } from '../../src/ui/foundation/arrived'
 import { Button } from '../../src/ui/primitives/Button'
 import { Light } from '../../src/ui/primitives/Light'
+import { Toast } from '../../src/ui/patterns/Toast'
 
 const g = globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }
 g.IS_REACT_ACT_ENVIRONMENT = true
@@ -183,5 +184,34 @@ describe('the light', () => {
     const el = host.querySelector('[data-light]')!
     expect(el.getAttribute('aria-hidden')).toBe('true')
     expect(el.hasAttribute('data-wide')).toBe(true)
+  })
+})
+
+describe('the foot, with work going on', () => {
+  const light = () => host.querySelector('[role=status] > [data-light]')?.getAttribute('data-light')
+
+  it('runs while anything still works, even beside one that failed', () => {
+    const { start, end } = useWork.getState()
+    const a = start('Sending 3 files', 3)
+    draw(createElement(Toast))
+    expect(light()).toBe('work')
+    act(() => end(a, 'ill', '2 of 3 files are in', 'too-big.pdf: over 10 MB'))
+    expect(light()).toBe('ill')
+    act(() => void start('Packing Lunchpost'))
+    expect(light()).toBe('work')
+    expect(host.textContent).toContain('too-big.pdf: over 10 MB')
+  })
+
+  it('ends green when all went well, and a failed one is sent away from it', () => {
+    const { start, end } = useWork.getState()
+    const a = start('Packing Lunchpost')
+    draw(createElement(Toast))
+    act(() => end(a, 'well', 'Lunchpost is packed'))
+    expect(light()).toBe('well')
+    const b = start('Importing a.zip')
+    act(() => end(b, 'ill', "a.zip wasn't imported", 'That file is not a North Star export.'))
+    expect(light()).toBe('ill')
+    act(() => host.querySelector<HTMLButtonElement>('button[aria-label=dismiss]')!.click())
+    expect(useWork.getState().jobs.map((j) => j.id)).toEqual([a])
   })
 })

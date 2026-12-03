@@ -29,6 +29,8 @@ export function Toast() {
   const jobs = useWork((s) => s.jobs)
   const drop = useWork((s) => s.drop)
   if (jobs.length) {
+    // While anything still works the light runs; once all have ended it is their ring, red if any did not go well.
+    const working = jobs.some((j) => !j.ended)
     const ill = jobs.some((j) => j.ended === 'ill')
     return (
       <div className={styles.toast} data-visible data-work data-many={jobs.length > 1 || undefined} data-sheet role="status" aria-live="polite" data-learn="toast">
@@ -49,7 +51,7 @@ export function Toast() {
             )}
           </span>
         ))}
-        <Light state={ill ? 'ill' : jobs.every((j) => j.ended) ? 'well' : 'work'} />
+        <Light state={working ? 'work' : ill ? 'ill' : 'well'} />
       </div>
     )
   }

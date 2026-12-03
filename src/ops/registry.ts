@@ -52,7 +52,6 @@ export type OpDef = {
   kind: 'card' | 'link' | 'evidence' | 'feature' | 'place' | 'package' | 'text' | 'piece' | 'canvas' | 'matrix' | 'table' | 'lens' | 'task' | 'deck' | 'timeline' | 'notes' | 'document' | 'any'
   summary: string
   args: ArgSchema
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   build: (ctx: OpCtx, args: any) => Plan
 }
 

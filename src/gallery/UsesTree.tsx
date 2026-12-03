@@ -50,7 +50,6 @@ export function UsesTree({ current, onPick }: { current?: string; onPick: (file:
       walk(n, 0, n.file, '', '', new Set([n.file]))
     }
     return out
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nodes, open, q])
 
   const toggle = (key: string) =>
