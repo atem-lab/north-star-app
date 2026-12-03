@@ -1,20 +1,22 @@
-// A part drawn (D-458, docs/specs/loads.md; state/part.ts): the one way later code shows on a page.
-// - `wait`: what stands there while the code comes (`Soft` in its place, `Loading` for a line, a curtain hold for a
-//   whole page). A part already here draws at once, with no wait drawn for a frame.
-// - `failed`: what a fetch that failed shows. `says` (default): it stays and says so (D-453); `throws`: handed to the
-//   page's error boundary (a whole page); `nothing`: the page does without it.
+// A part drawn (D-458, docs/specs/loads.md; state/part.ts): the one way later code shows on a page. What stands there
+// while the code comes and what a failed fetch shows are the part's own (its declaration's `shows`), so they are the
+// same wherever it is drawn and the gallery can show them for every part (this file's example, "every part").
+// A part already here draws at once, with no wait drawn for a frame.
 // - `className`: a box round what came, which then comes into focus (D-453) if it was waited for. Without it nothing
 //   is put round the part and nothing moves.
 // No Suspense: React holds a Suspense's fallback for about 300 ms even when the code comes at once.
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Part } from '../../state/part'
+import { useHoldCurtain } from '../../state/curtain'
 import { useArrived } from '../foundation/arrived'
 import enter from '../foundation/Enter.module.css'
+import { Loading } from '../primitives/Loading'
+import { Soft } from '../primitives/Soft'
 import styles from './PartView.module.css'
 
 type Got<M> = { here: M | null; failed: unknown }
 
-// The part once it is here; `failed` when its fetch failed (asked for anew when the part or `again` changes).
+// The part once it is here; `failed` when its fetch failed.
 export function usePart<M>(of: Part<M>): Got<M> {
   const [got, setGot] = useState<Got<M> & { of: Part<M> }>(() => ({ of, here: of.now(), failed: null }))
   // Another part in the same place starts over.
@@ -33,27 +35,37 @@ export function usePart<M>(of: Part<M>): Got<M> {
   return cur
 }
 
-type Props<M> = {
-  of: Part<M>
-  wait: ReactNode
-  failed?: 'says' | 'throws' | 'nothing'
-  className?: string
-  children: (part: M) => ReactNode
+function HoldCurtain({ name, says }: { name: string; says: string }) {
+  useHoldCurtain(name, true, says)
+  return null
 }
 
-export function PartView<M>({ of, wait, failed = 'says', className, children }: Props<M>) {
-  const { here, failed: error } = usePart(of)
-  const arrived = useArrived(!here && !error)
-  if (error) {
-    if (failed === 'throws') throw error
-    if (failed === 'nothing') return null
-    return (
-      <p className={styles.failed} role="alert">
-        This couldn’t be fetched. Check your connection, then open it again.
-      </p>
-    )
+// What stands in a part's place while its code comes. A part whose caller shows the wait draws nothing here.
+export function PartWait({ of }: { of: Part<unknown> }) {
+  const w = of.shows.waits
+  if (w.as === 'curtain') return <HoldCurtain name={w.key} says={w.says} />
+  if (w.as === 'soft') return <Soft label={w.says} lines={w.lines} />
+  if (w.as === 'line') return <Loading label={w.says} />
+  return null
+}
+
+// What a failed fetch shows when the part says so itself.
+export function PartFailed() {
+  return (
+    <p className={styles.failed} role="alert">
+      This couldn’t be fetched. Check your connection, then open it again.
+    </p>
+  )
+}
+
+export function PartView<M>({ of, className, children }: { of: Part<M>; className?: string; children: (part: M) => ReactNode }) {
+  const { here, failed } = usePart(of)
+  const arrived = useArrived(!here && !failed)
+  if (failed) {
+    if (of.shows.fails === 'throws') throw failed
+    return of.shows.fails === 'says' ? <PartFailed /> : null
   }
-  if (!here) return <>{wait}</>
+  if (!here) return <PartWait of={of as Part<unknown>} />
   if (!className) return <>{children(here)}</>
   return <div className={arrived ? `${className} ${enter.focus}` : className}>{children(here)}</div>
 }

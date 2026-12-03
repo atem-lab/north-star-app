@@ -377,7 +377,7 @@ export function Workspaces({ user }: { user: AuthUser }) {
       <Toast />
       {/* The onboarding's coach (D-315), a part of its own: the page shows without it, and goes on without it when
           its code can't be fetched. */}
-      <PartView of={coach} wait={null} failed="nothing">
+      <PartView of={coach}>
         {(m) => (
           <>
             <m.Coach />

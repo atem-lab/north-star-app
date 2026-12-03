@@ -6,16 +6,32 @@
 //   after      right after the first screen (a signed-in page's code)
 //   workspace  when a workspace opens
 //   opened     when someone opens it (settings' agent page, the editor, a PDF, importing)
-// Used with `load()` in a handler, or drawn with `PartView` (src/ui/patterns/PartView.tsx), which says what stands
-// there while it comes and what a failure shows.
+// and what it shows: while it comes (`waits`) and when its fetch fails (`fails`). Drawn with `PartView`
+// (src/ui/patterns/PartView.tsx), which draws both from the declaration; or used with `load()` in a handler, where
+// the caller shows them (`as: 'caller'`, with the words for what that is). The gallery lists every part with both
+// (PartView's example, "every part"), so what a person sees while code comes is looked at in one place.
 import { loadBegan } from './loads'
 import { reloadOnce } from './reload'
 
 export type Moment = 'after' | 'workspace' | 'opened'
 
+// While it comes: the curtain holds (a whole page; `says` is the curtain's line), soft lines in its place, a line with
+// the cursor, nothing at all (the page does without it meanwhile), or whatever its caller shows.
+export type Waits =
+  | { as: 'curtain'; key: string; says: string }
+  | { as: 'soft'; says: string; lines?: number }
+  | { as: 'line'; says: string }
+  | { as: 'nothing' }
+  | { as: 'caller'; says: string }
+// When its fetch fails: it stays and says so (D-453), it goes to the page's error boundary (a whole page), the page
+// does without it, or whatever its caller shows.
+export type Fails = 'says' | 'throws' | 'nothing' | { as: 'caller'; says: string }
+export type Shows = { waits: Waits; fails: Fails }
+
 export type Part<M> = {
   name: string
   moment: Moment
+  shows: Shows
   // The part, fetched once. A fetch that failed is asked for anew the next time; a page left open across a deploy
   // can't fetch the old files, so the tab reloads once onto the new version (state/reload.ts) and the failure goes on
   // to whoever asked.
@@ -26,11 +42,13 @@ export type Part<M> = {
   ahead: () => void
 }
 
-// Every part declared so far, for the board and the console (`window.__parts` in dev).
+// Every part declared so far (in the files loaded so far), for the gallery's list and the console (`window.__parts`
+// in dev).
 const PARTS: Part<unknown>[] = []
+export const allParts = (): readonly Part<unknown>[] => PARTS
 if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as { __parts: Part<unknown>[] }).__parts = PARTS
 
-export function part<M>(name: string, moment: Moment, fetch: () => Promise<M>): Part<M> {
+export function part<M>(name: string, moment: Moment, fetch: () => Promise<M>, shows: Shows): Part<M> {
   let here: M | null = null
   let asking: Promise<M> | null = null
   const ask = () => {
@@ -48,6 +66,7 @@ export function part<M>(name: string, moment: Moment, fetch: () => Promise<M>): 
   const p: Part<M> = {
     name,
     moment,
+    shows,
     load: () => ask().catch(reloadOnce),
     now: () => here,
     ahead: () => void ask().catch(() => {}),

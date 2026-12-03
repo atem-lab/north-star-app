@@ -89,7 +89,7 @@ function Shell() {
                   <Route
                     path={WORKSPACES}
                     element={
-                      <PartView of={workspacesPage} wait={<HoldCurtain name="workspaces-code" />} failed="throws">
+                      <PartView of={workspacesPage}>
                         {(m) => <m.Workspaces user={user} />}
                       </PartView>
                     }
@@ -97,7 +97,7 @@ function Shell() {
                   <Route
                     path={`${WORKSPACES}/:wid`}
                     element={
-                      <PartView of={workspacePage} wait={<HoldCurtain name="workspace-code" />} failed="throws">
+                      <PartView of={workspacePage}>
                         {(m) => <OneWorkspace Layout={m.WorkspaceLayout} />}
                       </PartView>
                     }
@@ -105,7 +105,7 @@ function Shell() {
                   <Route
                     path={BACKOFFICE}
                     element={
-                      <PartView of={backofficePage} wait={<HoldCurtain name="backoffice-code" />} failed="throws">
+                      <PartView of={backofficePage}>
                         {(m) => <m.Backoffice user={user} />}
                       </PartView>
                     }
@@ -158,11 +158,6 @@ function useShownPage(page: RefObject<HTMLElement | null>) {
     }
   }, [location, leaving, page])
   return leaving ? shown : location
-}
-
-function HoldCurtain({ name }: { name: string }) {
-  useHoldCurtain(name, true)
-  return null
 }
 
 type Continue = { next?: string }

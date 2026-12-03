@@ -148,9 +148,12 @@ They come with sources (step 3). The measure is not in CI yet.
 `load()` (fetched once; a failed fetch asked for anew next time, one reload when a new version took the old files
 away), `now()` (the part if it is here already) and `ahead()`. Parts are declared in `*.parts.ts` files beside what
 uses them, nine of them, 19 parts; no other file may write `import()` or `lazy()` (check:kit's `laterCode`, which
-found none left but the demo's own stage). A part is drawn with `PartView` (src/ui/patterns): what stands there
-while it comes, what a failed fetch shows (it says so, or goes to the page's error boundary, or the page does
-without), and the coming into focus. The three pages, the coach, the editor and Settings' agent page are on it;
+found none left but the demo's own stage). A part's declaration also says what it shows: while it comes
+(`waits`: the curtain, soft lines, a line, nothing, or its caller's own) and when its fetch fails (`fails`: it says
+so, the page's error screen, nothing, or its caller's own). `PartView` (src/ui/patterns) draws a part from that, with
+the coming into focus. **The gallery lists every part with both** (PartView's example, "every part": made from the
+parts files themselves, so a new part shows up there by itself), which is where to look at what a person sees while
+code comes; it also shows the gaps (signing out says nothing when presence's code can't be fetched). The three pages, the coach, the editor and Settings' agent page are on it;
 `Suspense` and `lazy` are gone from the app. A part that is only for dev is declared only in dev, so the app's
 build has no file of it (a test holds that for the agent's stub).
 

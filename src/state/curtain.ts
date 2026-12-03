@@ -48,13 +48,14 @@ const LABELS: Record<string, string> = {
 }
 
 // Layout effect: registers before paint, so a page never flashes before the curtain knows about it.
-export function useHoldCurtain(key: string, holding: boolean) {
+// `says`: the hold's own line, for one with none in LABELS.
+export function useHoldCurtain(key: string, holding: boolean, says?: string) {
   useLayoutEffect(() => {
     if (!holding) return
     const { hold, release } = useCurtain.getState()
-    hold(key, LABELS[key] ?? key)
+    hold(key, says ?? LABELS[key] ?? key)
     return () => release(key)
-  }, [key, holding])
+  }, [key, holding, says])
 }
 
 export function useRevealed() {

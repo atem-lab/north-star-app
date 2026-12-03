@@ -19,7 +19,6 @@ import { agentSettings } from './settings.parts'
 import { PartView } from './PartView'
 import { Button } from '../primitives/Button'
 import { useEnded } from '../foundation/ended'
-import { Soft } from '../primitives/Soft'
 import { Avatar } from '../primitives/Avatar'
 import { Choice } from '../primitives/Choice'
 import { Slider } from '../primitives/Slider'
@@ -183,7 +182,7 @@ export function SettingsButton({ workspace, workspaceName, badge = 0 }: Props) {
 // then it stands as soft lines, then comes into focus (D-453); opened again it is simply there.
 function AgentPage() {
   return (
-    <PartView of={agentSettings} wait={<Soft label="The agent's settings" lines={6} />} className={styles.fetched}>
+    <PartView of={agentSettings} className={styles.fetched}>
       {(m) => <m.AgentSettings />}
     </PartView>
   )

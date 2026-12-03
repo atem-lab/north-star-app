@@ -2,9 +2,18 @@
 import { part } from '../../../state/part'
 
 // The editor (Tiptap, Yjs): when someone starts writing.
-export const docEditor = part('document editor', 'opened', () => import('./DocEditor'))
+export const docEditor = part('document editor', 'opened', () => import('./DocEditor'), { waits: { as: 'line', says: 'the editor' }, fails: 'says' })
 // pdf.js with its worker's address: the first time a PDF is met.
-export const pdfjs = part('pdf.js', 'opened', () => Promise.all([import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.mjs?url')]))
+export const pdfjs = part('pdf.js', 'opened', () => Promise.all([import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.mjs?url')]), {
+  waits: { as: 'caller', says: 'soft lines where the pages will be; an upload’s line at the foot' },
+  fails: { as: 'caller', says: 'the document says the file couldn’t be read; an upload’s line stays and says why' },
+})
 // Our own reading of a PDF's pages (pdf.ts), and a file's facts before it goes up (fileFacts.ts).
-export const pdfReader = part('pdf reader', 'opened', () => import('./pdf'))
-export const fileFactsCode = part('file facts', 'opened', () => import('./fileFacts'))
+export const pdfReader = part('pdf reader', 'opened', () => import('./pdf'), {
+  waits: { as: 'caller', says: 'soft lines where the pages will be' },
+  fails: { as: 'caller', says: 'the document says the file couldn’t be read' },
+})
+export const fileFactsCode = part('file facts', 'opened', () => import('./fileFacts'), {
+  waits: { as: 'caller', says: 'the upload’s line at the foot' },
+  fails: { as: 'caller', says: 'that line stays and says the file couldn’t be uploaded' },
+})
