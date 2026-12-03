@@ -6,6 +6,7 @@ import { initializeApp, type FirebaseApp } from 'firebase/app'
 import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth'
 import type { Functions } from 'firebase/functions'
 import type { FirebaseStorage } from 'firebase/storage'
+import { firebaseFunctions, firebaseStorage } from './data.parts'
 
 const env = import.meta.env
 
@@ -67,7 +68,7 @@ let storage: Promise<FirebaseStorage> | null = null
 export function functionsOf(): Promise<Functions> {
   if (!firebase) return Promise.reject(new Error('Firebase is not configured'))
   const { app } = firebase
-  return (functions ??= import('firebase/functions').then(({ getFunctions, connectFunctionsEmulator }) => {
+  return (functions ??= firebaseFunctions.load().then(({ getFunctions, connectFunctionsEmulator }) => {
     const f = getFunctions(app, REGION)
     if (useEmulators) connectFunctionsEmulator(f, '127.0.0.1', 5001)
     return f
@@ -76,7 +77,7 @@ export function functionsOf(): Promise<Functions> {
 
 // A callable function's answer; a refusal comes back as an Error in the function's own words (never the SDK's code).
 export async function callFunction<T>(name: string, data: unknown, fallback: string): Promise<T> {
-  const [f, { httpsCallable }] = await Promise.all([functionsOf(), import('firebase/functions')])
+  const [f, { httpsCallable }] = await Promise.all([functionsOf(), firebaseFunctions.load()])
   try {
     return (await httpsCallable(f, name)(data)).data as T
   } catch (e) {
@@ -87,7 +88,7 @@ export async function callFunction<T>(name: string, data: unknown, fallback: str
 export function storageOf(): Promise<FirebaseStorage> {
   if (!firebase) return Promise.reject(new Error('Firebase is not configured'))
   const { app } = firebase
-  return (storage ??= import('firebase/storage').then(({ getStorage, connectStorageEmulator }) => {
+  return (storage ??= firebaseStorage.load().then(({ getStorage, connectStorageEmulator }) => {
     const s = getStorage(app)
     if (useEmulators) connectStorageEmulator(s, '127.0.0.1', 9199)
     return s

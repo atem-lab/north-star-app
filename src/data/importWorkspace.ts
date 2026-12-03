@@ -38,6 +38,7 @@ import { placeId } from '../model/placement'
 import { comparisonId } from '../model/shapes'
 import { cellKey } from '../model/matrix'
 import { ID_MAX, PACKAGE_MEMBERS_MAX } from '../model/limits'
+import { firebaseStorage } from './data.parts'
 
 // A document's content rule reads its summary (getAfter), and a batch's rules may read at most 20 documents.
 const DOCUMENTS_PER_BATCH = 6
@@ -302,7 +303,7 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
 
 // A file's bytes into Storage (D-425).
 async function putFile(path: string, bytes: Uint8Array, contentType: string) {
-  const [st, { ref, uploadBytes }] = await Promise.all([storageOf(), import('firebase/storage')])
+  const [st, { ref, uploadBytes }] = await Promise.all([storageOf(), firebaseStorage.load()])
   await uploadBytes(ref(st, path), bytes, { contentType })
 }
 

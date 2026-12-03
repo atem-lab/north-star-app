@@ -20,6 +20,7 @@ export { DOC_LIMITS } from '../model/shapes'
 export type { DocKind, DocCol } from '../model/shapes'
 import { DOC_LIMITS, type DocCol, type DocKind } from '../model/shapes'
 import { bytesOf, excerptOf, markdownSummary, NOTES_ID, wordsOf } from '../model/notes'
+import { firebaseStorage } from './data.parts'
 
 // Where it came from: uploaded by someone, or written by the assistant.
 export type DocOrigin = 'upload' | 'assistant'
@@ -179,7 +180,7 @@ export async function uploadFile(wid: string, who: { uid: string; name: string }
   if (!filesAvailable) throw new DocumentError('files come with Storage')
   const ref = doc(docsOf(wid))
   const at = `workspaces/${wid}/documents/${ref.id}`
-  const [st, { ref: fileRef, uploadBytes }] = await Promise.all([storageOf(), import('firebase/storage')])
+  const [st, { ref: fileRef, uploadBytes }] = await Promise.all([storageOf(), firebaseStorage.load()])
   const path = `${at}/${storedName(file.name)}`
   await uploadBytes(fileRef(st, path), file, { contentType: type })
   const thumbPath = facts.thumb ? `${at}/thumb.webp` : undefined
@@ -215,7 +216,7 @@ const blobs = new Map<string, Promise<Blob>>()
 export function readFile(path: string): Promise<Blob> {
   let got = blobs.get(path)
   if (!got) {
-    got = Promise.all([storageOf(), import('firebase/storage')]).then(([st, { ref: fileRef, getBlob }]) => getBlob(fileRef(st, path)))
+    got = Promise.all([storageOf(), firebaseStorage.load()]).then(([st, { ref: fileRef, getBlob }]) => getBlob(fileRef(st, path)))
     got.catch(() => blobs.delete(path))
     blobs.set(path, got)
   }

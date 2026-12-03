@@ -35,12 +35,13 @@ import { NotesSection } from './NotesSection'
 import { usePicker } from './usePicker'
 import { AddField } from '../../../ui/primitives/AddField'
 import { CloseIcon } from '../../../ui/primitives/hudIcons'
+import { placeStoreCode } from '../places/places.parts'
 
 const TONE = 'var(--accent-cyan)'
 
 // The side view open on a deck, its days or not (the task stays picked, lit there).
-// Loaded when pressed: placeStore reads the threads' store, which leads back here (an import cycle at start).
-const showIn = (deck: string, days: boolean) => void import('../places/placeStore').then((m) => m.openTasks(deck, days))
+// Asked for when pressed (places.parts.ts says why).
+const showIn = (deck: string, days: boolean) => void placeStoreCode.load().then((m) => m.openTasks(deck, days))
 
 export function TaskPanel({ editor }: { editor: boolean }) {
   const { wid, tasks, pieces } = useWs()

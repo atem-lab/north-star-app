@@ -14,6 +14,7 @@ import styles from './DocContent.module.css'
 import { numText } from '../../../ui/primitives/Rule'
 import { Soft } from '../../../ui/primitives/Soft'
 import { plural } from '../../../model/words'
+import { pdfReader } from './documents.parts'
 
 // Each kind's mark (D-232): a square in its colour and a short name.
 const KIND_SHORT: Record<DocKind, string> = { markdown: 'md', image: 'img', pdf: 'pdf', report: 'rep' }
@@ -148,7 +149,7 @@ function PdfPages({ d }: { d: WithId<Doc> }) {
     setState('loading')
     void (async () => {
       try {
-        const [{ openPdf, drawPage, pageRatio }, blob] = await Promise.all([import('./pdf'), readFile(d.path!)])
+        const [{ openPdf, drawPage, pageRatio }, blob] = await Promise.all([pdfReader.load(), readFile(d.path!)])
         const pdf = await openPdf(await blob.arrayBuffer())
         done = () => void pdf.loadingTask.destroy()
         if (gone) return

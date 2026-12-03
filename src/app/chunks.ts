@@ -1,41 +1,25 @@
-// The workspace's code is its own chunk, loaded when a workspace opens (and fetched ahead once you're signed in). Pages
-// drops the old chunks when a new version deploys, so a tab opened before that can't load them: it reloads once, onto
-// the new version. Not again within a minute, so a chunk that really can't load shows its error (App's `Crash`)
-// instead of looping.
-import type { ComponentType } from 'react'
+// When the pages' code is asked for ahead of its moment (D-451, D-458): the parts themselves are in app.parts.ts.
+import { whenIdle } from '../state/part'
+import { useCurtain } from '../state/curtain'
 import { keepLocal, readLocal } from '../state/local'
-import { reloaded, reloadOnce } from './reload'
-
-export const loadWorkspace = () => import('../views/workspace/canvas/WorkspaceLayout').catch(reloadOnce)
-
-// The workspaces page and what it brings (the data layer's Firestore, the settings): a signed-in page's code, so the
-// landing loads without it (D-451).
-export const loadWorkspaces = () => import('../views/workspaces/Workspaces').catch(reloadOnce)
+import { workspacePage, workspacesPage } from './app.parts'
 
 // Whoever was signed in here last time most likely still is: the workspaces page's code is asked for as the app
 // starts, beside the session check and not after it. Only a mark that someone was, never who.
 const SIGNED_IN = 'north-star.signed-in'
 export const rememberSignedIn = (is: boolean) => void keepLocal(SIGNED_IN, is ? '1' : null)
 export function fetchSignedInAhead() {
-  if (readLocal(SIGNED_IN)) void import('../views/workspaces/Workspaces').catch(() => {})
+  if (readLocal(SIGNED_IN)) workspacesPage.ahead()
 }
 
-// A chunk the page can do without (the onboarding's coach on the workspaces page): reloads once like the workspace's,
-// and past that draws nothing rather than taking the page down.
-export function loadOptional<P extends object>(load: () => Promise<ComponentType<P>>): Promise<{ default: ComponentType<P> }> {
-  return load().then(
-    (c) => ({ default: c }),
-    () => {
-      reloaded()
-      return { default: () => null }
-    },
-  )
-}
-
-// Fetched while nothing else is going on, so opening a workspace doesn't wait for it. A failed fetch here only waits:
-// opening one reloads if need be.
+// Fetched once this page shows and nothing else is going on, so opening a workspace doesn't wait for it. Not before:
+// on a slow connection it would share the line with the code the page itself is still waiting for (measured: D-458).
 export function fetchWorkspaceAhead() {
-  const go = () => void import('../views/workspace/canvas/WorkspaceLayout').catch(() => {})
-  if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 3000 })
-  else setTimeout(go, 1500)
+  const go = () => whenIdle(workspacePage.ahead)
+  if (useCurtain.getState().revealed) return go()
+  const off = useCurtain.subscribe((s) => {
+    if (!s.revealed) return
+    off()
+    go()
+  })
 }

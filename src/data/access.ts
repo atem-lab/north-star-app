@@ -6,6 +6,7 @@
 import { onValue, ref, type Database } from 'firebase/database'
 import { ACCESS_ASK_MS, ACCESS_GIVE_UP_MS } from '../ui/foundation/feel'
 import { functionsOf } from './firebase'
+import { firebaseFunctions } from './data.parts'
 
 export type DocAccess = { uid: string; shared: boolean; kind: string }
 
@@ -14,7 +15,7 @@ const asking = new Map<string, Promise<unknown>>()
 function ask(wid: string, doc?: string) {
   const key = `${wid}/${doc ?? ''}`
   if (asking.has(key)) return
-  const call = Promise.all([functionsOf(), import('firebase/functions')])
+  const call = Promise.all([functionsOf(), firebaseFunctions.load()])
     .then(([f, { httpsCallable }]) => httpsCallable(f, 'syncAccess')(doc ? { wid, doc } : { wid }))
     .catch(() => {})
     .finally(() => asking.delete(key))

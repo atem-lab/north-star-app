@@ -143,3 +143,33 @@ What it says:
 
 What the list does not see yet: the 8 listeners written outside the hooks, the Realtime Database, one-time reads.
 They come with sources (step 3). The measure is not in CI yet.
+
+**Step 2, parts (2026-12-03; its first half).** `src/state/part.ts`: `part(name, moment, () => import(…))` gives
+`load()` (fetched once; a failed fetch asked for anew next time, one reload when a new version took the old files
+away), `now()` (the part if it is here already) and `ahead()`. Parts are declared in `*.parts.ts` files beside what
+uses them, nine of them, 19 parts; no other file may write `import()` or `lazy()` (check:kit's `laterCode`, which
+found none left but the demo's own stage). A part is drawn with `PartView` (src/ui/patterns): what stands there
+while it comes, what a failed fetch shows (it says so, or goes to the page's error boundary, or the page does
+without), and the coming into focus. The three pages, the coach, the editor and Settings' agent page are on it;
+`Suspense` and `lazy` are gone from the app. A part that is only for dev is declared only in dev, so the app's
+build has no file of it (a test holds that for the agent's stub).
+
+What the measure said, before → after:
+
+| Moment | Ready, cold | Warm | Slow, cold |
+|---|---|---|---|
+| The workspaces page | 0.42 → 0.11 s | 0.39 → 0.11 s | 5.3 → 3.4 s |
+| A small workspace | 0.66 → 0.36 s | 0.49 → 0.21 s | 6.6 → 6.6 s |
+| A big workspace | 4.9 → 4.4 s | 1.1 → 0.85 s | 23.8 → 23.3 s |
+
+- **The 300 ms was React's.** A `Suspense` keeps its fallback for about 300 ms even when the code is there at
+  once; every page paid it on every opening, from the cache too. `PartView` uses no Suspense, and a part already
+  here is drawn in the same frame.
+- **Asking ahead too early costs on a slow line.** The workspace's code was asked for as soon as someone was signed
+  in, while the workspaces page's own code was still coming, and the two shared the connection. It is asked for once
+  the page shows now (chunks.ts): 5.3 → 3.4 s on the slow connection (one run each).
+- The code grew by 1.5 KB gzipped at every moment (the parts' own code); the baseline was raised by hand for it.
+
+Still to do in step 2: check:bundle by moment and by part, from the build's own list of files; then what is
+misplaced, one at a time (the coach's busy.ts bringing the views to the workspaces page, export and the agent in
+every workspace); which parts are asked for ahead, and on what sign.

@@ -1,0 +1,6 @@
+/* A part whose code couldn't be fetched (PartView.tsx): it stays and says so, in the colour a refusal has. */
+.failed {
+  margin: 0;
+  color: var(--accent-yellow);
+  font-size: var(--text-sm);
+}

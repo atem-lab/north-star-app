@@ -18,6 +18,7 @@ import { openaiModel, type Effort, type OpenAIOptions } from './openai'
 import { SEARCH_PRICE } from './web'
 import { readLocal } from '../state/local'
 import { claudeModern } from './provider'
+import { anthropicCode, devStubCode } from './agent.parts'
 
 // `well`: passes the eval suite; `struggles`: answers well, may struggle with big changes; `unknown`: not measured.
 export type Fit = 'well' | 'struggles' | 'unknown'
@@ -167,14 +168,14 @@ export function devStubWanted(): boolean {
 // `effort`: the person's reasoning effort (Settings → the agent), sent only to a model that reasons; left out, effortFor.
 // `via`: no key of their own, the workspace's (D-427): an OpenAI model only, through the `ai` function.
 export async function makeModel(o: { model: string; key?: string; via?: OpenAIOptions['via']; env: Pick<AgentEnv, 'getWs' | 'ids'>; stub?: boolean; effort?: Effort }): Promise<AgentModel> {
-  if (import.meta.env.DEV && (o.stub ?? devStubWanted())) {
-    const { devStubModel } = await import('./devStub')
+  if (import.meta.env.DEV && devStubCode && (o.stub ?? devStubWanted())) {
+    const { devStubModel } = await devStubCode.load()
     return devStubModel(o.env)
   }
   const wid = o.env.getWs().wid
   const reasoning = effortFor(o.model) && o.effort ? o.effort : effortFor(o.model)
   if (providerOf(o.model) === 'anthropic') {
-    const { anthropicModel } = await import('./anthropic')
+    const { anthropicModel } = await anthropicCode.load()
     return anthropicModel({ key: o.key ?? '', model: bareId(o.model), effort: reasoning })
   }
   return openaiModel({ key: o.key ?? '', ...(o.key ? {} : o.via ? { via: o.via } : {}), model: o.model, reasoning, ...(wid ? { cacheKey: cacheKeyOf(wid) } : {}) })

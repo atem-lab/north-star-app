@@ -2,10 +2,11 @@
 // pages in the reader (DocContent's PdfPages). Loaded the first time a PDF is met, with its worker beside it: nothing of
 // it is in the app's first load.
 import type * as Pdfjs from 'pdfjs-dist'
+import { pdfjs } from './documents.parts'
 
 let lib: Promise<typeof Pdfjs> | null = null
 function pdfLib(): Promise<typeof Pdfjs> {
-  return (lib ??= Promise.all([import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.mjs?url')]).then(([m, worker]) => {
+  return (lib ??= pdfjs.load().then(([m, worker]) => {
     m.GlobalWorkerOptions.workerSrc = worker.default
     return m
   }))

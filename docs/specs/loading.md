@@ -41,9 +41,9 @@ Three things follow from it:
 
 CI runs the reach before the build and both after it. `-- --list` prints every module and file of the first load.
 
-To add something to a later moment: import it with `import()` where it is used (a handler that is `async` already
-needs nothing else), or `lazy()` a component under a `Suspense` whose fallback holds the curtain (`HoldCurtain` in
-App.tsx) or draws the kit's own waiting state. A new folder or package that belongs to a later moment goes into
+To add something to a later moment: declare it as a part (D-458, docs/specs/loads.md §2.1; `src/state/part.ts`)
+in a `*.parts.ts` file beside what uses it, then `part.load()` in a handler, or `<PartView>` to draw it with what
+stands there while it comes. A new folder or package that belongs to a later moment goes into
 `KEPT_OUT`.
 
 ## 3. What L1 did

@@ -3,14 +3,11 @@
 import { Component, type ReactNode } from 'react'
 import { Button } from '../ui/primitives/Button'
 import { WORKSPACES } from './paths'
+import { isChunkError } from '../state/reload'
 import styles from './Crash.module.css'
 
 type Props = { children: ReactNode; at: string }
 type State = { error: unknown; at: string | null }
-
-// A chunk that can't be fetched reads the same in every browser once it's thrown: a dynamic import's failure.
-const isChunkError = (e: unknown) =>
-  e instanceof Error && /dynamically imported module|Importing a module script failed|error loading dynamically/i.test(e.message)
 
 export class Crash extends Component<Props, State> {
   state: State = { error: null, at: null }

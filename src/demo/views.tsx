@@ -41,7 +41,7 @@ function useShownCanvas(wid: string) {
 // Loaded only by a stage that asks for it (`agent`): the lessons' scenes never pull the agent's code in. Dev only:
 // check:flows runs on the dev server, and the built demo (the lessons' frame) has no Firebase stub for what the agent
 // imports (changeLog's addDoc broke the build, 2026-12-03).
-const Agent = import.meta.env.DEV ? lazy(() => import('../agent/ui/Agent').then((m) => ({ default: m.Agent }))) : null
+const Agent = import.meta.env.DEV ? lazy(() => import('../agent/ui/Agent').then((m) => ({ default: m.Agent }))) : null // kit-ok: the demo's own stage, dev only; not a part of the app
 
 export function CanvasScreen({ agent = false }: { agent?: boolean }) {
   const { wid } = useWs()

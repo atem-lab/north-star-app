@@ -21,6 +21,7 @@ import { ButtonGroup } from '../../ui/primitives/ButtonGroup'
 import { Field } from '../../ui/primitives/Field'
 import { plural } from '../../model/words'
 import { agreeToLab, keepKeyInAccount, labStatusOf, serverAgentOn, watchAccountKeys } from '../../data/agentServer'
+import { anthropicCode } from '../agent.parts'
 
 const k = (n: number) => (n >= 10_000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n))
 
@@ -117,7 +118,7 @@ function KeyRow({ provider, onSaid }: { provider: ProviderId; onSaid: (s: { text
       }
       let ids: string[]
       if (provider === 'anthropic') {
-        const { listClaudeModels } = await import('../anthropic')
+        const { listClaudeModels } = await anthropicCode.load()
         ids = (await listClaudeModels(readKey('anthropic'))).map(claudeId).filter(canChat)
         s.setClaudeModels(ids)
       } else {

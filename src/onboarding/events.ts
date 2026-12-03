@@ -15,6 +15,7 @@ import { canvasOf } from '../model/canvases'
 import type { LessonEvent } from './lessons'
 import type { LearnEvent, Payload } from './queue'
 import { DEDUPE_MS, learn, setLearnClock } from './learn'
+import { busyCode } from './onboarding.parts'
 
 export { DEDUPE_MS }
 // The ids the hazard confirm asked about are remembered this long after it closed (its delete is written just after).
@@ -261,7 +262,7 @@ export async function startEvents(sources?: Sources | (() => Promise<Sources>)):
   }
   const me = { count: 1, stop: () => {} }
   running = me
-  const s = typeof sources === 'function' ? await sources() : (sources ?? (await import('./busy')).realSources())
+  const s = typeof sources === 'function' ? await sources() : (sources ?? (await busyCode.load()).realSources())
   // Stopped (or stopped and started again) while the stores loaded: this start is over.
   if (running !== me) return
   me.stop = attach(s)

@@ -36,6 +36,7 @@ import { AREA_NAME } from './guideModel'
 import { isTyping } from '../ui/foundation/focus'
 import { firstName } from '../model/words'
 import { keepSession, readSession } from '../state/local'
+import { sampleReleases } from './onboarding.parts'
 
 // Off the queue (see above).
 const OFF_QUEUE = (l: LessonData) => l.format === 'guide' || l.format === 'empty'
@@ -68,7 +69,7 @@ function sampleIfAsked(): Promise<void> | null {
   if (q === 'sample' || q === 'off') keepSession(DEV_RELEASE_KEY, q === 'sample' ? 'sample' : null)
   // Storage blocked: only while the address asks for it.
   if (readSession(DEV_RELEASE_KEY) !== 'sample' && q !== 'sample') return null
-  return import('./releases.sample').then((m) => setReleases(m.SAMPLE_RELEASES))
+  return sampleReleases?.load().then((m) => setReleases(m.SAMPLE_RELEASES)) ?? null
 }
 
 // The dev-only handle devMount.tsx drives (O5's shots; O6 has the real mount).

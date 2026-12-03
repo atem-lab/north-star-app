@@ -3,7 +3,7 @@
 // imports), and under it, with nothing typed: the workspace you left (its picture, since you left, who's here), what
 // needs you as one list, the others (one that changed since you left is a wide card that says what); the three ways
 // in while you have one. A first visit is the same page with a START card where the continue card goes. Typed: rows.
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { workspacePath } from '../../app/paths'
 import type { AuthUser } from '../../data/auth'
@@ -55,11 +55,8 @@ import { WorkspacePicture } from './WorkspacePicture'
 import styles from './Workspaces.module.css'
 import { keysTaken } from '../../ui/foundation/focus'
 import { codeText, people, plural, authorName, cut } from '../../model/words'
-import { loadOptional } from '../../app/chunks'
-
-// The onboarding's coach (D-315), loaded apart from this page (it's shared with the workspace's chunk).
-// Its code missing after a deploy: one reload, then the page goes on without it (chunks.ts).
-const Coach = lazy(() => loadOptional(() => import('../../onboarding/Coach').then((m) => m.Coach)))
+import { PartView } from '../../ui/patterns/PartView'
+import { coach, importing } from './workspaces.parts'
 
 // An invite code as typed (workspaces.ts): with the dash it reads as a code first; without, a name first (`Pazarlar`).
 const CODE = INVITE_CODE_TYPED
@@ -163,7 +160,7 @@ export function Workspaces({ user }: { user: AuthUser }) {
     const job = start(`Importing ${cut(f.name, 28)}`)
     try {
       // Reading a file and writing a workspace from it: fetched when someone imports one (D-451).
-      const [{ importWorkspace }, { readBundle }] = await Promise.all([import('../../data/importWorkspace'), import('../../io/bundle')])
+      const [{ importWorkspace }, { readBundle }] = await importing.load()
       const result = await importWorkspace(await readBundle(f), user.id, authorName(user))
       learn('ws-made')
       end(job, 'well', `${cut(f.name, 28)} is imported`)
@@ -378,10 +375,16 @@ export function Workspaces({ user }: { user: AuthUser }) {
       )}
 
       <Toast />
-      <Suspense fallback={null}>
-        <Coach />
-        <Listed loading={workspaces.isLoading} empty={workspaces.data.length === 0} />
-      </Suspense>
+      {/* The onboarding's coach (D-315), a part of its own: the page shows without it, and goes on without it when
+          its code can't be fetched. */}
+      <PartView of={coach} wait={null} failed="nothing">
+        {(m) => (
+          <>
+            <m.Coach />
+            <Listed loading={workspaces.isLoading} empty={workspaces.data.length === 0} />
+          </>
+        )}
+      </PartView>
     </main>
   )
 }

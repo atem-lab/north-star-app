@@ -1,24 +1,24 @@
 {
   "landing": {
-    "codeKb": 183,
+    "codeKb": 184,
     "sources": 0,
     "docs": 0,
     "waitedDocs": 0
   },
   "workspaces page": {
-    "codeKb": 897,
+    "codeKb": 899,
     "sources": 9,
     "docs": 2,
     "waitedDocs": 2
   },
   "workspace: small": {
-    "codeKb": 900,
+    "codeKb": 902,
     "sources": 23,
     "docs": 138,
     "waitedDocs": 138
   },
   "workspace: big": {
-    "codeKb": 900,
+    "codeKb": 902,
     "sources": 23,
     "docs": 5310,
     "waitedDocs": 5310

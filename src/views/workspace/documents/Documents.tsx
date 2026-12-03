@@ -38,6 +38,7 @@ import { cut, authorName } from '../../../model/words'
 import { NOTES_ID } from '../../../model/notes'
 import { DOC_VIEWS } from '../../../model/shapes'
 import { PieceLayer } from '../canvas/PieceLayer'
+import { fileFactsCode } from './documents.parts'
 
 // Its parts in its own px: model/world.ts (D-325).
 const D = DOCS_PX
@@ -524,7 +525,7 @@ export async function uploadFiles(wid: string, who: { uid: string; name: string 
     const type = typeOfFile(f)
     try {
       // A file (an image, a PDF, D-425): its size, pages and thumbnail worked out here, then it goes up.
-      ids.push(type === 'text/markdown' ? await uploadMarkdown(wid, who, f) : await uploadFile(wid, who, f, await import('./fileFacts').then((m) => m.fileFacts(f, type ?? ''))))
+      ids.push(type === 'text/markdown' ? await uploadMarkdown(wid, who, f) : await uploadFile(wid, who, f, await fileFactsCode.load().then((m) => m.fileFacts(f, type ?? ''))))
     } catch (e) {
       out.push(`${cut(f.name, 28)}: ${e instanceof DocumentError ? e.message : "couldn't upload it"}`)
     }

@@ -1,7 +1,7 @@
 // Plain paths, no `#` (D-070). GitHub Pages has no rewrites, so the build copies index.html to 404.html and every deep
 // link still boots the app.
 import { MotionConfig } from 'motion/react'
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { useAuth } from '../data/auth'
 import { useCurtain, useHoldCurtain, useRevealed } from '../state/curtain'
@@ -15,17 +15,17 @@ import { Curtain } from '../ui/patterns/Curtain'
 import { runCells } from '../ui/primitives/Appear'
 import { Landing } from '../views/landing/Landing'
 import { BACKOFFICE, WORKSPACES } from './paths'
-import { fetchSignedInAhead, fetchWorkspaceAhead, loadWorkspace, loadWorkspaces, rememberSignedIn } from './chunks'
+import { fetchSignedInAhead, fetchWorkspaceAhead, rememberSignedIn } from './chunks'
+import { backofficePage, workspacePage, workspacesPage } from './app.parts'
+import { PartView } from '../ui/patterns/PartView'
 import { Crash } from './Crash'
+import type { WorkspaceLayout } from '../views/workspace/canvas/WorkspaceLayout'
 
 // The first load is the landing's (D-451, docs/specs/loading.md): a signed-in page's code comes when someone is signed
 // in, asked for at once when they were last time.
+// Each page is a part (app.parts.ts); while its code comes the curtain holds, the field flowing, as for any loading
+// (D-025), and a fetch that failed goes to `Crash`.
 fetchSignedInAhead()
-const Workspaces = lazy(() => loadWorkspaces().then((m) => ({ default: m.Workspaces })))
-// A workspace's code comes with it (chunks.ts): the landing and the workspaces page load without it.
-const WorkspaceLayout = lazy(() => loadWorkspace().then((m) => ({ default: m.WorkspaceLayout })))
-// The backoffice (D-434): its own chunk, fetched only by whoever opens it.
-const Backoffice = lazy(() => import('../views/backoffice/Backoffice').then((m) => ({ default: m.Backoffice })))
 
 export function App() {
   const reduced = useMotion((s) => s.reduced)
@@ -89,26 +89,25 @@ function Shell() {
                   <Route
                     path={WORKSPACES}
                     element={
-                      <Suspense fallback={<HoldCurtain name="workspaces-code" />}>
-                        <Workspaces user={user} />
-                      </Suspense>
+                      <PartView of={workspacesPage} wait={<HoldCurtain name="workspaces-code" />} failed="throws">
+                        {(m) => <m.Workspaces user={user} />}
+                      </PartView>
                     }
                   />
                   <Route
                     path={`${WORKSPACES}/:wid`}
                     element={
-                      // Its code still coming: the curtain holds, the field flowing, as for any loading (D-025).
-                      <Suspense fallback={<HoldCurtain name="workspace-code" />}>
-                        <OneWorkspace />
-                      </Suspense>
+                      <PartView of={workspacePage} wait={<HoldCurtain name="workspace-code" />} failed="throws">
+                        {(m) => <OneWorkspace Layout={m.WorkspaceLayout} />}
+                      </PartView>
                     }
                   />
                   <Route
                     path={BACKOFFICE}
                     element={
-                      <Suspense fallback={<HoldCurtain name="backoffice-code" />}>
-                        <Backoffice user={user} />
-                      </Suspense>
+                      <PartView of={backofficePage} wait={<HoldCurtain name="backoffice-code" />} failed="throws">
+                        {(m) => <m.Backoffice user={user} />}
+                      </PartView>
                     }
                   />
                   <Route path="/" element={<AfterSignIn />} />
@@ -131,9 +130,9 @@ function Shell() {
 
 // A new workspace is a new layout (`key`): going from one to another in place (back and forward) never draws a frame
 // of the one before's data under the new id, nor writes its picture into the new one's summary (glance.ts).
-function OneWorkspace() {
+function OneWorkspace({ Layout }: { Layout: typeof WorkspaceLayout }) {
   const { wid = '' } = useParams()
-  return <WorkspaceLayout key={wid} />
+  return <Layout key={wid} />
 }
 
 const isPage = (pathname: string) => pathname === WORKSPACES || pathname.startsWith(`${WORKSPACES}/`)

@@ -79,6 +79,9 @@ RULES.code = [
   // (canvas/pieceKinds.tsx): what a kind draws, its dock, setup, console, box and finder are the record's, so a new kind
   // is one entry there and not a hunt through the views.
   ['kindSwitch', /[!=]==\s*'(?:matrix|table|documents|document|kanban|timeline)'(?!\w)|case\s+'(?:matrix|table|documents|document|kanban|timeline)'\s*:/g, /^src\/views\/workspace\/(?:matrix|table|deck|documents)\/|^src\/views\/workspace\/canvas\/pieceKinds\.tsx$/, /^src\/views\//],
+  // D-458: code that comes later is a part, declared in a `*.parts.ts` file (state/part.ts): one way to wait for it, to
+  // fail, to be fetched ahead, and measured. A type written `import('…').X` is not a load.
+  ['laterCode', /(?<![:<]\s?)\bimport\(|\blazy\(/g, /\.parts\.ts$/],
 ]
 const HINT = {
   windowKeys: 'a key or pointer listener on the window: use ui/foundation (useEscapeLayer, useDismiss, pressDrag, dragPointer, panPointer, keysTaken)',
@@ -87,6 +90,7 @@ const HINT = {
   storage: 'local or session storage by hand: use state/local.ts (readLocal, readLocalJson, keepLocal, readSession, keepSession)',
   rawCut: 'a cut at a typed number: name it in model/limits.ts and import it',
   kitRaw: 'a raw element inside the kit: build the pattern from the primitives (Button, Field, Checkbox…)',
+  laterCode: 'code loaded later by hand (import(), lazy()): declare it as a part in a *.parts.ts file beside what uses it (state/part.ts, docs/specs/loads.md), then part.load() in a handler or <PartView> to draw it',
   kindSwitch: "a piece kind told apart by its name in a view: read it from the kind record (canvas/pieceKinds.tsx: PIECE_KINDS, kindRecord, LensTools, LensSetup), or say why with kit-ok",
 }
 const isCode = (name) => name in HINT

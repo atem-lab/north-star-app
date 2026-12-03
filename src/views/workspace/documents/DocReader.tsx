@@ -6,7 +6,7 @@
 // Beside the agent (D-382): what the agent wrote is read docked to the left of its column, the whole height, no shade,
 // so the chat and its one `create` stay where they are. Its draft (D-381) is read there before it's made; the
 // preview's `create` makes it and the same page goes on to the document made, nothing more to press.
-import { lazy, Suspense, useEffect, useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import type { WithId } from '../../../data/hooks'
 import { downloadDocument, renameDocument, useDocBody, writeDocumentText, type Doc, type DocBody } from '../../../data/documents'
 import { useAuth } from '../../../data/auth'
@@ -28,9 +28,10 @@ import { DocContent, splitTitle } from './DocContent'
 import { useDocActions, useDocUi, type DocAct, type DocDraft } from './Documents'
 import { wordsOf } from '../../../model/notes'
 import styles from './DocReader.module.css'
+import { PartView } from '../../../ui/patterns/PartView'
+import { docEditor } from './documents.parts'
 import { authorName } from '../../../model/words'
 
-const DocEditor = lazy(() => import('./DocEditor'))
 
 type ViewProps = {
   d: WithId<Doc>
@@ -68,7 +69,8 @@ export function DocReaderView({ d, body, loading, failed, me, onClose, onDownloa
   // Just written (`untitled`, nothing in it yet): the keys start in its name, picked, so a name typed replaces it.
   const fresh = writing && d.title === 'untitled' && !rest.trim()
   const editor = writing ? (
-    <Suspense fallback={<Loading label="the editor" />}>
+    <PartView of={docEditor} wait={<Loading label="the editor" />}>
+      {({ default: DocEditor }) => (
       <DocEditor
         // A page per document: another one opened while writing gets its own (never the first one's text).
         key={d.id}
@@ -79,7 +81,8 @@ export function DocReaderView({ d, body, loading, failed, me, onClose, onDownloa
         // The title's heading stays in front, as it came (renamed: the new title).
         onSave={(t) => onSave?.((head ? `# ${d.title}\n\n` : '') + t)}
       />
-    </Suspense>
+      )}
+    </PartView>
   ) : undefined
   const title =
     writing && onRename ? (

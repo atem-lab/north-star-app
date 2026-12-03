@@ -105,8 +105,9 @@ Functions in `functions/` for the assistant's shared workspace key (D-079).
   The gallery is dev only: never in a build input, never imported by the app.
 - Loading (D-451, docs/specs/loading.md): code and data load at their moment: first (the landing and the session
   check), right after (the workspaces page, Firestore), when opened (settings, the agent, editors, importing). A new
-  dependency or feature starts at "when opened": `import()` it where it is used, or `lazy()` it with a fallback that
-  holds the curtain; Firestore and the Realtime Database are reached only through `src/data/store.ts`, never from
+  dependency or feature starts at "when opened", as a part (D-458, `src/state/part.ts`): declared in a `*.parts.ts`
+  file beside what uses it (the only files that may write `import()`; check:kit's `laterCode`), used with
+  `part.load()` in a handler or drawn with `<PartView>`, which says what stands there while it comes; Firestore and the Realtime Database are reached only through `src/data/store.ts`, never from
   `src/data/firebase.ts` or the landing. A screen's own data shows it; what hangs off it fills in after.
   `npm run check:bundle` must pass.
 - Waiting (D-453, docs/specs/waiting.md): black and white at rest; colour that moves means work. Something that waits

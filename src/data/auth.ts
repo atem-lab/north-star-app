@@ -9,6 +9,7 @@ import {
 import { useEffect, useState } from 'react'
 import { ACCOUNT_DELETE_MS } from '../ui/foundation/feel'
 import { firebase, functionsOf, isDemo, useEmulators } from './firebase'
+import { firebaseFunctions, presenceCode } from './data.parts'
 
 export type AuthUser = { id: string; email: string | null; name: string | null; photoURL: string | null }
 
@@ -100,7 +101,7 @@ export async function deleteAccount() {
   const user = firebase?.auth.currentUser
   if (!firebase || !user) return
   await freshSignIn("That's a different Google account. Sign in with the one you want to delete.", 'Your account was not deleted. Sign in with Google to confirm.')
-  const [f, { httpsCallable }] = await Promise.all([functionsOf(), import('firebase/functions')])
+  const [f, { httpsCallable }] = await Promise.all([functionsOf(), firebaseFunctions.load()])
   try {
     await httpsCallable(f, 'deleteAccount', { timeout: ACCOUNT_DELETE_MS })({})
   } catch (e) {
@@ -112,6 +113,6 @@ export async function deleteAccount() {
 export async function signOut() {
   if (!firebase) return
   // Presence is a signed-in page's code (D-451): whoever signs out has it already.
-  await (await import('./presence')).leavePresence()
+  await (await presenceCode.load()).leavePresence()
   return fbSignOut(firebase.auth)
 }
