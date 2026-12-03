@@ -10,8 +10,8 @@ to keep documents; the agent beside all of it. This is where each opens.
   as a sheet only while something is docked beside it.
 - **Places:** Talk, Tasks, Docs. Each opens first **beside the canvas**, as a column on the left, on the ground under
   the sheet (EdgeColumn, D-387, D-395), exactly as a right panel lies on the right. `full` turns it into **the page**:
-  it takes the canvas's place in the main sheet; `beside the canvas` puts it back; `×` closes it and the canvas is
-  back. One place open at a time.
+  the whole window, as the canvas is (D-457, below); `beside the canvas` or Escape puts it back; the column's `×`
+  closes it. One place open at a time.
 - **The right is one column** (D-435): the thing selected (a card's, a task's panel, D-219) and **the agent** (D-312, its
   orb in the corner while closed, D-407, D-408) share it by tabs, what came last in front. Its column has `full` too (D-424): the agent as the page, its chats
   beside the conversation, the canvas still beside it; it works alongside a place, never as one.
@@ -73,7 +73,7 @@ After a design review of every place (a subagent judging screenshots against the
   linked to or the canvas it's on; Docs marks a document shown on the canvas; Talk's channels stand in every scope.
 - **The breadcrumb on a page:** `workspaces / <name> / <place>`, the name going back to the canvas; the canvases'
   switch is the canvas's only.
-- **The page grows out of its column** as `full` is pressed (clip from the left column to the sheet).
+- **The page grows out of its column** as `full` is pressed (D-457: with focus's ink).
 - **Docs as the page:** columns name · by · changed · size, sorted by their heads, while nothing is read beside it.
 - A deck's tab shows one number (its own).
 - Talk's page has `new channel` in the HUD's middle, as Docs has write and upload.
@@ -82,6 +82,46 @@ After a design review of every place (a subagent judging screenshots against the
   long) without a face; the days pane's scale one dropdown, so its dock stays one row.
 - Touch (2026-11-20, a tablet and a phone): columns never wider than the window, the agent's orb and the kind guide
   step aside on a phone, two fingers zoom, a wrapped console hangs under its piece.
+
+## The page is the whole window (D-457, 2026-12-03)
+
+- **It looks as a piece in focus does:** the window's black, the breadcrumb alone on top ending with the place's name
+  (`workspaces / Pazar / Tasks`), the HUD's buttons on the left, a dock on the foot where what's shown has one. No head
+  band and no name of its own (this replaces "one head" above for the page; beside the canvas the head stays).
+- **What the place shows and its tools** (Tasks' tabs, Talk's scope, find and new channel, Docs' tools) stand on the
+  breadcrumb's row, at the right, `beside the canvas` last. No `×`: Escape and that button go back beside the canvas,
+  where the column's `×` closes the place.
+- **The way in** is focus's ink (`ui/foundation/ink.ts`): the page spreads from its column's box, cell by cell on the
+  9 px grid, in 820 ms, while the sheet covers the column; its colour turns from the ground's to black; its row of
+  tools comes once the ink is most of the way. **The way back** runs it backwards in 700 ms while the sheet uncovers
+  the column. The canvas under it is hidden only while the page covers it. Reduced motion: no ink.
+- **With a column on the right** (the agent, a card's panel) the main screen is a lifted sheet and the page is in it,
+  as the canvas would be: the ground paints round it, what's in it keeps inside the sheet's edges.
+- Not yet: the agent as the page.
+
+## Inside each page (D-459, 2026-12-03)
+
+Where this differs from "What each place shows" and "Consistency" above, this holds for the page; beside the canvas
+nothing changed.
+- **Docs is a file explorer.** The tree of folders always on the left, bare on the page: All files, every folder under
+  the one it's in, an arrow folds it, the one you're in a filled row, counts at the right. Beside it the path
+  (`All files / Pilot / Receipts`, each part a link up) with the find at its end; under it the list: folders first as
+  rows, then documents, heads that sort (name · by · changed · size). A document read takes the list's place at a
+  reading width: the path ends with its name, `‹ back to <folder>` under it, the tree names its folder's documents with
+  the one read marked. The foot dock: `list / shelf` and the kind; for a document read its folder, share, edit, place,
+  download, delete, close. The rail's middle makes things (folder, write, upload). Narrow: the tree goes, the path stays.
+- **Talk.** The conversation is the page: one reading column in the middle (head, lines, prompt one width), the list in
+  its left margin, what it's about in its right, no lines between. The prompt is a tab on the foot and the lines stand
+  on it; what scrolls under the head fades. Under the head a line in the thing's colour. The aside: a card's real
+  neighbours on its plane, the thing ringed (a press shows it on the canvas); a channel's name and facts; who is in
+  it. Nothing picked: what's new, `open it`, `new channel`. A new channel is named in the conversation's place. Find
+  opens on top of the list. Narrow: the aside goes (faces in the head), then one column.
+- **Tasks.** A deck's board alone in the middle, fitted (0.7–1), its days a floor under it, the line between dragged
+  (two whole rows to start, more scrolled); `days` in the dock closes them. One foot dock: `filter lanes setup days`,
+  the scale, `‹ today ›`; linked to a plane, its name says so (`all decks` first). Tabs and the find (a glass that
+  opens a small field) on the breadcrumb's row; past four decks `decks N ▾`. `SOON` only while the days are closed.
+  `mine` a reading column; `all · days` a timeline as in focus; no deck: words and `+ deck…`.
+- Not yet: writing a document inside the page; the tree's rename, drag and width; flows for the three pages.
 
 ## The address (D-423, 2026-11-20)
 

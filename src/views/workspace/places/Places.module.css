@@ -4,40 +4,58 @@
   font-size: var(--text-sm);
 }
 
-/* The page: the main sheet's box (sheet.ts's values; the whole window while nothing is docked), under the HUD and the
-   ground, over the hidden canvas. Clear of the breadcrumb's bar on top and of the HUD's buttons on the left. */
+/* The page (D-457): the whole window, as the canvas is, under the HUD and over the canvas. What's in it keeps clear of
+   the breadcrumb's bar on top and of the HUD's buttons on the left. With a column docked on the right the main screen
+   is a lifted sheet: the ground paints round it, over this box too, and what's in it keeps inside the sheet
+   (`data-lifted`, sheet.ts's values). Its colour turns with the ink, the ground's where its column lay (`data-shade`). */
 .page {
   position: fixed;
   z-index: calc(var(--z-hud) - 1);
-  top: var(--sheet-b, 0px);
-  right: var(--sheet-x1, 0px);
-  bottom: var(--sheet-b, 0px);
-  left: var(--sheet-x0, 0px);
+  inset: 0;
   display: flex;
   flex-direction: column;
-  padding: var(--hud-h) 0 0 max(0px, calc(var(--sheet-rail-w) - var(--sheet-x0, 0px)));
+  padding: var(--hud-h) 0 0 var(--sheet-rail-w);
   overflow: hidden;
-  border-radius: var(--sheet-round, 0px);
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-display);
   font-size: var(--text-sm);
-  transition:
-    top var(--dur-slow) var(--ease-out),
-    right var(--dur-slow) var(--ease-out),
-    bottom var(--dur-slow) var(--ease-out),
-    left var(--dur-slow) var(--ease-out),
-    border-radius var(--dur-slow) var(--ease-out);
-  /* `full` (D-419): the page grows out of the column it was, from the left edge to the whole sheet. */
-  animation: grow var(--dur-slow) var(--ease-out);
+  transition: background-color var(--dur-slow) linear;
 }
 
-@keyframes grow {
+.page[data-lifted] {
+  padding: calc(var(--sheet-b, 0px) + var(--hud-h)) var(--sheet-x1, 0px) var(--sheet-b, 0px) var(--sheet-rail-w);
+}
+
+.page[data-shade] {
+  background: var(--ground);
+}
+
+/* Its head: no band, no name. What it shows and its tools on the breadcrumb's row, at the right, in once the ink is
+   most of the way. */
+.headBare {
+  position: fixed;
+  z-index: calc(var(--z-hud) + 1);
+  top: 0;
+  right: calc(var(--sheet-x1, 0px) + var(--space-4));
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--hud-h);
+  animation: bareIn var(--dur-fast) var(--dur-slow) linear both;
+}
+
+.headBare[data-lifted] {
+  top: var(--sheet-b, 0px);
+}
+
+.headBare[data-reduced] {
+  animation: none;
+}
+
+@keyframes bareIn {
   from {
-    clip-path: inset(0 calc(100% - var(--sheet-rail-w) - var(--panel-w)) 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
+    opacity: 0;
   }
 }
 

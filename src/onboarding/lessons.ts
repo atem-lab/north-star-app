@@ -447,19 +447,19 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'docs', v: 3, format: 'lesson', roles: ALL, area: 'decks', since: 'D-232, D-412, D-415',
+    id: 'docs', v: 5, format: 'lesson', roles: ALL, area: 'decks', since: 'D-232, D-412, D-415, D-457, D-459',
     trigger: [{ event: 'docs-open' }],
     pages: [
       { title: 'Docs', tab: 'docs', body: 'Every document you may see, the shared ones and your own, in folders. A row opens it here; `open ↗` gives it its window, to write in, share or place.' },
-      { roles: EDITORS, title: 'Folders', tab: 'folders', body: 'The arrows in its head make Docs the page, its folders as a tree. Its tools on the left make a folder, write a document or upload a .md, into the folder open.' },
+      { roles: EDITORS, title: 'Folders', tab: 'folders', body: 'The arrows in its head give Docs the whole window: its folders as a tree, the path on top saying where you are. The tools on the left edge make a folder, write a document or upload a .md.' },
     ],
   },
   {
-    id: 'side-view', v: 6, format: 'lesson', roles: ALL, area: 'decks', since: 'D-300, D-314, D-349, D-412, D-419, D-422',
+    id: 'side-view', v: 8, format: 'lesson', roles: ALL, area: 'decks', since: 'D-300, D-314, D-349, D-412, D-419, D-422, D-457, D-459',
     trigger: [{ event: 'side-view' }],
     pages: [
-      { title: 'Tasks, beside you', tab: 'tasks', body: "Tasks opens beside the canvas from anywhere, or with `t`. The tabs are the workspace's decks. A plane's `⇆ deck` opens its deck here, linked to it. The arrows make Tasks the page, its days beside it.", scene: 'side-view' },
-      { title: 'Yours', tab: 'mine', body: '`mine` lists the tasks given to you, from every deck. The find under the tabs narrows it, or a deck, to the tasks with your words.', scene: 'side-mine' },
+      { title: 'Tasks, beside you', tab: 'tasks', body: "Tasks opens beside the canvas from anywhere, or with `t`. The tabs are the workspace's decks. A plane's `⇆ deck` opens its deck here, linked to it. The arrows give Tasks the whole window, its days under it.", scene: 'side-view' },
+      { title: 'Yours', tab: 'mine', body: '`mine` lists the tasks given to you, from every deck. The find narrows it, or a deck, to the tasks with your words.', scene: 'side-mine' },
       { title: 'Every deck on days', tab: 'days', body: '`all · days` puts the tasks of every deck on one strip of days.', scene: 'side-mine' },
     ],
   },
@@ -487,12 +487,12 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'comment', v: 10, format: 'lesson', roles: ALL, area: 'together', since: 'D-192, D-197, D-349, D-393, D-398, D-402, D-405, D-412, D-416, D-435, D-436',
+    id: 'comment', v: 11, format: 'lesson', roles: ALL, area: 'together', since: 'D-192, D-197, D-349, D-393, D-398, D-402, D-405, D-412, D-416, D-435, D-436, D-457',
     trigger: [{ event: 'thread-open' }, { event: 'threads-open' }], within: 'threads',
     pages: [
       { title: 'Comments stay on things', tab: 'comments', body: 'Right-click a plane, card, text, link or task and pick `comment`. The conversation stays on that thing.', scene: 'thread' },
       { title: 'Its chip', tab: 'chip', body: 'A chip under its corner counts the messages. Magenta means something new for you; `@` means you were mentioned. Click the chip to open it.', scene: 'thread' },
-      { title: 'Every conversation', tab: 'threads', body: "Talk, bottom left, opens the list beside the canvas: what's new on top, then channels, then things. Open one and the list becomes a rail beside it. Its head takes you to the thing; the arrows make Talk the page.", scene: 'threads-panel' },
+      { title: 'Every conversation', tab: 'threads', body: "Talk, bottom left, opens the list beside the canvas: what's new on top, then channels, then things. Open one and the list becomes a rail beside it. Its head takes you to the thing; the arrows give Talk the window.", scene: 'threads-panel' },
       { title: 'A card in a message', tab: 'cards', body: 'Type `#` and part of a card’s name, then pick it: the card goes into your message. A press on it takes anyone to that card on the canvas.', scene: 'threads-panel' },
       { title: 'Channels', tab: 'channels', body: 'The plus in Talk’s head starts a conversation on nothing, for the whole team: name it, and your first message opens it.', scene: 'threads-panel' },
     ],

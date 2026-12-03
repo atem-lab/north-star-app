@@ -383,6 +383,23 @@
   color: var(--accent-cyan);
 }
 
+/* Kept inside the columns' width (Tasks as the page, `soon="inside"`): the pills that don't fit are cut, fading. */
+.soonPills {
+  display: flex;
+  flex: 0 1 auto;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.soonPills > * {
+  flex: none;
+}
+
+.soonPills[data-more] {
+  mask-image: linear-gradient(to right, black calc(100% - var(--space-12)), transparent);
+}
+
 .soonRule {
   flex: 1;
   min-width: var(--space-4);

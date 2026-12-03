@@ -43,46 +43,6 @@
   padding: var(--space-4) var(--space-6) var(--space-8);
 }
 
-/* As the page: the list on the left, the reading on the rest. */
-/* As the page: the folders' tree, the folder's files, and the document read once one is picked. */
-.split {
-  display: grid;
-  grid-template-columns: var(--size-sm) 1fr;
-  flex: 1;
-  min-height: 0;
-}
-
-.split[data-reading] {
-  grid-template-columns: var(--size-sm) var(--panel-w) 1fr;
-}
-
-.middle {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  border-left: var(--line-w) solid var(--line);
-}
-
-.split[data-reading] .page {
-  border-left: var(--line-w) solid var(--line);
-}
-
-.page {
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.readingWide {
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: var(--space-6) var(--space-6) var(--space-12);
-}
-
-.none {
-  padding: var(--space-6);
-}
-
 /* The upload tool's file picker: never drawn (a tool strip's layout would show it). */
 .picker {
   display: none !important;
@@ -142,7 +102,7 @@
 }
 
 /* What they stand over goes while they're there: no words half under them (the 2026-11-25 tour). */
-.toolRow:has(.rowTools):is(:hover, :focus-within) :is(.meta, .colNum:last-child) {
+.toolRow:has(.rowTools):is(:hover, :focus-within) :is(.meta, .cellNum) {
   opacity: 0;
 }
 
@@ -153,119 +113,16 @@
   padding: 0 var(--space-3);
 }
 
-.folderEdit svg,
-.treeName svg {
+.folderEdit svg {
   flex: none;
   width: var(--space-4);
   height: var(--space-4);
   color: var(--accent-yellow);
 }
 
-.docTools {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-left: auto;
-}
-
-/* The folders as a tree. */
-.tree {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.split > .tree {
-  padding: var(--space-3) var(--space-2);
-  overflow-y: auto;
-}
-
-.treeRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding-left: calc(var(--depth, 0) * var(--space-3));
-  border-radius: var(--radius-control);
-}
-
-.treeRow[data-here] {
-  background: var(--wash-3);
-}
-
-.fold {
-  flex: none;
-  width: var(--control-sm);
-}
-
-.fold[data-none] {
-  visibility: hidden;
-}
-
-.treeName {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  overflow: hidden;
-  color: var(--fg);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .placed {
   margin-right: var(--space-2);
   color: var(--accent-cyan);
-}
-
-/* The page's list in columns (D-419): what it is, who added it, when it changed, how long; the heads sort it. The
-   heads are a row as the rows are: the same widths and gaps. */
-.heads {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) 0 var(--space-2);
-  border-bottom: var(--line-w) solid var(--line);
-}
-
-.heads > * {
-  flex: none;
-  width: calc(2 * var(--space-12));
-  color: var(--fg-dim);
-  text-align: left;
-}
-
-.heads > [data-col='name'] {
-  flex: 1;
-}
-
-.heads > [data-col='changed'],
-.heads > [data-col='size'] {
-  width: calc(var(--space-12) + var(--space-6));
-}
-
-/* Over the column that says whether it's shared or placed: no head (that column is there only with all of them). */
-.heads[data-cols='full'] > [data-col='by'] {
-  margin-left: calc(2 * var(--space-12) + var(--space-2));
-}
-
-.heads [data-on] {
-  color: var(--fg-strong);
-}
-
-.col,
-.colNum {
-  flex: none;
-  width: calc(2 * var(--space-12));
-  overflow: hidden;
-  color: var(--fg-dim);
-  font-size: var(--text-xs);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.colNum {
-  width: calc(var(--space-12) + var(--space-6));
-  font-family: var(--font-mono);
 }
 
 /* Empty: one line and its first step. */
@@ -274,4 +131,590 @@
   justify-items: start;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-1);
+}
+
+/* ---- Docs as the page (D-457): a file explorer in this app's hand. The tree bare on the page at the left, the folder
+   open beside it; their tops on one line (the tree's first row, the path), one quiet rule between them. */
+.pageRoot {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  container-type: inline-size;
+}
+
+/* The dock stands on the page's own foot: with a column docked on the right the page is already inside the sheet. */
+.dock {
+  composes: rise from '../../../ui/foundation/Enter.module.css';
+  --rise-from: translate(-50%, var(--space-2));
+}
+
+.dock[data-reduced] {
+  animation: none;
+}
+
+.pageRoot .dock[data-at='foot'] {
+  bottom: 0;
+}
+
+.explorer {
+  --tree-w: calc(var(--size-sm) + var(--space-6));
+  /* One height for the tree's rows, the path and the line under it. */
+  --line-h: var(--control);
+  /* A step in for each folder a folder is under. */
+  --step: var(--space-4);
+  display: grid;
+  flex: 1;
+  grid-template-columns: var(--tree-w) minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-6) var(--space-8) 0 var(--space-6);
+}
+
+/* The tree: bare, its own scroll, a quiet rule on its right. */
+.tree {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  min-height: 0;
+  overflow-y: auto;
+  /* The rule stops short of the window's foot. */
+  margin-bottom: var(--space-6);
+  /* Room on its left for an arrow's ring with the keyboard. */
+  margin-left: calc(-1 * var(--space-1));
+  padding: 0 var(--space-4) var(--space-8) var(--space-1);
+  border-right: var(--line-w) solid var(--line);
+}
+
+.branch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.branch > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+}
+
+/* A folder's line: its arrow, then its row; a step in for each folder it's under. */
+.node {
+  display: flex;
+  align-items: center;
+}
+
+.branch .node {
+  padding-left: calc((var(--depth) - 1) * var(--step));
+}
+
+.fold {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--control-sm);
+  min-width: 0;
+  height: var(--control-sm);
+  padding: 0;
+  outline-offset: calc(-1 * var(--line-w));
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+
+/* All files and what was found have no arrow: their rows start where an arrow would. */
+.tree > .node > .twig {
+  padding-left: var(--space-2);
+}
+
+/* The row itself, as a side list's (SideList): a pill under the pointer, filled where you are. */
+.twig,
+.leaf {
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--line-h);
+  padding: 0 var(--space-2) 0 var(--space-1);
+  border-radius: var(--radius-control);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.twig:is(:hover, :focus-visible),
+.leaf:is(:hover, :focus-visible) {
+  background: var(--wash-2);
+}
+
+/* The keyboard's ring hugs the pill, inside it: the tree's own scroll cuts nothing off. */
+.twig:focus-visible,
+.leaf:focus-visible {
+  outline: var(--line-w) solid var(--accent-cyan);
+  outline-offset: calc(-1 * var(--line-w));
+}
+
+.twig[data-selected] {
+  background: var(--wash-3);
+  color: var(--fg-strong);
+}
+
+.twig[data-selected] > :nth-child(2) {
+  color: var(--fg-strong);
+  font-weight: var(--weight-medium);
+}
+
+.twig > :nth-child(2),
+.leaf > :nth-child(2) {
+  color: inherit;
+}
+
+.twig svg {
+  flex: none;
+  width: var(--space-4);
+  height: var(--space-4);
+  color: var(--fg-dim);
+}
+
+.twig[data-selected] svg {
+  color: var(--accent-yellow);
+}
+
+.twig[data-hits] > :first-child {
+  width: var(--space-4);
+  color: var(--accent-cyan);
+  text-align: center;
+}
+
+.count {
+  color: var(--fg-dim);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+/* A document under its folder, while one is read: the one read marked, the rest quiet. */
+.leaf {
+  width: auto;
+  margin-left: calc((var(--depth) - 1) * var(--step) + var(--control-sm) + var(--space-4));
+  color: var(--fg-dim);
+  font-size: var(--text-xs);
+}
+
+.leaf[data-selected] {
+  color: var(--fg-strong);
+  box-shadow: inset var(--line-w-bold) 0 0 var(--accent-cyan);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  background: var(--wash-1);
+}
+
+.leafMore {
+  margin-left: calc((var(--depth) - 1) * var(--step) + var(--control-sm) + var(--space-4));
+  padding: var(--space-1) var(--space-1);
+  color: var(--fg-dim);
+  font-size: var(--text-xs);
+}
+
+/* The folder open, or the document read. */
+.main {
+  display: flex;
+  flex-direction: column;
+  /* On a wide window a line's last columns stay within reach of its name. */
+  max-width: calc(var(--measure) + var(--size-xl));
+  min-width: 0;
+  min-height: 0;
+  padding-left: var(--space-6);
+}
+
+/* Where you are, and the find at its end; as tall as a tree's row, so the two start on one line. */
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--line-h);
+  padding: 0 var(--space-3);
+}
+
+.path {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--text-lg);
+  white-space: nowrap;
+}
+
+.part {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: var(--space-8);
+}
+
+.part > :first-child {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar .sep {
+  color: var(--fg-faint);
+}
+
+.here {
+  flex: 0 1 auto;
+  min-width: var(--space-12);
+  overflow: hidden;
+  color: var(--fg-strong);
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+}
+
+.holds {
+  flex: none;
+  margin-left: var(--space-2);
+  color: var(--fg-dim);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.find {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  width: calc(var(--size-sm) + var(--space-12));
+}
+
+.find > input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Under the path: the heads of the list, or the way back from a document; one height, one line under both. */
+.heads,
+.backRow {
+  box-sizing: border-box;
+  min-height: var(--line-h);
+  margin-top: var(--space-half);
+  border-bottom: var(--line-w) solid var(--line-hover);
+}
+
+.backRow {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0 var(--space-3);
+}
+
+.contents,
+.readScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: calc(2 * var(--space-12));
+}
+
+.readScroll {
+  padding: var(--space-6) var(--space-3) calc(2 * var(--space-12));
+  container-type: inline-size;
+}
+
+/* The document starts where the list did: on the path's left edge, "on this page" after it. */
+.read > div {
+  justify-content: flex-start;
+}
+
+/* The list: one grid for the heads and every line, so each column stands under its head. */
+.table {
+  --cols: calc(var(--space-8) + var(--space-2)) minmax(0, 1fr) calc(2 * var(--space-12) + var(--space-6)) calc(var(--space-12) + var(--space-6)) calc(var(--space-12) + var(--space-4));
+}
+
+.heads,
+.prow {
+  display: grid;
+  grid-template-columns: var(--cols);
+  gap: var(--space-3);
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 var(--space-3);
+}
+
+/* The heads stay while the list scrolls under them. */
+.heads {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+}
+
+.heads > * {
+  justify-self: start;
+  color: var(--fg-dim);
+  white-space: nowrap;
+}
+
+.heads [data-on] > * {
+  color: var(--fg);
+}
+
+.heads > :is([data-col='changed'], [data-col='size']),
+.cellNum {
+  justify-self: end;
+  text-align: right;
+}
+
+.prow {
+  min-height: calc(var(--control-lg) + var(--space-1));
+  padding-block: var(--space-1);
+  border-bottom: var(--line-w) dashed var(--line);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.prow:is(:hover, :focus-visible) {
+  background: var(--wash-2);
+}
+
+.prow[data-folder] svg {
+  flex: none;
+  width: var(--space-4);
+  height: var(--space-4);
+  color: var(--accent-yellow);
+}
+
+.prow .cellName {
+  display: grid;
+  gap: var(--space-half);
+}
+
+.name {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nameText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.under,
+.cellText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.under {
+  color: var(--fg-dim);
+  font-size: var(--text-xs);
+}
+
+.cell,
+.cellNum {
+  display: flex;
+  gap: var(--space-1);
+  align-items: baseline;
+  min-width: 0;
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.cellNum {
+  font-family: var(--font-mono);
+}
+
+.private {
+  flex: none;
+  color: var(--accent-yellow);
+  font-size: var(--text-xs);
+}
+
+.prow[data-edit] {
+  grid-template-columns: calc(var(--space-8) + var(--space-2)) minmax(0, 1fr);
+  font-size: var(--text-sm);
+}
+
+/* The same documents as sheets: its kind, its name, its picture or first words, who and when. */
+.shelf {
+  display: grid;
+  padding: var(--space-4) var(--space-3) 0;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--size-xs) - var(--space-6)), 1fr));
+  gap: var(--space-4);
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  height: calc(var(--size-sm) - var(--space-12));
+  overflow: hidden;
+  padding: var(--space-3);
+  border: var(--line-w) solid var(--line);
+  border-radius: var(--radius-box);
+  background: var(--wash-1);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.sheet:is(:hover, :focus-visible) {
+  border-color: var(--line-hover);
+}
+
+.sheet[data-edit] {
+  border-color: var(--accent-cyan);
+}
+
+/* A sheet's rename and delete in its top corner, over nothing but its kind's line. */
+.shelf .rowTools {
+  top: var(--space-2);
+  transform: none;
+}
+
+/* On the page nothing reads under them (a line's last cells go, a sheet's corner is bare). */
+.pageRoot .rowTools {
+  background: none;
+}
+
+.sheetHead {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.sheet .sheetName {
+  display: -webkit-box;
+  flex: none;
+  white-space: normal;
+  line-height: var(--lh-snug);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* Between its name and its foot: a picture takes what's left (over CardRow's "never cut"), words four whole lines. */
+.sheet.sheet > .sheetPicture {
+  flex: 1 1 0;
+}
+
+.sheetText {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.sheetText,
+.sheetPicture {
+  min-height: 0;
+  overflow: hidden;
+  color: var(--fg-dim);
+  font-size: var(--text-xs);
+  line-height: var(--lh-body);
+}
+
+.sheetPicture {
+  width: 100%;
+  border-radius: var(--radius-chip);
+  background: var(--wash-2);
+  object-fit: cover;
+  object-position: top;
+}
+
+.sheetFoot {
+  display: flex;
+  margin-top: auto;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--fg-dim);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+/* Nothing here: a line saying so and the ways in. */
+.invite {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-6);
+  max-width: var(--size-xl);
+  padding: var(--space-8) var(--space-3);
+}
+
+.invite > p {
+  font-size: var(--text-md);
+  line-height: var(--lh-body);
+}
+
+/* Less room (a column docked beside, a small window): the tree narrower, its steps smaller. */
+@container (max-width: 1100px) {
+  .explorer {
+    --tree-w: calc(var(--size-xs) + var(--space-12));
+    --step: var(--space-3);
+    padding-right: var(--space-6);
+  }
+
+  .find {
+    width: calc(var(--size-xs) + var(--space-8));
+  }
+
+  /* A document under its folder keeps its name; its kind is on the page beside it. */
+  .leaf > :first-child {
+    display: none;
+  }
+}
+
+/* Less still: who wrote it is left out of the list (the document says it). */
+@container (max-width: 900px) {
+  .table {
+    --cols: calc(var(--space-8) + var(--space-2)) minmax(0, 1fr) calc(var(--space-12) + var(--space-6)) calc(var(--space-12) + var(--space-4));
+  }
+
+  .heads > [data-col='by'],
+  .prow > .cell {
+    display: none;
+  }
+}
+
+/* No room for a tree: the path alone says where you are, and goes up. */
+@container (max-width: 760px) {
+  .explorer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tree {
+    display: none;
+  }
+
+  .main {
+    padding-left: 0;
+  }
+
+  /* The find under the path, as wide as the page. */
+  .bar {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .path {
+    flex-basis: 100%;
+  }
+
+  .find {
+    width: 100%;
+  }
 }

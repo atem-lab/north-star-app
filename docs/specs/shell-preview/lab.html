@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<title>North Star · kabuk denemesi</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0b0d; color: #d7d7da; font: 13px/1.35 Inter, system-ui, sans-serif; }
+  body { display: grid; grid-template-rows: auto 1fr; }
+  .bar { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 6px 24px; align-items: start; padding: 8px 14px; border-bottom: 1px solid #2a2a2e; background: #121215; }
+  .grp { display: grid; gap: 6px; }
+  .grp h2 { margin: 0; font: 600 11px/1 ui-monospace, Menlo, monospace; letter-spacing: .06em; text-transform: uppercase; color: #8a8a90; }
+  .opts { display: flex; gap: 6px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 12px; color: #d7d7da; background: none; border: 1px solid #3a3a40; border-radius: 8px; padding: 3px 9px; cursor: pointer; white-space: nowrap; }
+  button:hover { border-color: #6a6a72; }
+  button[aria-pressed="true"] { background: #f2f2f2; color: #000; border-color: #f2f2f2; }
+  .says { margin: 0; color: #a9a9af; font-size: 12px; min-height: 2.7em; }
+  .says b { color: #fff; font-weight: 600; }
+  .go button { border-style: dashed; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; background: #000; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="grp">
+    <h2>1 · Kabuk: tam ekran nedir, nasıl geçilir</h2>
+    <div class="opts" id="shell">
+      <button data-v="ink">★ Canvas gibi</button>
+      <button data-v="now">Bugün</button>
+      <button data-v="a">A · Zemin açılır</button>
+      <button data-v="b">B · Sayfa kâğıt olur</button>
+      <button data-v="c">C · Hepsi kâğıt</button>
+      <button data-v="focus">D · Canvas'taki parçası</button>
+      <button data-v="canvas">E · Kendi canvas'ı</button>
+      <button data-v="win">F · Pencere</button>
+      <button data-v="drawer">G · Alttan kat</button>
+    </div>
+    <p class="says" id="shellSays"></p>
+  </div>
+  <div class="grp">
+    <h2>2 · Sağ kolon: sekmeler</h2>
+    <div class="opts" id="tabs">
+      <button data-v="now">Bugün</button>
+      <button data-v="strip">Sekme şeridi</button>
+    </div>
+    <p class="says" id="tabsSays"></p>
+  </div>
+  <div class="grp go">
+    <h2>Hızlı aç (içeride kendin de tıklayabilirsin)</h2>
+    <div class="opts" id="run">
+      <button data-r="talk">Talk</button>
+      <button data-r="tasks">Tasks</button>
+      <button data-r="docs">Docs</button>
+      <button data-r="full">tam ekran ⇄ kolon</button>
+      <button data-r="card">bir kart seç</button>
+      <button data-r="agent">agent</button>
+      <button data-r="reset">hepsini kapat</button>
+    </div>
+    <p class="says">Geçiş için: bir yer aç, sonra <b>tam ekran ⇄ kolon</b>'a art arda bas. Seçenek değişince içerisi olduğu yerde değişir.</p>
+  </div>
+</div>
+<iframe id="stage" title="deneme"></iframe>
+<script>
+  const SAYS = {
+    shell: {
+      ink: '<b>Tam ekran = canvas gibi bütün pencere.</b> Odaktaki bir deck nasıl duruyorsa öyle: üstte yalnız breadcrumb, altta dock (araçlar ve <i>beside the canvas</i>), başlık bandı yok. Geçiş odağınki: kolonun olduğu yerden hücre hücre yayılır, dönerken kolona geri çekilir.',
+      now: '<b>Bugünkü hâl.</b> Kolon gri zeminde, tam ekran düz siyah bir sayfa; geçiş bir anda kesiliyor, başlık 57 px aşağı atlıyor.',
+      a: '<b>Tek kâğıt var: canvas.</b> Her yer zeminde durur. Tam ekran = kâğıt daha çok çekilir; canvas sağda ince bir şerit olarak kalır, tıklayınca geri gelir. Renk ve başlık yerinden oynamaz.',
+      b: '<b>Yer kendi kâğıdına çıkar.</b> Tam ekranda yer, kolonundan büyüyüp canvas kâğıdının üstüne oturur (siyah, yuvarlak, çizgili). Canvas altta kalır, sağ kenarda ucu görünür.',
+      c: '<b>Her şey ayrı bir kâğıt.</b> Kolonlar da canvas gibi siyah, yuvarlak, çizgili; aralarında boşluk. Tam ekranda A gibi: canvas şeride iner. Kolonun bugünkü "zeminde çıplak" hâli değişir.',
+      focus: '<b>Ayrı sayfa yok.</b> Tam ekran = o şeyin canvas\'taki parçasına odak: Tasks deck\'e, Docs doküman listesine, bir konuşma konuştuğu plane\'e gider. Kolon yanında kalır. Tekrar basınca canvas\'a döner. (Kanalın canvas\'ta yeri yok: o kâğıt olarak açılır.)',
+      canvas: '<b>Her yerin kendi canvas\'ı var.</b> Tam ekran = "Tasks" ya da "Docs" canvas\'ına geçiş: deck ile günleri, liste ile açık dokümanlar yan yana, istediğin gibi dizersin. Talk\'ta kâğıt olarak açılır.',
+      win: '<b>Settings gibi pencere.</b> Canvas arkada kararır, yer ortada büyük bir pencere. Kapatınca olduğun yerdesin.',
+      drawer: '<b>Dock\'un üst katı gibi.</b> Yer alttan yükselir, ekranın üçte ikisini alır; canvas üstte canlı kalır, ikisine birden bakarsın.',
+    },
+    tabs: {
+      now: '<b>Bugünkü hâl.</b> Kart ile agent aynı anda açıksa başlığın üstüne bir satır daha gelir; yalnız biri varsa sekme yok.',
+      strip: '<b>Kolonun üst bandı sekmedir.</b> Her açık şey bir sekme; kapatma sekmenin üstünde. Seçtiğin kart eğik yazılı "geçici" sekmedir; çift tıkla ya da ↓ ile tut, sonraki kart yanında açılır.',
+    },
+  }
+  const state = { shell: new URLSearchParams(location.hash.slice(1)).get('shell') || 'ink', tabs: new URLSearchParams(location.hash.slice(1)).get('tabs') || 'now' }
+  const stage = document.getElementById('stage')
+  stage.src = `gallery.html#c=lab&s=shell&alone=1&shell=${state.shell}&tabs=${state.tabs}`
+  const send = (m) => stage.contentWindow.postMessage(m, '*')
+  function draw() {
+    for (const k of ['shell', 'tabs']) {
+      document.querySelectorAll(`#${k} button`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state[k])))
+      document.getElementById(k + 'Says').innerHTML = SAYS[k][state[k]]
+    }
+    history.replaceState(null, '', `#shell=${state.shell}&tabs=${state.tabs}`)
+  }
+  for (const k of ['shell', 'tabs'])
+    document.getElementById(k).addEventListener('click', (e) => {
+      const v = e.target.closest('button')?.dataset.v
+      if (!v) return
+      state[k] = v
+      send({ lab: { [k]: v } })
+      draw()
+    })
+  document.getElementById('run').addEventListener('click', (e) => {
+    const r = e.target.closest('button')?.dataset.r
+    if (r) send({ run: r })
+  })
+  draw()
+</script>
+</body>
+</html>

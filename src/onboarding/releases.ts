@@ -21,6 +21,17 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-03',
+    date: '2026-12-03',
+    title: 'A place, the whole window',
+    items: [
+      // D-457: Talk, Tasks and Docs take the whole window as the canvas does, spreading from their column.
+      { title: 'A place, the whole window', tab: 'places', line: 'The arrows in Talk, Tasks or Docs give it the whole window, as the canvas has; `esc` puts it back beside the canvas.', scene: 'side-view', lessons: ['side-view', 'docs', 'comment'] },
+      // D-459: what's inside each page: Docs an explorer, Talk round its conversation, a deck with its days under it.
+      { title: 'Inside each page', tab: 'pages', line: 'As the whole window, Docs is a tree of folders under a path, and a deck in Tasks has its days under it.', scene: 'side-view', lessons: ['side-view', 'docs'] },
+    ],
+  },
+  {
     id: '2026-11-25',
     date: '2026-11-25',
     title: 'Talk, made anew',

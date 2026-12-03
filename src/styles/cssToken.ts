@@ -12,7 +12,9 @@ export function tokenPx(name: `--${string}`): number {
     if (!probe) {
       probe = document.createElement('div')
       probe.setAttribute('aria-hidden', 'true')
-      probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;height:0;left:0;top:0'
+      // No transition: reduced motion gives every element one of 0.01 ms (global.css), and a width read while it runs
+      // is still the token read before this one.
+      probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;height:0;left:0;top:0;transition:none!important'
       document.documentElement.appendChild(probe)
     }
     probe.style.width = `var(${name})`

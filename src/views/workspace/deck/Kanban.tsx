@@ -30,7 +30,7 @@
 //
 // Cards instead of tasks (D-268): a kanban whose setup holds cards is drawn by CardKanban.tsx, its columns a field's
 // values; made from `+ → kanban…` (KanbanWizard.tsx), set up in its tabbed panel (KanbanSetup.tsx).
-import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react'
 import { create } from 'zustand'
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
@@ -194,29 +194,31 @@ type Drag = Held & { id: string; ids: string[]; over: Over | null }
 
 // `onTask`: a task picked (beside a plane, D-255: the plane glides to its card); `onCard`: a card picked on one holding
 // cards (D-268).
-type Props = { piece: WithId<Piece>; view: PlaneCam; live: boolean; editor: boolean; onCanvas?: boolean; onTask?: (t: Task) => void; onCard?: (c: Card) => void }
+// `soon` (Tasks as the page): `hide`, no SOON band (its days are open under it and say the same); `inside`, the band
+// no wider than the columns, its end fading where more is due.
+type Props = { piece: WithId<Piece>; view: PlaneCam; live: boolean; editor: boolean; onCanvas?: boolean; onTask?: (t: Task) => void; onCard?: (c: Card) => void; soon?: 'hide' | 'inside' }
 
 const NO_LANE: Lane[] = [{ key: '', label: '', drop: true }]
 
 // Tasks, or cards (D-268).
-export function KanbanView({ onCard, ...props }: Props) {
-  return kanbanOf(props.piece).holds === 'cards' ? <CardKanbanView {...props} onCard={onCard} /> : <TaskKanbanView {...props} />
+export function KanbanView({ onCard, soon, ...props }: Props) {
+  return kanbanOf(props.piece).holds === 'cards' ? <CardKanbanView {...props} onCard={onCard} /> : <TaskKanbanView {...props} soon={soon} />
 }
 
 // Its view moves only the world's transform: the board is drawn again when the zoom changes, never as the view pans.
-function TaskKanbanView({ piece, view, live, editor, onCanvas = false, onTask }: Props) {
+function TaskKanbanView({ piece, view, live, editor, onCanvas = false, onTask, soon }: Props) {
   // Marks, chips and handles at screen size take the zoom once it settles (D-278), so a wheel step restyles none of them.
   const settled = useSettledZoom(view.zoom, live)
   return (
     <PieceLayer layer={styles.layer} world={styles.world} view={view} settled={settled} live={live} onCanvas={onCanvas}>
-      <TaskBoard piece={piece} zoom={settled} live={live} editor={editor} onTask={onTask} />
+      <TaskBoard piece={piece} zoom={settled} live={live} editor={editor} onTask={onTask} soon={soon} />
     </PieceLayer>
   )
 }
 
-type BoardProps = { piece: WithId<Piece>; zoom: number; live: boolean; editor: boolean; onTask?: (t: Task) => void }
+type BoardProps = { piece: WithId<Piece>; zoom: number; live: boolean; editor: boolean; onTask?: (t: Task) => void; soon?: 'hide' | 'inside' }
 
-const TaskBoard = memo(function TaskBoard({ piece, zoom, live, editor, onTask }: BoardProps) {
+const TaskBoard = memo(function TaskBoard({ piece, zoom, live, editor, onTask, soon }: BoardProps) {
   const { wid, tasks: all, cards, threads } = useWs()
   const { user } = useAuth()
   const setup = kanbanOf(piece)
@@ -443,7 +445,7 @@ const TaskBoard = memo(function TaskBoard({ piece, zoom, live, editor, onTask }:
 
   return (
     <div ref={board} className={styles.board} style={vars} role="list" aria-label={piece.name || 'deck'} data-dragging={held ? true : undefined} data-lanes={field ? true : undefined} onPointerDown={boxPress}>
-      <SoonBand piece={piece} tasks={shown} live={live} picked={isPicked} onPick={pick} onPress={own} />
+      {soon !== 'hide' && <SoonBand piece={piece} tasks={shown} live={live} picked={isPicked} onPick={pick} onPress={own} inside={soon === 'inside' ? cols.length * (K.col + K.gap) - K.gap : undefined} />}
       <div className={styles.row}>
         {cols.map((c, i) => (
           <div key={c.id} className={styles.colHead} data-done={c.done || undefined} data-over={(held && drag?.over?.col === c.id) || undefined}>
@@ -571,9 +573,17 @@ const TaskBoard = memo(function TaskBoard({ piece, zoom, live, editor, onTask }:
 // What's due soon (D-262), over the columns: `▾ SOON`, then a pill a task (its day: `was 25 oct` magenta, `today` cyan,
 // `thu`), a rule, how many. A click on `▾` folds it to `▸ SOON · 1 past · 1 today · 2 this week` (yours); on a pill, picks
 // it. Nothing due by Sunday: no band.
-function SoonBand({ piece, tasks, live, picked, onPick, onPress }: { piece: WithId<Piece>; tasks: Task[]; live: boolean; picked: (id: string) => boolean; onPick: (t: Task) => void; onPress?: (e: ReactPointerEvent) => void }) {
+// `inside`: no wider than this (the columns' width); pills that don't fit are cut, the cut fading.
+function SoonBand({ piece, tasks, live, picked, onPick, onPress, inside }: { piece: WithId<Piece>; tasks: Task[]; live: boolean; picked: (id: string) => boolean; onPick: (t: Task) => void; onPress?: (e: ReactPointerEvent) => void; inside?: number }) {
   const [folded, setFolded] = useState(() => soonFolded(piece.id))
   const soon = soonOf(piece, tasks)
+  const pills = useRef<HTMLSpanElement>(null)
+  const [cut, setCut] = useState(false)
+  useLayoutEffect(() => {
+    const el = pills.current
+    if (!el) return setCut(false)
+    setCut(el.scrollWidth > el.clientWidth + 1)
+  }, [inside, soon.length, folded])
   if (!soon.length) return null
   const day = today()
   const past = soon.filter((t) => t.due! < day).length
@@ -583,24 +593,30 @@ function SoonBand({ piece, tasks, live, picked, onPick, onPress }: { piece: With
     keepLocal(SOON_KEY(piece.id), folded ? null : 'folded')
   }
   const weekday = (due: string) => new Date(Date.UTC(+due.slice(0, 4), +due.slice(5, 7) - 1, +due.slice(8, 10))).toLocaleString('en', { weekday: 'short', timeZone: 'UTC' }).toLowerCase()
+  const pillsOf = () =>
+    soon.map((t) => {
+      const late = t.due! < day
+      return (
+        <button /* kit-ok: a task drawn small in the SOON band (its day, title, marks), not a [verb] */ key={t.id} className={styles.soonPill} data-late={late || undefined} data-today={t.due === day || undefined} data-selected={picked(t.id) || undefined} onClick={live ? () => onPick(t) : undefined} tabIndex={live ? 0 : -1} title={t.title}>
+          <span className={styles.soonDay}>{late ? `was ${dueText(t.due!)}` : t.due === day ? 'today' : weekday(t.due!)}</span>
+          <span className={styles.soonTitle}>{t.title}</span>
+          <Marks tier="s" tone={t.cardType ? CARD_TONE[t.cardType] : undefined} live={live} selected={picked(t.id)} />
+        </button>
+      )
+    })
   return (
-    <div className={styles.soon} onPointerDown={live ? onPress : undefined}>
+    <div className={styles.soon} style={inside === undefined ? undefined : { maxWidth: inside }} onPointerDown={live ? onPress : undefined}>
       <Button onClick={live ? fold : undefined} aria-expanded={!folded} title={folded ? 'show what’s due' : 'fold it'}>
         {folded ? '▸' : '▾'} <span className={styles.soonName}>soon</span>
       </Button>
       {folded ? (
         <span className={styles.soonCounts}>{[past && `${past} past`, now && `${now} today`, soon.length - past - now && `${soon.length - past - now} this week`].filter(Boolean).join(' · ')}</span>
+      ) : inside === undefined ? (
+        pillsOf()
       ) : (
-        soon.map((t) => {
-          const late = t.due! < day
-          return (
-            <button /* kit-ok: a task drawn small in the SOON band (its day, title, marks), not a [verb] */ key={t.id} className={styles.soonPill} data-late={late || undefined} data-today={t.due === day || undefined} data-selected={picked(t.id) || undefined} onClick={live ? () => onPick(t) : undefined} tabIndex={live ? 0 : -1} title={t.title}>
-              <span className={styles.soonDay}>{late ? `was ${dueText(t.due!)}` : t.due === day ? 'today' : weekday(t.due!)}</span>
-              <span className={styles.soonTitle}>{t.title}</span>
-              <Marks tier="s" tone={t.cardType ? CARD_TONE[t.cardType] : undefined} live={live} selected={picked(t.id)} />
-            </button>
-          )
-        })
+        <span ref={pills} className={styles.soonPills} data-more={cut || undefined}>
+          {pillsOf()}
+        </span>
       )}
       <span className={styles.soonRule} aria-hidden />
       <span className={styles.count}>{soon.length}</span>

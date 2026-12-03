@@ -160,6 +160,13 @@ export default [
       await f.tick(LEAVE)
       if (await page()) throw new Error('Docs is still the page')
       await f.expect('Docs a column again, still in focus', (s) => s.place === 'docs' && s.columns.length === 1 && s.columns[0] === 'Docs' && s.focused)
+      // Escape on the page steps back beside the canvas first (D-457), the place still open.
+      await f.click('button[aria-label="full"]')
+      await f.tick(LEAVE)
+      await f.key('Escape')
+      await f.tick(LEAVE)
+      if (await page()) throw new Error('Escape left Docs the page')
+      await f.expect('Escape put Docs back beside the canvas, still in focus', (s) => s.place === 'docs' && s.columns.length === 1 && s.focused)
       await f.click(PLACES[2].close)
       await f.tick(LEAVE)
       await f.expect('back in focus, nothing docked', inFocus)

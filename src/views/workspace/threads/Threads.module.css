@@ -614,7 +614,8 @@
   content: '';
 }
 
-/* ---- As the page: the list, the conversation, what it's about */
+/* ---- As the page (D-457): one grid, no line in it. The conversation is the page: one reading column in the middle. The
+   list stands in its left margin, what it's about in its right one; the three start on one line. */
 
 .talkPage {
   display: flex;
@@ -624,54 +625,323 @@
   container-type: inline-size;
 }
 
-.talkPage > .list {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  width: min(var(--size-md), 40%);
+/* The list and the conversation, in the middle; clear of the agent's orb in the corner while there is no third part. */
+.talkGrid {
+  /* What every line of the conversation starts with: the thing's glyph, a writer's circle, the prompt's sign. */
+  --mark: var(--hud-tool);
+  --side: clamp(var(--size-sm), 24cqw, var(--size-md));
+  display: grid;
+  flex: 1;
+  grid-template-columns: var(--side) minmax(0, calc(var(--size-xl) + 2 * var(--space-12)));
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: var(--space-8);
+  justify-content: center;
+  min-width: 0;
   min-height: 0;
-  border-right: var(--line-w) solid var(--line);
+  padding: var(--space-6) calc(var(--orb) + 2 * var(--space-4)) 0 var(--space-6);
 }
 
-.talkPage > .convo {
+.talkGrid > .list,
+.talkGrid > .convo {
   display: flex;
-  flex: 1;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
 }
 
-.pick {
-  margin: auto;
+.held {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 
-/* A reading width, in the middle of its part. */
-.panel[data-wide] > .head,
-.panel[data-wide] > .composer {
-  width: 100%;
-  max-width: calc(var(--size-xl) + var(--size-xs));
-  margin-inline: auto;
+.held[hidden] {
+  display: none;
 }
 
+.margin {
+  display: none;
+}
+
+/* Room for what it's about: the two sides as wide as each other, so the conversation is in the page's middle. */
+@container (min-width: 1240px) {
+  .talkGrid {
+    --side: clamp(var(--size-sm), 21cqw, var(--size-md));
+    grid-template-columns: var(--side) minmax(0, calc(var(--size-xl) + 2 * var(--space-12))) var(--side);
+    padding-right: var(--space-6);
+  }
+
+  .margin {
+    display: block;
+  }
+}
+
+/* No room for two: the list, or the conversation once one is open (its head has the way back). */
+@container (max-width: 719px) {
+  .talkGrid {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: var(--space-3);
+  }
+
+  .talkGrid[data-open] > .list,
+  .talkGrid:not([data-open]) > .convo {
+    display: none;
+  }
+}
+
+/* The list on the page: its first line on the page's first line, its rows to its own edges. */
+.talkGrid .rows {
+  padding: 0 0 var(--space-6);
+}
+
+.talkGrid .rows > li:first-child > :first-child {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-sm);
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-bottom: var(--space-2);
+}
+
+.talkGrid .newHead {
+  padding-right: 0;
+}
+
+.findSlot {
+  flex: none;
+}
+
+.talkGrid .findSlot > * {
+  padding: 0 0 var(--space-3);
+}
+
+/* The conversation on the page. Its head: the thing's glyph, then its kind and where over its name, big; its tools at
+   the name's line's end. */
 .panel[data-wide] > .head {
-  padding-block: var(--space-4) var(--space-3);
+  display: grid;
+  grid-template-columns: var(--mark) minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
+  align-items: start;
+  padding: 0 var(--space-3);
 }
 
-.panel[data-wide] > .log {
-  padding-inline: max(var(--space-3), calc((100% - var(--size-xl) - var(--size-xs)) / 2 + var(--space-3)));
+/* Under it a line in the thing's own colour, fading to the right as a heading's rule does: what's said under it is
+   said about that. */
+.panel[data-wide] > .head::after {
+  grid-column: 1 / -1;
+  height: var(--line-w);
+  margin-top: var(--space-4);
+  background: linear-gradient(to right, color-mix(in srgb, var(--tone, var(--fg)) var(--mix-strong), transparent), transparent);
+  content: '';
+}
+
+.panel[data-wide] > .head > .glyph {
+  margin-top: calc(var(--control-sm) + var(--space-1));
 }
 
 .panel[data-wide] .thing {
-  padding-right: calc(10 * var(--control-sm));
+  min-height: 0;
+  padding: 0;
 }
 
-/* The agent's orb stands in the page's corner: the prompt keeps clear of it while nothing is beside the conversation. */
-.panel[data-wide] > .composer {
-  padding-right: calc(var(--orb) + 2 * var(--space-4));
+.panel[data-wide] .where {
+  order: -1;
+  min-height: var(--control-sm);
 }
 
-@container (min-width: 1080px) {
-  .panel[data-wide] > .composer {
-    padding-right: var(--space-4);
+.panel[data-wide] .title {
+  font-size: var(--text-title);
+  font-weight: var(--weight-medium);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.panel[data-wide] .actions {
+  position: static;
+  margin-top: calc(var(--control-sm) + var(--space-1) + var(--space-half));
+  transform: none;
+}
+
+.faces {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.back {
+  display: none;
+}
+
+@container (min-width: 1240px) {
+  .panel[data-wide] .faces {
+    display: none;
   }
+}
+
+@container (max-width: 719px) {
+  .panel[data-wide] > .head {
+    grid-template-columns: auto var(--mark) minmax(0, 1fr) auto;
+  }
+
+  .panel[data-wide] .back {
+    display: inline-flex;
+    margin-top: calc(var(--control-sm) + var(--space-1) + var(--space-half));
+  }
+}
+
+/* Its lines: as tall as what's said, the prompt right under the last one; once they fill the page they scroll and the
+   prompt stays at the foot. */
+/* It reads as talk does: the prompt on the page's foot, the lines standing on it and growing up. What scrolls up
+   under the head fades out in a zone of its own, so no cut line ever sits against the name. */
+.panel[data-wide] > .log {
+  flex: 1 1 auto;
+  padding: var(--space-12) 0 var(--space-1);
+  font-size: var(--text-md);
+  mask-image: linear-gradient(to bottom, transparent var(--space-3), black var(--space-12));
+}
+
+.panel[data-wide] > .log > :first-child {
+  margin-top: auto;
+}
+
+/* A day's rule and the `NEW` line: the house's rule, a name then its line. */
+.rule {
+  margin: var(--space-6) var(--space-3) var(--space-1);
+  color: var(--fg-muted);
+}
+
+.panel[data-wide] > .log > .lead {
+  padding: 0 var(--space-3) 0 calc(var(--mark) + 2 * var(--space-3));
+}
+
+/* The prompt, on the lines' grid: its sign under the circles, what's typed under what's said. It stands on the page's
+   foot as a focus's dock does: a tab, its top corners round, a line round it. */
+.panel[data-wide] > .composer {
+  padding: var(--space-4) 0 0;
+}
+
+.panel[data-wide] .well {
+  gap: var(--space-3);
+  min-height: var(--control-xl);
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  border-radius: var(--radius-box) var(--radius-box) 0 0;
+  box-shadow: inset 0 var(--line-w) 0 0 var(--line-hover), inset var(--line-w) 0 0 0 var(--line-hover), inset calc(-1 * var(--line-w)) 0 0 0 var(--line-hover);
+}
+
+.panel[data-wide] .well:focus-within {
+  box-shadow: inset 0 var(--line-w) 0 0 var(--accent-cyan), inset var(--line-w) 0 0 0 var(--accent-cyan), inset calc(-1 * var(--line-w)) 0 0 0 var(--accent-cyan);
+}
+
+.sign {
+  display: inline-block;
+  width: var(--mark);
+  text-align: center;
+}
+
+.panel[data-wide] .suggest {
+  right: 0;
+  left: 0;
+}
+
+.closed {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-xl);
+  margin: var(--space-4) 0 var(--space-3);
+  padding: 0 var(--space-3) 0 calc(var(--mark) + 2 * var(--space-3));
+  color: var(--fg-dim);
+}
+
+/* Nothing open, nothing said yet, a new channel being named: where a conversation's head would be, on its grid. */
+.invite {
+  display: grid;
+  grid-template-columns: var(--mark) minmax(0, 1fr);
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
+  justify-items: start;
+  padding: 0 var(--space-3);
+  color: var(--fg-dim);
+  line-height: var(--lh-body);
+}
+
+.invite > * {
+  grid-column: 2;
+  margin: 0;
+}
+
+.invite > .glyph {
+  grid-row: 2;
+  grid-column: 1;
+  align-self: center;
+}
+
+/* Bare buttons' words on the words' edge: their own padding hangs out to the left. */
+.inviteGo {
+  margin-left: calc(-1 * var(--space-3));
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-sm);
+}
+
+.kicker[data-new] {
+  color: var(--accent-magenta);
+}
+
+.inviteTitle {
+  color: var(--fg-strong);
+  font-size: var(--text-title);
+  font-weight: var(--weight-medium);
+  line-height: var(--lh-snug);
+}
+
+.invite > p {
+  max-width: var(--size-lg);
+  margin-bottom: var(--space-2);
+}
+
+.talkGrid .invite .nameField {
+  justify-self: stretch;
+  font-size: var(--text-title);
+  font-weight: var(--weight-medium);
+}
+
+/* Nothing said yet: the page is that one thing, in the window's middle. */
+.talkGrid[data-none] {
+  grid-template-columns: minmax(0, var(--size-lg));
+  align-content: center;
+  padding-bottom: var(--hud-h);
+}
+
+.talkGrid[data-none] > .convo {
+  justify-content: center;
+}
+
+.talkGrid[data-none] > .list,
+.talkGrid[data-none] > .margin {
+  display: none;
+}
+
+.talkGrid[data-none] .invite {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+}
+
+.talkGrid[data-none] .invite > * {
+  grid-column: 1;
+}
+
+.talkGrid[data-none] .invite > .glyph {
+  display: none;
+}
+
+/* The open one's row leans to its thing's colour, as the head and the picture do: the page takes the colour of what's
+   open, and only that one. */
+.talkGrid .row[data-open] {
+  background: color-mix(in srgb, var(--tone, var(--fg)) var(--mix-wash), var(--wash-3));
 }

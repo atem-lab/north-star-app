@@ -1,61 +1,80 @@
-/* What a conversation is about, beside it on Talk's page (ThreadAside.tsx, D-435): only where there's room for a third
-   part beside the list and a conversation at its reading width. */
+/* What a conversation is about, in the right margin of Talk's page (ThreadAside.tsx, D-435, D-457): only where there's
+   room for a third part beside the list and a conversation at its reading width (Threads.module.css' grid gives it its
+   track). No line and no box: it starts on the line the list and the conversation's head start on. */
 .aside {
   display: none;
-  flex: none;
   flex-direction: column;
-  gap: var(--space-6);
-  box-sizing: border-box;
-  width: calc(var(--size-sm) + var(--space-12));
-  padding: var(--space-6);
+  gap: var(--space-8);
+  min-width: 0;
+  min-height: 0;
+  /* Room inside its own edges for the picture's shade under the pointer, which hangs out of the track. */
+  margin: 0 calc(-1 * var(--space-2));
+  padding: 0 var(--space-2) var(--space-6);
   overflow-y: auto;
-  border-left: var(--line-w) solid var(--line);
 }
 
-@container (min-width: 1080px) {
+@container (min-width: 1240px) {
   .aside {
     display: flex;
   }
 }
 
+/* As tall as the list's first rule and the head's first line, so the three read as one line. */
 .rule {
-  margin: 0 0 var(--space-3);
+  min-height: var(--control-sm);
+  margin: 0 0 var(--space-2);
   color: var(--fg-muted);
 }
 
+/* The picture: bare on the page, each box a wash of its own colour, the thing in full with a ring round it; a round
+   shade under the pointer, as a control has. */
 .map {
   display: block;
+  box-sizing: content-box;
   width: 100%;
-  padding: var(--space-4);
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-2);
   border: 0;
   border-radius: var(--radius-box);
-  background: var(--wash-1);
+  background: none;
   cursor: pointer;
 }
 
-.map:hover,
+.map:disabled {
+  cursor: default;
+}
+
+.map:not(:disabled):hover,
 .map:focus-visible {
-  background: var(--wash-2);
+  background: var(--wash-1);
   outline: none;
 }
 
 .map > svg {
   display: block;
   width: 100%;
-  height: calc(5 * var(--control));
+  max-height: calc(8 * var(--control));
+  overflow: visible;
 }
 
 .map rect {
-  fill: var(--wash-4);
+  fill: color-mix(in srgb, var(--tone, var(--fg)) var(--mix-pick), transparent);
 }
 
 .map rect[data-it] {
   fill: var(--tone, var(--accent-cyan));
 }
 
+.map .ring {
+  fill: none;
+  stroke: var(--tone, var(--accent-cyan));
+  stroke-width: var(--line-w);
+  vector-effect: non-scaling-stroke;
+}
+
 .go {
   display: flex;
-  margin: var(--space-2) calc(-1 * var(--space-2)) 0;
+  margin: var(--space-1) 0 0 calc(-1 * var(--space-3));
 }
 
 .people {
@@ -85,4 +104,54 @@
   color: var(--fg-dim);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
+}
+
+/* A card's neighbourhood: the plane's own cards at a size that reads, feathered at the picture's edges so it's a piece
+   of the canvas, not a box. */
+.map[data-near] {
+  mask-image: linear-gradient(to right, transparent, black var(--space-8), black calc(100% - var(--space-8)), transparent), linear-gradient(to bottom, transparent, black var(--space-6), black calc(100% - var(--space-6)), transparent);
+  mask-composite: intersect;
+}
+
+.map[data-near] > svg {
+  max-height: none;
+  overflow: hidden;
+}
+
+.mini {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  /* In the picture's own px (the plane's), as the card's size is. */
+  padding: var(--space-3);
+  overflow: hidden;
+  color: var(--fg-strong);
+  font-family: var(--font-display);
+  font-size: var(--w-text-xl);
+  line-height: var(--lh-tight);
+  text-align: left;
+}
+
+/* A channel: its name big, then what's known of it. */
+.big {
+  margin: 0 0 var(--space-3);
+  overflow: hidden;
+  color: var(--fg-strong);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  align-items: baseline;
+  margin: 0;
+}
+
+.facts > dd {
+  margin: 0;
+  color: var(--fg);
 }

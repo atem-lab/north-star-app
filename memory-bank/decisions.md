@@ -36,6 +36,7 @@ feature comes back as a piece, and check them with the user then.
   who may do what (D-426), cleanups (a deleted workspace's data and files, documents' files no summary points to, D-425).
 - Plain paths (`/workspaces/<id>`, `?focus=<id>`, `beside=`), BrowserRouter, index.html copied to 404.html; signing out
   goes to `/`; a link opened signed out continues after sign-in; paths only via `src/app/paths.ts` (D-070, D-174, D-248).
+- Loads (D-458, docs/specs/loads.md; step 1 of 5 built): one system for everything that loads, code and data. A load is declared once and used through one door, saying its moment, what waits for it, whether it is asked for ahead and what a failure shows: parts for code, sources for data; a workspace in tiers; reading may be partial, writing never is (a write waits for the whole workspace). Measured where it is done: `src/state/loads.ts` (dev and the measure's build only), `npm run measure:loads` on seeded workspaces, counts held by scripts/loads-baseline.json (only shrinks), times printed. Until its later steps are built, D-451 below is how things load.
 - What loads when (D-451, docs/specs/loading.md): first (the landing, the session check: `data/firebase.ts` is the app and Auth only), right after (the workspaces page with Firestore and the Realtime Database, made in `data/store.ts`; asked for as the app starts when someone was signed in last time), when opened (settings, the agent, editors, importing). `npm run check:bundle` refuses a later moment's code reached from src/main.tsx and a first load over its budget.
 - The app is `noindex` (the tag in index.html, so in 404.html too): search engines list the product page at atem-lab.com/north-star/ instead (D-448).
 - Local dev and tests on emulators: a `demo-` project, test users Alice/Bob/Carol, RTDB on 9010 (D-020).
@@ -441,6 +442,8 @@ feature comes back as a piece, and check them with the user then.
   keys shown nowhere in the app (D-344), only in `?` and lessons, as this computer writes them (`Ctrl+F` off a Mac, D-355).
 
 ## The shell (D-412, docs/specs/shell.md)
+- A place as the page is the whole window, as the canvas is and a piece in focus (D-457): only the breadcrumb on top, ending with its name; what it shows and its tools on that row at the right, `beside the canvas` last; Escape back beside the canvas first. It spreads from its column cell by cell with focus's ink (`ui/foundation/ink.ts`, 820 ms) and draws back into it (700 ms); the canvas hidden once covered. Where lines below say the page is in the main sheet with a head, or grows from its column, this holds.
+- Inside each page (D-459): Docs a file explorer (the folder tree always on the left, the path over a list with sorting heads, a document read in the list's place, a foot dock); Talk the conversation in the middle with the list and what it's about in its margins, no lines, the prompt a tab on the foot; Tasks a deck's board fitted in the middle with its days under it, one dock, tabs and the find on the breadcrumb's row.
 - Between docked columns the canvas is moved, never zoomed, so its middle is the sheet's: by half of what the two sides take (D-435); what's seen is `canvasArea()` and everything that fits, frames or lands uses it. The right is one column: the thing selected and the agent by tabs (`RightTabs`), what came last in front.
 - The canvas is home, filling the window until something docks; Talk, Tasks and Docs open beside it as a column on the left ground, `full` makes one the page in the canvas's place; the right is the thing selected and the agent at the far right; the HUD bare buttons on the left edge: the page's actions in the middle, the places at the foot.
 
@@ -483,6 +486,8 @@ feature comes back as a piece, and check them with the user then.
 
 ## Rejected: don't propose again
 Tried or asked for and turned down by the user. Details in the log under the D-number.
+- Docs as the page as one centred reading column with folders as tiles and no tree (D-459): nobody knows where they are.
+- Places as: the place on the ground with the canvas a strip, a sheet of its own over the canvas's, every column a sheet, `full` as its piece in focus or a canvas of its own, a window, a drawer from the foot; a tab strip on the right column (D-457).
 - Hiding what's in a piece by zoom or by its size on the screen, its name in its middle instead (D-367): built, then taken out.
 - InstantDB (shutting down), Convex, Supabase as backend (D-010, D-014).
 - Coloured tile waves for entrances, the blur "rise", a magenta edge on the page reveal, staggered/diagonal reveals (D-029, D-031, D-033, D-035).

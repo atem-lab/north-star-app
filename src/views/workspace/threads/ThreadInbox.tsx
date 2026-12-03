@@ -4,10 +4,13 @@
 //   top, then the channels, then what's said on the canvas, the resolved ones behind a word at the foot. A conversation
 //   opens in the column; the list goes down to a rail on its left (a glyph each, a magenta dot on what's new), so
 //   another is one press away.
-// - As the page, three parts: the list, the conversation at a reading width, and what it's about (ThreadAside).
+// - As the page (D-457), one grid with no line in it: the conversation is the page, one reading column in the window's
+//   middle (its head, its lines and its prompt one width); the list stands in its left margin and what it's about
+//   (ThreadAside) in its right one, all three starting on one line. Nothing open: what's new and one way on, where a
+//   conversation's head would be. A new channel is named there too, then its first message said in the same place.
 // New (someone else wrote since you last read it): bright, a magenta lamp; the one you open from NEW stays there until
 // you open another. Find is behind its tool in the head.
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
 import { create } from 'zustand'
 import type { WithId } from '../../../data/hooks'
 import type { Thread } from '../../../data/model'
@@ -16,9 +19,10 @@ import { ago } from '../../../ui/foundation/ago'
 import { closeThread, openThread, startComment, myUid, ThreadGlyph, ThreadPanel, toggleInbox, useThreadView, type ThreadThing } from './Threads'
 import { ThreadAside } from './ThreadAside'
 import { Button } from '../../../ui/primitives/Button'
+import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
+import { Label } from '../../../ui/primitives/Label'
 import { Rule } from '../../../ui/primitives/Rule'
 import { AddField } from '../../../ui/primitives/AddField'
-import { Empty } from '../../../ui/primitives/Empty'
 import { FindIcon, ListIcon, PlusIcon } from '../../../ui/primitives/hudIcons'
 import { stopCanvas } from '../../../ui/foundation/canvasGuard'
 import { AnimatePresence } from 'motion/react'
@@ -26,12 +30,12 @@ import { Select } from '../../../ui/patterns/Select'
 import { EdgeColumn } from '../../../ui/patterns/EdgeColumn'
 import { createPortal } from 'react-dom'
 import { DragLine } from '../../../ui/primitives/DragLine'
-import { PlaceFind, PlaceHead } from '../places/Places'
+import { PageScope, PlaceFind, PlaceHead, usePageShown } from '../places/Places'
 import { closePlace, dragWidth, setPage, usePlace } from '../places/placeStore'
 import { usePageHost } from '../places/pageHost'
 import { tokenPx } from '../../../styles/cssToken'
 import styles from './Threads.module.css'
-import { firstName } from '../../../model/words'
+import { firstName, plural } from '../../../model/words'
 import { cardRefsAsText } from '../../../model/cardRefs'
 import { agentUi } from '../../../agent/ui'
 import { CHANNEL_NAME_MAX } from '../../../model/limits'
@@ -87,12 +91,15 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
   // Talk as a place (D-412): beside the canvas one column on the left, the conversation in the list's place; as the
   // page, the list and the conversation side by side in the page's host.
   const asPage = usePlace((s) => s.open === 'talk' && s.page)
+  // Still drawn while the page draws back into the column (D-457).
+  const pageShown = usePageShown('talk')
   const placeWidth = usePlace((s) => s.width)
   const host = usePageHost((s) => s.el)
   const me = myUid()
   const seen = useReads(wid, me || null).data?.seen
   // The resolved ones, behind a word at the list's foot (D-405), instead of the open ones.
-  const [done, setDone] = useState(false)
+  // Not pressed yet (null): open only while the conversation open is one of them, so it's seen in the list.
+  const [done, setDone] = useState<boolean | null>(null)
   // Channels (D-416) stand apart, in every scope, by name; the rest by when they were last written in.
   const channels = useMemo(() => all.filter((t) => t.on === 'channel').sort((a, b) => a.targetId.localeCompare(b.targetId)), [all])
   // What's typed in Talk's find (D-419): a thread or channel whose thing, last words or last writer have it.
@@ -126,10 +133,13 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
   const resolvedOnes = sorted.filter((t) => t.resolved && found(t))
   const newOnes = [...shownChannels, ...shownThings].filter(inNew).sort((a, b) => b.lastAt - a.lastAt)
   const markAll = () => (setKept(null), newOnes.forEach((t) => void markSeen(wid, t.id, t.lastAt)))
+  const doneShown = done ?? !!current?.resolved
   const nothing = !all.length && naming === null
   // Find, behind its tool in the head; what's typed is dropped as it's put away.
   const [finding, setFinding] = useState(false)
-  const endFind = () => (setFinding(false), setQ(''))
+  // Put away with Escape, the keyboard goes back to the open conversation's prompt.
+  const toPrompt = () => requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>('[data-learn="thread"] form textarea')?.focus({ preventScroll: true }))
+  const endFind = () => (setFinding(false), setQ(''), void toPrompt())
 
   // A conversation's row: its glyph; what it's on and when; who wrote last and what, a lamp when it's new.
   const rowOf = (t: WithId<Thread>) => {
@@ -142,7 +152,9 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
           className={styles.row}
           data-new={isFresh || undefined}
           data-open={t.id === openId || undefined}
-          title={t.on === 'channel' ? undefined : [thing.kind, place && `on ${place}`].filter(Boolean).join(' · ')}
+          style={thing.tone ? ({ '--tone': thing.tone } as CSSProperties) : undefined}
+          // Its kind and where, then its whole name (a row cuts a long one).
+          title={[t.on !== 'channel' && thing.kind, t.on !== 'channel' && place && `on ${place}`, thing.name].filter(Boolean).join(' · ')}
           onClick={() => open(t)}
         >
           <ThreadGlyph thing={thing} channel={t.on === 'channel'} />
@@ -198,15 +210,21 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
               }
             />
   )
-  const list = (
+  const nameField = (className?: string) => (
+    // Closed with the keyboard still in it (Escape, not a press elsewhere): back to the conversation's prompt.
+    <AddField className={className} value={naming ?? ''} onChange={setNaming} onAdd={makeChannel} onClose={() => (document.activeElement?.getAttribute('aria-label') === "A new channel's name" && toPrompt(), setNaming(null))} label="A new channel's name" placeholder="name, e.g. pilot" maxLength={CHANNEL_NAME_MAX} />
+  )
+  // Beside the canvas a new channel is named on top of the list; on the page in the conversation's place, and nothing
+  // said yet is said there too (`page`).
+  const listOf = (page: boolean) => (
     <>
-      {finding && <PlaceFind value={q} onChange={setQ} label="Find in Talk" onClose={endFind} />}
-      {naming !== null && (
-        <div className={styles.naming}>
-          <AddField value={naming} onChange={setNaming} onAdd={makeChannel} onClose={() => setNaming(null)} label="A new channel's name" placeholder="name, e.g. pilot" maxLength={CHANNEL_NAME_MAX} />
+      {finding && (
+        <div className={styles.findSlot}>
+          <PlaceFind value={q} onChange={setQ} label="Find in Talk" onClose={endFind} />
         </div>
       )}
-      {nothing ? (
+      {naming !== null && !page && <div className={styles.naming}>{nameField()}</div>}
+      {page && !all.length ? null : nothing ? (
         <div className={styles.empty}>
           <h3 className={styles.emptyTitle}>Nothing said yet.</h3>
           <p>A channel is talk that isn't about one thing. To say something about a thing, right-click it on the canvas and pick comment.</p>
@@ -241,15 +259,16 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
           {resolvedOnes.length > 0 && (
             <li>
               <div className={styles.doneFoot}>
-                <Button aria-expanded={done} onClick={() => setDone(!done)}>{`${done ? '▾' : '▸'} resolved · ${resolvedOnes.length}`}</Button>
+                <Button aria-expanded={doneShown} onClick={() => setDone(!doneShown)}>{`${doneShown ? '▾' : '▸'} resolved · ${resolvedOnes.length}`}</Button>
               </div>
-              {done && <ol className={styles.group}>{resolvedOnes.map(rowOf)}</ol>}
+              {doneShown && <ol className={styles.group}>{resolvedOnes.map(rowOf)}</ol>}
             </li>
           )}
         </ol>
       )}
     </>
   )
+  const list = listOf(false)
   const thing = convo && thingOf(convo.thread ?? convo.draft!)
   const onChannel = (convo?.thread?.on ?? convo?.draft?.on) === 'channel'
   const where = convo?.thread && !onChannel ? (whereOf?.(convo.thread) ?? undefined) : undefined
@@ -257,9 +276,13 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
   const show = convo?.thread && !onChannel ? () => (setPage(false), onShow(convo.thread!)) : undefined
   // A card named in a message (D-436): shown on the canvas, from the page beside it first.
   const showCard = (id: string) => (setPage(false), void agentUi.goTo(id))
-  const panel = convo && thing && (
-    <ThreadPanel key={convo.thread?.id ?? 'draft'} wid={wid} thread={convo.thread} draft={convo.draft} title={titleOf(convo.thread ?? convo.draft!)} thing={thing} isOwner={isOwner} where={where} onShow={show} wide={asPage} onCard={showCard} />
-  )
+  // The page's own and the column's: while the page draws back into the column both are drawn, each in its own form.
+  const panelOf = (wide: boolean) =>
+    convo && thing && (
+      <ThreadPanel key={convo.thread?.id ?? 'draft'} wid={wid} thread={convo.thread} draft={convo.draft} title={titleOf(convo.thread ?? convo.draft!)} thing={thing} isOwner={isOwner} where={where} onShow={show} wide={wide} onCard={showCard} onList={wide ? closeThread : undefined} />
+    )
+  const panel = panelOf(false)
+  const pagePanel = panelOf(true)
   // The list as a rail beside the open conversation: the channels, then what's said on the canvas, each its glyph.
   const railOf = (t: WithId<Thread>) => (
     <li key={t.id}>
@@ -270,32 +293,81 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
   )
   const openThings = threads.filter((t) => t.on !== 'channel' && (!t.resolved || t.id === openId)).sort((a, b) => b.lastAt - a.lastAt)
 
-  if (asPage)
-    return host
+  // The page with nothing open: where a conversation's head would be, what's new and the one way on.
+  const newest = newOnes[0]
+  const hero =
+    naming !== null ? (
+      // A new channel being named (D-416), where it will be talked in.
+      <div className={styles.invite} data-naming>
+        <span className={styles.glyph} data-channel aria-hidden>#</span>
+        <Label className={styles.kicker}>new channel</Label>
+        {nameField(styles.nameField)}
+        <p>{channelName(naming) ? `It will be #${channelName(naming)}. ` : ''}Everyone in the workspace sees a channel, viewers too. Its first message starts it.</p>
+      </div>
+    ) : !all.length ? (
+      <div className={styles.invite}>
+        <Label className={styles.kicker}>talk</Label>
+        <h3 className={styles.inviteTitle}>Nothing said yet.</h3>
+        <p>A channel is talk that isn't about one thing. To say something about a thing, right-click it on the canvas and pick comment.</p>
+        <Button tone="primary" onClick={startNaming}>
+          start a channel
+        </Button>
+      </div>
+    ) : (
+      <div className={styles.invite}>
+        <Label className={styles.kicker} data-new={newOnes.length > 0 || undefined}>{newOnes.length ? `${newOnes.length} new` : 'talk'}</Label>
+        <h3 className={styles.inviteTitle}>{newOnes.length ? `${plural(newOnes.length, 'conversation')} ${newOnes.length === 1 ? 'has' : 'have'} something new for you.` : 'You have read everything.'}</h3>
+        <p>
+          {newest
+            ? `The newest is in ${thingOf(newest).name || 'untitled'}, from ${(newest.lastUid ?? newest.uid) === me ? 'you' : firstName(newest.lastName ?? newest.name)}.`
+            : 'Pick a conversation, or start a channel for talk that isn\'t about one thing.'}
+        </p>
+        <ButtonGroup className={styles.inviteGo}>
+          {newest && (
+            <Button tone="main" onClick={() => open(newest)}>
+              open it
+            </Button>
+          )}
+          <Button onClick={startNaming}>new channel</Button>
+        </ButtonGroup>
+      </div>
+    )
+
+  const pageEl =
+    pageShown && host
       ? createPortal( // kit-ok: Talk as the page (D-412) draws into the page's host in the main sheet
           // Drawn from the canvas, so a press in it bubbles to the canvas (React's tree, not the page's): stopped here, as a
           // docked column does. Without it the canvas took the pointer to pan, and no press in here ever became a click.
+          <PageScope>
           <div className={styles.talkPage} {...stopCanvas}>
-            <div className={styles.list} data-learn="threads" data-viewer-ok>
-              {listHead}
-              {list}
+            {listHead}
+            <div className={styles.talkGrid} data-open={convo || naming !== null ? true : undefined} data-none={!all.length && !convo ? true : undefined}>
+              <div className={styles.list} data-learn="threads" data-viewer-ok>
+                {listOf(true)}
+              </div>
+              <div className={styles.convo} data-learn="thread-column" data-viewer-ok>
+                {(naming !== null || !pagePanel) && hero}
+                {/* Kept while a channel is named over it, so a reply half typed is still there after. */}
+                {pagePanel && (
+                  <div className={styles.held} hidden={naming !== null}>
+                    {pagePanel}
+                  </div>
+                )}
+              </div>
+              {/* Its place is kept while nothing is said in it, so the conversation never moves sideways. */}
+              {naming === null && convo && thing ? <ThreadAside wid={wid} thread={convo.thread} draft={convo.draft} thing={thing} where={where} channel={onChannel} onShow={show} /> : <div className={styles.margin} aria-hidden />}
             </div>
-            <div className={styles.convo} data-learn="thread-column" data-viewer-ok>
-              {panel ?? (
-                <div className={styles.pick}>
-                  <Empty>{nothing ? 'What is said in this workspace is read here.' : 'Pick a conversation.'}</Empty>
-                </div>
-              )}
-            </div>
-            {convo && thing && <ThreadAside wid={wid} thread={convo.thread} thing={thing} where={where} channel={onChannel} onShow={show} />}
-          </div>,
+          </div>
+          </PageScope>,
           host,
         )
       : null
 
   return (
+    <>
+    {pageEl}
     <AnimatePresence>
-      {(listOpen || convo) && (
+      {(listOpen || convo) && !asPage && (
         <EdgeColumn
           key="talk"
           side="left"
@@ -330,5 +402,6 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
         </EdgeColumn>
       )}
     </AnimatePresence>
+    </>
   )
 }

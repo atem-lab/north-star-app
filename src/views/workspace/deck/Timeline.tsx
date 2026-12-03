@@ -214,11 +214,13 @@ export function timelineBounds(piece: WithId<Piece>, _all: WithId<Piece>[], _tas
 
 // `onCanvas`: unframed (D-289, as a deck, D-228), live on the canvas at its own size; its box is the strip's (shownBox.ts).
 // `span`: once the days a pane showed; the strip fills what it's given instead.
-type Props = { piece: WithId<Piece>; view: PlaneCam; live: boolean; editor: boolean; onCanvas?: boolean; onTask?: (t: Task) => void; span?: number }
+// `whole` (Tasks as the page, its days under a board): only whole rows shown, the rest scrolled to inside it, the edge
+// with more fading. `onNeed`: told how tall it must be given to show one row, two, three… (in its own px).
+type Props = { piece: WithId<Piece>; view: PlaneCam; live: boolean; editor: boolean; onCanvas?: boolean; onTask?: (t: Task) => void; span?: number; whole?: boolean; onNeed?: (heights: number[]) => void }
 
 // It fills what it's drawn in: framed, its window; live, the screen (or its pane) less the view's margin; unframed, its
 // width. Its view moves only the world's transform; the days are drawn again when the zoom settles, never as it pans.
-export function TimelineView({ piece, view, live, editor, onCanvas = false, onTask, span }: Props) {
+export function TimelineView({ piece, view, live, editor, onCanvas = false, onTask, span, whole = false, onNeed }: Props) {
   const settled = useSettledZoom(view.zoom, live)
   const layer = useRef<HTMLDivElement>(null)
   const [box, setBox] = useState({ w: 0, h: 0 })
@@ -239,13 +241,13 @@ export function TimelineView({ piece, view, live, editor, onCanvas = false, onTa
   const h = onCanvas ? undefined : live ? (box.h - view.oy - Math.max(view.oy, 64)) / z : (box.h - 2 * view.oy) / z
   return (
     <PieceLayer layerRef={layer} layer={styles.layer} world={styles.world} view={view} settled={settled} live={live} onCanvas={onCanvas} data-timeline>
-      {(onCanvas || box.w > 0) && <Days piece={piece} zoom={settled} live={live} editor={editor} onCanvas={onCanvas} onTask={onTask} top={span !== undefined} w={Math.round(Math.max(360, Math.min(8000, w)))} h={h === undefined ? undefined : Math.round(Math.max(TOP + 120, h))} />}
+      {(onCanvas || box.w > 0) && <Days piece={piece} zoom={settled} live={live} editor={editor} onCanvas={onCanvas} onTask={onTask} top={span !== undefined} whole={whole} onNeed={onNeed} w={Math.round(Math.max(360, Math.min(8000, w)))} h={h === undefined ? undefined : Math.round(Math.max(TOP + 120, h))} />}
     </PieceLayer>
   )
 }
 
 // `top`: in a pane (Tasks, D-419) the strip starts at the top; in its window it stands in the middle (D-314).
-type DaysProps = { piece: WithId<Piece>; zoom: number; live: boolean; editor: boolean; onCanvas: boolean; onTask?: (t: Task) => void; w: number; h?: number; top?: boolean }
+type DaysProps = { piece: WithId<Piece>; zoom: number; live: boolean; editor: boolean; onCanvas: boolean; onTask?: (t: Task) => void; w: number; h?: number; top?: boolean; whole?: boolean; onNeed?: (heights: number[]) => void }
 
 // A task held: how (moved, or one of its days), where the press began (screen), the day under it then, the days it
 // had; now: the days it would get, the row it would go to, the pointer (its time layer's px) and where in the sheet
@@ -256,7 +258,7 @@ type Draft = { row: string; d0: number; s: number; e: number; naming: boolean }
 // Where the `+` shows: an empty day in a row's lane.
 type Ghost = { row: string; day: number; lane: number }
 
-const Days = memo(function Days({ piece, zoom, live, editor, onCanvas, onTask, w, h, top = false }: DaysProps) {
+const Days = memo(function Days({ piece, zoom, live, editor, onCanvas, onTask, w, h, top = false, whole = false, onNeed }: DaysProps) {
   const { wid, pieces, tasks, cards } = useWs()
   const now = useWsNow()
   const { user } = useAuth()
@@ -285,7 +287,15 @@ const Days = memo(function Days({ piece, zoom, live, editor, onCanvas, onTask, w
   const boardH = Math.min(room, fullH)
   const lift = top ? 0 : Math.max(0, Math.round((room - boardH) / 2))
   // The rows' height on screen: all of them, or what fits above the tray (then they scroll); the tray right under them.
-  const rowsShown = Math.min(layout.rowsH, Math.max(40, boardH - TOP - 8 - 16 - T.tray))
+  const rowsFit = Math.min(layout.rowsH, Math.max(40, boardH - TOP - 8 - 16 - T.tray))
+  // `whole`: cut at a row's end, never through one (the first row whatever its height).
+  const lastWhole = layout.rows.filter((r) => r.top + r.h <= rowsFit).at(-1) ?? layout.rows[0]
+  const rowsShown = whole && lastWhole && rowsFit < layout.rowsH ? lastWhole.top + lastWhole.h : rowsFit
+  // What it must be given to show one row, two, three…
+  const need = layout.rows.map((r) => TOP + 8 + r.top + r.h + 16 + T.tray).join()
+  const onNeedRef = useRef(onNeed)
+  onNeedRef.current = onNeed
+  useLayoutEffect(() => onNeedRef.current?.(need ? need.split(',').map(Number) : []), [need])
   const maxTop = Math.max(0, layout.rowsH - rowsShown)
   const maxTopRef = useRef(maxTop)
   maxTopRef.current = maxTop
@@ -312,10 +322,13 @@ const Days = memo(function Days({ piece, zoom, live, editor, onCanvas, onTask, w
   const headLayer = useRef<HTMLDivElement>(null)
   const rowsInner = useRef<HTMLDivElement>(null)
   const win = useRef<HTMLDivElement>(null)
+  const rowsClip = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const apply = () => {
       const s = stripOf(piece.id)
       const top = Math.min(s.top, maxTopRef.current)
+      // `whole`: which way there are more rows, for the fade.
+      if (rowsClip.current && whole) rowsClip.current.dataset.more = [top > 0.5 && 'up', top < maxTopRef.current - 0.5 && 'down'].filter(Boolean).join(' ')
       const x = -(s.from - origin) * ppd
       if (timeLayer.current) timeLayer.current.style.transform = `translateX(${x}px)`
       if (headLayer.current) headLayer.current.style.transform = `translateX(${x}px)`
@@ -336,7 +349,7 @@ const Days = memo(function Days({ piece, zoom, live, editor, onCanvas, onTask, w
     }
     apply()
     return useStrip.subscribe((st, was) => st[piece.id] !== was[piece.id] && apply())
-  }, [piece.id, origin, ppd, tw, layout])
+  }, [piece.id, origin, ppd, tw, layout, whole, maxTop])
 
   // Its view's px per screen px, read as it's drawn (a drag draws it again).
   const screen = (live ? 1 : camOf(wid).zoom) * zoom
@@ -508,7 +521,10 @@ const Days = memo(function Days({ piece, zoom, live, editor, onCanvas, onTask, w
     const el = board.current?.closest<HTMLElement>('[data-timeline]')
     if (!live || !el) return
     const onWheel = (e: WheelEvent) => {
-      if ((e.target as HTMLElement).closest('[role=dialog], [role=menu], section')) return
+      // Something of its own over it (a menu, a picker) keeps its wheel; what the strip itself stands in (Tasks as the
+      // page is a dialog) doesn't take it away.
+      const over = (e.target as HTMLElement).closest('[role=dialog], [role=menu], section')
+      if (over && el.contains(over)) return
       e.preventDefault()
       e.stopPropagation()
       stopStrip(piece.id)
@@ -747,7 +763,7 @@ const Days = memo(function Days({ piece, zoom, live, editor, onCanvas, onTask, w
         </div>
       </div>
       {/* The rows: names on the left, the days' cells, its tasks; scrolled up and down inside its height. */}
-      <div className={styles.rowsClip} style={{ height: rowsShown }}>
+      <div ref={rowsClip} className={styles.rowsClip} style={{ height: rowsShown }}>
         <div ref={rowsInner} className={styles.rowsInner} style={{ height: layout.rowsH }}>
           <div className={styles.timeClip}>
             <div ref={timeLayer} className={styles.timeLayer}>
@@ -1027,7 +1043,7 @@ export function TimelineWeeks({ piece, toolClass }: { piece: WithId<Piece>; tool
 const ROW_NAME: Record<TimelineRows, string> = { kanban: 'deck', assignee: 'given to', card: 'card' }
 
 // Its rows (shared): by deck, by who it's given to, by the card it's for.
-function TimelineRowsMenu({ piece, editor }: { piece: WithId<Piece>; editor: boolean }) {
+export function TimelineRowsMenu({ piece, editor }: { piece: WithId<Piece>; editor: boolean }) {
   const { wid } = useWs()
   const rows = piece.timeline?.rows ?? 'kanban'
   return (

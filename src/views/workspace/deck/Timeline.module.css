@@ -190,6 +190,21 @@
   overflow: hidden;
 }
 
+/* Only whole rows shown (Tasks as the page): where there are more, that edge fades. */
+.rowsClip[data-more] {
+  --fade-up: 0px;
+  --fade-down: 0px;
+  mask-image: linear-gradient(to bottom, transparent, black var(--fade-up), black calc(100% - var(--fade-down)), transparent);
+}
+
+.rowsClip[data-more~='up'] {
+  --fade-up: var(--space-4);
+}
+
+.rowsClip[data-more~='down'] {
+  --fade-down: var(--space-4);
+}
+
 .layer[data-on-canvas='true'] .rowsClip {
   overflow: visible;
 }

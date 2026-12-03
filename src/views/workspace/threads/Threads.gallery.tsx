@@ -9,7 +9,7 @@ export default example({
   name: 'Threads',
   place: 'panels/comments',
   file: 'src/views/workspace/threads/Threads.tsx',
-  note: 'comments on components (D-192): chips under what they’re on, and a conversation (D-435): its head the thing, its messages lines, a run of one writer’s under one name',
+  note: 'comments on components (D-192): chips under what they’re on, and a conversation (D-435): its head the thing, its messages lines, a run of one writer’s under one name; on Talk’s page (its states are Talk’s) the head, the lines and the prompt stand on one grid',
   states: {
     'chips on cards': onCanvas({ only: [P.lunch], focus: P.lunch, change: withThreads, then: threadMessages, note: 'magenta: new to you; `@`: you’re mentioned' }),
     'thread open': onCanvas({ only: [P.product], focus: P.product, change: withThreads, then: () => (threadMessages(), openThread('t-pickup')) }),

@@ -90,6 +90,11 @@
   text-overflow: ellipsis;
 }
 
+/* The picked deck alone in the row (Tasks as the page, a narrow window with many decks): more of its name. */
+[data-tight] .tabName {
+  max-width: 24ch;
+}
+
 .sep {
   color: var(--fg-faint);
 }
@@ -192,4 +197,74 @@
 .tabOn {
   color: var(--fg-dim);
   text-transform: none;
+}
+
+/* As the page (D-457). MINE is a column at a reading width in the window's middle, its rows a size up; the board and
+   the days are placed by their views (TasksSide.tsx pageFit). */
+.mineIn {
+  display: contents;
+}
+
+.part[data-page] .mine {
+  inset: 0;
+  padding: var(--space-6) var(--space-12) var(--space-12);
+}
+
+.part[data-page] .mineIn {
+  display: block;
+  max-width: var(--measure);
+  margin: 0 auto;
+}
+
+.part[data-page] .group + .group {
+  margin-top: var(--space-8);
+}
+
+.part[data-page] .row {
+  grid-template-columns: var(--space-4) 1fr var(--size-xs) auto;
+  padding: var(--space-2) 0;
+  font-size: var(--text-sm);
+}
+
+.part[data-page] .title {
+  font-size: var(--text-md);
+}
+
+.part[data-page] .col {
+  min-width: 8ch;
+  text-align: right;
+}
+
+.part[data-page] .mine .none {
+  margin-top: var(--space-12);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+/* A board cut by its part (TasksSide.tsx `more`): the cut edges fade out. */
+.part[data-more] {
+  --fade-up: 0px;
+  --fade-down: 0px;
+  --fade-left: 0px;
+  --fade-right: 0px;
+  mask-image:
+    linear-gradient(to bottom, transparent, black var(--fade-up), black calc(100% - var(--fade-down)), transparent),
+    linear-gradient(to right, transparent, black var(--fade-left), black calc(100% - var(--fade-right)), transparent);
+  mask-composite: intersect;
+}
+
+.part[data-more~='up'] {
+  --fade-up: var(--space-12);
+}
+
+.part[data-more~='down'] {
+  --fade-down: var(--space-12);
+}
+
+.part[data-more~='left'] {
+  --fade-left: var(--space-12);
+}
+
+.part[data-more~='right'] {
+  --fade-right: var(--space-12);
 }

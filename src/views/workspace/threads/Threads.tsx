@@ -32,6 +32,7 @@ import { ago } from '../../../ui/foundation/ago'
 import { useEscapeLayer } from '../../../ui/foundation/useEscapeLayer'
 import { usePromptPick } from '../../../ui/foundation/usePromptPick'
 import { useStickToBottom } from '../../../ui/foundation/useStickToBottom'
+import { STICK_PX } from '../../../ui/foundation/feel'
 import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
@@ -42,10 +43,11 @@ import { Soft } from '../../../ui/primitives/Soft'
 import { PromptList } from '../../../ui/patterns/PromptList'
 import { PromptField } from '../../../ui/primitives/PromptField'
 import styles from './Threads.module.css'
-import { BinIcon, CheckIcon, EditIcon, SendIcon, TargetIcon } from '../../../ui/primitives/hudIcons'
+import { BinIcon, CheckIcon, EditIcon, ListIcon, SendIcon, TargetIcon } from '../../../ui/primitives/hudIcons'
 import { nameLetters, plural } from '../../../model/words'
 import { Avatar } from '../../../ui/primitives/Avatar'
 import { Label } from '../../../ui/primitives/Label'
+import { Rule } from '../../../ui/primitives/Rule'
 import { presenceColor, usePresence } from '../../../data/presence'
 import { useThemeAccent } from '../../../state/theme'
 import { CardFace } from '../cards/CardFace'
@@ -182,6 +184,8 @@ function dayName(t: number) {
   const d = new Date(t)
   return `${d.toLocaleDateString('en-GB', { month: 'short' })} · ${d.toLocaleDateString('en-GB', { weekday: 'short' })}`.toUpperCase()
 }
+// An older day's number, which leads its rule; today and yesterday have none.
+const dayNumber = (t: number) => (Math.round((dayStart(Date.now()) - dayStart(t)) / DAY_MS) > 1 ? new Date(t).getDate() : undefined)
 const clock = (t: number) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
 
 type PanelProps = {
@@ -194,8 +198,11 @@ type PanelProps = {
   // Where it is (its plane), and what shows it there (into its plane if need be).
   where?: string
   onShow?: () => void
-  // Talk as the page (D-435): room for who's in it in its head, its words at a reading width.
+  // Talk as the page (D-435, D-457): the conversation is the page's one reading column. Its head, its lines and its
+  // prompt stand on one grid (a mark, then words): the thing's glyph, the writers' circles, the prompt's `>`.
   wide?: boolean
+  // On a narrow page the list has no room beside it: a way back to it, in the head.
+  onList?: () => void
   // A card named in a message pressed (D-436): shown where it is.
   onCard?: (id: string) => void
 }
@@ -203,7 +210,7 @@ type PanelProps = {
 // A conversation (D-435): its head the thing it's on (its kind a badge, its name, where; a press goes there) with its
 // tools at the right; its messages lines down the left, who, when, what, a run of one writer's under one name; the prompt
 // a round well at its foot.
-export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, onShow, wide = false, onCard }: PanelProps) {
+export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, onShow, wide = false, onCard, onList }: PanelProps) {
   const channel = (thread?.on ?? draft?.on) === 'channel'
   const messages = useMessages(wid, thread?.id ?? null)
   const members = useWorkspaceMembers(wid, useWs().workspace.memberIds)
@@ -243,6 +250,16 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
   // The newest message in view, unless you scrolled up to read (then a new one doesn't pull you down); another thread
   // opens at its newest.
   const stick = useStickToBottom(list, [messages.data.length], thread?.id)
+  // The lines stand on the prompt: when their box changes (the window, the prompt growing a line, a font arriving)
+  // the newest stays in view, unless you had scrolled up.
+  const atFoot = useRef(true)
+  useEffect(() => {
+    const node = list.current
+    if (!node) return
+    const seen = new ResizeObserver(() => atFoot.current && (node.scrollTop = node.scrollHeight))
+    seen.observe(node)
+    return () => seen.disconnect()
+  }, [thread?.id])
   // Open is read: what's in it now counts as seen (D-166).
   useEffect(() => {
     if (thread && (reads?.seen?.[thread.id] ?? 0) < thread.lastAt) void markSeen(wid, thread.id, thread.lastAt)
@@ -385,7 +402,13 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
       onKeyDown={(e) => e.stopPropagation()}
       onContextMenu={(e) => e.stopPropagation()}
     >
-      <header className={styles.head}>
+      <header className={styles.head} style={wide && thing.tone ? ({ '--tone': thing.tone } as CSSProperties) : undefined}>
+        {wide && onList && (
+          <Button icon className={styles.back} aria-label="all conversations" title="all conversations" onClick={onList}>
+            <ListIcon />
+          </Button>
+        )}
+        {wide && <ThreadGlyph thing={thing} channel={channel} />}
         {/* The thing itself (D-405), its kind a badge (D-414); a press goes there (D-220). A channel (D-416) is on nothing. */}
         <CardFace
           tone={thing.tone}
@@ -406,13 +429,23 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
           </h3>
           <span className={styles.where}>
             {!channel && (thing.tone && !thing.gone ? <TypeBadge kind={thing.kind} tone={thing.tone} className={styles.badge} /> : <Label>{thing.kind}</Label>)}
-            <span className={styles.whereText}>{channel ? 'everyone in the workspace' : where ? `on ${where}` : thread ? '' : 'new conversation'}</span>
+            {wide ? (
+              // On the page a system line, as a panel's kind is: mono caps.
+              <Label className={styles.whereText}>{channel ? (thread ? 'channel · everyone in the workspace' : 'new channel · everyone in the workspace') : where ? `on ${where}` : thread ? '' : 'new conversation'}</Label>
+            ) : (
+              <span className={styles.whereText}>{channel ? 'everyone in the workspace' : where ? `on ${where}` : thread ? '' : 'new conversation'}</span>
+            )}
           </span>
         </CardFace>
         <div className={styles.actions}>
-          {writers.slice(0, 5).map(([uid, name]) => (
-            <Avatar key={uid} size="sm" name={name} color={colorOf(uid)} />
-          ))}
+          {/* Who's in it: only while the page has no room to say it beside the conversation (ThreadAside). */}
+          {writers.length > 0 && (
+            <span className={styles.faces}>
+              {writers.slice(0, 5).map(([uid, name]) => (
+                <Avatar key={uid} size="sm" name={name} color={colorOf(uid)} />
+              ))}
+            </span>
+          )}
           <ButtonGroup>
             {onShow && (
               <Button icon aria-label="show it on the canvas" title="show it on the canvas" onClick={onShow}>
@@ -442,7 +475,7 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
           onConfirm={() => (setDeleting(false), void deleteThread(wid, thread.id).then(closeThread, fail))}
         />
       )}
-      <ol ref={list} className={styles.log} onScroll={stick.onScroll}>
+      <ol ref={list} className={styles.log} onScroll={(e) => ((atFoot.current = e.currentTarget.scrollHeight - e.currentTarget.scrollTop - e.currentTarget.clientHeight < STICK_PX), stick.onScroll(e))}>
         {!thread && (
           <li className={styles.lead}>
             {draft?.on === 'channel'
@@ -463,12 +496,18 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
           const follows = before?.uid === m.uid && !newDay && m.id !== firstNew
           return (
             <Fragment key={m.id}>
-              {newDay && <li className={styles.day}><Label>{dayName(m.createdAt)}</Label></li>}
-              {m.id === firstNew && (
-                <li className={styles.newLine}>
-                  <Label>new</Label>
-                </li>
-              )}
+              {/* On the page the house's rule (a name, then its line; an older day's number leads it, magenta). */}
+              {newDay && (wide ? <li className={styles.rule}><Rule as="div" n={dayNumber(m.createdAt)} name={dayName(m.createdAt)} /></li> : <li className={styles.day}><Label>{dayName(m.createdAt)}</Label></li>)}
+              {m.id === firstNew &&
+                (wide ? (
+                  <li className={styles.rule}>
+                    <Rule as="div" className={styles.fresh} name="NEW" />
+                  </li>
+                ) : (
+                  <li className={styles.newLine}>
+                    <Label>new</Label>
+                  </li>
+                ))}
               <li className={styles.msg} data-mine={m.uid === me || undefined} data-follows={follows || undefined}>
                 {follows ? (
                   <span className={styles.gutter} aria-hidden>
@@ -577,6 +616,7 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
             multiline
             value={text}
             maxLength={MESSAGE_MAX}
+            sign={wide ? <span className={styles.sign}>&gt;</span> : undefined}
             placeholder={thread && !channel ? 'reply' : 'say something'}
             label={thread ? 'Reply' : 'First message'}
             onChange={(v) => onType(v, field.current?.selectionStart ?? v.length)}
@@ -592,6 +632,14 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
             </Button>
           </PromptField>
         </form>
+      )}
+      {/* Resolved: nothing more is said in it until it's reopened. On the page that's said where the prompt would be. */}
+      {resolved && wide && thread && (
+        <p className={styles.closed}>
+          <Label>resolved</Label>
+          <span>Off the canvas, kept here. Reopen it to say more.</span>
+          <Button onClick={() => setResolved(wid, thread.id, false).catch(fail)}>reopen</Button>
+        </p>
       )}
     </div>
   )
