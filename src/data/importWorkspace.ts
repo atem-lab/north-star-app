@@ -3,7 +3,8 @@
 // matrix or a table its planes, cards and cells, a document piece its document, a card's other planes (D-281). Anything pointing at something that isn't
 // in the file is left out (a card on a plane that didn't come over, a link to a card that didn't). Not undoable: it's a
 // new workspace; if a write fails, the half-made workspace is deleted.
-import { collection, doc, getDoc, type DocumentReference } from 'firebase/firestore'
+import { collection, doc, type DocumentReference } from 'firebase/firestore'
+import { fetchDoc } from './reads'
 import {
   cleanCanvas,
   cleanFolder,
@@ -293,7 +294,7 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
     for (let i = 0; i < docWrites.length; i += DOCUMENTS_PER_BATCH) await commit(docWrites.slice(i, i + DOCUMENTS_PER_BATCH).flat())
   } catch (err) {
     // Half a workspace is worse than none: take it away again.
-    const ws = await getDoc(doc(db(), 'workspaces', wid)).catch(() => null)
+    const ws = await fetchDoc(doc(db(), 'workspaces', wid)).catch(() => null)
     const code = (ws?.data() as Workspace | undefined)?.inviteCode
     if (code) await deleteWorkspace(wid, code, uid).catch(() => {})
     throw err

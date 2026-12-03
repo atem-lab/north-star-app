@@ -9,7 +9,8 @@
 //
 // The pieces (pieces.ts): a `documents` piece lists them (a table or a shelf of sheets, `DocumentsSetup`); a `document`
 // piece shows one (`docId`).
-import { collection, deleteField, doc, getDoc, query, updateDoc, where, writeBatch, type DocumentReference } from 'firebase/firestore'
+import { collection, deleteField, doc, query, updateDoc, where, writeBatch, type DocumentReference } from 'firebase/firestore'
+import { fetchDoc } from './reads'
 import { useEffect, useMemo, useState } from 'react'
 import { storageOf, useEmulators } from './firebase'
 import { db } from './store'
@@ -124,7 +125,7 @@ export function useDocBody(wid: string, d: WithId<Doc> | null | undefined, enabl
 // mode both load it here. Null when there is none or the rules refuse it (someone else's private document).
 export async function readDocBody(wid: string, id: string): Promise<DocBody | null> {
   try {
-    const s = await getDoc(bodyRef(wid, id))
+    const s = await fetchDoc(bodyRef(wid, id))
     return s.exists() ? (s.data() as DocBody) : null
   } catch {
     return null
@@ -367,7 +368,7 @@ export async function downloadDocument(wid: string, d: WithId<Doc>) {
     URL.revokeObjectURL(a.href)
     return
   }
-  const snap = await getDoc(bodyRef(wid, d.id))
+  const snap = await fetchDoc(bodyRef(wid, d.id))
   const b = (snap.data() as DocBody | undefined) ?? {}
   const text = d.kind === 'report' ? reportAsMarkdown(d.title, b) : (b.text ?? '')
   const blob = new Blob([text], { type: 'text/markdown' })

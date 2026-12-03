@@ -3,7 +3,8 @@
 // localStorage so nothing flashes. Not workspace content: never `tracked()` (not undoable), never exported.
 // If Firestore refuses (rules not deployed, offline, no Firebase as in the demo realm), it runs on localStorage alone
 // and says nothing. Shape and merge: src/onboarding/seenMerge.ts.
-import { deleteField, doc, onSnapshot, setDoc, type DocumentSnapshot } from 'firebase/firestore'
+import { deleteField, doc, setDoc, type DocumentSnapshot } from 'firebase/firestore'
+import { watchDoc } from './reads'
 import { firebase } from './firebase'
 import { db } from './store'
 import { cleanSeenState, mergeSeenState, type SeenState } from '../onboarding/seenMerge'
@@ -96,9 +97,8 @@ export function watchRemoteSeen(uid: string, fn: (r: RemoteSeen) => void): () =>
     if (timer) clearTimeout(timer)
     timer = null
   }
-  const unsub = onSnapshot(
+  const unsub = watchDoc(
     seenRef(uid),
-    { includeMetadataChanges: true },
     (snap) => {
       const r = readSeenSnap(snap)
       if (!r) return
@@ -112,6 +112,7 @@ export function watchRemoteSeen(uid: string, fn: (r: RemoteSeen) => void): () =>
       clear()
       fn({ status: 'unavailable' })
     },
+    { includeMetadataChanges: true },
   )
   return () => {
     clear()

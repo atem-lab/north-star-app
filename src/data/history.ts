@@ -1,6 +1,7 @@
 // Undo and redo (Q-013): every tracked write snapshots the documents it touches before and after, so undo
 // and redo just put a snapshot back. Local to this tab and workspace; last write wins against collaborators.
-import { deleteDoc, getDoc, getDocFromCache, type DocumentData, type DocumentReference } from 'firebase/firestore'
+import { deleteDoc, type DocumentData, type DocumentReference } from 'firebase/firestore'
+import { fetchDoc, fetchDocCached } from './reads'
 import { create } from 'zustand'
 import { docBytes, wholeBatches } from './batches'
 
@@ -46,10 +47,10 @@ async function read(ref: DocumentReference): Promise<DocumentData | null> {
   let data: DocumentData | null
   try {
     // Every workspace collection has a live listener, so the cache is current.
-    const snap = await getDocFromCache(ref)
+    const snap = await fetchDocCached(ref)
     data = snap.exists() ? snap.data() : null
   } catch {
-    const snap = await getDoc(ref)
+    const snap = await fetchDoc(ref)
     data = snap.exists() ? snap.data() : null
   }
   return data && isWorkspaceDoc(ref) ? { name: data.name, description: data.description ?? '' } : data

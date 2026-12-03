@@ -3,7 +3,8 @@
 // can't read Firestore. Presence (D-317) and writing together (D-374) wait here until the copy says what Firestore
 // already does; one not there in ACCESS_ASK_MS (a workspace from before the copy, a trigger still on its way) is asked
 // for once (`syncAccess`).
-import { onValue, ref, type Database } from 'firebase/database'
+import { ref, type Database } from 'firebase/database'
+import { watchValue } from './reads'
 import { ACCESS_ASK_MS, ACCESS_GIVE_UP_MS } from '../ui/foundation/feel'
 import { functionsOf } from './firebase'
 import { firebaseFunctions } from './data.parts'
@@ -29,7 +30,7 @@ function waitFor<T>(rtdb: Database, path: string, fits: (v: T | null) => boolean
   const given = setTimeout(() => !done && (stop(), fail()), ACCESS_GIVE_UP_MS)
   // A value already cached can come back before onValue returns: stop then once it has.
   let off: (() => void) | undefined
-  off = onValue(
+  off = watchValue(
     ref(rtdb, path),
     (snap) => {
       if (done || !fits(snap.val() as T | null)) return

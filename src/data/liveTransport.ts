@@ -4,18 +4,8 @@
 // (D-373's `mayWrite`) send or fold, from a copy of the roles and the document's author and sharing (access.ts): nothing
 // starts until the copy says what this tab's summary does. A document's shared text goes with it (a function, when its
 // summary is deleted). No Yjs here: bytes in, bytes out (liveText.ts holds the text).
-import {
-  onChildAdded,
-  onChildRemoved,
-  onValue,
-  push,
-  ref,
-  runTransaction,
-  serverTimestamp,
-  set,
-  update,
-  type DataSnapshot,
-} from 'firebase/database'
+import { push, ref, runTransaction, serverTimestamp, set, update, type DataSnapshot } from 'firebase/database'
+import { watchAdded, watchRemoved, watchValue } from './reads'
 import { fromBase64, toBase64 } from '../model/base64'
 import { LIVE_DROP_BATCH } from '../model/limits'
 import { whenDocMirrored, type DocAccess } from './access'
@@ -59,7 +49,7 @@ export function rtdbLive(wid: string, id: string, uid: string, doc: DocAccess): 
 
   return {
     listenState(on, onError) {
-      return once(() => onValue(stateRef, (snap) => on(asState(snap.val() as Stored | null)), onError), onError)
+      return once(() => watchValue(stateRef, (snap) => on(asState(snap.val() as Stored | null)), onError), onError)
     },
     listen(on, onError) {
       return once(() => {
@@ -68,7 +58,7 @@ export function rtdbLive(wid: string, id: string, uid: string, doc: DocAccess): 
         let bytes = 0
         // Those there now come one by one before the first value: gathered and given at once, then each as it comes.
         let first: LivePacket[] | null = []
-        const offAdded = onChildAdded(
+        const offAdded = watchAdded(
           editsRef,
           (snap) => {
             const p = packetOf(snap)
@@ -80,12 +70,16 @@ export function rtdbLive(wid: string, id: string, uid: string, doc: DocAccess): 
           },
           onError,
         )
-        const offRemoved = onChildRemoved(editsRef, (snap) => {
-          if (!snap.key) return
-          bytes -= sizes.get(snap.key) ?? 0
-          sizes.delete(snap.key)
-        })
-        const offFirst = onValue(
+        const offRemoved = watchRemoved(
+          editsRef,
+          (snap) => {
+            if (!snap.key) return
+            bytes -= sizes.get(snap.key) ?? 0
+            sizes.delete(snap.key)
+          },
+          onError,
+        )
+        const offFirst = watchValue(
           editsRef,
           () => {
             const now = first ?? []
@@ -93,7 +87,7 @@ export function rtdbLive(wid: string, id: string, uid: string, doc: DocAccess): 
             on(now, { count: sizes.size, bytes })
           },
           onError,
-          { onlyOnce: true },
+          true,
         )
         return () => {
           offAdded()

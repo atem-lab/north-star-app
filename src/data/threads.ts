@@ -4,7 +4,8 @@
 // says who wrote last. Mentions (D-166) are member ids on the message and, gathered, on the thread. What you've read is
 // `threadReads/{your uid}`: each thread's `lastAt` when you last had it open.
 import { useCallback, useSyncExternalStore } from 'react'
-import { arrayUnion, collection, doc, getDoc, getDocs, increment, limit, onSnapshot, orderBy, query, setDoc, updateDoc, writeBatch, deleteField } from 'firebase/firestore'
+import { arrayUnion, collection, doc, increment, limit, orderBy, query, setDoc, updateDoc, writeBatch, deleteField } from 'firebase/firestore'
+import { fetchDoc, fetchDocs, watchDoc } from './reads'
 import { firebase } from './firebase'
 import { db } from './store'
 import { useQuery, type Live, type WithId } from './hooks'
@@ -46,7 +47,7 @@ function listenReads(path: string, on: () => void): () => void {
   if (!s) {
     const made: Shared = { live: READS_LOADING, subs: new Set(), off: () => {} }
     const tell = (live: Live<WithId<ThreadReads> | null>) => ((made.live = live), made.subs.forEach((f) => f()))
-    made.off = onSnapshot(
+    made.off = watchDoc(
       doc(db(), path),
       (snap) => tell({ data: snap.exists() ? { ...(snap.data() as ThreadReads), id: snap.id } : null, isLoading: false, error: null }),
       (error) => tell({ data: null, isLoading: false, error }),
@@ -136,7 +137,7 @@ export async function reply(wid: string, tid: string, text: string, mentions: st
 export async function editMessage(wid: string, tid: string, mid: string, text: string, mentions: string[] = []) {
   const ids = cap(mentions)
   const body = text.slice(0, MESSAGE_MAX)
-  const [t, m] = await Promise.all([getDoc(doc(threadsOf(wid), tid)), getDoc(doc(messagesOf(wid, tid), mid))])
+  const [t, m] = await Promise.all([fetchDoc(doc(threadsOf(wid), tid)), fetchDoc(doc(messagesOf(wid, tid), mid))])
   const thread = t.data() as Thread | undefined
   const msg = m.data() as ThreadMessage | undefined
   const batch = writeBatch(db())
@@ -153,7 +154,7 @@ export async function editMessage(wid: string, tid: string, mid: string, text: s
 // everyone in the threads panel.
 export async function deleteMessage(wid: string, tid: string, mid: string, wasLast: boolean) {
   if (wasLast) return deleteThread(wid, tid)
-  const newest = await getDocs(query(messagesOf(wid, tid), orderBy('createdAt', 'desc'), limit(2)))
+  const newest = await fetchDocs(query(messagesOf(wid, tid), orderBy('createdAt', 'desc'), limit(2)))
   const before = newest.docs.find((d) => d.id !== mid)
   const prev = before?.data() as ThreadMessage | undefined
   const batch = writeBatch(db())
@@ -188,7 +189,7 @@ const DELETE_BATCH = 450
 export async function deleteThread(wid: string, tid: string) {
   let first = true
   for (;;) {
-    const msgs = await getDocs(query(messagesOf(wid, tid), limit(first ? DELETE_BATCH - 1 : DELETE_BATCH)))
+    const msgs = await fetchDocs(query(messagesOf(wid, tid), limit(first ? DELETE_BATCH - 1 : DELETE_BATCH)))
     if (!first && msgs.empty) return
     const batch = writeBatch(db())
     for (const d of msgs.docs) batch.delete(d.ref)
@@ -210,7 +211,7 @@ export async function markTasksSeen(wid: string, at = Date.now()) {
     await updateDoc(ref, { tasks: at, updatedAt: Date.now() })
   } catch (e) {
     // Not there yet, the rules refuse the update (permission-denied, not not-found: a new doc wants `seen`): look first.
-    if ((await getDoc(ref)).exists()) throw e
+    if ((await fetchDoc(ref)).exists()) throw e
     await setDoc(ref, { seen: {}, tasks: at, updatedAt: Date.now() }, { merge: true })
   }
 }

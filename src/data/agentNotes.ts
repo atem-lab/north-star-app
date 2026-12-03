@@ -5,7 +5,8 @@
 //
 // People edit it in the agent's column (saveNotes: the same op the agent proposes, update_notes, through runUi: one
 // undo step, as the person); the agent proposes changes through its preview (src/agent/changeset.ts).
-import { doc, onSnapshot } from 'firebase/firestore'
+import { doc } from 'firebase/firestore'
+import { watchDoc } from './reads'
 import { firebase, isDemo } from './firebase'
 import { db } from './store'
 import { runUi } from '../ops/firestore'
@@ -17,7 +18,7 @@ export { NOTES_ID } from '../model/notes'
 // The notes' text, live: `cb(text)` on every change (null while it isn't loaded or there are none). Returns the stop.
 export function watchNotes(wid: string, cb: (text: string | null) => void): () => void {
   if (!firebase || isDemo) return () => {}
-  return onSnapshot(
+  return watchDoc(
     doc(db(), 'workspaces', wid, 'documents', NOTES_ID, 'content', 'body'),
     (snap) => cb(snap.exists() ? String((snap.data() as { text?: unknown }).text ?? '') : null),
     () => cb(null),

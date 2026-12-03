@@ -234,6 +234,19 @@ moment later; a table sorted by a cell's value may change its order. The foot's 
 pieces themselves should say it (`Soft` in their cells): a design step in the views, to look at with the user.
 `?holdRest` on a workspace's address in dev shows that moment for as long as wanted.
 
+**Step 3, the rest: no read written by hand is left (2026-12-03).** `src/data/reads.ts` is the home of a read
+outside the React hooks: `fetchDoc`, `fetchDocs` and `fetchDocCached` for one time, `watchDoc` and `watchQuery` for a
+live one, `watchValue`, `watchAdded` and `watchRemoved` for the Realtime Database. Each is written to the loads
+list, and a live one must be given what a failure does. All 57 reads by hand in 18 files moved onto it; check:kit's
+`rawRead` and `laterCode` baselines are at 0, so a new one anywhere is refused at once. The measure now sees what it
+never did (a workspace opens 28 listeners, not 23: the changes, the members, who read what, the onboarding's seen
+state, the Realtime Database's copy of who may read) and counts one-time reads; its first opening of a workspace is
+not counted (the only one that writes the person into it), so the counts are the same on every run.
+Six listeners still say nothing when they fail (`quiet` in reads.ts, each named where it is used): the
+connection's own state in presence, and an agent's run on the server, whose failure would look like a run going on.
+Not shared yet: `usePaged` (the members, in six places) and these listeners outside the hooks, each of which has
+one caller.
+
 ## 7. Open, to look at with the user (noted 2026-12-03: "sonra bakarız")
 
 Things seen on the way that are a choice of look or of words, left as they are:

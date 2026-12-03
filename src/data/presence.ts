@@ -1,7 +1,8 @@
 // Presence and live cursors (Phase 3, D-016, D-065): ephemeral state in RTDB at presence/{wid}/{uid}.
 // Each tab writes its whole node (small), so if another tab of the same user disconnects and removes it,
 // the next write puts it back. onDisconnect() removes it when the tab goes away.
-import { onDisconnect, onValue, ref, remove, serverTimestamp, set, type Database, type DatabaseReference } from 'firebase/database'
+import { onDisconnect, ref, remove, serverTimestamp, set, type Database, type DatabaseReference } from 'firebase/database'
+import { quiet, watchValue } from './reads'
 import { useEffect } from 'react'
 import { create } from 'zustand'
 import { accents } from '../styles/tokens'
@@ -341,16 +342,20 @@ export function usePresenceSession(wid: string, user: AuthUser | null, view: Pre
 
     function goLive(rtdb: Database, uid: string, lost: () => void) {
       // Whenever the connection (re)opens: re-arm the clean-up and write ourselves back.
-      const offConnected = onValue(ref(rtdb, '.info/connected'), (snap) => {
-        if (snap.val() !== true) return
-        onDisconnect(node)
-          .remove()
-          .then(flush)
-          .catch(() => {})
-      })
+      const offConnected = watchValue(
+        ref(rtdb, '.info/connected'),
+        (snap) => {
+          if (snap.val() !== true) return
+          onDisconnect(node)
+            .remove()
+            .then(flush)
+            .catch(() => {})
+        },
+        quiet,
+      )
 
       let offset = 0
-      const offOffset = onValue(ref(rtdb, '.info/serverTimeOffset'), (snap) => (offset = snap.val() ?? 0))
+      const offOffset = watchValue(ref(rtdb, '.info/serverTimeOffset'), (snap) => (offset = snap.val() ?? 0), quiet)
       let all: Record<string, Presence> = {}
       // The peer list as last published, cursors as there-or-not: a cursor that only moved doesn't publish again.
       let shape = ''
@@ -389,7 +394,7 @@ export function usePresenceSession(wid: string, user: AuthUser | null, view: Pre
           following: following && here.some((p) => p.uid === following) ? following : null,
         })
       }
-      const offPeers = onValue(
+      const offPeers = watchValue(
         ref(rtdb, `presence/${wid}`),
         (snap) => {
           all = (snap.val() as Record<string, Presence> | null) ?? {}

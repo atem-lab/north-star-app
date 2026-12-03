@@ -1,18 +1,5 @@
-import {
-  arrayRemove,
-  arrayUnion,
-  collection,
-  deleteDoc,
-  deleteField,
-  doc,
-  getDoc,
-  getDocs,
-  query,
-  setDoc,
-  updateDoc,
-  where,
-  writeBatch,
-} from 'firebase/firestore'
+import { arrayRemove, arrayUnion, collection, deleteDoc, deleteField, doc, query, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore'
+import { fetchDoc, fetchDocs } from './reads'
 import { useMemo } from 'react'
 import { firebase, isDemo } from './firebase'
 import { db } from './store'
@@ -101,12 +88,12 @@ const requestId = (wid: string, uid: string) => `${wid}_${uid}`
 export async function requestToJoin(rawCode: string, user: AuthUser): Promise<JoinResult> {
   const code = normalizeInviteCode(rawCode)
   if (!code) throw new JoinError('Enter an invite code.')
-  const snap = await getDoc(doc(db(), 'inviteCodes', code))
+  const snap = await fetchDoc(doc(db(), 'inviteCodes', code))
   if (!snap.exists()) throw new JoinError('That invite code does not exist.')
   const { workspaceId } = snap.data() as InviteCode
 
   // Only members (and invitees) can read the workspace: if this works and you're in it, just go there.
-  const ws = await getDoc(doc(db(), 'workspaces', workspaceId)).catch(() => null)
+  const ws = await fetchDoc(doc(db(), 'workspaces', workspaceId)).catch(() => null)
   if (ws?.exists() && (ws.data() as Workspace).memberIds.includes(user.id)) return { status: 'member', workspaceId }
 
   const request: JoinRequest = {
@@ -122,7 +109,7 @@ export async function requestToJoin(rawCode: string, user: AuthUser): Promise<Jo
     await setDoc(ref, request)
   } catch (e) {
     // A pending request can't be overwritten; that's fine, it's still waiting.
-    const mine = await getDoc(ref).catch(() => null)
+    const mine = await fetchDoc(ref).catch(() => null)
     if (mine?.exists()) throw new JoinError('You already asked to join. The owner has not answered yet.')
     throw new JoinError('This invite code is no longer valid.', { cause: e })
   }
@@ -174,7 +161,7 @@ const memberEntry = (name: string, email?: string | null, photo?: string | null)
 // Your own entry in the people list, written when you open the workspace if it's missing or your name changed.
 export async function ensureMemberEntry(wid: string, user: AuthUser) {
   const ref = memberRef(wid, user.id)
-  const snap = await getDoc(ref)
+  const snap = await fetchDoc(ref)
   const now = memberEntry(user.name ?? '', user.email, user.photoURL)
   const was = snap.data() as Member | undefined
   if (was && was.name === now.name && (was.email ?? null) === (now.email ?? null) && (was.photo ?? null) === (now.photo ?? null)) return
@@ -237,7 +224,7 @@ const inviteOf = (w: WithId<Workspace>, email: string, by: string): Invite => ({
   invitedBy: by,
   at: Date.now(),
 })
-const invitesOf = (wid: string) => getDocs(query(collection(db(), 'invites'), where('workspaceId', '==', wid)))
+const invitesOf = (wid: string) => fetchDocs(query(collection(db(), 'invites'), where('workspaceId', '==', wid)))
 
 // Owner only: the address on the workspace and its invite, in one batch.
 export function inviteEmail(w: WithId<Workspace>, email: string) {
@@ -329,22 +316,22 @@ const BODIES_PER_BATCH = 6
 export async function deleteWorkspace(wid: string, inviteCode: string, uid: string) {
   const reports = await Promise.all([
     // Documents (D-232) the same way: shared and yours; a body before its summary.
-    getDocs(query(collection(db(), 'workspaces', wid, 'documents'), where('shared', '==', true))),
-    getDocs(query(collection(db(), 'workspaces', wid, 'documents'), where('uid', '==', uid))),
+    fetchDocs(query(collection(db(), 'workspaces', wid, 'documents'), where('shared', '==', true))),
+    fetchDocs(query(collection(db(), 'workspaces', wid, 'documents'), where('uid', '==', uid))),
     // The agent's saved chats (S16) the same way: shared and yours, a body before its summary. Others' private chats
     // are left for the cleanup, like private documents.
-    getDocs(query(collection(db(), 'workspaces', wid, 'agentChats'), where('shared', '==', true))),
-    getDocs(query(collection(db(), 'workspaces', wid, 'agentChats'), where('uid', '==', uid))),
+    fetchDocs(query(collection(db(), 'workspaces', wid, 'agentChats'), where('shared', '==', true))),
+    fetchDocs(query(collection(db(), 'workspaces', wid, 'agentChats'), where('uid', '==', uid))),
   ])
   const snaps = await Promise.all([
-    ...WORKSPACE_COLLECTIONS.map((c) => getDocs(collection(db(), 'workspaces', wid, c))),
-    getDocs(query(collection(db(), 'joinRequests'), where('workspaceId', '==', wid))),
+    ...WORKSPACE_COLLECTIONS.map((c) => fetchDocs(collection(db(), 'workspaces', wid, c))),
+    fetchDocs(query(collection(db(), 'joinRequests'), where('workspaceId', '==', wid))),
     // Its invites (D-323); their rules read the workspace, so they go before it.
     invitesOf(wid),
     // The change log (S16): owners may clear it. The page's picture (D-338) too.
-    getDocs(collection(db(), 'workspaces', wid, 'changes')),
-    getDocs(collection(db(), 'workspaces', wid, 'summary')),
-    getDocs(collection(db(), 'workspaces', wid, 'members')),
+    fetchDocs(collection(db(), 'workspaces', wid, 'changes')),
+    fetchDocs(collection(db(), 'workspaces', wid, 'summary')),
+    fetchDocs(collection(db(), 'workspaces', wid, 'members')),
   ])
   // Once each: your own shared documents and chats come back from both queries. A body goes before its summary, which
   // its rule reads.
@@ -353,11 +340,11 @@ export async function deleteWorkspace(wid: string, inviteCode: string, uid: stri
   for (const batch of inBatches(reportRefs, (b, ref) => b.delete(doc(ref, 'content', 'body')).delete(ref), BODIES_PER_BATCH)) await batch.commit()
   // Comment threads (D-159): each with all its messages (threads.ts: an owner may take others' messages only once
   // their thread is gone, D-166); then everyone's read marks.
-  const threads = await getDocs(collection(db(), 'workspaces', wid, 'threads'))
+  const threads = await fetchDocs(collection(db(), 'workspaces', wid, 'threads'))
   for (const t of threads.docs) await deleteThread(wid, t.id)
   // Read marks can't be listed (each person reads only their own), so they go by id: everyone in the workspace and in
   // its people list (the last of `snaps`). Deleting one that isn't there is fine.
-  const ws = await getDoc(doc(db(), 'workspaces', wid))
+  const ws = await fetchDoc(doc(db(), 'workspaces', wid))
   const readers = new Set([uid, ...((ws.data() as Workspace | undefined)?.memberIds ?? []), ...snaps[snaps.length - 1].docs.map((d) => d.id)])
   const reads = [...readers].map((u) => doc(db(), 'workspaces', wid, 'threadReads', u))
   const refs = [...reads, ...snaps.flatMap((s) => s.docs.map((d) => d.ref))]

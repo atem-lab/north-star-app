@@ -1,6 +1,7 @@
 // Export (D-080, D-246): every content collection read once, whole, when asked, and the documents you may see with their
 // content.
-import { collection, getDoc, getDocs, query, where } from 'firebase/firestore'
+import { collection, query, where } from 'firebase/firestore'
+import { fetchDoc, fetchDocs } from './reads'
 import { BUNDLE_COLLECTIONS, makeBundle, type Bundle, type BundleCollection, type BundleDocument, type Raw } from '../io/bundle'
 import { bodyRef, filesAvailable, readFile, type DocBody } from './documents'
 import { db } from './store'
@@ -9,20 +10,20 @@ import { db } from './store'
 // couldn't be read. With it, a file travels in the .zip under files/<id>/ with its thumbnail (D-425).
 export async function exportWorkspace(wid: string, uid: string, workspace: { name: string; description?: string }): Promise<{ bundle: Bundle; leftOut: number }> {
   const col = (name: string) => collection(db(), 'workspaces', wid, name)
-  const snaps = await Promise.all(BUNDLE_COLLECTIONS.map((c) => getDocs(col(c))))
+  const snaps = await Promise.all(BUNDLE_COLLECTIONS.map((c) => fetchDocs(col(c))))
   const data = Object.fromEntries(
     BUNDLE_COLLECTIONS.map((c, i) => [c, snaps[i].docs.map((d) => ({ ...d.data(), id: d.id }) as Raw)]),
   ) as Record<BundleCollection, Raw[]>
 
   // The shared ones and your own: the two queries the rules can prove (documents.ts).
-  const [shared, mine] = await Promise.all([getDocs(query(col('documents'), where('shared', '==', true))), getDocs(query(col('documents'), where('uid', '==', uid)))])
+  const [shared, mine] = await Promise.all([fetchDocs(query(col('documents'), where('shared', '==', true))), fetchDocs(query(col('documents'), where('uid', '==', uid)))])
   const summaries = new Map([...shared.docs, ...mine.docs].map((d) => [d.id, { ...d.data(), id: d.id } as Raw]))
   const textual = [...summaries.values()].filter((d) => d.kind === 'markdown' || d.kind === 'report')
   const documents: BundleDocument[] = await Promise.all(
     textual.map(async (d) => {
       // Who added it stays here; the name they had is kept to show.
       const { uid: _uid, path: _path, thumbPath: _thumb, ...rest } = d
-      const body = (await getDoc(bodyRef(wid, d.id))).data() as DocBody | undefined
+      const body = (await fetchDoc(bodyRef(wid, d.id))).data() as DocBody | undefined
       return { ...rest, body: body ?? {} }
     }),
   )

@@ -7,62 +7,14 @@
     "rafLoop": 2,
     "windowKeys": 1
   },
-  "src/data/access.ts": {
-    "rawRead": 1
-  },
-  "src/data/agentChats.ts": {
-    "rawRead": 3
-  },
-  "src/data/agentNotes.ts": {
-    "rawRead": 1
-  },
-  "src/data/agentServer.ts": {
-    "rawRead": 5
-  },
-  "src/data/changeLog.ts": {
-    "rawRead": 2
-  },
   "src/data/documents.ts": {
-    "rawCut": 1,
-    "rawRead": 2
-  },
-  "src/data/exportWorkspace.ts": {
-    "rawRead": 4
-  },
-  "src/data/flowSeed.ts": {
-    "rawRead": 1
+    "rawCut": 1
   },
   "src/data/glance.ts": {
-    "rawCut": 1,
-    "rawRead": 2
-  },
-  "src/data/glanceWriters.ts": {
-    "rawRead": 2
-  },
-  "src/data/history.ts": {
-    "rawRead": 2
-  },
-  "src/data/importWorkspace.ts": {
-    "rawRead": 1
-  },
-  "src/data/liveTransport.ts": {
-    "rawRead": 4
-  },
-  "src/data/onboarding.ts": {
-    "rawRead": 1
+    "rawCut": 1
   },
   "src/data/presence.ts": {
-    "rawCut": 3,
-    "rawRead": 3
-  },
-  "src/data/threads.ts": {
-    "rawRead": 6
-  },
-  "src/data/workspaceKey.ts": {
-    "rawRead": 1
-  },
-  "src/data/workspaces.ts": {
-    "rawRead": 16
+    "rawCut": 3
   },
   "src/demo/Stage.tsx": {
     "portal": 1

@@ -4,8 +4,9 @@
 // glanceWriters.ts' (they read the workspace's data, so they come with its code, D-451).
 //
 // The gallery (no Firebase) reads `setDemoGlance`'s made-up values instead; the app never sets them.
-import { collection, doc, documentId, limit, onSnapshot, orderBy, query, where } from 'firebase/firestore'
-import { onValue, ref } from 'firebase/database'
+import { collection, doc, documentId, limit, orderBy, query, where } from 'firebase/firestore'
+import { watchDoc, watchValue } from './reads'
+import { ref } from 'firebase/database'
 import { useEffect, useState } from 'react'
 import { firebase, isDemo } from './firebase'
 import { db, realtime } from './store'
@@ -33,7 +34,7 @@ export function useVisits(wids: readonly string[], uid: string): Live<Record<str
     const got: Record<string, Visit> = {}
     let left = new Set(wids)
     const offs = wids.map((w) =>
-      onSnapshot(
+      watchDoc(
         doc(db(), 'workspaces', w, 'threadReads', uid),
         (snap) => {
           const d = snap.data() as ThreadReads | undefined
@@ -122,7 +123,7 @@ export function useHereNow(wid: string, memberIds: readonly string[], uid: strin
     const rtdb = realtime
     if (!rtdb) return
     const members = new Set(key.split(' '))
-    return onValue(
+    return watchValue(
       ref(rtdb, `presence/${wid}`),
       (snap) => {
         const all = (snap.val() as Record<string, Presence & { away?: boolean }> | null) ?? {}

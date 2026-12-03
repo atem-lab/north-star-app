@@ -3,7 +3,8 @@
 // signed in as a test person, on a workspace made for it by the app's own import (importWorkspace: the .zip's bundle,
 // cleaned and checked as a person's file is), with every lesson seen so none covers the screen. Reached only through
 // `window.__flow`, set by main.tsx in dev on the emulators; never in a build.
-import { collection, doc, getDocs, setDoc } from 'firebase/firestore'
+import { collection, doc, setDoc } from 'firebase/firestore'
+import { fetchDocs } from './reads'
 import { BUNDLE_COLLECTIONS, BUNDLE_FORMAT, BUNDLE_VERSION, type Bundle } from '../io/bundle'
 import { LESSONS } from '../onboarding/lessons'
 import { RELEASES } from '../onboarding/releases'
@@ -44,7 +45,7 @@ export async function seed(s: Seed) {
   const bundle = { format: BUNDLE_FORMAT, version: BUNDLE_VERSION, exportedAt: new Date().toISOString(), workspace: { name: s.name ?? 'Flow' }, documents: [] } as unknown as Bundle
   for (const c of BUNDLE_COLLECTIONS) (bundle as unknown as Record<string, unknown>)[c] = s[c] ?? []
   const { workspaceId: wid, skipped } = await importWorkspace(bundle, uid, s.name ?? 'Flow')
-  const col = (c: string) => getDocs(collection(db(), 'workspaces', wid, c))
+  const col = (c: string) => fetchDocs(collection(db(), 'workspaces', wid, c))
   const pieces = Object.fromEntries((await col('pieces')).docs.map((d) => [String(d.data().name ?? d.id), d.id]))
   const cards: Record<string, string> = {}
   for (const t of ALL_TYPES) for (const d of (await col(CARD_COLLECTION[t])).docs) cards[String(d.data().title ?? d.data().name ?? d.id)] = d.id

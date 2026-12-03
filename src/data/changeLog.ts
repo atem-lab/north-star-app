@@ -12,7 +12,8 @@
 // rules refuse it), and when turned off (`setChangeLogOn(false)`, kept in this browser).
 //
 // READ by the agent: the newest entries, live, with the people's names for whats_new (agentStore's snapshot).
-import { addDoc, collection, limit, onSnapshot, orderBy, query } from 'firebase/firestore'
+import { addDoc, collection, limit, orderBy, query } from 'firebase/firestore'
+import { watchQuery } from './reads'
 import { firebase, isDemo } from './firebase'
 import { db } from './store'
 import { onTracked, useHistory, type TrackedMeta } from './history'
@@ -90,8 +91,9 @@ export function startChangeLog() {
 // The newest entries, live (newest first); `cb([])` when it can't be read.
 export function watchChanges(wid: string, cb: (list: ChangeEntry[]) => void, max = CHANGES_READ): () => void {
   if (!firebase || isDemo) return () => {}
-  return onSnapshot(
+  return watchQuery(
     query(collection(db(), 'workspaces', wid, 'changes'), orderBy('at', 'desc'), limit(max)),
+    `${wid}/changes/newest`,
     (snap) => cb(snap.docs.flatMap((d) => fromChangeDoc(d.id, d.data()) ?? [])),
     () => cb([]),
   )
@@ -100,8 +102,9 @@ export function watchChanges(wid: string, cb: (list: ChangeEntry[]) => void, max
 // The people's names (members/{uid}) for whats_new, live; the first 200 by name.
 export function watchMembers(wid: string, cb: (list: { uid: string; name: string; email?: string }[]) => void): () => void {
   if (!firebase || isDemo) return () => {}
-  return onSnapshot(
+  return watchQuery(
     query(collection(db(), 'workspaces', wid, 'members'), orderBy('name'), limit(MEMBERS_READ)),
+    `${wid}/members/by name`,
     (snap) => cb(snap.docs.map((d) => ({ uid: d.id, name: String(d.data().name ?? ''), ...(d.data().email ? { email: String(d.data().email) } : {}) }))),
     () => cb([]),
   )

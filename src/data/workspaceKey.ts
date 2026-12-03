@@ -3,7 +3,8 @@
 // (`aiSecrets/`), and never comes back to a browser (CLAUDE.md's hard rule): what the workspace shows is `ai/config`
 // (whether there's one, `sk-…abcd`, who may use it, which models). A call goes through the `ai` function, which checks
 // all of it again and logs what each call used (`aiUsage`, workspace-key entries the owners read).
-import { collection, doc, getDoc, query, where } from 'firebase/firestore'
+import { collection, doc, query, where } from 'firebase/firestore'
+import { fetchDoc } from './reads'
 import { KEY_ALLOWED_MAX, KEY_MODELS_MAX } from '../model/limits'
 import type { Role } from './model'
 import { callFunction, firebase, functionUrl } from './firebase'
@@ -74,7 +75,7 @@ function workspaceRoute(wid: string): WorkspaceRoute | null {
 // use it, else null (the chat then asks for a key as before).
 export async function workspaceKeyFor(wid: string, uid: string | undefined, role: Role | null | undefined): Promise<WorkspaceRoute | null> {
   try {
-    const config = (await getDoc(configRef(wid))).data() as AiConfig | undefined
+    const config = (await fetchDoc(configRef(wid))).data() as AiConfig | undefined
     return mayUseWorkspaceKey(config, uid, role) ? workspaceRoute(wid) : null
   } catch {
     return null

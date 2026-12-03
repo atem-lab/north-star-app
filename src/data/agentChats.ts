@@ -6,7 +6,8 @@
 //
 // Not content: no undo step, no change log (chats are nobody's work on the canvas). Never the key, never a tool's raw
 // result: what's saved is what src/agent/chats.ts' chatDocs gives.
-import { collection, doc, getDoc, getDocs, limit, orderBy, query, updateDoc, where, writeBatch, type QueryConstraint } from 'firebase/firestore'
+import { collection, doc, limit, orderBy, query, updateDoc, where, writeBatch, type QueryConstraint } from 'firebase/firestore'
+import { fetchDoc, fetchDocs } from './reads'
 import { firebase, isDemo } from './firebase'
 import { db } from './store'
 import { chatTitle, FIRST_PAGE, pageChats, type ChatBody, type ChatCursor, type ChatSummary } from '../agent/chats'
@@ -36,7 +37,7 @@ export async function listChats(wid: string, uid: string, o: { size?: number; cu
   if (!chatsAvailable()) return { items: [], cursor: { mineMore: false, sharedMore: false } }
   const fetchBy = (field: 'uid' | 'shared', value: string | boolean) => async (before: number | undefined, size: number) => {
     const page: QueryConstraint[] = [where(field, '==', value), orderBy('updatedAt', 'desc'), ...(before !== undefined ? [where('updatedAt', '<', before)] : []), limit(size)]
-    return (await getDocs(query(chatsOf(wid), ...page))).docs.map((d) => ({ ...(d.data() as ChatSummary), id: d.id }))
+    return (await fetchDocs(query(chatsOf(wid), ...page))).docs.map((d) => ({ ...(d.data() as ChatSummary), id: d.id }))
   }
   return pageChats(fetchBy('uid', uid), fetchBy('shared', true), o.cursor ?? FIRST_PAGE, o.size ?? 20)
 }
@@ -45,9 +46,9 @@ export async function listChats(wid: string, uid: string, o: { size?: number; cu
 export async function openChat(wid: string, id: string): Promise<{ summary: ChatSummary; body: ChatBody } | null> {
   if (!chatsAvailable()) return null
   try {
-    const s = await getDoc(chatRef(wid, id))
+    const s = await fetchDoc(chatRef(wid, id))
     if (!s.exists()) return null
-    const b = await getDoc(bodyRef(wid, id))
+    const b = await fetchDoc(bodyRef(wid, id))
     return { summary: s.data() as ChatSummary, body: (b.data() as ChatBody | undefined) ?? { turns: [], ids: { v: 1, next: {}, ids: {} } } }
   } catch {
     return null

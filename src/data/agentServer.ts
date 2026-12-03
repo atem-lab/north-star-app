@@ -4,8 +4,9 @@
 // moves go up (`agentCtl/{uid}/{run}`); what the person did with a preview goes back (`tellAgent`); the chat's pending
 // changes come for the preview (`agentChanges`). A person's own key kept in their account (`setOwnKey`) is never sent
 // back; what they keep there is `users/{uid}/private/aiKeys` (`sk-…abcd`).
-import { doc, onSnapshot } from 'firebase/firestore'
-import { child, onChildAdded, onDisconnect, onValue, push, ref, remove, serverTimestamp, set } from 'firebase/database'
+import { doc } from 'firebase/firestore'
+import { quiet, watchAdded, watchDoc, watchValue } from './reads'
+import { child, onDisconnect, push, ref, remove, serverTimestamp, set } from 'firebase/database'
 import type { Changeset } from '../agent/changeset'
 import type { Job } from '../agent/job'
 import type { IdsState } from '../agent/read'
@@ -85,21 +86,22 @@ export function watchRun(uid: string, run: string, on: { event: (e: RunEvent) =>
   void onDisconnect(here).remove().catch(() => {})
   let ended = false
   const offs = [
-    onChildAdded(child(live, 'ev'), (s) => {
+    // A failure of these says nothing yet (as before D-458): the run then looks as if it went on.
+    watchAdded(child(live, 'ev'), (s) => {
       const e = parse<RunEvent>(s.val())
       if (e) on.event(e)
-    }),
-    onChildAdded(child(live, 'moves'), (s) => {
+    }, quiet),
+    watchAdded(child(live, 'moves'), (s) => {
       const m = parse<Omit<Move, 'id'>>(s.val())
       if (m && s.key) on.move({ ...m, id: s.key })
-    }),
-    onValue(child(live, 'end'), (s) => {
+    }, quiet),
+    watchValue(child(live, 'end'), (s) => {
       const e = parse<RunEnd>(s.val())
       if (e && !ended) {
         ended = true
         on.end(e)
       }
-    }),
+    }, quiet),
   ]
   return () => {
     offs.forEach((off) => off())
@@ -120,7 +122,7 @@ export const answerMove = (uid: string, run: string, move: string, said: true | 
 export type ChatOnServer = { running: string | null; last: string | null; waiting: boolean; turn: number }
 export function watchChatOnServer(wid: string, chatId: string, cb: (t: ChatOnServer | null) => void): () => void {
   if (!firebase) return () => {}
-  return onSnapshot(
+  return watchDoc(
     doc(db(), 'agentThreads', `${wid}_${chatId}`),
     (s) => cb(s.exists() ? (s.data() as ChatOnServer) : null),
     () => cb(null),
@@ -131,7 +133,7 @@ export function watchChatOnServer(wid: string, chatId: string, cb: (t: ChatOnSer
 export type AccountKeys = { openai?: { hint: string; at: number }; anthropic?: { hint: string; at: number } }
 export function watchAccountKeys(uid: string, cb: (k: AccountKeys) => void): () => void {
   if (!firebase) return () => {}
-  return onSnapshot(
+  return watchDoc(
     doc(db(), 'users', uid, 'private', 'aiKeys'),
     (s) => cb((s.data() as AccountKeys | undefined) ?? {}),
     () => cb({}),

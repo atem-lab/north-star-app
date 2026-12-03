@@ -114,6 +114,7 @@ function sum(raw, names) {
     waitedSources: waited.length,
     docs: sources.reduce((n, s) => n + (s.docs ?? 0), 0),
     waitedDocs: waited.reduce((n, s) => n + (s.docs ?? 0), 0),
+    reads: raw.loads.filter((l) => l.kind === 'read').length,
     fromCache: sources.filter((s) => s.cache).length,
     failed: sources.filter((s) => s.failed).length,
     ready: Math.round(letGo),
@@ -200,6 +201,9 @@ try {
   report = []
   for (const m of MOMENTS) {
     process.stdout.write(`${WHO}: ${m.name} `)
+    // A first opening that isn't counted: it is the only one that writes the person into the workspace (their name in
+    // the people list, when they were last here), so its counts are not those of every opening after.
+    if (m.user) await moment({ launch, url: server.url, path: m.path, user: m.user, names })
     const runs = []
     for (let i = 0; i < RUNS; i++) (runs.push(await moment({ launch, url: server.url, path: m.path, user: m.user, names })), process.stdout.write('.'))
     const slow = await moment({ launch, url: server.url, path: m.path, user: m.user, names, slow: true })
@@ -211,7 +215,7 @@ try {
 }
 
 // ---- The report.
-const COUNTS = ['codeKb', 'sources', 'waitedSources', 'docs', 'waitedDocs']
+const COUNTS = ['codeKb', 'sources', 'waitedSources', 'docs', 'waitedDocs', 'reads']
 const rows = report.map(({ name, runs, slow }) => {
   const cold = runs.map((r) => r.cold)
   const same = (k) => cold.every((c) => c[k] === cold[0][k])
@@ -239,7 +243,7 @@ for (const r of rows)
   )
 console.log(`\ncounts: the cold opening, the same in all ${RUNS} runs (~: they differed, see below). times: the middle of ${RUNS} runs on this machine with the emulators beside it; slow: one run on a slow phone connection.`)
 for (const r of rows) {
-  console.log(`\n${r.name}: the curtain was held by ${r.holds || 'nothing'}; opened again, ${r.warm.fromCache} of ${r.warm.sources} listeners were first answered by the cache`)
+  console.log(`\n${r.name}: the curtain was held by ${r.holds || 'nothing'}; opened again, ${r.warm.fromCache} of ${r.warm.sources} listeners were first answered by the cache; ${r.counts.reads ?? '~'} one-time reads`)
   for (const [k, v] of Object.entries(r.spread)) console.log(`  ${k} differed between runs: ${v.join(', ')}`)
   if (r.failed) console.log(`  ${r.failed} listeners failed`)
   for (const e of r.said) console.log(`  an error on the page: ${e}`)
@@ -250,7 +254,7 @@ if (jsonAt) (writeFileSync(jsonAt, JSON.stringify(rows, null, 1)), console.log(`
 
 // ---- The baseline: counts only, and only those that were the same in every run.
 // Not the code's size: check:bundle holds that, for every moment and part, from the build itself.
-const HELD = ['sources', 'docs', 'waitedDocs']
+const HELD = ['sources', 'docs', 'waitedDocs', 'reads']
 const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null
 const now = Object.fromEntries(rows.map((r) => [r.name, Object.fromEntries(HELD.filter((k) => r.counts[k] !== null).map((k) => [k, k.endsWith('Kb') ? Math.ceil(r.counts[k]) : r.counts[k]]))]))
 if (flag('--write')) {
