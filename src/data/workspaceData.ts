@@ -1,13 +1,14 @@
 // Everything in one workspace, live. Loaded once by the workspace layout (D-036): the canvas's pieces (D-176), the
 // cards on its planes (D-187), the text written anywhere (D-188), the matrices' cells (D-204), what hangs off the cards,
 // the comment threads and the documents you may see.
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { CARD_COLLECTION, type Card, type CardFields } from './cards'
 import type { Folder } from './folders'
 import type { WithId } from './hooks'
-import { useQuery, useWorkspaceCollection } from './hooks'
-import { collection, query } from 'firebase/firestore'
+import { useRanged, useWorkspaceCollection } from './hooks'
+import { collection, documentId, endBefore, orderBy, query, startAt } from 'firebase/firestore'
 import { db } from './store'
+import { fetchCount } from './reads'
 import { useRestHeld } from '../state/whole'
 import type { Label } from './labels'
 import type { Cell } from './matrix'
@@ -65,10 +66,53 @@ function useSame<T>(list: T[]): T[] {
   return kept.current
 }
 
-// A collection of the second tier (D-458): asked for only once `on`, and waiting until then.
-function useLater<T>(wid: string, name: string, on: boolean) {
-  const live = useQuery<T>(on ? query(collection(db(), 'workspaces', wid, name)) : null, `${wid}/${name}`)
-  return on ? live : { ...live, isLoading: true }
+// A big collection is read in stretches of ids (hooks.ts `useRanged`), each about this many documents: an answer
+// that size is a short piece of work for the page (D-458, measured: the page never held still over 80 ms), where
+// thousands in one answer hold it for half a second. A small collection is one stretch, as before.
+const STRETCH = 300
+const STRETCHES_MAX = 8
+const NO_CUTS: string[] = []
+// Ids made by Firestore begin with any of these alike, so cuts spread evenly over them make stretches about as big as
+// each other.
+const ID_STARTS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
+function cutsFor(count: number): string[] {
+  const k = Math.min(STRETCHES_MAX, Math.ceil(count / STRETCH))
+  return k <= 1 ? NO_CUTS : Array.from({ length: k - 1 }, (_, i) => ID_STARTS[Math.round(((i + 1) * ID_STARTS.length) / k)])
+}
+const END = '\uf8ff'
+
+type Cuts = { cells: string[]; evidence: string[]; competitorFeatures: string[]; comparisons: string[] }
+const ONE_EACH: Cuts = { cells: NO_CUTS, evidence: NO_CUTS, competitorFeatures: NO_CUTS, comparisons: NO_CUTS }
+
+// How the second tier's collections are cut, from how many documents each holds (the server counts them: four small
+// reads and one for each matrix or table, at once). A cell's id begins with its matrix's (`matrix_row_col`), so its
+// stretches are cut inside each matrix or table, by how its row's key begins. What lies before, between and after the
+// cuts is always asked for too (hooks.ts), so nothing is left out whatever the counts were. Null until counted; when
+// counting fails, one stretch each, as it was before.
+function useCuts(wid: string, on: boolean, lenses: readonly string[]): Cuts | null {
+  const [cuts, setCuts] = useState<{ of: string; cuts: Cuts } | null>(null)
+  const of = `${wid}|${lenses.join(',')}`
+  useEffect(() => {
+    if (!on) return
+    // Counted once for a workspace: a matrix made later starts empty and needs no cut.
+    if (cuts) return
+    let here = true
+    const col = (name: string) => collection(db(), 'workspaces', wid, name)
+    const count = (name: string) => fetchCount(col(name), `${wid}/${name}`)
+    const inLens = (m: string) => fetchCount(query(col('cells'), orderBy(documentId()), startAt(`${m}_`), endBefore(`${m}_${END}`)), `${wid}/cells of a matrix`)
+    Promise.all([count('evidence'), count('competitorFeatures'), count('comparisons'), Promise.all(lenses.map(inLens))]).then(
+      ([evidence, competitorFeatures, comparisons, perLens]) => {
+        if (!here) return
+        const big = perLens.reduce((a, b) => a + b, 0) > STRETCH
+        const cells = big ? lenses.flatMap((m, i) => (perLens[i] ? [`${m}_`, ...cutsFor(perLens[i]).map((c) => `${m}_${c}`), `${m}_${END}`] : [])) : NO_CUTS
+        setCuts({ of, cuts: { cells, evidence: cutsFor(evidence), competitorFeatures: cutsFor(competitorFeatures), comparisons: cutsFor(comparisons) } })
+      },
+      () => here && setCuts({ of, cuts: ONE_EACH }),
+    )
+    return () => void (here = false)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wid, on])
+  return cuts?.cuts ?? null
 }
 
 // A workspace opens in two tiers (D-458, docs/specs/loads.md):
@@ -108,11 +152,14 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
   // (A flow may hold the rest back, dev only: state/whole.ts.)
   const held = useRestHeld()
   const rest = framed && !held
-  const cells = useLater<Cell>(wid, 'cells', rest)
-  const evidence = useLater<Omit<Evidence, 'id'>>(wid, 'evidence', rest)
-  const competitorFeatures = useLater<Omit<CompetitorFeature, 'id'>>(wid, 'competitorFeatures', rest)
-  const comparisons = useLater<Omit<Comparison, 'id'>>(wid, 'comparisons', rest)
-  const folders = useLater<Folder>(wid, 'folders', rest)
+  const lenses = useMemo(() => pieces.data.filter((p) => p.kind === 'matrix' || p.kind === 'table').map((p) => p.id), [pieces.data]) // kit-ok: which pieces have cells, to cut their ids; not a view telling kinds apart
+  const cuts = useCuts(wid, rest, lenses)
+  const cut = rest && !!cuts
+  const cells = useRanged<Cell>(wid, 'cells', cuts?.cells ?? NO_CUTS, cut)
+  const evidence = useRanged<Omit<Evidence, 'id'>>(wid, 'evidence', cuts?.evidence ?? NO_CUTS, cut)
+  const competitorFeatures = useRanged<Omit<CompetitorFeature, 'id'>>(wid, 'competitorFeatures', cuts?.competitorFeatures ?? NO_CUTS, cut)
+  const comparisons = useRanged<Omit<Comparison, 'id'>>(wid, 'comparisons', cuts?.comparisons ?? NO_CUTS, cut)
+  const folders = useRanged<Folder>(wid, 'folders', NO_CUTS, rest)
   const fill = [cells, evidence, competitorFeatures, comparisons, folders]
   const threads = useSame(useMemo(() => threadsFrom(threadDocs.data as unknown as RawDoc[]), [threadDocs.data]))
   const cards = useMemo(

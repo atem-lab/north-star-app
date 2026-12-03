@@ -19,15 +19,15 @@
     "sources": 28,
     "docs": 141,
     "waitedDocs": 57,
-    "reads": 2,
+    "reads": 6,
     "calls": 1,
     "writes": 1
   },
   "workspace: big": {
-    "sources": 28,
+    "sources": 47,
     "docs": 5313,
     "waitedDocs": 470,
-    "reads": 2,
+    "reads": 8,
     "calls": 1,
     "writes": 1
   }

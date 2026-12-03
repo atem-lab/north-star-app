@@ -48,8 +48,10 @@ function workspace(name, n) {
     fill('matrix-0', cards.features.map((c) => c.id), cards.competitors.map((c) => c.id))
   }
   for (let m = 1; m < n.matrices; m++) {
-    const rows = Array.from({ length: n.side }, (_, i) => ({ id: `r${m}x${i}`, name: `Row ${i + 1}` }))
-    const cols = Array.from({ length: n.side }, (_, i) => ({ id: `c${m}x${i}`, name: `Column ${i + 1}` }))
+    // Ids as the app gives a typed row or column (six of 0-9a-z, any of them first), the same on every run.
+    const id = (k) => ((k * 2654435761) % 2176782336).toString(36).padStart(6, '0')
+    const rows = Array.from({ length: n.side }, (_, i) => ({ id: id(m * 1000 + i + 1), name: `Row ${i + 1}` }))
+    const cols = Array.from({ length: n.side }, (_, i) => ({ id: id(m * 1000 + 500 + i + 1), name: `Column ${i + 1}` }))
     matrix(`matrix-${m}`, `Scores ${m}`, m * 1000, { rows: { items: rows }, cols: { items: cols } })
     fill(`matrix-${m}`, rows.map((r) => r.id), cols.map((c) => c.id))
   }

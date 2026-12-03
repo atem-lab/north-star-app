@@ -1,5 +1,5 @@
 // Live Firestore subscriptions as React state.
-import { collection, doc, limit, onSnapshot, orderBy, query, type Query, type QueryConstraint } from 'firebase/firestore'
+import { collection, doc, documentId, endBefore, limit, onSnapshot, orderBy, query, startAt, type Query, type QueryConstraint } from 'firebase/firestore'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { firebase } from './firebase'
 import { db } from './store'
@@ -77,6 +77,87 @@ export function useDoc<T>(path: string | null): Live<WithId<T> | null> {
 // A whole subcollection of a workspace, e.g. useWorkspaceCollection<Idea>(wid, 'ideas').
 export function useWorkspaceCollection<T>(wid: string, name: string, ...constraints: QueryConstraint[]) {
   return useQuery<T>(query(collection(db(), 'workspaces', wid, name), ...constraints), `${wid}/${name}`)
+}
+
+// A big collection read in pieces (D-458, docs/specs/loads.md §6): the Firestore client takes each answer in one go on
+// the page's own thread, about a seventh of a millisecond a document, so 3,400 matrix cells in one answer hold the page
+// still for near half a second. Read as many small listeners, each over a stretch of document ids, every answer is a
+// short piece of work and the page answers the person in between.
+// `cuts`: ids in order; the stretches are everything before the first, between each two, and from the last on, so no
+// document is left out whatever the cuts are. A few stretches are asked for at a time, the next when one has answered.
+// Stretches that stay when `cuts` change keep their listeners.
+const RANGES_AT_ONCE = 8
+type Range<T> = { lo: string | null; hi: string | null; list: WithId<T>[] | null; off: (() => void) | null }
+
+export function useRanged<T>(wid: string, name: string, cuts: readonly string[], on: boolean): Live<WithId<T>[]> {
+  const ranges = useRef(new Map<string, Range<T>>())
+  const [, redraw] = useState(0)
+  const [error, setError] = useState<Error | null>(null)
+  const key = `${wid}/${name}|${cuts.join('|')}`
+  useEffect(() => {
+    if (!on) return
+    const all = ranges.current
+    // In the order Firestore keeps ids, each once: whatever is given, the stretches then cover every id exactly once.
+    const edges = [null, ...[...new Set(cuts)].sort(), null]
+    const want = new Map<string, Range<T>>()
+    for (let i = 0; i < edges.length - 1; i++) {
+      const id = `${edges[i] ?? ''}|${edges[i + 1] ?? ''}`
+      want.set(id, all.get(id) ?? { lo: edges[i], hi: edges[i + 1], list: null, off: null })
+    }
+    // Stretches no longer asked for let go; the rest stay as they are.
+    for (const [id, r] of all) if (!want.has(id)) r.off?.()
+    ranges.current = want
+    let over = false
+    const startMore = () => {
+      if (over) return
+      let open = [...want.values()].filter((r) => r.off && !r.list).length
+      for (const [id, r] of want) {
+        if (open >= RANGES_AT_ONCE) break
+        if (r.off) continue
+        open++
+        let last = new Map<string, WithId<T>>()
+        const answered = loadBegan('source', `${wid}/${name} [${id}]`)
+        r.off = onSnapshot(
+          query(collection(db(), 'workspaces', wid, name), orderBy(documentId()), ...(r.lo ? [startAt(r.lo)] : []), ...(r.hi ? [endBefore(r.hi)] : [])),
+          (snap) => {
+            answered({ docs: snap.size, cache: snap.metadata.fromCache })
+            const changed = new Set(snap.docChanges().map((c) => c.doc.id))
+            const next = new Map<string, WithId<T>>()
+            const first = !r.list
+            r.list = snap.docs.map((d) => {
+              const kept = last.get(d.id)
+              const v = kept && !changed.has(d.id) ? kept : { ...(d.data() as T), id: d.id }
+              next.set(d.id, v)
+              return v
+            })
+            last = next
+            redraw((n) => n + 1)
+            // The next stretches after this one has had its turn on the screen.
+            if (first) setTimeout(startMore, 0)
+          },
+          (e) => (answered({ failed: true }), setError(e)),
+        )
+      }
+    }
+    startMore()
+    return () => void (over = true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, on])
+  // Gone for good: every listener lets go.
+  useEffect(
+    () => () => {
+      for (const r of ranges.current.values()) r.off?.()
+      ranges.current = new Map()
+    },
+    [wid, name],
+  )
+  const now = [...ranges.current.values()]
+  const here = on && now.length > 0 && now.every((r) => r.list)
+  // One list of them all, in the order of their ids; the same list while no stretch changed.
+  const lists = now.map((r) => r.list)
+  const kept = useRef<{ from: (WithId<T>[] | null)[]; data: WithId<T>[] }>({ from: [], data: [] })
+  if (kept.current.from.length !== lists.length || lists.some((l, i) => l !== kept.current.from[i])) kept.current = { from: lists, data: lists.flatMap((l) => l ?? []) }
+  return { data: kept.current.data, isLoading: !here && !error, error }
 }
 
 export type Paged<T> = Live<WithId<T>[]> & { hasMore: boolean; more: () => void; loadingMore: boolean }

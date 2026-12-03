@@ -92,6 +92,7 @@ async function read(page) {
     loads: window.__loads,
     files: performance.getEntriesByType('resource').map((r) => ({ name: r.name, end: Math.round(r.responseEnd) })),
     entry: [...document.scripts].map((s) => s.src).filter(Boolean),
+    long: window.__long ?? [],
   }))
 }
 
@@ -126,6 +127,10 @@ function sum(raw, names) {
     files: [...code].map((f) => [f, kb(gz[f]), early.has(f)]).sort((a, b) => b[1] - a[1]),
     allHere: Math.max(revealed, ...sources.map((s) => s.at + s.ms)),
     holds: holds.map((h) => `${h.name} ${h.ms}`).join(', '),
+    // After the page showed: how long it could not answer, in all and at its worst.
+    stuck: raw.long.filter((t) => t.at >= revealed).reduce((n, t) => n + t.ms, 0),
+    stuckWorst: Math.max(0, ...raw.long.filter((t) => t.at >= revealed).map((t) => t.ms)),
+    stuckTasks: raw.long.filter((t) => t.at >= revealed).map((t) => `${t.at}+${t.ms}`).join(' '),
     list: sources.sort((a, b) => a.at + a.ms - (b.at + b.ms)),
   }
 }
@@ -138,6 +143,13 @@ async function moment({ launch, url, path, user, slow, names }) {
     const said = []
     page.on('pageerror', (e) => said.push(String(e.message)))
     const cdp = await page.createCDPSession()
+    // Every stretch the page could not answer the person (a task over 50 ms), from the start of each page.
+    await page.evaluateOnNewDocument(() => {
+      window.__long = []
+      try {
+        new PerformanceObserver((l) => window.__long.push(...l.getEntries().map((e) => ({ at: Math.round(e.startTime), ms: Math.round(e.duration) })))).observe({ type: 'longtask', buffered: true })
+      } catch {}
+    })
     if (user) {
       await page.goto(`${url}/`, { waitUntil: 'load', timeout: READY_MS })
       await page.evaluate(async (u) => (await window.__flowLoad(), window.__flow.signIn(u)), user)
@@ -231,6 +243,7 @@ const rows = report.map(({ name, runs, slow }) => {
     warm: { ready: median(runs.map((r) => r.warm.ready)), shows: median(runs.map((r) => r.warm.shows)), allHere: median(runs.map((r) => r.warm.allHere)), fromCache: runs[0].warm.fromCache, sources: runs[0].warm.sources },
     slow: { ready: slow.cold.ready, shows: slow.cold.shows, allHere: slow.cold.allHere, warmReady: slow.warm.ready },
     holds: cold[0].holds,
+    stuck: { cold: median(cold.map((c) => c.stuck)), worst: median(cold.map((c) => c.stuckWorst)), warm: median(runs.map((r) => r.warm.stuck)), warmWorst: median(runs.map((r) => r.warm.stuckWorst)), slow: slow.cold.stuck, tasks: cold[0].stuckTasks },
     failed: Math.max(...cold.map((c) => c.failed)),
     said: [...new Set([...runs, slow].flatMap((r) => r.said))],
     list: cold[0].list,
@@ -249,6 +262,8 @@ for (const r of rows)
 console.log(`\ncounts: the cold opening, the same in all ${RUNS} runs (~: they differed, see below). times: the middle of ${RUNS} runs on this machine with the emulators beside it; slow: one run on a slow phone connection.`)
 for (const r of rows) {
   console.log(`\n${r.name}: the curtain was held by ${r.holds || 'nothing'}; opened again, ${r.warm.fromCache} of ${r.warm.sources} listeners were first answered by the cache; ${r.counts.reads ?? '~'} one-time reads, ${r.counts.calls ?? '~'} calls (server functions, requests), ${r.counts.writes ?? '~'} places written to`)
+  console.log(`  after it showed the page could not answer for ${r.stuck.cold} ms in all (its longest stretch ${r.stuck.worst} ms); opened again ${r.stuck.warm} ms (${r.stuck.warmWorst}); on the slow connection ${r.stuck.slow} ms`)
+  if (flag('--list') && r.stuck.tasks) console.log(`  stretches (at+ms): ${r.stuck.tasks}`)
   for (const [k, v] of Object.entries(r.spread)) console.log(`  ${k} differed between runs: ${v.join(', ')}`)
   if (r.failed) console.log(`  ${r.failed} listeners failed`)
   for (const e of r.said) console.log(`  an error on the page: ${e}`)

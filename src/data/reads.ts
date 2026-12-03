@@ -2,11 +2,11 @@
 // call (the hooks, data/hooks.ts, are the other; check:kit's `rawRead` refuses one anywhere else). Each is written to
 // the loads list (state/loads.ts), so what a moment reads is measured where it is read; and a live one must say what
 // a failure does, since a listener with nothing for that fails without a word.
-// - once: `fetchDoc`, `fetchDocs`, `fetchDocCached` (the browser's cache only, never the server), `fetchFile` (a
+// - once: `fetchCount`, `fetchDoc`, `fetchDocs`, `fetchDocCached` (the browser's cache only, never the server), `fetchFile` (a
 //   file's bytes from Storage)
 // - live, Firestore: `watchDoc`, `watchQuery`
 // - live, the Realtime Database: `watchValue` (`once`: its first answer only), `watchAdded`, `watchRemoved`
-import { getDoc, getDocFromCache, getDocs, onSnapshot, type CollectionReference, type DocumentData, type DocumentReference, type DocumentSnapshot, type Query, type QuerySnapshot, type SnapshotListenOptions } from 'firebase/firestore'
+import { getCountFromServer, getDoc, getDocFromCache, getDocs, onSnapshot, type CollectionReference, type DocumentData, type DocumentReference, type DocumentSnapshot, type Query, type QuerySnapshot, type SnapshotListenOptions } from 'firebase/firestore'
 import { onChildAdded, onChildRemoved, onValue, type DataSnapshot, type Query as RtQuery } from 'firebase/database'
 import { loadBegan } from '../state/loads'
 import { firebaseStorage } from './data.parts'
@@ -31,6 +31,9 @@ export const fetchDoc = <T = DocumentData>(ref: DocumentReference<T>): Promise<D
 export const fetchDocCached = <T = DocumentData>(ref: DocumentReference<T>): Promise<DocumentSnapshot<T>> => getDocFromCache(ref)
 // `what`: the query's name for the measure (a whole collection names itself by its path).
 export const fetchDocs = <T = DocumentData>(q: Query<T>, what?: string): Promise<QuerySnapshot<T>> => once(what ?? (q as CollectionReference<T>).path ?? 'a query', () => getDocs(q), (s) => s.size)
+
+// How many documents a query holds, counted by the server (one small read, none of the documents).
+export const fetchCount = (q: Query, what: string): Promise<number> => once(`count: ${what}`, () => getCountFromServer(q), () => 0).then((s) => s.data().count)
 
 export function watchDoc<T = DocumentData>(ref: DocumentReference<T>, on: (snap: DocumentSnapshot<T>) => void, fail: (e: Error) => void, opts: SnapshotListenOptions = {}): () => void {
   const answered = loadBegan('source', ref.path)

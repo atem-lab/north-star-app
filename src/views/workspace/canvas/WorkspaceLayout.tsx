@@ -36,8 +36,7 @@ import { useWorkspaceStore, WorkspaceContext, type WorkspaceCtx } from './contex
 import { PeopleSettings } from '../settings/PeopleSettings'
 import { WorkspaceKeySettings } from '../settings/WorkspaceKeySettings'
 import { useCanvasSwap, WorkspaceScreen } from './WorkspaceScreen'
-import { exportWorkspace } from '../../../data/exportWorkspace'
-import { download, fileSlug, zipBundle } from '../../../io/bundle'
+import { exporting } from './workspace.parts'
 import { useEditKeys } from './useEditKeys'
 import { Coach } from '../../../onboarding/Coach'
 import { Agent } from '../../../agent/ui/Agent'
@@ -228,6 +227,7 @@ function ExportSection({ wid, workspace }: { wid: string; workspace: WorkspaceCt
     const { start, end: endJob } = useWork.getState()
     const job = start(`Packing ${workspace.name}`)
     try {
+      const [{ exportWorkspace }, { download, fileSlug, zipBundle }] = await exporting.load()
       const { bundle, leftOut } = await exportWorkspace(wid, user.id, workspace)
       download(zipBundle(bundle), `${fileSlug(workspace.name)}-${new Date().toISOString().slice(0, 10)}.zip`)
       const cards = bundle.customers.length + bundle.problems.length + bundle.competitors.length + bundle.ideas.length + bundle.features.length + bundle.packages.length

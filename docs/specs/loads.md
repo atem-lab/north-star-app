@@ -272,6 +272,38 @@ Not changed: what any write does, when it happens, or what its failure shows; se
 fail (`.catch(() => {})`: the change log's entry, the summary, presence). And the measure in CI: its own job
 (`loads`), not yet run there.
 
+**The second tier held the page still: read in stretches now (2026-12-04; the user: "ikinci kısım yüklemesi
+workspace'i kastırıp donduruyor … ben bu iki aşamalı yüklemeyi neden yapayım ki").** Measured, which it had not
+been: after the big workspace showed, the page could not answer the person for 1.5 s in all, 0.44 s at its worst. A
+profile said where: 2.1 of 2.6 s inside the Firestore client itself (its sorted maps: `insert`, `remove`,
+`comparator`), about a seventh of a millisecond a document, each answer taken in one go; our code and React were
+0.2 s. So a big collection is read as many small listeners now (`useRanged`, data/hooks.ts), each over a stretch of
+document ids, about 300 documents: every answer is a short piece of work and the page answers in between. How many
+stretches comes from how many documents the collection holds, counted by the server first (`fetchCount`: three small
+reads and one for each matrix or table); a small collection is one stretch as before. A cell's id begins with its
+matrix's, so cells are cut inside each matrix. What lies before, between and after the cuts is always asked for, so
+no document is left out whatever the cuts are.
+
+| The big workspace, after it showed | Before | Now |
+|---|---|---|
+| The page could not answer, in all | 1.5 s | 0.6 s |
+| Its longest stretch | 0.44 s | 0.10 s |
+| The same, opened again (from the cache) | 0.82 s, 0.43 s | 0 |
+| Listeners | 28 | 47 |
+| Until the whole workspace is here | 4.4 s | 5.1 s |
+
+The small workspace is as it was (28 listeners), with four counts more. The cost: the whole workspace is here a
+little later (more listeners, each with its own round trip), so writing is locked a little longer. The measure now
+says how long the page could not answer after it showed (tasks over 50 ms), for every moment.
+What would shorten the wait itself, not only spread it: fewer documents. A matrix's cells as one document a row
+would be thirty times fewer; a change of the data's shape and of the rules, with what is live moved over. Not done.
+
+**The workspace's budget, without raising it.** At 901 KB of 900 the export's code (reading the whole workspace
+again, fflate) became a part that comes on the click: 894 KB. What is big in a workspace's code, from its source:
+the agent is 23 % (about 80 KB gzipped of the 900), fetched by everyone who opens a workspace whether they open the
+agent or not; the ops 11 %, the onboarding 7 %. The agent as a part (its orb staying) is the one large thing left
+to take out; it waits for the agent's own redesign.
+
 ## 7. Open, to look at with the user (noted 2026-12-03: "sonra bakarız")
 
 Things seen on the way that are a choice of look or of words, left as they are:
