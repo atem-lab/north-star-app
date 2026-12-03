@@ -35,15 +35,17 @@ function useShownCanvas(wid: string) {
   return shown
 }
 
-// Loaded only by a stage that asks for it (`agent`): the lessons' scenes never pull the agent's code in.
-const Agent = lazy(() => import('../agent/ui/Agent').then((m) => ({ default: m.Agent })))
+// Loaded only by a stage that asks for it (`agent`): the lessons' scenes never pull the agent's code in. Dev only:
+// check:flows runs on the dev server, and the built demo (the lessons' frame) has no Firebase stub for what the agent
+// imports (changeLog's addDoc broke the build, 2026-12-03).
+const Agent = import.meta.env.DEV ? lazy(() => import('../agent/ui/Agent').then((m) => ({ default: m.Agent }))) : null
 
 export function CanvasScreen({ agent = false }: { agent?: boolean }) {
   const { wid } = useWs()
   return (
     <>
       <WorkspaceScreen shown={useShownCanvas(wid)} editor />
-      {agent && (
+      {agent && Agent && (
         <Suspense fallback={null}>
           <Agent />
         </Suspense>
