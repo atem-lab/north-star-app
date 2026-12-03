@@ -12,15 +12,13 @@
 // By hand and in CI's own job, not in the write hook.
 //   npm run check:flows -- escape     only the flows with `escape` in their file's name
 //   FLOWS_DEBUG=1 npm run check:flows  each step printed as it's taken
-import { spawn } from 'node:child_process'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { devServer, headless } from './headless.mjs'
+import { devServer, emulators as startEmulators, headless } from './headless.mjs'
 import { root } from './lib.mjs'
 
 const READY_MS = 60000
-const EMULATORS_MS = 60000
 const debug = (...a) => process.env.FLOWS_DEBUG && console.log(...a)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const only = process.argv[2]
@@ -110,50 +108,6 @@ async function waitIn(page, fn, what, ms = READY_MS) {
   }
 }
 
-const answers = (port) => fetch(`http://127.0.0.1:${port}/`).then(
-  () => true,
-  () => false,
-)
-
-// The emulators the writing flows need, started here unless they already run (the person's own: then left running).
-// They start in about 10 s; now and then one hangs on its way up (the Database emulator, its log empty, seen 2026-12-03):
-// then the whole group is stopped and started again, up to three tries.
-async function emulators() {
-  if ((await answers(8080)) && (await answers(9099)) && (await answers(9010))) return { stop: async () => {} }
-  let last
-  for (let n = 1; n <= 3; n++) {
-    console.log(`check:flows: starting the emulators (auth, firestore, database)${n > 1 ? `, try ${n}` : ''}`)
-    const p = spawn('npx', ['firebase', 'emulators:start', '--only', 'auth,firestore,database', '--project', 'demo-north-star'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], detached: true })
-    const exited = new Promise((r) => p.once('exit', r))
-    // The whole group (npx, the CLI, its Java), and waited for: a Firestore emulator left behind holds its port.
-    const stop = async () => {
-      try {
-        process.kill(-p.pid, 'SIGINT')
-      } catch {}
-      const late = await Promise.race([exited.then(() => false), sleep(15000).then(() => true)])
-      if (late)
-        try {
-          process.kill(-p.pid, 'SIGKILL')
-        } catch {}
-    }
-    let out = ''
-    const ready = await new Promise((ok) => {
-      const t = setTimeout(() => ok(false), EMULATORS_MS)
-      const hear = (d) => {
-        out += String(d)
-        if (out.includes('All emulators ready')) (clearTimeout(t), ok(true))
-      }
-      p.stdout.on('data', hear)
-      p.stderr.on('data', hear)
-      void exited.then(() => (clearTimeout(t), ok(false)))
-    })
-    if (ready) return { stop }
-    last = out
-    await stop()
-  }
-  throw new Error(`the emulators didn't start in three tries:\n${last.slice(-2000)}`)
-}
-
 const staged = flows.filter((f) => !f.seed)
 const seeded = flows.filter((f) => f.seed)
 const { launch } = await headless('check:flows')
@@ -225,7 +179,7 @@ try {
       )
   }
   if (seeded.length) {
-    const emu = await emulators()
+    const emu = await startEmulators('check:flows')
     stops.push(emu.stop)
     const server = await devServer({ VITE_USE_EMULATORS: 'true' })
     stops.push(server.stop)

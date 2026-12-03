@@ -1,0 +1,277 @@
+// `npm run measure:loads`: what the app loads at each moment, measured (docs/specs/loads.md). The app's own build
+// (with the loads list on, `VITE_LOADS=1`, on the Firebase emulators) is opened in headless Chrome as a new test
+// person with two workspaces made from scripts/loads-seeds.mjs, and each moment is played: the landing, the
+// workspaces page, a small workspace, a big one. For each, from the app's own list (`window.__loads`, state/loads.ts):
+//   code      the script and style files fetched, gzipped, what was asked for ahead too (the next screen's code).
+//             Which of it the screen needed can't be told by time here (with no network it all comes at once):
+//             that is check:bundle's to say, from the build (`--list` marks what came after the holds let go)
+//   sources   the listeners started, and how many of them the screen waited for
+//   docs      the documents their first answers held
+//   ready     the time until the last thing holding the curtain let go (the curtain itself then stays a moment more:
+//             it never shows for under 0.9 s at the start, so `shows` says little about loading); `all here`: until
+//             the last listener answered
+// Each moment cold (nothing kept in the browser) and warm (opened again: the cache answers), on this machine's
+// connection to the emulators ("local": no network, so the time is the app's own work) and on a slow one.
+//
+// What it holds (scripts/loads-baseline.json, only shrinks): the counts, which are the same on every run: code KB,
+// listeners, documents. Times differ from run to run and machine to machine: printed, never failed on.
+//   npm run measure:loads              all of it (about two minutes), checked against the baseline
+//   npm run measure:loads -- big       only the moments with `big` in their name
+//   npm run measure:loads -- --list    every listener of every moment, with its time
+//   npm run measure:loads -- --write   lower the baseline to today's (never raises it)
+//   npm run measure:loads -- --json f  the whole report written to f
+import { execFileSync, spawn } from 'node:child_process'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:net'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { gzipSync } from 'node:zlib'
+import { emulators, headless } from './headless.mjs'
+import { root } from './lib.mjs'
+import { SEEDS } from './loads-seeds.mjs'
+
+const WHO = 'measure:loads'
+const args = process.argv.slice(2)
+const flag = (f) => args.includes(f)
+const jsonAt = args.includes('--json') ? args[args.indexOf('--json') + 1] : null
+const only = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--json')
+const BASELINE = join(root, 'scripts', 'loads-baseline.json')
+const READY_MS = 60000
+// How long nothing new may be said before a moment counts as all here.
+const QUIET_MS = 2000
+const RUNS = 3
+// A slow phone connection (about "fast 3G"): what Chrome's own throttle gives.
+const SLOW = { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const kb = (bytes) => Math.round(bytes / 102.4) / 10
+const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)]
+
+// ---- The app's build with the loads list on, served as built.
+const cache = join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'north-star', 'measure-loads')
+const dist = join(cache, 'dist')
+mkdirSync(cache, { recursive: true })
+console.log(`${WHO}: building the app (emulators, loads list on)`)
+execFileSync('npx', ['vite', 'build', '--outDir', dist, '--emptyOutDir', '--logLevel', 'error'], { cwd: root, env: { ...process.env, VITE_USE_EMULATORS: 'true', VITE_LOADS: '1', BASE_PATH: '/' }, stdio: ['ignore', 'inherit', 'inherit'] })
+const gz = Object.fromEntries(readdirSync(join(dist, 'assets')).map((f) => [f, gzipSync(readFileSync(join(dist, 'assets', f)), { level: 9 }).length]))
+const still = `/assets/${Object.keys(gz).find((f) => f.endsWith('.css'))}`
+
+async function preview() {
+  const port = await new Promise((ok) => {
+    const s = createServer().listen(0, () => {
+      const { port } = s.address()
+      s.close(() => ok(port))
+    })
+  })
+  const p = spawn('npx', ['vite', 'preview', '--outDir', dist, '--port', String(port), '--strictPort'], { cwd: root, stdio: ['ignore', 'pipe', 'inherit'], detached: true })
+  await new Promise((ok, no) => {
+    p.stdout.on('data', (d) => String(d).includes('Local') && ok())
+    p.on('exit', (c) => no(new Error(`vite preview stopped (${c})`)))
+  })
+  return { url: `http://localhost:${port}`, stop: () => process.kill(-p.pid) }
+}
+
+// ---- One moment in one browser: cold, then warm.
+async function waitIn(page, fn, what, ms = READY_MS) {
+  for (const end = Date.now() + ms; !(await page.evaluate(fn).catch(() => false)); ) {
+    if (Date.now() > end) throw new Error(what)
+    await sleep(100)
+  }
+}
+
+// What the page said, until it has said nothing new for a while.
+async function read(page) {
+  await waitIn(page, () => window.__loads?.some((l) => l.kind === 'mark' && l.name === 'revealed'), 'the page never showed')
+  let n = -1
+  let since = Date.now()
+  for (const end = Date.now() + READY_MS; Date.now() < end; await sleep(200)) {
+    const now = await page.evaluate(() => window.__loads.length + performance.getEntriesByType('resource').length)
+    if (now !== n) ((n = now), (since = Date.now()))
+    else if (Date.now() - since >= QUIET_MS) break
+  }
+  return page.evaluate(() => ({
+    loads: window.__loads,
+    files: performance.getEntriesByType('resource').map((r) => ({ name: r.name, end: Math.round(r.responseEnd) })),
+    entry: [...document.scripts].map((s) => s.src).filter(Boolean),
+  }))
+}
+
+function sum(raw, names) {
+  const revealed = raw.loads.find((l) => l.kind === 'mark' && l.name === 'revealed').at
+  const holds = raw.loads.filter((l) => l.kind === 'hold' && l.at <= revealed)
+  // The moment the last thing holding the curtain let go: what answered by then is what the screen waited for.
+  const letGo = Math.max(0, ...holds.map((h) => h.at + h.ms))
+  const name = (n) => names.reduce((s, [id, word]) => s.split(id).join(word), n)
+  const sources = raw.loads.filter((l) => l.kind === 'source').map((l) => ({ ...l, name: name(l.name) }))
+  const waited = sources.filter((s) => s.at + s.ms <= letGo)
+  const asset = (u) => u.split('/assets/')[1]
+  const isCode = (f) => f && gz[f] && /\.(m?js|css)$/.test(f)
+  const code = new Set([...raw.entry, ...raw.files.map((f) => f.name)].map(asset).filter(isCode))
+  const early = new Set([...raw.entry, ...raw.files.filter((f) => f.end <= letGo).map((f) => f.name)].map(asset).filter(isCode))
+  return {
+    codeKb: kb([...code].reduce((n, f) => n + gz[f], 0)),
+    waitedCodeKb: kb([...early].reduce((n, f) => n + gz[f], 0)),
+    sources: sources.length,
+    waitedSources: waited.length,
+    docs: sources.reduce((n, s) => n + (s.docs ?? 0), 0),
+    waitedDocs: waited.reduce((n, s) => n + (s.docs ?? 0), 0),
+    fromCache: sources.filter((s) => s.cache).length,
+    failed: sources.filter((s) => s.failed).length,
+    ready: Math.round(letGo),
+    shows: revealed,
+    files: [...code].map((f) => [f, kb(gz[f]), early.has(f)]).sort((a, b) => b[1] - a[1]),
+    allHere: Math.max(revealed, ...sources.map((s) => s.at + s.ms)),
+    holds: holds.map((h) => `${h.name} ${h.ms}`).join(', '),
+    list: sources.sort((a, b) => a.at + a.ms - (b.at + b.ms)),
+  }
+}
+
+async function moment({ launch, url, path, user, slow, names }) {
+  const browser = await launch()
+  try {
+    const page = await browser.newPage()
+    await page.setViewport({ width: 1440, height: 900 })
+    const said = []
+    page.on('pageerror', (e) => said.push(String(e.message)))
+    const cdp = await page.createCDPSession()
+    if (user) {
+      await page.goto(`${url}/`, { waitUntil: 'load', timeout: READY_MS })
+      await page.evaluate(async (u) => (await window.__flowLoad(), window.__flow.signIn(u)), user)
+    }
+    // Cold: off the app (a still file of the same site), nothing of it kept, then the moment.
+    await page.goto(`${url}${still}`, { waitUntil: 'load', timeout: READY_MS })
+    await page.evaluate(async () => {
+      for (const d of await indexedDB.databases()) if (d.name?.startsWith('firestore/')) await new Promise((ok) => Object.assign(indexedDB.deleteDatabase(d.name), { onsuccess: ok, onerror: ok, onblocked: ok }))
+    })
+    await cdp.send('Network.clearBrowserCache')
+    if (slow) await cdp.send('Network.emulateNetworkConditions', SLOW)
+    await page.goto(`${url}${path}`, { waitUntil: 'load', timeout: READY_MS * 2 })
+    const cold = sum(await read(page), names)
+    // Warm: away and back, everything the browser kept still there.
+    await page.goto(`${url}${still}`, { waitUntil: 'load', timeout: READY_MS })
+    await page.goto(`${url}${path}`, { waitUntil: 'load', timeout: READY_MS * 2 })
+    const warm = sum(await read(page), names)
+    return { cold, warm, said }
+  } finally {
+    await browser.close()
+  }
+}
+
+// ---- The run.
+const stops = []
+let report
+try {
+  const emu = await emulators(WHO)
+  stops.push(emu.stop)
+  const server = await preview()
+  stops.push(server.stop)
+  const { launch } = await headless(WHO)
+
+  // A person of this run's own, so the workspaces page lists these two workspaces and nothing left from before.
+  const user = `Loads${Date.now().toString(36)}`
+  const maker = await launch()
+  let made
+  try {
+    const page = await maker.newPage()
+    await page.goto(`${server.url}/`, { waitUntil: 'load', timeout: READY_MS })
+    await waitIn(page, () => !!window.__flowLoad, 'the build never set window.__flowLoad (VITE_LOADS, VITE_USE_EMULATORS?)')
+    made = await page.evaluate(
+      async (u, seeds) => {
+        await window.__flowLoad()
+        const uid = await window.__flow.signIn(u)
+        const out = { uid }
+        for (const [k, s] of Object.entries(seeds)) out[k] = await window.__flow.seed(s)
+        return out
+      },
+      user,
+      SEEDS,
+    )
+  } finally {
+    await maker.close()
+  }
+  for (const k of Object.keys(SEEDS)) if (made[k].skipped) console.log(`${WHO}: the ${k} seed lost ${made[k].skipped} documents on the way in (scripts/loads-seeds.mjs)`)
+  const names = [[made.uid, '{me}'], [`${user.toLowerCase()}@example.com`, '{my email}'], ...Object.keys(SEEDS).map((k) => [made[k].wid, `{${k}}`])]
+
+  const MOMENTS = [
+    { name: 'landing', path: '/', user: null },
+    { name: 'workspaces page', path: '/workspaces', user },
+    ...Object.keys(SEEDS).map((k) => ({ name: `workspace: ${k}`, path: `/workspaces/${made[k].wid}`, user })),
+  ].filter((m) => !only || m.name.includes(only))
+
+  report = []
+  for (const m of MOMENTS) {
+    process.stdout.write(`${WHO}: ${m.name} `)
+    const runs = []
+    for (let i = 0; i < RUNS; i++) (runs.push(await moment({ launch, url: server.url, path: m.path, user: m.user, names })), process.stdout.write('.'))
+    const slow = await moment({ launch, url: server.url, path: m.path, user: m.user, names, slow: true })
+    process.stdout.write('.\n')
+    report.push({ name: m.name, runs, slow })
+  }
+} finally {
+  for (const stop of stops) await stop()
+}
+
+// ---- The report.
+const COUNTS = ['codeKb', 'sources', 'waitedSources', 'docs', 'waitedDocs']
+const rows = report.map(({ name, runs, slow }) => {
+  const cold = runs.map((r) => r.cold)
+  const same = (k) => cold.every((c) => c[k] === cold[0][k])
+  return {
+    name,
+    counts: Object.fromEntries(COUNTS.map((k) => [k, same(k) ? cold[0][k] : null])),
+    spread: Object.fromEntries(COUNTS.filter((k) => !same(k)).map((k) => [k, cold.map((c) => c[k])])),
+    cold: { ready: median(cold.map((c) => c.ready)), shows: median(cold.map((c) => c.shows)), allHere: median(cold.map((c) => c.allHere)) },
+    warm: { ready: median(runs.map((r) => r.warm.ready)), shows: median(runs.map((r) => r.warm.shows)), allHere: median(runs.map((r) => r.warm.allHere)), fromCache: runs[0].warm.fromCache, sources: runs[0].warm.sources },
+    slow: { ready: slow.cold.ready, shows: slow.cold.shows, allHere: slow.cold.allHere, warmReady: slow.warm.ready },
+    holds: cold[0].holds,
+    failed: Math.max(...cold.map((c) => c.failed)),
+    said: [...new Set([...runs, slow].flatMap((r) => r.said))],
+    list: cold[0].list,
+    files: cold[0].files,
+  }
+})
+
+const pad = (v, n) => String(v ?? '~').padStart(n)
+const s = (ms) => `${(ms / 1000).toFixed(2)} s`
+console.log(`\n${'moment'.padEnd(20)}${pad('code KB', 9)}${pad('listeners', 11)}${pad('waited for', 12)}${pad('docs', 7)}${pad('waited for', 12)} |${pad('ready', 9)}${pad('all here', 10)} |${pad('warm', 9)} |${pad('slow', 9)}${pad('warm', 9)}`)
+for (const r of rows)
+  console.log(
+    `${r.name.padEnd(20)}${pad(r.counts.codeKb, 9)}${pad(r.counts.sources, 11)}${pad(r.counts.waitedSources, 12)}${pad(r.counts.docs, 7)}${pad(r.counts.waitedDocs, 12)} |${pad(s(r.cold.ready), 9)}${pad(s(r.cold.allHere), 10)} |${pad(s(r.warm.ready), 9)} |${pad(s(r.slow.ready), 9)}${pad(s(r.slow.warmReady), 9)}`,
+  )
+console.log(`\ncounts: the cold opening, the same in all ${RUNS} runs (~: they differed, see below). times: the middle of ${RUNS} runs on this machine with the emulators beside it; slow: one run on a slow phone connection.`)
+for (const r of rows) {
+  console.log(`\n${r.name}: the curtain was held by ${r.holds || 'nothing'}; opened again, ${r.warm.fromCache} of ${r.warm.sources} listeners were first answered by the cache`)
+  for (const [k, v] of Object.entries(r.spread)) console.log(`  ${k} differed between runs: ${v.join(', ')}`)
+  if (r.failed) console.log(`  ${r.failed} listeners failed`)
+  for (const e of r.said) console.log(`  an error on the page: ${e}`)
+  if (flag('--list')) for (const [f, k, early] of r.files) console.log(`  ${pad(k, 7)} KB ${early ? '      ' : 'after '}${f}`)
+  if (flag('--list')) for (const l of r.list) console.log(`  ${pad(l.at, 6)} +${pad(l.ms, 5)} ms ${pad(l.docs ?? (l.failed ? 'failed' : ''), 6)} ${l.cache ? 'cache ' : '      '}${l.name}`)
+}
+if (jsonAt) (writeFileSync(jsonAt, JSON.stringify(rows, null, 1)), console.log(`\nthe whole report: ${jsonAt}`))
+
+// ---- The baseline: counts only, and only those that were the same in every run.
+const HELD = ['codeKb', 'sources', 'docs', 'waitedDocs']
+const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null
+const now = Object.fromEntries(rows.map((r) => [r.name, Object.fromEntries(HELD.filter((k) => r.counts[k] !== null).map((k) => [k, k.endsWith('Kb') ? Math.ceil(r.counts[k]) : r.counts[k]]))]))
+if (flag('--write')) {
+  const next = { ...(baseline ?? {}) }
+  for (const [name, counts] of Object.entries(now)) next[name] = Object.fromEntries(Object.entries(counts).map(([k, v]) => [k, Math.min(v, baseline?.[name]?.[k] ?? v)]))
+  writeFileSync(BASELINE, `${JSON.stringify(next, null, 2)}\n`)
+  console.log(`\n${WHO}: baseline written (scripts/loads-baseline.json)`)
+} else if (!baseline) {
+  console.log(`\n${WHO}: no baseline yet (npm run measure:loads -- --write makes it)`)
+} else {
+  const over = []
+  const under = []
+  for (const [name, counts] of Object.entries(now))
+    for (const [k, v] of Object.entries(counts)) {
+      const was = baseline[name]?.[k]
+      if (was === undefined) continue
+      if (v > was) over.push(`${name}: ${k} ${v}, over its ${was}`)
+      if (v < was) under.push(`${name}: ${k} ${was} → ${v}`)
+    }
+  if (over.length) {
+    console.error(`\n${WHO}: more is loaded than the baseline allows:\n  ${over.join('\n  ')}\nA load that belongs to a later moment starts there (docs/specs/loads.md); one that truly belongs here: say why, then npm run measure:loads -- --write after lowering something else, or raise the number by hand in scripts/loads-baseline.json.`)
+    process.exit(1)
+  }
+  console.log(`\n${WHO}: within the baseline${under.length ? `; less than it now (npm run measure:loads -- --write keeps it):\n  ${under.join('\n  ')}` : ''}`)
+}

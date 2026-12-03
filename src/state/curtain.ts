@@ -1,6 +1,7 @@
 // The loading curtain stays up while any part of the app "holds" it (auth, fonts, page data).
 import { useLayoutEffect } from 'react'
 import { create } from 'zustand'
+import { loadBegan, loadMark } from './loads'
 
 type CurtainState = {
   // key → human-readable status line, e.g. { workspaces: 'loading workspaces' }
@@ -13,17 +14,29 @@ type CurtainState = {
   setRevealed: (revealed: boolean) => void
 }
 
+// Each hold's own measure (state/loads.ts): from when it took hold to when it let go.
+const held = new Map<string, () => void>()
+
 export const useCurtain = create<CurtainState>((set) => ({
   holds: {},
   revealed: false,
-  hold: (key, label) => set((s) => ({ holds: { ...s.holds, [key]: label } })),
-  release: (key) =>
+  hold: (key, label) => {
+    if (!held.has(key)) held.set(key, loadBegan('hold', key))
+    set((s) => ({ holds: { ...s.holds, [key]: label } }))
+  },
+  release: (key) => {
+    held.get(key)?.()
+    held.delete(key)
     set((s) => {
       const holds = { ...s.holds }
       delete holds[key]
       return { holds }
-    }),
-  setRevealed: (revealed) => set({ revealed }),
+    })
+  },
+  setRevealed: (revealed) => {
+    if (revealed) loadMark('revealed')
+    set({ revealed })
+  },
 }))
 
 const LABELS: Record<string, string> = {

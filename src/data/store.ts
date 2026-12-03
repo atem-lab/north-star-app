@@ -12,9 +12,10 @@ const store: Store | null = firebase ? init(firebase.app) : null
 
 function init(app: NonNullable<typeof firebase>['app']): Store {
   // Offline cache: instant reloads, edits survive a flaky connection.
-  // The emulator data is throwaway, so keep its cache in memory.
+  // The emulator data is throwaway, so keep its cache in memory; the measure's build keeps it as the real app does,
+  // so an opening answered from the cache can be measured (`npm run measure:loads`).
   const firestore = initializeFirestore(app, {
-    localCache: useEmulators ? memoryLocalCache() : persistentLocalCache(),
+    localCache: useEmulators && import.meta.env.VITE_LOADS !== '1' ? memoryLocalCache() : persistentLocalCache(),
   })
   // Realtime Database: ephemeral presence and cursors only (D-016).
   const rtdb = app.options.databaseURL ? getDatabase(app) : null

@@ -50,6 +50,10 @@ Functions in `functions/` for the assistant's shared workspace key (D-079).
 - `npm run atem-kit -- <tag>`: moves to that tag of @atem-lab/kit (the shared backdrop, mark and agent, not src/ui's kit)
   and brings its icons from the tag's release into public/, index.html asking for a changed one with a new `?v=`
   (D-445); without a tag, only the icons of the tag installed
+- `npm run measure:loads`: what each moment loads (D-458, docs/specs/loads.md): the app's build on the emulators in
+  headless Chrome, a small and a big seeded workspace, cold and warm, local and slow; code KB, listeners and documents
+  read held by scripts/loads-baseline.json (only shrinks: `-- --write`), times printed; `-- --list` every listener and
+  file, `-- <name part>` some moments (about two minutes, by hand; run it before and after any change to what loads)
 - `npm run check:bundle`: what the first screen downloads (D-451): a later moment's code reached by static imports from
   src/main.tsx is refused with the chain that brings it; after a build, the first load's gzipped size against its
   budget (scripts/bundle-baseline.json, only shrinks: `-- --write`); `-- --list` prints what is in it

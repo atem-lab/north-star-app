@@ -26,6 +26,7 @@
     "check:kit": "node scripts/check-kit.mjs",
     "atem-kit": "node scripts/atem-kit.mjs",
     "check:repeats": "node scripts/check-repeats.mjs",
+    "measure:loads": "node scripts/measure-loads.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
     "test": "vitest run",
     "eval": "node evals/cli.mjs",

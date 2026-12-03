@@ -96,5 +96,14 @@ and takes the mark away. Not checked: production's sign-in with Google, a phone,
   shows, and a delete in its first moments sees what hangs off a card. Showing the canvas on what it draws and
   letting the rest follow would change that decision; it needs the user's word and a measurement of how long each
   listener takes on a real workspace.
+  **Measured 2026-12-03** (the real server from the dev app, in Chrome, each figure three runs; read only). The
+  biggest workspace: 39 pieces, 116 cards, 71 texts, 75 places; 3,415 matrix cells (750 KB), 1,104 comparisons
+  (208 KB), 237 links, 207 competitor features, 135 evidence. What the canvas draws (canvases, piece spots, pieces,
+  the six card collections, text, places) asked for alone answers in 170–280 ms. All 19 collections asked for
+  together, as the app does, answer at one moment, 1.15–1.7 s in: the listeners' first answers arrive as one batch,
+  so the canvas's own data waits for the cells. The cells alone take about 1.2 s, the comparisons 0.4 s. A
+  middle-sized workspace (27 pieces, 591 cells): all of it in 0.35–0.5 s. So the wait grows with the matrices, not
+  with the canvas. Not measured: an opening answered from the browser's cache (the tab used had none: no listener
+  ever answered from the cache there, probably because another tab held it), a phone, a slow connection.
 - **A first screen without JavaScript.** The landing still shows only once React has run; drawing it at build time
   would end the blank moment. A bigger change than L1–L3.

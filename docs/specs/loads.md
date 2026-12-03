@@ -1,0 +1,145 @@
+# Loads: one system for everything that loads (D-458)
+
+Status: **agreed 2026-12-03 (D-458). Step 1 of §4 (measuring) is built; steps 2–5 are not.** It grows D-451
+(docs/specs/loading.md: what loads when) from a rule about the first screen's code into a system for all code and
+all data, the way the gallery (D-324) is a system for the UI. Until its steps are built, loading.md says how things
+load today.
+
+## 1. Why
+
+Today's loading works, and is made by hand in every place. Read from the code on 2026-12-03:
+
+- **Code.** 25 places load code later, in 9 different hand-written ways. What shows while it comes, what happens
+  when it fails and whether it is fetched ahead differ in each, and some have none of the three. `check:bundle`
+  sees only the first screen: nothing notices that the coach brings Matrix, Table, Kanban and Documents with it
+  (onboarding/busy.ts imports them; a shared file of 127 KB gzipped), or that export and the agent come with every
+  workspace.
+- **Data.** About 60 places read from the server (21 listeners when a workspace opens, 38 hook calls, 36 one-time
+  reads, 13 Realtime Database listeners). Nothing is shared: the members are listened to in six places, a
+  document's text in five. A component says "not here yet" in 12 different ways. Most callers ignore a failed read:
+  a workspace listener that fails gives an empty list and the canvas opens without that collection, saying nothing.
+- **Writes trust what is loaded.** Every delete, merge, undo and agent change decides what to write from the lists
+  in memory (ops/firestore.ts `apply`, ops/cards.ts `cardCascade`, ops/lens.ts `had`). So loading part of a
+  workspace later is not only a drawing question: a cell written before its collection is here counts as new, and
+  its undo would delete a cell that existed. This is why the workspace waits for all 21 listeners today.
+- **Nothing is measured.** No timing exists in the code. Every number in loading.md was taken by hand.
+- **Measured by hand** (the real server, the biggest workspace): what the canvas draws answers in 0.25 s; asked
+  for together with 3,415 matrix cells it answers in 1.2–1.7 s, because listeners started together answer together.
+
+## 2. The idea
+
+A **load** is anything fetched: a file of code, or data read from a server. Every load is **declared once**, in one
+of two lists, and used only through that list's one door. The declaration says the same few things for every load:
+
+| It says | Values |
+|---|---|
+| its **moment** | `first` · `after` (right after the first screen) · `workspace` (a workspace opens) · `opened` (someone opens it) |
+| what **waits** for it | the curtain · its own place (`Soft`, then into focus) · nothing |
+| whether it is asked for **ahead** | no · `idle` · `near` (the pointer or keyboard comes to what opens it) |
+| what a **failure** shows | always: it stays and says why (D-453); a new version reloads once |
+
+Because every load goes through one door, the door also **measures** it. Measuring is not added later by hand.
+
+### 2.1 Code: parts (`src/app/parts.ts`)
+
+`part(name, () => import(…), { moment, waits, ahead })` gives the one way to use later code: a component to draw
+(the wait and the failure drawn the same everywhere), `load()` for a handler, and the fetch ahead. The 9 hand-made
+ways become this one. Fetching ahead (loading.md's future task) is an option of a part, not code per place.
+
+### 2.2 Data: sources (`src/data/sources.ts`)
+
+`source(name, { moment, read, waits })` declares each read: a workspace's collection, a document's text, the
+members, a thread's messages. Components read with one hook, which gives one shape back (`waiting`, `here`,
+`failed` with its reason, and whether the answer is the cache's or the server's). Two components asking for the
+same source share one listener. A failed read is always said somewhere.
+
+### 2.3 A workspace in tiers, and the rule that keeps writes safe
+
+Each workspace collection declares a tier:
+
+- **frame**: the canvas cannot be drawn without it (pieces, canvases, spots, the cards, text, places, links, tasks,
+  threads, document summaries). The curtain waits for these only.
+- **fill**: drawn on the canvas but may fill in a moment later (matrix cells, evidence, competitor features,
+  comparisons). Started when the frame has answered; where they show stands `Soft` until they come.
+- **asked**: only one place reads it (folders: the Docs place). Started when that place opens.
+
+And one rule that never bends: **reading may be partial, writing never is.** Every write (`apply`, `tracked`, the
+agent, the export, the summary writer) first waits until the whole workspace is here. In the first second a button
+keeps its word and shows it is working (D-453). No delete, merge or undo ever runs on half a workspace, and no
+operation has to say what it needs.
+
+## 3. Seeing and holding it
+
+**The board** (`loads.html`, dev only, never built, like the gallery): every part and source by moment, with what
+waits for it, its size or time as last measured, and its budget. The place to look before adding a load.
+
+**`npm run measure:loads`**: headless Chrome on the emulators, on seeded workspaces of fixed sizes (small; big:
+about 40 pieces and 3,500 cells), on a fast and a slow connection, cold and from the cache. It plays the moments
+(the landing, the workspaces page, opening a workspace, opening each part) and writes one report: for each moment
+the code downloaded, the listeners started, the documents read, and the time until the screen shows.
+
+**The checks** (each with a baseline that only shrinks, as check:kit and check:bundle do):
+
+- `check:loads`: a raw `import()`/`lazy()` outside parts.ts, or a raw `onSnapshot`/`getDoc`/`onValue` outside the
+  sources, is refused; every declared load has its moment, its wait and its failure.
+- `check:bundle`, grown: from the build's own list of files, a budget for every moment (not only the first) and
+  every part; a part reached by static imports from an earlier moment is refused with the chain.
+- In CI the report's **counts** are held (KB per moment, listeners and documents read before the screen shows on
+  the seeded workspace): they are the same on every run. Its **times** are printed and compared, never failed on:
+  CI machines differ too much.
+
+## 4. Order of work
+
+Each step ends with the measure's numbers before and after.
+
+1. **Measure first.** Timing in today's hooks, chunks and curtain; `measure:loads`, the seeds, the first report as
+   the baseline. Nothing else changes. From here every step is judged by numbers.
+2. **Parts.** parts.ts; the 25 places moved onto it; `check:loads` for code; check:bundle by moment and by part.
+   Then what the numbers show is misplaced, one at a time (the coach's reach into the views, export, the agent).
+3. **Sources.** sources.ts under today's hooks; shared listeners; one waiting shape; failures said; `check:loads`
+   for data.
+4. **Tiers.** The write rule first, alone, with tests (a write waits for the whole workspace). Then frame, fill and
+   asked, with `Soft` where fill shows.
+5. **The board**, and the rest the report points at (the workspaces page's listeners per card, a first screen
+   without JavaScript).
+
+## 5. Settled with the user (2026-12-03)
+
+- A write waits for the whole workspace, not only for what it reads: simple, and it cannot be got wrong.
+- Tasks and threads are in the frame: small, and drawn in the HUD.
+- No timings are kept from real use: the seeded measure, and the list in dev, are enough.
+
+## 6. What is built, and what it showed
+
+**Step 1, measuring (2026-12-03).** `src/state/loads.ts` keeps a list of what loaded (`window.__loads`), on only in
+dev and in the measure's own build (`VITE_LOADS=1`); the app people use has none of it. The query hooks write a
+listener's first answer there (how many documents, the cache's or the server's), the curtain each hold and the
+moment it let the page show. `npm run measure:loads` builds the app for the emulators, makes a new test person with
+a small and a big workspace (scripts/loads-seeds.mjs: the big one 126 cards, 3,398 cells, 1,100 comparisons, as the
+biggest real one), and opens each moment in headless Chrome: cold and warm, local and on a slow phone connection.
+The counts are held by scripts/loads-baseline.json; the times are printed.
+
+The first run (local times are the app's own work: the emulators are beside it, there is no network):
+
+| Moment | Code, KB gzipped | Listeners | Documents | Ready, cold | Warm | Slow, cold | Slow, warm |
+|---|---|---|---|---|---|---|---|
+| The landing | 182 | 0 | 0 | 0.13 s | 0.06 s | 2.1 s | 0.9 s |
+| The workspaces page | 897 | 9 | 2 | 0.42 s | 0.39 s | 5.3 s | 1.2 s |
+| A small workspace | 900 | 23 | 138 | 0.66 s | 0.49 s | 6.6 s | 1.6 s |
+| A big workspace | 900 | 23 | 5,310 | 4.9 s | 1.1 s | 23.8 s | 2.3 s |
+
+What it says:
+
+- **The big workspace waits for what the canvas doesn't need.** Its canvas data (10 collections, 186 documents)
+  answers 0.24 s after it is asked. The curtain then waits 4.5 s more for the cells, the evidence, the competitor
+  features and the comparisons. Step 4 is for this.
+- **The workspaces page fetches 897 KB**, the landing's 182 and its own, and then the whole workspace's code ahead
+  (WorkspaceLayout 217 KB, the coach's shared file 112 KB, the documents' 56 KB). Asking ahead is meant; the size of
+  what a workspace needs to start is step 2's.
+- **Every lazy page holds the curtain for almost exactly 300 ms** (`workspaces-code`, `workspace-code`), cold or
+  warm, however fast its code comes. Not yet looked into; step 2.
+- **The curtain never shows for under 0.9 s at the start** (Curtain.tsx `MIN_BOOT_MS`), so "ready" above is when
+  the last thing holding it let go, not when the page showed.
+
+What the list does not see yet: the 8 listeners written outside the hooks, the Realtime Database, one-time reads.
+They come with sources (step 3). The measure is not in CI yet.

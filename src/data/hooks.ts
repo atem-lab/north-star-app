@@ -3,6 +3,7 @@ import { collection, doc, limit, onSnapshot, orderBy, query, type Query, type Qu
 import { useEffect, useMemo, useState } from 'react'
 import { firebase } from './firebase'
 import { db } from './store'
+import { loadBegan } from '../state/loads'
 
 export type WithId<T> = T & { id: string }
 
@@ -34,9 +35,11 @@ export function useQuery<T>(q: Query | null, key: string): Live<WithId<T>[]> {
     q &&
       ((set, fail) => {
         let last = new Map<string, WithId<T>>()
+        const answered = loadBegan('source', key)
         return onSnapshot(
           q,
           (snap) => {
+            answered({ docs: snap.size, cache: snap.metadata.fromCache })
             const changed = new Set(snap.docChanges().map((c) => c.doc.id))
             const next = new Map<string, WithId<T>>()
             const list = snap.docs.map((d) => {
@@ -48,7 +51,7 @@ export function useQuery<T>(q: Query | null, key: string): Live<WithId<T>[]> {
             last = next
             set(list)
           },
-          fail,
+          (e) => (answered({ failed: true }), fail(e)),
         )
       }),
     [],
@@ -61,12 +64,14 @@ export function useDoc<T>(path: string | null): Live<WithId<T> | null> {
   return useSnapshot<WithId<T> | null>(
     !path || !firebase
       ? null
-      : (set, fail) =>
-        onSnapshot(
+      : (set, fail) => {
+        const answered = loadBegan('source', path)
+        return onSnapshot(
           doc(db(), path),
-          (snap) => set(snap.exists() ? { ...(snap.data() as T), id: snap.id } : null),
-          fail,
-        ),
+          (snap) => (answered({ docs: snap.exists() ? 1 : 0, cache: snap.metadata.fromCache }), set(snap.exists() ? { ...(snap.data() as T), id: snap.id } : null)),
+          (e) => (answered({ failed: true }), fail(e)),
+        )
+      },
     null,
     [path],
   )
@@ -103,20 +108,23 @@ export function usePaged<T>(queries: (Query | null)[], key: string, field: strin
       const keep = s.key === key && s.docs.length === live.length
       return { key, n, docs: keep ? [...s.docs] : live.map(() => null), fresh: live.map(() => false), error: null }
     })
-    const offs = live.map((q, i) =>
-      onSnapshot(
+    const offs = live.map((q, i) => {
+      const answered = loadBegan('source', `${key}#${i}`)
+      return onSnapshot(
         query(q, orderBy(field, dir), limit(n)),
-        (snap) =>
+        (snap) => (
+          answered({ docs: snap.size, cache: snap.metadata.fromCache }),
           setStreams((s) => {
             const docs = [...s.docs]
             const fresh = [...s.fresh]
             docs[i] = snap.docs.map((d) => ({ ...(d.data() as T), id: d.id }))
             fresh[i] = true
             return { ...s, docs, fresh }
-          }),
-        (error) => setStreams((s) => ({ ...s, error })),
-      ),
-    )
+          })
+        ),
+        (error) => (answered({ failed: true }), setStreams((s) => ({ ...s, error }))),
+      )
+    })
     return () => offs.forEach((off) => off())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, n])
