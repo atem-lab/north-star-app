@@ -13,7 +13,7 @@ flows to write, most valuable first. Each one: the steps, what must be true at t
   checked yet (§3).
 
 A flow is written failing first when it comes from a fault found by hand. ✅ marks the built ones: tests/flows/
-focus-escape, escape-chain (§1), panels (§2, §5) and agent-corner (2.10). With only a left column open the sheet's right side is its gap
+focus-escape, escape-chain (§1), panels (§2, §5) and agent-corner (2.10, 2.11). With only a left column open the sheet's right side is its gap
 (8 px), not 0: panels' 2.6 compares with that.
 
 ## 1. Escape: what opened last closes first, the next one goes on down
@@ -57,7 +57,7 @@ sheet that never comes back, breaks the layout everywhere after it.
 | 2.8 | Place in the address | open Talk, read the route | `?place=talk`; back closes it | stage (the demo doesn't keep places in the address: `usePlaceAddress` is WorkspaceLayout's) |
 | 2.9 | ✅ Leaving focus with a panel open | click card, `[unfocus]` | panel gone with the focus, sheet 0 | built |
 | 2.10 | ✅ The orb back in its corner | a card's panel opened, closed by Esc or `×` | the orb stepped left of the panel, then back where it was | built (agent-corner) |
-| 2.11 | Agent and card share the right | ⌘J, click card, switch tabs, close both | tabs while both, the orb back in its corner after | ready (stage `plane-focus-agent`) |
+| 2.11 | ✅ Agent and card share the right | ⌘J, a message (the dev stub: `query: 'agentStub=1'`), click card, switch tabs, close both | tabs while both, the agent's alone after the card's, the orb back in its corner | built (agent-corner) |
 
 ## 3. Making the stage able to do more
 

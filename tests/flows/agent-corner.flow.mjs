@@ -27,6 +27,11 @@ async function orbShown(f) {
   throw new Error('the orb never came')
 }
 
+// The right column shown (the other one is behind it, inert), and its tabs.
+const SHOWN = 'aside[role=dialog]:not([data-behind])'
+// Tabs as segments (RightTabs.tsx), so a radiogroup.
+const TABS = '[aria-label="What the right column shows"]'
+
 const same = (a, b) => a && b && Math.abs(a.x - b.x) <= 1 && Math.abs(a.y - b.y) <= 1
 
 export default [
@@ -63,6 +68,52 @@ export default [
       const back = await orb(f)
       if (!same(back, home)) throw new Error(`the orb isn't back in its corner: home ${JSON.stringify(home)}, now ${JSON.stringify(back)}`)
       await f.expect('the panel left', (s) => s.columns.length === 0 && s.sheetRight === 0)
+    },
+  },
+  {
+    // docs/specs/flows.md 2.11: the right is one column (D-435), the thing's panel and the agent's by tabs, what came
+    // last in front; both closed, the orb is back where it was.
+    name: "the agent's column and a card's panel share the right by tabs; both closed, the orb back in its corner",
+    stage: 'plane-focus-agent',
+    // The agent answers from its dev stub: no model, no key; sending a message is what opens its column.
+    query: 'agentStub=1',
+    async run(f) {
+      await f.tick(OPEN)
+      const home = await orbShown(f)
+      await f.page.keyboard.down('Meta')
+      await f.page.keyboard.press('j')
+      await f.page.keyboard.up('Meta')
+      await f.tick(OPEN)
+      await f.page.type('[data-agent-input]', 'hello')
+      await f.key('Enter')
+      await f.tick(2000)
+      const right = () => f.read(() => window.__demoStores.useRightColumn.getState())
+      let r = await right()
+      if (!r.agent || r.thing) throw new Error(`the agent's column didn't open alone: ${JSON.stringify(r)}`)
+      await f.click(CARD)
+      await f.tick(OPEN)
+      r = await right()
+      if (!r.agent || !r.thing || r.front !== 'thing') throw new Error(`the card's panel isn't in front beside the agent: ${JSON.stringify(r)}`)
+      await f.expect('one column shown, the other behind', (s) => s.cardSelected === 'r-greasy')
+      if ((await f.count(`${SHOWN} ${TABS}`)) !== 1) throw new Error('no tabs over the right column')
+      await f.click(`${SHOWN} ${TABS} [data-value=agent]`)
+      await f.tick(OPEN)
+      r = await right()
+      if (r.front !== 'agent') throw new Error(`the agent's tab didn't bring it in front: ${JSON.stringify(r)}`)
+      await f.click(`${SHOWN} ${TABS} [data-value=thing]`)
+      await f.tick(OPEN)
+      await f.click(`${SHOWN} button[aria-label="close"]`)
+      await f.tick(LEAVE)
+      r = await right()
+      if (!r.agent || r.thing) throw new Error(`the card's panel closed, the agent's should be left alone: ${JSON.stringify(r)}`)
+      if (await f.count(`${SHOWN} ${TABS}`)) throw new Error('tabs left with one column')
+      await f.page.keyboard.down('Meta')
+      await f.page.keyboard.press('j')
+      await f.page.keyboard.up('Meta')
+      await f.tick(LEAVE)
+      const back = await orb(f)
+      if (!same(back, home)) throw new Error(`the orb isn't back in its corner: home ${JSON.stringify(home)}, now ${JSON.stringify(back)}`)
+      await f.expect('no column left, the sheet back, still in focus', (s) => s.focused && s.columns.length === 0 && s.sheetRight === 0)
     },
   },
 ]

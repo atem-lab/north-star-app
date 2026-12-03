@@ -106,7 +106,9 @@ function useAgentAddress(wid: string, uid: string | undefined) {
   useEffect(() => {
     if (arrived.current !== wid) return
     const want = mode === 'column' ? (full ? 'full' : 'open') : null
-    const q = new URLSearchParams(window.location.search)
+    // From the router's address, which is the window's in the app; the demo's stage has a router of its own (a flow's
+    // focus was lost when this read the window's, D-455).
+    const q = new URLSearchParams(params)
     if (q.get('agent') === want) return
     if (want) q.set('agent', want)
     else q.delete('agent')

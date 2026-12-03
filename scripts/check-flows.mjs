@@ -3,7 +3,8 @@
 // Escape from the plane's focus under it, found by hand) slips past them. A flow is a file in tests/flows/
 // (`<name>.flow.mjs`): a stage to start on (src/demo/flowStages.ts, the demo realm: a made-up workspace, no Firebase) and
 // what to do there with real key presses and clicks in headless Chrome, the stage's clock moved on only by the flow
-// (`f.tick`), so every run is the same. About half a minute; by hand and in CI's own job, not in the write hook.
+// (`f.tick`), so every run is the same. A flow's `query` goes on the page's address (`agentStub=1`: the agent answers
+// from its dev stub, no model, no key). About half a minute; by hand and in CI's own job, not in the write hook.
 //   npm run check:flows -- escape     only the flows with `escape` in their file's name
 //   FLOWS_DEBUG=1 npm run check:flows  each step printed as it's taken
 import { readdirSync } from 'node:fs'
@@ -91,7 +92,7 @@ try {
     const name = `${flow.file.replace('.flow.mjs', '')}: ${flow.name}`
     try {
       if (process.env.FLOWS_DEBUG) console.log('  start', name)
-      await page.goto(`${server.url}/demo.html#flow=${flow.stage}`, { waitUntil: 'load', timeout: READY_MS })
+      await page.goto(`${server.url}/demo.html${flow.query ? `?${flow.query}` : ''}#flow=${flow.stage}`, { waitUntil: 'load', timeout: READY_MS })
       // Asked from here: in the page, its timers and frames are the stage's clock, which stands still (waitForFunction
       // would wait for good).
       for (const end = Date.now() + READY_MS; !(await page.evaluate(() => !!(window.__demo?.ready || window.__demo?.error))); ) {
