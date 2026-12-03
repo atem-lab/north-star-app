@@ -4,8 +4,9 @@
 // (D-373's `mayWrite`) send or fold, from a copy of the roles and the document's author and sharing (access.ts): nothing
 // starts until the copy says what this tab's summary does. A document's shared text goes with it (a function, when its
 // summary is deleted). No Yjs here: bytes in, bytes out (liveText.ts holds the text).
-import { push, ref, runTransaction, serverTimestamp, set, update, type DataSnapshot } from 'firebase/database'
+import { ref, serverTimestamp, type DataSnapshot } from 'firebase/database'
 import { watchAdded, watchRemoved, watchValue } from './reads'
+import { rtPush, rtSet, rtTransact, rtUpdate } from './writes'
 import { fromBase64, toBase64 } from '../model/base64'
 import { LIVE_DROP_BATCH } from '../model/limits'
 import { whenDocMirrored, type DocAccess } from './access'
@@ -97,24 +98,24 @@ export function rtdbLive(wid: string, id: string, uid: string, doc: DocAccess): 
       }, onError)
     },
     send(u) {
-      const node = push(editsRef)
-      const done = allowed.then(() => set(node, { u: toBase64(u), by: uid, at: serverTimestamp() }))
+      const node = rtPush(editsRef)
+      const done = allowed.then(() => rtSet(node, { u: toBase64(u), by: uid, at: serverTimestamp() }))
       return { id: node.key!, done }
     },
     async seed(s) {
       await allowed
       // Made only if there's none: someone else's, there first, is taken as it is (two seeds would double the text).
-      const r = await runTransaction(stateRef, (now: Stored | null) => (now ? undefined : { s: toBase64(s), v: 0, at: serverTimestamp() }))
+      const r = await rtTransact(stateRef, (now: Stored | null) => (now ? undefined : { s: toBase64(s), v: 0, at: serverTimestamp() }))
       return asState(r.snapshot.val() as Stored | null) ?? { s, v: 0 }
     },
     async compact(fold, drop) {
       await allowed
-      await runTransaction(stateRef, (now: Stored | null) => {
+      await rtTransact(stateRef, (now: Stored | null) => {
         const old = asState(now)
         return { s: toBase64(fold(old?.s ?? null)), v: old ? old.v + 1 : 0, at: serverTimestamp() }
       })
       for (let i = 0; i < drop.length; i += LIVE_DROP_BATCH) {
-        await update(editsRef, Object.fromEntries(drop.slice(i, i + LIVE_DROP_BATCH).map((eid) => [eid, null])))
+        await rtUpdate(editsRef, Object.fromEntries(drop.slice(i, i + LIVE_DROP_BATCH).map((eid) => [eid, null])))
       }
     },
   }

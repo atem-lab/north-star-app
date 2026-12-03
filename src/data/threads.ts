@@ -4,7 +4,8 @@
 // says who wrote last. Mentions (D-166) are member ids on the message and, gathered, on the thread. What you've read is
 // `threadReads/{your uid}`: each thread's `lastAt` when you last had it open.
 import { useCallback, useSyncExternalStore } from 'react'
-import { arrayUnion, collection, doc, increment, limit, orderBy, query, setDoc, updateDoc, writeBatch, deleteField } from 'firebase/firestore'
+import { arrayUnion, collection, doc, increment, limit, orderBy, query, deleteField } from 'firebase/firestore'
+import { newBatch, patchDoc, putDoc } from './writes'
 import { fetchDoc, fetchDocs, watchDoc } from './reads'
 import { firebase } from './firebase'
 import { db } from './store'
@@ -102,7 +103,7 @@ export async function startThread(wid: string, t: NewThread, text: string, menti
     createdAt: now,
     updatedAt: now,
   }
-  const batch = writeBatch(db())
+  const batch = newBatch()
   batch.set(ref, thread)
   batch.set(doc(messagesOf(wid, ref.id)), { ...who, text: text.slice(0, MESSAGE_MAX), ...(ids.length && { mentions: ids }), createdAt: now } satisfies ThreadMessage)
   await batch.commit()
@@ -114,7 +115,7 @@ export async function reply(wid: string, tid: string, text: string, mentions: st
   const who = me()
   const now = Date.now()
   const ids = cap(mentions)
-  const batch = writeBatch(db())
+  const batch = newBatch()
   // The rules check the count and the preview against this message, made in the same batch (`lastMid` names it).
   const mref = doc(messagesOf(wid, tid))
   batch.set(mref, { ...who, text: text.slice(0, MESSAGE_MAX), ...(ids.length && { mentions: ids }), createdAt: now } satisfies ThreadMessage)
@@ -140,7 +141,7 @@ export async function editMessage(wid: string, tid: string, mid: string, text: s
   const [t, m] = await Promise.all([fetchDoc(doc(threadsOf(wid), tid)), fetchDoc(doc(messagesOf(wid, tid), mid))])
   const thread = t.data() as Thread | undefined
   const msg = m.data() as ThreadMessage | undefined
-  const batch = writeBatch(db())
+  const batch = newBatch()
   batch.update(doc(messagesOf(wid, tid), mid), { text: body, mentions: ids.length ? ids : deleteField(), editedAt: Date.now() })
   if (thread && msg && (thread.lastMid === mid || (thread.lastUid === msg.uid && thread.lastAt === msg.createdAt)))
     batch.update(doc(threadsOf(wid), tid), { lastText: body.length <= PREVIEW_MAX ? body : deleteField(), updatedAt: Date.now() })
@@ -157,7 +158,7 @@ export async function deleteMessage(wid: string, tid: string, mid: string, wasLa
   const newest = await fetchDocs(query(messagesOf(wid, tid), orderBy('createdAt', 'desc'), limit(2)))
   const before = newest.docs.find((d) => d.id !== mid)
   const prev = before?.data() as ThreadMessage | undefined
-  const batch = writeBatch(db())
+  const batch = newBatch()
   batch.delete(doc(messagesOf(wid, tid), mid))
   batch.update(doc(threadsOf(wid), tid), {
     count: increment(-1),
@@ -177,7 +178,7 @@ export async function deleteMessage(wid: string, tid: string, mid: string, wasLa
 
 export function setResolved(wid: string, tid: string, resolved: boolean) {
   const { uid } = me()
-  return updateDoc(doc(threadsOf(wid), tid), resolved ? { resolved: true, resolvedBy: uid, updatedAt: Date.now() } : { resolved: deleteField(), resolvedBy: deleteField(), updatedAt: Date.now() })
+  return patchDoc(doc(threadsOf(wid), tid), resolved ? { resolved: true, resolvedBy: uid, updatedAt: Date.now() } : { resolved: deleteField(), resolvedBy: deleteField(), updatedAt: Date.now() })
 }
 
 // The thread and every message in it; owners, or whoever wrote the one message left (its starter, or an answer
@@ -191,7 +192,7 @@ export async function deleteThread(wid: string, tid: string) {
   for (;;) {
     const msgs = await fetchDocs(query(messagesOf(wid, tid), limit(first ? DELETE_BATCH - 1 : DELETE_BATCH)))
     if (!first && msgs.empty) return
-    const batch = writeBatch(db())
+    const batch = newBatch()
     for (const d of msgs.docs) batch.delete(d.ref)
     if (first) batch.delete(doc(threadsOf(wid), tid))
     await batch.commit()
@@ -208,11 +209,11 @@ export async function markTasksSeen(wid: string, at = Date.now()) {
   if (!user) return
   const ref = readsRef(wid, user.uid)
   try {
-    await updateDoc(ref, { tasks: at, updatedAt: Date.now() })
+    await patchDoc(ref, { tasks: at, updatedAt: Date.now() })
   } catch (e) {
     // Not there yet, the rules refuse the update (permission-denied, not not-found: a new doc wants `seen`): look first.
     if ((await fetchDoc(ref)).exists()) throw e
-    await setDoc(ref, { seen: {}, tasks: at, updatedAt: Date.now() }, { merge: true })
+    await putDoc(ref, { seen: {}, tasks: at, updatedAt: Date.now() }, { merge: true })
   }
 }
 
@@ -221,7 +222,7 @@ export async function markTasksSeen(wid: string, at = Date.now()) {
 export function markSeen(wid: string, tid: string, at: number) {
   const user = firebase?.auth.currentUser
   if (!user) return Promise.resolve()
-  return setDoc(readsRef(wid, user.uid), { seen: { [tid]: at }, updatedAt: Date.now() }, { merge: true })
+  return putDoc(readsRef(wid, user.uid), { seen: { [tid]: at }, updatedAt: Date.now() }, { merge: true })
 }
 
 // New to you: someone else wrote in it since you last read it.

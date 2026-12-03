@@ -9,10 +9,11 @@
 //
 // The pieces (pieces.ts): a `documents` piece lists them (a table or a shelf of sheets, `DocumentsSetup`); a `document`
 // piece shows one (`docId`).
-import { collection, deleteField, doc, query, updateDoc, where, writeBatch, type DocumentReference } from 'firebase/firestore'
+import { collection, deleteField, doc, query, where, type DocumentReference } from 'firebase/firestore'
+import { newBatch, patchDoc, sendFile } from './writes'
 import { fetchDoc, fetchFile } from './reads'
 import { useEffect, useMemo, useState } from 'react'
-import { storageOf, useEmulators } from './firebase'
+import { useEmulators } from './firebase'
 import { db } from './store'
 import { absent, tracked } from './history'
 import { useDoc, useQuery, type WithId } from './hooks'
@@ -21,7 +22,6 @@ export { DOC_LIMITS } from '../model/shapes'
 export type { DocKind, DocCol } from '../model/shapes'
 import { DOC_LIMITS, type DocCol, type DocKind } from '../model/shapes'
 import { bytesOf, excerptOf, markdownSummary, NOTES_ID, wordsOf } from '../model/notes'
-import { firebaseStorage } from './data.parts'
 
 // Where it came from: uploaded by someone, or written by the assistant.
 export type DocOrigin = 'upload' | 'assistant'
@@ -181,11 +181,10 @@ export async function uploadFile(wid: string, who: { uid: string; name: string }
   if (!filesAvailable) throw new DocumentError('files come with Storage')
   const ref = doc(docsOf(wid))
   const at = `workspaces/${wid}/documents/${ref.id}`
-  const [st, { ref: fileRef, uploadBytes }] = await Promise.all([storageOf(), firebaseStorage.load()])
   const path = `${at}/${storedName(file.name)}`
-  await uploadBytes(fileRef(st, path), file, { contentType: type })
+  await sendFile(path, file, type)
   const thumbPath = facts.thumb ? `${at}/thumb.webp` : undefined
-  if (facts.thumb && thumbPath) await uploadBytes(fileRef(st, thumbPath), facts.thumb, { contentType: 'image/webp' })
+  if (facts.thumb && thumbPath) await sendFile(thumbPath, facts.thumb, 'image/webp')
   const now = Date.now()
   const summary: Doc = {
     kind: type === 'application/pdf' ? 'pdf' : 'image',
@@ -204,7 +203,7 @@ export async function uploadFile(wid: string, who: { uid: string; name: string }
     updatedAt: now,
   }
   await tracked('upload a file', [ref], () => {
-    const batch = writeBatch(db())
+    const batch = newBatch()
     batch.set(ref, summary)
     return batch.commit()
   }, { before: absent([ref]) })
@@ -267,7 +266,7 @@ async function makeMarkdown(wid: string, who: { uid: string; name: string }, tit
   const now = Date.now()
   const summary: Doc = markdownSummary(text, { title, uid: who.uid, name: who.name, origin: 'upload', shared: false, createdAt: now, now })
   await tracked(what, [ref, body], () => {
-    const batch = writeBatch(db())
+    const batch = newBatch()
     batch.set(ref, summary)
     batch.set(body, { text })
     return batch.commit()
@@ -309,7 +308,7 @@ export const newDocument = (wid: string, who: { uid: string; name: string }): Pr
 // old text over everyone's). Everyone's text is the same once merged, so whoever writes last writes the same thing.
 export function writeDocumentText(wid: string, id: string, text: string) {
   if (bytesOf(text) > DOC_LIMITS.text) return Promise.reject(new DocumentError('over 900 KB of text'))
-  const batch = writeBatch(db())
+  const batch = newBatch()
   const excerpt = excerptOf(text)
   batch.update(docRef(wid, id), { excerpt: excerpt || deleteField(), size: bytesOf(text), words: wordsOf(text), updatedAt: Date.now() })
   batch.set(bodyRef(wid, id), { text })
@@ -320,7 +319,7 @@ export function writeDocumentText(wid: string, id: string, text: string) {
 
 export function shareDocument(wid: string, id: string, shared: boolean) {
   const ref = docRef(wid, id)
-  return tracked(shared ? 'share a document' : 'unshare a document', [ref], () => updateDoc(ref, { shared, updatedAt: Date.now() }))
+  return tracked(shared ? 'share a document' : 'unshare a document', [ref], () => patchDoc(ref, { shared, updatedAt: Date.now() }))
 }
 
 // Unshared while it's on the canvas on its own (D-232): its pieces go with it, since no one else could see them any more.
@@ -328,7 +327,7 @@ export function shareDocument(wid: string, id: string, shared: boolean) {
 export function unshareDocument(wid: string, id: string, pieces: DocumentReference[]) {
   const ref = docRef(wid, id)
   return tracked('unshare a document', [ref, ...pieces], () => {
-    const batch = writeBatch(db())
+    const batch = newBatch()
     pieces.forEach((p) => batch.delete(p))
     batch.update(ref, { shared: false, updatedAt: Date.now() })
     return batch.commit()
@@ -339,7 +338,7 @@ export function renameDocument(wid: string, id: string, title: string) {
   const ref = docRef(wid, id)
   const value = title.trim().slice(0, DOC_LIMITS.title)
   if (!value) return Promise.resolve()
-  return tracked('rename a document', [ref], () => updateDoc(ref, { title: value, updatedAt: Date.now() }), { key: `doc-title:${id}` })
+  return tracked('rename a document', [ref], () => patchDoc(ref, { title: value, updatedAt: Date.now() }), { key: `doc-title:${id}` })
 }
 
 // The document, its content and every piece showing it, as one undo step. The body first: its rule reads the summary.
@@ -349,7 +348,7 @@ export async function deleteDocument(wid: string, id: string, pieces: DocumentRe
   const ref = docRef(wid, id)
   const body = bodyRef(wid, id)
   return tracked('delete a document', [ref, body, ...pieces], () => {
-    const batch = writeBatch(db())
+    const batch = newBatch()
     batch.delete(body)
     pieces.forEach((p) => batch.delete(p))
     batch.delete(ref)

@@ -5,6 +5,7 @@
 // new workspace; if a write fails, the half-made workspace is deleted.
 import { collection, doc, type DocumentReference } from 'firebase/firestore'
 import { fetchDoc } from './reads'
+import { sendFile } from './writes'
 import {
   cleanCanvas,
   cleanFolder,
@@ -28,7 +29,6 @@ import { ALL_TYPES, CARD_COLLECTION, type AnyType } from './cards'
 import { CANVAS } from './labels'
 import { MAIN } from './canvases'
 import { SUB, subKey } from './matrix'
-import { storageOf } from './firebase'
 import { db } from './store'
 import { filesAvailable } from './documents'
 import type { Workspace } from './model'
@@ -39,7 +39,6 @@ import { placeId } from '../model/placement'
 import { comparisonId } from '../model/shapes'
 import { cellKey } from '../model/matrix'
 import { ID_MAX, PACKAGE_MEMBERS_MAX } from '../model/limits'
-import { firebaseStorage } from './data.parts'
 
 // A document's content rule reads its summary (getAfter), and a batch's rules may read at most 20 documents.
 const DOCUMENTS_PER_BATCH = 6
@@ -303,10 +302,7 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
 }
 
 // A file's bytes into Storage (D-425).
-async function putFile(path: string, bytes: Uint8Array, contentType: string) {
-  const [st, { ref, uploadBytes }] = await Promise.all([storageOf(), firebaseStorage.load()])
-  await uploadBytes(ref(st, path), bytes, { contentType })
-}
+const putFile = (path: string, bytes: Uint8Array, contentType: string) => sendFile(path, bytes, contentType)
 
 // One after another, as batches.ts cuts them (one batch while it fits, D-369): a later one may need what an earlier wrote.
 async function commit(writes: Write[]) {

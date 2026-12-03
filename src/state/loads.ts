@@ -6,10 +6,12 @@
 // - a `read`: a one-time read (data/reads.ts)
 // - a `call`: a server function called (data/firebase.ts `callFunction`) or a request made with fetch (state/net.ts):
 //   its name and how long it took, never what was sent
+// - a `write`: a write to the server (data/writes.ts): where it went and how many times (`n`), one line per place
+//   however often it is written to (a cursor is written ten times a second), never what was written
 // - a `hold`: something holding the loading curtain, from when it took hold to when it let go
 // - a `mark`: a moment (`revealed`: the curtain let the page show)
 // Read from `window.__loads` (the measure, or the console); times are milliseconds since the page began.
-export type Load = { kind: 'part' | 'source' | 'read' | 'call' | 'hold' | 'mark'; name: string; at: number; ms?: number; docs?: number; cache?: boolean; failed?: boolean }
+export type Load = { kind: 'part' | 'source' | 'read' | 'call' | 'write' | 'hold' | 'mark'; name: string; at: number; ms?: number; docs?: number; cache?: boolean; failed?: boolean; n?: number }
 
 const ON = import.meta.env.DEV || import.meta.env.VITE_LOADS === '1'
 const list: Load[] = []
@@ -27,6 +29,18 @@ export function loadBegan(kind: 'part' | 'source' | 'read' | 'call' | 'hold', na
     said = true
     list.push({ kind, name, at: Math.round(at), ms: Math.round(performance.now() - at), ...more })
   }
+}
+
+// Something done over and over, counted in one line: the first time it is written down, after that its `n` grows.
+const counted = new Map<string, Load>()
+export function loadCounted(kind: 'write', name: string) {
+  if (!ON) return
+  const key = `${kind}:${name}`
+  const was = counted.get(key)
+  if (was) return void (was.n = (was.n ?? 1) + 1)
+  const line: Load = { kind, name, at: Math.round(performance.now()), n: 1 }
+  counted.set(key, line)
+  list.push(line)
 }
 
 export function loadMark(name: string) {

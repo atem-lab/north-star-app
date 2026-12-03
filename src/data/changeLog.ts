@@ -12,7 +12,8 @@
 // rules refuse it), and when turned off (`setChangeLogOn(false)`, kept in this browser).
 //
 // READ by the agent: the newest entries, live, with the people's names for whats_new (agentStore's snapshot).
-import { addDoc, collection, limit, orderBy, query } from 'firebase/firestore'
+import { collection, limit, orderBy, query } from 'firebase/firestore'
+import { addOne } from './writes'
 import { watchQuery } from './reads'
 import { firebase, isDemo } from './firebase'
 import { db } from './store'
@@ -51,7 +52,7 @@ function send(p: NonNullable<typeof pending>) {
   if (p.timer) clearTimeout(p.timer)
   if (pending === p) pending = null
   if (!on || !firebase) return
-  void addDoc(collection(db(), 'workspaces', p.wid, 'changes'), toChangeDoc(p.entry)).catch(() => {})
+  void addOne(collection(db(), 'workspaces', p.wid, 'changes'), toChangeDoc(p.entry)).catch(() => {})
 }
 
 function told(_label: string, meta?: TrackedMeta) {

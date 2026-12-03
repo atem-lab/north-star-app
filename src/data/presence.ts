@@ -1,8 +1,9 @@
 // Presence and live cursors (Phase 3, D-016, D-065): ephemeral state in RTDB at presence/{wid}/{uid}.
 // Each tab writes its whole node (small), so if another tab of the same user disconnects and removes it,
 // the next write puts it back. onDisconnect() removes it when the tab goes away.
-import { onDisconnect, ref, remove, serverTimestamp, set, type Database, type DatabaseReference } from 'firebase/database'
+import { ref, serverTimestamp, type Database, type DatabaseReference } from 'firebase/database'
 import { quiet, watchValue } from './reads'
+import { rtRemove, rtSet, whenGone } from './writes'
 import { useEffect } from 'react'
 import { create } from 'zustand'
 import { accents } from '../styles/tokens'
@@ -208,7 +209,7 @@ function flush() {
   lastWrite = performance.now()
   // Drop undefined fields: RTDB refuses them.
   const data = Object.fromEntries(Object.entries(mine.data).filter(([, v]) => v !== undefined))
-  set(mine.node, { ...data, since: mine.since ?? serverTimestamp(), ts: serverTimestamp() }).catch(() => {})
+  rtSet(mine.node, { ...data, since: mine.since ?? serverTimestamp(), ts: serverTimestamp() }).catch(() => {})
 }
 
 function schedule() {
@@ -288,7 +289,7 @@ export async function leavePresence() {
   const node = mine?.node
   if (!node) return
   mine = null
-  await Promise.allSettled([onDisconnect(node).cancel(), remove(node)])
+  await Promise.allSettled([whenGone(node).cancel(), rtRemove(node)])
 }
 
 // Announce yourself in a workspace while mounted, and listen for everyone else.
@@ -335,8 +336,8 @@ export function usePresenceSession(wid: string, user: AuthUser | null, view: Pre
       setCarets([])
       usePresence.setState({ peers: [], myColor: null, following: null })
       if (wasLive) {
-        onDisconnect(node).cancel().catch(() => {})
-        remove(node).catch(() => {})
+        whenGone(node).cancel().catch(() => {})
+        rtRemove(node).catch(() => {})
       }
     }
 
@@ -346,7 +347,7 @@ export function usePresenceSession(wid: string, user: AuthUser | null, view: Pre
         ref(rtdb, '.info/connected'),
         (snap) => {
           if (snap.val() !== true) return
-          onDisconnect(node)
+          whenGone(node)
             .remove()
             .then(flush)
             .catch(() => {})

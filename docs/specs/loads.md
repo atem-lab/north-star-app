@@ -257,8 +257,20 @@ one caller.
 check:kit's `rawRead` now refuses `httpsCallable`, `getBlob`, `getBytes` and `getDownloadURL` by hand too, and its
 new `rawFetch` a bare `fetch(`; both at 0. The measure counts these as `calls` (a workspace's opening makes one on
 the emulators: the ask for the access copy, which the server keeps by itself where functions run).
-Outside still: writes (they have their own door, `tracked`, and are not counted), uploads to Storage, and the
-Realtime Database's two transactions in live writing.
+
+**Writes too (2026-12-04; the user: "yazmalara da çeki düzen versek olmaz mı?").** The workspace's own content was
+already written through one door, `tracked` (history.ts: its undo step, refused while the workspace is not whole or
+read only). What had none was everything else: 62 writes by hand in 16 files (who is in a workspace, invites, a
+thread's messages, what someone has read, documents, presence, files). `src/data/writes.ts` is their home now:
+`putDoc`, `patchDoc`, `dropDoc`, `addOne`, `newBatch` (counted when committed), `sendFile`, and for the Realtime
+Database `rtSet`, `rtUpdate`, `rtRemove`, `rtPush`, `rtTransact`, `whenGone`. Each is counted in the loads list by
+where it went and how many times, one line per place (a cursor is written ten times a second), never by what was
+written. check:kit's `rawWrite` refuses one anywhere else (for the Realtime Database, whose writers are called
+`set` and `update`, it is the import that is refused); at 0. The measure counts the places a moment writes to:
+opening a workspace writes one thing on the emulators, when you were last there.
+Not changed: what any write does, when it happens, or what its failure shows; several still say nothing when they
+fail (`.catch(() => {})`: the change log's entry, the summary, presence). And the measure in CI: its own job
+(`loads`), not yet run there.
 
 ## 7. Open, to look at with the user (noted 2026-12-03: "sonra bakarız")
 

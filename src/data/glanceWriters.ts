@@ -1,6 +1,7 @@
 // What a workspace writes for the workspaces page to show without loading it (D-338, glance.ts reads them): that you
 // are in it, and its picture. From inside a workspace only, so they come with its code and the page stays light (D-451).
-import { doc, setDoc, updateDoc } from 'firebase/firestore'
+import { doc } from 'firebase/firestore'
+import { patchDoc, putDoc } from './writes'
 import { fetchDoc } from './reads'
 import { useEffect, useRef } from 'react'
 import { firebase, isDemo } from './firebase'
@@ -23,12 +24,12 @@ async function markVisited(wid: string, force = false) {
   lastVisit = { ...lastVisit, [wid]: now }
   const r = doc(db(), 'workspaces', wid, 'threadReads', user.uid)
   try {
-    await updateDoc(r, { visited: now, updatedAt: now })
+    await patchDoc(r, { visited: now, updatedAt: now })
   } catch {
     // Not there yet: the rules refuse an update with no `seen` (permission-denied, not not-found), so look first; a
     // merge with `seen: {}` on one that's there would empty its threads' read marks.
     const there = await fetchDoc(r).then((d) => d.exists()).catch(() => true)
-    if (!there) await setDoc(r, { seen: {}, visited: now, updatedAt: now }, { merge: true }).catch(() => {})
+    if (!there) await putDoc(r, { seen: {}, visited: now, updatedAt: now }, { merge: true }).catch(() => {})
   }
 }
 export function useMarkVisits(wid: string) {
@@ -72,7 +73,7 @@ export function useSummaryWriter(wid: string, data: WorkspaceData, loading: bool
       written = key
       writtenAt = Date.now()
       const d: SummaryDoc = { by: user.uid, at: Date.now(), ...s }
-      setDoc(doc(db(), 'workspaces', wid, 'summary', 'main'), d).catch(() => {})
+      putDoc(doc(db(), 'workspaces', wid, 'summary', 'main'), d).catch(() => {})
     }
     // What's there already: written now when this browser's differs (a workspace nobody pictured yet, or changed).
     fetchDoc(doc(db(), 'workspaces', wid, 'summary', 'main'))

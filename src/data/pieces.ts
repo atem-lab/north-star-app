@@ -2,7 +2,8 @@
 // documents (D-232): a list of them, or one on its own; kanbans (D-251).
 // Every write is an op (S6, src/ops/pieces.ts) behind the same signature: the canvas shown (this module's global, R1) is
 // read here and passed to the op, which never reads it.
-import { collection, doc, writeBatch } from 'firebase/firestore'
+import { collection, doc } from 'firebase/firestore'
+import { newBatch } from './writes'
 import { emptySetup, type MatrixSetup } from './matrix'
 import { emptyTable, type TableSetup } from './table'
 import { docRef, type Doc, type DocumentsSetup } from './documents'
@@ -130,7 +131,7 @@ export async function placeDocument(wid: string, d: Pick<Doc, 'shared' | 'kind' 
   const now = Date.now()
   const shared = docRef(wid, d.id)
   await tracked('share and place a document', [ref, shared], () => {
-    const batch = writeBatch(db())
+    const batch = newBatch()
     batch.set(ref, { kind: 'document', docId: d.id, ...box, ...canvasField(), createdAt: now, updatedAt: now })
     batch.update(shared, { shared: true, updatedAt: now })
     return batch.commit()

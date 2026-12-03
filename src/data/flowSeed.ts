@@ -3,7 +3,8 @@
 // signed in as a test person, on a workspace made for it by the app's own import (importWorkspace: the .zip's bundle,
 // cleaned and checked as a person's file is), with every lesson seen so none covers the screen. Reached only through
 // `window.__flow`, set by main.tsx in dev on the emulators; never in a build.
-import { collection, doc, setDoc } from 'firebase/firestore'
+import { collection, doc } from 'firebase/firestore'
+import { putDoc } from './writes'
 import { fetchDocs } from './reads'
 import { BUNDLE_COLLECTIONS, BUNDLE_FORMAT, BUNDLE_VERSION, type Bundle } from '../io/bundle'
 import { LESSONS } from '../onboarding/lessons'
@@ -22,7 +23,7 @@ export async function signIn(name = 'Alice') {
   if (!user) throw new Error('not signed in')
   // Every lesson seen, the welcome done, the newest release given: nothing the coach shows over the flow.
   const now = Date.now()
-  await setDoc(doc(db(), 'users', user.uid, 'private', 'onboarding'), {
+  await putDoc(doc(db(), 'users', user.uid, 'private', 'onboarding'), {
     v: 1,
     audience: 'new',
     startedAt: now,

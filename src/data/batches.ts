@@ -1,14 +1,14 @@
 // Writes past what one batch takes (D-361): the items cut into batches of `size` (WRITE_BATCH_MAX unless said; fewer
 // where a batch's rules read other docs), each filled by `put`. The caller commits them one after the other where a rule
 // reads what the last one left (a workspace's delete). Import cuts by bytes too, so it keeps its own.
-import { writeBatch, type WriteBatch } from 'firebase/firestore'
-import { db } from './store'
+import { type WriteBatch } from 'firebase/firestore'
+import { newBatch } from './writes'
 import { ATOMIC_WRITE_BYTES, ATOMIC_WRITE_MAX, WRITE_BATCH_MAX } from '../model/limits'
 
 export function inBatches<T>(items: readonly T[], put: (batch: WriteBatch, item: T) => void, size = WRITE_BATCH_MAX): WriteBatch[] {
   const out: WriteBatch[] = []
   for (let i = 0; i < items.length; i += size) {
-    const batch = writeBatch(db())
+    const batch = newBatch()
     for (const item of items.slice(i, i + size)) put(batch, item)
     out.push(batch)
   }
@@ -31,7 +31,7 @@ export function wholeBatches<T>(items: readonly T[], bytesOf: (item: T) => numbe
   let size = 0
   items.forEach((item, i) => {
     if (!batch || n >= WRITE_BATCH_MAX || size + sizes[i] > ATOMIC_WRITE_BYTES) {
-      batch = writeBatch(db())
+      batch = newBatch()
       out.push(batch)
       n = 0
       size = 0

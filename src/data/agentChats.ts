@@ -6,7 +6,8 @@
 //
 // Not content: no undo step, no change log (chats are nobody's work on the canvas). Never the key, never a tool's raw
 // result: what's saved is what src/agent/chats.ts' chatDocs gives.
-import { collection, doc, limit, orderBy, query, updateDoc, where, writeBatch, type QueryConstraint } from 'firebase/firestore'
+import { collection, doc, limit, orderBy, query, where, type QueryConstraint } from 'firebase/firestore'
+import { newBatch, patchDoc } from './writes'
 import { fetchDoc, fetchDocs } from './reads'
 import { firebase, isDemo } from './firebase'
 import { db } from './store'
@@ -25,7 +26,7 @@ export const chatsAvailable = () => !!firebase && !isDemo
 // The summary and body in one batch (the body's rule reads the summary as the batch leaves it).
 export async function saveChat(wid: string, id: string, summary: ChatSummary, body: ChatBody): Promise<void> {
   if (!chatsAvailable()) return
-  const batch = writeBatch(db())
+  const batch = newBatch()
   batch.set(chatRef(wid, id), summary)
   batch.set(bodyRef(wid, id), body)
   await batch.commit()
@@ -55,12 +56,12 @@ export async function openChat(wid: string, id: string): Promise<{ summary: Chat
   }
 }
 
-export const renameChat = (wid: string, id: string, title: string) => updateDoc(chatRef(wid, id), { title: chatTitle(title), updatedAt: Date.now() })
-export const shareChat = (wid: string, id: string, shared: boolean) => updateDoc(chatRef(wid, id), { shared })
+export const renameChat = (wid: string, id: string, title: string) => patchDoc(chatRef(wid, id), { title: chatTitle(title), updatedAt: Date.now() })
+export const shareChat = (wid: string, id: string, shared: boolean) => patchDoc(chatRef(wid, id), { shared })
 
 // The body first in the batch (its rule reads the summary as it was before the batch).
 export async function deleteChat(wid: string, id: string): Promise<void> {
-  const batch = writeBatch(db())
+  const batch = newBatch()
   batch.delete(bodyRef(wid, id))
   batch.delete(chatRef(wid, id))
   await batch.commit()

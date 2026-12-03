@@ -1,6 +1,7 @@
 // Undo and redo (Q-013): every tracked write snapshots the documents it touches before and after, so undo
 // and redo just put a snapshot back. Local to this tab and workspace; last write wins against collaborators.
-import { deleteDoc, type DocumentData, type DocumentReference } from 'firebase/firestore'
+import { type DocumentData, type DocumentReference } from 'firebase/firestore'
+import { dropDoc } from './writes'
 import { fetchDoc, fetchDocCached } from './reads'
 import { create } from 'zustand'
 import { docBytes, wholeBatches } from './batches'
@@ -198,7 +199,7 @@ async function record(label: string, refs: DocumentReference[], write: Write, op
 export function discardNew(ref: DocumentReference, key: string) {
   if (!writable()) return Promise.resolve()
   return serial(async () => {
-    const pending = deleteDoc(ref)
+    const pending = dropDoc(ref)
     useHistory.setState((h) => ({ past: h.past.filter((p) => p.key !== key), future: h.future.filter((p) => p.key !== key) }))
     return { pending }
   }).then(({ pending }) => pending)

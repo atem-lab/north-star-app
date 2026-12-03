@@ -6,7 +6,8 @@
 // back; what they keep there is `users/{uid}/private/aiKeys` (`sk-…abcd`).
 import { doc } from 'firebase/firestore'
 import { quiet, watchAdded, watchDoc, watchValue } from './reads'
-import { child, onDisconnect, push, ref, remove, serverTimestamp, set } from 'firebase/database'
+import { child, ref, serverTimestamp } from 'firebase/database'
+import { rtPush, rtRemove, rtSet, whenGone } from './writes'
 import type { Changeset } from '../agent/changeset'
 import type { Job } from '../agent/job'
 import type { IdsState } from '../agent/read'
@@ -82,8 +83,8 @@ export function watchRun(uid: string, run: string, on: { event: (e: RunEvent) =>
   if (!rtdb) return () => {}
   const live = ref(rtdb, `agentLive/${uid}/${run}`)
   const here = ref(rtdb, `agentCtl/${uid}/${run}/here`)
-  void set(here, serverTimestamp()).catch(() => {})
-  void onDisconnect(here).remove().catch(() => {})
+  void rtSet(here, serverTimestamp()).catch(() => {})
+  void whenGone(here).remove().catch(() => {})
   let ended = false
   const offs = [
     // A failure of these says nothing yet (as before D-458): the run then looks as if it went on.
@@ -105,18 +106,18 @@ export function watchRun(uid: string, run: string, on: { event: (e: RunEvent) =>
   ]
   return () => {
     offs.forEach((off) => off())
-    void remove(here).catch(() => {})
+    void rtRemove(here).catch(() => {})
   }
 }
 
 const ctl = (uid: string, run: string, part: string) => ref(realtime!, `agentCtl/${uid}/${run}/${part}`)
-export const stopRun = (uid: string, run: string) => set(ctl(uid, run, 'stop'), true)
+export const stopRun = (uid: string, run: string) => rtSet(ctl(uid, run, 'stop'), true)
 // The job stops after the step under way (D-328), told while the run works.
-export const stopAfterStep = (uid: string, run: string, on: boolean) => set(ctl(uid, run, 'after'), on)
-export const tellWords = (uid: string, run: string, text: string) => push(ctl(uid, run, 'words'), { text, at: serverTimestamp() })
-export const tellView = (uid: string, run: string, view: WhereView) => set(ctl(uid, run, 'view'), JSON.stringify(view))
+export const stopAfterStep = (uid: string, run: string, on: boolean) => rtSet(ctl(uid, run, 'after'), on)
+export const tellWords = (uid: string, run: string, text: string) => rtPush(ctl(uid, run, 'words'), { text, at: serverTimestamp() })
+export const tellView = (uid: string, run: string, view: WhereView) => rtSet(ctl(uid, run, 'view'), JSON.stringify(view))
 // A move done (true) or why not, in a few words.
-export const answerMove = (uid: string, run: string, move: string, said: true | string) => set(ctl(uid, run, `done/${move}`), said === true ? true : cut(said, MOVE_SAID_MAX))
+export const answerMove = (uid: string, run: string, move: string, said: true | string) => rtSet(ctl(uid, run, `done/${move}`), said === true ? true : cut(said, MOVE_SAID_MAX))
 
 // The chat on the server: whether a run is going (`running`) and whether a preview waits.
 export type ChatOnServer = { running: string | null; last: string | null; waiting: boolean; turn: number }

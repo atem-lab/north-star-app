@@ -3,7 +3,8 @@
 // localStorage so nothing flashes. Not workspace content: never `tracked()` (not undoable), never exported.
 // If Firestore refuses (rules not deployed, offline, no Firebase as in the demo realm), it runs on localStorage alone
 // and says nothing. Shape and merge: src/onboarding/seenMerge.ts.
-import { deleteField, doc, setDoc, type DocumentSnapshot } from 'firebase/firestore'
+import { deleteField, doc, type DocumentSnapshot } from 'firebase/firestore'
+import { putDoc } from './writes'
 import { watchDoc } from './reads'
 import { firebase } from './firebase'
 import { db } from './store'
@@ -152,7 +153,7 @@ export function seenWriter(uid: string): SeenWriter {
     lastWrite = Date.now()
     // `nudges` (gone with the nudges, D-349) is deleted from a doc that still has it: the rules no longer take it, and
     // a merge would leave it there.
-    inFlight = setDoc(seenRef(uid), { ...s, nudges: deleteField() }, { merge: true }).catch(() => {
+    inFlight = putDoc(seenRef(uid), { ...s, nudges: deleteField() }, { merge: true }).catch(() => {
       off = true
     })
     return inFlight

@@ -35,6 +35,7 @@ export const serverTimestamp = refuse
 export const set = refuse
 export const update = refuse
 // firebase/firestore
+export const addDoc = refuse
 export const arrayRemove = refuse
 export const arrayUnion = refuse
 export const collection = refuse

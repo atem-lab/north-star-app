@@ -87,6 +87,10 @@ RULES.code = [
   // ways, measured. The hooks built on it (data/hooks.ts) are its home; a listener written by hand is none of that.
   // One-time reads are counted with them: each is a wait someone sees and nothing measures.
   ['rawRead', /\b(?:onSnapshot|getDocs?|getDocFromCache|getDocsFromServer|getCountFromServer|onValue|onChildAdded|onChildRemoved|httpsCallable|getBlob|getBytes|getDownloadURL)\(/g, /^src\/data\/(?:hooks|live|reads|firebase)\.ts$/],
+  // D-458: a write is made through data/writes.ts (counted: where it went, how many times), or through `tracked` for
+  // the workspace's own content. The Realtime Database's writers have everyday names (`set`, `update`, `remove`), so
+  // there it is the import that is refused.
+  ['rawWrite', /\b(?:setDoc|updateDoc|deleteDoc|addDoc|writeBatch|uploadBytes|uploadBytesResumable|uploadString|deleteObject)\(|import \{[^}]*\b(?:set|update|remove|push|runTransaction|onDisconnect)\b[^}]*\} from 'firebase\/database'/g, /^src\/data\/writes\.ts$/],
   // A request made with fetch: counted where it is made, through state/net.ts' `request(what)`.
   ['rawFetch', /(?<![\w.$])fetch\(/g, /^src\/state\/net\.ts$/],
 ]
@@ -99,6 +103,7 @@ const HINT = {
   kitRaw: 'a raw element inside the kit: build the pattern from the primitives (Button, Field, Checkbox…)',
   laterCode: 'code loaded later by hand (import(), lazy()): declare it as a part in a *.parts.ts file beside what uses it (state/part.ts, docs/specs/loads.md), then part.load() in a handler or <PartView> to draw it',
   rawRead: 'a read from the server written by hand: in a component read it with the query hooks (data/hooks.ts: useQuery, useDoc, usePaged); elsewhere with data/reads.ts (fetchDoc, fetchDocs, fetchFile, watchDoc, watchQuery, watchValue…), a server function with callFunction (data/firebase.ts): measured, and a live one says what a failure does (docs/specs/loads.md)',
+  rawWrite: "a write to the server written by hand: the workspace's own content goes through tracked() (data/history.ts: its undo step, and refused while the workspace is not whole); anything else through data/writes.ts (putDoc, patchDoc, dropDoc, addOne, newBatch, sendFile, rtSet, rtUpdate, rtRemove…), which counts it",
   rawFetch: "a bare fetch(): make the request with state/net.ts' request(what)(url, init), which counts it (its name and how long it took, never what was sent)",
   kindSwitch: "a piece kind told apart by its name in a view: read it from the kind record (canvas/pieceKinds.tsx: PIECE_KINDS, kindRecord, LensTools, LensSetup), or say why with kit-ok",
 }

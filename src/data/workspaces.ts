@@ -1,4 +1,5 @@
-import { arrayRemove, arrayUnion, collection, deleteDoc, deleteField, doc, query, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore'
+import { arrayRemove, arrayUnion, collection, deleteField, doc, query, where } from 'firebase/firestore'
+import { dropDoc, newBatch, patchDoc, putDoc } from './writes'
 import { fetchDoc, fetchDocs } from './reads'
 import { useMemo } from 'react'
 import { firebase, isDemo } from './firebase'
@@ -71,7 +72,7 @@ export async function createWorkspace(name: string, uid: string, description?: s
   }
   const code: InviteCode = { workspaceId: ref.id, createdBy: uid }
 
-  const batch = writeBatch(db())
+  const batch = newBatch()
   batch.set(ref, workspace)
   batch.set(doc(db(), 'inviteCodes', inviteCode), code)
   await batch.commit()
@@ -106,7 +107,7 @@ export async function requestToJoin(rawCode: string, user: AuthUser): Promise<Jo
   }
   const ref = doc(db(), 'joinRequests', requestId(workspaceId, user.id))
   try {
-    await setDoc(ref, request)
+    await putDoc(ref, request)
   } catch (e) {
     // A pending request can't be overwritten; that's fine, it's still waiting.
     const mine = await fetchDoc(ref).catch(() => null)
@@ -133,14 +134,14 @@ export function useJoinRequests(wid: string | null) {
 }
 
 export function withdrawJoinRequest(wid: string, uid: string) {
-  return deleteDoc(doc(db(), 'joinRequests', requestId(wid, uid)))
+  return dropDoc(doc(db(), 'joinRequests', requestId(wid, uid)))
 }
 
 export const denyJoinRequest = withdrawJoinRequest
 
 // Owners only: add them as an editor, put them in the people list and clear the request in one go.
 export function approveJoinRequest(wid: string, r: JoinRequest) {
-  const batch = writeBatch(db())
+  const batch = newBatch()
   batch.update(doc(db(), 'workspaces', wid), { memberIds: arrayUnion(r.uid), [`roles.${r.uid}`]: 'editor' })
   batch.set(memberRef(wid, r.uid), memberEntry(r.name, r.email))
   batch.delete(doc(db(), 'joinRequests', requestId(wid, r.uid)))
@@ -165,7 +166,7 @@ export async function ensureMemberEntry(wid: string, user: AuthUser) {
   const now = memberEntry(user.name ?? '', user.email, user.photoURL)
   const was = snap.data() as Member | undefined
   if (was && was.name === now.name && (was.email ?? null) === (now.email ?? null) && (was.photo ?? null) === (now.photo ?? null)) return
-  await setDoc(ref, { ...now, joinedAt: was?.joinedAt ?? now.joinedAt })
+  await putDoc(ref, { ...now, joinedAt: was?.joinedAt ?? now.joinedAt })
 }
 
 // The people list, by name, a page at a time; nobody without Firebase (the demo realm, D-315).
@@ -182,12 +183,12 @@ export function useWorkspaceMembers(wid: string, memberIds: string[]): WithId<Me
 
 // Owners only. The rules keep at least one owner.
 export function setRole(wid: string, uid: string, role: Role) {
-  return updateDoc(doc(db(), 'workspaces', wid), { [`roles.${uid}`]: role })
+  return patchDoc(doc(db(), 'workspaces', wid), { [`roles.${uid}`]: role })
 }
 
 // Owners only: they lose access at once; their entry in the people list goes with them.
 export function removeMember(wid: string, uid: string) {
-  const batch = writeBatch(db())
+  const batch = newBatch()
   batch.update(doc(db(), 'workspaces', wid), { memberIds: arrayRemove(uid), [`roles.${uid}`]: deleteField() })
   batch.delete(memberRef(wid, uid))
   return batch.commit()
@@ -197,7 +198,7 @@ export function removeMember(wid: string, uid: string) {
 export async function renewInviteCode(wid: string, oldCode: string, uid: string) {
   const inviteCode = newInviteCode()
   const code: InviteCode = { workspaceId: wid, createdBy: uid }
-  const batch = writeBatch(db())
+  const batch = newBatch()
   batch.delete(doc(db(), 'inviteCodes', oldCode))
   batch.set(doc(db(), 'inviteCodes', inviteCode), code)
   batch.update(doc(db(), 'workspaces', wid), { inviteCode })
@@ -230,14 +231,14 @@ const invitesOf = (wid: string) => fetchDocs(query(collection(db(), 'invites'), 
 export function inviteEmail(w: WithId<Workspace>, email: string) {
   const address = normalizeEmail(email)
   const by = firebase?.auth.currentUser?.uid ?? ''
-  const batch = writeBatch(db())
+  const batch = newBatch()
   batch.update(doc(db(), 'workspaces', w.id), { invitedEmails: arrayUnion(address) })
   batch.set(inviteRef(w.id, address), inviteOf(w, address, by))
   return batch.commit()
 }
 
 export function uninviteEmail(wid: string, email: string) {
-  const batch = writeBatch(db())
+  const batch = newBatch()
   batch.update(doc(db(), 'workspaces', wid), { invitedEmails: arrayRemove(email) })
   batch.delete(inviteRef(wid, email))
   return batch.commit()
@@ -248,7 +249,7 @@ export function uninviteEmail(wid: string, email: string) {
 export async function syncInvites(w: WithId<Workspace>) {
   const invited = new Set(w.invitedEmails ?? [])
   const have = new Map((await invitesOf(w.id)).docs.map((d) => [(d.data() as Invite).email, d.data() as Invite]))
-  const batch = writeBatch(db())
+  const batch = newBatch()
   let n = 0
   for (const email of invited) {
     const i = have.get(email)
@@ -268,7 +269,7 @@ export function useMyInvites(email: string | null) {
 
 export async function acceptInvite(wid: string, user: AuthUser) {
   const email = normalizeEmail(user.email ?? '')
-  const batch = writeBatch(db())
+  const batch = newBatch()
   batch.update(doc(db(), 'workspaces', wid), {
     memberIds: arrayUnion(user.id),
     [`roles.${user.id}`]: 'editor',
@@ -281,7 +282,7 @@ export async function acceptInvite(wid: string, user: AuthUser) {
 
 export function declineInvite(wid: string, email: string) {
   const address = normalizeEmail(email)
-  const batch = writeBatch(db())
+  const batch = newBatch()
   batch.update(doc(db(), 'workspaces', wid), { invitedEmails: arrayRemove(address) })
   batch.delete(inviteRef(wid, address))
   return batch.commit()
@@ -290,10 +291,10 @@ export function declineInvite(wid: string, email: string) {
 // Owners and editors; the invites waiting on it take the new name too.
 export async function renameWorkspace(wid: string, name: string) {
   const next = name.trim().slice(0, WORKSPACE_NAME_KEPT_MAX) || 'Untitled'
-  await updateDoc(doc(db(), 'workspaces', wid), { name: next })
+  await patchDoc(doc(db(), 'workspaces', wid), { name: next })
   const invites = await invitesOf(wid).catch(() => null)
   if (!invites?.size) return
-  const batch = writeBatch(db())
+  const batch = newBatch()
   for (const d of invites.docs) batch.update(d.ref, { name: next })
   await batch.commit()
 }
@@ -301,7 +302,7 @@ export async function renameWorkspace(wid: string, name: string) {
 // What the team is building, in a sentence or two (D-082). The assistant reads it first, so it knows the startup
 // apart from the app.
 export function describeWorkspace(wid: string, description: string) {
-  return updateDoc(doc(db(), 'workspaces', wid), { description: description.trim().slice(0, DESCRIPTION_MAX) })
+  return patchDoc(doc(db(), 'workspaces', wid), { description: description.trim().slice(0, DESCRIPTION_MAX) })
 }
 
 // Every subcollection under workspaces/{wid}; Firestore doesn't cascade deletes.
@@ -349,7 +350,7 @@ export async function deleteWorkspace(wid: string, inviteCode: string, uid: stri
   const reads = [...readers].map((u) => doc(db(), 'workspaces', wid, 'threadReads', u))
   const refs = [...reads, ...snaps.flatMap((s) => s.docs.map((d) => d.ref))]
   for (const batch of inBatches(refs, (b, ref) => b.delete(ref))) await batch.commit()
-  const batch = writeBatch(db())
+  const batch = newBatch()
   batch.delete(doc(db(), 'inviteCodes', inviteCode))
   batch.delete(doc(db(), 'workspaces', wid))
   await batch.commit()
@@ -357,8 +358,8 @@ export async function deleteWorkspace(wid: string, inviteCode: string, uid: stri
 
 // Anyone but the last owner may leave (D-098); your entry in the people list goes first, while you're still a member.
 export async function leaveWorkspace(wid: string, uid: string) {
-  await deleteDoc(memberRef(wid, uid)).catch(() => {})
-  await updateDoc(doc(db(), 'workspaces', wid), {
+  await dropDoc(memberRef(wid, uid)).catch(() => {})
+  await patchDoc(doc(db(), 'workspaces', wid), {
     memberIds: arrayRemove(uid),
     [`roles.${uid}`]: deleteField(),
   })

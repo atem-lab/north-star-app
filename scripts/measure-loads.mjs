@@ -116,6 +116,9 @@ function sum(raw, names) {
     waitedDocs: waited.reduce((n, s) => n + (s.docs ?? 0), 0),
     reads: raw.loads.filter((l) => l.kind === 'read').length,
     calls: raw.loads.filter((l) => l.kind === 'call').length,
+    // The places written to, not how often: a cursor is written for as long as the page is open.
+    writes: raw.loads.filter((l) => l.kind === 'write').length,
+    wrote: raw.loads.filter((l) => l.kind === 'write').map((l) => `${name(l.name)} ×${l.n}`),
     fromCache: sources.filter((s) => s.cache).length,
     failed: sources.filter((s) => s.failed).length,
     ready: Math.round(letGo),
@@ -216,7 +219,7 @@ try {
 }
 
 // ---- The report.
-const COUNTS = ['codeKb', 'sources', 'waitedSources', 'docs', 'waitedDocs', 'reads', 'calls']
+const COUNTS = ['codeKb', 'sources', 'waitedSources', 'docs', 'waitedDocs', 'reads', 'calls', 'writes']
 const rows = report.map(({ name, runs, slow }) => {
   const cold = runs.map((r) => r.cold)
   const same = (k) => cold.every((c) => c[k] === cold[0][k])
@@ -231,6 +234,7 @@ const rows = report.map(({ name, runs, slow }) => {
     failed: Math.max(...cold.map((c) => c.failed)),
     said: [...new Set([...runs, slow].flatMap((r) => r.said))],
     list: cold[0].list,
+    wrote: cold[0].wrote,
     files: cold[0].files,
   }
 })
@@ -244,18 +248,19 @@ for (const r of rows)
   )
 console.log(`\ncounts: the cold opening, the same in all ${RUNS} runs (~: they differed, see below). times: the middle of ${RUNS} runs on this machine with the emulators beside it; slow: one run on a slow phone connection.`)
 for (const r of rows) {
-  console.log(`\n${r.name}: the curtain was held by ${r.holds || 'nothing'}; opened again, ${r.warm.fromCache} of ${r.warm.sources} listeners were first answered by the cache; ${r.counts.reads ?? '~'} one-time reads, ${r.counts.calls ?? '~'} calls (server functions, requests)`)
+  console.log(`\n${r.name}: the curtain was held by ${r.holds || 'nothing'}; opened again, ${r.warm.fromCache} of ${r.warm.sources} listeners were first answered by the cache; ${r.counts.reads ?? '~'} one-time reads, ${r.counts.calls ?? '~'} calls (server functions, requests), ${r.counts.writes ?? '~'} places written to`)
   for (const [k, v] of Object.entries(r.spread)) console.log(`  ${k} differed between runs: ${v.join(', ')}`)
   if (r.failed) console.log(`  ${r.failed} listeners failed`)
   for (const e of r.said) console.log(`  an error on the page: ${e}`)
   if (flag('--list')) for (const [f, k, early] of r.files) console.log(`  ${pad(k, 7)} KB ${early ? '      ' : 'after '}${f}`)
+  if (flag('--list')) for (const w of r.wrote) console.log(`  wrote ${w}`)
   if (flag('--list')) for (const l of r.list) console.log(`  ${pad(l.at, 6)} +${pad(l.ms, 5)} ms ${pad(l.docs ?? (l.failed ? 'failed' : ''), 6)} ${l.cache ? 'cache ' : '      '}${l.name}`)
 }
 if (jsonAt) (writeFileSync(jsonAt, JSON.stringify(rows, null, 1)), console.log(`\nthe whole report: ${jsonAt}`))
 
 // ---- The baseline: counts only, and only those that were the same in every run.
 // Not the code's size: check:bundle holds that, for every moment and part, from the build itself.
-const HELD = ['sources', 'docs', 'waitedDocs', 'reads', 'calls']
+const HELD = ['sources', 'docs', 'waitedDocs', 'reads', 'calls', 'writes']
 // What the curtain waited for depends a little on how fast the machine is: a small listener beside the workspace's
 // own (the members, who read what) answers just before or just after the curtain lets go. A few documents of room; a
 // heavy collection back in the frame is hundreds over.
