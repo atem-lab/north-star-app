@@ -29,6 +29,8 @@ export const RELEASES: readonly Release[] = [
       { title: 'A place, the whole window', tab: 'places', line: 'The arrows in Talk, Tasks or Docs give it the whole window, as the canvas has; `esc` puts it back beside the canvas.', scene: 'side-view', lessons: ['side-view', 'docs', 'comment'] },
       // D-459: what's inside each page: Docs an explorer, Talk round its conversation, a deck with its days under it.
       { title: 'Inside each page', tab: 'pages', line: 'As the whole window, Docs is a tree of folders under a path, and a deck in Tasks has its days under it.', scene: 'side-view', lessons: ['side-view', 'docs'] },
+      // D-460: a document is written on Docs' page, where it's read.
+      { title: 'Write on the page', tab: 'write', line: 'With Docs as the whole window, `edit` writes a document where you read it; `done` goes back to reading.', scene: 'side-view', lessons: ['docs'] },
     ],
   },
   {

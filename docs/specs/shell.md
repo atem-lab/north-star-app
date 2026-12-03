@@ -109,7 +109,8 @@ nothing changed.
   rows, then documents, heads that sort (name · by · changed · size). A document read takes the list's place at a
   reading width: the path ends with its name, `‹ back to <folder>` under it, the tree names its folder's documents with
   the one read marked. The foot dock: `list / shelf` and the kind; for a document read its folder, share, edit, place,
-  download, delete, close. The rail's middle makes things (folder, write, upload). Narrow: the tree goes, the path stays.
+  download, delete, close. `edit` writes it there (D-460): its title a field, its text the editor, the dock only
+  `done`, Escape back to reading first; a document made on the page opens written the same way. The rail's middle makes things (folder, write, upload). Narrow: the tree goes, the path stays.
 - **Talk.** The conversation is the page: one reading column in the middle (head, lines, prompt one width), the list in
   its left margin, what it's about in its right, no lines between. The prompt is a tab on the foot and the lines stand
   on it; what scrolls under the head fades. Under the head a line in the thing's colour. The aside: a card's real
@@ -121,7 +122,7 @@ nothing changed.
   the scale, `‹ today ›`; linked to a plane, its name says so (`all decks` first). Tabs and the find (a glass that
   opens a small field) on the breadcrumb's row; past four decks `decks N ▾`. `SOON` only while the days are closed.
   `mine` a reading column; `all · days` a timeline as in focus; no deck: words and `+ deck…`.
-- Not yet: writing a document inside the page; the tree's rename, drag and width; flows for the three pages.
+- Not yet: the tree's rename, drag and width; flows for the three pages.
 
 ## The address (D-423, 2026-11-20)
 

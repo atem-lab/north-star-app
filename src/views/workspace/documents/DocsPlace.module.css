@@ -434,6 +434,11 @@
   justify-content: flex-start;
 }
 
+/* A document written on the page (D-460): the reading column, where the list and the document read start. */
+.write {
+  max-width: var(--measure);
+}
+
 /* The list: one grid for the heads and every line, so each column stands under its head. */
 .table {
   --cols: calc(var(--space-8) + var(--space-2)) minmax(0, 1fr) calc(2 * var(--space-12) + var(--space-6)) calc(var(--space-12) + var(--space-6)) calc(var(--space-12) + var(--space-4));

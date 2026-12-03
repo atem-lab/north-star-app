@@ -8,7 +8,7 @@ import { usePlace } from '../places/placeStore'
 import { useDocsAt } from './DocsPlace'
 
 type At = Partial<ReturnType<typeof useDocsAt.getState>>
-const open = (page: boolean, at: At = {}) => () => (docTexts(), usePlace.setState({ open: 'docs', page }), useDocsAt.setState({ view: 'list', ...at }))
+const open = (page: boolean, at: At = {}) => () => (docTexts(), usePlace.setState({ open: 'docs', page }), useDocsAt.setState({ view: 'list', writing: null, ...at }))
 
 // More to show than Pazar's two: documents at the top beside the folders, every kind, one of yours that only you see,
 // one shown on the canvas, names that don't fit.
@@ -83,7 +83,7 @@ export default example({
   name: 'Docs place',
   place: 'panels/documents',
   file: 'src/views/workspace/documents/DocsPlace.tsx',
-  note: 'Docs as a place (D-412), in folders (D-415): every document you may see. Beside the canvas rows, a row opening it in the list’s place. As the page (D-457) a file explorer: the tree of folders always on the left (the one you’re in lit), the path over the list with the find at its end, folders then documents as lines under sortable heads (or the documents as sheets); a document read takes the list’s place, the tree naming its folder’s documents and the path ending with its name; a dock on the foot; what makes things in the HUD’s middle',
+  note: 'Docs as a place (D-412), in folders (D-415): every document you may see. Beside the canvas rows, a row opening it in the list’s place. As the page (D-457) a file explorer: the tree of folders always on the left (the one you’re in lit), the path over the list with the find at its end, folders then documents as lines under sortable heads (or the documents as sheets); a document read takes the list’s place, the tree naming its folder’s documents and the path ending with its name; a dock on the foot, whose `edit` writes the document there, on the page (D-460; not shown here: the gallery’s documents have no text to open the editor on, see Document editor); what makes things in the HUD’s middle',
   states: {
     'beside the canvas': screen({ ...on, then: open(false) }),
     'in a folder': screen({ ...on, then: open(false, { folder: 'f-pilot' }) }),

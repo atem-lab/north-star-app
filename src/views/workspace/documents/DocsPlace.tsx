@@ -1,7 +1,8 @@
 // Docs as a place (D-412, D-415, docs/specs/shell.md): every document you may see (the shared ones and your own,
 // D-232), in folders. Beside the canvas, rows (a folder's, a document's: its kind, its title, who, how long), a path
 // over them, one find; a row opens the document in the list's place (`‹ docs` back). As the page (D-457) it is a file
-// explorer (the folders' tree, the path, the list): see DocsPage below. Writing in one is the reader window's (`edit`, D-371, D-373).
+// explorer (the folders' tree, the path, the list): see DocsPage below. Writing in one: on the page where it's read
+// (D-460); beside the canvas the reader window's (`edit`, D-371, D-373).
 // DocsTools: what makes things, in the HUD's middle while Docs is the page: a folder, a document written, an upload.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { create } from 'zustand'
@@ -33,9 +34,10 @@ import { Empty } from '../../../ui/primitives/Empty'
 import { BinIcon, CloseIcon, DownloadIcon, EditIcon, FolderIcon, WriteIcon } from '../../../ui/primitives/hudIcons'
 import { CardRow } from '../cards/CardRow'
 import { PlaceFind } from '../places/Places'
-import { setPage } from '../places/placeStore'
+import { setPage, usePlace } from '../places/placeStore'
 import { DocContent, KindMark, lengthOf } from './DocContent'
 import { DocRead } from './DocumentPiece'
+import { DocWrite } from './DocReader'
 import { readDoc, uploadFiles, useDocActions, type DocAct } from './Documents'
 import styles from './DocsPlace.module.css'
 
@@ -54,12 +56,13 @@ const mayMoveDoc = (d: Pick<Doc, 'uid' | 'shared'> & { id: string }, me: string 
 
 // Where Docs is: the folder open (null: the top) and the document read. Kept while Docs is closed and opened again.
 // `q`: what's being found; `kind`: only that kind shown; `view`: the page's documents as lines or as sheets (kept in
-// this browser).
+// this browser); `writing`: the document being written on the page (D-460), written only while it's the one read.
 const VIEW_KEY = 'northstar.docs.view'
-export const useDocsAt = create<{ folder: string | null; open: string | null; renaming: string | null; q: string; kind: Doc['kind'] | null; view: 'list' | 'shelf' }>(() => ({
+export const useDocsAt = create<{ folder: string | null; open: string | null; renaming: string | null; writing: string | null; q: string; kind: Doc['kind'] | null; view: 'list' | 'shelf' }>(() => ({
   folder: null,
   open: null,
   renaming: null,
+  writing: null,
   q: '',
   kind: null,
   view: readLocal(VIEW_KEY) === 'shelf' ? 'shelf' : 'list',
@@ -628,9 +631,20 @@ function Sheet({ d, me }: { d: WithId<Doc>; me: string | undefined }) {
 }
 
 // A document read, where the list was: a line going back to where it is (the folder, or what was found), then the
-// page itself as a document in focus (DocRead, D-392), "on this page" after it.
+// page itself as a document in focus (DocRead, D-392), "on this page" after it. Written (D-460): the same page, its
+// title a field and its text the editor (DocWrite), saved as it's typed; Escape goes back to reading it first.
+// Is this document being written on the page: only by who may write it.
+const useWritten = (d: WithId<Doc>) => {
+  const may = !!useDocActions(d).write
+  return useDocsAt((x) => x.writing) === d.id && may
+}
+const endWriting = () => useDocsAt.setState({ writing: null })
+
 function ReadPage({ d, s }: { d: WithId<Doc>; s: Shown }) {
   const el = useRef<HTMLDivElement>(null)
+  const writing = useWritten(d)
+  // Typed in its title or its text too, as in the reader's window: the page's fields are the writing's own.
+  useEscapeLayer(endWriting, { on: writing, fields: true })
   const { k, folders } = s
   const home = folderOf(d, folders)
   const where = home ? (folders.find((f) => f.id === home)?.name ?? TOP) : TOP
@@ -640,24 +654,33 @@ function ReadPage({ d, s }: { d: WithId<Doc>; s: Shown }) {
         <Button link onClick={() => useDocsAt.setState({ open: null })} title={k ? 'back to what was found' : `back to ${where}`}>
           <Label tone="default">‹ back to {k ? `“${s.q.trim()}”` : where}</Label>
         </Button>
+        {writing && <Label>saved as you type</Label>}
       </div>
-      <div ref={el} className={styles.readScroll} data-scrolls>
-        <div className={styles.read}>
-          <DocRead d={d} links outline={el} />
-        </div>
+      <div ref={el} className={styles.readScroll} data-scrolls data-writing={writing || undefined}>
+        {writing ? (
+          <div className={styles.write}>
+            <DocWrite d={d} />
+          </div>
+        ) : (
+          <div className={styles.read}>
+            <DocRead d={d} links outline={el} />
+          </div>
+        )}
       </div>
     </>
   )
 }
 
 // The dock of a document read on the page, as a document in focus has (DocumentPiece's): the folder it's in (moved by
-// who may), then what this person may do with it (useDocActions, D-392), `close` last.
+// who may), then what this person may do with it (useDocActions, D-392), `close` last. `edit` writes it here, on the
+// page (D-460); while it's written the dock is the one way back, `done`.
 function DocDock({ d }: { d: WithId<Doc> }) {
   const { wid, folders, workspace } = useWs()
   const { user } = useAuth()
   const acts = useDocActions(d)
   const may = mayMoveDoc(d, user?.id, roleOf(workspace, user?.id) ?? undefined)
   const options = [{ value: '', label: 'All files' }, ...folders.map((f) => ({ value: f.id, label: folderPath(f.id, folders).map((x) => x.name).join(' / ') }))]
+  const writing = useWritten(d)
   const act = (a: DocAct | undefined, run = a?.run) =>
     a && (
       <Button key={a.label} title={a.title} tone={a.label === 'delete' ? 'danger' : undefined} onClick={run}>
@@ -665,32 +688,41 @@ function DocDock({ d }: { d: WithId<Doc> }) {
       </Button>
     )
   return (
-    <Console at="foot" className={styles.dock} data-reduced={isReducedMotion() || undefined} aria-label="Document" name="document" {...stopCanvas}>
-      <ButtonGroup>
-        {may && folders.length > 0 && <Select ariaLabel="The folder it's in" value={folderOf(d, folders) ?? ''} options={options} onChange={(v) => void moveDocument(wid, d.id, v || null)} />}
-        {act(acts.share)}
-        {act(acts.write)}
-        {/* Placed from here, it's asked and seen on the canvas: Docs goes back beside it. */}
-        {act(acts.place, () => (setPage(false), acts.place?.run()))}
-        {act(acts.download)}
-        {act(acts.remove)}
-        <Button tone="main" title="back to the folder" onClick={() => useDocsAt.setState({ open: null })}>
-          close
-        </Button>
-      </ButtonGroup>
+    <Console at="foot" className={styles.dock} data-reduced={isReducedMotion() || undefined} aria-label="Document" name={writing ? 'writing' : 'document'} {...stopCanvas}>
+      {writing ? (
+        <ButtonGroup>
+          <Button tone="primary" title="back to reading it (it's saved as you type)" onClick={endWriting}>
+            done
+          </Button>
+        </ButtonGroup>
+      ) : (
+        <ButtonGroup>
+          {may && folders.length > 0 && <Select ariaLabel="The folder it's in" value={folderOf(d, folders) ?? ''} options={options} onChange={(v) => void moveDocument(wid, d.id, v || null)} />}
+          {act(acts.share)}
+          {act(acts.write, () => useDocsAt.setState({ writing: d.id }))}
+          {/* Placed from here, it's asked and seen on the canvas: Docs goes back beside it. */}
+          {act(acts.place, () => (setPage(false), acts.place?.run()))}
+          {act(acts.download)}
+          {act(acts.remove)}
+          <Button tone="main" title="back to the folder" onClick={() => useDocsAt.setState({ open: null })}>
+            close
+          </Button>
+        </ButtonGroup>
+      )}
     </Console>
   )
 }
 
 // What makes things in Docs, for its head, its empty state and the HUD's middle: a document written into the folder
-// open (opened to be written), and for owners and editors a folder there (its name typed at once).
+// open (opened to be written: on the page where it will be read, beside the canvas in the reader's window), and for
+// owners and editors a folder there (its name typed at once).
 function useDocMakers() {
   const { wid, workspace } = useWs()
   const { user } = useAuth()
   const role = roleOf(workspace, user?.id)
   return {
     user,
-    write: () => user && void newDocument(wid, { uid: user.id, name: authorName(user) }).then(async (id) => (await placeNew(wid, id), readDoc(id, true))),
+    write: () => user && void newDocument(wid, { uid: user.id, name: authorName(user) }).then(async (id) => (await placeNew(wid, id), usePlace.getState().page ? useDocsAt.setState({ open: id, writing: id, q: '' }) : readDoc(id, true))),
     folder: role === 'owner' || role === 'editor' ? () => user && void makeFolder(wid, useDocsAt.getState().folder, 'untitled folder', user.id).then((id) => useDocsAt.setState({ renaming: id })) : null,
   }
 }

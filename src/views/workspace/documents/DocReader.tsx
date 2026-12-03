@@ -61,8 +61,11 @@ type ViewProps = {
   docked?: boolean
 }
 
-export function DocReaderView({ d, body, loading, failed, me, onClose, onDownload, onPlace, editing = false, onEdit, onSave, onRename, share, remove, live, writers = [], draft = false, docked = false }: ViewProps) {
-  // Only on its own text, once it's read: what the page opens with seeds the shared text (D-374).
+// A document's page while it's written (D-373): the field its title becomes and the editor in its text's place, for
+// whatever draws the page (this window, Docs as the page). Only on its own text, once it's read: what the page opens
+// with seeds the shared text (D-374).
+type WriteWith = { onSave?: (text: string) => void; onRename?: (title: string) => void; live?: LiveSetup }
+function writeParts(d: WithId<Doc>, body: DocBody | null, editing: boolean, { onSave, onRename, live }: WriteWith) {
   const writing = editing && !!onSave && !!body
   const { head, rest } = splitTitle(body?.text ?? '', d.title)
   // Just written (`untitled`, nothing in it yet): the keys start in its name, picked, so a name typed replaces it.
@@ -70,16 +73,16 @@ export function DocReaderView({ d, body, loading, failed, me, onClose, onDownloa
   const editor = writing ? (
     <PartView of={docEditor}>
       {({ default: DocEditor }) => (
-      <DocEditor
-        // A page per document: another one opened while writing gets its own (never the first one's text).
-        key={d.id}
-        text={rest}
-        label={`${d.title}: text`}
-        autoFocus={!fresh}
-        live={live}
-        // The title's heading stays in front, as it came (renamed: the new title).
-        onSave={(t) => onSave?.((head ? `# ${d.title}\n\n` : '') + t)}
-      />
+        <DocEditor
+          // A page per document: another one opened while writing gets its own (never the first one's text).
+          key={d.id}
+          text={rest}
+          label={`${d.title}: text`}
+          autoFocus={!fresh}
+          live={live}
+          // The title's heading stays in front, as it came (renamed: the new title).
+          onSave={(t) => onSave?.((head ? `# ${d.title}\n\n` : '') + t)}
+        />
       )}
     </PartView>
   ) : undefined
@@ -87,6 +90,11 @@ export function DocReaderView({ d, body, loading, failed, me, onClose, onDownloa
     writing && onRename ? (
       <CommitField className={styles.titleField} value={d.title} onSave={(v) => v.trim() && onRename(v)} label="Document title" empty="undo" maxLength={DOC_LIMITS.title} autoFocus={fresh} select={fresh} />
     ) : undefined
+  return { writing, editor, title }
+}
+
+export function DocReaderView({ d, body, loading, failed, me, onClose, onDownload, onPlace, editing = false, onEdit, onSave, onRename, share, remove, live, writers = [], draft = false, docked = false }: ViewProps) {
+  const { writing, editor, title } = writeParts(d, body, editing, { onSave, onRename, live })
   const page = (
     <div className={styles.page} data-scrolls>
       <DocContent d={d} body={body} loading={loading} failed={failed} me={me} links title={title} editor={editor} people={people(writers)} />
@@ -189,8 +197,10 @@ function DraftReader({ draft }: { draft: DocDraft }) {
   )
 }
 
-function Reading({ d, docked }: { d: WithId<Doc>; docked: boolean }) {
-  const editing = useDocUi((s) => s.editing)
+// Writing a document (D-373, D-374), wherever its page is drawn: its text read, what this person may do with it (the
+// one rule, D-392), the shared text and the carets made once per document opened for writing, who else writes in it
+// now, and this person shown as writing in it while `editing`.
+function useDocWriting(d: WithId<Doc>, editing: boolean) {
   const { wid } = useWs()
   const { user } = useAuth()
   const body = useDocBody(wid, d)
@@ -198,12 +208,10 @@ function Reading({ d, docked }: { d: WithId<Doc>; docked: boolean }) {
   const myColor = usePresence((s) => s.myColor)
   const id = d.id
   const uid = user?.id
-  // What this person may do with it: the one rule, as in its row and beside its list (D-392).
   const acts = useDocActions(d)
   const writes = !!acts.write
   const writing = !!uid && editing && writes
   const name = authorName(user)
-  // The shared text and the carets, made once per document opened for writing.
   const live = useMemo<LiveSetup | undefined>(() => {
     if (!writing || !id || !uid) return undefined
     return {
@@ -224,25 +232,50 @@ function Reading({ d, docked }: { d: WithId<Doc>; docked: boolean }) {
     setPresenceDoc({ id })
     return () => setPresenceDoc(null)
   }, [writing, id])
+  return {
+    wid,
+    me: uid,
+    body,
+    acts,
+    writes,
+    live,
+    writers: peers.filter((p) => p.doc?.id === id),
+    onSave: writes ? (text: string) => void writeDocumentText(wid, id, text) : undefined,
+    onRename: acts.rename ? (title: string) => void renameDocument(wid, id, title) : undefined,
+  }
+}
+
+// A document written where it's read, with no window round it (Docs as the page, D-460): its title a field, its text
+// the editor, who else writes in it at the end of its head line. For who may write it; whoever holds it gives the scroll.
+export function DocWrite({ d }: { d: WithId<Doc> }) {
+  const w = useDocWriting(d, true)
+  const { editor, title } = writeParts(d, w.body.data, w.writes, w)
+  return <DocContent d={d} body={w.body.data} loading={w.body.isLoading} failed={!!w.body.error} me={w.me} links title={title} editor={editor} people={people(w.writers)} />
+}
+
+function Reading({ d, docked }: { d: WithId<Doc>; docked: boolean }) {
+  const editing = useDocUi((s) => s.editing)
+  const w = useDocWriting(d, editing)
+  const { wid, body, acts, writes } = w
   return (
     <DocReaderView
       d={d}
       body={body.data}
       loading={body.isLoading}
       failed={!!body.error}
-      me={user?.id}
+      me={w.me}
       onClose={() => useDocUi.setState({ reading: null, editing: false, beside: false })}
       onDownload={() => void downloadDocument(wid, d)}
       // Placing it closes the window first: it's asked on the canvas.
       onPlace={acts.place ? () => (useDocUi.setState({ reading: null, editing: false, beside: false }), acts.place!.run()) : undefined}
       editing={writes && editing}
       onEdit={writes ? (on) => useDocUi.setState({ editing: on }) : undefined}
-      onSave={writes ? (text) => void writeDocumentText(wid, d.id, text) : undefined}
-      onRename={acts.rename ? (title) => void renameDocument(wid, d.id, title) : undefined}
+      onSave={w.onSave}
+      onRename={w.onRename}
       share={acts.share}
       remove={acts.remove}
-      live={live}
-      writers={peers.filter((p) => p.doc?.id === d.id)}
+      live={w.live}
+      writers={w.writers}
       docked={docked}
     />
   )
