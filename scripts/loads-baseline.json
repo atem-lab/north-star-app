@@ -12,11 +12,11 @@
   "workspace: small": {
     "sources": 23,
     "docs": 138,
-    "waitedDocs": 138
+    "waitedDocs": 54
   },
   "workspace: big": {
     "sources": 23,
     "docs": 5310,
-    "waitedDocs": 5310
+    "waitedDocs": 467
   }
 }
