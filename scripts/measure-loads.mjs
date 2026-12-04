@@ -118,8 +118,9 @@ function sum(raw, names) {
     reads: raw.loads.filter((l) => l.kind === 'read').length,
     calls: raw.loads.filter((l) => l.kind === 'call').length,
     // The places written to, not how often: a cursor is written for as long as the page is open.
-    writes: raw.loads.filter((l) => l.kind === 'write').length,
-    wrote: raw.loads.filter((l) => l.kind === 'write').map((l) => `${name(l.name)} ×${l.n}`),
+    // (A failure noted, state/loads.ts `noted`, is a line of its own and not a place written to.)
+    writes: raw.loads.filter((l) => l.kind === 'write' && !l.failed).length,
+    wrote: raw.loads.filter((l) => l.kind === 'write').map((l) => (l.failed ? `${name(l.name)}: failed` : `${name(l.name)} ×${l.n}`)),
     fromCache: sources.filter((s) => s.cache).length,
     failed: sources.filter((s) => s.failed).length,
     ready: Math.round(letGo),
