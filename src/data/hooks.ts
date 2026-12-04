@@ -1,5 +1,5 @@
 // Live Firestore subscriptions as React state.
-import { collection, doc, documentId, endBefore, limit, onSnapshot, orderBy, query, startAt, type Query, type QueryConstraint } from 'firebase/firestore'
+import { collection, doc, documentId, endBefore, limit, onSnapshot, orderBy, query, startAt, type Query, type QueryConstraint, type QuerySnapshot } from 'firebase/firestore'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { firebase } from './firebase'
 import { db } from './store'
@@ -25,8 +25,21 @@ function useSource<T>(key: string | null, initial: T, start: Start<T> | null, no
   return useSyncExternalStore(subscribe, () => (on ? sourceNow<T>(key, initial) : none))
 }
 
-// A doc that didn't change keeps its object from the snapshot before, so what's drawn from it stays memoised: one card's
-// title changing makes one new object, not one per doc in its collection.
+// A query's documents as a list, each that didn't change since `last` (the list before, by id) keeping its object, so
+// what's drawn from it stays memoised: one card's title changing makes one new object, not one per doc in its
+// collection. Gives the list and the map for the next answer.
+function keptDocs<T>(snap: QuerySnapshot, last: Map<string, WithId<T>>): [WithId<T>[], Map<string, WithId<T>>] {
+  const changed = new Set(snap.docChanges().map((c) => c.doc.id))
+  const next = new Map<string, WithId<T>>()
+  const list = snap.docs.map((d) => {
+    const kept = last.get(d.id)
+    const v = kept && !changed.has(d.id) ? kept : { ...(d.data() as T), id: d.id }
+    next.set(d.id, v)
+    return v
+  })
+  return [list, next]
+}
+
 // `key` names the query: two calls with the same key are the same query, and share one listener.
 export function useQuery<T>(q: Query | null, key: string): Live<WithId<T>[]> {
   return useSource<WithId<T>[]>(
@@ -38,14 +51,7 @@ export function useQuery<T>(q: Query | null, key: string): Live<WithId<T>[]> {
         return onSnapshot(
           q,
           (snap) => {
-            const changed = new Set(snap.docChanges().map((c) => c.doc.id))
-            const next = new Map<string, WithId<T>>()
-            const list = snap.docs.map((d) => {
-              const kept = last.get(d.id)
-              const v = kept && !changed.has(d.id) ? kept : { ...(d.data() as T), id: d.id }
-              next.set(d.id, v)
-              return v
-            })
+            const [list, next] = keptDocs<T>(snap, last)
             last = next
             set(list, { docs: snap.size, cache: snap.metadata.fromCache })
           },
@@ -121,15 +127,9 @@ export function useRanged<T>(wid: string, name: string, cuts: readonly string[],
           query(collection(db(), 'workspaces', wid, name), orderBy(documentId()), ...(r.lo ? [startAt(r.lo)] : []), ...(r.hi ? [endBefore(r.hi)] : [])),
           (snap) => {
             answered({ docs: snap.size, cache: snap.metadata.fromCache })
-            const changed = new Set(snap.docChanges().map((c) => c.doc.id))
-            const next = new Map<string, WithId<T>>()
             const first = !r.list
-            r.list = snap.docs.map((d) => {
-              const kept = last.get(d.id)
-              const v = kept && !changed.has(d.id) ? kept : { ...(d.data() as T), id: d.id }
-              next.set(d.id, v)
-              return v
-            })
+            const [list, next] = keptDocs<T>(snap, last)
+            r.list = list
             last = next
             redraw((n) => n + 1)
             // The next stretches after this one has had its turn on the screen.

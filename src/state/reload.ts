@@ -9,7 +9,7 @@ const RELOAD_GAP_MS = 60_000 // tokens-ok: how long a reload counts as just done
 
 // Reloads the tab unless it did so a moment ago; says whether it did. With storage blocked it can't tell, so it never
 // reloads by itself (it could loop): the error shows, with its own reload button.
-export function reloaded(): boolean {
+function reloaded(): boolean {
   const last = Number(readSession(RELOADED) ?? 0)
   if (Date.now() - last <= RELOAD_GAP_MS) return false
   if (!keepSession(RELOADED, String(Date.now()))) return false

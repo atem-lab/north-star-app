@@ -30,12 +30,10 @@ export function whenWhole(): Promise<void> {
   })
 }
 
-export const useWhole = () => useSyncExternalStore(listen, isWhole)
-
 // Dev only (check:flows): the second tier kept from being asked for (`?holdRest` on the address, read as the page
 // starts), so a flow can stand in the moment before the whole workspace is here; `letRest()` lets it come.
 let held = false
-export const restHeld = () => held
+const restHeld = () => held
 export function holdRest(now: boolean) {
   if (now === held) return
   held = now

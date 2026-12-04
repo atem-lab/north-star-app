@@ -113,7 +113,7 @@ function builtParts() {
   for (const name of fs.readdirSync(dir).filter((f) => f.endsWith('.js') && !f.startsWith('demo-'))) {
     const code = fs.readFileSync(path.join(dir, name), 'utf8')
     const deps = code.match(/m\.f=\[([^\]]*)\]/)?.[1].match(/"[^"]+"/g)?.map((d) => d.slice(1, -1)) ?? []
-    for (const m of code.matchAll(/\(`([^`]+)`,`(after|workspace|opened)`,\(\)=>(.*?),\{waits:/gs)) {
+    for (const m of code.matchAll(/\(`([^`]+)`,`(after|workspace|opened)`,(?:async)?\(\)=>(.*?),\{waits:/gs)) {
       const files = new Set([...m[3].matchAll(/import\(`\.\/([^`]+)`\)/g)].map((i) => `assets/${i[1]}`))
       for (const list of m[3].matchAll(/__vite__mapDeps\(\[([\d,]*)\]\)/g)) for (const i of list[1].split(',').filter(Boolean)) files.add(deps[Number(i)])
       parts.set(m[1], { moment: m[2], files })

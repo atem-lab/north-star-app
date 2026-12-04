@@ -32,21 +32,35 @@ export async function headless(who) {
   return { launch }
 }
 
-// A dev server on a free port; `stop` ends it (the whole group: npx and the vite under it).
-// `env`: more for vite (check:flows' writing flows: VITE_USE_EMULATORS).
-export async function devServer(env = {}) {
+// Vite on a free port; `stop` ends it (the whole group: npx and the vite under it). `args`: before the port (`preview
+// --outDir <dir>` serves a build); `ready`: what it prints once it answers.
+async function vite(args, ready, env = {}) {
   const port = await new Promise((ok) => {
     const s = createServer().listen(0, () => {
       const { port } = s.address()
       s.close(() => ok(port))
     })
   })
-  const server = spawn('npx', ['vite', '--port', String(port), '--strictPort'], { cwd: root, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'inherit'], detached: true })
+  const server = spawn('npx', ['vite', ...args, '--port', String(port), '--strictPort'], { cwd: root, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'inherit'], detached: true })
   await new Promise((ok, no) => {
-    server.stdout.on('data', (d) => String(d).includes('ready in') && ok())
+    server.stdout.on('data', (d) => String(d).includes(ready) && ok())
     server.on('exit', (c) => no(new Error(`vite stopped (${c})`)))
   })
   return { url: `http://localhost:${port}`, stop: () => process.kill(-server.pid) }
+}
+
+// A dev server. `env`: more for vite (check:flows' writing flows: VITE_USE_EMULATORS).
+export const devServer = (env = {}) => vite([], 'ready in', env)
+// A build served as built (measure:loads).
+export const previewServer = (dir) => vite(['preview', '--outDir', dir], 'Local')
+
+// Waits until `fn`, run in the page, is true, asking every 100 ms from here (on a demo stage the page's own timers
+// stand still, so waitForFunction would wait for good); past `ms`, fails with `what`.
+export async function waitIn(page, fn, what, ms) {
+  for (const end = Date.now() + ms; !(await page.evaluate(fn).catch(() => false)); ) {
+    if (Date.now() > end) throw new Error(what)
+    await sleep(100)
+  }
 }
 
 const EMULATORS_MS = 60000

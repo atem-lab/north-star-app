@@ -15,7 +15,7 @@
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { devServer, emulators as startEmulators, headless } from './headless.mjs'
+import { devServer, emulators as startEmulators, headless, waitIn as wait } from './headless.mjs'
 import { root } from './lib.mjs'
 
 const READY_MS = 60000
@@ -100,13 +100,7 @@ function helpers(page, said, app, ids) {
   return f
 }
 
-// Polled from here: on a stage the page's own timers stand still (waitForFunction would wait for good).
-async function waitIn(page, fn, what, ms = READY_MS) {
-  for (const end = Date.now() + ms; !(await page.evaluate(fn).catch(() => false)); ) {
-    if (Date.now() > end) throw new Error(what)
-    await sleep(100)
-  }
-}
+const waitIn = (page, fn, what, ms = READY_MS) => wait(page, fn, what, ms)
 
 const staged = flows.filter((f) => !f.seed)
 const seeded = flows.filter((f) => f.seed)

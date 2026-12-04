@@ -20,13 +20,12 @@
 //   npm run measure:loads -- --list    every listener of every moment, with its time
 //   npm run measure:loads -- --write   lower the baseline to today's (never raises it)
 //   npm run measure:loads -- --json f  the whole report written to f
-import { execFileSync, spawn } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { createServer } from 'node:net'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
-import { emulators, headless } from './headless.mjs'
+import { emulators, headless, previewServer, waitIn as wait } from './headless.mjs'
 import { root } from './lib.mjs'
 import { SEEDS } from './loads-seeds.mjs'
 
@@ -55,28 +54,8 @@ execFileSync('npx', ['vite', 'build', '--outDir', dist, '--emptyOutDir', '--logL
 const gz = Object.fromEntries(readdirSync(join(dist, 'assets')).map((f) => [f, gzipSync(readFileSync(join(dist, 'assets', f)), { level: 9 }).length]))
 const still = `/assets/${Object.keys(gz).find((f) => f.endsWith('.css'))}`
 
-async function preview() {
-  const port = await new Promise((ok) => {
-    const s = createServer().listen(0, () => {
-      const { port } = s.address()
-      s.close(() => ok(port))
-    })
-  })
-  const p = spawn('npx', ['vite', 'preview', '--outDir', dist, '--port', String(port), '--strictPort'], { cwd: root, stdio: ['ignore', 'pipe', 'inherit'], detached: true })
-  await new Promise((ok, no) => {
-    p.stdout.on('data', (d) => String(d).includes('Local') && ok())
-    p.on('exit', (c) => no(new Error(`vite preview stopped (${c})`)))
-  })
-  return { url: `http://localhost:${port}`, stop: () => process.kill(-p.pid) }
-}
-
 // ---- One moment in one browser: cold, then warm.
-async function waitIn(page, fn, what, ms = READY_MS) {
-  for (const end = Date.now() + ms; !(await page.evaluate(fn).catch(() => false)); ) {
-    if (Date.now() > end) throw new Error(what)
-    await sleep(100)
-  }
-}
+const waitIn = (page, fn, what, ms = READY_MS) => wait(page, fn, what, ms)
 
 // What the page said, until it has said nothing new for a while.
 async function read(page) {
@@ -180,7 +159,7 @@ let report
 try {
   const emu = await emulators(WHO)
   stops.push(emu.stop)
-  const server = await preview()
+  const server = await previewServer(dist)
   stops.push(server.stop)
   const { launch } = await headless(WHO)
 

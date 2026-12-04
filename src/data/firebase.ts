@@ -66,7 +66,7 @@ function init(): Services {
 let functions: Promise<Functions> | null = null
 let storage: Promise<FirebaseStorage> | null = null
 
-export function functionsOf(): Promise<Functions> {
+function functionsOf(): Promise<Functions> {
   if (!firebase) return Promise.reject(new Error('Firebase is not configured'))
   const { app } = firebase
   return (functions ??= firebaseFunctions.load().then(({ getFunctions, connectFunctionsEmulator }) => {
