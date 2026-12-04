@@ -13,5 +13,5 @@ export const firebaseStorage = part('firebase storage', 'opened', () => import('
 })
 export const presenceCode = part('presence', 'opened', () => import('./presence'), {
   waits: { as: 'caller', says: 'nothing: signing out goes on once it is here (it nearly always is already)' },
-  fails: { as: 'caller', says: 'nothing says so yet: signing out does not happen' },
+  fails: { as: 'caller', says: 'signing out goes on without it (the server takes the presence away itself)' },
 })

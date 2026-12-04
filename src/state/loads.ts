@@ -43,6 +43,20 @@ export function loadCounted(kind: 'write', name: string) {
   list.push(line)
 }
 
+// A failure nobody waits for (a heartbeat, a mark of when you were last here, the connection's own state): it must not
+// stop anything or cover the screen, and it must not vanish either. `noted(what)` gives what to hand a `.catch` or a
+// listener: the failure is said once per place in the console (in the app people use too: it is how a rule that
+// refuses a background write is found), with the server's own reason and never what was being written.
+const said = new Set<string>()
+export function noted(what: string): (e?: unknown) => void {
+  return (e) => {
+    if (ON) list.push({ kind: 'write', name: what, at: Math.round(performance.now()), failed: true })
+    if (said.has(what)) return
+    said.add(what)
+    console.warn(`north star: ${what} failed${e instanceof Error && e.message ? `: ${e.message}` : ''}`)
+  }
+}
+
 export function loadMark(name: string) {
   if (ON) list.push({ kind: 'mark', name, at: Math.round(performance.now()) })
 }

@@ -120,7 +120,7 @@ export function onTracked(fn: (label: string, meta?: TrackedMeta) => void): () =
 let queue: Promise<unknown> = Promise.resolve()
 function serial<T>(fn: () => Promise<T>): Promise<T> {
   const run = queue.then(fn)
-  queue = run.catch(() => {})
+  queue = run.catch(() => {}) // kit-ok: the queue only waits its turn; the failure itself goes to whoever asked (`run`)
   return run
 }
 

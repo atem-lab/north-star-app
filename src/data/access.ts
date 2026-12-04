@@ -4,6 +4,7 @@
 // already does; one not there in ACCESS_ASK_MS (a workspace from before the copy, a trigger still on its way) is asked
 // for once (`syncAccess`).
 import { ref, type Database } from 'firebase/database'
+import { noted } from '../state/loads'
 import { watchValue } from './reads'
 import { ACCESS_ASK_MS, ACCESS_GIVE_UP_MS } from '../ui/foundation/feel'
 import { callFunction } from './firebase'
@@ -16,7 +17,7 @@ function ask(wid: string, doc?: string) {
   const key = `${wid}/${doc ?? ''}`
   if (asking.has(key)) return
   const call = callFunction('syncAccess', doc ? { wid, doc } : { wid }, 'not copied')
-    .catch(() => {})
+    .catch(noted('asking for the access copy'))
     .finally(() => asking.delete(key))
   asking.set(key, call)
 }

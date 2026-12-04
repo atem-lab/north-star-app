@@ -12,8 +12,6 @@ import { loadBegan } from '../state/loads'
 import { firebaseStorage } from './data.parts'
 import { storageOf } from './firebase'
 
-// A failure nobody can act on (the connection's own state): said here so it is a choice, not a thing forgotten.
-export const quiet = () => {}
 
 async function once<S>(what: string, read: () => Promise<S>, docs: (s: S) => number): Promise<S> {
   const answered = loadBegan('read', what)

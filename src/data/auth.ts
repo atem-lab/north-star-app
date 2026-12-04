@@ -9,6 +9,7 @@ import {
 import { useEffect, useState } from 'react'
 import { ACCOUNT_DELETE_MS } from '../ui/foundation/feel'
 import { callFunction, firebase, isDemo, useEmulators } from './firebase'
+import { noted } from '../state/loads'
 import { presenceCode } from './data.parts'
 
 export type AuthUser = { id: string; email: string | null; name: string | null; photoURL: string | null }
@@ -107,7 +108,12 @@ export async function deleteAccount() {
 
 export async function signOut() {
   if (!firebase) return
-  // Presence is a signed-in page's code (D-451): whoever signs out has it already.
-  await (await presenceCode.load()).leavePresence()
+  // Presence is a signed-in page's code (D-451): whoever signs out has it already. Taking it away is a courtesy to the
+  // others (the server takes it away itself when the tab goes): if that fails, or its code can't be fetched, signing
+  // out still happens.
+  await presenceCode
+    .load()
+    .then((m) => m.leavePresence())
+    .catch(noted('taking your presence away on signing out'))
   return fbSignOut(firebase.auth)
 }

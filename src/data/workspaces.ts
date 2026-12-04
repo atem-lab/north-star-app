@@ -1,4 +1,5 @@
 import { arrayRemove, arrayUnion, collection, deleteField, doc, query, where } from 'firebase/firestore'
+import { noted } from '../state/loads'
 import { dropDoc, newBatch, patchDoc, putDoc } from './writes'
 import { fetchDoc, fetchDocs } from './reads'
 import { useMemo } from 'react'
@@ -277,7 +278,7 @@ export async function acceptInvite(wid: string, user: AuthUser) {
   })
   batch.delete(inviteRef(wid, email))
   await batch.commit()
-  await ensureMemberEntry(wid, user).catch(() => {})
+  await ensureMemberEntry(wid, user).catch(noted('writing your name into the people list'))
 }
 
 export function declineInvite(wid: string, email: string) {
@@ -358,7 +359,7 @@ export async function deleteWorkspace(wid: string, inviteCode: string, uid: stri
 
 // Anyone but the last owner may leave (D-098); your entry in the people list goes first, while you're still a member.
 export async function leaveWorkspace(wid: string, uid: string) {
-  await dropDoc(memberRef(wid, uid)).catch(() => {})
+  await dropDoc(memberRef(wid, uid)).catch(noted('taking your name out of the people list'))
   await patchDoc(doc(db(), 'workspaces', wid), {
     memberIds: arrayRemove(uid),
     [`roles.${uid}`]: deleteField(),

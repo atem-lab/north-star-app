@@ -1,7 +1,7 @@
 // Plain paths, no `#` (D-070). GitHub Pages has no rewrites, so the build copies index.html to 404.html and every deep
 // link still boots the app.
 import { MotionConfig } from 'motion/react'
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { useAuth } from '../data/auth'
 import { useCurtain, useHoldCurtain, useRevealed } from '../state/curtain'
@@ -17,7 +17,8 @@ import { Landing } from '../views/landing/Landing'
 import { BACKOFFICE, WORKSPACES } from './paths'
 import { fetchSignedInAhead, fetchWorkspaceAhead, rememberSignedIn } from './chunks'
 import { backofficePage, workspacePage, workspacesPage } from './app.parts'
-import { PartView } from '../ui/patterns/PartView'
+import { usePart } from '../ui/foundation/usePart'
+import type { Part } from '../state/part'
 import { Crash } from './Crash'
 import type { WorkspaceLayout } from '../views/workspace/canvas/WorkspaceLayout'
 
@@ -89,25 +90,25 @@ function Shell() {
                   <Route
                     path={WORKSPACES}
                     element={
-                      <PartView of={workspacesPage}>
+                      <PagePart of={workspacesPage}>
                         {(m) => <m.Workspaces user={user} />}
-                      </PartView>
+                      </PagePart>
                     }
                   />
                   <Route
                     path={`${WORKSPACES}/:wid`}
                     element={
-                      <PartView of={workspacePage}>
+                      <PagePart of={workspacePage}>
                         {(m) => <OneWorkspace Layout={m.WorkspaceLayout} />}
-                      </PartView>
+                      </PagePart>
                     }
                   />
                   <Route
                     path={BACKOFFICE}
                     element={
-                      <PartView of={backofficePage}>
+                      <PagePart of={backofficePage}>
                         {(m) => <m.Backoffice user={user} />}
-                      </PartView>
+                      </PagePart>
                     }
                   />
                   <Route path="/" element={<AfterSignIn />} />
@@ -158,6 +159,17 @@ function useShownPage(page: RefObject<HTMLElement | null>) {
     }
   }, [location, leaving, page])
   return leaving ? shown : location
+}
+
+// A page whose code is a part (app.parts.ts): the curtain holds with the part's own line while it comes, and a fetch
+// that failed goes to `Crash`. PartView does the same for any part; this is its page-only half, so the first load
+// does not carry the kit's other waits.
+function PagePart<M>({ of, children }: { of: Part<M>; children: (page: M) => ReactNode }) {
+  const { here, failed } = usePart(of)
+  const waits = of.shows.waits
+  useHoldCurtain(waits.as === 'curtain' ? waits.key : of.name, !here && !failed, waits.as === 'curtain' ? waits.says : undefined)
+  if (failed) throw failed
+  return here ? <>{children(here)}</> : null
 }
 
 type Continue = { next?: string }

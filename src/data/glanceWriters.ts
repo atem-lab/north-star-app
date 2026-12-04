@@ -1,6 +1,7 @@
 // What a workspace writes for the workspaces page to show without loading it (D-338, glance.ts reads them): that you
 // are in it, and its picture. From inside a workspace only, so they come with its code and the page stays light (D-451).
 import { doc } from 'firebase/firestore'
+import { noted } from '../state/loads'
 import { patchDoc, putDoc } from './writes'
 import { fetchDoc } from './reads'
 import { useEffect, useRef } from 'react'
@@ -29,7 +30,7 @@ async function markVisited(wid: string, force = false) {
     // Not there yet: the rules refuse an update with no `seen` (permission-denied, not not-found), so look first; a
     // merge with `seen: {}` on one that's there would empty its threads' read marks.
     const there = await fetchDoc(r).then((d) => d.exists()).catch(() => true)
-    if (!there) await putDoc(r, { seen: {}, visited: now, updatedAt: now }, { merge: true }).catch(() => {})
+    if (!there) await putDoc(r, { seen: {}, visited: now, updatedAt: now }, { merge: true }).catch(noted('marking when you were last here'))
   }
 }
 export function useMarkVisits(wid: string) {
@@ -73,7 +74,7 @@ export function useSummaryWriter(wid: string, data: WorkspaceData, loading: bool
       written = key
       writtenAt = Date.now()
       const d: SummaryDoc = { by: user.uid, at: Date.now(), ...s }
-      putDoc(doc(db(), 'workspaces', wid, 'summary', 'main'), d).catch(() => {})
+      putDoc(doc(db(), 'workspaces', wid, 'summary', 'main'), d).catch(noted("writing the workspace's picture"))
     }
     // What's there already: written now when this browser's differs (a workspace nobody pictured yet, or changed).
     fetchDoc(doc(db(), 'workspaces', wid, 'summary', 'main'))
@@ -82,7 +83,7 @@ export function useSummaryWriter(wid: string, data: WorkspaceData, loading: bool
         if (was) ((written = `${was.pieces}|${was.cards}`), (writtenAt = was.at))
         write(true)
       })
-      .catch(() => {})
+      .catch(noted("reading the workspace's picture"))
     const timer = window.setInterval(() => write(false), SUMMARY_CHECK_MS)
     const onHide = () => document.hidden && write(true)
     const leave = () => write(true)

@@ -13,6 +13,7 @@
 //
 // READ by the agent: the newest entries, live, with the people's names for whats_new (agentStore's snapshot).
 import { collection, limit, orderBy, query } from 'firebase/firestore'
+import { noted } from '../state/loads'
 import { addOne } from './writes'
 import { watchQuery } from './reads'
 import { firebase, isDemo } from './firebase'
@@ -52,7 +53,7 @@ function send(p: NonNullable<typeof pending>) {
   if (p.timer) clearTimeout(p.timer)
   if (pending === p) pending = null
   if (!on || !firebase) return
-  void addOne(collection(db(), 'workspaces', p.wid, 'changes'), toChangeDoc(p.entry)).catch(() => {})
+  void addOne(collection(db(), 'workspaces', p.wid, 'changes'), toChangeDoc(p.entry)).catch(noted('writing the change log'))
 }
 
 function told(_label: string, meta?: TrackedMeta) {

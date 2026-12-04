@@ -5,36 +5,16 @@
 // - `className`: a box round what came, which then comes into focus (D-453) if it was waited for. Without it nothing
 //   is put round the part and nothing moves.
 // No Suspense: React holds a Suspense's fallback for about 300 ms even when the code comes at once.
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type { Part } from '../../state/part'
 import { useHoldCurtain } from '../../state/curtain'
 import { NOT_FETCHED } from '../../state/reload'
 import { useArrived } from '../foundation/arrived'
+import { usePart } from '../foundation/usePart'
 import enter from '../foundation/Enter.module.css'
 import { Loading } from '../primitives/Loading'
 import { Soft } from '../primitives/Soft'
 import styles from './PartView.module.css'
-
-type Got<M> = { here: M | null; failed: unknown }
-
-// The part once it is here; `failed` when its fetch failed.
-export function usePart<M>(of: Part<M>): Got<M> {
-  const [got, setGot] = useState<Got<M> & { of: Part<M> }>(() => ({ of, here: of.now(), failed: null }))
-  // Another part in the same place starts over.
-  const cur = got.of === of ? got : { of, here: of.now(), failed: null }
-  if (cur !== got) setGot(cur)
-  const missing = !cur.here && !cur.failed
-  useEffect(() => {
-    if (!missing) return
-    let on = true
-    of.load().then(
-      (here) => on && setGot({ of, here, failed: null }),
-      (failed: unknown) => on && setGot({ of, here: null, failed: failed ?? new Error('failed') }),
-    )
-    return () => void (on = false)
-  }, [of, missing])
-  return cur
-}
 
 function HoldCurtain({ name, says }: { name: string; says: string }) {
   useHoldCurtain(name, true, says)

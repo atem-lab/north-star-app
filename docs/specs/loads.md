@@ -304,6 +304,20 @@ the agent is 23 % (about 80 KB gzipped of the 900), fetched by everyone who open
 agent or not; the ops 11 %, the onboarding 7 %. The agent as a part (its orb staying) is the one large thing left
 to take out; it waits for the agent's own redesign.
 
+**Failures nobody waits for are said (2026-12-04; the user: "yazmaları düzeltsene").** The writes a person waits
+for already hand their failure to whoever asked. The ones that vanished were the background ones: your presence, the
+mark of when you were last here, the workspace's picture, the change log, your name in the people list, the agent's
+run on the server, and the listeners that had been named `quiet`. Each is handed to `noted(what)` now
+(state/loads.ts): said once per place in the console, in the app people use too, with the server's own reason and
+never what was being written. Nothing covers the screen for them; a rule that refuses one is no longer invisible.
+check:kit's `silentFail` refuses `.catch(() => {})` in the data layer; at 0. Signing out no longer waits on
+presence: if taking it away fails, or its code can't be fetched, signing out still happens (the server takes the
+presence away when the tab goes).
+
+**The first load, without raising its budget.** At 184.6 KB of 185 the app's pages no longer bring the kit's waits
+with them: they wait behind the curtain through a page-only half (`PagePart` in App.tsx, `usePart` in
+ui/foundation), and `PartView` with its soft lines comes with the first signed-in page. 182.1 KB.
+
 ## 7. Open, to look at with the user (noted 2026-12-03: "sonra bakarız")
 
 Things seen on the way that are a choice of look or of words, left as they are:
@@ -323,8 +337,12 @@ Things seen on the way that are a choice of look or of words, left as they are:
 - **A write refused before the workspace is whole** says "The rest of this workspace is still coming. Try again in
   a moment." at the foot. A press that simply waited and then went through might feel better; it was kept a refusal
   because nothing can go wrong in it.
-- **Gaps the list of parts shows**: signing out says nothing when presence's code can't be fetched; a task's "show
-  on…" does nothing when the places' store can't be.
+- **A gap the list of parts shows**: a task's "show on…" does nothing when the places' store can't be fetched.
+- **An agent's run on the server whose listeners fail** looks as if it went on (said in the console only).
+- **The agent's code is a quarter of a workspace's** (about 80 KB gzipped) and comes whether the agent is opened or
+  not: as a part, its orb staying, with the agent's redesign.
+- **A matrix's cells as one document a row**: thirty times fewer documents, so the wait itself shorter and not only
+  spread; a change of the data's shape and the rules.
 - **Which parts are asked for ahead**, and on what sign (idle, the pointer near): today only the two pages. The
   numbers are in §6 (the editor adds 193 KB, pdf.js 129, Settings' agent page 4).
 - **The workspaces page's 200 KB it doesn't use** (the onboarding's busy watch reads stores that live in the

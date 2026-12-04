@@ -2,7 +2,8 @@
 // Each tab writes its whole node (small), so if another tab of the same user disconnects and removes it,
 // the next write puts it back. onDisconnect() removes it when the tab goes away.
 import { ref, serverTimestamp, type Database, type DatabaseReference } from 'firebase/database'
-import { quiet, watchValue } from './reads'
+import { noted } from '../state/loads'
+import { watchValue } from './reads'
 import { rtRemove, rtSet, whenGone } from './writes'
 import { useEffect } from 'react'
 import { create } from 'zustand'
@@ -209,7 +210,7 @@ function flush() {
   lastWrite = performance.now()
   // Drop undefined fields: RTDB refuses them.
   const data = Object.fromEntries(Object.entries(mine.data).filter(([, v]) => v !== undefined))
-  rtSet(mine.node, { ...data, since: mine.since ?? serverTimestamp(), ts: serverTimestamp() }).catch(() => {})
+  rtSet(mine.node, { ...data, since: mine.since ?? serverTimestamp(), ts: serverTimestamp() }).catch(noted('writing your presence'))
 }
 
 function schedule() {
@@ -336,8 +337,8 @@ export function usePresenceSession(wid: string, user: AuthUser | null, view: Pre
       setCarets([])
       usePresence.setState({ peers: [], myColor: null, following: null })
       if (wasLive) {
-        whenGone(node).cancel().catch(() => {})
-        rtRemove(node).catch(() => {})
+        whenGone(node).cancel().catch(noted('taking your presence away'))
+        rtRemove(node).catch(noted('taking your presence away'))
       }
     }
 
@@ -350,13 +351,13 @@ export function usePresenceSession(wid: string, user: AuthUser | null, view: Pre
           whenGone(node)
             .remove()
             .then(flush)
-            .catch(() => {})
+            .catch(noted('writing your presence'))
         },
-        quiet,
+        noted("the connection's state"),
       )
 
       let offset = 0
-      const offOffset = watchValue(ref(rtdb, '.info/serverTimeOffset'), (snap) => (offset = snap.val() ?? 0), quiet)
+      const offOffset = watchValue(ref(rtdb, '.info/serverTimeOffset'), (snap) => (offset = snap.val() ?? 0), noted("the server's clock"))
       let all: Record<string, Presence> = {}
       // The peer list as last published, cursors as there-or-not: a cursor that only moved doesn't publish again.
       let shape = ''

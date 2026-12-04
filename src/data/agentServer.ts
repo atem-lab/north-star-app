@@ -5,7 +5,8 @@
 // changes come for the preview (`agentChanges`). A person's own key kept in their account (`setOwnKey`) is never sent
 // back; what they keep there is `users/{uid}/private/aiKeys` (`sk-…abcd`).
 import { doc } from 'firebase/firestore'
-import { quiet, watchAdded, watchDoc, watchValue } from './reads'
+import { noted } from '../state/loads'
+import { watchAdded, watchDoc, watchValue } from './reads'
 import { child, ref, serverTimestamp } from 'firebase/database'
 import { rtPush, rtRemove, rtSet, whenGone } from './writes'
 import type { Changeset } from '../agent/changeset'
@@ -83,30 +84,30 @@ export function watchRun(uid: string, run: string, on: { event: (e: RunEvent) =>
   if (!rtdb) return () => {}
   const live = ref(rtdb, `agentLive/${uid}/${run}`)
   const here = ref(rtdb, `agentCtl/${uid}/${run}/here`)
-  void rtSet(here, serverTimestamp()).catch(() => {})
-  void whenGone(here).remove().catch(() => {})
+  void rtSet(here, serverTimestamp()).catch(noted("saying this tab watches the agent's run"))
+  void whenGone(here).remove().catch(noted("saying this tab watches the agent's run"))
   let ended = false
   const offs = [
-    // A failure of these says nothing yet (as before D-458): the run then looks as if it went on.
+    // A failure of these is said in the console only (state/loads.ts `noted`): the run then looks as if it went on.
     watchAdded(child(live, 'ev'), (s) => {
       const e = parse<RunEvent>(s.val())
       if (e) on.event(e)
-    }, quiet),
+    }, noted("listening to the agent's run")),
     watchAdded(child(live, 'moves'), (s) => {
       const m = parse<Omit<Move, 'id'>>(s.val())
       if (m && s.key) on.move({ ...m, id: s.key })
-    }, quiet),
+    }, noted("listening to the agent's run")),
     watchValue(child(live, 'end'), (s) => {
       const e = parse<RunEnd>(s.val())
       if (e && !ended) {
         ended = true
         on.end(e)
       }
-    }, quiet),
+    }, noted("listening to the agent's run")),
   ]
   return () => {
     offs.forEach((off) => off())
-    void rtRemove(here).catch(() => {})
+    void rtRemove(here).catch(noted("saying this tab left the agent's run"))
   }
 }
 
