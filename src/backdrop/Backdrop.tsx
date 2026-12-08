@@ -5,13 +5,13 @@
 // The app gives the kit its own clock (sceneTime: stepped at 30 fps, standing still under reduced motion), its theme
 // and paper (usePalette), the glyphs' face, and the level each frame (stepBackdropDim): so every copy shows the same
 // frame, and nothing is drawn between changes (D-063).
-import { backdrop, type Backdrop as KitBackdrop, type BackdropOptions } from '@atem-lab/kit/backdrop.js'
+import { ascii, type Ascii as KitBackdrop, type AsciiOptions } from '@atem-lab/kit/ascii.js'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { usePalette, useTheme } from '../state/theme'
 import { fonts } from '../styles/tokens'
 import { backdropDim, backdropSettled, sceneTime, setBackdropTarget, stepBackdropDim } from './sceneClock'
 
-type Extra = Pick<BackdropOptions, 'field' | 'transparent'>
+type Extra = Pick<AsciiOptions, 'field' | 'transparent'>
 
 // Draws the kit's backdrop on `canvas` while mounted. `transparent` is read once, at the start; `field`, the theme and
 // the paper follow. `onFrame` runs every animation frame before drawing.
@@ -27,7 +27,7 @@ export function useKitBackdrop(canvas: RefObject<HTMLCanvasElement | null>, extr
   useEffect(() => {
     const el = canvas.current
     if (!el) return
-    const b = backdrop(el, { ...first.current, font: fonts.mono, clock: sceneTime, onFrame: (k) => frame.current(k) })
+    const b = ascii(el, { ...first.current, font: fonts.mono, clock: sceneTime, onFrame: (k) => frame.current(k) })
     handle.current = b
     return () => {
       b.stop()
