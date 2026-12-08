@@ -317,6 +317,8 @@ presence away when the tab goes).
 **The first load, without raising its budget.** At 184.6 KB of 185 the app's pages no longer bring the kit's waits
 with them: they wait behind the curtain through a page-only half (`PagePart` in App.tsx, `usePart` in
 ui/foundation), and `PartView` with its soft lines comes with the first signed-in page. 182.1 KB.
+Then raised on purpose to 193 KB for carve as the backdrop (D-465, 2026-12-08: it brings obsidian and the ASCII
+backdrop with it, +7.2 KB); the first load 192.0 KB.
 
 ## 7. Open, to look at with the user (noted 2026-12-03: "sonra bakarız")
 

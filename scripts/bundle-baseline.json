@@ -2,10 +2,10 @@
   "reach": [
     "src/onboarding/"
   ],
-  "firstLoadKb": 185,
+  "firstLoadKb": 193,
   "momentsKb": {
-    "after": 650,
-    "workspace": 900
+    "after": 658,
+    "workspace": 908
   },
   "partsKb": {
     "document editor": 198,

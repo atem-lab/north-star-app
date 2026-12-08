@@ -1,17 +1,17 @@
-// The persistent backdrop behind all DOM views: ATEM's ASCII backdrop from @atem-lab/kit (D-440), the same one
-// atem-lab.com draws, on a canvas of its own. Lives once in the app shell so route changes never tear it down. The
+// The persistent backdrop behind all DOM views: carve from @atem-lab/kit (D-465; the ASCII backdrop before it, D-440),
+// the field set in glyphs from obsidian's light and the ASCII forms, North Star's own in the kit, on a canvas of its own. Lives once in the app shell so route changes never tear it down. The
 // loading curtain draws an identical copy on top of the page (D-025) with `useKitBackdrop` below.
 //
 // The app gives the kit its own clock (sceneTime: stepped at 30 fps, standing still under reduced motion), its theme
 // and paper (usePalette), the glyphs' face, and the level each frame (stepBackdropDim): so every copy shows the same
 // frame, and nothing is drawn between changes (D-063).
-import { ascii, type Ascii as KitBackdrop, type AsciiOptions } from '@atem-lab/kit/ascii.js'
+import { carve, type Carve as KitBackdrop, type CarveOptions } from '@atem-lab/kit/carve.js'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { usePalette, useTheme } from '../state/theme'
 import { fonts } from '../styles/tokens'
 import { backdropDim, backdropSettled, sceneTime, setBackdropTarget, stepBackdropDim } from './sceneClock'
 
-type Extra = Pick<AsciiOptions, 'field' | 'transparent'>
+type Extra = Pick<CarveOptions, 'field' | 'transparent'>
 
 // Draws the kit's backdrop on `canvas` while mounted. `transparent` is read once, at the start; `field`, the theme and
 // the paper follow. `onFrame` runs every animation frame before drawing.
@@ -27,7 +27,7 @@ export function useKitBackdrop(canvas: RefObject<HTMLCanvasElement | null>, extr
   useEffect(() => {
     const el = canvas.current
     if (!el) return
-    const b = ascii(el, { ...first.current, font: fonts.mono, clock: sceneTime, onFrame: (k) => frame.current(k) })
+    const b = carve(el, { ...first.current, font: fonts.mono, clock: sceneTime, onFrame: (k) => frame.current(k) })
     handle.current = b
     return () => {
       b.stop()

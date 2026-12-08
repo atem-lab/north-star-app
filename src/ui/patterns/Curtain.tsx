@@ -2,7 +2,7 @@
 // the flowing backdrop (same clock, same dim), so you only see the background, plus a small
 // status in the bottom-right corner. When ready, the copy dissolves cell by cell in random order
 // and the page "rebuilds" out of the background without it ever restarting.
-import type { Ascii as KitBackdrop, MaskMode } from '@atem-lab/kit/ascii.js'
+import type { Carve as KitBackdrop, MaskMode } from '@atem-lab/kit/carve.js'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useCurtain } from '../../state/curtain'
