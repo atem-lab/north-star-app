@@ -1,5 +1,6 @@
 import { createLogger, defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { firstPaintScript } from './src/state/prefs'
 
 // `composes: x from './Other.module.css'` makes postcss-modules add `:import` declarations with no source file, and Vite's
 // url() rewriter warns about each. They never hold a url(), so the warning is noise; every other warning still shows.
@@ -10,11 +11,18 @@ logger.warnOnce = (msg, options) => {
   warnOnce(msg, options)
 }
 
+// Each page's script before the first paint, written from the keys and defaults the app's stores read (src/state/prefs.ts),
+// wherever a page says `<!-- first-paint -->` (the app's and the demo's, and the dev pages'), in dev and in the build.
+const firstPaint = {
+  name: 'first-paint',
+  transformIndexHtml: (html: string) => html.replace('<!-- first-paint -->', firstPaintScript()),
+}
+
 // Served from the root of its own domain (north-star.atem-lab.com, D-430); CI sets BASE_PATH (deploy.yml).
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   customLogger: logger,
-  plugins: [react()],
+  plugins: [react(), firstPaint],
   // This app's own port, so it never lands on another project's 5173; strict, so it fails rather than moving.
   server: { port: 5288, strictPort: true },
   // The libraries every page needs at once in files of their own, named by what's in them: a deploy changes only the

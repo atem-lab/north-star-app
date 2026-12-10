@@ -3,20 +3,19 @@
 import { create } from 'zustand'
 import { accents, palettes, type Palette, type Theme } from '../styles/tokens'
 import { keepLocal, readLocal } from './local'
+import { LIGHT_QUERY, PREF, PREF_DEFAULT, themeOf } from './prefs'
 
 export type ThemePref = Theme | 'system'
 
-const KEY = 'north-star.theme'
-const query = typeof window !== 'undefined' ? window.matchMedia('(prefers-color-scheme: light)') : null
+const KEY = PREF.theme
+const query = typeof window !== 'undefined' ? window.matchMedia(LIGHT_QUERY) : null
 
 function load(): ThemePref {
   const v = readLocal(KEY)
-  return v === 'light' || v === 'system' ? v : 'dark'
+  return v === 'light' || v === 'system' ? v : PREF_DEFAULT.theme
 }
 
-function resolve(pref: ThemePref): Theme {
-  return pref === 'system' ? (query?.matches ? 'light' : 'dark') : pref
-}
+const resolve = (pref: ThemePref): Theme => themeOf(pref, query?.matches ?? false)
 
 function apply(theme: Theme) {
   const root = document.documentElement

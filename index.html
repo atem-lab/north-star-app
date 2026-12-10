@@ -12,17 +12,9 @@
     <title>North Star</title>
     <!-- Search engines show North Star's product page, https://atem-lab.com/north-star/, not the app (D-448); 404.html is a copy of this file, so every path says so -->
     <meta name="robots" content="noindex" />
-    <script>
-      // Apply a stored light theme before the first paint (D-069); src/state/theme.ts takes over from here.
-      try {
-        var t = localStorage.getItem('north-star.theme')
-        if (t === 'system') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
-        if (t === 'light') document.documentElement.dataset.theme = 'light'
-        // The interface's size (D-417), so nothing jumps; src/state/display.ts takes over (and reads D-348's old hud size).
-        var s = Number(localStorage.getItem('north-star.ui-size'))
-        if (s >= 75 && s <= 150 && s !== 100) document.documentElement.style.setProperty('--ui-page', String(s / 100))
-      } catch (e) {}
-    </script>
+    <!-- The stored theme, interface size and motion before the first paint (D-069, D-417): vite.config.ts writes the
+         script here from src/state/prefs.ts, whose keys the stores read too. -->
+    <!-- first-paint -->
   </head>
   <body>
     <div id="root"></div>

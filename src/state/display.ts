@@ -7,11 +7,12 @@ import { create } from 'zustand'
 import { forgetTokens } from '../styles/cssToken'
 import { UI_SIZE } from '../ui/foundation/feel'
 import { keepLocal, readLocal } from './local'
+import { PREF, PREF_DEFAULT } from './prefs'
 
 export type BackgroundPref = 'on' | 'off'
 
-const KEY = 'north-star.background'
-const SIZE_KEY = 'north-star.ui-size'
+const KEY = PREF.background
+const SIZE_KEY = PREF.size
 // D-348's old steps, read once so a choice made there carries over.
 const OLD_HUD_KEY = 'north-star.hud-size'
 const OLD_HUD: Record<string, number> = { small: 90, large: 115 }
@@ -22,7 +23,7 @@ const clampSize = (n: number) =>
 function readSize(): number {
   const v = Number(readLocal(SIZE_KEY))
   if (Number.isFinite(v) && v > 0) return clampSize(v)
-  return OLD_HUD[readLocal(OLD_HUD_KEY) ?? ''] ?? UI_SIZE.normal
+  return OLD_HUD[readLocal(OLD_HUD_KEY) ?? ''] ?? PREF_DEFAULT.size
 }
 
 function applySize(size: number) {
@@ -43,7 +44,7 @@ const initialSize = readSize()
 applySize(initialSize)
 
 export const useDisplay = create<DisplayState>((set) => ({
-  background: readLocal(KEY) === 'off' ? 'off' : 'on',
+  background: readLocal(KEY) === 'off' ? 'off' : PREF_DEFAULT.background,
   size: initialSize,
   setBackground: (background) => {
     keepLocal(KEY, background)

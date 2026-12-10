@@ -55,7 +55,6 @@
         if (h.get('motion') === 'reduced' || h.get('motion') === 'full') local.setItem('north-star.motion', h.get('motion'))
         Object.defineProperty(window, 'localStorage', { value: local, configurable: true })
         Object.defineProperty(window, 'sessionStorage', { value: new Memory(), configurable: true })
-        if (local.getItem('north-star.theme') === 'light') document.documentElement.dataset.theme = 'light'
       })()
     </script>
     <script>
@@ -96,6 +95,9 @@
         }
       })()
     </script>
+    <!-- The stored theme, interface size and motion before the first paint, read from this page's storage (seeded above):
+         vite.config.ts writes the script here from src/state/prefs.ts. -->
+    <!-- first-paint -->
   </head>
   <body>
     <div id="root"></div>

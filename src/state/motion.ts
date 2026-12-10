@@ -2,20 +2,21 @@
 // Saved per browser. Everything that animates reads `reduced` from here, never the media query directly.
 import { create } from 'zustand'
 import { keepLocal, readLocal } from './local'
+import { PREF, PREF_DEFAULT, REDUCE_QUERY, reducedOf } from './prefs'
 
 export type MotionPref = 'system' | 'full' | 'reduced'
 
-const KEY = 'north-star.motion'
-const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+const KEY = PREF.motion
+const media = window.matchMedia(REDUCE_QUERY)
 
 function load(): MotionPref {
   const v = readLocal(KEY)
   if (v === 'system' || v === 'full' || v === 'reduced') return v
   // Full unless you choose otherwise: the OS setting only counts once you pick `system`.
-  return 'full'
+  return PREF_DEFAULT.motion
 }
 
-const resolve = (pref: MotionPref, systemReduced: boolean) => pref === 'reduced' || (pref === 'system' && systemReduced)
+const resolve = (pref: MotionPref, systemReduced: boolean) => reducedOf(pref, systemReduced)
 
 type MotionState = {
   pref: MotionPref
