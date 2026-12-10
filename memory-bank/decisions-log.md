@@ -8224,3 +8224,43 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
 - *The entrance:* the first frame of the field a page draws (the backdrop's or the curtain's, whichever has its shaders first: carve's `webgl`) starts it from nothing, rising to its level in `DUR.backdropEnter` (320 ms, eased) instead of popping in (`enterBackdrop`, sceneClock.ts); once a page; the two copies read the same level, so they stay one picture; at once under reduced motion. Seen on the landing in headless Chrome: from nothing to whole in about 0.3–0.5 s with the curtain going.
 - *The measure:* CI's `loads` job failed after D-465 ("the page never showed"): its runner has no graphics card, Chrome draws WebGL in SwiftShader there, and carve's first compile held the page past 60 s (here in software the landing was ready in 4.1 s, 2.2 s with the old ASCII backdrop). No person sees that (Chrome gives a machine without one no WebGL). measure-loads.mjs now asks the browser's renderer first and, in software, opens every moment with no WebGL (`--disable-3d-apis`), as Chrome gives a machine without a graphics card, saying so; with a graphics card it measures as before. (Tried first: the background off; the curtain's carve still compiled and CI still timed out.) In software here: the landing ready in 0.37 s, every count within the baseline.
 - *Alternatives:* carve never drawn on a software WebGL (changes the product for the few who'd get one); the measure's limits raised (a red job made slower, not right).
+
+### D-469 · 2026-12-10 · Accepted (the user: "bu haritadan bir refactor planı çıkar. Biz A dan başlayıp yavaş yavaş ilerlicez ama refactor planında olan bi harfe gelince onlara onların da atlanmamasını istiyorum")
+**A refactor from the system map, letter by letter, nothing skipped.**
+- *What:* docs/system-map/ maps the whole app as it is in code (README: the journey A–N, eight sections by area,
+  each with every file, every flow, connections, notes for refactor and a file checklist). REFACTOR-PLAN.md turns
+  every note into one item (181) under the first letter of the journey that meets it, with a table proving each note
+  has a home. The work goes A to N, slowly; a letter closes only when every item under it is done or closed by the
+  user's word with the reason beside it. Items tagged `decide` are asked before they're built; a fault gets its
+  failing check first (D-455); deploys only when asked (D-322).
+- *Why:* the user wants a refactor where nothing in the app is left out, whether or not it changes.
+- *Alternatives:* fixing the found bugs one by one first (offered; the user chose the plan); by area instead of by the
+  journey (the user's order is the journey). Three safety items late in the order (H-D1, L1, D13) are listed in the
+  plan's §4 for the user to pull forward or not.
+
+### D-470 · 2026-12-10 · Accepted (the refactor's letter A, D-469; the user on A2: "north-star. + taşıma", on A5: "robots.txt ekle")
+**Before the app runs: one boot, one list of keys, the settings painted first from one source.**
+- *Boot:* nothing starts when imported. `src/app/boot.ts`' `boot()`, called once by main.tsx before the first render,
+  starts in order: old keys moved (`moveOldKeys`), the browser's settings (`startPrefs`: theme, size, motion, each
+  following the OS from then on), Firebase's app and sign-in (`startFirebase`; `firebase` is null until then), the
+  workspaces page's code ahead. Firestore and RTDB are still made when store.ts' code arrives: that is their moment
+  (D-451). The demo realm and the gallery call `startPrefs()` themselves and never start Firebase.
+- *The first paint:* `src/state/prefs.ts` holds the settings' keys and defaults and `paintFirst`; vite.config.ts writes
+  it as a script wherever a page says `<!-- first-paint -->` (index.html, demo.html, gallery.html), so the theme, the
+  interface's size, motion and the meta colours are on <html> before the first paint, decided as the stores decide
+  (tests/unit/firstPaint.test.ts runs the page's own text).
+- *Keys:* every key the browser keeps is named in state/local.ts (`KEY`, `SESSION_KEY`), spelt `north-star.<name>`, a
+  key for one thing ending `.<id>`; none written by hand elsewhere (tests/unit/storageKeys.test.ts). What older
+  versions kept under `northstar.` or `north-star:` is moved at every boot to its new name, a value already there
+  winning, so nobody loses a setting or a saved key (the person's own AI keys move within the same storage, D-434).
+- *Also:* public/robots.txt disallows everything beside the noindex tag (D-448); the onboarding's dev sandbox lives in
+  src/state/ so the first load doesn't reach src/onboarding/; dev-only code checks `import.meta.env.DEV` at the call
+  site, since the build doesn't fold a call to a function that returns false.
+- *Checked:* build, check:bundle (first load 192.7 of 193 KB; the reach baseline empty), check:kit, check:tokens,
+  check:repeats, unit 1334, check:flows 41, check:scenes 76, gallery, lessons; headless Chrome on the build: the state
+  before the modules run equals the loaded one for dark, light, `system` with the OS light and reduced, a size and
+  reduced motion, and after a reload; an OS change after load followed; old keys moved and kept across a reload.
+- *Alternatives:* the inline script kept by hand beside the stores (two copies of the keys); renaming keys without
+  moving the old values (people would lose settings and saved keys); Firestore/RTDB started in boot (would bring them
+  into the first load).
+

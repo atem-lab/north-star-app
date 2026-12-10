@@ -1713,3 +1713,11 @@ Offered, not asked for: a deck's column width, the document reader's window.
 - Q-040 committed (38d24bb); the preview's `.impeccable/config.json` exceptions dropped; `docs/specs/loading-set-preview/` deleted.
 - **measure:loads' seeding without WebGL too (D-468):** CI's `loads` failed again after 53f6279 (1c62910, e6f0686, a rerun): the browser that seeds still had WebGL, opened the landing and carve's software compile held it past puppeteer's 3 minutes (`Runtime.callFunctionOn timed out`). Where WebGL is software it now relaunches with `--disable-3d-apis` before the landing. Checked locally with Chrome forced to SwiftShader: whole run, within the baseline.
 - **Kit v0.18.2:** only new icon files in its release (`logo-on-black.png`, `logo-on-white.png`: the logo on a ground with a margin); its src/ and fonts the same as v0.18.1's, so nothing in the app changes. Checked: unit, lessons, gallery, tokens, kit, repeats, bundle 192.7/193, lint, both builds.
+
+## Done (the refactor's letter A, before the app runs, D-470, 2026-12-10)
+- The map re-read against the code: three fixes in docs/system-map (motion isn't read before paint; the `northstar.`
+  keys listed; `north-star:agent-dev-stub` is the stub's output mark, not a key).
+- A6 1709409 (firebase.ts' comment), A4 383e2ba5 (dev sandbox to src/state/, reach baseline empty), A5 e09756af
+  (robots.txt), A7 9cfc4b86 (dev-only code out of the build), A1 3cb54985 (prefs.ts and the first-paint script), A3
+  491b7381 (boot.ts), A2 dd1aa8c2 (KEY in local.ts, old keys moved at boot). Checks as in D-470's entry. Not pushed.
+
