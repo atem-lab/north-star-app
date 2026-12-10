@@ -23,7 +23,8 @@ import {
   renameWorkspace,
   useJoinRequests,
   useWorkspace } from '../../../data/workspaces'
-import { useHoldCurtain } from '../../../state/curtain'
+import { useHoldPage } from '../../../state/curtain'
+import { workspacePage } from '../../../app/app.parts'
 import { useWork } from '../../../state/work'
 import { useEnded } from '../../../ui/foundation/ended'
 import { Button } from '../../../ui/primitives/Button'
@@ -77,7 +78,7 @@ function useWholeGate(whole: boolean, loading: boolean, name: string) {
 export function WorkspaceLayout() {
   const { wid = '' } = useParams()
   const workspace = useWorkspace(wid)
-  useHoldCurtain('workspace', workspace.isLoading)
+  useHoldPage(workspacePage, workspace.isLoading)
 
   if (workspace.isLoading) return <Status text="Loading workspace" />
   if (workspace.error || !workspace.data) {
@@ -88,7 +89,7 @@ export function WorkspaceLayout() {
 
 function Loaded({ wid, workspace }: { wid: string; workspace: WorkspaceCtx['workspace'] }) {
   const { data, isLoading, whole, error } = useWorkspaceData(wid)
-  useHoldCurtain('canvas', isLoading)
+  useHoldPage(workspacePage, isLoading)
   // One of its collections couldn't be read: never opened on part of itself (every write decides from what is loaded,
   // so a delete or an undo here would go wrong, D-458); it says so instead.
   if (error) return <NotOpened says="Part of this workspace couldn’t be read." reload />

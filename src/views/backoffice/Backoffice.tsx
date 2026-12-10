@@ -11,7 +11,8 @@ import { csv, forecast, type Board, type BoardPerson } from '../../agent/labBoar
 import { centsTyped, eurText, microToCents } from '../../agent/money'
 import { KeyForm } from '../workspace/settings/WorkspaceKeySettings'
 import { KNOWN_MODELS } from '../../agent/models'
-import { useHoldCurtain } from '../../state/curtain'
+import { useHoldPage } from '../../state/curtain'
+import { backofficePage } from '../../app/app.parts'
 import { Button } from '../../ui/primitives/Button'
 import { ButtonGroup } from '../../ui/primitives/ButtonGroup'
 import { Checkbox } from '../../ui/primitives/Checkbox'
@@ -49,7 +50,7 @@ export function Backoffice({ user }: { user: AuthUser }) {
   useEffect(() => {
     if (admin) void read()
   }, [admin, read])
-  useHoldCurtain('backoffice', loading || (admin && !board && !error))
+  useHoldPage(backofficePage, loading || (admin && !board && !error))
   if (loading) return null
   if (!admin) return <Navigate to={WORKSPACES} replace />
   return <BackofficeView board={board} error={error} onRead={read} />

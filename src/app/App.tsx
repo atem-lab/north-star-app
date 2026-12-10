@@ -4,7 +4,7 @@ import { MotionConfig } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { useAuth } from '../data/auth'
-import { useCurtain, useHoldCurtain, useRevealed } from '../state/curtain'
+import { useCurtain, useHoldCurtain, useHoldPage, useRevealed } from '../state/curtain'
 import { useBackdropPieces } from '../state/backdrop'
 import { useDisplay } from '../state/display'
 import { useMotion } from '../state/motion'
@@ -163,8 +163,7 @@ function useShownPage(page: RefObject<HTMLElement | null>) {
 // does not carry the kit's other waits.
 function PagePart<M>({ of, children }: { of: Part<M>; children: (page: M) => ReactNode }) {
   const { here, failed } = usePart(of)
-  const waits = of.shows.waits
-  useHoldCurtain(waits.as === 'curtain' ? waits.key : of.name, !here && !failed, waits.as === 'curtain' ? waits.says : undefined)
+  useHoldPage(of, !here && !failed)
   if (failed) throw failed
   return here ? <>{children(here)}</> : null
 }

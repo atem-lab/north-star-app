@@ -29,7 +29,8 @@ import {
   INVITE_CODE_TYPED,
 } from '../../data/workspaces'
 import { useVisits, type Visit } from '../../data/glance'
-import { useHoldCurtain } from '../../state/curtain'
+import { useHoldPage } from '../../state/curtain'
+import { workspacesPage } from '../../app/app.parts'
 import { ago } from '../../ui/foundation/ago'
 import { Appear } from '../../ui/primitives/Appear'
 import { Button } from '../../ui/primitives/Button'
@@ -72,7 +73,7 @@ export function Workspaces({ user }: { user: AuthUser }) {
   const navigate = useNavigate()
   const ids = useMemo(() => workspaces.data.map((w) => w.id).sort(), [workspaces.data])
   const visits = useVisits(ids, user.id)
-  useHoldCurtain('workspaces', workspaces.isLoading)
+  useHoldPage(workspacesPage, workspaces.isLoading)
   // Your last visit first; never visited, when it was made (D-338).
   const sorted = useMemo(
     () => [...workspaces.data].sort((a, b) => (visits.data[b.id]?.visited ?? b.createdAt) - (visits.data[a.id]?.visited ?? a.createdAt)),
