@@ -58,3 +58,14 @@ atem-lab.com/contact if that's a mistake." (src/agent/ui/AgentSettings.tsx:272, 
 **Recommendation:** point them straight at the form: `${SITE}/#talk` and `${SITE}/?topic=report#talk`, and the
 sentence to `atem-lab.com/#talk` (functions need a deploy); then the site's forward is only for old links. The user,
 2026-12-05: noted to fix later.
+
+### Q-040 · later · Seeing errors and who did what (Sentry, request logs)
+The user, 2026-12-06, after an unknown sign-up: something like Sentry that catches errors and people's problems, and a
+log of who called what from which IP, as at their work. There is no app server, so the browser talks to Firebase
+directly; only Google sees those requests. **Recommendation, in three parts, planned before any is built:** (1) errors:
+Sentry's browser SDK (or a small error sink of our own through `callFunction`) loaded as a part after first load, never
+message text, keys or document content in what it sends (D-434's rule); session replay off, or masking all text;
+(2) who did what: Firestore's and RTDB's Data Access audit logs in Cloud Logging (they carry the caller's IP and the
+Firebase user), plus our functions' own logs, read in the backoffice; costs by volume, so reads perhaps off; (3) abuse:
+App Check on Firestore, RTDB, Storage and the functions. IPs are personal data: the privacy page (D-432) says so and how
+long they are kept before any of it is on.
