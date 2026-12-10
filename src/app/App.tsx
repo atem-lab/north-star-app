@@ -66,9 +66,7 @@ function Shell() {
   const revealed = useRevealed()
   useHoldCurtain('fonts', !fontsReady)
   // Signed in, a workspace is likely next: its code is fetched while the page is idle.
-  useEffect(() => {
-    if (user) fetchWorkspaceAhead()
-  }, [user])
+  useEffect(() => (user ? fetchWorkspaceAhead() : undefined), [user])
   useEffect(() => {
     if (!isLoading) rememberSignedIn(Boolean(user))
   }, [isLoading, user])

@@ -14,12 +14,17 @@ export function fetchSignedInAhead() {
 
 // Fetched once this page shows and nothing else is going on, so opening a workspace doesn't wait for it. Not before:
 // on a slow connection it would share the line with the code the page itself is still waiting for (measured: D-458).
-export function fetchWorkspaceAhead() {
+// Gives back what lets go, for an effect's cleanup: signed out or gone before the page showed, nothing is fetched.
+export function fetchWorkspaceAhead(): () => void {
   const go = () => whenIdle(workspacePage.ahead)
-  if (useCurtain.getState().revealed) return go()
+  if (useCurtain.getState().revealed) {
+    go()
+    return () => {}
+  }
   const off = useCurtain.subscribe((s) => {
     if (!s.revealed) return
     off()
     go()
   })
+  return off
 }
