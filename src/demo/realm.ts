@@ -18,10 +18,11 @@ import { useKanbanSizes, useOpenSize } from '../views/workspace/canvas/sizes'
 import { usePresence } from '../data/presence'
 import { useHistory } from '../data/history'
 import { usePlace } from '../views/workspace/places/placeStore'
+import { KEY } from '../state/local'
 import { useDocsAt } from '../views/workspace/documents/DocsPlace'
 
 const stores = [useCanvasView, useKanbanUi, useMatrixUi, useTableUi, useSetup, useFind, usePlaneFilter, useThreadView, useDocUi, useShelf, useGoTo, useGuides, useOpenSize, useKanbanSizes, usePresence, usePlace, useDocsAt]
-const KEEP = ['north-star.theme', 'north-star.motion']
+const KEEP: string[] = [KEY.theme, KEY.motion]
 
 export function fresh() {
   for (const st of [localStorage, sessionStorage]) {

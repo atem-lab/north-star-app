@@ -33,7 +33,7 @@ export function AgentSettings() {
       <UsageSection />
       {import.meta.env.DEV && (
         <Note>
-          Dev only: add <code>?agentStub=1</code> to the address (or set <code>northstar.agentStub</code> to 1) to try the agent without a key: scripted
+          Dev only: add <code>?agentStub=1</code> to the address (or set <code>north-star.agent.stub</code> to 1) to try the agent without a key: scripted
           answers on the real tools, no provider called.{devStubWanted() ? ' It is on in this tab.' : ''}
         </Note>
       )}

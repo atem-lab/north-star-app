@@ -3,7 +3,7 @@
 // snapping on (the default) positions keep to the grid and the lines only show; off (`g`, or alt held), what's dragged
 // is pulled onto a line within 6 screen px. `a` turns the guides off and on; both kept in this browser.
 import { create } from 'zustand'
-import { keepLocal, readLocal } from '../../../state/local'
+import { KEY, keepLocal, readLocal } from '../../../state/local'
 
 export type Box = { x: number; y: number; w: number; h: number }
 // A guide: along x (a vertical line at `at`, from `from` to `to` down) or along y.
@@ -15,18 +15,18 @@ const saved = (key: string) => readLocal(key) !== 'off'
 const keep = (key: string, on: boolean) => keepLocal(key, on ? 'on' : 'off')
 
 type Guides = { snap: boolean; guides: boolean; shown: Guide[] }
-export const useGuides = create<Guides>(() => ({ snap: saved('north-star:snap'), guides: saved('north-star:guides'), shown: [] }))
+export const useGuides = create<Guides>(() => ({ snap: saved(KEY.snap), guides: saved(KEY.guides), shown: [] }))
 
 export function toggleSnap() {
   const snap = !useGuides.getState().snap
   useGuides.setState({ snap })
-  keep('north-star:snap', snap)
+  keep(KEY.snap, snap)
   return snap
 }
 export function toggleGuides() {
   const guides = !useGuides.getState().guides
   useGuides.setState({ guides, shown: [] })
-  keep('north-star:guides', guides)
+  keep(KEY.guides, guides)
   return guides
 }
 

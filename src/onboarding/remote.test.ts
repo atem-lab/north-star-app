@@ -197,14 +197,14 @@ describe('progress over Firestore', () => {
 
   it('a found doc is merged, and written back only when it differs', async () => {
     const remote = state({ seen: { focus: 1 } })
-    mem.set('north-star:onboarding:u1', JSON.stringify(remote))
+    mem.set('north-star.onboarding.u1', JSON.stringify(remote))
     P().startFor('u1')
     last().next(snap(remote))
     await flushAll()
     expect(fsm.writes).toHaveLength(0)
     await P().stop()
 
-    mem.set('north-star:onboarding:u1', JSON.stringify(state({ seen: { plus: 2 } })))
+    mem.set('north-star.onboarding.u1', JSON.stringify(state({ seen: { plus: 2 } })))
     P().startFor('u1')
     last().next(snap(remote))
     await flushAll()
@@ -243,17 +243,17 @@ describe('progress over Firestore', () => {
 
   it('localStorage: a stale tab writing keeps the newer tab\'s settings; a storage event merges in', async () => {
     const newer = state({ tipsOff: true, at: { tipsOff: 5000 } })
-    mem.set('north-star:onboarding:u1', JSON.stringify(newer))
+    mem.set('north-star.onboarding.u1', JSON.stringify(newer))
     const kept = data.writeLocalSeen('u1', state({ seen: { focus: 1 } }))
     expect(kept.tipsOff).toBe(true)
-    expect(JSON.parse(mem.get('north-star:onboarding:u1')!).tipsOff).toBe(true)
+    expect(JSON.parse(mem.get('north-star.onboarding.u1')!).tipsOff).toBe(true)
 
     mem.clear()
     P().startFor('u1')
     last().next(snap(null))
     P().begin('new', 'launch')
-    mem.set('north-star:onboarding:u1', JSON.stringify(state({ welcome: 'done', at: { welcome: 6000 } })))
-    win.dispatchEvent(Object.assign(new Event('storage'), { key: 'north-star:onboarding:u1', newValue: 'x' }))
+    mem.set('north-star.onboarding.u1', JSON.stringify(state({ welcome: 'done', at: { welcome: 6000 } })))
+    win.dispatchEvent(Object.assign(new Event('storage'), { key: 'north-star.onboarding.u1', newValue: 'x' }))
     expect(P().welcome).toBe('done')
   })
 
@@ -281,7 +281,7 @@ describe('progress over Firestore', () => {
 describe('two tabs and begin()', () => {
   it('two tabs pushing their merges settle after one round', async () => {
     // Tab A is the store; tab B's copy arrives as the doc. They differ in order and in unstamped ties.
-    mem.set('north-star:onboarding:u1', JSON.stringify(state({ armed: ['b@1', 'a@1'], lastRelease: '', seen: { z: 1 } })))
+    mem.set('north-star.onboarding.u1', JSON.stringify(state({ armed: ['b@1', 'a@1'], lastRelease: '', seen: { z: 1 } })))
     const b = state({ armed: ['c@1', 'a@1'], lastRelease: 'launch', audience: 'invited', seen: { a: 1 } })
     P().startFor('u1')
     last().next(snap(b))

@@ -30,7 +30,7 @@ describe('progress', () => {
     expect(useProgress.getState().loaded).toBe(true)
     useProgress.getState().begin('new', 'launch')
     expect(useProgress.getState().lastRelease).toBe('launch')
-    expect(JSON.parse(mem.get('north-star:onboarding:u1')!).audience).toBe('new')
+    expect(JSON.parse(mem.get('north-star.onboarding.u1')!).audience).toBe('new')
   })
 
   it('kept in this browser: read at once on start (nothing flashes), known', async () => {

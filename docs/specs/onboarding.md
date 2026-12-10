@@ -270,7 +270,7 @@ scripts/check-lessons.mjs    the lint (§8)
   tipsOff: false, lastRelease: '2026-11', welcome: 'done'|'skipped', at: { … }, updatedAt }`
   (`nudges` went with D-349: each write deletes it from an older doc, and the rules refuse it).
   Writes are not `tracked()` (not undoable, not content), batched (≤ 1 write / 2 s), merged per field.
-- **localStorage `north-star:onboarding:<uid>`**: the same object, read first so nothing flashes, written at once.
+- **localStorage `north-star.onboarding.<uid>`**: the same object, read first so nothing flashes, written at once.
   If Firestore refuses (rules not deployed yet, offline), the app runs on localStorage alone and says nothing.
 - Rules + tests are written in the run (`npm run test:rules`), **deployed only by the user** (morning).
 - Export/import never carry it (it's a person's, not the workspace's).

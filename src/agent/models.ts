@@ -10,13 +10,13 @@
 //
 // `makeModel` builds the model the loop talks to: the OpenAI or the Anthropic adapter (lazily, its SDK a chunk of its
 // own) with the person's key for that provider, or, in dev with
-// `?agentStub=1` (or localStorage `northstar.agentStub` = '1'), the dev stub (devStub.ts) that plays scripted answers
+// `?agentStub=1` (or localStorage `north-star.agent.stub` = '1'), the dev stub (devStub.ts) that plays scripted answers
 // on the real tools without a key. The stub is behind `import.meta.env.DEV`, so a production build drops it
 // (tests/unit/devStub.test.ts builds this file for production and checks).
 import type { AgentEnv, AgentModel, Usage } from './contract'
 import { openaiModel, type Effort, type OpenAIOptions } from './openai'
 import { SEARCH_PRICE } from './web'
-import { readLocal } from '../state/local'
+import { KEY, readLocal } from '../state/local'
 import { claudeModern } from './provider'
 import { anthropicCode, devStubCode } from './agent.parts'
 
@@ -157,7 +157,7 @@ export function devStubWanted(): boolean {
   if (!import.meta.env.DEV) return false
   try {
     if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('agentStub') === '1') return true
-    return readLocal('northstar.agentStub') === '1'
+    return readLocal(KEY.agentStub) === '1'
   } catch {
     return false
   }

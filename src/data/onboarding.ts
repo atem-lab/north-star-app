@@ -10,9 +10,9 @@ import { firebase } from './firebase'
 import { db } from './store'
 import { cleanSeenState, mergeSeenState, type SeenState } from '../onboarding/seenMerge'
 import { SANDBOX_KEY } from '../state/devSandbox'
-import { keepLocal, keepSession, readLocal, readSession } from '../state/local'
+import { KEY, keepLocal, keepSession, readLocal, readSession } from '../state/local'
 
-const localKey = (uid: string) => `north-star:onboarding:${uid}`
+const localKey = KEY.onboarding
 
 const seenRef = (uid: string) => doc(db(), 'users', uid, 'private', 'onboarding')
 

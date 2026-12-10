@@ -4,9 +4,9 @@
 // content, or the key: an entry is built field by field from counts and names (`usageEntry`), and `record` checks the
 // shape again before it writes, so nothing else can slip in.
 import type { AgentTurn } from './contract'
-import { keepLocal, readLocalJson } from '../state/local'
+import { KEY, keepLocal, readLocalJson } from '../state/local'
 
-export const USAGE_KEY = 'northstar.agentUsage.v1'
+export const USAGE_KEY = KEY.agentUsage
 export const USAGE_MAX = 500
 
 export type UsageEntry = {

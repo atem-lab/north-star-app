@@ -9,17 +9,17 @@ import type { Effort } from '../openai'
 import { DEFAULT_EFFORT } from '../models'
 
 import { KNOWN_MODELS, suggestedFor, type ProviderId } from '../models'
-import { keepLocal, readLocal } from '../../state/local'
+import { KEY, keepLocal, readLocal } from '../../state/local'
 import type { AccountKeys, LabStatus } from '../../data/agentServer'
 
-export const KEY_STORE = 'northstar.agent.openaiKey'
-export const ANTHROPIC_KEY_STORE = 'northstar.agent.anthropicKey'
-const CLAUDE_MODELS_STORE = 'northstar.agent.claudeModels'
+export const KEY_STORE = KEY.agentOpenaiKey
+export const ANTHROPIC_KEY_STORE = KEY.agentAnthropicKey
+const CLAUDE_MODELS_STORE = KEY.agentClaudeModels
 const STORE: Record<ProviderId, string> = { openai: KEY_STORE, anthropic: ANTHROPIC_KEY_STORE }
-const MODEL_STORE = 'northstar.agent.model'
-const EFFORT_STORE = 'northstar.agent.effort'
-const MODELS_STORE = 'northstar.agent.models'
-const PAY_STORE = 'northstar.agent.pay'
+const MODEL_STORE = KEY.agentModel
+const EFFORT_STORE = KEY.agentEffort
+const MODELS_STORE: string = KEY.agentModels
+const PAY_STORE = KEY.agentPay
 
 export const PAYS = ['auto', 'own', 'workspace', 'lab'] as const
 export type Pay = (typeof PAYS)[number]

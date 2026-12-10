@@ -4,9 +4,9 @@
 // No imports but local.ts (itself none), so main.tsx reads the address before the router or any redirect can drop it;
 // here in state/ rather than onboarding/, so the first load never reaches the onboarding's folder (check:bundle).
 // Production: sandboxOn() is false and nothing reads the address.
-import { keepSession, readSession } from './local'
+import { SESSION_KEY, keepSession, readSession } from './local'
 
-export const SANDBOX_KEY = 'north-star:dev-onboarding-sandbox'
+export const SANDBOX_KEY = SESSION_KEY.devSandbox
 
 export function sandboxOn(): boolean {
   if (!import.meta.env.DEV) return false

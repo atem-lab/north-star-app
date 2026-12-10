@@ -35,7 +35,7 @@ import { Guide, useGuideRole, useGuideShown } from './Guide'
 import { AREA_NAME } from './guideModel'
 import { isTyping } from '../ui/foundation/focus'
 import { firstName } from '../model/words'
-import { keepSession, readSession } from '../state/local'
+import { SESSION_KEY, keepSession, readSession } from '../state/local'
 import { sampleReleases } from './onboarding.parts'
 
 // Off the queue (see above).
@@ -61,7 +61,7 @@ const KIND_WORDS: Record<string, string> = { kanban: 'deck' }
 // Dev only: `?release=sample` (kept for the tab in sessionStorage, as the app drops the query on its way in) puts
 // releases.sample.ts in place of the shipped list, for the what's-new flows and shots; `?release=off` takes it out.
 // Production builds have no branch here: the sample is never in the app's chunks.
-const DEV_RELEASE_KEY = 'north-star:dev-release'
+const DEV_RELEASE_KEY = SESSION_KEY.devRelease
 const devRelease: Promise<void> | null = import.meta.env.DEV ? sampleIfAsked() : null
 function sampleIfAsked(): Promise<void> | null {
   if (typeof location === 'undefined') return null

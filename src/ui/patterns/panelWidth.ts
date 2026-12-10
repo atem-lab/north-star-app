@@ -3,10 +3,10 @@
 // token, stays the width to start from. Never so wide on this window that it covers the dock at the foot's middle.
 import { PANEL_W } from '../foundation/feel'
 import { tokenPx } from '../../styles/cssToken'
-import { keepLocal, readLocal } from '../../state/local'
+import { KEY, keepLocal, readLocal } from '../../state/local'
 import { setPageValue } from '../foundation/pageValues'
 
-const STORE = 'northstar.panel.width'
+const STORE = KEY.panelWidth
 
 const widest = () => Math.max(tokenPx('--panel-w'), Math.min(PANEL_W.max, window.innerWidth / 2 - PANEL_W.dock))
 

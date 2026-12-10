@@ -6,13 +6,9 @@
 // page as its text, so it uses nothing from outside itself but its argument and the browser.
 import { UI_SIZE } from '../ui/foundation/feel'
 import { palettes, type Theme } from '../styles/tokens'
+import { KEY } from './local'
 
-export const PREF = {
-  theme: 'north-star.theme',
-  size: 'north-star.ui-size',
-  motion: 'north-star.motion',
-  background: 'north-star.background',
-} as const
+export const PREF = { theme: KEY.theme, size: KEY.uiSize, motion: KEY.motion, background: KEY.background } as const
 
 // Dark, full motion, the background on, at 100 %, whatever the OS says: the OS counts only once someone picks `system`.
 export const PREF_DEFAULT = { theme: 'dark', motion: 'full', background: 'on', size: UI_SIZE.normal } as const

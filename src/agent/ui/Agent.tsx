@@ -61,10 +61,10 @@ import { Label } from '../../ui/primitives/Label'
 import { GrowIcon, NextIcon, PrevIcon, ShrinkIcon } from '../../ui/primitives/hudIcons'
 import { RightTabs } from '../../ui/patterns/RightTabs'
 import { bringFront, isBehind, useAgentPanel, useBehind } from '../../ui/foundation/rightColumn'
-import { keepLocal, readLocal } from '../../state/local'
+import { KEY, keepLocal, readLocal } from '../../state/local'
 import { plural } from '../../model/words'
 
-const WIDTH_STORE = 'northstar.agent.width'
+const WIDTH_STORE = KEY.agentWidth
 const W_MIN = 340
 const W_MAX = 720
 // The agent as the page (D-424): its column grown wide, the saved chats on its left and the conversation on the rest, the

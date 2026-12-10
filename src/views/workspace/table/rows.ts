@@ -8,7 +8,7 @@ import type { KanbanRows, Task, TaskFields } from '../../../data/tasks'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { initials } from '../../../model/tasks'
 import { cardName } from '../../../model/cardName'
-import { keepLocal, readLocalJson } from '../../../state/local'
+import { KEY, keepLocal, readLocalJson } from '../../../state/local'
 
 export type Lane = {
   key: string
@@ -86,6 +86,6 @@ export function taskRows(rows: KanbanRows | undefined, cards: Card[], people: Pe
 }
 
 // Which lanes are folded, per kanban, in this browser.
-const KEY = (piece: string) => `north-star:kanban-folds:${piece}`
-export const loadFolds = (piece: string): string[] => readLocalJson<string[]>(KEY(piece), [])
-export const saveFolds = (piece: string, folds: string[]) => keepLocal(KEY(piece), folds.length ? JSON.stringify(folds) : null)
+const KEY_OF = KEY.kanbanFolds
+export const loadFolds = (piece: string): string[] => readLocalJson<string[]>(KEY_OF(piece), [])
+export const saveFolds = (piece: string, folds: string[]) => keepLocal(KEY_OF(piece), folds.length ? JSON.stringify(folds) : null)

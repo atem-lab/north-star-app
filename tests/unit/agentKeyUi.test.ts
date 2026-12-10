@@ -44,7 +44,7 @@ describe('the key in the agent UI', () => {
   it('saved under one clearly named key, shown only as sk-…abcd, removed with [remove]', async () => {
     const { useAgentSettings, readKey, keyHint, KEY_STORE } = await import('../../src/agent/ui/settings')
     useAgentSettings.getState().saveKey(`  ${KEY}\n`)
-    expect(KEY_STORE).toBe('northstar.agent.openaiKey')
+    expect(KEY_STORE).toBe('north-star.agent.openai-key')
     expect(mem.get(KEY_STORE)).toBe(KEY)
     expect(readKey()).toBe(KEY)
     const s = useAgentSettings.getState()
@@ -61,7 +61,7 @@ describe('the key in the agent UI', () => {
     const CLAUDE = 'sk-ant-api03-THISISAFAKEKEY0123456789wxyz'
     useAgentSettings.getState().saveKey(KEY)
     useAgentSettings.getState().saveKey(` ${CLAUDE} `, 'anthropic')
-    expect(ANTHROPIC_KEY_STORE).toBe('northstar.agent.anthropicKey')
+    expect(ANTHROPIC_KEY_STORE).toBe('north-star.agent.anthropic-key')
     expect(mem.get(ANTHROPIC_KEY_STORE)).toBe(CLAUDE)
     expect(readKey('anthropic')).toBe(CLAUDE)
     expect(readKey()).toBe(KEY)

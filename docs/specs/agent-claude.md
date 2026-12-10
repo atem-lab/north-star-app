@@ -81,7 +81,7 @@ OpenAI keeps today's path: the mode is per provider and the OpenAI evals don't m
 
 ## Settings, keys, picking
 
-- A key per provider (`northstar.agent.anthropicKey` beside the OpenAI one), each with its own `[check]`, hint
+- A key per provider (`north-star.agent.anthropic-key` beside the OpenAI one), each with its own `[check]`, hint
   (`sk-ant-…abcd`) and remove. The person may hold both.
 - The model id carries its provider (`anthropic:claude-sonnet-5-5`, as the evals already write `openai:…`; usage.ts
   accepts the colon). A model saved without one is OpenAI's (old settings keep working).

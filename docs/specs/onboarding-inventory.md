@@ -280,5 +280,5 @@ cards `addCard` (cards.ts:95), text `addLabel` (labels.ts:79), links `createEdge
 - `<DecodeText text duration=260 delay>` (src/ui/primitives/DecodeText.tsx:8): glyphs settle into text.
 - Durations: components 320, headline/page 400, decode 260. No slides, fades or tile waves (rejected).
 - Small consoles: manual `runCells` 170 in / 90 out (CanvasView.tsx:2001). Read `isReducedMotion()`.
-- Per-browser state lives in localStorage under `north-star:*` keys; per-user cross-device state needs Firestore (like
+- Per-browser state lives in localStorage under `north-star.*` keys (named in src/state/local.ts); per-user cross-device state needs Firestore (like
   `threadReads/{uid}`).

@@ -34,7 +34,7 @@ import { Rule } from '../../../ui/primitives/Rule'
 import { Marks, useSettledZoom } from '../../../ui/primitives/Marks'
 import styles from './Kanban.module.css'
 import { cardName } from '../../../model/cardName'
-import { keepLocal, readLocal } from '../../../state/local'
+import { KEY, keepLocal, readLocal } from '../../../state/local'
 import { PieceLayer } from '../canvas/PieceLayer'
 
 
@@ -219,7 +219,7 @@ const CardBoard = memo(function CardBoard({ piece, live, editor, onCard }: Board
 })
 
 // Whether the suggested order shows beside a priorities kanban (D-271): yours, per kanban, in this browser; on to start.
-const ORDER_KEY = (id: string) => `north-star:kanban-order:${id}`
+const ORDER_KEY = KEY.kanbanOrder
 const orderSaved = (id: string) => readLocal(ORDER_KEY(id)) !== 'off'
 const useOrderShown = create<Record<string, boolean>>(() => ({}))
 export const orderShown = (id: string) => useOrderShown.getState()[id] ?? orderSaved(id)

@@ -498,7 +498,7 @@ the stub.
 
 ## 18. P2's log, the app's half (2026-11-26)
 - **On when** `serverAgentOn()` (src/data/agentServer.ts): on the emulators, and in a browser where
-  `northstar.agent.server` is 1. Elsewhere the tab's own loop runs as before, until P6.
+  `north-star.agent.server` is 1. Elsewhere the tab's own loop runs as before, until P6.
 - **The store** (agentStore.ts): `serverTurn` starts a run (or follows one the server started), and the column takes its
   events as it took the loop's (`entryEvents`, one for both); stop, words while it works, the job's buttons (`stop after
   this step` mid-run through `agentCtl/…/after`), what was done with the preview (`tellAgent`), moves the server asks of
@@ -544,7 +544,7 @@ the stub.
   total, an owner listing the month under the rules, the `ai` function's call and its refusal, every change in the
   audit log and its chain); the real app headless again (9/9); the owners' page in the gallery.
 - **Found on the way:** the demo build's Firebase stand-in lacked RTDB's `child`, so `npm run build` failed since
-  aa2d6b1 (never pushed); fixed. The server path is now opt-in everywhere (`northstar.agent.server`, `?agentServer=1`):
+  aa2d6b1 (never pushed); fixed. The server path is now opt-in everywhere (`north-star.agent.server`, `?agentServer=1`):
   on the emulators without functions it answered `internal`.
 - **Not yet:** the person's own month across workspaces in Settings → the agent (with P4's line), the log bucket's
   locked retention (the user's step: `gcloud logging buckets create agent-audit --location=europe-west1

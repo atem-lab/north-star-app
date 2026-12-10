@@ -6,7 +6,7 @@ import { DUR, glideValues } from '../ui/foundation/motion'
 import { zoomLeast } from '../ui/foundation/feel'
 import { tokenPx } from '../styles/cssToken'
 import { boundsOf } from '../model/layout'
-import { keepLocal, readLocal } from './local'
+import { KEY, keepLocal, readLocal } from './local'
 
 export type Cam = { x: number; y: number; zoom: number }
 
@@ -90,13 +90,13 @@ export type PlaneCam = { ox: number; oy: number; zoom: number }
 const SPLIT_MIN = 0.25
 const SPLIT_MAX = 0.75
 function savedSplit() {
-  const v = Number(readLocal('north-star:split'))
+  const v = Number(readLocal(KEY.split))
   return v >= SPLIT_MIN && v <= SPLIT_MAX ? v : 0.5
 }
 export function setSplit(v: number) {
   const split = Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, v))
   useCanvasView.setState({ split })
-  keepLocal('north-star:split', String(split))
+  keepLocal(KEY.split, String(split))
 }
 
 // What's seen of the canvas between the docked columns (D-435), in the canvas's own px: its whole width while nothing

@@ -4,7 +4,7 @@
 // through the real tools, so steps, results and (S15) previews are real. Only the model's choices are scripted.
 //
 // Dev only: models.ts' `makeModel` imports this file behind `import.meta.env.DEV` when the address has `?agentStub=1`
-// (or localStorage `northstar.agentStub` = '1'); a production build drops it (tests/unit/devStub.test.ts builds
+// (or localStorage `north-star.agent.stub` = '1'); a production build drops it (tests/unit/devStub.test.ts builds
 // models.ts for production and checks that DEV_STUB_MARK is gone; after `npm run build`, grep dist for it).
 //
 // Scripts, picked by words in the person's message:

@@ -2,9 +2,9 @@
 // before that can't load them. It reloads once, onto the new version; not again within a minute, so a chunk that
 // really can't load shows its error instead of looping. Apart from chunks.ts (which names the pages' chunks), so a
 // part that only needs the reload doesn't bring those pages along (the lessons' demo draws Settings).
-import { keepSession, readSession } from './local'
+import { SESSION_KEY, keepSession, readSession } from './local'
 
-const RELOADED = 'north-star.chunk-reload'
+const RELOADED = SESSION_KEY.chunkReload
 const RELOAD_GAP_MS = 60_000 // tokens-ok: how long a reload counts as just done, not a design value
 
 // Reloads the tab unless it did so a moment ago; says whether it did. With storage blocked it can't tell, so it never

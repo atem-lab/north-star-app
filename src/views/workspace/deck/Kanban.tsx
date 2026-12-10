@@ -64,7 +64,7 @@ import { CardKanbanView, toggleOrder, useOrderOn } from './CardKanban'
 import { FIELD_NAME, isPriorities, rowFieldOf } from '../../../model/kanbanCards'
 import { useKanbanSizes } from '../canvas/sizes'
 import { useMeasuredSize } from '../canvas/useMeasuredSize'
-import { keepLocal, readLocal } from '../../../state/local'
+import { KEY, keepLocal, readLocal } from '../../../state/local'
 import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Empty } from '../../../ui/primitives/Empty'
@@ -94,7 +94,7 @@ function soonOf(piece: Pick<Piece, 'kanban'>, tasks: Task[]) {
   return tasks.filter((t) => t.due && t.due <= end && !done.has(t.col)).sort((a, b) => a.due!.localeCompare(b.due!) || a.order - b.order)
 }
 const hasSoon = (piece: Pick<Piece, 'kanban'>, tasks: Task[]) => soonOf(piece, tasks).length > 0
-const SOON_KEY = (id: string) => `north-star:kanban-soon:${id}`
+const SOON_KEY = KEY.kanbanSoon
 const soonFolded = (id: string) => readLocal(SOON_KEY(id)) === 'folded'
 
 const NO_SETUP = emptyKanban()

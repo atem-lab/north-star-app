@@ -14,7 +14,7 @@ import { roleOf } from '../../../data/workspaces'
 import { NOTES_ID } from '../../../model/notes'
 import { FOLDER_NAME_MAX } from '../../../model/limits'
 import { plural } from '../../../model/words'
-import { keepLocal, readLocal } from '../../../state/local'
+import { KEY, keepLocal, readLocal } from '../../../state/local'
 import { isReducedMotion } from '../../../state/motion'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import { Select } from '../../../ui/patterns/Select'
@@ -57,7 +57,7 @@ const mayMoveDoc = (d: Pick<Doc, 'uid' | 'shared'> & { id: string }, me: string 
 // Where Docs is: the folder open (null: the top) and the document read. Kept while Docs is closed and opened again.
 // `q`: what's being found; `kind`: only that kind shown; `view`: the page's documents as lines or as sheets (kept in
 // this browser); `writing`: the document being written on the page (D-460), written only while it's the one read.
-const VIEW_KEY = 'northstar.docs.view'
+const VIEW_KEY = KEY.docsView
 export const useDocsAt = create<{ folder: string | null; open: string | null; renaming: string | null; writing: string | null; q: string; kind: Doc['kind'] | null; view: 'list' | 'shelf' }>(() => ({
   folder: null,
   open: null,

@@ -23,13 +23,13 @@ import { getRealWs } from '../state/wsStore'
 import { changeEntry, fromChangeDoc, mergeEntries, toChangeDoc, type ChangeEntry } from '../model/changeLog'
 import { REGISTRY } from '../ops/registry'
 import { CHANGES_READ, MEMBERS_READ } from '../model/limits'
-import { readLocal } from '../state/local'
+import { KEY, readLocal } from '../state/local'
 
 const OPS: ReadonlySet<string> = new Set(REGISTRY.keys())
 
 export type { ChangeEntry } from '../model/changeLog'
 
-const OFF_KEY = 'northstar.changeLog.off'
+const OFF_KEY = KEY.changeLogOff
 const QUIET_MS = 2500
 
 // Read guarded: storage refusing (a private window, blocked site data) must not stop this module loading.

@@ -3,7 +3,7 @@
 // sections (the old report reader, D-089), an image at its own shape, a PDF's pages (D-425; until Storage is live, what
 // it is). Laid out at a width given in its own px; the frame round it and how it moves are the caller's.
 import { create } from 'zustand'
-import { keepLocal, readLocal } from '../../../state/local'
+import { KEY, keepLocal, readLocal } from '../../../state/local'
 import { Button } from '../../../ui/primitives/Button'
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { WithId } from '../../../data/hooks'
@@ -132,7 +132,7 @@ const scrollerOf = (el: HTMLElement): HTMLElement | null => {
 }
 // A PDF's pages read dark (the reader's own switch over its pages): their colours turned, white paper black, its hues
 // kept; kept in this browser for every PDF.
-const PDF_DARK = 'northstar.pdf.dark'
+const PDF_DARK = KEY.pdfDark
 const usePdfDark = create<{ on: boolean }>(() => ({ on: readLocal(PDF_DARK) === '1' }))
 const setPdfDark = (on: boolean) => (usePdfDark.setState({ on }), keepLocal(PDF_DARK, on ? '1' : '0'))
 

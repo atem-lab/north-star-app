@@ -14,18 +14,18 @@ import type { Job } from '../agent/job'
 import type { IdsState } from '../agent/read'
 import type { WhereView } from '../agent/read/tools'
 import type { Source, Usage } from '../agent/contract'
-import { keepLocal, readLocal } from '../state/local'
+import { KEY, keepLocal, readLocal } from '../state/local'
 import { MOVE_SAID_MAX } from '../model/limits'
 import { cut } from '../model/words'
 import { callFunction, firebase } from './firebase'
 import { db, realtime } from './store'
 
-// Whether chats run on the server (D-434): only where it's been switched on in this browser (`northstar.agent.server` =
+// Whether chats run on the server (D-434): only where it's been switched on in this browser (`north-star.agent.server` =
 // 1, or `?agentServer=1` once), until it's deployed and opened to everyone; on the emulators it needs the functions
 // running too (`npm run emulators` starts them).
 const asked = typeof location !== 'undefined' && new URLSearchParams(location.search).get('agentServer') === '1'
-if (asked) keepLocal('northstar.agent.server', '1')
-export const serverAgentOn = () => !!firebase && readLocal('northstar.agent.server') === '1'
+if (asked) keepLocal(KEY.agentServer, '1')
+export const serverAgentOn = () => !!firebase && readLocal(KEY.agentServer) === '1'
 
 export type PaidBy = 'workspace' | 'own' | 'lab'
 export type StartRun = { wid: string; chatId: string; text: string; view: WhereView; paidBy: PaidBy; model: string; effort?: string; key?: string; off?: string[] }

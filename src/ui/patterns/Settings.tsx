@@ -33,6 +33,7 @@ import { SideList } from './SideList'
 import { Window } from './Window'
 import styles from './Settings.module.css'
 import { CloseIcon } from '../primitives/hudIcons'
+import { KEY } from '../../state/local'
 
 const MOTION: readonly MotionPref[] = ['full', 'reduced', 'system']
 const BACKGROUND: readonly BackgroundPref[] = ['on', 'off']
@@ -57,7 +58,7 @@ const PAGES: { id: Page; label: string; title: string; about: string; group: Gro
 const WORKSPACE_PAGES: readonly Page[] = ['general', 'people', 'key', 'export']
 
 // Opens Settings on a page from elsewhere (the agent's `settings → the agent`): heard by the mounted SettingsButton.
-const OPEN_AT = 'north-star:settings-at'
+const OPEN_AT = KEY.settingsAt
 export const openSettingsAt = (page: 'agent' | 'account' | 'display') => window.dispatchEvent(new CustomEvent(OPEN_AT, { detail: page }))
 
 type Props = {
