@@ -7,16 +7,17 @@ import { useSyncExternalStore } from 'react'
 
 let whole = true
 const subs = new Set<() => void>()
+const listen = (on: () => void) => (subs.add(on), () => void subs.delete(on))
 
 export const isWhole = () => whole
+// The same as React state: what the fill holds stands soft until it is here (D-466, docs/specs/waiting.md).
+export const useWhole = () => useSyncExternalStore(listen, isWhole)
 
 export function setWhole(now: boolean) {
   if (now === whole) return
   whole = now
   for (const s of [...subs]) s()
 }
-
-const listen = (on: () => void) => (subs.add(on), () => void subs.delete(on))
 
 // Settles once the whole workspace is here (at once when it already is).
 export function whenWhole(): Promise<void> {

@@ -35,6 +35,7 @@ import { LIVE_TEXT_PAUSE_MS } from '../../../ui/foundation/feel'
 import { pausedSave } from '../../../ui/foundation/pausedSave'
 import { decodePosition, encodePosition, openLiveText, REMOTE, type LiveText, type LiveTransport } from '../../../data/liveText'
 import md from '../../../ui/primitives/Markdown.module.css'
+import { Failed } from '../../../ui/patterns/Failed'
 import styles from './DocEditor.module.css'
 
 // An image is shown as `[alt]`, never fetched (the reader's rule), and saved back as it came.
@@ -417,7 +418,18 @@ export function DocEditor({ text, onSave, label, autoFocus = false, live }: Prop
         )}
       </div>
       {opening !== 'open' &&
-        (opening === 'failed' ? <p className={styles.opening}>This document&apos;s shared text couldn&apos;t be opened. Reload the page to try again.</p> : <Loading label="the shared text" className={styles.opening} />)}
+        (opening === 'failed' ? (
+          // Said as every failure is (D-466).
+          <div className={styles.opening}>
+            <Failed says="This document’s shared text couldn’t be opened.">
+              <Button size="sm" tone="main" onClick={() => location.reload()}>
+                reload
+              </Button>
+            </Failed>
+          </div>
+        ) : (
+          <Loading label="the shared text" className={styles.opening} />
+        ))}
       <div
         ref={host}
         className={styles.host}

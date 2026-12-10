@@ -14,8 +14,6 @@ import { Spinner } from '../primitives/Spinner'
 
 const SHOW_AFTER_MS = 250 // after the first load, ignore loads shorter than this
 const SETTLE_MS = 150 // stay up until nothing has held the curtain for this long
-const MIN_BOOT_MS = 900
-const MIN_SHOWN_MS = 400
 const SWEEP_MS = 400 // time for every cell to flip
 
 type Phase = 'covering' | 'covered' | 'revealing'
@@ -35,7 +33,6 @@ export function Curtain({ field = true }: { field?: boolean }) {
   // Dev-only: lets automation pin the sweep to an exact progress.
   if (import.meta.env.DEV) (window as unknown as { __sweep: typeof sweep }).__sweep = sweep
   const booting = useRef(true)
-  const shownAt = useRef(performance.now())
   const [revealing, setRevealing] = useState(false)
   // Until its first frame, the WebGL cover is transparent. On first load it starts solid black
   // (nothing is drawn yet anyway) so the page can't flash through while shaders compile.
@@ -53,20 +50,18 @@ export function Curtain({ field = true }: { field?: boolean }) {
     // Loaded before the curtain came: the page builds at once, no cover.
     if (!mounted && !busy) return setRevealed(true)
     if (mounted && !revealing && !busy) {
-      const min = booting.current ? MIN_BOOT_MS : MIN_SHOWN_MS
-      const wait = Math.max(SETTLE_MS, min - (performance.now() - shownAt.current))
+      // No floor (D-466): it goes as soon as nothing has held it for a moment, however short it was up.
       const t = window.setTimeout(() => {
         booting.current = false
         sweep.current = { phase: 'revealing', startedAt: performance.now() }
         setRevealing(true)
         // Entrance animations start now, so they play as the page rebuilds.
         setRevealed(true)
-      }, wait)
+      }, SETTLE_MS)
       return () => window.clearTimeout(t)
     }
     if (!mounted && busy) {
       const t = window.setTimeout(() => {
-        shownAt.current = performance.now()
         sweep.current = { phase: 'covering', startedAt: performance.now() }
         drawn.current = false
         leaving.current = false

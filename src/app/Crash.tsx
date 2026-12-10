@@ -4,6 +4,7 @@ import { Component, type ReactNode } from 'react'
 import { Button } from '../ui/primitives/Button'
 import { WORKSPACES } from './paths'
 import { isChunkError } from '../state/reload'
+import { Failed } from '../ui/patterns/Failed'
 import styles from './Crash.module.css'
 
 type Props = { children: ReactNode; at: string }
@@ -30,17 +31,17 @@ export class Crash extends Component<Props, State> {
     const { error } = this.state
     if (!error) return this.props.children
     const text = isChunkError(error) ? 'A new version is out. Reload to get it.' : 'Something went wrong drawing this page.'
+    // Said as every failure is (D-466): the red lamp, why, the button that puts it right and the way back.
     return (
-      <main className={styles.crash} role="alert">
-        <p>{text}</p>
-        <div className={styles.actions}>
-          <Button size="lg" tone="primary" onClick={() => location.reload()}>
+      <main className={styles.crash}>
+        <Failed says={text} page>
+          <Button size="lg" tone="main" onClick={() => location.reload()}>
             reload
           </Button>
-          <Button link onClick={() => location.assign(import.meta.env.BASE_URL.replace(/\/$/, '') + WORKSPACES)}>
+          <Button size="lg" onClick={() => location.assign(import.meta.env.BASE_URL.replace(/\/$/, '') + WORKSPACES)}>
             ← back to workspaces
           </Button>
-        </div>
+        </Failed>
       </main>
     )
   }

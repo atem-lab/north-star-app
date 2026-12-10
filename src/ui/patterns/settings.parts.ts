@@ -3,6 +3,6 @@
 import { part } from '../../state/part'
 
 export const agentSettings = part('settings: the agent', 'opened', () => import('../../agent/ui/AgentSettings'), {
-  waits: { as: 'soft', says: 'The agent’s settings', lines: 6 },
+  waits: { as: 'shaped', says: 'The agent’s settings' },
   fails: 'says',
 })

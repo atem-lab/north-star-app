@@ -1,0 +1,24 @@
+/* What failed (Failed.tsx, D-466): the lamp and its words, the buttons under them. A whole page: in the middle of the
+   screen over the backdrop, as the workspace's own status line. */
+.failed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.failed[data-page] {
+  position: relative;
+  z-index: var(--z-1);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  height: 100%;
+  text-align: center;
+}
+
+.says {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}

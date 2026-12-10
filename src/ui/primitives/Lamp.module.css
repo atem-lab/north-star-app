@@ -1,0 +1,12 @@
+/* The failed lamp (Lamp.tsx, D-466): a button's lamp in size and gap (Button.module.css, D-384), lit in red. */
+.lamp {
+  display: inline-block;
+  flex: none;
+  width: var(--lamp);
+  height: var(--lamp);
+  margin-right: var(--lamp-gap);
+  border-radius: var(--radius-full);
+  background: var(--ended-ill);
+  box-shadow: 0 0 var(--lamp-glow) color-mix(in srgb, var(--ended-ill) var(--mix-pick), transparent);
+  vertical-align: 0.06em;
+}

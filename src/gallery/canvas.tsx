@@ -1,7 +1,7 @@
 // Pieces in the gallery (D-324, gallery.md §4, G2): the real CanvasView over Pazar (src/demo/fixtures/pazar.ts), as the
 // demo's CanvasScreen mounts it but without the HUD, narrowed to the pieces a state is about, then put in the state
 // asked for (in focus, in edit mode, selected, a card or link picked) the way a person's clicks would leave the stores.
-import { createElement, type ReactNode } from 'react'
+import { createElement, useLayoutEffect, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import { Markdown } from '../ui/primitives/Markdown'
@@ -13,6 +13,7 @@ import { pazar, workspace, WID, P } from '../demo/fixtures/pazar'
 import type { WorkspaceCtx } from '../state/wsStore'
 import type { GalleryCtx, StateSpec } from './example'
 import layout from '../views/workspace/canvas/WorkspaceLayout.module.css'
+import { setWhole } from '../state/whole'
 
 export { P }
 export const PAZAR: Omit<WorkspaceCtx, 'canvas'> = { ...pazar, wid: WID, workspace }
@@ -35,6 +36,9 @@ export type OnCanvas = {
   open?: string[]
   // The workspace changed before it's drawn (more text, a link, a task…).
   change?: (ws: Ws) => Ws
+  // The workspace's fill still coming (D-458, D-466): no cells, evidence or competitors' features yet, what they'll
+  // fill standing soft. Whole again when the state goes.
+  filling?: boolean
   // In focus (`?focus=`), waited for until it has arrived.
   focus?: string
   // In edit mode, and the piece selected on the canvas.
@@ -58,7 +62,8 @@ const until = async (ok: () => boolean, ms = 3000) => {
 }
 
 export function onCanvas(o: OnCanvas = {}): StateSpec {
-  const base = o.change ? o.change(PAZAR) : PAZAR
+  const changed = o.change ? o.change(PAZAR) : PAZAR
+  const base = o.filling ? { ...changed, cells: [], evidence: [], competitorFeatures: [], comparisons: [] } : changed
   const fixture: Ws = {
     ...base,
     pieces: base.pieces.filter((p) => !o.only || o.only.includes(p.id)).map((p) => (o.open?.includes(p.id) ? { ...p, open: true } : p)),
@@ -68,7 +73,7 @@ export function onCanvas(o: OnCanvas = {}): StateSpec {
     fixture,
     route: o.focus ? `/workspaces/${WID}?focus=${o.focus}` : undefined,
     note: o.note,
-    render: () => <Canvas />,
+    render: () => (o.filling ? <Filling /> : <Canvas />),
     setup: async (c) => {
       filling?.disconnect()
       await until(() => !!useCanvasView.getState().cams[WID])
@@ -111,4 +116,13 @@ export function docTexts(texts: Record<string, string> = DOC_TEXTS) {
   fill()
   filling = new MutationObserver(fill)
   filling.observe(document.body, { childList: true, subtree: true })
+}
+
+// The canvas while its workspace's fill is still coming: not whole while it's drawn.
+function Filling() {
+  useLayoutEffect(() => {
+    setWhole(false)
+    return () => setWhole(true)
+  }, [])
+  return <Canvas />
 }

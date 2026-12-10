@@ -219,6 +219,12 @@
   line-height: var(--lh-body);
 }
 
+/* A control on its way (the agent's page while its code comes, D-466): as big as a small button. */
+.softControl {
+  width: calc(var(--control-sm) * 3);
+  height: var(--control-sm);
+}
+
 .rowValue {
   display: flex;
   justify-content: flex-end;

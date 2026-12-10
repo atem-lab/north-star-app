@@ -84,8 +84,9 @@
   color: var(--fg-dim);
 }
 
-.backLink {
-  color: var(--accent-cyan);
+/* A workspace that couldn't be opened (D-466): the page's room; the kit's `Failed` in the middle of it. */
+.notOpened {
+  height: 100%;
 }
 
 /* A viewer's locked controls (D-098, previewLock.ts): fields keep their text readable, buttons that would change

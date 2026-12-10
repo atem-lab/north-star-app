@@ -17,6 +17,7 @@ import { useMotion, type MotionPref } from '../../state/motion'
 import { themeAccent, useTheme, type ThemePref } from '../../state/theme'
 import { agentSettings } from './settings.parts'
 import { PartView } from './PartView'
+import { SoftBox, SoftValue } from '../primitives/Soft'
 import { Button } from '../primitives/Button'
 import { useEnded } from '../foundation/ended'
 import { Avatar } from '../primitives/Avatar'
@@ -179,12 +180,34 @@ export function SettingsButton({ workspace, workspaceName, badge = 0 }: Props) {
 }
 
 // The agent's page (D-451, D-458): a part (settings.parts.ts), its code fetched the first time the page opens. Until
-// then it stands as soft lines, then comes into focus (D-453); opened again it is simply there.
+// then it stands soft in its own shape (D-466): its groups' rules with their names, rows with a soft control at the
+// right; then it comes into focus (D-453); opened again it is simply there.
 function AgentPage() {
   return (
-    <PartView of={agentSettings} className={styles.fetched}>
+    <PartView of={agentSettings} className={styles.fetched} shape={<AgentShape />}>
       {(m) => <m.AgentSettings />}
     </PartView>
+  )
+}
+
+const SOFT_ROWS = [
+  ['keys', [[8, 30], [10, 26]]],
+  ['model', [[6, 44], [10, 38]]],
+  ['usage', [[12, 34]]],
+] as const
+function AgentShape() {
+  return (
+    <div className={styles.fetched}>
+      {SOFT_ROWS.map(([label, rows], i) => (
+        <Section key={label} n={i + 1} label={label}>
+          {rows.map(([name, hint], j) => (
+            <Row key={j} label={<SoftValue ch={name} />} hint={<SoftValue ch={hint} />}>
+              <SoftBox className={styles.softControl} />
+            </Row>
+          ))}
+        </Section>
+      ))}
+    </div>
   )
 }
 
@@ -324,7 +347,7 @@ export function Section({ n, label, count, note, children }: { n?: number; label
 
 // A setting: its name and what it does on the left, the control at the right edge; `wide`: the control under them,
 // as wide as the row (a field, a text).
-export function Row({ label, hint, wide, children }: { label: string; hint?: ReactNode; wide?: boolean; children: ReactNode }) {
+export function Row({ label, hint, wide, children }: { label: ReactNode; hint?: ReactNode; wide?: boolean; children: ReactNode }) {
   return (
     <div className={styles.row} data-wide={wide || undefined}>
       <div className={styles.rowText}>

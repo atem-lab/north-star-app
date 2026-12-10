@@ -57,7 +57,25 @@ The user found round 6's glow "a thick band" and chose the fine one. All of it i
   takes no second press and is not `disabled`: it is busy, not unavailable); `ended="well" | "ill"` is the ring.
 
 - `src/ui/primitives/Soft.tsx`: what isn't there yet, in its place. `Soft` is lines of text on their way (black and
-  white, a slow light through them, the room held); `SoftValue` one value on its way inside a line of words.
+  white, a slow light through them, the room held); `SoftValue` one value on its way inside a line of words;
+  `SoftBox` a thing that isn't text (a matrix's cell, a control), as big as its class makes it.
+- **Loading as one set (D-466, picked from docs/specs/loading-set-preview/):**
+  - *The workspace's fill* (its matrix cells, evidence, competitors' features, D-458's second tier): from the first
+    frame, what it will fill stands soft (`useWhole()`, src/state/whole.ts): an empty matrix cell a `SoftBox`, a card's
+    evidence a `SoftValue` beside its status, a competitor's feature strip a `SoftValue`, and nothing counted before it
+    is here (no `0 features`, no `!` for evidence not read yet). The foot's line `Opening the rest of …` still comes
+    after 0.7 s.
+  - *A part's code coming*: a part may wait `shaped` (state/part.ts): soft laid out as its page will be, the words
+    already known there from the start; the place that draws it gives the shape (`<PartView shape>`): Settings' agent
+    page (its numbered groups with soft rows and a soft control at the right), the editor (its tools' row, paragraphs
+    and a heading).
+  - *What failed*, one way: `Failed` (src/ui/patterns/Failed.tsx): the red `Lamp` (src/ui/primitives/Lamp.tsx), why in
+    the page's grey, the one button that puts it right (`try again` for a part, `reload`) and `back to workspaces`
+    when there is nowhere else to go; in its place, or `page` in the middle. A part, the page's error screen, a
+    workspace not found or not whole, the editor's shared text. The foot's failed line takes the lamp before its words
+    and keeps its red ring (it ended).
+  - *The curtain* has no floor: it goes as soon as nothing has held it for 150 ms (`SETTLE_MS`), at the start too; its
+    line stays the page's kind (`opening workspace`).
 - `focus` in `src/ui/foundation/Enter.module.css`: what was waited for comes out of a blur, a little below its place.
   Only for what was waited for while on screen: `useArrived(loading)` (src/ui/foundation/arrived.ts) says which.
 - `src/state/work.ts` and `Toast`: work that goes on while you do something else (files going up, a workspace being

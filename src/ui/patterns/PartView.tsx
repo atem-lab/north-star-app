@@ -14,7 +14,8 @@ import { usePart } from '../foundation/usePart'
 import enter from '../foundation/Enter.module.css'
 import { Loading } from '../primitives/Loading'
 import { Soft } from '../primitives/Soft'
-import styles from './PartView.module.css'
+import { Button } from '../primitives/Button'
+import { Failed } from './Failed'
 
 function HoldCurtain({ name, says }: { name: string; says: string }) {
   useHoldCurtain(name, true, says)
@@ -22,31 +23,44 @@ function HoldCurtain({ name, says }: { name: string; says: string }) {
 }
 
 // What stands in a part's place while its code comes. A part whose caller shows the wait draws nothing here.
-export function PartWait({ of }: { of: Part<unknown> }) {
+// `shape`: a shaped part's page laid out soft (D-466), given by the place that draws it; without one, soft lines.
+export function PartWait({ of, shape }: { of: Part<unknown>; shape?: ReactNode }) {
   const w = of.shows.waits
   if (w.as === 'curtain') return <HoldCurtain name={w.key} says={w.says} />
   if (w.as === 'soft') return <Soft label={w.says} lines={w.lines} />
+  if (w.as === 'shaped')
+    return shape ? (
+      <div role="status" aria-label={w.says}>
+        {shape}
+      </div>
+    ) : (
+      <Soft label={w.says} />
+    )
   if (w.as === 'line') return <Loading label={w.says} />
   return null
 }
 
-// What a failed fetch shows when the part says so itself.
-export function PartFailed() {
+// What a failed fetch shows when the part says so itself (D-466): the red lamp, why, and a way to ask again.
+export function PartFailed({ again }: { again?: () => void }) {
   return (
-    <p className={styles.failed} role="alert">
-      {NOT_FETCHED}
-    </p>
+    <Failed says={NOT_FETCHED}>
+      {again && (
+        <Button size="sm" tone="main" onClick={again}>
+          try again
+        </Button>
+      )}
+    </Failed>
   )
 }
 
-export function PartView<M>({ of, className, children }: { of: Part<M>; className?: string; children: (part: M) => ReactNode }) {
-  const { here, failed } = usePart(of)
+export function PartView<M>({ of, className, shape, children }: { of: Part<M>; className?: string; shape?: ReactNode; children: (part: M) => ReactNode }) {
+  const { here, failed, again } = usePart(of)
   const arrived = useArrived(!here && !failed)
   if (failed) {
     if (of.shows.fails === 'throws') throw failed
-    return of.shows.fails === 'says' ? <PartFailed /> : null
+    return of.shows.fails === 'says' ? <PartFailed again={again} /> : null
   }
-  if (!here) return <PartWait of={of as Part<unknown>} />
+  if (!here) return <PartWait of={of as Part<unknown>} shape={shape} />
   if (!className) return <>{children(here)}</>
   return <div className={arrived ? `${className} ${enter.focus}` : className}>{children(here)}</div>
 }

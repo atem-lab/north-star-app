@@ -6,8 +6,8 @@ import type { Part } from '../../state/part'
 
 type Got<M> = { here: M | null; failed: unknown }
 
-// The part once it is here; `failed` when its fetch failed.
-export function usePart<M>(of: Part<M>): Got<M> {
+// The part once it is here; `failed` when its fetch failed, and `again` to ask for it once more (D-466).
+export function usePart<M>(of: Part<M>): Got<M> & { again: () => void } {
   const [got, setGot] = useState<Got<M> & { of: Part<M> }>(() => ({ of, here: of.now(), failed: null }))
   // Another part in the same place starts over.
   const cur = got.of === of ? got : { of, here: of.now(), failed: null }
@@ -22,5 +22,5 @@ export function usePart<M>(of: Part<M>): Got<M> {
     )
     return () => void (on = false)
   }, [of, missing])
-  return cur
+  return { ...cur, again: () => setGot({ of, here: null, failed: null }) }
 }

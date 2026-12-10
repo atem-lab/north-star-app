@@ -1,7 +1,7 @@
 // /workspaces/:wid: loads one workspace and its canvas (D-036, D-174). There are no pages: the old views are archived
 // (src/archive/, D-177) and come back as pieces on the canvas.
 import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { WORKSPACES } from '../../../app/paths'
 import { useAuth } from '../../../data/auth'
 import { setReadOnly } from '../../../data/history'
@@ -27,6 +27,7 @@ import { useHoldCurtain } from '../../../state/curtain'
 import { useWork } from '../../../state/work'
 import { useEnded } from '../../../ui/foundation/ended'
 import { Button } from '../../../ui/primitives/Button'
+import { Failed } from '../../../ui/patterns/Failed'
 import { AutosaveField } from '../../../ui/primitives/AutosaveField'
 import { DecodeText } from '../../../ui/primitives/DecodeText'
 import { CommitField } from '../../../ui/primitives/CommitField'
@@ -80,7 +81,7 @@ export function WorkspaceLayout() {
 
   if (workspace.isLoading) return <Status text="Loading workspace" />
   if (workspace.error || !workspace.data) {
-    return <Status text="Workspace not found, or you're not a member" back />
+    return <NotOpened says="This workspace isn’t here, or you’re not in it." />
   }
   return <Loaded wid={wid} workspace={workspace.data} />
 }
@@ -90,7 +91,7 @@ function Loaded({ wid, workspace }: { wid: string; workspace: WorkspaceCtx['work
   useHoldCurtain('canvas', isLoading)
   // One of its collections couldn't be read: never opened on part of itself (every write decides from what is loaded,
   // so a delete or an undo here would go wrong, D-458); it says so instead.
-  if (error) return <Status text="Part of this workspace couldn't be read. Reload the page to try again." back />
+  if (error) return <NotOpened says="Part of this workspace couldn’t be read." reload />
   return <Opened wid={wid} workspace={workspace} data={data} isLoading={isLoading} whole={whole} />
 }
 
@@ -266,17 +267,32 @@ function ExportSection({ wid, workspace }: { wid: string; workspace: WorkspaceCt
   )
 }
 
-function Status({ text, back }: { text: string; back?: boolean }) {
+function Status({ text }: { text: string }) {
   return (
     <main className={styles.status}>
       <p>
         <DecodeText text={text} />
       </p>
-      {back && (
-        <Link to={WORKSPACES} className={styles.backLink}>
+    </main>
+  )
+}
+
+// A workspace that couldn't be opened, said as every failure is (D-466): the red lamp, why, `reload` when that may put
+// it right, and the way back (the main button when it's the only one).
+function NotOpened({ says, reload }: { says: string; reload?: boolean }) {
+  const go = useNavigate()
+  return (
+    <main className={styles.notOpened}>
+      <Failed says={says} page>
+        {reload && (
+          <Button size="lg" tone="main" onClick={() => location.reload()}>
+            reload
+          </Button>
+        )}
+        <Button size="lg" tone={reload ? undefined : 'main'} onClick={() => go(WORKSPACES)}>
           ← back to workspaces
-        </Link>
-      )}
+        </Button>
+      </Failed>
     </main>
   )
 }

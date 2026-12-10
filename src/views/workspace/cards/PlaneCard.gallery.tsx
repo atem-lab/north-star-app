@@ -55,6 +55,7 @@ export default example({
     'every type, full': () => every('full'),
     'compact (zoomed out)': () => every('compact'),
     'far (bars)': () => every('far'),
+    'the workspace’s fill still coming': () => grid(ALL_TYPES.map((t) => card(of(t), { filling: true, facts: t === 'competitor' ? { ...FACTS.competitor, meta: 'vs 2' } : FACTS[t] }))),
     'every status (its lamp)': () =>
       grid(
         (['hypothesis', 'testing', 'validated', 'invalidated'] as const).map((v) =>

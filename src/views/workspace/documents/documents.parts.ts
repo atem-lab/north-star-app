@@ -3,8 +3,9 @@ import { part } from '../../../state/part'
 
 // The editor (Tiptap, Yjs): when someone starts writing.
 export const docEditor = part('document editor', 'opened', () => import('./DocEditor'), {
-  // Soft lines, as many as hold a page's room: the window doesn't shrink to one line while the editor comes.
-  waits: { as: 'soft', says: 'the editor', lines: 9 },
+  // Soft in the editor's shape (its tools' row, paragraphs and a heading), holding a page's room: the window doesn't
+  // shrink to one line while the editor comes (D-466).
+  waits: { as: 'shaped', says: 'the editor' },
   fails: 'says',
 })
 // pdf.js with its worker's address: the first time a PDF is met.

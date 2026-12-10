@@ -81,6 +81,8 @@ import { CloseIcon } from '../../../ui/primitives/hudIcons'
 import { PieceLayer } from '../canvas/PieceLayer'
 import { useAxisAdd } from './axisAdd'
 import { cellAt, cellsByKey } from '../../../model/table'
+import { useWhole } from '../../../state/whole'
+import { SoftBox } from '../../../ui/primitives/Soft'
 
 // The matrix's parts in its own px: model/world.ts (D-325).
 export const M = MATRIX_PX
@@ -161,6 +163,8 @@ type Props = { piece: WithId<Piece>; view: PlaneCam; live: boolean; editor: bool
 
 export function MatrixView({ piece, view, live, editor, onCanvas = false, onView }: Props) {
   const { wid, cards, cells } = useWs()
+  // The workspace's fill (its cells among it) still coming: an empty cell stands soft until it's here (D-466).
+  const filling = !useWhole()
   const still = useStill()
   // Marks and chips at screen size take the zoom once it settles (D-278): a wheel step restyles none of them.
   const settled = useSettledZoom(view.zoom, live)
@@ -335,6 +339,7 @@ export function MatrixView({ piece, view, live, editor, onCanvas = false, onView
           typing={typing === key}
           canType={editor && setup.cell !== 'scale' && !(r.subs || c.subs)}
           acts={acts}
+          filling={filling}
         />
       )
     }
@@ -343,7 +348,7 @@ export function MatrixView({ piece, view, live, editor, onCanvas = false, onView
     if (sr !== undefined && sc !== undefined && !(sr >= r0 && sr < r1 && sc >= c0 && sc < c1)) out.push(cellAt(sr, sc))
     return out
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, cols, byKey, setup, sr, sc, typing, live, editor, piece.id, hotStore, r0, r1, c0, c1, far])
+  }, [rows, cols, byKey, setup, sr, sc, typing, live, editor, piece.id, hotStore, r0, r1, c0, c1, far, filling])
   const endsShown = useMemo(
     () =>
       L.ends && (
@@ -854,11 +859,12 @@ type CellProps = {
   typing: boolean
   canType: boolean
   acts: RefObject<CellActs>
+  filling: boolean
 }
 
 // What a cell reads: — left out, a step (its square or glyph), a number, a text, or an empty outline; a folded corner
 // when it has a note, `~` / `?` in the other corner when it's not sure. Neither moves what's in the middle.
-const CellBox = memo(function CellBox({ id, r, c, x, y, setup, cell, label, selected, hot: hotStore, live, typing, canType, acts }: CellProps) {
+const CellBox = memo(function CellBox({ id, r, c, x, y, setup, cell, label, selected, hot: hotStore, live, typing, canType, acts, filling }: CellProps) {
   const hot = hotStore((s) => !!s.at && (s.at.r === r || s.at.c === c))
   const style: CSSProperties = { left: x, top: y, width: M.cell, height: M.row }
   const onTyped = (value: string | number | undefined | null) => acts.current.typed(r, c, value)
@@ -909,6 +915,9 @@ const CellBox = memo(function CellBox({ id, r, c, x, y, setup, cell, label, sele
         </span>
       ) : read.text ? (
         <span className={styles.text}>{read.text}</span>
+      ) : filling && !cell ? (
+        // The workspace's fill still coming (D-466): what this cell holds stands soft until it's here.
+        <SoftBox className={styles.coming} />
       ) : setup.cell === 'scale' ? (
         <span className={styles.unset} aria-hidden />
       ) : (

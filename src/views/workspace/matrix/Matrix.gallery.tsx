@@ -12,5 +12,6 @@ export default example({
     unframed: onCanvas({ only: [P.matrix], open: [P.matrix], note: 'laid on the canvas at its own size (D-228)' }),
     'edit mode': onCanvas({ only: [P.matrix], edit: [P.matrix], selected: P.matrix }),
     'beside its plane': onCanvas({ only: [P.product, P.matrix] }),
+    'in focus, its cells still coming': onCanvas({ only: [P.matrix], focus: P.matrix, filling: true, note: 'the workspace’s fill not here yet: each cell soft until it is (D-466)' }),
   },
 })

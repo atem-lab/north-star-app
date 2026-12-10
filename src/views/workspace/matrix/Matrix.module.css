@@ -303,6 +303,12 @@
   box-shadow: inset 0 0 0 var(--line-w) var(--line);
 }
 
+/* A cell whose value is still coming with the workspace's fill (D-466): a soft square as big as an empty one. */
+.coming {
+  width: var(--control-xs);
+  height: var(--control-xs);
+}
+
 .cell:hover .unset {
   box-shadow: inset 0 0 0 var(--line-w) var(--line-hover);
 }

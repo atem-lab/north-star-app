@@ -138,7 +138,7 @@ What it says:
   what a workspace needs to start is step 2's.
 - **Every lazy page holds the curtain for almost exactly 300 ms** (`workspaces-code`, `workspace-code`), cold or
   warm, however fast its code comes. Not yet looked into; step 2.
-- **The curtain never shows for under 0.9 s at the start** (Curtain.tsx `MIN_BOOT_MS`), so "ready" above is when
+- **The curtain had a floor of 0.9 s at the start** (taken away by D-466), so "ready" above is when
   the last thing holding it let go, not when the page showed.
 
 What the list does not see yet: the 8 listeners written outside the hooks, the Realtime Database, one-time reads.
@@ -324,6 +324,8 @@ backdrop with it, +7.2 KB); the first load 192.0 KB.
 
 Things seen on the way that are a choice of look or of words, left as they are:
 
+- *Settled by D-466 (2026-12-10), the next four as one set: the fill soft at once, a part shaped like its page, every
+  failure the red lamp, the curtain without a floor; docs/specs/waiting.md §3.*
 - **What the fill draws while it comes.** A matrix stands with empty squares until its cells are here; a card's
   evidence count and a competitor's feature strip appear a moment later; a table sorted by a cell may change its
   order. The pieces themselves should say more is coming (`Soft` in their cells). `?holdRest=1` on a workspace's

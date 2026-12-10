@@ -11,6 +11,7 @@ import { Button } from '../primitives/Button'
 import { CloseIcon } from '../primitives/hudIcons'
 import { Light } from '../primitives/Light'
 import { Spinner } from '../primitives/Spinner'
+import { Lamp } from '../primitives/Lamp'
 
 const SHOW_MS = 2600
 const ACTION_MS = 6000
@@ -37,6 +38,8 @@ export function Toast() {
         {jobs.map((j) => (
           <span key={j.id} className={styles.job} data-ended={j.ended}>
             {!j.ended && <Spinner />}
+            {/* What failed is said with the red lamp, as everywhere (D-466); the ring round the foot stays its end. */}
+            {j.ended === 'ill' && <Lamp />}
             <span>{j.says}</span>
             {j.of !== undefined && (
               <span className={styles.far}>

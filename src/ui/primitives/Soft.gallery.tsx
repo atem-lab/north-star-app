@@ -1,5 +1,5 @@
 import { example } from '../../gallery/example'
-import { Soft, SoftValue } from './Soft'
+import { Soft, SoftBox, SoftValue } from './Soft'
 
 export default example({
   name: 'Soft',
@@ -22,6 +22,13 @@ export default example({
       <p style={{ color: 'var(--fg-muted)', fontFamily: 'var(--font-mono)', fontSize: 'var(--text-sm)' }}>
         Jonas changed <SoftValue ch={2} /> cards · <SoftValue ch={1} /> tasks new for you
       </p>
+    ),
+    'things that aren’t text: a matrix’s cells': () => (
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, var(--control-xs))', gridAutoRows: 'var(--control-xs)', gap: 'var(--space-3)' }}>
+        {Array.from({ length: 8 }, (_, i) => (
+          <SoftBox key={i} />
+        ))}
+      </div>
     ),
   },
 })

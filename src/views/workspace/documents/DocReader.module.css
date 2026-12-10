@@ -63,3 +63,29 @@
   font-family: var(--font-mono);
   text-align: right;
 }
+
+/* The editor while its code comes (D-466): soft in its shape, the tools' row as the editor's bar (DocEditor.module.css
+   `.bar`: one row, a line under it), then paragraphs and a heading. */
+.editorShape {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.shapeTools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: var(--line-w) solid var(--line);
+}
+
+.shapeStyle {
+  width: calc(var(--control-sm) * 4);
+  height: var(--control-sm);
+}
+
+.shapeTool {
+  width: var(--control-sm);
+  height: var(--control-sm);
+}

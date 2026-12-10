@@ -15,11 +15,15 @@ import { reloadOnce } from './reload'
 
 export type Moment = 'after' | 'workspace' | 'opened'
 
-// While it comes: the curtain holds (a whole page; `says` is the curtain's line), soft lines in its place, a line with
+// While it comes: the curtain holds (a whole page; `says` is the curtain's line), soft lines in its place, soft in its
+// page's shape, a line with
 // the cursor, nothing at all (the page does without it meanwhile), or whatever its caller shows.
 export type Waits =
   | { as: 'curtain'; key: string; says: string }
   | { as: 'soft'; says: string; lines?: number }
+  // Soft, laid out as its page will be (D-466): its groups, rows and tools where they'll stand, the words already known
+  // there from the start. The place that draws it knows its page, so it gives the shape (PartView's `shape`).
+  | { as: 'shaped'; says: string }
   | { as: 'line'; says: string }
   | { as: 'nothing' }
   | { as: 'caller'; says: string }

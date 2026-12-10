@@ -19,6 +19,7 @@ import { cardPlaceholder } from '../../../model/cardName'
 import { CardFace } from './CardFace'
 import { Progress } from './Progress'
 import { CardRow } from './CardRow'
+import { SoftValue } from '../../../ui/primitives/Soft'
 import { TypeBadge } from './TypeBadge'
 import styles from './PlaneCard.module.css'
 import { plural } from '../../../model/words'
@@ -48,17 +49,19 @@ type Props = {
   features?: CompetitorFeature[]
   matched: Set<string>
   open: boolean
+  // The workspace's fill still coming (D-466): its evidence and a competitor's features stand soft where they'll be.
+  filling?: boolean
   // The plane's class (where it sits in its box, how it goes small while dragged) and the drag's inline transform.
   className?: string
   style?: CSSProperties
   ref?: Ref<HTMLDivElement>
 } & Acts
 
-export function PlaneCard({ card, facts, detail, editor, parts, rows, inPkg, features, matched, open, className, style, ref, onFeature, onMember, onFold }: Props) {
+export function PlaneCard({ card, facts, detail, editor, parts, rows, inPkg, features, matched, open, filling, className, style, ref, onFeature, onMember, onFold }: Props) {
   return (
     <CardFace ref={ref} className={[styles.card, className].filter(Boolean).join(' ')} style={style} tone={CARD_TONE[card.type]} tint bare data-detail={detail} data-type={card.type} data-validation={card.validation}>
       {detail === 'full' ? (
-        <FullCard card={card} facts={facts} editor={editor} parts={parts} rows={rows} inPkg={inPkg} features={features} matched={matched} open={open} onFeature={onFeature} onMember={onMember} onFold={onFold} />
+        <FullCard card={card} facts={facts} editor={editor} parts={parts} rows={rows} inPkg={inPkg} features={features} matched={matched} open={open} filling={filling} onFeature={onFeature} onMember={onMember} onFold={onFold} />
       ) : (
         <CompactTitle text={card.title || cardPlaceholder(card.type)} empty={!card.title} bars={detail === 'far'} />
       )}
@@ -112,9 +115,10 @@ type FullProps = {
   features?: CompetitorFeature[]
   matched: Set<string>
   open: boolean
+  filling?: boolean
 } & Acts
 
-function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, open, onFeature, onMember, onFold }: FullProps) {
+function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, open, filling, onFeature, onMember, onFold }: FullProps) {
   const tags = card.tags ?? []
   const inside = !!rows || open
   const groups = open && features?.length ? byCategory(features) : null
@@ -130,7 +134,7 @@ function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, 
             {head}
           </span>
         )}
-        {facts?.proof && <ProofCells proof={facts.proof} />}
+        {filling && FILLED.has(card.type) ? <SoftValue ch={5} /> : facts?.proof && <ProofCells proof={facts.proof} />}
       </span>
       <p className={styles.title} data-empty={!card.title || undefined} data-lines={inside || tags.length ? 2 : 3} data-inside={inside || undefined}>
         {title || cardPlaceholder(card.type)}
@@ -185,7 +189,12 @@ function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, 
           })}
         </div>
       )}
-      {!open && features && features.length > 0 && (
+      {filling && card.type === 'competitor' && (
+        <span className={styles.strip}>
+          <SoftValue ch={14} />
+        </span>
+      )}
+      {!filling && !open && features && features.length > 0 && (
         <span className={styles.strip} aria-label={`${features.length} features, ${ours} match ours`}>
           <span className={styles.cells}>
             {byCategory(features)
@@ -223,6 +232,9 @@ function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, 
     </>
   )
 }
+
+// The cards whose evidence comes with the fill (D-137's statuses).
+const FILLED = new Set<Card['type']>(['customer', 'problem', 'idea'])
 
 // Evidence as cells: filled for each piece that supports it, outlined for each against; magenta when the evidence and
 // the status disagree.

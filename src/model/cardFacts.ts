@@ -17,7 +17,7 @@ export type Facts = { head?: string; clash?: boolean; proof?: Proof; meta: strin
 const regionText = (regions: string[] | undefined) =>
   regions?.length ? regions.slice(0, 2).join(' · ') + (regions.length > 2 ? ` +${regions.length - 2}` : '') : undefined
 
-export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'competitorFeatures' | 'edges'>, tasks?: Map<string, { done: number; all: number }>, planes?: Map<string, number>): Map<string, Facts> {
+export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'competitorFeatures' | 'edges'>, tasks?: Map<string, { done: number; all: number }>, planes?: Map<string, number>, filling = false): Map<string, Facts> {
   const { edges } = data
   const count = (id: string, kind: string, dir: 'from' | 'to') => edges.filter((e) => e.kind === kind && (dir === 'from' ? e.fromId : e.toId) === id).length
   const linkedTo = (id: string, other: string) =>
@@ -45,7 +45,8 @@ export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'c
     // Status and evidence (D-137): `!` when they disagree.
     const t = learned.get(c.id)
     const v = c.validation
-    const clash = !!v && ((v === 'validated' && (!t || t.supports === 0 || t.contradicts > t.supports)) || (v === 'invalidated' && (!t || t.contradicts === 0)))
+    // While the fill comes (D-466) the evidence isn't here: no `!` for what can't be read yet.
+    const clash = !filling && !!v && ((v === 'validated' && (!t || t.supports === 0 || t.contradicts > t.supports)) || (v === 'invalidated' && (!t || t.contradicts === 0)))
     const status = { head: v ? `${v}${clash ? ' !' : ''}` : undefined, clash, proof: t ? { ...t, clash } : undefined }
     switch (c.type) {
       case 'customer':
@@ -61,7 +62,7 @@ export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'c
         break
       case 'competitor': {
         const rivals = new Set(edges.filter((e) => e.kind === 'competes-with' && (e.fromId === c.id || e.toId === c.id)).map((e) => (e.fromId === c.id ? e.toId : e.fromId)))
-        out.set(c.id, { head: regionText(c.regions), meta: line(`vs ${rivals.size} · ${n(featureCount.get(c.id) ?? 0, 'feature')}`, forOf(c.id)) })
+        out.set(c.id, { head: regionText(c.regions), meta: line(filling ? `vs ${rivals.size}` : `vs ${rivals.size} · ${n(featureCount.get(c.id) ?? 0, 'feature')}`, forOf(c.id)) })
         break
       }
       case 'feature':

@@ -50,6 +50,7 @@ import { PackageBand, PlaneCard, type Detail } from '../cards/PlaneCard'
 import { keysTaken } from '../../../ui/foundation/focus'
 import { boxDrag, pressDrag, type DragBox } from '../../../ui/foundation/dragPointer'
 import { focusNow } from '../../../state/address'
+import { useWhole } from '../../../state/whole'
 export type { Detail }
 
 // How a card is drawn by how big it is on screen (D-111, D-153): everything while its small text (8 px) is 4 px or more;
@@ -122,7 +123,9 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
     for (const p of places) m.set(p.cardId, (m.get(p.cardId) ?? 1) + 1)
     return m
   }, [places])
-  const facts = useMemo(() => factsOf(cards, { evidence, competitorFeatures, edges }, tally, spread), [cards, evidence, competitorFeatures, edges, tally, spread])
+  // What the fill brings (evidence, a competitor's features) stands soft on the cards until it's here (D-466).
+  const filling = !useWhole()
+  const facts = useMemo(() => factsOf(cards, { evidence, competitorFeatures, edges }, tally, spread, filling), [cards, evidence, competitorFeatures, edges, tally, spread, filling])
   // Links follow what's moving (dragged, with a selection, carried by a section: `dragShift`, D-358's one move).
   const shift = useCanvasView((s) => (live ? s.dragShift : null))
   const folds = useMemo(() => foldsOf(cards, edges), [cards, edges])
@@ -285,6 +288,7 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
           features={c.type === 'competitor' ? featuresOf.get(c.id) : undefined}
           matched={matched}
           open={c.type === 'competitor' && openIds.has(c.id) && detail === 'full'}
+          filling={filling}
         />
       ))}
       <LinkChips links={links} live={live} editor={editor} zoom={zoom} />
@@ -413,6 +417,8 @@ type BoxProps = {
   open: boolean
   // In an unfolded package's frame but not in it (D-242).
   dim?: boolean
+  // The workspace's fill still coming: its evidence and features stand soft (D-466).
+  filling?: boolean
   // An unfolded package (D-239): its box (band and frame round its members), and its members.
   place?: Box
   members?: Card[]
@@ -509,7 +515,7 @@ function PackageFrame({ card, facts, zoom, live, editor, place, members = [] }: 
   )
 }
 
-function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, parts, rows, carries, features, matched, open, counts, dim }: BoxProps) {
+function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, parts, rows, carries, features, matched, open, counts, dim, filling }: BoxProps) {
   const { wid } = useWs()
   // Its own thread only: a message elsewhere doesn't draw the card again (D-287).
   const thread = useThreadOn(live ? card.id : null)
@@ -638,6 +644,7 @@ function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, pa
           features={features}
           matched={matched}
           open={open && !lifted}
+          filling={filling}
           onFeature={(f) => useCanvasView.setState({ cardSelected: card.id, cfOpen: f.id, labelSelected: null, linkSelected: null })}
           onMember={(c) => useCanvasView.setState({ cardSelected: c.id, labelSelected: null, linkSelected: null })}
           onFold={() => void (card.type === 'package' ? foldPackage(wid, card, null) : foldCard(wid, card, !card.folded))}

@@ -28,6 +28,7 @@ import { useDocActions, useDocUi, type DocAct, type DocDraft } from './Documents
 import { wordsOf } from '../../../model/notes'
 import styles from './DocReader.module.css'
 import { PartView } from '../../../ui/patterns/PartView'
+import { Soft, SoftBox, SoftValue } from '../../../ui/primitives/Soft'
 import { docEditor } from './documents.parts'
 import { authorName } from '../../../model/words'
 
@@ -64,6 +65,23 @@ type ViewProps = {
 // A document's page while it's written (D-373): the field its title becomes and the editor in its text's place, for
 // whatever draws the page (this window, Docs as the page). Only on its own text, once it's read: what the page opens
 // with seeds the shared text (D-374).
+// The editor while its code comes (D-466): soft in its own shape, its tools' row over paragraphs and a heading.
+function EditorShape() {
+  return (
+    <div className={styles.editorShape}>
+      <div className={styles.shapeTools}>
+        <SoftBox className={styles.shapeStyle} />
+        {Array.from({ length: 7 }, (_, i) => (
+          <SoftBox key={i} className={styles.shapeTool} />
+        ))}
+      </div>
+      <Soft lines={3} />
+      <SoftValue ch={18} />
+      <Soft lines={[1, 0.7]} />
+    </div>
+  )
+}
+
 type WriteWith = { onSave?: (text: string) => void; onRename?: (title: string) => void; live?: LiveSetup }
 function writeParts(d: WithId<Doc>, body: DocBody | null, editing: boolean, { onSave, onRename, live }: WriteWith) {
   const writing = editing && !!onSave && !!body
@@ -71,7 +89,7 @@ function writeParts(d: WithId<Doc>, body: DocBody | null, editing: boolean, { on
   // Just written (`untitled`, nothing in it yet): the keys start in its name, picked, so a name typed replaces it.
   const fresh = writing && d.title === 'untitled' && !rest.trim()
   const editor = writing ? (
-    <PartView of={docEditor}>
+    <PartView of={docEditor} shape={<EditorShape />}>
       {({ default: DocEditor }) => (
         <DocEditor
           // A page per document: another one opened while writing gets its own (never the first one's text).
