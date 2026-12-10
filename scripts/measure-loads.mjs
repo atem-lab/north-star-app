@@ -166,11 +166,11 @@ try {
 
   // A person of this run's own, so the workspaces page lists these two workspaces and nothing left from before.
   const user = `Loads${Date.now().toString(36)}`
-  const maker = await launch()
+  let maker = await launch()
   let made
   let software = false
   try {
-    const page = await maker.newPage()
+    let page = await maker.newPage()
     // Whether this browser draws WebGL in software (no graphics card: CI's runner). There carve's shaders (backdrop
     // and curtain) take minutes to compile and the page never shows in time, which no person sees: Chrome gives a
     // machine without a graphics card no WebGL. So the moments are measured as on such a machine, with none (D-468).
@@ -180,7 +180,14 @@ try {
       const info = gl.getExtension('WEBGL_debug_renderer_info')
       return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))
     })
-    if (software) console.log(`${WHO}: WebGL is drawn in software here: measured without WebGL, as a machine with no graphics card gets`)
+    if (software) {
+      console.log(`${WHO}: WebGL is drawn in software here: measured without WebGL, as a machine with no graphics card gets`)
+      // The browser that seeds opens the landing too: with WebGL there, carve's compile held it past the protocol's
+      // 3 minutes on CI (Runtime.callFunctionOn timed out), so it goes without WebGL as well.
+      await maker.close()
+      maker = await launch(['--disable-3d-apis'])
+      page = await maker.newPage()
+    }
     await page.goto(`${server.url}/`, { waitUntil: 'load', timeout: READY_MS })
     await waitIn(page, () => !!window.__flowLoad, 'the build never set window.__flowLoad (VITE_LOADS, VITE_USE_EMULATORS?)')
     made = await page.evaluate(
