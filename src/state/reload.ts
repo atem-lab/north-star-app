@@ -20,22 +20,29 @@ function reloaded(): boolean {
 // Code that couldn't be fetched, in words a person can read: what a part's `load()` fails with (state/part.ts), so
 // whoever shows the failure's message (a line at the foot, the chat) shows this and not the browser's own sentence
 // ("Failed to fetch dynamically imported module"), which stays as its `cause`.
+// Offline it says so (`offline`): no new version is to blame, and no reload is spent on it.
 export const NOT_FETCHED = 'This couldn’t be fetched. Check your connection, then try again.'
+export const OFFLINE = 'You’re offline. Check your connection, then try again.'
 export class NotFetched extends Error {
-  constructor(cause: unknown) {
-    super(NOT_FETCHED, { cause })
+  constructor(
+    cause: unknown,
+    readonly offline = false,
+  ) {
+    super(offline ? OFFLINE : NOT_FETCHED, { cause })
     this.name = 'NotFetched'
   }
 }
+export const isOffline = (e: unknown) => e instanceof NotFetched && e.offline
 
 // A file of code that can't be fetched reads the same in every browser once it's thrown: a dynamic import's failure.
 const fetchFailed = (e: unknown) => e instanceof Error && /dynamically imported module|Importing a module script failed|error loading dynamically/i.test(e.message)
 export const isChunkError = (e: unknown) => e instanceof NotFetched || fetchFailed(e)
 
 // For a fetch of code that failed: reloads if that is what failed (anything else, a part that threw as it ran, is not
-// a new version's doing), then hands the failure on.
+// a new version's doing) and the browser is online (offline, a reload would only fail too), then hands the failure on.
 export function reloadOnce(error: unknown): never {
-  if (!isChunkError(error)) throw error
-  reloaded()
-  throw error instanceof NotFetched ? error : new NotFetched(error)
+  if (!isChunkError(error) || error instanceof NotFetched) throw error
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false
+  if (!offline) reloaded()
+  throw new NotFetched(error, offline)
 }

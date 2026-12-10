@@ -6,7 +6,7 @@ import { Component, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '../ui/primitives/Button'
 import { WORKSPACES } from './paths'
-import { isChunkError } from '../state/reload'
+import { isChunkError, isOffline, OFFLINE } from '../state/reload'
 import { Failed } from '../ui/patterns/Failed'
 import styles from './Crash.module.css'
 
@@ -33,19 +33,20 @@ export class Crash extends Component<Props, State> {
   render() {
     const { error } = this.state
     if (!error) return this.props.children
-    const text = isChunkError(error) ? 'A new version is out. Reload to get it.' : 'Something went wrong drawing this page.'
-    return <CrashPage text={text} />
+    // Offline: tried again in place once back (no new version to load); else a reload.
+    if (isOffline(error)) return <CrashPage text={OFFLINE} again={() => this.setState({ error: null })} />
+    return <CrashPage text={isChunkError(error) ? 'A new version is out. Reload to get it.' : 'Something went wrong drawing this page.'} />
   }
 }
 
 // Said as every failure is (D-466): the red lamp, why, the button that puts it right and the way back.
-function CrashPage({ text }: { text: string }) {
+function CrashPage({ text, again }: { text: string; again?: () => void }) {
   const navigate = useNavigate()
   return (
     <main className={styles.crash}>
       <Failed says={text} page>
-        <Button size="lg" tone="main" onClick={() => location.reload()}>
-          reload
+        <Button size="lg" tone="main" onClick={again ?? (() => location.reload())}>
+          {again ? 'try again' : 'reload'}
         </Button>
         <Button size="lg" onClick={() => navigate(WORKSPACES)}>
           ← back to workspaces
