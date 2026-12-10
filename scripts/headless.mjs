@@ -28,7 +28,8 @@ export async function headless(who) {
   }
   // Each launch its own browser: a tab behind another gets its frames paused and its timers slowed (the flags don't
   // stop it in headless Chrome), and what runs in it then never does, saying nothing (seen 2026-11-03).
-  const launch = () => puppeteer.launch({ executablePath: chrome, headless: 'new', args: ['--no-sandbox'] })
+  // `more`: flags of the caller's own (measure:loads: no WebGL where it would be drawn in software).
+  const launch = (more = []) => puppeteer.launch({ executablePath: chrome, headless: 'new', args: ['--no-sandbox', ...more] })
   return { launch }
 }
 

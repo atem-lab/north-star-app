@@ -115,8 +115,9 @@ function sum(raw, names) {
   }
 }
 
-async function moment({ launch, url, path, user, slow, names, still: noField }) {
-  const browser = await launch()
+async function moment({ launch, url, path, user, slow, names, still: noGl }) {
+  // No graphics card (CI's runner): no WebGL, as Chrome gives such a machine (D-468).
+  const browser = await launch(noGl ? ['--disable-3d-apis'] : [])
   try {
     const page = await browser.newPage()
     await page.setViewport({ width: 1440, height: 900 })
@@ -130,8 +131,6 @@ async function moment({ launch, url, path, user, slow, names, still: noField }) 
         new PerformanceObserver((l) => window.__long.push(...l.getEntries().map((e) => ({ at: Math.round(e.startTime), ms: Math.round(e.duration) })))).observe({ type: 'longtask', buffered: true })
       } catch {}
     })
-    // No graphics card (CI's runner): the app opens with the background off, as Settings → display can (D-468).
-    if (noField) await page.evaluateOnNewDocument(() => localStorage.setItem('north-star.background', 'off'))
     if (user) {
       await page.goto(`${url}/`, { waitUntil: 'load', timeout: READY_MS })
       await page.evaluate(async (u) => (await window.__flowLoad(), window.__flow.signIn(u)), user)
@@ -172,16 +171,16 @@ try {
   let software = false
   try {
     const page = await maker.newPage()
-    // Whether this browser draws WebGL in software (no graphics card: CI's runner). There a backdrop's shaders take
-    // tens of seconds to compile and the page never shows in time, which no person sees (Chrome gives a machine without
-    // one no WebGL), so the moments are measured with the background off (D-468).
+    // Whether this browser draws WebGL in software (no graphics card: CI's runner). There carve's shaders (backdrop
+    // and curtain) take minutes to compile and the page never shows in time, which no person sees: Chrome gives a
+    // machine without a graphics card no WebGL. So the moments are measured as on such a machine, with none (D-468).
     software = await page.evaluate(() => {
       const gl = document.createElement('canvas').getContext('webgl')
       if (!gl) return false
       const info = gl.getExtension('WEBGL_debug_renderer_info')
       return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))
     })
-    if (software) console.log(`${WHO}: WebGL is drawn in software here: measured with the background off`)
+    if (software) console.log(`${WHO}: WebGL is drawn in software here: measured without WebGL, as a machine with no graphics card gets`)
     await page.goto(`${server.url}/`, { waitUntil: 'load', timeout: READY_MS })
     await waitIn(page, () => !!window.__flowLoad, 'the build never set window.__flowLoad (VITE_LOADS, VITE_USE_EMULATORS?)')
     made = await page.evaluate(
