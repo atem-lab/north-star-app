@@ -1,14 +1,12 @@
 import {
   GoogleAuthProvider,
   onAuthStateChanged,
-  reauthenticateWithPopup,
   signInWithCredential,
   signInWithPopup,
   signOut as fbSignOut,
 } from 'firebase/auth'
 import { useEffect, useState } from 'react'
-import { ACCOUNT_DELETE_MS } from '../ui/foundation/feel'
-import { callFunction, firebase, isDemo, useEmulators } from './firebase'
+import { firebase, isDemo, useEmulators } from './firebase'
 import { noted } from '../state/loads'
 import { presenceCode } from './data.parts'
 
@@ -44,7 +42,7 @@ export function useAuth(): Auth {
 }
 
 // What a failed sign-in says, in plain words. Closing the popup yourself is no error: nothing is said.
-const SIGN_IN_SAYS: Record<string, string | null> = {
+export const SIGN_IN_SAYS: Record<string, string | null> = {
   'auth/popup-closed-by-user': null,
   'auth/cancelled-popup-request': null,
   'auth/user-cancelled': null,
@@ -75,35 +73,6 @@ export async function signInAsTestUser(name: string) {
   const slug = name.toLowerCase()
   const idToken = JSON.stringify({ sub: `test-${slug}`, email: `${slug}@example.com`, email_verified: true, name })
   await signInWithCredential(firebase.auth, GoogleAuthProvider.credential(idToken))
-}
-
-// Deletes the account and what only its owner could see (D-432, functions/src/account.ts). Google's window comes first: the
-// function takes only a sign-in of the last few minutes. Signed out at the end, the account being gone.
-// Google's sign-in again, for what a function takes only from a sign-in of the last hour (deleting the account, the
-// backoffice's changes, D-434); on the emulators a fresh token is enough.
-export async function freshSignIn(otherAccount = "That's a different Google account.", failed = 'Sign in with Google to confirm.') {
-  const user = firebase?.auth.currentUser
-  if (!firebase || !user) throw new Error('Sign in first.')
-  if (!useEmulators) {
-    try {
-      const google = new GoogleAuthProvider()
-      if (user.email) google.setCustomParameters({ login_hint: user.email })
-      await reauthenticateWithPopup(user, google)
-    } catch (e) {
-      const code = (e as { code?: string }).code ?? ''
-      if (code === 'auth/user-mismatch') throw new Error(otherAccount)
-      throw new Error(SIGN_IN_SAYS[code] ?? failed)
-    }
-  }
-  await user.getIdToken(true)
-}
-
-export async function deleteAccount() {
-  const user = firebase?.auth.currentUser
-  if (!firebase || !user) return
-  await freshSignIn("That's a different Google account. Sign in with the one you want to delete.", 'Your account was not deleted. Sign in with Google to confirm.')
-  await callFunction('deleteAccount', {}, "The account couldn't be deleted. Try again.", { timeout: ACCOUNT_DELETE_MS })
-  await fbSignOut(firebase.auth)
 }
 
 export async function signOut() {

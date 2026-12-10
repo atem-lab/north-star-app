@@ -2,7 +2,7 @@
 // a function that checks the caller is a lab admin, signed in within the hour, and writes the audit log. A change refused
 // for an old sign-in asks Google's sign-in again, then goes once more.
 import type { Board, LabPublic } from '../agent/labBoard'
-import { freshSignIn } from './auth'
+import { freshSignIn } from './account'
 import { callFunction } from './firebase'
 import { useDoc } from './hooks'
 

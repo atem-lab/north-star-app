@@ -6,7 +6,8 @@
 // The agent's page is fetched when it is first opened (D-451, `AgentPage`); the rest is here from the start.
 // On the one Window (D-359): focus kept inside and given back, Escape (a menu in it first) and the scrim close it.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { deleteAccount, signOut, useAuth } from '../../data/auth'
+import { signOut, useAuth } from '../../data/auth'
+import { deleteAccount } from '../../data/account'
 import { useNavigate } from 'react-router-dom'
 import { useLabAdmin } from '../../data/backoffice'
 import { BACKOFFICE } from '../../app/paths'
