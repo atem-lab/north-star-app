@@ -18,7 +18,7 @@ import { BACKOFFICE, WORKSPACES } from './paths'
 import { fetchWorkspaceAhead, rememberSignedIn } from './chunks'
 import { backofficePage, workspacePage, workspacesPage } from './app.parts'
 import type { Part } from '../state/part'
-import { Crash } from './Crash'
+import { Crash, Quiet } from './Crash'
 import type { WorkspaceLayout } from '../views/workspace/canvas/WorkspaceLayout'
 
 // The first load is the landing's (D-451, docs/specs/loading.md): a signed-in page's code comes when someone is signed
@@ -32,11 +32,24 @@ export function App() {
     // The in-app motion setting (follow system / full / reduced) drives every motion animation.
     <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
       <BrowserRouter basename={import.meta.env.BASE_URL}>
-        <Shell />
+        <Whole>
+          <Shell />
+        </Whole>
       </BrowserRouter>
     </MotionConfig>
   )
 }
+
+// Round the whole shell: an error outside the routes (the shell itself) says so too, never a blank page.
+function Whole({ children }: { children: ReactNode }) {
+  return (
+    <Crash at={useLocation().pathname}>
+      {children}
+    </Crash>
+  )
+}
+
+const showPage = () => useCurtain.getState().setRevealed(true)
 
 function Shell() {
   const { isLoading, user, error } = useAuth()
@@ -73,7 +86,11 @@ function Shell() {
   return (
     <>
       {/* Fades between levels, and once at 0 its canvas goes, so it costs nothing (D-385). */}
-      {field && <Backdrop level={level} />}
+      {field && (
+        <Quiet>
+          <Backdrop level={level} />
+        </Quiet>
+      )}
       {!isLoading && (
         // A page still loading is never seen half made, with the curtain up or before it comes: hidden until revealed.
         // No box of its own, so pages lie in the root as before.
@@ -120,7 +137,10 @@ function Shell() {
           </Crash>
         </div>
       )}
-      <Curtain field={field} />
+      {/* A curtain that fails lets the page show rather than hide it for good. */}
+      <Quiet onError={showPage}>
+        <Curtain field={field} />
+      </Quiet>
     </>
   )
 }

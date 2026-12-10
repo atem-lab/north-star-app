@@ -1,6 +1,9 @@
 // What shows when a page throws while drawing, or its code can't be loaded (a tab left open across a deploy, chunks.ts):
-// one line saying so and a way out, instead of a blank screen. It lets go when the address changes.
+// one line saying so and a way out, instead of a blank screen. It lets go when the address changes, so its way back is a
+// move in the app (the router's), tried afresh there. Two of them: round the routes, and round the whole shell inside the
+// router. The backdrop and the curtain each have a quiet one of their own (`Quiet`).
 import { Component, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Button } from '../ui/primitives/Button'
 import { WORKSPACES } from './paths'
 import { isChunkError } from '../state/reload'
@@ -31,18 +34,42 @@ export class Crash extends Component<Props, State> {
     const { error } = this.state
     if (!error) return this.props.children
     const text = isChunkError(error) ? 'A new version is out. Reload to get it.' : 'Something went wrong drawing this page.'
-    // Said as every failure is (D-466): the red lamp, why, the button that puts it right and the way back.
-    return (
-      <main className={styles.crash}>
-        <Failed says={text} page>
-          <Button size="lg" tone="main" onClick={() => location.reload()}>
-            reload
-          </Button>
-          <Button size="lg" onClick={() => location.assign(import.meta.env.BASE_URL.replace(/\/$/, '') + WORKSPACES)}>
-            ← back to workspaces
-          </Button>
-        </Failed>
-      </main>
-    )
+    return <CrashPage text={text} />
+  }
+}
+
+// Said as every failure is (D-466): the red lamp, why, the button that puts it right and the way back.
+function CrashPage({ text }: { text: string }) {
+  const navigate = useNavigate()
+  return (
+    <main className={styles.crash}>
+      <Failed says={text} page>
+        <Button size="lg" tone="main" onClick={() => location.reload()}>
+          reload
+        </Button>
+        <Button size="lg" onClick={() => navigate(WORKSPACES)}>
+          ← back to workspaces
+        </Button>
+      </Failed>
+    </main>
+  )
+}
+
+// Round what the page can do without (the backdrop, the curtain): if it throws it goes away quietly, said in the
+// console, and `onError` puts right what it leaves (the curtain's: the page shown).
+export class Quiet extends Component<{ children: ReactNode; onError?: () => void }, { failed: boolean }> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  componentDidCatch(error: unknown) {
+    console.error(error)
+    this.props.onError?.()
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children
   }
 }
