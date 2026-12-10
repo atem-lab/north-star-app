@@ -34,6 +34,9 @@ export const DUR = {
   focusOut: 700,
   // The backdrop fading in or out as a page or a canvas's pieces ask (D-385): slow, so it never pops.
   backdropFade: 1200,
+  // The backdrop's first frame on a page (D-468): the field rises from nothing instead of popping in once its shaders
+  // are ready; a few hundred ms.
+  backdropEnter: 320,
 } as const
 
 // A CSS cubic-bezier as a function of progress, so script eases exactly as the tokens do.

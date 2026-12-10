@@ -30,18 +30,32 @@ export function sceneTime(): number {
 // fades by time, not by frames (D-385): from where it is to the new target over DUR.backdropFade, eased in and out; at
 // once under reduced motion. `stepBackdropDim()` moves it to now (a function of the time alone, so the backdrop and the
 // curtain may both call it every frame and agree).
-export const backdropDim = { target: 1, current: 1, from: 1, startedAt: 0 }
+export const backdropDim = { target: 1, current: 1, from: 1, startedAt: 0, dur: DUR.backdropFade as number }
 
 export function setBackdropTarget(target: number) {
   if (target === backdropDim.target) return
   backdropDim.from = backdropDim.current
   backdropDim.target = target
   backdropDim.startedAt = performance.now()
+  backdropDim.dur = DUR.backdropFade
+}
+
+// The page's first drawn frame of the field (D-468), the backdrop's or the curtain's, whichever is first: it rises
+// from nothing to where it should be in DUR.backdropEnter, rather than popping in once the shaders are ready. Once
+// a page; both copies read the same level, so they stay one picture.
+let entered = false
+export function enterBackdrop(now = performance.now()) {
+  if (entered) return
+  entered = true
+  const d = backdropDim
+  d.from = d.current = 0
+  d.startedAt = now
+  d.dur = DUR.backdropEnter
 }
 
 export function stepBackdropDim(now = performance.now()): number {
   const d = backdropDim
-  const p = isReducedMotion() ? 1 : Math.min(1, (now - d.startedAt) / DUR.backdropFade)
+  const p = isReducedMotion() ? 1 : Math.min(1, (now - d.startedAt) / d.dur)
   d.current = lerp(d.from, d.target, easeInOut(p))
   return d.current
 }

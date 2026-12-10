@@ -9,7 +9,7 @@ import { carve, type Carve as KitBackdrop, type CarveOptions } from '@atem-lab/k
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { usePalette, useTheme } from '../state/theme'
 import { fonts } from '../styles/tokens'
-import { backdropDim, backdropSettled, sceneTime, setBackdropTarget, stepBackdropDim } from './sceneClock'
+import { backdropDim, backdropSettled, enterBackdrop, sceneTime, setBackdropTarget, stepBackdropDim } from './sceneClock'
 
 type Extra = Pick<CarveOptions, 'field' | 'transparent'>
 
@@ -27,7 +27,7 @@ export function useKitBackdrop(canvas: RefObject<HTMLCanvasElement | null>, extr
   useEffect(() => {
     const el = canvas.current
     if (!el) return
-    const b = carve(el, { ...first.current, font: fonts.mono, clock: sceneTime, onFrame: (k) => frame.current(k) })
+    const b = carve(el, { ...first.current, font: fonts.mono, clock: sceneTime, onFrame: (k) => (k.webgl && enterBackdrop(), frame.current(k)) })
     handle.current = b
     return () => {
       b.stop()

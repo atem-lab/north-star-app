@@ -115,7 +115,7 @@ function sum(raw, names) {
   }
 }
 
-async function moment({ launch, url, path, user, slow, names }) {
+async function moment({ launch, url, path, user, slow, names, still: noField }) {
   const browser = await launch()
   try {
     const page = await browser.newPage()
@@ -130,6 +130,8 @@ async function moment({ launch, url, path, user, slow, names }) {
         new PerformanceObserver((l) => window.__long.push(...l.getEntries().map((e) => ({ at: Math.round(e.startTime), ms: Math.round(e.duration) })))).observe({ type: 'longtask', buffered: true })
       } catch {}
     })
+    // No graphics card (CI's runner): the app opens with the background off, as Settings → display can (D-468).
+    if (noField) await page.evaluateOnNewDocument(() => localStorage.setItem('north-star.background', 'off'))
     if (user) {
       await page.goto(`${url}/`, { waitUntil: 'load', timeout: READY_MS })
       await page.evaluate(async (u) => (await window.__flowLoad(), window.__flow.signIn(u)), user)
@@ -167,8 +169,19 @@ try {
   const user = `Loads${Date.now().toString(36)}`
   const maker = await launch()
   let made
+  let software = false
   try {
     const page = await maker.newPage()
+    // Whether this browser draws WebGL in software (no graphics card: CI's runner). There a backdrop's shaders take
+    // tens of seconds to compile and the page never shows in time, which no person sees (Chrome gives a machine without
+    // one no WebGL), so the moments are measured with the background off (D-468).
+    software = await page.evaluate(() => {
+      const gl = document.createElement('canvas').getContext('webgl')
+      if (!gl) return false
+      const info = gl.getExtension('WEBGL_debug_renderer_info')
+      return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))
+    })
+    if (software) console.log(`${WHO}: WebGL is drawn in software here: measured with the background off`)
     await page.goto(`${server.url}/`, { waitUntil: 'load', timeout: READY_MS })
     await waitIn(page, () => !!window.__flowLoad, 'the build never set window.__flowLoad (VITE_LOADS, VITE_USE_EMULATORS?)')
     made = await page.evaluate(
@@ -199,10 +212,10 @@ try {
     process.stdout.write(`${WHO}: ${m.name} `)
     // A first opening that isn't counted: it is the only one that writes the person into the workspace (their name in
     // the people list, when they were last here), so its counts are not those of every opening after.
-    if (m.user) await moment({ launch, url: server.url, path: m.path, user: m.user, names })
+    if (m.user) await moment({ launch, url: server.url, path: m.path, user: m.user, names, still: software })
     const runs = []
-    for (let i = 0; i < RUNS; i++) (runs.push(await moment({ launch, url: server.url, path: m.path, user: m.user, names })), process.stdout.write('.'))
-    const slow = await moment({ launch, url: server.url, path: m.path, user: m.user, names, slow: true })
+    for (let i = 0; i < RUNS; i++) (runs.push(await moment({ launch, url: server.url, path: m.path, user: m.user, names, still: software })), process.stdout.write('.'))
+    const slow = await moment({ launch, url: server.url, path: m.path, user: m.user, names, still: software, slow: true })
     process.stdout.write('.\n')
     report.push({ name: m.name, runs, slow })
   }
