@@ -59,7 +59,7 @@ The user found round 6's glow "a thick band" and chose the fine one. All of it i
 - `src/ui/primitives/Soft.tsx`: what isn't there yet, in its place. `Soft` is lines of text on their way (black and
   white, a slow light through them, the room held); `SoftValue` one value on its way inside a line of words;
   `SoftBox` a thing that isn't text (a matrix's cell, a control), as big as its class makes it.
-- **Loading as one set (D-466, picked from docs/specs/loading-set-preview/):**
+- **Loading as one set (D-466, picked from a preview page, deleted after):**
   - *The workspace's fill* (its matrix cells, evidence, competitors' features, D-458's second tier): from the first
     frame, what it will fill stands soft (`useWhole()`, src/state/whole.ts): an empty matrix cell a `SoftBox`, a card's
     evidence a `SoftValue` beside its status, a competitor's feature strip a `SoftValue`, and nothing counted before it
