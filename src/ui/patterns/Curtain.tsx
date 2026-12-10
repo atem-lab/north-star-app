@@ -2,6 +2,9 @@
 // the flowing backdrop (same clock, same dim), so you only see the background, plus a small
 // status in the bottom-right corner. When ready, the copy dissolves cell by cell in random order
 // and the page "rebuilds" out of the background without it ever restarting.
+// The copy is a canvas and a GPU context of its own, beside the backdrop's: it lies over the page while the backdrop lies
+// under it, and a WebGL context draws into one canvas only (the kit's carve takes the canvas's own). It lives only
+// while the curtain is up, and both read one clock and one dim (sceneClock.ts), so the two are one picture.
 import type { Carve as KitBackdrop, MaskMode } from '@atem-lab/kit/carve.js'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
