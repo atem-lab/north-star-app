@@ -7,10 +7,9 @@
 // No Suspense: React holds a Suspense's fallback for about 300 ms even when the code comes at once.
 import type { ReactNode } from 'react'
 import type { Part } from '../../state/part'
-import { useHoldCurtain } from '../../state/curtain'
+import { useHoldCurtain, usePartHeld } from '../../state/curtain'
 import { NOT_FETCHED } from '../../state/reload'
 import { useArrived } from '../foundation/arrived'
-import { usePart } from '../foundation/usePart'
 import enter from '../foundation/Enter.module.css'
 import { Loading } from '../primitives/Loading'
 import { Soft } from '../primitives/Soft'
@@ -54,13 +53,11 @@ export function PartFailed({ again }: { again?: () => void }) {
 }
 
 export function PartView<M>({ of, className, shape, children }: { of: Part<M>; className?: string; shape?: ReactNode; children: (part: M) => ReactNode }) {
-  const { here, failed, again } = usePart(of)
+  // The curtain's hold and a throw to the boundary are usePartHeld's, as for the app's pages.
+  const { here, failed, again } = usePartHeld(of)
   const arrived = useArrived(!here && !failed)
-  if (failed) {
-    if (of.shows.fails === 'throws') throw failed
-    return of.shows.fails === 'says' ? <PartFailed again={again} /> : null
-  }
-  if (!here) return <PartWait of={of as Part<unknown>} shape={shape} />
+  if (failed) return of.shows.fails === 'says' ? <PartFailed again={again} /> : null
+  if (!here) return of.shows.waits.as === 'curtain' ? null : <PartWait of={of as Part<unknown>} shape={shape} />
   if (!className) return <>{children(here)}</>
   return <div className={arrived ? `${className} ${enter.focus}` : className}>{children(here)}</div>
 }

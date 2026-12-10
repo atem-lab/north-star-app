@@ -4,7 +4,7 @@ import { MotionConfig } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { useAuth } from '../data/auth'
-import { useCurtain, useHoldCurtain, useHoldPage, useRevealed } from '../state/curtain'
+import { useCurtain, useHoldCurtain, usePartHeld, useRevealed } from '../state/curtain'
 import { useBackdropPieces } from '../state/backdrop'
 import { useDisplay } from '../state/display'
 import { useMotion } from '../state/motion'
@@ -17,7 +17,6 @@ import { Landing } from '../views/landing/Landing'
 import { BACKOFFICE, WORKSPACES } from './paths'
 import { fetchWorkspaceAhead, rememberSignedIn } from './chunks'
 import { backofficePage, workspacePage, workspacesPage } from './app.parts'
-import { usePart } from '../ui/foundation/usePart'
 import type { Part } from '../state/part'
 import { Crash } from './Crash'
 import type { WorkspaceLayout } from '../views/workspace/canvas/WorkspaceLayout'
@@ -159,12 +158,10 @@ function useShownPage(page: RefObject<HTMLElement | null>) {
 }
 
 // A page whose code is a part (app.parts.ts): the curtain holds with the part's own line while it comes, and a fetch
-// that failed goes to `Crash`. PartView does the same for any part; this is its page-only half, so the first load
-// does not carry the kit's other waits.
+// that failed goes to `Crash` (`fails: 'throws'`), by the same hook as PartView; without PartView's other waits, which
+// the first load doesn't carry.
 function PagePart<M>({ of, children }: { of: Part<M>; children: (page: M) => ReactNode }) {
-  const { here, failed } = usePart(of)
-  useHoldPage(of, !here && !failed)
-  if (failed) throw failed
+  const { here } = usePartHeld(of)
   return here ? <>{children(here)}</> : null
 }
 

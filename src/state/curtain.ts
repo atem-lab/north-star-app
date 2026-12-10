@@ -2,7 +2,8 @@
 import { useLayoutEffect } from 'react'
 import { create } from 'zustand'
 import { loadBegan, loadMark } from './loads'
-import type { Waits } from './part'
+import type { Part, Waits } from './part'
+import { usePart } from '../ui/foundation/usePart'
 
 type CurtainState = {
   // key → human-readable status line, e.g. { workspaces: 'loading workspaces' }
@@ -70,6 +71,16 @@ export function useHoldPage(page: { name: string; shows: { waits: Waits } }, hol
 
 export function useRevealed() {
   return useCurtain((s) => s.revealed)
+}
+
+// A part as both PartView and the app's pages hold it (B4 of the refactor): while it comes, a part that waits behind
+// the curtain holds it (its key and line); a failed one that `throws` goes to the page's error boundary. Everything
+// else is the caller's. Here beside the hold, so the app's first load and PartView share it without a file between.
+export function usePartHeld<M>(of: Part<M>): ReturnType<typeof usePart<M>> {
+  const got = usePart(of)
+  useHoldPage(of, of.shows.waits.as === 'curtain' && !got.here && !got.failed)
+  if (got.failed && of.shows.fails === 'throws') throw got.failed
+  return got
 }
 
 // Dev-only handle for inspecting state from the console or automation.
