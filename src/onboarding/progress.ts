@@ -16,7 +16,7 @@ import {
   type RemoteSeen,
   type SeenWriter,
 } from '../data/onboarding'
-import { sandboxOn } from './devSandbox'
+import { sandboxOn } from '../state/devSandbox'
 import {
   cleanArmed,
   freshState,
@@ -279,5 +279,5 @@ export const useProgress = create<Progress>((set, get) => {
   }
 })
 
-// Dev only: this tab in test mode (devSandbox.ts, `?onboarding=reset`) keeps its seen-state in sessionStorage alone.
+// Dev only: this tab in test mode (state/devSandbox.ts, `?onboarding=reset`) keeps its seen-state in sessionStorage alone.
 const sandbox = () => import.meta.env.DEV && sandboxOn()

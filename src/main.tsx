@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { App } from './app/App'
 import './styles/global.css'
 import './state/theme'
-import { takeSandboxParam } from './onboarding/devSandbox'
+import { takeSandboxParam } from './state/devSandbox'
 import { flowHooks } from './app/app.parts'
 import { holdRest } from './state/whole'
 

@@ -1,10 +1,10 @@
 // Dev only: a tab that sees the onboarding as a new person (`?onboarding=reset`), on a test copy of the seen-state in
 // this tab's sessionStorage; the real one (localStorage, Firestore) is never read or written meanwhile (progress.ts).
 // Wiping the real one instead doesn't hold: any other tab of the person, the live site's too, writes its copy back.
-// No imports but state/local.ts (itself none), so main.tsx reads the address before the router or any redirect can
-// drop it. Production: sandboxOn()
-// is false and nothing reads the address.
-import { keepSession, readSession } from '../state/local'
+// No imports but local.ts (itself none), so main.tsx reads the address before the router or any redirect can drop it;
+// here in state/ rather than onboarding/, so the first load never reaches the onboarding's folder (check:bundle).
+// Production: sandboxOn() is false and nothing reads the address.
+import { keepSession, readSession } from './local'
 
 export const SANDBOX_KEY = 'north-star:dev-onboarding-sandbox'
 

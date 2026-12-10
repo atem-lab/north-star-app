@@ -9,7 +9,7 @@ import { watchDoc } from './reads'
 import { firebase } from './firebase'
 import { db } from './store'
 import { cleanSeenState, mergeSeenState, type SeenState } from '../onboarding/seenMerge'
-import { SANDBOX_KEY } from '../onboarding/devSandbox'
+import { SANDBOX_KEY } from '../state/devSandbox'
 import { keepLocal, keepSession, readLocal, readSession } from '../state/local'
 
 const localKey = (uid: string) => `north-star:onboarding:${uid}`
@@ -36,7 +36,7 @@ export function writeLocalSeen(uid: string, s: SeenState): SeenState {
   return out
 }
 
-// Dev only: the test copy of the seen-state while src/onboarding/devSandbox.ts has this tab in test mode.
+// Dev only: the test copy of the seen-state while src/state/devSandbox.ts has this tab in test mode.
 export function readSandboxSeen(): SeenState | null {
   const raw = readSession(SANDBOX_KEY)
   try {
