@@ -61,8 +61,8 @@ function init(): Services {
   return { app, auth }
 }
 
-// Cloud Functions (the workspace key, D-079) and Storage (documents' files, D-232) wait for Blaze: each loads the first
-// time something asks for it, so neither is in the app's code until then.
+// Cloud Functions (the workspace key, D-079) and Storage (documents' files, D-232) are parts of their own (D-451): each
+// loads the first time something asks for it, so neither is in the first load nor in a page that never calls them.
 let functions: Promise<Functions> | null = null
 let storage: Promise<FirebaseStorage> | null = null
 
