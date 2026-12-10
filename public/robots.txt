@@ -1,0 +1,4 @@
+# North Star is an app behind sign-in: search engines list its product page, https://atem-lab.com/north-star/, instead
+# (D-448; index.html and 404.html say noindex too).
+User-agent: *
+Disallow: /
