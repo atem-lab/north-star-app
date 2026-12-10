@@ -626,7 +626,8 @@ function ModelSwitch() {
     const keys = { hasKey, hasClaudeKey, models, claudeModels }
     return pickerRows(pickable(keys), model || saved || undefined, suggested(keys))
   }, [models, claudeModels, hasKey, hasClaudeKey, model, saved])
-  if (stubOn()) return <span className={styles.model} title="Dev only: ?agentStub=1 plays scripted answers on the real tools, no key">dev stub</span>
+  // `import.meta.env.DEV &&` here, so the build drops the badge (stubOn is false there, but a call isn't folded away).
+  if (import.meta.env.DEV && stubOn()) return <span className={styles.model} title="Dev only: ?agentStub=1 plays scripted answers on the real tools, no key">dev stub</span>
   const current = chatModel()
   return (
     <Select

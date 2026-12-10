@@ -105,7 +105,7 @@ export const useProgress = create<Progress>((set, get) => {
   const keep = (next: SeenState) => {
     const uid = get().uid
     if (!uid) return
-    if (sandbox()) {
+    if (import.meta.env.DEV && sandboxOn()) {
       writeSandboxSeen(next)
       set(view(next))
       return
@@ -188,7 +188,7 @@ export const useProgress = create<Progress>((set, get) => {
       const mine = ++session
       remoteReady = false
       provisional = false
-      if (sandbox()) {
+      if (import.meta.env.DEV && sandboxOn()) {
         // Dev's test copy: loaded at once, nothing watched or written but this tab's sessionStorage.
         const test = readSandboxSeen()
         set({ ...empty, ...view(test), uid, hadDoc: Boolean(test), loaded: true })
@@ -279,5 +279,5 @@ export const useProgress = create<Progress>((set, get) => {
   }
 })
 
-// Dev only: this tab in test mode (state/devSandbox.ts, `?onboarding=reset`) keeps its seen-state in sessionStorage alone.
-const sandbox = () => import.meta.env.DEV && sandboxOn()
+// Dev only: a tab in test mode (state/devSandbox.ts, `?onboarding=reset`) keeps its seen-state in sessionStorage alone.
+// `import.meta.env.DEV &&` is written at each place, not in a helper, so the build drops the test copy's code.
