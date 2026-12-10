@@ -65,6 +65,40 @@ describe('moving what an older version kept', () => {
     expect(sessionStorage.getItem('north-star:dev-release')).toBeNull()
   })
 
+  it('every name an older version used moves to its key', () => {
+    const old: Record<string, string> = {
+      'north-star:split': KEY.split,
+      'north-star:snap': KEY.snap,
+      'north-star:guides': KEY.guides,
+      'north-star:settings-at': KEY.settingsAt,
+      'northstar.panel.width': KEY.panelWidth,
+      'northstar.docs.view': KEY.docsView,
+      'northstar.pdf.dark': KEY.pdfDark,
+      'northstar.changeLog.off': KEY.changeLogOff,
+      'northstar.agent.openaiKey': KEY.agentOpenaiKey,
+      'northstar.agent.anthropicKey': KEY.agentAnthropicKey,
+      'northstar.agent.claudeModels': KEY.agentClaudeModels,
+      'northstar.agent.model': KEY.agentModel,
+      'northstar.agent.effort': KEY.agentEffort,
+      'northstar.agent.models': KEY.agentModels,
+      'northstar.agent.pay': KEY.agentPay,
+      'northstar.agent.width': KEY.agentWidth,
+      'northstar.agent.server': KEY.agentServer,
+      'northstar.agentUsage.v1': KEY.agentUsage,
+      'northstar.agentStub': KEY.agentStub,
+      'north-star:onboarding:u1': KEY.onboarding('u1'),
+      'north-star:kanban-soon:d1': KEY.kanbanSoon('d1'),
+      'north-star:kanban-order:d1': KEY.kanbanOrder('d1'),
+      'north-star:kanban-folds:p1': KEY.kanbanFolds('p1'),
+    }
+    for (const k of Object.keys(old)) localStorage.setItem(k, k)
+    sessionStorage.setItem('north-star:dev-onboarding-sandbox', 'x')
+    moveOldKeys()
+    for (const [k, now] of Object.entries(old)) expect(localStorage.getItem(now), k).toBe(k)
+    expect(localStorage.length).toBe(Object.keys(old).length)
+    expect(sessionStorage.getItem(SESSION_KEY.devSandbox)).toBe('x')
+  })
+
   it('a value already under the new name wins; the old one goes', () => {
     localStorage.setItem(KEY.agentModel, 'new')
     localStorage.setItem('northstar.agent.model', 'old')

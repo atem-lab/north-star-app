@@ -50,40 +50,18 @@ export const SESSION_KEY = {
   devRelease: 'north-star.dev-release',
 } as const
 
-// The names an older version kept them under, each with its new one; a family by its old prefix.
-const OLD: Record<string, string> = {
-  'north-star:split': KEY.split,
-  'north-star:snap': KEY.snap,
-  'north-star:guides': KEY.guides,
-  'north-star:settings-at': KEY.settingsAt,
-  'northstar.panel.width': KEY.panelWidth,
-  'northstar.docs.view': KEY.docsView,
-  'northstar.pdf.dark': KEY.pdfDark,
-  'northstar.changeLog.off': KEY.changeLogOff,
-  'northstar.agent.openaiKey': KEY.agentOpenaiKey,
-  'northstar.agent.anthropicKey': KEY.agentAnthropicKey,
-  'northstar.agent.claudeModels': KEY.agentClaudeModels,
-  'northstar.agent.model': KEY.agentModel,
-  'northstar.agent.effort': KEY.agentEffort,
-  'northstar.agent.models': KEY.agentModels,
-  'northstar.agent.pay': KEY.agentPay,
-  'northstar.agent.width': KEY.agentWidth,
-  'northstar.agent.server': KEY.agentServer,
-  'northstar.agentUsage.v1': KEY.agentUsage,
-  'northstar.agentStub': KEY.agentStub,
-  'north-star:dev-onboarding-sandbox': SESSION_KEY.devSandbox,
-  'north-star:dev-release': SESSION_KEY.devRelease,
-}
-const OLD_FAMILIES: [string, (id: string) => string][] = [
-  ['north-star:onboarding:', KEY.onboarding],
-  ['north-star:kanban-soon:', KEY.kanbanSoon],
-  ['north-star:kanban-order:', KEY.kanbanOrder],
-  ['north-star:kanban-folds:', KEY.kanbanFolds],
-]
+// The name an older version kept a key under, as now: `north-star:a:b` was `north-star.a.b`, `northstar.aB.c` was
+// `north-star.a-b.c` (but for two, renamed outright). Only a name that is one of today's keys moves: anything else
+// (the old filters, deleted where they were kept) is left alone.
+const RENAMED: Record<string, string> = { agentUsage: 'agent.usage', agentStub: 'agent.stub' }
+const STATIC = new Set<string>([...Object.values(KEY), ...Object.values(SESSION_KEY)].filter((k) => typeof k === 'string'))
+const FAMILIES = [KEY.onboarding, KEY.kanbanSoon, KEY.kanbanOrder, KEY.kanbanFolds].map((f) => f(''))
 const newName = (old: string): string | null => {
-  if (old in OLD) return OLD[old]
-  for (const [prefix, key] of OLD_FAMILIES) if (old.startsWith(prefix)) return key(old.slice(prefix.length))
-  return null
+  let now: string
+  if (old.startsWith('north-star:')) now = `north-star.${old.slice(11).replaceAll(':', '.')}`
+  else if (old.startsWith('northstar.')) now = `north-star.${old.slice(10).replace(/^[a-zA-Z]+/, (w) => RENAMED[w] ?? w).replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`
+  else return null
+  return STATIC.has(now) || FAMILIES.some((f) => now.startsWith(f) && now.length > f.length) ? now : null
 }
 
 // What an older version kept, moved once to its new name (boot's first step, app/boot.ts), so nobody loses a setting or a
