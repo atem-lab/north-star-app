@@ -309,7 +309,8 @@ for already hand their failure to whoever asked. The ones that vanished were the
 mark of when you were last here, the workspace's picture, the change log, your name in the people list, the agent's
 run on the server, and the listeners that had been named `quiet`. Each is handed to `noted(what)` now
 (state/loads.ts): said once per place in the console, in the app people use too, with the server's own reason and
-never what was being written. Nothing covers the screen for them; a rule that refuses one is no longer invisible.
+never what was being written; in the measure a line of its own kind (`noted`, never counted as a write), which
+`npm run measure:loads` prints as "failed, nobody waiting". Nothing covers the screen for them; a rule that refuses one is no longer invisible.
 check:kit's `silentFail` refuses `.catch(() => {})` in the data layer; at 0. Signing out no longer waits on
 presence: if taking it away fails, or its code can't be fetched, signing out still happens (the server takes the
 presence away when the tab goes).

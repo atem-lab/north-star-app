@@ -97,9 +97,10 @@ function sum(raw, names) {
     reads: raw.loads.filter((l) => l.kind === 'read').length,
     calls: raw.loads.filter((l) => l.kind === 'call').length,
     // The places written to, not how often: a cursor is written for as long as the page is open.
-    // (A failure noted, state/loads.ts `noted`, is a line of its own and not a place written to.)
-    writes: raw.loads.filter((l) => l.kind === 'write' && !l.failed).length,
-    wrote: raw.loads.filter((l) => l.kind === 'write').map((l) => (l.failed ? `${name(l.name)}: failed` : `${name(l.name)} ×${l.n}`)),
+    writes: raw.loads.filter((l) => l.kind === 'write').length,
+    wrote: raw.loads.filter((l) => l.kind === 'write').map((l) => `${name(l.name)} ×${l.n}`),
+    // Failures nobody waited for (state/loads.ts `noted`): a write's, a listener's, a read's or a call's.
+    noted: [...new Set(raw.loads.filter((l) => l.kind === 'noted').map((l) => name(l.name)))],
     fromCache: sources.filter((s) => s.cache).length,
     failed: sources.filter((s) => s.failed).length,
     ready: Math.round(letGo),
@@ -247,6 +248,7 @@ const rows = report.map(({ name, runs, slow }) => {
     said: [...new Set([...runs, slow].flatMap((r) => r.said))],
     list: cold[0].list,
     wrote: cold[0].wrote,
+    noted: cold[0].noted,
     files: cold[0].files,
   }
 })
@@ -266,6 +268,7 @@ for (const r of rows) {
   for (const [k, v] of Object.entries(r.spread)) console.log(`  ${k} differed between runs: ${v.join(', ')}`)
   if (r.failed) console.log(`  ${r.failed} listeners failed`)
   for (const e of r.said) console.log(`  an error on the page: ${e}`)
+  for (const w of r.noted) console.log(`  failed, nobody waiting: ${w}`)
   if (flag('--list')) for (const [f, k, early] of r.files) console.log(`  ${pad(k, 7)} KB ${early ? '      ' : 'after '}${f}`)
   if (flag('--list')) for (const w of r.wrote) console.log(`  wrote ${w}`)
   if (flag('--list')) for (const l of r.list) console.log(`  ${pad(l.at, 6)} +${pad(l.ms, 5)} ms ${pad(l.docs ?? (l.failed ? 'failed' : ''), 6)} ${l.cache ? 'cache ' : '      '}${l.name}`)

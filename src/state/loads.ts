@@ -10,8 +10,9 @@
 //   however often it is written to (a cursor is written ten times a second), never what was written
 // - a `hold`: something holding the loading curtain, from when it took hold to when it let go
 // - a `mark`: a moment (`revealed`: the curtain let the page show)
+// - a `noted` failure: one nobody waited for (`noted`, below), a write's, a listener's, a read's or a call's
 // Read from `window.__loads` (the measure, or the console); times are milliseconds since the page began.
-export type Load = { kind: 'part' | 'source' | 'read' | 'call' | 'write' | 'hold' | 'mark'; name: string; at: number; ms?: number; docs?: number; cache?: boolean; failed?: boolean; n?: number }
+export type Load = { kind: 'part' | 'source' | 'read' | 'call' | 'write' | 'hold' | 'mark' | 'noted'; name: string; at: number; ms?: number; docs?: number; cache?: boolean; failed?: boolean; n?: number }
 
 const ON = import.meta.env.DEV || import.meta.env.VITE_LOADS === '1'
 const list: Load[] = []
@@ -50,7 +51,7 @@ export function loadCounted(kind: 'write', name: string) {
 const said = new Set<string>()
 export function noted(what: string): (e?: unknown) => void {
   return (e) => {
-    if (ON) list.push({ kind: 'write', name: what, at: Math.round(performance.now()), failed: true })
+    if (ON) list.push({ kind: 'noted', name: what, at: Math.round(performance.now()), failed: true })
     if (said.has(what)) return
     said.add(what)
     console.warn(`north star: ${what} failed${e instanceof Error && e.message ? `: ${e.message}` : ''}`)
