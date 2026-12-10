@@ -4,7 +4,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../styles/global.css'
-import '../state/theme'
+import { startPrefs } from '../state/startPrefs'
 import { setReadOnly } from '../data/history'
 import { useCurtain } from '../state/curtain'
 import { watchDemoCss } from '../demo/demoCss'
@@ -13,6 +13,7 @@ import { ENTRIES, stateSlug } from './registry'
 
 if (!import.meta.env.DEV) throw new Error('the gallery is dev only (D-324)')
 
+startPrefs()
 watchDemoCss()
 setReadOnly('the gallery writes nothing', 'gallery')
 // No curtain: entrances play at once, as in the demo.

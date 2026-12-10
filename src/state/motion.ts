@@ -1,5 +1,6 @@
 // Motion preference: full motion (default, D-063), reduced, or follow the OS.
-// Saved per browser. Everything that animates reads `reduced` from here, never the media query directly.
+// Saved per browser. Everything that animates reads `reduced` from here, never the media query directly. Nothing happens
+// when imported: `startMotion()` (boot, src/app/boot.ts) sets `data-motion` and follows the OS.
 import { create } from 'zustand'
 import { keepLocal, readLocal } from './local'
 import { PREF, PREF_DEFAULT, REDUCE_QUERY, reducedOf } from './prefs'
@@ -7,7 +8,6 @@ import { PREF, PREF_DEFAULT, REDUCE_QUERY, reducedOf } from './prefs'
 export type MotionPref = 'system' | 'full' | 'reduced'
 
 const KEY = PREF.motion
-const media = window.matchMedia(REDUCE_QUERY)
 
 function load(): MotionPref {
   const v = readLocal(KEY)
@@ -27,23 +27,30 @@ type MotionState = {
 
 const initial = load()
 
+// What the OS says is asked when boot starts motion, never when imported: until then, as if it says nothing.
 export const useMotion = create<MotionState>((set, get) => ({
   pref: initial,
-  systemReduced: media.matches,
-  reduced: resolve(initial, media.matches),
+  systemReduced: false,
+  reduced: resolve(initial, false),
   setPref: (pref) => {
     keepLocal(KEY, pref)
     set({ pref, reduced: resolve(pref, get().systemReduced) })
   },
 }))
 
-media.addEventListener('change', () =>
-  useMotion.setState((s) => ({ systemReduced: media.matches, reduced: resolve(s.pref, media.matches) })),
-)
-
 export const isReducedMotion = () => useMotion.getState().reduced
 
 // CSS hook: html[data-motion='reduced'] switches off CSS transitions (global.css).
 const reflect = (reduced: boolean) => (document.documentElement.dataset.motion = reduced ? 'reduced' : 'full')
-reflect(useMotion.getState().reduced)
-useMotion.subscribe((s) => reflect(s.reduced))
+
+let started = false
+export function startMotion() {
+  if (started) return
+  started = true
+  const media = typeof matchMedia === 'function' ? matchMedia(REDUCE_QUERY) : null
+  const os = () => useMotion.setState((s) => ({ systemReduced: !!media?.matches, reduced: resolve(s.pref, !!media?.matches) }))
+  os()
+  media?.addEventListener('change', os)
+  reflect(useMotion.getState().reduced)
+  useMotion.subscribe((s) => reflect(s.reduced))
+}

@@ -6,7 +6,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../styles/global.css'
-import '../state/theme'
+import { startPrefs } from '../state/startPrefs'
 import { setReadOnly } from '../data/history'
 import { useCurtain } from '../state/curtain'
 import { useMotion } from '../state/motion'
@@ -26,6 +26,7 @@ import { useRightColumn } from '../ui/foundation/rightColumn'
 // Anything that slips through to a write is refused (the toast that would say so isn't mounted here).
 // `:hover` and `:focus-visible` for the made-up input (demoCss.ts): the build rewrote its CSS already; the dev server
 // serves the app's own, so it's rewritten here as it arrives.
+startPrefs()
 if (import.meta.env.DEV) watchDemoCss()
 
 setReadOnly('the demo writes nothing', 'demo')

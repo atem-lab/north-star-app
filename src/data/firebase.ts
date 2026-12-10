@@ -51,8 +51,14 @@ export function functionUrl(name: string): string | null {
 // data. demo.html sets the flag before any module loads, so nothing there ever reaches Firebase.
 export const isDemo = typeof window !== 'undefined' && (window as { __northStarDemo?: boolean }).__northStarDemo === true
 
-// Null until the VITE_FIREBASE_* vars are set, so the UI can still render (e.g. local design work); always in the demo.
-export const firebase: Services | null = isConfigured && !isDemo ? init() : null
+// Null until boot starts it (`startFirebase`, src/app/boot.ts), and without the VITE_FIREBASE_* vars, so the UI can
+// still render (e.g. local design work); always in the demo realm and the gallery, which never start it.
+export let firebase: Services | null = null
+
+export function startFirebase() {
+  if (firebase || !isConfigured || isDemo) return
+  firebase = init()
+}
 
 function init(): Services {
   const app = initializeApp(config)

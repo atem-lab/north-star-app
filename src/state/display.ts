@@ -2,7 +2,7 @@
 // signed-in pages (the landing always keeps it) and stops its canvas, which saves most of the app's GPU work. How
 // bright it is follows the page and the canvas's pieces, not a setting (D-385). `size` is the interface's size, 75–150 %
 // (D-417, replacing D-348's hud size): every size token on the screen is multiplied by it, through `--ui-page` on <html>
-// (tokens.css; index.html sets it before the first paint).
+// (tokens.css; index.html sets it before the first paint). Nothing happens when imported: `startDisplay()` (boot) applies it.
 import { create } from 'zustand'
 import { forgetTokens } from '../styles/cssToken'
 import { UI_SIZE } from '../ui/foundation/feel'
@@ -41,7 +41,6 @@ type DisplayState = {
 }
 
 const initialSize = readSize()
-applySize(initialSize)
 
 export const useDisplay = create<DisplayState>((set) => ({
   background: readLocal(KEY) === 'off' ? 'off' : PREF_DEFAULT.background,
@@ -57,3 +56,7 @@ export const useDisplay = create<DisplayState>((set) => ({
     set({ size })
   },
 }))
+
+export function startDisplay() {
+  applySize(useDisplay.getState().size)
+}

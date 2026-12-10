@@ -1,11 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './app/App'
+import { boot } from './app/boot'
 import './styles/global.css'
-import './state/theme'
 import { takeSandboxParam } from './state/devSandbox'
 import { flowHooks } from './app/app.parts'
 import { holdRest } from './state/whole'
+
+boot()
 
 // Dev only: `?onboarding=reset` / `=real`, read before the router can drop it (devSandbox.ts).
 if (import.meta.env.DEV) takeSandboxParam()

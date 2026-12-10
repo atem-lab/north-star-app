@@ -1,5 +1,6 @@
 // Colour theme (D-069): dark by default, light on request, or following the system. Saved per browser.
-// Sets `data-theme` on <html> (tokens.css switches on it) and gives WebGL code the matching palette.
+// Sets `data-theme` on <html> (tokens.css switches on it) and gives WebGL code the matching palette. Nothing happens when
+// imported: `startTheme()` (boot, src/app/boot.ts) applies it and follows the OS.
 import { create } from 'zustand'
 import { accents, palettes, type Palette, type Theme } from '../styles/tokens'
 import { keepLocal, readLocal } from './local'
@@ -8,14 +9,15 @@ import { LIGHT_QUERY, PREF, PREF_DEFAULT, themeOf } from './prefs'
 export type ThemePref = Theme | 'system'
 
 const KEY = PREF.theme
-const query = typeof window !== 'undefined' ? window.matchMedia(LIGHT_QUERY) : null
+// Asked only once the store is read, never when imported.
+const systemLight = () => typeof matchMedia === 'function' && matchMedia(LIGHT_QUERY).matches
 
 function load(): ThemePref {
   const v = readLocal(KEY)
   return v === 'light' || v === 'system' ? v : PREF_DEFAULT.theme
 }
 
-const resolve = (pref: ThemePref): Theme => themeOf(pref, query?.matches ?? false)
+const resolve = (pref: ThemePref): Theme => themeOf(pref, pref === 'system' && systemLight())
 
 function apply(theme: Theme) {
   const root = document.documentElement
@@ -41,15 +43,23 @@ export const useTheme = create<ThemeState>((set) => ({
   },
 }))
 
-apply(useTheme.getState().theme)
-useTheme.subscribe((s, prev) => {
-  if (s.theme !== prev.theme) apply(s.theme)
-})
-query?.addEventListener('change', () => {
-  const { pref, theme } = useTheme.getState()
-  const next = resolve(pref)
-  if (next !== theme) useTheme.setState({ theme: next })
-})
+let started = false
+export function startTheme() {
+  if (started) return
+  started = true
+  // `system` is read anew now, the browser here at last.
+  useTheme.setState({ theme: resolve(useTheme.getState().pref) })
+  apply(useTheme.getState().theme)
+  useTheme.subscribe((s, prev) => {
+    if (s.theme !== prev.theme) apply(s.theme)
+  })
+  if (typeof matchMedia !== 'function') return
+  matchMedia(LIGHT_QUERY).addEventListener('change', () => {
+    const { pref, theme } = useTheme.getState()
+    const next = resolve(pref)
+    if (next !== theme) useTheme.setState({ theme: next })
+  })
+}
 
 // WebGL's colours in the theme shown (D-321); the DOM's come from tokens.css.
 export function usePalette(): Palette {

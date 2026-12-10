@@ -15,7 +15,7 @@ import { Curtain } from '../ui/patterns/Curtain'
 import { runCells } from '../ui/primitives/Appear'
 import { Landing } from '../views/landing/Landing'
 import { BACKOFFICE, WORKSPACES } from './paths'
-import { fetchSignedInAhead, fetchWorkspaceAhead, rememberSignedIn } from './chunks'
+import { fetchWorkspaceAhead, rememberSignedIn } from './chunks'
 import { backofficePage, workspacePage, workspacesPage } from './app.parts'
 import { usePart } from '../ui/foundation/usePart'
 import type { Part } from '../state/part'
@@ -23,10 +23,9 @@ import { Crash } from './Crash'
 import type { WorkspaceLayout } from '../views/workspace/canvas/WorkspaceLayout'
 
 // The first load is the landing's (D-451, docs/specs/loading.md): a signed-in page's code comes when someone is signed
-// in, asked for at once when they were last time.
+// in, asked for at once when they were last time (boot.ts).
 // Each page is a part (app.parts.ts); while its code comes the curtain holds, the field flowing, as for any loading
 // (D-025), and a fetch that failed goes to `Crash`.
-fetchSignedInAhead()
 
 export function App() {
   const reduced = useMotion((s) => s.reduced)
