@@ -65,6 +65,9 @@ Functions in `functions/` for the assistant's shared workspace key (D-079).
 - `npm run situations`: the app on Firebase in memory (http://localhost:5290, D-472, docs/specs/situations.md §4),
   seeded and failed by the address: `?person=owner|editor|viewer|new|invited|asking|lab-admin|signed-out`,
   `?data=pazar|none`, `?fault=<door>:<name part>:<how>` (e.g. `/workspaces/pazar?focus=p-lunch&person=viewer`)
+- `npm run check:situations`: every `*.situation.ts` (src/situations/situation.ts) opened on that stage in headless
+  Chrome, its steps and what every situation holds (docs/specs/situations.md §5); a full run writes what they cover to
+  tests/situations/covered.json (CI's own job, ~1 min); `-- <name part>` runs some, `SITUATIONS_DEBUG=1` prints each step
 - `npm run situations:inventory`: what the app has (paths, parts, data, calls, fetches, actions, places that say a
   failure, a wait or an empty, and the generated route × person × setting × device) and which situations cover it
   (D-472, docs/specs/situations.md §8); `-- --check` (CI) refuses a new one with no situation, the baseline

@@ -34,15 +34,16 @@ export async function headless(who) {
 }
 
 // Vite on a free port; `stop` ends it (the whole group: npx and the vite under it). `args`: before the port (`preview
-// --outDir <dir>` serves a build); `ready`: what it prints once it answers.
-async function vite(args, ready, env = {}) {
+// --outDir <dir>` serves a build); `ready`: what it prints once it answers; `quiet`: its own errors not passed on (the
+// page's console, which it repeats, is read from the page).
+async function vite(args, ready, env = {}, quiet = false) {
   const port = await new Promise((ok) => {
     const s = createServer().listen(0, () => {
       const { port } = s.address()
       s.close(() => ok(port))
     })
   })
-  const server = spawn('npx', ['vite', ...args, '--port', String(port), '--strictPort'], { cwd: root, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'inherit'], detached: true })
+  const server = spawn('npx', ['vite', ...args, '--port', String(port), '--strictPort'], { cwd: root, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', quiet ? 'ignore' : 'inherit'], detached: true })
   await new Promise((ok, no) => {
     server.stdout.on('data', (d) => String(d).includes(ready) && ok())
     server.on('exit', (c) => no(new Error(`vite stopped (${c})`)))
@@ -52,6 +53,8 @@ async function vite(args, ready, env = {}) {
 
 // A dev server. `env`: more for vite (check:flows' writing flows: VITE_USE_EMULATORS).
 export const devServer = (env = {}) => vite([], 'ready in', env)
+// The situations' stage (D-472, check:situations): the app on Firebase in memory, vite.situations.config.ts.
+export const situationsServer = () => vite(['--config', 'vite.situations.config.ts', '--mode', 'situations'], 'ready in', {}, true)
 // A build served as built (measure:loads).
 export const previewServer = (dir) => vite(['preview', '--outDir', dir], 'Local')
 

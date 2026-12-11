@@ -1,0 +1,134 @@
+// The app's start and its failures (D-470, D-471; the refactor's letters A and B), as situations (D-472,
+// docs/specs/situations.md): opened by `npm run check:situations` on the stage, each by its address.
+import type { Situation } from '../situations/situation'
+import { KEY } from '../state/local'
+
+const situations: Situation[] = [
+  {
+    name: 'the landing, signed out',
+    system: 'boot',
+    page: 'landing',
+    path: '/',
+    given: { person: 'signed-out' },
+    sees: 'The name over the backdrop and a way to sign in.',
+    steps: async (s) => s.sees('sign in'),
+    covers: ['path:/', 'generated:/@person=signed-out'],
+  },
+  {
+    name: 'the workspaces page, its owner',
+    system: 'boot',
+    page: 'workspaces',
+    path: '/workspaces',
+    sees: 'Pazar to continue, one person asking to join it.',
+    steps: async (s) => (await s.sees('CONTINUE'), s.sees('Pazar'), s.sees('asks to join')),
+    covers: ['path:/workspaces', 'generated:/workspaces@person=owner'],
+  },
+  {
+    name: 'the workspaces page, someone new',
+    system: 'boot',
+    page: 'workspaces',
+    path: '/workspaces',
+    given: { person: 'new', data: 'none' },
+    sees: 'No workspace yet: how the first one starts.',
+    steps: async (s) => s.sees('Your first workspace'),
+    covers: ['generated:/workspaces@person=new'],
+  },
+  {
+    name: 'a workspace, its canvas',
+    system: 'boot',
+    page: 'workspace',
+    path: '/workspaces/pazar',
+    sees: "Pazar's canvas, its pieces with their names.",
+    steps: async (s) => (await s.sees('LUNCH'), s.sees('WHO COVERS WHAT')),
+    covers: ['path:/workspaces/:id', 'generated:/workspaces/:id@person=owner'],
+  },
+  {
+    name: 'a plane in focus, as a viewer',
+    system: 'canvas',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    given: { person: 'viewer' },
+    sees: 'The plane full, its cards; nothing to add with.',
+    steps: async (s) => {
+      await s.sees('Office workers')
+      s.check('a viewer has no + to add with', !(await s.read(() => !!document.querySelector('[aria-label="Add to the plane"]'))))
+    },
+    covers: ['path:?focus', 'generated:/workspaces/:id@person=viewer'],
+  },
+
+  // Letter A (D-470): the settings painted before the app runs, and old keys kept.
+  {
+    name: 'light theme, a larger interface, less motion from the computer',
+    system: 'settings',
+    page: 'workspaces',
+    path: '/workspaces',
+    given: { theme: 'light', size: 125, motion: 'system', os: { reduced: true } },
+    sees: 'The page light, a quarter larger, still.',
+    steps: async (s) => s.sees('Pazar'),
+    covers: ['generated:/workspaces@theme=light', 'generated:/workspaces@motion=reduced'],
+    from: 'D-470',
+  },
+  {
+    name: "an older version's key for the theme",
+    system: 'settings',
+    page: 'workspaces',
+    path: '/workspaces',
+    given: { kept: { 'northstar.theme': 'light' } },
+    sees: 'The theme chosen in an older version still chosen: the page light.',
+    steps: async (s) => {
+      await s.until('the theme should be light', () => s.read(() => document.documentElement.dataset.theme === 'light'))
+      s.check('the old key should be gone, the new one kept', await s.read((key) => localStorage.getItem('northstar.theme') === null && localStorage.getItem(key) === 'light', KEY.theme)) // kit-ok: the check reads the browser's own storage, run inside the page
+    },
+    from: 'D-470',
+  },
+
+  // Letter B (D-471): no blank page on an error, offline told apart.
+  {
+    name: 'the shell fails drawing',
+    system: 'boot',
+    page: 'any',
+    path: '/workspaces',
+    given: { faults: ['throw:shell:throws'] },
+    sees: 'Something went wrong drawing this page, with a way back; never a blank page.',
+    steps: async (s) => (await s.sees('Something went wrong drawing this page'), s.sees('back to workspaces')),
+    covers: ['said:src/app/Crash.tsx:Failed'],
+    from: 'D-471',
+  },
+  {
+    name: 'the backdrop and the curtain fail',
+    system: 'boot',
+    page: 'workspaces',
+    path: '/workspaces',
+    given: { faults: ['throw:backdrop:throws', 'throw:curtain:throws'] },
+    sees: 'The page as ever, without its backdrop.',
+    steps: async (s) => s.sees('Pazar'),
+    from: 'D-471',
+  },
+  {
+    name: "a page's code can't come while offline",
+    system: 'boot',
+    page: 'workspaces',
+    path: '/workspaces',
+    given: { faults: ['code:workspaces page:offline'] },
+    sees: "You're offline, with try again in place; no reload spent.",
+    steps: async (s) => {
+      await s.sees('You’re offline')
+      await s.sees('try again')
+      s.check('it should not reload', (await s.loads()) === 1)
+    },
+    covers: ['part:workspaces page:fails'],
+    from: 'D-471',
+  },
+  {
+    name: "part of a workspace can't be read",
+    system: 'data',
+    page: 'workspace',
+    path: '/workspaces/pazar',
+    given: { faults: ['listen:customers:fails'] },
+    sees: "Part of this workspace couldn't be read, with reload and the way back.",
+    steps: async (s) => (await s.sees('Part of this workspace couldn’t be read'), s.sees('back to workspaces')),
+    covers: ['data:customers:read-fails', 'said:src/views/workspace/canvas/WorkspaceLayout.tsx:Failed'],
+    from: 'D-471',
+  },
+]
+export default situations

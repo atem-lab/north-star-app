@@ -5,9 +5,10 @@ path'ler olarak define edilir ve seçilen durum ve path'e göre ne göreceğimiz
 Before that: a fix should never stay words, and a fix broken later should never go unseen; to be seen component by
 component, system by system, page by page, or all of it.
 
-Status: **steps 1–3 done** (the spec; `npm run situations:inventory`, 329 things, none covered yet, in CI; the faults
-at every door; the stage: `npm run situations`, the app on Firebase in memory); **step 4 next** (the runner). Steps in
-§9.
+Status: **steps 1–3 done** (the spec; `npm run situations:inventory`, in CI; the faults at every door; the stage:
+`npm run situations`, the app on Firebase in memory); **step 4 begun**: `npm run check:situations` runs every
+`*.situation.ts` on the stage (CI's own job), the first eleven (src/app/app.situation.ts) cover 15 of 329; left in step
+4: the rest of §5's checks, the flows moved over, letter B's hold and fetching ahead. Steps in §9.
 
 ---
 
@@ -127,6 +128,11 @@ Every situation, named or generated, is checked for these, without anyone writin
 - nothing readable under the ASCII effect; nothing that should be reachable outside the window;
 - the keyboard reaches what a pointer can.
 
+Built so far (scripts/check-situations.mjs): errors on the page and in the console (the console let go when the
+situation gives faults), a blank page, a waiting word written by hand, and the theme, motion and size on `<html>` once
+the page shows. Not yet: a bare key on the curtain, nothing moving under reduced motion, the ASCII effect, what's out of
+the window, the keyboard; the first paint itself (before the app runs).
+
 A named situation adds its own: what text is there, what is focused, the route, the stores (as flows' `f.state()`),
 how many reads or writes a step made (from the loads' count), that a reload did or did not happen.
 
@@ -214,7 +220,10 @@ Each step is checked and committed on its own; nothing after step 1 starts befor
    every page with writes that land. The flows still pass; check:bundle shows nothing of it in a build.
 4. **The runner**: `check:situations` (headless Chrome, as check:flows), the always-checks (§5), named situations as
    files (§6); the flows moved onto it; letters A and B's situations written first (the first paint per setting, old
-   keys, the crash page, offline, a failed curtain and backdrop, a page's hold, fetching ahead).
+   keys, the crash page, offline, a failed curtain and backdrop, a page's hold, fetching ahead). Begun: the runner,
+   part of §5, `src/app/app.situation.ts` (eleven: the pages by person, a setting, an old key, the crash page, a failed
+   curtain and backdrop, offline, a failed read). Its first run found the settings read before boot moved an older
+   version's keys (fixed: each store reads again when started).
 5. **The viewer** (§7) in the gallery: by component, system and page; path and axes as switches; steps and checks.
 6. **Generated situations and pictures**: every path × person × settings × device; pictures compared, accepted in the
    viewer; CI's own job.

@@ -1,0 +1,159 @@
+// The situations' check (D-472, docs/specs/situations.md §5, §6): `npm run check:situations`. Every `*.situation.ts`
+// under src/ is opened on the stage (`npm run situations`: the app on Firebase in memory, vite.situations.config.ts) in
+// headless Chrome, at its device's size, with the settings, the computer's own preferences and the kept keys it gives
+// set before the page loads, its person, data and faults in the address; its steps run; then what every situation
+// must hold is checked:
+// - no error on the page, and none in the console unless the situation gives faults (failing is then its point);
+// - never a blank page;
+// - no waiting word written by hand ("loading…");
+// - the theme and motion it gives are what's on <html> (`data-theme`, `data-motion`), its size the page's `--ui-page`.
+// A full run that passes writes what the situations cover (their `covers`) to tests/situations/covered.json, which
+// `npm run situations:inventory` reads; CI checks that file is the one a run gives.
+// `-- <name part>` runs some (and writes nothing); SITUATIONS_DEBUG=1 prints each step.
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { registerHooks } from 'node:module'
+import { headless, situationsServer } from './headless.mjs'
+import { root, walk } from './lib.mjs'
+// The app's files import each other without `.ts`, as Vite reads them; Node is told to try it.
+registerHooks({
+  resolve(spec, ctx, next) {
+    try {
+      return next(spec, ctx)
+    } catch (e) {
+      if (e.code === 'ERR_MODULE_NOT_FOUND' && spec.startsWith('.') && !/\.\w+$/.test(spec)) return next(`${spec}.ts`, ctx)
+      throw e
+    }
+  },
+})
+const { KEY } = await import('../src/state/local.ts')
+const { DEVICES, addressOf } = await import('../src/situations/situation.ts')
+
+const only = process.argv.slice(2).filter((a) => !a.startsWith('--'))
+const debug = (...a) => process.env.SITUATIONS_DEBUG && console.log(...a)
+const READY_MS = 20000
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+const files = walk('src', /\.situation\.ts$/)
+const all = []
+for (const f of files) {
+  const list = (await import(pathToFileURL(join(root, f)).href)).default
+  for (const s of list) all.push({ ...s, file: f })
+}
+const chosen = all.filter((s) => !only.length || only.some((o) => s.name.includes(o) || s.file.includes(o)))
+if (!chosen.length) {
+  console.log(`check:situations: no situation${only.length ? ` matching ${only.join(', ')}` : ''} (${files.length} files)`)
+  process.exit(only.length ? 1 : 0)
+}
+
+const { launch } = await headless('check:situations')
+const server = await situationsServer()
+const problems = []
+
+// The settings and the kept keys, written before the page's own script reads them: once, as the situation starts (a
+// reload then finds what the app made of them, as a person's browser would).
+const before = (g) => {
+  const set = {}
+  if (g.theme) set[KEY.theme] = g.theme
+  if (g.motion) set[KEY.motion] = g.motion
+  if (g.size) set[KEY.uiSize] = String(g.size)
+  if (g.background) set[KEY.background] = g.background
+  return { ...set, ...(g.kept ?? {}) }
+}
+
+async function run(s) {
+  const g = s.given ?? {}
+  const device = DEVICES[g.device ?? 'laptop']
+  const browser = await launch()
+  const page = await browser.newPage()
+  await page.setViewport({ width: device.width, height: device.height, hasTouch: !!device.touch, isMobile: !!device.touch })
+  await page.emulateMediaFeatures([
+    { name: 'prefers-color-scheme', value: g.os?.light ? 'light' : 'dark' },
+    { name: 'prefers-reduced-motion', value: g.os?.reduced ? 'reduce' : 'no-preference' },
+  ])
+  await page.evaluateOnNewDocument((set) => {
+    if (!sessionStorage.getItem('situation:set')) {
+      sessionStorage.setItem('situation:set', '1')
+      for (const [k, v] of Object.entries(set)) localStorage.setItem(k, v)
+    }
+    sessionStorage.setItem('situation:loads', String(Number(sessionStorage.getItem('situation:loads') ?? 0) + 1))
+  }, before(g))
+  const said = []
+  const failing = !!g.faults?.length
+  page.on('pageerror', (e) => said.push(`error on the page: ${e.message.slice(0, 260)}`))
+  page.on('console', (m) => m.type() === 'error' && !failing && said.push(`console: ${m.text().replace(/\s+/g, ' ').slice(0, 260)}`))
+
+  const text = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').trim())
+  const until = async (what, ok, ms = 10000) => {
+    for (const end = Date.now() + ms; !(await ok()); ) {
+      if (Date.now() > end) throw new Error(`${what} (waited ${ms} ms); the page says: ${(await text()).slice(0, 300)}`)
+      await sleep(100)
+    }
+  }
+  const steps = {
+    page,
+    text,
+    until,
+    sees: (words, ms) => (debug('    sees', words), until(`it should say "${words}"`, async () => (await text()).includes(words), ms)),
+    press: async (words) => {
+      debug('    press', words)
+      const at = await page.evaluateHandle((w) => [...document.querySelectorAll('button, a, [role=button]')].reverse().find((e) => e.textContent?.trim() === w || e.getAttribute('aria-label') === w), words)
+      const el = at.asElement()
+      if (!el) throw new Error(`nothing to press says "${words}"`)
+      await el.click()
+      await sleep(50)
+    },
+    key: async (k) => (debug('    key', k), page.keyboard.press(k)),
+    read: (fn, arg) => page.evaluate(fn, arg),
+    loads: () => page.evaluate(() => Number(sessionStorage.getItem('situation:loads'))),
+    check: (what, ok) => {
+      if (!ok) throw new Error(what)
+    },
+    offline: (on) => page.setOfflineMode(on),
+  }
+
+  const name = `${s.file.replace(/^src\//, '').replace('.situation.ts', '')}: ${s.name}`
+  try {
+    debug('  open', addressOf(s))
+    await page.goto(`${server.url}${addressOf(s)}`, { waitUntil: 'load', timeout: READY_MS })
+    // Shown: the curtain gone, or a page drawn without one (the crash page round the whole shell).
+    await until('the page never showed', () => page.evaluate(() => window.__curtain?.getState().revealed || (!document.querySelector('[data-curtain]') && document.body.innerText.trim().length > 0)), READY_MS)
+    if (s.steps) await s.steps(steps)
+    // What every situation holds.
+    const shown = await text()
+    if (!shown) said.push('the page is blank')
+    if (/\b(?:loading|saving|sending)\s*(?:…|\.\.\.)/i.test(shown)) said.push(`a waiting word written by hand: "${shown.match(/\b(?:loading|saving|sending)\s*(?:…|\.\.\.)/i)[0]}"`)
+    const html = await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, motion: document.documentElement.dataset.motion, size: document.documentElement.style.getPropertyValue('--ui-page') }))
+    const theme = g.theme === 'light' || (g.theme === 'system' && g.os?.light) ? 'light' : g.theme ? 'dark' : null
+    if (theme && html.theme !== theme) said.push(`the theme should be ${theme}, <html> says ${html.theme}`)
+    const motion = g.motion === 'reduced' || (g.motion === 'system' && g.os?.reduced) ? 'reduced' : g.motion ? 'full' : null
+    if (motion && html.motion !== motion) said.push(`motion should be ${motion}, <html> says ${html.motion}`)
+    if (g.size && g.size !== 100 && Number(html.size) !== g.size / 100) said.push(`the size should be ${g.size} %, the page's --ui-page is "${html.size}"`)
+  } catch (e) {
+    said.unshift(e.message.slice(0, 700))
+  }
+  await browser.close()
+  for (const w of new Set(said)) problems.push(`${name}: ${w}`)
+  console.log(`  ${said.length ? '✗ ' : 'ok'}  ${name}`)
+  return !said.length
+}
+
+let passed = []
+try {
+  for (const s of chosen) if (await run(s)) passed.push(s)
+} finally {
+  server.stop()
+}
+
+if (problems.length) {
+  console.error(`\ncheck:situations: ${problems.length} problem${problems.length > 1 ? 's' : ''} (D-472, docs/specs/situations.md)`)
+  for (const p of problems) console.error(`  - ${p}`)
+  process.exit(1)
+}
+if (!only.length) {
+  const out = join(root, 'tests/situations/covered.json')
+  mkdirSync(dirname(out), { recursive: true })
+  writeFileSync(out, JSON.stringify([...new Set(passed.flatMap((s) => s.covers ?? []))].sort(), null, 1) + '\n')
+}
+console.log(`check:situations ok (${chosen.length}${only.length ? `, of ${all.length}` : ''})`)

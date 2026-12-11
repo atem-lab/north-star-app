@@ -82,7 +82,7 @@ function unused() {
     JSON.stringify({
       // What starts something: the three pages, tests, the evals, the scripts, the build's configs (the demo's reads
       // src/demo/demoCss.ts); a gallery example is found by a glob.
-      entry: ['index.html', 'demo.html', 'gallery.html', 'src/main.tsx', 'src/demo/main.tsx', 'src/demo/firebaseStub.ts', 'src/situations/firebase/*.ts', 'src/gallery/main.tsx', 'src/**/*.gallery.tsx', 'src/**/*.test.ts', 'tests/**/*.{ts,mjs}', 'evals/**/*.{ts,mjs}', 'scripts/*.mjs', 'vite.config.ts', 'vite.demo.config.ts', 'vite.situations.config.ts', 'vitest.config.ts'],
+      entry: ['index.html', 'demo.html', 'gallery.html', 'src/main.tsx', 'src/demo/main.tsx', 'src/demo/firebaseStub.ts', 'src/situations/firebase/*.ts', 'src/**/*.situation.ts', 'src/gallery/main.tsx', 'src/**/*.gallery.tsx', 'src/**/*.test.ts', 'tests/**/*.{ts,mjs}', 'evals/**/*.{ts,mjs}', 'scripts/*.mjs', 'vite.config.ts', 'vite.demo.config.ts', 'vite.situations.config.ts', 'vitest.config.ts'],
       project: ['src/**/*.{ts,tsx}'],
       ignoreDependencies: ['.*'],
     }),

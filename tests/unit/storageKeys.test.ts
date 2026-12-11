@@ -25,14 +25,14 @@ describe('the keys', () => {
   it('no file in src names a key by hand', () => {
     const hand = /['"`](northstar\.|north-star[.:])(?!workspace)/
     // Not storage: the export file's format name, a cache key's salt, the dev stub's output mark, and the old filter
-    // prefixes deleted on load.
+    // prefixes deleted on load. A situation (`*.situation.ts`) may play a browser an older version wrote to.
     const allowed = /north-star\.workspace|north-star:\$\{wid\}|DEV_STUB_MARK = |north-star:(kanban-)?filter:/
     const bad: string[] = []
     const walk = (dir: string) => {
       for (const f of readdirSync(dir)) {
         const p = join(dir, f)
         if (statSync(p).isDirectory()) walk(p)
-        else if (/\.tsx?$/.test(f) && !/\.test\.ts$/.test(f) && p !== join('src', 'state', 'local.ts'))
+        else if (/\.tsx?$/.test(f) && !/\.(test|situation)\.ts$/.test(f) && p !== join('src', 'state', 'local.ts'))
           readFileSync(p, 'utf8').split('\n').forEach((line, i) => {
             if (hand.test(line) && !allowed.test(line) && !line.trim().startsWith('//')) bad.push(`${p}:${i + 1}: ${line.trim()}`)
           })

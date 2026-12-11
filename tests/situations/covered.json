@@ -1,0 +1,17 @@
+[
+ "data:customers:read-fails",
+ "generated:/@person=signed-out",
+ "generated:/workspaces/:id@person=owner",
+ "generated:/workspaces/:id@person=viewer",
+ "generated:/workspaces@motion=reduced",
+ "generated:/workspaces@person=new",
+ "generated:/workspaces@person=owner",
+ "generated:/workspaces@theme=light",
+ "part:workspaces page:fails",
+ "path:/",
+ "path:/workspaces",
+ "path:/workspaces/:id",
+ "path:?focus",
+ "said:src/app/Crash.tsx:Failed",
+ "said:src/views/workspace/canvas/WorkspaceLayout.tsx:Failed"
+]
