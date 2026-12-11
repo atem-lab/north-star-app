@@ -91,6 +91,8 @@ async function run(s) {
       await sleep(100)
     }
   }
+  // Waits until the page shows (set once the page is opened).
+  let shows
   const steps = {
     page,
     text,
@@ -105,6 +107,11 @@ async function run(s) {
       await sleep(50)
     },
     key: async (k) => (debug('    key', k), page.keyboard.press(k)),
+    reload: async () => {
+      debug('    reload')
+      await page.reload({ waitUntil: 'load', timeout: READY_MS })
+      await shows()
+    },
     read: (fn, arg) => page.evaluate(fn, arg),
     loads: () => page.evaluate(() => Number(sessionStorage.getItem('situation:loads'))),
     check: (what, ok) => {
@@ -118,7 +125,7 @@ async function run(s) {
     debug('  open', addressOf(s))
     await page.goto(`${server.url}${addressOf(s)}`, { waitUntil: 'load', timeout: READY_MS })
     // Shown: the curtain opened, or none drawn (the crash page round the whole shell; the cover is `data-curtain`).
-    const shows = () => until('the page never showed', () => page.evaluate(() => window.__curtain?.getState().revealed || (!document.querySelector('[data-curtain]') && document.body.innerText.trim().length > 0)), READY_MS)
+    shows = () => until('the page never showed', () => page.evaluate(() => window.__curtain?.getState().revealed || (!document.querySelector('[data-curtain]') && document.body.innerText.trim().length > 0)), READY_MS)
     if (!s.early) await shows()
     if (s.steps) await s.steps(steps)
     if (s.early) await shows()
@@ -177,8 +184,18 @@ async function run(s) {
   return !said.length
 }
 
+// A cold dev server finds the dependencies a page needs as it serves it, bundles them again and answers the page's
+// older requests with 504 (Outdated Optimize Dep). One page opened first, and thrown away, lets it settle.
+async function warmUp() {
+  const browser = await launch()
+  const page = await browser.newPage()
+  for (const path of ['/?person=signed-out', '/workspaces/pazar?focus=p-lunch']) await page.goto(`${server.url}${path}`, { waitUntil: 'networkidle0', timeout: READY_MS * 2 }).catch(() => {})
+  await browser.close()
+}
+
 let passed = []
 try {
+  await warmUp()
   for (const s of chosen) if (await run(s)) passed.push(s)
 } finally {
   server.stop()

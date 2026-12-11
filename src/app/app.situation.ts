@@ -99,7 +99,8 @@ const situations: Situation[] = [
     sees: "The landing; the workspaces page's code already on its way.",
     steps: async (s) => {
       await s.sees('sign in')
-      s.check("the workspaces page's code should be fetched ahead", await s.read(() => (window as unknown as { __loads: { kind: string; name: string }[] }).__loads.some((l) => l.kind === 'part' && l.name === 'workspaces page')))
+      // Written down when the code has come (state/loads.ts): waited for, as a slow machine takes its time.
+      await s.until("the workspaces page's code should be fetched ahead", () => s.read(() => (window as unknown as { __loads: { kind: string; name: string }[] }).__loads.some((l) => l.kind === 'part' && l.name === 'workspaces page')))
     },
     from: 'D-470',
   },
@@ -112,7 +113,12 @@ const situations: Situation[] = [
     sees: 'The landing, and nothing of a signed-in page fetched.',
     steps: async (s) => {
       await s.sees('sign in')
-      s.check("nothing of the workspaces page should be fetched", !(await s.read(() => (window as unknown as { __loads: { kind: string }[] }).__loads.some((l) => l.kind === 'part'))))
+      // A moment for anything asked for to show, then neither came nor asked for (the page's own requests).
+      await new Promise((r) => setTimeout(r, 1500))
+      s.check(
+        'nothing of the workspaces page should be fetched',
+        !(await s.read(() => (window as unknown as { __loads: { kind: string }[] }).__loads.some((l) => l.kind === 'part') || performance.getEntriesByType('resource').some((e) => e.name.includes('views/workspaces/')))),
+      )
     },
     from: 'D-451',
   },

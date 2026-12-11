@@ -18,7 +18,16 @@ export const PERSONS = {
 export type PersonKey = keyof typeof PERSONS | 'signed-out'
 
 const param = (name: string) => (typeof location === 'undefined' ? null : new URLSearchParams(location.search).get(name))
+// Who is signed in, kept for the tab (as Firebase keeps a session): the address names the person when it says so;
+// signing in or out changes it (auth.ts); a reload or a page the app moves to without the address keeps it.
+const SAVED = 'situation:person'
+export function personKey(): PersonKey {
+  const named = param('person') as PersonKey | null
+  if (named) sessionStorage.setItem(SAVED, named) // kit-ok: the stage's own session, dev only
+  return named ?? (sessionStorage.getItem(SAVED) as PersonKey | null) ?? 'owner' // kit-ok: the stage's own session, dev only
+}
+export const keepPerson = (p: PersonKey) => sessionStorage.setItem(SAVED, p) // kit-ok: the stage's own session, dev only
 export const personOf = (): Person | null => {
-  const p = (param('person') ?? 'owner') as PersonKey
+  const p = personKey()
   return p === 'signed-out' ? null : (PERSONS[p as keyof typeof PERSONS] ?? PERSONS.owner)
 }

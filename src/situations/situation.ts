@@ -44,6 +44,8 @@ export type Steps = {
   // A real press on the button or link that says `words` (its own text or its label).
   press: (words: string) => Promise<void>
   key: (key: string) => Promise<void>
+  // The page loaded again, as a person's reload: it waits until the page shows.
+  reload: () => Promise<void>
   // Runs `fn` in the page: it sees only `arg`, nothing of the file it is written in.
   read: <T, A = undefined>(fn: (arg: A) => T, arg?: A) => Promise<T>
   // How many times the page has loaded since the situation began (a reload counts one more).
@@ -79,8 +81,9 @@ export function addressOf(s: Pick<Situation, 'path' | 'given'>): string {
   const [path, query = ''] = s.path.split('?')
   const q = new URLSearchParams(query)
   const g = s.given ?? {}
-  if (g.person) q.set('person', g.person)
-  if (g.data) q.set('data', g.data)
+  // Always named: the stage keeps the person for the tab, and the viewer's frames share one.
+  q.set('person', g.person ?? 'owner')
+  q.set('data', g.data ?? 'pazar')
   for (const f of g.faults ?? []) q.append('fault', f)
   // The settings and what the browser kept: the stage puts them in the page's own storage before the first paint.
   if (g.theme) q.set('theme', g.theme)

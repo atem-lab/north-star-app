@@ -359,6 +359,12 @@ function useStepper(frame: React.RefObject<HTMLIFrameElement | null>, s: Found, 
             const t = win().document.activeElement ?? win().document.body
             for (const type of ['keydown', 'keyup']) t.dispatchEvent(new (win() as unknown as typeof globalThis).KeyboardEvent(type, { key, bubbles: true }))
           }),
+        reload: () =>
+          step('reload', async () => {
+            win().location.reload()
+            await new Promise((r) => setTimeout(r, READ_MS))
+            await until('the page should show again', () => !!win()?.document?.body && (!!win().__curtain?.getState().revealed || !win().document.querySelector('[data-curtain]')))
+          }),
         read: (fn, arg) => Promise.resolve((win() as unknown as { eval: (code: string) => (a: unknown) => never }).eval(`(${fn.toString()})`)(arg)),
         loads: async () => loads(),
         check: (what, ok) => {

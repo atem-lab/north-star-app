@@ -1,8 +1,8 @@
 // `firebase/auth` on the situations' stage (D-472, docs/specs/situations.md §4): the person the address names
-// (`?person=`, seed.ts) is signed in from the start; `signInWithPopup` signs in the one named (the owner when the address
+// (`?person=`, persons.ts, kept for the tab) is signed in from the start; `signInWithPopup` signs in the one named (the owner when the address
 // says `signed-out`); signing out leaves no one. Never in a build of the app.
 import { memory } from './memory'
-import { PERSONS, personOf, type Person } from './persons'
+import { PERSONS, keepPerson, personKey, personOf, type Person } from './persons'
 
 type User = { uid: string; email: string; displayName: string; photoURL: null; getIdToken: () => Promise<string> }
 type Next = (u: User | null) => void
@@ -30,13 +30,16 @@ export function onAuthStateChanged(a: typeof auth, next: Next) {
 }
 async function signIn() {
   await memory.answer()
+  // The one the address named, or the owner when it named nobody.
+  const p = personKey()
+  if (p === 'signed-out') keepPerson('owner')
   become(userOf(personOf() ?? PERSONS.owner))
   return { user: auth.currentUser }
 }
 export const signInWithPopup = signIn
 export const signInWithCredential = signIn
 export const reauthenticateWithPopup = () => memory.answer()
-export const signOut = async () => (await memory.answer(), become(null))
+export const signOut = async () => (await memory.answer(), keepPerson('signed-out'), become(null))
 export class GoogleAuthProvider {
   static credential = () => ({})
   setCustomParameters() {}

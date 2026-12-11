@@ -5,7 +5,7 @@
 // thing every time.
 import { toDocs } from '../../ops/docs'
 import { PEOPLE, WID, pazar, workspace } from '../../demo/fixtures/pazar'
-import { PERSONS } from './persons'
+import { PERSONS, personKey } from './persons'
 import { seenAll } from '../../data/flowSeed'
 import { memory } from './memory'
 
@@ -35,7 +35,10 @@ const param = (name: string) => new URLSearchParams(location.search).get(name)
 export function seed() {
   if (PERSONS.owner.uid !== PEOPLE.you.uid || PERSONS.editor.uid !== PEOPLE.ayla.uid || PERSONS.viewer.uid !== PEOPLE.lena.uid)
     throw new Error("situations: persons.ts no longer names Pazar's people (src/demo/fixtures/pazar.ts)")
-  const data = param('data') ?? 'pazar'
+  // Kept for the tab, as the person is (persons.ts): a page the app moves to without the address keeps it.
+  const named = param('data')
+  if (named) sessionStorage.setItem('situation:data', named) // kit-ok: the stage's own session, dev only
+  const data = named ?? sessionStorage.getItem('situation:data') ?? 'pazar' // kit-ok: the stage's own session, dev only
   if (data === 'pazar') writeWorkspace({ ...pazar, wid: WID, workspace })
   for (const p of Object.values(PERSONS)) if (p.uid !== PERSONS.new.uid) seenAllBy(p.uid)
   // Waiting on the owner: an invite by email and a request to join.
@@ -43,5 +46,5 @@ export function seed() {
     put(`invites/${WID}_${PERSONS.invited.email}`, { workspaceId: WID, email: PERSONS.invited.email, name: workspace.name, memberCount: 4, invitedBy: PERSONS.owner.uid, at: workspace.createdAt })
     put(`joinRequests/${WID}_${PERSONS.asking.uid}`, { workspaceId: WID, uid: PERSONS.asking.uid, name: PERSONS.asking.name, email: PERSONS.asking.email, code: workspace.inviteCode ?? 'PAZAR1', createdAt: workspace.createdAt })
   }
-  if (param('person') === 'lab-admin') put(`admins/${PERSONS.owner.uid}`, { at: workspace.createdAt })
+  if (personKey() === 'lab-admin') put(`admins/${PERSONS.owner.uid}`, { at: workspace.createdAt })
 }
