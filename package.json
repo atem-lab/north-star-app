@@ -32,7 +32,8 @@
     "eval": "node evals/cli.mjs",
     "eval:quick": "node evals/cli.mjs --set regression",
     "lint": "eslint --max-warnings=-1 .",
-    "check:flows": "node scripts/check-flows.mjs"
+    "check:flows": "node scripts/check-flows.mjs",
+    "situations:inventory": "node scripts/situations-inventory.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.3.0",

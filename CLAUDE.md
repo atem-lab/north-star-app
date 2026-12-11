@@ -62,6 +62,10 @@ Functions in `functions/` for the assistant's shared workspace key (D-079).
   (knip), no more than scripts/repeats-baseline.json (D-391); `-- --names` is the fast part the hook and commits run,
   the whole runs in CI's own job (~10 s, tools in its own cache); `-- --write` lowers the baseline, `-- --admit names`
   takes one in on purpose
+- `npm run situations:inventory`: what the app has (paths, parts, data, calls, fetches, actions, places that say a
+  failure, a wait or an empty, and the generated route × person × setting × device) and which situations cover it
+  (D-472, docs/specs/situations.md §8); `-- --check` (CI) refuses a new one with no situation, the baseline
+  scripts/situations-baseline.json only shrinks (`-- --write`; `-- --admit <id part>` on purpose); `-- --list` every id
 - `npm run check:memory`: the memory bank agrees with itself (log numbering, every standing decision has a line in
   decisions.md or decisions-1.0.md, nothing superseded cited as a rule, state.md ≤ 120 lines); run after editing memory-bank/
 - Onboarding again as a new person (dev only): add `?onboarding=reset` to the address; that tab gets an empty test

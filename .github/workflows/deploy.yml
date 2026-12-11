@@ -34,6 +34,8 @@ jobs:
       - run: npm run check:kit
       # An exported name declared twice (D-391); the slow parts are the `repeats` job's.
       - run: npm run check:repeats -- --names
+      # A part, door, path, action or failure place with no situation (D-472); the baseline only shrinks.
+      - run: npm run situations:inventory -- --check
       # A later moment's code reached from the first load (D-451); its size is checked after the build.
       - run: npm run check:bundle -- --reach
       - run: npm run lint

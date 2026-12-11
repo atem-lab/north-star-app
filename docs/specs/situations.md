@@ -5,7 +5,7 @@ path'ler olarak define edilir ve seçilen durum ve path'e göre ne göreceğimiz
 Before that: a fix should never stay words, and a fix broken later should never go unseen; to be seen component by
 component, system by system, page by page, or all of it.
 
-Status: **planned, step 1 done; step 2 next.** Steps in §9.
+Status: **steps 1 and 2 done** (the spec; `npm run situations:inventory`, 329 things, none covered yet, in CI); **step 3 next.** Steps in §9.
 
 ---
 
