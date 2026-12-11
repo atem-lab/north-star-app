@@ -8,6 +8,7 @@
  "generated:/workspaces@person=owner",
  "generated:/workspaces@theme=light",
  "part:workspaces page:fails",
+ "part:workspaces page:waits",
  "path:/",
  "path:/workspaces",
  "path:/workspaces/:id",

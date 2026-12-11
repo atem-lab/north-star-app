@@ -6,7 +6,11 @@
 // - no error on the page, and none in the console unless the situation gives faults (failing is then its point);
 // - never a blank page;
 // - no waiting word written by hand ("loading…");
-// - the theme and motion it gives are what's on <html> (`data-theme`, `data-motion`), its size the page's `--ui-page`.
+// - the theme and motion it gives are what's on <html> (`data-theme`, `data-motion`), its size the page's `--ui-page`,
+//   now and already at the first paint;
+// - under reduced motion, nothing animates;
+// - nothing to press lies out of the window sideways;
+// - Tab reaches something on screen.
 // A full run that passes writes what the situations cover (their `covers`) to tests/situations/covered.json, which
 // `npm run situations:inventory` reads; CI checks that file is the one a run gives.
 // `-- <name part>` runs some (and writes nothing); SITUATIONS_DEBUG=1 prints each step.
@@ -33,6 +37,8 @@ const { DEVICES, addressOf } = await import('../src/situations/situation.ts')
 const only = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const debug = (...a) => process.env.SITUATIONS_DEBUG && console.log(...a)
 const READY_MS = 20000
+// How long a page under reduced motion is watched for moving by itself.
+const STILL_MS = 1200
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const files = walk('src', /\.situation\.ts$/)
@@ -78,6 +84,12 @@ async function run(s) {
       for (const [k, v] of Object.entries(set)) localStorage.setItem(k, v)
     }
     sessionStorage.setItem('situation:loads', String(Number(sessionStorage.getItem('situation:loads') ?? 0) + 1))
+    // The first paint: <html> as the page's own script left it, before any module runs (they wait for the parse).
+    document.addEventListener('readystatechange', () => {
+      if (document.readyState !== 'interactive' || window.__firstPaint) return
+      const h = document.documentElement
+      window.__firstPaint = { theme: h.dataset.theme, motion: h.dataset.motion, size: h.style.getPropertyValue('--ui-page') }
+    })
   }, before(g))
   const said = []
   const failing = !!g.faults?.length
@@ -117,19 +129,57 @@ async function run(s) {
   try {
     debug('  open', addressOf(s))
     await page.goto(`${server.url}${addressOf(s)}`, { waitUntil: 'load', timeout: READY_MS })
-    // Shown: the curtain gone, or a page drawn without one (the crash page round the whole shell).
-    await until('the page never showed', () => page.evaluate(() => window.__curtain?.getState().revealed || (!document.querySelector('[data-curtain]') && document.body.innerText.trim().length > 0)), READY_MS)
+    // Shown: the curtain opened, or none drawn (the crash page round the whole shell; the cover is `data-curtain`).
+    const shows = () => until('the page never showed', () => page.evaluate(() => window.__curtain?.getState().revealed || (!document.querySelector('[data-curtain]') && document.body.innerText.trim().length > 0)), READY_MS)
+    if (!s.early) await shows()
     if (s.steps) await s.steps(steps)
+    if (s.early) await shows()
     // What every situation holds.
     const shown = await text()
     if (!shown) said.push('the page is blank')
     if (/\b(?:loading|saving|sending)\s*(?:…|\.\.\.)/i.test(shown)) said.push(`a waiting word written by hand: "${shown.match(/\b(?:loading|saving|sending)\s*(?:…|\.\.\.)/i)[0]}"`)
-    const html = await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, motion: document.documentElement.dataset.motion, size: document.documentElement.style.getPropertyValue('--ui-page') }))
+    const now = await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, motion: document.documentElement.dataset.motion, size: document.documentElement.style.getPropertyValue('--ui-page') }))
+    const first = await page.evaluate(() => window.__firstPaint)
     const theme = g.theme === 'light' || (g.theme === 'system' && g.os?.light) ? 'light' : g.theme ? 'dark' : null
-    if (theme && html.theme !== theme) said.push(`the theme should be ${theme}, <html> says ${html.theme}`)
     const motion = g.motion === 'reduced' || (g.motion === 'system' && g.os?.reduced) ? 'reduced' : g.motion ? 'full' : null
-    if (motion && html.motion !== motion) said.push(`motion should be ${motion}, <html> says ${html.motion}`)
-    if (g.size && g.size !== 100 && Number(html.size) !== g.size / 100) said.push(`the size should be ${g.size} %, the page's --ui-page is "${html.size}"`)
+    // The settings asked for, on <html> now and already at the first paint (nothing flashes).
+    for (const [when, html] of [['now', now], ['at the first paint', first]]) {
+      if (!html) continue
+      if (theme && html.theme !== theme) said.push(`the theme should be ${theme} ${when}, <html> says ${html.theme}`)
+      if (motion && html.motion !== motion) said.push(`motion should be ${motion} ${when}, <html> says ${html.motion}`)
+      if (g.size && g.size !== 100 && Number(html.size) !== g.size / 100) said.push(`the size should be ${g.size} % ${when}, the page's --ui-page is "${html.size}"`)
+    }
+    // Reduced motion: the page holds still (the backdrop and every entrance are drawn by script, so it's two
+    // pictures apart that tell, not the page's animations).
+    if (motion === 'reduced') {
+      const a = await page.screenshot({ encoding: 'base64' })
+      await sleep(STILL_MS)
+      if (a !== (await page.screenshot({ encoding: 'base64' }))) said.push(`under reduced motion the page moved by itself within ${STILL_MS} ms`)
+    }
+    // Nothing a person presses lies out of the window sideways (below it, a page scrolls).
+    const out = await page.evaluate(() => {
+      const clipped = (el) => {
+        for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') return true
+        return false
+      }
+      return [...document.querySelectorAll('button, a[href], input, textarea, select, [role=button], [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => {
+          const r = el.getBoundingClientRect()
+          if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') return false
+          return (r.left < -1 || r.right > innerWidth + 1 || r.top < -1) && !clipped(el)
+        })
+        .map((el) => (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 40))
+    })
+    if (out.length) said.push(`out of the window: ${out.slice(0, 5).join(', ')}`)
+    // The keyboard reaches the page: Tab lands on something seen (last: it moves the focus).
+    await page.keyboard.press('Tab')
+    const reached = await page.evaluate(() => {
+      const el = document.activeElement
+      if (!el || el === document.body) return 'nothing'
+      const r = el.getBoundingClientRect()
+      return r.width && r.height && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight ? '' : `"${(el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 40)}", out of sight`
+    })
+    if (reached) said.push(`Tab reaches ${reached}`)
   } catch (e) {
     said.unshift(e.message.slice(0, 700))
   }

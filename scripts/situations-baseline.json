@@ -272,7 +272,6 @@
  "part:settings: the agent:waits",
  "part:workspace:fails",
  "part:workspace:waits",
- "part:workspaces page:waits",
  "path:/backoffice",
  "path:?agent",
  "path:?beside",

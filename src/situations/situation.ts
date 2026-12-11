@@ -67,6 +67,8 @@ export type Situation = {
   sees: string
   // What a person does, and the checks (none: arriving is the situation).
   steps?: (s: Steps) => Promise<void>
+  // The steps begin as soon as the page has loaded, before it shows (what the curtain holds is the situation).
+  early?: boolean
   // The inventory's ids it covers (scripts/situations-inventory.mjs), and the decision or fix it holds.
   covers?: string[]
   from?: string

@@ -110,6 +110,7 @@ export function Curtain({ field = true }: { field?: boolean }) {
           className={styles.cover}
           style={{ pointerEvents: revealing ? 'none' : 'auto', background: booting.current ? 'var(--bg)' : 'transparent' }}
           aria-hidden
+          data-curtain
         >
           <CurtainCanvas onFrame={onFrame} field={field} />
         </div>

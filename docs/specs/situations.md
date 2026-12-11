@@ -7,8 +7,9 @@ component, system by system, page by page, or all of it.
 
 Status: **steps 1–3 done** (the spec; `npm run situations:inventory`, in CI; the faults at every door; the stage:
 `npm run situations`, the app on Firebase in memory); **step 4 begun**: `npm run check:situations` runs every
-`*.situation.ts` on the stage (CI's own job), the first eleven (src/app/app.situation.ts) cover 15 of 329; left in step
-4: the rest of §5's checks, the flows moved over, letter B's hold and fetching ahead. Steps in §9.
+`*.situation.ts` on the stage (CI's own job), the first fourteen (src/app/app.situation.ts) cover 16 of 329; left of
+§5: a bare key on the curtain, the ASCII effect; the flows move over with the time axis (step 6). **Step 5 next** (the
+viewer). Steps in §9.
 
 ---
 
@@ -128,10 +129,12 @@ Every situation, named or generated, is checked for these, without anyone writin
 - nothing readable under the ASCII effect; nothing that should be reachable outside the window;
 - the keyboard reaches what a pointer can.
 
-Built so far (scripts/check-situations.mjs): errors on the page and in the console (the console let go when the
-situation gives faults), a blank page, a waiting word written by hand, and the theme, motion and size on `<html>` once
-the page shows. Not yet: a bare key on the curtain, nothing moving under reduced motion, the ASCII effect, what's out of
-the window, the keyboard; the first paint itself (before the app runs).
+Built (scripts/check-situations.mjs; each seen failing on a planted fault): errors on the page and in the console (the
+console let go when the situation gives faults), a blank page, a waiting word written by hand, the theme, motion and
+size on `<html>` at the first paint (before any module runs) and once the page shows; under reduced motion two pictures
+1.2 s apart the same (the backdrop and entrances are drawn by script, so the page's animations can't tell); nothing to
+press out of the window sideways; Tab reaching something on screen. Not yet: a bare key on the curtain, the ASCII
+effect, the keyboard reaching everything a pointer can (only the first Tab today).
 
 A named situation adds its own: what text is there, what is focused, the route, the stores (as flows' `f.state()`),
 how many reads or writes a step made (from the loads' count), that a reload did or did not happen.
@@ -222,8 +225,9 @@ Each step is checked and committed on its own; nothing after step 1 starts befor
    files (§6); the flows moved onto it; letters A and B's situations written first (the first paint per setting, old
    keys, the crash page, offline, a failed curtain and backdrop, a page's hold, fetching ahead). Begun: the runner,
    part of §5, `src/app/app.situation.ts` (eleven: the pages by person, a setting, an old key, the crash page, a failed
-   curtain and backdrop, offline, a failed read). Its first run found the settings read before boot moved an older
-   version's keys (fixed: each store reads again when started).
+   curtain and backdrop, offline, a failed read; then a page's hold and fetching ahead). Its first run found the
+   settings read before boot moved an older version's keys (fixed: each store reads again when started). The flows
+   move onto it once the stage has the time axis (a clock the situation moves, step 6): they need D-455's clock.
 5. **The viewer** (§7) in the gallery: by component, system and page; path and axes as switches; steps and checks.
 6. **Generated situations and pictures**: every path × person × settings × device; pictures compared, accepted in the
    viewer; CI's own job.

@@ -82,6 +82,34 @@ const situations: Situation[] = [
     from: 'D-470',
   },
 
+  // Fetched ahead (D-470, D-451): someone signed in here last time gets the workspaces page's code as the app starts.
+  {
+    name: 'the landing, signed in here last time',
+    system: 'loading',
+    page: 'landing',
+    path: '/',
+    given: { person: 'signed-out', kept: { [KEY.signedIn]: '1' } },
+    sees: "The landing; the workspaces page's code already on its way.",
+    steps: async (s) => {
+      await s.sees('sign in')
+      s.check("the workspaces page's code should be fetched ahead", await s.read(() => (window as unknown as { __loads: { kind: string; name: string }[] }).__loads.some((l) => l.kind === 'part' && l.name === 'workspaces page')))
+    },
+    from: 'D-470',
+  },
+  {
+    name: 'the landing, never signed in here',
+    system: 'loading',
+    page: 'landing',
+    path: '/',
+    given: { person: 'signed-out' },
+    sees: 'The landing, and nothing of a signed-in page fetched.',
+    steps: async (s) => {
+      await s.sees('sign in')
+      s.check("nothing of the workspaces page should be fetched", !(await s.read(() => (window as unknown as { __loads: { kind: string }[] }).__loads.some((l) => l.kind === 'part'))))
+    },
+    from: 'D-451',
+  },
+
   // Letter B (D-471): no blank page on an error, offline told apart.
   {
     name: 'the shell fails drawing',
@@ -117,6 +145,22 @@ const situations: Situation[] = [
       s.check('it should not reload', (await s.loads()) === 1)
     },
     covers: ['part:workspaces page:fails'],
+    from: 'D-471',
+  },
+  {
+    name: "a page's code comes slowly",
+    system: 'boot',
+    page: 'workspaces',
+    path: '/workspaces',
+    given: { faults: ['code:workspaces page:slow:3000'] },
+    early: true,
+    sees: 'The curtain holds, saying what it waits for; then the page.',
+    steps: async (s) => {
+      await s.sees('LOADING WORKSPACES')
+      s.check('the curtain should still be down', !(await s.read(() => (window as unknown as { __curtain?: { getState: () => { revealed: boolean } } }).__curtain?.getState().revealed)))
+      await s.sees('CONTINUE')
+    },
+    covers: ['part:workspaces page:waits'],
     from: 'D-471',
   },
   {
