@@ -8290,3 +8290,25 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
   partHeld, fetchAhead, loadsNoted new), check:flows 42 (offline.flow.mjs new, seen failing on the old code),
   check:scenes, gallery, PartView's live examples, measure:loads within its baseline; headless Chrome on the build:
   the landing with no errors, the first paint and old keys as in D-470.
+
+### D-472 · 2026-12-11 · Accepted, planned (the user: "situationların her şeyi kapsamasını istiyorum ama her şeyi. Mesela bunlar conf ya da farklı path'ler olarak define edilir ve seçilen durum ve path'e göre ne göreceğimizi, nasıl göreceğimizi anlayabiliriz ... planı oluşturup specleri yazmaya başlayabilirsin")
+**Situations: every state the app can be in, opened, looked at and checked (docs/specs/situations.md).**
+- *Why:* a fix should never stay words, and one broken later should never go unseen; the user wants to see what a
+  person sees in each case, by component, by system, by page, or all.
+- *What:* a situation is a path (any address of the app) plus a value on each axis (person, others, data, fill, net,
+  a failing door, version, code that throws, settings, device, time, onboarding, agent), written as data; its address
+  is the whole of it, so any combination can be opened by link. Named ones (`X.situation.ts` beside what they're
+  about) add steps, what you see in words, and checks; generated ones (every path × person × settings × device) get
+  the always-checks and pictures.
+- *How:* conditions are made true only at the doors everything passes through (parts, sources, reads, writes, calls,
+  fetches, a few named throw points), by one dev-only module never in a build; the demo realm grows to the whole app
+  with a memory back end at the same doors; the emulators for rules, functions and two people. One dev page (the
+  gallery grown) shows them by component, system or page, with the path and axes as switches. `situations:inventory`
+  counts what the app has from its registries and what covers it, gaps held by a baseline that only shrinks; a commit
+  changing src/ with no situation needs a `Situation:` line; a bug's situation fails first.
+- *Steps:* the spec (this); the inventory; faults and the memory back end; the runner (flows moved onto it, letters A
+  and B's situations first); the viewer; generated situations and pictures; filling it system by system with the
+  refactor's letters; the emulators' ground. Open: Q-041.
+- *Alternatives:* more unit tests only (nothing to look at); a fault switch inside each component (every component
+  would know about tests); pictures of every combination without named checks (pictures say what changed, not what
+  is wrong).
