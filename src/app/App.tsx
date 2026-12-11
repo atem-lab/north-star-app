@@ -14,7 +14,7 @@ import { DUR } from '../ui/foundation/motionTokens'
 import { Curtain } from '../ui/patterns/Curtain'
 import { runCells } from '../ui/primitives/Appear'
 import { Landing } from '../views/landing/Landing'
-import { BACKOFFICE, WORKSPACES } from './paths'
+import { BACKOFFICE, WORKSPACES, keptAnywhere, workspacePath } from './paths'
 import { fetchWorkspaceAhead, rememberSignedIn } from './chunks'
 import { backofficePage, workspacePage, workspacesPage } from './app.parts'
 import type { Part } from '../state/part'
@@ -54,13 +54,10 @@ const showPage = () => useCurtain.getState().setRevealed(true)
 
 function Shell() {
   if (import.meta.env.DEV) faultPoint('shell')
-  const { isLoading, user, error } = useAuth()
+  const { isLoading, user, error, signedOut } = useAuth()
   // Signing out goes back to the landing at `/`. Opening a link while signed out shows the landing at `/` too, and
-  // signing in then continues to that link; a link left over from signing out is not remembered.
-  const wasSignedIn = useRef(false)
-  useEffect(() => {
-    if (!isLoading) wasSignedIn.current = Boolean(user)
-  }, [isLoading, user])
+  // signing in then continues to that link (kept in the page's history entry, so a reload keeps it); a link left over
+  // from signing out is not remembered.
   const fontsReady = useFontsReady()
   const page = useRef<HTMLDivElement>(null)
   const shown = useShownPage(page)
@@ -127,12 +124,13 @@ function Shell() {
                     }
                   />
                   <Route path="/" element={<AfterSignIn />} />
-                  <Route path="*" element={<Navigate to={WORKSPACES} replace />} />
+                  <Route path={`${WORKSPACES}/:wid/*`} element={<ToWorkspace />} />
+                  <Route path="*" element={<ToWorkspaces />} />
                 </>
               ) : (
                 <>
                   <Route path="/" element={<Landing error={error?.message} />} />
-                  <Route path="*" element={<ToLanding remember={!wasSignedIn.current} />} />
+                  <Route path="*" element={<ToLanding remember={!signedOut} />} />
                 </>
               )}
             </Routes>
@@ -193,6 +191,18 @@ function ToLanding({ remember }: { remember: boolean }) {
   const { pathname, search } = useLocation()
   const state: Continue | undefined = remember ? { next: pathname + search } : undefined
   return <Navigate to="/" replace state={state} />
+}
+
+// A workspace's path with more after it: the workspace, its `?` kept (C3).
+function ToWorkspace() {
+  const { wid } = useParams()
+  const { search } = useLocation()
+  return <Navigate to={`${workspacePath(wid!)}${search}`} replace />
+}
+
+// A path the app doesn't know: the workspaces page, with only what means something there (C3).
+function ToWorkspaces() {
+  return <Navigate to={`${WORKSPACES}${keptAnywhere(useLocation().search)}`} replace />
 }
 
 function AfterSignIn() {

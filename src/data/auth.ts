@@ -5,7 +5,7 @@ import {
   signInWithPopup,
   signOut as fbSignOut,
 } from 'firebase/auth'
-import { useEffect, useState } from 'react'
+import { create } from 'zustand'
 import { firebase, isDemo, useEmulators } from './firebase'
 import { noted } from '../state/loads'
 import { presenceCode } from './data.parts'
@@ -16,29 +16,40 @@ type Auth = {
   isLoading: boolean
   user: AuthUser | null
   error: { message: string } | null
+  // Someone signed out in this page (C2): the page they were on is not remembered as where to go after signing in.
+  signedOut?: boolean
 }
 
 // The onboarding's demo realm (demo.html, D-315): a made-up person, the made-up workspace's owner, never a Firebase user.
 const DEMO: Auth = { isLoading: false, user: { id: 'demo', email: null, name: 'You', photoURL: null }, error: null }
 
+// Who is signed in (the refactor's C1): one store, one listener for every page and component that asks. Nothing starts
+// when imported: boot starts it after Firebase (src/app/boot.ts), and until Firebase says, it is loading.
+export const useAuthStore = create<Auth>(() => ({ isLoading: true, user: null, error: null }))
+
+let started = false
+export function startAuth() {
+  if (started || !firebase) return
+  started = true
+  onAuthStateChanged(
+    firebase.auth,
+    (u) =>
+      useAuthStore.setState((was) => ({
+        isLoading: false,
+        error: null,
+        user: u && { id: u.uid, email: u.email, name: u.displayName, photoURL: u.photoURL },
+        signedOut: !u && !!was.user,
+      })),
+    (e) => useAuthStore.setState({ isLoading: false, user: null, error: { message: e.message } }),
+  )
+}
+
+// No Firebase (not configured): nobody, and nothing to wait for.
+const NOBODY: Auth = { isLoading: false, user: null, error: null }
+
 export function useAuth(): Auth {
-  const [state, setState] = useState<Auth>({ isLoading: Boolean(firebase), user: null, error: null })
-
-  useEffect(() => {
-    if (!firebase) return
-    return onAuthStateChanged(
-      firebase.auth,
-      (u) =>
-        setState({
-          isLoading: false,
-          error: null,
-          user: u && { id: u.uid, email: u.email, name: u.displayName, photoURL: u.photoURL },
-        }),
-      (e) => setState({ isLoading: false, user: null, error: { message: e.message } }),
-    )
-  }, [])
-
-  return isDemo ? DEMO : state
+  const state = useAuthStore()
+  return isDemo ? DEMO : firebase ? state : NOBODY
 }
 
 // What a failed sign-in says, in plain words. Closing the popup yourself is no error: nothing is said.
