@@ -8308,7 +8308,9 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
   changing src/ with no situation needs a `Situation:` line; a bug's situation fails first.
 - *Steps:* the spec (this); the inventory; faults and the memory back end; the runner (flows moved onto it, letters A
   and B's situations first); the viewer; generated situations and pictures; filling it system by system with the
-  refactor's letters; the emulators' ground. Open: Q-041.
+  refactor's letters; the emulators' ground.
+- *Q-041, answered 2026-12-11 (the user: "önerdiklerinle devam et, pushla"):* the gallery grows into the one dev page;
+  pictures kept in the repo until a few hundred, then apart; steps 2–5 before the refactor's letter C.
 - *Alternatives:* more unit tests only (nothing to look at); a fault switch inside each component (every component
   would know about tests); pictures of every combination without named checks (pictures say what changed, not what
   is wrong).

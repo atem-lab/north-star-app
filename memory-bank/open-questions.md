@@ -70,8 +70,4 @@ Firebase user), plus our functions' own logs, read in the backoffice; costs by v
 App Check on Firestore, RTDB, Storage and the functions. IPs are personal data: the privacy page (D-432) says so and how
 long they are kept before any of it is on.
 
-### Q-041 · soon · Situations: the dev page, the pictures, when (D-472)
-docs/specs/situations.md §10. (1) The page: the gallery grown into it, or `situations.html` of its own.
-(2) Pictures: in the repo, or CI's files with the accepted set kept apart. (3) Steps 2–5 before the refactor's letter
-C, or beside it. **Recommendation:** the gallery grown (one dev page); pictures in the repo until a few hundred, then
-apart; steps 2–5 before letter C, so C on is checked as it goes.
+_Q-041 (situations: the page, the pictures, when) was answered in D-472: the user took the recommendations._

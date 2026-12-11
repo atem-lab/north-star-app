@@ -5,7 +5,7 @@ path'ler olarak define edilir ve seçilen durum ve path'e göre ne göreceğimiz
 Before that: a fix should never stay words, and a fix broken later should never go unseen; to be seen component by
 component, system by system, page by page, or all of it.
 
-Status: **planned, nothing built.** Steps in §9.
+Status: **planned, step 1 done; step 2 next.** Steps in §9.
 
 ---
 
@@ -198,10 +198,8 @@ Each step is checked and committed on its own; nothing after step 1 starts befor
    item closes with its situation.
 8. **The emulators' ground** for the rules, the functions and two people at once.
 
-## 10. To ask the user
+## 10. Settled (Q-041, 2026-12-11, the user took the recommendations)
 
-- **The dev page:** grow the gallery into it (one page to remember; recommended), or a page of its own
-  (`situations.html`).
-- **Pictures:** kept in the repo (simple; it grows by a few MB a month), or only as CI's files with the accepted set
-  kept apart (recommended once there are more than a few hundred).
-- **When:** steps 2–5 before the refactor's letter C (recommended: C on is then checked as it goes), or beside it.
+- **The dev page:** the gallery grows into it (`gallery.html`), one page for components and situations.
+- **Pictures:** kept in the repo while there are a few hundred; then CI's files, with the accepted set kept apart.
+- **When:** steps 2–5 before the refactor's letter C, so C on is checked as it goes.

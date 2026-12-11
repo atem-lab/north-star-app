@@ -30,7 +30,7 @@ something is finished, add its entry to state-history.md and leave at most one l
 - Audit leftovers: Firestore rules + RTDB deployed 2026-10-29 (indexes not, Firebase's kept). P3b, P4–P6 after onboarding; Q-029, Q-030.
 
 ## Next steps (not started; ask the user which first)
-- **The refactor (D-469, 2026-12-10):** docs/system-map/ (the map, not committed) and REFACTOR-PLAN.md (181 items, A–N). Letter A closed and pushed 2026-12-10 (D-470); letter B closed 2026-12-11 (D-471, 11 commits, not pushed; state-history); next: situations (D-472, docs/specs/situations.md, planned; Q-041 asked), then letter C, step 1. §4 lists three safety items the user may pull forward.
+- **The refactor (D-469, 2026-12-10):** docs/system-map/ (the map, not committed) and REFACTOR-PLAN.md (181 items, A–N). Letter A closed and pushed 2026-12-10 (D-470); letter B closed 2026-12-11 (D-471, 11 commits, not pushed; state-history); next: situations (D-472, docs/specs/situations.md) steps 2–5 (the inventory first), then letter C, step 1. §4 lists three safety items the user may pull forward.
 - **The agent, where it stands (2026-11-02; D-327, D-328, D-329 built and pushed; D-341 P1 done):**
   1. P1 measured, committed and pushed (529d57b; state-history 2026-11-02); the runs' records are in evals/results.
      **Waiting for OpenAI credit:** the four runs in agent-pipeline.md §7, then routing and the map's default (D-341).
