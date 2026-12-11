@@ -196,6 +196,12 @@ if (args.includes('--write')) {
 }
 
 const refused = []
+// The situations' faults (D-472, src/situations/faults.ts) are dev only: no built file may hold them (the words every
+// door's question reaches, said when faults are on).
+if (fs.existsSync(path.join(root, 'dist')))
+  for (const f of fs.readdirSync(path.join(root, 'dist'), { recursive: true }).filter((f) => String(f).endsWith('.js')))
+    if (fs.readFileSync(path.join(root, 'dist', String(f)), 'utf8').includes('situations: faults at the doors'))
+      refused.push(`dist/${f} holds the situations' faults, which are dev only: a door asks them without \`import.meta.env.DEV\``)
 for (const [name, how] of Object.entries(now)) {
   if (baseline.reach.includes(name)) continue
   const when = Object.entries(KEPT_OUT).find(([, names]) => names.includes(name))[0]

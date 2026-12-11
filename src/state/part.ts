@@ -12,6 +12,8 @@
 // (PartView's example, "every part"), so what a person sees while code comes is looked at in one place.
 import { loadBegan } from './loads'
 import { reloadOnce } from './reload'
+import { faulty } from '../situations/faults'
+
 
 export type Moment = 'after' | 'workspace' | 'opened'
 
@@ -68,7 +70,7 @@ export function part<M>(name: string, moment: Moment, get: () => Promise<M>, sho
     if (held) return held === 'waiting' ? new Promise<M>(() => {}) : Promise.reject<M>(new Error(`${name}: held back as failed (dev)`))
     if (asking) return asking
     const came = loadBegan('part', name)
-    return (asking = get().then(
+    return (asking = (import.meta.env.DEV ? faulty('code', name, get) : get()).then(
       (m) => (came(), (here = m)),
       (e) => {
         came({ failed: true })

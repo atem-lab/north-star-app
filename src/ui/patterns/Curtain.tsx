@@ -14,6 +14,7 @@ import { isReducedMotion } from '../../state/motion'
 import { stepBackdropDim } from '../../backdrop/sceneClock'
 import styles from './Curtain.module.css'
 import { Spinner } from '../primitives/Spinner'
+import { faultPoint } from '../../situations/faults'
 
 const SHOW_AFTER_MS = 250 // after the first load, ignore loads shorter than this
 const SETTLE_MS = 150 // stay up until nothing has held the curtain for this long
@@ -26,6 +27,7 @@ type Sweep = { phase: Phase; startedAt: number }
 
 // `field: false` when the background is switched off: the copy is then plain black cells (D-063).
 export function Curtain({ field = true }: { field?: boolean }) {
+  if (import.meta.env.DEV) faultPoint('curtain')
   const holds = useCurtain((s) => s.holds)
   const setRevealed = useCurtain((s) => s.setRevealed)
   const busy = Object.keys(holds).length > 0

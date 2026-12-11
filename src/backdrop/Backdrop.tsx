@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import { usePalette, useTheme } from '../state/theme'
 import { fonts } from '../styles/tokens'
 import { backdropDim, backdropSettled, enterBackdrop, sceneTime, setBackdropTarget, stepBackdropDim } from './sceneClock'
+import { faultPoint } from '../situations/faults'
 
 type Extra = Pick<CarveOptions, 'field' | 'transparent'>
 
@@ -43,6 +44,7 @@ export function useKitBackdrop(canvas: RefObject<HTMLCanvasElement | null>, extr
 // faded to 0 the canvas itself goes (its WebGL context and its frame loop), so a full canvas of pieces pays nothing
 // for it, and it comes back, fading in from nothing, when the level rises again.
 export function Backdrop({ level = 1 }: { level?: number }) {
+  if (import.meta.env.DEV) faultPoint('backdrop')
   const [live, setLive] = useState(level > 0)
   useEffect(() => {
     setBackdropTarget(level)

@@ -19,6 +19,7 @@ import { fetchWorkspaceAhead, rememberSignedIn } from './chunks'
 import { backofficePage, workspacePage, workspacesPage } from './app.parts'
 import type { Part } from '../state/part'
 import { Crash, Quiet } from './Crash'
+import { faultPoint } from '../situations/faults'
 import type { WorkspaceLayout } from '../views/workspace/canvas/WorkspaceLayout'
 
 // The first load is the landing's (D-451, docs/specs/loading.md): a signed-in page's code comes when someone is signed
@@ -52,6 +53,7 @@ function Whole({ children }: { children: ReactNode }) {
 const showPage = () => useCurtain.getState().setRevealed(true)
 
 function Shell() {
+  if (import.meta.env.DEV) faultPoint('shell')
   const { isLoading, user, error } = useAuth()
   // Signing out goes back to the landing at `/`. Opening a link while signed out shows the landing at `/` too, and
   // signing in then continues to that link; a link left over from signing out is not remembered.

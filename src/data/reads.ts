@@ -11,12 +11,13 @@ import { onChildAdded, onChildRemoved, onValue, type DataSnapshot, type Query as
 import { loadBegan } from '../state/loads'
 import { firebaseStorage } from './data.parts'
 import { storageOf } from './firebase'
+import { faultyListen, faulty } from '../situations/faults'
 
 
 async function once<S>(what: string, read: () => Promise<S>, docs: (s: S) => number): Promise<S> {
   const answered = loadBegan('read', what)
   try {
-    const s = await read()
+    const s = await (import.meta.env.DEV ? faulty('read', what, read) : read())
     answered({ docs: docs(s) })
     return s
   } catch (e) {
@@ -33,30 +34,37 @@ export const fetchDocs = <T = DocumentData>(q: Query<T>, what?: string): Promise
 // How many documents a query holds, counted by the server (one small read, none of the documents).
 export const fetchCount = (q: Query, what: string): Promise<number> => once(`count: ${what}`, () => getCountFromServer(q), () => 0).then((s) => s.data().count)
 
+// A listener started through the faults in dev (situations.md §3), as it is elsewhere.
+const listen = (name: string, start: () => () => void, fail: (e: Error) => void) => (import.meta.env.DEV ? faultyListen(name, start, fail) : start())
+
 export function watchDoc<T = DocumentData>(ref: DocumentReference<T>, on: (snap: DocumentSnapshot<T>) => void, fail: (e: Error) => void, opts: SnapshotListenOptions = {}): () => void {
   const answered = loadBegan('source', ref.path)
-  return onSnapshot(ref, opts, (s) => (answered({ docs: s.exists() ? 1 : 0, cache: s.metadata.fromCache }), on(s)), (e) => (answered({ failed: true }), fail(e)))
+  const failed = (e: Error) => (answered({ failed: true }), fail(e))
+  return listen(ref.path, () => onSnapshot(ref, opts, (s) => (answered({ docs: s.exists() ? 1 : 0, cache: s.metadata.fromCache }), on(s)), failed), failed)
 }
 
 export function watchQuery<T = DocumentData>(q: Query<T>, what: string, on: (snap: QuerySnapshot<T>) => void, fail: (e: Error) => void): () => void {
   const answered = loadBegan('source', what)
-  return onSnapshot(q, (s) => (answered({ docs: s.size, cache: s.metadata.fromCache }), on(s)), (e) => (answered({ failed: true }), fail(e)))
+  const failed = (e: Error) => (answered({ failed: true }), fail(e))
+  return listen(what, () => onSnapshot(q, (s) => (answered({ docs: s.size, cache: s.metadata.fromCache }), on(s)), failed), failed)
 }
 
 const rtName = (q: RtQuery) => `rtdb:${decodeURIComponent(q.ref.toString().replace(/^https?:\/\/[^/]+/, '')) || '/'}`
 
 export function watchValue(q: RtQuery, on: (snap: DataSnapshot) => void, fail: (e: Error) => void, once = false): () => void {
   const answered = loadBegan('source', rtName(q))
-  return onValue(q, (s) => (answered({ docs: s.exists() ? 1 : 0 }), on(s)), (e) => (answered({ failed: true }), fail(e)), { onlyOnce: once })
+  const failed = (e: Error) => (answered({ failed: true }), fail(e))
+  return listen(rtName(q), () => onValue(q, (s) => (answered({ docs: s.exists() ? 1 : 0 }), on(s)), failed, { onlyOnce: once }), failed)
 }
 
 export function watchAdded(q: RtQuery, on: (snap: DataSnapshot) => void, fail: (e: Error) => void): () => void {
   const answered = loadBegan('source', `${rtName(q)} +`)
-  return onChildAdded(q, (s) => (answered({ docs: 1 }), on(s)), (e) => (answered({ failed: true }), fail(e)))
+  const failed = (e: Error) => (answered({ failed: true }), fail(e))
+  return listen(`${rtName(q)} +`, () => onChildAdded(q, (s) => (answered({ docs: 1 }), on(s)), failed), failed)
 }
 
 export function watchRemoved(q: RtQuery, on: (snap: DataSnapshot) => void, fail: (e: Error) => void): () => void {
-  return onChildRemoved(q, on, fail)
+  return listen(`${rtName(q)} −`, () => onChildRemoved(q, on, fail), fail)
 }
 
 // A file's bytes from Storage, read through the rules (never a download link, which anyone holding it could open).

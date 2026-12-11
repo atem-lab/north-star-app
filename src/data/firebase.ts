@@ -8,6 +8,7 @@ import type { Functions } from 'firebase/functions'
 import type { FirebaseStorage } from 'firebase/storage'
 import { firebaseFunctions, firebaseStorage } from './data.parts'
 import { loadBegan } from '../state/loads'
+import { faulty } from '../situations/faults'
 
 const env = import.meta.env
 
@@ -90,7 +91,8 @@ export async function callFunction<T>(name: string, data: unknown, fallback: str
   const answered = loadBegan('call', `function: ${name}`)
   try {
     const [f, { httpsCallable }] = await Promise.all([functionsOf(), firebaseFunctions.load()])
-    const got = (await httpsCallable(f, name, opts)(data)).data as T
+    const go = () => httpsCallable(f, name, opts)(data)
+    const got = (await (import.meta.env.DEV ? faulty('call', `function: ${name}`, go) : go())).data as T
     answered()
     return got
   } catch (e) {

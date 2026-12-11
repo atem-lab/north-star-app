@@ -5,7 +5,8 @@ path'ler olarak define edilir ve seçilen durum ve path'e göre ne göreceğimiz
 Before that: a fix should never stay words, and a fix broken later should never go unseen; to be seen component by
 component, system by system, page by page, or all of it.
 
-Status: **steps 1 and 2 done** (the spec; `npm run situations:inventory`, 329 things, none covered yet, in CI); **step 3 next.** Steps in §9.
+Status: **steps 1, 2 and 3a done** (the spec; `npm run situations:inventory`, 329 things, none covered yet, in CI; the
+faults at every door); **step 3b next** (Firebase in memory for the stage). Steps in §9.
 
 ---
 
@@ -70,7 +71,7 @@ through (D-458's doors), by one dev-only module, `src/situations/faults.ts`:
 | write | data/writes.ts, `tracked` | land late, be refused (permission, too big, not whole), fail on the n-th |
 | call | `callFunction` | answer late, each error the function can give (by function name) |
 | fetch | `request(what)` in state/net.ts | the same |
-| throw | a named place (`faultPoint('shell')`) | throw while drawing |
+| throw | a named place (`faultPoint('shell')`): `shell`, `backdrop`, `curtain` | throw while drawing |
 | clock, net, device | the page (puppeteer or the viewer) | `navigator.onLine`, viewport, touch, reduced motion, the time |
 
 Rules for the faults:
@@ -78,8 +79,13 @@ Rules for the faults:
   it, D-470), and check:bundle refuses `situations/` in any build's code, as check:gallery does for the gallery.
 - **One door, one hook.** A component never asks whether it is in a situation. If a condition can only be made by
   touching a component, the door is missing: grow the door first.
-- **Faults name the door, not the component**: `door=call:setWorkspaceKey:permission-denied`,
-  `door=listen:cards:fail`, `door=code:settings:offline`.
+- **Faults name the door, not the component**, by a part of the name the door counts under in the loads list (the
+  measure's names), and say what happens: `fails`, `refused`, `offline`, `new-version`, `slow` (with its ms), `hangs`,
+  `throws`. In the address, one `fault=` each: `?fault=code:backoffice:offline`, `?fault=listen:cards:fails`,
+  `?fault=write:pieces:refused` (a batch is named by every place it writes), `?fault=call:setOwnKey:slow:4000`,
+  `?fault=throw:curtain:throws`. They work in the real app on the dev server too (on the emulators), not only on the
+  stage. Built (step 3a): `src/situations/faults.ts`, tests/unit/faults.test.ts; check:bundle refuses a built file
+  holding them.
 
 ## 4. Grounds: where a situation runs
 
@@ -89,7 +95,11 @@ Rules for the faults:
 | **emulators** | the real app on the Firebase emulators, as the seeded flows and measure:loads run | what only the real back end proves: the rules, the functions, real listeners, two browsers |
 
 Today the stage shows only a workspace's screen and refuses every write (flows.md's "writes"). The memory back end
-(§9 step 3) lifts both; it lives in `src/situations/`, answers at the same doors the faults use, and is never built.
+(§9 step 3b) lifts both. It sits **under** the doors, not at them: the demo's build already swaps `firebase/*` for a
+stub (src/demo/firebaseStub.ts, vite.demo.config.ts); that stub grows into a Firebase kept in memory (the functions
+the app imports, by name, answering as the SDK does: documents, queries, listeners, batches, the Realtime Database's
+values, sign-in as a made-up person, the server functions answered by stand-ins). So the app's own data code runs
+unchanged on the stage, the doors and their faults included; it is never in the app's build.
 A situation says its ground; the default is the stage.
 
 ## 5. What is checked
@@ -186,8 +196,8 @@ Each step is checked and committed on its own; nothing after step 1 starts befor
 1. **This spec and its decision** (D-472). The user reads it; §10 asked.
 2. **The inventory** (`situations:inventory`): the list in §8 from the registries, every item uncovered at first; its
    baseline. Nothing in the app changes.
-3. **Faults at the doors** (§3) and **the memory back end** for the stage (§4): the stage opens every page with
-   writes that land. The flows still pass; check:bundle shows nothing of it in a build.
+3. **(a) Faults at the doors** (§3): built. **(b) The memory back end** for the stage (§4): the stage opens every
+   page with writes that land. The flows still pass; check:bundle shows nothing of it in a build.
 4. **The runner**: `check:situations` (headless Chrome, as check:flows), the always-checks (§5), named situations as
    files (§6); the flows moved onto it; letters A and B's situations written first (the first paint per setting, old
    keys, the crash page, offline, a failed curtain and backdrop, a page's hold, fetching ahead).

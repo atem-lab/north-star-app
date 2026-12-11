@@ -15,46 +15,54 @@ import { loadCounted } from '../state/loads'
 import { firebaseStorage } from './data.parts'
 import { storageOf } from './firebase'
 import { db } from './store'
+import { faulty } from '../situations/faults'
 
 // A document's place without its own id: `workspaces/x/cards/y` counts under `workspaces/x/cards`.
 const place = (path: string) => path.split('/').slice(0, -1).join('/')
 const rtPlace = (r: DatabaseReference) => `rtdb:${decodeURIComponent(r.toString().replace(/^https?:\/\/[^/]+/, '')).split('/').slice(0, 3).join('/')}`
 
+// Counted under `name`, and in dev through the faults (situations.md §3) under the same name.
+const write = <T>(name: string, go: () => Promise<T>): Promise<T> => (loadCounted('write', name), import.meta.env.DEV ? faulty('write', name, go) : go())
+
 export function putDoc<T extends DocumentData>(ref: DocumentReference<T>, data: WithFieldValue<T>, opts?: SetOptions): Promise<void> {
-  loadCounted('write', place(ref.path))
-  return opts ? setDoc(ref, data, opts) : setDoc(ref, data)
+  return write(place(ref.path), () => (opts ? setDoc(ref, data, opts) : setDoc(ref, data)))
 }
 export function patchDoc<T extends DocumentData>(ref: DocumentReference<T>, data: UpdateData<T>): Promise<void> {
-  loadCounted('write', place(ref.path))
-  return updateDoc(ref, data)
+  return write(place(ref.path), () => updateDoc(ref, data))
 }
 export function dropDoc(ref: DocumentReference): Promise<void> {
-  loadCounted('write', place(ref.path))
-  return deleteDoc(ref)
+  return write(place(ref.path), () => deleteDoc(ref))
 }
 export function addOne<T extends DocumentData>(coll: CollectionReference<T>, data: WithFieldValue<T>): Promise<DocumentReference<T>> {
-  loadCounted('write', coll.path)
-  return addDoc(coll, data)
+  return write(coll.path, () => addDoc(coll, data))
 }
-// A batch: counted once, when it is committed.
+// A batch: counted once, when it is committed. In dev its faults are named by every place it writes to.
 export function newBatch(): WriteBatch {
   const batch = writeBatch(db())
   const commit = batch.commit.bind(batch)
-  batch.commit = () => (loadCounted('write', 'a batch'), commit())
+  if (!import.meta.env.DEV) {
+    batch.commit = () => (loadCounted('write', 'a batch'), commit())
+    return batch
+  }
+  const places = new Set<string>()
+  for (const k of ['set', 'update', 'delete'] as const) {
+    const was = batch[k].bind(batch) as (ref: DocumentReference, ...rest: unknown[]) => WriteBatch
+    ;(batch as unknown as Record<string, unknown>)[k] = (ref: DocumentReference, ...rest: unknown[]) => (places.add(place(ref.path)), was(ref, ...rest), batch)
+  }
+  batch.commit = () => (loadCounted('write', 'a batch'), faulty('write', `a batch: ${[...places].join(' ')}`, commit))
   return batch
 }
 
 // A file's bytes into Storage. Counted by the folder it goes to, not by its name (a file's name is the person's own).
 export async function sendFile(path: string, bytes: Blob | Uint8Array, contentType: string): Promise<void> {
-  loadCounted('write', `file: ${place(path)}`)
   const [st, { ref, uploadBytes }] = await Promise.all([storageOf(), firebaseStorage.load()])
-  await uploadBytes(ref(st, path), bytes, { contentType })
+  await write(`file: ${place(path)}`, () => uploadBytes(ref(st, path), bytes, { contentType }))
 }
 
-export const rtSet = (r: DatabaseReference, value: unknown) => (loadCounted('write', rtPlace(r)), set(r, value))
-export const rtUpdate = (r: DatabaseReference, values: object) => (loadCounted('write', rtPlace(r)), update(r, values))
-export const rtRemove = (r: DatabaseReference) => (loadCounted('write', rtPlace(r)), remove(r))
+export const rtSet = (r: DatabaseReference, value: unknown) => write(rtPlace(r), () => set(r, value))
+export const rtUpdate = (r: DatabaseReference, values: object) => write(rtPlace(r), () => update(r, values))
+export const rtRemove = (r: DatabaseReference) => write(rtPlace(r), () => remove(r))
 // With a value it writes; with none it only makes the next key.
 export const rtPush = (r: DatabaseReference, value?: unknown) => (value === undefined ? push(r) : (loadCounted('write', rtPlace(r)), push(r, value)))
-export const rtTransact = (r: DatabaseReference, change: (now: any) => unknown) => (loadCounted('write', rtPlace(r)), runTransaction(r, change)) // eslint-disable-line @typescript-eslint/no-explicit-any
+export const rtTransact = (r: DatabaseReference, change: (now: any) => unknown) => write(rtPlace(r), () => runTransaction(r, change)) // eslint-disable-line @typescript-eslint/no-explicit-any
 export const whenGone = (r: DatabaseReference) => onDisconnect(r)
