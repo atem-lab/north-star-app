@@ -1728,3 +1728,10 @@ Offered, not asked for: a deck's column width, the document reader's window.
   (robots.txt), A7 9cfc4b86 (dev-only code out of the build), A1 3cb54985 (prefs.ts and the first-paint script), A3
   491b7381 (boot.ts), A2 dd1aa8c2 (KEY in local.ts, old keys moved at boot). Checks as in D-470's entry. Not pushed.
 
+
+## Done (2026-12-11): situations, steps 2, 3 and part of 4 (D-472)
+- Step 2, a4d5e3ed: `npm run situations:inventory` reads paths, parts, collections, functions, fetches, undo labels, places that say a failure, a wait or an empty, and the generated route × person × setting × device; 329 things; `--check` in CI, baseline only shrinks.
+- Step 3a, e5c8ed28 + fc999bd8: faults at every door in dev (`?fault=door:name:how`), the listeners behind useQuery/useDoc, the stretches and paged lists too; check:bundle refuses a build holding them; tests/unit/faults.test.ts.
+- Step 3b, d2ef25ee: `npm run situations` (port 5290) serves the app on Firebase in memory (src/situations/firebase/), seeded by `?person=` and `?data=`; Pazar under fixed ids; seen: every page, a write, a card made and undone, a failed listener; tests/unit/situationsFirebase.test.ts.
+- Step 4 begun, f5d9da13: `npm run check:situations` (CI's own job), src/app/app.situation.ts with eleven situations (15 of 329 covered, baseline 314). Its first run found the theme, motion and display stores read their keys at import, before boot moved an older version's keys: a first load after the rename came up dark; fixed 49b22aca (each reads again when started).
+- Checked: build, check:bundle (192.8 of 193 KB), kit, tokens, repeats (full), unit 1365+, flows 42, scenes, situations 11. Not pushed.
