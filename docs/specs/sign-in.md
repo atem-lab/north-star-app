@@ -95,7 +95,9 @@ Until 1 and 2 are done the live landing shows only the ways that work: a flag pe
 variable `VITE_SIGN_IN_WAYS`.
 
 Done 2026-12-11 (the console, by Claude in the user's Chrome): 1 (Email/Password on with the email link; the
-password unused), 3 (checked), accounts linked by the same email (checked, the default).
+password unused), 3 (checked), accounts linked by the same email (checked, the default). The email link tried for real the same day (localhost on the real
+project): the mail came from Firebase, the link signed the user in to their existing Google account, now `Google or a
+link by email`. Microsoft left for later (the user: no Azure directory for a personal account without a paid sign-up).
 
 ## 7. Steps
 
