@@ -79,7 +79,7 @@ feature comes back as a piece, and check them with the user then.
 - ESLint with only `eslint-plugin-react-hooks`, as warnings: `npm run lint` counts them, CI never fails on them (D-320).
 
 ## Accounts, sharing, roles
-- Google sign-in only, popup (D-011).
+- Three ways in, no password (D-474, docs/specs/sign-in.md, replacing Google only): Google and Microsoft by their popups, or a link by email; the first sign-in makes the account; what isn't Google's loads as a part.
 - Roles `owner | editor | viewer`, several owners, never none; `ownerId` is only the creator. Owners: people, roles,
   codes, invites, requests, workspace key, delete. Editors: all content. Viewers: read, own documents, own-key calls;
   the app locked for them (`editLocked`, tracked writes refused) (D-098). Viewers never use the workspace key, even

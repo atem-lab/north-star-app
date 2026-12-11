@@ -47,8 +47,8 @@ Why: accessibility, text editing quality, readability.
 ### D-010 · 2026-10-17 · Superseded by D-014
 Was: InstantDB as the backend. Its hosted service shut down; Firebase instead (D-014).
 
-### D-011 · 2026-10-17 · Accepted
-**Sign-in: Google OAuth only.** (Resolves Q-002.)
+### D-011 · 2026-10-17 · Superseded by D-474
+Was: **Sign-in: Google OAuth only.** (Resolves Q-002.) Now Google, Microsoft or a link by email (D-474).
 Implementation: Firebase Auth Google provider, popup flow (updated after D-014).
 
 ### D-012 · 2026-10-17 · Superseded by D-062
@@ -8331,4 +8331,18 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
   say `atem-lab.com/#talk`; functions deployed 2026-12-11.
 - *C4* was done by letter B (account.ts). Situations: src/views/landing/landing.situation.ts (four), unit tests
   authStore and keptAnywhere. The first load is at 193.0 of 193 KB.
+
+### D-474 · 2026-12-11 · Accepted, planned (the user: "email link planını yaz, sonra da implementasyona başla. email üzerinden giriş, google ya da microsoft olsun. GitHub'ı ve Apple'ı boşver")
+**Signing in: Google, Microsoft, or a link by email (docs/specs/sign-in.md).** Replaces D-011's "Google sign-in only".
+- *Why:* people without a Google account (Outlook, iCloud, a company's mail) couldn't sign in at all.
+- *The ways:* Google's popup as today; Microsoft's popup (Firebase's `microsoft.com`); a sign-in link sent by Firebase to
+  any address. No password, no form of our own; the first sign-in makes the account.
+- *Kept small on the first load:* only the buttons are in the landing; the email form, Firebase's link functions and
+  Microsoft's provider are a part, asked for on pointing at a way and at once when the address holds a link.
+- *Addresses:* the email way and Google always confirm the address; Microsoft may not. A join request carries only a
+  confirmed address; invites already ask for one; Settings → account offers to confirm one and to add a way.
+- *Signing in again* (deleting the account, keys, the backoffice) goes the way the person signs in; for the link, a
+  new link, the waiting tab going on once it is opened.
+- *Turned down:* GitHub and Apple (the user: "boşver"); email and password (more screens, easier fake accounts).
+- *Live* needs the user's console steps (§6: Email link on, a Microsoft Entra app); until then a flag shows Google alone.
 

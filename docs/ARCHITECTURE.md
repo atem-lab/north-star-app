@@ -203,7 +203,8 @@ RTDB: presence/{wid}/{uid}   name, color, photo? (googleusercontent.com only, D-
 
 ## 7. Authentication
 
-Firebase Auth with the Google provider, popup flow (D-011). `localhost` and `atem-lab.com`
+Firebase Auth, three ways in, no password (D-474, docs/specs/sign-in.md): Google's and Microsoft's popups, or a link
+sent by email; what isn't Google's is a part loaded when chosen. `localhost` and `north-star.atem-lab.com`
 must be in Firebase Auth → Settings → Authorized domains. Workspaces are shared by email invite or by a code the owner approves (D-062).
 
 ## 8. AI (BYOK)
