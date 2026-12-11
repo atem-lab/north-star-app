@@ -50,6 +50,8 @@ jobs:
           VITE_FIREBASE_DATABASE_URL: ${{ vars.VITE_FIREBASE_DATABASE_URL }}
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
           VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+          # The ways in (D-474): google alone unless the repo's variable names more (google,microsoft,email).
+          VITE_SIGN_IN_WAYS: ${{ vars.VITE_SIGN_IN_WAYS || 'google' }}
       - run: npm run check:bundle
       - uses: actions/upload-pages-artifact@v5
         with:

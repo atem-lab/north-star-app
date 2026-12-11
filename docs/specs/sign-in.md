@@ -91,7 +91,11 @@ Says how the person signs in (`Google`, `Microsoft`, `email link`, several when 
 5. atem-lab.com's privacy page names the three ways (its own session).
 
 Until 1 and 2 are done the live landing shows only the ways that work: a flag per way in the env
-(`VITE_SIGN_IN_WAYS=google,microsoft,email`), Google alone by default.
+(`VITE_SIGN_IN_WAYS=google,microsoft,email`), Google alone by default; the deploy reads it from the repo's Actions
+variable `VITE_SIGN_IN_WAYS`.
+
+Done 2026-12-11 (the console, by Claude in the user's Chrome): 1 (Email/Password on with the email link; the
+password unused), 3 (checked), accounts linked by the same email (checked, the default).
 
 ## 7. Steps
 
