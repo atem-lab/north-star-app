@@ -12,7 +12,7 @@ export const BACKOFFICE = '/backoffice'
 // What the address may say on any page (the refactor's C3): a path the app doesn't know goes to the workspaces page
 // with these kept and the rest let go. `release` shows what's new (dev, Coach.tsx); `agentServer` the agent on the
 // server (agent/ui/settings.ts).
-export const KEPT_ANYWHERE = ['release', 'agentServer'] as const
+const KEPT_ANYWHERE = ['release', 'agentServer'] as const
 export const keptAnywhere = (search: string): string => {
   const q = new URLSearchParams(search)
   for (const k of [...q.keys()]) if (!(KEPT_ANYWHERE as readonly string[]).includes(k)) q.delete(k)

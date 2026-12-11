@@ -34,6 +34,7 @@ const situations: Situation[] = [
       await s.sees('sign in with Google')
       await s.press('sign in with Google')
       await s.until('it should go to the workspaces page', async () => (await s.read(at)) === '/workspaces')
+      await s.sees('CONTINUE')
     },
     from: 'C2',
   },

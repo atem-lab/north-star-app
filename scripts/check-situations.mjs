@@ -151,7 +151,8 @@ async function run(s) {
     if (!s.early) await shows()
     if (s.steps) await s.steps(steps)
     if (s.early) await shows()
-    // What every situation holds.
+    // What every situation holds, once what the last step led to has drawn (a page it went to may still be coming).
+    await until('the page never showed after the steps', async () => (await text()).length > 0).catch(() => {})
     const shown = await text()
     if (!shown) said.push('the page is blank')
     if (/\b(?:loading|saving|sending)\s*(?:…|\.\.\.)/i.test(shown)) said.push(`a waiting word written by hand: "${shown.match(/\b(?:loading|saving|sending)\s*(?:…|\.\.\.)/i)[0]}"`)
