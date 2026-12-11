@@ -64,7 +64,8 @@ Functions in `functions/` for the assistant's shared workspace key (D-079).
   takes one in on purpose
 - `npm run situations`: the app on Firebase in memory (http://localhost:5290, D-472, docs/specs/situations.md §4),
   seeded and failed by the address: `?person=owner|editor|viewer|new|invited|asking|lab-admin|signed-out`,
-  `?data=pazar|none`, `?fault=<door>:<name part>:<how>` (e.g. `/workspaces/pazar?focus=p-lunch&person=viewer`)
+  `?data=pazar|none`, `?fault=<door>:<name part>:<how>`, settings `?theme=&motion=&size=&background=&kept={json}` (e.g.
+  `/workspaces/pazar?focus=p-lunch&person=viewer`); every situation seen and played at /gallery.html#view=situations there
 - `npm run check:situations`: every `*.situation.ts` (src/situations/situation.ts) opened on that stage in headless
   Chrome, its steps and what every situation holds (docs/specs/situations.md §5); a full run writes what they cover to
   tests/situations/covered.json (CI's own job, ~1 min); `-- <name part>` runs some, `SITUATIONS_DEBUG=1` prints each step

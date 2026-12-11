@@ -1,0 +1,41 @@
+/* The situations' viewer (D-472, docs/specs/situations.md §7): dev only, the gallery's language, tokens only. */
+.axes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+}
+
+.frames {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+/* The device's box at the scale picked; the frame inside it at the device's own size, scaled from its corner. */
+.device {
+  overflow: hidden;
+  border: var(--line-w) solid var(--line);
+  border-radius: var(--radius-box);
+}
+
+.frame {
+  border: 0;
+  transform-origin: 0 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+
+.list [data-ok='false'] {
+  color: var(--accent-magenta);
+}

@@ -8,8 +8,9 @@ component, system by system, page by page, or all of it.
 Status: **steps 1–3 done** (the spec; `npm run situations:inventory`, in CI; the faults at every door; the stage:
 `npm run situations`, the app on Firebase in memory); **step 4 begun**: `npm run check:situations` runs every
 `*.situation.ts` on the stage (CI's own job), the first fourteen (src/app/app.situation.ts) cover 16 of 329; left of
-§5: a bare key on the curtain, the ASCII effect; the flows move over with the time axis (step 6). **Step 5 next** (the
-viewer). Steps in §9.
+§5: a bare key on the curtain, the ASCII effect; the flows move over with the time axis (step 6). **Step 5 done** (the
+viewer, http://localhost:5290/gallery.html#view=situations); left of it: each component's page listing its
+situations, the clock. Steps in §9.
 
 ---
 
@@ -184,6 +185,17 @@ A situation opened shows:
 - the steps with play, one step on, one step back, and the clock;
 - what loaded: parts, listeners, reads, writes (from the loads' count), what failed and who waited.
 
+Built (step 5, src/gallery/Situations.tsx): `components | situations` at the top of the gallery's side; situations by
+system or by page; one opened is the app in a frame at its device's size (scale 50, 75, 100 %; `both` adds the other
+theme beside it), on the stage served by `npm run situations` (the gallery there too, so the frame is on its origin;
+elsewhere the page says to open it there). Its address: `#view=situations&sit=<file>/<name>`, what's given under `g.`
+(`g.person=viewer&g.theme=light&g.fault=…`; gallery.html keeps `theme` and `motion` for its own look). The checks the
+frame can tell (it shows, not blank, no error, no waiting word, theme and motion) read every half second; stillness and
+Tab are the runner's. Steps played whole, one at a time, or back (opened again and played to the step before), with
+the same helpers as the runner (a function given to `read` runs in the frame). What loaded: the frame's
+`window.__loads`. On the stage every page keeps its own storage in memory, seeded from the address
+(vite.situations.config.ts), so frames never share one and the address is the whole situation.
+
 ## 8. Everything: how we know nothing is left out
 
 "Everything" is counted, not hoped for. `npm run situations:inventory` lists what the app has, read from the code's
@@ -229,6 +241,7 @@ Each step is checked and committed on its own; nothing after step 1 starts befor
    settings read before boot moved an older version's keys (fixed: each store reads again when started). The flows
    move onto it once the stage has the time axis (a clock the situation moves, step 6): they need D-455's clock.
 5. **The viewer** (§7) in the gallery: by component, system and page; path and axes as switches; steps and checks.
+   Built (by system and by page; a component's own list of situations, and the clock, later).
 6. **Generated situations and pictures**: every path × person × settings × device; pictures compared, accepted in the
    viewer; CI's own job.
 7. **Filling it**: system by system until the inventory's gaps are 0, with the refactor's letters: from letter C on, an

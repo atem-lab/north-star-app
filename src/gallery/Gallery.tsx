@@ -17,6 +17,7 @@ import { specOf } from './example'
 import { AREAS, PAGES, byArea, pageById, pageOfFile } from './pages'
 import { UsesTree } from './UsesTree'
 import { Mount } from './Mount'
+import { Situations } from './Situations'
 import styles from './Gallery.module.css'
 
 // Writes refused while the gallery is open (the bar shows them for the example shown).
@@ -124,8 +125,22 @@ function hashOf(a: Address): string {
   return `#${s}${a.alone ? '&alone' : ''}`
 }
 
+// The dev page's two halves (D-472, situations.md §7): the components, or the situations (`#view=situations`).
+function ViewSwitch({ view }: { view: 'components' | 'situations' }) {
+  return (
+    <div className={styles.sideTabs}>
+      <Choice label="view" bare options={['components', 'situations'] as const} value={view} onChange={(v) => void (location.hash = v === 'situations' ? '#view=situations' : '')} />
+    </div>
+  )
+}
+
 export function Gallery() {
   const hash = useSyncExternalStore(subscribeHash, readHash)
+  if (new URLSearchParams(hash.slice(1)).get('view') === 'situations') return <Situations switcher={<ViewSwitch view="situations" />} />
+  return <Components hash={hash} />
+}
+
+function Components({ hash }: { hash: string }) {
   const a = useMemo(() => parse(hash), [hash])
   const go = useCallback((next: Partial<Address>) => void (location.hash = hashOf({ ...parse(location.hash), ...next })), [])
 
@@ -210,6 +225,7 @@ export function Gallery() {
         <button className={styles.title} onClick={() => go({ c: null, s: null })} title="every component at a glance">
           NORTH STAR <span className={styles.faint}>· GALLERY</span>
         </button>
+        <ViewSwitch view="components" />
         <div className={styles.sideTabs}>
           <Choice label="list" bare options={['map', 'tree'] as const} value={a.side} onChange={(side) => go({ side })} />
           <span className={styles.faint}>{a.side === 'map' ? 'by layer and area' : 'by what it’s made of'}</span>
