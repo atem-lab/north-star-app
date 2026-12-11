@@ -35,7 +35,9 @@ const { DEVICES, addressOf } = await import('../src/situations/situation.ts')
 
 const only = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const debug = (...a) => process.env.SITUATIONS_DEBUG && console.log(...a)
-const READY_MS = 20000
+// How long a page or a step may take: the stage is a dev server, and the first page to ask for the workspace's code
+// waits while it compiles it (on CI, past 10 s).
+const READY_MS = 30000
 // How long a page under reduced motion is watched for moving by itself.
 const STILL_MS = 1200
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -83,7 +85,7 @@ async function run(s) {
   page.on('console', (m) => m.type() === 'error' && !failing && said.push(`console: ${m.text().replace(/\s+/g, ' ').slice(0, 260)}`))
 
   const text = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').trim())
-  const until = async (what, ok, ms = 10000) => {
+  const until = async (what, ok, ms = READY_MS) => {
     for (const end = Date.now() + ms; !(await ok()); ) {
       if (Date.now() > end) throw new Error(`${what} (waited ${ms} ms); the page says: ${(await text()).slice(0, 300)}`)
       await sleep(100)
