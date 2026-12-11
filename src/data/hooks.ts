@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { firebase } from './firebase'
 import { db } from './store'
 import { loadBegan } from '../state/loads'
+import { faultyListen } from '../situations/faults'
 import { sourceListen, sourceNow, type Live, type Start } from './live'
 
 export type WithId<T> = T & { id: string }
@@ -122,8 +123,10 @@ export function useRanged<T>(wid: string, name: string, cuts: readonly string[],
         if (r.off) continue
         open++
         let last = new Map<string, WithId<T>>()
-        const answered = loadBegan('source', `${wid}/${name} [${id}]`)
-        r.off = onSnapshot(
+        const what = `${wid}/${name} [${id}]`
+        const answered = loadBegan('source', what)
+        const failed = (e: Error) => (answered({ failed: true }), setError(e))
+        const go = () => onSnapshot(
           query(collection(db(), 'workspaces', wid, name), orderBy(documentId()), ...(r.lo ? [startAt(r.lo)] : []), ...(r.hi ? [endBefore(r.hi)] : [])),
           (snap) => {
             answered({ docs: snap.size, cache: snap.metadata.fromCache })
@@ -135,8 +138,10 @@ export function useRanged<T>(wid: string, name: string, cuts: readonly string[],
             // The next stretches after this one has had its turn on the screen.
             if (first) setTimeout(startMore, 0)
           },
-          (e) => (answered({ failed: true }), setError(e)),
+          failed,
         )
+        // In dev through the faults (situations.md §3), under the name it is counted by.
+        r.off = import.meta.env.DEV ? faultyListen(what, go, failed) : go()
       }
     }
     startMore()
@@ -187,8 +192,10 @@ export function usePaged<T>(queries: (Query | null)[], key: string, field: strin
       return { key, n, docs: keep ? [...s.docs] : live.map(() => null), fresh: live.map(() => false), error: null }
     })
     const offs = live.map((q, i) => {
-      const answered = loadBegan('source', `${key}#${i}`)
-      return onSnapshot(
+      const what = `${key}#${i}`
+      const answered = loadBegan('source', what)
+      const failed = (error: Error) => (answered({ failed: true }), setStreams((s) => ({ ...s, error })))
+      const go = () => onSnapshot(
         query(q, orderBy(field, dir), limit(n)),
         (snap) => (
           answered({ docs: snap.size, cache: snap.metadata.fromCache }),
@@ -200,8 +207,10 @@ export function usePaged<T>(queries: (Query | null)[], key: string, field: strin
             return { ...s, docs, fresh }
           })
         ),
-        (error) => (answered({ failed: true }), setStreams((s) => ({ ...s, error }))),
+        failed,
       )
+      // In dev through the faults (situations.md §3), under the name it is counted by.
+      return import.meta.env.DEV ? faultyListen(what, go, failed) : go()
     })
     return () => offs.forEach((off) => off())
     // eslint-disable-next-line react-hooks/exhaustive-deps

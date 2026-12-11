@@ -5,6 +5,7 @@
 // what a moment reads is measured where it is read.
 // The query hooks (hooks.ts: useQuery, useDoc) are built on this; nothing here knows Firestore.
 import { loadBegan } from '../state/loads'
+import { faultyListen } from '../situations/faults'
 
 export type Live<T> = { data: T; isLoading: boolean; error: Error | null }
 
@@ -39,10 +40,10 @@ export function sourceListen<T>(key: string, initial: T, start: Start<T>, change
       e.live = live
       for (const s of [...e.subs]) s()
     }
-    e.off = start(
-      (data, from) => (answered(from), tell({ data, isLoading: false, error: null })),
-      (error) => (answered({ failed: true }), tell({ data: e.initial, isLoading: false, error })),
-    )
+    const failed = (error: Error) => (answered({ failed: true }), tell({ data: e.initial, isLoading: false, error }))
+    const go = () => start((data, from) => (answered(from), tell({ data, isLoading: false, error: null })), failed)
+    // In dev through the faults (situations.md §3), under the key it is counted by.
+    e.off = import.meta.env.DEV ? faultyListen(key, go, failed) : go()
   }
   return () => {
     e.subs.delete(changed)
