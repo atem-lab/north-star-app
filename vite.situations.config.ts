@@ -25,9 +25,10 @@ const clock: Plugin = {
   ],
 }
 
-// A page of the stage keeps its own storage, in memory: what the browser kept, then the settings and keys its address
-// gives (`theme`, `motion`, `size`, `background`, `kept` as JSON), so the address is the whole situation and the
-// viewer's frames, on this same origin, never share one. Gone with the page: a reload starts from the address again.
+// A page of the stage keeps its own storage, in memory: what the browser kept, what this tab's earlier pages wrote (a
+// reload or a link opened here keeps it, as a browser does), then the settings and keys its address gives (`theme`,
+// `motion`, `size`, `background`, `kept` as JSON), so the address always wins and the browser's own storage is never
+// written.
 // Written as the page's first script, before the first paint reads the settings (src/state/prefs.ts).
 function pageStorage(keys: Record<string, string>) {
   const q = new URLSearchParams(location.search)
@@ -40,6 +41,13 @@ function pageStorage(keys: Record<string, string>) {
   } catch {
     // Storage refused: the address alone.
   }
+  // What this tab's earlier pages wrote, as a browser keeps it across a reload or a link opened in the same tab.
+  const TAB = 'situation:storage'
+  try {
+    for (const [k, v] of Object.entries(JSON.parse(sessionStorage.getItem(TAB) ?? '{}'))) m.set(k, String(v))
+  } catch {
+    // Nothing kept, or not readable: the browser's alone.
+  }
   for (const [axis, key] of Object.entries(keys)) {
     const v = q.get(axis)
     if (v) m.set(key, v)
@@ -49,11 +57,12 @@ function pageStorage(keys: Record<string, string>) {
   } catch {
     // A `kept` that isn't JSON: nothing kept.
   }
+  const save = () => sessionStorage.setItem(TAB, JSON.stringify(Object.fromEntries(m)))
   const api: Record<string, unknown> = {
     getItem: (k: string) => m.get(k) ?? null,
-    setItem: (k: string, v: unknown) => void m.set(k, String(v)),
-    removeItem: (k: string) => void m.delete(k),
-    clear: () => m.clear(),
+    setItem: (k: string, v: unknown) => void (m.set(k, String(v)), save()),
+    removeItem: (k: string) => void (m.delete(k), save()),
+    clear: () => void (m.clear(), save()),
     key: (i: number) => [...m.keys()][i] ?? null,
   }
   const store = new Proxy(api, {

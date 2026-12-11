@@ -19,6 +19,12 @@ export const onAuthStateChanged = refuse
 export const signInWithCredential = refuse
 export const signInWithPopup = refuse
 export const reauthenticateWithPopup = refuse
+export class OAuthProvider {
+  setCustomParameters = refuse
+}
+export const sendSignInLinkToEmail = refuse
+export const isSignInWithEmailLink = () => false
+export const signInWithEmailLink = refuse
 export const signOut = refuse
 // firebase/database
 export const child = refuse

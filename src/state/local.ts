@@ -16,6 +16,8 @@ export const KEY = {
   oldHudSize: 'north-star.hud-size',
   // Someone was signed in here last time (app/chunks.ts): only that, never who.
   signedIn: 'north-star.signed-in',
+  // The address a sign-in link was sent to, and when (data/signInWays.ts, D-474): a day at most.
+  signInEmail: 'north-star.sign-in-email',
   split: 'north-star.split',
   snap: 'north-star.snap',
   guides: 'north-star.guides',

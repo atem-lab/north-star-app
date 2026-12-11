@@ -1,9 +1,9 @@
 {
   "reach": [],
-  "firstLoadKb": 193,
+  "firstLoadKb": 198,
   "momentsKb": {
-    "after": 658,
-    "workspace": 905
+    "after": 663,
+    "workspace": 910
   },
   "partsKb": {
     "document editor": 198,
@@ -15,6 +15,8 @@
     "exporting": 9,
     "settings: the agent": 5,
     "firebase functions": 5,
+    "sign-in by email": 4,
+    "sign-in ways": 3,
     "file facts": 2,
     "pdf reader": 2,
     "presence": 1

@@ -359,6 +359,15 @@ function useStepper(frame: React.RefObject<HTMLIFrameElement | null>, s: Found, 
             const t = win().document.activeElement ?? win().document.body
             for (const type of ['keydown', 'keyup']) t.dispatchEvent(new (win() as unknown as typeof globalThis).KeyboardEvent(type, { key, bubbles: true }))
           }),
+        type: (text) =>
+          step(`type “${text}”`, () => {
+            // As React sees typing: the value set through the element's own setter, then an input event.
+            const el = win().document.activeElement as HTMLInputElement | null
+            if (!el || !('value' in el)) throw new Error('nothing to type into')
+            const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value')?.set
+            set?.call(el, el.value + text)
+            el.dispatchEvent(new (win() as unknown as typeof globalThis).Event('input', { bubbles: true }))
+          }),
         reload: () =>
           step('reload', async () => {
             win().location.reload()

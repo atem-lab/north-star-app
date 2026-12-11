@@ -44,6 +44,8 @@ export type Steps = {
   // A real press on the button or link that says `words` (its own text or its label).
   press: (words: string) => Promise<void>
   key: (key: string) => Promise<void>
+  // Types `text` where the keyboard is (a field focused, or pressed first).
+  type: (text: string) => Promise<void>
   // The page loaded again, as a person's reload: it waits until the page shows.
   reload: () => Promise<void>
   // Runs `fn` in the page: it sees only `arg`, nothing of the file it is written in.

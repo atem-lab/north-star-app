@@ -165,6 +165,7 @@
  "fetch:claude:fails",
  "fetch:openai: models:fails",
  "fetch:openai:fails",
+ "fetch:the auth emulator’s sign-in links:fails",
  "generated:/@background=off",
  "generated:/@device=keyboard",
  "generated:/@device=laptop",

@@ -110,14 +110,14 @@ const situations: Situation[] = [
     page: 'landing',
     path: '/',
     given: { person: 'signed-out' },
-    sees: 'The landing, and nothing of a signed-in page fetched.',
+    sees: 'The landing, and nothing of a signed-in page fetched (only the other ways in, ahead, D-474).',
     steps: async (s) => {
       await s.sees('sign in')
       // A moment for anything asked for to show, then neither came nor asked for (the page's own requests).
       await new Promise((r) => setTimeout(r, 1500))
       s.check(
         'nothing of the workspaces page should be fetched',
-        !(await s.read(() => (window as unknown as { __loads: { kind: string }[] }).__loads.some((l) => l.kind === 'part') || performance.getEntriesByType('resource').some((e) => e.name.includes('views/workspaces/')))),
+        !(await s.read(() => (window as unknown as { __loads: { kind: string; name: string }[] }).__loads.some((l) => l.kind === 'part' && l.name !== 'sign-in ways') || performance.getEntriesByType('resource').some((e) => e.name.includes('views/workspaces/')))),
       )
     },
     from: 'D-451',

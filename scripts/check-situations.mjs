@@ -83,10 +83,14 @@ async function run(s) {
   const failing = !!g.faults?.length
   page.on('pageerror', (e) => said.push(`error on the page: ${e.message.slice(0, 260)}`))
   page.on('console', (m) => m.type() === 'error' && !failing && said.push(`console: ${m.text().replace(/\s+/g, ' ').slice(0, 260)}`))
+  page.on('framenavigated', (f) => f === page.mainFrame() && debug('    (at ' + f.url().replace(/^https?:\/\/[^/]+/, '') + ')'))
 
   const text = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').trim())
+  // A page going to another while asked (a step that follows a link) is not yet: asked again.
+  const moving = (e) => /context was destroyed|Cannot find context|detached/i.test(String(e?.message))
   const until = async (what, ok, ms = READY_MS) => {
-    for (const end = Date.now() + ms; !(await ok()); ) {
+    const now = () => ok().catch((e) => (moving(e) ? false : Promise.reject(e)))
+    for (const end = Date.now() + ms; !(await now()); ) {
       if (Date.now() > end) throw new Error(`${what} (waited ${ms} ms); the page says: ${(await text()).slice(0, 300)}`)
       await sleep(100)
     }
@@ -98,21 +102,39 @@ async function run(s) {
     text,
     until,
     sees: (words, ms) => (debug('    sees', words), until(`it should say "${words}"`, async () => (await text()).includes(words), ms)),
+    // A real press, once the thing is there and nothing lies over it (an entrance draws over the page for a moment).
     press: async (words) => {
       debug('    press', words)
-      const at = await page.evaluateHandle((w) => [...document.querySelectorAll('button, a, [role=button]')].reverse().find((e) => e.textContent?.trim() === w || e.getAttribute('aria-label') === w), words)
-      const el = at.asElement()
-      if (!el) throw new Error(`nothing to press says "${words}"`)
+      const find = (w) => [...document.querySelectorAll('button, a, [role=button]')].reverse().find((e) => e.textContent?.trim() === w || e.getAttribute('aria-label') === w)
+      await until(`something to press should say "${words}", nothing over it`, () =>
+        page.evaluate((w, f) => {
+          const el = new Function(`return (${f})`)()(w)
+          if (!el) return false
+          const r = el.getBoundingClientRect()
+          const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+          return !!top && el.contains(top)
+        }, words, find.toString()),
+      )
+      const el = (await page.evaluateHandle((w, f) => new Function(`return (${f})`)()(w), words, find.toString())).asElement()
       await el.click()
       await sleep(50)
     },
     key: async (k) => (debug('    key', k), page.keyboard.press(k)),
+    type: async (text) => (debug('    type', text), page.keyboard.type(text)),
     reload: async () => {
       debug('    reload')
       await page.reload({ waitUntil: 'load', timeout: READY_MS })
       await shows()
     },
-    read: (fn, arg) => page.evaluate(fn, arg),
+    read: async (fn, arg) => {
+      for (let i = 0; ; i++)
+        try {
+          return await page.evaluate(fn, arg)
+        } catch (e) {
+          if (!moving(e) || i > 50) throw e
+          await sleep(100)
+        }
+    },
     loads: () => page.evaluate(() => Number(sessionStorage.getItem('situation:loads'))),
     check: (what, ok) => {
       if (!ok) throw new Error(what)

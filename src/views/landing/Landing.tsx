@@ -1,6 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { isConfigured, useEmulators } from '../../data/firebase'
-import { signInAsTestUser, signInWithGoogle } from '../../data/auth'
+import { WAYS, signInAsTestUser, signInWithGoogle, useAuth } from '../../data/auth'
+import { signInCode } from '../../data/data.parts'
+import { whenIdle } from '../../state/part'
+import { PartView } from '../../ui/patterns/PartView'
+import { emailWay } from './landing.parts'
 import { Button } from '../../ui/primitives/Button'
 import { Appear } from '../../ui/primitives/Appear'
 import { LegalLinks } from '../../ui/patterns/LegalLinks'
@@ -8,6 +13,13 @@ import styles from './Landing.module.css'
 
 export function Landing({ error }: { error?: string | null }) {
   const [signInError, setSignInError] = useState<string | null>(null)
+  // The email way chosen (D-474): its form in place of the ways in; asked for by a link opened without its address.
+  const asking = !!useAuth().linkNeedsAddress
+  const [byEmail, setByEmail] = useState(false)
+  // Where signing in goes on to (D-473), for the link the email way sends.
+  const next = (useLocation().state as { next?: string } | null)?.next
+  // Microsoft's and the email way's code once the landing is idle: a press then opens Microsoft's window at once.
+  useEffect(() => (WAYS.size > 1 ? whenIdle(signInCode.ahead) : undefined), [])
   // Who is being signed in (D-453): that button works until the session is there (the landing then goes) or it fails.
   const [going, setGoing] = useState<string | null>(null)
   const shownError = signInError ?? error
@@ -41,10 +53,25 @@ export function Landing({ error }: { error?: string | null }) {
                 </Button>
               ))}
             </span>
+          ) : isConfigured && (byEmail || asking) ? (
+            <PartView of={emailWay}>{(m) => <m.EmailWay next={next} asking={asking} onBack={() => setByEmail(false)} />}</PartView>
           ) : isConfigured ? (
-            <Button size="lg" tone="primary" working={going === 'google'} ended={signInError ? 'ill' : undefined} onClick={() => signIn('google', signInWithGoogle)}>
-              sign in with Google
-            </Button>
+            // The ways in (D-474): Google's the main one, then those switched on for this build.
+            <span className={styles.ways}>
+              <Button size="lg" tone="primary" working={going === 'google'} ended={signInError && going === null ? 'ill' : undefined} onClick={() => signIn('google', signInWithGoogle)}>
+                sign in with Google
+              </Button>
+              {WAYS.has('microsoft') && (
+                <Button size="lg" working={going === 'microsoft'} onPointerEnter={signInCode.ahead} onClick={() => signIn('microsoft', async () => (await signInCode.load()).signInWithMicrosoft())}>
+                  sign in with Microsoft
+                </Button>
+              )}
+              {WAYS.has('email') && (
+                <Button size="lg" onPointerEnter={emailWay.ahead} onClick={() => setByEmail(true)}>
+                  sign in with email
+                </Button>
+              )}
+            </span>
           ) : (
             <p className={styles.notice}>
               <span className={styles.warn}>!</span> Add the <code>VITE_FIREBASE_*</code> config to{' '}

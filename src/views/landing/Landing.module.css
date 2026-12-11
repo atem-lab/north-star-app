@@ -10,7 +10,8 @@
 }
 
 .page a,
-.page button {
+.page button,
+.page input {
   pointer-events: auto;
 }
 
@@ -79,4 +80,37 @@
 .legal {
   justify-content: flex-end;
   margin-bottom: auto;
+}
+
+/* The ways in (D-474), one under the other at the right, Google's first. */
+.ways {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+/* The email way's form and what it said, in the ways' place. */
+.way {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-3);
+  min-width: 32ch;
+}
+
+.said {
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--text-sm);
+}
+
+.said strong {
+  color: var(--fg-strong);
+  font-weight: var(--weight-medium);
+}
+
+.devLink {
+  color: var(--accent-yellow);
+  font-size: var(--text-xs);
 }

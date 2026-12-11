@@ -4,11 +4,12 @@ import {
   signInWithCredential,
   signInWithPopup,
   signOut as fbSignOut,
+  type User,
 } from 'firebase/auth'
 import { create } from 'zustand'
 import { firebase, isDemo, useEmulators } from './firebase'
 import { noted } from '../state/loads'
-import { presenceCode } from './data.parts'
+import { presenceCode, signInCode } from './data.parts'
 
 export type AuthUser = { id: string; email: string | null; name: string | null; photoURL: string | null }
 
@@ -18,6 +19,40 @@ type Auth = {
   error: { message: string } | null
   // Someone signed out in this page (C2): the page they were on is not remembered as where to go after signing in.
   signedOut?: boolean
+  // A sign-in link was opened where its address isn't kept: the landing asks which it was (D-474).
+  linkNeedsAddress?: boolean
+}
+
+const userOf = (u: User | null): AuthUser | null => u && { id: u.uid, email: u.email, name: u.displayName, photoURL: u.photoURL }
+
+// The ways in this build offers (D-474): Google always; Microsoft and the email link once switched on in Firebase
+// (docs/specs/sign-in.md §6), named in `VITE_SIGN_IN_WAYS` (`google,microsoft,email`).
+export const WAYS = new Set((import.meta.env.VITE_SIGN_IN_WAYS ?? 'google').split(','))
+
+// The address opened is a sign-in link (Firebase's own parameters on it).
+const linkHere = () => {
+  if (typeof location === 'undefined') return false
+  const q = new URLSearchParams(location.search)
+  return q.get('mode') === 'signIn' && q.has('oobCode')
+}
+// While a link is being used, the listener's first "nobody" is not the answer: sign-in stays loading until it's done.
+let finishing = false
+let linkHref = ''
+
+// Uses the link the page was opened with, by `email` or the address kept in this browser.
+export async function finishLinkSignIn(email?: string) {
+  finishing = true
+  useAuthStore.setState({ isLoading: true, error: null, linkNeedsAddress: false })
+  try {
+    await (await signInCode.load()).finishLink(linkHref, email)
+  } catch (e) {
+    // No address here, or a wrong one typed: the question stays (with why, for the wrong one).
+    const needs = ['NeedsAddress', 'WrongAddress'].includes((e as Error).name)
+    // Whoever was signed in already stays so.
+    useAuthStore.setState({ isLoading: false, user: userOf(firebase?.auth.currentUser ?? null), linkNeedsAddress: needs, error: (e as Error).name === 'NeedsAddress' ? null : { message: (e as Error).message } })
+  } finally {
+    finishing = false
+  }
 }
 
 // The onboarding's demo realm (demo.html, D-315): a made-up person, the made-up workspace's owner, never a Firebase user.
@@ -31,13 +66,18 @@ let started = false
 export function startAuth() {
   if (started || !firebase) return
   started = true
+  if (linkHere()) {
+    linkHref = location.href
+    void finishLinkSignIn()
+  }
   onAuthStateChanged(
     firebase.auth,
     (u) =>
+      (!finishing || u) &&
       useAuthStore.setState((was) => ({
         isLoading: false,
         error: null,
-        user: u && { id: u.uid, email: u.email, name: u.displayName, photoURL: u.photoURL },
+        user: userOf(u),
         signedOut: !u && !!was.user,
       })),
     (e) => useAuthStore.setState({ isLoading: false, user: null, error: { message: e.message } }),

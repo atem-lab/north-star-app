@@ -26,8 +26,12 @@ export function personKey(): PersonKey {
   if (named) sessionStorage.setItem(SAVED, named) // kit-ok: the stage's own session, dev only
   return named ?? (sessionStorage.getItem(SAVED) as PersonKey | null) ?? 'owner' // kit-ok: the stage's own session, dev only
 }
-export const keepPerson = (p: PersonKey) => sessionStorage.setItem(SAVED, p) // kit-ok: the stage's own session, dev only
+export const keepPerson = (p: PersonKey | `email:${string}`) => sessionStorage.setItem(SAVED, p) // kit-ok: the stage's own session, dev only
+// Someone signed in by a link (D-474): the person with that address, or a new one named after it.
+export const byEmail = (email: string): Person =>
+  Object.values(PERSONS).find((p) => p.email === email) ?? { uid: `e-${email.replace(/[^a-z0-9]/gi, '-')}`, name: email.split('@')[0], email }
 export const personOf = (): Person | null => {
-  const p = personKey()
+  const p = personKey() as string
+  if (p.startsWith('email:')) return byEmail(p.slice(6))
   return p === 'signed-out' ? null : (PERSONS[p as keyof typeof PERSONS] ?? PERSONS.owner)
 }

@@ -71,3 +71,7 @@ export const ACCESS_GIVE_UP_MS = 30_000
 export const UI_SIZE = { min: 75, max: 150, step: 5, normal: 100 } as const
 // Deleting an account (D-432) may take as long as its function may run.
 export const ACCOUNT_DELETE_MS = 540_000
+// How long the address a sign-in link was sent to is kept in the browser (D-474): a day.
+export const SIGN_IN_LINK_KEPT_MS = 86_400_000
+// How long before a sign-in link may be sent again (D-474): the first may still be on its way.
+export const SEND_AGAIN_MS = 30_000

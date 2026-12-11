@@ -1744,3 +1744,17 @@ Offered, not asked for: a deck's column width, the document reader's window.
 - a20b496f: C1 one sign-in store (tests/unit/authStore.test.ts, failing first); C2 `signedOut` from the store, the reload case found already right (the map corrected); C3 the routes and `keptAnywhere` (both situations failing first). Four situations in src/views/landing/landing.situation.ts; the sign-out one seen failing with the landing made to always remember.
 - f3d0d82e: C5, the contact links and sentences at `#talk`; functions deployed 2026-12-11 (every function updated). Q-039 closed.
 - Checked: build, check:bundle (first load 193.0 of 193 KB after making keptAnywhere smaller), kit, tokens, repeats, unit, situations 18, inventory. CI's situations job had failed twice on its own timing (a page over 10 s, a part recorded only when it came): both fixed.
+
+## Done (2026-12-11): sign-in step 1, the ways in (D-474)
+- The landing: `sign in with Google` (main), `sign in with Microsoft`, `sign in with email` (by `VITE_SIGN_IN_WAYS`, Google
+  alone by default until the console steps, sign-in.md §6). The email form (`EmailWay`, a part) sends a link, keeps the
+  address a day (`KEY.signInEmail`), `send again` after 30 s; a link opened at boot signs in behind the curtain, its
+  parameters taken off the address; opened elsewhere it asks for the address, a wrong one refused and asked again; a used
+  link says so. Microsoft's popup and the link code are the part `sign-in ways` (data/signInWays.ts), fetched ahead when
+  the landing is idle.
+- The first load grew 4.7 KB (Firebase's auth is one file: the link and Microsoft functions land in its chunk); the user
+  raised the budgets: first 198, after 663, workspace 910.
+- The stage's auth has links and Microsoft; its storage keeps what a tab's pages wrote; the runner presses only what
+  nothing lies over, types (`type`), and waits through a page going to another. 13 sign-in situations (landing), 27 in
+  all ok; tests/unit/signInWays.test.ts; unit 1370 ok.
+
