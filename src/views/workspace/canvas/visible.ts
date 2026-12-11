@@ -4,7 +4,7 @@
 // the next ones come. On the canvas, opened there (D-228), it follows the canvas's camera; elsewhere (focus, a pane
 // beside a plane, its window on the canvas) its own view in its layer.
 import { useEffect, useState, type RefObject } from 'react'
-import { useCanvasView, type PlaneCam } from '../../../state/canvasView'
+import { useCanvasView, type PlaneCam } from './viewStore'
 
 const BLOCK = 512
 

@@ -1,7 +1,7 @@
 import { example } from '../../../gallery/example'
 import { onCanvas, P } from '../../../gallery/canvas'
 import { drag } from '../../../gallery/docks'
-import { useCanvasView } from '../../../state/canvasView'
+import { useCanvasView } from './viewStore'
 import { CANVAS } from '../../../model/labels'
 
 export default example({

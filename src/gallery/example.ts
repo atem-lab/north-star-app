@@ -2,8 +2,8 @@
 // A component's states, each a render function or one with more to it; the gallery finds the files itself
 // (registry.ts) and mounts a state fresh each time it's picked (Mount.tsx).
 import type { ReactNode } from 'react'
-import type { Store } from '../state/wsStore'
-import type { WorkspaceCtx } from '../state/wsStore'
+import type { Store } from '../data/wsStore'
+import type { WorkspaceCtx } from '../data/wsStore'
 
 // The gallery's map (D-326, docs/foundation-audit-2026-10-31.md): what a component is, never where its file lives. A
 // category, in the building's order (foundations at the bottom, whole screens at the top), and a group inside it.

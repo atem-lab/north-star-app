@@ -24,7 +24,7 @@
 // data-key), what changed (added | changed | removed | moved), the chip's words, `was …` lines for hover, the agent's
 // reason, and where it was (a ghost: by x/y in its space, or from where its element was drawn when the preview opened).
 // Derived things get targets too: a matrix's new heads, a table's rows that join (by a rule or by hand) and new columns.
-import { activeStore, type Store, type WorkspaceCtx } from '../state/wsStore'
+import { activeStore, type Store, type WorkspaceCtx } from '../data/wsStore'
 import { CARD_COLLECTION, type Card } from '../model/cards'
 import { canvasOf } from '../model/canvases'
 import { kindOfPiece, KIND_NAME } from '../model/pieces'

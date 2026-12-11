@@ -1,6 +1,6 @@
 import { example } from '../../../gallery/example'
 import { onCanvas, P } from '../../../gallery/canvas'
-import { useCanvasView } from '../../../state/canvasView'
+import { useCanvasView } from '../canvas/viewStore'
 
 export default example({
   name: 'Package picking',

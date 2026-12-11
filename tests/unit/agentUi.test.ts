@@ -14,12 +14,12 @@ const env = vi.hoisted(() => {
   return { url, log: [] as string[] }
 })
 
-vi.mock('../../src/state/canvasView', async () => {
+vi.mock('../../src/views/workspace/canvas/viewStore', async () => {
   const { create } = await import('zustand')
   return { useCanvasView: create(() => ({ focusArrived: false, focusLeaving: false, size: { w: 1000, h: 800 }, cardSelected: null, panelShut: null, selected: null, beside: 0 })) }
 })
 vi.mock('../../src/views/workspace/find/find', async () => {
-  const { useCanvasView } = await import('../../src/state/canvasView')
+  const { useCanvasView } = await import('../../src/views/workspace/canvas/viewStore')
   return {
     clearFound: () => {},
     // As CanvasView answers a pick: the focus changes in the address, then arrives a moment later.
@@ -39,7 +39,7 @@ vi.mock('../../src/views/workspace/deck/Kanban', () => ({ goToTask: () => {}, se
 vi.mock('../../src/views/workspace/canvas/selection', () => ({ selectedIds: () => [], setSelection: (ids: string[]) => env.log.push(`select ${ids.join(',')}`) }))
 vi.mock('../../src/views/workspace/places/placeStore', () => ({ usePlace: { getState: () => ({ open: null, tasks: null }) }, openTasks: () => {} }))
 
-import { makeStore, registerStore } from '../../src/state/wsStore'
+import { makeStore, registerStore } from '../../src/data/wsStore'
 import { fixtureWs, ID } from './fixtures/ws'
 import { agentDriving, focus, select } from '../../src/agent/ui'
 

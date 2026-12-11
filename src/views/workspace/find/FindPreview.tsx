@@ -6,7 +6,7 @@ import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties 
 import { cardsOn } from '../../../data/places'
 import { CANVAS } from '../../../data/labels'
 import { useAuth } from '../../../data/auth'
-import { useCanvasView, type PlaneCam } from '../../../state/canvasView'
+import { useCanvasView, type PlaneCam } from '../canvas/viewStore'
 import { useWs } from '../canvas/context'
 import { docScrolledTo, paintIn, unpaint, watch } from './find'
 import type { Dest } from './findIndex'

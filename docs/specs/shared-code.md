@@ -121,7 +121,7 @@ vs agent chat; rule checking in ops vs cleaning on import (share limits, not cod
     link drag, the box select, `startMove`, a text's width. DrawSection on `dragPointer` (held, its `pointercancel`
     now heard: a cancelled draw makes nothing and leaves no listener).
   - `panPointer` (dragPointer.ts: `lazy` for a press on a cell, `end(moved)`) for the canvas, the focus and beside;
-    `zoomAt` in feel.ts for the three wheels; `toPlane`, `planeMiddle` in state/canvasView.ts (SideNav's two,
+    `zoomAt` in feel.ts for the three wheels; `toPlane`, `planeMiddle` in views/workspace/canvas/viewStore.ts (SideNav's two,
     `pasteSame`, BringCards, the box select).
   - `useBoardDrag` + `holdOnBoard` in deck/boardDrag.ts: Kanban's and CardKanban's press, the timeline's state and
     scale (its own day maths and edge scroll stay).

@@ -8,9 +8,9 @@
 // steps it to t in fixed frames as fast as it can, so the same t draws the same picture (headless shots, the poster).
 // At the end it holds 1 s, breaks the stage cell by cell and builds the first frame back (the app's one motion, D-034);
 // under reduced motion it shows the poster, still.
-import type { Store } from '../state/wsStore'
-import type { WorkspaceCtx } from '../state/wsStore'
-import { camOf, planeArea, setCam, useCanvasView, type Bounds } from '../state/canvasView'
+import type { Store } from '../data/wsStore'
+import type { WorkspaceCtx } from '../data/wsStore'
+import { camOf, planeArea, setCam, useCanvasView, type Bounds } from '../views/workspace/canvas/viewStore'
 import { isReducedMotion } from '../state/motion'
 import { runCells } from '../ui/primitives/Appear'
 import { finishAnimations, releaseAnimations, restart, step as stepClock, stepAnimations, yieldTask, realClock } from './clock'

@@ -3,7 +3,7 @@
 // top; shown with set()), the panel steps aside and the view takes in the package; the hand presses the band's `[−] 3`:
 // it folds into one blue card of rows, a bar in each member's colour. What each would write shown with set().
 import type { Card } from '../../data/cards'
-import { useCanvasView } from '../../state/canvasView'
+import { useCanvasView } from '../../views/workspace/canvas/viewStore'
 import { aim, camera, cursor, onStage, run, set, wait, type Scene } from '../director'
 import { PLANE_K, byText, focusRoute, frameTo, moved, smallPlane } from '../fixtures/kit'
 import { stage } from '../fixtures/o10'

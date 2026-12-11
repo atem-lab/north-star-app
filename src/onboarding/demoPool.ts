@@ -7,7 +7,7 @@
 // dialog) hand it over in order. A browser without `moveBefore`, or a second Demo while it's lent: a frame of its own.
 // No React here: Demo.tsx and the tests (demoPool.test.tsx) drive it.
 
-import { useCanvasView } from '../state/canvasView'
+import { useCanvasView } from '../views/workspace/canvas/viewStore'
 
 export const DEMO_NS = 'north-star-demo'
 // The frame's size until the scene says its own (onboarding.md §6.2: "960 × 600 CSS px, scaled into the card").

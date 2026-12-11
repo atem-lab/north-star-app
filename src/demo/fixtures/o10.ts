@@ -2,7 +2,7 @@
 // drags (shift-click, alt-drag a box), a panel scrolled as a wheel would, a scene's own CSS (a part hidden), the card
 // panel shut for a card, and a link drawn as the `›`'s drop would have made it. Kept apart from kit.ts (O9's).
 import type { Edge } from '../../data/edges'
-import { planeArea, useCanvasView } from '../../state/canvasView'
+import { planeArea, useCanvasView } from '../../views/workspace/canvas/viewStore'
 import { isReducedMotion } from '../../state/motion'
 import { find, key, run, type Action, type Ctx } from '../director'
 import { ease, onStage, putStyle } from '../stageKit'

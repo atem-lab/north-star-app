@@ -4,11 +4,11 @@
 // the canvas and leaves it in edit mode there, to be moved where you want it.
 import { useState } from 'react'
 import { addPiece, type Box } from '../../../data/pieces'
-import { getWs } from '../../../state/wsStore'
+import { getWs } from '../../../data/wsStore'
 import { CANVAS, STICKY_H } from '../../../data/labels'
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
-import { bringIntoView, canvasCenter, setEditing } from '../../../state/canvasView'
+import { bringIntoView, canvasCenter, setEditing } from './viewStore'
 
 export type WizardTemplate<S> = { key: string; name: string; hint: string; setup: () => S }
 

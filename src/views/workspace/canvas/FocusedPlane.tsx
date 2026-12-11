@@ -13,7 +13,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
 import { GRID } from '../../../data/pieces'
-import { glide, stopGlide, useCanvasView, type PlaneCam, type ScreenRect } from '../../../state/canvasView'
+import { glide, stopGlide, useCanvasView, type PlaneCam, type ScreenRect } from './viewStore'
 import { stopFollowing } from './collab'
 import { isReducedMotion } from '../../../state/motion'
 import { isOpen } from './shownBox'

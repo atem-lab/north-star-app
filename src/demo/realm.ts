@@ -2,7 +2,7 @@
 // the real views keep outside React, put back as it was when the page loaded, so a scene or an example starts afresh.
 // What was left in the page's own storage (the split, snapping, the side view's tab…; demo.html and gallery.html keep it
 // in memory) goes too, but for the app's theme and motion, which both pages follow.
-import { useCanvasView } from '../state/canvasView'
+import { useCanvasView } from '../views/workspace/canvas/viewStore'
 import { useKanbanUi } from '../views/workspace/deck/Kanban'
 import { useMatrixUi } from '../views/workspace/matrix/Matrix'
 import { useTableUi } from '../views/workspace/table/Table'

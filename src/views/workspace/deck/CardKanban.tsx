@@ -17,7 +17,7 @@ import { memo, useMemo, useRef, type CSSProperties, type PointerEvent as ReactPo
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
 import { updateCards, type Card } from '../../../data/cards'
-import { useCanvasView, type PlaneCam } from '../../../state/canvasView'
+import { useCanvasView, type PlaneCam } from '../canvas/viewStore'
 import { useWs } from '../canvas/context'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { boxKey, boxPatch, byBox, byColumn, columnsOf, FIELD_NAME, heldCards, isPriorities, NO_VALUE, placeOf, rowFieldOf, rowsOfField, scorer, sureOf, takes, type CardCol } from '../../../model/kanbanCards'

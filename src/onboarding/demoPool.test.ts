@@ -8,7 +8,7 @@ import { StrictMode, act, createElement, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
 import { disposeDemoPool, giveBack, lend, poolState, preloadDemo, resetPoolForTests } from './demoPool'
-import { useCanvasView } from '../state/canvasView'
+import { useCanvasView } from '../views/workspace/canvas/viewStore'
 import { Demo } from './Demo'
 
 const g = globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }

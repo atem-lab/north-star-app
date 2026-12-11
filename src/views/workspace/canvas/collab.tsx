@@ -9,7 +9,7 @@
 import { useEffect, useRef, type RefObject } from 'react'
 import { cursorAt, dragOf, hasSelected, onCursorMove, selectionOf, setCursor, setPresencePlane, setPresenceSelection, usePresence, type Peer } from '../../../data/presence'
 import { selectTask, selectTasks, useKanbanUi } from '../deck/Kanban'
-import { camOf, planeArea, setCam, useCanvasView } from '../../../state/canvasView'
+import { camOf, planeArea, setCam, useCanvasView } from './viewStore'
 import { isReducedMotion } from '../../../state/motion'
 import { useThemeAccent } from '../../../state/theme'
 import { CANVAS } from '../../../data/labels'

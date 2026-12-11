@@ -49,7 +49,7 @@ import {
   type Shown,
   type Step,
 } from '../../../data/matrix'
-import { fitInto, glide, useCanvasView, type Bounds, type PlaneCam } from '../../../state/canvasView'
+import { fitInto, glide, useCanvasView, type Bounds, type PlaneCam } from '../canvas/viewStore'
 import { AutosaveField } from '../../../ui/primitives/AutosaveField'
 import { followAdded, useFollowAdded } from '../canvas/followAdded'
 import { useWs } from '../canvas/context'

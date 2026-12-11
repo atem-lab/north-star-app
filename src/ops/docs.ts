@@ -18,7 +18,7 @@ import { cardDoc } from '../model/cards'
 import { MAIN } from '../model/canvases'
 import { CARD_COLLECTION, type Card } from '../model/cards'
 import { WS_COLLECTIONS, type Docs, type RawDoc, type WsCollection } from '../model/fromDocs'
-import type { WorkspaceCtx } from '../state/wsStore'
+import type { WorkspaceCtx } from '../data/wsStore'
 import { DOC_COLLS, isDelete, type Coll, type Write } from './types'
 
 export type DocStore = Map<Coll, Map<string, RawDoc>>

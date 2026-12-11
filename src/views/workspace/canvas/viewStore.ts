@@ -2,11 +2,11 @@
 // for the tab's life, so leaving the workspace and coming back finds the canvas where it was. `center` is the canvas point in the middle of the screen,
 // where the side nav's `+` puts new things.
 import { create } from 'zustand'
-import { DUR, glideValues } from '../ui/foundation/motion'
-import { zoomLeast } from '../ui/foundation/feel'
-import { tokenPx } from '../styles/cssToken'
-import { boundsOf } from '../model/layout'
-import { KEY, keepLocal, readLocal } from './local'
+import { DUR, glideValues } from '../../../ui/foundation/motion'
+import { zoomLeast } from '../../../ui/foundation/feel'
+import { tokenPx } from '../../../styles/cssToken'
+import { boundsOf } from '../../../model/layout'
+import { KEY, keepLocal, readLocal } from '../../../state/local'
 
 export type Cam = { x: number; y: number; zoom: number }
 

@@ -32,7 +32,7 @@ import { CompetitorProfile, CompetitorFeatures, Criteria, hasMatches, InPackages
 import { createEdge, defaultKind, deleteEdge, FOR, type Edge, type EdgeKind } from '../../../data/edges'
 import { linkLabel } from '../../../model/edges'
 import { addEvidence, EVIDENCE_KINDS, mismatch, removeEvidence, tally, updateEvidence, type Evidence, type EvidenceKind, type Stance } from '../../../data/evidence'
-import { glide, planeArea, useCanvasView } from '../../../state/canvasView'
+import { glide, planeArea, useCanvasView } from '../canvas/viewStore'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { cardEntry, whereList } from '../plane/cardEntry'
 import { InPlaceMenu } from '../../../ui/patterns/InPlaceMenu'

@@ -9,7 +9,7 @@
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
 import type { Label } from '../../../data/labels'
-import { camOf, fitInto, glide, planeArea, setCam, useCanvasView, type Bounds } from '../../../state/canvasView'
+import { camOf, fitInto, glide, planeArea, setCam, useCanvasView, type Bounds } from './viewStore'
 import { create } from 'zustand'
 import type { ReactNode } from 'react'
 import { PIECE_GLYPH, TEXT_GLYPH } from './glyphs'

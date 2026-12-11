@@ -4,7 +4,7 @@
 // Arrows move it (kept inside), the keyboard's focus going along so the one left behind isn't ringed; every other key on
 // a selected cell goes to the grid's own `onKey`. Not while typing, a menu or a panel has the keys, nor with ⌘/Ctrl/⌥.
 import { useEffect, useRef, type RefObject } from 'react'
-import { useCanvasView } from '../../../state/canvasView'
+import { useCanvasView } from './viewStore'
 import { keysTaken } from '../../../ui/foundation/focus'
 
 export type CellAt = { r: number; c: number }

@@ -3,7 +3,7 @@
 import { fromDocs } from '../model/fromDocs'
 import type { Workspace } from '../data/model'
 import type { WithId } from '../data/hooks'
-import type { WorkspaceCtx } from '../state/wsStore'
+import type { WorkspaceCtx } from '../data/wsStore'
 import { docsOf, toDocs, writeTo } from './docs'
 import type { Plan } from './types'
 import type { DocStore } from './docs'

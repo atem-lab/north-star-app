@@ -14,7 +14,7 @@
 // must release the locks in a finally around every turn, on unmount and on a workspace change (`releaseAgentLocks`).
 import { apply as applyOps, OpsRefused, type OpActor } from '../ops'
 import { setReadOnly, undo, useHistory } from '../data/history'
-import type { WorkspaceCtx } from '../state/wsStore'
+import type { WorkspaceCtx } from '../data/wsStore'
 import type { AgentEnv, Applied } from './contract'
 import { AGENT_LOCK } from './workflow'
 

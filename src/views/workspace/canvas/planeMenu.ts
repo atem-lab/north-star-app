@@ -9,7 +9,7 @@ import { deleteEdge, reverseEdge, updateEdge, type Edge } from '../../../data/ed
 import { LINK_KINDS } from '../../../model/edges'
 import { addLabel, deleteLabel, PARA_W, STICKY_W, type Label } from '../../../data/labels'
 import { snap, GRID } from '../../../data/grid'
-import { useCanvasView } from '../../../state/canvasView'
+import { useCanvasView } from './viewStore'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { TEXT_GLYPH } from './glyphs'
 import { linkTone } from '../plane/PlaneLinks'

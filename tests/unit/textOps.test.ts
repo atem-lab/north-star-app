@@ -12,7 +12,7 @@ import { buildBatch, REGISTRY } from '../../src/ops/registry'
 import { labelBox } from '../../src/model/labelBox'
 import { CARD } from '../../src/model/cards'
 import { inside, sectionHolds, cardBoxes } from '../../src/model/textPlace'
-import type { WorkspaceCtx } from '../../src/state/wsStore'
+import type { WorkspaceCtx } from '../../src/data/wsStore'
 import { ALICE, CAROL, fixtureDocs, ID, SEC, T, textWs, wsFrom } from './fixtures/ws'
 
 const NOW = T + 1000

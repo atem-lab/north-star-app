@@ -43,7 +43,7 @@ await signIn(A, alice.name)
 await A.goto(`${BASE}/workspaces/${seed.wid}`); await revealed(A)
 if (await waitFor(() => welcomeUp(A), 15000)) { await wait(800); await A.keyboard.press('Escape'); await wait(1500) }
 await settle(A, 2500, mk(A))
-await A.evaluate(async (email) => { const ws = (await window.__mod('/src/state/wsStore.ts')).getWs(); const W = await window.__mod('/src/data/workspaces.ts'); await W.inviteEmail(ws.workspace, email) }, `${bob.name.toLowerCase()}@example.com`)
+await A.evaluate(async (email) => { const ws = (await window.__mod('/src/data/wsStore.ts')).getWs(); const W = await window.__mod('/src/data/workspaces.ts'); await W.inviteEmail(ws.workspace, email) }, `${bob.name.toLowerCase()}@example.com`)
 
 const B = await page(b, theme)
 await signIn(B, bob.name)
@@ -190,7 +190,7 @@ await step('the tasks side view', async () => {
 await step('a task Alice gives Bob', async () => {
   await settle(B, 2500, mk(B))
   const tasks = await A.evaluate(() => (window.__ws?.tasks ?? []).map((t) => t.id))
-  const tid = tasks[0] ?? (await A.evaluate(async () => { const ws = (await window.__mod('/src/state/wsStore.ts')).getWs(); return ws.tasks?.[0]?.id }))
+  const tid = tasks[0] ?? (await A.evaluate(async () => { const ws = (await window.__mod('/src/data/wsStore.ts')).getWs(); return ws.tasks?.[0]?.id }))
   R.expect(!!tid, 'a task to give')
   await updateDoc(doc(alice.fs, 'workspaces', seed.wid, 'tasks', tid), { assignee: bob.uid, assigneeName: bob.name, givenAt: Date.now(), givenBy: alice.uid, updatedAt: Date.now() })
   await lesson(B, 'tasks-given', { ms: 25000 })

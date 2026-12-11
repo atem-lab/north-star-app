@@ -4,7 +4,7 @@
 import { CanvasScreen } from '../demo/views'
 import { MAIN, setCanvasHere } from '../data/canvases'
 import { WID } from '../demo/fixtures/pazar'
-import { camOf, useCanvasView } from '../state/canvasView'
+import { camOf, useCanvasView } from '../views/workspace/canvas/viewStore'
 import { onCanvas, P, PAZAR, type OnCanvas } from './canvas'
 import type { StateSpec } from './example'
 

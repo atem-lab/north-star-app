@@ -2,7 +2,7 @@
 // canvas `Launch week` in the workspace, no HUD. The hand presses `also on…`: the real prompt lists the canvases; it
 // picks `Launch week`: the same plane is now on both; out of edit mode its name and console say `⧉ 2` (what it
 // would write shown with set()).
-import { setEditing } from '../../state/canvasView'
+import { setEditing } from '../../views/workspace/canvas/viewStore'
 import { MAIN } from '../../data/canvases'
 import { aim, camera, cursor, onStage, run, set, wait, type Scene } from '../director'
 import { AT, CLEAR, PLANE_E, bare, base, byText, planeE, planeECards, planeEEdges } from '../fixtures/kit'

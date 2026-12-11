@@ -6,7 +6,7 @@
 // `still`: its contents keep the canvas's size though it isn't live (a matrix held still while it glides into focus).
 // `over`: what lies in the layer over the world, at screen size (a selected cell's bar).
 import type { CSSProperties, ReactNode, Ref } from 'react'
-import type { PlaneCam } from '../../../state/canvasView'
+import type { PlaneCam } from './viewStore'
 import { zsIn } from '../../../ui/primitives/Marks'
 
 type Props = {

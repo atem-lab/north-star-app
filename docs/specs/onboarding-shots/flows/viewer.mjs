@@ -116,7 +116,7 @@ await step('`?` lists only notes for viewers', async () => {
     const { useProgress } = await window.__mod('/src/onboarding/progress.ts')
     // The role as the app knows it (the workspace's roles), not Guide.tsx's store: a module another session is editing
     // gets a new URL (?t=…) in the dev server, and importing it here would read a second, empty copy.
-    const { getWs } = await window.__mod('/src/state/wsStore.ts')
+    const { getWs } = await window.__mod('/src/data/wsStore.ts')
     const { firebase } = await window.__mod('/src/data/firebase.ts')
     const role = getWs()?.workspace?.roles?.[firebase.auth.currentUser.uid] ?? null
     const model = gm.guideModel(useProgress.getState(), role)

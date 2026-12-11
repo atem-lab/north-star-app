@@ -1,9 +1,9 @@
 // The workspace's data as a store, without React (R9, docs/specs/agent.md §5): the store a workspace route makes
 // (`useWorkspaceStore` in views/workspace/context.ts) registers itself here, so code outside React (the ops layer, the
 // agent, tests in node) reads the workspace shown with `getWs()` and hears of changes with `subscribeWs()`.
-import type { WithId } from '../data/hooks'
-import type { Workspace } from '../data/model'
-import type { WorkspaceData } from '../data/workspaceData'
+import type { WithId } from './hooks'
+import type { Workspace } from './model'
+import type { WorkspaceData } from './workspaceData'
 
 export type WorkspaceCtx = WorkspaceData & {
   wid: string

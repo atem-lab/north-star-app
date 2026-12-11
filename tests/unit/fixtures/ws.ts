@@ -4,7 +4,7 @@
 // heading on the canvas, evidence, a competitor's feature and a match. Built as the listeners build it: raw docs
 // (`{ ...data, id }`) through src/model/fromDocs.ts. Every doc is in the shape firestore.rules (and clean.ts) accept.
 import { fromDocs, WS_COLLECTIONS, type Docs, type RawDoc } from '../../../src/model/fromDocs'
-import type { WorkspaceCtx } from '../../../src/state/wsStore'
+import type { WorkspaceCtx } from '../../../src/data/wsStore'
 import type { OpActor } from '../../../src/ops/types'
 
 export const WID = 'wsTablebook000000001'

@@ -8,7 +8,7 @@
 // out, or the person stops it. Everything that happened is a `Transcript`: steps with their calls, results, timings and
 // tokens, kept for the evals and (later) the usage log, which keeps counts and never text (§7.2 point 5).
 import type { Plan, OpActor, OpError } from '../ops/types'
-import type { WorkspaceCtx } from '../state/wsStore'
+import type { WorkspaceCtx } from '../data/wsStore'
 import type { Ids, ReadWs } from './read'
 import type { WhereView } from './read/tools'
 import type { AgentSettings, Changeset } from './changeset'

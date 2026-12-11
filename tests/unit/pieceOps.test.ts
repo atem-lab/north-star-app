@@ -13,7 +13,7 @@ import { deleteAny } from '../../src/ops/delete'
 import { buildBatch, REGISTRY } from '../../src/ops/registry'
 import { followerMoves, nearClearIn, stuckChain } from '../../src/model/pieceMoves'
 import { canvasGoes, withStuck } from '../../src/model/canvases'
-import type { WorkspaceCtx } from '../../src/state/wsStore'
+import type { WorkspaceCtx } from '../../src/data/wsStore'
 import { ALICE, fixtureDocs, ID, SEC, T, textWs, wsFrom } from './fixtures/ws'
 
 const NOW = T + 1000

@@ -2,7 +2,7 @@
 // it, no HUD. The hand picks a row of the table, `Portion counter…`, by its name: the plane's view glides to that card
 // and it's lit (selected); its panel is shut at once (as Enter leaves a card just named, D-250) so both halves stay in
 // the slot.
-import { useCanvasView } from '../../state/canvasView'
+import { useCanvasView } from '../../views/workspace/canvas/viewStore'
 import { camera, cursor, onStage, run, wait, type Scene } from '../director'
 import { PLANE_F, TABLE_F, bare, byText, focusRoute, lensFixture, shutPanelOnPick } from '../fixtures/kit'
 

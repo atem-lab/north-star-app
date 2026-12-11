@@ -45,7 +45,7 @@ import {
   type TextScale,
 } from '../../../data/labels'
 import { DESCRIPTION_MAX, describeWorkspace, renameWorkspace } from '../../../data/workspaces'
-import { useCanvasView } from '../../../state/canvasView'
+import { useCanvasView } from '../canvas/viewStore'
 import { heldAt, startGroupDrag, startMove, toggleSelected, useLanding } from '../canvas/selection'
 import { useGuides } from '../canvas/guides'
 import { useMotion } from '../../../state/motion'

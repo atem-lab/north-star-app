@@ -80,7 +80,7 @@ vi.mock('firebase/firestore', () => {
 
 import { onTracked, undo, useHistory } from '../../src/data/history'
 import { WS_COLLECTIONS, type Docs, type RawDoc } from '../../src/model/fromDocs'
-import { makeStore, registerStore } from '../../src/state/wsStore'
+import { makeStore, registerStore } from '../../src/data/wsStore'
 import { addCard, addPackage, deleteCard, deleteCards, discardCard, moveCard, retitleCard, updateCard, copyCards } from '../../src/data/cards'
 import { createEdge, deleteEdge, reverseEdge, updateEdge } from '../../src/data/edges'
 import { addEvidence, removeEvidence, updateEvidence } from '../../src/data/evidence'

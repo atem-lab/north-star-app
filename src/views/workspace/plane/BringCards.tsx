@@ -6,7 +6,7 @@
 import { useEffect, useMemo } from 'react'
 import { CARD_TYPES, type AnyType, type Card } from '../../../data/cards'
 import { bringIn, cardsOn, planesOf, withParts } from '../../../data/places'
-import { glide, planeArea, planeMiddle, useCanvasView } from '../../../state/canvasView'
+import { glide, planeArea, planeMiddle, useCanvasView } from '../canvas/viewStore'
 import { isReducedMotion } from '../../../state/motion'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { cardEntry, whereList } from './cardEntry'

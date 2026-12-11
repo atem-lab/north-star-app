@@ -15,7 +15,7 @@ import { buildBatch } from '../../src/ops/registry'
 import { axisEntries, editorChange, findCol, findEntry, oneChange } from '../../src/model/lens'
 import { entriesOf, type MatrixSetup } from '../../src/model/matrix'
 import type { TableSetup } from '../../src/model/table'
-import type { WorkspaceCtx } from '../../src/state/wsStore'
+import type { WorkspaceCtx } from '../../src/data/wsStore'
 import { ALICE, CAROL, ID, LENS, T, lensWs } from './fixtures/ws'
 
 const NOW = T + 1000

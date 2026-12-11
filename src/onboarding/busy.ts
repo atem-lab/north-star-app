@@ -2,8 +2,8 @@
 // app's own stores and the page, never from new calls in views; and the real stores events.ts watches (`realSources`).
 // Browser only (it reads `document`): queue.ts and events.ts stay testable in node, this is their wiring.
 import { useCurtain } from '../state/curtain'
-import { useCanvasView } from '../state/canvasView'
-import { getWs, subscribeWs } from '../state/wsStore'
+import { useCanvasView } from '../views/workspace/canvas/viewStore'
+import { getWs, subscribeWs } from '../data/wsStore'
 import { onTracked, useHistory } from '../data/history'
 import { usePresence } from '../data/presence'
 import { firebase } from '../data/firebase'

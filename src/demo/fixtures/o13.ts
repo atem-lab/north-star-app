@@ -7,7 +7,7 @@
 // demo hasn't got, so no scene opens a thread that has any).
 import { accents } from '../../styles/tokens'
 import { themeAccent } from '../../state/theme'
-import { useCanvasView } from '../../state/canvasView'
+import { useCanvasView } from '../../views/workspace/canvas/viewStore'
 import { usePresence, type Peer } from '../../data/presence'
 import { useThreadView } from '../../views/workspace/threads/Threads'
 import { demoThreads } from '../../data/threads'

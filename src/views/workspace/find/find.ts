@@ -8,7 +8,7 @@
 // match lands on the screen, shared by the preview and the going so they agree.
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { create } from 'zustand'
-import { fitInto, type Bounds, type PlaneCam } from '../../../state/canvasView'
+import { fitInto, type Bounds, type PlaneCam } from '../canvas/viewStore'
 import { isReducedMotion } from '../../../state/motion'
 import type { Place } from '../canvas/goTo'
 import { matchesIn, MOST } from '../../../model/findIndex'

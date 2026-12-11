@@ -2,7 +2,7 @@
 // anyone here can read (its text cut by the window's foot, faded), in edit mode, no HUD. The hand presses `unframe` in
 // its console: the window breaks cell by cell and the whole document lies open on the canvas at its own length (the
 // `open` it would write shown with set() at the press); the canvas glides down along it.
-import { setEditing } from '../../state/canvasView'
+import { setEditing } from '../../views/workspace/canvas/viewStore'
 import { camera, cursor, onStage, run, set, wait, type Scene } from '../director'
 import { CLEAR, base, piece } from '../fixtures/kit'
 import { DOC_TEXTS, NO_HUD, docText, glideTo, pageStyle } from '../fixtures/o12'

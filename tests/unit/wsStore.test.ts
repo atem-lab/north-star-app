@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { getWs, makeStore, registerStore, subscribeWs, type WorkspaceCtx } from '../../src/state/wsStore'
+import { getWs, makeStore, registerStore, subscribeWs, type WorkspaceCtx } from '../../src/data/wsStore'
 
 const ws = (wid: string) => ({ wid, canvas: 'main' }) as unknown as WorkspaceCtx
 

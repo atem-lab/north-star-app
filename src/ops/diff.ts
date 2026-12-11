@@ -1,7 +1,7 @@
 // What changed between two snapshots of a workspace (S3, agent.md §4.5 point 3): the preview's marks read this map.
 // Keyed by id (Firestore ids, `main`, `<plane>_<card>`, `<matrix>_<row>_<col>` never meet across collections).
 import { CARD_COLLECTION } from '../model/cards'
-import type { WorkspaceCtx } from '../state/wsStore'
+import type { WorkspaceCtx } from '../data/wsStore'
 import type { Coll } from './types'
 
 export type Change = {

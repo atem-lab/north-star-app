@@ -1,7 +1,7 @@
 // `piece-made` "Framed or unframed" (lessons.ts, D-349): a features table on the canvas in edit mode, its console
 // `EDIT … unframe … done`, no HUD. The hand presses `unframe`: the window breaks cell by cell while the table grows from
 // fitted in it to its own size, lying on the canvas (the `open` it would write shown with set() at the press).
-import { setEditing } from '../../state/canvasView'
+import { setEditing } from '../../views/workspace/canvas/viewStore'
 import { camera, cursor, onStage, run, set, wait, type Scene } from '../director'
 import { CLEAR, PLANE_F, TABLE_F, bare, lensFixture } from '../fixtures/kit'
 

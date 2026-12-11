@@ -2,7 +2,7 @@
 // the table in edit mode, no HUD. The hand takes the table and moves it to the plane's right edge: near it the table
 // snaps one step out and shows it'll link (the real stick hint); let go, it's stuck (`⇆ 02 Product` on it), its rows
 // now the plane's (what the drop would write shown with set()).
-import { setEditing } from '../../state/canvasView'
+import { setEditing } from '../../views/workspace/canvas/viewStore'
 import { aim, camera, cursor, onCanvas, onStage, run, set, wait, type Ctx, type Scene } from '../director'
 import { CLEAR, TABLE_F, bare, lensFixture, tableF } from '../fixtures/kit'
 

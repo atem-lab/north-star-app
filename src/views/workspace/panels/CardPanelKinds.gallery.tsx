@@ -1,7 +1,7 @@
 import { example } from '../../../gallery/example'
 import { onCanvas, P } from '../../../gallery/canvas'
 import { PACKAGE, withMatch, withPackage, withParts } from '../../../gallery/panels'
-import { useCanvasView } from '../../../state/canvasView'
+import { useCanvasView } from '../canvas/viewStore'
 
 const scroll = (to: string) => async () => {
   await new Promise((r) => setTimeout(r, 500))

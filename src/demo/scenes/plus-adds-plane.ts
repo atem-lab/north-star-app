@@ -4,7 +4,7 @@
 // The menu closes (its own) and a plane appears in the middle of the screen (what addPiece would have written there,
 // shown with set()), then goes into edit mode (the real setEditing) as `+` leaves a new piece.
 import { PIECE_SIZE, snap } from '../../data/pieces'
-import { setEditing } from '../../state/canvasView'
+import { setEditing } from '../../views/workspace/canvas/viewStore'
 import { aim, camera, cursor, onStage, run, set, wait, type Scene } from '../director'
 import { pazar, workspace, WID, P } from '../fixtures/pazar'
 

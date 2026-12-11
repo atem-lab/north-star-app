@@ -1,7 +1,7 @@
 import { createContext, useContext, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
-import { makeStore, registerStore, type Store, type WorkspaceCtx } from '../../../state/wsStore'
+import { makeStore, registerStore, type Store, type WorkspaceCtx } from '../../../data/wsStore'
 
-// The store and its type live in state/wsStore.ts (React-free, read outside React with `getWs()`, R9).
+// The store and its type live in data/wsStore.ts (React-free, read outside React with `getWs()`, R9).
 export type { WorkspaceCtx }
 
 export const WorkspaceContext = createContext<Store | null>(null)

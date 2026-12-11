@@ -3,7 +3,7 @@
 // page goes on), then the state's `setup` and its held hover.
 import { Component, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
-import { makeStore, registerStore, type Store } from '../state/wsStore'
+import { makeStore, registerStore, type Store } from '../data/wsStore'
 import { WorkspaceContext } from '../views/workspace/canvas/context'
 import { MAIN } from '../data/canvases'
 import { tiny, workspace, WID } from '../demo/fixtures/tiny'

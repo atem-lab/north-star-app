@@ -2,7 +2,7 @@
 // the workspace into a plan of writes in data terms; `validate` checks plans, `project` plays them onto a copy, `diff`
 // says what they change, and `apply` (firestore.ts, the one file here that talks to Firebase) writes them as one undo
 // step. Nothing here reads the screen, the signed-in user or a module global: everything comes from the OpCtx.
-import type { WorkspaceCtx } from '../state/wsStore'
+import type { WorkspaceCtx } from '../data/wsStore'
 import type { Role } from '../data/model'
 import type { WsCollection } from '../model/fromDocs'
 

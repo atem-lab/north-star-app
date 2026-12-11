@@ -13,7 +13,7 @@ import { placeOn, placeOnPlan, takeOff, takeOffPlan } from '../../src/ops/places
 import { OPS, REGISTRY, buildBatch } from '../../src/ops/registry'
 import { CARD } from '../../src/model/cards'
 import { overlaps } from '../../src/model/placement'
-import type { WorkspaceCtx } from '../../src/state/wsStore'
+import type { WorkspaceCtx } from '../../src/data/wsStore'
 import { ALICE, fixtureWs, ID, T } from './fixtures/ws'
 
 const NOW = T + 1000

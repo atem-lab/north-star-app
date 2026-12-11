@@ -3,7 +3,7 @@
 // `labelSelected`). The selection moves together, nudges with the arrows, copies (⌘C, ⌘V, ⌘D: in this tab; ⇧⌘V brings
 // the same cards instead, D-290), deletes with Delete, lets go with Escape.
 import { useEffect } from 'react'
-import { planeMiddle, useCanvasView } from '../../../state/canvasView'
+import { planeMiddle, useCanvasView } from './viewStore'
 import { addPackage, type Card } from '../../../data/cards'
 import { bringIn, elsewhere, planeOf, removeHere, type Place } from '../../../data/places'
 import { useHistory } from '../../../data/history'

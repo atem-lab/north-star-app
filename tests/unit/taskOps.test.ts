@@ -16,7 +16,7 @@ import { build, buildBatch } from '../../src/ops/registry'
 import { cleanTask } from '../../src/model/clean'
 import { isDay, ordersBetween } from '../../src/model/tasks'
 import type { KanbanSetup } from '../../src/data/tasks'
-import type { WorkspaceCtx } from '../../src/state/wsStore'
+import type { WorkspaceCtx } from '../../src/data/wsStore'
 import { ALICE, CAROL, ID, T, TASKS, taskDocs, tasksWs, wsFrom } from './fixtures/ws'
 
 const NOW = T + 1000

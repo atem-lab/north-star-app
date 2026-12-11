@@ -2,7 +2,7 @@
 // clicks put cards in or out, a drag on the plane boxes them in; a strip over the focus dock says how many and makes it
 // (`[package N]` or Enter), Escape stops. Whatever was selected when it began is picked to start.
 import { useEffect } from 'react'
-import { useCanvasView } from '../../../state/canvasView'
+import { useCanvasView } from '../canvas/viewStore'
 import { Appear } from '../../../ui/primitives/Appear'
 import type { Card } from '../../../data/cards'
 import { useWs } from '../canvas/context'

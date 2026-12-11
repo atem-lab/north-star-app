@@ -2,7 +2,7 @@
 // The hand takes it by its middle and moves it (the real carry at 0.8, the landing L's where it'll land), lets go;
 // then takes its bottom-right corner handle and pulls it bigger (the edges lit, the size shown). What each would write
 // shown with set() at the drop.
-import { setEditing } from '../../state/canvasView'
+import { setEditing } from '../../views/workspace/canvas/viewStore'
 import { aim, camera, cursor, onStage, run, set, wait, type Scene } from '../director'
 import { CLEAR, PLANE_E, bare, base, by, planeE, planeECards, planeEEdges } from '../fixtures/kit'
 

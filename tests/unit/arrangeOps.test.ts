@@ -15,7 +15,7 @@ import { foldsOf, packageBox } from '../../src/model/cardInside'
 import { piecesShown } from '../../src/model/textPlace'
 import { alignTo, spreadTo, type Box } from '../../src/model/layout'
 import { snap } from '../../src/model/grid'
-import type { WorkspaceCtx } from '../../src/state/wsStore'
+import type { WorkspaceCtx } from '../../src/data/wsStore'
 import type { RawDoc } from '../../src/model/fromDocs'
 import { ALICE, fixtureDocs, ID, T, wsFrom } from './fixtures/ws'
 

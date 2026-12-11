@@ -1,7 +1,7 @@
 // The empty chat's first asks call a deck late as the deck itself does (D-394): a task past its day, not finished.
 import { describe, expect, it } from 'vitest'
 import { firstAsks } from '../../src/agent/ui/suggest'
-import type { WorkspaceCtx } from '../../src/state/wsStore'
+import type { WorkspaceCtx } from '../../src/data/wsStore'
 
 const deck = { id: 'k', kind: 'kanban', name: 'Build', kanban: { cols: [{ id: 'todo', name: 'todo' }, { id: 'done', name: 'done', done: true }] } }
 const ws = (col: string, due: string) => ({ pieces: [deck], cards: [], evidence: [], tasks: [{ id: 't', pieceId: 'k', col, due }] }) as unknown as WorkspaceCtx

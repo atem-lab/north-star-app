@@ -8,7 +8,7 @@ import type { Card } from '../../data/cards'
 import type { TableSetup } from '../../data/table'
 import { key, pointOf, run, type Action, type Step, type Target } from '../director'
 import { P, pazar, workspace, WID } from './pazar'
-import { planeArea, useCanvasView } from '../../state/canvasView'
+import { planeArea, useCanvasView } from '../../views/workspace/canvas/viewStore'
 import { isReducedMotion } from '../../state/motion'
 import { ease, onStage, putStyle } from '../stageKit'
 

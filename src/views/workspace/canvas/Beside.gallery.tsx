@@ -1,7 +1,7 @@
 import { example } from '../../../gallery/example'
 import { onCanvas, P, PAZAR } from '../../../gallery/canvas'
 import { lensFixture, PLANE_F, TABLE_F } from '../../../demo/fixtures/kit'
-import { useCanvasView } from '../../../state/canvasView'
+import { useCanvasView } from './viewStore'
 
 const route = (plane: string, beside: string) => `/workspaces/${PAZAR.wid}?focus=${plane}&beside=${beside}`
 // The deck stuck to 01 Lunch, as the side view's `⇆ deck` would have it.

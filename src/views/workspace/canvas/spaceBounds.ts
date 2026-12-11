@@ -6,7 +6,7 @@
 import { CARD, type Card } from '../../../data/cards'
 import type { Edge } from '../../../data/edges'
 import type { Label } from '../../../data/labels'
-import type { Bounds } from '../../../state/canvasView'
+import type { Bounds } from './viewStore'
 import { keep, filterOf } from './planeFilter'
 import { foldedHeight, foldsOf, packageBox, type Box } from '../../../model/cardInside'
 import { labelBox } from '../text/TextItems'

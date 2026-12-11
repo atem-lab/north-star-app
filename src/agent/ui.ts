@@ -14,8 +14,8 @@
 // Each call is async (it waits for the view to get there), queued behind the one before (one at a time, a failure not
 // stopping the next), and counted by agentDriving (driving.ts) from being asked until half a second after it settles,
 // for onboarding. Dev only: `window.__agentUi` holds the facade once this module is loaded.
-import { getRealWs, getWs } from '../state/wsStore'
-import { glide, planeArea, useCanvasView } from '../state/canvasView'
+import { getRealWs, getWs } from '../data/wsStore'
+import { glide, planeArea, useCanvasView } from '../views/workspace/canvas/viewStore'
 import { canvasParams } from '../app/paths'
 import { clearFound, findGo } from '../views/workspace/find/find'
 import { goToCard } from '../views/workspace/panels/CardPanel'
@@ -29,7 +29,7 @@ import { piecesShown } from '../model/textPlace'
 import { cardsOn } from '../model/placement'
 import { CARD, isOnPlane } from '../model/cards'
 import { kindOfPiece, sticks } from '../model/pieces'
-import type { WorkspaceCtx } from '../state/wsStore'
+import type { WorkspaceCtx } from '../data/wsStore'
 import { agentDriving, queued } from './driving'
 import { DUR } from '../ui/foundation/motionTokens'
 

@@ -1,7 +1,7 @@
 // `piece-made` "Done when you're done" (lessons.ts, D-349): a plane on the canvas in edit mode, its
 // console showing `EDIT 500 × 325 … done`, no HUD. The hand goes to `done` and presses it (the real console's press):
 // edit mode ends, the handles and the cyan frame go, the console with them as the hand moves off.
-import { setEditing } from '../../state/canvasView'
+import { setEditing } from '../../views/workspace/canvas/viewStore'
 import { aim, camera, cursor, onStage, run, wait, type Scene } from '../director'
 import { CLEAR, PLANE_E, bare, base, planeE, planeECards, planeEEdges } from '../fixtures/kit'
 

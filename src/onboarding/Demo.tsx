@@ -10,7 +10,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useMotion } from '../state/motion'
 import { useTheme } from '../state/theme'
-import { useCanvasView } from '../state/canvasView'
+import { useCanvasView } from '../views/workspace/canvas/viewStore'
 import { Button } from '../ui/primitives/Button'
 import styles from './Demo.module.css'
 import { DEMO_NS, STAGE, canMove, giveBack, lend, setFrameClass, setSrcBase, type Pool } from './demoPool'

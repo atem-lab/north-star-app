@@ -4,7 +4,7 @@
 // typed: `This week`, `↵`. Then the hand takes it by its name and moves it: what's inside goes with it (its own carry
 // and landing marks; the move shown with set() at the drop).
 import { CANVAS, type Label } from '../../data/labels'
-import { useCanvasView } from '../../state/canvasView'
+import { useCanvasView } from '../../views/workspace/canvas/viewStore'
 import { aim, camera, cursor, key, onCanvas, onStage, run, wait, type Ctx, type Scene } from '../director'
 import { CLEAR, base, text, type } from '../fixtures/kit'
 import { DEMO_USER, PEOPLE } from '../fixtures/pazar'

@@ -14,7 +14,7 @@ import { kindOf } from '../../src/model/labels'
 import { cardsOn } from '../../src/model/placement'
 import { clashes, overlap, within, type Box } from '../../src/model/layout'
 import { kindOfPiece } from '../../src/model/pieces'
-import type { WorkspaceCtx } from '../../src/state/wsStore'
+import type { WorkspaceCtx } from '../../src/data/wsStore'
 import { ALICE, fixtureDocs, ID, T, wsFrom } from './fixtures/ws'
 import { mediumWs } from './fixtures/workspaces'
 

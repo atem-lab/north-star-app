@@ -1,6 +1,6 @@
 import { example } from '../../../gallery/example'
 import { onCanvas, P, PAZAR } from '../../../gallery/canvas'
-import { useCanvasView } from '../../../state/canvasView'
+import { useCanvasView } from './viewStore'
 
 const LAUNCH = 'c-launch'
 const AT = PAZAR.workspace.createdAt + 24 * 3600 * 1000

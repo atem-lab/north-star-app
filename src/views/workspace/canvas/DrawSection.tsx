@@ -4,7 +4,7 @@
 import { useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { addLabel, SECTION_MIN } from '../../../data/labels'
 import { snap } from '../../../data/grid'
-import { useCanvasView } from '../../../state/canvasView'
+import { useCanvasView } from './viewStore'
 import { useWs } from './context'
 import { dragPointer } from '../../../ui/foundation/dragPointer'
 import styles from './DrawSection.module.css'

@@ -3,7 +3,7 @@
 // (shown with set(), what `addCard` would have made) with its panel open, the title field ready; a title typed at a
 // person's pace, Enter keeps it (the panel shuts, the card stays, named). What the title would write shown with set().
 import type { Card } from '../../data/cards'
-import { useCanvasView } from '../../state/canvasView'
+import { useCanvasView } from '../../views/workspace/canvas/viewStore'
 import { aim, cursor, inFocus, key, run, set, wait, type Scene } from '../director'
 import { PLANE_K, focusRoute, moved, rightClick, smallPlane, type } from '../fixtures/kit'
 import { stage, view } from '../fixtures/o10'
