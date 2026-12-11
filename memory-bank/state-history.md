@@ -1714,6 +1714,13 @@ Offered, not asked for: a deck's column width, the document reader's window.
 - **measure:loads' seeding without WebGL too (D-468):** CI's `loads` failed again after 53f6279 (1c62910, e6f0686, a rerun): the browser that seeds still had WebGL, opened the landing and carve's software compile held it past puppeteer's 3 minutes (`Runtime.callFunctionOn timed out`). Where WebGL is software it now relaunches with `--disable-3d-apis` before the landing. Checked locally with Chrome forced to SwiftShader: whole run, within the baseline.
 - **Kit v0.18.2:** only new icon files in its release (`logo-on-black.png`, `logo-on-white.png`: the logo on a ground with a margin); its src/ and fonts the same as v0.18.1's, so nothing in the app changes. Checked: unit, lessons, gallery, tokens, kit, repeats, bundle 192.7/193, lint, both builds.
 
+## Done (the refactor's letter B, the boot, D-471, 2026-12-11)
+- B7 5de2da20 (`noted` kind), B6 f4154d1a (fetchWorkspaceAhead lets go), B3 e351df23 (holds counted, a page's key and
+  words from its part), B4 11512a6b (`usePartHeld`), 86f9b0c0 (old keys by rule), B1 6f0ac0c9 (Crash round the shell,
+  `Quiet` backdrop and curtain, the way back by the router), 3849d4e9 (data/account.ts out of the first load), B2
+  4ebe5300 (offline), B5 3a0636d2 (kept: two contexts, written down), B8 8c1f1220 (data/wsStore.ts,
+  views/workspace/canvas/viewStore.ts), B9 kept (no Suspense or lazy). Checks as in D-471's entry. Not pushed.
+
 ## Done (the refactor's letter A, before the app runs, D-470, 2026-12-10)
 - The map re-read against the code: three fixes in docs/system-map (motion isn't read before paint; the `northstar.`
   keys listed; `north-star:agent-dev-stub` is the stub's output mark, not a key).

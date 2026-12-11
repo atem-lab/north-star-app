@@ -8264,3 +8264,29 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
   moving the old values (people would lose settings and saved keys); Firestore/RTDB started in boot (would bring them
   into the first load).
 
+
+### D-471 · 2026-12-11 · Accepted (the refactor's letter B, D-469; the user: "B harfine geç")
+**The app's boot: no blank page on an error, offline told apart, one hold per page, stores beside their feature.**
+- *Errors:* `Crash` (src/app/Crash.tsx) stands round the routes and again round the whole shell, both inside the router,
+  so its way back (`← back to workspaces`) is a move in the app, never a page load. The backdrop and the curtain are each
+  in a `Quiet` boundary: one that throws goes away, said in the console; a failed curtain reveals the page.
+- *Offline:* code that can't be fetched while `navigator.onLine` is false spends no reload: it fails as `NotFetched`
+  with `offline` (state/reload.ts), and the crash page says "You're offline" with `try again`, which draws the page
+  again in place. Online it is one reload onto the new version, as before (D-451). No fetch of index.html to tell them
+  apart: it would cost the first load and say no more.
+- *The curtain:* holds are counted per key; a page holds with its part's key and its part's `says` (`useHoldPage`,
+  `usePartHeld` in state/curtain.ts, used by App's page parts and by `PartView` alike); the curtain's own words are
+  only auth and fonts. `fetchWorkspaceAhead` returns its unsubscribe. `noted()`'s line is `kind: 'noted'`, and
+  measure:loads prints what failed with nobody waiting.
+- *Stores:* `src/state` keeps the app-wide stores; the workspace store is `src/data/wsStore.ts`, the canvas's view
+  store `src/views/workspace/canvas/viewStore.ts` (not `canvasView.ts`: it would clash with CanvasView.tsx on a
+  case-blind disk).
+- *Kept:* the curtain draws in its own canvas and GPU context beside the backdrop's (it lies over the page, the
+  backdrop under it; a context draws into one canvas), both reading sceneClock's one clock and dim; no `Suspense` or
+  `lazy` in the app (D-458).
+- *First load:* to stay under its 193 KB, old keys move by their naming rule instead of a table, and signing in again
+  and deleting the account moved to src/data/account.ts (only Settings and the backoffice import it): 192.8 KB.
+- *Checked:* build, check:bundle, check:kit, check:tokens, check:repeats, unit 1349 (crash, offline, curtainHolds,
+  partHeld, fetchAhead, loadsNoted new), check:flows 42 (offline.flow.mjs new, seen failing on the old code),
+  check:scenes, gallery, PartView's live examples, measure:loads within its baseline; headless Chrome on the build:
+  the landing with no errors, the first paint and old keys as in D-470.
