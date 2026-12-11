@@ -23,8 +23,9 @@ const args = process.argv.slice(2)
 const only = args.includes('--names') ? ['names'] : ['names', 'copies', 'unused']
 const TOOLS = { jscpd: '4.3.0', knip: '5.88.1', typescript: '5.9.3' }
 
-// The dev-only gallery, the demo realm, tests: their own helpers may share a name with the app's.
-const apart = [/^src\/gallery\//, /^src\/demo\//, /\.gallery\.tsx$/, /\.test\.tsx?$/, /\.d\.ts$/]
+// The dev-only gallery, the demo realm, tests: their own helpers may share a name with the app's; the situations'
+// Firebase in memory (src/situations/firebase/) stands in for the SDK, so its names are the SDK's.
+const apart = [/^src\/gallery\//, /^src\/demo\//, /^src\/situations\/firebase\//, /\.gallery\.tsx$/, /\.test\.tsx?$/, /\.d\.ts$/]
 
 // ---- names: { name: [files] } for every exported function, const or class declared in two files or more. A
 // re-export (`export { x } from`) declares nothing and isn't counted.
@@ -81,7 +82,7 @@ function unused() {
     JSON.stringify({
       // What starts something: the three pages, tests, the evals, the scripts, the build's configs (the demo's reads
       // src/demo/demoCss.ts); a gallery example is found by a glob.
-      entry: ['index.html', 'demo.html', 'gallery.html', 'src/main.tsx', 'src/demo/main.tsx', 'src/demo/firebaseStub.ts', 'src/gallery/main.tsx', 'src/**/*.gallery.tsx', 'src/**/*.test.ts', 'tests/**/*.{ts,mjs}', 'evals/**/*.{ts,mjs}', 'scripts/*.mjs', 'vite.config.ts', 'vite.demo.config.ts', 'vitest.config.ts'],
+      entry: ['index.html', 'demo.html', 'gallery.html', 'src/main.tsx', 'src/demo/main.tsx', 'src/demo/firebaseStub.ts', 'src/situations/firebase/*.ts', 'src/gallery/main.tsx', 'src/**/*.gallery.tsx', 'src/**/*.test.ts', 'tests/**/*.{ts,mjs}', 'evals/**/*.{ts,mjs}', 'scripts/*.mjs', 'vite.config.ts', 'vite.demo.config.ts', 'vite.situations.config.ts', 'vitest.config.ts'],
       project: ['src/**/*.{ts,tsx}'],
       ignoreDependencies: ['.*'],
     }),

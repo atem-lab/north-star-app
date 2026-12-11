@@ -136,7 +136,6 @@
   "copies": {
     "evals/tasks/edit.ts <> evals/tasks/edit.ts": 12,
     "src/agent/read/space.ts <> src/agent/read/space.ts": 7,
-    "src/app/Crash.module.css <> src/views/workspace/canvas/WorkspaceLayout.module.css": 13,
     "src/demo/Stage.tsx <> src/gallery/Mount.tsx": 10,
     "src/demo/scenes/documents.ts <> src/demo/scenes/kind-documents.ts": 13,
     "src/demo/scenes/for-filter.ts <> src/demo/scenes/plane-filter.ts": 18,

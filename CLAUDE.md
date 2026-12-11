@@ -62,6 +62,9 @@ Functions in `functions/` for the assistant's shared workspace key (D-079).
   (knip), no more than scripts/repeats-baseline.json (D-391); `-- --names` is the fast part the hook and commits run,
   the whole runs in CI's own job (~10 s, tools in its own cache); `-- --write` lowers the baseline, `-- --admit names`
   takes one in on purpose
+- `npm run situations`: the app on Firebase in memory (http://localhost:5290, D-472, docs/specs/situations.md §4),
+  seeded and failed by the address: `?person=owner|editor|viewer|new|invited|asking|lab-admin|signed-out`,
+  `?data=pazar|none`, `?fault=<door>:<name part>:<how>` (e.g. `/workspaces/pazar?focus=p-lunch&person=viewer`)
 - `npm run situations:inventory`: what the app has (paths, parts, data, calls, fetches, actions, places that say a
   failure, a wait or an empty, and the generated route × person × setting × device) and which situations cover it
   (D-472, docs/specs/situations.md §8); `-- --check` (CI) refuses a new one with no situation, the baseline

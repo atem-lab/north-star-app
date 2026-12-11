@@ -5,8 +5,9 @@ path'ler olarak define edilir ve seçilen durum ve path'e göre ne göreceğimiz
 Before that: a fix should never stay words, and a fix broken later should never go unseen; to be seen component by
 component, system by system, page by page, or all of it.
 
-Status: **steps 1, 2 and 3a done** (the spec; `npm run situations:inventory`, 329 things, none covered yet, in CI; the
-faults at every door); **step 3b next** (Firebase in memory for the stage). Steps in §9.
+Status: **steps 1–3 done** (the spec; `npm run situations:inventory`, 329 things, none covered yet, in CI; the faults
+at every door; the stage: `npm run situations`, the app on Firebase in memory); **step 4 next** (the runner). Steps in
+§9.
 
 ---
 
@@ -100,6 +101,19 @@ stub (src/demo/firebaseStub.ts, vite.demo.config.ts); that stub grows into a Fir
 the app imports, by name, answering as the SDK does: documents, queries, listeners, batches, the Realtime Database's
 values, sign-in as a made-up person, the server functions answered by stand-ins). So the app's own data code runs
 unchanged on the stage, the doors and their faults included; it is never in the app's build.
+
+Built (step 3b): `npm run situations` serves the app on port 5290 (vite.situations.config.ts; its env only
+src/situations/.env.situations, so the real project's config never reaches it). `src/situations/firebase/`: app (starts
+the seed), auth (the person signed in from the start), firestore, database, functions (stand-ins: `syncAccess`; one
+with none fails saying so), storage, memory (what they keep; every answer waits for the seed), persons (`?person=`),
+seed (`?data=pazar`, the default, or `none`: Pazar's fixture through `toDocs` under its own ids, its members, an invite
+and a request to join, every lesson seen but by `new`). The demo's clock is stood in for (today, the browser's time).
+tests/unit/situationsFirebase.test.ts holds its answers to Firestore's and the Realtime Database's. Seen working: the
+landing signed out, the workspaces page (owner, new), Pazar's canvas, a plane in focus as a viewer (no `+`), Docs and
+Tasks as the page, a write landing and drawn, a card made from `+` and taken back by ⌘Z, a listener failing
+(`?fault=listen:customers:fails`: "Part of this workspace couldn't be read").
+Not yet: `big`, `small` and `empty` data, the others in the room (presence), the time axis (a fixed day), the rest of
+the functions' stand-ins: each comes with the situations that need it.
 A situation says its ground; the default is the stage.
 
 ## 5. What is checked
@@ -196,8 +210,8 @@ Each step is checked and committed on its own; nothing after step 1 starts befor
 1. **This spec and its decision** (D-472). The user reads it; §10 asked.
 2. **The inventory** (`situations:inventory`): the list in §8 from the registries, every item uncovered at first; its
    baseline. Nothing in the app changes.
-3. **(a) Faults at the doors** (§3): built. **(b) The memory back end** for the stage (§4): the stage opens every
-   page with writes that land. The flows still pass; check:bundle shows nothing of it in a build.
+3. **(a) Faults at the doors** (§3): built. **(b) The memory back end** for the stage (§4): built; the stage opens
+   every page with writes that land. The flows still pass; check:bundle shows nothing of it in a build.
 4. **The runner**: `check:situations` (headless Chrome, as check:flows), the always-checks (§5), named situations as
    files (§6); the flows moved onto it; letters A and B's situations written first (the first paint per setting, old
    keys, the crash page, offline, a failed curtain and backdrop, a page's hold, fetching ahead).

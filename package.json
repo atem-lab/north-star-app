@@ -33,6 +33,7 @@
     "eval:quick": "node evals/cli.mjs --set regression",
     "lint": "eslint --max-warnings=-1 .",
     "check:flows": "node scripts/check-flows.mjs",
+    "situations": "vite --config vite.situations.config.ts",
     "situations:inventory": "node scripts/situations-inventory.mjs"
   },
   "dependencies": {

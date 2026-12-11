@@ -86,11 +86,11 @@ RULES.code = [
   // D-458: a live read is a source (data/live.ts): shared by everyone who reads the same key, answered the same three
   // ways, measured. The hooks built on it (data/hooks.ts) are its home; a listener written by hand is none of that.
   // One-time reads are counted with them: each is a wait someone sees and nothing measures.
-  ['rawRead', /\b(?:onSnapshot|getDocs?|getDocFromCache|getDocsFromServer|getCountFromServer|onValue|onChildAdded|onChildRemoved|httpsCallable|getBlob|getBytes|getDownloadURL)\(/g, /^src\/data\/(?:hooks|live|reads|firebase)\.ts$/],
+  ['rawRead', /\b(?:onSnapshot|getDocs?|getDocFromCache|getDocsFromServer|getCountFromServer|onValue|onChildAdded|onChildRemoved|httpsCallable|getBlob|getBytes|getDownloadURL)\(/g, /^src\/data\/(?:hooks|live|reads|firebase)\.ts$|^src\/situations\/firebase\//],
   // D-458: a write is made through data/writes.ts (counted: where it went, how many times), or through `tracked` for
   // the workspace's own content. The Realtime Database's writers have everyday names (`set`, `update`, `remove`), so
   // there it is the import that is refused.
-  ['rawWrite', /\b(?:setDoc|updateDoc|deleteDoc|addDoc|writeBatch|uploadBytes|uploadBytesResumable|uploadString|deleteObject)\(|import \{[^}]*\b(?:set|update|remove|push|runTransaction|onDisconnect)\b[^}]*\} from 'firebase\/database'/g, /^src\/data\/writes\.ts$/],
+  ['rawWrite', /\b(?:setDoc|updateDoc|deleteDoc|addDoc|writeBatch|uploadBytes|uploadBytesResumable|uploadString|deleteObject)\(|import \{[^}]*\b(?:set|update|remove|push|runTransaction|onDisconnect)\b[^}]*\} from 'firebase\/database'/g, /^src\/data\/writes\.ts$|^src\/situations\/firebase\//],
   // D-458: a failure that vanishes. In the data layer a failure nobody waits for is handed to `noted(what)`
   // (state/loads.ts), which says it once in the console; anything else goes on to whoever asked.
   ['silentFail', /\.catch\(\(\) => \{\}\)/g, undefined, /^src\/data\//],
