@@ -72,11 +72,11 @@ async function carryGone(db: Firestore, uid: string, email: string | undefined, 
 
 export async function mayUseLab(db: Firestore, o: { uid: string; email?: string; emailVerified?: boolean; model: string; needAgreed?: boolean }): Promise<Limits> {
   const { pub, priv } = await labNow(db)
-  if (await carryGone(db, o.uid, o.emailVerified ? o.email : undefined, Date.now())) throw new LabRefused("You can't use North Star's key. Write to us from atem-lab.com/contact if that's a mistake.")
+  if (await carryGone(db, o.uid, o.emailVerified ? o.email : undefined, Date.now())) throw new LabRefused("You can't use North Star's key. Write to us from atem-lab.com/#talk if that's a mistake.")
   if (!pub.on || !pub.hasKey) throw new LabRefused("North Star's key isn't open now.")
   if (!pub.models.includes(o.model.replace(/^openai:/, ''))) throw new LabRefused(`North Star's key doesn't run ${o.model}; pick ${pub.models[0] ?? 'another model'}.`)
   const me = (await labPersonRef(db, o.uid).get()).data() as LabPerson | undefined
-  if (me?.blocked) throw new LabRefused("You can't use North Star's key. Write to us from atem-lab.com/contact if that's a mistake.")
+  if (me?.blocked) throw new LabRefused("You can't use North Star's key. Write to us from atem-lab.com/#talk if that's a mistake.")
   if (priv.invitedOnly && !(o.email && o.emailVerified && (await labInviteRef(db, o.email).get()).exists)) throw new LabRefused("North Star's key is open to invited people for now.")
   if (o.needAgreed !== false && !me?.agreedAt) throw new LabRefused("to use North Star's key, read how it works and agree first: Settings → the agent → North Star's key")
   const limits = labLimits(pub, priv, me)

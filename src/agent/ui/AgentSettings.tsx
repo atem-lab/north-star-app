@@ -269,7 +269,7 @@ const PAY_LABEL: Record<Pay, string> = { auto: 'auto', own: 'my key', workspace:
 const LAB_WORDS = {
   off: "Not open now.",
   'not invited': 'Open to invited people for now.',
-  blocked: "Not open to you. Write to us from atem-lab.com/contact if that's a mistake.",
+  blocked: "Not open to you. Write to us from atem-lab.com/#talk if that's a mistake.",
 } as const
 
 function PaySection() {

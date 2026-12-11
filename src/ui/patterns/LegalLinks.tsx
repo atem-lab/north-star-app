@@ -7,8 +7,8 @@ const LINKS = [
   { label: 'Impressum', href: `${SITE}/impressum.html` },
   { label: 'Privacy', href: `${SITE}/privacy.html` },
   { label: 'Terms', href: `${SITE}/terms.html` },
-  { label: 'Contact', href: `${SITE}/contact.html` },
-  { label: 'Report content', href: `${SITE}/contact.html?topic=report` },
+  { label: 'Contact', href: `${SITE}/#talk` },
+  { label: 'Report content', href: `${SITE}/?topic=report#talk` },
 ]
 
 export function LegalLinks({ className }: { className?: string }) {
