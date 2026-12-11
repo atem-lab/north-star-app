@@ -110,6 +110,9 @@ async function run(s) {
         page.evaluate((w, f) => {
           const el = new Function(`return (${f})`)()(w)
           if (!el) return false
+          // Off the window (under the fold): brought into it first, as a person scrolls to it.
+          const was = el.getBoundingClientRect()
+          if (was.bottom > innerHeight || was.top < 0) el.scrollIntoView({ block: 'center' })
           const r = el.getBoundingClientRect()
           const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
           return !!top && el.contains(top)

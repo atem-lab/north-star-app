@@ -69,7 +69,7 @@ const quietCoach = async (c: Ctx) => {
   coachDev.current?.quiet(true)
 }
 
-const page = (lists: Parameters<typeof setDemoLists>[0], more: Partial<StateSpec> = {}): StateSpec => ({
+const page = (lists: Parameters<typeof setDemoLists>[0], more: Partial<StateSpec> = {}, user: AuthUser = ME): StateSpec => ({
   size: 'full',
   route: '/workspaces',
   ...more,
@@ -80,7 +80,7 @@ const page = (lists: Parameters<typeof setDemoLists>[0], more: Partial<StateSpec
   render: () => {
     setDemoLists(lists)
     setDemoGlance(GLANCE)
-    return <Workspaces user={ME} />
+    return <Workspaces user={user} />
   },
 })
 const typed = (text: string) => async (c: Ctx) => {
@@ -96,6 +96,7 @@ export default example({
   states: {
     'a few': page({ workspaces: FEW, invites: INVITES, requests: REQUESTS, asking: { 'w-pazar': 2 } }),
     'first visit': page({}),
+    'address not confirmed': { ...page({ workspaces: FEW }, {}, { ...ME, ways: ['microsoft'], confirmed: false }), note: 'signed in by Microsoft with an address it didn’t confirm (D-474): invites can’t reach it, `confirm it →` opens Settings → account' },
     one: { ...page({ workspaces: [FEW[2]] }), note: 'the three ways in stay while you have one (D-345); from two on, importing is the prompt’s `import .zip`' },
     many: page({ workspaces: MANY }),
     'typed a name': page({ workspaces: FEW }, { setup: typed('pa') }),

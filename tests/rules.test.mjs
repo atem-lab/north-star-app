@@ -2,7 +2,7 @@
 // Run: npm run test:rules
 import assert from 'node:assert/strict'
 import { initializeApp } from 'firebase/app'
-import { connectAuthEmulator, getAuth, GoogleAuthProvider, signInWithCredential } from 'firebase/auth'
+import { connectAuthEmulator, getAuth, GoogleAuthProvider, OAuthProvider, signInWithCredential } from 'firebase/auth'
 import { connectDatabaseEmulator, get as rtGet, getDatabase, ref, remove as rtRemove, runTransaction as rtTransaction, serverTimestamp, set as rtSet, update as rtUpdate } from 'firebase/database'
 import {
   addDoc,
@@ -27,7 +27,8 @@ import { connectStorageEmulator, deleteObject, getBytes, getStorage, ref as file
 const PROJECT = 'demo-north-star'
 const config = { apiKey: 'demo-key', projectId: PROJECT, databaseURL: `http://127.0.0.1:9010?ns=${PROJECT}-default-rtdb`, storageBucket: `${PROJECT}.appspot.com` }
 
-async function client(name) {
+// `verified: false`: an address the provider didn't confirm (Microsoft may leave it so, D-474).
+async function client(name, { verified = true } = {}) {
   const app = initializeApp(config, name)
   const auth = getAuth(app)
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
@@ -39,8 +40,10 @@ async function client(name) {
   connectStorageEmulator(st, '127.0.0.1', 9199)
   let uid = null
   if (name !== 'anon') {
-    const token = JSON.stringify({ sub: `test-${name}`, email: `${name}@example.com`, email_verified: true })
-    uid = (await signInWithCredential(auth, GoogleAuthProvider.credential(token))).user.uid
+    const token = JSON.stringify({ sub: `test-${name}`, email: `${name}@example.com`, email_verified: verified })
+    // Google's addresses are always confirmed; Microsoft's stand in for one that isn't.
+    const credential = verified ? GoogleAuthProvider.credential(token) : new OAuthProvider('microsoft.com').credential({ idToken: token })
+    uid = (await signInWithCredential(auth, credential)).user.uid
   }
   return { fs, rt, st, uid }
 }
@@ -150,6 +153,15 @@ await deny('request carrying an owner (dropped, D-248)', () => setDoc(reqRef(bob
 await deny('request with someone else\'s email', () => setDoc(reqRef(bob.fs, bob.uid), request(bob, { email: 'alice@example.com' })))
 await deny('request with extra fields', () => setDoc(reqRef(bob.fs, bob.uid), request(bob, { role: 'owner' })))
 await deny('owner requests to join their own workspace', () => setDoc(reqRef(alice.fs, alice.uid), { ...request(bob), uid: alice.uid, email: 'alice@example.com' }))
+// An address not confirmed (D-474): the request goes without it, never with it.
+{
+  const una = await client('una', { verified: false })
+  una.name = 'una'
+  await deny('request carrying an unconfirmed address', () => setDoc(reqRef(una.fs, una.uid), request(una)))
+  await allow('request without an unconfirmed address', () => setDoc(reqRef(una.fs, una.uid), (({ email: _e, ...r }) => r)(request(una))))
+  await allow('requester withdraws it', () => deleteDoc(reqRef(una.fs, una.uid)))
+}
+await deny('request without a confirmed address', () => setDoc(reqRef(bob.fs, bob.uid), (({ email: _e, ...r }) => r)(request(bob))))
 await allow('request with the right code', () => setDoc(reqRef(bob.fs, bob.uid), request(bob)))
 await deny('request again over a pending one', () => setDoc(reqRef(bob.fs, bob.uid), request(bob, { createdAt: 2 })))
 await allow('requester reads their request', () => getDoc(reqRef(bob.fs, bob.uid)))

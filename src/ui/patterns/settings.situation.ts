@@ -55,6 +55,21 @@ const situations: Situation[] = [
     from: 'D-474',
   },
   {
+    name: 'an unconfirmed address on the workspaces page',
+    system: 'sign-in',
+    page: 'workspaces',
+    path: '/',
+    given: { person: 'signed-out' },
+    sees: 'Under “needs you”: the address isn’t confirmed, invites reach it once it is; `confirm it →` opens Settings → account.',
+    steps: async (s) => {
+      await s.press('sign in with Microsoft')
+      await s.sees('your address isn’t confirmed')
+      await s.press('confirm it →')
+      await s.sees('address not confirmed')
+    },
+    from: 'D-474',
+  },
+  {
     name: 'deleting the account signs in again by Google',
     system: 'sign-in',
     page: 'workspaces',

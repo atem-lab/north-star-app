@@ -58,7 +58,7 @@ export function PeopleSettings({ wid, workspace, requests }: Props) {
               <Avatar name={r.name} size="sm" />
               <span className={styles.who}>
                 <span className={styles.name}>{r.name}</span>
-                {r.email && r.email !== r.name && <span className={styles.email}>{r.email}</span>}
+                {r.email ? r.email !== r.name && <span className={styles.email}>{r.email}</span> : <span className={styles.email}>address not confirmed</span>}
               </span>
               <ButtonGroup>
                 <Button tone="main" onClick={() => run(approveJoinRequest(wid, r))}>

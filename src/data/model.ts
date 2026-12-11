@@ -63,7 +63,8 @@ export type JoinRequest = {
   workspaceId: string
   uid: string
   name: string
-  email: string
+  // The asker's address, when it is confirmed (D-474).
+  email?: string
   code: string
   createdAt: number
 }

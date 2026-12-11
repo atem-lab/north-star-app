@@ -102,7 +102,8 @@ export async function requestToJoin(rawCode: string, user: AuthUser): Promise<Jo
     workspaceId,
     uid: user.id,
     name: authorName(user),
-    email: user.email ?? '',
+    // Only a confirmed address goes with it (D-474: the rules refuse one that isn't).
+    ...(user.email && user.confirmed !== false ? { email: user.email } : {}),
     code,
     createdAt: Date.now(),
   }

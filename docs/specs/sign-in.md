@@ -1,6 +1,6 @@
 # Signing in: Google, Microsoft, or a link by email
 
-Status: planned 2026-12-11 (D-474, replacing D-011's "Google only"); steps in §7; steps 1 and 2 built 2026-12-11.
+Status: planned 2026-12-11 (D-474, replacing D-011's "Google only"); steps in §7; steps 1 to 3 built 2026-12-11 (step 3's rule not deployed yet).
 
 The user, 2026-12-11: "email üzerinden giriş, google ya da microsoft olsun. GitHub'ı ve Apple'ı boşver." Three ways in,
 all through Firebase Auth, which the app already uses: no password anywhere, no account form of our own.

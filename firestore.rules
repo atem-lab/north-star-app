@@ -913,7 +913,10 @@ service cloud.firestore {
         && id == request.resource.data.workspaceId + '_' + request.auth.uid
         && request.resource.data.code == workspace(request.resource.data.workspaceId).inviteCode
         && !(request.auth.uid in workspace(request.resource.data.workspaceId).memberIds)
-        && request.resource.data.email == request.auth.token.email
+        // A confirmed address goes with it, so the owner sees who asks; one not confirmed never does (D-474).
+        && (request.auth.token.email_verified == true
+          ? request.resource.data.email == request.auth.token.email
+          : !('email' in request.resource.data))
         && isText(request.resource.data.name, 200)
         && request.resource.data.createdAt is number;
       // The requester sees and withdraws their own; the workspace's owners see and settle them.

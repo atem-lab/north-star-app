@@ -42,6 +42,7 @@ import { Label } from '../../ui/primitives/Label'
 import { PromptField } from '../../ui/primitives/PromptField'
 import { Num, numText, Rule } from '../../ui/primitives/Rule'
 import { Hud } from '../../ui/patterns/Hud'
+import { openSettingsAt } from '../../ui/patterns/Settings'
 import { Toast } from '../../ui/patterns/Toast'
 import { useWork } from '../../state/work'
 import { HazardConfirm } from '../../ui/patterns/HazardConfirm'
@@ -79,7 +80,8 @@ export function Workspaces({ user }: { user: AuthUser }) {
     () => [...workspaces.data].sort((a, b) => (visits.data[b.id]?.visited ?? b.createdAt) - (visits.data[a.id]?.visited ?? a.createdAt)),
     [workspaces.data, visits.data],
   )
-  const invites = useMyInvites(user.email)
+  // An address not confirmed can't read its invites (D-474): none asked for, and NeedsYou says why.
+  const invites = useMyInvites(user.confirmed === false ? null : user.email)
   const requests = useMyJoinRequests(user.id)
   // A request's note is over once the request is (let in: the workspace is in the list now).
   const askedFor = requests.data.map((r) => r.workspaceId).join()
@@ -483,13 +485,22 @@ function NeedsYou({ user, workspaces, tasks, asking, invites, requests, onOpen, 
     await fn().catch(() => onError(failed))
     setBusy(null)
   }
-  const rows = (total > 0 ? 1 : 0) + askingIn.length + invites.length + requests.length
+  const unconfirmed = user.confirmed === false && !!user.email
+  const rows = (unconfirmed ? 1 : 0) + (total > 0 ? 1 : 0) + askingIn.length + invites.length + requests.length
   if (!rows) return null
   const tone = (c: string) => ({ '--tone': c }) as CSSProperties
   return (
     <Appear>
       <Rule name="needs you" count={numText(rows)} countAt="end" className={styles.rule} />
       <ul className={styles.needs}>
+        {unconfirmed && (
+          <li style={tone('var(--accent-yellow)')}>
+            <span className={styles.dot} aria-hidden />
+            <span className={styles.needT}>your address isn’t confirmed</span>
+            <span className={styles.needS}>invites to {user.email} reach you once it is</span>
+            <Button tone="main" onClick={() => openSettingsAt('account')}>confirm it →</Button>
+          </li>
+        )}
         {total > 0 && (
           <li>
             <Chip variant="soft" tone="var(--accent-yellow)">{plural(total, 'new task')}</Chip>
