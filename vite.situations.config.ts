@@ -5,6 +5,7 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin, type UserConfig } from 'vite'
 import app from './vite.config'
+import { PREF } from './src/state/prefs'
 
 const memory = fileURLToPath(new URL('./src/situations/firebase/', import.meta.url))
 const base = app as UserConfig
@@ -24,9 +25,55 @@ const clock: Plugin = {
   ],
 }
 
+// A page of the stage keeps its own storage, in memory: what the browser kept, then the settings and keys its address
+// gives (`theme`, `motion`, `size`, `background`, `kept` as JSON), so the address is the whole situation and the
+// viewer's frames, on this same origin, never share one. Gone with the page: a reload starts from the address again.
+// Written as the page's first script, before the first paint reads the settings (src/state/prefs.ts).
+function pageStorage(keys: Record<string, string>) {
+  const q = new URLSearchParams(location.search)
+  const m = new Map<string, string>()
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)! // kit-ok: the stage's storage, before any module
+      m.set(k, localStorage.getItem(k)!) // kit-ok: the stage's storage, before any module
+    }
+  } catch {
+    // Storage refused: the address alone.
+  }
+  for (const [axis, key] of Object.entries(keys)) {
+    const v = q.get(axis)
+    if (v) m.set(key, v)
+  }
+  try {
+    for (const [k, v] of Object.entries(JSON.parse(q.get('kept') ?? '{}'))) m.set(k, String(v))
+  } catch {
+    // A `kept` that isn't JSON: nothing kept.
+  }
+  const api: Record<string, unknown> = {
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: unknown) => void m.set(k, String(v)),
+    removeItem: (k: string) => void m.delete(k),
+    clear: () => m.clear(),
+    key: (i: number) => [...m.keys()][i] ?? null,
+  }
+  const store = new Proxy(api, {
+    ownKeys: () => [...m.keys()],
+    getOwnPropertyDescriptor: (_, k) => (typeof k === 'string' && m.has(k) ? { value: m.get(k), enumerable: true, configurable: true } : undefined),
+    get: (_, k) => (k === 'length' ? m.size : typeof k === 'string' && k in api ? api[k] : typeof k === 'string' ? m.get(k) : undefined),
+  })
+  Object.defineProperty(window, 'localStorage', { value: store, configurable: true })
+}
+const storage: Plugin = {
+  name: 'situations-storage',
+  transformIndexHtml: (_, ctx) =>
+    /(gallery|demo)\.html$/.test(ctx.filename)
+      ? []
+      : [{ tag: 'script', injectTo: 'head-prepend', children: `(${pageStorage.toString()})(${JSON.stringify({ theme: PREF.theme, motion: PREF.motion, size: PREF.size, background: PREF.background })})` }],
+}
+
 export default defineConfig({
   ...base,
-  plugins: [...(base.plugins ?? []), clock],
+  plugins: [...(base.plugins ?? []), clock, storage],
   mode: 'situations',
   envDir: fileURLToPath(new URL('./src/situations/', import.meta.url)),
   resolve: { ...base.resolve, alias: [{ find: /^firebase\/(app|auth|database|firestore|functions|storage)$/, replacement: `${memory}$1.ts` }] },

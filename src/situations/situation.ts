@@ -4,8 +4,7 @@
 // (scripts/check-situations.mjs) opens each on the stage (`npm run situations`, Firebase in memory) in headless Chrome.
 // Imports nothing: the runner (Node) and the dev page read this file as it is.
 
-// The values of the axes a situation can give (§2); the stage's address carries `person`, `data` and `fault`, the
-// runner sets the rest before the page loads.
+// The values of the axes a situation can give (§2); the stage's address carries all but `os` and `device`.
 export type PersonKey = 'owner' | 'editor' | 'viewer' | 'new' | 'invited' | 'asking' | 'lab-admin' | 'signed-out'
 export type Device = 'desktop' | 'laptop' | 'tablet' | 'phone'
 export type Given = {
@@ -74,7 +73,8 @@ export type Situation = {
   from?: string
 }
 
-// The stage's address for a situation: its path with `person`, `data` and every `fault` added.
+// The stage's address for a situation (vite.situations.config.ts reads it): its path with `person`, `data`, every
+// `fault`, the settings and what the browser kept added. `os` and `device` aren't in it: the browser or the frame is.
 export function addressOf(s: Pick<Situation, 'path' | 'given'>): string {
   const [path, query = ''] = s.path.split('?')
   const q = new URLSearchParams(query)
@@ -82,6 +82,12 @@ export function addressOf(s: Pick<Situation, 'path' | 'given'>): string {
   if (g.person) q.set('person', g.person)
   if (g.data) q.set('data', g.data)
   for (const f of g.faults ?? []) q.append('fault', f)
+  // The settings and what the browser kept: the stage puts them in the page's own storage before the first paint.
+  if (g.theme) q.set('theme', g.theme)
+  if (g.motion) q.set('motion', g.motion)
+  if (g.size) q.set('size', String(g.size))
+  if (g.background) q.set('background', g.background)
+  if (g.kept && Object.keys(g.kept).length) q.set('kept', JSON.stringify(g.kept))
   const qs = q.toString()
   return qs ? `${path}?${qs}` : path
 }

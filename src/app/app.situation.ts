@@ -20,7 +20,11 @@ const situations: Situation[] = [
     page: 'workspaces',
     path: '/workspaces',
     sees: 'Pazar to continue, one person asking to join it.',
-    steps: async (s) => (await s.sees('CONTINUE'), s.sees('Pazar'), s.sees('asks to join')),
+    steps: async (s) => {
+      await s.sees('CONTINUE')
+      await s.sees('Pazar')
+      await s.sees('asks to join')
+    },
     covers: ['path:/workspaces', 'generated:/workspaces@person=owner'],
   },
   {
@@ -39,7 +43,10 @@ const situations: Situation[] = [
     page: 'workspace',
     path: '/workspaces/pazar',
     sees: "Pazar's canvas, its pieces with their names.",
-    steps: async (s) => (await s.sees('LUNCH'), s.sees('WHO COVERS WHAT')),
+    steps: async (s) => {
+      await s.sees('LUNCH')
+      await s.sees('WHO COVERS WHAT')
+    },
     covers: ['path:/workspaces/:id', 'generated:/workspaces/:id@person=owner'],
   },
   {
@@ -118,7 +125,10 @@ const situations: Situation[] = [
     path: '/workspaces',
     given: { faults: ['throw:shell:throws'] },
     sees: 'Something went wrong drawing this page, with a way back; never a blank page.',
-    steps: async (s) => (await s.sees('Something went wrong drawing this page'), s.sees('back to workspaces')),
+    steps: async (s) => {
+      await s.sees('Something went wrong drawing this page')
+      await s.sees('back to workspaces')
+    },
     covers: ['said:src/app/Crash.tsx:Failed'],
     from: 'D-471',
   },
@@ -170,7 +180,10 @@ const situations: Situation[] = [
     path: '/workspaces/pazar',
     given: { faults: ['listen:customers:fails'] },
     sees: "Part of this workspace couldn't be read, with reload and the way back.",
-    steps: async (s) => (await s.sees('Part of this workspace couldn’t be read'), s.sees('back to workspaces')),
+    steps: async (s) => {
+      await s.sees('Part of this workspace couldn’t be read')
+      await s.sees('back to workspaces')
+    },
     covers: ['data:customers:read-fails', 'said:src/views/workspace/canvas/WorkspaceLayout.tsx:Failed'],
     from: 'D-471',
   },

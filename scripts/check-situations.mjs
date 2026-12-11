@@ -1,7 +1,7 @@
 // The situations' check (D-472, docs/specs/situations.md §5, §6): `npm run check:situations`. Every `*.situation.ts`
 // under src/ is opened on the stage (`npm run situations`: the app on Firebase in memory, vite.situations.config.ts) in
-// headless Chrome, at its device's size, with the settings, the computer's own preferences and the kept keys it gives
-// set before the page loads, its person, data and faults in the address; its steps run; then what every situation
+// headless Chrome, at its device's size with the computer's own preferences it gives, everything else in the address
+// (person, data, faults, settings, kept keys: the stage puts them in the page's own storage); its steps run; then what every situation
 // must hold is checked:
 // - no error on the page, and none in the console unless the situation gives faults (failing is then its point);
 // - never a blank page;
@@ -31,7 +31,6 @@ registerHooks({
     }
   },
 })
-const { KEY } = await import('../src/state/local.ts')
 const { DEVICES, addressOf } = await import('../src/situations/situation.ts')
 
 const only = process.argv.slice(2).filter((a) => !a.startsWith('--'))
@@ -56,17 +55,8 @@ if (!chosen.length) {
 const { launch } = await headless('check:situations')
 const server = await situationsServer()
 const problems = []
-
-// The settings and the kept keys, written before the page's own script reads them: once, as the situation starts (a
-// reload then finds what the app made of them, as a person's browser would).
-const before = (g) => {
-  const set = {}
-  if (g.theme) set[KEY.theme] = g.theme
-  if (g.motion) set[KEY.motion] = g.motion
-  if (g.size) set[KEY.uiSize] = String(g.size)
-  if (g.background) set[KEY.background] = g.background
-  return { ...set, ...(g.kept ?? {}) }
-}
+// A step not awaited fails out of turn: counted, never let go (a situation's steps must await each one).
+process.on('unhandledRejection', (e) => problems.push(`a step that wasn't awaited failed: ${String(e?.message ?? e).slice(0, 300)}`))
 
 async function run(s) {
   const g = s.given ?? {}
@@ -78,11 +68,7 @@ async function run(s) {
     { name: 'prefers-color-scheme', value: g.os?.light ? 'light' : 'dark' },
     { name: 'prefers-reduced-motion', value: g.os?.reduced ? 'reduce' : 'no-preference' },
   ])
-  await page.evaluateOnNewDocument((set) => {
-    if (!sessionStorage.getItem('situation:set')) {
-      sessionStorage.setItem('situation:set', '1')
-      for (const [k, v] of Object.entries(set)) localStorage.setItem(k, v)
-    }
+  await page.evaluateOnNewDocument(() => {
     sessionStorage.setItem('situation:loads', String(Number(sessionStorage.getItem('situation:loads') ?? 0) + 1))
     // The first paint: <html> as the page's own script left it, before any module runs (they wait for the parse).
     document.addEventListener('readystatechange', () => {
@@ -90,7 +76,7 @@ async function run(s) {
       const h = document.documentElement
       window.__firstPaint = { theme: h.dataset.theme, motion: h.dataset.motion, size: h.style.getPropertyValue('--ui-page') }
     })
-  }, before(g))
+  })
   const said = []
   const failing = !!g.faults?.length
   page.on('pageerror', (e) => said.push(`error on the page: ${e.message.slice(0, 260)}`))
