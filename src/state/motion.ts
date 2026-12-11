@@ -49,6 +49,8 @@ export function startMotion() {
   started = true
   const media = typeof matchMedia === 'function' ? matchMedia(REDUCE_QUERY) : null
   const os = () => useMotion.setState((s) => ({ systemReduced: !!media?.matches, reduced: resolve(s.pref, !!media?.matches) }))
+  // Read anew now: boot has moved an older version's key to this name (state/local.ts' moveOldKeys).
+  useMotion.setState({ pref: load() })
   os()
   media?.addEventListener('change', os)
   reflect(useMotion.getState().reduced)

@@ -47,8 +47,10 @@ let started = false
 export function startTheme() {
   if (started) return
   started = true
-  // `system` is read anew now, the browser here at last.
-  useTheme.setState({ theme: resolve(useTheme.getState().pref) })
+  // Read anew now: boot has moved an older version's key to this name (state/local.ts' moveOldKeys), and `system` has
+  // the browser at last.
+  const pref = load()
+  useTheme.setState({ pref, theme: resolve(pref) })
   apply(useTheme.getState().theme)
   useTheme.subscribe((s, prev) => {
     if (s.theme !== prev.theme) apply(s.theme)

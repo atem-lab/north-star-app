@@ -40,10 +40,12 @@ type DisplayState = {
   setSize: (percent: number) => void
 }
 
+const readBackground = (): BackgroundPref => (readLocal(BACKGROUND_KEY) === 'off' ? 'off' : PREF_DEFAULT.background)
+
 const initialSize = readSize()
 
 export const useDisplay = create<DisplayState>((set) => ({
-  background: readLocal(BACKGROUND_KEY) === 'off' ? 'off' : PREF_DEFAULT.background,
+  background: readBackground(),
   size: initialSize,
   setBackground: (background) => {
     keepLocal(BACKGROUND_KEY, background)
@@ -58,5 +60,7 @@ export const useDisplay = create<DisplayState>((set) => ({
 }))
 
 export function startDisplay() {
+  // Read anew now: boot has moved an older version's keys to these names (state/local.ts' moveOldKeys).
+  useDisplay.setState({ size: readSize(), background: readBackground() })
   applySize(useDisplay.getState().size)
 }
