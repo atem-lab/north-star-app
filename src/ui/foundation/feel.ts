@@ -75,3 +75,5 @@ export const ACCOUNT_DELETE_MS = 540_000
 export const SIGN_IN_LINK_KEPT_MS = 86_400_000
 // How long before a sign-in link may be sent again (D-474): the first may still be on its way.
 export const SEND_AGAIN_MS = 30_000
+// How often a tab waiting for a sign-in made in another (a link opened there) looks again (D-474).
+export const SIGN_IN_AGAIN_POLL_MS = 1_000

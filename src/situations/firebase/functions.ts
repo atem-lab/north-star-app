@@ -7,6 +7,8 @@ type Data = Record<string, unknown>
 const STAND_INS: Record<string, (data: Data) => unknown> = {
   // The copy of who may do what (D-426): the memory has no rules to keep it for.
   syncAccess: () => ({ ok: true }),
+  // Deleting the account (D-432): the stage only says it went; signing out follows in the app.
+  deleteAccount: () => ({ ok: true }),
 }
 
 export const getFunctions = () => ({ type: 'functions' })

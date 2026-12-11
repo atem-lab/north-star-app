@@ -6,8 +6,9 @@
 // The agent's page is fetched when it is first opened (D-451, `AgentPage`); the rest is here from the start.
 // On the one Window (D-359): focus kept inside and given back, Escape (a menu in it first) and the scrim close it.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { signOut, useAuth } from '../../data/auth'
-import { deleteAccount } from '../../data/account'
+import { WAYS, WAY_NAME, signOut, useAuth, type AuthUser, type Way } from '../../data/auth'
+import { againSays, deleteAccount } from '../../data/account'
+import { signInCode } from '../../data/data.parts'
 import { useNavigate } from 'react-router-dom'
 import { useLabAdmin } from '../../data/backoffice'
 import { BACKOFFICE } from '../../app/paths'
@@ -35,6 +36,7 @@ import { Window } from './Window'
 import styles from './Settings.module.css'
 import { CloseIcon } from '../primitives/hudIcons'
 import { KEY } from '../../state/local'
+import { noted } from '../../state/loads'
 
 const MOTION: readonly MotionPref[] = ['full', 'reduced', 'system']
 const BACKGROUND: readonly BackgroundPref[] = ['on', 'off']
@@ -144,21 +146,7 @@ export function SettingsButton({ workspace, workspaceName, badge = 0 }: Props) {
               </header>
 
               <div className={styles.page} key={current.id}>
-                {current.id === 'account' && (
-                  <Section>
-                    <div className={styles.profile}>
-                      <Avatar name={who} size="lg" photo={safePhoto(user.photoURL)} color={myColor ? themeAccent(myColor, theme) : 'var(--accent-cyan)'} />
-                      <span className={styles.profileText}>
-                        <span className={styles.profileName}>{user.name ?? who}</span>
-                        <span className={styles.profileEmail}>{user.email ? `${user.email} · signed in with Google` : 'signed in with Google'}</span>
-                      </span>
-                      <Button onClick={() => signOut()}>sign out</Button>
-                    </div>
-                    <BackofficeLink uid={user.id} />
-                    <DeleteAccount />
-                    <LegalLinks />
-                  </Section>
-                )}
+                {current.id === 'account' && <AccountPage user={user} color={myColor ? themeAccent(myColor, theme) : 'var(--accent-cyan)'} />}
 
                 {current.id === 'display' && (
                   <Section>
@@ -213,6 +201,99 @@ function AgentShape() {
   )
 }
 
+// Who you are and how you sign in (D-474, docs/specs/sign-in.md §4): the ways in, the address confirmed or not, another
+// way added, signing out, the backoffice for a lab admin, deleting the account.
+export function AccountPage({ user, color }: { user: AuthUser; color: string }) {
+  const who = user.name || user.email || 'Account'
+  const ways = user.ways?.length ? user.ways : (['google'] as Way[])
+  const unconfirmed = user.confirmed === false && !!user.email
+  // A confirmation made in the mail meanwhile: read again when the page opens.
+  useEffect(() => {
+    if (unconfirmed) void signInCode.load().then((m) => m.readAgain()).catch(noted('reading the account again'))
+  }, [unconfirmed])
+  return (
+    <Section>
+      <div className={styles.profile}>
+        <Avatar name={who} size="lg" photo={safePhoto(user.photoURL)} color={color} />
+        <span className={styles.profileText}>
+          <span className={styles.profileName}>{user.name ?? who}</span>
+          <span className={styles.profileEmail}>
+            {user.email ? `${user.email} · ` : ''}signed in with {ways.map((w) => WAY_NAME[w]).join(' or ')}
+          </span>
+        </span>
+        <Button onClick={() => signOut()}>sign out</Button>
+      </div>
+      {unconfirmed && <ConfirmAddress email={user.email!} />}
+      <AddWay ways={ways} />
+      <BackofficeLink uid={user.id} />
+      <DeleteAccount />
+      <LegalLinks />
+    </Section>
+  )
+}
+
+// An address Microsoft didn't confirm (D-474): a mail with a link confirms it.
+function ConfirmAddress({ email }: { email: string }) {
+  const [sent, setSent] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [ended, end] = useEnded()
+  const [error, setError] = useState<string | null>(null)
+  const go = () => {
+    setBusy(true)
+    setError(null)
+    end()
+    signInCode
+      .load()
+      .then((m) => m.confirmAddress())
+      .then(() => setSent(true))
+      .catch((e: Error) => (end('ill'), setError(e.message)))
+      .finally(() => setBusy(false))
+  }
+  return (
+    <>
+      <Row label="address not confirmed" hint="Invites to workspaces and North Star's key need a confirmed address.">
+        <Button working={busy} ended={ended} onClick={go}>
+          {sent ? 'send again' : 'confirm it'}
+        </Button>
+      </Row>
+      {sent && <Note>We sent a mail to {email}. Open its link, then come back here.</Note>}
+      {error && <Note tone="error">{error}</Note>}
+    </>
+  )
+}
+
+// Another way into this same account (D-474): Google's or Microsoft's, those this build offers and it doesn't have yet.
+// The email link needs no adding: a confirmed address can always get one.
+function AddWay({ ways }: { ways: Way[] }) {
+  const [busy, setBusy] = useState<Way | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const can = (['google', 'microsoft'] as const).filter((w) => WAYS.has(w) && !ways.includes(w))
+  if (!can.length) return null
+  const add = (w: 'google' | 'microsoft') => {
+    setBusy(w)
+    setError(null)
+    signInCode
+      .load()
+      .then((m) => m.addWay(w))
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setBusy(null))
+  }
+  return (
+    <>
+      <Row label="ways in" hint="Another way that opens this same account.">
+        <ButtonGroup label="Add a way in">
+          {can.map((w) => (
+            <Button key={w} working={busy === w} onClick={() => add(w)}>
+              add {WAY_NAME[w]}
+            </Button>
+          ))}
+        </ButtonGroup>
+      </Row>
+      {error && <Note tone="error">{error}</Note>}
+    </>
+  )
+}
+
 // North Star's key's backoffice (D-434), shown only to a lab admin.
 function BackofficeLink({ uid }: { uid: string }) {
   const { admin } = useLabAdmin(uid)
@@ -225,20 +306,22 @@ function BackofficeLink({ uid }: { uid: string }) {
   )
 }
 
-// Deleting the account (D-432): what goes, what stays, then Google's sign-in again.
+// Deleting the account (D-432): what goes, what stays, then signing in again the way the person does (D-474); by a
+// link, this page waits for it to be opened, with a way to stop.
 function DeleteAccount() {
   const [ask, setAsk] = useState(false)
   const [busy, setBusy] = useState(false)
   const [ended, end] = useEnded()
   const [error, setError] = useState<string | null>(null)
+  const [link, setLink] = useState<{ email: string; stop: () => void } | null>(null)
   const go = () => {
     setAsk(false)
     setBusy(true)
     end()
     setError(null)
-    deleteAccount()
-      .catch((e: Error) => (end('ill'), setError(e.message)))
-      .finally(() => setBusy(false))
+    deleteAccount((email, stop) => setLink({ email, stop }))
+      .catch((e: Error) => (end('ill'), setError(e.message === 'Stopped.' ? 'Your account was not deleted.' : e.message)))
+      .finally(() => (setBusy(false), setLink(null)))
   }
   return (
     <>
@@ -247,6 +330,14 @@ function DeleteAccount() {
           delete…
         </Button>
       </Row>
+      {link && (
+        <Note>
+          We sent a link to {link.email}. Open it to confirm; this page goes on by itself.{' '}
+          <Button size="sm" onClick={link.stop}>
+            cancel
+          </Button>
+        </Note>
+      )}
       {error && <Note tone="error">{error}</Note>}
       {ask && (
         <HazardConfirm
@@ -254,7 +345,7 @@ function DeleteAccount() {
           lines={[
             "You'll lose your private documents and chats, and any workspace you're the only member of.",
             'Anything else you made in shared workspaces stays there, but your name is removed.',
-            "You can't undo this. To confirm, you'll sign in with Google again.",
+            `You can't undo this. To confirm, ${againSays()}.`,
           ]}
           confirm="delete account"
           onCancel={() => setAsk(false)}

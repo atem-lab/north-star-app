@@ -1,0 +1,112 @@
+// Settings → account: how you sign in, confirming the address, adding a way, deleting the account by your own way
+// (D-474, docs/specs/sign-in.md §4), as situations (D-472, docs/specs/situations.md).
+import type { Situation, Steps } from '../../situations/situation'
+
+const openAccount = async (s: Steps, who = 'Account: Sam Kaya') => {
+  await s.sees('CONTINUE')
+  await s.press(who)
+  await s.sees('sign out')
+}
+
+// Signs in on the landing by a link sent by email, then opens the account page.
+const byLink = async (s: Steps) => {
+  await s.press('sign in with email')
+  await s.sees('email me a link')
+  await s.type('sam@example.com')
+  await s.press('email me a link')
+  await s.press('the link (dev)')
+  await openAccount(s)
+}
+
+const situations: Situation[] = [
+  {
+    name: 'the account page says how you sign in, and adds a way',
+    system: 'sign-in',
+    page: 'workspaces',
+    path: '/workspaces',
+    sees: '“signed in with Google”; `add Microsoft` pressed, “signed in with Google or Microsoft” and the button gone.',
+    steps: async (s) => {
+      await openAccount(s)
+      await s.sees('signed in with Google')
+      await s.press('add Microsoft')
+      await s.sees('signed in with Google or Microsoft')
+      s.check('nothing more should be offered to add', !(await s.read(() => document.body.innerText.includes('add Microsoft'))))
+    },
+    from: 'D-474',
+  },
+  {
+    name: 'an address Microsoft didn’t confirm',
+    system: 'sign-in',
+    page: 'workspaces',
+    path: '/',
+    given: { person: 'signed-out' },
+    sees: '“address not confirmed” with `confirm it`; the mail sent, said; opened again once confirmed, the row is gone.',
+    steps: async (s) => {
+      await s.press('sign in with Microsoft')
+      await openAccount(s)
+      await s.sees('signed in with Microsoft')
+      await s.sees('address not confirmed')
+      await s.press('confirm it')
+      await s.sees('We sent a mail to sam@example.com')
+      await s.key('Escape')
+      await openAccount(s)
+      await s.until('the row should be gone once confirmed', async () => !(await s.read(() => document.body.innerText.includes('address not confirmed'))))
+    },
+    from: 'D-474',
+  },
+  {
+    name: 'deleting the account signs in again by Google',
+    system: 'sign-in',
+    page: 'workspaces',
+    path: '/workspaces',
+    sees: 'The confirm says Google’s sign-in comes again; confirmed, the account goes and the landing is back.',
+    steps: async (s) => {
+      await openAccount(s)
+      await s.press('delete…')
+      await s.sees('you’ll sign in with Google again'.replace('’', "'"))
+      await s.press('delete account')
+      await s.sees('sign in with Google')
+    },
+    from: 'D-474',
+  },
+  {
+    name: 'deleting the account by a link opened in another tab',
+    system: 'sign-in',
+    page: 'workspaces',
+    path: '/',
+    given: { person: 'signed-out' },
+    sees: 'Signed in by a link: the confirm says a link will be mailed; sent, the page waits; opened in another tab, it goes on.',
+    steps: async (s) => {
+      await byLink(s)
+      await s.sees('signed in with a link by email')
+      await s.press('delete…')
+      await s.sees('we’ll email you a link to open')
+      await s.press('delete account')
+      await s.sees('We sent a link to sam@example.com')
+      await s.until('the link should be sent', () => s.read(() => !!(window as { __signInLink?: string }).__signInLink?.includes('workspaces')))
+      // Opened in another tab of this browser (it has this tab's session, as a tab opened from it does).
+      await s.read(() => void ((window as { __other?: Window | null }).__other = window.open((window as { __signInLink?: string }).__signInLink)))
+      await s.sees('sign in with Google')
+      await s.read(() => (window as { __other?: Window | null }).__other?.close())
+    },
+    from: 'D-474',
+  },
+  {
+    name: 'deleting the account by a link, stopped',
+    system: 'sign-in',
+    page: 'workspaces',
+    path: '/',
+    given: { person: 'signed-out' },
+    sees: 'Waiting for the link, `cancel` stops it: “Your account was not deleted.”',
+    steps: async (s) => {
+      await byLink(s)
+      await s.press('delete…')
+      await s.press('delete account')
+      await s.sees('We sent a link to sam@example.com')
+      await s.press('cancel')
+      await s.sees('Your account was not deleted.')
+    },
+    from: 'D-474',
+  },
+]
+export default situations

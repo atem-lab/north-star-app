@@ -3,7 +3,16 @@ import { Button } from '../primitives/Button'
 import { Choice } from '../primitives/Choice'
 import { CommitField } from '../primitives/CommitField'
 import { Field } from '../primitives/Field'
-import { Note, Row, Section, SettingsButton } from './Settings'
+import { AccountPage, Note, Row, Section, SettingsButton } from './Settings'
+import type { AuthUser } from '../../data/auth'
+
+// The account page for people who sign in different ways (D-474).
+const person = (more: Partial<AuthUser>): AuthUser => ({ id: 'demo', email: 'sam@example.com', name: 'Sam Kaya', photoURL: null, ways: ['google'], confirmed: true, ...more })
+const account = (more: Partial<AuthUser>) => () => (
+  <div style={{ width: 640 }}>
+    <AccountPage user={person(more)} color="var(--accent-cyan)" />
+  </div>
+)
 
 export default example({
   name: 'Settings',
@@ -42,6 +51,9 @@ export default example({
       },
       note: 'this page’s code is fetched the first time it opens (D-451): soft lines until it is here, then it comes into focus; opened again it is simply there',
     },
+    'account: by Google': { render: account({}), note: 'how you sign in under your address; another way to add, those this build offers (here Google alone, so none)' },
+    'account: by Microsoft, not confirmed': { render: account({ ways: ['microsoft'], confirmed: false }), note: 'Microsoft may leave the address not confirmed: `confirm it` mails a link (D-474)' },
+    'account: by a link and Google': { render: account({ ways: ['email', 'google'] }), note: 'two ways into one account' },
     parts: () => (
       <div style={{ width: 640, display: 'grid', gap: 'var(--space-6)' }}>
         <Section n={1} label="general" count={4} note="Only owners change the name.">

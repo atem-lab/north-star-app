@@ -21,6 +21,16 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-11',
+    date: '2026-12-11',
+    title: 'How you sign in',
+    items: [
+      // D-474: Settings → account says how you sign in; signing in again (to delete it) goes that way. The other ways in
+      // get their own line once they are switched on live (sign-in.md §7 step 4).
+      { title: 'How you sign in', tab: 'account', line: 'Settings → account says how you sign in, and deleting your account asks you to sign in again that same way.', lessons: ['settings'] },
+    ],
+  },
+  {
     id: '2026-12-03',
     date: '2026-12-03',
     title: 'A place, the whole window',

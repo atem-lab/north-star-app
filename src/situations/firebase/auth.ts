@@ -4,9 +4,50 @@
 import { memory } from './memory'
 import { PERSONS, byEmail, keepPerson, personKey, personOf, type Person } from './persons'
 
-type User = { uid: string; email: string; displayName: string; photoURL: null; getIdToken: () => Promise<string> }
+// How the person signed in this tab (D-474): Google's way unless they came by Microsoft (its address not confirmed, as
+// Microsoft may leave it) or a link; ways added in Settings join it. Kept for the tab, like the person.
+type Ways = { ways: string[]; confirmed: boolean }
+const WAYS_KEY = 'situation:ways'
+const waysNow = (): Ways => JSON.parse(sessionStorage.getItem(WAYS_KEY) ?? '{"ways":["google.com"],"confirmed":true}') // kit-ok: the stage's own session, dev only
+const keepWays = (w: Ways) => sessionStorage.setItem(WAYS_KEY, JSON.stringify(w)) // kit-ok: the stage's own session, dev only
+// When this person last signed in, in any tab (a link opened in another tab signs in afresh, which reaches this one).
+let authTime = Date.now()
+const tabs = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('situation:auth')
+tabs?.addEventListener('message', (e: MessageEvent<{ uid: string; at: number }>) => {
+  if (auth.currentUser?.uid === e.data.uid) authTime = e.data.at
+})
+
+type User = {
+  uid: string
+  email: string
+  displayName: string
+  photoURL: null
+  emailVerified: boolean
+  providerData: { providerId: string }[]
+  getIdToken: () => Promise<string>
+  getIdTokenResult: () => Promise<{ authTime: string }>
+  reload: () => Promise<void>
+}
 type Next = (u: User | null) => void
-const userOf = (p: Person | null): User | null => p && { uid: p.uid, email: p.email, displayName: p.name, photoURL: null, getIdToken: async () => 'situations' }
+const userOf = (p: Person | null): User | null => {
+  if (!p) return null
+  const w = waysNow()
+  return {
+    uid: p.uid,
+    email: p.email,
+    displayName: p.name,
+    photoURL: null,
+    emailVerified: w.confirmed,
+    providerData: w.ways.map((providerId) => ({ providerId })),
+    getIdToken: async () => 'situations',
+    getIdTokenResult: async () => ({ authTime: new Date(authTime).toUTCString() }),
+    reload: async () => void (auth.currentUser && Object.assign(auth.currentUser, { emailVerified: waysNow().confirmed })),
+  }
+}
+const signedInNow = (u: User | null) => {
+  authTime = Date.now()
+  if (u) tabs?.postMessage({ uid: u.uid, at: authTime })
+}
 
 const auth = { currentUser: null as User | null, started: false }
 const listeners = new Set<Next>()
@@ -28,20 +69,36 @@ export function onAuthStateChanged(a: typeof auth, next: Next) {
   const t = setTimeout(() => next(a.currentUser), 0)
   return () => (clearTimeout(t), listeners.delete(next))
 }
-async function signIn() {
+async function signIn(_a?: unknown, provider?: { providerId?: string }) {
   await memory.answer()
   // The one the address named, or the owner when it named nobody.
   const p = personKey()
   if (p === 'signed-out') keepPerson('owner')
+  const microsoft = provider?.providerId === 'microsoft.com'
+  keepWays({ ways: [microsoft ? 'microsoft.com' : 'google.com'], confirmed: !microsoft })
   become(userOf(personOf() ?? PERSONS.owner))
+  signedInNow(auth.currentUser)
   return { user: auth.currentUser }
 }
 export const signInWithPopup = signIn
 export const signInWithCredential = signIn
-export const reauthenticateWithPopup = () => memory.answer()
+export const reauthenticateWithPopup = async () => (await memory.answer(), signedInNow(auth.currentUser))
+export async function linkWithPopup(_u: User, provider: { providerId: string }) {
+  await memory.answer()
+  const w = waysNow()
+  if (w.ways.includes(provider.providerId)) throw refused('auth/provider-already-linked')
+  keepWays({ ...w, ways: [...w.ways, provider.providerId] })
+  become(userOf(personOf()))
+}
+// The mail isn't sent; on the stage its link is taken as opened at once, so `reload` reads the address confirmed.
+export async function sendEmailVerification() {
+  await memory.answer()
+  keepWays({ ...waysNow(), confirmed: true })
+}
 export const signOut = async () => (await memory.answer(), keepPerson('signed-out'), become(null))
 export class GoogleAuthProvider {
   static credential = () => ({})
+  readonly providerId = 'google.com'
   setCustomParameters() {}
 }
 // Microsoft's popup (D-474) signs in as Google's does here.
@@ -77,7 +134,12 @@ export async function signInWithEmailLink(_a: typeof auth, email: string, href: 
   if (all[code] !== email) throw refused('auth/invalid-email')
   delete all[code]
   keepLinks(all)
+  // The same person signing in afresh keeps their ways (the link joins them); someone new has the link alone.
+  const again = auth.currentUser?.email === email
   keepPerson(`email:${email}`)
+  if (!again) keepWays({ ways: ['password'], confirmed: true })
+  else if (!waysNow().ways.includes('password')) keepWays({ ...waysNow(), ways: [...waysNow().ways, 'password'] })
   become(userOf(byEmail(email)))
+  signedInNow(auth.currentUser)
   return { user: auth.currentUser }
 }

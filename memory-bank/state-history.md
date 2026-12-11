@@ -1758,3 +1758,15 @@ Offered, not asked for: a deck's column width, the document reader's window.
   nothing lies over, types (`type`), and waits through a page going to another. 13 sign-in situations (landing), 27 in
   all ok; tests/unit/signInWays.test.ts; unit 1370 ok.
 
+## Done (2026-12-11): sign-in step 2, Settings → account (D-474)
+- `AccountPage` (Settings.tsx, exported for the gallery): `signed in with Google or Microsoft` from the account's
+  providers (`AuthUser.ways`, `confirmed`; `refreshUser`); an unconfirmed address (Microsoft) offers `confirm it`
+  (a mail, read again when the page opens); `add Google`/`add Microsoft` for ways this build offers and the account
+  lacks (`linkWithPopup`). Signing in again (`freshSignIn`: deleting, the backoffice) goes the person's way: Google's or
+  Microsoft's window, else a link mailed to them, the page waiting for it to be opened in another tab (Firebase passes
+  the newer sign-in over; polled each second) with `cancel`.
+- The stage: the way someone signed in kept for the tab (Microsoft unconfirmed), ways added, a confirmation, a sign-in
+  in another tab reaching this one (BroadcastChannel), `deleteAccount`'s stand-in. Five situations
+  (ui/patterns/settings.situation.ts), 32 in all ok; three gallery states; the settings lesson v6 and a release line
+  saying only what's live (the other ways get theirs at step 4).
+

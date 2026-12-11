@@ -11,7 +11,20 @@ import { firebase, isDemo, useEmulators } from './firebase'
 import { noted } from '../state/loads'
 import { presenceCode, signInCode } from './data.parts'
 
-export type AuthUser = { id: string; email: string | null; name: string | null; photoURL: string | null }
+// A way in (D-474): Firebase's `google.com`, `microsoft.com`, and `password` for the email link (no password is ever set).
+export type Way = 'google' | 'microsoft' | 'email'
+const WAY_OF: Record<string, Way> = { 'google.com': 'google', 'microsoft.com': 'microsoft', password: 'email', emailLink: 'email' }
+export const WAY_NAME: Record<Way, string> = { google: 'Google', microsoft: 'Microsoft', email: 'a link by email' }
+
+export type AuthUser = {
+  id: string
+  email: string | null
+  name: string | null
+  photoURL: string | null
+  // How this account signs in, and whether its address is confirmed (Microsoft may leave it not, D-474).
+  ways?: Way[]
+  confirmed?: boolean
+}
 
 type Auth = {
   isLoading: boolean
@@ -23,7 +36,21 @@ type Auth = {
   linkNeedsAddress?: boolean
 }
 
-const userOf = (u: User | null): AuthUser | null => u && { id: u.uid, email: u.email, name: u.displayName, photoURL: u.photoURL }
+const userOf = (u: User | null): AuthUser | null =>
+  u && {
+    id: u.uid,
+    email: u.email,
+    name: u.displayName,
+    photoURL: u.photoURL,
+    ways: [...new Set((u.providerData ?? []).map((p) => WAY_OF[p.providerId]).filter((w): w is Way => !!w))],
+    confirmed: u.emailVerified,
+  }
+
+// The person as Firebase has them now: after adding a way, or a confirmed address read again (D-474).
+export function refreshUser() {
+  const u = firebase?.auth.currentUser
+  if (u) useAuthStore.setState({ user: userOf(u) })
+}
 
 // The ways in this build offers (D-474): Google always; Microsoft and the email link once switched on in Firebase
 // (docs/specs/sign-in.md §6), named in `VITE_SIGN_IN_WAYS` (`google,microsoft,email`).

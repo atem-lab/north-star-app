@@ -23,6 +23,8 @@ export class OAuthProvider {
   setCustomParameters = refuse
 }
 export const sendSignInLinkToEmail = refuse
+export const linkWithPopup = refuse
+export const sendEmailVerification = refuse
 export const isSignInWithEmailLink = () => false
 export const signInWithEmailLink = refuse
 export const signOut = refuse
