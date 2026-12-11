@@ -15,7 +15,7 @@ something is finished, add its entry to state-history.md and leave at most one l
 
 ## Live vs not yet
 - Live at https://north-star.atem-lab.com/ (D-430, 2026-11-24; https://atem-lab.com/north-star/ is the product page and sends old links on; the repo is `atem-lab/north-star-app`, renamed from `north-star` so the product page could have that path; D-428); every push to `main` redeploys. `refactor/north-star-1.5` was merged into `main` (fast-forward) and pushed 2026-10-27; Pages deployed.
-- Rules: Firestore and RTDB rules and indexes last deployed 2026-12-11 with D-474 (before: 2026-11-26 with D-434 (functions too), storage.rules with D-425; `npm run deploy:rules` leaves Storage out, `npm run deploy:storage` is its own.
+- Rules: Firestore and RTDB rules and indexes last deployed 2026-12-11 with D-474 (before 2026-11-26 with D-434, functions too), storage.rules with D-425; `npm run deploy:rules` leaves Storage out, `npm run deploy:storage` is its own.
 - **On Blaze since 2026-11-23.** Deployed: `cleanUpWorkspaceAi` (europe-west3, Firestore's region); `AI_KEY_SECRET` set.
   All functions deployed, database + firestore rules released with the push (61ba696, 2026-11-23); the bucket
   (europe-west3) and D-425's storage.rules live, `FILES_LIVE` on. Old function builds deleted after a day (the user set the policy, both regions, 2026-11-23).
