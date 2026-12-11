@@ -8314,3 +8314,21 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
 - *Alternatives:* more unit tests only (nothing to look at); a fault switch inside each component (every component
   would know about tests); pictures of every combination without named checks (pictures say what changed, not what
   is wrong).
+
+### D-473 · 2026-12-11 · Accepted (the refactor's letter C, D-469; the user: "C harfine geç"; on C3: keep what still means, as recommended; on C5: change all and deploy)
+**Sign-in is one store; addresses keep what still means something; the contact address is the site's form.**
+- *Sign-in (C1):* `useAuthStore` in src/data/auth.ts, one `onAuthStateChanged` for the whole app, started by boot after
+  Firebase (`startAuth`); `useAuth()` reads it (the demo realm's made-up person, nobody without Firebase).
+- *After sign-in (C2):* the link a signed-out person opened stays in the page's history entry, which a reload keeps
+  (the map said a reload lost it: it doesn't, held by a situation). Someone signing out is told by the store
+  (`signedOut`, set when the listener goes from a person to nobody), so the page they left is not where signing in
+  goes; no ref set in an effect.
+- *Addresses (C3):* `/workspaces/<id>/<more>` opens workspace `<id>` with its query; any other path the app doesn't
+  know, signed in, goes to `/workspaces` keeping only what may be said on any page (`KEPT_ANYWHERE` in
+  src/app/paths.ts: `release`, `agentServer`), a workspace's own (`focus`, `canvas`, …) let go.
+- *Contact (C5, answers Q-039):* the legal links' Contact is `atem-lab.com/#talk`, Report content
+  `atem-lab.com/?topic=report#talk` (the site's own form), and the agent's and the lab key's "write to us" sentences
+  say `atem-lab.com/#talk`; functions deployed 2026-12-11.
+- *C4* was done by letter B (account.ts). Situations: src/views/landing/landing.situation.ts (four), unit tests
+  authStore and keptAnywhere. The first load is at 193.0 of 193 KB.
+

@@ -49,15 +49,7 @@ _Q-037 (ATEM's logo) was answered by D-433: `atem` in Michroma with a block curs
 
 _Q-038 (the agent on the server, its keys and limits) was answered by D-434._
 
-### Q-039 · later · Links to atem-lab.com/contact, which is no page any more
-The site removed `/contact` on 2026-12-05 (site commit 18f86c0): writing to ATEM is the home page's last screen, and the
-site's 404 page forwards `/contact`, `/contact.html` and `/de/contact` there (topic kept), so nothing is broken today.
-The app still names the old address: the legal links' "Contact" → `${SITE}/contact.html` and "Report content" →
-`${SITE}/contact.html?topic=report` (src/ui/patterns/LegalLinks.tsx:10–11), and the sentence "Write to us from
-atem-lab.com/contact if that's a mistake." (src/agent/ui/AgentSettings.tsx:272, functions/src/ledger/lab.ts:75 and :79).
-**Recommendation:** point them straight at the form: `${SITE}/#talk` and `${SITE}/?topic=report#talk`, and the
-sentence to `atem-lab.com/#talk` (functions need a deploy); then the site's forward is only for old links. The user,
-2026-12-05: noted to fix later.
+_Q-039 (links to atem-lab.com/contact) was answered by D-473: the site's form at `#talk`._
 
 ### Q-040 · later · Seeing errors and who did what (Sentry, request logs)
 The user, 2026-12-06, after an unknown sign-up: something like Sentry that catches errors and people's problems, and a
