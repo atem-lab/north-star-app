@@ -1773,7 +1773,7 @@ Offered, not asked for: a deck's column width, the document reader's window.
 ## Done (2026-12-11): sign-in step 3, the join request's address (D-474)
 - firestore.rules: a join request carries the address only when the token's `email_verified`; one not confirmed must
   leave it out. tests/rules.test.mjs: an unconfirmed person signs in by Microsoft on the emulator (Google's are always
-  confirmed); 811 ok. Not deployed (asked first, D-322).
+  confirmed); 811 ok. Deployed 2026-12-11 (the user: "kuralları deploy et").
 - The app: `requestToJoin` sends the address only when confirmed (`JoinRequest.email` optional); an owner sees
   `address not confirmed` under the name; the workspaces page skips the invites query for an unconfirmed address and
   says so under "needs you" with `confirm it →` (Settings → account). A situation and two gallery states; the runner
