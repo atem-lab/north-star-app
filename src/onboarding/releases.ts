@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-14',
+    date: '2026-12-14',
+    title: 'Sign in by email',
+    items: [
+      // D-474, sign-in.md §7 step 4: the email link switched on live (VITE_SIGN_IN_WAYS=google,email).
+      { title: 'Sign in by email', tab: 'email', line: 'Besides Google, you can sign in with a link sent to your email. The same address is the same account.', lessons: ['settings'] },
+    ],
+  },
+  {
     id: '2026-12-11',
     date: '2026-12-11',
     title: 'How you sign in',
