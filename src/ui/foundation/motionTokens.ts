@@ -21,6 +21,9 @@ export const DUR = {
   workTurn: 2600,
   workTurnWide: 5200,
   workClose: 420,
+  workFade: 1200,
+  // A working button's rule running once across its width (D-477).
+  run: 900,
   // A soft shape's light passing through it, and what was waited for coming into focus (D-453).
   soft: 1700,
   focus: 700,

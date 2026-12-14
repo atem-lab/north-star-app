@@ -9,7 +9,7 @@ const ID = 'table-rules'
 const W = '[data-learn="wizard"]'
 const ROWS = byText(`${W} [role="tab"]`, '02', 0.4, 0.5)
 const PLUS = (f: string) => byText(`${W} button`, `+ ${f}`, 0.5, 0.5)
-const VALUE = (v: string) => byText(`${W} button[aria-pressed]`, v, 0.5, 0.5)
+const VALUE = (v: string) => byText(`${W} button[role="checkbox"]`, v, 0.5, 0.5)
 
 const scene: Scene = {
   id: ID,
@@ -19,7 +19,7 @@ const scene: Scene = {
   length: 6200,
   poster: 6100,
   cursor: onStage(150, 276),
-  setup: [fresh(), pageStyle(ID, `${NO_HUD} ${wizardCss} & [data-learn="wizard"] button[aria-pressed] { min-height: calc(var(--space-4) + var(--space-1)); } & [data-learn="wizard"] > div:nth-child(2) { grid-template-columns: minmax(0, 1fr) calc(8 * var(--w-grid)); }`), openWizard('table')],
+  setup: [fresh(), pageStyle(ID, `${NO_HUD} ${wizardCss} & [data-learn="wizard"] button[role="checkbox"] { min-height: calc(var(--space-4) + var(--space-1)); } & [data-learn="wizard"] > div:nth-child(2) { grid-template-columns: minmax(0, 1fr) calc(8 * var(--w-grid)); }`), openWizard('table')],
   steps: [
     { at: 300, do: cursor.to(ROWS, 800) },
     { do: wait(250) },

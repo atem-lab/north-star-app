@@ -806,8 +806,9 @@
 }
 
 .perch:focus-visible {
-  outline: var(--line-w) solid var(--accent-cyan);
-  outline-offset: var(--space-1);
+  outline: none;
+  border-radius: var(--radius-full);
+  background: var(--state-focus);
 }
 
 /* The agent's mark: a small cyan square with a dark `>` notch. */

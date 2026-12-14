@@ -101,7 +101,8 @@ async function run(s) {
     page,
     text,
     until,
-    sees: (words, ms) => (debug('    sees', words), until(`it should say "${words}"`, async () => (await text()).includes(words), ms)),
+    // Case folded: a button's words are drawn in capitals (D-477) and read the same either way.
+    sees: (words, ms) => (debug('    sees', words), until(`it should say "${words}"`, async () => (await text()).toLowerCase().includes(words.toLowerCase()), ms)),
     // A real press, once the thing is there and nothing lies over it (an entrance draws over the page for a moment).
     press: async (words) => {
       debug('    press', words)

@@ -1,5 +1,14 @@
 # Controls: empty buttons, a lamp for what's on (D-384)
 
+> **Buttons since D-477 (2026-12-14), "Çizgi":** atem-lab.com's look replaces the round shade, the pills and the lamp
+> for every button, tab, trigger, option and checkbox. Square; Mona Sans (`--font-control`) in heavy wide capitals;
+> nothing behind it at rest; a rule under the words drawn in from the left on hover or with the keyboard, kept while
+> on (`--button-on`), dotted while a switch is off; `main` a 2 px lined box that fills on hover; `primary` a paper block
+> (`--button-go`) that turns cyan; `danger` magenta words; `hazard` the magenta block; a tick (Checkbox, a menu's ticks,
+> `Options pick="many"`) a square box before the word; working, the rule runs in the accents, then green or red. Sizes:
+> `sm` 24, `md` 30, `lg` 48. Written once in `src/ui/primitives/Button.module.css`. Where the text below says round,
+> pill, shade or lamp for a button, this holds.
+
 Status: **look agreed 2026-11-06 (D-384); built 2026-11-15, all eight steps.** This is the build plan for the small parts only. Modals, dropdown
 panels and docked panels are decided next, on top of this (see [What this leaves out](#what-this-leaves-out)).
 

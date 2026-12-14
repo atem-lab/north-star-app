@@ -1,13 +1,21 @@
-/* The one checkbox (src/ui/primitives/Checkbox.tsx, D-344): a Button cell you switch on; on, it's lit as a pressed
-   Button (Button.module.css's aria-checked), Button's lamp before the word (D-384). */
+/* The one checkbox (src/ui/primitives/Checkbox.tsx, D-344): a Button you tick; Button's square box before the word,
+   filled when ticked (Button.module.css's tick, D-477). */
 .check {
   composes: button from './Button.module.css';
   justify-content: flex-start;
   text-align: left;
 }
 
+/* What is ticked is often typed by someone (a checklist's item, a model's name): it reads as written, in the page's
+   face, never in a button's capitals (D-477). */
 .label {
   min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  font-stretch: normal;
+  letter-spacing: 0;
+  text-transform: none;
   overflow: hidden;
   text-overflow: ellipsis;
 }

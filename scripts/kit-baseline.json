@@ -98,9 +98,6 @@
   "src/ui/primitives/CountBadge.gallery.tsx": {
     "kitRaw": 1
   },
-  "src/ui/primitives/DecodeText.tsx": {
-    "rafLoop": 2
-  },
   "src/ui/primitives/Label.gallery.tsx": {
     "kitRaw": 1
   },

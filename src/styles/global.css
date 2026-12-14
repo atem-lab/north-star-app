@@ -3,6 +3,26 @@
 @import '@fontsource-variable/jetbrains-mono';
 @import './tokens.css';
 
+/* Mona Sans, every button's words (D-477, --font-control): the kit's file, self-hosted, Latin in one file and Latin
+   Extended in another, each fetched only when a page draws one of its letters (the kit's fonts.css ranges). */
+@font-face {
+  font-family: 'Mona Sans';
+  src: url('@atem-lab/kit/fonts/mona-sans.woff2') format('woff2');
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Mona Sans';
+  src: url('@atem-lab/kit/fonts/mona-sans-ext.woff2') format('woff2');
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 *,
 *::before,
 *::after {
@@ -31,13 +51,19 @@ body {
   color: var(--on-accent);
 }
 
-a {
-  color: inherit;
+/* In a layer, so every part's own rule wins over it, weightless or not: a Button drawn as a link (`href`) keeps its
+   colours. */
+@layer reset {
+  a {
+    color: inherit;
+  }
 }
 
-:focus-visible {
-  outline: var(--line-w) solid var(--accent-cyan);
-  outline-offset: var(--space-1);
+/* The keyboard's mark is a fill, never a ring (D-479): a cyan wash on what it is on. Weightless, so a part's own state
+   (a field's, a row's, a button's) is what shows. */
+:where(:focus-visible) {
+  outline: none;
+  background-color: var(--state-focus);
 }
 
 /* Set from the in-app motion setting (src/state/motion.ts): full by default, whatever the OS says (D-063). The root

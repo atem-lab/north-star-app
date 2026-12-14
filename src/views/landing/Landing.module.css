@@ -1,11 +1,25 @@
+/* The landing (Landing.tsx, D-477 "Ufuk"): the name bottom left, the ways in bottom right, on a horizon of the page's
+   ground rising over the backdrop; the legal links top right. */
+
+/* The face of ATEM's word (the kit's mark draws it, AtemMark.tsx): only here, fetched when the word is drawn. */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('@atem-lab/kit/fonts/plus-jakarta-sans.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: block;
+  unicode-range: U+0000-00FF;
+}
+
 .page {
   position: relative;
   z-index: var(--z-1);
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: var(--hud-y) var(--hud-x);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  align-items: end;
+  column-gap: var(--space-12);
+  padding: var(--space-6) var(--space-6) var(--space-6);
   pointer-events: none;
 }
 
@@ -15,34 +29,114 @@
   pointer-events: auto;
 }
 
-.hero {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-8);
-  margin: 0 calc(var(--hud-x) * -1) calc(var(--hud-y) * -1);
-  padding: var(--space-6) var(--hud-x) var(--space-8);
+/* The ground rising from the foot, about two thirds of the way up, so the name and the ways in read over the field. */
+.horizon {
+  position: absolute;
+  inset: auto 0 0;
+  height: 62vh;
+  background: linear-gradient(to top, var(--bg) 0%, color-mix(in srgb, var(--bg) var(--mix-near), transparent) 38%, transparent 100%);
+  pointer-events: none;
+}
+
+.legal {
   position: relative;
+  grid-column: 1 / -1;
+  align-self: start;
+  justify-content: flex-end;
+}
+
+
+.head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+/* `by ATEM`: small, on the word's own line, over the name's start. */
+.by {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45em;
+  margin-bottom: calc(-1 * var(--space-2));
+  color: var(--fg-dim);
+  font-size: var(--text-md);
+  line-height: var(--lh-none);
+}
+
+.atem {
+  display: block;
 }
 
 .title {
   margin: 0;
-  /* Mono (D-340): the name drawn like the rest of the system's marks, over the field it came from. */
+  /* Mono (D-340, kept by D-477): the name drawn like the rest of the system's marks, as big as the page allows. */
   font-family: var(--font-mono);
   font-size: var(--text-display);
   font-weight: var(--weight-regular);
   line-height: var(--lh-none);
   letter-spacing: var(--track-display);
+  white-space: nowrap;
   color: var(--fg-strong);
 }
 
-.aside {
+.product {
+  margin-top: calc(-1 * var(--space-2));
+}
+
+.say {
+  max-width: 30em;
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--text-lead);
+  line-height: var(--lh-body);
+  text-wrap: pretty;
+}
+
+/* The ways in, one under the other at the right: Google's first and filled, the email way's field under a rule. */
+.ways {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: var(--space-6);
-  max-width: 38ch;
-  text-align: right;
+  gap: var(--space-4);
+  width: var(--landing-ways);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.way {
+  width: 100%;
+  gap: var(--space-3);
+}
+
+.logo {
+  flex: none;
+  width: var(--tool-icon);
+  height: var(--tool-icon);
+}
+
+/* `or with email` between two faint rules. */
+.or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--fg-dim);
+  font-size: var(--text-xs);
+}
+
+.or::before,
+.or::after {
+  content: '';
+  flex: 1;
+  height: var(--line-w);
+  background: var(--line-hover);
 }
 
 .notice {
@@ -59,50 +153,57 @@
   color: var(--accent-yellow);
 }
 
-@media (max-width: 760px) {
-  .hero {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: var(--space-4) var(--hud-x);
-  }
-
-  .aside {
-    align-items: flex-start;
-    text-align: left;
-  }
+/* The email way (EmailWay.tsx): the address and its button on one row, what was sent under it. */
+.emailWay {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
-.testUsers {
+.mailRow {
   display: flex;
   gap: var(--space-2);
 }
 
-.legal {
-  justify-content: flex-end;
-  margin-bottom: auto;
+/* Square as the buttons beside it, as tall as they are: a line round it; pointed at it fills grey, typed in the soft
+   cyan, as every field (D-479). */
+.mail {
+  flex: 1;
+  min-width: 0;
+  height: var(--control-xl);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  box-shadow: inset 0 0 0 var(--line-w-bold) var(--line-hover);
+  color: var(--fg-strong);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  outline: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 
-/* The ways in (D-474), one under the other at the right, Google's first. */
-.ways {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--space-3);
+.mail::placeholder {
+  color: var(--fg-faint);
 }
 
-/* The email way's form and what it said, in the ways' place. */
-.way {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--space-3);
-  min-width: 32ch;
+.mail:hover {
+  background: var(--state-row);
+}
+
+.mail:focus-visible,
+.mail:focus {
+  background: var(--state-pick);
+}
+
+.back {
+  align-self: flex-start;
 }
 
 .said {
   margin: 0;
   color: var(--fg);
   font-size: var(--text-sm);
+  line-height: var(--lh-body);
 }
 
 .said strong {
@@ -113,4 +214,22 @@
 .devLink {
   color: var(--accent-yellow);
   font-size: var(--text-xs);
+}
+
+/* A phone: the name over the ways in, both the page's width. */
+@media (max-width: 760px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-8);
+    align-content: end;
+    padding: var(--space-4);
+  }
+
+  .ways {
+    width: 100%;
+  }
+
+  .legal {
+    justify-content: flex-start;
+  }
 }

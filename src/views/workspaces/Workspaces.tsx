@@ -1,18 +1,17 @@
-// The workspaces page (D-338, D-390; docs/specs/workspaces-page.md): for going back to work. The big title with its
-// count, one prompt as wide as the page (it finds, starts, joins; `import .zip` at its end, and a .zip dropped anywhere
-// imports), and under it, with nothing typed: the workspace you left (its picture, since you left, who's here), what
-// needs you as one list, the others (one that changed since you left is a wide card that says what); the three ways
-// in while you have one. A first visit is the same page with a START card where the continue card goes. Typed: rows.
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent } from 'react'
+// The workspaces page (D-480, replacing D-338's and D-390's looks; docs/specs/workspaces-page.md): for going back to
+// work. A greeting that says in two numbers what waits for you and how many workspaces moved while you were away, and
+// the one field (find, start, paste a code) at its right. Under it two parts that read apart: your workspaces as tiles
+// in each one's own colour on the left (the one you left first and big), and on the right what waits for you, each
+// with what you can do about it, then what happened while you were away. A first visit: the same page, the start where
+// the tiles go. A .zip dropped anywhere imports.
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { workspacePath } from '../../app/paths'
 import type { AuthUser } from '../../data/auth'
 import type { WithId } from '../../data/hooks'
 import type { Workspace } from '../../data/model'
 import {
-  acceptInvite,
   createWorkspace,
-  declineInvite,
   deleteWorkspace,
   JoinError,
   leaveWorkspace,
@@ -25,24 +24,16 @@ import {
   canEditIn,
   isOwnerOf,
   ownerCount,
-  withdrawJoinRequest,
   INVITE_CODE_TYPED,
 } from '../../data/workspaces'
-import { useVisits, type Visit } from '../../data/glance'
+import { SINCE_MAX, sinceLines, useMyTasks, useNames, useNewTasks, useSince, useVisits, type Visit } from '../../data/glance'
 import { useHoldPage } from '../../state/curtain'
 import { workspacesPage } from '../../app/app.parts'
-import { ago } from '../../ui/foundation/ago'
 import { Appear } from '../../ui/primitives/Appear'
 import { Button } from '../../ui/primitives/Button'
-import { ButtonGroup } from '../../ui/primitives/ButtonGroup'
-import { Chip } from '../../ui/primitives/Chip'
-import { DecodeText } from '../../ui/primitives/DecodeText'
 import { Field } from '../../ui/primitives/Field'
-import { Label } from '../../ui/primitives/Label'
-import { PromptField } from '../../ui/primitives/PromptField'
-import { Num, numText, Rule } from '../../ui/primitives/Rule'
+import { Num } from '../../ui/primitives/Rule'
 import { Hud } from '../../ui/patterns/Hud'
-import { openSettingsAt } from '../../ui/patterns/Settings'
 import { Toast } from '../../ui/patterns/Toast'
 import { useWork } from '../../state/work'
 import { HazardConfirm } from '../../ui/patterns/HazardConfirm'
@@ -51,22 +42,22 @@ import { ContextMenu } from '../../ui/patterns/ContextMenu'
 import { Dialog } from '../../ui/patterns/Dialog'
 import { learn } from '../../onboarding/learn'
 import { DESCRIPTION_MAX, WORKSPACE_NAME_MAX } from '../../model/limits'
-import { ContinuePiece, NewTasksOf, OtherPiece, People, Waiting } from './pieces'
+import { WorkspaceTile, type Glance } from './pieces'
+import { AwayPanel, WaitingPanel } from './ForYou'
+import { WorkspaceFind, type Note, type Row } from './WorkspaceFind'
+import { first, workspaceHues } from './glanceWords'
 import { PieceCard } from '../../ui/patterns/PieceCard'
 import { WorkspacePicture } from './WorkspacePicture'
 import styles from './Workspaces.module.css'
 import { keysTaken } from '../../ui/foundation/focus'
-import { codeText, people, plural, authorName, cut } from '../../model/words'
+import { codeText, authorName, cut } from '../../model/words'
 import { PartView } from '../../ui/patterns/PartView'
 import { coach, importing } from './workspaces.parts'
 
 // An invite code as typed (workspaces.ts): with the dash it reads as a code first; without, a name first (`Pazarlar`).
 const CODE = INVITE_CODE_TYPED
-// While you have this many or fewer, the three ways in stay under your workspaces (D-345: one, not two).
-const START_ROW_UNTIL = 1
 const NAME_MAX = WORKSPACE_NAME_MAX
 
-type Row = { kind: 'ws'; w: WithId<Workspace> } | { kind: 'new'; name: string; again: boolean } | { kind: 'code'; code: string }
 type Ask = { kind: 'new'; name: string } | { kind: 'rename'; w: WithId<Workspace> } | { kind: 'delete' | 'leave'; w: WithId<Workspace> }
 
 export function Workspaces({ user }: { user: AuthUser }) {
@@ -93,15 +84,18 @@ export function Workspaces({ user }: { user: AuthUser }) {
   const [typed, setTyped] = useState('')
   const [pick, setPick] = useState(0)
   // `asked`: the workspace a request was sent to; the note goes once that request is gone (let in, denied, withdrawn).
-  const [note, setNote] = useState<{ text: string; tone?: 'ok' | 'warn'; open?: string; asked?: string } | null>(null)
+  const [note, setNote] = useState<Note | null>(null)
   const [ask, setAsk] = useState<Ask | null>(null)
   const [menu, setMenu] = useState<{ at: [number, number]; w: WithId<Workspace> } | null>(null)
   const [busy, setBusy] = useState(false)
   const [dragging, setDragging] = useState(false)
   const prompt = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
   const file = useRef<HTMLInputElement>(null)
-  const [tasks, setTasks] = useState<Record<string, number>>({})
-  const onTasks = useCallback((wid: string, n: number) => setTasks((t) => (t[wid] === n ? t : { ...t, [wid]: n })), [])
+  // What the page knows of each workspace without opening it, read by one GlanceOf each and gathered here.
+  const [glances, setGlances] = useState<Record<string, Glance>>({})
+  const onGlance = useCallback((wid: string, g: Glance) => setGlances((all) => ({ ...all, [wid]: g })), [])
+  // Each workspace its own colour, in the order they were made; invites after.
+  const hues = useMemo(() => workspaceHues(sorted, invites.data.map((i) => i.workspaceId)), [sorted, invites.data])
   // People asking to join the ones you own (only owners may read them): said in the list and on each one's card.
   const owned = useMemo(() => sorted.filter((w) => isOwnerOf(w, user.id)), [sorted, user.id])
   const [asking, setAsking] = useState<Record<string, number>>({})
@@ -147,7 +141,7 @@ export function Workspaces({ user }: { user: AuthUser }) {
       const result = await requestToJoin(code, user)
       if (result.status === 'member') return go(result.workspaceId)
       setTyped('')
-      setNote({ text: 'Request sent. An owner lets you in from their settings; it waits below until then.', tone: 'ok', asked: result.workspaceId })
+      setNote({ text: 'Request sent. An owner lets you in from their settings; it waits on the right until then.', tone: 'ok', asked: result.workspaceId })
       learn('join-requested')
     } catch (e) {
       setNote({ text: e instanceof JoinError ? e.message : 'Could not send the request. Check the code and try again.', tone: 'warn' })
@@ -241,92 +235,108 @@ export function Workspaces({ user }: { user: AuthUser }) {
   }
   const openMenu = (w: WithId<Workspace>) => (at: [number, number]) => setMenu({ at, w })
 
-  const placeholder = none ? 'name your first workspace, or paste an invite code…' : 'find, start a new one, or paste an invite code…'
+  const placeholder = none ? 'Name your first workspace, or paste a code' : 'Find, or name a new workspace'
+  const newOne = () => setAsk({ kind: 'new', name: q.slice(0, NAME_MAX) })
+  // The one field: find, start, paste a code. Beside `Your workspaces`; on a first visit under the greeting.
+  const find = (
+    <WorkspaceFind
+      fieldRef={prompt}
+      typed={typed}
+      onType={setTyped}
+      placeholder={placeholder}
+      maxLength={NAME_MAX}
+      rows={rows}
+      pick={pick}
+      visits={visits.data}
+      hues={hues}
+      busy={busy}
+      note={note}
+      onPick={setPick}
+      onRun={(r) => run(r)}
+      onSubmit={submit}
+      onNew={newOne}
+      onOpenNoted={go}
+      onKeyDown={(e) => {
+        if (!rows.length) return
+        if (e.key === 'ArrowDown') (e.preventDefault(), setPick((p) => (p + 1) % rows.length))
+        if (e.key === 'ArrowUp') (e.preventDefault(), setPick((p) => (p - 1 + rows.length) % rows.length))
+        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) (e.preventDefault(), run(rows[pick], true))
+        // Tab on `+ new workspace`: name it and say what you're building first.
+        const r = rows[pick]
+        if (e.key === 'Tab' && !e.shiftKey && r?.kind === 'new') (e.preventDefault(), setAsk({ kind: 'new', name: r.name }))
+      }}
+    />
+  )
   return (
     <main className={styles.page} onDragOver={onDragOver} onDragLeave={(e) => !e.relatedTarget && setDragging(false)} onDrop={onDrop}>
-      <Hud crumbs={[{ label: 'workspaces' }]} />
+      <Hud mark />
 
-      <section className={styles.content}>
-        <h1 className={styles.title}>
-          <DecodeText text="Workspaces" />
-          <span className={styles.count}>{workspaces.isLoading ? '' : numText(sorted.length)}</span>
-        </h1>
+      <div className={styles.wrap}>
+        <header className={styles.head}>
+          <div className={styles.hello}>
+            <Appear as="h1" className={styles.title} duration={400}>
+              {none ? 'Welcome' : greeting()}
+              {user.name ? `, ${first(user.name)}` : ''}
+            </Appear>
+            {!workspaces.isLoading && none && <p className={styles.say}>A workspace is one startup idea: its customers, problems, rivals and plan, on a canvas you share.</p>}
+            {!workspaces.isLoading && none && find}
+          </div>
+        </header>
 
-        <Appear className={styles.ask}>
-          <PromptField
-            ref={prompt}
-            value={typed}
-            onChange={setTyped}
-            onSubmit={submit}
-            onEscape={() => setTyped('')}
-            label="Find a workspace, start one, or paste an invite code"
-            placeholder={placeholder}
-            running={busy}
-            framed
-            maxLength={NAME_MAX}
-            data={{ 'data-ws-prompt': true }}
-            onKeyDown={(e) => {
-              if (!rows.length) return
-              if (e.key === 'ArrowDown') (e.preventDefault(), setPick((p) => (p + 1) % rows.length))
-              if (e.key === 'ArrowUp') (e.preventDefault(), setPick((p) => (p - 1 + rows.length) % rows.length))
-              if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) (e.preventDefault(), run(rows[pick], true))
-              // Tab on `+ new workspace`: name it and say what you're building first.
-              const r = rows[pick]
-              if (e.key === 'Tab' && !e.shiftKey && r?.kind === 'new') (e.preventDefault(), setAsk({ kind: 'new', name: r.name }))
-            }}
-          >
-            <Button onClick={() => file.current?.click()}>import .zip</Button>
-          </PromptField>
-          {note && (
-            <p className={styles.note} data-tone={note.tone}>
-              {note.text}
-              {note.open && (
-                <Button tone="primary" onClick={() => go(note.open!)}>
-                  open it
-                </Button>
-              )}
-            </p>
-          )}
-        </Appear>
-
-        {workspaces.error && <p className={styles.note} data-tone="warn">{workspaces.error.message}</p>}
+        {workspaces.error && (
+          <p className={styles.note} data-tone="warn">
+            {workspaces.error.message}
+          </p>
+        )}
 
         {sorted.map((w) => (
-          <NewTasksOf key={w.id} wid={w.id} uid={user.id} seen={visits.data[w.id]?.tasks} onCount={onTasks} />
+          <GlanceOf key={w.id} wid={w.id} uid={user.id} visit={visits.data[w.id]} onGlance={onGlance} />
         ))}
         {owned.map((w) => (
           <AskingOf key={w.id} wid={w.id} onCount={onAsking} />
         ))}
 
-        {q ? (
-          <Found rows={rows} pick={pick} q={q} visits={visits.data} tasks={tasks} onPick={setPick} onRun={run} onMenu={openMenu} />
-        ) : none ? (
-          <FirstVisit onFile={() => file.current?.click()} invites={invites.data} requests={requests.data} user={user} onJoined={go} onError={warn} />
-        ) : workspaces.isLoading ? null : (
-          <>
-            <ContinuePiece w={sorted[0]} uid={user.id} visit={visits.data[sorted[0].id]} newTasks={tasks[sorted[0].id] ?? 0} asking={asking[sorted[0].id] ?? 0} onOpen={() => go(sorted[0].id)} onMenu={openMenu(sorted[0])} />
-            <NeedsYou user={user} workspaces={sorted} tasks={tasks} asking={asking} invites={invites.data} requests={requests.data} onOpen={go} onError={warn} />
-            {sorted.length > 1 && (
-              <>
-                <Rule name="others" count={numText(sorted.length - 1)} countAt="end" className={styles.rule} />
-                <div className={styles.others}>
-                  {sorted.slice(1).map((w) => (
-                    <Appear key={w.id}>
-                      <OtherPiece w={w} uid={user.id} visit={visits.data[w.id]} newTasks={tasks[w.id] ?? 0} asking={asking[w.id] ?? 0} onOpen={() => go(w.id)} onMenu={openMenu(w)} />
+        {workspaces.isLoading ? null : (
+          <div>
+            <section className={styles.left} aria-label={none ? 'Start' : 'Your workspaces'}>
+              {none ? (
+                <FirstVisit onFile={() => file.current?.click()} onNew={newOne} />
+              ) : (
+                <>
+                  <div className={styles.tilesHead}>
+                    <h2 className={styles.h2}>Your workspaces</h2>
+                    {find}
+                  </div>
+                  <div className={styles.tiles}>
+                    {sorted.map((w, i) => (
+                      <Appear key={w.id} className={i === 0 ? styles.wide : undefined}>
+                        <WorkspaceTile w={w} uid={user.id} visit={visits.data[w.id]} glance={glances[w.id]} asking={asking[w.id] ?? 0} hue={hues.get(w.id)} big={i === 0} onOpen={() => go(w.id)} onMenu={openMenu(w)} />
+                      </Appear>
+                    ))}
+                    <Appear>
+                      <PieceCard as="button" bare tier="m" onOpen={newOne} className={styles.newTile}>
+                        <span className={styles.plus} aria-hidden>
+                          +
+                        </span>
+                        <span className={styles.newName}>New workspace</span>
+                        <span className={styles.newLine}>Name it and say what you’re building.</span>
+                      </PieceCard>
                     </Appear>
-                  ))}
-                </div>
-              </>
-            )}
-            {sorted.length <= START_ROW_UNTIL && (
-              <>
-                <Rule name="start another" className={styles.rule} />
-                <StartRow small onFile={() => file.current?.click()} />
-              </>
-            )}
-          </>
+                  </div>
+                  <p className={styles.ways}>
+                    <Button onClick={() => prompt.current?.focus()}>join with a code</Button>
+                    <Button onClick={() => file.current?.click()}>import a .zip</Button>
+                  </p>
+                </>
+              )}
+            </section>
+            <aside className={styles.side}>
+              <WaitingPanel user={user} workspaces={sorted} glances={glances} visits={visits.data} asking={asking} invites={invites.data} requests={requests.data} hues={hues} onOpen={go} onError={warn} />
+              {!none && <AwayPanel workspaces={sorted} glances={glances} hues={hues} />}
+            </aside>
+          </div>
         )}
-      </section>
+      </div>
 
       {/* the hidden file picker `choose file` opens */}
       <input /* kit-ok: the hidden file picker */ ref={file} id="ws-import" type="file" accept=".zip,.json,application/zip,application/json" hidden onChange={(e) => void importFile(e.target.files?.[0])} />
@@ -398,155 +408,25 @@ function Listed({ loading, empty }: { loading: boolean; empty: boolean }) {
   return null
 }
 
-// ── Typed: rows ──────────────────────────────────────────────────────────────────────────────────────────────────
-function Found({ rows, pick, q, visits, tasks, onPick, onRun, onMenu }: {
-  rows: Row[]
-  pick: number
-  q: string
-  visits: Record<string, Visit>
-  tasks: Record<string, number>
-  onPick: (i: number) => void
-  onRun: (r: Row) => void
-  onMenu: (w: WithId<Workspace>) => (at: [number, number]) => void
-}) {
-  const matches = rows.filter((r) => r.kind === 'ws').length
-  const lit = (name: string) => {
-    const i = name.toLowerCase().indexOf(q.toLowerCase())
-    if (i < 0) return name
-    return (
-      <>
-        {name.slice(0, i)}
-        <mark className={styles.mark}>{name.slice(i, i + q.length)}</mark>
-        {name.slice(i + q.length)}
-      </>
-    )
-  }
-  return (
-    <Appear className={styles.found}>
-      <Rule name="matches" count={numText(matches)} countAt="end" className={styles.rule} />
-      <ul className={styles.rows}>
-        {rows.map((r, i) => (
-          <li key={r.kind === 'ws' ? r.w.id : r.kind} onPointerEnter={() => onPick(i)} onContextMenu={r.kind === 'ws' ? (e) => (e.preventDefault(), onMenu(r.w)([e.clientX, e.clientY])) : undefined}>
-            <PieceCard tier="s" picked={i === pick} onOpen={() => onRun(r)} className={styles.rowPiece}>
-              {r.kind === 'ws' ? (
-                <>
-                  <Num n={i + 1} className={styles.rowN} />
-                  <span className={styles.rowName}>{lit(r.w.name)}</span>
-                  <span className={styles.rowMeta}>
-                    <Waiting tasks={tasks[r.w.id] ?? 0} asking={0} />
-                    <People w={r.w} />
-                    <span>{visits[r.w.id]?.visited ? ago(visits[r.w.id].visited!) : ''}</span>
-                  </span>
-                  {r.w.description && <span className={styles.rowSub}>{r.w.description}</span>}
-                </>
-              ) : r.kind === 'new' ? (
-                <>
-                  <span className={styles.rowN} data-make>+</span>
-                  <span className={styles.rowName} data-make>new workspace “{r.name}”</span>
-                  <span className={styles.rowSub}>
-                    {r.again ? 'you have one by this name already; this makes another' : 'it opens on an empty canvas'}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className={styles.rowN} data-make>→</span>
-                  <span className={styles.rowName} data-make>ask to join {r.code}</span>
-                  <span className={styles.rowSub}>an owner lets you in; it waits on this page until then</span>
-                </>
-              )}
-            </PieceCard>
-          </li>
-        ))}
-      </ul>
-    </Appear>
-  )
+// What the page knows of one workspace without opening it (glance.ts): the tasks given to you, what others did since
+// your visit and their names, how many tasks are new for you. Reported up when it changes.
+function GlanceOf({ wid, uid, visit, onGlance }: { wid: string; uid: string; visit: Visit | undefined; onGlance: (wid: string, g: Glance) => void }) {
+  const tasks = useMyTasks(wid, uid)
+  const since = useSince(wid, uid, visit?.visited, SINCE_MAX).data
+  const names = useNames(wid, sinceLines(since).map((l) => l.by))
+  const newTasks = useNewTasks(wid, uid, visit?.tasks)
+  // Its reads give new lists on every draw: what they hold decides whether the page hears of it.
+  const key = JSON.stringify([tasks, since, names, newTasks])
+  useEffect(() => onGlance(wid, { tasks, since, names, newTasks }), [wid, key, onGlance]) // eslint-disable-line react-hooks/exhaustive-deps
+  return null
 }
 
-// ── What needs you: one list, a row each, what you can do at its end ────────────────────────────────────────────
-// A row's dot is its kind's colour; its buttons say what they do in ink (D-384, D-390): `open →` strong, `join` the
-// one filled, `decline` and `withdraw` magenta.
-function NeedsYou({ user, workspaces, tasks, asking, invites, requests, onOpen, onError }: {
-  user: AuthUser
-  workspaces: WithId<Workspace>[]
-  tasks: Record<string, number>
-  asking: Record<string, number>
-  invites: ReturnType<typeof useMyInvites>['data']
-  requests: ReturnType<typeof useMyJoinRequests>['data']
-  onOpen: (wid: string) => void
-  onError: (text: string) => void
-}) {
-  const withTasks = workspaces.filter((w) => (tasks[w.id] ?? 0) > 0)
-  const total = withTasks.reduce((n, w) => n + (tasks[w.id] ?? 0), 0)
-  const askingIn = workspaces.filter((w) => (asking[w.id] ?? 0) > 0)
-  const [busy, setBusy] = useState<string | null>(null)
-  // A refusal or a lost connection is said in the page's note, never swallowed.
-  const runBusy = async (key: string, failed: string, fn: () => Promise<unknown>) => {
-    setBusy(key)
-    await fn().catch(() => onError(failed))
-    setBusy(null)
-  }
-  const unconfirmed = user.confirmed === false && !!user.email
-  const rows = (unconfirmed ? 1 : 0) + (total > 0 ? 1 : 0) + askingIn.length + invites.length + requests.length
-  if (!rows) return null
-  const tone = (c: string) => ({ '--tone': c }) as CSSProperties
-  return (
-    <Appear>
-      <Rule name="needs you" count={numText(rows)} countAt="end" className={styles.rule} />
-      <ul className={styles.needs}>
-        {unconfirmed && (
-          <li style={tone('var(--accent-yellow)')}>
-            <span className={styles.dot} aria-hidden />
-            <span className={styles.needT}>your address isn’t confirmed</span>
-            <span className={styles.needS}>invites to {user.email} reach you once it is</span>
-            <Button tone="main" onClick={() => openSettingsAt('account')}>confirm it →</Button>
-          </li>
-        )}
-        {total > 0 && (
-          <li>
-            <Chip variant="soft" tone="var(--accent-yellow)">{plural(total, 'new task')}</Chip>
-            <span className={styles.needT}>given to you since you last looked</span>
-            <span className={styles.needS}>{withTasks.map((w) => `${tasks[w.id]} in ${w.name}`).join(' · ')}</span>
-            <Button tone="main" onClick={() => onOpen(withTasks[0].id)}>open →</Button>
-          </li>
-        )}
-        {askingIn.map((w) => (
-          <li key={w.id} style={tone('var(--accent-magenta)')}>
-            <span className={styles.dot} aria-hidden />
-            <span className={styles.needT}>
-              {asking[w.id]} {asking[w.id] === 1 ? 'person asks' : 'people ask'} to join {w.name}
-            </span>
-            <span className={styles.needS}>let them in from its settings → people</span>
-            <Button tone="main" onClick={() => onOpen(w.id)}>open →</Button>
-          </li>
-        ))}
-        {invites.map((i) => (
-          <li key={i.id} style={tone('var(--accent-cyan)')}>
-            <span className={styles.dot} aria-hidden />
-            <span className={styles.needT}>{i.name}</span>
-            <span className={styles.needS}>invited you · {people(i.memberCount)}</span>
-            <ButtonGroup>
-              <Button tone="primary" disabled={busy !== null} onClick={() => runBusy(i.id, 'Could not join. Check your connection and try again; the invite may have been taken back.', async () => (await acceptInvite(i.workspaceId, user), onOpen(i.workspaceId)))}>
-                join
-              </Button>
-              <Button tone="danger" disabled={busy !== null} onClick={() => runBusy(i.id, 'Could not decline the invite. Check your connection and try again.', () => declineInvite(i.workspaceId, user.email ?? ''))}>
-                decline
-              </Button>
-            </ButtonGroup>
-          </li>
-        ))}
-        {requests.map((r) => (
-          <li key={r.id} data-learn="pending-row" style={tone('var(--fg-dim)')}>
-            <span className={styles.dot} aria-hidden />
-            <span className={styles.needT}>{codeText(r.code)}</span>
-            <span className={styles.needS}>you asked to join · an owner lets you in</span>
-            <Button tone="danger" disabled={busy !== null} onClick={() => runBusy(r.id, 'Could not withdraw the request. Check your connection and try again.', () => withdrawJoinRequest(r.workspaceId, user.id))}>
-              withdraw
-            </Button>
-          </li>
-        ))}
-      </ul>
-    </Appear>
-  )
+// Good morning, afternoon or evening, by this computer's clock.
+const MORNING_ENDS = 12
+const AFTERNOON_ENDS = 18
+function greeting() {
+  const h = new Date().getHours()
+  return h < MORNING_ENDS ? 'Good morning' : h < AFTERNOON_ENDS ? 'Good afternoon' : 'Good evening'
 }
 
 function AskingOf({ wid, onCount }: { wid: string; onCount: (wid: string, n: number) => void }) {
@@ -560,19 +440,19 @@ const IMPORT_TITLE = 'Bring one in'
 const IMPORT_LINE = 'A .zip exported from North Star: drop it anywhere on this page.'
 
 // ── The three ways in (the onboarding's `workspaces-empty` choices draw over them, D-315) ────────────────────────────
-function StartRow({ small, onFile }: { small?: boolean; onFile: () => void }) {
+function StartRow({ onFile }: { onFile: () => void }) {
   return (
-    <div className={styles.starts} data-small={small || undefined} data-learn="workspaces-empty">
+    <div className={styles.starts} data-learn="workspaces-empty">
       <Appear>
         <PieceCard tone="var(--accent-magenta)" name="new" className={styles.info}>
-          <span className={styles.needT}>{small ? 'Another idea' : 'Start one'}</span>
-          <span className={styles.needS}>Type its name in the line above.</span>
+          <span className={styles.needT}>Start one</span>
+          <span className={styles.needS}>Name it in the field at the top.</span>
         </PieceCard>
       </Appear>
       <Appear>
         <PieceCard tone="var(--accent-cyan)" name="join" className={styles.info}>
           <span className={styles.needT}>Join a teammate's</span>
-          <span className={styles.needS}>Paste the code they gave you above. An owner lets you in.</span>
+          <span className={styles.needS}>Paste the code they gave you in the field at the top. An owner lets you in.</span>
         </PieceCard>
       </Appear>
       <Appear>
@@ -588,38 +468,30 @@ function StartRow({ small, onFile }: { small?: boolean; onFile: () => void }) {
   )
 }
 
-// ── A first visit: the same page, a START piece where the continue piece goes ───────────────────────────────────
-function FirstVisit({ onFile, invites, requests, user, onJoined, onError }: {
-  onFile: () => void
-  invites: ReturnType<typeof useMyInvites>['data']
-  requests: ReturnType<typeof useMyJoinRequests>['data']
-  user: AuthUser
-  onJoined: (wid: string) => void
-  onError: (text: string) => void
-}) {
+// ── A first visit: the same page, the start where the tiles go ─────────────────────────────────────────────────────
+function FirstVisit({ onFile, onNew }: { onFile: () => void; onNew: () => void }) {
   return (
     <>
       <Appear>
-        <PieceCard tier="l" className={styles.hero}>
-          <div className={styles.heroPic}>
-            <WorkspacePicture summary={null} sample />
-          </div>
-          <div className={styles.heroSide}>
-            <Label>start</Label>
-            <h2 className={styles.heroName}>Your first workspace</h2>
-            <p className={styles.about}>A workspace is one startup idea: its customers, problems, rivals and plan, on a canvas you share.</p>
-            <Label className={styles.caps}>how it starts</Label>
+        <PieceCard tier="l" className={styles.first}>
+          <div className={styles.firstSide}>
+            <h2 className={styles.firstName}>Your first workspace</h2>
             <ol className={styles.steps}>
-              {['name it in the line above', 'it opens on its own canvas', 'the welcome shows you around, about a minute'].map((t, i) => (
+              {['Name it, and say in a line what you’re building', 'It opens on its own canvas', 'The welcome shows you round, in about a minute'].map((t, i) => (
                 <li key={t}>
                   <Num n={String(i + 1)} className={styles.stepN} /> {t}
                 </li>
               ))}
             </ol>
+            <Button size="lg" tone="primary" className={styles.firstGo} onClick={onNew}>
+              start one
+            </Button>
+          </div>
+          <div className={styles.firstPic} aria-hidden>
+            <WorkspacePicture summary={null} sample />
           </div>
         </PieceCard>
       </Appear>
-      <NeedsYou user={user} workspaces={[]} tasks={{}} asking={{}} invites={invites} requests={requests} onOpen={onJoined} onError={onError} />
       <StartRow onFile={onFile} />
     </>
   )

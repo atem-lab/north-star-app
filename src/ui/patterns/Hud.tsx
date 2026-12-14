@@ -19,6 +19,8 @@ export type Crumb = {
 
 type Props = {
   crumbs?: Crumb[]
+  // In the breadcrumb's place, the North Star mark: the name with the colour cursor, still (the workspaces page, D-480).
+  mark?: boolean
   right?: ReactNode
   // The current workspace's pages in the settings modal, and its name for the menu (D-097).
   settings?: (page: WorkspacePage) => ReactNode
@@ -35,7 +37,7 @@ type Props = {
   mine?: ReactNode
 }
 
-export function Hud({ crumbs = [], right, settings, settingsName, settingsBadge, side, corner, tools, mine }: Props) {
+export function Hud({ crumbs = [], mark, right, settings, settingsName, settingsBadge, side, corner, tools, mine }: Props) {
   const atRoot = crumbs.length === 0
   const { user } = useAuth()
   // Tools on the left edge: a rail of ground is kept for them while a side panel is docked (D-389).
@@ -44,38 +46,46 @@ export function Hud({ crumbs = [], right, settings, settingsName, settingsBadge,
 
   return (
     <header className={styles.hud} data-sheet>
-      <nav className={styles.crumbs} aria-label="Breadcrumb">
-        {atRoot ? (
-          <span className={styles.current} aria-current="page">
-            <span className={styles.hash}>#</span>
-            <span className={styles.rootName}> north-star</span>
-          </span>
-        ) : (
-          <Link to="/" className={styles.link}>
-            <span className={styles.hash}>#</span>
-            <span className={styles.rootName}> north-star</span>
-          </Link>
-        )}
-        {crumbs.map((c, i) => {
-          const last = i === crumbs.length - 1
-          return (
-            <Fragment key={i}>
-              <span className={styles.sep} aria-hidden>
-                /
-              </span>
-              {last || !c.to ? (
-                <span className={last ? styles.current : styles.link} aria-current={last ? 'page' : undefined}>
-                  {c.label}
+      {mark ? (
+        <span className={styles.mark} aria-current="page">
+          North Star
+          {/* The favicon's colour cursor (D-450), as it stands still (D-461). */}
+          <img src="/favicon.svg?v=2" alt="" className={styles.cursor} />
+        </span>
+      ) : (
+        <nav className={styles.crumbs} aria-label="Breadcrumb">
+          {atRoot ? (
+            <span className={styles.current} aria-current="page">
+              <span className={styles.hash}>#</span>
+              <span className={styles.rootName}> north-star</span>
+            </span>
+          ) : (
+            <Link to="/" className={styles.link}>
+              <span className={styles.hash}>#</span>
+              <span className={styles.rootName}> north-star</span>
+            </Link>
+          )}
+          {crumbs.map((c, i) => {
+            const last = i === crumbs.length - 1
+            return (
+              <Fragment key={i}>
+                <span className={styles.sep} aria-hidden>
+                  /
                 </span>
-              ) : (
-                <Link to={c.to} className={styles.link}>
-                  {c.label}
-                </Link>
-              )}
-            </Fragment>
-          )
-        })}
-      </nav>
+                {last || !c.to ? (
+                  <span className={last ? styles.current : styles.link} aria-current={last ? 'page' : undefined}>
+                    {c.label}
+                  </span>
+                ) : (
+                  <Link to={c.to} className={styles.link}>
+                    {c.label}
+                  </Link>
+                )}
+              </Fragment>
+            )
+          })}
+        </nav>
+      )}
       <div className={styles.right} data-glide>
         {right}
       </div>

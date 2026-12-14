@@ -6611,12 +6611,9 @@ HazardConfirm, WizardShell, FocusDock, card panel, matrix, deck, threads, docume
 Fixed on the way: a group wraps when narrower than its cells (the confirm with three actions), Rule's `+ add` a word
 cell (was a glyph, larger), `link` laid out as text (was centred). Not looked at in the running app (needs emulators).
 
-### D-345 · 2026-11-01 · Accepted (the user: "Workspaces sayfasında iki tane workspace im olmasına ramen start another şeyi çıktı karşıma. Zaten start etmişim neden bana bunu gösteriyor workspaces sayfam boş değilken"; then "sadece bir veya 0 tane warken gözüksün")
-The three ways in (new / join / import) show on a first visit and, as the `START ANOTHER` row, while you have one
-workspace; from two on they're gone (D-338 kept them up to two), and the `IMPORT` piece sits last among the others; a
-new one or a code is typed in the prompt, a .zip dropped anywhere. Why: with two, you've clearly started; being asked
-to start reads as the page not knowing you. Alternative: none at all once you have one (the user chose one or none).
-Spec: docs/specs/workspaces-page.md.
+### D-345 · 2026-11-01 · Superseded by D-480
+(The three ways in while you had one workspace, gone from two. Since D-480 they show only on a first visit; a dashed
+`New workspace` tile, `join with a code` and `import a .zip` sit quietly under the tiles instead.)
 
 ### D-346 · 2026-11-01 · Superseded by D-385
 (The user: "workspace içinde arkada oynayan ascii animasyonunun parlaklığı bi tık azalsın".) Kept for the record:
@@ -8373,3 +8370,100 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
   tests 1370/0; in headless Chrome on a local demo (`.demo/backdrops/`, the app with the backdrop chosen by `?bg=`)
   the app's backdrop and the product page's both 1.3 field seconds a second.
 - *Live:* the kit tagged v0.18.4 (release with icons.zip, min.zip), `npm run atem-kit -- v0.18.4` here, pushed 2026-12-14. *Not yet:* the user to see it live.
+
+### D-477 · 2026-12-14 · Accepted (the user, from a local demo of button and landing options, `.demo/landing-buttons/`: "cizgi güzel olmuş. Onunla ilerleyebiliriz"; the landing "ufuk güzel", then by step: the email way open, the name bigger, `by ATEM` with the kit's colour logo, less padding, the name and its line starting together; "SOnra da implementationa başla"; asked during the build: the small sizes kept 24 and 30, the big one 48; a switch a rule, a tick a square box; Mona Sans capitals everywhere)
+- **What:** every button takes atem-lab.com's look, **"Çizgi"** (supersedes D-384's round shade and lamp, D-454's look
+  and sizes where they differ, D-456 for buttons): square; Mona Sans (the kit's file, `--font-control`) in heavy wide
+  capitals; nothing behind it at rest. A rule under its words is drawn in from the left when pointed at (or with the
+  keyboard), kept while something is on (`aria-pressed`, a tab, a radio, a narrowing trigger), dotted while a switch is
+  off, in `--button-on`. `main` is the strong ink in a 2 px box that fills on hover; `primary` a paper block
+  (`--button-go`, #f2f0ea on dark, black on light) that turns cyan on hover; `danger` magenta words; `hazard` the solid
+  magenta block. Where several can be ticked (Checkbox, a menu's ticks, `Options pick="many"`, now checkboxes) a square
+  box before the word, filled in `--button-on`; a checkbox's label reads in the page's face, as typed. Working
+  (D-453): the rule runs in the accents (`--dur-run`), then green or red for how it ended; the button no longer holds a
+  `Light` (data-ended on it). Sizes `sm` 24 and `md` 30 kept; `lg` 48. `check:situations`' `sees` reads case folded.
+- **The landing, "Ufuk"** (supersedes D-340's layout): the backdrop whole, a horizon of the page's ground rising from
+  the foot; bottom left `by` and ATEM drawn by the kit's `mark.word` (colour, never blinking; a part, `the ATEM mark`,
+  its face Plus Jakarta Sans only there), the mono name at `--text-display` (up to 200 px), its first letter's ink
+  lined up with the line under it, what North Star is; bottom right Google's way (the page's one go, its own G),
+  Microsoft's (lined), `or with email` and the email field open with `send link` beside it; the legal links top right.
+- **Why:** the user likes atem-lab.com's buttons more than the round ones; the landing had felt like a terminal, which
+  the user doesn't want any more (no prompt, no command look).
+- **Checked:** check:tokens, check:kit, check:gallery, gallery live (119 states), unit tests 1370/0, check:flows 42,
+  check:scenes 76, check:situations 35 (two new: the ATEM mark slow and failing), situations:inventory, build,
+  check:bundle; in headless Chrome the Button, Checkbox, Tabs, Options, Menu, Console, Settings pages and the landing
+  (dark, light, a phone).
+- **Budget:** the first load 198 → 200 KB (199.9: the new button CSS, the landing's logos and alignment), right after
+  663 → 666, a workspace 910 → 915; the ATEM mark a part of 3 KB.
+- *Not yet:* not committed; the user to see it in the real app (every surface's buttons, touch). Fields stay round
+  wells (D-456) beside square buttons, except the landing's email field; menus and surfaces keep D-387's round looks.
+  No what's-new line: a look, not a feature; the lessons' demos draw the real buttons.
+
+### D-478 · 2026-12-14 · Accepted (the user: "decodeText bence biraz gereksiz kaldı, kullanmaya gerek yok"; after a local demo of six Appear options, `.demo/appear/`: "neyse bugünkü gibi kalsın. decode texti kaldır ama")
+- **What:** DecodeText is gone (the component, its gallery, its kit-baseline entry). The five places that used it (the
+  workspaces page's title, the hazard confirm's title and lines, the kind guide's line, an onboarding page's title,
+  a workspace's status line) show their text as it is; it comes with its component's entrance. Appear stays as it is
+  (D-034, D-035: cells in random order); the other five options (a rule, a scan, glyphs, a dither, a soft rise) were
+  seen and not taken. `--dur-decode` (260 ms) stays, as the short entrance two boxes use.
+- **Why:** text settling out of random glyphs added little and slowed reading; Appear already brings each component in.
+- **Checked:** typecheck, check:kit (behaviour by hand 98 → 96), check:gallery, check:repeats, unit tests 1370/0,
+  check:lessons. *Not yet:* not committed.
+
+### D-479 · 2026-12-14 · Accepted (the user, after D-477's buttons: everything square to go with them, states as fills, the button's light on its own border; Button as a link for the landing's "what it is →" and the legal links)
+- **What:** corners: everything on the screen is square (tokens.css' radius scale all 0, replacing D-456's scale); only
+  cards on the canvas keep their round corner (`--w-card-radius`) and a dot stays a circle. A state is a fill, never a
+  ring or an outline: under the pointer grey, with the keyboard or being typed in a soft cyan (`--mix-pick-soft`), a
+  picked row filled with its tone (global.css' keyboard mark, Field, Options, SideList, the threads' and Docs' fields).
+  `Light` (D-453) lies on its host's own border, whatever its shape (`round` one stroke, `strip` the bottom border);
+  a working button's rule on its own bottom border, its whole width. Button takes `href` (and `away`, a tab of its
+  own), so a link that looks like a button is one: the landing's `what it is →`, LegalLinks. The `a { color: inherit }`
+  reset moved into `@layer reset` in global.css, so a component's colour wins.
+- **Why:** square buttons beside round fields and windows read as two languages; fills read better than rings on the
+  black page.
+- **Checked:** check:tokens, check:kit, check:gallery, typecheck, the gallery's pages in headless Chrome (dark, light).
+  *Not yet:* not committed; the user to see it in the real app.
+
+### D-480 · 2026-12-14 · Accepted (the user, after five rounds of looks on the situations stage, `?look=`: "\"renk\" i beğendim diğerlerine oranla"; then square tiles, the kit's own field and button, centred, no "workspaces" by the mark, the tiles left and what waits for you right, "ana sayfaya bakınca anlayabiliyim beni nelerin beklediğini yada ben yokken nelerin olduğunu"; "harikulade. implemente et")
+- **What:** the workspaces page made anew (replacing D-338's and D-390's looks; docs/specs/workspaces-page.md):
+  - The HUD's corner stays (you, settings, bottom left); top left the North Star mark, the mono name with the
+    favicon's colour cursor, still (`<Hud mark />`), no breadcrumb.
+  - In the middle of the window (`--page-wide`, 1520), the same gutter both sides. A greeting in Mona Sans (`Good
+    evening, Sam`, `--text-hero`) and under it two numbers: what waits for you, how many workspaces moved while you
+    were away. At its right the one field (find, start, paste a code; the kit's Field and Button as they are
+    everywhere), what it found in a list under it; empty, its button opens the new-workspace window.
+  - Under it two parts that read apart. Left, `Your workspaces`: square tiles, each in the workspace's own colour
+    (`--ws-hue-1…7`, the accents then the diff's orange and lime, given in the order they were made), the one you left
+    first, as wide as the column and filled with its colour (`--text-poster` name, its description, `open <name>`).
+    A tile says what moved while you were away in one line (`Ayla worked on 8 cards and Jonas on 2 tasks`), the faces
+    of who did it, who's in it now, `N new for you`, `N tasks of yours late`, `you can read it` for a viewer, and its
+    canvas's picture (today's WorkspacePicture, never more detail) tilted in its corner; one where nothing moved is
+    fainter. A dashed tile starts a new one; `join with a code`, `import a .zip` under them.
+  - Right, a panel the window's height at its right edge, the field on top of it (level with the mark), then
+    `Waiting for you` (a magenta rule on top):
+    your address to confirm, invites (join, decline), people asking to join yours (open), your own requests
+    (withdraw), each on its workspace's colour, then the tasks given to you that aren't finished, by when they're due
+    (Late, Today and tomorrow, This week, Later), `new` on those given since you looked, each opening Tasks on `mine`;
+    `While you were away`: who did what, where, when, newest first, each opening its workspace.
+  - A first visit: `Welcome, Sam`, a tile for the first workspace (its three steps, `start one`) and the three ways in
+    the onboarding draws over; the three ways in no longer stay while you have one (D-345's rule): the dashed tile
+    and the two buttons do it.
+  - Reads (glance.ts): `useMyTasks`, the tasks given to you (the same query as the new-task count) less those in a
+    finished column, read from their decks (≤ 10 a query); what moved is `useSince`'s, as before. Still never a
+    workspace's content.
+  - `--radius-card` is 0: a workspace's tile and the onboarding's ways in are square too. A tile has no Marks
+    (PieceCard's `bare`); it lifts when pointed at, the one you left keeping its colour.
+  - The find's button is `md` (30), a one-line Field's height, so they line up (the user: their heights differed).
+- **Why:** the old page read as a console and showed one workspace at a time; the user wants to see every workspace
+  at once, enjoy looking at it, and understand at a glance what waits for them and what happened while they were away.
+  Of five looks (a magazine, a soft product page, colour tiles, and two console-like ones before), colour tiles.
+- **Checked:** typecheck, check:tokens, check:kit, check:gallery, check:lessons; the page on the situations stage
+  (owner, light, a first visit) and in the gallery (a few, many) in headless Chrome.
+- **Budget:** the first load 200 → 201 KB (200.2: the tokens and the HUD's mark), right after 666 → 670 (the page's
+  new parts), a workspace 915 → 919.
+- *Not yet:* the user to see it in the real app with real data; touch; join requests opened from the page lead into
+  the workspace, not to its settings → people (no address for it yet).
+- **After a look in the real app (2026-12-15, the user):** the field beside `Your workspaces`, at its right; no line of
+  counts under the greeting and no count of workspaces; `⋯` at each tile's right (a line round it tried, then taken off); the right
+  column two square cards (`Waiting for you` tinted magenta, `While you were away` lined), picked from three looks
+  (a raised sheet, the cards, a line with a time line), no counts in their heads (the user: "cards güzel… numaralara
+  gerek yok"); a tile opens on a press anywhere but its buttons, lifts, no Marks.

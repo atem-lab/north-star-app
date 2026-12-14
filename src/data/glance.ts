@@ -11,13 +11,15 @@ import { useEffect, useState } from 'react'
 import { firebase, isDemo } from './firebase'
 import { db, realtime } from './store'
 import { useDoc, useQuery, type Live } from './hooks'
-import type { Member, Presence, ThreadReads } from './model'
+import type { Member, Piece, Presence, ThreadReads } from './model'
+import type { Task } from './tasks'
+import { doneCols, isFinished } from '../model/tasks'
 import { assignColors, presenceColor } from './presence'
 import { fromChangeDoc, type ChangeEntry } from '../model/changeLog'
 import { readSummary, type Summary, type SummaryDoc } from '../model/summary'
 
 // ── The gallery's made-up values ──────────────────────────────────────────────────────────────────────────────────
-export type DemoGlance = { visited?: number; summary?: Summary | null; since?: ChangeEntry[]; newTasks?: number; here?: string[]; names?: Record<string, string> }
+export type DemoGlance = { visited?: number; summary?: Summary | null; since?: ChangeEntry[]; newTasks?: number; here?: string[]; names?: Record<string, string>; tasks?: MyTask[] }
 let demo: Record<string, DemoGlance> = {}
 export const setDemoGlance = (by: Record<string, DemoGlance>) => void (demo = by)
 const live = <T,>(data: T): Live<T> => ({ data, isLoading: false, error: null })
@@ -108,6 +110,24 @@ export function useNewTasks(wid: string, uid: string, seen: number | undefined):
   const got = useQuery<{ givenAt?: number; givenBy?: string }>(!isDemo ? query(collection(db(), 'workspaces', wid, 'tasks'), where('assignee', '==', uid)) : null, `${wid}/tasks/mine/${uid}`)
   if (isDemo) return demo[wid]?.newTasks ?? 0
   return got.data.filter((t) => (t.givenAt ?? 0) > (seen ?? 0) && t.givenBy && t.givenBy !== uid).length
+}
+
+// ── Yours to do ───────────────────────────────────────────────────────────────────────────────────────────────────
+// The tasks given to you that aren't finished, for the page's list of what waits for you (D-480): the same query as
+// useNewTasks (one listener), each deck's finished columns read from the decks themselves (their ids, ≤ 10 a query).
+// Nothing until the decks are read, so a finished task never shows for a moment.
+export type MyTask = { id: string; title: string; due?: string; pieceId: string; givenAt?: number; givenBy?: string }
+const DECKS_MAX = 10
+export function useMyTasks(wid: string, uid: string): MyTask[] {
+  const got = useQuery<Task>(!isDemo ? query(collection(db(), 'workspaces', wid, 'tasks'), where('assignee', '==', uid)) : null, `${wid}/tasks/mine/${uid}`)
+  const decks = [...new Set(got.data.map((t) => t.pieceId))].sort().slice(0, DECKS_MAX)
+  const pieces = useQuery<Piece>(!isDemo && decks.length ? query(collection(db(), 'workspaces', wid, 'pieces'), where(documentId(), 'in', decks)) : null, `${wid}/pieces/in/${decks.join(',')}`)
+  if (isDemo) return demo[wid]?.tasks ?? []
+  if (got.isLoading || (decks.length && pieces.isLoading)) return []
+  const done = doneCols(pieces.data)
+  return got.data
+    .filter((t) => !isFinished(t, done))
+    .map((t) => ({ id: t.id, title: t.title, due: t.due, pieceId: t.pieceId, givenAt: t.givenAt, givenBy: t.givenBy }))
 }
 
 // ── Here now ──────────────────────────────────────────────────────────────────────────────────────────────────────

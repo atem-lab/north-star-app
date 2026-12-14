@@ -1,5 +1,8 @@
 # Corners: one scale, picked by size (D-456)
 
+> **Since D-477 (2026-12-14) buttons are square** (atem-lab.com's "Çizgi", docs/specs/controls.md): the control step
+> below holds for fields, rows and chips, no longer for a button, a tab, a trigger or an option.
+
 Status: built 2026-12-03, not committed; the user chose "soft" for the controls and asked for every corner to be gone
 through. Before and after, on the real components: [button-preview/corners.html](button-preview/corners.html).
 

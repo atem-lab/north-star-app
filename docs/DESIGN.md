@@ -19,7 +19,9 @@ What it took from its references (two pictures by others, kept out of the repo s
 1. **Black first.** True black background, with white/grey content.
 2. **Colour = meaning.** An accent appears only for state, category, selection, collaborators,
    or AI output. Still, an accent is one of those; the four accents *moving together* mean one thing only: the app
-   is working (D-453, [specs/waiting.md](specs/waiting.md)). At rest the controls are black and white.
+   is working (D-453, [specs/waiting.md](specs/waiting.md)). At rest the controls are black and white. On the
+   workspaces page each workspace has its own colour (`--ws-hue-1…7`, D-480): it says which workspace a tile, a task or
+   a row is, so the page is the one place colour fills large areas.
 3. **ASCII is the material.** Backgrounds, transitions, edges, loaders and empty states are made of
    glyphs. Readable content stays crisp.
 4. **Depth with purpose.** 3D gives spatial memory (where ideas live) and smooth travel between views.
@@ -74,7 +76,7 @@ Values will be tuned against contrast checks (WCAG AA for text).
   whole container is wrong now: set it on the bit.
 - *Scale (tokens.css; no raw px sizes):* `--text-xs` 12 (labels, meta, small buttons; nothing smaller), `--text-sm` 14 (body
   and controls), `--text-md` 15 (report body), `--text-lg` 18 (card and list titles), `--text-heading` 26, 20 on phones (page,
-  panel and report titles), `--text-xl`, `--text-hero` (the workspaces page title), `--text-display` (the landing's name, in JetBrains Mono, D-340).
+  panel and report titles), `--text-xl`, `--text-hero` (the workspaces page's greeting, Mona Sans, D-480), `--text-poster` (the workspace you left, its name on its tile, D-480), `--text-display` (the landing's name, in JetBrains Mono, D-340; up to 200 px, D-477), `--text-lead` (the line under it), `--font-control` (every button's words, Mona Sans, D-477).
 - *Case:* uppercase means a label (`NOTES`, `┌ DISPLAY`, column heads, type names); everything you click is lowercase
   (buttons, the Settings menu, choices).
 - *Tracking:* `--track-label` 0.05em on every small uppercase label (D-337; 0.12em pulled small caps apart), `--track-title` -0.02em on sans titles,
@@ -171,7 +173,7 @@ Values will be tuned against contrast checks (WCAG AA for text).
   (save, add, make, apply, done: **at most one on a surface**), `"danger"` magenta ink, `"hazard"` the solid magenta
   one where deleting is the point (the hazard confirm). `icon` is a glyph alone in a 24 px circle (a pill when it holds
   more); a symbol on it is drawn, never typed (`CloseIcon`, `PrevIcon`, `MoreIcon`… in `hudIcons.tsx`: one 12-unit box, 1.25em in the
-  button, so every icon button's drawing is the same size); letters stay letters (`B`, `100%`). Sizes (D-454): `md` is 30 px (`--control`), the HUD's tools (an `icon` with an 18 px drawing); `lg` 36 px, the page's (the landing's sign-in, a `primary`). A size is only its numbers: every tone, `pressed`, `icon`, `dot`/`badge`, `working` and `ended` work at each. `link` (a name that goes somewhere) has no pill. The corner is `--radius-control`. A caller's class only places a button (margin, flex, shown on hover), never repaints, repads or
+  button, so every icon button's drawing is the same size); letters stay letters (`B`, `100%`). Sizes (D-454): `md` is 30 px (`--control`), the HUD's tools (an `icon` with an 18 px drawing); `lg` 48 px (D-477), the page's (the landing's sign-in, a `primary`). A size is only its numbers: every tone, `pressed`, `icon`, `dot`/`badge`, `working` and `ended` work at each. `link` (a name that goes somewhere) has no pill. The corner is none (square, D-477). A caller's class only places a button (margin, flex, shown on hover), never repaints, repads or
   resizes it.
 - **The lamp says what's on** (D-384): anything that can be on (a switch, a tab, a choice, a checkbox, a trigger that
   narrows) has a small round light before its word (`--lamp`, in em), a hollow ring while off, filled and glowing while
@@ -183,6 +185,7 @@ Values will be tuned against contrast checks (WCAG AA for text).
   apart (`--space-half`, `--seam`), no strip behind them and no line between them: a dock's or console's actions, a
   panel's or a wizard's foot, a zoom's `− 100% +`, a Choice's options. Menu's triggers (`SHOW all ▾`, the side nav's
   `+`) are Buttons too.
+- **Buttons (D-477, "Çizgi")**: square, Mona Sans capitals, a rule under the words (drawn on hover, kept while on, dotted while a switch is off, running while it works), `main` a lined box, `primary` a paper block turning cyan, a tick a square box; `sm` 24, `md` 30, `lg` 48 (docs/specs/controls.md, its note on top). Where the lines below say round, pill or lamp for a button, this holds.
 - **Controls**, one kit component each (D-344, D-384): Checkbox (the lamp before its label; no label, the lamp alone;
   `CheckMark` inside a row), Tabs (a lamp each, the current one's lit, filling their row, one row that scrolls sideways
   when they don't fit; Choice is its segments, Steps its tabs with a lead `01` after the lamp, the passed ones brighter,
@@ -407,7 +410,7 @@ there. A new scrolling area gets the look by itself; one that scrolls with no ba
   The landing has no scrim: the flow reaches every edge, behind the title too (D-340).
 - **Component enter/exit** (D-034, D-035): everything builds up cell by cell on the ASCII grid, in random order, no colour
   (`<Appear>`, `src/ui/foundation/cellReveal.ts`), and breaks apart the same way on exit. No tile waves, no blur rises (user-rejected).
-- Everything starts at the same moment (`revealed`), with no staggers. Durations: components 320 ms, headline and page reveal 400 ms, decode 260 ms.
+- Everything starts at the same moment (`revealed`), with no staggers. Durations: components 320 ms, headline and page reveal 400 ms, a short entrance 260 ms (`--dur-decode`; the text decode, DecodeText, was removed by D-478: text comes with its component).
 - *Durations and eases are tokens (D-325):* `--dur-press` 70, `--dur-snap` 120, `--dur-quick` 160, `--dur-fast` 200,
   `--dur-decode` 260, `--dur-spring` 300, `--dur-cells` 320, `--dur-med` 400, `--dur-slow` 600 ms; `--ease-out`,
   `--ease-in-out` (folding, resizing), `--mark-spring`. Nothing else in CSS.

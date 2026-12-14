@@ -48,7 +48,7 @@ export type State = (() => ReactNode) | StateSpec
 
 export type Example = {
   name: string
-  // Where it lives on the map, then anywhere else it belongs (DecodeText: `motion/text`, also `text/animated`).
+  // Where it lives on the map, then anywhere else it belongs (a component may say `motion/text`, also `text/animated`).
   place: Place
   also?: Place[]
   // The component's file, from the repo's root.

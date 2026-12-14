@@ -1,6 +1,6 @@
 /* The one dropdown trigger (D-344): what opens a list, Menu's (`FOR all ▾`, `lanes none ▾`) and Select's (`viewer ▾`),
-   a Button with a caps label, a value after a faint rule, `▾` (D-384: nothing behind it at rest). Open it keeps the
-   round shade a hover gives; narrowing what you see (`data-active`, a filter) Button's lamp lights before it. Menu.module.css and Select.module.css compose these;
+   a Button with a caps label, a value after a faint rule, `▾` (D-477: nothing behind it at rest). Open it keeps the
+   rule a hover draws; narrowing what you see (`data-active`, a filter) the rule stays, in cyan. Menu.module.css and Select.module.css compose these;
    neither draws its own. */
 .trigger {
   composes: button from './Button.module.css';
@@ -11,8 +11,11 @@
 }
 
 .trigger[aria-expanded='true'] {
-  background: var(--wash-3);
   color: var(--fg-strong);
+}
+
+.trigger[aria-expanded='true']::after {
+  transform: scaleX(1);
 }
 
 /* `FOR`: what it sets, caps, dim. */
@@ -23,8 +26,9 @@
   text-transform: uppercase;
 }
 
-/* The value, after a faint rule when there's a label; cut with `…`. */
+/* The value, after a faint rule when there's a label, in the words' own case; cut with `…`. */
 .value {
+  text-transform: none;
   min-width: 0;
   max-width: 20ch;
   overflow: hidden;

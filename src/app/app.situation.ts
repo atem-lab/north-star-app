@@ -19,11 +19,12 @@ const situations: Situation[] = [
     system: 'boot',
     page: 'workspaces',
     path: '/workspaces',
-    sees: 'Pazar to continue, one person asking to join it.',
+    sees: 'Pazar as the big tile, one person asking to join it under “Waiting for you”, the tasks given to Sam.',
     steps: async (s) => {
-      await s.sees('CONTINUE')
-      await s.sees('Pazar')
+      await s.sees('Your workspaces')
+      await s.sees('open Pazar')
       await s.sees('asks to join')
+      await s.sees('Waiting for you')
     },
     covers: ['path:/workspaces', 'generated:/workspaces@person=owner'],
   },
@@ -110,14 +111,14 @@ const situations: Situation[] = [
     page: 'landing',
     path: '/',
     given: { person: 'signed-out' },
-    sees: 'The landing, and nothing of a signed-in page fetched (only the other ways in, ahead, D-474).',
+    sees: 'The landing, and nothing of a signed-in page fetched (only the landing’s own parts: the other ways in and the email form, D-474, and the ATEM mark, D-477).',
     steps: async (s) => {
       await s.sees('sign in')
       // A moment for anything asked for to show, then neither came nor asked for (the page's own requests).
       await new Promise((r) => setTimeout(r, 1500))
       s.check(
         'nothing of the workspaces page should be fetched',
-        !(await s.read(() => (window as unknown as { __loads: { kind: string; name: string }[] }).__loads.some((l) => l.kind === 'part' && l.name !== 'sign-in ways') || performance.getEntriesByType('resource').some((e) => e.name.includes('views/workspaces/')))),
+        !(await s.read(() => (window as unknown as { __loads: { kind: string; name: string }[] }).__loads.some((l) => l.kind === 'part' && !['sign-in ways', 'sign-in by email', 'the ATEM mark'].includes(l.name)) || performance.getEntriesByType('resource').some((e) => e.name.includes('views/workspaces/')))),
       )
     },
     from: 'D-451',
@@ -174,7 +175,7 @@ const situations: Situation[] = [
     steps: async (s) => {
       await s.sees('LOADING WORKSPACES')
       s.check('the curtain should still be down', !(await s.read(() => (window as unknown as { __curtain?: { getState: () => { revealed: boolean } } }).__curtain?.getState().revealed)))
-      await s.sees('CONTINUE')
+      await s.sees('Your workspaces')
     },
     covers: ['part:workspaces page:waits'],
     from: 'D-471',

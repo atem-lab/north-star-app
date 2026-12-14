@@ -357,8 +357,9 @@
   transition: box-shadow var(--dur-fast) var(--ease-out);
 }
 
+/* Typed in, the soft cyan fill, as every field (D-479). */
 .well:focus-within {
-  box-shadow: inset 0 0 0 var(--line-w) var(--accent-cyan);
+  background: var(--state-pick);
 }
 
 /* The sign and the text sit on the button's middle line while the text is one line tall. */
@@ -829,7 +830,7 @@
 }
 
 .panel[data-wide] .well:focus-within {
-  box-shadow: inset 0 var(--line-w) 0 0 var(--accent-cyan), inset var(--line-w) 0 0 0 var(--accent-cyan), inset calc(-1 * var(--line-w)) 0 0 0 var(--accent-cyan);
+  background: var(--state-pick);
 }
 
 .sign {

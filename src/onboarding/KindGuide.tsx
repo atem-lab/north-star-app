@@ -13,7 +13,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Appear } from '../ui/primitives/Appear'
-import { DecodeText } from '../ui/primitives/DecodeText'
 import { Demo } from './Demo'
 import { lessonById, type GuideLesson, type GuideRow } from './lessons'
 import { useProgress } from './progress'
@@ -203,7 +202,7 @@ function Column({ host, row, seenN, total, onHide }: { host: HTMLElement | null;
         <DemoSlot row={row} width={W - 2 * PAD - 1} />
       </div>
       <div className={styles.lines}>
-        <p className={styles.what}>{row ? <DecodeText key={row.key} text={row.lines[0]} /> : INTRO.what}</p>
+        <p className={styles.what}>{row ? row.lines[0] : INTRO.what}</p>
         <p className={styles.when}>{row ? row.lines[1].replace(/`/g, '') : INTRO.when}</p>
       </div>
       <div className={styles.spacer} />

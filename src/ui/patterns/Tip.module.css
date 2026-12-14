@@ -9,8 +9,8 @@
 }
 
 .word:focus-visible {
-  outline: var(--line-w) solid var(--accent-cyan);
-  outline-offset: var(--space-half);
+  outline: none;
+  background: var(--state-focus);
 }
 
 .tip {

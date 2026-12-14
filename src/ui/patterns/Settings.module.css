@@ -34,7 +34,7 @@
   composes: frame from '../foundation/Frame.module.css';
   width: min(var(--modal-w), calc(100vw - 2 * var(--space-4)));
   height: min(var(--modal-h), calc(100vh - 2 * var(--space-8)));
-  --window-inner: calc(var(--radius-window) - var(--line-w));
+  --window-inner: max(0px, var(--radius-window) - var(--line-w));
   padding: 0;
   border-radius: var(--radius-window);
   color: var(--fg);

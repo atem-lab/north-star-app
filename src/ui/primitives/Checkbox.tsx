@@ -1,8 +1,8 @@
-// The one checkbox (D-326; D-344's toggle cells): the whole label is a Button cell you switch on, Button's lamp before
-// the word (D-384), lit while it's on. A real checkbox to the keyboard and screen readers (role, Space toggles).
+// The one checkbox (D-326; D-344's toggle cells): the whole label is a Button you tick, Button's square box before
+// the word (D-477), filled while it's on. A real checkbox to the keyboard and screen readers (role, Space toggles).
 // `hint` is a small line under the cell (a setup's options); `tone` lights it in another colour (a checklist's done);
-// `strike` crosses the label out while on. With no `label` it's the lamp alone (a checklist's tick beside text typed
-// in place; give it an `aria-label`). `CheckMark` is the same lamp drawn inside something that is itself the button (a
+// `strike` crosses the label out while on. With no `label` it's the box alone (a checklist's tick beside text typed
+// in place; give it an `aria-label`). `CheckMark` is the same box drawn inside something that is itself the button (a
 // task's row). Menus, checklists, the agent's change list and the setups all draw this one.
 import type { CSSProperties, ReactNode } from 'react'
 import styles from './Checkbox.module.css'

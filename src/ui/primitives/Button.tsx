@@ -1,33 +1,34 @@
-// The one button (D-326, the kit; D-384: empty, round, a lamp for what's on; docs/specs/controls.md). A button has
-// nothing behind it at rest, a round shade under the pointer or the keyboard; what kind it is shows only in its ink and,
-// for the one that goes, its fill. No brackets, no key after it (keys are in its title and taught by onboarding).
+// The one button (D-326, the kit; its look D-477 "Çizgi", docs/specs/controls.md). atem-lab.com's: square, heavy wide
+// capitals, nothing behind it at rest; a rule under its words drawn in when pointed at, kept while it's on, running while
+// it works. What kind it is shows in its ink and, for the one that goes, its fill. No brackets, no key after it (keys are
+// in its title and taught by onboarding).
 //
 // There is one button, and everything below can be asked of it at any size: no size has a look or a part of its own.
 // - `size`: `sm` (the default, 24 px: rows, bars, docks, panels), `md` (30 px: the HUD's tools, a place's head), `lg`
-//   (36 px: the page's, the landing's sign-in). A size is only its numbers.
-// - `tone`: main is a row's strong one (a dock's `unfocus`), primary the one that goes (filled with the ground's
-//   opposite, white on dark and black on light, D-453: save, add, make, apply, sign in; at most one on a surface;
-//   pointing at it wakes the light of work), danger magenta ink, hazard the solid magenta one where deleting is the
-//   point (the hazard confirm).
-// - `working`: it is doing what it was pressed for (D-453, docs/specs/waiting.md): the light runs round it, its word
-//   stays as it was (never "saving…"), and it takes no second press. `ended` is how that went: the light closed into a
-//   green ring (`well`, which the caller takes away after a moment) or a red one (`ill`, which stays until the person
-//   acts; say why in words beside it).
-// - `pressed` makes it a switch: a lamp before its word, a hollow ring while `false`, lit while `true`; leave it unset
-//   on an action, which gets no lamp.
-// - `icon`: a glyph alone in a circle (a pill when it holds more, `‹ back`, `100%`); `pressed`, the glyph itself
-//   lights. A symbol on it is drawn, never typed: `CloseIcon`, `PrevIcon`, `MoreIcon`… (hudIcons.tsx), one size per
+//   (48 px: the page's, the landing's ways in). A size is only its numbers.
+// - `tone`: main is a row's strong one (a dock's `unfocus`) in a lined box, primary the one that goes (a paper block on
+//   dark, black on light, cyan when pointed at: save, add, make, apply, sign in; at most one on a surface), danger
+//   magenta ink, hazard the solid magenta one where deleting is the point (the hazard confirm).
+// - `working`: it is doing what it was pressed for (D-453, docs/specs/waiting.md): its rule runs in colour, its word
+//   stays as it was (never "saving…"), and it takes no second press. `ended` is how that went: the rule green (`well`,
+//   which the caller takes away after a moment) or red (`ill`, which stays until the person acts; say why in words
+//   beside it).
+// - `pressed` makes it a switch: a dotted rule under its word while `false`, a solid one while `true`; leave it unset
+//   on an action, which gets none.
+// - `icon`: a glyph alone in a square (wider when it holds more, `‹ back`, `100%`); `pressed`, the glyph goes strong
+//   with the rule under it. A symbol on it is drawn, never typed: `CloseIcon`, `PrevIcon`, `MoreIcon`… (hudIcons.tsx), one size per
 //   button size. A glyph has no words, so say what it does with `label` (read out; shown on hover unless `title` says
 //   more).
 // - `dot` is a magenta mark on its corner (something new, unread); `badge` a count there (CountBadge), magenta for
 //   what's new, `badgeTone` cyan for people waiting (the gear).
-// - `link`: no pill, in the row's own colour and size, wrapping, underlined faint on hover: a name that goes somewhere
+// - `link`: no box, in the row's own face, colour and size, wrapping, underlined faint on hover: a name that goes somewhere
 //   (a card's links, parts and planes in its panel).
 // - `look`: the same button drawn as a span, for inside something that is itself the button (a card that's one target).
+// - `href`: it goes to a page instead of doing something: drawn as a link (`<a>`) with the same look; `away` opens it in
+//   a tab of its own, so what's open here stays as it was (the legal pages, the product page).
 // A caller's class only places it (margin, flex, shown on hover); it never repaints, repads or resizes it (D-344).
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import { CountBadge } from './CountBadge'
-import { Light, type LightState } from './Light'
 import styles from './Button.module.css'
 
 export type ButtonTone = 'primary' | 'danger' | 'main' | 'hazard'
@@ -52,13 +53,19 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
   badgeTone?: 'magenta' | 'cyan'
   'data-learn'?: string
   'data-viewer-ok'?: boolean
+  href?: string
+  away?: boolean
 }
 
-export function Button({ children, size = 'sm', tone, pressed, icon, label, link, look, working, ended, dot, badge, badgeTone, className, type = 'button', onClick, ...rest }: Props) {
-  // The light: at work, then how it ended; the main button is `ready`, so pointing at it wakes it.
-  const light: LightState = working ? 'work' : (ended ?? (tone === 'primary' ? 'ready' : 'off'))
+export function Button({ children, size = 'sm', tone, pressed, icon, label, link, look, working, ended, dot, badge, badgeTone, className, type = 'button', onClick, href, away, ...rest }: Props) {
   const cls = [styles.button, className].filter(Boolean).join(' ')
   const sized = size === 'sm' ? undefined : size
+  if (href)
+    return (
+      <a href={href} target={away ? '_blank' : undefined} rel={away ? 'noopener' : undefined} aria-label={label} title={rest.title} className={cls} data-size={sized} data-tone={tone} data-icon={icon || undefined} style={rest.style} data-learn={rest['data-learn']}>
+        {children}
+      </a>
+    )
   if (look)
     return (
       <span className={cls} data-size={sized} data-tone={tone} data-icon={icon || undefined} data-look aria-hidden style={rest.style}>
@@ -81,12 +88,11 @@ export function Button({ children, size = 'sm', tone, pressed, icon, label, link
       aria-pressed={pressed}
       aria-busy={working || undefined}
       data-working={working || undefined}
-      data-lit={light === 'off' ? undefined : ''}
+      data-ended={working ? undefined : ended}
       onClick={working ? undefined : onClick}
     >
       {children}
       {mark}
-      <Light state={light} />
     </button>
   )
 }

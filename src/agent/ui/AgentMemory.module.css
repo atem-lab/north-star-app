@@ -43,15 +43,15 @@
   gap: var(--space-2);
 }
 
-/* The notes' Field (D-326) as a framed box: outweighs the Field's underline (`.edit` first). */
+/* The notes' Field (D-326) as a box being typed in: the soft cyan fill (D-479), outweighing the Field's own (`.edit` first). */
 .edit .area,
 .edit .area:hover,
 .edit .area:focus-visible {
   width: 100%;
   min-height: var(--size-sm);
   padding: var(--space-3);
-  border: var(--line-w) solid var(--accent-cyan);
-  background: var(--bg);
+  border: 0;
+  background: var(--state-pick);
   color: var(--fg-strong);
   font-family: var(--font-display);
   font-size: var(--text-sm);

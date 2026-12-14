@@ -2,6 +2,8 @@
 import type { Situation } from '../../situations/situation'
 
 const at = () => location.pathname + location.search
+// The email way's field is open under the other ways (D-477): typing starts there.
+const focusMail = () => void (document.querySelector('input[type=email]') as HTMLInputElement).focus()
 
 const situations: Situation[] = [
   {
@@ -34,7 +36,7 @@ const situations: Situation[] = [
       await s.sees('sign in with Google')
       await s.press('sign in with Google')
       await s.until('it should go to the workspaces page', async () => (await s.read(at)) === '/workspaces')
-      await s.sees('CONTINUE')
+      await s.sees('Your workspaces')
     },
     from: 'C2',
   },
@@ -57,7 +59,7 @@ const situations: Situation[] = [
     path: '/nowhere?focus=p-lunch&agentServer=1',
     sees: 'The workspaces page, keeping only what means something there (agentServer), not a workspace’s focus.',
     steps: async (s) => {
-      await s.sees('CONTINUE')
+      await s.sees('Your workspaces')
       await s.until('it should keep agentServer and let focus go', async () => {
         const q = new URLSearchParams((await s.read(at)).split('?')[1] ?? '')
         return (await s.read(at)).startsWith('/workspaces?') && q.get('agentServer') === '1' && !q.has('focus')
@@ -72,11 +74,12 @@ const situations: Situation[] = [
     page: 'landing',
     path: '/',
     given: { person: 'signed-out' },
-    sees: 'Google’s way first, then Microsoft’s and the email way, one under the other.',
+    sees: 'Google’s way first, then Microsoft’s, then the email way’s field open under a rule.',
     steps: async (s) => {
       await s.sees('sign in with Google')
       await s.sees('sign in with Microsoft')
-      await s.sees('sign in with email')
+      await s.sees('or with email')
+      await s.sees('send link')
     },
     from: 'D-474',
   },
@@ -88,14 +91,14 @@ const situations: Situation[] = [
     given: { person: 'signed-out' },
     sees: 'The address typed, the link sent, what to do next; the link opened, signed in on the workspaces page.',
     steps: async (s) => {
-      await s.press('sign in with email')
-      await s.sees('email me a link')
+      await s.sees('send link')
+      await s.read(focusMail)
       await s.type('sam@example.com')
-      await s.press('email me a link')
+      await s.press('send link')
       await s.sees('Check your inbox')
       await s.sees('sam@example.com')
       await s.press('the link (dev)')
-      await s.sees('CONTINUE')
+      await s.sees('Your workspaces')
       s.check('the address should lose the link', !(await s.read(() => location.search.includes('oobCode'))))
     },
     from: 'D-474',
@@ -108,10 +111,10 @@ const situations: Situation[] = [
     given: { person: 'signed-out' },
     sees: '“Which address was the link sent to?”; a wrong one refused in words, the right one signs in.',
     steps: async (s) => {
-      await s.press('sign in with email')
-      await s.sees('email me a link')
+      await s.sees('send link')
+      await s.read(focusMail)
       await s.type('sam@example.com')
-      await s.press('email me a link')
+      await s.press('send link')
       await s.sees('Check your inbox')
       // Another browser: the address isn't kept there.
       await s.read((key) => {
@@ -127,7 +130,7 @@ const situations: Situation[] = [
       await s.read(() => ((document.querySelector('input[type=email]') as HTMLInputElement).select(), true))
       await s.type('sam@example.com')
       await s.press('sign in')
-      await s.sees('CONTINUE')
+      await s.sees('Your workspaces')
     },
     from: 'D-474',
   },
@@ -139,14 +142,14 @@ const situations: Situation[] = [
     given: { person: 'signed-out' },
     sees: 'The second time its address is asked for, then: “This link has been used or is too old. Send a new one.”',
     steps: async (s) => {
-      await s.press('sign in with email')
-      await s.sees('email me a link')
+      await s.sees('send link')
+      await s.read(focusMail)
       await s.type('sam@example.com')
-      await s.press('email me a link')
+      await s.press('send link')
       await s.sees('Check your inbox')
       const link = await s.read(() => (document.querySelector('a[href*="oobCode"]') as HTMLAnchorElement).href)
       await s.press('the link (dev)')
-      await s.sees('CONTINUE')
+      await s.sees('Your workspaces')
       await s.press('Account: Sam Kaya')
       await s.press('sign out')
       await s.sees('sign in with Google')
@@ -169,7 +172,7 @@ const situations: Situation[] = [
     sees: 'Microsoft’s window (on the stage at once), then the workspaces page.',
     steps: async (s) => {
       await s.press('sign in with Microsoft')
-      await s.sees('CONTINUE')
+      await s.sees('Your workspaces')
     },
     from: 'D-474',
   },
@@ -198,7 +201,7 @@ const situations: Situation[] = [
     steps: async (s) => {
       await s.press('sign in with Microsoft')
       await s.until('the button should be at work', () => s.read(() => !!document.querySelector('button[aria-busy=true], button[data-working]')))
-      await s.sees('CONTINUE')
+      await s.sees('Your workspaces')
     },
     covers: ['part:sign-in ways:waits'],
     from: 'D-474',
@@ -209,9 +212,8 @@ const situations: Situation[] = [
     page: 'landing',
     path: '/',
     given: { person: 'signed-out', faults: ['code:sign-in by email:fails'] },
-    sees: 'Email pressed: in its place why it failed, with a way to try again.',
+    sees: 'Under the ways, in the email form’s place why it failed, with a way to try again.',
     steps: async (s) => {
-      await s.press('sign in with email')
       await s.until('a failure should be said', () => s.read(() => !!document.querySelector('[data-failed], [role=alert]')))
     },
     covers: ['part:sign-in by email:fails'],
@@ -223,13 +225,42 @@ const situations: Situation[] = [
     page: 'landing',
     path: '/',
     given: { person: 'signed-out', faults: ['code:sign-in by email:slow:3000'] },
-    sees: 'Email pressed: a soft place where the form will be, then the form.',
+    sees: 'Under the ways, a soft place where the email form will be, then the form.',
     steps: async (s) => {
-      await s.press('sign in with email')
-      await s.sees('email me a link')
+      await s.sees('send link')
     },
     covers: ['part:sign-in by email:waits'],
     from: 'D-474',
+  },
+  {
+    name: 'the ATEM mark comes slowly',
+    system: 'sign-in',
+    page: 'landing',
+    path: '/',
+    given: { person: 'signed-out', faults: ['code:the ATEM mark:slow:3000'] },
+    sees: 'The landing whole at once, `by` with an empty place beside it; then the word drawn there.',
+    steps: async (s) => {
+      await s.sees('North Star')
+      await s.sees('sign in with Google')
+      await s.until('the word should be drawn', () => s.read(() => (document.querySelector('canvas[aria-label="ATEM"]') as HTMLCanvasElement | null)?.width! > 0), 8000)
+    },
+    covers: ['part:the ATEM mark:waits'],
+    from: 'D-477',
+  },
+  {
+    name: 'the ATEM mark can’t come',
+    system: 'sign-in',
+    page: 'landing',
+    path: '/',
+    given: { person: 'signed-out', faults: ['code:the ATEM mark:fails'] },
+    sees: 'The landing as ever, the place beside `by` left empty: nothing said, nothing in the way of signing in.',
+    steps: async (s) => {
+      await s.sees('sign in with Google')
+      await new Promise((r) => setTimeout(r, 1000))
+      s.check('nothing should be said about it', !(await s.read(() => !!document.querySelector('[role=alert], [data-failed]'))))
+    },
+    covers: ['part:the ATEM mark:fails'],
+    from: 'D-477',
   },
 ]
 export default situations

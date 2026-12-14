@@ -247,11 +247,11 @@
   background: var(--wash-2);
 }
 
-/* The keyboard's ring hugs the pill, inside it: the tree's own scroll cuts nothing off. */
+/* The keyboard's mark is the cyan fill (D-479). */
 .twig:focus-visible,
 .leaf:focus-visible {
-  outline: var(--line-w) solid var(--accent-cyan);
-  outline-offset: calc(-1 * var(--line-w));
+  outline: none;
+  background: var(--state-focus);
 }
 
 .twig[data-selected] {

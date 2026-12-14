@@ -1,7 +1,7 @@
 /* A card on a page that lists things (D-387, D-390): round with a line, no shadow, no band. `--corner` tells its Marks
    (and what's laid inside it) the corner they follow. */
 .piece {
-  --corner: var(--radius-menu);
+  --corner: var(--radius-card);
   position: relative;
   border: var(--line-w) solid var(--line);
   border-radius: var(--corner);

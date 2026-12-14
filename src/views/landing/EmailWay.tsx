@@ -1,6 +1,6 @@
-// Signing in by a link sent by email (D-474, docs/specs/sign-in.md §2): the address, `email me a link`, then what was
+// Signing in by a link sent by email (D-474, docs/specs/sign-in.md §2): the address, `send link`, then what was
 // done and what to do next. Also the question asked when a link was opened where its address isn't kept. A part of the
-// landing (landing.parts.ts), fetched when the way is chosen.
+// landing (landing.parts.ts), open under the other ways from the start (D-477): the field and its button on one row.
 import { useEffect, useState } from 'react'
 import { Button } from '../../ui/primitives/Button'
 import { Field } from '../../ui/primitives/Field'
@@ -14,8 +14,8 @@ import styles from './Landing.module.css'
 type Props = {
   // Where signing in goes on to (D-473): the link comes back there.
   next?: string
-  // Back to the ways in.
-  onBack: () => void
+  // Back to the ways in, where the form stands in their place (none where it is always there).
+  onBack?: () => void
   // A link was opened here without its address: asks for it instead of sending one.
   asking?: boolean
 }
@@ -58,7 +58,7 @@ export function EmailWay({ next, onBack, asking }: Props) {
 
   if (sent)
     return (
-      <div className={styles.way}>
+      <div className={styles.emailWay}>
         <p className={styles.said}>
           Check your inbox. We sent a link to <strong>{sent}</strong>: open it in this browser.
         </p>
@@ -69,10 +69,10 @@ export function EmailWay({ next, onBack, asking }: Props) {
           </a>
         )}
         <ButtonGroup label="The link">
-          <Button size="lg" disabled={!canAgain} working={going} onClick={() => send(sent)}>
+          <Button disabled={!canAgain} working={going} onClick={() => send(sent)}>
             send again
           </Button>
-          <Button size="lg" onClick={() => (setSent(null), setDevLink(null))}>
+          <Button onClick={() => (setSent(null), setDevLink(null))}>
             use another address
           </Button>
         </ButtonGroup>
@@ -80,29 +80,32 @@ export function EmailWay({ next, onBack, asking }: Props) {
     )
 
   return (
-    <div className={styles.way}>
+    <div className={styles.emailWay}>
       {asking && <p className={styles.said}>Which address was the link sent to?</p>}
-      <Field
-        label="Your email address"
-        type="email"
-        autoComplete="email"
-        placeholder="you@example.com"
-        value={email}
-        onChange={setEmail}
-        onEnter={asking ? finish : send}
-        onEscape={asking ? undefined : onBack}
-        autoFocus
-      />
-      <ButtonGroup label="Signing in by email">
-        {!asking && (
-          <Button size="lg" onClick={onBack}>
-            back
-          </Button>
-        )}
-        <Button size="lg" tone="primary" working={going} ended={failed ? 'ill' : undefined} onClick={() => (asking ? finish(email) : send(email))}>
-          {asking ? 'sign in' : 'email me a link'}
+      <span className={styles.mailRow}>
+        <Field
+          label="Your email address"
+          look="plain"
+          className={styles.mail}
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={setEmail}
+          onEnter={asking ? finish : send}
+          onEscape={asking ? undefined : onBack}
+          // Asked for (a link opened without its address), the field is what the page is for; else Google's comes first.
+          autoFocus={asking}
+        />
+        <Button size="lg" tone={asking ? 'primary' : 'main'} working={going} ended={failed ? 'ill' : undefined} onClick={() => (asking ? finish(email) : send(email))}>
+          {asking ? 'sign in' : 'send link'}
         </Button>
-      </ButtonGroup>
+      </span>
+      {onBack && !asking && (
+        <Button className={styles.back} onClick={onBack}>
+          back
+        </Button>
+      )}
       {failed && (
         <p className={styles.notice} role="alert">
           <span className={styles.warn}>!</span> {failed}

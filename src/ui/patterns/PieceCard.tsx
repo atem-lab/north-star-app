@@ -17,13 +17,15 @@ type Props = {
   picked?: boolean
   onOpen?: () => void
   onMenu?: (at: [number, number]) => void
+  // No Marks on hover: a card that shows it's pointed at by its own look (a workspace's tile lifts, D-480).
+  bare?: boolean
   as?: 'article' | 'button'
   className?: string
   style?: CSSProperties
   children: ReactNode
 } & Record<`data-${string}`, string | true | undefined>
 
-export function PieceCard({ name, tone, tier = 'm', picked, onOpen, onMenu, as = 'article', className, style, children, ...data }: Props) {
+export function PieceCard({ name, tone, tier = 'm', picked, onOpen, onMenu, bare, as = 'article', className, style, children, ...data }: Props) {
   const [hover, setHover] = useState(false)
   const common = {
     ...data,
@@ -42,7 +44,7 @@ export function PieceCard({ name, tone, tier = 'm', picked, onOpen, onMenu, as =
         </Label>
       )}
       {children}
-      {onOpen && <Marks tier={tier} hover={hover} selected={picked} />}
+      {onOpen && !bare && <Marks tier={tier} hover={hover} selected={picked} />}
     </>
   )
   if (as === 'button')

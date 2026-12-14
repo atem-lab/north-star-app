@@ -42,6 +42,25 @@
   white-space: nowrap;
 }
 
+/* The North Star mark (D-480): the landing's mono name, small, with the colour cursor after it. */
+.mark {
+  display: inline-flex;
+  align-items: center;
+  color: var(--fg-strong);
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  line-height: var(--lh-none);
+  letter-spacing: var(--track-display);
+  white-space: nowrap;
+}
+
+.cursor {
+  display: block;
+  width: 1.15em;
+  height: 1.15em;
+  margin-left: -0.1em;
+}
+
 .hash {
   color: var(--accent-magenta);
 }

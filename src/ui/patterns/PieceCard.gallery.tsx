@@ -14,8 +14,13 @@ export default example({
   name: 'PieceCard',
   place: 'screens/workspaces',
   file: 'src/ui/patterns/PieceCard.tsx',
-  note: 'a card on a page that lists things (D-387, D-390): round with a line, its name a label on top in its tone; Marks on its round corner when it opens something',
+  note: 'a card on a page that lists things (D-387, D-390, D-480): square with a line, its name a label on top in its tone; Marks on its corner when it opens something, none when `bare`',
   states: {
+    'bare, pointed at': { hover: 'article', render: () => (
+      <PieceCard bare onOpen={() => {}} style={box}>
+        {words}
+      </PieceCard>
+    ) },
     plain: () => (
       <PieceCard tone="var(--accent-blue)" name="import" style={box}>
         {words}

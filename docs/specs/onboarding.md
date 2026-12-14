@@ -101,7 +101,7 @@ lessons is large (~60): a person meets them over days, one at a time, as they di
 9. **Keyboard and screen readers.** The welcome and what's new are dialogs (focus inside, back on close, `esc`); `←` `→`
    / `Enter` page through. An anchored lesson doesn't take focus from the canvas: it's announced politely
    (`aria-live`), and `?` then `Enter` reaches it. Demos are `inert` + `aria-hidden`; the caption is the text.
-10. **Motion.** Lessons build cell by cell (`<Appear>`, 320 ms; title `DecodeText` 260). Demos loop 3 times then
+10. **Motion.** Lessons build cell by cell (`<Appear>`, 320 ms; the title comes with it, D-478). Demos loop 3 times then
     pause on their poster frame with `[▶ play]`; `[❚❚]` always there. Reduced motion: the poster frame, no loop.
     Light theme through tokens and `usePalette()`.
 11. **No theme/motion/background controls in onboarding** (CLAUDE.md hard rule): the welcome may *say* Settings has them.

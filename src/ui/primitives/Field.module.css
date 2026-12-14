@@ -1,5 +1,5 @@
 /* The one text field (src/ui/primitives/Field.tsx, D-326; D-384): a round well, a faint shade with no line, a step
-   brighter under the pointer, and with the keyboard a cyan ring all the way round (never a line on one side). Its
+   brighter under the pointer, and being typed in a soft cyan fill: no ring, no line (D-479). Its
    padding is the same in every state, so nothing jumps. `quiet` has no well until hover or focus. In the page's face
    at its small size; `sm` a step down for rows and cells. */
 .field {
@@ -26,6 +26,7 @@
   font-size: var(--text-xs);
 }
 
+
 .field::placeholder {
   color: var(--placeholder);
 }
@@ -34,13 +35,9 @@
   background: var(--wash-2);
 }
 
-.field:focus {
-  background: var(--wash-2);
-  box-shadow: inset 0 0 0 var(--line-w) var(--accent-cyan);
-}
-
-/* Its ring is the focus ring: not the page's outline too. */
+.field:focus,
 .field:focus-visible {
+  background: var(--state-pick);
   outline: none;
 }
 

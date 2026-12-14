@@ -1,10 +1,58 @@
-# The workspaces page (D-338, D-390)
+# The workspaces page (D-480; before it D-338, D-390)
 
-The page after sign-in (`/workspaces`). Its job is to take you back to work: the workspace you left, what happened
-there, what needs you. Making, joining and importing are rarer and live in the same prompt. Chosen from
-[workspaces-preview/](workspaces-preview/) (option E: D's page, B's prompt, the old big title), centred.
+The page after sign-in (`/workspaces`). Its job is to take you back to work and say, at a glance, what waits for you
+and what happened while you were away. Every workspace is seen at once. Chosen from five looks tried on the
+situations stage (`?look=`, the demo worktree): the colour tiles ("renk"), then made square, centred, on the kit's own
+field and button (D-480).
 
-## 1. Layout (top to bottom, `--page-w`, centred; the look is D-390's)
+## 0. The page today (D-480; §1, §2 and §7 below are the looks it replaced)
+
+- **The HUD:** top left the North Star mark (`<Hud mark />`: the mono name, the favicon's colour cursor, still); you and
+  settings bottom left, as on every page. No breadcrumb, no `workspaces` word.
+- **Width:** the right column takes `--size-lg` at the window's right edge; the rest of the page is centred in what's
+  left, up to `--page-wide` less the panel, the same gutter both sides (`--space-12`; `--space-4` under 760 px).
+- **The head:** the greeting (`Good morning | afternoon | evening, <first name>`; a first visit `Welcome`) in Mona
+  Sans at `--text-hero`, nothing under it (no counts: the right column says what waits); a first visit says what a
+  workspace is under it, with the field. The one field, at the right of `Your workspaces` level with it (WorkspaceFind.tsx: the kit's Field and Button, nothing of its own): typed, a list under it (your
+  workspaces by name with their colour, `Start "<name>"`, `Ask to join <code>`), ↑ ↓ pick, ↵ goes, ⌘↵ a new tab, Tab on
+  a new one names it in the window; its button says what ↵ does (`open`, `create`, `ask to join`); empty, `new
+  workspace` opens the window (a name and what you're building). Notes (a request sent, an import with parts left out)
+  under the field.
+- **Left, `Your workspaces` (no count):** square tiles (pieces.tsx), auto-filled at `--size-sm` and up, each in its colour.
+  - Its colour: `--ws-hue-1…7` (yellow, cyan, magenta, green, blue, then the diff's orange and lime), given in the
+    order the workspaces were made, invites after (glanceWords.ts' `workspaceHues`); the same colour on its tile, its
+    tasks, its rows on the right and its row in the field's list.
+  - The one you left: first, as wide as the column, filled with its colour, its words in the ground's colour; its name
+    `--text-poster`, its description, the line, `open <name>`; its picture big at the right.
+  - Every tile: its name, `⋯` at its right edge (and right-click: open in a new tab, rename, invite code, leave, delete), one line for
+    what moved while you were away (`Ayla worked on 8 cards and Jonas on 2 tasks.`; the big one names three people,
+    the rest one, `and N others`), else `Nothing new since you were there, 6d ago.` or `You haven't opened it yet.`;
+    the faces of who moved it; who's in it now (a beating lamp, first names); marks: `N new for you` (tasks given since
+    you looked + people asking), `N tasks of yours late` (magenta), `you can read it` (a viewer); its canvas's picture
+    (WorkspacePicture, as it was) tilted in the corner, half off the tile. Nothing moved: the tile is fainter.
+  - After them a dashed `New workspace` tile (the window), then `join with a code` (the field) and `import a .zip`.
+- **Right, two square cards on the backdrop at the window's right edge (ForYou.tsx), no counts in their heads, rows a
+  line apart:**
+  - `Waiting for you`, tinted magenta with a magenta rule on top. People first, each on its workspace's colour with its buttons at its
+    end: your address to confirm (`confirm it`), an invite (`join`, `decline`), people asking to join one of yours
+    (`open`; let them in from its settings → people), your own request (`withdraw`, `data-learn="pending-row"`). Then
+    the tasks given to you that aren't finished, grouped `Late` (magenta, `since yesterday`), `Today and tomorrow`,
+    `This week`, `Later, or no day`, each a row with its workspace's square, its title, `new` if given since you last
+    looked, the workspace's name and its day; a row opens the workspace with Tasks as the page on `mine`
+    (`?page=tasks&deck=mine`). Six shown, `all N tasks` for the rest.
+  - `While you were away`, on the ground with a line round it: a row for each person in each workspace, newest first: their circle in their colour,
+    `Ayla worked on 8 cards`, the workspace's square and name, how long ago; a row opens the workspace. Six shown.
+- **A first visit:** `Welcome, <name>`; the first workspace's tile (three steps, `start one`, the sample picture) and
+  the three ways in (`data-learn="workspaces-empty"`, the onboarding's choices draw over them); on the right only
+  `Waiting for you` (an invite or a request, if any).
+- A tile shows it's pointed at by lifting (the one you left keeps its colour); no Marks (PieceCard's `bare`). Its words
+  let a press through to the card, only its buttons take their own.
+- Under 760 px one column: the cards under the tiles; the big tile's picture hidden.
+- **Reads, added to §3:** the tasks given to you that aren't finished: the same `tasks where assignee == you` query
+  as the new-task count, less those in a deck's finished column, read from the decks (`pieces` by id, ≤ 10 a query;
+  `useMyTasks`). Nothing shows until the decks are read.
+
+## 1. Layout before D-480 (top to bottom, `--page-w`, centred; the look was D-390's)
 
 ```
 Workspaces 05                                        ← hero title, count magenta mono
@@ -97,11 +145,11 @@ workspace's cascade). Not exported (it is made again on the next visit).
 
 ## 4. Onboarding
 
-`workspaces-empty` v2: its three choices are the page's three ways in, drawn by the coach in the start row's box
-(`data-learn="workspaces-empty"`), their words the page's: `new` (type its name in the line above), `join` (paste the
-code above), `import` (a .zip someone exported; the picker). `join-pending` anchors the waiting piece
-(`data-learn="pending-row"`). No release entry yet: the first `what's new` would open for everyone (the user's call,
-as for D-330).
+`workspaces-empty` v4: its three choices are the page's three ways in on a first visit, drawn by the coach in the
+start row's box (`data-learn="workspaces-empty"`), their words the page's: `new` (name it in the field at the top),
+`join` (paste the code there), `import` (a .zip someone exported; the picker). `join-pending` anchors your request's
+row on the right (`data-learn="pending-row"`). `workspaces` v3 (D-480) teaches the tiles, the field, a workspace's
+menu and the right column; releases.ts' `2026-12-14-workspaces` says the page is new.
 
 ## 5. Not yet
 

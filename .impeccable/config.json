@@ -101,6 +101,78 @@
         ],
         "createdAt": "2026-11-01T14:34:31.448Z",
         "reason": "Claude: the preview's caps lines are samples of the app's short caps labels, shown to compare letter spacing"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          ".demo/landing-buttons/landing.css"
+        ],
+        "createdAt": "2026-12-14T18:08:22.961Z",
+        "reason": "ATEM's own faces (kit fonts.css) and North Star's UI font (D-337); a git-ignored preview of brand options"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          ".demo/landing-buttons/buttons.css"
+        ],
+        "createdAt": "2026-12-14T18:08:22.987Z",
+        "reason": "ATEM's own faces (kit fonts.css) and North Star's UI font (D-337); a git-ignored preview of brand options"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          ".demo/landing-buttons/shared.css"
+        ],
+        "createdAt": "2026-12-14T18:08:23.012Z",
+        "reason": "ATEM's own faces (kit fonts.css) and North Star's UI font (D-337); a git-ignored preview of brand options"
+      },
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "files": [
+          "src/views/landing/Landing.module.css"
+        ],
+        "createdAt": "2026-12-14T19:11:18.251Z",
+        "reason": "ATEM's own wordmark face from @atem-lab/kit, used only to draw the lab's logo (D-477)"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          ".demo/appear/appear.css"
+        ],
+        "createdAt": "2026-12-14T19:32:56.620Z",
+        "reason": "git-ignored preview; mirrors the app's own fonts (Inter D-337, Mona Sans D-477)"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          ".demo/focus/focus.css"
+        ],
+        "createdAt": "2026-12-14T19:40:35.302Z",
+        "reason": "git-ignored preview; mirrors the app's own fonts (Inter D-337, Mona Sans D-477)"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          ".demo/loading/loading.css"
+        ],
+        "createdAt": "2026-12-14T20:04:26.802Z",
+        "reason": "git-ignored preview; mirrors the app's own fonts (Inter D-337, Mona Sans D-477)"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          ".demo/workspaces/ws.css"
+        ],
+        "createdAt": "2026-12-14T20:36:28.814Z",
+        "reason": "git-ignored preview; mirrors the app's own fonts (Inter D-337, Mona Sans D-477)"
       }
     ]
   }

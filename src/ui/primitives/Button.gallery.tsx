@@ -20,7 +20,7 @@ export default example({
   place: 'actions/buttons',
   file: 'src/ui/primitives/Button.tsx',
   also: ['hud/navigation'],
-  note: 'the one button (D-326; D-384): nothing behind it at rest, a round shade when pointed at, only the one that goes filled; a lamp before a switch’s word, a glyph alone lights itself; three sizes (sm rows and bars, md the HUD’s tools, lg the page’s) and every feature at each: tones, a switch, a glyph, a mark on the corner, the light of work and how it ended',
+  note: 'the one button (D-326; its look D-477 “Çizgi”, atem-lab.com’s): square, Mona Sans in heavy wide capitals, nothing behind it at rest, a rule drawn in under its words when pointed at; main a lined box, primary a paper block; a switch’s rule dotted off and cyan on, a tick a square box; three sizes (sm rows and bars, md the HUD’s tools, lg the page’s) and every feature at each: tones, a switch, a glyph, a mark on the corner, the running rule of work and how it ended',
   states: {
     'look (inside a target)': () => (
       <Button look>choose file</Button>
@@ -55,14 +55,24 @@ export default example({
       row([
         ['in a row', <span style={{ color: 'var(--fg)', fontSize: 'var(--text-xs)' }}>relates → <Button link onClick={none}>Busy parents who travel for work</Button></span>],
       ]),
+    'to a page (href, a tab of its own)': () => (
+      <span style={{ display: 'flex', gap: 'var(--space-1)' }}>
+        <Button size="md" tone="main" href="https://atem-lab.com/north-star/" away>
+          what it is →
+        </Button>
+        <Button href="https://atem-lab.com/privacy.html" away>
+          Privacy
+        </Button>
+      </span>
+    ),
     'link hover': { render: () => <span style={{ color: 'var(--fg)', fontSize: 'var(--text-xs)' }}><Button link data-g="l" onClick={none}>Pet-sitting marketplace</Button></span>, hover: '[data-g="l"]' },
     'icon hover': { render: () => <Button icon data-g="i" title="close" onClick={none}><CloseIcon /></Button>, hover: '[data-g="i"]' },
     'main hover': { render: () => <Button tone="main" data-g="mn" onClick={none}>unfocus</Button>, hover: '[data-g="mn"]' },
     hover: { render: () => <Button data-g="b" onClick={none}>edit</Button>, hover: '[data-g="b"]' },
     'primary hover': { render: () => <Button tone="primary" data-g="p" onClick={none}>save</Button>, hover: '[data-g="p"]' },
     'danger hover': { render: () => <Button tone="danger" data-g="d" onClick={none}>delete</Button>, hover: '[data-g="d"]' },
-    // D-453: a button that asked a server. The light runs round it while it works, and closes into a ring for how it
-    // went; the main one is black and white at rest and wakes when pointed at.
+    // D-453, D-477: a button that asked a server. Its rule runs in colour while it works, then turns green or red for how it
+    // went; the main one is a paper block at rest and turns cyan when pointed at.
     'at work, and how it ended (D-453)': () =>
       row([
         ['the main one, at rest (point at it)', <Button tone="primary" onClick={none}>save</Button>],
@@ -96,7 +106,7 @@ export default example({
           <span />
           <span style={head}>sm · 24 (rows, bars, panels)</span>
           <span style={head}>md · 30 (the HUD, a place’s head)</span>
-          <span style={head}>lg · 36 (the page’s)</span>
+          <span style={head}>lg · 48 (the page’s)</span>
           {rows.map(([k, draw]) => (
             <Fragment key={k}>
               <span style={head}>{k}</span>

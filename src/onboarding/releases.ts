@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-14-workspaces',
+    date: '2026-12-14',
+    title: 'Your workspaces, anew',
+    items: [
+      // D-480: the workspaces page as coloured tiles beside what waits for you and what moved while you were away.
+      { title: 'Your workspaces, anew', tab: 'workspaces', line: 'Each workspace has its own colour. On the right: what waits for you, your tasks by when they’re due, and what others did while away.', lessons: ['workspaces'] },
+    ],
+  },
+  {
     id: '2026-12-14',
     date: '2026-12-14',
     title: 'Sign in by email',

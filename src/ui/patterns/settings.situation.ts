@@ -2,18 +2,21 @@
 // (D-474, docs/specs/sign-in.md §4), as situations (D-472, docs/specs/situations.md).
 import type { Situation, Steps } from '../../situations/situation'
 
+// The email way's field is open under the other ways (D-477): typing starts there.
+const focusMail = () => void (document.querySelector('input[type=email]') as HTMLInputElement).focus()
+
 const openAccount = async (s: Steps, who = 'Account: Sam Kaya') => {
-  await s.sees('CONTINUE')
+  await s.sees('Your workspaces')
   await s.press(who)
   await s.sees('sign out')
 }
 
 // Signs in on the landing by a link sent by email, then opens the account page.
 const byLink = async (s: Steps) => {
-  await s.press('sign in with email')
-  await s.sees('email me a link')
+  await s.sees('send link')
+  await s.read(focusMail)
   await s.type('sam@example.com')
-  await s.press('email me a link')
+  await s.press('send link')
   await s.press('the link (dev)')
   await openAccount(s)
 }
@@ -60,11 +63,11 @@ const situations: Situation[] = [
     page: 'workspaces',
     path: '/',
     given: { person: 'signed-out' },
-    sees: 'Under “needs you”: the address isn’t confirmed, invites reach it once it is; `confirm it →` opens Settings → account.',
+    sees: 'Under “Waiting for you”: the address isn’t confirmed, invites reach it once it is; `confirm it` opens Settings → account.',
     steps: async (s) => {
       await s.press('sign in with Microsoft')
       await s.sees('your address isn’t confirmed')
-      await s.press('confirm it →')
+      await s.press('confirm it')
       await s.sees('address not confirmed')
     },
     from: 'D-474',

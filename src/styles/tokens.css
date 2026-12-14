@@ -42,6 +42,15 @@
   --accent-yellow: #ffd23f;
   --accent-blue: #3d7bff;
   --accent-green: #3dff8a;
+  /* A workspace's own colour on the workspaces page (D-480), given in the order they were made: its tile, its tasks,
+     what moved in it. The accents, then two more hues (the diff's, which read in both themes). */
+  --ws-hue-1: var(--accent-yellow);
+  --ws-hue-2: var(--accent-cyan);
+  --ws-hue-3: var(--accent-magenta);
+  --ws-hue-4: var(--accent-green);
+  --ws-hue-5: var(--accent-blue);
+  --ws-hue-6: var(--diff-edited);
+  --ws-hue-7: var(--diff-new);
 
   /* The agent's mascot as a pomegranate (D-092, D-407): AgentOrb.tsx reads these; light has its own. */
   --pom-skin: #e8263c;
@@ -103,6 +112,26 @@
      system's bits: caps labels, numbers, keys, the prompt's `>`, cells, readouts. */
   --font-display: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+  /* Every button's words (D-477, "Çizgi"): atem-lab.com's Mona Sans, heavy wide capitals (the kit's face, self-hosted). */
+  --font-control: 'Mona Sans', var(--font-display);
+  --weight-control: 800;
+  --weight-control-go: 900; /* the one that goes, and the page's big ones */
+  --stretch-control: 112%;
+  --stretch-control-go: 110%;
+  --track-control: 0.04em;
+  /* The one that goes: a paper block on dark (atem-lab.com's paper), black on light. */
+  --button-go: #f2f0ea;
+  --button-go-ink: #000000;
+  /* The rule under a button's words: drawn when pointed at, kept when on, running while it works (D-477). */
+  --button-rule: 2px;
+  --tick-box: 0.9em; /* a tick row's square box, before its word */
+  /* A state is a fill (D-479): no ring, no outline. Under the pointer grey, with the keyboard or typed in cyan, picked a
+     softer cyan; something at work turns its fill grey, so colour stays the light's alone (D-453). */
+  --state-hover: var(--wash-4); /* a plain button, an icon button: a grey block */
+  --state-press: var(--wash-5);
+  --state-row: var(--wash-2); /* a row, a tick, a field under the pointer */
+  --state-focus: color-mix(in srgb, var(--accent-cyan) var(--mix-pick), transparent); /* the keyboard on it */
+  --state-pick: color-mix(in srgb, var(--accent-cyan) var(--mix-pick-soft), transparent); /* picked, or typed in */
 
   /* Code and list markers inside Markdown: relative to the text around them. */
   --text-code: 0.88em;
@@ -167,6 +196,7 @@
   /* How much of a colour goes into a color-mix (D-319). --card-tint (below) is the card face's. */
   --mix-wash: 8%;
   --mix-pick: 22%; /* a prompt's picked row, filled with its tone (D-387) */
+  --mix-pick-soft: 16%; /* a picked row, a field being typed in (D-479) */
   --mix-soft: 40%;
   --mix-strong: 72%;
   --mix-near: 86%;
@@ -194,12 +224,14 @@
   /* Motion (D-034, D-035, D-319): every duration has a name. Script reads them from src/ui/foundation/motion.ts (DUR, EASE_POINTS, D-326), held to these by tests/unit/motion.test.ts. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* folding and resizing */
+  --ease-wipe: cubic-bezier(0.7, 0, 0.2, 1); /* a button's rule or fill drawn in from the left (D-477, atem-lab.com's) */
+  --dur-run: 900ms; /* a working button's rule running once across (D-477) */
   --dur-press: 70ms; /* a press */
   --press-scale: 0.97; /* a button while pressed (D-344) */
   --dur-snap: 120ms; /* resize, landing, the console leaving */
   --dur-quick: 160ms; /* small things in and out, steps(3) entrances */
   --dur-fast: 200ms; /* hovers, colour changes */
-  --dur-decode: 260ms; /* text decode */
+  --dur-decode: 260ms; /* a short entrance (the hazard confirm's box, a document's page); named for the text decode, gone with DecodeText */
   --dur-spring: 300ms; /* the Marks' spring */
   --dur-cells: 320ms; /* a component's cell-by-cell build-up */
   --dur-med: 400ms;
@@ -209,7 +241,8 @@
   --dur-blink: 1s; /* a caret's or a pulse's beat */
   --dur-work-turn: 2600ms; /* the light of work going once round a thing */
   --dur-work-turn-wide: 5200ms; /* once round something as big as a panel: the same pace over a longer way */
-  --dur-work-close: 420ms; /* the light closing into a whole ring when the work ends */
+  --dur-work-close: 420ms; /* the border lighting in one colour when the work ends */
+  --dur-work-fade: 1200ms; /* a border that ended well fading after it has shown */
   --dur-soft: 1700ms; /* the light passing through a soft shape that stands for what isn't there yet */
   --dur-focus: 700ms; /* what was waited for coming into focus */
 
@@ -220,14 +253,9 @@
   --work-2: var(--accent-blue);
   --work-3: var(--accent-magenta);
   --work-4: var(--accent-yellow);
-  --work-line: 1px; /* the stroke */
-  --work-line-wide: 2px; /* the stroke round something as big as a panel, where a hair is lost */
-  --work-soft-wide: 10px; /* and its glow's blur */
-  --work-reach: 1.5px; /* how far the glow goes past it */
-  --work-soft: 5px; /* the glow's blur */
-  --work-bright: 0.4; /* the glow's strength */
-  --work-wake: 0.5; /* how much of the glow shows when the main button is only pointed at */
-  --work-dark: 55%; /* how much of the way round is dark: the rest is the stroke of light */
+  --work-line: 1.5px; /* the light's line on a border */
+  --work-line-wide: 2px; /* on something as big as a panel, and the strip on a bottom border */
+  --work-head: 31; /* how much of the way round the light's stroke is, in hundredths: its colours run into each other along it */
   --ended-well: var(--accent-green);
   --ended-ill: #ff4b55;
   /* What isn't there yet (Soft.tsx) and its coming (Enter.module.css `focus`): how blurred and how far below it starts. */
@@ -293,8 +321,10 @@
   --text-title: calc(22px * var(--ui)); /* the right panel's title (D-219) */
   --text-heading: calc(26px * var(--ui)); /* page and report titles; 20px on phones */
   --text-xl: calc(clamp(28px, 4vw, 44px) * var(--ui));
-  --text-hero: calc(clamp(48px, 8vw, 112px) * var(--ui)); /* the workspaces page title */
-  --text-display: calc(clamp(48px, 10vw, 168px) * var(--ui)); /* D-340: the landing's mono name, one line on a phone */
+  --text-hero: calc(clamp(40px, 4vw, 72px) * var(--ui)); /* the workspaces page's greeting (D-480) */
+  --text-poster: calc(clamp(52px, 6vw, 104px) * var(--ui)); /* the workspace you left: its name on its tile (D-480) */
+  --text-display: calc(clamp(56px, 10vw, 200px) * var(--ui)); /* the landing's mono name (D-340, D-477: bigger), one line on a phone */
+  --text-lead: calc(clamp(16px, 1.25vw, 20px) * var(--ui)); /* the line under the landing's name (D-477) */
   /* Reading width: the report screen and the reports list. */
   --measure: calc(760px * var(--ui));
   /* Spacing (D-319): one scale on screen and in the world (a 4 px rhythm in canvas px there). Off-scale values snap to it. */
@@ -323,16 +353,16 @@
   --dot-lg: calc(10px * var(--ui)); /* scale squares, bigger handles */
   --arrow: calc(7px * var(--ui)); /* every CSS-triangle arrowhead */
   --lead: calc(12px * var(--ui)); /* a numbered rule's magenta lead (D-277) */
-  /* Surfaces (D-387, docs/specs/surfaces.md): round with a line. */
-  /* Corners (D-456, docs/specs/corners.md): one scale, picked by how big a thing is, never by what kind it is. A
-     corner grows with its thing, and each thing that sits inside another is a step (4 px) or two smaller, so nested
-     corners run alongside each other: a chip in a row, a row in a menu, a menu in a window. */
-  --radius-chip: calc(4px * var(--ui)); /* up to a line of small text tall: a chip, a tag, a type's badge */
-  --radius-control: calc(8px * var(--ui)); /* a control or a row, 24 to 36 px tall: a field, a picked row, a 24 px button */
-  --control-round: calc(1 / 3); /* a button's corner is this much of its height, so 8, 10, 12 px at its three sizes and right at any zoom */
-  --radius-box: calc(12px * var(--ui)); /* a box of several lines: a textarea, a message, an option card, a tip, the notice; a tab's top corners */
-  --radius-menu: calc(16px * var(--ui)); /* a surface that floats: a menu's frame, a popover (a card on the canvas is this, in world px) */
-  --radius-window: calc(24px * var(--ui)); /* a modal, the hazard box, the main screen as a sheet */
+  /* Corners (D-479, replacing D-456's scale): everything on the screen is square, as the buttons are (D-477); only
+     cards on the canvas keep a round corner (`--w-card-radius`; a workspace's card is square, D-480), and what is a dot
+     stays a circle (`--radius-full`). The names stay, so a part says what size of thing it is. */
+  --radius-chip: 0px;
+  --radius-control: 0px;
+  --control-round: 0; /* a button's corner, a share of its height */
+  --radius-box: 0px;
+  --radius-menu: 0px;
+  --radius-window: 0px;
+  --radius-card: 0px; /* a card that isn't on the canvas (a workspace's tile, the onboarding's ways in): square too (D-480) */
   --sheet-gap: var(--space-2); /* how far the main screen draws in from the window while a column is docked */
   --sheet-rail-w: calc(60px * var(--ui)); /* and from the left, off the HUD's tools: their strip and its margins (D-389) */
   --tick-lamp: calc(8px * var(--ui)); /* a tick row's lamp */
@@ -345,6 +375,7 @@
   --control: calc(30px * var(--ui));
   --control-lg: calc(36px * var(--ui));
   --control-xl: calc(48px * var(--ui));
+  --landing-ways: calc(360px * var(--ui)); /* the landing's column of ways in (D-477) */
   /* The agent's mascot, the orb (D-407): its sphere's size; its canvas bleeds past it for what floats round it. */
   --orb: calc(72px * var(--ui));
   --tool-icon: calc(18px * var(--ui)); /* a HUD tool's icon (src/ui/primitives/hudIcons.tsx, D-343) */
@@ -354,7 +385,8 @@
   --size-md: calc(340px * var(--ui));
   --size-lg: calc(420px * var(--ui));
   --size-xl: calc(560px * var(--ui));
-  --page-w: calc(1100px * var(--ui)); /* the workspaces page */
+  --page-w: calc(1100px * var(--ui)); /* the backoffice */
+  --page-wide: calc(1520px * var(--ui)); /* the workspaces page: its tiles and the column of what waits for you (D-480) */
   --panel-w: calc(400px * var(--ui)); /* the right panel (D-219) */
   --menu-w: var(--size-sm); /* a menu's, a popover's and a settings label's width */
   --menu-max-w: var(--size-md);
@@ -452,9 +484,10 @@
   --accent-yellow: #b47500;
   --accent-blue: #1955ff;
   --accent-green: #009a43;
-  /* The light of work on white: its glow held back so it doesn't wash the page; a red that reads on white. */
-  --work-bright: 0.24;
+  /* A red that reads on white. */
   --ended-ill: #d92b36;
+  --button-go: #000000;
+  --button-go-ink: #f2f0ea;
 
   --pom-skin: #c0142b;
   --pom-shade: #e3a0aa;

@@ -1,5 +1,5 @@
-/* One row of options, one current (src/ui/primitives/Tabs.tsx, D-326; D-384): Buttons a small gap apart, each with
-   Button's lamp, the current one's lit; no line under it. Tabs fill their row, caps; segments are as wide as their words; a wizard's Steps are tabs with a lead number. */
+/* One row of options, one current (src/ui/primitives/Tabs.tsx, D-326; D-477): Buttons side by side, the current one's
+   rule under its word (Button's on). Tabs fill their row, caps; segments are as wide as their words; a wizard's Steps are tabs with a lead number. */
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -39,8 +39,6 @@
   flex: 1 0 auto;
   justify-content: flex-start;
   min-width: 0;
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
 }
 
 /* Steps: all one width, cut with `…` rather than scrolling. */

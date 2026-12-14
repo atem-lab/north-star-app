@@ -231,21 +231,21 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'workspaces', v: 2, format: 'lesson', roles: ALL, area: 'start', since: 'D-338, D-345, D-349, D-390',
+    id: 'workspaces', v: 3, format: 'lesson', roles: ALL, area: 'start', since: 'D-338, D-345, D-349, D-480',
     trigger: [{ event: 'workspaces-open' }],
     pages: [
-      { title: 'Your workspaces', tab: 'workspaces', body: "A workspace is one startup: its canvases, cards, tasks and people. The one you left sits on top, with what changed since and who's in it now. Others that changed are wider cards saying who changed what." },
-      { title: 'Start, join or bring one', tab: 'start', body: "Type a name in the line at the top to start one. Paste a teammate's code there to ask to join theirs. `import .zip` at its end brings one in; so does dropping the file anywhere." },
+      { title: 'Your workspaces', tab: 'workspaces', body: "A workspace is one startup: its canvases, cards, tasks and people, in its own colour. The one you left is the big one on top. Each says who worked on what while you were away, and who's in it now." },
+      { title: 'Start, join or bring one', tab: 'start', body: "Type a name in the field at the top to start one, or press `new workspace`. Paste a teammate's code there to ask to join theirs. `import a .zip` brings one in; so does dropping the file anywhere." },
       { title: 'Each one', tab: 'actions', body: "Open a workspace with a click. Its `⋯`, or a right-click on it, holds the rest: open in a new tab, rename it, copy its invite code, leave it, or delete it." },
-      { title: 'What needs you', tab: 'needs', body: "Under the one you left, a list shows what waits for you: new tasks, people asking to join yours, invites, and codes you sent that wait for an owner. Each workspace's card says its own too." },
+      { title: 'What waits for you', tab: 'needs', body: "On the right: invites, people asking to join yours, codes you sent, then the tasks given to you by when they're due, in their workspace's colour. Under it, what others did while you were away." },
     ],
   },
   {
-    id: 'workspaces-empty', v: 3, format: 'empty', roles: ALL, area: 'start', since: 'D-062, D-338',
+    id: 'workspaces-empty', v: 4, format: 'empty', roles: ALL, area: 'start', since: 'D-062, D-338',
     trigger: [{ event: 'workspaces-open', when: { empty: true } }], doneWhen: [{ event: 'ws-made' }, { event: 'join-requested' }], anchor: 'workspaces-empty', after: ['workspaces'],
     choices: [
-      { label: 'Start one', line: 'Type its name in the line above.' },
-      { label: "Join a teammate's", line: 'Paste the code they gave you above. An owner lets you in.' },
+      { label: 'Start one', line: 'Name it in the field at the top.' },
+      { label: "Join a teammate's", line: 'Paste the code they gave you in the field at the top. An owner lets you in.' },
       { label: 'Bring one in', line: 'A .zip exported from North Star: drop it anywhere on this page.' },
     ],
   },

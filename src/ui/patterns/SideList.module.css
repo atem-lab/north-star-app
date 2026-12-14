@@ -77,10 +77,10 @@
   color: var(--fg-strong);
 }
 
-/* The keyboard's ring hugs the pill. */
+/* The keyboard's mark is the cyan fill (D-479). */
 .item:focus-visible {
-  outline: var(--line-w) solid var(--accent-cyan);
-  outline-offset: 0;
+  outline: none;
+  background: var(--state-focus);
 }
 
 /* Narrow screens: a row of tabs above the page; no room for the group names. */

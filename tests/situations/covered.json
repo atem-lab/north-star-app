@@ -11,6 +11,8 @@
  "part:sign-in by email:waits",
  "part:sign-in ways:fails",
  "part:sign-in ways:waits",
+ "part:the ATEM mark:fails",
+ "part:the ATEM mark:waits",
  "part:workspaces page:fails",
  "part:workspaces page:waits",
  "path:/",

@@ -39,7 +39,7 @@ export type Steps = {
   text: () => Promise<string>
   // Waits until `ok` holds (asked every 100 ms) or fails saying `what`.
   until: (what: string, ok: () => Promise<boolean> | boolean, ms?: number) => Promise<void>
-  // Waits until the page's text holds `words`.
+  // Waits until the page's text holds `words`, in any case (buttons are drawn in capitals, D-477).
   sees: (words: string, ms?: number) => Promise<void>
   // A real press on the button or link that says `words` (its own text or its label).
   press: (words: string) => Promise<void>

@@ -30,7 +30,6 @@ import { useEnded } from '../../../ui/foundation/ended'
 import { Button } from '../../../ui/primitives/Button'
 import { Failed } from '../../../ui/patterns/Failed'
 import { AutosaveField } from '../../../ui/primitives/AutosaveField'
-import { DecodeText } from '../../../ui/primitives/DecodeText'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import { Note, Row, Section, type WorkspacePage } from '../../../ui/patterns/Settings'
 import { previewCanvasName, previewHasCanvas, subscribePreview } from '../../../agent/preview'
@@ -271,9 +270,7 @@ function ExportSection({ wid, workspace }: { wid: string; workspace: WorkspaceCt
 function Status({ text }: { text: string }) {
   return (
     <main className={styles.status}>
-      <p>
-        <DecodeText text={text} />
-      </p>
+      <p>{text}</p>
     </main>
   )
 }

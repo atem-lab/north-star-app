@@ -1,5 +1,5 @@
-/* Framed options (src/ui/patterns/Options.tsx, D-326; D-384): each option a pill with a line all the way round, a
-   Button underneath, so the picked ones show Button's lamp (the setups' `customers 0 | problems 0 | …`); `cards` makes
+/* Framed options (src/ui/patterns/Options.tsx, D-326; D-477): each option square with a line all the way round, a
+   Button underneath, so the picked ones show Button's rule or box (the setups' `customers 0 | problems 0 | …`); `cards` makes
    each a small card, three to a row (a matrix's cell kinds, a table's own columns). */
 .row {
   display: inline-flex;
@@ -22,11 +22,14 @@
     box-shadow var(--dur-fast) var(--ease-out);
 }
 
-/* Its line is its shape: pointed at, the line brightens; no shade fills it. */
-.option:hover:not(:disabled),
+/* Its line is its shape: pointed at, it fills grey; with the keyboard, the cyan fill (D-479). */
+.option:hover:not(:disabled) {
+  background: var(--state-row);
+}
+
 .option:focus-visible {
-  background: none;
-  box-shadow: inset 0 0 0 var(--line-w) var(--line-hover);
+  outline: none;
+  background: var(--state-focus);
 }
 
 /* The label's line: the swatch, the words, the count. */
@@ -49,7 +52,7 @@
   color: var(--fg-dim);
 }
 
-/* `cards`: a sample, the label, a line under it; too tall for a pill, so a round corner, its lamp in the top right. */
+/* `cards`: a sample, the label, a line under it; its box in the top right. */
 .option[data-card] {
   position: relative;
   flex-direction: column;
@@ -57,11 +60,14 @@
   justify-content: flex-start;
   gap: var(--space-half);
   height: auto;
-  padding: var(--space-2) var(--radius-box);
-  border-radius: var(--space-3);
+  padding: var(--space-2) var(--space-3);
   /* A card's sample, label and line are reading text, in the page's face. */
   font-family: inherit;
   font-size: inherit;
+  font-weight: inherit;
+  font-stretch: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
   color: var(--fg);
   text-align: left;
   white-space: normal;

@@ -1,14 +1,12 @@
 // "Are you sure?" for something that can't be taken lightly (D-182, D-183): hazard tape. The screen darkens, the box
 // comes in a few hard steps, and ASCII tape `╱╱╱` wraps round it from the box outwards, following its round corners
-// (D-387), runs once and stops; the text
-// settles out of glyphs (DecodeText). Leaving, the box breaks apart cell by cell (D-034). Reduced motion: the tape is
+// (D-387), runs once and stops; the text comes with the box (DecodeText is gone). Leaving, the box breaks apart cell by cell (D-034). Reduced motion: the tape is
 // just there, nothing moves. On the one Window (D-359): focus kept inside (on cancel first, or the gentler answer),
 // Escape cancels, a press on the dark does nothing; the tape is drawn on its scrim (`behind`).
 import { useEffect, useId, useRef } from 'react'
 import { isReducedMotion } from '../../state/motion'
 import { runCells } from '../primitives/Appear'
 import { CELL_PX } from '../foundation/cellReveal'
-import { DecodeText } from '../primitives/DecodeText'
 import { Button } from '../primitives/Button'
 import { ButtonGroup } from '../primitives/ButtonGroup'
 import styles from './HazardConfirm.module.css'
@@ -149,11 +147,11 @@ export function HazardConfirm({ title, lines = [], confirm, onConfirm, onCancel,
       }
     >
       <h2 id={titleId} className={styles.title}>
-        <DecodeText text={title} duration={500} delay={100} />
+        {title}
       </h2>
       {lines.map((line, i) => (
         <p key={i} className={styles.line}>
-          <DecodeText text={line} duration={500} delay={160 + i * 60} />
+          {line}
         </p>
       ))}
       {/* Cancel the strong one (focused), deleting the solid magenta one: here deleting is the point (D-344). */}

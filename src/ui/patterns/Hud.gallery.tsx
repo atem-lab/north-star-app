@@ -7,6 +7,7 @@ export default example({
   file: 'src/ui/patterns/Hud.tsx',
   note: 'the breadcrumb top left, you and the gear bottom left; placed on the screen, so shown in the whole middle',
   states: {
+    'the workspaces page': { size: 'full', note: 'the North Star mark in the breadcrumb’s place (D-480)', render: () => <Hud mark /> },
     workspace: { size: 'full', render: () => <Hud crumbs={[{ label: 'workspaces', to: '/workspaces' }, { label: 'Pazar' }]} settingsName="Pazar" /> },
     'in focus': { size: 'full', render: () => <Hud crumbs={[{ label: 'workspaces', to: '/workspaces' }, { label: 'Pazar', to: '/workspaces/demo' }, { label: 'Rivals' }]} settingsName="Pazar" /> },
     'settings badge': { size: 'full', render: () => <Hud crumbs={[{ label: 'workspaces', to: '/workspaces' }, { label: 'Pazar' }]} settingsName="Pazar" settings={() => null} settingsBadge={2} /> },

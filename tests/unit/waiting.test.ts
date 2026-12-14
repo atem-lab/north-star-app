@@ -137,21 +137,21 @@ describe('what was waited for', () => {
   })
 })
 
+// A button's work is its rule (D-477): `data-working` while it runs, `data-ended` for how it went, no Light inside.
 describe('a button that works', () => {
   const button = () => host.querySelector('button')!
-  const light = () => host.querySelector('[data-light]')?.getAttribute('data-light')
+  const state = () => (button().hasAttribute('data-working') ? 'work' : (button().getAttribute('data-ended') ?? undefined))
 
-  it('the main one is ready at rest; a plain one has no light', () => {
+  it('at rest it says nothing of work, the main one too', () => {
     draw(createElement(Button, { tone: 'primary', onClick: () => {} }, 'save'))
-    expect(light()).toBe('ready')
-    draw(createElement(Button, { onClick: () => {} }, 'edit'))
-    expect(light()).toBeUndefined()
+    expect(state()).toBeUndefined()
+    expect(host.querySelector('[data-light]')).toBeNull()
   })
 
-  it('working: the light runs, it says it is busy, and a second press does nothing', () => {
+  it('working: the rule runs, it says it is busy, and a second press does nothing', () => {
     const press = vi.fn()
     draw(createElement(Button, { tone: 'primary', working: true, onClick: press }, 'save'))
-    expect(light()).toBe('work')
+    expect(state()).toBe('work')
     expect(button().getAttribute('aria-busy')).toBe('true')
     act(() => button().click())
     expect(press).not.toHaveBeenCalled()
@@ -164,15 +164,15 @@ describe('a button that works', () => {
     expect(button().type).toBe('submit')
   })
 
-  it('ended: the ring is how it went, and it can be pressed again', () => {
+  it('ended: the colour of its rule is how it went, and it can be pressed again', () => {
     const press = vi.fn()
     draw(createElement(Button, { ended: 'ill', onClick: press }, 'save'))
-    expect(light()).toBe('ill')
+    expect(state()).toBe('ill')
     expect(button().getAttribute('aria-busy')).toBeNull()
     act(() => button().click())
     expect(press).toHaveBeenCalledOnce()
     draw(createElement(Button, { ended: 'well', onClick: press }, 'save'))
-    expect(light()).toBe('well')
+    expect(state()).toBe('well')
   })
 })
 

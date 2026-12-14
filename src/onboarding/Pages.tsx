@@ -6,7 +6,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Window } from '../ui/patterns/Window'
 import { stopCanvas } from '../ui/foundation/canvasGuard'
-import { DecodeText } from '../ui/primitives/DecodeText'
 import { Demo } from './Demo'
 import { bits, fitTab, plain, two, type PageModel } from './words'
 import type { ReleaseItem } from './releases'
@@ -214,7 +213,7 @@ function NewsList({ page, over }: { page: PageModel; over: boolean }) {
 
 const Title = ({ text, id, className }: { text: string; id: string; className: string }) => (
   <h2 id={id} className={className}>
-    <DecodeText key={text} text={plain(text)} />
+    {plain(text)}
   </h2>
 )
 
