@@ -2,10 +2,11 @@
 // the field set in glyphs from obsidian's light and the ASCII forms, North Star's own in the kit, on a canvas of its own. Lives once in the app shell so route changes never tear it down. The
 // loading curtain draws an identical copy on top of the page (D-025) with `useKitBackdrop` below.
 //
-// The app gives the kit its own clock (sceneTime: stepped at 30 fps, standing still under reduced motion), its theme
+// The app gives the kit its own clock (sceneTime: stepped at 30 fps, standing still under reduced motion) at carve's own
+// pace, so the field flows as on the product page (atem-lab.com/north-star/, carve on its own clock; D-476), its theme
 // and paper (usePalette), the glyphs' face, and the level each frame (stepBackdropDim): so every copy shows the same
 // frame, and nothing is drawn between changes (D-063).
-import { carve, type Carve as KitBackdrop, type CarveOptions } from '@atem-lab/kit/carve.js'
+import { carve, pace, type Carve as KitBackdrop, type CarveOptions } from '@atem-lab/kit/carve.js'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { usePalette, useTheme } from '../state/theme'
 import { fonts } from '../styles/tokens'
@@ -13,6 +14,10 @@ import { backdropDim, backdropSettled, enterBackdrop, sceneTime, setBackdropTarg
 import { faultPoint } from '../situations/faults'
 
 type Extra = Pick<CarveOptions, 'field' | 'transparent'>
+
+// The field's time: the app's clock, so the backdrop and the curtain's copy agree, at the pace carve's own clock runs
+// (an outside clock is used as it is). Where it starts doesn't matter.
+const fieldTime = () => sceneTime() * pace()
 
 // Draws the kit's backdrop on `canvas` while mounted. `transparent` is read once, at the start; `field`, the theme and
 // the paper follow. `onFrame` runs every animation frame before drawing.
@@ -28,7 +33,7 @@ export function useKitBackdrop(canvas: RefObject<HTMLCanvasElement | null>, extr
   useEffect(() => {
     const el = canvas.current
     if (!el) return
-    const b = carve(el, { ...first.current, font: fonts.mono, clock: sceneTime, onFrame: (k) => (k.webgl && enterBackdrop(), frame.current(k)) })
+    const b = carve(el, { ...first.current, font: fonts.mono, clock: fieldTime, onFrame: (k) => (k.webgl && enterBackdrop(), frame.current(k)) })
     handle.current = b
     return () => {
       b.stop()

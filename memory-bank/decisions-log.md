@@ -8359,3 +8359,17 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
   old code; the user looked at the fixed demo zoomed in and out in Chrome. Headless Chrome can't show this: its
   emulated scale factor neither reproduces page zoom nor reports the device box as real Chrome does.
 - *Not yet:* the user to see it in the app itself after the deploy.
+
+### D-476 · 2026-12-14 · Accepted (the user, after seeing the app's landing on each backdrop in a local demo: "product pagede nasıl ise app de de aynı şekilde olmasını istiyorum (başlama saati umrumda değil)")
+- **What:** the app's backdrop flows at carve's own pace, as on the product page. Backdrop.tsx gives carve
+  `sceneTime() * pace()`, where `pace(live)` is new in the kit (v0.18.4, carve.js: the field's seconds a second at
+  `live`, 1.3 at 1). The app keeps its own clock (the backdrop and the curtain's copy still one picture, reduced
+  motion still stands still); only its pace changes, 1 → 1.3. Where the field starts (0 in the app, 40 on the product
+  page) is left as it is: the user doesn't mind.
+- **Why:** the app and the product page draw the same carve from the same kit, but an outside `clock` is used as it is,
+  so the app's field ran at 1 where carve's own clock runs at 1.3, and looked slower and different.
+- **Checked:** the kit's `npm run check` 307/0, a new check (carve's own clock runs at `pace()`) failing on a wrong
+  pace; here build, check:bundle (the first load 202 744 B of 202 752: 8 B of room left, the budget 198 KB), unit
+  tests 1370/0; in headless Chrome on a local demo (`.demo/backdrops/`, the app with the backdrop chosen by `?bg=`)
+  the app's backdrop and the product page's both 1.3 field seconds a second.
+- *Live:* the kit tagged v0.18.4 (release with icons.zip, min.zip), `npm run atem-kit -- v0.18.4` here, pushed 2026-12-14. *Not yet:* the user to see it live.

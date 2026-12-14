@@ -272,7 +272,7 @@ must be in Firebase Auth → Settings → Authorized domains. Workspaces are sha
 src/
   app/            App.tsx (routes), paths.ts (every URL, D-070)
   views/          landing/, workspaces/, workspace/ (the canvas and every piece, panel, dock, menu)
-  backdrop/       the kit's carve given the app's clock, theme and level (WebGL), and the scene clock
+  backdrop/       the kit's carve given the app's clock at carve's pace (D-476), theme and level (WebGL), and the scene clock
   ui/             ASCII-styled DOM components (Frame, Marks, Ink, Menu, Select, HazardConfirm, Settings, Hud…)
   data/           Firebase adapter, one file per collection, hooks, history (undo), export/import
   io/             the export bundle's format
