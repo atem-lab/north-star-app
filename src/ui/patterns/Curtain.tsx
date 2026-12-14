@@ -32,6 +32,8 @@ export function Curtain({ field = true }: { field?: boolean }) {
   const setRevealed = useCurtain((s) => s.setRevealed)
   const busy = Object.keys(holds).length > 0
   const status = Object.values(holds)[0]
+  // Read as it draws: the line comes and goes with the holds, which draw it again.
+  const reduced = isReducedMotion()
 
   const [mounted, setMounted] = useState(true)
   const sweep = useRef<Sweep>({ phase: 'covered', startedAt: 0 })
@@ -122,9 +124,10 @@ export function Curtain({ field = true }: { field?: boolean }) {
             className={styles.status}
             role="status"
             aria-live="polite"
-            initial={{ opacity: 0, y: 6 }}
+            // Under reduced motion it's there and gone at once: no rise, no fade (`initial` false: it starts where it goes).
+            initial={!reduced && { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0, transition: { delay: booting.current ? 0.3 : 0.1 } }}
-            exit={{ opacity: 0, transition: { duration: 0.2 } }}
+            exit={{ opacity: 0, transition: { duration: reduced ? 0 : 0.2 } }}
           >
             <Spinner className={styles.spinner} />
             <span>{status ?? 'ready'}</span>
