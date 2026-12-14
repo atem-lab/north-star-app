@@ -8346,3 +8346,16 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
 - *Turned down:* GitHub and Apple (the user: "boşver"); email and password (more screens, easier fake accounts).
 - *Live* needs the user's console steps (§6: Email link on, a Microsoft Entra app); until then a flag shows Google alone.
 
+
+### D-475 · 2026-12-14 · Accepted (the user, after the background looked broken on localhost at 90 % zoom: "evet düzeldi, kit'te düzelt"; then, the fix seen working: "kiti update edip hem atemi hem de burayı update edelim")
+- **What:** the kit v0.18.3. A backdrop's canvas takes the screen px the browser says it covers (the ResizeObserver's
+  `device-pixel-content-box`), with the box's fraction of a CSS px kept; carve's cell is a whole number of canvas px.
+  North Star (`npm run atem-kit -- v0.18.3`) and atem-lab.com (`scripts/kit.sh v0.18.3`) moved to it the same day.
+- **Why:** at a page zoom such as 90 % (1.8 px a CSS px) the canvas was sized from the CSS width rounded to a whole px,
+  one screen px short of its place, and the browser stretched it: carve's glyphs garbled into noise with empty bands
+  every few cells. The deployed site looked fine only because that tab was at 100 %. The cell at 16.2 px also put each
+  glyph on the px differently.
+- **Checked:** the kit's `npm run check` 305/0, a new check (the canvas takes the device px it is told) failing on the
+  old code; the user looked at the fixed demo zoomed in and out in Chrome. Headless Chrome can't show this: its
+  emulated scale factor neither reproduces page zoom nor reports the device box as real Chrome does.
+- *Not yet:* the user to see it in the app itself after the deploy.
