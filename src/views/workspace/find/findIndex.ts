@@ -37,7 +37,7 @@ export type Dest = (
 ) & { canvas?: string }
 
 // `fold`: a plane's own places folded under it in go to (D-200), opened or not; `indent`: one of them.
-export type Row = { id: string; glyph: ReactNode; text: string; hint: string; dest: Dest; tone?: string; inside?: boolean; fold?: { open: boolean; count: number; plane: string }; indent?: boolean }
+export type Row = { id: string; glyph: ReactNode; text: string; hint: string; dest: Dest; tone?: string; inside?: boolean; indent?: boolean }
 export type Group = { space: string; title: string; glyph: ReactNode; rows: Row[]; count: number }
 
 type Data = {

@@ -468,7 +468,6 @@ Append a `## Done (<topic>, <date>)` section here when work finishes; state.md k
 - `add_label`, `edit_label` (replaces `rename_label`), `move_card`; brief shows label size/colour. Verified with the
   scratchpad node script and `npm run build`; not tried with a real key or in the browser.
 
-
 ## Done (2026-10-18): multi-select lines up, nudges, shows the whole selection to others (D-124)
 - Panel `line up` (align 6 ways, space ↔ ↕), arrows nudge 0.25 / shift 1 (a run is one undo step), presence `more`.
   RTDB rules deployed. Verified: rules tests 247, `npm run build`, headless Chrome on the emulators (positions after each
@@ -568,7 +567,6 @@ Append a `## Done (<topic>, <date>)` section here when work finishes; state.md k
   `Threads.tsx` (pins + panel), footer list, right-click `comment`. Rules for labels' new fields and `threads/messages`.
 - Verified headless on fresh emulators (port 5181): screenshots of each; rules tests 326/326 against the running
   emulators; `npm run build`. Old firestore/database emulator processes from 2026-10-18 (no parent) were stopped.
-
 
 ## Done (2026-10-20, D-164: competitor features as names, parts fold, motion)
 - Mocks on a local page first (scratchpad, port 5188): squares / spines / strip / names beside the competitor card;
@@ -728,7 +726,6 @@ merged to main and pushed by 2026-10-27; the 1.0 items (board ideas, the assista
 - Dev only: drei `<Html>` logs "synchronously unmount a root" when the board unmounts with one shown. Harmless.
 - The bundle is about 1.6 MB (three + drei + firebase). Code-split views later.
 
-
 ## Done (2026-10-27): memory bank and docs cleanup
 - state.md cut to a snapshot (stale "not committed" items, 1.0 notes and dev hooks out); decisions.md regrouped by the
   canvas's topics, similar lines merged (consistency sessions, comments, cursors, focus, finder, priorities), contradictions
@@ -820,7 +817,6 @@ merged to main and pushed by 2026-10-27; the 1.0 items (board ideas, the assista
   timelines) and lost `shows ▾` (the linked kanban, else every kanban); a plane, kanban or timeline in focus and a pane
   beside it on black; dock dropdowns plain text (`Menu` `plain`). Headless dark/light checks, rules tests 430/0, the
   production build loads. Rules change **not deployed**.
-
 
 ## Done (2026-10-29): one card on many planes, the leftovers (D-290)
 - ⇧⌘V and the right-click's `the same card here` bring the cards copied as the same cards (laid out as where copied);
@@ -1509,7 +1505,6 @@ checks, and headless gallery shots against an old worktree (a real node_modules 
 a second old shot as noise; own ports, other sessions hold 5179, 5194, 5197). Also fixed: the wizards' gallery step
 states (they pressed `2`, the tabs read `02`).
 
-
 ## Done (2026-11-04): light theme's colours stronger, cards with their own (D-368)
 Accents, links and diffs at the strongest colour each hue allows without reading worse on white; `--type-*` own values in
 light; card tint 16 %; `--panel-tint` on a side panel's head and title, `CardRow` and `PanelRow`. Dark theme's look unchanged. Checked in
@@ -1636,7 +1631,6 @@ Offered, not asked for: a deck's column width, the document reader's window.
 - Checked: tsc, vitest 1175, check:tokens/kit/gallery/lessons/repeats/memory, check:gallery:live (threads), build; headless shots of the gallery in dark and light and of the lesson's scene. Not committed (the user to say).
 - After the push: one writer's messages in a row as one run; `thread` leaves the head's row while `all threads` is on it; the scope says `everywhere` / `this canvas` (`whole workspace` was cut beside `mark all read`, seen only with two canvases); an edited message's field as wide as a bubble. Seen in the real app on the emulators (a workspace seeded through the Firestore emulator's REST with `Authorization: Bearer owner`, the test users' real ids read from the auth emulator; Alice with Bob in it, a 26-message thread, a second canvas, a deleted card's thread), dark and light.
 
-
 ## Done (Settings laid out anew, D-404, 2026-11-17)
 - Read every page of the modal in the gallery headless and listed the faults (the close over scrolling rows, controls beside a 260 px column, long hints, mixed buttons, a cut model name, heavy boxes). A port preview on the real kit in a scratch worktree (`settings.html`, port 5179: menu side / tabs / one sheet, groups line / box / numbered, control right / under); every option clicked headless. The user picked side menu, numbered, right.
 - Built: Settings.tsx and its CSS (a fixed head, `Section` with `n`, `count`, `Row` with `wide`), PeopleSettings, AgentSettings, the general and export pages in WorkspaceLayout; `Avatar` `lg`, `Select` `wide`; the gallery's examples.
@@ -1671,7 +1665,6 @@ Offered, not asked for: a deck's column width, the document reader's window.
 - A review of the kit, the site and this app found `npm run dev` empty since D-440 (StrictMode's second mount on a lost context); the kit v0.5.1 fixes it and the rest of what the review found; `src/three` → `src/backdrop`; stale three.js notes gone.
 - Checked: the dev server and the build in headless Chrome, tsc, vitest 1281, check:kit/repeats/gallery, the build; the kit's 32 checks on GPU and SwiftShader.
 
-
 ## Done (the kit at v0.5.2 after a second review, D-443, 2026-11-29)
 - The field no longer goes blank after an hour or two; a stopped canvas out of the page lets go of its GPU context; the gallery's backdrop area on `src/backdrop/`; three specs' stale dev hooks; the apple-touch icon sharp.
 - Checked: the dev server with twenty curtains, tsc, vitest 1281, check:kit/repeats/gallery, the build; the kit's 47 checks on GPU and SwiftShader.
@@ -1704,7 +1697,6 @@ Offered, not asked for: a deck's column width, the document reader's window.
 - Checked: rules 804/0, unit 1281, end to end on the emulators 106/106, the app headless (agent 9/9, lab 7/7, backoffice 18/18), eval:quick 59/59; CI green.
 - Deployed 2026-11-26: Firestore and RTDB rules, two indexes, all functions (the user's go). The deploy's `WEB_API_KEY` (public, the app's web key from the repo's GitHub variable) is in `functions/.env.north-star-db`, gitignored.
 
-
 ## Done (carve live, loading as one set, CI without a GPU, D-465–D-468, 2026-12-10)
 - **Carve live (D-465):** pushed 1afa724 with the kit at v0.17.0/v0.18.0 (0db2daa); deployed. CI's `loads` job failed on it: the runner has no GPU, Chrome draws WebGL in SwiftShader, carve's first compile held the page for minutes.
 - **Kit v0.18.1 (D-467):** a backdrop on a software WebGL starts at half the canvas px and stays (carve 65 → 205 frames in its first 6 s in software; ascii 278). The kit's checks say "a graphics card" for their contexts so the giving-way checks start full on CI's SwiftShader; 303/0, also under `SWIFTSHADER=1`. The tag moved once (the first v0.18.1 commit failed the kit's CI, no release made from it).
@@ -1727,7 +1719,6 @@ Offered, not asked for: a deck's column width, the document reader's window.
 - A6 1709409 (firebase.ts' comment), A4 383e2ba5 (dev sandbox to src/state/, reach baseline empty), A5 e09756af
   (robots.txt), A7 9cfc4b86 (dev-only code out of the build), A1 3cb54985 (prefs.ts and the first-paint script), A3
   491b7381 (boot.ts), A2 dd1aa8c2 (KEY in local.ts, old keys moved at boot). Checks as in D-470's entry. Not pushed.
-
 
 ## Done (2026-12-11): situations, steps 2, 3 and part of 4 (D-472)
 - Step 2, a4d5e3ed: `npm run situations:inventory` reads paths, parts, collections, functions, fetches, undo labels, places that say a failure, a wait or an empty, and the generated route × person × setting × device; 329 things; `--check` in CI, baseline only shrinks.
@@ -1778,7 +1769,6 @@ Offered, not asked for: a deck's column width, the document reader's window.
   `address not confirmed` under the name; the workspaces page skips the invites query for an unconfirmed address and
   says so under "needs you" with `confirm it →` (Settings → account). A situation and two gallery states; the runner
   scrolls a thing under the fold into the window before pressing.
-
 
 ## Done (the refactor's letter D, first part, 2026-12-15; not committed)
 Each of D1–D17 read again against today's code after D-480's new workspaces page (docs/system-map/REFACTOR-PLAN.md).
@@ -1836,7 +1826,6 @@ with the functions and the task queue (scratchpad g1.cjs). Not deployed.
   repeats, build + check:bundle (a workspace 920.4 of 920.5), situations:inventory; gallery shots headless.
 - Needs: the functions deployed (`glanceOnThread` new, `refreshGlance` changed), then the rules (folders in the log).
 
-
 ## Done (2026-12-15): the keyboard never falls on nothing when a window closes with its page
 - CI's situations job failed now and then on `settings: deleting the account signs in again by Google` with "Tab
   reaches nothing" (runs 49612922493, 49661188175). Deleting the account brings the landing; Settings' window leaves
@@ -1849,3 +1838,21 @@ with the functions and the task queue (scratchpad g1.cjs). Not deployed.
 - The situation first failed (the keyboard on `body` once the window had gone), then passed. Verified:
   check:situations 39/39, check:flows 42, unit (evalRunner's long gate timed out at 30 s, unrelated), tsc, build,
   check:bundle (a workspace 920.7 of 920.7: the code trimmed to fit), check:kit, tokens, gallery.
+
+## Done (2026-12-16): the finder, the guide and the lessons made anew (D-495)
+- Tried first in a demo worktree (`~/Documents/ns-finder`, branch `finder-looks`, never merged); the user's picks there:
+  the search and its preview in the window (not on the page), a guide as a book, lessons as one quiet paper chip.
+- Finder: `FindModal` (a part, `findWindow`, fetched on ⌘F, ahead on the compass's hover): a paper head with the field
+  and `case words regex`, what to look through as tabs with counts (canvas, tasks, docs, talk, notes), the list grouped
+  by piece, the preview filling the right side with the words over it and the go at its foot; Talk's messages and the
+  lessons found too (`elsewhere.tsx`); the old fold of a plane's places gone (`useGoTo.open`, `shownPlaces`).
+- Lessons: nothing opens by itself; `Waiting` (top right) and `Resting` (beside what you rest on) are one `LessonChip`
+  with the lesson's demo looping in it; `watch` plays it in the player docked top right (`Pages`, a part
+  `lessonPlayer`, asked for as a chip shows). `?` is a book (`Guide`, a part `guideBook`) on Settings' page CSS.
+- New kit bits: `Paper` (paper ground and ink), Label `face="control"`; no mono in any of it.
+- Situations: finder.situation.ts and lessons.situation.ts (each part slow and failing, the finder finding nothing);
+  a part that can't come says so at the foot. escape-chain's flow waits for the finder's code.
+- Verified: tsc, unit 1400, check:kit (baseline lowered), tokens, gallery 157, lessons, repeats (full), build +
+  check:bundle (right after 669.1 of 671.5, a workspace 916.3 of 920; two new parts taken in), scenes, flows,
+  situations and the inventory (in the worktree only the fonts 403, its node_modules a link).
+

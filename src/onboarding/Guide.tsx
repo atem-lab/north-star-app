@@ -1,62 +1,35 @@
-// The `?` guide (D-315, onboarding.md §4.6): every note again, in the middle like the finder (its twin: the prompt's
-// parts and frame, D-222, D-350; the scrim). A `>` line narrows; `# start` replays the welcome and what's new; `# areas`,
-// each with `n / N seen`, `NEW` while one of its notes is armed, folding with `[▸ N inside]` (→ or ↵ opens, ← folds),
-// each note `› ✓ title · its first line` (✓ seen, • not yet), ↵ plays it (`onPlay`, the coach's queue.play); `# keys`
-// folds the same way; `tips on | off` on the `>` line (⇥ switches it). At most the screen less 48 px top and bottom, the
-// list scrolling inside. Focus is in its field while it's open (the coach gives it back on close); esc or a press on
-// the scrim closes it.
-//
-// The finder's twin, a list (D-316).
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { create } from 'zustand'
-import { guideModel, guideRows, keyLesson, showDot, parentOf, step, type AreaInfo, type GuideModel, type Note, type Row, type StartRow } from './guideModel'
+// The `?` guide (D-315, onboarding.md §4.6): every note again, as a book. A Window with its paper head down the left
+// side (D-491): the find field and the pages under the title (start here, each area, every shortcut); the page beside
+// it in the body. A note is a card (its state, its title, its first line, its area and pages); a press plays it in the
+// player at the top right (`onPlay`). Start here replays the welcome and what's new and lists what isn't seen yet;
+// `tips as I go` switches the lessons' chips off. Typing finds notes and keys. Escape or `×` closes it; the coach gives
+// the focus back. A part (guide.parts.ts): fetched the first time `?` is pressed; its state is guideState.ts.
+import { useMemo, useState } from 'react'
+import { AREA_NAME, guideModel, type GuideModel, type Note } from './guideModel'
 import type { KeyRow } from './keys'
 import type { Role } from './lessons'
 import { useProgress } from './progress'
 import styles from './Guide.module.css'
-import { PromptField } from '../ui/primitives/PromptField'
-import { FindIcon, TargetIcon } from '../ui/primitives/hudIcons'
-import { Tabs } from '../ui/primitives/Tabs'
 import { Label } from '../ui/primitives/Label'
-import { PromptOverlay } from '../ui/patterns/PromptOverlay'
-import { Empty } from '../ui/primitives/Empty'
-import { PromptList } from '../ui/patterns/PromptList'
-import type { PromptEntry, PromptItem } from '../ui/foundation/promptModel'
+import { Checkbox } from '../ui/primitives/Checkbox'
+import { Field } from '../ui/primitives/Field'
+import { Window } from '../ui/patterns/Window'
+import { SideList } from '../ui/patterns/SideList'
+import { PieceCard } from '../ui/patterns/PieceCard'
 
 type Props = {
   onClose: () => void
   onPlay: (lessonId: string) => void
   // This person's role here, to list only their notes (none: every note; the workspaces page).
   role?: Role | null
-  // A lesson showing beside something right now (onboarding.md §3.1.9): listed first, ↵ goes to it (`onReach`).
-  now?: { title: string } | null
-  onReach?: () => void
-  // Opened again from a played note's `‹ guide`: where it was (the area open, the row picked).
-  resume?: boolean
 }
 
-// Where the guide was when a note was played from it, for `‹ guide` (this tab, this session).
-let lastList: { open: string | null; selKey: string | null } | null = null
-
-// `whats-new` and `welcome` are what `# start` plays: the coach knows both (welcome is a lesson; what's new its own).
+// `whats-new` and `welcome` are what start here plays: the coach knows both (welcome is a lesson; what's new its own).
 const WHATS_NEW = 'whats-new'
 
 // Keys pressed anywhere in the guide stay in it (the canvas's and the app's own never hear them), except `?`, which the
 // coach hears to close it.
 const keepKeys = (e: React.KeyboardEvent) => void (e.key !== '?' && e.stopPropagation())
-
-// This person's role in the open workspace, as the coach knows it (null: none known, every note counts).
-export const useGuideRole = create<{ role: Role | null }>(() => ({ role: null }))
-// Whether the guide is open, set by the coach: the side nav's `?` turns cyan while it is, as every HUD tool does (D-343).
-export const useGuideShown = create<{ open: boolean }>(() => ({ open: false }))
-
-// The magenta dot on the side nav's `?` (O6): something armed is still unseen, and `?` lists it here (as `NEW`).
-export function useGuideDot(): boolean {
-  const seen = useProgress((s) => s.seen)
-  const armed = useProgress((s) => s.armed)
-  const role = useGuideRole((s) => s.role)
-  return useMemo(() => showDot({ seen, armed }, role), [seen, armed, role])
-}
 
 function useModel(role: Role | null): GuideModel {
   const seen = useProgress((s) => s.seen)
@@ -65,259 +38,140 @@ function useModel(role: Role | null): GuideModel {
   return useMemo(() => guideModel({ seen, armed, welcome }, role), [seen, armed, welcome, role])
 }
 
-export function Guide({ onClose, onPlay, role = null, now = null, onReach, resume = false }: Props) {
+type Page = 'start' | 'keys' | 'found' | string
+
+const pagesWord = (n: number) => `${n} ${n === 1 ? 'page' : 'pages'}`
+const unticked = (line: string) => line.replace(/`/g, '')
+
+export function Guide({ onClose, onPlay, role = null }: Props) {
   const model = useModel(role)
-  const reach = now && onReach ? { title: now.title, go: onReach } : null
-  return <ListGuide model={model} onClose={onClose} onPlay={onPlay} reach={reach} resume={resume} />
-}
-
-const TIPS = [
-  { value: 'on' as const, label: 'on' },
-  { value: 'off' as const, label: 'off' },
-]
-
-// The `>` line: the field and the tips switch.
-function Line({ field, query, setQuery, onKeyDown }: { field: React.RefObject<HTMLInputElement | null>; query: string; setQuery: (q: string) => void; onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void }) {
-  const tipsOff = useProgress((s) => s.tipsOff)
-  const setTipsOff = useProgress((s) => s.setTipsOff)
-  const set = (off: boolean) => {
-    setTipsOff(off)
-    field.current?.focus()
-  }
-  // The kit's prompt line (D-326): Enter, the arrows, Tab and Escape are the guide's own (onKeyDown), so its submit
-  // does nothing of its own.
-  return (
-    <PromptField
-      ref={field as React.Ref<HTMLInputElement | HTMLTextAreaElement | null>}
-      sign={<FindIcon />}
-      className={styles.line}
-      value={query}
-      onChange={setQuery}
-      onSubmit={() => {}}
-      label="Find a note or a key"
-      placeholder="find a note or a key…"
-      onKeyDown={onKeyDown as (e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => void}
-    >
-      <Label>tips</Label>
-      <span className={styles.tips} onMouseDown={(e) => e.preventDefault()}>
-        <Tabs look="segments" label="Tips (⇥ switches)" options={TIPS} value={tipsOff ? 'off' : 'on'} onChange={(v) => set(v === 'off')} />
-      </span>
-    </PromptField>
-  )
-}
-
-// Focus in the field on open; the rest of the keys the guide's own.
-function useField() {
-  const field = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    const raf = requestAnimationFrame(() => field.current?.focus())
-    return () => cancelAnimationFrame(raf)
-  }, [])
-  return field
-}
-
-const toggleTips = () => {
-  const s = useProgress.getState()
-  s.setTipsOff(!s.tipsOff)
-}
-
-// ↓ below the fold: how many areas (and whether the keys) are still under the list's bottom.
-function useBelow(body: React.RefObject<HTMLElement | null>, rows: Row[]) {
-  const [below, setBelow] = useState<{ areas: string[]; keys: boolean } | null>(null)
-  useLayoutEffect(() => {
-    const el = body.current?.firstElementChild as HTMLElement | null | undefined
-    if (!el) return
-    const folds = rows.flatMap((r) => (r.kind === 'area' ? [{ key: r.key, name: r.area.name }] : r.kind === 'keys' ? [{ key: r.key, name: 'keys' }] : []))
-    const measure = () => {
-      const bottom = el.scrollTop + el.clientHeight
-      if (el.scrollHeight - bottom < 4) return setBelow(null)
-      const under = folds.filter((f) => (el.querySelector<HTMLElement>(`[data-key="${CSS.escape(f.key)}"]`)?.offsetTop ?? 0) >= bottom - 4)
-      setBelow({ areas: under.filter((f) => f.name !== 'keys').map((f) => f.name), keys: under.some((f) => f.name === 'keys') })
-    }
-    measure()
-    el.addEventListener('scroll', measure, { passive: true })
-    const ro = new ResizeObserver(measure)
-    ro.observe(el)
-    return () => {
-      el.removeEventListener('scroll', measure)
-      ro.disconnect()
-    }
-  }, [body, rows])
-  return below
-}
-
-function belowLine(b: { areas: string[]; keys: boolean }) {
-  const n = b.areas.length
-  const parts = [n ? `${n} more ${n === 1 ? 'area' : 'areas'}` : '', b.keys ? '# keys' : ''].filter(Boolean)
-  return `↓ the list scrolls${parts.length ? `: ${parts.join(' and ')} below` : ''}`
-}
-
-// ── The list ───────────────────────────────────────────────────────────────────────────────────────────
-function ListGuide({ model, onClose, onPlay, reach, resume }: { model: GuideModel; onClose: () => void; onPlay: (id: string) => void; reach: Reach; resume: boolean }) {
-  const field = useField()
+  const [page, setPage] = useState<Page>('start')
   const [query, setQuery] = useState('')
-  const [open, setOpen] = useState<string | null>(() => (resume ? (lastList?.open ?? null) : null))
-  const rows = useMemo(() => guideRows(model, open, query), [model, open, query])
-  const [selKey, setSelKey] = useState<string | null>(() => (resume ? (lastList?.selKey ?? null) : null))
-  // On the `# showing now` row (first, while a lesson shows and nothing is typed).
-  const [onNow, setOnNow] = useState(!!reach && !resume)
-  const nowShown = !!reach && !query.trim()
-  useEffect(() => {
-    lastList = { open, selKey }
-  }, [open, selKey])
-  // What's picked: kept by key while the rows change; typed, the first note (else the first row).
-  const at = useMemo(() => {
-    const i = selKey ? rows.findIndex((r) => r.key === selKey) : -1
-    if (i >= 0) return i
-    if (query.trim()) {
-      const n = rows.findIndex((r) => r.kind === 'note' || r.kind === 'key')
-      if (n >= 0) return n
-    }
-    return step(rows, -1, 1)
-  }, [rows, selKey, query])
-  const nowPicked = nowShown && onNow
-  const picked = nowPicked ? null : (rows[at] ?? null)
-  const body = useRef<HTMLDivElement>(null)
-  const below = useBelow(body, rows)
-
-  const toggle = (key: string) => setOpen((o) => (o === key ? null : key))
-  const foldKey = (r: Row) => (r.kind === 'area' ? r.area.area : r.kind === 'keys' ? 'keys' : null)
-  const act = (r: Row | null) => {
-    if (!r) return
-    if (r.kind === 'area' || r.kind === 'keys') {
-      if (!query.trim()) toggle(foldKey(r)!)
-      setSelKey(r.key)
-    } else if (r.kind === 'note') onPlay(r.note.id)
-    else if (r.kind === 'start' && !r.start.off) onPlay(r.start.id === 'welcome' ? 'welcome' : WHATS_NEW)
-    else if (r.kind === 'key') {
-      const l = keyLesson(model, r.row)
-      if (l) onPlay(l)
-    }
-  }
-
-  // The rows as the prompt's entries (D-350): what's showing now first, then the guide's own rows.
-  const entries = useMemo<PromptEntry[]>(
-    () => [
-      ...(nowShown ? [{ key: '#now', heading: 'showing now' }, { key: NOW, label: reach!.title, icon: <TargetIcon />, onSelect: NOOP }] : []),
-      ...rows.map((r) => entryOf(r, () => (toggle(foldKey(r)!), setSelKey(r.key), field.current?.focus()))),
-    ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [rows, nowShown, reach?.title],
+  const q = query.trim().toLowerCase()
+  const shown: Page = q ? 'found' : page
+  const unseen = model.total - model.seen
+  const area = model.areas.find((a) => a.area === shown)
+  const notSeen = model.areas.flatMap((a) => a.notes.filter((n) => !n.seen))
+  const nav = (
+    <>
+      <div className={styles.search}>
+        <Field look="well" value={query} onChange={setQuery} placeholder="find a note or a key" label="Find a note or a key" />
+      </div>
+      <SideList<Page>
+        label="Guide"
+        on="paper"
+        current={shown}
+        onPick={(id) => {
+          setQuery('')
+          setPage(id)
+        }}
+        groups={[
+          { name: 'start', items: [{ id: 'start', label: 'start here', note: unseen ? `${unseen} not seen yet` : undefined }] },
+          { name: 'areas', items: model.areas.map((a) => ({ id: a.area, label: a.name, note: a.isNew ? 'new' : a.seen < a.notes.length ? `${a.notes.length - a.seen} not seen` : undefined })) },
+          { name: 'keys', items: [{ id: 'keys', label: 'every shortcut', note: `${model.keys.length} keys` }] },
+        ]}
+      />
+    </>
   )
-  // A click is ↵ (a fold opens or shuts).
-  const onRow = (i: PromptItem) => {
-    if (i.key === NOW) return reach?.go()
-    const r = rows.find((x) => x.key === i.key)
-    setOnNow(false)
-    setSelKey(i.key)
-    field.current?.focus()
-    act(r ?? null)
-  }
-
-  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    // The canvas's own keys (0, t, c, Delete) never hear these.
-    e.stopPropagation()
-    const typed = !!query.trim()
-    if (e.key === 'Escape') return (e.preventDefault(), onClose())
-    if (nowPicked) {
-      if (e.key === 'Enter') return (e.preventDefault(), reach!.go())
-      if (e.key === 'ArrowDown') return (e.preventDefault(), setOnNow(false))
-      if (e.key === 'ArrowUp') return e.preventDefault()
-    }
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault()
-      const j = step(rows, at, e.key === 'ArrowDown' ? 1 : -1)
-      // Up from the first row: back to what's showing now.
-      if (e.key === 'ArrowUp' && nowShown && (j < 0 || j === at)) return setOnNow(true)
-      if (j >= 0) setSelKey(rows[j].key)
-      return
-    }
-    if (e.key === 'Enter') return (e.preventDefault(), act(picked))
-    if (e.key === 'Tab') return (e.preventDefault(), toggleTips())
-    if (!picked || typed) return
-    // → / ← open and fold (the caret stays put in the field only when nothing is typed: typed, they move it).
-    if (e.key === 'ArrowRight' && (picked.kind === 'area' || picked.kind === 'keys') && !picked.open) return (e.preventDefault(), setOpen(foldKey(picked)))
-    if (e.key === 'ArrowLeft') {
-      if ((picked.kind === 'area' || picked.kind === 'keys') && picked.open) return (e.preventDefault(), setOpen(null))
-      const p = parentOf(rows, at)
-      if (p >= 0 && p !== at) {
-        e.preventDefault()
-        setSelKey(rows[p].key)
-        setOpen(null)
-      }
-    }
-  }
-
   return (
-    // The finder's twin on the same PromptOverlay (D-359): the scrim (a press closes), focus on the field and back, the
-    // coach's mark; its keys are its own (keepKeys, the field's onKeyDown).
-    <PromptOverlay
-      label="Guide: every note again"
-      onClose={onClose}
-      field={field as React.RefObject<HTMLElement | null>}
-      layer="menu"
-      coach
-      entrance="cells"
-      className={styles.guide}
-      onKeyDown={keepKeys}
-    >
-      <Line field={field} query={query} setQuery={(q) => (setQuery(q), setSelKey(null))} onKeyDown={onKeyDown} />
-      <div ref={body} className={styles.body}>
-        {rows.length === 0 && !nowShown ? (
-          <Empty className={styles.none}>nothing matches</Empty>
-        ) : (
-          <PromptList
-            className={styles.list}
-            role="listbox"
-            label="Notes and keys"
-            entries={entries}
-            picked={nowPicked ? NOW : (rows[at]?.key ?? null)}
-            q={query.trim()}
-            onPick={onRow}
-            onPoint={NO_POINT}
-            idOf={(k) => `guide-${k}`}
-          />
+    <Window title="Guide" head="side" nav={nav} onClose={onClose} flush focus={false} className={styles.book} label="Guide: every note again" data-coach>
+      <div className={styles.page} key={shown} onKeyDown={keepKeys}>
+        {shown === 'start' && (
+          <>
+            <Head title="Start here" about={unseen ? `You've seen ${model.seen} of the ${model.total} notes. Each one offers itself where it belongs; play one again any time.` : 'Every note seen. Play one again any time.'} />
+            <div className={styles.cards} data-big>
+              {model.start.map((st) => (
+                <NoteCard key={st.id} title={st.title} line={st.line} fresh={st.isNew} seen={st.seen} foot={st.off ? 'nothing new yet' : 'play'} onPlay={() => !st.off && onPlay(st.id === 'welcome' ? 'welcome' : WHATS_NEW)} />
+              ))}
+            </div>
+            {notSeen.length > 0 && (
+              <>
+                <Label face="control" className={styles.group}>
+                  not seen yet
+                </Label>
+                <Notes notes={notSeen.slice(0, 6)} onPlay={onPlay} where />
+              </>
+            )}
+            <TipsBox />
+          </>
+        )}
+        {area && (
+          <>
+            <Head title={area.name.charAt(0).toUpperCase() + area.name.slice(1)} about={`${area.notes.length} ${area.notes.length === 1 ? 'note' : 'notes'}${area.seen < area.notes.length ? `, ${area.notes.length - area.seen} not seen yet` : ', all seen'}.`} />
+            <Notes notes={area.notes} onPlay={onPlay} />
+          </>
+        )}
+        {shown === 'keys' && (
+          <>
+            <Head title="Every shortcut" about="As this computer writes them." />
+            <Keys rows={model.keys} />
+          </>
+        )}
+        {shown === 'found' && (
+          <>
+            <Head title={`“${query.trim()}”`} about="Notes and keys with it." />
+            <Notes notes={model.areas.flatMap((a) => a.notes).filter((n) => (n.title + ' ' + n.body).toLowerCase().includes(q))} onPlay={onPlay} />
+            <Keys rows={model.keys.filter((k) => (k.keys + ' ' + k.what).toLowerCase().includes(q))} />
+          </>
         )}
       </div>
-      {below && <div className={styles.more}>{belowLine(below)}</div>}
-    </PromptOverlay>
+    </Window>
   )
 }
 
-type Reach = { title: string; go: () => void } | null
+// Tips as I go: off, no lesson waits in the corner by itself; resting on a thing and `?` still offer every one.
+function TipsBox() {
+  const tipsOff = useProgress((s) => s.tipsOff)
+  const setTipsOff = useProgress((s) => s.setTipsOff)
+  return <Checkbox checked={!tipsOff} onChange={(on) => setTipsOff(!on)} label="tips as I go" />
+}
 
-const NOW = 'now'
-const NOOP = () => {}
-const NO_POINT = () => {}
-const seenMark = (seen: boolean) => ({ glyph: seen ? '✓' : '•', tone: seen ? 'var(--accent-cyan)' : undefined })
+function Head({ title, about }: { title: string; about: string }) {
+  return (
+    <header className={styles.head}>
+      <h3 className={styles.title}>{title}</h3>
+      <p className={styles.about}>{about}</p>
+    </header>
+  )
+}
 
-// A guide row as a prompt row: ✓ seen (cyan) or • not yet, the title, its first line dim, NEW; an area or the keys fold
-// (`▸ 9 inside`); a note or a key hangs under its area.
-function entryOf(r: Row, onFold: () => void): PromptEntry {
-  if (r.kind === 'head') return { key: r.key, heading: r.title, count: r.count }
-  if (r.kind === 'start') {
-    const s: StartRow = r.start
-    return { key: r.key, label: s.title, ...seenMark(s.seen), meta: s.line, badge: s.isNew ? 'NEW' : undefined, faint: s.off, onSelect: NOOP }
-  }
-  if (r.kind === 'area') {
-    const a: AreaInfo = r.area
-    return { key: r.key, label: a.name, meta: `${a.seen} / ${a.notes.length} seen`, badge: a.isNew ? 'NEW' : undefined, fold: { open: r.open, count: a.notes.length, onToggle: onFold }, onSelect: NOOP }
-  }
-  if (r.kind === 'keys') return { key: r.key, label: 'every shortcut', fold: { open: r.open, count: r.shown, noun: 'keys', onToggle: onFold }, onSelect: NOOP }
-  if (r.kind === 'note') {
-    const n: Note = r.note
-    return { key: r.key, label: n.title, ...seenMark(n.seen), meta: n.line.replace(/`/g, ''), badge: n.isNew ? 'NEW' : undefined, indent: true, onSelect: NOOP }
-  }
-  const k: KeyRow = r.row
-  return {
-    key: r.key,
-    label: (
-      <>
-        <kbd className={styles.kbd}>{k.keys}</kbd> {k.what}
-      </>
-    ),
-    meta: k.where,
-    indent: true,
-    onSelect: NOOP,
-  }
+// Notes as cards; `where` puts each one's area in its foot (Start here's list, from every area).
+function Notes({ notes, onPlay, where }: { notes: readonly Note[]; onPlay: (id: string) => void; where?: boolean }) {
+  return (
+    <div className={styles.cards}>
+      {notes.map((n) => (
+        <NoteCard key={n.id} title={n.title} line={unticked(n.line)} fresh={n.isNew} seen={where ? false : n.seen} foot={where ? `${AREA_NAME[n.area]} · ${pagesWord(n.pages)}` : pagesWord(n.pages)} onPlay={() => onPlay(n.id)} />
+      ))}
+    </div>
+  )
+}
+
+// A note as a card: the whole of it plays the note.
+function NoteCard({ title, line, fresh, seen, foot, onPlay }: { title: string; line: string; fresh: boolean; seen: boolean; foot: string; onPlay: () => void }) {
+  return (
+    <PieceCard as="button" bare onOpen={onPlay} className={styles.card} data-fresh={fresh || undefined}>
+      <span className={styles.state}>
+        <i className={styles.dot} data-on={!seen || undefined} aria-hidden />
+        <Label face="control">{fresh ? 'new' : seen ? 'seen' : 'not seen'}</Label>
+      </span>
+      <span className={styles.cardTitle}>{title}</span>
+      <span className={styles.line}>{line}</span>
+      <span className={styles.foot}>{foot}</span>
+    </PieceCard>
+  )
+}
+
+function Keys({ rows }: { rows: readonly KeyRow[] }) {
+  if (!rows.length) return null
+  return (
+    <dl className={styles.keys}>
+      {rows.map((k, i) => (
+        <span key={i} className={styles.keyRow}>
+          <kbd>{k.keys}</kbd>
+          <span>{k.what}</span>
+          <span className={styles.keyWhere}>{k.where ?? ''}</span>
+        </span>
+      ))}
+    </dl>
+  )
 }

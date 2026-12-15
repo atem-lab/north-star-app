@@ -113,7 +113,7 @@ feature comes back as a piece, and check them with the user then.
 - The name (D-486, @atem-lab/kit v0.18.5): ATEM's and the products' names come from the kit (`name.css`, `name.js`, `mark.js`), never written by hand: one cursor on the baseline, one size in every name; a product's name alone is `data-bare`, white with its colour only in the cursor `data-plain`, the favicon's still cursor `data-cursor="colour"`, sized by `--name-size`.
 - 3D ASCII, mostly black and white with vivid accents (D-004); the backdrop alone is in colour (D-386). WebGL only behind; readable or editable text is DOM, never
   under the ASCII effect (D-009, D-019).
-- Fonts (D-337): Inter (`--font-display`) is the page's default for reading and the UI; JetBrains Mono (`--font-mono`)
+- Fonts (D-337; D-495: no mono in new UI, and mono leaves the app later): Inter (`--font-display`) is the page's default for reading and the UI; JetBrains Mono (`--font-mono`)
   only on the system's bits (caps labels, numbers, `[verb]`, keys, the prompt's marks, cells, consoles, docks, tags,
   stickies), set on the bit, never on a container; self-hosted. `--text-xs` 12, `--text-sm` 14, caps tracked 0.05em.
   Text greys: dim, muted, fg ≥ 4.5:1 on the page and on a piece, both themes; faint only for quiet marks, never words or numbers read (D-366). The world's smallest text 8 px, `WORLD.smallText` (D-366).
@@ -239,10 +239,10 @@ feature comes back as a piece, and check them with the user then.
   transition. In focus: the focus dock, a tab on the bottom edge's middle, `[unfocus]
   esc` last; the breadcrumb ends with the plane's name; no `+`; the plane's own view (`planeCam`), fitted on arrival
   (D-186). The right of the screen stays free, except what's beside it (D-211) and the right panel.
-- Finder (D-196, D-200, D-201, D-236): ⌘F or the side nav's compass, a prompt in the middle. Empty, the places: planes
-  (their headings and sections folded under `[▸ N inside]`), the project title, H1/H2 headings, named sections, in
-  reading order; typed, matches grouped by space (`here`, Tab `everywhere`) with a live preview of where you'll land.
-  Enter or a double-click goes: it glides there, into a plane's focus first.
+- Finder (D-196, D-200, D-201, D-236, D-495): ⌘F or the side nav's compass, a window of one size: the field on a slim paper head,
+  what to look through (all, canvas, tasks, docs, talk, notes) and where (here, this canvas, everywhere); the list by
+  where things live, the preview filling the right side close on the match; Talk by what's loaded (names, last
+  messages), notes played from it. Nothing typed: lately, the places (a plane's own folded, D-200), the pages; Enter goes, gliding there, into a plane's focus first (D-201).
 - Right panel (D-219): every panel on the right is a terminal column flush with its space's right edge, 400 px to start (its left edge dragged 320–800, one width for all, kept in the browser, never over the foot's dock, D-378), full
   height, bare on the ground under the main screen (D-387), kind + `[×] esc`, an Inter title, `01 NAME ──` sections, a `[verb]` foot; cell by cell.
 
@@ -451,9 +451,10 @@ feature comes back as a piece, and check them with the user then.
   starts new), no nudges, `?` replays all and lists every key; seen-state per person in Firestore; demos are the real
   components on made-up data in a sealed iframe (`demo.html`), looping, paused/still under reduced motion. No faint
   hints on an empty canvas, plane or timeline (D-353); the app's words in a lesson cyan, their meaning on hover (`Tip`, glossary.ts, D-355).
-- Its look (D-316, D-349): every lesson the welcome's wizard window in the middle (no card beside an anchor), never
-  over a menu, the finder, a wizard, typing or Settings; the kind guide the glued column, `?` the finder's twin;
-  keys shown nowhere in the app (D-344), only in `?` and lessons, as this computer writes them (`Ctrl+F` off a Mac, D-355).
+- Its look (D-495, replacing D-349's window in the middle): nothing opens by itself; a due lesson is a small paper
+  chip at the top right (its demo looping), resting on something with a lesson shows the same chip beside it, `watch`
+  plays it docked at the top right; `?` is a book (Settings' side head); keys shown nowhere in the app (D-344), only
+  in `?` and lessons, as this computer writes them (`Ctrl+F` off a Mac, D-355). The demo frame and its first look (D-316).
 
 ## The shell (D-412, docs/specs/shell.md)
 - A place as the page is the whole window, as the canvas is and a piece in focus (D-457): only the breadcrumb on top, ending with its name; what it shows and its tools on that row at the right, `beside the canvas` last; Escape back beside the canvas first. It spreads from its column cell by cell with focus's ink (`ui/foundation/ink.ts`, 820 ms) and draws back into it (700 ms); the canvas hidden once covered. Where lines below say the page is in the main sheet with a head, or grows from its column, this holds.

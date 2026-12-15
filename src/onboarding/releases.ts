@@ -21,6 +21,17 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-16-find-learn',
+    date: '2026-12-16',
+    title: 'Find more, learn quietly',
+    items: [
+      // D-495: the finder's window, Talk and notes found too; lessons as a chip at the top right; `?` a book.
+      { title: 'A finder that finds more', tab: 'finder', line: 'Cards, tasks, documents, Talk and notes, grouped by where they live, with a big preview of each.', lessons: [], go: { label: 'open the finder', action: 'finder' } },
+      { title: 'Lessons wait for you', tab: 'lessons', line: 'A lesson no longer opens over your work: it waits at the top right, and resting on something shows its own.', lessons: [] },
+      { title: 'The guide is a book', tab: 'guide', line: 'Press ? for every note by area, what you haven’t seen yet, and every shortcut.', lessons: [], go: { label: 'open the guide', action: 'guide' } },
+    ],
+  },
+  {
     id: '2026-12-15-talk-away',
     date: '2026-12-15',
     title: 'Talk on the workspaces page',

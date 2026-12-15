@@ -18,3 +18,10 @@
 :where(.label[data-tone='default']) {
   color: var(--fg);
 }
+
+/* The buttons' face (Mona Sans, wide and heavy): a label where nothing is mono (a lesson, the guide, a paper card). */
+:where(.label[data-face='control']) {
+  font-family: var(--font-control);
+  font-weight: var(--weight-control);
+  font-stretch: var(--stretch-control);
+}

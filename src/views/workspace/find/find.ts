@@ -52,8 +52,6 @@ export const closeFinder = () => useFind.setState({ open: false })
 export const clearFound = () => useFind.setState({ target: null })
 export const setQuery = (query: string) => useFind.setState({ query })
 export const toggleOpt = (k: keyof FindOpts) => useFind.setState((s) => ({ opts: { ...s.opts, [k]: !s.opts[k] } }))
-// The next of the scopes there are (Tab), from the one shown.
-export const toggleScope = (scopes: FindScope[], shown: FindScope) => useFind.setState({ scope: scopes[(scopes.indexOf(shown) + 1) % scopes.length] })
 export const setScope = (scope: FindScope) => useFind.setState({ scope })
 export const findGo = (target: FindTarget) => useFind.setState((s) => ({ open: false, target, asked: s.asked + 1 }))
 

@@ -6,7 +6,7 @@
 // the places (go to, D-196). ↑ ↓ pick, Enter goes, Tab steps the scopes, alt C W X the switches, Escape closes.
 // Something on another canvas (D-302) goes there first: the canvas builds, then the view goes on as it would.
 import { PIECE_GLYPH } from '../canvas/glyphs'
-import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { canvasPath } from '../../../app/paths'
 import { canvasTextOn, piecesOn } from '../../../data/canvases'
@@ -18,43 +18,19 @@ import { CANVAS } from '../../../data/labels'
 import { useAuth } from '../../../data/auth'
 import { KIND_NAME, kindOfPiece } from '../../../data/pieces'
 import { useCanvasView } from '../canvas/viewStore'
-import { isReducedMotion } from '../../../state/motion'
 import { useWs, useWsNow, type WorkspaceCtx } from '../canvas/context'
-import { closeFinder, findGo, matcherOf, matchesIn, openFinder, setQuery, setScope, toggleOpt, toggleScope, useFind, useMatcher, type FindOpts, type FindScope } from './find'
+import { closeFinder, findGo, matcherOf, matchesIn, openFinder, setScope, useFind, useMatcher, type FindScope } from './find'
 import { aloneGroups, findGroups, folded, type Dest, type Group, type Row } from './findIndex'
 import { goToTask } from '../deck/Kanban'
-import { FindPreview } from './FindPreview'
-import { placesIn, shownPlaces, toggleOpen, useGoTo } from '../canvas/goTo'
+import { findWindow } from './find.parts'
+import { PartView } from '../../../ui/patterns/PartView'
+import { placesIn } from '../canvas/goTo'
 import { shownPieces } from '../canvas/shownBox'
 import { useFieldText, useTableUi } from '../table/Table'
 import { useDocUi } from '../documents/Documents'
-import { CARD_TONE } from '../../../ui/foundation/cardTone'
-import styles from './Finder.module.css'
-import { Button } from '../../../ui/primitives/Button'
-import { Hit } from '../../../ui/primitives/PromptRow'
-import { PromptList } from '../../../ui/patterns/PromptList'
-import { usePromptNav } from '../../../ui/foundation/usePromptNav'
-import type { PromptEntry, PromptItem } from '../../../ui/foundation/promptModel'
-import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
-import { Empty } from '../../../ui/primitives/Empty'
-import { PromptField } from '../../../ui/primitives/PromptField'
-import { FindIcon, TargetIcon } from '../../../ui/primitives/hudIcons'
-import { Tabs } from '../../../ui/primitives/Tabs'
-import { PromptOverlay } from '../../../ui/patterns/PromptOverlay'
-import { MinusIcon, PlusIcon } from '../../../ui/primitives/hudIcons'
-
-const SWITCHES: { k: keyof FindOpts; label: string; title: string; code: string }[] = [
-  { k: 'caseSensitive', label: 'Aa', title: 'match case', code: 'KeyC' },
-  { k: 'words', label: 'W', title: 'whole words', code: 'KeyW' },
-  { k: 'regex', label: '.*', title: 'regular expression', code: 'KeyX' },
-]
-
-// Its sizes: narrow while empty, wide with matches; the line; the list's most.
-const W = { empty: 600, full: 1040 }
-const LINE = 47
-const LIST_MAX = 0.3
-const GO_MAX = 0.6
-const EDGE = 16
+import { TargetIcon } from '../../../ui/primitives/hudIcons'
+import { NOT_FETCHED } from '../../../state/reload'
+import { useWork } from '../../../state/work'
 
 // A match on another canvas (D-302), waiting for that canvas to be shown.
 // Given up after a few seconds (that canvas never came: deleted on the way).
@@ -62,10 +38,27 @@ let waiting: Row | null = null
 let waitingSince = 0
 const WAIT_MS = 4000
 
+// The window's code on its way (find.parts.ts, D-495): the compass works meanwhile (FinderTool).
+export const useFinderComing = create<boolean>(() => false)
+
 export function Finder() {
   const open = useFind((s) => s.open)
   const { canvas } = useWs()
   const now = useWsNow()
+  // Opened before its window's code is here: fetched, the compass at work; if it can't come, the finder closes and
+  // the foot says why (D-453).
+  useEffect(() => {
+    if (!open || findWindow.now()) return
+    useFinderComing.setState(true, true)
+    findWindow
+      .load()
+      .catch(() => {
+        closeFinder()
+        const work = useWork.getState()
+        work.end(work.start('Opening the finder'), 'ill', 'The finder didn’t open', NOT_FETCHED)
+      })
+      .finally(() => useFinderComing.setState(false, true))
+  }, [open])
   // The canvas asked for is shown (and its pieces drawn): on to the match.
   useEffect(() => {
     const row = waiting
@@ -128,10 +121,7 @@ function Panel() {
   const field = useRef<HTMLInputElement | HTMLTextAreaElement>(null)
   const summoned = useFinderUi((s) => s.summoned)
   // With nothing typed it's go to (D-196): the places, a plane's own folded under it until opened (D-200).
-  const unfolded = useGoTo((s) => s.open)
   const going = !query && !looking
-  // The preview's zoom, kept for each space while the finder's open: the next match in the same one keeps it.
-  const [zooms, setZooms] = useState<Record<string, number>>({})
 
   useEffect(() => {
     field.current?.focus()
@@ -145,22 +135,20 @@ function Panel() {
     if (going) {
       const places = placesIn(here, shownPieces(piecesOn(ws.canvas, ws.pieces, ws.spots), ws.cards), ws.labels.filter((l) => l.pieceId !== CANVAS || canvasTextOn(ws.canvas)(l)), ws.workspace.name)
       if (!places.length) return []
-      const inside = (id: string) => places.filter((p) => p.inside && p.space === id).length
       return [
         {
           space: 'places',
           title: here === CANVAS ? 'go to · on the canvas' : 'go to · in the plane',
           glyph: TARGET,
           count: places.length,
-          rows: shownPlaces(places, unfolded).map((p): Row => {
-            const n = p.inside ? 0 : inside(p.id)
+          // Every place, a plane's own under it (D-495: the list is grouped by piece, nothing to unfold).
+          rows: places.map((p): Row => {
             return {
               id: `${p.space}:${p.id}`,
               glyph: p.glyph,
               text: p.label,
               hint: '',
               indent: p.inside,
-              fold: n ? { open: unfolded.includes(p.id), count: n, plane: p.id } : undefined,
               dest: { kind: 'place', place: p, target: { kind: 'space', space: p.space, k: 0 } },
             }
           }),
@@ -197,10 +185,9 @@ function Panel() {
     }
     const places: Group[] = named.length ? [{ space: 'places', title: 'places', glyph: TARGET, count: named.length, rows: named.map((n) => n.row) }] : []
     return [...places, ...aloneGroups(ws.documents, ws.pieces, bodies, re, user?.id), ...(scope === 'here' ? folded(all, here) : all)]
-  }, [going, unfolded, found, scope, here, ws.pieces, ws.spots, ws.places, ws.cards, ws.labels, ws.cells, ws.tasks, ws.documents, ws.workspace, ws.canvas, ws.canvases, bodies, user?.id, fieldText, size, held])
+  }, [going, found, scope, here, ws.pieces, ws.spots, ws.places, ws.cards, ws.labels, ws.cells, ws.tasks, ws.documents, ws.workspace, ws.canvas, ws.canvases, bodies, user?.id, fieldText, size, held])
 
-  // Only so many rows are drawn (typing more narrows them); each group still says how many it has.
-  const total = groups.reduce((s, g) => s + (g.space === 'places' ? 0 : g.count), 0)
+  // Only so many rows are drawn (typing more narrows them).
   const [shownGroups, more] = useMemo(() => {
     let left = ROWS_MAX
     const out = groups.map((g) => {
@@ -211,187 +198,45 @@ function Panel() {
     const all = groups.reduce((s, g) => s + g.rows.length, 0)
     return [out.filter((g) => g.rows.length), all - Math.min(all, ROWS_MAX)]
   }, [groups])
-  const rows = useMemo(() => shownGroups.flatMap((g) => g.rows), [shownGroups])
-  // The rows as the prompt's entries (D-350): each group a `# head` with its count, its rows under it; drawn again only
-  // when they change, their handlers through a ref.
-  const acts = useRef({ go: (_: Row) => {}, fold: (_: string) => {} })
-  const entries = useMemo<PromptEntry[]>(
-    () =>
-      shownGroups.flatMap((g): PromptEntry[] => [
-        { key: `#${g.space}`, heading: g.title, count: g.count },
-        ...g.rows.map(
-          (r): PromptItem => ({
-            key: r.id,
-            label: r.inside || !(found instanceof RegExp) ? r.text : <Hit text={r.text} ranges={matchesIn(r.text, found, 50)} tone="found" />,
-            glyph: r.glyph,
-            tone: r.tone ? CARD_TONE[r.tone as keyof typeof CARD_TONE] : undefined,
-            hint: r.hint || undefined,
-            indent: r.indent,
-            faint: r.inside,
-            fold: r.fold && { open: r.fold.open, count: r.fold.count, onToggle: () => acts.current.fold(r.fold!.plane) },
-            onSelect: () => acts.current.go(r),
-          }),
-        ),
-      ]),
-    [shownGroups, found],
+
+  const go = useCallback(
+    (row: Row) => {
+      // On another canvas (D-302): that canvas first, then on from there (Finder, above).
+      if (row.dest.canvas && row.dest.canvas !== ws.canvas) {
+        waiting = row
+        waitingSince = performance.now()
+        closeFinder()
+        return navigate(canvasPath(ws.wid, row.dest.canvas))
+      }
+      goRow(row, ws)
+    },
+    [ws, navigate],
   )
-  // The keys (usePromptNav): ↑ ↓ pick, Enter goes, → ← a plane's places, Escape closes; Tab and alt C W X are the
-  // finder's own (below).
-  const nav = usePromptNav(entries, { onPick: (i) => i.onSelect({ shift: false, alt: false }), onClose: closeFinder })
-  const picked = rows.find((r) => r.id === nav.picked) ?? null
-  const setPick = nav.setPicked
-  useEffect(() => setPick(null), [looking, scope, opts, setPick])
-  // The preview follows the pick once it rests (arrows held run through without drawing each one).
-  const [previewed, setPreviewed] = useState<Row | null>(picked)
-  useEffect(() => {
-    const t = setTimeout(() => setPreviewed(picked), previewed ? PREVIEW_MS : 0)
-    return () => clearTimeout(t)
-    // When the pick changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [picked?.id, groups])
-
-  const go = (row: Row | null) => {
-    if (!row) return
-    // On another canvas (D-302): that canvas first, then on from there (Finder, above).
-    if (row.dest.canvas && row.dest.canvas !== ws.canvas) {
-      waiting = row
-      waitingSince = performance.now()
-      closeFinder()
-      return navigate(canvasPath(ws.wid, row.dest.canvas))
-    }
-    goRow(row, ws)
-  }
-
-  // How big it is, and so where: the list as tall as its rows (to its most), the preview what's left, at the screen's
-  // shape. Set as numbers so the change glides; centred by its middle, so it stays in the middle as it grows.
-  const list = useRef<HTMLDivElement>(null)
-  const [listH, setListH] = useState(0)
-  useLayoutEffect(() => {
-    const el = list.current?.firstElementChild as HTMLElement | null | undefined
-    if (!el) return setListH(0)
-    const ro = new ResizeObserver(() => setListH(el.offsetHeight))
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [rows.length > 0, going])
-  const vw = typeof window === 'undefined' ? 1440 : window.innerWidth
-  const vh = typeof window === 'undefined' ? 900 : window.innerHeight
-  // Going to a place (nothing typed): narrow, its list only, no preview. Finding: wide, the list and the preview.
-  const full = !!query
-  const width = Math.min(full ? W.full : W.empty, vw - 2 * EDGE)
-  const shownList = rows.length ? Math.min(listH, Math.round(vh * (going ? GO_MAX : LIST_MAX))) : query || going ? 52 : 0
-  const previewH = !going && rows.length ? Math.max(160, Math.min(Math.round((width * size.h) / Math.max(1, size.w)), vh - 2 * EDGE - LINE - shownList - 2)) : 0
-  const height = LINE + shownList + (previewH ? previewH + 1 : 0)
-
-  // The preview's zoom for the previewed match's space.
-  const space = previewed ? spaceOf(previewed.dest) : ''
-  const zoom = zooms[space] ?? 1
-  const setZoom = useCallback((z: number) => setZooms((all) => ({ ...all, [space]: Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, z)) * 100) / 100 })), [space])
-
-  const keys = (e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    // The field passes its keys on (⌘F again reaches the window): Escape stays here.
-    if (e.key === 'Escape') e.stopPropagation()
-    if (e.key === 'Tab') {
-      e.preventDefault()
-      return scopes.length > 1 && toggleScope(scopes, scope)
-    }
-    const sw = e.altKey && SWITCHES.find((s) => s.code === e.code)
-    if (sw) {
-      e.preventDefault()
-      return toggleOpt(sw.k)
-    }
-    nav.onKeyDown(e)
-  }
-
-  acts.current = {
-    go,
-    fold: (plane: string) => (toggleOpen(plane), field.current?.focus()),
-  }
-  // Going to a place: a click goes, the pointer picks. Finding: a click shows it in the preview, a double-click goes
-  // (the pointer passing over shows nothing, so reaching for the preview doesn't run through them all).
-  const onRow = (i: PromptItem) => (going ? i.onSelect({ shift: false, alt: false }) : (setPick(i.key), field.current?.focus()))
-  const idOf = (key: string) => `find-${key}`
+  const where = useCallback((d: Dest) => whereOf(d, ws.documents, ws.canvases), [ws.documents, ws.canvases])
 
   return (
     <>
-      {/* The prompt over the page (PromptOverlay, D-359): its scrim closes it, focus on the field and back on close; the
-          keys (Escape, Tab steps the scopes) are the finder's own, its size and glide too. */}
-      <PromptOverlay
-        label="Find"
-        onClose={closeFinder}
-        field={field as RefObject<HTMLElement | null>}
-        portal={false}
-        className={styles.finder}
-        data-full={full || undefined}
-        data-reduced={isReducedMotion() || undefined}
-        style={{ width, height }}
-      >
-        {/* The `>` line (PromptField, D-326): Enter goes; the arrows, Tab and Escape are the finder's (`keys`); ⌘F again
-            reaches the window (passKeys). */}
-        <PromptField
-          ref={field}
-          sign={<FindIcon />}
-          className={styles.line}
-          style={{ height: LINE }}
-          value={query}
-          onChange={setQuery}
-          onSubmit={() => {}}
-          onKeyDown={keys}
-          passKeys
-          invalid={re === 'bad'}
-          label="Find"
-          placeholder="find a place or a word…"
-          controls="find-matches"
-          active={nav.picked ? idOf(nav.picked) : undefined}
-        >
-          {scopes.length > 1 && (
-            <span className={styles.scope}>
-              <Tabs look="segments" label="Where" options={scopes.map((s) => ({ value: s, label: SCOPE_NAME[s] }))} value={scope} onChange={(s) => (setScope(s), field.current?.focus())} />
-            </span>
-          )}
-          <span className={styles.switches}>
-            {SWITCHES.map((s) => (
-              <Button key={s.k} pressed={opts[s.k]} title={s.title} onClick={() => (toggleOpt(s.k), field.current?.focus())}>
-                {s.label}
-              </Button>
-            ))}
-          </span>
-        </PromptField>
-
-        <div ref={list} className={styles.list} style={{ height: shownList }} data-scrolls>
-          {rows.length ? (
-            <>
-              <PromptList
-                id="find-matches"
-                className={styles.matches}
-                role="listbox"
-                label="Matches"
-                entries={entries}
-                picked={nav.picked}
-                q=""
-                onPick={onRow}
-                onPoint={going ? setPick : NO_POINT}
-                onConfirm={going ? undefined : (i) => i.onSelect({ shift: false, alt: false })}
-                idOf={idOf}
-              />
-              {more > 0 && <Empty className={styles.more}>{`${rows.length} of ${total} shown: type more to narrow`}</Empty>}
-            </>
-          ) : searching ? (
-            <Empty className={styles.none}>searching…</Empty>
-          ) : going ? (
-            <Empty className={styles.none}>{here === CANVAS ? 'nothing to go to yet' : 'nothing to go to here yet'}</Empty>
-          ) : query ? (
-            <Empty className={styles.none}>{re === 'bad' ? 'not a regular expression' : scope === 'here' ? 'nothing matches here' : 'nothing matches'}</Empty>
-          ) : null}
-        </div>
-
-        {previewH > 0 && (
-          <div className={styles.preview} style={{ height: previewH }}>
-            <PreviewHead dest={previewed?.dest ?? null} zoom={zoom} onZoom={setZoom} drawing={previewed?.id !== picked?.id} />
-            <FindPreview dest={previewed?.dest ?? null} re={found instanceof RegExp ? found : null} w={width - 2 - 24} h={previewH - 24 - 12} zoom={zoom} onZoom={setZoom} />
-          </div>
+      <PartView of={findWindow}>
+        {({ FindModal }) => (
+      <FindModal
+        groups={shownGroups}
+        going={going}
+        searching={searching}
+        more={more}
+        found={found instanceof RegExp ? found : null}
+        bad={re === 'bad'}
+        query={query}
+        opts={opts}
+        here={here}
+        scopes={scopes}
+        scope={scope}
+        onScope={setScope}
+        field={field}
+        go={go}
+        whereOf={where}
+      />
         )}
-
-      </PromptOverlay>
+      </PartView>
       {looking && <FindBodies />}
     </>
   )
@@ -421,54 +266,19 @@ function goRow(row: Row, ws: WorkspaceCtx) {
   findGo({ ...d.target, focus: d.list.id })
 }
 
-const ZOOM = { min: 1, max: 6, step: 1.5 }
-// How long typing pauses before it's looked for; how long a pick rests before the preview draws it; rows drawn at most.
+// How long typing pauses before it's looked for; rows drawn at most.
 const SETTLE_MS = 160
-const PREVIEW_MS = 90
 const ROWS_MAX = 150
-const NO_POINT = () => {}
 // A place to go to (D-482: drawn, not a font's `⌖`).
 const TARGET = <TargetIcon />
-const spaceOf = (d: Dest) => `${d.canvas ?? ''}${d.kind === 'place' ? d.place.space : d.kind === 'alone' ? `doc:${d.doc.id}` : d.target.space}`
-const SCOPE_NAME: Record<FindScope, string> = { here: 'here', canvas: 'this canvas', everywhere: 'everywhere' }
 
-// Over the preview: where it goes, and its zoom (`[−] 100% [+]`; a click on the number puts it back).
-function PreviewHead({ dest, zoom, onZoom, drawing }: { dest: Dest | null; zoom: number; onZoom: (z: number) => void; drawing: boolean }) {
-  const { documents, canvases } = useWs()
-  if (!dest) return <div className={styles.previewHead} />
-  const where =
-    dest.kind === 'place'
-      ? dest.place.space === CANVAS
-        ? dest.canvas
-          ? `on ${canvases.find((c) => c.id === dest.canvas)?.name ?? 'another canvas'}`
-          : 'on the canvas'
-        : 'in its plane'
-      : dest.kind === 'alone'
-        ? `${dest.doc.title} · in no list`
-      : dest.kind === 'reader'
-        ? `${dest.doc.title} · beside ${dest.list.name || 'the documents'}`
-        : dest.kind === 'doc'
-          ? (documents.find((d) => d.id === dest.piece.docId)?.title ?? 'document')
-          : `${dest.piece.name || KIND_NAME[kindOfPiece(dest.piece)]} · ${KIND_NAME[kindOfPiece(dest.piece)]}`
-  return (
-    <div className={styles.previewHead}>
-      <span>
-        preview{drawing && <span className={styles.drawing}> · drawing…</span>}
-      </span>
-      <span className={styles.previewWhere}>{where}</span>
-      <ButtonGroup className={styles.zoom} label="Preview zoom">
-        <Button icon disabled={zoom <= ZOOM.min} title="zoom out (wheel)" aria-label="Zoom out" onClick={() => onZoom(zoom / ZOOM.step)}>
-          <MinusIcon />
-        </Button>
-        <Button icon title="back to 100 %" onClick={() => onZoom(1)}>
-          {Math.round(zoom * 100)}%
-        </Button>
-        <Button icon disabled={zoom >= ZOOM.max} title="zoom in (wheel)" aria-label="Zoom in" onClick={() => onZoom(zoom * ZOOM.step)}>
-          <PlusIcon />
-        </Button>
-      </ButtonGroup>
-    </div>
-  )
+// Where a match is, in words: under the preview's title.
+function whereOf(dest: Dest, documents: WithId<Doc>[], canvases: { id: string; name?: string }[]) {
+  if (dest.kind === 'place') return dest.place.space === CANVAS ? (dest.canvas ? `on ${canvases.find((c) => c.id === dest.canvas)?.name ?? 'another canvas'}` : 'on the canvas') : 'in its plane'
+  if (dest.kind === 'alone') return `${dest.doc.title} · in no list`
+  if (dest.kind === 'reader') return `${dest.doc.title} · beside ${dest.list.name || 'the documents'}`
+  if (dest.kind === 'doc') return documents.find((d) => d.id === dest.piece.docId)?.title ?? 'document'
+  return `${dest.piece.name || KIND_NAME[kindOfPiece(dest.piece)]} · ${KIND_NAME[kindOfPiece(dest.piece)]}`
 }
 
 // Every document's text you may read, loaded while something's typed (kept for the tab), so they're found too.

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { keep, narrowing, START } from './planeFilter'
 import { passes, NO_FILTER } from './kanbanFilter'
 import { labelBox } from './labelBox'
-import { placesIn, shownPlaces } from './goTo'
+import { placesIn } from './goTo'
 import { matchesIn, pageText, snippet } from './findIndex'
 import { foldsOf } from './cardInside'
 import { NO_VALUE, valueOf } from './kanbanCards'
@@ -33,7 +33,6 @@ describe('src/model in node', () => {
     expect(labelBox(labels[1])).toEqual({ x: 0, y: 0, w: 500, h: 400 })
     const places = placesIn('canvas', [], labels, 'North Star')
     expect(places.map((p) => p.id)).toEqual(['s', 'h'])
-    expect(shownPlaces(places, [])).toHaveLength(2)
     expect(matchesIn('a b a', /a/g)).toEqual([
       [0, 1],
       [4, 5],

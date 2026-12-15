@@ -178,6 +178,9 @@ export type Queue = {
   close(id: string, how: CloseHow): void
   // `?`: show it now, seen or not, tips off or not (closing what shows).
   play(id: string): void
+  // Takes the shown one off the slot without counting it seen (the coach offers it as a chip instead), never
+  // again by itself this session.
+  release(id: string): void
   subscribe(fn: () => void): () => void
   // Ticks every `ms` with setInterval; returns the stop.
   run(ms?: number): () => void
@@ -402,9 +405,19 @@ export function createQueue(o: QueueOptions): Queue {
     tell()
   }
 
+  const release = (id: string) => {
+    if (!shown || shown.lesson.id !== id) return
+    doneHere.set(id, Math.max(doneHere.get(id) ?? 0, shown.lesson.v))
+    shown = null
+    shownEntry = null
+    closedAt = o.now()
+    tell()
+  }
+
   return {
     onEvent,
     tick,
+    release,
     current: () => shown,
     queued: () => queue.map((q) => q.lesson.id),
     close,

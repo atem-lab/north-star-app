@@ -12,5 +12,6 @@ export default example({
     'plane drag': () => <Fresh><Demo scene="plane-drag" width={480} label="drag a plane" own /></Fresh>,
     'canvas fit': () => <Fresh><Demo scene="canvas-fit" width={480} label="fit" own /></Fresh>,
     compact: () => <Fresh><Demo scene="deck-drag" width={320} label="move a task" compact own /></Fresh>,
+    bare: { render: () => <Fresh><Demo scene="plane-inside" width={208} bare own /></Fresh>, note: "the frame alone: a lesson's chip, the player at the top right" },
   },
 })

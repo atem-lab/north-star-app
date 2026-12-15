@@ -79,7 +79,10 @@ export default [
       await f.key('f')
       await f.page.keyboard.up('Meta')
       await f.tick(OPEN)
+      // The finder's window is a part (D-495): its code comes in real time the first time.
+      for (let i = 0; i < 50 && (await f.count('[role=dialog][aria-label=Find]')) === 0; i++) await new Promise((r) => setTimeout(r, 100))
       if ((await f.count('[role=dialog][aria-label=Find]')) === 0) throw new Error('⌘F opened no finder')
+      await f.tick(OPEN)
       await escape(f, 'still in focus', quiet)
       if (await f.count('[role=dialog][aria-label=Find]')) throw new Error('the finder is still open after Escape')
       await leaves(f)

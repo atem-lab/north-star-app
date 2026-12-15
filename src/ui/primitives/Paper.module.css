@@ -1,0 +1,10 @@
+/* Paper's ground and ink, the window head's (Window.module.css `.head`), in `:where()` so a caller's class places it. */
+:where(.paper) {
+  --fg: var(--on-paper);
+  --fg-strong: var(--on-paper);
+  --fg-dim: var(--on-paper-dim);
+  --fg-muted: var(--on-paper-dim);
+  --state-hover: color-mix(in srgb, var(--on-paper) var(--mix-pick), transparent);
+  background: var(--paper);
+  color: var(--on-paper);
+}

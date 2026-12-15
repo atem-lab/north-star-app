@@ -17,9 +17,6 @@ export type PlaceMark = { piece: PieceKind } | { text: 'title' | 'section' | 'he
 // whole (a plane, a section, the title), else landed near the top at 100% (a heading).
 export type PlaceAt = { id: string; space: string; label: string; mark: PlaceMark; box: Box; whole: boolean; inside?: boolean }
 
-// What the list shows: a plane's places only while it's open.
-export const shownPlaces = <P extends { space: string; inside?: boolean }>(places: P[], open: string[]) => places.filter((p) => !p.inside || open.includes(p.space))
-
 const readingOrder = (a: PlaceAt, b: PlaceAt) => a.box.y - b.box.y || a.box.x - b.box.x
 
 // The text places written in one space.

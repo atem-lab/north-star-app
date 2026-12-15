@@ -23,5 +23,11 @@ export default example({
       </div>
     ),
     'as a heading': () => <Label as="h3" tone="default">Who we beat</Label>,
+    'control face': { render: () => (
+      <div style={col}>
+        <Label face="control">new here · planes and cards</Label>
+        <Label face="control" tone="default">every shortcut</Label>
+      </div>
+    ), note: 'the buttons’ face, where nothing is mono (a lesson, the guide)' },
   },
 })

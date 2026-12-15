@@ -101,6 +101,3 @@ export function newsPages(releases: readonly Release[], can: (action: NonNullabl
 
 // The lessons a release arms (§4.4), once each.
 export const newsLessons = (releases: readonly Release[]) => [...new Set(releases.flatMap((r) => r.items.flatMap((i) => i.lessons)))]
-
-// `01`, `02`…
-export const two = (n: number) => String(n).padStart(2, '0')

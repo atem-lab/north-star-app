@@ -225,7 +225,7 @@ export const LESSONS: readonly Lesson[] = [
       { roles: VIEWERS, title: "You're here to read", tab: 'reading', body: 'As a viewer you look around, comment, and keep your own documents. Changing the work stays with owners and editors; ask one if you need to edit.', scene: 'thread' },
       { title: 'Each piece has a console', tab: 'bar', body: "Point at a piece and a bar appears on its bottom edge: everything you can do with that piece. Go inside it, read its comments, edit it, link it to a plane.", scene: 'console-appear' },
       { title: 'Go inside a piece', tab: 'inside', body: 'Double-click a piece, or press `focus` on its console, to work inside it on the whole screen. `esc` brings you back out to the canvas.', scene: 'focus-ink' },
-      { title: 'Tools on the left', tab: 'tools', body: 'The side nav holds the canvas tools: fit shows everything, the compass finds any card, heading or task, and `?` shows every note again with all the shortcuts.', scene: 'sidenav-fit' },
+      { title: 'Tools on the left', tab: 'tools', body: 'The side nav holds the canvas tools: fit shows everything, the compass finds any card, task, document or message, and `?` opens the guide: every note again, with all the shortcuts.', scene: 'sidenav-fit' },
       { title: 'More than one canvas', tab: 'canvases', body: "Big work can split into several canvases. The workspace's name at the top left lists them: pick one to go there, or, if you edit, make a new one with `new canvas`.", scene: 'canvases' },
       { title: 'Work together, live', tab: 'people', body: "Everyone here is a square bottom left, with their cursor on the canvas; click one to follow them. Right-click anything to comment on it, and they'll see it.", scene: 'peers-comment' },
     ],

@@ -61,3 +61,12 @@
   font-family: var(--font-mono);
   font-size: var(--text-lg);
 }
+
+/* The demo branch's modal: edge to edge, no frame. */
+.room[data-cover] {
+  padding: 0;
+}
+
+.room[data-cover] .frame {
+  border: none;
+}

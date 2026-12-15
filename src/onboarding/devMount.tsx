@@ -43,6 +43,7 @@ export function show(kind: Kind, id = '', o: Opts = {}) {
   dev.quiet(true)
   dev.force(null)
   dev.news(null)
+  dev.wait(null)
   dev.guide(false)
   if (kind === 'clear') return
   if (kind === 'news') return dev.news(SAMPLE_RELEASES as never)

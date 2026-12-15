@@ -16,16 +16,13 @@ import { PIECE_GLYPH, TEXT_GLYPH } from './glyphs'
 import { placesIn as placesAt, type PlaceMark } from '../../../model/goTo'
 import { DUR } from '../../../ui/foundation/motion'
 
-export { shownPlaces, type PlaceAt, type PlaceMark } from '../../../model/goTo'
+export { type PlaceAt, type PlaceMark } from '../../../model/goTo'
 
 // `space`: where it is, the canvas or a plane's id; `inside`: a plane's, listed under it on the canvas.
 export type Place = { id: string; space: string; label: string; glyph: ReactNode; box: Bounds; whole: boolean; inside?: boolean }
 
-// A place picked in the side nav, for the canvas to go to; one waiting for its plane to come into focus; and the planes
-// whose places are shown under them in the list (D-200: folded until opened, for the tab's life).
-export const useGoTo = create<{ asked: Place | null; pending: Place | null; open: string[] }>(() => ({ asked: null, pending: null, open: [] }))
-
-export const toggleOpen = (plane: string) => useGoTo.setState((s) => ({ open: s.open.includes(plane) ? s.open.filter((x) => x !== plane) : [...s.open, plane] }))
+// A place picked in the side nav, for the canvas to go to; and one waiting for its plane to come into focus.
+export const useGoTo = create<{ asked: Place | null; pending: Place | null }>(() => ({ asked: null, pending: null }))
 
 // Where a heading's top lands, as a share of the screen's height.
 const HEADING_TOP = 0.28

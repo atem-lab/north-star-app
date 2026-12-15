@@ -3978,6 +3978,7 @@ categories shown like B, not in a card, and the features under them not indented
   the plane; with the filter open too the two stacked and fit in the plane's half; no console errors; build.
 
 ### D-236 · 2026-10-22 · Accepted (one finder for the workspace; it is go to too, replacing D-196's menu)
+**Its look superseded by D-495:** a window of one size, the list by where things live, the preview filling the right side; its index, scopes and go stand.
 - *Decision:* ⌘F (ctrl F) anywhere in a workspace, or the side nav's compass under fit, opens the finder: a prompt in the
   middle of the screen (the menus' look, D-222) over the scrim. Opened empty it is only its `>` line, in the middle;
   typed into, it grows (width and height glide 320 ms, eased both ends) to its matches and a preview, staying centred.
@@ -6675,6 +6676,7 @@ Closes Q-033 (the user: "kapa o open questionı"): the strength setting is the a
 glyph atlas drawn at the real cell size, a floor under the faintest glyphs, a minimum cell size) are not planned.
 
 ### D-349 · 2026-11-02 · Accepted (the user: "ana canvasdayken neden pieces holds the work görüyorum? … küçük onboardinler çıkıyor ancak onların içindeki demoyu görmek nerdeyse imkansız … Yeni bir ekran, panel, componenti view gördüğümde ana ekrana onbaording modeli çıksın istiyorum. Küçük olanlar yetersiz … shortcutların hepsi onbardingde bir sayfanın altına taşınsın"; picked "Hepsi ortada modal", "≤ 6 sayfa, ≤ 40 kelime", no key hints anywhere)
+**Partly superseded by D-495:** a lesson no longer opens in the middle by itself (a chip at the top right, played docked there), and `?` is a book.
 The onboarding's content, rewritten (the look stays D-316's wizard window; no new component):
 - **Every lesson is the centred modal** (Pages, the welcome's window), never a small card beside its anchor: the
   demo shows at the modal's full width. The anchored `Lesson` card and the nudges are no longer drawn (Coach.tsx);
@@ -8788,3 +8790,34 @@ the repo variable `VITE_FIREBASE_AUTH_DOMAIN` (2026-12-15); pushed that day.
   anywhere else; the stub given the three names the ports name up front. Verified: tsc, unit 1400, build, check:bundle
   (first load 202.0 unchanged, right after 670.2, a workspace 920.5), measure:loads within its baseline, check:kit,
   repeats, situations 39, flows 42.
+
+
+### D-495 · 2026-12-15 · Accepted (the user, after four looks and two rounds: "süper bayıldım şu anda her şeye. Böyle devam edelim"): the finder a better window, the guide a book, lessons as one quiet chip, no mono in new UI
+- **Finder** (replacing D-236's prompt look; its index, scopes and go stay): a window of one size from the first
+  frame. A slim paper head with the field and `case` `words` `regex`; under it what to look through (`all`, then each
+  kind that has something: canvas, tasks, docs, talk, notes, with counts) and, with several canvases, where. The list
+  grouped by where things live (a piece with its number and colour, Talk, Notes), each row a tile in its colour, the
+  hit lit, its kind (`Idea`, `Task · to do`, `Channel` and the last message). The preview fills the right side, close on
+  the match, its kind and title written over it, closer/further and `go there` at its foot; a conversation's preview is
+  its messages (fetched only for the one picked), a note's plays its demo with `watch`. Nothing typed: lately, the
+  places here, Talk/Tasks/Docs. Talk is found by what's already loaded (a channel's name, what a conversation is on, its
+  last message); every message would need a word index on the server, planned before built.
+- **Guide** (replacing D-349's `?` list): a book, Settings' side head: areas with `N not seen`, keys, a find; notes as
+  cards that play at the top right; a part fetched when opened.
+- **Lessons** (replacing D-349's "every lesson the welcome's wizard window in the middle"): nothing opens by itself.
+  A due lesson is a small paper chip at the top right with its demo looping; resting on something with a lesson shows
+  the same chip beside it; `watch` from either (or the finder, or `?`) plays it docked at the top right. No dots.
+  docs/specs/onboarding.md §4.3, §4.6.
+- **No mono in new UI** (amends D-337 for new work): the user, "mono fontu da kullanmayı bırak, bu yeni yaptığımız bütün
+  ui lar için geçerli"; then "onu tamamen kaldırcaz yakında (şimdi değil)". Kind words, counts, small caps and keys in
+  these parts are Inter or Mona Sans (`Label face="control"`).
+- **Why:** a user said a lesson came up before they understood the page; the finder's preview was too small and its
+  list hard to read; the user: "finder app e daha entegre", "finder hiç tasklara yada mesajlara bakıyor mu… baksa süper
+  olur", "eğitimler sağ üstte… fare üstüne gelince", "sağ üstte otomatik 'eğitimin var' gösterimi ile componentler
+  üzerine gelince eğitimin var gösterimi aynı olmalı", "bütün odağı çekcek şekilde de olmamalılar".
+- **Alternatives:** the finder in the page instead of a window: a lens lighting matches on the canvas, a trail under
+  the breadcrumb, both (built, the user: "3 ten hiçbişi anlamadım… previewın modal içinde çıkması daha iyiymiş");
+  lessons in a corner notice with a different hover card; dots on what has a lesson (the user disliked them); a
+  quiet mode with nothing shown; the guide as the old list.
+- **Not yet:** every message found (a server word index); light theme and touch seen; the chip's pager with two due.
+

@@ -13,6 +13,7 @@ const force = (what: (d: NonNullable<typeof coachDev.current>) => void) => async
   d.quiet(true)
   d.force(null)
   d.news(null)
+  d.wait(null)
   d.guide(false)
   await c.wait(100)
   what(d)
@@ -37,8 +38,9 @@ export default example({
   name: 'Coach',
   place: 'screens/onboarding in place',
   file: 'src/onboarding/Coach.tsx',
-  note: 'not a look of its own: the coach decides what shows when and draws the onboarding surfaces (Pages for the welcome and every lesson, D-349; the kind guide, Guide) over the real canvas; here one is forced at a time. The surfaces alone are under onboarding.',
+  note: 'not a look of its own: the coach decides what shows when and draws the onboarding surfaces over the real canvas (a lesson due waits as a chip at the top right, `watch` plays it there; the kind guide; the guide); here one is forced at a time. The surfaces alone are under onboarding.',
   states: {
+    'a lesson waiting': withCoach({ only: [P.lunch] }, (d) => d.wait(shown('welcome'))),
     welcome: withCoach({ only: [P.lunch] }, (d) => d.force(shown('welcome'))),
     'lesson in focus': withCoach({ only: [P.lunch], focus: P.lunch }, (d) => d.force(shown('focus-plane'))),
     'what’s new': withCoach({ only: [P.lunch] }, (d) => d.news(SAMPLE_RELEASES as never)),

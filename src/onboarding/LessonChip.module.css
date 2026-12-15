@@ -1,0 +1,100 @@
+/* The lesson chip (LessonChip.tsx): a small paper card, the demo on the left, two lines and a row on the right. It
+   slides up 8 px as it comes (Enter's `rise`, none under reduced motion). */
+.chip {
+  --enter-ms: var(--dur-cells);
+  --enter-timing: var(--ease-out);
+  --rise-from: translateY(var(--space-2));
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: var(--lesson-chip-w);
+  max-width: calc(100vw - 2 * var(--space-4));
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
+}
+
+.thumb {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  width: var(--lesson-thumb-w);
+  aspect-ratio: 16 / 10;
+  background: color-mix(in srgb, var(--hue) var(--mix-strong), var(--on-paper));
+}
+
+.thumb[data-hue='cyan'] {
+  --hue: var(--accent-cyan);
+}
+
+.thumb[data-hue='magenta'] {
+  --hue: var(--accent-magenta);
+}
+
+.thumb[data-hue='yellow'] {
+  --hue: var(--accent-yellow);
+}
+
+.thumb[data-hue='blue'] {
+  --hue: var(--accent-blue);
+}
+
+.thumb[data-hue='green'] {
+  --hue: var(--accent-green);
+}
+
+.thumb > * {
+  position: absolute;
+  inset: 0;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.kind {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.meta {
+  flex: none;
+  color: var(--on-paper-dim);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+}
+
+.grow {
+  flex: 1;
+}
+
+/* In the corner (Waiting), and beside a thing (Resting, which places it). */
+.corner {
+  position: fixed;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: var(--z-float);
+}
+
+.beside {
+  position: fixed;
+  z-index: var(--z-popover);
+}

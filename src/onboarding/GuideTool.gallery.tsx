@@ -3,7 +3,7 @@ import { example } from '../gallery/example'
 import { Fresh } from '../gallery/onboarding'
 import { LESSONS } from './lessons'
 import { GuideTool } from './GuideTool'
-import { useGuideShown } from './Guide'
+import { useGuideShown } from './guideState'
 
 // The guide open while shown (the coach sets it in the app); back to closed after, so other states stay grey.
 function Open() {

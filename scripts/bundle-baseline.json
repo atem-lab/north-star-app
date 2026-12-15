@@ -3,7 +3,7 @@
   "firstLoadKb": 202,
   "momentsKb": {
     "after": 671.5,
-    "workspace": 920.7
+    "workspace": 920
   },
   "partsKb": {
     "document editor": 198,
@@ -12,8 +12,11 @@
     "firebase storage": 12,
     "backoffice": 11,
     "importing": 11,
+    "finder: the window": 10,
     "exporting": 9,
     "settings": 9,
+    "onboarding: the guide": 6,
+    "onboarding: the player": 5,
     "settings: the agent": 5,
     "firebase functions": 5,
     "sign-in by email": 4,

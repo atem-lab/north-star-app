@@ -1,56 +1,127 @@
-/* The `?` guide (D-315, onboarding.md §4.6): the finder's twin, a modal at z 40 over the scrim, framed as every prompt
-   (PromptFrame.module.css), its rows a PromptList (D-350). */
-.guide {
-  /* On PromptOverlay (D-359): the frame, the middle, the scrim are its; its size is the guide's. */
-  width: min(var(--size-xl), calc(100vw - 2 * var(--space-4)));
-  max-height: calc(100vh - 2 * var(--space-12));
+/* The `?` guide as a book (Guide.tsx): the Window's side head holds the find field and the pages; the page beside it.
+   Tokens only; nothing in it is mono. */
+/* Settings' window and page (one home for a side-headed window's page, as the backoffice does). */
+.book {
+  composes: dialog from '../ui/patterns/Settings.module.css';
+}
+
+.search {
+  margin: 0 var(--space-3);
+}
+
+.page {
+  composes: page from '../ui/patterns/Settings.module.css';
+}
+
+.head {
+  composes: pageHead from '../ui/patterns/Settings.module.css';
+}
+
+.title {
+  composes: pageTitle from '../ui/patterns/Settings.module.css';
+}
+
+.about {
+  composes: about from '../ui/patterns/Settings.module.css';
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--size-xs), 1fr));
+  gap: var(--space-3);
+}
+
+.cards[data-big] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.group {
+  margin: 0 0 calc(-1 * var(--space-4));
+}
+
+/* A note as a card (PieceCard as one button): its state, title, first line and foot in a column. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: var(--space-12);
+  padding: var(--space-4);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  line-height: var(--lh-body);
+}
+
+.card:hover {
+  background: var(--state-hover);
+}
+
+.card:focus-visible {
+  outline: none;
+  background: var(--state-focus);
+}
+
+.card[data-fresh] {
+  border-color: var(--line-hover);
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--fg-dim);
+}
+
+.dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border: var(--line-w) solid currentColor;
+  border-radius: var(--radius-full);
+}
+
+.dot[data-on] {
+  background: currentColor;
+}
+
+.cardTitle {
+  color: var(--fg-strong);
+  font-family: var(--font-control);
+  font-size: var(--text-md);
+  font-weight: var(--weight-control);
+  line-height: var(--lh-tight);
+}
+
+.line {
+  color: var(--fg-muted);
+}
+
+.foot {
+  margin-top: auto;
+  color: var(--fg-dim);
+  font-size: var(--text-xs);
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+  color: var(--fg-muted);
   font-size: var(--text-sm);
 }
 
-/* The `>` line (the kit's PromptField), with the tips switch where the finder's scopes sit. */
-.line {
-  flex: none;
-  gap: var(--space-3);
-  height: var(--head-h);
-  padding: 0 var(--space-3);
-  border-bottom: var(--line-w) solid var(--line);
+.keyRow {
+  display: contents;
 }
 
-/* The tips switch never shrinks (its segments in one row). */
-.tips {
-  flex: none;
-}
-
-.body {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-}
-
-.list {
-  min-width: 0;
-}
-
-.none {
-  padding: var(--space-2) var(--space-3);
-}
-
-/* A key in `# keys`: the one place keys are shown (D-344, D-349). */
-.kbd {
+.keys kbd {
+  justify-self: start;
   padding: 0 var(--space-1);
   border: var(--line-w) solid var(--line-hover);
   color: var(--fg);
-  font: 0.9em var(--font-mono);
+  font: var(--text-xs) var(--font-control);
   white-space: nowrap;
-  min-width: 2ch;
-  text-align: center;
 }
 
-/* ↓ what's still below the list's bottom. */
-.more {
-  flex: none;
-  padding: var(--space-1) var(--space-3);
-  border-top: var(--line-w) dashed var(--line);
-  color: var(--fg-muted);
-  font-size: var(--text-xs);
+.keyWhere {
+  color: var(--fg-dim);
 }

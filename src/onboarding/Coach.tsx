@@ -1,9 +1,11 @@
 // The coach (D-315, docs/specs/onboarding.md §5.1, §5.6): mounted once inside a workspace (and once on the workspaces
 // page, where there's no workspace), it starts the seen-state, the events and the busy watch, runs the queue, and draws
-// whatever is due: the welcome, a lesson or what's new (one paged modal, z 40; D-349: no card beside an anchor), the
-// workspaces page's empty state (its framed choices), the kind guide beside the `+` menu (O5b's KindGuide) and the `?`
-// guide (O5b's Guide). Everything portals to <body>; every surface stops presses from reaching the canvas. The empty
-// canvas's, plane's and timeline's faint lines are gone (D-353): the lessons teach enough.
+// whatever is due. A lesson never opens by itself: the welcome, a lesson or what's new, once due (its trigger, its calm,
+// nothing busy), waits as the lesson chip at the top right (Waiting; the queue's slot freed, nothing counted seen);
+// resting on a thing that has a lesson shows the same chip beside it (Resting); `watch` from either, a note from the
+// guide or the finder (`playNote`), plays it in the player docked at the top right (Pages), the page usable beside it.
+// Also the workspaces page's empty state (its framed choices), the kind guide beside the `+` menu (KindGuide) and the
+// `?` guide, a book (Guide). Everything portals to <body>; every surface stops presses from reaching the canvas.
 //
 // What the queue doesn't draw: the kind guide and the empty state. They never block anything else (the choices stay
 // while the page has no workspace; the kind guide lives as long as the `+` menu), so the coach keeps them itself, off
@@ -21,28 +23,35 @@ import { openPlace, usePlace } from '../views/workspace/places/placeStore'
 import { useProgress } from './progress'
 import { startEvents, stopEvents, onLearn, learn } from './events'
 import { readBusy, startBusy } from './busy'
-import { createQueue, hintWaits, matches, type LearnEvent, type Shown, type CloseHow } from './queue'
+import { createQueue, hintWaits, matches, pagesFor, type LearnEvent, type Shown } from './queue'
 import { LESSONS, lessonById, type GuideLesson, type Lesson as LessonData, type LineLesson, type PagedLesson } from './lessons'
 import { newest, releases, setReleases, type Release } from './releases'
 import { fitsRole, planNews, roleHere, whoIs } from './audience'
 import type { Audience } from './seenMerge'
 import { newsPages, welcomePages, type Fill } from './words'
-import { Pages, type PagesEnd } from './Pages'
+import type { PagesEnd } from './Pages'
+import { PartView } from '../ui/patterns/PartView'
+import { NOT_FETCHED } from '../state/reload'
+import { useWork } from '../state/work'
 import { disposeDemoPool, preloadDemo } from './Demo'
 import { Choices } from './Choices'
 import { KindGuide } from './KindGuide'
-import { Guide, useGuideRole, useGuideShown } from './Guide'
+import { useGuideRole, useGuideShown } from './guideState'
 import { AREA_NAME } from './guideModel'
 import { isTyping } from '../ui/foundation/focus'
 import { firstName } from '../model/words'
 import { SESSION_KEY, keepSession, readSession } from '../state/local'
-import { sampleReleases } from './onboarding.parts'
+import { guideBook, lessonPlayer, sampleReleases } from './onboarding.parts'
+import { useNotes } from './teach'
+import { Resting } from './Resting'
+import { Waiting, type WaitingItem } from './Waiting'
 
 // Off the queue (see above).
 const OFF_QUEUE = (l: LessonData) => l.format === 'guide' || l.format === 'empty'
 const QUEUED = LESSONS.filter((l) => !OFF_QUEUE(l))
 const HINTS = LESSONS.filter((l): l is LineLesson => l.format === 'empty')
 const KIND_GUIDE = lessonById('kind-guide')!
+const WHATS_NEW = 'whats-new'
 
 // Done → next (onboarding.md §4.3): after a lesson goes, its break (320 ms) and 300 ms of nothing before the next.
 const AFTER_MS = 320 + 300
@@ -74,8 +83,11 @@ function sampleIfAsked(): Promise<void> | null {
 
 // The dev-only handle devMount.tsx drives (O5's shots; O6 has the real mount).
 export type CoachDev = {
+  // Played at the top right (a lesson, the welcome), or what's new; null: nothing.
   force(s: Shown | null): void
   news(pages: Release[] | null): void
+  // Waiting as the chip at the top right.
+  wait(s: Shown | null): void
   guide(open: boolean): void
   kind(open: boolean): void
   // The real queue's surfaces hidden (only what's forced shows).
@@ -86,6 +98,12 @@ export const coachDev: { current: CoachDev | null } = { current: null }
 // The side nav's `?` (onboarding.md §4.6): opens (or closes) the guide as the key does, through the mounted coach.
 const guideToggle: { current: (() => void) | null } = { current: null }
 export const openGuide = () => guideToggle.current?.()
+// Plays a note by its id in the player at the top right, for the finder's notes.
+const noteToggle: { current: ((id: string) => void) | null } = { current: null }
+export const playNote = (id: string) => noteToggle.current?.(id)
+
+// What's due, waiting as a chip; and what plays at the top right.
+type Due = { key: string; shown?: Shown; news?: Release[] }
 
 export function Coach() {
   const store = useContext(WorkspaceContext)
@@ -103,13 +121,19 @@ export function Coach() {
   // The side nav's `?` dot counts only what `?` lists for this person here.
   useEffect(() => useGuideRole.setState({ role }), [role])
 
-  const [pagesOpen, setPagesOpen] = useState(false)
   const [guideOpen, setGuideOpen] = useState(false)
   const guideOpenRef = useRef(false)
   guideOpenRef.current = guideOpen
   useEffect(() => useGuideShown.setState({ open: guideOpen }), [guideOpen])
-  // Opened again from a played note's `‹ guide`: where it was.
-  const [guideResume, setGuideResume] = useState(false)
+  // The book is a part (onboarding.parts): open once it's here; a failure opens nothing and the foot says why (D-453),
+  // `?` again asks again.
+  const showGuide = () => {
+    if (guideBook.now()) return setGuideOpen(true)
+    guideBook
+      .load()
+      .then(() => setGuideOpen(true))
+      .catch(() => didntOpen('Opening the guide', 'The guide didn’t open'))
+  }
   // Where focus was before `?` (or a note played from it): it goes back there when that's done.
   const returnTo = useRef<HTMLElement | null>(null)
   const restoreFocus = () => {
@@ -119,11 +143,8 @@ export function Coach() {
       if (el?.isConnected) el.focus({ preventScroll: true })
     })
   }
-  // The showing lesson's way in (`?` then ↵): focus in its card.
-  const reachRef = useRef<(() => void) | null>(null)
   const holdUntil = useRef(0)
   const modalRef = useRef(false)
-  modalRef.current = pagesOpen || guideOpen
 
   // The seen-state for the signed-in person (before the events, so the queue can become ready).
   useEffect(() => {
@@ -172,9 +193,7 @@ export function Coach() {
     [],
   )
   const queued = useSyncExternalStore(queue.subscribe, queue.current)
-  const [forced, setForced] = useState<Shown | null>(null)
   const [quiet, setQuiet] = useState(false)
-  const cur = forced ?? (quiet ? null : queued)
 
   // Ticks only while something waits or a `✓ done` is counting down (readBusy costs on a big canvas).
   useEffect(() => {
@@ -185,18 +204,38 @@ export function Coach() {
     return () => clearInterval(t)
   }, [queue])
 
-  // A surface gone: its break and a gap before the next one builds.
-  const prevCur = useRef<Shown | null>(null)
+  // A lesson the queue would show waits as a chip instead, not counted seen; the queue's slot freed for the next.
+  const [due, setDue] = useState<Due[]>([])
+  const [docked, setDocked] = useState<Due | null>(null)
+  // The player is a part (onboarding.parts): asked for as a chip shows; if it can't come when `watch` is pressed, the
+  // lesson goes back to waiting and the foot says why.
   useEffect(() => {
-    if (prevCur.current && !cur) holdUntil.current = Date.now() + AFTER_MS
-    prevCur.current = cur
-  }, [cur])
+    if (!docked || lessonPlayer.now()) return
+    lessonPlayer.load().catch(() => {
+      setDocked(null)
+      didntOpen('Opening a lesson', 'The lesson didn’t open')
+    })
+  }, [docked])
+  modalRef.current = guideOpen || !!docked
+  useEffect(() => {
+    if (quiet || !queued || queued.via === 'play' || queued.doneAt !== undefined) return
+    if (queued.lesson.format !== 'welcome' && queued.lesson.format !== 'lesson') return
+    const shown = queued
+    setDue((d) => (d.some((x) => x.key === shown.lesson.id) ? d : [...d, { key: shown.lesson.id, shown }]))
+    queue.release(shown.lesson.id)
+  }, [queued, quiet, queue])
+
+  // A lesson played gone: its break and a gap before the queue offers the next.
+  const wasDocked = useRef(false)
+  useEffect(() => {
+    if (wasDocked.current && !docked) holdUntil.current = Date.now() + AFTER_MS
+    wasDocked.current = !!docked
+  }, [docked])
 
   // ── What's new, the welcome's start, the empty states ──────────────────────────────────────────────────────────────
   const [news, setNews] = useState<Release[] | null>(null)
   const newsRef = useRef(news)
   newsRef.current = news
-  const [newsShowing, setNewsShowing] = useState(false)
   const [hints, setHints] = useState<Record<string, true>>({})
   const [kindOpen, setKindOpen] = useState(false)
 
@@ -270,18 +309,19 @@ export function Coach() {
 
   // What's new waits for a free moment on the canvas: no focus, nothing busy, nothing else of the coach's. A welcome
   // still due (a doc whose `welcome` was never ended, after a release) goes first: queued, it hasn't taken the slot yet
-  // in its calm, so `cur` alone would let what's new in ahead of it; what's new then follows once it's closed.
+  // in its calm; what's new then waits after it.
   useEffect(() => {
-    if (!news || newsShowing) return
+    if (!news) return
     const t = setInterval(() => {
       const b = readBusy()
       const welcomeWaits = queue.current()?.lesson.id === 'welcome' || queue.queued().includes('welcome')
-      if (!cur && !welcomeWaits && !inFocus() && !guideOpenRef.current && !Object.values(b).some(Boolean)) setNewsShowing(true)
+      if (!welcomeWaits && !inFocus() && !guideOpenRef.current && !Object.values(b).some(Boolean)) {
+        setDue((d) => (d.some((x) => x.key === WHATS_NEW) ? d : [...d, { key: WHATS_NEW, news }]))
+        clearInterval(t)
+      }
     }, 500)
     return () => clearInterval(t)
-  }, [news, newsShowing, cur, queue])
-
-  useEffect(() => setPagesOpen((!!cur && (cur.lesson.format === 'welcome' || (cur.lesson.format === 'lesson' && cur.doneAt === undefined))) || newsShowing), [cur, newsShowing])
+  }, [news, queue])
 
   // ── `?`, and the side nav's rest ───────────────────────────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -298,8 +338,7 @@ export function Coach() {
         return
       }
       returnTo.current = document.activeElement as HTMLElement | null
-      setGuideResume(false)
-      setGuideOpen(true)
+      showGuide()
       learn('guide-open')
     }
     guideToggle.current = toggle
@@ -376,56 +415,39 @@ export function Coach() {
   // Listened to only while the welcome waits or shows.
   const invited = useProgress((s) => s.state?.audience) === 'invited'
   const ownerId = workspace?.ownerId
-  const welcomeDue = cur?.lesson.id === 'welcome' || queued?.lesson.id === 'welcome' || queue.queued().includes('welcome')
+  const welcomeDue = due.some((d) => d.key === 'welcome') || docked?.key === 'welcome' || queued?.lesson.id === 'welcome' || queue.queued().includes('welcome')
   const ownerDoc = useDoc<Member>(invited && welcomeDue && store && ownerId && ownerId !== uid ? `workspaces/${store.get().wid}/members/${ownerId}` : null).data
 
   // ── Names and handlers ─────────────────────────────────────────────────────────────────────────────────────────────
   const names: Fill = useMemo(() => {
     const owner = ownerDoc?.name || peers.find((p) => p.uid === ownerId)?.name || (ownerId && ownerId === uid ? (user?.name ?? undefined) : undefined)
     const peer = peers.find((p) => p.uid !== uid)?.name
-    const kind = cur?.payload.kind as string | undefined
-    return { owner: owner && firstName(owner), peer: peer && firstName(peer), piece: kind ? (KIND_WORDS[kind] ?? kind) : undefined }
-  }, [ownerId, ownerDoc, peers, uid, user, cur])
+    return { owner: owner && firstName(owner), peer: peer && firstName(peer) }
+  }, [ownerId, ownerDoc, peers, uid, user])
 
-  const close = (how: CloseHow, toGuide = false) => {
-    if (!cur) return
-    if (forced) {
-      setForced(null)
-      // The kind guide played from `?` (its rows as pages, off the queue): seen once closed, like any played note.
-      if (cur.via === 'play' && cur.lesson.id === KIND_GUIDE.id) useProgress.getState().markSeen(KIND_GUIDE.id, KIND_GUIDE.v)
-    } else queue.close(cur.lesson.id, how)
-    // A note played from `?` gives focus back to where it was before the guide (unless it goes back to the guide).
-    if (cur.via === 'play' && !toGuide) restoreFocus()
-  }
-  const endWelcome = ({ how }: PagesEnd) => {
-    if (!cur) return
-    if (!forced) useProgress.getState().setWelcome(how === 'skipped' ? 'skipped' : 'done')
-    close(how === 'skipped' ? 'skipped' : 'done')
-  }
   const endNews = ({ go }: PagesEnd) => {
-    setNewsShowing(false)
     setNews(null)
     useProgress.getState().setLastRelease(newest())
     // Opened, never closed (the side view may already be open).
     if (go === 'side-view') void (usePlace.getState().open !== 'tasks' && openPlace('tasks'))
     else if (go === 'finder') useFind.setState({ open: true })
-    else if (go === 'guide') setGuideOpen(true)
+    else if (go === 'guide') showGuide()
     else if (go === 'crumb-prompt') document.querySelector<HTMLElement>('[data-learn="crumb"]')?.click()
     if (returnTo.current && go !== 'guide') restoreFocus()
   }
+  // A note played at the top right, from a chip, the guide or the finder.
+  const audienceNow = () => useProgress.getState().state?.audience ?? audience.current
+  const pageIfNow = (c: string) => (c === 'has-tasks-button' ? !!document.querySelector('[data-learn="tasks"]') || hasDecks(store) : true)
   const play = (id: string) => {
     setGuideOpen(false)
-    if (id === 'whats-new') {
-      // Replayed from `?`: the newest release's changes, if it has any.
+    if (id === WHATS_NEW) {
+      // Replayed: the newest release's changes, if it has any.
       const latest = releases().slice(0, 1)
-      if (newsPages(latest).length) {
-        setNews(latest)
-        setNewsShowing(true)
-      }
+      if (newsPages(latest).length) setDocked({ key: WHATS_NEW, news: latest })
       return
     }
-    if (id === 'kind-guide') {
-      // Its rows as pages in the middle (the kinds the `+` here has), and it shows again beside the next `+`.
+    if (id === KIND_GUIDE.id) {
+      // Its rows as pages (the kinds the `+` here has), and it shows again beside the next `+`.
       kindAgain.current = true
       const where = inFocus() ? 'plane' : 'canvas'
       const rows = (KIND_GUIDE as GuideLesson).rows.filter((r) => r.where === where || r.where === 'both')
@@ -434,34 +456,74 @@ export function Coach() {
         return { title: t[0].toUpperCase() + t.slice(1), body: r.lines.join(' '), scene: r.scene }
       })
       const lesson: PagedLesson = { ...(KIND_GUIDE as GuideLesson), format: 'lesson', pages }
-      setForced({ lesson, pages, payload: {}, isNew: false, via: 'play', since: Date.now() })
+      setDocked({ key: KIND_GUIDE.id, shown: { lesson, pages, payload: {}, isNew: false, via: 'play', since: Date.now() } })
       return
     }
-    queue.play(id)
+    const l = lessonById(id)
+    if (!l || (l.format !== 'welcome' && l.format !== 'lesson')) return
+    const pages = pagesFor(l, roleRef.current, audienceNow(), {}, pageIfNow)
+    if (!pages.length) return
+    setDocked({ key: id, shown: { lesson: l, pages, payload: {}, isNew: false, via: 'play', since: Date.now() } })
   }
+  const watch = (key: string) => {
+    const d = due.find((x) => x.key === key)
+    if (d) setDocked(d)
+  }
+  const endDocked = ({ how, go }: PagesEnd) => {
+    const d = docked
+    if (!d) return
+    setDocked(null)
+    setDue((all) => all.filter((x) => x.key !== d.key))
+    if (d.news) return endNews({ how, go })
+    const l = d.shown?.lesson
+    if (!l) return
+    useProgress.getState().markSeen(l.id, l.v)
+    if (l.format === 'welcome') useProgress.getState().setWelcome(how === 'skipped' ? 'skipped' : 'done')
+    // A note played from `?` gives focus back to where it was before the guide.
+    if (returnTo.current) restoreFocus()
+  }
+  useEffect(() => {
+    noteToggle.current = play
+    return () => {
+      if (noteToggle.current === play) noteToggle.current = null
+    }
+  })
+  const notes = useNotes()
+  const fillFor = (sh: Shown): Fill => ({ ...names, piece: sh.payload.kind ? (KIND_WORDS[sh.payload.kind as string] ?? (sh.payload.kind as string)) : undefined })
+  // What's due, as the chips at the top right.
+  const waitingItems: WaitingItem[] = due.map((d) => {
+    if (d.news) {
+      const n = d.news.reduce((k, r) => k + r.items.length, 0)
+      return { key: d.key, chip: { seen: false, area: "what's new", scene: newsPages(d.news)[0]?.scene, title: `What's new: ${n} ${n === 1 ? 'change' : 'changes'}`, pages: newsPages(d.news).length } }
+    }
+    const sh = d.shown!
+    const l = sh.lesson
+    const pages = welcomePages(sh.pages, role, fillFor(sh))
+    return {
+      key: d.key,
+      chip: {
+        seen: false,
+        area: l.format === 'welcome' ? 'welcome' : AREA_NAME[l.area],
+        scene: pages[0]?.scene,
+        title: l.format === 'welcome' ? 'Welcome to North Star' : (pages[0]?.title ?? '').replace(/`/g, ''),
+        pages: pages.length,
+      },
+    }
+  })
+
   const closeGuide = () => {
     setGuideOpen(false)
     restoreFocus()
   }
-  // `?` then ↵ on `# showing now`: the guide closes and focus goes into the lesson's card.
-  const reach = () => {
-    setGuideOpen(false)
-    returnTo.current = null
-    requestAnimationFrame(() => reachRef.current?.())
-  }
-  // A lesson is a modal now (D-349): `?` never opens over one, so there's no `# showing now` row to reach.
-  const now = null
 
   // Dev only: devMount.tsx forces any surface (the shots), O6 mounts this for real.
   useEffect(() => {
     if (!import.meta.env.DEV) return
     coachDev.current = {
-      force: setForced,
-      news: (r) => {
-        setNews(r)
-        setNewsShowing(!!r)
-      },
-      guide: setGuideOpen,
+      force: (s) => setDocked(s ? { key: s.lesson.id, shown: s } : null),
+      news: (r) => setDocked(r ? { key: WHATS_NEW, news: r } : null),
+      wait: (s) => setDue(s ? [{ key: s.lesson.id, shown: s }] : []),
+      guide: (open) => (open ? showGuide() : setGuideOpen(false)),
       kind: setKindOpen,
       quiet: setQuiet,
     }
@@ -514,23 +576,10 @@ export function Coach() {
   }, [anyHint, queue])
   const hintIds = menuUp || menu ? [] : Object.keys(hints).filter((id) => hintsReady.has(id))
 
+  const Book = guideBook.now()?.Guide
   return (
     <>
       <AnimatePresence>
-        {cur?.lesson.format === 'welcome' && (
-          <Pages key={`welcome-${cur.since}`} kind="welcome" pages={welcomePages(cur.pages, role, names)} onEnd={endWelcome} />
-        )}
-        {/* Every lesson is the centred modal (D-349): the welcome's window, its demo at full width. */}
-        {cur?.lesson.format === 'lesson' && cur.doneAt === undefined && (
-          <Pages
-            key={`${cur.lesson.id}-${cur.since}`}
-            kind="lesson"
-            name={`${cur.isNew ? 'new · ' : ''}${AREA_NAME[cur.lesson.area]}`}
-            pages={welcomePages(cur.pages, role, names)}
-            onEnd={({ how }) => close(how === 'skipped' ? 'skipped' : 'done')}
-          />
-        )}
-        {news && newsShowing && <Pages key="news" kind="news" pages={newsPages(news, (a) => a !== 'side-view' || hasDecks(store))} onEnd={endNews} />}
         {hintIds.map((id) => {
           const l = HINTS.find((h) => h.id === id)
           // Framed choices go into their anchor on the page (the workspaces page's empty box), in place of its line.
@@ -539,7 +588,22 @@ export function Coach() {
           return into ? <Choices key={id} into={into} choices={l.choices} /> : null
         })}
       </AnimatePresence>
-      {guideOpen && <Guide role={role} onClose={closeGuide} onPlay={play} now={now} onReach={reach} resume={guideResume} />}
+      {guideOpen && Book && <Book role={role} onClose={closeGuide} onPlay={play} />}
+      {docked && (
+        <PartView of={lessonPlayer}>
+          {({ Pages }) => (
+        <Pages
+          key={`docked-${docked.key}`}
+          kind={docked.news ? 'news' : docked.shown?.lesson.format === 'welcome' ? 'welcome' : 'lesson'}
+          name={docked.shown ? AREA_NAME[docked.shown.lesson.area] : undefined}
+          pages={docked.news ? newsPages(docked.news, (a) => a !== 'side-view' || hasDecks(store)) : welcomePages(docked.shown!.pages, role, fillFor(docked.shown!))}
+          onEnd={endDocked}
+        />
+          )}
+        </PartView>
+      )}
+      {!docked && !quiet && !tipsOff && waitingItems.length > 0 && <Waiting items={waitingItems} onWatch={watch} />}
+      {!docked && !quiet && <Resting notes={notes} onWatch={play} />}
       {menu && (
         <KindGuide
           menu={menu.rect}
@@ -563,4 +627,10 @@ function piecesNow(store: React.ContextType<typeof WorkspaceContext>): number {
 function hasDecks(store: React.ContextType<typeof WorkspaceContext>): boolean {
   const w = store?.get()
   return !!w?.pieces.some((p) => (p.kind === 'kanban' || p.kind === 'timeline') && ((p.canvasId ?? 'main') === w.canvas || p.canvases?.includes(w.canvas)))
+}
+
+// A part that couldn't come, said at the foot (D-453).
+function didntOpen(what: string, says: string) {
+  const work = useWork.getState()
+  work.end(work.start(what), 'ill', says, NOT_FETCHED)
 }

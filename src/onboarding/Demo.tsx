@@ -50,7 +50,8 @@ const HOLD_CAP_MS = 5000
 // `compact`: a narrow slot (the drawer's 148 px): the strip keeps the scene's name, `live demo` goes.
 // `own`: never the shared frame (the kind guide: it lives inside the `+` menu, which leaves the page before it unmounts,
 // taking a borrowed frame with it).
-export function Demo({ scene, width, label, compact, own }: { scene: string; width: number; label?: string; compact?: boolean; own?: boolean }) {
+// `bare`: the frame alone, no strip under it (a lesson's chip, the player at the top right: their own words say what it is).
+export function Demo({ scene, width, label, compact, own, bare }: { scene: string; width: number; label?: string; compact?: boolean; own?: boolean; bare?: boolean }) {
   const frame = useRef<HTMLIFrameElement>(null)
   const reduced = useMotion((s) => s.reduced)
   const theme = useTheme((s) => s.theme)
@@ -302,6 +303,7 @@ export function Demo({ scene, width, label, compact, own }: { scene: string; wid
         />
         )}
       </div>
+      {!bare && (
       <div className={styles.strip}>
         <span className={styles.what}>
           <b>▸</b> {compact ? name : `live demo · ${name}`}
@@ -314,6 +316,7 @@ export function Demo({ scene, width, label, compact, own }: { scene: string; wid
           </Button>
         )}
       </div>
+      )}
     </div>
   )
 }

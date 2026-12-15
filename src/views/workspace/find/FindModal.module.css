@@ -1,0 +1,306 @@
+/* The finder's window (FindModal.tsx, D-495): one size from its first frame. */
+.modal {
+  overflow: hidden;
+  border: var(--line-w) solid var(--line-hover);
+  background: var(--bg);
+}
+
+/* A slim head on paper: the field and its three switches. */
+.head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--space-12);
+  padding: 0 var(--space-3) 0 var(--space-4);
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--on-paper);
+}
+
+.field input {
+  color: var(--on-paper);
+  font-size: var(--text-md);
+}
+
+.switches {
+  flex: none;
+}
+
+/* What to look through (the kit's Tabs), and where, at the right. */
+.kinds {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: 0 var(--space-4);
+  border-bottom: var(--line-w) solid var(--line);
+}
+
+.body {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+}
+
+/* The list: grouped by where things live. */
+.list {
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: var(--space-3);
+  border-right: var(--line-w) solid var(--line);
+}
+
+.sectionHead {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-1);
+  background: var(--bg);
+  color: var(--fg-strong);
+}
+
+.sectionGlyph {
+  display: inline-flex;
+  color: var(--tone, var(--fg-dim));
+}
+
+.sectionGlyph svg {
+  width: var(--text-sm);
+  height: var(--text-sm);
+}
+
+.sectionName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.num,
+.sectionCount {
+  color: var(--accent-magenta);
+}
+
+.row {
+  display: flex;
+  border-left: var(--line-w-bold) solid transparent;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 var(--space-2);
+  padding: var(--space-2);
+  cursor: pointer;
+}
+
+.row:hover {
+  background: var(--state-row);
+}
+
+.row[data-picked] {
+  background: color-mix(in srgb, var(--tone) var(--mix-soft), var(--bg-raised));
+  border-left-color: var(--tone);
+}
+
+/* Its tile: what it is, in its colour. */
+.tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  background: color-mix(in srgb, var(--tone) var(--mix-pick), transparent);
+  color: var(--tone);
+  font: var(--text-sm) var(--font-control);
+}
+
+.tile svg {
+  width: var(--text-md);
+  height: var(--text-md);
+}
+
+.rowText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rowTitle,
+.rowLine {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowTitle {
+  color: var(--fg);
+  font-size: var(--text-sm);
+}
+
+.row[data-picked] .rowTitle {
+  color: var(--fg-strong);
+}
+
+.rowLine {
+  display: flex;
+  gap: var(--space-2);
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+}
+
+.rowKind {
+  flex: none;
+  color: var(--tone);
+}
+
+.rowDetail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.none {
+  margin: 0;
+  padding: var(--space-6);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+
+/* The preview: the whole right side; its words over the top, its buttons over the foot. */
+.preview {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.over {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-6) var(--space-12);
+  background: linear-gradient(var(--bg) 55%, transparent);
+  pointer-events: none;
+}
+
+.overKind {
+  color: var(--tone);
+}
+
+.overTitle {
+  margin: 0;
+  overflow: hidden;
+  color: var(--fg-strong);
+  font: var(--weight-bold) var(--text-lg) var(--font-display);
+  line-height: var(--lh-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overBody {
+  max-width: var(--size-xl);
+  margin: var(--space-1) 0 0;
+  color: var(--fg-dim);
+  font-size: var(--text-sm);
+  line-height: var(--lh-body);
+}
+
+.foot {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.zoom {
+  display: inline-flex;
+  gap: var(--space-1);
+  background: var(--bg);
+  border: var(--line-w) solid var(--line);
+}
+
+/* A conversation: its messages under the words, the ones with the hit brighter. */
+.talk {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  overflow-y: auto;
+  padding: calc(var(--space-12) * 2) var(--space-6) calc(var(--space-12) * 1.5);
+}
+
+.msg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  max-width: var(--size-xl);
+  color: var(--fg-dim);
+  font-size: var(--text-sm);
+  line-height: var(--lh-body);
+}
+
+.msg:not([data-run]) {
+  margin-top: var(--space-3);
+}
+
+.msg[data-hit] {
+  color: var(--fg-strong);
+}
+
+.msgWho {
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+}
+
+/* A note: its demo playing, under its words. */
+.demo {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--space-12) * 2.5) var(--space-12) var(--space-12);
+}
+
+.blank {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-faint);
+}
+
+.kindTabs {
+  min-width: 0;
+}
+
+.scope {
+  margin-left: auto;
+}
+
+.more {
+  padding: var(--space-3) var(--space-4);
+}

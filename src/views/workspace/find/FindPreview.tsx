@@ -21,16 +21,17 @@ import paper from '../documents/DocumentPiece.module.css'
 import beside from '../canvas/Beside.module.css'
 
 // `zoom`: how much closer than going there would show it, round the picked match (the wheel or the head's [−] [+]).
-type Props = { dest: Dest | null; re: RegExp | null; w: number; h: number; zoom: number; onZoom: (z: number) => void }
+type Props = { dest: Dest | null; re: RegExp | null; w: number; h: number; zoom: number; onZoom: (z: number) => void; cover?: boolean }
 
 // Memoised: the finder draws again on every key, the preview only when what it shows changes.
-export const FindPreview = memo(function FindPreview({ dest, re, w, h, zoom, onZoom }: Props) {
+export const FindPreview = memo(function FindPreview({ dest, re, w, h, zoom, onZoom, cover }: Props) {
   const box = { w, h }
   const size = useCanvasView((s) => s.size)
   const room = useRef<HTMLDivElement>(null)
   const screen = useRef<HTMLDivElement>(null)
   const lens = useRef<HTMLDivElement>(null)
-  const k = Math.min(box.w / Math.max(1, size.w), box.h / Math.max(1, size.h))
+  // `cover` (the demo branch's modal): the screen fills the box, cut at its sides, its middle the box's.
+  const k = (cover ? Math.max : Math.min)(box.w / Math.max(1, size.w), box.h / Math.max(1, size.h))
   const key = dest ? destKey(dest) : ''
   // The picked match's middle on the (unshrunk) screen: what the zoom closes in on. Found once a match.
   const [focal, setFocal] = useState<{ key: string; x: number; y: number } | null>(null)
@@ -91,10 +92,10 @@ export const FindPreview = memo(function FindPreview({ dest, re, w, h, zoom, onZ
 
   const f = focal?.key === key ? focal : null
   return (
-    <div ref={room} className={styles.room} style={{ height: box.h }}>
-      <div className={styles.frame} style={{ width: size.w * k, height: size.h * k }}>
+    <div ref={room} className={styles.room} data-cover={cover || undefined} style={{ height: box.h }}>
+      <div className={styles.frame} style={cover ? { width: box.w, height: box.h } : { width: size.w * k, height: size.h * k }}>
         {/* At the screen's own size, shrunk: what's in it lays out as it will there. Never live: nothing takes a click. */}
-        <div ref={screen} className={styles.screen} style={{ width: size.w, height: size.h, transform: `scale(${k})` }} inert>
+        <div ref={screen} className={styles.screen} style={{ width: size.w, height: size.h, transform: `${cover ? `translate(${(box.w - size.w * k) / 2}px, ${(box.h - size.h * k) / 2}px) ` : ''}scale(${k})` }} inert>
           <div ref={lens} className={styles.lens} style={{ transform: `scale(${zoom})`, transformOrigin: f ? `${f.x}px ${f.y}px` : '50% 50%' }}>
             <Still.Provider value>{dest && <Shown key={key} dest={dest} lens={lens} scale={scale} refocus={refocus} />}</Still.Provider>
           </div>

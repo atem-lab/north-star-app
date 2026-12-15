@@ -41,14 +41,8 @@
   "src/model/tasks.ts": {
     "rawCut": 1
   },
-  "src/onboarding/Guide.gallery.tsx": {
-    "button": 1
-  },
   "src/onboarding/KindGuide.tsx": {
     "rafLoop": 1
-  },
-  "src/onboarding/Pages.gallery.tsx": {
-    "button": 1
   },
   "src/onboarding/busy.ts": {
     "windowKeys": 4
@@ -132,9 +126,6 @@
   },
   "src/views/workspace/find/FindPreview.tsx": {
     "rafLoop": 1
-  },
-  "src/views/workspace/find/Finder.gallery.tsx": {
-    "dialog": 1
   },
   "src/views/workspace/find/Finder.tsx": {
     "windowKeys": 1,

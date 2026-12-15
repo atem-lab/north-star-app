@@ -163,31 +163,19 @@ switch is in `?`). In a plane's focus it
 explains the plane's items (customer, problem, competitor, idea, feature, package, existing card, text). It's the
 user's "a modal with every component explained", but tied to the menu so nothing extra is opened.
 
-### 4.3 Lessons (the first time something is met)
-A card beside its anchor (a piece, the console, the dock, a panel, a corner button): the prompt's look (`┌ LESSON ·
-FOCUS`, magenta corner marks like the right panel), a demo on top when it has one (small, 16:10), title, body, a
-`1 / 3` and `[next ›]` / `[got it]`, `×`. It points at its anchor with a short magenta lead line (the app's line
-family, D-266). It stays until closed or until the person does what it teaches (then it closes itself with
-"✓ done" for a moment). It never moves with the camera: it is anchored to a *screen* rect sampled when it opens and
-re-sampled on pan/zoom end.
-- **Placement**, in this order: right of the anchor, left, above; if that space holds cards, shift sideways into a
-  clear area before covering any (in a focus: left before right, the right of the screen kept free, D-211; straight
-  above the dock when clear); with no clear spot, beside it all the same with its lead, over the least of what it would
-  rather keep clear (another piece's console frame, a focused lens's cells; never the anchor, the taught piece, its own
-  console, a dock, a panel, the HUD, or any console's buttons); then the **bottom-middle card** (no lead), placed clear
-  of consoles and their buttons when it can be; if even it must cover buttons, beside the anchor with its lead after
-  all, covering the fewest buttons. About 340 px tall with a demo.
-  Measured at its final size before it's first drawn (the title's words size it while they decode), so it never jumps;
-  an anchor that stops being drawn (a toast fading, a menu closing) keeps the card where it was, and one not drawn yet
-  but on the page is never covered.
-- **The right-click's lesson** (`linger: true` in lessons.ts; only it: other `within: menu` lessons, like the move
-  prompt's, close with their menu): shows on the open menu, where it can be tried; when the menu closes it stays where
-  it was (no lead) until its `×`/`esc`/`[got it]`, or the person's next press or key at least 2.5 s later. Chosen over
-  showing it only after the menu closes: its words are about the menu, which is only there to try while open.
-- **Done → next:** `✓ done` stays 1.2 s where the card was (its anchor may be gone, e.g. the console after a focus),
-  breaks cell by cell (320 ms), 300 ms of nothing, then the next lesson builds. The queue waits for that whole ~1.8 s,
-  so two never overlap.
-- Played from `?` it opens in the middle with `[‹ guide]` (lowercase) to go back.
+### 4.3 Lessons (the first time something is met; D-495, replacing D-349's window in the middle)
+A lesson never opens over the work by itself. When one is due (the same triggers and queue as before: a screen,
+panel or piece met the first time, the welcome, what's new), a small **lesson chip** comes in at the top right:
+paper, about 360 × 72, the lesson's own demo looping small on its left (still under reduced motion; a tile in its
+area's colour when it has none), `NEW HERE · AREA` (or `SEEN · AREA`) over its title, then `N pages`, `watch` and
+`×` (later: not marked seen, back next session or from `?`). With several due it pages `1/2 ‹ ›`.
+- **Resting on something that has a lesson** (about 700 ms on a piece, a panel, a dock; never while dragging,
+  typing or in a menu) shows the **same chip** beside it, above its top-left, never over the breadcrumb row; a seen
+  lesson says `SEEN` and `watch again`. No dots or badges mark what has a lesson.
+- **`watch`**, from either chip, the finder or `?`, plays the lesson in one place: a docked card at the top right
+  (the welcome's pages, demo on top, `‹ ›`, Escape closes), the canvas still usable beside it. While it plays the
+  corner chip hides; when it ends, the next due one comes back.
+- The right-click's lesson and the kind guide keep their places (§4.2).
 
 ### 4.4 What's new (people who were here before a release)
 **Only for releases after onboarding ships** (Q-026, answered: nothing was recorded before, so at launch everyone,
@@ -203,16 +191,13 @@ A single line by the side nav or the corner (`try ⌘F to find anything · ×`),
 ≥ 3 minutes in the workspace and 10 s without input, only for a short list of high-value things (focus, finder, `?`,
 following, side view), and **retired** as soon as the person does the thing, even if never shown (TipKit's rule).
 
-### 4.6 `?` the guide
-`?` (free, bound nowhere; ignored while typing) or a `?` in the side nav under the compass opens a prompt in the
-middle like the finder: `# start` (replay the welcome, what's new), then `# areas`: one row per area (canvas, planes
-and cards, links, text, matrix and table, documents, decks and days, together, canvases, settings) with
-`6 / 9 seen`, a `NEW` when one of its lessons is armed, and the finder's fold `[▸ 9 inside]`; → or Enter opens it, ←
-folds it, its lessons hanging off a line under it, each a row `› ✓ focus · work inside a piece` (✓ seen, • not yet,
-`NEW` armed). Enter on a lesson plays it in place (as a lesson in the middle). Typing narrows (and opens what
-matches). `# keys` folds the same way (`[▸ 58 keys]`, a viewer's 31: the ones that only change things left out; every shortcut, from the inventory §C); the switch
-`tips: on | off` sits on the `>` line. Its height is at most the screen minus 48 px top and bottom; the list scrolls
-inside (on a 768 px laptop it does with one area open). A magenta dot on `?` while something new is unseen.
+### 4.6 `?` the guide (D-495: a book)
+`?` (free, bound nowhere; ignored while typing) or the side nav's `?` opens the guide as a window with its head down
+the left side (Window's `head="side"`, as Settings): a field to find a note or a key, `Start here` (how many are not
+seen yet), every area with `N not seen` or `new`, and every shortcut. A page shows its notes as cards (seen or not,
+title, first line, its area and pages); a card plays the note at the top right (§4.3). `Start here`: the welcome and
+what's new big, then what's not seen yet. The book is a part fetched when it opens. The finder finds notes too
+(D-495).
 
 ### 4.7 Teaching empty states (the workspaces page only, D-353)
 Not modals: the empty states themselves teach, then vanish. The empty canvas's, plane's and timeline's faint lines
