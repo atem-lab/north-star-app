@@ -1811,3 +1811,11 @@ changes within budget (200.2/201, 669.7/670, 918.9/919); the tree as it is goes 
 Checked: tsc (app, functions), unit 1394/0 (glance.test.ts 7 new), test:rules 813/0, check:kit/tokens/gallery/lessons/
 repeats/bundle, check:situations 37/37, the inventory, measure:loads within the new baseline, build; on the emulators
 with the functions and the task queue (scratchpad g1.cjs). Not deployed.
+
+## Done (2026-12-15): the sheet's round corner back, everything pushed
+- D-479 set `--radius-window` to 0, and the main screen lifted as a sheet (D-387) took its corner from it, so it went
+  square. The sheet has its own `--radius-sheet` (24 px) now, read by Sheet.module.css and sheet.ts; windows and menus
+  stay square. Checked headless on `npm run situations` (Talk docked: 24 px). a1577301.
+- Pushed with it the commits waiting on main (D-487, D-488, D-489, Popover, Dialog gone). CI's build stopped on
+  `situations:inventory -- --check`: D-487's `deleteWorkspace` had no situation; its `fails`/`slow` taken into the
+  baseline as every other call (ca46c9cd). Deploy green 2026-12-15.
