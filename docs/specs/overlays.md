@@ -17,9 +17,11 @@ magenta. No terminal look in what's redone: no `>` line, no `# SECTION` heads, n
 
 Every window is the one `Window` (src/ui/patterns/Window.tsx), and its anatomy is Window's own:
 
-- **head** (`title`, with `context` over it: the small caps line naming what it's about, `Pazar`, `Matrix`,
-  `Settings`): paper (`--paper`, words `--on-paper`), the close `×` in it at the right. `tone="danger"`: the head is
-  `--danger`, its line too.
+- **head** (`title`, with `context` over it: the small caps line naming what it's about, `Pazar`, `Matrix`):
+  paper (`--paper`, words `--on-paper`), the close `×` in it at the right. `tone="danger"`: the head is
+  `--danger`, its line too. Or down the left side (`head="side"`, D-491): the paper a column the window's height, the
+  title on top and what the window moves between under it (`nav`), the close in the body's top right; below 640 px
+  it goes back on top with its nav as a row.
 - **body**: the page's black, the reading font.
 - **foot** (`foot`, and `aside` on its left): the answers on the right, the go last.
 - its entrance the kit's `Appear` (cell by cell), its line `--line-hover`, square (D-479).
@@ -31,7 +33,7 @@ What was its own window before, now on that anatomy:
 | `Dialog` | `Window` with `title` and `foot` | none: deleted 2026-12-15, its last caller (the workspaces page's naming window) a `Window` |
 | `HazardConfirm` | `Window tone="danger"` + its answers | the question's rules: cancel focused, a press on the dark does nothing, `alertdialog`, it breaks apart on leaving. No tape |
 | `WizardShell` | `Window` with `title` (the thing made) and `foot` (back · cancel next make) | steps, Enter steps on, the preview |
-| `Settings` | `Window` with `title` (the page) and `context` `Settings` | its side list and pages |
+| `Settings` | `Window` with `head="side"`, `title` `Settings`, its pages the `nav` (D-491) | its side list and pages |
 | `DocReader` | `Window` with `title` (the document) | its reading column |
 | a document's "Share it with everyone?" | `Window` with `title` and `foot` | none: a plain small window |
 | onboarding's `Pages` | stays `look="bare"`: its own shape (D-316) | a lesson isn't a window about a thing |

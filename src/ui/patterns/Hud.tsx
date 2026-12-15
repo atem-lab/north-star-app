@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../data/auth'
 import '@atem-lab/kit/name.css'
 import styles from './Hud.module.css'
-import { SettingsButton, type WorkspacePage } from './Settings'
+import { SettingsButton, type WorkspaceSettings } from './Settings'
 import { ButtonGroup } from '../primitives/ButtonGroup'
 import { useSheetRail } from '../foundation/sheet'
 
@@ -25,7 +25,7 @@ type Props = {
   mark?: boolean
   right?: ReactNode
   // The current workspace's pages in the settings modal, and its name for the menu (D-097).
-  settings?: (page: WorkspacePage) => ReactNode
+  settings?: WorkspaceSettings
   settingsName?: string
   // Something in settings wants attention, e.g. people asking to join (D-062).
   settingsBadge?: number

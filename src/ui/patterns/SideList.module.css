@@ -107,3 +107,78 @@
     white-space: nowrap;
   }
 }
+
+.itemName {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+/* What's worth a glance under a page's name: quiet, bolder when something waits there. */
+.note {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--fg-dim);
+  font: var(--weight-regular) var(--text-xs) var(--font-display);
+  letter-spacing: normal;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.note[data-waits] {
+  color: var(--fg-strong);
+  font-weight: var(--weight-bold);
+}
+
+
+/* On paper (a window's side head, D-491): no ground or line of its own; the names in the controls' caps, a note under
+   one, the page you're on an ink block. The window's side head lends it the paper's inks (`--fg…`). */
+.nav[data-on='paper'] {
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.nav[data-on='paper'] :is(.item, .groupLabel) {
+  font-family: var(--font-control);
+  font-weight: var(--weight-control);
+  letter-spacing: var(--track-control);
+}
+
+.nav[data-on='paper'] .item {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-half);
+  height: auto;
+  min-height: var(--control);
+  padding: var(--space-2) var(--space-3);
+  color: var(--fg-strong);
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+}
+
+.nav[data-on='paper'] .item[aria-current='page'],
+.nav[data-on='paper'] .item[aria-current='page'] .note {
+  background: var(--fg-strong);
+  color: var(--paper);
+}
+
+@media (max-width: 640px) {
+  .nav[data-on='paper'] {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .nav[data-on='paper'] .note {
+    display: none;
+  }
+}
+
+.nav[data-on='paper'] .item:hover:not([aria-current='page']) {
+  background: var(--state-hover);
+}

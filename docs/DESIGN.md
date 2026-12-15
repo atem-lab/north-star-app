@@ -325,15 +325,19 @@ Values will be tuned against contrast checks (WCAG AA for text).
   menus, windows, consoles, the marks and the pieces' names), through `--ui` (tokens.css). What's in the world (a
   canvas's, a plane's, a piece's contents) keeps canvas px and the camera's zoom. It's set when the knob is let go
   (the page would grow under the hand mid-drag); `--ui-page` on `<html>`, set before the first paint.
-- Settings (D-064, D-097): your square opens it on the account page, the gear on the last page used. A modal with a side
-  menu in groups, `YOU` (account, display) and `WORKSPACE <name>` (general, people, export; only inside a workspace),
-  the current page a filled pill; on the right a head that never scrolls (the page's title, one line about it, the
-  close) and under it the page, which scrolls alone, so nothing passes under the close (D-404). A page's groups have no
-  box: a numbered rule over each (`01 KEYS ──`, the kit's `Rule`), dashed lines between its rows, a small note under
-  them; a page with one group has no rule. Buttons are all the small pill; filled only for a page's one go
-  (`download .zip`), magenta ink for what takes away (`remove`, `deny`). Below 640 px the menu becomes tabs and every
-  control goes under its words. The agent's page (keys, model, usage) is under `YOU`. Signed out there are no controls
-  (D-069).
+- Settings (D-064, D-097; its layout D-491, replacing D-404's): your square opens it on the account page, the gear on
+  the last page used. A modal `Window` with its paper head down the left side (`head="side"`): `Settings` on top, the
+  pages under it in groups, `YOU` (account, the agent's page, display) and the workspace's name (general, people, agent
+  key, export; only inside a workspace), the kit's `SideList` on paper, the current page an ink block. Under a page's
+  name a line only when it's worth a glance: who is signed in, `N asking to join` and, for an owner, `no key yet` in
+  bold; never a setting's value (`100 %`) or what a page is for. Beside it the page scrolls whole, opening with its
+  title, one line on what it's for and, with a square, who what's changed there reaches (`ONLY YOU, IN THIS BROWSER`,
+  `EVERYONE IN PAZAR`). Its groups under plain caps heads over a line (no numbers), lines between rows, a note with a
+  line on its left. Every row an aligned form: the name (caps) and its words in a left column of one width, the control
+  in the right column, all starting at the same line; a field fills that column, and every button, group of buttons,
+  one-of-several (Choice `boxed`: squares, the picked one filled) or slider stands at the row's right edge, never mid-row.
+  Below 640 px the side head goes on top with its pages as tabs, and every control goes under its words. Signed out
+  there are no controls (D-069).
 - Menus (`src/ui/patterns/Menu.tsx`, `ContextMenu.tsx`, `InPlaceMenu.tsx`) are one panel, `PromptPanel` (D-222, D-350;
   its look D-482, docs/specs/overlays.md §3), built cell by cell: square, a line round the page's black, no cyan line,
   no terminal marks. On top, on paper (`--paper`), what it's about (`MenuHead`: a card's badge and name, a workspace's

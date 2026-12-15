@@ -4,6 +4,8 @@ import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } f
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { WORKSPACES } from '../../../app/paths'
 import { useAuth } from '../../../data/auth'
+import { useAiConfig } from '../../../data/workspaceKey'
+import { SideNote } from '../../../ui/patterns/SideList'
 import { setReadOnly } from '../../../data/history'
 import { setWhole } from '../../../state/whole'
 import type { WithId } from '../../../data/hooks'
@@ -16,6 +18,7 @@ import { usePlaceAddress } from '../places/placeAddress'
 import { filesAvailable } from '../../../data/documents'
 import {
   canEditIn,
+  roleOf,
   describeWorkspace,
   DESCRIPTION_MAX,
   ensureMemberEntry,
@@ -141,7 +144,7 @@ function Opened({ wid, workspace, data, isLoading, whole }: { wid: string; works
         loading={isLoading}
         editor={editor}
         canvasName={previewCanvasName(shown)}
-        settings={(page) => <WorkspaceSettings page={page} wid={wid} workspace={workspace} requests={requests.data} />}
+        settings={(page, part) => (part === 'note' ? page === 'key' && <KeyNote wid={wid} workspace={workspace} /> : <WorkspaceSettings page={page} wid={wid} workspace={workspace} requests={requests.data} />)}
         settingsBadge={requests.data.length}
       >
         {!isLoading && <DocReader />}
@@ -168,6 +171,18 @@ function useShownCanvas(wid: string, canvas: string) {
 // D-427) and export (D-080, D-246).
 type SettingsProps = { page: WorkspacePage; wid: string; workspace: WorkspaceCtx['workspace']; requests: WithId<JoinRequest>[] }
 
+// Under `agent key` in Settings' menu (D-491): `no key yet`, for an owner, who can give one; read only while Settings is
+// open.
+function KeyNote({ wid, workspace }: { wid: string; workspace: WorkspaceCtx['workspace'] }) {
+  const { user } = useAuth()
+  return roleOf(workspace, user?.id) === 'owner' ? <NoKeyYet wid={wid} /> : null
+}
+
+function NoKeyYet({ wid }: { wid: string }) {
+  const config = useAiConfig(wid)
+  return config.isLoading || config.error || config.data?.hasKey ? null : <SideNote waits>no key yet</SideNote>
+}
+
 function WorkspaceSettings({ page, wid, workspace, requests }: SettingsProps) {
   const [error, setError] = useState<string | null>(null)
   const { user } = useAuth()
@@ -185,7 +200,7 @@ function WorkspaceSettings({ page, wid, workspace, requests }: SettingsProps) {
     <>
       <Section note={editor ? undefined : "You're a viewer here: an owner can make you an editor."}>
         <Row label="name" hint="Shown in the breadcrumb and on the workspaces page.">
-          {editor ? <CommitField line empty="undo" label="Workspace name" value={workspace.name} maxLength={WORKSPACE_NAME_MAX} onSave={(n) => n.trim() && void renameWorkspace(wid, n)} /> : <span>{workspace.name}</span>}
+          {editor ? <CommitField line empty="undo" label="Workspace name" value={workspace.name} maxLength={WORKSPACE_NAME_MAX} onSave={(n) => n.trim() && void renameWorkspace(wid, n)} /> : <p>{workspace.name}</p>}
         </Row>
         <Row wide label="what we're building" hint="A sentence or two. The agent reads it first.">
           {editor ? (
@@ -201,7 +216,7 @@ function WorkspaceSettings({ page, wid, workspace, requests }: SettingsProps) {
               onSave={(d) => run(describeWorkspace(wid, d))}
             />
           ) : (
-            <span>{workspace.description || 'not written yet'}</span>
+            <p>{workspace.description || 'not written yet'}</p>
           )}
         </Row>
       </Section>

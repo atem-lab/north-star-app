@@ -194,7 +194,7 @@ function Overview({ board, busy, act, eur }: Ctx) {
   const refused = Object.entries(t.refused ?? {})
   return (
     <>
-      <Section n={1} label="the switch">
+      <Section label="the switch">
         <Row label="North Star's key" hint={board.pub.on ? (board.pub.hasKey ? 'On: people it is open to may use it.' : 'On, but no key is set.') : 'Off: nobody uses it; a run going on stops at its next call.'}>
           {board.pub.on ? (
             <Button tone="hazard" disabled={busy} onClick={() => setAsk(true)}>
@@ -207,7 +207,7 @@ function Overview({ board, busy, act, eur }: Ctx) {
           )}
         </Row>
       </Section>
-      <Section n={2} label="this month">
+      <Section label="this month">
         <Row label="spent" hint={`At €1 = $${board.rate.toFixed(4)}. ${t.reserved ? `${eur(t.reserved)} held for calls under way.` : ''}`}>
           <span className={styles.big}>
             {eurOf(used)}
@@ -233,10 +233,10 @@ function Overview({ board, busy, act, eur }: Ctx) {
           </Row>
         )}
       </Section>
-      <Section n={3} label="by day">
+      <Section label="by day">
         <Bars eur={eur} items={Object.entries(t.days ?? {}).sort(([a], [b]) => Number(a) - Number(b)).map(([d, v]) => [new Date(`${board.month}-${d.padStart(2, '0')}T12:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }), v] as [string, number])} />
       </Section>
-      <Section n={4} label="by model">
+      <Section label="by model">
         <Bars eur={eur} items={Object.entries(t.models ?? {}).map(([k, v]) => [k.replace(/_/g, '.'), v] as [string, number]).sort((a, b) => b[1] - a[1])} />
       </Section>
       {ask && (
@@ -268,7 +268,7 @@ function People({ board, busy, act, eur, showCalls }: Ctx) {
   }
   return (
     <>
-      <Section n={1} label="people" count={board.people.length}>
+      <Section label="people" count={board.people.length}>
         <Field label="find a person" placeholder="find by name or email" value={find} onChange={setFind} />
         <Table
           head={['who', 'this month', 'calls', 'last used', '']}
@@ -292,7 +292,7 @@ function People({ board, busy, act, eur, showCalls }: Ctx) {
         />
         {open && board.people.find((p) => p.uid === open) && <PersonPanel p={board.people.find((p) => p.uid === open)!} board={board} busy={busy} act={act} showCalls={showCalls} />}
       </Section>
-      <Section n={2} label="invited" count={board.invites.length} note={board.priv.invitedOnly ? 'Only invited people may use it now (key and limits → who).' : 'Anyone signed in may use it now; the invites wait for when it is invited only again.'}>
+      <Section label="invited" count={board.invites.length} note={board.priv.invitedOnly ? 'Only invited people may use it now (key and limits → who).' : 'Anyone signed in may use it now; the invites wait for when it is invited only again.'}>
         <form className={styles.inline} onSubmit={submit}>
           <Field className={styles.grow} label="an email to invite" type="email" placeholder="name@example.com" value={invite} onChange={setInvite} />
           <Button tone="main" type="submit" disabled={busy || !invite.trim()}>
@@ -356,7 +356,7 @@ function Runs({ board, busy, act, who, eur }: Ctx) {
   const order = (s: string) => (s === 'running' || s === 'queued' ? 0 : s === 'failed' ? 1 : 2)
   const list = [...board.runs].sort((a, b) => order(a.status) - order(b.status) || b.createdAt - a.createdAt)
   return (
-    <Section n={1} label="runs" count={board.runs.length} note="Going and failed ones first.">
+    <Section label="runs" count={board.runs.length} note="Going and failed ones first.">
       <Table
         wide={3}
         head={['when', 'who', 'model', 'status', 'cost', '']}
@@ -393,7 +393,7 @@ function Calls({ board, who, eur, of, setOf }: Ctx & { of: string; setOf: (uid: 
   const list = board.calls.filter((c) => (!of || c.uid === of) && (status === 'all' || c.status === status) && (model === 'all' || c.model === model))
   const people = [{ value: '', label: 'everyone' }, ...board.people.filter((p) => p.calls > 0).map((p) => ({ value: p.uid, label: who(p.uid) }))]
   return (
-    <Section n={1} label="calls" count={list.length} note={`The newest ${board.calls.length} calls. A cost marked ~ is a guess: its answer never came.`}>
+    <Section label="calls" count={list.length} note={`The newest ${board.calls.length} calls. A cost marked ~ is a guess: its answer never came.`}>
       <div className={styles.inline}>
         <Select ariaLabel="whose calls" value={of} options={people} onChange={setOf} />
         <Select ariaLabel="calls by status" value={status} options={STATUSES.map((s) => ({ value: s, label: s === 'all' ? 'any status' : s }))} onChange={setStatus} />
@@ -462,7 +462,7 @@ function KeyAndLimits({ board, busy, act }: Ctx) {
   )
   return (
     <>
-      <Section n={1} label="key" note="North Star's own OpenAI key. Sent once, checked with OpenAI, kept encrypted on the server: no browser sees it again.">
+      <Section label="key" note="North Star's own OpenAI key. Sent once, checked with OpenAI, kept encrypted on the server: no browser sees it again.">
         <Row label="OpenAI key" wide={!has || replacing} hint={has && !replacing ? `Set ${when(board.priv.keySetAt)}.` : 'From the OpenAI project with its own hard limit (§11).'}>
           {has && !replacing ? (
             <>
@@ -481,7 +481,7 @@ function KeyAndLimits({ board, busy, act }: Ctx) {
           )}
         </Row>
       </Section>
-      <Section n={2} label="limits" note="In euros a month, at the month's rate; a call is held for its worst case first, so nobody goes over.">
+      <Section label="limits" note="In euros a month, at the month's rate; a call is held for its worst case first, so nobody goes over.">
         <Row label="a person" hint="Each person's month; one person's own limit is set under people.">
           {limit('the limit a person a month, in euros', board.pub.personCents, false, (c) => setLab({ personCents: c! }))}
         </Row>
@@ -489,7 +489,7 @@ function KeyAndLimits({ board, busy, act }: Ctx) {
           {limit('the limit for everyone a month, in euros', board.priv.totalCents, true, (c) => setLab({ totalCents: c }))}
         </Row>
       </Section>
-      <Section n={3} label="who and which">
+      <Section label="who and which">
         <Row label="who" hint={board.priv.invitedOnly ? 'Only invited people (people → invited), by the email they sign in with.' : 'Anyone signed in to North Star.'}>
           <Choice label="who may use it" bare options={['invited', 'everyone'] as const} value={board.priv.invitedOnly ? 'invited' : 'everyone'} onChange={(v) => void act(() => setLab({ invitedOnly: v === 'invited' }), v === 'invited' ? 'Invited people only.' : 'Open to everyone signed in.')} />
         </Row>
@@ -531,7 +531,7 @@ const shown = (v: unknown, who?: (uid: string) => string) =>
 function Audit({ board, who }: Ctx) {
   const c = board.health.chain
   return (
-    <Section n={1} label="audit" count={board.audit.length} note={c.ok ? `The chain holds (the last ${c.seen ?? 0} entries checked).` : `The chain is broken at ${c.at}: ${c.why}.`}>
+    <Section label="audit" count={board.audit.length} note={c.ok ? `The chain holds (the last ${c.seen ?? 0} entries checked).` : `The chain is broken at ${c.at}: ${c.why}.`}>
       <div className={styles.inline}>
         <Button
           disabled={!board.audit.length}
@@ -574,7 +574,7 @@ function Health({ board }: Ctx) {
     ["the month's rate", `€1 = $${board.rate.toFixed(4)}`, false],
   ]
   return (
-    <Section n={1} label="now" note="Mails to the lab at 50, 80 and 100 % of the total, and on these going wrong, come later (§10).">
+    <Section label="now" note="Mails to the lab at 50, 80 and 100 % of the total, and on these going wrong, come later (§10).">
       {rows.map(([label, value, bad]) => (
         <Row key={label} label={label}>
           <span className={styles.num} data-bad={bad || undefined}>

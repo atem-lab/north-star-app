@@ -1819,3 +1819,11 @@ with the functions and the task queue (scratchpad g1.cjs). Not deployed.
 - Pushed with it the commits waiting on main (D-487, D-488, D-489, Popover, Dialog gone). CI's build stopped on
   `situations:inventory -- --check`: D-487's `deleteWorkspace` had no situation; its `fails`/`slow` taken into the
   baseline as every other call (ca46c9cd). Deploy green 2026-12-15.
+
+## Done (2026-12-15): Settings in a side head, an aligned form (D-491)
+- Window `head="side"` + `nav`; SideList `on="paper"` with `SideNote`; Choice/Tabs `boxed`; Settings' pages a title,
+  what they're for and who they reach, plain group heads, every Row an aligned form with buttons at the right edge;
+  `no key yet` for an owner from `ai/config` while open; lesson `settings` v7 and a what's-new line. The four shells and
+  the content directions were tried in the worktree `~/Documents/ns-settings` (demo only, not merged) and
+  `.demo/settings/`. Checked: tsc, tokens, kit, repeats, gallery, lessons, unit 1208, headless every page owner and
+  viewer, dark and light, 1440 and 420.

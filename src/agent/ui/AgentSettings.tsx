@@ -191,7 +191,7 @@ function KeyRow({ provider, onSaid }: { provider: ProviderId; onSaid: (s: { text
             value={draft}
             onChange={setDraft}
           />
-          {serverAgentOn() && <Choice label="keep it in" bare options={WHERE} value={where} onChange={(w: KeptWhere) => setWhere(w)} />}
+          {serverAgentOn() && <Choice label="keep it in" bare boxed options={WHERE} value={where} onChange={(w: KeptWhere) => setWhere(w)} />}
           <Button tone="main" type="submit" disabled={!draft.trim()} working={busy} ended={saved}>
             save
           </Button>
@@ -214,7 +214,6 @@ function KeySection() {
   return (
     <>
       <Section
-        n={1}
         label="keys"
         note={
           serverAgentOn()
@@ -231,7 +230,7 @@ function KeySection() {
           </p>
         )}
       </Section>
-      <Section n={2} label="model">
+      <Section label="model">
         <Row label="model" hint={s.model ? `${FIT_WORDS[rows.find((r) => r.id === s.model)?.fit ?? 'unknown']}. Each chat can switch it in its header.` : `Suggested: ${suggest}. Pick one to keep it; each chat can switch it.`}>
           <Select
             wide
@@ -243,7 +242,7 @@ function KeySection() {
         </Row>
         {reasons(shown) && (
           <Row label="reasoning" hint="How hard the model thinks before answering. High is slower and uses more tokens.">
-            <Choice label="reasoning" bare options={EFFORTS} value={s.effort} onChange={(e: Effort) => s.setEffort(e)} />
+            <Choice label="reasoning" bare boxed options={EFFORTS} value={s.effort} onChange={(e: Effort) => s.setEffort(e)} />
           </Row>
         )}
       </Section>
@@ -289,7 +288,7 @@ function PaySection() {
   }
   const eur = (c: number) => `€${(c / 100).toFixed(2)}`
   return (
-    <Section n={3} label="who pays">
+    <Section label="who pays">
       <Row label="new chats" hint="Auto: your own key, else the workspace's when its owners let you, else North Star's. Each chat can switch it by its prompt.">
         <Select ariaLabel="who pays for new chats" value={pay} options={PAYS.map((p) => ({ value: p, label: PAY_LABEL[p] }))} onChange={(p) => useAgentSettings.getState().setPay(p as Pay)} />
       </Row>
@@ -327,7 +326,7 @@ function UsageSection() {
   const since = new Date(now.getFullYear(), now.getMonth(), 1).getTime()
   const u = sumUsage(readUsage(), since)
   return (
-    <Section n={serverAgentOn() ? 4 : 3} label="usage">
+    <Section label="usage">
       <Row label="this month" hint={`Since ${new Date(since).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}. Counts only, kept in this browser: never your messages or your key.`}>
         <span className={styles.usage}>
           {plural(u.answers, 'answer')} · {k(u.input)} in{u.cached ? ` (${k(u.cached)} cached)` : ''} · {k(u.output)} out

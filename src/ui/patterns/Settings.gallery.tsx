@@ -56,7 +56,7 @@ export default example({
     'account: by a link and Google': { render: account({ ways: ['email', 'google'] }), note: 'two ways into one account' },
     parts: () => (
       <div style={{ width: 640, display: 'grid', gap: 'var(--space-6)' }}>
-        <Section n={1} label="general" count={4} note="Only owners change the name.">
+        <Section label="general" count={4} note="Only owners change the name.">
           <Row label="name" hint="Shown to everyone in it.">
             <CommitField line empty="undo" label="Workspace name" value="Pazar" onSave={() => {}} />
           </Row>

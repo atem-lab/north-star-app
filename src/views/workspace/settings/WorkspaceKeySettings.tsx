@@ -104,7 +104,6 @@ export function WorkspaceKeyView({ wid, workspace, me, config, names, spend = []
   return (
     <>
       <Section
-        n={1}
         label="key"
         note="One OpenAI key for everyone's agent, paid by whoever owns the key. It's sent once to North Star's server and kept there encrypted: no browser sees it again, not even yours."
       >
@@ -141,9 +140,9 @@ export function WorkspaceKeyView({ wid, workspace, me, config, names, spend = []
       </Section>
       {has && (
         <>
-          <Section n={2} label="who" note="Owners always use it; viewers never do (they use their own key).">
+          <Section label="who" note="Owners always use it; viewers never do (they use their own key).">
             <Row label="editors" hint={access === 'everyone' ? 'Every editor, now and later.' : 'Only the editors ticked.'}>
-              <Choice label="who may use the key" bare options={ACCESS} value={access} onChange={(a: KeyAccess) => void setKeyAccess(wid, a, allowed)} />
+              <Choice label="who may use the key" bare boxed options={ACCESS} value={access} onChange={(a: KeyAccess) => void setKeyAccess(wid, a, allowed)} />
             </Row>
             {access === 'chosen' &&
               (editors.length ? (
@@ -160,7 +159,7 @@ export function WorkspaceKeyView({ wid, workspace, me, config, names, spend = []
                 <Note>No editors yet: make someone an editor in people.</Note>
               ))}
           </Section>
-          <Section n={3} label="models" note="The models the workspace key runs. A model not ticked is refused, so nobody spends on one you didn't choose.">
+          <Section label="models" note="The models the workspace key runs. A model not ticked is refused, so nobody spends on one you didn't choose.">
             {OPENAI_MODELS.map((m) => (
               <Row key={m.id} label={m.id} hint={`${FIT_WORDS[m.fit]}${m.id === SUGGESTED ? ' · suggested' : ''}`}>
                 <Checkbox
@@ -171,7 +170,7 @@ export function WorkspaceKeyView({ wid, workspace, me, config, names, spend = []
               </Row>
             ))}
           </Section>
-          <Section n={4} label="limits" note="A month's use, counted in dollars as OpenAI bills it and shown in euros. When a limit is reached the agent stops and says so; it starts again on the 1st.">
+          <Section label="limits" note="A month's use, counted in dollars as OpenAI bills it and shown in euros. When a limit is reached the agent stops and says so; it starts again on the 1st.">
             {(['person', 'total'] as const).map((which) => (
               <Row key={which} label={which === 'person' ? 'per person' : 'in all'} hint={limits[which] === undefined ? 'None. Type an amount in euros.' : 'Euros a month. Empty: none.'}>
                 <CommitField
@@ -189,7 +188,7 @@ export function WorkspaceKeyView({ wid, workspace, me, config, names, spend = []
               </Row>
             ))}
           </Section>
-          <Section n={5} label="this month" count={spend.filter((s) => s.uid).length || undefined}>
+          <Section label="this month" count={spend.filter((s) => s.uid).length || undefined}>
             <Row label="everyone">
               <span className={styles.state}>{of(spend.find((s) => !s.uid), limits.total)}</span>
             </Row>

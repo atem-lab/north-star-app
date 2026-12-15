@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-15-settings',
+    date: '2026-12-15',
+    title: 'Settings, laid out anew',
+    items: [
+      // D-491: the pages down a paper column, a line under one when something waits there; every setting an aligned row.
+      { title: 'What waits, at a glance', tab: 'settings', line: 'Settings’ pages run down its left side; a line under one says when something waits there, like someone asking to join.', lessons: ['settings'] },
+    ],
+  },
+  {
     id: '2026-12-15-new-workspace',
     date: '2026-12-15',
     title: 'Naming a new workspace',

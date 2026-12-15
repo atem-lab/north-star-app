@@ -6,7 +6,9 @@
 // - a scrim behind a modal one, a press on it closing it (or kept by the caller: `scrimPress`);
 // - the frame: a line round the page's black, or `look="bare"` for a caller with its own;
 // - its anatomy (D-482, docs/specs/overlays.md §2): with a `title`, a paper head (`context` over the title, the close
-//   in it, `tone="danger"` red), the body, and a `foot` (the answers on the right, `aside` on the left);
+//   in it, `tone="danger"` red), the body, and a `foot` (the answers on the right, `aside` on the left); the head
+//   across the top, or down the left side as a column (`head="side"`) with what the window moves between under the
+//   title (`nav`: Settings' pages, D-491);
 // - the one close, `×` (D-219): in the head when there is one, else in the corner when asked for (`close`);
 // - an entrance: the cell-by-cell build (`cells`, Appear; a titled window's own), the small one (`enter`) or none;
 // - into the body (`portal`), or where it's drawn;
@@ -31,6 +33,10 @@ type Props = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
   // something that can't be undone. A window with a title is named by it.
   title?: ReactNode
   context?: ReactNode
+  // Where the paper head stands (D-491): across the top (default), or down the left side as a column the window's
+  // full height, with `nav` (the pages it moves between) under the title; the close then in the body's top right.
+  head?: 'top' | 'side'
+  nav?: ReactNode
   tone?: 'danger'
   // The foot: its answers (Buttons, the go last) on the right, `aside` on the left (a wizard's `back`).
   foot?: ReactNode
@@ -70,6 +76,8 @@ export function Window({
   children,
   title,
   context,
+  head = 'top',
+  nav,
   tone,
   foot,
   aside,
@@ -110,6 +118,7 @@ export function Window({
     'aria-label': label,
     'aria-labelledby': labelledBy ?? (headed && !label ? titleId : undefined),
     'data-tone': tone,
+    'data-head': headed && head === 'side' ? 'side' : undefined,
     tabIndex: -1,
     className: [look === 'frame' ? styles.window : styles.bare, entrance === 'enter' ? enter.enter : undefined, className].filter(Boolean).join(' '),
     onKeyDown: (e: ReactKeyboardEvent<HTMLElement>) => {
@@ -122,28 +131,48 @@ export function Window({
       <CloseIcon />
     </Button>
   )
-  const inner = headed ? (
+  const named = (
+    <div className={styles.named}>
+      {context !== undefined && <p className={styles.context}>{context}</p>}
+      <h2 id={titleId} className={styles.title}>
+        {title}
+      </h2>
+    </div>
+  )
+  const footer = foot !== undefined && (
+    <footer className={styles.foot}>
+      <span>{aside}</span>
+      <ButtonGroup>{foot}</ButtonGroup>
+    </footer>
+  )
+  const body = (
+    <div className={styles.body} data-flush={flush || undefined}>
+      {children}
+    </div>
+  )
+  const inner = !headed ? null : head === 'side' ? (
     <>
-      <header className={styles.head}>
-        <div className={styles.named}>
-          {context !== undefined && <p className={styles.context}>{context}</p>}
-          <h2 id={titleId} className={styles.title}>
-            {title}
-          </h2>
-        </div>
-        {(close || tone !== 'danger') && closeButton}
+      <header className={styles.side}>
+        {named}
+        {nav}
       </header>
-      <div className={styles.body} data-flush={flush || undefined}>
-        {children}
+      <div className={styles.sideMain}>
+        {(close || tone !== 'danger') && <span className={styles.close}>{closeButton}</span>}
+        {body}
+        {footer}
       </div>
-      {foot !== undefined && (
-        <footer className={styles.foot}>
-          <span>{aside}</span>
-          <ButtonGroup>{foot}</ButtonGroup>
-        </footer>
-      )}
     </>
   ) : (
+    <>
+      <header className={styles.head}>
+        {named}
+        {(close || tone !== 'danger') && closeButton}
+      </header>
+      {body}
+      {footer}
+    </>
+  )
+  const shownInner = inner ?? (
     <>
       {close && onClose && (
         <span className={styles.close}>{closeButton}</span>
@@ -154,11 +183,11 @@ export function Window({
   const win =
     entrance === 'cells' ? (
       <Appear as="section" elRef={root} {...box}>
-        {inner}
+        {shownInner}
       </Appear>
     ) : (
       <section ref={root as RefObject<HTMLElement>} {...box}>
-        {inner}
+        {shownInner}
       </section>
     )
   const shown = modal ? (

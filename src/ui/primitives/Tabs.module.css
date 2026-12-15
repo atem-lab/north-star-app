@@ -72,3 +72,36 @@
   color: var(--fg-dim);
   letter-spacing: 0;
 }
+
+/* Boxed segments (D-491): squares side by side in one line round them, the picked one filled with the ink; no rule
+   under the word. */
+.row[data-boxed] {
+  gap: 0;
+  border: var(--line-w) solid var(--line-hover);
+}
+
+.row[data-boxed] .option {
+  height: var(--control);
+  padding: 0 var(--space-4);
+}
+
+.row[data-boxed] .option + .option {
+  border-left: var(--line-w) solid var(--line-hover);
+}
+
+.row[data-boxed] .option::after {
+  display: none;
+}
+
+.row[data-boxed] .option:hover:not(:disabled, [aria-checked='true']) {
+  background: var(--state-row);
+}
+
+.row[data-boxed] .option[aria-checked='true'] {
+  background: var(--button-on, var(--fg-strong));
+  color: var(--bg);
+}
+
+.row[data-boxed] .option:focus-visible {
+  background: var(--state-focus);
+}

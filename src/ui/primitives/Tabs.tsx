@@ -10,6 +10,7 @@
 // Tabs that don't fit stay one row and scroll sideways (never a second row): the picked one is kept in view, the wheel
 // scrolls them while there's more that way, and the edge where more is hidden fades (`data-more`). Steps (`even`) never
 // scroll; they cut their names with `…`.
+// `boxed` segments (D-491: a settings row's one-of-several) are squares side by side in one line, the picked one filled.
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import styles from './Tabs.module.css'
 
@@ -27,10 +28,11 @@ type Props<T extends string> = {
   progress?: boolean
   even?: boolean
   keyboard?: boolean
+  boxed?: boolean
   className?: string
 }
 
-export function Tabs<T extends string>({ options, value, onChange, label, look = 'tabs', onReclick, edit, disabled, progress, even, keyboard = true, className }: Props<T>) {
+export function Tabs<T extends string>({ options, value, onChange, label, look = 'tabs', onReclick, edit, disabled, progress, even, keyboard = true, boxed, className }: Props<T>) {
   const row = useRef<HTMLDivElement>(null)
   const tabs = look === 'tabs'
   // None current (a group beside another sharing one choice: a deck's tabs while MINE is open, a Choice with nothing
@@ -48,7 +50,7 @@ export function Tabs<T extends string>({ options, value, onChange, label, look =
     requestAnimationFrame(() => row.current?.querySelector<HTMLElement>(`[data-value="${CSS.escape(next.value)}"]`)?.focus())
   }
   return (
-    <div ref={row} className={[styles.row, className].filter(Boolean).join(' ')} data-look={look} data-scrollbar={tabs ? 'none' : undefined} data-even={even || undefined} data-more={more} role={tabs ? 'tablist' : 'radiogroup'} aria-label={label} onKeyDown={move}>
+    <div ref={row} className={[styles.row, className].filter(Boolean).join(' ')} data-look={look} data-scrollbar={tabs ? 'none' : undefined} data-even={even || undefined} data-boxed={boxed || undefined} data-more={more} role={tabs ? 'tablist' : 'radiogroup'} aria-label={label} onKeyDown={move}>
       {options.map((o, i) => {
         const on = o.value === value
         return (

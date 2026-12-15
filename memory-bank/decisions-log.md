@@ -7517,6 +7517,7 @@ Seen by the user in the real app after the shader fix (2026-11-07): "oldu". Comm
 - Checked: tsc, vitest, every check, both builds, check:scenes (76), check:gallery:live; the DOM of 50 more gallery states (the floating things, the matrix, its setup, the decks) against the old tree: 44 the same, 6 differ only in a link's hit width behind the menu (the canvas's first fit, either way between runs); the arrow keys tried headless in the matrix's dashed card. *Not yet:* seen in the real app.
 
 ### D-404 · 2026-11-17 · Accepted (the user: "ayarlar modalına baştan sonra çeki düzen vermek istiyorum… Düğmeler falan hemen textlerin yanında ya da kapatma x tuşu karakterlerin üstüne çıkıyor"; of the three choices on the port preview: "yan menü, numaralı, sağda"; changes D-097's and D-387's look of Settings): Settings laid out anew
+- **Its layout superseded by D-491** (2026-12-15: a side head, plain group heads, an aligned form); what follows is the history.
 - **What was wrong** (read from the gallery's shots): the close floated over the scrolling page, so rows passed under it; a control sat right after a 260 px column of words with the row's right half empty; hints wrapped to five lines in that column; buttons of two sizes and three fills on one page; the model's name cut; boxes with a label cut into the line and a washed foot.
 - **The head never scrolls:** the page's title, its one line and the close are a head with a line under it; only the page under it scrolls.
 - **Side menu kept** (over tabs on top, and over one long sheet of all six pages): the current page a filled pill, no `>`, the keyboard's ring on the pill; the workspace's name after `WORKSPACE`.
@@ -8690,3 +8691,27 @@ twenty 154 → 12 listeners, 211 → 41 documents, 1.85 → 0.33 s. On the emula
 writes, three refreshes; leaving and deleting take the glances away.
 **Not yet:** deployed (functions, then rules, then the app; asked first). What others did shows within about 20 s
 instead of at once while the page is open.
+
+### D-491 · 2026-12-15 · Accepted (the user, of four shells at .demo/settings: "kâğıt sütunla devam edelim … Modallar şuanda sadece yatay header alıyor ancak onu artık dikey header alcak şekilde güncelle"; on the left column: "gereksiz şeyler yazmasın %100 gibi. Sadece mantıklı olcak şeyler … kim logged in yada bekleyen istek talep var mı yada agent key in olmaması"; of the pages' insides, after three more directions (Künye, Ayna, Form kâğıdı): "hizalı formdan devam, onu implemente et. Tek beklentim bütün buttonlar sağa yaslansın, textin hemen yanında satırın ortalarında button olmasın"; replaces D-404's layout): Settings in a side head, every row an aligned form
+- **What:** `Window` takes its paper head down the left side (`head="side"`, `nav` under the title, the close in the
+  body's corner; on top again below 640 px): a window's ability, Settings the first to use it. Settings' pages are the
+  kit's `SideList` `on="paper"` there, groups `YOU` and the workspace's name, the current page an ink block; under a
+  page's name a `SideNote` only when worth a glance: who is signed in, `N asking to join` (bold), `no key yet` for an
+  owner (bold, read from `ai/config` only while Settings is open; `WorkspaceSettings(page, 'note')`). The page scrolls
+  whole: its title, what it is for, who it reaches (a square and caps: `ONLY YOU, IN THIS BROWSER`,
+  `EVERYONE IN PAZAR`). Groups: plain caps heads over a line, no numbers (`Section` lost `n`; the backoffice too); rows
+  parted by lines; notes with a line on their left. Every `Row` an aligned form: name (caps) and words in a left column
+  of one width, the control in the right, all at one line; a field, a form or a written value (`<p>`) fills it, every
+  button, group, one-of-several (Choice `boxed`, a new kit look: squares, the picked one filled) or slider at the row's
+  right edge. The lesson `settings` v7 and a what's-new line.
+- **Why:** the old side list and right side "don't look good"; the user picked the paper column of four shells (A paper
+  column, B tabs in the head, C one scroll, D overview tiles), wanted it as a Window feature rather than Settings' own,
+  and the aligned form of the pages' insides (over grouped panels and tiles, and over Künye, values first; Ayna,
+  pictures for display; Form kâğıdı, a printed form), with buttons never in the middle of a row.
+- **Not chosen:** a value under each page's name (`100 %`, `dark`), what a page is for there, the export page's line;
+  the workspace's colour square by its name (Settings doesn't know the workspace's place in your list, so no colour is
+  made up). Not done yet: People's `remove` into a menu, one danger block at a page's foot, the agent's notes made
+  shorter.
+- **Verified:** tsc, check:tokens 0, check:kit and check:repeats in their baselines, check:gallery (Window's side head,
+  SideList on paper, Choice boxed), check:lessons, unit tests 1208; every page in headless Chrome on the situations
+  stage as owner and viewer, dark and light, 1440 and 420 wide, scrolled to the end, no errors.

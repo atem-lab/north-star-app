@@ -132,3 +132,60 @@
 .body[data-flush] {
   padding: 0;
 }
+
+/* The head down the left side (`head="side"`, D-491): the paper a column the window's full height, its title on top and
+   what the window moves between under it; the body beside it, the close in its top right corner. */
+.window[data-head='side'] {
+  display: grid;
+  grid-template-columns: var(--window-side, calc(var(--modal-nav-w) + var(--space-8))) minmax(0, 1fr);
+}
+
+.side {
+  --fg: var(--on-paper);
+  --fg-strong: var(--on-paper);
+  --fg-dim: var(--on-paper-dim);
+  --fg-muted: var(--on-paper-dim);
+  --state-hover: color-mix(in srgb, var(--on-paper) var(--mix-pick), transparent);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-height: 0;
+  overflow-y: auto;
+  margin: calc(-1 * var(--line-w)) 0 calc(-1 * var(--line-w)) calc(-1 * var(--line-w));
+  padding: var(--space-6) var(--space-3);
+  background: var(--paper);
+  color: var(--on-paper);
+}
+
+.side > .named {
+  flex: none;
+  padding: 0 var(--space-3);
+}
+
+.sideMain {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.window[data-tone='danger'] .side {
+  --paper: var(--danger);
+  --on-paper: var(--on-danger);
+  --on-paper-dim: color-mix(in srgb, var(--on-danger) var(--mix-strong), transparent);
+}
+
+/* A narrow screen: the side head goes back on top, its nav a row under the title. */
+@media (max-width: 640px) {
+  .window[data-head='side'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .side {
+    gap: var(--space-3);
+    margin: calc(-1 * var(--line-w)) calc(-1 * var(--line-w)) 0;
+    padding: var(--space-4) var(--space-3) var(--space-2);
+  }
+}

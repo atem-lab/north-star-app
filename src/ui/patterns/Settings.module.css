@@ -36,46 +36,69 @@
   color: var(--fg);
 }
 
-/* Grouped side menu on the left, the chosen page on the right (D-097). */
-.inner {
-  display: grid;
-  grid-template-columns: var(--modal-nav-w) minmax(0, 1fr);
-  flex: 1;
-  min-height: 0;
-}
-
-.nav {
-  /* It paints up to the window's left corners (D-387). */
-  border-radius: var(--window-inner) 0 0 var(--window-inner);
-}
-
-/* The right side: a head that stays, and the page scrolling under it. */
-.main {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  align-content: start;
-  min-width: 0;
-  min-height: 0;
-}
-
-.about {
-  margin: 0;
-  padding: var(--space-6) var(--space-8) 0;
-  color: var(--fg-muted);
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  line-height: var(--lh-body);
-}
-
+/* The page beside the side head (D-491): it scrolls whole, its title and what it is for at its top. */
 .page {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
   min-height: 0;
   overflow-y: auto;
-  padding: var(--space-6) var(--space-8) var(--space-8);
-  /* Its scroll bar stays inside the window's bottom right corner (D-387). */
-  border-radius: 0 0 var(--window-inner) 0;
+  padding: var(--space-8) var(--space-12) var(--space-12) var(--space-8);
+}
+
+.pageHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  /* Clear of the close in the corner. */
+  padding-right: var(--space-8);
+}
+
+.pageTitle {
+  margin: 0;
+  color: var(--fg-strong);
+  font-family: var(--font-control);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-control-go);
+  letter-spacing: var(--track-title);
+  line-height: var(--lh-tight);
+}
+
+.about {
+  margin: 0;
+  max-width: var(--size-xl);
+  color: var(--fg-muted);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  line-height: var(--lh-body);
+}
+
+/* The controls' caps, for a page's scope, a group's head and a setting's name. */
+.scope,
+.sectionHead,
+.rowLabel {
+  font-family: var(--font-control);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-control);
+  letter-spacing: var(--track-control);
+  text-transform: uppercase;
+}
+
+/* Who what's changed here reaches: a square, then the words in the controls' caps. */
+.scope {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--fg-dim);
+}
+
+.scope::before {
+  content: '';
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  background: var(--fg);
 }
 
 /* A page whose code was fetched (the agent's): one box so it can come into focus as a whole, its groups laid out
@@ -113,13 +136,26 @@
   overflow-wrap: anywhere;
 }
 
-/* A group of rows (D-404): its numbered rule, the rows parted by dashed lines (D-277: dashed separates rows), a note
-   under them. No box. */
+/* A group of rows (D-491): its name in caps over a line, the rows parted by lines, a note under them. No box. */
 .section {
   display: flex;
   flex-shrink: 0;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+.sectionHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: 0;
+  padding-bottom: var(--space-2);
+  border-bottom: var(--line-w) solid var(--line-hover);
+  color: var(--fg-strong);
+}
+
+.sectionCount {
+  color: var(--fg-dim);
 }
 
 .body {
@@ -128,11 +164,18 @@
 }
 
 .body > * {
-  padding: var(--space-3) 0;
+  padding: var(--space-4) 0;
 }
 
 .body > * + * {
-  border-top: var(--line-w) dashed var(--line);
+  border-top: var(--line-w) solid var(--line);
+}
+
+/* A note under a group, and one among its rows: readable, a line on its left. */
+.foot,
+.note {
+  padding-left: var(--space-3);
+  border-left: var(--line-w-bold) solid var(--line-hover);
 }
 
 .foot {
@@ -162,38 +205,33 @@
   margin-top: var(--space-2);
 }
 
-/* A setting: the words take the room, the control keeps its own width at the right edge. */
-.row {
+/* A setting, an aligned form (D-491): the name and its words in one column, the control in the next, every row's at
+   the same line; a field fills that column, every button stands at its right edge. */
+.row,
+.row[data-wide] {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  grid-template-columns: calc(var(--size-xs) + var(--space-12)) minmax(0, 1fr);
+  align-items: start;
   gap: var(--space-2) var(--space-8);
   font-size: var(--text-sm);
-}
-
-.row[data-wide] {
-  grid-template-columns: minmax(0, 1fr);
 }
 
 .rowText {
   display: flex;
   flex-direction: column;
-  gap: var(--space-half);
+  gap: var(--space-1);
   min-width: 0;
-  max-width: var(--size-lg);
 }
 
 .rowLabel {
   color: var(--fg-strong);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
 }
 
 /* What a setting does, in readable text under its name. */
 .hint {
   color: var(--fg-muted);
   font-family: var(--font-display);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   line-height: var(--lh-body);
 }
 
@@ -205,17 +243,22 @@
 
 .rowValue {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
-  min-height: var(--control-sm);
+  min-height: var(--control);
   color: var(--fg);
   overflow-wrap: anywhere;
 }
 
-.row[data-wide] .rowValue {
-  justify-content: flex-start;
+/* A field, a form or a value written out (`<p>`) takes the column; a button, a group of them, a one-of-several or a
+   slider keeps to the right edge. */
+.rowValue > :is(input, textarea, form, label, p) {
+  flex: 1 1 var(--size-xs);
+  min-width: 0;
+  margin: 0;
 }
 
 .note {
@@ -230,36 +273,18 @@
   color: var(--accent-yellow);
 }
 
-/* Narrow screens: the side menu becomes a row of tabs above the page, and every control goes under its words. */
+/* Narrow screens: the side head on top (Window), and every control under its words. */
 @media (max-width: 640px) {
   .dialog {
     height: calc(100vh - 2 * var(--space-4));
   }
 
-  .inner {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-
-  .nav {
-    border-radius: var(--window-inner) var(--window-inner) 0 0;
-  }
-
-  .head {
-    padding: var(--space-4) var(--space-3) var(--space-3) var(--space-4);
-  }
-
   .page {
     padding: var(--space-4) var(--space-4) var(--space-6);
-    border-radius: 0 0 var(--window-inner) var(--window-inner);
   }
 
-  .row {
+  .row,
+  .row[data-wide] {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .rowValue {
-    justify-content: flex-start;
-    flex-wrap: wrap;
   }
 }

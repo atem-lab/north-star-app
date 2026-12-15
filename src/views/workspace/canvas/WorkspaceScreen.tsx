@@ -13,7 +13,7 @@ import { DUR } from '../../../ui/foundation/motion'
 import { Hud } from '../../../ui/patterns/Hud'
 import { Toast } from '../../../ui/patterns/Toast'
 import { PeopleHere } from './PeopleHere'
-import type { WorkspacePage } from '../../../ui/patterns/Settings'
+import type { WorkspaceSettings } from '../../../ui/patterns/Settings'
 import { runCells } from '../../../ui/primitives/Appear'
 import { Finder } from '../find/Finder'
 import { ThreadsTool } from '../threads/ThreadsTool'
@@ -36,7 +36,7 @@ type Props = {
   editor: boolean
   // A canvas's name when the workspace doesn't hold it yet (one the agent's preview adds).
   canvasName?: string
-  settings?: (page: WorkspacePage) => ReactNode
+  settings?: WorkspaceSettings
   settingsBadge?: number
   // What else lies on the screen (the app's: a document's window, the toast, the coach).
   children?: ReactNode

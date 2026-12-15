@@ -7,6 +7,11 @@ function Pick({ clearable, start }: { clearable?: boolean; start?: 'P1' | 'P2' |
   return clearable ? <Choice label="priority" options={['P1', 'P2', 'P3'] as const} value={v} clearable onChange={setV} /> : <Choice label="priority" options={['P1', 'P2', 'P3'] as const} value={v} onChange={setV} />
 }
 
+function Boxed() {
+  const [v, setV] = useState<'full' | 'reduced' | 'system'>('full')
+  return <Choice label="motion" bare boxed options={['full', 'reduced', 'system'] as const} value={v} onChange={setV} />
+}
+
 export default example({
   name: 'Choice',
   place: 'forms/pickers',
@@ -26,5 +31,6 @@ export default example({
       />
     ),
     bare: () => <Choice label="theme" bare options={['dark', 'light', 'system'] as const} value="dark" onChange={() => {}} />,
+    boxed: { render: () => <Boxed />, note: 'squares side by side, the picked one filled: a settings row’s control (D-491)' },
   },
 })

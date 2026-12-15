@@ -14,9 +14,11 @@ type Props<T extends string> = {
   bare?: boolean
   // Who can't edit sees it, can't change it.
   disabled?: boolean
+  // Squares side by side, the picked one filled (D-491: a settings row's control).
+  boxed?: boolean
 } & ({ clearable: true; onChange: (v: T | undefined) => void } | { clearable?: false; onChange: (v: T) => void })
 
-export function Choice<T extends string>({ label, options, value, tones, bare, disabled, ...pick }: Props<T>) {
+export function Choice<T extends string>({ label, options, value, tones, bare, disabled, boxed, ...pick }: Props<T>) {
   const group = (
     <Tabs<T>
       look="segments"
@@ -24,6 +26,7 @@ export function Choice<T extends string>({ label, options, value, tones, bare, d
       // A picker: locked for a viewer it still shows the value (D-098).
       edit
       disabled={disabled}
+      boxed={boxed}
       options={options.map((o) => ({ value: o, label: o, tone: tones?.[o] }))}
       value={value}
       onChange={(v) => pick.onChange(v)}

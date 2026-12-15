@@ -46,13 +46,12 @@ export function PeopleSettings({ wid, workspace, requests }: Props) {
     p.catch((e: Error) => setError(e.message))
   }
 
-  // Numbered as drawn: `asking to join` is there only for an owner with someone waiting.
+  // `asking to join` is there only for an owner with someone waiting.
   const asking = isOwner && requests.length > 0
-  const from = asking ? 1 : 0
   return (
     <>
       {asking && (
-        <Section n={1} label="asking to join" count={requests.length}>
+        <Section label="asking to join" count={requests.length}>
           {requests.map((r) => (
             <div key={r.id} className={styles.person}>
               <Avatar name={r.name} size="sm" />
@@ -72,14 +71,14 @@ export function PeopleSettings({ wid, workspace, requests }: Props) {
           ))}
         </Section>
       )}
-      <Members n={from + 1} wid={wid} workspace={workspace} run={run} />
-      <Inviting n={from + 2} wid={wid} workspace={workspace} isOwner={isOwner} run={run} onError={setError} />
+      <Members wid={wid} workspace={workspace} run={run} />
+      <Inviting wid={wid} workspace={workspace} isOwner={isOwner} run={run} onError={setError} />
       {error && <Note tone="error">! {error}</Note>}
     </>
   )
 }
 
-function Members({ n, wid, workspace, run }: { n: number; wid: string; workspace: WorkspaceCtx['workspace']; run: (p: Promise<unknown>) => void }) {
+function Members({ wid, workspace, run }: { wid: string; workspace: WorkspaceCtx['workspace']; run: (p: Promise<unknown>) => void }) {
   const { user } = useAuth()
   const members = useMembers(wid)
   const isOwner = isOwnerOf(workspace, user?.id)
@@ -151,7 +150,7 @@ function Members({ n, wid, workspace, run }: { n: number; wid: string; workspace
   }
 
   return (
-    <Section n={n} label="members" count={total} note="An owner manages people and the invite code and can delete the workspace; there is always at least one. An editor changes everything on the canvas. A viewer reads everything and keeps their own documents.">
+    <Section label="members" count={total} note="An owner manages people and the invite code and can delete the workspace; there is always at least one. An editor changes everything on the canvas. A viewer reads everything and keeps their own documents.">
       {members.isLoading ? (
         <Loading label="the people" />
       ) : members.error ? (
@@ -177,7 +176,7 @@ function Members({ n, wid, workspace, run }: { n: number; wid: string; workspace
 }
 
 // The ways in: the code anyone can pass on, and for an owner an address invited by hand.
-function Inviting({ n, wid, workspace, isOwner, run, onError }: { n: number; wid: string; workspace: WorkspaceCtx['workspace']; isOwner: boolean; run: (p: Promise<unknown>) => void; onError: (e: string | null) => void }) {
+function Inviting({ wid, workspace, isOwner, run, onError }: { wid: string; workspace: WorkspaceCtx['workspace']; isOwner: boolean; run: (p: Promise<unknown>) => void; onError: (e: string | null) => void }) {
   const { user } = useAuth()
   const [copied, setCopied] = useState(false)
   const code = workspace.inviteCode
@@ -188,7 +187,7 @@ function Inviting({ n, wid, workspace, isOwner, run, onError }: { n: number; wid
     window.setTimeout(() => setCopied(false), 1500)
   }
   return (
-    <Section n={n} label="inviting">
+    <Section label="inviting">
       <Row
         label="invite code"
         hint={isOwner ? 'Whoever enters it asks to join, and an owner lets them in here. A new code stops the old one.' : 'Whoever enters it asks to join, and an owner lets them in.'}

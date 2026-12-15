@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { example } from '../../gallery/example'
 import { Button } from '../primitives/Button'
+import { SideList, SideNote } from './SideList'
 import { Window } from './Window'
 
 // Opens on its own; closed (Escape, the scrim, `[×] esc`), a button brings it back.
@@ -49,6 +50,30 @@ export default example({
         {words}
       </Shown>
     ),
+    'the head down the side, with pages': {
+      render: () => (
+        <Shown
+          title="Settings"
+          head="side"
+          nav={
+            <SideList
+              label="Settings"
+              on="paper"
+              current="display"
+              onPick={() => {}}
+              groups={[
+                { name: 'you', items: [{ id: 'account', label: 'account', note: 'Sam Kaya' }, { id: 'display', label: 'display' }] },
+                { name: 'Pazar', items: [{ id: 'people', label: 'people', note: <SideNote waits>1 asking to join</SideNote> }] },
+              ]}
+            />
+          }
+          style={{ width: 'var(--size-xl)', height: 'var(--size-lg)' }}
+        >
+          {words}
+        </Shown>
+      ),
+      note: '`head="side"` (D-491): the paper a column down the left, the title on top and what the window moves between under it; the close in the body’s corner',
+    },
     'bare, a caller’s own frame (a lesson)': () => (
       <Shown label="A window" close>
         {bare}
