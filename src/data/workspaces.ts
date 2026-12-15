@@ -1,7 +1,7 @@
 import { arrayRemove, arrayUnion, collection, deleteField, doc, query, where } from 'firebase/firestore'
 import { noted } from '../state/loads'
 import { dropDoc, newBatch, patchDoc, putDoc } from './writes'
-import { fetchDoc, fetchDocs } from './reads'
+import { fetchDoc } from './reads'
 import { useMemo } from 'react'
 import { callFunction, firebase, isDemo } from './firebase'
 import { db } from './store'
@@ -223,47 +223,22 @@ export function isEmail(input: string): boolean {
 
 // What the invitee reads instead of the workspace (D-323): one doc per invite, `<workspaceId>_<email>`.
 const inviteRef = (wid: string, email: string) => doc(db(), 'invites', `${wid}_${email}`)
-const inviteOf = (w: WithId<Workspace>, email: string, by: string): Invite => ({
-  workspaceId: w.id,
-  email,
-  name: w.name.slice(0, WORKSPACE_NAME_KEPT_MAX),
-  memberCount: w.memberIds.length,
-  invitedBy: by,
-  at: Date.now(),
-})
-const invitesOf = (wid: string) => fetchDocs(query(collection(db(), 'invites'), where('workspaceId', '==', wid)))
 
-// Owner only: the address on the workspace and its invite, in one batch.
+// Owner only: an invite is the address's one record (D13); the server keeps its name and count after (keepInvites).
 export function inviteEmail(w: WithId<Workspace>, email: string) {
   const address = normalizeEmail(email)
-  const by = firebase?.auth.currentUser?.uid ?? ''
-  const batch = newBatch()
-  batch.update(doc(db(), 'workspaces', w.id), { invitedEmails: arrayUnion(address) })
-  batch.set(inviteRef(w.id, address), inviteOf(w, address, by))
-  return batch.commit()
+  const invite: Invite = { workspaceId: w.id, email: address, name: w.name.slice(0, WORKSPACE_NAME_KEPT_MAX), memberCount: w.memberIds.length, invitedBy: firebase?.auth.currentUser?.uid ?? '', at: Date.now() }
+  return putDoc(inviteRef(w.id, address), invite)
 }
 
 export function uninviteEmail(wid: string, email: string) {
-  const batch = newBatch()
-  batch.update(doc(db(), 'workspaces', wid), { invitedEmails: arrayRemove(email) })
-  batch.delete(inviteRef(wid, email))
-  return batch.commit()
+  return dropDoc(inviteRef(wid, email))
 }
 
-// Owner only, when the people page opens: every invite has the name and member count of now, and no invite is left for
-// an address taken off.
-export async function syncInvites(w: WithId<Workspace>) {
-  const invited = new Set(w.invitedEmails ?? [])
-  const have = new Map((await invitesOf(w.id)).docs.map((d) => [(d.data() as Invite).email, d.data() as Invite]))
-  const batch = newBatch()
-  let n = 0
-  for (const email of invited) {
-    const i = have.get(email)
-    if (i && (i.name !== w.name.slice(0, WORKSPACE_NAME_KEPT_MAX) || i.memberCount !== w.memberIds.length))
-      (batch.update(inviteRef(w.id, email), { name: w.name.slice(0, WORKSPACE_NAME_KEPT_MAX), memberCount: w.memberIds.length }), n++)
-  }
-  for (const email of have.keys()) if (!invited.has(email)) (batch.delete(inviteRef(w.id, email)), n++)
-  if (n) await batch.commit()
+// The addresses invited to one you own (only owners may list them, D13); null when you aren't one.
+export function useWorkspaceInvites(wid: string | null) {
+  const live = useQuery<Invite>(wid && !isDemo ? query(collection(db(), 'invites'), where('workspaceId', '==', wid)) : null, `invites:of:${wid ?? ''}`)
+  return isDemo ? demoList(demo.invites.filter((i) => i.workspaceId === wid)) : live
 }
 
 // Invites to your (verified) address.
@@ -279,7 +254,6 @@ export async function acceptInvite(wid: string, user: AuthUser) {
   batch.update(doc(db(), 'workspaces', wid), {
     memberIds: arrayUnion(user.id),
     [`roles.${user.id}`]: 'editor',
-    invitedEmails: arrayRemove(email),
   })
   batch.delete(inviteRef(wid, email))
   await batch.commit()
@@ -287,22 +261,12 @@ export async function acceptInvite(wid: string, user: AuthUser) {
 }
 
 export function declineInvite(wid: string, email: string) {
-  const address = normalizeEmail(email)
-  const batch = newBatch()
-  batch.update(doc(db(), 'workspaces', wid), { invitedEmails: arrayRemove(address) })
-  batch.delete(inviteRef(wid, address))
-  return batch.commit()
+  return dropDoc(inviteRef(wid, normalizeEmail(email)))
 }
 
-// Owners and editors; the invites waiting on it take the new name too.
-export async function renameWorkspace(wid: string, name: string) {
-  const next = workspaceName(name)
-  await patchDoc(doc(db(), 'workspaces', wid), { name: next })
-  const invites = await invitesOf(wid).catch(() => null)
-  if (!invites?.size) return
-  const batch = newBatch()
-  for (const d of invites.docs) batch.update(d.ref, { name: next })
-  await batch.commit()
+// Owners and editors; the invites waiting on it take the new name from the server (keepInvites, D12).
+export function renameWorkspace(wid: string, name: string) {
+  return patchDoc(doc(db(), 'workspaces', wid), { name: workspaceName(name) })
 }
 
 // What the team is building, in a sentence or two (D-082). The assistant reads it first, so it knows the startup

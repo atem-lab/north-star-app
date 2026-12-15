@@ -8618,3 +8618,26 @@ third way with `recursiveDelete`; a failure half way left a workspace listed but
   thread's messages, a request, an invite): an editor refused, a bad id refused, the owner's delete leaves nothing
   under it and nothing naming it, a second call fine, the trigger finishes clean.
 - **Deploy:** the functions before the app's push (the new app calls `deleteWorkspace`, which isn't live until then).
+
+### D-488 · 2026-12-15 · Accepted (the user, on REFACTOR-PLAN D13: "D2 ve D13 önerilerin tamam", then, told the addresses are on the workspace doc too, "D13'ün tam düzeltmesine başla")
+**An invited address is only in its invite, read by the workspace's owners and the invitee; the server keeps invites
+current.** Before, every member could read every invited address twice: the `invites` collection and the workspace
+doc's `invitedEmails` list. Closing only the first (the plan's recommendation) hid nothing.
+- **Data:** `invitedEmails` is gone from the workspace (model.ts, ARCHITECTURE.md). `invites/{wid}_{email}` is the one
+  record; an owner writes it alone, takes it back by deleting it; the invitee declines by deleting it.
+- **Rules:** `invited(wid)` is `exists(invites/{wid}_{myEmail})`; joining by invite adds only yourself as editor and must
+  delete that invite in the same batch (`existsAfter`); declining on the workspace doc is gone. Invites: read by their
+  invitee or an owner, made by an owner, never updated by a browser, deleted by either. A workspace is made without
+  the old field, and an owner's write may only leave an old list as it was or remove it.
+- **Server (also REFACTOR-PLAN D12):** `keepInvites` (on a workspace's update) sets each invite's name and member count
+  when they change, so neither `syncInvites` on People's opening nor the rename's own write is needed (both deleted);
+  it takes an old `invitedEmails` off any workspace written to. `sweepInvitedAddresses` (daily, 04:40) takes it off
+  the ones nobody writes to. `deleteAccount` deletes the person's invites only.
+- **Client:** People lists the invites themselves (`useWorkspaceInvites`, owners only); invite, take back, accept and
+  decline write only the invite (and the workspace on accepting).
+- **Checked:** test:rules 806/0 (owners list and read invites, a member and an editor can't, no browser updates one, the
+  invitee joins only by using up their invite, declines by deleting it); tests/unit/invites.test.ts; on the emulators a
+  rename and a second member reached the invite and the old list was taken off; the sweep's query finds a workspace
+  still holding one.
+- **Deploy:** rules and functions together (an old open tab still writes `invitedEmails` until it reloads and is
+  refused; after both are live, the addresses already written go within a day).

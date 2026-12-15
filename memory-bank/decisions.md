@@ -86,7 +86,8 @@ feature comes back as a piece, and check them with the user then.
   with access `everyone` (D-318).
 - Joining: a code only *asks* and an owner approves in Settings, or an owner invites an email (no mail sent); a new
   code revokes the old (D-062). An invitee reads only a small `invites/{wid}_{email}` doc (name, member count), never
-  the workspace doc (D-323).
+  the workspace doc (D-323); that invite is the only record of an invited address, read by owners and the invitee
+  only, kept current by the server (`keepInvites`, D-488).
 - Owners delete a workspace by asking the server (`deleteWorkspace`, everything under it and naming it, D-487); anyone but the last owner may leave (D-023, D-098). People list
   `members/{uid}`, written by each member on open, paged 20 at a time (D-098).
 

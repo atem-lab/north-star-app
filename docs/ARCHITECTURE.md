@@ -85,7 +85,7 @@ Fully WebGL text editing is painful and inaccessible. So:
 Source of truth: `src/data/model.ts`.
 
 ```
-workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), memberIds[], roles{uid: owner|editor|viewer}, inviteCode, invitedEmails[]
+workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), memberIds[], roles{uid: owner|editor|viewer}, inviteCode
   members/{uid}         name, email?, photo?, joinedAt                            (people list, D-098)
   pieces/{id}           kind (plane|matrix|table|documents|document|kanban|timeline), x, y, w, h (canvas px), name?,
                         stuckTo? (a plane's id, or a kanban's for a timeline; D-210, D-262), open? (out of its window on the
@@ -168,12 +168,12 @@ RTDB: presence/{wid}/{uid}   name, color, photo? (googleusercontent.com only, D-
   types in `src/data/`).
 - "My workspaces" = `where('memberIds', 'array-contains', uid)`.
 - **Joining (D-062).** Two ways in, both checked by the rules:
-  - *Email invite:* the owner adds a lowercased address to `invitedEmails` and writes `invites/{wid}_{email}` (the
-    workspace's name and member count) in the same batch. That person (signed in with a verified Google address) reads
-    only that invite, never the workspace doc (D-323), so it shows on their workspaces page (`where('email', '==', email)`).
-    Members keep the invite's name and count current (a rename; the owner's people page fills in any missing).
-    Accepting adds only yourself as `editor`, removes your address and deletes your invite in one batch; declining only
-    removes your address and your invite.
+  - *Email invite:* the owner writes `invites/{wid}_{email}` (a lowercased address, the workspace's name and member
+    count): the one record that the address is invited (D-488), read only by the workspace's owners and that person,
+    never by other members. That person (signed in with a verified address) reads only that invite, never the workspace
+    doc (D-323), so it shows on their workspaces page (`where('email', '==', email)`). The server keeps the invite's
+    name and count current (`keepInvites`, on a rename or someone joining or leaving). Accepting adds only yourself as
+    `editor` and deletes your invite in one batch (the rules check it was there and is gone after); declining deletes it.
     No mail is sent (no server); the owner tells them.
   - *Code + approval:* read `inviteCodes/{code}` (get only) → create `joinRequests/{wid}_{uid}` carrying the code; the rules
     check it against the workspace's current `inviteCode`. The owner sees requests in Settings

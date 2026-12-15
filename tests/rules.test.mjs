@@ -45,7 +45,7 @@ async function client(name, { verified = true } = {}) {
     const credential = verified ? GoogleAuthProvider.credential(token) : new OAuthProvider('microsoft.com').credential({ idToken: token })
     uid = (await signInWithCredential(auth, credential)).user.uid
   }
-  return { fs, rt, st, uid }
+  return { fs, rt, st, uid, name }
 }
 
 // Writes a doc as the emulator's owner, past the rules: for what no client may write.
@@ -186,30 +186,19 @@ await allow('owner denies the request', () => writeBatch(alice.fs).delete(reqRef
 await allow('carol requests again', () => setDoc(reqRef(carol.fs, carol.uid), request(carol)))
 await allow('requester withdraws their request', () => writeBatch(carol.fs).delete(reqRef(carol.fs, carol.uid)).commit())
 
-// Email invites (D-062).
-await deny('member (not owner) invites an email', () => join(bob, { invitedEmails: arrayUnion('dave@example.com') }))
+// Email invites (D-062): an invite (`invites/<wid>_<email>`) is the one record of an invited address (D-323, D13).
 await deny('uninvited user reads the workspace', () => getDoc(doc(dave.fs, 'workspaces', wid)))
-// What an invitee sees (D-323): `invites/<wid>_<email>`, written with the address in one batch.
 const inviteRef = (fs, email) => doc(fs, 'invites', `${wid}_${email}`)
 const inviteOf = (email, extra = {}) => ({ workspaceId: wid, email, name: 'Acme', memberCount: 2, invitedBy: alice.uid, at: 1, ...extra })
-const invite = (who, email, extra) => {
-  const b = writeBatch(who.fs)
-  b.update(doc(who.fs, 'workspaces', wid), { invitedEmails: arrayUnion(email) })
-  b.set(inviteRef(who.fs, email), inviteOf(email, extra))
-  return b.commit()
-}
-await deny('member (not owner) writes an invite', () => setDoc(inviteRef(bob.fs, 'dave@example.com'), inviteOf('dave@example.com', { invitedBy: bob.uid })))
-await deny('an invite for an address not invited', () => setDoc(inviteRef(alice.fs, 'dave@example.com'), inviteOf('dave@example.com')))
+const invite = (who, email, extra) => setDoc(inviteRef(who.fs, email), inviteOf(email, { invitedBy: who.uid, ...extra }))
+await deny('member (not owner) writes an invite', () => invite(bob, 'dave@example.com'))
 await deny('an invite in someone else\'s name', () => invite(alice, 'dave@example.com', { invitedBy: bob.uid }))
 await deny('an invite carrying more than its name and count', () => invite(alice, 'dave@example.com', { inviteCode: CODE }))
-await deny('an invite under another id', () =>
-  writeBatch(alice.fs).update(doc(alice.fs, 'workspaces', wid), { invitedEmails: arrayUnion('dave@example.com') }).set(doc(alice.fs, 'invites', 'x'), inviteOf('dave@example.com')).commit())
-await allow('owner invites an email (with its invite)', () => invite(alice, 'dave@example.com'))
+await deny('an invite under another id', () => setDoc(doc(alice.fs, 'invites', 'x'), inviteOf('dave@example.com')))
+await deny('invited addresses written on the workspace doc (D13)', () => join(alice, { invitedEmails: ['dave@example.com'] }))
+await allow('owner invites an email', () => invite(alice, 'dave@example.com'))
 await allow('owner invites a second email', () => invite(alice, 'carol@example.com'))
 await deny('invitee reads the workspace doc (D-323)', () => getDoc(doc(dave.fs, 'workspaces', wid)))
-await deny('invitee lists workspaces by their address (D-323)', () =>
-  getDocs(query(collection(dave.fs, 'workspaces'), where('invitedEmails', 'array-contains', 'dave@example.com'))),
-)
 await allow('invitee reads their invite', async () => {
   const d = (await getDoc(inviteRef(dave.fs, 'dave@example.com'))).data()
   assert.deepEqual(Object.keys(d).sort(), ['at', 'email', 'invitedBy', 'memberCount', 'name', 'workspaceId'])
@@ -217,32 +206,32 @@ await allow('invitee reads their invite', async () => {
 await allow('invitee lists their invites', () => getDocs(query(collection(dave.fs, 'invites'), where('email', '==', 'dave@example.com'))))
 await deny("invitee reads someone else's invite", () => getDoc(inviteRef(dave.fs, 'carol@example.com')))
 await deny('anyone lists every invite', () => getDocs(collection(dave.fs, 'invites')))
-await allow("a member lists the workspace's invites", () => getDocs(query(collection(bob.fs, 'invites'), where('workspaceId', '==', wid))))
-await allow('an editor keeps the name current', () => updateDoc(inviteRef(bob.fs, 'carol@example.com'), { name: 'Acme Inc' }))
-await deny('an invite moved to another address', () => updateDoc(inviteRef(bob.fs, 'carol@example.com'), { email: 'erin@example.com' }))
+await allow("the owner lists the workspace's invites", () => getDocs(query(collection(alice.fs, 'invites'), where('workspaceId', '==', wid))))
+await deny("a member (not owner) lists the workspace's invites (D13: the addresses)", () => getDocs(query(collection(bob.fs, 'invites'), where('workspaceId', '==', wid))))
+await deny("a member (not owner) reads an invite (D13)", () => getDoc(inviteRef(bob.fs, 'carol@example.com')))
+await deny('a browser keeps the name current (the server does, D12)', () => updateDoc(inviteRef(alice.fs, 'carol@example.com'), { name: 'Acme Inc' }))
 await deny('invitee renames their invite', () => updateDoc(inviteRef(dave.fs, 'dave@example.com'), { name: 'Mine now' }))
 await deny('invitee lists ideas before joining', () => getDocs(ideas(dave.fs)))
-await deny('invitee joins as owner', () =>
-  join(dave, { memberIds: arrayUnion(dave.uid), [`roles.${dave.uid}`]: 'owner', invitedEmails: arrayRemove('dave@example.com') }),
-)
-await deny('invitee joins but keeps the invite', () => join(dave, { memberIds: arrayUnion(dave.uid), [`roles.${dave.uid}`]: 'editor' }))
-await deny('invitee removes someone else\'s invite', () => join(dave, { invitedEmails: arrayRemove('carol@example.com') }))
+const joinBy = (who, role, drop = true) => {
+  const b = writeBatch(who.fs).update(doc(who.fs, 'workspaces', wid), { memberIds: arrayUnion(who.uid), [`roles.${who.uid}`]: role })
+  if (drop) b.delete(inviteRef(who.fs, `${who.name}@example.com`))
+  return b.commit()
+}
+await deny('invitee joins as owner', () => joinBy(dave, 'owner'))
+await deny('invitee joins but keeps the invite', () => joinBy(dave, 'editor', false))
 await deny('outsider joins on someone else\'s invite', async () => {
   const outsider = await client('erin')
-  await join(outsider, { memberIds: arrayUnion(outsider.uid), [`roles.${outsider.uid}`]: 'editor', invitedEmails: arrayRemove('dave@example.com') })
+  await writeBatch(outsider.fs)
+    .update(doc(outsider.fs, 'workspaces', wid), { memberIds: arrayUnion(outsider.uid), [`roles.${outsider.uid}`]: 'editor' })
+    .delete(inviteRef(outsider.fs, 'dave@example.com'))
+    .commit()
 })
-await allow('invitee joins, their invite gone with it', () =>
-  writeBatch(dave.fs)
-    .update(doc(dave.fs, 'workspaces', wid), { memberIds: arrayUnion(dave.uid), [`roles.${dave.uid}`]: 'editor', invitedEmails: arrayRemove('dave@example.com') })
-    .delete(inviteRef(dave.fs, 'dave@example.com'))
-    .commit(),
-)
+await allow('invitee joins, their invite gone with it', () => joinBy(dave, 'editor'))
 await allow('new member lists ideas', () => getDocs(ideas(dave.fs)))
-await allow('invitee declines, their invite gone with it', () =>
-  writeBatch(carol.fs).update(doc(carol.fs, 'workspaces', wid), { invitedEmails: arrayRemove('carol@example.com') }).delete(inviteRef(carol.fs, 'carol@example.com')).commit())
+await allow('invitee declines: their invite deleted', () => deleteDoc(inviteRef(carol.fs, 'carol@example.com')))
 await allow('owner takes an invite back', async () => {
   await invite(alice, 'grace@example.com')
-  await writeBatch(alice.fs).update(doc(alice.fs, 'workspaces', wid), { invitedEmails: arrayRemove('grace@example.com') }).delete(inviteRef(alice.fs, 'grace@example.com')).commit()
+  await deleteDoc(inviteRef(alice.fs, 'grace@example.com'))
 })
 // The workspace's name (audit P2): text, 1–200 characters.
 await deny('a workspace named with a number', () => join(bob, { name: 42 }))
@@ -1065,7 +1054,7 @@ await allow('starter deletes their unanswered thread', async () => {
 // Several owners.
 await allow('owner makes a member a co-owner', () => role(alice, bob.uid, 'owner'))
 await allow("co-owner lists the workspace's requests", () => getDocs(query(collection(bob.fs, 'joinRequests'), where('workspaceId', '==', wid))))
-await allow('co-owner invites an email', () => join(bob, { invitedEmails: arrayUnion('frank@example.com') }))
+await allow('co-owner invites an email', () => setDoc(doc(bob.fs, 'invites', `${wid}_frank@example.com`), { workspaceId: wid, email: 'frank@example.com', name: 'Acme', memberCount: 3, invitedBy: bob.uid, at: 1 }))
 await deny('editor lists the workspace\'s requests', async () => {
   await role(alice, dave.uid, 'editor')
   await getDocs(query(collection(dave.fs, 'joinRequests'), where('workspaceId', '==', wid)))

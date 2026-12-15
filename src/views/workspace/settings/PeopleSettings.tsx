@@ -2,7 +2,7 @@
 // invites and the invite code. Owners change anyone's role (several owners are fine, never none) and remove people;
 // everyone else sees the list. The list loads only on this page, a page at a time.
 // Laid out by D-404: who's asking on top (drawn only while someone is), then the members, then the ways in.
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useAuth } from '../../../data/auth'
 import { safePhoto } from '../../../data/presence'
 import { usePersonColor } from '../threads/Threads'
@@ -14,7 +14,7 @@ import {
   inviteEmail,
   isEmail,
   isOwnerOf,
-  syncInvites,
+  useWorkspaceInvites,
   normalizeEmail,
   ownerCount,
   removeMember,
@@ -207,12 +207,8 @@ function Inviting({ n, wid, workspace, isOwner, run, onError }: { n: number; wid
 // No email is sent: the invite shows up on their workspaces page once they sign in with that Google address.
 function EmailInvites({ workspace, onError }: { workspace: WorkspaceCtx['workspace']; onError: (e: string | null) => void }) {
   const wid = workspace.id
-  const invited = workspace.invitedEmails ?? []
-  // Every address has its invite, with today's name and count (D-323); once each time the page opens.
-  useEffect(() => {
-    syncInvites(workspace).catch(() => {})
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  // The invites themselves are the list (D13: only owners read them); the server keeps their name and count.
+  const invited = useWorkspaceInvites(wid).data.map((i) => i.email)
   const [draft, setDraft] = useState('')
   const email = normalizeEmail(draft)
   const valid = isEmail(email)

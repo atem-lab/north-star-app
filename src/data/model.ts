@@ -37,8 +37,6 @@ export type Workspace = {
   memberIds: string[]
   roles: Record<string, Role>
   inviteCode: string
-  // Lowercased addresses the owner invited; accepting or declining removes yours (D-062).
-  invitedEmails?: string[]
   createdAt: number
 }
 
@@ -49,7 +47,8 @@ export type InviteCode = {
 
 // Someone entered the code and waits for the owner (D-062).
 // An email invite as the invitee sees it (D-323): `invites/<workspaceId>_<email>`. The invitee never reads the workspace
-// doc; this is what they decide on. Owners write it with the address in `invitedEmails`; members keep the name and count.
+// doc; this is what they decide on. It is the one record of an invited address (REFACTOR-PLAN D13): owners and the
+// invitee read it, never other members; the server keeps its name and count (keepInvites).
 export type Invite = {
   workspaceId: string
   email: string

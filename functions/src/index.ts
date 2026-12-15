@@ -8,7 +8,7 @@ import { getAuth } from 'firebase-admin/auth'
 import { getDatabaseWithUrl } from 'firebase-admin/database'
 import { getStorage } from 'firebase-admin/storage'
 import { FieldValue, getFirestore } from 'firebase-admin/firestore'
-import { onDocumentCreated, onDocumentDeleted, onDocumentWritten } from 'firebase-functions/firestore'
+import { onDocumentCreated, onDocumentDeleted, onDocumentUpdated, onDocumentWritten } from 'firebase-functions/firestore'
 import { HttpsError, onCall, onRequest } from 'firebase-functions/https'
 import { logger } from 'firebase-functions'
 import { onSchedule } from 'firebase-functions/scheduler'
@@ -17,6 +17,7 @@ import { defineSecret, defineString } from 'firebase-functions/params'
 import { getFunctions } from 'firebase-admin/functions'
 import { onTaskDispatched } from 'firebase-functions/tasks'
 import { fateOf, GONE_NAME, isFresh } from './account.js'
+import { holdsAddresses, inviteChange } from './invites.js'
 import { isOwner, mayUseKey, type Access, type Workspace } from './access.js'
 import { accessOf, docAccessOf, sameAccess, sameDocAccess } from './mirror.js'
 import { BUSY, confirmMail, CONFIRMS_A_DAY, CONTACT_FAILED, ContactError, contactMail, CONTACTS_A_DAY, inLang, LINK_USED, type Mail, MAIL_FAILED, PENDING_KEPT_MS, POST_ONLY, readConfirmBody, readContactBody, RESEND_AFTER_MS } from './mail.js'
@@ -399,6 +400,29 @@ async function mirrorDocument(wid: string, id: string) {
   await db().recursiveDelete(ref.collection('live'))
 }
 
+// ---- Email invites (REFACTOR-PLAN D12, D13; invites.ts): the server keeps them as the workspace is ----
+// Renamed, or someone joined or left: every invite to it says so (the browsers don't, and editors can't read them).
+// A workspace doc still holding the addresses it invited (before D13) has them taken off: each has its invite.
+export const keepInvites = onDocumentUpdated({ document: 'workspaces/{wid}', region: FIRESTORE_REGION }, async (event) => {
+  const wid = event.params.wid
+  const before = event.data?.before.data()
+  const after = event.data?.after.data()
+  if (holdsAddresses(after)) await db().doc(`workspaces/${wid}`).update({ invitedEmails: FieldValue.delete() })
+  const change = inviteChange(before, after)
+  if (!change) return
+  const w = db().bulkWriter()
+  for (const d of (await db().collection('invites').where('workspaceId', '==', wid).get()).docs) void w.update(d.ref, change)
+  await w.close()
+})
+
+// Once a day: a workspace nobody wrote to since D13 still holding its invited addresses has them taken off.
+export const sweepInvitedAddresses = onSchedule({ schedule: 'every day 04:40', timeZone: 'Europe/Berlin', region: FIRESTORE_REGION }, async () => {
+  const held = await db().collection('workspaces').orderBy('invitedEmails').limit(500).get()
+  const w = db().bulkWriter()
+  for (const d of held.docs) void w.update(d.ref, { invitedEmails: FieldValue.delete() })
+  await w.close()
+})
+
 export const mirrorWorkspaceAccess = onDocumentWritten({ document: 'workspaces/{wid}', region: FIRESTORE_REGION }, async (event) => {
   const before = event.data?.before.data() as Workspace | undefined
   const after = event.data?.after.data() as Workspace | undefined
@@ -639,10 +663,7 @@ export const deleteAccount = onCall({ cors: ORIGINS, timeoutSeconds: 540 }, asyn
   const email = req.auth?.token.email?.toLowerCase()
   if (email && req.auth?.token.email_verified) {
     const invites = await db().collection('invites').where('email', '==', email).get()
-    for (const d of invites.docs) {
-      await db().doc(`workspaces/${String(d.data().workspaceId)}`).update({ invitedEmails: FieldValue.arrayRemove(email) }).catch(() => {})
-      await d.ref.delete()
-    }
+    await Promise.all(invites.docs.map((d) => d.ref.delete()))
   }
   // The lab's key (D-434): what they spent this month stays with a hash of their email till the month ends, so signing up
   // again doesn't start it over; their standing goes.

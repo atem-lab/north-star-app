@@ -50,11 +50,15 @@ service cloud.firestore {
       return request.auth.token.email.lower();
     }
 
-    function invited(data) {
+    // Invited to it by email (D-062): your invite is there (`invites/<wid>_<your address>`). The addresses live only in
+    // the invites, which only owners and each invitee read (REFACTOR-PLAN D13), never on the workspace doc.
+    function inviteOf(wid) {
+      return /databases/$(database)/documents/invites/$(wid + '_' + myEmail());
+    }
+    function invited(wid) {
       return signedIn()
         && request.auth.token.email_verified == true
-        && 'invitedEmails' in data
-        && myEmail() in data.invitedEmails;
+        && exists(inviteOf(wid));
     }
 
     // ---- Workspace content shapes ----
@@ -419,7 +423,7 @@ service cloud.firestore {
 
     match /workspaces/{wid} {
       // Members only. Invited people read their invite (`invites/` below: the name and member count), never this doc,
-      // which holds the invite code, the roles and everyone else's invited addresses (D-323).
+      // which holds the invite code and the roles (D-323; invited addresses only in invites/, D13).
       allow read: if signedIn() && request.auth.uid in resource.data.memberIds;
 
       allow create: if signedIn()
@@ -429,9 +433,10 @@ service cloud.firestore {
         && request.resource.data.roles.keys().hasOnly([request.auth.uid])
         && request.resource.data.roles[request.auth.uid] == 'owner'
         && request.resource.data.inviteCode is string
+        && !('invitedEmails' in request.resource.data)
         && optText(request.resource.data, 'description', 1000);
 
-      allow update: if editing() || joiningByInvite() || decliningInvite() || leaving() || ownerManaging();
+      allow update: if editing() || joiningByInvite() || leaving() || ownerManaging();
 
       allow delete: if roleIn(resource.data) == 'owner';
 
@@ -451,27 +456,22 @@ service cloud.firestore {
           && validRoles(request.resource.data)
           && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['name']) || validName(request.resource.data))
           && optText(request.resource.data, 'description', 1000)
+          // Invited addresses aren't kept here any more (D13): an old list may only stay as it was, or go.
           && (!('invitedEmails' in request.resource.data)
-            || (request.resource.data.invitedEmails is list && request.resource.data.invitedEmails.size() <= 100));
+            || request.resource.data.invitedEmails == resource.data.get('invitedEmails', null));
       }
 
-      // Accept an email invite (D-062): add only yourself, as editor, and use up your invite.
-      // A code alone no longer joins anyone; it only sends a request the owner approves (joinRequests below).
+      // Accept an email invite (D-062): add only yourself, as editor, and use up your invite in the same batch.
+      // A code alone no longer joins anyone; it only sends a request the owner approves (joinRequests below). Turning
+      // one down is deleting the invite (`invites/` below).
       function joiningByInvite() {
-        return invited(resource.data)
+        return invited(wid)
+          && !existsAfter(inviteOf(wid))
           && !(request.auth.uid in resource.data.memberIds)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds', 'roles', 'invitedEmails'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds', 'roles'])
           && request.resource.data.memberIds == resource.data.memberIds.concat([request.auth.uid])
           && request.resource.data.roles.diff(resource.data.roles).affectedKeys().hasOnly([request.auth.uid])
-          && request.resource.data.roles[request.auth.uid] == 'editor'
-          && request.resource.data.invitedEmails == resource.data.invitedEmails.removeAll([myEmail()]);
-      }
-
-      // Turn an invite down: remove only your own address.
-      function decliningInvite() {
-        return invited(resource.data)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['invitedEmails'])
-          && request.resource.data.invitedEmails == resource.data.invitedEmails.removeAll([myEmail()]);
+          && request.resource.data.roles[request.auth.uid] == 'editor';
       }
 
       // Anyone removes only themselves, as long as someone still owns it (the last owner deletes it instead).
@@ -924,10 +924,10 @@ service cloud.firestore {
         && (resource.data.uid == request.auth.uid || isOwner(resource.data.workspaceId));
     }
 
-    // An email invite as the invitee sees it (D-323): the workspace's name and how many are in it, nothing else. The id is
-    // `<workspaceId>_<email>`. Owners write it with the address in the workspace's `invitedEmails` (same batch); members
-    // keep its name and count current; the invitee reads theirs and deletes it on joining or declining, an owner on
-    // taking the invite back or deleting the workspace.
+    // An email invite (D-323): the workspace's name and how many are in it, nothing else; the id is
+    // `<workspaceId>_<email>`, and it is the one record that the address is invited (REFACTOR-PLAN D13). Owners write
+    // it and read their workspace's; the server keeps its name and count current (keepInvites); the invitee reads theirs
+    // and deletes it on joining or declining, an owner on taking the invite back. No other member reads it.
     match /invites/{id} {
       function validInvite(d) {
         return d.keys().hasOnly(['workspaceId', 'email', 'name', 'memberCount', 'invitedBy', 'at'])
@@ -939,14 +939,11 @@ service cloud.firestore {
       function mine(d) {
         return signedIn() && request.auth.token.email_verified == true && d.email == myEmail();
       }
-      allow read: if mine(resource.data) || isMember(resource.data.workspaceId);
+      allow read: if mine(resource.data) || isOwner(resource.data.workspaceId);
       allow create: if signedIn() && validInvite(request.resource.data)
         && request.resource.data.invitedBy == request.auth.uid
-        && roleIn(workspaceAfter(request.resource.data.workspaceId)) == 'owner'
-        && request.resource.data.email in workspaceAfter(request.resource.data.workspaceId).invitedEmails;
-      allow update: if validInvite(request.resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'memberCount'])
-        && canEdit(resource.data.workspaceId);
+        && isOwner(request.resource.data.workspaceId);
+      allow update: if false;
       allow delete: if mine(resource.data) || isOwner(resource.data.workspaceId);
     }
 
