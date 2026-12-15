@@ -452,8 +452,8 @@
   margin: 0;
 }
 
-/* ── the right: two square cards on the backdrop at the window's right edge, what waits for you tinted magenta
-   over what moved; rows a line apart. ── */
+/* ── the right: two square cards on the backdrop at the window's right edge, each titled on paper, what waits for
+   you over what moved; rows a line apart, colour only in the workspaces' squares and bars. ── */
 
 .side {
   position: fixed;
@@ -489,28 +489,35 @@
   flex: none;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-6);
+  padding: 0 var(--space-6) var(--space-6);
   background: var(--bg);
   box-shadow: inset 0 0 0 var(--line-w) var(--line);
 }
 
-.panel[data-tone='needs'] {
-  background: color-mix(in srgb, var(--accent-magenta) var(--mix-wash), var(--bg));
-  box-shadow: inset 0 var(--line-w-bold) 0 var(--accent-magenta);
+/* Its title on a paper head, as a window's (D-482, D-485); the body the page's black. */
+.panelHead {
+  margin: 0 calc(-1 * var(--space-6)) var(--space-2);
+  padding: var(--space-4) var(--space-6);
+  background: var(--paper);
+  color: var(--on-paper);
 }
 
 .rows > li + li {
   box-shadow: inset 0 var(--line-w) 0 var(--line);
 }
 
-/* Someone waits on you: the workspace's colour as the block's ground, its buttons at its end. */
+/* Someone waits on you: a soft block with its workspace's colour as a bar, its buttons at its end. Its words and
+   buttons line up with a task row's (the title in a square's width from the left, the day flush right), the block
+   reaching out as far as a row's hover does. */
 .act {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-4);
-  background: color-mix(in srgb, var(--hue) var(--mix-pick-soft), var(--bg));
+  margin: 0 calc(-1 * var(--space-3));
+  padding: var(--space-4) var(--space-3) var(--space-4) calc(var(--space-3) + var(--space-4));
+  background: var(--wash-2);
+  box-shadow: inset var(--line-w-bold) 0 0 var(--hue);
 }
 
 .actWords {
@@ -632,9 +639,7 @@
   white-space: nowrap;
 }
 
-.rowDue[data-late] {
-  color: var(--accent-magenta);
-}
+
 
 /* While you were away: their circle, what they did, where and when. */
 .feedRow {
@@ -736,19 +741,6 @@
   font-size: var(--text-md);
 }
 
-/* ── a workspace's menu, at the pointer ── */
-
-.layer {
-  position: fixed;
-  inset: 0;
-  /* Over the right column too: a menu is over everything on the page (D-482). */
-  z-index: var(--z-menu);
-  pointer-events: none;
-}
-
-.layer > * {
-  pointer-events: auto;
-}
 
 @media (max-width: 760px) {
   .page,

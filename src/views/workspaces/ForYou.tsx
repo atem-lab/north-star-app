@@ -1,8 +1,8 @@
-// The workspaces page's right column (D-480, docs/specs/workspaces-page.md §3): two square cards that read apart. On top
-// what waits for you, each with what you can do about it: people first (they wait on an answer: an invite, someone
-// asking to join one of yours, your own request, your address to confirm), then the tasks given to you by when
-// they're due, each in its workspace's colour. Under it, what happened while you were away, newest first: who did
-// what, where.
+// The workspaces page's right column (D-480, docs/specs/workspaces-page.md §3): two square cards that read apart, each
+// titled on paper (D-485). On top what waits for you, each with what you can do about it: people first (they wait on
+// an answer: an invite, someone asking to join one of yours, your own request, your address to confirm), then the
+// tasks given to you by when they're due, each in its workspace's colour. Under it, what happened while you were away,
+// newest first: who did what, where.
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { AuthUser } from '../../data/auth'
@@ -29,9 +29,10 @@ const SHOWN = 6
 // Where a task given to you opens: Tasks as the page, on the tab of yours (D-423's address).
 const tasksPath = (wid: string) => `${workspacePath(wid)}?page=tasks&deck=mine`
 
-function Panel({ title, tone, children }: { title: string; tone?: 'needs'; children: ReactNode }) {
+// A card: its title on a paper head, as a window's (D-482, D-485).
+function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className={styles.panel} data-tone={tone}>
+    <section className={styles.panel}>
       <h2 className={styles.panelHead}>{title}</h2>
       {children}
     </section>
@@ -86,7 +87,7 @@ export function WaitingPanel({ user, workspaces, glances, visits, asking, invite
   // Nothing waits: not shown, as `While you were away` isn't when nothing moved.
   if (total === 0) return null
   return (
-    <Panel title="Waiting for you" tone="needs">
+    <Panel title="Waiting for you">
       {unconfirmed && (
         <Act hue="var(--accent-yellow)" title="Your address isn’t confirmed" line={`Invites to ${user.email} reach you once it is.`}>
           <Button tone="main" onClick={() => openSettingsAt('account')}>
@@ -139,7 +140,7 @@ export function WaitingPanel({ user, workspaces, glances, visits, asking, invite
                     </span>
                     <span className={styles.rowWhere}>{t.where}</span>
                     {t.due && (
-                      <span className={styles.rowDue} data-late={group === 'late' || undefined}>
+                      <span className={styles.rowDue}>
                         {group === 'late' ? `since ${dueText(t.due)}` : dueText(t.due)}
                       </span>
                     )}

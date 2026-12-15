@@ -37,15 +37,16 @@ field and button (D-480).
     (WorkspacePicture, as it was) tilted in the corner, half off the tile. Nothing moved: the tile is fainter.
   - After them `join with a code` (the field) and `import a .zip`; no `New workspace` tile, the field makes one (D-483).
 - **Right, two square cards on the backdrop at the window's right edge (ForYou.tsx), no counts in their heads, rows a
-  line apart:**
-  - `Waiting for you`, tinted magenta with a magenta rule on top. People first, each on its workspace's colour with its buttons at its
+  line apart; each card's title on a paper head as a window's (D-482), nothing over the title, the body the page's
+  black with a line round it; colour only in the workspaces' squares and bars and the `Late` head (D-485):**
+  - `Waiting for you`. People first, each on a soft grey block with its workspace's colour as a bar on its left and its buttons at its
     end: your address to confirm (`confirm it`), an invite (`join`, `decline`), people asking to join one of yours
     (`open`; let them in from its settings → people), your own request (`withdraw`, `data-learn="pending-row"`). Then
-    the tasks given to you that aren't finished, grouped `Late` (magenta, `since yesterday`), `Today and tomorrow`,
+    the tasks given to you that aren't finished, grouped `Late` (its head magenta, `since yesterday` in the row's own grey), `Today and tomorrow`,
     `This week`, `Later, or no day`, each a row with its workspace's square, its title, `new` if given since you last
     looked, the workspace's name and its day; a row opens the workspace with Tasks as the page on `mine`
     (`?page=tasks&deck=mine`). Six shown, `all N tasks` for the rest.
-  - `While you were away`, on the ground with a line round it: a row for each person in each workspace, newest first: their circle in their colour,
+  - `While you were away`: a row for each person in each workspace, newest first: their circle in their colour,
     `Ayla worked on 8 cards`, the workspace's square and name, how long ago; a row opens the workspace. Six shown.
 - **A first visit ("Ayna", D-481):** `Welcome, <name>`; `Your workspaces` with the field at its right, as always; the
   big tile as the one you're about to make, the colour a first one takes (`--ws-hue-1`) and the sample picture tilted

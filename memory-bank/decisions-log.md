@@ -8561,3 +8561,19 @@ already faint, and it all but vanished. Now one token, `--backdrop-veil` (tokens
 - **Where:** src/views/workspaces/greetings.ts (LINES, `nextGreeting`), Workspaces.tsx, src/state/local.ts,
   tests/unit/greetings.test.ts, docs/specs/workspaces-page.md.
 - **Not yet:** the user to read the pool and take out or add lines.
+
+### D-485 · 2026-12-15 · Accepted (the user, after seven looks for the workspaces page's right column at the `ns-sidelook` worktree, `?side=`: "bu kadar renkli olmasına gerek yok gibime geliyor"; then "kağıt başlık olsun ama başlıklarda gereksiz iki yazı var. Onlardan ana başlık olanı tut üstündeki küçük yazıyı kaldır")
+**The workspaces page's two right cards titled on paper, their colour taken down.** Changes D-480's look of `Waiting
+for you` and `While you were away` (ForYou.tsx, Workspaces.module.css, docs/specs/workspaces-page.md).
+- Each card's title sits on a paper head (`--paper`, `--on-paper`), as a window's since D-482; only the title, no small
+  caps line over it (tried as `for you` / `since you last looked`, the user found it one line too many).
+- The body is the page's black (`--bg`) with a line round it, both cards alike: no magenta wash, no magenta rule on top.
+- A person's block (an invite, people asking, your request, your address) is a soft grey (`--wash-2`) with its
+  workspace's colour as a 2 px bar on its left, no longer a ground in that colour.
+  Its words and buttons line up with a task row's (title a square's width in, the day flush right; the user: "sağ sol
+  padingi diğer rowlar ile uyuşmuyor"), the block reaching out as far as a row's hover.
+- Colour left: the workspaces' squares and bars, the `Late` head in magenta, the avatars, the buttons' own tones. A late
+  task's `since yesterday` is the row's grey.
+- **Alternatives** (all seen in the real page): as it was; `Sakin` (the same with no paper head); black and white; no
+  boxes, caps titles over a rule; one card for both; paper leaves with black ink.
+- **Verified:** headless Chrome on the situations stage, dark and light; check:tokens 0.
