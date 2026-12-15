@@ -17,7 +17,7 @@ import type { Bounds, PlaneCam } from '../canvas/viewStore'
 import { useWs } from '../canvas/context'
 import { usePaneView } from '../canvas/Beside'
 import { K, kanbanBounds, KanbanView, kanbanOf, selectTask, useKanbanUi } from './Kanban'
-import { dueText } from '../../../model/tasks'
+import { dueText, newForYou } from '../../../model/tasks'
 import { leadingNumber } from '../../../model/words'
 import { KanbanFilterDock } from './KanbanFilterDock'
 import { LensSetup, LensTools } from '../canvas/pieceKinds'
@@ -252,10 +252,10 @@ export function Mine({ decks, top, find = '', page = false, children }: { decks:
   // read can be the cache's, empty, before the real one.
   const [held, setHeld] = useState<number | null>(null)
   const since = held ?? lookedAt
-  const isNew = (t: Task) => (t.givenAt ?? 0) > since && t.givenBy !== me
+  const isNew = (t: Task) => newForYou(t, me, since)
   const k = find.trim().toLowerCase()
   const mine = tasks.filter((t) => me && t.assignee === me && !finished(t, pieces) && (!k || t.title.toLowerCase().includes(k)))
-  const fresh = mine.some((t) => (t.givenAt ?? 0) > lookedAt && t.givenBy !== me)
+  const fresh = mine.some((t) => newForYou(t, me, lookedAt))
   useEffect(() => {
     if (!fresh) return
     const id = setTimeout(() => {

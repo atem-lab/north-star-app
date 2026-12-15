@@ -8,11 +8,11 @@ import { Link } from 'react-router-dom'
 import type { AuthUser } from '../../data/auth'
 import type { WithId } from '../../data/hooks'
 import type { Invite, JoinRequest, Workspace } from '../../data/model'
-import { acceptInvite, declineInvite, withdrawJoinRequest } from '../../data/workspaces'
+import { acceptInvite, declineInvite, removeJoinRequest } from '../../data/workspaces'
 import { sinceLines, type Visit } from '../../data/glance'
 import { presenceColor } from '../../data/presence'
 import { useThemeAccent } from '../../state/theme'
-import { dueText } from '../../model/tasks'
+import { dueText, newForYou } from '../../model/tasks'
 import { codeText, people, plural } from '../../model/words'
 import { Avatar } from '../../ui/primitives/Avatar'
 import { Button } from '../../ui/primitives/Button'
@@ -79,7 +79,7 @@ export function WaitingPanel({ user, workspaces, glances, visits, asking, invite
   const mine: Mine[] = workspaces
     .flatMap((w) => {
       const g = glances[w.id]
-      return (g?.tasks ?? []).map((t) => ({ key: `${w.id}/${t.id}`, wid: w.id, title: t.title, due: t.due, where: w.name, isNew: !!t.givenBy && t.givenBy !== user.id && (t.givenAt ?? 0) > (visits[w.id]?.tasks ?? 0) }))
+      return (g?.tasks ?? []).map((t) => ({ key: `${w.id}/${t.id}`, wid: w.id, title: t.title, due: t.due, where: w.name, isNew: newForYou(t, user.id, visits[w.id]?.tasks) }))
     })
     .sort((a, b) => (a.due ?? '~').localeCompare(b.due ?? '~'))
   const total = (unconfirmed ? 1 : 0) + invites.length + askingIn.length + requests.length + mine.length
@@ -116,7 +116,7 @@ export function WaitingPanel({ user, workspaces, glances, visits, asking, invite
       ))}
       {requests.map((r) => (
         <Act key={r.id} learn="pending-row" title={`You asked to join ${codeText(r.code)}`} line="an owner lets you in; it opens here then">
-          <Button tone="danger" disabled={busy !== null} onClick={() => runBusy(r.id, 'Could not withdraw the request. Check your connection and try again.', () => withdrawJoinRequest(r.workspaceId, user.id))}>
+          <Button tone="danger" disabled={busy !== null} onClick={() => runBusy(r.id, 'Could not withdraw the request. Check your connection and try again.', () => removeJoinRequest(r.workspaceId, user.id))}>
             withdraw
           </Button>
         </Act>

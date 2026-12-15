@@ -1779,3 +1779,21 @@ Offered, not asked for: a deck's column width, the document reader's window.
   says so under "needs you" with `confirm it →` (Settings → account). A situation and two gallery states; the runner
   scrolls a thing under the fold into the window before pressing.
 
+
+## Done (the refactor's letter D, first part, 2026-12-15; not committed)
+Each of D1–D17 read again against today's code after D-480's new workspaces page (docs/system-map/REFACTOR-PLAN.md).
+Still open: D1 (listeners: now one more per workspace with tasks, its decks' `pieces in`), D2, D3, D12, D13, D15, D16.
+Fixed:
+- D4: `sinceLines` counts each thing once (`changeGroup` in model/changeLog.ts: card kinds and `places` are cards, a
+  place id is its card); a mixed entry never says more than it touched. It had said `4 cards` for one card with its
+  place, `16 cards` for 8. tests/unit/sinceLines.test.ts (failing first).
+- D5: `newForYou` (model/tasks.ts) for the HUD's Tasks badge, Tasks' `mine`, the right column and a tile; `useNewTasks`
+  gone, so a tile's `new for you` no longer counts finished tasks.
+- D6, D7: `markReads` (data/threads.ts) under markTasksSeen and markVisited; the visit throttle nobody used gone.
+- D8: `workspaceName` (data/workspaces.ts) cuts at 80 on create, rename and import.
+- D9: joining says offline or a lost connection as that; only a rules refusal says the code isn't valid.
+- D10, D11: one `removeJoinRequest`; People copies the code with its dash.
+- D14, D17, D19: comments (the change log's off key, Lesson.tsx, KindGuide's `+` menu, `linger` unused, NeedsYou).
+- D18 (new): a workspace's `N ask to join` stayed after you stopped owning it (AskingOf's count is taken back).
+Checked: tsc, unit 1380/0, check:kit/tokens/lessons/gallery/repeats, build; check:bundle in a worktree with only these
+changes within budget (200.2/201, 669.7/670, 918.9/919); the tree as it is goes over by another session's menus.

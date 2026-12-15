@@ -116,6 +116,11 @@ export function finished(t: Pick<Task, 'pieceId' | 'col'>, pieces: DeckLike[]) {
   return !!(p?.kanban as KanbanSetup | undefined)?.cols.find((c) => c.id === t.col)?.done
 }
 
+// New for you (D-261): given to you by someone else after you last looked at your tasks (`seen`, threadReads' `tasks`).
+// One rule for the HUD's Tasks badge, Tasks' `mine`, and the workspaces page (REFACTOR-PLAN D5).
+export const newForYou = (t: Pick<Task, 'givenAt' | 'givenBy'>, me: string | null | undefined, seen = 0) =>
+  !!me && !!t.givenBy && t.givenBy !== me && (t.givenAt ?? 0) > seen
+
 // Each card's tasks (D-254): how many, how many finished; the card's facts line says `☐ 2/5`.
 export function taskTally(tasks: Task[], pieces: DeckLike[]) {
   const done = doneCols(pieces)

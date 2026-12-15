@@ -51,7 +51,6 @@ export const GLANCE: Record<string, DemoGlance> = {
     since: [change('u1', ['ideas', 'problems'], 8, 40 * MIN), change('u2', ['tasks'], 2, HOUR)],
     names: { u1: 'Ayla Kaya', u2: 'Jonas Berg' },
     here: ['Ayla Kaya'],
-    newTasks: 2,
     tasks: [task('t1', 'Portion counter: send at 9 pm sharp', -1), task('t2', 'Move the order cut-off from 8 pm to 9 pm', 1, HOUR), task('t3', 'Book the Factory lobby for a tasting day', 3, HOUR)],
   },
   'w-lunch': {
@@ -59,7 +58,6 @@ export const GLANCE: Record<string, DemoGlance> = {
     summary: picture(7),
     since: [change('u3', ['pieces', 'ideas', 'features'], 13, 5 * HOUR), change('u1', ['tasks'], 3, 20 * HOUR)],
     names: { u3: 'Deniz Acar', u1: 'Ayla Kaya' },
-    newTasks: 1,
     tasks: [task('t4', 'Call five office managers in Mitte', 1, 4 * HOUR), task('t5', 'Price the 10-seat plan', 5)],
   },
   'w-pets': { visited: Date.now() - 6 * DAY, summary: picture(11), since: [change('u0', ['documents', 'cells'], 7, DAY)], names: { u0: 'Mert Öz' }, tasks: [task('t6', 'Insurance for sitters?', -1), task('t7', 'Interview six dog owners', 2)] },

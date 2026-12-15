@@ -5,7 +5,7 @@ import type { Glance } from './pieces'
 import { workspaceHues } from './glanceWords'
 import { AwayPanel, WaitingPanel } from './ForYou'
 
-const glances: Record<string, Glance> = Object.fromEntries(FEW.map((w) => [w.id, { tasks: GLANCE[w.id]?.tasks ?? [], since: GLANCE[w.id]?.since ?? [], names: GLANCE[w.id]?.names ?? {}, newTasks: GLANCE[w.id]?.newTasks ?? 0 }]))
+const glances: Record<string, Glance> = Object.fromEntries(FEW.map((w) => [w.id, { tasks: GLANCE[w.id]?.tasks ?? [], since: GLANCE[w.id]?.since ?? [], names: GLANCE[w.id]?.names ?? {} }]))
 const visits = Object.fromEntries(FEW.map((w) => [w.id, { visited: GLANCE[w.id]?.visited, tasks: Date.now() - 2 * 3_600_000 }])) // tokens-ok: two hours in ms
 const hues = workspaceHues(FEW, INVITES.map((i) => i.workspaceId))
 const W = 420

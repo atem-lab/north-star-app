@@ -192,8 +192,8 @@ type Base = {
   unless?: readonly string[]
   // The busy surface it may show on (it's about it).
   within?: Within
-  // Stays a moment after its anchor goes (its menu closed): no lead, until closed or the person's next doing ≥ 2.5 s
-  // later (Lesson.tsx). Only the right-click's lesson: what it teaches is tried on the menu, which is up for a second.
+  // Was: stays a moment after its anchor's menu closed. Set on none since D-349 (no lesson shows over a menu) and read by
+  // nothing but queue.test.ts, which holds that.
   linger?: boolean
 }
 export type PagedLesson = Base & { format: 'welcome' | 'lesson'; pages: readonly Page[] }

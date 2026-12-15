@@ -34,9 +34,10 @@ export const LINK_LABEL_MAX = 200
 // a task's `assigneeName`, a member.
 export const AUTHOR_NAME_MAX = 200
 
-// A workspace's name as typed on the workspaces page and in settings (D-338).
+// A workspace's name, typed, renamed, made or imported (D-338; data/workspaces' `workspaceName`).
 export const WORKSPACE_NAME_MAX = 80
-// What the rules take for it (`validName`): older names were longer, so what is stored is cut here, not at 80.
+// What the rules take for it (`validName`): older names were longer and stay until renamed, so what is copied from one
+// (an invite's name) is cut here, not at 80.
 export const WORKSPACE_NAME_KEPT_MAX = 200
 
 // Pieces, canvases and text (D-176, D-302, D-194).

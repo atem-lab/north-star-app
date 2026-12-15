@@ -8,6 +8,7 @@ import { useEffect } from 'react'
 import { useAuth } from '../../../data/auth'
 import { setPresenceTasks } from '../../../data/presence'
 import { finished } from '../../../data/tasks'
+import { newForYou } from '../../../model/tasks'
 import { useReads } from '../../../data/threads'
 import { useWs } from '../canvas/context'
 import { openPlace, usePlace } from '../places/placeStore'
@@ -28,7 +29,7 @@ export function TasksTool() {
 
   const mine = tasks.filter((t) => me && t.assignee === me && !finished(t, pieces) && pieces.some((p) => p.id === t.pieceId))
   // Nothing counts as new until your read marks are in.
-  const fresh = reads.isLoading ? 0 : mine.filter((t) => (t.givenAt ?? 0) > lookedAt && t.givenBy !== me).length
+  const fresh = reads.isLoading ? 0 : mine.filter((t) => newForYou(t, me, lookedAt)).length
   return (
     <Button icon size="md"
       data-learn="tasks"

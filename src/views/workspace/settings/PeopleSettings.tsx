@@ -10,7 +10,7 @@ import type { WithId } from '../../../data/hooks'
 import { ROLES, type JoinRequest, type Role } from '../../../data/model'
 import {
   approveJoinRequest,
-  denyJoinRequest,
+  removeJoinRequest,
   inviteEmail,
   isEmail,
   isOwnerOf,
@@ -64,7 +64,7 @@ export function PeopleSettings({ wid, workspace, requests }: Props) {
                 <Button tone="main" onClick={() => run(approveJoinRequest(wid, r))}>
                   let in
                 </Button>
-                <Button tone="danger" onClick={() => run(denyJoinRequest(wid, r.uid))}>
+                <Button tone="danger" onClick={() => run(removeJoinRequest(wid, r.uid))}>
                   deny
                 </Button>
               </ButtonGroup>
@@ -182,7 +182,8 @@ function Inviting({ n, wid, workspace, isOwner, run, onError }: { n: number; wid
   const [copied, setCopied] = useState(false)
   const code = workspace.inviteCode
   const copy = async () => {
-    await navigator.clipboard.writeText(code)
+    // As the workspaces page's menu copies it, with its dash (REFACTOR-PLAN D11); joining takes it either way.
+    await navigator.clipboard.writeText(codeText(code))
     setCopied(true)
     window.setTimeout(() => setCopied(false), 1500)
   }

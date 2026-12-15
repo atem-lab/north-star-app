@@ -30,7 +30,7 @@ const SEEN_AFTER_MS = 600
 const W = 290
 const PAD = 12
 
-// Each row's glyph and colour, as the `+` menu has them (AddToCanvas in WorkspaceLayout.tsx; check:lessons
+// Each row's glyph and colour, as the `+` menu has them (AddToCanvas in SideNav.tsx; check:lessons
 // keeps the labels in step). Read from the menu's own row when it's there; these are the fallback.
 const LOOK: Record<string, { glyph: ReactNode; tone?: string }> = {
   plane: { glyph: PIECE_GLYPH.plane },

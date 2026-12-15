@@ -7,7 +7,8 @@ import { ago } from '../../ui/foundation/ago'
 import { today } from '../../model/tasks'
 import { firstName, plural } from '../../model/words'
 
-// What a kind of change reads as (the log holds kinds, never text, D-312); every card kind counts as cards.
+// What a kind of change reads as (the log holds kinds, never text, D-312); every card kind is counted as cards by
+// sinceLines (changeGroup).
 const KIND_WORD: Partial<Record<ChangeKind, [string, string]>> = {
   labels: ['text', 'texts'],
   cells: ['cell', 'cells'],
@@ -17,13 +18,12 @@ const KIND_WORD: Partial<Record<ChangeKind, [string, string]>> = {
   documents: ['document', 'documents'],
   evidence: ['piece of evidence', 'pieces of evidence'],
 }
-const CARD_KINDS = new Set(['customers', 'problems', 'competitors', 'ideas', 'features', 'packages', 'places'])
 const SAID = 3
 
-// `8 cards, 2 tasks and a link`: the three things someone touched most.
+// `8 cards, 2 tasks and a link`: the three things someone touched most (sinceLines' counts).
 export function workedOn(kinds: Record<string, number>): string {
   const counts: [string, string, number][] = []
-  const cards = Object.entries(kinds).filter(([k]) => CARD_KINDS.has(k)).reduce((n, [, v]) => n + v, 0)
+  const cards = kinds.cards ?? 0
   if (cards) counts.push(['card', 'cards', cards])
   for (const [k, n] of Object.entries(kinds)) {
     const word = KIND_WORD[k as ChangeKind]

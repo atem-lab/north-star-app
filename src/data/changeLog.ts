@@ -9,7 +9,7 @@
 // moment or another step starts. The entry is a plain `addDoc`, not a tracked() step, so it is never undone, never
 // merges into anyone's step and onTracked's listeners (onboarding's checks) never see it. A refused or failed write
 // is dropped silently: the log is a help, never in the way. Skipped: the demo realm (no Firestore), a viewer (the
-// rules refuse it), and when turned off (`setChangeLogOn(false)`, kept in this browser).
+// rules refuse it), and when turned off in this browser (`KEY.changeLogOff` set to `1` by hand; nothing in the app sets it).
 //
 // READ by the agent: the newest entries, live, with the people's names for whats_new (agentStore's snapshot).
 import { collection, limit, orderBy, query } from 'firebase/firestore'

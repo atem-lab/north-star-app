@@ -201,20 +201,24 @@ export async function deleteThread(wid: string, tid: string) {
   }
 }
 
-// Your tasks looked at (D-261): those given to you after this are new. In the same read marks, leaving `seen` alone: a
-// merge with `seen: {}` would replace the map and make every thread new again. The rules want `seen` on a new doc, so
-// only a first write brings an empty one.
+// Some of your read marks (`threadReads/{you}`) moved on, leaving `seen` alone: a merge with `seen: {}` would replace the
+// map and make every thread new again. The rules want `seen` on a new doc and refuse an update of one that isn't there
+// (permission-denied, not not-found), so a refused update looks first, and only a first write brings an empty one.
+export async function markReads(wid: string, uid: string, fields: Pick<ThreadReads, 'tasks' | 'visited'>) {
+  const ref = readsRef(wid, uid)
+  const next = { ...fields, updatedAt: Date.now() }
+  try {
+    await patchDoc(ref, next)
+  } catch (e) {
+    if ((await fetchDoc(ref)).exists()) throw e
+    await putDoc(ref, { seen: {}, ...next }, { merge: true })
+  }
+}
+
+// Your tasks looked at (D-261): those given to you after this are new.
 export async function markTasksSeen(wid: string, at = Date.now()) {
   const user = firebase?.auth.currentUser
-  if (!user) return
-  const ref = readsRef(wid, user.uid)
-  try {
-    await patchDoc(ref, { tasks: at, updatedAt: Date.now() })
-  } catch (e) {
-    // Not there yet, the rules refuse the update (permission-denied, not not-found: a new doc wants `seen`): look first.
-    if ((await fetchDoc(ref)).exists()) throw e
-    await putDoc(ref, { seen: {}, tasks: at, updatedAt: Date.now() }, { merge: true })
-  }
+  if (user) await markReads(wid, user.uid, { tasks: at })
 }
 
 // You've seen a thread up to `at` (its lastAt).

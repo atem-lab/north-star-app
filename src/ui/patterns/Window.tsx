@@ -1,6 +1,6 @@
 // The one window (D-326's patterns; docs/foundation-audit-2026-10-31.md §4): a dialog over the page. What every window
 // had to do for itself before, once:
-// - `role="dialog"` with its name (onboarding's lessons treat a dialog as something not to cover, Lesson.tsx);
+// - `role="dialog"` with its name (onboarding's lessons treat a dialog as something not to cover, onboarding/busy.ts);
 // - focus moved inside as it opens and given back where it was when it closes; while modal, Tab goes round inside;
 // - Escape closes (`onClose`): the top of the one Escape stack (useEscapeLayer, D-359), never onboarding's coach's;
 // - a scrim behind a modal one, a press on it closing it (or kept by the caller: `scrimPress`);

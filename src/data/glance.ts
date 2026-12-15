@@ -15,11 +15,11 @@ import type { Member, Piece, Presence, ThreadReads } from './model'
 import type { Task } from './tasks'
 import { doneCols, isFinished } from '../model/tasks'
 import { assignColors, presenceColor } from './presence'
-import { fromChangeDoc, type ChangeEntry } from '../model/changeLog'
+import { changeGroup, fromChangeDoc, type ChangeEntry } from '../model/changeLog'
 import { readSummary, type Summary, type SummaryDoc } from '../model/summary'
 
 // ── The gallery's made-up values ──────────────────────────────────────────────────────────────────────────────────
-export type DemoGlance = { visited?: number; summary?: Summary | null; since?: ChangeEntry[]; newTasks?: number; here?: string[]; names?: Record<string, string>; tasks?: MyTask[] }
+export type DemoGlance = { visited?: number; summary?: Summary | null; since?: ChangeEntry[]; here?: string[]; names?: Record<string, string>; tasks?: MyTask[] }
 let demo: Record<string, DemoGlance> = {}
 export const setDemoGlance = (by: Record<string, DemoGlance>) => void (demo = by)
 const live = <T,>(data: T): Live<T> => ({ data, isLoading: false, error: null })
@@ -83,17 +83,39 @@ export function useSince(wid: string, uid: string, after: number | undefined, ma
   return { ...got, data: list }
 }
 
-// What one person did, for the page's lines: their entries' kinds counted (the log holds no text, D-312).
+// What one person did, for the page's lines: how many things of each kind (changeGroup: cards, texts, tasks…) they
+// touched, each thing once however often it changed (the log holds no text, D-312). A card's place on a plane
+// (`{plane}_{card}`) is that card. An entry of several kinds doesn't say which id is which: each of its kinds counts
+// once and the rest go to its cards (else its first kind), so no entry says more than it touched (REFACTOR-PLAN D4).
 export type SinceLine = { by: string; at: number; kinds: Record<string, number> }
+const cardOfPlace = (id: string) => id.slice(id.lastIndexOf('_') + 1)
 export function sinceLines(list: readonly ChangeEntry[]): SinceLine[] {
-  const by = new Map<string, SinceLine>()
+  type Gather = { by: string; at: number; ids: Map<string, Set<string>>; more: Map<string, number> }
+  const by = new Map<string, Gather>()
   for (const e of list) {
-    const line = by.get(e.by) ?? { by: e.by, at: e.at, kinds: {} }
-    line.at = Math.max(line.at, e.at)
-    for (const k of e.kinds) line.kinds[k] = (line.kinds[k] ?? 0) + Math.max(1, e.ids.filter((id) => id).length || 1)
-    by.set(e.by, line)
+    const p = by.get(e.by) ?? { by: e.by, at: e.at, ids: new Map(), more: new Map() }
+    p.at = Math.max(p.at, e.at)
+    const groups = [...new Set(e.kinds.map(changeGroup))]
+    const ids = [...new Set(e.ids.filter(Boolean).map((id) => (e.kinds.includes('places') ? cardOfPlace(id) : id)))]
+    const add = (g: string, n: number) => p.more.set(g, (p.more.get(g) ?? 0) + n)
+    if (groups.length === 1) {
+      const g = groups[0]
+      if (!ids.length) add(g, 1)
+      else p.ids.set(g, new Set([...(p.ids.get(g) ?? []), ...ids]))
+    } else if (groups.length) {
+      const main = groups.includes('cards') ? 'cards' : groups[0]
+      const rest = Math.max(0, ids.length - groups.length)
+      for (const g of groups) add(g, 1 + (g === main ? rest : 0))
+    }
+    by.set(e.by, p)
   }
-  return [...by.values()].sort((a, b) => b.at - a.at)
+  return [...by.values()]
+    .map(({ by, at, ids, more }) => {
+      const kinds: Record<string, number> = {}
+      for (const g of new Set([...ids.keys(), ...more.keys()])) kinds[g] = (ids.get(g)?.size ?? 0) + (more.get(g) ?? 0)
+      return { by, at, kinds }
+    })
+    .sort((a, b) => b.at - a.at)
 }
 
 // Names for those lines: the people list's entries for just these people (≤ 10 a query).
@@ -104,17 +126,9 @@ export function useNames(wid: string, uids: readonly string[]): Record<string, s
   return Object.fromEntries(got.data.map((m) => [m.id, m.name]))
 }
 
-// ── New for you ───────────────────────────────────────────────────────────────────────────────────────────────────
-// Tasks given to you by someone else since you last looked (D-261).
-export function useNewTasks(wid: string, uid: string, seen: number | undefined): number {
-  const got = useQuery<{ givenAt?: number; givenBy?: string }>(!isDemo ? query(collection(db(), 'workspaces', wid, 'tasks'), where('assignee', '==', uid)) : null, `${wid}/tasks/mine/${uid}`)
-  if (isDemo) return demo[wid]?.newTasks ?? 0
-  return got.data.filter((t) => (t.givenAt ?? 0) > (seen ?? 0) && t.givenBy && t.givenBy !== uid).length
-}
-
 // ── Yours to do ───────────────────────────────────────────────────────────────────────────────────────────────────
-// The tasks given to you that aren't finished, for the page's list of what waits for you (D-480): the same query as
-// useNewTasks (one listener), each deck's finished columns read from the decks themselves (their ids, ≤ 10 a query).
+// The tasks given to you that aren't finished, for the page's list of what waits for you and each tile's `new for you`
+// (D-480, model/tasks' `newForYou`): each deck's finished columns read from the decks themselves (their ids, ≤ 10 a query).
 // Nothing until the decks are read, so a finished task never shows for a moment.
 export type MyTask = { id: string; title: string; due?: string; pieceId: string; givenAt?: number; givenBy?: string }
 const DECKS_MAX = 10

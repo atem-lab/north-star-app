@@ -6,7 +6,7 @@ import { workspaceHues } from './glanceWords'
 import { WorkspaceTile, type Glance } from './pieces'
 
 const hues = workspaceHues(FEW)
-const glanceOf = (wid: string): Glance => ({ tasks: GLANCE[wid]?.tasks ?? [], since: GLANCE[wid]?.since ?? [], names: GLANCE[wid]?.names ?? {}, newTasks: GLANCE[wid]?.newTasks ?? 0 })
+const glanceOf = (wid: string): Glance => ({ tasks: GLANCE[wid]?.tasks ?? [], since: GLANCE[wid]?.since ?? [], names: GLANCE[wid]?.names ?? {} })
 const tile = (i: number, big = false) => () => {
   setDemoGlance(GLANCE)
   const w = FEW[i]

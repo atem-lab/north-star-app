@@ -23,7 +23,7 @@
 // - Never twice: seen at its version (or closed this session) never shows by itself; an armed newer version (`NEW`) does.
 // - A surface's own lesson goes first (O11): a lesson `within` a surface (a wizard, a menu, setup, the finder, Settings,
 //   the threads panel, following; not typing, which opens nothing) is due while that surface is open, and another
-//   lesson showing then (it steps aside, Lesson.tsx) doesn't keep the one slot from it: that one goes back to the queue,
+//   lesson showing then (it steps aside: busy.ts says the surface is up) doesn't keep the one slot from it: that one goes back to the queue,
 //   its wait started again, not counted as seen.
 // - A surface's own lesson that didn't show while its surface was open (the wizard closed first) is dropped, and stays
 //   due for its next trigger (`onGiveUp`): it never shows outside its surface. One that came from elsewhere (a heading

@@ -9,10 +9,11 @@ import { useDoc, usePaged, useQuery, type WithId } from './hooks'
 import type { AuthUser } from './auth'
 import { deleteThread } from './threads'
 import type { Invite, InviteCode, JoinRequest, Member, Role, Workspace } from './model'
-import { AUTHOR_NAME_MAX, DESCRIPTION_MAX, MEMBERS_LISTED, WORKSPACE_NAME_KEPT_MAX, EMAIL_MAX, PHOTO_MAX } from '../model/limits'
+import { AUTHOR_NAME_MAX, DESCRIPTION_MAX, MEMBERS_LISTED, WORKSPACE_NAME_KEPT_MAX, WORKSPACE_NAME_MAX, EMAIL_MAX, PHOTO_MAX } from '../model/limits'
 import { WS_COLLECTIONS } from '../model/fromDocs'
 import { inBatches } from './batches'
 import { authorName } from '../model/words'
+import { OFFLINE } from '../state/reload'
 export { DESCRIPTION_MAX }
 
 // No 0/O/1/I/L: codes get read aloud and typed by hand.
@@ -58,12 +59,16 @@ export function useWorkspace(wid: string) {
   return useDoc<Workspace>(`workspaces/${wid}`)
 }
 
+// A workspace's name as it's kept, however it came (typed, renamed, imported): one limit, the one typing has
+// (REFACTOR-PLAN D8). An older, longer name stays as it is until it's renamed (the rules take up to KEPT).
+const workspaceName = (raw: string) => raw.trim().slice(0, WORKSPACE_NAME_MAX) || 'Untitled'
+
 export async function createWorkspace(name: string, uid: string, description?: string): Promise<string> {
   const ref = doc(collection(db(), 'workspaces'))
   const inviteCode = newInviteCode()
   const about = description?.trim().slice(0, DESCRIPTION_MAX)
   const workspace: Workspace = {
-    name: name.trim() || 'Untitled',
+    name: workspaceName(name),
     ...(about && { description: about }),
     ownerId: uid,
     memberIds: [uid],
@@ -111,7 +116,10 @@ export async function requestToJoin(rawCode: string, user: AuthUser): Promise<Jo
   try {
     await putDoc(ref, request)
   } catch (e) {
-    // A pending request can't be overwritten; that's fine, it's still waiting.
+    // Not refused by the rules (a lost connection, the server away): said as that, never as a bad code (REFACTOR-PLAN D9).
+    if ((e as { code?: string }).code !== 'permission-denied')
+      throw new JoinError(navigator.onLine === false ? OFFLINE : 'Could not send the request. Check your connection and try again.', { cause: e })
+    // Refused: a pending request can't be overwritten (that's fine, it's still waiting), or the code was renewed.
     const mine = await fetchDoc(ref).catch(() => null)
     if (mine?.exists()) throw new JoinError('You already asked to join. The owner has not answered yet.')
     throw new JoinError('This invite code is no longer valid.', { cause: e })
@@ -135,11 +143,10 @@ export function useJoinRequests(wid: string | null) {
   return isDemo ? demoList(Array.from({ length: (wid && demo.asking[wid]) || 0 }, (_, i) => ({ id: `r${i}` }) as WithId<JoinRequest>)) : live
 }
 
-export function withdrawJoinRequest(wid: string, uid: string) {
+// A request to join taken away: withdrawn by whoever asked, or turned down by an owner (the rules let both delete it).
+export function removeJoinRequest(wid: string, uid: string) {
   return dropDoc(doc(db(), 'joinRequests', requestId(wid, uid)))
 }
-
-export const denyJoinRequest = withdrawJoinRequest
 
 // Owners only: add them as an editor, put them in the people list and clear the request in one go.
 export function approveJoinRequest(wid: string, r: JoinRequest) {
@@ -292,7 +299,7 @@ export function declineInvite(wid: string, email: string) {
 
 // Owners and editors; the invites waiting on it take the new name too.
 export async function renameWorkspace(wid: string, name: string) {
-  const next = name.trim().slice(0, WORKSPACE_NAME_KEPT_MAX) || 'Untitled'
+  const next = workspaceName(name)
   await patchDoc(doc(db(), 'workspaces', wid), { name: next })
   const invites = await invitesOf(wid).catch(() => null)
   if (!invites?.size) return

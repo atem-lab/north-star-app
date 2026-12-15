@@ -18,10 +18,11 @@ import { WorkspacePicture } from './WorkspacePicture'
 import { agoText, dueGroup, first, hueStyle, movedLine } from './glanceWords'
 import styles from './Workspaces.module.css'
 import { plural } from '../../model/words'
+import { newForYou } from '../../model/tasks'
 import { MoreIcon } from '../../ui/primitives/hudIcons'
 
 // What the page knows of one workspace without opening it (glance.ts' reads, gathered by the page).
-export type Glance = { tasks: MyTask[]; since: ChangeEntry[]; names: Record<string, string>; newTasks: number }
+export type Glance = { tasks: MyTask[]; since: ChangeEntry[]; names: Record<string, string> }
 
 // The workspace's menu (open, rename, invite code, leave, delete), under its `⋯`: right-click opens the same.
 function More({ name, onMenu }: { name: string; onMenu: (at: [number, number]) => void }) {
@@ -73,7 +74,8 @@ export function WorkspaceTile({ w, uid, visit, glance, asking = 0, hue, big, onO
   const since = glance?.since ?? []
   const lines = sinceLines(since)
   const names = glance?.names ?? {}
-  const forYou = (glance?.newTasks ?? 0) + asking
+  // Your unfinished tasks new for you, as the right column marks them `new`, and people asking to join.
+  const forYou = (glance?.tasks ?? []).filter((t) => newForYou(t, uid, visit?.tasks)).length + asking
   const late = (glance?.tasks ?? []).filter((t) => dueGroup(t.due) === 'late').length
   const viewer = roleOf(w, uid) === 'viewer'
   const line = lines.length

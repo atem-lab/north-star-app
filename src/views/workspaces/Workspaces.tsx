@@ -26,7 +26,7 @@ import {
   ownerCount,
   INVITE_CODE_TYPED,
 } from '../../data/workspaces'
-import { SINCE_MAX, sinceLines, useMyTasks, useNames, useNewTasks, useSince, useVisits, type Visit } from '../../data/glance'
+import { SINCE_MAX, sinceLines, useMyTasks, useNames, useSince, useVisits, type Visit } from '../../data/glance'
 import { useHoldPage } from '../../state/curtain'
 import { workspacesPage } from '../../app/app.parts'
 import { Appear } from '../../ui/primitives/Appear'
@@ -73,7 +73,7 @@ export function Workspaces({ user }: { user: AuthUser }) {
     () => [...workspaces.data].sort((a, b) => (visits.data[b.id]?.visited ?? b.createdAt) - (visits.data[a.id]?.visited ?? a.createdAt)),
     [workspaces.data, visits.data],
   )
-  // An address not confirmed can't read its invites (D-474): none asked for, and NeedsYou says why.
+  // An address not confirmed can't read its invites (D-474): none asked for, and WaitingPanel says why.
   const invites = useMyInvites(user.confirmed === false ? null : user.email)
   const requests = useMyJoinRequests(user.id)
   // A request's note is over once the request is (let in: the workspace is in the list now).
@@ -84,9 +84,8 @@ export function Workspaces({ user }: { user: AuthUser }) {
   const none = !workspaces.isLoading && sorted.length === 0
   // By the clock, or every third opening in this browser a light line (greetings.ts); picked once as the page opens.
   const [hello] = useState(() => nextGreeting(user.name ? first(user.name) : undefined))
-  // The page takes the whole width only on a first visit once it's known nothing waits on the right (an invite, a
-  // request, an address to confirm); with workspaces the right column keeps its place, so nothing jumps when what
-  // waits or what moved comes in after the page.
+  // The list stands in the middle from its first frame; the page makes room on the right only once the right column
+  // holds something, the list sliding over as its cards slide in (D-481, the CSS's `.page:has(.side:not(:empty))`).
 
   const [typed, setTyped] = useState('')
   const [pick, setPick] = useState(0)
@@ -408,21 +407,22 @@ function Listed({ loading, empty }: { loading: boolean; empty: boolean }) {
 }
 
 // What the page knows of one workspace without opening it (glance.ts): the tasks given to you, what others did since
-// your visit and their names, how many tasks are new for you. Reported up when it changes.
+// your visit and their names. Reported up when it changes.
 function GlanceOf({ wid, uid, visit, onGlance }: { wid: string; uid: string; visit: Visit | undefined; onGlance: (wid: string, g: Glance) => void }) {
   const tasks = useMyTasks(wid, uid)
   const since = useSince(wid, uid, visit?.visited, SINCE_MAX).data
   const names = useNames(wid, sinceLines(since).map((l) => l.by))
-  const newTasks = useNewTasks(wid, uid, visit?.tasks)
   // Its reads give new lists on every draw: what they hold decides whether the page hears of it.
-  const key = JSON.stringify([tasks, since, names, newTasks])
-  useEffect(() => onGlance(wid, { tasks, since, names, newTasks }), [wid, key, onGlance]) // eslint-disable-line react-hooks/exhaustive-deps
+  const key = JSON.stringify([tasks, since, names])
+  useEffect(() => onGlance(wid, { tasks, since, names }), [wid, key, onGlance]) // eslint-disable-line react-hooks/exhaustive-deps
   return null
 }
 
+// People asking to join one you own. Gone (no longer yours to answer, or the workspace gone), its count goes with it.
 function AskingOf({ wid, onCount }: { wid: string; onCount: (wid: string, n: number) => void }) {
   const n = useJoinRequests(wid).data.length
   useEffect(() => onCount(wid, n), [wid, n, onCount])
+  useEffect(() => () => onCount(wid, 0), [wid, onCount])
   return null
 }
 

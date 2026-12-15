@@ -16,6 +16,11 @@ export const CHANGE_KINDS = [
 ] as const
 export type ChangeKind = (typeof CHANGE_KINDS)[number]
 
+// What a change reads as on the workspaces page (D-480): every card kind and a card's place on a plane are cards; the
+// rest are their own kind.
+const CARD_CHANGES: ReadonlySet<string> = new Set(['customers', 'problems', 'competitors', 'ideas', 'features', 'packages', 'places'])
+export const changeGroup = (k: ChangeKind): string => (CARD_CHANGES.has(k) ? 'cards' : k)
+
 const ID = /^[A-Za-z0-9_:.-]{1,64}$/
 const OP = /^[a-z_,]{0,200}$/
 

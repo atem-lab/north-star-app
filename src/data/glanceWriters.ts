@@ -2,7 +2,8 @@
 // are in it, and its picture. From inside a workspace only, so they come with its code and the page stays light (D-451).
 import { doc } from 'firebase/firestore'
 import { noted } from '../state/loads'
-import { patchDoc, putDoc } from './writes'
+import { putDoc } from './writes'
+import { markReads } from './threads'
 import { fetchDoc } from './reads'
 import { useEffect, useRef } from 'react'
 import { firebase, isDemo } from './firebase'
@@ -13,30 +14,16 @@ import { MAIN } from '../model/canvases'
 import { makeSummary, type SummaryDoc } from '../model/summary'
 
 // ── Your visits ───────────────────────────────────────────────────────────────────────────────────────────────────
-// You're in it now: written on open and on leaving (a hidden tab, closing it, going elsewhere), at most once a minute.
-// The rules want `seen` on a new read-marks doc, so only a first write brings an empty one (as markTasksSeen does).
-const VISIT_EVERY_MS = 60_000
-let lastVisit: Record<string, number> = {}
-async function markVisited(wid: string, force = false) {
+// You're in it now: written on open and on leaving (a hidden tab, closing it, going elsewhere), in your read marks.
+function markVisited(wid: string) {
   const user = firebase?.auth.currentUser
   if (!user || isDemo) return
-  const now = Date.now()
-  if (!force && now - (lastVisit[wid] ?? 0) < VISIT_EVERY_MS) return
-  lastVisit = { ...lastVisit, [wid]: now }
-  const r = doc(db(), 'workspaces', wid, 'threadReads', user.uid)
-  try {
-    await patchDoc(r, { visited: now, updatedAt: now })
-  } catch {
-    // Not there yet: the rules refuse an update with no `seen` (permission-denied, not not-found), so look first; a
-    // merge with `seen: {}` on one that's there would empty its threads' read marks.
-    const there = await fetchDoc(r).then((d) => d.exists()).catch(() => true)
-    if (!there) await putDoc(r, { seen: {}, visited: now, updatedAt: now }, { merge: true }).catch(noted('marking when you were last here'))
-  }
+  markReads(wid, user.uid, { visited: Date.now() }).catch(noted('marking when you were last here'))
 }
 export function useMarkVisits(wid: string) {
   useEffect(() => {
-    void markVisited(wid, true)
-    const leave = () => void markVisited(wid, true)
+    markVisited(wid)
+    const leave = () => markVisited(wid)
     const onHide = () => document.hidden && leave()
     document.addEventListener('visibilitychange', onHide)
     window.addEventListener('pagehide', leave)
