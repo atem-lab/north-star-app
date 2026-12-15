@@ -3,52 +3,54 @@
 // one when a page needs it. Faults (`call:<name>:<how>`) act before this, at the door. Never in the app's build.
 import { memory } from './memory'
 import { getAuth } from './auth'
-import { makeGlance } from '../model/glance'
-import { fromChangeDoc, type ChangeEntry } from '../model/changeLog'
+import { refreshGlances, type GlanceSource, type GlanceWs } from '../model/glanceRefresh'
 import type { SummaryDoc } from '../model/summary'
 
 type Data = Record<string, unknown>
+
+// The documents right under a collection, as the refresh reads them.
+const under = (coll: string) =>
+  [...memory.docs].filter(([p]) => p.startsWith(`${coll}/`) && !p.slice(coll.length + 1).includes('/')).map(([p, d]) => ({ id: p.slice(coll.length + 1), data: d as Data }))
+const at = (path: string) => memory.docs.get(path) as Data | undefined
+const byIds = (coll: string, ids: readonly string[]) => ids.flatMap((id) => { const d = at(`${coll}/${id}`); return d ? [{ id, data: d }] : [] })
+const newest = (field: string, after: number, max: number) => (list: { id: string; data: Data }[]) =>
+  list.filter((d) => typeof d.data[field] === 'number' && (d.data[field] as number) > after).sort((a, b) => (b.data[field] as number) - (a.data[field] as number)).slice(0, max)
+
+// The glance refresh's source in memory (model/glanceRefresh.ts, D-494 port 2): the server's steps, read from here.
+const memorySource: GlanceSource = {
+  workspace: async (wid) => at(`workspaces/${wid}`) as GlanceWs | undefined,
+  reads: async (wid, uids) => new Map(uids.map((u) => [u, at(`workspaces/${wid}/threadReads/${u}`)])),
+  keys: async (wid, uids) => new Map(uids.map((u) => [u, at(`users/${u}/glance/${wid}`)?.key as string | undefined])),
+  picture: async (wid) => (at(`workspaces/${wid}/summary/main`) as SummaryDoc | undefined) ?? null,
+  asking: async (wid) => under('joinRequests').filter((r) => r.data.workspaceId === wid).length,
+  changesSince: async (wid, after, max) => newest('at', after, max)(under(`workspaces/${wid}/changes`)),
+  threadsSince: async (wid, after, max) => newest('lastAt', after, max)(under(`workspaces/${wid}/threads`)),
+  tasksOf: async (wid, uids) => under(`workspaces/${wid}/tasks`).filter((t) => uids.includes(t.data.assignee as string)),
+  pieces: async (wid, ids) => byIds(`workspaces/${wid}/pieces`, ids),
+  members: async (wid, uids) => byIds(`workspaces/${wid}/members`, uids),
+  // Only compared with the one kept, so the text itself serves.
+  hash: (text) => text,
+  write: (uid, wid, g) => memory.docs.set(`users/${uid}/glance/${wid}`, g),
+  remove: (uid, wid) => void memory.docs.delete(`users/${uid}/glance/${wid}`),
+  done: async () => memory.changed(),
+}
+
 const STAND_INS: Record<string, (data: Data) => unknown> = {
   // The copy of who may do what (D-426): the memory has no rules to keep it for.
   syncAccess: () => ({ ok: true }),
   // Deleting the account (D-432): memory only says it went; signing out follows in the app.
   deleteAccount: () => ({ ok: true }),
-  // Your glances of your workspaces (docs/specs/glance.md): made from the memory as the server makes them from
-  // Firestore (functions/src/glance.ts), by the same `makeGlance`.
-  glanceMe: (data) => {
+  // Your glances of your workspaces (docs/specs/glance.md), by the server's own refresh, read from memory.
+  glanceMe: async (data) => {
     const uid = (getAuth().currentUser as { uid?: string } | null)?.uid
     const wids = Array.isArray(data.wids) ? (data.wids as string[]) : []
     let made = 0
     for (const wid of wids) {
-      const ws = memory.docs.get(`workspaces/${wid}`) as { memberIds?: string[]; roles?: Record<string, string> } | undefined
+      const ws = at(`workspaces/${wid}`) as GlanceWs | undefined
       if (!uid || !ws?.memberIds?.includes(uid)) continue
-      const under = (coll: string) => [...memory.docs].filter(([p]) => p.startsWith(`${coll}/`) && !p.slice(coll.length + 1).includes('/')).map(([p, d]) => ({ ...(d as Data), id: p.slice(coll.length + 1) }) as Data & { id: string })
-      const root = `workspaces/${wid}`
-      const reads = memory.docs.get(`${root}/threadReads/${uid}`) as { visited?: number; tasks?: number; seen?: Record<string, number> } | undefined
-      const changes = under(`${root}/changes`)
-        .map(({ id, ...d }) => fromChangeDoc(id, d))
-        .filter((e): e is ChangeEntry => !!e)
-        .sort((a, b) => b.at - a.at)
-      const names = Object.fromEntries(under(`${root}/members`).map((m) => [m.id, String(m.name ?? '')]))
-      const tasks = under(`${root}/tasks`).map((t) => t as unknown as Parameters<typeof makeGlance>[0]['tasks'][number])
-      const glance = makeGlance({
-        wid,
-        uid,
-        now: memory.now(),
-        reads,
-        changes,
-        threads: under(`${root}/threads`).map((t) => t as unknown as NonNullable<Parameters<typeof makeGlance>[0]['threads']>[number]),
-        names,
-        tasks,
-        decks: under(`${root}/pieces`),
-        owner: ws.roles?.[uid] === 'owner',
-        asking: under('joinRequests').filter((r) => r.workspaceId === wid).length,
-        picture: (memory.docs.get(`${root}/summary/main`) as SummaryDoc | undefined) ?? null,
-      })
-      memory.docs.set(`users/${uid}/glance/${wid}`, glance)
+      await refreshGlances(memorySource, wid, { only: [uid], now: memory.now() })
       made++
     }
-    memory.changed()
     return { made }
   },
 }
@@ -60,6 +62,6 @@ export function httpsCallable(_f: unknown, name: string) {
     await memory.answer()
     const stand = STAND_INS[name]
     if (!stand) throw Object.assign(new Error(`${name} has no stand-in in memory yet`), { code: 'functions/unimplemented' })
-    return { data: stand(data ?? {}) }
+    return { data: await stand(data ?? {}) }
   }
 }
