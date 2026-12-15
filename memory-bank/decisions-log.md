@@ -8529,8 +8529,18 @@ there, the list sliding over as the cards slide in from the edge, never on the l
   with a head (the `+`, a setup's start over, people here, every deck, the canvases' switch, move-to, where a piece is,
   bringing a card); the `+`'s pieces and a plane's card types as squares; text's kinds, a card and a package drawn
   (`glyphs.tsx`, with its gallery); the finder and the guide with the magnifier; hints and badges out of mono.
-- **Not yet:** the finder's own head on paper (its field stays a line over the groups) and §4 (one positioner, check:kit rules for a window head or a
-  menu frame by hand); `--dur-decode` is now used only by a document's page.
+- **Step 4 (2026-12-15, the user: "commit et sonra 4. adıma geç"):** one positioner. `Popover` is the one door for what
+  floats: `useFloating` with a `Place` (below, above or beside an anchor, lined up with its end, or at a point inside a
+  space, on the canvas its part seen between the docked columns), fixed in a portal in the menus' layer, placed again
+  as it grows. `Menu` lost its own placing and its HUD-only portal (every trigger's menu is now over a docked column),
+  `ContextMenu` takes `at` in client px and `within`, the timeline's card picker is on it; the canvases' switch's,
+  move-to's and the workspaces page's own layers and portals are gone. check:kit's `paperHead` and `menuFrame` refuse a
+  paper head or a menu frame drawn by hand; today's five are in the baseline (the workspaces page's right cards' head,
+  the agent's `/` list, the matrix's two pickers, Talk's `@` list). `InPlaceMenu` stays apart: laid in the page, not
+  floating. Checked: tsc, unit, flows, scenes, situations, gallery live, headless looks; the bundle within its budget
+  on the commit alone (669.7 of 670, 918.6 of 919), over it with another session's uncommitted work in the tree.
+- **Not yet:** the finder's own head on paper (its field stays a line over the groups); the five hand-made heads and
+  frames in the baseline onto the kit; `--dur-decode` is now used only by a document's page.
 
 ### D-483 · 2026-12-15 · Accepted (the user: "light mode da karartmayı kaldırabilir miyiz?", then "aşağılara doğru inildikçe gölge eklenmiş galiba. Bu ekstra gölgeyi de lütfen kaldıralım. Bunun dışında dediğin gibi yap"; then "New workspace cardı var ya listenin en sonundaki, çizgili borderı olan. Hah onu kaldır işte. Gerek yok")
 **The backdrop's veil on the workspaces page: even in dark, none in light; and no `New workspace` tile.** The page laid one gradient over the

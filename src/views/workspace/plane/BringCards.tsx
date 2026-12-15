@@ -3,7 +3,7 @@
 // with the planes it's on and what comes with it; typed, it narrows by title, tags, type and plane. Enter brings the
 // card (with its parts or members) to the view's middle or where the right-click was, clear of what's there, selected
 // and glided to; ⇧Enter brings it and keeps the list open; ⌥Enter moves it here instead (off the plane it's at home on).
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, type RefObject } from 'react'
 import { CARD_TYPES, type AnyType, type Card } from '../../../data/cards'
 import { bringIn, cardsOn, planesOf, withParts } from '../../../data/places'
 import { glide, planeArea, planeMiddle, useCanvasView } from '../canvas/viewStore'
@@ -35,7 +35,7 @@ function show(box: { x: number; y: number; w: number; h: number }) {
 }
 
 // `here`: the plane in focus; the list closes when that changes.
-export function BringCards({ here, origin }: { here: string; origin: { left: number; top: number } }) {
+export function BringCards({ here, within }: { here: string; within?: RefObject<HTMLElement | null> }) {
   const open = useCanvasView((s) => s.bringing)
   const bringing = open?.plane === here ? open : null
   useEffect(() => {
@@ -85,7 +85,8 @@ export function BringCards({ here, origin }: { here: string; origin: { left: num
 
   return (
     <ContextMenu
-      at={[bringing.screen[0] - origin.left, bringing.screen[1] - origin.top]}
+      at={bringing.screen}
+      within={within}
       items={items}
       what="Cards from other planes"
       head={<MenuHead name="Bring a card here" meta="the same card, from another plane: its links and parts come along" />}

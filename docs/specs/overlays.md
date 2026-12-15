@@ -62,4 +62,13 @@ when it helps. The finder: a search field in the head, results grouped by kind, 
    every deck, the canvases' switch (its new and rename too), move-to and where it is, bringing a card; the finder and
    the guide get the magnifier and the new rows. Each thing's small picture drawn (`glyphs.tsx`: text's kinds, a card,
    a package), no font's box glyphs left in a menu.
-4. One positioner; hand-made portals onto it; check:kit refuses a window head or a menu frame by hand.
+4. One positioner; hand-made portals onto it; check:kit refuses a window head or a menu frame by hand. **Built
+   (2026-12-15):** `Popover` is the one door for what floats (floating.ts' `useFloating` with a `Place`: below, above
+   or beside an anchor, lined up with its end, or at a point inside a space, the canvas's seen part between the docked
+   columns), fixed to the viewport in a portal in the menus' layer, placed again as it grows. On it: `Menu` (its own
+   placing and its HUD-only portal gone; every trigger's menu now over a docked column), `ContextMenu` (`at` in client
+   px, `within` its space), `Select`, the timeline's card picker. Gone with it: the canvases' switch's, move-to's and
+   the workspaces page's own layers and portals. check:kit's `paperHead` (`background: var(--paper)` outside the kit)
+   and `menuFrame` (PromptFrame composed by hand) refuse new ones; today's five (the workspaces page's right cards'
+   head, the agent's `/` list, the matrix's two pickers, Talk's `@` list) wait in the baseline. `InPlaceMenu` stays
+   apart: it is laid in the page, not floating.

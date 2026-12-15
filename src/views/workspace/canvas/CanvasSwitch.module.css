@@ -31,15 +31,3 @@
 .crumb[aria-expanded='true'] .caret {
   color: var(--accent-cyan);
 }
-
-/* Over everything, the size of the screen, so the prompt (ContextMenu, absolute) is placed in it; takes no clicks itself. */
-.layer {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-popover);
-  pointer-events: none;
-}
-
-.layer > * {
-  pointer-events: auto;
-}

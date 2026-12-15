@@ -4,7 +4,6 @@
 // takes what's wholly inside it. They land where they were, or the nearest clear place there; the toast offers `[go
 // there]`. One undo step.
 import { useEffect } from 'react'
-import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { canvasPath } from '../../../app/paths'
 import { useAuth } from '../../../data/auth'
@@ -24,7 +23,6 @@ import { BinIcon, LinkIcon, MinusIcon, PlusIcon } from '../../../ui/primitives/h
 import { useWs, useWsNow, type WorkspaceCtx } from './context'
 import { shownPieces } from './shownBox'
 import { labelBox } from '../text/TextItems'
-import styles from './CanvasSwitch.module.css'
 import { DUR } from '../../../ui/foundation/motion'
 import { keysTaken } from '../../../ui/foundation/focus'
 import { cut } from '../../../model/words'
@@ -48,12 +46,12 @@ export function MoveToCanvas() {
   const { canvas, canvases } = useWs()
   if (!asked) return <CanvasKeys />
   const close = () => useCanvasView.setState({ toCanvas: null })
-  return createPortal( // kit-ok: the prompt over everything, not a dialog
-    <div className={styles.layer}>
+  // The menu floats over everything in the one positioner (ContextMenu's Popover, D-482).
+  return (
+    <>
       <CanvasKeys />
       {asked.where ? <WherePrompt key={`where ${asked.screen}`} asked={asked} onClose={close} /> : <Prompt key={`${asked.share} ${asked.screen}`} asked={asked} canvas={canvas} canvases={canvases} onClose={close} />}
-    </div>,
-    document.body,
+    </>
   )
 }
 

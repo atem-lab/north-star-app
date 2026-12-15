@@ -340,8 +340,8 @@ export function Workspaces({ user }: { user: AuthUser }) {
         </div>
       )}
 
+      {/* Over everything, the right column too: the one positioner (ContextMenu's Popover, D-482). */}
       {menu && (
-        <div className={styles.layer}>
           <ContextMenu
             at={menu.at}
             items={menuItems(menu.w)}
@@ -349,7 +349,6 @@ export function Workspaces({ user }: { user: AuthUser }) {
             head={<MenuHead swatch={hues.get(menu.w.id)} name={menu.w.name} meta={`${menu.w.memberIds.length === 1 ? 'only you' : `${menu.w.memberIds.length} people`} · you ${isOwnerOf(menu.w, user.id) ? 'own it' : canEditIn(menu.w, user.id) ? 'edit it' : 'read it'}`} />}
             onClose={() => setMenu(null)}
           />
-        </div>
       )}
 
       {ask?.kind === 'rename' && (

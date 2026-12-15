@@ -481,22 +481,19 @@ export function CanvasView() {
     const inPlane = focused && !isBare(focused) ? planeCtx(wid, focused.id, editor, { cards, labels, edges, places, pieces }, { uid: user?.id, author: authorName(user) }, planeToSpace(e.clientX, e.clientY), [e.clientX, e.clientY]) : null
     if (!hit) {
       const items = inPlane ? planeItems(null, null, inPlane) : []
-      const r0 = root.current!.getBoundingClientRect()
-      return setMenu(items.length ? { at: [e.clientX - r0.left, e.clientY - r0.top], what: 'plane', items, head: <MenuHead name={focused!.name || 'this plane'} meta="add here, where you pressed" /> } : null)
+      return setMenu(items.length ? { at: [e.clientX, e.clientY], what: 'plane', items, head: <MenuHead name={focused!.name || 'this plane'} meta="add here, where you pressed" /> } : null)
     }
     const [on, targetId] = hit.split(':') as ['card' | 'label' | 'plane' | 'link' | 'doc' | 'task', string]
     // A document in a list (D-232): its own menu, no comment (threads go on what's on the canvas).
     if (on === 'doc') {
       const d = documents.find((x) => x.id === targetId)
-      const r = root.current!.getBoundingClientRect()
-      return d ? setMenu({ at: [e.clientX - r.left, e.clientY - r.top], what: 'document', items: docMenu(d), head: <MenuHead mark={<TypeBadge kind="document" tone={PIECE_TONE.document} />} name={d.title} meta={d.shared ? 'shared' : 'only you see it'} /> }) : setMenu(null)
+      return d ? setMenu({ at: [e.clientX, e.clientY], what: 'document', items: docMenu(d), head: <MenuHead mark={<TypeBadge kind="document" tone={PIECE_TONE.document} />} name={d.title} meta={d.shared ? 'shared' : 'only you see it'} /> }) : setMenu(null)
     }
     // A plane on the canvas is in the canvas; a card or text, in the space it's written in; a task, its kanban (D-260).
     const task = on === 'task' ? tasks.find((x) => x.id === targetId) : undefined
     if (on === 'task' && !task) return setMenu(null)
     const where = on === 'plane' ? CANVAS : task ? task.pieceId : space
-    const r = root.current!.getBoundingClientRect()
-    // What it's on, for the menu's `>` line (D-222): "do with this customer…".
+    // What it's on, for the menu's name (aria): "On this customer".
     const label = on === 'label' ? labels.find((x) => x.id === targetId) : undefined
     const piece = on === 'plane' ? (pieces.find((x) => x.id === targetId) ?? everyPiece.find((x) => x.id === targetId)) : undefined
     const what =
@@ -511,9 +508,9 @@ export function CanvasView() {
               : 'link'
     const own = inPlane && on !== 'plane' && on !== 'task' ? planeItems(on, targetId, inPlane) : []
     // Several selected: only what's done to all of them, no comment.
-    if (own[0] && 'heading' in own[0]) return setMenu({ at: [e.clientX - r.left, e.clientY - r.top], what: 'selection', items: own.slice(1), head: <MenuHead name={own[0].heading} meta="what's done to all of them" /> })
+    if (own[0] && 'heading' in own[0]) return setMenu({ at: [e.clientX, e.clientY], what: 'selection', items: own.slice(1), head: <MenuHead name={own[0].heading} meta="what's done to all of them" /> })
     setMenu({
-      at: [e.clientX - r.left, e.clientY - r.top],
+      at: [e.clientX, e.clientY],
       what,
       head: menuHead(on, targetId),
       items: [
@@ -1106,10 +1103,10 @@ export function CanvasView() {
       {/* And a task picked on a kanban open on the canvas (D-251), or from a card's panel there (D-254). */}
       {!focused && <TaskPanel editor={editor} />}
       <PeerCursors space={space} toScreen={toScreen} />
-      {menu && <ContextMenu data-learn="menu" at={menu.at} what={menu.what} head={menu.head} items={menu.items} onClose={closeMenu} />}
+      {menu && <ContextMenu data-learn="menu" at={menu.at} within={root} what={menu.what} head={menu.head} items={menu.items} onClose={closeMenu} />}
       <MoveToCanvas />
       {/* Cards from other planes to bring here (D-281), where the `+` or the right-click menu was. */}
-      {focused && !isBare(focused) && <BringCards here={focused.id} origin={root.current?.getBoundingClientRect() ?? { left: 0, top: 0 }} />}
+      {focused && !isBare(focused) && <BringCards here={focused.id} within={root} />}
       {/* A document being dragged out of its list, and the question before a private one goes on the canvas (D-232). */}
       {dragging && <DragGhost doc={documents.find((d) => d.id === dragging.docId)} at={dragging} root={root} />}
       <DocPlaceHere wid={wid} toScreen={focusId ? null : toScreen} others={shown.map((p) => ({ id: p.id, x: p.x, y: p.y, w: p.w, h: p.h }))} members={membersOf(workspace.roles)} onPlaced={placedDoc} />

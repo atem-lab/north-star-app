@@ -1,13 +1,18 @@
-/* The right-click menu (D-193): the prompt (PromptPanel, D-222) at the pointer. */
+/* The right-click menu (D-193; D-482): a menu at the pointer, floating in the one positioner (Popover). */
 .menu {
-  position: absolute;
-  z-index: var(--z-hud);
   min-width: var(--menu-w);
   max-width: var(--menu-max-w);
+  max-height: calc(100vh - 2 * var(--space-2));
 }
 
-/* A list of things to pick from (D-281: cards from other planes), with their planes on the right: room for both. */
 .menu[data-wide] {
   width: var(--size-lg);
   max-width: calc(100vw - var(--space-4));
+}
+
+/* The cells it comes in (Appear): as tall as the popover lets it, the list scrolling inside. */
+.cells {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }

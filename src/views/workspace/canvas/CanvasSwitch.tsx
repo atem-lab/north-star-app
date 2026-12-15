@@ -5,7 +5,6 @@
 import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { BinIcon, EditIcon, NextIcon, PlusIcon, PrevIcon } from '../../../ui/primitives/hudIcons'
 import { useState } from 'react'
-import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { canvasPath } from '../../../app/paths'
 import { useAuth } from '../../../data/auth'
@@ -95,9 +94,9 @@ export function CanvasCrumb({ label, current }: { label: string; current: boolea
           {' '}▾
         </span>
       </button>
-      {open &&
-        createPortal( // kit-ok: the prompt (ContextMenu) over everything, not a dialog
-          <div className={styles.layer}>
+      {/* The menu floats over everything in the one positioner (ContextMenu's Popover, D-482). */}
+      {open && (
+        <>
             {open.mode === 'list' ? (
               <ContextMenu key="list" at={open.at} what="canvas" head={<MenuHead name={shown.name} meta={`${canvases.length === 1 ? 'the only canvas' : `one of ${canvases.length} canvases`} · ${plural(piecesOn(shown.id, pieces, spots).length, 'piece')}`} />} items={list} onClose={close} prompt="find or name a canvas…" more={offerNew} />
             ) : (
@@ -114,9 +113,8 @@ export function CanvasCrumb({ label, current }: { label: string; current: boolea
                 more={naming}
               />
             )}
-          </div>,
-          document.body,
-        )}
+        </>
+      )}
       {deleting && goes && (
         <HazardConfirm
           title={`delete the canvas "${cut(deleting.name, 40)}"?`}

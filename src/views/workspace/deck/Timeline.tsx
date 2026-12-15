@@ -11,7 +11,7 @@
 // first or due day, the ◆'s `⟵` gives it a first day; a press on an empty day's `+` and a drag across days makes a new
 // task there; a tray task dropped on a day gets it as its due day. A click opens its panel (TaskPanel).
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
-import { createPortal } from 'react-dom'
+import { Popover } from '../../../ui/patterns/Popover'
 import { create } from 'zustand'
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
@@ -49,7 +49,7 @@ import { Empty } from '../../../ui/primitives/Empty'
 import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { cardName } from '../../../model/cardName'
-import { NextIcon, PrevIcon } from '../../../ui/primitives/hudIcons'
+import { NextIcon, PrevIcon, CheckIcon } from '../../../ui/primitives/hudIcons'
 import { PieceLayer } from '../canvas/PieceLayer'
 
 // A press that only picks (a viewer's, a finished task's): on its release, never on a cancel.
@@ -944,36 +944,25 @@ function DraftPick({ left, top, width, plane, onCard, onText, onCancel }: { left
   const on = pieces.find((p) => p.id === plane)
   const suggest = useMemo(() => (on ? cardsOn(cards, places, on.id).slice(0, 6).map((c) => ({ id: c.id, why: `on ${on.name || 'its plane'}` })) : undefined), [cards, places, on])
   // Where the days were drawn, on the screen: the prompt opens under it, over everything (nothing round the strip cuts
-  // it), kept on the screen.
+  // it), kept on the screen: the one positioner (Popover, D-482).
   const anchor = useRef<HTMLSpanElement>(null)
-  const [at, setAt] = useState<{ x: number; y: number; w: number } | null>(null)
-  useLayoutEffect(() => {
-    const r = anchor.current?.getBoundingClientRect()
-    if (!r) return
-    const w = Math.max(320, Math.min(420, r.width))
-    setAt({ x: Math.max(8, Math.min(innerWidth - w - 8, r.left)), y: Math.min(r.bottom + 4, innerHeight - 380), w })
-  }, [])
   return (
     <>
       <span ref={anchor} className={styles.pickAt} style={{ left, top, width }} aria-hidden />
-      {at &&
-        createPortal( // kit-ok: the card picker floats over the strip at the screen's place (a popover, not a Window)
-          <div className={styles.pick} style={{ left: at.x, top: at.y, width: at.w }} onPointerDown={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-            <CardPicker
-              card={NO_CARD}
-              cards={cards}
-              types={null}
-              exclude={NONE}
-              make={false}
-              suggest={suggest}
-              prompt="a card it's for, or type a task…"
-              orTyped={(typed) => ({ key: '+text', label: `“${typed}”`, glyph: '☐', hint: 'A TASK WITH NO CARD', onSelect: () => once(onText)(typed) })}
-              onPick={once(onCard)}
-              onClose={() => once(onCancel)(undefined)}
-            />
-          </div>,
-          document.body,
-        )}
+      <Popover anchor={anchor} onClose={() => once(onCancel)(undefined)} className={styles.pick} style={{ width: Math.max(320, Math.min(420, width)) }} onPointerDown={(e: React.PointerEvent) => e.stopPropagation()} onKeyDown={(e: React.KeyboardEvent) => e.stopPropagation()}>
+        <CardPicker
+          card={NO_CARD}
+          cards={cards}
+          types={null}
+          exclude={NONE}
+          make={false}
+          suggest={suggest}
+          prompt="a card it's for, or type a task…"
+          orTyped={(typed) => ({ key: '+text', label: `“${typed}”`, icon: <CheckIcon />, sub: 'a task with no card', onSelect: () => once(onText)(typed) })}
+          onPick={once(onCard)}
+          onClose={() => once(onCancel)(undefined)}
+        />
+      </Popover>
     </>
   )
 }

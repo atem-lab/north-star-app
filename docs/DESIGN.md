@@ -345,7 +345,10 @@ Values will be tuned against contrast checks (WCAG AA for text).
   one that makes items from what's typed, has a field to find in under the head (a magnifier, never `>`), typing
   narrowing it with the typed part lit; a shorter one holds the keys itself, a letter lighting the next row that
   starts with it, and keeps its Escape as a field does. No keys shown anywhere (D-344). The right-click menu is it at
-  the pointer, `InPlaceMenu` lays it in a panel.
+  the pointer, `InPlaceMenu` lays it in a panel. Everything that floats (a trigger's menu, the right-click, a Select's
+  list, a picker) is placed by one door, `Popover` (floating.ts' `useFloating`, overlays.md §4 step 4): fixed in a
+  portal over everything, a docked column too, kept inside the window or its space; nothing floats by its own portal
+  or layer, and a paper head or a menu's frame is never drawn by hand (check:kit's `paperHead`, `menuFrame`).
 - One-of pickers (`src/ui/patterns/Select.tsx`, D-093, D-350), never the browser's `<select>`: an inline `value ▾` opens
   the menu (PromptPanel) in a `Popover`: the value now cyan with `✓`, lit first; past 7 options a field to find in,
   otherwise a first letter jumps; no build-up; opens upward only when it must, stays inside its panel, follows its
