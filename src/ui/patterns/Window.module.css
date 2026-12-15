@@ -50,14 +50,18 @@
   z-index: var(--z-1);
 }
 
-/* Its anatomy (D-482, docs/specs/overlays.md §2): the head is paper, the body the page's black, the answers at the foot. */
-.head {
-  /* What's drawn on the paper reads its ink: the close, a caller's tools. */
+/* Its anatomy (D-482, docs/specs/overlays.md §2): the head is paper, the body the page's black, the answers at the foot.
+   What's drawn on the paper, across the top or down the side, reads its ink: the close, a caller's tools, the nav. */
+.head,
+.side {
   --fg: var(--on-paper);
   --fg-strong: var(--on-paper);
   --fg-dim: var(--on-paper-dim);
   --fg-muted: var(--on-paper-dim);
   --state-hover: color-mix(in srgb, var(--on-paper) var(--mix-pick), transparent);
+}
+
+.head {
   display: flex;
   align-items: flex-start;
   gap: var(--space-4);
@@ -123,7 +127,7 @@
   border-color: var(--danger);
 }
 
-.window[data-tone='danger'] .head {
+.window[data-tone='danger'] :is(.head, .side) {
   --paper: var(--danger);
   --on-paper: var(--on-danger);
   --on-paper-dim: color-mix(in srgb, var(--on-danger) var(--mix-strong), transparent);
@@ -168,12 +172,6 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-}
-
-.window[data-tone='danger'] .side {
-  --paper: var(--danger);
-  --on-paper: var(--on-danger);
-  --on-paper-dim: color-mix(in srgb, var(--on-danger) var(--mix-strong), transparent);
 }
 
 /* A narrow screen: the side head goes back on top, its nav a row under the title. */
