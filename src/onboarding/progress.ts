@@ -3,7 +3,7 @@
 // it while started, from another tab or device), other tabs' localStorage writes too. The coach calls startFor(uid)
 // on sign-in and stop() on sign-out. No components here.
 import { create } from 'zustand'
-import { onAuthStateChanged } from 'firebase/auth'
+import { onAuthStateChanged } from '../data/backend/auth'
 import { firebase } from '../data/firebase'
 import {
   readLocalSeen,

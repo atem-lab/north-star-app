@@ -1,7 +1,7 @@
 // Presence and live cursors (Phase 3, D-016, D-065): ephemeral state in RTDB at presence/{wid}/{uid}.
 // Each tab writes its whole node (small), so if another tab of the same user disconnects and removes it,
 // the next write puts it back. onDisconnect() removes it when the tab goes away.
-import { ref, serverTimestamp, type Database, type DatabaseReference } from 'firebase/database'
+import { ref, serverTimestamp, type Database, type DatabaseReference } from './backend/database'
 import { noted } from '../state/loads'
 import { watchValue } from './reads'
 import { rtRemove, rtSet, whenGone } from './writes'

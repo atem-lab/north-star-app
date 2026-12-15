@@ -13,7 +13,7 @@ import {
   signInWithEmailLink,
   signInWithRedirect,
   type AuthProvider,
-} from 'firebase/auth'
+} from './backend/auth'
 import { firebase } from './firebase'
 import { noted } from '../state/loads'
 import { KEY, SESSION_KEY, keepSession, readLocalJson, keepLocal, readSession } from '../state/local'

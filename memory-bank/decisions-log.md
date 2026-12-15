@@ -8768,3 +8768,23 @@ The user added `https://north-star.atem-lab.com/__/auth/handler` to the web OAut
 the repo variable `VITE_FIREBASE_AUTH_DOMAIN` (2026-12-15); pushed that day.
 **Not yet:** tried for real (Chrome, Safari, a phone).
 
+
+### D-494 · 2026-12-15 · Accepted (the user, on REFACTOR-PLAN D15: "Code repetition da yada duplication da istemiyorum, belki adaptörler kurulabilir mantıklı buluyosan"; "lütfen bu konu hakkında iyi düşün. Düzgün bir yapı inşa etmek istiyorum"; then of the plan's four choices, step 5 explained: "hepsini onaylıyorum yapmaya başla"): one data path everywhere, a backend port with two adapters
+- **What:** docs/specs/demo-seam.md. The app reaches Firebase only through the backend's ports, `src/data/backend/`
+  (app, auth, database, firestore, functions, storage: the names the app uses, typed by the SDK); two adapters answer
+  them: Firebase itself (the app) and Firebase in memory (`src/memory/`: the situations' stage, the gallery, the demo
+  realm), chosen by the page's entry, so one dev server serves every page; production's app never holds the memory
+  adapter, production's demo ships it instead of the stub. A second port for what a glance refresh reads (the server's
+  adapter and the memory's), so the glances are made by one set of steps. One world (`plant`) and one cast for every
+  made-up setup. The gallery and the demo read and write through the real data code (writes kept in memory); a
+  workspace there opens the real way and a scene's `set(change)` becomes writes; flows that write leave the emulators.
+  Gone: `isDemo`, `setDemo…`, `demoGlance`, `demoThreads`, auth's `DEMO`, the stub, the stage's aliases, Stage's and
+  Mount's fixture store, `flowSeed`.
+- **Why:** every data feature was written twice (a real path and a made-up one in eight files, ~30 places), the made-up
+  one never held to the real shapes; data was set up four ways and the people listed four times.
+- **Alternatives:** build aliases with the gallery and the demo on a second server (one server can't answer
+  `firebase/*` two ways); keeping the demo's fixture store and refused writes (step 5 not taken): not taken.
+- **Step 1 (2026-12-15):** the ports, every file moved onto them (41), check:kit's `rawBackend` refuses `firebase/*`
+  anywhere else; the stub given the three names the ports name up front. Verified: tsc, unit 1400, build, check:bundle
+  (first load 202.0 unchanged, right after 670.2, a workspace 920.5), measure:loads within its baseline, check:kit,
+  repeats, situations 39, flows 42.

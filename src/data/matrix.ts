@@ -18,7 +18,7 @@
 // op (S7, D-312: src/ops/matrix.ts' update_matrix, src/ops/lens.ts' axis_add / axis_remove / axis_update /
 // update_cell) behind the same signature: the setup and cells passed are read from the workspace instead (R5) and kept
 // for the callers; labels, undo keys and typing merges as before.
-import { collection, doc } from 'firebase/firestore'
+import { collection, doc } from './backend/firestore'
 import type { Card } from './cards'
 import { db } from './store'
 import { runUi, runUiWith } from '../ops/firestore'

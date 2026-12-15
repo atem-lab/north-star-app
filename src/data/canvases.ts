@@ -2,7 +2,7 @@
 // or a second is made), more for whoever wants them: a marketing canvas, an engineering one. Pieces and the canvas's
 // own text say which they're on (`canvasId`, missing = `main`); text on a plane goes where its plane goes. Cards, links,
 // tasks and documents stay the workspace's, so a card can be on planes on different canvases.
-import { doc } from 'firebase/firestore'
+import { doc } from './backend/firestore'
 import { db } from './store'
 import type { Label } from './labels'
 import type { WithId } from './hooks'

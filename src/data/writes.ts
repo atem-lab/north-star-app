@@ -9,8 +9,8 @@
 // - Storage: `sendFile`
 // - the Realtime Database: `rtSet`, `rtUpdate`, `rtRemove`, `rtPush`, `rtTransact`, `whenGone` (what the server does
 //   when this tab goes)
-import { addDoc, deleteDoc, setDoc, updateDoc, writeBatch, type CollectionReference, type DocumentData, type DocumentReference, type SetOptions, type UpdateData, type WithFieldValue, type WriteBatch } from 'firebase/firestore'
-import { onDisconnect, push, remove, runTransaction, set, update, type DatabaseReference } from 'firebase/database'
+import { addDoc, deleteDoc, setDoc, updateDoc, writeBatch, type CollectionReference, type DocumentData, type DocumentReference, type SetOptions, type UpdateData, type WithFieldValue, type WriteBatch } from './backend/firestore'
+import { onDisconnect, push, remove, runTransaction, set, update, type DatabaseReference } from './backend/database'
 import { loadCounted } from '../state/loads'
 import { firebaseStorage } from './data.parts'
 import { storageOf } from './firebase'

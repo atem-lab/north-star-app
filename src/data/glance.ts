@@ -5,9 +5,9 @@
 // glanceWriters.ts' (they come with its code, D-451).
 //
 // The gallery (no Firebase) reads `setDemoGlance`'s made-up values instead; the app never sets them.
-import { collection, query } from 'firebase/firestore'
+import { collection, query } from './backend/firestore'
 import { watchValue } from './reads'
-import { ref } from 'firebase/database'
+import { ref } from './backend/database'
 import { useEffect, useMemo, useState } from 'react'
 import { callFunction, isDemo } from './firebase'
 import { noted } from '../state/loads'

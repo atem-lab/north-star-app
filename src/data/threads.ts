@@ -4,7 +4,7 @@
 // says who wrote last. Mentions (D-166) are member ids on the message and, gathered, on the thread. What you've read is
 // `threadReads/{your uid}`: each thread's `lastAt` when you last had it open.
 import { useCallback, useSyncExternalStore } from 'react'
-import { arrayUnion, collection, doc, increment, limit, orderBy, query, deleteField } from 'firebase/firestore'
+import { arrayUnion, collection, doc, increment, limit, orderBy, query, deleteField } from './backend/firestore'
 import { newBatch, patchDoc, putDoc } from './writes'
 import { fetchDoc, fetchDocs, watchDoc } from './reads'
 import { firebase } from './firebase'

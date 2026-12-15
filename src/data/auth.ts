@@ -4,7 +4,7 @@ import {
   signInWithCredential,
   signOut as fbSignOut,
   type User,
-} from 'firebase/auth'
+} from './backend/auth'
 import { create } from 'zustand'
 import { firebase, isDemo, useEmulators } from './firebase'
 import { noted } from '../state/loads'

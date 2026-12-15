@@ -9,7 +9,7 @@
 //
 // The pieces (pieces.ts): a `documents` piece lists them (a table or a shelf of sheets, `DocumentsSetup`); a `document`
 // piece shows one (`docId`).
-import { collection, deleteField, doc, query, where, type DocumentReference } from 'firebase/firestore'
+import { collection, deleteField, doc, query, where, type DocumentReference } from './backend/firestore'
 import { newBatch, patchDoc, sendFile } from './writes'
 import { fetchDoc, fetchFile } from './reads'
 import { useEffect, useMemo, useState } from 'react'

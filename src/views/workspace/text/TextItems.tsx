@@ -19,7 +19,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react'
-import type { DocumentReference } from 'firebase/firestore'
+import type { DocumentReference } from '../../../data/backend/firestore'
 import { useAuth } from '../../../data/auth'
 import { GRID, snap } from '../../../data/grid'
 import {

@@ -4,10 +4,10 @@
 // moves go up (`agentCtl/{uid}/{run}`); what the person did with a preview goes back (`tellAgent`); the chat's pending
 // changes come for the preview (`agentChanges`). A person's own key kept in their account (`setOwnKey`) is never sent
 // back; what they keep there is `users/{uid}/private/aiKeys` (`sk-…abcd`).
-import { doc } from 'firebase/firestore'
+import { doc } from './backend/firestore'
 import { noted } from '../state/loads'
 import { watchAdded, watchDoc, watchValue } from './reads'
-import { child, ref, serverTimestamp } from 'firebase/database'
+import { child, ref, serverTimestamp } from './backend/database'
 import { rtPush, rtRemove, rtSet, whenGone } from './writes'
 import type { Changeset } from '../agent/changeset'
 import type { Job } from '../agent/job'

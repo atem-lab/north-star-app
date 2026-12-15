@@ -6,8 +6,8 @@
 //   file's bytes from Storage)
 // - live, Firestore: `watchDoc`, `watchQuery`
 // - live, the Realtime Database: `watchValue` (`once`: its first answer only), `watchAdded`, `watchRemoved`
-import { getCountFromServer, getDoc, getDocFromCache, getDocs, onSnapshot, type CollectionReference, type DocumentData, type DocumentReference, type DocumentSnapshot, type Query, type QuerySnapshot, type SnapshotListenOptions } from 'firebase/firestore'
-import { onChildAdded, onChildRemoved, onValue, type DataSnapshot, type Query as RtQuery } from 'firebase/database'
+import { getCountFromServer, getDoc, getDocFromCache, getDocs, onSnapshot, type CollectionReference, type DocumentData, type DocumentReference, type DocumentSnapshot, type Query, type QuerySnapshot, type SnapshotListenOptions } from './backend/firestore'
+import { onChildAdded, onChildRemoved, onValue, type DataSnapshot, type Query as RtQuery } from './backend/database'
 import { loadBegan } from '../state/loads'
 import { firebaseStorage } from './data.parts'
 import { storageOf } from './firebase'

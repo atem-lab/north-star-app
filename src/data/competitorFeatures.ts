@@ -1,7 +1,7 @@
 // A competitor's features (D-038, D-164): the basic cards inside a competitor, listed by category in its panel (D-221).
 // Which of ours one matches is the old matrix's comparison doc (`<featureId>_<competitorId>`, its `competitorFeatureId`):
 // one of theirs per feature of ours and competitor. Every write is one undo step; typing in one field merges.
-import type { DocumentReference, WriteBatch } from 'firebase/firestore'
+import type { DocumentReference, WriteBatch } from './backend/firestore'
 import { present, runUi } from '../ops/firestore'
 import { createCompetitorFeature, updateCompetitorFeature as updateFeatureOp } from '../ops/features'
 import { deleteThings, updateCard as updateCardOp } from '../ops/cards'

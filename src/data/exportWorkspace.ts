@@ -1,6 +1,6 @@
 // Export (D-080, D-246): every content collection read once, whole, when asked, and the documents you may see with their
 // content.
-import { collection, query, where } from 'firebase/firestore'
+import { collection, query, where } from './backend/firestore'
 import { fetchDoc, fetchDocs } from './reads'
 import { BUNDLE_COLLECTIONS, makeBundle, type Bundle, type BundleCollection, type BundleDocument, type Raw } from '../io/bundle'
 import { bodyRef, filesAvailable, readFile, type DocBody } from './documents'

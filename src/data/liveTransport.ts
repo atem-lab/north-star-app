@@ -4,7 +4,7 @@
 // (D-373's `mayWrite`) send or fold, from a copy of the roles and the document's author and sharing (access.ts): nothing
 // starts until the copy says what this tab's summary does. A document's shared text goes with it (a function, when its
 // summary is deleted). No Yjs here: bytes in, bytes out (liveText.ts holds the text).
-import { ref, serverTimestamp, type DataSnapshot } from 'firebase/database'
+import { ref, serverTimestamp, type DataSnapshot } from './backend/database'
 import { watchAdded, watchRemoved, watchValue } from './reads'
 import { rtPush, rtSet, rtTransact, rtUpdate } from './writes'
 import { fromBase64, toBase64 } from '../model/base64'

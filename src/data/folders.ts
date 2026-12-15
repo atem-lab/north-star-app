@@ -2,7 +2,7 @@
 // none: at the top). A document says the folder it's in (`folderId`, documents.ts). Folders are the workspace's content
 // (firestore.rules' content shapes): every member sees them, owners and editors make, rename, move and delete them. A document is moved by its author, or by an
 // owner or editor once it's shared (firestore.rules). Every write through tracked(): one undo step each.
-import { collection, deleteField, doc } from 'firebase/firestore'
+import { collection, deleteField, doc } from './backend/firestore'
 import { newBatch, patchDoc, putDoc } from './writes'
 import { db } from './store'
 import { absent, tracked } from './history'
