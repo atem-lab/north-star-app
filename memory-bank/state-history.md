@@ -1836,3 +1836,16 @@ with the functions and the task queue (scratchpad g1.cjs). Not deployed.
   repeats, build + check:bundle (a workspace 920.4 of 920.5), situations:inventory; gallery shots headless.
 - Needs: the functions deployed (`glanceOnThread` new, `refreshGlance` changed), then the rules (folders in the log).
 
+
+## Done (2026-12-15): the keyboard never falls on nothing when a window closes with its page
+- CI's situations job failed now and then on `settings: deleting the account signs in again by Google` with "Tab
+  reaches nothing" (runs 49612922493, 49661188175). Deleting the account brings the landing; Settings' window leaves
+  with the workspaces page, the focus inside it was given back to the gear, which left in the same change; the
+  landing is drawn a commit later, so the focus fell on `body`; a Tab in that moment reached nothing.
+- `useDialogFocus` (ui/foundation/focus.ts), for every window: closing with the focus inside (or already dropped), it
+  goes back where it was if that's still there, else to the page's `main` (`tabIndex -1`, `data-focus-start`, no
+  fill in global.css); checked again once the change is done, and if no `main` is there yet, as soon as one is
+  (a MutationObserver, let go once anything has the focus).
+- The situation first failed (the keyboard on `body` once the window had gone), then passed. Verified:
+  check:situations 39/39, check:flows 42, unit (evalRunner's long gate timed out at 30 s, unrelated), tsc, build,
+  check:bundle (a workspace 920.7 of 920.7: the code trimmed to fit), check:kit, tokens, gallery.

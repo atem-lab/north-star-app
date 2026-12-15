@@ -20,17 +20,48 @@ function focusOrigin() {
   return now
 }
 
+const dropped = () => !document.activeElement || document.activeElement === document.body
+
+// The page's start, for the keyboard when where it was is gone: its `main` (focusable by script only, no fill), so the
+// next Tab goes to the first thing on it. The page coming next may draw a moment later (the landing after the
+// workspaces page has gone): then as soon as it's there, unless something has taken the focus by then.
+function startHere() {
+  const main = document.querySelector('main')
+  if (main) {
+    main.tabIndex = -1
+    main.dataset.focusStart = ''
+    main.focus({ preventScroll: true })
+  }
+  return !!main
+}
+function focusPageStart() {
+  if (startHere()) return
+  const seen = new MutationObserver(() => (!dropped() || startHere()) && seen.disconnect())
+  seen.observe(document.body, { childList: true, subtree: true })
+}
+
 // Focus inside while open, and back where it was on close: `first` (or the root) takes it as it opens, unless something
 // inside already took it (a field's autoFocus runs before this). Where it was is read as it first draws, before that.
+// Closing with the focus inside, it goes back where it was; where that's gone (it went with its page, as Settings' gear
+// does when the account is deleted), to the page's start, so the keyboard never falls on nothing.
 export function useDialogFocus(root: RefObject<HTMLElement | null>, first: RefObject<HTMLElement | null> | null, move = true) {
   const was = useRef<Element | null | undefined>(undefined)
   if (was.current === undefined) was.current = typeof document === 'undefined' ? null : focusOrigin()
   useLayoutEffect(() => {
-    const inside = !!root.current && root.current.contains(document.activeElement)
-    if (move && (first?.current || !inside)) (first?.current ?? root.current)?.focus({ preventScroll: true })
+    const el = root.current
+    const inside = !!el && el.contains(document.activeElement)
+    if (move && (first?.current || !inside)) (first?.current ?? el)?.focus({ preventScroll: true })
     const back = was.current as HTMLElement | null
+    const giveBack = () => {
+      if (back && back !== document.body && back.isConnected) back.focus({ preventScroll: true })
+      else focusPageStart()
+    }
     return () => {
-      if (back && back !== document.body && document.contains(back)) back.focus({ preventScroll: true })
+      // Someone moved on to something else on the page: theirs, not the window's to give.
+      if (!dropped() && !el?.contains(document.activeElement)) return
+      giveBack()
+      // Where it went may leave in this same change (the window closing with its page): once it's done, again.
+      queueMicrotask(() => dropped() && giveBack())
     }
     // Once, on open.
     // eslint-disable-next-line react-hooks/exhaustive-deps

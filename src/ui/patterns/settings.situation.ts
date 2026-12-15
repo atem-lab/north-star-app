@@ -116,6 +116,20 @@ const situations: Situation[] = [
       await s.sees('you’ll sign in with Google again'.replace('’', "'"))
       await s.press('delete account')
       await s.sees('sign in with Google')
+      // Once the window has gone, the keyboard is on the landing: the window and the gear it gives the focus back to
+      // leave with the workspaces page, the landing drawn a moment after (CI's runs 49612922493, 49661188175: a Tab
+      // there in between reached nothing).
+      await s.until('the window should go', () => s.read(() => !document.querySelector('[role=dialog]')))
+      const kept = await s.read(() => !!document.activeElement && document.activeElement !== document.body && document.activeElement.isConnected)
+      s.check('the keyboard should be on the landing once the window has gone, not fallen to nothing', kept)
+      await s.key('Tab')
+      const reached = await s.read(() => {
+        const el = document.activeElement
+        if (!el || el === document.body) return false
+        const r = el.getBoundingClientRect()
+        return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight
+      })
+      s.check('Tab should reach something on the landing once the window has gone', reached)
     },
     from: 'D-474',
   },
