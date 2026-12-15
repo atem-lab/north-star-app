@@ -12,6 +12,7 @@ function Naming({ about }: { about?: boolean }) {
   return (
     <Dialog
       title={about ? 'New workspace' : 'Rename workspace'}
+      context={about ? 'Workspaces' : 'Pazar'}
       onClose={none}
       foot={
         <>
@@ -32,7 +33,7 @@ export default example({
   name: 'Dialog',
   place: 'overlays/windows',
   file: 'src/ui/patterns/Dialog.tsx',
-  note: 'a small window that asks one thing (D-359): title, fields, answers joined at the foot, the go last; on the one Window (Escape, the scrim, [×] esc); the workspaces page’s naming windows',
+  note: 'a small window that asks one thing (D-359): on the Window’s anatomy (D-482): the paper head with what it’s about, fields, answers at the foot, the go last; the workspaces page’s naming windows',
   states: {
     'new workspace': { size: 'full', render: () => <Naming about /> },
     rename: { size: 'full', render: () => <Naming /> },

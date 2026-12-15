@@ -106,6 +106,7 @@ feature comes back as a piece, and check them with the user then.
 - Loading as one set (D-466, waiting.md §3): the fill's places soft from the first frame (`useWhole`), nothing counted before it's here, the foot's line still after 0.7 s; a part may wait `shaped`, soft in its page's shape given by `<PartView shape>`; every failure is `Failed`: the red `Lamp`, why, one button that puts it right, the way back; the curtain has no floor.
 
 ## Design language (DESIGN.md has the spec)
+- Windows and menus (D-482, docs/specs/overlays.md): one look, a paper head (`--paper`: what it's about in small caps over the title, the close in it) over a dark body, the answers at the foot; Window owns that anatomy and comes cell by cell (`Appear`); the hazard confirm is it with the head red, no tape. Deleting, leaving and removing are signal red (`--danger`, the failure's red too), never the magenta, which stays the problem card's and the marks'. Menus get the same head with actions side by side and rows (step 3), no prompt line.
 - Corners (D-479, replacing D-456's scale): everything on the screen is square, as the buttons are; only cards on the canvas keep their round corner and a dot stays a circle; a workspace's tile is square too (D-480). A state is a fill, never a ring: grey under the pointer, a soft cyan with the keyboard or typed in, a picked row in its tone; `Light` on its host's own border; Button takes `href`/`away` for a link that looks like one. Where older lines here say round, pill or ring, this holds.
 - 3D ASCII, mostly black and white with vivid accents (D-004); the backdrop alone is in colour (D-386). WebGL only behind; readable or editable text is DOM, never
   under the ASCII effect (D-009, D-019).
@@ -211,8 +212,8 @@ feature comes back as a piece, and check them with the user then.
 - Grid marks (D-332): a plane's grid is faint dots every 25 px (`--grid-mark-shape`), not `+`.
 - Edit mode (D-180, D-182, D-183): a press on a piece is its own; only in edit mode does it move, resize (snapped to the
   canvas's 25 px grid, alt free, ≥ 325 × 200), take a name or get deleted; edit stays on until pressed off. Deleting
-  asks in the hazard confirm (`src/ui/patterns/HazardConfirm.tsx`: dark screen, `╱╱╱` tape round the box once, ~1.5 s; cancel
-  focused; ⌘Z brings it back; reduced motion: the tape just there).
+  asks in the hazard confirm (`src/ui/patterns/HazardConfirm.tsx`: a window with its head red, no tape since D-482; cancel
+  focused; ⌘Z brings it back).
 - Planes (D-180, D-181, D-189): never "board" again (`kind: 'plane'`); terminal look, the name in the top edge, the console
   the console in the bottom edge (D-347: `focus edit`; editing: `delete done`, no size), no
   name or zoom in it (D-186); old looks (D-179) replaced by the surface, Marks and resize above.

@@ -8490,3 +8490,31 @@ its reads come in); the field on a ground of its own, black in dark and white in
   grid empty, dashed places in the next colours), D "Bant" (one band with three steps, the rest a sentence).
 - **Where:** src/views/workspaces/Workspaces.tsx (`FirstVisit`), Workspaces.module.css, ForYou.tsx,
   WorkspaceFind.tsx, src/onboarding/Choices.tsx, lessons.ts, releases.ts; docs/specs/workspaces-page.md.
+
+### D-482 · 2026-12-15 · Accepted (the user, after three rounds of looks at .demo/overlays/: "kağıt başlık süper olmuş, bayıldım"; "kağıt başlık ile ilerleyelim. Açılış için animasyon yazmayalım şuanki appear componentini kullanalım"; on the delete colour, from six at .demo/overlays/v4.html: "sinyal kırmızısı iyi. Onu uygula ve değişiklikleri implemente etmeye başla")
+- **Decision:** every window and menu has one look and as few parts as have a reason (docs/specs/overlays.md). A
+  window's head is paper (`--paper`, `--on-paper`; dark in light), what it's about in small Mona caps over its title,
+  the close in it; the body the page's black; the answers at the foot. `Window` owns that anatomy (`title`, `context`,
+  `tone`, `foot`, `aside`, `flush`) and a titled window comes cell by cell with `Appear` (no new animation). Dialog,
+  WizardShell, Settings, the document reader and a document's "share it" ask stand on it. The hazard confirm is the
+  same window with its head and line red; the `╱╱╱` tape and its canvas are gone (the user: "delete modalının etrafındaki
+  çizgileri kaldırabilirsin, sadece destruction olduğunu belli etsek yeter"). Deleting, leaving and removing are signal
+  red, `--danger` (dark #ff4b55, light #c9202c: 5.1:1 on the light page), the same red as a failure (`--ended-ill`);
+  `--wash-danger` its hover, `--on-danger` words on its fill. The magenta stays for what it means elsewhere (the problem
+  card, lead numbers, something new, the `+`). Menus come next (spec §3): the same head, what you do most side by side,
+  rows for the rest, deleting apart at the foot; no `>` line, no `# SECTION` heads (the user, on the first round: "ben
+  sana console/terminal görünümünden uzaklaşabilirsin dedikçe karşıma aynı şeyi koyup duruyosun… illa her satır bir
+  button olmak zorunda da değil, belki yan yana gruplar ve ayrı satırlar olabilir").
+- **Why:** the user found the overlays looking unlike each other and too many parts for one job; the paper head
+  gives every window and menu one strong, readable shape with the contrast the user liked in "Kâğıt" without a white
+  box blinding a dark app; the neon magenta read as a card colour, not as danger.
+- **Alternatives:** round 1: Çizgi, Etiket, Kâğıt (whole window paper: "bi anda kullanıcıları kör etmek istemiyorum"),
+  Blok gölge, Ufuk; round 2: Yumuşak kâğıt, Bağlam rengi, Yüzen, Ufuk (right-click a bar); round 3 on the paper head:
+  a context-colour strip, floating with a shadow, a big Mona title, an entrance of its own (turned down for Appear).
+  Delete colours: neon pink (today), vermilion, coral, terracotta, none (the word alone).
+- **Where:** src/styles/tokens.css (`--danger`, `--wash-danger`, `--on-danger`, `--paper`, `--on-paper`,
+  `--on-paper-dim`); src/ui/patterns/Window.tsx (+ .module.css, gallery), Dialog, HazardConfirm, WizardShell, Settings;
+  Button's `danger`/`hazard`, PromptRow's danger rows, Chip's `×`, the agent's proposed deletes; DocReader,
+  DocumentPiece's ask; tests/flows/writes.flow.mjs 4.5 waits for the window to come; docs/DESIGN.md, docs/specs/overlays.md.
+- **Not yet:** spec §3 (the menus, Select, the finder) and §4 (one positioner, check:kit rules for a window head or a
+  menu frame by hand); `--dur-decode` is now used only by a document's page.

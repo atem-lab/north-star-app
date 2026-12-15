@@ -34,7 +34,6 @@ import { LegalLinks } from './LegalLinks'
 import { SideList } from './SideList'
 import { Window } from './Window'
 import styles from './Settings.module.css'
-import { CloseIcon } from '../primitives/hudIcons'
 import { KEY } from '../../state/local'
 import { noted } from '../../state/loads'
 
@@ -116,7 +115,7 @@ export function SettingsButton({ workspace, workspaceName, badge = 0 }: Props) {
       </button>
       <SettingsTool open={open} waiting={badge} onClick={() => show()} />
       {open && (
-        <Window label="Settings" onClose={() => setOpen(false)} look="bare" focus={false} elRef={box} className={styles.dialog}>
+        <Window title={current.title} context="Settings" onClose={() => setOpen(false)} flush focus={false} elRef={box} className={styles.dialog}>
           <div className={styles.inner}>
             <SideList<Page>
               label="Settings"
@@ -134,17 +133,10 @@ export function SettingsButton({ workspace, workspaceName, badge = 0 }: Props) {
             />
 
             <div className={styles.main}>
-              {/* The head never scrolls: nothing passes under the title or the close. */}
-              <header className={styles.head} {...(current.id === 'people' && { 'data-learn': 'settings-people' })}>
-                <div className={styles.headText}>
-                  <h3 className={styles.title}>{current.title}</h3>
-                  <p className={styles.about}>{current.about}</p>
-                </div>
-                <Button icon onClick={() => setOpen(false)} aria-label="Close settings" title="Close (Esc)">
-                  <CloseIcon />
-                </Button>
-              </header>
-
+              {/* The Window's head never scrolls (D-482: the page's title on paper); what the page is for opens it. */}
+              <p className={styles.about} {...(current.id === 'people' && { 'data-learn': 'settings-people' })}>
+                {current.about}
+              </p>
               <div className={styles.page} key={current.id}>
                 {current.id === 'account' && <AccountPage user={user} color={myColor ? themeAccent(myColor, theme) : 'var(--accent-cyan)'} />}
 

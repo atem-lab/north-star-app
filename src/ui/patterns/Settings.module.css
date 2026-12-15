@@ -31,21 +31,17 @@
 }
 
 .dialog {
-  composes: frame from '../foundation/Frame.module.css';
   width: min(var(--modal-w), calc(100vw - 2 * var(--space-4)));
   height: min(var(--modal-h), calc(100vh - 2 * var(--space-8)));
-  --window-inner: max(0px, var(--radius-window) - var(--line-w));
-  padding: 0;
-  border-radius: var(--radius-window);
   color: var(--fg);
-  background: var(--bg-raised);
 }
 
 /* Grouped side menu on the left, the chosen page on the right (D-097). */
 .inner {
   display: grid;
   grid-template-columns: var(--modal-nav-w) minmax(0, 1fr);
-  height: 100%;
+  flex: 1;
+  min-height: 0;
 }
 
 .nav {
@@ -57,32 +53,14 @@
 .main {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
+  align-content: start;
   min-width: 0;
   min-height: 0;
 }
 
-.head {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-4);
-  padding: var(--space-6) var(--space-6) var(--space-4) var(--space-8);
-  border-bottom: var(--line-w) solid var(--line);
-}
-
-.headText {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.title {
-  composes: title from '../foundation/Page.module.css';
-}
-
 .about {
   margin: 0;
+  padding: var(--space-6) var(--space-8) 0;
   color: var(--fg-muted);
   font-family: var(--font-display);
   font-size: var(--text-sm);

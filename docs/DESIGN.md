@@ -170,7 +170,7 @@ Values will be tuned against contrast checks (WCAG AA for text).
   under the pointer or the keyboard, and it's a little smaller while pressed (`--press-scale`). Its kind shows in its ink
   and, for the one that goes, its fill; never in its shape. No brackets, no key after it (keys live in its `title`;
   onboarding teaches them). `sm` is a 24 px pill (`--control-sm`), mono 12, `--space-3` at its sides; `tone="main"` a row's strong one (`--fg-strong`), `"primary"` the one that goes, a solid cyan pill
-  (save, add, make, apply, done: **at most one on a surface**), `"danger"` magenta ink, `"hazard"` the solid magenta
+  (save, add, make, apply, done: **at most one on a surface**), `"danger"` red ink (`--danger`, D-482), `"hazard"` the solid red
   one where deleting is the point (the hazard confirm). `icon` is a glyph alone in a 24 px circle (a pill when it holds
   more); a symbol on it is drawn, never typed (`CloseIcon`, `PrevIcon`, `MoreIcon`… in `hudIcons.tsx`: one 12-unit box, 1.25em in the
   button, so every icon button's drawing is the same size); letters stay letters (`B`, `100%`). Sizes (D-454): `md` is 30 px (`--control`), the HUD's tools (an `icon` with an 18 px drawing); `lg` 48 px (D-477), the page's (the landing's sign-in, a `primary`). A size is only its numbers: every tone, `pressed`, `icon`, `dot`/`badge`, `working` and `ended` work at each. `link` (a name that goes somewhere) has no pill. The corner is none (square, D-477). A caller's class only places a button (margin, flex, shown on hover), never repaints, repads or
@@ -369,9 +369,12 @@ Two families, each on its own shell; they share only foundation parts (`src/ui/f
   (kind in its tone, tools and one `×` joined): the right panel (`SidePanel`, 400 px to start, its left edge dragged 320–800 and kept in the browser, D-378) and the agent's column. The
   threads dock stays bottom left in its own shape with the same parts. A dragged edge and a line that shares the screen between two parts are one `DragLine` (9 px to grab; on an edge a
   cyan line while pointed at, between two parts a 1 px rule that goes cyan): beside a plane, between stacked panes, the tasks side view and its days, the documents.
-- **Over the page:** the one `Window` (scrim, focus kept inside, Escape, `[×] esc`): `Dialog` (a small window asking
-  one thing: title, fields, answers joined at the foot, the go last), WizardShell, Settings, HazardConfirm (an
-  `alertdialog`, its veil and tape drawn on the scrim), `PromptOverlay` (a `>` prompt in the middle: the finder, the
+- **Over the page:** the one `Window` (scrim, focus kept inside, Escape), whose anatomy is its own (D-482,
+  [specs/overlays.md](specs/overlays.md)): a **paper head** (`--paper`; `context` in small Mona caps over the title, the
+  `×` in it), the body on the page's black, the answers at the foot (the go last, `aside` on the left); it comes cell by
+  cell (`Appear`). On it: `Dialog` (a small window asking one thing), WizardShell, Settings (the page's title in the
+  head), the document reader, HazardConfirm (an `alertdialog`, its head and line red, `--danger`; no tape),
+  `PromptOverlay` (a `>` prompt in the middle: the finder, the
   `?` guide). No native `<dialog>`.
 
 ### Pages (D-093, 1.0's views; `Page.module.css` is still used by Settings)

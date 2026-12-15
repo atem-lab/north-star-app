@@ -4,17 +4,20 @@
 // - focus moved inside as it opens and given back where it was when it closes; while modal, Tab goes round inside;
 // - Escape closes (`onClose`): the top of the one Escape stack (useEscapeLayer, D-359), never onboarding's coach's;
 // - a scrim behind a modal one, a press on it closing it (or kept by the caller: `scrimPress`);
-// - the frame: the wizard window's look (D-316: a line, the page's black), or `look="bare"` for a caller with its own;
-// - the one close, `[×] esc` (D-219), when asked for (`close`);
-// - an entrance: the small one (`enter`, Enter.module.css), the cell-by-cell build (`cells`, Appear) or none;
+// - the frame: a line round the page's black, or `look="bare"` for a caller with its own;
+// - its anatomy (D-482, docs/specs/overlays.md §2): with a `title`, a paper head (`context` over the title, the close
+//   in it, `tone="danger"` red), the body, and a `foot` (the answers on the right, `aside` on the left);
+// - the one close, `×` (D-219): in the head when there is one, else in the corner when asked for (`close`);
+// - an entrance: the cell-by-cell build (`cells`, Appear; a titled window's own), the small one (`enter`) or none;
 // - into the body (`portal`), or where it's drawn;
 // - `role="alertdialog"` for a hazard's question, and what's drawn on the scrim under it (`behind`).
 // The scrim's layer and colour can be set from outside through `--window-z` and `--window-scrim` (custom properties,
 // so they never fight the stylesheet order).
-import { useRef, type CSSProperties, type HTMLAttributes, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react'
+import { useId, useRef, type CSSProperties, type HTMLAttributes, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { Appear } from '../primitives/Appear'
 import { Button } from '../primitives/Button'
+import { ButtonGroup } from '../primitives/ButtonGroup'
 import { keepFocus } from '../foundation/canvasGuard'
 import { trapTab, useDialogFocus } from '../foundation/focus'
 import { useEscapeLayer } from '../foundation/useEscapeLayer'
@@ -23,7 +26,17 @@ import styles from './Window.module.css'
 import { CloseIcon } from '../primitives/hudIcons'
 
 type Props = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
-  children: ReactNode
+  children?: ReactNode
+  // The head (D-482): its title, the small line over it naming what it's about, and red for a question before
+  // something that can't be undone. A window with a title is named by it.
+  title?: ReactNode
+  context?: ReactNode
+  tone?: 'danger'
+  // The foot: its answers (Buttons, the go last) on the right, `aside` on the left (a wizard's `back`).
+  foot?: ReactNode
+  aside?: ReactNode
+  // A body laid out by its caller to its edges (Settings' side list): no padding.
+  flush?: boolean
   // Its name, read out: `label`, or the id of what names it.
   label?: string
   labelledBy?: string
@@ -55,6 +68,12 @@ type Props = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
 
 export function Window({
   children,
+  title,
+  context,
+  tone,
+  foot,
+  aside,
+  flush,
   label,
   labelledBy,
   onClose,
@@ -66,7 +85,7 @@ export function Window({
   scrimProps,
   look = 'frame',
   focus,
-  entrance = 'enter',
+  entrance = title !== undefined ? 'cells' : 'enter',
   portal = true,
   elRef,
   role = 'dialog',
@@ -76,6 +95,8 @@ export function Window({
   ...rest
 }: Props) {
   const own = useRef<HTMLElement>(null)
+  const titleId = useId()
+  const headed = title !== undefined
   const root = elRef ?? own
   useDialogFocus(root, focus || null, focus !== false)
 
@@ -87,7 +108,8 @@ export function Window({
     role,
     'aria-modal': modal || undefined,
     'aria-label': label,
-    'aria-labelledby': labelledBy,
+    'aria-labelledby': labelledBy ?? (headed && !label ? titleId : undefined),
+    'data-tone': tone,
     tabIndex: -1,
     className: [look === 'frame' ? styles.window : styles.bare, entrance === 'enter' ? enter.enter : undefined, className].filter(Boolean).join(' '),
     onKeyDown: (e: ReactKeyboardEvent<HTMLElement>) => {
@@ -95,14 +117,36 @@ export function Window({
       onKeyDown?.(e)
     },
   }
-  const inner = (
+  const closeButton = onClose && (
+    <Button icon aria-label="close" title="Close (Esc)" onClick={onClose}>
+      <CloseIcon />
+    </Button>
+  )
+  const inner = headed ? (
+    <>
+      <header className={styles.head}>
+        <div className={styles.named}>
+          {context !== undefined && <p className={styles.context}>{context}</p>}
+          <h2 id={titleId} className={styles.title}>
+            {title}
+          </h2>
+        </div>
+        {(close || tone !== 'danger') && closeButton}
+      </header>
+      <div className={styles.body} data-flush={flush || undefined}>
+        {children}
+      </div>
+      {foot !== undefined && (
+        <footer className={styles.foot}>
+          <span>{aside}</span>
+          <ButtonGroup>{foot}</ButtonGroup>
+        </footer>
+      )}
+    </>
+  ) : (
     <>
       {close && onClose && (
-        <span className={styles.close}>
-          <Button icon aria-label="close" title="Close (Esc)" onClick={onClose}>
-            <CloseIcon />
-          </Button>
-        </span>
+        <span className={styles.close}>{closeButton}</span>
       )}
       {children}
     </>

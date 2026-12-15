@@ -164,7 +164,7 @@ export function DocReaderView({ d, body, loading, failed, me, onClose, onDownloa
       </EdgeColumn>
     )
   return (
-    <Window label={d.title} onClose={onClose} close className={styles.reader}>
+    <Window title={d.title} context={draft ? "the agent's draft" : 'document'} onClose={onClose} flush className={styles.reader}>
       {page}
       {foot}
     </Window>

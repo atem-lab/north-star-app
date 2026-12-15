@@ -71,9 +71,6 @@
   "src/ops/validate.ts": {
     "rawCut": 1
   },
-  "src/ui/patterns/HazardConfirm.tsx": {
-    "rafLoop": 2
-  },
   "src/ui/patterns/Menu.tsx": {
     "kitRaw": 1
   },

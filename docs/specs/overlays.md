@@ -1,0 +1,58 @@
+# Windows and menus: one look, fewer parts (D-482)
+
+The user, 2026-12-15: every window and menu should look the same and there should be no part without a reason. Picked
+from three rounds of looks (`.demo/overlays/`, not in git): **paper head** (the head of a window or menu is paper, the
+body dark), its entrance the kit's `Appear` (no new animation), and **signal red** for deleting instead of the neon
+magenta. No terminal look in what's redone: no `>` line, no `# SECTION` heads, no mono glyph columns.
+
+## 1. The colour for deleting
+
+- `--danger` (dark `#ff4b55`, light `#c9202c`, 5.1:1 on the light page), `--wash-danger` for its hover, `--on-danger`
+  for words on its fill (black in dark, white in light). A failure is the same red: `--ended-ill` is `var(--danger)`.
+- It is used for deleting, leaving, removing: Button's `danger` and `hazard`, a menu's delete row, the hazard confirm,
+  a chip's `×`, the agent's proposed deletes. The magenta stays for what it means elsewhere: the problem card, a lead
+  number, something new, the `+`, the light's run of colours.
+
+## 2. A window
+
+Every window is the one `Window` (src/ui/patterns/Window.tsx), and its anatomy is Window's own:
+
+- **head** (`title`, with `context` over it: the small caps line naming what it's about, `Pazar`, `Matrix`,
+  `Settings`): paper (`--paper`, words `--on-paper`), the close `×` in it at the right. `tone="danger"`: the head is
+  `--danger`, its line too.
+- **body**: the page's black, the reading font.
+- **foot** (`foot`, and `aside` on its left): the answers on the right, the go last.
+- its entrance the kit's `Appear` (cell by cell), its line `--line-hover`, square (D-479).
+
+What was its own window before, now on that anatomy:
+
+| Was | Now | Why it stays a name of its own |
+|---|---|---|
+| `Dialog` | `Window` with `title` and `foot` | nothing: it goes once its last caller (the workspaces page's naming window) moves |
+| `HazardConfirm` | `Window tone="danger"` + its answers | the question's rules: cancel focused, a press on the dark does nothing, `alertdialog`, it breaks apart on leaving. No tape |
+| `WizardShell` | `Window` with `title` (the thing made) and `foot` (back · cancel next make) | steps, Enter steps on, the preview |
+| `Settings` | `Window` with `title` (the page) and `context` `Settings` | its side list and pages |
+| `DocReader` | `Window` with `title` (the document) | its reading column |
+| a document's "Share it with everyone?" | `Window` with `title` and `foot` | none: a plain small window |
+| onboarding's `Pages` | stays `look="bare"`: its own shape (D-316) | a lesson isn't a window about a thing |
+| `PromptOverlay` (the finder, the guide) | stays bare for now; redone with the menus (§3) | it's a menu in the middle |
+
+## 3. A menu (step 2, after the windows)
+
+One shape for every menu that holds actions (the `⋯`, a right-click, the `+`):
+
+- **head**: what it's about, paper: a card's badge and name with its state, a workspace's colour and name.
+- **side by side**: what you do most, as squares (icon over a word).
+- **rows**: the rest, each with a short line under it when the word alone doesn't say it, and a value at its right.
+- **deleting apart** at the foot, under a line, in `--danger`.
+
+A menu that picks a value (`Select`) keeps rows only: a head with its name, the picked one ticked, a line under each
+when it helps. The finder: a search field in the head, results grouped by kind, `Here / Everywhere` a switch in it.
+`InPlaceMenu` goes into the one panel; one positioner (`Popover`) for every menu.
+
+## 4. Steps
+
+1. `--danger` and its uses (§1). **Done.**
+2. Window's anatomy and every window on it (§2); Dialog's last caller with the workspaces page's session.
+3. The menus (§3): the action menus' new shape, Select, the finder; the prompt line goes.
+4. One positioner; hand-made portals onto it; check:kit refuses a window head or a menu frame by hand.

@@ -403,33 +403,29 @@ export function DocPlace({ toScreen, zoom, others, members, onPlaced }: PlacePro
           <span className={styles.ghostName}>◐ {d.title}</span>
         </div>
       )}
-      {/* The Window (D-326), not modal, in place: Escape cancels, the focus back where it was after; its frame and
-          entrance are the ask's own, its first focus the `share and place` (autoFocus). */}
+      {/* The Window (D-326; its head D-482), not modal, in place: Escape cancels, the focus back where it was after;
+          its first focus the `share and place` (autoFocus). */}
       <Window
-        label="Share it with everyone?"
+        title="Share it with everyone?"
+        context={`only you see "${cut(d.title, 40)}"`}
         onClose={cancel}
         modal={false}
         portal={false}
-        look="bare"
-        entrance="none"
         focus={false}
         className={styles.ask}
         // Inside the ghost, kept on the screen.
         style={rect ? { left: clamp(rect.x + rect.w / 2, 240, size.w - 240), top: clamp(rect.y + rect.h / 2, 160, size.h - 160) } : { left: '50%', top: '50%' }}
+        foot={
+          <>
+            <Button onClick={cancel}>cancel</Button>
+            {/* The question opens on it (autoFocus): Enter places, Escape cancels. */}
+            <Button autoFocus tone="primary" onClick={place}>
+              share and place
+            </Button>
+          </>
+        }
       >
-        <span className={styles.tape} aria-hidden />
-        <p className={styles.askKicker}>only you see this</p>
-        <p className={styles.askTitle}>Show "{cut(d.title, 60)}" to everyone?</p>
         <p className={styles.askLines}>Putting it on the canvas shares it with the workspace: {people}. You can unshare it later from the documents list.</p>
-        <ButtonGroup>
-          <Button onClick={cancel}>
-            cancel
-          </Button>
-          {/* The question opens on it (autoFocus): Enter places, Escape cancels. */}
-          <Button autoFocus tone="primary" onClick={place}>
-            share and place
-          </Button>
-        </ButtonGroup>
       </Window>
     </div>
   )

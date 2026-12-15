@@ -26,10 +26,10 @@ export default example({
   place: 'feedback/confirm',
   also: ['overlays/dialogs'],
   file: 'src/ui/patterns/HazardConfirm.tsx',
-  note: 'a modal over the whole page; answer or Escape to get the gallery back',
+  note: 'the Window with its head red (D-482), no tape; a modal over the whole page: answer or Escape to get the gallery back',
   states: {
-    default: () => <Confirm title="Delete Pazar?" lines={['Its 6 cards, 3 links and text go with it.', '⌘Z brings it back.']} confirm="delete" />,
-    'with also': () => <Confirm title="Delete Rivals?" lines={['It is on 2 canvases.']} confirm="delete everywhere" also={{ label: 'only from here', onSelect: () => {} }} />,
+    default: () => <Confirm title="Delete Pazar?" context="01 Lunch · a plane" lines={['Its 6 cards, 3 links and text go with it.', '⌘Z brings it back.']} confirm="delete" />,
+    'with also': () => <Confirm title="Delete Rivals?" context="Rivals · a plane" lines={['It is on 2 canvases.']} confirm="delete everywhere" also={{ label: 'only from here', onSelect: () => {} }} />,
     'title only': () => <Confirm title="Leave this workspace?" confirm="leave" />,
   },
 })

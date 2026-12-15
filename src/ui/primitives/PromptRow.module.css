@@ -23,7 +23,7 @@
 }
 
 .row[data-danger][data-picked] {
-  background: color-mix(in srgb, var(--diff-deleted) var(--mix-pick), transparent);
+  background: var(--wash-danger);
 }
 
 /* `›` where Enter or a click goes. */
@@ -136,7 +136,7 @@
 }
 
 .row[data-danger] {
-  color: var(--diff-deleted);
+  color: var(--danger);
 }
 
 .row[data-danger] .glyph {

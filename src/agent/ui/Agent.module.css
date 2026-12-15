@@ -560,7 +560,7 @@
 }
 
 .item[data-delete] .itemMark {
-  color: var(--accent-magenta);
+  color: var(--danger);
 }
 
 .itemLine {
@@ -621,7 +621,7 @@
 .item[data-delete] [data-struck],
 .itemText > [data-struck] {
   text-decoration: line-through;
-  text-decoration-color: var(--accent-magenta);
+  text-decoration-color: var(--danger);
 }
 
 .itemLine[data-go] {

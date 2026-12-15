@@ -49,3 +49,86 @@
   right: var(--space-2);
   z-index: var(--z-1);
 }
+
+/* Its anatomy (D-482, docs/specs/overlays.md §2): the head is paper, the body the page's black, the answers at the foot. */
+.head {
+  /* What's drawn on the paper reads its ink: the close, a caller's tools. */
+  --fg: var(--on-paper);
+  --fg-strong: var(--on-paper);
+  --fg-dim: var(--on-paper-dim);
+  --fg-muted: var(--on-paper-dim);
+  --state-hover: color-mix(in srgb, var(--on-paper) var(--mix-pick), transparent);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin: calc(-1 * var(--line-w)) calc(-1 * var(--line-w)) 0;
+  padding: var(--space-4) var(--space-3) var(--space-4) var(--space-6);
+  background: var(--paper);
+  color: var(--on-paper);
+}
+
+.named {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-top: var(--space-1);
+}
+
+.context {
+  margin: 0;
+  color: var(--on-paper-dim);
+  font-family: var(--font-control);
+  font-size: calc(0.875 * var(--text-xs));
+  font-weight: var(--weight-control);
+  font-stretch: var(--stretch-control);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  color: var(--on-paper);
+  font-family: var(--font-control);
+  font-size: var(--text-title);
+  font-weight: var(--weight-control);
+  font-stretch: var(--stretch-control);
+  line-height: var(--lh-tight);
+  overflow-wrap: anywhere;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  padding: var(--space-6);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  line-height: var(--lh-body);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-6) var(--space-6);
+}
+
+/* A question before something that can't be undone: the head and the line red, nothing more (no tape). */
+.window[data-tone='danger'] {
+  border-color: var(--danger);
+}
+
+.window[data-tone='danger'] .head {
+  --paper: var(--danger);
+  --on-paper: var(--on-danger);
+  --on-paper-dim: color-mix(in srgb, var(--on-danger) var(--mix-strong), transparent);
+}
+
+.body[data-flush] {
+  padding: 0;
+}

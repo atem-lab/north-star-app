@@ -141,17 +141,17 @@
   box-shadow: none;
 }
 
-/* danger: magenta words at rest too, its rule magenta. */
+/* danger: red words (D-482) at rest too, its rule red. */
 :where(.button[data-tone='danger']),
 :where(.button[data-tone='danger']:hover:not(:disabled)),
 :where(.button[data-tone='danger']:focus-visible) {
-  color: var(--accent-magenta);
+  color: var(--danger);
 }
 
-/* hazard: the solid magenta block, where deleting is the point (the hazard confirm). */
+/* hazard: the solid red block, where deleting is the point (the hazard confirm). */
 :where(.button[data-tone='hazard']) {
-  background: var(--accent-magenta);
-  color: var(--on-accent);
+  background: var(--danger);
+  color: var(--on-danger);
   font-weight: var(--weight-control-go);
   font-stretch: var(--stretch-control-go);
 }
@@ -161,8 +161,8 @@
 }
 
 :where(.button[data-tone='hazard']:hover:not(:disabled)) {
-  background: color-mix(in srgb, var(--accent-magenta) var(--mix-near), var(--fg-strong));
-  color: var(--on-accent);
+  background: color-mix(in srgb, var(--danger) var(--mix-near), var(--fg-strong));
+  color: var(--on-danger);
 }
 
 /* On (D-477): what is on keeps its rule, solid, in `--button-on` (cyan unless a status or a tone gives another), and its

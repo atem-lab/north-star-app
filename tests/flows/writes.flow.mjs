@@ -132,6 +132,8 @@ export default [
       }, id))
       await f.key('Delete')
       await f.until('the hazard confirm asks', async () => (await f.count('[role=alertdialog]')) > 0)
+      // It comes cell by cell (Appear, D-482): pressed once it's there, as a person would.
+      await f.tick(400)
       // Nothing gone while it asks.
       if (!(await box(f, plane))) throw new Error('the plane went before the confirm was answered')
       const hazard = await f.page.$$('[role=alertdialog] button')

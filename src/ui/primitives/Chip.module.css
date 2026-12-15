@@ -117,5 +117,5 @@
 
 .remove:hover,
 .remove:focus-visible {
-  color: var(--accent-magenta);
+  color: var(--danger);
 }

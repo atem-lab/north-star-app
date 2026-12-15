@@ -19,37 +19,45 @@ function Shown({ children, ...props }: Omit<Parameters<typeof Window>[0], 'onClo
   )
 }
 
-const body = (
-  <div style={{ display: 'grid', gap: 'var(--space-3)', padding: 'var(--space-6)', width: 'var(--size-lg)' }}>
-    <h3 style={{ margin: 0, color: 'var(--fg-strong)', fontFamily: 'var(--font-display)', fontSize: 'var(--text-lg)' }}>Move it to another canvas?</h3>
-    <p style={{ margin: 0 }}>What's stuck to it goes with it. Escape, a press outside or [×] closes this.</p>
-    <span style={{ display: 'flex', gap: 'var(--space-3)', justifyContent: 'flex-end' }}>
-      <Button>cancel</Button>
-      <Button tone="main">move</Button>
-    </span>
-  </div>
+const words = <p style={{ margin: 0 }}>What's stuck to it goes with it. Escape, a press outside or × closes this.</p>
+const answers = (
+  <>
+    <Button>cancel</Button>
+    <Button tone="primary">move</Button>
+  </>
 )
+const bare = <div style={{ padding: 'var(--space-6)', width: 'var(--size-lg)' }}>{words}</div>
 
 export default example({
   name: 'Window',
   place: 'overlays/dialogs',
   file: 'src/ui/patterns/Window.tsx',
-  note: 'the one window (D-326): role=dialog, focus in and back, Escape, the scrim, the × cell, the wizard window’s frame',
+  note: 'the one window (D-326): role=dialog, focus in and back, Escape, the scrim; its anatomy (D-482): a paper head with what it is about over its title and the close, the body, the answers at the foot; red for a question before something that can’t be undone',
   states: {
-    'modal, with its close': () => (
-      <Shown label="A window" close>
-        {body}
+    'a titled window: head, body, foot': () => (
+      <Shown title="Move it to another canvas?" context="01 Lunch" foot={answers} style={{ width: 'var(--size-lg)' }}>
+        {words}
       </Shown>
     ),
-    'modal, built cell by cell': () => (
-      <Shown label="A window" close entrance="cells">
-        {body}
+    'danger: the head red': () => (
+      <Shown title="Delete Pazar?" context="Pazar" tone="danger" foot={<><Button tone="main">cancel</Button><Button tone="hazard">delete</Button></>} style={{ width: 'var(--size-lg)' }}>
+        <p style={{ margin: 0, color: 'var(--fg)' }}>Everything in it goes, for everyone in it.</p>
+      </Shown>
+    ),
+    'a foot with an aside (a wizard’s back)': () => (
+      <Shown title="A new matrix" context="Matrix" aside={<Button>back</Button>} foot={answers} style={{ width: 'var(--size-xl)' }}>
+        {words}
+      </Shown>
+    ),
+    'bare, a caller’s own frame (a lesson)': () => (
+      <Shown label="A window" close>
+        {bare}
       </Shown>
     ),
     'not modal, in place': () => (
       <div style={{ position: 'relative', width: 'var(--size-xl)', height: 'var(--size-lg)', border: 'var(--line-w) dashed var(--line)' }}>
-        <Shown label="A question" modal={false} portal={false} style={{ position: 'absolute', left: 'var(--space-6)', top: 'var(--space-6)' }}>
-          {body}
+        <Shown title="Share it with everyone?" context="only you see it" modal={false} portal={false} foot={answers} style={{ position: 'absolute', left: 'var(--space-6)', top: 'var(--space-6)', width: 'var(--size-lg)' }}>
+          {words}
         </Shown>
       </div>
     ),

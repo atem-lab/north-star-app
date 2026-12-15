@@ -185,54 +185,16 @@
   font-size: var(--text-sm);
 }
 
-/* Yellow, not hazard tape: a heads-up, nothing is lost. */
+/* The ask on the Window's anatomy (D-482): only its place and width here. */
 .ask {
-  composes: enter from '../../../ui/foundation/Enter.module.css';
-  --enter-ms: var(--dur-decode);
-  --enter-timing: steps(4);
   position: absolute;
   width: min(var(--size-lg), calc(100vw - var(--space-8)));
-  padding: var(--space-6) var(--space-6) var(--space-4);
   transform: translate(-50%, -50%);
-  border: var(--line-w) solid var(--accent-yellow);
-  background: var(--bg);
   pointer-events: auto;
 }
 
-.tape {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--line-w-bold);
-  background: repeating-linear-gradient(90deg, var(--accent-yellow) 0 var(--dot), transparent var(--dot) calc(2 * var(--dot)));
-}
-
-.askKicker {
-  composes: label from '../../../ui/primitives/Label.module.css';
-  font-family: var(--font-mono);
-  margin: 0 0 var(--space-2);
-}
-
-/* Its own over the kit's label (which can come again later): outweighs it */
-.ask .askKicker {
-  color: var(--accent-yellow);
-}
-
-.askTitle {
-  margin: 0 0 var(--space-3);
-  color: var(--fg-strong);
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  overflow-wrap: anywhere;
-}
-
 .askLines {
-  margin: 0 0 var(--space-4);
-  color: var(--fg-muted);
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  line-height: var(--lh-body);
+  margin: 0;
 }
 
 
