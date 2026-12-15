@@ -382,8 +382,7 @@ Two families, each on its own shell; they share only foundation parts (`src/ui/f
   `×` in it), the body on the page's black, the answers at the foot (the go last, `aside` on the left); it comes cell by
   cell (`Appear`). On it: a small window asking one thing (`title`, a field, `foot`; no `Dialog` of its own), WizardShell, Settings (the page's title in the
   head), the document reader, HazardConfirm (an `alertdialog`, its head and line red, `--danger`; no tape),
-  `PromptOverlay` (a `>` prompt in the middle: the finder, the
-  `?` guide). No native `<dialog>`.
+  the finder (FindModal, bare in the middle, D-495), the `?` guide (a book, the side head). No native `<dialog>`.
 
 ### Pages (D-093, 1.0's views; `Page.module.css` is still used by Settings)
 Every 1.0 workspace view except the board composed `src/ui/foundation/Page.module.css`:

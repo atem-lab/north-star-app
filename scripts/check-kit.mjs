@@ -60,7 +60,7 @@ const RULES = {
     // pill: nothing draws its own L's, and the token they were sized by is gone. The kit too: see `everywhere`.
     ['cornerMark', /var\(--corner-mark\)/g],
     // D-482: a window's or a menu's head on paper drawn by hand (Window's head, PromptPanel's `head` with MenuHead), and
-    // a menu's frame put on by hand (PromptFrame is the kit's: Menu, ContextMenu, InPlaceMenu, PromptOverlay hold it).
+    // a menu's frame put on by hand (PromptFrame is the kit's: Menu, ContextMenu, InPlaceMenu, the finder hold it).
     ['paperHead', /background:\s*var\(--paper\)/g],
     ['menuFrame', /composes:\s*frame\s+from\s+['"][^'"]*PromptFrame\.module\.css['"]/g],
   ],

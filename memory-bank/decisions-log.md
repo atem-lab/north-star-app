@@ -8801,7 +8801,8 @@ the repo variable `VITE_FIREBASE_AUTH_DOMAIN` (2026-12-15); pushed that day.
   the match, its kind and title written over it, closer/further and `go there` at its foot; a conversation's preview is
   its messages (fetched only for the one picked), a note's plays its demo with `watch`. Nothing typed: lately, the
   places here, Talk/Tasks/Docs. Talk is found by what's already loaded (a channel's name, what a conversation is on, its
-  last message); every message would need a word index on the server, planned before built.
+  last message); every message would need a word index on the server, planned before built. The finder stands on the
+  Window itself (bare, its own scrim and keys); PromptOverlay, left with only the finder, is gone (the user, 2026-12-16).
 - **Guide** (replacing D-349's `?` list): a book, Settings' side head: areas with `N not seen`, keys, a find; notes as
   cards that play at the top right; a part fetched when opened.
 - **Lessons** (replacing D-349's "every lesson the welcome's wizard window in the middle"): nothing opens by itself.

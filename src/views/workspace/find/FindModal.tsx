@@ -18,7 +18,8 @@ import { FindPreview } from './FindPreview'
 import { CATS, latelyFound, rememberFound, useNotesFound, useTalkFound, type Cat, type FoundRow } from './elsewhere'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { PIECE_TONE } from '../../../ui/foundation/pieceTone'
-import { PromptOverlay } from '../../../ui/patterns/PromptOverlay'
+import { Window } from '../../../ui/patterns/Window'
+import { stopCanvas } from '../../../ui/foundation/canvasGuard'
 import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Empty } from '../../../ui/primitives/Empty'
@@ -188,7 +189,23 @@ export function FindModal({ groups, going, searching, more, found, bad, query, o
   const refocus = () => field.current?.focus()
   let i = -1
   return (
-    <PromptOverlay label="Find" onClose={closeFinder} field={field as RefObject<HTMLElement | null>} portal={false} className={styles.modal} style={{ width: w, height: h }}>
+    // The one Window (D-359), bare, coming cell by cell as every window does (Appear): in the middle over its scrim,
+    // the field focused as it opens and the focus back after; its keys (Escape, Tab, the arrows) are the finder's own, so the Window neither hears Escape nor keeps Tab.
+    // Drawn where the workspace's layout is (no portal); no press goes through it to the canvas.
+    <Window
+      label="Find"
+      onClose={closeFinder}
+      escape={false}
+      trap={false}
+      look="bare"
+      entrance="cells"
+      portal={false}
+      focus={field as RefObject<HTMLElement | null>}
+      scrimProps={{ className: styles.scrim, ...stopCanvas }}
+      className={styles.modal}
+      style={{ width: w, height: h }}
+      onPointerDown={(e) => e.stopPropagation()}
+    >
       <Paper as="header" className={styles.head}>
         <PromptField
           ref={field}
@@ -279,7 +296,7 @@ export function FindModal({ groups, going, searching, more, found, bad, query, o
         </div>
         <Preview row={previewed} found={found} onGo={goRow} />
       </div>
-    </PromptOverlay>
+    </Window>
   )
 }
 

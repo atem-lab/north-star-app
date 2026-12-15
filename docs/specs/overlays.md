@@ -37,7 +37,7 @@ What was its own window before, now on that anatomy:
 | `DocReader` | `Window` with `title` (the document) | its reading column |
 | a document's "Share it with everyone?" | `Window` with `title` and `foot` | none: a plain small window |
 | onboarding's `Pages` | stays `look="bare"`: its own shape (D-316) | a lesson isn't a window about a thing |
-| `PromptOverlay` (the finder, the guide) | stays bare for now; redone with the menus (§3) | it's a menu in the middle |
+| the finder, the guide (PromptOverlay until D-495) | the finder the Window bare with a paper head, the guide a book with the side head; PromptOverlay gone (D-495) | |
 
 ## 3. A menu (step 2, after the windows)
 

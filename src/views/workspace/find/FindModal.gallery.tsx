@@ -7,7 +7,9 @@ import { openFinder } from './find'
 const find = (q?: string, then?: (c: GalleryCtx) => Promise<void> | void) => async (c: GalleryCtx) => {
   openFinder()
   if (!q) return
-  await c.wait(200)
+  // The window is a part (find.parts.ts): its code may still be coming.
+  for (let i = 0; i < 40 && !document.querySelector('input[aria-label="Find"]'); i++) await c.wait(100)
+  await c.wait(100)
   c.type(q, 'input[aria-label="Find"]')
   if (then) {
     await c.wait(400)
