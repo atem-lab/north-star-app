@@ -336,7 +336,7 @@ Paths: views are in `src/views/workspace/` unless a full path is given; data fun
 | Sign in / out | `auth.ts:signInWithGoogle`, `signInAsTestUser`, `signOut` | landing, Settings |
 | Make, import a workspace | `workspaces.ts:createWorkspace`, `importWorkspace.ts:importWorkspace` | src/views/workspaces/Workspaces.tsx:242, :398 |
 | Export the workspace | `exportWorkspace.ts:exportWorkspace` | WorkspaceLayout.tsx:395 (a read; maybe a read tool later, never a `change` op) |
-| Join requests | `workspaces.ts:requestToJoin`, `withdrawJoinRequest`, `approveJoinRequest`, `denyJoinRequest` | Workspaces.tsx:284, :371; PeopleSettings.tsx:64, :67 |
+| Join requests | `workspaces.ts:requestToJoin`, `removeJoinRequest` (withdrawn or denied), `approveJoinRequest` | Workspaces.tsx:284, :371; PeopleSettings.tsx:64, :67 |
 | Members and roles | `workspaces.ts:ensureMemberEntry`, `setRole`, `removeMember` | WorkspaceLayout.tsx:102; PeopleSettings.tsx:122, :137 |
 | Invite codes and emails | `workspaces.ts:renewInviteCode`, `inviteEmail`, `uninviteEmail`, `acceptInvite`, `declineInvite` | PeopleSettings.tsx:217, :236, :265; Workspaces.tsx:354, :360 |
 | Keys | (functions/ `setWorkspaceKey`; own keys in browser storage) | none in the client today |
