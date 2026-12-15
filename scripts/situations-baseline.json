@@ -64,6 +64,8 @@
  "call:checkWorkspaceModel:slow",
  "call:deleteAccount:fails",
  "call:deleteAccount:slow",
+ "call:deleteWorkspace:fails",
+ "call:deleteWorkspace:slow",
  "call:inviteToLab:fails",
  "call:inviteToLab:slow",
  "call:labBoard:fails",
