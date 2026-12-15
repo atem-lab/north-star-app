@@ -20,13 +20,12 @@ import {
   useMyInvites,
   useMyJoinRequests,
   useMyWorkspaces,
-  useJoinRequests,
   canEditIn,
   isOwnerOf,
   ownerCount,
   INVITE_CODE_TYPED,
 } from '../../data/workspaces'
-import { SINCE_MAX, sinceLines, useMyTasks, useNames, useSince, useVisits, type Visit } from '../../data/glance'
+import { useGlanceAsk, useGlances, type Visit } from '../../data/glance'
 import { useHoldPage } from '../../state/curtain'
 import { workspacesPage } from '../../app/app.parts'
 import { Appear } from '../../ui/primitives/Appear'
@@ -43,7 +42,7 @@ import { MenuHead } from '../../ui/patterns/MenuHead'
 import { BinIcon, CodeIcon, EditIcon, LeaveIcon, NewTabIcon, OpenIcon } from '../../ui/primitives/hudIcons'
 import { learn } from '../../onboarding/learn'
 import { WORKSPACE_NAME_MAX } from '../../model/limits'
-import { WorkspaceTile, type Glance } from './pieces'
+import { WorkspaceTile } from './pieces'
 import { AwayPanel, WaitingPanel } from './ForYou'
 import { WorkspaceFind, type Note, type Row } from './WorkspaceFind'
 import { first, workspaceHues } from './glanceWords'
@@ -66,12 +65,19 @@ export function Workspaces({ user }: { user: AuthUser }) {
   const workspaces = useMyWorkspaces(user.id)
   const navigate = useNavigate()
   const ids = useMemo(() => workspaces.data.map((w) => w.id).sort(), [workspaces.data])
-  const visits = useVisits(ids, user.id)
+  // What the server made of each workspace for you (docs/specs/glance.md): one listener for all of them; one not made
+  // yet is asked for once.
+  const glances = useGlances(user.id, ids)
+  const unfetched = useGlanceAsk(glances, ids)
+  const visits = useMemo(
+    () => Object.fromEntries(Object.entries(glances.data).map(([w, g]) => [w, { visited: g.visited, tasks: g.tasksSeen } as Visit])),
+    [glances.data],
+  )
   useHoldPage(workspacesPage, workspaces.isLoading)
   // Your last visit first; never visited, when it was made (D-338).
   const sorted = useMemo(
-    () => [...workspaces.data].sort((a, b) => (visits.data[b.id]?.visited ?? b.createdAt) - (visits.data[a.id]?.visited ?? a.createdAt)),
-    [workspaces.data, visits.data],
+    () => [...workspaces.data].sort((a, b) => (visits[b.id]?.visited ?? b.createdAt) - (visits[a.id]?.visited ?? a.createdAt)),
+    [workspaces.data, visits],
   )
   // An address not confirmed can't read its invites (D-474): none asked for, and WaitingPanel says why.
   const invites = useMyInvites(user.confirmed === false ? null : user.email)
@@ -97,15 +103,8 @@ export function Workspaces({ user }: { user: AuthUser }) {
   const [dragging, setDragging] = useState(false)
   const prompt = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
   const file = useRef<HTMLInputElement>(null)
-  // What the page knows of each workspace without opening it, read by one GlanceOf each and gathered here.
-  const [glances, setGlances] = useState<Record<string, Glance>>({})
-  const onGlance = useCallback((wid: string, g: Glance) => setGlances((all) => ({ ...all, [wid]: g })), [])
   // Each workspace its own colour, in the order they were made; invites after.
   const hues = useMemo(() => workspaceHues(sorted, invites.data.map((i) => i.workspaceId)), [sorted, invites.data])
-  // People asking to join the ones you own (only owners may read them): said in the list and on each one's card.
-  const owned = useMemo(() => sorted.filter((w) => isOwnerOf(w, user.id)), [sorted, user.id])
-  const [asking, setAsking] = useState<Record<string, number>>({})
-  const onAsking = useCallback((wid: string, n: number) => setAsking((a) => (a[wid] === n ? a : { ...a, [wid]: n })), [])
 
   const go = (wid: string) => navigate(workspacePath(wid))
   const goNewTab = (wid: string) => window.open(new URL(workspacePath(wid), window.location.href).href, '_blank', 'noopener')
@@ -254,7 +253,7 @@ export function Workspaces({ user }: { user: AuthUser }) {
       maxLength={NAME_MAX}
       rows={rows}
       pick={pick}
-      visits={visits.data}
+      visits={visits}
       hues={hues}
       busy={busy}
       note={note}
@@ -290,13 +289,6 @@ export function Workspaces({ user }: { user: AuthUser }) {
           </p>
         )}
 
-        {sorted.map((w) => (
-          <GlanceOf key={w.id} wid={w.id} uid={user.id} visit={visits.data[w.id]} onGlance={onGlance} />
-        ))}
-        {owned.map((w) => (
-          <AskingOf key={w.id} wid={w.id} onCount={onAsking} />
-        ))}
-
         {workspaces.isLoading ? null : (
           <div>
             <section className={styles.left} aria-label="Your workspaces">
@@ -312,7 +304,7 @@ export function Workspaces({ user }: { user: AuthUser }) {
                   <div className={styles.tiles}>
                     {sorted.map((w, i) => (
                       <Appear key={w.id} className={i === 0 ? styles.wide : undefined}>
-                        <WorkspaceTile w={w} uid={user.id} visit={visits.data[w.id]} glance={glances[w.id]} asking={asking[w.id] ?? 0} hue={hues.get(w.id)} big={i === 0} onOpen={() => go(w.id)} onMenu={openMenu(w)} />
+                        <WorkspaceTile w={w} uid={user.id} glance={glances.data[w.id]} unfetched={unfetched.has(w.id)} hue={hues.get(w.id)} big={i === 0} onOpen={() => go(w.id)} onMenu={openMenu(w)} />
                       </Appear>
                     ))}
                   </div>
@@ -324,8 +316,8 @@ export function Workspaces({ user }: { user: AuthUser }) {
               )}
             </section>
             <aside className={styles.side}>
-              <WaitingPanel user={user} workspaces={sorted} glances={glances} visits={visits.data} asking={asking} invites={invites.data} requests={requests.data} hues={hues} onOpen={go} onError={warn} />
-              {!none && <AwayPanel workspaces={sorted} glances={glances} hues={hues} />}
+              <WaitingPanel user={user} workspaces={sorted} glances={glances.data} invites={invites.data} requests={requests.data} hues={hues} onOpen={go} onError={warn} />
+              {!none && <AwayPanel workspaces={sorted} glances={glances.data} hues={hues} />}
             </aside>
           </div>
         )}
@@ -402,26 +394,6 @@ export function Workspaces({ user }: { user: AuthUser }) {
 // The list loaded, said to the coach (D-315). Mounted with it (both wait for its chunk), so it's listening by then.
 function Listed({ loading, empty }: { loading: boolean; empty: boolean }) {
   useEffect(() => void (!loading && learn('workspaces-open', { empty })), [loading]) // eslint-disable-line react-hooks/exhaustive-deps
-  return null
-}
-
-// What the page knows of one workspace without opening it (glance.ts): the tasks given to you, what others did since
-// your visit and their names. Reported up when it changes.
-function GlanceOf({ wid, uid, visit, onGlance }: { wid: string; uid: string; visit: Visit | undefined; onGlance: (wid: string, g: Glance) => void }) {
-  const tasks = useMyTasks(wid, uid)
-  const since = useSince(wid, uid, visit?.visited, SINCE_MAX).data
-  const names = useNames(wid, sinceLines(since).map((l) => l.by))
-  // Its reads give new lists on every draw: what they hold decides whether the page hears of it.
-  const key = JSON.stringify([tasks, since, names])
-  useEffect(() => onGlance(wid, { tasks, since, names }), [wid, key, onGlance]) // eslint-disable-line react-hooks/exhaustive-deps
-  return null
-}
-
-// People asking to join one you own. Gone (no longer yours to answer, or the workspace gone), its count goes with it.
-function AskingOf({ wid, onCount }: { wid: string; onCount: (wid: string, n: number) => void }) {
-  const n = useJoinRequests(wid).data.length
-  useEffect(() => onCount(wid, n), [wid, n, onCount])
-  useEffect(() => () => onCount(wid, 0), [wid, onCount])
   return null
 }
 

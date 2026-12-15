@@ -9,7 +9,6 @@ import type { AuthUser } from '../../data/auth'
 import type { WithId } from '../../data/hooks'
 import type { Invite, JoinRequest, Workspace } from '../../data/model'
 import { acceptInvite, declineInvite, removeJoinRequest } from '../../data/workspaces'
-import { sinceLines, type Visit } from '../../data/glance'
 import { presenceColor } from '../../data/presence'
 import { useThemeAccent } from '../../state/theme'
 import { dueText, newForYou } from '../../model/tasks'
@@ -19,7 +18,7 @@ import { Button } from '../../ui/primitives/Button'
 import { ButtonGroup } from '../../ui/primitives/ButtonGroup'
 import { openSettingsAt } from '../../ui/patterns/Settings'
 import { workspacePath } from '../../app/paths'
-import type { Glance } from './pieces'
+import { byDue, type Glance } from '../../model/glance'
 import { agoText, DUE_GROUPS, dueGroup, first, hueStyle, workedOn } from './glanceWords'
 import styles from './Workspaces.module.css'
 
@@ -54,12 +53,11 @@ function Act({ hue, title, line, children, learn }: { hue?: string; title: React
 
 type Mine = { key: string; wid: string; title: string; due?: string; isNew: boolean; where: string }
 
-export function WaitingPanel({ user, workspaces, glances, visits, asking, invites, requests, hues, onOpen, onError }: {
+export function WaitingPanel({ user, workspaces, glances, invites, requests, hues, onOpen, onError }: {
   user: AuthUser
   workspaces: readonly WithId<Workspace>[]
+  // What the server made of each workspace for you (model/glance.ts): your tasks, who asks to join.
   glances: Record<string, Glance>
-  visits: Record<string, Visit>
-  asking: Record<string, number>
   invites: readonly WithId<Invite>[]
   requests: readonly WithId<JoinRequest>[]
   hues: Map<string, string>
@@ -75,13 +73,14 @@ export function WaitingPanel({ user, workspaces, glances, visits, asking, invite
     setBusy(null)
   }
   const unconfirmed = user.confirmed === false && !!user.email
-  const askingIn = workspaces.filter((w) => (asking[w.id] ?? 0) > 0)
+  const asking = (wid: string) => glances[wid]?.asking ?? 0
+  const askingIn = workspaces.filter((w) => asking(w.id) > 0)
   const mine: Mine[] = workspaces
     .flatMap((w) => {
       const g = glances[w.id]
-      return (g?.tasks ?? []).map((t) => ({ key: `${w.id}/${t.id}`, wid: w.id, title: t.title, due: t.due, where: w.name, isNew: newForYou(t, user.id, visits[w.id]?.tasks) }))
+      return (g?.tasks ?? []).map((t) => ({ key: `${w.id}/${t.id}`, wid: w.id, title: t.title, due: t.due, where: w.name, isNew: newForYou(t, user.id, g?.tasksSeen) }))
     })
-    .sort((a, b) => (a.due ?? '~').localeCompare(b.due ?? '~'))
+    .sort((a, b) => byDue(a.due, b.due))
   const total = (unconfirmed ? 1 : 0) + invites.length + askingIn.length + requests.length + mine.length
   let left = all ? Infinity : SHOWN
   // Nothing waits: not shown, as `While you were away` isn't when nothing moved.
@@ -108,7 +107,7 @@ export function WaitingPanel({ user, workspaces, glances, visits, asking, invite
         </Act>
       ))}
       {askingIn.map((w) => (
-        <Act key={w.id} hue={hues.get(w.id)} title={`${plural(asking[w.id], 'person asks', 'people ask')} to join`} line={`${w.name} · let them in from its settings → people`}>
+        <Act key={w.id} hue={hues.get(w.id)} title={`${plural(asking(w.id), 'person asks', 'people ask')} to join`} line={`${w.name} · let them in from its settings → people`}>
           <Button tone="main" onClick={() => onOpen(w.id)}>
             open
           </Button>
@@ -165,7 +164,7 @@ export function AwayPanel({ workspaces, glances, hues }: { workspaces: readonly 
   const [all, setAll] = useState(false)
   const accent = useThemeAccent()
   const feed = workspaces
-    .flatMap((w) => sinceLines(glances[w.id]?.since ?? []).map((l) => ({ ...l, w, name: glances[w.id]?.names[l.by] })))
+    .flatMap((w) => (glances[w.id]?.moved ?? []).map((l) => ({ ...l, w })))
     .sort((a, b) => b.at - a.at)
   if (feed.length === 0) return null
   return (

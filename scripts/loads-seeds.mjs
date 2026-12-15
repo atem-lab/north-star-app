@@ -66,3 +66,28 @@ export const SEEDS = {
   small: workspace('Small', { planes: 2, cards: { customers: 3, problems: 4, competitors: 6, ideas: 4, features: 8 }, labels: 6, edges: 12, evidence: 8, theirFeatures: 12, comparisons: 16, matrices: 1, side: 0, tasks: 6 }),
   big: workspace('Big', { planes: 6, cards: { customers: 7, problems: 10, competitors: 30, ideas: 14, features: 45 }, labels: 70, edges: 240, evidence: 135, theirFeatures: 210, comparisons: 1100, matrices: 3, side: 32, tasks: 40 }),
 }
+
+// The workspaces page with many workspaces (REFACTOR-PLAN D1, docs/specs/glance.md): `n` workspaces another person
+// shares with you, each visited by you, with their changes since, tasks they gave you (one finished), its picture,
+// and in the ones you own someone asking to join. Written past the rules (the emulator's admin), as a team's months
+// would leave them: the documents' paths and fields, in the order to write them.
+export function manyWorkspaces(me, other, n = 20, now = Date.now()) {
+  const docs = []
+  const put = (path, fields) => docs.push({ path, fields })
+  const visited = now - 2 * 86_400_000
+  for (let i = 0; i < n; i++) {
+    const wid = `many-${me.slice(0, 8)}-${i}`
+    const owner = i % 2 === 0
+    put(`workspaces/${wid}`, { name: `Team ${i + 1}`, ownerId: other, memberIds: [other, me], roles: { [other]: 'owner', [me]: owner ? 'owner' : 'editor' }, inviteCode: `MANY${String(i).padStart(4, '0')}`, createdAt: now - (n - i) * 86_400_000 })
+    put(`workspaces/${wid}/members/${me}`, { name: 'Me', joinedAt: now - 30 * 86_400_000 })
+    put(`workspaces/${wid}/members/${other}`, { name: 'Ayla Kaya', joinedAt: now - 30 * 86_400_000 })
+    put(`workspaces/${wid}/threadReads/${me}`, { seen: {}, visited, tasks: visited, updatedAt: visited })
+    put(`workspaces/${wid}/summary/main`, { by: other, at: now - 3_600_000, n: 0, pieces: '', cards: '' })
+    for (let c = 0; c < 3; c++) put(`workspaces/${wid}/changes/ch-${c}`, { by: other, at: now - (c + 1) * 3_600_000, kinds: ['ideas'], ids: `idea-${c},idea-${c + 1}`, actor: 'person' })
+    put(`workspaces/${wid}/pieces/deck`, { kind: 'kanban', x: 0, y: 0, w: 1000, h: 600, name: 'Launch', createdAt: now - 10 * 86_400_000, kanban: { cols: [{ id: 'todo', name: 'todo' }, { id: 'done', name: 'done', done: true }] } })
+    for (let t = 0; t < 2; t++)
+      put(`workspaces/${wid}/tasks/task-${t}`, { pieceId: 'deck', col: t ? 'done' : 'todo', order: t + 1, title: `Task ${t + 1} of team ${i + 1}`, assignee: me, assigneeName: 'Me', givenBy: other, givenAt: now - 3_600_000, uid: other, createdAt: now - 3_600_000, updatedAt: now - 3_600_000 })
+    if (owner) put(`joinRequests/${wid}_asker`, { workspaceId: wid, uid: 'asker', name: 'Someone', code: `MANY${String(i).padStart(4, '0')}`, createdAt: now - 3_600_000 })
+  }
+  return docs
+}

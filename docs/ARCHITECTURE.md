@@ -146,6 +146,9 @@ inviteCodes/{code}      workspaceId, createdBy
 joinRequests/{wid}_{uid} workspaceId, uid, name, email, code, createdAt   (D-062)
 invites/{wid}_{email}   workspaceId, email, name, memberCount, invitedBy, at: what an invitee reads instead of the workspace (D-323)
 aiSecrets/{wid}         the workspace key, encrypted; no client reads or writes it (D-079)
+users/{uid}/glance/{wid} what the workspaces page shows of a workspace for that person (visit, what others did since, their
+                        unfinished tasks, how many ask to join, the picture), made by the server only (refreshGlance, within
+                        about 20 s of a write), read by that person only (D-490, docs/specs/glance.md)
 
 RTDB: presence/{wid}/{uid}   name, color, photo? (googleusercontent.com only, D-317), view ('canvas'), plane? (the plane in focus), x?, y? (that space's px),
                              sel?, more?, drag? (a task held, D-260), tasks? (the tasks side view's tab, D-300), away? (true, D-331), since?, ts   (D-065, D-067, D-124, D-191)

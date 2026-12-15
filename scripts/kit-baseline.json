@@ -13,9 +13,6 @@
   "src/data/documents.ts": {
     "rawCut": 1
   },
-  "src/data/glance.ts": {
-    "rawCut": 1
-  },
   "src/data/presence.ts": {
     "rawCut": 3
   },

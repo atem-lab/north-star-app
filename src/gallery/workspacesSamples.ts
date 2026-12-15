@@ -3,8 +3,9 @@
 import type { AuthUser } from '../data/auth'
 import type { WithId } from '../data/hooks'
 import type { Invite, JoinRequest, Role, Workspace } from '../data/model'
-import type { DemoGlance, MyTask } from '../data/glance'
-import { makeSummary, readSummary } from '../model/summary'
+import type { DemoGlance } from '../data/glance'
+import type { MyTask } from '../model/glance'
+import { makeSummary, type SummaryDoc } from '../model/summary'
 import type { ChangeEntry } from '../model/changeLog'
 import { day } from './samples'
 
@@ -22,7 +23,7 @@ const ws = (id: string, name: string, role: Role, members: number, made: number,
 }
 
 // A made-up first canvas: planes with cards, a deck, a table, laid out by a seed.
-function picture(seed: number) {
+function picture(seed: number): SummaryDoc {
   let s = seed
   const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280)
   const kinds = ['plane', 'plane', 'kanban', 'plane', 'table', 'matrix'] as const
@@ -30,7 +31,7 @@ function picture(seed: number) {
   const pieces = Array.from({ length: n }, (_, i) => ({ id: `p${i}`, kind: kinds[i % kinds.length], x: (i % 3) * 1100, y: Math.floor(i / 3) * 800, w: 900 + r() * 200, h: 600 + r() * 150 }))
   const types = ['customer', 'problem', 'competitor', 'idea', 'feature'] as const
   const cards = Array.from({ length: 40 }, () => ({ type: types[Math.floor(r() * types.length)], pieceId: `p${Math.floor(r() * n)}`, x: Math.floor(r() * 5) * 225, y: Math.floor(r() * 5) * 125 }))
-  return readSummary({ ...makeSummary(pieces, cards, []), by: 'u0', at: Date.now() })
+  return { ...makeSummary(pieces, cards, []), by: 'u0', at: Date.now() }
 }
 const change = (by: string, kinds: ChangeEntry['kinds'], n: number, ago: number): ChangeEntry => ({ by, at: Date.now() - ago, kinds, ids: Array.from({ length: n }, (_, i) => `x${i}`), actor: 'person' })
 const task = (id: string, title: string, due: number | null, givenAgo = 0): MyTask => ({ id, title, pieceId: 'deck', due: due === null ? undefined : day(due), givenBy: 'u0', givenAt: Date.now() - (givenAgo || 3 * DAY) })
@@ -47,6 +48,7 @@ export const MANY = [...FEW, ...['Clinic booking for small towns', 'Tutors on de
 export const GLANCE: Record<string, DemoGlance> = {
   'w-pazar': {
     visited: Date.now() - 2 * HOUR,
+    asking: 2,
     summary: picture(3),
     since: [change('u1', ['ideas', 'problems'], 8, 40 * MIN), change('u2', ['tasks'], 2, HOUR)],
     names: { u1: 'Ayla Kaya', u2: 'Jonas Berg' },

@@ -2,7 +2,7 @@
 // when a task is due, as a group; each workspace's own colour. Pure: the page, its parts and their galleries read them.
 import type { CSSProperties } from 'react'
 import type { ChangeKind } from '../../model/changeLog'
-import type { SinceLine } from '../../data/glance'
+import type { SinceLine } from '../../model/glance'
 import { ago } from '../../ui/foundation/ago'
 import { today } from '../../model/tasks'
 import { firstName, plural } from '../../model/words'

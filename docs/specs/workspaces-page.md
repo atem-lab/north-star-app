@@ -128,16 +128,20 @@ role stands beside its name. Everything enters cell by cell (`Appear`).
 
 ## 3. Data
 
-| What | Where | Reads per page open |
-|---|---|---|
-| Your workspaces | `workspaces` where `memberIds` has you (as before) | N |
-| Your last visit, tasks seen | `workspaces/{wid}/threadReads/{you}` (`visited`, `tasks`) | N |
-| The picture | `workspaces/{wid}/summary/main` | N |
-| Since you left | `changes` where `at > visited`, newest first: 20 on every card (`SINCE_MAX`, D-390); others' only; a list cut at 20 ends `and more` | ≤ 20N |
-| New for you | `tasks` where `assignee == you`, counted with `givenAt > tasks`, `givenBy != you` | your tasks |
-| Asking to join | `joinRequests` where `workspaceId` (owners only, as before) | requests |
-| Here now | RTDB `presence/{wid}`: members only (D-317), not away (D-331); each with the colour they have in it | — |
-| Names in since-you-left | `members/{uid}` for the people in it, on every card that changed | ≤ a few each |
+Since D-490 (docs/specs/glance.md) the page reads **one listener** for every workspace: your glances,
+`users/{you}/glance/{wid}`, which the server makes from what's below and keeps (`refreshGlance`, functions/src/glance.ts,
+within about 20 s of a write; your own visit at once). What a glance is made from:
+
+| What | Where |
+|---|---|
+| Your workspaces | `workspaces` where `memberIds` has you: the page's own listener |
+| Your last visit, tasks seen | `workspaces/{wid}/threadReads/{you}` (`visited`, `tasks`) |
+| The picture | `workspaces/{wid}/summary/main`, copied into the glance |
+| Since you left | `changes` since your visit, newest first (≤ 500 read), others' only; up to 10 people kept, past that `and more` |
+| Your tasks | `tasks` where `assignee` is you, not in a finished column (≤ 50 kept); new: `givenAt > tasks`, `givenBy != you` |
+| Asking to join | how many `joinRequests` name it (owners only) |
+| Names in since-you-left | `members/{uid}` for the people in it |
+| Here now | RTDB `presence/{wid}`, read by the page itself, only for the tiles on screen (not through the server) |
 
 **`threadReads/{uid}.visited`** (number, ms): written when the workspace opens and again when you leave it (unmount,
 hidden tab), at most once a minute. The page orders by it, newest first; never visited → `createdAt`.

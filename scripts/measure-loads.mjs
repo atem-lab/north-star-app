@@ -27,7 +27,7 @@ import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { emulators, headless, previewServer, waitIn as wait } from './headless.mjs'
 import { root } from './lib.mjs'
-import { SEEDS } from './loads-seeds.mjs'
+import { manyWorkspaces, SEEDS } from './loads-seeds.mjs'
 
 const WHO = 'measure:loads'
 const args = process.argv.slice(2)
@@ -53,6 +53,23 @@ console.log(`${WHO}: building the app (emulators, loads list on)`)
 execFileSync('npx', ['vite', 'build', '--outDir', dist, '--emptyOutDir', '--logLevel', 'error'], { cwd: root, env: { ...process.env, VITE_USE_EMULATORS: 'true', VITE_LOADS: '1', BASE_PATH: '/' }, stdio: ['ignore', 'inherit', 'inherit'] })
 const gz = Object.fromEntries(readdirSync(join(dist, 'assets')).map((f) => [f, gzipSync(readFileSync(join(dist, 'assets', f)), { level: 9 }).length]))
 const still = `/assets/${Object.keys(gz).find((f) => f.endsWith('.css'))}`
+
+// ---- A document written past the rules (the emulator's admin access): for what no browser may write.
+const enc = (v) =>
+  v === null || v === undefined ? { nullValue: null }
+    : typeof v === 'string' ? { stringValue: v }
+      : typeof v === 'boolean' ? { booleanValue: v }
+        : typeof v === 'number' ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v })
+          : Array.isArray(v) ? { arrayValue: { values: v.map(enc) } }
+            : { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, enc(x)])) } }
+async function adminPut(path, fields) {
+  const r = await fetch(`http://127.0.0.1:8080/v1/projects/demo-north-star/databases/(default)/documents/${path}`, {
+    method: 'PATCH',
+    headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fields: Object.fromEntries(Object.entries(fields).map(([k, x]) => [k, enc(x)])) }),
+  })
+  if (!r.ok) throw new Error(`${WHO}: couldn't write ${path} (${r.status})`)
+}
 
 // ---- One moment in one browser: cold, then warm.
 const waitIn = (page, fn, what, ms = READY_MS) => wait(page, fn, what, ms)
@@ -167,6 +184,7 @@ try {
 
   // A person of this run's own, so the workspaces page lists these two workspaces and nothing left from before.
   const user = `Loads${Date.now().toString(36)}`
+  const manyUser = `Many${Date.now().toString(36)}`
   let maker = await launch()
   let made
   let software = false
@@ -192,25 +210,36 @@ try {
     await page.goto(`${server.url}/`, { waitUntil: 'load', timeout: READY_MS })
     await waitIn(page, () => !!window.__flowLoad, 'the build never set window.__flowLoad (VITE_LOADS, VITE_USE_EMULATORS?)')
     made = await page.evaluate(
-      async (u, seeds) => {
+      async (u, seeds, many) => {
         await window.__flowLoad()
         const uid = await window.__flow.signIn(u)
         const out = { uid }
         for (const [k, s] of Object.entries(seeds)) out[k] = await window.__flow.seed(s)
+        // The person with many workspaces, of this run's own too (D1): signed in only to learn their id.
+        out.manyUid = await window.__flow.signIn(many)
         return out
       },
       user,
       SEEDS,
+      manyUser,
     )
+    // Their twenty workspaces, written past the rules (the emulator's admin), as a team's months would leave them.
+    for (const d of manyWorkspaces(made.manyUid, 'many-other')) await adminPut(d.path, d.fields)
+    // Each person's glance of each workspace, as the server makes them (docs/specs/glance.md): CI's emulators run no
+    // functions, so they're written here, the same shape whatever is in them, so the page never asks for one.
+    const glance = (wid) => ({ wid, at: Date.now(), moved: [], cut: false, tasks: [], more: false, asking: 0, picture: null })
+    for (const k of Object.keys(SEEDS)) await adminPut(`users/${made.uid}/glance/${made[k].wid}`, glance(made[k].wid))
+    for (const d of manyWorkspaces(made.manyUid, 'many-other')) if (/^workspaces\/[^/]+$/.test(d.path)) await adminPut(`users/${made.manyUid}/glance/${d.path.split('/')[1]}`, glance(d.path.split('/')[1]))
   } finally {
     await maker.close()
   }
   for (const k of Object.keys(SEEDS)) if (made[k].skipped) console.log(`${WHO}: the ${k} seed lost ${made[k].skipped} documents on the way in (scripts/loads-seeds.mjs)`)
-  const names = [[made.uid, '{me}'], [`${user.toLowerCase()}@example.com`, '{my email}'], ...Object.keys(SEEDS).map((k) => [made[k].wid, `{${k}}`])]
+  const names = [[`many-${made.manyUid.slice(0, 8)}`, 'many'], [made.manyUid, '{me}'], [made.uid, '{me}'], [`${user.toLowerCase()}@example.com`, '{my email}'], ...Object.keys(SEEDS).map((k) => [made[k].wid, `{${k}}`])]
 
   const MOMENTS = [
     { name: 'landing', path: '/', user: null },
     { name: 'workspaces page', path: '/workspaces', user },
+    { name: 'workspaces page: many', path: '/workspaces', user: manyUser },
     ...Object.keys(SEEDS).map((k) => ({ name: `workspace: ${k}`, path: `/workspaces/${made[k].wid}`, user })),
   ].filter((m) => !only || m.name.includes(only))
 

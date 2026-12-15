@@ -180,6 +180,34 @@ const situations: Situation[] = [
     covers: ['part:workspaces page:waits'],
     from: 'D-471',
   },
+  // The workspaces page from each person's glances (docs/specs/glance.md): one not made yet is asked for.
+  {
+    name: "a workspace's glance comes late",
+    system: 'data',
+    page: 'workspaces',
+    path: '/workspaces',
+    given: { faults: ['call:glanceMe:slow:3000'] },
+    sees: "Pazar's tile with its line soft while its glance is made; then who asks to join.",
+    steps: async (s) => {
+      await s.sees('Your workspaces')
+      s.check('the tile should be soft while its glance is made', await s.read(() => !document.body.innerText.includes('asks to join')))
+      await s.sees('asks to join')
+    },
+    covers: ['call:glanceMe:slow', 'said:src/views/workspaces/pieces.tsx:Soft'],
+  },
+  {
+    name: "a workspace's glance can't be fetched",
+    system: 'data',
+    page: 'workspaces',
+    path: '/workspaces',
+    given: { faults: ['call:glanceMe:fails'] },
+    sees: 'Pazar’s tile says what moved there couldn’t be fetched; the page works.',
+    steps: async (s) => {
+      await s.sees('couldn’t be fetched')
+      await s.sees('open Pazar')
+    },
+    covers: ['call:glanceMe:fails'],
+  },
   {
     name: "part of a workspace can't be read",
     system: 'data',

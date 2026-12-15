@@ -1,6 +1,6 @@
 // What someone did since you left, counted for the workspaces page (D-480; REFACTOR-PLAN D4): each thing once.
 import { describe, expect, it } from 'vitest'
-import { sinceLines } from '../../src/data/glance'
+import { sinceLines } from '../../src/model/glance'
 import { workedOn } from '../../src/views/workspaces/glanceWords'
 import type { ChangeEntry } from '../../src/model/changeLog'
 

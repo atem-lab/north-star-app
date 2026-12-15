@@ -8,8 +8,8 @@
     "writes": 0
   },
   "workspaces page": {
-    "sources": 14,
-    "docs": 3,
+    "sources": 7,
+    "docs": 5,
     "waitedDocs": 2,
     "reads": 0,
     "calls": 0,
@@ -30,5 +30,13 @@
     "reads": 8,
     "calls": 1,
     "writes": 1
+  },
+  "workspaces page: many": {
+    "sources": 12,
+    "docs": 41,
+    "waitedDocs": 20,
+    "reads": 0,
+    "calls": 0,
+    "writes": 0
   }
 }

@@ -1797,3 +1797,17 @@ Fixed:
 - D18 (new): a workspace's `N ask to join` stayed after you stopped owning it (AskingOf's count is taken back).
 Checked: tsc, unit 1380/0, check:kit/tokens/lessons/gallery/repeats, build; check:bundle in a worktree with only these
 changes within budget (200.2/201, 669.7/670, 918.9/919); the tree as it is goes over by another session's menus.
+
+## Done (2026-12-15): D1, the workspaces page from one glance per person (D-490)
+- Measured first: a `workspaces page: many` moment (twenty workspaces another person shares, visited, changes, tasks,
+  requests; scripts/loads-seeds.mjs' `manyWorkspaces`, written past the rules). 154 listeners, 211 documents.
+- model/glance.ts (`sinceLines` moved here, `makeGlance`, `glanceKey`, `byDue`), functions/src/glance.ts
+  (`refreshGlances`, the window's task id), index.ts: `refreshGlance` (task queue), seven triggers, `glanceMe`; the rule;
+  data/glance.ts `useGlances`, `useGlanceAsk`, `useHereNow` by `useOnScreen`; the tile, the right column and the page on it.
+- Found on the way: a task with no due day sorted before the dated ones in `Waiting for you` (`'~'.localeCompare`
+  puts `~` first); `byDue` fixes it in both places.
+- The situations' stage got `glanceMe`'s stand-in (the same `makeGlance` over the memory); two new situations (late,
+  can't be fetched); the tile's gallery its two states.
+Checked: tsc (app, functions), unit 1394/0 (glance.test.ts 7 new), test:rules 813/0, check:kit/tokens/gallery/lessons/
+repeats/bundle, check:situations 37/37, the inventory, measure:loads within the new baseline, build; on the emulators
+with the functions and the task queue (scratchpad g1.cjs). Not deployed.

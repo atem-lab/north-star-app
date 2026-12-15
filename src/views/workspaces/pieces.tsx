@@ -3,7 +3,9 @@
 // waits for you there, and its canvas's picture tilted in the corner. The one you left is the big one, filled with its
 // colour; one where nothing moved is fainter. Clicking it opens the workspace; its actions are in its `⋯` and on a
 // right-click, never on its face.
-import type { CSSProperties } from 'react'
+import { useMemo, useRef, type CSSProperties } from 'react'
+import { Soft } from '../../ui/primitives/Soft'
+import { useOnScreen } from '../../ui/foundation/onScreen'
 import { Avatar } from '../../ui/primitives/Avatar'
 import { Button } from '../../ui/primitives/Button'
 import { PieceCard } from '../../ui/patterns/PieceCard'
@@ -11,8 +13,9 @@ import type { WithId } from '../../data/hooks'
 import type { Workspace } from '../../data/model'
 import { roleOf } from '../../data/workspaces'
 import { presenceColor } from '../../data/presence'
-import { sinceCut, sinceLines, useHereNow, useSummary, type MyTask, type Visit } from '../../data/glance'
-import type { ChangeEntry } from '../../model/changeLog'
+import { useHereNow } from '../../data/glance'
+import type { Glance } from '../../model/glance'
+import { readSummary } from '../../model/summary'
 import { useThemeAccent } from '../../state/theme'
 import { WorkspacePicture } from './WorkspacePicture'
 import { agoText, dueGroup, first, hueStyle, movedLine } from './glanceWords'
@@ -20,9 +23,6 @@ import styles from './Workspaces.module.css'
 import { plural } from '../../model/words'
 import { newForYou } from '../../model/tasks'
 import { MoreIcon } from '../../ui/primitives/hudIcons'
-
-// What the page knows of one workspace without opening it (glance.ts' reads, gathered by the page).
-export type Glance = { tasks: MyTask[]; since: ChangeEntry[]; names: Record<string, string> }
 
 // The workspace's menu (open, rename, invite code, leave, delete), under its `⋯`: right-click opens the same.
 function More({ name, onMenu }: { name: string; onMenu: (at: [number, number]) => void }) {
@@ -48,8 +48,8 @@ function Faces({ ids, names }: { ids: readonly string[]; names: Record<string, s
 }
 
 // Who's in it now: a lamp that beats and their first names.
-function HereNow({ w, uid }: { w: WithId<Workspace>; uid: string }) {
-  const here = useHereNow(w.id, w.memberIds, uid)
+function HereNow({ w, uid, on }: { w: WithId<Workspace>; uid: string; on: boolean }) {
+  const here = useHereNow(w.id, w.memberIds, uid, on)
   if (!here.length) return null
   return (
     <span className={styles.here} title={here.map((p) => p.name).join(', ')}>
@@ -59,30 +59,37 @@ function HereNow({ w, uid }: { w: WithId<Workspace>; uid: string }) {
   )
 }
 
-export function WorkspaceTile({ w, uid, visit, glance, asking = 0, hue, big, onOpen, onMenu }: {
+// `glance` is what the server made of it for you (model/glance.ts); none yet, the tile's words are soft until it comes,
+// or say it couldn't be fetched (`unfetched`).
+export function WorkspaceTile({ w, uid, glance, unfetched, hue, big, onOpen, onMenu }: {
   w: WithId<Workspace>
   uid: string
-  visit: Visit | undefined
   glance: Glance | undefined
-  asking?: number
+  unfetched?: boolean
   hue: string | undefined
   big?: boolean
   onOpen: () => void
   onMenu: (at: [number, number]) => void
 }) {
-  const summary = useSummary(w.id).data
-  const since = glance?.since ?? []
-  const lines = sinceLines(since)
-  const names = glance?.names ?? {}
+  const summary = useMemo(() => readSummary(glance?.picture), [glance?.picture])
+  const lines = glance?.moved ?? []
+  const names = Object.fromEntries(lines.flatMap((l) => (l.name ? [[l.by, l.name]] : [])))
   // Your unfinished tasks new for you, as the right column marks them `new`, and people asking to join.
-  const forYou = (glance?.tasks ?? []).filter((t) => newForYou(t, uid, visit?.tasks)).length + asking
+  const forYou = (glance?.tasks ?? []).filter((t) => newForYou(t, uid, glance?.tasksSeen)).length + (glance?.asking ?? 0)
   const late = (glance?.tasks ?? []).filter((t) => dueGroup(t.due) === 'late').length
   const viewer = roleOf(w, uid) === 'viewer'
-  const line = lines.length
-    ? `${movedLine(lines, names, big ? 3 : 1)}${sinceCut(since) ? ', and more' : ''}.`
-    : visit?.visited
-      ? `Nothing new since you were there, ${agoText(visit.visited)}.`
-      : 'You haven’t opened it yet.'
+  // Who's in it now is listened to only while the tile can be seen (presence moves too often to go through the server).
+  const top = useRef<HTMLDivElement>(null)
+  const onScreen = useOnScreen(top)
+  const line = !glance
+    ? unfetched
+      ? 'What moved here couldn’t be fetched; it comes when you open it.'
+      : null
+    : lines.length
+      ? `${movedLine(lines, names, big ? 3 : 1)}${glance.cut ? ', and more' : ''}.`
+      : glance.visited
+        ? `Nothing new since you were there, ${agoText(glance.visited)}.`
+        : 'You haven’t opened it yet.'
   return (
     <PieceCard
       tier={big ? 'l' : 'm'}
@@ -94,15 +101,15 @@ export function WorkspaceTile({ w, uid, visit, glance, asking = 0, hue, big, onO
       data-big={big || undefined}
       data-quiet={!lines.length || undefined}
     >
-      <div className={styles.tileTop}>
+      <div className={styles.tileTop} ref={top}>
         <h3 className={styles.tileName}>{w.name}</h3>
         <More name={w.name} onMenu={onMenu} />
       </div>
       {big && w.description && <p className={styles.tileAbout}>{w.description}</p>}
-      <p className={styles.tileLine}>{line}</p>
+      {line === null ? <Soft className={styles.tileLine} lines={1} /> : <p className={styles.tileLine}>{line}</p>}
       <div className={styles.tileFoot}>
         <Faces ids={lines.map((l) => l.by)} names={names} />
-        <HereNow w={w} uid={uid} />
+        <HereNow w={w} uid={uid} on={onScreen} />
       </div>
       {(forYou > 0 || late > 0 || viewer) && (
         <div className={styles.tileMarks}>

@@ -1153,6 +1153,20 @@ await allow('owner deletes children, invite code, then workspace', async () => {
 })
 
 
+// ---- Glances (docs/specs/glance.md): users/{uid}/glance/{wid}, made by the server, read by the person only ----
+{
+  const glanceDoc = (who, uid = who.uid) => doc(who.fs, 'users', uid, 'glance', 'w1')
+  const glance = { wid: 'w1', at: 1, moved: [], cut: false, tasks: [], more: false, asking: 0, picture: null }
+  await seed(`users/${dave.uid}/glance/w1`, glance)
+  await allow('glance: read your own', () => getDoc(glanceDoc(dave)))
+  await allow('glance: list your own', () => getDocs(collection(dave.fs, 'users', dave.uid, 'glance')))
+  await deny('glance: read someone else\'s', () => getDoc(glanceDoc(alice, dave.uid)))
+  await deny('glance: list someone else\'s', () => getDocs(collection(alice.fs, 'users', dave.uid, 'glance')))
+  await deny('glance: signed out reads', () => getDoc(glanceDoc(anon, dave.uid)))
+  await deny('glance: write your own', () => setDoc(glanceDoc(dave), glance))
+  await deny('glance: delete your own', () => deleteDoc(glanceDoc(dave)))
+}
+
 // ---- The onboarding's seen-state (D-315): users/{uid}/private/onboarding, the person's own only ----
 {
   const seenDoc = (who, uid = who.uid) => doc(who.fs, 'users', uid, 'private', 'onboarding')

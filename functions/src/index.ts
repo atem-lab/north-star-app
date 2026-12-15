@@ -18,6 +18,7 @@ import { getFunctions } from 'firebase-admin/functions'
 import { onTaskDispatched } from 'firebase-functions/tasks'
 import { fateOf, GONE_NAME, isFresh } from './account.js'
 import { holdsAddresses, inviteChange } from './invites.js'
+import { GLANCE_WINDOW_S, refreshAt, refreshGlances, refreshId } from './glance.js'
 import { isOwner, mayUseKey, type Access, type Workspace } from './access.js'
 import { accessOf, docAccessOf, sameAccess, sameDocAccess } from './mirror.js'
 import { BUSY, confirmMail, CONFIRMS_A_DAY, CONTACT_FAILED, ContactError, contactMail, CONTACTS_A_DAY, inLang, LINK_USED, type Mail, MAIL_FAILED, PENDING_KEPT_MS, POST_ONLY, readConfirmBody, readContactBody, RESEND_AFTER_MS } from './mail.js'
@@ -421,6 +422,93 @@ export const sweepInvitedAddresses = onSchedule({ schedule: 'every day 04:40', t
   const w = db().bulkWriter()
   for (const d of held.docs) void w.update(d.ref, { invitedEmails: FieldValue.delete() })
   await w.close()
+})
+
+// ---- Each person's glance of each workspace (docs/specs/glance.md, REFACTOR-PLAN D1) ----
+// What the workspaces page shows, made here and kept in `users/{uid}/glance/{wid}`. A write in a workspace asks for a
+// refresh through the queue, once per window at most (glance.ts' `refreshId`): the first write of a window enqueues
+// it, to run at the window's end; the others are refused by the queue as the same task.
+const GLANCE_QUEUE = 'locations/europe-west1/functions/refreshGlance'
+async function askRefresh(wid: string, only?: readonly string[]) {
+  const now = Date.now()
+  try {
+    await getFunctions().taskQueue(GLANCE_QUEUE).enqueue({ wid, ...(only && { only }) }, { id: refreshId(wid, now, only), scheduleTime: refreshAt(now), dispatchDeadlineSeconds: 120 })
+  } catch (e) {
+    if ((e as { code?: string }).code !== 'functions/task-already-exists') throw e
+  }
+}
+const okWid = (w: unknown): w is string => typeof w === 'string' && /^[A-Za-z0-9]{1,128}$/.test(w)
+const okUids = (u: unknown): u is string[] => Array.isArray(u) && u.length <= 100 && u.every((x) => typeof x === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(x))
+
+export const refreshGlance = onTaskDispatched(
+  { timeoutSeconds: 120, memory: '256MiB', retryConfig: { maxAttempts: 5, minBackoffSeconds: GLANCE_WINDOW_S, maxBackoffSeconds: 300 }, rateLimits: { maxConcurrentDispatches: 20 } },
+  async (req) => {
+    const { wid, only } = (req.data ?? {}) as { wid?: unknown; only?: unknown }
+    if (!okWid(wid)) return
+    await refreshGlances(db(), wid, okUids(only) ? { only } : {})
+  },
+)
+
+// What moved (the change log), a task, a deck's columns, the picture: the workspace's glances, in the window's refresh.
+export const glanceOnChange = onDocumentWritten({ document: 'workspaces/{wid}/changes/{id}', region: FIRESTORE_REGION }, (event) => askRefresh(event.params.wid))
+export const glanceOnSummary = onDocumentWritten({ document: 'workspaces/{wid}/summary/main', region: FIRESTORE_REGION }, (event) => askRefresh(event.params.wid))
+const TASK_SEEN = ['assignee', 'title', 'due', 'col', 'pieceId', 'givenAt', 'givenBy'] as const
+export const glanceOnTask = onDocumentWritten({ document: 'workspaces/{wid}/tasks/{id}', region: FIRESTORE_REGION }, async (event) => {
+  const before = event.data?.before.data()
+  const after = event.data?.after.data()
+  if (!before?.assignee && !after?.assignee) return
+  if (before && after && TASK_SEEN.every((k) => before[k] === after[k])) return
+  await askRefresh(event.params.wid)
+})
+export const glanceOnDeck = onDocumentWritten({ document: 'workspaces/{wid}/pieces/{id}', region: FIRESTORE_REGION }, async (event) => {
+  const cols = (d: Record<string, unknown> | undefined) => JSON.stringify((d?.kanban as { cols?: unknown } | undefined)?.cols ?? null)
+  const before = event.data?.before.data()
+  const after = event.data?.after.data()
+  if (before?.kind !== 'kanban' && after?.kind !== 'kanban') return
+  if (cols(before) === cols(after)) return
+  await askRefresh(event.params.wid)
+})
+// Who asks to join: the owners' glances.
+export const glanceOnRequest = onDocumentWritten({ document: 'joinRequests/{id}', region: FIRESTORE_REGION }, async (event) => {
+  const wid = (event.data?.after.data() ?? event.data?.before.data())?.workspaceId
+  if (!okWid(wid)) return
+  const ws = (await db().doc(`workspaces/${wid}`).get()).data() as Workspace | undefined
+  const owners = Object.entries(ws?.roles ?? {}).filter(([, r]) => r === 'owner').map(([u]) => u)
+  if (owners.length) await askRefresh(wid, owners)
+})
+// Your visit, or your look at your tasks: yours, at once (it is you who'll go back to the page).
+export const glanceOnVisit = onDocumentWritten({ document: 'workspaces/{wid}/threadReads/{uid}', region: FIRESTORE_REGION }, async (event) => {
+  const before = event.data?.before.data()
+  const after = event.data?.after.data()
+  if (before?.visited === after?.visited && before?.tasks === after?.tasks) return
+  await refreshGlances(db(), event.params.wid, { only: [event.params.uid] })
+})
+// Who's in it: a glance made for who came in, taken from who left; the workspace deleted, from everyone in it.
+export const glanceOnMembers = onDocumentWritten({ document: 'workspaces/{wid}', region: FIRESTORE_REGION }, async (event) => {
+  const was = new Set<string>((event.data?.before.data()?.memberIds as string[] | undefined) ?? [])
+  const is = new Set<string>((event.data?.after.data()?.memberIds as string[] | undefined) ?? [])
+  const came = [...is].filter((u) => !was.has(u))
+  const left = [...was].filter((u) => !is.has(u))
+  // A role changed (an owner sees who asks): that person's again.
+  const roles = (d: Record<string, unknown> | undefined) => (d?.roles as Record<string, string> | undefined) ?? {}
+  const before = roles(event.data?.before.data())
+  const after = roles(event.data?.after.data())
+  const moved = [...is].filter((u) => was.has(u) && before[u] !== after[u])
+  if (!came.length && !left.length && !moved.length) return
+  await refreshGlances(db(), event.params.wid, { only: [...came, ...moved], gone: left })
+})
+
+// The page asks for the glances it lacks (made before any write since the server began making them, or just joined):
+// made now, for this person only, of the workspaces they're in.
+export const glanceMe = onCall({ cors: ORIGINS, timeoutSeconds: 120 }, async (req) => {
+  const uid = req.auth?.uid
+  if (!uid) throw new HttpsError('unauthenticated', 'Sign in again.')
+  const { wids } = (req.data ?? {}) as { wids?: unknown }
+  if (!Array.isArray(wids) || wids.length > 200 || !wids.every(okWid)) throw new HttpsError('invalid-argument', 'No such workspaces.')
+  const mine = (await db().collection('workspaces').where('memberIds', 'array-contains', uid).get()).docs.map((d) => d.id)
+  const asked = wids.filter((w) => mine.includes(w))
+  for (let i = 0; i < asked.length; i += 5) await Promise.all(asked.slice(i, i + 5).map((w) => refreshGlances(db(), w, { only: [uid] })))
+  return { made: asked.length }
 })
 
 export const mirrorWorkspaceAccess = onDocumentWritten({ document: 'workspaces/{wid}', region: FIRESTORE_REGION }, async (event) => {

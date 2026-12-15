@@ -1,16 +1,15 @@
 import { example } from '../../gallery/example'
 import { none } from '../../gallery/samples'
-import { setDemoGlance } from '../../data/glance'
+import { demoGlance, setDemoGlance } from '../../data/glance'
 import { FEW, GLANCE } from '../../gallery/workspacesSamples'
 import { workspaceHues } from './glanceWords'
-import { WorkspaceTile, type Glance } from './pieces'
+import { WorkspaceTile } from './pieces'
 
 const hues = workspaceHues(FEW)
-const glanceOf = (wid: string): Glance => ({ tasks: GLANCE[wid]?.tasks ?? [], since: GLANCE[wid]?.since ?? [], names: GLANCE[wid]?.names ?? {} })
 const tile = (i: number, big = false) => () => {
   setDemoGlance(GLANCE)
   const w = FEW[i]
-  return <WorkspaceTile w={w} uid="demo" visit={{ visited: GLANCE[w.id]?.visited }} glance={glanceOf(w.id)} asking={i === 0 ? 1 : 0} hue={hues.get(w.id)} big={big} onOpen={none} onMenu={none} />
+  return <WorkspaceTile w={w} uid="demo" glance={demoGlance(w.id, { ...GLANCE[w.id], asking: i === 0 ? 1 : 0 })} hue={hues.get(w.id)} big={big} onOpen={none} onMenu={none} />
 }
 
 export default example({
@@ -24,5 +23,7 @@ export default example({
     'yours late': { size: [420, 300], render: tile(2) },
     'you can read it, someone in it': { size: [420, 300], render: tile(3) },
     'nothing new, nothing pictured': { size: [420, 300], render: tile(4) },
+    'its glance not made yet': { size: [420, 300], note: 'the server hasn’t made this workspace’s glance yet (docs/specs/glance.md): its line soft until it comes', render: () => <WorkspaceTile w={FEW[1]} uid="demo" glance={undefined} hue={hues.get(FEW[1].id)} onOpen={none} onMenu={none} /> },
+    'its glance couldn’t be fetched': { size: [420, 300], note: 'asking the server for it failed: said, and asked again on the next opening', render: () => <WorkspaceTile w={FEW[1]} uid="demo" glance={undefined} unfetched hue={hues.get(FEW[1].id)} onOpen={none} onMenu={none} /> },
   },
 })

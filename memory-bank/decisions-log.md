@@ -8668,3 +8668,25 @@ doc's `invitedEmails` list. Closing only the first (the plan's recommendation) h
   fetched after the first paint (the budget kept, the name settling a moment late).
 - **Where:** src/views/landing/Landing.tsx, Landing.module.css, scripts/bundle-baseline.json.
 - **Not yet:** the breadcrumb's `# north-star` is still its own (a breadcrumb, not the name).
+
+### D-490 · 2026-12-15 · Accepted (the user, on REFACTOR-PLAN D1: "sunucuda kişi başı özet bence yapılması gereken, ucuza kaçmamak lazım … bir feed gibi bişi mi implemente etmek lazım bilmiyorum ancak bir araştır"; then, on docs/specs/glance.md, "plan tamam, 20 saniye uygun, başla")
+**The workspaces page reads one glance per workspace, made by the server.**
+**Why:** the page started 4–8 listeners per workspace (your visit, the picture, your tasks and their decks, what moved and
+who did it, who asks to join, presence): 14 with two workspaces, 154 with twenty (measured, a new `workspaces page: many`
+moment), 211 documents, 1.85 s until all was in. Each listener is upkeep on the connection and a read on every opening.
+**What:** `users/{uid}/glance/{wid}`, written only by the server, read only by that person (firestore.rules). Made by
+model/glance.ts' `makeGlance` (sinceLines, the finished columns, the tasks' order, who asks), the same code the gallery
+and the situations' stage run. functions/src/glance.ts' `refreshGlances` reads a workspace once for all its members and
+writes each glance whose hash changed. Triggers on the change log, tasks (assignee or what's shown), a deck's columns,
+the picture, join requests (the owners'), the workspace's members and roles (made for who came, deleted for who left
+or when it's deleted) enqueue `refreshGlance` on the task queue with one id per workspace per 20 s window, run at the
+window's end; a write to your `threadReads` refreshes yours at once. The page: `useGlances` (one query), presence only
+for tiles on screen (`useOnScreen`); a glance missing is asked for by `glanceMe`, soft until it comes, said on the tile
+when it can't be fetched.
+**Alternatives:** fewer listeners plus one-time reads (cheaper, the page not live); one-time reads only; a feed (every
+event kept per member, paged): not now, since nothing reads history; the same refresh can write one later.
+**Measured:** two workspaces 14 → 7 listeners (documents 3 → 5: the glances, where never-visited workspaces had nothing);
+twenty 154 → 12 listeners, 211 → 41 documents, 1.85 → 0.33 s. On the emulators with the functions: a burst of eleven
+writes, three refreshes; leaving and deleting take the glances away.
+**Not yet:** deployed (functions, then rules, then the app; asked first). What others did shows within about 20 s
+instead of at once while the page is open.
