@@ -210,8 +210,11 @@ export async function markReads(wid: string, uid: string, fields: Pick<ThreadRea
   try {
     await patchDoc(ref, next)
   } catch (e) {
-    if ((await fetchDoc(ref)).exists()) throw e
-    await putDoc(ref, { seen: {}, ...next }, { merge: true })
+    // Not there yet: made with it. There after all (another mark made it in the meantime, as the visit and the
+    // tasks' look do on a first opening): written on it again, so neither is lost.
+    if (!(await fetchDoc(ref)).exists()) return void (await putDoc(ref, { seen: {}, ...next }, { merge: true }))
+    if (e && (e as { code?: string }).code !== 'permission-denied') throw e
+    await patchDoc(ref, next)
   }
 }
 

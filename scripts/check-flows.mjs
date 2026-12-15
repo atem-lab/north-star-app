@@ -119,11 +119,12 @@ const run = async (flow, make, again = true) => {
   page.on('pageerror', (e) => said.push(`error: ${e.message.slice(0, 260)}`))
   page.on('console', (m) => m.type() === 'error' && said.push(m.text().replace(/\s+/g, ' ').slice(0, 260)))
   // The emulators run no functions: a workspace whose copy of who may do what (D-426) isn't in the Realtime Database
-  // after ACCESS_ASK_MS asks `syncAccess` for it, and Chrome logs the refused load. One such line is let go for each
-  // syncAccess request that failed; any other refused load still fails the flow.
+  // after ACCESS_ASK_MS asks `syncAccess` for it, and the workspaces page asks `glanceMe` for the glances no function
+  // made (docs/specs/glance.md); Chrome logs each refused load. One such line is let go for each of those requests
+  // that failed; any other refused load still fails the flow.
   let asked = 0
   page.on('requestfailed', (r) => {
-    if (r.url().includes('/syncAccess')) asked++
+    if (/\/(syncAccess|glanceMe)\b/.test(r.url())) asked++
     debug('    request failed', r.url().slice(0, 200), r.failure()?.errorText)
   })
   const unasked = () => {
