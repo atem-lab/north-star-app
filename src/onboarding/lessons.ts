@@ -241,12 +241,12 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'workspaces-empty', v: 4, format: 'empty', roles: ALL, area: 'start', since: 'D-062, D-338',
+    // D-481: starting one is the page's big tile itself ("Ayna"), so the two ways left are drawn under it.
+    id: 'workspaces-empty', v: 5, format: 'empty', roles: ALL, area: 'start', since: 'D-062, D-338, D-481',
     trigger: [{ event: 'workspaces-open', when: { empty: true } }], doneWhen: [{ event: 'ws-made' }, { event: 'join-requested' }], anchor: 'workspaces-empty', after: ['workspaces'],
     choices: [
-      { label: 'Start one', line: 'Name it in the field at the top.' },
-      { label: "Join a teammate's", line: 'Paste the code they gave you in the field at the top. An owner lets you in.' },
-      { label: 'Bring one in', line: 'A .zip exported from North Star: drop it anywhere on this page.' },
+      { label: 'Join a teammate’s', line: 'Paste the code they gave you in the field above. An owner lets you in.' },
+      { label: 'Bring one in', line: 'A .zip exported from North Star. Drop it anywhere on this page.' },
     ],
   },
   {

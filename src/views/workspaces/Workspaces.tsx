@@ -4,7 +4,7 @@
 // in each one's own colour on the left (the one you left first and big), and on the right what waits for you, each
 // with what you can do about it, then what happened while you were away. A first visit: the same page, the start where
 // the tiles go. A .zip dropped anywhere imports.
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { workspacePath } from '../../app/paths'
 import type { AuthUser } from '../../data/auth'
@@ -32,7 +32,6 @@ import { workspacesPage } from '../../app/app.parts'
 import { Appear } from '../../ui/primitives/Appear'
 import { Button } from '../../ui/primitives/Button'
 import { Field } from '../../ui/primitives/Field'
-import { Num } from '../../ui/primitives/Rule'
 import { Hud } from '../../ui/patterns/Hud'
 import { Toast } from '../../ui/patterns/Toast'
 import { useWork } from '../../state/work'
@@ -41,7 +40,7 @@ import type { PromptEntry } from '../../ui/foundation/promptModel'
 import { ContextMenu } from '../../ui/patterns/ContextMenu'
 import { Dialog } from '../../ui/patterns/Dialog'
 import { learn } from '../../onboarding/learn'
-import { DESCRIPTION_MAX, WORKSPACE_NAME_MAX } from '../../model/limits'
+import { WORKSPACE_NAME_MAX } from '../../model/limits'
 import { WorkspaceTile, type Glance } from './pieces'
 import { AwayPanel, WaitingPanel } from './ForYou'
 import { WorkspaceFind, type Note, type Row } from './WorkspaceFind'
@@ -58,7 +57,7 @@ import { coach, importing } from './workspaces.parts'
 const CODE = INVITE_CODE_TYPED
 const NAME_MAX = WORKSPACE_NAME_MAX
 
-type Ask = { kind: 'new'; name: string } | { kind: 'rename'; w: WithId<Workspace> } | { kind: 'delete' | 'leave'; w: WithId<Workspace> }
+type Ask = { kind: 'rename'; w: WithId<Workspace> } | { kind: 'delete' | 'leave'; w: WithId<Workspace> }
 
 export function Workspaces({ user }: { user: AuthUser }) {
   const workspaces = useMyWorkspaces(user.id)
@@ -122,11 +121,11 @@ export function Workspaces({ user }: { user: AuthUser }) {
   useEffect(() => setPick(0), [q])
 
   const warn = useCallback((text: string) => setNote({ text, tone: 'warn' }), [])
-  const make = async (name: string, description?: string) => {
+  const make = async (name: string) => {
     setBusy(true)
     setNote(null)
     try {
-      const id = await createWorkspace(name, user.id, description)
+      const id = await createWorkspace(name, user.id)
       learn('ws-made')
       go(id)
     } catch (e) {
@@ -236,8 +235,9 @@ export function Workspaces({ user }: { user: AuthUser }) {
   const openMenu = (w: WithId<Workspace>) => (at: [number, number]) => setMenu({ at, w })
 
   const placeholder = none ? 'Name your first workspace, or paste a code' : 'Find, or name a new workspace'
-  const newOne = () => setAsk({ kind: 'new', name: q.slice(0, NAME_MAX) })
-  // The one field: find, start, paste a code. Beside `Your workspaces`; on a first visit under the greeting.
+  // A new workspace is named in the field and made from there (no window): what starts one brings you to it.
+  const toField = () => prompt.current?.focus()
+  // The one field: find, start, paste a code. At the right of `Your workspaces`, a first visit too.
   const find = (
     <WorkspaceFind
       fieldRef={prompt}
@@ -254,16 +254,13 @@ export function Workspaces({ user }: { user: AuthUser }) {
       onPick={setPick}
       onRun={(r) => run(r)}
       onSubmit={submit}
-      onNew={newOne}
+      onNew={toField}
       onOpenNoted={go}
       onKeyDown={(e) => {
         if (!rows.length) return
         if (e.key === 'ArrowDown') (e.preventDefault(), setPick((p) => (p + 1) % rows.length))
         if (e.key === 'ArrowUp') (e.preventDefault(), setPick((p) => (p - 1 + rows.length) % rows.length))
         if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) (e.preventDefault(), run(rows[pick], true))
-        // Tab on `+ new workspace`: name it and say what you're building first.
-        const r = rows[pick]
-        if (e.key === 'Tab' && !e.shiftKey && r?.kind === 'new') (e.preventDefault(), setAsk({ kind: 'new', name: r.name }))
       }}
     />
   )
@@ -278,8 +275,6 @@ export function Workspaces({ user }: { user: AuthUser }) {
               {none ? 'Welcome' : greeting()}
               {user.name ? `, ${first(user.name)}` : ''}
             </Appear>
-            {!workspaces.isLoading && none && <p className={styles.say}>A workspace is one startup idea: its customers, problems, rivals and plan, on a canvas you share.</p>}
-            {!workspaces.isLoading && none && find}
           </div>
         </header>
 
@@ -298,15 +293,16 @@ export function Workspaces({ user }: { user: AuthUser }) {
 
         {workspaces.isLoading ? null : (
           <div>
-            <section className={styles.left} aria-label={none ? 'Start' : 'Your workspaces'}>
+            <section className={styles.left} aria-label="Your workspaces">
+              {/* `Your workspaces` and the field at its right, a first visit too. */}
+              <div className={styles.tilesHead}>
+                <h2 className={styles.h2}>Your workspaces</h2>
+                {find}
+              </div>
               {none ? (
-                <FirstVisit onFile={() => file.current?.click()} onNew={newOne} />
+                <FirstVisit typed={q} onField={toField} onMake={(name) => void make(name.slice(0, NAME_MAX))} onFile={() => file.current?.click()} />
               ) : (
                 <>
-                  <div className={styles.tilesHead}>
-                    <h2 className={styles.h2}>Your workspaces</h2>
-                    {find}
-                  </div>
                   <div className={styles.tiles}>
                     {sorted.map((w, i) => (
                       <Appear key={w.id} className={i === 0 ? styles.wide : undefined}>
@@ -314,12 +310,12 @@ export function Workspaces({ user }: { user: AuthUser }) {
                       </Appear>
                     ))}
                     <Appear>
-                      <PieceCard as="button" bare tier="m" onOpen={newOne} className={styles.newTile}>
+                      <PieceCard as="button" bare tier="m" onOpen={toField} className={styles.newTile}>
                         <span className={styles.plus} aria-hidden>
                           +
                         </span>
                         <span className={styles.newName}>New workspace</span>
-                        <span className={styles.newLine}>Name it and say what you’re building.</span>
+                        <span className={styles.newLine}>Name it in the field above.</span>
                       </PieceCard>
                     </Appear>
                   </div>
@@ -353,7 +349,6 @@ export function Workspaces({ user }: { user: AuthUser }) {
         </div>
       )}
 
-      {ask?.kind === 'new' && <NameWindow title="New workspace" name={ask.name} withAbout onCancel={() => setAsk(null)} onDone={(name, about) => (setAsk(null), void make(name, about))} />}
       {ask?.kind === 'rename' && (
         <NameWindow
           title="Rename"
@@ -435,73 +430,65 @@ function AskingOf({ wid, onCount }: { wid: string; onCount: (wid: string, n: num
   return null
 }
 
-// The import card's words.
-const IMPORT_TITLE = 'Bring one in'
-const IMPORT_LINE = 'A .zip exported from North Star: drop it anywhere on this page.'
+// ── A first visit ("Ayna", D-481): the big tile is the workspace you're about to make, in the colour a first one takes;
+// what's typed in the field is written on it as its name, and its button makes it. Under it, joining a teammate's and
+// bringing one in as two tiles (the onboarding's `workspaces-empty` choices draw over them, D-315). ──────────────────
+const FIRST_HUE = { '--hue': 'var(--ws-hue-1)' } as CSSProperties
+const JOIN_HUE = { '--hue': 'var(--ws-hue-2)' } as CSSProperties
+const IMPORT_HUE = { '--hue': 'var(--ws-hue-5)' } as CSSProperties
 
-// ── The three ways in (the onboarding's `workspaces-empty` choices draw over them, D-315) ────────────────────────────
-function StartRow({ onFile }: { onFile: () => void }) {
-  return (
-    <div className={styles.starts} data-learn="workspaces-empty">
-      <Appear>
-        <PieceCard tone="var(--accent-magenta)" name="new" className={styles.info}>
-          <span className={styles.needT}>Start one</span>
-          <span className={styles.needS}>Name it in the field at the top.</span>
-        </PieceCard>
-      </Appear>
-      <Appear>
-        <PieceCard tone="var(--accent-cyan)" name="join" className={styles.info}>
-          <span className={styles.needT}>Join a teammate's</span>
-          <span className={styles.needS}>Paste the code they gave you in the field at the top. An owner lets you in.</span>
-        </PieceCard>
-      </Appear>
-      <Appear>
-        <PieceCard tone="var(--accent-blue)" name="import" className={styles.info}>
-          <span className={styles.needT}>{IMPORT_TITLE}</span>
-          <span className={styles.needS}>{IMPORT_LINE}</span>
-          <span className={styles.acts}>
-            <Button onClick={onFile}>choose file</Button>
-          </span>
-        </PieceCard>
-      </Appear>
-    </div>
-  )
-}
-
-// ── A first visit: the same page, the start where the tiles go ─────────────────────────────────────────────────────
-function FirstVisit({ onFile, onNew }: { onFile: () => void; onNew: () => void }) {
+function FirstVisit({ typed, onField, onMake, onFile }: { typed: string; onField: () => void; onMake: (name: string) => void; onFile: () => void }) {
+  const name = typed.trim()
   return (
     <>
       <Appear>
-        <PieceCard tier="l" className={styles.first}>
-          <div className={styles.firstSide}>
-            <h2 className={styles.firstName}>Your first workspace</h2>
-            <ol className={styles.steps}>
-              {['Name it, and say in a line what you’re building', 'It opens on its own canvas', 'The welcome shows you round, in about a minute'].map((t, i) => (
-                <li key={t}>
-                  <Num n={String(i + 1)} className={styles.stepN} /> {t}
-                </li>
-              ))}
-            </ol>
-            <Button size="lg" tone="primary" className={styles.firstGo} onClick={onNew}>
-              start one
-            </Button>
+        <PieceCard tier="l" bare onOpen={onField} className={`${styles.tile} ${styles.firstTile}`} style={FIRST_HUE} data-big>
+          <div className={styles.tileTop}>
+            <h3 className={`${styles.tileName} ${styles.firstName}`} data-ghost={!name || undefined}>
+              {name || 'Your first workspace'}
+            </h3>
           </div>
-          <div className={styles.firstPic} aria-hidden>
+          <p className={styles.tileLine}>{name ? 'It opens on its own canvas, and the welcome shows you round.' : 'Type its name in the field above: it’s written here as you type.'}</p>
+          <div className={styles.tilePic} aria-hidden>
             <WorkspacePicture summary={null} sample />
           </div>
+          <Button size="lg" tone="primary" className={styles.tileOpen} onClick={() => (name ? onMake(name) : onField())}>
+            {name ? `create ${name}` : 'start one'}
+          </Button>
         </PieceCard>
       </Appear>
-      <StartRow onFile={onFile} />
+      <div className={styles.starts} data-learn="workspaces-empty">
+        <Appear>
+          <PieceCard tier="m" bare onOpen={onField} className={`${styles.tile} ${styles.firstWay}`} style={JOIN_HUE}>
+            <div className={styles.tileTop}>
+              <h3 className={styles.tileName}>Join a teammate’s</h3>
+            </div>
+            <p className={styles.tileLine}>Paste the code they gave you in the field above. An owner lets you in.</p>
+            <span className={styles.firstCode} aria-hidden>
+              ABCD-EFGH
+            </span>
+          </PieceCard>
+        </Appear>
+        <Appear>
+          <PieceCard tier="m" bare className={`${styles.tile} ${styles.firstWay}`} style={IMPORT_HUE}>
+            <div className={styles.tileTop}>
+              <h3 className={styles.tileName}>Bring one in</h3>
+            </div>
+            <p className={styles.tileLine}>A .zip exported from North Star. Drop it anywhere on this page.</p>
+            <Button className={styles.tileOpen} onClick={onFile}>
+              choose file
+            </Button>
+          </PieceCard>
+        </Appear>
+      </div>
     </>
   )
 }
 
-// ── New workspace / rename: a name (and what you're building) in a window ────────────────────────────────────────
-function NameWindow({ title, name, withAbout, onCancel, onDone }: { title: string; name: string; withAbout?: boolean; onCancel: () => void; onDone: (name: string, about?: string) => void }) {
+// ── Rename: a name in a window ─────────────────────────────────────────────────────────────────────────────────────
+function NameWindow({ title, name, onCancel, onDone }: { title: string; name: string; onCancel: () => void; onDone: (name: string) => void }) {
   const [value, setValue] = useState(name)
-  const [about, setAbout] = useState('')
-  const done = () => value.trim() && onDone(value.trim(), about.trim() || undefined)
+  const done = () => value.trim() && onDone(value.trim())
   return (
     <Dialog
       title={title}
@@ -510,13 +497,12 @@ function NameWindow({ title, name, withAbout, onCancel, onDone }: { title: strin
         <>
           <Button onClick={onCancel}>cancel</Button>
           <Button tone="primary" disabled={!value.trim()} onClick={done}>
-            {withAbout ? 'create' : 'rename'}
+            rename
           </Button>
         </>
       }
     >
       <Field value={value} onChange={setValue} label="Name" placeholder="e.g. Pet-sitting marketplace" maxLength={NAME_MAX} onEnter={done} autoFocus />
-      {withAbout && <Field value={about} onChange={setAbout} label="What are you building?" placeholder="One line: who it's for and what it does (optional)" maxLength={DESCRIPTION_MAX} multiline />}
     </Dialog>
   )
 }

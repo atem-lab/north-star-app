@@ -1,7 +1,7 @@
 // The workspaces page's one field (D-480, D-338's prompt): find one of yours, name a new one, or paste an invite code;
 // the kit's Field and Button as they are everywhere. What it found drops under it, a row each, the picked one lit: the
-// keys stay in the field (↑ ↓ pick, ↵ goes, ⌘↵ in a new tab, Tab on a new one names it in a window); a row is
-// pressed, never focused. Empty, its button starts a new workspace in that window.
+// keys stay in the field (↑ ↓ pick, ↵ goes, ⌘↵ in a new tab); a row is pressed, never focused. A new workspace is
+// named here and made from here, no window (D-481): empty, its button only brings the keys to the field.
 import type { KeyboardEvent, Ref } from 'react'
 import type { WithId } from '../../data/hooks'
 import type { Workspace } from '../../data/model'

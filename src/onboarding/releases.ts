@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-15-new-workspace',
+    date: '2026-12-15',
+    title: 'Naming a new workspace',
+    items: [
+      // D-481: a new workspace is named in the field and made from there; no window, no description asked for.
+      { title: 'Name it where you type', tab: 'new', line: 'Type a name in the field and press create: the workspace opens at once. Say what you’re building later, in its settings.', lessons: ['workspaces-empty'] },
+    ],
+  },
+  {
     id: '2026-12-14-workspaces',
     date: '2026-12-14',
     title: 'Your workspaces, anew',

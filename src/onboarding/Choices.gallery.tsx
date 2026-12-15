@@ -9,7 +9,7 @@ export default example({
   name: 'Choices',
   place: 'onboarding/welcome',
   file: 'src/onboarding/Choices.tsx',
-  note: 'the workspaces page with no workspaces: three framed ways to start, in the page’s empty box',
+  note: 'the workspaces page with no workspaces: the two ways in under the big tile (join, import), drawn as the page’s own tiles (D-481)',
   states: {
     default: () => (
       <Fresh>

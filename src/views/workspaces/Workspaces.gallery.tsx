@@ -41,7 +41,8 @@ export default example({
   note: 'the page after sign-in (D-480): a greeting with what waits for you and what moved, the one field; your workspaces as tiles in their own colours on the left, what waits for you and what happened while you were away on the right; made-up lists and glances, every write refused',
   states: {
     'a few': page({ workspaces: FEW, invites: INVITES, requests: REQUESTS, asking: { 'w-pazar': 2 } }),
-    'first visit': page({}),
+    'first visit': { ...page({}), note: '“Ayna” (D-481): the big tile is the workspace you’re about to make; joining and bringing one in under it' },
+    'first visit, a name typed': { ...page({}, { setup: typed('Kitchen robots') }), note: 'what’s typed in the field is written on the big tile, its button `create Kitchen robots`' },
     'address not confirmed': { ...page({ workspaces: FEW }, {}, { ...ME, ways: ['microsoft'], confirmed: false }), note: 'signed in by Microsoft with an address it didn’t confirm (D-474): invites can’t reach it, `confirm it` opens Settings → account' },
     one: { ...page({ workspaces: [FEW[2]] }), note: 'one tile, the dashed one beside it; `join with a code` and `import a .zip` under them (the three ways in only on a first visit, D-480)' },
     many: page({ workspaces: MANY }),
@@ -50,6 +51,5 @@ export default example({
     'typed a code': page({ workspaces: FEW }, { setup: typed('ABCD-EFGH') }),
     'typed an 8-letter name': { ...page({ workspaces: FEW }, { setup: typed('Pazarlar') }), note: 'a name first; a code only offered beside it (no dash, so it reads as a name)' },
     'a menu': page({ workspaces: FEW }, { setup: (c) => c.click('[aria-label^="more for"]') }),
-    'a new one': { ...page({ workspaces: FEW }, { setup: (c) => c.click('[data-ws-prompt] ~ button, [data-ws-prompt] + button') }), note: 'the field’s button with nothing typed, or the dashed tile: a name and what you’re building, in a window' },
   },
 })

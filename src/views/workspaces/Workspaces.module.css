@@ -12,6 +12,11 @@
   overflow-y: auto;
 }
 
+/* Nothing on the right (nothing waits, nothing moved): the page takes the whole width. */
+.page:has(.side:empty) {
+  padding-right: 0;
+}
+
 /* The page's ground: the backdrop whole at the top, the ground rising under the tiles so words read over it. */
 .page::before {
   content: '';
@@ -49,12 +54,6 @@
   letter-spacing: var(--track-display);
 }
 
-.say {
-  margin: var(--space-6) 0 0;
-  color: var(--fg-muted);
-  font-size: var(--text-lead);
-}
-
 .find {
   position: relative;
   display: flex;
@@ -64,7 +63,7 @@
   max-width: 100%;
 }
 
-/* `Your workspaces` and the field on one line, the field at the right. */
+/* `Your workspaces` and the field on one line, the field at the right; wrapped under it, still at the right. */
 .tilesHead {
   display: flex;
   flex-wrap: wrap;
@@ -73,8 +72,8 @@
   gap: var(--space-4);
 }
 
-.head .find {
-  margin-top: var(--space-6);
+.tilesHead > .find {
+  margin-left: auto;
 }
 
 .findRow {
@@ -89,10 +88,25 @@
 }
 
 /* The field as tall as the `md` button beside it (an input is never shorter than its font, so its padding alone
-   leaves it 3 px over). */
+   leaves it 3 px over). It stands on a ground of its own, the page's black in dark and white in light, so the
+   backdrop never shows through it; the Field's own states lie over that ground. */
 .findRow > input {
+  --find-ground: var(--bg);
   height: var(--control);
   padding-block: 0;
+  background: linear-gradient(var(--wash-1), var(--wash-1)), var(--find-ground);
+}
+
+:global([data-theme='light']) .findRow > input {
+  --find-ground: var(--bg-raised);
+}
+
+.findRow > input:hover {
+  background: linear-gradient(var(--wash-2), var(--wash-2)), var(--find-ground);
+}
+
+.findRow > input:focus {
+  background: linear-gradient(var(--state-pick), var(--state-pick)), var(--find-ground);
 }
 
 /* What it found: a list under the field, over the page. */
@@ -694,92 +708,48 @@
   align-self: flex-start;
 }
 
-/* ── a first visit ── */
+/* ── a first visit ("Ayna", D-481): the big tile is the one you're about to make, written as you type; joining and
+   bringing one in as two tiles under it ── */
 
-.first {
-  --corner: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+.firstTile {
   min-height: var(--size-md);
-  overflow: hidden;
-  border: 0;
-  background: color-mix(in srgb, var(--ws-hue-1) var(--mix-pick), var(--bg));
 }
 
-.firstSide {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-8);
+/* Its name never runs under the picture; not typed yet, a step smaller and faint. */
+.tile[data-big] .firstName {
+  max-width: 50%;
 }
 
-.firstName {
-  margin: 0;
-  color: var(--fg-strong);
-  font-family: var(--font-control);
-  font-size: var(--text-xl);
-  font-stretch: 125%;
-  font-weight: var(--weight-control-go);
-  line-height: var(--lh-none);
-  letter-spacing: var(--track-display);
+.tile[data-big] .firstName[data-ghost] {
+  font-size: var(--text-hero);
+  opacity: var(--o-soft);
 }
 
-.steps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--fg);
-  font-size: var(--text-md);
+.firstWay {
+  min-height: var(--size-xs);
 }
 
-.stepN {
-  display: inline-block;
-  width: var(--space-6);
-}
-
-.firstGo {
-  align-self: flex-start;
+/* What a code looks like, big and faint in the tile's colour. */
+.firstCode {
+  position: relative;
+  z-index: var(--z-1);
   margin-top: auto;
+  color: color-mix(in srgb, var(--hue) var(--mix-strong), var(--fg));
+  font-family: var(--font-control);
+  font-size: var(--text-title);
+  font-stretch: var(--stretch-control);
+  font-weight: var(--weight-control-go);
+  letter-spacing: var(--track-title);
+  opacity: var(--o-soft);
+  pointer-events: none;
 }
 
-.firstPic {
-  overflow: hidden;
-}
-
-/* ── the three ways in (the onboarding's choices draw over them) ── */
+/* ── the two ways in (the onboarding's choices draw over them) ── */
 
 .starts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--size-sm), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
-}
-
-.info {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-4);
-}
-
-.needT {
-  color: var(--fg-strong);
-  font-size: var(--text-md);
-}
-
-.needS {
-  color: var(--fg-dim);
-  font-size: var(--text-sm);
-}
-
-.acts {
-  display: flex;
-  align-self: flex-end;
-  margin-top: auto;
-  padding-top: var(--space-2);
 }
 
 /* The onboarding's choices drawn into the start row (Choices.tsx) stand for the page's own three. */
@@ -856,11 +826,11 @@
     display: none;
   }
 
-  .first {
+  .starts {
     grid-template-columns: 1fr;
   }
 
-  .firstPic {
-    display: none;
+  .tile[data-big] .firstName {
+    max-width: none;
   }
 }

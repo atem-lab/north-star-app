@@ -173,6 +173,12 @@
         ],
         "createdAt": "2026-12-14T20:36:28.814Z",
         "reason": "git-ignored preview; mirrors the app's own fonts (Inter D-337, Mona Sans D-477)"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-14T23:58:47.986Z",
+        "reason": "project decision D-337: Inter is North Star's reading/UI font (decisions.md, Design language); the flagged file is a dev-only preview shell"
       }
     ]
   }

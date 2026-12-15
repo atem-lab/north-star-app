@@ -83,9 +83,10 @@ export function WaitingPanel({ user, workspaces, glances, visits, asking, invite
     .sort((a, b) => (a.due ?? '~').localeCompare(b.due ?? '~'))
   const total = (unconfirmed ? 1 : 0) + invites.length + askingIn.length + requests.length + mine.length
   let left = all ? Infinity : SHOWN
+  // Nothing waits: not shown, as `While you were away` isn't when nothing moved.
+  if (total === 0) return null
   return (
     <Panel title="Waiting for you" tone="needs">
-      {total === 0 && <p className={styles.empty}>Nothing waits for you. Invites, people asking to join yours and tasks given to you show here.</p>}
       {unconfirmed && (
         <Act hue="var(--accent-yellow)" title="Your address isn’t confirmed" line={`Invites to ${user.email} reach you once it is.`}>
           <Button tone="main" onClick={() => openSettingsAt('account')}>
@@ -165,9 +166,9 @@ export function AwayPanel({ workspaces, glances, hues }: { workspaces: readonly 
   const feed = workspaces
     .flatMap((w) => sinceLines(glances[w.id]?.since ?? []).map((l) => ({ ...l, w, name: glances[w.id]?.names[l.by] })))
     .sort((a, b) => b.at - a.at)
+  if (feed.length === 0) return null
   return (
     <Panel title="While you were away">
-      {feed.length === 0 && <p className={styles.empty}>Nobody worked in your workspaces since you were last in them.</p>}
       <ul className={styles.rows}>
         {(all ? feed : feed.slice(0, SHOWN)).map((x) => (
           <li key={`${x.w.id}/${x.by}`} style={hueStyle(hues.get(x.w.id))}>

@@ -1,12 +1,12 @@
 /* The coach's small things (D-315, onboarding.md §4.7): the workspaces page's empty state. The canvas's, plane's and
    timeline's faint hints went with D-353. */
 
-/* The workspaces page with none yet (Choices.tsx, D-338): the page's three ways in, drawn as its pieces are (graphite,
-   a band on top, the name cut into the edge). */
+/* The workspaces page's ways in (Choices.tsx), drawn as the page's own tiles under its big one ("Ayna", D-481):
+   square, in their colour's tint, the name in the buttons' face. */
 .choices {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--size-sm), 1fr));
-  gap: var(--space-6) var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(var(--size-sm), 1fr));
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -17,26 +17,54 @@
 }
 
 .choice {
+  --corner: 0;
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-4);
+  gap: var(--space-3);
+  min-height: var(--size-xs);
+  padding: var(--space-6);
+  border: 0;
+  background: color-mix(in srgb, var(--hue) var(--mix-pick), var(--bg));
   cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.choice:hover {
+  transform: translateY(calc(-1 * var(--space-1)));
+  background: color-mix(in srgb, var(--hue) calc(var(--mix-pick) + var(--mix-wash)), var(--bg));
 }
 
 .choiceLabel {
+  text-box: trim-start cap alphabetic;
   color: var(--fg-strong);
-  font-size: var(--text-md);
+  font-family: var(--font-control);
+  font-size: var(--text-heading);
+  font-stretch: var(--stretch-control);
+  font-weight: var(--weight-control);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-title);
 }
 
 .choiceLine {
-  color: var(--fg-dim);
-  font-size: var(--text-sm);
+  max-width: 30em;
+  color: var(--fg);
+  font-size: var(--text-md);
+  line-height: var(--lh-body);
 }
 
-/* The import choice's `[choose file]`, in the bottom-right corner as on the page's card. */
+.choiceCode {
+  margin-top: auto;
+  color: color-mix(in srgb, var(--hue) var(--mix-strong), var(--fg));
+  font-family: var(--font-control);
+  font-size: var(--text-title);
+  font-stretch: var(--stretch-control);
+  font-weight: var(--weight-control-go);
+  letter-spacing: var(--track-title);
+  opacity: var(--o-soft);
+}
+
 .choiceAct {
-  align-self: flex-end;
+  align-self: flex-start;
   margin-top: auto;
 }
