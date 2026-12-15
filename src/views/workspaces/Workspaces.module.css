@@ -456,48 +456,6 @@
   --button-go-ink: var(--fg-strong);
 }
 
-/* A new one: an empty tile with a dashed line. */
-.newTile {
-  --corner: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: var(--space-1);
-  width: 100%;
-  height: 100%;
-  min-height: var(--size-sm);
-  padding: var(--space-6);
-  border: var(--line-w-bold) dashed var(--line-hover);
-  background: transparent;
-  color: var(--fg);
-  cursor: pointer;
-}
-
-.newTile:hover,
-.newTile:focus-visible {
-  border-color: var(--fg-dim);
-}
-
-.plus {
-  font-family: var(--font-control);
-  font-size: var(--text-xl);
-  font-weight: var(--weight-regular);
-  line-height: var(--lh-none);
-}
-
-.newName {
-  font-family: var(--font-control);
-  font-size: var(--text-title);
-  font-stretch: var(--stretch-control);
-  font-weight: var(--weight-control);
-}
-
-.newLine {
-  color: var(--fg-dim);
-  font-size: var(--text-sm);
-}
-
 .ways {
   display: flex;
   flex-wrap: wrap;

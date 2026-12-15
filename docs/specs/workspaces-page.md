@@ -7,6 +7,8 @@ field and button (D-480).
 
 ## 0. The page today (D-480; §1, §2 and §7 below are the looks it replaced)
 
+- **The backdrop:** under the page, through one even veil, `--backdrop-veil` (D-483): `--bg` at 40 % in dark, none in
+  light, never deeper further down.
 - **The HUD:** top left the North Star mark (`<Hud mark />`: the mono name, the favicon's colour cursor, still); you and
   settings bottom left, as on every page. No breadcrumb, no `workspaces` word.
 - **Width:** the right column takes `--size-lg` at the window's right edge; the rest of the page is centred in what's
@@ -33,7 +35,7 @@ field and button (D-480).
     the faces of who moved it; who's in it now (a beating lamp, first names); marks: `N new for you` (tasks given since
     you looked + people asking), `N tasks of yours late` (magenta), `you can read it` (a viewer); its canvas's picture
     (WorkspacePicture, as it was) tilted in the corner, half off the tile. Nothing moved: the tile is fainter.
-  - After them a dashed `New workspace` tile (it brings the keys to the field, D-481), then `join with a code` (the field) and `import a .zip`.
+  - After them `join with a code` (the field) and `import a .zip`; no `New workspace` tile, the field makes one (D-483).
 - **Right, two square cards on the backdrop at the window's right edge (ForYou.tsx), no counts in their heads, rows a
   line apart:**
   - `Waiting for you`, tinted magenta with a magenta rule on top. People first, each on its workspace's colour with its buttons at its

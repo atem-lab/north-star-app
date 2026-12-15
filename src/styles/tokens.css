@@ -109,6 +109,9 @@
   --wash-danger: rgba(255, 75, 85, 0.14); /* a danger button's or row's hover */
   --on-danger: #000000; /* words on a danger fill */
   --scrim: rgba(0, 0, 0, 0.7);
+  /* The veil over the backdrop on a page of words (the workspaces page): even, never deeper further down. Dark needs it,
+     the field is bright there; light's field is faint already, so none (D-483). */
+  --backdrop-veil: color-mix(in srgb, var(--bg) var(--mix-soft), transparent);
   --menu: rgba(22, 22, 22, 0.92);
   --menu-solid: 100%; /* a prompt's, a tip's background, the page's own (light's is glass, D-421) */
 
@@ -547,6 +550,7 @@
   --wash-5: rgba(0, 0, 0, 0.16);
   --wash-danger: rgba(201, 32, 44, 0.12);
   --scrim: rgba(0, 0, 0, 0.3);
+  --backdrop-veil: transparent;
   --menu: rgba(255, 255, 255, 0.96);
 }
 

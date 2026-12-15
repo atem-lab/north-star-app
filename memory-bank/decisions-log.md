@@ -8518,3 +8518,19 @@ its reads come in); the field on a ground of its own, black in dark and white in
   DocumentPiece's ask; tests/flows/writes.flow.mjs 4.5 waits for the window to come; docs/DESIGN.md, docs/specs/overlays.md.
 - **Not yet:** spec §3 (the menus, Select, the finder) and §4 (one positioner, check:kit rules for a window head or a
   menu frame by hand); `--dur-decode` is now used only by a document's page.
+
+### D-483 · 2026-12-15 · Accepted (the user: "light mode da karartmayı kaldırabilir miyiz?", then "aşağılara doğru inildikçe gölge eklenmiş galiba. Bu ekstra gölgeyi de lütfen kaldıralım. Bunun dışında dediğin gibi yap"; then "New workspace cardı var ya listenin en sonundaki, çizgili borderı olan. Hah onu kaldır işte. Gerek yok")
+**The backdrop's veil on the workspaces page: even in dark, none in light; and no `New workspace` tile.** The page laid one gradient over the
+backdrop (`.page::before`): `--bg` at 40 % at the top, 86 % at 40 % of the height, whole from 85 % down. In dark the
+field is bright and needs a veil; in light `--bg` is the light grey, so the same rule was a grey veil over a field
+already faint, and it all but vanished. Now one token, `--backdrop-veil` (tokens.css): dark `--bg` at `--mix-soft`
+(40 %, the top's old strength) over the whole page, no deepening further down; light `transparent`.
+- **No shared component:** the veil over the whole backdrop is written in one place; a token is the right size. A
+  page that wants it later reads the same token. Not veils: the HUD's top band (keeps the breadcrumb readable, both
+  themes), the landing's horizon (D-477, the design itself), a canvas's backdrop level by pieces (D-385, in the shader).
+- **No `New workspace` tile:** the dashed tile after the workspaces (D-481's, it only brought the keys to the field)
+  is gone; the field beside `Your workspaces` names and makes one, its button `new workspace` brings the keys there.
+  The first visit ("Ayna") is unchanged.
+- **Where:** src/styles/tokens.css, src/views/workspaces/Workspaces.tsx, Workspaces.module.css;
+  docs/specs/workspaces-page.md.
+  Checked in headless Chrome on the situations stage (`?person=owner&data=pazar`), both themes, before and after.

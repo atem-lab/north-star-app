@@ -313,15 +313,6 @@ export function Workspaces({ user }: { user: AuthUser }) {
                         <WorkspaceTile w={w} uid={user.id} visit={visits.data[w.id]} glance={glances[w.id]} asking={asking[w.id] ?? 0} hue={hues.get(w.id)} big={i === 0} onOpen={() => go(w.id)} onMenu={openMenu(w)} />
                       </Appear>
                     ))}
-                    <Appear>
-                      <PieceCard as="button" bare tier="m" onOpen={toField} className={styles.newTile}>
-                        <span className={styles.plus} aria-hidden>
-                          +
-                        </span>
-                        <span className={styles.newName}>New workspace</span>
-                        <span className={styles.newLine}>Name it in the field above.</span>
-                      </PieceCard>
-                    </Appear>
                   </div>
                   <p className={styles.ways}>
                     <Button onClick={() => prompt.current?.focus()}>join with a code</Button>
