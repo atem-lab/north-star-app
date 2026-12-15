@@ -7,15 +7,18 @@
   position: relative;
   z-index: var(--z-1);
   height: 100%;
-  padding-right: var(--size-lg);
   overflow-x: hidden;
   overflow-y: auto;
 }
 
-/* Nothing on the right (nothing waits, nothing moved, or not read yet): the page takes the whole width, its list in
-   the window's middle; it makes room only once the right column holds something (the user, 2026-12-15). */
-.page:has(.side:empty) {
-  padding-right: 0;
+/* The list in the window's middle; it makes room on the right only once the right column holds something, never
+   while the page is still coming, and it slides over as the column slides in (the user, 2026-12-15). */
+.page {
+  transition: padding-right var(--dur-slow) var(--ease-in-out);
+}
+
+.page:has(.side:not(:empty)) {
+  padding-right: var(--size-lg);
 }
 
 /* The backdrop's veil (`--backdrop-veil`, D-483): even over the whole page in dark, none in light. */
@@ -466,6 +469,21 @@
   overflow-y: auto;
 }
 
+/* Each card slides in from the window's edge as the list makes room, the second a beat later. */
+.side > * {
+  animation: sideIn var(--dur-slow) var(--ease-in-out) both;
+}
+
+.side > :nth-child(2) {
+  animation-delay: var(--dur-press);
+}
+
+@keyframes sideIn {
+  from {
+    transform: translateX(calc(100% + var(--space-4)));
+  }
+}
+
 .panel {
   display: flex;
   flex: none;
@@ -733,7 +751,8 @@
 }
 
 @media (max-width: 760px) {
-  .page {
+  .page,
+  .page:has(.side:not(:empty)) {
     padding-right: 0;
   }
 
