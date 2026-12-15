@@ -5,6 +5,7 @@
 import { changeGroup, type ChangeEntry } from './changeLog'
 import type { SummaryDoc } from './summary'
 import { doneCols, isFinished } from './tasks'
+import { freshTalk } from './talk'
 import type { KanbanSetup } from '../data/tasks'
 
 // What one person did since your visit: how many things of each kind (changeGroup: cards, texts, tasks…) they touched,
@@ -45,6 +46,12 @@ export function sinceLines(list: readonly ChangeEntry[]): SinceLine[] {
 // A task given to you that isn't finished, as the page lists it.
 export type MyTask = { id: string; title: string; due?: string; pieceId: string; givenAt?: number; givenBy?: string }
 
+// Talk since your visit (REFACTOR-PLAN D3): the open conversations someone else wrote in that you haven't read since
+// (Talk's own rule, model/talk.ts), how many of them mention you, when the newest was written, and who wrote last in
+// them, newest first (at most GLANCE_WRITERS_MAX; `others`: how many more). Messages aren't in the change log (they
+// aren't undone, D-197): the server reads them off the threads.
+export type TalkNew = { threads: number; mentions: number; at: number; writers: { by: string; name?: string }[]; others: number }
+
 // What the page reads of one workspace (`users/{uid}/glance/{wid}`).
 export type Moved = SinceLine & { name?: string }
 export type Glance = {
@@ -55,6 +62,8 @@ export type Glance = {
   // Others since your visit, newest first, at most GLANCE_MOVED_MAX people; `cut`: there was more than was read.
   moved: Moved[]
   cut: boolean
+  // None new (or a glance made before talk was read): null or missing.
+  talk?: TalkNew | null
   // Yours, unfinished, by when they're due, at most GLANCE_TASKS_MAX; `more`: there are more.
   tasks: MyTask[]
   more: boolean
@@ -65,22 +74,40 @@ export type Glance = {
 }
 export const GLANCE_MOVED_MAX = 10
 export const GLANCE_TASKS_MAX = 50
+const GLANCE_WRITERS_MAX = 3
 
 // Soonest due first, none last (days are `YYYY-MM-DD`, so they sort as text; localeCompare would put a `~` first).
 export const byDue = (a?: string, b?: string) => (a === b ? 0 : !a ? 1 : !b ? -1 : a < b ? -1 : 1)
 
 type TaskLike = MyTask & { assignee?: string; col: string }
 type DeckLike = { id: string; kanban?: KanbanSetup | unknown }
+type ThreadLike = { id: string; lastAt: number; lastUid?: string; lastName?: string; uid: string; resolved?: boolean; mentions?: string[] }
+
+function talkSince(threads: readonly ThreadLike[], seen: Record<string, number> | undefined, uid: string, visited: number | undefined): TalkNew | null {
+  if (!visited) return null
+  const { fresh, mentions } = freshTalk(threads.filter((t) => t.lastAt > visited), seen, uid)
+  if (!fresh.length) return null
+  const newest = [...fresh].sort((a, b) => b.lastAt - a.lastAt)
+  const writers = new Map<string, string | undefined>()
+  for (const t of newest) {
+    const by = t.lastUid ?? t.uid
+    if (!writers.has(by)) writers.set(by, t.lastName)
+  }
+  const shown = [...writers].slice(0, GLANCE_WRITERS_MAX).map(([by, name]) => ({ by, ...(name && { name }) }))
+  return { threads: fresh.length, mentions, at: newest[0].lastAt, writers: shown, others: writers.size - shown.length }
+}
 
 // One person's glance of one workspace, from what the server read for all its members at once: their read marks,
 // the change log since the oldest visit among them (newest first; `full`: the read stopped at its cap), the
-// people list's names, the tasks given to any of them, the decks those are on, who asks to join, the picture.
+// people list's names, the tasks given to any of them, the decks those are on, the conversations written in since the
+// oldest visit, who asks to join, the picture.
 export function makeGlance(o: {
   wid: string
   uid: string
   now: number
-  reads?: { visited?: number; tasks?: number }
+  reads?: { visited?: number; tasks?: number; seen?: Record<string, number> }
   changes: readonly ChangeEntry[]
+  threads?: readonly ThreadLike[]
   full?: boolean
   names: Record<string, string>
   tasks: readonly TaskLike[]
@@ -106,6 +133,7 @@ export function makeGlance(o: {
     ...(o.reads?.tasks !== undefined && { tasksSeen: o.reads.tasks }),
     moved: lines.slice(0, GLANCE_MOVED_MAX).map((l) => ({ ...l, ...(o.names[l.by] && { name: o.names[l.by] }) })),
     cut: lines.length > GLANCE_MOVED_MAX || (!!o.full && !!visited && oldestRead > visited),
+    talk: talkSince(o.threads ?? [], o.reads?.seen, o.uid, visited),
     tasks: mine.slice(0, GLANCE_TASKS_MAX).map((t) => ({ id: t.id, title: t.title, pieceId: t.pieceId, ...(t.due && { due: t.due }), ...(t.givenAt !== undefined && { givenAt: t.givenAt }), ...(t.givenBy && { givenBy: t.givenBy }) })),
     more: mine.length > GLANCE_TASKS_MAX,
     asking: o.owner ? o.asking : 0,

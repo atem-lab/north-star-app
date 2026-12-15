@@ -18,7 +18,7 @@ import type { Glance } from '../../model/glance'
 import { readSummary } from '../../model/summary'
 import { useThemeAccent } from '../../state/theme'
 import { WorkspacePicture } from './WorkspacePicture'
-import { agoText, dueGroup, first, hueStyle, movedLine } from './glanceWords'
+import { agoText, dueGroup, first, hueStyle, movedLine, talkLine } from './glanceWords'
 import styles from './Workspaces.module.css'
 import { plural } from '../../model/words'
 import { newForYou } from '../../model/tasks'
@@ -73,7 +73,9 @@ export function WorkspaceTile({ w, uid, glance, unfetched, hue, big, onOpen, onM
 }) {
   const summary = useMemo(() => readSummary(glance?.picture), [glance?.picture])
   const lines = glance?.moved ?? []
-  const names = Object.fromEntries(lines.flatMap((l) => (l.name ? [[l.by, l.name]] : [])))
+  const talk = glance?.talk ?? null
+  const names = Object.fromEntries([...lines, ...(talk?.writers ?? [])].flatMap((l) => (l.name ? [[l.by, l.name]] : [])))
+  const faces = [...new Set([...lines.map((l) => l.by), ...(talk?.writers ?? []).map((w) => w.by)])]
   // Your unfinished tasks new for you, as the right column marks them `new`, and people asking to join.
   const forYou = (glance?.tasks ?? []).filter((t) => newForYou(t, uid, glance?.tasksSeen)).length + (glance?.asking ?? 0)
   const late = (glance?.tasks ?? []).filter((t) => dueGroup(t.due) === 'late').length
@@ -87,7 +89,9 @@ export function WorkspaceTile({ w, uid, glance, unfetched, hue, big, onOpen, onM
       : null
     : lines.length
       ? `${movedLine(lines, names, big ? 3 : 1)}${glance.cut ? ', and more' : ''}.`
-      : glance.visited
+      : talk
+        ? `${talkLine(talk)}.`
+        : glance.visited
         ? `Nothing new since you were there, ${agoText(glance.visited)}.`
         : 'You haven’t opened it yet.'
   return (
@@ -99,7 +103,7 @@ export function WorkspaceTile({ w, uid, glance, unfetched, hue, big, onOpen, onM
       className={styles.tile}
       style={hueStyle(hue) as CSSProperties}
       data-big={big || undefined}
-      data-quiet={!lines.length || undefined}
+      data-quiet={(!lines.length && !talk) || undefined}
     >
       <div className={styles.tileTop} ref={top}>
         <h3 className={styles.tileName}>{w.name}</h3>
@@ -108,12 +112,13 @@ export function WorkspaceTile({ w, uid, glance, unfetched, hue, big, onOpen, onM
       {big && w.description && <p className={styles.tileAbout}>{w.description}</p>}
       {line === null ? <Soft className={styles.tileLine} lines={1} /> : <p className={styles.tileLine}>{line}</p>}
       <div className={styles.tileFoot}>
-        <Faces ids={lines.map((l) => l.by)} names={names} />
+        <Faces ids={faces} names={names} />
         <HereNow w={w} uid={uid} on={onScreen} />
       </div>
-      {(forYou > 0 || late > 0 || viewer) && (
+      {(forYou > 0 || late > 0 || talk || viewer) && (
         <div className={styles.tileMarks}>
           {forYou > 0 && <span className={styles.tileMark}>{forYou} new for you</span>}
+          {talk && <span className={styles.tileMark}>{talk.mentions ? 'mentioned you in Talk' : `${talk.threads} new in Talk`}</span>}
           {late > 0 && (
             <span className={styles.tileMark} data-tone="late">
               {plural(late, 'task')} of yours late

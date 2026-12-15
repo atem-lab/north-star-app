@@ -8726,3 +8726,27 @@ instead of at once while the page is open.
 - **Verified:** tsc, check:tokens 0, check:kit and check:repeats in their baselines, check:gallery (Window's side head,
   SideList on paper, Choice boxed), check:lessons, unit tests 1208; every page in headless Chrome on the situations
   stage as owner and viewer, dark and light, 1440 and 420 wide, scrolled to the end, no errors.
+
+### D-492 · 2026-12-15 · Accepted (the user, on REFACTOR-PLAN D3, asked whether Talk's messages should show on the workspaces page: "Yes, from the glance (Recommended)"): Talk and folders in what moved while you were away
+- **What:** the change log never held folder writes (`folders` was missing from `CHANGE_KINDS` and the rules' list, so
+  every folder entry was dropped) nor messages (they aren't undone, D-197, so never pass through `tracked()`, which
+  writes the log). Folders join the log's kinds in both places and read as `2 folders`. Messages come through the glance
+  (D-490) instead of the log: the refresh reads the conversations written in since the oldest visit (`threads` by
+  `lastAt`, ≤ 300) and gives each person `talk`: the open conversations someone else wrote in last, since their visit
+  and since they last read them, how many mention them, who wrote last (three named). One rule for new in Talk,
+  `model/talk.ts` (`isNew`, `freshTalk`), the HUD's Talk button's, the list's, the chips' and the server's. A trigger on
+  `threads/{id}` (`glanceOnThread`) asks for the window's refresh when a message is written or taken back, a
+  conversation resolved or deleted, or a mention added.
+- **On the page:** a tile's line says it when nothing else moved (`Lale wrote in a conversation that mentions you.`),
+  a mark `N new in Talk` / `mentioned you in Talk`, its writers among the faces; `While you were away` a row per
+  workspace (`Ayla and Jonas wrote in 2 conversations, 1 of them mentions you`). The workspaces lesson says it (v4), a
+  what's-new line.
+- **Why not log messages:** the log is who changed what, with no text, written by the undo path; a message is neither
+  undone nor content of the canvas, and the thread already keeps its last writer and time, so nothing new is stored.
+- **Alternatives:** only folders now, Talk keeping its own marks inside the workspace (not taken).
+- **Not yet:** a mention is kept on its conversation once made, so `mentions you` can name an older mention in a
+  conversation with something new (Talk's button says the same). Past 300 conversations written in since the oldest
+  visit, the oldest aren't counted.
+- **Verified:** unit tests (glance's talk, talkLine, folders' word), test:rules 814/0 (a folder change logged), tsc
+  (app, functions), check:kit, tokens, gallery, lessons, repeats, build and check:bundle, situations:inventory; the
+  tile and the card seen in the gallery headless.

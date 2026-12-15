@@ -231,10 +231,10 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'workspaces', v: 3, format: 'lesson', roles: ALL, area: 'start', since: 'D-338, D-345, D-349, D-480',
+    id: 'workspaces', v: 4, format: 'lesson', roles: ALL, area: 'start', since: 'D-338, D-345, D-349, D-480',
     trigger: [{ event: 'workspaces-open' }],
     pages: [
-      { title: 'Your workspaces', tab: 'workspaces', body: "A workspace is one startup: its canvases, cards, tasks and people, in its own colour. The one you left is the big one on top. Each says who worked on what while you were away, and who's in it now." },
+      { title: 'Your workspaces', tab: 'workspaces', body: "A workspace is one startup: its canvases, cards, tasks and people, in its own colour. The one you left is on top. Each says what moved and who wrote in Talk while you were away, and who's in it now." },
       { title: 'Start, join or bring one', tab: 'start', body: "Type a name in the field at the top to start one, or press `new workspace`. Paste a teammate's code there to ask to join theirs. `import a .zip` brings one in; so does dropping the file anywhere." },
       { title: 'Each one', tab: 'actions', body: "Open a workspace with a click. Its `⋯`, or a right-click on it, holds the rest: open in a new tab, rename it, copy its invite code, leave it, or delete it." },
       { title: 'What waits for you', tab: 'needs', body: "On the right: invites, people asking to join yours, codes you sent, then the tasks given to you by when they're due, in their workspace's colour. Under it, what others did while you were away." },

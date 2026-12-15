@@ -468,6 +468,14 @@ export const glanceOnDeck = onDocumentWritten({ document: 'workspaces/{wid}/piec
   if (cols(before) === cols(after)) return
   await askRefresh(event.params.wid)
 })
+// A message written or taken back, a conversation resolved, opened or deleted: Talk on everyone's glance (REFACTOR-PLAN D3).
+const THREAD_SEEN = ['lastAt', 'lastUid', 'resolved'] as const
+export const glanceOnThread = onDocumentWritten({ document: 'workspaces/{wid}/threads/{id}', region: FIRESTORE_REGION }, async (event) => {
+  const before = event.data?.before.data()
+  const after = event.data?.after.data()
+  if (before && after && THREAD_SEEN.every((k) => before[k] === after[k]) && JSON.stringify(before.mentions ?? []) === JSON.stringify(after.mentions ?? [])) return
+  await askRefresh(event.params.wid)
+})
 // Who asks to join: the owners' glances.
 export const glanceOnRequest = onDocumentWritten({ document: 'joinRequests/{id}', region: FIRESTORE_REGION }, async (event) => {
   const wid = (event.data?.after.data() ?? event.data?.before.data())?.workspaceId

@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-15-talk-away',
+    date: '2026-12-15',
+    title: 'Talk on the workspaces page',
+    items: [
+      // REFACTOR-PLAN D3: what was written in Talk while you were away, and folders in what moved.
+      { title: 'Talk while you were away', tab: 'workspaces', line: 'A workspace’s tile and While you were away now say who wrote in Talk since your last visit, and when it mentions you.', lessons: ['workspaces'] },
+    ],
+  },
+  {
     id: '2026-12-15-settings',
     date: '2026-12-15',
     title: 'Settings, laid out anew',

@@ -34,6 +34,7 @@ function picture(seed: number): SummaryDoc {
   return { ...makeSummary(pieces, cards, []), by: 'u0', at: Date.now() }
 }
 const change = (by: string, kinds: ChangeEntry['kinds'], n: number, ago: number): ChangeEntry => ({ by, at: Date.now() - ago, kinds, ids: Array.from({ length: n }, (_, i) => `x${i}`), actor: 'person' })
+const thread = (id: string, by: string, name: string, ago: number, mentionsMe = false) => ({ id, uid: by, lastUid: by, lastName: name, lastAt: Date.now() - ago, ...(mentionsMe && { mentions: ['demo'] }) })
 const task = (id: string, title: string, due: number | null, givenAgo = 0): MyTask => ({ id, title, pieceId: 'deck', due: due === null ? undefined : day(due), givenBy: 'u0', givenAt: Date.now() - (givenAgo || 3 * DAY) })
 
 export const FEW = [
@@ -52,6 +53,7 @@ export const GLANCE: Record<string, DemoGlance> = {
     summary: picture(3),
     since: [change('u1', ['ideas', 'problems'], 8, 40 * MIN), change('u2', ['tasks'], 2, HOUR)],
     names: { u1: 'Ayla Kaya', u2: 'Jonas Berg' },
+    threads: [thread('c1', 'u1', 'Ayla Kaya', 30 * MIN, true), thread('c2', 'u2', 'Jonas Berg', 70 * MIN)],
     here: ['Ayla Kaya'],
     tasks: [task('t1', 'Portion counter: send at 9 pm sharp', -1), task('t2', 'Move the order cut-off from 8 pm to 9 pm', 1, HOUR), task('t3', 'Book the Factory lobby for a tasting day', 3, HOUR)],
   },
@@ -60,6 +62,7 @@ export const GLANCE: Record<string, DemoGlance> = {
     summary: picture(7),
     since: [change('u3', ['pieces', 'ideas', 'features'], 13, 5 * HOUR), change('u1', ['tasks'], 3, 20 * HOUR)],
     names: { u3: 'Deniz Acar', u1: 'Ayla Kaya' },
+    threads: [thread('c3', 'u3', 'Deniz Acar', 4 * HOUR)],
     tasks: [task('t4', 'Call five office managers in Mitte', 1, 4 * HOUR), task('t5', 'Price the 10-seat plan', 5)],
   },
   'w-pets': { visited: Date.now() - 6 * DAY, summary: picture(11), since: [change('u0', ['documents', 'cells'], 7, DAY)], names: { u0: 'Mert Öz' }, tasks: [task('t6', 'Insurance for sitters?', -1), task('t7', 'Interview six dog owners', 2)] },

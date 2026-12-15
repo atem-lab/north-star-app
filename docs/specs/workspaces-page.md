@@ -31,9 +31,10 @@ field and button (D-480).
     `--text-poster`, its description, the line, `open <name>`; its picture big at the right.
   - Every tile: its name, `⋯` at its right edge (and right-click: open in a new tab, rename, invite code, leave, delete), one line for
     what moved while you were away (`Ayla worked on 8 cards and Jonas on 2 tasks.`; the big one names three people,
-    the rest one, `and N others`), else `Nothing new since you were there, 6d ago.` or `You haven't opened it yet.`;
+    the rest one, `and N others`), else what was written in Talk (`Lale wrote in a conversation that mentions you.`,
+    D-492), else `Nothing new since you were there, 6d ago.` or `You haven't opened it yet.`;
     the faces of who moved it; who's in it now (a beating lamp, first names); marks: `N new for you` (tasks given since
-    you looked + people asking), `N tasks of yours late` (magenta), `you can read it` (a viewer); its canvas's picture
+    you looked + people asking), `N new in Talk` or `mentioned you in Talk` (D-492), `N tasks of yours late` (magenta), `you can read it` (a viewer); its canvas's picture
     (WorkspacePicture, as it was) tilted in the corner, half off the tile. Nothing moved: the tile is fainter.
   - After them `join with a code` (the field) and `import a .zip`; no `New workspace` tile, the field makes one (D-483).
 - **Right, two square cards on the backdrop at the window's right edge (ForYou.tsx), no counts in their heads, rows a
@@ -47,7 +48,9 @@ field and button (D-480).
     looked, the workspace's name and its day; a row opens the workspace with Tasks as the page on `mine`
     (`?page=tasks&deck=mine`). Six shown, `all N tasks` for the rest.
   - `While you were away`: a row for each person in each workspace, newest first: their circle in their colour,
-    `Ayla worked on 8 cards`, the workspace's square and name, how long ago; a row opens the workspace. Six shown.
+    `Ayla worked on 8 cards`, the workspace's square and name, how long ago; and a row for what was written in its
+    Talk, by who wrote last (`Ayla and Jonas wrote in 2 conversations, 1 of them mentions you`, D-492); a row opens the
+    workspace. Six shown.
 - **A first visit ("Ayna", D-481):** `Welcome, <name>`; `Your workspaces` with the field at its right, as always; the
   big tile as the one you're about to make, the colour a first one takes (`--ws-hue-1`) and the sample picture tilted
   in its corner: not typed yet (or what the field has picked is a code, not a new name), a faint `Your first workspace` and `Type its name in the field above`; typed, the name
@@ -141,6 +144,7 @@ within about 20 s of a write; your own visit at once). What a glance is made fro
 | Your tasks | `tasks` where `assignee` is you, not in a finished column (≤ 50 kept); new: `givenAt > tasks`, `givenBy != you` |
 | Asking to join | how many `joinRequests` name it (owners only) |
 | Names in since-you-left | `members/{uid}` for the people in it |
+| Talk since you left | `threads` written in since your visit (≤ 300 read), Talk's own rule for new (model/talk.ts), D-492 |
 | Here now | RTDB `presence/{wid}`, read by the page itself, only for the tiles on screen (not through the server) |
 
 **`threadReads/{uid}.visited`** (number, ms): written when the workspace opens and again when you leave it (unmount,

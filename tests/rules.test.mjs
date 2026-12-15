@@ -893,6 +893,7 @@ const change = (who, extra = {}) => ({ by: who.uid, at: Date.now(), kinds: ['cus
 let changeId
 await allow('editor logs a change', async () => { changeId = (await addDoc(changes(bob.fs), change(bob))).id })
 await allow('a UI write logged without an op', () => { const { op: _o, ...c } = change(alice, { actor: 'person' }); return addDoc(changes(alice.fs), c) })
+await allow('a folder made, renamed or moved is logged (REFACTOR-PLAN D3)', () => addDoc(changes(bob.fs), change(bob, { kinds: ['folders', 'documents'] })))
 await allow('viewer reads the change log', () => getDocs(changes(dave.fs)))
 await deny('outsider reads the change log', () => getDocs(changes(carol.fs)))
 await deny('viewer logs a change', () => addDoc(changes(dave.fs), change(dave)))

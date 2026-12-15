@@ -24,7 +24,7 @@ const STAND_INS: Record<string, (data: Data) => unknown> = {
       if (!uid || !ws?.memberIds?.includes(uid)) continue
       const under = (coll: string) => [...memory.docs].filter(([p]) => p.startsWith(`${coll}/`) && !p.slice(coll.length + 1).includes('/')).map(([p, d]) => ({ ...(d as Data), id: p.slice(coll.length + 1) }) as Data & { id: string })
       const root = `workspaces/${wid}`
-      const reads = memory.docs.get(`${root}/threadReads/${uid}`) as { visited?: number; tasks?: number } | undefined
+      const reads = memory.docs.get(`${root}/threadReads/${uid}`) as { visited?: number; tasks?: number; seen?: Record<string, number> } | undefined
       const changes = under(`${root}/changes`)
         .map(({ id, ...d }) => fromChangeDoc(id, d))
         .filter((e): e is ChangeEntry => !!e)
@@ -37,6 +37,7 @@ const STAND_INS: Record<string, (data: Data) => unknown> = {
         now: memory.now(),
         reads,
         changes,
+        threads: under(`${root}/threads`).map((t) => t as unknown as NonNullable<Parameters<typeof makeGlance>[0]['threads']>[number]),
         names,
         tasks,
         decks: under(`${root}/pieces`),

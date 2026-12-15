@@ -2,7 +2,7 @@
 // when a task is due, as a group; each workspace's own colour. Pure: the page, its parts and their galleries read them.
 import type { CSSProperties } from 'react'
 import type { ChangeKind } from '../../model/changeLog'
-import type { SinceLine } from '../../model/glance'
+import type { SinceLine, TalkNew } from '../../model/glance'
 import { ago } from '../../ui/foundation/ago'
 import { today } from '../../model/tasks'
 import { firstName, plural } from '../../model/words'
@@ -16,6 +16,7 @@ const KIND_WORD: Partial<Record<ChangeKind, [string, string]>> = {
   edges: ['link', 'links'],
   pieces: ['piece', 'pieces'],
   documents: ['document', 'documents'],
+  folders: ['folder', 'folders'],
   evidence: ['piece of evidence', 'pieces of evidence'],
 }
 const SAID = 3
@@ -46,6 +47,20 @@ export function movedLine(lines: readonly SinceLine[], names: Record<string, str
   const rest = lines.length - said.length
   const joined = said.length === 1 ? said[0] : `${said.slice(0, -1).join(', ')} and ${said[said.length - 1]}`
   return rest > 0 ? `${joined}, and ${plural(rest, 'other')}` : joined
+}
+
+// `Ayla and Jonas wrote in 3 conversations, 1 of them mentions you`: Talk since your visit, by who wrote last in each.
+export const talkLine = (t: TalkNew): string => talkWords(t).join(' ')
+// The same line in two parts, who and what, so a row can set the names apart as it does a mover's.
+export function talkWords(t: TalkNew): [string, string] {
+  const names = t.writers.map((w) => first(w.name))
+  const who =
+    t.others > 0 ? `${names.join(', ')} and ${plural(t.others, 'other')}`
+    : names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+    : names[0] ?? 'Someone'
+  const where = t.threads === 1 ? 'a conversation' : `${t.threads} conversations`
+  const mention = !t.mentions ? '' : t.threads === 1 ? ' that mentions you' : t.mentions === t.threads ? ' that mention you' : `, ${t.mentions} of them mention${t.mentions === 1 ? 's' : ''} you`
+  return [who, `wrote in ${where}${mention}`]
 }
 
 // `40m ago`, `just now`, a date past eight weeks.

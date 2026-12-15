@@ -14,7 +14,6 @@ import {
   deleteMessage,
   deleteThread,
   editMessage,
-  isNew,
   markSeen,
   reply,
   setResolved,
@@ -24,6 +23,7 @@ import {
   demoThreads,
   type NewThread,
 } from '../../../data/threads'
+import { isNew } from '../../../model/talk'
 import { useHistory } from '../../../data/history'
 import { useWorkspaceMembers } from '../../../data/workspaces'
 import { useWs, WorkspaceContext } from '../canvas/context'

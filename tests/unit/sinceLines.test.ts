@@ -1,7 +1,7 @@
 // What someone did since you left, counted for the workspaces page (D-480; REFACTOR-PLAN D4): each thing once.
 import { describe, expect, it } from 'vitest'
 import { sinceLines } from '../../src/model/glance'
-import { workedOn } from '../../src/views/workspaces/glanceWords'
+import { talkLine, workedOn } from '../../src/views/workspaces/glanceWords'
 import type { ChangeEntry } from '../../src/model/changeLog'
 
 const e = (kinds: ChangeEntry['kinds'], ids: string[], at = 1, by = 'u1'): ChangeEntry => ({ by, at, kinds, ids, actor: 'person' })
@@ -37,5 +37,19 @@ describe('sinceLines', () => {
   it('keeps people apart, newest first', () => {
     const lines = sinceLines([e(['tasks'], ['t1'], 1, 'a'), e(['tasks'], ['t2'], 5, 'b')])
     expect(lines.map((l) => l.by)).toEqual(['b', 'a'])
+  })
+  it('says a folder as a folder (D3)', () => {
+    expect(workedOn(sinceLines([e(['folders'], ['f1', 'f2'])])[0].kinds)).toBe('2 folders')
+  })
+})
+
+describe('talkLine', () => {
+  const w = (by: string) => ({ by, name: `${by} Kaya` })
+  it('names who wrote last, where, and whether it mentions you', () => {
+    expect(talkLine({ threads: 1, mentions: 0, at: 1, writers: [w('Ayla')], others: 0 })).toBe('Ayla wrote in a conversation')
+    expect(talkLine({ threads: 1, mentions: 1, at: 1, writers: [w('Ayla')], others: 0 })).toBe('Ayla wrote in a conversation that mentions you')
+    expect(talkLine({ threads: 3, mentions: 1, at: 1, writers: [w('Ayla'), w('Jonas')], others: 0 })).toBe('Ayla and Jonas wrote in 3 conversations, 1 of them mentions you')
+    expect(talkLine({ threads: 2, mentions: 2, at: 1, writers: [w('Ayla')], others: 0 })).toBe('Ayla wrote in 2 conversations that mention you')
+    expect(talkLine({ threads: 5, mentions: 0, at: 1, writers: [w('A'), w('B'), w('C')], others: 2 })).toBe('A, B, C and 2 others wrote in 5 conversations')
   })
 })

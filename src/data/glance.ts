@@ -20,7 +20,7 @@ import type { SummaryDoc } from '../model/summary'
 import { makeGlance, type Glance, type MyTask } from '../model/glance'
 
 // ── The gallery's made-up values: made into glances with the server's own code ──────────────────────────────────
-export type DemoGlance = { visited?: number; tasksSeen?: number; summary?: SummaryDoc | null; since?: ChangeEntry[]; here?: string[]; names?: Record<string, string>; tasks?: MyTask[]; asking?: number }
+export type DemoGlance = { visited?: number; tasksSeen?: number; summary?: SummaryDoc | null; since?: ChangeEntry[]; here?: string[]; names?: Record<string, string>; tasks?: MyTask[]; asking?: number; threads?: NonNullable<Parameters<typeof makeGlance>[0]['threads']> }
 let demo: Record<string, DemoGlance> = {}
 export const setDemoGlance = (by: Record<string, DemoGlance>) => void (demo = by)
 export const demoGlance = (wid: string, d: DemoGlance | undefined = demo[wid]): Glance =>
@@ -30,6 +30,7 @@ export const demoGlance = (wid: string, d: DemoGlance | undefined = demo[wid]): 
     now: Date.now(),
     reads: { visited: d?.visited, tasks: d?.tasksSeen },
     changes: [...(d?.since ?? [])].sort((a, b) => b.at - a.at),
+    threads: d?.threads ?? [],
     names: d?.names ?? {},
     tasks: (d?.tasks ?? []).map((t) => ({ ...t, assignee: 'demo', col: 'todo' })),
     decks: [],

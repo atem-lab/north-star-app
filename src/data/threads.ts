@@ -232,6 +232,3 @@ export function markSeen(wid: string, tid: string, at: number) {
   return putDoc(readsRef(wid, user.uid), { seen: { [tid]: at }, updatedAt: Date.now() }, { merge: true })
 }
 
-// New to you: someone else wrote in it since you last read it.
-export const isNew = (t: Pick<Thread, 'lastAt' | 'lastUid' | 'uid'>, seen: Record<string, number> | undefined, tid: string, uid: string | null) =>
-  !!uid && (t.lastUid ?? t.uid) !== uid && (seen?.[tid] ?? 0) < t.lastAt

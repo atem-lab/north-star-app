@@ -715,7 +715,7 @@ service cloud.firestore {
             && d.kinds is list && d.kinds.size() > 0 && d.kinds.size() <= 20
             && d.kinds.hasOnly(['canvases', 'pieceSpots', 'pieces', 'customers', 'problems', 'competitors', 'ideas', 'features',
               'packages', 'labels', 'cells', 'evidence', 'competitorFeatures', 'comparisons', 'edges', 'tasks', 'places',
-              'documents', 'workspace'])
+              'documents', 'folders', 'workspace'])
             && d.ids is string && d.ids.size() <= 6600
             && (d.ids == '' || d.ids.matches('[A-Za-z0-9_:.-]{1,64}(,[A-Za-z0-9_:.-]{1,64}){0,99}'))
             && (!('op' in d) || (d.op is string && d.op.matches('[a-z_,]{0,200}')))

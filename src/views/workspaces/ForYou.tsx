@@ -19,7 +19,7 @@ import { ButtonGroup } from '../../ui/primitives/ButtonGroup'
 import { openSettingsAt } from '../../ui/patterns/SettingsButton'
 import { workspacePath } from '../../app/paths'
 import { byDue, type Glance } from '../../model/glance'
-import { agoText, DUE_GROUPS, dueGroup, first, hueStyle, workedOn } from './glanceWords'
+import { agoText, DUE_GROUPS, dueGroup, first, hueStyle, talkWords, workedOn } from './glanceWords'
 import styles from './Workspaces.module.css'
 
 // Shown before `all N`.
@@ -159,25 +159,32 @@ export function WaitingPanel({ user, workspaces, glances, invites, requests, hue
   )
 }
 
-// While you were away: a row for each person in each workspace, newest first.
+// While you were away: a row for each person in each workspace, and one for what was written in its Talk, newest first.
+type Row = { key: string; w: WithId<Workspace>; at: number; by: string; name?: string; what: ReactNode }
+
 export function AwayPanel({ workspaces, glances, hues }: { workspaces: readonly WithId<Workspace>[]; glances: Record<string, Glance>; hues: Map<string, string> }) {
   const [all, setAll] = useState(false)
   const accent = useThemeAccent()
-  const feed = workspaces
-    .flatMap((w) => (glances[w.id]?.moved ?? []).map((l) => ({ ...l, w })))
+  // Who worked on what, a row a person; what was written in Talk, a row a workspace (by who wrote last in it).
+  const feed: Row[] = workspaces
+    .flatMap((w): Row[] => {
+      const g = glances[w.id]
+      const rows: Row[] = (g?.moved ?? []).map((l) => ({ key: `${w.id}/${l.by}`, w, at: l.at, by: l.by, name: l.name, what: <><b>{first(l.name)}</b> worked on {workedOn(l.kinds)}</> }))
+      const t = g?.talk
+      if (t) rows.push({ key: `${w.id}/talk`, w, at: t.at, by: t.writers[0]?.by ?? '', name: t.writers[0]?.name, what: <><b>{talkWords(t)[0]}</b> {talkWords(t)[1]}</> })
+      return rows
+    })
     .sort((a, b) => b.at - a.at)
   if (feed.length === 0) return null
   return (
     <Panel title="While you were away">
       <ul className={styles.rows}>
         {(all ? feed : feed.slice(0, SHOWN)).map((x) => (
-          <li key={`${x.w.id}/${x.by}`} style={hueStyle(hues.get(x.w.id))}>
+          <li key={x.key} style={hueStyle(hues.get(x.w.id))}>
             <Link to={workspacePath(x.w.id)} className={styles.feedRow}>
               <Avatar name={x.name ?? '?'} color={accent(presenceColor(x.by))} size="sm" />
               <span className={styles.feedWords}>
-                <span>
-                  <b>{first(x.name)}</b> worked on {workedOn(x.kinds)}
-                </span>
+                <span>{x.what}</span>
                 <span className={styles.rowWhere}>
                   <i className={styles.swatch} aria-hidden />
                   {x.w.name} · {agoText(x.at)}

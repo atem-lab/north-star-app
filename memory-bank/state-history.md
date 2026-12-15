@@ -1827,3 +1827,12 @@ with the functions and the task queue (scratchpad g1.cjs). Not deployed.
   the content directions were tried in the worktree `~/Documents/ns-settings` (demo only, not merged) and
   `.demo/settings/`. Checked: tsc, tokens, kit, repeats, gallery, lessons, unit 1208, headless every page owner and
   viewer, dark and light, 1440 and 420.
+
+## Done (2026-12-15): the refactor's D3, Talk and folders in what moved (D-492)
+- Folders added to the change log's kinds (model/changeLog.ts and firestore.rules); messages through the glance:
+  `talk` made from `threads` written in since the oldest visit, Talk's one rule in model/talk.ts, `glanceOnThread`; the
+  tile's line and mark, a row in `While you were away`; lesson `workspaces` v4, a what's-new line.
+- Verified: unit 1398 (with the new tests), test:rules 814/0, tsc (app, functions), check:kit, tokens, gallery, lessons,
+  repeats, build + check:bundle (a workspace 920.4 of 920.5), situations:inventory; gallery shots headless.
+- Needs: the functions deployed (`glanceOnThread` new, `refreshGlance` changed), then the rules (folders in the log).
+

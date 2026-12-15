@@ -12,7 +12,7 @@ export { CHANGE_IDS_MAX }
 // What a change touched may be any of these (firestore.rules lists the same).
 export const CHANGE_KINDS = [
   'canvases', 'pieceSpots', 'pieces', 'customers', 'problems', 'competitors', 'ideas', 'features', 'packages', 'labels', 'cells',
-  'evidence', 'competitorFeatures', 'comparisons', 'edges', 'tasks', 'places', 'documents', 'workspace',
+  'evidence', 'competitorFeatures', 'comparisons', 'edges', 'tasks', 'places', 'documents', 'folders', 'workspace',
 ] as const
 export type ChangeKind = (typeof CHANGE_KINDS)[number]
 

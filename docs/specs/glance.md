@@ -41,6 +41,7 @@ users/{uid}/glance/{wid}
   wid, at                      when it was made
   visited?, tasksSeen?         your visit and your tasks' look (threadReads)
   moved: [{ by, name, at, kinds: { cards, tasks, … } }]   others since your visit, newest first, ≤ 10 people; cut?
+  talk: { threads, mentions, at, writers: [{ by, name }], others } | null   Talk since your visit (D-492)
   tasks: [{ id, title, due?, pieceId, givenAt?, givenBy? }] yours, unfinished, ≤ 50; more?
   asking: n                    owners only
   picture: { n, at, pieces, cards }   summary/main as it is (≤ ~5.4 KB)
@@ -71,6 +72,7 @@ About 6–15 KB a document at most; the page's one listener reads N of them on o
 | a deck's columns (`pieces/{id}`, kind kanban, `kanban.cols`) | the workspace (coalesced) |
 | `joinRequests/{id}` created or deleted | its workspace's owners |
 | `summary/main` written | the workspace (coalesced) |
+| `threads/{id}`: a message written or taken back (`lastAt`, `lastUid`), resolved, a mention, deleted | the workspace (coalesced; D-492) |
 | `threadReads/{uid}` (visited, tasks) | that person, at once |
 | the workspace: members or roles changed | made for who came in, **deleted for who left** |
 | the workspace deleted | every member's glance of it deleted |
@@ -130,6 +132,19 @@ comes later, the same refresh can append to `users/{uid}/feed/` then; the glance
 On the emulators with the functions: a burst of eleven writes was three refreshes (the window's, the owners' for a
 request, one more); leaving took the glance away, deleting the workspace too. A glance the page can't get asked for
 says so on its tile (`What moved here couldn't be fetched`) and is asked for again on the next opening.
+
+## 6a. Talk in the glance (REFACTOR-PLAN D3, D-492)
+
+Messages aren't in the change log: they aren't undone (D-197), so they never pass through `tracked()`, which is what
+writes the log. Rather than log them, the refresh reads the conversations written in since the oldest visit among the
+members (`threads` by `lastAt`, newest first, ≤ 300) and makes each person's `talk` with Talk's own rule
+(model/talk.ts' `freshTalk`, the HUD's Talk button's too): open conversations someone else wrote in last, since your
+visit and since you last read them; how many mention you (a mention stays on its conversation once made); who wrote
+last in each, newest first, three named. The tile says it as its line when nothing else moved (`Lale wrote in a
+conversation that mentions you.`) and as a mark (`2 new in Talk`, `mentioned you in Talk`); `While you were away` has a
+row for it per workspace (`Ayla and Jonas wrote in 2 conversations, 1 of them mentions you`). Folders were missing
+from the change log's kinds (in the code and the rules): added with it, so a folder made, renamed, moved or deleted
+reads as `2 folders`.
 
 ## 7. Open
 

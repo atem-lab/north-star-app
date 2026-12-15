@@ -23,6 +23,11 @@ export default example({
     'yours late': { size: [420, 300], render: tile(2) },
     'you can read it, someone in it': { size: [420, 300], render: tile(3) },
     'nothing new, nothing pictured': { size: [420, 300], render: tile(4) },
+    'only talk moved': {
+      size: [420, 300],
+      note: 'nothing changed on its canvases, but someone wrote in Talk since your visit (REFACTOR-PLAN D3): who wrote, where, whether it mentions you',
+      render: () => <WorkspaceTile w={FEW[4]} uid="demo" glance={demoGlance(FEW[4].id, { ...GLANCE[FEW[4].id], visited: Date.now() - 2 * 3_600_000, threads: [{ id: 'c9', uid: 'u0', lastUid: 'u0', lastName: 'Lale Şen', lastAt: Date.now() - 1_200_000, mentions: ['demo'] }] })} hue={hues.get(FEW[4].id)} onOpen={none} onMenu={none} />, // tokens-ok: made-up times in ms
+    },
     'its glance not made yet': { size: [420, 300], note: 'the server hasn’t made this workspace’s glance yet (docs/specs/glance.md): its line soft until it comes', render: () => <WorkspaceTile w={FEW[1]} uid="demo" glance={undefined} hue={hues.get(FEW[1].id)} onOpen={none} onMenu={none} /> },
     'its glance couldn’t be fetched': { size: [420, 300], note: 'asking the server for it failed: said, and asked again on the next opening', render: () => <WorkspaceTile w={FEW[1]} uid="demo" glance={undefined} unfetched hue={hues.get(FEW[1].id)} onOpen={none} onMenu={none} /> },
   },

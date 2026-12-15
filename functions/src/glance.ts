@@ -3,7 +3,7 @@
 // person reads and no browser writes. Made by model/glance.ts' `makeGlance`, the same code the page's gallery runs.
 //
 // A refresh reads the workspace once for every member it makes a glance for: their read marks, the change log since
-// the oldest of their visits, the tasks given to them and the decks those are on, the names of who moved, who asks to
+// the oldest of their visits, the conversations written in since then, the tasks given to them and the decks those are on, the names of who moved, who asks to
 // join, the picture; then writes each glance that changed. Writes in a workspace come in bursts (several people
 // typing), so a refresh is asked for through the task queue at most once per window (`enqueueRefresh`).
 import { createHash } from 'node:crypto'
@@ -16,12 +16,15 @@ import type { SummaryDoc } from '../../src/model/summary'
 export const GLANCE_WINDOW_S = 20
 // The change log read for a workspace's glances at most (newest first, since the oldest visit among them).
 const GLANCE_CHANGES_READ = 500
+// The conversations read for them at most (newest written first, since the oldest visit among them).
+const GLANCE_THREADS_READ = 300
 // A Firestore `in` holds at most 30 values.
 const IN_MAX = 30
 
 export const glanceRef = (db: Firestore, uid: string, wid: string) => db.doc(`users/${uid}/glance/${wid}`)
 
 type Ws = { memberIds?: string[]; roles?: Record<string, string> }
+type Thread = { id: string; lastAt: number; uid: string; lastUid?: string; lastName?: string; resolved?: boolean; mentions?: string[] }
 
 // The refresh's task id for a workspace in a window: the same for every write in that window, so the queue takes the
 // first and refuses the rest. Hashed, as Cloud Tasks asks (ids with sequential prefixes slow the queue).
@@ -54,16 +57,26 @@ export async function refreshGlances(db: Firestore, wid: string, o: { only?: rea
     root.collection('summary').doc('main').get(),
     uids.some((u) => ws.roles?.[u] === 'owner') ? db.collection('joinRequests').where('workspaceId', '==', wid).count().get() : null,
   ])
-  const readOf = new Map(reads.map((r) => [r.id, r.data() as { visited?: number; tasks?: number } | undefined]))
+  const readOf = new Map(reads.map((r) => [r.id, r.data() as { visited?: number; tasks?: number; seen?: Record<string, number> } | undefined]))
 
   // The change log since the oldest visit among them, newest first, bounded.
   const visits = uids.map((u) => readOf.get(u)?.visited).filter((v): v is number => typeof v === 'number')
   let changes: ChangeEntry[] = []
   let full = false
+  let threads: Thread[] = []
   if (visits.length) {
-    const got = await root.collection('changes').where('at', '>', Math.min(...visits)).orderBy('at', 'desc').limit(GLANCE_CHANGES_READ).get()
+    const oldest = Math.min(...visits)
+    const [got, talk] = await Promise.all([
+      root.collection('changes').where('at', '>', oldest).orderBy('at', 'desc').limit(GLANCE_CHANGES_READ).get(),
+      root.collection('threads').where('lastAt', '>', oldest).orderBy('lastAt', 'desc').limit(GLANCE_THREADS_READ).get(),
+    ])
     changes = got.docs.map((d) => fromChangeDoc(d.id, d.data())).filter((e): e is ChangeEntry => !!e)
     full = got.size >= GLANCE_CHANGES_READ
+    threads = talk.docs.flatMap((d) => {
+      const t = d.data()
+      if (typeof t.lastAt !== 'number' || typeof t.uid !== 'string') return []
+      return [{ id: d.id, lastAt: t.lastAt, uid: t.uid, ...(typeof t.lastUid === 'string' && { lastUid: t.lastUid }), ...(typeof t.lastName === 'string' && { lastName: t.lastName }), ...(t.resolved === true && { resolved: true }), ...(Array.isArray(t.mentions) && { mentions: t.mentions.filter((m: unknown): m is string => typeof m === 'string') }) }]
+    })
   }
 
   // The tasks given to any of them, and the decks those are on (their finished columns).
@@ -89,6 +102,7 @@ export async function refreshGlances(db: Firestore, wid: string, o: { only?: rea
       reads: readOf.get(uid),
       changes,
       full,
+      threads,
       names,
       tasks: tasks.map((t) => ({ id: t.id, title: t.title ?? '', pieceId: t.pieceId ?? '', col: t.col ?? '', assignee: t.assignee, due: t.due, givenAt: t.givenAt, givenBy: t.givenBy })),
       decks,

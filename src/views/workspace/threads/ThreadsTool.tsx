@@ -3,7 +3,8 @@
 // a magenta dot while anything else is new.
 import type { WithId } from '../../../data/hooks'
 import type { Thread } from '../../../data/model'
-import { isNew, useReads } from '../../../data/threads'
+import { useReads } from '../../../data/threads'
+import { freshTalk } from '../../../model/talk'
 import { myUid } from './Threads'
 import { openPlace, usePlace } from '../places/placeStore'
 import { Button } from '../../../ui/primitives/Button'
@@ -14,8 +15,7 @@ export function ThreadsTool({ wid, threads }: { wid: string; threads: WithId<Thr
   const open = usePlace((s) => s.open === 'talk')
   const me = myUid()
   const seen = useReads(wid, me || null).data?.seen
-  const fresh = threads.filter((t) => !t.resolved && isNew(t, seen, t.id, me))
-  const mentions = fresh.filter((t) => t.mentions?.includes(me)).length
+  const { fresh, mentions } = freshTalk(threads, seen, me)
   return (
     <Button icon size="md"
       pressed={open}

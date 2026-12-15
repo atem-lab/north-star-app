@@ -35,6 +35,22 @@ describe('makeGlance', () => {
     const g = makeGlance({ ...base, tasks })
     expect([g.tasks.length, g.more]).toEqual([GLANCE_TASKS_MAX, true])
   })
+  it('says who wrote in Talk since your visit, only what you haven’t read, open, by others (D3)', () => {
+    const th = (id: string, by: string, lastAt: number, more: Record<string, unknown> = {}) => ({ id, uid: 'x', lastUid: by, lastName: `${by} Name`, lastAt, ...more })
+    const threads = [
+      th('a', 'u1', 30, { mentions: ['me'] }),
+      th('b', 'u2', 25),
+      th('c', 'u1', 20),
+      th('d', 'me', 40),
+      th('e', 'u3', 35, { resolved: true }),
+      th('f', 'u4', 22),
+      th('g', 'u5', 5),
+    ]
+    const g = makeGlance({ ...base, reads: { visited: 10, seen: { f: 22 } }, threads })
+    expect(g.talk).toEqual({ threads: 3, mentions: 1, at: 30, writers: [{ by: 'u1', name: 'u1 Name' }, { by: 'u2', name: 'u2 Name' }], others: 0 })
+    expect(makeGlance({ ...base, threads }).talk).toBeNull()
+    expect(makeGlance({ ...base, reads: { visited: 50 }, threads }).talk).toBeNull()
+  })
   it('tells only owners who asks to join', () => {
     expect(makeGlance(base).asking).toBe(0)
     expect(makeGlance({ ...base, owner: true }).asking).toBe(3)
