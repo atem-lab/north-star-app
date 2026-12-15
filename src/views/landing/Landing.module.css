@@ -70,16 +70,19 @@
   display: block;
 }
 
+/* The name (D-340, D-477; the kit's since D-489): @atem-lab/kit's name.css, North Star alone in the page's ink with the
+   colour cursor still on its baseline. Its letters as big as they were (--text-display): the kit sets the label at
+   1.04561 of its size m. */
 .title {
   margin: 0;
-  /* Mono (D-340, kept by D-477): the name drawn like the rest of the system's marks, as big as the page allows. */
+  --name-size: calc(var(--text-display) / 1.04561); /* tokens-ok: the kit's label is 1.04561 m (name.css), so the letters stay --text-display */
+  --atem-white: var(--fg-strong);
+}
+
+/* The label in the app's own JetBrains Mono (the kit's file is the same face named 'JetBrains Mono'), fetched once.
+   Doubled to win over name.css's rule for North Star's label. */
+.title.title[data-of] :global(.of) {
   font-family: var(--font-mono);
-  font-size: var(--text-display);
-  font-weight: var(--weight-regular);
-  line-height: var(--lh-none);
-  letter-spacing: var(--track-display);
-  white-space: nowrap;
-  color: var(--fg-strong);
 }
 
 .product {

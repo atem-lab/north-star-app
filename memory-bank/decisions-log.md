@@ -8595,8 +8595,8 @@ for you` and `While you were away` (ForYou.tsx, Workspaces.module.css, docs/spec
   the landing's big `North Star` from the kit too (asked, not decided: it stays a heading for now).
 - **Where:** src/ui/patterns/Hud.tsx, Hud.module.css, package.json, scripts/bundle-baseline.json,
   docs/specs/workspaces-page.md; the kit's src/name.css, name.js, mark.js.
-- **Not yet:** the landing's `North Star` heading and the breadcrumb's `# north-star` are still written by hand; the
-  kit's North Star label turns to capitals inside an uppercase parent (atem-lab.com sets it back itself); typeName
+- **Not yet:** the breadcrumb's `# north-star` is still written by hand (the landing's heading is the kit's since
+  D-489); the kit's North Star label turns to capitals inside an uppercase parent (atem-lab.com sets it back itself); typeName
   shows the product at once under the system's reduced motion.
 
 ### D-487 · 2026-12-15 · Accepted (the user, on REFACTOR-PLAN D2's recommendation: "D2 ve D13 önerilerin tamam")
@@ -8641,3 +8641,18 @@ doc's `invitedEmails` list. Closing only the first (the plan's recommendation) h
   still holding one.
 - **Deploy:** rules and functions together (an old open tab still writes `invitedEmails` until it reloads and is
   refused; after both are live, the addresses already written go within a day).
+
+### D-489 · 2026-12-15 · Accepted (the user: "landing'deki North Star başlığını da kitten al"; then, asked, the colour cursor still and the first load's budget raised)
+- **Decision:** the landing's big `North Star` (D-340, D-477) is the kit's name too, as the workspaces page's mark
+  (D-486): `@atem-lab/kit/name.css`, North Star alone (`data-bare`), in the page's ink (`data-plain`), with the
+  favicon's colour cursor standing still on its baseline (`data-cursor="colour"`); its letters as big as they were
+  (`--name-size` is `--text-display` over the kit's 1.04561, so the label stays `--text-display`), in the app's
+  JetBrains Mono, still built cell by cell by `Appear`; the first letter still lined up with the line under it, measured
+  on the kit's label (`.of`). The cursor is as big as the name asks: about 62 × 123 px on a wide screen, 24 × 48 on a
+  phone. name.css comes with the first load: its budget 201 → 202 KB (200.2 → 201.5 KB, measured on HEAD alone and
+  with this change).
+- **Why:** the name is written in one place for every page and site; the landing was the last big one by hand.
+- **Alternatives:** the kit's cyan cursor blinking; no cursor (would need the kit to offer one, v0.18.6); name.css
+  fetched after the first paint (the budget kept, the name settling a moment late).
+- **Where:** src/views/landing/Landing.tsx, Landing.module.css, scripts/bundle-baseline.json.
+- **Not yet:** the breadcrumb's `# north-star` is still its own (a breadcrumb, not the name).

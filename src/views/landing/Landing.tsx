@@ -15,6 +15,7 @@ import { WayLogo } from './WayLogo'
 import { Button } from '../../ui/primitives/Button'
 import { Appear } from '../../ui/primitives/Appear'
 import { LegalLinks, PRODUCT_PAGE } from '../../ui/patterns/LegalLinks'
+import '@atem-lab/kit/name.css'
 import styles from './Landing.module.css'
 
 const SAY = 'One workspace for your idea: its canvas, tasks and conversations, and an AI agent that knows all of it.'
@@ -51,9 +52,10 @@ export function Landing({ error }: { error?: string | null }) {
         <span className={styles.by}>
           by <AtemMark className={styles.atem} />
         </span>
-        {/* Builds cell by cell every time the landing opens: on reload, and after signing out. */}
-        <Appear as="h1" elRef={name} className={styles.title} duration={400}>
-          North Star
+        {/* Builds cell by cell every time the landing opens: on reload, and after signing out. The kit's name
+            (@atem-lab/kit/name.css, D-489): North Star alone, in the page's ink, the favicon's colour cursor still. */}
+        <Appear as="h1" elRef={name} className={`name ${styles.title}`} data-of="ns" data-bare="" data-plain="" data-cursor="colour" duration={400}>
+          <span className="of">North Star</span>
         </Appear>
         <p ref={say} className={styles.say}>
           {SAY}
@@ -130,7 +132,9 @@ function useInkAligned(name: React.RefObject<HTMLElement | null>, line: React.Re
       ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
       return -ctx.measureText((el.textContent ?? '').trim().slice(0, 1)).actualBoundingBoxLeft
     }
-    const align = () => void (a.style.marginLeft = `${inset(b) - inset(a)}px`)
+    // The name's letters are in the kit's label (`.of`, D-489), in its own size: that is the face to measure.
+    const letters = a.querySelector<HTMLElement>(':scope > .of') ?? a
+    const align = () => void (a.style.marginLeft = `${inset(b) - inset(letters)}px`)
     let gone = false
     void document.fonts.ready.then(() => !gone && align())
     const sizes = new ResizeObserver(align)
