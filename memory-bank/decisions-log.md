@@ -8598,3 +8598,23 @@ for you` and `While you were away` (ForYou.tsx, Workspaces.module.css, docs/spec
 - **Not yet:** the landing's `North Star` heading and the breadcrumb's `# north-star` are still written by hand; the
   kit's North Star label turns to capitals inside an uppercase parent (atem-lab.com sets it back itself); typeName
   shows the product at once under the system's reduced motion.
+
+### D-487 · 2026-12-15 · Accepted (the user, on REFACTOR-PLAN D2's recommendation: "D2 ve D13 önerilerin tamam")
+**Deleting a workspace is the server's: an owner asks, `deleteWorkspace` takes all of it.** Before, the owner's
+browser read and deleted what it could see in many batches with no rollback (members' private documents and chats it
+couldn't read were left to the `cleanUpWorkspaceAi` trigger), import's rollback did the same, and `deleteAccount` a
+third way with `recursiveDelete`; a failure half way left a workspace listed but half emptied.
+- **How:** the callable `deleteWorkspace({ wid })` (functions/src/index.ts) checks the caller is an owner, deletes the
+  workspace and its invite code in one transaction (it leaves every list at once), then `recursiveDelete` of everything
+  under it and the `joinRequests`, `invites` and `inviteCodes` naming it. Gone already: nothing to do. The browser's
+  `deleteWorkspace(wid)` only calls it (data/workspaces.ts; the workspaces page's menu and import's rollback); the
+  client cascade, its batch sizes and its read of everyone's read marks are deleted.
+- **The trigger stays** (`cleanUpWorkspaceAi`), now `recursiveDelete` of the whole workspace and the same requests,
+  invites and codes, so one deleted another way or stopped half way is cleared too; the key, the files and the agent's
+  chats as before.
+- **Not changed:** the rules still let an owner delete the workspace doc (an open tab on the old build keeps working
+  until it reloads); `deleteAccount` keeps its own path for a workspace that's only theirs.
+- **Checked:** on the emulators with the functions (a seeded workspace with a member's private document and body, a
+  thread's messages, a request, an invite): an editor refused, a bad id refused, the owner's delete leaves nothing
+  under it and nothing naming it, a second call fine, the trigger finishes clean.
+- **Deploy:** the functions before the app's push (the new app calls `deleteWorkspace`, which isn't live until then).

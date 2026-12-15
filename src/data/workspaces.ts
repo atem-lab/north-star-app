@@ -3,15 +3,12 @@ import { noted } from '../state/loads'
 import { dropDoc, newBatch, patchDoc, putDoc } from './writes'
 import { fetchDoc, fetchDocs } from './reads'
 import { useMemo } from 'react'
-import { firebase, isDemo } from './firebase'
+import { callFunction, firebase, isDemo } from './firebase'
 import { db } from './store'
 import { useDoc, usePaged, useQuery, type WithId } from './hooks'
 import type { AuthUser } from './auth'
-import { deleteThread } from './threads'
 import type { Invite, InviteCode, JoinRequest, Member, Role, Workspace } from './model'
 import { AUTHOR_NAME_MAX, DESCRIPTION_MAX, MEMBERS_LISTED, WORKSPACE_NAME_KEPT_MAX, WORKSPACE_NAME_MAX, EMAIL_MAX, PHOTO_MAX } from '../model/limits'
-import { WS_COLLECTIONS } from '../model/fromDocs'
-import { inBatches } from './batches'
 import { authorName } from '../model/words'
 import { OFFLINE } from '../state/reload'
 export { DESCRIPTION_MAX }
@@ -314,58 +311,12 @@ export function describeWorkspace(wid: string, description: string) {
   return patchDoc(doc(db(), 'workspaces', wid), { description: description.trim().slice(0, DESCRIPTION_MAX) })
 }
 
-// Every subcollection under workspaces/{wid}; Firestore doesn't cascade deletes.
-// The content's (model/fromDocs.ts, the listeners' list, so a new one is never left behind), threads apart: each goes
-// with its messages below.
-const WORKSPACE_COLLECTIONS = WS_COLLECTIONS.filter((c) => c !== 'threads')
-// A body's delete rule reads its summary (twice), and a batch's rules may read at most 20 documents, more and the
-// whole batch is refused: so documents and chats go a few to a batch.
-const BODIES_PER_BATCH = 6
-
-// Owners only. Children go first: their rules check membership on the workspace doc.
-export async function deleteWorkspace(wid: string, inviteCode: string, uid: string) {
-  const reports = await Promise.all([
-    // Documents (D-232) the same way: shared and yours; a body before its summary.
-    fetchDocs(query(collection(db(), 'workspaces', wid, 'documents'), where('shared', '==', true))),
-    fetchDocs(query(collection(db(), 'workspaces', wid, 'documents'), where('uid', '==', uid))),
-    // The agent's saved chats (S16) the same way: shared and yours, a body before its summary. Others' private chats
-    // are left for the cleanup, like private documents.
-    fetchDocs(query(collection(db(), 'workspaces', wid, 'agentChats'), where('shared', '==', true))),
-    fetchDocs(query(collection(db(), 'workspaces', wid, 'agentChats'), where('uid', '==', uid))),
-  ])
-  const snaps = await Promise.all([
-    ...WORKSPACE_COLLECTIONS.map((c) => fetchDocs(collection(db(), 'workspaces', wid, c))),
-    fetchDocs(query(collection(db(), 'joinRequests'), where('workspaceId', '==', wid))),
-    // Its invites (D-323); their rules read the workspace, so they go before it.
-    invitesOf(wid),
-    // The change log (S16): owners may clear it. The page's picture (D-338) too.
-    fetchDocs(collection(db(), 'workspaces', wid, 'changes')),
-    fetchDocs(collection(db(), 'workspaces', wid, 'summary')),
-    fetchDocs(collection(db(), 'workspaces', wid, 'members')),
-  ])
-  // Once each: your own shared documents and chats come back from both queries. A body goes before its summary, which
-  // its rule reads.
-  const reportRefs = [...new Map(reports.flatMap((r) => r.docs.map((d) => [d.ref.path, d.ref] as const))).values()]
-  // A .md's shared text (D-374) is in RTDB: a function clears it with its summary, and the workspace's with it (D-426).
-  for (const batch of inBatches(reportRefs, (b, ref) => b.delete(doc(ref, 'content', 'body')).delete(ref), BODIES_PER_BATCH)) await batch.commit()
-  // Comment threads (D-159): each with all its messages (threads.ts: an owner may take others' messages only once
-  // their thread is gone, D-166); then everyone's read marks.
-  const threads = await fetchDocs(collection(db(), 'workspaces', wid, 'threads'))
-  for (const t of threads.docs) await deleteThread(wid, t.id)
-  // Read marks can't be listed (each person reads only their own), so they go by id: everyone in the workspace and in
-  // its people list (the last of `snaps`). Deleting one that isn't there is fine.
-  const ws = await fetchDoc(doc(db(), 'workspaces', wid))
-  const readers = new Set([uid, ...((ws.data() as Workspace | undefined)?.memberIds ?? []), ...snaps[snaps.length - 1].docs.map((d) => d.id)])
-  const reads = [...readers].map((u) => doc(db(), 'workspaces', wid, 'threadReads', u))
-  const refs = [...reads, ...snaps.flatMap((s) => s.docs.map((d) => d.ref))]
-  for (const batch of inBatches(refs, (b, ref) => b.delete(ref))) await batch.commit()
-  const batch = newBatch()
-  batch.delete(doc(db(), 'inviteCodes', inviteCode))
-  batch.delete(doc(db(), 'workspaces', wid))
-  await batch.commit()
+// Owners only, by the server (`deleteWorkspace`, REFACTOR-PLAN D2): it leaves every list at once, then everything in
+// it goes, members' private documents and chats too. A big one takes a while; it waits the server's whole time.
+const DELETE_MS = 540_000
+export async function deleteWorkspace(wid: string) {
+  await callFunction('deleteWorkspace', { wid }, "The workspace couldn't be deleted. Try again.", { timeout: DELETE_MS })
 }
-
-// Anyone but the last owner may leave (D-098); your entry in the people list goes first, while you're still a member.
 export async function leaveWorkspace(wid: string, uid: string) {
   await dropDoc(memberRef(wid, uid)).catch(noted('taking your name out of the people list'))
   await patchDoc(doc(db(), 'workspaces', wid), {

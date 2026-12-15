@@ -5,7 +5,6 @@
 // new workspace; if a write fails, the half-made workspace is deleted.
 import { collection, doc, type DocumentReference } from 'firebase/firestore'
 import { noted } from '../state/loads'
-import { fetchDoc } from './reads'
 import { sendFile } from './writes'
 import {
   cleanCanvas,
@@ -32,7 +31,6 @@ import { MAIN } from './canvases'
 import { SUB, subKey } from './matrix'
 import { db } from './store'
 import { filesAvailable } from './documents'
-import type { Workspace } from './model'
 import { createWorkspace, deleteWorkspace } from './workspaces'
 import { docBytes, wholeBatches } from './batches'
 import { spotId } from '../model/canvases'
@@ -293,10 +291,8 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
     await commit(writes)
     for (let i = 0; i < docWrites.length; i += DOCUMENTS_PER_BATCH) await commit(docWrites.slice(i, i + DOCUMENTS_PER_BATCH).flat())
   } catch (err) {
-    // Half a workspace is worse than none: take it away again.
-    const ws = await fetchDoc(doc(db(), 'workspaces', wid)).catch(() => null)
-    const code = (ws?.data() as Workspace | undefined)?.inviteCode
-    if (code) await deleteWorkspace(wid, code, uid).catch(noted('clearing away a workspace whose import failed'))
+    // Half a workspace is worse than none: the server takes it away again, its files too.
+    await deleteWorkspace(wid).catch(noted('clearing away a workspace whose import failed'))
     throw err
   }
   return { workspaceId: wid, written: writes.length + docWrites.length, skipped }

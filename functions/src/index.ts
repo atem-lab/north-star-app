@@ -296,24 +296,50 @@ export const ai = onRequest({ secrets: [AI_KEY_SECRET], cors: ORIGINS, timeoutSe
   }
 })
 
-// ---- A deleted workspace takes its key, AI records, reports, documents, agent chats and invites with it ----
+// ---- Deleting a workspace (REFACTOR-PLAN D2): an owner asks, the server takes all of it ----
+// The workspace and its invite code go first, in one transaction, so it leaves everyone's list at once and a failure
+// after never leaves it listed half emptied; then everything under it (members' private documents and chats too, which
+// no browser could read), the requests, invites and codes naming it. The trigger below runs as well: the key, the
+// files, the agent's chats, and anything still left under it. Import's rollback asks the same.
+async function dropWorkspaceRefs(wid: string) {
+  for (const c of ['joinRequests', 'invites', 'inviteCodes']) {
+    const w = db().bulkWriter()
+    for (const d of (await db().collection(c).where('workspaceId', '==', wid).get()).docs) void w.delete(d.ref)
+    await w.close()
+  }
+}
+
+export const deleteWorkspace = onCall({ cors: ORIGINS, timeoutSeconds: 540 }, async (req) => {
+  const uid = req.auth?.uid
+  if (!uid) throw new HttpsError('unauthenticated', 'Sign in again.')
+  const wid = (req.data as { wid?: unknown } | undefined)?.wid
+  if (typeof wid !== 'string' || !DOC_ID.test(wid)) throw new HttpsError('invalid-argument', 'Which workspace?')
+  const ref = db().doc(`workspaces/${wid}`)
+  const was = await db().runTransaction(async (tx) => {
+    const snap = await tx.get(ref)
+    if (!snap.exists) return false
+    const ws = snap.data() as Workspace & { inviteCode?: string }
+    if (!isOwner(ws, uid)) throw new HttpsError('permission-denied', 'Only its owners can delete a workspace.')
+    tx.delete(ref)
+    if (ws.inviteCode) tx.delete(db().doc(`inviteCodes/${ws.inviteCode}`))
+    return true
+  })
+  // Gone already (deleted twice, or by its trigger's run): nothing of it is anyone's to judge now; the trigger clears it.
+  if (!was) return { ok: true }
+  await db().recursiveDelete(ref)
+  await dropWorkspaceRefs(wid)
+  return { ok: true }
+})
+
+// ---- A deleted workspace takes its key, AI records, everything under it, its invites and files with it ----
 
 export const cleanUpWorkspaceAi = onDocumentDeleted({ document: 'workspaces/{wid}', region: FIRESTORE_REGION }, async (event) => {
   const wid = event.params.wid
   await secretRef(wid).delete()
-  await db().recursiveDelete(db().collection(`workspaces/${wid}/ai`))
-  await db().recursiveDelete(db().collection(`workspaces/${wid}/aiUsage`))
-  // Members' private research reports (D-090) with their bodies (D-098), which an owner's browser can't read to delete,
-  // and anything left of the people list.
-  await db().recursiveDelete(db().collection(`workspaces/${wid}/reports`))
-  await db().recursiveDelete(db().collection(`workspaces/${wid}/members`))
-  // Documents (D-232) with their content: members' private ones the owner's browser can't see (audit P2).
-  await db().recursiveDelete(db().collection(`workspaces/${wid}/documents`))
-  // The agent's saved chats with their bodies: members' private ones, the same (deleteWorkspace takes the rest).
-  await db().recursiveDelete(db().collection(`workspaces/${wid}/agentChats`))
-  // Invites (D-323) the client didn't get to.
-  const invites = await db().collection('invites').where('workspaceId', '==', wid).get()
-  await Promise.all(invites.docs.map((d) => d.ref.delete()))
+  // Everything under it (deleteWorkspace and deleteAccount take it too; this is for one that stopped half way, or a
+  // workspace deleted some other way): the AI records, members' private reports, documents and chats with their bodies.
+  await db().recursiveDelete(db().doc(`workspaces/${wid}`))
+  await dropWorkspaceRefs(wid)
   // Its chats on the server (D-434): whose they are, and what they kept.
   const threads = await db().collection('agentThreads').where('wid', '==', wid).get()
   for (const t of threads.docs) {

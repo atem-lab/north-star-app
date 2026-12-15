@@ -33,7 +33,7 @@ feature comes back as a piece, and check them with the user then.
 - Static React SPA on GitHub Pages, deployed by Actions, at https://north-star.atem-lab.com/ (D-430; the repo in the `atem-lab` org, whose site repo `atem-lab.github.io` holds atem-lab.com, D-428, D-429: the name `atem` typed with a block cursor, a row a product, North Star's product page told by scrolling, the legal pages, D-433); the backdrop from @atem-lab/kit in plain WebGL (D-440, replacing three.js via @react-three/fiber, D-001, D-003).
 - No app server: the browser talks to Firebase directly (Auth, Firestore, RTDB europe-west1); rules enforce security
   (D-002, D-014). The only server code: Cloud Functions (Blaze since 2026-11-23): the workspace key (D-079, D-427), atem-lab.com's waitlist (`joinWaitlist`, D-429; `tellWaitlist` emails the lab, D-431; confirmed by email, the contact form, deleting an account, the legal links: D-432; the page's language kept, answers and the confirmation in German for `/de/`: D-446), RTDB's copy of
-  who may do what (D-426), cleanups (a deleted workspace's data and files, documents' files no summary points to, D-425).
+  who may do what (D-426), deleting a workspace (`deleteWorkspace`, D-487), cleanups (a deleted workspace's data and files, documents' files no summary points to, D-425).
 - Plain paths (`/workspaces/<id>`, `?focus=<id>`, `beside=`), BrowserRouter, index.html copied to 404.html; signing out
   goes to `/`; a link opened signed out continues after sign-in (a reload keeps it; not the page someone signed out
   from); `/workspaces/<id>/<more>` is the workspace, another unknown path `/workspaces` keeping only `release` and
@@ -87,7 +87,7 @@ feature comes back as a piece, and check them with the user then.
 - Joining: a code only *asks* and an owner approves in Settings, or an owner invites an email (no mail sent); a new
   code revokes the old (D-062). An invitee reads only a small `invites/{wid}_{email}` doc (name, member count), never
   the workspace doc (D-323).
-- Owners delete a workspace (client-side cascade); anyone but the last owner may leave (D-023, D-098). People list
+- Owners delete a workspace by asking the server (`deleteWorkspace`, everything under it and naming it, D-487); anyone but the last owner may leave (D-023, D-098). People list
   `members/{uid}`, written by each member on open, paged 20 at a time (D-098).
 
 ## Data layer

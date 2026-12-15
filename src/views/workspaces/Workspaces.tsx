@@ -374,10 +374,10 @@ export function Workspaces({ user }: { user: AuthUser }) {
             const { w, kind } = ask
             setAsk(null)
             if (kind !== 'delete') return void leaveWorkspace(w.id, user.id).catch((e: Error) => setNote({ text: e.message, tone: 'warn' }))
-            // Deleting reads and removes everything in it: said at the foot while it goes (D-453).
+            // The server deletes everything in it (D2): said at the foot while it goes (D-453).
             const { start, end } = useWork.getState()
             const job = start(`Deleting ${w.name}`)
-            deleteWorkspace(w.id, w.inviteCode, user.id).then(
+            deleteWorkspace(w.id).then(
               () => end(job, 'well', `${w.name} is deleted`),
               (e: Error) => end(job, 'ill', `${w.name} wasn't deleted`, e.message),
             )
