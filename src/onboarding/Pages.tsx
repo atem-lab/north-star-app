@@ -119,7 +119,7 @@ export function Pages({ kind, pages, onEnd, name: called }: Props) {
       <div className={styles.stage}>
         {scene && (
           <div className={styles.demoKeep} data-away={!page.scene || undefined} aria-hidden={!page.scene || undefined}>
-            <Demo scene={page.scene ?? scene} width={tokenPx('--lesson-dock-w')} bare />
+            <Demo scene={page.scene ?? scene} width={tokenPx('--size-lg')} bare />
           </div>
         )}
         {/* Over the demo's place (kept, hidden), so the player keeps its height on this page too. */}

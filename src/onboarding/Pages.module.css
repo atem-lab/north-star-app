@@ -5,7 +5,7 @@
   top: var(--space-4);
   right: var(--space-4);
   z-index: var(--z-float);
-  width: var(--lesson-dock-w);
+  width: var(--size-lg); /* the lesson played at the top right */
   max-width: calc(100vw - 2 * var(--space-8));
   max-height: calc(100vh - 2 * var(--space-4));
 }

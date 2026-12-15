@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Popover } from '../ui/patterns/Popover'
 import { tokenPx } from '../styles/cssToken'
-import { LessonChip } from './LessonChip'
+import { LessonChip, thumbW } from './LessonChip'
 import { readBusy } from './busy'
 import { lessonFor, useHoverChip, type NoteInfo } from './teach'
 
@@ -27,7 +27,7 @@ export function Resting({ notes, onWatch }: { notes: NoteInfo[]; onWatch: (id: s
     let away: ReturnType<typeof setTimeout> | undefined
     // Just above its top-left, below the breadcrumb's row (Popover keeps it on screen).
     const place = (r: DOMRect): { x: number; y: number } => {
-      const h = (tokenPx('--lesson-thumb-w') * 10) / 16 + 2 * tokenPx('--space-1')
+      const h = (thumbW() * 10) / 16 + 2 * tokenPx('--space-1')
       return { x: r.left, y: Math.max(tokenPx('--hud-h'), r.top - h - tokenPx('--space-2')) }
     }
     const onOver = (e: PointerEvent) => {

@@ -32,13 +32,16 @@ type Props = {
 const HUES = ['cyan', 'magenta', 'yellow', 'blue', 'green'] as const
 const hueOf = (area: string) => HUES[[...area].reduce((k, c) => k + c.charCodeAt(0), 0) % HUES.length]
 
+// The demo's width: two of the biggest control (LessonChip.module.css's `.thumb`), 16:10 tall.
+export const thumbW = () => tokenPx('--control-xl') * 2
+
 export function LessonChip({ chip, onWatch, onLater, pager, still, elRef, onPointerLeave }: Props) {
   // The player `watch` opens, asked for as soon as a chip shows.
   useEffect(() => lessonPlayer.ahead(), [])
   return (
     <Paper as="aside" elRef={elRef} className={[styles.chip, enter.rise].join(' ')} aria-label={`A lesson: ${chip.title}`} data-coach {...stopCanvas} onPointerLeave={onPointerLeave}>
       <div className={styles.thumb} data-hue={hueOf(chip.area)}>
-        {chip.scene && !still && <Demo scene={chip.scene} width={tokenPx('--lesson-thumb-w')} bare />}
+        {chip.scene && !still && <Demo scene={chip.scene} width={thumbW()} bare />}
       </div>
       <div className={styles.text}>
         <Label face="control" className={styles.kind}>

@@ -409,9 +409,6 @@
   --modal-h: calc(720px * var(--ui));
   --modal-nav-w: calc(216px * var(--ui));
   --name-max-w: var(--size-xs); /* a person's chip */
-  --lesson-chip-w: calc(360px * var(--ui)); /* a lesson's chip, in the corner and beside a thing (onboarding/LessonChip) */
-  --lesson-thumb-w: calc(104px * var(--ui)); /* its demo, 16:10 */
-  --lesson-dock-w: calc(440px * var(--ui)); /* the lesson played at the top right (onboarding/Pages) */
   /* Shadows (D-319): what a shadow is, the colour given where it's used, so it follows a piece's own --bg:
      box-shadow: var(--feather) color-mix(in srgb, var(--bg) var(--mix-strong), transparent). */
   --feather: 0 0 calc(16px * var(--ui)) calc(10px * var(--ui)); /* the hugging shade behind ink on the page (D-277) */

@@ -7,7 +7,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  width: var(--lesson-chip-w);
+  width: var(--size-md);
   max-width: calc(100vw - 2 * var(--space-4));
   padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
 }
@@ -16,7 +16,7 @@
   position: relative;
   flex: none;
   overflow: hidden;
-  width: var(--lesson-thumb-w);
+  width: calc(var(--control-xl) * 2); /* its demo, 16:10; thumbW in LessonChip.tsx */
   aspect-ratio: 16 / 10;
   background: color-mix(in srgb, var(--hue) var(--mix-strong), var(--on-paper));
 }
