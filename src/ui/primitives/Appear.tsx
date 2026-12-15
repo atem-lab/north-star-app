@@ -60,6 +60,7 @@ export function runCells(el: HTMLElement, mode: Mode, delay: number, duration: n
 
     if (p >= OVERSHOOT) {
       el.style.clipPath = mode === 'enter' ? '' : HIDDEN
+      if (mode === 'enter') repaint(el)
       onDone?.()
       return
     }
@@ -68,6 +69,15 @@ export function runCells(el: HTMLElement, mode: Mode, delay: number, duration: n
 
   raf = requestAnimationFrame(frame)
   return () => cancelAnimationFrame(raf)
+}
+
+// Chrome repaints only where a clip's outline moved, not the cells that opened inside it, and keeps what it drew of
+// them; seen on the workspaces page's big tile, its words left half drawn after their entrance ended (2026-12-15, Chrome
+// on a Mac with its graphics card, on every few loads; never in headless Chrome). Lifting the element into a layer of
+// its own for two frames and back draws all of it again (`opacity`: unlike `transform`, it moves nothing fixed inside it).
+function repaint(el: HTMLElement) {
+  el.style.willChange = 'opacity'
+  requestAnimationFrame(() => requestAnimationFrame(() => (el.style.willChange = '')))
 }
 
 type Props<T extends ElementType> = {

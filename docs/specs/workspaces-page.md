@@ -47,13 +47,15 @@ field and button (D-480).
     `Ayla worked on 8 cards`, the workspace's square and name, how long ago; a row opens the workspace. Six shown.
 - **A first visit ("Ayna", D-481):** `Welcome, <name>`; `Your workspaces` with the field at its right, as always; the
   big tile as the one you're about to make, the colour a first one takes (`--ws-hue-1`) and the sample picture tilted
-  in its corner: not typed yet, a faint `Your first workspace` and `Type its name in the field above`; typed, the name
+  in its corner: not typed yet (or what the field has picked is a code, not a new name), a faint `Your first workspace` and `Type its name in the field above`; typed, the name
   written on it as you type and its button `create <name>` (making it at once); a press on the tile brings the keys to
   the field. Under it two tiles: `Join a teammate's` (cyan, a code's shape `ABCD-EFGH` faint) and `Bring one in`
   (blue, `choose file`), in `data-learn="workspaces-empty"`, where the onboarding's choices draw; on the right only
   `Waiting for you` (an invite or a request, if any).
 - **The right column when empty:** `Waiting for you` is not drawn when nothing waits, as `While you were away` isn't
-  when nothing moved; with both gone the page takes the whole width.
+  when nothing moved. Only a first visit with nothing waiting (no invite, no request, the address confirmed; known
+  once those reads are in) takes the whole width; with workspaces the right column keeps its place, empty or not, so
+  the tiles never move when what waits or what moved comes in after the page.
 - A tile shows it's pointed at by lifting (the one you left keeps its colour); no Marks (PieceCard's `bare`). Its words
   let a press through to the card, only its buttons take their own.
 - Under 760 px one column: the cards under the tiles; the big tile's picture hidden.

@@ -12,18 +12,18 @@
   overflow-y: auto;
 }
 
-/* Nothing on the right (nothing waits, nothing moved): the page takes the whole width. */
-.page:has(.side:empty) {
+/* A first visit with nothing waiting on the right: the page takes the whole width (Workspaces.tsx' `wide`). */
+.page[data-wide] {
   padding-right: 0;
 }
 
-/* The page's ground: the backdrop whole at the top, the ground rising under the tiles so words read over it. */
+/* The backdrop's veil (`--backdrop-veil`, D-483): even over the whole page in dark, none in light. */
 .page::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: var(--z-under);
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) var(--mix-soft), transparent), color-mix(in srgb, var(--bg) var(--mix-near), transparent) 40%, var(--bg) 85%);
+  background: var(--backdrop-veil);
   pointer-events: none;
 }
 
@@ -252,8 +252,9 @@
 }
 
 /* What's on a tile sits over its picture; the picture never takes a click. (Only its own parts: the card's target
-   layer stays where PieceCard puts it, over the whole tile.) */
-.tile > :is(.tileTop, .tileAbout, .tileLine, .tileFoot, .tileMarks, .tileOpen) {
+   layer stays where PieceCard puts it, over the whole tile.) Its go button isn't one of them: it takes its own press
+   (PieceCard lifts it over the target layer), else a press on `create <name>` would only reach the tile. */
+.tile > :is(.tileTop, .tileAbout, .tileLine, .tileFoot, .tileMarks) {
   position: relative;
   z-index: var(--z-1);
   pointer-events: none;

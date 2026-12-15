@@ -79,6 +79,10 @@ export function Workspaces({ user }: { user: AuthUser }) {
     setNote((n) => (n?.asked && !askedFor.split(',').includes(n.asked) ? null : n))
   }, [askedFor])
   const none = !workspaces.isLoading && sorted.length === 0
+  // The page takes the whole width only on a first visit once it's known nothing waits on the right (an invite, a
+  // request, an address to confirm); with workspaces the right column keeps its place, so nothing jumps when what
+  // waits or what moved comes in after the page.
+  const wide = none && !invites.isLoading && !requests.isLoading && !invites.data.length && !requests.data.length && user.confirmed !== false
 
   const [typed, setTyped] = useState('')
   const [pick, setPick] = useState(0)
@@ -265,7 +269,7 @@ export function Workspaces({ user }: { user: AuthUser }) {
     />
   )
   return (
-    <main className={styles.page} onDragOver={onDragOver} onDragLeave={(e) => !e.relatedTarget && setDragging(false)} onDrop={onDrop}>
+    <main className={styles.page} data-wide={wide || undefined} onDragOver={onDragOver} onDragLeave={(e) => !e.relatedTarget && setDragging(false)} onDrop={onDrop}>
       <Hud mark />
 
       <div className={styles.wrap}>
@@ -300,7 +304,7 @@ export function Workspaces({ user }: { user: AuthUser }) {
                 {find}
               </div>
               {none ? (
-                <FirstVisit typed={q} onField={toField} onMake={(name) => void make(name.slice(0, NAME_MAX))} onFile={() => file.current?.click()} />
+                <FirstVisit name={rows[pick]?.kind === 'new' ? rows[pick].name : ''} busy={busy} onField={toField} onMake={(name) => !busy && void make(name)} onFile={() => file.current?.click()} />
               ) : (
                 <>
                   <div className={styles.tiles}>
@@ -437,8 +441,8 @@ const FIRST_HUE = { '--hue': 'var(--ws-hue-1)' } as CSSProperties
 const JOIN_HUE = { '--hue': 'var(--ws-hue-2)' } as CSSProperties
 const IMPORT_HUE = { '--hue': 'var(--ws-hue-5)' } as CSSProperties
 
-function FirstVisit({ typed, onField, onMake, onFile }: { typed: string; onField: () => void; onMake: (name: string) => void; onFile: () => void }) {
-  const name = typed.trim()
+// `name`: what the field would make, '' while nothing is typed or what's picked there isn't a new one (a code).
+function FirstVisit({ name, busy, onField, onMake, onFile }: { name: string; busy: boolean; onField: () => void; onMake: (name: string) => void; onFile: () => void }) {
   return (
     <>
       <Appear>
@@ -452,7 +456,7 @@ function FirstVisit({ typed, onField, onMake, onFile }: { typed: string; onField
           <div className={styles.tilePic} aria-hidden>
             <WorkspacePicture summary={null} sample />
           </div>
-          <Button size="lg" tone="primary" className={styles.tileOpen} onClick={() => (name ? onMake(name) : onField())}>
+          <Button size="lg" tone="primary" className={styles.tileOpen} working={busy} onClick={() => (name ? onMake(name) : onField())}>
             {name ? `create ${name}` : 'start one'}
           </Button>
         </PieceCard>

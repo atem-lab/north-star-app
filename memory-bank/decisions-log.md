@@ -8471,12 +8471,14 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
 ### D-481 · 2026-12-15 · Accepted (the user picked "Ayna" from four looks at .demo/first-visit/: "ayna güzeli onu seçiyorum"; and "input fielda basmadan create buttonuna basınca açılan modalı kaldır ve sil koddan. gerek yok")
 **The workspaces page's first visit, and a new workspace with no window.** Fixes the user listed first, the same day:
 no line under `Welcome`; `Your workspaces` with the field at its right on a first visit too, still at the right when it
-wraps; `Waiting for you` not drawn when nothing waits, as `While you were away` isn't when nothing moved (with both
-gone the page takes the whole width); the field on a ground of its own, black in dark and white in light.
+wraps; `Waiting for you` not drawn when nothing waits, as `While you were away` isn't when nothing moved (a first visit
+with nothing waiting takes the whole width; with workspaces the right column keeps its place, so nothing jumps when
+its reads come in); the field on a ground of its own, black in dark and white in light.
 - **A first visit ("Ayna"):** the big tile is the workspace you're about to make, as the one you left is drawn: filled
   with the first colour (`--ws-hue-1`), the sample picture tilted in its corner. Not typed yet: a faint `Your first
   workspace`, `Type its name in the field above`, `start one` (brings the keys to the field). Typed: the name written
-  on the tile as you type, its button `create <name>`, which makes it at once. A press on the tile brings the keys to
+  on the tile as you type (only while the field would make a new one, never a code), its button `create <name>`, which
+  makes it at once (working while it does, never twice). A press on the tile brings the keys to
   the field. Under it two tiles in their colours' tint: `Join a teammate's` (cyan, a code's shape faint) and `Bring
   one in` (blue, `choose file`). The onboarding's `workspaces-empty` (v5) draws its two choices there in the same look
   (Choices.tsx); its `Start one` choice went, the big tile being it.
