@@ -3,7 +3,7 @@
 // matrix or a table its planes, cards and cells, a document piece its document, a card's other planes (D-281). Anything pointing at something that isn't
 // in the file is left out (a card on a plane that didn't come over, a link to a card that didn't). Not undoable: it's a
 // new workspace; if a write fails, the half-made workspace is deleted.
-import { collection, doc, type DocumentReference } from 'firebase/firestore'
+import { collection, doc, type DocumentReference } from './backend/firestore'
 import { noted } from '../state/loads'
 import { sendFile } from './writes'
 import {

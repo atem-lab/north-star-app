@@ -12,7 +12,7 @@
 
 /* The header: the type left; right, a status (or regions, priority), then the evidence as cells. On a band across the
    card a tone over the face's (`--mix-wash`, a bare card's), out to its edges, its corners the face's; the title under
-   it on the card's own (D-494). */
+   it on the card's own (D-495). */
 .head {
   display: flex;
   flex: none;

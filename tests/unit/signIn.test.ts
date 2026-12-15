@@ -1,6 +1,9 @@
 // A failed Google sign-in says plain words; turning back from Google's page yourself says nothing (the sweep's 17).
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+// A live build's way (dev signs in by the window, sign-in.md §8).
+vi.stubEnv('DEV', false)
+
 // The tab's session, as a browser has it (Node may have none).
 const session = new Map<string, string>()
 vi.stubGlobal('sessionStorage', {

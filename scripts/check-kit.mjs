@@ -94,10 +94,13 @@ RULES.code = [
   // D-458: a write is made through data/writes.ts (counted: where it went, how many times), or through `tracked` for
   // the workspace's own content. The Realtime Database's writers have everyday names (`set`, `update`, `remove`), so
   // there it is the import that is refused.
-  ['rawWrite', /\b(?:setDoc|updateDoc|deleteDoc|addDoc|writeBatch|uploadBytes|uploadBytesResumable|uploadString|deleteObject)\(|import \{[^}]*\b(?:set|update|remove|push|runTransaction|onDisconnect)\b[^}]*\} from 'firebase\/database'/g, /^src\/data\/writes\.ts$|^src\/situations\/firebase\//],
+  ['rawWrite', /\b(?:setDoc|updateDoc|deleteDoc|addDoc|writeBatch|uploadBytes|uploadBytesResumable|uploadString|deleteObject)\(|import \{[^}]*\b(?:set|update|remove|push|runTransaction|onDisconnect)\b[^}]*\} from '(?:firebase|[./]*\/?backend)\/database'/g, /^src\/data\/writes\.ts$|^src\/situations\/firebase\//],
   // D-458: a failure that vanishes. In the data layer a failure nobody waits for is handed to `noted(what)`
   // (state/loads.ts), which says it once in the console; anything else goes on to whoever asked.
   ['silentFail', /\.catch\(\(\) => \{\}\)/g, undefined, /^src\/data\//],
+  // D15 (docs/specs/demo-seam.md): Firebase is reached only through the backend's ports (data/backend/), so a page can
+  // answer them with Firebase in memory instead; one path for every page, no made-up one beside it.
+  ['rawBackend', /(?:from\s+|import\()'firebase\/[a-z]+'/g, /^src\/data\/backend\/|^src\/situations\/firebase\/|^src\/demo\/firebaseStub\.ts$/],
   // A request made with fetch: counted where it is made, through state/net.ts' `request(what)`.
   ['rawFetch', /(?<![\w.$])fetch\(/g, /^src\/state\/net\.ts$/],
 ]
@@ -112,6 +115,7 @@ const HINT = {
   rawRead: 'a read from the server written by hand: in a component read it with the query hooks (data/hooks.ts: useQuery, useDoc, usePaged); elsewhere with data/reads.ts (fetchDoc, fetchDocs, fetchFile, watchDoc, watchQuery, watchValue…), a server function with callFunction (data/firebase.ts): measured, and a live one says what a failure does (docs/specs/loads.md)',
   rawWrite: "a write to the server written by hand: the workspace's own content goes through tracked() (data/history.ts: its undo step, and refused while the workspace is not whole); anything else through data/writes.ts (putDoc, patchDoc, dropDoc, addOne, newBatch, sendFile, rtSet, rtUpdate, rtRemove…), which counts it",
   silentFail: "a failure thrown away with .catch(() => {}): hand it to noted('what was being done') (state/loads.ts) if nobody waits for it, so it is said once in the console; else let it go on to whoever asked",
+  rawBackend: "Firebase imported by hand: import it from its port (data/backend/firestore, auth, database, app, functions, storage), which every page answers with its own adapter (docs/specs/demo-seam.md)",
   rawFetch: "a bare fetch(): make the request with state/net.ts' request(what)(url, init), which counts it (its name and how long it took, never what was sent)",
   kindSwitch: "a piece kind told apart by its name in a view: read it from the kind record (canvas/pieceKinds.tsx: PIECE_KINDS, kindRecord, LensTools, LensSetup), or say why with kit-ok",
 }

@@ -1,6 +1,6 @@
 // The ops' one door to Firebase (S3, D-312): plans written as one undo step. Everything else in src/ops/ is pure (the
 // purity test, tests/unit/purity.test.ts, lets only this file reach data/ and Firebase).
-import { deleteField, doc, type DocumentReference } from 'firebase/firestore'
+import { deleteField, doc, type DocumentReference } from '../data/backend/firestore'
 import { firebase } from '../data/firebase'
 import { db } from '../data/store'
 import { allCommitted, tracked, useHistory, writable, type Snapshot } from '../data/history'

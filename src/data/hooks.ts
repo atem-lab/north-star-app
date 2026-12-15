@@ -1,5 +1,5 @@
 // Live Firestore subscriptions as React state.
-import { collection, doc, documentId, endBefore, limit, onSnapshot, orderBy, query, startAt, type Query, type QueryConstraint, type QuerySnapshot } from 'firebase/firestore'
+import { collection, doc, documentId, endBefore, limit, onSnapshot, orderBy, query, startAt, type Query, type QueryConstraint, type QuerySnapshot } from './backend/firestore'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { firebase } from './firebase'
 import { db } from './store'

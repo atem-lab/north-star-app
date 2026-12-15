@@ -1,6 +1,6 @@
 // Undo and redo (Q-013): every tracked write snapshots the documents it touches before and after, so undo
 // and redo just put a snapshot back. Local to this tab and workspace; last write wins against collaborators.
-import { type DocumentData, type DocumentReference } from 'firebase/firestore'
+import { type DocumentData, type DocumentReference } from './backend/firestore'
 import { dropDoc } from './writes'
 import { fetchDoc, fetchDocCached } from './reads'
 import { create } from 'zustand'

@@ -12,7 +12,7 @@
 // rules refuse it), and when turned off in this browser (`KEY.changeLogOff` set to `1` by hand; nothing in the app sets it).
 //
 // READ by the agent: the newest entries, live, with the people's names for whats_new (agentStore's snapshot).
-import { collection, limit, orderBy, query } from 'firebase/firestore'
+import { collection, limit, orderBy, query } from './backend/firestore'
 import { noted } from '../state/loads'
 import { addOne } from './writes'
 import { watchQuery } from './reads'

@@ -16,7 +16,7 @@ import {
 } from '../../../data/competitorFeatures'
 import { cellKey, cellRef, meets, readCell, relevant, subKey } from '../../../data/matrix'
 import { kindOfPiece } from '../../../data/pieces'
-import { deleteField } from 'firebase/firestore'
+import { deleteField } from '../../../data/backend/firestore'
 import { deleteEdge, FOR } from '../../../data/edges'
 import { linkLabel } from '../../../model/edges'
 import { mismatch } from '../../../data/evidence'

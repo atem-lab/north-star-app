@@ -3,7 +3,7 @@
 // signed in as a test person, on a workspace made for it by the app's own import (importWorkspace: the .zip's bundle,
 // cleaned and checked as a person's file is), with every lesson seen so none covers the screen. Reached only through
 // `window.__flow`, set by main.tsx in dev on the emulators; never in a build.
-import { collection, doc } from 'firebase/firestore'
+import { collection, doc } from './backend/firestore'
 import { putDoc } from './writes'
 import { fetchDocs } from './reads'
 import { BUNDLE_COLLECTIONS, BUNDLE_FORMAT, BUNDLE_VERSION, type Bundle } from '../io/bundle'

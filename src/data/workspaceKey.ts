@@ -3,7 +3,7 @@
 // (`aiSecrets/`), and never comes back to a browser (CLAUDE.md's hard rule): what the workspace shows is `ai/config`
 // (whether there's one, `sk-…abcd`, who may use it, which models). A call goes through the `ai` function, which checks
 // all of it again and logs what each call used (`aiUsage`, workspace-key entries the owners read).
-import { collection, doc, query, where } from 'firebase/firestore'
+import { collection, doc, query, where } from './backend/firestore'
 import { fetchDoc } from './reads'
 import { KEY_ALLOWED_MAX, KEY_MODELS_MAX } from '../model/limits'
 import type { Role } from './model'

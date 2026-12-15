@@ -3,7 +3,7 @@
 // localStorage so nothing flashes. Not workspace content: never `tracked()` (not undoable), never exported.
 // If Firestore refuses (rules not deployed, offline, no Firebase as in the demo realm), it runs on localStorage alone
 // and says nothing. Shape and merge: src/onboarding/seenMerge.ts.
-import { deleteField, doc, type DocumentSnapshot } from 'firebase/firestore'
+import { deleteField, doc, type DocumentSnapshot } from './backend/firestore'
 import { putDoc } from './writes'
 import { watchDoc } from './reads'
 import { firebase } from './firebase'

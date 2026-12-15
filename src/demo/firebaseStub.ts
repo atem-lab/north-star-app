@@ -76,6 +76,9 @@ export const writeBatch = refuse
 // firebase/functions
 export const connectFunctionsEmulator = refuse
 export const getFunctions = refuse
+export const httpsCallable = refuse
 // firebase/storage
 export const connectStorageEmulator = refuse
 export const getStorage = refuse
+export const getBlob = refuse
+export const uploadBytes = refuse

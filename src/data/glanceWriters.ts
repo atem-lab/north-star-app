@@ -1,6 +1,6 @@
 // What a workspace writes for the workspaces page to show without loading it (D-338, glance.ts reads them): that you
 // are in it, and its picture. From inside a workspace only, so they come with its code and the page stays light (D-451).
-import { doc } from 'firebase/firestore'
+import { doc } from './backend/firestore'
 import { noted } from '../state/loads'
 import { putDoc } from './writes'
 import { markReads } from './threads'

@@ -1,8 +1,8 @@
 // Firestore and the Realtime Database: a signed-in page's, so the landing loads without their code (D-451,
 // docs/specs/loading.md). Made once, when the first module that reads or writes loads; firebase.ts has the app and
 // the sign-in.
-import { connectDatabaseEmulator, getDatabase, type Database } from 'firebase/database'
-import { connectFirestoreEmulator, initializeFirestore, memoryLocalCache, persistentLocalCache, type Firestore } from 'firebase/firestore'
+import { connectDatabaseEmulator, getDatabase, type Database } from './backend/database'
+import { connectFirestoreEmulator, initializeFirestore, memoryLocalCache, persistentLocalCache, type Firestore } from './backend/firestore'
 import { firebase, useEmulators } from './firebase'
 
 type Store = { firestore: Firestore; rtdb: Database | null }

@@ -3,7 +3,7 @@
 // can't read Firestore. Presence (D-317) and writing together (D-374) wait here until the copy says what Firestore
 // already does; one not there in ACCESS_ASK_MS (a workspace from before the copy, a trigger still on its way) is asked
 // for once (`syncAccess`).
-import { ref, type Database } from 'firebase/database'
+import { ref, type Database } from './backend/database'
 import { noted } from '../state/loads'
 import { watchValue } from './reads'
 import { ACCESS_ASK_MS, ACCESS_GIVE_UP_MS } from '../ui/foundation/feel'

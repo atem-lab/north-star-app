@@ -1,7 +1,7 @@
 // Writes past what one batch takes (D-361): the items cut into batches of `size` (WRITE_BATCH_MAX unless said), each
 // filled by `put`; wholeBatches' one batch when it fits (a workspace's delete used it too; the server does that now).
 // Import cuts by bytes too, so it keeps its own.
-import { type WriteBatch } from 'firebase/firestore'
+import { type WriteBatch } from './backend/firestore'
 import { newBatch } from './writes'
 import { ATOMIC_WRITE_BYTES, ATOMIC_WRITE_MAX, WRITE_BATCH_MAX } from '../model/limits'
 

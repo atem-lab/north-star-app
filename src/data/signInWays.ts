@@ -11,9 +11,10 @@ import {
   sendEmailVerification,
   sendSignInLinkToEmail,
   signInWithEmailLink,
+  signInWithPopup,
   signInWithRedirect,
   type AuthProvider,
-} from 'firebase/auth'
+} from './backend/auth'
 import { firebase } from './firebase'
 import { noted } from '../state/loads'
 import { KEY, SESSION_KEY, keepSession, readLocalJson, keepLocal, readSession } from '../state/local'
@@ -64,6 +65,12 @@ const fail = (e: unknown, fallback: string) => {
 // promise never settles when it works, the tab is gone.
 export async function signInAway(provider: AuthProvider, next?: string) {
   if (!firebase) return
+  // Local dev (localhost) can't host the helper pages Firebase comes back through (it builds them only as https), and
+  // a trip through another site's loses the result in Chrome: there it stays the window (sign-in.md §8).
+  if (import.meta.env.DEV) {
+    await signInWithPopup(firebase.auth, provider)
+    return
+  }
   keepSession(SESSION_KEY.signInAway, JSON.stringify({ next }))
   try {
     await signInWithRedirect(firebase.auth, provider)

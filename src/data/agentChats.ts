@@ -6,7 +6,7 @@
 //
 // Not content: no undo step, no change log (chats are nobody's work on the canvas). Never the key, never a tool's raw
 // result: what's saved is what src/agent/chats.ts' chatDocs gives.
-import { collection, doc, limit, orderBy, query, where, type QueryConstraint } from 'firebase/firestore'
+import { collection, doc, limit, orderBy, query, where, type QueryConstraint } from './backend/firestore'
 import { newBatch, patchDoc } from './writes'
 import { fetchDoc, fetchDocs } from './reads'
 import { firebase, isDemo } from './firebase'

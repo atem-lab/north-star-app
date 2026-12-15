@@ -2,10 +2,10 @@
 // The web config is public by design; security lives in firestore.rules / database.rules.json.
 // Here: the app and the sign-in, all the landing needs (D-451). Firestore and the Realtime Database are store.ts',
 // loaded with the first signed-in page; Functions and Storage load when something asks (below).
-import { initializeApp, type FirebaseApp } from 'firebase/app'
-import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth'
-import type { Functions } from 'firebase/functions'
-import type { FirebaseStorage } from 'firebase/storage'
+import { initializeApp, type FirebaseApp } from './backend/app'
+import { connectAuthEmulator, getAuth, type Auth } from './backend/auth'
+import type { Functions } from './backend/functions'
+import type { FirebaseStorage } from './backend/storage'
 import { firebaseFunctions, firebaseStorage } from './data.parts'
 import { loadBegan } from '../state/loads'
 import { faulty } from '../situations/faults'

@@ -3,11 +3,11 @@
 // landing never loads).
 import { part } from '../state/part'
 
-export const firebaseFunctions = part('firebase functions', 'opened', () => import('firebase/functions'), {
+export const firebaseFunctions = part('firebase functions', 'opened', () => import('./backend/functions'), {
   waits: { as: 'caller', says: 'whatever asked the server: its button at work, or its line at the foot' },
   fails: { as: 'caller', says: 'what asked says why, in the server’s own words or its own' },
 })
-export const firebaseStorage = part('firebase storage', 'opened', () => import('firebase/storage'), {
+export const firebaseStorage = part('firebase storage', 'opened', () => import('./backend/storage'), {
   waits: { as: 'caller', says: 'an image’s place in its shape, soft lines for a PDF, an upload’s line at the foot' },
   fails: { as: 'caller', says: 'the file’s place says it couldn’t be read; an upload’s line stays and says why' },
 })

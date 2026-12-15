@@ -1,6 +1,6 @@
 // What only Settings and the backoffice ask of the account: signing in again, and deleting the account. Apart from
 // auth.ts, so the landing's first load doesn't carry them.
-import { signOut as fbSignOut } from 'firebase/auth'
+import { signOut as fbSignOut } from './backend/auth'
 import { ACCOUNT_DELETE_MS } from '../ui/foundation/feel'
 import { callFunction, firebase, useEmulators } from './firebase'
 import { useAuthStore, WAY_NAME } from './auth'
