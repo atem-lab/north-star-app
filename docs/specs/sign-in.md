@@ -135,8 +135,10 @@ Settings' `add a way` and signing in again stay windows (a press there must not 
   client Firebase made ("Web client (auto created by Google Service)") → Authorized redirect URIs: add
   `https://north-star.atem-lab.com/__/auth/handler` (keep the firebaseapp.com one); then the repo's variable
   `VITE_FIREBASE_AUTH_DOMAIN` = `north-star.atem-lab.com`, then a deploy. Microsoft's app registration gets the same
-  redirect address when it is made (§6). Local dev keeps `north-star-db.firebaseapp.com` (.env.local; Chrome still
-  manages there); the emulators sign in as the test people.
+  redirect address when it is made (§6). Local dev (`npm run dev`) signs in by the window as before: Firebase builds
+  the helper pages' address only as https, so localhost can't host them, and a trip through the live site's loses the
+  result in Chrome (another site); its `authDomain` is `north-star.atem-lab.com` too (.env.example). The emulators
+  sign in as the test people.
 - **Loading:** going there and coming back are in the sign-in ways' part (`signInCode`), fetched when the landing is
   idle and on pointing at a way; the first load keeps only where to go on to.
 - **Not chosen:** Google's own in-page account box (FedCM, One Tap): it works reliably only with Google's own drawn
