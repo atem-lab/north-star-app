@@ -55,9 +55,9 @@ field and button (D-480).
   (blue, `choose file`), in `data-learn="workspaces-empty"`, where the onboarding's choices draw; on the right only
   `Waiting for you` (an invite or a request, if any).
 - **The right column when empty:** `Waiting for you` is not drawn when nothing waits, as `While you were away` isn't
-  when nothing moved. Only a first visit with nothing waiting (no invite, no request, the address confirmed; known
-  once those reads are in) takes the whole width; with workspaces the right column keeps its place, empty or not, so
-  the tiles never move when what waits or what moved comes in after the page.
+  when nothing moved. With nothing in the right column the page takes the whole width, its list in the window's
+  middle; it makes room on the right only once something is drawn there (the user, 2026-12-15: the list moved left
+  with nothing beside it), so the list moves over once when what waits or what moved comes in after the page.
 - A tile shows it's pointed at by lifting (the one you left keeps its colour); no Marks (PieceCard's `bare`). Its words
   let a press through to the card, only its buttons take their own.
 - Under 760 px one column: the cards under the tiles; the big tile's picture hidden.

@@ -34,7 +34,7 @@ function More({ name, onMenu }: { name: string; onMenu: (at: [number, number]) =
 
 // People's circles, a little over each other, each in their colour.
 const FACES = 4
-export function Faces({ ids, names }: { ids: readonly string[]; names: Record<string, string> }) {
+function Faces({ ids, names }: { ids: readonly string[]; names: Record<string, string> }) {
   const accent = useThemeAccent()
   if (!ids.length) return null
   return (

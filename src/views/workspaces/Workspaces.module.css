@@ -12,8 +12,9 @@
   overflow-y: auto;
 }
 
-/* A first visit with nothing waiting on the right: the page takes the whole width (Workspaces.tsx' `wide`). */
-.page[data-wide] {
+/* Nothing on the right (nothing waits, nothing moved, or not read yet): the page takes the whole width, its list in
+   the window's middle; it makes room only once the right column holds something (the user, 2026-12-15). */
+.page:has(.side:empty) {
   padding-right: 0;
 }
 
@@ -213,6 +214,7 @@
 /* ── a workspace's tile ── */
 
 .tile {
+  composes: ground from './Tile.module.css';
   --corner: 0;
   display: flex;
   flex-direction: column;
@@ -222,13 +224,6 @@
   padding: var(--space-6);
   overflow: hidden;
   border: 0;
-  background: color-mix(in srgb, var(--hue) var(--mix-pick), var(--bg));
-  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
-}
-
-.tile:hover {
-  transform: translateY(calc(-1 * var(--space-1)));
-  background: color-mix(in srgb, var(--hue) calc(var(--mix-pick) + var(--mix-wash)), var(--bg));
 }
 
 .tile[data-quiet] {
@@ -272,19 +267,10 @@
 }
 
 .tileName {
+  composes: name from './Tile.module.css';
   flex: 1;
   min-width: 0;
   margin: 0;
-  /* Its letters' top at the tile's padding, not the line's: the room over the capitals would leave more space above
-     the name than beside it. */
-  text-box: trim-start cap alphabetic;
-  color: var(--fg-strong);
-  font-family: var(--font-control);
-  font-size: var(--text-heading);
-  font-stretch: var(--stretch-control);
-  font-weight: var(--weight-control);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-title);
   overflow-wrap: anywhere;
 }
 
@@ -688,18 +674,11 @@
   min-height: var(--size-xs);
 }
 
-/* What a code looks like, big and faint in the tile's colour. */
+/* What a code looks like (Tile.module.css), over the tile's open layer. */
 .firstCode {
+  composes: code from './Tile.module.css';
   position: relative;
   z-index: var(--z-1);
-  margin-top: auto;
-  color: color-mix(in srgb, var(--hue) var(--mix-strong), var(--fg));
-  font-family: var(--font-control);
-  font-size: var(--text-title);
-  font-stretch: var(--stretch-control);
-  font-weight: var(--weight-control-go);
-  letter-spacing: var(--track-title);
-  opacity: var(--o-soft);
   pointer-events: none;
 }
 

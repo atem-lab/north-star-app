@@ -85,7 +85,6 @@ export function Workspaces({ user }: { user: AuthUser }) {
   // The page takes the whole width only on a first visit once it's known nothing waits on the right (an invite, a
   // request, an address to confirm); with workspaces the right column keeps its place, so nothing jumps when what
   // waits or what moved comes in after the page.
-  const wide = none && !invites.isLoading && !requests.isLoading && !invites.data.length && !requests.data.length && user.confirmed !== false
 
   const [typed, setTyped] = useState('')
   const [pick, setPick] = useState(0)
@@ -272,7 +271,7 @@ export function Workspaces({ user }: { user: AuthUser }) {
     />
   )
   return (
-    <main className={styles.page} data-wide={wide || undefined} onDragOver={onDragOver} onDragLeave={(e) => !e.relatedTarget && setDragging(false)} onDrop={onDrop}>
+    <main className={styles.page} onDragOver={onDragOver} onDragLeave={(e) => !e.relatedTarget && setDragging(false)} onDrop={onDrop}>
       <Hud mark />
 
       <div className={styles.wrap}>

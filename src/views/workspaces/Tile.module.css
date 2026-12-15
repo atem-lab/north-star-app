@@ -1,0 +1,37 @@
+/* A workspace tile's look, in one home (D-480, D-481): the page's tiles and the onboarding's ways to start (Choices)
+   compose it. The ground in the tile's own colour (`--hue`), lifting under the pointer; the name; what a code looks
+   like. */
+.ground {
+  background: color-mix(in srgb, var(--hue) var(--mix-pick), var(--bg));
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.ground:hover {
+  transform: translateY(calc(-1 * var(--space-1)));
+  background: color-mix(in srgb, var(--hue) calc(var(--mix-pick) + var(--mix-wash)), var(--bg));
+}
+
+.name {
+  /* Its letters' top at the tile's padding, not the line's: the room over the capitals would leave more space above
+     the name than beside it. */
+  text-box: trim-start cap alphabetic;
+  color: var(--fg-strong);
+  font-family: var(--font-control);
+  font-size: var(--text-heading);
+  font-stretch: var(--stretch-control);
+  font-weight: var(--weight-control);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-title);
+}
+
+/* What a code looks like, big and faint in the tile's colour. */
+.code {
+  margin-top: auto;
+  color: color-mix(in srgb, var(--hue) var(--mix-strong), var(--fg));
+  font-family: var(--font-control);
+  font-size: var(--text-title);
+  font-stretch: var(--stretch-control);
+  font-weight: var(--weight-control-go);
+  letter-spacing: var(--track-title);
+  opacity: var(--o-soft);
+}

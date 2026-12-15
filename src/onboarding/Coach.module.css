@@ -17,6 +17,7 @@
 }
 
 .choice {
+  composes: ground from '../views/workspaces/Tile.module.css';
   --corner: 0;
   flex: 1;
   display: flex;
@@ -25,25 +26,11 @@
   min-height: var(--size-xs);
   padding: var(--space-6);
   border: 0;
-  background: color-mix(in srgb, var(--hue) var(--mix-pick), var(--bg));
   cursor: pointer;
-  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
-}
-
-.choice:hover {
-  transform: translateY(calc(-1 * var(--space-1)));
-  background: color-mix(in srgb, var(--hue) calc(var(--mix-pick) + var(--mix-wash)), var(--bg));
 }
 
 .choiceLabel {
-  text-box: trim-start cap alphabetic;
-  color: var(--fg-strong);
-  font-family: var(--font-control);
-  font-size: var(--text-heading);
-  font-stretch: var(--stretch-control);
-  font-weight: var(--weight-control);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-title);
+  composes: name from '../views/workspaces/Tile.module.css';
 }
 
 .choiceLine {
@@ -54,14 +41,7 @@
 }
 
 .choiceCode {
-  margin-top: auto;
-  color: color-mix(in srgb, var(--hue) var(--mix-strong), var(--fg));
-  font-family: var(--font-control);
-  font-size: var(--text-title);
-  font-stretch: var(--stretch-control);
-  font-weight: var(--weight-control-go);
-  letter-spacing: var(--track-title);
-  opacity: var(--o-soft);
+  composes: code from '../views/workspaces/Tile.module.css';
 }
 
 .choiceAct {

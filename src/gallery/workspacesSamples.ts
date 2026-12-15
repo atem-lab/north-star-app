@@ -22,7 +22,7 @@ const ws = (id: string, name: string, role: Role, members: number, made: number,
 }
 
 // A made-up first canvas: planes with cards, a deck, a table, laid out by a seed.
-export function picture(seed: number) {
+function picture(seed: number) {
   let s = seed
   const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280)
   const kinds = ['plane', 'plane', 'kanban', 'plane', 'table', 'matrix'] as const
