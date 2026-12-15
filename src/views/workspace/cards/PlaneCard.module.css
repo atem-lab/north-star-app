@@ -10,12 +10,18 @@
   overflow: hidden;
 }
 
-/* The header: the type left; right, a status (or regions, priority), then the evidence as cells. */
+/* The header: the type left; right, a status (or regions, priority), then the evidence as cells. On a band across the
+   card a tone over the face's (`--mix-wash`, a bare card's), out to its edges, its corners the face's; the title under
+   it on the card's own (D-494). */
 .head {
   display: flex;
+  flex: none;
   align-items: center;
   gap: var(--space-1);
   min-height: var(--small);
+  margin: calc(-1 * var(--w-card-pad)) calc(-1 * var(--w-card-pad)) 0 calc(-1 * (var(--w-card-pad) + var(--space-1)));
+  padding: var(--w-card-pad) var(--w-card-pad) var(--space-2) calc(var(--w-card-pad) + var(--space-1));
+  background: color-mix(in srgb, var(--tone) var(--card-tint), var(--bg-raised));
   font-family: var(--font-mono);
   font-size: var(--small);
   line-height: var(--lh-none);

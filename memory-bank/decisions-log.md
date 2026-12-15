@@ -8768,3 +8768,14 @@ The user added `https://north-star.atem-lab.com/__/auth/handler` to the web OAut
 the repo variable `VITE_FIREBASE_AUTH_DOMAIN` (2026-12-15); pushed that day.
 **Not yet:** tried for real (Chrome, Safari, a phone).
 
+
+### D-494 · 2026-12-15 · Accepted (the user: "cardların başlık kısmı cardların renginin bir ya da iki açık tonu ile şerit halinde"; of the band behind the type and the title, then: "bunu başlığı içine almayacak şekilde yap. sadece card türü ve status'un arkasında olsun"): a plane card's type and status on a band
+- **What:** a plane card's head line (its type's badge, then a status, regions or priority, and the evidence cells) lies on
+  a band across the card, its colour a tone over the face's: `--card-tint` of the card's tone over `--bg-raised`, where
+  the bare face is `--mix-wash`. The band reaches the card's edges (negative margins as the card's padding, the face's
+  overflow clipping it to the squircle) with `--space-2` under the line; the title stays under it on the face. Only
+  PlaneCard.module.css's `.head`; the zoomed-out faces (compact, far) have no head and are unchanged.
+- **Why:** the user wanted the card's head marked in a lighter tone of its own colour, as a strip; a band behind the title
+  too was tried and taken back to the type and status line alone.
+- **Not chosen:** the band behind the title as well; a stronger tone (`--mix-pick`), the second of the "one or two" tones.
+- **Verified:** check:tokens 0, check:kit in its baseline, tsc, lint; not yet seen in headless Chrome.
