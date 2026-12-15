@@ -8577,3 +8577,24 @@ for you` and `While you were away` (ForYou.tsx, Workspaces.module.css, docs/spec
 - **Alternatives** (all seen in the real page): as it was; `Sakin` (the same with no paper head); black and white; no
   boxes, caps titles over a rule; one card for both; paper leaves with black ink.
 - **Verified:** headless Chrome on the situations stage, dark and light; check:tokens 0.
+
+### D-486 · 2026-12-15 · Accepted (the user: "kiti v0.18.5'e taşı, workspaces logosunu kite bağla. Kitten renkli static cursorlu hali gelsin"; then "evet bütçeyi artır ve commit et")
+- **Decision:** the app is on @atem-lab/kit v0.18.5 and the workspaces page's North Star mark is the kit's name
+  (`@atem-lab/kit/name.css`): North Star alone (`data-bare`), in the page's ink (`data-plain`, `--atem-white` from
+  `--fg-strong`, so dark letters in light), with the favicon's colour cursor standing still on its baseline
+  (`data-cursor="colour"`), sized by `--name-size: var(--text-lg)`; its label in the app's own JetBrains Mono (the
+  same face the kit names 'JetBrains Mono', loaded once). The hand-made mark (the favicon as an `<img>`, centred, 1.15 em
+  square) is gone. Kit v0.18.5 (2026-12-15, the user's asks): one cursor on the baseline in every name, one size for
+  ATEM, North Star and Orrery (ATEM 1.04 m in each, the labels sized so their capitals match); `--name-size`;
+  `data-bare`, `data-plain`, `data-cursor="colour"`; name.js (`nameHTML`, `typeName`, which atem-lab.com's bar now
+  types with). The budgets for right after (670 → 671.5 KB) and a workspace (919 → 920.5 KB) raised on purpose by
+  the kit's name.css, about 1.3 KB gzipped.
+- **Why:** a logo written by hand drifts from the kit's (it did: a centred cursor of its own size); one name, from one
+  place, on every page and site.
+- **Alternatives:** a thinner kit (the colour cursors in a file of their own, about 1 KB less, still over the budget);
+  the landing's big `North Star` from the kit too (asked, not decided: it stays a heading for now).
+- **Where:** src/ui/patterns/Hud.tsx, Hud.module.css, package.json, scripts/bundle-baseline.json,
+  docs/specs/workspaces-page.md; the kit's src/name.css, name.js, mark.js.
+- **Not yet:** the landing's `North Star` heading and the breadcrumb's `# north-star` are still written by hand; the
+  kit's North Star label turns to capitals inside an uppercase parent (atem-lab.com sets it back itself); typeName
+  shows the product at once under the system's reduced motion.

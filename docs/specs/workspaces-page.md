@@ -9,7 +9,7 @@ field and button (D-480).
 
 - **The backdrop:** under the page, through one even veil, `--backdrop-veil` (D-483): `--bg` at 40 % in dark, none in
   light, never deeper further down.
-- **The HUD:** top left the North Star mark (`<Hud mark />`: the mono name, the favicon's colour cursor, still); you and
+- **The HUD:** top left the North Star mark (`<Hud mark />`: the kit's name, `@atem-lab/kit/name.css`, North Star alone in the page's ink with the favicon's colour cursor still on its baseline, D-486); you and
   settings bottom left, as on every page. No breadcrumb, no `workspaces` word.
 - **Width:** the right column takes `--size-lg` at the window's right edge; the rest of the page is centred in what's
   left, up to `--page-wide` less the panel, the same gutter both sides (`--space-12`; `--space-4` under 760 px).

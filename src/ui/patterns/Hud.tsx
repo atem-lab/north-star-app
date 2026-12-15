@@ -6,6 +6,7 @@
 import { Fragment, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../data/auth'
+import '@atem-lab/kit/name.css'
 import styles from './Hud.module.css'
 import { SettingsButton, type WorkspacePage } from './Settings'
 import { ButtonGroup } from '../primitives/ButtonGroup'
@@ -19,7 +20,8 @@ export type Crumb = {
 
 type Props = {
   crumbs?: Crumb[]
-  // In the breadcrumb's place, the North Star mark: the name with the colour cursor, still (the workspaces page, D-480).
+  // In the breadcrumb's place, the North Star mark: the kit's name alone, white, with the colour cursor, still (the
+  // workspaces page, D-480, D-486).
   mark?: boolean
   right?: ReactNode
   // The current workspace's pages in the settings modal, and its name for the menu (D-097).
@@ -47,10 +49,12 @@ export function Hud({ crumbs = [], mark, right, settings, settingsName, settings
   return (
     <header className={styles.hud} data-sheet>
       {mark ? (
-        <span className={styles.mark} aria-current="page">
-          North Star
-          {/* The favicon's colour cursor (D-450), as it stands still (D-461). */}
-          <img src="/favicon.svg?v=2" alt="" className={styles.cursor} />
+        // The kit's name (@atem-lab/kit/name.css, D-486): North Star alone (data-bare), in the page's ink (data-plain),
+        // with the favicon's colour cursor standing still on the baseline (data-cursor="colour").
+        <span className={`name ${styles.mark}`} data-of="ns" data-bare="" data-plain="" data-cursor="colour" aria-current="page" aria-label="North Star">
+          <span className="of" aria-hidden="true">
+            North Star
+          </span>
         </span>
       ) : (
         <nav className={styles.crumbs} aria-label="Breadcrumb">

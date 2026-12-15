@@ -42,23 +42,17 @@
   white-space: nowrap;
 }
 
-/* The North Star mark (D-480): the landing's mono name, small, with the colour cursor after it. */
+/* The North Star mark (D-480, D-486): the kit's name (name.css) alone, with the colour cursor; its size the mono size m,
+   its ink the page's strongest (the kit's name reads --atem-white). */
 .mark {
-  display: inline-flex;
-  align-items: center;
-  color: var(--fg-strong);
-  font-family: var(--font-mono);
-  font-size: var(--text-lg);
-  line-height: var(--lh-none);
-  letter-spacing: var(--track-display);
-  white-space: nowrap;
+  --name-size: var(--text-lg);
+  --atem-white: var(--fg-strong);
 }
 
-.cursor {
-  display: block;
-  width: 1.15em;
-  height: 1.15em;
-  margin-left: -0.1em;
+/* The label in the app's own JetBrains Mono (the kit names its file 'JetBrains Mono'; the app loads the same face as
+   'JetBrains Mono Variable'), so the face is fetched once. Doubled to win over name.css's rule for North Star's label. */
+.mark.mark[data-of] :global(.of) {
+  font-family: var(--font-mono);
 }
 
 .hash {
