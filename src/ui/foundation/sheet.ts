@@ -76,7 +76,7 @@ function measure() {
   const open = columns.size > 0
   const gap = open ? tokenPx('--sheet-gap') : 0
   // Read before anything is written: a token's first read works the page's style out.
-  const round = open ? tokenPx('--radius-window') : 0
+  const round = open ? tokenPx('--radius-sheet') : 0
   const rail = open && rails > 0 && !covered ? railW : 0
   if (open) cut = rail
   else if (!layers?.[0].hasAttribute('data-open')) cut = rails > 0 ? railW : 0

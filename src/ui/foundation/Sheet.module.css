@@ -49,7 +49,7 @@
 }
 
 :is(.hole, .rim)[data-open] {
-  border-radius: var(--radius-window);
+  border-radius: var(--radius-sheet);
 }
 
 .rim[data-open] {

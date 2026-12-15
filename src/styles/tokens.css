@@ -374,6 +374,7 @@
   --radius-menu: 0px;
   --radius-window: 0px;
   --radius-card: 0px; /* a card that isn't on the canvas (a workspace's tile, the onboarding's ways in): square too (D-480) */
+  --radius-sheet: calc(24px * var(--ui)); /* the main screen lifted as a sheet while a column is docked: it keeps its round corner (D-387) */
   --sheet-gap: var(--space-2); /* how far the main screen draws in from the window while a column is docked */
   --sheet-rail-w: calc(60px * var(--ui)); /* and from the left, off the HUD's tools: their strip and its margins (D-389) */
   --tick-lamp: calc(8px * var(--ui)); /* a tick row's lamp */
