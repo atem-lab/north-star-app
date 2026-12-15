@@ -1,6 +1,14 @@
 // A failed Google sign-in says plain words; turning back from Google's page yourself says nothing (the sweep's 17).
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+// The tab's session, as a browser has it (Node may have none).
+const session = new Map<string, string>()
+vi.stubGlobal('sessionStorage', {
+  getItem: (k: string) => session.get(k) ?? null,
+  setItem: (k: string, v: string) => void session.set(k, v),
+  removeItem: (k: string) => void session.delete(k),
+})
+
 const popup = vi.fn()
 const out = vi.fn()
 const leave = vi.fn(async () => {})
