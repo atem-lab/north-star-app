@@ -8525,7 +8525,11 @@ there, the list sliding over as the cards slide in from the edge, never on the l
   duplicate, speech, move, link, fold, leave, invite, code). On it: the canvas's right-click and the workspaces page's
   `⋯` (its layer now over the right column). Checked: tsc, unit 1374, flows 42 (two flows now press `c`, and wait for a
   menu to be drawn before pressing in it), scenes 76, situations 35, gallery live 119, both themes in headless Chrome.
-- **Not yet:** §3's leftovers (heads for the HUD's menus, the canvases' switch, move-to, bring; the finder and the guide) and §4 (one positioner, check:kit rules for a window head or a
+- **The rest of step 3 (2026-12-15, the user: "commit et sonra kalan menülere geç"):** every other menu on the panel
+  with a head (the `+`, a setup's start over, people here, every deck, the canvases' switch, move-to, where a piece is,
+  bringing a card); the `+`'s pieces and a plane's card types as squares; text's kinds, a card and a package drawn
+  (`glyphs.tsx`, with its gallery); the finder and the guide with the magnifier; hints and badges out of mono.
+- **Not yet:** the finder's own head on paper (its field stays a line over the groups) and §4 (one positioner, check:kit rules for a window head or a
   menu frame by hand); `--dur-decode` is now used only by a document's page.
 
 ### D-483 · 2026-12-15 · Accepted (the user: "light mode da karartmayı kaldırabilir miyiz?", then "aşağılara doğru inildikçe gölge eklenmiş galiba. Bu ekstra gölgeyi de lütfen kaldıralım. Bunun dışında dediğin gibi yap"; then "New workspace cardı var ya listenin en sonundaki, çizgili borderı olan. Hah onu kaldır işte. Gerek yok")

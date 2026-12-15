@@ -44,14 +44,3 @@
 .line {
   border-bottom: var(--line-w) solid var(--line);
 }
-
-.line > span:first-child {
-  display: grid;
-  place-items: center;
-  color: var(--fg-dim);
-}
-
-.line > span:first-child > svg {
-  width: 1.25em;
-  height: 1.25em;
-}

@@ -40,8 +40,10 @@ type Props = {
   active?: boolean
   ariaLabel: string
   empty?: string
-  // What the `>` line says before anything is typed.
+  // What the field to find in says before anything is typed (a long list's).
   prompt?: string
+  // What it's about, on paper over it (MenuHead, D-482).
+  head?: ReactNode
   // The onboarding's names (D-315) for the trigger and the open panel, and what hears it open.
   'data-learn'?: string
   panelLearn?: { 'data-learn': string }
@@ -50,7 +52,7 @@ type Props = {
   onClose?: () => void
 }
 
-export function Menu({ label, summary, items, up, right, alignEnd, primary, icon, quiet, hud, plain, active, ariaLabel, empty, prompt, 'data-learn': learnAs, panelLearn, onOpen, onClose }: Props) {
+export function Menu({ label, summary, items, up, right, alignEnd, primary, icon, quiet, hud, plain, active, ariaLabel, empty, prompt, head, 'data-learn': learnAs, panelLearn, onOpen, onClose }: Props) {
   const [open, setOpen] = useState(false)
   const said = useRef({ onOpen, onClose, was: false })
   said.current = { ...said.current, onOpen, onClose }
@@ -108,7 +110,7 @@ export function Menu({ label, summary, items, up, right, alignEnd, primary, icon
           data-end={alignEnd}
           {...panelLearn}
         >
-          <PromptPanel id={id} items={items} ariaLabel={ariaLabel} empty={empty} prompt={prompt} onClose={close} />
+          <PromptPanel id={id} head={head} items={items} ariaLabel={ariaLabel} empty={empty} prompt={prompt} onClose={close} />
         </Appear>
       )}
     </AnimatePresence>

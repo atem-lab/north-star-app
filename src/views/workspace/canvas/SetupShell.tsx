@@ -4,6 +4,7 @@
 // this shell round their own editors; whose is open and on which tab is setupStore.ts'.
 import type { ReactNode } from 'react'
 import { Menu } from '../../../ui/patterns/Menu'
+import { MenuHead } from '../../../ui/patterns/MenuHead'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { Tabs } from '../../../ui/primitives/Tabs'
 import { Button } from '../../../ui/primitives/Button'
@@ -34,7 +35,7 @@ export function SetupShell<T extends string>({ label, tabs, names, count, startO
         <Tabs<T> label="Setup" value={tab} onChange={setSetupTab} options={tabs.map((t) => ({ value: t, label: names[t], count: count?.[t] }))} />
         <span className={styles.end}>
           {startOver && (
-            <Menu label="start over from" up quiet prompt="a template…" ariaLabel="Start over from a template (⌘Z brings back what it replaces)" items={[{ key: 'h', heading: `replaces ${startOver.what}` }, ...startOver.items]} />
+            <Menu label="start over from" up quiet prompt="a template…" ariaLabel="Start over from a template (⌘Z brings back what it replaces)" head={<MenuHead name="Start over from a template" meta={`replaces ${startOver.what}; undo brings it back`} />} items={startOver.items} />
           )}
           <Button title="close (Esc)" onClick={close}>
             done

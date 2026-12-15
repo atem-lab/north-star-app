@@ -11,6 +11,7 @@ import { isReducedMotion } from '../../../state/motion'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { cardEntry, whereList } from './cardEntry'
 import { ContextMenu } from '../../../ui/patterns/ContextMenu'
+import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { useWs } from '../canvas/context'
 import { planeTitle } from '../../../data/canvases'
 import { DUR } from '../../../ui/foundation/motion'
@@ -87,7 +88,8 @@ export function BringCards({ here, origin }: { here: string; origin: { left: num
       at={[bringing.screen[0] - origin.left, bringing.screen[1] - origin.top]}
       items={items}
       what="Cards from other planes"
-      prompt="bring a card from another plane…"
+      head={<MenuHead name="Bring a card here" meta="the same card, from another plane: its links and parts come along" />}
+      prompt="find a card…"
       empty="No cards on other planes yet"
       wide
       onClose={close}

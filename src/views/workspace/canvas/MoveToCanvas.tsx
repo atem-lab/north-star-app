@@ -19,6 +19,8 @@ import { isReducedMotion } from '../../../state/motion'
 import { runCells } from '../../../ui/primitives/Appear'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { ContextMenu } from '../../../ui/patterns/ContextMenu'
+import { MenuHead } from '../../../ui/patterns/MenuHead'
+import { BinIcon, LinkIcon, MinusIcon, PlusIcon } from '../../../ui/primitives/hudIcons'
 import { useWs, useWsNow, type WorkspaceCtx } from './context'
 import { shownPieces } from './shownBox'
 import { labelBox } from '../text/TextItems'
@@ -116,10 +118,9 @@ function Prompt({ asked, canvas, canvases, onClose }: { asked: { pieces: string[
   }
   const others = canvases.filter((c) => c.id !== canvas)
   const items: PromptEntry[] = [
-    ...(others.length ? [{ key: 'canvases', heading: 'canvases' }] : []),
-    ...others.map((c, i) => ({ key: c.id, label: c.name, glyph: '→', letter: i < 9 ? String(i + 1) : undefined, onSelect: () => void go(c) })),
+    ...others.map((c, i) => ({ key: c.id, label: c.name, letter: i < 9 ? String(i + 1) : undefined, onSelect: () => void go(c) })),
     ...(others.length ? [{ key: 'rule', heading: '' }] : []),
-    { key: 'new', label: 'new canvas', glyph: '+', hint: 'type its name', onSelect: () => 'keep' as const },
+    { key: 'new', label: 'new canvas', icon: <PlusIcon />, sub: 'type its name above', onSelect: () => 'keep' as const },
   ]
   const taken = (name: string) => canvases.some((c) => c.name.toLowerCase() === name.toLowerCase())
   const n = asked.pieces.length + asked.labels.length
@@ -130,8 +131,9 @@ function Prompt({ asked, canvas, canvases, onClose }: { asked: { pieces: string[
       what="canvas"
       items={items}
       onClose={onClose}
-      prompt={asked.share ? (n > 1 ? `put ${n} things on…` : 'put it on… as well') : n > 1 ? `move ${n} things to…` : 'move to…'}
-      more={(typed) => (typed && !taken(typed) ? [{ key: 'make', label: `new canvas "${typed.slice(0, CANVAS_NAME_MAX)}"`, glyph: '+', onSelect: () => void go(typed) }] : [])}
+      head={<MenuHead name={asked.share ? (n > 1 ? `Put ${n} things on another canvas too` : 'Put it on another canvas too') : n > 1 ? `Move ${n} things to another canvas` : 'Move it to another canvas'} meta={asked.share ? 'it stays here as well' : 'what’s stuck to it goes with it'} />}
+      prompt="find or name a canvas…"
+      more={(typed) => (typed && !taken(typed) ? [{ key: 'make', label: `new canvas "${typed.slice(0, CANVAS_NAME_MAX)}"`, icon: <PlusIcon />, onSelect: () => void go(typed) }] : [])}
     />
   )
 }
@@ -154,22 +156,20 @@ function WherePrompt({ asked, onClose }: { asked: { pieces: string[]; screen: [n
   const p = piecesOn(ws.canvas, ws.pieces, ws.spots).find((x) => x.id === asked.pieces[0])
   if (!p?.canvases) return null
   const items: PromptEntry[] = [
-    { key: 'on', heading: `on ${p.canvases.length} canvases` },
     ...p.canvases.map((id, i) => ({
       key: id,
       label: ws.canvases.find((c) => c.id === id)?.name ?? id,
       current: id === ws.canvas,
-      glyph: id === ws.canvas ? undefined : '→',
       letter: i < 9 ? String(i + 1) : undefined,
       hint: id === ws.canvas ? undefined : id === (p.canvasId || 'main') ? 'go there · made there' : 'go there',
       onSelect: () => id !== ws.canvas && navigate(canvasPath(ws.wid, id)),
     })),
     { key: 'rule', heading: '' },
-    { key: 'also', label: 'also on canvas…', glyph: '⧉', letter: 'a', onSelect: () => (useCanvasView.setState({ toCanvas: { pieces: [p.id], labels: [], screen: asked.screen, share: true } }), 'keep' as const) },
-    { key: 'off', label: 'take it off this canvas', glyph: '−', letter: 't', onSelect: () => takeOffHere(now(), p) },
-    { key: 'delete', label: 'delete everywhere', glyph: '×', letter: 'x', danger: true, onSelect: () => useCanvasView.setState({ confirming: p.id }) },
+    { key: 'also', label: 'also on canvas…', icon: <LinkIcon />, letter: 'a', onSelect: () => (useCanvasView.setState({ toCanvas: { pieces: [p.id], labels: [], screen: asked.screen, share: true } }), 'keep' as const) },
+    { key: 'off', label: 'take it off this canvas', icon: <MinusIcon />, letter: 't', onSelect: () => takeOffHere(now(), p) },
+    { key: 'delete', label: 'delete everywhere', icon: <BinIcon />, letter: 'x', danger: true, onSelect: () => useCanvasView.setState({ confirming: p.id }) },
   ]
-  return <ContextMenu at={asked.screen} what="canvas" items={items} onClose={onClose} prompt={`where "${p.name || KIND_NAME[kindOfPiece(p)]}" is…`} />
+  return <ContextMenu at={asked.screen} what="canvas" head={<MenuHead name={p.name || KIND_NAME[kindOfPiece(p)]} meta={`on ${p.canvases.length} canvases`} />} items={items} onClose={onClose} />
 }
 
 // ⌥1–⌥9 go to the first nine canvases (D-302's session 4), anywhere in the workspace but a field being typed in. Not

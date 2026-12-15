@@ -38,6 +38,7 @@ import type { PromptEntry, PromptItem } from '../../../ui/foundation/promptModel
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Empty } from '../../../ui/primitives/Empty'
 import { PromptField } from '../../../ui/primitives/PromptField'
+import { FindIcon, TargetIcon } from '../../../ui/primitives/hudIcons'
 import { Tabs } from '../../../ui/primitives/Tabs'
 import { PromptOverlay } from '../../../ui/patterns/PromptOverlay'
 import { MinusIcon, PlusIcon } from '../../../ui/primitives/hudIcons'
@@ -149,7 +150,7 @@ function Panel() {
         {
           space: 'places',
           title: here === CANVAS ? 'go to · on the canvas' : 'go to · in the plane',
-          glyph: '⌖',
+          glyph: TARGET,
           count: places.length,
           rows: shownPlaces(places, unfolded).map((p): Row => {
             const n = p.inside ? 0 : inside(p.id)
@@ -190,11 +191,11 @@ function Panel() {
         if (!p.name || !matchesIn(p.name, re, 1).length) continue
         const kind = kindOfPiece(p)
         const place = { id: p.id, space: CANVAS, label: p.name, glyph: PIECE_GLYPH[kind], box: p, whole: true }
-        const row: Row = { id: `piece:${p.id}`, glyph: '⌖', text: p.name, hint: other ? `${KIND_NAME[kind]} · ${name}` : KIND_NAME[kind], dest: { kind: 'place', place, target: { kind: 'space', space: CANVAS, key: `${kind === 'plane' ? 'plane' : kind}:${p.id}`, k: 0 } } }
+        const row: Row = { id: `piece:${p.id}`, glyph: TARGET, text: p.name, hint: other ? `${KIND_NAME[kind]} · ${name}` : KIND_NAME[kind], dest: { kind: 'place', place, target: { kind: 'space', space: CANVAS, key: `${kind === 'plane' ? 'plane' : kind}:${p.id}`, k: 0 } } }
         named.push({ row: tag(row), canvas: c })
       }
     }
-    const places: Group[] = named.length ? [{ space: 'places', title: 'places', glyph: '⌖', count: named.length, rows: named.map((n) => n.row) }] : []
+    const places: Group[] = named.length ? [{ space: 'places', title: 'places', glyph: TARGET, count: named.length, rows: named.map((n) => n.row) }] : []
     return [...places, ...aloneGroups(ws.documents, ws.pieces, bodies, re, user?.id), ...(scope === 'here' ? folded(all, here) : all)]
   }, [going, unfolded, found, scope, here, ws.pieces, ws.spots, ws.places, ws.cards, ws.labels, ws.cells, ws.tasks, ws.documents, ws.workspace, ws.canvas, ws.canvases, bodies, user?.id, fieldText, size, held])
 
@@ -328,6 +329,7 @@ function Panel() {
             reaches the window (passKeys). */}
         <PromptField
           ref={field}
+          sign={<FindIcon />}
           className={styles.line}
           style={{ height: LINE }}
           value={query}
@@ -425,6 +427,8 @@ const SETTLE_MS = 160
 const PREVIEW_MS = 90
 const ROWS_MAX = 150
 const NO_POINT = () => {}
+// A place to go to (D-482: drawn, not a font's `⌖`).
+const TARGET = <TargetIcon />
 const spaceOf = (d: Dest) => `${d.canvas ?? ''}${d.kind === 'place' ? d.place.space : d.kind === 'alone' ? `doc:${d.doc.id}` : d.target.space}`
 const SCOPE_NAME: Record<FindScope, string> = { here: 'here', canvas: 'this canvas', everywhere: 'everywhere' }
 

@@ -11,6 +11,7 @@ import { usePresence, type Peer } from '../../../data/presence'
 import { useThemeAccent } from '../../../state/theme'
 import { useEscapeLayer } from '../../../ui/foundation/useEscapeLayer'
 import { Menu } from '../../../ui/patterns/Menu'
+import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { Avatar } from '../../../ui/primitives/Avatar'
 import { useWs } from './context'
 import styles from './PeopleHere.module.css'
@@ -74,6 +75,7 @@ export function PeopleHere() {
               label={`+${more}`}
               ariaLabel={`${more} more · everyone here`}
               prompt="find someone…"
+              head={<MenuHead name="Everyone here" meta={`${peers.length} people · pick one to follow`} />}
               onOpen={() => setListOpen(true)}
               onClose={() => setListOpen(false)}
               items={peers.map((p) => ({

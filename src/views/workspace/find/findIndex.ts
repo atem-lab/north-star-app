@@ -18,7 +18,7 @@ import { tasksIn, type Task } from '../../../data/tasks'
 import { landing, matchesIn, MOST, type FindItem, type FindTarget } from './find'
 import { pageText, snippet } from '../../../model/findIndex'
 import type { ReactNode } from 'react'
-import { PIECE_GLYPH, TEXT_GLYPH } from '../canvas/glyphs'
+import { CARD_GLYPH, PIECE_GLYPH, TEXT_GLYPH } from '../canvas/glyphs'
 import { kindRecord, type FindCtx } from '../canvas/pieceKinds'
 import type { Place } from '../canvas/goTo'
 import { cardsOn, type Place as CardPlace } from '../../../data/places'
@@ -79,7 +79,7 @@ function pageRows(id: string, text: string, re: RegExp, dest: (k: number) => Des
     const flat = (s: string) => s.replace(/\s+/g, ' ')
     return {
       id: `${id}:${k}`,
-      glyph: '¶',
+      glyph: TEXT_GLYPH.paragraph,
       text: `${from ? '…' : ''}${flat(text.slice(from, b + 60))}${b + 60 < text.length ? '…' : ''}`,
       hint,
       dest: dest(k),
@@ -123,8 +123,8 @@ export function findGroups(data: Data, re: RegExp, here: string): Group[] {
         ...own.flatMap((c): Row[] => {
           if (!c.title || !matchesIn(c.title, re, 1).length) return []
           const box = { x: c.x, y: c.y, w: CARD.w, h: CARD.h }
-          const place: Place = { id: c.id, space: p.id, label: c.title, glyph: '▭', box, whole: true }
-          return [{ id: `card:${c.id}`, glyph: '▭', text: snippet(c.title, re), hint: c.type, tone: c.type, dest: { kind: 'place', place, target: { kind: 'space', space: p.id, key: `card:${c.id}`, k: 0 } } }]
+          const place: Place = { id: c.id, space: p.id, label: c.title, glyph: CARD_GLYPH, box, whole: true }
+          return [{ id: `card:${c.id}`, glyph: CARD_GLYPH, text: snippet(c.title, re), hint: c.type, tone: c.type, dest: { kind: 'place', place, target: { kind: 'space', space: p.id, key: `card:${c.id}`, k: 0 } } }]
         }),
         ...textRows(p.id),
       ]

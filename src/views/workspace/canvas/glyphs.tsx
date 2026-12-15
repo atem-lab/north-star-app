@@ -66,4 +66,50 @@ export const PIECE_GLYPH: Record<PieceKind, ReactNode> = {
     </Drawn>
   ),
 }
-export const TEXT_GLYPH = { heading: 'T', paragraph: '¶', sticky: '▤', section: '⬚', title: '✦' } as const
+// Text's kinds (D-188), drawn as the pieces are (D-482: no font's box glyphs in a menu).
+export const TEXT_GLYPH: Record<'heading' | 'paragraph' | 'sticky' | 'section' | 'title', ReactNode> = {
+  // A capital T.
+  heading: (
+    <Drawn>
+      <path d="M3 3.5h12 M9 3.5v11" />
+    </Drawn>
+  ),
+  // Lines of text, the last short.
+  paragraph: (
+    <Drawn>
+      <path d="M2.5 4h13 M2.5 7.5h13 M2.5 11h13 M2.5 14.5h7" />
+    </Drawn>
+  ),
+  // A note with its corner folded.
+  sticky: (
+    <Drawn>
+      <path d="M2.5 2.5h13v8.5l-4.5 4.5H2.5z M15.5 11H11v4.5" />
+    </Drawn>
+  ),
+  // A frame drawn round things: dashed.
+  section: (
+    <Drawn>
+      <path d="M2 2h14v14H2z" strokeDasharray="2.4 2.2" />
+    </Drawn>
+  ),
+  // The north star.
+  title: (
+    <Drawn>
+      <path d="M9 1.5 10.6 7.4 16.5 9l-5.9 1.6L9 16.5l-1.6-5.9L1.5 9l5.9-1.6z" />
+    </Drawn>
+  ),
+}
+
+// A card of a type (the `+`'s and the right-click's makers): a filled block, coloured by the row's tone.
+export const CARD_GLYPH = (
+  <Drawn>
+    <path d="M2 4h14v10H2z" fill="currentColor" fillOpacity="0.35" />
+    <path d="M2 4h3v10H2z" fill="currentColor" stroke="none" />
+  </Drawn>
+)
+// A package (D-240): cards bound in a frame.
+export const PACKAGE_GLYPH = (
+  <Drawn>
+    <path d="M1.5 3.5h15v11h-15z M4 6.5h4.5v5H4z M9.5 6.5H14v5H9.5z" />
+  </Drawn>
+)

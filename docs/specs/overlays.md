@@ -58,6 +58,8 @@ when it helps. The finder: a search field in the head, results grouped by kind, 
    the one panel (`PromptPanel`): `MenuHead` on paper, `quick` squares, icon rows with `sub`, deleting at the foot, a
    field to find in only for a long list (`FIND_FROM`), a short one holding the keys and its Escape; on it the canvas's
    right-click (a card, text, a link, a piece, a selection, the plane, a document) and the workspaces page's `⋯`.
-   **Left:** heads for the HUD's menus (the `+`, setups, people here), the canvases' switch, move-to and bring; the
-   finder and the guide (`PromptOverlay`), still bare.
+   Then every other menu on it: the `+` (pieces and cards as squares, text as rows), a setup's start over, people here,
+   every deck, the canvases' switch (its new and rename too), move-to and where it is, bringing a card; the finder and
+   the guide get the magnifier and the new rows. Each thing's small picture drawn (`glyphs.tsx`: text's kinds, a card,
+   a package), no font's box glyphs left in a menu.
 4. One positioner; hand-made portals onto it; check:kit refuses a window head or a menu frame by hand.

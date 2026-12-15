@@ -27,8 +27,9 @@ import { usePlace } from '../places/placeStore'
 import { DocsTools } from '../documents/DocsPlace'
 import { newChannel } from '../threads/ThreadInbox'
 import { Button } from '../../../ui/primitives/Button'
-import { PlusIcon } from '../../../ui/primitives/hudIcons'
-import { PIECE_GLYPH, TEXT_GLYPH } from './glyphs'
+import { LinkIcon, PlusIcon } from '../../../ui/primitives/hudIcons'
+import { CARD_GLYPH, PACKAGE_GLYPH, PIECE_GLYPH, TEXT_GLYPH } from './glyphs'
+import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { useWs } from './context'
 import { nearClearIn } from '../../../model/pieceMoves'
 import { makeNewPiece } from './useDraftWizard'
@@ -101,12 +102,12 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
   }
   const text = [
     { key: 'text', heading: 'text' },
-    { key: 'heading', label: 'heading', glyph: TEXT_GLYPH.heading, letter: 'h', onSelect: () => void addText('heading') },
-    { key: 'paragraph', label: 'paragraph', glyph: TEXT_GLYPH.paragraph, letter: 'a', onSelect: () => void addText('paragraph') },
-    { key: 'sticky', label: 'sticky note', glyph: TEXT_GLYPH.sticky, letter: 'n', tone: 'var(--accent-yellow)', onSelect: () => void addText('sticky') },
-    { key: 'section', label: 'section', glyph: TEXT_GLYPH.section, letter: 's', hint: 'draw', onSelect: () => useCanvasView.setState({ drawing: plane ?? CANVAS }) },
+    { key: 'heading', label: 'heading', icon: TEXT_GLYPH.heading, letter: 'h', onSelect: () => void addText('heading') },
+    { key: 'paragraph', label: 'paragraph', icon: TEXT_GLYPH.paragraph, letter: 'a', onSelect: () => void addText('paragraph') },
+    { key: 'sticky', label: 'sticky note', icon: TEXT_GLYPH.sticky, letter: 'n', tone: 'var(--accent-yellow)', onSelect: () => void addText('sticky') },
+    { key: 'section', label: 'section', icon: TEXT_GLYPH.section, letter: 's', hint: 'draw', onSelect: () => useCanvasView.setState({ drawing: plane ?? CANVAS }) },
     // The project title goes on the canvas only, once (D-190).
-    ...(hasTitle || plane ? [] : [{ key: 'title', label: 'project title', glyph: TEXT_GLYPH.title, letter: 'i', onSelect: () => void addText('title') }]),
+    ...(hasTitle || plane ? [] : [{ key: 'title', label: 'project title', icon: TEXT_GLYPH.title, letter: 'i', onSelect: () => void addText('title') }]),
   ]
   const add = (kind: PieceKind, template?: { name: string; setup: () => MatrixSetup | TableSetup }) => makeNewPiece(wid, kind, shownPieces(pieces, cards), template?.setup(), template?.name)
   const bringHere = () => {
@@ -133,35 +134,35 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
         }
         ariaLabel={plane ? 'Add to the plane' : 'Add to the canvas'}
         prompt="add…"
+        head={<MenuHead name={plane ? 'Add to this plane' : 'Add to the canvas'} meta="at the middle of the screen" />}
         data-learn="plus"
         panelLearn={{ 'data-learn': 'plus-menu' }}
         onOpen={() => learn('plus-open', { plane: !!plane })}
         items={
           plane
             ? [
-                { key: 'cards', heading: 'card' },
-                ...CARD_TYPES.map((t) => ({ key: t, label: t, glyph: '▌', letter: CARD_LETTER[t], tone: CARD_TONE[t], onSelect: () => void addHere(t) })),
+                // What it's for: a card of each type, then a package, side by side (D-482).
+                ...CARD_TYPES.map((t) => ({ key: t, label: t, quick: true, icon: CARD_GLYPH, letter: CARD_LETTER[t], tone: CARD_TONE[t], onSelect: () => void addHere(t) })),
                 // A package (D-240): picked from the plane's cards, as a section is drawn.
-                { key: 'package', label: 'package', glyph: '▣', letter: 'k', tone: CARD_TONE.package, hint: 'select', onSelect: () => useCanvasView.setState({ packing: plane, drawing: null }) },
+                { key: 'package', label: 'package', quick: true, icon: PACKAGE_GLYPH, letter: 'k', tone: CARD_TONE.package, onSelect: () => useCanvasView.setState({ packing: plane, drawing: null }) },
                 ...text,
                 // One already on another plane (D-281), last under a rule (D-291): the menu turns into the list of them,
                 // opening where it did.
                 { key: 'rule', heading: '' },
-                { key: 'existing', label: 'existing card…', glyph: '⧉', letter: 'e', hint: 'from another plane', onSelect: () => bringHere() },
+                { key: 'existing', label: 'existing card…', icon: <LinkIcon />, letter: 'e', sub: 'one already on another plane', onSelect: () => bringHere() },
               ]
             : [
-                { key: 'canvas', heading: 'on the canvas' },
-                { key: 'plane', label: 'plane', glyph: PIECE_GLYPH.plane, letter: 'p', onSelect: () => void add('plane') },
+                { key: 'plane', label: 'plane', quick: true, icon: PIECE_GLYPH.plane, letter: 'p', onSelect: () => void add('plane') },
                 // A matrix (D-204), made in its wizard (D-212); its setup changes all of it after.
-                { key: 'matrix', label: 'matrix…', glyph: PIECE_GLYPH.matrix, letter: 'm', hint: 'two lists crossed', onSelect: () => useMatrixUi.setState({ wizard: true }) },
+                { key: 'matrix', label: 'matrix…', quick: true, icon: PIECE_GLYPH.matrix, letter: 'm', onSelect: () => useMatrixUi.setState({ wizard: true }) },
                 // A table (D-209), made in its wizard (D-218), as a matrix is.
-                { key: 'table', label: 'table…', glyph: PIECE_GLYPH.table, letter: 't', hint: 'rows by rules, any columns', onSelect: () => useTableUi.setState({ wizard: true }) },
+                { key: 'table', label: 'table…', quick: true, icon: PIECE_GLYPH.table, letter: 't', onSelect: () => useTableUi.setState({ wizard: true }) },
                 // The documents list (D-232); a document on its own comes out of it (or a file dropped on the canvas).
-                { key: 'documents', label: 'documents', glyph: PIECE_GLYPH.documents, letter: 'd', hint: '.md, images, pdfs', onSelect: () => void add('documents') },
+                { key: 'documents', label: 'documents', quick: true, icon: PIECE_GLYPH.documents, letter: 'd', onSelect: () => void add('documents') },
                 // A kanban (D-251): the team's tasks in columns, or cards by a field (D-268), made in its wizard.
-                { key: 'kanban', label: 'deck…', glyph: PIECE_GLYPH.kanban, letter: 'k', hint: 'tasks or cards in columns', onSelect: () => useKanbanUi.setState({ wizard: true }) },
+                { key: 'kanban', label: 'deck…', quick: true, icon: PIECE_GLYPH.kanban, letter: 'k', onSelect: () => useKanbanUi.setState({ wizard: true }) },
                 // A timeline (D-262): the kanbans' tasks on a row of days.
-                { key: 'timeline', label: 'timeline', glyph: PIECE_GLYPH.timeline, letter: 'l', hint: 'tasks by due day', onSelect: () => void add('timeline') },
+                { key: 'timeline', label: 'timeline', quick: true, icon: PIECE_GLYPH.timeline, letter: 'l', onSelect: () => void add('timeline') },
                 ...text,
               ]
         }

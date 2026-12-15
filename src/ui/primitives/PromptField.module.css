@@ -17,6 +17,18 @@
   font-family: var(--font-mono);
 }
 
+/* A drawn sign (a menu's or the finder's magnifier, D-482): dim, an icon's size, not the prompt's magenta. */
+.sign:has(> svg) {
+  display: grid;
+  place-items: center;
+  color: var(--fg-dim);
+}
+
+.sign > svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+
 /* The field inside has no well of its own (D-384) and no room round it: the prompt's row is the line. */
 /* Held by the row too, so Field's own hover and focus fills (loaded in any order) never win. */
 .prompt .input,

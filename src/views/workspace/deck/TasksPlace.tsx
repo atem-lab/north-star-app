@@ -22,6 +22,7 @@ import type { Task } from '../../../data/tasks'
 import { useCanvasView } from '../canvas/viewStore'
 import { Tabs } from '../../../ui/primitives/Tabs'
 import { Menu } from '../../../ui/patterns/Menu'
+import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { Num } from '../../../ui/primitives/Rule'
 import { leadingNumber } from '../../../model/words'
 import { Button } from '../../../ui/primitives/Button'
@@ -167,6 +168,7 @@ export function TasksPlace({ page = false, editor, head }: { page?: boolean; edi
           summary={decks.length}
           ariaLabel="Every deck"
           prompt="a deck…"
+          head={<MenuHead name="Every deck" meta={`${decks.length} decks in this workspace`} />}
           items={decks.map((d, i) => ({ key: d.id, glyph: <Num n={leadingNumber(d.name ?? '')?.num ?? i + 1} />, label: leadingNumber(d.name ?? '')?.rest || d.name || 'deck', hint: onOf(d), current: d.id === tab, onSelect: () => setTab(d.id) }))}
         />
       )}

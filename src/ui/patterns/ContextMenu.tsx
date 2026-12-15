@@ -11,10 +11,10 @@ import styles from './ContextMenu.module.css'
 
 // `prompt`, `empty`: for a list that isn't about what's under the pointer (D-281: the cards to bring).
 // `more`: items made from what's typed (the canvases' `new canvas "…"`, D-302).
-type Props = { at: [number, number]; items: PromptEntry[]; what: string; head?: ReactNode; onClose: () => void; prompt?: string; empty?: string; wide?: boolean; more?: (typed: string) => PromptEntry[]; 'data-learn'?: string }
+type Props = { at: [number, number]; items: PromptEntry[]; what: string; head?: ReactNode; line?: boolean; onClose: () => void; prompt?: string; empty?: string; wide?: boolean; more?: (typed: string) => PromptEntry[]; 'data-learn'?: string }
 
 // `data-learn` names it for the onboarding's lessons (D-315): the right-click menu, the move-to prompt.
-export function ContextMenu({ at, items, what, head, onClose, prompt, empty, wide, more, 'data-learn': learnAs }: Props) {
+export function ContextMenu({ at, items, what, head, line, onClose, prompt, empty, wide, more, 'data-learn': learnAs }: Props) {
   const root = useRef<HTMLElement>(null)
   useFocusCameFrom(root)
   useDismiss(root, () => onClose(), { wheel: true, escape: true })
@@ -29,7 +29,7 @@ export function ContextMenu({ at, items, what, head, onClose, prompt, empty, wid
       onPointerDown={(e: React.PointerEvent) => e.stopPropagation()}
       onContextMenu={(e: React.MouseEvent) => (e.preventDefault(), e.stopPropagation())}
     >
-      <PromptPanel head={head} items={items} ariaLabel={prompt ? what : `On this ${what}`} prompt={prompt ?? 'find…'} empty={empty} onClose={onClose} more={more} />
+      <PromptPanel head={head} line={line} items={items} ariaLabel={prompt ? what : `On this ${what}`} prompt={prompt ?? 'find…'} empty={empty} onClose={onClose} more={more} />
     </Appear>
   )
 }

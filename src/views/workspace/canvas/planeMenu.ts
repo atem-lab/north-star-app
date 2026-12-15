@@ -11,7 +11,7 @@ import { addLabel, deleteLabel, PARA_W, STICKY_W, type Label } from '../../../da
 import { snap, GRID } from '../../../data/grid'
 import { useCanvasView } from './viewStore'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
-import { TEXT_GLYPH } from './glyphs'
+import { CARD_GLYPH, TEXT_GLYPH } from './glyphs'
 import { linkTone } from '../plane/PlaneLinks'
 import { clipboard, deleteHere, onPlane, packageThese, pasteSame, selectedIds, setSelection } from './selection'
 import { foldsOf } from '../../../model/cardInside'
@@ -186,16 +186,16 @@ function emptyItems(c: Ctx): PromptEntry[] {
     ...(clipboard.cards.length
       ? [{ key: 'same', label: `the same ${clipboard.cards.length > 1 ? `${clipboard.cards.length} cards` : 'card'} here`, icon: icon(LinkIcon), onSelect: () => pasteSame(c.wid, c.plane, { cards: c.all, places: c.places, edges: c.edges }, [x, y]) }]
       : []),
-    { key: 'cards', heading: 'add a card here' },
-    ...CARD_TYPES.map((t) => ({ key: t, label: t, glyph: '▌', letter: CARD_LETTER[t], tone: TONE[t], onSelect: () => void card(t) })),
-    { key: 'text', heading: 'text here' },
-    { key: 'heading', label: 'heading', glyph: TEXT_GLYPH.heading, letter: 'h', onSelect: () => void text('heading') },
-    { key: 'paragraph', label: 'paragraph', glyph: TEXT_GLYPH.paragraph, letter: 'a', onSelect: () => void text('paragraph') },
-    { key: 'sticky', label: 'sticky note', glyph: TEXT_GLYPH.sticky, letter: 'n', tone: 'var(--accent-yellow)', onSelect: () => void text('sticky') },
+    // A card of each type, side by side (D-482); the head says it goes where you pressed.
+    ...CARD_TYPES.map((t) => ({ key: t, label: t, quick: true, icon: CARD_GLYPH, letter: CARD_LETTER[t], tone: TONE[t], onSelect: () => void card(t) })),
+    { key: 'text', heading: 'text' },
+    { key: 'heading', label: 'heading', icon: TEXT_GLYPH.heading, letter: 'h', onSelect: () => void text('heading') },
+    { key: 'paragraph', label: 'paragraph', icon: TEXT_GLYPH.paragraph, letter: 'a', onSelect: () => void text('paragraph') },
+    { key: 'sticky', label: 'sticky note', icon: TEXT_GLYPH.sticky, letter: 'n', tone: 'var(--accent-yellow)', onSelect: () => void text('sticky') },
     // One already on another plane (D-281), last under a rule as in the `+` (D-291): the menu turns into the list of
     // them, where it was.
     { key: 'rule', heading: '' },
-    { key: 'existing', label: 'existing card…', icon: icon(LinkIcon), letter: 'e', hint: 'from another plane', onSelect: () => useCanvasView.setState({ bringing: { plane: c.plane, at: c.at, screen: c.screen } }) },
+    { key: 'existing', label: 'existing card…', icon: icon(LinkIcon), letter: 'e', sub: 'one already on another plane', onSelect: () => useCanvasView.setState({ bringing: { plane: c.plane, at: c.at, screen: c.screen } }) },
   ]
 }
 

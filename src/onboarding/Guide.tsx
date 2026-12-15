@@ -15,6 +15,7 @@ import type { Role } from './lessons'
 import { useProgress } from './progress'
 import styles from './Guide.module.css'
 import { PromptField } from '../ui/primitives/PromptField'
+import { FindIcon, TargetIcon } from '../ui/primitives/hudIcons'
 import { Tabs } from '../ui/primitives/Tabs'
 import { Label } from '../ui/primitives/Label'
 import { PromptOverlay } from '../ui/patterns/PromptOverlay'
@@ -88,6 +89,7 @@ function Line({ field, query, setQuery, onKeyDown }: { field: React.RefObject<HT
   return (
     <PromptField
       ref={field as React.Ref<HTMLInputElement | HTMLTextAreaElement | null>}
+      sign={<FindIcon />}
       className={styles.line}
       value={query}
       onChange={setQuery}
@@ -196,7 +198,7 @@ function ListGuide({ model, onClose, onPlay, reach, resume }: { model: GuideMode
   // The rows as the prompt's entries (D-350): what's showing now first, then the guide's own rows.
   const entries = useMemo<PromptEntry[]>(
     () => [
-      ...(nowShown ? [{ key: '#now', heading: 'showing now' }, { key: NOW, label: reach!.title, glyph: '◆', onSelect: NOOP }] : []),
+      ...(nowShown ? [{ key: '#now', heading: 'showing now' }, { key: NOW, label: reach!.title, icon: <TargetIcon />, onSelect: NOOP }] : []),
       ...rows.map((r) => entryOf(r, () => (toggle(foldKey(r)!), setSelKey(r.key), field.current?.focus()))),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps

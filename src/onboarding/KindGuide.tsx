@@ -19,7 +19,8 @@ import { useProgress } from './progress'
 import styles from './KindGuide.module.css'
 import { CARD_TONE } from '../ui/foundation/cardTone'
 import { Button } from '../ui/primitives/Button'
-import { PIECE_GLYPH } from '../views/workspace/canvas/glyphs'
+import { CARD_GLYPH, PACKAGE_GLYPH, PIECE_GLYPH, TEXT_GLYPH } from '../views/workspace/canvas/glyphs'
+import { LinkIcon } from '../ui/primitives/hudIcons'
 
 type Props = { menu: DOMRect; row: string | null; where: 'canvas' | 'plane'; onHide: () => void }
 
@@ -38,18 +39,18 @@ const LOOK: Record<string, { glyph: ReactNode; tone?: string }> = {
   documents: { glyph: PIECE_GLYPH.documents },
   kanban: { glyph: PIECE_GLYPH.kanban },
   timeline: { glyph: PIECE_GLYPH.timeline },
-  heading: { glyph: 'T' },
-  paragraph: { glyph: '¶' },
-  sticky: { glyph: '▤', tone: 'var(--accent-yellow)' },
-  section: { glyph: '⬚' },
-  title: { glyph: '✦' },
-  customer: { glyph: '▌', tone: CARD_TONE.customer },
-  problem: { glyph: '▌', tone: CARD_TONE.problem },
-  competitor: { glyph: '▌', tone: CARD_TONE.competitor },
-  idea: { glyph: '▌', tone: CARD_TONE.idea },
-  feature: { glyph: '▌', tone: CARD_TONE.feature },
-  package: { glyph: '▣', tone: CARD_TONE.package },
-  existing: { glyph: '⧉' },
+  heading: { glyph: TEXT_GLYPH.heading },
+  paragraph: { glyph: TEXT_GLYPH.paragraph },
+  sticky: { glyph: TEXT_GLYPH.sticky, tone: 'var(--accent-yellow)' },
+  section: { glyph: TEXT_GLYPH.section },
+  title: { glyph: TEXT_GLYPH.title },
+  customer: { glyph: CARD_GLYPH, tone: CARD_TONE.customer },
+  problem: { glyph: CARD_GLYPH, tone: CARD_TONE.problem },
+  competitor: { glyph: CARD_GLYPH, tone: CARD_TONE.competitor },
+  idea: { glyph: CARD_GLYPH, tone: CARD_TONE.idea },
+  feature: { glyph: CARD_GLYPH, tone: CARD_TONE.feature },
+  package: { glyph: PACKAGE_GLYPH, tone: CARD_TONE.package },
+  existing: { glyph: <LinkIcon /> },
 }
 
 const seenId = (key: string) => `kind-guide:${key}`

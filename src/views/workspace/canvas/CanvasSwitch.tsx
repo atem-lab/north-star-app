@@ -2,6 +2,8 @@
 // canvas's after it; a click opens the prompt (D-222) with the canvases in order (`•` the one shown), then `+ new
 // canvas`, rename, move up or down and delete for those who edit. Typing a name nobody has offers it as a new canvas.
 // Naming (new or rename) turns the same prompt into its `>` line. Delete asks in the hazard confirm.
+import { MenuHead } from '../../../ui/patterns/MenuHead'
+import { BinIcon, EditIcon, NextIcon, PlusIcon, PrevIcon } from '../../../ui/primitives/hudIcons'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
@@ -39,7 +41,6 @@ export function CanvasCrumb({ label, current }: { label: string; current: boolea
   const taken = (name: string) => canvases.some((c) => c.name.toLowerCase() === name.toLowerCase())
 
   const list: PromptEntry[] = [
-    { key: 'canvases', heading: 'canvases' },
     ...canvases.map((c, i) => ({
       key: c.id,
       label: c.name,
@@ -52,24 +53,24 @@ export function CanvasCrumb({ label, current }: { label: string; current: boolea
     ...(editor
       ? [
           { key: 'rule', heading: '' },
-          { key: 'new', label: 'new canvas', glyph: '+', letter: 'n', hint: 'name it', onSelect: () => (setOpen((o) => o && { ...o, mode: 'new' }), 'keep') },
-          { key: 'rename', label: `rename "${shown.name}"`, glyph: '✎', letter: 'r', onSelect: () => (setOpen((o) => o && { ...o, mode: 'rename' }), 'keep') },
-          ...(canvases.length > 1 && canvases[0].id !== shown.id ? [{ key: 'up', label: 'move it up', glyph: '↑', onSelect: () => void moveCanvas(wid, canvases, shown.id, -1) }] : []),
-          ...(canvases.length > 1 && canvases[canvases.length - 1].id !== shown.id ? [{ key: 'down', label: 'move it down', glyph: '↓', onSelect: () => void moveCanvas(wid, canvases, shown.id, 1) }] : []),
+          { key: 'new', label: 'new canvas', quick: true, icon: <PlusIcon />, letter: 'n', onSelect: () => (setOpen((o) => o && { ...o, mode: 'new' }), 'keep') },
+          { key: 'rename', label: 'rename', quick: true, icon: <EditIcon />, letter: 'r', onSelect: () => (setOpen((o) => o && { ...o, mode: 'rename' }), 'keep') },
+          ...(canvases.length > 1 && canvases[0].id !== shown.id ? [{ key: 'up', label: 'move it up', icon: <PrevIcon />, onSelect: () => void moveCanvas(wid, canvases, shown.id, -1) }] : []),
+          ...(canvases.length > 1 && canvases[canvases.length - 1].id !== shown.id ? [{ key: 'down', label: 'move it down', icon: <NextIcon />, onSelect: () => void moveCanvas(wid, canvases, shown.id, 1) }] : []),
           // Not the first (`main`): every workspace has it (D-302's review).
-          ...(canvases.length > 1 && shown.id !== MAIN ? [{ key: 'delete', label: `delete "${shown.name}"`, glyph: '×', letter: 'x', danger: true, onSelect: () => setDeleting(shown) }] : []),
+          ...(canvases.length > 1 && shown.id !== MAIN ? [{ key: 'delete', label: 'delete', icon: <BinIcon />, letter: 'x', danger: true, onSelect: () => setDeleting(shown) }] : []),
         ]
       : []),
   ]
   // Typed: a name nobody has is a new canvas.
   const offerNew = (typed: string): PromptEntry[] =>
-    editor && typed && !taken(typed) ? [{ key: 'make', label: `new canvas "${typed.slice(0, CANVAS_NAME_MAX)}"`, glyph: '+', onSelect: () => void make(typed) }] : []
+    editor && typed && !taken(typed) ? [{ key: 'make', label: `new canvas "${typed.slice(0, CANVAS_NAME_MAX)}"`, icon: <PlusIcon />, onSelect: () => void make(typed) }] : []
   const naming = (typed: string): PromptEntry[] =>
     !typed
       ? []
       : open?.mode === 'rename'
-        ? [{ key: 'rename', label: `rename to "${typed.slice(0, CANVAS_NAME_MAX)}"`, glyph: '✎', onSelect: () => void renameCanvas(wid, shown, typed) }]
-        : [{ key: 'make', label: `make "${typed.slice(0, CANVAS_NAME_MAX)}"`, glyph: '+', onSelect: () => void make(typed) }]
+        ? [{ key: 'rename', label: `rename to "${typed.slice(0, CANVAS_NAME_MAX)}"`, icon: <EditIcon />, onSelect: () => void renameCanvas(wid, shown, typed) }]
+        : [{ key: 'make', label: `make "${typed.slice(0, CANVAS_NAME_MAX)}"`, icon: <PlusIcon />, onSelect: () => void make(typed) }]
 
   const goes = deleting ? canvasGoes(deleting.id, now()) : null
   return (
@@ -98,7 +99,7 @@ export function CanvasCrumb({ label, current }: { label: string; current: boolea
         createPortal( // kit-ok: the prompt (ContextMenu) over everything, not a dialog
           <div className={styles.layer}>
             {open.mode === 'list' ? (
-              <ContextMenu key="list" at={open.at} what="canvas" items={list} onClose={close} prompt="go to a canvas…" more={offerNew} />
+              <ContextMenu key="list" at={open.at} what="canvas" head={<MenuHead name={shown.name} meta={`${canvases.length === 1 ? 'the only canvas' : `one of ${canvases.length} canvases`} · ${plural(piecesOn(shown.id, pieces, spots).length, 'piece')}`} />} items={list} onClose={close} prompt="find or name a canvas…" more={offerNew} />
             ) : (
               <ContextMenu
                 key={open.mode}
@@ -106,7 +107,9 @@ export function CanvasCrumb({ label, current }: { label: string; current: boolea
                 what="canvas"
                 items={[]}
                 onClose={close}
-                prompt={open.mode === 'new' ? 'name the new canvas…' : `rename "${shown.name}"…`}
+                head={<MenuHead name={open.mode === 'new' ? 'A new canvas' : `Rename "${shown.name}"`} />}
+                line
+                prompt="its name…"
                 empty={`a name, up to ${CANVAS_NAME_MAX} letters`}
                 more={naming}
               />
