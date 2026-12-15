@@ -1,50 +1,37 @@
-// What a situation starts from (D-472, docs/specs/situations.md §2): who is signed in (`?person=`) and what data there
-// is (`?data=`), written into the Firebase in memory when the app starts Firebase (`initializeApp`). The workspaces are
-// the demo's own fixtures (src/demo/fixtures/), turned into their documents by ops/docs.ts' `toDocs` (held to the round
-// trip by tests/unit/ops.test.ts), under fixed ids, so an address like `/workspaces/pazar?focus=p-lunch` opens the same
-// thing every time.
-import { toDocs } from '../../ops/docs'
-import { PEOPLE, WID, pazar, workspace } from '../../demo/fixtures/pazar'
-import { PERSONS, personKey } from './persons'
-import { seenAll } from '../../data/flowSeed'
-import { memory } from '../../memory'
-
-type Role = 'owner' | 'editor' | 'viewer'
-
-const put = (path: string, data: object) => memory.docs.set(path, structuredClone(data))
-const without = ({ id: _id, ...rest }: Record<string, unknown>) => rest
-
-// A workspace from a fixture: its document, every content document, its members, its documents' bodies.
-function writeWorkspace(ws: typeof pazar & { wid: string; workspace: typeof workspace }) {
-  const roles: Record<string, Role> = { [PERSONS.owner.uid]: 'owner', [PERSONS.editor.uid]: 'editor', [PERSONS.viewer.uid]: 'viewer', [PEOPLE.jonas.uid]: 'editor' }
-  put(`workspaces/${ws.wid}`, { ...without(ws.workspace as unknown as Record<string, unknown>), ownerId: PERSONS.owner.uid, memberIds: Object.keys(roles), roles })
-  const docs = toDocs({ ...ws, canvas: 'main' })
-  for (const [coll, byId] of docs) {
-    if (coll === 'workspace') continue
-    for (const [id, d] of byId) put(coll === 'docBodies' ? `workspaces/${ws.wid}/documents/${id}/content/body` : `workspaces/${ws.wid}/${coll}/${id}`, without(d))
-  }
-  const names: Record<string, string> = { [PERSONS.owner.uid]: PERSONS.owner.name, [PERSONS.editor.uid]: PERSONS.editor.name, [PERSONS.viewer.uid]: PERSONS.viewer.name, [PEOPLE.jonas.uid]: PEOPLE.jonas.name }
-  for (const [uid, name] of Object.entries(names)) put(`workspaces/${ws.wid}/members/${uid}`, { name, joinedAt: ws.workspace.createdAt })
-}
-
-// Every lesson seen, so none covers what the situation is about; a new person has seen nothing.
-const seenAllBy = (uid: string) => put(`users/${uid}/private/onboarding`, seenAll(memory.now()))
+// What a situation starts from (D-472, docs/specs/situations.md §2): the world the address names, who is signed in
+// (`?person=`) and what data there is (`?data=`), planted into Firebase in memory when the app starts Firebase
+// (`initializeApp`, src/memory/world.ts). Its workspace is the demo's own Pazar under its fixed id, so an address like
+// `/workspaces/pazar?focus=p-lunch` opens the same thing every time.
+import { WID, pazar, workspace } from '../../demo/fixtures/pazar'
+import { CAST } from '../../demo/fixtures/cast'
+import { personKey } from './persons'
+import { plant, type World } from '../../memory/world'
 
 const param = (name: string) => new URLSearchParams(location.search).get(name)
 
-export function seedSituation() {
-  if (PERSONS.owner.uid !== PEOPLE.you.uid || PERSONS.editor.uid !== PEOPLE.ayla.uid || PERSONS.viewer.uid !== PEOPLE.lena.uid)
-    throw new Error("situations: persons.ts no longer names Pazar's people (src/demo/fixtures/pazar.ts)")
+// Pazar with someone waiting on its owner: an invite by email and a request to join.
+const withPazar = (): Partial<World> => ({
+  workspaces: [{ ...pazar, wid: WID, workspace }],
+  docs: {
+    [`invites/${WID}_${CAST.ines.email}`]: { workspaceId: WID, email: CAST.ines.email, name: workspace.name, memberCount: workspace.memberIds.length, invitedBy: workspace.ownerId, at: workspace.createdAt },
+    [`joinRequests/${WID}_${CAST.arda.uid}`]: { workspaceId: WID, uid: CAST.arda.uid, name: CAST.arda.name, email: CAST.arda.email, code: workspace.inviteCode || 'PAZAR1', createdAt: workspace.createdAt },
+  },
+})
+
+export function situationWorld(): World {
   // Kept for the tab, as the person is (persons.ts): a page the app moves to without the address keeps it.
   const named = param('data')
   if (named) sessionStorage.setItem('situation:data', named) // kit-ok: the stage's own session, dev only
   const data = named ?? sessionStorage.getItem('situation:data') ?? 'pazar' // kit-ok: the stage's own session, dev only
-  if (data === 'pazar') writeWorkspace({ ...pazar, wid: WID, workspace })
-  for (const p of Object.values(PERSONS)) if (p.uid !== PERSONS.new.uid) seenAllBy(p.uid)
-  // Waiting on the owner: an invite by email and a request to join.
-  if (data === 'pazar') {
-    put(`invites/${WID}_${PERSONS.invited.email}`, { workspaceId: WID, email: PERSONS.invited.email, name: workspace.name, memberCount: 4, invitedBy: PERSONS.owner.uid, at: workspace.createdAt })
-    put(`joinRequests/${WID}_${PERSONS.asking.uid}`, { workspaceId: WID, uid: PERSONS.asking.uid, name: PERSONS.asking.name, email: PERSONS.asking.email, code: workspace.inviteCode ?? 'PAZAR1', createdAt: workspace.createdAt })
+  const world = data === 'pazar' ? withPazar() : {}
+  const admin = personKey() === 'lab-admin' ? { [`admins/${CAST.you.uid}`]: { at: workspace.createdAt } } : {}
+  return {
+    people: Object.values(CAST),
+    ...world,
+    // Everyone but the new person has seen every lesson.
+    seenAll: Object.values(CAST).filter((p) => p !== CAST.noor).map((p) => p.uid),
+    docs: { ...world.docs, ...admin },
   }
-  if (personKey() === 'lab-admin') put(`admins/${PERSONS.owner.uid}`, { at: workspace.createdAt })
 }
+
+export const seedSituation = () => plant(situationWorld())

@@ -6,9 +6,9 @@ import type { Piece, Workspace } from '../../data/model'
 import type { WorkspaceData } from '../../data/workspaceData'
 import type { Card } from '../../data/cards'
 import { MAIN } from '../../data/canvases'
+import { DEMO_USER } from './cast'
 
 // The demo's person (no Firebase user: the demo realm has none).
-const DEMO_USER = { uid: 'demo', name: 'You' }
 
 export const WID = 'demo'
 export const PLANE = 'pazar'

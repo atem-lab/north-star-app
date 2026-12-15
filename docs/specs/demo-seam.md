@@ -1,6 +1,6 @@
 # One data path everywhere: a backend port with two adapters (REFACTOR-PLAN D15)
 
-_Status: accepted 2026-12-15 (D-494), every choice in §5 taken; steps 1 and 2 built. The user: no repeated code or
+_Status: accepted 2026-12-15 (D-494), every choice in §5 taken; steps 1 to 3 built. The user: no repeated code or
 duplication, adapters if they make sense._
 
 ## 1. What is written twice today
@@ -89,7 +89,9 @@ check:kit refuses from then on: `firebase/*` imported outside the firebase adapt
 2. **The memory adapter** moved to `src/memory/` from the stage's, its ties to the stage (address seed, people, the
    tab's session) the page's `host`; the dev switch; the stage on the port instead of aliases (check:situations).
    _Done 2026-12-15: the first load as before (202.0 KB); situations 39; tests untouched._
-3. **One world**: `plant`, one cast; the stage's seed rewritten as a world.
+3. **One world**: `plant`, one cast; the stage's seed rewritten as a world. _Done 2026-12-16: `src/memory/world.ts`
+   (`World`, `plant`, `seenAll`), the cast in src/demo/fixtures/cast.ts (Pazar's team and the stage's keys point at it;
+   the demo still calls the cast's `you` "You", `DEMO_USER`, until step 4 decides)._
 4. **The gallery and the demo on memory**: their entries set it; lists, glances (by the server's steps, port 2),
    threads and who you are planted, not faked; the made-up paths deleted; every gallery state shot before and after.
 5. **Workspaces opened the real way** in Stage and Mount, `set(change)` as writes; check:scenes and check:gallery:live

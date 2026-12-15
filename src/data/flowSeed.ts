@@ -7,8 +7,7 @@ import { collection, doc } from './backend/firestore'
 import { putDoc } from './writes'
 import { fetchDocs } from './reads'
 import { BUNDLE_COLLECTIONS, BUNDLE_FORMAT, BUNDLE_VERSION, type Bundle } from '../io/bundle'
-import { LESSONS } from '../onboarding/lessons'
-import { RELEASES } from '../onboarding/releases'
+import { seenAll } from '../memory/world'
 import { signInAsTestUser } from './auth'
 import { firebase } from './firebase'
 import { db } from './store'
@@ -24,21 +23,6 @@ export async function signIn(name = 'Alice') {
   await putDoc(doc(db(), 'users', user.uid, 'private', 'onboarding'), seenAll(Date.now()))
   return user.uid
 }
-
-// A person's onboarding with every lesson seen, the welcome done, the newest release given: nothing the coach shows
-// over a flow or a situation (src/situations/firebase/seed.ts).
-export const seenAll = (now: number) => ({
-  v: 1,
-  audience: 'new',
-  startedAt: now,
-  seen: Object.fromEntries(LESSONS.map((l) => [l.id, l.v])),
-  armed: [],
-  tipsOff: true,
-  lastRelease: RELEASES[0]?.id ?? '',
-  welcome: 'done',
-  at: { tipsOff: now, welcome: now, lastRelease: now },
-  updatedAt: now,
-})
 
 // A workspace made from `seed` (the bundle's collections, each doc with its own `id`), and the new ids of its pieces by
 // name and its cards by title, as the import gave them new ones.

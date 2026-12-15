@@ -18,14 +18,15 @@ import type { Doc } from '../../data/documents'
 import { SCALES } from '../../data/scales'
 import { MAIN } from '../../data/canvases'
 import { DEMO_DAY } from '../clock'
+import { CAST, DEMO_USER } from './cast'
 
 export const WID = 'pazar'
-export const DEMO_USER = { uid: 'demo', name: 'You' }
+export { DEMO_USER }
 // A week before the demo's day, so "2m ago"-style times read as last week's work.
 const AT = DEMO_DAY - 7 * 24 * 3600 * 1000
 
-// The team (only names: the demo has no accounts).
-export const PEOPLE = { you: { uid: 'demo', name: 'You' }, ayla: { uid: 'u-ayla', name: 'Ayla Demir' }, jonas: { uid: 'u-jonas', name: 'Jonas Weber' }, lena: { uid: 'u-lena', name: 'Lena Hoffmann' } }
+// The team, from the cast.
+export const PEOPLE = { you: DEMO_USER, ayla: CAST.ayla, jonas: CAST.jonas, lena: CAST.lena }
 
 export const workspace: WithId<Workspace> = {
   id: WID,
