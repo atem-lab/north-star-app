@@ -45,6 +45,7 @@ import { WorkspaceTile, type Glance } from './pieces'
 import { AwayPanel, WaitingPanel } from './ForYou'
 import { WorkspaceFind, type Note, type Row } from './WorkspaceFind'
 import { first, workspaceHues } from './glanceWords'
+import { nextGreeting } from './greetings'
 import { PieceCard } from '../../ui/patterns/PieceCard'
 import { WorkspacePicture } from './WorkspacePicture'
 import styles from './Workspaces.module.css'
@@ -79,6 +80,8 @@ export function Workspaces({ user }: { user: AuthUser }) {
     setNote((n) => (n?.asked && !askedFor.split(',').includes(n.asked) ? null : n))
   }, [askedFor])
   const none = !workspaces.isLoading && sorted.length === 0
+  // By the clock, or every third opening in this browser a light line (greetings.ts); picked once as the page opens.
+  const [hello] = useState(() => nextGreeting(user.name ? first(user.name) : undefined))
   // The page takes the whole width only on a first visit once it's known nothing waits on the right (an invite, a
   // request, an address to confirm); with workspaces the right column keeps its place, so nothing jumps when what
   // waits or what moved comes in after the page.
@@ -276,8 +279,7 @@ export function Workspaces({ user }: { user: AuthUser }) {
         <header className={styles.head}>
           <div className={styles.hello}>
             <Appear as="h1" className={styles.title} duration={400}>
-              {none ? 'Welcome' : greeting()}
-              {user.name ? `, ${first(user.name)}` : ''}
+              {none ? `Welcome${user.name ? `, ${first(user.name)}` : ''}` : hello}
             </Appear>
           </div>
         </header>
@@ -409,14 +411,6 @@ function GlanceOf({ wid, uid, visit, onGlance }: { wid: string; uid: string; vis
   const key = JSON.stringify([tasks, since, names, newTasks])
   useEffect(() => onGlance(wid, { tasks, since, names, newTasks }), [wid, key, onGlance]) // eslint-disable-line react-hooks/exhaustive-deps
   return null
-}
-
-// Good morning, afternoon or evening, by this computer's clock.
-const MORNING_ENDS = 12
-const AFTERNOON_ENDS = 18
-function greeting() {
-  const h = new Date().getHours()
-  return h < MORNING_ENDS ? 'Good morning' : h < AFTERNOON_ENDS ? 'Good afternoon' : 'Good evening'
 }
 
 function AskingOf({ wid, onCount }: { wid: string; onCount: (wid: string, n: number) => void }) {

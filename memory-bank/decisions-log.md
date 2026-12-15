@@ -8534,3 +8534,17 @@ already faint, and it all but vanished. Now one token, `--backdrop-veil` (tokens
 - **Where:** src/styles/tokens.css, src/views/workspaces/Workspaces.tsx, Workspaces.module.css;
   docs/specs/workspaces-page.md.
   Checked in headless Chrome on the situations stage (`?person=owner&data=pazar`), both themes, before and after.
+
+### D-484 · 2026-12-15 · Accepted (the user: "bu karşılamaları arttırıp komikleştirebiliriz… komik olanlar random, bir saate bağlı olmadan"; "sadece startuplarla ilgili olmasın"; "üç açılış olayını db ye değilde browser da kayıt ediceksen olur")
+- **Decision:** the workspaces page's greeting stays by the clock (`Good morning | afternoon | evening`), and every
+  third time the page is opened in this browser it is a light line picked at random from a pool of 26 instead: warm
+  ones, light jokes, a few about ideas, not only startups; never the same line twice in a row; each reads with and
+  without a first name; picked once as the page opens (opened again within 2 s, the same one). How many openings and
+  which line came last are kept in this browser (`KEY.greeting`, localStorage), never in the database. A first visit
+  still says `Welcome`.
+- **Why:** two words a day read the same every time; a line now and then makes the page feel looked after, and one in
+  three keeps it a surprise rather than noise.
+- **Alternatives:** a line every opening; once a day; counted per account in Firestore (the user: in the browser).
+- **Where:** src/views/workspaces/greetings.ts (LINES, `nextGreeting`), Workspaces.tsx, src/state/local.ts,
+  tests/unit/greetings.test.ts, docs/specs/workspaces-page.md.
+- **Not yet:** the user to read the pool and take out or add lines.

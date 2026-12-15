@@ -13,7 +13,7 @@ field and button (D-480).
   settings bottom left, as on every page. No breadcrumb, no `workspaces` word.
 - **Width:** the right column takes `--size-lg` at the window's right edge; the rest of the page is centred in what's
   left, up to `--page-wide` less the panel, the same gutter both sides (`--space-12`; `--space-4` under 760 px).
-- **The head:** the greeting (`Good morning | afternoon | evening, <first name>`; a first visit `Welcome`) in Mona
+- **The head:** the greeting (`Good morning | afternoon | evening, <first name>`; every third opening in this browser a light line at random instead, never the same twice in a row, counted in the browser only, `views/workspaces/greetings.ts`, D-484; a first visit `Welcome`) in Mona
   Sans at `--text-hero`, nothing under it (no counts: the right column says what waits), a first visit too. The one field, at the right of
   `Your workspaces` level with it, on every visit, the first too, and still at the right when it wraps under it
   (WorkspaceFind.tsx: the kit's Field and Button, the field on a ground of its own: black in dark, white in light, so

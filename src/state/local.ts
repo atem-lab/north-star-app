@@ -26,6 +26,8 @@ export const KEY = {
   docsView: 'north-star.docs.view',
   pdfDark: 'north-star.pdf.dark',
   changeLogOff: 'north-star.change-log.off',
+  // How many times the workspaces page was opened here and the greeting shown (views/workspaces/greetings.ts, D-484).
+  greeting: 'north-star.greeting',
   // The agent's, in this browser (agent/ui/settings.ts): the person's own keys stay here and nowhere else (D-434).
   agentOpenaiKey: 'north-star.agent.openai-key',
   agentAnthropicKey: 'north-star.agent.anthropic-key',
