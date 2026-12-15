@@ -8799,3 +8799,17 @@ the repo variable `VITE_FIREBASE_AUTH_DOMAIN` (2026-12-15); pushed that day.
   too was tried and taken back to the type and status line alone.
 - **Not chosen:** the band behind the title as well; a stronger tone (`--mix-pick`), the second of the "one or two" tones.
 - **Verified:** check:tokens 0, check:kit in its baseline, tsc, lint; not yet seen in headless Chrome.
+
+### D-496 · 2026-12-15 · Accepted (the user: "card renkleri daha pastel bir renk paletinden olsun"; then "renkler daha belirgin olsun, şu an koyu renkler baskın"; "card türü siyah yazılmış, bunu istemiyorum"; "card renklerini çok az azalt"): pastel card colours, the dark theme's faces filled with them
+- **What:** the dark theme's `--type-*` are a pastel set of their own, apart from the accents: customer mint `#8fdcb8`,
+  problem rose `#f3a6c4`, competitor peach `#f6cf8f`, idea lavender `#c6b5f2` (was the ink), feature sky `#94d2e8`,
+  package periwinkle `#a9b8f4`; every place that colours by type (CARD_TONE) follows. A plane card's face and a package's
+  band are filled with it in the dark theme: `--card-fill` (64 %, a new token) of the pastel over `--bg-raised`, the ink
+  black (`--on-accent`; `--fg`, `--fg-strong`, `--type-ink`, `--clash-ink`, the greys following), D-495's head band a
+  tone lighter (`--mix-soft` of the pastel over `--paper`), the type's badge its own pastel pill with dark words, zoomed
+  out its pill black (a pastel pill on a pastel face would not show). The light theme keeps its washed faces and its own
+  type colours (D-368).
+- **Why:** the user wanted softer colours, then the colour to lead over the dark ground.
+- **Not chosen:** a black badge with the pastel word (the user: not wanted); 72 % (`--mix-strong`), a little too strong.
+  A pastel set for the light theme not made yet: pastels as ink don't read on white.
+- **Verified:** check:tokens 0, check:kit in its baseline; not yet seen in headless Chrome.

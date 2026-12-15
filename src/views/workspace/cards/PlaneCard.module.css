@@ -32,6 +32,26 @@
   flex: none;
 }
 
+/* Pastel cards in the dark theme (D-496): the face filled with its type's pastel (`--card-fill` over the raised ground),
+   the ink black on it (`--on-accent`, the greys and the type's ink following it), the head's band a tone lighter
+   (toward the paper), the badge its own pastel pill on it, zoomed out its pill black. A package's band too. The light
+   theme keeps its washed faces and its own colours (D-368). */
+:global(:root:not([data-theme='light'])) :is(.card, .band)[data-tint='true'][data-bare='true'] {
+  --fg: var(--on-accent);
+  --fg-strong: var(--on-accent);
+  --type-ink: var(--on-accent);
+  --clash-ink: var(--on-accent);
+  background: color-mix(in srgb, var(--tone) var(--card-fill), var(--bg-raised));
+}
+
+:global(:root:not([data-theme='light'])) .card .head {
+  background: color-mix(in srgb, var(--tone) var(--mix-soft), var(--paper));
+}
+
+:global(:root:not([data-theme='light'])) .card:is([data-detail='compact'], [data-detail='far'])::after {
+  background: var(--on-accent);
+}
+
 /* A status a lamp before its word (D-384's lamp, D-409): a ring for a hypothesis, half for testing, lit validated, a
    cross invalidated. */
 .card[data-validation] .status {
