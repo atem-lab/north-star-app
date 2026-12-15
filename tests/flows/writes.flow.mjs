@@ -41,6 +41,8 @@ const seeded = (f) => {
 // `+` in focus, then a card type: a new card at the view's middle, its panel open with the title field typed in.
 const startProblem = async (f) => {
   await f.click(PLUS)
+  // The menu comes cell by cell (Appear): pressed once it's there, as a person would.
+  await f.tick(400)
   await f.click('[data-learn="plus-menu"] [data-key="problem"]')
   const before = LUNCH.problems.length + LUNCH.customers.length + LUNCH.ideas.length
   const s = await f.until('a card was made, its panel open', async (s) => s.cardSelected && s.columns.length === 1 && (await cardsShown(f)).length === before + 1)

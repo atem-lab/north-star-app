@@ -22,7 +22,7 @@ export default example({
   name: 'Select',
   place: 'forms/pickers',
   file: 'src/ui/patterns/Select.tsx',
-  note: 'never a native <select> (D-093): the one dropdown trigger (D-344) opening the prompt (PromptPanel) in a Popover; the value now cyan with ✓; the `>` line past 7 options, else a letter jumps',
+  note: 'never a native <select> (D-093): the one dropdown trigger (D-344) opening the prompt (PromptPanel) in a Popover; the value now cyan with ✓; a field to find in past 7 options, else a letter jumps',
   states: {
     closed: () => <Pick />,
     wide: () => <Select wide value="a" options={[{ value: 'a', label: 'gpt-5.6-terra · not tried yet · suggested' }]} onChange={() => {}} ariaLabel="model" />,

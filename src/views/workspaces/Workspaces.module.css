@@ -723,7 +723,8 @@
 .layer {
   position: fixed;
   inset: 0;
-  z-index: var(--z-hud);
+  /* Over the right column too: a menu is over everything on the page (D-482). */
+  z-index: var(--z-menu);
   pointer-events: none;
 }
 

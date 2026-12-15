@@ -38,6 +38,8 @@ import { useWork } from '../../state/work'
 import { HazardConfirm } from '../../ui/patterns/HazardConfirm'
 import type { PromptEntry } from '../../ui/foundation/promptModel'
 import { ContextMenu } from '../../ui/patterns/ContextMenu'
+import { MenuHead } from '../../ui/patterns/MenuHead'
+import { BinIcon, CodeIcon, EditIcon, LeaveIcon, NewTabIcon, OpenIcon } from '../../ui/primitives/hudIcons'
 import { Dialog } from '../../ui/patterns/Dialog'
 import { learn } from '../../onboarding/learn'
 import { WORKSPACE_NAME_MAX } from '../../model/limits'
@@ -218,24 +220,24 @@ export function Workspaces({ user }: { user: AuthUser }) {
   const menuItems = (w: WithId<Workspace>): PromptEntry[] => {
     const owner = isOwnerOf(w, user.id)
     const items: PromptEntry[] = [
-      { key: 'open', label: 'open', letter: 'o', onSelect: () => go(w.id) },
-      { key: 'tab', label: 'open in a new tab', letter: 't', onSelect: () => goNewTab(w.id) },
+      { key: 'open', label: 'open', letter: 'o', quick: true, icon: <OpenIcon />, onSelect: () => go(w.id) },
+      { key: 'tab', label: 'new tab', letter: 't', quick: true, icon: <NewTabIcon />, onSelect: () => goNewTab(w.id) },
     ]
-    if (canEditIn(w, user.id)) items.push({ key: 'rename', label: 'rename…', letter: 'r', onSelect: () => setAsk({ kind: 'rename', w }) })
+    if (canEditIn(w, user.id)) items.push({ key: 'rename', label: 'rename', letter: 'r', quick: true, icon: <EditIcon />, onSelect: () => setAsk({ kind: 'rename', w }) })
     if (owner)
       items.push({
         key: 'code',
         label: 'copy invite code',
         letter: 'c',
+        icon: <CodeIcon />,
         hint: codeText(w.inviteCode),
         onSelect: () => {
           void navigator.clipboard?.writeText(codeText(w.inviteCode))
           setNote({ text: `${w.name}'s invite code copied.`, tone: 'ok' })
         },
       })
-    items.push({ key: 'rule', heading: '' })
-    if (!owner || ownerCount(w) > 1) items.push({ key: 'leave', label: 'leave…', letter: 'l', danger: true, onSelect: () => setAsk({ kind: 'leave', w }) })
-    if (owner) items.push({ key: 'delete', label: 'delete…', letter: 'd', danger: true, onSelect: () => setAsk({ kind: 'delete', w }) })
+    if (!owner || ownerCount(w) > 1) items.push({ key: 'leave', label: 'leave…', letter: 'l', danger: true, icon: <LeaveIcon />, onSelect: () => setAsk({ kind: 'leave', w }) })
+    if (owner) items.push({ key: 'delete', label: 'delete…', letter: 'd', danger: true, icon: <BinIcon />, onSelect: () => setAsk({ kind: 'delete', w }) })
     return items
   }
   const openMenu = (w: WithId<Workspace>) => (at: [number, number]) => setMenu({ at, w })
@@ -341,7 +343,13 @@ export function Workspaces({ user }: { user: AuthUser }) {
 
       {menu && (
         <div className={styles.layer}>
-          <ContextMenu at={menu.at} items={menuItems(menu.w)} what="workspace" prompt={menu.w.name} onClose={() => setMenu(null)} />
+          <ContextMenu
+            at={menu.at}
+            items={menuItems(menu.w)}
+            what="workspace"
+            head={<MenuHead swatch={hues.get(menu.w.id)} name={menu.w.name} meta={`${menu.w.memberIds.length === 1 ? 'only you' : `${menu.w.memberIds.length} people`} · you ${isOwnerOf(menu.w, user.id) ? 'own it' : canEditIn(menu.w, user.id) ? 'edit it' : 'read it'}`} />}
+            onClose={() => setMenu(null)}
+          />
         </div>
       )}
 

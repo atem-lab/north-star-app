@@ -1,9 +1,10 @@
-// The prompt's list (D-222): heads and rows (PromptRow), what's picked given from outside (usePromptNav), kept in view
+// The prompt's list (D-222): heads and rows (PromptRow); what you do most (`quick`) side by side in a row of squares at
+// its top and deleting apart at its foot (D-482, `layMenu` puts them there), what's picked given from outside (usePromptNav), kept in view
 // as the keys move it (only the list scrolls, never the page). A press on it never takes focus from the `>` line. The
 // menus' panel (PromptPanel) is the `>` line over this; the finder and the guide hold it in their own shells.
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { PromptHead, PromptRow } from '../primitives/PromptRow'
-import { isHeading, pickable, type How, type PromptEntry, type PromptItem } from '../foundation/promptModel'
+import { isHeading, pickable, squares, type How, type PromptEntry, type PromptItem } from '../foundation/promptModel'
 import styles from './PromptList.module.css'
 
 type Props = {
@@ -43,6 +44,14 @@ export function PromptList({ entries, picked, q, hitTone, role = 'menu', label, 
     else if (top + row.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top + row.offsetHeight - list.clientHeight
   }, [picked])
   const rowRole = role === 'listbox' ? 'option' : 'menuitem'
+  const row = (e: PromptItem) => (
+    <PromptRow key={e.key} id={idOf(e.key)} item={e} picked={e.key === picked} q={q} hitTone={hitTone} role={rowRole} onPick={onPick} onPoint={onPoint} onConfirm={onConfirm} />
+  )
+  // Laid out only when nothing is typed: found rows are one list.
+  const items = q ? [] : pickable(entries)
+  const quick = q ? [] : squares(entries)
+  const danger = items.filter((e) => e.danger)
+  const rest = entries.filter((e) => isHeading(e) || !(quick.includes(e) || danger.includes(e)))
   return (
     <div
       ref={box}
@@ -53,12 +62,16 @@ export function PromptList({ entries, picked, q, hitTone, role = 'menu', label, 
       onMouseDown={(e) => e.preventDefault()}
     >
       {pickable(entries).length === 0 && <p className={styles.empty}>{q ? 'no match' : (empty ?? 'Nothing here yet')}</p>}
-      {entries.map((e) =>
-        isHeading(e) ? (
-          <PromptHead key={e.key} head={e} />
-        ) : (
-          <PromptRow key={e.key} id={idOf(e.key)} item={e} picked={e.key === picked} q={q} hitTone={hitTone} role={rowRole} onPick={onPick} onPoint={onPoint} onConfirm={onConfirm} />
-        ),
+      {quick.length > 0 && (
+        <div className={styles.quick} role="none">
+          {quick.map(row)}
+        </div>
+      )}
+      {rest.map((e) => (isHeading(e) ? <PromptHead key={e.key} head={e} /> : row(e)))}
+      {danger.length > 0 && (
+        <div className={styles.danger} role="none">
+          {danger.map(row)}
+        </div>
       )}
     </div>
   )

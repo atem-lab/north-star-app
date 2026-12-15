@@ -17,6 +17,11 @@ import { clipboard, deleteHere, onPlane, packageThese, pasteSame, selectedIds, s
 import { foldsOf } from '../../../model/cardInside'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { plural } from '../../../model/words'
+import { createElement } from 'react'
+import { BinIcon, CopyIcon, DuplicateIcon, EditIcon, FoldIcon, LinkIcon, MinusIcon, OpenIcon, TurnRightIcon } from '../../../ui/primitives/hudIcons'
+
+// A menu row's drawn icon (D-482).
+const icon = (C: () => React.ReactElement) => createElement(C)
 
 const CARD_LETTER: Record<CardType, string> = { customer: 'c', problem: 'r', competitor: 'o', idea: 'i', feature: 'f' }
 const TONE: Record<CardType, string> = CARD_TONE
@@ -49,7 +54,7 @@ const by2 = (): [number, number] => [2 * GRID, 2 * GRID]
 const everywhere = (c: Ctx, list: Card[]): PromptEntry => ({
   key: 'everywhere',
   label: 'delete everywhere',
-  glyph: '×',
+  icon: icon(BinIcon),
   danger: true,
   onSelect: () => useCanvasView.setState({ deleting: { ids: list.map((x) => x.id), plane: c.plane } }),
 })
@@ -63,17 +68,17 @@ function several(c: Ctx, n: number): PromptEntry[] {
   const shared = picked.filter((x) => elsewhere(x, c.places, c.plane).length)
   return [
     { key: 'sel', heading: `${n} selected` },
-    { key: 'copy', label: 'copy them', glyph: '⧉', onSelect: () => Object.assign(clipboard, { cards: picked, labels: texts, edges: c.edges, pasted: 0 }) },
+    { key: 'copy', label: 'copy them', quick: true, icon: icon(CopyIcon), onSelect: () => Object.assign(clipboard, { cards: picked, labels: texts, edges: c.edges, pasted: 0 }) },
     ...(c.editor
       ? [
           ...(packable.length
             ? [{ key: 'pkg', label: `package ${packable.length === picked.length ? 'these' : `the ${packable.length} cards`}`, glyph: '▣', letter: 'p', tone: 'var(--accent-blue)', onSelect: () => setSelection([packageThese(c.wid, packable, c.all)]) }]
             : []),
-          { key: 'dup', label: 'duplicate them', glyph: '⊕', letter: 'd', onSelect: () => setSelection(copyCards(c.wid, c.plane, picked, c.edges, by2(), texts)) },
+          { key: 'dup', label: 'duplicate them', quick: true, icon: icon(DuplicateIcon), letter: 'd', onSelect: () => setSelection(copyCards(c.wid, c.plane, picked, c.edges, by2(), texts)) },
           {
             key: 'del',
             label: shared.length ? (shared.length === n ? `take ${n} off this plane` : `remove ${n}`) : `delete ${n}`,
-            glyph: '×',
+            icon: icon(shared.length ? MinusIcon : BinIcon),
             danger: !shared.length,
             onSelect: () => {
               setSelection([])
@@ -93,13 +98,13 @@ function cardItems(c: Ctx, id: string): PromptEntry[] {
   if (cardMulti.length > 1 && cardMulti.includes(id)) return several(c, cardMulti.length)
   const parts = c.parts(id)
   return [
-    { key: 'open', label: 'open', glyph: '▸', letter: 'o', hint: 'panel', onSelect: () => setSelection([id]) },
+    { key: 'open', label: 'open', quick: true, icon: icon(OpenIcon), letter: 'o', onSelect: () => setSelection([id]) },
     ...(c.editor && parts && card.type === 'package'
       ? [
           {
             key: 'fold',
             label: card.folded ? `lay out its ${parts}` : `fold its ${parts} in`,
-            glyph: card.folded ? '+' : '−',
+            icon: icon(FoldIcon),
             onSelect: () => {
               const box = onPlane.boxes().find((b) => b.id === id)?.box
               void foldPackage(c.wid, card, card.folded ? null : [snap(box?.x ?? card.x), snap(box?.y ?? card.y)])
@@ -107,18 +112,18 @@ function cardItems(c: Ctx, id: string): PromptEntry[] {
           },
         ]
       : c.editor && parts
-      ? [{ key: 'fold', label: `${card.folded ? 'unfold' : 'fold'} ${plural(parts, 'part')}`, glyph: card.folded ? '+' : '−', onSelect: () => void foldCard(c.wid, card, !card.folded) }]
+      ? [{ key: 'fold', label: `${card.folded ? 'unfold' : 'fold'} ${plural(parts, 'part')}`, icon: icon(FoldIcon), onSelect: () => void foldCard(c.wid, card, !card.folded) }]
       : []),
-    { key: 'copy', label: 'copy', glyph: '⧉', onSelect: () => Object.assign(clipboard, { cards: [card], labels: [], edges: c.edges, pasted: 0 }) },
+    { key: 'copy', label: 'copy', quick: true, icon: icon(CopyIcon), onSelect: () => Object.assign(clipboard, { cards: [card], labels: [], edges: c.edges, pasted: 0 }) },
     ...(c.editor
       ? [
-          { key: 'dup', label: 'duplicate', glyph: '⊕', letter: 'd', onSelect: () => setSelection(copyCards(c.wid, c.plane, [card], c.edges, by2())) },
+          { key: 'dup', label: 'duplicate', quick: true, icon: icon(DuplicateIcon), letter: 'd', onSelect: () => setSelection(copyCards(c.wid, c.plane, [card], c.edges, by2())) },
           ...(elsewhere(card, c.places, c.plane).length
             ? [
-                { key: 'off', label: 'take off this plane', glyph: '×', onSelect: () => deleteHere(c.wid, c.plane, [card], c) },
+                { key: 'off', label: 'take off this plane', icon: icon(MinusIcon), onSelect: () => deleteHere(c.wid, c.plane, [card], c) },
                 everywhere(c, [card]),
               ]
-            : [{ key: 'del', label: 'delete', glyph: '×', danger: true, onSelect: () => deleteHere(c.wid, c.plane, [card], c) }]),
+            : [{ key: 'del', label: 'delete', icon: icon(BinIcon), danger: true, onSelect: () => deleteHere(c.wid, c.plane, [card], c) }]),
         ]
       : []),
   ]
@@ -130,12 +135,12 @@ function labelItems(c: Ctx, id: string): PromptEntry[] {
   const { cardMulti } = useCanvasView.getState()
   if (cardMulti.length > 1 && cardMulti.includes(id)) return several(c, cardMulti.length)
   return [
-    ...(c.editor ? [{ key: 'edit', label: 'edit', glyph: '✎', letter: 'e', onSelect: () => useCanvasView.setState({ labelSelected: id, labelEditing: id, cardSelected: null, cardMulti: [] }) }] : []),
-    { key: 'copy', label: 'copy', glyph: '⧉', onSelect: () => Object.assign(clipboard, { cards: [], labels: [l], edges: [], pasted: 0 }) },
+    ...(c.editor ? [{ key: 'edit', label: 'edit', quick: true, icon: icon(EditIcon), letter: 'e', onSelect: () => useCanvasView.setState({ labelSelected: id, labelEditing: id, cardSelected: null, cardMulti: [] }) }] : []),
+    { key: 'copy', label: 'copy', quick: true, icon: icon(CopyIcon), onSelect: () => Object.assign(clipboard, { cards: [], labels: [l], edges: [], pasted: 0 }) },
     ...(c.editor
       ? [
-          { key: 'dup', label: 'duplicate', glyph: '⊕', letter: 'd', onSelect: () => setSelection(copyCards(c.wid, c.plane, [], [], by2(), [l])) },
-          { key: 'del', label: 'delete', glyph: '×', danger: true, onSelect: () => void deleteLabel(c.wid, l) },
+          { key: 'dup', label: 'duplicate', quick: true, icon: icon(DuplicateIcon), letter: 'd', onSelect: () => setSelection(copyCards(c.wid, c.plane, [], [], by2(), [l])) },
+          { key: 'del', label: 'delete', icon: icon(BinIcon), danger: true, onSelect: () => void deleteLabel(c.wid, l) },
         ]
       : []),
   ]
@@ -145,11 +150,11 @@ function linkItems(c: Ctx, id: string): PromptEntry[] {
   const e = c.edges.find((x) => x.id === id)
   if (!e || !c.editor) return []
   return [
-    { key: 'label', label: e.label ? 'edit its label' : 'add a label', glyph: '✎', letter: 'l', onSelect: () => useCanvasView.setState({ linkSelected: id, linkLabelling: true, cardSelected: null, labelSelected: null }) },
-    ...(e.kind === 'for' ? [] : [{ key: 'rev', label: 'turn it round', glyph: '⇄', letter: 'r', onSelect: () => void reverseEdge(c.wid, e) }]),
+    { key: 'label', label: e.label ? 'edit its label' : 'add a label', quick: true, icon: icon(EditIcon), letter: 'l', onSelect: () => useCanvasView.setState({ linkSelected: id, linkLabelling: true, cardSelected: null, labelSelected: null }) },
+    ...(e.kind === 'for' ? [] : [{ key: 'rev', label: 'turn it round', quick: true, icon: icon(TurnRightIcon), letter: 'r', onSelect: () => void reverseEdge(c.wid, e) }]),
     { key: 'kind', heading: 'kind' },
     ...LINK_KINDS.map((g) => ({ key: `k-${g.kind}`, label: g.label, glyph: '━', tone: linkTone(g.kind), checked: e.kind === g.kind, onSelect: () => void updateEdge(c.wid, id, { kind: g.kind }) })),
-    { key: 'del', label: 'remove', glyph: '×', danger: true, onSelect: () => void deleteEdge(c.wid, id) },
+    { key: 'del', label: 'remove', icon: icon(BinIcon), danger: true, onSelect: () => void deleteEdge(c.wid, id) },
   ]
 }
 
@@ -176,10 +181,10 @@ function emptyItems(c: Ctx): PromptEntry[] {
     setSelection(copyCards(c.wid, c.plane, clipboard.cards, clipboard.edges, [snap(x - l), snap(y - t)], clipboard.labels))
   }
   return [
-    ...(paste ? [{ key: 'paste', label: `paste ${paste > 1 ? `${paste} things` : 'it'} here`, glyph: '⧉', letter: 'v', onSelect: pasteHere }] : []),
+    ...(paste ? [{ key: 'paste', label: `paste ${paste > 1 ? `${paste} things` : 'it'} here`, icon: icon(CopyIcon), letter: 'v', onSelect: pasteHere }] : []),
     // The same cards rather than copies (D-290), round the pointer.
     ...(clipboard.cards.length
-      ? [{ key: 'same', label: `the same ${clipboard.cards.length > 1 ? `${clipboard.cards.length} cards` : 'card'} here`, glyph: '⧉', onSelect: () => pasteSame(c.wid, c.plane, { cards: c.all, places: c.places, edges: c.edges }, [x, y]) }]
+      ? [{ key: 'same', label: `the same ${clipboard.cards.length > 1 ? `${clipboard.cards.length} cards` : 'card'} here`, icon: icon(LinkIcon), onSelect: () => pasteSame(c.wid, c.plane, { cards: c.all, places: c.places, edges: c.edges }, [x, y]) }]
       : []),
     { key: 'cards', heading: 'add a card here' },
     ...CARD_TYPES.map((t) => ({ key: t, label: t, glyph: '▌', letter: CARD_LETTER[t], tone: TONE[t], onSelect: () => void card(t) })),
@@ -190,7 +195,7 @@ function emptyItems(c: Ctx): PromptEntry[] {
     // One already on another plane (D-281), last under a rule as in the `+` (D-291): the menu turns into the list of
     // them, where it was.
     { key: 'rule', heading: '' },
-    { key: 'existing', label: 'existing card…', glyph: '⧉', letter: 'e', hint: 'from another plane', onSelect: () => useCanvasView.setState({ bringing: { plane: c.plane, at: c.at, screen: c.screen } }) },
+    { key: 'existing', label: 'existing card…', icon: icon(LinkIcon), letter: 'e', hint: 'from another plane', onSelect: () => useCanvasView.setState({ bringing: { plane: c.plane, at: c.at, screen: c.screen } }) },
   ]
 }
 

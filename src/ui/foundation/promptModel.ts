@@ -29,6 +29,11 @@ export type PromptItem = {
   hint?: ReactNode
   // Before the label: what it is (`▦`, a card's `▌`).
   glyph?: ReactNode
+  // A drawn icon (hudIcons.tsx) before the label, in place of a glyph (D-482).
+  icon?: ReactNode
+  // What you do most (D-482, docs/specs/overlays.md §3): a square with its icon over its word, side by side with the
+  // others at the top of the menu, before the rows.
+  quick?: boolean
   // Its key in the prompt: typed alone, it puts the item first (not shown, D-344).
   letter?: string
   // Red: something that can't be taken lightly.
@@ -45,7 +50,7 @@ export type PromptItem = {
   browse?: boolean
 }
 
-// A `# section` line (its `count` at the end of its rule); an empty heading is a plain rule (D-291).
+// A section's name in small caps (its `count` at the right); an empty heading is a plain rule (D-291, D-482).
 export type PromptHeading = { key: string; heading: string; count?: ReactNode }
 
 export type PromptEntry = PromptItem | PromptHeading
@@ -56,6 +61,22 @@ export const pickable = (entries: PromptEntry[]): PromptItem[] => entries.filter
 
 const text = (n: ReactNode): string => (typeof n === 'string' || typeof n === 'number' ? String(n) : '')
 export const labelText = (i: PromptItem) => text(i.label)
+
+// What's drawn as squares side by side: what you do most, when there are two or more (one alone stays a row).
+export function squares(entries: PromptEntry[]): PromptItem[] {
+  const quick = entries.filter((e): e is PromptItem => !isHeading(e) && !!e.quick && !e.danger)
+  return quick.length > 1 ? quick : []
+}
+
+// How a menu lays out what it shows (D-482): what you do most first (side by side), the rest as rows, deleting last
+// (apart at the foot). Typed, the list is as it was found.
+export function layMenu(entries: PromptEntry[], typed: string): PromptEntry[] {
+  if (typed.trim()) return entries
+  const quick: PromptEntry[] = squares(entries)
+  const danger = entries.filter((e) => !isHeading(e) && e.danger)
+  const rest = entries.filter((e) => !quick.includes(e) && !danger.includes(e))
+  return [...quick, ...rest, ...danger]
+}
 
 // What a query shows. Nothing typed: everything but what's folded away. Typed: the items whose letter it is first, then
 // those whose label (or words) hold it, then what `more` makes from it; no headings, no suggestions.

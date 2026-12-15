@@ -15,10 +15,11 @@ type Layer = { close: () => void; fields: boolean; first: boolean; root?: RefObj
 const stack: Layer[] = []
 
 const FIELD = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
-// What hears Escape itself: a menu or list with the focus, another dialog (a native <dialog> too).
-const OWN = '[role=menu], [role=listbox], [role=dialog], [role=alertdialog], dialog'
+// What hears Escape itself: a menu or list with the focus (a menu holding the keys with no field, `data-own-escape`,
+// D-482), another dialog (a native <dialog> too).
+const OWN = '[role=menu], [role=listbox], [data-own-escape], [role=dialog], [role=alertdialog], dialog'
 // The same for a layer with no root: a docked panel (`role="dialog"`, not modal) may be what holds it.
-const OWN_ANYWHERE = '[role=menu], [role=listbox], [aria-modal=true], [role=alertdialog], dialog'
+const OWN_ANYWHERE = '[role=menu], [role=listbox], [data-own-escape], [aria-modal=true], [role=alertdialog], dialog'
 
 function onKey(e: KeyboardEvent) {
   // A box being drawn holds the keys (focus.ts' holdKeys): its Escape is its own.
@@ -36,6 +37,8 @@ function onKey(e: KeyboardEvent) {
     if (own && !own.contains(top.root?.current ?? null)) return
   }
   if (!top.fields && t?.closest?.(FIELD)) return
+  // A menu holding the keys with no field (D-482) keeps its Escape as a field does: it closes itself first.
+  if (t?.closest?.('[data-own-escape]')) return
   e.preventDefault()
   e.stopPropagation()
   top.close()

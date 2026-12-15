@@ -77,3 +77,6 @@ export const SIGN_IN_LINK_KEPT_MS = 86_400_000
 export const SEND_AGAIN_MS = 30_000
 // How often a tab waiting for a sign-in made in another (a link opened there) looks again (D-474).
 export const SIGN_IN_AGAIN_POLL_MS = 1_000
+
+// A menu with this many rows or more gets a field to find in (D-482); a shorter one takes letters itself.
+export const FIND_FROM = 9

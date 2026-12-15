@@ -334,19 +334,20 @@ Values will be tuned against contrast checks (WCAG AA for text).
   (`download .zip`), magenta ink for what takes away (`remove`, `deny`). Below 640 px the menu becomes tabs and every
   control goes under its words. The agent's page (keys, model, usage) is under `YOU`. Signed out there are no controls
   (D-069).
-- Dropdowns (`src/ui/patterns/Menu.tsx`) are a **prompt** (D-222, D-350): a trigger cell `SHOW all ▾` (D-344) (or a side
-  nav icon) opening `PromptPanel` (`src/ui/patterns/`), built cell by cell. Its look (D-387): round with a line on a
-  hugging shade, the line cyan while the keyboard is in it; no corner L's. On top a `>` line
-  with focus (a placeholder saying what it does: `add…`, `find a place…`); the keys never leave it. Typing narrows the
-  list, the typed part lit magenta. `# SECTION ──── 4` heads as the kit's Rule (an empty one a plain rule). A row
-  (`PromptRow`): a pill; a magenta `›` and a fill in its tone on the picked row (no band on its side, D-387) (the first until the keys or the pointer
-  move it; Enter picks it), its glyph, the label, a faint hint (data, never a key); dangerous ones red; tick rows a small
-  box, lit in their tone with `✓` while on; the value now cyan with `✓` at its end. An item's letter still puts it
-  first when typed alone (`+` `p` Enter makes a plane), but isn't shown: no keys anywhere in the app (D-344).
-  Nothing under the list. The right-click menu (`ContextMenu.tsx`) is the same panel at the pointer, its `>` line
-  saying what it's on (`do with this customer…`); `InPlaceMenu` lays it in a panel.
+- Menus (`src/ui/patterns/Menu.tsx`, `ContextMenu.tsx`, `InPlaceMenu.tsx`) are one panel, `PromptPanel` (D-222, D-350;
+  its look D-482, docs/specs/overlays.md §3), built cell by cell: square, a line round the page's black, no cyan line,
+  no terminal marks. On top, on paper (`--paper`), what it's about (`MenuHead`: a card's badge and name, a workspace's
+  colour and name, a line about it). What you do most (`quick`) as squares side by side, a drawn icon over a word
+  (`hudIcons.tsx`); the rest as rows: an icon, the label, a line under it when the word alone doesn't say it (`sub`),
+  data at the right; heads in small caps with a count, an empty one a plain rule; deleting apart at the foot under a
+  line, in `--danger`. Picked is a fill in the row's tone (the first until the keys or the pointer move it; Enter picks
+  it); tick rows a small box lit in their tone; the value now cyan with `✓`. A list of 9 rows or more (`FIND_FROM`), or
+  one that makes items from what's typed, has a field to find in under the head (a magnifier, never `>`), typing
+  narrowing it with the typed part lit; a shorter one holds the keys itself, a letter lighting the next row that
+  starts with it, and keeps its Escape as a field does. No keys shown anywhere (D-344). The right-click menu is it at
+  the pointer, `InPlaceMenu` lays it in a panel.
 - One-of pickers (`src/ui/patterns/Select.tsx`, D-093, D-350), never the browser's `<select>`: an inline `value ▾` opens
-  the prompt (PromptPanel) in a `Popover`: the value now cyan with `✓`, lit first; past 7 options the `>` line,
+  the menu (PromptPanel) in a `Popover`: the value now cyan with `✓`, lit first; past 7 options a field to find in,
   otherwise a first letter jumps; no build-up; opens upward only when it must, stays inside its panel, follows its
   trigger on scroll; Escape closes only the list. Placement in `src/ui/foundation/floating.ts`.
 - Adding a link from a card's panel: each links section's add (at its rule's right end, D-221) opens the same kind of

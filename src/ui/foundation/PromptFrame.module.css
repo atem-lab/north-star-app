@@ -1,21 +1,11 @@
-/* The prompt's frame (D-350; D-387: a surface is round with a line): the page's black, round, a line round it that goes
-   cyan while the keyboard is in it, on a hugging shade so it reads over a busy canvas (in light glass with no
-   shade, `--menu-solid`, D-421). No box of its own, no corner
-   marks. PromptPanel's, the finder's and the guide's: `composes: frame`. It sets no `position` (a composing class's
-   own may load before it and lose): each sets its own, never static. It doesn't clip (what scrolls in it is inset by
-   its list), so nothing square may paint up to its corners. */
+/* A menu's frame (D-350; its look D-482): as a window, square, a line round the page's black, on a hugging shade so it
+   reads over a busy canvas (in light glass with no shade, `--menu-solid`, D-421). The keyboard in it lights the row it
+   picks, not the frame. PromptPanel's, the finder's and the guide's: `composes: frame`. It sets no `position` (a
+   composing class's own may load before it and lose): each sets its own, never static. */
 .frame {
-  --frame-line: var(--line-hover);
-
-  border-radius: var(--radius-menu);
-  corner-shape: squircle;
   background: color-mix(in srgb, var(--bg) var(--menu-solid), transparent);
   backdrop-filter: var(--menu-blur, none);
   box-shadow:
-    0 0 0 var(--line-w) var(--frame-line),
+    0 0 0 var(--line-w) var(--line-hover),
     var(--menu-shade, var(--feather) color-mix(in srgb, var(--bg) var(--mix-strong), transparent));
-}
-
-.frame:focus-within {
-  --frame-line: var(--accent-cyan);
 }

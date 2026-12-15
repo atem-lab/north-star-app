@@ -47,6 +47,9 @@ import { deleteHere, heldAt } from './selection'
 import { alikeProps } from './kept'
 import { cardsByPlane, elsewhere } from '../../../data/places'
 import { runCells } from '../../../ui/primitives/Appear'
+import { MenuHead } from '../../../ui/patterns/MenuHead'
+import { TypeBadge } from '../cards/TypeBadge'
+import { BinIcon, DownloadIcon, EditIcon, LinkIcon, MinusIcon, MoveIcon, NewTabIcon, OpenIcon, PlaceIcon, ShareIcon, SpeechIcon, WriteIcon } from '../../../ui/primitives/hudIcons'
 import { CARRIED, carriedStyle, EVERY_HANDLE, Landing, Marks, ZOOM_SETTLE_MS } from '../../../ui/primitives/Marks'
 import { DrawSection } from './DrawSection'
 import { labelBox, TextItems } from '../text/TextItems'
@@ -461,7 +464,12 @@ export function CanvasView() {
     return x.gone ? `a deleted ${x.kind}` : `${x.kind} ${x.name ? `"${x.name}"` : ''}`.trim()
   }
   // Right-click (D-193): a menu on a plane, a card, a piece of text or a link (D-207); only `comment` for now. Elsewhere, nothing.
-  const [menu, setMenu] = useState<{ at: [number, number]; what: string; items: PromptEntry[] } | null>(null)
+  const [menu, setMenu] = useState<{ at: [number, number]; what: string; items: PromptEntry[]; head?: React.ReactNode } | null>(null)
+  // What a menu is about, on its paper head (D-482): its kind as a badge in its colour, its name.
+  const menuHead = (on: Thread['on'], targetId: string) => {
+    const x = thingOf({ on, targetId })
+    return <MenuHead mark={<TypeBadge kind={x.kind} tone={x.tone ?? 'var(--fg-dim)'} />} name={x.name || `untitled ${x.kind}`} />
+  }
   const closeMenu = useCallback(() => setMenu(null), [])
   useEffect(() => void (menu && learn('context-menu', { kind: menu.what })), [menu])
   const rightClick = (e: React.MouseEvent) => {
@@ -474,14 +482,14 @@ export function CanvasView() {
     if (!hit) {
       const items = inPlane ? planeItems(null, null, inPlane) : []
       const r0 = root.current!.getBoundingClientRect()
-      return setMenu(items.length ? { at: [e.clientX - r0.left, e.clientY - r0.top], what: 'plane', items } : null)
+      return setMenu(items.length ? { at: [e.clientX - r0.left, e.clientY - r0.top], what: 'plane', items, head: <MenuHead name={focused!.name || 'this plane'} meta="add here, where you pressed" /> } : null)
     }
     const [on, targetId] = hit.split(':') as ['card' | 'label' | 'plane' | 'link' | 'doc' | 'task', string]
     // A document in a list (D-232): its own menu, no comment (threads go on what's on the canvas).
     if (on === 'doc') {
       const d = documents.find((x) => x.id === targetId)
       const r = root.current!.getBoundingClientRect()
-      return d ? setMenu({ at: [e.clientX - r.left, e.clientY - r.top], what: 'document', items: docMenu(d) }) : setMenu(null)
+      return d ? setMenu({ at: [e.clientX - r.left, e.clientY - r.top], what: 'document', items: docMenu(d), head: <MenuHead mark={<TypeBadge kind="document" tone={PIECE_TONE.document} />} name={d.title} meta={d.shared ? 'shared' : 'only you see it'} /> }) : setMenu(null)
     }
     // A plane on the canvas is in the canvas; a card or text, in the space it's written in; a task, its kanban (D-260).
     const task = on === 'task' ? tasks.find((x) => x.id === targetId) : undefined
@@ -503,16 +511,18 @@ export function CanvasView() {
               : 'link'
     const own = inPlane && on !== 'plane' && on !== 'task' ? planeItems(on, targetId, inPlane) : []
     // Several selected: only what's done to all of them, no comment.
-    if (own[0] && 'heading' in own[0]) return setMenu({ at: [e.clientX - r.left, e.clientY - r.top], what: 'selection', items: own })
+    if (own[0] && 'heading' in own[0]) return setMenu({ at: [e.clientX - r.left, e.clientY - r.top], what: 'selection', items: own.slice(1), head: <MenuHead name={own[0].heading} meta="what's done to all of them" /> })
     setMenu({
       at: [e.clientX - r.left, e.clientY - r.top],
       what,
+      head: menuHead(on, targetId),
       items: [
         ...own.slice(0, 1),
         {
           key: 'comment',
           label: 'comment',
-          glyph: '▣',
+          quick: true,
+          icon: <SpeechIcon />,
           letter: 'c',
           hint: threadOn(threads, targetId) ? 'open' : undefined,
           // Its conversation if it has one; a new one otherwise.
@@ -531,7 +541,7 @@ export function CanvasView() {
               {
                 key: 'move',
                 label: 'move to canvas…',
-                glyph: '→',
+                icon: <MoveIcon />,
                 letter: 'm',
                 onSelect: () =>
                   useCanvasView.setState({ toCanvas: { pieces: piece ? movingWith(piece.id) : [], labels: label ? [label.id] : [], screen: [e.clientX, e.clientY] } }),
@@ -541,11 +551,11 @@ export function CanvasView() {
         // The same piece on another canvas as well (D-302's session 3); shared, off this one or everywhere.
         ...(editor && !focused && piece
           ? [
-              { key: 'also', label: 'also on canvas…', glyph: '⧉', letter: 'a', onSelect: () => useCanvasView.setState({ toCanvas: { pieces: movingWith(piece.id), labels: [], screen: [e.clientX, e.clientY], share: true } }) },
+              { key: 'also', label: 'also on canvas…', icon: <LinkIcon />, letter: 'a', onSelect: () => useCanvasView.setState({ toCanvas: { pieces: movingWith(piece.id), labels: [], screen: [e.clientX, e.clientY], share: true } }) },
               ...(piece.canvases
                 ? [
-                    { key: 'off', label: 'take it off this canvas', glyph: '−', letter: 't', hint: `on ${piece.canvases.length}`, onSelect: () => takeOffHere(wsNow(), piece) },
-                    { key: 'everywhere', label: 'delete everywhere', glyph: '×', letter: 'x', danger: true, onSelect: () => useCanvasView.setState({ confirming: piece.id }) },
+                    { key: 'off', label: 'take it off this canvas', icon: <MinusIcon />, letter: 't', hint: `on ${piece.canvases.length}`, onSelect: () => takeOffHere(wsNow(), piece) },
+                    { key: 'everywhere', label: 'delete everywhere', icon: <BinIcon />, letter: 'x', danger: true, onSelect: () => useCanvasView.setState({ confirming: piece.id }) },
                   ]
                 : []),
             ]
@@ -558,16 +568,16 @@ export function CanvasView() {
     // What this person may do with it: the one rule (docRights, D-392), as its row's marks.
     const may = docRights(d, user?.id, roleOf(workspace, user?.id) ?? undefined)
     return [
-      { key: 'open', label: 'open beside', glyph: '›', letter: 'o', onSelect: () => openDoc(d.id, false) },
+      { key: 'open', label: 'open beside', quick: true, icon: <OpenIcon />, letter: 'o', onSelect: () => openDoc(d.id, false) },
       ...(useDocUi.getState().readers.length && !useDocUi.getState().readers.includes(d.id)
-        ? [{ key: 'alongside', label: 'open next to the others', glyph: '⧉', letter: 'n', onSelect: () => openDoc(d.id, true) }]
+        ? [{ key: 'alongside', label: 'open next to the others', icon: <NewTabIcon />, letter: 'n', onSelect: () => openDoc(d.id, true) }]
         : []),
-      ...(editor && may.place ? [{ key: 'place', label: 'place on the canvas', glyph: '⇱', letter: 'p', hint: d.shared ? undefined : 'shares it', onSelect: () => useDocUi.setState({ placing: { docId: d.id, near: focusId ?? undefined } }) }] : []),
-      ...(may.rename ? [{ key: 'rename', label: 'rename', glyph: '✎', letter: 'r', onSelect: () => useDocUi.setState({ renaming: d.id }) }] : []),
-      ...(may.share ? [{ key: 'share', label: d.shared ? 'unshare' : 'share with everyone', glyph: '◐', letter: 's', onSelect: () => shareOrAsk(wid, d, pieces) }] : []),
-      ...(may.write ? [{ key: 'write', label: 'write in it', glyph: '¶', letter: 'w', onSelect: () => readDoc(d.id, true) }] : []),
-      { key: 'download', label: 'download .md', glyph: '↓', letter: 'd', onSelect: () => void downloadDocument(wid, d) },
-      ...(may.remove ? [{ key: 'delete', label: 'delete', glyph: '×', letter: 'x', danger: true, onSelect: () => useDocUi.setState({ deleting: d.id }) }] : []),
+      ...(editor && may.place ? [{ key: 'place', label: 'place on the canvas', icon: <PlaceIcon />, letter: 'p', hint: d.shared ? undefined : 'shares it', onSelect: () => useDocUi.setState({ placing: { docId: d.id, near: focusId ?? undefined } }) }] : []),
+      ...(may.rename ? [{ key: 'rename', label: 'rename', quick: true, icon: <EditIcon />, letter: 'r', onSelect: () => useDocUi.setState({ renaming: d.id }) }] : []),
+      ...(may.share ? [{ key: 'share', label: d.shared ? 'unshare' : 'share with everyone', icon: <ShareIcon />, letter: 's', onSelect: () => shareOrAsk(wid, d, pieces) }] : []),
+      ...(may.write ? [{ key: 'write', label: 'write in it', quick: true, icon: <WriteIcon />, letter: 'w', onSelect: () => readDoc(d.id, true) }] : []),
+      { key: 'download', label: 'download .md', quick: true, icon: <DownloadIcon />, letter: 'd', onSelect: () => void downloadDocument(wid, d) },
+      ...(may.remove ? [{ key: 'delete', label: 'delete', icon: <BinIcon />, letter: 'x', danger: true, onSelect: () => useDocUi.setState({ deleting: d.id }) }] : []),
     ]
   }
   // Delete asks in the hazard confirm (D-182); on a piece also on other canvases it asks which (D-313): `only from here`
@@ -1096,7 +1106,7 @@ export function CanvasView() {
       {/* And a task picked on a kanban open on the canvas (D-251), or from a card's panel there (D-254). */}
       {!focused && <TaskPanel editor={editor} />}
       <PeerCursors space={space} toScreen={toScreen} />
-      {menu && <ContextMenu data-learn="menu" at={menu.at} what={menu.what} items={menu.items} onClose={closeMenu} />}
+      {menu && <ContextMenu data-learn="menu" at={menu.at} what={menu.what} head={menu.head} items={menu.items} onClose={closeMenu} />}
       <MoveToCanvas />
       {/* Cards from other planes to bring here (D-281), where the `+` or the right-click menu was. */}
       {focused && !isBare(focused) && <BringCards here={focused.id} origin={root.current?.getBoundingClientRect() ?? { left: 0, top: 0 }} />}

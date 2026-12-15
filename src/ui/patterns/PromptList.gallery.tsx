@@ -35,7 +35,7 @@ export default example({
   place: 'overlays/menus',
   also: ['forms/pickers'],
   file: 'src/ui/patterns/PromptList.tsx',
-  note: 'the prompt’s list (D-222): heads and rows, the picked one given from outside, only the list scrolls; the menus, the finder and the guide hold it',
+  note: 'the prompt’s list (D-222): what you do most side by side on top, heads and rows, deleting apart at the foot (D-482), the picked one given from outside, only the list scrolls; the menus, the finder and the guide hold it',
   states: {
     'places with a fold': () => <Places />,
     empty: () => <div style={frame}><PromptList entries={[]} picked={null} q="" label="Cards" empty="No cards on this plane yet" onPick={none} onPoint={none} idOf={(k) => k} /></div>,

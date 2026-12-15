@@ -3,6 +3,7 @@ import { example } from '../../gallery/example'
 import { Hit, PromptHead, PromptRow } from './PromptRow'
 import type { PromptItem } from '../foundation/promptModel'
 import { none } from '../../gallery/samples'
+import { BinIcon, CodeIcon, CopyIcon, EditIcon, OpenIcon } from './hudIcons'
 
 const box = (children: ReactNode) => <div style={{ width: 'var(--size-md)', background: 'var(--bg)' }}>{children}</div>
 const row = (item: Partial<PromptItem> & { key: string }, picked = false, q = '') => (
@@ -24,8 +25,24 @@ export default example({
   place: 'overlays/menus',
   also: ['forms/pickers'],
   file: 'src/ui/primitives/PromptRow.tsx',
-  note: 'one row for every prompt (D-222): `›` and a band while picked, its glyph or tick lamp (Button’s, D-384), the label, `▸ N inside`, a hint, `✓` for the value now; `# SECTION ──` heads',
+  note: 'one row for every menu (D-222; its look D-482): a fill while picked, its drawn icon, glyph or tick box, the label (a line under it), `▸ N inside`, a hint, `✓` for the value now; heads in small caps; what you do most a square, its icon over its word',
   states: {
+    'icons and a line under': () =>
+      box(
+        <>
+          {row({ key: 'open', icon: <OpenIcon /> }, true)}
+          {row({ key: 'rename', icon: <EditIcon /> })}
+          {row({ key: 'copy invite code', icon: <CodeIcon />, hint: 'K7Q-2MX', sub: 'whoever has it may ask to join' })}
+          {row({ key: 'delete…', icon: <BinIcon />, danger: true })}
+        </>,
+      ),
+    'side by side (quick)': () => (
+      <div style={{ width: 'var(--size-md)', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-1)' }}>
+        {row({ key: 'open', icon: <OpenIcon />, quick: true }, true)}
+        {row({ key: 'copy', icon: <CopyIcon />, quick: true })}
+        {row({ key: 'rename', icon: <EditIcon />, quick: true })}
+      </div>
+    ),
     rows: () =>
       box(
         <>

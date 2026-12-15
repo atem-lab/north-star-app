@@ -1,12 +1,14 @@
 import { example } from '../../gallery/example'
 import { Button } from './Button'
-import { BinIcon, CheckIcon, CloseIcon, CompassIcon, DeckIcon, DocsIcon, DownloadIcon, FolderIcon, EditIcon, FitIcon, GearIcon, GuideIcon, LimitIcon, MinusIcon, MoreIcon, NextIcon, PlaceIcon, PlusIcon, PrevIcon, ShareIcon, ThreadsIcon, TurnLeftIcon, TurnRightIcon, WriteIcon } from './hudIcons'
+import { BinIcon, CheckIcon, CloseIcon, CodeIcon, SpeechIcon, CopyIcon, DuplicateIcon, FoldIcon, InviteIcon, LeaveIcon, LinkIcon, MoveIcon, NewTabIcon, OpenIcon, CompassIcon, DeckIcon, DocsIcon, DownloadIcon, FolderIcon, EditIcon, FitIcon, GearIcon, GuideIcon, LimitIcon, MinusIcon, MoreIcon, NextIcon, PlaceIcon, PlusIcon, PrevIcon, ShareIcon, ThreadsIcon, TurnLeftIcon, TurnRightIcon, WriteIcon } from './hudIcons'
 import { none } from '../../gallery/samples'
 
 const GLYPHS = [
   ['close', CloseIcon], ['before', PrevIcon], ['after', NextIcon], ['less', MinusIcon], ['more of it', PlusIcon], ['done', CheckIcon],
   ['at most', LimitIcon], ['rename', EditIcon], ['write', WriteIcon], ['place', PlaceIcon], ['download', DownloadIcon], ['delete', BinIcon],
   ['turn left', TurnLeftIcon], ['turn right', TurnRightIcon], ['more', MoreIcon], ['shared', ShareIcon],
+  ['open', OpenIcon], ['new tab', NewTabIcon], ['copy', CopyIcon], ['duplicate', DuplicateIcon], ['comment', SpeechIcon], ['move', MoveIcon],
+  ['link', LinkIcon], ['fold', FoldIcon], ['leave', LeaveIcon], ['invite', InviteIcon], ['code', CodeIcon],
 ] as const
 const SET = [
   ['fit', FitIcon],

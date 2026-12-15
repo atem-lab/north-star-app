@@ -1,13 +1,17 @@
-// The prompt (D-222): a `>` line over a list. Typing narrows it (matches lit, a letter puts its item first), the keys
-// move what's picked while focus stays in the line, Enter picks it (the first row until you move), a tick row keeps it
-// open, anything else runs and closes it. Nothing under it: no count, no keys (D-344; onboarding teaches them). Its look
-// is PromptFrame's (D-387): round with a line on a hugging shade, the line cyan while the keyboard is in it.
+// A menu's panel (D-222; its look D-482, docs/specs/overlays.md §3): a paper head saying what it's about (`head`), a
+// field to find in when the list is long (FIND_FROM rows, or `more` makes items from what's typed), what you do most
+// side by side, the rest as rows, deleting apart at the foot. Typing narrows it (matches lit, a letter puts its item
+// first); the keys move what's picked while focus stays in the field (or the panel, with no field), Enter picks it (the
+// first row until you move), a tick row keeps it open, anything else runs and closes it. No count, no keys (D-344).
 // The menus are built on it: Menu (a trigger's), ContextMenu (at the pointer), InPlaceMenu (laid in the page).
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { PromptField } from '../primitives/PromptField'
 import { PromptList } from './PromptList'
-import { narrow, type How, type PromptEntry, type PromptItem } from '../foundation/promptModel'
+import { layMenu, narrow, pickable, type How, type PromptEntry, type PromptItem } from '../foundation/promptModel'
 import { usePromptNav } from '../foundation/usePromptNav'
+import { FIND_FROM } from '../foundation/feel'
+import { FindIcon } from '../primitives/hudIcons'
+
 import styles from './PromptPanel.module.css'
 
 type Props = {
@@ -15,8 +19,10 @@ type Props = {
   ariaLabel: string
   // Said when there's nothing to pick.
   empty?: ReactNode
-  // What the `>` line says before anything is typed.
+  // What the field to find in says before anything is typed.
   prompt?: string
+  // Over it all, on paper: what it's about (MenuHead: a card's badge and name, a workspace's colour and name).
+  head?: ReactNode
   // Closes it; `refocus`: give focus back to what opened it.
   onClose: (refocus?: boolean) => void
   // The list's id (a trigger's aria-controls).
@@ -28,9 +34,10 @@ type Props = {
   // The row picked at first (a Select's value), else the first.
   start?: string
   hitTone?: 'narrow' | 'found'
-  // On the `>` line's right (a scope, a switch).
+  // On the field's right (a scope, a switch).
   tools?: ReactNode
-  // No `>` line (a short Select's list): the panel holds the keys, a letter jumps to a row.
+  // The field to find in: by default only for a long list or one that makes items from what's typed; `false` never,
+  // `true` always. Without it the panel holds the keys, a letter jumps to a row.
   line?: boolean
   // Takes the keyboard as it opens (a menu asked for); false for one that lies in the page beside something else
   // that has it (the agent's page: its chats beside the prompt, D-424).
@@ -38,15 +45,14 @@ type Props = {
   className?: string
 }
 
-export function PromptPanel({ items, ariaLabel, empty, prompt = 'type to find…', onClose, id, more, role, start, hitTone, tools, line: wanted = true, focus = true, className }: Props) {
+export function PromptPanel({ items, ariaLabel, empty, prompt = 'find…', head, onClose, id, more, role, start, hitTone, tools, line: wanted, focus = true, className }: Props) {
   const [query, setQuery] = useState('')
   const own = useId()
   const listId = id ?? own
   const field = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
   const root = useRef<HTMLDivElement>(null)
-  const shown = useMemo(() => narrow(items, query, more), [items, query, more])
-  // The `>` line stays while what's typed can make something.
-  const line = wanted && (items.length > 0 || !!more)
+  const shown = useMemo(() => layMenu(narrow(items, query, more), query), [items, query, more])
+  const line = (wanted ?? (!!more || pickable(items).length >= FIND_FROM)) && (items.length > 0 || !!more)
 
   const pick = (item: PromptItem, how: How) => {
     const kept = item.onSelect(how) === 'keep'
@@ -68,6 +74,7 @@ export function PromptPanel({ items, ariaLabel, empty, prompt = 'type to find…
       ref={root}
       className={[styles.panel, className].filter(Boolean).join(' ')}
       tabIndex={line ? undefined : -1}
+      data-own-escape={line ? undefined : ''}
       aria-activedescendant={!line && nav.picked ? idOf(nav.picked) : undefined}
       // Keys stay in it: the canvas's own shortcuts (Delete, 0, ⌘Z) don't fire.
       onKeyDown={(e) => {
@@ -75,8 +82,10 @@ export function PromptPanel({ items, ariaLabel, empty, prompt = 'type to find…
         if (!line) nav.onKeyDown(e)
       }}
     >
+      {head !== undefined && <div className={styles.head}>{head}</div>}
       {line && (
         <PromptField
+          sign={<FindIcon />}
           ref={field}
           framed
           className={styles.line}

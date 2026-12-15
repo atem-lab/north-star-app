@@ -17,7 +17,7 @@ export default example({
   name: 'Right-click menu',
   place: 'overlays/menus',
   file: 'src/ui/patterns/ContextMenu.tsx',
-  note: 'right-click is the prompt (D-222, D-237): what can be done with what’s under the pointer',
+  note: 'right-click is a menu (D-222, D-237; its look D-482): what it’s on on a paper head, what you do most side by side, the rest as rows, deleting at the foot',
   states: {
     card: onCanvas({ only: [P.lunch], focus: P.lunch, then: () => rightClick('[data-target="card:i-preorder"]') }),
     text: onCanvas({ only: [P.lunch], focus: P.lunch, change: withText, then: () => rightClick('[data-target="label:h-who"]') }),

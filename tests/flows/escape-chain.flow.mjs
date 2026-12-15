@@ -135,8 +135,9 @@ export default [
       const b = await card.boundingBox()
       await f.page.mouse.click(b.x + b.width / 2, b.y + b.height / 2, { button: 'right' })
       await f.tick(300)
-      // The menu's `>` line narrows to `comment`; Enter picks the first row.
-      await f.page.keyboard.type('comment')
+      // A short menu holds the keys itself (D-482): `c` lights the first row from there that starts with it,
+      // `comment`; Enter picks it.
+      await f.page.keyboard.type('c')
       await f.key('Enter')
       await f.tick(OPEN)
       await f.expect('a comment started on the card', (s) => s.focused && !!s.thread)

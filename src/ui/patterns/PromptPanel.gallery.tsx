@@ -4,6 +4,8 @@ import { PromptPanel } from './PromptPanel'
 import { Tabs } from '../primitives/Tabs'
 import type { PromptEntry } from '../foundation/promptModel'
 import { none } from '../../gallery/samples'
+import { MenuHead } from './MenuHead'
+import { BinIcon, SpeechIcon, CopyIcon, DuplicateIcon, EditIcon, FoldIcon, MoveIcon, OpenIcon } from '../primitives/hudIcons'
 
 const ADD: PromptEntry[] = [
   { key: 'h1', heading: 'pieces' },
@@ -42,6 +44,7 @@ function Scoped() {
     <PromptPanel
       items={items}
       ariaLabel="go to"
+      line
       prompt="find a place…"
       hitTone="found"
       onClose={none}
@@ -50,6 +53,20 @@ function Scoped() {
   )
 }
 
+// What a right-click on a card offers (D-482): what it's about on paper, what you do most side by side, the rest as
+// rows (a line under the one that needs it), deleting apart at the foot.
+const ON_CARD: PromptEntry[] = [
+  { key: 'open', label: 'open', quick: true, icon: <OpenIcon />, onSelect: none },
+  { key: 'comment', label: 'comment', quick: true, icon: <SpeechIcon />, onSelect: none },
+  { key: 'copy', label: 'copy', quick: true, icon: <CopyIcon />, onSelect: none },
+  { key: 'duplicate', label: 'duplicate', quick: true, icon: <DuplicateIcon />, onSelect: none },
+  { key: 'move', label: 'move to another canvas', icon: <MoveIcon />, hint: '3', onSelect: none },
+  { key: 'rename', label: 'rename', icon: <EditIcon />, onSelect: none },
+  { key: 'fold', label: 'fold its parts', icon: <FoldIcon />, sub: '2 parts inside', onSelect: none },
+  { key: 'delete', label: 'delete', danger: true, icon: <BinIcon />, onSelect: none },
+]
+const ON_CARD_HEAD = <MenuHead mark={<span style={{ padding: '0 var(--space-1)', background: 'var(--type-customer)', color: 'var(--on-accent)', fontSize: 'var(--text-xs)' }}>CUSTOMER</span>} name="Office workers on a short break" meta="testing · +2 −1 · on 01 Lunch" />
+
 const box = (w = 'var(--size-sm)') => ({ width: w, padding: 'var(--space-4)' })
 
 export default example({
@@ -57,11 +74,12 @@ export default example({
   place: 'overlays/menus',
   also: ['forms/pickers'],
   file: 'src/ui/patterns/PromptPanel.tsx',
-  note: 'the prompt (D-222): a `>` line over the list, a console’s corners (D-347); the keys stay in the line, Enter picks the lit row; nothing under it',
+  note: 'a menu (D-222; its look D-482): a paper head saying what it’s about, a field to find in when the list is long, what you do most side by side, the rest as rows, deleting apart at the foot; Enter picks the lit row',
   states: {
-    default: () => <div style={box()}><PromptPanel items={ADD} ariaLabel="add" onClose={none} /></div>,
+    'an action menu: head, side by side, rows, deleting': { size: [480, 420], render: () => <div style={box('var(--size-md)')}><PromptPanel head={ON_CARD_HEAD} items={ON_CARD} ariaLabel="on this card" onClose={none} /></div> },
+    'a short list: no field, letters jump': () => <div style={box()}><PromptPanel items={ADD} ariaLabel="add" onClose={none} /></div>,
     typed: {
-      render: () => <div style={box()}><PromptPanel items={ADD} ariaLabel="add" onClose={none} /></div>,
+      render: () => <div style={box()}><PromptPanel line items={ADD} ariaLabel="add" onClose={none} /></div>,
       setup: async (c) => {
         await c.wait(80)
         c.type('ta', 'input')
@@ -69,7 +87,7 @@ export default example({
       note: '"ta" typed: matches lit, the first picked',
     },
     'a letter': {
-      render: () => <div style={box()}><PromptPanel items={ADD} ariaLabel="add" onClose={none} /></div>,
+      render: () => <div style={box()}><PromptPanel line items={ADD} ariaLabel="add" onClose={none} /></div>,
       setup: async (c) => {
         await c.wait(80)
         c.type('s', 'input')
@@ -77,7 +95,7 @@ export default example({
       note: '`s` puts sticky note first (its letter), then what holds an s',
     },
     'keys moved': {
-      render: () => <div style={box()}><PromptPanel items={ADD} ariaLabel="add" onClose={none} /></div>,
+      render: () => <div style={box()}><PromptPanel line items={ADD} ariaLabel="add" onClose={none} /></div>,
       setup: async (c) => {
         await c.wait(80)
         c.key('ArrowDown', 'input')

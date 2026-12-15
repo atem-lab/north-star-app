@@ -1,0 +1,50 @@
+/* What a menu is about (src/ui/patterns/MenuHead.tsx, D-482): on the paper head, its ink from there. */
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--space-1);
+  min-width: 0;
+}
+
+.head[data-mark] {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+}
+
+.mark {
+  grid-row: 1;
+  align-self: start;
+  display: flex;
+}
+
+.swatch {
+  grid-row: 1 / span 2;
+  align-self: center;
+  width: var(--control);
+  height: var(--control);
+  background: var(--tone, var(--on-paper));
+}
+
+.name {
+  color: var(--on-paper);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  line-height: var(--lh-tight);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  color: var(--on-paper-dim);
+  font-size: var(--text-xs);
+}
+
+.head[data-mark] .name,
+.head[data-mark] .meta {
+  grid-column: 2;
+}
+
+/* On paper a badge as light as it (an idea's white in dark) would vanish: a hairline of the paper's ink round it. */
+.mark > * {
+  box-shadow: 0 0 0 var(--line-w) var(--on-paper-dim);
+}

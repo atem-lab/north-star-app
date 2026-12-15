@@ -54,5 +54,10 @@ when it helps. The finder: a search field in the head, results grouped by kind, 
 
 1. `--danger` and its uses (§1). **Done.**
 2. Window's anatomy and every window on it (§2); Dialog's last caller with the workspaces page's session.
-3. The menus (§3): the action menus' new shape, Select, the finder; the prompt line goes.
+3. The menus (§3): the action menus' new shape, Select, the finder; the prompt line goes. **Built (2026-12-15)** in
+   the one panel (`PromptPanel`): `MenuHead` on paper, `quick` squares, icon rows with `sub`, deleting at the foot, a
+   field to find in only for a long list (`FIND_FROM`), a short one holding the keys and its Escape; on it the canvas's
+   right-click (a card, text, a link, a piece, a selection, the plane, a document) and the workspaces page's `⋯`.
+   **Left:** heads for the HUD's menus (the `+`, setups, people here), the canvases' switch, move-to and bring; the
+   finder and the guide (`PromptOverlay`), still bare.
 4. One positioner; hand-made portals onto it; check:kit refuses a window head or a menu frame by hand.

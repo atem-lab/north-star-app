@@ -63,7 +63,7 @@ export const DocsIcon = () => (
   </Icon>
 )
 
-// Threads: the comment mark (Threads.tsx's CommentIcon, on this grid).
+// Threads: the comment mark (Threads.tsx's SpeechIcon, on this grid).
 export const ThreadsIcon = () => (
   <Icon>
     <path d="M1.75 2.75h14.5v10h-8.5l-4 3.5v-3.5h-2z" strokeLinecap="butt" />
@@ -155,3 +155,27 @@ export const ShareIcon = () => (
     <path d="M6 2.5a3.5 3.5 0 0 0 0 7z" fill="currentColor" stroke="none" />
   </Glyph>
 )
+
+// A menu's actions (D-482): what a right-click or a `⋯` offers, side by side and in its rows.
+// Open it, go into it: an arrow in.
+export const OpenIcon = path('M2.5 6h6.25M6.25 3.25 9 6l-2.75 2.75')
+// In a new tab: a box with an arrow out of its corner.
+export const NewTabIcon = path('M5.25 2.75H2.75v6.5h6.5V6.75M6.75 2.5h2.75v2.75M9.25 2.75 5.75 6.25')
+// Copy: two sheets.
+export const CopyIcon = path('M4.25 4.25h5.25v5.25H4.25zM2.5 7.75V2.5h5.25')
+// Duplicate: a sheet and a plus beside it.
+export const DuplicateIcon = path('M2.5 2.5h5v5h-5zM9.5 6.5v3M8 8h3')
+// Comment: a speech box.
+export const SpeechIcon = path('M2.25 2.75h7.5v5h-4.5l-2.25 2v-2h-.75z')
+// Move it somewhere else: an arrow across into a box.
+export const MoveIcon = path('M6.75 2.75h2.5v6.5h-2.5M2.25 6h5M5.5 4.25 7.25 6 5.5 7.75')
+// Link it to another: two links.
+export const LinkIcon = path('M5.25 6.75 6.75 5.25M4.75 4.5 3.75 5.5a1.75 1.75 0 0 0 2.5 2.5l1-1M7.25 7.5l1-1a1.75 1.75 0 0 0-2.5-2.5l-1 1')
+// Fold or unfold what it holds: a chevron down.
+export const FoldIcon = path('M3 4.75 6 7.75l3-3')
+// Leave: an arrow out of a door.
+export const LeaveIcon = path('M5.25 2.5h-2.5v7h2.5M7.5 4 9.5 6l-2 2M9.25 6H4.75')
+// Invite someone: a person and a plus.
+export const InviteIcon = path('M4.5 5.5a1.75 1.75 0 1 0 0-3.5 1.75 1.75 0 0 0 0 3.5zM1.75 9.75c0-1.75 1.25-2.75 2.75-2.75s2.75 1 2.75 2.75M9.25 3.5v3M7.75 5h3')
+// A code to join with: brackets.
+export const CodeIcon = path('M4.25 3.25 1.75 6l2.5 2.75M7.75 3.25 10.25 6l-2.5 2.75')

@@ -8516,7 +8516,15 @@ there, the user, 2026-12-15, after first keeping the room for a page with worksp
   `--on-paper-dim`); src/ui/patterns/Window.tsx (+ .module.css, gallery), Dialog, HazardConfirm, WizardShell, Settings;
   Button's `danger`/`hazard`, PromptRow's danger rows, Chip's `×`, the agent's proposed deletes; DocReader,
   DocumentPiece's ask; tests/flows/writes.flow.mjs 4.5 waits for the window to come; docs/DESIGN.md, docs/specs/overlays.md.
-- **Not yet:** spec §3 (the menus, Select, the finder) and §4 (one positioner, check:kit rules for a window head or a
+- **The menus (step 3, 2026-12-15, the user: "commit et sonra da menülere geç"):** one panel, `PromptPanel`: a paper
+  head (`MenuHead`), `quick` items as squares (icon over word, two or more, else rows), icon rows with `sub`, deleting at
+  the foot under a line; no `>` (a field to find in, a magnifier, only from `FIND_FROM` 9 rows or when items are made
+  from what's typed), no `#` heads, no `›`; the frame square with no cyan line. A short menu holds the keys and keeps its
+  Escape as a field does (`data-own-escape` in useEscapeLayer). New icons in hudIcons.tsx (open, new tab, copy,
+  duplicate, speech, move, link, fold, leave, invite, code). On it: the canvas's right-click and the workspaces page's
+  `⋯` (its layer now over the right column). Checked: tsc, unit 1374, flows 42 (two flows now press `c`, and wait for a
+  menu to be drawn before pressing in it), scenes 76, situations 35, gallery live 119, both themes in headless Chrome.
+- **Not yet:** §3's leftovers (heads for the HUD's menus, the canvases' switch, move-to, bring; the finder and the guide) and §4 (one positioner, check:kit rules for a window head or a
   menu frame by hand); `--dur-decode` is now used only by a document's page.
 
 ### D-483 · 2026-12-15 · Accepted (the user: "light mode da karartmayı kaldırabilir miyiz?", then "aşağılara doğru inildikçe gölge eklenmiş galiba. Bu ekstra gölgeyi de lütfen kaldıralım. Bunun dışında dediğin gibi yap"; then "New workspace cardı var ya listenin en sonundaki, çizgili borderı olan. Hah onu kaldır işte. Gerek yok")

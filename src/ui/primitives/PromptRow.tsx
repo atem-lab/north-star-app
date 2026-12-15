@@ -1,8 +1,8 @@
 // The prompt's parts (D-222), one of each for every list in the prompt family:
 //   Hit         the typed text lit inside a label (magenta; `found`: the finder's yellow, what it lights on the canvas)
-//   PromptRow   one row: `›` while picked · its glyph or tick lamp · label (+ dim meta) · NEW · `▸ N inside` · hint · `✓`
-//               if it's the value now
-//   PromptHead  `# section ──── count`, or a plain rule
+//   PromptRow   one row: its icon, glyph or tick box · label (+ dim meta, a line under) · NEW · `▸ N inside` · hint ·
+//               `✓` if it's the value now; what you do most (`quick`) a square, its icon over its word (D-482)
+//   PromptHead  a section's name in small caps with its count, or a plain rule
 // A row is never focused: the keys stay in the `>` line (usePromptNav), which points at the picked row
 // (aria-activedescendant). `data-key` names a row and `data-first` marks the one Enter picks: the onboarding and the
 // demos find rows by them.
@@ -65,16 +65,20 @@ export const PromptRow = memo(function PromptRow({ item, id, picked, q, hitTone,
       data-open={item.fold?.open || undefined}
       data-faint={item.faint || undefined}
       data-sub={item.sub !== undefined || undefined}
+      data-quick={item.quick || undefined}
       style={item.tone ? ({ '--tone': item.tone } as CSSProperties) : undefined}
       onPointerMove={() => !picked && onPoint(item.key)}
       onClick={(e) => onPick(item, { shift: e.shiftKey, alt: e.altKey })}
       onDoubleClick={onConfirm && (() => onConfirm(item))}
     >
-      <span className={styles.gutter} aria-hidden />
       {tick && (
         <span className={styles.box} data-tick data-on={item.checked || undefined} aria-hidden />
       )}
-      {item.glyph !== undefined && (
+      {item.icon !== undefined ? (
+        <span className={styles.icon} data-part="glyph" aria-hidden>
+          {item.icon}
+        </span>
+      ) : item.glyph !== undefined && (
         <span className={styles.glyph} data-part="glyph" aria-hidden>
           {item.glyph}
         </span>
@@ -112,11 +116,7 @@ export function PromptHead({ head }: { head: PromptHeading }) {
   if (!head.heading) return <div className={styles.rule} role="separator" />
   return (
     <div className={styles.head} role="presentation">
-      <span className={styles.hash} aria-hidden>
-        #
-      </span>
       <span className={styles.headName}>{head.heading}</span>
-      <span className={styles.headLine} aria-hidden />
       {head.count !== undefined && <span className={styles.headCount}>{head.count}</span>}
     </div>
   )
