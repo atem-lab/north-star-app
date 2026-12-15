@@ -376,7 +376,7 @@ Two families, each on its own shell; they share only foundation parts (`src/ui/f
 - **Over the page:** the one `Window` (scrim, focus kept inside, Escape), whose anatomy is its own (D-482,
   [specs/overlays.md](specs/overlays.md)): a **paper head** (`--paper`; `context` in small Mona caps over the title, the
   `×` in it), the body on the page's black, the answers at the foot (the go last, `aside` on the left); it comes cell by
-  cell (`Appear`). On it: `Dialog` (a small window asking one thing), WizardShell, Settings (the page's title in the
+  cell (`Appear`). On it: a small window asking one thing (`title`, a field, `foot`; no `Dialog` of its own), WizardShell, Settings (the page's title in the
   head), the document reader, HazardConfirm (an `alertdialog`, its head and line red, `--danger`; no tape),
   `PromptOverlay` (a `>` prompt in the middle: the finder, the
   `?` guide). No native `<dialog>`.

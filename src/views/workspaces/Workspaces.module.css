@@ -784,3 +784,9 @@
     max-width: none;
   }
 }
+
+/* The naming window (a Window with its paper head and foot, D-482): a small one, as wide as a name needs. */
+.nameWindow {
+  width: var(--size-xl);
+  max-width: calc(100vw - var(--space-8));
+}

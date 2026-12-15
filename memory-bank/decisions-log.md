@@ -8539,6 +8539,8 @@ there, the list sliding over as the cards slide in from the edge, never on the l
   the agent's `/` list, the matrix's two pickers, Talk's `@` list). `InPlaceMenu` stays apart: laid in the page, not
   floating. Checked: tsc, unit, flows, scenes, situations, gallery live, headless looks; the bundle within its budget
   on the commit alone (669.7 of 670, 918.6 of 919), over it with another session's uncommitted work in the tree.
+- **Dialog gone (2026-12-15, the user: "dialog olayını çöz"):** its last caller, the workspaces page's naming window, is
+  a `Window` with its title and foot (its width in Workspaces.module.css); Dialog.tsx, its CSS and gallery deleted.
 - **Not yet:** the finder's own head on paper (its field stays a line over the groups); the five hand-made heads and
   frames in the baseline onto the kit; `--dur-decode` is now used only by a document's page.
 

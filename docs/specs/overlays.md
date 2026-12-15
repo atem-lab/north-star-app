@@ -28,7 +28,7 @@ What was its own window before, now on that anatomy:
 
 | Was | Now | Why it stays a name of its own |
 |---|---|---|
-| `Dialog` | `Window` with `title` and `foot` | nothing: it goes once its last caller (the workspaces page's naming window) moves |
+| `Dialog` | `Window` with `title` and `foot` | none: deleted 2026-12-15, its last caller (the workspaces page's naming window) a `Window` |
 | `HazardConfirm` | `Window tone="danger"` + its answers | the question's rules: cancel focused, a press on the dark does nothing, `alertdialog`, it breaks apart on leaving. No tape |
 | `WizardShell` | `Window` with `title` (the thing made) and `foot` (back · cancel next make) | steps, Enter steps on, the preview |
 | `Settings` | `Window` with `title` (the page) and `context` `Settings` | its side list and pages |
@@ -53,7 +53,8 @@ when it helps. The finder: a search field in the head, results grouped by kind, 
 ## 4. Steps
 
 1. `--danger` and its uses (§1). **Done.**
-2. Window's anatomy and every window on it (§2); Dialog's last caller with the workspaces page's session.
+2. Window's anatomy and every window on it (§2); Dialog's last caller with the workspaces page's session. **Done**
+   (2026-12-15): the naming window a `Window` with its title and foot, `Dialog` deleted.
 3. The menus (§3): the action menus' new shape, Select, the finder; the prompt line goes. **Built (2026-12-15)** in
    the one panel (`PromptPanel`): `MenuHead` on paper, `quick` squares, icon rows with `sub`, deleting at the foot, a
    field to find in only for a long list (`FIND_FROM`), a short one holding the keys and its Escape; on it the canvas's

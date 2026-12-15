@@ -1,5 +1,0 @@
-/* A small window that asks one thing (src/ui/patterns/Dialog.tsx): only its width; the rest is the Window's anatomy (D-482). */
-.dialog {
-  width: var(--size-xl);
-  max-width: calc(100vw - var(--space-8));
-}

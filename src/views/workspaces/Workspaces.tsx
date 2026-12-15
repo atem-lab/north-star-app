@@ -31,6 +31,7 @@ import { useHoldPage } from '../../state/curtain'
 import { workspacesPage } from '../../app/app.parts'
 import { Appear } from '../../ui/primitives/Appear'
 import { Button } from '../../ui/primitives/Button'
+import { Window } from '../../ui/patterns/Window'
 import { Field } from '../../ui/primitives/Field'
 import { Hud } from '../../ui/patterns/Hud'
 import { Toast } from '../../ui/patterns/Toast'
@@ -40,7 +41,6 @@ import type { PromptEntry } from '../../ui/foundation/promptModel'
 import { ContextMenu } from '../../ui/patterns/ContextMenu'
 import { MenuHead } from '../../ui/patterns/MenuHead'
 import { BinIcon, CodeIcon, EditIcon, LeaveIcon, NewTabIcon, OpenIcon } from '../../ui/primitives/hudIcons'
-import { Dialog } from '../../ui/patterns/Dialog'
 import { learn } from '../../onboarding/learn'
 import { WORKSPACE_NAME_MAX } from '../../model/limits'
 import { WorkspaceTile, type Glance } from './pieces'
@@ -485,9 +485,10 @@ function NameWindow({ title, name, onCancel, onDone }: { title: string; name: st
   const [value, setValue] = useState(name)
   const done = () => value.trim() && onDone(value.trim())
   return (
-    <Dialog
+    <Window
       title={title}
       onClose={onCancel}
+      className={styles.nameWindow}
       foot={
         <>
           <Button onClick={onCancel}>cancel</Button>
@@ -498,6 +499,6 @@ function NameWindow({ title, name, onCancel, onDone }: { title: string; name: st
       }
     >
       <Field value={value} onChange={setValue} label="Name" placeholder="e.g. Pet-sitting marketplace" maxLength={NAME_MAX} onEnter={done} autoFocus />
-    </Dialog>
+    </Window>
   )
 }
