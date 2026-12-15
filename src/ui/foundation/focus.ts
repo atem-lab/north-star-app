@@ -22,14 +22,13 @@ function focusOrigin() {
 
 const dropped = () => !document.activeElement || document.activeElement === document.body
 
-// The page's start, for the keyboard when where it was is gone: its `main` (focusable by script only, no fill), so the
+// The page's start, for the keyboard when where it was is gone: its `main` (focusable by script only, no fill: global.css), so the
 // next Tab goes to the first thing on it. The page coming next may draw a moment later (the landing after the
 // workspaces page has gone): then as soon as it's there, unless something has taken the focus by then.
 function startHere() {
   const main = document.querySelector('main')
   if (main) {
     main.tabIndex = -1
-    main.dataset.focusStart = ''
     main.focus({ preventScroll: true })
   }
   return !!main

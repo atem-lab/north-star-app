@@ -60,9 +60,9 @@ body {
 }
 
 /* The keyboard's mark is a fill, never a ring (D-479): a cyan wash on what it is on. Weightless, so a part's own state
-   (a field's, a row's, a button's) is what shows. Not on a page's start, which only holds the keyboard's place when
+   (a field's, a row's, a button's) is what shows. Not on a page's `main`, which only holds the keyboard's place when
    what it was on is gone (ui/foundation/focus.ts). */
-:where(:focus-visible:not([data-focus-start])) {
+:where(:focus-visible:not(main)) {
   outline: none;
   background-color: var(--state-focus);
 }
