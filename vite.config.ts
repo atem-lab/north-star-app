@@ -1,5 +1,7 @@
 import { createLogger, defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { firstPaintScript } from './src/state/prefs'
 
 // `composes: x from './Other.module.css'` makes postcss-modules add `:import` declarations with no source file, and Vite's
@@ -46,13 +48,47 @@ const authHelper = {
   },
 }
 
+// The backend's ports in dev (D-494, docs/specs/demo-seam.md): one server serves the app (Firebase) and the pages with
+// none (the components' examples, the demo realm, the situations' stage: Firebase in memory), so each port's
+// `firebase/*` is answered by a switch made from the port's own list of names, giving the adapter the page chose
+// (src/data/backend/choose.ts), else the SDK. Only on the dev server: a build is one page's, its adapter given by the
+// build, the port a plain re-export that costs nothing.
+const PORTS = fileURLToPath(new URL('./src/data/backend/', import.meta.url))
+const SWITCH = '\0backend-switch:'
+const backendSwitch = {
+  name: 'backend-switch',
+  apply: 'serve' as const,
+  enforce: 'pre' as const,
+  resolveId(id: string, importer?: string) {
+    const m = /^firebase\/(app|auth|database|firestore|functions|storage)$/.exec(id)
+    if (m && importer?.split('?')[0] === `${PORTS}${m[1]}.ts`) return SWITCH + m[1]
+  },
+  load(this: { addWatchFile: (f: string) => void }, id: string) {
+    if (!id.startsWith(SWITCH)) return
+    const pkg = id.slice(SWITCH.length)
+    // Made again whenever its port changes (a name added while the server runs).
+    this.addWatchFile(`${PORTS}${pkg}.ts`)
+    const list = /export \{([^}]*)\} from/.exec(readFileSync(`${PORTS}${pkg}.ts`, 'utf8'))?.[1] ?? ''
+    const names = list.split(',').map((n) => n.trim()).filter(Boolean)
+    return [
+      `import * as sdk from 'firebase/${pkg}'`,
+      `import { adapterOf } from '/src/data/backend/choose.ts'`,
+      `const m = adapterOf('${pkg}') ?? sdk`,
+      ...names.map((n) => `export const ${n} = m.${n}`),
+    ].join('\n')
+  },
+}
+
 // Served from the root of its own domain (north-star.atem-lab.com, D-430); CI sets BASE_PATH (deploy.yml).
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   customLogger: logger,
-  plugins: [react(), firstPaint, authHelper],
+  plugins: [react(), firstPaint, authHelper, backendSwitch],
   // This app's own port, so it never lands on another project's 5173; strict, so it fails rather than moving.
   server: { port: 5288, strictPort: true },
+  // The backend's switches (above) import the SDK themselves, which the dev server's first look at the pages doesn't
+  // see: bundled at the start, so the server never bundles anew mid-page (a second React, every hook null).
+  optimizeDeps: { include: ['firebase/app', 'firebase/auth', 'firebase/database', 'firebase/firestore', 'firebase/functions', 'firebase/storage'] },
   // The libraries every page needs at once in files of their own, named by what's in them: a deploy changes only the
   // app's own files, so a visitor keeps the libraries from before (D-288). The rest stays with what imports it (the
   // workspace's chunk, D-287).

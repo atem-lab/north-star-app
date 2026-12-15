@@ -1,5 +1,5 @@
-// `firebase/storage` on the situations' stage (D-472, docs/specs/situations.md §4): files kept in memory by path. Never in
-// a build of the app.
+// `firebase/storage` in memory, the backend's other adapter (D-494, docs/specs/demo-seam.md; first the situations' stage's, D-472): files
+// kept by path. Never in the app's build.
 import { memory } from './memory'
 
 type FileRef = { fullPath: string }

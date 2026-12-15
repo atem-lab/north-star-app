@@ -1,6 +1,7 @@
-// The backend's auth port (REFACTOR-PLAN D15, docs/specs/demo-seam.md): the only way the app reaches `firebase/auth`. Every
-// name the app uses, and no other; its types are the SDK's. Answered by Firebase itself here; Firebase in memory is the
-// other adapter (src/memory/), chosen by the page.
+// The backend's auth port (D-494, docs/specs/demo-seam.md): the only way the app reaches `firebase/auth`, every name it
+// uses and no other, typed as the SDK's. The one list of them: Firebase in memory gives each (src/memory/index.ts, by
+// tsc), and in dev the page's chosen adapter answers them (choose.ts; vite.config.ts' `backendSwitch` reads this list).
+// A build is one page's, its adapter the build's: Firebase in the app, memory in the demo (vite.demo.config.ts).
 export {
   GoogleAuthProvider, OAuthProvider, connectAuthEmulator, getAuth, getRedirectResult, isSignInWithEmailLink,
   linkWithPopup, onAuthStateChanged, reauthenticateWithPopup, sendEmailVerification, sendSignInLinkToEmail,

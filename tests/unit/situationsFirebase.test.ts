@@ -1,9 +1,9 @@
 // The situations' Firebase in memory (D-472, docs/specs/situations.md §4) answers as Firestore and the Realtime Database
 // do for what the app asks: if it didn't, a situation would show what the app never does.
 import { beforeEach, describe, expect, it } from 'vitest'
-import * as fs from '../../src/situations/firebase/firestore'
-import * as rt from '../../src/situations/firebase/database'
-import { memory } from '../../src/situations/firebase/memory'
+import * as fs from '../../src/memory/firestore'
+import * as rt from '../../src/memory/database'
+import { memory } from '../../src/memory/memory'
 
 const db = fs.getFirestore()
 const tick = () => new Promise((r) => setTimeout(r, 5))

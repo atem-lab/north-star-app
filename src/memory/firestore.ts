@@ -1,10 +1,10 @@
-// Firestore in memory, for the situations' stage (D-472, docs/specs/situations.md §4): what `firebase/firestore` is on
-// the situations' dev server (vite.situations.config.ts), so the app's own data code runs unchanged over it, doors and
-// faults included. The functions the app imports, by name, answering as the SDK does for what the app asks: documents
+// Firestore in memory, the backend's other adapter (D-494, docs/specs/demo-seam.md; first the situations' stage's, D-472): the firestore port's
+// answer on the pages with no Firebase, so the app's own data code runs unchanged over it, doors and faults included
+// (faults act at the doors, before it). The functions the app imports, by name, answering as the SDK does for what the app asks: documents
 // and collections by path, queries (`where` with == < <= > >= != in array-contains, by a field or `documentId()`;
 // `orderBy`; `limit`; `startAt`, `endBefore`), listeners that answer at once and again after every write that changes
 // what they see, batches, field values (`serverTimestamp`, `deleteField`, `arrayUnion`, `arrayRemove`, `increment`).
-// No rules: what the rules would refuse is a fault (`write:<place>:refused`). Never in a build of the app.
+// No rules: what the rules would refuse is a fault (`write:<place>:refused`). Never in the app's build.
 import { memory } from './memory'
 
 type Data = Record<string, unknown>
@@ -210,7 +210,7 @@ function holds(w: Where, path: string, data: Data): boolean {
     case 'array-contains-any':
       return Array.isArray(raw) && raw.some((x) => (value as unknown[]).some((v) => same(x, v)))
     default:
-      throw new Error(`situations' Firestore: the operator ${w.op} isn't kept here yet`)
+      throw new Error(`Firestore in memory: the operator ${w.op} isn't kept here yet`)
   }
 }
 

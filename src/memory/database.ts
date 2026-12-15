@@ -1,14 +1,14 @@
-// The Realtime Database in memory, for the situations' stage (D-472, docs/specs/situations.md §4): what
-// `firebase/database` is on the situations' dev server. A tree of values by path; `onValue`, `onChildAdded`,
+// The Realtime Database in memory, the backend's other adapter (D-494, docs/specs/demo-seam.md; first the situations' stage's, D-472):
+// the database port's answer on the pages with no Firebase. A tree of values by path; `onValue`, `onChildAdded`,
 // `onChildRemoved` answer at once and after each write that changes what they see; `push` makes the next key;
 // `serverTimestamp()` is the clock; `onDisconnect` is kept but never runs (the page is the whole session).
-// No rules: what they'd refuse is a fault. Never in a build of the app.
+// No rules: what they'd refuse is a fault. Never in the app's build.
 import { memory } from './memory'
 
 type Db = { type: 'database' }
 export type Ref = { key: string | null; path: string; parent: Ref | null; root: Ref; ref: Ref; toString: () => string }
 const DB: Db = { type: 'database' }
-const ORIGIN = 'https://situations.local'
+const ORIGIN = 'https://memory.local'
 
 export const getDatabase = () => DB
 export const connectDatabaseEmulator = () => {}

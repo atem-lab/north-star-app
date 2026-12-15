@@ -1,17 +1,17 @@
-// `firebase/functions` on the situations' stage (D-472, docs/specs/situations.md §4): a server function answered by a
-// stand-in kept here. One with none yet fails, saying so, rather than pretending: give it one when a situation needs it.
-// Faults (`call:<name>:<how>`) act before this, at the door. Never in a build of the app.
+// `firebase/functions` in memory, the backend's other adapter (D-494, docs/specs/demo-seam.md; first the situations' stage's, D-472): a
+// server function answered by a stand-in kept here. One with none yet fails, saying so, rather than pretending: give it
+// one when a page needs it. Faults (`call:<name>:<how>`) act before this, at the door. Never in the app's build.
 import { memory } from './memory'
 import { getAuth } from './auth'
-import { makeGlance } from '../../model/glance'
-import { fromChangeDoc, type ChangeEntry } from '../../model/changeLog'
-import type { SummaryDoc } from '../../model/summary'
+import { makeGlance } from '../model/glance'
+import { fromChangeDoc, type ChangeEntry } from '../model/changeLog'
+import type { SummaryDoc } from '../model/summary'
 
 type Data = Record<string, unknown>
 const STAND_INS: Record<string, (data: Data) => unknown> = {
   // The copy of who may do what (D-426): the memory has no rules to keep it for.
   syncAccess: () => ({ ok: true }),
-  // Deleting the account (D-432): the stage only says it went; signing out follows in the app.
+  // Deleting the account (D-432): memory only says it went; signing out follows in the app.
   deleteAccount: () => ({ ok: true }),
   // Your glances of your workspaces (docs/specs/glance.md): made from the memory as the server makes them from
   // Firestore (functions/src/glance.ts), by the same `makeGlance`.
@@ -59,7 +59,7 @@ export function httpsCallable(_f: unknown, name: string) {
   return async (data: Data) => {
     await memory.answer()
     const stand = STAND_INS[name]
-    if (!stand) throw Object.assign(new Error(`${name} has no stand-in on the situations' stage yet`), { code: 'functions/unimplemented' })
+    if (!stand) throw Object.assign(new Error(`${name} has no stand-in in memory yet`), { code: 'functions/unimplemented' })
     return { data: stand(data ?? {}) }
   }
 }

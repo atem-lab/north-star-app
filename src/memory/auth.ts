@@ -1,18 +1,29 @@
-// `firebase/auth` on the situations' stage (D-472, docs/specs/situations.md §4): the person the address names
-// (`?person=`, persons.ts, kept for the tab) is signed in from the start; `signInWithPopup` signs in the one named (the owner when the address
-// says `signed-out`); signing out leaves no one. Never in a build of the app.
-import { memory } from './memory'
-import { PERSONS, byEmail, keepPerson, personKey, personOf, type Person } from './persons'
+// `firebase/auth` in memory (D-494; first the situations' stage's, D-472): the person the page's session names is
+// signed in from the start (`person`: a uid, `email:<address>` for one who came by a link, or `signed-out`); signing in
+// by a provider signs in the first of the page's people when no one is signed in; signing out leaves no one.
+import { memory, type Person } from './memory'
+
+const session = () => memory.host.session
+const people = () => memory.host.people
+// Someone signed in by a link (D-474): the person with that address, or a new one named after it.
+const byEmail = (email: string): Person =>
+  people().find((p) => p.email === email) ?? { uid: `e-${email.replace(/[^a-z0-9]/gi, '-')}`, name: email.split('@')[0], email }
+const keepPerson = (p: string) => session().set('person', p)
+function personOf(): Person | null {
+  const p = session().get('person')
+  if (!p || p === 'signed-out') return null
+  if (p.startsWith('email:')) return byEmail(p.slice(6))
+  return people().find((x) => x.uid === p) ?? null
+}
 
 // How the person signed in this tab (D-474): Google's way unless they came by Microsoft (its address not confirmed, as
 // Microsoft may leave it) or a link; ways added in Settings join it. Kept for the tab, like the person.
 type Ways = { ways: string[]; confirmed: boolean }
-const WAYS_KEY = 'situation:ways'
-const waysNow = (): Ways => JSON.parse(sessionStorage.getItem(WAYS_KEY) ?? '{"ways":["google.com"],"confirmed":true}') // kit-ok: the stage's own session, dev only
-const keepWays = (w: Ways) => sessionStorage.setItem(WAYS_KEY, JSON.stringify(w)) // kit-ok: the stage's own session, dev only
+const waysNow = (): Ways => JSON.parse(session().get('ways') ?? '{"ways":["google.com"],"confirmed":true}')
+const keepWays = (w: Ways) => session().set('ways', JSON.stringify(w))
 // When this person last signed in, in any tab (a link opened in another tab signs in afresh, which reaches this one).
 let authTime = Date.now()
-const tabs = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('situation:auth')
+const tabs = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('memory:auth')
 tabs?.addEventListener('message', (e: MessageEvent<{ uid: string; at: number }>) => {
   if (auth.currentUser?.uid === e.data.uid) authTime = e.data.at
 })
@@ -39,7 +50,7 @@ const userOf = (p: Person | null): User | null => {
     photoURL: null,
     emailVerified: w.confirmed,
     providerData: w.ways.map((providerId) => ({ providerId })),
-    getIdToken: async () => 'situations',
+    getIdToken: async () => 'memory',
     getIdTokenResult: async () => ({ authTime: new Date(authTime).toUTCString() }),
     reload: async () => void (auth.currentUser && Object.assign(auth.currentUser, { emailVerified: waysNow().confirmed })),
   }
@@ -71,17 +82,16 @@ export function onAuthStateChanged(a: typeof auth, next: Next) {
 }
 async function signIn(_a?: unknown, provider?: { providerId?: string }) {
   await memory.answer()
-  // The one the address named, or the owner when it named nobody.
-  const p = personKey()
-  if (p === 'signed-out') keepPerson('owner')
+  // The one the session names, or the page's first person when it names no one.
+  if (!personOf() && people()[0]) keepPerson(people()[0].uid)
   const microsoft = provider?.providerId === 'microsoft.com'
   keepWays({ ways: [microsoft ? 'microsoft.com' : 'google.com'], confirmed: !microsoft })
-  become(userOf(personOf() ?? PERSONS.owner))
+  become(userOf(personOf()))
   signedInNow(auth.currentUser)
   return { user: auth.currentUser }
 }
 export const signInWithPopup = signIn
-// The stage never leaves the page: a sign-in page "comes back" at once, signed in, and nothing waits on its return.
+// Memory never leaves the page: a sign-in page "comes back" at once, signed in, and nothing waits on its return.
 export const signInWithRedirect = signIn
 export const getRedirectResult = async () => null
 export const signInWithCredential = signIn
@@ -93,7 +103,7 @@ export async function linkWithPopup(_u: User, provider: { providerId: string }) 
   keepWays({ ...w, ways: [...w.ways, provider.providerId] })
   become(userOf(personOf()))
 }
-// The mail isn't sent; on the stage its link is taken as opened at once, so `reload` reads the address confirmed.
+// The mail isn't sent; in memory its link is taken as opened at once, so `reload` reads the address confirmed.
 export async function sendEmailVerification() {
   await memory.answer()
   keepWays({ ...waysNow(), confirmed: true })
@@ -112,9 +122,8 @@ export class OAuthProvider {
 
 // Sign-in links (D-474): no mail goes out; the link is kept for the tab (one use) and the last one on the window, which
 // the landing shows in dev (data/signInDev.ts).
-const LINKS = 'situation:links'
-const links = (): Record<string, string> => JSON.parse(sessionStorage.getItem(LINKS) ?? '{}') // kit-ok: the stage's own session, dev only
-const keepLinks = (l: Record<string, string>) => sessionStorage.setItem(LINKS, JSON.stringify(l)) // kit-ok: the stage's own session, dev only
+const links = (): Record<string, string> => JSON.parse(session().get('links') ?? '{}')
+const keepLinks = (l: Record<string, string>) => session().set('links', JSON.stringify(l))
 const refused = (code: string) => Object.assign(new Error(`Firebase: Error (${code}).`), { code })
 
 export async function sendSignInLinkToEmail(_a: typeof auth, email: string, o: { url: string }) {
@@ -122,7 +131,7 @@ export async function sendSignInLinkToEmail(_a: typeof auth, email: string, o: {
   const code = memory.newId(24)
   keepLinks({ ...links(), [code]: email })
   const url = new URL(o.url)
-  for (const [k, v] of Object.entries({ apiKey: 'situations', oobCode: code, mode: 'signIn', lang: 'en' })) url.searchParams.set(k, v)
+  for (const [k, v] of Object.entries({ apiKey: 'memory', oobCode: code, mode: 'signIn', lang: 'en' })) url.searchParams.set(k, v)
   ;(window as { __signInLink?: string }).__signInLink = url.href
 }
 export const isSignInWithEmailLink = (_a: typeof auth, href: string) => {

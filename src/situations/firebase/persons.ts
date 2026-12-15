@@ -3,7 +3,7 @@
 // starts, before the seed (seed.ts) has come, so it imports nothing of the app's: Pazar's ids are written here and the
 // seed checks they are still the fixture's.
 
-export type Person = { uid: string; name: string; email: string }
+import type { Person } from '../../memory'
 
 // The people a situation can be: Pazar's team for its roles, and people of their own for the rest.
 export const PERSONS = {
@@ -18,20 +18,11 @@ export const PERSONS = {
 export type PersonKey = keyof typeof PERSONS | 'signed-out'
 
 const param = (name: string) => (typeof location === 'undefined' ? null : new URLSearchParams(location.search).get(name))
-// Who is signed in, kept for the tab (as Firebase keeps a session): the address names the person when it says so;
-// signing in or out changes it (auth.ts); a reload or a page the app moves to without the address keeps it.
+// Who the address names, kept for the tab: the stage signs them in (stage.ts) and seeds for them (seed.ts); signing in
+// or out on the page changes who is signed in, kept by memory's auth in the tab's session.
 const SAVED = 'situation:person'
 export function personKey(): PersonKey {
   const named = param('person') as PersonKey | null
   if (named) sessionStorage.setItem(SAVED, named) // kit-ok: the stage's own session, dev only
   return named ?? (sessionStorage.getItem(SAVED) as PersonKey | null) ?? 'owner' // kit-ok: the stage's own session, dev only
-}
-export const keepPerson = (p: PersonKey | `email:${string}`) => sessionStorage.setItem(SAVED, p) // kit-ok: the stage's own session, dev only
-// Someone signed in by a link (D-474): the person with that address, or a new one named after it.
-export const byEmail = (email: string): Person =>
-  Object.values(PERSONS).find((p) => p.email === email) ?? { uid: `e-${email.replace(/[^a-z0-9]/gi, '-')}`, name: email.split('@')[0], email }
-export const personOf = (): Person | null => {
-  const p = personKey() as string
-  if (p.startsWith('email:')) return byEmail(p.slice(6))
-  return p === 'signed-out' ? null : (PERSONS[p as keyof typeof PERSONS] ?? PERSONS.owner)
 }

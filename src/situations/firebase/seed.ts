@@ -7,7 +7,7 @@ import { toDocs } from '../../ops/docs'
 import { PEOPLE, WID, pazar, workspace } from '../../demo/fixtures/pazar'
 import { PERSONS, personKey } from './persons'
 import { seenAll } from '../../data/flowSeed'
-import { memory } from './memory'
+import { memory } from '../../memory'
 
 type Role = 'owner' | 'editor' | 'viewer'
 
@@ -32,7 +32,7 @@ const seenAllBy = (uid: string) => put(`users/${uid}/private/onboarding`, seenAl
 
 const param = (name: string) => new URLSearchParams(location.search).get(name)
 
-export function seed() {
+export function seedSituation() {
   if (PERSONS.owner.uid !== PEOPLE.you.uid || PERSONS.editor.uid !== PEOPLE.ayla.uid || PERSONS.viewer.uid !== PEOPLE.lena.uid)
     throw new Error("situations: persons.ts no longer names Pazar's people (src/demo/fixtures/pazar.ts)")
   // Kept for the tab, as the person is (persons.ts): a page the app moves to without the address keeps it.

@@ -1,5 +1,5 @@
 // Dev only (D-474): the sign-in link just sent, where no mail goes out. The auth emulator keeps the links it would have
-// mailed (its `oobCodes`); the situations' stage keeps the last one on the window (src/situations/firebase/auth.ts).
+// mailed (its `oobCodes`); the situations' stage keeps the last one on the window (src/memory/auth.ts).
 // Read only behind `import.meta.env.DEV`, so a build never carries it.
 import { request } from '../state/net'
 

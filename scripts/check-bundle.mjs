@@ -202,6 +202,12 @@ if (fs.existsSync(path.join(root, 'dist')))
   for (const f of fs.readdirSync(path.join(root, 'dist'), { recursive: true }).filter((f) => String(f).endsWith('.js')))
     if (fs.readFileSync(path.join(root, 'dist', String(f)), 'utf8').includes('situations: faults at the doors'))
       refused.push(`dist/${f} holds the situations' faults, which are dev only: a door asks them without \`import.meta.env.DEV\``)
+// Firebase in memory (D-494, src/memory/) answers the backend's ports on the pages with no Firebase; the app's own files
+// never hold it (its address for the Realtime Database's refs is in every build of it). The demo's (`demo-…`) may.
+if (fs.existsSync(path.join(root, 'dist/assets')))
+  for (const f of fs.readdirSync(path.join(root, 'dist/assets')).filter((f) => f.endsWith('.js') && !f.startsWith('demo-')))
+    if (fs.readFileSync(path.join(root, 'dist/assets', f), 'utf8').includes('https://memory.local'))
+      refused.push(`dist/assets/${f} holds Firebase in memory, which only the pages with no Firebase choose: something the app's entry reaches imports src/memory/`)
 for (const [name, how] of Object.entries(now)) {
   if (baseline.reach.includes(name)) continue
   const when = Object.entries(KEPT_OUT).find(([, names]) => names.includes(name))[0]

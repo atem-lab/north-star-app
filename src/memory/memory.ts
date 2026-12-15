@@ -1,7 +1,22 @@
-// What the situations' Firebase in memory keeps (D-472, docs/specs/situations.md §4): Firestore's documents by path, the
-// Realtime Database's tree, Storage's files, who is signed in, and who is listening. One page load is one situation:
-// it starts from the seed its address names (seed.ts) and is gone with the page.
+// What Firebase in memory keeps (D-494, docs/specs/demo-seam.md; first the situations' stage's, D-472): Firestore's
+// documents by path, the Realtime Database's tree, Storage's files, and who is listening. The other adapter of the
+// backend's ports (src/data/backend/), for the pages that have no Firebase: the situations' stage, the gallery, the
+// demo realm. What a page starts from, who can sign in and what its tab keeps are the page's (`host`, set before the
+// app starts); everything else is gone with the page.
 type Look = () => void
+
+export type Person = { uid: string; name: string; email: string }
+// What the page gives the memory, before the app starts Firebase.
+export type Host = {
+  // What the page starts from, written when the app starts Firebase (`initializeApp`); nothing answers before it.
+  start: () => unknown
+  // Who can sign in; the first when signing in names no one.
+  people: readonly Person[]
+  // What the tab keeps across its pages (who is signed in, how, the sign-in links): the stage keeps it in the tab's
+  // session, so a reload keeps it as a browser does; elsewhere only for the page.
+  session: { get: (key: string) => string | null; set: (key: string, value: string) => void }
+}
+const kept = new Map<string, string>()
 
 const looks = new Set<Look>()
 let telling = false
@@ -9,6 +24,7 @@ let telling = false
 let ready: Promise<unknown> = Promise.resolve()
 
 export const memory = {
+  host: { start: () => {}, people: [], session: { get: (k) => kept.get(k) ?? null, set: (k, v) => void kept.set(k, v) } } as Host,
   docs: new Map<string, unknown>(),
   tree: {} as Record<string, unknown>,
   files: new Map<string, Blob>(),

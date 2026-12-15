@@ -1,6 +1,6 @@
 # One data path everywhere: a backend port with two adapters (REFACTOR-PLAN D15)
 
-_Status: accepted 2026-12-15 (D-494), every choice in §5 taken; step 1 built. The user: no repeated code or
+_Status: accepted 2026-12-15 (D-494), every choice in §5 taken; steps 1 and 2 built. The user: no repeated code or
 duplication, adapters if they make sense._
 
 ## 1. What is written twice today
@@ -38,12 +38,21 @@ and each adapter once, and everything above a port has one path.
                                      ▲ decorated on the stage only by faults (src/situations/faults)
 ```
 
-**Port 1, the backend** (`src/data/backend/`): today every data file imports `firebase/firestore` and the rest directly
-(about 40 files, ~35 names). They import the port instead: the same names, the same types (taken from the SDK), each
-forwarding to the adapter the page's entry set at start (`useBackend(firebase)` in main.tsx, `useBackend(memory)` in the
-gallery's, the demo's and the stage's entries). So one dev server serves every page each on its own adapter (no build
-aliases, the stub deleted); production's app never contains the memory adapter and production's demo never contains
-Firebase (check:bundle holds both); tsc checks that both adapters give every name of the port.
+**Port 1, the backend** (`src/data/backend/`, built): one file per Firebase package (app, auth, database, firestore,
+functions, storage), a plain re-export of the names the app uses (about 35) with the SDK's types; every other file
+imports from it (check:kit's `rawBackend` refuses `firebase/*` anywhere else). Its list is the only one:
+- **In a build** a page is one page, so the build gives the adapter: the app's build Firebase itself (the port costs
+  nothing: byte for byte what importing the SDK cost), the demo's build Firebase in memory (vite.demo.config.ts's
+  alias of `firebase/*`, replacing the stub that threw).
+- **On the dev server** one server serves the app and the pages with no Firebase, so each port's `firebase/*` is
+  answered by a switch the server makes from the port's own list (vite.config.ts' `backendSwitch`, remade when the port
+  changes): the adapter the page's entry chose (`chooseBackend`, src/data/backend/choose.ts; choosing after a port was
+  read throws), else the SDK. The app's entry chooses nothing.
+- **Firebase in memory** (`src/memory/`) gives every name of every port, held by tsc (src/memory/index.ts). What it
+  starts from, who can sign in and what the tab keeps are the page's (`memory.host`); the situations' stage gives its
+  address seed, its people and the tab's session (src/situations/stage.ts, the page's first module); faults stay at
+  the app's own doors, dev only. check:bundle refuses an app build holding memory.
+- Unit tests (vitest's own config, no switch) see the SDK, mocked where they mock it.
 
 **Port 2, glance sources** (functions/src/glance.ts): what a refresh reads (the workspace, read marks, changes since,
 conversations since, tasks of, decks, names, asking) is an interface; the server's adapter reads Firestore with the
@@ -75,10 +84,11 @@ check:kit refuses from then on: `firebase/*` imported outside the firebase adapt
 
 ## 4. Steps, each its own commit with every check
 
-1. **The backend port**, the firebase adapter, every data file moved onto it (the same names: a mechanical change);
-   check:bundle and measure:loads before and after (the port must not move Firestore into the first load).
-2. **The memory adapter** moved to `src/memory/` from the stage's, its faults a decorator on the stage only; the stage
-   on the port instead of aliases (check:situations).
+1. **The backend port**, every file moved onto it (the same names: a mechanical change); check:bundle and
+   measure:loads before and after. _Done 2026-12-15 (ba58d9d9): nothing loads differently._
+2. **The memory adapter** moved to `src/memory/` from the stage's, its ties to the stage (address seed, people, the
+   tab's session) the page's `host`; the dev switch; the stage on the port instead of aliases (check:situations).
+   _Done 2026-12-15: the first load as before (202.0 KB); situations 39; tests untouched._
 3. **One world**: `plant`, one cast; the stage's seed rewritten as a world.
 4. **The gallery and the demo on memory**: their entries set it; lists, glances (by the server's steps, port 2),
    threads and who you are planted, not faked; the made-up paths deleted; every gallery state shot before and after.
@@ -89,7 +99,8 @@ check:kit refuses from then on: `firebase/*` imported outside the firebase adapt
 
 ## 5. To decide
 
-1. **The port in code** (one dev server, the page's entry picks), rather than build aliases and two servers.
+1. **The port in code** (one dev server, the page's entry picks), rather than build aliases and two servers. Taken; as
+   built, the choice is made by the dev server's switch, a build's by its config (§2), so the app pays nothing.
 2. **Production's demo ships the memory adapter** (a few KB in the demo's own files, measured; never in the app's).
 3. **Writes kept in memory** in the demo and the gallery, so flows that write leave the emulators.
 4. **Workspaces opened the real way in the demo and the gallery** (step 5): the biggest step, and the one that removes

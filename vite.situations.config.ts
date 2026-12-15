@@ -1,5 +1,5 @@
 // The situations' stage (D-472, docs/specs/situations.md §4): the app itself (index.html, its boot, its routes, its data
-// code and doors), with `firebase/*` answered by Firebase in memory (src/situations/firebase/), seeded by the address
+// code and doors), with the backend's ports answered by Firebase in memory (src/memory/, D-494), seeded by the address
 // (`?person=`, `?data=`) and failed where the address says (`?fault=`). `npm run situations` serves it; it is never
 // built. Its env comes from src/situations/.env.situations alone, so the real project's config never reaches it.
 import { fileURLToPath } from 'node:url'
@@ -7,7 +7,6 @@ import { defineConfig, type Plugin, type UserConfig } from 'vite'
 import app from './vite.config'
 import { PREF } from './src/state/prefs'
 
-const memory = fileURLToPath(new URL('./src/situations/firebase/', import.meta.url))
 const base = app as UserConfig
 
 // The demo's fixtures count their dates from the demo's day (src/demo/clock.ts reads it from demo.html's clock). On the
@@ -80,13 +79,16 @@ const storage: Plugin = {
       : [{ tag: 'script', injectTo: 'head-prepend', children: `(${pageStorage.toString()})(${JSON.stringify({ theme: PREF.theme, motion: PREF.motion, size: PREF.size, background: PREF.background })})` }],
 }
 
+// The stage's first module, before the app's entry: Firebase in memory chosen, the stage's people and seed (stage.ts).
+const stage: Plugin = {
+  name: 'situations-stage',
+  transformIndexHtml: (_, ctx) => (/(gallery|demo)\.html$/.test(ctx.filename) ? [] : [{ tag: 'script', attrs: { type: 'module', src: '/src/situations/stage.ts' }, injectTo: 'head-prepend' }]),
+}
+
 export default defineConfig({
   ...base,
-  plugins: [...(base.plugins ?? []), clock, storage],
+  plugins: [...(base.plugins ?? []), clock, storage, stage],
   mode: 'situations',
   envDir: fileURLToPath(new URL('./src/situations/', import.meta.url)),
-  resolve: { ...base.resolve, alias: [{ find: /^firebase\/(app|auth|database|firestore|functions|storage)$/, replacement: `${memory}$1.ts` }] },
-  // The real SDK is never asked for here, so it isn't bundled ahead for the browser either.
-  optimizeDeps: { ...base.optimizeDeps, exclude: ['firebase'] },
   server: { port: 5290, strictPort: true },
 })
