@@ -18,11 +18,39 @@ const firstPaint = {
   transformIndexHtml: (html: string) => html.replace('<!-- first-paint -->', firstPaintScript()),
 }
 
+// Signing in by Google's or Microsoft's page in the same tab comes back through Firebase's helper pages on this site
+// (`/__/auth/handler`, public/__/auth/, D-493; docs/specs/sign-in.md §8), which check the key in their address against
+// the project's own in `/__/firebase/init.json`: written here from the build's config, never kept in the repo. Only the
+// public web config is in it (the same as in the app's code). Not for the emulators' builds.
+let firebaseEnv: Record<string, string> = {}
+const firebaseInit = () => {
+  const e = firebaseEnv
+  if (e.VITE_USE_EMULATORS === 'true' || !e.VITE_FIREBASE_API_KEY) return null
+  return JSON.stringify({
+    apiKey: e.VITE_FIREBASE_API_KEY,
+    appId: e.VITE_FIREBASE_APP_ID,
+    authDomain: e.VITE_FIREBASE_AUTH_DOMAIN,
+    databaseURL: e.VITE_FIREBASE_DATABASE_URL,
+    // An app id is `1:<sender>:web:<hash>`.
+    messagingSenderId: e.VITE_FIREBASE_APP_ID?.split(':')[1],
+    projectId: e.VITE_FIREBASE_PROJECT_ID,
+    storageBucket: e.VITE_FIREBASE_STORAGE_BUCKET,
+  })
+}
+const authHelper = {
+  name: 'firebase-init-json',
+  configResolved: (c: { env: Record<string, string> }) => void (firebaseEnv = c.env),
+  generateBundle(this: { emitFile: (f: { type: 'asset'; fileName: string; source: string }) => void }) {
+    const json = firebaseInit()
+    if (json) this.emitFile({ type: 'asset', fileName: '__/firebase/init.json', source: json })
+  },
+}
+
 // Served from the root of its own domain (north-star.atem-lab.com, D-430); CI sets BASE_PATH (deploy.yml).
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   customLogger: logger,
-  plugins: [react(), firstPaint],
+  plugins: [react(), firstPaint, authHelper],
   // This app's own port, so it never lands on another project's 5173; strict, so it fails rather than moving.
   server: { port: 5288, strictPort: true },
   // The libraries every page needs at once in files of their own, named by what's in them: a deploy changes only the

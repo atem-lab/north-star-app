@@ -8750,3 +8750,21 @@ instead of at once while the page is open.
 - **Verified:** unit tests (glance's talk, talkLine, folders' word), test:rules 814/0 (a folder change logged), tsc
   (app, functions), check:kit, tokens, gallery, lessons, repeats, build and check:bundle, situations:inventory; the
   tile and the card seen in the gallery headless.
+
+### D-493 · 2026-12-15 · Signing in by Google's and Microsoft's page in the same tab, no window
+**Decision:** The landing's Google and Microsoft ways go to their sign-in page in the same tab and come back to the
+page they left (`signInWithRedirect`), as Jira, Slack and Spotify do, instead of a popup window. Firebase's helper
+pages are served from our own domain (`public/__/auth/`, `/__/firebase/init.json` written by the build) and the live
+`authDomain` is `north-star.atem-lab.com`, so the trip works in Safari and Firefox too and Google's screen names our
+site. Where to go on to rides in the tab's session across the trip; a failure is said on the landing once back.
+Settings' adding a way and signing in again stay windows. Spec: docs/specs/sign-in.md §8.
+**Why:** The user, 2026-12-15: "google ile giriş yaparken google ın redirecti başka bir pencerede açılıyor. Bunu daha
+iyi yapmanın bir yolu var mıdır?"; asked for it inside the page "sanki küçük bir webview gibi", then, on Jira's
+example: "okay jira gibi yapalım. 1. secenekse 1. secenek".
+**Alternatives:** the popup (as before); Google's in-page box (FedCM / One Tap): reliable only on Google's own drawn
+button, which breaks the landing's look, Chrome and Edge only, and held back for hours then days once closed (rejected);
+Google's page in a frame inside ours: Google refuses to be framed.
+The user added `https://north-star.atem-lab.com/__/auth/handler` to the web OAuth client's redirect addresses and set
+the repo variable `VITE_FIREBASE_AUTH_DOMAIN` (2026-12-15); pushed that day.
+**Not yet:** tried for real (Chrome, Safari, a phone).
+

@@ -79,7 +79,7 @@ feature comes back as a piece, and check them with the user then.
 - ESLint with only `eslint-plugin-react-hooks`, as warnings: `npm run lint` counts them, CI never fails on them (D-320).
 
 ## Accounts, sharing, roles
-- Three ways in, no password (D-474, docs/specs/sign-in.md, replacing Google only): Google and Microsoft by their popups, or a link by email; the first sign-in makes the account; what isn't Google's loads as a part.
+- Three ways in, no password (D-474, docs/specs/sign-in.md, replacing Google only): Google and Microsoft by their page in the same tab, going there and back with no window (D-493, as Jira does; Firebase's helper pages in public/__/auth/ on our own domain, `authDomain` north-star.atem-lab.com; Settings' adding a way and signing in again stay windows), or a link by email; the first sign-in makes the account; the ways' code is a part.
 - Roles `owner | editor | viewer`, several owners, never none; `ownerId` is only the creator. Owners: people, roles,
   codes, invites, requests, workspace key, delete. Editors: all content. Viewers: read, own documents, own-key calls;
   the app locked for them (`editLocked`, tracked writes refused) (D-098). Viewers never use the workspace key, even
@@ -493,6 +493,7 @@ feature comes back as a piece, and check them with the user then.
 
 ## Rejected: don't propose again
 Tried or asked for and turned down by the user. Details in the log under the D-number.
+- Google's own in-page account box (FedCM, One Tap) for signing in: only reliable on Google's drawn button, Chrome and Edge only, held back after closes (D-493).
 - Docs as the page as one centred reading column with folders as tiles and no tree (D-459): nobody knows where they are.
 - Places as: the place on the ground with the canvas a strip, a sheet of its own over the canvas's, every column a sheet, `full` as its piece in focus or a canvas of its own, a window, a drawer from the foot; a tab strip on the right column (D-457).
 - Hiding what's in a piece by zoom or by its size on the screen, its name in its middle instead (D-367): built, then taken out.

@@ -1,22 +1,34 @@
-// The ways in besides Google's (D-474, docs/specs/sign-in.md): Microsoft's popup and a link sent by email. A part
+// The ways in (D-474, docs/specs/sign-in.md): Google's and Microsoft's pages in this tab (D-493) and a link sent by email. A part
 // (`signInCode`, data.parts.ts), so the landing's first load carries only its buttons; asked for ahead when the landing
 // is idle, on pointing at a way, and at once at boot when the address holds a sign-in link (auth.ts).
 import {
   GoogleAuthProvider,
   OAuthProvider,
+  getRedirectResult,
   isSignInWithEmailLink,
   linkWithPopup,
   reauthenticateWithPopup,
   sendEmailVerification,
   sendSignInLinkToEmail,
   signInWithEmailLink,
-  signInWithPopup,
+  signInWithRedirect,
+  type AuthProvider,
 } from 'firebase/auth'
 import { firebase } from './firebase'
 import { noted } from '../state/loads'
-import { KEY, readLocalJson, keepLocal } from '../state/local'
-import { SIGN_IN_SAYS, refreshUser, type Way } from './auth'
+import { KEY, SESSION_KEY, keepSession, readLocalJson, keepLocal, readSession } from '../state/local'
+import { refreshUser, useAuthStore, type Way } from './auth'
 import { SIGN_IN_AGAIN_POLL_MS, SIGN_IN_LINK_KEPT_MS } from '../ui/foundation/feel'
+
+// What a failed sign-in says, in plain words. Going back from Google's page yourself is no error: nothing is said.
+export const SIGN_IN_SAYS: Record<string, string | null> = {
+  'auth/popup-closed-by-user': null,
+  'auth/cancelled-popup-request': null,
+  'auth/user-cancelled': null,
+  'auth/redirect-cancelled-by-user': null,
+  'auth/popup-blocked': 'The sign-in window was blocked. Allow pop-ups for this site and try again.',
+  'auth/network-request-failed': 'Could not reach Google. Check your connection and try again.',
+}
 
 // What a failed sign-in by Microsoft or a link says, in plain words (Google's in auth.ts: closing a popup says nothing).
 export const LINK_SAYS: Record<string, string> = {
@@ -46,15 +58,61 @@ const fail = (e: unknown, fallback: string) => {
   if (said) throw said
 }
 
-// Microsoft's popup: personal accounts (Outlook, Hotmail, Live) and work or school ones, always its account list.
-export async function signInWithMicrosoft() {
+// Signing in by Google's or Microsoft's page in this same tab (D-493, as Jira and Slack do): the tab goes there and
+// comes back to the address it left, signed in, through Firebase's helper pages on this site (public/__/auth/). No
+// window. Where to go on to (D-473) rides in this tab's session, since the page that comes back is a new one; the
+// promise never settles when it works, the tab is gone.
+export async function signInAway(provider: AuthProvider, next?: string) {
+  if (!firebase) return
+  keepSession(SESSION_KEY.signInAway, JSON.stringify({ next }))
+  try {
+    await signInWithRedirect(firebase.auth, provider)
+  } catch (e) {
+    keepSession(SESSION_KEY.signInAway, null)
+    throw e
+  }
+}
+
+// Google sign-in (D-011, D-493): its page in this tab. Throws only what's worth saying.
+export async function signInWithGoogle(next?: string) {
+  if (!firebase) return
+  try {
+    // Always Google's account list: without it Google takes the account it used last, so someone who signed in
+    // with the wrong one could never pick another, even after signing out.
+    const google = new GoogleAuthProvider()
+    google.setCustomParameters({ prompt: 'select_account' })
+    await signInAway(google, next)
+  } catch (e) {
+    const code = (e as { code?: string }).code ?? ''
+    if (!(code in SIGN_IN_SAYS)) throw e
+    const says = SIGN_IN_SAYS[code]
+    if (says) throw new Error(says)
+  }
+}
+
+// Microsoft's page in this tab, as Google's (D-493): personal accounts (Outlook, Hotmail, Live) and work or school
+// ones, always its account list.
+export async function signInWithMicrosoft(next?: string) {
   if (!firebase) return
   const microsoft = new OAuthProvider('microsoft.com')
   microsoft.setCustomParameters({ prompt: 'select_account' })
   try {
-    await signInWithPopup(firebase.auth, microsoft)
+    await signInAway(microsoft, next)
   } catch (e) {
     fail(e, 'Microsoft’s sign-in didn’t work. Try again.')
+  }
+}
+
+// Back from Google's or Microsoft's page without being signed in (D-493): what went wrong, said on the landing. A
+// sign-in that worked Firebase has already finished by the time it says who is here; this reads only a failure.
+export async function cameBack() {
+  if (!firebase || readSession(SESSION_KEY.signInAway) === null) return
+  try {
+    if (!(await getRedirectResult(firebase.auth))) keepSession(SESSION_KEY.signInAway, null)
+  } catch (e) {
+    keepSession(SESSION_KEY.signInAway, null)
+    const said = saysOf(e, 'Signing in didn’t work. Try again.')
+    if (said) useAuthStore.setState({ error: { message: said.message } })
   }
 }
 

@@ -1,4 +1,4 @@
-// A failed Google sign-in says plain words; closing the popup yourself says nothing (the sweep's 17).
+// A failed Google sign-in says plain words; turning back from Google's page yourself says nothing (the sweep's 17).
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const popup = vi.fn()
@@ -13,13 +13,15 @@ vi.mock('firebase/auth', () => ({
   },
   onAuthStateChanged: vi.fn(),
   signInWithCredential: vi.fn(),
-  signInWithPopup: (...a: unknown[]) => popup(...a),
+  signInWithRedirect: (...a: unknown[]) => popup(...a),
+  getRedirectResult: vi.fn(async () => null),
   signOut: (...a: unknown[]) => out(...a),
 }))
 vi.mock('../../src/data/firebase', () => ({ firebase: { auth: {} }, isDemo: false, useEmulators: false }))
 vi.mock('../../src/data/presence', () => ({ leavePresence: () => leave() }))
 
-const { signInWithGoogle, signOut } = await import('../../src/data/auth')
+const { signOut, takeAwayNext } = await import('../../src/data/auth')
+const { signInWithGoogle } = await import('../../src/data/signInWays')
 const failWith = (code: string) => popup.mockRejectedValueOnce(Object.assign(new Error(`Firebase: Error (${code}).`), { code }))
 
 describe('signInWithGoogle', () => {
@@ -31,11 +33,24 @@ describe('signInWithGoogle', () => {
     expect(popup.mock.calls[0][1]).toMatchObject({ params: { prompt: 'select_account' } })
   })
 
-  it('says nothing when the person closes the popup', async () => {
+  it('says nothing when the person turns back from Google', async () => {
+    failWith('auth/redirect-cancelled-by-user')
+    await expect(signInWithGoogle()).resolves.toBeUndefined()
     failWith('auth/popup-closed-by-user')
     await expect(signInWithGoogle()).resolves.toBeUndefined()
-    failWith('auth/cancelled-popup-request')
-    await expect(signInWithGoogle()).resolves.toBeUndefined()
+  })
+
+  it('keeps where to go on to across Google\'s page, taken once when back (D-493)', async () => {
+    popup.mockResolvedValueOnce({})
+    await signInWithGoogle('/workspaces/w1?focus=p1')
+    expect(takeAwayNext()).toBe('/workspaces/w1?focus=p1')
+    expect(takeAwayNext()).toBeUndefined()
+  })
+
+  it('forgets it when the page could not be opened', async () => {
+    failWith('auth/network-request-failed')
+    await expect(signInWithGoogle('/workspaces/w1')).rejects.toThrow(/connection/)
+    expect(takeAwayNext()).toBeUndefined()
   })
 
   it('says a blocked popup or no connection in plain words', async () => {

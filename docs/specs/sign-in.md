@@ -9,8 +9,8 @@ all through Firebase Auth, which the app already uses: no password anywhere, no 
 
 | Way | What the person does | Address confirmed? |
 | --- | --- | --- |
-| **Google** (as today) | `sign in with Google`, Google's window, picks an account | always |
-| **Microsoft** | `sign in with Microsoft`, Microsoft's window (Outlook, Hotmail, Live, work and school accounts) | not always: Firebase marks it confirmed only when Microsoft says so |
+| **Google** (as today) | `sign in with Google`, Google's page in the same tab (§8), picks an account, back | always |
+| **Microsoft** | `sign in with Microsoft`, Microsoft's page in the same tab (§8; Outlook, Hotmail, Live, work and school accounts) | not always: Firebase marks it confirmed only when Microsoft says so |
 | **A link by email** | types an address, `email me a link`, opens the mail, presses the link | always (having the mail is the proof) |
 
 No password and no sign-up step: the first sign-in makes the account, as Google's does today.
@@ -35,7 +35,7 @@ someone else can't be used.
 
 Waiting (D-453): the button that works is `working`; a failure stays under the ways in, in words, the button `ended="ill"`.
 What a failure says:
-- the popup closed: nothing (as today);
+- turning back from Google's or Microsoft's page: nothing; any other failure there is said on the landing once back (§8);
 - the link used already, or older than its time (Firebase: about an hour): "This link has been used or is too old. Send
   a new one." with the field back;
 - the address typed doesn't match the link's: "That's not the address the link was sent to.";
@@ -83,7 +83,7 @@ Says how the person signs in (`Google`, `Microsoft`, `email link`, several when 
 1. Firebase console → Authentication → Sign-in method: **Email/Password** on, with **Email link (passwordless sign-in)**
    on (the password itself stays unused).
 2. **Microsoft:** an app registration in Microsoft Entra (Azure portal → App registrations: any organisation's and
-   personal accounts; the redirect address Firebase gives, `https://north-star-db.firebaseapp.com/__/auth/handler`), its
+   personal accounts; the redirect address `https://north-star.atem-lab.com/__/auth/handler` (§8)), its
    client id and a secret into Firebase's Microsoft provider. The secret expires (at most two years): a date to note.
 3. Authorized domains: `north-star.atem-lab.com` is there already (Google's popup uses it).
 4. The mail's template (Authentication → Templates): the sender's name `North Star`, its words; later a sender on the
@@ -109,3 +109,36 @@ link by email`. Microsoft left for later (the user: no Azure directory for a per
    you use (deleting, the backoffice, keys); situations.
 3. **Rules** (§5): the join request with an unconfirmed address, the invite's note; `test:rules`; deploy when asked.
 4. **Live** (§6): the user's console steps; the flag on; tried with a real mail and a real Microsoft account.
+
+## 8. In the same tab, not a window (D-493, 2026-12-15)
+
+The user, 2026-12-15: Google's sign-in opened in another window; "jira gibi yapalım". Google's and Microsoft's ways
+go to their page in the same tab and come back (Firebase's `signInWithRedirect`), as Jira, Slack and Spotify do.
+Settings' `add a way` and signing in again stay windows (a press there must not leave Settings).
+
+- **What the person sees:** presses the way, the tab goes to Google's account list, picks one, comes back to the page
+  it left, signed in, and goes on where it was going (D-473: the page asked for before, kept in this tab's session
+  across the trip, `SESSION_KEY.signInAway`, taken once by the page after signing in). The page loads twice: before
+  and on coming back (the second from the browser's cache). Back from Google by the back button: the landing as it
+  was, its button no longer working. A failure there (an account with another way, no connection) is said under the
+  ways in once back (`cameBack`, signInWays.ts, run at boot only when the tab is back from a sign-in page).
+- **Firebase's helper pages on our own site:** Firebase's sign-in comes back through `/__/auth/handler` on its
+  `authDomain`. On `north-star-db.firebaseapp.com`, another site, Safari and Firefox (and Chrome's partitioned storage)
+  lose the result. So the helper pages are copied into `public/__/auth/` (`handler.html`, `handler.js`,
+  `experiments.js`, `iframe.html`, `iframe.js`, from `https://north-star-db.firebaseapp.com/__/auth/<name>`; GitHub
+  Pages serves `/__/auth/handler` from `handler.html`), and `/__/firebase/init.json`, which they read to check the key
+  in their address, is written by the build from the build's config (vite.config.ts, never in the repo). The live
+  build's `authDomain` is `north-star.atem-lab.com` (the repo's Actions variable `VITE_FIREBASE_AUTH_DOMAIN`). Google's
+  screen then names our site instead of `north-star-db.firebaseapp.com`. Refresh the copies when Firebase changes them
+  (rarely): the same five addresses.
+- **Before it is live (the user, in the consoles):** Google Cloud console → APIs & Services → Credentials → the web
+  client Firebase made ("Web client (auto created by Google Service)") → Authorized redirect URIs: add
+  `https://north-star.atem-lab.com/__/auth/handler` (keep the firebaseapp.com one); then the repo's variable
+  `VITE_FIREBASE_AUTH_DOMAIN` = `north-star.atem-lab.com`, then a deploy. Microsoft's app registration gets the same
+  redirect address when it is made (§6). Local dev keeps `north-star-db.firebaseapp.com` (.env.local; Chrome still
+  manages there); the emulators sign in as the test people.
+- **Loading:** going there and coming back are in the sign-in ways' part (`signInCode`), fetched when the landing is
+  idle and on pointing at a way; the first load keeps only where to go on to.
+- **Not chosen:** Google's own in-page account box (FedCM, One Tap): it works reliably only with Google's own drawn
+  button, in Chrome and Edge, and is held back for hours, then days after a person closes it; never Safari or Firefox.
+  Google's page inside ours (a frame) is refused by Google itself.

@@ -11,8 +11,9 @@ export const firebaseStorage = part('firebase storage', 'opened', () => import('
   waits: { as: 'caller', says: 'an image’s place in its shape, soft lines for a PDF, an upload’s line at the foot' },
   fails: { as: 'caller', says: 'the file’s place says it couldn’t be read; an upload’s line stays and says why' },
 })
-// The ways in besides Google's (D-474): fetched ahead once the landing is idle, so a press opens Microsoft's window at
-// once (a popup opened after a wait can be blocked); at boot at once when the address holds a sign-in link.
+// The ways in (D-474, D-493): fetched ahead once the landing is idle and on pointing at a way, so a press goes to
+// Google's or Microsoft's page at once; at boot at once when the address holds a sign-in link or the tab is back from
+// a sign-in page.
 export const signInCode = part('sign-in ways', 'opened', () => import('./signInWays'), {
   waits: { as: 'caller', says: 'the way pressed at work; at boot with a link, the curtain still checking your session' },
   fails: { as: 'caller', says: 'under the ways in, in words, the way pressed ended ill' },

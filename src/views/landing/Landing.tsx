@@ -5,7 +5,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { isConfigured, useEmulators } from '../../data/firebase'
-import { WAYS, signInAsTestUser, signInWithGoogle, useAuth } from '../../data/auth'
+import { WAYS, signInAsTestUser, useAuth } from '../../data/auth'
 import { signInCode } from '../../data/data.parts'
 import { whenIdle } from '../../state/part'
 import { PartView } from '../../ui/patterns/PartView'
@@ -26,11 +26,18 @@ export function Landing({ error }: { error?: string | null }) {
   const asking = !!useAuth().linkNeedsAddress
   // Where signing in goes on to (D-473), for the link the email way sends.
   const next = (useLocation().state as { next?: string } | null)?.next
-  // Microsoft's and the email way's code once the landing is idle: a press then opens Microsoft's window at once. The
-  // ATEM mark comes then too.
-  useEffect(() => whenIdle(() => (atemMark.ahead(), WAYS.size > 1 && signInCode.ahead())), [])
+  // The ways' code once the landing is idle (D-493: Google's too), so a press goes to its page at once. The ATEM mark
+  // comes then too.
+  useEffect(() => whenIdle(() => (atemMark.ahead(), signInCode.ahead())), [])
   // Who is being signed in (D-453): that button works until the session is there (the landing then goes) or it fails.
   const [going, setGoing] = useState<string | null>(null)
+  // Gone to a sign-in page and back by the browser's back button, the page may come back as it was left (the
+  // back-forward cache): its button no longer works.
+  useEffect(() => {
+    const back = (e: PageTransitionEvent) => e.persisted && setGoing(null)
+    addEventListener('pageshow', back)
+    return () => removeEventListener('pageshow', back)
+  }, [])
   const shownError = signInError ?? error
   const signIn = (who: string, run: () => Promise<unknown>) => {
     setSignInError(null)
@@ -82,12 +89,12 @@ export function Landing({ error }: { error?: string | null }) {
           <>
             {/* The ways in (D-474): Google's the main one, then those switched on for this build. */}
             <span className={styles.stack}>
-              <Button size="lg" tone="primary" className={styles.way} working={going === 'google'} ended={signInError && going === null ? 'ill' : undefined} onClick={() => signIn('google', signInWithGoogle)}>
+              <Button size="lg" tone="primary" className={styles.way} working={going === 'google'} ended={signInError && going === null ? 'ill' : undefined} onPointerEnter={signInCode.ahead} onClick={() => signIn('google', async () => (await signInCode.load()).signInWithGoogle(next))}>
                 <WayLogo way="google" className={styles.logo} />
                 sign in with Google
               </Button>
               {WAYS.has('microsoft') && (
-                <Button size="lg" tone="main" className={styles.way} working={going === 'microsoft'} onPointerEnter={signInCode.ahead} onClick={() => signIn('microsoft', async () => (await signInCode.load()).signInWithMicrosoft())}>
+                <Button size="lg" tone="main" className={styles.way} working={going === 'microsoft'} onPointerEnter={signInCode.ahead} onClick={() => signIn('microsoft', async () => (await signInCode.load()).signInWithMicrosoft(next))}>
                   <WayLogo way="microsoft" className={styles.logo} />
                   sign in with Microsoft
                 </Button>

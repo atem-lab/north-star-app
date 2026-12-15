@@ -81,6 +81,9 @@ async function signIn(_a?: unknown, provider?: { providerId?: string }) {
   return { user: auth.currentUser }
 }
 export const signInWithPopup = signIn
+// The stage never leaves the page: a sign-in page "comes back" at once, signed in, and nothing waits on its return.
+export const signInWithRedirect = signIn
+export const getRedirectResult = async () => null
 export const signInWithCredential = signIn
 export const reauthenticateWithPopup = async () => (await memory.answer(), signedInNow(auth.currentUser))
 export async function linkWithPopup(_u: User, provider: { providerId: string }) {

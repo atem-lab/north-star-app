@@ -3,7 +3,7 @@
 import { MotionConfig } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
-import { useAuth } from '../data/auth'
+import { takeAwayNext, useAuth } from '../data/auth'
 import { useCurtain, useHoldCurtain, usePartHeld, useRevealed } from '../state/curtain'
 import { useBackdropPieces } from '../state/backdrop'
 import { useDisplay } from '../state/display'
@@ -205,9 +205,12 @@ function ToWorkspaces() {
   return <Navigate to={`${WORKSPACES}${keptAnywhere(useLocation().search)}`} replace />
 }
 
+// Where signing in goes on to: the page asked for before it, kept by the router, or by the tab's session across a
+// sign-in page (D-493).
 function AfterSignIn() {
-  const next = (useLocation().state as Continue | null)?.next
-  return <Navigate to={next ?? WORKSPACES} replace />
+  const state = (useLocation().state as Continue | null)?.next
+  const [next] = useState(() => takeAwayNext())
+  return <Navigate to={state ?? next ?? WORKSPACES} replace />
 }
 
 function useFontsReady() {

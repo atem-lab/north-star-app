@@ -52,6 +52,8 @@ export const SESSION_KEY = {
   chunkReload: 'north-star.chunk-reload',
   devSandbox: 'north-star.dev-onboarding-sandbox',
   devRelease: 'north-star.dev-release',
+  // Gone to Google's or Microsoft's sign-in page in this tab, and where to go on to once back (D-493).
+  signInAway: 'north-star.sign-in-away',
 } as const
 
 // The name an older version kept a key under, as now: `north-star:a:b` was `north-star.a.b`, `northstar.aB.c` was

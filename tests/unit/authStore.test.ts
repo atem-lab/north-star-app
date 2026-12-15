@@ -11,7 +11,8 @@ vi.mock('firebase/auth', () => ({
   GoogleAuthProvider: class {},
   onAuthStateChanged: (...a: [unknown, (u: unknown) => void]) => listen(...a),
   signInWithCredential: vi.fn(),
-  signInWithPopup: vi.fn(),
+  signInWithRedirect: vi.fn(),
+  getRedirectResult: vi.fn(async () => null),
   signOut: vi.fn(),
 }))
 vi.mock('../../src/data/firebase', () => ({ firebase: { auth: {} }, isDemo: false, useEmulators: false }))

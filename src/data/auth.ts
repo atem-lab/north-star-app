@@ -2,7 +2,6 @@ import {
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithCredential,
-  signInWithPopup,
   signOut as fbSignOut,
   type User,
 } from 'firebase/auth'
@@ -10,6 +9,7 @@ import { create } from 'zustand'
 import { firebase, isDemo, useEmulators } from './firebase'
 import { noted } from '../state/loads'
 import { presenceCode, signInCode } from './data.parts'
+import { SESSION_KEY, keepSession, readSession } from '../state/local'
 
 // A way in (D-474): Firebase's `google.com`, `microsoft.com`, and `password` for the email link (no password is ever set).
 export type Way = 'google' | 'microsoft' | 'email'
@@ -97,6 +97,8 @@ export function startAuth() {
     linkHref = location.href
     void finishLinkSignIn()
   }
+  // Back from a sign-in page: what went wrong, if it did, is read by the sign-in ways' code (signInWays.ts).
+  if (readSession(SESSION_KEY.signInAway) !== null) void signInCode.load().then((m) => m.cameBack(), noted('reading how a sign-in page went'))
   onAuthStateChanged(
     firebase.auth,
     (u) =>
@@ -119,29 +121,17 @@ export function useAuth(): Auth {
   return isDemo ? DEMO : firebase ? state : NOBODY
 }
 
-// What a failed sign-in says, in plain words. Closing the popup yourself is no error: nothing is said.
-export const SIGN_IN_SAYS: Record<string, string | null> = {
-  'auth/popup-closed-by-user': null,
-  'auth/cancelled-popup-request': null,
-  'auth/user-cancelled': null,
-  'auth/popup-blocked': 'The sign-in window was blocked. Allow pop-ups for this site and try again.',
-  'auth/network-request-failed': 'Could not reach Google. Check your connection and try again.',
-}
+type Away = { next?: string }
 
-// Google sign-in (D-011). A popup keeps the page and its router state intact. Throws only what's worth saying.
-export async function signInWithGoogle() {
-  if (!firebase) return
+// Back from a sign-in page: where it was going on to, taken once (the page after signing in, App.tsx).
+export function takeAwayNext(): string | undefined {
+  const raw = readSession(SESSION_KEY.signInAway)
+  if (raw === null) return undefined
+  keepSession(SESSION_KEY.signInAway, null)
   try {
-    // Always Google's account list: without it Google takes the account it used last, so someone who signed in
-    // with the wrong one could never pick another, even after signing out.
-    const google = new GoogleAuthProvider()
-    google.setCustomParameters({ prompt: 'select_account' })
-    await signInWithPopup(firebase.auth, google)
-  } catch (e) {
-    const code = (e as { code?: string }).code ?? ''
-    if (!(code in SIGN_IN_SAYS)) throw e
-    const says = SIGN_IN_SAYS[code]
-    if (says) throw new Error(says)
+    return (JSON.parse(raw) as Away).next || undefined
+  } catch {
+    return undefined
   }
 }
 
