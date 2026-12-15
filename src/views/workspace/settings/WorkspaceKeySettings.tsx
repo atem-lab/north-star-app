@@ -18,7 +18,7 @@ import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Checkbox } from '../../../ui/primitives/Checkbox'
 import { Choice } from '../../../ui/primitives/Choice'
 import { Field } from '../../../ui/primitives/Field'
-import { Note, Row, Section } from '../../../ui/patterns/Settings'
+import { Note, Row, Section } from '../../../ui/patterns/SettingsForm'
 import type { WorkspaceCtx } from '../canvas/context'
 import styles from './WorkspaceKeySettings.module.css'
 

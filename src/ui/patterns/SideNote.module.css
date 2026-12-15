@@ -1,0 +1,16 @@
+/* Under a page's name in a side list on paper (D-491): quiet, bolder when something waits there. */
+.note {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--fg-dim);
+  font: var(--weight-regular) var(--text-xs) var(--font-display);
+  letter-spacing: normal;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.note[data-waits] {
+  color: var(--fg-strong);
+  font-weight: var(--weight-bold);
+}

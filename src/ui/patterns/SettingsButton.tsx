@@ -1,0 +1,90 @@
+// Settings' two ways in (D-054, D-064, D-097): your square and the gear, bottom left (D-175). The window itself is a
+// part, fetched the first time either is pressed (D-491; asked for ahead when the pointer or the keyboard comes to
+// them): meanwhile the gear works (`working`); a failed fetch leaves its ring red and says so at the foot.
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useAuth } from '../../data/auth'
+import { safePhoto, usePresence } from '../../data/presence'
+import { KEY } from '../../state/local'
+import { NOT_FETCHED } from '../../state/reload'
+import { themeAccent, useTheme } from '../../state/theme'
+import { useWork } from '../../state/work'
+import { useEnded } from '../foundation/ended'
+import { Avatar } from '../primitives/Avatar'
+import { PartView } from './PartView'
+import { SettingsTool } from './SettingsTool'
+import { settingsWindow } from './settings.parts'
+import styles from './SettingsButton.module.css'
+
+// The workspace's own pages; WorkspaceLayout renders each (D-097).
+export type WorkspacePage = 'general' | 'people' | 'key' | 'export'
+// The workspace's pages drawn by its layout, and (`'note'`) what its menu row says under the page's name, if anything:
+// drawn only while Settings is open, so what it reads is read then.
+export type WorkspaceSettings = (page: WorkspacePage, part?: 'note') => ReactNode
+export type SettingsPage = 'account' | 'display' | 'agent' | WorkspacePage
+// Opens Settings on a page from elsewhere (the agent's `settings → the agent`): heard by the mounted SettingsButton.
+const OPEN_AT = KEY.settingsAt
+export const openSettingsAt = (page: 'agent' | 'account' | 'display') => window.dispatchEvent(new CustomEvent(OPEN_AT, { detail: page }))
+
+type Props = {
+  // The current workspace's pages, if there is one.
+  workspace?: WorkspaceSettings
+  workspaceName?: string
+  badge?: number
+}
+
+export function SettingsButton({ workspace, workspaceName, badge = 0 }: Props) {
+  const { user } = useAuth()
+  const myColor = usePresence((s) => s.myColor)
+  const theme = useTheme((s) => s.theme)
+  const [open, setOpen] = useState(false)
+  const [page, setPage] = useState<SettingsPage>('account')
+  const [busy, setBusy] = useState(false)
+  const [ended, end] = useEnded()
+
+  const show = (on?: SettingsPage) => {
+    // Someone waiting to join: open straight on the people page.
+    if (on) setPage(on)
+    else if (badge > 0 && workspace) setPage('people')
+    if (settingsWindow.now()) return setOpen(true)
+    setBusy(true)
+    end()
+    settingsWindow
+      .load()
+      .then(() => setOpen(true))
+      .catch(() => {
+        end('ill')
+        const work = useWork.getState()
+        work.end(work.start('Opening settings'), 'ill', 'Settings didn’t open', NOT_FETCHED)
+      })
+      .finally(() => setBusy(false))
+  }
+  // The event's listener reads the newest `show` (the workspace and the badge it opens by).
+  const opens = useRef(show)
+  useEffect(() => {
+    opens.current = show
+  })
+  useEffect(() => {
+    const on = (e: Event) => opens.current((e as CustomEvent<SettingsPage>).detail)
+    window.addEventListener(OPEN_AT, on)
+    return () => window.removeEventListener(OPEN_AT, on)
+  }, [])
+
+  if (!user) return null
+  const who = user.name || user.email || 'Account'
+  const ahead = () => settingsWindow.ahead()
+
+  return (
+    <>
+      <button className={styles.account} data-filled onClick={() => show('account')} onPointerEnter={ahead} onFocus={ahead} aria-haspopup="dialog" aria-label={`Account: ${who}`} title={who}>
+        {/* In a workspace, your square is in the colour the others see you in (D-067). */}
+        <Avatar name={who} photo={safePhoto(user.photoURL)} color={myColor ? themeAccent(myColor, theme) : 'var(--accent-cyan)'} />
+      </button>
+      <SettingsTool open={open} waiting={badge} working={busy} ended={ended} onAhead={ahead} onClick={() => show()} />
+      {open && (
+        <PartView of={settingsWindow}>
+          {(m) => <m.SettingsWindow user={user} page={page} onPage={setPage} onClose={() => setOpen(false)} workspace={workspace} workspaceName={workspaceName} badge={badge} />}
+        </PartView>
+      )}
+    </>
+  )
+}

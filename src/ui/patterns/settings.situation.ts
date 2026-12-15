@@ -23,6 +23,38 @@ const byLink = async (s: Steps) => {
 
 const situations: Situation[] = [
   {
+    name: 'Settings’ window comes slowly',
+    system: 'settings',
+    page: 'workspaces',
+    path: '/workspaces',
+    given: { faults: ['code:settings:slow:3000'] },
+    sees: 'The gear pressed: it works (its rule running) until the window is here, then the window on the account page.',
+    steps: async (s) => {
+      await s.sees('Your workspaces')
+      await s.press('Settings')
+      await s.until('the gear should be at work', () => s.read(() => !!document.querySelector('button[data-working]')))
+      await s.sees('sign out')
+    },
+    covers: ['part:settings:waits'],
+    from: 'D-491',
+  },
+  {
+    name: 'Settings’ window can’t come',
+    system: 'settings',
+    page: 'workspaces',
+    path: '/workspaces',
+    given: { faults: ['code:settings:fails'] },
+    sees: 'The gear pressed: its ring red, and at the foot “Settings didn’t open” with why; the page goes on.',
+    steps: async (s) => {
+      await s.sees('Your workspaces')
+      await s.press('Settings')
+      await s.sees('Settings didn’t open')
+      await s.sees('Your workspaces')
+    },
+    covers: ['part:settings:fails'],
+    from: 'D-491',
+  },
+  {
     name: 'the account page says how you sign in, and adds a way',
     system: 'sign-in',
     page: 'workspaces',

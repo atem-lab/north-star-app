@@ -24,7 +24,7 @@ import { useArrived } from '../../ui/foundation/arrived'
 import { Field } from '../../ui/primitives/Field'
 import { HazardConfirm } from '../../ui/patterns/HazardConfirm'
 import { Select } from '../../ui/patterns/Select'
-import { Note, Row, Section } from '../../ui/patterns/Settings'
+import { Note, Row, Section } from '../../ui/patterns/SettingsForm'
 import { SideList } from '../../ui/patterns/SideList'
 import styles from './Backoffice.module.css'
 

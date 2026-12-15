@@ -83,7 +83,7 @@
   "src/ui/patterns/Select.tsx": {
     "kitRaw": 1
   },
-  "src/ui/patterns/Settings.tsx": {
+  "src/ui/patterns/SettingsButton.tsx": {
     "kitRaw": 1
   },
   "src/ui/patterns/WizardShell.tsx": {

@@ -337,7 +337,7 @@ Values will be tuned against contrast checks (WCAG AA for text).
   in the right column, all starting at the same line; a field fills that column, and every button, group of buttons,
   one-of-several (Choice `boxed`: squares, the picked one filled) or slider stands at the row's right edge, never mid-row.
   Below 640 px the side head goes on top with its pages as tabs, and every control goes under its words. Signed out
-  there are no controls (D-069).
+  there are no controls (D-069). The window is fetched the first time it opens (the gear at work meanwhile, D-451).
 - Menus (`src/ui/patterns/Menu.tsx`, `ContextMenu.tsx`, `InPlaceMenu.tsx`) are one panel, `PromptPanel` (D-222, D-350;
   its look D-482, docs/specs/overlays.md §3), built cell by cell: square, a line round the page's black, no cyan line,
   no terminal marks. On top, on paper (`--paper`), what it's about (`MenuHead`: a card's badge and name, a workspace's

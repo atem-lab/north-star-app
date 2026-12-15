@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../data/auth'
 import '@atem-lab/kit/name.css'
 import styles from './Hud.module.css'
-import { SettingsButton, type WorkspaceSettings } from './Settings'
+import { SettingsButton, type WorkspaceSettings } from './SettingsButton'
 import { ButtonGroup } from '../primitives/ButtonGroup'
 import { useSheetRail } from '../foundation/sheet'
 

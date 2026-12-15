@@ -9,6 +9,8 @@
  "generated:/workspaces@person=new",
  "generated:/workspaces@person=owner",
  "generated:/workspaces@theme=light",
+ "part:settings:fails",
+ "part:settings:waits",
  "part:sign-in by email:fails",
  "part:sign-in by email:waits",
  "part:sign-in ways:fails",

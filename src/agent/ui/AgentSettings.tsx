@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../data/auth'
 import { Choice } from '../../ui/primitives/Choice'
-import { Note, Row, Section } from '../../ui/patterns/Settings'
+import { Note, Row, Section } from '../../ui/patterns/SettingsForm'
 import { Select } from '../../ui/patterns/Select'
 import { canChat, claudeId, devStubWanted, FIT_WORDS, KNOWN_MODELS, pickerRows, reasons, type ProviderId } from '../models'
 import { listModels, type Effort } from '../openai'

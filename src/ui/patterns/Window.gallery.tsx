@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { example } from '../../gallery/example'
 import { Button } from '../primitives/Button'
-import { SideList, SideNote } from './SideList'
+import { SideList } from './SideList'
+import { SideNote } from './SideNote'
 import { Window } from './Window'
 
 // Opens on its own; closed (Escape, the scrim, `[×] esc`), a button brings it back.

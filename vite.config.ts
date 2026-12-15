@@ -48,6 +48,9 @@ export default defineConfig({
             { name: 'firebase-data', test: /node_modules[\\/](@?firebase[\\/](firestore|database|webchannel-wrapper)|re2js)[\\/]/, priority: 5 },
             { name: 'firebase-storage', test: /node_modules[\\/]@?firebase[\\/]storage[\\/]/, priority: 4 },
             { name: 'firebase-functions', test: /node_modules[\\/]@?firebase[\\/]functions[\\/]/, priority: 3 },
+            // The app's own base that the first load and a later part both use (state, tokens, motion, the spinner): one
+            // file, not a small one each (a part shared with the landing splits those out of main, D-491).
+            { name: 'base', test: /src[\\/](state[\\/](local|part|loads|motion|theme|display|prefs|startPrefs)|styles[\\/]tokens|ui[\\/](foundation[\\/](feel|motionTokens|motion)|primitives[\\/]Spinner))\b/, priority: 0 },
             { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler|motion|motion-dom|motion-utils|framer-motion|zustand)[\\/]/, priority: 1 },
           ],
         },

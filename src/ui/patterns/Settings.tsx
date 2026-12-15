@@ -1,15 +1,16 @@
-// Settings (D-054, D-064, D-097): your square and the gear, bottom left (D-175); either opens a modal with a grouped side
-// menu on the left and the chosen page on the right: you (account, display) and the current workspace (general, people,
+// Settings' window (D-054, D-064, D-097): your square and the gear, bottom left (D-175, SettingsButton.tsx), open a
+// modal with a grouped side menu on the left and the chosen page on the right: you (account, display) and the current workspace (general, people,
 // export, D-246). The agent's page (your own key, the model, usage: S14, D-312) is under you.
 // Its layout (D-491, replacing D-404's): the Window's paper head down the left side (`head="side"`) with the pages
 // under the title, a page's name with a line under it only when something there is worth a glance (who is signed in,
 // people asking to join, a key missing); the page beside it opens with its title, what it is for and who it changes,
 // then its groups under plain caps heads; every row an aligned form: the name and its words in one column, the control
 // in the next, all starting at one line, a field as wide as that column, every button at the row's right edge.
-// The agent's page is fetched when it is first opened (D-451, `AgentPage`); the rest is here from the start.
+// The window is a part, fetched when it first opens (D-491, `settingsWindow`); the agent's page within it a part of
+// its own (D-451, `AgentPage`). Its rows are SettingsForm's.
 // On the one Window (D-359): focus kept inside and given back, Escape (a menu in it first) and the scrim close it.
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { WAYS, WAY_NAME, signOut, useAuth, type AuthUser, type Way } from '../../data/auth'
+import { useEffect, useRef, useState } from 'react'
+import { WAYS, WAY_NAME, signOut, type AuthUser, type Way } from '../../data/auth'
 import { againSays, deleteAccount } from '../../data/account'
 import { signInCode } from '../../data/data.parts'
 import { useNavigate } from 'react-router-dom'
@@ -29,26 +30,22 @@ import { Avatar } from '../primitives/Avatar'
 import { Choice } from '../primitives/Choice'
 import { Slider } from '../primitives/Slider'
 import { ButtonGroup } from '../primitives/ButtonGroup'
-import { SettingsTool } from './SettingsTool'
 import { HazardConfirm } from './HazardConfirm'
 import { LegalLinks } from './LegalLinks'
-import { SideList, SideNote } from './SideList'
+import { SideList } from './SideList'
+import { SideNote } from './SideNote'
 import { Window } from './Window'
 import styles from './Settings.module.css'
-import { KEY } from '../../state/local'
+import { Note, Row, Section } from './SettingsForm'
+import type { SettingsPage, WorkspacePage, WorkspaceSettings } from './SettingsButton'
 import { noted } from '../../state/loads'
 
 const MOTION: readonly MotionPref[] = ['full', 'reduced', 'system']
 const BACKGROUND: readonly BackgroundPref[] = ['on', 'off']
 const THEME: readonly ThemePref[] = ['dark', 'light', 'system']
 
-// The workspace's own pages; WorkspaceLayout renders each (D-097).
-export type WorkspacePage = 'general' | 'people' | 'key' | 'export'
-// The workspace's pages drawn by its layout, and (`'note'`) what its menu row says under the page's name, if anything:
-// drawn only while Settings is open, so what it reads is read then.
-export type WorkspaceSettings = (page: WorkspacePage, part?: 'note') => ReactNode
-type Page = 'account' | 'display' | 'agent' | WorkspacePage
 type Group = 'you' | 'workspace'
+type Page = SettingsPage
 
 // The menu, in groups (D-097): you, this workspace.
 // Each page's `scope`: who what's changed there reaches (`this workspace` takes the workspace's name).
@@ -64,119 +61,90 @@ const PAGES: { id: Page; label: string; title: string; about: string; scope: str
 
 const WORKSPACE_PAGES: readonly Page[] = ['general', 'people', 'key', 'export']
 
-// Opens Settings on a page from elsewhere (the agent's `settings → the agent`): heard by the mounted SettingsButton.
-const OPEN_AT = KEY.settingsAt
-export const openSettingsAt = (page: 'agent' | 'account' | 'display') => window.dispatchEvent(new CustomEvent(OPEN_AT, { detail: page }))
-
 type Props = {
-  // The current workspace's pages, if there is one.
+  user: AuthUser
+  page: SettingsPage
+  onPage: (page: SettingsPage) => void
+  onClose: () => void
   workspace?: WorkspaceSettings
   workspaceName?: string
-  badge?: number
+  badge: number
 }
 
-export function SettingsButton({ workspace, workspaceName, badge = 0 }: Props) {
-  const { user } = useAuth()
+// The window (D-491): fetched the first time it opens (`settingsWindow`, settings.parts.ts), its page kept by the
+// button, so the gear opens it on the last page used.
+export function SettingsWindow({ user, page, onPage, onClose, workspace, workspaceName, badge }: Props) {
   const myColor = usePresence((s) => s.myColor)
   const theme = useTheme((s) => s.theme)
   const box = useRef<HTMLElement>(null)
-  const [open, setOpen] = useState(false)
-  const [page, setPage] = useState<Page>('account')
 
   // Opened (on a page or not): the keyboard on that page's menu item, so Tab and the arrows start from it. Only a
   // focus from the keyboard draws a ring there (`:focus-visible`); the item is filled as current either way.
   useEffect(() => {
-    if (!open) return
     const r = requestAnimationFrame(() => box.current?.querySelector<HTMLElement>('[aria-current="page"]')?.focus({ focusVisible: false } as FocusOptions))
     return () => cancelAnimationFrame(r)
-  }, [open])
-
-  useEffect(() => {
-    const on = (e: Event) => {
-      setPage((e as CustomEvent<Page>).detail)
-      setOpen(true)
-    }
-    window.addEventListener(OPEN_AT, on)
-    return () => window.removeEventListener(OPEN_AT, on)
   }, [])
 
-  if (!user) return null
   const who = user.name || user.email || 'Account'
   const pages = PAGES.filter((p) => p.group !== 'workspace' || workspace)
   // Outside a workspace its pages don't exist; fall back to the account.
   const current = pages.find((p) => p.id === page) ?? pages[0]
 
-  const show = (on?: Page) => {
-    // Someone waiting to join: open straight on the people page.
-    if (on) setPage(on)
-    else if (badge > 0 && workspace) setPage('people')
-    setOpen(true)
-  }
-
   return (
-    <>
-      <button className={styles.account} data-filled onClick={() => show('account')} aria-haspopup="dialog" aria-label={`Account: ${who}`} title={who}>
-        {/* In a workspace, your square is in the colour the others see you in (D-067). */}
-        <Avatar name={who} photo={safePhoto(user.photoURL)} color={myColor ? themeAccent(myColor, theme) : 'var(--accent-cyan)'} />
-      </button>
-      <SettingsTool open={open} waiting={badge} onClick={() => show()} />
-      {open && (
         <Window
-          title="Settings"
-          head="side"
-          nav={
-            <SideList<Page>
-              label="Settings"
-              on="paper"
-              data={{ 'data-learn': 'settings-menu' }}
-              current={current.id}
-              onPick={setPage}
-              groups={(['you', 'workspace'] as const).map((g) => ({
-                name: g === 'workspace' && workspaceName ? workspaceName : g,
-                items: pages
-                  .filter((p) => p.group === g)
-                  .map((p) => ({
-                    id: p.id,
-                    label: p.label,
-                    note: p.id === 'account' ? who : p.id === 'people' && badge > 0 ? <SideNote waits>{badge === 1 ? '1 asking to join' : `${badge} asking to join`}</SideNote> : workspace && WORKSPACE_PAGES.includes(p.id) ? workspace(p.id as WorkspacePage, 'note') : undefined,
-                  })),
-              }))}
-            />
-          }
-          onClose={() => setOpen(false)}
-          flush
-          focus={false}
-          elRef={box}
-          className={styles.dialog}
-        >
-          <div className={styles.page} key={current.id}>
-            {/* What the page is for and who it reaches open it (D-491); its groups under them. */}
-            <header className={styles.pageHead}>
-              <h3 className={styles.pageTitle}>{current.title}</h3>
-              <p className={styles.about} {...(current.id === 'people' && { 'data-learn': 'settings-people' })}>
-                {current.about}
-              </p>
-              <p className={styles.scope}>{WORKSPACE_PAGES.includes(current.id) && workspaceName ? current.scope.replace('this workspace', workspaceName) : current.scope}</p>
-            </header>
+      title="Settings"
+      head="side"
+      nav={
+        <SideList<SettingsPage>
+          label="Settings"
+          on="paper"
+          data={{ 'data-learn': 'settings-menu' }}
+          current={current.id}
+          onPick={onPage}
+          groups={(['you', 'workspace'] as const).map((g) => ({
+            name: g === 'workspace' && workspaceName ? workspaceName : g,
+            items: pages
+              .filter((p) => p.group === g)
+              .map((p) => ({
+                id: p.id,
+                label: p.label,
+                note: p.id === 'account' ? who : p.id === 'people' && badge > 0 ? <SideNote waits>{badge === 1 ? '1 asking to join' : `${badge} asking to join`}</SideNote> : workspace && WORKSPACE_PAGES.includes(p.id) ? workspace(p.id as WorkspacePage, 'note') : undefined,
+              })),
+          }))}
+        />
+      }
+      onClose={onClose}
+      flush
+      focus={false}
+      elRef={box}
+      className={styles.dialog}
+    >
+      <div className={styles.page} key={current.id}>
+        {/* What the page is for and who it reaches open it (D-491); its groups under them. */}
+        <header className={styles.pageHead}>
+          <h3 className={styles.pageTitle}>{current.title}</h3>
+          <p className={styles.about} {...(current.id === 'people' && { 'data-learn': 'settings-people' })}>
+            {current.about}
+          </p>
+          <p className={styles.scope}>{WORKSPACE_PAGES.includes(current.id) && workspaceName ? current.scope.replace('this workspace', workspaceName) : current.scope}</p>
+        </header>
 
-            {current.id === 'account' && <AccountPage user={user} color={myColor ? themeAccent(myColor, theme) : 'var(--accent-cyan)'} />}
+        {current.id === 'account' && <AccountPage user={user} color={myColor ? themeAccent(myColor, theme) : 'var(--accent-cyan)'} />}
 
-            {current.id === 'display' && (
-              <Section>
-                <SizeChoice />
-                <ThemeChoice />
-                <MotionChoice />
-                <BackgroundChoice />
-              </Section>
-            )}
+        {current.id === 'display' && (
+          <Section>
+            <SizeChoice />
+            <ThemeChoice />
+            <MotionChoice />
+            <BackgroundChoice />
+          </Section>
+        )}
 
-            {current.id === 'agent' && <AgentPage />}
+        {current.id === 'agent' && <AgentPage />}
 
-            {workspace && WORKSPACE_PAGES.includes(current.id) && workspace(current.id as WorkspacePage)}
-          </div>
-        </Window>
-      )}
-    </>
+        {workspace && WORKSPACE_PAGES.includes(current.id) && workspace(current.id as WorkspacePage)}
+      </div>
+    </Window>
   )
 }
 
@@ -434,46 +402,5 @@ function SizeChoice() {
         </Button>
       </ButtonGroup>
     </Row>
-  )
-}
-
-// A group of rows (D-491, after D-404): its name in caps over a line (`MEMBERS … 4`, no number), lines between its
-// rows, an optional note under them. A page with one group gives no label: the page's title already names it.
-export function Section({ label, count, note, children }: { label?: string; count?: number; note?: ReactNode; children?: ReactNode }) {
-  return (
-    <section className={styles.section}>
-      {label && (
-        <h4 className={styles.sectionHead}>
-          <span>{label}</span>
-          {count !== undefined && <span className={styles.sectionCount}>{count}</span>}
-        </h4>
-      )}
-      {children && <div className={styles.body}>{children}</div>}
-      {note && <div className={styles.foot}>{note}</div>}
-    </section>
-  )
-}
-
-// A setting (D-491): its name and what it does in the left column, the control in the right one, every row's starting
-// at the same line; a field or a text fills that column, buttons stand at the row's right edge, never mid-row. `wide`
-// is kept for callers whose control is long (a field, a text): it lays out the same.
-export function Row({ label, hint, wide, children }: { label: ReactNode; hint?: ReactNode; wide?: boolean; children: ReactNode }) {
-  return (
-    <div className={styles.row} data-wide={wide || undefined}>
-      <div className={styles.rowText}>
-        <span className={styles.rowLabel}>{label}</span>
-        {hint && <span className={styles.hint}>{hint}</span>}
-      </div>
-      <div className={styles.rowValue}>{children}</div>
-    </div>
-  )
-}
-
-// Readable help text inside a section (not faint).
-export function Note({ children, tone }: { children: ReactNode; tone?: 'error' }) {
-  return (
-    <p className={styles.note} data-tone={tone}>
-      {children}
-    </p>
   )
 }

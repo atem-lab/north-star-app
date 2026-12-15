@@ -8712,6 +8712,17 @@ instead of at once while the page is open.
   the workspace's colour square by its name (Settings doesn't know the workspace's place in your list, so no colour is
   made up). Not done yet: People's `remove` into a menu, one danger block at a page's foot, the agent's notes made
   shorter.
+- **Then, the window a part (the user, 2026-12-15, the CI's check:bundle over by ~1 KB after b0db1712 was pushed by
+  another session: "settings'i açılınca yüklenen part yap (Zaten böyle değil miydi)"; it wasn't: only the agent's page
+  was):** `settingsWindow` (settings.parts.ts, `opened`): SettingsButton.tsx keeps your square, the gear, the page
+  and the `openSettingsAt` event; Settings.tsx is the window and its own pages, fetched on the first press and asked
+  for ahead when the pointer or the keyboard comes to either; meanwhile the gear works (`working`), a failed fetch
+  leaves its ring red and says "Settings didn’t open" at the foot. The rows are SettingsForm.tsx (a workspace's pages
+  and the backoffice use them without the window), the line under a page SideNote.tsx (a workspace's `no key yet`
+  without the whole list). vite.config's `base` group keeps the state, tokens, motion and the spinner the first load
+  shares with a part in one file (they'd split out of main into small files of their own). After: the first load
+  202.0 of 202, right after 669.4 of 671.5 (672.0 before), a workspace 919.8 of 920.5, the part 7.3 KB (budget 9);
+  measure:loads within its baseline; two situations (the window slow, failing); check:flows 42 ok.
 - **Verified:** tsc, check:tokens 0, check:kit and check:repeats in their baselines, check:gallery (Window's side head,
   SideList on paper, Choice boxed), check:lessons, unit tests 1208; every page in headless Chrome on the situations
   stage as owner and viewer, dark and light, 1440 and 420 wide, scrolled to the end, no errors.

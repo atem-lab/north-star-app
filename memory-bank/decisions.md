@@ -478,6 +478,8 @@ feature comes back as a piece, and check them with the user then.
   glance (who is signed in, people asking, no key for an owner), never a value; the page opens with its title, what it's
   for and who it reaches; groups under plain caps heads, no numbers; every row an aligned form, a field filling the
   control column and every button, choice (`boxed`) or slider at the row's right edge, never mid-row.
+  The window is a part fetched on the first press (`settingsWindow`, asked for ahead on hover; the gear works
+  meanwhile); the rows SettingsForm's, apart from it.
 - The agent key (D-427, Settings → workspace → agent key): owners give the workspace an OpenAI key, checked with OpenAI and kept only encrypted on the server (`setWorkspaceKey`, `aiSecrets/`), never shown again (`sk-…abcd`); who may use it (owners always, viewers never, editors every one or the ones ticked) and which models it runs (none ticked, none); a member with no OpenAI key of their own uses it through the `ai` function, which checks all of it again and logs each call (`aiUsage`, never the messages).
 
 ## Export and import

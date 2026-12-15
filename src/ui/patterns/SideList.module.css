@@ -116,22 +116,6 @@
   width: 100%;
 }
 
-/* What's worth a glance under a page's name: quiet, bolder when something waits there. */
-.note {
-  overflow: hidden;
-  max-width: 100%;
-  color: var(--fg-dim);
-  font: var(--weight-regular) var(--text-xs) var(--font-display);
-  letter-spacing: normal;
-  text-overflow: ellipsis;
-  text-transform: none;
-  white-space: nowrap;
-}
-
-.note[data-waits] {
-  color: var(--fg-strong);
-  font-weight: var(--weight-bold);
-}
 
 
 /* On paper (a window's side head, D-491): no ground or line of its own; the names in the controls' caps, a note under
@@ -163,7 +147,7 @@
 }
 
 .nav[data-on='paper'] .item[aria-current='page'],
-.nav[data-on='paper'] .item[aria-current='page'] .note {
+.nav[data-on='paper'] .item[aria-current='page'] > :last-child {
   background: var(--fg-strong);
   color: var(--paper);
 }
@@ -174,7 +158,7 @@
     overflow-x: auto;
   }
 
-  .nav[data-on='paper'] .note {
+  .nav[data-on='paper'] .item > :not(:first-child) {
     display: none;
   }
 }

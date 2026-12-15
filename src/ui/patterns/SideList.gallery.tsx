@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { example } from '../../gallery/example'
 import { CountBadge } from '../primitives/CountBadge'
-import { SideList, SideNote } from './SideList'
+import { SideList } from './SideList'
+import { SideNote } from './SideNote'
 import { Window } from './Window'
 
 function Demo({ start }: { start: string }) {

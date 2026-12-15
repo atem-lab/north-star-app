@@ -11,7 +11,7 @@ import { useWork, type Job } from '../../state/work'
 import { DocReaderView } from '../../views/workspace/documents/DocReader'
 import { Curtain } from './Curtain'
 import { PartFailed, PartView, PartWait } from './PartView'
-import { SettingsButton } from './Settings'
+import { SettingsButton } from './SettingsButton'
 import { Toast } from './Toast'
 
 // Every parts file, so every part of the app is declared here (they hold only what to fetch, and fetch nothing).

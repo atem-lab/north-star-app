@@ -4,6 +4,7 @@
 // someone waiting, a key missing), the one you're on an ink block. On a narrow screen it turns into a row of tabs above the page (no group names, no notes).
 import type { ReactNode } from 'react'
 import styles from './SideList.module.css'
+import { SideNote } from './SideNote'
 
 export type SideListItem<T extends string> = { id: T; label: string; extra?: ReactNode; note?: ReactNode }
 export type SideListGroup<T extends string> = { name: string; aside?: string; items: SideListItem<T>[] }
@@ -51,11 +52,3 @@ export function SideList<T extends string>({ label, groups, current, onPick, cla
   )
 }
 
-// What's worth a glance under a page's name (on paper): quiet, or bold when something waits there (`waits`).
-export function SideNote({ waits, children }: { waits?: boolean; children: ReactNode }) {
-  return (
-    <span className={styles.note} data-waits={waits || undefined}>
-      {children}
-    </span>
-  )
-}
