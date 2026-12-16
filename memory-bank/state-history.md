@@ -1887,3 +1887,13 @@ check:bundle 201.8 KB unchanged, measure:loads within its baseline. Production's
 (gzipped): step 5 had pulled the app's pages and the agent into it through OpenWorkspace (+53 KB), fixed by the page
 handing in the curtain's hold and the preview's canvas. Left: D16 (the user's, later); a budget for the demo in
 check:bundle if wanted.
+
+## Done (2026-12-16): letter D checked through
+Every D item read again against the code (D16 left, the user's). Found and fixed: D9's first read (looking the code
+up) still said "Check the code" when offline: now said as offline, with the situation `a code pasted while offline`
+(failing before the fix, passing after); D15 step 5 had moved `Failed` into OpenWorkspace while a situation still
+covered it in WorkspaceLayout, which CI's inventory check would have refused; two docs still told the old demo.
+Checked: every CI command (tests 1404 + the spine's one failure, lessons, gallery, tokens, kit, repeats whole, the
+inventory, reach, lint, functions build, build, bundle, scenes, flows 42, situations 47, measure:loads). The finder's
+live examples fail on timing ("type: no field") since D-495, before D15 too. The D functions are live; the glance
+code's reshaping (D15 step 4, the same behaviour) not deployed.

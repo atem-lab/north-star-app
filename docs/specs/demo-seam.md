@@ -1,6 +1,6 @@
 # One data path everywhere: a backend port with two adapters (REFACTOR-PLAN D15)
 
-_Status: accepted 2026-12-15 (D-494), every choice in §5 taken; steps 1 to 5 built. The user: no repeated code or
+_Status: accepted 2026-12-15 (D-494), every choice in §5 taken; all six steps built (2026-12-16). The user: no repeated code or
 duplication, adapters if they make sense._
 
 ## 1. What is written twice today

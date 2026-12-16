@@ -2,6 +2,7 @@
  "call:glanceMe:fails",
  "call:glanceMe:slow",
  "data:customers:read-fails",
+ "data:inviteCodes:read-fails",
  "generated:/@person=signed-out",
  "generated:/workspaces/:id@person=owner",
  "generated:/workspaces/:id@person=viewer",
@@ -30,7 +31,7 @@
  "path:/workspaces/:id",
  "path:?focus",
  "said:src/app/Crash.tsx:Failed",
- "said:src/views/workspace/canvas/WorkspaceLayout.tsx:Failed",
+ "said:src/views/workspace/canvas/OpenWorkspace.tsx:Failed",
  "said:src/views/workspace/find/FindModal.tsx:Empty",
  "said:src/views/workspaces/pieces.tsx:Soft"
 ]

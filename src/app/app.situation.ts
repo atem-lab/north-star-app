@@ -180,6 +180,25 @@ const situations: Situation[] = [
     covers: ['part:workspaces page:waits'],
     from: 'D-471',
   },
+  // Joining by a code while the connection is gone (REFACTOR-PLAN D9): said as that, never as a bad code.
+  {
+    name: 'a code pasted while offline',
+    system: 'joining',
+    page: 'workspaces',
+    path: '/workspaces',
+    given: { faults: ['read:inviteCodes:offline'] },
+    sees: 'You’re offline, not that the code is wrong.',
+    steps: async (s) => {
+      await s.sees('Your workspaces')
+      await s.read(() => document.querySelector<HTMLInputElement>('input')?.focus())
+      await s.type('ABCD-EFGH')
+      await s.key('Enter')
+      await s.sees('You’re offline')
+      s.check('it should not blame the code', !/code (does not exist|is no longer valid)|Check the code/.test(await s.text()))
+    },
+    covers: ['data:inviteCodes:read-fails'],
+    from: 'REFACTOR-PLAN D9',
+  },
   // The workspaces page from each person's glances (docs/specs/glance.md): one not made yet is asked for.
   {
     name: "a workspace's glance comes late",
@@ -219,7 +238,7 @@ const situations: Situation[] = [
       await s.sees('Part of this workspace couldn’t be read')
       await s.sees('back to workspaces')
     },
-    covers: ['data:customers:read-fails', 'said:src/views/workspace/canvas/WorkspaceLayout.tsx:Failed'],
+    covers: ['data:customers:read-fails', 'said:src/views/workspace/canvas/OpenWorkspace.tsx:Failed'],
     from: 'D-471',
   },
 ]

@@ -82,7 +82,10 @@ const requestId = (wid: string, uid: string) => `${wid}_${uid}`
 export async function requestToJoin(rawCode: string, user: AuthUser): Promise<JoinResult> {
   const code = normalizeInviteCode(rawCode)
   if (!code) throw new JoinError('Enter an invite code.')
-  const snap = await fetchDoc(doc(db(), 'inviteCodes', code))
+  // A lost connection while the code is looked up is said as that, never as a bad code (REFACTOR-PLAN D9).
+  const snap = await fetchDoc(doc(db(), 'inviteCodes', code)).catch((e) => {
+    throw new JoinError(navigator.onLine === false ? OFFLINE : 'Could not look the code up. Check your connection and try again.', { cause: e })
+  })
   if (!snap.exists()) throw new JoinError('That invite code does not exist.')
   const { workspaceId } = snap.data() as InviteCode
 

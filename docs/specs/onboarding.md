@@ -336,8 +336,10 @@ Rejected: (a) the same page with every store made per-instance (a rewrite of hot
 ### 6.2 The demo realm
 - **Its own entry** `demo.html` → `src/demo/main.tsx` (Vite multi-page; GitHub Pages serves it as a file). It imports
   the workspace views directly (`loadWorkspace()` chunk), not the router or App.
-- **No Firebase at all**: `firebase.ts` gets one guard (`isConfigured && !isDemo`), so `firebase === null`; every hook
-  already handles `!firebase`. Auth: a fake user (`demo`, "You"). Presence: `usePeersOn` etc. return the scene's
+- **No real Firebase** (D-494, docs/specs/demo-seam.md, replacing the first design's `isDemo` guard and stub): the
+  demo's build answers the backend's ports with Firebase in memory, the scene's fixture planted into it and opened the
+  real way (`OpenWorkspace`); a scene's change is a write. Auth: the cast's `you`, "You". What follows in this item is
+  how it was first built: Presence: `usePeersOn` etc. return the scene's
   scripted peers (a small seam in `src/data/presence.ts`: a demo source). Writes: `setReadOnly('demo')` with the toast
   muted, so any handler that slips through writes nothing.
 - **Stage**: a `WorkspaceContext` store over a fixture (`WorkspaceData` typed, so the compiler checks it) and **as
