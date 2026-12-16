@@ -8885,6 +8885,8 @@ the repo variable `VITE_FIREBASE_AUTH_DOMAIN` (2026-12-15); pushed that day.
 - **Folded, no fill under the pointer** (the user: "folded iken hiçbirinin bg'si hoverda renk değiştirmesin"): only the
   glyph's ink goes strong; opened, every row fills. The `+` is in the tools' ink at rest and blue pointed at or open
   (the user: "neon pembe … ana renk olarak kullanmayı bırakalı yıllar oluyor").
+- **No way out on the spine** (the user: "in focus … x düğmesi çıkıyor ama ben bunu istemiyorum"): the piece in focus is
+  only its name under the cover, opened; folded nothing; Escape and the focus dock's `unfocus` leave it.
 - **No motion on the HUD's glyphs** (the user: "huddaki iconlarda animasyon istemiyorum"): the gear no longer turns on
   hover or while settings are open (here and on the workspaces page), the fold's arrow flips at once. Fills and a
   working button's running rule (D-453) stay.

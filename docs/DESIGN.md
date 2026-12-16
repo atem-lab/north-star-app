@@ -308,14 +308,13 @@ Values will be tuned against contrast checks (WCAG AA for text).
   except what's beside the plane (D-211) and the right panel (D-219).
 
 ### HUD (D-027, D-175)
-- Top left on every page but the landing (which has none, D-340): the breadcrumb (`# north-star / workspaces / <name>`, then the focused plane's name, D-189).
 - **In a workspace, the spine (D-496, replacing what follows there; the workspaces page keeps the breadcrumb's mark and
   corner):** one paper column the window's height on the left (`--paper`, its ink `--on-paper`), read top to bottom:
   where you are (North Star's mark; the canvas shown as a cover, an ink block with its pieces as boxes in their kind's
   colour, the workspace's name over it in the tile's face and the canvas's under it, a paper tab `CANVAS 2 / 3`, arrows
   to step and a bar a canvas under it, with one canvas the workspace's line and `+ canvas` instead; a press opens the
   canvases' menu beside the spine; folded, the workspace's and canvas's names written up the spine, rested on for the
-  canvases with the cover as the menu's head; on a page the workspace's name alone; the piece in focus under it with `×`),
+  canvases with the cover as the menu's head; on a page the workspace's name alone; the piece in focus's name under it, opened, no `×`: Escape or the focus dock leaves it),
   what you do (small caps `ON THE CANVAS` / `ON THIS PIECE` / the page's name, then the tools as rows: glyph, word,
   its count at the end), and at the foot `PAGES` (Talk, Tasks, Docs; the one shown an ink block, a row under the pointer
   grey), who's here (`HERE NOW`, their circles side by side), then a space apart you with your name, Settings, `fold`. Folded by default, 46 px
@@ -323,6 +322,7 @@ Values will be tuned against contrast checks (WCAG AA for text).
   (`--spine-w`) with each tool's word and North Star across the column's inside (`--mark-size`, the workspaces page's
   mark the same); kept opened in the browser, folded below 1100 px. It is the sheet's rail:
   a docked column lies beside it, the canvas keeps its middle in what's left.
+- Top left on every page but the landing (which has none, D-340): the breadcrumb (`# north-star / workspaces / <name>`, then the focused plane's name, D-189).
   Everything else moves to a left side nav piece by piece. Screen-edge margins come only from `--hud-x` / `--hud-y`.
 - The shell (D-412, docs/specs/shell.md): the canvas fills the window until something docks; Talk, Tasks and Docs
   open beside it as a column on the left ground (`full`: the page, in the canvas's place in the main sheet); the right

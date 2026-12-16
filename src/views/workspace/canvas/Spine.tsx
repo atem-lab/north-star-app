@@ -1,7 +1,7 @@
 // The workspace's spine (D-496, replacing the breadcrumb and the left edge's tools there, D-027, D-176, D-412): one
 // paper column down the left edge, read top to bottom as where you are, what you can do here, where else you can go.
 // Top: North Star's mark (back to your workspaces), the canvas shown as a cover with the workspace's name (CanvasCover;
-// on a page, the workspace's name alone), the piece in focus under it. Middle: what you do on what's shown (SideNav's tools;
+// on a page, the workspace's name alone), the piece in focus's name under it (opened). Middle: what you do on what's shown (SideNav's tools;
 // a page's own on a page). Foot: the pages (Talk, Tasks, Docs; the canvas is the cover on top), who's
 // here, then apart from them you and settings, the fold.
 // Wide it says each tool's word (ButtonGroup `rows`); folded, the glyphs alone, as wide as the old rail. It is the
@@ -16,7 +16,7 @@ import { SettingsButton, type WorkspaceSettings } from '../../../ui/patterns/Set
 import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Label } from '../../../ui/primitives/Label'
-import { CloseIcon, PrevIcon } from '../../../ui/primitives/hudIcons'
+import { PrevIcon } from '../../../ui/primitives/hudIcons'
 import styles from './Spine.module.css'
 
 type Props = {
@@ -24,8 +24,8 @@ type Props = {
   name: string
   // The canvas shown, as a cover that opens the canvases (CanvasCover), the workspace's name in it; none on a page.
   canvas?: (narrow: boolean) => ReactNode
-  // The piece in focus, and how to leave it.
-  focused?: { name: string; leave: () => void }
+  // The piece in focus.
+  focused?: { name: string }
   // What you do here, and over it what it's done on ("On the canvas", "In focus", a page's name).
   doing: string
   actions: ReactNode
@@ -94,18 +94,12 @@ export function Spine({ name, canvas, focused, doing, actions, pages, people, se
                 // Folded on a page: the workspace's name written up the spine, as the cover's folded names are.
                 <p className={styles.up} title={name}>{name}</p>
               )}
-        {focused && (
-          <div className={styles.focus}>
-            {wide && (
-              <p className={styles.focusName} title={focused.name}>
-                <Label face="control" className={styles.caps}>In focus</Label>
-                <span className={styles.name}>{focused.name}</span>
-              </p>
-            )}
-            <Button icon size="md" label={`Leave ${focused.name}`} title="back to the canvas (esc)" onClick={focused.leave}>
-              <CloseIcon />
-            </Button>
-          </div>
+        {/* The piece in focus, its name only, opened: the way out is Escape or the focus dock's own. */}
+        {focused && wide && (
+          <p className={`${styles.focus} ${styles.focusName}`} title={focused.name}>
+            <Label face="control" className={styles.caps}>In focus</Label>
+            <span className={styles.name}>{focused.name}</span>
+          </p>
         )}
       </div>
 

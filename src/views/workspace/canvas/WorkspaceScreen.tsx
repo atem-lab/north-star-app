@@ -3,8 +3,7 @@
 // loads it), a lesson's demo (demo/views.tsx) and the gallery mount this one and a change to the HUD reaches all three;
 // the demo had a copy written by hand.
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { canvasPath } from '../../../app/paths'
+import { useSearchParams } from 'react-router-dom'
 import { KIND_NAME, kindOfPiece } from '../../../data/pieces'
 import { swapCam } from './viewStore'
 import { isReducedMotion } from '../../../state/motion'
@@ -47,7 +46,6 @@ export function WorkspaceScreen({ shown, loading = false, editor, settings, sett
   const focusId = params.get('focus')
   const focused = focusId ? pieces.find((p) => p.id === focusId) : undefined
   const placePage = usePlace((s) => (s.page ? s.open : null))
-  const navigate = useNavigate()
   return (
     <div className={styles.app} data-app>
       <Spine
@@ -58,7 +56,7 @@ export function WorkspaceScreen({ shown, loading = false, editor, settings, sett
         // A document on its own goes by its document's title (D-232).
         focused={
           focused && !placePage
-            ? { name: focused.name || documents?.find((d) => d.id === focused.docId)?.title || KIND_NAME[kindOfPiece(focused)], leave: () => navigate(canvasPath(wid, shown)) }
+            ? { name: focused.name || documents?.find((d) => d.id === focused.docId)?.title || KIND_NAME[kindOfPiece(focused)] }
             : undefined
         }
         doing={placePage ? PLACE_NAME[placePage] : focused ? 'On this piece' : 'On the canvas'}
