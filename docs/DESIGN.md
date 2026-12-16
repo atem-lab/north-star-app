@@ -50,8 +50,9 @@ What it took from its references (two pictures by others, kept out of the repo s
 tokens above for neutral light grey (`--bg #f3f3f3`, D-342), white surfaces, near-black text (`--fg #111`, `--fg-muted #444`,
 `--fg-dim #595959`, `--fg-faint #767676`, D-337) and darker accents, each the strongest of its hue that reads no worse on
 white (magenta `#e00070`, cyan `#0095ad`, yellow `#b47500`, blue `#1955ff`, green `#009a43`, D-368). Cards have their own
-colours in light (`--type-*`: customer `#00936a`, problem `#e11d48`, competitor `#e8590c`, idea `#7c3aed`, feature `#0891b2`,
-package `#2563eb`), which also tint a card's panel head and rows (`--panel-tint`, none in dark). The ASCII field prints as ink on the paper. Values in `src/styles/tokens.css`
+colours in light (`--type-*`: customer `#00976d`, problem `#e80045`, competitor `#ed5800`, idea `#801eff`, feature `#0095b7`,
+package `#145dff`, D-498; dark's are the same hues bright, so idea is violet in both; the word on a badge black in dark, white
+in light), which also tint a card's panel head and rows (`--panel-tint`, none in dark). The ASCII field prints as ink on the paper. Values in `src/styles/tokens.css`
 (`[data-theme='light']`); what WebGL draws (bg, accents) also in `palettes.light` in `tokens.ts`, read through
 `usePalette()` (D-321). Text on an accent fill uses `--on-accent`; tints use `--wash-*`.
 
@@ -217,8 +218,8 @@ Values will be tuned against contrast checks (WCAG AA for text).
   paragraph lands is rounded up to the grid, so its L's sit on the grid's dots (D-294). Resizing: cyan handles on the ring
   only while selected (a corner's L, an edge's bar), the moving edges lit cyan, no size shown (D-347).
 - **Cards** (D-055, D-152, D-205): flat, one shape for every type; a left border and a small uppercase label in the type's
-  colour (customer green, problem magenta, competitor yellow, idea white, feature cyan, package blue), the face a dark
-  tone of it (`--card-tint` of the colour over `--bg-raised`: 16 %, light too, D-368; a matrix's card heads and a package's
+  colour (customer green, problem red, competitor orange, idea violet, feature cyan, package blue, one hue in both themes,
+  D-498), the face a dark tone of it (`--card-tint` of the colour over `--bg-raised`: 16 %, light 15 %, D-368, D-498; a matrix's card heads and a package's
   band too, D-291; a kanban's card sheets and a table's card names, D-294; inside it the greys and the type's label lean to the ink so every line reads ≥ 4.5, D-295), no edge of their own (D-148); never lift or tilt (D-061). Type colours are only for type: tags are white `#chips` (D-056). Inside: a
   squircle corners (16, 8 on a face a line tall; flat ones square) and the colour as a 3 px bar inside the left edge (D-380);
   a card on a plane and a package's band are bare (D-409): no bar, no outer line, a lighter tint (`--mix-wash`), the type a

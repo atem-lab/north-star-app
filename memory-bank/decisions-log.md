@@ -8914,3 +8914,34 @@ the repo variable `VITE_FIREBASE_AUTH_DOMAIN` (2026-12-15); pushed that day.
 - **Checked:** the unit test, the gallery's four states in headless Chrome (room above, none above, a thing filling
   the screen, seen: nothing), check:gallery, check:kit, check:tokens, check:lessons, tsc.
 - **Not yet:** the user to see it in the real app on the canvas, with a docked column and in light theme.
+
+### D-498 · 2026-12-16 · Card, piece and link colours: one hue per card in both themes, candy pieces, rainbow links
+**Context:** the user and Melike: the plane's black and the deck's mustard ("çiş rengi") not liked; light mode washed out
+where dark looked good. Compared on `.demo/card-colors/` (port 5471): nine card sets, twelve piece sets, eight link sets,
+four light layouts. None of the new card sets was liked.
+**Decision (the user's picks):**
+- Cards: "Canlı (açıktan)". Light's own colours kept in hue, each at the most chroma it holds: customer `#00976d`,
+  problem `#e80045`, competitor `#ed5800`, idea `#801eff`, feature `#0095b7`, package `#145dff`. Dark is the same hues
+  bright: `#00eeae`, `#ff5a72`, `#ff8e61`, `#a486ff`, `#6cdbff`, `#5f94ff` (the user: "light mode u baz alarak dark mode
+  card renklerini güncelle", so idea is violet in both, no longer white in dark). The badge's word is black in dark
+  and white in every card type's badge in light (the user: "light mode da ... badge deki textlerin hepsi beyaz olsun";
+  green, orange and cyan read only 3.5–3.7 with it, a choice taken knowingly); a piece's badge keeps black. A plane
+  card's face is the demo's: `--card-tint` of its colour over near-black in dark (a step under the piece), white in
+  light; it was an 8 % wash over `--piece-card`, which read grey, not the colours picked (the user: "renkler neden
+  uyuşmuyor?"). Light's `--card-tint` 15 % (the user's pick on the slider), dark's stays 16.
+- Pieces: "Şeker kutusu", their own `--kind-*` tokens; `PIECE_TONE` no longer borrows the links' colours. Dark: plane
+  `#ff8fc7`, matrix `#6ef3c5`, table `#c29bff`, deck `#ffa07a`, docs `#8ecbff`, timeline `#d8f56b`. Light, fuller (the
+  pastels vanish on white): `#ff36ae`, `#00c192`, `#a75cff`, `#ff824e`, `#0099f0`, `#8cc700` (timeline a little greener
+  so it never reads mustard). The tab's word black in both themes: the tab is the kind's colour with `--on-accent` (`--piece-tab-ink` and
+  `--piece-tab-mix` gone).
+- The first load (check:bundle, 202 KB) went 0.1 KB over with the new tokens; made room by deleting tokens nothing read
+  (`--piece-head`, `--hud-text`, `--control-round`, `--tick-lamp`), the duplicated `--pom-*` blocks, and light's
+  `--link-solves`/`--link-plain` overrides (light takes dark's `#7c6cff` and `#8a8a8a`, nearly the same).
+- Links: "Gökkuşağı". Dark solves `#7c6cff`, part `#3fc1ff`, competes `#ffa53d`, contradicts `#ff3d5a`, inspired by
+  `#ffe14d`, depends `#4dff9f`, relates `#8a8a8a`, for `#ff8ad8`; light the same hues made to read on white: solves and relates as dark,
+  `#0091c8`, `#be7200`, `#f80048`, `#dc9300`, `#00a05b`, `#e500b4`.
+**Why light looked bad (the diagnosis shown with the demo):** neon darkened turns to mud; colour spread over whole faces;
+no steps between ground, piece and card; heavy white-on-dark badges. These colours answer the first, second and fourth.
+**Not taken now:** the demo's "Ayna" light layout (a grey piece with cards a step lighter); the user picked colours only.
+**Verified:** check:tokens 0, tsc, check:gallery, check:repeats --names; the situations stage (`pazar`) in headless
+Chrome, dark and light, the canvas and a plane in focus.

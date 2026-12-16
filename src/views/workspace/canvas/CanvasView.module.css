@@ -283,8 +283,8 @@
   align-items: center;
   min-width: 2.25em;
   padding: 0.15em 0.5em;
-  background: color-mix(in srgb, var(--kind) var(--piece-tab-mix), var(--on-accent));
-  color: var(--piece-tab-ink);
+  background: var(--kind);
+  color: var(--on-accent); /* black on every kind's colour, in both themes (D-498) */
   font-size: 0.7em;
   font-weight: var(--weight-bold);
 }

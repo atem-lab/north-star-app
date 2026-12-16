@@ -41,15 +41,20 @@
   background: color-mix(in srgb, var(--tone) var(--card-tint), var(--bg-raised));
 }
 
-/* Bare (D-409): no bar; its colour is said by what's on it (its type as a badge). Tinted, no outer line either and a
-   lighter tint; untinted (a task's sheet) it keeps the line, so a white sheet still shows on a white piece. */
+/* Bare (D-409): no bar; its colour is said by what's on it (its type as a badge). Tinted, no outer line either; untinted
+   (a task's sheet) it keeps the line, so a white sheet still shows on a white piece. Tinted (D-498): --card-tint of its
+   colour over a ground a step darker than the piece in dark (near-black), white in light, as picked on the demo. */
 .face[data-bare='true']::before {
   content: none;
 }
 
 .face[data-bare='true'][data-tint='true'] {
-  background: color-mix(in srgb, var(--tone) var(--mix-wash), var(--bg-raised));
+  background: color-mix(in srgb, var(--tone) var(--card-tint), color-mix(in srgb, var(--bg-raised) var(--mix-soft), var(--on-accent)));
   box-shadow: none;
+}
+
+:global([data-theme='light']) .face[data-bare='true'][data-tint='true'] {
+  background: color-mix(in srgb, var(--tone) var(--card-tint), var(--bg-raised));
 }
 
 /* Flat: no paper of its own, the tint over what's under it and its edge only (a table's row name: its row lines show

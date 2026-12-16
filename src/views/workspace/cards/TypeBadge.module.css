@@ -1,17 +1,21 @@
-/* A card's type as a badge (D-409): a pill of its colour, the word in the page's ink; without the word a short pill. */
+/* A card's type as a badge (D-409): a pill of its colour, the word black; a card type's white in light (D-498); without the word a short pill. */
 .badge {
   display: inline-block;
   flex: none;
   padding: var(--space-half) var(--space-2);
   border-radius: var(--radius-chip);
   background: var(--badge);
-  color: var(--bg);
+  color: var(--on-accent);
   font-family: var(--font-mono);
   font-weight: var(--weight-bold);
   line-height: var(--lh-none);
   letter-spacing: var(--track-label);
   text-transform: uppercase; /* kit-ok: a card's type on its badge, at the size of the text it sits in (a Label is text-xs) */
   white-space: nowrap;
+}
+
+:global([data-theme='light']) .badge[data-card] {
+  color: var(--bg-raised);
 }
 
 .badge:not([data-word]) {

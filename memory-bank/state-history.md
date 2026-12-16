@@ -1897,3 +1897,6 @@ Checked: every CI command (tests 1404 + the spine's one failure, lessons, galler
 inventory, reach, lint, functions build, build, bundle, scenes, flows 42, situations 47, measure:loads). The finder's
 live examples fail on timing ("type: no field") since D-495, before D15 too. The D functions are live; the glance
 code's reshaping (D15 step 4, the same behaviour) not deployed.
+
+## Done (2026-12-16): D-498 card, piece and link colours
+Cards "Canlı (açıktan)" in both themes, pieces "Şeker kutusu" (`--kind-*`), links "Gökkuşağı", light card tint 15 %; picked on `.demo/card-colors/` (5471). Built in tokens.css, pieceTone.ts, cardTone.ts (`CARD_INK`), TypeBadge; checked on the situations stage in headless Chrome, both themes. Not committed; the user to see it in the real app.

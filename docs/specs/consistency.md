@@ -34,8 +34,9 @@ repo root, e.g. `npx serve .` → `/docs/specs/consistency-preview/`). Its "heps
   `--piece` `#121315`, `--piece-head` `#17181b`, `--piece-card` `#1d1e22`, `--piece-edge` `#2f3136`,
   `--piece-shadow` `0 18px 50px -12px rgba(0,0,0,.85), 0 0 0 1px rgba(0,0,0,.6)`, a 1 px top highlight
   `rgba(255,255,255,.05)`; the `+` marks `#3b3e44`. Light: `#fff`, `#f7f7f8`, `#fff`, `#d4d5d8`, a soft shadow, marks `#c9cbd0`.
-- A 2 px band in the piece kind's colour on the top edge (`--kind`): plane `--fg`, matrix `--link-solves`, table
-  `--link-part`, kanban `--link-draws`, documents and document `--link-depends`, timeline `--link-competes`.
+- A 2 px band in the piece kind's colour on the top edge (`--kind`), its own `--kind-*` set, "candy box" (D-498, no
+  longer the links'): plane pink, matrix mint, table lilac, deck peach, documents and document blue, timeline lime;
+  fuller in light, its tab's word black in both.
 - The page colour (`--bg`) stays only for the page; the name's notch in the edge takes `--piece`. In focus the page the
   ink spreads is `--piece`.
 

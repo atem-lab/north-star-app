@@ -17,6 +17,7 @@ export function TypeBadge({ type, kind, tone, word = true, className }: Props) {
     <span
       className={[styles.badge, className].filter(Boolean).join(' ')}
       style={{ ['--badge' as string]: tone ?? CARD_TONE[type!] }}
+      data-card={type || tone?.startsWith('var(--type-') ? '' : undefined}
       data-word={word || undefined}
       title={word ? undefined : name}
       aria-label={word ? undefined : name}

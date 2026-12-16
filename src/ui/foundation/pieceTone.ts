@@ -1,13 +1,13 @@
-// Each piece kind's colour (D-263; D-394): one map beside CARD_TONE, pointing at tokens. Every place that colours a
+// Each piece kind's colour (D-263; D-394; D-498: its own `--kind-*` set, no longer the links'): one map beside CARD_TONE, pointing at tokens. Every place that colours a
 // piece by its kind reads it here: its band and tab on the canvas, its marks, its shape in a workspace's picture.
 import type { PieceKind } from '../../data/model'
 
 export const PIECE_TONE: Record<PieceKind, string> = {
-  plane: 'var(--fg)',
-  matrix: 'var(--link-solves)',
-  table: 'var(--link-part)',
-  kanban: 'var(--link-draws)',
-  documents: 'var(--link-depends)',
-  document: 'var(--link-depends)',
-  timeline: 'var(--link-competes)',
+  plane: 'var(--kind-plane)',
+  matrix: 'var(--kind-matrix)',
+  table: 'var(--kind-table)',
+  kanban: 'var(--kind-deck)',
+  documents: 'var(--kind-docs)',
+  document: 'var(--kind-docs)',
+  timeline: 'var(--kind-timeline)',
 }

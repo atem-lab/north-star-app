@@ -164,8 +164,7 @@ up" may need to give way to "round down" in dense lists (kanban sheets, the tabl
   shadow), `--sheet-rim` (its lit edge), `--sheet-rail-w` (60 px: how far it draws back off the HUD's tools on the left, D-389).
 - **Controls' shape and lamp** (D-384, [controls.md](controls.md)): `--radius-full` 999 px (every pill and circle), `--radius-control` (a button's corner and what composes it, D-454; today the same),
   `--radius-well` (`--space-4`, a `<textarea>`); a worded control's side padding is `--space-3` (`--button-pad`); the lamp
-  `--lamp` 0.5em, `--lamp-gap` 0.55em, `--lamp-glow` 0.55em (in em: it grows with a console's text), `--tick-lamp` 8
-  (a tick row's).
+  `--lamp` 0.5em, `--lamp-gap` 0.55em, `--lamp-glow` 0.55em (in em: it grows with a console's text).
 - **Breakpoints** can't be variables: `@media` lines are left to themselves, and they are 760 and 640 px only.
 - **World geometry** (`--w-*`, one source: `src/model/world.ts`, which TS reads and which writes these CSS vars at load): `--w-grid` 25 (GRID), `--w-card-pad` 7, `--w-card-edge` 4,
   `--w-chip-gap` 5, `--w-row-part` 15 / `--w-row-feature` 21 / `--w-row-category` 13 (cardInside.ts), `--w-sticky-h` 125

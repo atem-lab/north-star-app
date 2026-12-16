@@ -61,40 +61,37 @@
   --pom-aril: #ff3d6e;
   --pom-pith: #ffe2bf;
 
-  /* Each card type's colour (D-045, D-326): src/ui/foundation/cardTone.ts reads these; the light theme has its own (D-368). */
-  --type-customer: var(--accent-green);
-  --type-problem: var(--accent-magenta);
-  --type-competitor: var(--accent-yellow);
-  --type-idea: var(--fg);
-  --type-feature: var(--accent-cyan);
-  --type-package: var(--accent-blue);
+  /* Each card type's colour (D-045, D-326, D-498): src/ui/foundation/cardTone.ts reads these. Light's are the base (D-368,
+     made livelier by D-498); dark's are the same hues bright, so a type is one colour in both (idea violet in both). */
+  --type-customer: #00eeae;
+  --type-problem: #ff5a72;
+  --type-competitor: #ff8e61;
+  --type-idea: #a486ff;
+  --type-feature: #6cdbff;
+  --type-package: #5f94ff;
+  /* Each piece kind's colour, its own set apart from the links (D-498, "candy box"): src/ui/foundation/pieceTone.ts. */
+  --kind-plane: #ff8fc7;
+  --kind-matrix: #6ef3c5;
+  --kind-table: #c29bff;
+  --kind-deck: #ffa07a;
+  --kind-docs: #8ecbff;
+  --kind-timeline: #d8f56b;
 
   /* What an assistant proposal does to an item in its preview (D-096): diff colours, kept apart from the type colours. */
   --diff-new: #a6ff3d;
   --diff-edited: #ff9f1c;
   --diff-moved: #3d7bff;
   --diff-deleted: #ff4545;
-  /* Links on the board by what they say (linkKinds.ts, D-146): one clearly different hue per kind, soft so
-     they stay apart from the type, people and diff colours. `clashes` = contradicts, `draws` = inspired by. */
-  --link-solves: #a78bfa;
-  --link-part: #6cb6ff;
-  --link-competes: #ff9a52;
-  --link-clashes: #ff5c86;
-  --link-draws: #e3c77a;
-  --link-depends: #9cc96a;
+  /* Links on the board by what they say (linkKinds.ts, D-146; "rainbow", D-498): one clearly different hue per kind.
+     `clashes` = contradicts, `draws` = inspired by. */
+  --link-solves: #7c6cff;
+  --link-part: #3fc1ff;
+  --link-competes: #ffa53d;
+  --link-clashes: #ff3d5a;
+  --link-draws: #ffe14d;
+  --link-depends: #4dff9f;
   --link-plain: #8a8a8a;
-  --link-for: #d6d6d6;
-
-  /* The assistant orb's pomegranate easter egg (AiOrb.tsx): skin, its shaded side, its shine, its warm patches, the crown,
-     and the open slice: seeds and the pale pith between them. */
-  --pom-skin: #e8263c;
-  --pom-shade: #6e1220;
-  --pom-shine: #ffc4cc;
-  --pom-blush: #ff7a45;
-  --pom-crown: #a8382a;
-  --pom-aril: #ff3d6e;
-  --pom-pith: #ffe2bf;
-
+  --link-for: #ff8ad8;
   /* Text on an accent fill; faint fg washes for hovers and stripes; the modal backdrop (D-069). */
   --on-accent: #000000;
   --wash-1: rgba(255, 255, 255, 0.025);
@@ -279,16 +276,12 @@
      it. Inside one on the canvas, `--bg`, `--bg-raised` and `--grid-mark` take these (CanvasView.module.css `.piece`); in
      its focus, beside it and unframed only `--bg-raised` and `--grid-mark` do, on the page's black (D-289). */
   --piece: #121315;
-  --piece-head: #17181b;
   --piece-card: #1d1e22;
   --piece-edge: #2f3136;
   --piece-mark: #3b3e44;
   --piece-hi: rgba(255, 255, 255, 0.05);
   --piece-shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(0, 0, 0, 0.6);
   --piece-band: 2px;
-  /* Its kind's tab: dark ink on the kind's colour; the light theme's white ink needs the colour a step darker. */
-  --piece-tab-ink: #000000;
-  --piece-tab-mix: 100%;
   /* What's held on a piece (cards, tasks, sheets): an edge only where the surface is as light as they are. */
   --piece-card-edge: transparent;
   /* A card's face: this much of its type's colour over the surface, a dark tone of its left edge (D-291). */
@@ -355,7 +348,6 @@
   /* The HUD's size (D-348): its tools' and squares' cell, the breadcrumb's text (its icons, the
      side nav's drawn `+` too: `--tool-icon`). Grows and shrinks with the interface size (D-417). */
   --hud-tool: var(--control);
-  --hud-text: var(--text-sm);
   /* Height the bottom-left corner takes (you + settings stacked, D-175) and a gap. Things there sit above it. */
   --corner-h: calc(3 * var(--hud-tool) + var(--line-w) + 4 * var(--space-2) + var(--space-3));
   /* Column headers of the table-like views (TableHead.module.css). */
@@ -369,7 +361,6 @@
      stays a circle (`--radius-full`). The names stay, so a part says what size of thing it is. */
   --radius-chip: 0px;
   --radius-control: 0px;
-  --control-round: 0; /* a button's corner, a share of its height */
   --radius-box: 0px;
   --radius-menu: 0px;
   --radius-window: 0px;
@@ -377,7 +368,6 @@
   --radius-sheet: calc(24px * var(--ui)); /* the main screen lifted as a sheet while a column is docked: it keeps its round corner (D-387) */
   --sheet-gap: var(--space-2); /* how far the main screen draws in from the window while a column is docked */
   --sheet-rail-w: calc(60px * var(--ui)); /* and from the left, off the HUD's tools: their strip and its margins (D-389) */
-  --tick-lamp: calc(8px * var(--ui)); /* a tick row's lamp */
   --spine-w: calc(232px * var(--ui)); /* the workspace's spine, wide: the paper column down the left edge (D-496) */
   --spine-narrow-w: calc(46px * var(--ui)); /* and folded, its glyphs alone, a HUD cell and a small step either side */
   --mark-size: calc(34px * var(--ui)); /* North Star's mark in the HUD (the kit's --name-size): across the wide spine's inside, the same on the workspaces page (D-496) */
@@ -462,16 +452,13 @@
   --sheet-rim: rgba(0, 0, 0, 0.12);
   --bg-raised: #ffffff;
   --piece: #ffffff;
-  --piece-head: #f7f7f8;
   --piece-card: #ffffff;
   --piece-edge: #d4d5d8;
   --piece-mark: #c9cbd0;
   --piece-hi: transparent;
   --piece-shadow: 0 14px 40px -14px rgba(0, 0, 0, 0.22);
   --piece-card-edge: #e6e6e8;
-  --piece-tab-ink: #ffffff;
-  --piece-tab-mix: var(--mix-near);
-  --card-tint: 16%;
+  --card-tint: 15%;
   --panel-tint: var(--card-tint);
   --panel-kind-mix: var(--mix-strong);
   --ink-shade: rgba(243, 243, 243, 0.92);
@@ -516,35 +503,31 @@
   --pom-aril: #e8174f;
   --pom-pith: #c99a5e;
 
-  /* The cards' own colours in this theme: hues that stay clean as a tint on white, where the accents went tan or grey. */
-  --type-customer: #00936a;
-  --type-problem: #e11d48;
-  --type-competitor: #e8590c;
-  --type-idea: #7c3aed;
-  --type-feature: #0891b2;
-  --type-package: #2563eb;
+  /* The cards' own colours in this theme: hues that stay clean as a tint on white, each at the most chroma it holds (D-498). */
+  --type-customer: #00976d;
+  --type-problem: #e80045;
+  --type-competitor: #ed5800;
+  --type-idea: #801eff;
+  --type-feature: #0095b7;
+  --type-package: #145dff;
+  /* The pieces' candy, fuller: dark's pastels vanish on white. Black words on every one. */
+  --kind-plane: #ff36ae;
+  --kind-matrix: #00c192;
+  --kind-table: #a75cff;
+  --kind-deck: #ff824e;
+  --kind-docs: #0099f0;
+  --kind-timeline: #8cc700;
 
   --diff-new: #4f9400;
   --diff-edited: #d25d00;
   --diff-moved: #1955ff;
   --diff-deleted: #df0000;
-  --link-solves: #5a2ee6;
-  --link-part: #0072e0;
-  --link-competes: #d44e00;
-  --link-clashes: #cc003b;
-  --link-draws: #a36c00;
-  --link-depends: #3b8c00;
-  --link-plain: #6e6e6e;
-  --link-for: #2e2e2e;
-
-  --pom-skin: #c0142b;
-  --pom-shade: #e3a0aa;
-  --pom-shine: #ff8a9a;
-  --pom-blush: #d4602a;
-  --pom-crown: #6e2216;
-  --pom-aril: #e8174f;
-  --pom-pith: #c99a5e;
-
+  --link-part: #0091c8;
+  --link-competes: #be7200;
+  --link-clashes: #f80048;
+  --link-draws: #dc9300;
+  --link-depends: #00a05b;
+  --link-for: #e500b4;
   --on-accent: #000000;
   --wash-1: rgba(0, 0, 0, 0.025);
   --wash-2: rgba(0, 0, 0, 0.045);
