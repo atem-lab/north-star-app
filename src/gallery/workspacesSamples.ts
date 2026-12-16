@@ -1,10 +1,12 @@
-// The workspaces page's made-up lists and glances (D-480), for the page's example and its parts': times from now, so
-// "2h ago" reads the same whenever the gallery opens.
+// The workspaces page's made-up workspaces and what moved in them (D-480), for the page's example and its parts': times
+// from now, so "2h ago" reads the same whenever the gallery opens. The page's example plants them as documents
+// (`worldOf`, D-494) and gets its glances as the app does, from the server's refresh (in memory); a part given a glance
+// as a value gets one made by the same `makeGlance` (`sampleGlance`).
 import type { AuthUser } from '../data/auth'
 import type { WithId } from '../data/hooks'
 import type { Invite, JoinRequest, Role, Workspace } from '../data/model'
-import type { DemoGlance } from '../data/glance'
-import type { MyTask } from '../model/glance'
+import { makeGlance, type Glance, type MyTask } from '../model/glance'
+import type { World } from '../memory/world'
 import { makeSummary, type SummaryDoc } from '../model/summary'
 import type { ChangeEntry } from '../model/changeLog'
 import { day } from './samples'
@@ -46,7 +48,11 @@ export const FEW = [
 ]
 export const MANY = [...FEW, ...['Clinic booking for small towns', 'Tutors on demand', 'Farm boxes', 'Repair cafés', 'Used textbooks', 'Coworking for parents'].map((name, i) => ws(`w-x${i}`, name, i % 3 ? 'editor' : 'owner', 2 + (i % 4), 40 - i))]
 
-export const GLANCE: Record<string, DemoGlance> = {
+// What a workspace shows on its tile: your visit, the picture, what moved and who moved it, the conversations, who is
+// in it now, your tasks, who asks to join.
+type Shown = { visited?: number; tasksSeen?: number; summary?: SummaryDoc | null; since?: ChangeEntry[]; here?: string[]; names?: Record<string, string>; tasks?: MyTask[]; asking?: number; threads?: NonNullable<Parameters<typeof makeGlance>[0]['threads']> }
+
+export const GLANCE: Record<string, Shown> = {
   'w-pazar': {
     visited: Date.now() - 2 * HOUR,
     asking: 2,
@@ -71,3 +77,48 @@ export const GLANCE: Record<string, DemoGlance> = {
 }
 export const INVITES: WithId<Invite>[] = [{ id: 'i1', workspaceId: 'w-x', email: 'you@example.com', name: 'Kitchen robots for cafés', memberCount: 4, invitedBy: 'u0', at: Date.now() - DAY }]
 export const REQUESTS: WithId<JoinRequest>[] = [{ id: 'r1', workspaceId: 'w-y', uid: 'demo', name: 'You', email: 'you@example.com', code: 'QRSTUVWX', createdAt: Date.now() - DAY }]
+
+// A glance as the server would make it from what a workspace shows, for a part given one as a value.
+export const sampleGlance = (wid: string, d: Shown = GLANCE[wid] ?? {}): Glance =>
+  makeGlance({
+    wid,
+    uid: 'demo',
+    now: Date.now(),
+    reads: { visited: d.visited, tasks: d.tasksSeen },
+    changes: [...(d.since ?? [])].sort((a, b) => b.at - a.at),
+    threads: d.threads ?? [],
+    names: d.names ?? {},
+    tasks: (d.tasks ?? []).map((t) => ({ ...t, assignee: 'demo', col: 'todo' })),
+    decks: [],
+    owner: true,
+    asking: d.asking ?? 0,
+    picture: d.summary ?? null,
+  })
+
+type Lists = { workspaces?: WithId<Workspace>[]; invites?: WithId<Invite>[]; requests?: WithId<JoinRequest>[] }
+const without = <T extends { id: string }>({ id: _id, ...rest }: T) => rest
+
+// Your workspaces, what each shows (GLANCE), the invites and requests, as the documents they are in Firebase.
+export function worldOf({ workspaces = [], invites = [], requests = [] }: Lists): World {
+  const docs: Record<string, object> = {}
+  const tree: Record<string, Record<string, object>> = {}
+  for (const w of workspaces) {
+    const root = `workspaces/${w.id}`
+    docs[root] = without(w)
+    const d = GLANCE[w.id]
+    if (!d) continue
+    docs[`${root}/threadReads/demo`] = { ...(d.visited && { visited: d.visited }), ...(d.tasksSeen && { tasks: d.tasksSeen }) }
+    if (d.summary) docs[`${root}/summary/main`] = d.summary
+    d.since?.forEach((c, i) => (docs[`${root}/changes/c${i}`] = { by: c.by, at: c.at, kinds: c.kinds, ids: c.ids.join(','), actor: c.actor }))
+    for (const [uid, name] of Object.entries(d.names ?? {})) docs[`${root}/members/${uid}`] = { name, joinedAt: w.createdAt }
+    for (const { id, ...t } of d.threads ?? []) docs[`${root}/threads/${id}`] = t
+    for (const { id, ...t } of d.tasks ?? []) docs[`${root}/tasks/${id}`] = { ...t, assignee: 'demo', col: 'todo' }
+    for (let i = 0; i < (d.asking ?? 0); i++) docs[`joinRequests/${w.id}_r${i}`] = { workspaceId: w.id, uid: `r${i}`, name: `Asking ${i + 1}`, email: `r${i}@example.com`, code: w.inviteCode, createdAt: Date.now() - HOUR }
+    // Who is in it now, by the names the tile knows them by.
+    const uidOf = Object.fromEntries(Object.entries(d.names ?? {}).map(([uid, name]) => [name, uid]))
+    for (const name of d.here ?? []) (tree.presence ??= {})[w.id] = { ...tree.presence?.[w.id], [uidOf[name] ?? name]: { name, ts: Date.now(), since: Date.now() - HOUR } }
+  }
+  for (const i of invites) docs[`invites/${i.id}`] = without(i)
+  for (const r of requests) docs[`joinRequests/${r.id}`] = without(r)
+  return { docs, tree }
+}

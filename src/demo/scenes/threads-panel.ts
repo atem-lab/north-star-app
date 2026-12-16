@@ -4,14 +4,11 @@
 // new on top under `NEW` (D-405), the resolved one behind a word at its foot; it opens the one that names you: the
 // conversation builds on the right (the stage is narrow, so the list gives way to it), and the hand rests on its head,
 // the card it's on, which takes you there.
-// The messages, what you've read and who you are are the demo's (data/threads.ts' `demoThreads`, read instead of
-// Firestore in the demo realm).
-import { demoThreads } from '../../data/threads'
+// The messages and what you've read are planted in Firebase in memory (D-494), you the made-up person signed in.
 import { cursor, onStage, run, wait, type Scene } from '../director'
 import { base } from '../fixtures/kit'
 import { calm, cornerOnly } from '../fixtures/o13'
-import { MESSAGES, THREADS } from '../fixtures/threads'
-import { DEMO_USER } from '../fixtures/pazar'
+import { THREADS, threadMessages } from '../fixtures/threads'
 
 const IN = '[data-learn="threads"]'
 // The row that names you, under `NEW`: on a feature (D-435: its kind is its title's).
@@ -32,10 +29,7 @@ const scene: Scene = {
   setup: [
     cornerOnly('threads-panel'),
     calm(),
-    run(() => {
-      demoThreads.me = DEMO_USER.uid
-      demoThreads.messages = MESSAGES
-    }, 'the threads’ messages'),
+    run(threadMessages, 'the threads’ messages'),
   ],
   steps: [
     { at: 300, do: cursor.to('[aria-label^="Talk"]', 1000) },

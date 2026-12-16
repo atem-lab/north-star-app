@@ -1,21 +1,15 @@
 // Panels in the gallery (D-324, G3): Pazar's made-up threads (demo/fixtures/threads.ts, the lessons' too) shown with
 // their messages, and small changes to Pazar a panel needs to show more.
-import { demoThreads } from '../data/threads'
 import type { Card } from '../data/cards'
-import { MESSAGES, THREADS } from '../demo/fixtures/threads'
-import { DEMO_USER } from '../demo/fixtures/pazar'
+import { THREADS, setMessages, setSeen, threadMessages } from '../demo/fixtures/threads'
 import { P, PAZAR } from './canvas'
 
 type Ws = typeof PAZAR
 
-// The threads on Pazar, their messages readable, you as the made-up person (new ones are new to you).
-export { THREADS }
+// The threads on Pazar, their messages readable in Firebase in memory (D-494), nothing read yet (new ones are new to
+// you, the made-up person signed in: demo/inMemory.ts).
+export { THREADS, setMessages, setSeen, threadMessages }
 export const withThreads = (ws: Ws): Ws => ({ ...ws, threads: THREADS })
-export function threadMessages() {
-  demoThreads.me = DEMO_USER.uid
-  demoThreads.messages = MESSAGES
-  demoThreads.seen = {}
-}
 
 // A package round three of 02 Product's features (D-239).
 export const PACKAGE: Card = { id: 'pk-launch', type: 'package', pieceId: P.product, title: 'Launch at Factory', x: 0, y: 0, memberIds: ['f-pickup', 'f-qr', 'f-counter'] }

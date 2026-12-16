@@ -11,12 +11,14 @@ import { memory, type Person } from './memory'
 
 export type World = {
   // Who the world's people are: a workspace's members are named from here.
-  people: readonly Person[]
+  people?: readonly Person[]
   workspaces?: readonly Omit<WorkspaceCtx, 'canvas'>[]
   // Who has seen every lesson, so none covers what the page is about; anyone else is new to the app.
   seenAll?: readonly string[]
   // Anything else, by its path: invites, requests to join, admins.
   docs?: Readonly<Record<string, object>>
+  // The Realtime Database's tree (who is here now: `presence/{wid}/{uid}`).
+  tree?: Readonly<Record<string, unknown>>
 }
 
 // A person's onboarding with every lesson seen, the welcome done, the newest release given: nothing the coach shows
@@ -38,7 +40,7 @@ const put = (path: string, data: object) => memory.docs.set(path, structuredClon
 const without = ({ id: _id, ...rest }: Record<string, unknown>) => rest
 
 export function plant(world: World) {
-  const named = new Map(world.people.map((p) => [p.uid, p.name]))
+  const named = new Map((world.people ?? []).map((p) => [p.uid, p.name]))
   for (const ws of world.workspaces ?? []) {
     const { wid, workspace } = ws
     put(`workspaces/${wid}`, without(workspace as unknown as Record<string, unknown>))
@@ -54,4 +56,28 @@ export function plant(world: World) {
   }
   for (const uid of world.seenAll ?? []) put(`users/${uid}/private/onboarding`, seenAll(memory.now()))
   for (const [path, data] of Object.entries(world.docs ?? {})) put(path, data)
+  Object.assign(memory.tree, structuredClone(world.tree ?? {}))
+}
+
+// The world alone, whatever was there before (a gallery example's state, a lesson's scene), told to every listener.
+export function plantAnew(world: World) {
+  memory.docs.clear()
+  for (const k of Object.keys(memory.tree)) delete memory.tree[k]
+  memory.files.clear()
+  plant(world)
+  memory.changed()
+}
+
+// Documents set (`null`: deleted) over what is there, mid-page (an example's next state, a scene's step); listeners
+// told only when one changed, so a page may say the same again (while drawing) at no cost.
+export function plantMore(docs: Readonly<Record<string, object | null>>) {
+  let moved = false
+  for (const [path, data] of Object.entries(docs)) {
+    const was = memory.docs.get(path)
+    if (data === null ? was === undefined : JSON.stringify(was) === JSON.stringify(data)) continue
+    if (data === null) memory.docs.delete(path)
+    else put(path, data)
+    moved = true
+  }
+  if (moved) memory.changed()
 }

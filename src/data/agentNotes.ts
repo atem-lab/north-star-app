@@ -7,7 +7,7 @@
 // undo step, as the person); the agent proposes changes through its preview (src/agent/changeset.ts).
 import { doc } from './backend/firestore'
 import { watchDoc } from './reads'
-import { firebase, isDemo } from './firebase'
+import { firebase } from './firebase'
 import { db } from './store'
 import { runUi } from '../ops/firestore'
 import { updateNotes } from '../ops/notes'
@@ -17,7 +17,7 @@ export { NOTES_ID } from '../model/notes'
 
 // The notes' text, live: `cb(text)` on every change (null while it isn't loaded or there are none). Returns the stop.
 export function watchNotes(wid: string, cb: (text: string | null) => void): () => void {
-  if (!firebase || isDemo) return () => {}
+  if (!firebase) return () => {}
   return watchDoc(
     doc(db(), 'workspaces', wid, 'documents', NOTES_ID, 'content', 'body'),
     (snap) => cb(snap.exists() ? String((snap.data() as { text?: unknown }).text ?? '') : null),

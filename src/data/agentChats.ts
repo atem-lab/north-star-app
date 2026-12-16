@@ -9,7 +9,7 @@
 import { collection, doc, limit, orderBy, query, where, type QueryConstraint } from './backend/firestore'
 import { newBatch, patchDoc } from './writes'
 import { fetchDoc, fetchDocs } from './reads'
-import { firebase, isDemo } from './firebase'
+import { firebase } from './firebase'
 import { db } from './store'
 import { chatTitle, FIRST_PAGE, pageChats, type ChatBody, type ChatCursor, type ChatSummary } from '../agent/chats'
 
@@ -21,7 +21,7 @@ const bodyRef = (wid: string, id: string) => doc(chatsOf(wid), id, 'content', 'b
 
 export const newChatId = (wid: string) => doc(chatsOf(wid)).id
 
-export const chatsAvailable = () => !!firebase && !isDemo
+export const chatsAvailable = () => !!firebase
 
 // The summary and body in one batch (the body's rule reads the summary as the batch leaves it).
 export async function saveChat(wid: string, id: string, summary: ChatSummary, body: ChatBody): Promise<void> {

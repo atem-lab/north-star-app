@@ -24,14 +24,9 @@ function me() {
   return { uid: user.uid, name: authorName({ name: user.displayName, email: user.email }).slice(0, AUTHOR_NAME_MAX) }
 }
 
-// The onboarding's demo realm (D-315: no Firebase at all): a scene's made-up messages, what "you" have read and who
-// "you" are, read instead of Firestore. Never filled while Firebase is there.
-export const demoThreads: { messages: Record<string, WithId<ThreadMessage>[]>; seen: Record<string, number>; me: string } = { messages: {}, seen: {}, me: '' }
-
 // A thread's messages, oldest first, while it's open.
 export function useMessages(wid: string, tid: string | null): Live<WithId<ThreadMessage>[]> {
-  const live = useQuery<ThreadMessage>(tid && firebase ? query(messagesOf(wid, tid), orderBy('createdAt'), limit(300)) : null, `${wid}/threads/${tid}`)
-  return firebase ? live : { data: (tid && demoThreads.messages[tid]) || [], isLoading: false, error: null }
+  return useQuery<ThreadMessage>(tid && firebase ? query(messagesOf(wid, tid), orderBy('createdAt'), limit(300)) : null, `${wid}/threads/${tid}`)
 }
 
 // What you've read (D-166).
@@ -70,8 +65,7 @@ export function useReads(wid: string, uid: string | null): Live<WithId<ThreadRea
   const path = firebase && uid ? `workspaces/${wid}/threadReads/${uid}` : null
   const subscribe = useCallback((on: () => void) => (path ? listenReads(path, on) : () => {}), [path])
   const get = useCallback(() => (path ? (sharedReads.get(path)?.live ?? READS_LOADING) : READS_NONE), [path])
-  const live = useSyncExternalStore(subscribe, get, get)
-  return firebase ? live : { data: { id: uid ?? '', seen: demoThreads.seen } as WithId<ThreadReads>, isLoading: false, error: null }
+  return useSyncExternalStore(subscribe, get, get)
 }
 
 export type NewThread = { on: ThreadTarget; targetId: string; planeId: string; at: [number, number] }

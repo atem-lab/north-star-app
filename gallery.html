@@ -12,9 +12,6 @@
       no build input (vite.config.ts, vite.demo.config.ts), so it is never built or deployed (npm run check:gallery).
     -->
     <script>
-      // As the demo realm (demo.html, D-315): set before any module loads, so src/data/firebase.ts never starts Firebase
-      // and src/data/auth.ts gives the made-up person.
-      window.__northStarDemo = true
       // localStorage and sessionStorage in memory, seeded with the app's theme and motion: nothing an example keeps
       // reaches the app's storage on this origin, and the gallery's theme and motion switches never change the app's.
       ;(function () {

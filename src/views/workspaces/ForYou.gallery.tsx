@@ -1,13 +1,12 @@
 import { example } from '../../gallery/example'
 import { none } from '../../gallery/samples'
-import { FEW, GLANCE, INVITES, ME, REQUESTS } from '../../gallery/workspacesSamples'
+import { FEW, GLANCE, INVITES, ME, REQUESTS, sampleGlance } from '../../gallery/workspacesSamples'
 import type { Glance } from '../../model/glance'
-import { demoGlance } from '../../data/glance'
 import { workspaceHues } from './glanceWords'
 import { AwayPanel, WaitingPanel } from './ForYou'
 
 // Your tasks looked at two hours ago, one asking to join Pazar.
-const glances: Record<string, Glance> = Object.fromEntries(FEW.map((w) => [w.id, demoGlance(w.id, { ...GLANCE[w.id], tasksSeen: Date.now() - 2 * 3_600_000, asking: w.id === 'w-pazar' ? 1 : 0 })])) // tokens-ok: two hours in ms
+const glances: Record<string, Glance> = Object.fromEntries(FEW.map((w) => [w.id, sampleGlance(w.id, { ...GLANCE[w.id], tasksSeen: Date.now() - 2 * 3_600_000, asking: w.id === 'w-pazar' ? 1 : 0 })])) // tokens-ok: two hours in ms
 const hues = workspaceHues(FEW, INVITES.map((i) => i.workspaceId))
 const W = 420
 

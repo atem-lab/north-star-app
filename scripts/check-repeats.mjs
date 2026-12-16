@@ -83,7 +83,7 @@ function unused() {
       // What starts something: the three pages, tests, the evals, the scripts, the build's configs (the demo's reads
       // src/demo/demoCss.ts); a gallery example is found by a glob. Firebase in memory gives the SDK's names, read as
       // whole modules; `adapterOf` is read by the dev server's switch (vite.config.ts), which knip doesn't see.
-      entry: ['index.html', 'demo.html', 'gallery.html', 'src/main.tsx', 'src/demo/main.tsx', 'src/demo/firebaseStub.ts', 'src/situations/stage.ts', 'src/situations/firebase/*.ts', 'src/memory/*.ts', 'src/data/backend/choose.ts', 'src/**/*.situation.ts', 'src/gallery/main.tsx', 'src/**/*.gallery.tsx', 'src/**/*.test.ts', 'tests/**/*.{ts,mjs}', 'evals/**/*.{ts,mjs}', 'scripts/*.mjs', 'vite.config.ts', 'vite.demo.config.ts', 'vite.situations.config.ts', 'vitest.config.ts'],
+      entry: ['index.html', 'demo.html', 'gallery.html', 'src/main.tsx', 'src/demo/main.tsx', 'src/situations/stage.ts', 'src/situations/firebase/*.ts', 'src/memory/*.ts', 'src/data/backend/choose.ts', 'src/**/*.situation.ts', 'src/gallery/main.tsx', 'src/**/*.gallery.tsx', 'src/**/*.test.ts', 'tests/**/*.{ts,mjs}', 'evals/**/*.{ts,mjs}', 'scripts/*.mjs', 'vite.config.ts', 'vite.demo.config.ts', 'vite.situations.config.ts', 'vitest.config.ts'],
       project: ['src/**/*.{ts,tsx}'],
       ignoreDependencies: ['.*'],
     }),

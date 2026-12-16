@@ -6,7 +6,7 @@ import {
   type User,
 } from './backend/auth'
 import { create } from 'zustand'
-import { firebase, isDemo, useEmulators } from './firebase'
+import { firebase, useEmulators } from './firebase'
 import { noted } from '../state/loads'
 import { presenceCode, signInCode } from './data.parts'
 import { SESSION_KEY, keepSession, readSession } from '../state/local'
@@ -82,9 +82,6 @@ export async function finishLinkSignIn(email?: string) {
   }
 }
 
-// The onboarding's demo realm (demo.html, D-315): a made-up person, the made-up workspace's owner, never a Firebase user.
-const DEMO: Auth = { isLoading: false, user: { id: 'demo', email: null, name: 'You', photoURL: null }, error: null }
-
 // Who is signed in (the refactor's C1): one store, one listener for every page and component that asks. Nothing starts
 // when imported: boot starts it after Firebase (src/app/boot.ts), and until Firebase says, it is loading.
 export const useAuthStore = create<Auth>(() => ({ isLoading: true, user: null, error: null }))
@@ -118,7 +115,7 @@ const NOBODY: Auth = { isLoading: false, user: null, error: null }
 
 export function useAuth(): Auth {
   const state = useAuthStore()
-  return isDemo ? DEMO : firebase ? state : NOBODY
+  return firebase ? state : NOBODY
 }
 
 type Away = { next?: string }

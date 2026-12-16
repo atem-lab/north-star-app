@@ -1,6 +1,6 @@
 // The onboarding's demo realm (D-315, docs/specs/onboarding.md §6.1–6.2): its own page (demo.html), shown in a sealed
-// frame, so the real components run on their own copy of every store and nothing leaks into the app. No Firebase at
-// all (demo.html sets the flag src/data/firebase.ts reads); theme and motion copied from the app's storage (demo.html);
+// frame, so the real components run on their own copy of every store and nothing leaks into the app. Firebase in memory
+// (D-494, inMemory.ts); theme and motion copied from the app's storage (demo.html);
 // every write refused; the first scene from the hash (`#scene=canvas-fit`), the next ones swapped in place. Loaded by
 // main.tsx once the demo's clock and storage are in place.
 import { StrictMode } from 'react'

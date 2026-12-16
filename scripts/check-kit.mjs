@@ -100,7 +100,7 @@ RULES.code = [
   ['silentFail', /\.catch\(\(\) => \{\}\)/g, undefined, /^src\/data\//],
   // D15 (docs/specs/demo-seam.md): Firebase is reached only through the backend's ports (data/backend/), so a page can
   // answer them with Firebase in memory instead; one path for every page, no made-up one beside it.
-  ['rawBackend', /(?:from\s+|import\()'firebase\/[a-z]+'/g, /^src\/data\/backend\/|^src\/memory\/|^src\/demo\/firebaseStub\.ts$/],
+  ['rawBackend', /(?:from\s+|import\()'firebase\/[a-z]+'/g, /^src\/data\/backend\/|^src\/memory\//],
   // A request made with fetch: counted where it is made, through state/net.ts' `request(what)`.
   ['rawFetch', /(?<![\w.$])fetch\(/g, /^src\/state\/net\.ts$/],
 ]

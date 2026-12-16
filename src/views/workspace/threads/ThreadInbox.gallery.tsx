@@ -1,20 +1,20 @@
 import { example } from '../../../gallery/example'
 import { onCanvas, P, PAZAR } from '../../../gallery/canvas'
 import { screen } from '../../../gallery/screens'
-import { threadMessages, THREADS, withThreads } from '../../../gallery/panels'
+import { setMessages, setSeen, threadMessages, THREADS, withThreads } from '../../../gallery/panels'
 import { openPlace, usePlace } from '../places/placeStore'
 import { openThread, startComment, toggleInbox } from './Threads'
 import { newChannel } from './ThreadInbox'
-import { demoThreads } from '../../../data/threads'
 import { DEMO_DAY } from '../../../demo/clock'
 import { MIN } from '../../../demo/time'
 import { thread } from '../../../demo/fixtures/o13'
+import { MESSAGES } from '../../../demo/fixtures/threads'
 import { DEMO_USER, PEOPLE } from '../../../demo/fixtures/pazar'
 
 // The list open, then a word at its foot pressed as a person would (`resolved · 1`, D-405).
 const list = (press?: string, seen?: Record<string, number>) => async () => {
   threadMessages()
-  if (seen) demoThreads.seen = seen
+  if (seen) setSeen(seen)
   toggleInbox(true)
   if (!press) return
   await new Promise((r) => setTimeout(r, 400))
@@ -30,7 +30,7 @@ const page = (id?: string, more?: () => void | Promise<void>) => async () => {
   await more?.()
 }
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
-const everythingRead = () => void (demoThreads.seen = Object.fromEntries(THREADS.map((t) => [t.id, DEMO_DAY])))
+const everythingRead = () => setSeen(Object.fromEntries(THREADS.map((t) => [t.id, DEMO_DAY])))
 // Find pressed on the page's row and a word typed, as a person would.
 const find = (word: string) => async () => {
   await wait(1200)
@@ -64,8 +64,8 @@ const LONG = [...SAID, ...SAID].flatMap((text, i) => {
   return [{ id: `l${i}`, uid: who.uid, name: who.name, text, createdAt: at }, ...(i % 3 === 0 ? [{ id: `l${i}b`, uid: who.uid, name: who.name, text: 'More on that in a moment.', createdAt: at + MIN }] : [])]
 })
 const long = () => {
-  demoThreads.messages = { ...demoThreads.messages, 't-pickup': LONG }
-  demoThreads.seen = { 't-pickup': DEMO_DAY - 12 * 60 * MIN }
+  setMessages('t-pickup', LONG)
+  setSeen({ 't-pickup': DEMO_DAY - 12 * 60 * MIN })
 }
 
 // Many conversations, some with names longer than a row.
@@ -83,17 +83,14 @@ const withMany = (ws: typeof PAZAR): typeof PAZAR => ({
     ),
   ],
 })
-const someRead = () => void (demoThreads.seen = Object.fromEntries(NAMES.map((_, i) => [`t-many-${i}`, DEMO_DAY]).concat([0, 1, 2, 3].map((i) => [`ch-many-${i}`, DEMO_DAY]))))
+const someRead = () => setSeen(Object.fromEntries(NAMES.map((_, i) => [`t-many-${i}`, DEMO_DAY]).concat([0, 1, 2, 3].map((i) => [`ch-many-${i}`, DEMO_DAY]))))
 const resolvedOne = () =>
-  void (demoThreads.messages = {
-    ...demoThreads.messages,
-    't-qr': [
-      { id: 'q1', uid: PEOPLE.jonas.uid, name: PEOPLE.jonas.name, text: 'Does Factory let us put a locked shelf in the lobby?', createdAt: DEMO_DAY - 50 * 60 * MIN },
-      { id: 'q2', uid: PEOPLE.ayla.uid, name: PEOPLE.ayla.name, text: 'Factory said yes to the shelf. Closing this.', createdAt: DEMO_DAY - 26 * 60 * MIN },
-    ],
-  })
+  setMessages('t-qr', [
+    { id: 'q1', uid: PEOPLE.jonas.uid, name: PEOPLE.jonas.name, text: 'Does Factory let us put a locked shelf in the lobby?', createdAt: DEMO_DAY - 50 * 60 * MIN },
+    { id: 'q2', uid: PEOPLE.ayla.uid, name: PEOPLE.ayla.name, text: 'Factory said yes to the shelf. Closing this.', createdAt: DEMO_DAY - 26 * 60 * MIN },
+  ])
 
-const oneLine = () => void (demoThreads.messages = { ...demoThreads.messages, 't-pickup': demoThreads.messages['t-pickup'].slice(0, 1) })
+const oneLine = () => setMessages('t-pickup', MESSAGES['t-pickup'].slice(0, 1))
 
 const two = [P.lunch, P.product]
 

@@ -2,14 +2,15 @@
 // sealed frame, built on its own after the app (`npm run build`), into the same dist/ (never emptied here). A build of its
 // own so the modules it shares with the app never split the app's chunks. Its files are named `demo-…`, and React (its
 // own copy: a build of its own can't reuse the app's chunk) `react-…` with its own hash, so nothing meets the app's
-// files. It ships no Firebase: the demo never starts it, so `firebase/*` is a stub here (src/demo/firebaseStub.ts); the
-// real package's types still check it (tsc). The dev server (vite.config.ts) serves demo.html as it is, with the real SDK.
+// files. It ships no Firebase: the backend's ports are answered by Firebase in memory (src/memory/, D-494), each
+// `firebase/<package>` its file there; the real package's types still check it (tsc). The dev server (vite.config.ts)
+// serves demo.html as it is, the page choosing memory itself (src/demo/inMemory.ts).
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type UserConfig } from 'vite'
 import app from './vite.config'
 import { demoStates } from './src/demo/demoCss'
 
-const stub = fileURLToPath(new URL('./src/demo/firebaseStub.ts', import.meta.url))
+const memory = fileURLToPath(new URL('./src/memory/', import.meta.url))
 
 const base = app as UserConfig
 const LIBS = ['react', 'rolldown-runtime']
@@ -20,7 +21,7 @@ export default defineConfig({
   ...base,
   // `:hover` and `:focus-visible` as the director's made-up input needs them, in the demo's CSS only (src/demo/demoCss.ts).
   css: { ...base.css, postcss: { plugins: [demoStates()] } },
-  resolve: { ...base.resolve, alias: [{ find: /^firebase\/(app|auth|database|firestore|functions|storage)$/, replacement: stub }] },
+  resolve: { ...base.resolve, alias: [{ find: /^firebase\/(app|auth|database|firestore|functions|storage)$/, replacement: `${memory}$1.ts` }] },
   build: {
     ...base.build,
     emptyOutDir: false,

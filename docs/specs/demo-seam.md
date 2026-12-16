@@ -1,6 +1,6 @@
 # One data path everywhere: a backend port with two adapters (REFACTOR-PLAN D15)
 
-_Status: accepted 2026-12-15 (D-494), every choice in §5 taken; steps 1 to 3 built. The user: no repeated code or
+_Status: accepted 2026-12-15 (D-494), every choice in §5 taken; steps 1 to 4 built. The user: no repeated code or
 duplication, adapters if they make sense._
 
 ## 1. What is written twice today
@@ -94,6 +94,13 @@ check:kit refuses from then on: `firebase/*` imported outside the firebase adapt
    the demo still calls the cast's `you` "You", `DEMO_USER`, until step 4 decides)._
 4. **The gallery and the demo on memory**: their entries set it; lists, glances (by the server's steps, port 2),
    threads and who you are planted, not faked; the made-up paths deleted; every gallery state shot before and after.
+   _Built 2026-12-16: port 2 is model/glanceRefresh.ts (the server's source in functions/src/glance.ts, memory's in
+   src/memory/functions.ts); both pages' entries import src/demo/inMemory.ts (chooses memory, the cast's `you` signed
+   in as "You") then memoryStarted.ts (starts Firebase and sign-in, before data/store.ts loads); a gallery state says
+   its `world` and Mount plants it alone (`plantAnew`); mid-example changes are `plantMore` (told only when something
+   changed); Pazar's conversations through demo/fixtures/threads.ts (`threadMessages`, `setMessages`, `setSeen`); the
+   demo's build aliases `firebase/*` to src/memory/; the stub deleted. Lists now come in document-id order, as
+   Firestore gives them._
 5. **Workspaces opened the real way** in Stage and Mount, `set(change)` as writes; check:scenes and check:gallery:live
    frame by frame against before.
 6. **Flows on memory**, `flowSeed` and its emulators gone; the stub deleted; production's demo measured; check:kit's

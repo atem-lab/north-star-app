@@ -8,7 +8,7 @@ import { memory } from './memory'
 type Db = { type: 'database' }
 export type Ref = { key: string | null; path: string; parent: Ref | null; root: Ref; ref: Ref; toString: () => string }
 const DB: Db = { type: 'database' }
-const ORIGIN = 'https://memory.local'
+export const ORIGIN = 'https://memory.local'
 
 export const getDatabase = () => DB
 export const connectDatabaseEmulator = () => {}

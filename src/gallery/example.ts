@@ -4,6 +4,7 @@
 import type { ReactNode } from 'react'
 import type { Store } from '../data/wsStore'
 import type { WorkspaceCtx } from '../data/wsStore'
+import type { World } from '../memory/world'
 
 // The gallery's map (D-326, docs/foundation-audit-2026-10-31.md): what a component is, never where its file lives. A
 // category, in the building's order (foundations at the bottom, whole screens at the top), and a group inside it.
@@ -36,6 +37,9 @@ export type StateSpec = {
   hover?: string
   // The made-up workspace with its id and doc (default: tiny, src/demo/fixtures/tiny.ts; Pazar's in canvas.tsx).
   fixture?: Omit<WorkspaceCtx, 'canvas'>
+  // What else is there, in Firebase in memory (D-494, src/memory/world.ts): your workspaces, invites, conversations,
+  // who is here. Planted afresh as the state mounts; nothing by default.
+  world?: () => World
   // The router's address (`?focus=<id>`), default the made-up workspace's canvas.
   route?: string
   // The example's box: `[w, h]` css px, or `full` (the middle's whole size; for what places itself on the screen: the

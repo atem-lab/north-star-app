@@ -1,6 +1,6 @@
-// One state of one example, mounted fresh (D-324, gallery.md §2–§4): every outside-React store reset (realm.ts), a store
-// of its own over the made-up workspace, a router, an error boundary of its own (an example that throws says so; the
-// page goes on), then the state's `setup` and its held hover.
+// One state of one example, mounted fresh (D-324, gallery.md §2–§4): every outside-React store reset (realm.ts), its
+// world planted alone in Firebase in memory (D-494), a store of its own over the made-up workspace, a router, an error
+// boundary of its own (an example that throws says so; the page goes on), then the state's `setup` and its held hover.
 import { Component, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { makeStore, registerStore, type Store } from '../data/wsStore'
@@ -8,6 +8,7 @@ import { WorkspaceContext } from '../views/workspace/canvas/context'
 import { MAIN } from '../data/canvases'
 import { tiny, workspace, WID } from '../demo/fixtures/tiny'
 import { fresh } from '../demo/realm'
+import { plantAnew } from '../memory/world'
 import { specOf, type GalleryCtx, type State } from './example'
 import styles from './Gallery.module.css'
 
@@ -51,7 +52,10 @@ export function Mount(props: { state: State; onError: (message: string | null) =
   const [ready, setReady] = useState(false)
   useLayoutEffect(() => {
     fresh()
+    // What the state says is there, alone in Firebase in memory (D-494).
+    plantAnew(specOf(props.state).world?.() ?? {})
     setReady(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   return ready ? <Example {...props} /> : null
 }

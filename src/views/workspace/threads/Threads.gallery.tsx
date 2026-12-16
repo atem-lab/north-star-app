@@ -1,9 +1,10 @@
 import { example } from '../../../gallery/example'
 import { onCanvas, P } from '../../../gallery/canvas'
-import { threadMessages, withThreads } from '../../../gallery/panels'
+import { setMessages, setSeen, threadMessages, withThreads } from '../../../gallery/panels'
 import { openThread, startComment, toggleInbox } from './Threads'
-import { demoThreads } from '../../../data/threads'
 import { DEMO_DAY } from '../../../demo/clock'
+import { DEMO_USER } from '../../../demo/fixtures/cast'
+import { MESSAGES } from '../../../demo/fixtures/threads'
 
 export default example({
   name: 'Threads',
@@ -17,14 +18,14 @@ export default example({
     'yours and theirs': onCanvas({ only: [P.lunch, P.product], change: withThreads, then: () => (threadMessages(), toggleInbox(true), openThread('t-pickup')), note: 'yours like everyone’s; its tools while pointed at' }),
     'new since you looked': onCanvas({
       only: [P.lunch, P.product], change: withThreads,
-      then: () => (threadMessages(), (demoThreads.seen = { 't-pickup': DEMO_DAY - 100 * 60 * 1000 }), toggleInbox(true), openThread('t-pickup')),
+      then: () => (threadMessages(), setSeen({ 't-pickup': DEMO_DAY - 100 * 60 * 1000 }), toggleInbox(true), openThread('t-pickup')),
       note: 'a magenta `NEW` line over the first message you hadn’t read (D-405)',
     }),
     'a card named': onCanvas({
       only: [P.lunch, P.product], change: withThreads,
       then: () => {
         threadMessages()
-        demoThreads.messages = { ...demoThreads.messages, 't-pickup': [...demoThreads.messages['t-pickup'], { id: 'm-card', uid: demoThreads.me, name: 'You', text: 'Then [[f-qr|Pickup shelf opened with a QR code]] goes first, and [[f-gone|Old pickup point]] waits.', createdAt: Date.now() }] }
+        setMessages('t-pickup', [...MESSAGES['t-pickup'], { id: 'm-card', uid: DEMO_USER.uid, name: 'You', text: 'Then [[f-qr|Pickup shelf opened with a QR code]] goes first, and [[f-gone|Old pickup point]] waits.', createdAt: Date.now() }])
         toggleInbox(true)
         openThread('t-pickup')
       },

@@ -8,10 +8,6 @@
     <link rel="icon" href="data:," />
     <title>North Star · demo</title>
     <script>
-      // The onboarding's demo realm (D-315): set before any module loads, so src/data/firebase.ts never starts Firebase.
-      window.__northStarDemo = true
-    </script>
-    <script>
       // The demo's own storage (D-315): localStorage and sessionStorage in memory, so nothing a real component keeps (the
       // split, the guides, a deck's lanes…) reaches the app's storage on this origin. Seeded with copies of the app's
       // theme and motion choices, which the demo follows. Here, as a plain script, so it's in place before any module.

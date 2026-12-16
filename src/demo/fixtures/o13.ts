@@ -10,7 +10,7 @@ import { themeAccent } from '../../state/theme'
 import { useCanvasView } from '../../views/workspace/canvas/viewStore'
 import { usePresence, type Peer } from '../../data/presence'
 import { useThreadView } from '../../views/workspace/threads/Threads'
-import { demoThreads } from '../../data/threads'
+import { plantAnew } from '../../memory/world'
 import { useFind } from '../../views/workspace/find/find'
 import type { WithId } from '../../data/hooks'
 import type { Thread } from '../../data/model'
@@ -58,9 +58,8 @@ export const calm = (): Action =>
       show: true,
     })
     useFind.setState({ open: false })
-    demoThreads.messages = {}
-    demoThreads.seen = {}
-    demoThreads.me = ''
+    // Nothing in Firebase in memory: no conversation's messages, nothing read.
+    plantAnew({})
     useCanvasView.setState({ selected: null, cardSelected: null, cardMulti: [], labelSelected: null })
     drawn.forEach((d) => d.el.remove())
     drawn.clear()

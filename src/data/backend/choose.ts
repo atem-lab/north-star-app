@@ -14,6 +14,9 @@ export function chooseBackend(b: Backend) {
   chosen = b
 }
 
+// Whether the page chose an adapter: then Firebase starts whatever the build's config says (data/firebase.ts).
+export const backendChosen = () => chosen !== null
+
 export function adapterOf(p: BackendPackage): object | undefined {
   read.add(p)
   return chosen?.[p]

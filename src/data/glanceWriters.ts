@@ -6,7 +6,7 @@ import { putDoc } from './writes'
 import { markReads } from './threads'
 import { fetchDoc } from './reads'
 import { useEffect, useRef } from 'react'
-import { firebase, isDemo } from './firebase'
+import { firebase } from './firebase'
 import { db } from './store'
 import type { WorkspaceData } from './workspaceData'
 import { piecesOn } from './canvases'
@@ -17,7 +17,7 @@ import { makeSummary, type SummaryDoc } from '../model/summary'
 // You're in it now: written on open and on leaving (a hidden tab, closing it, going elsewhere), in your read marks.
 function markVisited(wid: string) {
   const user = firebase?.auth.currentUser
-  if (!user || isDemo) return
+  if (!user) return
   markReads(wid, user.uid, { visited: Date.now() }).catch(noted('marking when you were last here'))
 }
 export function useMarkVisits(wid: string) {
@@ -50,7 +50,7 @@ export function useSummaryWriter(wid: string, data: WorkspaceData, loading: bool
   latest.current = data
   useEffect(() => {
     const user = firebase?.auth.currentUser
-    if (!editor || loading || !user || isDemo) return
+    if (!editor || loading || !user) return
     let written = ''
     let writtenAt = 0
     const keyOf = (s: ReturnType<typeof summaryOf>) => `${s.pieces}|${s.cards}`

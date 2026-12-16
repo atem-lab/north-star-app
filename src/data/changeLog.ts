@@ -16,7 +16,7 @@ import { collection, limit, orderBy, query } from './backend/firestore'
 import { noted } from '../state/loads'
 import { addOne } from './writes'
 import { watchQuery } from './reads'
-import { firebase, isDemo } from './firebase'
+import { firebase } from './firebase'
 import { db } from './store'
 import { onTracked, useHistory, type TrackedMeta } from './history'
 import { getRealWs } from './wsStore'
@@ -57,7 +57,7 @@ function send(p: NonNullable<typeof pending>) {
 }
 
 function told(_label: string, meta?: TrackedMeta) {
-  if (!on || !firebase || isDemo) return
+  if (!on || !firebase) return
   const h = useHistory.getState()
   const step = h.past[h.past.length - 1]
   const wid = h.wid
@@ -92,7 +92,7 @@ export function startChangeLog() {
 
 // The newest entries, live (newest first); `cb([])` when it can't be read.
 export function watchChanges(wid: string, cb: (list: ChangeEntry[]) => void, max = CHANGES_READ): () => void {
-  if (!firebase || isDemo) return () => {}
+  if (!firebase) return () => {}
   return watchQuery(
     query(collection(db(), 'workspaces', wid, 'changes'), orderBy('at', 'desc'), limit(max)),
     `${wid}/changes/newest`,
@@ -103,7 +103,7 @@ export function watchChanges(wid: string, cb: (list: ChangeEntry[]) => void, max
 
 // The people's names (members/{uid}) for whats_new, live; the first 200 by name.
 export function watchMembers(wid: string, cb: (list: { uid: string; name: string; email?: string }[]) => void): () => void {
-  if (!firebase || isDemo) return () => {}
+  if (!firebase) return () => {}
   return watchQuery(
     query(collection(db(), 'workspaces', wid, 'members'), orderBy('name'), limit(MEMBERS_READ)),
     `${wid}/members/by name`,

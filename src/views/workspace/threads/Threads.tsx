@@ -20,7 +20,6 @@ import {
   startThread,
   useMessages,
   useReads,
-  demoThreads,
   type NewThread,
 } from '../../../data/threads'
 import { isNew } from '../../../model/talk'
@@ -59,7 +58,7 @@ import { closeThread, openThread, startComment, toggleInbox, toggleThreadPins, u
 export { closeThread, openThread, startComment, toggleInbox, toggleThreadPins, useThreadView }
 
 // Without Firebase (the onboarding's demo realm) the scene's made-up you, else nobody.
-export const myUid = () => (firebase ? (firebase.auth.currentUser?.uid ?? '') : demoThreads.me)
+export const myUid = () => firebase?.auth.currentUser?.uid ?? ''
 
 // What a thread is on, apart (D-398): its kind (`feature`, `plane`, `task`), its name, its colour (a card's or a
 // piece's; none: quiet), and whether it's gone.

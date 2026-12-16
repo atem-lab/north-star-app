@@ -1,12 +1,14 @@
 // Pazar's made-up threads and their messages (D-406: the lessons' `threads-panel` scene and the gallery's panels each
-// had a copy, and they'd drifted: counts, messages). The demo realm reads them from `demoThreads` (src/data/threads.ts)
-// instead of Firestore; whoever shows them sets `demoThreads.messages` and who `me` is.
+// had a copy, and they'd drifted: counts, messages). Their messages and what you have read are planted in Firebase in
+// memory (D-494) by whoever shows them, and read as the app reads them.
 import type { WithId } from '../../data/hooks'
 import type { ThreadMessage } from '../../data/model'
 import { DEMO_DAY } from '../clock'
 import { MIN } from '../time'
 import { thread } from './o13'
-import { DEMO_USER, P, PEOPLE } from './pazar'
+import { DEMO_USER, P, PEOPLE, WID } from './pazar'
+import { memory } from '../../memory'
+import { plantMore } from '../../memory/world'
 
 export const THREADS = [
   thread('t-pickup', {
@@ -68,3 +70,18 @@ export const MESSAGES: Record<string, WithId<ThreadMessage>[]> = {
   ],
 }
 
+
+type Message = WithId<ThreadMessage>
+const messagesAt = (tid: string) => `workspaces/${WID}/threads/${tid}/messages`
+// One conversation's messages, these and no others.
+export function setMessages(tid: string, list: readonly Message[]) {
+  const gone = [...memory.docs.keys()].filter((p) => p.startsWith(`${messagesAt(tid)}/`)).map((p) => [p, null] as const)
+  plantMore({ ...Object.fromEntries(gone), ...Object.fromEntries(list.map(({ id, ...m }) => [`${messagesAt(tid)}/${id}`, m])) })
+}
+// What you have read: each conversation's mark.
+export const setSeen = (seen: Record<string, number>) => plantMore({ [`workspaces/${WID}/threadReads/${DEMO_USER.uid}`]: { seen } })
+// Every conversation's messages, nothing read yet.
+export function threadMessages() {
+  for (const [tid, list] of Object.entries(MESSAGES)) setMessages(tid, list)
+  setSeen({})
+}

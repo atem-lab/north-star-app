@@ -4,52 +4,29 @@
 // the tiles on screen. The writers that keep your visit and the picture up to date from inside a workspace are
 // glanceWriters.ts' (they come with its code, D-451).
 //
-// The gallery (no Firebase) reads `setDemoGlance`'s made-up values instead; the app never sets them.
 import { collection, query } from './backend/firestore'
 import { watchValue } from './reads'
 import { ref } from './backend/database'
 import { useEffect, useMemo, useState } from 'react'
-import { callFunction, isDemo } from './firebase'
+import { callFunction } from './firebase'
 import { noted } from '../state/loads'
 import { db, realtime } from './store'
 import { useQuery, type Live } from './hooks'
 import type { Presence } from './model'
 import { assignColors, presenceColor } from './presence'
-import type { ChangeEntry } from '../model/changeLog'
-import type { SummaryDoc } from '../model/summary'
-import { makeGlance, type Glance, type MyTask } from '../model/glance'
-
-// ── The gallery's made-up values: made into glances with the server's own code ──────────────────────────────────
-export type DemoGlance = { visited?: number; tasksSeen?: number; summary?: SummaryDoc | null; since?: ChangeEntry[]; here?: string[]; names?: Record<string, string>; tasks?: MyTask[]; asking?: number; threads?: NonNullable<Parameters<typeof makeGlance>[0]['threads']> }
-let demo: Record<string, DemoGlance> = {}
-export const setDemoGlance = (by: Record<string, DemoGlance>) => void (demo = by)
-export const demoGlance = (wid: string, d: DemoGlance | undefined = demo[wid]): Glance =>
-  makeGlance({
-    wid,
-    uid: 'demo',
-    now: Date.now(),
-    reads: { visited: d?.visited, tasks: d?.tasksSeen },
-    changes: [...(d?.since ?? [])].sort((a, b) => b.at - a.at),
-    threads: d?.threads ?? [],
-    names: d?.names ?? {},
-    tasks: (d?.tasks ?? []).map((t) => ({ ...t, assignee: 'demo', col: 'todo' })),
-    decks: [],
-    owner: true,
-    asking: d?.asking ?? 0,
-    picture: d?.summary ?? null,
-  })
+import type { Glance } from '../model/glance'
 
 // ── Your glances: one listener for every workspace ───────────────────────────────────────────────────────────────
 // By workspace. One missing (the first opening after the server began making them, a workspace just joined) is
 // asked for once (`useGlanceAsk` in the page) and shows soft until it comes.
 export function useGlances(uid: string, wids: readonly string[]): Live<Record<string, Glance>> {
-  const got = useQuery<Glance>(isDemo ? null : query(collection(db(), 'users', uid, 'glance')), `users/${uid}/glance`)
+  const got = useQuery<Glance>(query(collection(db(), 'users', uid, 'glance')), `users/${uid}/glance`)
   const key = wids.join(' ')
-  return useMemo(() => {
-    if (isDemo) return { data: Object.fromEntries(wids.map((w) => [w, demoGlance(w)])), isLoading: false, error: null }
-    return { ...got, data: Object.fromEntries(got.data.map(({ id, ...g }) => [id, { ...g, wid: id }])) }
+  return useMemo(
+    () => ({ ...got, data: Object.fromEntries(got.data.map(({ id, ...g }) => [id, { ...g, wid: id }])) }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [got, key])
+    [got, key],
+  )
 }
 
 // ── Here now ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -62,7 +39,6 @@ export function useHereNow(wid: string, memberIds: readonly string[], uid: strin
   const [here, setHere] = useState<Here[]>([])
   const key = memberIds.join(' ')
   useEffect(() => {
-    if (isDemo) return setHere((demo[wid]?.here ?? []).map((name) => ({ uid: name, name, color: presenceColor(name) })))
     const rtdb = realtime
     if (!rtdb || !on) return
     const members = new Set(key.split(' '))
@@ -88,7 +64,7 @@ export function useHereNow(wid: string, memberIds: readonly string[], uid: strin
 const asked = new Set<string>()
 export function useGlanceAsk(glances: Live<Record<string, Glance>>, wids: readonly string[]): ReadonlySet<string> {
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set())
-  const missing = glances.isLoading || isDemo ? [] : wids.filter((w) => !glances.data[w] && !asked.has(w))
+  const missing = glances.isLoading ? [] : wids.filter((w) => !glances.data[w] && !asked.has(w))
   const key = missing.join(' ')
   useEffect(() => {
     if (!missing.length) return

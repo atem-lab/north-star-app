@@ -3,6 +3,7 @@
 // Here: the app and the sign-in, all the landing needs (D-451). Firestore and the Realtime Database are store.ts',
 // loaded with the first signed-in page; Functions and Storage load when something asks (below).
 import { initializeApp, type FirebaseApp } from './backend/app'
+import { backendChosen } from './backend/choose'
 import { connectAuthEmulator, getAuth, type Auth } from './backend/auth'
 import type { Functions } from './backend/functions'
 import type { FirebaseStorage } from './backend/storage'
@@ -48,16 +49,13 @@ export function functionUrl(name: string): string | null {
   return useEmulators ? `http://127.0.0.1:5001/${project}/${REGION}/${name}` : `https://${REGION}-${project}.cloudfunctions.net/${name}`
 }
 
-// The onboarding's demo realm (demo.html, D-315): its own page in a sealed frame, drawing the real components on made-up
-// data. demo.html sets the flag before any module loads, so nothing there ever reaches Firebase.
-export const isDemo = typeof window !== 'undefined' && (window as { __northStarDemo?: boolean }).__northStarDemo === true
-
-// Null until boot starts it (`startFirebase`, src/app/boot.ts), and without the VITE_FIREBASE_* vars, so the UI can
-// still render (e.g. local design work); always in the demo realm and the gallery, which never start it.
+// Null until the page starts it (`startFirebase`: the app's boot, src/app/boot.ts; the demo realm's and the gallery's
+// entries), and without the VITE_FIREBASE_* vars, so the UI can still render (e.g. local design work). A page that
+// chose Firebase in memory (D-494, data/backend/choose.ts) starts it whatever the config says.
 export let firebase: Services | null = null
 
 export function startFirebase() {
-  if (firebase || !isConfigured || isDemo) return
+  if (firebase || !(isConfigured || backendChosen())) return
   firebase = init()
 }
 

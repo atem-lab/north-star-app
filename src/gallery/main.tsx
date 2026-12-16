@@ -1,6 +1,9 @@
-// The component gallery's entry (D-324, docs/specs/gallery.md): dev only, gallery.html. No Firebase (gallery.html sets
-// the demo flag), storage in memory, every write refused and counted; the app's own CSS, with `:hover` also matching
+// The component gallery's entry (D-324, docs/specs/gallery.md): dev only, gallery.html. Firebase in memory (D-494),
+// storage in memory, every write refused and counted; the app's own CSS, with `:hover` also matching
 // `[data-demo-hover]` (demoCss.ts) so a state can hold one.
+// Firebase in memory first, before anything reads the backend's ports (demo/inMemory.ts), then started.
+import '../demo/inMemory'
+import '../demo/memoryStarted'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../styles/global.css'

@@ -9,7 +9,7 @@ import { aim, camera, cursor, inFocus, key, run, set, wait, type Scene } from '.
 import { base, rightClick, type } from '../fixtures/kit'
 import { calm, thread, cornerOnly, noCrumbs } from '../fixtures/o13'
 import { closeIn } from '../fixtures/o10'
-import { P, PEOPLE } from '../fixtures/pazar'
+import { DEMO_USER, P, PEOPLE } from '../fixtures/pazar'
 import { DEMO_DAY } from '../clock'
 
 const CARD = '[data-target="card:r-same"]'
@@ -32,11 +32,11 @@ const NEW = thread('t-same', {
   on: 'card',
   targetId: 'r-same',
   planeId: P.lunch,
-  uid: '',
-  name: 'You',
+  uid: DEMO_USER.uid,
+  name: DEMO_USER.name,
   count: 1,
-  lastUid: '',
-  lastName: 'You',
+  lastUid: DEMO_USER.uid,
+  lastName: DEMO_USER.name,
   lastText: TYPED,
   mentions: [PEOPLE.jonas.uid],
   lastAt: DEMO_DAY,

@@ -3,7 +3,7 @@ import { noted } from '../state/loads'
 import { dropDoc, newBatch, patchDoc, putDoc } from './writes'
 import { fetchDoc } from './reads'
 import { useMemo } from 'react'
-import { callFunction, firebase, isDemo } from './firebase'
+import { callFunction, firebase } from './firebase'
 import { db } from './store'
 import { useDoc, usePaged, useQuery, type WithId } from './hooks'
 import type { AuthUser } from './auth'
@@ -38,18 +38,8 @@ export const canEditIn = (w: Pick<Workspace, 'roles' | 'memberIds'>, uid: string
 }
 export const ownerCount = (w: Pick<Workspace, 'roles'>) => Object.values(w.roles).filter((r) => r === 'owner').length
 
-// Without Firebase (the gallery, D-324) the workspaces page reads these made-up lists instead; the app never sets them.
-type DemoLists = { workspaces: WithId<Workspace>[]; invites: WithId<Invite>[]; requests: WithId<JoinRequest>[]; asking: Record<string, number> }
-let demo: DemoLists = { workspaces: [], invites: [], requests: [], asking: {} }
-export const setDemoLists = (lists: Partial<DemoLists>) => void (demo = { workspaces: [], invites: [], requests: [], asking: {}, ...lists })
-const demoList = <T,>(data: T[]) => ({ data, isLoading: false, error: null })
-
 export function useMyWorkspaces(uid: string) {
-  const live = useQuery<Workspace>(
-    isDemo ? null : query(collection(db(), 'workspaces'), where('memberIds', 'array-contains', uid)),
-    `workspaces:${uid}`,
-  )
-  return isDemo ? demoList(demo.workspaces) : live
+  return useQuery<Workspace>(query(collection(db(), 'workspaces'), where('memberIds', 'array-contains', uid)), `workspaces:${uid}`)
 }
 
 export function useWorkspace(wid: string) {
@@ -126,18 +116,12 @@ export async function requestToJoin(rawCode: string, user: AuthUser): Promise<Jo
 
 // Requests you sent that are still waiting.
 export function useMyJoinRequests(uid: string) {
-  const live = useQuery<JoinRequest>(isDemo ? null : query(collection(db(), 'joinRequests'), where('uid', '==', uid)), `joinRequests:mine:${uid}`)
-  return isDemo ? demoList(demo.requests) : live
+  return useQuery<JoinRequest>(query(collection(db(), 'joinRequests'), where('uid', '==', uid)), `joinRequests:mine:${uid}`)
 }
 
 // Requests to join a workspace; only its owners may list them (D-098), so pass null when you aren't one.
 export function useJoinRequests(wid: string | null) {
-  const live = useQuery<JoinRequest>(
-    wid && !isDemo ? query(collection(db(), 'joinRequests'), where('workspaceId', '==', wid)) : null,
-    `joinRequests:${wid ?? ''}`,
-  )
-  // In the gallery: only the count is drawn (`N waiting`), so placeholders of the right length.
-  return isDemo ? demoList(Array.from({ length: (wid && demo.asking[wid]) || 0 }, (_, i) => ({ id: `r${i}` }) as WithId<JoinRequest>)) : live
+  return useQuery<JoinRequest>(wid ? query(collection(db(), 'joinRequests'), where('workspaceId', '==', wid)) : null, `joinRequests:${wid ?? ''}`)
 }
 
 // A request to join taken away: withdrawn by whoever asked, or turned down by an owner (the rules let both delete it).
@@ -237,15 +221,13 @@ export function uninviteEmail(wid: string, email: string) {
 
 // The addresses invited to one you own (only owners may list them, D13); null when you aren't one.
 export function useWorkspaceInvites(wid: string | null) {
-  const live = useQuery<Invite>(wid && !isDemo ? query(collection(db(), 'invites'), where('workspaceId', '==', wid)) : null, `invites:of:${wid ?? ''}`)
-  return isDemo ? demoList(demo.invites.filter((i) => i.workspaceId === wid)) : live
+  return useQuery<Invite>(wid ? query(collection(db(), 'invites'), where('workspaceId', '==', wid)) : null, `invites:of:${wid ?? ''}`)
 }
 
 // Invites to your (verified) address.
 export function useMyInvites(email: string | null) {
   const me = email ? normalizeEmail(email) : ''
-  const live = useQuery<Invite>(me && !isDemo ? query(collection(db(), 'invites'), where('email', '==', me)) : null, `invites:${me}`)
-  return isDemo ? demoList(demo.invites) : live
+  return useQuery<Invite>(me ? query(collection(db(), 'invites'), where('email', '==', me)) : null, `invites:${me}`)
 }
 
 export async function acceptInvite(wid: string, user: AuthUser) {
