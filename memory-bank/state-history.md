@@ -1856,3 +1856,20 @@ with the functions and the task queue (scratchpad g1.cjs). Not deployed.
   check:bundle (right after 669.1 of 671.5, a workspace 916.3 of 920; two new parts taken in), scenes, flows,
   situations and the inventory (in the worktree only the fonts 403, its node_modules a link).
 
+
+## Done (2026-12-16): the first load back under its 202 KB with CI's env, budget unchanged
+- Built as CI builds it (the real VITE_FIREBASE_* and VITE_SIGN_IN_WAYS), main read 202.1 KB: D-495's three new parts
+  (`findWindow`, `guideBook`, `lessonPlayer`) re-cut the shared chunks (Window apart from HazardConfirm, Coach apart
+  from the workspace's big chunk), so `__vite__mapDeps` in main-*.js grew 52 → 55 names (+96 bytes gz). Without the
+  env files it read 201.9, which is why it was missed: always measure with `.env` and `.env.local`.
+- Fix: `build.modulePreload: { polyfill: false }` in vite.config.ts. Vite's polyfill (~0.3 KB gz in main) only served
+  browsers without `modulepreload` (Safari < 17, Firefox < 115); there the files still come, one step later. First
+  load 201.9 (141 bytes of room), right after 669.2 of 671.5, a workspace 916.4 of 920.
+- Tried and dropped: re-cutting by imports (the finder's notes without Coach's `playNote`, the guide without
+  guideModel) moved names around but never fewer (stubbing `playNote` made it 202.2). Kept in hand if room runs short
+  again: a `modulePreload.resolveDependencies` that drops the first load's own files (react, firebase, base, the
+  runtime) from every later list, measured at −38 bytes gz.
+- Verified in a clean worktree at 6998989f + the change, with the env: build (tsc, demo) and check:bundle pass;
+  check:kit, tokens, gallery, lessons, repeats --names, unit 1404 (3 need functions/node_modules linked), gallery
+  live FindModal; the built app in headless Chrome: the landing's later parts fetched, no errors. Not seen by hand in
+  the built app signed in (⌘F, `?`, a lesson's watch): the dev server is unchanged by this.

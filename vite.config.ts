@@ -93,6 +93,10 @@ export default defineConfig({
   // app's own files, so a visitor keeps the libraries from before (D-288). The rest stays with what imports it (the
   // workspace's chunk, D-287).
   build: {
+    // No modulepreload polyfill in the first load: only a browser without `modulepreload` (Safari before 17, Firefox
+    // before 115) used it, and there the files still come, each when its importer asks; about 0.3 KB gzipped off
+    // the first load's budget (D-451).
+    modulePreload: { polyfill: false },
     rolldownOptions: {
       // The app. The onboarding's demo realm (demo.html, D-315) is a build of its own (vite.demo.config.ts), so the
       // modules it shares with the app never split the app's chunks. The dev server serves both pages.
