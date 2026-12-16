@@ -170,8 +170,10 @@ paper, about 360 × 72, the lesson's own demo looping small on its left (still u
 area's colour when it has none), `NEW HERE · AREA` (or `SEEN · AREA`) over its title, then `N pages`, `watch` and
 `×` (later: not marked seen, back next session or from `?`). With several due it pages `1/2 ‹ ›`.
 - **Resting on something that has a lesson** (about 700 ms on a piece, a panel, a dock; never while dragging,
-  typing or in a menu) shows the **same chip** beside it, above its top-left, never over the breadcrumb row; a seen
-  lesson says `SEEN` and `watch again`. No dots or badges mark what has a lesson.
+  typing or in a menu) shows the **same chip** beside it, only for a lesson not seen yet (a seen one is in `?`). It
+  goes on the first side it fits whole: above (lined up with its left edge), below, right, left; never over the
+  breadcrumb row, the spine or a docked column; a thing too big for any (a plane filling the screen) gets it inside,
+  beside the pointer towards the most room, never over the pointer. No dots or badges mark what has a lesson.
 - **`watch`**, from either chip, the finder or `?`, plays the lesson in one place: a docked card at the top right
   (the welcome's pages, demo on top, `‹ ›`, Escape closes), the canvas still usable beside it. While it plays the
   corner chip hides; when it ends, the next due one comes back.

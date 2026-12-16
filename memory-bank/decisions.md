@@ -452,7 +452,7 @@ feature comes back as a piece, and check them with the user then.
   components on made-up data in a sealed iframe (`demo.html`), looping, paused/still under reduced motion. No faint
   hints on an empty canvas, plane or timeline (D-353); the app's words in a lesson cyan, their meaning on hover (`Tip`, glossary.ts, D-355).
 - Its look (D-495, replacing D-349's window in the middle): nothing opens by itself; a due lesson is a small paper
-  chip at the top right (its demo looping), resting on something with a lesson shows the same chip beside it, `watch`
+  chip at the top right (its demo looping), resting on something whose lesson isn't seen yet shows the same chip beside it, on the first side it fits whole, else inside it by the pointer (D-497), `watch`
   plays it docked at the top right; `?` is a book (Settings' side head); keys shown nowhere in the app (D-344), only
   in `?` and lessons, as this computer writes them (`Ctrl+F` off a Mac, D-355). The demo frame and its first look (D-316).
 

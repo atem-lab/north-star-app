@@ -8816,7 +8816,8 @@ the repo variable `VITE_FIREBASE_AUTH_DOMAIN` (2026-12-15); pushed that day.
   cards that play at the top right; a part fetched when opened.
 - **Lessons** (replacing D-349's "every lesson the welcome's wizard window in the middle"): nothing opens by itself.
   A due lesson is a small paper chip at the top right with its demo looping; resting on something with a lesson shows
-  the same chip beside it; `watch` from either (or the finder, or `?`) plays it docked at the top right. No dots.
+  the same chip beside it (only a lesson not seen yet, on the side with room: D-497); `watch` from either (or the
+  finder, or `?`) plays it docked at the top right. No dots.
   docs/specs/onboarding.md §4.3, §4.6.
 - **No mono in new UI** (amends D-337 for new work): the user, "mono fontu da kullanmayı bırak, bu yeni yaptığımız bütün
   ui lar için geçerli"; then "onu tamamen kaldırcaz yakında (şimdi değil)". Kind words, counts, small caps and keys in
@@ -8831,3 +8832,16 @@ the repo variable `VITE_FIREBASE_AUTH_DOMAIN` (2026-12-15); pushed that day.
   quiet mode with nothing shown; the guide as the old list.
 - **Not yet:** every message found (a server word index); light theme and touch seen; the chip's pager with two due.
 
+### D-497 · 2026-12-16 · Accepted (the user asked for both): the resting lesson chip only for a lesson not seen, on the side with room
+- **What:** resting on something with a lesson shows its chip only while that lesson isn't seen (a seen one is
+  watched again from `?`). The chip goes on the first side of the thing it fits whole: above (lined up with its left
+  edge), below, right, left, inside the area clear of the breadcrumb's row (`--hud-h`), the spine and docked columns
+  (the sheet's edges); a thing too big for any side gets it inside, beside the pointer towards the most room, never
+  over the pointer. `src/onboarding/restingSpot.ts` (tested), Resting.tsx, its gallery (four states), onboarding.md §4.3.
+- **Why:** the user: a seen lesson coming back on every rest was noise; the chip always went above, and with no room
+  there it was pushed down over the thing itself and looked odd ("en müsait alana doğru çıkabilir").
+- **Alternatives:** placing by the pointer always (the chip would jump with where you entered); a seen lesson shown
+  faint (still noise).
+- **Checked:** the unit test, the gallery's four states in headless Chrome (room above, none above, a thing filling
+  the screen, seen: nothing), check:gallery, check:kit, check:tokens, check:lessons, tsc.
+- **Not yet:** the user to see it in the real app on the canvas, with a docked column and in light theme.
