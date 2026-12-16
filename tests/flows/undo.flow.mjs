@@ -1,4 +1,4 @@
-// Undo and redo (D-046) in the real app, on the emulators: what's deleted comes back whole with ⌘Z and goes again with
+// Undo and redo (D-046) in the real app, on the situations' stage (Firebase in memory): what's deleted comes back whole with ⌘Z and goes again with
 // ⇧⌘Z. The writes go to Firestore and back through its listeners, so the flow waits for each to land (`f.until`).
 import { LUNCH, lunchFocus } from './seeds/lunch.mjs'
 

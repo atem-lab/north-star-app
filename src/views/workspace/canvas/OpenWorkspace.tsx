@@ -2,7 +2,7 @@
 // and the canvas shown chosen; never opened on part of itself. The app's /workspaces/:wid opens one so
 // (WorkspaceLayout.tsx, which adds the rest of the page), and so do the lessons' stage and the gallery, over Firebase in
 // memory (D-494): one way in, whatever answers.
-import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { WORKSPACES } from '../../../app/paths'
 import { setReadOnly } from '../../../data/history'
@@ -11,12 +11,9 @@ import { useWorkspaceData, type WorkspaceData } from '../../../data/workspaceDat
 import { canvasOf, MAIN, setCanvasHere } from '../../../data/canvases'
 import { useWorkspace } from '../../../data/workspaces'
 import type { Store } from '../../../data/wsStore'
-import { useHoldPage } from '../../../state/curtain'
-import { workspacePage } from '../../../app/app.parts'
 import { useWork } from '../../../state/work'
 import { Button } from '../../../ui/primitives/Button'
 import { Failed } from '../../../ui/patterns/Failed'
-import { previewHasCanvas, subscribePreview } from '../../../agent/preview'
 import { useWorkspaceStore, WorkspaceContext, type WorkspaceCtx } from './context'
 import { useCanvasSwap } from './WorkspaceScreen'
 import styles from './OpenWorkspace.module.css'
@@ -37,29 +34,43 @@ export type Open = {
   shown: string
   store: Store
 }
-type Draw = { children: (open: Open) => ReactNode }
+type Draw = {
+  children: (open: Open) => ReactNode
+  // A canvas asked for that only something over the workspace has (the agent's preview, S15): the app's page says so;
+  // the lessons' stage and the gallery have none (and never load the agent for it).
+  useShownElsewhere?: (canvas: string | null) => boolean
+  // What waits while it loads: the app's page holds the curtain (its part's key and words); the stage and the gallery
+  // have no curtain, and never take the app's pages into their code for it.
+  useHold?: (loading: boolean) => void
+}
+const nowhereElse = () => false
+const noHold = () => {}
 
-export function OpenWorkspace({ wid, children }: { wid: string } & Draw) {
+export function OpenWorkspace({ wid, children, useShownElsewhere, useHold = noHold }: { wid: string } & Draw) {
   const workspace = useWorkspace(wid)
-  useHoldPage(workspacePage, workspace.isLoading)
+  useHold(workspace.isLoading)
 
   if (workspace.isLoading) return <Status text="Loading workspace" />
   if (workspace.error || !workspace.data) {
     return <NotOpened says="This workspace isn’t here, or you’re not in it." />
   }
-  return <Loaded wid={wid} workspace={workspace.data}>{children}</Loaded>
+  return (
+    <Loaded wid={wid} workspace={workspace.data} useShownElsewhere={useShownElsewhere} useHold={useHold}>
+      {children}
+    </Loaded>
+  )
 }
 
-function Loaded({ wid, workspace, children }: { wid: string; workspace: Open['workspace'] } & Draw) {
+function Loaded({ wid, workspace, children, useShownElsewhere, useHold = noHold }: { wid: string; workspace: Open['workspace'] } & Draw) {
   const { data, isLoading, whole, error } = useWorkspaceData(wid)
-  useHoldPage(workspacePage, isLoading)
+  useHold(isLoading)
   // One of its collections couldn't be read: never opened on part of itself (every write decides from what is loaded,
   // so a delete or an undo here would go wrong, D-458); it says so instead.
   if (error) return <NotOpened says="Part of this workspace couldn’t be read." reload />
-  return <Opened wid={wid} workspace={workspace} data={data} isLoading={isLoading} whole={whole}>{children}</Opened>
+  return <Opened wid={wid} workspace={workspace} data={data} isLoading={isLoading} whole={whole} useShownElsewhere={useShownElsewhere}>{children}</Opened>
 }
 
-function Opened({ wid, workspace, data, isLoading, whole, children }: Omit<Open, 'shown' | 'store'> & Draw) {
+function Opened({ wid, workspace, data, isLoading, whole, children, useShownElsewhere = nowhereElse }: Omit<Open, 'shown' | 'store'> & Draw) {
   useWholeGate(whole, isLoading, workspace.name)
   const [params] = useSearchParams()
   // A plane in focus (D-184) is the view: the canvas shown is its own.
@@ -68,7 +79,7 @@ function Opened({ wid, workspace, data, isLoading, whole, children }: Omit<Open,
   // The canvas (D-302): the focused piece's, else `?canvas=` when it's one of them, else the first.
   const asked = params.get('canvas')
   // A canvas the agent's preview adds can be shown while the preview is open (S15); drawn again when that changes.
-  const previewCanvas = useSyncExternalStore(subscribePreview, () => (asked ? previewHasCanvas(asked) : false))
+  const previewCanvas = useShownElsewhere(asked)
   // A piece on the canvas asked for through a spot (D-302's session 3) stays on it.
   const sharedHere = !!focused && !!asked && data.spots.some((s) => s.pieceId === focused.id && s.canvasId === asked)
   const canvas = focused && !sharedHere ? canvasOf(focused) : asked && (isLoading || data.canvases.some((c) => c.id === asked) || previewCanvas) ? asked : MAIN

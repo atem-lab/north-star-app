@@ -96,9 +96,10 @@ Rules for the faults:
 | Ground | What it is | For |
 |---|---|---|
 | **stage** | the demo realm grown to the whole app: every page and route, Firebase off, the data answered from memory at the doors (a memory back end: workspaces, people, writes that land, presence of made-up others), its own clock | almost everything: fast, the same every run, pictures that compare |
-| **emulators** | the real app on the Firebase emulators, as the seeded flows and measure:loads run | what only the real back end proves: the rules, the functions, real listeners, two browsers |
+| **emulators** | the real app on the Firebase emulators, as measure:loads runs (the seeded flows moved to the stage, D-494) | what only the real back end proves: the rules, the functions, real listeners, two browsers |
 
-Today the stage shows only a workspace's screen and refuses every write (flows.md's "writes"). The memory back end
+_Since D-494 (docs/specs/demo-seam.md) the stage is the app on Firebase in memory, writes kept there; check:flows' flows
+that write run on it. What follows is how it was planned._ Then the stage showed only a workspace's screen and refused every write (flows.md's "writes"). The memory back end
 (§9 step 3b) lifts both. It sits **under** the doors, not at them: the demo's build already swaps `firebase/*` for a
 stub (src/demo/firebaseStub.ts, vite.demo.config.ts); that stub grows into a Firebase kept in memory (the functions
 the app imports, by name, answering as the SDK does: documents, queries, listeners, batches, the Realtime Database's

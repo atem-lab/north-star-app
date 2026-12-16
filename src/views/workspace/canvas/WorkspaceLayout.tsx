@@ -1,6 +1,6 @@
 // /workspaces/:wid: loads one workspace and its canvas (D-036, D-174). There are no pages: the old views are archived
 // (src/archive/, D-177) and come back as pieces on the canvas.
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useParams } from 'react-router-dom'
 import { useAuth } from '../../../data/auth'
 import { useAiConfig } from '../../../data/workspaceKey'
@@ -23,13 +23,15 @@ import {
   useJoinRequests,
   } from '../../../data/workspaces'
 import { useWork } from '../../../state/work'
+import { useHoldPage } from '../../../state/curtain'
+import { workspacePage } from '../../../app/app.parts'
 import { useEnded } from '../../../ui/foundation/ended'
 import { Button } from '../../../ui/primitives/Button'
 import { AutosaveField } from '../../../ui/primitives/AutosaveField'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import type { WorkspacePage } from '../../../ui/patterns/SettingsButton'
 import { Note, Row, Section } from '../../../ui/patterns/SettingsForm'
-import { previewCanvasName } from '../../../agent/preview'
+import { previewCanvasName, previewHasCanvas, subscribePreview } from '../../../agent/preview'
 import type { WorkspaceCtx } from './context'
 import { OpenWorkspace, type Open } from './OpenWorkspace'
 import { WorkspaceScreen } from './WorkspaceScreen'
@@ -48,7 +50,21 @@ const VIEWER = "You're a viewer in this workspace: an owner can make you an edit
 
 export function WorkspaceLayout() {
   const { wid = '' } = useParams()
-  return <OpenWorkspace wid={wid}>{(open) => <Page {...open} />}</OpenWorkspace>
+  return (
+    <OpenWorkspace wid={wid} useShownElsewhere={usePreviewCanvas} useHold={useHoldWorkspace}>
+      {(open) => <Page {...open} />}
+    </OpenWorkspace>
+  )
+}
+
+// The curtain held while the workspace loads, with its page's key and words.
+function useHoldWorkspace(loading: boolean) {
+  useHoldPage(workspacePage, loading)
+}
+
+// A canvas only the agent's preview has (S15), shown while the preview is open; drawn again when that changes.
+function usePreviewCanvas(asked: string | null) {
+  return useSyncExternalStore(subscribePreview, () => (asked ? previewHasCanvas(asked) : false))
 }
 
 // The page round an opened workspace: who may write, presence, visits, the address, settings, the coach and the agent.

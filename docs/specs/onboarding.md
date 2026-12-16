@@ -449,7 +449,7 @@ tasks, a timeline, two documents) and small ones derived from it per scene.
    requests** to googleapis/firebaseio/firebasestorage, no console errors, reaches `ready`; seek to 0, poster and end
    renders; after one loop the first frame equals the first frame before (pixel diff under a threshold); dark and light;
    reduced motion shows the poster still.
-6. **Flows** (headless on the emulators, puppeteer-core, state.md's notes): a **new** person (fresh auth user) →
+6. **Flows** (headless, puppeteer-core, state.md's notes; today such a person's way is a situation or a flow on the situations' stage, Firebase in memory, D-494): a **new** person (fresh auth user) →
    workspaces empty state → create → welcome → `+` with the kind guide → a plane → its
    lesson → focus → its lesson → a card → … ; an **invited** person (Bob into Alice's filled workspace); a person **back after a
    release** (a seeded seen-state doc with an older `lastRelease` + the test release) → what's new only, its lessons

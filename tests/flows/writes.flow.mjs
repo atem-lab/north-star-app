@@ -1,4 +1,4 @@
-// What writes, then undoes (D-046; docs/specs/flows.md §4.2–4.6) in the real app, on the emulators: a card made and
+// What writes, then undoes (D-046; docs/specs/flows.md §4.2–4.6) in the real app, on the situations' stage (Firebase in memory): a card made and
 // named, one dropped while naming, a card dragged, a plane deleted through the hazard confirm, a task moved across a
 // deck's columns. Each is one undo step and ⌘Z puts it back. The writes go to Firestore and back through its
 // listeners, so the flow waits for each to land (`f.until`).
@@ -146,7 +146,7 @@ export default [
       await undo(f)
       await f.until('⌘Z brought the plane back', async () => !!(await box(f, plane)))
       // With its cards: into its focus, where each is drawn.
-      await f.page.goto(f.page.url().split('?')[0] + `?focus=${id}`)
+      await f.go(new URL(f.page.url()).pathname + `?focus=${id}`)
       await f.until('in its focus', () => f.read(() => !!window.__flow?.stores.useCanvasView.getState().focusArrived), 20000)
       await f.until('its three cards came back', async () => {
         const shown = await cardsShown(f)

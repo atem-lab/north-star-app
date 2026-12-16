@@ -8781,7 +8781,8 @@ the repo variable `VITE_FIREBASE_AUTH_DOMAIN` (2026-12-15); pushed that day.
   made-up setup. The gallery and the demo read and write through the real data code (writes kept in memory); a
   workspace there opens the real way and a scene's `set(change)` becomes writes; flows that write leave the emulators.
   Gone: `isDemo`, `setDemo…`, `demoGlance`, `demoThreads`, auth's `DEMO`, the stub, the stage's aliases, Stage's and
-  Mount's fixture store, `flowSeed`.
+  Mount's fixture store; `flowSeed` stays as the one seed by the app's import (the flows on memory, measure:loads on
+  the emulators it measures). check:kit's `demoPath` refuses `isDemo`, a `setDemo…` and `__northStarDemo` in src/.
 - **Why:** every data feature was written twice (a real path and a made-up one in eight files, ~30 places), the made-up
   one never held to the real shapes; data was set up four ways and the people listed four times.
 - **Alternatives:** build aliases with the gallery and the demo on a second server (one server can't answer
@@ -8790,6 +8791,14 @@ the repo variable `VITE_FIREBASE_AUTH_DOMAIN` (2026-12-15); pushed that day.
   anywhere else; the stub given the three names the ports name up front. Verified: tsc, unit 1400, build, check:bundle
   (first load 202.0 unchanged, right after 670.2, a workspace 920.5), measure:loads within its baseline, check:kit,
   repeats, situations 39, flows 42.
+- **Steps 2–6 (2026-12-15–16; demo-seam.md §4 says what each built):** Firebase in memory the second adapter (eb9e6b1e);
+  one world and one cast (542cda6e); the gallery and the demo on memory, the stub gone, port 2 `refreshGlances`
+  (f1de6d4f, 3487ebb7); `OpenWorkspace` the one way a workspace opens, for the app, the lessons' Stage and the
+  gallery's Mount, a scene's change a write (49ac808d); check:flows' writing flows on the situations' stage with no
+  emulators (CI's flows job without Java), `demoPath`, OpenWorkspace taking the curtain's hold and the preview's canvas
+  from its page so the demo never reaches the app's pages. Production's demo, what demo.html loads first: 461.4 →
+  501.8 KB gzipped (Firebase in memory, the cast, the real opener). Verified: lesson scenes and gallery states shot
+  before and after (every difference explained), check:scenes 76, situations 46, flows 42, check:bundle unchanged.
 
 
 ### D-495 · 2026-12-15 · Accepted (the user, after four looks and two rounds: "süper bayıldım şu anda her şeye. Böyle devam edelim"): the finder a better window, the guide a book, lessons as one quiet chip, no mono in new UI

@@ -1873,3 +1873,17 @@ with the functions and the task queue (scratchpad g1.cjs). Not deployed.
   check:kit, tokens, gallery, lessons, repeats --names, unit 1404 (3 need functions/node_modules linked), gallery
   live FindModal; the built app in headless Chrome: the landing's later parts fetched, no errors. Not seen by hand in
   the built app signed in (⌘F, `?`, a lesson's watch): the dev server is unchanged by this.
+
+## Done (2026-12-15–16): one data path, REFACTOR-PLAN D15 (D-494)
+The backend's ports (`src/data/backend/`) answered by Firebase or by Firebase in memory (`src/memory/`), chosen by the
+page; the gallery, the lessons' demo and the situations' stage all on memory, planted as one world with one cast; the
+stub and every made-up data path deleted; `OpenWorkspace` the one way a workspace opens (app, Stage, Mount); a scene's
+change a write; check:flows' writing flows on the situations' stage, no emulators (CI's flows job without Java);
+check:kit's `demoPath`. Commits eb9e6b1e, 542cda6e, f1de6d4f, 3487ebb7, 49ac808d and step 6's; none pushed.
+Verified: lesson scenes (760 frames) and gallery states shot before and after in clean worktrees, every difference
+explained (members now real, a comment sent is written, Firestore's order); tsc, unit 1404 (the one failure the spine
+session's Spine.module.css), check:kit, repeats, tokens, gallery, scenes 76, situations 46, flows 42 on memory,
+check:bundle 201.8 KB unchanged, measure:loads within its baseline. Production's demo 461.4 → 501.8 KB first
+(gzipped): step 5 had pulled the app's pages and the agent into it through OpenWorkspace (+53 KB), fixed by the page
+handing in the curtain's hold and the preview's canvas. Left: D16 (the user's, later); a budget for the demo in
+check:bundle if wanted.

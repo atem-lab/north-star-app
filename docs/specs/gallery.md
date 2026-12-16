@@ -120,7 +120,7 @@ export default example({
 - Not shipped: `gallery.html` is not in `vite.config.ts`'s inputs or `vite.demo.config.ts`'s, so `npm run build`
   leaves it out; nothing in `dist/` links to it.
 - Not a test runner: no assertions. Headless shots of each address come in G4.
-- No Firebase, no emulators, no sign-in needed.
+- No real Firebase, no emulators, no sign-in needed: Firebase in memory answers it (D-494, docs/specs/demo-seam.md), each state planting its own world.
 - Not a user-facing feature: no onboarding lesson (D-315 covers what users see).
 
 ## 6. Steps

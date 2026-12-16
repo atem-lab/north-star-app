@@ -112,6 +112,17 @@ check:kit refuses from then on: `firebase/*` imported outside the firebase adapt
    moves), a comment sent is written (`thread` uses it, its made-up thread gone), a table's rows in Firestore's order._
 6. **Flows on memory**, `flowSeed` and its emulators gone; the stub deleted; production's demo measured; check:kit's
    new rules; CLAUDE.md, situations.md, gallery.md, onboarding.md and loads.md updated.
+   _Built 2026-12-16: check:flows' flows that write run on the situations' stage (`npm run situations`' server, the
+   app on memory, signed in as its owner), the workspace made by the app's import and opened in the same page (`f.go`
+   moves the router; memory lives in the page); no emulators in check:flows nor in CI's flows job. `flowSeed.ts` stays
+   as the one way to seed by the import: measure:loads still uses it on the emulators, which it measures. The flow
+   hooks load on the stage and on the emulators only (main.tsx). check:kit's `demoPath` refuses `isDemo`, a
+   `setDemo…` and `__northStarDemo` in src/. OpenWorkspace takes from its page what only the app has (the curtain's
+   hold, the agent preview's canvas: `useHold`, `useShownElsewhere`), so the demo's build no longer reaches the app's
+   pages and the agent. Production's demo measured (`vite build -c vite.demo.config.ts`, gzipped, what demo.html loads
+   first / with everything it imports later): before D15 461.4 / 877.6 KB; after 501.8 / 931.1 KB (+40 KB: Firebase in
+   memory, the cast, the real opener and its tiers). The app's own build unchanged (check:bundle). A budget for the
+   demo in check:bundle not added: to plan if wanted._
 
 ## 5. To decide
 

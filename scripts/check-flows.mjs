@@ -5,17 +5,18 @@
 // - `stage`: the demo realm (src/demo/flowStages.ts: a made-up workspace, no Firebase, every write refused), its clock
 //   moved on only by the flow (`f.tick`), so every run is the same. A flow's `query` goes on the page's address
 //   (`agentStub=1`: the agent answers from its dev stub, no model, no key).
-// - `seed`: the real app on the Firebase emulators, for what writes (making, moving, deleting, undoing): signed in as
-//   Alice, on a workspace of its own made from the seed by the app's import (src/data/flowSeed.ts), opened at
-//   `open(ids)` (the ids the import gave, by piece name and card title: `f.ids`). Real time: `f.tick` waits. The
-//   emulators are started for the run (auth, firestore, database) unless they already answer on their ports.
+// - `seed`: the real app on the situations' stage (Firebase in memory, D-494), for what writes (making, moving,
+//   deleting, undoing): signed in as the stage's owner, on a workspace of its own made from the seed by the app's import
+//   (src/data/flowSeed.ts), opened at `open(ids)` (the ids the import gave, by piece name and card title: `f.ids`) in
+//   the same page (memory lives in the page: `f.go` moves the router, never the browser). Real time: `f.tick` waits.
+//   No emulators.
 // By hand and in CI's own job, not in the write hook.
 //   npm run check:flows -- escape     only the flows with `escape` in their file's name
 //   FLOWS_DEBUG=1 npm run check:flows  each step printed as it's taken
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { devServer, emulators as startEmulators, headless, waitIn as wait } from './headless.mjs'
+import { devServer, headless, situationsServer, waitIn as wait } from './headless.mjs'
 import { root } from './lib.mjs'
 
 const READY_MS = 60000
@@ -37,7 +38,8 @@ if (!flows.length) {
 }
 
 // What a flow is handed: the page's parts, each a step a person takes or a look at what's there. `app`: the real app
-// on the emulators (its stores on `window.__flow`, real time); else a demo stage (`window.__demoStores`, its clock).
+// on the situations' stage (its stores on `window.__flow`, real time); else a demo stage (`window.__demoStores`, its
+// clock).
 function helpers(page, said, app, ids) {
   const f = {
     page,
@@ -95,6 +97,8 @@ function helpers(page, said, app, ids) {
         await sleep(100)
       }
     },
+    // The app's router to `path` in this page, as a link would take it (memory lives in the page: never a reload).
+    go: (path) => (debug('    go', path), page.evaluate((p) => (history.pushState(null, '', p), dispatchEvent(new PopStateEvent('popstate'))), path)),
     said,
   }
   return f
@@ -108,7 +112,7 @@ const { launch } = await headless('check:flows')
 const browser = await launch()
 const stops = []
 const problems = []
-// A flow's ground failing to come up (`start`: the emulators slow to take a write, a page that never loads) is tried
+// A flow's ground failing to come up (`start`: a seed slow to land, a page that never loads) is tried
 // once more in a fresh browser; a step of the flow itself failing never is.
 class StartFailed extends Error {}
 const run = async (flow, make, again = true) => {
@@ -118,29 +122,15 @@ const run = async (flow, make, again = true) => {
   const said = []
   page.on('pageerror', (e) => said.push(`error: ${e.message.slice(0, 260)}`))
   page.on('console', (m) => m.type() === 'error' && said.push(m.text().replace(/\s+/g, ' ').slice(0, 260)))
-  // The emulators run no functions: a workspace whose copy of who may do what (D-426) isn't in the Realtime Database
-  // after ACCESS_ASK_MS asks `syncAccess` for it, and the workspaces page asks `glanceMe` for the glances no function
-  // made (docs/specs/glance.md); Chrome logs each refused load. One such line is let go for each of those requests
-  // that failed; any other refused load still fails the flow.
-  let asked = 0
-  page.on('requestfailed', (r) => {
-    if (/\/(syncAccess|glanceMe)\b/.test(r.url())) asked++
-    debug('    request failed', r.url().slice(0, 200), r.failure()?.errorText)
-  })
-  const unasked = () => {
-    for (let i = said.length - 1; i >= 0 && asked > 0; i--) if (said[i] === 'Failed to load resource: net::ERR_CONNECTION_REFUSED') (said.splice(i, 1), asked--)
-  }
   try {
     debug('  start', name)
     const f = await flow.start(page, said).catch((e) => {
       throw new StartFailed(e.message)
     })
     await flow.run(f)
-    unasked()
     for (const w of new Set(said)) problems.push(`${name}: ${w}`)
     if (!said.length) console.log(`  ok  ${name}`)
   } catch (e) {
-    unasked()
     if (e instanceof StartFailed && again) {
       console.log(`  again  ${name}: ${e.message.slice(0, 160)}`)
       await close().catch(() => {})
@@ -174,20 +164,19 @@ try {
       )
   }
   if (seeded.length) {
-    const emu = await startEmulators('check:flows')
-    stops.push(emu.stop)
-    const server = await devServer({ VITE_USE_EMULATORS: 'true' })
+    const server = await situationsServer()
     stops.push(server.stop)
     for (const flow of seeded)
       await run(
         {
           ...flow,
           start: async (page, said) => {
-            await page.goto(`${server.url}/`, { waitUntil: 'load', timeout: READY_MS })
-            await waitIn(page, () => !!window.__flow, 'the app never set window.__flow (VITE_USE_EMULATORS?)')
+            await page.goto(`${server.url}/workspaces?person=owner&data=none`, { waitUntil: 'load', timeout: READY_MS })
+            await waitIn(page, () => !!window.__curtain?.getState().revealed && !!window.__flowLoad, 'the stage never set window.__flowLoad')
             const ids = await Promise.race([
               page.evaluate(async (seed) => {
-                await window.__flow.signIn('Alice')
+                await window.__flowLoad()
+                await window.__flow.signIn()
                 return window.__flow.seed(seed)
               }, flow.seed),
               sleep(READY_MS).then(() => {
@@ -195,17 +184,19 @@ try {
               }),
             ])
             debug('    seeded', JSON.stringify(ids))
-            await page.goto(`${server.url}${flow.open ? flow.open(ids) : `/workspaces/${ids.wid}`}`, { waitUntil: 'load', timeout: READY_MS })
-            await waitIn(page, () => !!window.__curtain?.getState().revealed && !!window.__flow, 'the workspace never showed')
             const f = helpers(page, said, true, ids)
+            const open = flow.open ? flow.open(ids) : `/workspaces/${ids.wid}`
+            // `holdRest`: the second tier held back from the start, as `?holdRest` does as a page loads (main.tsx).
+            if (open.includes('holdRest')) await page.evaluate(() => window.__flow.holdRest())
+            await f.go(open.replace(/[?&]holdRest=1/, ''))
+            await f.until('the workspace is drawn', () => page.evaluate((wid) => !!window.__flow.stores.useCanvasView.getState().cams[wid], ids.wid), READY_MS)
             // A focus asked for in the address: once it has arrived.
-            if ((flow.open?.(ids) ?? '').includes('focus=')) await f.until('the focus arrived', () => page.evaluate(() => window.__flow.stores.useCanvasView.getState().focusArrived))
+            if (open.includes('focus=')) await f.until('the focus arrived', () => page.evaluate(() => window.__flow.stores.useCanvasView.getState().focusArrived))
             await f.tick(300)
             return f
           },
         },
-        // A browser each: its own sign-in and storage, a few connections only (emulators: the 6th load in one tab
-        // stalls), and one that goes down (seen once, a run of many) takes only its flow with it.
+        // A browser each: its own sign-in and storage, and one that goes down takes only its flow with it.
         async () => {
           const own = await launch()
           const page = await own.newPage()

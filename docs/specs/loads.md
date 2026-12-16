@@ -73,7 +73,7 @@ operation has to say what it needs.
 **The board** (`loads.html`, dev only, never built, like the gallery): every part and source by moment, with what
 waits for it, its size or time as last measured, and its budget. The place to look before adding a load.
 
-**`npm run measure:loads`**: headless Chrome on the emulators, on seeded workspaces of fixed sizes (small; big:
+**`npm run measure:loads`**: headless Chrome on the emulators (it measures Firestore itself, so it stays there when check:flows moved to Firebase in memory, D-494), on seeded workspaces of fixed sizes (small; big:
 about 40 pieces and 3,500 cells), on a fast and a slow connection, cold and from the cache. It plays the moments
 (the landing, the workspaces page, opening a workspace, opening each part) and writes one report: for each moment
 the code downloaded, the listeners started, the documents read, and the time until the screen shows.

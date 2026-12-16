@@ -14,7 +14,7 @@ flows to write, most valuable first. Each one: the steps, what must be true at t
 
 A flow is written failing first when it comes from a fault found by hand. ✅ marks the built ones: tests/flows/
 focus-escape, escape-chain (§1), panels (§2, §5) agent-corner (2.10, 2.11), remaining (the rest of §1, §2 and §5), undo and writes (§4). 1.8 takes three Escapes: the dock's
-`linked` drawer, opened last, closes first. 2.8 runs in the app on the emulators: the demo's stage doesn't keep the
+`linked` drawer, opened last, closes first. 2.8 runs in the app (on the situations' stage, §3): the demo's stage doesn't keep the
 address; 2.4 runs on a stage and in the app (CardPanel reads the router's address, D-455). With only a left column open the sheet's right side is its gap
 (8 px), not 0: panels' 2.6 compares with that.
 
@@ -68,16 +68,18 @@ These widen what flows can reach. Each is a small change, done once.
 - ✅ **The agent on the stage.** The app mounts it in `WorkspaceLayout` (which loads from Firestore), the demo only
   `WorkspaceScreen`; a stage's `agent: true` mounts `<Agent />` beside it, its code loaded only then (views.tsx). Stage
   `plane-focus-agent`. It opens with the demo's made-up person and no Firebase; sending a message is not tried.
-- ✅ **Writes, on the emulators** (the user's pick over a fake Firestore in the page, 2026-12-03): a flow with `seed`
-  (a bundle's collections, as an export's workspace.json; tests/flows/seeds/) runs in the real app on the emulators,
-  signed in as Alice, on a workspace of its own made by the app's import (src/data/flowSeed.ts through `window.__flow`,
-  dev only), opened at `open(ids)`; `f.ids` maps the import's new ids back by piece name and card title; real time,
-  `f.until(what, ok)` waits for a write to land. The runner starts the emulators (auth, firestore, database) unless they
-  already answer, and stops only its own. The demo's stages stay for what doesn't write: faster, the same every run.
+- ✅ **Writes, on the situations' stage** (D-494, 2026-12-16; on the emulators from 2026-12-03 until then): a flow with
+  `seed` (a bundle's collections, as an export's workspace.json; tests/flows/seeds/) runs in the real app with Firebase
+  in memory (`npm run situations`' server, signed in as its owner), on a workspace of its own made by the app's import
+  (src/data/flowSeed.ts through `window.__flow`, dev only), opened at `open(ids)` in the same page (`f.go` moves the
+  router: memory lives in the page, a reload would empty it; `holdRest` in that address holds the second tier back
+  first); `f.ids` maps the import's new ids back by piece name and card title; real time, `f.until(what, ok)` waits for
+  a write to land. No emulators: the rules are checked where they are, by test:rules. The demo's stages stay for what
+  doesn't write: faster, the same every run.
 - **More readings in `f.state()`:** the left column's name, the finder open, the hazard confirm open, the selected plane
   and label, the orb's box, the thread open.
 
-## 4. What writes (on the emulators, §3)
+## 4. What writes (on the situations' stage, §3)
 
 | # | Flow | Steps | At the end |
 |---|------|-------|------------|

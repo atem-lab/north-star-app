@@ -101,6 +101,9 @@ RULES.code = [
   // D15 (docs/specs/demo-seam.md): Firebase is reached only through the backend's ports (data/backend/), so a page can
   // answer them with Firebase in memory instead; one path for every page, no made-up one beside it.
   ['rawBackend', /(?:from\s+|import\()'firebase\/[a-z]+'/g, /^src\/data\/backend\/|^src\/memory\//],
+  // A made-up data path beside the real one (a demo flag, a setter for a demo's lists): a page with no Firebase plants
+  // a world in Firebase in memory instead (src/memory/world.ts).
+  ['demoPath', /\b(?:isDemo|setDemo[A-Z]\w*|__northStarDemo)\b/g, /^$/],
   // A request made with fetch: counted where it is made, through state/net.ts' `request(what)`.
   ['rawFetch', /(?<![\w.$])fetch\(/g, /^src\/state\/net\.ts$/],
 ]
@@ -116,6 +119,7 @@ const HINT = {
   rawWrite: "a write to the server written by hand: the workspace's own content goes through tracked() (data/history.ts: its undo step, and refused while the workspace is not whole); anything else through data/writes.ts (putDoc, patchDoc, dropDoc, addOne, newBatch, sendFile, rtSet, rtUpdate, rtRemove…), which counts it",
   silentFail: "a failure thrown away with .catch(() => {}): hand it to noted('what was being done') (state/loads.ts) if nobody waits for it, so it is said once in the console; else let it go on to whoever asked",
   rawBackend: "Firebase imported by hand: import it from its port (data/backend/firestore, auth, database, app, functions, storage), which every page answers with its own adapter (docs/specs/demo-seam.md)",
+  demoPath: "a made-up data path (isDemo, a setDemo…, __northStarDemo): plant what the page shows in Firebase in memory (src/memory/world.ts: plant, plantMore) and let the app's own data code read it (docs/specs/demo-seam.md)",
   rawFetch: "a bare fetch(): make the request with state/net.ts' request(what)(url, init), which counts it (its name and how long it took, never what was sent)",
   kindSwitch: "a piece kind told apart by its name in a view: read it from the kind record (canvas/pieceKinds.tsx: PIECE_KINDS, kindRecord, LensTools, LensSetup), or say why with kit-ok",
 }

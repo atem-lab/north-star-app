@@ -1,8 +1,8 @@
-// Dev only, on the emulators: what `npm run check:flows`' flows that write need (D-455, scripts/check-flows.mjs). The
-// demo's stages refuse every write, so a flow that makes, moves, deletes or undoes runs in the real app here instead:
-// signed in as a test person, on a workspace made for it by the app's own import (importWorkspace: the .zip's bundle,
-// cleaned and checked as a person's file is), with every lesson seen so none covers the screen. Reached only through
-// `window.__flow`, set by main.tsx in dev on the emulators; never in a build.
+// Dev only: what `npm run check:flows`' flows that write and `npm run measure:loads` start from (D-455, D-458, D-494):
+// signed in, with every lesson seen so none covers the screen, on a workspace made for it by the app's own import
+// (importWorkspace: the .zip's bundle, cleaned and checked as a person's file is). The flows run on the situations' stage
+// (Firebase in memory, the stage's own person signed in by the address); the measure on the emulators (a test person
+// signed in here), since it measures Firestore itself. Reached only through `window.__flow`; never in the app's build.
 import { collection, doc } from './backend/firestore'
 import { putDoc } from './writes'
 import { fetchDocs } from './reads'
@@ -16,6 +16,7 @@ import { ALL_TYPES, CARD_COLLECTION } from './cards'
 
 type Seed = { name?: string } & Partial<Record<(typeof BUNDLE_COLLECTIONS)[number], Record<string, unknown>[]>>
 
+// On the emulators a test person by name; on the stage whoever the address signed in already.
 export async function signIn(name = 'Alice') {
   await signInAsTestUser(name)
   const user = firebase?.auth.currentUser
