@@ -158,19 +158,6 @@ export function useSheetColumn(ref: RefObject<HTMLElement | null>, side: Side, p
   }, [ref, side, present])
 }
 
-// The HUD's tools on the left edge are there: a rail of ground is kept for them while a column is docked.
-export function useSheetRail(on = true) {
-  useLayoutEffect(() => {
-    if (!on) return
-    rails++
-    measure()
-    return () => {
-      rails--
-      measure()
-    }
-  }, [on])
-}
-
 // The workspace's spine (D-496): a rail that is always there, its width the sheet's left edge even with no column.
 export function useSheetSpine(on = true) {
   useLayoutEffect(() => {

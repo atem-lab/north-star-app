@@ -30,13 +30,14 @@
   left: 0;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  width: var(--sheet-rail-w);
+  width: var(--spine-w);
   padding: var(--space-4) var(--space-2);
   overflow: hidden auto;
   background: var(--paper); /* kit-ok: the spine is a column of paper down the window, not a window's or a menu's head (D-496) */
   color: var(--on-paper);
 }
 .spine[data-narrow] {
+  width: var(--spine-narrow-w);
   justify-items: center;
   padding-inline: 0;
 }
