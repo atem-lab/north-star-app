@@ -32,6 +32,7 @@ export function TasksTool() {
   const fresh = reads.isLoading ? 0 : mine.filter((t) => newForYou(t, me, lookedAt)).length
   return (
     <Button icon size="md"
+      word="Tasks"
       data-learn="tasks"
       pressed={open}
       badge={fresh}

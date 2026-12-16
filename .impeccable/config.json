@@ -179,6 +179,38 @@
         "value": "inter",
         "createdAt": "2026-12-14T23:58:47.986Z",
         "reason": "project decision D-337: Inter is North Star's reading/UI font (decisions.md, Design language); the flagged file is a dev-only preview shell"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          ".demo/hud/hud.css"
+        ],
+        "createdAt": "2026-12-16T00:32:05.551Z",
+        "reason": "North Star's own design: a card's colour is a bar inside its left edge (D-380), tasks edged in their card's colour (D-251); the rail's mark is a nav indicator. Throwaway demo."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          ".demo/hud/index.html"
+        ],
+        "createdAt": "2026-12-16T00:32:05.576Z",
+        "reason": "Cards rendered by hud.js follow D-380's left colour bar; throwaway demo."
+      },
+      {
+        "rule": "layout-transition",
+        "value": "*",
+        "files": [
+          ".demo/hud/hud.css"
+        ],
+        "createdAt": "2026-12-16T00:32:05.602Z",
+        "reason": "Throwaway HUD sketch in .demo/ (not built): Defter's tab growing and Şerit's rail opening are the ideas being shown."
+      },
+      {
+        "rule": "overused-font",
+        "value": "mona sans",
+        "createdAt": "2026-12-16T02:04:42.933Z"
       }
     ]
   }

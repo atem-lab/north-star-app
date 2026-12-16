@@ -72,8 +72,7 @@
   z-index: var(--z-1);
 }
 
-.stack .person:hover .swatch,
-.stack .person:focus-visible .swatch,
+/* Pointed at, only their name says it (no ring: a state is a fill, D-479); followed, their colour round them. */
 .stack .person[aria-pressed='true'] .swatch {
   outline-color: var(--peer);
 }
@@ -83,22 +82,33 @@
   background: none;
 }
 
-/* The name, right of the square while it's hovered. */
+/* The name, right of the circle while it's pointed at: an ink block as the spine's other states (D-496), square, in
+   the reading face, a dot of their colour before it. */
 .tip {
   position: absolute;
   top: 50%;
   left: calc(100% + var(--space-2));
-  transform: translateY(-50%);
-  padding: var(--space-half) var(--space-2);
-  border-radius: var(--radius-chip);
-  background: var(--peer);
-  color: var(--on-accent);
-  font-family: var(--font-mono);
+  z-index: var(--z-1);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  background: var(--fg-strong);
+  color: var(--bg);
+  font-family: var(--font-display);
   font-size: var(--text-xs);
   white-space: nowrap;
+  transform: translateY(-50%);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.tip::before {
+  content: '';
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--peer);
 }
 
 .person:hover .tip,
@@ -107,7 +117,7 @@
 }
 
 .where {
-  opacity: var(--o-soft);
+  opacity: var(--o-dim);
 }
 
 /* Away (D-331): the square faint and grey (Avatar's `away`), the name still in their colour on hover; nothing to

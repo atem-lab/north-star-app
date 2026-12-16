@@ -1,7 +1,7 @@
 // Settings' two ways in (D-054, D-064, D-097): your square and the gear, bottom left (D-175). The window itself is a
 // part, fetched the first time either is pressed (D-491; asked for ahead when the pointer or the keyboard comes to
 // them): meanwhile the gear works (`working`); a failed fetch leaves its ring red and says so at the foot.
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useAuth } from '../../data/auth'
 import { safePhoto, usePresence } from '../../data/presence'
 import { KEY } from '../../state/local'
@@ -10,6 +10,8 @@ import { themeAccent, useTheme } from '../../state/theme'
 import { useWork } from '../../state/work'
 import { useEnded } from '../foundation/ended'
 import { Avatar } from '../primitives/Avatar'
+import { InRows } from '../primitives/rows'
+import buttonStyles from '../primitives/Button.module.css'
 import { PartView } from './PartView'
 import { SettingsTool } from './SettingsTool'
 import { settingsWindow } from './settings.parts'
@@ -72,12 +74,15 @@ export function SettingsButton({ workspace, workspaceName, badge = 0 }: Props) {
   if (!user) return null
   const who = user.name || user.email || 'Account'
   const ahead = () => settingsWindow.ahead()
+  // In a group of rows (the spine's wide face, D-496) your square is a row with your name after it.
+  const row = useContext(InRows)
 
   return (
     <>
-      <button className={styles.account} data-filled onClick={() => show('account')} onPointerEnter={ahead} onFocus={ahead} aria-haspopup="dialog" aria-label={`Account: ${who}`} title={who}>
+      <button className={row ? `${buttonStyles.button} ${styles.accountRow}` : styles.account} data-row={row || undefined} data-size={row ? 'md' : undefined} data-filled={row ? undefined : ''} onClick={() => show('account')} onPointerEnter={ahead} onFocus={ahead} aria-haspopup="dialog" aria-label={`Account: ${who}`} title={who}>
         {/* In a workspace, your square is in the colour the others see you in (D-067). */}
         <Avatar name={who} photo={safePhoto(user.photoURL)} color={myColor ? themeAccent(myColor, theme) : 'var(--accent-cyan)'} />
+        {row && <span data-word>{user.name || 'You'}</span>}
       </button>
       <SettingsTool open={open} waiting={badge} working={busy} ended={ended} onAhead={ahead} onClick={() => show()} />
       {open && (

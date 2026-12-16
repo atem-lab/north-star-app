@@ -65,9 +65,9 @@ export function PromptPanel({ items, ariaLabel, empty, prompt = 'find…', head,
     if (!focus) return
     const raf = requestAnimationFrame(() => (field.current ?? root.current)?.focus())
     return () => cancelAnimationFrame(raf)
-    // Only as it opens.
+    // As it opens, and when it's asked to take the keys later (a menu shown by resting on it, then pressed, D-496).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [focus])
 
   return (
     <div

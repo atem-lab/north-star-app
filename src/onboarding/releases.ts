@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-16-spine',
+    date: '2026-12-16',
+    title: 'A column on the left',
+    items: [
+      // D-496: the breadcrumb and the left edge's tools become one paper column, the spine.
+      { title: 'Everything on the left, in one column', tab: 'left', line: 'Where you are on top, the canvas as a cover, what you can do in the middle, Talk, Tasks and Docs at the foot.', lessons: ['canvases'], go: { label: 'see the canvases', action: 'crumb-prompt' } },
+    ],
+  },
+  {
     id: '2026-12-16-find-learn',
     date: '2026-12-16',
     title: 'Find more, learn quietly',

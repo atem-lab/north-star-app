@@ -15,6 +15,10 @@ to keep documents; the agent beside all of it. This is where each opens.
 - **The right is one column** (D-435): the thing selected (a card's, a task's panel, D-219) and **the agent** (D-312, its
   orb in the corner while closed, D-407, D-408) share it by tabs, what came last in front. Its column has `full` too (D-424): the agent as the page, its chats
   beside the conversation, the canvas still beside it; it works alongside a place, never as one.
+- **The HUD is the spine (D-496):** what follows stands in one paper column on the left (DESIGN.md §HUD): the page's
+  actions in its middle, the places at its foot as rows with words (no `Canvas` row: the canvas is the cover on top;
+  from a page, back by its own `beside the canvas` or Escape). Where the lines below say bare buttons on the ground, or no
+  canvas button, this holds.
 - **The HUD on the left edge, bare buttons on the ground, nothing round them:**
   - the **open page's actions** at the middle of the left edge: the canvas's side nav (`+`, fit, the compass, `?`);
     a page's own while it's the page (Docs: write, upload, the compass; Talk and Tasks: the compass);

@@ -5,15 +5,8 @@ export default example({
   name: 'Hud',
   place: 'hud/layout',
   file: 'src/ui/patterns/Hud.tsx',
-  note: 'the breadcrumb top left, you and the gear bottom left; placed on the screen, so shown in the whole middle',
+  note: 'the workspaces page’s: North Star top left, you and the gear bottom left; placed on the screen, so shown in the whole middle',
   states: {
-    'the workspaces page': { size: 'full', note: 'the North Star mark in the breadcrumb’s place (D-480)', render: () => <Hud mark /> },
-    workspace: { size: 'full', render: () => <Hud crumbs={[{ label: 'workspaces', to: '/workspaces' }, { label: 'Pazar' }]} settingsName="Pazar" /> },
-    'in focus': { size: 'full', render: () => <Hud crumbs={[{ label: 'workspaces', to: '/workspaces' }, { label: 'Pazar', to: '/workspaces/demo' }, { label: 'Rivals' }]} settingsName="Pazar" /> },
-    'settings badge': { size: 'full', render: () => <Hud crumbs={[{ label: 'workspaces', to: '/workspaces' }, { label: 'Pazar' }]} settingsName="Pazar" settings={() => null} settingsBadge={2} /> },
-    'long names': {
-      size: 'full',
-      render: () => <Hud crumbs={[{ label: 'workspaces', to: '/workspaces' }, { label: 'A workspace with a very long name indeed', to: '/' }, { label: 'And a plane named at length too' }]} settingsName="x" />,
-    },
+    'the workspaces page': { size: 'full', note: 'North Star where the spine has it (D-480, D-496)', render: () => <Hud /> },
   },
 })

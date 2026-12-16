@@ -31,3 +31,14 @@
     padding-left: var(--space-2);
   }
 }
+
+/* As a row (the spine's wide face, D-496): your square, then your name, said as every row's word is. */
+.accountRow {
+  justify-content: flex-start;
+}
+
+/* Your own photo bare: the ring of your colour says whose cursor is whose to others, not to you. */
+.account img,
+.accountRow img {
+  border: 0;
+}

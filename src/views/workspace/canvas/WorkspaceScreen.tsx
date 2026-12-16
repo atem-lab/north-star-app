@@ -1,16 +1,14 @@
-// The workspace's screen as it's arranged (D-397): the HUD (breadcrumb, side nav, the bottom-left corner) over the
+// The workspace's screen as it's arranged (D-397): the spine down the left (D-496: where you are, what you do, the pages) beside the
 // canvas shown, and the finder. Pure: it reads the workspace it's given (`useWs()`), so the app (WorkspaceLayout, which
 // loads it), a lesson's demo (demo/views.tsx) and the gallery mount this one and a change to the HUD reaches all three;
 // the demo had a copy written by hand.
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { canvasPath, WORKSPACES } from '../../../app/paths'
-import { MAIN } from '../../../data/canvases'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { canvasPath } from '../../../app/paths'
 import { KIND_NAME, kindOfPiece } from '../../../data/pieces'
 import { swapCam } from './viewStore'
 import { isReducedMotion } from '../../../state/motion'
 import { DUR } from '../../../ui/foundation/motion'
-import { Hud } from '../../../ui/patterns/Hud'
 import { Toast } from '../../../ui/patterns/Toast'
 import { PeopleHere } from './PeopleHere'
 import type { WorkspaceSettings } from '../../../ui/patterns/SettingsButton'
@@ -20,9 +18,9 @@ import { ThreadsTool } from '../threads/ThreadsTool'
 import { TasksTool } from '../deck/TasksTool'
 import { DocsTool } from '../documents/DocsTool'
 import { CanvasBehind, Places } from '../places/Places'
-import { closePlace, PLACE_NAME, usePlace } from '../places/placeStore'
-import { Button } from '../../../ui/primitives/Button'
-import { CanvasCrumb } from './CanvasSwitch'
+import { PLACE_NAME, usePlace } from '../places/placeStore'
+import { Spine } from './Spine'
+import { CanvasCover } from './CanvasSwitch'
 import { CanvasView } from './CanvasView'
 import { useWs } from './context'
 import { SideNav } from './SideNav'
@@ -42,52 +40,40 @@ type Props = {
   children?: ReactNode
 }
 
-export function WorkspaceScreen({ shown, loading = false, editor, canvasName, settings, settingsBadge, children }: Props) {
-  const { wid, workspace, pieces, threads, canvases, documents } = useWs()
+export function WorkspaceScreen({ shown, loading = false, editor, settings, settingsBadge, children }: Props) {
+  const { wid, workspace, pieces, threads, documents } = useWs()
   const [params] = useSearchParams()
   // A plane in focus (D-184) is the view: its name ends the breadcrumb, and the canvas's `+` goes away.
   const focusId = params.get('focus')
   const focused = focusId ? pieces.find((p) => p.id === focusId) : undefined
-  // With one canvas the workspace's name opens the canvases (D-302); with more, the canvas's own crumb does.
-  const several = canvases.length > 1
-  const name = canvases.find((c) => c.id === shown)?.name ?? canvasName ?? ''
   const placePage = usePlace((s) => (s.page ? s.open : null))
+  const navigate = useNavigate()
   return (
     <div className={styles.app} data-app>
-      <Hud
-        crumbs={
-          // A place as the page (D-419): the workspace's name goes back to the canvas, the place's name ends it; the
-          // canvases' switch is the canvas's own, not shown on a page.
-          placePage
-            ? [
-                { label: 'workspaces', to: WORKSPACES },
-                { label: <Button link onClick={closePlace} title="back to the canvas">{workspace.name}</Button> },
-                { label: PLACE_NAME[placePage] },
-              ]
-            : [
-          { label: 'workspaces', to: WORKSPACES },
-          several
-            ? { label: workspace.name, to: canvasPath(wid, MAIN) }
-            : focused
-              ? { label: workspace.name, to: canvasPath(wid, shown) }
-              : { label: loading ? workspace.name : <CanvasCrumb label={workspace.name} current /> },
-          ...(several ? [focused ? { label: name, to: canvasPath(wid, shown) } : { label: <CanvasCrumb label={name} current /> }] : []),
-          // A document on its own goes by its document's title (D-232).
-          ...(focused ? [{ label: focused.name || documents?.find((d) => d.id === focused.docId)?.title || KIND_NAME[kindOfPiece(focused)] }] : []),
-        ]}
-        settings={settings}
-        settingsName={workspace.name}
-        settingsBadge={settingsBadge}
-        // Who's here, then the places over your square and the gear (D-412): Talk, Tasks, Docs.
-        corner={<PeopleHere />}
-        tools={
+      <Spine
+        name={workspace.name}
+        // The canvas shown, its box opening the canvases (D-302); not on a page, where the canvases' switch isn't the
+        // page's (D-419), nor while the workspace loads.
+        canvas={placePage || loading ? undefined : (narrow) => <CanvasCover narrow={narrow} />}
+        // A document on its own goes by its document's title (D-232).
+        focused={
+          focused && !placePage
+            ? { name: focused.name || documents?.find((d) => d.id === focused.docId)?.title || KIND_NAME[kindOfPiece(focused)], leave: () => navigate(canvasPath(wid, shown)) }
+            : undefined
+        }
+        doing={placePage ? PLACE_NAME[placePage] : focused ? 'On this piece' : 'On the canvas'}
+        actions={<SideNav wid={wid} focused={focused} editor={editor} />}
+        // The pages (D-412): Talk, Tasks and Docs beside the canvas or as the page (the canvas is the cover on top).
+        pages={
           <>
             <ThreadsTool wid={wid} threads={threads} />
             <TasksTool />
             <DocsTool />
           </>
         }
-        side={<SideNav wid={wid} focused={focused} editor={editor} />}
+        people={<PeopleHere />}
+        settings={settings}
+        settingsBadge={settingsBadge}
       />
       {/* One per canvas (D-302): going to another builds it anew, its camera its own. */}
       <CanvasBehind>{!loading && <CanvasView key={shown} />}</CanvasBehind>

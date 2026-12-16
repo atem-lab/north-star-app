@@ -182,6 +182,14 @@ export default [
         return { card: { x: r.left, r: r.right }, edge: innerWidth - (parseFloat(getComputedStyle(s).getPropertyValue('--sheet-x1')) || 0) }
       }, CARD)
       if (!(card.x >= 0 && card.r <= edge)) throw new Error(`the card isn't whole beside the panel: ${JSON.stringify({ card, edge })}`)
+      // The pointer off the card and the plane, on the spine's North Star: resting on a thing with a lesson shows its
+      // chip beside it, which hears Escape first (D-495).
+      const off = await f.read(() => {
+        const r = document.querySelector('nav[aria-label="Workspace"] a')?.getBoundingClientRect()
+        return r ? [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)] : [2, 2]
+      })
+      await f.page.mouse.move(off[0], off[1])
+      await f.tick(400)
       await f.key('Escape')
       await f.tick(LEAVE)
       await f.until('the panel left, still in focus', (s) => s.focused && !s.cardSelected && s.columns.length === 0 && s.sheetRight === 0)
@@ -206,14 +214,14 @@ export default [
     name: '5.1 0 fits: every plane in view after a pan',
     stage: 'canvas',
     async run(f) {
-      // Out of edit mode a press on a plane is the canvas's (D-186): dragged far to the left, the planes go off the
-      // screen.
+      // Out of edit mode a press on a plane is the canvas's (D-186): dragged far to the right, the planes go off the
+      // screen (to the right: away from the spine, D-496).
       const p = await box(f, '[data-target="plane:p-lunch"]')
       const at = [(p.x + p.r) / 2, (p.y + p.b) / 2]
       await f.page.mouse.move(at[0], at[1])
       await f.page.mouse.down()
       for (let i = 1; i <= 10; i++) {
-        await f.page.mouse.move(at[0] - i * 60, at[1] - i * 20)
+        await f.page.mouse.move(at[0] + i * 60, at[1] + i * 20)
         await f.tick(16)
       }
       await f.page.mouse.up()

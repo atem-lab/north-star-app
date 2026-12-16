@@ -126,6 +126,7 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
         icon
         hud
         right
+        word={plane ? 'Add to the plane' : 'Add'}
         label={
           // Drawn, not a glyph: a font's `+` is small and sits off centre.
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>

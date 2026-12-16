@@ -19,6 +19,9 @@
 //   with the rule under it. A symbol on it is drawn, never typed: `CloseIcon`, `PrevIcon`, `MoreIcon`… (hudIcons.tsx), one size per
 //   button size. A glyph has no words, so say what it does with `label` (read out; shown on hover unless `title` says
 //   more).
+// - `word`: in a group of rows (ButtonGroup `rows`, D-496) a glyph alone says its word after it, the whole width: this
+//   word, else `label` (a label that says more, `Talk, 3 new`, gives its short word here). Its corner mark sits at the
+//   row's end; on, the row is an ink block.
 // - `dot` is a magenta mark on its corner (something new, unread); `badge` a count there (CountBadge), magenta for
 //   what's new, `badgeTone` cyan for people waiting (the gear).
 // - `link`: no box, in the row's own face, colour and size, wrapping, underlined faint on hover: a name that goes somewhere
@@ -27,8 +30,9 @@
 // - `href`: it goes to a page instead of doing something: drawn as a link (`<a>`) with the same look; `away` opens it in
 //   a tab of its own, so what's open here stays as it was (the legal pages, the product page).
 // A caller's class only places it (margin, flex, shown on hover); it never repaints, repads or resizes it (D-344).
-import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
+import { useContext, type ButtonHTMLAttributes, type ReactNode, type Ref } from 'react'
 import { CountBadge } from './CountBadge'
+import { InRows } from './rows'
 import styles from './Button.module.css'
 
 export type ButtonTone = 'primary' | 'danger' | 'main' | 'hazard'
@@ -44,6 +48,7 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
   icon?: boolean
   // What a glyph alone does, read out (an icon has no words).
   label?: string
+  word?: string
   link?: boolean
   look?: boolean
   working?: boolean
@@ -57,8 +62,9 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
   away?: boolean
 }
 
-export function Button({ children, size = 'sm', tone, pressed, icon, label, link, look, working, ended, dot, badge, badgeTone, className, type = 'button', onClick, href, away, ...rest }: Props) {
+export function Button({ children, size = 'sm', tone, pressed, icon, label, word, link, look, working, ended, dot, badge, badgeTone, className, type = 'button', onClick, href, away, ...rest }: Props) {
   const cls = [styles.button, className].filter(Boolean).join(' ')
+  const row = useContext(InRows) && icon && !look && !href
   const sized = size === 'sm' ? undefined : size
   if (href)
     return (
@@ -72,7 +78,7 @@ export function Button({ children, size = 'sm', tone, pressed, icon, label, link
         {children}
       </span>
     )
-  const mark = badge ? <CountBadge count={badge} tone={badgeTone} /> : dot ? <span className={styles.dot} aria-hidden /> : null
+  const mark = badge ? <CountBadge count={badge} tone={badgeTone} placement={row ? 'inline' : 'corner'} /> : dot ? <span className={styles.dot} aria-hidden /> : null
   return (
     <button
       aria-label={label}
@@ -84,6 +90,7 @@ export function Button({ children, size = 'sm', tone, pressed, icon, label, link
       data-tone={tone}
       data-icon={icon || undefined}
       data-link={link || undefined}
+      data-row={row || undefined}
       data-mark={mark ? '' : undefined}
       aria-pressed={pressed}
       aria-busy={working || undefined}
@@ -92,6 +99,7 @@ export function Button({ children, size = 'sm', tone, pressed, icon, label, link
       onClick={working ? undefined : onClick}
     >
       {children}
+      {row && <span data-word>{word ?? label}</span>}
       {mark}
     </button>
   )

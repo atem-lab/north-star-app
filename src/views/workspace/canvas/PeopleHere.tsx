@@ -58,7 +58,7 @@ export function PeopleHere() {
                 onClick={() => toggle(p)}
               >
                 <Avatar name={p.name} photo={p.photo} color={tone(p.color)} away={p.away} className={styles.swatch} />
-                <span className={styles.tip} aria-hidden>
+                <span className={styles.tip} data-tip aria-hidden>
                   {p.name} <span className={styles.where}>· {on ? 'click to stop' : where(p)}</span>
                 </span>
               </button>

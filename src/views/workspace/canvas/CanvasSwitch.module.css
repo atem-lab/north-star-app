@@ -1,33 +1,249 @@
-/* The canvases in the breadcrumb (D-302): a crumb that opens the prompt. */
-.crumb {
-  min-width: 0;
+/* The canvases at the spine's top (CanvasSwitch.tsx, D-496 "Kapak"): the canvas shown as a cover, an ink block on the
+   spine's paper (dark on the dark theme's light paper, light on the light theme's dark one), its pieces as boxes in their
+   kind's colour, the workspace's name over it and the canvas's under it. Folded: the names written up the spine. */
+.cover,
+.headCover {
+  --cover-h: calc(var(--spine-w) * 0.65); /* the cover's height, about two thirds of the wide spine */
+  --cover-ink: var(--paper);
+  --cover-dim: color-mix(in srgb, var(--paper) var(--mix-strong), transparent); /* the cover's second line, a step under its ink */
+}
+
+.cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.cover[data-narrow] {
+  margin: 0;
+  align-items: center;
+}
+
+/* The cover itself: a press opens the canvases. A state is a fill (D-479): its ink a step toward the paper under the
+   pointer and while its menu is open, the keyboard's colour round it with the keys. */
+.face,
+.headCover {
+  position: relative;
+  display: block;
+  height: var(--cover-h);
   overflow: hidden;
   padding: 0;
   border: 0;
-  background: none;
-  color: var(--fg-dim);
+  background: var(--on-paper);
+  color: var(--cover-ink);
   font: inherit;
-  letter-spacing: inherit;
+  text-align: left;
+}
+
+.face {
+  width: 100%;
+  cursor: pointer;
+}
+
+.face:hover,
+.face[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--on-paper) var(--mix-near), var(--paper));
+}
+
+.face:focus-visible {
+  outline: var(--line-w-bold) solid var(--accent-cyan);
+  outline-offset: calc(-1 * var(--line-w-bold));
+}
+
+/* The menu's head when folded: the same cover, the menu's width. */
+.headCover {
+  min-width: var(--spine-w);
+}
+
+/* The pieces, fitted above the words, a shade carrying them down into the cover's ink. */
+.picture {
+  position: absolute;
+  inset: var(--space-3) var(--space-3) calc(var(--cover-h) * 0.42); /* tokens-ok: the words take the cover's lower part */
+  width: calc(100% - 2 * var(--space-3));
+  height: calc(var(--cover-h) * 0.58 - var(--space-3)); /* tokens-ok: the picture's share, what the words leave */
+}
+
+.piece {
+  fill: color-mix(in srgb, var(--tone) var(--mix-soft), var(--on-paper));
+}
+
+.band {
+  fill: var(--tone);
+}
+
+/* Which canvas of how many: a paper tab in the cover's corner, as a window's head is paper. */
+.tab {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: var(--space-1) var(--space-2);
+  background: var(--paper); /* kit-ok: a tab cut from the spine's paper into the cover, not a window's or a menu's head */
+  color: var(--on-paper);
+  font-size: calc(0.8 * var(--text-xs));
+}
+
+/* The workspace's name, as its tile on the workspaces page says it; the canvas's under it. */
+.ws,
+.cv,
+.line {
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.ws {
+  bottom: calc(var(--space-3) + var(--text-sm) * var(--lh-snug));
+  font-family: var(--font-control);
+  font-size: var(--text-title);
+  font-stretch: var(--stretch-control);
+  font-weight: var(--weight-control-go);
+  line-height: var(--lh-tight);
+}
+
+.cv {
+  bottom: var(--space-3);
+  right: calc(var(--space-3) + 2 * var(--control-sm));
+  color: var(--cover-dim);
+  font-size: var(--text-sm);
+  line-height: var(--lh-snug);
+}
+
+/* One canvas: the workspace's line where the canvas's name would be, two lines at most. */
+.line {
+  bottom: var(--space-3);
+  display: -webkit-box;
+  color: var(--cover-dim);
+  font-size: var(--text-xs);
+  line-height: var(--lh-snug);
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+:is(.cover, .headCover):has(.line) .ws {
+  bottom: calc(var(--space-3) + 2 * var(--text-xs) * var(--lh-snug) + var(--space-1));
+}
+
+/* The canvas before and after, in the cover's bottom right corner, in its ink. */
+.steps {
+  position: absolute;
+  right: var(--space-2);
+  top: calc(var(--cover-h) - var(--space-2) - var(--control-sm));
+  display: flex;
+  --fg: var(--cover-ink);
+  --fg-strong: var(--cover-ink);
+  --fg-dim: var(--cover-ink);
+  --fg-muted: var(--cover-ink);
+  --state-hover: color-mix(in srgb, var(--paper) var(--mix-pick), transparent);
+  color: var(--cover-ink);
+}
+
+/* A bar a canvas under the cover, the one shown in ink. */
+.bars {
+  display: flex;
+  gap: var(--space-half);
+}
+
+.bar {
+  flex: 1;
+  min-width: 0;
+  height: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--on-paper) var(--mix-pick), transparent); /* the others, a fifth of the ink */
   cursor: pointer;
-  transition: color var(--dur-fast) var(--ease-out);
 }
 
-.crumb[data-current] {
-  color: var(--fg-strong);
+.bar:hover {
+  background: var(--on-paper-dim);
 }
 
-.crumb:hover,
-.crumb[aria-expanded='true'] {
-  color: var(--fg-strong);
+.bar[aria-current] {
+  background: var(--on-paper);
 }
 
-.caret {
-  color: var(--fg-faint);
+.bar:focus-visible {
+  outline: var(--line-w) solid var(--accent-cyan);
+  outline-offset: var(--line-w);
 }
 
-.crumb:hover .caret,
-.crumb[aria-expanded='true'] .caret {
-  color: var(--accent-cyan);
+/* One canvas: another, in the cover's corner, while pointed at or with the keys. */
+.add {
+  position: absolute;
+  top: 0;
+  right: 0;
+  --fg: var(--cover-ink);
+  --fg-strong: var(--cover-ink);
+  --fg-dim: var(--cover-ink);
+  --fg-muted: var(--cover-ink);
+  color: var(--cover-ink);
+  opacity: 0;
+}
+
+.cover:hover .add,
+.add:focus-visible {
+  opacity: 1;
+}
+
+/* Folded: the workspace's name and the canvas's, written up the spine, read from its foot. */
+/* As wide as the spine, as North Star's square over it: its fill under the pointer from edge to edge. Written up, its
+   flex column runs across: `justify-content` puts one name or two in the middle of that width. */
+.up {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-half);
+  width: var(--spine-narrow-w);
+  padding: var(--space-3) 0;
+  border: 0;
+  background: none;
+  color: var(--on-paper);
+  font: inherit;
+  cursor: pointer;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+
+/* No fill under the pointer or while its menu is open, as nothing on the folded spine takes one (D-496). */
+.up:focus-visible {
+  outline: none;
+  background: var(--state-focus);
+}
+
+.upWs,
+.upCv {
+  display: block;
+  max-height: var(--cover-h);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upWs {
+  font-family: var(--font-control);
+  font-size: var(--text-lg);
+  font-stretch: var(--stretch-control);
+  font-weight: var(--weight-control-go);
+  line-height: var(--lh-tight);
+}
+
+.upCv {
+  color: var(--on-paper-dim);
+  font-size: var(--text-sm);
+  line-height: var(--lh-snug);
+}
+
+/* Nothing on it yet: said where the picture would be. */
+.empty {
+  position: absolute;
+  inset: 0 var(--space-3) calc(var(--cover-h) * 0.42);
+  display: grid;
+  place-items: center;
+  color: var(--cover-dim);
+  font-size: var(--text-xs);
 }

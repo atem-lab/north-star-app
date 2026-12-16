@@ -1,0 +1,143 @@
+// The workspace's spine (D-496, replacing the breadcrumb and the left edge's tools there, D-027, D-176, D-412): one
+// paper column down the left edge, read top to bottom as where you are, what you can do here, where else you can go.
+// Top: North Star's mark (back to your workspaces), the canvas shown as a cover with the workspace's name (CanvasCover;
+// on a page, the workspace's name alone), the piece in focus under it. Middle: what you do on what's shown (SideNav's tools;
+// a page's own on a page). Foot: the pages (Talk, Tasks, Docs; the canvas is the cover on top), who's
+// here, then apart from them you and settings, the fold.
+// Wide it says each tool's word (ButtonGroup `rows`); folded, the glyphs alone, as wide as the old rail. It is the
+// sheet's rail (`useSheetSpine`, `data-spine` on the root setting `--sheet-rail-w`): a column docks beside it and the
+// canvas keeps its middle in what's left. Folded by default; opened, kept so in this browser; a window under 1100 px folds it.
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { WORKSPACES } from '../../../app/paths'
+import { KEY, keepLocal, readLocal } from '../../../state/local'
+import { useSheetSpine } from '../../../ui/foundation/sheet'
+import { SettingsButton, type WorkspaceSettings } from '../../../ui/patterns/SettingsButton'
+import { Button } from '../../../ui/primitives/Button'
+import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
+import { Label } from '../../../ui/primitives/Label'
+import { CloseIcon, PrevIcon } from '../../../ui/primitives/hudIcons'
+import styles from './Spine.module.css'
+
+type Props = {
+  // The workspace's name, the top of where you are.
+  name: string
+  // The canvas shown, as a cover that opens the canvases (CanvasCover), the workspace's name in it; none on a page.
+  canvas?: (narrow: boolean) => ReactNode
+  // The piece in focus, and how to leave it.
+  focused?: { name: string; leave: () => void }
+  // What you do here, and over it what it's done on ("On the canvas", "In focus", a page's name).
+  doing: string
+  actions: ReactNode
+  // The pages: Talk, Tasks, Docs.
+  pages: ReactNode
+  // Who's here now.
+  people: ReactNode
+  settings?: WorkspaceSettings
+  settingsBadge?: number
+}
+
+// A window this narrow keeps the spine folded: a small laptop's window with a card's panel open would leave the canvas
+// a strip (D-496).
+const SMALL = '(max-width: 1099px)' // tokens-ok: under this the wide spine (232) and a panel (400) leave the canvas too little
+
+function useFolded() {
+  // Folded by default (the user, 2026-12-16): opened, it's kept so in this browser.
+  const [open, setOpen] = useState(() => readLocal(KEY.spineWide) === '1')
+  const [small, setSmall] = useState(() => typeof window !== 'undefined' && window.matchMedia(SMALL).matches)
+  useEffect(() => {
+    const q = window.matchMedia(SMALL)
+    const on = () => setSmall(q.matches)
+    q.addEventListener('change', on)
+    return () => q.removeEventListener('change', on)
+  }, [])
+  const narrow = !open || small
+  // The root says it, so the rail's width (`--sheet-rail-w`) and everything docked beside it follow; before the sheet
+  // measures it (useSheetSpine, after this) and before the canvas's first fit.
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.dataset.spine = narrow ? 'narrow' : 'wide'
+    return () => void delete root.dataset.spine
+  }, [narrow])
+  const fold = () => {
+    keepLocal(KEY.spineWide, open ? null : '1')
+    setOpen(!open)
+  }
+  return { narrow, small, fold }
+}
+
+export function Spine({ name, canvas, focused, doing, actions, pages, people, settings, settingsBadge }: Props) {
+  const { narrow, small, fold } = useFolded()
+  useSheetSpine()
+  const wide = !narrow
+  return (
+    <nav className={styles.spine} data-narrow={narrow || undefined} aria-label="Workspace">
+      <div className={styles.where}>
+        {/* The kit's name (D-486): North Star alone with the colour cursor still; folded, the cursor alone. */}
+        <Link to={WORKSPACES} className={styles.home} aria-label="North Star: your workspaces" title="your workspaces">
+          <span className={`name ${styles.mark}`} data-of="ns" data-bare="" data-plain="" data-cursor="colour">
+            <span className="of" aria-hidden="true">
+              {wide ? 'North Star' : ''}
+            </span>
+          </span>
+        </Link>
+        {canvas
+          ? canvas(narrow)
+          : wide
+            ? (
+                <p className={styles.workspace} title={name}>
+                  <Label face="control" className={styles.caps}>Workspace</Label>
+                  <span className={styles.name}>{name}</span>
+                </p>
+              )
+            : (
+                // Folded on a page: the workspace's name written up the spine, as the cover's folded names are.
+                <p className={styles.up} title={name}>{name}</p>
+              )}
+        {focused && (
+          <div className={styles.focus}>
+            {wide && (
+              <p className={styles.focusName} title={focused.name}>
+                <Label face="control" className={styles.caps}>In focus</Label>
+                <span className={styles.name}>{focused.name}</span>
+              </p>
+            )}
+            <Button icon size="md" label={`Leave ${focused.name}`} title="back to the canvas (esc)" onClick={focused.leave}>
+              <CloseIcon />
+            </Button>
+          </div>
+        )}
+      </div>
+
+      <div className={styles.doing} data-learn="sidenav">
+        {/* Folded too, unseen: the tools then stand where they stand opened. */}
+        <Label face="control" className={styles.caps}>{doing}</Label>
+        <ButtonGroup rows={wide} vertical label="Tools">
+          {actions}
+        </ButtonGroup>
+      </div>
+
+      <div className={styles.foot}>
+        {wide && <Label face="control" className={styles.caps}>Pages</Label>}
+        <ButtonGroup rows={wide} vertical label="Pages">
+          {pages}
+        </ButtonGroup>
+        {/* Who's here: a facepile opened, a stack folded; its head only while someone is (CSS, since PeopleHere draws nothing then). */}
+        <div className={styles.people}>
+          {wide && <Label face="control" className={styles.caps}>Here now</Label>}
+          {people}
+        </div>
+        <ButtonGroup rows={wide} vertical label="You and settings" className={styles.you}>
+          <SettingsButton workspace={settings} workspaceName={name} badge={settingsBadge} />
+          {!small && (
+            <Button icon size="md" word="Fold" label={wide ? 'Fold the side' : 'Open the side'} title={wide ? 'only the icons' : 'the icons with their words'} onClick={fold}>
+              <span className={styles.fold} data-open={narrow || undefined}>
+                <PrevIcon />
+              </span>
+            </Button>
+          )}
+        </ButtonGroup>
+      </div>
+    </nav>
+  )
+}

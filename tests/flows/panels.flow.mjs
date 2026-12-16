@@ -7,16 +7,18 @@ const CARD = '[data-target="card:r-greasy"]'
 const LEAVE = 1500
 const OPEN = 800
 
-// How far the sheet's left and right edges are from the window's: a column's reach on its side, 0 with none.
+// How far the sheet's left and right edges are from the window's: a column's reach on its side, 0 with none; on the
+// left the spine's width with none (D-496: the spine is a rail that is always there), `spine`.
 const sheet = (f) =>
   f.read(() => {
     const s = document.querySelector('[data-sheet]')
     const v = (n) => (s ? parseFloat(getComputedStyle(s).getPropertyValue(n)) || 0 : 0)
-    return { x0: v('--sheet-x0'), x1: v('--sheet-x1') }
+    const spine = document.querySelector('nav[aria-label="Workspace"]')?.getBoundingClientRect().width ?? 0
+    return { x0: v('--sheet-x0'), x1: v('--sheet-x1'), spine: Math.round(spine) }
   })
 const sheetHome = async (f, what) => {
   const s = await sheet(f)
-  if (s.x0 !== 0 || s.x1 !== 0) throw new Error(`${what}: the sheet is still drawn back ${JSON.stringify(s)}`)
+  if (s.x0 !== s.spine || s.x1 !== 0) throw new Error(`${what}: the sheet is still drawn back ${JSON.stringify(s)}`)
 }
 // A press on the last button whose words are `text` (the focus dock's `unfocus` has no label of its own).
 const pressWord = async (f, text) => {
@@ -69,11 +71,14 @@ export default [
     stage: 'plane-focus',
     async run(f) {
       await openCard(f)
-      // Beside the top card, well clear of the cards, still inside what's left of the screen.
+      // Over the top cards, well clear of them, in the middle of what's left of the screen between the spine and the
+      // panel (D-496: a narrow window has little room beside both).
       const at = await f.read(() => {
         const all = document.querySelectorAll('[data-target="card:c-office"]')
         const r = all[all.length - 1].getBoundingClientRect()
-        return [r.right + 120, r.top + r.height / 2]
+        const left = document.querySelector('nav[aria-label="Workspace"]')?.getBoundingClientRect().right ?? 0
+        const right = document.querySelector('aside[data-learn="card-panel"]')?.getBoundingClientRect().left ?? innerWidth
+        return [Math.round((left + right) / 2), Math.round(r.top - 40)]
       })
       const hit = await f.read(([x, y]) => !document.elementFromPoint(x, y)?.closest('[data-target], aside, button'), at)
       if (!hit) throw new Error(`the spot clicked isn't empty plane: ${at}`)

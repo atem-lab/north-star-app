@@ -12,12 +12,14 @@
 //                            tools stand on it, so the ground never passes over them as the sheet travels
 // The rail (D-389): the HUD's tools on the left edge stay where they are, and while a column is docked the sheet draws
 // back off them too, so they're left on the ground beside it (`useSheetRail`, the HUD's).
+// The workspace's spine (D-496, `useSheetSpine`) is a rail that is always there: the sheet's left edge is its width
+// even with no column, so the canvas keeps its middle in what's left of the window (D-435) and nothing lands under it.
 // The layers outlive the columns: when the last one leaves, the sheet still has to travel back.
 // Who reads them says so with `data-sheet`, and they are a rule for those, never on the root (pageValues.ts).
 import { useLayoutEffect, type RefObject } from 'react'
 import { isReducedMotion } from '../../state/motion'
 import { DUR } from './motionTokens'
-import { tokenPx } from '../../styles/cssToken'
+import { forgetTokens, tokenPx } from '../../styles/cssToken'
 import { pageValue, setPageValue } from './pageValues'
 import styles from './Sheet.module.css'
 
@@ -25,6 +27,7 @@ type Side = 'right' | 'left'
 
 const columns = new Map<HTMLElement, Side>()
 let rails = 0
+let spines = 0
 let layers: HTMLElement[] | null = null
 // Kept while the sheet travels home: the tools it drew back off are still there.
 let cut = 0
@@ -80,9 +83,13 @@ function measure() {
   const rail = open && rails > 0 && !covered ? railW : 0
   if (open) cut = rail
   else if (!layers?.[0].hasAttribute('data-open')) cut = rails > 0 ? railW : 0
+  // The spine's width, kept clear with no column too.
+  const base = spines > 0 ? railW : 0
   if (!open && !layers) {
     // Known before the first column: the layers are made with the cut where it will be.
     setPageValue('--sheet-cut', `${cut}px`)
+    setPageValue('--sheet-x0', `${base}px`)
+    tell({ x0: base, x1: 0 })
     return
   }
   // Made before the first move is written, and laid out once at rest: made in the same step they'd start where they
@@ -91,14 +98,11 @@ function measure() {
     layers = make()
     void layers[0].offsetWidth
   }
-  const x0 = left || rail || gap
+  const x0 = left || rail || (open ? gap : base)
   const x1 = right || gap
   setPageValue('--sheet-x0', `${x0}px`)
   setPageValue('--sheet-x1', `${x1}px`)
-  if (x0 !== edges.x0 || x1 !== edges.x1) {
-    edges = { x0, x1 }
-    for (const fn of heard) fn(edges)
-  }
+  tell({ x0, x1 })
   setPageValue('--sheet-b', `${gap}px`)
   setPageValue('--sheet-rail', `${rail}px`)
   setPageValue('--sheet-round', `${round}px`)
@@ -108,6 +112,12 @@ function measure() {
     el.toggleAttribute('data-reduced', isReducedMotion())
     el.toggleAttribute('data-open', open)
   }
+}
+
+function tell(e: Edges) {
+  if (e.x0 === edges.x0 && e.x1 === edges.x1) return
+  edges = e
+  for (const fn of heard) fn(edges)
 }
 
 // While the HUD's tools stand on the ground they read its colours (`data-rail-ground` on the root, tokens.css, D-421):
@@ -124,8 +134,12 @@ const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(
 if (typeof window !== 'undefined') window.addEventListener('resize', measure)
 // A column can move without changing size: a document read beside the agent steps aside as the agent's column opens and
 // closes (`data-agent-open` on the root: Agent.tsx). A dragged width changes the column's own size, which `watch` sees.
+// The spine folding or opening (`data-spine`, D-496) changes the rail's width.
 if (typeof MutationObserver !== 'undefined')
-  new MutationObserver(() => columns.size && measure()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-agent-open'] })
+  new MutationObserver((changes) => {
+    if (changes.some((c) => c.attributeName === 'data-spine')) forgetTokens()
+    if (columns.size || spines) measure()
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-agent-open', 'data-spine'] })
 
 // A docked column is on the ground while `present` (false as soon as it starts leaving, so the sheet comes back as it
 // breaks apart, not after).
@@ -152,6 +166,23 @@ export function useSheetRail(on = true) {
     measure()
     return () => {
       rails--
+      measure()
+    }
+  }, [on])
+}
+
+// The workspace's spine (D-496): a rail that is always there, its width the sheet's left edge even with no column.
+export function useSheetSpine(on = true) {
+  useLayoutEffect(() => {
+    if (!on) return
+    // Its width was read before the root said wide or narrow (`data-spine`): read it again.
+    forgetTokens()
+    rails++
+    spines++
+    measure()
+    return () => {
+      rails--
+      spines--
       measure()
     }
   }, [on])

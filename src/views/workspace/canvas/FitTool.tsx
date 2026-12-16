@@ -8,6 +8,7 @@ export function FitTool({ plane }: { plane: string | null }) {
   const focused = plane !== null
   return (
     <Button icon size="md"
+      word="Fit"
       label={focused ? 'Fit the plane to the screen' : 'Fit everything on the canvas'}
       title={focused ? 'fit the plane (0)' : 'fit everything (0)'}
       onClick={fitHere}

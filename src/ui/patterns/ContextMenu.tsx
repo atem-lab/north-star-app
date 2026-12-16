@@ -24,11 +24,14 @@ type Props = {
   empty?: string
   wide?: boolean
   more?: (typed: string) => PromptEntry[]
+  // Takes the keyboard as it opens (true); false for one opened by resting the pointer on its anchor (the spine's
+  // canvases, D-496), which mustn't take the keys from whatever has them.
+  focus?: boolean
   'data-learn'?: string
 }
 
 // `data-learn` names it for the onboarding's lessons (D-315): the right-click menu, the move-to prompt.
-export function ContextMenu({ at, within, items, what, head, line, onClose, prompt, empty, wide, more, 'data-learn': learnAs }: Props) {
+export function ContextMenu({ at, within, items, what, head, line, onClose, prompt, empty, wide, more, focus, 'data-learn': learnAs }: Props) {
   const root = useRef<HTMLElement>(null)
   useFocusCameFrom(root)
   return (
@@ -44,7 +47,7 @@ export function ContextMenu({ at, within, items, what, head, line, onClose, prom
       onContextMenu={(e: React.MouseEvent) => (e.preventDefault(), e.stopPropagation())}
     >
       <Appear className={styles.cells}>
-        <PromptPanel head={head} line={line} items={items} ariaLabel={prompt ? what : `On this ${what}`} prompt={prompt ?? 'find…'} empty={empty} onClose={onClose} more={more} />
+        <PromptPanel head={head} line={line} items={items} ariaLabel={prompt ? what : `On this ${what}`} prompt={prompt ?? 'find…'} empty={empty} onClose={onClose} more={more} focus={focus} />
       </Appear>
     </Popover>
   )

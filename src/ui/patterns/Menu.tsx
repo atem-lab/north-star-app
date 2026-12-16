@@ -1,16 +1,21 @@
 // A dropdown menu (D-053): a trigger, the one dropdown trigger (D-344), opening a menu (PromptPanel, D-222) under it,
 // above it (`up`) or beside it (`right`), in the one positioner (Popover, D-482's step 4: over everything, a docked
 // column too). Tick rows keep it open; anything else runs and closes it. Escape closes it and gives focus back to the
-// trigger, a press outside closes it. `hud` only sizes the trigger as the HUD's tools.
+// trigger, a press outside closes it. `hud` only sizes the trigger as the HUD's tools. A glyph trigger in a group of rows
+// (ButtonGroup `rows`, D-496) is the row Button draws there: its glyph, its `word` after it, the whole width.
 import { AnimatePresence } from 'motion/react'
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Popover } from './Popover'
 import { Appear } from '../primitives/Appear'
 import type { PromptEntry } from '../foundation/promptModel'
 import { PromptPanel } from './PromptPanel'
 import styles from './Menu.module.css'
+import buttonStyles from '../primitives/Button.module.css'
+import { InRows } from '../primitives/rows'
 
 type Props = {
+  // Its word in a group of rows (D-496), after its glyph.
+  word?: string
   // What the trigger says, e.g. "show" or "+".
   label: ReactNode
   // Faint text after the label, e.g. "5/5" or "any".
@@ -49,7 +54,7 @@ type Props = {
   onClose?: () => void
 }
 
-export function Menu({ label, summary, items, up, right, alignEnd, primary, icon, quiet, hud, plain, active, ariaLabel, empty, prompt, head, 'data-learn': learnAs, panelLearn, onOpen, onClose }: Props) {
+export function Menu({ word, label, summary, items, up, right, alignEnd, primary, icon, quiet, hud, plain, active, ariaLabel, empty, prompt, head, 'data-learn': learnAs, panelLearn, onOpen, onClose }: Props) {
   const [open, setOpen] = useState(false)
   const said = useRef({ onOpen, onClose, was: false })
   said.current = { ...said.current, onOpen, onClose }
@@ -62,6 +67,7 @@ export function Menu({ label, summary, items, up, right, alignEnd, primary, icon
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const id = useId()
+  const row = useContext(InRows) && !!icon
 
   const close = (refocus = true) => {
     setOpen(false)
@@ -94,7 +100,9 @@ export function Menu({ label, summary, items, up, right, alignEnd, primary, icon
     <div ref={root} className={styles.root}>
       <button
         ref={trigger}
-        className={icon ? styles.icon : primary ? styles.primary : plain ? styles.plain : styles.trigger}
+        className={row ? buttonStyles.button : icon ? styles.icon : primary ? styles.primary : plain ? styles.plain : styles.trigger}
+        data-row={row || undefined}
+        data-size={row ? 'md' : undefined}
         aria-haspopup="menu"
         aria-expanded={open}
         data-active={active || undefined}
@@ -110,7 +118,8 @@ export function Menu({ label, summary, items, up, right, alignEnd, primary, icon
           if (e.key === 'ArrowDown' && !open) (e.preventDefault(), setOpen(true))
         }}
       >
-        <span className={styles.label}>{label}</span>
+        {row ? label : <span className={styles.label}>{label}</span>}
+        {row && <span data-word>{word ?? ariaLabel}</span>}
         {summary !== undefined && <span className={styles.summary}>{summary}</span>}
         {!primary && !icon && (
           <span className={styles.caret} aria-hidden>

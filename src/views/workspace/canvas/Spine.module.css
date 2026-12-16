@@ -1,0 +1,405 @@
+/* Wide, the spine is the rail (`--sheet-rail-w`): what docks on the left starts after it, the canvas keeps clear of it.
+   Here, not in tokens.css, so the first load doesn't carry it. */
+:global(:root[data-spine='wide']) {
+  --sheet-rail-w: var(--spine-w);
+}
+
+:global(:root[data-spine='narrow']) {
+  --sheet-rail-w: var(--spine-narrow-w);
+}
+
+/* The workspace's spine (Spine.tsx, D-496): a paper column down the left edge, the whole window's height, as wide as
+   the sheet's rail (`--sheet-rail-w`: `--spine-w` wide, `--spine-narrow-w` folded). Paper as a window's head (D-482),
+   what's on it reading the paper's ink. Three parts: where you are on top, what you do in the middle, the pages and
+   you at the foot. */
+.spine {
+  /* Where a glyph stands from the spine's edge, folded or opened (the folded spine's middle), and a circle's overhang
+     past a glyph on each side. */
+  --glyph-x: calc((var(--spine-narrow-w) - var(--tool-icon)) / 2);
+  --circle-out: calc((var(--hud-tool) - var(--tool-icon)) / 2);
+  --fg: var(--on-paper);
+  --fg-strong: var(--on-paper);
+  --fg-dim: var(--on-paper-dim);
+  --fg-muted: var(--on-paper-dim);
+  --bg: var(--paper);
+  --state-hover: color-mix(in srgb, var(--on-paper) var(--mix-pick), transparent);
+  position: fixed;
+  z-index: var(--z-panel);
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: var(--sheet-rail-w);
+  padding: var(--space-4) var(--space-2);
+  overflow: hidden auto;
+  background: var(--paper); /* kit-ok: the spine is a column of paper down the window, not a window's or a menu's head (D-496) */
+  color: var(--on-paper);
+}
+.spine[data-narrow] {
+  justify-items: center;
+  padding-inline: 0;
+}
+
+.where,
+.doing,
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  width: 100%;
+}
+
+.spine[data-narrow] :is(.where, .doing, .foot) {
+  align-items: center;
+}
+
+.where {
+  gap: var(--space-3);
+}
+
+/* The middle: in the middle of the spine's height, not of what the top and the foot leave, so its glyphs stay put
+   when the spine folds or opens (the top is a cover opened, two names folded). Its head is there folded too, unseen.
+   A window too short for that keeps it in the flow between them. */
+.doing {
+  position: absolute;
+  top: 50%;
+  left: var(--space-2);
+  right: var(--space-2);
+  width: auto;
+  translate: 0 -50%;
+}
+
+.spine[data-narrow] .doing {
+  left: 0;
+  right: 0;
+}
+
+.spine[data-narrow] .doing > .caps {
+  visibility: hidden;
+}
+
+@media (max-height: 759px) { /* tokens-ok: under this the top, the middle and the foot no longer fit apart */
+  .doing {
+    position: static;
+    align-self: center;
+    translate: none;
+    padding-block: var(--space-6);
+  }
+}
+
+.foot {
+  grid-row: 3;
+  gap: var(--space-3);
+}
+
+/* Small capitals over a part (Label `control`): what it's about. */
+.caps {
+  display: block;
+  overflow: hidden;
+  /* Lined up with the glyphs under it (see the rows). */
+  padding-inline: calc(var(--glyph-x) - var(--space-2));
+  white-space: nowrap;
+  font-size: calc(0.875 * var(--text-xs));
+}
+
+/* North Star, back to your workspaces: the kit's name across the spine's inside (`--mark-size`, the workspaces page's
+   too); folded, its colour cursor alone in the middle of a square as wide as the spine. A state is a fill. */
+.home {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Opened: the spine's whole width from its top, as the folded square is; the name's ink with even room round it (its
+     box runs a little under the baseline, so less padding there). The workspaces page puts its mark in this same box. */
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-2)) 0;
+  padding: calc(var(--space-3) - var(--space-half)) var(--space-2) calc(var(--space-1) + var(--space-half)) calc(var(--space-2) - var(--space-half)); /* the N's side bearing: a hair less on the left */
+  color: var(--on-paper);
+  text-decoration: none;
+}
+
+.spine[data-narrow] .home {
+  width: var(--spine-narrow-w);
+  height: var(--spine-narrow-w);
+  margin-top: calc(-1 * var(--space-4));
+  padding: 0;
+}
+
+/* The name's box is its baseline (name.css: line-height 0) and the cursor stands on it: half the cursor's height
+   (name.css's --cursor-h, 0.8944 of the size) down puts the cursor in the square's middle. */
+.spine[data-narrow] .mark {
+  translate: 0 calc(var(--cursor-h) / 2);
+}
+
+.home:hover,
+.home:focus-visible {
+  outline: none;
+  background: var(--state-hover);
+}
+
+.mark {
+  --name-size: var(--mark-size);
+  --atem-white: var(--on-paper);
+}
+
+/* Folded: the cursor alone, with no letter before it to stand after. */
+.spine[data-narrow] .mark::after {
+  margin-left: 0;
+}
+
+/* The app's JetBrains Mono for the name's label, as the workspaces page's (Hud.module.css): the face fetched once. */
+.mark.mark[data-of] :global(.of) {
+  font-family: var(--font-mono);
+}
+
+/* The workspace: its name in the reading face, two lines at most. */
+.workspace,
+.focusName {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  min-width: 0;
+  margin: 0;
+}
+
+.workspace .caps,
+.focusName .caps {
+  padding: 0;
+}
+
+.workspace {
+  padding-inline: var(--space-3);
+}
+
+.name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  line-height: var(--lh-tight);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.focusName .name {
+  font-size: var(--text-sm);
+}
+
+/* The piece in focus: under the canvas, its name and the way out. */
+.focus {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-left: var(--space-3);
+  border-left: var(--line-w-bold) solid var(--on-paper);
+}
+
+.spine[data-narrow] .focus {
+  padding: 0;
+  border: 0;
+}
+
+.focusName {
+  flex: 1;
+}
+
+/* You and settings: apart from the pages, they're about you, not about the workspace. */
+.you {
+  margin-top: var(--space-4);
+}
+
+/* Who's here: their squares on a row of their own, lined up with the rows' glyphs. */
+/* Who's here (PeopleHere): opened, `HERE NOW` over their circles side by side, overlapping, lined up with the rows'
+   glyphs; folded, the circles stacked. Nobody here, nothing (not even the head). */
+.people {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+
+.people:not(:has([data-learn='people'])) {
+  display: none;
+}
+
+.people > .caps {
+  padding: 0;
+}
+
+.spine:not([data-narrow]) .people {
+  padding-inline: calc(var(--glyph-x) - var(--space-2));
+}
+
+.spine:not([data-narrow]) .people ul {
+  flex-direction: row;
+  margin-left: calc(-1 * var(--circle-out));
+}
+
+.spine:not([data-narrow]) .people li + li {
+  margin-top: 0;
+  margin-left: calc(-1 * var(--space-1));
+}
+
+.spine:not([data-narrow]) .people li:last-child:not(:first-child) > :not(button) {
+  margin-left: var(--space-2);
+}
+
+.spine[data-narrow] .people {
+  align-items: center;
+  padding-top: 0;
+}
+
+/* The fold's arrow points the way it goes, flipped at once (no motion on the HUD's glyphs). */
+.fold {
+  display: flex;
+}
+
+.fold > svg {
+  width: var(--tool-icon);
+  height: var(--tool-icon);
+}
+
+.fold[data-open] {
+  transform: scaleX(-1);
+}
+
+/* Folded on a page (no canvas): the workspace's name up the spine, as CanvasCover's folded names. */
+.up {
+  display: flex;
+  justify-content: center;
+  width: var(--spine-narrow-w);
+  max-height: calc(var(--spine-w) * 1.05);
+  margin: 0;
+  padding: var(--space-3) 0;
+  overflow: hidden;
+  font-family: var(--font-control);
+  font-size: var(--text-lg);
+  font-stretch: var(--stretch-control);
+  font-weight: var(--weight-control-go);
+  line-height: var(--lh-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+
+/* Rows (D-496): each cell the column's whole width. A glyph button in here is a row (Button's `data-row`, its word in
+   `data-word`): the glyph, its word after it, its mark at the end. No rule under it: a state is a fill (D-479), the
+   grey under the pointer, an ink block when on, as a side list's page you're on (SideList on paper, D-491). Written
+   here, where the only rows are, not in Button's or ButtonGroup's CSS: those come with the first load. */
+.spine [data-rows] {
+  align-items: stretch;
+  width: 100%;
+}
+
+.spine [data-rows] [data-row] {
+  justify-content: flex-start;
+  gap: var(--space-3);
+  /* Edge to edge, as North Star's cell and the folded rows: the fill under the pointer from one side of the spine to
+     the other. The glyph where it stands folded, in the middle of the folded spine: nothing moves as it opens or folds. */
+  width: calc(100% + 2 * var(--space-2));
+  margin-inline: calc(-1 * var(--space-2));
+  padding: 0 calc(var(--space-3) + var(--space-2)) 0 var(--glyph-x);
+}
+
+.spine [data-rows] [data-row]::after {
+  content: none;
+}
+
+.spine [data-rows] [data-row]:hover:not(:disabled) {
+  background: var(--state-hover);
+}
+
+.spine [data-rows] [data-row]:is([aria-pressed='true'], [data-on]) {
+  background: var(--fg-strong);
+  color: var(--bg);
+}
+
+.spine [data-rows] [data-row] > svg:first-child {
+  margin-inline: 0;
+}
+
+.spine [data-rows] [data-word] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spine [data-rows] [data-word] ~ * {
+  margin-left: auto;
+}
+
+.spine [data-rows] [data-row] > [aria-hidden]:last-child:not(svg) {
+  position: static;
+  box-shadow: none;
+}
+
+
+/* Folded, a glyph that's on (the page shown) is the same ink block as its row opened, not the buttons' rule under it. */
+.spine[data-narrow] button[data-icon]:is([aria-pressed='true'], [data-on]) {
+  background: var(--fg-strong);
+  color: var(--bg);
+}
+
+.spine[data-narrow] button[data-icon]:is([aria-pressed='true'], [data-on])::after {
+  content: none;
+}
+
+/* Folded, a count sits on its glyph's corner inside its own cell, never over the one under it. */
+.spine[data-narrow] button[data-icon] {
+  position: relative;
+}
+
+.spine[data-narrow] button[data-icon] > [data-placement='corner'] {
+  top: 0;
+  right: 0;
+  translate: 25% -25%;
+}
+
+/* Your square at the foot, as big as the others' (the HUD's cell), taking only a glyph's room in its row so your name
+   lines up with the words above it. */
+.spine [data-rows] button[aria-label^='Account:'] > span:first-child {
+  margin-inline: calc(-1 * var(--circle-out));
+  /* Its letter as the others' circles say theirs, not in the row's capitals. */
+  font-family: var(--font-mono);
+  font-weight: var(--weight-regular);
+}
+
+/* Folded, North Star's square and the names under it are one column of full-width cells, edge to edge. */
+.spine[data-narrow] .where {
+  gap: 0;
+}
+
+/* Your circle has air over and under it (ButtonGroup gives a filled cell that, folded); opened, its row gets the same,
+   so the glyphs over and under it stand where they stand folded. */
+.spine [data-rows] > button[aria-label^='Account:'] {
+  /* Taller than the circle by as much room as it has on its left, so its fill under the pointer has the same room all
+     round it; the circle's centre where it was. */
+  height: calc(var(--hud-tool) + 2 * var(--space-2));
+  margin-block: calc(var(--circle-out) - var(--space-2));
+}
+
+/* Who's here on the paper: each circle edged in the paper so they read apart, and a name pointed at an ink block with
+   the paper's colour on it. Opened, the name stands over the circles, not on the next one in the row. */
+.people {
+  --bg: var(--paper);
+}
+
+.spine:not([data-narrow]) .people [data-tip] {
+  top: auto;
+  bottom: calc(100% + var(--space-1));
+  left: 0;
+  transform: none;
+}
+
+/* Folded, nothing takes a fill under the pointer (the glyph's ink going strong is enough); opened, every row does. What
+   is on, open or pressed keeps its block, the keyboard its colour. */
+.spine[data-narrow] :is(button, a):is(:hover, :active):not([aria-pressed='true'], [data-on], [aria-expanded='true'], :focus-visible) {
+  background: none;
+}
+
+/* The `+`'s glyph goes blue when pointed at or open, opened too (Menu.module.css `.icon`). */
+.spine [data-learn='plus']:is(:hover, :focus-visible, [aria-expanded='true']) svg {
+  color: var(--accent-blue);
+}

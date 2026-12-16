@@ -21,7 +21,8 @@ bölelim, burası, bütün canvas ve everywhere … adı canvas olsun, ve ortakl
 
 - **A workspace has one or more canvases.** It starts with one; nothing changes for someone who never adds a second.
   Named **canvas** (not "section": that's the framed text, D-130). Not pages or view tabs (D-174 stays in spirit): you
-  switch from the breadcrumb.
+  switch from the breadcrumb (since D-496 the spine's cover: the canvas's picture, a tab, arrows and a bar a canvas; folded,
+  the names up the spine, rested on or pressed for the canvases' menu).
 - **What's shared is the workspace's, not the canvas's.** Items (cards, links, packages, tasks, documents' files,
   evidence, threads) belong to the workspace; a card can already sit on planes on different canvases (D-281).
   **Components (pieces) can be shared too:** the same piece on several canvases, at its own spot on each.

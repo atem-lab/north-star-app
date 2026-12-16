@@ -58,15 +58,15 @@
   color: var(--on-accent);
 }
 
-/* The side nav's `+` (D-178): a HUD tool (a Button `icon` at `md`, D-384), its glyph magenta; open, lit like a tool that's
-   on, in magenta. */
+/* The side nav's `+` (D-178): a HUD tool (a Button `icon` at `md`, D-384), in the tools' ink at rest; pointed at or
+   open, its glyph blue (D-496: magenta is no longer the app's lead colour). */
 .icon {
   composes: button from '../primitives/Button.module.css';
-  --button-on: var(--accent-magenta);
+  --button-on: var(--accent-blue);
   width: var(--control);
   height: var(--control);
   padding: 0;
-  color: var(--accent-magenta);
+  color: var(--fg-dim);
 }
 
 .icon .label {
@@ -86,8 +86,9 @@
 }
 
 .icon:hover,
-.icon:focus-visible {
-  color: var(--accent-magenta);
+.icon:focus-visible,
+.icon[aria-expanded='true'] {
+  color: var(--accent-blue);
 }
 
 /* Grey like the side nav's fit (go to, D-196), lit while hovered or open. */

@@ -19,6 +19,8 @@ export const KEY = {
   // The address a sign-in link was sent to, and when (data/signInWays.ts, D-474): a day at most.
   signInEmail: 'north-star.sign-in-email',
   split: 'north-star.split',
+  // The workspace's spine opened to its words (views/workspace/canvas/Spine.tsx, D-496); folded by default.
+  spineWide: 'north-star.spine.wide',
   snap: 'north-star.snap',
   guides: 'north-star.guides',
   settingsAt: 'north-star.settings-at',

@@ -12,6 +12,7 @@ export function GuideTool() {
   const open = useGuideShown((s) => s.open)
   return (
     <Button icon size="md"
+      word="Guide"
       pressed={open}
       label={`Guide: every note again${dot ? ', something new' : ''}`}
       dot={dot}

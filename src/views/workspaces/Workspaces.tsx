@@ -272,7 +272,7 @@ export function Workspaces({ user }: { user: AuthUser }) {
   )
   return (
     <main className={styles.page} onDragOver={onDragOver} onDragLeave={(e) => !e.relatedTarget && setDragging(false)} onDrop={onDrop}>
-      <Hud mark />
+      <Hud />
 
       <div className={styles.wrap}>
         <header className={styles.head}>

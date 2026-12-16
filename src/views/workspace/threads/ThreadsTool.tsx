@@ -18,6 +18,7 @@ export function ThreadsTool({ wid, threads }: { wid: string; threads: WithId<Thr
   const { fresh, mentions } = freshTalk(threads, seen, me)
   return (
     <Button icon size="md"
+      word="Talk"
       pressed={open}
       badge={mentions}
       dot={fresh.length > 0}

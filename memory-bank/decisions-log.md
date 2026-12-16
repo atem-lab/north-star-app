@@ -8832,6 +8832,75 @@ the repo variable `VITE_FIREBASE_AUTH_DOMAIN` (2026-12-15); pushed that day.
   quiet mode with nothing shown; the guide as the old list.
 - **Not yet:** every message found (a server word index); light theme and touch seen; the chip's pager with two due.
 
+
+### D-496 · 2026-12-16 · Accepted (the user, of nine looks served at .demo/hud/, "Sırt": "harikulade, yani çok daha iyi"; then "büyük bir P ye ihtiyacımız yok … canvası gösteren dropdown da daha güzel dizayn edilebilir … şimdi gerçek uygulamaya bunu implemente et ama sadece hud kısmını"): the workspace's HUD is one paper column on the left, the spine
+- **What** (replacing D-027's breadcrumb and corner and D-176's side nav, in a workspace only; the workspaces page keeps
+  its Hud): `Spine` (src/views/workspace/canvas/Spine.tsx), a paper column the window's height, read top to bottom.
+  Top, where you are: North Star's mark (to your workspaces; folded, its colour cursor alone), the canvas shown as a
+  cover with the workspace's name (below; on a page the workspace's name alone), and the piece in focus under it with its
+  way out. No big letter tile. Middle,
+  what you do (`ON THE CANVAS`, `ON THIS PIECE`, or the page's name): SideNav's tools as rows. Foot: `PAGES` (Talk,
+  Tasks, Docs; the one shown an ink block; no Canvas row, the user: "canvası aldır pages dan", the cover is the canvas),
+  who's here (opened: `HERE NOW` over their circles side by side, folded a stack; nothing when nobody is), then a space
+  apart you with your name (your circle as big as theirs, the HUD's cell: the user, "profil fotoları daha büyük olabilir"),
+  Settings, `fold`. The spine's sides `--space-2`; folded 46 px (the user: "folded iken neden horizontal padding'i
+  azaltmadın"); the cover as wide
+  as North Star's mark (`--mark-size` 34), both lined up.
+- **Folded and wide:** folded by default (the user, after seeing it: "side nav default collapsed gelsin"), 46 px, the
+  glyphs alone and North Star's colour cursor in the middle of the top square; `fold`'s arrow opens it to 232 px with
+  each tool's word (ButtonGroup `rows`: a glyph button in it is a row, its `word`, else its label, after the glyph;
+  Menu's glyph trigger and your square too). Opened, kept in this browser (`north-star.spine.wide`); a window under
+  1100 px stays folded (a card's panel of 400 beside a wide spine left a small laptop's canvas a strip; the flows
+  found it at 960).
+- **North Star's mark** (the user: "north star iconunu daha büyük yap … açıkken bütün width'i kaplasın … workspaces
+  sayfasındaki logoyu da update et, aynı büyüklükte"): `--mark-size` (34 px), the kit's name across the wide spine's
+  inside; the workspaces page's mark (Hud `mark`) the same size.
+- **The top, "Kapak"** (the user, of five tops served at .demo/spine-top/: Raf, Pafta, Hat, Kapak, Karo: "kapak güzel
+  olmuş"; then "o alt alta kutular güzel durmuyor", "foldedken okları kaldır, sadece tıklayınca ya da hover yapınca panel
+  olarak açılsın", "piece sayısını yazmana gerek yok", "folded iken workspace adı artı kanvas adı, bir tane kanvas var ise
+  sadece workspace adı … canvas işlemleri düşünülerek … farklı case'ler"): the canvas shown is a cover (CanvasCover in
+  CanvasSwitch.tsx), an ink block with its pieces drawn as boxes in their kind's colour (`PIECE_TONE`), the workspace's
+  name over it in the tile's face and the canvas's under it; with more than one canvas a paper tab `CANVAS 2 / 3`,
+  arrows to the one before and after, and a bar per canvas under it; with one, the workspace's line instead and
+  `+ canvas` in its corner while pointed at, for those who edit; an empty canvas says "Nothing on it yet". Folded, the
+  workspace's name and the canvas's written up the spine (the workspace's alone with one canvas; on a page, too); resting
+  on them 300 ms shows the canvases beside the spine with the cover as the menu's head, without taking the keys (not
+  while something is typed in), gone 250 ms after the pointer leaves both; a press keeps it and takes the keys. A press
+  on the cover opens the same menu: the canvases (no piece counts), `new canvas`, rename, move, delete, typing a new name.
+- **Folded, edge to edge** (the user: "workspace ismi … north star iconu gibi tam width alsın hover bg'si … hiç extra canvas
+  yokken workspace isminin ortalanması lazım"): North Star's square and the names under it are full-width cells with no
+  gap, the names centred across the spine; the cover's hover a fill (its ink a step toward the paper), not a line.
+- **Nothing moves as it folds or opens** (the user: "fold/unfold yaparken iconların yeri oynuyor, sabit kalsın"): every
+  glyph stands at the folded spine's middle in both (rows' and heads' left padding from `--spine-narrow-w`), the middle
+  group is centred on the spine's height with its head there folded too, unseen (in the flow under 760 px tall), your
+  circle's air the same in both; measured: every glyph's centre the same folded and opened. Your own photo has no ring
+  of your colour (the user: "bir anlam ifade etmiyor").
+- **The two pages as one** (the user, 2026-12-16: "north stara basınca … northstar yazısının konumu farklı … aynı konumda
+  olsa daha iyi"): the workspaces page's North Star stands exactly where the opened spine has it (measured: the same px);
+  its corner stays where it was (the user: "ayarlar ve kullanıcı buttonları yükselmiş … istemiyorum. Northstar logosu
+  aynı yerde dursa bana yeter"). No paper sliding in or out (tried, the user: "soldan kaymasını beğenmedim, direkt orda
+  çıksın, animasyonsuz"). Hud is now the workspaces page's alone: no breadcrumb, side tools or bar. North Star's cell
+  edge to edge from the top, the ink with even room in its fill; every opened row's fill edge to edge, your circle with
+  the same room round it; a person's name over the circles as an ink block, no ring when pointed at.
+- **Folded, no fill under the pointer** (the user: "folded iken hiçbirinin bg'si hoverda renk değiştirmesin"): only the
+  glyph's ink goes strong; opened, every row fills. The `+` is in the tools' ink at rest and blue pointed at or open
+  (the user: "neon pembe … ana renk olarak kullanmayı bırakalı yıllar oluyor").
+- **No motion on the HUD's glyphs** (the user: "huddaki iconlarda animasyon istemiyorum"): the gear no longer turns on
+  hover or while settings are open (here and on the workspaces page), the fold's arrow flips at once. Fills and a
+  working button's running rule (D-453) stay.
+- **The sheet:** the spine is the rail (`useSheetSpine`; `--sheet-rail-w` is `--spine-w` while `data-spine="wide"`): a
+  column docks beside it, and with nothing docked the sheet's left edge is its width, so the canvas keeps its middle in
+  what's left (D-435's move) and its first fit and `0` frame there.
+- **Kept as they were:** every tool and what it does, the `data-learn` anchors (`sidenav`, `plus`, `crumb`, `finder`,
+  `tasks`, `docs`), the place pages and their head on the top row, the canvas and its pieces. No zoom buttons (the user:
+  "zoom in/out a gerek yok şimdilik").
+- **Why:** the user wanted the breadcrumb and the left tools easy to read and to follow the work: where you are, what
+  you can do, where else to go, in one place.
+- **Alternatives** (the demo's nine): Toparla, Defter, Liman, Şerit, Cümle, Pafta, Pusula, Başlık (vertical title), and
+  for the spine's top a card, a colour tile with the workspace's letter, a vertical name; the letter tile turned down.
+- **Not yet:** the user to see it in the real app (light theme, touch, a phone); the workspace's colour (`--ws-hue-*`
+  is given by the workspaces list's order, which a workspace doesn't load); an invite button at the foot (not planned).
+
 ### D-497 · 2026-12-16 · Accepted (the user asked for both): the resting lesson chip only for a lesson not seen, on the side with room
 - **What:** resting on something with a lesson shows its chip only while that lesson isn't seen (a seen one is
   watched again from `?`). The chip goes on the first side of the thing it fits whole: above (lined up with its left

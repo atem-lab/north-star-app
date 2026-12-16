@@ -1,51 +1,23 @@
-/* The bar is on the main screen: while a column is docked the screen is a sheet that draws in (D-387,
-   foundation/sheet.ts), and the bar goes with it. The tools on the left edge don't (`.side`, `.corner`: fixed to the
-   window): the sheet draws back off them and they're left on the ground beside it (D-389, `.rail`). */
-.hud {
+/* The workspaces page's HUD (Hud.tsx): North Star where the workspace's spine has it (D-496), your corner. */
+
+/* Where the workspace's spine has it opened (Spine.module.css `.home`): the spine's width, the name in its middle, as
+   far from the top; going in and out of a workspace, North Star doesn't move. */
+.markBox {
   position: fixed;
-  top: var(--sheet-b, 0px);
-  left: var(--sheet-x0, 0px);
-  right: var(--sheet-x1, 0px);
-  transition:
-    top var(--dur-slow) var(--ease-out),
-    left var(--dur-slow) var(--ease-out),
-    right var(--dur-slow) var(--ease-out);
   z-index: var(--z-hud);
+  top: 0;
+  left: 0;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: var(--space-6);
-  /* Fixed height: the breadcrumb sits on the same line whatever is on the right. */
-  height: var(--hud-h);
-  padding: 0 var(--hud-x);
-  background: linear-gradient(to bottom, var(--bg) 20%, transparent);
-  /* Only as wide as the page's left part when a view takes the right of the screen (the tasks side view sets
-     `--hud-shade-w`): nothing of the bar's sits on the right, so its shade never dims that view's top row. */
-  background-size: var(--hud-shade-w, 100%) 100%;
-  background-repeat: no-repeat;
-  /* The HUD's size (D-348) sets the breadcrumb's text too. */
-  font-size: var(--hud-text);
-  /* Only the bar's contents take clicks, so the board under it still pans. */
-  pointer-events: none;
+  justify-content: center;
+  width: var(--spine-w);
+  padding: calc(var(--space-3) - var(--space-half)) var(--space-2) calc(var(--space-1) + var(--space-half)) calc(var(--space-2) - var(--space-half)); /* the N's side bearing: a hair less on the left */
 }
 
-.hud > * {
-  pointer-events: auto;
-}
-
-.crumbs {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-/* The North Star mark (D-480, D-486): the kit's name (name.css) alone, with the colour cursor; its size the mono size m,
-   its ink the page's strongest (the kit's name reads --atem-white). */
+/* The kit's name (name.css) alone, with the colour cursor (D-480, D-486); its size the spine's, its ink the page's
+   strongest (the kit's name reads --atem-white). */
 .mark {
-  --name-size: var(--text-lg);
+  --name-size: var(--mark-size);
   --atem-white: var(--fg-strong);
 }
 
@@ -55,92 +27,15 @@
   font-family: var(--font-mono);
 }
 
-.hash {
-  color: var(--accent-magenta);
-}
-
-.sep {
-  color: var(--line-hover);
-}
-
-.link {
-  color: var(--fg-dim);
-  text-decoration: none;
-  transition: color var(--dur-fast) var(--ease-out);
-}
-
-a.link:hover {
-  color: var(--fg-strong);
-}
-
-.current {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--fg-strong);
-  text-overflow: ellipsis;
-}
-
-/* The ground under the tools on the left edge while a column is docked (D-389), under the tools, over the canvas: the
-   strip the ground layer leaves out (`--sheet-cut`: the rail while the tools stand on it, kept until the sheet is
-   home; 0 when a column covers them). It paints what that layer would there, the same way (Sheet.module.css `.hole`):
-   the sheet's own box in it, with the sheet's time and ease, and the ground's colour on everything outside that box.
-   A plain block up to the sheet's left edge left the canvas showing past the sheet's line on the way, above it, under
-   it and outside its round corners, until the edge reached the rail's width. */
-.rail {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  z-index: var(--z-under);
-  width: var(--sheet-cut, 0px);
-  overflow: clip;
-  pointer-events: none;
-}
-
-.rail::before {
-  content: '';
-  position: absolute;
-  top: var(--sheet-b, 0px);
-  bottom: var(--sheet-b, 0px);
-  left: var(--sheet-x0, 0px);
-  width: 100vw;
-  border-radius: var(--sheet-round, 0px);
-  box-shadow: 0 0 0 100vmax var(--ground);
-  transition:
-    top var(--dur-slow) var(--ease-out),
-    bottom var(--dur-slow) var(--ease-out),
-    left var(--dur-slow) var(--ease-out),
-    border-radius var(--dur-slow) var(--ease-out);
-}
-
-/* The side nav's tools (D-176, D-178): middle of the left edge, level with the corner below it. */
-.side {
-  position: fixed;
-  left: var(--space-3);
-  top: 50%;
-  transform: translateY(-50%);
-  width: var(--control-lg);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-/* Bottom left (D-175), stacked like the foot of a side nav (the HUD becomes one), close to the edge: who's here,
-   the threads, your square, the gear, all one strip (D-344, D-402: its gaps are ButtonGroup's, none set here). */
+/* You and settings bottom left (D-175). */
 .corner {
   position: fixed;
+  z-index: var(--z-hud);
   left: var(--space-3);
   bottom: var(--space-3);
   width: var(--control-lg);
   display: flex;
   flex-direction: column;
   align-items: center;
-  color: var(--fg-dim);
-}
-
-.right {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
   color: var(--fg-dim);
 }

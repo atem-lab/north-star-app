@@ -215,18 +215,18 @@ export const LESSONS: readonly Lesson[] = [
   // 1. Start: the canvas's welcome, the workspaces page, asking to join. The welcome is about the canvas only: what's
   // inside a piece is taught when that piece is first opened (D-349).
   {
-    id: 'welcome', v: 3, format: 'welcome', roles: ALL, area: 'start', since: 'D-174, D-349, D-351, D-357',
+    id: 'welcome', v: 4, format: 'welcome', roles: ALL, area: 'start', since: 'D-174, D-349, D-351, D-357, D-496',
     trigger: [{ event: 'canvas-open', when: { first: true } }],
     pages: [
       { audience: 'new', title: 'This is your canvas', tab: 'canvas', body: "A canvas is an endless surface for your startup's work. Drag the empty space to move around, scroll to zoom round the pointer, press `0` to see everything at once.", scene: 'canvas-fit' },
       { audience: 'invited', title: '{owner} started this workspace', tab: 'canvas', body: "You're on its canvas: an endless surface for this startup's work. Drag the empty space to move around, scroll to zoom, press `0` to see everything at once.", scene: 'canvas-fit' },
-      { roles: EDITORS, title: 'Everything here is a piece', tab: 'pieces', body: "Each box on a canvas is a piece: a plane for your cards, a table, a matrix, a deck of tasks, a timeline, or documents. Text sits between them. Press the magenta `+` to add one.", scene: 'plus-adds-plane' },
+      { roles: EDITORS, title: 'Everything here is a piece', tab: 'pieces', body: "Each box on a canvas is a piece: a plane for your cards, a table, a matrix, a deck of tasks, a timeline, or documents. Text sits between them. Press the `+` to add one.", scene: 'plus-adds-plane' },
       { roles: VIEWERS, title: 'Everything here is a piece', tab: 'pieces', body: 'Each box on a canvas is a piece: a plane for cards, a table, a matrix, a deck of tasks, a timeline, or documents. Text sits between them.', scene: 'lens-focus' },
       { roles: VIEWERS, title: "You're here to read", tab: 'reading', body: 'As a viewer you look around, comment, and keep your own documents. Changing the work stays with owners and editors; ask one if you need to edit.', scene: 'thread' },
       { title: 'Each piece has a console', tab: 'bar', body: "Point at a piece and a bar appears on its bottom edge: everything you can do with that piece. Go inside it, read its comments, edit it, link it to a plane.", scene: 'console-appear' },
       { title: 'Go inside a piece', tab: 'inside', body: 'Double-click a piece, or press `focus` on its console, to work inside it on the whole screen. `esc` brings you back out to the canvas.', scene: 'focus-ink' },
-      { title: 'Tools on the left', tab: 'tools', body: 'The side nav holds the canvas tools: fit shows everything, the compass finds any card, task, document or message, and `?` opens the guide: every note again, with all the shortcuts.', scene: 'sidenav-fit' },
-      { title: 'More than one canvas', tab: 'canvases', body: "Big work can split into several canvases. The workspace's name at the top left lists them: pick one to go there, or, if you edit, make a new one with `new canvas`.", scene: 'canvases' },
+      { title: 'The column on the left', tab: 'tools', body: 'Where you are, what you can do, where else to go. In its middle: add, fit to see everything, find anything, `?` for the guide. On top, the canvas you are on; at its foot, Talk, Tasks and Docs.', scene: 'sidenav-fit' },
+      { title: 'More than one canvas', tab: 'canvases', body: "Big work can split into several canvases. The cover at the top left lists them when pressed: pick one to go there, or, if you edit, make a new one with `new canvas`.", scene: 'canvases' },
       { title: 'Work together, live', tab: 'people', body: "Everyone here is a square bottom left, with their cursor on the canvas; click one to follow them. Right-click anything to comment on it, and they'll see it.", scene: 'peers-comment' },
     ],
   },
@@ -500,11 +500,11 @@ export const LESSONS: readonly Lesson[] = [
 
   // 9. Canvases and settings
   {
-    id: 'canvases', v: 2, format: 'lesson', roles: ALL, area: 'canvases', since: 'D-302, D-305, D-306, D-307, D-313, D-349',
+    id: 'canvases', v: 3, format: 'lesson', roles: ALL, area: 'canvases', since: 'D-302, D-305, D-306, D-307, D-313, D-349, D-496',
     // After the menu closes (no `within`): a modal never covers an open menu.
     trigger: [{ event: 'crumb-open' }, { event: 'canvas-made' }, { event: 'canvas-switch' }, { event: 'to-canvas' }],
     pages: [
-      { title: 'More than one canvas', tab: 'canvases', body: "Big work splits into canvases. The workspace's name at the top left lists them; pick one to go there, or make a new one.", scene: 'canvases' },
+      { title: 'More than one canvas', tab: 'canvases', body: "Big work splits into canvases. The cover at the top left lists them; pick one to go there, or make a new one.", scene: 'canvases' },
       { roles: EDITORS, title: 'Move or share a piece', tab: 'move', body: '`move to canvas…` takes a piece to another canvas. `also on canvas…` puts the same piece there too; `⧉ 2` says it is on two.', scene: 'canvases-share' },
       { roles: EDITORS, title: 'Deleting a shared piece', tab: 'delete', body: 'Delete then asks: `only from here` keeps it on the other canvases, `delete everywhere` removes it from all of them.' },
     ],

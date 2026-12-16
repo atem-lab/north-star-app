@@ -10,7 +10,7 @@ export function FinderTool() {
   const open = useFind((s) => s.open)
   const coming = useFinderComing()
   return (
-    <Button icon size="md" pressed={open} working={coming} label="Find and go to" title="find, go to (⌘F)" onClick={openFinder} onPointerEnter={() => findWindow.ahead()} data-learn="finder">
+    <Button icon size="md" word="Find" pressed={open} working={coming} label="Find and go to" title="find, go to (⌘F)" onClick={openFinder} onPointerEnter={() => findWindow.ahead()} data-learn="finder">
       <CompassIcon />
     </Button>
   )
