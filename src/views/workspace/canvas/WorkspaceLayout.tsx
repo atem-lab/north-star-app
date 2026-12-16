@@ -1,19 +1,15 @@
 // /workspaces/:wid: loads one workspace and its canvas (D-036, D-174). There are no pages: the old views are archived
 // (src/archive/, D-177) and come back as pieces on the canvas.
-import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { WORKSPACES } from '../../../app/paths'
+import { useEffect, useState } from 'react'
+import { useParams } from 'react-router-dom'
 import { useAuth } from '../../../data/auth'
 import { useAiConfig } from '../../../data/workspaceKey'
 import { SideNote } from '../../../ui/patterns/SideNote'
 import { setReadOnly } from '../../../data/history'
-import { setWhole } from '../../../state/whole'
 import type { WithId } from '../../../data/hooks'
 import type { JoinRequest } from '../../../data/model'
 import { usePresenceSession } from '../../../data/presence'
-import { useWorkspaceData, type WorkspaceData } from '../../../data/workspaceData'
 import { useMarkVisits, useSummaryWriter } from '../../../data/glanceWriters'
-import { canvasOf, MAIN, setCanvasHere } from '../../../data/canvases'
 import { usePlaceAddress } from '../places/placeAddress'
 import { filesAvailable } from '../../../data/documents'
 import {
@@ -25,22 +21,20 @@ import {
   isOwnerOf,
   renameWorkspace,
   useJoinRequests,
-  useWorkspace } from '../../../data/workspaces'
-import { useHoldPage } from '../../../state/curtain'
-import { workspacePage } from '../../../app/app.parts'
+  } from '../../../data/workspaces'
 import { useWork } from '../../../state/work'
 import { useEnded } from '../../../ui/foundation/ended'
 import { Button } from '../../../ui/primitives/Button'
-import { Failed } from '../../../ui/patterns/Failed'
 import { AutosaveField } from '../../../ui/primitives/AutosaveField'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import type { WorkspacePage } from '../../../ui/patterns/SettingsButton'
 import { Note, Row, Section } from '../../../ui/patterns/SettingsForm'
-import { previewCanvasName, previewHasCanvas, subscribePreview } from '../../../agent/preview'
-import { useWorkspaceStore, WorkspaceContext, type WorkspaceCtx } from './context'
+import { previewCanvasName } from '../../../agent/preview'
+import type { WorkspaceCtx } from './context'
+import { OpenWorkspace, type Open } from './OpenWorkspace'
+import { WorkspaceScreen } from './WorkspaceScreen'
 import { PeopleSettings } from '../settings/PeopleSettings'
 import { WorkspaceKeySettings } from '../settings/WorkspaceKeySettings'
-import { useCanvasSwap, WorkspaceScreen } from './WorkspaceScreen'
 import { exporting } from './workspace.parts'
 import { useEditKeys } from './useEditKeys'
 import { Coach } from '../../../onboarding/Coach'
@@ -51,71 +45,15 @@ import { plural } from '../../../model/words'
 import { WORKSPACE_NAME_MAX } from '../../../model/limits'
 
 const VIEWER = "You're a viewer in this workspace: an owner can make you an editor."
-const NOT_WHOLE = 'The rest of this workspace is still coming. Try again in a moment.'
-// The rest coming for longer than this is said at the foot (most workspaces are whole before it).
-const SAY_REST_AFTER_MS = 700 // tokens-ok: how long the rest may take unsaid, a wait's patience, not a design value
-
-// Reading may be partial, writing never is (D-458, state/whole.ts): until the whole workspace is here every tracked
-// write, undo and redo is refused with the reason, and the agent waits. When the rest takes a while the foot says so,
-// and stops saying it when it is here.
-function useWholeGate(whole: boolean, loading: boolean, name: string) {
-  useLayoutEffect(() => {
-    setWhole(whole)
-    setReadOnly(whole ? null : NOT_WHOLE, 'loading')
-    return () => {
-      setWhole(true)
-      setReadOnly(null, 'loading')
-    }
-  }, [whole])
-  useEffect(() => {
-    if (whole || loading) return
-    let job: number | null = null
-    const t = setTimeout(() => (job = useWork.getState().start(`Opening the rest of ${name}`)), SAY_REST_AFTER_MS)
-    return () => {
-      clearTimeout(t)
-      if (job !== null) useWork.getState().drop(job)
-    }
-  }, [whole, loading, name])
-}
 
 export function WorkspaceLayout() {
   const { wid = '' } = useParams()
-  const workspace = useWorkspace(wid)
-  useHoldPage(workspacePage, workspace.isLoading)
-
-  if (workspace.isLoading) return <Status text="Loading workspace" />
-  if (workspace.error || !workspace.data) {
-    return <NotOpened says="This workspace isn’t here, or you’re not in it." />
-  }
-  return <Loaded wid={wid} workspace={workspace.data} />
+  return <OpenWorkspace wid={wid}>{(open) => <Page {...open} />}</OpenWorkspace>
 }
 
-function Loaded({ wid, workspace }: { wid: string; workspace: WorkspaceCtx['workspace'] }) {
-  const { data, isLoading, whole, error } = useWorkspaceData(wid)
-  useHoldPage(workspacePage, isLoading)
-  // One of its collections couldn't be read: never opened on part of itself (every write decides from what is loaded,
-  // so a delete or an undo here would go wrong, D-458); it says so instead.
-  if (error) return <NotOpened says="Part of this workspace couldn’t be read." reload />
-  return <Opened wid={wid} workspace={workspace} data={data} isLoading={isLoading} whole={whole} />
-}
-
-function Opened({ wid, workspace, data, isLoading, whole }: { wid: string; workspace: WorkspaceCtx['workspace']; data: WorkspaceData; isLoading: boolean; whole: boolean }) {
+// The page round an opened workspace: who may write, presence, visits, the address, settings, the coach and the agent.
+function Page({ wid, workspace, data, isLoading, shown }: Open) {
   const { user } = useAuth()
-  useWholeGate(whole, isLoading, workspace.name)
-  const [params] = useSearchParams()
-  // A plane in focus (D-184) is the view: its name ends the breadcrumb, and the canvas's `+` goes away.
-  const focusId = params.get('focus')
-  const focused = focusId ? data.pieces.find((p) => p.id === focusId) : undefined
-  // The canvas (D-302): the focused piece's, else `?canvas=` when it's one of them, else the first.
-  const asked = params.get('canvas')
-  // A canvas the agent's preview adds can be shown while the preview is open (S15); drawn again when that changes.
-  const previewCanvas = useSyncExternalStore(subscribePreview, () => (asked ? previewHasCanvas(asked) : false))
-  // A piece on the canvas asked for through a spot (D-302's session 3) stays on it.
-  const sharedHere = !!focused && !!asked && data.spots.some((s) => s.pieceId === focused.id && s.canvasId === asked)
-  const canvas = focused && !sharedHere ? canvasOf(focused) : asked && (isLoading || data.canvases.some((c) => c.id === asked) || previewCanvas) ? asked : MAIN
-  const shown = useShownCanvas(wid, canvas)
-  const ctx = useMemo<WorkspaceCtx>(() => ({ ...data, wid, workspace, canvas: shown }), [data, wid, workspace, shown])
-  const store = useWorkspaceStore(ctx)
   const isOwner = isOwnerOf(workspace, user?.id)
   const editor = canEditIn(workspace, user?.id)
   // Only owners may list who's asking (D-098); any of them settles a request.
@@ -139,7 +77,7 @@ function Opened({ wid, workspace, data, isLoading, whole }: { wid: string; works
   // The place open and what's open in it, kept in the address (D-423).
   usePlaceAddress(wid)
   return (
-    <WorkspaceContext.Provider value={store}>
+    <>
       <WorkspaceScreen
         shown={shown}
         loading={isLoading}
@@ -153,18 +91,8 @@ function Opened({ wid, workspace, data, isLoading, whole }: { wid: string; works
       </WorkspaceScreen>
       {/* The agent (S14, D-312): over the app's box, on the right (D-435). */}
       <Agent />
-    </WorkspaceContext.Provider>
+    </>
   )
-}
-
-// The canvas shown (D-302) as it follows the one asked for: the old one breaks cell by cell, then the cameras swap (each
-// canvas keeps its own) and the new one builds. The first one, and reduced motion, at once.
-function useShownCanvas(wid: string, canvas: string) {
-  const [shown, setShown] = useState(canvas)
-  // New things go on the canvas shown.
-  setCanvasHere(shown)
-  useCanvasSwap(wid, canvas, shown, setShown, true)
-  return shown
 }
 
 // The workspace's pages in the settings modal (D-054, D-064, D-097): general (name, what we're building) and people
@@ -283,30 +211,3 @@ function ExportSection({ wid, workspace }: { wid: string; workspace: WorkspaceCt
   )
 }
 
-function Status({ text }: { text: string }) {
-  return (
-    <main className={styles.status}>
-      <p>{text}</p>
-    </main>
-  )
-}
-
-// A workspace that couldn't be opened, said as every failure is (D-466): the red lamp, why, `reload` when that may put
-// it right, and the way back (the main button when it's the only one).
-function NotOpened({ says, reload }: { says: string; reload?: boolean }) {
-  const go = useNavigate()
-  return (
-    <main className={styles.notOpened}>
-      <Failed says={says} page>
-        {reload && (
-          <Button size="lg" tone="main" onClick={() => location.reload()}>
-            reload
-          </Button>
-        )}
-        <Button size="lg" tone={reload ? undefined : 'main'} onClick={() => go(WORKSPACES)}>
-          ← back to workspaces
-        </Button>
-      </Failed>
-    </main>
-  )
-}

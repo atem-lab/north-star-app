@@ -8,7 +8,7 @@ import { useMatrixUi } from '../../views/workspace/matrix/Matrix'
 import { useTableUi } from '../../views/workspace/table/Table'
 import { useCanvasView } from '../../views/workspace/canvas/viewStore'
 import { isReducedMotion } from '../../state/motion'
-import { run, type Action, type Ctx } from '../director'
+import { change, run, type Action, type Ctx } from '../director'
 import { base } from './kit'
 import { P } from './pazar'
 import { ease, pageStyle } from '../stageKit'
@@ -61,23 +61,19 @@ export const cellSet = (matrixId: string, row: string, col: string, fields: Part
   what: `cell ${row} × ${col}`,
   ms: 0,
   start: (c: Ctx) => {
-    const ws = c.store.get()
-    const old = ws.cells.find((x) => x.matrixId === matrixId && x.row === row && x.col === col)
-    const next: Cell = { ...(old ?? { matrixId, row, col, updatedAt: 0 }), ...fields, updatedAt: (old?.updatedAt ?? 0) + 1 }
-    for (const k of Object.keys(fields) as (keyof Cell)[]) if (fields[k] === undefined) delete next[k]
-    c.store.set({ ...ws, cells: [...ws.cells.filter((x) => x !== old), next] })
-    c.store.tell()
+    change(c, (ws) => {
+      const old = ws.cells.find((x) => x.matrixId === matrixId && x.row === row && x.col === col)
+      const next: Cell = { ...(old ?? { matrixId, row, col, updatedAt: 0 }), ...fields, updatedAt: (old?.updatedAt ?? 0) + 1 }
+      for (const k of Object.keys(fields) as (keyof Cell)[]) if (fields[k] === undefined) delete next[k]
+      return { ...ws, cells: [...ws.cells.filter((x) => x !== old), next] }
+    })
   },
 })
-// A piece's setup changed (the demo refuses the write).
-export const pieceSet = (id: string, change: (p: WithId<Piece>) => WithId<Piece>, what = `piece ${id} changed`): Action => ({
+// A piece's setup changed (written as the setup's own write would; the demo refuses the person's).
+export const pieceSet = (id: string, f: (p: WithId<Piece>) => WithId<Piece>, what = `piece ${id} changed`): Action => ({
   what,
   ms: 0,
-  start: (c: Ctx) => {
-    const ws = c.store.get()
-    c.store.set({ ...ws, pieces: ws.pieces.map((p) => (p.id === id ? change(p) : p)) })
-    c.store.tell()
-  },
+  start: (c: Ctx) => change(c, (ws) => ({ ...ws, pieces: ws.pieces.map((p) => (p.id === id ? f(p) : p)) })),
 })
 
 // ——— the focused piece's view, gliding ———

@@ -13,3 +13,6 @@ export const CAST = {
 
 // The one watching a demo, in the demo's own word for them: the cast's `you`.
 export const DEMO_USER = { uid: CAST.you.uid, name: 'You' }
+
+// The cast as Firebase in memory names them (a workspace's members are named from it), the watcher as "You".
+export const CAST_PEOPLE = Object.values(CAST).map((p) => (p.uid === DEMO_USER.uid ? { ...p, name: DEMO_USER.name } : p))

@@ -5,7 +5,7 @@
 import type { Doc } from '../../data/documents'
 import type { WithId } from '../../data/hooks'
 import { useWork } from '../../state/work'
-import { aim, camera, cursor, key, onStage, run, set, wait, type Scene } from '../director'
+import { aim, camera, change, cursor, key, onStage, run, set, wait, type Scene } from '../director'
 import { AT, base, rightClick } from '../fixtures/kit'
 import { closeIn, row } from '../fixtures/o10'
 import { NO_HUD, docsShut, pageStyle } from '../fixtures/o12'
@@ -57,9 +57,7 @@ const scene: Scene = {
       at: 2400,
       do: run((c) => {
         useWork.setState({ jobs: [{ id: 1, says: `${FILE} is in`, ended: 'well' }] })
-        const ws = c.store.get()
-        c.store.set({ ...ws, documents: [mine, ...ws.documents] })
-        c.store.tell()
+        change(c, (ws) => ({ ...ws, documents: [mine, ...ws.documents] }))
       }, 'it lands, only yours'),
     },
     // Looked at closer: the end of its title and who added it, `you ◐`, only you see it.

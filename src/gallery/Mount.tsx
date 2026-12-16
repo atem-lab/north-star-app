@@ -1,12 +1,12 @@
 // One state of one example, mounted fresh (D-324, gallery.md §2–§4): every outside-React store reset (realm.ts), its
-// world planted alone in Firebase in memory (D-494), a store of its own over the made-up workspace, a router, an error
-// boundary of its own (an example that throws says so; the page goes on), then the state's `setup` and its held hover.
-import { Component, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+// world and its workspace planted alone in Firebase in memory and the workspace opened as the app opens one
+// (OpenWorkspace, D-494), a router, an error boundary of its own (an example that throws says so; the page goes on),
+// then, once the workspace is whole, the state's `setup` and its held hover.
+import { Component, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
-import { makeStore, registerStore, type Store } from '../data/wsStore'
-import { WorkspaceContext } from '../views/workspace/canvas/context'
-import { MAIN } from '../data/canvases'
+import { OpenWorkspace } from '../views/workspace/canvas/OpenWorkspace'
 import { tiny, workspace, WID } from '../demo/fixtures/tiny'
+import { CAST_PEOPLE } from '../demo/fixtures/cast'
 import { fresh } from '../demo/realm'
 import { plantAnew } from '../memory/world'
 import { specOf, type GalleryCtx, type State } from './example'
@@ -14,11 +14,10 @@ import styles from './Gallery.module.css'
 
 const frames = (n: number) => new Promise<void>((r) => (n <= 0 ? r() : requestAnimationFrame(() => void frames(n - 1).then(r))))
 
-function ctxOf(root: HTMLElement, store: Store): GalleryCtx {
+function ctxOf(root: HTMLElement): GalleryCtx {
   const find = (sel: string) => root.querySelector<HTMLElement>(sel) ?? document.querySelector<HTMLElement>(sel)
   return {
     root,
-    store,
     click: (sel) => {
       const el = find(sel)
       if (!el) return console.warn(`[gallery] click: nothing matches ${sel}`)
@@ -49,26 +48,36 @@ function ctxOf(root: HTMLElement, store: Store): GalleryCtx {
 // The outside-React stores reset once the example before is gone (after the commit that took it away, never while
 // drawing: a store it still listened to would be changed mid-render), then the example drawn.
 export function Mount(props: { state: State; onError: (message: string | null) => void }) {
-  const [ready, setReady] = useState(false)
+  // Null until planted; then whether the example is drawn in an opened workspace (its fixture, or tiny), or bare.
+  const [opens, setOpens] = useState<boolean | null>(null)
   useLayoutEffect(() => {
     fresh()
-    // What the state says is there, alone in Firebase in memory (D-494).
-    plantAnew(specOf(props.state).world?.() ?? {})
-    setReady(true)
+    // What the state says is there and its workspace, alone in Firebase in memory (D-494).
+    const spec = specOf(props.state)
+    const world = spec.world?.() ?? {}
+    const opens = !spec.bare
+    const own = opens ? [structuredClone(spec.fixture ?? { ...tiny, wid: WID, workspace })] : []
+    plantAnew({ people: CAST_PEOPLE, ...world, workspaces: [...(world.workspaces ?? []), ...own] })
+    setOpens(opens)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  return ready ? <Example {...props} /> : null
+  return opens === null ? null : <Example {...props} opens={opens} />
 }
 
-function Example({ state, onError }: { state: State; onError: (message: string | null) => void }) {
+function Example({ state, onError, opens }: { state: State; onError: (message: string | null) => void; opens: boolean }) {
   const spec = specOf(state)
-  // A new store for each mount (the parent keys Mount by example, state and reset).
-  const store = useMemo<Store>(
-    () => makeStore({ ...structuredClone(spec.fixture ?? { ...tiny, wid: WID, workspace }), canvas: MAIN }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+  return (
+    <Boundary onError={onError}>
+      <MemoryRouter initialEntries={[spec.route ?? `/workspaces/${spec.fixture?.wid ?? WID}`]}>
+        {opens ? <OpenWorkspace wid={spec.fixture?.wid ?? WID}>{({ whole }) => whole && <Shown state={state} onError={onError} />}</OpenWorkspace> : <Shown state={state} onError={onError} />}
+      </MemoryRouter>
+    </Boundary>
   )
-  useLayoutEffect(() => registerStore(store), [store])
+}
+
+// The example drawn (in its opened workspace, if it has one), then its setup run and its hover held.
+function Shown({ state, onError }: { state: State; onError: (message: string | null) => void }) {
+  const spec = specOf(state)
   const box = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
@@ -78,7 +87,7 @@ function Example({ state, onError }: { state: State; onError: (message: string |
       await frames(2)
       if (gone || !box.current) return
       try {
-        await spec.setup?.(ctxOf(box.current, store))
+        await spec.setup?.(ctxOf(box.current))
       } catch (e) {
         onError(`setup: ${e instanceof Error ? e.message : String(e)}`)
       }
@@ -96,15 +105,9 @@ function Example({ state, onError }: { state: State; onError: (message: string |
   const size = spec.size
   const style = size === 'full' ? { width: '100%', height: '100%' } : size ? { width: size[0], height: size[1] } : undefined
   return (
-    <Boundary onError={onError}>
-      <MemoryRouter initialEntries={[spec.route ?? `/workspaces/${spec.fixture?.wid ?? WID}`]}>
-        <WorkspaceContext.Provider value={store}>
-          <div ref={box} className={styles.example} data-size={size === 'full' ? 'full' : size ? 'fixed' : 'auto'} style={style}>
-            {spec.render()}
-          </div>
-        </WorkspaceContext.Provider>
-      </MemoryRouter>
-    </Boundary>
+    <div ref={box} className={styles.example} data-size={size === 'full' ? 'full' : size ? 'fixed' : 'auto'} style={style}>
+      {spec.render()}
+    </div>
   )
 }
 

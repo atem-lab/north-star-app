@@ -72,23 +72,6 @@
   line-height: var(--lh-body);
 }
 
-.status {
-  position: relative;
-  z-index: var(--z-1);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-  height: 100%;
-  color: var(--fg-dim);
-}
-
-/* A workspace that couldn't be opened (D-466): the page's room; the kit's `Failed` in the middle of it. */
-.notOpened {
-  height: 100%;
-}
-
 /* A viewer's locked controls (D-098, previewLock.ts): fields keep their text readable, buttons that would change
    something go away; pickers (`data-edit`) still show their value. The preview dims instead (AiChat.module.css). */
 :global([data-viewer] [data-viewer-locked]:is(input, textarea, select, [contenteditable], [data-edit])) {

@@ -1,16 +1,14 @@
 // `comment` "Comments stay on things" (lessons.ts, D-349): 01 Lunch in focus, one card already talked
 // about (its chip under its corner, `3`). The hand right-clicks another problem card: the real menu, `comment`; the real
-// thread opens bottom left, its field taking the keys; `@Jonas test 12 dishes?` is typed, `↵`: the thread is on the
-// card now, its chip under the card's corner (what sending would write, shown with set(); the panel is closed so the
-// chip shows: an open thread's messages load from Firestore, which the demo hasn't got), the view closes in on the
-// card, and the hand rests on the chip.
+// thread opens bottom left, its field taking the keys; `@Jonas test 12 dishes?` is typed, `↵`: sent, the thread is on
+// the card now (Firebase in memory keeps it, D-494); the panel is closed so its chip shows under the card's corner, the
+// view closes in on the card, and the hand rests on the chip.
 import { closeThread } from '../../views/workspace/threads/Threads'
-import { aim, camera, cursor, inFocus, key, run, set, wait, type Scene } from '../director'
+import { aim, camera, cursor, inFocus, key, run, wait, type Scene } from '../director'
 import { base, rightClick, type } from '../fixtures/kit'
 import { calm, thread, cornerOnly, noCrumbs } from '../fixtures/o13'
 import { closeIn } from '../fixtures/o10'
-import { DEMO_USER, P, PEOPLE } from '../fixtures/pazar'
-import { DEMO_DAY } from '../clock'
+import { P, PEOPLE } from '../fixtures/pazar'
 
 const CARD = '[data-target="card:r-same"]'
 const COMMENT = '[role="menu"] [data-key="comment"]'
@@ -27,21 +25,6 @@ const OLD = thread('t-break', {
   lastUid: PEOPLE.jonas.uid,
   lastName: PEOPLE.jonas.name,
   lastText: 'Ten minutes from order to desk, or they stay with the canteen.',
-})
-const NEW = thread('t-same', {
-  on: 'card',
-  targetId: 'r-same',
-  planeId: P.lunch,
-  uid: DEMO_USER.uid,
-  name: DEMO_USER.name,
-  count: 1,
-  lastUid: DEMO_USER.uid,
-  lastName: DEMO_USER.name,
-  lastText: TYPED,
-  mentions: [PEOPLE.jonas.uid],
-  lastAt: DEMO_DAY,
-  createdAt: DEMO_DAY,
-  updatedAt: DEMO_DAY,
 })
 
 const scene: Scene = {
@@ -68,10 +51,9 @@ const scene: Scene = {
     { do: wait(400) },
     ...type(TYPED, 45),
     { do: wait(350) },
+    // Sent: the thread is on the card (written into Firebase in memory, as sending writes it), then closed.
     { do: key('↵', 800) },
-    {
-      do: set((ws) => ({ ...ws, threads: [...ws.threads, NEW] }), 'the thread is on the card'),
-    },
+    { do: wait(300) },
     { do: run(() => closeThread(), 'the thread closes') },
     // Closer on the card (the problem at column 2, row 1 of Pazar's plane) and its new chip, so the chip reads small.
     { do: closeIn({ x: 300, y: 40, w: 520, h: 300 }, 700) },

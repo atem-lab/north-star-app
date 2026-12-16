@@ -34,7 +34,9 @@ const scene: Scene = {
     { do: cursor.press() },
     { do: wait(700) },
     { do: cursor.to(ME, 600) },
-    { do: wait(350) },
+    // Lit, `me` keeps a row of room round it: the list (the workspace's people under it) moves up a row; the hand follows.
+    { do: wait(200) },
+    { do: cursor.to(ME, 150) },
     { do: cursor.press() },
     { do: wait(500) },
     // The drawer shut: what's left on the deck, the tab saying why (`filter 1`).

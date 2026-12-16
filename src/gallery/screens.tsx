@@ -1,5 +1,5 @@
-// Whole screens in the gallery (D-324, G3): WorkspaceLayout can't mount itself (it loads the workspace from Firestore),
-// so the screen is the demo's CanvasScreen (src/demo/views.tsx), the app's own WorkspaceScreen over a made-up store. Over Pazar, through onCanvas (its states: focus,
+// Whole screens in the gallery (D-324, G3): the demo's CanvasScreen (src/demo/views.tsx), the app's own WorkspaceScreen
+// in the workspace Mount opened as the app opens one (D-494), without the rest of WorkspaceLayout's page. Over Pazar, through onCanvas (its states: focus,
 // picked, edit…), and with a second canvas when the breadcrumb's prompt is the point.
 import { CanvasScreen } from '../demo/views'
 import { MAIN, setCanvasHere } from '../data/canvases'

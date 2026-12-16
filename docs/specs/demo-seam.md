@@ -1,6 +1,6 @@
 # One data path everywhere: a backend port with two adapters (REFACTOR-PLAN D15)
 
-_Status: accepted 2026-12-15 (D-494), every choice in §5 taken; steps 1 to 4 built. The user: no repeated code or
+_Status: accepted 2026-12-15 (D-494), every choice in §5 taken; steps 1 to 5 built. The user: no repeated code or
 duplication, adapters if they make sense._
 
 ## 1. What is written twice today
@@ -103,6 +103,13 @@ check:kit refuses from then on: `firebase/*` imported outside the firebase adapt
    Firestore gives them._
 5. **Workspaces opened the real way** in Stage and Mount, `set(change)` as writes; check:scenes and check:gallery:live
    frame by frame against before.
+   _Built 2026-12-16: OpenWorkspace.tsx is how a workspace opens (its document, its two tiers, the store, the canvas
+   shown, the whole gate), for WorkspaceLayout, the lessons' Stage and the gallery's Mount alike; the Stage and Mount
+   plant their fixture (with the cast, `CAST_PEOPLE`) and draw once it's whole, the Stage stepping the clock meanwhile;
+   a scene's change is a write (`change(c, f)` in director.ts, world.ts' `changeWorkspace`: what differs between the
+   two workspaces' documents), never a store `set()`; the demo's own canvas swap deleted. What changed in the
+   pictures, each real: the workspace's members are there (GIVEN TO lists them; `deck-filter` re-aims after the list
+   moves), a comment sent is written (`thread` uses it, its made-up thread gone), a table's rows in Firestore's order._
 6. **Flows on memory**, `flowSeed` and its emulators gone; the stub deleted; production's demo measured; check:kit's
    new rules; CLAUDE.md, situations.md, gallery.md, onboarding.md and loads.md updated.
 

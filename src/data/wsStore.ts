@@ -25,9 +25,8 @@ export type WorkspaceCtx = WorkspaceData & {
 // - The agent's preview: `fn` = the workspace with the pending changes played on (src/agent/preview.ts); writes are
 //   refused meanwhile by its lock (browser.ts' PREVIEW_LOCK); the ops' `freshWs()` reads `real()` (getRealWs), so what
 //   is applied is built on the real workspace, never on the preview.
-// - Onboarding's demos: a demo provides its own store (`makeStore(fixture)` + WorkspaceContext + registerStore, no
-//   Firestore listeners) and may show a "what if" state the same way: `store.overlay((ws) => ({ ...ws, cards: [...] }))`
-//   and `store.overlay(null)` to go back; or simply `store.set(next)` + `store.tell()` for a scene's own steps.
+// - Onboarding's demos and the gallery open their workspace as the app does (OpenWorkspace, over Firebase in memory,
+//   D-494); a scene's own steps are writes into memory (the director's `change`), never a `set()` here.
 export type Overlay = (real: WorkspaceCtx) => WorkspaceCtx
 export type Store = {
   get: () => WorkspaceCtx

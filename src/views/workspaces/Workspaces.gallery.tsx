@@ -17,6 +17,7 @@ const page = (lists: Parameters<typeof worldOf>[0], more: Partial<StateSpec> = {
   size: 'full',
   route: '/workspaces',
   world: () => worldOf(lists),
+  bare: true,
   ...more,
   setup: async (c) => {
     await quietCoach(c)

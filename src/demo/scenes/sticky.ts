@@ -3,7 +3,7 @@
 // when. The hand goes to yours, then to the `▾` in its band and presses it: the note folds back to its first lines
 // (shown with set(), as the write would land), the rest a press away.
 import { CANVAS } from '../../data/labels'
-import { camera, cursor, onStage, wait, type Scene } from '../director'
+import { change, camera, cursor, onStage, wait, type Scene } from '../director'
 import { CLEAR, base, text } from '../fixtures/kit'
 import { DEMO_USER, PEOPLE } from '../fixtures/pazar'
 import { DEMO_DAY } from '../clock'
@@ -38,9 +38,7 @@ const scene: Scene = {
         what: 'folded',
         ms: 0,
         start: (c) => {
-          const ws = c.store.get()
-          c.store.set({ ...ws, labels: ws.labels.map((l) => (l.id === MINE ? { ...l, folded: true } : l)) })
-          c.store.tell()
+          change(c, (ws) => ({ ...ws, labels: ws.labels.map((l) => (l.id === MINE ? { ...l, folded: true } : l)) }))
         },
       },
     },

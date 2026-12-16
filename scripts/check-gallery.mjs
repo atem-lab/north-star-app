@@ -11,7 +11,7 @@ import { COVERED, walk as walkFrom } from './lib.mjs'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 // Component files with no example, and why.
 const EXEMPT = {
-  'src/views/workspace/canvas/WorkspaceLayout.tsx': 'loads the workspace from Firestore, so it can’t be mounted here; what it draws is WorkspaceScreen, which has the example',
+  'src/views/workspace/canvas/WorkspaceLayout.tsx': 'the whole page round an opened workspace (the coach, the agent, settings, presence); how it opens one is OpenWorkspace and what it draws WorkspaceScreen, which have their examples',
   'src/ui/patterns/Curtain.tsx': 'the page’s own loading curtain (WebGL backdrop); seen on every page load, and it drives the global `revealed` the gallery holds on',
 }
 

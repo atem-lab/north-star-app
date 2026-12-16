@@ -6,7 +6,7 @@ import type { Piece } from '../../data/model'
 import type { Label } from '../../data/labels'
 import type { Card } from '../../data/cards'
 import type { TableSetup } from '../../data/table'
-import { key, pointOf, run, type Action, type Step, type Target } from '../director'
+import { change, key, pointOf, run, type Action, type Step, type Target } from '../director'
 import { P, pazar, workspace, WID } from './pazar'
 import { planeArea, useCanvasView } from '../../views/workspace/canvas/viewStore'
 import { isReducedMotion } from '../../state/motion'
@@ -60,7 +60,7 @@ export const text = (l: Omit<Label, 'createdAt'>): Label => ({ ...l, createdAt: 
 export const moved = (id: string, pieceId: string, x: number, y: number, extra: Partial<Card> = {}): Card => ({ ...pazar.cards.find((c) => c.id === id)!, pieceId, x, y, ...extra })
 
 // A piece appearing (what `+` makes, shown with set()), built cell by cell by the canvas as it comes.
-export const appear = (p: WithId<Piece>, what = 'it appears') => ({ what, ms: 0, start: (c: import('../director').Ctx) => { const ws = c.store.get(); c.store.set({ ...ws, pieces: [...ws.pieces.filter((x) => x.id !== p.id), p] }); c.store.tell() } })
+export const appear = (p: WithId<Piece>, what = 'it appears') => ({ what, ms: 0, start: (c: import('../director').Ctx) => { change(c, (ws) => ({ ...ws, pieces: [...ws.pieces.filter((x) => x.id !== p.id), p] })) } })
 export const pazarPiece = (id: string) => base.pieces.find((p) => p.id === id)!
 // Off the stage: a scene where no hand is needed (the `+` menu beside it was the cause).
 export const AWAY = { x: 4000, y: 4000 }
@@ -77,7 +77,7 @@ export const smallPlane = (cards: Card[], extra: Partial<typeof base> = {}) => (
 })
 export const focusRoute = (id = PLANE_K) => `/workspaces/${base.wid}?focus=${id}`
 // A card arriving on the plane (shown with set()): it builds in cell by cell.
-export const arrive = (c: Card, what = `${c.type} arrives`) => ({ what, ms: 0, start: (x: import('../director').Ctx) => { const ws = x.store.get(); x.store.set({ ...ws, cards: [...ws.cards.filter((k) => k.id !== c.id), c] }); x.store.tell() } })
+export const arrive = (c: Card, what = `${c.type} arrives`) => ({ what, ms: 0, start: (x: import('../director').Ctx) => { change(x, (ws) => ({ ...ws, cards: [...ws.cards.filter((k) => k.id !== c.id), c] })) } })
 
 // The focused piece's own view gliding (eased both ends) to frame part of it (its px), as camera.frame does at once:
 // the scene's look following what it shows (a package folding small, a card growing).

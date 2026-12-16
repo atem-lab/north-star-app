@@ -2,7 +2,6 @@
 // A component's states, each a render function or one with more to it; the gallery finds the files itself
 // (registry.ts) and mounts a state fresh each time it's picked (Mount.tsx).
 import type { ReactNode } from 'react'
-import type { Store } from '../data/wsStore'
 import type { WorkspaceCtx } from '../data/wsStore'
 import type { World } from '../memory/world'
 
@@ -17,8 +16,6 @@ export type Place = `${Category}/${string}`
 export type GalleryCtx = {
   // The example's own box (what it drew is inside it, but for what it put in the body: a portal).
   root: HTMLElement
-  // The made-up workspace (set + tell to change it).
-  store: Store
   // A real click on the first element matching `sel` (in the example, then the whole page): a person's click.
   click: (sel: string) => void
   // A key pressed where the focus is (or on `sel`).
@@ -40,6 +37,9 @@ export type StateSpec = {
   // What else is there, in Firebase in memory (D-494, src/memory/world.ts): your workspaces, invites, conversations,
   // who is here. Planted afresh as the state mounts; nothing by default.
   world?: () => World
+  // Drawn with no workspace opened (a page outside one: the workspaces page); else in its fixture's, opened as the app
+  // opens one.
+  bare?: boolean
   // The router's address (`?focus=<id>`), default the made-up workspace's canvas.
   route?: string
   // The example's box: `[w, h]` css px, or `full` (the middle's whole size; for what places itself on the screen: the

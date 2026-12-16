@@ -1,0 +1,17 @@
+/* A workspace still coming, and one that couldn't be opened (OpenWorkspace.tsx). */
+.status {
+  position: relative;
+  z-index: var(--z-1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  height: 100%;
+  color: var(--fg-dim);
+}
+
+/* A workspace that couldn't be opened (D-466): the page's room; the kit's `Failed` in the middle of it. */
+.notOpened {
+  height: 100%;
+}

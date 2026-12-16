@@ -9,6 +9,7 @@
 // At the end it holds 1 s, breaks the stage cell by cell and builds the first frame back (the app's one motion, D-034);
 // under reduced motion it shows the poster, still.
 import type { Store } from '../data/wsStore'
+import { changeWorkspace } from '../memory/world'
 import type { WorkspaceCtx } from '../data/wsStore'
 import { camOf, planeArea, setCam, useCanvasView, type Bounds } from '../views/workspace/canvas/viewStore'
 import { isReducedMotion } from '../state/motion'
@@ -342,14 +343,18 @@ function along(a: Pt, b: Pt, k: number, bow = 0.1): Pt {
 // ——— the steps ———
 
 // The made-up data changed (what a write would have done), drawn at once.
-export const set = (change: (ws: WorkspaceCtx) => WorkspaceCtx, what = 'set'): Action => ({
-  what,
-  ms: 0,
-  start: (c) => {
-    c.store.set(change(c.store.get()))
-    c.store.tell()
-  },
-})
+// The workspace changed as writes would change it (D-494): written into Firebase in memory, the page hearing of it as
+// of any write. Changes in the same breath build on each other, though the page hears of them a moment later.
+let written: { over: WorkspaceCtx; next: WorkspaceCtx } | null = null
+export function change(c: Ctx, f: (ws: WorkspaceCtx) => WorkspaceCtx) {
+  const now = c.store.get()
+  const was = written && written.over === now ? written.next : now
+  const next = f(was)
+  changeWorkspace(was, next)
+  written = { over: now, next }
+}
+
+export const set = (f: (ws: WorkspaceCtx) => WorkspaceCtx, what = 'set'): Action => ({ what, ms: 0, start: (c) => change(c, f) })
 
 // Nothing for a while (a rest: a person looks before they press).
 export const wait = (ms: number): Action => ({ what: `wait ${ms}`, ms })

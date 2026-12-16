@@ -5,7 +5,7 @@
 // and landing marks; the move shown with set() at the drop).
 import { CANVAS, type Label } from '../../data/labels'
 import { useCanvasView } from '../../views/workspace/canvas/viewStore'
-import { aim, camera, cursor, key, onCanvas, onStage, run, wait, type Ctx, type Scene } from '../director'
+import { change, aim, camera, cursor, key, onCanvas, onStage, run, wait, type Ctx, type Scene } from '../director'
 import { CLEAR, base, text, type } from '../fixtures/kit'
 import { DEMO_USER, PEOPLE } from '../fixtures/pazar'
 import { NO_HUD, fresh, pageStyle } from '../fixtures/o11'
@@ -21,13 +21,11 @@ const inside: Label[] = [
 const SEC = text({ id: 'sec', pieceId: CANVAS, kind: 'section', text: '', x: X, y: Y, w: 400, h: 300 })
 const D = { x: 75, y: 0 }
 const NAME = aim('[data-target="label:sec"]', 0.2, 0, 0, 2)
-const change = (f: (ls: Label[]) => Label[], what: string) => ({
+const labels = (f: (ls: Label[]) => Label[], what: string) => ({
   what,
   ms: 0,
   start: (c: Ctx) => {
-    const ws = c.store.get()
-    c.store.set({ ...ws, labels: f(ws.labels) })
-    c.store.tell()
+    change(c, (ws) => ({ ...ws, labels: f(ws.labels) }))
   },
 })
 
@@ -49,13 +47,13 @@ const scene: Scene = {
     },
     // The section the release would have made, its name being typed (after the refused write's own answer).
     { do: wait(60) },
-    { do: change((ls) => [SEC, ...ls.filter((l) => l.id !== SEC.id)], 'the section') },
+    { do: labels((ls) => [SEC, ...ls.filter((l) => l.id !== SEC.id)], 'the section') },
     { do: run(() => useCanvasView.setState({ labelSelected: SEC.id, labelEditing: SEC.id, fresh: SEC.id }), 'naming it') },
     { do: wait(400) },
     ...type('This week', 80),
     { do: wait(250) },
     { do: key('↵') },
-    { do: change((ls) => ls.map((l) => (l.id === SEC.id ? { ...l, text: 'This week' } : l)), 'named') },
+    { do: labels((ls) => ls.map((l) => (l.id === SEC.id ? { ...l, text: 'This week' } : l)), 'named') },
     { do: wait(500) },
     { do: cursor.to(NAME, 700) },
     { do: wait(300) },
@@ -69,7 +67,7 @@ const scene: Scene = {
           return { x: a.x + d.x - o.x, y: a.y + d.y - o.y }
         },
         1200,
-        change((ls) => ls.map((l) => ({ ...l, x: l.x + D.x, y: l.y + D.y })), 'it lands, with what it holds'),
+        labels((ls) => ls.map((l) => ({ ...l, x: l.x + D.x, y: l.y + D.y })), 'it lands, with what it holds'),
       ),
     },
     { do: wait(200) },

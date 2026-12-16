@@ -4,7 +4,7 @@
 import type { Edge } from '../../data/edges'
 import { planeArea, useCanvasView } from '../../views/workspace/canvas/viewStore'
 import { isReducedMotion } from '../../state/motion'
-import { find, key, run, type Action, type Ctx } from '../director'
+import { change, find, key, run, type Action, type Ctx } from '../director'
 import { ease, onStage, putStyle } from '../stageKit'
 
 // ——— keys held while the pointer works ———
@@ -86,9 +86,7 @@ export const linkLands = (e: Edge, labelling = true): Action => ({
   what: `linked ${e.fromId} → ${e.toId}`,
   ms: 0,
   start: (c: Ctx) => {
-    const ws = c.store.get()
-    c.store.set({ ...ws, edges: [...ws.edges.filter((x) => x.id !== e.id), e] })
-    c.store.tell()
+    change(c, (ws) => ({ ...ws, edges: [...ws.edges.filter((x) => x.id !== e.id), e] }))
     useCanvasView.setState({ linkSelected: e.id, linkLabelling: labelling, cardSelected: null, labelSelected: null })
   },
 })

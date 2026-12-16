@@ -3,7 +3,7 @@
 // under it), double-clicks it: its fields open; ` on price` typed at a person's pace, `↵` keeps it (shown with set()).
 // Then the bar's `H2`: the heading steps down a size (shown with set()), the bar still under it.
 import { CANVAS, type Label } from '../../data/labels'
-import { camera, cursor, key, onStage, run, wait, type Scene } from '../director'
+import { change, camera, cursor, key, onStage, run, wait, type Scene } from '../director'
 import { CLEAR, base, byText, doubleClick, text, type } from '../fixtures/kit'
 import { NO_HUD, fresh, pageStyle } from '../fixtures/o11'
 
@@ -18,9 +18,7 @@ const relabel = (patch: Partial<Label>, what: string) => ({
   what,
   ms: 0,
   start: (c: import('../director').Ctx) => {
-    const ws = c.store.get()
-    c.store.set({ ...ws, labels: ws.labels.map((l) => (l.id === H.id ? { ...l, ...patch } : l)) })
-    c.store.tell()
+    change(c, (ws) => ({ ...ws, labels: ws.labels.map((l) => (l.id === H.id ? { ...l, ...patch } : l)) }))
   },
 })
 

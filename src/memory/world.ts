@@ -39,15 +39,22 @@ export const seenAll = (now: number) => ({
 const put = (path: string, data: object) => memory.docs.set(path, structuredClone(data))
 const without = ({ id: _id, ...rest }: Record<string, unknown>) => rest
 
+// A workspace's own documents by their paths (its members aside): what plant writes, and what a change is told apart by.
+export function docsOf(ws: Omit<WorkspaceCtx, 'canvas'>): Record<string, object> {
+  const { wid, workspace } = ws
+  const docs: Record<string, object> = { [`workspaces/${wid}`]: without(workspace as unknown as Record<string, unknown>) }
+  for (const [coll, byId] of toDocs({ ...ws, canvas: 'main' })) {
+    if (coll === 'workspace') continue
+    for (const [id, d] of byId) docs[coll === 'docBodies' ? `workspaces/${wid}/documents/${id}/content/body` : `workspaces/${wid}/${coll}/${id}`] = without(d)
+  }
+  return docs
+}
+
 export function plant(world: World) {
   const named = new Map((world.people ?? []).map((p) => [p.uid, p.name]))
   for (const ws of world.workspaces ?? []) {
     const { wid, workspace } = ws
-    put(`workspaces/${wid}`, without(workspace as unknown as Record<string, unknown>))
-    for (const [coll, byId] of toDocs({ ...ws, canvas: 'main' })) {
-      if (coll === 'workspace') continue
-      for (const [id, d] of byId) put(coll === 'docBodies' ? `workspaces/${wid}/documents/${id}/content/body` : `workspaces/${wid}/${coll}/${id}`, without(d))
-    }
+    for (const [path, d] of Object.entries(docsOf(ws))) put(path, d)
     for (const uid of workspace.memberIds) {
       const name = named.get(uid)
       if (!name) throw new Error(`world: ${wid}'s member ${uid} is not one of its people`)
@@ -80,4 +87,13 @@ export function plantMore(docs: Readonly<Record<string, object | null>>) {
     moved = true
   }
   if (moved) memory.changed()
+}
+
+// A workspace changed as a person's writes would change it (a lesson's scene, D-494): what differs between the two
+// written over what is there, what's gone deleted; the page hears of it as of any write.
+export function changeWorkspace(was: Omit<WorkspaceCtx, 'canvas'>, next: Omit<WorkspaceCtx, 'canvas'>) {
+  const before = docsOf(was)
+  const after: Record<string, object | null> = docsOf(next)
+  for (const path of Object.keys(before)) if (!(path in after)) after[path] = null
+  plantMore(after)
 }

@@ -6,8 +6,8 @@
 // (vite.demo.config.ts); choosing it here says so on the dev server.
 import { chooseBackend } from '../data/backend/choose'
 import { memory, memoryBackend } from '../memory'
-import { CAST, DEMO_USER } from './fixtures/cast'
+import { CAST, CAST_PEOPLE } from './fixtures/cast'
 
-memory.host = { ...memory.host, people: [{ ...CAST.you, name: DEMO_USER.name }] }
+memory.host = { ...memory.host, people: CAST_PEOPLE }
 memory.host.session.set('person', CAST.you.uid)
 chooseBackend(memoryBackend)
