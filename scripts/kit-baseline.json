@@ -100,9 +100,6 @@
     "windowKeys": 4,
     "rafLoop": 2
   },
-  "src/views/workspace/canvas/FinderTool.tsx": {
-    "keyInWord": 1
-  },
   "src/views/workspace/canvas/MoveToCanvas.tsx": {
     "windowKeys": 1
   },
