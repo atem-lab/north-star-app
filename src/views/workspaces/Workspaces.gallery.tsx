@@ -2,7 +2,7 @@ import { example, type StateSpec } from '../../gallery/example'
 import type { AuthUser } from '../../data/auth'
 import { coachDev } from '../../onboarding/Coach'
 import { FEW, INVITES, ME, MANY, REQUESTS, worldOf } from '../../gallery/workspacesSamples'
-import { Workspaces } from './Workspaces'
+import { JoinWindow, Workspaces } from './Workspaces'
 
 // The workspaces page (D-480) on made-up workspaces planted in Firebase in memory (gallery/workspacesSamples.ts'
 // `worldOf`, D-494): its lists read as in the app, its glances made by the server's refresh when the page asks.
@@ -47,6 +47,12 @@ export default example({
       note: '`+ new` (D-506): a new tile at the head of the grid in the next colour, its name typed on it; Enter or `create` makes it, Escape drops it',
     },
     'join pressed': { ...page({ workspaces: FEW }, { setup: async (c) => (c.click('[data-ws-join]'), await c.wait(100), c.type('ABCDEFGH')) }), note: '`join` (D-506): a window, the code in eight boxes as it’s typed or pasted, what happens next under it' },
+    'join window, sent': {
+      size: 'full',
+      render: () => <JoinWindow busy={false} onCancel={() => {}} onAsk={async () => null} />,
+      setup: async (c) => (await c.wait(100), c.type('ABCDEFGH', '[data-ws-code]'), await c.wait(50), c.key('Enter', '[data-ws-code]')),
+      note: 'asked (D-506): no list of steps; the same window says it was sent and what comes next, the code held in green, `done` closes it',
+    },
     'first visit, join pressed': { ...page({}, { setup: async (c) => (c.click('[data-ws-join]'), await c.wait(100)) }), note: 'on a first visit `join` at the top and on its tile open the same window' },
     'typed a name': page({ workspaces: FEW }, { setup: typed('pa') }),
     'typed a name you have': { ...page({ workspaces: FEW }, { setup: typed('Pazar') }), note: 'the match first (↵ opens it); `+ new` can still make a second one by that name' },

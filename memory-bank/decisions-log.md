@@ -9157,14 +9157,16 @@ is deleting's: its glyph red at rest, a red block (`--danger`, `--on-danger`) wh
   tile where it will read (`DraftTile`): Enter or `create <name>` makes it, Escape or `cancel` drops it. A first visit's
   big tile is that tile, always there; typing anywhere writes its name. `join` opens a window (`JoinWindow`, the kit's
   Window, paper head `JOIN · A teammate's workspace`): the code in eight boxes as it's typed or pasted, where an owner
-  finds it, three steps (paste their code, an owner lets you in, it shows up here) with the one you're at lit; a code
-  that doesn't work is said in place and the window stays; sent, it closes and the field's note says so. The empty
+  finds it; a code that doesn't work is said in place and the window stays. Sent, the same window says so (`Asked to
+  join`, what comes next: an owner lets you in, it waits under Waiting for you), the code held in green, `done` closes
+  it (the user: three steps under the boxes read as work to do, 2026-12-18). The empty
   page's `Join a teammate's` tile has a `join` button, and the onboarding's choice drawn over it opens the same window.
   Bringing one in is `Bring one in`, a quiet tile like the workspaces' (`ImportTile`), always last in the grid.
 - **Why:** `join with a code` only moved the keys to a field across the page, and nobody saw it; buttons beside the
   field did the same, and people pressed them without typing. What you press should open the place you type in.
 - **Rejected (tried on the page, `.demo/ws-new-join`):** the pressed button turning into its own field; nudging the
-  field (a shake, a ring, a placeholder that says what to type); `join` as a panel under the button (too cramped).
+  field (a shake, a ring, a placeholder that says what to type); `join` as a panel under the button (too cramped); the
+  steps that follow as a row of numbered stages under the code (read as a wizard, as if you had more to do).
 - **Not yet:** the user to see it in the real app; touch.
 
 ### D-507 · 2026-12-17 · Built, the user to see it (the user: "north star logosunun olduğu yer \"<\" yada \"<-\" olsun üstüne hover yapınca bu sayede anlaşılır geri buttonu olduğu"): the spine's mark shows the way back

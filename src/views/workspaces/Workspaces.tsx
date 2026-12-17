@@ -152,7 +152,8 @@ export function Workspaces({ user }: { user: AuthUser }) {
       const result = await requestToJoin(code, user)
       if (result.status === 'member') return (go(result.workspaceId), null)
       setTyped('')
-      setNote({ text: 'Request sent. An owner lets you in from their settings; it waits on the right until then.', tone: 'ok', asked: result.workspaceId })
+      // The join window says it itself (`quiet`); asked from the field, the note under it does.
+      if (!quiet) setNote({ text: 'Request sent. An owner lets you in from their settings; it waits on the right until then.', tone: 'ok', asked: result.workspaceId })
       learn('join-requested')
       setBusy(false)
       return null
@@ -359,7 +360,6 @@ export function Workspaces({ user }: { user: AuthUser }) {
           onCancel={() => setJoinOpen(false)}
           onAsk={async (code) => {
             const fault = await join(code, true)
-            if (!fault) setJoinOpen(false)
             return fault
           }}
         />
@@ -514,14 +514,15 @@ function DraftTile({ first, name, hue, fieldRef, busy, onType, onMake, onCancel 
   )
 }
 
-// ── Joining (D-506): a window, the code in eight boxes as it's typed or pasted (ABCD-EFGH), what happens next under
-// it; a code that doesn't work is said in place and the window stays. ──────────────────────────────────────────────
-const JOIN_STEPS = ['Paste their code', 'An owner lets you in', 'It shows up here']
+// ── Joining (D-506): a window, the code in eight boxes as it's typed or pasted (ABCD-EFGH); a code that doesn't work is
+// said in place and the window stays. What happens next isn't a list of steps (it read as work to do): once asked, the
+// same window says it was sent and what comes, the code held in its boxes, and `done` closes it. ─────────────────────
 
-function JoinWindow({ busy, onCancel, onAsk }: { busy: boolean; onCancel: () => void; onAsk: (code: string) => Promise<string | null> }) {
+export function JoinWindow({ busy, onCancel, onAsk }: { busy: boolean; onCancel: () => void; onAsk: (code: string) => Promise<string | null> }) {
   const [code, setCode] = useState('')
   const [on, setOn] = useState(false)
   const [fault, setFault] = useState<string | null>(null)
+  const [sent, setSent] = useState(false)
   const input = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
   useEffect(() => {
     const t = setTimeout(() => input.current?.focus())
@@ -530,53 +531,60 @@ function JoinWindow({ busy, onCancel, onAsk }: { busy: boolean; onCancel: () => 
   const whole = code.length === 8
   const ask = async () => {
     if (!whole || busy) return
-    setFault(await onAsk(`${code.slice(0, 4)}-${code.slice(4)}`))
+    const f = await onAsk(`${code.slice(0, 4)}-${code.slice(4)}`)
+    setFault(f)
+    if (!f) setSent(true)
   }
   return (
     <Window
       context="Join"
-      title="A teammate’s workspace"
+      title={sent ? 'Asked to join' : 'A teammate’s workspace'}
       onClose={onCancel}
       className={styles.joinWindow}
       foot={
-        <>
-          <Button onClick={onCancel}>cancel</Button>
-          <Button tone="primary" working={busy} disabled={!whole} onClick={() => void ask()}>
-            ask to join
+        sent ? (
+          <Button tone="primary" onClick={onCancel}>
+            done
           </Button>
-        </>
+        ) : (
+          <>
+            <Button onClick={onCancel}>cancel</Button>
+            <Button tone="primary" working={busy} disabled={!whole} onClick={() => void ask()}>
+              ask to join
+            </Button>
+          </>
+        )
       }
     >
-      <p className={styles.joinLine}>Paste the invite code they gave you. An owner finds it in the workspace’s settings, under people.</p>
-      <div className={styles.codeBoxes}>
+      <p className={styles.joinLine}>
+        {sent
+          ? 'An owner of that workspace lets you in. Until then it waits on this page under Waiting for you, and once they do it’s among your workspaces.'
+          : 'Paste the invite code they gave you. An owner finds it in the workspace’s settings, under people.'}
+      </p>
+      <div className={styles.codeBoxes} data-sent={sent || undefined}>
         {code.padEnd(8, ' ').split('').map((c, i) => (
           <span key={i} className={styles.codeBox} data-next={(on && i === Math.min(code.length, 7)) || undefined} data-dash={i === 4 || undefined} data-filled={c !== ' ' || undefined}>
             {c.trim()}
           </span>
         ))}
-        <Field
-          ref={input}
-          look="plain"
-          className={styles.codeInput}
-          value={code}
-          onChange={(v) => (setFault(null), setCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8)))}
-          label="The invite code"
-          autoComplete="off"
-          onFocus={() => setOn(true)}
-          onBlur={() => setOn(false)}
-          onEnter={() => void ask()}
-          onEscape={onCancel}
-          data-ws-code
-        />
+        {!sent && (
+          <Field
+            ref={input}
+            look="plain"
+            className={styles.codeInput}
+            value={code}
+            onChange={(v) => (setFault(null), setCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8)))}
+            label="The invite code"
+            autoComplete="off"
+            onFocus={() => setOn(true)}
+            onBlur={() => setOn(false)}
+            onEnter={() => void ask()}
+            onEscape={onCancel}
+            data-ws-code
+          />
+        )}
       </div>
       {fault && <p className={styles.joinFault}>{fault}</p>}
-      <ol className={styles.joinSteps}>
-        {JOIN_STEPS.map((t, i) => (
-          <li key={t} data-on={(i === 0 && !whole) || (i === 1 && whole) || undefined}>
-            {t}
-          </li>
-        ))}
-      </ol>
     </Window>
   )
 }
