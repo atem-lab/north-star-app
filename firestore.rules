@@ -398,12 +398,54 @@ service cloud.firestore {
         && optText(d, 'createdBy', 128);
     }
 
-    // A card of a workspace's own type (card-types.md §5.2): what every card has, its type, its fields in `values`
-    // (checked loosely: rules can't loop over a map; the app cleans them against the type).
-    function validOwnCard(d) {
+    // The Founder pack's six (D-499, src/model/packs/founder.ts), kept in `cards` once their workspace is moved
+    // (card-types.md §9, step 2.2): its doc says `cardsIn: 'cards'`, set by the move script (admin, step 2.7).
+    function packType(t) {
+      return t in ['customer', 'problem', 'competitor', 'idea', 'feature', 'package'];
+    }
+
+    // The six's own collections, before the move.
+    function packCollections() {
+      return ['customers', 'problems', 'competitors', 'ideas', 'features', 'packages'];
+    }
+
+    function cardsMoved(wid) {
+      return workspace(wid).get('cardsIn', null) == 'cards';
+    }
+
+    // One of the six's own fields in `values`, checked as its own collection's rule checks them (validFeature,
+    // validPackage, validCompetitor): its keys and nothing else, each value of its kind. A workspace's own type's
+    // values are checked loosely (rules can't loop over a map; the app cleans them against the type; D-499 §10).
+    function packValues(t, v) {
+      return (t in ['customer', 'problem', 'idea'] && v.keys().size() == 0)
+        || (t == 'feature' && v.keys().hasOnly(['priority', 'status', 'impact', 'effort'])
+          && optIn(v, 'priority', ['P1', 'P2', 'P3'])
+          && optIn(v, 'status', ['idea', 'planned', 'building', 'shipped'])
+          && optIn(v, 'effort', ['S', 'M', 'L'])
+          && optIn(v, 'impact', ['low', 'medium', 'high']))
+        || (t == 'package' && v.keys().hasOnly(['impact', 'effort'])
+          && optIn(v, 'effort', ['S', 'M', 'L'])
+          && optIn(v, 'impact', ['low', 'medium', 'high']))
+        || (t == 'competitor' && v.keys().hasOnly(['regions', 'description', 'audience', 'pricing', 'url'])
+          && (!('regions' in v) || (v.regions is list && v.regions.size() <= 20))
+          && optText(v, 'description', 20000)
+          && optText(v, 'audience', 2000)
+          && optText(v, 'pricing', 2000)
+          && optText(v, 'url', 2000));
+    }
+
+    // A card in the one `cards` collection (card-types.md §5.2): what every card has, its type, its fields in
+    // `values`; a type that holds cards its `memberIds`, a feature its must-haves (`criteria`, D-133) until lists are
+    // `items` (step 2.5). A workspace's own type always; one of the six only once its workspace is moved.
+    function validCardsDoc(wid, d) {
       return validCard(d)
-        && ownType(d.type)
-        && (!('values' in d) || (d.values is map && d.values.size() <= 24));
+        && (!('values' in d) || (d.values is map && d.values.size() <= 24))
+        && (ownType(d.type)
+          || (packType(d.type) && cardsMoved(wid)
+            && packValues(d.type, d.get('values', {}))
+            && (d.type == 'package' ? d.memberIds is list && d.memberIds.size() <= 60 : !('memberIds' in d))
+            && (d.type == 'feature' ? !('criteria' in d) || (d.criteria is list && d.criteria.size() <= 8) : !('criteria' in d))))
+        && (ownType(d.type) ? !('memberIds' in d) && !('criteria' in d) : true);
     }
 
     function onlyKeys(d, keys) {
@@ -411,6 +453,12 @@ service cloud.firestore {
     }
 
     function valid(wid, collection, id, d) {
+      // A moved workspace keeps the six in `cards` only (card-types.md §9, step 2.2).
+      return !(collection in packCollections() && cardsMoved(wid))
+        && validContent(wid, collection, id, d);
+    }
+
+    function validContent(wid, collection, id, d) {
       return (collection == 'labels' && validLabel(d)
           && onlyKeys(d, ['pieceId', 'canvasId', 'text', 'x', 'y', 'kind', 'size', 'color', 'bold', 'italic', 'caps', 'rotate', 'kicker', 'side', 'scale', 'uid', 'author', 'folded', 'w', 'h', 'createdAt', 'updatedAt']))
         || (collection in ['customers', 'problems', 'ideas'] && validCard(d) && onlyKeys(d, cardKeys()))
@@ -421,7 +469,7 @@ service cloud.firestore {
           && onlyKeys(d, ['competitorId', 'name', 'description', 'category', 'availability', 'url', 'createdAt', 'updatedAt']))
         || (collection == 'comparisons' && validComparison(id, d) && onlyKeys(d, ['featureId', 'competitorId', 'competitorFeatureId', 'criteria', 'updatedAt']))
         || (collection == 'cardTypes' && validCardType(id, d) && onlyKeys(d, ['name', 'plural', 'tone', 'meaning', 'fields', 'createdAt', 'createdBy']))
-        || (collection == 'cards' && validOwnCard(d) && onlyKeys(d, cardKeys().concat(['type', 'values'])))
+        || (collection == 'cards' && validCardsDoc(wid, d) && onlyKeys(d, cardKeys().concat(['type', 'values', 'memberIds', 'criteria'])))
         || (collection == 'edges' && validEdge(d) && onlyKeys(d, ['fromId', 'fromType', 'toId', 'toType', 'kind', 'label']))
         || (collection == 'evidence' && validEvidence(d)
           && onlyKeys(d, ['nodeId', 'nodeType', 'kind', 'text', 'stance', 'source', 'url', 'date', 'createdAt', 'updatedAt']))

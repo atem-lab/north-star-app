@@ -3,7 +3,8 @@
 import { CARD_TYPES, PRIORITIES, VALIDATIONS, type AnyType } from './cards'
 import { AVAILABILITIES, CARD_FIELDS, CELL_KINDS, COL_W, CONFIDENCES, CRITERION_SCORES, DOC_COLS, DOC_KINDS, DOC_LIMITS, EVIDENCE_KINDS, FIELDS, OWN_KINDS, TONES, TOTALS_AS, TOTALS_AT, UNFOLDS, STANCES, HEADING_SIZES, TEXT_SCALES, DOC_VIEWS, TIMELINE_ROWS, KANBAN_ROWS, BOX_TONES } from './shapes'
 import { bytesOf as bytes } from './notes'
-import { typeDef, type TypeField } from './cardTypes'
+import { findType, typeDef, type TypeField } from './cardTypes'
+import { fromCardsDoc, toCardsDoc } from './cardMove'
 import { isOwnTypeId, OWN_FIELD_KINDS, OWN_TONES } from './ownTypes'
 import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTIONS_MAX } from './limits'
 import { newId } from './scales'
@@ -111,8 +112,15 @@ export function cleanCardType(d: Raw, now: number) {
   })
 }
 
-// A card of a workspace's own type (card-types.md §5.2): what every card has, its type, its values (strings or numbers).
+// A card in the one `cards` collection (card-types.md §5.2). One of the six (a moved workspace, step 2.2) is cleaned
+// as its own collection's card is, through the move (cardMove.ts): what cleanCard keeps, in the `cards` shape. A
+// workspace's own type: what every card has, its type, its values (strings or numbers).
 export function cleanOwnCard(d: Raw, now: number) {
+  if (findType(d.type as string)?.fixed) {
+    const { type, doc } = fromCardsDoc(d)
+    const c = cleanCard(type, { ...doc, id: d.id }, now)
+    return c && toCardsDoc(type, c)
+  }
   const x = num(d.x)
   const y = num(d.y)
   if (x === undefined || y === undefined || !isOwnTypeId(d.type as string)) return null

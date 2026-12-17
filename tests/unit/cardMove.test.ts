@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { fromCardsDoc, toCardsDoc } from '../../src/model/cardMove'
 import { typeDef, typesInOrder } from '../../src/model/cardTypes'
 import { fixtureDocs, lensDocs } from './fixtures/ws'
-import { cleanCard } from '../../src/model/clean'
+import { cleanCard, cleanOwnCard } from '../../src/model/clean'
 
 // Every fixture card, and a full one of each type made by the cleaner from every field it takes.
 const FULL = { x: 10, y: 20, pieceId: 'p1', title: 'T', name: 'N', body: 'B', notes: 'Nn', tags: ['a'], folded: true, url: 'https://x.io', description: 'D', pricing: '9', audience: 'cooks', regions: ['US', 'Germany'], validation: 'testing', priority: 'P1', status: 'building', impact: 'high', effort: 'S', criteria: [{ id: 'c1', text: 'fast' }], memberIds: ['m'], createdAt: 5, updatedAt: 6 }
@@ -40,6 +40,16 @@ describe('the move to one cards collection', () => {
       const allowed = new Set(['type', 'pieceId', 'title', 'body', 'x', 'y', 'tags', 'folded', 'validation', 'memberIds', 'values', 'createdAt', 'updatedAt', ...t.lists.map((l) => l.key)])
       expect(Object.keys(toCardsDoc(type as never, doc)).filter((k) => !allowed.has(k))).toEqual([])
     }
+  })
+
+  it('one of the six in cards is cleaned as in its own collection (step 2.2)', () => {
+    for (const t of typesInOrder()) {
+      const raw = { ...FULL, junk: 1, values: undefined }
+      const moved = { id: 'x', ...toCardsDoc(t.id, cleanCard(t.id, { id: 'x', ...raw }, 1)!), junk: 1 }
+      expect(cleanOwnCard(moved, 1)).toEqual(toCardsDoc(t.id, cleanCard(t.id, { id: 'x', ...raw }, 1)!))
+    }
+    // A value not its own, or out of its options, is dropped as the old cleaner drops it.
+    expect(cleanOwnCard({ id: 'x', type: 'feature', title: 't', x: 0, y: 0, values: { priority: 'P9', impact: 'high', junk: 'j' } }, 1)).toEqual({ type: 'feature', title: 't', x: 0, y: 0, values: { impact: 'high' }, createdAt: 1, updatedAt: 1 })
   })
 
   it("a competitor's name is the title, its notes the body, its profile in values", () => {

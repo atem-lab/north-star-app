@@ -1260,6 +1260,26 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   await deny('D-502: a card of a pack type in cards', () => setDoc(at('cards', 'o2'), { type: 'customer', title: 'x', pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
   await deny('D-502: a card whose values are not a map', () => updateDoc(at('cards', 'o1'), { values: 'x' }))
   await allow('D-502: a link to a card of an own type', () => setDoc(at('edges', 'e2'), { fromId: 'o1', fromType: 'ct-partner', toId: 'c1', toType: 'customer', kind: 'relates' }))
+  await deny("D-502: an own type's card with members", () => setDoc(at('cards', 'o3'), { type: 'ct-partner', title: 'x', pieceId: 'p1', x: 0, y: 0, memberIds: [], createdAt: 1, updatedAt: 1 }))
+  // D-499 phase 2 (step 2.2): once moved (`cardsIn: 'cards'`, set by the move script), the six live in `cards` only,
+  // each one's values checked as its own collection's rule checked them.
+  const mv = 'moved-ws'
+  await seed(`workspaces/${mv}`, { name: 'Moved', ownerId: alice.uid, memberIds: [alice.uid], roles: { [alice.uid]: 'owner' }, cardsIn: 'cards', createdAt: 1 })
+  const inMoved = (coll, id) => doc(alice.fs, 'workspaces', mv, coll, id)
+  const card = (type, more = {}) => ({ type, title: 'x', pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1, ...more })
+  await allow('2.2: a customer in cards, moved', () => setDoc(inMoved('cards', 'c1'), card('customer', { validation: 'testing', tags: ['b2c'], body: 'n' })))
+  await allow('2.2: a feature in cards with its plan and must-haves', () => setDoc(inMoved('cards', 'f1'), card('feature', { values: { priority: 'P1', status: 'idea', impact: 'high', effort: 'S' }, criteria: [] })))
+  await allow('2.2: a package in cards with its members', () => setDoc(inMoved('cards', 'k1'), card('package', { memberIds: ['c1'], values: { impact: 'low' } })))
+  await allow('2.2: a competitor in cards with its profile', () => setDoc(inMoved('cards', 'r1'), card('competitor', { body: 'n', values: { regions: ['Germany'], url: 'https://wolt.com', pricing: '9' } })))
+  await allow('2.2: an own type in a moved workspace', () => setDoc(inMoved('cards', 'o1'), card('ct-partner', { values: { amount: '€1bn' } })))
+  await deny('2.2: a customer in its own collection, moved', () => setDoc(inMoved('customers', 'c2'), { title: 'x', pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
+  await deny("2.2: a feature's priority not one of its own", () => setDoc(inMoved('cards', 'f2'), card('feature', { values: { priority: 'P9' } })))
+  await deny("2.2: a customer with a feature's field", () => setDoc(inMoved('cards', 'c3'), card('customer', { values: { priority: 'P1' } })))
+  await deny('2.2: a package without its members', () => setDoc(inMoved('cards', 'k2'), card('package')))
+  await deny('2.2: a customer with members', () => setDoc(inMoved('cards', 'c4'), card('customer', { memberIds: [] })))
+  await deny('2.2: a competitor with too many regions', () => setDoc(inMoved('cards', 'r2'), card('competitor', { values: { regions: Array(21).fill('US') } })))
+  await deny('2.2: a type that is neither the six nor own', () => setDoc(inMoved('cards', 'z1'), card('widget')))
+  await deny('2.2: a card with an unknown field', () => setDoc(inMoved('cards', 'c5'), card('customer', { junk: 1 })))
 }
 // ---- The agent on the server (D-434): its runs, chats on the server and kept keys are the functions' to write; each
 // person reads only their own. RTDB: a run's live node is the server's, its controls its person's.
