@@ -88,13 +88,13 @@ export function typeIdFor(name: string, taken: Iterable<string> = []): string {
 // A field's key, the one way it is made (create and update alike): its label's letters (`Revenue source` →
 // `revenue-source`), `field` when nothing is left, `-2`, `-3`… past the keys `taken`; at most OWN_FIELD_KEY_MAX, so
 // an export brings it back whole (clean.ts). A field's key never changes once made.
-export const OWN_FIELD_KEY_MAX = OWN_TYPE_NAME_MAX
+const OWN_FIELD_KEY_MAX = OWN_TYPE_NAME_MAX
 export const fieldKeyFor = (label: string, taken: Iterable<string> = []) => freeOf(slugOf(label) || 'field', new Set(taken), OWN_FIELD_KEY_MAX)
 
 // What a field's key may be where it is read (a card's `values.<key>` is written by path): small letters, digits and
 // dashes, at most ID_MAX (as clean.ts keeps it on import).
 const FIELD_KEY = /^[a-z0-9-]+$/
-export const isFieldKey = (v: unknown): v is string => typeof v === 'string' && v.length <= ID_MAX && FIELD_KEY.test(v)
+const isFieldKey = (v: unknown): v is string => typeof v === 'string' && v.length <= ID_MAX && FIELD_KEY.test(v)
 
 // A number field's value as typed: one number, a decimal comma or point (`1,5` and `1.5` alike), groups of three apart
 // by the other mark (`1.234,5`, `1,234.5`) or by spaces; null for anything else (`abc`, `1-2`, a date, `n/a`).
@@ -163,7 +163,7 @@ export function optionsOf(v: unknown): string[] {
 const storedFields = (d: CardTypeDoc): StoredField[] => (Array.isArray(d.fields) ? d.fields : []).filter((f): f is StoredField => !!f && typeof f === 'object').slice(0, OWN_TYPE_FIELDS_MAX)
 
 // The fields its card's face shows as rows: those said to (`show: 'face'`), else its first ones.
-export function faceRows(d: CardTypeDoc): string[] {
+function faceRows(d: CardTypeDoc): string[] {
   const fields = storedFields(d).filter((f) => isFieldKey(f.key))
   const said = fields.some((f) => f.show)
   return (said ? fields.filter((f) => f.show === 'face') : fields).slice(0, OWN_FACE_ROWS_MAX).map((f) => f.key)

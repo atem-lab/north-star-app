@@ -3,6 +3,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import * as L from '../../src/model/limits'
+// Named apart from `L`: knip reads `L.X` as the only names `L` is used for, and would call the rest unused.
+import { OWN_TYPE_FIELDS_MAX, OWN_TYPE_ID_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX } from '../../src/model/limits'
 import { base64Length } from '../../src/model/base64'
 
 const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8')
@@ -125,18 +127,18 @@ const CLIENT_ONLY: Partial<Record<keyof typeof L, string>> = {
 
 // A workspace's own type: the numbers its rule holds more than once (the card types' fix plan, P2).
 describe("an own type's limits in firestore.rules", () => {
-  it("a type's plural is as long as its name", () => expect(num(body('validCardType'), list('d.plural'))).toBe(L.OWN_TYPE_NAME_MAX))
-  it("a field's label is as long as a type's name", () => expect(num(body('validTypeField'), /f\.label\.matches\('\(\?s\)\.\{1,(\d+)\}'\)/)).toBe(L.OWN_TYPE_NAME_MAX))
+  it("a type's plural is as long as its name", () => expect(num(body('validCardType'), list('d.plural'))).toBe(OWN_TYPE_NAME_MAX))
+  it("a field's label is as long as a type's name", () => expect(num(body('validTypeField'), /f\.label\.matches\('\(\?s\)\.\{1,(\d+)\}'\)/)).toBe(OWN_TYPE_NAME_MAX))
   it('its id, by path and by card, the same pattern', () => {
-    expect(num(body('validCardType'), /\[a-z0-9-\]\{1,(\d+)\}/)).toBe(L.OWN_TYPE_ID_MAX)
-    expect(num(body('ownType'), /\[a-z0-9-\]\{1,(\d+)\}/)).toBe(L.OWN_TYPE_ID_MAX)
+    expect(num(body('validCardType'), /\[a-z0-9-\]\{1,(\d+)\}/)).toBe(OWN_TYPE_ID_MAX)
+    expect(num(body('ownType'), /\[a-z0-9-\]\{1,(\d+)\}/)).toBe(OWN_TYPE_ID_MAX)
   })
   // Rules can't loop: every place the fields list may hold is written out, the last one the limit's.
   it('every field up to the limit is checked, none past it', () => {
     const at = [...rules.matchAll(/validTypeField\(fs\[(\d+)\]\)/g)].map((m) => Number(m[1]))
-    expect(new Set(at)).toEqual(new Set(Array.from({ length: L.OWN_TYPE_FIELDS_MAX }, (_, i) => i)))
+    expect(new Set(at)).toEqual(new Set(Array.from({ length: OWN_TYPE_FIELDS_MAX }, (_, i) => i)))
   })
-  it("a card keeps a value for each of its type's fields at most", () => expect(num(body('validCardsDoc'), list('d.values'))).toBe(L.OWN_TYPE_FIELDS_MAX))
+  it("a card keeps a value for each of its type's fields at most", () => expect(num(body('validCardsDoc'), list('d.values'))).toBe(OWN_TYPE_FIELDS_MAX))
 })
 
 describe('limits match firestore.rules', () => {
@@ -153,11 +155,11 @@ describe('limits match firestore.rules', () => {
 describe("own types' limits where they're used", () => {
   it("an own type's id is ct- and up to OWN_TYPE_ID_MAX letters", async () => {
     const { isOwnTypeId } = await import('../../src/model/ownTypes')
-    expect(isOwnTypeId(`ct-${'a'.repeat(L.OWN_TYPE_ID_MAX)}`)).toBe(true)
-    expect(isOwnTypeId(`ct-${'a'.repeat(L.OWN_TYPE_ID_MAX + 1)}`)).toBe(false)
+    expect(isOwnTypeId(`ct-${'a'.repeat(OWN_TYPE_ID_MAX)}`)).toBe(true)
+    expect(isOwnTypeId(`ct-${'a'.repeat(OWN_TYPE_ID_MAX + 1)}`)).toBe(false)
   })
   it("a choice's value is cut at OWN_TYPE_OPTION_MAX", async () => {
     const { optionsOf } = await import('../../src/model/ownTypes')
-    expect(optionsOf(['x'.repeat(L.OWN_TYPE_OPTION_MAX + 9)])[0]).toHaveLength(L.OWN_TYPE_OPTION_MAX)
+    expect(optionsOf(['x'.repeat(OWN_TYPE_OPTION_MAX + 9)])[0]).toHaveLength(OWN_TYPE_OPTION_MAX)
   })
 })

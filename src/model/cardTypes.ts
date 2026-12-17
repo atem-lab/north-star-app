@@ -200,6 +200,9 @@ export const firstOwnType = (): string | undefined => ownTypes()[0]?.id
 // The types a card can be made of, in the `+` menu's order (D-499 step 3.1): the pack's (never a package, made from a
 // selection), then the workspace's own in the order made.
 export const addableTypes = (): CardTypeDef[] => [...FOUNDER_PACK.filter((t) => !t.abilities.holds), ...ownTypes()]
+// The pack's type that holds others (a package): what `package these` and the `+`'s package make, asked by its
+// ability, never by its name (check:kit's typeName).
+export const holderType = (): CardTypeDef => FOUNDER_PACK.find((t) => t.abilities.holds)!
 // The word a type is said by on the screen: a workspace's own type its name (`Revenue`), never its id; one no longer
 // there `unknown type`; the six their id (`customer`), as ever (D-502).
 export const typeWord = (id: string): string => ownOf(id)?.name ?? (BY_ID.has(id) ? id : UNKNOWN_WORD)
