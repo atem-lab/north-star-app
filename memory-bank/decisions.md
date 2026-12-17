@@ -81,6 +81,7 @@ feature comes back as a piece, and check them with the user then.
 
 ## Accounts, sharing, roles
 - Three ways in, no password (D-474, docs/specs/sign-in.md, replacing Google only): Google and Microsoft by their page in the same tab, going there and back with no window (D-493, as Jira does; Firebase's helper pages in public/__/auth/ on our own domain, `authDomain` north-star.atem-lab.com; Settings' adding a way and signing in again stay windows), or a link by email; the first sign-in makes the account; the ways' code is a part.
+- The sign-in link comes in our own mail (D-504, sign-in.md §2): `sendSignInLink` makes it with the admin SDK and sends it through Resend from `North Star <hello@atem-lab.com>`, "Paper" look, English or German; a way back only to the app; one address once a minute, five an hour, a thousand a day.
 - Roles `owner | editor | viewer`, several owners, never none; `ownerId` is only the creator. Owners: people, roles,
   codes, invites, requests, workspace key, delete. Editors: all content. Viewers: read, own documents, own-key calls;
   the app locked for them (`editLocked`, tracked writes refused) (D-098). Viewers never use the workspace key, even

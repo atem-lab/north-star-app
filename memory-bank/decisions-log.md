@@ -9080,3 +9080,30 @@ small squares inside. Cards, text and the rest keep their L's.
 **Rejected:** icon sets B (solid) and C (two-tone); links as a hinge, a pin, the family's colour, a ribbon, a tab (k1,
 k3–k6 in the demo).
 **Not yet:** the user to see it in the real app (dark and light, 25 % and 400 %, a stuck piece made before, touch).
+**Then (same day, the user after a look):** the spine's menu tools (a lens's link, `⋯`) fill the spine's width as every
+tool does; `⋯` and a piece's right-click are one list of its tools (`spineEntries`) on the right-click's look, its paper
+head the kind's badge and the name, focus, edit and done as squares, the rest as rows with their icons; the right-click
+of a piece now offers its spine's tools (focus, edit, link, unframe…) before comment and the canvases' moves (it had
+only those two); the seam's `unlink` hangs left of a side seam so it never covers a spine.
+
+### D-504 · 2026-12-17 · Accepted (the user picked text A and look 1 "Paper"): the sign-in link in our own mail
+**Why:** someone asked for a link by email and it never came (2026-12-17). Firebase's mail came from
+`noreply@north-star-db.firebaseapp.com`, with no sender name and the project's public name "north-face" (a typo from
+its making) in its words; Outlook/Live and work mail file that as junk or drop it, and the sign-in mail's words can't be
+changed in Firebase at all.
+**What:** a callable function `sendSignInLink` (functions/src/index.ts, its words and checks in signInMail.ts): the admin
+SDK makes the link, our mail carries it through Resend from `North Star <hello@atem-lab.com>` (atem-lab.com already
+verified there for the waitlist). Text A (short: the button first, an hour, the same browser, which address it signs
+in, the link written out, "didn't ask for this", "North Star, by ATEM" with atem-lab.com, Impressum, Privacy), German
+for a German browser. Look "Paper" from `.demo/signin-mail/` (B "Night" and C "Head" not picked): white, black ink, a
+black square button in capitals, the name in mono with North Star's colour cursor as a coloured box, no pictures. A way
+back only to the app or localhost; one address once a minute and five an hour (its hash in `limits/signin_…`), a
+thousand a day. Only the built app on real Firebase uses it; dev, emulators and memory keep Firebase's own mail.
+Alongside, in the consoles: the public name North Star, the address check's sender name North Star, and Firebase's
+custom mail domain atem-lab.com (its four DNS records added at GoDaddy by Claude for the user, verification pending).
+The landing says to look in spam if nothing comes (3a9f9a94).
+**Alternatives:** Firebase's templates with a custom domain only (the sign-in mail's words still not ours; kept for the
+address check); Resend's SMTP inside Firebase (the same fixed words).
+**Not yet:** the function deployed (asked first); tried live with an Outlook address; `limits/signin_*` documents are
+never swept (one small document per address that asked).
+

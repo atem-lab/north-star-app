@@ -26,6 +26,7 @@ import { BadRequest, cleanBody, MODEL_ID, modelsAllowed } from './request.js'
 import { scrub, seal, unseal } from './seal'
 import { KEY_ALLOWED_MAX, KEY_MODELS_MAX } from '../../src/model/limits'
 import type { Deps as AgentDeps } from './agent/serve'
+import { mayResend, readSignInAsk, SIGN_IN_A_DAY, SignInError, signInMail, type SignInMail } from './signInMail.js'
 import { type Lang, langOf, readWaitlistBody, WaitlistError, waitlistNotice, type WaitlistEntry } from './waitlist.js'
 
 initializeApp()
@@ -556,7 +557,7 @@ const RESEND_API_KEY = defineSecret('RESEND_API_KEY')
 const RESEND = process.env.RESEND_API_BASE ?? 'https://api.resend.com'
 
 // True once Resend took it. What it answers may name an address, so only its status is logged.
-async function sendMail(mail: Mail): Promise<boolean> {
+async function sendMail(mail: Mail | SignInMail): Promise<boolean> {
   try {
     const res = await fetch(`${RESEND}/emails`, {
       method: 'POST',
@@ -609,6 +610,37 @@ function siteForm<T>(req: { method: string; body: unknown }, res: FormAnswer, re
   }
   return { lang, said }
 }
+
+// ---- The sign-in link's mail (D-504): Firebase makes the link, we write the mail, Resend sends it from atem-lab.com ----
+
+const LINK_NOT_SENT = 'The link couldn’t be sent. Try again.'
+
+export const sendSignInLink = onCall({ cors: ORIGINS, maxInstances: 4, secrets: [RESEND_API_KEY] }, async (req) => {
+  let ask
+  try {
+    ask = readSignInAsk(req.data)
+  } catch (e) {
+    if (e instanceof SignInError) throw new HttpsError('invalid-argument', e.message)
+    throw e
+  }
+  // One address's sends, by its hash only: not twice within a minute, five an hour (signInMail.ts).
+  const ref = db().doc(`limits/signin_${sha256(ask.email.toLowerCase())}`)
+  const may = await db().runTransaction(async (tx) => {
+    const { ok, kept } = mayResend(((await tx.get(ref)).data()?.sentAt as number[] | undefined) ?? [], Date.now())
+    if (ok) tx.set(ref, { sentAt: [...kept, Date.now()] })
+    return ok
+  })
+  if (!may || !(await underLimit('signin', SIGN_IN_A_DAY))) throw new HttpsError('resource-exhausted', 'Too many links were sent just now. Try again later.')
+  let link: string
+  try {
+    link = await getAuth().generateSignInWithEmailLink(ask.email, { url: ask.url, handleCodeInApp: true })
+  } catch (e) {
+    logger.error('sign-in link not made', { code: (e as { code?: string }).code })
+    throw new HttpsError('internal', LINK_NOT_SENT)
+  }
+  if (!(await sendMail(signInMail(ask.email, link, ask.lang)))) throw new HttpsError('unavailable', LINK_NOT_SENT)
+  return { ok: true }
+})
 
 // ---- The waitlist (D-429): an email for a product that isn't out yet, on it only once its owner confirmed (D-432) ----
 

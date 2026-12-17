@@ -15,7 +15,8 @@ import {
   signInWithRedirect,
   type AuthProvider,
 } from './backend/auth'
-import { firebase } from './firebase'
+import { callFunction, firebase, useEmulators } from './firebase'
+import { backendChosen } from './backend/choose'
 import { noted } from '../state/loads'
 import { KEY, SESSION_KEY, keepSession, readLocalJson, keepLocal, readSession } from '../state/local'
 import { refreshUser, useAuthStore, type Way } from './auth'
@@ -51,7 +52,7 @@ export function saysOf(e: unknown, fallback: string): Error | null {
   const code = (e as { code?: string }).code ?? ''
   if (code in SIGN_IN_SAYS) return SIGN_IN_SAYS[code] ? new Error(SIGN_IN_SAYS[code]!) : null
   if (code in LINK_SAYS) return new Error(LINK_SAYS[code])
-  if (e instanceof NeedsAddress) return e
+  if (e instanceof NeedsAddress || e instanceof ServerSaid) return e
   return new Error(fallback)
 }
 const fail = (e: unknown, fallback: string) => {
@@ -130,17 +131,36 @@ export const keptAddress = (now = Date.now()): string | null => {
   return k && typeof k.email === 'string' && now - k.at < SIGN_IN_LINK_KEPT_MS ? k.email : null
 }
 
-// Sends the link. It comes back to `next` (the page to go on to after signing in: D-473), on this site.
+// Sends the link. It comes back to `next` (the page to go on to after signing in: D-473), on this site. The built app
+// asks our server (`sendSignInLink`, D-504): Firebase makes the link there and our own mail carries it, from atem-lab.com
+// in North Star's words (German to a browser in German). Dev, the emulators and Firebase in memory keep Firebase's own
+// mail, which they write down instead of sending (signInDev.ts).
+const ownMail = () => import.meta.env.PROD && !useEmulators && !backendChosen()
+
 export async function sendLink(email: string, next = '/') {
   if (!firebase) return
   const address = email.trim()
-  try {
-    await sendSignInLinkToEmail(firebase.auth, address, { url: `${location.origin}${next}`, handleCodeInApp: true })
-  } catch (e) {
-    fail(e, 'The link couldn’t be sent. Try again.')
+  const url = `${location.origin}${next}`
+  if (ownMail()) {
+    // A refusal comes back in the server's own words (an address that looks wrong, too many links just now).
+    const lang = navigator.language.toLowerCase().startsWith('de') ? 'de' : 'en'
+    try {
+      await callFunction('sendSignInLink', { email: address, url, lang }, 'The link couldn’t be sent. Try again.')
+    } catch (e) {
+      throw new ServerSaid((e as Error).message)
+    }
+  } else {
+    try {
+      await sendSignInLinkToEmail(firebase.auth, address, { url, handleCodeInApp: true })
+    } catch (e) {
+      fail(e, 'The link couldn’t be sent. Try again.')
+    }
   }
   keepLocal(KEY.signInEmail, JSON.stringify({ email: address, at: Date.now() } satisfies Kept))
 }
+
+// What our server answered, already in words for the person: said as it is.
+export class ServerSaid extends Error {}
 
 // Asked when the link was opened where its address isn't kept (another browser, a phone): Firebase needs it, so a
 // link sent to someone else can't be used.

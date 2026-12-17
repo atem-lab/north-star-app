@@ -27,6 +27,20 @@ Sent: the field's place says **"Check your inbox. We sent a link to sam@example.
 `send again` (after 30 s) and `use another address`. The address is kept in this browser (`state/local.ts`, a new
 key) until the link is used or a day has passed, so the link opened here needs nothing typed.
 
+**The mail (D-504):** the built app asks our server for it (`sendSignInLink`, functions/src/signInMail.ts): Firebase
+makes the link there (the admin SDK's `generateSignInWithEmailLink`), and our own mail carries it through Resend, from
+`North Star <hello@atem-lab.com>`, in the "Paper" look picked from `.demo/signin-mail/` (white, black ink, a black
+square button, the name with North Star's colour cursor drawn as text and a coloured box, never a picture). Its words:
+"Sign in to North Star" / "Here's your link to sign in." / the button / "It works once, for the next hour. Open it in
+the browser where you asked for it, and you're in." / "This link signs in sam@example.com." / the link written out /
+"Didn't ask for this? You can ignore it. Nobody can sign in without opening this link." / "North Star, by ATEM",
+atem-lab.com, Impressum, Privacy; in German to a browser in German. The server takes a way back only to the app or
+localhost, one address at most once a minute and five an hour (by its hash in `limits/`), a thousand a day in all;
+a refusal is said in its words. Dev, the emulators and Firebase in memory keep Firebase's own mail, which they write
+down instead of sending (signInDev.ts). Firebase's templates still send the address check (`confirmAddress`): its
+sender name is North Star, the project's public name North Star (was "north-face"), its domain atem-lab.com once
+Firebase has checked the DNS records (added 2026-12-17).
+
 The link opens the app at `/?…&oobCode=…&mode=signIn` (Firebase's link, its continue address the page the person was
 on, so a link opened signed out still goes on after: D-473). The app sees it at boot and signs in with it, the curtain
 holding with its line (`signing in`), then goes on. Opened in another browser or on a phone, where the address isn't
