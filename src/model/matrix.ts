@@ -15,6 +15,7 @@
 // D-133). Each is a row (or column) of its own under the card, `card~criterion`, its cells ordinary cells; the card's
 // own cells then read from them (rollUp), folded as one small square each. Shown open or folded per card, shared.
 import { isOnPlane, type AnyType, type Card, type CardType } from './cards'
+import { findType } from './cardTypes'
 import { newId, SCALES } from './scales'
 
 export type AxisItem = { id: string; name?: string; cardType?: AnyType; cardId?: string }
@@ -162,7 +163,8 @@ export function entriesOf(a: Axis, cards: Card[]): Entry[] {
   if (a.unfold !== 'criteria') return out
   const open = new Set(a.open ?? [])
   return out.flatMap((e) => {
-    const list = e.card?.type === 'feature' ? (e.card.criteria ?? []) : []
+    // A card whose type has a scored list (a feature's must-haves, D-249) unfolds into it.
+    const list = findType(e.card?.type)?.lists.some((l) => l.scored) ? (e.card?.criteria ?? []) : []
     if (!list.length) return [e]
     const subs = list.map((c) => subKey(e.key, c.id))
     const head = { ...e, subs }

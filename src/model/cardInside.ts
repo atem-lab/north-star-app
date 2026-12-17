@@ -7,6 +7,7 @@ import { WORLD } from './world'
 import type { CompetitorFeature } from '../data/competitorFeatures'
 import type { Edge } from './edges'
 import { boundsOf } from './layout'
+import { typeCan } from './cardTypes'
 
 // Where the list inside a card starts: under its type line and a title kept to two lines.
 const INNER_TOP = 56
@@ -40,8 +41,8 @@ function partsOf(cards: Card[], edges: Edge[]) {
   for (const e of edges) {
     if (e.kind !== 'part-of' || parentOf.has(e.fromId)) continue
     const [a, b] = [byId.get(e.fromId), byId.get(e.toId)]
-    // Same type only, competitors and packages aside (D-226): a sub-problem, a narrower idea or segment, a feature's part.
-    if (!a || !b || a.type !== b.type || a.type === 'competitor' || a.type === 'package') continue
+    // Same type only, of a type that has parts (D-226, D-499): a sub-problem, a narrower idea or segment, a feature's part.
+    if (!a || !b || a.type !== b.type || !typeCan(a.type, 'parts')) continue
     // Not if it would close a loop.
     let up: string | undefined = b.id
     while (up && up !== a.id) up = parentOf.get(up)
@@ -60,7 +61,7 @@ type Entry = { card: Card; depth: number; named: boolean }
 // goes under it. `stop`: what's not gone into (a folded thing's insides stay in it).
 function treeIn(pkg: Card, byId: Map<string, Card>, kids: Map<string, Card[]>, stop?: (c: Card) => boolean): Entry[] {
   const under = (c: Card, path: Set<string>): Card[] => {
-    if (c.type !== 'package') return kids.get(c.id) ?? []
+    if (!typeCan(c.type, 'holds')) return kids.get(c.id) ?? []
     const named = (c.memberIds ?? []).map((id) => byId.get(id)).filter((k): k is Card => !!k && !path.has(k.id))
     // Everything below each named one, to leave out what's under another.
     const below = new Set<string>()
@@ -100,7 +101,7 @@ export function foldsOf(cards: Card[], edges: Edge[]): Folds {
   const hidden = new Map<string, string>()
   const rows = new Map<string, { card: Card; depth: number }[]>()
   for (const c of cards) {
-    if (c.type === 'package' || !c.folded || !kids.has(c.id) || isHidden(c.id)) continue
+    if (typeCan(c.type, 'holds') || !c.folded || !kids.has(c.id) || isHidden(c.id)) continue
     const list = below(c.id, 0, [])
     rows.set(c.id, list)
     for (const r of list) hidden.set(r.card.id, c.id)
@@ -109,7 +110,7 @@ export function foldsOf(cards: Card[], edges: Edge[]): Folds {
   // all of it is its rows, as a tree like a folded feature's, a package inside it and what that holds too; a folded
   // package inside another folded one is just there in the outer's tree.
   const members = new Map<string, Card[]>()
-  const packages = cards.filter((p) => p.type === 'package')
+  const packages = cards.filter((p) => typeCan(p.type, 'holds'))
   const trees = new Map(packages.map((p) => [p.id, treeIn(p, byId, kids)]))
   for (const p of packages) {
     const list = trees.get(p.id)!.map((r) => r.card)
@@ -182,7 +183,7 @@ export function carriedWith(folds: Folds, cards: Card[], id: string): string[] {
     for (const r of folds.rows.get(i) ?? []) if (depth < 8 && r.card.id !== id && !out.has(r.card.id)) (out.add(r.card.id), walk(r.card.id, depth + 1))
   }
   const card = cards.find((c) => c.id === id)
-  if (card?.type === 'package' && !card.folded && !folds.hidden.has(id)) {
+  if (card && typeCan(card.type, 'holds') && !card.folded && !folds.hidden.has(id)) {
     const here = new Set(cards.map((c) => c.id))
     for (const m of folds.members.get(id) ?? []) {
       if (m.id === id || !here.has(m.id) || folds.hidden.has(m.id)) continue

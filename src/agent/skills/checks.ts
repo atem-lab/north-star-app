@@ -11,7 +11,7 @@ import type { Changeset, Warning } from '../changeset'
 import type { AgentWs } from '../contract'
 import type { Ids } from '../read'
 import { cut, plural } from '../../model/words'
-import { findType, type TypeRole } from '../../model/cardTypes'
+import { hasRole } from '../../model/cardTypes'
 
 export type CheckCtx = {
   // The workspace without the pending changes, and with them.
@@ -32,7 +32,7 @@ type Check = (c: CheckCtx) => Warning[]
 const madeOf = (cs: Changeset) => new Set(cs.items.flatMap((i) => i.made))
 // Whether a card (or a matrix axis's type) is of the type that plays a role (D-499): the checks ask the role, never a
 // type's name, so they hold for a pack's own words.
-const plays = (type: string | undefined, role: TypeRole) => findType(type)?.role === role
+const plays = hasRole
 const q = (s: string | undefined, n = 40) => `"${cut((s ?? ''), n)}"`
 const cardName = (c: CheckCtx, card: Card) => `${c.ids.short('card', card.id)} ${q(card.title)}`
 const names = (cards: Card[]) => `${cards.slice(0, 5).map((x) => q(x.title)).join(', ')}${cards.length > 5 ? ', …' : ''}`

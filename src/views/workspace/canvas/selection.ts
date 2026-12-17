@@ -16,6 +16,7 @@ import { clearGuides, guide, showGuides, useGuides, type Box } from './guides'
 import { DRAG_PX } from '../../../ui/foundation/feel'
 import { pressDrag } from '../../../ui/foundation/dragPointer'
 import { boundsOf } from '../../../model/layout'
+import { typeCan } from '../../../model/cardTypes'
 
 // What's on the open plane, kept by its view as it draws: which ids are text, and how to move the selection (each
 // with what it carries: a folded card's parts).
@@ -184,7 +185,7 @@ export const clipboard: { cards: Card[]; labels: Label[]; edges: Edge[]; pasted:
 // round them. Returns its id, to select it.
 // At home on the plane it's made on, whichever planes its members are on (D-281).
 export function packageThese(wid: string, members: Card[], all: Card[]) {
-  const n = all.filter((c) => c.type === 'package').length + 1
+  const n = all.filter((c) => typeCan(c.type, 'holds')).length + 1
   return addPackage(wid, members[0].on ?? members[0].pieceId, members, [Math.min(...members.map((m) => m.x)), Math.min(...members.map((m) => m.y))], n)
 }
 

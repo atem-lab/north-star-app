@@ -10,6 +10,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type Ref } from 'react'
 import { WORLD } from '../../../model/world'
 import { CARD, type Card } from '../../../data/cards'
+import { faceList, typeCan } from '../../../model/cardTypes'
 import type { CompetitorFeature } from '../../../data/competitorFeatures'
 import { byCategory, INDENT } from '../../../model/cardInside'
 import type { Facts, Proof } from '../plane/cardFacts'
@@ -171,7 +172,7 @@ function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, 
           {rows.map((r) => {
             // What a folded card holds (D-245): each row a bar in its own card's colour, a step further in for each level
             // down, so what's under what shows; its status or priority; a package's row, how much it holds.
-            const held = r.card.type === 'package' ? (inPkg?.get(r.card.id) ?? 0) : 0
+            const held = typeCan(r.card.type, 'holds') ? (inPkg?.get(r.card.id) ?? 0) : 0
             return (
               <CardRow
                 key={r.card.id}
@@ -189,7 +190,7 @@ function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, 
           })}
         </div>
       )}
-      {filling && card.type === 'competitor' && (
+      {filling && faceList(card.type) && (
         <span className={styles.strip}>
           <SoftValue ch={14} />
         </span>
@@ -220,11 +221,11 @@ function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, 
           <button /* kit-ok: a card face's `+ N parts`, at the world's size: the Button's cell drawn in world units (D-344) */
             className={styles.fold}
             disabled={!editor}
-            title={card.type === 'package' ? 'Lay what it holds out on the plane' : card.folded ? 'Unfold its parts onto the plane' : 'Fold its parts into it'}
+            title={typeCan(card.type, 'holds') ? 'Lay what it holds out on the plane' : card.folded ? 'Unfold its parts onto the plane' : 'Fold its parts into it'}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={onFold}
           >
-            {card.type === 'package' ? `+ ${parts} inside` : `${card.folded ? '+' : '−'} ${plural(parts, 'part')}`}
+            {typeCan(card.type, 'holds') ? `+ ${parts} inside` : `${card.folded ? '+' : '−'} ${plural(parts, 'part')}`}
           </button>
         )}
       </span>

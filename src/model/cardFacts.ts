@@ -2,7 +2,8 @@
 // (a status, a competitor's regions, a feature's priority), its evidence as cells, and the facts line. Counts that come
 // from links (D-207): how many solve a problem, compete, are tagged for a customer; a card's customers by name. Its
 // tasks on any kanban, finished and all (D-254), kept apart so the line's cut never hides them.
-import type { Card } from './cards'
+import { ALL_TYPES, type Card } from './cards'
+import { hasRole, typeCan, typeDef, typeOfRole } from './cardTypes'
 import type { WorkspaceData } from '../data/workspaceData'
 import { FOR, type Edge } from './edges'
 import { packageTree } from './cardInside'
@@ -22,11 +23,11 @@ export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'c
   const count = (id: string, kind: string, dir: 'from' | 'to') => edges.filter((e) => e.kind === kind && (dir === 'from' ? e.fromId : e.toId) === id).length
   const linkedTo = (id: string, other: string) =>
     edges.filter((e) => e.kind !== FOR && ((e.fromId === id && e.toType === other) || (e.toId === id && e.fromType === other))).length
-  // The customers it's for (D-044), as `[Owners]`.
-  const names = new Map(cards.filter((c) => c.type === 'customer').map((c) => [c.id, c.title || 'Untitled']))
+  // The customers it's for (D-044), as `[Owners]`: the cards of the type whose role is `who`.
+  const names = new Map(cards.filter((c) => hasRole(c.type, 'who')).map((c) => [c.id, c.title || 'Untitled']))
   const forOf = (id: string) =>
     edges
-      .filter((e) => e.kind === FOR && e.fromId === id && e.toType === 'customer')
+      .filter((e) => e.kind === FOR && e.fromId === id && hasRole(e.toType, 'who'))
       .map((e) => `[${names.get(e.toId) ?? '?'}]`)
       .join(' ')
   const line = (...parts: string[]) => parts.filter(Boolean).join('   ')
@@ -48,27 +49,30 @@ export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'c
     // While the fill comes (D-466) the evidence isn't here: no `!` for what can't be read yet.
     const clash = !filling && !!v && ((v === 'validated' && (!t || t.supports === 0 || t.contradicts > t.supports)) || (v === 'invalidated' && (!t || t.contradicts === 0)))
     const status = { head: v ? `${v}${clash ? ' !' : ''}` : undefined, clash, proof: t ? { ...t, clash } : undefined }
-    switch (c.type) {
-      case 'customer':
+    // The line is written for what the type is for (D-499, §4.5); a type with none has only its customers.
+    switch (typeDef(c.type).role) {
+      case 'who':
         out.set(c.id, { ...status, meta: `${count(c.id, FOR, 'to')} tagged for them` })
         break
-      case 'problem': {
+      case 'pain': {
         const rivals = count(c.id, 'competes-with', 'to') + count(c.id, 'competes-with', 'from')
         out.set(c.id, { ...status, meta: line(`${count(c.id, 'solves', 'to')} solve it · vs ${rivals}`, forOf(c.id)) })
         break
       }
-      case 'idea':
-        out.set(c.id, { ...status, meta: line(`solves ${count(c.id, 'solves', 'from')} · ${n(linkedTo(c.id, 'feature'), 'feature')}`, forOf(c.id)) })
+      case 'bet': {
+        const build = typeOfRole('build')
+        out.set(c.id, { ...status, meta: line(`solves ${count(c.id, 'solves', 'from')}${build ? ` · ${n(linkedTo(c.id, build.id), build.name, build.plural)}` : ''}`, forOf(c.id)) })
         break
-      case 'competitor': {
+      }
+      case 'rival': {
         const rivals = new Set(edges.filter((e) => e.kind === 'competes-with' && (e.fromId === c.id || e.toId === c.id)).map((e) => (e.fromId === c.id ? e.toId : e.fromId)))
         out.set(c.id, { head: regionText(c.regions), meta: line(filling ? `vs ${rivals.size}` : `vs ${rivals.size} · ${n(featureCount.get(c.id) ?? 0, 'feature')}`, forOf(c.id)) })
         break
       }
-      case 'feature':
+      case 'build':
         out.set(c.id, { head: c.priority, meta: line([c.status, c.impact && `impact ${c.impact}`, c.effort && `effort ${c.effort}`].filter(Boolean).join(' · '), forOf(c.id)) })
         break
-      case 'package': {
+      case 'group': {
         // What it holds by type, in chain order; its rating and how sure we are (D-239).
         // Its members' parts are in it too.
         const held = packageTree(c, cards, edges).map((r) => r.card)
@@ -77,15 +81,17 @@ export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'c
           head: [c.impact && `impact ${c.impact}`, c.effort].filter(Boolean).join(' · ') || undefined,
           clash: sure === 'broken',
           meta:
-            ORDER.map((t) => [t, held.filter((k) => k.type === t).length] as const)
+            ALL_TYPES.map((t) => [typeDef(t), held.filter((k) => k.type === t).length] as const)
               .filter(([, k]) => k)
-              .map(([t, k]) => n(k, t))
+              .map(([t, k]) => n(k, t.name, t.plural))
               .join(' · ') || 'nothing inside',
           // In its panel only: the card has no room.
           sure: sure && `confidence ${sure}`,
         })
         break
       }
+      default:
+        out.set(c.id, { ...status, meta: forOf(c.id) })
     }
     const t2 = tasks?.get(c.id)
     if (t2) out.get(c.id)!.tasks = t2
@@ -95,8 +101,6 @@ export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'c
   return out
 }
 
-const ORDER = ['customer', 'problem', 'competitor', 'idea', 'feature', 'package'] as const
-
 // How sure we are of a feature or a package: one rule (D-253, D-271; D-138's), used by its panel, a package's facts, a
 // kanban's sheets and the suggested order. Of the customers, problems and ideas it rests on (a feature: the ideas linked to
 // it and the problems they solve, or its parent's when it has none; a package: what it holds, D-239), validated counts
@@ -104,7 +108,8 @@ const ORDER = ['customer', 'problem', 'competitor', 'idea', 'feature', 'package'
 // behind it: low. Anything there invalidated: `broken` (`!`, and a score of 0).
 export type Sure = 'high' | 'medium' | 'low' | 'broken'
 export type Confidence = { level: Sure; why: string }
-const RATED = (k: Card) => k.type === 'customer' || k.type === 'problem' || k.type === 'idea'
+// What counts is a card tested with evidence: of a type with a status (D-137).
+const RATED = (k: Card) => typeCan(k.type, 'status')
 export function confidenceOf(held: Card[]): Confidence {
   const rated = [...new Map(held.filter(RATED).map((k) => [k.id, k])).values()]
   if (!rated.length) return { level: 'low', why: 'nothing behind it yet' }
@@ -120,17 +125,19 @@ export function confidenceOf(held: Card[]): Confidence {
 
 // What a feature or a package rests on (see confidenceOf). Others rest on nothing here.
 function restsOn(c: Card, cards: Card[], edges: Edge[]): Card[] {
-  if (c.type === 'package') return packageTree(c, cards, edges).map((r) => r.card)
-  if (c.type !== 'feature') return []
+  if (typeCan(c.type, 'holds')) return packageTree(c, cards, edges).map((r) => r.card)
+  // A feature rests on the cards of the type it's expected to link to (its ideas, D-499), and what they solve.
+  const on = typeCan(c.type, 'plan') ? typeDef(c.type).relations.find((r) => r.expected)?.to : undefined
+  if (!on) return []
   const byId = new Map(cards.map((x) => [x.id, x]))
   const ideas = edges
-    .filter((e) => e.kind !== FOR && e.kind !== 'part-of' && ((e.fromId === c.id && e.toType === 'idea') || (e.toId === c.id && e.fromType === 'idea')))
+    .filter((e) => e.kind !== FOR && e.kind !== 'part-of' && ((e.fromId === c.id && e.toType === on) || (e.toId === c.id && e.fromType === on)))
     .flatMap((e) => byId.get(e.fromId === c.id ? e.toId : e.fromId) ?? [])
   if (!ideas.length) {
     // A part with nothing of its own rests on what its parent rests on (D-221's "what its parent rests on").
     const parent = edges.find((e) => e.kind === 'part-of' && e.fromId === c.id)
     const p = parent && byId.get(parent.toId)
-    return p && p.type === 'feature' ? restsOn(p, cards, edges.filter((e) => e !== parent)) : []
+    return p && p.type === c.type ? restsOn(p, cards, edges.filter((e) => e !== parent)) : []
   }
   const problems = ideas.flatMap((i) => edges.filter((e) => e.kind === 'solves' && e.fromId === i.id).flatMap((e) => byId.get(e.toId) ?? []))
   return [...ideas, ...problems]
@@ -138,7 +145,7 @@ function restsOn(c: Card, cards: Card[], edges: Edge[]): Card[] {
 
 // A feature's or a package's confidence; others have none.
 export const confidenceFor = (c: Card, cards: Card[], edges: Edge[]): Confidence | undefined =>
-  c.type === 'feature' || c.type === 'package' ? confidenceOf(restsOn(c, cards, edges)) : undefined
+  typeCan(c.type, 'plan') ? confidenceOf(restsOn(c, cards, edges)) : undefined
 
 // The suggested order (D-138, D-271): impact × confidence ÷ effort, each 1–3; 0 when it rests on something invalidated;
 // null until impact and effort are both set (not rated). Rated cards in thirds, best first, as P1–P3; equal scores alike.

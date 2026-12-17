@@ -5,7 +5,7 @@
 // and glided to; ⇧Enter brings it and keeps the list open; ⌥Enter moves it here instead (off the plane it's at home on).
 import { useEffect, useMemo, type RefObject } from 'react'
 import { ALL_TYPES, type Card } from '../../../data/cards'
-import { typeMap } from '../../../model/cardTypes'
+import { typeCan, typeMap } from '../../../model/cardTypes'
 import { bringIn, cardsOn, planesOf, withParts } from '../../../data/places'
 import { glide, planeArea, planeMiddle, useCanvasView } from '../canvas/viewStore'
 import { isReducedMotion } from '../../../state/motion'
@@ -61,7 +61,7 @@ export function BringCards({ here, within }: { here: string; within?: RefObject<
         const along = parents.has(c.id) || c.memberIds?.length ? withParts([c], cards, edges).filter((x) => !here.has(x.id)).length - 1 : 0
         out.push(
           cardEntry(c, (how) => bring(c, how), {
-            hint: `${along ? `+${along} ${type === 'package' ? 'inside' : along === 1 ? 'part' : 'parts'} · ` : ''}${whereList(on).toUpperCase()}`,
+            hint: `${along ? `+${along} ${typeCan(type, 'holds') ? 'inside' : along === 1 ? 'part' : 'parts'} · ` : ''}${whereList(on).toUpperCase()}`,
             words: [type, ...(c.tags ?? []), ...on].join(' '),
           }),
         )

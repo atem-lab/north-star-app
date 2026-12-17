@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { ALL_TYPES, CARD_COLLECTION, CARD_TYPES, titleField, type AnyType } from '../../src/model/cards'
 import { CARD_PLACEHOLDER } from '../../src/model/cardName'
 import { LINK_KINDS } from '../../src/model/edges'
+import { columnsOf, KANBAN_TEMPLATES } from '../../src/model/kanbanCards'
 import { CARD_TONE } from '../../src/ui/foundation/cardTone'
 import { expectedLinks, findType, linkFits, linkKindFor, typeDef, typesInOrder, TYPE_ROLES, type LinkSection, type PanelItem } from '../../src/model/cardTypes'
 
@@ -99,6 +100,19 @@ describe('the Founder pack', () => {
     expect(linkFits(e('relates', 'me', 'idea', 'f', 'feature'), 'me', features)).toBe(true)
     expect(linkFits(e('for', 'f', 'feature', 'me', 'idea'), 'me', features)).toBe(false)
     expect(linkFits(e('relates', 'me', 'idea', 'p', 'problem'), 'me', features)).toBe(false)
+  })
+
+  it("gives a deck's columns the values and types they had before the pack", () => {
+    const cols = (f: 'status' | 'impact' | 'effort' | 'priority') => columnsOf(f, []).map((c) => `${c.id}:${c.types.join(',')}`)
+    expect(cols('status')).toEqual([
+      '-:customer,problem,idea,feature',
+      ...['hypothesis', 'testing', 'validated', 'invalidated'].map((v) => `${v}:customer,problem,idea`),
+      ...['idea', 'planned', 'building', 'shipped'].map((v) => `${v}:feature`),
+    ])
+    expect(cols('impact')).toEqual(['-:feature,package', 'low:feature,package', 'medium:feature,package', 'high:feature,package'])
+    expect(cols('effort')).toEqual(['-:feature,package', 'S:feature,package', 'M:feature,package', 'L:feature,package'])
+    expect(cols('priority')).toEqual(['-:feature', 'P1:feature', 'P2:feature', 'P3:feature'])
+    expect(KANBAN_TEMPLATES.map((t) => JSON.stringify(t.setup().source?.rules ?? []))).toEqual(['[]', '[{"field":"type","values":["feature"]}]', '[{"field":"type","values":["feature","package"]}]'])
   })
 
   it('refuses a type it does not know', () => {

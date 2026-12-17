@@ -75,26 +75,11 @@
     "rafLoop": 1,
     "menuHost": 1
   },
-  "src/model/cardFacts.ts": {
-    "typeName": 18
-  },
-  "src/model/cardInside.ts": {
-    "typeName": 6
-  },
   "src/model/clean.ts": {
     "typeName": 4
   },
   "src/model/findIndex.ts": {
     "rawCut": 1
-  },
-  "src/model/matrix.ts": {
-    "typeName": 1
-  },
-  "src/model/overlaps.ts": {
-    "typeName": 1
-  },
-  "src/model/planeFilter.ts": {
-    "typeName": 2
   },
   "src/model/tasks.ts": {
     "rawCut": 1,
@@ -196,23 +181,8 @@
   "src/views/workspace/canvas/gridCursor.ts": {
     "windowKeys": 1
   },
-  "src/views/workspace/canvas/planeMenu.ts": {
-    "typeName": 1
-  },
-  "src/views/workspace/canvas/selection.ts": {
-    "typeName": 1
-  },
-  "src/views/workspace/canvas/spaceBounds.ts": {
-    "typeName": 1
-  },
   "src/views/workspace/canvas/useEditKeys.ts": {
     "windowKeys": 1
-  },
-  "src/views/workspace/cards/CardSheet.tsx": {
-    "typeName": 2
-  },
-  "src/views/workspace/cards/PlaneCard.tsx": {
-    "typeName": 4
   },
   "src/views/workspace/deck/Kanban.tsx": {
     "windowKeys": 1
@@ -239,9 +209,6 @@
   "src/views/workspace/matrix/Matrix.module.css": {
     "menuFrame": 2
   },
-  "src/views/workspace/matrix/MatrixSetup.tsx": {
-    "typeName": 1
-  },
   "src/views/workspace/panels/CardPanel.tsx": {
     "typeName": 1
   },
@@ -251,14 +218,10 @@
   "src/views/workspace/panels/CardTasks.tsx": {
     "kindSwitch": 1
   },
-  "src/views/workspace/plane/BringCards.tsx": {
-    "typeName": 1
-  },
   "src/views/workspace/plane/PackPick.tsx": {
     "windowKeys": 1
   },
   "src/views/workspace/plane/PlaneCards.tsx": {
-    "typeName": 15,
     "windowKeys": 1
   },
   "src/views/workspace/threads/Threads.module.css": {

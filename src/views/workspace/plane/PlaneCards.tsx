@@ -13,6 +13,7 @@
 // (`[−] 3 parts`), their cards shrinking into its rows, and grows back out on `[+]`.
 // The selected card's right panel (D-219, D-221) opens at the right of the plane's part of the screen.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { faceList, typeCan } from '../../../model/cardTypes'
 import { CARD, copyCards, foldCard, foldPackage, moveCard, moveCards, spotRef, type Card } from '../../../data/cards'
 import { planeOf } from '../../../data/places'
 import { clipboard, deleteHere, heldAt, onPlane, pasteSame, selectedIds, setSelection, startGroupDrag, startMove, toggleSelected, useLanding } from '../canvas/selection'
@@ -129,7 +130,7 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
   // Links follow what's moving (dragged, with a selection, carried by a section: `dragShift`, D-358's one move).
   const shift = useCanvasView((s) => (live ? s.dragShift : null))
   const folds = useMemo(() => foldsOf(cards, edges), [cards, edges])
-  useEffect(() => void (!partsSaid.on && live && cards.some((c) => c.type !== 'package' && folds.rows.has(c.id)) && ((partsSaid.on = true), learn('parts-folded'))), [live, cards, folds])
+  useEffect(() => void (!partsSaid.on && live && cards.some((c) => !typeCan(c.type, 'holds') && folds.rows.has(c.id)) && ((partsSaid.on = true), learn('parts-folded'))), [live, cards, folds])
   const featuresOf = useMemo(() => {
     const m = new Map<string, CompetitorFeature[]>()
     for (const f of competitorFeatures) m.set(f.competitorId, [...(m.get(f.competitorId) ?? []), f])
@@ -150,7 +151,7 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
     if (detail !== 'full') return CARD.h
     const rows = folds.rows.get(c.id)
     if (rows) return foldedHeight(rows.length)
-    const list = c.type === 'competitor' && openIds.has(c.id) ? featuresOf.get(c.id) : undefined
+    const list = !!faceList(c.type) && openIds.has(c.id) ? featuresOf.get(c.id) : undefined
     return list?.length ? openHeight(byCategory(list)) : CARD.h
   }
   const boxOf = (c: Card, depth = 0): Box => {
@@ -165,7 +166,7 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
       return detail === 'full' ? partRowBox({ x: px, y: py, w: CARD.w, h: heightOf(parent) }, i, rows[i].depth) : { x: px, y: py, w: CARD.w, h: CARD.h }
     }
     // An unfolded package (D-239): its band and the frame round its members.
-    if (c.type === 'package' && !c.folded && depth < 8) {
+    if (typeCan(c.type, 'holds') && !c.folded && depth < 8) {
       const framed = packageBox((folds.members.get(c.id) ?? []).filter((m) => !folds.hidden.has(m.id) && kept.has(m.id)).map((m) => boxOf(m, depth + 1)))
       if (framed) return framed
     }
@@ -210,11 +211,11 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
   // Cards inside an unfolded package's frame that aren't in it (D-242): drawn faint, so the frame says who's in.
   const outsiders = new Set<string>()
   for (const p of shown) {
-    if (p.type !== 'package' || p.folded || folds.hidden.has(p.id)) continue
+    if (!typeCan(p.type, 'holds') || p.folded || folds.hidden.has(p.id)) continue
     const f = boxOf(p)
     const inside = new Set([p.id, ...(folds.members.get(p.id) ?? []).map((m) => m.id)])
     for (const c of shown) {
-      if (inside.has(c.id) || folds.hidden.has(c.id) || (c.type === 'package' && !c.folded)) continue
+      if (inside.has(c.id) || folds.hidden.has(c.id) || (typeCan(c.type, 'holds') && !c.folded)) continue
       const b = boxOf(c)
       if (b.x < f.x + f.w && b.x + b.w > f.x && b.y < f.y + f.h && b.y + b.h > f.y) outsiders.add(c.id)
     }
@@ -257,7 +258,7 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
     const touches = (q: { x: number; y: number; w: number; h: number }) => q.x < rr && q.x + q.w > l && q.y < b && q.y + q.h > t
     const inside = (q: { x: number; y: number; w: number; h: number }) => q.x >= l && q.x + q.w <= rr && q.y >= t && q.y + q.h <= b
     return [
-      ...shown.filter((c) => !folds.hidden.has(c.id) && (c.type === 'package' && !c.folded ? inside(boxOf(c)) : touches(boxOf(c)))).map((c) => c.id),
+      ...shown.filter((c) => !folds.hidden.has(c.id) && (typeCan(c.type, 'holds') && !c.folded ? inside(boxOf(c)) : touches(boxOf(c)))).map((c) => c.id),
       ...(picking ? [] : labels.filter((x) => touches(labelBox(x))).map((x) => x.id)),
     ]
   }
@@ -282,12 +283,12 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
           parts={folds.count.get(c.id) ?? 0}
           rows={folds.rows.get(c.id)}
           carries={carriedBy(c.id)}
-          place={c.type === 'package' && !c.folded ? boxOf(c) : undefined}
-          members={c.type === 'package' ? folds.members.get(c.id) : undefined}
-          counts={c.type === 'package' ? folds.count : undefined}
-          features={c.type === 'competitor' ? featuresOf.get(c.id) : undefined}
+          place={typeCan(c.type, 'holds') && !c.folded ? boxOf(c) : undefined}
+          members={typeCan(c.type, 'holds') ? folds.members.get(c.id) : undefined}
+          counts={typeCan(c.type, 'holds') ? folds.count : undefined}
+          features={!!faceList(c.type) ? featuresOf.get(c.id) : undefined}
           matched={matched}
-          open={c.type === 'competitor' && openIds.has(c.id) && detail === 'full'}
+          open={!!faceList(c.type) && openIds.has(c.id) && detail === 'full'}
           filling={filling}
         />
       ))}
@@ -427,7 +428,7 @@ type BoxProps = {
 }
 
 function CardBoxOf(props: BoxProps) {
-  if (props.place && props.card.type === 'package' && !props.card.folded) return <PackageFrame {...props} place={props.place} />
+  if (props.place && typeCan(props.card.type, 'holds') && !props.card.folded) return <PackageFrame {...props} place={props.place} />
   return <CardBody {...props} />
 }
 
@@ -478,7 +479,7 @@ function PackageFrame({ card, facts, zoom, live, editor, place, members = [] }: 
   const shift = useCanvasView((s) => {
     const d = s.dragShift
     if (!live || !d?.shrink) return null
-    const whole = members.some((m) => m.type !== 'package') && members.every((m) => m.type === 'package' || d.ids.includes(m.id))
+    const whole = members.some((m) => !typeCan(m.type, 'holds')) && members.every((m) => typeCan(m.type, 'holds') || d.ids.includes(m.id))
     return d.lead === card.id || whole ? d : null
   })
   const lead = shift?.lead === card.id
@@ -647,7 +648,7 @@ function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, pa
           filling={filling}
           onFeature={(f) => useCanvasView.setState({ cardSelected: card.id, cfOpen: f.id, labelSelected: null, linkSelected: null })}
           onMember={(c) => useCanvasView.setState({ cardSelected: c.id, labelSelected: null, linkSelected: null })}
-          onFold={() => void (card.type === 'package' ? foldPackage(wid, card, null) : foldCard(wid, card, !card.folded))}
+          onFold={() => void (typeCan(card.type, 'holds') ? foldPackage(wid, card, null) : foldCard(wid, card, !card.folded))}
         />
         {live && <Marks zoom={zoom} short={Math.min(CARD.w, h)} tone="var(--type)" corner="var(--w-card-radius)" selected={selected} pressed={pressed} dragging={moving} target={target} peers={peers} />}
         {live && editor && !lifted && (hovered || linkingFrom) && (

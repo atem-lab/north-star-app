@@ -136,6 +136,14 @@ const BY_ID = new Map<string, CardTypeDef>(FOUNDER_PACK.map((t) => [t.id, t]))
 // A type by an id that may name none (old data, a matrix axis with no type): undefined then.
 export const findType = (id: string | undefined): CardTypeDef | undefined => (id ? BY_ID.get(id as AnyType) : undefined)
 
+// Asked of a type by what it can do or what it is for, never by its name (D-499): an unknown type can do nothing.
+export const typeCan = (id: string | undefined, ability: keyof TypeAbilities) => !!findType(id)?.abilities[ability]
+export const hasRole = (id: string | undefined, role: TypeRole) => findType(id)?.role === role
+// The type that plays a role (the six have one each).
+export const typeOfRole = (role: TypeRole): CardTypeDef | undefined => FOUNDER_PACK.find((t) => t.role === role)
+// The list a type shows on its face as it grows under the pointer (a competitor's features).
+export const faceList = (id: string | undefined): TypeList | undefined => findType(id)?.lists.find((l) => l.onFace)
+
 export function typeDef(id: AnyType): CardTypeDef {
   const t = BY_ID.get(id)
   if (!t) throw new Error(`no card type ${id}`)

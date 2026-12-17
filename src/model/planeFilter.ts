@@ -6,6 +6,7 @@
 import type { AnyType, Card } from './cards'
 import { FOR, type Edge, type LinkGroup } from './edges'
 import { inRegions } from './regions'
+import { findType, hasRole } from './cardTypes'
 
 export type Filter = { hide: AnyType[]; for: string[]; tags: string[]; regions: string[]; links: LinkGroup[] }
 // Links hidden to start with (D-128, D-135).
@@ -24,9 +25,9 @@ export function keep(cards: Card[], edges: Edge[], f: Filter): Set<string> {
   const out = new Set<string>()
   for (const c of cards) {
     if (f.hide.includes(c.type)) continue
-    if (f.for.length && !(c.type === 'customer' ? f.for.includes(c.id) : [...(forOf.get(c.id) ?? [])].some((id) => f.for.includes(id)))) continue
+    if (f.for.length && !(hasRole(c.type, 'who') ? f.for.includes(c.id) : [...(forOf.get(c.id) ?? [])].some((id) => f.for.includes(id)))) continue
     if (f.tags.length && !(c.tags ?? []).some((t) => f.tags.includes(t))) continue
-    if (f.regions.length && c.type === 'competitor' && !inRegions(c.regions, f.regions)) continue
+    if (f.regions.length && findType(c.type)?.fields.some((x) => x.key === 'regions') && !inRegions(c.regions, f.regions)) continue
     out.add(c.id)
   }
   return out

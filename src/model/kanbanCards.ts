@@ -5,8 +5,8 @@
 //
 // Rows (D-269): another field across the columns, `no value` on top, so the kanban becomes a grid of boxes (a column ×
 // a row), dropping into one setting both fields. A card shows only when both fields apply to it.
-import type { AnyType, Card, CardFields } from './cards'
-import { FEATURE_EFFORTS, FEATURE_IMPACTS, FEATURE_PRIORITIES, FEATURE_STATUSES, isOnPlane, VALIDATIONS } from './cards'
+import { ALL_TYPES, isOnPlane, type AnyType, type Card, type CardFields } from './cards'
+import { typeCan, typeDef, typeOfRole, typesInOrder } from './cardTypes'
 import type { Edge } from './edges'
 import { rowsOf, type Source } from './source'
 import type { CardField, KanbanSetup } from '../data/tasks'
@@ -18,25 +18,29 @@ export const NO_VALUE = '-'
 
 export const FIELD_NAME: Record<CardField, string> = { status: 'status', impact: 'impact', effort: 'effort', priority: 'priority' }
 
-// A status is a customer's, problem's or idea's validation (D-137), a feature's own (D-138): two lists, each for its types.
-const VALIDATED: AnyType[] = ['customer', 'problem', 'idea']
+// A status is the validation of a type tested with evidence (D-137), else a type's own `status` field (a feature's,
+// D-138); impact, effort and priority each type's field of that key. Read from the types (D-499): one list of values
+// with the types that share it, in the flow's order.
+const isValidated = (type: AnyType) => typeCan(type, 'status')
 type Values = { values: readonly string[]; types: AnyType[] }
-const FIELD_VALUES: Record<CardField, Values[]> = {
-  status: [
-    { values: VALIDATIONS, types: VALIDATED },
-    { values: FEATURE_STATUSES, types: ['feature'] },
-  ],
-  impact: [{ values: FEATURE_IMPACTS, types: ['feature', 'package'] }],
-  effort: [{ values: FEATURE_EFFORTS, types: ['feature', 'package'] }],
-  // firestore.rules allows a priority on features only.
-  priority: [{ values: FEATURE_PRIORITIES, types: ['feature'] }],
+const valuesOf = (field: CardField): Values[] => {
+  const out: Values[] = []
+  for (const t of typesInOrder()) {
+    const own = t.fields.find((f) => f.key === (field === 'status' && t.abilities.status ? 'validation' : field))
+    if (!own?.options) continue
+    const same = out.find((v) => v.values === own.options)
+    if (same) same.types.push(t.id)
+    else out.push({ values: own.options, types: [t.id] })
+  }
+  return out
 }
+const FIELD_VALUES: Record<CardField, Values[]> = { status: valuesOf('status'), impact: valuesOf('impact'), effort: valuesOf('effort'), priority: valuesOf('priority') }
 
 const appliesTo = (field: CardField, type: AnyType) => FIELD_VALUES[field].some((v) => v.types.includes(type))
 
 // Which value a card has: its validation for a customer, problem or idea; the field itself otherwise.
 export function valueOf(c: Card, field: CardField): string | undefined {
-  if (field === 'status') return VALIDATED.includes(c.type) ? c.validation : c.status
+  if (field === 'status') return isValidated(c.type) ? c.validation : c.status
   return c[field]
 }
 
@@ -45,7 +49,7 @@ function patchFor(c: Card, field: CardField, col: string): Partial<CardFields> |
   const value = col === NO_VALUE ? undefined : col
   if (value !== undefined && !FIELD_VALUES[field].some((v) => v.types.includes(c.type) && v.values.includes(value))) return null
   if (value === valueOf(c, field)) return null
-  const key = field === 'status' && VALIDATED.includes(c.type) ? 'validation' : field
+  const key = field === 'status' && isValidated(c.type) ? 'validation' : field
   return { [key]: value } as Partial<CardFields>
 }
 
@@ -101,7 +105,7 @@ export const rowFieldOf = (k: KanbanSetup | undefined) => (k?.rowField && k.rowF
 
 // The cards in each column. No hand order (D-253): by score, best first (D-271: the suggested order's, `score`, unrated
 // last), then by type in the chain's order, then by title.
-const ORDER: AnyType[] = ['customer', 'problem', 'competitor', 'idea', 'feature', 'package']
+const ORDER = ALL_TYPES
 type Score = (c: Card) => number | null
 const sorted = (list: Card[], score?: Score) =>
   list.sort((a, b) => (score ? (score(b) ?? -1) - (score(a) ?? -1) : 0) || ORDER.indexOf(a.type) - ORDER.indexOf(b.type) || (a.title || '\uffff').localeCompare(b.title || '\uffff'))
@@ -151,7 +155,7 @@ export const KANBAN_TEMPLATES: KanbanTemplate[] = [
     key: 'features',
     name: 'features by status',
     hint: 'idea · planned · building · shipped; drag to move one on',
-    setup: () => ({ holds: 'cards', colField: 'status', source: { rules: [{ field: 'type', values: ['feature'] }], items: [] } }),
+    setup: () => ({ holds: 'cards', colField: 'status', source: { rules: [{ field: 'type', values: [typeOfRole('build')!.id] }], items: [] } }),
   },
   // Priorities (D-138, D-271): features and packages, effort across, impact down, the four corners named.
   {
@@ -162,7 +166,8 @@ export const KANBAN_TEMPLATES: KanbanTemplate[] = [
       holds: 'cards',
       colField: 'effort',
       rowField: 'impact',
-      source: { rules: [{ field: 'type', values: ['feature', 'package'] }], items: [] },
+      // What's planned: the types with plan fields (features and packages).
+      source: { rules: [{ field: 'type', values: ALL_TYPES.filter((t) => typeDef(t).abilities.plan) }], items: [] },
       names: [
         { col: 'S', row: 'high', name: 'quick wins', tone: 'good' },
         { col: 'L', row: 'high', name: 'big bets' },

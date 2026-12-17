@@ -3,6 +3,7 @@
 // magenta) and the values it has other than the columns' own.
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import type { Card } from '../../../data/cards'
+import { typeCan } from '../../../model/cardTypes'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { cardName } from '../../../model/cardName'
 import { CardFace } from './CardFace'
@@ -30,8 +31,8 @@ type Props = {
 export function CardSheet({ card, field, rowField, sure, finished, selected, live, lifted, className, onPointerDown, onClick }: Props) {
   const shown = (f: string) => f !== field && f !== rowField
   const rest = [
-    shown('status') && card.type === 'feature' ? card.status : undefined,
-    shown('status') && card.type !== 'feature' ? card.validation : undefined,
+    // A type tested with evidence shows its validation; another, its own status field (a feature's, D-499).
+    shown('status') ? (typeCan(card.type, 'status') ? card.validation : card.status) : undefined,
     shown('impact') && card.impact ? `impact ${card.impact}` : undefined,
     shown('effort') && card.effort ? `effort ${card.effort}` : undefined,
   ].filter(Boolean)

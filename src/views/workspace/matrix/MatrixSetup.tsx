@@ -55,6 +55,7 @@ import { AXIS_NOUN_MAX, UNIT_MAX } from '../../../model/limits'
 import { cardName } from '../../../model/cardName'
 import { CloseIcon } from '../../../ui/primitives/hudIcons'
 import { axisKey, useAxisAdd, type AxisOption } from './axisAdd'
+import { findType } from '../../../model/cardTypes'
 
 const ANY = 'any'
 const TAB_NAME: Record<SetupTab, string> = { rows: 'rows', cols: 'columns', cells: 'cells', options: 'options' }
@@ -171,7 +172,7 @@ export function AxisEditor({ which, axis, onChange, onRemoveItem }: AxisProps) {
 function Unfold({ axis, onChange }: { axis: Axis; onChange: (a: Axis, key?: string) => void }) {
   const { cards } = useWs()
   const on = axis.unfold === 'criteria'
-  const features = entriesOf({ ...axis, unfold: undefined }, cards).filter((e) => e.card?.type === 'feature' && e.card.criteria?.length)
+  const features = entriesOf({ ...axis, unfold: undefined }, cards).filter((e) => !!findType(e.card?.type)?.lists.some((l) => l.scored) && e.card?.criteria?.length)
   const all = features.map((e) => e.key)
   const shown = all.filter((k) => axis.open?.includes(k)).length
   return (

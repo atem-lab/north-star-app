@@ -16,7 +16,7 @@ import { linkTone } from '../plane/PlaneLinks'
 import { clipboard, deleteHere, onPlane, packageThese, pasteSame, selectedIds, setSelection } from './selection'
 import { foldsOf } from '../../../model/cardInside'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
-import { typeDef } from '../../../model/cardTypes'
+import { typeCan, typeDef } from '../../../model/cardTypes'
 import { plural } from '../../../model/words'
 import { createElement } from 'react'
 import { BinIcon, CopyIcon, DuplicateIcon, EditIcon, FoldIcon, LinkIcon, MinusIcon, OpenIcon, TurnRightIcon } from '../../../ui/primitives/hudIcons'
@@ -98,7 +98,7 @@ function cardItems(c: Ctx, id: string): PromptEntry[] {
   const parts = c.parts(id)
   return [
     { key: 'open', label: 'open', quick: true, icon: icon(OpenIcon), letter: 'o', onSelect: () => setSelection([id]) },
-    ...(c.editor && parts && card.type === 'package'
+    ...(c.editor && parts && typeCan(card.type, 'holds')
       ? [
           {
             key: 'fold',

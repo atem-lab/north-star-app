@@ -11,12 +11,13 @@ import { keep, filterOf } from './planeFilter'
 import { foldedHeight, foldsOf, packageBox, type Box } from '../../../model/cardInside'
 import { labelBox } from '../text/TextItems'
 import { boundsOf } from '../../../model/layout'
+import { typeCan } from '../../../model/cardTypes'
 
 function cardBoxes(cards: Card[], edges: Edge[], kept: Set<string> | null): Box[] {
   const folds = foldsOf(cards, edges)
   const shows = (c: Card) => !folds.hidden.has(c.id) && (!kept || kept.has(c.id))
   const boxOf = (c: Card, depth = 0): Box | null => {
-    if (c.type === 'package' && !c.folded && depth < 8) {
+    if (typeCan(c.type, 'holds') && !c.folded && depth < 8) {
       const framed = packageBox((folds.members.get(c.id) ?? []).filter(shows).flatMap((m) => boxOf(m, depth + 1) ?? []))
       if (framed) return framed
     }
