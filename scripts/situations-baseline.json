@@ -274,6 +274,8 @@
  "part:sample releases:waits",
  "part:settings: the agent:fails",
  "part:settings: the agent:waits",
+ "part:site reader:fails",
+ "part:site reader:waits",
  "part:workspace:fails",
  "part:workspace:waits",
  "path:/backoffice",
