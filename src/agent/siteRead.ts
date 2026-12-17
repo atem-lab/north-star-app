@@ -85,8 +85,15 @@ const onSite = (url: string, site: string) => {
   }
 }
 
+// The site's pages a reader brought: what its search read, and the links its answer gives (a provider that reads
+// results in its own code may cite none).
+const pagesOf = (f: Found, site: string) => {
+  const linked = [...f.text.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => ({ url: m[1] }))
+  return joinSources([f.sources, linked]).filter((x) => onSite(x.url, site))
+}
+
 // A reader that brought nothing from the site: it failed, or its search found no page there.
-const missed = (f: Found, site: string) => f.error !== 'stopped' && (!!f.error || !f.sources.some((x) => onSite(x.url, site)))
+const missed = (f: Found, site: string) => f.error !== 'stopped' && (!!f.error || !pagesOf(f, site).length)
 
 export async function readSite(env: AgentEnv & { model: NonNullable<AgentEnv['model']> }, url: unknown, focus: string): Promise<ToolOut> {
   const where = siteAddress(url)
@@ -107,7 +114,7 @@ export async function readSite(env: AgentEnv & { model: NonNullable<AgentEnv['mo
   const found = first.map((f) => {
     const g = second.find((x) => x.question === f.question)
     if (!g) return f
-    const sources = g.sources.filter((x) => onSite(x.url, where.site))
+    const sources = pagesOf(g, where.site)
     return g.error || !sources.length ? { ...f, error: f.error ?? g.error ?? `no page of ${where.site} found` } : { ...g, sources }
   })
   const web: WebUse = { queries: [...new Set([...first, ...second].flatMap((f) => f.queries ?? []))], sources: joinSources(found.map((f) => f.sources)) }

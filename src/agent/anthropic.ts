@@ -77,7 +77,9 @@ const fallsBack = (model: string) => /^claude-(opus-5|fable-5|sonnet-5-5)/.test(
 // Dynamic filtering (the search's results filtered by code before they reach the context): Opus, Sonnet, Fable and
 // Mythos from 4.6 on; Haiku and older models get the basic tool, which needs no code execution.
 const filtersWeb = (model: string) => /^claude-(opus|sonnet|fable|mythos)-(4-[6-9]|[5-9])/.test(model)
-export const webTool = (model: string, searches = WEB_SEARCHES, domains?: string[]) => ({ type: filtersWeb(model) ? ('web_search_20260209' as const) : ('web_search_20250305' as const), name: 'web_search' as const, max_uses: searches, ...(domains?.length ? { allowed_domains: domains } : {}) })
+// A search held to a site (a site's reader, D-502) is the basic one: called directly, its pages come back as results and
+// citations, with no code execution under it (which an organisation may have off, and which reads results itself).
+export const webTool = (model: string, searches = WEB_SEARCHES, domains?: string[]) => ({ type: filtersWeb(model) && !domains?.length ? ('web_search_20260209' as const) : ('web_search_20250305' as const), name: 'web_search' as const, max_uses: searches, ...(domains?.length ? { allowed_domains: domains } : {}) })
 // How many times a paused search turn is taken up again before its answer stands as it is.
 export const PAUSES = 3
 
