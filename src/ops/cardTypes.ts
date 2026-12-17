@@ -1,8 +1,8 @@
 // A workspace's own card types as ops (D-502, docs/specs/card-types.md §7.2's first slice): `create_card_type` makes
 // one (a `cardTypes/` doc), and a card of one is written in the `cards` collection with its fields in `values`
-// (§5.2). The type is known to the registry as soon as the op builds, so a card of it later in the same batch is drawn
-// in the preview as the real write would be. Pure: no Firebase.
-import { findType, setOwnTypes, typesInOrder } from '../model/cardTypes'
+// (§5.2). A card of it later in the same batch is built on the projection, whose types hold it (registry.ts' build);
+// nothing here writes the registry. Pure: no Firebase.
+import { findType, typesInOrder } from '../model/cardTypes'
 import { fieldKeyFor, FIELD_PLACES, isOwnTypeId, isTypeIcon, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_TONES, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type OwnFieldKind, type StoredField } from '../model/ownTypes'
 import { LONG_TEXT_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, TAG_MAX, TAGS_MAX, TITLE_MAX } from '../model/limits'
 import { kept, norm } from '../model/words'
@@ -60,8 +60,6 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
     createdAt: ctx.now,
     createdBy: ctx.actor.uid,
   }
-  // Known at once: a card of it later in this batch is checked and drawn as the real write will be.
-  setOwnTypes([ownTypeDef(doc)])
   const { id: _id, ...set } = doc
   return { op: OP, label: `add card type ${name}`, writes: [{ coll: 'cardTypes', id, set }], ids: { [handleOf(args)]: id }, meta: { kind: 'card type' } }
 }
@@ -121,8 +119,6 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
   if (!Object.keys(patch).length) return { op: UPDATE, label: `change card type ${had.name}`, writes: [], ids: {}, meta: { kind: 'card type' } }
   const after = { ...had, ...patch } as Record<string, unknown>
   for (const [k, v] of Object.entries(patch)) if (v === DELETE) delete after[k]
-  // Known at once, as a new one is: the cards drawn in the preview read it.
-  setOwnTypes([ownTypeDef(after as CardTypeDoc)])
   return {
     op: UPDATE,
     label: `change card type ${String(after.name)}${cleared.length ? ` (values off ${cleared.length} card${cleared.length === 1 ? '' : 's'})` : ''}`,

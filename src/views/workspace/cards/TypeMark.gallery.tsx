@@ -1,5 +1,5 @@
 import { example } from '../../../gallery/example'
-import { setOwnTypes, typesInOrder } from '../../../model/cardTypes'
+import { showOwnTypes, typesInOrder } from '../../../model/cardTypes'
 import { ownTypeDef } from '../../../model/ownTypes'
 import { TypeMark } from './TypeMark'
 
@@ -24,7 +24,7 @@ export default example({
       </div>
     ),
     'a workspace’s own, one with no sign picked (a star)': () => {
-      setOwnTypes(own)
+      showOwnTypes(own)
       return (
         <div style={row}>
           {own.map((t) => (

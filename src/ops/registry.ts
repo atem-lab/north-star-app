@@ -19,6 +19,7 @@ import { CARD_TYPES } from '../model/cards'
 import { VALIDATIONS, FEATURE_PRIORITIES, FEATURE_STATUSES, FEATURE_IMPACTS, FEATURE_EFFORTS } from '../model/cards'
 import { EVIDENCE_KINDS, AVAILABILITIES, STANCES, BOX_TONES, DOC_VIEWS } from '../model/shapes'
 import { project } from './project'
+import { withTypesOf } from '../model/fromDocs'
 import { createCard, createPackage, duplicate, updateCard } from './cards'
 import { createCardType, deleteCardType, updateCardType } from './cardTypes'
 import { changeCardType } from './retype'
@@ -771,7 +772,9 @@ export const REGISTRY: ReadonlyMap<string, OpDef> = new Map(OPS.map((o) => [o.na
 export function build(ctx: OpCtx, op: string, args: unknown): Plan {
   const def = REGISTRY.get(op)
   if (!def) refuse(op, `there is no op ${op}`, `use one of ${OPS.map((o) => o.name).join(', ')}`)
-  return def.build(ctx, args)
+  // Built against the workspace in hand's own card types (a type made earlier in the batch counts; one only shown, or
+  // another workspace's, doesn't).
+  return withTypesOf(ctx.ws, () => def.build(ctx, args))
 }
 
 // `$a`-style handles in args replaced by the ids made earlier in the batch (deeply, in strings that are a handle).

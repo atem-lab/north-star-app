@@ -123,8 +123,8 @@ describe('the Founder pack', () => {
     expect(BUNDLE_COLLECTIONS.filter((c) => colls.includes(c))).toEqual(colls)
   })
 
-  it('refuses a type it does not know', () => {
-    expect(() => typeDef('board' as AnyType)).toThrow()
+  it('knows no type it does not know, and never throws on one (an `unknown type`)', () => {
+    expect(typeDef('board' as AnyType)).toMatchObject({ id: 'board', name: 'unknown type', fixed: false, fields: [] })
     expect(findType('board')).toBeUndefined()
     expect(findType(undefined)).toBeUndefined()
     expect(findType('idea')?.role).toBe('bet')

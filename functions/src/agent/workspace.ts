@@ -3,6 +3,11 @@
 // the rules as that person (person.ts). What the app's agent reads beside the store comes too: the notes' text, the change
 // log, the members (src/agent/ui/agentStore.ts' liveWs). Read only: nothing here writes.
 //
+// One instance runs several people's runs at once, so a workspace's own card types travel only in its snapshot
+// (`cardTypes`): fromDocs never writes the module's list of types, ops are built against the snapshot's
+// (ops/registry.ts' build), and anything else that asks a type of one run does it inside `withTypesOf(snapshot, …)`
+// (model/fromDocs.ts). Nothing here calls `showOwnTypes`: that list is the browser's workspace on the screen.
+//
 // A listener that is open when its person is removed isn't told (P0's spike), so this snapshot never decides who may:
 // the run checks membership apart, before each step (membership.ts).
 import { collection, doc, getDoc, limit, onSnapshot, orderBy, query, where, type DocumentData, type Query, type Unsubscribe } from 'firebase/firestore'

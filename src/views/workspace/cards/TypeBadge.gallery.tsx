@@ -1,7 +1,7 @@
 import { example } from '../../../gallery/example'
 import { ALL_TYPES } from '../../../model/cards'
 import { PIECE_TONE } from '../../../ui/foundation/pieceTone'
-import { setOwnTypes } from '../../../model/cardTypes'
+import { showOwnTypes } from '../../../model/cardTypes'
 import { OWN_TONES, ownTypeDef } from '../../../model/ownTypes'
 import { TypeBadge } from './TypeBadge'
 
@@ -31,7 +31,7 @@ export default example({
       </div>
     ),
     'a workspace’s own types (D-502)': () => {
-      setOwnTypes(OWN)
+      showOwnTypes(OWN)
       return (
         <div style={row('var(--w-text-2xs)')}>
           {OWN.map((t) => (

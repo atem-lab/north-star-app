@@ -9,7 +9,7 @@
 // rewrite (a deck without columns, a step without an id, an untrimmed name). So each written doc is checked as it was
 // too: a reference already dangling before isn't the plan's, and a field's shape counts only when the plan changed it.
 import { CARD_COLLECTION, CARD_TYPES, type AnyType } from '../model/cards'
-import { findType, typeDef } from '../model/cardTypes'
+import { typeDef } from '../model/cardTypes'
 import { isOwnTypeId, OWN_TONES } from '../model/ownTypes'
 import { CANVAS } from '../model/labels'
 import { MAIN } from '../model/canvases'
@@ -255,7 +255,9 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
   } else if (coll === 'pieceSpots') ((cleaned = cleanSpot(raw, now)), (kept = KEPT.pieceSpots))
   else if (coll === 'cards') {
     // A card of a workspace's own type (D-502): what every card has, a type the workspace knows, its values a map.
-    if (!isOwnTypeId(d.type as string) || !findType(d.type as string)) problems.push({ field: 'type', message: `${String(d.type)} isn't a card type of this workspace`, fix: 'make it first with create_card_type' })
+    // Its type one the workspace holds as it would be after the plans (a type made in the batch counts, a type only
+    // shown or another workspace's doesn't), as create_card checks ctx.ws.cardTypes.
+    if (!isOwnTypeId(d.type as string) || !docAt(store, 'cardTypes', d.type as string)) problems.push({ field: 'type', message: `${String(d.type)} isn't a card type of this workspace`, fix: 'make it first with create_card_type' })
     if (typeof d.title !== 'string' || typeof d.x !== 'number' || typeof d.y !== 'number') problems.push({ message: 'a card needs a title, x and y', fix: 'use create_card' })
     if (d.values !== undefined && (typeof d.values !== 'object' || Array.isArray(d.values) || Object.keys(d.values as object).length > OWN_TYPE_FIELDS_MAX)) problems.push({ field: 'values', message: 'values is a map of the type\'s fields', fix: 'name each field by its label' })
     const extra = Object.keys(d).filter((k) => !['id', 'type', 'pieceId', 'title', 'body', 'x', 'y', 'tags', 'folded', 'values', 'createdAt', 'updatedAt'].includes(k))

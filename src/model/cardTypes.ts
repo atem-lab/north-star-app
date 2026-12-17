@@ -3,6 +3,7 @@
 // package) are the Founder pack (packs/founder.ts), fixed, in this same format; a workspace's own types come in phase 3.
 // Phase 1 moves every `card.type === '…'` in the app onto these definitions, one step at a time (§9, steps 1.2–1.8).
 import { FOUNDER_PACK } from './packs/founder'
+import { isOwnTypeId, OWN_CARDS } from './ownTypes'
 import type { AnyType } from './cards'
 import type { Edge, KnownKind } from './edges'
 
@@ -133,31 +134,115 @@ export type CardTypeDef = {
 }
 
 const BY_ID = new Map<string, CardTypeDef>(FOUNDER_PACK.map((t) => [t.id, t]))
-// The workspace's own types (ownTypes.ts, `cardTypes/`), set as the workspace loads (fromDocs.ts) and as the agent's
-// preview makes one (`create_card_type`); asked after the pack, whose ids they can never take (`ct-…`).
-const OWN = new Map<string, CardTypeDef>()
-export function setOwnTypes(defs: readonly CardTypeDef[]) {
-  for (const d of defs) if (!BY_ID.has(d.id)) OWN.set(d.id, d)
+
+// A workspace's own types (ownTypes.ts, `cardTypes/`), asked after the pack, whose ids they can never take (`ct-…`).
+// Where they come from, first that holds:
+// - a scope (`withOwnTypes`): the types of the workspace in hand, for one synchronous piece of work (an op built on a
+//   projection, a check, the server agent's run), so nothing about one workspace ever reaches another;
+// - the workspace shown (`showOwnTypes`, the live data's list, data/workspaceData.ts; forgotten when it closes,
+//   `forgetOwnTypes`), with a preview's own on top (`overlayOwnTypes`, agent/preview.ts) while one is drawn, dropped
+//   with it. Two workspaces open at once (one leaving as the next comes, the gallery's examples side by side) are
+//   asked in turn, the one told last first.
+// Each list is replaced whole, never added to: a type deleted, previewed and dropped, or another workspace's is gone.
+type OwnList = ReadonlyMap<string, CardTypeDef>
+const listOf = (defs: readonly CardTypeDef[]): OwnList => new Map(defs.filter((d) => !BY_ID.has(d.id)).map((d) => [d.id, d]))
+const ALONE = {}
+const shown = new Map<object, { from: readonly CardTypeDef[]; list: OwnList }>()
+let overlay: OwnList | null = null
+let scope: OwnList | null = null
+
+// A workspace shown's own types, in the order made: the whole list, replacing the one `from` told before (the same
+// list again changes nothing). `from`: who shows it (one per open workspace); left out, the only one.
+export function showOwnTypes(defs: readonly CardTypeDef[], from: object = ALONE) {
+  const was = shown.get(from)
+  if (was?.from === defs) return
+  shown.delete(from)
+  shown.set(from, { from: defs, list: listOf(defs) })
 }
-export const ownTypes = (): CardTypeDef[] => [...OWN.values()]
-// Which of them the workspace holds now (fromDocs.ts, on every load): the registry keeps a type only previewed, or one
-// deleted, so a card drawn from it still reads; what may be made (the `+`) is only what is stored.
-const STORED: string[] = []
-export function setStoredTypes(ids: readonly string[]) {
-  STORED.splice(0, STORED.length, ...ids)
+// A workspace closed: its types are no longer asked.
+export const forgetOwnTypes = (from: object = ALONE) => void shown.delete(from)
+// A preview's own types drawn over the shown ones while it is open; null drops them.
+export function overlayOwnTypes(defs: readonly CardTypeDef[] | null) {
+  overlay = defs ? listOf(defs) : null
 }
+// `fn` run with exactly these as the workspace's own types (nested scopes: the innermost), the list before back after.
+// Synchronous work only: what runs after an await is outside it.
+export function withOwnTypes<T>(defs: readonly CardTypeDef[], fn: () => T): T {
+  const was = scope
+  scope = listOf(defs)
+  try {
+    return fn()
+  } finally {
+    scope = was
+  }
+}
+const shownLists = (): OwnList[] => [...shown.values()].reverse().map((s) => s.list)
+function ownOf(id: string): CardTypeDef | undefined {
+  if (scope) return scope.get(id)
+  const over = overlay?.get(id)
+  if (over) return over
+  for (const l of shownLists()) {
+    const t = l.get(id)
+    if (t) return t
+  }
+  return undefined
+}
+
+// The workspace's own types as stored, in the order made (in a scope, the scope's).
+export function ownTypes(): CardTypeDef[] {
+  if (scope) return [...scope.values()]
+  const out = new Map<string, CardTypeDef>()
+  for (const l of shownLists()) for (const [id, t] of l) if (!out.has(id)) out.set(id, t)
+  return [...out.values()]
+}
+// Where the card types window opens from the `+`: the workspace's first own type, else none (the caller's customer).
+export const firstOwnType = (): string | undefined => ownTypes()[0]?.id
 // The types a card can be made of, in the `+` menu's order (D-499 step 3.1): the pack's (never a package, made from a
 // selection), then the workspace's own in the order made.
-// Where the card types window opens from the `+`: the workspace's first own type, else none (the caller's customer).
-export const firstOwnType = (): string | undefined => STORED.find((id) => OWN.has(id))
-export const addableTypes = (): CardTypeDef[] => [...FOUNDER_PACK.filter((t) => !t.abilities.holds), ...STORED.flatMap((id) => OWN.get(id) ?? [])]
-// The word a type is said by on the screen: a workspace's own type its name (`Revenue`), never its id; the six their id
-// (`customer`), as ever (D-502).
-export const typeWord = (id: string): string => OWN.get(id)?.name ?? id
-const anyType = (id: string) => BY_ID.get(id) ?? OWN.get(id)
+export const addableTypes = (): CardTypeDef[] => [...FOUNDER_PACK.filter((t) => !t.abilities.holds), ...ownTypes()]
+// The word a type is said by on the screen: a workspace's own type its name (`Revenue`), never its id; one no longer
+// there `unknown type`; the six their id (`customer`), as ever (D-502).
+export const typeWord = (id: string): string => ownOf(id)?.name ?? (BY_ID.has(id) ? id : UNKNOWN_WORD)
+const anyType = (id: string) => BY_ID.get(id) ?? ownOf(id)
 
-// A type by its id; every card's type is one of them (a card whose type isn't known isn't the app's, fromDocs.ts).
-// A type by an id that may name none (old data, a matrix axis with no type): undefined then.
+// A card whose type isn't there (deleted while cards were of it, another tab's undo, a crafted write): drawn as a plain
+// card that says so, never thrown on; it can be given another type or deleted (the fix plan's decision 1).
+export const UNKNOWN_WORD = 'unknown type'
+const unknownTypes = new Map<string, CardTypeDef>()
+export function unknownType(id: string): CardTypeDef {
+  let t = unknownTypes.get(id)
+  if (!t) {
+    t = {
+      id: id as AnyType,
+      name: UNKNOWN_WORD,
+      plural: `${UNKNOWN_WORD}s`,
+      tone: 'var(--fg-dim)',
+      icon: 'star',
+      letter: '',
+      code: 'i',
+      meaning: 'A card whose type is no longer in this workspace: give it another type, or delete it.',
+      fixed: false,
+      collection: OWN_CARDS,
+      titleKey: 'title',
+      notesKey: 'body',
+      placeholder: 'Which card?',
+      notesHint: '',
+      fields: [],
+      lists: [],
+      abilities: { status: false, parts: false, holds: false, plan: false, tags: true },
+      face: { rows: [], foot: [] },
+      panel: [],
+      otherLinks: 'links',
+      relations: [],
+    }
+    unknownTypes.set(id, t)
+  }
+  return t
+}
+// Whether a type is one the workspace has (the pack's or its own); a card of any other is an `unknown type` card.
+export const isKnownType = (id: string | null | undefined) => !!findType(id)
+
+// A type by an id that may name none (old data, a matrix axis with no type, a type deleted): undefined then.
 export const findType = (id: string | null | undefined): CardTypeDef | undefined => (id ? anyType(id) : undefined)
 
 // Asked of a type by what it can do or what it is for, never by its name (D-499): an unknown type can do nothing.
@@ -173,11 +258,8 @@ export const typeOfRole = (role: TypeRole): CardTypeDef | undefined => FOUNDER_P
 // The list a type shows on its face as it grows under the pointer (a competitor's features).
 export const faceList = (id: string | undefined): TypeList | undefined => findType(id)?.lists.find((l) => l.onFace)
 
-export function typeDef(id: AnyType): CardTypeDef {
-  const t = anyType(id)
-  if (!t) throw new Error(`no card type ${id}`)
-  return t
-}
+// A card's type: never throws; one not there is an `unknown type` (above).
+export const typeDef = (id: AnyType): CardTypeDef => anyType(id) ?? unknownType(id)
 
 // Every type in the flow's order (D-045: customers → problems → competitors → ideas → features, then packages).
 export const typesInOrder = (): readonly CardTypeDef[] => FOUNDER_PACK
@@ -188,7 +270,7 @@ export const typeMap = <V>(pick: (t: CardTypeDef) => V) =>
   new Proxy(Object.fromEntries(FOUNDER_PACK.map((t) => [t.id, pick(t)])) as Record<AnyType, V>, {
     get: (base, k) => {
       if (typeof k !== 'string' || k in base) return Reflect.get(base, k)
-      const own = OWN.get(k)
+      const own = ownOf(k) ?? (isOwnTypeId(k) ? unknownType(k) : undefined)
       return own ? pick(own) : undefined
     },
   })

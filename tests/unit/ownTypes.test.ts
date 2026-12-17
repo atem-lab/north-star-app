@@ -6,7 +6,8 @@ import { validate } from '../../src/ops/validate'
 import { project } from '../../src/ops/project'
 import { buildBatch } from '../../src/ops/registry'
 import { OpsRefused, type OpCtx } from '../../src/ops/types'
-import { addableTypes, findType, setStoredTypes } from '../../src/model/cardTypes'
+import { addableTypes, findType, forgetOwnTypes, showOwnTypes } from '../../src/model/cardTypes'
+import { ownTypesFrom, withTypesOf, type RawDoc } from '../../src/model/fromDocs'
 import { cleanCardType, cleanOwnCard } from '../../src/model/clean'
 import { typeIdFor, ownTypeDef } from '../../src/model/ownTypes'
 import { CARD } from '../../src/model/cards'
@@ -54,7 +55,7 @@ describe('own card types', () => {
     expect(validate(plans, ctx.ws, ctx.actor)).toEqual({ ok: true })
     const ws = project(ctx.ws, plans)
     expect(ws.cardTypes?.map((t) => t.id)).toEqual(['ct-partner', 'ct-revenue'])
-    expect(findType('ct-revenue')?.fields.map((f) => f.label)).toEqual(['Amount', 'Kind'])
+    expect(withTypesOf(ws, () => findType('ct-revenue'))?.fields.map((f) => f.label)).toEqual(['Amount', 'Kind'])
     const plane = ws.pieces.find((p) => p.name === 'Acme business model')!
     expect(plane.kind).toBe('plane')
     const sections = ws.labels.filter((l) => l.pieceId === plane.id && kindOf(l) === 'section')
@@ -125,7 +126,7 @@ describe('own card types', () => {
     expect(plans[0].writes).toHaveLength(1)
     expect(plans[0].writes[0].patch).toMatchObject({ name: 'Income', tone: 'lime' })
     ws = project(ws, plans)
-    const t = findType('ct-revenue')!
+    const t = withTypesOf(ws, () => findType('ct-revenue'))!
     expect(t.name).toBe('income')
     expect(t.fields.map((f) => [f.key, f.label, f.kind])).toEqual([['kind', 'Kind', 'choice'], ['amount', 'Sum', 'text'], ['year', 'Year', 'number']])
     expect(t.face.rows).toEqual(['kind', 'year'])
@@ -139,7 +140,7 @@ describe('own card types', () => {
     expect(made[0].writes[0].set).toMatchObject({ icon: 'coin' })
     expect(buildBatch(ctxOf(), [PARTNER])[0].writes[0].set).not.toHaveProperty('icon')
     const ws = project(ctx.ws, made)
-    expect(findType('ct-revenue')!.icon).toBe('coin')
+    expect(withTypesOf(ws, () => findType('ct-revenue'))!.icon).toBe('coin')
     const at = { ...ctx, ws }
     expect(buildBatch(at, [{ op: 'update_card_type', args: { type: 'ct-revenue', icon: 'chart' } }])[0].writes[0].patch).toMatchObject({ icon: 'chart' })
     expect(() => buildBatch(at, [{ op: 'update_card_type', args: { type: 'ct-revenue', icon: 'rocket' } }])).toThrow(/isn't one of the signs/)
@@ -147,10 +148,14 @@ describe('own card types', () => {
   })
 
   it("the `+`'s types (step 3.1): the pack's five, then the workspace's own as stored, never one only previewed", () => {
-    buildBatch(ctxOf(), [PARTNER, REVENUE])
-    setStoredTypes(['ct-revenue'])
+    const ctx = ctxOf()
+    const ws = project(ctx.ws, buildBatch(ctx, [REVENUE]))
+    // Only previewed (built, never shown): not offered.
+    buildBatch({ ...ctx, ws }, [PARTNER])
+    expect(addableTypes().map((t) => t.id)).toEqual(['customer', 'problem', 'competitor', 'idea', 'feature'])
+    showOwnTypes(ownTypesFrom((ws.cardTypes ?? []) as unknown as RawDoc[]))
     expect(addableTypes().map((t) => t.id)).toEqual(['customer', 'problem', 'competitor', 'idea', 'feature', 'ct-revenue'])
-    setStoredTypes([])
+    forgetOwnTypes()
     expect(addableTypes().map((t) => t.id)).toEqual(['customer', 'problem', 'competitor', 'idea', 'feature'])
   })
 
@@ -194,7 +199,7 @@ describe('own card types', () => {
     const turned = buildBatch({ ...ctx, ws }, [{ op: 'update_card_type', args: { type: 'ct-revenue', fields: [{ key: 'kind', label: 'Kind', kind: 'text' }] } }])
     expect(turned[0].writes).toHaveLength(1)
     ws = project(ws, turned)
-    expect(findType('ct-revenue')?.fields).toEqual([{ key: 'kind', label: 'Kind', kind: 'text' }])
+    expect(withTypesOf(ws, () => findType('ct-revenue'))?.fields).toEqual([{ key: 'kind', label: 'Kind', kind: 'text' }])
     expect(ws.cards.find((c) => c.id === b)?.values).toEqual({ kind: 'sales' })
   })
 

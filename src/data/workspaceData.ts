@@ -1,7 +1,7 @@
 // Everything in one workspace, live. Loaded once by the workspace layout (D-036): the canvas's pieces (D-176), the
 // cards on its planes (D-187), the text written anywhere (D-188), the matrices' cells (D-204), what hangs off the cards,
 // the comment threads and the documents you may see.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CARD_COLLECTION, type Card, type CardFields } from './cards'
 import type { Folder } from './folders'
 import type { WithId } from './hooks'
@@ -22,6 +22,7 @@ import type { Task } from './tasks'
 import type { Place } from './places'
 import type { Canvas, Spot } from './canvases'
 import { OWN_CARDS, type CardTypeDoc } from '../model/ownTypes'
+import { forgetOwnTypes, showOwnTypes, type CardTypeDef } from '../model/cardTypes'
 import { COMPETITOR_FEATURES, ITEMS } from '../model/cardMove'
 import { canvasesFrom, cardsFrom, featureRowsFrom, labelsFrom, ownTypesFrom, piecesFrom, placedFrom, placesFrom, spotsFrom, threadsFrom, type RawDoc } from '../model/fromDocs'
 
@@ -34,7 +35,7 @@ export type WorkspaceData = {
   // Pieces on canvases besides their own (D-302's session 3); one whose piece or canvas is gone is skipped.
   spots: Spot[]
   cards: Card[]
-  // The workspace's own card types as stored (`cardTypes/`, D-502), in the order made; the registry holds them as types.
+  // The workspace's own card types as stored (`cardTypes/`, D-502); the registry holds the shown workspace's as types.
   cardTypes?: CardTypeDoc[]
   // Text always has a space (`pieceId`); a doc without one isn't the app's and is skipped.
   labels: Label[]
@@ -68,6 +69,18 @@ function useSame<T>(list: T[]): T[] {
   const was = kept.current
   if (was !== list && (was.length !== list.length || list.some((x, i) => x !== was[i]))) kept.current = list
   return kept.current
+}
+
+// The workspace's own types are what the screen asks (cardTypes.ts' registry): this workspace's whole list, told
+// before anything under it draws (a type renamed is drawn renamed in the same pass), replacing what it told before;
+// forgotten when it closes, so the next workspace never sees them. Told again after a mount (dev mounts twice).
+function useShownTypes(defs: readonly CardTypeDef[]) {
+  const me = useRef({}).current
+  showOwnTypes(defs, me)
+  useLayoutEffect(() => {
+    showOwnTypes(defs, me)
+  }, [defs, me])
+  useLayoutEffect(() => () => forgetOwnTypes(me), [me])
 }
 
 // A big collection is read in stretches of ids (hooks.ts `useRanged`), each about this many documents: an answer
@@ -146,7 +159,8 @@ export function useWorkspaceData(wid: string, moved = false): { data: WorkspaceD
   // A workspace's own types and their cards (D-502): the types read first, so their cards are known when drawn.
   const typeDocs = useWorkspaceCollection<Record<string, unknown>>(wid, 'cardTypes')
   const ownCards = useWorkspaceCollection<CardDoc>(wid, OWN_CARDS)
-  const ownTypes = useMemo(() => ownTypesFrom(typeDocs.data as RawDoc[]), [typeDocs.data])
+  const ownTypes = ownTypesFrom(typeDocs.data as RawDoc[])
+  useShownTypes(ownTypes)
   const labelDocs = useWorkspaceCollection<Omit<Label, 'id'>>(wid, 'labels')
   const labels = useSame(useMemo(() => labelsFrom(labelDocs.data as RawDoc[]), [labelDocs.data]))
   const edges = useWorkspaceCollection<Omit<Edge, 'id'>>(wid, 'edges')
@@ -183,8 +197,7 @@ export function useWorkspaceData(wid: string, moved = false): { data: WorkspaceD
         idea: ideas.data as RawDoc[],
         feature: features.data as RawDoc[],
         package: packages.data as RawDoc[],
-      }, ownCards.data as RawDoc[]),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- ownTypes: their cards are read again once the types are known
+      }, ownCards.data as RawDoc[], ownTypes),
     [customers.data, problems.data, competitors.data, ideas.data, features.data, packages.data, ownCards.data, ownTypes],
   )
   const places = useSame(useMemo(() => placesFrom(placeDocs.data as RawDoc[], pieces.data, cards), [placeDocs.data, pieces.data, cards]))

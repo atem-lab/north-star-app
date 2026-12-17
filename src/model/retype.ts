@@ -4,12 +4,16 @@
 // value (text and long text alike; a choice's value only if the new choice offers it); any other value becomes a
 // line in its notes (`Amount: €1bn`). Evidence follows to a type that is tested; else its lines go into the notes too.
 // What can't change yet is said, with what to do first. Pure: no Firebase.
-import { findType, type CardTypeDef, type TypeField } from './cardTypes'
-import { isOwnTypeId } from './ownTypes'
+import { typesInOrder, unknownType, type CardTypeDef, type TypeField } from './cardTypes'
+import { isOwnTypeId, type CardTypeDoc } from './ownTypes'
+import { ownTypesFrom, type RawDoc } from './fromDocs'
+import { LONG_TEXT_MAX } from './limits'
 import { norm } from './words'
 
 type CardLike = { id: string; type: string; title: string; notes?: string; values?: Record<string, unknown> } & Record<string, unknown>
 export type RetypeWs = {
+  // The workspace's own types as stored: the only ones a card may be given besides the pack's.
+  cardTypes?: readonly CardTypeDoc[]
   cards: readonly CardLike[]
   edges: readonly { fromId: string; toId: string; kind: string }[]
   evidence: readonly { nodeId: string; text: string; stance: string; source?: string }[]
@@ -51,12 +55,17 @@ function landing(to: CardTypeDef, f: TypeField, v: unknown): TypeField | undefin
   return same
 }
 
+// A type of this workspace (the pack's, or one of its own as stored), never one only shown or another workspace's.
+const typeIn = (ws: RetypeWs, id: string): CardTypeDef | undefined =>
+  typesInOrder().find((t) => t.id === id) ?? ownTypesFrom((ws.cardTypes ?? []) as unknown as RawDoc[]).find((t) => t.id === id)
+
 export function retype(ws: RetypeWs, cardId: string, toId: string): Retype {
   const card = ws.cards.find((c) => c.id === cardId)
   if (!card) return { ok: false, why: `there is no card ${cardId}`, fix: 'name a card that is there' }
-  const from = findType(card.type)
-  const to = findType(toId)
-  if (!from || !to) return { ok: false, why: `${toId} isn't a card type here`, fix: "use one of the six, or one of the workspace's own (ct-…)" }
+  // A card whose type is gone (an `unknown type` card) may be given one: its values all go into its notes.
+  const from = typeIn(ws, card.type) ?? unknownType(card.type)
+  const to = typeIn(ws, toId)
+  if (!to) return { ok: false, why: `${toId} isn't a card type here`, fix: "use one of the six, or one of the workspace's own (ct-…)" }
   if (from.id === to.id) return { ok: false, why: `${card.title || 'it'} is already a ${to.name}`, fix: 'pick another type' }
   if (from.abilities.holds || to.abilities.holds) return { ok: false, why: 'a package holds cards and is made from them', fix: 'make a package from cards with `package these`, or take this one apart' }
   if (ws.cards.some((c) => (c.memberIds as string[] | undefined)?.includes(card.id))) return { ok: false, why: 'it is in a package', fix: 'take it out of its package first' }
@@ -82,6 +91,13 @@ export function retype(ws: RetypeWs, cardId: string, toId: string): Retype {
       lines.push(`${f.label}: ${said(v)}`)
     }
   }
+  // A card whose type is gone: what it held, by its keys (no field of its type is there to name them).
+  if (!typeIn(ws, card.type))
+    for (const [k, v] of Object.entries(card.values ?? {}))
+      if (present(v)) {
+        noted.push(k)
+        lines.push(`${k}: ${said(v)}`)
+      }
   // A list kept on the card itself (a feature's must-haves) goes into the notes unless the new type keeps it too.
   for (const l of from.lists) {
     const v = card[l.key]
@@ -93,5 +109,8 @@ export function retype(ws: RetypeWs, cardId: string, toId: string): Retype {
   const follows = to.abilities.status && !isOwnTypeId(to.id)
   if (ev.length && !follows) for (const e of ev) lines.push(`${e.stance === 'contradicts' ? 'Against' : 'For'}: ${e.text}${e.source ? ` (${e.source})` : ''}`)
   const notes = [card.notes?.trim(), lines.join('\n')].filter(Boolean).join('\n\n') || undefined
+  // Written whole or not at all: a note the rules would refuse is said before anything is written.
+  if (notes && notes.length > LONG_TEXT_MAX)
+    return { ok: false, why: `its notes, with what doesn't carry over, would pass ${LONG_TEXT_MAX} characters`, fix: 'shorten its notes first, or give it a type that keeps more of its fields' }
   return { ok: true, from, to, values, notes, carried, noted, evidence: { n: ev.length, into: follows ? 'follows' : 'notes' } }
 }

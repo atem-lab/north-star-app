@@ -31,7 +31,8 @@ import { kindOfPiece, KIND_NAME } from '../model/pieces'
 import { entriesOf } from '../model/matrix'
 import { tableRows } from '../model/lens'
 import { kindOf } from '../model/labels'
-import { fromDocs } from '../model/fromDocs'
+import { fromDocs, ownTypesFrom, withTypesOf, type RawDoc } from '../model/fromDocs'
+import { overlayOwnTypes } from '../model/cardTypes'
 import { docsOf, toDocs } from '../ops/docs'
 import type { Coll } from '../ops/types'
 import { listIn, previewDiff, viewOf, type ChangeItem, type Changeset, type PreviewChange } from './changeset'
@@ -452,7 +453,8 @@ const tellAll = () => subs.forEach((on) => on())
 function compute(real: WorkspaceCtx, cs: Changeset): Computed {
   if (made && made.real === real && made.cs === cs && made.version === cs.version) return made
   const { ws, view, diff } = drawnWs(real, cs)
-  made = { real, cs, version: cs.version, ws, view, diff, targets: targetsOf(diff, real, ws, cs, view) }
+  // Its marks' words read the drawn copy's own types (a type it makes is named), never the list shown.
+  made = { real, cs, version: cs.version, ws, view, diff, targets: withTypesOf(ws, () => targetsOf(diff, real, ws, cs, view)) }
   return made
 }
 
@@ -469,8 +471,15 @@ export function openPreview(cs: Changeset, store: Store | null = activeStore()) 
   made = null
   if (beforeOpen && !store.overlaid()) beforeOpen(compute(store.real(), cs).targets)
   open = o
+  typesDrawn(o)
   store.overlay(o.overlay)
   tellAll()
+}
+
+// The preview's own card types (a type it makes or changes) drawn over the workspace's while it is open, never
+// written into the workspace's list: closing it drops them (cardTypes.ts' overlay).
+function typesDrawn(o: Open) {
+  overlayOwnTypes(ownTypesFrom((compute(o.store.real(), o.cs).ws.cardTypes ?? []) as unknown as RawDoc[]))
 }
 
 // The changes changed (an untick, a tick back on, a rebuilt accept): the overlay and marks again.
@@ -479,6 +488,7 @@ export function updatePreview(cs: Changeset) {
   if (open.cs === cs) return
   const o: Open = { ...open, cs, overlay: (real) => compute(real, o.cs).ws }
   open = o
+  typesDrawn(o)
   o.store.overlay(o.overlay)
   tellAll()
 }
@@ -486,6 +496,7 @@ export function updatePreview(cs: Changeset) {
 // Closed (applied, discarded, revising): the store shows the real workspace again.
 export function closePreview() {
   if (!open) return
+  overlayOwnTypes(null)
   open.store.overlay(null)
   open = null
   made = null

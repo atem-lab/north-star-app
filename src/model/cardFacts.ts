@@ -106,7 +106,9 @@ export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'c
           head: [c.impact && `impact ${c.impact}`, c.effort].filter(Boolean).join(' · ') || undefined,
           clash: sure === 'broken',
           meta:
-            ALL_TYPES.map((t) => [typeDef(t), held.filter((k) => k.type === t).length] as const)
+            // The six in chain order, then a workspace's own types as met (an `unknown type` too).
+            [...new Set<string>([...ALL_TYPES, ...held.map((k) => k.type)])]
+              .map((t) => [typeDef(t as Card['type']), held.filter((k) => k.type === t).length] as const)
               .filter(([, k]) => k)
               .map(([t, k]) => n(k, t.name, t.plural))
               .join(' · ') || 'nothing inside',

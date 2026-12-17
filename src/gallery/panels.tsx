@@ -3,7 +3,7 @@
 import type { Card } from '../data/cards'
 import { THREADS, setMessages, setSeen, threadMessages } from '../demo/fixtures/threads'
 import { P, PAZAR } from './canvas'
-import { setOwnTypes } from '../model/cardTypes'
+import { showOwnTypes } from '../model/cardTypes'
 import { ownTypeDef, type CardTypeDoc } from '../model/ownTypes'
 
 type Ws = typeof PAZAR
@@ -39,7 +39,7 @@ export const withParts = (ws: Ws): Ws => ({
 export const REVENUE: CardTypeDoc = { id: 'ct-revenue', name: 'Revenue', tone: 'slate', meaning: 'Where money comes from, as the source states it.', fields: [{ key: 'amount', label: 'Amount', kind: 'text' }, { key: 'kind', label: 'Kind', kind: 'choice', options: ['sales', 'subscription', 'ads'] }] }
 export const OWN_CARD: Card = { id: 'o-ads', type: 'ct-revenue' as Card['type'], pieceId: P.lunch, title: 'Advertising', x: 1250, y: 25, notes: '60 % of revenue. [Annual report](https://example.com/report)', values: { amount: '€1.2bn (2025)', kind: 'ads' } }
 // The type made known to the app's registry, as a workspace's listener does.
-export const knowOwnType = () => setOwnTypes([ownTypeDef(REVENUE)])
+export const knowOwnType = () => showOwnTypes([ownTypeDef(REVENUE)])
 export const withOwnType = (ws: Ws): Ws => {
   knowOwnType()
   return { ...ws, cardTypes: [REVENUE], cards: [...ws.cards, OWN_CARD] }

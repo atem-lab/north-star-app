@@ -5,7 +5,7 @@
 // Every doc here is `{ ...data, id }`, as hooks.ts' useQuery gives it. What a step leaves out is not the app's (a card,
 // label or thread without its space, a canvas without a name, a place or spot whose two ends aren't both there).
 import { ALL_TYPES, CARD_COLLECTION, toCards, type AnyType, type Card, type CardDoc } from './cards'
-import { findType, setOwnTypes, setStoredTypes } from './cardTypes'
+import { withOwnTypes, type CardTypeDef } from './cardTypes'
 import { FEATURE_LIST, fromCardsDoc, fromItemDoc } from './cardMove'
 import { isOwnTypeId, ownTypeDef, type CardTypeDoc } from './ownTypes'
 import { canvasList, canvasOf, type Canvas, type Spot } from './canvases'
@@ -87,35 +87,54 @@ export function piecesFrom(docs: RawDoc[], spots: Spot[]): WithId<Piece>[] {
   })
 }
 
-// Every card collection's docs as cards, in the types' order (customers … features, packages; D-499). A `cards` doc
-// of one of the six (a moved workspace, card-types.md §9 step 2.3) is read as it was in its own collection, through
-// the move (cardMove.ts): one path, whichever way the workspace keeps them.
-export function cardsFrom(byType: Record<AnyType, RawDoc[]>, inCards: RawDoc[] = []): Card[] {
+// Every card collection's docs as cards, in the types' order (customers … features, packages; D-499), then the
+// workspace's own types' cards (`own`: its types, ownTypesFrom). A `cards` doc of one of the six (a moved workspace,
+// card-types.md §9 step 2.3) is read as it was in its own collection, through the move (cardMove.ts): one path,
+// whichever way the workspace keeps them. A card in both places (a move stopped half way) is read once: the copy in
+// `cards` wins. A card whose type isn't the pack's nor one of `own` is an `unknown type` card (cardTypes.ts), never
+// left out nor thrown on: it can be given another type or deleted.
+export function cardsFrom(byType: Record<AnyType, RawDoc[]>, inCards: RawDoc[] = [], own: readonly CardTypeDef[] = []): Card[] {
   const moved = new Map<AnyType, RawDoc[]>()
-  const own: RawDoc[] = []
+  const mine: RawDoc[] = []
+  const pack = new Set<string>(ALL_TYPES)
   for (const d of inCards) {
-    if (!findType(d.type as string)?.fixed) own.push(d)
+    if (!pack.has(d.type as string)) mine.push(d)
     else {
       const { type, doc } = fromCardsDoc(d)
       moved.set(type, [...(moved.get(type) ?? []), { ...doc, id: d.id }])
     }
   }
-  return [...ALL_TYPES.flatMap((t) => toCards(t, [...(byType[t] ?? []), ...(moved.get(t) ?? [])] as CardDoc[])), ...ownCardsFrom(own)]
+  const inOne = new Set(inCards.map((d) => d.id))
+  const kept = (ds: RawDoc[] | undefined) => (ds ?? []).filter((d) => !inOne.has(d.id))
+  return withOwnTypes(own, () => [...ALL_TYPES.flatMap((t) => toCards(t, [...kept(byType[t]), ...(moved.get(t) ?? [])] as CardDoc[])), ...ownCardsFrom(mine)])
 }
 
-// The workspace's own types (D-502): made into definitions and handed to the registry, so every part asks them as it
-// asks the pack's. Returned in the order they were made.
-export function ownTypesFrom(docs: RawDoc[]) {
+// The workspace's own types (D-502) as definitions, in the order they were made; one that can't be read (a crafted
+// doc) is left out, so its cards read as `unknown type`. Pure: the same docs give the same list (the registry is told
+// by the caller: data/workspaceData.ts for the workspace shown, `withTypesOf` for work on a copy).
+const defsMade = new WeakMap<readonly RawDoc[], CardTypeDef[]>()
+export function ownTypesFrom(docs: readonly RawDoc[]): CardTypeDef[] {
+  const was = defsMade.get(docs)
+  if (was) return was
   const defs = (docs as unknown as CardTypeDoc[])
-    .filter((d) => isOwnTypeId(d.id) && typeof d.name === 'string')
+    .filter((d) => d && isOwnTypeId(d.id) && typeof d.name === 'string')
     .sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0))
-    .map(ownTypeDef)
-  setOwnTypes(defs)
-  setStoredTypes(defs.map((d) => d.id))
+    .flatMap((d) => {
+      try {
+        return [ownTypeDef(d)]
+      } catch {
+        return []
+      }
+    })
+  defsMade.set(docs, defs)
   return defs
 }
 
-// Cards of the workspace's own types (the `cards` collection): one whose type isn't known yet is left out.
+// `fn` run with a workspace's own types as the registry's (cardTypes.ts' `withOwnTypes`): work on a copy of a
+// workspace (an op built on a projection, a check, the server agent) asks its types, never the ones shown.
+export const withTypesOf = <T>(ws: { cardTypes?: readonly CardTypeDoc[] }, fn: () => T): T => withOwnTypes(ownTypesFrom((ws.cardTypes ?? []) as unknown as RawDoc[]), fn)
+
+// Cards in `cards` of a type not in the pack: a workspace's own (`ct-…`), known or not; any other type isn't the app's.
 const ownCardsFrom = (docs: RawDoc[]): Card[] => {
   const byType = new Map<string, CardDoc[]>()
   for (const d of docs as unknown as CardDoc[]) if (isOwnTypeId(d.type)) byType.set(d.type!, [...(byType.get(d.type!) ?? []), d])
@@ -169,8 +188,8 @@ export function fromDocs(docs: Docs, documents: WorkspaceData['documents'] = [])
   const canvases = canvasesFrom(docs.canvases)
   const spots = spotsFrom(docs.pieceSpots, docs.pieces, canvases)
   const pieces = piecesFrom(docs.pieces, spots)
-  ownTypesFrom(docs.cardTypes ?? [])
-  const cards = cardsFrom(Object.fromEntries(ALL_TYPES.map((t) => [t, docs[CARD_COLLECTION[t] as WsCollection]])) as Record<AnyType, RawDoc[]>, docs.cards ?? [])
+  const own = ownTypesFrom(docs.cardTypes ?? [])
+  const cards = cardsFrom(Object.fromEntries(ALL_TYPES.map((t) => [t, docs[CARD_COLLECTION[t] as WsCollection]])) as Record<AnyType, RawDoc[]>, docs.cards ?? [], own)
   // Places are checked against the pieces as stored (the hook's `pieces.data`), not the ones with canvases.
   const places = placesFrom(docs.places, docs.pieces as unknown as WithId<Piece>[], cards)
   return {
