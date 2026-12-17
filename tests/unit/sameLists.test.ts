@@ -7,8 +7,9 @@ import { ALL_TYPES, FEATURE_EFFORTS, FEATURE_IMPACTS, FEATURE_STATUSES, PRIORITI
 import { AVAILABILITIES, CELL_KINDS, CONFIDENCES, DOC_COLS, DOC_KINDS, EVIDENCE_KINDS, TOTALS_AS, TOTALS_AT } from '../../src/model/shapes'
 import { TYPE_OF_COLLECTION, WS_COLLECTIONS } from '../../src/model/fromDocs'
 import { typeDef } from '../../src/model/cardTypes'
-import { OWN_TONES, TYPE_ICONS } from '../../src/model/ownTypes'
-import { cleanCanvas, cleanCard, cleanCell, cleanComparison, cleanCompetitorFeature, cleanEdge, cleanEvidence, cleanLabel, cleanPiece, cleanPlace, cleanSpot, cleanTask, type Ids, type Raw } from '../../src/model/clean'
+import { OWN_TONES, TYPE_ICONS, ownTypeDef, type CardTypeDoc } from '../../src/model/ownTypes'
+import { cleanCanvas, cleanCard, cleanCardType, cleanCell, cleanComparison, cleanCompetitorFeature, cleanEdge, cleanEvidence, cleanLabel, cleanOwnCard, cleanPiece, cleanPlace, cleanSpot, cleanTask, type Ids, type Raw } from '../../src/model/clean'
+import { toItemDoc } from '../../src/model/cardMove'
 import { KEPT } from '../../src/ops/validate'
 import { BUNDLE_COLLECTIONS } from '../../src/io/bundle'
 import { colors, fonts, palettes } from '../../src/styles/tokens'
@@ -26,6 +27,8 @@ const sorted = (a: readonly string[]) => [...a].sort()
 const optIn = (field: string) => [...rules.matchAll(new RegExp(`optIn\\(\\w+, '${field}', \\[([^\\]]*)\\]\\)`, 'g'))].map((m) => words(m[1]))
 // `expr in [...]`, every time.
 const isIn = (expr: string) => [...rules.matchAll(new RegExp(`${expr.replace(/\./g, '\\.')} in \\[([^\\]]*)\\]`, 'g'))].map((m) => words(m[1]))
+// `expr.matches('a|b|c')`, every time: a rule written for what it may cost reads a list of words as one regex.
+const matchesOneOf = (expr: string) => [...rules.matchAll(new RegExp(`${expr.replace(/\./g, '\\.')}\\.matches\\('([^']*)'\\)`, 'g'))].map((m) => m[1].split('|'))
 
 const VALUES: [string, readonly string[], string[][]][] = [
   ['VALIDATIONS', VALIDATIONS, optIn('validation')],
@@ -42,8 +45,8 @@ const VALUES: [string, readonly string[], string[][]][] = [
   ['DOC_KINDS', DOC_KINDS, [words(rules.match(/d\.kind in \[([^\]]*)\]\s*&& isText\(d\.title/)?.[1] ?? ''), words(rules.match(/t\.kinds\.toSet\(\)\.hasOnly\(\[([^\]]*)\]/)?.[1] ?? '')]],
   ['DOC_COLS', DOC_COLS, isIn('t.sort.col')],
   ['ALL_TYPES', ALL_TYPES, isIn('d.type')],
-  ['OWN_TONES', OWN_TONES, isIn('d.tone')],
-  ['TYPE_ICONS', TYPE_ICONS, isIn('d.icon')],
+  ['OWN_TONES', OWN_TONES, matchesOneOf('d.tone')],
+  ['TYPE_ICONS', TYPE_ICONS, matchesOneOf('d.icon')],
 ]
 
 describe('value lists match firestore.rules', () => {
@@ -63,7 +66,10 @@ describe('collections', () => {
     const at = rules.indexOf("collection == 'labels'")
     const block = rules.slice(at, rules.indexOf('}', at))
     const named = [...block.matchAll(/collection == '(\w+)'/g)].map((m) => m[1]).concat(words(block.match(/collection in \[([^\]]*)\]/)?.[1] ?? ''))
-    expect(sorted(named)).toEqual(sorted(content))
+    // A collection the content match leaves out of its writes (`collection != 'x'`) is written by a match of its own.
+    const own = [...new Set([...rules.matchAll(/allow (?:create|update): if collection != '(\w+)'/g)].map((m) => m[1]))]
+    for (const c of own) expect(rules, c).toMatch(new RegExp(`match /${c}/\\{\\w+\\} \\{\\s*allow create`))
+    expect(sorted([...named, ...own])).toEqual(sorted(content))
   })
 })
 
@@ -187,5 +193,53 @@ describe('link kinds and piece colours', () => {
   })
   it("a piece kind's colour is a token", () => {
     for (const [kind, tone] of Object.entries(PIECE_TONE)) expect(css, kind).toContain(`${tone.slice(4, -1)}:`)
+  })
+})
+
+// ---- A workspace's own types, their cards and the list rows kept apart (D-499 phase 2, D-502; the card types' fix
+// plan, P2): what the cleaners give is what the rules take, both ways.
+describe("own types, cards and items: the cleaners' fields are the rules' fields", () => {
+  const typeMatch = rules.slice(rules.indexOf('match /cardTypes/{tid} {'))
+  const typeKeys = words(typeMatch.match(/request\.resource\.data\.keys\(\)\.hasOnly\(\[([^\]]*)\]\)/)?.[1] ?? '')
+  const fieldKeys = words(rules.slice(rules.indexOf('function validTypeField(')).match(/f\.keys\(\)\.hasOnly\(\[([^\]]*)\]\)/)?.[1] ?? '')
+  const itemValueKeys = words(rules.slice(rules.indexOf('function validItem(')).match(/d\.values\.keys\(\)\.hasOnly\(\[([^\]]*)\]\)/)?.[1] ?? '')
+  const ownTypesSrc = read('src/model/ownTypes.ts')
+  const opsSrc = read('src/ops/cardTypes.ts')
+  const rawType = { id: 'ct-partner', name: 'Partner', plural: 'Partners', tone: 'gold', icon: 'truck', meaning: 'Helps deliver it.', createdAt: 1, createdBy: 'u', updatedAt: 2, fields: [{ key: 'amount', label: 'Amount', kind: 'number', show: 'face' }, { key: 'size', label: 'Size', kind: 'choice', options: ['S', 'M'], show: 'panel' }] }
+
+  it('the rules list the keys', () => {
+    expect(typeKeys.length).toBeGreaterThan(5)
+    expect(fieldKeys.length).toBeGreaterThan(2)
+    expect(itemValueKeys.length).toBeGreaterThan(2)
+  })
+  it('cardTypes: nothing the rules refuse, every field the rules take handled', () => {
+    const out = cleanCardType(rawType, 0)!
+    expect(Object.keys(out).filter((k) => !typeKeys.includes(k))).toEqual([])
+    // What the cleaner doesn't give (who made it, when it changed) the ops write themselves.
+    const handled = (k: string) => k in out || new RegExp(`\\b${k}\\b`).test(opsSrc)
+    expect(typeKeys.filter((k) => !handled(k))).toEqual([])
+  })
+  it("a type's field: the rules' entry is the model's StoredField", () => {
+    const stored = ownTypesSrc.match(/export type StoredField = \{([^}]*)\}/)?.[1] ?? ''
+    const modelKeys = [...stored.matchAll(/(\w+)\??:/g)].map((m) => m[1])
+    expect(sorted(fieldKeys)).toEqual(sorted(modelKeys))
+    const out = cleanCardType(rawType, 0)!
+    for (const f of out.fields as Record<string, unknown>[]) expect(Object.keys(f).filter((k) => !fieldKeys.includes(k))).toEqual([])
+  })
+  it("cards: an own type's card and one of the six, nothing the rules refuse", () => {
+    const ok = new Set(allowed('cards'))
+    // An own type's card is cleaned against its type (P4): here one with a number field `amount`.
+    const partner = ownTypeDef({ id: 'ct-partner', name: 'Partner', tone: 'gold', fields: [{ key: 'amount', label: 'Amount', kind: 'number' }] } as CardTypeDoc)
+    const own = cleanOwnCard({ id: 'o1', type: 'ct-partner', title: 'PrintCo', body: 'n', x: 0, y: 0, tags: ['a'], folded: true, values: { amount: 3 }, createdAt: 1, updatedAt: 1 }, 0, partner)!
+    const pack = cleanOwnCard({ id: 'f1', type: 'feature', title: 'Pickup', x: 0, y: 0, values: { priority: 'P1', status: 'idea', impact: 'high', effort: 'S' }, criteria: [{ id: 'c1', text: 'fast' }], createdAt: 1 }, 0)!
+    expect(Object.keys(own).filter((k) => !ok.has(k))).toEqual([])
+    expect(Object.keys(pack).filter((k) => !ok.has(k))).toEqual([])
+    // An own type's card carries no status (its abilities are the plainest): the cleaner never gives one.
+    expect('validation' in cleanOwnCard({ id: 'o2', type: 'ct-partner', title: 'x', x: 0, y: 0, validation: 'testing' }, 0, partner)!).toBe(false)
+  })
+  it("items: a competitor's feature row, nothing the rules refuse, every value the rules take given", () => {
+    const row = toItemDoc({ competitorId: 'r1', ...cleanCompetitorFeature({ name: 'Order ahead', description: 'd', category: 'ordering', availability: 'free', url: 'https://x.io', createdAt: 1, updatedAt: 2 }, 0) })
+    expect(Object.keys(row).filter((k) => !allowed('items').includes(k))).toEqual([])
+    expect(sorted(Object.keys(row.values as object))).toEqual(sorted(itemValueKeys))
   })
 })

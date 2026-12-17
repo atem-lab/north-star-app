@@ -387,17 +387,61 @@ service cloud.firestore {
 
     // A workspace's own card type (D-502, src/model/ownTypes.ts, docs/specs/card-types.md §5.1): its name, colour (one of
     // the six own tones, D-499), meaning and fields; the id is the type's (`ct-…`).
+    // Written for what a rule may cost (Firestore evaluates at most 1000 expressions a request, and a type with 24
+    // fields comes close): one regex where a list of words would be one expression each, no helper calls. Its name
+    // and plural never blank (only spaces neither); its id the path's.
     function validCardType(id, d) {
-      return ownType(id)
-        && isText(d.name, 30) && d.name.size() > 0
-        && optText(d, 'plural', 30)
-        && d.tone in ['gold', 'lime', 'fuchsia', 'sand', 'slate', 'chalk']
-        && (!('icon' in d) || d.icon in ['star', 'coin', 'scale', 'flag', 'warn', 'box', 'truck', 'people', 'building', 'chart', 'target', 'beaker', 'calendar', 'bolt', 'leaf', 'key', 'shield', 'pin', 'chat', 'puzzle', 'bulb', 'stack'])
-        && optText(d, 'meaning', 300)
-        && (!('fields' in d) || (d.fields is list && d.fields.size() <= 24))
+      return id.matches('ct-[a-z0-9-]{1,40}')
+        && d.name is string && d.name.size() <= 30 && d.name.trim().size() > 0
+        && (!('plural' in d) || (d.plural is string && d.plural.size() <= 30 && d.plural.trim().size() > 0))
+        && d.tone is string && d.tone.matches('gold|lime|fuchsia|sand|slate|chalk')
+        && (!('icon' in d) || (d.icon is string && d.icon.matches('star|coin|scale|flag|warn|box|truck|people|building|chart|target|beaker|calendar|bolt|leaf|key|shield|pin|chat|puzzle|bulb|stack')))
+        && d.get('meaning', '') is string && d.get('meaning', '').size() <= 300
+        && (!('fields' in d) || validTypeFields(d.fields))
         && d.createdAt is number
-        && optText(d, 'createdBy', 128)
-        && (!('updatedAt' in d) || d.updatedAt is number);
+        && d.get('createdBy', '') is string && d.get('createdBy', '').size() <= 128
+        && d.get('updatedAt', 0) is number;
+    }
+
+    // A type's fields (src/model/ownTypes.ts' StoredField), each entry checked: rules can't loop, so the 24 places the
+    // list may hold are written out, six to a function.
+    function validTypeFields(fs) {
+      return fs is list && fs.size() <= 24
+        && fieldsFrom0(fs) && (fs.size() <= 6 || fieldsFrom6(fs))
+        && (fs.size() <= 12 || fieldsFrom12(fs)) && (fs.size() <= 18 || fieldsFrom18(fs));
+    }
+
+    function fieldsFrom0(fs) {
+      return fs.size() >= 6
+        ? validTypeField(fs[0]) && validTypeField(fs[1]) && validTypeField(fs[2]) && validTypeField(fs[3]) && validTypeField(fs[4]) && validTypeField(fs[5])
+        : fs.size() == 0 || validTypeField(fs[0]) && (fs.size() == 1 || validTypeField(fs[1]) && (fs.size() == 2 || validTypeField(fs[2]) && (fs.size() == 3 || validTypeField(fs[3]) && (fs.size() == 4 || validTypeField(fs[4]) && (fs.size() == 5 || validTypeField(fs[5]))))));
+    }
+
+    function fieldsFrom6(fs) {
+      return fs.size() >= 12
+        ? validTypeField(fs[6]) && validTypeField(fs[7]) && validTypeField(fs[8]) && validTypeField(fs[9]) && validTypeField(fs[10]) && validTypeField(fs[11])
+        : fs.size() == 6 || validTypeField(fs[6]) && (fs.size() == 7 || validTypeField(fs[7]) && (fs.size() == 8 || validTypeField(fs[8]) && (fs.size() == 9 || validTypeField(fs[9]) && (fs.size() == 10 || validTypeField(fs[10]) && (fs.size() == 11 || validTypeField(fs[11]))))));
+    }
+
+    function fieldsFrom12(fs) {
+      return fs.size() >= 18
+        ? validTypeField(fs[12]) && validTypeField(fs[13]) && validTypeField(fs[14]) && validTypeField(fs[15]) && validTypeField(fs[16]) && validTypeField(fs[17])
+        : fs.size() == 12 || validTypeField(fs[12]) && (fs.size() == 13 || validTypeField(fs[13]) && (fs.size() == 14 || validTypeField(fs[14]) && (fs.size() == 15 || validTypeField(fs[15]) && (fs.size() == 16 || validTypeField(fs[16]) && (fs.size() == 17 || validTypeField(fs[17]))))));
+    }
+
+    function fieldsFrom18(fs) {
+      return fs.size() >= 24
+        ? validTypeField(fs[18]) && validTypeField(fs[19]) && validTypeField(fs[20]) && validTypeField(fs[21]) && validTypeField(fs[22]) && validTypeField(fs[23])
+        : fs.size() == 18 || validTypeField(fs[18]) && (fs.size() == 19 || validTypeField(fs[19]) && (fs.size() == 20 || validTypeField(fs[20]) && (fs.size() == 21 || validTypeField(fs[21]) && (fs.size() == 22 || validTypeField(fs[22]) && (fs.size() == 23 || validTypeField(fs[23]))))));
+    }
+
+    // A field is a map of its key, label, kind, a choice's values and where it shows, its label 1–30 characters, a
+    // choice's values a list. Only three checks an entry fit in what a rule may cost with 24 of them (measured on the
+    // emulator, tests/rules.test.mjs: 24 full fields, the most a type holds, pass with nothing to spare): the kind and
+    // where it shows are read as text by the app when unknown (ownTypes.ts), a key, a value and how many values are
+    // the app's (model/clean.ts, ops/cardTypes.ts).
+    function validTypeField(f) {
+      return f.keys().hasOnly(['key', 'label', 'kind', 'options', 'show']) && f.label.matches('(?s).{1,30}') && f.get('options', []) is list;
     }
 
     // The Founder pack's six (D-499, src/model/packs/founder.ts), kept in `cards` once their workspace is moved
@@ -453,7 +497,23 @@ service cloud.firestore {
             && packValues(d.type, d.get('values', {}))
             && (d.type == 'package' ? d.memberIds is list && d.memberIds.size() <= 60 : !('memberIds' in d))
             && (d.type == 'feature' ? !('criteria' in d) || (d.criteria is list && d.criteria.size() <= 8) : !('criteria' in d))))
-        && (ownType(d.type) ? !('memberIds' in d) && !('criteria' in d) : true);
+        // An own type has no status (its abilities are the plainest, ownTypes.ts), no members, no must-haves.
+        && (ownType(d.type) ? !('memberIds' in d) && !('criteria' in d) && !('validation' in d) : true);
+    }
+
+    // An own type's card is made, or turned into one, only where its type is (the card types' fix plan, decision 3):
+    // one existsAfter() on those writes only, so a type made in the same batch counts and one deleted in it doesn't.
+    // A batch reads at most 20 documents (the workspace's doc is one): a batch of cards of more than 19 own types is
+    // refused, so its writers cut by type. A type may still go while cards use it: the rules can't count them, and the
+    // app draws such a card as one of an unknown type (decision 1).
+    function typeThere(wid, collection, d) {
+      return collection != 'cards' || !ownType(d.type)
+        || existsAfter(/databases/$(database)/documents/workspaces/$(wid)/cardTypes/$(d.type));
+    }
+
+    // A card that keeps its type isn't checked again; one turned into an own type's is.
+    function keepsType(wid, collection, was, d) {
+      return collection != 'cards' || d.get('type', null) == was.get('type', null) || typeThere(wid, collection, d);
     }
 
     // A list's row kept apart from its card, once its workspace is moved (card-types.md §9, step 2.5): today only a
@@ -464,7 +524,7 @@ service cloud.firestore {
         && d.list == 'features'
         && d.values is map
         && d.values.keys().hasOnly(['name', 'description', 'category', 'availability', 'url'])
-        && isText(d.values.name, 200)
+        && isText(d.values.name, 200) && d.values.name.trim().size() > 0
         && optText(d.values, 'description', 20000)
         && optText(d.values, 'category', 100)
         && optIn(d.values, 'availability', ['free', 'paid', 'enterprise', 'beta'])
@@ -493,7 +553,6 @@ service cloud.firestore {
           && onlyKeys(d, ['competitorId', 'name', 'description', 'category', 'availability', 'url', 'createdAt', 'updatedAt']))
         || (collection == 'items' && validItem(wid, d) && onlyKeys(d, ['cardId', 'list', 'values', 'createdAt', 'updatedAt']))
         || (collection == 'comparisons' && validComparison(id, d) && onlyKeys(d, ['featureId', 'competitorId', 'competitorFeatureId', 'criteria', 'updatedAt']))
-        || (collection == 'cardTypes' && validCardType(id, d) && onlyKeys(d, ['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'createdAt', 'createdBy', 'updatedAt']))
         || (collection == 'cards' && validCardsDoc(wid, d) && onlyKeys(d, cardKeys().concat(['type', 'values', 'memberIds', 'criteria'])))
         || (collection == 'edges' && validEdge(d) && onlyKeys(d, ['fromId', 'fromType', 'toId', 'toType', 'kind', 'label']))
         || (collection == 'evidence' && validEvidence(d)
@@ -537,8 +596,9 @@ service cloud.firestore {
         && request.resource.data.inviteCode is string
         && !('invitedEmails' in request.resource.data)
         && optText(request.resource.data, 'description', 1000)
-        // Born keeping its cards in `cards` (D-499 phase 2), or as before; never changed after but by the move (admin).
-        && request.resource.data.get('cardsIn', 'cards') == 'cards';
+        // Born keeping its cards in `cards` (D-499 phase 2), always; never changed after (the move script, admin, set it
+        // on the workspaces made before).
+        && request.resource.data.get('cardsIn', null) == 'cards';
 
       allow update: if (editing() || joiningByInvite() || leaving() || ownerManaging())
         && request.resource.data.get('cardsIn', null) == resource.data.get('cardsIn', null);
@@ -981,6 +1041,20 @@ service cloud.firestore {
         allow delete: if signedIn() && (request.auth.uid == uid || isOwner(wid));
       }
 
+      // A workspace's own card type, written (read and deleted as content, below): its shape (validCardType) costs most of
+      // what a rule may evaluate, so it has its own match, apart from the content chain. Made once: when and by whom stay
+      // (a second create over it, a `set` from someone who didn't see it, is refused); the update asks that first, before
+      // the shape is read.
+      match /cardTypes/{tid} {
+        allow create: if canEdit(wid) && validCardType(tid, request.resource.data)
+          && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'createdAt', 'createdBy', 'updatedAt']);
+        allow update: if request.resource.data.createdAt == resource.data.createdAt
+            && request.resource.data.get('createdBy', null) == resource.data.get('createdBy', null)
+          ? canEdit(wid) && validCardType(tid, request.resource.data)
+            && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'createdAt', 'createdBy', 'updatedAt'])
+          : false;
+      }
+
       // Workspace content: members read it, owners and editors change it (D-098); known collections only, with a sane shape.
       // Shapes mirror src/data/model.ts; change both together.
       match /{collection}/{docId} {
@@ -989,7 +1063,10 @@ service cloud.firestore {
         }
         allow read: if isMember(wid) && known();
         allow delete: if canEdit(wid) && known();
-        allow create, update: if canEdit(wid) && valid(wid, collection, docId, request.resource.data);
+        allow create: if collection != 'cardTypes' && canEdit(wid) && valid(wid, collection, docId, request.resource.data)
+          && typeThere(wid, collection, request.resource.data);
+        allow update: if collection != 'cardTypes' && canEdit(wid) && keepsType(wid, collection, resource.data, request.resource.data)
+          && valid(wid, collection, docId, request.resource.data);
       }
     }
 

@@ -105,12 +105,22 @@ const anon = await client('anon')
 const wsRef = doc(collection(alice.fs, 'workspaces'))
 const wid = wsRef.id
 let CODE = 'TESTCODE'
-await allow('owner creates workspace + invite code', async () => {
+const acme = { name: 'Acme', ownerId: alice.uid, memberIds: [alice.uid], roles: { [alice.uid]: 'owner' }, inviteCode: CODE, createdAt: Date.now() }
+await deny('R7: a workspace born without cardsIn (every one is born moved, D-499 phase 2)', async () => {
   const b = writeBatch(alice.fs)
-  b.set(wsRef, { name: 'Acme', ownerId: alice.uid, memberIds: [alice.uid], roles: { [alice.uid]: 'owner' }, inviteCode: CODE, createdAt: Date.now() })
+  b.set(wsRef, acme)
   b.set(doc(alice.fs, 'inviteCodes', CODE), { workspaceId: wid, createdBy: alice.uid })
   await b.commit()
 })
+await allow('owner creates workspace + invite code', async () => {
+  const b = writeBatch(alice.fs)
+  b.set(wsRef, { ...acme, cardsIn: 'cards' })
+  b.set(doc(alice.fs, 'inviteCodes', CODE), { workspaceId: wid, createdBy: alice.uid })
+  await b.commit()
+})
+// The six's old collections still have their rules until they are deleted (card-types.md §9, 2.7's last step); no
+// client can make a workspace that uses them, so the suite turns this one back as an admin would, to test them.
+await seed(`workspaces/${wid}`, acme)
 await deny('create workspace owned by someone else', () =>
   addDoc(collection(bob.fs, 'workspaces'), { name: 'x', ownerId: alice.uid, memberIds: [alice.uid], roles: { [alice.uid]: 'owner' }, inviteCode: 'X', createdAt: 1 }),
 )
@@ -1223,12 +1233,15 @@ await allow('owner deletes children, invite code, then workspace', async () => {
 {
   const qRef = doc(collection(alice.fs, 'workspaces'))
   const q = qRef.id
+  const fieldsWs = { name: 'Fields', ownerId: alice.uid, memberIds: [alice.uid], roles: { [alice.uid]: 'owner' }, inviteCode: 'FIELDSQ1', createdAt: Date.now() }
   await allow('Q-029: a workspace for the field checks', async () => {
     const b = writeBatch(alice.fs)
-    b.set(qRef, { name: 'Fields', ownerId: alice.uid, memberIds: [alice.uid], roles: { [alice.uid]: 'owner' }, inviteCode: 'FIELDSQ1', createdAt: Date.now() })
+    b.set(qRef, { ...fieldsWs, cardsIn: 'cards' })
     b.set(doc(alice.fs, 'inviteCodes', 'FIELDSQ1'), { workspaceId: q, createdBy: alice.uid })
     await b.commit()
   })
+  // Unmoved by an admin, as above: the old collections' shapes are checked here too.
+  await seed(`workspaces/${q}`, fieldsWs)
   const at = (coll, id) => doc(alice.fs, 'workspaces', q, coll, id)
   const kinds = [
     ['labels', 'l1', { pieceId: 'canvas', text: 'Hello', x: 0, y: 0, createdAt: 1, updatedAt: 1 }],
@@ -1275,6 +1288,8 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   const mv = 'moved-ws'
   await seed(`workspaces/${mv}`, { name: 'Moved', ownerId: alice.uid, memberIds: [alice.uid], roles: { [alice.uid]: 'owner' }, cardsIn: 'cards', createdAt: 1 })
   const inMoved = (coll, id) => doc(alice.fs, 'workspaces', mv, coll, id)
+  // An own type's card is made only where its type is (decision 3 of the card types' fix plan).
+  await seed(`workspaces/${mv}/cardTypes/ct-partner`, { name: 'Partner', tone: 'gold', createdAt: 1 })
   const card = (type, more = {}) => ({ type, title: 'x', pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1, ...more })
   await allow('2.2: a customer in cards, moved', () => setDoc(inMoved('cards', 'c1'), card('customer', { validation: 'testing', tags: ['b2c'], body: 'n' })))
   await allow('2.2: a feature in cards with its plan and must-haves', () => setDoc(inMoved('cards', 'f1'), card('feature', { values: { priority: 'P1', status: 'idea', impact: 'high', effort: 'S' }, criteria: [] })))
@@ -1305,6 +1320,126 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   await deny('2.5: an item offered some other way', () => setDoc(inMoved('items', 'i6'), item({}, { availability: 'free-ish' })))
   await deny('2.5: an item with a field of its own', () => setDoc(inMoved('items', 'i7'), item({}, { price: 9 })))
   await deny('2.5: an item with an unknown field', () => setDoc(inMoved('items', 'i8'), item({ junk: 1 })))
+  await deny('R8: an item with an empty name', () => setDoc(inMoved('items', 'i9'), item({}, { name: '' })))
+  await deny('R8: an item whose name is only spaces', () => setDoc(inMoved('items', 'i10'), item({}, { name: '   ' })))
+  await deny('R8: an item renamed to nothing', () => updateDoc(inMoved('items', 'i1'), { 'values.name': '' }))
+
+  // ---- The card types' fix plan, P2: an own type's card only where its type is; a type's fields entry by entry; a
+  // type made once, its making fixed; no status on an own type's card; a name that is not blank.
+  const type = (more = {}) => ({ name: 'Partner', tone: 'gold', createdAt: 1, createdBy: alice.uid, ...more })
+  const field = (more = {}) => ({ key: 'amount', label: 'Amount', kind: 'text', ...more })
+  // Decision 3: the type must exist when a card is made or its type changes.
+  await deny('R1: an own type\'s card whose type does not exist', () => setDoc(inMoved('cards', 'g1'), card('ct-ghost')))
+  await allow('R1: a type and its first card in one batch', async () => {
+    const b = writeBatch(alice.fs)
+    b.set(inMoved('cardTypes', 'ct-vendor'), type({ name: 'Vendor' }))
+    b.set(inMoved('cards', 'v1'), card('ct-vendor', { values: { amount: '3' } }))
+    await b.commit()
+  })
+  await deny('R1: a card retyped to a type that does not exist', () => updateDoc(inMoved('cards', 'v1'), { type: 'ct-ghost' }))
+  await allow('R1: a card retyped to an own type that exists', () => updateDoc(inMoved('cards', 'v1'), { type: 'ct-partner' }))
+  await allow('R1: a card retyped to one of the six', () => updateDoc(inMoved('cards', 'v1'), { type: 'customer', values: deleteField() }))
+  await allow('R1: a card retyped back to an own type', () => updateDoc(inMoved('cards', 'v1'), { type: 'ct-vendor' }))
+  await deny('R1: a type deleted and a card of it made in one batch', async () => {
+    const b = writeBatch(alice.fs)
+    b.delete(inMoved('cardTypes', 'ct-vendor'))
+    b.set(inMoved('cards', 'v2'), card('ct-vendor'))
+    await b.commit()
+  })
+  // Decision 1: a type may still go while cards use it (the rules can't count them); such a card stays editable,
+  // moved, retyped or deleted.
+  await allow('R1: a type deleted while a card uses it', () => deleteDoc(inMoved('cardTypes', 'ct-vendor')))
+  await allow('R1: a card of a deleted type still moves', () => updateDoc(inMoved('cards', 'v1'), { x: 25, updatedAt: 3 }))
+  await allow('R1: a card of a deleted type retyped to one that exists', () => updateDoc(inMoved('cards', 'v1'), { type: 'ct-partner' }))
+  await allow('R1: a card deleted', () => deleteDoc(inMoved('cards', 'v1')))
+  // Rule cost: an exists() per distinct type, the workspace's own doc read once. A batch may read 20 documents, so a
+  // batch of cards of up to 19 own types goes; the import and the agent's applies cut theirs to that (P4, P6).
+  const many = (n) => Array.from({ length: n }, (_, i) => `ct-many-${i}`)
+  for (const id of many(20)) await seed(`workspaces/${mv}/cardTypes/${id}`, { name: id, tone: 'lime', createdAt: 1 })
+  await allow('R1: one batch of cards of 19 own types', async () => {
+    const b = writeBatch(alice.fs)
+    for (const id of many(19)) b.set(inMoved('cards', `m-${id}`), card(id))
+    await b.commit()
+  })
+  await deny('R1: one batch of cards of 20 own types (past the 20 reads a request may make)', async () => {
+    const b = writeBatch(alice.fs)
+    for (const id of many(20)) b.set(inMoved('cards', `n-${id}`), card(id))
+    await b.commit()
+  })
+  await allow('R1: a big batch of cards of a few own types', async () => {
+    const b = writeBatch(alice.fs)
+    for (let i = 0; i < 400; i++) b.set(inMoved('cards', `big-${i}`), card(many(3)[i % 3]))
+    await b.commit()
+  })
+  // Decision 4: a type's fields, entry by entry. What a rule may cost (1000 expressions) leaves three checks an entry
+  // with 24 of them: a map of known keys, a label of 1–30, a choice's values a list. The worst case passes, made and
+  // changed: it is the guard that a rule added to validCardType still fits.
+  const full = (i) => field({ key: `field-key-${i}`, label: `Label ${i}`.padEnd(30, 'x'), kind: 'choice', options: Array.from({ length: 40 }, (_, j) => `value ${j}`), show: i < 2 ? 'face' : 'panel' })
+  const widest = type({ name: 'W'.repeat(30), plural: 'P'.repeat(30), icon: 'stack', meaning: 'm'.repeat(300), updatedAt: 1, fields: Array.from({ length: 24 }, (_, i) => full(i)) })
+  await allow('R2: 24 full fields, the most a type holds (what a rule may cost)', () => setDoc(inMoved('cardTypes', 'ct-wide'), widest))
+  await allow('R2: 24 full fields, changed', () => updateDoc(inMoved('cardTypes', 'ct-wide'), { name: 'Wide', fields: widest.fields, updatedAt: 2 }))
+  await allow('R2: 23 full fields', () => setDoc(inMoved('cardTypes', 'ct-wide-23'), { ...widest, fields: widest.fields.slice(0, 23) }))
+  await allow('R2: fields of every kind, placed', () => setDoc(inMoved('cardTypes', 'ct-kinds'), type({ fields: [field({ key: 'a', kind: 'text', show: 'face' }), field({ key: 'b', kind: 'long' }), field({ key: 'c', kind: 'number' }), field({ key: 'd', kind: 'choice', options: ['x', 'y'] })] })))
+  await deny('R2: 25 fields', () => setDoc(inMoved('cardTypes', 'ct-r2a'), type({ fields: Array.from({ length: 25 }, (_, i) => field({ key: `f${i}` })) })))
+  await deny('R2: a field that is not a map', () => setDoc(inMoved('cardTypes', 'ct-r2b'), type({ fields: ['amount'] })))
+  await deny('R2: a field with a key of its own', () => setDoc(inMoved('cardTypes', 'ct-r2c'), type({ fields: [field({ nested: { deep: 1 } })] })))
+  await deny("R2: a field's label past 30", () => setDoc(inMoved('cardTypes', 'ct-r2f'), type({ fields: [field({ label: 'x'.repeat(31) })] })))
+  await deny("R2: a field's label 300,000 characters", () => setDoc(inMoved('cardTypes', 'ct-r2f2'), type({ fields: [field({ label: 'x'.repeat(300000) })] })))
+  await deny("R2: a field's label empty", () => setDoc(inMoved('cardTypes', 'ct-r2g'), type({ fields: [field({ label: '' })] })))
+  await deny("R2: a field's label not text", () => setDoc(inMoved('cardTypes', 'ct-r2h'), type({ fields: [field({ label: ['Amount'] })] })))
+  await deny('R2: a field with no label', () => setDoc(inMoved('cardTypes', 'ct-r2i'), type({ fields: [{ key: 'amount', kind: 'text' }] })))
+  await deny("R2: a choice's values as text, not a list", () => setDoc(inMoved('cardTypes', 'ct-r2j'), type({ fields: [field({ kind: 'choice', options: 'a,b' })] })))
+  await deny("R2: a choice's values as a map", () => setDoc(inMoved('cardTypes', 'ct-r2k'), type({ fields: [field({ kind: 'choice', options: { a: 1 } })] })))
+  await deny('R2: the 24th field bad, the rest good', () => setDoc(inMoved('cardTypes', 'ct-r2m'), type({ fields: [...Array.from({ length: 23 }, (_, i) => field({ key: `f${i}` })), field({ key: 'last', options: 'x' })] })))
+  await deny('R2: the 19th of 20 bad', () => setDoc(inMoved('cardTypes', 'ct-r2n'), type({ fields: Array.from({ length: 20 }, (_, i) => field({ key: `f${i}`, ...(i === 18 ? { junk: 1 } : {}) })) })))
+  await deny('R2: a bad field slipped in by an update', () => updateDoc(inMoved('cardTypes', 'ct-wide'), { fields: [field({ options: 'x' })], updatedAt: 2 }))
+  // A field's kind, where it shows, its key and how many values a choice has are the app's: past the three checks an
+  // entry, they would not fit (ownTypes.ts reads an unknown kind as text; clean.ts and ops/cardTypes.ts cut the rest).
+  // R3: made once; when and by whom stay.
+  await deny("R3: a type's making time changed", () => updateDoc(inMoved('cardTypes', 'ct-wide'), { createdAt: 99, updatedAt: 2 }))
+  await deny("R3: a type's maker changed", () => updateDoc(inMoved('cardTypes', 'ct-wide'), { createdBy: 'someone', updatedAt: 2 }))
+  await deny("R3: a type's maker taken away", () => updateDoc(inMoved('cardTypes', 'ct-wide'), { createdBy: deleteField(), updatedAt: 2 }))
+  await deny('R3: a type made again over one that is there (a second, concurrent create)', () => setDoc(inMoved('cardTypes', 'ct-wide'), type({ createdAt: 2, fields: [field()] })))
+  await deny('R3: a type made again over one, by someone else at the same moment', () => setDoc(inMoved('cardTypes', 'ct-wide'), type({ createdBy: bob.uid, fields: [field()] })))
+  await allow('R3: a type written back whole as it was (undo)', () => setDoc(inMoved('cardTypes', 'ct-wide'), widest))
+  // R5, R6.
+  await deny("R5: an own type's card with a status", () => setDoc(inMoved('cards', 'st1'), card('ct-partner', { validation: 'testing' })))
+  await deny("R5: an own type's card given a status later", () => updateDoc(inMoved('cards', 'big-0'), { validation: 'testing' }))
+  await deny('R6: a type whose name is only spaces', () => setDoc(inMoved('cardTypes', 'ct-blank'), type({ name: '   ' })))
+  await deny('R6: a type renamed to spaces', () => updateDoc(inMoved('cardTypes', 'ct-wide'), { name: ' ', updatedAt: 3 }))
+  await deny("R6: a type's plural only spaces", () => setDoc(inMoved('cardTypes', 'ct-blank2'), type({ name: 'Blank', plural: '  ' })))
+  await deny("a type's plural past 30", () => setDoc(inMoved('cardTypes', 'ct-blank3'), type({ name: 'Blank', plural: 'x'.repeat(31) })))
+  await deny("an own type's card with 25 values", () => setDoc(inMoved('cards', 'vv1'), card('ct-partner', { values: Object.fromEntries(Array.from({ length: 25 }, (_, i) => [`k${i}`, 'v'])) })))
+
+  // Roles on the three new collections: an editor writes, a viewer reads, nobody else does either.
+  const rw = 'roles-moved'
+  await seed(`workspaces/${rw}`, { name: 'Roles', ownerId: alice.uid, memberIds: [alice.uid, bob.uid, dave.uid], roles: ROLES, cardsIn: 'cards', createdAt: 1 })
+  await seed(`workspaces/${rw}/cardTypes/ct-partner`, { name: 'Partner', tone: 'gold', createdAt: 1 })
+  await seed(`workspaces/${rw}/cards/o1`, card('ct-partner'))
+  await seed(`workspaces/${rw}/items/i1`, item())
+  const inRoles = (who, coll, id) => doc(who.fs, 'workspaces', rw, coll, id)
+  const SAMPLES = [
+    ['cardTypes', 'ct-partner', 'ct-made', type({ name: 'Made' }), { name: 'Renamed', updatedAt: 2 }],
+    ['cards', 'o1', 'o2', card('ct-partner'), { title: 'y', updatedAt: 2 }],
+    ['items', 'i1', 'i2', item(), { 'values.name': 'Renamed' }],
+  ]
+  for (const [coll, id, fresh, data, patch] of SAMPLES) {
+    await allow(`roles: a viewer reads ${coll}`, () => getDoc(inRoles(dave, coll, id)))
+    await allow(`roles: a viewer lists ${coll}`, () => getDocs(collection(dave.fs, 'workspaces', rw, coll)))
+    await deny(`roles: a viewer makes one in ${coll}`, () => setDoc(inRoles(dave, coll, fresh), data))
+    await deny(`roles: a viewer changes one in ${coll}`, () => updateDoc(inRoles(dave, coll, id), patch))
+    await deny(`roles: a viewer deletes one in ${coll}`, () => deleteDoc(inRoles(dave, coll, id)))
+    await deny(`roles: a non-member reads ${coll}`, () => getDoc(inRoles(erin, coll, id)))
+    await deny(`roles: a non-member lists ${coll}`, () => getDocs(collection(erin.fs, 'workspaces', rw, coll)))
+    await deny(`roles: a non-member makes one in ${coll}`, () => setDoc(inRoles(erin, coll, fresh), data))
+    await deny(`roles: a non-member changes one in ${coll}`, () => updateDoc(inRoles(erin, coll, id), patch))
+    await deny(`roles: a non-member deletes one in ${coll}`, () => deleteDoc(inRoles(erin, coll, id)))
+    await deny(`roles: signed out, reading ${coll}`, () => getDoc(inRoles(anon, coll, id)))
+    await deny(`roles: signed out, making one in ${coll}`, () => setDoc(inRoles(anon, coll, fresh), data))
+    await allow(`roles: an editor makes one in ${coll}`, () => setDoc(inRoles(bob, coll, fresh), data))
+    await allow(`roles: an editor changes one in ${coll}`, () => updateDoc(inRoles(bob, coll, id), patch))
+    await allow(`roles: an editor deletes one in ${coll}`, () => deleteDoc(inRoles(bob, coll, fresh)))
+  }
 }
 // ---- The agent on the server (D-434): its runs, chats on the server and kept keys are the functions' to write; each
 // person reads only their own. RTDB: a run's live node is the server's, its controls its person's.

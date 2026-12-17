@@ -30,9 +30,10 @@ const list = (path: string) => new RegExp(`${path.replace('.', '\\.')}\\.size\\(
 
 const CASES: [keyof typeof L, () => number][] = [
   ['TITLE_MAX', () => num(body('validCard'), text('title'))],
-  ['OWN_TYPE_NAME_MAX', () => num(body('validCardType'), text('name'))],
-  ['OWN_TYPE_MEANING_MAX', () => num(body('validCardType'), opt('d', 'meaning'))],
-  ['OWN_TYPE_FIELDS_MAX', () => num(body('validCardType'), list('d.fields'))],
+  // A type's rule is written for what a rule may cost (no helper calls): its caps read as they are written there.
+  ['OWN_TYPE_NAME_MAX', () => num(body('validCardType'), list('d.name'))],
+  ['OWN_TYPE_MEANING_MAX', () => num(body('validCardType'), /d\.get\('meaning', ''\)\.size\(\) <= (\d+)/)],
+  ['OWN_TYPE_FIELDS_MAX', () => num(body('validTypeFields'), list('fs'))],
   ['OWN_TYPE_ID_MAX', () => num(body('ownType'), /\[a-z0-9-\]\{1,(\d+)\}/)],
   ['CHANNEL_NAME_MAX', () => num(rules, /\[a-z0-9\]\[a-z0-9-\]\{0,(\d+)\}/) + 1],
   ['FOLDER_NAME_MAX', () => num(rules.slice(rules.indexOf('function validFolder(')), text('name'))],
@@ -112,13 +113,29 @@ const CLIENT_ONLY: Partial<Record<keyof typeof L, string>> = {
   LIVE_DROP_BATCH: 'how a compaction cuts its deletes, not a rule',
   CARET_MAX: 'a caret in presence: database.rules.json, checked in tests/unit/liveText.test.ts',
   SUMMARY_CARDS_MAX: 'cards in a workspace summary: the rules cap the joined string (SUMMARY_CARDS_CHARS), not the count',
-  OWN_TYPE_OPTIONS_MAX: "a choice's values, inside the fields list: the app cleans them (ownTypes.ts)",
+  OWN_TYPE_OPTIONS_MAX: "a choice's values, inside the fields list: the rules check they are a list, their count is past what a rule may cost (the app cleans them, ownTypes.ts)",
   OWN_FACE_ROWS_MAX: "a field's place, inside the fields list: the app keeps it (ownTypes.ts)",
   OWN_TYPES_MAX: 'how many types the agent may make in a workspace: counting docs is beyond a rule',
   BLOCKS_MAX: 'one op\'s size (create_block_canvas), not data',
   BAND_COLS_MAX: 'one op\'s layout (create_block_canvas), not data',
   BLOCK_CARDS_MAX: 'one op\'s size (create_block_canvas), not data',
 }
+
+// A workspace's own type: the numbers its rule holds more than once (the card types' fix plan, P2).
+describe("an own type's limits in firestore.rules", () => {
+  it("a type's plural is as long as its name", () => expect(num(body('validCardType'), list('d.plural'))).toBe(L.OWN_TYPE_NAME_MAX))
+  it("a field's label is as long as a type's name", () => expect(num(body('validTypeField'), /f\.label\.matches\('\(\?s\)\.\{1,(\d+)\}'\)/)).toBe(L.OWN_TYPE_NAME_MAX))
+  it('its id, by path and by card, the same pattern', () => {
+    expect(num(body('validCardType'), /\[a-z0-9-\]\{1,(\d+)\}/)).toBe(L.OWN_TYPE_ID_MAX)
+    expect(num(body('ownType'), /\[a-z0-9-\]\{1,(\d+)\}/)).toBe(L.OWN_TYPE_ID_MAX)
+  })
+  // Rules can't loop: every place the fields list may hold is written out, the last one the limit's.
+  it('every field up to the limit is checked, none past it', () => {
+    const at = [...rules.matchAll(/validTypeField\(fs\[(\d+)\]\)/g)].map((m) => Number(m[1]))
+    expect(new Set(at)).toEqual(new Set(Array.from({ length: L.OWN_TYPE_FIELDS_MAX }, (_, i) => i)))
+  })
+  it("a card keeps a value for each of its type's fields at most", () => expect(num(body('validCardsDoc'), list('d.values'))).toBe(L.OWN_TYPE_FIELDS_MAX))
+})
 
 describe('limits match firestore.rules', () => {
   for (const [name, read] of CASES) it(name, () => expect(L[name]).toBe(read()))
