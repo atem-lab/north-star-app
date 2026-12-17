@@ -204,6 +204,7 @@ feature comes back as a piece, and check them with the user then.
 - Motion `full | reduced | system` (default full), read through `useMotion().reduced`; background on/off (D-030, D-063).
 
 ## Canvas and pieces
+- A piece's spine (D-500, docs/specs/piece-spine.md; planned, nothing built; once built it replaces D-223/D-370/D-372's name in the top edge, D-263's band and D-264/D-393's console pill for framed pieces): a coloured column on the left edge, the kind icon and the name up it, tools while pointed at with the rest in `⋯`, the name's room before tools; links as today with `⇆ 01` on the spine (L0); edit the spine black, nothing outside the piece or over it (E3); small on the screen the spine a 6 px line and the name a flag.
 - A workspace has one or more canvases (D-302, docs/specs/canvases.md; session 1 built D-305: `canvases/`, `canvasId` on
   pieces and canvas text, `?canvas=`, the breadcrumb's prompt, a camera each, finder `here | this canvas | everywhere`;
   items shared; pieces moved with what's stuck to them, D-306; one piece on several, `pieceSpots/`, `⧉ 2`, D-307;

@@ -8970,3 +8970,23 @@ types take the six new colours only (gold, lime, fuchsia, sand, slate, chalk; th
 keeps its word only, no icon on a card on the plane; a type's icon is seen only in the `+` menu, where each type is drawn
 as a small card in its shape and colour with its icon on it (not above it), the six too.
 **Not yet:** everything; phase 1 next.
+
+### D-500 · 2026-12-17 · Accepted (the user, over three rounds of demos): a piece wears a spine; L0, O2, E3 and the flag
+**Context:** the user asked for a designer's pass on how pieces look on the canvas (names by distance, the console,
+edit, links, unframed). Five directions (`.demo/piece-look/`), then the spine's variants (`.demo/piece-spine/`), then
+three open questions on "Araçlı sırt" (`.demo/spine-tools/`), then the far view and the name's room
+(`.demo/spine-final/`, port 5471).
+**Decision:** a framed piece wears a coloured column on its left edge, the piece spine: kind icon, the name written up
+it, its tools as icon buttons while pointed at (replacing the band, the name in the top edge with its kind tab, and the
+console pill). Links as today with `⇆ 01` on the lens's spine (L0: the user, "L2 yi seçmemiştim ben, L0 ı seçmiştim");
+tools that don't fit go into `⋯`, a menu with their words (O2); the name's whole length is kept before tools, one tool
+always stays; edit (E3) turns the spine black with the kind's colour in its ink, a line and handles inside the edge, the
+name typed on the spine, nothing added outside and nothing over the contents (the user's rule: "edit modeda iken alta
+üste sağa sola bişi eklenmemeli … iç kısmını da editi bitince görceğimiz şekilde görmeliyiz"); small on the screen
+(< 240 wide or < 110 tall) the spine thins to 6 px and the name becomes a flag across the top-left ("bayrak güzel").
+Spec and steps: docs/specs/piece-spine.md.
+**Rejected on the way:** for links, a seam with scissors, the chapter strip (L2), a clip, a family light; for tools, a
+spine growing past the piece, a lintel over the top edge; for edit, a paper mat, a blueprint with dimmed contents, a
+flipped back face (all add outside the piece or cover it).
+**Not yet:** everything; unframed pieces and touch to ask before step 6 (spec §4).
+
