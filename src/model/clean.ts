@@ -3,10 +3,10 @@
 import { CARD_TYPES, PRIORITIES, VALIDATIONS, type AnyType } from './cards'
 import { AVAILABILITIES, CARD_FIELDS, CELL_KINDS, COL_W, CONFIDENCES, CRITERION_SCORES, DOC_COLS, DOC_KINDS, DOC_LIMITS, EVIDENCE_KINDS, FIELDS, OWN_KINDS, TONES, TOTALS_AS, TOTALS_AT, UNFOLDS, STANCES, HEADING_SIZES, TEXT_SCALES, DOC_VIEWS, TIMELINE_ROWS, KANBAN_ROWS, BOX_TONES } from './shapes'
 import { bytesOf as bytes } from './notes'
-import { findType, typeDef, type TypeField } from './cardTypes'
+import { findType, typeDef, type CardTypeDef, type TypeField } from './cardTypes'
 import { fromCardsDoc, toCardsDoc } from './cardMove'
 import { isOwnTypeId, OWN_FIELD_KINDS, OWN_TONES, FIELD_PLACES, TYPE_ICONS } from './ownTypes'
-import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTIONS_MAX } from './limits'
+import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX } from './limits'
 import { newId } from './scales'
 import { textMax } from './labels'
 import { RULE_FIELDS } from './source'
@@ -95,13 +95,27 @@ export function cleanCard(type: AnyType, d: Raw, now: number) {
   })
 }
 
-// A workspace's own card type (D-502, ownTypes.ts): its id kept (`ct-…`, a name, never a pack's), the rest by its limits.
+// A field's key as the app makes it (ownTypes.ts' fieldKeyFor, `-2` on a repeat): kept whole or not at all, since a
+// card's `values` name it (a key cut short leaves them pointing at nothing); never one Firestore refuses as a map key
+// ('', `__x__`) or reads as a path (`a.b`).
+const FIELD_KEY = /^[a-z0-9-]+$/
+const fieldKey = (v: unknown) => (typeof v === 'string' && v.length <= ID_MAX && FIELD_KEY.test(v) ? v : undefined)
+
+// A workspace's own card type (D-502, ownTypes.ts): its id kept (`ct-…`, a name, never a pack's), the rest by its limits;
+// a field with no usable key, or one whose key came before, left out.
 export function cleanCardType(d: Raw, now: number) {
   if (!isOwnTypeId(d.id as string) || !str(d.name, OWN_TYPE_NAME_MAX)?.trim() || !oneOf(d.tone, OWN_TONES)) return null
+  const keys = new Set<string>()
   const fields = list(d.fields, OWN_TYPE_FIELDS_MAX)
     .map(obj)
-    .filter((f): f is Record<string, unknown> => !!f && typeof f.key === 'string' && typeof f.label === 'string')
-    .map((f) => compact({ key: str(f.key, OWN_TYPE_NAME_MAX), label: str(f.label, OWN_TYPE_NAME_MAX), kind: oneOf(f.kind, OWN_FIELD_KINDS) ?? 'text', options: f.kind === 'choice' ? strings(f.options, OWN_TYPE_OPTIONS_MAX, TAG_MAX) : undefined, show: oneOf(f.show, FIELD_PLACES) }))
+    .flatMap((f) => {
+      const key = f && fieldKey(f.key)
+      const label = f && str(f.label, OWN_TYPE_NAME_MAX)?.trim()
+      if (!f || !key || !label || keys.has(key)) return []
+      keys.add(key)
+      const kind = oneOf(f.kind, OWN_FIELD_KINDS) ?? 'text'
+      return [compact({ key, label, kind, options: kind === 'choice' ? [...new Set(strings(f.options, OWN_TYPE_OPTIONS_MAX, TAG_MAX))] : undefined, show: oneOf(f.show, FIELD_PLACES) })]
+    })
   return compact({
     name: str(d.name, OWN_TYPE_NAME_MAX),
     plural: str(d.plural, OWN_TYPE_NAME_MAX),
@@ -113,10 +127,36 @@ export function cleanCardType(d: Raw, now: number) {
   })
 }
 
+// A file's own types as they come over: each id once (the first), at most OWN_TYPES_MAX (as create_card_type holds),
+// each cleaned; `skipped` counts the rest.
+export function cleanCardTypes(list: readonly Raw[], now: number) {
+  const types: { id: string; fields: NonNullable<ReturnType<typeof cleanCardType>> }[] = []
+  let skipped = 0
+  for (const d of list) {
+    const fields = cleanCardType(d, now)
+    if (!fields || types.length >= OWN_TYPES_MAX || types.some((t) => t.id === d.id)) skipped++
+    else types.push({ id: d.id, fields })
+  }
+  return { types, skipped }
+}
+
+// One value of a workspace's own type's field, by its kind (D-502): a number a finite one (a number written as text
+// read as one); a choice one of its options; text and long text a string, or a number kept from when the field was
+// one (ownTypes.ts' SAFE_TURNS).
+function ownValue(f: TypeField, v: unknown): string | number | undefined {
+  if (f.kind === 'number') {
+    const n = typeof v === 'string' && v.trim() ? Number(v) : v
+    return num(n)
+  }
+  if (f.kind === 'choice') return oneOf(v, f.options ?? [])
+  return num(v) ?? str(v, LONG_TEXT_MAX)
+}
+
 // A card in the one `cards` collection (card-types.md §5.2). One of the six (a moved workspace, step 2.2) is cleaned
 // as its own collection's card is, through the move (cardMove.ts): what cleanCard keeps, in the `cards` shape. A
-// workspace's own type: what every card has, its type, its values (strings or numbers).
-export function cleanOwnCard(d: Raw, now: number) {
+// workspace's own type: what every card has, its type, and in `values` only its type's fields (`own`, ownTypeDef of
+// the type as it came over), each by its kind; with no such type, nothing.
+export function cleanOwnCard(d: Raw, now: number, own?: CardTypeDef) {
   if (findType(d.type as string)?.fixed) {
     const { type, doc } = fromCardsDoc(d)
     const c = cleanCard(type, { ...doc, id: d.id }, now)
@@ -124,10 +164,12 @@ export function cleanOwnCard(d: Raw, now: number) {
   }
   const x = num(d.x)
   const y = num(d.y)
-  if (x === undefined || y === undefined || !isOwnTypeId(d.type as string)) return null
-  const values = Object.entries(obj(d.values) ?? {})
-    .slice(0, OWN_TYPE_FIELDS_MAX)
-    .flatMap(([k, v]) => (typeof v === 'number' && Number.isFinite(v) ? [[k, v]] : typeof v === 'string' ? [[k, v.slice(0, LONG_TEXT_MAX)]] : []))
+  if (x === undefined || y === undefined || !isOwnTypeId(d.type as string) || !own || own.id !== d.type) return null
+  const given = obj(d.values) ?? {}
+  const values = own.fields.flatMap((f) => {
+    const v = Object.hasOwn(given, f.key) ? ownValue(f, given[f.key]) : undefined
+    return v === undefined || v === '' ? [] : [[f.key, v] as const]
+  })
   return compact({
     type: d.type as string,
     title: str(d.title, TITLE_MAX) ?? '',

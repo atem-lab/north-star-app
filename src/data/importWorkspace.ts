@@ -10,7 +10,7 @@ import {
   cleanCanvas,
   cleanFolder,
   cleanCard,
-  cleanCardType,
+  cleanCardTypes,
   cleanOwnCard,
   cleanCell,
   cleanComparison,
@@ -43,7 +43,7 @@ import { cellKey } from '../model/matrix'
 import { ID_MAX, PACKAGE_MEMBERS_MAX } from '../model/limits'
 import { COMPETITOR_FEATURES, ITEMS, toCardsDoc, toItemDoc } from '../model/cardMove'
 import { TYPE_OF_COLLECTION } from '../model/fromDocs'
-import { OWN_CARDS } from '../model/ownTypes'
+import { OWN_CARDS, ownTypeDef, type CardTypeDoc } from '../model/ownTypes'
 
 // A document's content rule reads its summary (getAfter), and a batch's rules may read at most 20 documents.
 const DOCUMENTS_PER_BATCH = 6
@@ -66,13 +66,12 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
   const cardIds = new Map<string, { id: string; type: AnyType | 'competitorFeature' }>()
   for (const type of ALL_TYPES) for (const d of bundle[CARD_COLLECTION[type] as 'customers']) cardIds.set(d.id, { id: doc(col(CARD_COLLECTION[type])).id, type })
   for (const d of bundle.competitorFeatures) cardIds.set(d.id, { id: doc(col('competitorFeatures')).id, type: 'competitorFeature' })
-  // A workspace's own types keep their ids (`ct-…`, their names); their cards get new ones (D-502).
-  const ownTypes = new Set<string>()
-  for (const d of bundle.cardTypes ?? []) {
-    const fields = cleanCardType(d, now)
-    if (fields) (ownTypes.add(d.id), writes.push([doc(col('cardTypes'), d.id), fields]))
-    else skipped++
-  }
+  // A workspace's own types keep their ids (`ct-…`, their names), each once, at most as many as a workspace holds;
+  // their cards get new ones and keep only their type's fields (D-502).
+  const own = cleanCardTypes(bundle.cardTypes ?? [], now)
+  skipped += own.skipped
+  const ownTypes = new Map(own.types.map((t) => [t.id, ownTypeDef({ id: t.id, ...t.fields } as CardTypeDoc)]))
+  for (const t of own.types) writes.push([doc(col('cardTypes'), t.id), t.fields])
   for (const d of bundle.cards ?? []) if (ownTypes.has(String(d.type))) cardIds.set(d.id, { id: doc(col('cards')).id, type: d.type as AnyType })
   const docIds = new Map(bundle.documents.map((d) => [d.id, doc(col('documents')).id]))
   // Folders (D-415): a file from before them has none.
@@ -148,7 +147,8 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
   }
 
   for (const d of bundle.cards ?? []) {
-    const fields = ownTypes.has(String(d.type)) ? cleanOwnCard(d, now) : null
+    const type = ownTypes.get(String(d.type))
+    const fields = type ? cleanOwnCard(d, now, type) : null
     const on = ids.piece(d.pieceId)
     if (!fields || !on) {
       skipped++

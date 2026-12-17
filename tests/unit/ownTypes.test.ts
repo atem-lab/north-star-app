@@ -222,6 +222,6 @@ describe('own card types', () => {
   it('cleans a type and a card for import, keeping only what the rules take', () => {
     expect(cleanCardType({ id: 'customer', name: 'x', tone: 'gold' }, 1)).toBeNull()
     expect(cleanCardType({ id: 'ct-a', name: 'A', tone: 'gold', extra: 1, fields: [{ key: 'k', label: 'K', kind: 'weird' }] }, 1)).toEqual({ name: 'A', tone: 'gold', fields: [{ key: 'k', label: 'K', kind: 'text' }], createdAt: 1 })
-    expect(cleanOwnCard({ type: 'ct-a', title: 't', x: 0, y: 0, values: { k: 'v', bad: {} }, junk: 1 }, 1)).toEqual({ type: 'ct-a', title: 't', x: 0, y: 0, values: { k: 'v' }, createdAt: 1, updatedAt: 1 })
+    expect(cleanOwnCard({ id: 'c', type: 'ct-a', title: 't', x: 0, y: 0, values: { k: 'v', bad: {} }, junk: 1 }, 1, ownTypeDef({ id: 'ct-a', name: 'A', tone: 'gold', fields: [{ key: 'k', label: 'K', kind: 'text' }] }))).toEqual({ type: 'ct-a', title: 't', x: 0, y: 0, values: { k: 'v' }, createdAt: 1, updatedAt: 1 })
   })
 })

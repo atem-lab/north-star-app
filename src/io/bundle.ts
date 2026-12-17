@@ -65,6 +65,8 @@ export function makeBundle(workspace: { name: string; description?: string }, da
     documents,
   } as Bundle
   for (const c of BUNDLE_COLLECTIONS) bundle[c] = data[c]
+  // A type's maker is a person's id: it stays in the workspace (an import makes the type the importer's).
+  bundle.cardTypes = (data.cardTypes ?? []).map(({ createdBy: _, ...d }) => d as Raw)
   return sixInOwnCollections(bundle)
 }
 
@@ -149,7 +151,7 @@ export async function readBundle(file: File): Promise<Bundle> {
 }
 
 // ---- Cleaning (every clean* below) lives in src/model/clean.ts, without Firebase (S3); re-exported here.
-export { cleanCard, cleanCompetitorFeature, cleanComparison, cleanEvidence, cleanEdge, cleanLabel, cleanPiece, cleanPlace, cleanTask, cleanCell, cleanDocument, cleanFileDocument, cleanCanvas, cleanSpot, cleanFolder, cleanCardType, cleanOwnCard } from '../model/clean'
+export { cleanCard, cleanCompetitorFeature, cleanComparison, cleanEvidence, cleanEdge, cleanLabel, cleanPiece, cleanPlace, cleanTask, cleanCell, cleanDocument, cleanFileDocument, cleanCanvas, cleanSpot, cleanFolder, cleanCardType, cleanCardTypes, cleanOwnCard } from '../model/clean'
 export type { Ids } from '../model/clean'
 
 // A file name safe on every system: "Example: Tablebook" → "example-tablebook".
