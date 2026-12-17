@@ -20,6 +20,8 @@ export const PLANE_FIT_MAX = { picture: 2, focus: 1.5 }
 
 // Under this canvas zoom a piece's name is big enough that its tab keeps only its icon (D-370).
 export const KIND_WORD_ZOOM = 0.5
+// A piece narrower or shorter than this on the screen (px) wears its spine as a line and its name as a flag (D-500).
+export const PIECE_FLAG = { w: 240, h: 110 }
 
 // How narrow and wide a right panel can be dragged (D-378); `dock`: what it keeps free right of the screen's middle, for
 // the dock at the foot's middle (≈ 360 px wide round it).

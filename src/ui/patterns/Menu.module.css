@@ -74,6 +74,13 @@
   color: inherit;
 }
 
+/* A drawn glyph in it (hudIcons.tsx's `MoreIcon`…) the size Button gives one: under the label it had none and drew at
+   0 px. */
+.icon .label > svg {
+  width: var(--_icon);
+  height: var(--_icon);
+}
+
 /* In the HUD (the side nav's `+`), it follows the HUD's size (D-348), its drawn `+` as big as every HUD icon (D-402). */
 .icon[data-hud] {
   width: var(--hud-tool);
