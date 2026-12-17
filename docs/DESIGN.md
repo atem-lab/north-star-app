@@ -318,7 +318,8 @@ Values will be tuned against contrast checks (WCAG AA for text).
 ### HUD (D-027, D-175)
 - **In a workspace, the spine (D-496, replacing what follows there; the workspaces page keeps the breadcrumb's mark and
   corner):** one paper column the window's height on the left (`--paper`, its ink `--on-paper`), read top to bottom:
-  where you are (North Star's mark; the canvas shown as a cover, an ink block with its pieces as boxes in their kind's
+  where you are (North Star's mark, which pointed at or reached by the keyboard gives its place to a back arrow, opened
+  with `WORKSPACES` after it, D-507; the canvas shown as a cover, an ink block with its pieces as boxes in their kind's
   colour, the workspace's name over it in the tile's face and the canvas's under it, a paper tab `CANVAS 2 / 3`, arrows
   to step and a bar a canvas under it, with one canvas the workspace's line and `+ canvas` instead; a press opens the
   canvases' menu beside the spine; folded, the workspace's and canvas's names written up the spine, rested on for the

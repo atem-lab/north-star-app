@@ -9150,3 +9150,11 @@ is deleting's: its glyph red at rest, a red block (`--danger`, `--on-danger`) wh
 **Checked:** the gallery (PieceSpine's edit states, done and delete pointed at, dark and light) in headless Chrome.
 **Not yet:** the user to see it in the real app.
 
+### D-507 · 2026-12-17 · Built, the user to see it (the user: "north star logosunun olduğu yer \"<\" yada \"<-\" olsun üstüne hover yapınca bu sayede anlaşılır geri buttonu olduğu"): the spine's mark shows the way back
+- **What:** the spine's North Star mark (the link to your workspaces) gives its place to a back arrow when pointed at or
+  reached by the keyboard: folded, the arrow alone in the square's middle; opened, `← WORKSPACES` (the kit's `Label`,
+  the buttons' face) filling the row: 22 px (`--text-title`), the arrow as big, its capitals still under North Star's
+  letters (the user: "boştaki alanın hepsini kaplasa, north star yazısından büyük olmasın"). The same box and fill, nothing moves; a 200 ms fade (none under reduced
+  motion). The arrow is `BackIcon` in hudIcons.tsx. The link's name is "Back to your workspaces".
+- **Why:** the mark alone didn't say it was a way back.
+- **Not yet:** the user to see it in the real app.

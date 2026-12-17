@@ -138,6 +138,67 @@
   background: var(--state-hover);
 }
 
+/* Pointed at or reached by the keyboard, the mark gives its place to a back arrow (opened, with `Workspaces` after it):
+   the same box, nothing moves; the arrow at the mark's left edge opened, in the square's middle folded. */
+.home {
+  position: relative;
+}
+
+.back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease;
+}
+
+.spine[data-narrow] .back {
+  justify-content: center;
+  padding: 0;
+}
+
+.back svg {
+  flex: none;
+  width: var(--tool-icon);
+  height: var(--tool-icon);
+}
+
+/* Opened, the arrow as big as the word after it, a smaller gap so both still fit the row. */
+.spine:not([data-narrow]) .back {
+  gap: var(--space-1);
+}
+
+.spine:not([data-narrow]) .back svg {
+  width: var(--text-title);
+  height: var(--text-title);
+}
+
+/* As big as the row's room after the arrow allows (22 px fills the opened spine's 232), its capitals still under North
+   Star's letters. */
+.backWord {
+  padding: 0;
+  color: inherit;
+  font-size: var(--text-title);
+  white-space: nowrap;
+}
+
+.mark {
+  transition: opacity var(--dur-fast) ease;
+}
+
+.home:hover .mark,
+.home:focus-visible .mark {
+  opacity: 0;
+}
+
+.home:hover .back,
+.home:focus-visible .back {
+  opacity: 1;
+}
+
 .mark {
   --name-size: var(--mark-size);
   --atem-white: var(--on-paper);

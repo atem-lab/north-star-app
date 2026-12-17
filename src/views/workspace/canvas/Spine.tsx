@@ -16,7 +16,7 @@ import { SettingsButton, type WorkspaceSettings } from '../../../ui/patterns/Set
 import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Label } from '../../../ui/primitives/Label'
-import { PrevIcon } from '../../../ui/primitives/hudIcons'
+import { BackIcon, PrevIcon } from '../../../ui/primitives/hudIcons'
 import styles from './Spine.module.css'
 
 type Props = {
@@ -73,12 +73,17 @@ export function Spine({ name, canvas, focused, doing, actions, pages, people, se
   return (
     <nav className={styles.spine} data-narrow={narrow || undefined} aria-label="Workspace">
       <div className={styles.where}>
-        {/* The kit's name (D-486): North Star alone with the colour cursor still; folded, the cursor alone. */}
-        <Link to={WORKSPACES} className={styles.home} aria-label="North Star: your workspaces" title="your workspaces">
+        {/* The kit's name (D-486): North Star alone with the colour cursor still; folded, the cursor alone. Pointed at
+            or reached by the keyboard, a back arrow takes its place (opened, with its words), so it reads as the way out. */}
+        <Link to={WORKSPACES} className={styles.home} aria-label="Back to your workspaces">
           <span className={`name ${styles.mark}`} data-of="ns" data-bare="" data-plain="" data-cursor="colour">
             <span className="of" aria-hidden="true">
               {wide ? 'North Star' : ''}
             </span>
+          </span>
+          <span className={styles.back} aria-hidden="true">
+            <BackIcon />
+            {wide && <Label face="control" className={styles.backWord}>Workspaces</Label>}
           </span>
         </Link>
         {canvas

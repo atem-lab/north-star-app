@@ -63,6 +63,13 @@ export const DocsIcon = () => (
   </Icon>
 )
 
+// Back to your workspaces: an arrow pointing left, where North Star's mark stands in the spine (shown on hover).
+export const BackIcon = () => (
+  <Icon>
+    <path d="M14.5 9H4M8 5 4 9l4 4" />
+  </Icon>
+)
+
 // Threads: the comment mark (Threads.tsx's SpeechIcon, on this grid).
 export const ThreadsIcon = () => (
   <Icon>
