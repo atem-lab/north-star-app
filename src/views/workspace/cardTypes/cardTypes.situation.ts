@@ -1,5 +1,6 @@
 // Card types made by people (D-499 step 3.1, docs/specs/card-types.md) as situations (D-472, docs/specs/situations.md):
-// the window opened from a plane's `+`, a type named in it, and that type's card in the `+`; a viewer reads the types.
+// the window opened from a plane's `+`, a type named in it, and that type's card in the `+`; a viewer reads the types;
+// Settings' page of them, opening one over itself.
 import type { Situation } from '../../../situations/situation'
 
 // Pressed in the page by its selector: the menu's rows and the side list's item say their words in capitals.
@@ -51,6 +52,36 @@ const situations: Situation[] = [
       await s.sees('Founder pack')
       s.check('a viewer should get no + new type', !(await s.read(() => document.body.textContent?.toLowerCase().includes('+ new type'))))
     },
+    from: 'D-499',
+  },
+  {
+    name: 'card types: Settings lists them and opens one over itself',
+    system: 'settings',
+    page: 'workspace',
+    path: '/workspaces/pazar',
+    sees: 'Settings → card types: the Founder pack with each type’s count, `made here` with `+ new type`; a type’s `open` shows it in the card types window over Settings, and Escape comes back to the list.',
+    steps: async (s) => {
+      await s.sees('01 Lunch')
+      // The gear says who waits to join after its name (`Settings, 1 waiting`).
+      await s.until('the gear should be there', () => s.read(() => !!document.querySelector('button[aria-label^="Settings"]')))
+      await s.read(() => (document.querySelector('button[aria-label^="Settings"]') as HTMLElement).click())
+      await s.press('card types')
+      await s.sees('Founder pack')
+      await s.sees('+ new type')
+      const dialogs = () => s.read(() => document.querySelectorAll('[role=dialog]').length)
+      const settings = await dialogs()
+      // The customers' row's `open`.
+      await s.read(() => {
+        const rows = [...document.querySelectorAll('[role=dialog] button')].filter((b) => b.textContent?.trim().toLowerCase() === 'open')
+        ;(rows[0] as HTMLElement | undefined)?.click()
+      })
+      await s.until('the card types window should open over Settings', async () => (await dialogs()) > settings)
+      await s.sees('a group of people')
+      await s.key('Escape')
+      await s.until('Escape should close only the card types window', async () => (await dialogs()) === settings)
+      await s.sees('Founder pack')
+    },
+    covers: ['path:settings/types'],
     from: 'D-499',
   },
 ]

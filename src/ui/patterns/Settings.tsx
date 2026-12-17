@@ -54,12 +54,13 @@ const PAGES: { id: Page; label: string; title: string; about: string; scope: str
   { id: 'display', label: 'display', title: 'Display', about: 'How North Star looks and moves in this browser.', scope: 'Only you, in this browser', group: 'you' },
   { id: 'agent', label: 'the agent', title: 'The agent', about: 'The agent is an AI and can make mistakes. Your own keys and the model it uses. A workspace can also have its own key (workspace → agent key).', scope: 'Only you', group: 'you' },
   { id: 'general', label: 'general', title: 'Workspace', about: 'Its name and what the team is building.', scope: 'Everyone in this workspace', group: 'workspace' },
+  { id: 'types', label: 'card types', title: 'Card types', about: 'The kinds of card here: the Founder pack and the ones made in this workspace.', scope: 'Everyone in this workspace', group: 'workspace' },
   { id: 'people', label: 'people', title: 'People', about: 'Who is in this workspace and how others get in.', scope: 'Everyone in this workspace', group: 'workspace' },
   { id: 'key', label: 'agent key', title: 'Agent key', about: "The workspace's own OpenAI key for the agent: who may use it, and which models.", scope: 'Everyone in this workspace who may use it', group: 'workspace' },
   { id: 'export', label: 'export', title: 'Export', about: 'Take the workspace with you as a file.', scope: 'A copy for you; nothing here changes', group: 'workspace' },
 ]
 
-const WORKSPACE_PAGES: readonly Page[] = ['general', 'people', 'key', 'export']
+const WORKSPACE_PAGES: readonly Page[] = ['general', 'types', 'people', 'key', 'export']
 
 type Props = {
   user: AuthUser

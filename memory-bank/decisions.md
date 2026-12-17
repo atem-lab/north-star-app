@@ -481,7 +481,7 @@ feature comes back as a piece, and check them with the user then.
 
 ## Settings
 - A modal from the gear or your square: YOU (account, display), WORKSPACE (general: name and "building" description;
-  people; export), the agent's page under YOU; 960 × 720 (D-064, D-082, D-097, D-177).
+  card types, the list with each opening the card types window over Settings, D-499; people; export), the agent's page under YOU; 960 × 720 (D-064, D-082, D-097, D-177).
 - Its layout (D-491, replacing D-404's): the Window's paper head down the left side (`head="side"`, a Window feature) with
   the pages under `Settings` (SideList on paper, the current an ink block); under a page's name a line only when worth a
   glance (who is signed in, people asking, no key for an owner), never a value; the page opens with its title, what it's

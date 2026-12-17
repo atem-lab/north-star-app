@@ -26,6 +26,7 @@ type State = {
   // A card whose type is being changed (D-499 step 3.5): its panel asks first (RetypeWindow).
   retyping: string | null
   // The card types window open on this type (D-499 step 3.1: the `+`'s `card types…`, a card's `edit its type…`).
+  // The card types window open on a type, or on naming a new one (`NEW_TYPE`); null shut (D-499).
   typesOpen: string | null
   // The list of cards on other planes to bring to this one (D-281), open where the menu was (`screen`, client px);
   // `at`: where they land in the plane's px (a right-click's spot), else the middle of the view.
@@ -125,6 +126,9 @@ export function planeArea() {
 }
 
 export type ScreenRect = { x: number; y: number; w: number; h: number; zoom: number }
+
+// The card types window's naming of a new type (`typesOpen`), from its own list or Settings' page.
+export const NEW_TYPE = '+new'
 
 export const useCanvasView = create<State>(() => ({ cams: {}, size: { w: 0, h: 0 }, pad: 0, selected: null, editing: [], confirming: null, deleting: null, retyping: null, typesOpen: null, bringing: null, toCanvas: null, focusSpread: false, focusArrived: false, focusLeaving: false, planeCam: null, planeHome: null, cardSelected: null, cardEditing: null, labelSelected: null, labelEditing: null, fresh: null, panelShut: null, drawing: null, packing: null, dragShift: null, linkSelected: null, cardHovered: null, linkHovered: null, linking: null, linkLabelling: false, cfOpen: null, cardMulti: [], landing: {}, stickHint: null, following: {}, bondHover: null, beside: 0, split: savedSplit() }))
 

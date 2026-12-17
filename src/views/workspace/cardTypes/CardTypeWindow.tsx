@@ -27,6 +27,7 @@ import { BinIcon, FoldIcon, PlusIcon, UpIcon } from '../../../ui/primitives/hudI
 import { HazardConfirm } from '../../../ui/patterns/HazardConfirm'
 import { Select } from '../../../ui/patterns/Select'
 import styles from './CardTypeWindow.module.css'
+import { NEW_TYPE } from '../canvas/viewStore'
 
 const KIND: Record<TypeField['kind'], string> = {
   text: 'text',
@@ -98,7 +99,7 @@ type Props = {
   workspaceName?: string
 }
 
-const NEW = '+new'
+const NEW = NEW_TYPE
 const KIND_OPTIONS: readonly OwnFieldKind[] = OWN_FIELD_KINDS
 const TONE_OF = Object.fromEntries(OWN_TONES.map((t) => [t, `var(--type-${t})`])) as Record<(typeof OWN_TONES)[number], string>
 
@@ -126,7 +127,6 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], current, o
       }
       onClose={onClose}
       flush
-      focus={false}
       className={styles.window}
     >
       <div className={styles.body}>

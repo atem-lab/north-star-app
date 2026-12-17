@@ -30,6 +30,7 @@
  "path:/workspaces",
  "path:/workspaces/:id",
  "path:?focus",
+ "path:settings/types",
  "said:src/app/Crash.tsx:Failed",
  "said:src/views/workspace/canvas/OpenWorkspace.tsx:Failed",
  "said:src/views/workspace/find/FindModal.tsx:Empty",

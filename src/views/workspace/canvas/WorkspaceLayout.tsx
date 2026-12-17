@@ -31,6 +31,7 @@ import { AutosaveField } from '../../../ui/primitives/AutosaveField'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import type { WorkspacePage } from '../../../ui/patterns/SettingsButton'
 import { Note, Row, Section } from '../../../ui/patterns/SettingsForm'
+import { CardTypesSettings } from '../cardTypes/CardTypesSettings'
 import { previewCanvasName, previewHasCanvas, subscribePreview } from '../../../agent/preview'
 import type { WorkspaceCtx } from './context'
 import { OpenWorkspace, type Open } from './OpenWorkspace'
@@ -111,7 +112,8 @@ function Page({ wid, workspace, data, isLoading, shown }: Open) {
   )
 }
 
-// The workspace's pages in the settings modal (D-054, D-064, D-097): general (name, what we're building) and people
+// The workspace's pages in the settings modal (D-054, D-064, D-097): general (name, what we're building), card types
+// (CardTypesSettings.tsx, D-499) and people
 // (PeopleSettings.tsx: members and roles, requests, invites, the code; D-062, D-098), the agent key (WorkspaceKeySettings.tsx,
 // D-427) and export (D-080, D-246).
 type SettingsProps = { page: WorkspacePage; wid: string; workspace: WorkspaceCtx['workspace']; requests: WithId<JoinRequest>[] }
@@ -133,6 +135,7 @@ function WorkspaceSettings({ page, wid, workspace, requests }: SettingsProps) {
   const { user } = useAuth()
   const editor = canEditIn(workspace, user?.id)
 
+  if (page === 'types') return <CardTypesSettings editor={editor} />
   if (page === 'people') return <PeopleSettings wid={wid} workspace={workspace} requests={requests} />
   if (page === 'export') return <ExportSection wid={wid} workspace={workspace} />
   if (page === 'key') return <WorkspaceKeySettings wid={wid} workspace={workspace} />

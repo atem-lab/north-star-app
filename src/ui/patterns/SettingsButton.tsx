@@ -18,7 +18,7 @@ import { settingsWindow } from './settings.parts'
 import styles from './SettingsButton.module.css'
 
 // The workspace's own pages; WorkspaceLayout renders each (D-097).
-export type WorkspacePage = 'general' | 'people' | 'key' | 'export'
+export type WorkspacePage = 'general' | 'types' | 'people' | 'key' | 'export'
 // The workspace's pages drawn by its layout, and (`'note'`) what its menu row says under the page's name, if anything:
 // drawn only while Settings is open, so what it reads is read then.
 export type WorkspaceSettings = (page: WorkspacePage, part?: 'note') => ReactNode
