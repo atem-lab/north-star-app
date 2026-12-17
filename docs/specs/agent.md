@@ -302,10 +302,12 @@ Workflows run in the open tab (no server, D-312); closing the tab stops them, an
 | `/import` | a pasted list, table or document turned into cards/tasks/rows |
 | `/review-deck` | late, stuck, unassigned tasks; suggestions to move or split |
 | `/ask` (default) | any question about the workspace, answered with links to the items |
+| `/business-model <website>` (Catalyst) | Datentreiber's analyze-business-model (D-502): the site read by `read_site` (readers held to its domain, only what it says), the card types the six lack made (`create_card_type`), a new plane laid out as their Business Model / Case Canvas (`create_block_canvas`) |
+| `/business-ideas [n] [focus]` (Catalyst) | Datentreiber's ideate-use-case (D-502): AI ideas on that plane, each linked `inspired-by` to the card it grows from, its reason the link's label, in an "AI ideas" section |
 
 Shipped in S17 (on the stub, no web): every row but `/research`, in `src/agent/skills/` (a guide each, loaded only
 for its turn; method guides in `methods.ts`), the `/` menu in the agent's prompt, two new ops (`merge_cards`,
-`create_document`), three eval tasks per command (`evals/tasks/skills.ts`). `/research` came with the web (D-360 step 2). Not yet: a comment's target
+`create_document`), three eval tasks per command (`evals/tasks/skills.ts`). `/research` came with the web (D-360 step 2); the two Catalyst skills in their own `catalyst` group with D-502. Not yet: a comment's target
 moved by a merge (threads aren't ops), documents placed on the canvas by the agent.
 
 ### 4.8 Keys, money and Blaze (D-312)
