@@ -145,11 +145,10 @@
     "src/model/matrix.ts <> src/model/source.ts": 9,
     "src/onboarding/progress.test.ts <> src/onboarding/remote.test.ts": 13,
     "src/onboarding/queue.test.ts <> src/onboarding/queue.test.ts": 9,
-    "src/views/workspace/canvas/CanvasView.module.css <> src/views/workspace/canvas/CanvasView.module.css": 9,
     "src/views/workspace/canvas/collab.module.css <> src/views/workspace/documents/DocEditor.module.css": 12,
     "src/views/workspace/matrix/MatrixSetup.tsx <> src/views/workspace/table/TableSetup.tsx": 16,
     "src/views/workspace/plane/PlaneCards.tsx <> src/views/workspace/plane/PlaneCards.tsx": 7,
-    "src/views/workspace/text/TextItems.tsx <> src/views/workspace/text/TextItems.tsx": 97
+    "src/views/workspace/text/TextItems.tsx <> src/views/workspace/text/TextItems.tsx": 111
   },
   "unused": {
     "files": [

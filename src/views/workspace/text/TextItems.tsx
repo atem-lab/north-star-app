@@ -523,11 +523,8 @@ function NamedFields({ l, kick, kickSize, row }: { l: Label; kick: string; kickS
     main.current?.select()
   }, [])
   const finish = (escape = false) => {
-    const end = typed.end()
+    const end = typed.finish(escape)
     if (!end) return
-    useCanvasView.setState({ labelEditing: null })
-    // Escape (D-508): one just made keeps what's typed, as Enter does; one that was there goes back to what it said.
-    if (escape && !end.fresh) return end.back()
     const v = now()
     if (end.fresh && !v.text && (heading || !v.kicker)) return discard(wid, l)
     if (!v.text && heading) return void deleteLabel(wid, l)
@@ -590,11 +587,8 @@ function Field({ l }: { l: Label }) {
   // As tall as what's in it.
   useAutoGrow(ref, draft)
   const finish = (escape = false) => {
-    const end = typed.end()
+    const end = typed.finish(escape)
     if (!end) return
-    useCanvasView.setState({ labelEditing: null })
-    // Escape (D-508): one just made keeps what's typed; one that was there goes back to what it said (⌘Z: the typing).
-    if (escape && !end.fresh) return end.back()
     const text = draft.trim()
     if (end.fresh && !text) return discard(wid, l)
     if (!text && kindOf(l) === 'paragraph') return void deleteLabel(wid, l)
@@ -677,7 +671,16 @@ function useTyped(wid: string, l: Label, first: Typed) {
     }
     return { fresh: go.fresh, write, back }
   }
-  return { useSave, end }
+  // Typing ends (both fields'): editing off; Escape (D-509) on one that was there puts it back, on a new one keeps what's
+  // typed as Enter does. What's left to write is the caller's, or null when nothing is.
+  const finish = (escape: boolean) => {
+    const e = end()
+    if (!e) return null
+    useCanvasView.setState({ labelEditing: null })
+    if (escape && !e.fresh) return void e.back(), null
+    return e
+  }
+  return { useSave, end, finish }
 }
 
 function discard(wid: string, l: Pick<Label, 'id'>) {
