@@ -2,19 +2,20 @@
   "reach": [],
   "firstLoadKb": 202.5,
   "momentsKb": {
-    "after": 679,
-    "workspace": 937
+    "after": 681,
+    "workspace": 940
   },
   "partsKb": {
     "document editor": 198,
     "pdf.js": 132,
     "anthropic": 79,
-    "firebase storage": 12,
     "backoffice": 11,
     "importing": 11,
     "finder: the window": 10,
     "exporting": 9,
+    "firebase storage": 9,
     "settings": 9,
+    "card types: the window": 7,
     "onboarding: the guide": 6,
     "onboarding: the player": 5,
     "settings: the agent": 5,
