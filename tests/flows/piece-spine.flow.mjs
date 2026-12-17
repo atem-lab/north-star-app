@@ -52,7 +52,8 @@ export default [
       await editVia(f)
       await f.tick(400)
       const after = await box(f, plane(f))
-      for (const k of ['x', 'y', 'w', 'h']) if (Math.abs(before[k] - after[k]) > 0.5) throw new Error(`its box moved in edit: ${k} ${before[k]} → ${after[k]}`)
+      // Its size exactly; its place within a pixel (the canvas's transform may land on a whole pixel after a press).
+      for (const k of ['x', 'y', 'w', 'h']) if (Math.abs(before[k] - after[k]) > (k === 'x' || k === 'y' ? 1 : 0.5)) throw new Error(`its box moved in edit: ${k} ${before[k]} → ${after[k]}`)
       const out = await f.read((p) => {
         const host = document.querySelector(p)
         const r = host.getBoundingClientRect()

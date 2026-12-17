@@ -21,6 +21,16 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-17-seam',
+    date: '2026-12-17',
+    title: 'Stuck pieces sit together',
+    items: [
+      // D-503: a stuck piece sits against its plane with a seam in the plane's colour; new icons; no corner L's on pieces.
+      { title: 'A seam, not a gap', tab: 'seam', line: 'A piece stuck to a plane now sits right against it, joined by a seam in the plane’s colour. Point at it to unlink.', scene: 'stick', lessons: ['piece-made'] },
+      { title: 'Clearer icons', tab: 'icons', line: 'Every kind of piece and every tool on its left edge has a new, plainer icon, all drawn alike.', lessons: [] },
+    ],
+  },
+  {
     id: '2026-12-17-piece-edge',
     date: '2026-12-17',
     title: 'A piece wears its tools',

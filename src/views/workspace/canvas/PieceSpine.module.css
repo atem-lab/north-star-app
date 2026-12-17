@@ -10,6 +10,9 @@
   --state-press: color-mix(in srgb, var(--on-accent) var(--mix-near), transparent);
   --button-go: var(--on-accent);
   --button-go-ink: var(--kind);
+  /* A tool's cell (D-503): a little taller than a control, so its 18 px glyph has air above and below. */
+  --button-h: var(--spine-cell);
+  --spine-cell: calc(var(--control) + var(--space-1));
   position: absolute;
   top: 0;
   bottom: 0;
@@ -21,7 +24,6 @@
   width: var(--piece-spine);
   background: var(--kind);
   color: var(--on-accent);
-  transition: width var(--dur-fast) var(--ease-out);
 }
 
 .spine[data-open] {
@@ -42,37 +44,38 @@
   box-shadow: inset calc(-1 * var(--line-w)) 0 0 var(--kind);
 }
 
-/* A lens's plane, on top: its number on a cell in the plane's colour (L0). */
-.host {
-  flex: none;
-  display: grid;
-  place-items: center;
-  height: var(--control);
-  background: var(--host);
-  color: var(--on-accent);
-  font-family: var(--font-control);
-  font-size: calc(0.85 * var(--text-xs));
-  font-weight: var(--weight-control);
-  white-space: nowrap;
-}
-
+/* Its kind, on top: the glyph at a tool's size in a tool's cell (D-503). */
 .glyph {
   flex: none;
   display: grid;
   place-items: center;
-  height: var(--control);
-  font-size: var(--text-sm);
+  height: var(--spine-cell);
+  font-size: var(--tool-icon);
 }
 
+/* Its tools, a hairline over them in its ink. */
 .tools {
   flex: none;
   display: flex;
   flex-direction: column;
   align-items: stretch;
+  border-top: var(--line-w) solid color-mix(in srgb, currentColor var(--mix-pick), transparent);
 }
 
 .tools > * {
   width: 100%;
+}
+
+/* Pointed at, a tool turns into a block of the spine's ink with its glyph in the spine's colour (D-503); the one that
+   ends edit is that block already. */
+.tools :is(button, a):not([data-tone='danger'], :disabled):is(:hover, :focus-visible) {
+  background: var(--fg);
+  color: var(--kind);
+}
+
+.spine[data-editing] .tools :is(button, a):not([data-tone='danger'], :disabled):is(:hover, :focus-visible) {
+  background: var(--kind);
+  color: var(--on-accent);
 }
 
 /* The name, up the rest of the spine, bottom to top. */
@@ -163,25 +166,13 @@
   font-size: calc(0.75 * var(--text-xs));
 }
 
-.flag[data-size='xs'] :is(.glyph, .flagHost) {
+.flag[data-size='xs'] .glyph {
   display: none;
 }
 
 .flag .glyph {
   height: auto;
   font-size: inherit;
-}
-
-.flagHost {
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  margin: calc(-1 * var(--space-1)) 0 calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
-  padding: 0 var(--space-2);
-  background: var(--host);
-  font-family: var(--font-control);
-  font-weight: var(--weight-control);
-  white-space: nowrap;
 }
 
 .flagName {
@@ -195,8 +186,3 @@
   -webkit-line-clamp: 2;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .spine {
-    transition: none;
-  }
-}

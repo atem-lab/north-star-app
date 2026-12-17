@@ -142,7 +142,7 @@ const cols: TableSetup['cols'] = [
 export const tableF = (stuck: boolean, extra: Partial<WithId<Piece>> = {}) =>
   piece(TABLE_F, {
     kind: 'table',
-    x: CLEAR.x + (stuck ? 525 : 700),
+    x: CLEAR.x + (stuck ? 500 : 700),
     y: CLEAR.y + (stuck ? 0 : 50),
     w: 475,
     h: 250,

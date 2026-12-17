@@ -140,6 +140,15 @@
   transition-duration: var(--dur-fast);
 }
 
+/* `bare` (D-503, a piece): no L's; someone else's selection, and where it lands, a line round it instead. */
+.marks[data-bare] {
+  box-shadow: 0 0 0 calc(var(--th0) * var(--zs, 1)) var(--peer, var(--tone, var(--accent-cyan)));
+}
+
+.marks[data-bare][data-state='peer'] {
+  inset: calc(-1 * (var(--pad, 0px) + (var(--i) * 2 + 1) * var(--th0) * var(--zs, 1)));
+}
+
 .tag {
   position: absolute;
   bottom: calc(100% + var(--sel) + var(--th) + var(--space-1) * var(--zs, 1) + var(--i) * var(--text-xs) * var(--lh-body) * var(--zs, 1));
@@ -293,6 +302,19 @@
 .handles[data-inside] {
   --r: 0px;
   --_handle: var(--tone, var(--accent-cyan));
+}
+
+/* Inside, a corner's handle is a small square in its corner, not an L (D-503: a piece has no L's). */
+.handles[data-inside] .handle[data-k='c']::after {
+  width: calc(3 * var(--th));
+  height: calc(3 * var(--th));
+  border: 0;
+  background: var(--_handle);
+}
+
+.handles[data-inside] .handle[data-k='c']:is(:hover, [data-on])::after {
+  width: calc(4 * var(--th));
+  height: calc(4 * var(--th));
 }
 
 .edge[data-e='e'] { top: calc(-1 * var(--r)); bottom: calc(-1 * var(--r)); right: calc(-1 * var(--r)); width: calc(var(--line-w) * var(--zs, 1)); }

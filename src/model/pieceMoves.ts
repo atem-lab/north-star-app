@@ -31,11 +31,13 @@ export function nearClearIn(box: Box, others: Box[]): Pick<Box, 'x' | 'y'> {
   return { x: box.x, y: box.y }
 }
 
-// ---- Sticking (D-210): a matrix or a table dropped near a plane's edge sits one grid step out from it and is bound to
-// it: it moves with the plane, and what it shows is that plane's cards.
+// ---- Sticking (D-210): a matrix or a table dropped near a plane's edge sits against it (D-503, the seam: before, one
+// grid step out) and is bound to it: it moves with the plane, and what it shows is that plane's cards.
 
 export type Side = 'left' | 'right' | 'top' | 'bottom'
-export const STICK_GAP = GRID
+export const STICK_GAP = 0
+// Where one stuck before the seam (D-503) still sits until its plane next moves, which closes it: one grid step out.
+const OLD_GAP = GRID
 // How near an edge a drop sticks, in canvas px at zoom 1 (the UI: 48 screen px).
 export const STICK_REACH = 48
 
@@ -64,12 +66,13 @@ export function stickTarget(box: Box, planes: (Box & { id: string })[], reach: n
   return best && { plane: best.plane, box: best.box, side: best.side }
 }
 
-// The side of `plane` a piece touches (D-215): one grid step out from that edge and alongside it; null when it's apart.
+// The side of `plane` a piece touches (D-215): against that edge (or a grid step out, stuck before D-503) and alongside
+// it; null when it's apart.
 export function touchSide(box: Box, plane: Box): Side | null {
   const side = sideOf(box, plane)
   const gap = side === 'right' ? box.x - (plane.x + plane.w) : side === 'left' ? plane.x - (box.x + box.w) : side === 'bottom' ? box.y - (plane.y + plane.h) : plane.y - (box.y + box.h)
   const along = side === 'right' || side === 'left' ? box.y < plane.y + plane.h && plane.y < box.y + box.h : box.x < plane.x + plane.w && plane.x < box.x + box.w
-  return along && Math.abs(gap - STICK_GAP) <= 1 ? side : null
+  return along && (Math.abs(gap - STICK_GAP) <= 1 || Math.abs(gap - OLD_GAP) <= 1) ? side : null
 }
 
 // Which side of `plane` a stuck piece sits on.

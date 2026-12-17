@@ -181,3 +181,54 @@ export const LeaveIcon = path('M5.25 2.5h-2.5v7h2.5M7.5 4 9.5 6l-2 2M9.25 6H4.75
 export const InviteIcon = path('M4.5 5.5a1.75 1.75 0 1 0 0-3.5 1.75 1.75 0 0 0 0 3.5zM1.75 9.75c0-1.75 1.25-2.75 2.75-2.75s2.75 1 2.75 2.75M9.25 3.5v3M7.75 5h3')
 // A code to join with: brackets.
 export const CodeIcon = path('M4.25 3.25 1.75 6l2.5 2.75M7.75 3.25 10.25 6l-2.5 2.75')
+
+// ── A piece's tools (D-503) ──
+// What a piece's spine holds (PieceSpine.tsx, D-500), drawn as its kind's glyph is (glyphs.tsx' `Kind`, set A "Çizgi"):
+// one 20 grid, a 1.6 stroke, square ends and corners, a filled part only where it says what it is (focus' middle, a
+// link's bridge). The spine draws them at 18 px; in `⋯`'s list they take the row's size.
+function Tool({ children, stroke = 1.6 }: { children: ReactNode; stroke?: number }) {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="square" strokeLinejoin="miter">
+      {children}
+    </svg>
+  )
+}
+const tool = (d: string, filled?: string) => () => (
+  <Tool>
+    <path d={d} />
+    {filled && <path d={filled} fill="currentColor" stroke="none" />}
+  </Tool>
+)
+
+// Focus: corners round a filled middle.
+export const PieceFocusIcon = tool('M2.5 7V2.5H7 M13 2.5h4.5V7 M17.5 13v4.5H13 M7 17.5H2.5V13', 'M7.5 7.5h5v5h-5z')
+// Edit: a pencil.
+export const PieceEditIcon = tool('M3 17l1.2-4.4 9.2-9.2 3.2 3.2-9.2 9.2z M11.6 5.2l3.2 3.2')
+// Link to a plane: two blocks and the bridge between them; unlink: the two apart, the bridge broken.
+export const PieceLinkIcon = tool('M2.5 5h6v10h-6z M11.5 5h6v10h-6z', 'M8.5 8.75h3v2.5h-3z')
+export const PieceUnlinkIcon = tool('M2.5 5h5v10h-5z M12.5 5h5v10h-5z M9 8.5h.5 M10.5 11.5h.5')
+// Unframe: the frame dashed away from its rows; frame: drawn round them again.
+export const PieceUnframeIcon = tool('M2.5 2.5h3 M8.5 2.5h3 M14.5 2.5h3v3 M17.5 8.5v3 M17.5 14.5v3h-3 M11.5 17.5h-3 M5.5 17.5h-3v-3 M2.5 11.5v-3 M2.5 5.5v-3 M6 7.5h8 M6 10.5h8 M6 13.5h4.5')
+export const PieceFrameIcon = tool('M2.5 2.5h15v15h-15z M6 7.5h8 M6 10.5h8 M6 13.5h4.5')
+// Conversations inside: a speech box.
+export const PieceCommentIcon = tool('M2.5 3.5h15v10H9.5L5.5 17v-3.5h-3z')
+// More: three squares.
+export const PieceMoreIcon = tool('', 'M3 8.75h2.5v2.5H3z M8.75 8.75h2.5v2.5h-2.5z M14.5 8.75H17v2.5h-2.5z')
+// Done: a tick, heavier.
+export const PieceDoneIcon = () => (
+  <Tool stroke={2}>
+    <path d="M3.5 10.5l4 4 9-9" />
+  </Tool>
+)
+// Move to another canvas: an arrow into a box.
+export const PieceMoveIcon = tool('M10.5 3h7v14h-7 M2.5 10h10 M9 6.5l3.5 3.5L9 13.5')
+// Also on another canvas: two sheets and a plus.
+export const PieceAlsoIcon = tool('M6.5 2.5h11v11 M2.5 6.5h11v11h-11z M8 9.5v5 M5.5 12h5')
+// Delete: a bin.
+export const PieceDeleteIcon = tool('M3 5.5h14 M7.5 5.5V3h5v2.5 M4.75 5.5l.9 12h8.7l.9-12 M8.5 9v5 M11.5 9v5')
+// Setup: three sliders, each line broken round its knob.
+export const PieceSetupIcon = tool('M2.5 5.5h3 M8.5 5.5h9 M5.5 4h3v3h-3z M2.5 10h9 M14.5 10h3 M11.5 8.5h3v3h-3z M2.5 14.5h5 M10.5 14.5h7 M7.5 13h3v3h-3z')
+// Its kind's own tools: four squares.
+export const PieceToolsIcon = tool('M3 3h5.5v5.5H3z M11.5 3H17v5.5h-5.5z M3 11.5h5.5V17H3z M11.5 11.5H17V17h-5.5z')
+// On several canvases: two sheets.
+export const PieceWhereIcon = tool('M5.5 2.5h12v12 M2.5 5.5h12v12h-12z')

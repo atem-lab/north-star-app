@@ -1,6 +1,6 @@
 // `piece-made` "Stick it to a plane" (lessons.ts, D-349): a plane and a features table beside it on the canvas,
 // the table in edit mode, no HUD. The hand takes the table and moves it to the plane's right edge: near it the table
-// snaps one step out and shows it'll link (the real stick hint); let go, it's stuck (`⇆ 02 Product` on it), its rows
+// snaps against it and shows it'll link (the real stick hint); let go, it's stuck (a seam in the plane's colour, D-503), its rows
 // now the plane's (what the drop would write shown with set()).
 import { setEditing } from '../../views/workspace/canvas/viewStore'
 import { aim, camera, cursor, onCanvas, onStage, run, set, wait, type Ctx, type Scene } from '../director'
@@ -13,7 +13,7 @@ const DONE = `${T} button[aria-label="done"]`
 // the plane and lower, free.
 const START = { x: CLEAR.x + 600, y: CLEAR.y + 75, w: 375 }
 const stuck = tableF(true, { w: START.w })
-// Where its grab point lands: the table's left edge one step off the plane's right one.
+// Where its grab point lands: the table's left edge on the plane's right one.
 const to = (c: Ctx) => {
   const free = START
   const a = GRAB()

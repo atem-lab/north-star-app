@@ -7,7 +7,7 @@ and the console pill under the piece. Picked by the user over three rounds of de
 - `.demo/piece-look/` (five directions), `.demo/piece-spine/` (the spine's six variants: "Araçlı sırt" picked),
   `.demo/spine-tools/` (links, tools that don't fit, edit mode), `.demo/spine-final/` (the final look, served at
   http://127.0.0.1:5471/.demo/spine-final/). The final one is the reference: when this text and it disagree, ask.
-- Picked: **L0** (links as today), **O2** (tools that don't fit go into `⋯`), **E3** (edit: the spine turns black),
+- Picked: **L0** (links as today; replaced by the seam, D-503), **O2** (tools that don't fit go into `⋯`), **E3** (edit: the spine turns black),
   **the flag** (small on the screen, the spine thins to a line and the name becomes a flag).
 
 Not to be confused with the workspace's spine (D-496, `Spine.tsx`, the HUD's paper column). In code this one is
@@ -30,10 +30,17 @@ then the kind's own (a table's pager, a timeline's weeks, the documents' tools).
 one slot always (`focus`, or `done` in edit) plus `⋯`. Only a very long name on a short piece is still cut with `…`,
 its whole name on hover.
 
-**Linked (L0, as today).** The bond between a lens and its plane stays as it is drawn now (`.bondGap`'s `· ›` cells
-and the notch when touching, the line when apart, D-210, D-215). The plane's number moves from the console's
-`⇆ 01 Pazar ▾` to the top of the lens's spine: `⇆ 01` on a cell in the plane's colour. Unlinking is the spine's `⇆`
-tool.
+**Linked: the seam (D-503, replacing L0's `⇆ 01` on the spine, picked from `.demo/piece-polish/`).** A stuck lens sits
+against its plane, no gap. Along the edge they share, a band in the plane's colour, 4 screen px, 6 while either is
+pointed at, with `unlink` in its middle for an editor (its word names the plane); apart, a line in the plane's
+colour. A lens stuck before D-503 sits a grid step out, read as touching, until its plane next moves. The spine's
+link tool links and unlinks (its icon `unlink` once stuck); nothing about the plane on the spine or the flag.
+
+**Polish (D-503).** The icons are one outline set ("Çizgi"): the kinds' and the tools' on a 20 grid, a 1.6 stroke,
+square ends. The glyph and each tool sit in a cell a little taller than a control (34 px) at 18 px; a hairline over
+the tools; a tool pointed at is a block of the spine's ink with its glyph in the kind's colour (in edit the other way
+round). It opens at once. Pieces have no corner L's: a peer's selection and a drag's landing are a line round it,
+edit's corner handles small squares inside.
 
 **Edit (E3).** Nothing is added outside the piece, its size, place, spine width and contents stay exactly as when
 done (the user's rule: what you see while moving and sizing is what you get). The spine turns black, its icon,
@@ -46,8 +53,7 @@ asks in the hazard confirm.
 **Small on the screen: the flag.** When a piece is narrower than 240 or shorter than 110 screen px, its spine thins
 to a 6 px line in its colour and the name becomes a flag: a block in the same colour across the top-left, inside the
 piece, starting where the line starts (a Γ). The flag is as wide as the name, never wider than the piece, two lines
-at most (Mona Sans 12 px caps; 10 px under 150 px wide, 9 under 100, where the kind's icon and `⇆ 01` drop out). A
-linked lens's flag starts with `⇆ 01` in its plane's colour. Decided per piece from the shown zoom, so a big plane
+at most (Mona Sans 12 px caps; 10 px under 150 px wide, 9 under 100, where the kind's icon drops out). Decided per piece from the shown zoom, so a big plane
 may still wear its spine while a short timeline beside it flies a flag. No tools while flagged: a double-click
 focuses, a drag on the flag moves (as the spine does). This replaces the name growing down onto the piece (D-372)
 and the kind tab going wordless under 50 % (D-370).
@@ -90,7 +96,7 @@ the bonds (≈ L1328–1379), the unframed morph (`ghostWindow`).
    theme, reduced motion; nothing in the app yet. The user looks at it there before step 3.
 3. *(Done, with 4 and 5: b3fa2777.)* **Framed pieces wear it:** `PieceBoxOf` switches; `PlaneConsole`'s tools move to `usePieceTools`; edit (E3) with
    the name typed on the spine; the band, `KindTab`, `NameField`'s look and the console pill go for framed pieces.
-4. **Links (L0):** `⇆ 01` on the lens's spine, unlink from its tool; the bonds unchanged.
+4. **Links (L0):** `⇆ 01` on the lens's spine, unlink from its tool; the bonds unchanged. *(Replaced by the seam, D-503.)*
 5. **The flag**, per piece on the shown zoom; D-370's wordless tab and D-372's grow-down go.
 6. *(Done: bc268848; the old console deleted, a workspace's budget 922 KB, the user's call.)* **Unframed and touch** once §4 is answered; the kind's own tools when unframed.
 7. *(Done: the welcome v5 and piece-made v3, a release `2026-12-17-piece-edge`, the glossary's console; flows

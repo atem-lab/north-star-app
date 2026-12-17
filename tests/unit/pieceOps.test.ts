@@ -60,9 +60,10 @@ describe('model: what follows a plane, the nearest clear place', () => {
     expect(stuckChain(ws.pieces, ID.planeA).map((p) => p.id)).toEqual([ID.deck, TL])
     const a = piece(ws, ID.planeA)!
     const moves = followerMoves(ws.pieces, ID.planeA, a, { ...a, h: 700 })
-    // The deck touches the bottom: stays on it (y = 700 + 25); the timeline, apart from the deck, moves as its corner.
-    expect(moves.find((m) => m.id === ID.deck)!.to).toMatchObject({ x: 0, y: 725 })
-    expect(moves.find((m) => m.id === TL)!.to).toMatchObject({ x: 0, y: 1250 })
+    // The deck touches the bottom and the timeline the deck's (stuck before D-503, a grid step out): each stays on its
+    // edge, the gap closed (y = 700, then 700 + 500).
+    expect(moves.find((m) => m.id === ID.deck)!.to).toMatchObject({ x: 0, y: 700 })
+    expect(moves.find((m) => m.id === TL)!.to).toMatchObject({ x: 0, y: 1200 })
     expect(withStuck([ID.planeA], ws.pieces).map((p) => p.id).sort()).toEqual([ID.deck, ID.planeA, TL].sort())
   })
 
@@ -117,7 +118,7 @@ describe('create_piece', () => {
     const t = createPiece(ctx, { kind: 'table', canvas: 'main', stuck_to: ID.planeA })
     const ws = run(ctx, [t])
     const table = piece(ws, t.ids.$new)!
-    expect(table).toMatchObject({ stuckTo: ID.planeA, x: 960 + 25, y: 0 })
+    expect(table).toMatchObject({ stuckTo: ID.planeA, x: 960, y: 0 })
     expect(table.table!.rows.rules[0]).toEqual({ field: 'plane', values: [ID.planeA], auto: true })
     const m = createPiece(ctx, { kind: 'matrix', canvas: 'main', stuck_to: ID.planeA, setup: { rows: { type: 'idea', items: [] }, cols: { noun: 'criteria', items: [{ id: 'i1', name: 'impact' }] }, cell: 'scale', steps: [] } })
     expect((m.writes[0].set!.matrix as { rows: { plane?: string } }).rows.plane).toBe(ID.planeA)
@@ -164,8 +165,8 @@ describe('resize, arrange with followers and sticking', () => {
     expect(plan).toMatchObject({ op: 'resize', label: 'resize a plane', meta: { kind: 'plane' } })
     const ws = run(ctx, [plan])
     expect(piece(ws, ID.planeA)).toMatchObject({ w: 1000, h: 700 })
-    expect(piece(ws, ID.deck)).toMatchObject({ y: 725 })
-    expect(piece(ws, TL)).toMatchObject({ y: 1250 })
+    expect(piece(ws, ID.deck)).toMatchObject({ y: 700 })
+    expect(piece(ws, TL)).toMatchObject({ y: 1200 })
     throwsRefused(() => resize(ctx, { id: ID.planeA, w: 100, h: 100 }), /at least 325/)
     const open = ctxOf(project(ctx.ws, [updatePiece(ctx, { id: TABLE, framed: false })]))
     throwsRefused(() => resize(open, { id: TABLE, w: 900, h: 500 }), /as big as what it shows/)
@@ -185,8 +186,8 @@ describe('resize, arrange with followers and sticking', () => {
     expect(plan.meta).toEqual({ kind: 'plane' })
     const ws = run(ctx, [plan])
     expect(piece(ws, ID.planeA)).toMatchObject({ x: 100, y: 50 })
-    expect(piece(ws, ID.deck)).toMatchObject({ x: 100, y: 675 })
-    expect(piece(ws, TL)).toMatchObject({ x: 100, y: 1200 })
+    expect(piece(ws, ID.deck)).toMatchObject({ x: 100, y: 650 })
+    expect(piece(ws, TL)).toMatchObject({ x: 100, y: 1150 })
     expect(arrange(ctx, { items: [ID.planeA], by: [100, 50], carry: false }).writes).toHaveLength(1)
   })
 
@@ -196,14 +197,14 @@ describe('resize, arrange with followers and sticking', () => {
     expect(plan.writes).toEqual([{ coll: 'pieceSpots', id: `${C2}_${ID.planeB}`, patch: { x: 0, y: 100 } }])
   })
 
-  it('stick: a table dropped near a plane edge snaps one step out and sticks (one patch); far away it stays as it was', () => {
+  it('stick: a table dropped near a plane edge snaps against it and sticks (one patch); far away it stays as it was', () => {
     const ctx = ctxOf(stuckWs())
     // planeB's right edge is at 2060: dropped at 2100, 40 px out.
     const plan = arrange(ctx, { to: [{ id: TABLE, x: 2100, y: 10 }], stick: true })
     expect(plan.label).toBe('stick a table')
     expect(plan.writes).toHaveLength(1)
     const ws = run(ctx, [plan])
-    expect(piece(ws, TABLE)).toMatchObject({ x: 2060 + 25, y: 0, stuckTo: ID.planeB })
+    expect(piece(ws, TABLE)).toMatchObject({ x: 2060, y: 0, stuckTo: ID.planeB })
     expect(piece(ws, TABLE)!.table!.rows.rules[0]).toEqual({ field: 'plane', values: [ID.planeB], auto: true })
     const far = arrange(ctx, { to: [{ id: TABLE, x: 4000, y: 0 }], stick: true })
     expect(far.label).toBe('move a table')
@@ -366,6 +367,6 @@ describe('canvases', () => {
     const ws = run(ctx, plans)
     const plane = ws.pieces.find((p) => p.name === 'People')!
     expect(plane.canvasId).toBe(plans[0].ids.$c)
-    expect(ws.pieces.find((p) => p.stuckTo === plane.id)).toMatchObject({ kind: 'kanban', x: plane.x + plane.w + 25 })
+    expect(ws.pieces.find((p) => p.stuckTo === plane.id)).toMatchObject({ kind: 'kanban', x: plane.x + plane.w })
   })
 })

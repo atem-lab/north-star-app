@@ -9058,3 +9058,24 @@ organisation may have off, and may cite nothing); links to the site in a reader'
 in Claude Console → Settings → Capabilities); the bundle and loads over their baselines (first load 202.0/202, the
 workspaces page 673.0/671.5, listeners 30/28 and 49/47): the user's call; a run against two other sites, timed; the
 face's rows from `values`.
+
+### D-503 · 2026-12-17 · Accepted (the user picked from `.demo/piece-polish/`): pieces' icons "Çizgi", the seam for links, no L's on pieces
+**Context:** after seeing D-500's spine in the real app the user said the icons were neither nice nor clear, the spine
+needed polish, linked pieces didn't look good (nor did the earlier alternatives), the pieces' kind icons should be gone
+over too, and the L's round pieces could go ("onlar eski ui designdan kalma"). `.demo/piece-polish/` (port 5471) showed
+three icon sets (A outline, B solid, C two-tone) with new tool icons, a polished spine and six link looks.
+**Decision:** (1) icons, set A "Çizgi" (the user: "çizgi"): every piece kind (glyphs.tsx' `PIECE_GLYPH`) and every tool on
+a piece's spine (hudIcons.tsx' `Piece*Icon`) on one 20 grid, a 1.6 stroke, square ends and corners, outlines with a
+filled part only where it says what it is; a lens's link tool shows `unlink` once stuck. (2) The spine polished: its
+glyph and each tool in a cell a little taller than a control (`--spine-cell`, 34) at the HUD's 18 px icon size, a hairline
+over the tools, a tool pointed at a block of the spine's ink with its glyph in the kind's colour (in edit the other way
+round); it opens at once (no width transition). (3) Links, the seam "Dikiş" (the user: "dikiş", replacing L0's `⇆ 01`
+on the spine and the `· ›` gap with its notch): a stuck piece sits against its plane (`STICK_GAP` 0; one stuck before
+still reads as touching a grid step out until its plane next moves, which closes it); along the edge they share a band
+in the plane's colour, 4 screen px, 6 while either is pointed at, with `unlink` in its middle for an editor (its word
+names the plane); apart, a line in the plane's colour. (4) No L's on pieces: their marks are `bare` (nothing on hover or
+selected, the spine says it), a peer's selection and where a dragged piece lands a line round it, edit's corner handles
+small squares inside. Cards, text and the rest keep their L's.
+**Rejected:** icon sets B (solid) and C (two-tone); links as a hinge, a pin, the family's colour, a ribbon, a tab (k1,
+k3–k6 in the demo).
+**Not yet:** the user to see it in the real app (dark and light, 25 % and 400 %, a stuck piece made before, touch).

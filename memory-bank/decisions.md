@@ -204,7 +204,7 @@ feature comes back as a piece, and check them with the user then.
 - Motion `full | reduced | system` (default full), read through `useMotion().reduced`; background on/off (D-030, D-063).
 
 ## Canvas and pieces
-- A piece's spine (D-500, docs/specs/piece-spine.md; built 2026-12-17, not pushed; it replaces D-223/D-370/D-372's name in the top edge, D-263's band and D-264/D-393's console pill for framed pieces): a coloured column on the left edge, the kind icon and the name up it, tools while pointed at with the rest in `⋯`, the name's room before tools; links as today with `⇆ 01` on the spine (L0); edit the spine black, nothing outside the piece or over it (E3); small on the screen the spine a 6 px line and the name a flag.
+- A piece's spine (D-500, docs/specs/piece-spine.md; built 2026-12-17, not pushed; it replaces D-223/D-370/D-372's name in the top edge, D-263's band and D-264/D-393's console pill for framed pieces): a coloured column on the left edge, the kind icon and the name up it, tools while pointed at with the rest in `⋯`, the name's room before tools; a stuck lens sits against its plane joined by a seam in the plane's colour, `unlink` on it when pointed at (D-503, replacing L0's `⇆ 01`); its icons and the kinds' one outline set, "Çizgi" (D-503); no L's round pieces (D-503); edit the spine black, nothing outside the piece or over it (E3); small on the screen the spine a 6 px line and the name a flag.
 - A workspace has one or more canvases (D-302, docs/specs/canvases.md; session 1 built D-305: `canvases/`, `canvasId` on
   pieces and canvas text, `?canvas=`, the breadcrumb's prompt, a camera each, finder `here | this canvas | everywhere`;
   items shared; pieces moved with what's stuck to them, D-306; one piece on several, `pieceSpots/`, `⧉ 2`, D-307;
@@ -335,9 +335,10 @@ feature comes back as a piece, and check them with the user then.
 - Unframed (D-228, D-289): matrix, table, documents, document, kanban, timeline; edit mode's `[unframe]` lays it on the
   canvas at its own size, live there, `[frame]` back (`open`, shared); its box exactly its contents' (`shownBox.ts`,
   measured ones in `sizes.ts`), the stored w/h the window's; it only moves.
-- Sticking (D-210, D-215): moved within 48 screen px of a plane's edge it snaps one step out and is linked (`stuckTo`; alt
-  free): a table's rule becomes `plane is …`, a matrix's typed axes the plane. Shown quietly (faint `· ›` touching, a
-  thin line apart, under the pieces); the console's `⇆ 01 Pazar ▾` links and unlinks; the plane carries it.
+- Sticking (D-210, D-215, D-503): moved within 48 screen px of a plane's edge it snaps against it and is linked (`stuckTo`; alt
+  free): a table's rule becomes `plane is …`, a matrix's typed axes the plane. Shown as a seam in the plane's colour
+  touching (`unlink` on it when pointed at), a line in that colour apart, under the pieces; the spine's link tool links
+  and unlinks; the plane carries it.
 - Beside (D-211): a plane's focus dock has `[⇆ kind · name]` for each piece stuck to it, opening it on the right (the
   screen split, `beside=`), each part its own view and dock; the line drags (25–75 %); a card selected lights its row,
   a row picked glides the plane to its card.
@@ -500,6 +501,7 @@ feature comes back as a piece, and check them with the user then.
 
 ## Rejected: don't propose again
 Tried or asked for and turned down by the user. Details in the log under the D-number.
+- For a piece (D-503): icon sets solid or two-tone; a lens's link as a hinge, a pin, the family's colour, a ribbon or a tab.
 - Google's own in-page account box (FedCM, One Tap) for signing in: only reliable on Google's drawn button, Chrome and Edge only, held back after closes (D-493).
 - Docs as the page as one centred reading column with folders as tiles and no tree (D-459): nobody knows where they are.
 - Places as: the place on the ground with the canvas a strip, a sheet of its own over the canvas's, every column a sheet, `full` as its piece in focus or a canvas of its own, a window, a drawer from the foot; a tab strip on the right column (D-457).

@@ -4,14 +4,14 @@
 // when they're the plane's (FocusedPlane). A plane is moved, resized and renamed only in edit mode (D-180), switched on
 // and off from its console; in edit mode it takes the drag, it's selected, and Delete takes it away. Escape or a click on
 // empty space lets go of the selection. `0` (or the side nav's fit) frames everything, or in focus the plane's contents.
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { previewOpen } from '../../../agent/preview'
 import { flushSync } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../../data/auth'
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
-import { canOpen, deletePiece, followTo, linkLens, openPiece, pieceRef, KIND_NAME, isBare, isHost, hostKinds, kindOfPiece, sticks, placeLens, STICK_GAP, STICK_REACH, stickTarget, touchSide, PIECE_MIN, PIECE_NAME_MAX, placePiece, renamePiece, snap, type Box } from '../../../data/pieces'
+import { canOpen, deletePiece, followTo, linkLens, openPiece, pieceRef, KIND_NAME, isBare, isHost, hostKinds, kindOfPiece, sticks, placeLens, STICK_REACH, stickTarget, touchSide, PIECE_MIN, PIECE_NAME_MAX, placePiece, renamePiece, snap, type Box } from '../../../data/pieces'
 import { HazardConfirm } from '../../../ui/patterns/HazardConfirm'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { useCommit } from '../../../ui/foundation/useCommit'
@@ -45,7 +45,8 @@ import { cardsByPlane, elsewhere } from '../../../data/places'
 import { runCells } from '../../../ui/primitives/Appear'
 import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { TypeBadge } from '../cards/TypeBadge'
-import { BinIcon, CheckIcon, CopyIcon, DownloadIcon, EditIcon, GearIcon, GrowIcon, LinkIcon, ListIcon, MinusIcon, MoveIcon, NewTabIcon, OpenIcon, PlaceIcon, PlusIcon, ShareIcon, ShrinkIcon, SpeechIcon, TargetIcon, WriteIcon } from '../../../ui/primitives/hudIcons'
+import { BinIcon, DownloadIcon, EditIcon, LinkIcon, MinusIcon, MoveIcon, NewTabIcon, OpenIcon, PlaceIcon, ShareIcon, SpeechIcon, WriteIcon, PieceAlsoIcon, PieceCommentIcon, PieceDeleteIcon, PieceDoneIcon, PieceEditIcon, PieceFocusIcon, PieceFrameIcon, PieceLinkIcon, PieceMoveIcon, PieceSetupIcon, PieceToolsIcon, PieceUnframeIcon, PieceUnlinkIcon, PieceWhereIcon } from '../../../ui/primitives/hudIcons'
+import { Button } from '../../../ui/primitives/Button'
 import { CARRIED, carriedStyle, Landing, Marks, ZOOM_SETTLE_MS, type Handle as MarkHandle } from '../../../ui/primitives/Marks'
 import { PieceSpine, spineInset, type SpineAt, type SpineTool } from './PieceSpine'
 import { DrawSection } from './DrawSection'
@@ -226,7 +227,7 @@ export function CanvasView() {
   const bonds = (layer: 'under' | 'over') =>
     shown.map((p) => {
       const plane = p.stuckTo && sticks(p) ? hostsBox.find((x) => x.id === p.stuckTo) : undefined
-      return plane ? <Bond key={`bond-${layer}-${p.id}`} piece={p} plane={plane} zoom={zoom} layer={layer} /> : null
+      return plane ? <Bond key={`bond-${layer}-${p.id}`} wid={wid} piece={p} plane={plane} zoom={zoom} layer={layer} editor={editor} /> : null
     })
   // What can be stuck to, as boxes (D-210): planes, and kanbans for timelines (D-262).
   const hostsBox = shown.filter((p) => isHost(p)).map((p) => ({ id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, name: p.name, kind: kindOfPiece(p) }))
@@ -965,8 +966,8 @@ export function CanvasView() {
     >
       <div ref={lens} className={styles.lens}>
       <World wid={wid} size={size} zoom={zoom}>
-        {/* What's linked to a plane (D-210, D-215): touching, ASCII in the gap; apart, a thin line. Under the pieces, so a
-            line never crosses one. */}
+        {/* What's linked to a plane apart from it (D-210, D-215, D-503): a line in its colour, under the pieces, so it never
+            crosses one. */}
         {bonds('under')}
         {pieces.map((p, i) => (
           <PieceBox
@@ -988,7 +989,7 @@ export function CanvasView() {
             host={sticks(p) && p.stuckTo ? (hostsBox.find((x) => x.id === p.stuckTo) ?? null) : null}
           />
         ))}
-        {/* The notches of what's linked to a plane, on its edge (D-215). */}
+        {/* The seams of what's stuck to a plane, over the edge they share (D-503). */}
         {bonds('over')}
         {/* The canvas's own sections over its planes (no fill, so they hide nothing), its text over them (D-188). */}
         <Text labels={canvasLabels} layer="frames" live editor={editor} zoom={zoom} carry={pieceCarry} />
@@ -1320,40 +1321,48 @@ type BoxProps = {
   host: (Box & { id: string; name?: string; kind: PieceKind }) | null
 }
 
-// A link between a plane and a matrix or table (D-210, D-215), quiet grey, cyan while either is under the pointer.
-// Touching (one grid step out): the gap along what they share holds faint `· ›` cells (9 px, pointing away from the
-// plane) and the plane's edge a notch there. Apart: a thin straight line from the middle of the plane's side facing it
-// to the piece's, never dashed, a notch where it leaves. No motion.
-// Drawn in two layers: the gap and the line under the pieces, the notch over its plane's edge.
-function Bond({ piece, plane: at, zoom, layer }: { piece: WithId<Piece>; plane: Box & { id: string }; zoom: number; layer: 'under' | 'over' }) {
+// A link between a plane and what's stuck to it (D-210, D-215), as a seam (D-503, picked from `.demo/piece-polish/`):
+// touching (stuck, it sits against the plane), a band in the plane's colour along the edge they share, 4 screen px, 6
+// while either is under the pointer, with `unlink` in its middle for an editor; apart, a line in the plane's colour from
+// the middle of the plane's side facing it to the piece's. No motion. Which plane it is the colour says, its name the
+// unlink's word.
+// Drawn in two layers: the line under the pieces (it never crosses one), the seam and its button over their edges.
+function Bond({ wid, piece, plane: at, zoom, layer, editor }: { wid: string; piece: WithId<Piece>; plane: Box & { id: string; name?: string; kind: PieceKind }; zoom: number; layer: 'under' | 'over'; editor: boolean }) {
   const box = useCanvasView((s) => s.following[piece.id]) ?? piece
   const plane = useCanvasView((s) => s.following[at.id]) ?? at
   const lit = useCanvasView((s) => s.bondHover === piece.id || s.bondHover === at.id)
   const side = touchSide(box, plane)
+  const style = { '--host': PIECE_TONE[at.kind], '--zs': 1 / zoom } as CSSProperties
   if (side) {
+    if (layer === 'under') return null
     const across = side === 'right' || side === 'left'
     const a = across ? Math.max(box.y, plane.y) : Math.max(box.x, plane.x)
     const b = across ? Math.min(box.y + box.h, plane.y + plane.h) : Math.min(box.x + box.w, plane.x + plane.w)
-    const inset = 12
-    const len = Math.max(0, b - a - 2 * inset)
-    const notch = across
-      ? { left: side === 'right' ? plane.x + plane.w - 1 : plane.x - 1, top: a + inset, width: 2, height: len }
-      : { top: side === 'bottom' ? plane.y + plane.h - 1 : plane.y - 1, left: a + inset, height: 2, width: len }
-    const gap = across
-      ? { left: side === 'right' ? plane.x + plane.w : box.x + box.w, top: a + inset, width: STICK_GAP, height: len }
-      : { top: side === 'bottom' ? plane.y + plane.h : box.y + box.h, left: a + inset, width: len, height: STICK_GAP }
-    const glyph = side === 'right' ? '›' : side === 'left' ? '‹' : side === 'bottom' ? '⌄' : '⌃'
-    const cols = Math.floor(gap.width / BOND_CELL)
-    const rows = Math.floor(gap.height / BOND_CELL)
-    const text = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => ((r + c) % 2 ? glyph : '·')).join('')).join('\n')
-    return layer === 'over' ? (
-      <span className={styles.notch} data-learn="bond" data-lit={lit || undefined} data-screen-sized style={notch} aria-hidden />
-    ) : (
-      <span className={styles.bondGap} data-learn="bond" data-lit={lit || undefined} style={gap} aria-hidden>
-        {text}
-      </span>
+    // The middle of what's between them: their shared edge, or the step one stuck before the seam still keeps.
+    const edge = side === 'right' ? (plane.x + plane.w + box.x) / 2 : side === 'left' ? (plane.x + box.x + box.w) / 2 : side === 'bottom' ? (plane.y + plane.h + box.y) / 2 : (plane.y + box.y + box.h) / 2
+    const seam = across ? { left: edge, top: a, height: b - a } : { top: edge, left: a, width: b - a }
+    const mid = across ? { left: edge, top: (a + b) / 2 } : { left: (a + b) / 2, top: edge }
+    return (
+      <>
+        <span className={styles.seam} data-learn="bond" data-across={across || undefined} data-lit={lit || undefined} data-screen-sized style={{ ...style, ...seam }} aria-hidden />
+        {lit && editor && (
+          <span
+            className={styles.unlinkAt}
+            data-screen-sized
+            style={{ ...style, ...mid }}
+            onPointerEnter={() => useCanvasView.setState({ bondHover: piece.id })}
+            onPointerLeave={() => useCanvasView.setState((s) => (s.bondHover === piece.id ? { bondHover: null } : {}))}
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            <Button icon size="sm" className={styles.unlink} label={`unlink from ${at.name || 'its plane'}`} onClick={() => void linkLens(wid, piece, null)}>
+              <PieceUnlinkIcon />
+            </Button>
+          </span>
+        )}
+      </>
     )
   }
+  if (layer === 'over') return null
   // Apart: from the plane's side facing it, its middle (kept inside the side), to the piece's facing side.
   const cx = (q: Box) => q.x + q.w / 2
   const cy = (q: Box) => q.y + q.h / 2
@@ -1363,18 +1372,12 @@ function Bond({ piece, plane: at, zoom, layer }: { piece: WithId<Piece>; plane: 
   const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi)
   const A = flat ? [dx > 0 ? plane.x + plane.w : plane.x, clamp(cy(box), plane.y + 30, plane.y + plane.h - 30)] : [clamp(cx(box), plane.x + 30, plane.x + plane.w - 30), dy > 0 ? plane.y + plane.h : plane.y]
   const B = flat ? [dx > 0 ? box.x : box.x + box.w, clamp(A[1], box.y + 20, box.y + box.h - 20)] : [clamp(A[0], box.x + 20, box.x + box.w - 20), dy > 0 ? box.y : box.y + box.h]
-  const notch = flat ? { left: A[0] - 1, top: A[1] - 10, width: 2, height: 20 } : { left: A[0] - 10, top: A[1] - 1, width: 20, height: 2 }
-  return layer === 'over' ? (
-    <span className={styles.notch} data-learn="bond" data-lit={lit || undefined} data-screen-sized style={notch} aria-hidden />
-  ) : (
-    <svg className={styles.bondLine} data-lit={lit || undefined} data-screen-sized aria-hidden>
-      <line x1={A[0]} y1={A[1]} x2={B[0]} y2={B[1]} strokeWidth={1 / zoom} />
+  return (
+    <svg className={styles.bondLine} data-learn="bond" data-lit={lit || undefined} data-screen-sized style={style} aria-hidden>
+      <line x1={A[0]} y1={A[1]} x2={B[0]} y2={B[1]} />
     </svg>
   )
 }
-
-// The cells in the gap of a touching link (D-215): the backdrop's 9 px.
-const BOND_CELL = 9
 
 // What a piece shows of what's in it on the canvas (D-187): a plane's cards and text centred and fitted inside its box,
 // a few cards growing to fill it (D-363); nothing = its own (0, 0) at its corner. Its px inside its 1 px edge. A matrix is
@@ -1681,26 +1684,26 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
   const unframe: SpineTool | null =
     editor && canOpen(piece)
       ? open
-        ? { key: 'frame', label: 'frame', icon: <ShrinkIcon />, onPress: () => void openPiece(wid, piece, false) }
-        : { key: 'frame', label: 'unframe', icon: <GrowIcon />, 'data-learn': 'console-unframe', onPress: () => void openPiece(wid, piece, true) }
+        ? { key: 'frame', label: 'frame', icon: <PieceFrameIcon />, onPress: () => void openPiece(wid, piece, false) }
+        : { key: 'frame', label: 'unframe', icon: <PieceUnframeIcon />, 'data-learn': 'console-unframe', onPress: () => void openPiece(wid, piece, true) }
       : null
   // Unframed, its kind's own controls (a table's pages, a timeline's weeks, a documents list's tools) in a panel beside
   // the spine, and its setup.
   const kindTools: SpineTool[] =
     open && rec
       ? ([
-          rec.console && { key: 'tools', label: `the ${KIND_NAME[kind]}'s tools`, icon: <ListIcon />, panel: <rec.console piece={piece} editor={editor} toolClass="" /> },
-          rec.setup && editor && { key: 'setup', label: rec.setup.title, icon: <GearIcon />, on: setupOn, onPress: () => toggleSetup(piece.id) },
+          rec.console && { key: 'tools', label: `the ${KIND_NAME[kind]}'s tools`, icon: <PieceToolsIcon />, panel: <rec.console piece={piece} editor={editor} toolClass="" /> },
+          rec.setup && editor && { key: 'setup', label: rec.setup.title, icon: <PieceSetupIcon />, on: setupOn, onPress: () => toggleSetup(piece.id) },
         ] as (SpineTool | false | undefined)[]).filter((t): t is SpineTool => !!t)
       : []
   const restTools: SpineTool[] = [
-    { key: 'focus', label: 'focus', icon: <TargetIcon />, onPress: onFocus },
-    editor && { key: 'edit', label: 'edit', icon: <EditIcon />, onPress: () => setEditing(piece.id, true) },
+    { key: 'focus', label: 'focus', icon: <PieceFocusIcon />, onPress: onFocus },
+    editor && { key: 'edit', label: 'edit', icon: <PieceEditIcon />, onPress: () => setEditing(piece.id, true) },
     editor &&
       sticks(piece) && {
         key: 'link',
         label: host ? 'linked: change or unlink' : 'link to a plane',
-        icon: <LinkIcon />,
+        icon: host ? <PieceUnlinkIcon /> : <PieceLinkIcon />,
         items: [
           ...(host ? [{ key: 'unlink', label: 'unlink', onSelect: () => void linkLens(wid, piece, null) }] : []),
           ...planes.map((p) => ({ key: p.id, label: p.name || 'unnamed plane', current: p.id === host?.id, onSelect: () => void linkLens(wid, piece, p.id) })),
@@ -1710,21 +1713,21 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
     comments.count > 0 && {
       key: 'comment',
       label: `${plural(comments.count, 'conversation')} inside${comments.fresh ? ', something new' : ''}`,
-      icon: comments.mentioned ? '@' : <SpeechIcon />,
+      icon: comments.mentioned ? '@' : <PieceCommentIcon />,
       badge: comments.count,
       fresh: comments.fresh,
       keep: comments.fresh,
       onPress: comments.onOpen,
     },
-    piece.canvases && { key: 'where', label: `on ${piece.canvases.length} canvases: where`, icon: <CopyIcon />, badge: piece.canvases.length, onPress: (at: SpineAt) => toCanvas(at, { where: true }) },
+    piece.canvases && { key: 'where', label: `on ${piece.canvases.length} canvases: where`, icon: <PieceWhereIcon />, badge: piece.canvases.length, onPress: (at: SpineAt) => toCanvas(at, { where: true }) },
     ...kindTools,
   ].filter((t): t is SpineTool => !!t)
   const editTools: SpineTool[] = [
-    { key: 'done', label: 'done', icon: <CheckIcon />, tone: 'primary' as const, onPress: () => (commit(), setEditing(piece.id, false)) },
+    { key: 'done', label: 'done', icon: <PieceDoneIcon />, tone: 'primary' as const, onPress: () => (commit(), setEditing(piece.id, false)) },
     unframe,
-    editor && !piece.spot && { key: 'move', label: 'move to…', icon: <MoveIcon />, onPress: (at: SpineAt) => toCanvas(at) },
-    editor && { key: 'also', label: 'also on…', icon: <PlusIcon />, onPress: (at: SpineAt) => toCanvas(at, { share: true }) },
-    { key: 'delete', label: 'delete', icon: <BinIcon />, tone: 'danger' as const, onPress: () => askDeleteHere(piece.id) },
+    editor && !piece.spot && { key: 'move', label: 'move to…', icon: <PieceMoveIcon />, onPress: (at: SpineAt) => toCanvas(at) },
+    editor && { key: 'also', label: 'also on…', icon: <PieceAlsoIcon />, onPress: (at: SpineAt) => toCanvas(at, { share: true }) },
+    { key: 'delete', label: 'delete', icon: <PieceDeleteIcon />, tone: 'danger' as const, onPress: () => askDeleteHere(piece.id) },
   ].filter((t): t is SpineTool => !!t)
   return (
     <>
@@ -1766,9 +1769,11 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
           )}
         </span>
       )}
-      {/* Its marks (D-265, tier L, its kind's colour): hover, others' selection; in edit mode selected, with a cyan
-          handle on every corner and edge (an open one only moves), the moving edges lit and its size beside them. */}
+      {/* Its marks (D-265, tier L, its kind's colour), with no L's (D-503: its spine says it's pointed at or in edit):
+          others' selection a line round it; in edit a handle on every corner and edge inside it (an open one only
+          moves), the moving edges lit. */}
       <Marks
+        bare
         zoom={zoom}
         tier="l"
         short={Math.min(box.w, box.h)}
@@ -1799,7 +1804,6 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
             flag={!open}
             open={spineOpen}
             editing={editing}
-            link={host ? { label: hostLabel(host.name), tone: PIECE_TONE[host.kind] } : undefined}
             tools={editing ? editTools : restTools}
             onRename={ownName ? setDraft : undefined}
             onDone={() => (commit(), setEditing(piece.id, false))}
@@ -1832,16 +1836,13 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
         <Cards cards={cards} labels={labels} view={inner} live={false} editor={editor} />
       )}
     </div>
-    {carried && <Landing x={left} y={top} w={box.w} h={box.h} zoom={zoom} tier="l" tone={tone} />}
+    {carried && <Landing x={left} y={top} w={box.w} h={box.h} zoom={zoom} tier="l" tone={tone} bare />}
     </>
   )
 }
 
 // The handles of a framed piece in edit (D-500): none on its spine's side.
 const SPINE_HANDLES: MarkHandle[] = ['n', 'ne', 'e', 'se', 's']
-
-// A lens's plane on its spine's top (L0, D-500): the number its name starts with, else its first letters.
-const hostLabel = (name?: string) => leadingNumber(name ?? '')?.num ?? (name ?? '').trim().slice(0, 3).toUpperCase()
 
 // What deleting does, said as the `delete everywhere` answer when there are two (D-313).
 const everywhereIf = (two: boolean, line: string) => (two ? `Everywhere: ${line[0].toLowerCase()}${line.slice(1)}` : line)

@@ -147,30 +147,55 @@
   border-color: var(--accent-cyan);
 }
 
-/* A link between a plane and its matrix or table (D-215): quiet grey, cyan while either is under the pointer. No motion.
-   The notch on the plane's edge where it's linked. */
-.notch {
+/* A link between a plane and what's stuck to it (D-215) as a seam (D-503): in the plane's colour (`--host`), screen-sized
+   by `--zs`. Touching, a band along the edge they share, wider while either is under the pointer; apart, a line. */
+.seam {
+  --t: calc(var(--space-1) * var(--zs, 1));
   position: absolute;
   z-index: var(--z-2);
-  background: var(--edge);
+  width: var(--t);
+  background: var(--host);
   pointer-events: none;
+  translate: 0 calc(var(--t) / -2);
 }
 
-/* Touching: the gap holds faint `· ›` cells, 9 px each (drawn under the pieces). */
-.bondGap {
+.seam[data-across] {
+  translate: calc(var(--t) / -2) 0;
+}
+
+.seam:not([data-across]) {
+  height: var(--t);
+}
+
+.seam[data-lit] {
+  --t: calc(1.5 * var(--space-1) * var(--zs, 1));
+}
+
+/* Its `unlink`, in its middle at screen size: a block in the plane's colour, black under the pointer. */
+.unlinkAt {
   position: absolute;
-  overflow: hidden;
-  color: var(--fg-faint);
-  font-family: var(--font-mono);
-  font-size: var(--w-text-xs);
-  line-height: var(--lh-none);
-  letter-spacing: 0;
-  text-align: center;
-  white-space: pre;
-  pointer-events: none;
+  z-index: var(--z-3);
+  width: 0;
+  height: 0;
 }
 
-/* Apart: a thin straight line, never dashed, under the pieces so it never crosses one. */
+.unlinkAt > * {
+  position: absolute;
+  translate: -50% -50%;
+  scale: var(--zs, 1);
+}
+
+.unlink {
+  background: var(--host);
+  color: var(--on-accent);
+}
+
+.unlink:is(:hover, :focus-visible) {
+  background: var(--on-accent);
+  color: var(--host);
+}
+
+/* Apart: a straight line, never dashed, under the pieces so it never crosses one. */
 .bondLine {
   position: absolute;
   top: 0;
@@ -182,19 +207,12 @@
 }
 
 .bondLine line {
-  stroke: var(--line-hover);
-}
-
-.notch[data-lit='true'] {
-  background: var(--accent-cyan);
-}
-
-.bondGap[data-lit='true'] {
-  color: var(--accent-cyan);
+  stroke: var(--host);
+  stroke-width: calc(2 * var(--line-w) * var(--zs, 1));
 }
 
 .bondLine[data-lit='true'] line {
-  stroke: var(--accent-cyan);
+  stroke-width: calc(3 * var(--line-w) * var(--zs, 1));
 }
 
 .piece[data-away='true'] {

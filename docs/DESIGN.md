@@ -294,9 +294,10 @@ Values will be tuned against contrast checks (WCAG AA for text).
   D-393): a framed piece's left edge is a column in its kind's colour, 28 px on the screen (`--piece-spine`, 40 opened,
   `--piece-spine-open`), its contents starting right of it. At rest its glyph on top and its name written up it (the
   number magenta), whole before any tool but the first. Pointed at, tapped or with the keyboard in it, it widens over
-  the contents (they don't move) with its tools under the glyph, one per 30 px slot, most used first (focus, edit, a
+  the contents (they don't move) with its tools under the glyph, one per 34 px cell (D-503: icons one outline set, a tool pointed at a block of the spine's ink), most used first (focus, edit, a
   lens's link, unframe, conversations inside, where); what doesn't fit is in `⋯` with its words (O2). A lens stuck to a
-  plane wears `⇆ 01` on top in that plane's colour (L0). Edit (E3): the spine black, the kind's colour moves to its ink,
+  plane sits against it joined by a seam in that plane's colour, `unlink` on it when pointed at (D-503); no L's round a
+  piece. Edit (E3): the spine black, the kind's colour moves to its ink,
   the name typed where it reads, `done` first; a line and handles in the kind's colour inside the edge, none on the
   spine's side; nothing drawn outside the piece, so what you size is what you get. Small on the screen (under 240 ×
   110 px, `PIECE_FLAG`) it thins to a 6 px line (`--piece-spine-thin`) and the name flies as a flag over the top-left,

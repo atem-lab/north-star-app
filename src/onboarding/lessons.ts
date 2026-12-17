@@ -281,12 +281,12 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'piece-made', v: 3, format: 'lesson', roles: EDITORS, area: 'canvas', since: 'D-180, D-182, D-210, D-228, D-289, D-306, D-307, D-349, D-357, D-500',
+    id: 'piece-made', v: 4, format: 'lesson', roles: EDITORS, area: 'canvas', since: 'D-180, D-182, D-210, D-228, D-289, D-306, D-307, D-349, D-357, D-500, D-503',
     trigger: [{ event: 'piece-made' }],
     pages: [
       { title: "It's in edit mode", tab: 'edit', body: 'A new piece starts in edit mode: its left edge turns black and its name is typed there. Drag it to move it, pull an edge or a corner to resize it. Hold `alt` to move off the grid.', scene: 'edit-move-resize' },
       { kinds: [...LENSES, 'document'], title: 'Framed or unframed', tab: 'frame', body: "Framed, it's a window you open to work in. `unframe` on its left edge lays it on the canvas at its own size, live: click and type in it right there. Point at it and `frame` puts it back.", scene: 'unframe' },
-      { kinds: STICKING, title: 'Stick it to a plane', tab: 'stick', body: "Drop it near a plane's edge and it sticks: it reads only that plane's cards and moves with it, and `⇆ 01` on its left edge says which. Its link tool unsticks it; hold `alt` while dropping to stay free.", scene: 'stick' },
+      { kinds: STICKING, title: 'Stick it to a plane', tab: 'stick', body: "Drop it near a plane's edge and it sticks against it, joined by a seam in the plane's colour: it reads only that plane's cards and moves with it. `unlink` on the seam lets go; `alt` keeps it free.", scene: 'stick' },
       { title: 'Other canvases', tab: 'canvas', body: '`move to…` on its left edge takes the piece to another canvas, or to a new one you name right there. `also on…` puts the same piece on one more canvas; `⧉ 2` then says it is on two.', scene: 'canvases-share' },
       { title: "Done when you're done", tab: 'done', body: 'Press `done` on its left edge to leave edit mode: it looks just as it did in edit. Pieces only move in edit mode, so nothing shifts by accident; `edit` brings it back.', scene: 'edit-done' },
       { title: 'Nothing is lost', tab: 'undo', body: 'Deleting a piece asks first, and takes what it holds with it. Every change, a delete too, can be undone with `⌘Z` and done again with `⇧⌘Z`.' },

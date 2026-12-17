@@ -565,7 +565,8 @@ describe('pieces and canvases as ops (S6)', () => {
     const a = await apply(WID, buildBatch(ctx, [{ op: 'arrange', args: { items: [ID.planeA], by: [200, 100] } }]))
     await a.written
     expect(fake.data.get(path('pieces', ID.planeA))).toMatchObject({ x: 200, y: 100 })
-    expect(fake.data.get(path('pieces', ID.deck))).toMatchObject({ x: 200, y: 725 })
+    // Stuck a grid step out (before D-503): carried against the plane, the gap closed.
+    expect(fake.data.get(path('pieces', ID.deck))).toMatchObject({ x: 200, y: 700 })
     expect(useHistory.getState().past.map((s) => s.label)).toEqual(['move a plane'])
     await undo()
     await settle()

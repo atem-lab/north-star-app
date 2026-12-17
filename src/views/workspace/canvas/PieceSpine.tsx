@@ -1,8 +1,8 @@
 // A piece's spine (D-500, docs/specs/piece-spine.md): the coloured column down a framed piece's left edge, holding its
 // kind, its name and its tools. At rest: its kind's glyph and its name written up it. Opened (pointed at, tapped, the
 // keyboard in it): wider over the contents (they don't move) with its tools under the glyph, one per slot, what doesn't
-// fit in `⋯` with its words (O2); the whole name is kept before any tool but the first, which always stays. A lens on a plane wears
-// the plane's number on top, `⇆ 01`, in that plane's colour (L0). In edit (E3) the spine turns black, the kind's colour
+// fit in `⋯` with its words (O2); the whole name is kept before any tool but the first, which always stays. A lens's
+// plane is said by the seam between them (CanvasView's `Bond`, D-503), not here. In edit (E3) the spine turns black, the kind's colour
 // moves to its ink, the name is typed where it reads; nothing is drawn outside the piece. Small on the screen (FLAG) it
 // thins to a line and the name flies as a flag across the piece's top-left, as wide as the name, never past the piece.
 //
@@ -14,7 +14,7 @@ import { Field } from '../../../ui/primitives/Field'
 import { Label } from '../../../ui/primitives/Label'
 import { Menu } from '../../../ui/patterns/Menu'
 import { Popover } from '../../../ui/patterns/Popover'
-import { MoreIcon } from '../../../ui/primitives/hudIcons'
+import { PieceMoreIcon } from '../../../ui/primitives/hudIcons'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { PIECE_TONE } from '../../../ui/foundation/pieceTone'
 import { PIECE_FLAG } from '../../../ui/foundation/feel'
@@ -60,8 +60,6 @@ type Props = {
   // Its tools are shown (pointed at, tapped, the keyboard in it). Edit shows them too.
   open?: boolean
   editing?: boolean
-  // The plane a lens is stuck to: its number or first letters, and its colour.
-  link?: { label: string; tone: string }
   // In order, most used first: what fits stays on the spine, the rest goes into `⋯`.
   tools: SpineTool[]
   // In edit: the name as typed; Enter keeps it and ends edit, Escape puts it back and ends edit, leaving keeps it.
@@ -77,9 +75,10 @@ type Props = {
   'data-learn'?: string
 }
 
-// The glyph's cell on top and the room kept under the name, in screen px.
-const HEAD = 30
+// The room kept under the name, in screen px. The glyph's cell on top and each tool's are `cell()` (the CSS's
+// `--spine-cell`).
 const FOOT = 4
+const cell = () => tokenPx('--control') + tokenPx('--space-1')
 
 const small = (width: number, height: number) => width < PIECE_FLAG.w || height < PIECE_FLAG.h
 
@@ -92,7 +91,7 @@ export function spineInset(width: number, height: number, zoom: number) {
 // What a press on the spine's tools and name does: their own, never the piece's move or the canvas's pan.
 const own = (e: { stopPropagation: () => void }) => e.stopPropagation()
 
-export function PieceSpine({ kind, name, width, height, flag: flies = true, open, editing, link, tools, onRename, onDone, onCancel, onLeave, nameLabel = 'Piece name', placeholder, nameMax, onKeys, 'data-learn': learnAs }: Props) {
+export function PieceSpine({ kind, name, width, height, flag: flies = true, open, editing, tools, onRename, onDone, onCancel, onLeave, nameLabel = 'Piece name', placeholder, nameMax, onKeys, 'data-learn': learnAs }: Props) {
   const flag = flies && small(width, height)
   const shown = !flag && (open || editing)
   const numbered = leadingNumber(name)
@@ -114,8 +113,8 @@ export function PieceSpine({ kind, name, width, height, flag: flies = true, open
     return () => void (live = false)
   }, [name, flag])
 
-  const slot = tokenPx('--control')
-  const room = height - HEAD - (link ? slot : 0) - nameLen - FOOT
+  const slot = cell()
+  const room = height - slot - nameLen - FOOT
   const fits = Math.max(0, Math.floor(room / slot))
   const on = shown ? tools : tools.filter((t) => t.keep)
   const all = fits >= on.length
@@ -129,7 +128,7 @@ export function PieceSpine({ kind, name, width, height, flag: flies = true, open
     return r ? [r.right + 6, r.top] : [0, 0]
   }
 
-  const style = { '--kind': PIECE_TONE[kind], ...(link && { '--host': link.tone }) } as CSSProperties
+  const style = { '--kind': PIECE_TONE[kind] } as CSSProperties
   const nameText = name ? (
     numbered ? (
       <>
@@ -146,7 +145,6 @@ export function PieceSpine({ kind, name, width, height, flag: flies = true, open
     return (
       <div ref={root} className={styles.spine} data-flag data-editing={editing || undefined} style={style}>
         <div className={styles.flag} data-size={width < 100 ? 'xs' : width < 150 ? 'sm' : undefined} style={{ maxWidth: width }} title={name || undefined}>
-          {link && <span className={styles.flagHost}>⇆ {link.label}</span>}
           <span className={styles.glyph} aria-hidden>
             {PIECE_GLYPH[kind]}
           </span>
@@ -191,11 +189,6 @@ export function PieceSpine({ kind, name, width, height, flag: flies = true, open
       onFocus={() => onKeys?.(true)}
       onBlur={(e: FocusEvent<HTMLDivElement>) => !e.currentTarget.contains(e.relatedTarget as Node | null) && onKeys?.(false)}
     >
-      {link && (
-        <span className={styles.host} title={`linked to ${link.label}`}>
-          ⇆ {link.label}
-        </span>
-      )}
       <span className={styles.glyph} aria-hidden>
         {PIECE_GLYPH[kind]}
       </span>
@@ -207,7 +200,7 @@ export function PieceSpine({ kind, name, width, height, flag: flies = true, open
               icon
               quiet
               right
-              label={<MoreIcon />}
+              label={<PieceMoreIcon />}
               ariaLabel="more"
               items={rest.flatMap((t): PromptEntry[] =>
                 t.items
