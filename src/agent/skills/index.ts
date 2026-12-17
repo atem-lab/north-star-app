@@ -307,7 +307,7 @@ export const SKILLS: Skill[] = [
   // on the canvas: its analyze-business-model, from a website instead of pasted text.
   {
     name: 'business-model',
-    summary: "a company's business model from its website, as a canvas (Catalyst)",
+    summary: "a company's business model from its website (Catalyst)",
     usage: '<website>',
     group: 'catalyst',
     when: "Datentreiber's Catalyst analysis: the person gives a company's website; lay out its business model as Datentreiber's Business Model / Case Canvas, with only what the site says. No address: ask for one, nothing else.",
@@ -318,6 +318,22 @@ export const SKILLS: Skill[] = [
       'Answer in four lines at most: the company, the types made and why (one line), the parts left empty, that it waits in the preview.',
     ],
     tools: ['read_site', 'change'],
+  },
+  // Catalyst's ideate-use-case (D-502): ideas each grown from one exact part of the business model, with why.
+  {
+    name: 'business-ideas',
+    summary: 'AI ideas, each tied to a card of the business model (Catalyst)',
+    usage: '[n] [focus]',
+    group: 'catalyst',
+    when: "Datentreiber's Catalyst ideation, after /business-model: AI use cases for the business, each aligned to one exact card of its canvas, with the reason. Default five.",
+    steps: [
+      'Find the business-model plane: the one in focus or selected, else one named "… business model" in the map. None: say to run /business-model <website> first, and stop.',
+      'view it: every block and card.',
+      "Pick the ideas: each an AI use case that would help this business, grown from one card (a pain in Costs & risks, a Resource to use, a Channel or Relationship to improve…), concrete (who does what with AI), and different from each other; spread over the blocks. Keep their focus if they gave one.",
+      'One change: per idea create_card type idea on that plane (title ≤ 8 words, notes: what it does, then "Why: " and the reason from that card), a link from the idea to its card, kind inspired-by, label the reason in ≤ 5 words; then arrange the ideas layout row, where near the lowest block, side below; then create_text kind section "AI ideas" around them.',
+      'Answer: each idea in one line with the card it comes from; the preview waits.',
+    ],
+    tools: ['view', 'get', 'change'],
   },
   {
     name: 'lean-canvas',

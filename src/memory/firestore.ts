@@ -115,9 +115,12 @@ function merged(was: Data, v: Data): Data {
 type Write = { ref: DocumentReference; to: (was: Data | undefined) => Data | null }
 const notFound = (path: string) => Object.assign(new Error(`No document to update: ${path}`), { code: 'not-found' })
 function commitAll(writes: Write[]): Promise<void> {
-  // All or nothing, as a batch is: every write checked before any lands.
-  const next = writes.map((w) => [w.ref.path, w.to(memory.docs.get(w.ref.path) as Data | undefined)] as const)
-  for (const [path, data] of next) data === null ? memory.docs.delete(path) : memory.docs.set(path, data)
+  // All or nothing, as a batch is: every write checked before any lands; in order, as Firestore applies a batch, so a
+  // write sees the ones before it on the same doc (a card set, then moved by an arrange in the same apply).
+  const staged = new Map<string, Data | null>()
+  const now = (path: string) => (staged.has(path) ? (staged.get(path) ?? undefined) : (memory.docs.get(path) as Data | undefined))
+  for (const w of writes) staged.set(w.ref.path, w.to(now(w.ref.path)))
+  for (const [path, data] of staged) data === null ? memory.docs.delete(path) : memory.docs.set(path, data)
   memory.changed()
   return memory.answer()
 }

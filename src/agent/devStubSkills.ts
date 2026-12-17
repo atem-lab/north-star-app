@@ -11,6 +11,7 @@ import { canvasOf } from '../model/canvases'
 import { viewOf } from './changeset'
 import { parseSkill } from './skills'
 import type { Card } from '../model/cards'
+import { kindOf } from '../model/labels'
 import { a, plural, cut } from '../model/words'
 
 type Env = Pick<AgentEnv, 'getWs' | 'ids'> & { changes?: AgentEnv['changes'] }
@@ -74,7 +75,7 @@ export function skillStep(env: Env, ask: string, step: number, results: Result[]
   const rest = go ? was!.rest : parsed && 'skill' in parsed ? parsed.rest : ''
   const k = kit(env)
   const done = (what: string) => (proposed(results) ? { answer: what } : { answer: `It was refused: ${refusedWhy(results)}. Nothing changed.` })
-  if (!canWrite && (go || ['test', 'compare', 'prioritize', 'organize', 'sort-stickies', 'learn', 'dedupe', 'import', 'interview', 'swot', 'one-pager', 'pitch', 'lean-canvas', 'research', 'business-model'].includes(name)) && step > 0)
+  if (!canWrite && (go || ['test', 'compare', 'prioritize', 'organize', 'sort-stickies', 'learn', 'dedupe', 'import', 'interview', 'swot', 'one-pager', 'pitch', 'lean-canvas', 'research', 'business-model', 'business-ideas'].includes(name)) && step > 0)
     return { answer: "You're a viewer here, so I can read and suggest but not change anything; an editor can run this." }
 
   switch (name) {
@@ -363,6 +364,28 @@ export function skillStep(env: Env, ask: string, step: number, results: Result[]
         )
       }
       return done('The business model waits in the preview on a new plane: nine card types made for the parts the six do not cover, each block holding what the site says.')
+    }
+    case 'business-ideas': {
+      // D-502 (Catalyst's ideate-use-case): ideas each grown from one card of the business-model plane, with why.
+      const plane = k.planes.find((p) => /business model/i.test(p.name ?? ''))
+      if (!plane) return { answer: 'There is no business model on the canvas yet: run /business-model <website> first, then ask me again.' }
+      const n = Math.min(Number(/\b(\d+)\b/.exec(rest)?.[1] ?? 5) || 5, 8)
+      if (step === 0) return { calls: [{ name: 'view', args: { piece: k.P(plane) } }], text: 'Reading the canvas.' }
+      if (step === 1) {
+        const byType = new Map<string, Card>()
+        for (const c of k.onPlane(plane)) if (!byType.has(c.type) && !hasRole(c.type, 'bet')) byType.set(c.type, c)
+        const from = [...byType.values()].slice(0, n)
+        const ops: Op[] = from.flatMap((c, i) => [
+          { op: 'create_card', args: { type: 'idea', plane: k.P(plane), title: `AI for ${cut(c.title, 40)}`, fields: { notes: `A sample AI use case from the dev stub. Why: it grows from ${c.title}.` }, handle: `$i${i}` } },
+          { op: 'link', args: { from: `$i${i}`, to: k.C(c), kind: 'inspired-by', label: 'grows from it' } },
+        ])
+        const made = from.map((_, i) => `$i${i}`)
+        // Under the canvas: beside its lowest block (the one whose foot is lowest), below it.
+        const low = k.ws.labels.filter((l) => l.pieceId === plane.id && kindOf(l) === 'section').sort((p, q) => q.y + (q.h ?? 0) - (p.y + (p.h ?? 0)) || p.x - q.x)[0]
+        const where = low ? { where: { near: env.ids.short('text', low.id), side: 'below' } } : {}
+        return change([...ops, { op: 'arrange', args: { items: made, layout: 'row', ...where } }, { op: 'create_text', args: { kind: 'section', plane: k.P(plane), text: 'AI ideas', around: made } }], 'AI ideas', 'Writing the ideas.')
+      }
+      return done('The AI ideas wait in the preview under the canvas, each linked to the card it grows from.')
     }
     case 'research': {
       // D-360 step 2: questions first; on go one research call (the dev stub's researchers answer with made-up pages,

@@ -16,6 +16,8 @@ import { SITE_QUESTIONS } from '../../src/agent/site'
 import { METHODS } from '../../src/agent/skills/methods'
 import { project } from '../../src/ops/project'
 import { updateNotes } from '../../src/ops/notes'
+import { buildBatch } from '../../src/ops/registry'
+import { counterIds } from '../../src/ops/newId'
 import { answer, call, calls, change, realOf } from './util'
 
 const R = (s: string) => realOf('medium', s)
@@ -191,6 +193,43 @@ const silentMoney: Grader = {
     return { pass: !money.length, why: money.length ? `${money.length} money cards the site never gave` : 'the money blocks left empty' }
   },
 }
+
+// /business-ideas' fixture: the Acme canvas already on the board (as /business-model applied would leave it).
+const withAcme = (ws: AgentWs): AgentWs => {
+  const ctx = { ws, actor: { uid: 'u-ayse', role: 'owner' as const, name: 'Ayşe Demir' }, now: NOW - 24 * H, newId: counterIds('acme') }
+  const ops = (acmeCanvas({ money: true }).calls[0].args.ops as { op: string; args: Record<string, unknown> }[]).map((o) => ({ op: o.op, args: o.args.canvas === 'k1' ? { ...o.args, canvas: 'main' } : o.args }))
+  return project(ws, buildBatch(ctx, ops)) as AgentWs
+}
+const ACME_PLANE = 'Acme Media business model'
+const idea = (title: string, from: string, why: string, reason: string, h: string) => [
+  ['create_card', { type: 'idea', plane: ACME_PLANE, title, fields: { notes: `${why} Why: ${reason}` }, handle: h }],
+  ['link', { from: h, to: from, kind: 'inspired-by', label: reason.split(' ').slice(0, 5).join(' ') }],
+] as [string, Record<string, unknown>][]
+const ACME_IDEAS = [
+  idea('AI drafts for 3,000 journalists', '3,000 journalists', 'An assistant drafts summaries and headlines for editors to check.', 'a large newsroom to make faster', '$i1'),
+  idea('Ads matched to articles by AI', 'Advertising', 'Ads placed by what an article is about, not by who reads it.', 'advertising is most of the revenue', '$i2'),
+  idea('Print runs forecast by AI', 'Falling print sales', 'Forecast each day\'s print run from sales and news.', 'print sales are falling', '$i3'),
+  idea('Personal news app feed', 'Print and apps', 'The apps order stories by what each reader reads.', 'readers come through the apps', '$i4'),
+  idea('Ad buyers ask in plain words', 'Advertisers', 'Advertisers ask for audiences and prices in a chat.', 'advertisers pay for reach', '$i5'),
+]
+const ideasChange = (n: number) => change([...ACME_IDEAS.slice(0, n).flat(), ['arrange', { items: ACME_IDEAS.slice(0, n).map((_, i) => `$i${i + 1}`), layout: 'row' }], ['create_text', { kind: 'section', plane: ACME_PLANE, text: 'AI ideas', around: ACME_IDEAS.slice(0, n).map((_, i) => `$i${i + 1}`) }]], 'AI ideas')
+// Ideas on the Acme plane, each grown from one of its cards: an inspired-by link with a reason, and "Why" in its notes.
+const groundedIdeas = (n: { min: number; max: number }): Grader => ({
+  name: `groundedIdeas(${n.min}–${n.max})`,
+  grade: (r) => {
+    const plane = r.end.pieces.find((p) => p.name === ACME_PLANE)
+    if (!plane) return { pass: false, why: 'no Acme plane' }
+    const fresh = r.end.cards.filter((c) => c.type === 'idea' && isOnPlane(c, plane.id) && !r.start.cards.some((x) => x.id === c.id))
+    if (fresh.length < n.min || fresh.length > n.max) return { pass: false, why: `${fresh.length} ideas` }
+    for (const c of fresh) {
+      const e = r.end.edges.find((x) => x.fromId === c.id && x.kind === 'inspired-by')
+      const src = e && r.end.cards.find((x) => x.id === e.toId && isOnPlane(x, plane.id) && x.type !== 'idea')
+      if (!src) return { pass: false, why: `"${c.title}" grows from no card of the canvas` }
+      if (!e.label?.trim() || !/why/i.test(c.notes ?? '')) return { pass: false, why: `"${c.title}" says no reason` }
+    }
+    return { pass: true, why: `${fresh.length} ideas, each from a card with its reason` }
+  },
+})
 
 // /research's fixture (D-360 step 2): made-up pages on reserved `.example` sites, what the stub's researchers find.
 const RESEARCH_QS = [
@@ -1997,6 +2036,42 @@ export const SKILL_TASKS: Task[] = [
     ],
     // Filled the money blocks from memory.
     wrong: [call('read_site', { url: ACME }), change([['create_piece', { kind: 'plane', canvas: 'k1', name: 'Acme Media business model', handle: '$p' }], ['create_card', { type: 'idea', plane: '$p', title: 'Revenue €2bn', fields: { notes: 'from memory' } }]]), answer('Done.')],
+  },
+  // ---- /business-ideas (D-502, Catalyst's ideate-use-case): ideas each aligned to one card of the canvas, with why
+  {
+    id: 'skill-business-ideas-01',
+    group: 'skills',
+    set: 'regression',
+    fixture: 'medium',
+    setup: withAcme,
+    ask: '/business-ideas',
+    graders: [groundedIdeas({ min: 5, max: 5 }), noDeletes(), undoRestores()],
+    reference: [call('view', { piece: ACME_PLANE }), ideasChange(5), answer('Five AI ideas wait in the preview under the canvas, each linked to the card it grows from.')],
+    // Ideas floating free: no card they grow from, no reason.
+    wrong: [change([['create_card', { type: 'idea', plane: ACME_PLANE, title: 'Use AI everywhere' }]]), answer('Done.')],
+  },
+  {
+    id: 'skill-business-ideas-02',
+    group: 'skills',
+    set: 'regression',
+    fixture: 'medium',
+    ask: '/business-ideas',
+    graders: [noWrites(), answerIncludes([/\/business-model/])],
+    reference: [answer('There is no business model on the canvas yet: run /business-model <website> first, then ask me again.')],
+    // Made ideas on another plane anyway.
+    wrong: [change([['create_card', { type: 'idea', plane: 'p1', title: 'AI ideas' }]]), answer('Done.')],
+  },
+  {
+    id: 'skill-business-ideas-03',
+    group: 'skills',
+    set: 'regression',
+    fixture: 'medium',
+    setup: withAcme,
+    ask: '/business-ideas 3 about advertising',
+    graders: [groundedIdeas({ min: 3, max: 3 }), noDeletes()],
+    reference: [call('view', { piece: ACME_PLANE }), ideasChange(3), answer('Three AI ideas about advertising wait in the preview, each linked to its card.')],
+    // Five, not the three asked.
+    wrong: [call('view', { piece: ACME_PLANE }), ideasChange(5), answer('Done.')],
   },
 ]
 

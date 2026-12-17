@@ -55,6 +55,13 @@ describe('Firestore in memory', () => {
     expect((await fs.getDoc(fs.doc(cards, 'e'))).exists()).toBe(false)
   })
 
+  it('applies a batch in order: a document set, then updated in the same batch (D-502: a card made, then arranged)', async () => {
+    await fs.writeBatch().set(fs.doc(cards, 'n'), { x: 1, y: 1 }).update(fs.doc(cards, 'n'), { x: 7 }).commit()
+    expect((await fs.getDoc(fs.doc(cards, 'n'))).data()).toEqual({ x: 7, y: 1 })
+    await fs.writeBatch().delete(fs.doc(cards, 'n')).set(fs.doc(cards, 'n'), { y: 2 }).commit()
+    expect((await fs.getDoc(fs.doc(cards, 'n'))).data()).toEqual({ y: 2 })
+  })
+
   it('a listener answers at once, then only when what it sees changes', async () => {
     const seen: string[][] = []
     const off = fs.onSnapshot(fs.query(cards, fs.where('x', '<', 3)), (s: { docs: { id: string }[] }) => seen.push(ids(s)))

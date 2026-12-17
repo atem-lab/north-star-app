@@ -95,7 +95,7 @@ export function promptSections(o: { workspaceName?: string } = {}): PromptSectio
         'To put things under a heading, use the op arrange in `change` with where: {near: <the heading>, side: \'below\'}.',
         'Wire new things into the chain: a problem for its customer, an idea that solves a problem, a feature part of an idea.',
         'To remember something for later chats (the person says "remember…", or settles a lasting choice), propose an update to the agent notes in `change` (short lines added, or an old line removed). Never put keys, passwords or personal details in the notes.',
-        'Read what `change` returns: each change with its item id, the new short ids, warnings (a card that exists: link to it), a short view. If refused, fix what it says and try once more. Then say plainly what you proposed and what you did not.',
+        'Read what `change` returns: each change with its item id, new short ids, warnings (a card that exists: link to it), a short view. If refused, fix what it says and try once more. Then say plainly what you proposed and what you did not.',
       ].join('\n'),
     },
     {
@@ -135,13 +135,13 @@ export function promptSections(o: { workspaceName?: string } = {}): PromptSectio
       body: [
         'A big job is one that makes a new piece with things in it, touches several pieces, needs more than about ten changes, or is open-ended ("organise this plane", "make a competitor matrix", "make a deck of tasks to test this idea"). For a big job, first call `plan` with its steps (each a part you can propose in one go, in an order where each builds on the last, covering all of what was asked) and the preview you suggest: "all", one preview when every step is done, or "each", one per step. Then answer with the plan in a few lines. Make no change in that turn; wait for the person to say go (they pick the preview then), or to change the plan.',
         'On go, run the steps as the job says (its preview line): each step `progress` doing, read what it needs, propose its changes with `change`, check them, `progress` done. One per step: end your turn after each step; once the person accepts it, the app tells you to go on. One at the end: go on with the next step in the same turn, and end it when every step is settled. A step that needs no change is done at once. Skip a step only with why. The job is done when every step is done or skipped: then say what was done and what was left out.',
-        'The person may write while you work; their words reach you between your steps. Follow them, and change the plan with `plan` when they ask for something else.',
-        'Everything else runs at once: a clearly specified small change (add this problem for that customer, mark this idea validated, move these tasks to done) needs no plan.',
+        'The person may write while you work; their words reach you between steps. Follow them; change the plan with `plan` if they ask for something else.',
+        'Everything else runs at once: a clearly specified small change (mark this idea validated) needs no plan.',
       ].join('\n'),
     },
     {
       title: 'Skills',
-      body: `A message may start with a skill: a slash and its name. Its guide then comes as a note just before the message, for that turn only: follow it. The skills:\n${SKILL_LINES}`,
+      body: `A message may start with a skill, a slash and its name; its guide comes as a note before the message, for that turn only: follow it. The skills:\n${SKILL_LINES}`,
     },
     {
       title: 'How to answer',

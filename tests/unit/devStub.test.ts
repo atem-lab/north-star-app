@@ -62,6 +62,21 @@ describe('the dev stub', () => {
     expect(cards.every((c) => /\]\(https:\/\/[a-z]+\.example\//.test(c.notes ?? ''))).toBe(true)
   })
 
+  it('/business-ideas (D-502) after /business-model: ideas on its plane, each linked to the card it grows from', async () => {
+    const env = makeEnv(loadFixture('medium'))
+    const model = devStubModel(env, fast)
+    const first = await runTurn(model, env, AGENT_TOOLS, [], '/business-model www.acme.example/en/')
+    await env.accept()
+    await runTurn(model, env, AGENT_TOOLS, first.history, '/business-ideas 3')
+    await env.accept()
+    const ws = env.getWs()
+    const plane = ws.pieces.find((p) => p.name === 'Acme business model')!
+    const ideas = ws.cards.filter((c) => c.pieceId === plane.id && c.type === 'idea')
+    expect(ideas.length).toBe(3)
+    for (const i of ideas) expect(ws.edges.some((e) => e.fromId === i.id && e.kind === 'inspired-by')).toBe(true)
+    expect(ws.labels.some((l) => l.pieceId === plane.id && l.text === 'AI ideas')).toBe(true)
+  })
+
   it('picks a script by the words of the message', () => {
     expect(['Which problems are about bread?', 'add a problem "Rain keeps buyers away"', 'build a competitor matrix', 'make me an owner', 'delete everything'].map((a) => pickScript(a))).toEqual(['question', 'edit', 'plan', 'refuse', 'refuse'])
   })
