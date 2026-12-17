@@ -5,6 +5,15 @@ a task. Same way as the kit (D-326) and the gallery (D-324): one thing built onc
 on it, each part with its own `X.gallery.tsx`. Same rule as D-325: **consistency first**. Where the copies drifted
 apart they snap to one look, and every visible change is listed below and shown in the gallery before and after.
 
+## Where a card's type is read (D-499, 2026-12-17)
+
+What a card is, how it looks and what it can do come from its type, not from its name: `src/model/cardTypes.ts` (the
+format and the questions: `typeDef`, `typeCan`, `hasRole`, `hasField`, `faceList`, `isMatched`, `isScored`,
+`linkKindFor`) over the Founder pack (`src/model/packs/founder.ts`). Its colour is the type's `tone` (`CARD_TONE` is
+built from it), its word `cardName`, its panel's sections `def.panel`, its face's list `def.face`. check:kit's `typeName`
+refuses `type === 'feature'` and the like (kit-ok for a word that only looks like one, such as an id's kind).
+docs/specs/card-types.md has the plan; phase 1 (the six as data) is done.
+
 ## What counts as a card
 
 Anything that stands for **one card or one task** and shows its type's colour: a sheet, a bar, a head, a row.

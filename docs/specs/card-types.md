@@ -295,11 +295,28 @@ situations, scenes, the agent's stub evals) and the same on screen:
 | 1.5 | **Done 2026-12-17.** **Abilities on the plane.** Parts, the list inside, holding cards, status with evidence, plan fields: each asked of the type. | cardInside.ts, PlaneCard.tsx, PlaneCards.tsx, cardFacts.ts, kanbanCards.ts, model/table.ts, model/matrix.ts, planeFilter.ts, WorkspacePicture.tsx, BringCards, CardSheet |
 | 1.6 | **Done 2026-12-17.** **Ops and the agent.** Argument checks and the tools' type lists from the pack; the prompt's lines about the types written from the pack, word for word as before (each type's meaning added to the prompt waits for a paid eval run); skills by role. | ops/validate, cards, registry, matrix, table, features, merge, arrange, util, text, docs, diff; agent/read/*, tools.ts, prompt.ts, skills, devStub*, changeset, preview |
 | 1.7 | **Done 2026-12-17.** **Data, files, lessons.** Collections read through the pack until phase 2 makes them one: the cards from every type's collection in the pack's order; the cleaner for import and paste walks the type's fields by kind (each limit kept, its output the same for all six, checked); import keeps members, a competitor's features, comparisons and evidence by ability; the read and export lists still name the six collections, held to the pack by a test. The lessons keep their own words for the six (a made type's lesson is phase 3's); the kind guide's rows and the made-card lesson ask the type. | fromDocs.ts, workspaceData.ts, importWorkspace.ts, io/bundle.ts, flowSeed.ts, hooks.ts, evidence.ts; onboarding/lessons.ts, events.ts, Demo.tsx |
-| 1.8 | **Closed.** check:kit's `typeName` baseline at 0, the gallery's screens compared before and after (each from its own worktree), docs/specs/cards.md and ARCHITECTURE.md say where a type is read. | |
+| 1.8 | **Done 2026-12-17: all 798 gallery states the same text and picture before and after (a second run settled 27 timing differences: carets, the orb, loading parts).** **Closed.** check:kit's `typeName` baseline at 0, the gallery's screens compared before and after (each from its own worktree), docs/specs/cards.md and ARCHITECTURE.md say where a type is read. | |
 
 **Phase 2: one `cards` collection.** The new shape (§5.2), rules and `test:rules`, `cardTypes/` (empty until phase 3), `items/` for the lists inside, the move script (tried on the emulators, then on a copy of a live
 workspace, then live; deploys asked first, D-322), export v3, import reading v2, the agent's read layer, glance and
 measure:loads checked. Still no look change.
+
+**Phase 2's steps (planned 2026-12-17, while the user was away; nothing live is moved, nothing deployed, without
+the user):** the Catalyst session built a first slice for a demo (D-502): `cardTypes/` docs, the one `cards`
+collection with `values` for a workspace's own types only, `findType` reading the pack then the workspace's types
+(src/model/ownTypes.ts), the rule `validOwnCard`, ops to make a type and its cards. Phase 2 grows that slice to hold
+the six, in the same shape:
+
+| Step | What | Where |
+|---|---|---|
+| 2.0 | **Done by D-502 (Catalyst).** The slice above. | ownTypes.ts, cardTypes.ts, cards.ts, fromDocs.ts, firestore.rules |
+| 2.1 | **The move, as a pure function.** One of the six's docs ↔ a `cards` doc, the same id: the title from its `titleKey`, the notes from its `notesKey` into `body`, the type's own fields into `values` by key, what every card has top-level (`pieceId`, `x`, `y`, `tags`, `folded`, `validation`, `memberIds`, the dates); and back. A round trip on every fixture card is the same doc. No Firebase. | new src/model/cardMove.ts, tests/unit/cardMove.test.ts |
+| 2.2 | **Values hold the six's kinds.** `values` takes a list of words (a competitor's regions) besides text and numbers; the rule's size limits for it; `clean.ts` cleans `values` against the type. | cards.ts, clean.ts, firestore.rules (test:rules) |
+| 2.3 | **Read the six from `cards`.** A workspace says which way its cards are kept (`cardsIn: 'cards'`, set by the move); the app reads that way, one path, until 2.7 removes the old. The agent's read layer and glance the same. | fromDocs.ts, data/cards.ts, agent/read |
+| 2.4 | **Write the six to `cards`.** Every write to a card (data/cards.ts' refs, ops/firestore.ts) goes to `cards` when the workspace is moved; undo the same. | data/cards.ts, ops/firestore.ts |
+| 2.5 | **Lists as `items`.** A competitor's features and a feature's criteria as `items/{id}: { cardId, list, values }`, comparisons as matches; ids kept, so cells and comparisons keep pointing right. | new data/items.ts, model/clean.ts, rules |
+| 2.6 | **Export v3, import reading v2.** The types in the file; a v2 file turned into v3 by 2.1's function. | io/bundle.ts, data/importWorkspace.ts |
+| 2.7 | **The move, run by hand.** A node script per workspace (admin SDK): the emulators first, then a copy of a live workspace, then live, one workspace at a time; the user there, each run asked for (D-322). Then the six collections' code, rules and `cardsIn` deleted (D-335). measure:loads and check:bundle before and after. | new scripts/move-cards.mjs |
 
 **Phase 3: simple types of your own.** The type window (name, colour, icon, meaning, fields, face, panel order), cards
 of new types on planes made from `+`, edited in the panel, shown on the face. Changing and deleting fields and types

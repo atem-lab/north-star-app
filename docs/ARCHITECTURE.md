@@ -107,6 +107,11 @@ workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), m
                         criteria?[{id, text}] (≤ 8, D-133), folded? (its parts folded into it, D-164, D-225)
   competitors/{id}      pieceId, name, x, y, description?, audience?, pricing?, url?, regions[]? (D-145), notes?, tags[]?
   packages/{id}         pieceId, title, x, y, body?, tags[]?, memberIds (≤ 60), impact?, effort?, folded? (D-141, D-239)
+                        A card's type is data (D-499, docs/specs/card-types.md): the six above are the Founder pack
+                        (src/model/packs/founder.ts), each a `CardTypeDef` (src/model/cardTypes.ts) naming its collection,
+                        title and notes keys, fields, lists, abilities, face, panel, role and relations. Code asks the type
+                        (`typeDef`, `typeCan`, `hasRole`, `hasField`, `faceList`, `linkKindFor`), never its name; check:kit's
+                        `typeName` rule refuses a name test (at 0). Phase 2 moves them into one `cards` collection.
   places/{id}           planeId, cardId, type, x, y (its spot there), folded?, createdAt: a card on a plane besides its home
                         (`pieceId`); the same card, fields and links shared (id = planeId_cardId; D-281, D-282)
   competitorFeatures/{id}  competitorId, name, description?, category?, availability? (free|paid|enterprise|beta), url? (D-164)

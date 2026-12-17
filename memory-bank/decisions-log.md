@@ -8969,7 +8969,12 @@ definitely": the face by slots, fields as rows, a list inside, holding cards, bo
 types take the six new colours only (gold, lime, fuchsia, sand, slate, chalk; the six's colours stay theirs); the badge
 keeps its word only, no icon on a card on the plane; a type's icon is seen only in the `+` menu, where each type is drawn
 as a small card in its shape and colour with its icon on it (not above it), the six too.
-**Not yet:** everything; phase 1 next.
+**Phase 1 done (2026-12-17, steps 1.1–1.8, one commit each, the user's go before each):** the six are data in the format
+(the Founder pack, src/model/packs/founder.ts; src/model/cardTypes.ts), and the app, the ops and the agent ask the type
+(ability, role, field, relation), never its name; check:kit's `typeName` at 0. Nothing a person sees changed: every
+gallery state compared before and after from its own worktree (text and pixels), the agent's prompt byte for byte, the
+import cleaner's output for every type. The workspace's budget 920 → 921 KB for the pack (the user's call, 1.2).
+**Not yet:** phase 2 onwards (one `cards` collection, then made types); D-502 built its first slice for a demo (a workspace's own types in `cardTypes/`, their cards in `cards/`), counted as step 2.0.
 
 ### D-500 · 2026-12-17 · Accepted (the user, over three rounds of demos): a piece wears a spine; L0, O2, E3 and the flag
 **Context:** the user asked for a designer's pass on how pieces look on the canvas (names by distance, the console,
