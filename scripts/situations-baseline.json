@@ -81,6 +81,8 @@
  "call:labStatus:slow",
  "call:labStopRun:fails",
  "call:labStopRun:slow",
+ "call:sendSignInLink:fails",
+ "call:sendSignInLink:slow",
  "call:setLab:fails",
  "call:setLab:slow",
  "call:setLabKey:fails",
