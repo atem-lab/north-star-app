@@ -85,7 +85,7 @@ export function ThreadGlyph({ thing, channel }: { thing: ThreadThing; channel?: 
 
 // The comment mark (D-167), on the pins and the threads button: a square speech bubble, its tail at the bottom left,
 // three square dots inside, drawn like the toolbar's other icons (square corners, 1.5 stroke on a 16 grid).
-export function CommentIcon({ size = 16 }: { size?: number }) {
+function CommentIcon({ size = 16 }: { size?: number }) {
   return (
     <svg viewBox="0 0 16 16" width={size} height={size} aria-hidden className={styles.icon}>
       <path d="M1.75 2.25h12.5v9h-7.5l-3.5 3v-3h-1.5z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="miter" />

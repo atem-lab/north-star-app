@@ -24,6 +24,27 @@ function Opened({ bottom }: { bottom?: boolean }) {
   )
 }
 
+// Controls of their own (a table's pages beside a piece's spine, D-500): framed, in a row.
+function Framed() {
+  const anchor = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(true)
+  return (
+    <div style={{ height: 'var(--list-h)' }}>
+      <Button ref={anchor} onClick={() => setOpen((o) => !o)}>
+        tools
+      </Button>
+      {open && (
+        <Popover anchor={anchor} place={{ side: 'right' }} framed onClose={() => setOpen(false)}>
+          <Button>‹</Button>
+          <span>2 / 5</span>
+          <Button>›</Button>
+          <Button>today</Button>
+        </Popover>
+      )}
+    </div>
+  )
+}
+
 export default example({
   name: 'Popover',
   place: 'overlays/menus',
@@ -32,5 +53,6 @@ export default example({
   states: {
     'under its anchor': () => <Opened />,
     'above it, no room below': { size: 'full', render: () => <Opened bottom /> },
+    'framed: controls of their own': { render: () => <Framed />, note: 'beside its anchor, in a row on the menus’ frame (a piece’s own tools, D-500)' },
   },
 })

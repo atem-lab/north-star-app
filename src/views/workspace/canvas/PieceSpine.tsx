@@ -8,11 +8,12 @@
 //
 // It draws only itself, in screen px: the caller places it at its piece's left edge (the piece's size on the screen
 // given), lays the contents right of `spineInset`, and says what each tool does.
-import { useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode, type RefObject } from 'react'
 import { Button } from '../../../ui/primitives/Button'
 import { Field } from '../../../ui/primitives/Field'
 import { Label } from '../../../ui/primitives/Label'
 import { Menu } from '../../../ui/patterns/Menu'
+import { Popover } from '../../../ui/patterns/Popover'
 import { MoreIcon } from '../../../ui/primitives/hudIcons'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { PIECE_TONE } from '../../../ui/foundation/pieceTone'
@@ -34,6 +35,9 @@ export type SpineTool = {
   onPress?: (at: SpineAt) => void
   // A pick instead of a press (a lens's plane): the kit's menu beside the spine.
   items?: PromptEntry[]
+  // Controls of its own (an unframed table's pages, a timeline's weeks, a documents list's tools): a panel beside the
+  // spine, opened by the tool and closed by it, Escape or a press elsewhere.
+  panel?: ReactNode
   tone?: 'primary' | 'danger'
   // Something it switches that is on now (a link held).
   on?: boolean
@@ -51,6 +55,8 @@ type Props = {
   // The piece's size on the screen (px): how many tools fit, and whether it flies a flag.
   width: number
   height: number
+  // Small on the screen it flies a flag (a framed piece); off, it stays a spine (an unframed one has its heading line).
+  flag?: boolean
   // Its tools are shown (pointed at, tapped, the keyboard in it). Edit shows them too.
   open?: boolean
   editing?: boolean
@@ -86,11 +92,13 @@ export function spineInset(width: number, height: number, zoom: number) {
 // What a press on the spine's tools and name does: their own, never the piece's move or the canvas's pan.
 const own = (e: { stopPropagation: () => void }) => e.stopPropagation()
 
-export function PieceSpine({ kind, name, width, height, open, editing, link, tools, onRename, onDone, onCancel, onLeave, nameLabel = 'Piece name', placeholder, nameMax, onKeys, 'data-learn': learnAs }: Props) {
-  const flag = small(width, height)
+export function PieceSpine({ kind, name, width, height, flag: flies = true, open, editing, link, tools, onRename, onDone, onCancel, onLeave, nameLabel = 'Piece name', placeholder, nameMax, onKeys, 'data-learn': learnAs }: Props) {
+  const flag = flies && small(width, height)
   const shown = !flag && (open || editing)
   const numbered = leadingNumber(name)
   const root = useRef<HTMLDivElement>(null)
+  // The tool whose panel is open, and what it hangs from (its button, or the spine when it was in `⋯`).
+  const [panel, setPanel] = useState<{ key: string; from: RefObject<HTMLElement | null> } | null>(null)
 
   // How long the name runs up the spine, measured as drawn, so it is kept whole before the tools are laid out.
   const measure = useRef<HTMLSpanElement>(null)
@@ -149,6 +157,9 @@ export function PieceSpine({ kind, name, width, height, open, editing, link, too
       </div>
     )
 
+  const openPanel = (t: SpineTool, el: HTMLElement | null) =>
+    setPanel((was) => (was?.key === t.key ? null : { key: t.key, from: { current: el ?? root.current } }))
+  const panelOn = panel && on.find((t) => t.key === panel.key && t.panel)
   const tool = (t: SpineTool) =>
     t.items ? (
       <Menu key={t.key} icon quiet right label={t.icon} ariaLabel={t.label} items={t.items} />
@@ -159,11 +170,11 @@ export function PieceSpine({ kind, name, width, height, open, editing, link, too
         size="md"
         label={t.label}
         tone={t.tone}
-        pressed={t.on}
+        pressed={t.panel ? panel?.key === t.key : t.on}
         badge={t.badge || undefined}
         badgeTone={t.fresh ? 'magenta' : undefined}
         data-learn={t['data-learn']}
-        onClick={(e) => t.onPress?.(beside(e.currentTarget))}
+        onClick={(e) => (t.panel ? openPanel(t, e.currentTarget) : t.onPress?.(beside(e.currentTarget)))}
       >
         {t.icon}
       </Button>
@@ -201,11 +212,16 @@ export function PieceSpine({ kind, name, width, height, open, editing, link, too
               items={rest.flatMap((t): PromptEntry[] =>
                 t.items
                   ? [{ heading: t.label, key: `${t.key}-head` }, ...t.items]
-                  : [{ key: t.key, label: t.label, glyph: t.icon, danger: t.tone === 'danger', onSelect: () => t.onPress?.(beside(null)) }],
+                  : [{ key: t.key, label: t.label, glyph: t.icon, danger: t.tone === 'danger', onSelect: () => (t.panel ? openPanel(t, null) : t.onPress?.(beside(null))) }],
               )}
             />
           )}
         </div>
+      )}
+      {panelOn && (
+        <Popover anchor={panel.from} place={{ side: 'right' }} onClose={(refocus) => (setPanel(null), refocus && panel.from.current?.focus())} aria-label={panelOn.label} role="group" framed>
+          {panelOn.panel}
+        </Popover>
       )}
       <div className={styles.name}>
         {editing && onRename ? (

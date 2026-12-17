@@ -3,11 +3,10 @@
 // ButtonGroup: what it is now · how it's shown · what opens · edit · danger) · go last (`focus`, `unfocus`, `done`,
 // `close`). A noun (`filter 2`, `linked 2`) is a `ConsoleTab`; picked, its drawer opens as the rail's upper floor
 // (`floor`), one at a time.
-// Where (`at`): `edge` cut into a piece's bottom edge, half in, half out, so it never covers what the piece holds;
-// `under` hanging under what it belongs to (an unframed piece, a selection; the caller places it); `foot` standing on the screen's foot.
+// Where (`at`): `under` hanging under what it belongs to (an unframed piece, a selection; the caller places it); `foot` standing on the screen's foot.
 // No edge line: faint L's on every corner that can be seen, cyan while pointed at or in edit mode; on the screen's foot
 // only the top two. Past CONSOLE_FILL of the width it hangs on, it takes the whole edge and wraps upward, go keeping
-// the right end: it never shrinks or hides a tool. Its open drawer counts: one too wide takes the whole edge with it. Inside the zoomed canvas its sizes follow `--cs` (D-264).
+// the right end: it never shrinks or hides a tool. Its open drawer counts: one too wide takes the whole edge with it.
 import { useEffect, useLayoutEffect, useRef, type HTMLAttributes, type ReactNode, type Ref } from 'react'
 import { create } from 'zustand'
 import { CONSOLE_FILL } from '../foundation/feel'
@@ -20,7 +19,7 @@ import styles from './Console.module.css'
 import { useEscapeLayer } from '../foundation/useEscapeLayer'
 
 type Props = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
-  at: 'edge' | 'under' | 'foot'
+  at: 'under' | 'foot'
   children: ReactNode
   // Who it is, first: a pane's or a bar's name (`TABLE · COSTS`, `HEADING`). A piece's own console has none (its name is
   // in its edge).
@@ -56,8 +55,7 @@ export function Console({ at, children, name, info, editing, floor, room, fill =
     fit()
     const ro = new ResizeObserver(fit)
     if (host) ro.observe(host)
-    // Its own size too: on the canvas it grows as the canvas zooms out (`--cs`) while its host's px stay the same, so a
-    // console that fit at one zoom hung past the piece at another. Fitted on the next frame: fitting inside the same
+    // Its own size too (a drawer opening, a word changing). Fitted on the next frame: fitting inside the same
     // observer's callback changes the size it's watching (the browser's "ResizeObserver loop" error).
     let frame = 0
     const self = new ResizeObserver(() => void (frame ||= requestAnimationFrame(() => ((frame = 0), fit()))))

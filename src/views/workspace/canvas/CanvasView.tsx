@@ -4,7 +4,7 @@
 // when they're the plane's (FocusedPlane). A plane is moved, resized and renamed only in edit mode (D-180), switched on
 // and off from its console; in edit mode it takes the drag, it's selected, and Delete takes it away. Escape or a click on
 // empty space lets go of the selection. `0` (or the side nav's fit) frames everything, or in focus the plane's contents.
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { previewOpen } from '../../../agent/preview'
 import { flushSync } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
@@ -14,11 +14,6 @@ import type { Piece } from '../../../data/model'
 import { canOpen, deletePiece, followTo, linkLens, openPiece, pieceRef, KIND_NAME, isBare, isHost, hostKinds, kindOfPiece, sticks, placeLens, STICK_GAP, STICK_REACH, stickTarget, touchSide, PIECE_MIN, PIECE_NAME_MAX, placePiece, renamePiece, snap, type Box } from '../../../data/pieces'
 import { HazardConfirm } from '../../../ui/patterns/HazardConfirm'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
-import { Select } from '../../../ui/patterns/Select'
-import { Button } from '../../../ui/primitives/Button'
-import { Console } from '../../../ui/patterns/Console'
-import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
-import { Field } from '../../../ui/primitives/Field'
 import { useCommit } from '../../../ui/foundation/useCommit'
 import { canEditIn } from '../../../data/workspaces'
 import { camOf, fitCanvas, fitInto, fitPlane, setCam, setEditing, setFitter, useCanvasView, type Bounds, type PlaneCam, type ScreenRect } from './viewStore'
@@ -28,7 +23,7 @@ import { FocusedPlane } from './FocusedPlane'
 import { ViewMenu } from './ViewMenu'
 import { planeCtx, planeItems } from './planeMenu'
 import { PlaneDockExtras } from './FilterDock'
-import { closeThread, CommentIcon, myUid, openThread, startComment, ThreadChip, threadIn, threadOn, toggleInbox, toggleThreadPins, useThreadView, type ThreadThing } from '../threads/Threads'
+import { closeThread, myUid, openThread, startComment, ThreadChip, threadIn, threadOn, toggleInbox, toggleThreadPins, useThreadView, type ThreadThing } from '../threads/Threads'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { ContextMenu } from '../../../ui/patterns/ContextMenu'
 import { MoveToCanvas, takeOffHere } from './MoveToCanvas'
@@ -50,7 +45,7 @@ import { cardsByPlane, elsewhere } from '../../../data/places'
 import { runCells } from '../../../ui/primitives/Appear'
 import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { TypeBadge } from '../cards/TypeBadge'
-import { BinIcon, CheckIcon, CopyIcon, DownloadIcon, EditIcon, GrowIcon, LinkIcon, MinusIcon, MoveIcon, NewTabIcon, OpenIcon, PlaceIcon, PlusIcon, ShareIcon, SpeechIcon, TargetIcon, WriteIcon } from '../../../ui/primitives/hudIcons'
+import { BinIcon, CheckIcon, CopyIcon, DownloadIcon, EditIcon, GearIcon, GrowIcon, LinkIcon, ListIcon, MinusIcon, MoveIcon, NewTabIcon, OpenIcon, PlaceIcon, PlusIcon, ShareIcon, ShrinkIcon, SpeechIcon, TargetIcon, WriteIcon } from '../../../ui/primitives/hudIcons'
 import { CARRIED, carriedStyle, Landing, Marks, ZOOM_SETTLE_MS, type Handle as MarkHandle } from '../../../ui/primitives/Marks'
 import { PieceSpine, spineInset, type SpineAt, type SpineTool } from './PieceSpine'
 import { DrawSection } from './DrawSection'
@@ -83,8 +78,7 @@ import { timelineKanbans, timelineOf } from '../../../data/tasks'
 import { usePlaneFilter } from './planeFilter'
 import styles from './CanvasView.module.css'
 import { DUR, easeInOut, lerp } from '../../../ui/foundation/motion'
-import { CELLS_SHUT } from '../../../ui/foundation/cellReveal'
-import { CONSOLE_FILL, DRAG_PX, KIND_WORD_ZOOM, PLANE_FIT_MAX, clampZoom, wheelStep, zoomAt } from '../../../ui/foundation/feel'
+import { DRAG_PX, KIND_WORD_ZOOM, PLANE_FIT_MAX, clampZoom, wheelStep, zoomAt } from '../../../ui/foundation/feel'
 import { PIECE_GLYPH } from './glyphs'
 import { tokenPx } from '../../../styles/cssToken'
 import type { PieceKind } from '../../../data/model'
@@ -1466,28 +1460,6 @@ function KindTab({ kind }: { kind: PieceKind }) {
   )
 }
 
-// A name past CONSOLE_FILL of its piece's width takes the whole top edge, as the console takes the bottom one (D-375). Its
-// own width decides, not the console's: a console is only there while pointed at, and the name would jump with it.
-// Measured at its full length (the name may be cut), on the attribute so a redraw leaves it, synchronous so it never
-// shows the wrong one; again once the fonts are in and when the tab's word has finished going.
-function useNameFills(name: RefObject<HTMLSpanElement | null>, width: number, zoom: number, shown: unknown) {
-  useLayoutEffect(() => {
-    const el = name.current
-    if (!el) return
-    const fit = () => {
-      el.style.cssText = 'transition: none; width: max-content; min-width: 0; max-width: none'
-      const wide = el.offsetWidth
-      el.style.cssText = ''
-      el.toggleAttribute('data-full', wide > CONSOLE_FILL * width)
-    }
-    fit()
-    let gone = false
-    void document.fonts.ready.then(() => gone || fit())
-    el.addEventListener('transitionend', fit)
-    return () => ((gone = true), el.removeEventListener('transitionend', fit))
-  }, [name, width, zoom, shown])
-}
-
 // A piece on the canvas, memoised on what it shows (its handler reads a ref, its lists compared by what's in them): a
 // change in one piece, or a card on one plane, doesn't draw the others (D-287's *Not yet*).
 const PieceBox = memo(PieceBoxOf, alikeProps)
@@ -1688,10 +1660,10 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
     : carriedStyle(shift, [box.x, box.y])
   const tone = PIECE_TONE[kind]
   const numbered = numberOf(name)
-  const nameRef = useRef<HTMLSpanElement | null>(null)
-  useNameFills(nameRef, box.w, zoom, `${name} ${editing} ${piece.canvases?.length}`)
 
-  // Framed, its spine (D-500) holds what its console did: the name typed on it in edit, its tools in order.
+  // Its spine (D-500) holds what its console did: the name typed on it in edit, its tools in order. Framed it's always
+  // there; unframed (ink on the page, its name a heading line) only while pointed at, selected, in edit or with its
+  // setup open, outside its left edge, never over what it shows.
   // A document on its own is named by its document (above), never typed here.
   const ownName = !piece.docId
   const { draft, setDraft, commit, revert } = useCommit(piece.name ?? '', (typed) => {
@@ -1699,14 +1671,28 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
     if (t !== (piece.name ?? '')) void renamePiece(wid, piece.id, t, kind)
   })
   const [keys, setKeys] = useState(false)
-  const spineShown = !open && (pointed || tapped || setupOn || keys || editing)
+  const spineOpen = pointed || tapped || setupOn || keys || (open && selected)
+  const spineShown = spineOpen || editing
   useLayoutEffect(() => {
     if (spineShown) learn('console-shown', { kind, editing }, `plane:${piece.id}`)
   }, [spineShown, kind, editing, piece.id])
   const toCanvas = (at: SpineAt, more: { share?: true; where?: true } = {}) =>
     useCanvasView.setState({ toCanvas: { pieces: more.where ? [piece.id] : movingWith(piece.id), labels: [], screen: at, ...more } })
   const unframe: SpineTool | null =
-    editor && canOpen(piece) ? { key: 'frame', label: 'unframe', icon: <GrowIcon />, 'data-learn': 'console-unframe', onPress: () => void openPiece(wid, piece, true) } : null
+    editor && canOpen(piece)
+      ? open
+        ? { key: 'frame', label: 'frame', icon: <ShrinkIcon />, onPress: () => void openPiece(wid, piece, false) }
+        : { key: 'frame', label: 'unframe', icon: <GrowIcon />, 'data-learn': 'console-unframe', onPress: () => void openPiece(wid, piece, true) }
+      : null
+  // Unframed, its kind's own controls (a table's pages, a timeline's weeks, a documents list's tools) in a panel beside
+  // the spine, and its setup.
+  const kindTools: SpineTool[] =
+    open && rec
+      ? ([
+          rec.console && { key: 'tools', label: `the ${KIND_NAME[kind]}'s tools`, icon: <ListIcon />, panel: <rec.console piece={piece} editor={editor} toolClass="" /> },
+          rec.setup && editor && { key: 'setup', label: rec.setup.title, icon: <GearIcon />, on: setupOn, onPress: () => toggleSetup(piece.id) },
+        ] as (SpineTool | false | undefined)[]).filter((t): t is SpineTool => !!t)
+      : []
   const restTools: SpineTool[] = [
     { key: 'focus', label: 'focus', icon: <TargetIcon />, onPress: onFocus },
     editor && { key: 'edit', label: 'edit', icon: <EditIcon />, onPress: () => setEditing(piece.id, true) },
@@ -1731,6 +1717,7 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
       onPress: comments.onOpen,
     },
     piece.canvases && { key: 'where', label: `on ${piece.canvases.length} canvases: where`, icon: <CopyIcon />, badge: piece.canvases.length, onPress: (at: SpineAt) => toCanvas(at, { where: true }) },
+    ...kindTools,
   ].filter((t): t is SpineTool => !!t)
   const editTools: SpineTool[] = [
     { key: 'done', label: 'done', icon: <CheckIcon />, tone: 'primary' as const, onPress: () => (commit(), setEditing(piece.id, false)) },
@@ -1757,18 +1744,16 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
       // A matrix in focus is its focused copy's: the one here would show under it as it glides.
       data-away={bare && focusing ? true : undefined}
       // --z: the canvas's zoom, so the name holds its size on the screen (D-223).
-      style={{ ...carried, left, top, width: box.w, height: box.h, ['--cs' as string]: consoleScale(zoom), ['--name-size' as string]: `${nameSize(zoom)}px`, ['--mark' as string]: `${step}px`, ['--mx' as string]: `${inner.ox - step / 2}px`, ['--my' as string]: `${inner.oy - step / 2}px`, ['--z' as string]: zoom, ['--kind' as string]: tone }}
+      style={{ ...carried, left, top, width: box.w, height: box.h, ['--name-size' as string]: `${nameSize(zoom)}px`, ['--mark' as string]: `${step}px`, ['--mx' as string]: `${inner.ox - step / 2}px`, ['--my' as string]: `${inner.oy - step / 2}px`, ['--z' as string]: zoom, ['--kind' as string]: tone }}
       ref={self}
       onPointerDown={(e) => (tap(e), press('move')(e))}
       onPointerEnter={(e) => (hover(true)(), e.pointerType !== 'touch' && setPointed(true))}
       onPointerLeave={() => (hover(false)(), setPointed(false))}
     >
-      {!open ? null : editing && kind !== 'document' ? (
-        <NameField value={piece.name ?? ''} placeholder={KIND_NAME[kind]} onSave={(name) => name !== (piece.name ?? '') && void renamePiece(wid, piece.id, name, kind)} />
-      ) : (
-        // Its kind's tab, then the name (D-365); unnamed: the tab alone. A number it starts with in magenta before it
-        // (D-266); unframed, the name is a heading's small line, `04 ── RIVALS` (D-267).
-        <span ref={nameRef} className={styles.name} data-wordless={(name && zoom < KIND_WORD_ZOOM) || undefined} title={name || undefined}>
+      {open && (
+        // Unframed, the name is a heading's small line over it, `04 ── RIVALS` (D-267), after its kind's tab (D-365); in
+        // edit it's typed on the spine (D-500). A number it starts with in magenta before it (D-266).
+        <span className={styles.name} data-wordless={(name && zoom < KIND_WORD_ZOOM) || undefined} title={name || undefined}>
           <KindTab kind={kind} />
           {numbered.num && <span className={styles.nameNum}>{numbered.num}</span>}
           {numbered.num && open && <span className={styles.nameRule} aria-hidden />}
@@ -1799,9 +1784,10 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
         onHandle={(h, ev) => press(h)(ev)}
         resizing={sizing === 'move' ? null : sizing}
       />
-      {!open && (
-        // Its spine (D-500): at screen size in the piece's top-left, over what's in it; away while it's in focus.
-        <div className={styles.spineLayer} data-screen-sized data-away={focusing || undefined}>
+      {(!open || spineShown || restTools.some((t) => t.keep)) && (
+        // Its spine (D-500): at screen size in the piece's top-left, over what's in it (unframed, outside its left
+        // edge); away while it's in focus.
+        <div className={styles.spineLayer} data-screen-sized data-away={focusing || undefined} data-outside={open || undefined}>
           <PieceSpine
             kind={kind}
             name={editing && ownName ? draft : (name ?? '')}
@@ -1810,7 +1796,8 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
             nameMax={PIECE_NAME_MAX}
             width={box.w * zoom}
             height={box.h * zoom}
-            open={pointed || tapped || setupOn || keys}
+            flag={!open}
+            open={spineOpen}
             editing={editing}
             link={host ? { label: hostLabel(host.name), tone: PIECE_TONE[host.kind] } : undefined}
             tools={editing ? editTools : restTools}
@@ -1844,29 +1831,6 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
       ) : (
         <Cards cards={cards} labels={labels} view={inner} live={false} editor={editor} />
       )}
-      {open && <PlaneConsole
-        // In focus, or on its way there or back (D-185), the plane's console isn't here.
-        className={focusing ? styles.consoleAway : undefined}
-        shown={pointed || tapped || setupOn}
-        editing={editing}
-        unframed={open}
-        noun={KIND_NAME[kind]}
-        onEdit={editor ? () => setEditing(piece.id, !editing) : undefined}
-        onDelete={() => askDeleteHere(piece.id)}
-        onMove={editor && !piece.spot ? (at) => useCanvasView.setState({ toCanvas: { pieces: movingWith(piece.id), labels: [], screen: at } }) : undefined}
-        onAlso={editor ? (at) => useCanvasView.setState({ toCanvas: { pieces: movingWith(piece.id), labels: [], screen: at, share: true } }) : undefined}
-        shared={piece.canvases ? { count: piece.canvases.length, onWhere: (at) => useCanvasView.setState({ toCanvas: { pieces: [piece.id], labels: [], screen: at, where: true } }) } : undefined}
-        onFocus={onFocus}
-        comments={comments}
-        link={sticks(piece) ? { at: host?.id ?? null, planes, editor, onChange: (plane) => void linkLens(wid, piece, plane) } : undefined}
-        // Out of its window onto the canvas and back (D-228), in edit mode; open, its pages and setup are here.
-        open={canOpen(piece) ? { on: open, onToggle: () => void openPiece(wid, piece, !open) } : undefined}
-        extra={
-          // A documents list's tools (upload, table or shelf…) are in its focus, and on it once unframed; framed, its
-          // console is only `[focus] [edit]`.
-          open && rec && (rec.console || rec.setup) ? <OpenTools piece={piece} editor={editor} /> : undefined
-        }
-      />}
     </div>
     {carried && <Landing x={left} y={top} w={box.w} h={box.h} zoom={zoom} tier="l" tone={tone} />}
     </>
@@ -1878,79 +1842,6 @@ const SPINE_HANDLES: MarkHandle[] = ['n', 'ne', 'e', 'se', 's']
 
 // A lens's plane on its spine's top (L0, D-500): the number its name starts with, else its first letters.
 const hostLabel = (name?: string) => leadingNumber(name ?? '')?.num ?? (name ?? '').trim().slice(0, 3).toUpperCase()
-
-// The name in the top edge in edit mode (D-180, D-223): a field framed in cyan on the edge, a cyan `>` before it and
-// what's typed against the most (`17/80`) after it; as wide as what's typed. Enter or leaving it keeps it, Escape puts
-// back what it was.
-function NameField({ value, placeholder, onSave }: { value: string; placeholder: string; onSave: (name: string) => void }) {
-  // Kept apart until Enter or leaving it; someone else renaming it shows here unless you're typing (kit: useCommit).
-  const { draft, setDraft, commit, revert } = useCommit(value, (typed) => onSave(typed.trim()))
-  return (
-    // A press anywhere on the frame types into it, never moves the piece.
-    <label className={`${styles.name} ${styles.nameEdit}`} onPointerDown={(e) => e.stopPropagation()}>
-      <span className={styles.namePrompt} aria-hidden>
-        &gt;
-      </span>
-      <Field
-        className={styles.nameField}
-        label={`${placeholder} name`}
-        value={draft}
-        placeholder={`name this ${placeholder}`}
-        maxLength={PIECE_NAME_MAX}
-        // As wide as what's typed (or the placeholder), plus room for the caret.
-        style={{ width: `${Math.max(draft.length, placeholder.length + 10) + 1}ch` }}
-        onChange={setDraft}
-        onBlur={commit}
-        onEnter={() => (document.activeElement as HTMLElement | null)?.blur()}
-        // Blurs after the draft is back, so nothing changes.
-        onEscape={() => (revert(), requestAnimationFrame(() => (document.activeElement as HTMLElement | null)?.blur()))}
-      />
-      <span className={styles.nameCount}>
-        {draft.length}/{PIECE_NAME_MAX}
-      </span>
-    </label>
-  )
-}
-
-// A piece's console (D-264, D-347): the Console cut into its bottom edge (unframed, under its contents): `focus edit`
-// last (no name: it's on the piece, D-182; no zoom: the wheel does it, D-186). `focus` makes the piece the view
-// (D-184); in focus `unfocus` is on the focus dock. In edit mode its edit tools, `delete` (confirmed first, D-182) and
-// `done`, which ends edit mode; no size (D-347). Viewers never get to edit mode.
-type ConsoleProps = {
-  // Its comments (D-193): on the plane and inside it, seen without going in; opens the threads panel on them.
-  comments?: { count: number; fresh: boolean; mentioned: boolean; onOpen: () => void }
-  // In edit mode (D-180): its edit tools, `delete` and `done`; no size (D-347).
-  editing?: boolean
-  // Out of its window (D-228): it hangs under the contents instead of in the edge.
-  unframed?: boolean
-  // What it is, in its tips: a plane, a matrix.
-  noun?: string
-  onFocus: () => void
-  onEdit?: () => void
-  onDelete?: () => void
-  // To another canvas (D-302's session 2), in edit mode: `[move to…]` opens the canvases under it; `[also on…]` puts it
-  // on one more (session 3). Shared, `⧉ 2` out of edit mode: where it is (`onWhere`).
-  onMove?: (at: [number, number]) => void
-  onAlso?: (at: [number, number]) => void
-  shared?: { count: number; onWhere: (at: [number, number]) => void }
-  className?: string
-  // A matrix's or table's link to a plane (D-215): a dropdown, `link ▾` or `⇆ 01 Pazar ▾`, to pick a plane or unlink.
-  link?: { at: string | null; planes: (Box & { id: string; name?: string })[]; editor: boolean; onChange: (plane: string | null) => void }
-  // A matrix or table opened onto the canvas or not (D-228), in edit mode: `[unframe]` takes it out, `[frame]` puts it back.
-  open?: { on: boolean; onToggle: () => void }
-  // Before `[focus]`: what an open one is used by from here (its pages, its setup).
-  extra?: ReactNode
-  // Pointed at, tapped, or its setup open (D-264); edit mode and the keyboard in it show it anyway.
-  shown?: boolean
-}
-
-const UNLINKED = 'none'
-
-// Just under a console's button, for the prompt it opens.
-const under = (e: React.MouseEvent): [number, number] => {
-  const r = e.currentTarget.getBoundingClientRect()
-  return [r.left, r.bottom + 6]
-}
 
 // What deleting does, said as the `delete everywhere` answer when there are two (D-313).
 const everywhereIf = (two: boolean, line: string) => (two ? `Everywhere: ${line[0].toLowerCase()}${line.slice(1)}` : line)
@@ -1973,169 +1864,6 @@ function nameSize(zoom: number) {
   const near = tokenPx('--piece-name-near')
   const far = tokenPx('--piece-name-far')
   return Math.min(far, Math.max(near, far - (far - near) * zoom))
-}
-
-// A console's size: its cells always as tall as the piece's name's row (D-370). A cell is two lines of `--text-xs` × scale,
-// the name's row 1.5 of its size, so the two are equal at the name's size over `--space-4`. In the canvas's px, so its
-// zoom's divided back out.
-const consoleScale = (zoom: number) => nameSize(zoom) / tokenPx('--space-4') / zoom
-
-function PlaneConsole({ comments, editing = false, unframed = false, noun = 'plane', onFocus, onEdit, onDelete, onMove, onAlso, shared, className, link, open, extra, shown = true }: ConsoleProps) {
-  // Shown only while the piece is pointed at (D-264), in edit mode, or with the keyboard in it: built cell by cell as it
-  // comes (170 ms), broken as it goes (90 ms). Something new in its comments stays meanwhile, a small magenta tab.
-  const ref = useRef<HTMLDivElement>(null)
-  const [keys, setKeys] = useState(false)
-  const on = shown || editing || keys
-  const first = useRef(true)
-  // Said again when edit mode ends with it still shown (pointed at): the console lesson is about that one, not edit's.
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (el && on) learn('console-shown', { kind: el.closest<HTMLElement>('[data-kind]')?.dataset.kind ?? noun, editing }, el.closest<HTMLElement>('[data-target]')?.dataset.target)
-  }, [on, editing, noun])
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (!el) return
-    if (first.current) {
-      first.current = false
-      el.style.clipPath = on ? '' : CELLS_SHUT
-      return
-    }
-    return runCells(el, on ? 'enter' : 'exit', 0, on ? DUR.consoleIn : DUR.consoleOut)
-  }, [on])
-  const fresh = !on && !!comments?.fresh && comments.count > 0
-  return (
-    <>
-    {fresh && (
-      <Console at={unframed ? 'under' : 'edge'} className={`${styles.console} ${className ?? ''}`} data-fresh data-screen-sized onPointerDown={(e) => e.stopPropagation()}>
-        <Button className={styles.tool} data-new title={`something new in the conversations inside this ${noun}`} aria-label={`Comments inside, ${comments!.count}, something new`} onClick={comments!.onOpen}>
-          {comments!.mentioned ? '@' : <CommentIcon size={11} />} {comments!.count}
-        </Button>
-      </Console>
-    )}
-    <Console
-      ref={ref}
-      at={unframed ? 'under' : 'edge'}
-      className={`${styles.console} ${className ?? ''}`}
-      aria-label={noun}
-      {...(on && { 'data-learn': 'console' })}
-      data-screen-sized
-      editing={editing}
-      data-shown={on || undefined}
-      onPointerDown={(e) => e.stopPropagation()}
-      onFocus={() => setKeys(true)}
-      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setKeys(false)}
-    >
-      {editing ? (
-        <>
-          <ButtonGroup>
-          {open && (
-            <Button className={styles.tool} data-learn="console-unframe" title={open.on ? 'back into its window' : 'out of its window onto the canvas, live there'} onClick={open.onToggle}>
-              {open.on ? 'frame' : 'unframe'}
-            </Button>
-          )}
-          {onMove && (
-            <Button
-              className={styles.tool}
-              title={`move the ${noun} to another canvas`}
-              onClick={(e) => {
-                const r = e.currentTarget.getBoundingClientRect()
-                onMove([r.left, r.bottom + 6])
-              }}
-            >
-              move to…
-            </Button>
-          )}
-          {onAlso && (
-            <Button className={styles.tool} title={`put the same ${noun} on another canvas as well`} onClick={(e) => onAlso(under(e))}>
-              also on…
-            </Button>
-          )}
-          </ButtonGroup>
-          {onDelete && (
-            <ButtonGroup>
-              <Button className={styles.tool} tone="danger" title={`delete the ${noun} (Delete)`} onClick={onDelete}>
-                delete
-              </Button>
-            </ButtonGroup>
-          )}
-          {onEdit && (
-            <ButtonGroup>
-              <Button className={styles.tool} tone="primary" title="stop moving, resizing and renaming" onClick={onEdit}>
-                done
-              </Button>
-            </ButtonGroup>
-          )}
-        </>
-      ) : (
-        <>
-        <ButtonGroup>
-          {shared && (
-            <Button className={styles.tool} title={`on ${shared.count} canvases: where`} aria-label={`On ${shared.count} canvases`} onClick={(e) => shared.onWhere(under(e))}>
-              ⧉ {shared.count}
-            </Button>
-          )}
-          {comments && comments.count > 0 && (
-            <Button
-              className={styles.tool}
-              data-new={comments.fresh || undefined}
-              title={`${plural(comments.count, 'conversation')} inside this ${noun}${comments.fresh ? ', something new' : ''}`}
-              aria-label={`Comments inside, ${comments.count}`}
-              onClick={comments.onOpen}
-            >
-              {comments.mentioned ? '@' : <CommentIcon size={11} />} {comments.count} inside
-            </Button>
-          )}
-          {link &&
-            (link.editor ? (
-              <Select<string>
-                ariaLabel={`Link the ${noun} to a plane`}
-                className={styles.linkPick}
-                value={link.at ?? UNLINKED}
-                options={[
-                  { value: UNLINKED, label: link.at ? 'unlink' : 'link' },
-                  ...link.planes.map((p) => ({ value: p.id, label: `⇆ ${p.name || 'unnamed plane'}` })),
-                ]}
-                onChange={(v) => v !== (link.at ?? UNLINKED) && link.onChange(v === UNLINKED ? null : v)}
-              />
-            ) : (
-              link.at && <span className={styles.linkAt}>⇆ {link.planes.find((p) => p.id === link.at)?.name || 'plane'}</span>
-            ))}
-        </ButtonGroup>
-        {extra && <ButtonGroup>{extra}</ButtonGroup>}
-        <ButtonGroup>
-          <Button className={styles.tool} pressed={false} title={`make the ${noun} the view`} onClick={onFocus}>
-            focus
-          </Button>
-          {onEdit && (
-            <Button className={styles.tool} pressed={false} title={noun === 'plane' ? 'move, resize or rename the plane' : `move, rename or open the ${noun}`} onClick={onEdit}>
-              edit
-            </Button>
-          )}
-        </ButtonGroup>
-        </>
-      )}
-    </Console>
-    </>
-  )
-}
-
-// What an open matrix or table (D-228) is used by from its console: a table's pages (D-213), and the setup, which opens
-// at the bottom of the screen (CanvasSetup).
-function OpenTools({ piece, editor }: { piece: WithId<Piece>; editor: boolean }) {
-  const rec = kindRecord(piece)
-  const on = useSetupOn(piece.id)
-  if (!rec) return null
-  const { console: Tools, setup } = rec
-  return (
-    <>
-      {Tools && <Tools piece={piece} editor={editor} toolClass={styles.tool} />}
-      {setup && editor && (
-        <Button className={styles.tool} pressed={on} title={setup.title} onClick={() => toggleSetup(piece.id)}>
-          setup
-        </Button>
-      )}
-    </>
-  )
 }
 
 // What's in a piece, drawn again only when it changes, not as the camera moves (its view is the same object meanwhile).

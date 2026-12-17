@@ -105,24 +105,7 @@
   content: none;
 }
 
-/* Its kind's band on the top edge (D-263), over the edge line; the name's notch (on `--bg`, the surface) cuts it. */
-.piece::after {
-  content: '';
-  position: absolute;
-  top: calc(-1 * var(--line-w));
-  right: calc(-1 * var(--line-w));
-  left: calc(-1 * var(--line-w));
-  height: var(--piece-band);
-  background: var(--kind);
-  pointer-events: none;
-}
-
 /* --kind: its kind's colour, set on the piece from PIECE_TONE (ui/foundation/pieceTone.ts). */
-
-/* Framed it wears its spine (D-500), not the band: the kind's colour down its left edge. */
-.piece:not([data-open='true'])::after {
-  content: none;
-}
 
 /* Its spine's layer: the piece's box at screen size, scaled back into the world from its top-left, so the spine
    (PieceSpine) is drawn in screen px whatever the zoom. Only the spine takes the pointer. */
@@ -144,6 +127,12 @@
 
 .spineLayer[data-away='true'] {
   visibility: hidden;
+}
+
+/* Unframed (D-500, the user's pick of §4): ink on the page, so its spine stands outside its left edge, never over what
+   it shows, and only while pointed at, selected or in edit. */
+.spineLayer[data-outside='true'] > * {
+  translate: -100% 0;
 }
 
 /* In edit (E3) a line in its colour inside its edge: nothing added outside it, so what you size is what it is. */
@@ -208,49 +197,36 @@
   stroke: var(--accent-cyan);
 }
 
-
-/* What's in a console grows with it (D-264): the dropdown's text. */
-.console :is(.linkPick, .linkPick *) {
-  font-size: inherit;
-}
-
-.linkAt {
-  color: var(--fg-muted);
-}
-
 .piece[data-away='true'] {
   visibility: hidden;
 }
 
-/* A piece's name (D-180, D-223, D-365, D-379): set into the top edge, held at a size on the screen whatever the canvas's zoom:
-   14 px at 100 %, growing to 18 px as you zoom out, where names are what you find things by. `--z` is the canvas's zoom,
-   and `--name-size` set on the piece (a piece's console reads the same, D-370). Its kind's tab comes first
-   (`▦ PLANE 01 PAZAR`), only its icon once the name is big (D-370); when it doesn't fit, the name is cut with `…`, then
-   the tab's word goes, all of it shown while hovered. Sitting mostly over the edge at 100 %; zoomed out, what's over the
-   edge stays that many canvas px and the rest grows down onto its own piece, so names that clear each other at 100 %
-   clear each other at every zoom (a section's name grows the other way, out of it, D-372). */
+/* A piece's name (D-223, D-365, D-379), unframed only (a framed one's is on its spine, D-500): a heading's small line
+   (D-267) 8 px over its contents, held at a size on the screen whatever the canvas's zoom (14 px at 100 %, growing to
+   18 px as you zoom out; `--name-size` set on the piece): its kind's tab, then mono caps, tracked, `04 ── RIVALS`, on a
+   shade that hugs it; cut with `…`, then the tab's word goes, all of it shown while hovered. Zoomed out it grows down
+   over its contents, its top where it is at 100 % (D-372). */
 .name {
   position: absolute;
   /* Over the plane's cards (D-187). */
   z-index: var(--z-1);
-  top: 0;
-  /* Cut into the edge (D-266): a 16 px lead of edge, the kind's tab straight after it, 8 px clear after the name (D-375). */
-  left: calc(var(--space-4) / var(--z, 1));
+  top: calc(var(--w-grid) - var(--space-2) / max(var(--z, 1), 1));
+  left: var(--w-grid);
   display: flex;
   overflow: hidden;
   align-items: center;
   gap: 0.6em;
-  max-width: calc(100% - 2 * var(--space-4) / var(--z, 1));
-  padding: 0 calc(var(--space-2) / var(--z, 1)) 0 0;
-  transform: translateY(calc(-1 * min(75%, var(--piece-name-near) * var(--lh-body) * 0.75)));
-  background: var(--bg);
+  max-width: calc(100% - 2 * var(--w-grid));
+  transform: translateY(calc(-1 * min(100%, var(--piece-name-near) * var(--lh-snug))));
+  background: color-mix(in srgb, var(--bg) var(--mix-near), transparent);
+  box-shadow: 0 0 calc(var(--space-4) / var(--z, 1)) calc(var(--space-3) / var(--z, 1)) color-mix(in srgb, var(--bg) var(--mix-strong), transparent);
   color: var(--fg);
   font-family: var(--font-mono);
   font-size: calc(var(--name-size) / var(--z, 1));
-  font-weight: var(--weight-medium);
-  line-height: var(--lh-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--lh-snug);
   letter-spacing: var(--track-label);
-  text-transform: uppercase; /* kit-ok: a piece's name in its top edge, sized against the zoom (D-223) */
+  text-transform: uppercase; /* kit-ok: a piece's name over it, sized against the zoom (D-223) */
   white-space: nowrap;
 }
 
@@ -266,39 +242,11 @@
   text-overflow: ellipsis;
 }
 
-/* Past the share of the piece a console takes the whole edge at, the name takes the whole top edge (D-375): flush with
-   the piece's left, a line under it as the console has one over it. Hovered it still grows to all of it. */
-.piece:not([data-open='true']) .name[data-full] {
-  left: 0;
-  min-width: 100%;
-  border-bottom: calc(var(--line-w) / var(--z, 1)) solid var(--piece-edge);
-}
-
-.piece:not([data-open='true'], :hover) .name[data-full] {
-  max-width: 100%;
-}
-
 /* A number it starts with: magenta, before it (D-266). */
 .nameNum {
   flex: none;
   color: var(--accent-magenta);
   font-weight: var(--weight-regular);
-}
-
-/* Unframed (D-267): no edge to be cut into; the name is a heading's small line 8 px over its contents, on the canvas:
-   its kind's tab, then mono caps, tracked, `04 ── RIVALS`, on a shade that hugs it. Zoomed out it grows down over them,
-   its top where it is at 100 % (D-372). */
-.piece[data-open='true'] .name {
-  top: calc(var(--w-grid) - var(--space-2) / max(var(--z, 1), 1));
-  left: var(--w-grid);
-  max-width: calc(100% - 2 * var(--w-grid));
-  padding: 0;
-  transform: translateY(calc(-1 * min(100%, var(--piece-name-near) * var(--lh-snug))));
-  background: color-mix(in srgb, var(--bg) var(--mix-near), transparent);
-  box-shadow: 0 0 calc(var(--space-4) / var(--z, 1)) calc(var(--space-3) / var(--z, 1)) color-mix(in srgb, var(--bg) var(--mix-strong), transparent);
-  font-weight: var(--weight-regular);
-  line-height: var(--lh-snug);
-  letter-spacing: var(--track-label);
 }
 
 .nameRule {
@@ -348,68 +296,6 @@
 
 .name[data-wordless] .nameTabWord > span {
   padding-left: 0;
-}
-
-/* The name in edit mode (D-179, D-180, D-223): a field on the edge framed in cyan, a cyan `>` before what's typed and
-   the count after it, in the name's case as typed. */
-.piece .name.nameEdit {
-  gap: 0.5em;
-  max-width: none;
-  padding: 0.15em 0.6em;
-  border: var(--line-w) solid var(--accent-cyan);
-  color: var(--fg-strong);
-  letter-spacing: normal;
-  text-transform: none;
-  cursor: text;
-}
-
-.namePrompt {
-  color: var(--accent-cyan);
-}
-
-/* A Field in the name's own face (the cyan frame round it says it's being typed in). */
-.nameField {
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  caret-color: var(--accent-cyan);
-}
-
-.nameCount {
-  align-self: center;
-  color: var(--fg-faint);
-  font-size: 0.8em;
-  font-weight: var(--weight-regular);
-}
-
-/* A piece's console (D-264, D-347): the kit's Console (src/ui/patterns/Console.tsx) cut into its bottom edge; here only
-   what's the canvas's: shown only while the piece is pointed at (built cell by cell, CanvasView's PlaneConsole), in edit
-   mode, with its setup open or the keyboard in it; something new inside a small magenta tab meanwhile. Its size follows
-   `--cs`, set on the piece. */
-/* Level with the piece's resize handles (`--z-3`) and after them, so over them: in edit mode the bottom edge's handles
-   never sit on its tools; still under a plane in focus (`--z-3` + 1). */
-.console {
-  z-index: var(--z-3);
-}
-
-.console:not([data-shown]):not([data-fresh]) {
-  pointer-events: none;
-}
-
-/* Taking the whole edge in edit mode (a piece small on screen), it hangs under the edge instead of on it, a handle's
-   reach below, and stops where an unwrapped one does from the corner at both ends: the bottom edge's resize handles
-   (its corners and the bar at its middle) stay free to grab. */
-.console[data-full][data-editing][data-at='edge'] {
-  left: calc(var(--space-4) * var(--cs, 1));
-  right: calc(var(--space-4) * var(--cs, 1));
-  transform: translateY(calc(100% + var(--space-4) * var(--cs, 1)));
-}
-
-.console[data-fresh] {
-  --mk: var(--accent-magenta);
 }
 
 /* A plane in focus (D-184, D-185): the whole screen, solid, carrying the plane's dot marks on its own grid (--mx, --my)
@@ -467,17 +353,6 @@
   inset: 0;
 }
 
-/* A plane's console while it's in focus or on its way (D-185): gone at once. */
-.consoleAway {
-  visibility: hidden;
-}
-
-
-/* A plane's comments in its console (D-193): magenta while something is new (a state, as a count's badge). */
-.tool[data-new='true'] {
-  color: var(--accent-magenta);
-}
-
 /* A matrix or table opened onto the canvas (D-228): no edge, its contents a margin in from the corner, its name and
    console in that margin. Its view stays at 1 under the canvas's zoom; what's at screen size in it reads `--z`. On the
    page's black (D-289), its edge feathered out a little, never a box, so the backdrop stays out from under what's in it;
@@ -488,16 +363,6 @@
   border-color: transparent;
   background: var(--bg);
   box-shadow: var(--feather) var(--bg);
-}
-
-.piece[data-open='true']::after {
-  content: none;
-}
-
-/* Unframed (D-267): the same console on the same hover rule, hanging 10 px under its contents' right end. */
-.piece[data-open='true'] > .console {
-  top: calc(100% - 2 * var(--w-grid) + var(--space-3) * var(--cs, 1));
-  right: var(--w-grid);
 }
 
 /* Going between (D-267): the window it leaves or goes into, the piece's own look, breaking or building cell by cell
@@ -514,13 +379,14 @@
   pointer-events: none;
 }
 
+/* Its spine (D-500): the kind's colour down its left edge, as wide as the spine on the screen. */
 .ghostWindow::after {
   content: '';
   position: absolute;
   top: calc(-1 * var(--line-w));
-  right: calc(-1 * var(--line-w));
+  bottom: calc(-1 * var(--line-w));
   left: calc(-1 * var(--line-w));
-  height: var(--piece-band);
+  width: calc(var(--piece-spine) / var(--z, 1));
   background: var(--kind);
 }
 
@@ -528,10 +394,6 @@
   border-color: transparent;
   background: none;
   box-shadow: none;
-}
-
-.piece[data-morph='framed']::after {
-  content: none;
 }
 
 .openLayer {

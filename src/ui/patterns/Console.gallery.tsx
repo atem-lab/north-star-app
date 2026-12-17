@@ -51,55 +51,9 @@ function Drawer() {
 export default example({
   name: 'Console',
   place: 'hud/docks',
-  also: ['canvas/pieces'],
   file: 'src/ui/patterns/Console.tsx',
-  note: 'every console, dock and bar (D-347): a rail, who · groups by role · go last; a pill under a piece’s edge or a selection (D-393), a tab on the screen’s foot (D-387); its line faint, cyan when pointed at; past 70 % of its edge it takes the whole edge, still under it (the 2026-11-20 touch pass)',
+  note: 'every console, dock and bar (D-347): a rail, who · groups by role · go last; a pill under a selection (D-393; a piece’s tools are on its spine, D-500), a tab on the screen’s foot (D-387); its line faint, cyan when pointed at; past 70 % of its edge it takes the whole edge',
   states: {
-    'a piece’s, a pill under its edge': () => (
-      <Host>
-        <Console at="edge">
-          <ButtonGroup>
-            <Button>⧉ 2</Button>
-          </ButtonGroup>
-          <ButtonGroup>
-            <Button>focus</Button>
-            <Button>edit</Button>
-          </ButtonGroup>
-        </Console>
-      </Host>
-    ),
-    'in edit mode, no size': () => (
-      <Host>
-        <Console at="edge" editing>
-          <ButtonGroup>
-            <Button>move to…</Button>
-            <Button tone="danger">delete</Button>
-          </ButtonGroup>
-          <ButtonGroup>
-            <Button tone="primary">done</Button>
-          </ButtonGroup>
-        </Console>
-      </Host>
-    ),
-    'no room: the whole edge': () => (
-      <Host width="var(--size-xs)">
-        <Console at="edge">
-          <ButtonGroup>
-            <Button>‹</Button>
-            <Button>2 / 5</Button>
-            <Button>›</Button>
-          </ButtonGroup>
-          <ButtonGroup>
-            <Button>⇆ 01 Pazar</Button>
-            <Button>setup</Button>
-          </ButtonGroup>
-          <ButtonGroup>
-            <Button>focus</Button>
-            <Button>edit</Button>
-          </ButtonGroup>
-        </Console>
-      </Host>
-    ),
     'on the screen’s foot, a drawer open': () => <Drawer />,
     'a bar under a selection, named': () => (
       <Host height="var(--size-xs)" framed={false}>

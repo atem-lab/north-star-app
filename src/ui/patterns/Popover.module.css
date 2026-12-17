@@ -17,3 +17,14 @@
   min-height: 0;
   max-height: none;
 }
+
+/* `framed`: controls of their own, not a menu (a piece's own tools beside its spine, D-500), on the menus' frame in a
+   row. */
+.framed {
+  composes: frame from '../foundation/PromptFrame.module.css';
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+}

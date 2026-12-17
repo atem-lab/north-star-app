@@ -23,11 +23,13 @@ type Props = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
   // As wide as the anchor at least, else this (a token's px).
   minWidth?: number
   wheel?: boolean
+  // Controls of their own in it, not a menu (a piece's own tools beside its spine, D-500): on the menus' frame, in a row.
+  framed?: boolean
   elRef?: RefObject<HTMLElement | null>
   [data: `data-${string}`]: unknown
 }
 
-export function Popover({ anchor = NO_ANCHOR, place, onClose, children, minWidth, wheel, elRef, className, style, ...rest }: Props) {
+export function Popover({ anchor = NO_ANCHOR, place, onClose, children, minWidth, wheel, framed, elRef, className, style, ...rest }: Props) {
   const own = useRef<HTMLDivElement>(null)
   const root = (elRef as RefObject<HTMLDivElement | null>) ?? own
   useDismiss(root, (why) => onClose(why === 'escape'), { escape: true, wheel, inside: [anchor] })
@@ -43,7 +45,7 @@ export function Popover({ anchor = NO_ANCHOR, place, onClose, children, minWidth
       style={{ ...style, ...at?.style }}
       data-placed={at ? true : undefined}
     >
-      {children}
+      {framed ? <div className={styles.framed}>{children}</div> : children}
     </div>,
     host,
   )
