@@ -93,8 +93,8 @@ export type CardTypeDef = {
   tone: string
   // Its sign on its small card in the `+` menu (D-499), never on the plane's badge; a name in the drawn set phase 3 adds.
   icon: string
-  // The `+` menu's letter; a package is made from a selection, never from `+` (D-239).
-  letter?: string
+  // The `+` menu's letter (a package's starts picking the cards it will hold, D-239).
+  letter: string
   // Its letter in a canvas's summary string (model/summary.ts, firestore.rules `validSummary`).
   code: string
   // What it is and when to make one: the `+` menu's guide, the lessons, the agent (§7.1).
@@ -129,6 +129,9 @@ export function typeDef(id: AnyType): CardTypeDef {
 
 // Every type in the flow's order (D-045: customers → problems → competitors → ideas → features, then packages).
 export const typesInOrder = (): readonly CardTypeDef[] => FOUNDER_PACK
+
+// One thing of every type, by its id: its colour, its plural, its question (what the app kept as a map per type).
+export const typeMap = <V>(pick: (t: CardTypeDef) => V) => Object.fromEntries(FOUNDER_PACK.map((t) => [t.id, pick(t)])) as Record<AnyType, V>
 
 // The kind a link gets when drawn from one card to another (§4.4): the first relation that fits, else `relates`.
 export function linkKindFor(from: AnyType, to: AnyType): KnownKind {

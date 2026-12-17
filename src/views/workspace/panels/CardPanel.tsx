@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   addCard,
   CARD,
-  CARD_TYPES,
+  ALL_TYPES,
   cardBounds,
   isOnPlane,
   copyCards,
@@ -61,6 +61,7 @@ import { Field } from '../../../ui/primitives/Field'
 import { Label as UiLabel } from '../../../ui/primitives/Label'
 import { EVIDENCE_TEXT_MAX, LONG_TEXT_MAX, SOURCE_MAX, TAG_MAX, URL_MAX } from '../../../model/limits'
 import { CARD_PLACEHOLDER } from '../../../model/cardName'
+import { typeMap } from '../../../model/cardTypes'
 import { ALIGNS, alignTo, spreadTo } from '../../../model/layout'
 import { firstName, plural, leadingNumber } from '../../../model/words'
 import { ago } from '../../../ui/foundation/ago'
@@ -80,14 +81,7 @@ const TONE: Record<AnyType, string> = CARD_TONE
 // The faint question an empty card asks (one map, model/cardName.ts, D-358).
 export const PLACEHOLDER = CARD_PLACEHOLDER
 
-const NOTES_HINT: Record<AnyType, string> = {
-  package: 'What it delivers, and what it bets on.',
-  customer: 'What do they do all day?',
-  problem: 'How often, and what does it cost them?',
-  competitor: 'What stands out about them?',
-  idea: "What's the thought behind it?",
-  feature: 'What does it do, and for whom?',
-}
+const NOTES_HINT = typeMap((t) => t.notesHint)
 
 // `selected`: this card's rather than the selection's (a matrix's or a table's cell, LensCardPanel), `onClose` then
 // closing only the panel.
@@ -244,7 +238,7 @@ function ManyInside({ cards, texts, editor }: { cards: Card[]; texts: Label[]; e
   const packable = cards
   const textKinds = texts.reduce((m, x) => m.set(kindOf(x), (m.get(kindOf(x)) ?? 0) + 1), new Map<string, number>())
   const kinds = [
-    ...(['customer', 'problem', 'competitor', 'idea', 'feature', 'package'] as AnyType[]).map((t) => [t, cards.filter((c) => c.type === t).length] as const),
+    ...ALL_TYPES.map((t) => [t, cards.filter((c) => c.type === t).length] as const),
     ...[...textKinds].map(([k, n]) => [k, n] as const),
   ]
     .filter(([, n]) => n)
@@ -913,8 +907,8 @@ export function CardPicker({
   )
 }
 
-const PICK_ORDER: AnyType[] = [...CARD_TYPES, 'package']
-const PICK_MANY: Record<AnyType, string> = { customer: 'customers', problem: 'problems', competitor: 'competitors', idea: 'ideas', feature: 'features', package: 'packages' }
+const PICK_ORDER = ALL_TYPES
+const PICK_MANY = typeMap((t) => t.plural)
 
 // Selects a card on the plane and brings it into view, clear of the panel.
 export function goToCard(c: Card) {

@@ -16,6 +16,7 @@ import { linkTone } from '../plane/PlaneLinks'
 import { clipboard, deleteHere, onPlane, packageThese, pasteSame, selectedIds, setSelection } from './selection'
 import { foldsOf } from '../../../model/cardInside'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
+import { typeDef } from '../../../model/cardTypes'
 import { plural } from '../../../model/words'
 import { createElement } from 'react'
 import { BinIcon, CopyIcon, DuplicateIcon, EditIcon, FoldIcon, LinkIcon, MinusIcon, OpenIcon, TurnRightIcon } from '../../../ui/primitives/hudIcons'
@@ -23,8 +24,6 @@ import { BinIcon, CopyIcon, DuplicateIcon, EditIcon, FoldIcon, LinkIcon, MinusIc
 // A menu row's drawn icon (D-482).
 const icon = (C: () => React.ReactElement) => createElement(C)
 
-const CARD_LETTER: Record<CardType, string> = { customer: 'c', problem: 'r', competitor: 'o', idea: 'i', feature: 'f' }
-const TONE: Record<CardType, string> = CARD_TONE
 
 type Ctx = {
   wid: string
@@ -187,7 +186,7 @@ function emptyItems(c: Ctx): PromptEntry[] {
       ? [{ key: 'same', label: `the same ${clipboard.cards.length > 1 ? `${clipboard.cards.length} cards` : 'card'} here`, icon: icon(LinkIcon), onSelect: () => pasteSame(c.wid, c.plane, { cards: c.all, places: c.places, edges: c.edges }, [x, y]) }]
       : []),
     // A card of each type, side by side (D-482); the head says it goes where you pressed.
-    ...CARD_TYPES.map((t) => ({ key: t, label: t, quick: true, icon: CARD_GLYPH, letter: CARD_LETTER[t], tone: TONE[t], onSelect: () => void card(t) })),
+    ...CARD_TYPES.map((t) => ({ key: t, label: t, quick: true, icon: CARD_GLYPH, letter: typeDef(t).letter, tone: CARD_TONE[t], onSelect: () => void card(t) })),
     { key: 'text', heading: 'text' },
     { key: 'heading', label: 'heading', icon: TEXT_GLYPH.heading, letter: 'h', onSelect: () => void text('heading') },
     { key: 'paragraph', label: 'paragraph', icon: TEXT_GLYPH.paragraph, letter: 'a', onSelect: () => void text('paragraph') },

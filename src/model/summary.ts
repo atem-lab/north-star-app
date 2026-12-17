@@ -5,6 +5,7 @@ import { CARD, type AnyType, type Card } from './cards'
 import type { Piece, PieceKind } from '../data/model'
 import { SUMMARY_CARDS_CHARS, SUMMARY_CARDS_MAX, SUMMARY_PIECES_CHARS, SUMMARY_PIECES_MAX } from './limits'
 import { boundsOf } from './layout'
+import { typeMap } from './cardTypes'
 
 export type SummaryDoc = { by: string; at: number; n: number; pieces: string; cards: string }
 // Drawn: boxes in 0–1000 of the pieces' bounding box; cards from their plane's first card, in tenths of a card's width
@@ -14,7 +15,8 @@ export type SummaryCard = { piece: number; type: AnyType; x: number; y: number }
 export type Summary = { pieces: SummaryPiece[]; cards: SummaryCard[]; n: number; at: number }
 
 const KIND: Record<PieceKind, string> = { plane: 'p', matrix: 'm', table: 't', documents: 'd', document: 'o', kanban: 'k', timeline: 'l' }
-const TYPE: Record<AnyType, string> = { customer: 'c', problem: 'p', competitor: 'r', idea: 'i', feature: 'f', package: 'k' }
+// A type's letter in the string, from its definition (D-499).
+const TYPE = typeMap((t) => t.code)
 const KIND_OF = Object.fromEntries(Object.entries(KIND).map(([k, v]) => [v, k])) as Record<string, PieceKind>
 const TYPE_OF = Object.fromEntries(Object.entries(TYPE).map(([k, v]) => [v, k])) as Record<string, AnyType>
 

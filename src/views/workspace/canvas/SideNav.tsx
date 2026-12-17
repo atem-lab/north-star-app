@@ -23,6 +23,7 @@ import { useTableUi } from '../table/Table'
 import { shownPieces } from './shownBox'
 import { useAuthor } from '../text/TextItems'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
+import { typeDef } from '../../../model/cardTypes'
 import { usePlace } from '../places/placeStore'
 import { DocsTools } from '../documents/DocsPlace'
 import { newChannel } from '../threads/ThreadInbox'
@@ -65,7 +66,6 @@ export function SideNav({ wid, focused, editor }: { wid: string; focused?: WithI
 }
 
 // Each card type's letter in the `+` prompt (D-222): `+` then `c` Enter makes a customer.
-const CARD_LETTER: Record<CardType, string> = { customer: 'c', problem: 'r', competitor: 'o', idea: 'i', feature: 'f' }
 
 // The side nav's `+` (D-176): on the canvas a plane (D-180) at the middle of the screen, selected; in a focused plane a
 // card (D-187), at the middle of its view, its title ready to type. In both, text (D-188): a heading, a paragraph or a
@@ -143,9 +143,9 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
           plane
             ? [
                 // What it's for: a card of each type, then a package, side by side (D-482).
-                ...CARD_TYPES.map((t) => ({ key: t, label: t, quick: true, icon: CARD_GLYPH, letter: CARD_LETTER[t], tone: CARD_TONE[t], onSelect: () => void addHere(t) })),
+                ...CARD_TYPES.map((t) => ({ key: t, label: t, quick: true, icon: CARD_GLYPH, letter: typeDef(t).letter, tone: CARD_TONE[t], onSelect: () => void addHere(t) })),
                 // A package (D-240): picked from the plane's cards, as a section is drawn.
-                { key: 'package', label: 'package', quick: true, icon: PACKAGE_GLYPH, letter: 'k', tone: CARD_TONE.package, onSelect: () => useCanvasView.setState({ packing: plane, drawing: null }) },
+                { key: 'package', label: 'package', quick: true, icon: PACKAGE_GLYPH, letter: typeDef('package').letter, tone: CARD_TONE.package, onSelect: () => useCanvasView.setState({ packing: plane, drawing: null }) },
                 ...text,
                 // One already on another plane (D-281), last under a rule (D-291): the menu turns into the list of them,
                 // opening where it did.

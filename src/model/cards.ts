@@ -2,6 +2,7 @@
 // all of it under the same names and keeps the writes.
 import { GRID } from './grid'
 import { TITLE_MAX } from './limits'
+import { typeDef, typesInOrder } from './cardTypes'
 export { TITLE_MAX }
 
 export const CARD_TYPES = ['customer', 'problem', 'competitor', 'idea', 'feature'] as const
@@ -9,16 +10,11 @@ export type CardType = (typeof CARD_TYPES)[number]
 // A package (D-239, the old board's D-141): a slice of the chain as one card, made from a selection, never from `+`.
 // Every card on a plane is one of these.
 export type AnyType = CardType | 'package'
-export const ALL_TYPES: AnyType[] = [...CARD_TYPES, 'package']
+// Every type in the flow's order, and the collection each is kept in until phase 2: read from the Founder pack (D-499).
+// The ids above stay written out while a type's id is a TypeScript union; a test holds them to the pack.
+export const ALL_TYPES: AnyType[] = typesInOrder().map((t) => t.id)
 
-export const CARD_COLLECTION: Record<AnyType, string> = {
-  package: 'packages',
-  customer: 'customers',
-  problem: 'problems',
-  competitor: 'competitors',
-  idea: 'ideas',
-  feature: 'features',
-}
+export const CARD_COLLECTION = Object.fromEntries(typesInOrder().map((t) => [t.id, t.collection])) as Record<AnyType, string>
 
 // Every card is the same rectangle (D-055): 8 × 4 grid steps, so a snapped card has a mark on each corner.
 export const CARD = { w: 8 * GRID, h: 4 * GRID }
@@ -26,7 +22,8 @@ export const CARD = { w: 8 * GRID, h: 4 * GRID }
 // What the card shows besides its title (D-152, D-205): set from the side panel, which isn't back yet, so for now only
 // read. A customer, problem or idea has a status (D-137); a competitor its regions (D-145); a feature its priority,
 // status, impact and effort (D-138); all of them tags (D-056).
-export type Validation = 'hypothesis' | 'testing' | 'validated' | 'invalidated'
+import type { Validation } from './cardValues'
+export type { Validation }
 export type CardFields = {
   tags?: string[]
   validation?: Validation
@@ -50,15 +47,8 @@ export type CardFields = {
   memberIds?: string[]
 }
 
-export const VALIDATIONS: Validation[] = ['hypothesis', 'testing', 'validated', 'invalidated']
-// One priority scale for features and tasks (D-361: written five times).
-export const PRIORITIES = ['P1', 'P2', 'P3'] as const
-export const FEATURE_PRIORITIES: string[] = [...PRIORITIES]
-export const FEATURE_STATUSES = ['idea', 'planned', 'building', 'shipped']
-// Every card status: customers', problems' and ideas', then features'.
-export const ALL_STATUSES = [...VALIDATIONS, ...FEATURE_STATUSES]
-export const FEATURE_IMPACTS = ['low', 'medium', 'high']
-export const FEATURE_EFFORTS = ['S', 'M', 'L']
+// The value lists a card's fields take (cardValues.ts, so the Founder pack can read them without reading this file).
+export { VALIDATIONS, PRIORITIES, FEATURE_PRIORITIES, FEATURE_STATUSES, ALL_STATUSES, FEATURE_IMPACTS, FEATURE_EFFORTS } from './cardValues'
 
 // `on`: set when the card is shown on a plane that isn't its home (D-281, `cardsOn`); x/y and `folded` are then its
 // place's there, and its spot is written there. `planes`: every plane it's on, its home first, when that's more than its
@@ -69,8 +59,9 @@ export type Card = { id: string; type: AnyType; pieceId: string; title: string; 
 // Whether a card is on a plane: its home or one it was brought to (D-281).
 export const isOnPlane = (c: Pick<Card, 'pieceId' | 'planes'>, plane: string) => c.pieceId === plane || !!c.planes?.includes(plane)
 
-// The field a card's title is stored in: a competitor keeps it as `name`.
-export const titleField = (type: AnyType) => (type === 'competitor' ? 'name' : 'title')
+// The fields a card's title and notes are stored in (a competitor keeps them as `name` and `notes`): its type's.
+export const titleField = (type: AnyType) => typeDef(type).titleKey
+const notesField = (type: AnyType) => typeDef(type).notesKey
 
 // Docs from any of the card collections, as cards; one without a plane (`pieceId`) isn't the app's and is left out.
 export type CardDoc = { id: string; pieceId?: string; title?: string; name?: string; x?: number; y?: number; body?: string; createdAt?: number; updatedAt?: number } & CardFields
@@ -88,7 +79,7 @@ export function toCards(type: AnyType, docs: CardDoc[]): Card[] {
             id: d.id,
             type,
             pieceId: d.pieceId,
-            title: (type === 'competitor' ? d.name : d.title) ?? '',
+            title: ((d as Record<string, unknown>)[titleField(type)] as string | undefined) ?? '',
             x: d.x ?? 0,
             y: d.y ?? 0,
             tags: d.tags,
@@ -98,7 +89,7 @@ export function toCards(type: AnyType, docs: CardDoc[]): Card[] {
             status: d.status,
             impact: d.impact,
             effort: d.effort,
-            notes: type === 'competitor' ? d.notes : d.body,
+            notes: (d as Record<string, unknown>)[notesField(type)] as string | undefined,
             description: d.description,
             audience: d.audience,
             pricing: d.pricing,
@@ -123,7 +114,7 @@ export function cardDoc(c: Card): CardDoc {
   const d: Record<string, unknown> = { id: c.id, pieceId: c.pieceId, [titleField(c.type)]: c.title, x: c.x, y: c.y }
   for (const k of ['tags', 'validation', 'regions', 'priority', 'status', 'impact', 'effort', 'description', 'audience', 'pricing', 'url', 'criteria', 'folded', 'memberIds', 'createdAt', 'updatedAt'] as const)
     if (c[k] !== undefined) d[k] = c[k]
-  if (c.notes !== undefined) d[c.type === 'competitor' ? 'notes' : 'body'] = c.notes
+  if (c.notes !== undefined) d[notesField(c.type)] = c.notes
   // Read back unchanged, the doc gives this very card (toCards' memo), so a copy of the workspace keeps its objects.
   if (!c.planes && !c.on) made.set(d as CardDoc, c)
   return d as CardDoc

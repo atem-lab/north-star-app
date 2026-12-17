@@ -4,7 +4,8 @@
 // card (with its parts or members) to the view's middle or where the right-click was, clear of what's there, selected
 // and glided to; ⇧Enter brings it and keeps the list open; ⌥Enter moves it here instead (off the plane it's at home on).
 import { useEffect, useMemo, type RefObject } from 'react'
-import { CARD_TYPES, type AnyType, type Card } from '../../../data/cards'
+import { ALL_TYPES, type Card } from '../../../data/cards'
+import { typeMap } from '../../../model/cardTypes'
 import { bringIn, cardsOn, planesOf, withParts } from '../../../data/places'
 import { glide, planeArea, planeMiddle, useCanvasView } from '../canvas/viewStore'
 import { isReducedMotion } from '../../../state/motion'
@@ -16,8 +17,8 @@ import { useWs } from '../canvas/context'
 import { planeTitle } from '../../../data/canvases'
 import { DUR } from '../../../ui/foundation/motion'
 
-const ORDER: AnyType[] = [...CARD_TYPES, 'package']
-const MANY: Record<AnyType, string> = { customer: 'customers', problem: 'problems', competitor: 'competitors', idea: 'ideas', feature: 'features', package: 'packages' }
+const ORDER = ALL_TYPES
+const MANY = typeMap((t) => t.plural)
 
 const close = () => useCanvasView.setState({ bringing: null })
 

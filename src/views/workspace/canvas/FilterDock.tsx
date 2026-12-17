@@ -17,6 +17,7 @@ import { LINK_KINDS } from '../../../model/edges'
 import { narrowing, setFilter, START, useFilter, useHoldFilter, type Filter } from './planeFilter'
 import styles from './FilterDock.module.css'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
+import { typeDef } from '../../../model/cardTypes'
 import { Button } from '../../../ui/primitives/Button'
 import { cardName } from '../../../model/cardName'
 import { flip, pickRows } from './filterPick'
@@ -61,13 +62,14 @@ export function PlaneDockExtras({ plane, cards, stuck }: { plane: string; cards:
 // picked moves up under `any …` once the pointer leaves the column.
 function Panel({ plane, cards, f }: { plane: string; cards: Card[]; f: Filter }) {
   const set = (patch: Partial<Filter>) => setFilter(plane, { ...f, ...patch })
-  const customers = cards.filter((c) => c.type === 'customer')
+  // FOR lists the cards others are tagged for (the types whose role is `who`), REGION the regions of the types that have them.
+  const customers = cards.filter((c) => typeDef(c.type).role === 'who')
   const tagCount = new Map<string, number>()
   for (const c of cards) for (const t of c.tags ?? []) tagCount.set(t, (tagCount.get(t) ?? 0) + 1)
   const tags = [...tagCount.keys()].sort()
-  const regions = [...new Set(cards.filter((c) => c.type === 'competitor').flatMap((c) => c.regions ?? []))].sort()
+  const regions = [...new Set(cards.filter((c) => typeDef(c.type).fields.some((x) => x.key === 'regions')).flatMap((c) => c.regions ?? []))].sort()
   const show: PromptEntry[] = ALL_TYPES.map((t) => ({ key: t, label: `${t}s`, checked: !f.hide.includes(t), tone: TYPE_TONE[t], onSelect: () => set({ hide: flip(f.hide, t) }) }))
-  const forItems = pickRows(f.for, 'any customer', customers.map((c) => ({ key: c.id, label: cardName(c), tone: CARD_TONE.customer })), (v) => set({ for: v }))
+  const forItems = pickRows(f.for, 'any customer', customers.map((c) => ({ key: c.id, label: cardName(c), tone: CARD_TONE[c.type] })), (v) => set({ for: v }))
   const tagItems = pickRows(f.tags, 'any tag', tags.map((t) => ({ key: t, label: `#${t}`, hint: `${tagCount.get(t)}` })), (v) => set({ tags: v }))
   const regionItems = pickRows(f.regions, 'anywhere', regions.map((r) => ({ key: r, label: r })), (v) => set({ regions: v }))
   const linkItems: PromptEntry[] = [

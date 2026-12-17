@@ -1,17 +1,60 @@
 {
+  "src/agent/change.ts": {
+    "typeName": 3
+  },
+  "src/agent/devStub.ts": {
+    "typeName": 3
+  },
+  "src/agent/devStubSkills.ts": {
+    "typeName": 21
+  },
+  "src/agent/picture.ts": {
+    "typeName": 1
+  },
+  "src/agent/read/derive.ts": {
+    "typeName": 1
+  },
+  "src/agent/read/ids.ts": {
+    "typeName": 1
+  },
+  "src/agent/read/lines.ts": {
+    "typeName": 4
+  },
+  "src/agent/read/map.ts": {
+    "typeName": 2
+  },
+  "src/agent/read/names.ts": {
+    "typeName": 1
+  },
+  "src/agent/read/tools.ts": {
+    "typeName": 10
+  },
+  "src/agent/skills/checks.ts": {
+    "typeName": 10
+  },
   "src/agent/ui/Agent.module.css": {
     "menuFrame": 1
   },
   "src/agent/ui/Agent.tsx": {
     "windowKeys": 1,
-    "rafLoop": 1
+    "rafLoop": 1,
+    "typeName": 2
   },
   "src/agent/ui/PreviewMarks.tsx": {
     "rafLoop": 2,
     "windowKeys": 1
   },
+  "src/agent/ui/suggest.ts": {
+    "typeName": 2
+  },
+  "src/data/cards.ts": {
+    "typeName": 1
+  },
   "src/data/documents.ts": {
     "rawCut": 1
+  },
+  "src/data/importWorkspace.ts": {
+    "typeName": 7
   },
   "src/data/presence.ts": {
     "rawCut": 3
@@ -35,13 +78,36 @@
     "rafLoop": 1,
     "menuHost": 1
   },
+  "src/model/cardFacts.ts": {
+    "typeName": 18
+  },
+  "src/model/cardInside.ts": {
+    "typeName": 6
+  },
+  "src/model/clean.ts": {
+    "typeName": 4
+  },
+  "src/model/edges.ts": {
+    "typeName": 9
+  },
   "src/model/findIndex.ts": {
     "rawCut": 1
   },
+  "src/model/matrix.ts": {
+    "typeName": 1
+  },
+  "src/model/overlaps.ts": {
+    "typeName": 1
+  },
+  "src/model/planeFilter.ts": {
+    "typeName": 2
+  },
   "src/model/tasks.ts": {
-    "rawCut": 1
+    "rawCut": 1,
+    "typeName": 3
   },
   "src/onboarding/KindGuide.tsx": {
+    "typeName": 6,
     "rafLoop": 1
   },
   "src/onboarding/busy.ts": {
@@ -50,11 +116,28 @@
   "src/onboarding/devGuides.tsx": {
     "rafLoop": 1
   },
+  "src/onboarding/events.ts": {
+    "typeName": 2
+  },
   "src/ops/arrange.ts": {
+    "typeName": 9,
     "rawCut": 1
   },
+  "src/ops/cards.ts": {
+    "typeName": 5
+  },
+  "src/ops/features.ts": {
+    "typeName": 2
+  },
+  "src/ops/lens.ts": {
+    "typeName": 1
+  },
   "src/ops/matrix.ts": {
-    "rawCut": 2
+    "rawCut": 2,
+    "typeName": 4
+  },
+  "src/ops/merge.ts": {
+    "typeName": 5
   },
   "src/ops/newId.ts": {
     "rawCut": 2
@@ -62,8 +145,18 @@
   "src/ops/notes.ts": {
     "rawCut": 3
   },
+  "src/ops/table.ts": {
+    "typeName": 1
+  },
+  "src/ops/text.ts": {
+    "typeName": 2
+  },
+  "src/ops/util.ts": {
+    "typeName": 8
+  },
   "src/ops/validate.ts": {
-    "rawCut": 1
+    "rawCut": 1,
+    "typeName": 1
   },
   "src/ui/patterns/Menu.tsx": {
     "kitRaw": 1
@@ -109,8 +202,23 @@
   "src/views/workspace/canvas/gridCursor.ts": {
     "windowKeys": 1
   },
+  "src/views/workspace/canvas/planeMenu.ts": {
+    "typeName": 1
+  },
+  "src/views/workspace/canvas/selection.ts": {
+    "typeName": 1
+  },
+  "src/views/workspace/canvas/spaceBounds.ts": {
+    "typeName": 1
+  },
   "src/views/workspace/canvas/useEditKeys.ts": {
     "windowKeys": 1
+  },
+  "src/views/workspace/cards/CardSheet.tsx": {
+    "typeName": 2
+  },
+  "src/views/workspace/cards/PlaneCard.tsx": {
+    "typeName": 4
   },
   "src/views/workspace/deck/Kanban.tsx": {
     "windowKeys": 1
@@ -137,16 +245,27 @@
   "src/views/workspace/matrix/Matrix.module.css": {
     "menuFrame": 2
   },
+  "src/views/workspace/matrix/MatrixSetup.tsx": {
+    "typeName": 1
+  },
+  "src/views/workspace/panels/CardPanel.tsx": {
+    "typeName": 21
+  },
   "src/views/workspace/panels/CardPanelKinds.tsx": {
+    "typeName": 6,
     "kindSwitch": 2
   },
   "src/views/workspace/panels/CardTasks.tsx": {
     "kindSwitch": 1
   },
+  "src/views/workspace/plane/BringCards.tsx": {
+    "typeName": 1
+  },
   "src/views/workspace/plane/PackPick.tsx": {
     "windowKeys": 1
   },
   "src/views/workspace/plane/PlaneCards.tsx": {
+    "typeName": 15,
     "windowKeys": 1
   },
   "src/views/workspace/threads/Threads.module.css": {

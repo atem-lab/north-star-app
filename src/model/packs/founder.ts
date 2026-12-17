@@ -3,7 +3,7 @@
 // (D-007, D-045, D-137, D-145, D-164, D-221, D-226, D-239, D-271); a unit test (cardTypes.test.ts) holds it to the
 // constants the app still reads until phase 1's later steps move them here.
 import type { CardTypeDef } from '../cardTypes'
-import { FEATURE_EFFORTS, FEATURE_IMPACTS, FEATURE_PRIORITIES, FEATURE_STATUSES, VALIDATIONS } from '../cards'
+import { FEATURE_EFFORTS, FEATURE_IMPACTS, FEATURE_PRIORITIES, FEATURE_STATUSES, VALIDATIONS } from '../cardValues'
 import { FOR } from '../edges'
 
 const status = { key: 'validation', label: 'status', kind: 'choice', options: VALIDATIONS } as const
@@ -153,6 +153,7 @@ export const FOUNDER_PACK: readonly CardTypeDef[] = [
   {
     ...base('package', 'packages'),
     icon: 'stack',
+    letter: 'k',
     code: 'k',
     meaning: 'Cards gathered into one bet or one piece of work, judged together: made from a selection, never from `+`.',
     role: 'group',

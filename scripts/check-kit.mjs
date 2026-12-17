@@ -106,6 +106,11 @@ RULES.code = [
   ['demoPath', /\b(?:isDemo|setDemo[A-Z]\w*|__northStarDemo)\b/g, /^$/],
   // A request made with fetch: counted where it is made, through state/net.ts' `request(what)`.
   ['rawFetch', /(?<![\w.$])fetch\(/g, /^src\/state\/net\.ts$/],
+  // D-499 (docs/specs/card-types.md, phase 1): a card type told apart by its name (a test, a case, a map keyed by the
+  // six): read what the type has from its definition (model/cardTypes.ts: typeDef, typeMap, its abilities, relations,
+  // panel), so a type someone makes works everywhere. Its home is the Founder pack and the ids' union in cards.ts;
+  // made-up data in the dev pages and Firebase in memory names types as data, not as a test.
+  ['typeName', /[!=]==\s*'(?:customer|problem|competitor|idea|feature|package)'(?!\w)|case\s+'(?:customer|problem|competitor|idea|feature|package)'\s*:|\b(?:customer|problem|competitor|idea|feature|package):\s*['"`\d[{]/g, /^src\/model\/(?:cards\.ts|packs\/)|^src\/(?:demo|gallery|memory|situations)\/|\.gallery\.tsx$|\.situation\.ts$/],
 ]
 const HINT = {
   windowKeys: 'a key or pointer listener on the window: use ui/foundation (useEscapeLayer, useDismiss, pressDrag, dragPointer, panPointer, keysTaken)',
@@ -121,6 +126,7 @@ const HINT = {
   rawBackend: "Firebase imported by hand: import it from its port (data/backend/firestore, auth, database, app, functions, storage), which every page answers with its own adapter (docs/specs/demo-seam.md)",
   demoPath: "a made-up data path (isDemo, a setDemo…, __northStarDemo): plant what the page shows in Firebase in memory (src/memory/world.ts: plant, plantMore) and let the app's own data code read it (docs/specs/demo-seam.md)",
   rawFetch: "a bare fetch(): make the request with state/net.ts' request(what)(url, init), which counts it (its name and how long it took, never what was sent)",
+  typeName: "a card type told apart by its name: read it from the type's definition (model/cardTypes.ts: typeDef(type).abilities, .lists, .panel, .relations, .role; typeMap for a value per type), or say why with kit-ok",
   kindSwitch: "a piece kind told apart by its name in a view: read it from the kind record (canvas/pieceKinds.tsx: PIECE_KINDS, kindRecord, LensTools, LensSetup), or say why with kit-ok",
 }
 const isCode = (name) => name in HINT
