@@ -12,6 +12,7 @@ import { signInAsTestUser } from './auth'
 import { firebase } from './firebase'
 import { db } from './store'
 import { importWorkspace } from './importWorkspace'
+import { OWN_CARDS } from '../model/ownTypes'
 import { ALL_TYPES, CARD_COLLECTION } from './cards'
 
 type Seed = { name?: string } & Partial<Record<(typeof BUNDLE_COLLECTIONS)[number], Record<string, unknown>[]>>
@@ -36,6 +37,7 @@ export async function seed(s: Seed) {
   const col = (c: string) => fetchDocs(collection(db(), 'workspaces', wid, c))
   const pieces = Object.fromEntries((await col('pieces')).docs.map((d) => [String(d.data().name ?? d.id), d.id]))
   const cards: Record<string, string> = {}
-  for (const t of ALL_TYPES) for (const d of (await col(CARD_COLLECTION[t])).docs) cards[String(d.data().title ?? d.data().name ?? d.id)] = d.id
+  // Born moved (D-499 phase 2): the six's cards are in `cards`; read where they were too.
+  for (const c of [...ALL_TYPES.map((t) => CARD_COLLECTION[t]), OWN_CARDS]) for (const d of (await col(c)).docs) cards[String(d.data().title ?? d.data().name ?? d.id)] = d.id
   return { wid, skipped, pieces, cards }
 }

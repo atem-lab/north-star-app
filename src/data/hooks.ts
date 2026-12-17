@@ -86,6 +86,12 @@ export function useWorkspaceCollection<T>(wid: string, name: string, ...constrai
   return useQuery<T>(query(collection(db(), 'workspaces', wid, name), ...constraints), `${wid}/${name}`)
 }
 
+// The same while `on`; otherwise no listener, an empty list and nothing waited for (a collection a workspace no longer
+// keeps, D-499 phase 2).
+export function useWorkspaceCollectionWhen<T>(wid: string, name: string, on: boolean) {
+  return useQuery<T>(on ? query(collection(db(), 'workspaces', wid, name)) : null, `${wid}/${name}`)
+}
+
 // A big collection read in pieces (D-458, docs/specs/loads.md §6): the Firestore client takes each answer in one go on
 // the page's own thread, about a seventh of a millisecond a document, so 3,400 matrix cells in one answer hold the page
 // still for near half a second. Read as many small listeners, each over a stretch of document ids, every answer is a

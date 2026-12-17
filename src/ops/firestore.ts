@@ -11,7 +11,7 @@ import { docAt, toDocs, type DocStore } from './docs'
 import { autoId } from './newId'
 import { isDelete, OpsRefused, type OpActor, type OpCtx, type Plan, type Write } from './types'
 import { docBytes, wholeBatches } from '../data/batches'
-import { cardsMoved, toCardsDoc, toCardsFields } from '../model/cardMove'
+import { cardsMoved, COMPETITOR_FEATURES, FEATURE_LIST, ITEMS, toCardsDoc, toCardsFields, toItemDoc, toItemFields } from '../model/cardMove'
 import { TYPE_OF_COLLECTION } from '../model/fromDocs'
 import { OWN_CARDS } from '../model/ownTypes'
 
@@ -27,7 +27,16 @@ function refOf(wid: string, w: Pick<Write, 'coll' | 'id'>): DocumentReference {
 // card-types.md §9 step 2.4): the same id in `cards`, its fields renamed by the move (cardMove.ts). The ops and their
 // plans keep the six's own names; only here, at the door, do they change. Undo reads and restores the doc it touched,
 // so it follows.
+// A competitor's feature goes to `items` the same way (step 2.5).
 function inCards(w: Write): Write {
+  if (w.coll === COMPETITOR_FEATURES) {
+    const coll = ITEMS as Write['coll']
+    if (w.del) return { ...w, coll }
+    if (w.set && w.merge) return { ...w, coll, set: { list: FEATURE_LIST, ...toItemFields(w.set, true) } }
+    if (w.set) return { ...w, coll, set: toItemDoc(w.set) }
+    if (w.patch) return { ...w, coll, patch: toItemFields(w.patch) }
+    return w
+  }
   const type = TYPE_OF_COLLECTION[w.coll]
   if (!type) return w
   if (w.del) return { ...w, coll: OWN_CARDS as Write['coll'] }

@@ -41,6 +41,9 @@ import { placeId } from '../model/placement'
 import { comparisonId } from '../model/shapes'
 import { cellKey } from '../model/matrix'
 import { ID_MAX, PACKAGE_MEMBERS_MAX } from '../model/limits'
+import { COMPETITOR_FEATURES, ITEMS, toCardsDoc, toItemDoc } from '../model/cardMove'
+import { TYPE_OF_COLLECTION } from '../model/fromDocs'
+import { OWN_CARDS } from '../model/ownTypes'
 
 // A document's content rule reads its summary (getAfter), and a batch's rules may read at most 20 documents.
 const DOCUMENTS_PER_BATCH = 6
@@ -325,6 +328,18 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
 const putFile = (path: string, bytes: Uint8Array, contentType: string) => sendFile(path, bytes, contentType)
 
 // One after another, as batches.ts cuts them (one batch while it fits, D-369): a later one may need what an earlier wrote.
+// The workspace is born moved (createWorkspace): the six's cards go to `cards` and a competitor's features to `items`,
+// turned by the move (cardMove.ts), the same ids.
 async function commit(writes: Write[]) {
-  for (const batch of wholeBatches(writes, ([, fields]) => docBytes(fields), (b, [ref, fields]) => b.set(ref, fields))) await batch.commit()
+  for (const batch of wholeBatches(writes.map(asMoved), ([, fields]) => docBytes(fields), (b, [ref, fields]) => b.set(ref, fields))) await batch.commit()
+}
+
+function asMoved([ref, fields]: Write): Write {
+  const coll = ref.parent.id
+  const ws = ref.parent.parent
+  if (!ws) return [ref, fields]
+  const type = TYPE_OF_COLLECTION[coll]
+  if (type) return [doc(collection(db(), ws.path, OWN_CARDS), ref.id), toCardsDoc(type, fields as Record<string, unknown>)]
+  if (coll === COMPETITOR_FEATURES) return [doc(collection(db(), ws.path, ITEMS), ref.id), toItemDoc(fields as Record<string, unknown>)]
+  return [ref, fields]
 }

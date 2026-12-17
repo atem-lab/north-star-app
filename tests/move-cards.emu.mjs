@@ -43,6 +43,7 @@ async function read(wid) {
 
 const cardsOf = (docs) => [...fromDocs(docs).cards].sort((a, b) => (a.id < b.id ? -1 : 1))
 const SIX = ['customers', 'problems', 'competitors', 'ideas', 'features', 'packages']
+const rowsOf = (docs) => [...fromDocs(docs).competitorFeatures].sort((a, b) => (a.id < b.id ? -1 : 1))
 
 {
   const wid = 'move-1'
@@ -57,13 +58,17 @@ const SIX = ['customers', 'problems', 'competitors', 'ideas', 'features', 'packa
   assert.equal((await db.collection(`workspaces/${wid}/cards`).get()).size, (docs.cards ?? []).length)
   ok('a dry run writes nothing')
 
+  const rowsBefore = rowsOf(await read(wid))
+  assert.ok(rowsBefore.length > 0)
   const went = await moveWorkspace(db, wid, { go: true, log: quiet })
   const after = await read(wid)
-  for (const c of SIX) assert.equal(after[c].length, 0, `${c} emptied`)
+  for (const c of [...SIX, 'competitorFeatures']) assert.equal(after[c].length, 0, `${c} emptied`)
   assert.equal((await db.doc(`workspaces/${wid}`).get()).data().cardsIn, 'cards')
-  assert.equal(went.moved, before.length)
+  assert.equal(went.moved, before.length + rowsBefore.length)
   assert.deepEqual(cardsOf(after), before)
-  ok(`moved ${went.moved} cards, read back the same by fromDocs, the old collections empty, the workspace marked`)
+  assert.deepEqual(rowsOf(after), rowsBefore)
+  assert.equal(after.items.length, rowsBefore.length)
+  ok(`moved ${went.moved} docs, cards and a competitor's features read back the same by fromDocs, the old collections empty, the workspace marked`)
 
   const again = await moveWorkspace(db, wid, { go: true, log: quiet })
   assert.equal(again.moved, 0)
@@ -75,6 +80,32 @@ const SIX = ['customers', 'problems', 'competitors', 'ideas', 'features', 'packa
   assert.equal(late.moved, 1)
   assert.deepEqual((await db.doc(`workspaces/${wid}/cards/late0000000000000001`).get()).data(), { type: 'idea', title: 'Late', pieceId: 'p', x: 1, y: 2, createdAt: 1, updatedAt: 1 })
   ok('a straggler in an old collection is moved by the next run')
+}
+
+{
+  // A workspace moved before step 2.5: its cards already in `cards`, its feature rows still apart; the next run moves
+  // only the rows.
+  const wid = 'move-early'
+  const docs = await seed(wid)
+  const { toCardsDoc } = (await runnerImport(`${root}src/model/cardMove.ts`)).module
+  const { TYPE_OF_COLLECTION } = (await runnerImport(`${root}src/model/fromDocs.ts`)).module
+  const batch = db.batch()
+  for (const c of SIX) for (const { id, ...d } of docs[c] ?? []) {
+    batch.set(db.doc(`workspaces/${wid}/cards/${id}`), toCardsDoc(TYPE_OF_COLLECTION[c], d))
+    batch.delete(db.doc(`workspaces/${wid}/${c}/${id}`))
+  }
+  batch.update(db.doc(`workspaces/${wid}`), { cardsIn: 'cards' })
+  await batch.commit()
+  const before = await read(wid)
+  const went = await moveWorkspace(db, wid, { go: true, log: quiet })
+  const after = await read(wid)
+  assert.equal(went.moved, (docs.competitorFeatures ?? []).length)
+  assert.deepEqual(Object.keys(went.byType), ['competitorFeature'])
+  assert.equal(after.competitorFeatures.length, 0)
+  assert.deepEqual(rowsOf(after), rowsOf(before))
+  assert.deepEqual(cardsOf(after), cardsOf(before))
+  ok('a workspace moved before step 2.5 gets only its feature rows moved')
+  await db.recursiveDelete(db.doc(`workspaces/${wid}`))
 }
 
 {
@@ -94,7 +125,7 @@ const SIX = ['customers', 'problems', 'competitors', 'ideas', 'features', 'packa
   await db.recursiveDelete(db.doc('workspaces/move-2'))
   for (const wid of ['move-3', 'move-4']) await seed(wid)
   const out = execFileSync('node', [`${root}scripts/move-cards.mjs`, '--all', '--go'], { env: process.env, encoding: 'utf8' })
-  assert.match(out, /2 workspaces not moved yet/)
+  assert.match(out, /3 workspaces/)
   for (const wid of ['move-3', 'move-4']) {
     assert.equal((await db.doc(`workspaces/${wid}`).get()).data().cardsIn, 'cards')
     for (const c of SIX) assert.equal((await db.collection(`workspaces/${wid}/${c}`).get()).size, 0)

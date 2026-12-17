@@ -1,7 +1,7 @@
 // Phase 2's move (card-types.md §5.2, step 2.1): every one of the six's cards turned into the `cards` shape and back
 // is the same doc, and the `cards` doc holds only what that shape takes.
 import { describe, expect, it } from 'vitest'
-import { cardsMoved, fromCardsDoc, toCardsDoc, toCardsFields } from '../../src/model/cardMove'
+import { cardsMoved, fromCardsDoc, fromItemDoc, toCardsDoc, toCardsFields, toItemDoc, toItemFields } from '../../src/model/cardMove'
 import { typeDef, typesInOrder } from '../../src/model/cardTypes'
 import { fixtureDocs, lensDocs } from './fixtures/ws'
 import { cleanCard, cleanOwnCard } from '../../src/model/clean'
@@ -79,7 +79,7 @@ describe('the move to one cards collection', () => {
     expect(cardsMoved({})).toBe(false)
   })
 
-  it('a moved workspace exports the same file, the six in their own collections (step 2.4)', () => {
+  it('a moved workspace exports the same file, the six and the feature rows in their own collections (steps 2.4, 2.5)', () => {
     const docs = fixtureDocs() as unknown as Record<string, Raw[]>
     const data = (d: Record<string, Raw[]>) => Object.fromEntries(BUNDLE_COLLECTIONS.map((c) => [c, d[c] ?? []])) as Record<BundleCollection, Raw[]>
     const moved: Record<string, Raw[]> = { ...docs, cards: [...(docs.cards ?? [])] }
@@ -87,8 +87,28 @@ describe('the move to one cards collection', () => {
       for (const { id, ...d } of docs[t.collection]) moved.cards.push({ id, ...toCardsDoc(t.id, d) } as Raw)
       moved[t.collection] = []
     }
+    moved.items = docs.competitorFeatures.map(({ id, ...d }) => ({ id, ...toItemDoc(d) }) as Raw)
+    moved.competitorFeatures = []
     const sorted = (b: Record<string, unknown>) => Object.fromEntries(BUNDLE_COLLECTIONS.map((c) => [c, [...(b[c] as Raw[])].sort((x, y) => (x.id < y.id ? -1 : 1))]))
     const w = { name: 'W' }
     expect(sorted(makeBundle(w, data(moved), []))).toEqual(sorted(makeBundle(w, data(docs), [])))
+  })
+
+  it("a competitor's feature row as an item and back is the same doc (step 2.5)", () => {
+    const full = { competitorId: 'c1', name: 'N', description: 'D', category: 'ordering', availability: 'paid', url: 'https://x.io', createdAt: 1, updatedAt: 2 }
+    expect(toItemDoc(full)).toEqual({ cardId: 'c1', list: 'features', values: { name: 'N', description: 'D', category: 'ordering', availability: 'paid', url: 'https://x.io' }, createdAt: 1, updatedAt: 2 })
+    expect(fromItemDoc(toItemDoc(full))).toEqual(full)
+    for (const docs of [fixtureDocs(), lensDocs()]) for (const { id: _, ...d } of docs.competitorFeatures as Record<string, unknown>[]) expect(fromItemDoc(toItemDoc(d))).toEqual(d)
+    expect(toItemFields({ name: 'M', competitorId: 'c2', updatedAt: 3 })).toEqual({ 'values.name': 'M', cardId: 'c2', updatedAt: 3 })
+    expect(toItemFields({ name: 'M', category: 'x' }, true)).toEqual({ values: { name: 'M', category: 'x' } })
+  })
+
+  it('a workspace with its feature rows as items reads the same (step 2.5)', () => {
+    for (const docs of [fixtureDocs(), lensDocs()]) {
+      const rows = docs.competitorFeatures as Record<string, unknown>[]
+      const moved = { ...docs, competitorFeatures: [], items: rows.map(({ id, ...d }) => ({ id: id as string, ...toItemDoc(d) })) } as typeof docs
+      const byId = (l: { id: string }[]) => [...l].sort((a, b) => (a.id < b.id ? -1 : 1))
+      expect(byId(fromDocs(moved).competitorFeatures)).toEqual(byId(fromDocs(docs).competitorFeatures))
+    }
   })
 })

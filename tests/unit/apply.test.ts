@@ -84,7 +84,7 @@ import { apply } from '../../src/ops/firestore'
 import { onTracked, redo, setReadOnly, undo, useHistory } from '../../src/data/history'
 import { ATOMIC_WRITE_BYTES, ATOMIC_WRITE_MAX } from '../../src/model/limits'
 import { TYPE_OF_COLLECTION, WS_COLLECTIONS } from '../../src/model/fromDocs'
-import { toCardsDoc } from '../../src/model/cardMove'
+import { toCardsDoc, toItemDoc } from '../../src/model/cardMove'
 import { DELETE } from '../../src/ops/types'
 import { wsFrom } from './fixtures/ws'
 import { OpsRefused, type Plan } from '../../src/ops/types'
@@ -458,6 +458,8 @@ describe('apply', () => {
 
 // D-499 phase 2, step 2.4: in a workspace that keeps the six in `cards`, the same plans land there, read back the same,
 // and undo and redo follow; nothing is written to the six's own collections.
+const byId = <T extends { id: string }>(l: T[]) => [...l].sort((a, b) => (a.id < b.id ? -1 : 1))
+
 describe('apply in a workspace with the six moved into cards', () => {
   const SIX = ['customers', 'problems', 'competitors', 'ideas', 'features', 'packages']
   const movedWs = () => ({ ...structuredClone(fake.data.get(`workspaces/${WID}`)!), id: WID }) as RawDoc
@@ -465,6 +467,11 @@ describe('apply in a workspace with the six moved into cards', () => {
     seed()
     for (const [p, d] of [...fake.data]) {
       const [c, id] = p.slice(`workspaces/${WID}/`.length).split('/')
+      if (c === 'competitorFeatures' && id) {
+        fake.data.delete(p)
+        fake.data.set(path('items', id), toItemDoc(d))
+        continue
+      }
       const type = TYPE_OF_COLLECTION[c]
       if (!type || !id) continue
       fake.data.delete(p)
@@ -472,10 +479,13 @@ describe('apply in a workspace with the six moved into cards', () => {
     }
     fake.data.set(`workspaces/${WID}`, { ...fake.data.get(`workspaces/${WID}`)!, cardsIn: 'cards' })
   })
-  const inOwn = () => [...fake.data.keys()].filter((p) => SIX.some((c) => p.startsWith(`workspaces/${WID}/${c}/`)))
+  const inOwn = () => [...fake.data.keys()].filter((p) => [...SIX, 'competitorFeatures'].some((c) => p.startsWith(`workspaces/${WID}/${c}/`)))
   const more = (): Plan[] => [
     { op: 'update_card', label: 'a competitor', writes: [{ coll: 'competitors', id: ID.orderly, patch: { name: 'Orderly GmbH', regions: ['Germany'], notes: 'quick', updatedAt: T + 2 } }], ids: {} },
     { op: 'update_card', label: 'a feature', writes: [{ coll: 'features', id: ID.qr, set: { priority: 'P2', impact: 'low', updatedAt: T + 3 }, merge: true }], ids: {} },
+    // A competitor's feature row (step 2.5): one changed, one added.
+    { op: 'update_competitor_feature', label: 'a row', writes: [{ coll: 'competitorFeatures', id: ID.cf1, patch: { name: 'Table QR codes', updatedAt: T + 4 } }], ids: {} },
+    { op: 'add_competitor_feature', label: 'a new row', writes: [{ coll: 'competitorFeatures', id: 'cfNew000000000000001', set: { competitorId: ID.orderly, name: 'Group order', availability: 'free', createdAt: T + 5 } }], ids: {} },
   ]
 
   it('writes land in cards and read back as the plans project them', async () => {
@@ -487,9 +497,13 @@ describe('apply in a workspace with the six moved into cards', () => {
     expect(fake.data.get(path('cards', 'idNew000000000000001'))).toMatchObject({ type: 'idea', title: 'Tip jar' })
     expect(fake.data.get(path('cards', ID.orderly))).toMatchObject({ type: 'competitor', title: 'Orderly GmbH', body: 'quick', values: { regions: ['Germany'] } })
     expect(fake.data.get(path('cards', ID.qr))).toMatchObject({ type: 'feature', values: { priority: 'P2', impact: 'low' } })
+    expect(fake.data.get(path('items', ID.cf1))).toMatchObject({ cardId: ID.orderly, list: 'features', values: { name: 'Table QR codes', category: 'ordering' } })
+    expect(fake.data.get(path('items', 'cfNew000000000000001'))).toEqual({ cardId: ID.orderly, list: 'features', values: { name: 'Group order', availability: 'free' }, createdAt: T + 5 })
     expect(listened().cards).toEqual(project(fixtureWs(), [...plans(), ...more()]).cards)
+    expect(byId(listened().competitorFeatures)).toEqual(byId(project(fixtureWs(), [...plans(), ...more()]).competitorFeatures))
     await undo()
     expect(listened().cards).toEqual(fixtureWs().cards)
+    expect(byId(listened().competitorFeatures)).toEqual(byId(fixtureWs().competitorFeatures))
     expect(inOwn()).toEqual([])
     await redo()
     expect(listened().cards).toEqual(project(fixtureWs(), [...plans(), ...more()]).cards)

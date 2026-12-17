@@ -13,12 +13,14 @@ export { CHANGE_IDS_MAX }
 export const CHANGE_KINDS = [
   'canvases', 'pieceSpots', 'pieces', 'customers', 'problems', 'competitors', 'ideas', 'features', 'packages', 'labels', 'cells',
   'evidence', 'competitorFeatures', 'comparisons', 'edges', 'tasks', 'places', 'documents', 'folders', 'workspace',
+  // Where a moved workspace keeps its cards and their list rows, and its own card types (D-499 phase 2, D-502).
+  'cards', 'items', 'cardTypes',
 ] as const
 export type ChangeKind = (typeof CHANGE_KINDS)[number]
 
 // What a change reads as on the workspaces page (D-480): every card kind and a card's place on a plane are cards; the
 // rest are their own kind.
-const CARD_CHANGES: ReadonlySet<string> = new Set(['customers', 'problems', 'competitors', 'ideas', 'features', 'packages', 'places'])
+const CARD_CHANGES: ReadonlySet<string> = new Set(['customers', 'problems', 'competitors', 'ideas', 'features', 'packages', 'cards', 'places'])
 export const changeGroup = (k: ChangeKind): string => (CARD_CHANGES.has(k) ? 'cards' : k)
 
 const ID = /^[A-Za-z0-9_:.-]{1,64}$/

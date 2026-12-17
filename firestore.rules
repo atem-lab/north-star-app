@@ -409,6 +409,12 @@ service cloud.firestore {
       return ['customers', 'problems', 'competitors', 'ideas', 'features', 'packages'];
     }
 
+    // What a moved workspace no longer keeps: the six's own collections, and a competitor's features (now `items`,
+    // step 2.5).
+    function movedAway() {
+      return packCollections().concat(['competitorFeatures']);
+    }
+
     function cardsMoved(wid) {
       return workspace(wid).get('cardsIn', null) == 'cards';
     }
@@ -448,13 +454,29 @@ service cloud.firestore {
         && (ownType(d.type) ? !('memberIds' in d) && !('criteria' in d) : true);
     }
 
+    // A list's row kept apart from its card, once its workspace is moved (card-types.md §9, step 2.5): today only a
+    // competitor's features, their fields in `values` checked as validCompetitorFeature checks them.
+    function validItem(wid, d) {
+      return cardsMoved(wid)
+        && isText(d.cardId, 128)
+        && d.list == 'features'
+        && d.values is map
+        && d.values.keys().hasOnly(['name', 'description', 'category', 'availability', 'url'])
+        && isText(d.values.name, 200)
+        && optText(d.values, 'description', 20000)
+        && optText(d.values, 'category', 100)
+        && optIn(d.values, 'availability', ['free', 'paid', 'enterprise', 'beta'])
+        && optText(d.values, 'url', 2000);
+    }
+
     function onlyKeys(d, keys) {
       return d.keys().hasOnly(keys);
     }
 
     function valid(wid, collection, id, d) {
-      // A moved workspace keeps the six in `cards` only (card-types.md §9, step 2.2).
-      return !(collection in packCollections() && cardsMoved(wid))
+      // A moved workspace keeps the six in `cards` only (card-types.md §9, step 2.2), a competitor's features in
+      // `items` only (step 2.5).
+      return !(collection in movedAway() && cardsMoved(wid))
         && validContent(wid, collection, id, d);
     }
 
@@ -467,6 +489,7 @@ service cloud.firestore {
           && onlyKeys(d, ['pieceId', 'name', 'notes', 'url', 'description', 'pricing', 'audience', 'regions', 'tags', 'folded', 'x', 'y', 'createdAt', 'updatedAt']))
         || (collection == 'competitorFeatures' && validCompetitorFeature(d)
           && onlyKeys(d, ['competitorId', 'name', 'description', 'category', 'availability', 'url', 'createdAt', 'updatedAt']))
+        || (collection == 'items' && validItem(wid, d) && onlyKeys(d, ['cardId', 'list', 'values', 'createdAt', 'updatedAt']))
         || (collection == 'comparisons' && validComparison(id, d) && onlyKeys(d, ['featureId', 'competitorId', 'competitorFeatureId', 'criteria', 'updatedAt']))
         || (collection == 'cardTypes' && validCardType(id, d) && onlyKeys(d, ['name', 'plural', 'tone', 'meaning', 'fields', 'createdAt', 'createdBy']))
         || (collection == 'cards' && validCardsDoc(wid, d) && onlyKeys(d, cardKeys().concat(['type', 'values', 'memberIds', 'criteria'])))
@@ -511,9 +534,12 @@ service cloud.firestore {
         && request.resource.data.roles[request.auth.uid] == 'owner'
         && request.resource.data.inviteCode is string
         && !('invitedEmails' in request.resource.data)
-        && optText(request.resource.data, 'description', 1000);
+        && optText(request.resource.data, 'description', 1000)
+        // Born keeping its cards in `cards` (D-499 phase 2), or as before; never changed after but by the move (admin).
+        && request.resource.data.get('cardsIn', 'cards') == 'cards';
 
-      allow update: if editing() || joiningByInvite() || leaving() || ownerManaging();
+      allow update: if (editing() || joiningByInvite() || leaving() || ownerManaging())
+        && request.resource.data.get('cardsIn', null) == resource.data.get('cardsIn', null);
 
       allow delete: if roleIn(resource.data) == 'owner';
 
@@ -792,7 +818,7 @@ service cloud.firestore {
             && d.kinds is list && d.kinds.size() > 0 && d.kinds.size() <= 20
             && d.kinds.hasOnly(['canvases', 'pieceSpots', 'pieces', 'customers', 'problems', 'competitors', 'ideas', 'features',
               'packages', 'labels', 'cells', 'evidence', 'competitorFeatures', 'comparisons', 'edges', 'tasks', 'places',
-              'documents', 'folders', 'workspace'])
+              'documents', 'folders', 'workspace', 'cards', 'items', 'cardTypes'])
             && d.ids is string && d.ids.size() <= 6600
             && (d.ids == '' || d.ids.matches('[A-Za-z0-9_:.-]{1,64}(,[A-Za-z0-9_:.-]{1,64}){0,99}'))
             && (!('op' in d) || (d.op is string && d.op.matches('[a-z_,]{0,200}')))
@@ -957,7 +983,7 @@ service cloud.firestore {
       // Shapes mirror src/data/model.ts; change both together.
       match /{collection}/{docId} {
         function known() {
-          return collection in ['labels', 'customers', 'problems', 'ideas', 'features', 'competitors', 'competitorFeatures', 'comparisons', 'edges', 'evidence', 'packages', 'pieces', 'cells', 'tasks', 'places', 'canvases', 'pieceSpots', 'folders', 'cardTypes', 'cards'];
+          return collection in ['labels', 'customers', 'problems', 'ideas', 'features', 'competitors', 'competitorFeatures', 'comparisons', 'edges', 'evidence', 'packages', 'pieces', 'cells', 'tasks', 'places', 'canvases', 'pieceSpots', 'folders', 'cardTypes', 'cards', 'items'];
         }
         allow read: if isMember(wid) && known();
         allow delete: if canEdit(wid) && known();

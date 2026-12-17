@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { CARD_COLLECTION, type Card, type CardFields } from './cards'
 import type { Folder } from './folders'
 import type { WithId } from './hooks'
-import { useRanged, useWorkspaceCollection } from './hooks'
+import { useRanged, useWorkspaceCollection, useWorkspaceCollectionWhen } from './hooks'
 import { collection, documentId, endBefore, orderBy, query, startAt } from './backend/firestore'
 import { db } from './store'
 import { fetchCount } from './reads'
@@ -22,7 +22,8 @@ import type { Task } from './tasks'
 import type { Place } from './places'
 import type { Canvas, Spot } from './canvases'
 import { OWN_CARDS, type CardTypeDoc } from '../model/ownTypes'
-import { canvasesFrom, cardsFrom, labelsFrom, ownTypesFrom, piecesFrom, placedFrom, placesFrom, spotsFrom, threadsFrom, type RawDoc } from '../model/fromDocs'
+import { COMPETITOR_FEATURES, ITEMS } from '../model/cardMove'
+import { canvasesFrom, cardsFrom, featureRowsFrom, labelsFrom, ownTypesFrom, piecesFrom, placedFrom, placesFrom, spotsFrom, threadsFrom, type RawDoc } from '../model/fromDocs'
 
 export type WorkspaceData = {
   // The workspace's canvases in order, `main` first even without its doc (D-302).
@@ -92,7 +93,7 @@ const ONE_EACH: Cuts = { cells: NO_CUTS, evidence: NO_CUTS, competitorFeatures: 
 // stretches are cut inside each matrix or table, by how its row's key begins. What lies before, between and after the
 // cuts is always asked for too (hooks.ts), so nothing is left out whatever the counts were. Null until counted; when
 // counting fails, one stretch each, as it was before.
-function useCuts(wid: string, on: boolean, lenses: readonly string[]): Cuts | null {
+function useCuts(wid: string, on: boolean, lenses: readonly string[], rows: string): Cuts | null {
   const [cuts, setCuts] = useState<{ of: string; cuts: Cuts } | null>(null)
   const of = `${wid}|${lenses.join(',')}`
   useEffect(() => {
@@ -103,7 +104,7 @@ function useCuts(wid: string, on: boolean, lenses: readonly string[]): Cuts | nu
     const col = (name: string) => collection(db(), 'workspaces', wid, name)
     const count = (name: string) => fetchCount(col(name), `${wid}/${name}`)
     const inLens = (m: string) => fetchCount(query(col('cells'), orderBy(documentId()), startAt(`${m}_`), endBefore(`${m}_${END}`)), `${wid}/cells of a matrix`)
-    Promise.all([count('evidence'), count('competitorFeatures'), count('comparisons'), Promise.all(lenses.map(inLens))]).then(
+    Promise.all([count('evidence'), count(rows), count('comparisons'), Promise.all(lenses.map(inLens))]).then(
       ([evidence, competitorFeatures, comparisons, perLens]) => {
         if (!here) return
         const big = perLens.reduce((a, b) => a + b, 0) > STRETCH
@@ -126,7 +127,7 @@ function useCuts(wid: string, on: boolean, lenses: readonly string[]): Cuts | nu
 //   started together answer together, so asked for with the frame they would hold it back (measured: a big
 //   workspace's frame is there in 0.24 s, with the cells in 4.4 s).
 // `whole`: both tiers here. Nothing writes before that (state/whole.ts).
-export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading: boolean; whole: boolean; error: Error | null } {
+export function useWorkspaceData(wid: string, moved = false): { data: WorkspaceData; isLoading: boolean; whole: boolean; error: Error | null } {
   const pieces = useWorkspaceCollection<Piece>(wid, 'pieces')
   const canvasDocs = useWorkspaceCollection<Omit<Canvas, 'id'>>(wid, 'canvases')
   // Each step is src/model/fromDocs.ts' (the ops' project runs the same ones, S3).
@@ -135,13 +136,13 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
   const spots = useSame(useMemo(() => spotsFrom(spotDocs.data as RawDoc[], pieces.data, canvases), [spotDocs.data, pieces.data, canvases]))
   // Each piece says the canvases it's on when that's more than its own; the others stay the same objects.
   const shared = useSame(useMemo(() => piecesFrom(pieces.data as unknown as RawDoc[], spots), [pieces.data, spots]))
-  const customers = useWorkspaceCollection<CardDoc>(wid, CARD_COLLECTION.customer)
-  const problems = useWorkspaceCollection<CardDoc>(wid, CARD_COLLECTION.problem)
-  const competitors = useWorkspaceCollection<CardDoc>(wid, CARD_COLLECTION.competitor)
-  const ideas = useWorkspaceCollection<CardDoc>(wid, CARD_COLLECTION.idea)
-  const features = useWorkspaceCollection<CardDoc>(wid, CARD_COLLECTION.feature)
-  // Packages (D-239).
-  const packages = useWorkspaceCollection<CardDoc>(wid, CARD_COLLECTION.package)
+  const customers = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.customer, !moved)
+  const problems = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.problem, !moved)
+  const competitors = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.competitor, !moved)
+  const ideas = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.idea, !moved)
+  const features = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.feature, !moved)
+  // Packages (D-239). A moved workspace keeps all six in `cards` (D-499 phase 2): these not listened to at all.
+  const packages = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.package, !moved)
   // A workspace's own types and their cards (D-502): the types read first, so their cards are known when drawn.
   const typeDocs = useWorkspaceCollection<Record<string, unknown>>(wid, 'cardTypes')
   const ownCards = useWorkspaceCollection<CardDoc>(wid, OWN_CARDS)
@@ -160,11 +161,15 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
   const held = useRestHeld()
   const rest = framed && !held
   const lenses = useMemo(() => pieces.data.filter((p) => p.kind === 'matrix' || p.kind === 'table').map((p) => p.id), [pieces.data]) // kit-ok: which pieces have cells, to cut their ids; not a view telling kinds apart
-  const cuts = useCuts(wid, rest, lenses)
+  // A competitor's features: a moved workspace's `items` (step 2.5).
+  const rowsIn = moved ? ITEMS : COMPETITOR_FEATURES
+  const cuts = useCuts(wid, rest, lenses, rowsIn)
   const cut = rest && !!cuts
   const cells = useRanged<Cell>(wid, 'cells', cuts?.cells ?? NO_CUTS, cut)
   const evidence = useRanged<Omit<Evidence, 'id'>>(wid, 'evidence', cuts?.evidence ?? NO_CUTS, cut)
-  const competitorFeatures = useRanged<Omit<CompetitorFeature, 'id'>>(wid, 'competitorFeatures', cuts?.competitorFeatures ?? NO_CUTS, cut)
+  const rowDocs = useRanged<Record<string, unknown>>(wid, rowsIn, cuts?.competitorFeatures ?? NO_CUTS, cut)
+  const rows = useMemo(() => (moved ? (featureRowsFrom([], rowDocs.data as RawDoc[]) as unknown as WithId<Omit<CompetitorFeature, 'id'>>[]) : (rowDocs.data as unknown as WithId<Omit<CompetitorFeature, 'id'>>[])), [moved, rowDocs.data])
+  const competitorFeatures = { ...rowDocs, data: rows }
   const comparisons = useRanged<Omit<Comparison, 'id'>>(wid, 'comparisons', cuts?.comparisons ?? NO_CUTS, cut)
   const folders = useRanged<Folder>(wid, 'folders', NO_CUTS, rest)
   const fill = [cells, evidence, competitorFeatures, comparisons, folders]

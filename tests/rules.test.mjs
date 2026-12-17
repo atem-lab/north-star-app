@@ -894,6 +894,7 @@ let changeId
 await allow('editor logs a change', async () => { changeId = (await addDoc(changes(bob.fs), change(bob))).id })
 await allow('a UI write logged without an op', () => { const { op: _o, ...c } = change(alice, { actor: 'person' }); return addDoc(changes(alice.fs), c) })
 await allow('a folder made, renamed or moved is logged (REFACTOR-PLAN D3)', () => addDoc(changes(bob.fs), change(bob, { kinds: ['folders', 'documents'] })))
+await allow("a moved workspace's cards, list rows and own types are logged (D-499 phase 2, D-502)", () => addDoc(changes(bob.fs), change(bob, { kinds: ['cards', 'items', 'cardTypes'] })))
 await allow('viewer reads the change log', () => getDocs(changes(dave.fs)))
 await deny('outsider reads the change log', () => getDocs(changes(carol.fs)))
 await deny('viewer logs a change', () => addDoc(changes(dave.fs), change(dave)))
@@ -1280,6 +1281,22 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   await deny('2.2: a competitor with too many regions', () => setDoc(inMoved('cards', 'r2'), card('competitor', { values: { regions: Array(21).fill('US') } })))
   await deny('2.2: a type that is neither the six nor own', () => setDoc(inMoved('cards', 'z1'), card('widget')))
   await deny('2.2: a card with an unknown field', () => setDoc(inMoved('cards', 'c5'), card('customer', { junk: 1 })))
+  await deny("2.5: an owner takes a workspace's cardsIn away", () => updateDoc(doc(alice.fs, 'workspaces', mv), { cardsIn: deleteField() }))
+  await deny("2.5: an owner marks a workspace moved by hand", () => updateDoc(doc(alice.fs, 'workspaces', wid), { cardsIn: 'cards' }))
+  await allow('2.5: a workspace born moved', () => setDoc(doc(alice.fs, 'workspaces', 'born-moved'), { name: 'New', ownerId: alice.uid, memberIds: [alice.uid], roles: { [alice.uid]: 'owner' }, inviteCode: 'BORN0001', cardsIn: 'cards', createdAt: 1 }))
+  await deny('2.5: a workspace born with cardsIn something else', () => setDoc(doc(alice.fs, 'workspaces', 'born-odd'), { name: 'New', ownerId: alice.uid, memberIds: [alice.uid], roles: { [alice.uid]: 'owner' }, inviteCode: 'BORN0002', cardsIn: 'elsewhere', createdAt: 1 }))
+  await allow('2.5: an owner renames a moved workspace', () => updateDoc(doc(alice.fs, 'workspaces', mv), { name: 'Moved, renamed' }))
+  // Step 2.5: a moved workspace keeps a competitor's features in `items`, their fields in `values`.
+  const item = (more = {}, values = {}) => ({ cardId: 'r1', list: 'features', values: { name: 'Group order', ...values }, createdAt: 1, ...more })
+  await allow("2.5: a competitor's feature as an item", () => setDoc(inMoved('items', 'i1'), item({ updatedAt: 2 }, { description: 'd', category: 'ordering', availability: 'paid', url: 'https://x.io' })))
+  await allow('2.5: an item renamed', () => updateDoc(inMoved('items', 'i1'), { 'values.name': 'Group orders' }))
+  await deny('2.5: a feature row in its own collection, moved', () => setDoc(inMoved('competitorFeatures', 'i2'), { competitorId: 'r1', name: 'x', createdAt: 1 }))
+  await deny('2.5: an item in a workspace not moved', () => setDoc(at('items', 'i3'), item()))
+  await deny('2.5: an item of another list', () => setDoc(inMoved('items', 'i4'), item({ list: 'criteria' })))
+  await deny('2.5: an item whose name is not text', () => setDoc(inMoved('items', 'i5'), item({}, { name: 5 })))
+  await deny('2.5: an item offered some other way', () => setDoc(inMoved('items', 'i6'), item({}, { availability: 'free-ish' })))
+  await deny('2.5: an item with a field of its own', () => setDoc(inMoved('items', 'i7'), item({}, { price: 9 })))
+  await deny('2.5: an item with an unknown field', () => setDoc(inMoved('items', 'i8'), item({ junk: 1 })))
 }
 // ---- The agent on the server (D-434): its runs, chats on the server and kept keys are the functions' to write; each
 // person reads only their own. RTDB: a run's live node is the server's, its controls its person's.

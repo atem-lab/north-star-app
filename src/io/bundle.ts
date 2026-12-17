@@ -7,7 +7,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { str } from '../model/clean'
 import { findType } from '../model/cardTypes'
-import { fromCardsDoc } from '../model/cardMove'
+import { FEATURE_LIST, fromCardsDoc, fromItemDoc } from '../model/cardMove'
 import type { BundleDocument, Raw } from '../model/clean'
 export type { BundleDocument, Raw } from '../model/clean'
 
@@ -39,6 +39,8 @@ export const BUNDLE_COLLECTIONS = [
   // A workspace's own card types and their cards (D-502); a file without them has none.
   'cardTypes',
   'cards',
+  // A moved workspace's list rows (D-499 step 2.5); the file holds them as before, so this is always empty in one.
+  'items',
 ] as const
 export type BundleCollection = (typeof BUNDLE_COLLECTIONS)[number]
 
@@ -66,7 +68,8 @@ export function makeBundle(workspace: { name: string; description?: string }, da
   return sixInOwnCollections(bundle)
 }
 
-// The file keeps the six in their own collections, whichever way the workspace keeps them (D-499 phase 2, step 2.4):
+// The file keeps the six in their own collections, and a competitor's features in theirs, whichever way the workspace
+// keeps them (D-499 phase 2, steps 2.4 and 2.5):
 // a `cards` doc of one of the six goes back to its type's collection through the move (cardMove.ts), so a moved
 // workspace exports the same file, and a file holding them in `cards` imports the same. A workspace's own types stay
 // in `cards`.
@@ -81,9 +84,12 @@ function sixInOwnCollections<B extends Record<BundleCollection, Raw[]>>(bundle: 
       back[coll] = [...(back[coll] ?? []), { ...fromCardsDoc(d).doc, id: d.id } as Raw]
     }
   }
-  if (own.length === (bundle.cards ?? []).length) return bundle
-  const out = { ...bundle, cards: own }
+  // A competitor's features kept as `items` go back to `competitorFeatures` the same way (step 2.5).
+  const rows = (bundle.items ?? []).filter((d) => d.list === FEATURE_LIST).map((d) => ({ ...fromItemDoc(d), id: d.id }) as Raw)
+  if (own.length === (bundle.cards ?? []).length && !(bundle.items ?? []).length) return bundle
+  const out = { ...bundle, cards: own, items: [] as Raw[] }
   for (const [c, list] of Object.entries(back) as [BundleCollection, Raw[]][]) out[c] = [...(bundle[c] ?? []), ...list]
+  if (rows.length) out.competitorFeatures = [...(bundle.competitorFeatures ?? []), ...rows]
   return out
 }
 

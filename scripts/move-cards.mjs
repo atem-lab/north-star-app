@@ -6,13 +6,14 @@
 //   node scripts/move-cards.mjs --workspace <wid> --go         moves it on the emulators
 //   node scripts/move-cards.mjs --workspace <wid> --go --live  the real project (the user only, credentials from
 //                                                              GOOGLE_APPLICATION_CREDENTIALS; asked for first, D-322)
-//   node scripts/move-cards.mjs --all [--go] [--live]          every workspace not moved yet, one after another, the
-//                                                              same steps for each; it stops at the first that fails
+//   node scripts/move-cards.mjs --all [--go] [--live]          every workspace, one after another, the same steps for
+//                                                              each (a moved one: only what's left); it stops at the
+//                                                              first that fails
 //
 // In order: every doc copied to `cards/{id}`, every copy read back and checked to give its doc again, the old docs
 // deleted, then the workspace's doc says `cardsIn: 'cards'` (the app writes to `cards` from then on, step 2.4), then
-// the old collections read once more for anything written meanwhile. Run again, it moves only what's left. A list
-// on a card (a competitor's features, a feature's criteria) stays where it is until step 2.5.
+// the old collections read once more for anything written meanwhile. Run again, it moves only what's left. A
+// competitor's features go to `items` the same way (step 2.5); a feature's criteria stay on its card.
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { runnerImport } from 'vite'
@@ -43,46 +44,60 @@ async function inBatches(db, items, fn) {
 
 // Moves one workspace (or says what it would move). `log` gets each line. Returns the counts.
 export async function moveWorkspace(db, wid, { go = false, log = console.log } = {}) {
-  const { toCardsDoc, fromCardsDoc, typesInOrder } = await loadMove()
+  const { toCardsDoc, fromCardsDoc, toItemDoc, fromItemDoc, ITEMS, COMPETITOR_FEATURES, typesInOrder } = await loadMove()
   const ws = db.collection('workspaces').doc(wid)
   const wsSnap = await ws.get()
   if (!wsSnap.exists) throw new Error(`no workspace ${wid}`)
   const counts = { moved: 0, byType: {}, alreadyMoved: wsSnap.data().cardsIn === 'cards' }
   if (counts.alreadyMoved) log(`${wid} already keeps its cards in cards; moving only what's left in the old collections`)
 
+  // Where each old collection goes, how a doc is turned, and how its copy is known to give it back: the six into
+  // `cards` (step 2.1), a competitor's features into `items` (step 2.5).
+  const sources = [
+    ...typesInOrder().map((t) => ({
+      coll: t.collection,
+      to: 'cards',
+      what: t.id,
+      turn: (d) => toCardsDoc(t.id, d),
+      back: (copy, d) => {
+        const b = fromCardsDoc(copy)
+        return b.type === t.id && same(b.doc, d)
+      },
+    })),
+    { coll: COMPETITOR_FEATURES, to: ITEMS, what: 'competitorFeature', turn: toItemDoc, back: (copy, d) => same(fromItemDoc(copy), d) },
+  ]
+
   const pass = async () => {
     const found = []
-    for (const t of typesInOrder()) {
-      const snap = await ws.collection(t.collection).get()
-      for (const d of snap.docs) found.push({ type: t.id, coll: t.collection, id: d.id, data: d.data(), ref: d.ref })
+    for (const from of sources) {
+      const snap = await ws.collection(from.coll).get()
+      for (const d of snap.docs) found.push({ from, id: d.id, data: d.data(), ref: d.ref, to: ws.collection(from.to).doc(d.id) })
     }
     if (!found.length) return 0
     // A copy already there that isn't this doc's: stop, nothing is touched.
-    const there = await db.getAll(...found.map((f) => ws.collection('cards').doc(f.id)))
+    const there = await db.getAll(...found.map((f) => f.to))
     for (const [i, s] of there.entries())
-      if (s.exists && !same(s.data(), toCardsDoc(found[i].type, found[i].data))) throw new Error(`cards/${found[i].id} holds something else; nothing moved`)
-    for (const f of found) counts.byType[f.type] = (counts.byType[f.type] ?? 0) + 1
+      if (s.exists && !same(s.data(), found[i].from.turn(found[i].data))) throw new Error(`${found[i].from.to}/${found[i].id} holds something else; nothing moved`)
+    for (const f of found) counts.byType[f.from.what] = (counts.byType[f.from.what] ?? 0) + 1
     if (!go) return found.length
-    await inBatches(db, found, (b, f) => b.set(ws.collection('cards').doc(f.id), toCardsDoc(f.type, f.data)))
+    await inBatches(db, found, (b, f) => b.set(f.to, f.from.turn(f.data)))
     // Every copy read back gives its doc again before anything is deleted.
-    const copies = await db.getAll(...found.map((f) => ws.collection('cards').doc(f.id)))
-    for (const [i, s] of copies.entries()) {
-      const back = s.exists ? fromCardsDoc(s.data()) : null
-      if (!back || back.type !== found[i].type || !same(back.doc, found[i].data)) throw new Error(`cards/${found[i].id} doesn't read back as ${found[i].coll}/${found[i].id}; the old docs are kept`)
-    }
+    const copies = await db.getAll(...found.map((f) => f.to))
+    for (const [i, s] of copies.entries())
+      if (!s.exists || !found[i].from.back(s.data(), found[i].data)) throw new Error(`${found[i].from.to}/${found[i].id} doesn't read back as ${found[i].from.coll}/${found[i].id}; the old docs are kept`)
     await inBatches(db, found, (b, f) => b.delete(f.ref))
     counts.moved += found.length
     return found.length
   }
 
   const first = await pass()
-  log(`${go ? 'moved' : 'would move'} ${first} cards: ${JSON.stringify(counts.byType)}`)
+  log(`${go ? 'moved' : 'would move'} ${first} docs: ${JSON.stringify(counts.byType)}`)
   if (!go) return counts
   if (!counts.alreadyMoved) await ws.update({ cardsIn: 'cards' })
   // Anything written to the old collections while it ran.
   const late = await pass()
   if (late) log(`moved ${late} written meanwhile`)
-  log(`${wid} keeps its cards in cards`)
+  log(`${wid} keeps its cards in cards and its feature rows in items`)
   return counts
 }
 
@@ -106,8 +121,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const go = argv.includes('--go')
     if (wid) await moveWorkspace(db, wid, { go })
     else {
-      const left = (await db.collection('workspaces').get()).docs.filter((d) => d.get('cardsIn') !== 'cards').map((d) => d.id)
-      console.log(`${left.length} workspaces not moved yet`)
+      // Every workspace: one already moved may still hold what a later step moves (its feature rows, step 2.5).
+      const left = (await db.collection('workspaces').get()).docs.map((d) => d.id)
+      console.log(`${left.length} workspaces`)
       for (const [i, id] of left.entries()) {
         console.log(`\n[${i + 1}/${left.length}] ${id}`)
         await moveWorkspace(db, id, { go })

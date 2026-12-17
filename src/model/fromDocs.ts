@@ -6,7 +6,7 @@
 // label or thread without its space, a canvas without a name, a place or spot whose two ends aren't both there).
 import { ALL_TYPES, CARD_COLLECTION, toCards, type AnyType, type Card, type CardDoc } from './cards'
 import { findType, setOwnTypes } from './cardTypes'
-import { fromCardsDoc } from './cardMove'
+import { FEATURE_LIST, fromCardsDoc, fromItemDoc } from './cardMove'
 import { isOwnTypeId, ownTypeDef, type CardTypeDoc } from './ownTypes'
 import { canvasList, canvasOf, type Canvas, type Spot } from './canvases'
 import type { WithId } from '../data/hooks'
@@ -44,6 +44,8 @@ export const WS_COLLECTIONS = [
   // A workspace's own card types and their cards (ownTypes.ts, D-502).
   'cardTypes',
   'cards',
+  // A list's rows kept apart from their card, once its workspace is moved (D-499 step 2.5): a competitor's features.
+  'items',
 ] as const
 export type WsCollection = (typeof WS_COLLECTIONS)[number]
 export type Docs = Record<WsCollection, RawDoc[]>
@@ -154,6 +156,13 @@ export function placedFrom(cards: Card[], places: Place[]): Card[] {
   })
 }
 
+// A competitor's features (D-499 step 2.5): those kept as before, then a moved workspace's `items` of that list, read
+// back into the same shape. The same list when there are no items.
+export function featureRowsFrom(docs: RawDoc[], items: RawDoc[]): RawDoc[] {
+  const rows = items.filter((d) => d.list === FEATURE_LIST)
+  return rows.length ? [...docs, ...rows.map((d) => ({ ...fromItemDoc(d), id: d.id }) as RawDoc)] : docs
+}
+
 // ---- All at once (the ops' project, tests): the same steps in the hook's order. `documents` pass through as given.
 export function fromDocs(docs: Docs, documents: WorkspaceData['documents'] = []): WorkspaceData {
   const canvases = canvasesFrom(docs.canvases)
@@ -173,7 +182,7 @@ export function fromDocs(docs: Docs, documents: WorkspaceData['documents'] = [])
     threads: threadsFrom(docs.threads),
     cells: docs.cells as unknown as WorkspaceData['cells'],
     evidence: docs.evidence as unknown as WorkspaceData['evidence'],
-    competitorFeatures: docs.competitorFeatures as unknown as WorkspaceData['competitorFeatures'],
+    competitorFeatures: featureRowsFrom(docs.competitorFeatures, docs.items ?? []) as unknown as WorkspaceData['competitorFeatures'],
     comparisons: docs.comparisons as unknown as WorkspaceData['comparisons'],
     edges: docs.edges as unknown as WorkspaceData['edges'],
     documents,

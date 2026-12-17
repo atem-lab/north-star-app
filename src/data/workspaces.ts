@@ -61,6 +61,8 @@ export async function createWorkspace(name: string, uid: string, description?: s
     memberIds: [uid],
     roles: { [uid]: 'owner' },
     inviteCode,
+    // Born keeping its cards in `cards` and their list rows in `items` (D-499 phase 2): every workspace is moved.
+    cardsIn: 'cards',
     createdAt: Date.now(),
   }
   const code: InviteCode = { workspaceId: ref.id, createdBy: uid }
