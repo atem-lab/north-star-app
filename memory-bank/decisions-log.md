@@ -9031,6 +9031,13 @@ stub plays it (no key needed), the preview words a type by its meaning.
 (text ops refuse them; `arrange` clusters read less like the canvas).
 **Checked:** unit 1272, rules 826 (12 new), evals 3/3 reference, 3/3 wrong fail, check:tokens 0, kit, repeats, gallery; driven in the
 app on the situations stage with the dev stub (headless): types, plane, badges, apply.
+**Then (same day):** `/business-ideas [n] [focus]` (Catalyst's ideate-use-case): ideas on the plane, each linked
+`inspired-by` to the card it grows from with the reason, in an "AI ideas" section; three evals, the stub plays both. The
+panel shows and edits an own type's `values` (a choice picked, the rest typed in place), `typeWord` says an own type by
+its name (badge, panel head, undo lines). The four site readers run at once (one round; /research keeps three). Firebase
+in memory now applies a batch in order, as Firestore does (a card made and arranged in one apply was refused on the
+stage). The two writes' refusals taken into the situations baseline, as every write's is. The runbook:
+docs/specs/catalyst-demo.md. Checked: flows 45, scenes 76, situations 49.
 **Not yet:** the rules deployed (asked first); a workspace's bundle 928.7 of 922 KB, the first load 202.2 of 202, the workspaces page
 672.6 of 671.5, and two more listeners than loads-baseline (30/28, 49/47): the user's call; a run on a real key against
 axelspringer.com and two other sites, timed; `/business-ideas` (Catalyst's ideate-use-case); the face's rows from `values`.
