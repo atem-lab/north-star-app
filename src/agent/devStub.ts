@@ -480,7 +480,8 @@ const sleep = (ms: number, signal?: AbortSignal) =>
     signal?.addEventListener('abort', on, { once: true })
   })
 
-// The dev stub's researcher: two searches on its question, then a short linked finding on made-up `.example` pages.
+// The dev stub's researcher: two searches on its question, then a short linked finding on made-up pages (`.example`, or
+// the site its search is held to).
 async function* researcher(req: ModelRequest, thinkMs: number): AsyncGenerator<ModelEvent> {
   const question = /The question: (.*)$/m.exec(req.messages.map((m) => m.content).join('\n'))?.[1] ?? 'the question'
   const slug = question.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'page'
@@ -489,10 +490,12 @@ async function* researcher(req: ModelRequest, thinkMs: number): AsyncGenerator<M
     await sleep(thinkMs * 1.5, req.signal)
     yield { type: 'search', query: q }
   }
+  // Held to a site (a site's reader), its pages are that site's, as the provider's filter keeps them.
+  const on = (sub: string) => (req.domains?.[0] ? `https://${sub}.${req.domains[0]}` : `https://${sub}.example`)
   const sources = [
-    { url: `https://news.example/${slug}`, title: `What we know: ${question.slice(0, 50)}`, cited: true },
-    { url: `https://data.example/${slug}`, title: 'Numbers and sources', cited: true },
-    { url: `https://forum.example/${slug}`, title: 'A thread about it' },
+    { url: `${on('news')}/${slug}`, title: `What we know: ${question.slice(0, 50)}`, cited: true },
+    { url: `${on('data')}/${slug}`, title: 'Numbers and sources', cited: true },
+    { url: `${on('forum')}/${slug}`, title: 'A thread about it' },
   ]
   const text = [
     `A made-up finding for the dev stub ([${sources[0].title}](${sources[0].url})).`,

@@ -55,7 +55,10 @@ async function researchOne(model: AgentModel, question: string, context: string,
   try {
     const res = await once(model, req, o.onSearch ?? (() => undefined))
     if (res.stop === 'error') return { question, text: '', sources: [], usage: res.usage, error: res.error ?? 'the provider failed' }
-    return { question, text: res.text.trim(), sources: res.web?.sources ?? [], queries: res.web?.queries ?? [], usage: res.usage }
+    const sources = res.web?.sources ?? []
+    // Every search failed and nothing was read: said as the reader's failure, with the provider's words.
+    if (!sources.length && res.web?.errors?.length) return { question, text: res.text.trim(), sources, queries: res.web.queries, usage: res.usage, error: `the web search failed (${res.web.errors.join(', ')})` }
+    return { question, text: res.text.trim(), sources, queries: res.web?.queries ?? [], usage: res.usage }
   } catch (e) {
     // Stopped: said as a finding, so what the others already spent is still counted (a throw would lose it).
     if (o.signal?.aborted) return { question, text: '', sources: [], usage: { ...NO_USAGE }, error: 'stopped' }

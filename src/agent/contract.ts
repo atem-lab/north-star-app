@@ -39,7 +39,9 @@ export const NO_USAGE: Usage = Object.freeze({ input: 0, output: 0, cached: 0, r
 // The web (D-360): a page the model read or cited, and what one response searched. The provider runs the searches
 // (OpenAI's `web_search`, Claude's `web_search` server tool); nothing here fetches a page.
 export type Source = { url: string; title?: string; cited?: boolean }
-export type WebUse = { queries: string[]; sources: Source[] }
+// `errors`: what the provider's search said when it failed (Claude's `error_code`, as `unavailable`), so a reader that
+// found nothing says why.
+export type WebUse = { queries: string[]; sources: Source[]; errors?: string[] }
 
 // The providers an adapter can be (D-329): what tags `providerItems`, so one provider never replays another's.
 export type Provider = 'openai' | 'anthropic' | 'stub'

@@ -218,17 +218,21 @@ export function webOf(content: BetaContentBlock[]): WebUse | undefined {
   const queries: string[] = []
   const read: Source[] = []
   const cited: Source[] = []
+  const errors: string[] = []
   for (const b of content) {
     if (b.type === 'server_tool_use' && b.name === 'web_search') {
       const q = (b.input as { query?: unknown } | null)?.query
       if (typeof q === 'string' && q.trim() && !queries.includes(q)) queries.push(q)
     } else if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) {
       for (const r of b.content) if (r.type === 'web_search_result' && r.url) read.push({ url: r.url, ...(r.title ? { title: r.title } : {}) })
+    } else if (b.type === 'web_search_tool_result') {
+      const code = (b.content as { error_code?: unknown } | null)?.error_code
+      if (typeof code === 'string' && !errors.includes(code)) errors.push(code)
     } else if (b.type === 'text') {
       for (const c of b.citations ?? []) if (c.type === 'web_search_result_location' && c.url) cited.push({ url: c.url, ...(c.title ? { title: c.title } : {}), cited: true })
     }
   }
-  return queries.length || read.length || cited.length ? { queries, sources: joinSources([cited, read]) } : undefined
+  return queries.length || read.length || cited.length || errors.length ? { queries, sources: joinSources([cited, read]), ...(errors.length ? { errors } : {}) } : undefined
 }
 
 export function responseOf(msg: BetaMessage): ModelResponse {

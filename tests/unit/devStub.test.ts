@@ -59,7 +59,7 @@ describe('the dev stub', () => {
     const cards = ws.cards.filter((c) => c.pieceId === plane.id)
     expect(cards.length).toBe(14)
     expect(new Set(cards.map((c) => c.type)).size).toBe(10)
-    expect(cards.every((c) => /\]\(https:\/\/[a-z]+\.example\//.test(c.notes ?? ''))).toBe(true)
+    expect(cards.every((c) => /\]\(https:\/\/[a-z.]+\.example\//.test(c.notes ?? ''))).toBe(true)
   })
 
   it('/business-ideas (D-502) after /business-model: ideas on its plane, each linked to the card it grows from', async () => {

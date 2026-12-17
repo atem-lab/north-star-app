@@ -139,7 +139,7 @@ describe('Claude: the web_search server tool', () => {
     expect(claudeBody({ messages: ASK, tools: [], web: true }, { model: AMODEL }).tools).toEqual([webTool(AMODEL)])
   })
 
-  it('reads queries, results and citations from the content; errors and other blocks add nothing', () => {
+  it('reads queries, results and citations from the content; a search's error said apart, other blocks add nothing', () => {
     const w = webOf([
       { type: 'server_tool_use', id: 's1', name: 'web_search', input: { query: 'flink fees' } },
       { type: 'web_search_tool_result', tool_use_id: 's1', content: [{ type: 'web_search_result', url: 'https://a.example/x', title: 'A', encrypted_content: 'E', page_age: null }] },
@@ -147,7 +147,7 @@ describe('Claude: the web_search server tool', () => {
       { type: 'web_search_tool_result', tool_use_id: 's2', content: { type: 'web_search_tool_result_error', error_code: 'max_uses_exceeded' } },
       { type: 'text', text: 'B says so.', citations: [{ type: 'web_search_result_location', url: 'https://b.example/y', title: 'B', encrypted_index: 'I', cited_text: 'so' }] },
     ] as never)
-    expect(w).toEqual({ queries: ['flink fees'], sources: [{ url: 'https://b.example/y', title: 'B', cited: true }, { url: 'https://a.example/x', title: 'A' }] })
+    expect(w).toEqual({ queries: ['flink fees'], sources: [{ url: 'https://b.example/y', title: 'B', cited: true }, { url: 'https://a.example/x', title: 'A' }], errors: ['max_uses_exceeded'] })
     expect(webOf([{ type: 'text', text: 'no web', citations: null }] as never)).toBeUndefined()
   })
 

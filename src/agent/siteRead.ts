@@ -75,19 +75,43 @@ function siteText(site: string, found: Found[]): string {
 }
 
 // The tool's work once its skill and model are checked (site.ts); `focus` already cut to its length.
+// A page of the site or one of its subdomains (`investors.axelspringer.com` is axelspringer.com's).
+const onSite = (url: string, site: string) => {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, '')
+    return host === site || host.endsWith(`.${site}`)
+  } catch {
+    return false
+  }
+}
+
+// A reader that brought nothing from the site: it failed, or its search found no page there.
+const missed = (f: Found, site: string) => f.error !== 'stopped' && (!!f.error || !f.sources.some((x) => onSite(x.url, site)))
+
 export async function readSite(env: AgentEnv & { model: NonNullable<AgentEnv['model']> }, url: unknown, focus: string): Promise<ToolOut> {
   const where = siteAddress(url)
   if (!where) return { ok: false, text: 'read_site needs a website address, like axelspringer.com/en/: ask the person for it' }
   const context = `the website ${where.url} (search only ${where.site})${focus ? `; the person cares most about: ${focus}` : ''}`
-  const found = await researchAll(env.model, SITE_QUESTIONS, context, {
+  const common = {
     // Once a turn, its four readers at once (one round, not two: /research's three at a time is for its many questions).
     at: SITE_QUESTIONS.length,
     prompt: SITE_READER_PROMPT,
-    domains: [where.site],
     ...(env.signal ? { signal: env.signal } : {}),
     ...(env.onSearch ? { onSearch: env.onSearch } : {}),
+  }
+  const first = await researchAll(env.model, SITE_QUESTIONS, context, { ...common, domains: [where.site] })
+  // A provider may refuse a search held to a domain (an organisation's own domain list, a filter it can't run) or find
+  // nothing there: those readers go again with the web open, told to search only the site, and keep only its pages.
+  const again = first.filter((f) => missed(f, where.site)).map((f) => f.question)
+  const second = again.length && !env.signal?.aborted ? await researchAll(env.model, again, `${context}; put site:${where.site} in every search`, common) : []
+  const found = first.map((f) => {
+    const g = second.find((x) => x.question === f.question)
+    if (!g) return f
+    const sources = g.sources.filter((x) => onSite(x.url, where.site))
+    return g.error || !sources.length ? { ...f, error: f.error ?? g.error ?? `no page of ${where.site} found` } : { ...g, sources }
   })
-  const web: WebUse = { queries: [...new Set(found.flatMap((f) => f.queries ?? []))], sources: joinSources(found.map((f) => f.sources)) }
+  const web: WebUse = { queries: [...new Set([...first, ...second].flatMap((f) => f.queries ?? []))], sources: joinSources(found.map((f) => f.sources)) }
   const ok = found.some((f) => !f.error && f.text)
-  return { ok, text: ok ? siteText(where.site, found) : `${where.site} could not be read: ${found[0]?.error ?? 'the site said nothing'}. Tell the person; write nothing from memory.`, usage: usageOf(found), web }
+  const why = [...new Set([...first, ...second].map((f) => f.error).filter(Boolean))].join('; ')
+  return { ok, text: ok ? siteText(where.site, found) : `${where.site} could not be read (${why || 'the site said nothing'}). Tell the person this reason word for word; write nothing from memory.`, usage: usageOf([...first, ...second]), web }
 }
