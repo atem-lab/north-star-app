@@ -4,6 +4,18 @@
 
 // Cards (D-187): a title; its notes (body) share the long-text cap.
 export const TITLE_MAX = 200
+// A workspace's own card type (D-499 §5.4, the Catalyst demo's slice, D-502): its id after `ct-`, its name, its meaning,
+// its fields, a choice's values, and the fields one card keeps (`values`).
+export const OWN_TYPE_ID_MAX = 40
+export const OWN_TYPE_NAME_MAX = 30
+export const OWN_TYPE_MEANING_MAX = 300
+export const OWN_TYPE_FIELDS_MAX = 24
+export const OWN_TYPE_OPTIONS_MAX = 40
+export const OWN_TYPES_MAX = 30
+// A block canvas (`create_block_canvas`): its blocks, a band's columns, a block's cards.
+export const BLOCKS_MAX = 16
+export const BAND_COLS_MAX = 6
+export const BLOCK_CARDS_MAX = 12
 export const LONG_TEXT_MAX = 20000
 // A card's #tag, a competitor's region (D-056, D-145): one item in its list, and how many a list holds.
 export const TAG_MAX = 40

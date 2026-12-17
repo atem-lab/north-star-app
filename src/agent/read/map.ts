@@ -4,7 +4,7 @@
 // ones list their tasks. When it would pass its budget (≤ 15k tokens, estimated), it says less, level by level: first
 // the notes' words and task lines go, then big planes are summed up (counts by type and status, the first few titles,
 // "use view/query for the rest"), then every plane.
-import { hasField } from '../../model/cardTypes'
+import { hasField, ownTypes } from '../../model/cardTypes'
 import { kindOf } from '../../model/labels'
 import { kindOfPiece } from '../../model/pieces'
 import type { Card } from '../../model/cards'
@@ -56,6 +56,10 @@ function render(ws: ReadWs, ids: Ids, L: Level): string {
   const tasksShown = ws.tasks.length
   out.push(`Today: ${d.today}`)
   out.push(`Project: ${q(ws.workspace?.name, 120)}${ws.workspace?.description ? ` — building ${q(ws.workspace.description, 300)}` : ''}`)
+  // The workspace's own card types (D-502): their ids are what create_card takes and what their cards' lines say.
+  const own = ownTypes()
+  if (own.length)
+    out.push(`Card types of this workspace's own (beside the six): ${own.map((t) => `${t.id} "${t.name}"${t.meaning ? ` (${q(t.meaning, 120)})` : ''}${t.fields.length ? ` fields: ${t.fields.map((f) => (f.kind === 'choice' ? `${f.label} [${(f.options ?? []).join('|')}]` : `${f.label} (${f.kind})`)).join(', ')}` : ''}`).join(' · ')}`)
   if (people.length) out.push(`People: ${people.map((u) => `${ids.short('person', u)} ${d.names.get(u) ?? u}${roles[u] ? ` (${roles[u]})` : ''}`).join(' · ')}`)
   out.push(
     `Holds: ${[count(ws.canvases.length, 'canvas', 'canvases'), count(ws.pieces.length, 'piece'), count(ws.cards.length, 'card'), count(ws.edges.length, 'link'), count(tasksShown, 'task'), count(ws.labels.length, 'text'), count(ws.documents.length, 'document'), count(ws.threads.length, 'comment thread')].join(' · ')}`,

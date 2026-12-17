@@ -67,7 +67,8 @@ export type ModelMessage =
 // `web`: the provider's own web search is offered too (D-360: always, the model decides when; left out: none);
 // `searches`: the most it may run in this response (left out: WEB_SEARCHES; a researcher's RESEARCH_SEARCHES, D-362).
 // `maxOutput`: the most the response may write (D-434: what's left of a budget); left out, the adapter's own.
-export type ModelRequest = { messages: ModelMessage[]; tools: ToolDef[]; signal?: AbortSignal; toolChoice?: 'auto' | 'none'; web?: boolean; searches?: number; maxOutput?: number }
+// `domains`: the web search kept to these sites (`example.com`, no scheme; a site's reader, `/business-model`); left out, any site.
+export type ModelRequest = { messages: ModelMessage[]; tools: ToolDef[]; signal?: AbortSignal; toolChoice?: 'auto' | 'none'; web?: boolean; searches?: number; maxOutput?: number; domains?: string[] }
 
 // Why the model stopped: it wants tools run, it answered, it ran out of room, the provider's filter stopped it, the
 // model refused, or the provider failed.

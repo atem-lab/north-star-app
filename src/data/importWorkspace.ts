@@ -10,6 +10,8 @@ import {
   cleanCanvas,
   cleanFolder,
   cleanCard,
+  cleanCardType,
+  cleanOwnCard,
   cleanCell,
   cleanComparison,
   cleanCompetitorFeature,
@@ -61,6 +63,14 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
   const cardIds = new Map<string, { id: string; type: AnyType | 'competitorFeature' }>()
   for (const type of ALL_TYPES) for (const d of bundle[CARD_COLLECTION[type] as 'customers']) cardIds.set(d.id, { id: doc(col(CARD_COLLECTION[type])).id, type })
   for (const d of bundle.competitorFeatures) cardIds.set(d.id, { id: doc(col('competitorFeatures')).id, type: 'competitorFeature' })
+  // A workspace's own types keep their ids (`ct-…`, their names); their cards get new ones (D-502).
+  const ownTypes = new Set<string>()
+  for (const d of bundle.cardTypes ?? []) {
+    const fields = cleanCardType(d, now)
+    if (fields) (ownTypes.add(d.id), writes.push([doc(col('cardTypes'), d.id), fields]))
+    else skipped++
+  }
+  for (const d of bundle.cards ?? []) if (ownTypes.has(String(d.type))) cardIds.set(d.id, { id: doc(col('cards')).id, type: d.type as AnyType })
   const docIds = new Map(bundle.documents.map((d) => [d.id, doc(col('documents')).id]))
   // Folders (D-415): a file from before them has none.
   const folderIds = new Map((bundle.folders ?? []).map((d) => [d.id, doc(col('folders')).id]))
@@ -132,6 +142,17 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
       writes.push([doc(col(CARD_COLLECTION[type]), cardIds.get(d.id)!.id), { ...fields, pieceId: on, ...members }])
       homes.set(cardIds.get(d.id)!.id, on)
     }
+  }
+
+  for (const d of bundle.cards ?? []) {
+    const fields = ownTypes.has(String(d.type)) ? cleanOwnCard(d, now) : null
+    const on = ids.piece(d.pieceId)
+    if (!fields || !on) {
+      skipped++
+      continue
+    }
+    writes.push([doc(col('cards'), cardIds.get(d.id)!.id), { ...fields, pieceId: on }])
+    homes.set(cardIds.get(d.id)!.id, on)
   }
 
   // The other planes a card is on (D-281): a plane that came over, not its home; once per plane. The id is fixed by the two.

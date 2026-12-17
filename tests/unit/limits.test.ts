@@ -30,6 +30,10 @@ const list = (path: string) => new RegExp(`${path.replace('.', '\\.')}\\.size\\(
 
 const CASES: [keyof typeof L, () => number][] = [
   ['TITLE_MAX', () => num(body('validCard'), text('title'))],
+  ['OWN_TYPE_NAME_MAX', () => num(body('validCardType'), text('name'))],
+  ['OWN_TYPE_MEANING_MAX', () => num(body('validCardType'), opt('d', 'meaning'))],
+  ['OWN_TYPE_FIELDS_MAX', () => num(body('validCardType'), list('d.fields'))],
+  ['OWN_TYPE_ID_MAX', () => num(body('ownType'), /\[a-z0-9-\]\{1,(\d+)\}/)],
   ['CHANNEL_NAME_MAX', () => num(rules, /\[a-z0-9\]\[a-z0-9-\]\{0,(\d+)\}/) + 1],
   ['FOLDER_NAME_MAX', () => num(rules.slice(rules.indexOf('function validFolder(')), text('name'))],
   ['LONG_TEXT_MAX', () => num(body('validCard'), opt('d', 'body'))],
@@ -108,6 +112,11 @@ const CLIENT_ONLY: Partial<Record<keyof typeof L, string>> = {
   LIVE_DROP_BATCH: 'how a compaction cuts its deletes, not a rule',
   CARET_MAX: 'a caret in presence: database.rules.json, checked in tests/unit/liveText.test.ts',
   SUMMARY_CARDS_MAX: 'cards in a workspace summary: the rules cap the joined string (SUMMARY_CARDS_CHARS), not the count',
+  OWN_TYPE_OPTIONS_MAX: "a choice's values, inside the fields list: the app cleans them (ownTypes.ts)",
+  OWN_TYPES_MAX: 'how many types the agent may make in a workspace: counting docs is beyond a rule',
+  BLOCKS_MAX: 'one op\'s size (create_block_canvas), not data',
+  BAND_COLS_MAX: 'one op\'s layout (create_block_canvas), not data',
+  BLOCK_CARDS_MAX: 'one op\'s size (create_block_canvas), not data',
 }
 
 describe('limits match firestore.rules', () => {

@@ -20,6 +20,9 @@ import { VALIDATIONS, FEATURE_PRIORITIES, FEATURE_STATUSES, FEATURE_IMPACTS, FEA
 import { EVIDENCE_KINDS, AVAILABILITIES, STANCES, BOX_TONES, DOC_VIEWS } from '../model/shapes'
 import { project } from './project'
 import { createCard, createPackage, duplicate, updateCard } from './cards'
+import { createCardType } from './cardTypes'
+import { createBlockCanvas } from './blockCanvas'
+import { OWN_FIELD_KINDS, OWN_TONES } from '../model/ownTypes'
 import { EDGE_KINDS, link, unlink, updateLink } from './edges'
 import { createEvidence, updateEvidence } from './evidence'
 import { createCompetitorFeature, updateCompetitorFeature } from './features'
@@ -233,7 +236,7 @@ export const OPS: OpDef[] = [
     summary: 'Make a card on a plane, whole: title, fields, links, parts and evidence in one step.',
     args: obj(
       {
-        type: { type: 'string', enum: CARD_TYPES },
+        type: s(`${CARD_TYPES.join(', ')}, or a workspace type's id (ct-…, from create_card_type or the map)`),
         plane: s('the plane it goes on'),
         title: s('left out with from_text: the text\'s own words'),
         from_text: s('the text (a sticky note, a paragraph) this card is made from: its title keeps those words'),
@@ -242,6 +245,7 @@ export const OPS: OpDef[] = [
         links: { type: 'array', items: obj({ to: s('a card'), kind: kindArg('as drawn when left out'), label: s(), reverse: b('the link points at the new card') }, ['to']) },
         parts: { type: 'array', description: 'parts: new cards of its type, each part of it', items: { anyOf: [s('its title'), obj({ title: s(), fields: cardFields }, ['title'])] } },
         evidence: { type: 'array', items: obj(evidenceArgs, ['kind', 'text', 'stance']) },
+        values: { type: 'object', description: "a workspace type's own fields, by label: { \"Revenue\": 4000 }" },
         handle,
       },
       ['type', 'plane'],
@@ -249,10 +253,65 @@ export const OPS: OpDef[] = [
     build: createCard,
   },
   {
+    name: 'create_card_type',
+    kind: 'card',
+    summary: "A card type of the workspace's own, when none fits (id: ct-<name>; its cards: create_card with values).",
+    args: obj(
+      {
+        name: s('what one card is called, a word or two: Partner'),
+        plural: s('left out: the name + s'),
+        meaning: s('one or two sentences: what one is and when to make one'),
+        tone: { type: 'string', enum: [...OWN_TONES], description: 'its colour; types that belong together may share one' },
+        fields: { type: 'array', description: 'a few fields at most, each with a label and kind', items: obj({ label: s(), kind: { type: 'string', enum: [...OWN_FIELD_KINDS] }, options: { type: 'array', items: s(), description: 'choice only' } }, ['label']) },
+        handle,
+      },
+      ['name', 'meaning'],
+    ),
+    build: createCardType,
+  },
+  {
+    name: 'create_block_canvas',
+    kind: 'piece',
+    summary: 'A new plane laid out as a canvas of named blocks (sections of cards), in bands of columns; the app places them.',
+    args: obj(
+      {
+        name: s('the plane\'s name'),
+        canvas: s('the canvas it goes on (main for the first)'),
+        bands: {
+          type: 'array',
+          description: 'top to bottom; a band of 3+ columns has one-card-wide columns, a band of fewer fills the width',
+          items: obj(
+            {
+              columns: {
+                type: 'array',
+                description: 'left to right; each column a list of blocks, top to bottom',
+                items: {
+                  type: 'array',
+                  items: obj(
+                    {
+                      name: s('the block\'s name, as the canvas names it'),
+                      type: s('the card type of its cards: one of the six, or a ct-… id'),
+                      cards: { type: 'array', items: obj({ title: s('a few words'), notes: s('the full statement and its source link'), tags: { type: 'array', items: s() }, values: { type: 'object', description: "the type's own fields, by label" } }, ['title']) },
+                    },
+                    ['name', 'type'],
+                  ),
+                },
+              },
+            },
+            ['columns'],
+          ),
+        },
+        handle,
+      },
+      ['name', 'canvas', 'bands'],
+    ),
+    build: createBlockCanvas,
+  },
+  {
     name: 'update_card',
     kind: 'card',
     summary: "Change a card: its title, fields, or its spot and fold on a plane it's on.",
-    args: obj({ card: s(), plane: s("the plane for x, y and folded (its home when left out)"), title: s(), fields: cardFields, x: n(), y: n(), folded: b() }, ['card']),
+    args: obj({ card: s(), plane: s("the plane for x, y and folded (its home when left out)"), title: s(), fields: cardFields, values: { type: 'object', description: "a workspace type's own fields, by label" }, x: n(), y: n(), folded: b() }, ['card']),
     build: updateCard,
   },
   {

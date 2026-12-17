@@ -38,6 +38,7 @@ function lists(ws: WorkspaceCtx): [Coll, Item[]][] {
     ['canvases', ws.canvases],
     ['pieceSpots', ws.spots],
     ['pieces', ws.pieces],
+    ['cardTypes', (ws.cardTypes ?? []) as unknown as Item[]],
     ...([...new Set(ws.cards.map((c) => c.type))].map((t) => [CARD_COLLECTION[t] as Coll, ws.cards.filter((c) => c.type === t)]) as [Coll, Item[]][]),
     ['labels', ws.labels],
     ['cells', ws.cells as unknown as Item[]],

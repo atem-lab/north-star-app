@@ -151,7 +151,7 @@ export function requestBody(req: ModelRequest, o: Pick<OpenAIOptions, 'model' | 
   const first = made.instructions !== undefined && instructionsLast(o.model)
   const instructions = first ? undefined : made.instructions
   const input = first ? [{ role: 'developer', content: made.instructions }, ...made.input] : made.input
-  const tools: Record<string, unknown>[] = [...req.tools.map(toOpenAITool), ...(req.web ? [{ type: 'web_search' }] : [])]
+  const tools: Record<string, unknown>[] = [...req.tools.map(toOpenAITool), ...(req.web ? [{ type: 'web_search', ...(req.domains?.length ? { filters: { allowed_domains: req.domains } } : {}) }] : [])]
   const include = [...(req.web ? ['web_search_call.action.sources'] : []), ...(o.reasoning ? ['reasoning.encrypted_content'] : [])]
   return {
     model: o.model,

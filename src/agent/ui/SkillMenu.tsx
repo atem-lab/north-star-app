@@ -13,6 +13,7 @@ const GROUPS: [Skill['group'], string][] = [
   ['analysis', 'analysis'],
   ['building', 'building'],
   ['documents', 'documents'],
+  ['catalyst', 'catalyst'],
 ]
 
 // What's typed as a skill name: `/` then letters and dashes, nothing after (a space means it's picked).

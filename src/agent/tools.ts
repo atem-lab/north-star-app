@@ -14,6 +14,7 @@ import { jobText, planJob, progressJob, type JobHost } from './job'
 import { previewDiff, viewOf, type Changeset } from './changeset'
 import { entriesOf, readCell, type MatrixSetup } from '../model/matrix'
 import { researchTool } from './research'
+import { readSiteTool } from './site'
 import { comparisonId } from '../model/shapes'
 import { plural } from '../model/words'
 
@@ -343,6 +344,6 @@ const progressTool: AgentTool = {
   },
 }
 
-export const AGENT_TOOLS: AgentTool[] = [...read, whereTool, lookTool, changeTool, ...ui, planTool, progressTool, researchTool]
+export const AGENT_TOOLS: AgentTool[] = [...read, whereTool, lookTool, changeTool, ...ui, planTool, progressTool, researchTool, readSiteTool]
 export const WRITE_TOOLS = new Set(AGENT_TOOLS.filter((t) => t.kind === 'write').map((t) => t.def.name))
 export const TOOL_NAMES = AGENT_TOOLS.map((t) => t.def.name)

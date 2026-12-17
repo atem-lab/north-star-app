@@ -77,6 +77,13 @@
   --type-idea: #a486ff;
   --type-feature: #6cdbff;
   --type-package: #5f94ff;
+  /* A workspace's own card types take one of six colours of their own (D-499, D-502; picked on .demo/card-types). */
+  --type-gold: #ffcf4a;
+  --type-lime: #b5f05a;
+  --type-fuchsia: #ff6fd8;
+  --type-sand: #e3c79e;
+  --type-slate: #a3b3d6;
+  --type-chalk: #e8e6df;
   /* Each piece kind's colour, its own set apart from the links (D-498, "candy box"): src/ui/foundation/pieceTone.ts. */
   --kind-plane: #ff8fc7;
   --kind-matrix: #6ef3c5;
@@ -530,6 +537,12 @@
   --type-idea: #801eff;
   --type-feature: #0095b7;
   --type-package: #145dff;
+  --type-gold: #b98a00;
+  --type-lime: #5c9a00;
+  --type-fuchsia: #cc0099;
+  --type-sand: #8a6a3c;
+  --type-slate: #4a5d8a;
+  --type-chalk: #3a3a3a;
   /* The pieces' candy, fuller: dark's pastels vanish on white. Black words on every one. */
   --kind-plane: #ff36ae;
   --kind-matrix: #00c192;

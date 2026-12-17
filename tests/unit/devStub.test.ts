@@ -48,6 +48,20 @@ describe('the dev stub', () => {
     expect(text.match(/\]\(https:\/\/[a-z]+\.example\//g)?.length).toBeGreaterThanOrEqual(6)
   })
 
+  it('/business-model (D-502): reads the site once, makes the types the six lack, lays out a canvas of blocks', async () => {
+    const { env, turn, calls } = await play('/business-model www.acme.example/en/')
+    expect(calls).toEqual(['read_site', 'change'])
+    expect(turn.end).toBe('answered')
+    const ws = env.getWs()
+    expect(ws.cardTypes?.length).toBe(9)
+    const plane = ws.pieces.find((p) => p.name === 'Acme business model')!
+    expect(plane).toBeDefined()
+    const cards = ws.cards.filter((c) => c.pieceId === plane.id)
+    expect(cards.length).toBe(14)
+    expect(new Set(cards.map((c) => c.type)).size).toBe(10)
+    expect(cards.every((c) => /\]\(https:\/\/[a-z]+\.example\//.test(c.notes ?? ''))).toBe(true)
+  })
+
   it('picks a script by the words of the message', () => {
     expect(['Which problems are about bread?', 'add a problem "Rain keeps buyers away"', 'build a competitor matrix', 'make me an owner', 'delete everything'].map((a) => pickScript(a))).toEqual(['question', 'edit', 'plan', 'refuse', 'refuse'])
   })

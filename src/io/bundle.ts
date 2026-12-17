@@ -34,6 +34,9 @@ export const BUNDLE_COLLECTIONS = [
   'pieceSpots',
   // Folders of documents (D-415); a file without them has its documents at the top.
   'folders',
+  // A workspace's own card types and their cards (D-502); a file without them has none.
+  'cardTypes',
+  'cards',
 ] as const
 export type BundleCollection = (typeof BUNDLE_COLLECTIONS)[number]
 
@@ -117,7 +120,7 @@ export async function readBundle(file: File): Promise<Bundle> {
 }
 
 // ---- Cleaning (every clean* below) lives in src/model/clean.ts, without Firebase (S3); re-exported here.
-export { cleanCard, cleanCompetitorFeature, cleanComparison, cleanEvidence, cleanEdge, cleanLabel, cleanPiece, cleanPlace, cleanTask, cleanCell, cleanDocument, cleanFileDocument, cleanCanvas, cleanSpot, cleanFolder } from '../model/clean'
+export { cleanCard, cleanCompetitorFeature, cleanComparison, cleanEvidence, cleanEdge, cleanLabel, cleanPiece, cleanPlace, cleanTask, cleanCell, cleanDocument, cleanFileDocument, cleanCanvas, cleanSpot, cleanFolder, cleanCardType, cleanOwnCard } from '../model/clean'
 export type { Ids } from '../model/clean'
 
 // A file name safe on every system: "Example: Tablebook" → "example-tablebook".

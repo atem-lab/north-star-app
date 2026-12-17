@@ -14,7 +14,8 @@ const unlinked = expectedLinks()
   .map((r) => `${a(typeDef(r.from).name)} with no ${r.kind} link to ${a(typeDef(r.to).name)}`)
   .join(', ')
 
-export type SkillGroup = 'analysis' | 'building' | 'documents'
+// `catalyst`: Datentreiber's Catalyst skills, done in the workspace (D-502).
+export type SkillGroup = 'analysis' | 'building' | 'documents' | 'catalyst'
 
 export type Skill = {
   name: string
@@ -301,6 +302,22 @@ export const SKILLS: Skill[] = [
       'Answer in two or three lines: what the document holds and that it waits in the preview.',
     ],
     tools: ['search', 'query', 'get', 'research', 'change'],
+  },
+  // ---- Catalyst (D-502): Datentreiber's Catalyst skills (github.com/Datentreiber-Org/Catalyst-MCP, Apache-2.0), done
+  // on the canvas: its analyze-business-model, from a website instead of pasted text.
+  {
+    name: 'business-model',
+    summary: "a company's business model from its website, as a canvas (Catalyst)",
+    usage: '<website>',
+    group: 'catalyst',
+    when: "Datentreiber's Catalyst analysis: the person gives a company's website; lay out its business model as Datentreiber's Business Model / Case Canvas, with only what the site says. No address: ask for one, nothing else.",
+    steps: [
+      'read_site once, the address as written (and their focus, if they gave one). If it fails, say so and stop.',
+      "Types, from the map: end users, economic buyers and decision makers are customer cards tagged end-user, buyer or decision-maker. Every other part needs a type whose meaning fits: use one the map lists, else make it with create_card_type, named as the canvas does (Partner, Resource, Activity, Solution, Benefit, Channel, Relationship, Revenue, Cost or risk), a one-sentence meaning, colours by area (gold: partner, resource, activity; lime: solution, benefit; sand: channel, relationship; slate: revenue; fuchsia: cost or risk); fields only where the site gives values (a revenue's amount and year).",
+      "One change, in this order: the create_card_type ops, then create_block_canvas named \"<Company> business model\" on the canvas shown. Bands: top, columns [Partners] [Resources, Activities] [Solutions, Benefits] [Channels, Relationships] [Customers]; foot, [Revenues & advantages] [Costs & risks]. A card per statement (≤ 8 a block, the strongest), its title a few words, its notes the full sentence and its page as [title](url). A part the site is silent on: its block with no cards.",
+      'Answer in four lines at most: the company, the types made and why (one line), the parts left empty, that it waits in the preview.',
+    ],
+    tools: ['read_site', 'change'],
   },
   {
     name: 'lean-canvas',

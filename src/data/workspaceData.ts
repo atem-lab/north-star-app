@@ -21,7 +21,8 @@ import { useDocuments, type Doc } from './documents'
 import type { Task } from './tasks'
 import type { Place } from './places'
 import type { Canvas, Spot } from './canvases'
-import { canvasesFrom, cardsFrom, labelsFrom, piecesFrom, placedFrom, placesFrom, spotsFrom, threadsFrom, type RawDoc } from '../model/fromDocs'
+import { OWN_CARDS, type CardTypeDoc } from '../model/ownTypes'
+import { canvasesFrom, cardsFrom, labelsFrom, ownTypesFrom, piecesFrom, placedFrom, placesFrom, spotsFrom, threadsFrom, type RawDoc } from '../model/fromDocs'
 
 export type WorkspaceData = {
   // The workspace's canvases in order, `main` first even without its doc (D-302).
@@ -32,6 +33,8 @@ export type WorkspaceData = {
   // Pieces on canvases besides their own (D-302's session 3); one whose piece or canvas is gone is skipped.
   spots: Spot[]
   cards: Card[]
+  // The workspace's own card types as stored (`cardTypes/`, D-502), in the order made; the registry holds them as types.
+  cardTypes?: CardTypeDoc[]
   // Text always has a space (`pieceId`); a doc without one isn't the app's and is skipped.
   labels: Label[]
   // Comment threads (D-192), each in a space (`planeId`); one without is skipped.
@@ -139,6 +142,10 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
   const features = useWorkspaceCollection<CardDoc>(wid, CARD_COLLECTION.feature)
   // Packages (D-239).
   const packages = useWorkspaceCollection<CardDoc>(wid, CARD_COLLECTION.package)
+  // A workspace's own types and their cards (D-502): the types read first, so their cards are known when drawn.
+  const typeDocs = useWorkspaceCollection<Record<string, unknown>>(wid, 'cardTypes')
+  const ownCards = useWorkspaceCollection<CardDoc>(wid, OWN_CARDS)
+  const ownTypes = useMemo(() => ownTypesFrom(typeDocs.data as RawDoc[]), [typeDocs.data])
   const labelDocs = useWorkspaceCollection<Omit<Label, 'id'>>(wid, 'labels')
   const labels = useSame(useMemo(() => labelsFrom(labelDocs.data as RawDoc[]), [labelDocs.data]))
   const edges = useWorkspaceCollection<Omit<Edge, 'id'>>(wid, 'edges')
@@ -147,7 +154,7 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
   const placeDocs = useWorkspaceCollection<Omit<Place, 'id'>>(wid, 'places')
   const { user } = useAuth()
   const documents = useDocuments(wid, user?.id)
-  const frame = [canvasDocs, spotDocs, pieces, customers, problems, competitors, ideas, features, packages, labelDocs, placeDocs, edges, threadDocs, tasks, documents]
+  const frame = [canvasDocs, spotDocs, pieces, customers, problems, competitors, ideas, features, packages, typeDocs, ownCards, labelDocs, placeDocs, edges, threadDocs, tasks, documents]
   const framed = !frame.some((l) => l.isLoading)
   // (A flow may hold the rest back, dev only: state/whole.ts.)
   const held = useRestHeld()
@@ -171,8 +178,9 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
         idea: ideas.data as RawDoc[],
         feature: features.data as RawDoc[],
         package: packages.data as RawDoc[],
-      }),
-    [customers.data, problems.data, competitors.data, ideas.data, features.data, packages.data],
+      }, ownCards.data as RawDoc[]),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- ownTypes: their cards are read again once the types are known
+    [customers.data, problems.data, competitors.data, ideas.data, features.data, packages.data, ownCards.data, ownTypes],
   )
   const places = useSame(useMemo(() => placesFrom(placeDocs.data as RawDoc[], pieces.data, cards), [placeDocs.data, pieces.data, cards]))
   // Each card says the planes it's on when that's more than its home (D-281); the others stay the same objects.
@@ -183,8 +191,8 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
   const all = [...frame, ...fill]
   // The same object while nothing in it changed (the workspace's context is built from it).
   const data = useMemo(
-    () => ({ canvases, spots, pieces: shared, cards: placed, labels, threads, cells: cells.data, evidence: evidence.data, competitorFeatures: competitorFeatures.data, comparisons: comparisons.data, edges: edges.data, documents: documents.data, tasks: tasks.data, places, folders: folders.data }),
-    [folders.data, canvases, spots, shared, placed, labels, threads, cells.data, evidence.data, competitorFeatures.data, comparisons.data, edges.data, documents.data, tasks.data, places],
+    () => ({ canvases, spots, pieces: shared, cards: placed, cardTypes: typeDocs.data as unknown as CardTypeDoc[], labels, threads, cells: cells.data, evidence: evidence.data, competitorFeatures: competitorFeatures.data, comparisons: comparisons.data, edges: edges.data, documents: documents.data, tasks: tasks.data, places, folders: folders.data }),
+    [folders.data, canvases, spots, shared, placed, typeDocs.data, labels, threads, cells.data, evidence.data, competitorFeatures.data, comparisons.data, edges.data, documents.data, tasks.data, places],
   )
   return {
     data,

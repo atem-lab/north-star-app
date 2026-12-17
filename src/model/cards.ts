@@ -2,7 +2,8 @@
 // all of it under the same names and keeps the writes.
 import { GRID } from './grid'
 import { TITLE_MAX } from './limits'
-import { typeDef, typesInOrder } from './cardTypes'
+import { typeDef, typeMap, typesInOrder } from './cardTypes'
+import { OWN_CARDS, isOwnTypeId } from './ownTypes'
 export { TITLE_MAX }
 
 export const CARD_TYPES = ['customer', 'problem', 'competitor', 'idea', 'feature'] as const
@@ -14,7 +15,11 @@ export type AnyType = CardType | 'package'
 // The ids above stay written out while a type's id is a TypeScript union; a test holds them to the pack.
 export const ALL_TYPES: AnyType[] = typesInOrder().map((t) => t.id)
 
-export const CARD_COLLECTION = Object.fromEntries(typesInOrder().map((t) => [t.id, t.collection])) as Record<AnyType, string>
+// A workspace's own type answers too: its cards are in `cards` (ownTypes.ts).
+export const CARD_COLLECTION = typeMap((t) => t.collection)
+// Every collection a card is kept in: the pack's and the one for a workspace's own types.
+export const CARD_COLLECTIONS: readonly string[] = [...typesInOrder().map((t) => t.collection), OWN_CARDS]
+export const isCardCollection = (c: string) => CARD_COLLECTIONS.includes(c)
 
 // Every card is the same rectangle (D-055): 8 × 4 grid steps, so a snapped card has a mark on each corner.
 export const CARD = { w: 8 * GRID, h: 4 * GRID }
@@ -45,6 +50,8 @@ export type CardFields = {
   folded?: boolean
   // A package's members (D-239): cards on its plane, by id; ones gone are skipped, never cleaned up (D-141).
   memberIds?: string[]
+  // A workspace's own type's fields, by key (ownTypes.ts, card-types.md §5.2).
+  values?: Record<string, string | number>
 }
 
 // The value lists a card's fields take (cardValues.ts, so the Founder pack can read them without reading this file).
@@ -64,7 +71,7 @@ export const titleField = (type: AnyType) => typeDef(type).titleKey
 const notesField = (type: AnyType) => typeDef(type).notesKey
 
 // Docs from any of the card collections, as cards; one without a plane (`pieceId`) isn't the app's and is left out.
-export type CardDoc = { id: string; pieceId?: string; title?: string; name?: string; x?: number; y?: number; body?: string; createdAt?: number; updatedAt?: number } & CardFields
+export type CardDoc = { id: string; type?: string; pieceId?: string; title?: string; name?: string; x?: number; y?: number; body?: string; createdAt?: number; updatedAt?: number } & CardFields
 
 // A doc that didn't change (the same object, hooks.ts) gives the same card, so what's drawn from it stays memoised.
 const made = new WeakMap<CardDoc, Card>()
@@ -97,6 +104,7 @@ export function toCards(type: AnyType, docs: CardDoc[]): Card[] {
             criteria: d.criteria,
             folded: d.folded,
             memberIds: d.memberIds,
+            ...(d.values && typeof d.values === 'object' ? { values: d.values } : {}),
             ...(typeof d.createdAt === 'number' ? { createdAt: d.createdAt } : {}),
             ...(typeof d.updatedAt === 'number' ? { updatedAt: d.updatedAt } : {}),
           },
@@ -112,7 +120,8 @@ export function toCards(type: AnyType, docs: CardDoc[]): Card[] {
 // (createdAt, updatedAt) when it has them (a doc's server timestamps that aren't numbers yet are left out).
 export function cardDoc(c: Card): CardDoc {
   const d: Record<string, unknown> = { id: c.id, pieceId: c.pieceId, [titleField(c.type)]: c.title, x: c.x, y: c.y }
-  for (const k of ['tags', 'validation', 'regions', 'priority', 'status', 'impact', 'effort', 'description', 'audience', 'pricing', 'url', 'criteria', 'folded', 'memberIds', 'createdAt', 'updatedAt'] as const)
+  if (isOwnTypeId(c.type)) d.type = c.type
+  for (const k of ['tags', 'validation', 'regions', 'priority', 'status', 'impact', 'effort', 'description', 'audience', 'pricing', 'url', 'criteria', 'folded', 'memberIds', 'values', 'createdAt', 'updatedAt'] as const)
     if (c[k] !== undefined) d[k] = c[k]
   if (c.notes !== undefined) d[notesField(c.type)] = c.notes
   // Read back unchanged, the doc gives this very card (toCards' memo), so a copy of the workspace keeps its objects.

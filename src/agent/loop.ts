@@ -201,6 +201,8 @@ export function stepLabel(call: Pick<ToolCall, 'name' | 'args'>, ws: AgentWs, id
       const n = Array.isArray(a.questions) ? a.questions.length : 0
       return `researching ${plural(n, 'question')} on the web…`
     }
+    case 'read_site':
+      return `reading ${short(String(a.url ?? 'the site'), 40)}…`
     case 'query': {
       const type = str(a.type)
       return `listing ${type ? `${type}s` : `${str(a.kind) ?? 'card'}s`}…`

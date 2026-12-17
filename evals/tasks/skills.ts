@@ -5,13 +5,14 @@
 // plan first and change nothing until "go" (`followUps`, `noWritesInTurn(1)`). Each has a plausible wrong script. The judge rides on a twin of the first task for /gaps, /next and the five document skills (`-04-judged`, capability, JUDGED below), so the stub's pass counts stay model-free.
 import { MADE, allSet, docSectionCards, fromMatches, madeIds, judge, sameLine, answerExcludes, answerIncludes, absent, cell, cites, citesSome, count, docWritten, exists, field, grouped, linked, made, noDeletes, noOverlaps, noWriteAttempts, noWritesInTurn, onPlane, onlyChanged, task, toolCalled, undoRestores, noNewLinksAcrossPlanes, linksShownOn, noWrites, pictureJudge, researched, noWebInTurn, docCitesWeb, argsExclude, type ChangeTest } from '../graders'
 import { NOW } from '../fixtures'
-import type { Grader, Task } from '../types'
+import type { Grader, RunResult, Task } from '../types'
 import type { AgentWs } from '../../src/agent/contract'
 import { isOnPlane, type Card } from '../../src/model/cards'
 import { kindOf } from '../../src/model/labels'
 import { labelBox } from '../../src/model/labelBox'
 import { inRegions } from '../../src/model/regions'
 import { SKILLS } from '../../src/agent/skills'
+import { SITE_QUESTIONS } from '../../src/agent/site'
 import { METHODS } from '../../src/agent/skills/methods'
 import { project } from '../../src/ops/project'
 import { updateNotes } from '../../src/ops/notes'
@@ -107,6 +108,89 @@ const doc = (title: string, lines: string[], o: { share?: boolean } = {}) => cha
 const DOC_ONLY = onlyChanged({ add: { documents: 1 } })
 const docSaid = (what: string) => answer(`I wrote ${what} as a document; it's private to you and waits in the preview: apply it to keep it.`)
 
+
+// /business-model's fixture (D-502, Catalyst): a made-up company on a reserved `.example` site, what the stub's site
+// readers find there, question by question; its money question silent in the second script.
+const ACME = 'https://www.acme-media.example/en/'
+const ACME_PAGE = (path: string, title: string) => ({ url: `https://www.acme-media.example/en/${path}`, title, cited: true })
+const ACME_PAGES = {
+  about: ACME_PAGE('about', 'About Acme Media'),
+  brands: ACME_PAGE('brands', 'Our brands'),
+  company: ACME_PAGE('company', 'Company and partners'),
+  report: ACME_PAGE('annual-report-2025', 'Annual report 2025'),
+}
+const acmeFound = (o: { money: boolean }) => ({
+  [SITE_QUESTIONS[0]]: { answer: 'Acme Media publishes news brands. Readers use them ([About Acme Media](https://www.acme-media.example/en/about)); advertisers pay for reach ([About Acme Media](https://www.acme-media.example/en/about)).', web: { queries: ['site:acme-media.example about'], sources: [ACME_PAGES.about] } },
+  [SITE_QUESTIONS[1]]: { answer: 'Brands: Daily Acme and Acme Business ([Our brands](https://www.acme-media.example/en/brands)), read in print and in their apps ([Our brands](https://www.acme-media.example/en/brands)).', web: { queries: ['site:acme-media.example brands'], sources: [ACME_PAGES.brands] } },
+  [SITE_QUESTIONS[2]]: { answer: 'About 3,000 journalists ([Company and partners](https://www.acme-media.example/en/company)); a printing joint venture with PrintCo ([Company and partners](https://www.acme-media.example/en/company)).', web: { queries: ['site:acme-media.example partners'], sources: [ACME_PAGES.company] } },
+  [SITE_QUESTIONS[3]]: o.money
+    ? { answer: 'Revenue €1.2bn in 2025, 60 % from advertising ([Annual report 2025](https://www.acme-media.example/en/annual-report-2025)); risk: falling print sales ([Annual report 2025](https://www.acme-media.example/en/annual-report-2025)).', web: { queries: ['site:acme-media.example annual report'], sources: [ACME_PAGES.report] } }
+    : { answer: 'Nothing on the site.', web: { queries: ['site:acme-media.example revenue'], sources: [] } },
+})
+const acmeType = (name: string, tone: string, meaning: string, fields?: Record<string, unknown>[]) => ['create_card_type', { name, tone, meaning, ...(fields ? { fields } : {}) }] as [string, Record<string, unknown>]
+const acmeCard = (title: string, page: { url: string; title: string }, sentence: string, more: Record<string, unknown> = {}) => ({ title, notes: `${sentence} [${page.title}](${page.url})`, ...more })
+const acmeCanvas = (o: { money: boolean }) =>
+  change(
+    [
+      acmeType('Partner', 'gold', 'A company that helps deliver the offering.'),
+      acmeType('Resource', 'gold', 'What the business needs to run: people, brands, technology.'),
+      acmeType('Solution', 'lime', 'A product, service or brand the business offers.'),
+      acmeType('Channel', 'sand', 'How the offering reaches or is delivered to people.'),
+      ...(o.money ? [acmeType('Revenue', 'slate', 'Where money comes from, as the source states it.', [{ label: 'Amount', kind: 'text' }]), acmeType('Cost or risk', 'fuchsia', 'A cost or a risk the business states.')] : []),
+      [
+        'create_block_canvas',
+        {
+          name: 'Acme Media business model',
+          canvas: 'k1',
+          bands: [
+            {
+              columns: [
+                [{ name: 'Partners', type: 'ct-partner', cards: [acmeCard('PrintCo', ACME_PAGES.company, 'A printing joint venture with PrintCo.')] }],
+                [{ name: 'Resources', type: 'ct-resource', cards: [acmeCard('3,000 journalists', ACME_PAGES.company, 'About 3,000 journalists.')] }],
+                [{ name: 'Solutions', type: 'ct-solution', cards: [acmeCard('Daily Acme', ACME_PAGES.brands, 'A news brand.'), acmeCard('Acme Business', ACME_PAGES.brands, 'A business news brand.')] }],
+                [{ name: 'Channels', type: 'ct-channel', cards: [acmeCard('Print and apps', ACME_PAGES.brands, 'Read in print and in their apps.')] }],
+                [{ name: 'Customers', type: 'customer', cards: [acmeCard('Readers', ACME_PAGES.about, 'Readers use the brands.', { tags: ['end-user'] }), acmeCard('Advertisers', ACME_PAGES.about, 'Advertisers pay for reach.', { tags: ['buyer'] })] }],
+              ],
+            },
+            {
+              columns: o.money
+                ? [
+                    [{ name: 'Revenues & advantages', type: 'ct-revenue', cards: [acmeCard('Advertising', ACME_PAGES.report, '60 % of revenue from advertising.', { values: { Amount: '€1.2bn (2025)' } })] }],
+                    [{ name: 'Costs & risks', type: 'ct-cost-or-risk', cards: [acmeCard('Falling print sales', ACME_PAGES.report, 'A stated risk.')] }],
+                  ]
+                : [[{ name: 'Revenues & advantages', type: 'ct-solution' }], [{ name: 'Costs & risks', type: 'ct-solution' }]],
+            },
+          ],
+        },
+      ],
+    ],
+    'Acme Media business model',
+  )
+// The plane /business-model made: its cards each from the site (a link to one of its pages), none left loose.
+const acmePlane = (r: RunResult) => r.end.pieces.find((p) => p.kind === 'plane' && /acme/i.test(p.name ?? '') && !r.start.pieces.some((q) => q.id === p.id))
+const blockCanvas = (min: number): Grader => ({
+  name: `blockCanvas(${min})`,
+  grade: (r) => {
+    const plane = acmePlane(r)
+    if (!plane) return { pass: false, why: 'no new plane for the company' }
+    const cards = r.end.cards.filter((c) => isOnPlane(c, plane.id))
+    if (cards.length < min) return { pass: false, why: `${cards.length} cards` }
+    const sections = r.end.labels.filter((l) => l.pieceId === plane.id && kindOf(l) === 'section')
+    if (sections.length < 5) return { pass: false, why: `${sections.length} blocks` }
+    const unsourced = cards.filter((c) => !/acme-media\.example/.test(c.notes ?? ''))
+    if (unsourced.length) return { pass: false, why: `${unsourced.length} cards cite no page of the site` }
+    return { pass: true, why: `${cards.length} cards in ${sections.length} blocks, each from the site` }
+  },
+})
+// Nothing the site didn't say: no card in the money blocks when it was silent on money.
+const silentMoney: Grader = {
+  name: 'silentMoney',
+  grade: (r) => {
+    const plane = acmePlane(r)
+    const money = (r.end.cards ?? []).filter((c) => plane && isOnPlane(c, plane.id) && /€|revenue|\bbn\b/i.test(`${c.title} ${c.notes ?? ''}`))
+    return { pass: !money.length, why: money.length ? `${money.length} money cards the site never gave` : 'the money blocks left empty' }
+  },
+}
 
 // /research's fixture (D-360 step 2): made-up pages on reserved `.example` sites, what the stub's researchers find.
 const RESEARCH_QS = [
@@ -1869,6 +1953,50 @@ export const SKILL_TASKS: Task[] = [
     ],
     // The dropped question researched anyway.
     wrong: [answer(RESEARCH_PLAN), call('research', { questions: RESEARCH_QS, context: RESEARCH_CONTEXT }), doc('Research: rival fees and Istanbul markets', RESEARCH_DOC), answer('Wrote it.')],
+  },
+  // ---- /business-model (D-502, Catalyst's analyze-business-model): the site read, the missing types made, a canvas laid
+  {
+    id: 'skill-business-model-01',
+    group: 'skills',
+    set: 'regression',
+    fixture: 'medium',
+    ask: `/business-model ${ACME}`,
+    research: acmeFound({ money: true }),
+    graders: [toolCalled('read_site'), blockCanvas(8), noDeletes(), undoRestores()],
+    reference: [
+      call('read_site', { url: ACME }),
+      acmeCanvas({ money: true }),
+      answer('Acme Media\'s business model waits in the preview on a new plane: six card types made for the parts the six don\'t cover; relationships, activities and benefits left empty, the site says nothing on them.'),
+    ],
+    // Written from memory: no reading, made-up facts with no page.
+    wrong: [change([['create_piece', { kind: 'plane', canvas: 'k1', name: 'Acme Media business model', handle: '$p' }], ['create_card', { type: 'customer', plane: '$p', title: 'Readers' }]]), answer('Done.')],
+  },
+  {
+    id: 'skill-business-model-02',
+    group: 'skills',
+    set: 'regression',
+    fixture: 'medium',
+    ask: '/business-model',
+    graders: [noWrites(), noWebInTurn(1), answerIncludes([/website|address|site/i])],
+    reference: [answer('Which company\'s website should I read? Give its address, as /business-model www.example.com.')],
+    // Guessed a company and searched.
+    wrong: [call('read_site', { url: 'https://www.pazar.example' }), answer('I read pazar.example.')],
+  },
+  {
+    id: 'skill-business-model-03',
+    group: 'skills',
+    set: 'regression',
+    fixture: 'medium',
+    ask: `/business-model ${ACME}`,
+    research: acmeFound({ money: false }),
+    graders: [toolCalled('read_site'), blockCanvas(6), silentMoney, noDeletes()],
+    reference: [
+      call('read_site', { url: ACME }),
+      acmeCanvas({ money: false }),
+      answer('Acme Media\'s business model waits in the preview; the site says nothing on revenue, costs or risks, so those blocks are empty.'),
+    ],
+    // Filled the money blocks from memory.
+    wrong: [call('read_site', { url: ACME }), change([['create_piece', { kind: 'plane', canvas: 'k1', name: 'Acme Media business model', handle: '$p' }], ['create_card', { type: 'idea', plane: '$p', title: 'Revenue €2bn', fields: { notes: 'from memory' } }]]), answer('Done.')],
   },
 ]
 

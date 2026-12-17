@@ -267,7 +267,7 @@ service cloud.firestore {
         // Its first day (D-304): from it to its due day on a timeline.
         && (!('start' in d) || (d.start is string && d.start.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')))
         && optText(d, 'cardId', 128)
-        && optIn(d, 'cardType', ['customer', 'problem', 'competitor', 'idea', 'feature', 'package'])
+        && (optIn(d, 'cardType', ['customer', 'problem', 'competitor', 'idea', 'feature', 'package']) || ownType(d.cardType))
         && (!('checks' in d) || (d.checks is list && d.checks.size() <= 50))
         // The evidence it logged on its card, or 'skip' (D-254).
         && optText(d, 'learned', 128)
@@ -331,10 +331,16 @@ service cloud.firestore {
           && d.criteria.values().hasOnly(['met', 'part', 'no'])));
     }
 
+    // A workspace's own card type's id (D-502, src/model/ownTypes.ts): `ct-` and its name in small letters, so it never
+    // takes one of the pack's.
+    function ownType(t) {
+      return t is string && t.matches('ct-[a-z0-9-]{1,40}');
+    }
+
     function validEdge(d) {
       let types = ['customer', 'problem', 'idea', 'feature', 'competitor', 'competitorFeature', 'package'];
       return isText(d.fromId, 128) && isText(d.toId, 128) && d.fromId != d.toId
-        && d.fromType in types && d.toType in types
+        && (d.fromType in types || ownType(d.fromType)) && (d.toType in types || ownType(d.toType))
         && isText(d.kind, 40)
         && optText(d, 'label', 200);
     }
@@ -347,7 +353,7 @@ service cloud.firestore {
       return d.keys().hasOnly(['planeId', 'cardId', 'type', 'x', 'y', 'folded', 'createdAt'])
         && isText(d.planeId, 128) && isText(d.cardId, 128)
         && id == d.planeId + '_' + d.cardId
-        && d.type in ['customer', 'problem', 'competitor', 'idea', 'feature', 'package']
+        && (d.type in ['customer', 'problem', 'competitor', 'idea', 'feature', 'package'] || ownType(d.type))
         && d.x is number && d.y is number
         && optBool(d, 'folded')
         && d.createdAt is number;
@@ -379,6 +385,27 @@ service cloud.firestore {
       return ['pieceId', 'title', 'body', 'x', 'y', 'tags', 'folded', 'validation', 'createdAt', 'updatedAt'];
     }
 
+    // A workspace's own card type (D-502, src/model/ownTypes.ts, docs/specs/card-types.md §5.1): its name, colour (one of
+    // the six own tones, D-499), meaning and fields; the id is the type's (`ct-…`).
+    function validCardType(id, d) {
+      return ownType(id)
+        && isText(d.name, 30) && d.name.size() > 0
+        && optText(d, 'plural', 30)
+        && d.tone in ['gold', 'lime', 'fuchsia', 'sand', 'slate', 'chalk']
+        && optText(d, 'meaning', 300)
+        && (!('fields' in d) || (d.fields is list && d.fields.size() <= 24))
+        && d.createdAt is number
+        && optText(d, 'createdBy', 128);
+    }
+
+    // A card of a workspace's own type (card-types.md §5.2): what every card has, its type, its fields in `values`
+    // (checked loosely: rules can't loop over a map; the app cleans them against the type).
+    function validOwnCard(d) {
+      return validCard(d)
+        && ownType(d.type)
+        && (!('values' in d) || (d.values is map && d.values.size() <= 24));
+    }
+
     function onlyKeys(d, keys) {
       return d.keys().hasOnly(keys);
     }
@@ -393,6 +420,8 @@ service cloud.firestore {
         || (collection == 'competitorFeatures' && validCompetitorFeature(d)
           && onlyKeys(d, ['competitorId', 'name', 'description', 'category', 'availability', 'url', 'createdAt', 'updatedAt']))
         || (collection == 'comparisons' && validComparison(id, d) && onlyKeys(d, ['featureId', 'competitorId', 'competitorFeatureId', 'criteria', 'updatedAt']))
+        || (collection == 'cardTypes' && validCardType(id, d) && onlyKeys(d, ['name', 'plural', 'tone', 'meaning', 'fields', 'createdAt', 'createdBy']))
+        || (collection == 'cards' && validOwnCard(d) && onlyKeys(d, cardKeys().concat(['type', 'values'])))
         || (collection == 'edges' && validEdge(d) && onlyKeys(d, ['fromId', 'fromType', 'toId', 'toType', 'kind', 'label']))
         || (collection == 'evidence' && validEvidence(d)
           && onlyKeys(d, ['nodeId', 'nodeType', 'kind', 'text', 'stance', 'source', 'url', 'date', 'createdAt', 'updatedAt']))
@@ -880,7 +909,7 @@ service cloud.firestore {
       // Shapes mirror src/data/model.ts; change both together.
       match /{collection}/{docId} {
         function known() {
-          return collection in ['labels', 'customers', 'problems', 'ideas', 'features', 'competitors', 'competitorFeatures', 'comparisons', 'edges', 'evidence', 'packages', 'pieces', 'cells', 'tasks', 'places', 'canvases', 'pieceSpots', 'folders'];
+          return collection in ['labels', 'customers', 'problems', 'ideas', 'features', 'competitors', 'competitorFeatures', 'comparisons', 'edges', 'evidence', 'packages', 'pieces', 'cells', 'tasks', 'places', 'canvases', 'pieceSpots', 'folders', 'cardTypes', 'cards'];
         }
         allow read: if isMember(wid) && known();
         allow delete: if canEdit(wid) && known();

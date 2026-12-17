@@ -131,10 +131,18 @@ export type CardTypeDef = {
 }
 
 const BY_ID = new Map<string, CardTypeDef>(FOUNDER_PACK.map((t) => [t.id, t]))
+// The workspace's own types (ownTypes.ts, `cardTypes/`), set as the workspace loads (fromDocs.ts) and as the agent's
+// preview makes one (`create_card_type`); asked after the pack, whose ids they can never take (`ct-…`).
+const OWN = new Map<string, CardTypeDef>()
+export function setOwnTypes(defs: readonly CardTypeDef[]) {
+  for (const d of defs) if (!BY_ID.has(d.id)) OWN.set(d.id, d)
+}
+export const ownTypes = (): CardTypeDef[] => [...OWN.values()]
+const anyType = (id: string) => BY_ID.get(id) ?? OWN.get(id)
 
 // A type by its id; every card's type is one of them (a card whose type isn't known isn't the app's, fromDocs.ts).
 // A type by an id that may name none (old data, a matrix axis with no type): undefined then.
-export const findType = (id: string | null | undefined): CardTypeDef | undefined => (id ? BY_ID.get(id as AnyType) : undefined)
+export const findType = (id: string | null | undefined): CardTypeDef | undefined => (id ? anyType(id) : undefined)
 
 // Asked of a type by what it can do or what it is for, never by its name (D-499): an unknown type can do nothing.
 export const typeCan = (id: string | undefined, ability: keyof TypeAbilities) => !!findType(id)?.abilities[ability]
@@ -150,7 +158,7 @@ export const typeOfRole = (role: TypeRole): CardTypeDef | undefined => FOUNDER_P
 export const faceList = (id: string | undefined): TypeList | undefined => findType(id)?.lists.find((l) => l.onFace)
 
 export function typeDef(id: AnyType): CardTypeDef {
-  const t = BY_ID.get(id)
+  const t = anyType(id)
   if (!t) throw new Error(`no card type ${id}`)
   return t
 }
@@ -159,7 +167,15 @@ export function typeDef(id: AnyType): CardTypeDef {
 export const typesInOrder = (): readonly CardTypeDef[] => FOUNDER_PACK
 
 // One thing of every type, by its id: its colour, its plural, its question (what the app kept as a map per type).
-export const typeMap = <V>(pick: (t: CardTypeDef) => V) => Object.fromEntries(FOUNDER_PACK.map((t) => [t.id, pick(t)])) as Record<AnyType, V>
+// Its keys are the pack's; a workspace's own type is answered too when asked by its id (`map[type]`).
+export const typeMap = <V>(pick: (t: CardTypeDef) => V) =>
+  new Proxy(Object.fromEntries(FOUNDER_PACK.map((t) => [t.id, pick(t)])) as Record<AnyType, V>, {
+    get: (base, k) => {
+      if (typeof k !== 'string' || k in base) return Reflect.get(base, k)
+      const own = OWN.get(k)
+      return own ? pick(own) : undefined
+    },
+  })
 
 // The kind a link gets when drawn from one card to another (§4.4): the first relation that fits, else `relates`.
 // The kind a link gets when drawn from a card of one type to one of another (the old board's defaultKind): the first

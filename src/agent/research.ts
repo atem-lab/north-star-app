@@ -20,8 +20,8 @@ export const RESEARCHER_PROMPT = [
 const CONTEXT_MAX = 600
 const QUESTION_MAX = 300
 // A researcher's answer as the agent reads it (a document needs the facts, not pages of text), and its pages listed.
-const FINDING_MAX = 8000
-const PAGES_SHOWN = 20
+export const FINDING_MAX = 8000
+export const PAGES_SHOWN = 20
 
 
 export type Found = { question: string; text: string; sources: Source[]; queries?: string[]; usage: Usage; error?: string }
@@ -37,15 +37,19 @@ async function once(model: AgentModel, req: ModelRequest, onSearch: (q: string) 
 }
 
 // One researcher: the context and the question, the web on, no tools.
-async function researchOne(model: AgentModel, question: string, context: string, o: { signal?: AbortSignal; onSearch?: (q: string) => void } = {}): Promise<Found> {
+// `prompt`: what the researcher is told (left out, RESEARCHER_PROMPT); `domains`: its search kept to these sites (a site's reader, site.ts).
+export type ResearchOptions = { signal?: AbortSignal; onSearch?: (q: string) => void; prompt?: string; domains?: string[] }
+
+async function researchOne(model: AgentModel, question: string, context: string, o: ResearchOptions = {}): Promise<Found> {
   const req: ModelRequest = {
     messages: [
-      { role: 'system', content: RESEARCHER_PROMPT },
+      { role: 'system', content: o.prompt ?? RESEARCHER_PROMPT },
       { role: 'user', content: `The startup: ${context || 'not said'}\n\nThe question: ${question}` },
     ],
     tools: [],
     web: true,
     searches: RESEARCH_SEARCHES,
+    ...(o.domains?.length ? { domains: o.domains } : {}),
     ...(o.signal ? { signal: o.signal } : {}),
   }
   try {
@@ -80,7 +84,7 @@ function gate(n: number): Gate {
 }
 
 // Every question, at most `at` at once (or as `gate` lets), in the order given.
-export async function researchAll(model: AgentModel, questions: string[], context: string, o: { signal?: AbortSignal; onSearch?: (q: string) => void; at?: number; gate?: Gate } = {}): Promise<Found[]> {
+export async function researchAll(model: AgentModel, questions: string[], context: string, o: ResearchOptions & { at?: number; gate?: Gate } = {}): Promise<Found[]> {
   const out: Found[] = new Array(questions.length)
   const g = o.gate ?? gate(o.at ?? RESEARCHERS)
   await Promise.all(
@@ -99,7 +103,7 @@ export async function researchAll(model: AgentModel, questions: string[], contex
 
 // One gate per turn's env: every call of a turn shares it.
 const gates = new WeakMap<object, Gate>()
-const gateOf = (env: object) => gates.get(env) ?? (gates.set(env, gate(RESEARCHERS)), gates.get(env)!)
+export const gateOf = (env: object) => gates.get(env) ?? (gates.set(env, gate(RESEARCHERS)), gates.get(env)!)
 
 // The findings as the agent reads them: a section per question, its pages after it (cited first).
 export function foundText(found: Found[]): string {
@@ -116,7 +120,7 @@ export function foundText(found: Found[]): string {
   ].join('\n\n')
 }
 
-const usageOf = (found: Found[]) => found.reduce((u, f) => addUsage(u, f.usage), { ...NO_USAGE } as Usage)
+export const usageOf = (found: Found[]) => found.reduce((u, f) => addUsage(u, f.usage), { ...NO_USAGE } as Usage)
 
 export const researchTool: AgentTool = {
   def: toolDef(

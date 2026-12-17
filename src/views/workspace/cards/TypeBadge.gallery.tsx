@@ -1,7 +1,12 @@
 import { example } from '../../../gallery/example'
 import { ALL_TYPES } from '../../../model/cards'
 import { PIECE_TONE } from '../../../ui/foundation/pieceTone'
+import { setOwnTypes } from '../../../model/cardTypes'
+import { OWN_TONES, ownTypeDef } from '../../../model/ownTypes'
 import { TypeBadge } from './TypeBadge'
+
+// A workspace's own types (D-502), one in each of their six colours: the badge says the name, never the `ct-` id.
+const OWN = OWN_TONES.map((tone, i) => ownTypeDef({ id: `ct-sample-${i}`, name: ['Partner', 'Solution', 'Benefit', 'Channel', 'Revenue', 'Cost or risk'][i], tone }))
 
 const row = (size: string) => ({ display: 'flex', flexWrap: 'wrap' as const, gap: 'var(--space-3)', alignItems: 'center', fontSize: size })
 
@@ -25,6 +30,16 @@ export default example({
         ))}
       </div>
     ),
+    'a workspace’s own types (D-502)': () => {
+      setOwnTypes(OWN)
+      return (
+        <div style={row('var(--w-text-2xs)')}>
+          {OWN.map((t) => (
+            <TypeBadge key={t.id} type={t.id as never} />
+          ))}
+        </div>
+      )
+    },
     'a piece’s kind (a thread’s head and rows)': () => (
       <div style={row('var(--text-xs)')}>
         {(Object.keys(PIECE_TONE) as (keyof typeof PIECE_TONE)[]).map((k) => (

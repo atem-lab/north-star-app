@@ -17,6 +17,8 @@ import { criterionCascade } from './lens'
 import { DELETE, OpsRefused, type OpCtx, type Plan, type Write } from './types'
 import { cardColl, cardData, cardIn, checkCardFields, handleOf, once, one, plural, refuse, titleField } from './util'
 import { evidenceData, type EvidenceInput } from './evidence'
+import { ownCardSet } from './cardTypes'
+import { isOwnTypeId } from '../model/ownTypes'
 import { PACKAGE_MEMBERS_MAX } from '../model/limits'
 
 // ---- create_card
@@ -26,6 +28,8 @@ export type CreateCardArgs = {
   plane: string
   title?: string
   fields?: Partial<CardFields>
+  // A workspace's own type's fields (D-502), by label or key.
+  values?: Record<string, unknown>
   // Where: its top-left (`x`, `y`, plane px, as given); centred on `at` and moved right past the cards there (the UI's
   // `+`; `avoid` the cards to move past, else those on the plane); right of a card (`near`); left out, the first clear
   // spot from the plane's top-left.
@@ -61,13 +65,19 @@ function nudged(at: { x: number; y: number }, room: Room): { x: number; y: numbe
 }
 
 export function createCard(ctx: OpCtx, args: CreateCardArgs): Plan {
-  if (!CARD_TYPES.includes(args.type as CardType))
-    refuse(OP, `${String(args.type)} isn't a card type`, `use one of ${CARD_TYPES.join(', ')} (a package: create_package)`)
+  const own = isOwnTypeId(args.type)
+  if (!CARD_TYPES.includes(args.type as CardType) && !own)
+    refuse(OP, `${String(args.type)} isn't a card type`, `use one of ${CARD_TYPES.join(', ')}, a workspace type's id (ct-…), or make one with create_card_type (a package: create_package)`)
+  if (own && !ctx.ws.cardTypes?.some((t) => t.id === args.type))
+    refuse(OP, `${String(args.type)} isn't a card type of this workspace`, 'make it first with create_card_type (earlier in this batch), or use a type the map lists')
   const h = handleOf(args)
   const id = ctx.newId()
   const type = args.type
-  checkCardFields(OP, type, args.fields as Record<string, unknown>)
-  for (const p of args.parts ?? []) if (typeof p !== 'string') checkCardFields(OP, type, p.fields as Record<string, unknown>)
+  // A workspace's own type (D-502): its fields in `values`, checked against the type.
+  const data = (fields: unknown, values?: unknown) =>
+    own ? ownCardSet(OP, type, fields as Record<string, unknown>, values as Record<string, unknown>) : cardData(type, fields as Record<string, unknown>, false)
+  if (!own) checkCardFields(OP, type, args.fields as Record<string, unknown>)
+  if (!own) for (const p of args.parts ?? []) if (typeof p !== 'string') checkCardFields(OP, type, p.fields as Record<string, unknown>)
   const here = cardsOn(ctx.ws.cards, ctx.ws.places, args.plane)
   const w = args.where
   // Where the app picks the spot (no `where`, `near`, the parts): clear of everything on the plane, not only its cards
@@ -93,7 +103,7 @@ export function createCard(ctx: OpCtx, args: CreateCardArgs): Plan {
     {
       coll: cardColl(type),
       id,
-      set: { [titleField(type)]: (args.title ?? '').slice(0, TITLE_MAX), pieceId: args.plane, ...spot, ...cardData(type, args.fields as Record<string, unknown>, false), createdAt: now, updatedAt: now },
+      set: { [titleField(type)]: (args.title ?? '').slice(0, TITLE_MAX), pieceId: args.plane, ...spot, ...data(args.fields, args.values), createdAt: now, updatedAt: now },
     },
   ]
   ;(args.links ?? []).forEach((l, i) => {
@@ -110,7 +120,7 @@ export function createCard(ctx: OpCtx, args: CreateCardArgs): Plan {
     const s = nudged({ x: spot.x + i * (CARD.w + GRID), y: spot.y + CARD.h + 2 * GRID }, room!)
     room!.obstacles.push({ ...s, ...CARD })
     ids[`${h}.part${i + 1}`] = pid
-    writes.push({ coll: cardColl(type), id: pid, set: { [titleField(type)]: part.title.slice(0, TITLE_MAX), pieceId: args.plane, ...s, ...cardData(type, part.fields as Record<string, unknown>, false), createdAt: now, updatedAt: now } })
+    writes.push({ coll: cardColl(type), id: pid, set: { [titleField(type)]: part.title.slice(0, TITLE_MAX), pieceId: args.plane, ...s, ...data(part.fields), createdAt: now, updatedAt: now } })
     const eid = ctx.newId()
     ids[`${h}.part${i + 1}.link`] = eid
     writes.push({ coll: 'edges', id: eid, set: { fromId: pid, fromType: type, toId: id, toType: type, kind: 'part-of' } })
@@ -127,6 +137,8 @@ export function createCard(ctx: OpCtx, args: CreateCardArgs): Plan {
 
 export type UpdateCardArgs = {
   card: string
+  // A workspace's own type's fields (D-502), by label or key; merged with the ones it has.
+  values?: Record<string, unknown>
   // The plane it's shown on, for its spot and fold there (D-281); its home unless said.
   plane?: string
   title?: string
@@ -143,8 +155,11 @@ export function updateCard(ctx: OpCtx, args: UpdateCardArgs): Plan {
   for (const k of ['title', 'name'])
     if (args.fields && k in args.fields) refuse(op, `${k} isn't one of a card's fields here`, 'use title (the argument beside fields) to rename it')
   const now = ctx.now
-  checkCardFields(op, card.type, args.fields as Record<string, unknown>)
-  const own: Record<string, unknown> = { ...cardData(card.type, args.fields as Record<string, unknown>, true) }
+  // A workspace's own type (D-502): its values merged with the ones it has, checked against the type.
+  const mine = isOwnTypeId(card.type)
+  if (!mine) checkCardFields(op, card.type, args.fields as Record<string, unknown>)
+  const { type: _type, ...ownSet } = mine && (args.fields || args.values) ? ownCardSet(op, card.type, args.fields as Record<string, unknown>, { ...(card.values ?? {}), ...(args.values ?? {}) }) : { type: undefined }
+  const own: Record<string, unknown> = mine ? ownSet : { ...cardData(card.type, args.fields as Record<string, unknown>, true) }
   if (args.title !== undefined) own[titleField(card.type)] = String(args.title).slice(0, TITLE_MAX)
   const spot: Record<string, unknown> = {}
   if (args.x !== undefined) spot.x = args.x

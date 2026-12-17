@@ -25,7 +25,7 @@
 // reason, and where it was (a ghost: by x/y in its space, or from where its element was drawn when the preview opened).
 // Derived things get targets too: a matrix's new heads, a table's rows that join (by a rule or by hand) and new columns.
 import { activeStore, type Store, type WorkspaceCtx } from '../data/wsStore'
-import { CARD_COLLECTION, type Card } from '../model/cards'
+import { CARD_COLLECTIONS, type Card } from '../model/cards'
 import { canvasOf } from '../model/canvases'
 import { kindOfPiece, KIND_NAME } from '../model/pieces'
 import { entriesOf } from '../model/matrix'
@@ -78,7 +78,7 @@ export type Target = {
 // `focus`: into the piece's focus (a matrix's or table's cells and heads are drawn readable only there).
 export type Go = { id: string; plane?: string; canvas?: string; focus?: boolean }
 
-const CARD_COLLS = new Set<string>(Object.values(CARD_COLLECTION))
+const CARD_COLLS = new Set<string>(CARD_COLLECTIONS)
 const isCardColl = (k: string) => CARD_COLLS.has(k)
 // Never named in `was` lines or chips.
 const QUIET = new Set(['updatedAt', 'createdAt', 'id', 'by', 'uid', 'givenAt', 'givenBy', 'order'])

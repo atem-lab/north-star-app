@@ -4,7 +4,8 @@ import { CARD_TYPES, PRIORITIES, VALIDATIONS, type AnyType } from './cards'
 import { AVAILABILITIES, CARD_FIELDS, CELL_KINDS, COL_W, CONFIDENCES, CRITERION_SCORES, DOC_COLS, DOC_KINDS, DOC_LIMITS, EVIDENCE_KINDS, FIELDS, OWN_KINDS, TONES, TOTALS_AS, TOTALS_AT, UNFOLDS, STANCES, HEADING_SIZES, TEXT_SCALES, DOC_VIEWS, TIMELINE_ROWS, KANBAN_ROWS, BOX_TONES } from './shapes'
 import { bytesOf as bytes } from './notes'
 import { typeDef, type TypeField } from './cardTypes'
-import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX } from './limits'
+import { isOwnTypeId, OWN_FIELD_KINDS, OWN_TONES } from './ownTypes'
+import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTIONS_MAX } from './limits'
 import { newId } from './scales'
 import { textMax } from './labels'
 import { RULE_FIELDS } from './source'
@@ -89,6 +90,44 @@ export function cleanCard(type: AnyType, d: Raw, now: number) {
     ...(t.abilities.status || t.abilities.plan ? { validation: oneOf(d.validation, VALIDATIONS) } : {}),
     ...Object.fromEntries(t.fields.filter((f) => f.key !== 'validation').map((f) => [f.key, fieldValue(f, d[f.key])])),
     ...Object.fromEntries(t.lists.filter((l) => l.scored).map((l) => [l.key, criteria(d[l.key])])),
+    ...times(d, now),
+  })
+}
+
+// A workspace's own card type (D-502, ownTypes.ts): its id kept (`ct-…`, a name, never a pack's), the rest by its limits.
+export function cleanCardType(d: Raw, now: number) {
+  if (!isOwnTypeId(d.id as string) || !str(d.name, OWN_TYPE_NAME_MAX)?.trim() || !oneOf(d.tone, OWN_TONES)) return null
+  const fields = list(d.fields, OWN_TYPE_FIELDS_MAX)
+    .map(obj)
+    .filter((f): f is Record<string, unknown> => !!f && typeof f.key === 'string' && typeof f.label === 'string')
+    .map((f) => compact({ key: str(f.key, OWN_TYPE_NAME_MAX), label: str(f.label, OWN_TYPE_NAME_MAX), kind: oneOf(f.kind, OWN_FIELD_KINDS) ?? 'text', options: f.kind === 'choice' ? strings(f.options, OWN_TYPE_OPTIONS_MAX, TAG_MAX) : undefined }))
+  return compact({
+    name: str(d.name, OWN_TYPE_NAME_MAX),
+    plural: str(d.plural, OWN_TYPE_NAME_MAX),
+    tone: oneOf(d.tone, OWN_TONES),
+    meaning: str(d.meaning, OWN_TYPE_MEANING_MAX),
+    fields: fields.length ? fields : undefined,
+    createdAt: num(d.createdAt) ?? now,
+  })
+}
+
+// A card of a workspace's own type (card-types.md §5.2): what every card has, its type, its values (strings or numbers).
+export function cleanOwnCard(d: Raw, now: number) {
+  const x = num(d.x)
+  const y = num(d.y)
+  if (x === undefined || y === undefined || !isOwnTypeId(d.type as string)) return null
+  const values = Object.entries(obj(d.values) ?? {})
+    .slice(0, OWN_TYPE_FIELDS_MAX)
+    .flatMap(([k, v]) => (typeof v === 'number' && Number.isFinite(v) ? [[k, v]] : typeof v === 'string' ? [[k, v.slice(0, LONG_TEXT_MAX)]] : []))
+  return compact({
+    type: d.type as string,
+    title: str(d.title, TITLE_MAX) ?? '',
+    x,
+    y,
+    tags: tags(d.tags),
+    folded: yes(d.folded),
+    body: str(d.body, LONG_TEXT_MAX),
+    values: values.length ? Object.fromEntries(values) : undefined,
     ...times(d, now),
   })
 }

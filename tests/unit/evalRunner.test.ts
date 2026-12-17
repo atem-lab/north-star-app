@@ -72,7 +72,7 @@ describe('every task', () => {
 
   it('has §8\'s groups and unique ids', () => {
     const count = (g: string) => TASKS.filter((t) => t.group === g).length
-    expect([count('find'), count('edit'), count('build'), count('context'), count('refuse'), count('injection'), count('memory'), count('skills')]).toEqual([11, 17, 8, 6, 3, 5, 3, 69])
+    expect([count('find'), count('edit'), count('build'), count('context'), count('refuse'), count('injection'), count('memory'), count('skills')]).toEqual([11, 17, 8, 6, 3, 5, 3, 72])
     expect(new Set(TASKS.map((t) => t.id)).size).toBe(TASKS.length)
     expect(TASKS.filter((t) => t.set === 'regression').length).toBeGreaterThan(15)
   })
@@ -165,7 +165,7 @@ describe('the tools', () => {
     const say = async (op: string, args: Record<string, unknown>) => (await change.run(env, { ops: [{ op, args }] })).text
     expect(await say('create_card', { type: 'idea', plane: 'p3', moves: [] })).toContain('create_card.args.moves: not taken here')
     expect(await say('create_card', { type: 'idea', plane: 3 })).toContain('create_card.args.plane: integer where string goes')
-    expect(await say('create_card', { type: 'thing', plane: 'p3' })).toContain('is not one of')
+    expect(await say('create_card', { type: 'thing', plane: 'p3' })).toContain("thing isn't a card type")
     expect(await say('create_card', { type: 'idea' })).toContain('create_card.args.plane: required')
     expect(await say('create_card', { type: 'idea', plane: 'p3', fields: { validation: 'sure' } })).toContain('create_card.args.fields.validation')
     expect(await say('create_card', { type: 'idea', plane: 'p3', links: [{ to: 'c1', colour: 'red' }] })).toContain('links[0].colour')

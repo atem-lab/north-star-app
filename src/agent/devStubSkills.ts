@@ -74,7 +74,7 @@ export function skillStep(env: Env, ask: string, step: number, results: Result[]
   const rest = go ? was!.rest : parsed && 'skill' in parsed ? parsed.rest : ''
   const k = kit(env)
   const done = (what: string) => (proposed(results) ? { answer: what } : { answer: `It was refused: ${refusedWhy(results)}. Nothing changed.` })
-  if (!canWrite && (go || ['test', 'compare', 'prioritize', 'organize', 'sort-stickies', 'learn', 'dedupe', 'import', 'interview', 'swot', 'one-pager', 'pitch', 'lean-canvas', 'research'].includes(name)) && step > 0)
+  if (!canWrite && (go || ['test', 'compare', 'prioritize', 'organize', 'sort-stickies', 'learn', 'dedupe', 'import', 'interview', 'swot', 'one-pager', 'pitch', 'lean-canvas', 'research', 'business-model'].includes(name)) && step > 0)
     return { answer: "You're a viewer here, so I can read and suggest but not change anything; an editor can run this." }
 
   switch (name) {
@@ -316,6 +316,53 @@ export function skillStep(env: Env, ask: string, step: number, results: Result[]
       if (step === 0) return { calls: [{ name: 'search', args: { query: items.slice(0, 3).join(' ') || 'import', limit: 8 } }] }
       if (step === 1) return change(fresh.map((title) => ({ op: 'create_card', args: { type, plane: k.P(plane!), title } })), `import ${plural(fresh.length, type)}`, 'Importing.')
       return done(`In the preview: ${plural(fresh.length, type)} on ${k.P(plane!)} ${q(plane!.name)}.${known.length ? ` Skipped ${known.map((t) => k.cite(k.card(t)!)).join(', ')}: already here.` : ''}`)
+    }
+    case 'business-model': {
+      // D-502 (Catalyst): the site read once (the dev stub's readers answer with made-up pages, devStub.ts), the types
+      // the six lack made, then one canvas of blocks, each card a sample statement linked to a page the readers gave.
+      const url = rest.trim().split(/\s+/)[0] ?? ''
+      if (!url) return { answer: "Which company's website should I read? Give its address, as /business-model www.example.com." }
+      if (step === 0) return { calls: [{ name: 'read_site', args: { url } }], text: `Reading ${url}.` }
+      if (step === 1) {
+        const found = results.find((r) => r.name === 'read_site')?.content ?? ''
+        const page = /\[([^\]]+)\]\((https?:[^)]+)\)/.exec(found)
+        const cite = page ? ` [${page[1]}](${page[2]})` : ''
+        const company = /^(?:https?:\/\/)?(?:www\.)?([^./]+)/i.exec(url)?.[1] ?? 'The company'
+        const name = company.charAt(0).toUpperCase() + company.slice(1)
+        const made = (k.ws.cardTypes ?? []).map((t) => t.id)
+        const types: [string, string, string][] = [
+          ['Partner', 'gold', 'A company or group that helps deliver the offering.'],
+          ['Resource', 'gold', 'What the business needs to run: people, brands, technology, data.'],
+          ['Activity', 'gold', 'Something the business does to deliver its offering.'],
+          ['Solution', 'lime', 'A product, service or brand the business offers.'],
+          ['Benefit', 'lime', 'What a solution gives the people who use or buy it.'],
+          ['Channel', 'sand', 'How the offering reaches or is delivered to people.'],
+          ['Relationship', 'sand', 'How the business keeps its customers and users.'],
+          ['Revenue', 'slate', 'Where money comes from, as the source states it.'],
+          ['Cost or risk', 'fuchsia', 'A cost or a risk the business states.'],
+        ]
+        const id = (n: string) => `ct-${n.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+        const block = (title: string, type: string, n = 1) => ({ name: title, type, cards: Array.from({ length: n }, (_, i) => ({ title: `${title.split(' ')[0]} ${i + 1}`, notes: `A sample statement from the dev stub.${cite}` })) })
+        return change(
+          [
+            ...types.filter(([n]) => !made.includes(id(n))).map(([n, tone, meaning]) => ({ op: 'create_card_type', args: { name: n, tone, meaning } })),
+            {
+              op: 'create_block_canvas',
+              args: {
+                name: `${name} business model`,
+                canvas: k.planes[0] ? k.canvasShort(k.planes[0]) : env.ids.short('canvas', 'main'),
+                bands: [
+                  { columns: [[block('Partners', id('Partner'), 2)], [block('Resources', id('Resource')), block('Activities', id('Activity'))], [block('Solutions', id('Solution'), 2), block('Benefits', id('Benefit'))], [block('Channels', id('Channel')), block('Relationships', id('Relationship'))], [{ ...block('Customers', 'customer', 2), cards: [{ title: 'Readers', tags: ['end-user'], notes: `Sample.${cite}` }, { title: 'Advertisers', tags: ['buyer'], notes: `Sample.${cite}` }] }]] },
+                  { columns: [[block('Revenues & advantages', id('Revenue'), 2)], [block('Costs & risks', id('Cost or risk'))]] },
+                ],
+              },
+            },
+          ],
+          `${name} business model`,
+          'Laying out the canvas.',
+        )
+      }
+      return done('The business model waits in the preview on a new plane: nine card types made for the parts the six do not cover, each block holding what the site says.')
     }
     case 'research': {
       // D-360 step 2: questions first; on go one research call (the dev stub's researchers answer with made-up pages,

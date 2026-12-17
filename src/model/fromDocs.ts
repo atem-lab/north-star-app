@@ -5,6 +5,8 @@
 // Every doc here is `{ ...data, id }`, as hooks.ts' useQuery gives it. What a step leaves out is not the app's (a card,
 // label or thread without its space, a canvas without a name, a place or spot whose two ends aren't both there).
 import { ALL_TYPES, CARD_COLLECTION, toCards, type AnyType, type Card, type CardDoc } from './cards'
+import { setOwnTypes } from './cardTypes'
+import { isOwnTypeId, ownTypeDef, type CardTypeDoc } from './ownTypes'
 import { canvasList, canvasOf, type Canvas, type Spot } from './canvases'
 import type { WithId } from '../data/hooks'
 import type { Piece, Thread } from '../data/model'
@@ -38,6 +40,9 @@ export const WS_COLLECTIONS = [
   'places',
   // Folders of documents (D-415).
   'folders',
+  // A workspace's own card types and their cards (ownTypes.ts, D-502).
+  'cardTypes',
+  'cards',
 ] as const
 export type WsCollection = (typeof WS_COLLECTIONS)[number]
 export type Docs = Record<WsCollection, RawDoc[]>
@@ -80,8 +85,26 @@ export function piecesFrom(docs: RawDoc[], spots: Spot[]): WithId<Piece>[] {
 }
 
 // Every card collection's docs as cards, in the types' order (customers … features, packages; D-499).
-export function cardsFrom(byType: Record<AnyType, RawDoc[]>): Card[] {
-  return ALL_TYPES.flatMap((t) => toCards(t, (byType[t] ?? []) as CardDoc[]))
+export function cardsFrom(byType: Record<AnyType, RawDoc[]>, own: RawDoc[] = []): Card[] {
+  return [...ALL_TYPES.flatMap((t) => toCards(t, (byType[t] ?? []) as CardDoc[])), ...ownCardsFrom(own)]
+}
+
+// The workspace's own types (D-502): made into definitions and handed to the registry, so every part asks them as it
+// asks the pack's. Returned in the order they were made.
+export function ownTypesFrom(docs: RawDoc[]) {
+  const defs = (docs as unknown as CardTypeDoc[])
+    .filter((d) => isOwnTypeId(d.id) && typeof d.name === 'string')
+    .sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0))
+    .map(ownTypeDef)
+  setOwnTypes(defs)
+  return defs
+}
+
+// Cards of the workspace's own types (the `cards` collection): one whose type isn't known yet is left out.
+const ownCardsFrom = (docs: RawDoc[]): Card[] => {
+  const byType = new Map<string, CardDoc[]>()
+  for (const d of docs as unknown as CardDoc[]) if (isOwnTypeId(d.type)) byType.set(d.type!, [...(byType.get(d.type!) ?? []), d])
+  return [...byType].flatMap(([t, ds]) => toCards(t as AnyType, ds))
 }
 
 // Text always has a space (`pieceId`); a doc without one isn't the app's.
@@ -124,7 +147,8 @@ export function fromDocs(docs: Docs, documents: WorkspaceData['documents'] = [])
   const canvases = canvasesFrom(docs.canvases)
   const spots = spotsFrom(docs.pieceSpots, docs.pieces, canvases)
   const pieces = piecesFrom(docs.pieces, spots)
-  const cards = cardsFrom(Object.fromEntries(ALL_TYPES.map((t) => [t, docs[CARD_COLLECTION[t] as WsCollection]])) as Record<AnyType, RawDoc[]>)
+  ownTypesFrom(docs.cardTypes ?? [])
+  const cards = cardsFrom(Object.fromEntries(ALL_TYPES.map((t) => [t, docs[CARD_COLLECTION[t] as WsCollection]])) as Record<AnyType, RawDoc[]>, docs.cards ?? [])
   // Places are checked against the pieces as stored (the hook's `pieces.data`), not the ones with canvases.
   const places = placesFrom(docs.places, docs.pieces as unknown as WithId<Piece>[], cards)
   return {
@@ -132,6 +156,7 @@ export function fromDocs(docs: Docs, documents: WorkspaceData['documents'] = [])
     spots,
     pieces,
     cards: placedFrom(cards, places),
+    cardTypes: (docs.cardTypes ?? []) as unknown as CardTypeDoc[],
     labels: labelsFrom(docs.labels),
     threads: threadsFrom(docs.threads),
     cells: docs.cells as unknown as WorkspaceData['cells'],

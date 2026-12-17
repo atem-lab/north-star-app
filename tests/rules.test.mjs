@@ -1241,6 +1241,8 @@ await allow('owner deletes children, invite code, then workspace', async () => {
     ['evidence', 'v1', { nodeId: 'c1', nodeType: 'customer', kind: 'quote', text: 'Too dear', stance: 'supports', createdAt: 1, updatedAt: 1 }],
     ['pieces', 'p1', { kind: 'plane', name: 'Lunch', x: 0, y: 0, w: 960, h: 600, createdAt: 1, updatedAt: 1 }],
     ['cells', 'm1_a_b', { matrixId: 'm1', row: 'a', col: 'b', value: 3, updatedAt: 1 }],
+    ['cardTypes', 'ct-partner', { name: 'Partner', tone: 'gold', meaning: 'Helps deliver it.', fields: [{ key: 'amount', label: 'Amount', kind: 'text' }], createdAt: 1, createdBy: 'x' }],
+    ['cards', 'o1', { type: 'ct-partner', title: 'PrintCo', body: 'n', pieceId: 'p1', x: 0, y: 0, tags: [], values: { amount: '€1bn' }, createdAt: 1, updatedAt: 1 }],
   ]
   for (const [coll, id, data] of kinds) {
     await deny(`Q-029: ${coll} created with an unknown field`, () => setDoc(at(coll, id), { ...data, junk: 1 }))
@@ -1251,6 +1253,13 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   await deny('Q-029: a customer with a feature\'s priority', () => updateDoc(at('customers', 'c1'), { priority: 'P1' }))
   await deny('Q-029: a competitor with a title', () => updateDoc(at('competitors', 'r1'), { title: 'Wolt' }))
   await deny('Q-029: a link with bend points (D-292)', () => updateDoc(at('edges', 'e1'), { bends: [] }))
+  // D-502: a workspace's own card types and their cards.
+  await deny('D-502: a card type whose id is not ct-…', () => setDoc(at('cardTypes', 'customer'), { name: 'Customer', tone: 'gold', createdAt: 1 }))
+  await deny('D-502: a card type in a colour not its own six', () => setDoc(at('cardTypes', 'ct-x'), { name: 'X', tone: 'red', createdAt: 1 }))
+  await deny('D-502: a card type with no name', () => setDoc(at('cardTypes', 'ct-y'), { name: '', tone: 'lime', createdAt: 1 }))
+  await deny('D-502: a card of a pack type in cards', () => setDoc(at('cards', 'o2'), { type: 'customer', title: 'x', pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
+  await deny('D-502: a card whose values are not a map', () => updateDoc(at('cards', 'o1'), { values: 'x' }))
+  await allow('D-502: a link to a card of an own type', () => setDoc(at('edges', 'e2'), { fromId: 'o1', fromType: 'ct-partner', toId: 'c1', toType: 'customer', kind: 'relates' }))
 }
 // ---- The agent on the server (D-434): its runs, chats on the server and kept keys are the functions' to write; each
 // person reads only their own. RTDB: a run's live node is the server's, its controls its person's.

@@ -24,7 +24,7 @@ import { diff, type Change } from '../ops/diff'
 import { toDocs, type DocStore } from '../ops/docs'
 import { OpsRefused, type OpActor, type OpError, type Plan, type Write } from '../ops/types'
 import { autoId } from '../ops/newId'
-import { CARD_COLLECTION, type Card } from '../model/cards'
+import { CARD_COLLECTION, isCardCollection, type Card } from '../model/cards'
 import { canvasOf } from '../model/canvases'
 import { kindOf } from '../model/labels'
 import { kindOfPiece, KIND_NAME } from '../model/pieces'
@@ -226,7 +226,7 @@ const cardName = (n: Named, id: string | undefined) => {
 // Where a changed doc is, in the workspace that has it.
 function whereOf(n: Named, kind: Change['kind'], item: Record<string, unknown>): string {
   const s = (k: string) => (typeof item[k] === 'string' ? (item[k] as string) : undefined)
-  if (Object.values(CARD_COLLECTION).includes(kind as never)) return pieceWhere(n, s('pieceId'))
+  if (isCardCollection(kind)) return pieceWhere(n, s('pieceId'))
   switch (kind) {
     case 'labels':
       return s('pieceId') === 'canvas' ? canvasWhere(n, s('canvasId') ?? 'main') : pieceWhere(n, s('pieceId'))
@@ -251,6 +251,8 @@ function whereOf(n: Named, kind: Change['kind'], item: Record<string, unknown>):
       return canvasWhere(n, s('canvasId') ?? 'main')
     case 'canvases':
       return 'canvases'
+    case 'cardTypes':
+      return 'card types'
     case 'workspace':
       return 'the workspace'
     default:
@@ -271,11 +273,14 @@ function wordsOf(n: Named, ids: Ids | undefined, id: string, ch: Change, item: R
   const said = [...new Set(fs.map((f) => (f === 'x' || f === 'y' ? 'moved' : f === 'w' || f === 'h' ? 'resized' : (FIELD[f] ?? f))).filter(Boolean))]
   const fields = ch.change === 'changed' && said.length ? `: ${said.slice(0, 5).join(', ')}` : ''
   const v = verb[ch.change]
-  if (Object.values(CARD_COLLECTION).includes(ch.kind as never)) {
+  if (isCardCollection(ch.kind)) {
     const c = cardOf(n, id)
     return `${v} ${c?.type ?? 'card'} ${sid('card')}${q(c?.title ?? String(item.title ?? item.name ?? ''), 50)}${fields}`
   }
   switch (ch.kind) {
+    case 'cardTypes':
+      // The op's label names it (`add card type Partner`): its words are what it means.
+      return ch.change === 'added' && typeof item.meaning === 'string' && item.meaning ? q(item.meaning, 80) : `${v} card type ${q(String(item.name ?? ''), 50)}`
     case 'edges': {
       const e = item as { fromId?: string; toId?: string; kind?: string }
       return `${ch.change === 'added' ? 'new link' : ch.change === 'removed' ? 'link removed' : 'link changed'} ${e.kind ?? ''}: ${cardName(n, e.fromId)} → ${cardName(n, e.toId)}${fields}`
@@ -480,9 +485,10 @@ const namedOf = (ws: WorkspaceCtx) => {
 // The workspace's list of a collection, as the snapshot holds it (D-399: preview.ts had the same map); every card
 // collection is the one list of cards.
 export function listIn(ws: WorkspaceCtx, kind: string): { id: string }[] {
-  if (Object.values(CARD_COLLECTION).includes(kind as never)) return ws.cards
+  if (isCardCollection(kind)) return ws.cards
   const lists: Record<string, { id: string }[] | undefined> = {
     labels: ws.labels,
+    cardTypes: ws.cardTypes,
     tasks: ws.tasks,
     pieces: ws.pieces,
     cells: ws.cells as unknown as { id: string }[],
