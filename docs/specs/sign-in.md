@@ -23,7 +23,7 @@ The title, then the ways in, one under the other, at the size of today's button 
 - `sign in with email`: pressed, it turns into the address field in its place (`Field`, the keyboard in it) with
   `email me a link` beside it and `back` to the three buttons. Enter sends.
 
-Sent: the field's place says **"Check your inbox. We sent a link to sam@example.com: open it in this browser."** with
+Sent: the field's place says **"Check your inbox. We sent a link to sam@example.com: open it in this browser. Not there in a minute? Look in your spam or junk folder."** with
 `send again` (after 30 s) and `use another address`. The address is kept in this browser (`state/local.ts`, a new
 key) until the link is used or a day has passed, so the link opened here needs nothing typed.
 
