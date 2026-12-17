@@ -5,7 +5,7 @@
 // says, roles kept apart, empty where it says nothing. Nothing in the app fetches a page: the provider searches.
 // Pure: no React, no Firebase.
 import { joinSources, toolDef, type AgentTool, type WebUse } from './contract'
-import { FINDING_MAX, PAGES_SHOWN, gateOf, researchAll, usageOf, type Found } from './research'
+import { FINDING_MAX, PAGES_SHOWN, researchAll, usageOf, type Found } from './research'
 import { siteOf } from './web'
 import { cut as cutTo, kept as cut } from '../model/words'
 import { URL_MAX } from '../model/limits'
@@ -97,7 +97,8 @@ export const readSiteTool: AgentTool = {
     const focus = cut(a.focus, FOCUS_MAX)
     const context = `the website ${where.url} (search only ${where.site})${focus ? `; the person cares most about: ${focus}` : ''}`
     const found = await researchAll(env.model, SITE_QUESTIONS, context, {
-      gate: gateOf(env),
+      // Once a turn, its four readers at once (one round, not two: /research's three at a time is for its many questions).
+      at: SITE_QUESTIONS.length,
       prompt: SITE_READER_PROMPT,
       domains: [where.site],
       ...(env.signal ? { signal: env.signal } : {}),
