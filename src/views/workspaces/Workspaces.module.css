@@ -82,11 +82,19 @@
 
 .findRow {
   display: flex;
+  justify-content: flex-end;
   align-items: center;
   gap: var(--space-2);
 }
 
-.findRow > :first-child {
+.findWays {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.findRow > :first-child:not(.findWays) {
   flex: 1;
   min-width: 0;
 }
@@ -445,12 +453,6 @@
   --button-go-ink: var(--fg-strong);
 }
 
-.ways {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-}
 
 /* ── the right: two square cards on the backdrop at the window's right edge, each titled on paper, what waits for
    you over what moved; rows a line apart, colour only in the workspaces' squares and bars. ── */
@@ -683,15 +685,6 @@
   min-height: var(--size-md);
 }
 
-/* Its name never runs under the picture; not typed yet, a step smaller and faint. */
-.tile[data-big] .firstName {
-  max-width: 50%;
-}
-
-.tile[data-big] .firstName[data-ghost] {
-  font-size: var(--text-hero);
-  opacity: var(--o-soft);
-}
 
 .firstWay {
   min-height: var(--size-xs);
@@ -779,14 +772,135 @@
   .starts {
     grid-template-columns: 1fr;
   }
-
-  .tile[data-big] .firstName {
-    max-width: none;
-  }
 }
 
 /* The naming window (a Window with its paper head and foot, D-482): a small one, as wide as a name needs. */
 .nameWindow {
   width: var(--size-xl);
   max-width: calc(100vw - var(--space-8));
+}
+
+/* ── D-506: a new one as a tile, its name typed where it reads; joining in a window ── */
+
+.draftTop {
+  position: relative;
+  z-index: var(--z-1);
+  max-width: 50%;
+}
+
+.draftName {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-bottom: var(--line-w-bold) solid currentcolor;
+  outline: none;
+  background: none;
+  color: var(--bg);
+  font-family: var(--font-control);
+  font-size: var(--text-hero);
+  font-stretch: 125%;
+  font-weight: var(--weight-control-go);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-display);
+}
+
+.draftName::placeholder {
+  color: var(--bg);
+  opacity: var(--o-soft);
+}
+
+.draftFoot {
+  position: relative;
+  z-index: var(--z-1);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: auto;
+}
+
+.tile[data-big] .draftFoot > :first-child {
+  --button-go: var(--bg);
+  --button-go-ink: var(--fg-strong);
+}
+
+/* Joining: the code in eight boxes, what happens next under it. */
+.joinWindow {
+  width: var(--size-lg);
+}
+
+.joinLine {
+  margin: 0 0 var(--space-4);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+
+.codeBoxes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: var(--space-1);
+  width: 100%;
+}
+
+.codeBox {
+  display: grid;
+  place-items: center;
+  height: var(--control-xl);
+  background: var(--state-hover);
+  color: var(--fg-strong);
+  font-family: var(--font-control);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-control-go);
+}
+
+.codeBox[data-dash] {
+  margin-left: var(--space-2);
+}
+
+.codeBox[data-next] {
+  background: var(--state-pick);
+  box-shadow: inset 0 0 0 var(--line-w-bold) var(--accent-cyan);
+}
+
+.codeInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+}
+
+.draftFoot > :last-child:not(:first-child) {
+  color: var(--bg);
+}
+
+.codeBox[data-filled] {
+  background: var(--state-press);
+}
+
+.joinFault {
+  margin: var(--space-3) 0 0;
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+/* What happens next: three steps, the one you're at lit. */
+.joinSteps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.joinSteps > li {
+  padding-top: var(--space-2);
+  border-top: var(--line-w-bold) solid var(--line);
+  color: var(--fg-dim);
+  font-size: var(--text-xs);
+}
+
+.joinSteps > li[data-on] {
+  border-top-color: var(--accent-cyan);
+  color: var(--fg-strong);
 }

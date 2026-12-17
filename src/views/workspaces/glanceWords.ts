@@ -93,4 +93,6 @@ export function workspaceHues(made: readonly { id: string; createdAt?: number }[
   const order = [...made].sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0)).map((w) => w.id)
   return new Map([...order, ...invited].map((id, i) => [id, `var(--ws-hue-${(i % HUES) + 1})`]))
 }
+// The colour the next workspace made takes (D-506's new tile), as workspaceHues would give it.
+export const nextHue = (made: number) => `var(--ws-hue-${(made % HUES) + 1})`
 export const hueStyle = (hue: string | undefined) => ({ '--hue': hue ?? 'var(--ws-hue-2)' }) as CSSProperties

@@ -36,7 +36,7 @@ field and button (D-480).
     the faces of who moved it; who's in it now (a beating lamp, first names); marks: `N new for you` (tasks given since
     you looked + people asking), `N new in Talk` or `mentioned you in Talk` (D-492), `N tasks of yours late` (magenta), `you can read it` (a viewer); its canvas's picture
     (WorkspacePicture, as it was) tilted in the corner, half off the tile. Nothing moved: the tile is fainter.
-  - After them `join with a code` (the field) and `import a .zip`; no `New workspace` tile, the field makes one (D-483).
+  - The last tile is `Bring one in` (a .zip), quiet beside theirs. Beside the field (which only finds) `+ new` and `join` (D-506): `+ new` puts a tile at the head of the grid in the next workspace's colour, its name typed on it (Enter or `create` makes it, Escape drops it); `join` opens a window with the code in eight boxes and the three steps that follow. A first visit's big tile is the new tile, always there; its join tile has a `join` button.
 - **Right, two square cards on the backdrop at the window's right edge (ForYou.tsx), no counts in their heads, rows a
   line apart; each card's title on a paper head as a window's (D-482), nothing over the title, the body the page's
   black with a line round it; colour only in the workspaces' squares and bars and the `Late` head (D-485):**

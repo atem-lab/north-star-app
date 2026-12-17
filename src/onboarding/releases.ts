@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-17-ws-new-join',
+    date: '2026-12-17',
+    title: 'Start or join, plainly',
+    items: [
+      // D-506: `+ new` a tile named where it reads, `join` a window for the code, a .zip the last tile.
+      { title: 'New, join, bring one in', tab: 'start', line: '`+ new` puts a tile first: name it there. `join` asks for a teammate’s code in a window. `Bring one in` is the last tile.', lessons: ['workspaces'] },
+    ],
+  },
+  {
     id: '2026-12-17-card-types',
     date: '2026-12-17',
     title: 'Card types of your own',

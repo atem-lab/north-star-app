@@ -4,7 +4,7 @@
 // in each one's own colour on the left (the one you left first and big), and on the right what waits for you, each
 // with what you can do about it, then what happened while you were away. A first visit: the same page, the start where
 // the tiles go. A .zip dropped anywhere imports.
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type Ref } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { workspacePath } from '../../app/paths'
 import type { AuthUser } from '../../data/auth'
@@ -45,7 +45,7 @@ import { WORKSPACE_NAME_MAX } from '../../model/limits'
 import { WorkspaceTile } from './pieces'
 import { AwayPanel, WaitingPanel } from './ForYou'
 import { WorkspaceFind, type Note, type Row } from './WorkspaceFind'
-import { first, workspaceHues } from './glanceWords'
+import { first, hueStyle, nextHue, workspaceHues } from './glanceWords'
 import { nextGreeting } from './greetings'
 import { PieceCard } from '../../ui/patterns/PieceCard'
 import { WorkspacePicture } from './WorkspacePicture'
@@ -101,6 +101,11 @@ export function Workspaces({ user }: { user: AuthUser }) {
   const [menu, setMenu] = useState<{ at: [number, number]; w: WithId<Workspace> } | null>(null)
   const [busy, setBusy] = useState(false)
   const [dragging, setDragging] = useState(false)
+  // A new workspace is a tile at the head of the grid, its name typed on it (`draft`, null while there's none); joining
+  // is a window with the code in eight boxes (D-506).
+  const [draft, setDraft] = useState<string | null>(null)
+  const [joinOpen, setJoinOpen] = useState(false)
+  const draftField = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
   const prompt = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
   const file = useRef<HTMLInputElement>(null)
   // Each workspace its own colour, in the order they were made; invites after.
@@ -139,19 +144,24 @@ export function Workspaces({ user }: { user: AuthUser }) {
       setBusy(false)
     }
   }
-  const join = async (code: string) => {
+  // What went wrong comes back (the join window says it in place, `quiet`), else it's said under the field.
+  const join = async (code: string, quiet = false): Promise<string | null> => {
     setBusy(true)
     setNote(null)
     try {
       const result = await requestToJoin(code, user)
-      if (result.status === 'member') return go(result.workspaceId)
+      if (result.status === 'member') return (go(result.workspaceId), null)
       setTyped('')
       setNote({ text: 'Request sent. An owner lets you in from their settings; it waits on the right until then.', tone: 'ok', asked: result.workspaceId })
       learn('join-requested')
+      setBusy(false)
+      return null
     } catch (e) {
-      setNote({ text: e instanceof JoinError ? e.message : 'Could not send the request. Check the code and try again.', tone: 'warn' })
+      const text = e instanceof JoinError ? e.message : 'Could not send the request. Check the code and try again.'
+      if (!quiet) setNote({ text, tone: 'warn' })
+      setBusy(false)
+      return text
     }
-    setBusy(false)
   }
   const importFile = async (f: File | undefined) => {
     if (!f) return
@@ -240,13 +250,17 @@ export function Workspaces({ user }: { user: AuthUser }) {
   }
   const openMenu = (w: WithId<Workspace>) => (at: [number, number]) => setMenu({ at, w })
 
-  const placeholder = none ? 'Name your first workspace, or paste a code' : 'Find, or name a new workspace'
-  // A new workspace is named in the field and made from there (no window): what starts one brings you to it.
-  const toField = () => prompt.current?.focus()
+  const placeholder = 'Find a workspace'
+  // `+ new`: the new tile at the head of the grid, its name taking the keys (again, if it's there already). On a first
+  // visit that tile is always there, and it is the page's prompt.
+  const startNew = () => {
+    setDraft((d) => d ?? '')
+    setTimeout(() => (none ? prompt : draftField).current?.focus())
+  }
   // The one field: find, start, paste a code. At the right of `Your workspaces`, a first visit too.
   const find = (
     <WorkspaceFind
-      fieldRef={prompt}
+      fieldRef={none ? undefined : prompt}
       typed={typed}
       onType={setTyped}
       placeholder={placeholder}
@@ -260,7 +274,8 @@ export function Workspaces({ user }: { user: AuthUser }) {
       onPick={setPick}
       onRun={(r) => run(r)}
       onSubmit={submit}
-      onNew={toField}
+      onNew={startNew}
+      onJoin={() => setJoinOpen(true)}
       onOpenNoted={go}
       onKeyDown={(e) => {
         if (!rows.length) return
@@ -298,20 +313,26 @@ export function Workspaces({ user }: { user: AuthUser }) {
                 {find}
               </div>
               {none ? (
-                <FirstVisit name={rows[pick]?.kind === 'new' ? rows[pick].name : ''} busy={busy} onField={toField} onMake={(name) => !busy && void make(name)} onFile={() => file.current?.click()} />
+                <FirstVisit name={draft ?? ''} fieldRef={prompt} busy={busy} onType={setDraft} onMake={(name) => !busy && void make(name)} onJoin={() => setJoinOpen(true)} onFile={() => file.current?.click()} />
               ) : (
                 <>
                   <div className={styles.tiles}>
+                    {/* A new one, named where it will read (D-506). */}
+                    {draft !== null && (
+                      <Appear key="draft" className={styles.wide}>
+                        <DraftTile name={draft} hue={hueStyle(nextHue(sorted.length))} fieldRef={draftField} busy={busy} onType={setDraft} onMake={(name) => !busy && void make(name)} onCancel={() => setDraft(null)} />
+                      </Appear>
+                    )}
                     {sorted.map((w, i) => (
-                      <Appear key={w.id} className={i === 0 ? styles.wide : undefined}>
-                        <WorkspaceTile w={w} uid={user.id} glance={glances.data[w.id]} unfetched={unfetched.has(w.id)} hue={hues.get(w.id)} big={i === 0} onOpen={() => go(w.id)} onMenu={openMenu(w)} />
+                      <Appear key={w.id} className={i === 0 && draft === null ? styles.wide : undefined}>
+                        <WorkspaceTile w={w} uid={user.id} glance={glances.data[w.id]} unfetched={unfetched.has(w.id)} hue={hues.get(w.id)} big={i === 0 && draft === null} onOpen={() => go(w.id)} onMenu={openMenu(w)} />
                       </Appear>
                     ))}
+                    {/* Bringing one in, always last: a tile like theirs (D-506). */}
+                    <Appear>
+                      <ImportTile quiet onFile={() => file.current?.click()} />
+                    </Appear>
                   </div>
-                  <p className={styles.ways}>
-                    <Button onClick={() => prompt.current?.focus()}>join with a code</Button>
-                    <Button onClick={() => file.current?.click()}>import a .zip</Button>
-                  </p>
                 </>
               )}
             </section>
@@ -330,6 +351,18 @@ export function Workspaces({ user }: { user: AuthUser }) {
         <div className={styles.drop} aria-hidden>
           <span>drop to import as a new workspace</span>
         </div>
+      )}
+
+      {joinOpen && (
+        <JoinWindow
+          busy={busy}
+          onCancel={() => setJoinOpen(false)}
+          onAsk={async (code) => {
+            const fault = await join(code, true)
+            if (!fault) setJoinOpen(false)
+            return fault
+          }}
+        />
       )}
 
       {/* Over everything, the right column too: the one positioner (ContextMenu's Popover, D-482). */}
@@ -397,58 +430,170 @@ function Listed({ loading, empty }: { loading: boolean; empty: boolean }) {
   return null
 }
 
-// ── A first visit ("Ayna", D-481): the big tile is the workspace you're about to make, in the colour a first one takes;
-// what's typed in the field is written on it as its name, and its button makes it. Under it, joining a teammate's and
-// bringing one in as two tiles (the onboarding's `workspaces-empty` choices draw over them, D-315). ──────────────────
+// ── A first visit ("Ayna", D-481): the big tile is the workspace you're about to make, in the colour a first one takes,
+// its name typed on it (it is the page's prompt then: typing anywhere writes there), and its button makes it. Under
+// it, joining a teammate's and bringing one in as two tiles (the onboarding's `workspaces-empty` choices draw over
+// them, D-315). ──────────────────────────────────────────────────────────────────────────────────────────────────────
 const FIRST_HUE = { '--hue': 'var(--ws-hue-1)' } as CSSProperties
 const JOIN_HUE = { '--hue': 'var(--ws-hue-2)' } as CSSProperties
 const IMPORT_HUE = { '--hue': 'var(--ws-hue-5)' } as CSSProperties
 
-// `name`: what the field would make, '' while nothing is typed or what's picked there isn't a new one (a code).
-function FirstVisit({ name, busy, onField, onMake, onFile }: { name: string; busy: boolean; onField: () => void; onMake: (name: string) => void; onFile: () => void }) {
+function FirstVisit({ name, fieldRef, busy, onType, onMake, onJoin, onFile }: { name: string; fieldRef: Ref<HTMLInputElement | HTMLTextAreaElement | null>; busy: boolean; onType: (v: string) => void; onMake: (name: string) => void; onJoin: () => void; onFile: () => void }) {
   return (
     <>
       <Appear>
-        <PieceCard tier="l" bare onOpen={onField} className={`${styles.tile} ${styles.firstTile}`} style={FIRST_HUE} data-big>
-          <div className={styles.tileTop}>
-            <h3 className={`${styles.tileName} ${styles.firstName}`} data-ghost={!name || undefined}>
-              {name || 'Your first workspace'}
-            </h3>
-          </div>
-          <p className={styles.tileLine}>{name ? 'It opens on its own canvas, and the welcome shows you round.' : 'Type its name in the field above: it’s written here as you type.'}</p>
-          <div className={styles.tilePic} aria-hidden>
-            <WorkspacePicture summary={null} sample />
-          </div>
-          <Button size="lg" tone="primary" className={styles.tileOpen} working={busy} onClick={() => (name ? onMake(name) : onField())}>
-            {name ? `create ${name}` : 'start one'}
-          </Button>
-        </PieceCard>
+        <DraftTile first name={name} hue={FIRST_HUE} fieldRef={fieldRef} busy={busy} onType={onType} onMake={onMake} />
       </Appear>
       <div className={styles.starts} data-learn="workspaces-empty">
         <Appear>
-          <PieceCard tier="m" bare onOpen={onField} className={`${styles.tile} ${styles.firstWay}`} style={JOIN_HUE}>
+          <PieceCard tier="m" bare onOpen={onJoin} className={`${styles.tile} ${styles.firstWay}`} style={JOIN_HUE}>
             <div className={styles.tileTop}>
               <h3 className={styles.tileName}>Join a teammate’s</h3>
             </div>
-            <p className={styles.tileLine}>Paste the code they gave you in the field above. An owner lets you in.</p>
+            <p className={styles.tileLine}>Paste the code they gave you. An owner lets you in.</p>
             <span className={styles.firstCode} aria-hidden>
               ABCD-EFGH
             </span>
-          </PieceCard>
-        </Appear>
-        <Appear>
-          <PieceCard tier="m" bare className={`${styles.tile} ${styles.firstWay}`} style={IMPORT_HUE}>
-            <div className={styles.tileTop}>
-              <h3 className={styles.tileName}>Bring one in</h3>
-            </div>
-            <p className={styles.tileLine}>A .zip exported from North Star. Drop it anywhere on this page.</p>
-            <Button className={styles.tileOpen} onClick={onFile}>
-              choose file
+            <Button className={styles.tileOpen} onClick={onJoin}>
+              join
             </Button>
           </PieceCard>
         </Appear>
+        <Appear>
+          <ImportTile onFile={onFile} />
+        </Appear>
       </div>
     </>
+  )
+}
+
+// A new workspace as a tile (D-506): at the head of the grid from `+ new`, or a first visit's big one; its name typed
+// on it where it will read, Enter or its button makes it, Escape drops it (a first visit's only empties it).
+function DraftTile({ first, name, hue, fieldRef, busy, onType, onMake, onCancel }: {
+  first?: boolean
+  name: string
+  hue: CSSProperties
+  fieldRef: Ref<HTMLInputElement | HTMLTextAreaElement | null>
+  busy: boolean
+  onType: (v: string) => void
+  onMake: (name: string) => void
+  onCancel?: () => void
+}) {
+  const v = name.trim()
+  return (
+    <PieceCard tier="l" bare className={`${styles.tile} ${styles.firstTile}`} style={hue} data-big>
+      <div className={styles.draftTop}>
+        <Field
+          ref={fieldRef}
+          look="plain"
+          className={styles.draftName}
+          value={name}
+          onChange={onType}
+          label="The new workspace’s name"
+          placeholder="Name it"
+          maxLength={NAME_MAX}
+          autoFocus={!first}
+          onEnter={() => v && onMake(v)}
+          onEscape={onCancel ?? (() => onType(''))}
+          data-ws-prompt={first || undefined}
+        />
+      </div>
+      <p className={styles.tileLine}>
+        {first ? (v ? 'It opens on its own canvas, and the welcome shows you round.' : 'Your first workspace: type its name here.') : v ? 'It opens on its own canvas.' : 'Type its name here. Enter makes it, Escape drops it.'}
+      </p>
+      <div className={styles.tilePic} aria-hidden>
+        <WorkspacePicture summary={null} sample />
+      </div>
+      <span className={styles.draftFoot}>
+        <Button size="lg" tone="primary" working={busy} disabled={!v} onClick={() => v && onMake(v)}>
+          {v ? `create ${cut(v, 24)}` : 'create'}
+        </Button>
+        {onCancel && <Button onClick={onCancel}>cancel</Button>}
+      </span>
+    </PieceCard>
+  )
+}
+
+// ── Joining (D-506): a window, the code in eight boxes as it's typed or pasted (ABCD-EFGH), what happens next under
+// it; a code that doesn't work is said in place and the window stays. ──────────────────────────────────────────────
+const JOIN_STEPS = ['Paste their code', 'An owner lets you in', 'It shows up here']
+
+function JoinWindow({ busy, onCancel, onAsk }: { busy: boolean; onCancel: () => void; onAsk: (code: string) => Promise<string | null> }) {
+  const [code, setCode] = useState('')
+  const [on, setOn] = useState(false)
+  const [fault, setFault] = useState<string | null>(null)
+  const input = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
+  useEffect(() => {
+    const t = setTimeout(() => input.current?.focus())
+    return () => clearTimeout(t)
+  }, [])
+  const whole = code.length === 8
+  const ask = async () => {
+    if (!whole || busy) return
+    setFault(await onAsk(`${code.slice(0, 4)}-${code.slice(4)}`))
+  }
+  return (
+    <Window
+      context="Join"
+      title="A teammate’s workspace"
+      onClose={onCancel}
+      className={styles.joinWindow}
+      foot={
+        <>
+          <Button onClick={onCancel}>cancel</Button>
+          <Button tone="primary" working={busy} disabled={!whole} onClick={() => void ask()}>
+            ask to join
+          </Button>
+        </>
+      }
+    >
+      <p className={styles.joinLine}>Paste the invite code they gave you. An owner finds it in the workspace’s settings, under people.</p>
+      <div className={styles.codeBoxes}>
+        {code.padEnd(8, ' ').split('').map((c, i) => (
+          <span key={i} className={styles.codeBox} data-next={(on && i === Math.min(code.length, 7)) || undefined} data-dash={i === 4 || undefined} data-filled={c !== ' ' || undefined}>
+            {c.trim()}
+          </span>
+        ))}
+        <Field
+          ref={input}
+          look="plain"
+          className={styles.codeInput}
+          value={code}
+          onChange={(v) => (setFault(null), setCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8)))}
+          label="The invite code"
+          autoComplete="off"
+          onFocus={() => setOn(true)}
+          onBlur={() => setOn(false)}
+          onEnter={() => void ask()}
+          onEscape={onCancel}
+          data-ws-code
+        />
+      </div>
+      {fault && <p className={styles.joinFault}>{fault}</p>}
+      <ol className={styles.joinSteps}>
+        {JOIN_STEPS.map((t, i) => (
+          <li key={t} data-on={(i === 0 && !whole) || (i === 1 && whole) || undefined}>
+            {t}
+          </li>
+        ))}
+      </ol>
+    </Window>
+  )
+}
+
+// Bringing a workspace in from a .zip: a first visit's second way, and on a full page the last tile, quiet beside the
+// workspaces' own colours (D-506). The whole tile opens the file picker.
+function ImportTile({ quiet, onFile }: { quiet?: boolean; onFile: () => void }) {
+  return (
+    <PieceCard tier="m" bare onOpen={onFile} className={`${styles.tile} ${styles.firstWay}`} style={IMPORT_HUE} data-quiet={quiet || undefined}>
+      <div className={styles.tileTop}>
+        <h3 className={styles.tileName}>Bring one in</h3>
+      </div>
+      <p className={styles.tileLine}>A .zip exported from North Star. Drop it anywhere on this page.</p>
+      <Button className={styles.tileOpen} onClick={onFile}>
+        choose file
+      </Button>
+    </PieceCard>
   )
 }
 

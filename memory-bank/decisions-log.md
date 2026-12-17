@@ -9150,6 +9150,23 @@ is deleting's: its glyph red at rest, a red block (`--danger`, `--on-danger`) wh
 **Checked:** the gallery (PieceSpine's edit states, done and delete pointed at, dark and light) in headless Chrome.
 **Not yet:** the user to see it in the real app.
 
+### D-506 · 2026-12-17 · Accepted (the user: "join with a code buttonu … tıkladığımızda sağ üstteki input fieldın highlight olduğu belli olmuyor"; then "insanlar bazen direkt input alanına bişi girmeden de o düğmeye basıyolar"; picked "kart + panel", the panel a window, and a button on the empty page's join tile): a new workspace a tile, joining a window, a .zip the last tile
+- **What:** on the workspaces page the `join with a code` and `import a .zip` buttons under the tiles are gone. The field
+  at the top right only finds (`Find a workspace`; a name or a code typed there still starts or asks). Beside it `+ new`
+  and `join`. `+ new` puts a tile at the head of the grid in the colour the next workspace takes, its name typed on the
+  tile where it will read (`DraftTile`): Enter or `create <name>` makes it, Escape or `cancel` drops it. A first visit's
+  big tile is that tile, always there; typing anywhere writes its name. `join` opens a window (`JoinWindow`, the kit's
+  Window, paper head `JOIN · A teammate's workspace`): the code in eight boxes as it's typed or pasted, where an owner
+  finds it, three steps (paste their code, an owner lets you in, it shows up here) with the one you're at lit; a code
+  that doesn't work is said in place and the window stays; sent, it closes and the field's note says so. The empty
+  page's `Join a teammate's` tile has a `join` button, and the onboarding's choice drawn over it opens the same window.
+  Bringing one in is `Bring one in`, a quiet tile like the workspaces' (`ImportTile`), always last in the grid.
+- **Why:** `join with a code` only moved the keys to a field across the page, and nobody saw it; buttons beside the
+  field did the same, and people pressed them without typing. What you press should open the place you type in.
+- **Rejected (tried on the page, `.demo/ws-new-join`):** the pressed button turning into its own field; nudging the
+  field (a shake, a ring, a placeholder that says what to type); `join` as a panel under the button (too cramped).
+- **Not yet:** the user to see it in the real app; touch.
+
 ### D-507 · 2026-12-17 · Built, the user to see it (the user: "north star logosunun olduğu yer \"<\" yada \"<-\" olsun üstüne hover yapınca bu sayede anlaşılır geri buttonu olduğu"): the spine's mark shows the way back
 - **What:** the spine's North Star mark (the link to your workspaces) gives its place to a back arrow when pointed at or
   reached by the keyboard: folded, the arrow alone in the square's middle; opened, `← WORKSPACES` (the kit's `Label`,

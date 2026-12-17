@@ -232,21 +232,21 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'workspaces', v: 4, format: 'lesson', roles: ALL, area: 'start', since: 'D-338, D-345, D-349, D-480',
+    id: 'workspaces', v: 5, format: 'lesson', roles: ALL, area: 'start', since: 'D-338, D-345, D-349, D-480, D-506',
     trigger: [{ event: 'workspaces-open' }],
     pages: [
       { title: 'Your workspaces', tab: 'workspaces', body: "A workspace is one startup: its canvases, cards, tasks and people, in its own colour. The one you left is on top. Each says what moved and who wrote in Talk while you were away, and who's in it now." },
-      { title: 'Start, join or bring one', tab: 'start', body: "Type a name in the field at the top to start one, or press `new workspace`. Paste a teammate's code there to ask to join theirs. `import a .zip` brings one in; so does dropping the file anywhere." },
+      { title: 'Start, join or bring one', tab: 'start', body: "`+ new` at the top starts one: name it on its tile. `join` asks a window for a teammate's code. The last tile, `Bring one in`, imports a .zip; so does dropping the file anywhere." },
       { title: 'Each one', tab: 'actions', body: "Open a workspace with a click. Its `⋯`, or a right-click on it, holds the rest: open in a new tab, rename it, copy its invite code, leave it, or delete it." },
       { title: 'What waits for you', tab: 'needs', body: "On the right: invites, people asking to join yours, codes you sent, then the tasks given to you by when they're due, in their workspace's colour. Under it, what others did while you were away." },
     ],
   },
   {
     // D-481: starting one is the page's big tile itself ("Ayna"), so the two ways left are drawn under it.
-    id: 'workspaces-empty', v: 5, format: 'empty', roles: ALL, area: 'start', since: 'D-062, D-338, D-481',
+    id: 'workspaces-empty', v: 6, format: 'empty', roles: ALL, area: 'start', since: 'D-062, D-338, D-481, D-506',
     trigger: [{ event: 'workspaces-open', when: { empty: true } }], doneWhen: [{ event: 'ws-made' }, { event: 'join-requested' }], anchor: 'workspaces-empty', after: ['workspaces'],
     choices: [
-      { label: 'Join a teammate’s', line: 'Paste the code they gave you in the field above. An owner lets you in.' },
+      { label: 'Join a teammate’s', line: 'Paste the code they gave you. An owner lets you in.' },
       { label: 'Bring one in', line: 'A .zip exported from North Star. Drop it anywhere on this page.' },
     ],
   },
