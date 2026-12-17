@@ -70,7 +70,7 @@ export function makeBundle(workspace: { name: string; description?: string }, da
 // a `cards` doc of one of the six goes back to its type's collection through the move (cardMove.ts), so a moved
 // workspace exports the same file, and a file holding them in `cards` imports the same. A workspace's own types stay
 // in `cards`.
-export function sixInOwnCollections<B extends Record<BundleCollection, Raw[]>>(bundle: B): B {
+function sixInOwnCollections<B extends Record<BundleCollection, Raw[]>>(bundle: B): B {
   const own: Raw[] = []
   const back: Partial<Record<BundleCollection, Raw[]>> = {}
   for (const d of bundle.cards ?? []) {
