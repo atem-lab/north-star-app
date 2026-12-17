@@ -8990,3 +8990,17 @@ spine growing past the piece, a lintel over the top edge; for edit, a paper mat,
 flipped back face (all add outside the piece or cover it).
 **Not yet:** everything; unframed pieces and touch to ask before step 6 (spec §4).
 
+
+### D-501 · 2026-12-17 · Accepted (the user picked C from `.demo/agent-light/`): the mascot inked darker and heavier in light
+**Why:** the user: in light mode the agent can hardly be seen, as strong as it is in dark it is lost in light. Three
+causes: most of the sphere's dots were `--fg-dim` (#595959) and the far side `--fg-faint` (#767676), only the brightest
+`--fg`; the glyphs are the kit's light ones at ~7 px, mostly 1–2 px dots, and small white dots glow on black where grey
+ones thin out and fade on white; and light's backdrop prints dark glyphs in the same ASCII language, so it hides in it.
+**What:** the sphere's dots read their own tokens (`--orb-near`, `--orb-side`, `--orb-far`, `--orb-weight`,
+`--orb-heavier`, tokens.css). Dark keeps what it was (`--fg`, `--fg-dim`, `--fg-faint`, 600, the kit's glyph); light is
+#111 / #3a3a3a / #9a9a9a, weight 800 and every glyph two steps heavier in the kit's ramp. The eyes, particles and the
+pomegranate's colours are unchanged (the pomegranate's skin takes the heavier glyph and weight too).
+**Alternatives shown:** A today; B the darker inks alone; D B with a paper-coloured halo clearing the backdrop round
+it; E a black disc with dark's sphere in it; F B with a page-coloured outline round each dot. The user: "C yap".
+**Checked:** headless on the situations stage, light before/after and dark unchanged; check:tokens 0, unit tests pass.
+**Not yet:** the user to see it in the real app, over the full backdrop of an empty canvas too.

@@ -416,7 +416,7 @@ feature comes back as a piece, and check them with the user then.
 - A card in a message (D-436): `#` and its name picks a card; kept as `[[id|name]]` in the text (model/cardRefs.ts), shown as its badge and name, a press showing it on the canvas; a deleted one struck; read as text, its name.
 
 ## Agent (planned, docs/specs/agent.md)
-- Its mascot (D-407, D-408): 1.0's orb (`AgentOrb`: ASCII sphere, eyes, moods, antics, the `nar` pomegranate), 72 px (`--orb`); closed it's the orb alone in the bottom-right corner (a press, ⌘J or `/` opens the box), open it rides the box's top edge. The chat a column at the far right whose `full` makes it the page: its chats beside the conversation, the canvas still beside it (D-424).
+- Its mascot (D-407, D-408): 1.0's orb (`AgentOrb`: ASCII sphere, eyes, moods, antics, the `nar` pomegranate), 72 px (`--orb`); closed it's the orb alone in the bottom-right corner (a press, ⌘J or `/` opens the box), open it rides the box's top edge. The chat a column at the far right whose `full` makes it the page: its chats beside the conversation, the canvas still beside it (D-424). In light its dots are inked darker and two glyphs heavier at 800 (`--orb-*` tokens), dark as the kit draws it (D-501).
 - The agent (D-312, not started): browser loop as the signed-in person over a shared `src/ops/` layer; map + read
   tools, no vector DB; OpenAI first, the person picks the model, their own keys first, else the workspace's OpenAI key when the owners let them (D-427); every change previewed on
   the real components, one undo step; in the bottom-right corner growing into a column; knowledge base as wide as it

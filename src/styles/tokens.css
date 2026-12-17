@@ -61,6 +61,14 @@
   --pom-aril: #ff3d6e;
   --pom-pith: #ffe2bf;
 
+  /* The agent's mascot as a sphere (D-501): AgentOrb.tsx reads these. Its dots by how lit (near, side, far), their weight
+     and how many steps heavier a glyph is than the kit's: dark as the kit draws it, light inked darker and heavier. */
+  --orb-near: var(--fg);
+  --orb-side: var(--fg-dim);
+  --orb-far: var(--fg-faint);
+  --orb-weight: var(--weight-bold);
+  --orb-heavier: 0;
+
   /* Each card type's colour (D-045, D-326, D-498): src/ui/foundation/cardTone.ts reads these. Light's are the base (D-368,
      made livelier by D-498); dark's are the same hues bright, so a type is one colour in both (idea violet in both). */
   --type-customer: #00eeae;
@@ -507,6 +515,13 @@
   --pom-crown: #6e2216;
   --pom-aril: #e8174f;
   --pom-pith: #c99a5e;
+
+  /* Small grey dots fade on white where white ones glow on black (D-501): darker, two glyphs heavier, 800. */
+  --orb-near: var(--fg);
+  --orb-side: #3a3a3a;
+  --orb-far: #9a9a9a;
+  --orb-weight: 800;
+  --orb-heavier: 2;
 
   /* The cards' own colours in this theme: hues that stay clean as a tint on white, each at the most chroma it holds (D-498). */
   --type-customer: #00976d;

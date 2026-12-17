@@ -39,6 +39,11 @@ type Colors = {
   fg: string
   dim: string
   faint: string
+  near: string
+  side: string
+  far: string
+  weight: string
+  heavier: string
   cyan: string
   magenta: string
   skin: string
@@ -59,6 +64,12 @@ function readColors(): Colors {
     fg: v('--fg'),
     dim: v('--fg-dim'),
     faint: v('--fg-faint'),
+    // The sphere's own (D-501): light inks its dots darker and heavier, since grey dots fade on white.
+    near: v('--orb-near'),
+    side: v('--orb-side'),
+    far: v('--orb-far'),
+    weight: v('--orb-weight'),
+    heavier: v('--orb-heavier'),
     cyan: v('--accent-cyan'),
     magenta: v('--accent-magenta'),
     skin: v('--pom-skin'),
@@ -901,7 +912,7 @@ export function AgentOrb({ size, mood, cue, peek }: { size: number; mood: OrbMoo
         ctx.scale(1 + 0.24 * q, 1 - 0.3 * q)
         ctx.translate(-c, -c - R)
       }
-      ctx.font = `600 ${font}px ${mono}`
+      ctx.font = `${colors.weight} ${font}px ${mono}`
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
 
@@ -939,6 +950,7 @@ export function AgentOrb({ size, mood, cue, peek }: { size: number; mood: OrbMoo
         for (const p of CROWN) projected.push(project(p.x * k, top + p.y * k, p.z * k, -1, p.kind))
       }
       projected.sort((a, b) => a.z - b.z)
+      const heavier = Number(colors.heavier) || 0
 
       for (const p of projected) {
         if (p.crown) {
@@ -951,7 +963,7 @@ export function AgentOrb({ size, mood, cue, peek }: { size: number; mood: OrbMoo
         if (p.z > 0 && eyes.some((e) => nearEye(p.x, p.y, e, 1.6, 1.45))) continue
         // Lit from the upper left, front.
         const b = shade(p.nx, p.ny, p.z)
-        const glyph = GLYPHS[glyphIndex(b, GLYPHS.length)]
+        const glyph = GLYPHS[Math.min(GLYPHS.length - 1, glyphIndex(b, GLYPHS.length) + heavier)]
         const band = m === 'thinking' && Math.abs(Math.sin(p.ny * 3 - shimmer * 5)) < 0.22
         // Angry: the front of the sphere runs hot.
         const hot = p.z > 0.15 && cur.hot > 0.5 && b > 0.45
@@ -976,7 +988,7 @@ export function AgentOrb({ size, mood, cue, peek }: { size: number; mood: OrbMoo
           }
           continue
         }
-        ctx.fillStyle = band ? colors.cyan : hot ? colors.magenta : p.z < 0 ? colors.faint : b > 0.72 ? colors.fg : colors.dim
+        ctx.fillStyle = band ? colors.cyan : hot ? colors.magenta : p.z < 0 ? colors.far : b > 0.72 ? colors.near : colors.side
         ctx.fillText(glyph, p.x, p.y)
       }
 
