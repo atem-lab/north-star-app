@@ -219,7 +219,7 @@
   position: absolute;
   width: var(--len);
   height: var(--len);
-  border: 0 solid var(--accent-cyan);
+  border: 0 solid var(--_handle, var(--accent-cyan));
   transition:
     width var(--dur-snap) var(--ease-out),
     height var(--dur-snap) var(--ease-out);
@@ -241,7 +241,7 @@
 
 .handle[data-k='b'] {
   box-sizing: content-box;
-  background: var(--accent-cyan);
+  background: var(--_handle, var(--accent-cyan));
   background-clip: content-box;
   transition:
     width var(--dur-snap) var(--ease-out),
@@ -285,7 +285,14 @@
 /* While resizing: the edges it moves, cyan along their whole length on the ring; the size beside them. */
 .edge {
   position: absolute;
-  background: var(--accent-cyan);
+  background: var(--_handle, var(--accent-cyan));
+}
+
+/* `inside` (D-500): the ring drawn on the edge itself, so every handle and lit edge falls inside the thing's box, in
+   its tone. */
+.handles[data-inside] {
+  --r: 0px;
+  --_handle: var(--tone, var(--accent-cyan));
 }
 
 .edge[data-e='e'] { top: calc(-1 * var(--r)); bottom: calc(-1 * var(--r)); right: calc(-1 * var(--r)); width: calc(var(--line-w) * var(--zs, 1)); }

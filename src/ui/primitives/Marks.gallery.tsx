@@ -69,6 +69,11 @@ export default example({
         ['handles', <Thing w={320} h={200} label="plane in edit mode"><Marks tier="l" selected handles={EVERY_HANDLE} /></Thing>],
         ['resizing se', <Thing w={320} h={200} label="plane"><Marks tier="l" selected handles={EVERY_HANDLE} resizing="se" /></Thing>],
       ]),
+    'resize inside (a piece in edit, D-500)': () =>
+      row([
+        ['inside, its tone', <Thing w={320} h={200} label="matrix in edit"><Marks tier="l" tone="var(--kind-matrix)" handles={['n', 'ne', 'e', 'se', 's']} inside /></Thing>],
+        ['inside, resizing e', <Thing w={320} h={200} label="timeline in edit"><Marks tier="l" tone="var(--kind-timeline)" handles={['n', 'ne', 'e', 'se', 's']} resizing="e" inside /></Thing>],
+      ]),
     'landing and box': () =>
       row([
         ['landing', <div style={{ position: 'relative', width: 260, height: 140 }}><Landing x={30} y={20} w={200} h={100} zoom={1} /></div>],

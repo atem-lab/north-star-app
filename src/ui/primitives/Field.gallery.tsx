@@ -15,6 +15,12 @@ function Live({ start = '', ...p }: { start?: string } & Omit<Parameters<typeof 
   )
 }
 
+// Written up a column: the box is the spine's, the field fills it.
+function Up() {
+  const [v, setV] = useState('Rivals × features')
+  return <Field label="Piece name" look="plain" orient="up" value={v} onChange={setV} style={{ font: "inherit", color: "inherit", background: "none", border: 0, outline: "none", padding: 0 }} />
+}
+
 export default example({
   name: 'Field',
   place: 'forms/fields',
@@ -29,6 +35,14 @@ export default example({
     multiline: { render: () => <Live label="notes" multiline start={'Talked to 6 cooks.\nTwo already sell on Instagram.\nAll want pickup, not delivery.'} />, note: 'as tall as its text; ⌘Enter is its Enter' },
     disabled: () => <Live label="name" disabled start="Pazar" />,
     'bare (a name typed where it’s drawn)': { render: () => <div style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-lg)' }}><Live label="Row name" look="bare" start="Office workers" autoFocus /></div>, note: 'in the caller’s font, a cyan line under it: a matrix’s head, a table’s row (D-406)' },
+    'up a column (a piece’s name on its spine, D-500)': {
+      render: () => (
+        <div style={{ width: 'var(--piece-spine)', height: 'var(--size-xs)', background: 'var(--kind-matrix)', color: 'var(--on-paper)', fontFamily: 'var(--font-control)', fontSize: 'var(--text-xs)', textTransform: 'uppercase' }}>
+          <Up />
+        </div>
+      ),
+      note: 'one line written bottom to top in the box its caller gives it; the keys, the caret and the selection as any field',
+    },
     'plain (the caller’s look)': { render: () => <Live label="note" look="plain" start="a note where it reads" />, note: 'nothing of its own: AutosaveField’s note on a cell (D-406)' },
   },
 })

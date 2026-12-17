@@ -370,6 +370,11 @@
   --sheet-rail-w: calc(60px * var(--ui)); /* and from the left, off the HUD's tools: their strip and its margins (D-389) */
   --spine-w: calc(232px * var(--ui)); /* the workspace's spine, wide: the paper column down the left edge (D-496) */
   --spine-narrow-w: calc(46px * var(--ui)); /* and folded, its glyphs alone, a HUD cell and a small step either side */
+  /* A piece's spine on the canvas (D-500, docs/specs/piece-spine.md): its coloured column at rest, opened while pointed
+     at (its tools a `--control` slot each), and thinned to a line when the piece is small on the screen (the flag). */
+  --piece-spine: calc(28px * var(--ui));
+  --piece-spine-open: calc(40px * var(--ui));
+  --piece-spine-thin: calc(6px * var(--ui));
   --mark-size: calc(34px * var(--ui)); /* North Star's mark in the HUD (the kit's --name-size): across the wide spine's inside, the same on the workspaces page (D-496) */
   --scroll-size: var(--space-2); /* the bar's width, its track */
   --underline-offset: calc(3px * var(--ui));

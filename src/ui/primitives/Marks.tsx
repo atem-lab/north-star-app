@@ -88,11 +88,14 @@ type Props = {
   handles?: Handle[]
   onHandle?: (h: Handle, e: ReactPointerEvent<HTMLElement>) => void
   resizing?: Handle | null
+  // The handles inside the thing's edge, in its tone, not on the ring in cyan: a piece in edit adds nothing outside
+  // itself (D-500), so what you see while sizing it is what it is.
+  inside?: boolean
 }
 
 type State = 'none' | 'hover' | 'sel' | 'press' | 'arrive' | 'drag' | 'target'
 
-export function Marks({ zoom, tier = 'm', short = Infinity, tone, pad = 0, corner, live = true, hover, selected = false, pressed = false, dragging = false, target = false, peers, handles, onHandle, resizing }: Props) {
+export function Marks({ zoom, tier = 'm', short = Infinity, tone, pad = 0, corner, live = true, hover, selected = false, pressed = false, dragging = false, target = false, peers, handles, onHandle, resizing, inside }: Props) {
   const reduced = useMotion((s) => s.reduced)
   // Selected without a press: a frame on the corners first, then the spring out (`arrive`). Let go after a drag: on the
   // corners while it grows back (`settle`), then the spring.
@@ -150,7 +153,7 @@ export function Marks({ zoom, tier = 'm', short = Infinity, tone, pad = 0, corne
         <Ls />
       </span>
       {!!handles?.length && !dragging && (
-        <span className={styles.handles} data-screen-sized style={style} data-tier={t} data-reduced={reduced || undefined}>
+        <span className={styles.handles} data-screen-sized style={style} data-tier={t} data-inside={inside || undefined} data-reduced={reduced || undefined}>
           {handles.map((h) => (
             <span key={h} className={styles.handle} data-h={h} data-k={h.length === 2 ? 'c' : 'b'} data-on={resizing === h || undefined} onPointerDown={(e) => onHandle?.(h, e)} aria-hidden />
           ))}

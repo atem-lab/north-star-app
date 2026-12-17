@@ -6,6 +6,9 @@
 // `look` (D-406: the kit's other fields drew their own): `well` (the default); `bare`, a name typed where it's drawn, in
 // the caller's font with a cyan line under it (a matrix's head, a table's row, at the world's size); `plain`, nothing of
 // its own (a note typed where it reads: the caller's class is its look).
+// `orient="up"` (D-500): a one-line field written up a column, bottom to top, as a piece's name reads on its spine. It
+// fills the box its caller gives it (the column's height is its length); turned, not a vertical writing mode, so the
+// caret, selection and keys work the same in every browser.
 import { forwardRef, useImperativeHandle, useRef, type InputHTMLAttributes, type KeyboardEvent } from 'react'
 import { useAutoGrow } from '../foundation/autoGrow'
 import styles from './Field.module.css'
@@ -22,13 +25,14 @@ type Base = {
   onEnter?: (value: string) => void
   onEscape?: () => void
   passKeys?: boolean
+  orient?: 'up'
 }
 type Single = Base & { multiline?: false } & Omit<InputHTMLAttributes<HTMLInputElement>, keyof Base | 'size' | 'children'>
 type Multi = Base & { multiline: true; rows?: number } & Omit<InputHTMLAttributes<HTMLTextAreaElement>, keyof Base | 'size' | 'children'>
 export type FieldProps = Single | Multi
 
 export const Field = forwardRef<HTMLInputElement | HTMLTextAreaElement | null, FieldProps>(function Field(props, ref) {
-  const { value, onChange, label, size = 'md', quiet, look = 'well', onEnter, onEscape, passKeys, className, onKeyDown, ...rest } = props
+  const { value, onChange, label, size = 'md', quiet, look = 'well', onEnter, onEscape, passKeys, orient, className, onKeyDown, ...rest } = props
   const el = useRef<HTMLInputElement & HTMLTextAreaElement>(null)
   useImperativeHandle(ref, () => el.current as HTMLInputElement & HTMLTextAreaElement)
   const multiline = props.multiline === true
@@ -57,5 +61,6 @@ export const Field = forwardRef<HTMLInputElement | HTMLTextAreaElement | null, F
   }
   const { multiline: _m, ...input } = rest as Omit<Single, keyof Base>
   void _m
-  return <input type="text" autoComplete="off" {...input} {...common} />
+  const field = <input type="text" autoComplete="off" {...input} {...common} />
+  return orient === 'up' ? <span className={styles.up}>{field}</span> : field
 })
