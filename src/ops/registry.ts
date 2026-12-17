@@ -21,6 +21,7 @@ import { EVIDENCE_KINDS, AVAILABILITIES, STANCES, BOX_TONES, DOC_VIEWS } from '.
 import { project } from './project'
 import { createCard, createPackage, duplicate, updateCard } from './cards'
 import { createCardType, deleteCardType, updateCardType } from './cardTypes'
+import { changeCardType } from './retype'
 import { createBlockCanvas } from './blockCanvas'
 import { FIELD_PLACES, OWN_FIELD_KINDS, OWN_TONES } from '../model/ownTypes'
 import { EDGE_KINDS, link, unlink, updateLink } from './edges'
@@ -296,6 +297,13 @@ export const OPS: OpDef[] = [
     summary: "Delete a workspace's own card type no card is of (one with cards is refused: delete or retype them first).",
     args: obj({ type: s('its id (ct-…)') }, ['type']),
     build: deleteCardType,
+  },
+  {
+    name: 'change_card_type',
+    kind: 'card',
+    summary: "Give a card another type, the same card kept (its links, places, tasks): fields carried over by label, the rest written into its notes; evidence follows to a tested type. Not a package, a card in one, one with parts, a competitor with features or a matched feature.",
+    args: obj({ card: s(), to: s("the new type: one of the six, or a workspace type's id (ct-…)") }, ['card', 'to']),
+    build: changeCardType,
   },
   {
     name: 'create_block_canvas',

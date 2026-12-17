@@ -1,0 +1,31 @@
+/* A card given another type, asked first (D-499 step 3.5): the types as boxes, then what carries over. */
+.window {
+  width: min(var(--confirm-w), 100%);
+  max-width: 100%;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+}
+
+/* Why it can't yet, and what to do first: the failure's red, as a form's error line. */
+.refused {
+  margin: 0;
+  color: var(--danger);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+}

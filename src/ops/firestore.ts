@@ -46,6 +46,13 @@ function inCards(w: Write): Write {
   return w
 }
 
+// A card whose type changes (change_card_type, step 3.5) is deleted from its old type's collection and written whole in
+// its new one's; in a moved workspace both are `cards/{id}`, so only the whole write is kept (it replaces the doc).
+function sameDocOnce(writes: Write[]): Write[] {
+  const whole = new Set(writes.filter((w) => w.set && !w.merge).map((w) => `${w.coll}/${w.id}`))
+  return writes.filter((w) => !(w.del && whole.has(`${w.coll}/${w.id}`)))
+}
+
 // DELETE as Firestore's deleteField(), in a patch's values and a merged set's maps.
 const forFirestore = (o: Record<string, unknown>): Record<string, unknown> =>
   Object.fromEntries(Object.entries(o).map(([k, v]) => [k, isDelete(v) ? deleteField() : v && typeof v === 'object' && !Array.isArray(v) ? forFirestore(v as Record<string, unknown>) : v]))
@@ -100,7 +107,7 @@ export async function apply(wid: string, plans: Plan[], opts: ApplyOpts = {}): P
 
   // Each doc once, in the order first written; in a workspace that keeps the six in `cards`, theirs written there.
   const moved = cardsMoved(ws.workspace)
-  const writes = plans.flatMap((p) => p.writes).map((w) => (moved ? inCards(w) : w))
+  const writes = sameDocOnce(plans.flatMap((p) => p.writes).map((w) => (moved ? inCards(w) : w)))
   // Nothing to write (an arrange where everything already is): no step, nothing to undo (S9).
   if (!writes.length) return { ids, step: null, written: Promise.resolve() }
   const refs = new Map<string, DocumentReference>()

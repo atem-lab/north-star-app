@@ -23,6 +23,8 @@ type State = {
   confirming: string | null
   // Cards also on other planes whose delete everywhere is being confirmed (D-281), on the plane it was asked on.
   deleting: { ids: string[]; plane: string } | null
+  // A card whose type is being changed (D-499 step 3.5): its panel asks first (RetypeWindow).
+  retyping: string | null
   // The list of cards on other planes to bring to this one (D-281), open where the menu was (`screen`, client px);
   // `at`: where they land in the plane's px (a right-click's spot), else the middle of the view.
   bringing: { plane: string; at: [number, number] | null; screen: [number, number] } | null
@@ -122,7 +124,7 @@ export function planeArea() {
 
 export type ScreenRect = { x: number; y: number; w: number; h: number; zoom: number }
 
-export const useCanvasView = create<State>(() => ({ cams: {}, size: { w: 0, h: 0 }, pad: 0, selected: null, editing: [], confirming: null, deleting: null, bringing: null, toCanvas: null, focusSpread: false, focusArrived: false, focusLeaving: false, planeCam: null, planeHome: null, cardSelected: null, cardEditing: null, labelSelected: null, labelEditing: null, fresh: null, panelShut: null, drawing: null, packing: null, dragShift: null, linkSelected: null, cardHovered: null, linkHovered: null, linking: null, linkLabelling: false, cfOpen: null, cardMulti: [], landing: {}, stickHint: null, following: {}, bondHover: null, beside: 0, split: savedSplit() }))
+export const useCanvasView = create<State>(() => ({ cams: {}, size: { w: 0, h: 0 }, pad: 0, selected: null, editing: [], confirming: null, deleting: null, retyping: null, bringing: null, toCanvas: null, focusSpread: false, focusArrived: false, focusLeaving: false, planeCam: null, planeHome: null, cardSelected: null, cardEditing: null, labelSelected: null, labelEditing: null, fresh: null, panelShut: null, drawing: null, packing: null, dragShift: null, linkSelected: null, cardHovered: null, linkHovered: null, linking: null, linkLabelling: false, cfOpen: null, cardMulti: [], landing: {}, stickHint: null, following: {}, bondHover: null, beside: 0, split: savedSplit() }))
 
 // A panel Enter shut opens again once the card is let go or another is picked.
 useCanvasView.subscribe((s, was) => {

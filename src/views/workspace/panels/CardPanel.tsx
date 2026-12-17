@@ -34,6 +34,8 @@ import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { cardEntry, whereList } from '../plane/cardEntry'
 import { InPlaceMenu } from '../../../ui/patterns/InPlaceMenu'
 import { PanelAction, PanelSection, SidePanel } from '../../../ui/patterns/SidePanel'
+import { RetypeWindow } from './RetypeWindow'
+import { changeType } from '../../../data/cardTypes'
 import { factsOf } from '../plane/cardFacts'
 import { packageTree } from '../../../model/cardInside'
 import { labelBox } from '../text/TextItems'
@@ -101,6 +103,8 @@ export function CardPanel({ cards, labels = [], editor, selected, onClose }: Pan
   const card = cards.find((c) => c.id === id)
   // Enter shut it on a card just made (D-250); the card stays selected.
   const shut = useCanvasView((s) => s.panelShut)
+  const retyping = useCanvasView((s) => s.retyping)
+  const unRetype = () => useCanvasView.setState({ retyping: null })
   const close = onClose ?? (() => useCanvasView.setState({ cardSelected: null }))
   // The card picked stays whole in what's seen of its plane (48 px in), past what the canvas moved for the panel if it has
   // to (a card at the edge); given back as the panel goes, unless the view was moved since. Only on its own plane in
@@ -177,6 +181,7 @@ export function CardPanel({ cards, labels = [], editor, selected, onClose }: Pan
                   else startComment({ on: 'card', targetId: card.id, planeId: planeOf(card), at: [card.x + CARD.w, card.y + CARD.h] })
                 }}
               />
+              {editor && !typeDef(card.type).abilities.holds && <PanelAction label="change type" onClick={() => useCanvasView.setState({ retyping: card.id })} />}
               {editor &&
                 // One also on other planes is deleted from all of them only through the hazard confirm (D-281).
                 (elsewhere(card, places, planeOf(card)).length ? (
@@ -196,6 +201,17 @@ export function CardPanel({ cards, labels = [], editor, selected, onClose }: Pan
           }
         >
           <Inside key={card.id} card={card} cards={cards} editor={editor} />
+          {editor && retyping === card.id && (
+            <RetypeWindow
+              card={card}
+              ws={ws}
+              onClose={unRetype}
+              onGo={(to) => {
+                unRetype()
+                void changeType(wid, card, to)
+              }}
+            />
+          )}
         </SidePanel>
       )}
     </AnimatePresence>

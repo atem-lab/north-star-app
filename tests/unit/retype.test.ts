@@ -1,0 +1,75 @@
+// A card's type changed (D-499 step 3.5): the same card, its fields carried over by label, the rest in its notes; its
+// links, places, tasks and evidence told its new type; what can't change yet refused with why. Built on the fixture,
+// moved (every card in `cards`), validated and projected as the real write.
+import { describe, expect, it } from 'vitest'
+import { counterIds } from '../../src/ops/newId'
+import { validate } from '../../src/ops/validate'
+import { project } from '../../src/ops/project'
+import { buildBatch } from '../../src/ops/registry'
+import { OpsRefused, type OpCtx } from '../../src/ops/types'
+import { retype } from '../../src/model/retype'
+import { ALICE, fixtureDocs, ID, T, WORKSPACE, wsFrom } from './fixtures/ws'
+
+const moved = () => wsFrom(fixtureDocs(), { ...WORKSPACE, cardsIn: 'cards' })
+const ctxOf = (ws = moved()): OpCtx => ({ ws, actor: ALICE, now: T + 1000, newId: counterIds('new') })
+const REVENUE = { op: 'create_card_type', args: { name: 'Revenue', meaning: 'Where money comes from.', tone: 'slate', fields: [{ label: 'Amount', kind: 'text' }, { label: 'status', kind: 'choice', options: ['hoped', 'testing'] }] } }
+
+describe('change_card_type', () => {
+  it('a customer made a problem: its status carries over, its evidence, links, places and tasks follow, nothing goes to notes', () => {
+    const ctx = ctxOf()
+    const plans = buildBatch(ctx, [{ op: 'change_card_type', args: { card: ID.anna, to: 'problem' } }])
+    expect(validate(plans, ctx.ws, ctx.actor)).toEqual({ ok: true })
+    const ws = project(ctx.ws, plans)
+    const anna = ws.cards.filter((c) => c.id === ID.anna)
+    expect(anna).toHaveLength(1)
+    expect(anna[0]).toMatchObject({ type: 'problem', title: 'Anna, café owner', validation: 'testing', tags: ['smb'], notes: 'Runs two cafés in Berlin.', pieceId: ID.planeA, x: 50, y: 50 })
+    expect(ws.edges.find((e) => e.id === ID.e1)?.toType).toBe('problem')
+    expect(ws.places.find((p) => p.cardId === ID.anna)?.type).toBe('problem')
+    expect(ws.evidence.find((e) => e.nodeId === ID.anna)?.nodeType).toBe('problem')
+    expect(ws.tasks.find((t) => t.id === ID.task1)?.cardType).toBe('problem')
+  })
+
+  it("a customer made a workspace's own type: a field of the same label and a value it offers carries over; evidence goes into the notes", () => {
+    const ctx = ctxOf()
+    let ws = project(ctx.ws, buildBatch(ctx, [REVENUE]))
+    const r = retype(ws, ID.anna, 'ct-revenue')
+    expect(r.ok && [r.carried, r.noted, r.evidence]).toEqual([['status'], [], { n: 1, into: 'notes' }])
+    const plans = buildBatch({ ...ctx, ws }, [{ op: 'change_card_type', args: { card: ID.anna, to: 'ct-revenue' } }])
+    expect(validate(plans, ws, ctx.actor)).toEqual({ ok: true })
+    ws = project(ws, plans)
+    const anna = ws.cards.find((c) => c.id === ID.anna)!
+    expect(anna.type).toBe('ct-revenue')
+    expect(anna.values).toEqual({ status: 'testing' })
+    expect(anna.notes).toBe('Runs two cafés in Berlin.\n\nFor: Loses ~20 orders every morning')
+    expect(ws.evidence.some((e) => e.nodeId === ID.anna)).toBe(false)
+  })
+
+  it('an idea made a feature: its status (hypothesis) has no place there and goes into the notes', () => {
+    const ctx = ctxOf()
+    const plans = buildBatch(ctx, [{ op: 'change_card_type', args: { card: ID.preorder, to: 'feature' } }])
+    const ws = project(ctx.ws, plans)
+    const c = ws.cards.find((x) => x.id === ID.preorder)!
+    expect(c.type).toBe('feature')
+    expect(c.status).toBeUndefined()
+    expect(c.notes).toBe('status: hypothesis')
+  })
+
+  it('refuses what would lose more than a value: a package, a card in one, a competitor with features, a matched feature, the same type', () => {
+    const ctx = ctxOf()
+    const why = (card: string, to: string) => {
+      try {
+        buildBatch(ctx, [{ op: 'change_card_type', args: { card, to } }])
+      } catch (e) {
+        expect(e).toBeInstanceOf(OpsRefused)
+        return (e as OpsRefused).errors[0].message
+      }
+      throw new Error('not refused')
+    }
+    expect(why(ID.pkg, 'idea')).toMatch(/package/)
+    expect(why(ID.loyalty, 'idea')).toMatch(/in a package/)
+    expect(why(ID.orderly, 'idea')).toMatch(/1 feature listed/)
+    expect(why(ID.anna, 'customer')).toMatch(/already/)
+    // Not moved yet: the six in their own collections can't be changed into each other.
+    expect(() => buildBatch(ctxOf(wsFrom(fixtureDocs())), [{ op: 'change_card_type', args: { card: ID.anna, to: 'problem' } }])).toThrow(/one collection/)
+  })
+})

@@ -1,6 +1,6 @@
 // The right-click menu inside a focused plane (D-237; the old board's D-117), after D-193's `comment`: what can be done
 // with what's under the pointer, or added where it is. A card: open (its panel), fold or unfold its parts, duplicate,
-// copy, delete (one also on other planes: take off this plane, or delete everywhere, D-281); one in a selection of several does it to all of them. A link: its label, turn it round, its kind (the
+// change its type (its panel asks, D-499 step 3.5), copy, delete (one also on other planes: take off this plane, or delete everywhere, D-281); one in a selection of several does it to all of them. A link: its label, turn it round, its kind (the
 // current one checked), remove. Text: edit, duplicate, copy, delete. Empty plane: a card of each type or text right
 // there, and paste. Editors only for the changes; anyone can open.
 import { cardsOn, elsewhere, type Place } from '../../../data/places'
@@ -19,7 +19,7 @@ import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { typeCan, typeDef } from '../../../model/cardTypes'
 import { plural } from '../../../model/words'
 import { createElement } from 'react'
-import { BinIcon, CopyIcon, DuplicateIcon, EditIcon, FoldIcon, LinkIcon, MinusIcon, OpenIcon, TurnRightIcon } from '../../../ui/primitives/hudIcons'
+import { BinIcon, CopyIcon, DuplicateIcon, EditIcon, FoldIcon, LinkIcon, MinusIcon, MoveIcon, OpenIcon, TurnRightIcon } from '../../../ui/primitives/hudIcons'
 
 // A menu row's drawn icon (D-482).
 const icon = (C: () => React.ReactElement) => createElement(C)
@@ -117,6 +117,10 @@ function cardItems(c: Ctx, id: string): PromptEntry[] {
     ...(c.editor
       ? [
           { key: 'dup', label: 'duplicate', quick: true, icon: icon(DuplicateIcon), letter: 'd', onSelect: () => setSelection(copyCards(c.wid, c.plane, [card], c.edges, by2())) },
+          // Another type (D-499 step 3.5): its panel opens and asks first.
+          ...(typeCan(card.type, 'holds')
+            ? []
+            : [{ key: 'retype', label: 'change type…', icon: icon(MoveIcon), onSelect: () => (setSelection([id]), useCanvasView.setState({ retyping: id })) }]),
           ...(elsewhere(card, c.places, c.plane).length
             ? [
                 { key: 'off', label: 'take off this plane', icon: icon(MinusIcon), onSelect: () => deleteHere(c.wid, c.plane, [card], c) },

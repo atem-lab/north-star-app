@@ -91,6 +91,7 @@ import { OpsRefused, type Plan } from '../../src/ops/types'
 import { project } from '../../src/ops/project'
 import { arrangeAny } from '../../src/ops/arrange'
 import { counterIds } from '../../src/ops/newId'
+import { changeCardType } from '../../src/ops/retype'
 import type { Docs, RawDoc } from '../../src/model/fromDocs'
 import { ALICE, CAROL, fixtureDocs, fixtureWs, ID, T, WID, WORKSPACE } from './fixtures/ws'
 
@@ -507,5 +508,18 @@ describe('apply in a workspace with the six moved into cards', () => {
     expect(inOwn()).toEqual([])
     await redo()
     expect(listened().cards).toEqual(project(fixtureWs(), [...plans(), ...more()]).cards)
+  })
+  // Step 3.5: a card given another type is deleted from its old collection and set in the new one; both are cards/{id}
+  // here, so the door writes it once, whole, and undo brings the old one back.
+  it("a card's type changed is one doc written whole in cards, and undone", async () => {
+    const ws = { ...listened(), workspace: movedWs() as never }
+    const before = structuredClone(fake.data.get(path('cards', ID.anna)))
+    const plan = changeCardType({ ws, actor: ALICE, now: T + 9, newId: counterIds('n') }, { card: ID.anna, to: 'problem' })
+    const res = await apply(WID, [plan], { ws, by: ALICE })
+    await res.written
+    expect(fake.data.get(path('cards', ID.anna))).toMatchObject({ type: 'problem', title: 'Anna, café owner', validation: 'testing' })
+    expect(listened().cards.find((c) => c.id === ID.anna)?.type).toBe('problem')
+    await undo()
+    expect(fake.data.get(path('cards', ID.anna))).toEqual(before)
   })
 })
