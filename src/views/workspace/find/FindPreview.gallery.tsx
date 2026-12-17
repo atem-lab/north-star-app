@@ -1,11 +1,10 @@
 import { example, type GalleryCtx } from '../../../gallery/example'
-import { screen } from '../../../gallery/screens'
+import { screen, typeWhenThere } from '../../../gallery/screens'
 import { openFinder } from './find'
 
 const find = (q: string) => async (c: GalleryCtx) => {
   openFinder()
-  await c.wait(200)
-  c.type(q, '[data-learn="finder-panel"] input, [role="dialog"] input, input[aria-label*="ind"]')
+  await typeWhenThere(c, q, 'input[aria-label="Find"]')
 }
 
 export default example({

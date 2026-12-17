@@ -1,6 +1,6 @@
 import { example, type GalleryCtx } from '../../../gallery/example'
 import { P } from '../../../gallery/canvas'
-import { screen } from '../../../gallery/screens'
+import { screen, typeWhenThere } from '../../../gallery/screens'
 import { openFinder } from './find'
 
 // The finder's window, opened on the demo workspace and typed into (Finder.tsx draws it).
@@ -8,9 +8,7 @@ const find = (q?: string, then?: (c: GalleryCtx) => Promise<void> | void) => asy
   openFinder()
   if (!q) return
   // The window is a part (find.parts.ts): its code may still be coming.
-  for (let i = 0; i < 40 && !document.querySelector('input[aria-label="Find"]'); i++) await c.wait(100)
-  await c.wait(100)
-  c.type(q, 'input[aria-label="Find"]')
+  await typeWhenThere(c, q, 'input[aria-label="Find"]')
   if (then) {
     await c.wait(400)
     await then(c)

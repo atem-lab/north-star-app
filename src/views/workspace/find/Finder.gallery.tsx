@@ -1,14 +1,13 @@
 import { example, type GalleryCtx } from '../../../gallery/example'
 import { P } from '../../../gallery/canvas'
-import { screen } from '../../../gallery/screens'
+import { screen, typeWhenThere } from '../../../gallery/screens'
 import { openFinder, useFind } from './find'
 
 const find = (q?: string, scope?: 'here' | 'everywhere') => async (c: GalleryCtx) => {
   if (scope) useFind.setState({ scope })
   openFinder()
   if (!q) return
-  await c.wait(200)
-  c.type(q, 'input[aria-label="Find"]')
+  await typeWhenThere(c, q, 'input[aria-label="Find"]')
 }
 
 export default example({

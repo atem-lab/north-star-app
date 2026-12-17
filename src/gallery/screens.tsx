@@ -6,7 +6,7 @@ import { MAIN, setCanvasHere } from '../data/canvases'
 import { WID } from '../demo/fixtures/pazar'
 import { camOf, useCanvasView } from '../views/workspace/canvas/viewStore'
 import { onCanvas, P, PAZAR, type OnCanvas } from './canvas'
-import type { StateSpec } from './example'
+import type { GalleryCtx, StateSpec } from './example'
 
 function Screen() {
   setCanvasHere(MAIN)
@@ -36,3 +36,12 @@ export function inFocusAt(x: number, y: number): [number, number] | null {
   const v = useCanvasView.getState().planeCam
   return v ? [v.ox + x * v.zoom, v.oy + y * v.zoom] : null
 }
+
+// Types into a field that comes with a part fetched when opened (the finder's window, D-458): waits for it to be on the
+// page, as long as a slow fetch takes (a fixed pause missed it on CI's slower machine), then types.
+export async function typeWhenThere(c: GalleryCtx, text: string, sel: string) {
+  for (let waited = 0; !document.querySelector(sel) && waited < FIELD_WAIT_MS; waited += FIELD_STEP_MS) await c.wait(FIELD_STEP_MS)
+  c.type(text, sel)
+}
+const FIELD_WAIT_MS = 5000 // tokens-ok: longer than any part's fetch on CI; a missing field still says so after it
+const FIELD_STEP_MS = 50 // tokens-ok: how often it looks
