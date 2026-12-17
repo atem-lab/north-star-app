@@ -4,7 +4,7 @@
 // its rule. Everything is edited in place and undoable; viewers only read. A card named in a row goes to it.
 import { useSearchParams } from 'react-router-dom'
 import { AnimatePresence } from 'motion/react'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   addCard,
   CARD,
@@ -16,10 +16,6 @@ import {
   spotRef,
   discardCard,
   updateCards,
-  FEATURE_EFFORTS,
-  FEATURE_IMPACTS,
-  FEATURE_PRIORITIES,
-  FEATURE_STATUSES,
   retitleCard,
   TITLE_MAX,
   updateCard,
@@ -61,7 +57,7 @@ import { Field } from '../../../ui/primitives/Field'
 import { Label as UiLabel } from '../../../ui/primitives/Label'
 import { EVIDENCE_TEXT_MAX, LONG_TEXT_MAX, SOURCE_MAX, TAG_MAX, URL_MAX } from '../../../model/limits'
 import { CARD_PLACEHOLDER } from '../../../model/cardName'
-import { typeMap } from '../../../model/cardTypes'
+import { linkFits, typeDef, typeMap, type LinkMatch } from '../../../model/cardTypes'
 import { ALIGNS, alignTo, spreadTo } from '../../../model/layout'
 import { firstName, plural, leadingNumber } from '../../../model/words'
 import { ago } from '../../../ui/foundation/ago'
@@ -325,84 +321,36 @@ function Inside({ card, cards, editor }: { card: Card; cards: Card[]; editor: bo
     return list
   }
   const p = { card, cards, editor }
+  const def = typeDef(card.type)
   let n = 0
   const next = () => ++n
   const sections: ReactNode[] = []
+  const takeAny = (match: readonly LinkMatch[]) => take((e) => match.some((m) => linkFits(e, card.id, m)))
 
-  if (card.type === 'customer' || card.type === 'problem' || card.type === 'idea') {
-    // Parts of its own type (D-226), as a feature's: a sub-problem, a narrower idea or segment.
-    take((e) => e.kind === 'part-of' && e.fromType === e.toType)
-    sections.push(
-      <StatusSection key="status" n={next()} {...p} />,
-      <EvidenceSection key="evidence" n={next()} {...p} />,
-      <Parts key="parts" n={next()} {...p} />,
-    )
+  // The type's own sections in its order (D-499), then every card's.
+  for (const item of def.panel) {
+    if (typeof item === 'string') {
+      const View = item.startsWith('list:') ? LIST_VIEWS[item.slice(5)] : ITEM_VIEWS[item as keyof typeof ITEM_VIEWS]
+      if (View) sections.push(<View key={item} n={next()} {...p} />)
+    } else if ('take' in item) takeAny(item.take)
+    else if ('section' in item) sections.push(<FieldsSection key={`fields:${item.section}`} n={next()} name={item.section} fields={item.fields} {...p} />)
+    else
+      sections.push(
+        <LinkSection
+          key={`links:${item.links}`}
+          n={next()}
+          name={item.links}
+          {...p}
+          links={takeAny(item.match)}
+          add={item.add as LinkAdd}
+          count={item.count}
+          extra={item.matched && hasMatches(card, comparisons) ? <MatchedBy card={card} cards={cards} editor={editor} /> : undefined}
+        />,
+      )
   }
-  if (card.type === 'customer') {
-    sections.push(
-      <LinkSection key="tagged" n={next()} name="tagged for them" {...p} links={take((e) => e.kind === FOR && e.toId === card.id)} add={{ label: 'tag a card', types: ['problem', 'idea', 'feature', 'competitor'], kind: FOR, from: 'other' }} />,
-    )
-  }
-  if (card.type === 'problem') {
-    sections.push(
-      <LinkSection key="for" n={next()} name="for" {...p} links={take((e) => e.kind === FOR && e.fromId === card.id)} add={{ label: 'customer', types: ['customer'], kind: FOR, from: 'me' }} />,
-      <LinkSection
-        key="solved"
-        n={next()}
-        name="solved by · competed for"
-        {...p}
-        links={take((e) => (e.kind === 'solves' && e.toId === card.id) || e.kind === 'competes-with')}
-        add={{ label: 'idea that solves it', types: ['idea'], kind: 'solves', from: 'other' }}
-      />,
-    )
-  }
-  if (card.type === 'idea') {
-    sections.push(
-      <LinkSection key="solves" n={next()} name="solves" {...p} links={take((e) => e.kind === 'solves' && e.fromId === card.id)} add={{ label: 'problem', types: ['problem'], kind: 'solves', from: 'me' }} />,
-      <LinkSection
-        key="features"
-        n={next()}
-        name="features"
-        {...p}
-        links={take((e) => e.kind !== FOR && (e.fromType === 'feature' || e.toType === 'feature'))}
-        add={{ label: 'feature', types: ['feature'], kind: 'inspired-by', from: 'other' }}
-        count
-      />,
-      <LinkSection key="for" n={next()} name="for" {...p} links={take((e) => e.kind === FOR && e.fromId === card.id)} add={{ label: 'customer', types: ['customer'], kind: FOR, from: 'me' }} />,
-    )
-  }
-  if (card.type === 'competitor') {
-    sections.push(<CompetitorProfile key="profile" n={next()} {...p} />, <CompetitorFeatures key="cfeatures" n={next()} {...p} />)
-    sections.push(
-      <LinkSection key="competes" n={next()} name="competes for" {...p} links={take((e) => e.kind === 'competes-with')} add={{ label: 'link', types: ['problem', 'idea'], kind: 'competes-with', from: 'me' }} />,
-    )
-  }
-  if (card.type === 'feature') {
-    // Its parent (`part of` from it) has its own line under the header; its parts, the ideas it rests on.
-    take((e) => e.kind === 'part-of' && e.fromType === e.toType)
-    sections.push(
-      <PlanSection key="plan" n={next()} {...p} />,
-      <Parts key="parts" n={next()} {...p} />,
-      <Criteria key="criteria" n={next()} {...p} />,
-      <RestsOn key="rests" n={next()} {...p} />,
-    )
-    take((e) => e.kind !== FOR && (e.fromType === 'idea' || e.toType === 'idea'))
-    sections.push(
-      <LinkSection
-        key="for"
-        n={next()}
-        name="for · matched by"
-        {...p}
-        links={take((e) => e.kind === FOR && e.fromId === card.id)}
-        add={{ label: 'customer', types: ['customer'], kind: FOR, from: 'me' }}
-        extra={hasMatches(card, comparisons) ? <MatchedBy card={card} cards={cards} editor={editor} /> : undefined}
-      />,
-    )
-  }
-  if (card.type === 'package') sections.push(<PackagePlan key="plan" n={next()} {...p} />, <Holds key="holds" n={next()} {...p} />)
   const rest = take(() => true)
   sections.push(
-    <LinkSection key="links" n={next()} name={card.type === 'customer' ? 'links' : 'other links'} {...p} links={rest} add={{ label: 'link', types: null, kind: null, from: 'me' }} />,
+    <LinkSection key="links" n={next()} name={def.otherLinks} {...p} links={rest} add={{ label: 'link', types: null, kind: null, from: 'me' }} />,
     <PlanesSection key="planes" n={next()} {...p} />,
     <TasksSection key="tasks" n={next()} card={card} editor={editor} />,
     <TagsSection key="tags" n={next()} {...p} />,
@@ -412,30 +360,10 @@ function Inside({ card, cards, editor }: { card: Card; cards: Card[]; editor: bo
   return (
     <>
       {under && <div className={styles.under}>{under}</div>}
-      {card.type !== 'competitor' && card.type !== 'package' && <Parent card={card} cards={cards} editor={editor} />}
+      {def.abilities.parts && <Parent card={card} cards={cards} editor={editor} />}
       <InPackages card={card} cards={cards} />
       {sections}
     </>
-  )
-}
-
-// A package's rating (D-239, the old D-141): impact and effort; how sure it is comes from what it holds (the line under
-// the header).
-function PackagePlan({ n, card, editor }: P) {
-  const { wid } = useWs()
-  const row = (field: 'impact' | 'effort', values: string[]) => (
-    <>
-      <UiLabel>{field}</UiLabel>
-      <Choice bare clearable options={values} value={card[field]} disabled={!editor} label={field} onChange={(v) => void updateCard(wid, card, { [field]: v }, `${field} of`)} />
-    </>
-  )
-  return (
-    <PanelSection n={n} name="rating">
-      <div className={styles.plan}>
-        {row('impact', FEATURE_IMPACTS)}
-        {row('effort', FEATURE_EFFORTS)}
-      </div>
-    </PanelSection>
   )
 }
 
@@ -447,7 +375,7 @@ function Holds({ n, card, cards, editor }: P) {
   const ids = card.memberIds ?? []
   const tree = packageTree(card, cards, edges)
   // Not a package it's inside (no loops).
-  const around = new Set(cards.filter((c) => c.type === 'package' && packageTree(c, cards, edges).some((r) => r.card.id === card.id)).map((c) => c.id))
+  const around = new Set(cards.filter((c) => typeDef(c.type).abilities.holds && packageTree(c, cards, edges).some((r) => r.card.id === card.id)).map((c) => c.id))
   const set = (next: string[]) => void updateCard(wid, card, { memberIds: next }, 'contents of')
   return (
     <PanelSection n={n} name="holds" count={tree.length || undefined} add={picker.add('card', editor && ids.length < 60)} empty={!tree.length && !picker.picking}>
@@ -477,7 +405,7 @@ function Holds({ n, card, cards, editor }: P) {
         <CardPicker
           card={card}
           cards={cards.filter((c) => isOnPlane(c, planeOf(card)))}
-          types={['customer', 'problem', 'competitor', 'idea', 'feature', 'package']}
+          types={ALL_TYPES}
           exclude={new Set([card.id, ...around, ...tree.map((r) => r.card.id)])}
           make={false}
           onPick={picker.pick((c: Card) => set([...ids, c.id]))}
@@ -488,26 +416,32 @@ function Holds({ n, card, cards, editor }: P) {
   )
 }
 
-// A feature's plan (D-138): priority, status, impact, effort.
-function PlanSection({ n, card, editor }: P) {
+// A section of the type's own choice fields, a row each (a feature's plan D-138, a package's rating D-239): its values
+// from the field, picked or cleared in place.
+function FieldsSection({ n, name, fields, card, editor }: P & { name: string; fields: readonly string[] }) {
   const { wid } = useWs()
-  const row = (label: string, field: 'priority' | 'status' | 'impact' | 'effort', values: string[]) => (
-    <>
-      <UiLabel>{label}</UiLabel>
-      <Choice bare clearable options={values} value={card[field]} disabled={!editor} label={label} onChange={(v) => void updateCard(wid, card, { [field]: v }, `${label} of`)} />
-    </>
-  )
+  const own = typeDef(card.type).fields
   return (
-    <PanelSection n={n} name="plan">
+    <PanelSection n={n} name={name}>
       <div className={styles.plan}>
-        {row('priority', 'priority', FEATURE_PRIORITIES)}
-        {row('status', 'status', FEATURE_STATUSES)}
-        {row('impact', 'impact', FEATURE_IMPACTS)}
-        {row('effort', 'effort', FEATURE_EFFORTS)}
+        {fields.map((key) => {
+          const f = own.find((x) => x.key === key)
+          if (!f) return null
+          return (
+            <Fragment key={key}>
+              <UiLabel>{f.label}</UiLabel>
+              <Choice bare clearable options={[...(f.options ?? [])]} value={(card as Record<string, unknown>)[key] as string | undefined} disabled={!editor} label={f.label} onChange={(v) => void updateCard(wid, card, { [key]: v }, `${f.label} of`)} />
+            </Fragment>
+          )
+        })}
       </div>
     </PanelSection>
   )
 }
+
+// The sections a type names by word (D-499): what the app already draws for that ability or list.
+const ITEM_VIEWS = { status: StatusSection, evidence: EvidenceSection, parts: Parts, profile: CompetitorProfile, restsOn: RestsOn, holds: Holds }
+const LIST_VIEWS: Record<string, (p: P) => ReactNode> = { features: CompetitorFeatures, criteria: Criteria }
 
 // The title, typed in place: Enter or leaving keeps it, Escape puts it back. The card itself isn't typed on any more
 // (the user, once the panel came): a new card opens its panel with this field ready (`cardEditing`).
@@ -572,7 +506,7 @@ function Title({ card, editor }: { card: Card; editor: boolean }) {
     if (keep && t !== card.title) void retitleCard(wid, card, t, fresh)
     else setDraft(card.title)
     if (then === 'shut') useCanvasView.setState({ panelShut: card.id })
-    if (then === 'next' && card.type !== 'package') void makeNext(wid, card, cards, places)
+    if (then === 'next' && !typeDef(card.type).abilities.holds) void makeNext(wid, card, cards, places)
   }
   return (
     <>
@@ -848,8 +782,8 @@ export function CardPicker({
   const root = useRef<HTMLDivElement>(null)
   // A press outside closes it (the field keeps its focus while the list is scrolled).
   useDismiss(root, onClose)
-  // A package is never made from here (only from a selection, D-239).
-  const makeType = !makes || types?.[0] === 'package' ? undefined : types?.[0]
+  // A type that holds cards (a package) is never made from here, only from a selection (D-239).
+  const makeType = !makes || !types?.[0] || typeDef(types[0]).abilities.holds ? undefined : (types[0] as CardType)
   const make = async (title: string) => {
     if (!makeType || !title) return
     // On the plane it's looked at on, under its spot there (D-281).
@@ -865,7 +799,7 @@ export function CardPicker({
     const name = (id: string) => planeTitle(id, { pieces, canvases, canvas })
     const row = (c: Card, key: string, hint: string, browse?: boolean): PromptEntry => {
       const on = planesOf(c, places).map(name)
-      const held = c.type === 'package' ? packageTree(c, all, edges).length : 0
+      const held = typeDef(c.type).abilities.holds ? packageTree(c, all, edges).length : 0
       return cardEntry(c, () => onPick(c), {
         key,
         hint: (hint || [held ? `${held} inside` : '', whereList(on)].filter(Boolean).join(' · ')).toUpperCase(),

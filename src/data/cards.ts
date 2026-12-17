@@ -9,7 +9,7 @@ import { forgetRecent, present, runUi, runUiWith, startUiWith } from '../ops/fir
 import { createCard, createPackage, deleteThings, duplicatePlan, updateCard as updateCardOp } from '../ops/cards'
 
 // What a card is (its types, fields, the doc → card conversion) lives in src/model/cards.ts, without Firebase (S3).
-export { CARD_TYPES, ALL_TYPES, CARD_COLLECTION, CARD, TITLE_MAX, VALIDATIONS, FEATURE_PRIORITIES, FEATURE_STATUSES, FEATURE_IMPACTS, FEATURE_EFFORTS, isOnPlane } from '../model/cards'
+export { CARD_TYPES, ALL_TYPES, CARD_COLLECTION, CARD, TITLE_MAX, VALIDATIONS, isOnPlane } from '../model/cards'
 export type { CardType, AnyType, Validation, CardFields, Card } from '../model/cards'
 import { CARD, CARD_COLLECTION, type AnyType, type Card, type CardFields, type CardType } from '../model/cards'
 import { placeId } from '../model/placement'

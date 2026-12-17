@@ -4,7 +4,7 @@
 // Phase 1 moves every `card.type === '…'` in the app onto these definitions, one step at a time (§9, steps 1.2–1.8).
 import { FOUNDER_PACK } from './packs/founder'
 import type { AnyType } from './cards'
-import type { KnownKind } from './edges'
+import type { Edge, KnownKind } from './edges'
 
 // What a type is for (§4.5): app features written for one meaning (the FOR filter, the confidence rule, the
 // priorities, the agent's skills) find their types by role, never by name. A type with no role is left out of them.
@@ -59,12 +59,24 @@ export type FaceSlots = { head?: string; rows: readonly string[]; foot: readonly
 // its end; `other` the card at the far end is of this type.
 export type LinkMatch = { kinds?: readonly KnownKind[]; not?: readonly KnownKind[]; dir?: 'out' | 'in'; other?: AnyType }
 // A section of links with a name, and what its `+` adds: a link of `kind` to a card of `types`, drawn from this card
-// (`me`) or from the one picked (`other`).
+// (`me`) or from the one picked (`other`); `count`, how many in its head; `matched`, the rows of others' lists matched
+// to this card under it (our feature ≈ a competitor's, D-164).
 export type LinkSection = {
   links: string
   match: readonly LinkMatch[]
   add: { label: string; types: readonly AnyType[]; kind: KnownKind; from: 'me' | 'other' }
   count?: boolean
+  matched?: boolean
+}
+// A section of the type's own choice fields, a row each, by key (a feature's plan, a package's rating).
+export type FieldsSection = { section: string; fields: readonly string[] }
+
+// Whether a link of a card fits a section's rule: the card at its start (`out`) or end (`in`), its kind among `kinds`
+// and not among `not`, the card at the far end of the type `other`.
+export function linkFits(e: Pick<Edge, 'fromId' | 'toId' | 'fromType' | 'toType' | 'kind'>, cardId: string, m: LinkMatch): boolean {
+  const out = e.fromId === cardId
+  const kind = e.kind as KnownKind
+  return (!m.kinds || m.kinds.includes(kind)) && (!m.not || !m.not.includes(kind)) && (!m.dir || (m.dir === 'out') === out) && (!m.other || m.other === (out ? e.toType : e.fromType))
 }
 // The panel's sections in order (§4.3), as CardPanel draws them today: the abilities' and the type's own, its link
 // sections, and `take` (links a section shows elsewhere, kept out of `other links`: parts, what a feature rests on).
@@ -73,12 +85,12 @@ export type PanelItem =
   | 'status'
   | 'evidence'
   | 'parts'
-  | 'plan'
   | 'profile'
   | 'restsOn'
   | 'holds'
   | `list:${string}`
   | LinkSection
+  | FieldsSection
   | { take: readonly LinkMatch[] }
 
 // A link this type expects (§4.4): drawing one from `from` to `to` gives it `kind`; `here` names it on `from`'s panel,

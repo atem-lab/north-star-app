@@ -138,12 +138,12 @@ export const FOUNDER_PACK: readonly CardTypeDef[] = [
     face: { head: 'priority', rows: [], foot: ['status', 'impact', 'effort'] },
     panel: [
       ownParts('feature'),
-      'plan',
+      { section: 'plan', fields: ['priority', 'status', 'impact', 'effort'] },
       'parts',
       'list:criteria',
       'restsOn',
       { take: [{ not: [FOR], other: 'idea' }] },
-      { links: 'for · matched by', match: [{ kinds: [FOR], dir: 'out' }], add: { label: 'customer', types: ['customer'], kind: FOR, from: 'me' } },
+      { ...forSection, links: 'for · matched by', matched: true },
     ],
     relations: [
       { from: 'feature', kind: 'inspired-by', to: 'idea', here: 'rests on', there: 'features', expected: true },
@@ -162,7 +162,7 @@ export const FOUNDER_PACK: readonly CardTypeDef[] = [
     fields: [impact, effort],
     abilities: { ...none, holds: true, plan: true },
     face: { rows: [], foot: [] },
-    panel: ['plan', 'holds'],
+    panel: [{ section: 'rating', fields: ['impact', 'effort'] }, 'holds'],
     relations: [forCustomer('package')],
   },
 ]

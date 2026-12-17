@@ -40,6 +40,15 @@ import { CommitField } from '../../../ui/primitives/CommitField'
 import { Label } from '../../../ui/primitives/Label'
 import { CATEGORY_MAX, FACT_MAX, CRITERION_MAX, LONG_TEXT_MAX, REGION_MAX, TITLE_MAX, URL_MAX } from '../../../model/limits'
 import { cardName } from '../../../model/cardName'
+import { typeDef } from '../../../model/cardTypes'
+import { a } from '../../../model/words'
+
+// The cards a list's rows may be matched to (a competitor's feature ≈ one of ours, D-164): of the type its list
+// matches, on the plane it's looked at on, brought ones too (D-281).
+const matchable = (card: Card, cards: Card[]) => {
+  const to = typeDef(card.type).lists.find((l) => l.matches)?.matches
+  return cards.filter((c) => c.type === to && isOnPlane(c, planeOf(card)))
+}
 import { TagList } from './TagList'
 import { PanelRow } from './PanelRow'
 import { usePicker } from './usePicker'
@@ -165,7 +174,7 @@ function NewFeature({ card, cards, categories, onDone }: { card: Card; cards: Ca
   const [f, setF] = useState<NewCompetitorFeature>({ name: '' })
   const [ours, setOurs] = useState('')
   // Ours on the plane it's looked at on, brought ones too (D-281).
-  const features = cards.filter((c) => c.type === 'feature' && isOnPlane(c, planeOf(card)))
+  const features = matchable(card, cards)
   const add = () => (f.name.trim() ? onDone({ ...f, name: f.name.trim(), category: f.category?.trim() || undefined }, ours || null) : undefined)
   const keys = (e: React.KeyboardEvent) => {
     e.stopPropagation()
@@ -214,7 +223,7 @@ function NewFeature({ card, cards, categories, onDone }: { card: Card; cards: Ca
 function FeatureDetails({ f, card, cards, ours, editor, categories, onClose }: { f: CompetitorFeature; card: Card; cards: Card[]; ours?: Card; editor: boolean; categories: string[]; onClose: () => void }) {
   const { wid, comparisons } = useWs()
   const set = (fields: Partial<CompetitorFeature>) => void updateCompetitorFeature(wid, f.id, fields)
-  const features = cards.filter((c) => c.type === 'feature' && isOnPlane(c, planeOf(card)))
+  const features = matchable(card, cards)
   return (
     <div className={styles.cfOpen}>
       <div className={styles.cfHead}>
@@ -286,7 +295,7 @@ export function Parent({ card, cards, editor }: { card: Card; cards: Card[]; edi
           </div>
         ) : (
           <Button onClick={picker.open}>
-            <span className={styles.plus}>+</span> {card.type === 'idea' ? 'an idea' : `a ${card.type}`}
+            <span className={styles.plus}>+</span> {a(typeDef(card.type).name)}
           </Button>
         )}
       </div>
@@ -438,14 +447,16 @@ export function RestsOn({ n, card, cards, editor }: P) {
   const { wid, edges, evidence } = useWs()
   const picker = usePicker()
   const byId = new Map(cards.map((c) => [c.id, c]))
-  const ideaLinks = edges.filter((e) => e.kind !== FOR && e.kind !== 'part-of' && ((e.fromId === card.id && e.toType === 'idea') || (e.toId === card.id && e.fromType === 'idea')))
+  // What it rests on is the type it's expected to link to (a feature's idea, D-499).
+  const on = typeDef(card.type).relations.find((r) => r.expected)?.to
+  const ideaLinks = edges.filter((e) => !!on && e.kind !== FOR && e.kind !== 'part-of' && ((e.fromId === card.id && e.toType === on) || (e.toId === card.id && e.fromType === on)))
   const ideas = ideaLinks.map((e) => ({ e, c: byId.get(e.fromId === card.id ? e.toId : e.fromId) })).filter((x): x is { e: typeof x.e; c: Card } => !!x.c)
   const sure = confidenceFor(card, cards, edges)
   const parent = edges.find((e) => e.kind === 'part-of' && e.fromId === card.id)
   const parentCard = parent && byId.get(parent.toId)
   const status = (c: Card) => `${c.validation ?? 'no status'}${mismatch(c.validation, evidence.filter((e) => e.nodeId === c.id)) ? ' !' : ''}`
   return (
-    <PanelSection n={n} name="rests on" add={picker.add('idea', editor)} empty={!ideas.length && !parentCard && !picker.picking}>
+    <PanelSection n={n} name="rests on" add={picker.add(on ? typeDef(on).name : '', editor && !!on)} empty={!ideas.length && !parentCard && !picker.picking}>
       {ideas.map(({ e, c }) => (
         <div key={e.id}>
           <PanelRow
@@ -478,7 +489,7 @@ export function RestsOn({ n, card, cards, editor }: P) {
         <CardPicker
           card={card}
           cards={cards}
-          types={['idea']}
+          types={on ? [on] : []}
           exclude={new Set([card.id, ...ideas.map((x) => x.c.id)])}
           onPick={picker.pick((c: Card) => createEdge(wid, card, c, 'inspired-by'))}
           onClose={picker.close}
@@ -523,7 +534,7 @@ export const hasMatches = (card: Card, comparisons: { featureId: string; competi
 export function InPackages({ card, cards }: { card: Card; cards: Card[] }) {
   const { edges } = useWs()
   const around = cards
-    .filter((p) => p.type === 'package' && isOnPlane(p, planeOf(card)))
+    .filter((p) => typeDef(p.type).abilities.holds && isOnPlane(p, planeOf(card)))
     .map((p) => ({ p, depth: packageTree(p, cards, edges).find((r) => r.card.id === card.id)?.depth }))
     .filter((x): x is { p: Card; depth: number } => x.depth !== undefined)
     .sort((a, b) => a.depth - b.depth)

@@ -8,8 +8,8 @@ export function refuse(op: string, message: string, fix: string): never {
   throw new OpsRefused([{ op, message, fix }])
 }
 
-// A word with its article: `an idea`, `a feature`.
-export const a = (word: string) => `${/^[aeiou]/i.test(word) ? 'an' : 'a'} ${word}`
+import { a } from '../model/words'
+export { a }
 // For undo's labels: `an idea`, `a feature`.
 export const one = (type: AnyType) => a(type)
 export const plural = (n: number) => (n === 1 ? 'a card' : `${n} cards`)

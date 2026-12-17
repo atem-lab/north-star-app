@@ -243,10 +243,9 @@
     "typeName": 1
   },
   "src/views/workspace/panels/CardPanel.tsx": {
-    "typeName": 21
+    "typeName": 1
   },
   "src/views/workspace/panels/CardPanelKinds.tsx": {
-    "typeName": 6,
     "kindSwitch": 2
   },
   "src/views/workspace/panels/CardTasks.tsx": {

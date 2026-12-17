@@ -5,7 +5,7 @@ import { ALL_TYPES, CARD_COLLECTION, CARD_TYPES, titleField, type AnyType } from
 import { CARD_PLACEHOLDER } from '../../src/model/cardName'
 import { LINK_KINDS } from '../../src/model/edges'
 import { CARD_TONE } from '../../src/ui/foundation/cardTone'
-import { expectedLinks, findType, linkKindFor, typeDef, typesInOrder, TYPE_ROLES, type LinkSection, type PanelItem } from '../../src/model/cardTypes'
+import { expectedLinks, findType, linkFits, linkKindFor, typeDef, typesInOrder, TYPE_ROLES, type LinkSection, type PanelItem } from '../../src/model/cardTypes'
 
 const KINDS = new Set<string>(LINK_KINDS.map((k) => k.kind))
 const isLinks = (p: PanelItem): p is LinkSection => typeof p === 'object' && 'links' in p
@@ -72,6 +72,7 @@ describe('the Founder pack', () => {
       }
       for (const p of t.panel) {
         if (typeof p === 'string' && p.startsWith('list:')) expect(t.lists.map((l) => `list:${l.key}`)).toContain(p)
+        if (typeof p === 'object' && 'section' in p) for (const k of p.fields) expect(keys, `${t.id}'s ${p.section}: ${k}`).toContain(k)
         if (!isLinks(p)) continue
         expect(KINDS).toContain(p.add.kind)
         for (const ty of p.add.types) expect(types).toContain(ty)
@@ -85,6 +86,19 @@ describe('the Founder pack', () => {
     expect(typesInOrder().filter((t) => t.abilities.parts).map((t) => t.id)).toEqual(parts)
     expect(typesInOrder().filter((t) => t.abilities.holds).map((t) => t.id)).toEqual(['package'])
     expect(typesInOrder().filter((t) => t.abilities.status).map((t) => t.id)).toEqual(['customer', 'problem', 'idea'])
+  })
+
+  it("puts a card's links in the sections they did before the pack", () => {
+    // CardPanel's tests before step 1.4: a link `e` of card `me` (an idea) is in a section when…
+    const e = (kind: string, from: string, fromType: AnyType, to: string, toType: AnyType) => ({ kind, fromId: from, fromType, toId: to, toType })
+    const solves = { kinds: ['solves'], dir: 'out' } as const
+    expect(linkFits(e('solves', 'me', 'idea', 'p', 'problem'), 'me', solves)).toBe(true)
+    expect(linkFits(e('solves', 'i2', 'idea', 'me', 'idea'), 'me', solves)).toBe(false)
+    const features = { not: ['for'], other: 'feature' } as const
+    expect(linkFits(e('inspired-by', 'f', 'feature', 'me', 'idea'), 'me', features)).toBe(true)
+    expect(linkFits(e('relates', 'me', 'idea', 'f', 'feature'), 'me', features)).toBe(true)
+    expect(linkFits(e('for', 'f', 'feature', 'me', 'idea'), 'me', features)).toBe(false)
+    expect(linkFits(e('relates', 'me', 'idea', 'p', 'problem'), 'me', features)).toBe(false)
   })
 
   it('refuses a type it does not know', () => {

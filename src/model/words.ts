@@ -1,6 +1,9 @@
 // Small words every layer writes the same way (D-361): pure, for the views, the ops and the agent alike.
 
 // `1 card`, `3 cards`, `0 cards`; `many` for a word that doesn't take an s (`person`, `people`).
+// A word with its article: `an idea`, `a feature`.
+export const a = (word: string) => `${/^[aeiou]/i.test(word) ? 'an' : 'a'} ${word}`
+
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
 // `person` / `people`, counted.

@@ -7,7 +7,7 @@
 // Pure: no React, no Firebase. `/research` (D-360 step 2) runs its questions through the `research` tool (research.ts).
 import { METHODS, type Method } from './methods'
 import { expectedLinks, typeDef } from '../../model/cardTypes'
-import { a } from '../../ops/util'
+import { a } from '../../model/words'
 
 // Unlinked (the gaps skill): a card missing a link its type expects (D-499: the pack's `expected` relations).
 const unlinked = expectedLinks()
