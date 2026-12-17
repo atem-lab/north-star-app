@@ -52,6 +52,9 @@ const LOOK: Record<string, { glyph: ReactNode; tone?: string }> = {
 }
 
 const seenId = (key: string) => `kind-guide:${key}`
+// What a row shown is kept as in the seen-state: only the lesson's own rows. A workspace's own type's row (madeRow) is
+// never kept: its id is the workspace's, not a lesson's, and every one kept would fill the seen-state's room.
+export const seenIdOf = (row: GuideRow, rows: readonly GuideRow[]): string | null => (rows.includes(row) ? seenId(row.key) : null)
 
 // A row for a workspace's own card type: its meaning (said when it was made), how it was made, no demo.
 function madeRow(key: string | null): GuideRow | null {
@@ -91,10 +94,11 @@ export function KindGuide({ menu, row, where, onHide }: Props) {
 
   // Seen once it has been on show a moment.
   useEffect(() => {
-    if (!cur || hidden) return
-    const t = setTimeout(() => markSeen(seenId(cur.key), cur.v), SEEN_AFTER_MS)
+    const id = cur && !hidden ? seenIdOf(cur, rows) : null
+    if (!id || !cur) return
+    const t = setTimeout(() => markSeen(id, cur.v), SEEN_AFTER_MS)
     return () => clearTimeout(t)
-  }, [cur, hidden, markSeen])
+  }, [cur, rows, hidden, markSeen])
 
   // The panel it's drawn in; looked for again while the menu builds (its rect may come before its list).
   const [host, setHost] = useState<HTMLElement | null>(null)

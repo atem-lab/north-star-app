@@ -24,7 +24,7 @@ const root = new URL('../', import.meta.url)
 const at = (p) => new URL(p, root)
 const read = (p) => readFileSync(at(p), 'utf8')
 
-const { LESSONS, EVENTS, ANCHORS, ROLES, AREAS, FORMATS, PAYLOADS, WITHIN, PLACEHOLDERS, PAGE_IFS } = await import(at('src/onboarding/lessons.ts'))
+const { LESSONS, EVENTS, ANCHORS, ROLES, AREAS, FORMATS, PAYLOADS, WITHIN, PLACEHOLDERS, PAGE_IFS, CANS } = await import(at('src/onboarding/lessons.ts'))
 const { RELEASES } = await import(at('src/onboarding/releases.ts'))
 const { SAMPLE_RELEASES } = await import(at('src/onboarding/releases.sample.ts'))
 
@@ -131,6 +131,7 @@ for (const l of LESSONS) {
       if (p.audience !== undefined && !['new', 'invited'].includes(p.audience)) bad(`${where} has a bad audience "${p.audience}"`)
       if (p.if !== undefined && !PAGE_IFS.includes(p.if)) bad(`${where} has a bad if "${p.if}" (${PAGE_IFS.join(', ')})`)
       if (p.kinds !== undefined && (!Array.isArray(p.kinds) || !p.kinds.length)) bad(`${where} has empty kinds`)
+      for (const k of ['can', 'cannot']) if (p[k] !== undefined && !CANS.includes(p[k])) bad(`${where} has a bad ${k} "${p[k]}" (${CANS.join(', ')})`)
       if (p.extra) {
         checkRoles(`${where} extra`, p.extra.roles, p.roles ?? l.roles)
         const n = words(p.body ?? '') + words(p.extra.line ?? '')

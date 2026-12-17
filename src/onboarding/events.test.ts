@@ -172,7 +172,7 @@ describe('events', () => {
     f.canvasView.set({ editing: [] })
     expect(f.log).toEqual([
       { event: 'edit-on', payload: { kind: 'plane' }, target: 'plane:p1' },
-      { event: 'card-selected', payload: { kind: 'competitor' }, target: 'card:c1' },
+      { event: 'card-selected', payload: { kind: 'competitor', can: ['tags', 'for'] }, target: 'card:c1' },
       { event: 'linking' },
       { event: 'edit-off', payload: { kind: 'plane' } },
     ])
@@ -186,7 +186,7 @@ describe('events', () => {
     expect(f.log).toEqual([])
     f.canvasView.set({ cardSelected: null })
     f.canvasView.set({ cardSelected: 'c1' })
-    expect(f.log).toEqual([{ event: 'card-selected', payload: { kind: 'competitor' }, target: 'card:c1' }])
+    expect(f.log).toEqual([{ event: 'card-selected', payload: { kind: 'competitor', can: ['tags', 'for'] }, target: 'card:c1' }])
   })
 
   it('a write step: what it made, once; a merged step only what it adds; the agent never', () => {
@@ -345,6 +345,32 @@ describe('events, fix round', () => {
     f.setWs(null)
     f.setWs(W({ wid: 'w2' }))
     expect(f.names()).toEqual(['canvas-open'])
+  })
+})
+
+// O1, O3 (card types' review): what a selected card's type can do rides on card-selected; the card types window's
+// opening says nothing more (its `own` was never read, and wrong for a type being made).
+describe('events, card types', () => {
+  it("card-selected says what the card's type can do: a customer, an own type with no abilities, an unknown one", () => {
+    const f = started()
+    f.setWs(W({ cards: [{ id: 'c1', type: 'customer', pieceId: 'p1' }, { id: 'c2', type: 'ct-gone', pieceId: 'p1' }] }))
+    f.canvasView.set({ cardSelected: 'c1' })
+    f.canvasView.set({ cardSelected: 'c2' })
+    expect(f.log.map((e) => e.payload)).toEqual([
+      { kind: 'customer', can: ['status', 'parts', 'tags', 'for'] },
+      { kind: 'ct-gone', can: ['tags'] },
+    ])
+  })
+  it('types-open once, with no payload, for a type of the pack, one of its own or one being made', () => {
+    const f = started()
+    const view = f.canvasView as unknown as { set: (p: Record<string, unknown>) => void }
+    for (const t of ['customer', 'ct-partner', '+new']) {
+      view.set({ typesOpen: t })
+      view.set({ typesOpen: t })
+      view.set({ typesOpen: null })
+      f.advance(DEDUPE_MS + 1)
+    }
+    expect(f.log).toEqual([{ event: 'types-open' }, { event: 'types-open' }, { event: 'types-open' }])
   })
 })
 

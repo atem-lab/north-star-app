@@ -6,6 +6,8 @@ import type { Piece } from '../../data/model'
 import type { Label } from '../../data/labels'
 import type { Card } from '../../data/cards'
 import type { TableSetup } from '../../data/table'
+import type { AnyType } from '../../model/cards'
+import type { CardTypeDoc } from '../../model/ownTypes'
 import { change, cursor, key, pointOf, run, set, wait, type Action, type Step, type Target } from '../director'
 import { P, pazar, workspace, WID } from './pazar'
 import { planeArea, useCanvasView } from '../../views/workspace/canvas/viewStore'
@@ -187,4 +189,51 @@ export const unframeFromMore = (id: string, at: number): Step[] => [
   { do: wait(300) },
   { do: cursor.press() },
   { do: set((ws) => ({ ...ws, pieces: ws.pieces.map((p) => (p.id === id ? { ...p, open: true } : p)) }), 'unframed') },
+]
+
+// A card made and named as `+` makes one (D-250), the stage writing nothing: the card appears (set(), what `addCard`
+// would have made) after the menu's own refused make has said so, picked with its title ready; the title typed at a
+// person's pace, Enter keeps it, and what the title would write shown with set().
+export const madeAndNamed = (fresh: Card, title: string, appears: string, each = 62): Step[] => [
+  { do: set((ws) => ({ ...ws, cards: [...ws.cards, fresh] }), appears) },
+  { do: wait(60) },
+  { do: run(() => useCanvasView.setState({ cardSelected: fresh.id, cardEditing: fresh.id, fresh: fresh.id, cardMulti: [] }), 'its panel, the title ready') },
+  { do: wait(640) },
+  ...type(title, each),
+  { do: wait(400) },
+  { do: key('↵') },
+  { do: set((ws) => ({ ...ws, cards: ws.cards.map((c) => (c.id === fresh.id ? { ...c, title } : c)) }), 'named') },
+]
+
+// ——— a workspace's own card type (D-499) ———
+
+// Partner, as the card types window makes one: gold, a stage on its face, what they bring only in its panel. Only data
+// (a type, a card), never a collection: the same wherever the stage keeps its cards.
+export const PARTNER: CardTypeDoc = {
+  id: 'ct-partner',
+  name: 'Partner',
+  tone: 'gold',
+  icon: 'people',
+  meaning: 'Someone we sell through or build with.',
+  fields: [
+    { key: 'stage', label: 'stage', kind: 'choice', options: ['talking', 'signed'], show: 'face' },
+    { key: 'brings', label: 'what they bring', kind: 'long', show: 'panel' },
+  ],
+  createdAt: workspace.createdAt,
+}
+// The small plane with a customer on it, and the workspace's Partner.
+export const withPartner = () => ({ ...smallPlane([moved('c-office', PLANE_K, 0, 0)]), cardTypes: [PARTNER] })
+// A Partner under the customer, its stage `talking` (a card's type is the pack's in TS; an own one's id is a string the
+// type list knows).
+export const kiosk = (title: string): Card => ({ id: 'k-kiosk', type: PARTNER.id as AnyType, pieceId: PLANE_K, title, x: 0, y: 175, values: { stage: 'talking' } })
+// The card types window from a right-click at `spot` on the plane: `types` typed into the menu's find brings its last
+// row up first and lit, in sight on any stage, and Enter takes it.
+export const toTypesWindow = (spot: Target): Step[] => [
+  { at: 200, do: cursor.to(spot, 600) },
+  { do: wait(300) },
+  { do: rightClick(spot) },
+  { do: wait(500) },
+  ...type('types', 60),
+  { do: wait(500) },
+  { do: key('↵') },
 ]

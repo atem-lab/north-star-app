@@ -1,6 +1,6 @@
 // Card types made by people (D-499 step 3.1, docs/specs/card-types.md) as situations (D-472, docs/specs/situations.md):
-// the window opened from a plane's `+`, a type named in it, and that type's card in the `+`; a viewer reads the types;
-// Settings' page of them, opening one over itself.
+// the window opened from a plane's `+`, a type named in it, and that type's card in the `+`; a viewer reads the types,
+// and an editor reads the Founder pack's (`see its type…`, never `edit`); Settings' page of them, opening one over itself.
 import type { Situation } from '../../../situations/situation'
 
 // Pressed in the page by its selector: the menu's rows and the side list's item say their words in capitals.
@@ -9,6 +9,16 @@ const click = (sel: string) => {
   all[all.length - 1]?.click()
   return all.length > 0
 }
+
+// A right-click on the plane's last card (a customer, problem or idea of the Founder pack on 01 Lunch).
+const rightClickLastCard = () => {
+  const card = [...document.querySelectorAll('[data-target^="card:"]')].at(-1)
+  const r = card?.getBoundingClientRect()
+  if (r) card!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, button: 2 }))
+}
+// The menu's row for the card's type, and what it says (its label, without its icon's words).
+const TYPE_ROW = '[role=menu] [data-key="type"]'
+const rowWords = (sel: string) => document.querySelector(sel)?.textContent?.trim().toLowerCase() ?? ''
 
 const situations: Situation[] = [
   {
@@ -39,18 +49,32 @@ const situations: Situation[] = [
     page: 'workspace',
     path: '/workspaces/pazar?focus=p-lunch',
     given: { person: 'viewer' },
-    sees: "A viewer's right-click on a card offers `edit its type…`; the window reads the customer, with no `+ new type` and nothing to type in.",
+    sees: "A viewer's right-click on a card offers `see its type…`; the window reads the card's type, with no `+ new type` and nothing to type in.",
     steps: async (s) => {
       await s.sees('Office workers')
-      await s.read(() => {
-        const card = [...document.querySelectorAll('[data-target^="card:"]')].at(-1)
-        const r = card?.getBoundingClientRect()
-        if (r) card!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, button: 2 }))
-      })
-      await s.until('its menu should offer edit its type…', () => s.read(() => !!document.querySelector('[role=menu] [data-key="type"]')))
-      await s.read(click, '[role=menu] [data-key="type"]')
+      await s.read(rightClickLastCard)
+      await s.until('its menu should offer its type', () => s.read((sel) => !!document.querySelector(sel), TYPE_ROW))
+      s.check('a viewer should be offered see its type…', (await s.read(rowWords, TYPE_ROW)) === 'see its type…')
+      await s.read(click, TYPE_ROW)
       await s.sees('Founder pack')
       s.check('a viewer should get no + new type', !(await s.read(() => document.body.textContent?.toLowerCase().includes('+ new type'))))
+    },
+    from: 'D-499',
+  },
+  {
+    name: "card types: an editor reads the Founder pack's types, never edits them",
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    sees: "An editor's right-click on a card of the Founder pack offers `see its type…` (only a workspace's own type offers `edit its type…`); the window reads it, with `+ new type` in its list.",
+    steps: async (s) => {
+      await s.sees('Office workers')
+      await s.read(rightClickLastCard)
+      await s.until('its menu should offer its type', () => s.read((sel) => !!document.querySelector(sel), TYPE_ROW))
+      s.check("an editor should be offered see its type… on a Founder pack's card", (await s.read(rowWords, TYPE_ROW)) === 'see its type…')
+      await s.read(click, TYPE_ROW)
+      await s.sees('Founder pack')
+      await s.sees('+ new type')
     },
     from: 'D-499',
   },

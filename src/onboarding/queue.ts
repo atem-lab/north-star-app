@@ -19,7 +19,7 @@
 // - Cooldown: after one closes, the next automatic one (from `canvas-open`, someone else's doing) waits 20 s;
 //   one that answers an action waits only for calm.
 // - tipsOff: nothing shows by itself; `play()` (the `?` guide) still does.
-// - Roles: the lesson's roles, then each page's (default the lesson's), audience and kinds; nothing left, nothing shown.
+// - Roles: the lesson's roles, then each page's (default the lesson's), audience, kinds and `can`; nothing left, nothing shown.
 // - Never twice: seen at its version (or closed this session) never shows by itself; an armed newer version (`NEW`) does.
 // - A surface's own lesson goes first (O11): a lesson `within` a surface (a wizard, a menu, setup, the finder, Settings,
 //   the threads panel, following; not typing, which opens nothing) is due while that surface is open, and another
@@ -138,7 +138,14 @@ function whenMatches(when: Match | undefined, payload: Payload): boolean {
   return true
 }
 
-// The pages this person gets: the page's roles (default the lesson's), its audience, the trigger's kind, its `if`.
+// A page's `can` / `cannot` against what the trigger says the card's type can do; nothing said (played from `?`), it fits.
+function canFits(p: Page, can: unknown): boolean {
+  if (!Array.isArray(can)) return true
+  return (!p.can || can.includes(p.can)) && (!p.cannot || !can.includes(p.cannot))
+}
+
+// The pages this person gets: the page's roles (default the lesson's), its audience, the trigger's kind and what its
+// card's type can do, its `if`.
 export function pagesFor(l: Lesson, role: Role | null, audience: Audience, payload: Payload, pageIf: (c: NonNullable<Page['if']>) => boolean): Page[] {
   if (l.format !== 'welcome' && l.format !== 'lesson') return []
   return l.pages.filter(
@@ -146,6 +153,7 @@ export function pagesFor(l: Lesson, role: Role | null, audience: Audience, paylo
       fitsRole(p.roles ?? l.roles, role) &&
       (!p.audience || p.audience === audience) &&
       (!p.kinds || p.kinds.includes(payload.kind as string)) &&
+      canFits(p, payload.can) &&
       (!p.if || pageIf(p.if)),
   )
 }

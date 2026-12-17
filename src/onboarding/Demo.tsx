@@ -33,6 +33,8 @@ BUILT.push('text-edit', 'sticky', 'section', 'finder-heading', 'matrix-wizard', 
 BUILT.push('deck-filter', 'task-panel', 'task-learned', 'card-deck', 'priorities', 'side-view', 'side-mine', 'timeline-scroll', 'timeline-draw', 'doc-beside', 'documents', 'doc-place', 'deck-add')
 // O13: the side nav's pages, together, canvases.
 BUILT.push('sidenav-fit', 'peers-cursors', 'follow', 'thread', 'threads-panel', 'canvases')
+// Card types (D-499): the kind guide's row, a card made another type, the window and a made type's card.
+BUILT.push('kind-types', 'card-retype', 'card-type-make', 'card-type-delete', 'own-card-made')
 const playable = (scene: string) => (BUILT.includes(scene) ? scene : 'plane-drag')
 
 type Msg = { ns: typeof DEMO_NS; type: string; [k: string]: unknown }

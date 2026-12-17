@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LESSONS, type Lesson } from './lessons'
-import { CALM_MS, COOLDOWN_MS, GIVE_UP_MS, PAUSE_CAP_MS, countsAsMenu, createQueue, hintWaits, type Busy, type ProgressView } from './queue'
+import { CALM_MS, COOLDOWN_MS, GIVE_UP_MS, PAUSE_CAP_MS, countsAsMenu, createQueue, hintWaits, pagesFor, type Busy, type ProgressView } from './queue'
 import type { Role } from './lessons'
 
 const ALL: Role[] = ['owner', 'editor', 'viewer']
@@ -547,5 +547,24 @@ describe('empty states beside the queue (O16c)', () => {
 describe('no lesson lingers after a menu now (D-349: none shows over a menu)', () => {
   it('linger is set on none', () => {
     expect(LESSONS.filter((l) => l.linger).map((l) => l.id)).toEqual([])
+  })
+})
+
+// O1 (card types' review): a page may ask what the card's type can do (`can`, `cannot`), as the trigger says it.
+describe("a page asks what the card's type can do", () => {
+  const panel = LESSONS.find((l) => l.id === 'card-panel')!
+  const tabs = (payload: Record<string, unknown>, role: Role = 'editor') => pagesFor(panel, role, 'new', payload, () => true).map((p) => p.tab)
+  it("an own type with no abilities gets no status, for or tasks page, and still `Another type`", () => {
+    expect(tabs({ kind: 'ct-partner', can: ['tags'] })).toEqual(['panel', 'type'])
+  })
+  it('a customer gets evidence, for and tasks; a competitor no evidence or tasks', () => {
+    expect(tabs({ kind: 'customer', can: ['status', 'parts', 'tags', 'for'] })).toEqual(['panel', 'evidence', 'for', 'tasks', 'type'])
+    expect(tabs({ kind: 'competitor', can: ['tags', 'for'] })).toEqual(['panel', 'for', 'features', 'type'])
+  })
+  it('a package never gets `Another type` (it has none)', () => {
+    expect(tabs({ kind: 'package', can: ['holds', 'plan', 'tags', 'for'] })).toEqual(['panel', 'for'])
+  })
+  it('played from `?` (nothing said of the type) every page that fits the role', () => {
+    expect(tabs({})).toEqual(['panel', 'evidence', 'for', 'tasks', 'type'])
   })
 })

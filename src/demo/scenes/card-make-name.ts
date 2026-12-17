@@ -3,9 +3,8 @@
 // (shown with set(), what `addCard` would have made) with its panel open, the title field ready; a title typed at a
 // person's pace, Enter keeps it (the panel shuts, the card stays, named). What the title would write shown with set().
 import type { Card } from '../../data/cards'
-import { useCanvasView } from '../../views/workspace/canvas/viewStore'
-import { aim, cursor, inFocus, key, run, set, wait, type Scene } from '../director'
-import { PLANE_K, focusRoute, moved, rightClick, smallPlane, type } from '../fixtures/kit'
+import { aim, cursor, inFocus, wait, type Scene } from '../director'
+import { PLANE_K, focusRoute, madeAndNamed, moved, rightClick, smallPlane, type } from '../fixtures/kit'
 import { stage, view } from '../fixtures/o10'
 
 const fresh: Card = { id: 'r-noon', type: 'problem', pieceId: PLANE_K, title: '', x: 0, y: 175 }
@@ -34,15 +33,7 @@ const scene: Scene = {
     { do: cursor.to(aim(PROBLEM, 0.3, 0.5), 600) },
     { do: wait(300) },
     { do: cursor.press() },
-    { do: set((ws) => ({ ...ws, cards: [...ws.cards, fresh] }), 'a problem appears') },
-    // After the menu's own (refused) make has said it made nothing: the new card picked, its title ready (D-250).
-    { do: wait(60) },
-    { do: run(() => useCanvasView.setState({ cardSelected: fresh.id, cardEditing: fresh.id, fresh: fresh.id, cardMulti: [] }), 'its panel, the title ready') },
-    { do: wait(640) },
-    ...type(TITLE, 62),
-    { do: wait(400) },
-    { do: key('↵') },
-    { do: set((ws) => ({ ...ws, cards: ws.cards.map((c) => (c.id === fresh.id ? { ...c, title: TITLE } : c)) }), 'named') },
+    ...madeAndNamed(fresh, TITLE, 'a problem appears'),
     { do: wait(300) },
   ],
 }

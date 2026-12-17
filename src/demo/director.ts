@@ -64,6 +64,9 @@ export type Scene = {
   // Done to the fresh stage before it settles (a camera put somewhere, a piece's view framed): part of the first frame,
   // not a step.
   setup?: Action[]
+  // Parts the scene opens (a window fetched when opened, D-458): loaded before its first frame, so a seek's quick
+  // steps find what they press, as a person's would after its short wait.
+  parts?: readonly { load: () => Promise<unknown> }[]
   // The agent mounted beside the screen (its orb in the corner), as the app's WorkspaceLayout does: check:flows' stages
   // (flowStages.ts). The lessons' scenes leave it out (its lessons wait for its redesign, D-312).
   agent?: boolean
@@ -723,6 +726,7 @@ async function reset() {
   mark(null)
   Object.assign(cursor, { down: false, over: null, downOn: null, shown: true, meant: null })
   chipUntil = -1
+  await Promise.all((scene.parts ?? []).map((p) => p.load()))
   ctx = await remount()
   for (const a of scene.setup ?? []) {
     a.start?.(ctx)

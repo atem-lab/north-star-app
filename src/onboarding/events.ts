@@ -15,8 +15,9 @@ import { canvasOf } from '../model/canvases'
 import { fromCardsDoc } from '../model/cardMove'
 import { TYPE_OF_COLLECTION } from '../model/fromDocs'
 import { isOwnTypeId, OWN_CARDS } from '../model/ownTypes'
-import { findType, typeCan } from '../model/cardTypes'
-import type { LessonEvent } from './lessons'
+import { findType, typeCan, unknownType } from '../model/cardTypes'
+import { FOR } from '../model/edges'
+import { CANS, type Can, type LessonEvent } from './lessons'
 import type { LearnEvent, Payload } from './queue'
 import { DEDUPE_MS, learn, setLearnClock } from './learn'
 import { busyCode } from './onboarding.parts'
@@ -143,6 +144,14 @@ function asOwnCollection(col: string, data: Doc | null, before: Doc | null): { c
 }
 // The filters' fields as the dock names them (SHOW FOR TAG REGION LINKS).
 const FILTER_KINDS: Record<string, string> = { hide: 'show', for: 'for', tags: 'tag', regions: 'region', links: 'links' }
+
+// What a card's type can do, as the lessons' pages ask it (lessons.ts' CANS): its abilities, and `for` when it is tagged
+// for a customer or is the customer (a `for` relation from it, or the `who` role). An unknown type can do what one does.
+function cansOf(type: string): Can[] {
+  const t = findType(type) ?? unknownType(type)
+  const tagged = t.role === 'who' || t.relations.some((r) => r.kind === FOR && r.from === t.id)
+  return CANS.filter((c) => (c === 'for' ? tagged : t.abilities[c]))
+}
 
 const textKind = (d: { kind?: unknown; size?: unknown }) => (typeof d.kind === 'string' ? d.kind : d.size === 'note' ? 'paragraph' : 'heading')
 
@@ -393,15 +402,15 @@ export function attach(s: Sources): () => void {
         } else {
           const card = w?.cards.find((c) => c.id === sel)
           // A card just made is picked for its naming panel (D-250), not by the person: only a pick later counts.
-          if (card && n.fresh !== sel) learn('card-selected', { kind: card.type }, `card:${card.id}`)
+          if (card && n.fresh !== sel) learn('card-selected', { kind: card.type, can: cansOf(card.type) }, `card:${card.id}`)
         }
       }
       if (n.cardMulti.length > 1 && p.cardMulti.length < 2) learn('cards-multi', { count: n.cardMulti.length })
       if (n.linkSelected && n.linkSelected !== p.linkSelected) learn('link-selected', { kind: w?.edges.find((e) => e.id === n.linkSelected)?.kind ?? 'relates' })
       if (n.linking && !p.linking) learn('linking')
       if (n.drawing && !p.drawing) learn('drawing-section')
-      // The card types window (D-499 step 3.1), on one of the workspace's own or one of the pack's.
-      if (n.typesOpen && !p.typesOpen) learn('types-open', { own: isOwnTypeId(n.typesOpen) })
+      // The card types window (D-499 step 3.1), on any type or on one being made: the lesson is the same.
+      if (n.typesOpen && !p.typesOpen) learn('types-open')
       if (n.packing && !p.packing) learn('packing')
       if (n.bringing && !p.bringing) learn('bringing')
       if (n.toCanvas && !p.toCanvas) learn('to-canvas', { share: !!n.toCanvas.share })

@@ -48,7 +48,8 @@ export const PAYLOADS: Record<LessonEvent, readonly string[]> = {
   'focus-out': ['kind'],
   'edit-on': ['kind'],
   'edit-off': ['kind'],
-  'card-selected': ['kind'],
+  // `can`: what the card's type can do (CANS), for the pages that ask it.
+  'card-selected': ['kind', 'can'],
   'cards-multi': ['count'],
   'link-selected': ['kind'],
   linking: [],
@@ -101,7 +102,7 @@ export const PAYLOADS: Record<LessonEvent, readonly string[]> = {
   'task-given': ['byOther'],
   'peer-joined': [],
   'edit-refused': [],
-  'types-open': ['own'],
+  'types-open': [],
   'canvas-switch': [],
   'plus-open': ['plane'],
   'context-menu': ['kind'],
@@ -135,6 +136,11 @@ export type Format = (typeof FORMATS)[number]
 export const PLACEHOLDERS = ['owner', 'peer', 'piece'] as const
 // What a page may wait for: the side nav's tasks button (shown while the canvas has a deck or a timeline, TasksTool.tsx).
 export const PAGE_IFS = ['has-tasks-button'] as const
+// What a card's type can do, as a page may ask it (`can`, `cannot`): its abilities (model/cardTypes.ts' TypeAbilities),
+// and `for`, tagged for a customer (a `for` link from it, or the customer it is for). The trigger says it (card-selected's
+// `can`, events.ts); played from `?`, nothing is said and every page shows.
+export const CANS = ['status', 'parts', 'holds', 'plan', 'tags', 'for'] as const
+export type Can = (typeof CANS)[number]
 
 // An event's payload must match: a value, or one of a list.
 export type Match = Record<string, string | boolean | readonly string[]>
@@ -155,6 +161,9 @@ export type Page = {
   if?: (typeof PAGE_IFS)[number]
   // Only when the trigger's `kind` is one of these (a stuck table opens beside, a stuck deck in Tasks).
   kinds?: readonly string[]
+  // Only when the card's type can (or can't) do this, as the trigger's `can` says (a page about status, a package's).
+  can?: Can
+  cannot?: Can
   // A line added after the body for these roles (the viewer's on the welcome's last page).
   extra?: { roles: readonly Role[]; line: string }
 }
@@ -318,16 +327,16 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'card-panel', v: 4, format: 'lesson', roles: ALL, area: 'planes', since: 'D-221, D-137, D-044, D-225, D-226, D-254, D-349, D-378, D-499',
+    id: 'card-panel', v: 5, format: 'lesson', roles: ALL, area: 'planes', since: 'D-221, D-137, D-044, D-225, D-226, D-254, D-349, D-378, D-499',
     trigger: [{ event: 'card-selected' }],
     pages: [
       { title: 'Everything about a card', tab: 'panel', body: 'The panel on the right holds what a card is, what backs it, its links by meaning, its tags and notes, all edited in place. Drag its left edge to widen it; `esc` closes it.', scene: 'card-panel' },
-      { title: 'Is it true?', tab: 'evidence', body: 'Customers, problems and ideas have a status: hypothesis, testing, validated, invalidated. Evidence for or against shows on the card as cells, filled for, hollow against; `!` when they disagree.', scene: 'evidence' },
-      { title: "Who it's for", tab: 'for', body: "A `for` link tags a card with a customer, so each customer is a segment. The plane's filter, FOR, then shows only that customer's cards.", scene: 'for-filter' },
+      { can: 'status', title: 'Is it true?', tab: 'evidence', body: 'Customers, problems and ideas have a status: hypothesis, testing, validated, invalidated. Evidence for or against shows on the card as cells, filled for, hollow against; `!` when they disagree.', scene: 'evidence' },
+      { can: 'for', title: "Who it's for", tab: 'for', body: "A `for` link tags a card with a customer, so each customer is a segment. The plane's filter, FOR, then shows only that customer's cards.", scene: 'for-filter' },
       { kinds: ['competitor'], title: 'Their features inside', tab: 'features', body: "A competitor holds its features as small cards inside it. Point at it to see them; open its panel to add more and match them to ours.", scene: 'competitor-features' },
       { kinds: ['feature'], roles: EDITORS, title: 'Parts fold inside', tab: 'parts', body: 'A feature can hold parts, linked as part of. `−` folds them into the card as a tree; a part’s panel shows its parent.', scene: 'parts' },
-      { roles: EDITORS, title: 'Tasks test cards', tab: 'tasks', body: 'The panel lists a card’s tasks and adds new ones. A card being tested offers `+ test it`; once that task is done, `+ log what it taught` turns its result into evidence.', scene: 'task-learned' },
-      { roles: EDITORS, title: 'Another type', tab: 'type', body: '`change type` in its panel, or a right-click, makes a card another type. It asks first and says what carries over; the rest goes into its notes. Its links and tasks stay, and undo brings it back.', scene: 'card-retype' },
+      { can: 'status', roles: EDITORS, title: 'Tasks test cards', tab: 'tasks', body: 'The panel lists a card’s tasks and adds new ones. A card being tested offers `+ test it`; once that task is done, `+ log what it taught` turns its result into evidence.', scene: 'task-learned' },
+      { cannot: 'holds', roles: EDITORS, title: 'Another type', tab: 'type', body: '`change type` in its panel, or a right-click, makes a card another type. It asks first and says what carries over; the rest goes into its notes. Its links and tasks stay, and undo brings it back.', scene: 'card-retype' },
     ],
   },
   {
@@ -335,15 +344,15 @@ export const LESSONS: readonly Lesson[] = [
     trigger: [{ event: 'types-open' }],
     pages: [
       { title: 'Kinds of card', tab: 'types', body: "Each card is of a type: its name, colour, fields and what it can do. The Founder pack's six are here to read; your workspace's own sit under them.", scene: 'kind-types' },
-      { roles: EDITORS, title: 'Make your own', tab: 'own', body: '`+ new type` names one. Give it a colour, a sign and fields, each on the card or only in its panel. A change reaches every card of it at once.' },
-      { roles: EDITORS, title: 'Taking things away', tab: 'delete', body: 'Deleting a field asks first when cards hold a value in it. A type goes only once no card is of it: `change type` moves them first.' },
+      { roles: EDITORS, title: 'Make your own', tab: 'own', body: '`+ new type` names one. Give it a colour, a sign and fields, each on the card or only in its panel. A change reaches every card of it at once.', scene: 'card-type-make' },
+      { roles: EDITORS, title: 'Taking things away', tab: 'delete', body: 'Deleting a field asks first when cards hold a value in it. A type goes only once no card is of it: `change type` moves them first.', scene: 'card-type-delete' },
     ],
   },
   {
     id: 'own-card-made', v: 1, format: 'lesson', roles: EDITORS, area: 'planes', since: 'D-499',
     trigger: [{ event: 'card-made', when: { own: true } }],
     pages: [
-      { title: 'A card of your own type', tab: 'card', body: "It's made and named as any card. Its fields are in its panel; the ones you put on its face show on the card. `edit its type…` on its right-click changes the type." },
+      { title: 'A card of your own type', tab: 'card', body: "It's made and named as any card. Its fields are in its panel; the ones you put on its face show on the card. `edit its type…` on its right-click changes the type.", scene: 'own-card-made' },
     ],
   },
   {
