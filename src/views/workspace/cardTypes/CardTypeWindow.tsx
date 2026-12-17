@@ -28,6 +28,7 @@ import { HazardConfirm } from '../../../ui/patterns/HazardConfirm'
 import { Select } from '../../../ui/patterns/Select'
 import styles from './CardTypeWindow.module.css'
 import { NEW_TYPE } from '../canvas/viewStore'
+import type { UpdateCardTypeArgs } from '../../../ops/cardTypes'
 
 const KIND: Record<TypeField['kind'], string> = {
   text: 'text',
@@ -70,9 +71,11 @@ function sample(t: CardTypeDef): Card {
   return { id: `sample-${t.id}`, type: t.id as Card['type'], pieceId: 'p', title: t.placeholder || `A ${t.name.toLowerCase()}`, x: 0, y: 0, ...(t.fixed ? {} : { values }) }
 }
 
-// A field as the window changes it: one there by its key, a new one without (the op's `fields`, ops/cardTypes.ts).
-export type FieldChange = { key?: string; label: string; kind?: OwnFieldKind; options?: string[]; show?: FieldPlace }
-export type TypeChange = { name?: string; plural?: string; tone?: string; icon?: string; meaning?: string; fields?: FieldChange[] }
+// A field as the window shows it.
+type FieldShown = { key: string; label: string; kind?: OwnFieldKind; options?: string[]; show?: FieldPlace }
+// What the window changes: the type's words, and its fields by steps naming each by its key (ops/cardTypes.ts), so
+// only a field or value it drops loses what cards hold.
+export type TypeChange = Omit<UpdateCardTypeArgs, 'type'>
 
 // Writing a workspace's own type (step 3.3): the caller's (the app's ops, the gallery's made-up store). `create` gives
 // the new type's id, or null when it was refused (said by the caller).
@@ -222,12 +225,12 @@ function OwnTypeForm({ doc, cards, change, remove }: { doc: CardTypeDoc; cards: 
   const [ask, setAsk] = useState<Ask | null>(null)
   const use = typeUse(cards, doc.id)
   const face = faceRows(doc)
-  const fields: FieldChange[] = (doc.fields ?? []).map((f) => ({ key: f.key, label: f.label, kind: f.kind as OwnFieldKind, show: face.includes(f.key) ? 'face' : 'panel', ...(f.kind === 'choice' ? { options: f.options ?? [] } : {}) }))
+  const fields: FieldShown[] = (doc.fields ?? []).map((f) => ({ key: f.key, label: f.label, kind: f.kind as OwnFieldKind, show: face.includes(f.key) ? 'face' : 'panel', ...(f.kind === 'choice' ? { options: f.options ?? [] } : {}) }))
   // A field deleted: at once when no card holds a value in it (undo brings it back), else asked first.
   const drop = (i: number) => {
     const f = fields[i]
-    const go = () => setFields(fields.filter((_, j) => j !== i))
-    const n = use.values[f.key!] ?? 0
+    const go = () => change({ drop: [f.key] })
+    const n = use.values[f.key] ?? 0
     if (!n) return go()
     setAsk({ title: `Delete ${f.label}?`, line: `${cardsWord(n)} ${n === 1 ? 'has' : 'have'} a value in it; the values go with it.`, confirm: 'delete the field', go })
   }
@@ -236,19 +239,18 @@ function OwnTypeForm({ doc, cards, change, remove }: { doc: CardTypeDoc; cards: 
     const f = fields[i]
     const next = typed.split(',').map((o) => o.trim()).filter(Boolean)
     const lost = (f.options ?? []).filter((o) => !next.includes(o))
-    const go = () => at(i, { options: next })
-    const n = cards.filter((c) => c.type === doc.id && lost.includes(String(c.values?.[f.key!] ?? ''))).length
+    const added = next.filter((o) => !(f.options ?? []).includes(o))
+    const go = () => change({ choices: [{ key: f.key, add: added, drop: lost }] })
+    const n = cards.filter((c) => c.type === doc.id && lost.includes(String(c.values?.[f.key] ?? ''))).length
     if (!n) return go()
     setAsk({ title: `Take ${lost.join(', ')} away?`, line: `${cardsWord(n)} ${n === 1 ? 'has' : 'have'} it as ${f.label}; ${n === 1 ? 'it goes' : 'those go'} with it.`, confirm: 'take it away', go })
   }
   const onFace = fields.filter((f) => f.show === 'face').length
-  const setFields = (next: FieldChange[]) => change({ fields: next })
-  const at = (i: number, f: Partial<FieldChange>) => setFields(fields.map((x, j) => (j === i ? { ...x, ...f } : x)))
   const move = (i: number, by: number) => {
-    const next = [...fields]
-    const [f] = next.splice(i, 1)
-    next.splice(i + by, 0, f)
-    setFields(next)
+    const next = fields.map((f) => f.key)
+    const [k] = next.splice(i, 1)
+    next.splice(i + by, 0, k)
+    change({ order: next })
   }
   return (
     <div className={styles.form}>
@@ -284,7 +286,7 @@ function OwnTypeForm({ doc, cards, change, remove }: { doc: CardTypeDoc; cards: 
                 wide
                 label={
                   <span className={styles.fieldName}>
-                    <CommitField line look="bare" empty="undo" label={`The field ${f.label}`} maxLength={OWN_TYPE_NAME_MAX} value={f.label} onSave={(v) => at(i, { label: v })} />
+                    <CommitField line look="bare" empty="undo" label={`The field ${f.label}`} maxLength={OWN_TYPE_NAME_MAX} value={f.label} onSave={(v) => change({ rename: [{ key: f.key, label: v }] })} />
                     <ButtonGroup>
                       <Button icon size="sm" label={`Move ${f.label} up`} disabled={i === 0} onClick={() => move(i, -1)}>
                         <UpIcon />
@@ -300,13 +302,13 @@ function OwnTypeForm({ doc, cards, change, remove }: { doc: CardTypeDoc; cards: 
                 }
                 hint={
                   SAFE_TURNS[kind]?.length ? (
-                    <Select<OwnFieldKind> ariaLabel={`${f.label}'s kind`} value={kind} options={[kind, ...SAFE_TURNS[kind]].map((k) => ({ value: k, label: KIND[k] }))} onChange={(k) => at(i, { kind: k })} />
+                    <Select<OwnFieldKind> ariaLabel={`${f.label}'s kind`} value={kind} options={[kind, ...SAFE_TURNS[kind]].map((k) => ({ value: k, label: KIND[k] }))} onChange={(k) => change({ turn: [{ key: f.key, kind: k }] })} />
                   ) : (
                     KIND[kind]
                   )
                 }
               >
-                <Choice label={`Where ${f.label} shows`} bare boxed options={FIELD_PLACES} value={f.show} onChange={(show) => at(i, { show })} disabled={f.show === 'panel' && onFace >= OWN_FACE_ROWS_MAX} />
+                <Choice label={`Where ${f.label} shows`} bare boxed options={FIELD_PLACES} value={f.show} onChange={(show) => change({ place: [{ key: f.key, show }] })} disabled={f.show === 'panel' && onFace >= OWN_FACE_ROWS_MAX} />
               </Row>
               {kind === 'choice' && (
                 <Row wide label="its values" hint="Commas between them.">
@@ -316,7 +318,7 @@ function OwnTypeForm({ doc, cards, change, remove }: { doc: CardTypeDoc; cards: 
             </div>
           )
         })}
-        <AddRow onAdd={(label, kind) => setFields([...fields, { label, kind, show: onFace < OWN_FACE_ROWS_MAX ? 'face' : 'panel' }])} />
+        <AddRow onAdd={(label, kind) => change({ add: [{ label, kind, show: onFace < OWN_FACE_ROWS_MAX ? 'face' : 'panel' }] })} />
       </Section>
       <Section label="delete">
         <Row label={`delete ${doc.name}`} hint={use.cards ? `${cardsWord(use.cards)} ${use.cards === 1 ? 'is' : 'are'} ${doc.name}: delete ${use.cards === 1 ? 'it' : 'them'} first.` : 'No card is of it.'}>

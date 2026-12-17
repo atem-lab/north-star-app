@@ -10,7 +10,7 @@ import { addCard } from '../../../data/cards'
 import { cardsOn } from '../../../data/places'
 import { addLabel, CANVAS, PARA_W, STICKY_H, STICKY_W, TITLE_W } from '../../../data/labels'
 import { snap } from '../../../data/grid'
-import { bringIntoView, canvasCenter, planeMiddle, useCanvasView } from './viewStore'
+import { bringIntoView, canvasCenter, NEW_TYPE, planeMiddle, useCanvasView } from './viewStore'
 import { Menu } from '../../../ui/patterns/Menu'
 import { learn } from '../../../onboarding/learn'
 import { GuideTool } from '../../../onboarding/GuideTool'
@@ -24,7 +24,7 @@ import { shownPieces } from './shownBox'
 import { useAuthor } from '../text/TextItems'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { addableTypes, firstOwnType, typeDef, typesInOrder, typeWord } from '../../../model/cardTypes'
-import { ownTypeDef, typeIdFor } from '../../../model/ownTypes'
+import { ownTypeDef } from '../../../model/ownTypes'
 import { cardTypeWindow } from '../cardTypes/cardTypes.parts'
 import { PartView } from '../../../ui/patterns/PartView'
 import { TypeMark } from '../cards/TypeMark'
@@ -89,8 +89,9 @@ function CardTypesDoor({ wid, editor }: { wid: string; editor: boolean }) {
           edit={
             editor
               ? {
-                  // Its id is its name's (typeIdFor), so the window goes to it as the write lands.
-                  create: (name) => (void m.createType(wid, name), typeIdFor(name)),
+                  // Its id is known once the write is made (a name's id may be taken, `-2`); the window goes to it then,
+                  // and stays where it is when it was refused (said in the toast).
+                  create: (name) => (void m.createType(wid, name).then((id) => id && useCanvasView.getState().typesOpen === NEW_TYPE && pick(id)), null),
                   change: (id, change) => void m.changeTypeDoc(wid, id, change),
                   remove: (id) => void m.removeType(wid, id),
                 }

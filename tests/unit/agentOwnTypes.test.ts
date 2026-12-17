@@ -118,7 +118,7 @@ describe('the preview and own types', () => {
   const ctx = (ws = opsWs()) => ({ live: ws, actor: ALICE, now: T + 1000 })
 
   it('taking a field off a type, its values with it, is a delete: refused without a why, struck with one, never auto', () => {
-    const op = { op: 'update_card_type', args: { type: 'ct-partner', fields: [{ key: 'stage', label: 'Stage', kind: 'choice', options: ['talking', 'signed'] }] } }
+    const op = { op: 'update_card_type', args: { type: 'ct-partner', drop: ['deal'] } }
     const no = addCall(emptyChangeset(), [op], ctx())
     expect(no.ok).toBe(false)
     if (!no.ok) expect(no.errors[0].message).toMatch(/why/)
@@ -132,7 +132,7 @@ describe('the preview and own types', () => {
   })
 
   it('a choice’s value taken away, clearing a card’s value, is a delete too; a change that clears nothing is not', () => {
-    const drop = addCall(emptyChangeset(), [{ op: 'update_card_type', args: { type: 'ct-partner', fields: [{ key: 'deal', label: 'Deal' }, { key: 'stage', label: 'Stage', options: ['talking'] }] } }], ctx())
+    const drop = addCall(emptyChangeset(), [{ op: 'update_card_type', args: { type: 'ct-partner', choices: [{ key: 'stage', drop: ['signed'] }] } }], ctx())
     expect(drop.ok).toBe(false)
     const plain = addCall(emptyChangeset(), [{ op: 'update_card_type', args: { type: 'ct-partner', meaning: 'a firm we work with' } }], ctx())
     if (!plain.ok) throw new Error(JSON.stringify(plain.errors))
@@ -147,7 +147,7 @@ describe('the preview and own types', () => {
   })
 
   it('the preview’s line says the type’s name, never its id', () => {
-    const r = addCall(emptyChangeset(), [{ op: 'update_card_type', args: { type: 'ct-partner', fields: [{ key: 'deal', label: 'Deal' }] }, why: 'not needed' }], ctx())
+    const r = addCall(emptyChangeset(), [{ op: 'update_card_type', args: { type: 'ct-partner', drop: ['stage'] }, why: 'not needed' }], ctx())
     if (!r.ok) throw new Error(JSON.stringify(r.errors))
     expect(r.cs.items[0].line).not.toContain('ct-partner')
     expect(r.cs.items[0].line).toMatch(/partner "Zebracorp alliance"/i)

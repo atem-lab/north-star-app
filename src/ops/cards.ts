@@ -17,7 +17,7 @@ import { criterionCascade } from './lens'
 import { DELETE, OpsRefused, type OpCtx, type Plan, type Write } from './types'
 import { cardColl, cardData, cardIn, checkCardFields, handleOf, once, one, plural, refuse, titleField } from './util'
 import { evidenceData, type EvidenceInput } from './evidence'
-import { ownCardSet } from './cardTypes'
+import { ownCardPatch, ownCardSet } from './cardTypes'
 import { isOwnTypeId } from '../model/ownTypes'
 import { PACKAGE_MEMBERS_MAX } from '../model/limits'
 
@@ -158,10 +158,12 @@ export function updateCard(ctx: OpCtx, args: UpdateCardArgs): Plan {
   // A workspace's own type (D-502): its values merged with the ones it has, checked against the type.
   const mine = isOwnTypeId(card.type)
   if (!mine) checkCardFields(op, card.type, args.fields as Record<string, unknown>)
-  const { type: _type, ...ownSet } = mine && (args.fields || args.values) ? ownCardSet(op, card.type, args.fields as Record<string, unknown>, args.values, card.values) : { type: undefined }
-  const own: Record<string, unknown> = mine ? ownSet : { ...cardData(card.type, args.fields as Record<string, unknown>, true) }
-  // Its last value cleared: the map goes (a patch replaces a map whole).
-  if (mine && args.values && !('values' in own) && card.values) own.values = DELETE
+  // A workspace's own type: each field by its path (`values.<key>`), as the six's are.
+  const own: Record<string, unknown> = mine
+    ? args.fields || args.values
+      ? ownCardPatch(op, card.type, args.fields as Record<string, unknown>, args.values)
+      : {}
+    : { ...cardData(card.type, args.fields as Record<string, unknown>, true) }
   if (args.title !== undefined) own[titleField(card.type)] = String(args.title).slice(0, TITLE_MAX)
   const spot: Record<string, unknown> = {}
   if (args.x !== undefined) spot.x = args.x

@@ -104,7 +104,8 @@ describe('own card types', () => {
     ws = project(ws, buildBatch(at(ws), [{ op: 'update_card', args: { card: id, values: { Amount: '€2bn' } } }]))
     expect(ws.cards.find((c) => c.id === id)?.values).toEqual({ amount: '€2bn', kind: 'ads' })
     ws = project(ws, buildBatch(at(ws), [{ op: 'update_card', args: { card: id, values: { Amount: '', Kind: '' } } }]))
-    expect(ws.cards.find((c) => c.id === id)?.values).toBeUndefined()
+    // Each cleared by its path: the map stays, empty.
+    expect(ws.cards.find((c) => c.id === id)?.values ?? {}).toEqual({})
   })
 
   it('update_card_type: renamed, recoloured, a field renamed, added and moved to the face; its cards follow at once', () => {
@@ -118,7 +119,11 @@ describe('own card types', () => {
           type: 'ct-revenue',
           name: 'Income',
           tone: 'lime',
-          fields: [{ key: 'kind', label: 'Kind', options: ['sales', 'subscription', 'ads', 'fees'], show: 'face' }, { key: 'amount', label: 'Sum', show: 'panel' }, { label: 'Year', kind: 'number', show: 'face' }],
+          choices: [{ key: 'kind', add: ['fees'] }],
+          rename: [{ key: 'amount', label: 'Sum' }],
+          place: [{ key: 'amount', show: 'panel' }],
+          order: ['kind', 'amount'],
+          add: [{ label: 'Year', kind: 'number', show: 'face' }],
         },
       },
     ])
@@ -127,7 +132,7 @@ describe('own card types', () => {
     expect(plans[0].writes[0].patch).toMatchObject({ name: 'Income', tone: 'lime' })
     ws = project(ws, plans)
     const t = withTypesOf(ws, () => findType('ct-revenue'))!
-    expect(t.name).toBe('income')
+    expect(t.name).toBe('Income')
     expect(t.fields.map((f) => [f.key, f.label, f.kind])).toEqual([['kind', 'Kind', 'choice'], ['amount', 'Sum', 'text'], ['year', 'Year', 'number']])
     expect(t.face.rows).toEqual(['kind', 'year'])
     // Nothing changed: nothing written.
@@ -171,8 +176,8 @@ describe('own card types', () => {
       }
       throw new Error('not refused')
     }
-    expect(refusal({ type: 'ct-revenue', fields: [{ key: 'amount', label: 'Amount', kind: 'number' }, { key: 'kind', label: 'Kind' }] }).fix).toMatch(/long; else make a new field/)
-    expect(refusal({ type: 'ct-revenue', fields: [{ key: 'amount', label: 'Amount', show: 'face' }, { key: 'kind', label: 'Kind', show: 'face' }, { label: 'Year', show: 'face' }] }).message).toMatch(/at most 2/)
+    expect(refusal({ type: 'ct-revenue', turn: [{ key: 'amount', kind: 'number' }] }).fix).toMatch(/long; else make a new field/)
+    expect(refusal({ type: 'ct-revenue', add: [{ label: 'Year', show: 'face' }] }).message).toMatch(/at most 2/)
     expect(refusal({ type: 'customer', name: 'Client' }).message).toMatch(/isn't a card type of this workspace/)
     expect(refusal({ type: 'ct-revenue', name: 'Customer' }).message).toMatch(/already/)
   })
@@ -188,18 +193,19 @@ describe('own card types', () => {
     let ws = project(ctx.ws, made)
     const [a, b] = [made[1].ids.$a, made[2].ids.$b]
     // Amount deleted, `ads` dropped from Kind: Ads loses both (its map goes), Shop keeps sales.
-    const plans = buildBatch({ ...ctx, ws }, [{ op: 'update_card_type', args: { type: 'ct-revenue', fields: [{ key: 'kind', label: 'Kind', options: ['sales', 'subscription'] }] } }])
+    const plans = buildBatch({ ...ctx, ws }, [{ op: 'update_card_type', args: { type: 'ct-revenue', drop: ['amount'], choices: [{ key: 'kind', drop: ['ads'] }] } }])
     expect(validate(plans, ws, ctx.actor)).toEqual({ ok: true })
     expect(plans[0].writes.map((w) => w.id)).toEqual(['ct-revenue', a])
     expect(plans[0].label).toMatch(/values off 1 card\b/)
     ws = project(ws, plans)
-    expect(ws.cards.find((c) => c.id === a)?.values).toBeUndefined()
+    expect(ws.cards.find((c) => c.id === a)?.values ?? {}).toEqual({})
     expect(ws.cards.find((c) => c.id === b)?.values).toEqual({ kind: 'sales' })
     // Kind turned into text: no card changes, the value reads as before.
-    const turned = buildBatch({ ...ctx, ws }, [{ op: 'update_card_type', args: { type: 'ct-revenue', fields: [{ key: 'kind', label: 'Kind', kind: 'text' }] } }])
+    const turned = buildBatch({ ...ctx, ws }, [{ op: 'update_card_type', args: { type: 'ct-revenue', turn: [{ key: 'kind', kind: 'text' }] } }])
     expect(turned[0].writes).toHaveLength(1)
     ws = project(ws, turned)
     expect(withTypesOf(ws, () => findType('ct-revenue'))?.fields).toEqual([{ key: 'kind', label: 'Kind', kind: 'text' }])
+    expect(ws.cardTypes?.[0].fields).toEqual([{ key: 'kind', label: 'Kind', kind: 'text', show: 'face' }])
     expect(ws.cards.find((c) => c.id === b)?.values).toEqual({ kind: 'sales' })
   })
 

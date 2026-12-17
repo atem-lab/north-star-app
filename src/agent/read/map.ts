@@ -55,9 +55,10 @@ export function readOwnTypes(ws: Pick<ReadWs, 'cardTypes'>): CardTypeDef[] {
     .map(ownTypeDef)
 }
 
-// A field as the map says it: its label, and a choice's values or its kind, each on one line and cut.
+// A field as the map says it: its label, and a choice's values or its kind, each on one line and cut; then its key
+// (`=amount`), which update_card_type's steps name it by.
 const fieldWords = (f: CardTypeDef['fields'][number]) =>
-  f.kind === 'choice' ? `${oneLine(f.label, 30)} [${(f.options ?? []).slice(0, 12).map((o) => oneLine(o, 30)).join('|')}]` : `${oneLine(f.label, 30)} (${f.kind})`
+  `${f.kind === 'choice' ? `${oneLine(f.label, 30)} [${(f.options ?? []).slice(0, 12).map((o) => oneLine(o, 30)).join('|')}]` : `${oneLine(f.label, 30)} (${f.kind})`} =${oneLine(f.key, 30)}`
 
 function render(ws: ReadWs, ids: Ids, L: Level): string {
   const d = derive(ws)

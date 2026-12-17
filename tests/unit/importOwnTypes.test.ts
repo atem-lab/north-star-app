@@ -11,10 +11,11 @@ const typeOf = (d: Record<string, unknown>) => ownTypeDef({ id: d.id as string, 
 
 describe('importing own card types', () => {
   it('keeps a long field key whole, so its values still find it (K7)', () => {
-    // A label of 30 ligatures makes a 90-letter key; a repeated label a `-2` past 30.
+    // A 90-letter key, as the app made from 30 ligatures before its keys were held to 30 (fieldKeyFor no longer makes
+    // one, P6); a repeated label's `-2` past 30.
     const label = 'ﬃ'.repeat(30)
-    const key = fieldKeyFor(label)
-    expect(key.length).toBe(90)
+    const key = 'ffi'.repeat(30)
+    expect(fieldKeyFor(label).length).toBeLessThanOrEqual(30)
     const raw = { id: 'ct-a', name: 'A', tone: 'gold', fields: [{ key, label, kind: 'text' }, { key: `${'x'.repeat(30)}-2`, label: 'X', kind: 'text' }] }
     const t = cleanCardType(raw, 1)!
     expect((t.fields as { key: string }[]).map((f) => f.key)).toEqual([key, `${'x'.repeat(30)}-2`])

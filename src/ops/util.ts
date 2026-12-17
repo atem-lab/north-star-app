@@ -9,10 +9,10 @@ export function refuse(op: string, message: string, fix: string): never {
 }
 
 import { a } from '../model/words'
-import { findType, hasField, typeDef } from '../model/cardTypes'
+import { findType, hasField, typeDef, typeWord } from '../model/cardTypes'
 export { a }
-// For undo's labels: `an idea`, `a feature`.
-export const one = (type: AnyType) => a(type)
+// For undo's labels: `an idea`, `a feature`, a workspace's own type by its word (`a Partner`), never its id.
+export const one = (type: AnyType) => a(typeWord(type))
 export const plural = (n: number) => (n === 1 ? 'a card' : `${n} cards`)
 
 export const cardColl = (type: AnyType) => CARD_COLLECTION[type] as Coll

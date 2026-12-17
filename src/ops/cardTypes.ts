@@ -2,12 +2,12 @@
 // one (a `cardTypes/` doc), and a card of one is written in the `cards` collection with its fields in `values`
 // (§5.2). A card of it later in the same batch is built on the projection, whose types hold it (registry.ts' build);
 // nothing here writes the registry. Pure: no Firebase.
-import { findType, typesInOrder } from '../model/cardTypes'
-import { fieldKeyFor, FIELD_PLACES, isOwnTypeId, isTypeIcon, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_TONES, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type OwnFieldKind, type StoredField } from '../model/ownTypes'
+import { findType, typesInOrder, type CardTypeDef, type TypeField } from '../model/cardTypes'
+import { fieldKeyFor, FIELD_PLACES, isOwnTypeId, isTypeIcon, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_TONES, readNumber, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type OwnFieldKind, type StoredField } from '../model/ownTypes'
 import { LONG_TEXT_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, TAG_MAX, TAGS_MAX, TITLE_MAX } from '../model/limits'
 import { kept, norm } from '../model/words'
 import type { AnyType } from '../model/cards'
-import { DELETE, type OpCtx, type Plan, type Write } from './types'
+import { DELETE, isDelete, type Delete, type OpCtx, type Plan, type Write } from './types'
 import { handleOf, refuse } from './util'
 
 const OP = 'create_card_type'
@@ -26,29 +26,67 @@ export type CreateCardTypeArgs = {
 }
 
 const placeOf = (v: unknown): FieldPlace | undefined => ((FIELD_PLACES as readonly string[]).includes(String(v)) ? (v as FieldPlace) : undefined)
-const optionsOf = (v: unknown) => (Array.isArray(v) ? v : []).map((o) => kept(o, TAG_MAX)).filter(Boolean).slice(0, OWN_TYPE_OPTIONS_MAX)
 const faceCount = (fields: StoredField[]) => fields.filter((f) => f.show === 'face').length
+const kindOf = (v: unknown): OwnFieldKind => ((OWN_FIELD_KINDS as readonly string[]).includes(String(v)) ? (v as OwnFieldKind) : 'text')
+
+// A choice's values as given: on one line within TAG_MAX each, at most OWN_TYPE_OPTIONS_MAX; one given twice (as
+// typed, `norm`) refused, since a card holding it couldn't say which.
+function choicesGiven(op: string, label: string, v: unknown): string[] {
+  const list = (Array.isArray(v) ? v : []).map((o) => kept(o, TAG_MAX)).filter(Boolean)
+  const twice = list.find((o, i) => list.findIndex((x) => norm(x) === norm(o)) !== i)
+  if (twice) refuse(op, `${label} has the value "${twice}" twice`, 'give each value once')
+  if (list.length > OWN_TYPE_OPTIONS_MAX) refuse(op, `${label} has more than ${OWN_TYPE_OPTIONS_MAX} values`, 'keep the ones that matter')
+  return list
+}
+
+// Two fields of a type never share a label (as typed, `norm`): a card's values are named by it.
+function labelsOnce(op: string, fields: StoredField[]) {
+  const twice = fields.find((f, i) => fields.findIndex((x) => norm(x.label) === norm(f.label)) !== i)
+  if (twice) refuse(op, `two fields are called "${twice.label}"`, 'give each field its own label')
+}
+
+function faceRoom(op: string, fields: StoredField[]) {
+  if (faceCount(fields) > OWN_FACE_ROWS_MAX) refuse(op, `a card's face shows at most ${OWN_FACE_ROWS_MAX} fields`, 'show the others in its panel')
+}
+
+// Where every field shows, said: as given, and one not said on the face while it has room, else in the panel.
+// Written so, a later change to one never moves another (faceRows reads a type with none said as its first ones).
+function placed(fields: StoredField[]): StoredField[] {
+  let room = OWN_FACE_ROWS_MAX - faceCount(fields)
+  return fields.map((f) => ({ ...f, show: f.show ?? (room-- > 0 ? 'face' : 'panel') }))
+}
 
 export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
   const name = kept(args.name, OWN_TYPE_NAME_MAX)
   if (!name) refuse(OP, 'a card type needs a name', `name it in a word or two (≤ ${OWN_TYPE_NAME_MAX} characters), as one card is called: "Partner"`)
   const meaning = kept(args.meaning, OWN_TYPE_MEANING_MAX)
   if (!meaning && !args.meaningLater) refuse(OP, 'a card type needs its meaning', 'say in one or two sentences what one is and when to make one')
-  const id = typeIdFor(name)
-  // The workspace's as it stands in this batch (a type only previewed and dropped is not one), and the pack's.
-  const here = [...typesInOrder(), ...(ctx.ws.cardTypes ?? []).map(ownTypeDef)]
-  const same = here.find((t) => t.id === id || norm(t.name) === norm(name) || norm(t.plural) === norm(name))
+  // The workspace's as it stands in this batch (a type only previewed and dropped is not one), and the pack's: only a
+  // name is ever taken, never an id (decision 2; a renamed type's id is passed by `-2`).
+  const mine = ctx.ws.cardTypes ?? []
+  const here = [...typesInOrder(), ...mine.map(ownTypeDef)]
+  const same = here.find((t) => norm(t.name) === norm(name) || norm(t.plural) === norm(name))
   if (same) refuse(OP, `there is already a card type "${same.name}" (${same.id})`, `use it: create_card with type ${same.id}`)
-  if ((ctx.ws.cardTypes?.length ?? 0) >= OWN_TYPES_MAX) refuse(OP, `a workspace holds at most ${OWN_TYPES_MAX} card types of its own`, 'use one that is there')
-  const tone = (OWN_TONES as readonly string[]).includes(String(args.tone)) ? String(args.tone) : OWN_TONES[(ctx.ws.cardTypes?.length ?? 0) % OWN_TONES.length]
-  const fields = (args.fields ?? []).slice(0, OWN_TYPE_FIELDS_MAX).flatMap((f) => {
-    const label = kept(f?.label, OWN_TYPE_NAME_MAX)
-    if (!label) return []
-    const kind = (OWN_FIELD_KINDS as readonly string[]).includes(String(f.kind)) ? (f.kind as OwnFieldKind) : 'text'
-    const options = kind === 'choice' ? optionsOf(f.options) : undefined
-    const show = placeOf(f.show)
-    return [{ key: fieldKeyFor(label), label, kind, ...(options ? { options } : {}), ...(show ? { show } : {}) }]
-  })
+  if (mine.length >= OWN_TYPES_MAX) refuse(OP, `a workspace holds at most ${OWN_TYPES_MAX} card types of its own`, 'use one that is there')
+  const id = typeIdFor(name, mine.map((t) => t.id))
+  const tone = (OWN_TONES as readonly string[]).includes(String(args.tone)) ? String(args.tone) : OWN_TONES[mine.length % OWN_TONES.length]
+  const given = Array.isArray(args.fields) ? args.fields : []
+  if (given.length > OWN_TYPE_FIELDS_MAX) refuse(OP, `a card type has at most ${OWN_TYPE_FIELDS_MAX} fields`, 'keep the ones that matter')
+  const keys: string[] = []
+  const fields = placed(
+    given.flatMap((f) => {
+      const label = kept(f?.label, OWN_TYPE_NAME_MAX)
+      if (!label) return []
+      const kind = kindOf(f.kind)
+      const options = kind === 'choice' ? choicesGiven(OP, label, f.options) : undefined
+      const show = placeOf(f.show)
+      const key = fieldKeyFor(label, keys)
+      keys.push(key)
+      return [{ key, label, kind, ...(options ? { options } : {}), ...(show ? { show } : {}) }]
+    }),
+  )
+  labelsOnce(OP, fields)
+  faceRoom(OP, fields)
   const doc: CardTypeDoc = {
     id,
     name,
@@ -66,25 +104,41 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
 
 const UPDATE = 'update_card_type'
 
-export type UpdateCardTypeArgs = {
+// A type's fields changed by steps, each naming a field by its key (the fix plan's decision 5), so two people changing
+// different fields at once both keep theirs, and only a field named in `drop` (or a choice's value named in a
+// `choices` step's `drop`) loses its values.
+export type FieldSteps = {
+  // New fields, after the others; left out `show`, on the face while it has room.
+  add?: { label: string; kind?: string; options?: string[]; show?: string }[]
+  rename?: { key: string; label: string }[]
+  // Deleted, with what every card held in them.
+  drop?: string[]
+  // A kind changed, only by a safe turn (SAFE_TURNS); long into text cuts what cards hold to TITLE_MAX.
+  turn?: { key: string; kind: string }[]
+  // Where it shows: a row on the card's face (at most OWN_FACE_ROWS_MAX) or only in its panel.
+  place?: { key: string; show: string }[]
+  // A choice's values added (after the others) or taken away (with what cards held of them).
+  choices?: { key: string; add?: string[]; drop?: string[] }[]
+  // The fields in this order; any not named keep theirs after.
+  order?: string[]
+}
+
+export type UpdateCardTypeArgs = FieldSteps & {
   type: string
   name?: string
   plural?: string
   tone?: string
   icon?: string
   meaning?: string
-  // Every field, in the order it shows: one already there named by its key (its label may change), a new one without;
-  // one left out is deleted with its values on every card (§5.3, step 3.4), as is a choice's value left out; a kind
-  // changes only by a safe turn (SAFE_TURNS).
-  fields?: { key?: string; label: string; kind?: string; options?: string[]; show?: string }[]
 }
 
 // Changes a workspace's own type (card-types.md §5.3: renaming anything, a field added, placed, moved, turned or
-// deleted), the cards of it following at once since they read it; what a deleted field or value held is taken off
-// every card in the same step. One undo step; nothing written when nothing changes.
+// deleted), the cards of it following at once since they read it; what a dropped field or value held is taken off
+// every card in the same step, by path. One undo step; nothing written when nothing changes.
 export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
   const had = (ctx.ws.cardTypes ?? []).find((t) => t.id === args.type)
   if (!had) refuse(UPDATE, `${String(args.type)} isn't a card type of this workspace`, isOwnTypeId(args.type) ? 'make it first with create_card_type' : "the Founder pack's six can't be changed; a workspace's own type's id starts with ct-")
+  if ('fields' in (args as Record<string, unknown>)) refuse(UPDATE, 'fields are changed by steps, not as a list', 'name each field by its key: add, rename, drop, turn, place, choices, order')
   const patch: Record<string, unknown> = {}
   if (args.name !== undefined) {
     const name = kept(args.name, OWN_TYPE_NAME_MAX)
@@ -110,22 +164,131 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
     const meaning = kept(args.meaning, OWN_TYPE_MEANING_MAX)
     if (meaning !== (had.meaning ?? '')) patch.meaning = meaning || DELETE
   }
-  const cleared: Write[] = []
-  if (args.fields !== undefined) {
-    const fields = fieldsAfter(had.fields ?? [], args.fields)
-    if (JSON.stringify(fields) !== JSON.stringify(had.fields ?? [])) patch.fields = fields
-    cleared.push(...valuesGone(ctx, had.id, had.fields ?? [], fields))
+  const onCards: Write[] = []
+  if (STEP_NAMES.some((k) => args[k] !== undefined)) {
+    const was = storedOf(had)
+    const { fields, gone, cut } = fieldsAfter(was, args)
+    if (JSON.stringify(fields) !== JSON.stringify(had.fields ?? [])) patch.fields = fields.length ? fields : DELETE
+    onCards.push(...valuesOff(ctx, had.id, gone, cut))
   }
   if (!Object.keys(patch).length) return { op: UPDATE, label: `change card type ${had.name}`, writes: [], ids: {}, meta: { kind: 'card type' } }
   const after = { ...had, ...patch } as Record<string, unknown>
   for (const [k, v] of Object.entries(patch)) if (v === DELETE) delete after[k]
+  const n = onCards.length
   return {
     op: UPDATE,
-    label: `change card type ${String(after.name)}${cleared.length ? ` (values off ${cleared.length} card${cleared.length === 1 ? '' : 's'})` : ''}`,
-    writes: [{ coll: 'cardTypes', id: had.id, patch: { ...patch, updatedAt: ctx.now } }, ...cleared],
+    label: `change card type ${String(after.name)}${n ? ` (values off ${n} card${n === 1 ? '' : 's'})` : ''}`,
+    writes: [{ coll: 'cardTypes', id: had.id, patch: { ...patch, updatedAt: ctx.now } }, ...onCards],
     ids: {},
     meta: { kind: 'card type' },
   }
+}
+
+const STEP_NAMES = ['add', 'rename', 'drop', 'turn', 'place', 'choices', 'order'] as const
+
+// The type's fields as stored, read as fieldsOf reads them (a crafted entry left out), each one's place said.
+function storedOf(d: CardTypeDoc): StoredField[] {
+  const def = ownTypeDef(d)
+  const face = new Set(def.face.rows)
+  return def.fields.map((f) => ({ key: f.key, label: f.label, kind: f.kind, ...(f.options ? { options: [...f.options] } : {}), show: face.has(f.key) ? 'face' : 'panel' }))
+}
+
+// What a step's list names, each key once and of a field the type has.
+function keysIn(step: string, list: unknown, have: Map<string, StoredField>, key: (x: never) => unknown = (x) => x): string[] {
+  if (list === undefined) return []
+  if (!Array.isArray(list)) refuse(UPDATE, `${step} is a list`, `give ${step} as a list, each naming a field by its key`)
+  const keys = list.map((x) => String(key(x as never)))
+  for (const [i, k] of keys.entries()) {
+    if (!have.has(k)) refuse(UPDATE, `there is no field ${k}`, `name a field by its key: ${[...have.keys()].join(', ') || 'it has none'}`)
+    if (keys.indexOf(k) !== i) refuse(UPDATE, `${step} names ${k} twice`, 'name each field once')
+  }
+  return keys
+}
+
+// The fields after the steps, what is dropped (a whole field: its key; a choice's value: key and value) and which
+// fields' values are cut to TITLE_MAX (long turned into text).
+function fieldsAfter(was: StoredField[], s: FieldSteps): { fields: StoredField[]; gone: Map<string, Set<string> | 'all'>; cut: Set<string> } {
+  const have = new Map(was.map((f) => [f.key, { ...f }]))
+  const gone = new Map<string, Set<string> | 'all'>()
+  const cut = new Set<string>()
+  const drop = keysIn('drop', s.drop, have)
+  const named = (step: string, list: unknown) => keysIn(step, list, have, (x: { key?: unknown }) => x?.key)
+  for (const step of ['rename', 'turn', 'place', 'choices'] as const) {
+    const twice = named(step, s[step]).find((k) => drop.includes(k))
+    if (twice) refuse(UPDATE, `${twice} is dropped and changed at once`, 'drop it, or change it')
+  }
+  for (const r of s.rename ?? []) {
+    const label = kept(r.label, OWN_TYPE_NAME_MAX)
+    if (!label) refuse(UPDATE, 'a field needs a label', 'name it as it reads on the card')
+    have.get(r.key)!.label = label
+  }
+  for (const t of s.turn ?? []) {
+    const f = have.get(t.key)!
+    const from = f.kind as OwnFieldKind
+    if (t.kind === from) continue
+    if (!(SAFE_TURNS[from] ?? []).includes(t.kind as OwnFieldKind))
+      refuse(UPDATE, `${f.label} can't turn from ${from} into ${String(t.kind)}`, SAFE_TURNS[from]?.length ? `it may turn into ${SAFE_TURNS[from].join(' or ')}; else make a new field` : 'make a new field of that kind')
+    f.kind = t.kind
+    if (from === 'choice') delete f.options
+    if (from === 'long' && t.kind === 'text') cut.add(f.key)
+  }
+  for (const p of s.place ?? []) {
+    const show = placeOf(p.show)
+    if (!show) refuse(UPDATE, `${String(p.show)} isn't where a field shows`, `one of ${FIELD_PLACES.join(', ')}`)
+    have.get(p.key)!.show = show
+  }
+  for (const c of s.choices ?? []) {
+    const f = have.get(c.key)!
+    if (f.kind !== 'choice') refuse(UPDATE, `${f.label} isn't a choice`, 'only a choice has values to add or take away')
+    const off = choicesGiven(UPDATE, f.label, c.drop)
+    const on = choicesGiven(UPDATE, f.label, c.add)
+    const missing = off.find((o) => !(f.options ?? []).some((x) => norm(x) === norm(o)))
+    if (missing) refuse(UPDATE, `"${missing}" isn't one of ${f.label}'s values`, `its values: ${(f.options ?? []).join(', ')}`)
+    const left = (f.options ?? []).filter((x) => !off.some((o) => norm(o) === norm(x)))
+    const offStored = (f.options ?? []).filter((x) => !left.includes(x))
+    f.options = choicesGiven(UPDATE, f.label, [...left, ...on])
+    if (offStored.length) gone.set(f.key, new Set([...(gone.get(f.key) as Set<string> | undefined) ?? [], ...offStored]))
+  }
+  for (const k of drop) {
+    have.delete(k)
+    gone.set(k, 'all')
+    cut.delete(k)
+  }
+  // The order: those named first as named, the rest after as they were.
+  const order = s.order === undefined ? [] : keysIn('order', s.order, new Map([...have].filter(([k]) => !drop.includes(k))))
+  const fields = [...order.map((k) => have.get(k)!), ...[...have.values()].filter((f) => !order.includes(f.key))]
+  const added = Array.isArray(s.add) ? s.add : s.add === undefined ? [] : refuse(UPDATE, 'add is a list', 'give add as a list of new fields')
+  const taken = [...was.map((f) => f.key)]
+  for (const a of added) {
+    const label = kept(a?.label, OWN_TYPE_NAME_MAX)
+    if (!label) refuse(UPDATE, 'a field needs a label', 'name it as it reads on the card')
+    const kind = kindOf(a.kind)
+    const options = kind === 'choice' ? choicesGiven(UPDATE, label, a.options) : undefined
+    const key = fieldKeyFor(label, taken)
+    taken.push(key)
+    const show = placeOf(a.show) ?? (faceCount(fields) < OWN_FACE_ROWS_MAX ? 'face' : 'panel')
+    fields.push({ key, label, kind, ...(options ? { options } : {}), show })
+  }
+  if (fields.length > OWN_TYPE_FIELDS_MAX) refuse(UPDATE, `a card type has at most ${OWN_TYPE_FIELDS_MAX} fields`, 'keep the ones that matter')
+  labelsOnce(UPDATE, fields)
+  faceRoom(UPDATE, fields)
+  return { fields, gone, cut }
+}
+
+// On each card of the type: a dropped field's value, or a dropped choice value, taken off by its path; a long value
+// turned into text cut to TITLE_MAX. The rest of `values` untouched, so another person's change beside it stays.
+function valuesOff(ctx: OpCtx, type: string, gone: Map<string, Set<string> | 'all'>, cut: Set<string>): Write[] {
+  if (!gone.size && !cut.size) return []
+  return ctx.ws.cards.flatMap((c): Write[] => {
+    if (c.type !== type || !c.values) return []
+    const patch: Record<string, unknown> = {}
+    for (const [k, v] of Object.entries(c.values)) {
+      const g = gone.get(k)
+      if (g === 'all' || (g && g.has(String(v)))) patch[`values.${k}`] = DELETE
+      else if (cut.has(k) && typeof v === 'string' && v.length > TITLE_MAX) patch[`values.${k}`] = v.slice(0, TITLE_MAX)
+    }
+    return Object.keys(patch).length ? [{ coll: 'cards', id: c.id, patch: { ...patch, updatedAt: ctx.now } }] : []
+  })
 }
 
 const DROP = 'delete_card_type'
@@ -140,89 +303,66 @@ export function deleteCardType(ctx: OpCtx, args: { type: string }): Plan {
   return { op: DROP, label: `delete card type ${had.name}`, writes: [{ coll: 'cardTypes', id: had.id, del: true }], ids: {}, meta: { kind: 'card type' } }
 }
 
-// Each card of the type that held a value now gone (its field deleted, or a choice's value taken away): that value
-// off it, the map gone with its last.
-function valuesGone(ctx: OpCtx, type: string, had: StoredField[], now: StoredField[]): Write[] {
-  const after = new Map(now.map((f) => [f.key, f]))
-  const gone = (key: string, v: unknown) => {
-    const f = after.get(key)
-    if (!f) return had.some((h) => h.key === key)
-    return f.kind === 'choice' && !(f.options ?? []).includes(String(v))
-  }
-  return ctx.ws.cards.flatMap((c): Write[] => {
-    if (c.type !== type || !c.values) return []
-    const left = Object.fromEntries(Object.entries(c.values).filter(([k, v]) => !gone(k, v)))
-    if (Object.keys(left).length === Object.keys(c.values).length) return []
-    return [{ coll: 'cards', id: c.id, patch: { values: Object.keys(left).length ? left : DELETE, updatedAt: ctx.now } }]
-  })
-}
-
-// The fields as they will be: every one there kept (its key and kind), a new one keyed by its label.
-function fieldsAfter(had: StoredField[], given: NonNullable<UpdateCardTypeArgs['fields']>): StoredField[] {
-  if (given.length > OWN_TYPE_FIELDS_MAX) refuse(UPDATE, `a card type has at most ${OWN_TYPE_FIELDS_MAX} fields`, 'keep the ones that matter')
-  const byKey = new Map(had.map((f) => [f.key, f]))
-  const taken = new Set(had.map((f) => f.key))
-  const out: StoredField[] = []
-  for (const g of given) {
-    const label = kept(g?.label, OWN_TYPE_NAME_MAX)
-    if (!label) refuse(UPDATE, 'a field needs a label', 'name it as it reads on the card')
-    const old = g.key ? byKey.get(g.key) : undefined
-    const show = placeOf(g.show) ?? old?.show
-    if (old) {
-      const was = old.kind as OwnFieldKind
-      let kind = was
-      if (g.kind !== undefined && g.kind !== was) {
-        if (!(SAFE_TURNS[was] ?? []).includes(g.kind as OwnFieldKind))
-          refuse(UPDATE, `${old.label} can't turn from ${was} into ${String(g.kind)}`, SAFE_TURNS[was]?.length ? `it may turn into ${SAFE_TURNS[was].join(' or ')}; else make a new field` : 'make a new field of that kind')
-        kind = g.kind as OwnFieldKind
-      }
-      const options = kind === 'choice' ? (g.options !== undefined ? optionsOf(g.options) : old.options) : undefined
-      out.push({ key: old.key, label, kind, ...(options ? { options } : {}), ...(show ? { show } : {}) })
-      continue
-    }
-    if (g.key) refuse(UPDATE, `there is no field ${g.key}`, 'leave the key out for a new field')
-    const kind = (OWN_FIELD_KINDS as readonly string[]).includes(String(g.kind)) ? (g.kind as OwnFieldKind) : 'text'
-    const options = kind === 'choice' ? optionsOf(g.options) : undefined
-    const base = fieldKeyFor(label)
-    let key = base
-    for (let n = 2; taken.has(key); n++) key = `${base}-${n}`
-    taken.add(key)
-    out.push({ key, label, kind, ...(options ? { options } : {}), ...(show ? { show } : {}) })
-  }
-  if (faceCount(out) > OWN_FACE_ROWS_MAX) refuse(UPDATE, `a card's face shows at most ${OWN_FACE_ROWS_MAX} fields`, 'show the others in its panel')
-  return out
-}
-
-// A card of a workspace's own type: what every card has, its type and its fields in `values`, each field named by its
-// label or its key; a field the type hasn't is refused with the ones it has.
-// `base`: the values the card has (by key), which the given ones change; '' or null clears one.
-export function ownCardSet(op: string, type: AnyType, fields: Record<string, unknown> | undefined, values: Record<string, unknown> | undefined, base: Record<string, string | number> = {}): Record<string, unknown> {
-  const def = findType(type)
-  if (!def || !isOwnTypeId(type)) refuse(op, `${String(type)} isn't a card type here`, 'make it first with create_card_type, or use a type the workspace has')
-  const out: Record<string, unknown> = { type }
-  const f = fields ?? {}
-  if (typeof f.notes === 'string' && f.notes.trim()) out.body = f.notes.slice(0, LONG_TEXT_MAX)
-  if (Array.isArray(f.tags)) out.tags = f.tags.map((t) => kept(t, TAG_MAX)).filter(Boolean).slice(0, TAGS_MAX)
-  const other = Object.keys(f).filter((k) => !['notes', 'tags', 'title', 'name'].includes(k))
-  const given = { ...Object.fromEntries(other.map((k) => [k, f[k]])), ...(values ?? {}) }
-  const byName = new Map(def.fields.flatMap((x) => [[norm(x.key), x], [norm(x.label), x]] as const))
-  const kept_: Record<string, string | number> = Object.fromEntries(Object.entries(base).filter(([k]) => def.fields.some((x) => x.key === k)))
+// A workspace's own type's fields as given (by label or key) read into `values.<key>` changes: a value as its field
+// holds it, or DELETE for one cleared ('' or null). A field the type hasn't, a label two fields share, a number that
+// isn't one or a value a choice hasn't, refused with why.
+function ownValues(op: string, def: CardTypeDef, given: Record<string, unknown>): Record<string, string | number | Delete> {
+  const byKey = new Map(def.fields.map((x) => [x.key, x]))
+  const byLabel = new Map<string, TypeField | null>()
+  for (const x of def.fields) byLabel.set(norm(x.label), byLabel.has(norm(x.label)) ? null : x)
+  const out: Record<string, string | number | Delete> = {}
   for (const [k, v] of Object.entries(given)) {
-    const field = byName.get(norm(k))
+    const field = byKey.get(k) ?? byLabel.get(norm(k))
+    if (field === null) refuse(op, `${def.name} has two fields called "${k}"`, `name it by its key: ${def.fields.filter((x) => norm(x.label) === norm(k)).map((x) => x.key).join(' or ')}`)
     if (!field) refuse(op, `${def.name} has no field "${k}"`, def.fields.length ? `its fields: ${def.fields.map((x) => x.label).join(', ')}; anything else goes in notes` : 'it has no fields: put it in notes')
-    if (v === null || v === undefined || v === '') {
-      delete kept_[field.key]
+    if (v === null || v === undefined || (typeof v === 'string' && !v.trim())) {
+      out[field.key] = DELETE
       continue
     }
     if (field.kind === 'number') {
-      const n = typeof v === 'number' ? v : Number(String(v).replace(/[^\d.-]/g, ''))
-      if (Number.isFinite(n)) kept_[field.key] = n
+      const n = readNumber(v)
+      if (n === null) refuse(op, `"${String(v)}" isn't a number for ${field.label}`, 'one number, as 1200 or 1,5 (1,000 or 1.500 could be either: write 1000 or 1.0); leave it empty to clear it; words go in a text field or the notes')
+      out[field.key] = n
     } else if (field.kind === 'choice') {
       const pick = field.options?.find((o) => norm(o) === norm(String(v)))
       if (!pick) refuse(op, `"${String(v)}" isn't one of ${def.name}'s ${field.label}`, `one of: ${(field.options ?? []).join(', ')}`)
-      kept_[field.key] = pick
-    } else kept_[field.key] = String(v).slice(0, field.kind === 'long' ? LONG_TEXT_MAX : TITLE_MAX)
+      out[field.key] = pick
+    } else out[field.key] = String(v).slice(0, field.kind === 'long' ? LONG_TEXT_MAX : TITLE_MAX)
   }
-  if (Object.keys(kept_).length) out.values = kept_
   return out
+}
+
+// The type of a card of a workspace's own type, or a refusal.
+function ownDef(op: string, type: AnyType): CardTypeDef {
+  const def = isOwnTypeId(type) ? findType(type) : undefined
+  if (!def) refuse(op, `${String(type)} isn't a card type here`, 'make it first with create_card_type, or use a type the workspace has')
+  return def
+}
+
+// What's given for a card beside its title: notes, tags, and the type's fields (named in `fields` or `values`).
+function givenOf(fields: Record<string, unknown> | undefined, values: Record<string, unknown> | undefined) {
+  const f = fields ?? {}
+  const other = Object.keys(f).filter((k) => !['notes', 'tags', 'title', 'name'].includes(k))
+  return { f, values: { ...Object.fromEntries(other.map((k) => [k, f[k]])), ...(values ?? {}) } }
+}
+const notesTags = (f: Record<string, unknown>) => ({
+  ...(typeof f.notes === 'string' && f.notes.trim() ? { body: f.notes.slice(0, LONG_TEXT_MAX) } : {}),
+  ...(Array.isArray(f.tags) ? { tags: f.tags.map((t) => kept(t, TAG_MAX)).filter(Boolean).slice(0, TAGS_MAX) } : {}),
+})
+
+// A new card of a workspace's own type: its type, notes, tags and its fields in `values`, each field named by its
+// label or its key.
+export function ownCardSet(op: string, type: AnyType, fields: Record<string, unknown> | undefined, values: Record<string, unknown> | undefined): Record<string, unknown> {
+  const def = ownDef(op, type)
+  const g = givenOf(fields, values)
+  const kept_ = Object.fromEntries(Object.entries(ownValues(op, def, g.values)).filter(([, v]) => !isDelete(v)))
+  return { type, ...notesTags(g.f), ...(Object.keys(kept_).length ? { values: kept_ } : {}) }
+}
+
+// A change to a card of a workspace's own type: its notes and tags, each field by its own path (`values.<key>`, DELETE
+// for one cleared), as the six's are, so two people changing two fields of one card both keep theirs.
+export function ownCardPatch(op: string, type: AnyType, fields: Record<string, unknown> | undefined, values: Record<string, unknown> | undefined): Record<string, unknown> {
+  const def = ownDef(op, type)
+  const g = givenOf(fields, values)
+  return { ...notesTags(g.f), ...Object.fromEntries(Object.entries(ownValues(op, def, g.values)).map(([k, v]) => [`values.${k}`, v])) }
 }

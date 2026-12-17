@@ -257,7 +257,7 @@ export const OPS: OpDef[] = [
   {
     name: 'create_card_type',
     kind: 'card',
-    summary: "A card type of the workspace's own, when none fits (id: ct-<name>; its cards: create_card with values).",
+    summary: "A card type of the workspace's own, when none fits (id: ct-<name>, -2 when taken: use its $handle; its cards: create_card with values).",
     args: obj(
       {
         name: s('what one card is called, a word or two: Partner'),
@@ -275,7 +275,7 @@ export const OPS: OpDef[] = [
   {
     name: 'update_card_type',
     kind: 'card',
-    summary: "Change a workspace's own card type: its name, colour, meaning, or its fields (add, rename, reorder, face or panel, delete, a safe kind turn); its cards follow.",
+    summary: "Change a workspace's own card type: its name, colour, meaning, or its fields by steps naming each by its key (add, rename, drop, turn, place, choices, order; the keys are in the map); its cards follow.",
     args: obj(
       {
         type: s('its id (ct-…)'),
@@ -284,11 +284,13 @@ export const OPS: OpDef[] = [
         meaning: s(),
         tone: { type: 'string', enum: [...OWN_TONES] },
         icon: { type: 'string', enum: [...TYPE_ICONS] },
-        fields: {
-          type: 'array',
-          description: "every field, in order: one there by its key (its label may change), a new one without a key; one left out is deleted with its values on every card, as is a choice's value left out; a kind turns only text ↔ long, number or choice → text or long",
-          items: obj({ key: s(), label: s(), kind: { type: 'string', enum: [...OWN_FIELD_KINDS] }, options: { type: 'array', items: s() }, show: { type: 'string', enum: [...FIELD_PLACES], description: 'face: a row on the card (at most 2); panel: only in its panel' } }, ['label']),
-        },
+        add: { type: 'array', description: 'new fields, after the others', items: obj({ label: s(), kind: { type: 'string', enum: [...OWN_FIELD_KINDS] }, options: { type: 'array', items: s(), description: 'choice only, each value once' }, show: { type: 'string', enum: [...FIELD_PLACES], description: 'face: a row on the card (at most 2); panel: only in its panel; left out: the face while it has room' } }, ['label']) },
+        rename: { type: 'array', description: "a field's label, by its key", items: obj({ key: s(), label: s() }, ['key', 'label']) },
+        drop: { type: 'array', items: s(), description: 'keys of fields to delete: what every card holds in them goes too (a delete: give a why)' },
+        turn: { type: 'array', description: "a field's kind, by its key: only text ↔ long, number or choice → text or long", items: obj({ key: s(), kind: { type: 'string', enum: [...OWN_FIELD_KINDS] } }, ['key', 'kind']) },
+        place: { type: 'array', description: 'where a field shows, by its key', items: obj({ key: s(), show: { type: 'string', enum: [...FIELD_PLACES] } }, ['key', 'show']) },
+        choices: { type: 'array', description: "a choice's values added or taken away, by its key; what cards hold of one taken away goes too (a delete: give a why)", items: obj({ key: s(), add: { type: 'array', items: s() }, drop: { type: 'array', items: s() } }, ['key']) },
+        order: { type: 'array', items: s(), description: 'field keys in the order they show; those left out keep theirs after' },
       },
       ['type'],
     ),

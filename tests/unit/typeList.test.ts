@@ -118,13 +118,13 @@ describe("a workspace's own types are its own", () => {
     // Renamed in a preview, the list shown keeps the real name.
     showOwnTypes(ownTypesFrom((ws.cardTypes ?? []) as unknown as RawDoc[]))
     buildBatch({ ...ctx, ws }, [{ op: 'update_card_type', args: { type: 'ct-partner', name: 'Ally' } }])
-    expect(typeWord('ct-partner')).toBe('partner')
+    expect(typeWord('ct-partner')).toBe('Partner')
   })
 
   it("a preview's types are drawn over the list shown while it is open, and gone with it", () => {
     showOwnTypes([])
     overlayOwnTypes([PARTNER])
-    expect(typeWord('ct-partner')).toBe('partner')
+    expect(typeWord('ct-partner')).toBe('Partner')
     // What may be made is only what is stored.
     expect(addableTypes().map((t) => t.id)).not.toContain('ct-partner')
     overlayOwnTypes(null)
@@ -141,7 +141,7 @@ describe("a workspace's own types are its own", () => {
     })
     expect(() => withOwnTypes([deal], () => { throw new Error('x') })).toThrow('x')
     expect(findType('ct-partner')).toBe(PARTNER)
-    expect(withTypesOf({ cardTypes: [{ id: 'ct-deal', name: 'Deal', tone: 'lime' }] }, () => typeWord('ct-deal'))).toBe('deal')
+    expect(withTypesOf({ cardTypes: [{ id: 'ct-deal', name: 'Deal', tone: 'lime' }] }, () => typeWord('ct-deal'))).toBe('Deal')
   })
 })
 
@@ -157,7 +157,7 @@ describe('reading the cards', () => {
       { id: 'pk', type: 'package', pieceId: 'p', title: 'Pk', x: 0, y: 0, memberIds: ['o1'] },
       { id: 'o1', type: 'ct-partner', pieceId: 'p', title: 'Awin', x: 0, y: 0 },
     ] as Card[]
-    expect(factsOf(cards, { evidence: [], competitorFeatures: [], edges: [] }).get('pk')?.meta).toBe('1 partner')
+    expect(factsOf(cards, { evidence: [], competitorFeatures: [], edges: [] }).get('pk')?.meta).toBe('1 Partner')
   })
 })
 
