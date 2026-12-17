@@ -108,15 +108,16 @@ Values will be tuned against contrast checks (WCAG AA for text).
 - *Two edges.* Containers have one (pieces, sections), their name cut into it the same way: a 16 px lead of edge, 8 px
   clear each side of the name (a piece's in screen px, a section's in its space's). What's held has none (cards, tasks,
   rows, cells): it's a surface whose colour comes from a band.
-- *Two bands.* Held things carry theirs on the left (a card's, a task's, a row's type colour); containers on top (a
-  piece's kind, D-263).
-- *Framed and unframed (D-267).* Framed is a window (the surface, its band, shadow, the name in its edge, the console).
+- *Colour on the left.* Held things carry a band there (a card's, a task's, a row's type colour); a framed piece its
+  spine, a column in its kind's colour (D-500, replacing D-263's band on top).
+- *Framed and unframed (D-267).* Framed is a window (the surface, shadow, its spine with the name and tools, D-500).
   Unframed is ink on the canvas: no edge, band or shadow, on the page's black (D-289; `--bg`, feathered `0 0 14px 8px`,
   what it holds on `--piece-card`) and exactly as big as its contents; under each row (a matrix's heads and cells, a table's
   rows, a kanban's heads and tasks, a list's rows and sheets) a shade that hugs it (page colour at 80 %, feathered
   `0 0 16px 10px` at 72 %), as under text; its name a heading's small line 8 px over its contents
-  (its kind's tab, `04 ── RIVALS`, mono at the name's size on the screen, caps, tracked `--track-label`, the number magenta); its console the same rail, on
-  the same hover rule, hanging 10 px under the contents' right end (D-347). A dropdown in a console or dock is plain text, like
+  (its kind's tab, `04 ── RIVALS`, mono at the name's size on the screen, caps, tracked `--track-label`, the number magenta); no spine
+  at rest: pointed at, selected or in edit it stands outside its left edge, never over what it shows, its kind's own
+  tools (pages, weeks, a list's tools) in a framed panel beside it (D-500). A dropdown in a dock is plain text, like
   the link `Select` (`label value ▾`, no frame or fill).
   Going between: the window breaks (or builds) cell by cell while the contents grow from fitted to their own size (or
   shrink back), 320 ms, eased both ends; nothing else moves.
@@ -164,7 +165,7 @@ Values will be tuned against contrast checks (WCAG AA for text).
   the page is dimmed in light (`--window-dim`), not veiled in its own grey.
 - **The foot and the ground** (D-393, D-402, D-408): the screen's foot has one tab, the dock (middle); closed, the
   agent is its orb alone at the bottom right (D-407); the threads' button is a tool in the HUD's corner. The threads' list is a column on the left ground beside the HUD's rail, a conversation a
-  column on the right ground. A console off the foot (a piece's, a selection's bar) is a pill with a line, a gap under
+  column on the right ground. A console off the foot (a selection's bar; a piece's tools are on its spine, D-500) is a pill with a line, a gap under
   its piece; nothing draws corner L's any more.
 - Buttons are empty and round (D-384, [specs/controls.md](specs/controls.md); `src/ui/primitives/Button.tsx`, lowercase,
   D-093): a button has nothing behind it at rest, its word is enough; a round shade (`--wash-3`, `--radius-full`) comes
@@ -285,23 +286,26 @@ Values will be tuned against contrast checks (WCAG AA for text).
 
 ### Pieces (D-176, D-263–D-276)
 - Surface (D-263, D-274): every piece (plane, matrix, table, kanban, timeline, documents, document) is graphite
-  `--piece` (white in light), `--piece-edge`, a deep shadow, a 1 px light on top and a 2 px band along the top in its
-  kind's colour (plane fg, matrix violet, table sky, kanban gold, documents moss, timeline orange); what it holds sits a
+  `--piece` (white in light), `--piece-edge`, a deep shadow, a 1 px light on top and its spine down the left edge in its
+  kind's colour (`--kind-*`, D-498); what it holds sits a
   step lighter (`--piece-card`); in focus and beside, the screen is the page's black (D-289), what's held still
   `--piece-card`.
-- Name (D-223, D-276, D-365, D-372, D-379): in the top edge, mostly over it (see *Names and lines*; zoomed out it grows down onto the piece, a section's name out of its section), 14 px close to 18 px far on the
-  screen, `--fg` caps weight 500, after the kind's tab, a solid cell in the kind's colour with its drawn icon and word
-  (`▦ PLANE 01 PAZAR`; under 50 % zoom only the icon, D-370; unnamed, the tab alone); tight, the name takes a `…`, then the tab's word goes; hovered, all of it.
-  Edit mode: a cyan-framed field, a cyan `>` and `17/80`.
-- Console (D-264, D-275, D-347; docs/specs/console-preview/, option D+E): one `Console` everywhere. A rail: who (name,
-  mode, readouts, a page) · nouns (`filter 2`, `view`, `linked 2`), each opening its drawer as the rail's upper floor,
-  one at a time · tools · go last; groups by role, each a ButtonGroup. On the canvas under the piece's bottom edge,
-  a small gap off it, near the right corner (never over what the piece holds); shown only while the piece is pointed
-  at (cell by cell), in edit mode, with its setup or the keyboard in it; 11 px, growing to 1.4 × as the canvas zooms
-  out; new comments keep a small magenta tab. Past 70 % of its edge's width it takes the whole edge and wraps upward,
-  go at the right end. On a piece it's a pill under the bottom edge (D-393): a line, faint, cyan while pointed at or in
-  edit mode. On the screen's foot it's a tab (D-387): top corners round, a line, cyan while in use. Edit mode: marks in the kind's colour, a cyan handle on every
-  corner and edge, the rail cyan with `delete` and `done`, no size.
+- Spine (D-500, docs/specs/piece-spine.md; replacing the name in the top edge and the console pill, D-223, D-264,
+  D-393): a framed piece's left edge is a column in its kind's colour, 28 px on the screen (`--piece-spine`, 40 opened,
+  `--piece-spine-open`), its contents starting right of it. At rest its glyph on top and its name written up it (the
+  number magenta), whole before any tool but the first. Pointed at, tapped or with the keyboard in it, it widens over
+  the contents (they don't move) with its tools under the glyph, one per 30 px slot, most used first (focus, edit, a
+  lens's link, unframe, conversations inside, where); what doesn't fit is in `⋯` with its words (O2). A lens stuck to a
+  plane wears `⇆ 01` on top in that plane's colour (L0). Edit (E3): the spine black, the kind's colour moves to its ink,
+  the name typed where it reads, `done` first; a line and handles in the kind's colour inside the edge, none on the
+  spine's side; nothing drawn outside the piece, so what you size is what you get. Small on the screen (under 240 ×
+  110 px, `PIECE_FLAG`) it thins to a 6 px line (`--piece-spine-thin`) and the name flies as a flag over the top-left,
+  as wide as the name, never past the piece. Comments keep their chip.
+- Console (D-264, D-275, D-347): one `Console` for every dock and bar: a rail, who · nouns (`filter 2`, `view`, `linked 2`),
+  each opening its drawer as the rail's upper floor, one at a time · tools · go last; groups by role, each a
+  ButtonGroup. Past 70 % of its edge's width it takes the whole edge and wraps upward, go at the right end. A
+  selection's bar is a pill under what it belongs to (D-393); on the screen's foot it's a tab (D-387): top corners
+  round, a line, cyan while in use. A piece's own tools are on its spine (D-500).
 - Focus (D-185, D-189, D-297): a plane spreads over the screen like ink, cell by cell, while its own view glides to fit
   what it holds (going out it glides home while the ink draws back); its page eases from the piece's graphite to the
   black on the way in and back on the way out, everything on `--bg` inside with it. The focus dock is the same Console standing on the screen's foot in the middle (D-347), `unfocus` last. The right of the screen stays free,

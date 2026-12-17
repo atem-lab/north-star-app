@@ -11,7 +11,7 @@ import { pazar, workspace, WID, P } from '../fixtures/pazar'
 const PLUS = '[aria-label="Add to the canvas"]'
 const PLANE_ROW = '[role="menu"] [data-key="plane"]'
 // Pazar's pieces laid round a clear middle (smaller, whole, in view at 0.55): three above, three below, the middle
-// free for the new plane, and room under it for its edit console.
+// free for the new plane.
 const MID = { x: 0, y: 0 }
 const LOOK = { ...MID, zoom: 0.55 }
 const AROUND: Record<string, { x: number; y: number; w: number; h: number }> = {

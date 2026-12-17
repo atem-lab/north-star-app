@@ -19,7 +19,7 @@ export const TERMS: readonly Term[] = [
   { id: 'section', forms: ['section', 'sections'], meaning: 'A named frame drawn round things to group them; it carries what is inside it.' },
   { id: 'focus', forms: ['focus'], meaning: 'Going inside one piece so it fills the screen. Esc comes back out.' },
   { id: 'edit mode', forms: ['edit mode'], meaning: 'The mode in which pieces can be moved, resized, renamed or deleted. Pressed on and off.' },
-  { id: 'console', forms: ['console', 'consoles'], meaning: "The small bar of buttons on a piece's bottom edge, shown when you point at it." },
+  { id: 'console', forms: ['console', 'consoles'], meaning: "A bar of buttons on the screen's foot: what you can do inside a piece, or with what's selected." },
   { id: 'dock', forms: ['dock', 'docks'], meaning: "The bar at the foot of the screen while you're in a focus: that piece's tools." },
   { id: 'side view', forms: ['side view'], meaning: 'Decks and days opened on the right of the screen, beside whatever you are looking at.' },
   { id: 'evidence', forms: ['evidence'], meaning: 'What backs a card or goes against it: an interview, a number, a source, with its date.' },

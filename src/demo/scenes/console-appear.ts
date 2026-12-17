@@ -1,6 +1,6 @@
-// `welcome` "Every piece has a console" (lessons.ts, D-349): two planes on the canvas, no HUD. The
-// hand comes onto the first: its console builds in its bottom-right corner (`focus`, `edit`, the comments inside); off
-// it, the console goes; onto the second, its own builds there. All the real pointer's doing.
+// `welcome` "Each piece has its tools" (lessons.ts, D-349, D-500): two planes on the canvas, no HUD. The hand comes
+// onto the first: its spine opens with its tools (`focus`, `edit`, the comments inside); off it, they go; onto the
+// second, its own open there. All the real pointer's doing.
 import { aim, camera, cursor, onStage, wait, type Scene } from '../director'
 import { CLEAR, PLANE_E, bare, base, copy, piece, planeE, planeECards, planeEEdges } from '../fixtures/kit'
 

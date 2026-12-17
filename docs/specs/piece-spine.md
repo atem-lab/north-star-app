@@ -85,15 +85,17 @@ the bonds (≈ L1328–1379), the unframed morph (`ghostWindow`).
 
 ## 3. Steps (each one checked and committed apart)
 
-1. **The kit's parts:** the vertical name field, `Marks` inside, any Button size the slot needs; tokens; galleries.
-2. **`PieceSpine` alone** in the gallery: rest, pointed at, linked, edit, flag, long name, a short piece, light
+1. *(Done 2026-12-17.)* **The kit's parts:** the vertical name field, `Marks` inside, any Button size the slot needs; tokens; galleries.
+2. *(Done.)* **`PieceSpine` alone** in the gallery: rest, pointed at, linked, edit, flag, long name, a short piece, light
    theme, reduced motion; nothing in the app yet. The user looks at it there before step 3.
-3. **Framed pieces wear it:** `PieceBoxOf` switches; `PlaneConsole`'s tools move to `usePieceTools`; edit (E3) with
+3. *(Done, with 4 and 5: b3fa2777.)* **Framed pieces wear it:** `PieceBoxOf` switches; `PlaneConsole`'s tools move to `usePieceTools`; edit (E3) with
    the name typed on the spine; the band, `KindTab`, `NameField`'s look and the console pill go for framed pieces.
 4. **Links (L0):** `⇆ 01` on the lens's spine, unlink from its tool; the bonds unchanged.
 5. **The flag**, per piece on the shown zoom; D-370's wordless tab and D-372's grow-down go.
-6. **Unframed and touch** once §4 is answered; the kind's own tools when unframed.
-7. **Lessons and checks:** the console, edit, unframe, stick and done lessons rewritten with a version bump and a
+6. *(Done: bc268848; the old console deleted, a workspace's budget 922 KB, the user's call.)* **Unframed and touch** once §4 is answered; the kind's own tools when unframed.
+7. *(Done: the welcome v5 and piece-made v3, a release `2026-12-17-piece-edge`, the glossary's console; flows
+   tests/flows/piece-spine.flow.mjs; situations pieceSpine.situation.ts; DESIGN.md, consistency.md, surfaces.md.)*
+   **Lessons and checks:** the console, edit, unframe, stick and done lessons rewritten with a version bump and a
    `releases.ts` line (D-315); their scenes (`console-appear`, `edit-move-resize`, `edit-done`, `unframe`, `stick`,
    `canvases-share`); flows (`writes.flow.mjs` 4.5, `remaining.flow.mjs` 1.8, 1.14, 1.15, 5.1) moved to the spine,
    new ones: `⋯` opens and runs a tool, a flag drags the piece, edit keeps the piece's box; situations: a piece flagged,

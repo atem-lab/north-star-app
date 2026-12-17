@@ -34,13 +34,17 @@ repo root, e.g. `npx serve .` → `/docs/specs/consistency-preview/`). Its "heps
   `--piece` `#121315`, `--piece-head` `#17181b`, `--piece-card` `#1d1e22`, `--piece-edge` `#2f3136`,
   `--piece-shadow` `0 18px 50px -12px rgba(0,0,0,.85), 0 0 0 1px rgba(0,0,0,.6)`, a 1 px top highlight
   `rgba(255,255,255,.05)`; the `+` marks `#3b3e44`. Light: `#fff`, `#f7f7f8`, `#fff`, `#d4d5d8`, a soft shadow, marks `#c9cbd0`.
-- A 2 px band in the piece kind's colour on the top edge (`--kind`), its own `--kind-*` set, "candy box" (D-498, no
+- A 2 px band in the piece kind's colour on the top edge (`--kind`; since D-500 a framed piece's spine down its left
+  edge in that colour instead, docs/specs/piece-spine.md), its own `--kind-*` set, "candy box" (D-498, no
   longer the links'): plane pink, matrix mint, table lilac, deck peach, documents and document blue, timeline lime;
   fuller in light, its tab's word black in both.
 - The page colour (`--bg`) stays only for the page; the name's notch in the edge takes `--piece`. In focus the page the
   ink spreads is `--piece`.
 
 ### Console (D-264)
+_Since D-500 a piece has no console: its tools are on its spine (docs/specs/piece-spine.md), shown on the same rule
+(pointed at, edit, setup, keyboard, touch's first tap; something new kept). What follows held until then; docks and
+bars still use `Console`._
 - Where it is today (inside the bottom-right corner, standing on the bottom edge). Shown only while the pointer is on
   the piece: built cell by cell (170 ms, 6 steps) as it comes on, broken (90 ms) as it leaves. Always shown in edit mode,
   while its setup is open, and with keyboard focus inside it. Touch: a first tap shows it, a second goes into focus.
@@ -99,15 +103,17 @@ One component, `src/ui/primitives/Marks.tsx` (+ `Marks.module.css`, tokens `--ma
   faint), sections, headings' small lines, panel sections.
 - Two edges: containers have one (pieces, sections), the name cut into it with the same lead (16 px) and gap (8 px);
   what's held has none (cards, tasks, rows, cells): it is a surface whose colour comes from a band.
-- Two bands: held things' on the left (cards, tasks, rows), containers' on top (pieces).
+- Two bands: held things' on the left (cards, tasks, rows), containers' on top (pieces; since D-500 a framed piece's
+  colour is its spine on the left, its name written up it).
 - Write these into `docs/DESIGN.md`.
 
 ### Framed and unframed (D-267, option A)
-- **Framed = a window:** D-263's surface, band, shadow, name in the edge, the console. No scale readout.
+- **Framed = a window:** D-263's surface, shadow, and since D-500 its spine (name and tools) in place of the band, the
+  name in the edge and the console. No scale readout.
 - **Unframed = ink on the canvas:** no edge, band, shadow; on the page's black since D-289 (it had no fill). Under each row a shade that hugs it (page colour at
   80 %, feathered `0 0 16px 10px` at 72 %), as text's. Its name is a heading's small line: its kind's tab, `04 ── RIVALS`, mono
-  at the name's size, caps, tracked `.14em`, the number magenta, 8 px over its contents. Its console is the same console on
-  the same hover rule, hanging 10 px under the contents' right end.
+  at the name's size, caps, tracked `.14em`, the number magenta, 8 px over its contents. Since D-500 no console: pointed
+  at, selected or in edit its spine stands outside its left edge, never over what it shows.
 - **Going between:** unframing, the window breaks cell by cell (D-034, 320 ms) while the contents grow from fitted to
   their own size; framing, the reverse (cells build, contents shrink to fit). No other motion.
 

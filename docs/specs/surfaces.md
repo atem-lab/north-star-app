@@ -29,7 +29,7 @@ written fast, and its numbers aren't tokens.
 | **Menu, Select's list, right-click, finder, popover** (PromptFrame, Popover) | no box, a hugging shade, L's on four corners | round (16, squircle), a line (`--line-hover`), cyan while the keyboard is in it; no L's. The hugging shade stays under it, so it still reads over a busy canvas |
 | **A prompt's row** | picked: a band on its left, a wash | a pill; picked: filled with its tone's wash (22 %), no band (D-384: never a line on one side) |
 | **Foot dock** (Console `foot`) and its drawer | square, L's on its top corners | a tab: top corners round (14), a line, cyan while pointed at or the keyboard is in it; no L's. Its drawer the same tab above it; while the drawer is open the rail under it is square |
-| **Console on a piece** | square, L's | unchanged: a piece is square, so its console and marks are too |
+| **Console on a piece** | square, L's | unchanged: a piece is square, so its console and marks are too (gone since D-500: the piece's spine holds its tools) |
 | **Threads dock** | square, L's on its top corners | the same tab: top corners round (14), a line; no L's |
 | **Side panel** (EdgeColumn: SidePanel, the agent's column) | over the screen, its edge a line, L's | under the screen: see [The sheet](#the-sheet) |
 | **Settings' sections, Frame's boxes** | square line | the line stays, corners round (14); Settings' sections lost their box later (D-404: a numbered rule, dashed rows) |
@@ -87,7 +87,8 @@ HUD's tools on the rail, folded back. Not seen: beside a card's panel, over a pa
 
 Agreed 2026-11-17 on a port, built the same day.
 
-- **A piece's console is a pill:** under the piece's bottom edge, a small gap off it (the gap is the console's too, so
+- **A piece's console is a pill** (until D-500: a piece's tools are on its spine now, docs/specs/piece-spine.md):
+  under the piece's bottom edge, a small gap off it (the gap is the console's too, so
   the pointer going down to it never leaves the piece), all round, a line (faint; cyan in use, magenta with something
   new). A selection's bar (text, a link) the same. Its drawer is a round box over it. The whole-edge case keeps its top
   line. No corner L's are left anywhere: `--corner-mark` is deleted, `check:kit`'s `cornerMark` has no exception.

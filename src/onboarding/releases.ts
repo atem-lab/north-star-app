@@ -21,6 +21,16 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-17-piece-edge',
+    date: '2026-12-17',
+    title: 'A piece wears its tools',
+    items: [
+      // D-500: a piece's name and tools on a coloured edge down its left side, `⋯` for the rest; edit adds nothing outside it.
+      { title: 'Tools on a piece’s left edge', tab: 'edge', line: 'A piece’s name runs up its coloured left edge; point at it and its tools come out there. Small, its name flies as a flag.', scene: 'console-appear', lessons: ['welcome', 'piece-made'] },
+      { title: 'Edit looks like done', tab: 'edit', line: 'In edit its left edge turns black and the name is typed there. Nothing is added round it: what you size is what you get.', scene: 'edit-done', lessons: ['piece-made'] },
+    ],
+  },
+  {
     id: '2026-12-16-spine',
     date: '2026-12-16',
     title: 'A column on the left',

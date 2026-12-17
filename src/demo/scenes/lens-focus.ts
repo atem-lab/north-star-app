@@ -1,5 +1,5 @@
 // `welcome` "You're here to read", `matrix` "Working in a window", `table` "Working in a window" (lessons.ts, D-349): a plane and a features table on the canvas, no HUD.
-// The hand comes onto the table, its console builds; `focus`, a press: the table glides to the middle of the screen as
+// The hand comes onto the table, its spine opens; `focus`, a press: the table glides to the middle of the screen as
 // the page builds behind it, its dock at the bottom (`setup`, `unfocus esc`).
 import { aim, camera, cursor, onStage, wait, type Scene } from '../director'
 import { CLEAR, TABLE_F, bare, lensFixture } from '../fixtures/kit'
