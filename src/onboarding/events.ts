@@ -12,6 +12,7 @@
 // passes it), so nothing waits for the workspace store. The agent's steps (`actor: 'agent'`) never teach. Undo from the
 // history store (its last step moving to `future`).
 import { canvasOf } from '../model/canvases'
+import { typeCan } from '../model/cardTypes'
 import type { LessonEvent } from './lessons'
 import type { LearnEvent, Payload } from './queue'
 import { DEDUPE_MS, learn, setLearnClock } from './learn'
@@ -211,7 +212,8 @@ export function stepEvents(base: SnapLike, after: SnapLike, ctx: StepCtx): Learn
       if (changed('canvasId')) add('moved-canvas', { share: false })
       else if (changed('x') || changed('y')) add('piece-moved', { kind, editing: ctx.editing.includes(id) }, `plane:${id}`)
     } else if (type) {
-      if (created) add(type === 'package' ? 'package-made' : 'card-made', type === 'package' ? undefined : { kind: type }, `card:${id}`)
+      // A type that holds cards has the package's lesson (D-239); any other, a card's.
+      if (created) add(typeCan(type, 'holds') ? 'package-made' : 'card-made', typeCan(type, 'holds') ? undefined : { kind: type }, `card:${id}`)
       else {
         if (changed('validation') || changed('status')) add('status-set')
         if (changed('x') || changed('y')) add('card-moved', { focus: ctx.focus })

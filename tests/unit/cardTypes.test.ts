@@ -5,6 +5,8 @@ import { ALL_TYPES, CARD_COLLECTION, CARD_TYPES, titleField, type AnyType } from
 import { CARD_PLACEHOLDER } from '../../src/model/cardName'
 import { LINK_KINDS } from '../../src/model/edges'
 import { columnsOf, KANBAN_TEMPLATES } from '../../src/model/kanbanCards'
+import { WS_COLLECTIONS } from '../../src/model/fromDocs'
+import { BUNDLE_COLLECTIONS } from '../../src/io/bundle'
 import { CARD_TONE } from '../../src/ui/foundation/cardTone'
 import { expectedLinks, findType, linkFits, linkKindFor, typeDef, typesInOrder, TYPE_ROLES, type LinkSection, type PanelItem } from '../../src/model/cardTypes'
 
@@ -113,6 +115,12 @@ describe('the Founder pack', () => {
     expect(cols('effort')).toEqual(['-:feature,package', 'S:feature,package', 'M:feature,package', 'L:feature,package'])
     expect(cols('priority')).toEqual(['-:feature', 'P1:feature', 'P2:feature', 'P3:feature'])
     expect(KANBAN_TEMPLATES.map((t) => JSON.stringify(t.setup().source?.rules ?? []))).toEqual(['[]', '[{"field":"type","values":["feature"]}]', '[{"field":"type","values":["feature","package"]}]'])
+  })
+
+  it("lists every type's collection where the workspace is read and exported (written out until phase 2)", () => {
+    const colls = typesInOrder().map((t) => t.collection)
+    expect(WS_COLLECTIONS.filter((c) => colls.includes(c))).toEqual(colls)
+    expect(BUNDLE_COLLECTIONS.filter((c) => colls.includes(c))).toEqual(colls)
   })
 
   it('refuses a type it does not know', () => {

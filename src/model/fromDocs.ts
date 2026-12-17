@@ -79,16 +79,9 @@ export function piecesFrom(docs: RawDoc[], spots: Spot[]): WithId<Piece>[] {
   })
 }
 
-// Every card collection's docs as cards, in the chain's order (customers … features, packages).
+// Every card collection's docs as cards, in the types' order (customers … features, packages; D-499).
 export function cardsFrom(byType: Record<AnyType, RawDoc[]>): Card[] {
-  return [
-    ...toCards('customer', byType.customer as CardDoc[]),
-    ...toCards('problem', byType.problem as CardDoc[]),
-    ...toCards('competitor', byType.competitor as CardDoc[]),
-    ...toCards('idea', byType.idea as CardDoc[]),
-    ...toCards('feature', byType.feature as CardDoc[]),
-    ...toCards('package', byType.package as CardDoc[]),
-  ]
+  return ALL_TYPES.flatMap((t) => toCards(t, (byType[t] ?? []) as CardDoc[]))
 }
 
 // Text always has a space (`pieceId`); a doc without one isn't the app's.

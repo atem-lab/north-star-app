@@ -2,6 +2,7 @@
 import type { KanbanSetup, Task } from '../data/tasks'
 import { isOnPlane, type Card } from './cards'
 import { canvasOf } from './canvases'
+import { typeCan } from './cardTypes'
 
 // A column's tasks, in order.
 export const tasksIn = (tasks: Task[], column: string) => tasks.filter((t) => t.col === column).sort((a, b) => a.order - b.order || a.createdAt - b.createdAt)
@@ -135,8 +136,8 @@ export function taskTally(tasks: Task[], pieces: DeckLike[]) {
   return out
 }
 
-// A card still being tested (D-254): a customer, problem or idea with no status yet, `hypothesis` or `testing`. Its
+// A card still being tested (D-254): of a type tested with evidence (a customer, problem or idea), with no status yet, `hypothesis` or `testing`. Its
 // panel offers `+ test it`; a finished task for it offers to log what it taught.
 export const untested = (c: Pick<Card, 'type' | 'validation'> | undefined) =>
-  !!c && (c.type === 'customer' || c.type === 'problem' || c.type === 'idea') && (!c.validation || c.validation === 'hypothesis' || c.validation === 'testing')
+  !!c && typeCan(c.type, 'status') && (!c.validation || c.validation === 'hypothesis' || c.validation === 'testing')
 

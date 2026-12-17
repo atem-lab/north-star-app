@@ -1,8 +1,9 @@
 // Cleaning a workspace's docs into the shapes firestore.rules accepts (D-246), without Firebase (S3, D-312): moved out of
 // io/bundle.ts (which re-exports all of it) so the ops' validate can use it in node.
-import { CARD_TYPES, FEATURE_EFFORTS, FEATURE_IMPACTS, FEATURE_PRIORITIES, FEATURE_STATUSES, PRIORITIES, VALIDATIONS, type AnyType } from './cards'
+import { CARD_TYPES, PRIORITIES, VALIDATIONS, type AnyType } from './cards'
 import { AVAILABILITIES, CARD_FIELDS, CELL_KINDS, COL_W, CONFIDENCES, CRITERION_SCORES, DOC_COLS, DOC_KINDS, DOC_LIMITS, EVIDENCE_KINDS, FIELDS, OWN_KINDS, TONES, TOTALS_AS, TOTALS_AT, UNFOLDS, STANCES, HEADING_SIZES, TEXT_SCALES, DOC_VIEWS, TIMELINE_ROWS, KANBAN_ROWS, BOX_TONES } from './shapes'
 import { bytesOf as bytes } from './notes'
+import { typeDef, type TypeField } from './cardTypes'
 import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX } from './limits'
 import { newId } from './scales'
 import { textMax } from './labels'
@@ -63,37 +64,31 @@ const ownId = (v: unknown) => (typeof v === 'string' && OWN_ID.test(v) ? v : new
 
 // ---- Cards (cards.ts). `pieceId` and a package's members are added by the importer.
 
+// A field's value kept by its kind, within its limit (D-499): a choice one of its options, choices a list of tags.
+const fieldValue = (f: TypeField, v: unknown) =>
+  f.kind === 'choice' ? oneOf(v, f.options ?? [])
+  : f.kind === 'choices' ? tags(v, REGIONS_MAX, REGION_MAX)
+  : f.kind === 'link' ? str(v, URL_MAX)
+  : f.kind === 'long' ? str(v, LONG_TEXT_MAX)
+  : str(v, FACT_MAX)
+
+// Read from the type (D-499): its title and notes under their keys; a validation where the rules take one (a type
+// tested with evidence, or one with plan fields); its own fields by kind; its scored list (a feature's criteria).
 export function cleanCard(type: AnyType, d: Raw, now: number) {
-  const competitor = type === 'competitor'
+  const t = typeDef(type)
   const x = num(d.x)
   const y = num(d.y)
   if (x === undefined || y === undefined) return null
   return compact({
-    ...(competitor ? { name: str(d.name, TITLE_MAX) ?? '' } : { title: str(d.title, TITLE_MAX) ?? '' }),
+    [t.titleKey]: str(d[t.titleKey], TITLE_MAX) ?? '',
     x,
     y,
     tags: tags(d.tags),
     folded: yes(d.folded),
-    // Notes: a competitor's `notes`, every other card's `body`.
-    ...(competitor
-      ? {
-          notes: str(d.notes, LONG_TEXT_MAX),
-          url: str(d.url, URL_MAX),
-          description: str(d.description, LONG_TEXT_MAX),
-          pricing: str(d.pricing, FACT_MAX),
-          audience: str(d.audience, FACT_MAX),
-          regions: tags(d.regions, REGIONS_MAX, REGION_MAX),
-        }
-      : { body: str(d.body, LONG_TEXT_MAX), validation: oneOf(d.validation, VALIDATIONS) }),
-    ...(type === 'feature' && {
-      priority: oneOf(d.priority, FEATURE_PRIORITIES),
-      status: oneOf(d.status, FEATURE_STATUSES),
-      criteria: criteria(d.criteria),
-    }),
-    ...((type === 'feature' || type === 'package') && {
-      impact: oneOf(d.impact, FEATURE_IMPACTS),
-      effort: oneOf(d.effort, FEATURE_EFFORTS),
-    }),
+    [t.notesKey]: str(d[t.notesKey], LONG_TEXT_MAX),
+    ...(t.abilities.status || t.abilities.plan ? { validation: oneOf(d.validation, VALIDATIONS) } : {}),
+    ...Object.fromEntries(t.fields.filter((f) => f.key !== 'validation').map((f) => [f.key, fieldValue(f, d[f.key])])),
+    ...Object.fromEntries(t.lists.filter((l) => l.scored).map((l) => [l.key, criteria(d[l.key])])),
     ...times(d, now),
   })
 }

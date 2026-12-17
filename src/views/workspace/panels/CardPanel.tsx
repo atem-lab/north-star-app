@@ -57,7 +57,7 @@ import { Field } from '../../../ui/primitives/Field'
 import { Label as UiLabel } from '../../../ui/primitives/Label'
 import { EVIDENCE_TEXT_MAX, LONG_TEXT_MAX, SOURCE_MAX, TAG_MAX, URL_MAX } from '../../../model/limits'
 import { CARD_PLACEHOLDER } from '../../../model/cardName'
-import { linkFits, typeDef, typeMap, type LinkMatch } from '../../../model/cardTypes'
+import { hasField, linkFits, typeDef, typeMap, type LinkMatch } from '../../../model/cardTypes'
 import { ALIGNS, alignTo, spreadTo } from '../../../model/layout'
 import { firstName, plural, leadingNumber } from '../../../model/words'
 import { ago } from '../../../ui/foundation/ago'
@@ -726,7 +726,7 @@ function LinkSection({ n, name, card, cards, editor, links, add, count, extra }:
             name={other.title || PLACEHOLDER[other.type]}
             onGo={() => goToCard(other)}
             goTitle={e.label ? `"${e.label}"` : undefined}
-            type={other.type === 'feature' ? [other.priority, other.status].filter(Boolean).join(' · ') || 'feature' : other.type}
+            type={hasField(other.type, 'priority') ? [other.priority, other.status].filter(Boolean).join(' · ') || other.type : other.type}
             onRemove={editor ? () => void deleteEdge(wid, e.id) : undefined}
             removeTitle="Unlink"
           />

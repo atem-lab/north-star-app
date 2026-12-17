@@ -1,6 +1,7 @@
 // Cards on a plane (D-187): customers, problems, competitors, ideas, features and packages, each in its own collection
 // (D-037, D-040), at home on one plane (`pieceId`) at x/y in that plane's px (its top-left corner); other planes it's on
 // keep its spot there in `places` (D-281, places.ts). A competitor keeps its title as `name`.
+import { a } from '../model/words'
 import { collection, doc } from './backend/firestore'
 import { db } from './store'
 import { discardNew } from './history'
@@ -24,7 +25,7 @@ const placeRef = (wid: string, plane: string, cardId: string) => doc(collection(
 // Where a card's spot on the plane it's shown on is stored: the card itself on its home, its place elsewhere.
 export const spotRef = (wid: string, card: Card) => (card.on ? placeRef(wid, card.on, card.id) : ref(wid, card.type, card.id))
 // For undo's labels: `an idea`, `a feature`.
-const one = (type: AnyType) => `${type === 'idea' ? 'an' : 'a'} ${type}`
+const one = (type: AnyType) => a(type)
 
 // Every write below is an op (S4, D-312: src/ops/cards.ts) applied as one undo step; the functions keep their old
 // signatures, labels, undo keys and promises (resolved once the server has the write).

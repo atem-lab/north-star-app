@@ -17,7 +17,7 @@ import { Demo } from './Demo'
 import { lessonById, type GuideLesson, type GuideRow } from './lessons'
 import { useProgress } from './progress'
 import styles from './KindGuide.module.css'
-import { CARD_TONE } from '../ui/foundation/cardTone'
+import { typeMap } from '../model/cardTypes'
 import { Button } from '../ui/primitives/Button'
 import { CARD_GLYPH, PACKAGE_GLYPH, PIECE_GLYPH, TEXT_GLYPH } from '../views/workspace/canvas/glyphs'
 import { LinkIcon } from '../ui/primitives/hudIcons'
@@ -44,12 +44,8 @@ const LOOK: Record<string, { glyph: ReactNode; tone?: string }> = {
   sticky: { glyph: TEXT_GLYPH.sticky, tone: 'var(--accent-yellow)' },
   section: { glyph: TEXT_GLYPH.section },
   title: { glyph: TEXT_GLYPH.title },
-  customer: { glyph: CARD_GLYPH, tone: CARD_TONE.customer },
-  problem: { glyph: CARD_GLYPH, tone: CARD_TONE.problem },
-  competitor: { glyph: CARD_GLYPH, tone: CARD_TONE.competitor },
-  idea: { glyph: CARD_GLYPH, tone: CARD_TONE.idea },
-  feature: { glyph: CARD_GLYPH, tone: CARD_TONE.feature },
-  package: { glyph: PACKAGE_GLYPH, tone: CARD_TONE.package },
+  // Every card type in its colour (D-499), the one that holds cards with the package's glyph.
+  ...typeMap((t) => ({ glyph: t.abilities.holds ? PACKAGE_GLYPH : CARD_GLYPH, tone: t.tone })),
   existing: { glyph: <LinkIcon /> },
 }
 

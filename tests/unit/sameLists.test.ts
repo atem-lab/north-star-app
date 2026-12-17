@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { ALL_TYPES, FEATURE_EFFORTS, FEATURE_IMPACTS, FEATURE_STATUSES, PRIORITIES, VALIDATIONS } from '../../src/model/cards'
 import { AVAILABILITIES, CELL_KINDS, CONFIDENCES, DOC_COLS, DOC_KINDS, EVIDENCE_KINDS, TOTALS_AS, TOTALS_AT } from '../../src/model/shapes'
 import { TYPE_OF_COLLECTION, WS_COLLECTIONS } from '../../src/model/fromDocs'
+import { typeDef } from '../../src/model/cardTypes'
 import { cleanCanvas, cleanCard, cleanCell, cleanComparison, cleanCompetitorFeature, cleanEdge, cleanEvidence, cleanLabel, cleanPiece, cleanPlace, cleanSpot, cleanTask, type Ids, type Raw } from '../../src/model/clean'
 import { KEPT } from '../../src/ops/validate'
 import { BUNDLE_COLLECTIONS } from '../../src/io/bundle'
@@ -112,6 +113,13 @@ function named(coll: string): Set<string> {
   const out = new Set([...body.matchAll(/\b([A-Za-z]\w*)\s*[:,]/g)].map((m) => m[1]))
   // `...times(d, now)` gives both dates.
   if (body.includes('times(')) for (const k of ['createdAt', 'updatedAt']) out.add(k)
+  // A card's fields are named by its type (D-499: cleanCard reads them from model/cardTypes.ts).
+  const type = TYPE_OF_COLLECTION[coll]
+  if (type) {
+    const t = typeDef(type)
+    for (const k of [t.titleKey, t.notesKey, ...t.fields.map((f) => f.key), ...t.lists.filter((l) => l.scored).map((l) => l.key)]) out.add(k)
+    if (t.abilities.status || t.abilities.plan) out.add('validation')
+  }
   return out
 }
 

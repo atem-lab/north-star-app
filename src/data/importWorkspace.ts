@@ -26,6 +26,7 @@ import {
   type Ids,
 } from '../io/bundle'
 import { ALL_TYPES, CARD_COLLECTION, type AnyType } from './cards'
+import { faceList, typeCan } from '../model/cardTypes'
 import { CANVAS } from './labels'
 import { MAIN } from './canvases'
 import { SUB, subKey } from './matrix'
@@ -126,8 +127,8 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
         skipped++
         continue
       }
-      // A package's members (D-239) that came over.
-      const members = type === 'package' && { memberIds: (Array.isArray(d.memberIds) ? d.memberIds : []).flatMap((m) => ids.card(m)?.id ?? []).slice(0, PACKAGE_MEMBERS_MAX) }
+      // A package's members (D-239) that came over: of a type that holds cards.
+      const members = typeCan(type, 'holds') && { memberIds: (Array.isArray(d.memberIds) ? d.memberIds : []).flatMap((m) => ids.card(m)?.id ?? []).slice(0, PACKAGE_MEMBERS_MAX) }
       writes.push([doc(col(CARD_COLLECTION[type]), cardIds.get(d.id)!.id), { ...fields, pieceId: on, ...members }])
       homes.set(cardIds.get(d.id)!.id, on)
     }
@@ -151,7 +152,7 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
 
   for (const d of bundle.competitorFeatures) {
     const owner = ids.card(d.competitorId)
-    put(doc(col('competitorFeatures'), cardIds.get(d.id)!.id), owner?.type === 'competitor' ? { competitorId: owner.id, ...cleanCompetitorFeature(d, now) } : null)
+    put(doc(col('competitorFeatures'), cardIds.get(d.id)!.id), owner && faceList(owner.type)?.matches ? { competitorId: owner.id, ...cleanCompetitorFeature(d, now) } : null)
   }
 
   // One per feature of ours and competitor, its id fixed by the two.
@@ -160,7 +161,8 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
     const feature = ids.card(d.featureId)
     const competitor = ids.card(d.competitorId)
     const id = comparisonId(feature?.id ?? '', competitor?.id ?? '')
-    if (feature?.type !== 'feature' || competitor?.type !== 'competitor' || compared.has(id)) {
+    // Ours of a type another's list matches, theirs of a type whose list matches it (D-164).
+    if (!feature || !competitor || faceList(competitor.type)?.matches !== feature.type || compared.has(id)) {
       skipped++
       continue
     }
@@ -191,7 +193,7 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
   for (const d of bundle.evidence) {
     const on = ids.card(d.nodeId)
     const fields = cleanEvidence(d, now)
-    const ok = on && (on.type === 'customer' || on.type === 'problem' || on.type === 'idea')
+    const ok = on && typeCan(on.type, 'status')
     put(doc(col('evidence')), ok && fields ? { nodeId: on.id, nodeType: on.type, ...fields } : null)
   }
 
