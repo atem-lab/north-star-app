@@ -33,7 +33,7 @@ import { labelBox } from '../model/labelBox'
 import { cardBoxes, piecesShown, sectionHolds } from '../model/textPlace'
 import type { WorkspaceCtx } from '../data/wsStore'
 import { clean, derive, type Derived } from './read/derive'
-import { norm, q } from './read/text'
+import { norm, oneLine, q } from './read/text'
 import type { IdKind, Ids } from './read/ids'
 import type { Applied, ApplyAs } from './contract'
 import { ID_KEYS } from './idKeys'
@@ -42,6 +42,7 @@ import { colName, type Column, type TableSetup } from '../model/table'
 import { tableRows } from '../model/lens'
 import { lineDiff, notesOf, NOTES_ID, NOTES_TITLE, type DiffLine } from '../model/notes'
 import { cut, plural } from '../model/words'
+import { ownTypeDef } from '../model/ownTypes'
 
 // Handles are read under id keys, and `handle` itself (buildBatch's own default) is never resolved.
 const HANDLE_KEYS: ReadonlySet<string> = ID_KEYS
@@ -119,7 +120,29 @@ export const emptyChangeset = (): Changeset => ({ groups: [], plans: [], items: 
 export const pendingCount = (cs: Changeset | undefined) => cs?.items.length ?? 0
 
 // The ops that take something away: each needs the agent's `why`, and shows struck in the preview.
-export const DELETE_OPS = new Set(['delete', 'unlink', 'axis_remove', 'merge_cards'])
+export const DELETE_OPS = new Set(['delete', 'unlink', 'axis_remove', 'merge_cards', 'delete_card_type'])
+
+// A change to a card type that takes values off its cards (a field deleted, a choice's value taken away, D-333): a
+// delete as well, known only once built, so it asks its `why` then.
+function clearsValues(plan: Plan, before: WorkspaceCtx, after: WorkspaceCtx): boolean {
+  if (!plan.writes.some((w) => w.coll === 'cardTypes')) return false
+  const now = new Map(after.cards.map((c) => [c.id, c]))
+  const has = (v: unknown) => v !== undefined && v !== null && v !== ''
+  return before.cards.some((c) => {
+    if (!c.values || !plan.writes.some((w) => w.id === c.id && isCardCollection(w.coll))) return false
+    const left = now.get(c.id)?.values ?? {}
+    return Object.entries(c.values).some(([k, v]) => has(v) && !has(left[k]))
+  })
+}
+
+// The ops whose delete is known only once built.
+const clearsValuesOp = (op: string) => op === 'update_card_type'
+
+// A type's word in a preview: a workspace's own type its name (`partner`), never its id; the six their id.
+function typeWordIn(ws: WorkspaceCtx, type: string | undefined): string {
+  const own = type ? (ws.cardTypes ?? []).find((t) => t.id === type) : undefined
+  return own ? ownTypeDef(own).name : (type ?? 'card')
+}
 
 export type BuildCtx = { live: WorkspaceCtx; actor: OpActor; now: number; newId?: () => string }
 
@@ -275,7 +298,7 @@ function wordsOf(n: Named, ids: Ids | undefined, id: string, ch: Change, item: R
   const v = verb[ch.change]
   if (isCardCollection(ch.kind)) {
     const c = cardOf(n, id)
-    return `${v} ${c?.type ?? 'card'} ${sid('card')}${q(c?.title ?? String(item.title ?? item.name ?? ''), 50)}${fields}`
+    return `${v} ${oneLine(typeWordIn(n.ws, c?.type), 30)} ${sid('card')}${q(c?.title ?? String(item.title ?? item.name ?? ''), 50)}${fields}`
   }
   switch (ch.kind) {
     case 'cardTypes':
@@ -413,7 +436,7 @@ function itemsOf(groups: Group[], built: Built[], live: WorkspaceCtx, ids: Ids |
       // A card on another plane is said by its place ("… also on Bets · plane"), not by the planes its card now counts.
       const placed = parts.some((p) => p.kind === 'places')
       const words = parts.flatMap((p) => (p.words && !(placed && p.change === 'changed' && /: planes$/.test(p.words)) ? [p.words] : []))
-      const del = DELETE_OPS.has(s.op) || plan.writes.some((w) => w.del && w.coll !== 'places' && w.coll !== 'pieceSpots')
+      const del = DELETE_OPS.has(s.op) || plan.writes.some((w) => w.del && w.coll !== 'places' && w.coll !== 'pieceSpots') || clearsValues(plan, before, after)
       const was = keep.get(s.item)
       if (s.op === 'update_notes') {
         // The notes in words: how many lines come and go; the preview shows the lines themselves (`diff`).
@@ -633,6 +656,10 @@ export function addCall(cs: Changeset, ops: ChangeOp[], c: BuildCtx & { ids?: Id
   if (!v.ok) return { ok: false, errors: v.errors }
   base = { ...out, nextItem: next, nextCall: steps.length ? call + 1 : call }
   const added = base.items.filter((i) => steps.some((s) => s.item === i.id))
+  // A delete found only once built (a card type's change taking values off cards) asks its why as the others do.
+  const whyless = added.filter((i) => i.delete && !i.why && !DELETE_OPS.has(i.op) && clearsValuesOp(i.op))
+  if (whyless.length)
+    return { ok: false, errors: whyless.map((i) => ({ op: i.op, message: `${i.op} takes values off cards (${i.line}): it is a delete and needs a why`, fix: 'give the op a why: the reason the person reads beside it in the preview' })) }
   const handles: Record<string, string> = {}
   const gi = r.groups.findIndex((g) => g.call === call)
   if (gi >= 0) for (const p of r.built[gi].plans) for (const [h, id] of Object.entries(p.ids)) handles[h.replace(/#\d+$/, '')] = id

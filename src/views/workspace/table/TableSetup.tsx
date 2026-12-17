@@ -154,9 +154,9 @@ export function RowsEditor({ setup, onChange, onRemoveItem, cardsOnly }: EditorP
 // One rule: `where type is idea · feature`, `and plane is not 02`, `and title has "sync"`. Its values are picked from
 // what the workspace has; a rule with none picked doesn't narrow anything yet.
 function RuleLine({ rule, first, onChange, onRemove }: { rule: Rule; first: boolean; onChange: (r: Rule, key?: string) => void; onRemove: () => void }) {
-  const { cards, pieces } = useWs()
+  const { cards, pieces, cardTypes } = useWs()
   const planes = pieces.filter((p) => kindOfPiece(p) === 'plane')
-  const choices = choicesOf(rule.field, cards, planes)
+  const choices = choicesOf(rule.field, cards, planes, cardTypes)
   return (
     <Row label={first ? 'where' : 'and'}>
       <span className={m.choices}>

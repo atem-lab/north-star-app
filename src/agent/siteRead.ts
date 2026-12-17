@@ -92,6 +92,19 @@ const pagesOf = (f: Found, site: string) => {
   return joinSources([f.sources, linked]).filter((x) => onSite(x.url, site))
 }
 
+// A second round's answer (the web open, told to search the site) kept to the site: a line that links a page
+// elsewhere goes, and what went is said, so nothing reads as the site's that the site didn't say.
+function siteOnly(text: string, site: string): string {
+  let gone = 0
+  const kept = text.split('\n').filter((line) => {
+    const links = [...line.matchAll(/https?:\/\/[^)\s\]>"']+/g)].map((m) => m[0])
+    const off = links.some((u) => !onSite(u, site))
+    if (off) gone++
+    return !off
+  })
+  return gone ? `${kept.join('\n').trim()}\n(${gone === 1 ? 'One line' : `${gone} lines`} citing pages not from ${site} left out: not read from the site.)` : text
+}
+
 // A reader that brought nothing from the site: it failed, or its search found no page there.
 const missed = (f: Found, site: string) => f.error !== 'stopped' && (!!f.error || !pagesOf(f, site).length)
 
@@ -115,7 +128,7 @@ export async function readSite(env: AgentEnv & { model: NonNullable<AgentEnv['mo
     const g = second.find((x) => x.question === f.question)
     if (!g) return f
     const sources = pagesOf(g, where.site)
-    return g.error || !sources.length ? { ...f, error: f.error ?? g.error ?? `no page of ${where.site} found` } : { ...g, sources }
+    return g.error || !sources.length ? { ...f, error: f.error ?? g.error ?? `no page of ${where.site} found` } : { ...g, text: siteOnly(g.text, where.site), sources }
   })
   const web: WebUse = { queries: [...new Set([...first, ...second].flatMap((f) => f.queries ?? []))], sources: joinSources(found.map((f) => f.sources)) }
   const ok = found.some((f) => !f.error && f.text)

@@ -29,17 +29,21 @@ import { isDay, isFinished, overdue } from '../../model/tasks'
 import { DOC_KINDS } from '../../model/shapes'
 import { TEXT_KINDS } from '../../ops/text'
 import { PIECE_KINDS } from '../../ops/pieces'
-import { plural } from '../../model/words'
+import { norm, plural } from '../../model/words'
+import { readOwnTypes } from './map'
 
 export { view, readDocument }
 
 // ---- search
 
+// `card` is every card, of the six and of the workspace's own types (D-502).
 const SEARCH_KINDS = ['card', 'customer', 'problem', 'competitor', 'idea', 'feature', 'package', 'text', 'task', 'cell', 'evidence', 'competitor_feature', 'document', 'comment', 'piece'] as const
 export type SearchArgs = { query: string; kinds?: string[]; scope?: string; page?: number; limit?: number }
 
 type Entry = {
-  kind: (typeof SEARCH_KINDS)[number]
+  // A card's is its type (`customer`, or an own type's `ct-…`), which `card` takes too.
+  kind: string
+  card?: boolean
   id: string
   // Where it is: a piece's id, or `canvas:<id>`, or `documents`.
   space: string
@@ -65,11 +69,11 @@ function index(ws: ReadWs, ids: Ids): Entry[] {
     const f = [
       { text: c.title, w: 3 },
       { text: (c.tags ?? []).join(' '), w: 2 },
-      { text: [c.notes, c.description, c.audience, c.pricing, c.url].filter(Boolean).join('\n'), w: 1 },
+      { text: [c.notes, c.description, c.audience, c.pricing, c.url, ...Object.values(c.values ?? {}).map(String)].filter(Boolean).join('\n'), w: 1 },
       { text: [c.type, statusOf(c), ...(c.regions ?? []), c.priority, c.impact && `impact ${c.impact}`, c.effort && `effort ${c.effort}`].filter(Boolean).join(' '), w: 0.5 },
       { text: (c.criteria ?? []).map((x) => x.text).join('\n'), w: 1 },
     ]
-    out.push({ kind: c.type, id: c.id, space: c.pieceId, inside: planesIn(c.id), fields: f, line: () => cardLine(ws, ids, c, { links: false }) })
+    out.push({ kind: c.type, card: true, id: c.id, space: c.pieceId, inside: planesIn(c.id), fields: f, line: () => cardLine(ws, ids, c, { links: false }) })
   }
   for (const v of ws.evidence) {
     const c = d.cards.get(v.nodeId)
@@ -216,7 +220,7 @@ export function search(ws: ReadWs, ids: Ids, a: SearchArgs): ToolResult {
   const d = derive(ws)
   const words = (a.query ?? '').toLowerCase().split(/\s+/).map((w) => w.replace(/^["'#@]+|["',.;:!?]+$/g, '')).filter(Boolean)
   if (!words.length) return { text: 'search needs words: search({ query: "pricing" }).' }
-  const kinds = new Set(a.kinds?.length ? a.kinds.flatMap((k) => (k === 'card' ? ['customer', 'problem', 'competitor', 'idea', 'feature', 'package'] : [k])) : SEARCH_KINDS)
+  const kinds = new Set<string>(a.kinds?.length ? a.kinds : SEARCH_KINDS)
   let scope: string | undefined
   if (a.scope && a.scope !== 'everywhere') {
     const r = resolve(ws, ids, a.scope, ['piece', 'canvas'], undefined, 'piece or canvas')
@@ -226,7 +230,7 @@ export function search(ws: ReadWs, ids: Ids, a: SearchArgs): ToolResult {
   const phrase = words.join(' ')
   const scored = (all: boolean) =>
     index(ws, ids).flatMap((e) => {
-      if (!kinds.has(e.kind) || (scope && !e.inside.includes(scope))) return []
+      if (!(kinds.has(e.kind) || (e.card && kinds.has('card'))) || (scope && !e.inside.includes(scope))) return []
       const low = e.fields.map((f) => ({ text: f.text.toLowerCase(), w: f.w, raw: f.text }))
       let score = 0
       let hits = 0
@@ -331,11 +335,14 @@ export function query(ws: ReadWs, ids: Ids, a: QueryArgs): ToolResult {
     const wrong = got.filter((g) => !allowed.includes(g))
     return wrong.length ? `query: ${what} ${wrong.map((w) => `"${oneLine(w, 30)}"`).join(', ')} isn't one; use ${allowed.join(', ')}.` : ''
   }
-  const types = list(a.type).map((t) => t.toLowerCase())
+  // A card's type: one of the six, or one of the workspace's own by its id or its name (D-502).
+  const own = kind === 'card' || kind === 'task' ? readOwnTypes(ws) : []
+  const ownId = new Map(own.flatMap((t) => [[norm(t.id), t.id], [norm(t.name), t.id], [norm(t.plural), t.id]] as const))
+  const types = list(a.type).map((t) => ((CARD_KINDS as string[]).includes(t.toLowerCase()) ? t.toLowerCase() : (ownId.get(norm(t)) ?? t.toLowerCase())))
   const statuses = list(a.status).map((t) => t.toLowerCase())
   const tags = list(a.tag)
   const prios = list(a.priority).map((x) => x.toUpperCase())
-  const typeList = kind === 'card' || kind === 'task' ? CARD_KINDS : kind === 'text' ? TEXT_KINDS : kind === 'piece' ? PIECE_KINDS : DOC_KINDS
+  const typeList = kind === 'card' || kind === 'task' ? [...CARD_KINDS, ...own.map((t) => t.id)] : kind === 'text' ? TEXT_KINDS : kind === 'piece' ? PIECE_KINDS : DOC_KINDS
   const refusal =
     bad('type', types, typeList) ||
     bad('status', statuses, ALL_STATUSES) ||
@@ -1034,7 +1041,7 @@ export const READ_TOOLS: ReadTool[] = [
   {
     name: 'search',
     summary: `Words over every title, field, note, evidence, task, text, matrix/table cell, document and comment; results grouped by where they are, with short ids and a snippet. ${ID_NOTE}`,
-    args: obj({ query: str('the words; every word must be there (else some of them)'), kinds: { type: 'array', items: { type: 'string', enum: [...SEARCH_KINDS] }, description: 'only these kinds' }, scope: str('a plane, deck, matrix, table or canvas (id or name), or "everywhere"'), ...paging }, ['query']),
+    args: obj({ query: str('the words; every word must be there (else some of them)'), kinds: { type: 'array', items: { type: 'string', enum: [...SEARCH_KINDS] }, description: "only these kinds; card is every card, the workspace's own types' too" }, scope: str('a plane, deck, matrix, table or canvas (id or name), or "everywhere"'), ...paging }, ['query']),
     run: search as ReadTool['run'],
   },
   {
@@ -1042,7 +1049,7 @@ export const READ_TOOLS: ReadTool[] = [
     summary: `Typed filter, one line each. kind card (default): type, status, tag, region, plane, priority, has_evidence, no_evidence, contradicting, linked_to, for (a customer), on_canvas, title. kind task: deck (what the deck shows), column, assignee, priority, due_before/after, overdue, finished (false: open only), type (of its card), for/linked_to (its card), tag (labels), plane, on_canvas, title. kind comment: resolved, on, by, plane, for, title. kind text/piece/document: type, plane, on_canvas, title. A filter that doesn't fit the kind, or a value that isn't one, is refused with the allowed list. ${ID_NOTE}`,
     args: obj({
       kind: { type: 'string', enum: [...QUERY_KINDS] },
-      type: strs("a card's type (cards, and tasks by their card), a text's kind, a piece's kind or a document's kind", [...new Set([...CARD_KINDS, ...TEXT_KINDS, ...PIECE_KINDS, ...DOC_KINDS])]),
+      type: strs(`a card's type (cards, and tasks by their card: ${CARD_KINDS.join(', ')}, or one of the workspace's own types by its id ct-… or its name, as the map lists them), a text's kind (${TEXT_KINDS.join(', ')}), a piece's kind (${PIECE_KINDS.join(', ')}) or a document's kind (${DOC_KINDS.join(', ')})`),
       status: strs('a card status', ALL_STATUSES),
       tag: strs("a card's tag, a task's label (no #)"),
       region: strs("a competitor's region (Germany counts inside DACH, EU, Europe, Global)"),

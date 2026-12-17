@@ -3,7 +3,9 @@
 // field, `is` or `is not`, and the values it takes (any of them): a plane, a card type, a status, a tag; or a few words
 // the title holds. Generic on purpose, so a table (and later a matrix's axes) can show any slice of the workspace.
 import { isOnPlane, type Card, ALL_STATUSES } from './cards'
-import { } from './limits'
+import { OWN_TYPE_NAME_MAX } from './limits'
+import { isOwnTypeId } from './ownTypes'
+import { kept } from './words'
 
 export const RULE_FIELDS = ['plane', 'type', 'status', 'tag', 'title'] as const
 export type RuleField = (typeof RULE_FIELDS)[number]
@@ -76,9 +78,14 @@ const matches = (c: Card, rules: Rule[]) => rules.every((r) => !active(r) || mee
 export type Row = { key: string; name: string; card?: Card; item?: SourceItem; auto: boolean }
 
 const TYPE_ORDER: Card['type'][] = ['customer', 'problem', 'competitor', 'idea', 'feature']
-// The chain's order (D-045), then by title, unnamed last.
+// Where a type stands: the chain's place, every other type (a workspace's own, a package) after it.
+const rankOf = (t: string) => {
+  const i = TYPE_ORDER.indexOf(t as Card['type'])
+  return i < 0 ? TYPE_ORDER.length : i
+}
+// The chain's order (D-045), the workspace's own types after it (each kept together), then by title, unnamed last.
 const byChain = (a: Card, b: Card) =>
-  TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type) || (a.title ? (b.title ? a.title.localeCompare(b.title) : -1) : b.title ? 1 : 0)
+  rankOf(a.type) - rankOf(b.type) || (a.type === b.type ? 0 : a.type < b.type ? -1 : 1) || (a.title ? (b.title ? a.title.localeCompare(b.title) : -1) : b.title ? 1 : 0)
 
 // The rules' cards, then what was added by hand. A card added by hand that the rules already bring shows once; a card
 // that's gone is left out (its cells stay, and come back with ⌘Z). `fromRules` false: only what was added by hand.
@@ -99,13 +106,14 @@ export function rowsOf(s: Source, cards: Card[], fromRules = true): Row[] {
   return out
 }
 
-// The values a rule can pick from, as the workspace has them now.
-export function choicesOf(field: RuleField, cards: Card[], planes: { id: string; name?: string }[]): { value: string; label: string }[] {
+// The values a rule can pick from, as the workspace has them now; `types`, the workspace's own card types (its
+// `cardTypes` docs, D-502), offered after the chain's by their names.
+export function choicesOf(field: RuleField, cards: Card[], planes: { id: string; name?: string }[], types: readonly { id: string; name: string }[] = []): { value: string; label: string }[] {
   switch (field) {
     case 'plane':
       return planes.map((p) => ({ value: p.id, label: p.name || 'unnamed plane' }))
     case 'type':
-      return TYPE_ORDER.map((t) => ({ value: t, label: t }))
+      return [...TYPE_ORDER.map((t) => ({ value: t, label: t as string })), ...types.filter((t) => isOwnTypeId(t.id)).map((t) => ({ value: t.id, label: kept(t.name, OWN_TYPE_NAME_MAX) || t.id }))]
     case 'status':
       return STATUSES.map((s) => ({ value: s, label: s }))
     case 'tag':
