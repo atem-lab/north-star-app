@@ -48,7 +48,7 @@ import { TypeBadge } from '../cards/TypeBadge'
 import { BinIcon, DownloadIcon, EditIcon, MinusIcon, NewTabIcon, OpenIcon, PlaceIcon, ShareIcon, SpeechIcon, WriteIcon, PieceAlsoIcon, PieceCommentIcon, PieceDeleteIcon, PieceDoneIcon, PieceEditIcon, PieceFocusIcon, PieceFrameIcon, PieceLinkIcon, PieceMoveIcon, PieceSetupIcon, PieceToolsIcon, PieceUnframeIcon, PieceUnlinkIcon, PieceWhereIcon } from '../../../ui/primitives/hudIcons'
 import { Button } from '../../../ui/primitives/Button'
 import { CARRIED, carriedStyle, Landing, Marks, ZOOM_SETTLE_MS, type Handle as MarkHandle } from '../../../ui/primitives/Marks'
-import { PieceSpine, spineEntries, spineInset, type SpineAt, type SpineTool } from './PieceSpine'
+import { PieceSpine, spineEntries, spineHead, spineInset, type SpineAt, type SpineTool } from './PieceSpine'
 import { DrawSection } from './DrawSection'
 import { labelBox, TextItems } from '../text/TextItems'
 import { spaceBounds } from './spaceBounds'
@@ -514,7 +514,15 @@ export function CanvasView() {
         ...own.slice(0, 1),
         // A piece's own tools, as its spine has them now (D-503): the same entries its `⋯` lists; comment and the
         // canvases' moves are this menu's own, below.
-        ...(piece ? spineEntries((toolsOfPiece.get(piece.id)?.() ?? []).filter((t) => !RIGHT_CLICK_OWN.has(t.key)), () => [e.clientX, e.clientY]) : []),
+        ...(piece
+          ? spineEntries(
+              (toolsOfPiece.get(piece.id)?.() ?? []).filter((t) => !RIGHT_CLICK_OWN.has(t.key)),
+              () => [e.clientX, e.clientY],
+              undefined,
+              // A pick (a lens's plane): this menu turns into its list where it is.
+              (t) => setMenu({ at: [e.clientX, e.clientY], what: 'link', items: t.items ?? [], head: spineHead(kindOfPiece(piece), piece.name ?? '', t.label) }),
+            )
+          : []),
         {
           key: 'comment',
           label: 'comment',
@@ -537,7 +545,8 @@ export function CanvasView() {
           ? [
               {
                 key: 'move',
-                label: 'move to canvas…',
+                label: 'move to…',
+                quick: true,
                 icon: <PieceMoveIcon />,
                 letter: 'm',
                 onSelect: () =>
@@ -548,7 +557,7 @@ export function CanvasView() {
         // The same piece on another canvas as well (D-302's session 3); shared, off this one or everywhere.
         ...(editor && !focused && piece
           ? [
-              { key: 'also', label: 'also on canvas…', icon: <PieceAlsoIcon />, letter: 'a', onSelect: () => useCanvasView.setState({ toCanvas: { pieces: movingWith(piece.id), labels: [], screen: [e.clientX, e.clientY], share: true } }) },
+              { key: 'also', label: 'also on…', quick: true, icon: <PieceAlsoIcon />, letter: 'a', onSelect: () => useCanvasView.setState({ toCanvas: { pieces: movingWith(piece.id), labels: [], screen: [e.clientX, e.clientY], share: true } }) },
               ...(piece.canvases
                 ? [
                     { key: 'off', label: 'take it off this canvas', icon: <MinusIcon />, letter: 't', hint: `on ${piece.canvases.length}`, onSelect: () => takeOffHere(wsNow(), piece) },
@@ -1706,13 +1715,12 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
     editor &&
       sticks(piece) && {
         key: 'link',
-        label: host ? `linked to ${host.name || 'a plane'}` : 'link to a plane',
-        icon: host ? <PieceUnlinkIcon /> : <PieceLinkIcon />,
-        items: [
-          ...(host ? [{ key: 'unlink', label: 'unlink', icon: <PieceUnlinkIcon />, onSelect: () => void linkLens(wid, piece, null) }] : []),
-          ...planes.map((p) => ({ key: p.id, label: p.name || 'unnamed plane', icon: PIECE_GLYPH.plane, tone: PIECE_TONE.plane, current: p.id === host?.id, onSelect: () => void linkLens(wid, piece, p.id) })),
-        ],
+        label: 'link to…',
+        icon: <PieceLinkIcon />,
+        // Nearest first, the one it's on marked; the list finds by typing once it's long (D-503).
+        items: nearestFirst(planes, box).map((p) => ({ key: p.id, label: p.name || 'unnamed plane', icon: PIECE_GLYPH[p.kind ?? 'plane'], tone: PIECE_TONE[p.kind ?? 'plane'], current: p.id === host?.id, onSelect: () => void linkLens(wid, piece, p.id) })),
       },
+    editor && sticks(piece) && host && { key: 'unlink', label: 'unlink', icon: <PieceUnlinkIcon />, onPress: () => void linkLens(wid, piece, null) },
     unframe,
     comments.count > 0 && {
       key: 'comment',
@@ -1849,6 +1857,12 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
     {carried && <Landing x={left} y={top} w={box.w} h={box.h} zoom={zoom} tier="l" tone={tone} bare />}
     </>
   )
+}
+
+// What a piece can stick to, the nearest to it first (its middle to theirs).
+const nearestFirst = <T extends Box>(planes: T[], to: Box) => {
+  const d = (p: Box) => Math.hypot(p.x + p.w / 2 - (to.x + to.w / 2), p.y + p.h / 2 - (to.y + to.h / 2))
+  return [...planes].sort((a, b) => d(a) - d(b))
 }
 
 // Each piece's spine tools as it shows them now (rest or edit), for its right-click (D-503): set while it's drawn.

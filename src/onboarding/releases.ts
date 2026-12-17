@@ -37,6 +37,7 @@ export const RELEASES: readonly Release[] = [
       // D-503: a stuck piece sits against its plane with a seam in the plane's colour; new icons; no corner L's on pieces.
       { title: 'A seam, not a gap', tab: 'seam', line: 'A piece stuck to a plane now sits right against it, joined by a seam in the plane’s colour. Point at it to unlink.', scene: 'stick', lessons: ['piece-made'] },
       { title: 'Clearer icons', tab: 'icons', line: 'Every kind of piece and every tool on its left edge has a new, plainer icon, all drawn alike.', lessons: [] },
+      { title: 'One menu for a piece', tab: 'menu', line: 'A piece’s `⋯` and right-click hold the same tools as squares; `link to…` finds a plane by name. Tools say their names when pointed at.', lessons: ['canvases'] },
     ],
   },
   {

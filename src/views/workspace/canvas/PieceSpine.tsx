@@ -36,7 +36,8 @@ export type SpineTool = {
   label: string
   icon: ReactNode
   onPress?: (at: SpineAt) => void
-  // A pick instead of a press (a lens's plane): the kit's menu beside the spine.
+  // A pick instead of a press (a lens's plane): on the spine the kit's menu beside it; in a menu (`⋯`, the right-click)
+  // one square that turns the menu into this list where it is, with a field to find in once it is long (D-503).
   items?: PromptEntry[]
   // Controls of its own (an unframed table's pages, a timeline's weeks, a documents list's tools): a panel beside the
   // spine, opened by the tool and closed by it, Escape or a press elsewhere.
@@ -79,22 +80,21 @@ type Props = {
 }
 
 // A piece's tools as a menu's entries (D-503): its `⋯` and its right-click list them alike, with the right-click's look
-// (D-482): what you do most (focus, edit, done) as squares, the rest as rows with their icons, deleting last; a pick
-// (a lens's plane) its rows under its word. A tool with a panel of its own stays on the spine. `at`: where a prompt it
-// opens hangs.
-const QUICK = new Set(['focus', 'edit', 'done'])
-export function spineEntries(tools: SpineTool[], at: () => SpineAt, openPanel?: (t: SpineTool) => void): PromptEntry[] {
+// (D-482): every tool a square with its icon over its word, three to a row, deleting last apart; a pick (a lens's
+// plane) a square too, which `openPick` turns into its list where the menu was. A tool with a panel of its own opens it
+// through `openPanel` (left out without one). `at`: where a prompt it opens hangs.
+export function spineEntries(tools: SpineTool[], at: () => SpineAt, openPanel?: (t: SpineTool) => void, openPick?: (t: SpineTool) => void): PromptEntry[] {
   return tools.flatMap((t): PromptEntry[] =>
     t.items
-      ? [{ heading: t.label, key: `${t.key}-head` }, ...t.items]
+      ? [{ key: t.key, label: t.label, icon: t.icon, quick: true, onSelect: () => (openPick?.(t), 'keep' as const) }]
       : t.panel && !openPanel
         ? []
-        : [{ key: t.key, label: t.label, icon: t.icon, quick: QUICK.has(t.key) || undefined, danger: t.tone === 'danger', hint: t.badge || undefined, onSelect: () => (t.panel ? openPanel?.(t) : t.onPress?.(at())) }],
+        : [{ key: t.key, label: t.label, icon: t.icon, quick: t.tone !== 'danger' || undefined, danger: t.tone === 'danger', hint: t.badge || undefined, onSelect: () => (t.panel ? openPanel?.(t) : t.onPress?.(at())) }],
   )
 }
 
 // What a piece's menu is about, on its paper head: its kind as a badge in its colour, its name.
-const spineHead = (kind: PieceKind, name: string) => <MenuHead mark={<TypeBadge kind={KIND_NAME[kind]} tone={PIECE_TONE[kind]} />} name={name || `untitled ${KIND_NAME[kind]}`} />
+export const spineHead = (kind: PieceKind, name: string, meta?: string) => <MenuHead mark={<TypeBadge kind={KIND_NAME[kind]} tone={PIECE_TONE[kind]} />} name={name || `untitled ${KIND_NAME[kind]}`} meta={meta} />
 
 // The room kept under the name, in screen px. The glyph's cell on top and each tool's are `cell()` (the CSS's
 // `--spine-cell`).
@@ -119,6 +119,19 @@ export function PieceSpine({ kind, name, width, height, flag: flies = true, open
   const root = useRef<HTMLDivElement>(null)
   // The tool whose panel is open, and what it hangs from (its button, or the spine when it was in `⋯`).
   const [panel, setPanel] = useState<{ key: string; from: RefObject<HTMLElement | null> } | null>(null)
+  // A pick picked in `⋯` (a lens's plane): the same menu shows its list until it closes.
+  const [picking, setPicking] = useState<SpineTool | null>(null)
+  // The tool under the pointer or the keyboard: its word on paper beside the spine, at its height (D-503).
+  const [tip, setTip] = useState<{ label: string; top: number } | null>(null)
+  const tipFor = (e: { target: EventTarget }) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('button[aria-label]')
+    const r = root.current?.getBoundingClientRect()
+    if (!b || !r || b.getAttribute('aria-expanded') === 'true') return setTip(null)
+    // In the spine's own px (a scaled stage counts its scale in the boxes).
+    const scale = r.height / (root.current?.offsetHeight || r.height)
+    const br = b.getBoundingClientRect()
+    setTip({ label: b.getAttribute('aria-label') ?? '', top: (br.top + br.height / 2 - r.top) / scale })
+  }
 
   // How long the name runs up the spine, measured as drawn, so it is kept whole before the tools are laid out.
   const measure = useRef<HTMLSpanElement>(null)
@@ -181,7 +194,7 @@ export function PieceSpine({ kind, name, width, height, flag: flies = true, open
   const panelOn = panel && on.find((t) => t.key === panel.key && t.panel)
   const tool = (t: SpineTool) =>
     t.items ? (
-      <Menu key={t.key} icon quiet right label={t.icon} ariaLabel={t.label} items={t.items} />
+      <Menu key={t.key} icon quiet right label={t.icon} ariaLabel={t.label} head={spineHead(kind, name, t.label)} items={t.items} />
     ) : (
       <Button
         key={t.key}
@@ -214,7 +227,7 @@ export function PieceSpine({ kind, name, width, height, flag: flies = true, open
         {PIECE_GLYPH[kind]}
       </span>
       {!!on.length && (
-        <div className={styles.tools} onPointerDown={own}>
+        <div className={styles.tools} onPointerDown={own} onPointerOver={tipFor} onFocus={tipFor} onPointerLeave={() => setTip(null)} onBlur={() => setTip(null)} onClick={() => setTip(null)}>
           {kept.map(tool)}
           {!!rest.length && (
             <Menu
@@ -223,11 +236,17 @@ export function PieceSpine({ kind, name, width, height, flag: flies = true, open
               right
               label={<PieceMoreIcon />}
               ariaLabel="more"
-              head={spineHead(kind, name)}
-              items={spineEntries(rest, () => beside(null), (t) => openPanel(t, null))}
+              head={spineHead(kind, name, picking?.label)}
+              items={picking?.items ?? spineEntries(rest, () => beside(null), (t) => openPanel(t, null), setPicking)}
+              onClose={() => setPicking(null)}
             />
           )}
         </div>
+      )}
+      {tip && shown && (
+        <span className={styles.tip} style={{ top: tip.top }} aria-hidden>
+          <Label face="control">{tip.label}</Label>
+        </span>
       )}
       {panelOn && (
         <Popover anchor={panel.from} place={{ side: 'right' }} onClose={(refocus) => (setPanel(null), refocus && panel.from.current?.focus())} aria-label={panelOn.label} role="group" framed>

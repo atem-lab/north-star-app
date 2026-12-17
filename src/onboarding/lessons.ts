@@ -501,12 +501,12 @@ export const LESSONS: readonly Lesson[] = [
 
   // 9. Canvases and settings
   {
-    id: 'canvases', v: 3, format: 'lesson', roles: ALL, area: 'canvases', since: 'D-302, D-305, D-306, D-307, D-313, D-349, D-496',
+    id: 'canvases', v: 4, format: 'lesson', roles: ALL, area: 'canvases', since: 'D-302, D-305, D-306, D-307, D-313, D-349, D-496, D-503',
     // After the menu closes (no `within`): a modal never covers an open menu.
     trigger: [{ event: 'crumb-open' }, { event: 'canvas-made' }, { event: 'canvas-switch' }, { event: 'to-canvas' }],
     pages: [
       { title: 'More than one canvas', tab: 'canvases', body: "Big work splits into canvases. The cover at the top left lists them; pick one to go there, or make a new one.", scene: 'canvases' },
-      { roles: EDITORS, title: 'Move or share a piece', tab: 'move', body: '`move to canvas…` takes a piece to another canvas. `also on canvas…` puts the same piece there too; `⧉ 2` says it is on two.', scene: 'canvases-share' },
+      { roles: EDITORS, title: 'Move or share a piece', tab: 'move', body: 'In a piece\'s `⋯` or its right-click, `move to…` takes it to another canvas. `also on…` puts the same piece there too; `⧉ 2` says it is on two.', scene: 'canvases-share' },
       { roles: EDITORS, title: 'Deleting a shared piece', tab: 'delete', body: 'Delete then asks: `only from here` keeps it on the other canvases, `delete everywhere` removes it from all of them.' },
     ],
   },

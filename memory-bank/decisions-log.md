@@ -9107,3 +9107,8 @@ address check); Resend's SMTP inside Firebase (the same fixed words).
 **Not yet:** the function deployed (asked first); tried live with an Outlook address; `limits/signin_*` documents are
 never swept (one small document per address that asked).
 
+**Then (the user, same day):** every tool of a piece is a square in its `⋯` and right-click (deleting still apart at
+the foot), the words short (`link to…`, `unlink`, `move to…`, `also on…`); linking is one `link to…` square that turns
+the same menu into a list of the planes it can stick to, the nearest first, with the kit's field to find in once there
+are nine or more (the user's pick over choosing on the canvas), `unlink` its own square; a spine tool pointed at or
+reached by the keyboard says its name on a tag in the piece's colour beside it (not inside `⋯`, whose squares have words).

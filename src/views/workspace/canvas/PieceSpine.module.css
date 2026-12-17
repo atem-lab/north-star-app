@@ -87,6 +87,23 @@
   color: var(--on-accent);
 }
 
+/* A tool's word beside the spine while it's pointed at or the keyboard is on it (D-503): a tag in its colour, level with it,
+   never taking the pointer. */
+.tip {
+  position: absolute;
+  left: calc(100% + var(--space-1));
+  z-index: var(--z-3);
+  padding: var(--space-1) var(--space-2);
+  --fg: var(--on-accent);
+  --fg-dim: var(--on-accent);
+  --fg-strong: var(--on-accent);
+  background: var(--kind);
+  color: var(--on-accent);
+  white-space: nowrap;
+  pointer-events: none;
+  translate: 0 -50%;
+}
+
 /* The name, up the rest of the spine, bottom to top. */
 .name {
   position: relative;
