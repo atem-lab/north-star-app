@@ -5,7 +5,8 @@
 // Every doc here is `{ ...data, id }`, as hooks.ts' useQuery gives it. What a step leaves out is not the app's (a card,
 // label or thread without its space, a canvas without a name, a place or spot whose two ends aren't both there).
 import { ALL_TYPES, CARD_COLLECTION, toCards, type AnyType, type Card, type CardDoc } from './cards'
-import { setOwnTypes } from './cardTypes'
+import { findType, setOwnTypes } from './cardTypes'
+import { fromCardsDoc } from './cardMove'
 import { isOwnTypeId, ownTypeDef, type CardTypeDoc } from './ownTypes'
 import { canvasList, canvasOf, type Canvas, type Spot } from './canvases'
 import type { WithId } from '../data/hooks'
@@ -84,9 +85,20 @@ export function piecesFrom(docs: RawDoc[], spots: Spot[]): WithId<Piece>[] {
   })
 }
 
-// Every card collection's docs as cards, in the types' order (customers … features, packages; D-499).
-export function cardsFrom(byType: Record<AnyType, RawDoc[]>, own: RawDoc[] = []): Card[] {
-  return [...ALL_TYPES.flatMap((t) => toCards(t, (byType[t] ?? []) as CardDoc[])), ...ownCardsFrom(own)]
+// Every card collection's docs as cards, in the types' order (customers … features, packages; D-499). A `cards` doc
+// of one of the six (a moved workspace, card-types.md §9 step 2.3) is read as it was in its own collection, through
+// the move (cardMove.ts): one path, whichever way the workspace keeps them.
+export function cardsFrom(byType: Record<AnyType, RawDoc[]>, inCards: RawDoc[] = []): Card[] {
+  const moved = new Map<AnyType, RawDoc[]>()
+  const own: RawDoc[] = []
+  for (const d of inCards) {
+    if (!findType(d.type as string)?.fixed) own.push(d)
+    else {
+      const { type, doc } = fromCardsDoc(d)
+      moved.set(type, [...(moved.get(type) ?? []), { ...doc, id: d.id }])
+    }
+  }
+  return [...ALL_TYPES.flatMap((t) => toCards(t, [...(byType[t] ?? []), ...(moved.get(t) ?? [])] as CardDoc[])), ...ownCardsFrom(own)]
 }
 
 // The workspace's own types (D-502): made into definitions and handed to the registry, so every part asks them as it
