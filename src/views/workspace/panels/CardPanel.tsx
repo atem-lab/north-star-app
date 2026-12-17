@@ -34,7 +34,8 @@ import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { cardEntry, whereList } from '../plane/cardEntry'
 import { InPlaceMenu } from '../../../ui/patterns/InPlaceMenu'
 import { PanelAction, PanelSection, SidePanel } from '../../../ui/patterns/SidePanel'
-import { RetypeWindow } from './RetypeWindow'
+import { retypeWindow } from '../cardTypes/cardTypes.parts'
+import { PartView } from '../../../ui/patterns/PartView'
 import { changeType } from '../../../data/cardTypes'
 import { factsOf } from '../plane/cardFacts'
 import { packageTree } from '../../../model/cardInside'
@@ -63,7 +64,7 @@ import { Field } from '../../../ui/primitives/Field'
 import { Label as UiLabel } from '../../../ui/primitives/Label'
 import { EVIDENCE_TEXT_MAX, LONG_TEXT_MAX, SOURCE_MAX, TAG_MAX, URL_MAX } from '../../../model/limits'
 import { CARD_PLACEHOLDER } from '../../../model/cardName'
-import { hasField, linkFits, typeDef, typeMap, typeWord, type LinkMatch } from '../../../model/cardTypes'
+import { hasField, linkFits, ownTypes, typeDef, typeMap, typeWord, type LinkMatch } from '../../../model/cardTypes'
 import { ALIGNS, alignTo, spreadTo } from '../../../model/layout'
 import { firstName, plural, leadingNumber } from '../../../model/words'
 import { ago } from '../../../ui/foundation/ago'
@@ -167,7 +168,7 @@ export function CardPanel({ cards, labels = [], editor, selected, onClose }: Pan
           key="card"
           kind={typeWord(card.type)}
           tone={TONE[card.type]}
-          label={`${card.type} ${card.title}`}
+          label={`${typeWord(card.type)} ${card.title}`}
           of={card.id}
           title={<Title card={card} editor={editor} />}
           onClose={close}
@@ -202,15 +203,19 @@ export function CardPanel({ cards, labels = [], editor, selected, onClose }: Pan
         >
           <Inside key={card.id} card={card} cards={cards} editor={editor} />
           {editor && retyping === card.id && (
-            <RetypeWindow
-              card={card}
-              ws={ws}
-              onClose={unRetype}
-              onGo={(to) => {
-                unRetype()
-                void changeType(wid, card, to)
-              }}
-            />
+            <PartView of={retypeWindow}>
+              {(m) => (
+                <m.RetypeWindow
+                  card={card}
+                  ws={ws}
+                  onClose={unRetype}
+                  onGo={(to) => {
+                    unRetype()
+                    void changeType(wid, card, to)
+                  }}
+                />
+              )}
+            </PartView>
           )}
         </SidePanel>
       )}
@@ -249,17 +254,23 @@ export function LensCardPanel({ space, editor }: { space: string | null; editor:
 
 // Several cards selected (D-227, the old board's "N selected", D-124): what they are, lining them up (six ways), spacing
 // them out evenly (three or more), the tags they all have (adding or taking one away does it on all of them).
+// Where a type stands among those shown: the pack's, then the workspace's own as made, then any no longer there.
+const typeRank = (t: string) => {
+  const at = [...ALL_TYPES, ...ownTypes().map((o) => o.id)].indexOf(t as AnyType)
+  return at < 0 ? Infinity : at
+}
 function ManyInside({ cards, texts, editor }: { cards: Card[]; texts: Label[]; editor: boolean }) {
   const { wid, cards: every } = useWs()
   const packable = cards
   const textKinds = texts.reduce((m, x) => m.set(kindOf(x), (m.get(kindOf(x)) ?? 0) + 1), new Map<string, number>())
   const kinds = [
-    ...ALL_TYPES.map((t) => [t, cards.filter((c) => c.type === t).length] as const),
-    ...[...textKinds].map(([k, n]) => [k, n] as const),
-  ]
-    .filter(([, n]) => n)
-    .map(([t, n]) => plural(n, t))
-    .join(' · ')
+    // Every type selected, the pack's in its order then the workspace's own (one no longer there last), each said by
+    // its own words (D-502): `2 customers · 3 Revenues`.
+    ...[...new Set(cards.map((c) => c.type))]
+      .sort((x, y) => typeRank(x) - typeRank(y))
+      .map((t) => plural(cards.filter((c) => c.type === t).length, typeWord(t), typeDef(t).plural)),
+    ...[...textKinds].map(([k, n]) => plural(n, k)),
+  ].join(' · ')
   // Everything selected with its box: cards their size, text as it's laid out (D-229). Each one's document only when
   // it's moved (drawn in the onboarding's demo, which has no Firestore, D-315).
   const items = [
@@ -425,7 +436,7 @@ function Holds({ n, card, cards, editor }: P) {
         <CardPicker
           card={card}
           cards={cards.filter((c) => isOnPlane(c, planeOf(card)))}
-          types={ALL_TYPES}
+          types={[...ALL_TYPES, ...ownTypes().map((t) => t.id)]}
           exclude={new Set([card.id, ...around, ...tree.map((r) => r.card.id)])}
           make={false}
           onPick={picker.pick((c: Card) => set([...ids, c.id]))}
@@ -456,6 +467,9 @@ function FieldsSection({ n, name, fields, card, editor }: P & { name: string; fi
                 <UiLabel>{f.label}</UiLabel>
                 {f.options?.length ? (
                   <Choice bare clearable options={[...f.options]} value={now === undefined ? undefined : String(now)} disabled={!editor} label={f.label} onChange={(v) => save(v ?? '')} />
+                ) : f.kind === 'long' ? (
+                  // Long text keeps its line breaks and grows with them, up to what the op keeps (LONG_TEXT_MAX).
+                  <CommitField look="plain" enter="shift" rows={2} value={now === undefined ? '' : String(now)} onSave={save} label={f.label} readOnly={!editor} maxLength={LONG_TEXT_MAX} />
                 ) : (
                   <CommitField look="plain" line value={now === undefined ? '' : String(now)} onSave={save} label={f.label} readOnly={!editor} maxLength={VALUE_MAX} inputMode={f.kind === 'number' ? 'decimal' : undefined} />
                 )}

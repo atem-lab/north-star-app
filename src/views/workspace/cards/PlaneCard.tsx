@@ -88,10 +88,10 @@ type BandProps = {
 // per member in their colours, `− N` to fold them in.
 export function PackageBand({ card, facts, members, editor, onFold, className, onPointerDown, onPointerEnter, onPointerLeave, children, ...data }: BandProps) {
   return (
-    <CardFace {...data} className={[styles.band, className].filter(Boolean).join(' ')} tone={CARD_TONE.package} tint bare onPointerDown={onPointerDown} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
-      <TypeBadge type="package" className={styles.kind} />
+    <CardFace {...data} className={[styles.band, className].filter(Boolean).join(' ')} tone={CARD_TONE[card.type]} tint bare onPointerDown={onPointerDown} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
+      <TypeBadge type={card.type} className={styles.kind} />
       <span className={styles.bandName} data-empty={!card.title || undefined}>
-        {card.title || cardPlaceholder('package')}
+        {card.title || cardPlaceholder(card.type)}
       </span>
       {facts?.head && <span className={styles.bandFacts}>{facts.head}</span>}
       <span className={styles.cells}>
@@ -145,7 +145,7 @@ function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, 
             {head}
           </span>
         )}
-        {filling && FILLED.has(card.type) ? <SoftValue ch={5} /> : facts?.proof && <ProofCells proof={facts.proof} />}
+        {filling && typeCan(card.type, 'status') ? <SoftValue ch={5} /> : facts?.proof && <ProofCells proof={facts.proof} />}
       </span>
       <p className={styles.title} data-empty={!card.title || undefined} data-lines={shown.length > 1 ? 1 : inside || tags.length || shown.length ? 2 : 3} data-inside={inside || undefined}>
         {title || cardPlaceholder(card.type)}
@@ -254,8 +254,6 @@ function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, 
   )
 }
 
-// The cards whose evidence comes with the fill (D-137's statuses).
-const FILLED = new Set<Card['type']>(['customer', 'problem', 'idea'])
 
 // Evidence as cells: filled for each piece that supports it, outlined for each against; magenta when the evidence and
 // the status disagree.

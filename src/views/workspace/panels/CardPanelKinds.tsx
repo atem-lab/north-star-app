@@ -464,7 +464,7 @@ export function RestsOn({ n, card, cards, editor }: P) {
             tone={linkTone(e.kind)}
             card={CARD_TONE[c.type]}
             kind={e.fromId === card.id ? `${linkLabel(e.kind)} →` : `← ${linkLabel(e.kind)}`}
-            name={c.title || PLACEHOLDER.idea}
+            name={c.title || PLACEHOLDER[c.type]}
             onGo={() => goToCard(c)}
             type={status(c)}
             onRemove={editor ? () => void deleteEdge(wid, e.id) : undefined}
@@ -474,11 +474,11 @@ export function RestsOn({ n, card, cards, editor }: P) {
             .filter((s) => s.kind === 'solves' && s.fromId === c.id && byId.has(s.toId))
             .map((s) => {
               const p = byId.get(s.toId)!
-              return <PanelRow key={s.id} tone={linkTone('solves')} card={CARD_TONE[p.type]} faint kind="· solves" name={p.title || PLACEHOLDER.problem} onGo={() => goToCard(p)} type={status(p)} />
+              return <PanelRow key={s.id} tone={linkTone('solves')} card={CARD_TONE[p.type]} faint kind="· solves" name={p.title || PLACEHOLDER[p.type]} onGo={() => goToCard(p)} type={status(p)} />
             })}
         </div>
       ))}
-      {!ideas.length && parentCard && <p className={styles.quiet}>what its parent rests on: {parentCard.title || PLACEHOLDER.feature}</p>}
+      {!ideas.length && parentCard && <p className={styles.quiet}>what its parent rests on: {parentCard.title || PLACEHOLDER[parentCard.type]}</p>}
       {sure && (
         <p className={styles.conf}>
           <span>confidence</span>
@@ -545,7 +545,7 @@ export function InPackages({ card, cards }: { card: Card; cards: Card[] }) {
       <span>in package</span>
       {around.map(({ p }) => (
         <Button link key={p.id} className={styles.parentTo} data-package onClick={() => goToCard(p)}>
-          ↑ {p.title || PLACEHOLDER.package}
+          ↑ {p.title || PLACEHOLDER[p.type]}
         </Button>
       ))}
     </div>

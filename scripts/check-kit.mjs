@@ -17,6 +17,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { root, walk } from './lib.mjs'
+import { TYPE_NAME } from './kit-type-name.mjs'
 
 const baselinePath = path.join(root, 'scripts/kit-baseline.json')
 // The kit itself and tests. The dev-only gallery, its examples and the demo realm's stage are read too (D-400: the
@@ -113,8 +114,9 @@ RULES.code = [
   // D-499 (docs/specs/card-types.md, phase 1): a card type told apart by its name (a test, a case, a map keyed by the
   // six): read what the type has from its definition (model/cardTypes.ts: typeDef, typeMap, its abilities, relations,
   // panel), so a type someone makes works everywhere. Its home is the Founder pack and the ids' union in cards.ts;
-  // made-up data in the dev pages and Firebase in memory names types as data, not as a test.
-  ['typeName', /[!=]==\s*'(?:customer|problem|competitor|idea|feature|package)'(?!\w)|case\s+'(?:customer|problem|competitor|idea|feature|package)'\s*:|\b(?:customer|problem|competitor|idea|feature|package):\s*['"`\d[{]/g, /^src\/model\/(?:cards\.ts|packs\/)|^src\/(?:demo|gallery|memory|situations)\/|\.gallery\.tsx$|\.situation\.ts$/],
+  // made-up data in the dev pages and Firebase in memory names types as data, not as a test; so does the agent's stand-in
+  // model (agent/devStub*), which plays a model writing a type's word. The forms it catches: scripts/kit-type-name.mjs.
+  ['typeName', TYPE_NAME, /^src\/model\/(?:cards\.ts|packs\/)|^src\/(?:demo|gallery|memory|situations)\/|^src\/agent\/devStub|\.gallery\.tsx$|\.situation\.ts$/],
 ]
 const HINT = {
   windowKeys: 'a key or pointer listener on the window: use ui/foundation (useEscapeLayer, useDismiss, pressDrag, dragPointer, panPointer, keysTaken)',

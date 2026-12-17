@@ -532,7 +532,7 @@ function PackageFrame({ card, facts, zoom, live, editor, place, members = [] }: 
     <>
       <div
         className={styles.pkg}
-        style={{ left: x, top: y, width: place.w, height: place.h, ['--type' as string]: CARD_TONE.package, ...carried }}
+        style={{ left: x, top: y, width: place.w, height: place.h, ['--type' as string]: CARD_TONE[card.type], ...carried }}
         data-selected={selected || undefined}
         data-pressed={pressed || undefined}
         data-dragging={!!carried || undefined}
@@ -557,7 +557,7 @@ function PackageFrame({ card, facts, zoom, live, editor, place, members = [] }: 
         {live && <Marks zoom={zoom} tier="l" short={Math.min(place.w, place.h)} hover={hovered} selected={selected} pressed={pressed} dragging={!!carried} peers={peers} />}
         {live && <ThreadChip wid={wid} thread={thread} zoom={zoom} />}
       </div>
-      {carried && lead && <Landing x={x} y={y} w={place.w} h={place.h} zoom={zoom} tier="l" tone={CARD_TONE.package} />}
+      {carried && lead && <Landing x={x} y={y} w={place.w} h={place.h} zoom={zoom} tier="l" tone={CARD_TONE[card.type]} />}
     </>
   )
 }
