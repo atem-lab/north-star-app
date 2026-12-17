@@ -1,6 +1,6 @@
 // The sign-in link's own mail (D-504, functions/src/signInMail.ts).
 import { describe, expect, it } from 'vitest'
-import { mayResend, readSignInAsk, SIGN_IN_AN_HOUR, SIGN_IN_EMAIL_MAX, SIGN_IN_FROM, SIGN_IN_GAP_MS, SignInError, signInMail } from '../../functions/src/signInMail'
+import { mayResend, ownLink, readSignInAsk, SIGN_IN_AN_HOUR, SIGN_IN_EMAIL_MAX, SIGN_IN_FROM, SIGN_IN_GAP_MS, SignInError, signInMail } from '../../functions/src/signInMail'
 import { EMAIL_MAX } from '../../src/model/limits'
 
 const link = 'https://north-star-db.firebaseapp.com/__/auth/links?link=https%3A%2F%2Fnorth-star.atem-lab.com%2F%3FoobCode%3Dabc&x=1'
@@ -54,5 +54,21 @@ describe('how often', () => {
     const { ok, kept } = mayResend([now - 61 * 60 * 1000, now - 2 * 60 * 1000], now)
     expect(ok).toBe(true)
     expect(kept).toEqual([now - 2 * 60 * 1000])
+  })
+})
+
+describe('the link on our own address', () => {
+  const inner = 'https://north-star-db.firebaseapp.com/__/auth/action?apiKey=AIzaX&mode=signIn&oobCode=CODE1&continueUrl=https://north-star.atem-lab.com/workspaces&lang=en'
+  const firebase = `https://north-star-db.firebaseapp.com/__/auth/links?link=${encodeURIComponent(inner)}`
+  it('leads straight to the way back, with what Firebase would have added', () => {
+    const u = new URL(ownLink(firebase, 'https://north-star.atem-lab.com/workspaces?focus=p1'))
+    expect(u.origin + u.pathname).toBe('https://north-star.atem-lab.com/workspaces')
+    expect(Object.fromEntries(u.searchParams)).toEqual({ focus: 'p1', apiKey: 'AIzaX', oobCode: 'CODE1', mode: 'signIn', lang: 'en' })
+  })
+  it('reads the action link itself too', () => {
+    expect(new URL(ownLink(inner, 'https://north-star.atem-lab.com/')).searchParams.get('oobCode')).toBe('CODE1')
+  })
+  it('leaves anything else as it was', () => {
+    for (const l of ['not a url', 'https://north-star-db.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=x&apiKey=k']) expect(ownLink(l, 'https://north-star.atem-lab.com/')).toBe(l)
   })
 })

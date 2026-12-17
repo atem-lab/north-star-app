@@ -9102,6 +9102,9 @@ thousand a day. Only the built app on real Firebase uses it; dev, emulators and 
 Alongside, in the consoles: the public name North Star, the address check's sender name North Star, and Firebase's
 custom mail domain atem-lab.com (its four DNS records added at GoDaddy by Claude for the user, verification pending).
 The landing says to look in spam if nothing comes (3a9f9a94).
+**Then (same day, from the person's own report):** Microsoft 365's default anti-phishing put both Firebase mails in
+quarantine ("External domain spoofing", the link detonated). So the mail's link is our own address (`ownLink`), never
+firebaseapp.com, and the landing says to look in quarantine on Microsoft 365 too.
 **Alternatives:** Firebase's templates with a custom domain only (the sign-in mail's words still not ours; kept for the
 address check); Resend's SMTP inside Firebase (the same fixed words).
 **Not yet:** the function deployed (asked first); tried live with an Outlook address; `limits/signin_*` documents are

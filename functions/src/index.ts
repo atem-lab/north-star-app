@@ -26,7 +26,7 @@ import { BadRequest, cleanBody, MODEL_ID, modelsAllowed } from './request.js'
 import { scrub, seal, unseal } from './seal'
 import { KEY_ALLOWED_MAX, KEY_MODELS_MAX } from '../../src/model/limits'
 import type { Deps as AgentDeps } from './agent/serve'
-import { mayResend, readSignInAsk, SIGN_IN_A_DAY, SignInError, signInMail, type SignInMail } from './signInMail.js'
+import { mayResend, ownLink, readSignInAsk, SIGN_IN_A_DAY, SignInError, signInMail, type SignInMail } from './signInMail.js'
 import { type Lang, langOf, readWaitlistBody, WaitlistError, waitlistNotice, type WaitlistEntry } from './waitlist.js'
 
 initializeApp()
@@ -638,7 +638,7 @@ export const sendSignInLink = onCall({ cors: ORIGINS, maxInstances: 4, secrets: 
     logger.error('sign-in link not made', { code: (e as { code?: string }).code })
     throw new HttpsError('internal', LINK_NOT_SENT)
   }
-  if (!(await sendMail(signInMail(ask.email, link, ask.lang)))) throw new HttpsError('unavailable', LINK_NOT_SENT)
+  if (!(await sendMail(signInMail(ask.email, ownLink(link, ask.url), ask.lang)))) throw new HttpsError('unavailable', LINK_NOT_SENT)
   return { ok: true }
 })
 

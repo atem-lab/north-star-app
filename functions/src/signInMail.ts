@@ -43,6 +43,30 @@ export function mayResend(sentAt: number[], now: number): { ok: boolean; kept: n
   return { ok, kept }
 }
 
+// The link on our own address (D-504, after Microsoft 365 quarantined Firebase's as phishing: a mail from atem-lab.com
+// leading to firebaseapp.com looks spoofed). Firebase's link only passes through its page to the way back with
+// `apiKey`, `oobCode`, `mode` and `lang` added; we write that address ourselves, so the mail leads straight to the app,
+// which reads those (finishLink, signInWays.ts). A link that isn't Firebase's sign-in link stays as it was.
+export function ownLink(firebaseLink: string, backTo: string): string {
+  try {
+    const outer = new URL(firebaseLink)
+    const inner = new URL(outer.searchParams.get('link') ?? firebaseLink)
+    const q = inner.searchParams
+    const [apiKey, oobCode, mode] = [q.get('apiKey'), q.get('oobCode'), q.get('mode')]
+    if (!apiKey || !oobCode || mode !== 'signIn') return firebaseLink
+    const own = new URL(backTo)
+    own.searchParams.set('apiKey', apiKey)
+    own.searchParams.set('oobCode', oobCode)
+    own.searchParams.set('mode', 'signIn')
+    own.searchParams.set('lang', q.get('lang') ?? 'en')
+    const tenant = q.get('tenantId')
+    if (tenant) own.searchParams.set('tenantId', tenant)
+    return own.href
+  } catch {
+    return firebaseLink
+  }
+}
+
 const WORDS = {
   en: {
     subject: 'Sign in to North Star',

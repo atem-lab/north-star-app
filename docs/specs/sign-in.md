@@ -23,7 +23,7 @@ The title, then the ways in, one under the other, at the size of today's button 
 - `sign in with email`: pressed, it turns into the address field in its place (`Field`, the keyboard in it) with
   `email me a link` beside it and `back` to the three buttons. Enter sends.
 
-Sent: the field's place says **"Check your inbox. We sent a link to sam@example.com: open it in this browser. Not there in a minute? Look in your spam or junk folder."** with
+Sent: the field's place says **"Check your inbox. We sent a link to sam@example.com: open it in this browser. Not there in a minute? Look in your spam or junk folder, or on Microsoft 365, in quarantine."** with
 `send again` (after 30 s) and `use another address`. The address is kept in this browser (`state/local.ts`, a new
 key) until the link is used or a day has passed, so the link opened here needs nothing typed.
 
@@ -36,7 +36,9 @@ the browser where you asked for it, and you're in." / "This link signs in sam@ex
 "Didn't ask for this? You can ignore it. Nobody can sign in without opening this link." / "North Star, by ATEM",
 atem-lab.com, Impressum, Privacy; in German to a browser in German. The server takes a way back only to the app or
 localhost, one address at most once a minute and five an hour (by its hash in `limits/`), a thousand a day in all;
-a refusal is said in its words. Dev, the emulators and Firebase in memory keep Firebase's own mail, which they write
+a refusal is said in its words. The link in the mail is our own address, not Firebase's
+(`ownLink`: the way back with `apiKey`, `oobCode`, `mode`, `lang`, as Firebase's page would have sent it on), since
+Microsoft 365 quarantined Firebase's mail as phishing for a sender and a link on different domains (2026-12-17). Dev, the emulators and Firebase in memory keep Firebase's own mail, which they write
 down instead of sending (signInDev.ts). Firebase's templates still send the address check (`confirmAddress`): its
 sender name is North Star, the project's public name North Star (was "north-face"), its domain atem-lab.com once
 Firebase has checked the DNS records (added 2026-12-17).

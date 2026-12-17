@@ -61,7 +61,7 @@ export function EmailWay({ next, onBack, asking }: Props) {
       <div className={styles.emailWay}>
         <p className={styles.said}>
           Check your inbox. We sent a link to <strong>{sent}</strong>: open it in this browser. Not
-          there in a minute? Look in your spam or junk folder.
+          there in a minute? Look in your spam or junk folder, or on Microsoft 365, in quarantine.
         </p>
         {devLink && (
           // Dev only: the emulators and the situations' stage mail nothing, so the link is shown here.
