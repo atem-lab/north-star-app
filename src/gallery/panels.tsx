@@ -3,6 +3,8 @@
 import type { Card } from '../data/cards'
 import { THREADS, setMessages, setSeen, threadMessages } from '../demo/fixtures/threads'
 import { P, PAZAR } from './canvas'
+import { setOwnTypes } from '../model/cardTypes'
+import { ownTypeDef, type CardTypeDoc } from '../model/ownTypes'
 
 type Ws = typeof PAZAR
 
@@ -32,3 +34,11 @@ export const withParts = (ws: Ws): Ws => ({
     { id: 'po-slot', fromId: 'f-slot', fromType: 'feature', toId: 'f-pickup', toType: 'feature', kind: 'part-of' },
   ],
 })
+
+// A workspace's own card type (D-502) and a card of it on 01 Lunch, its fields kept in `values`.
+const REVENUE: CardTypeDoc = { id: 'ct-revenue', name: 'Revenue', tone: 'slate', meaning: 'Where money comes from, as the source states it.', fields: [{ key: 'amount', label: 'Amount', kind: 'text' }, { key: 'kind', label: 'Kind', kind: 'choice', options: ['sales', 'subscription', 'ads'] }] }
+export const OWN_CARD: Card = { id: 'o-ads', type: 'ct-revenue' as Card['type'], pieceId: P.lunch, title: 'Advertising', x: 1250, y: 25, notes: '60 % of revenue. [Annual report](https://example.com/report)', values: { amount: '€1.2bn (2025)', kind: 'ads' } }
+export const withOwnType = (ws: Ws): Ws => {
+  setOwnTypes([ownTypeDef(REVENUE)])
+  return { ...ws, cardTypes: [REVENUE], cards: [...ws.cards, OWN_CARD] }
+}

@@ -19,6 +19,7 @@ import {
   retitleCard,
   TITLE_MAX,
   updateCard,
+  updateCardValues,
   VALIDATIONS,
   type AnyType,
   type Card,
@@ -52,12 +53,15 @@ import { DUR } from '../../../ui/foundation/motion'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { Button } from '../../../ui/primitives/Button'
 import { Choice } from '../../../ui/primitives/Choice'
+import { CommitField } from '../../../ui/primitives/CommitField'
+import { isOwnTypeId } from '../../../model/ownTypes'
+import { VALUE_MAX } from '../../../model/limits'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Field } from '../../../ui/primitives/Field'
 import { Label as UiLabel } from '../../../ui/primitives/Label'
 import { EVIDENCE_TEXT_MAX, LONG_TEXT_MAX, SOURCE_MAX, TAG_MAX, URL_MAX } from '../../../model/limits'
 import { CARD_PLACEHOLDER } from '../../../model/cardName'
-import { hasField, linkFits, typeDef, typeMap, type LinkMatch } from '../../../model/cardTypes'
+import { hasField, linkFits, typeDef, typeMap, typeWord, type LinkMatch } from '../../../model/cardTypes'
 import { ALIGNS, alignTo, spreadTo } from '../../../model/layout'
 import { firstName, plural, leadingNumber } from '../../../model/words'
 import { ago } from '../../../ui/foundation/ago'
@@ -157,7 +161,7 @@ export function CardPanel({ cards, labels = [], editor, selected, onClose }: Pan
         <SidePanel
           // One panel while cards change under it: it builds only when it opens.
           key="card"
-          kind={card.type}
+          kind={typeWord(card.type)}
           tone={TONE[card.type]}
           label={`${card.type} ${card.title}`}
           of={card.id}
@@ -427,6 +431,21 @@ function FieldsSection({ n, name, fields, card, editor }: P & { name: string; fi
         {fields.map((key) => {
           const f = own.find((x) => x.key === key)
           if (!f) return null
+          // A workspace's own type (D-502): its values by key in `values`; a choice picked, the rest typed in place.
+          if (isOwnTypeId(card.type)) {
+            const now = card.values?.[key]
+            const save = (v: string) => void updateCardValues(wid, card, { [key]: v }, `${f.label} of`)
+            return (
+              <Fragment key={key}>
+                <UiLabel>{f.label}</UiLabel>
+                {f.options?.length ? (
+                  <Choice bare clearable options={[...f.options]} value={now === undefined ? undefined : String(now)} disabled={!editor} label={f.label} onChange={(v) => save(v ?? '')} />
+                ) : (
+                  <CommitField look="plain" line value={now === undefined ? '' : String(now)} onSave={save} label={f.label} readOnly={!editor} maxLength={VALUE_MAX} inputMode={f.kind === 'number' ? 'decimal' : undefined} />
+                )}
+              </Fragment>
+            )
+          }
           return (
             <Fragment key={key}>
               <UiLabel>{f.label}</UiLabel>

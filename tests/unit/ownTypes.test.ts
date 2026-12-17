@@ -93,6 +93,19 @@ describe('own card types', () => {
     expect(refusal([REVENUE, { op: 'create_card', args: { type: 'ct-revenue', plane, title: 'x', values: { Kind: 'gifts' } } }]).fix).toMatch(/sales/)
   })
 
+  it('a value changed, then cleared: merged with the ones there, the map gone with the last', () => {
+    const ctx = ctxOf()
+    const plane = ctx.ws.pieces.find((p) => p.kind === 'plane')!.id
+    const made = buildBatch(ctx, [REVENUE, { op: 'create_card', args: { type: 'ct-revenue', plane, title: 'Ads', values: { Amount: '€1bn', Kind: 'ads' }, handle: '$c' } }])
+    let ws = project(ctx.ws, made)
+    const id = made[1].ids.$c
+    const at = (w: typeof ws) => ({ ...ctx, ws: w })
+    ws = project(ws, buildBatch(at(ws), [{ op: 'update_card', args: { card: id, values: { Amount: '€2bn' } } }]))
+    expect(ws.cards.find((c) => c.id === id)?.values).toEqual({ amount: '€2bn', kind: 'ads' })
+    ws = project(ws, buildBatch(at(ws), [{ op: 'update_card', args: { card: id, values: { Amount: '', Kind: '' } } }]))
+    expect(ws.cards.find((c) => c.id === id)?.values).toBeUndefined()
+  })
+
   it('cleans a type and a card for import, keeping only what the rules take', () => {
     expect(cleanCardType({ id: 'customer', name: 'x', tone: 'gold' }, 1)).toBeNull()
     expect(cleanCardType({ id: 'ct-a', name: 'A', tone: 'gold', extra: 1, fields: [{ key: 'k', label: 'K', kind: 'weird' }] }, 1)).toEqual({ name: 'A', tone: 'gold', fields: [{ key: 'k', label: 'K', kind: 'text' }], createdAt: 1 })

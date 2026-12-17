@@ -138,6 +138,9 @@ export function setOwnTypes(defs: readonly CardTypeDef[]) {
   for (const d of defs) if (!BY_ID.has(d.id)) OWN.set(d.id, d)
 }
 export const ownTypes = (): CardTypeDef[] => [...OWN.values()]
+// The word a type is said by on the screen: a workspace's own type its name (`Revenue`), never its id; the six their id
+// (`customer`), as ever (D-502).
+export const typeWord = (id: string): string => OWN.get(id)?.name ?? id
 const anyType = (id: string) => BY_ID.get(id) ?? OWN.get(id)
 
 // A type by its id; every card's type is one of them (a card whose type isn't known isn't the app's, fromDocs.ts).

@@ -58,7 +58,8 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
 
 // A card of a workspace's own type: what every card has, its type and its fields in `values`, each field named by its
 // label or its key; a field the type hasn't is refused with the ones it has.
-export function ownCardSet(op: string, type: AnyType, fields: Record<string, unknown> | undefined, values: Record<string, unknown> | undefined): Record<string, unknown> {
+// `base`: the values the card has (by key), which the given ones change; '' or null clears one.
+export function ownCardSet(op: string, type: AnyType, fields: Record<string, unknown> | undefined, values: Record<string, unknown> | undefined, base: Record<string, string | number> = {}): Record<string, unknown> {
   const def = findType(type)
   if (!def || !isOwnTypeId(type)) refuse(op, `${String(type)} isn't a card type here`, 'make it first with create_card_type, or use a type the workspace has')
   const out: Record<string, unknown> = { type }
@@ -68,11 +69,14 @@ export function ownCardSet(op: string, type: AnyType, fields: Record<string, unk
   const other = Object.keys(f).filter((k) => !['notes', 'tags', 'title', 'name'].includes(k))
   const given = { ...Object.fromEntries(other.map((k) => [k, f[k]])), ...(values ?? {}) }
   const byName = new Map(def.fields.flatMap((x) => [[norm(x.key), x], [norm(x.label), x]] as const))
-  const kept_: Record<string, string | number> = {}
+  const kept_: Record<string, string | number> = Object.fromEntries(Object.entries(base).filter(([k]) => def.fields.some((x) => x.key === k)))
   for (const [k, v] of Object.entries(given)) {
     const field = byName.get(norm(k))
     if (!field) refuse(op, `${def.name} has no field "${k}"`, def.fields.length ? `its fields: ${def.fields.map((x) => x.label).join(', ')}; anything else goes in notes` : 'it has no fields: put it in notes')
-    if (v === null || v === undefined || v === '') continue
+    if (v === null || v === undefined || v === '') {
+      delete kept_[field.key]
+      continue
+    }
     if (field.kind === 'number') {
       const n = typeof v === 'number' ? v : Number(String(v).replace(/[^\d.-]/g, ''))
       if (Number.isFinite(n)) kept_[field.key] = n

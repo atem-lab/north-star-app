@@ -158,8 +158,10 @@ export function updateCard(ctx: OpCtx, args: UpdateCardArgs): Plan {
   // A workspace's own type (D-502): its values merged with the ones it has, checked against the type.
   const mine = isOwnTypeId(card.type)
   if (!mine) checkCardFields(op, card.type, args.fields as Record<string, unknown>)
-  const { type: _type, ...ownSet } = mine && (args.fields || args.values) ? ownCardSet(op, card.type, args.fields as Record<string, unknown>, { ...(card.values ?? {}), ...(args.values ?? {}) }) : { type: undefined }
+  const { type: _type, ...ownSet } = mine && (args.fields || args.values) ? ownCardSet(op, card.type, args.fields as Record<string, unknown>, args.values, card.values) : { type: undefined }
   const own: Record<string, unknown> = mine ? ownSet : { ...cardData(card.type, args.fields as Record<string, unknown>, true) }
+  // Its last value cleared: the map goes (a patch replaces a map whole).
+  if (mine && args.values && !('values' in own) && card.values) own.values = DELETE
   if (args.title !== undefined) own[titleField(card.type)] = String(args.title).slice(0, TITLE_MAX)
   const spot: Record<string, unknown> = {}
   if (args.x !== undefined) spot.x = args.x

@@ -4,8 +4,7 @@
 // thread's head and rows, D-414) passes its own word and colour (`kind`, `tone`).
 import type { AnyType } from '../../../model/cards'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
-import { findType } from '../../../model/cardTypes'
-import { isOwnTypeId } from '../../../model/ownTypes'
+import { typeWord } from '../../../model/cardTypes'
 import styles from './TypeBadge.module.css'
 
 type Props = ({ type: AnyType; kind?: undefined; tone?: undefined } | { type?: undefined; kind: string; tone: string }) & {
@@ -15,7 +14,7 @@ type Props = ({ type: AnyType; kind?: undefined; tone?: undefined } | { type?: u
 
 export function TypeBadge({ type, kind, tone, word = true, className }: Props) {
   // A workspace's own type says its name, never its id (`ct-partner`, D-502); the six say their word as ever.
-  const name = kind ?? (isOwnTypeId(type!) ? (findType(type!)?.name ?? type!) : type!)
+  const name = kind ?? typeWord(type!)
   return (
     <span
       className={[styles.badge, className].filter(Boolean).join(' ')}

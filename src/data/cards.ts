@@ -2,6 +2,7 @@
 // (D-037, D-040), at home on one plane (`pieceId`) at x/y in that plane's px (its top-left corner); other planes it's on
 // keep its spot there in `places` (D-281, places.ts). A competitor keeps its title as `name`.
 import { a } from '../model/words'
+import { typeWord } from '../model/cardTypes'
 import { collection, doc } from './backend/firestore'
 import { db } from './store'
 import { discardNew } from './history'
@@ -25,7 +26,7 @@ const placeRef = (wid: string, plane: string, cardId: string) => doc(collection(
 // Where a card's spot on the plane it's shown on is stored: the card itself on its home, its place elsewhere.
 export const spotRef = (wid: string, card: Card) => (card.on ? placeRef(wid, card.on, card.id) : ref(wid, card.type, card.id))
 // For undo's labels: `an idea`, `a feature`.
-const one = (type: AnyType) => a(type)
+const one = (type: AnyType) => a(typeWord(type).toLowerCase())
 
 // Every write below is an op (S4, D-312: src/ops/cards.ts) applied as one undo step; the functions keep their old
 // signatures, labels, undo keys and promises (resolved once the server has the write).
@@ -70,6 +71,12 @@ export function updateCard(wid: string, card: Card, fields: Partial<CardFields>,
   const keys = Object.keys(fields).sort().join(',')
   const label = `${what} ${one(card.type)}`
   return runUi(wid, (ctx) => [updateCardOp(ctx, { card: card.id, fields })], { label, key: `card:${card.id}:${keys}` })
+}
+
+// A workspace's own type's fields (D-502), kept in the card's `values` by key: merged with the ones there, '' clears one.
+export function updateCardValues(wid: string, card: Card, values: Record<string, string | number>, what = 'edit') {
+  const label = `${what} ${one(card.type)}`
+  return runUi(wid, (ctx) => [updateCardOp(ctx, { card: card.id, values })], { label, key: `card:${card.id}:values:${Object.keys(values).sort().join(',')}` })
 }
 
 // A package of these cards (D-239, the old board's D-141), on their plane: named `Package N`, its top-left at `at`,
