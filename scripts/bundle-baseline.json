@@ -2,8 +2,8 @@
   "reach": [],
   "firstLoadKb": 202.5,
   "momentsKb": {
-    "after": 682,
-    "workspace": 942
+    "after": 688,
+    "workspace": 951
   },
   "partsKb": {
     "document editor": 198,
@@ -23,6 +23,7 @@
     "sign-in by email": 4,
     "the ATEM mark": 3,
     "sign-in ways": 3,
+    "card types: changing a card’s type": 3,
     "file facts": 2,
     "pdf reader": 2,
     "presence": 1
