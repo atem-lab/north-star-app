@@ -16,6 +16,11 @@ function oursOk(ctx: OpCtx, op: string, ours: string | null | undefined) {
   if (!isMatched(c.type)) refuse(op, `ours ${c.id} is ${a(c.type)}, not a feature`, 'match it to one of our features (a feature card), or pass null')
 }
 
+// A feature always has a name: firestore.rules' items rule refuses a blank one (validItem).
+function nameOk(op: string, name: unknown) {
+  if (typeof name !== 'string' || !name.trim()) refuse(op, "a competitor's feature needs a name, and this one is blank", 'give it a name (a few words saying what the feature is)')
+}
+
 const cmpId = comparisonId
 // The matches a plan sets that aren't there yet (Plan.made).
 const newMatches = (ctx: OpCtx, writes: Write[]) => writes.filter((w) => w.coll === 'comparisons' && w.set && !ctx.ws.comparisons.some((c) => c.id === w.id)).map((w) => w.id)
@@ -27,6 +32,7 @@ export function createCompetitorFeature(ctx: OpCtx, args: CreateFeatureArgs): Pl
   const comp = cardIn(ctx, op, args.competitor)
   if (!faceList(comp.type)?.matches) refuse(op, `${comp.id} is a ${comp.type}, not a competitor`, 'add the feature to a competitor')
   const { competitor: _, ours, handle: __, ...fields } = args
+  nameOk(op, fields.name)
   oursOk(ctx, op, ours)
   const id = ctx.newId()
   const data: Record<string, unknown> = { competitorId: comp.id, ...fields, createdAt: ctx.now, updatedAt: ctx.now }
@@ -44,6 +50,7 @@ export function updateCompetitorFeature(ctx: OpCtx, args: UpdateFeatureArgs): Pl
   const op = 'update_competitor_feature'
   const f = find(ctx.ws.competitorFeatures, op, args.feature, 'competitor feature')
   oursOk(ctx, op, args.ours)
+  if (args.fields && 'name' in args.fields) nameOk(op, args.fields.name)
   const writes: Write[] = []
   if (args.fields && Object.keys(args.fields).length) {
     const patch: Record<string, unknown> = { updatedAt: ctx.now }

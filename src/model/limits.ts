@@ -136,6 +136,13 @@ export const WRITE_BATCH_MAX = 450
 export const ATOMIC_WRITE_MAX = 1000
 export const ATOMIC_WRITE_BYTES = 4_000_000
 
+// Own types a batch may make, retype or delete cards of (the card types' fix plan, P2b). A batch's rules read at most 20
+// documents (a document read twice counts once); the workspace's doc is one (canEdit), and each own type whose card is
+// made or turned into it is one more (firestore.rules' `typeThere`, `keepsType`): 19 is the ceiling the rules' tests
+// hold (tests/rules.test.mjs, R1). 15 leaves 4 for what else a batch may read (a document's summary, a thread). The
+// import cuts its batches by it; the ops, whose plans land as one batch with their undo, refuse past it.
+export const OWN_TYPES_PER_BATCH = 15
+
 // Writing a document together (D-374, docs/specs/live-writing.md): a packet of changes (`edits/{eid}.u`, a Yjs update)
 // and everything folded so far (`state.s`), in bytes; past the packet's cap a change is folded straight in. In RTDB
 // (D-426) they travel as base64, so database.rules.json caps their base64 length (`base64Length`).

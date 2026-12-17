@@ -40,10 +40,10 @@ import { spotId } from '../model/canvases'
 import { placeId } from '../model/placement'
 import { comparisonId } from '../model/shapes'
 import { cellKey } from '../model/matrix'
-import { ID_MAX, PACKAGE_MEMBERS_MAX } from '../model/limits'
+import { ID_MAX, OWN_TYPES_PER_BATCH, PACKAGE_MEMBERS_MAX } from '../model/limits'
 import { COMPETITOR_FEATURES, ITEMS, toCardsDoc, toItemDoc } from '../model/cardMove'
 import { TYPE_OF_COLLECTION } from '../model/fromDocs'
-import { OWN_CARDS, ownTypeDef, type CardTypeDoc } from '../model/ownTypes'
+import { isOwnTypeId, OWN_CARDS, ownTypeDef, type CardTypeDoc } from '../model/ownTypes'
 
 // A document's content rule reads its summary (getAfter), and a batch's rules may read at most 20 documents.
 const DOCUMENTS_PER_BATCH = 6
@@ -174,9 +174,17 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
     writes.push([doc(col('places'), id), { planeId: plane, cardId: card.id, type: card.type, ...fields }])
   }
 
+  // A competitor's feature with no name is left out (firestore.rules' validItem refuses a blank one), and nothing
+  // matches it.
   for (const d of bundle.competitorFeatures) {
     const owner = ids.card(d.competitorId)
-    put(doc(col('competitorFeatures'), cardIds.get(d.id)!.id), owner && faceList(owner.type)?.matches ? { competitorId: owner.id, ...cleanCompetitorFeature(d, now) } : null)
+    const fields = cleanCompetitorFeature(d, now)
+    if (typeof fields.name !== 'string' || !fields.name.trim()) {
+      cardIds.delete(d.id)
+      skipped++
+      continue
+    }
+    put(doc(col('competitorFeatures'), cardIds.get(d.id)!.id), owner && faceList(owner.type)?.matches ? { competitorId: owner.id, ...fields } : null)
   }
 
   // One per feature of ours and competitor, its id fixed by the two.
@@ -329,9 +337,31 @@ const putFile = (path: string, bytes: Uint8Array, contentType: string) => sendFi
 
 // One after another, as batches.ts cuts them (one batch while it fits, D-369): a later one may need what an earlier wrote.
 // The workspace is born moved (createWorkspace): the six's cards go to `cards` and a competitor's features to `items`,
-// turned by the move (cardMove.ts), the same ids.
+// turned by the move (cardMove.ts), the same ids. Cut first by own types (byOwnTypes), in order, so a type's doc still
+// lands before or with its cards.
 async function commit(writes: Write[]) {
-  for (const batch of wholeBatches(writes.map(asMoved), ([, fields]) => docBytes(fields), (b, [ref, fields]) => b.set(ref, fields))) await batch.commit()
+  for (const part of byOwnTypes(writes.map(asMoved)))
+    for (const batch of wholeBatches(part, ([, fields]) => docBytes(fields), (b, [ref, fields]) => b.set(ref, fields))) await batch.commit()
+}
+
+// Writes cut, in order, so each part holds cards of at most OWN_TYPES_PER_BATCH own types: each such card's rule reads
+// its type (firestore.rules' `typeThere`), and a batch's rules may read only 20 documents.
+function byOwnTypes(writes: Write[]): Write[][] {
+  const parts: Write[][] = [[]]
+  let types = new Set<string>()
+  for (const w of writes) {
+    const [ref, fields] = w
+    const type = ref.parent.id === OWN_CARDS ? (fields as { type?: unknown }).type : undefined
+    if (typeof type === 'string' && isOwnTypeId(type) && !types.has(type)) {
+      if (types.size >= OWN_TYPES_PER_BATCH) {
+        parts.push([])
+        types = new Set()
+      }
+      types.add(type)
+    }
+    parts[parts.length - 1].push(w)
+  }
+  return parts.filter((p) => p.length)
 }
 
 function asMoved([ref, fields]: Write): Write {

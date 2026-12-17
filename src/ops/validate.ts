@@ -21,7 +21,7 @@ import { a } from './util'
 import { DOC_COLLS, isDelete, type Coll, type OpActor, type OpError, type Plan, type Verdict, type Write } from './types'
 import { NOTES_ID, NOTES_MAX, NOTES_ROLE } from '../model/notes'
 import { DOC_LIMITS } from '../model/shapes'
-import { AUTHOR_NAME_MAX, CANVAS_NAME_MAX, DESCRIPTION_MAX, WORKSPACE_NAME_KEPT_MAX, ID_MAX, OWN_TYPE_FIELDS_MAX } from '../model/limits'
+import { AUTHOR_NAME_MAX, CANVAS_NAME_MAX, DESCRIPTION_MAX, WORKSPACE_NAME_KEPT_MAX, ID_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPES_PER_BATCH } from '../model/limits'
 
 const COLLS = new Set<string>([...WS_COLLECTIONS, 'workspace', ...DOC_COLLS])
 
@@ -121,6 +121,10 @@ export function validate(plans: Plan[], ws: WorkspaceCtx, actor: OpActor): Verdi
   const start = toDocs(ws)
   const store = toDocs(ws)
   const written = new Map<string, { op: string; coll: Coll; id: string }>()
+  // Own types whose cards the batch makes, retypes or deletes: each costs the batch, or its undo, one read of the type
+  // in the rules (`typeThere`, `keepsType`), and a batch's rules read at most 20 documents.
+  const ownTypes = new Set<string>()
+  let pastBudget: string | null = null
   for (const p of plans) {
     for (const w of p.writes) {
       const bad = shapeOfWrite(w, ws, store, actor)
@@ -128,6 +132,7 @@ export function validate(plans: Plan[], ws: WorkspaceCtx, actor: OpActor): Verdi
         say(p.op, bad.message, bad.fix)
         continue
       }
+      const typeWas = w.coll === 'cards' ? docAt(store, 'cards', w.id)?.type : undefined
       try {
         writeTo(store, w)
       } catch (e) {
@@ -135,9 +140,19 @@ export function validate(plans: Plan[], ws: WorkspaceCtx, actor: OpActor): Verdi
         say(p.op, `${titleOf(w.coll)}${w.coll === 'workspace' ? '' : w.id} isn't there to change`, `make it first (a set or a create op), or check the id`)
         continue
       }
+      const typeNow = w.coll === 'cards' ? docAt(store, 'cards', w.id)?.type : undefined
+      if (typeWas !== typeNow)
+        for (const t of [typeWas, typeNow]) if (typeof t === 'string' && isOwnTypeId(t)) ownTypes.add(t)
+      if (!pastBudget && ownTypes.size > OWN_TYPES_PER_BATCH) pastBudget = p.op
       written.set(`${w.coll}/${w.id}`, { op: p.op, coll: w.coll, id: w.id })
     }
   }
+  if (pastBudget)
+    say(
+      pastBudget,
+      `this makes, retypes or deletes cards of ${ownTypes.size} of the workspace's own types at once; one go takes at most ${OWN_TYPES_PER_BATCH}`,
+      `make them in two goes: the cards of up to ${OWN_TYPES_PER_BATCH} own types first, the rest after`,
+    )
 
   // What each written doc holds and points at, once all the plans are written.
   for (const { op, coll, id } of written.values()) {
@@ -250,7 +265,11 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
   else if (coll === 'pieces') ((cleaned = cleanPiece(raw, now, ids)), (kept = KEPT.pieces))
   else if (coll === 'edges') ((cleaned = cleanEdge(raw)), (kept = KEPT.edges))
   else if (coll === 'evidence') ((cleaned = cleanEvidence(raw, now)), (kept = KEPT.evidence))
-  else if (coll === 'competitorFeatures') ((cleaned = cleanCompetitorFeature(raw, now)), (kept = KEPT.competitorFeatures))
+  else if (coll === 'competitorFeatures') {
+    ;((cleaned = cleanCompetitorFeature(raw, now)), (kept = KEPT.competitorFeatures))
+    // Never blank: firestore.rules' items rule refuses it (validItem).
+    if (typeof d.name !== 'string' || !d.name.trim()) problems.push({ field: 'name', message: "a competitor's feature needs a name, and this one is blank", fix: 'give it a name' })
+  }
   else if (coll === 'comparisons') ((cleaned = cleanComparison(raw, now)), (kept = KEPT.comparisons))
   else if (coll === 'places') ((cleaned = cleanPlace(raw, now)), (kept = KEPT.places))
   else if (coll === 'tasks') ((cleaned = cleanTask(raw, now)), (kept = KEPT.tasks))

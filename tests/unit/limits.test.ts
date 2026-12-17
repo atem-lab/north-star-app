@@ -100,6 +100,7 @@ const CLIENT_ONLY: Partial<Record<keyof typeof L, string>> = {
   WRITE_BATCH_MAX: 'how a cut write is cut: the SDK slows with a batch\'s square, not a rule',
   ATOMIC_WRITE_MAX: 'docs in a write kept whole, for the page\'s sake, not a rule',
   ATOMIC_WRITE_BYTES: 'bytes in a write kept whole, under Firestore\'s 10 MiB, not a rule',
+  OWN_TYPES_PER_BATCH: 'under the 20 reads a batch\'s rules may make, held by tests/rules.test.mjs (R1: 19 go, 20 don\'t) and tests/unit/ownTypeReads.test.ts',
   MEMBERS_LISTED: 'how many people a picker loads, not data',
   CHANGES_READ: 'how many changes the agent reads, not data',
   MEMBERS_READ: 'how many people the agent reads, not data',
