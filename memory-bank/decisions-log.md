@@ -8975,6 +8975,7 @@ as a small card in its shape and colour with its icon on it (not above it), the 
 gallery state compared before and after from its own worktree (text and pixels), the agent's prompt byte for byte, the
 import cleaner's output for every type. The workspace's budget 920 → 921 KB for the pack (the user's call, 1.2).
 **Not yet:** phase 2 onwards (one `cards` collection, then made types); D-502 built its first slice for a demo (a workspace's own types in `cardTypes/`, their cards in `cards/`), counted as step 2.0.
+**Moved live (2026-12-17):** the app pushed (CI green), the rules deployed, then `scripts/move-cards.mjs --all --go --live` run by the user: 9 workspaces, 240 cards, each read back the same before the old ones were deleted; every workspace now `cardsIn: 'cards'`. The budgets raised for D-502 by the user (first load 202.5, after 674, a workspace 931 KB; listeners 30 and 49).
 
 ### D-500 · 2026-12-17 · Accepted (the user, over three rounds of demos): a piece wears a spine; L0, O2, E3 and the flag
 **Context:** the user asked for a designer's pass on how pieces look on the canvas (names by distance, the console,
