@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-17-retype',
+    date: '2026-12-17',
+    title: 'A card can change its type',
+    items: [
+      // D-499 step 3.5: a card given another type from its panel or right-click, asked first, one undo step.
+      { title: 'Another type', tab: 'type', line: '`change type` in a card’s panel makes it another type. It says first what carries over; the rest goes into its notes.', scene: 'card-retype', lessons: ['card-panel'] },
+    ],
+  },
+  {
     id: '2026-12-17-seam',
     date: '2026-12-17',
     title: 'Stuck pieces sit together',

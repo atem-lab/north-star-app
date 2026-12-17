@@ -316,7 +316,7 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'card-panel', v: 3, format: 'lesson', roles: ALL, area: 'planes', since: 'D-221, D-137, D-044, D-225, D-226, D-254, D-349, D-378',
+    id: 'card-panel', v: 4, format: 'lesson', roles: ALL, area: 'planes', since: 'D-221, D-137, D-044, D-225, D-226, D-254, D-349, D-378, D-499',
     trigger: [{ event: 'card-selected' }],
     pages: [
       { title: 'Everything about a card', tab: 'panel', body: 'The panel on the right holds what a card is, what backs it, its links by meaning, its tags and notes, all edited in place. Drag its left edge to widen it; `esc` closes it.', scene: 'card-panel' },
@@ -325,6 +325,7 @@ export const LESSONS: readonly Lesson[] = [
       { kinds: ['competitor'], title: 'Their features inside', tab: 'features', body: "A competitor holds its features as small cards inside it. Point at it to see them; open its panel to add more and match them to ours.", scene: 'competitor-features' },
       { kinds: ['feature'], roles: EDITORS, title: 'Parts fold inside', tab: 'parts', body: 'A feature can hold parts, linked as part of. `−` folds them into the card as a tree; a part’s panel shows its parent.', scene: 'parts' },
       { roles: EDITORS, title: 'Tasks test cards', tab: 'tasks', body: 'The panel lists a card’s tasks and adds new ones. A card being tested offers `+ test it`; once that task is done, `+ log what it taught` turns its result into evidence.', scene: 'task-learned' },
+      { roles: EDITORS, title: 'Another type', tab: 'type', body: '`change type` in its panel, or a right-click, makes a card another type. It asks first and says what carries over; the rest goes into its notes. Its links and tasks stay, and undo brings it back.', scene: 'card-retype' },
     ],
   },
   {
