@@ -14,7 +14,7 @@
 import { canvasOf } from '../model/canvases'
 import { fromCardsDoc } from '../model/cardMove'
 import { TYPE_OF_COLLECTION } from '../model/fromDocs'
-import { OWN_CARDS } from '../model/ownTypes'
+import { isOwnTypeId, OWN_CARDS } from '../model/ownTypes'
 import { findType, typeCan } from '../model/cardTypes'
 import type { LessonEvent } from './lessons'
 import type { LearnEvent, Payload } from './queue'
@@ -36,7 +36,7 @@ export const EMITS = [
   'unframed', 'framed', 'brought', 'canvas-made', 'moved-canvas', 'evidence-added', 'status-set', 'doc-uploaded',
   'undo', 'deleted', 'task-for-card', 'piece-moved', 'card-moved', 'wizard', 'setup-open', 'finder-open',
   'threads-open', 'thread-open', 'side-view', 'following', 'filter-open', 'filter-set', 'doc-reader', 'settings-open',
-  'menu-open', 'task-given', 'peer-joined', 'edit-refused',
+  'menu-open', 'task-given', 'peer-joined', 'edit-refused', 'types-open',
   // From views: the `+` menu (WorkspaceLayout), right-click (CanvasView), the crumb (CanvasSwitch), a piece's console
   // (CanvasView), a feature axis unfolded (Matrix), a folded parts tree (PlaneCards); the workspaces page; the coach.
   'plus-open', 'context-menu', 'crumb-open', 'console-shown', 'axis-unfold', 'parts-folded',
@@ -83,6 +83,7 @@ export type CanvasViewLike = {
   linkSelected: string | null
   linking: unknown | null
   drawing: string | null
+  typesOpen?: string | null
   packing: string | null
 }
 
@@ -211,7 +212,8 @@ export function stepEvents(base: SnapLike, after: SnapLike, ctx: StepCtx): Learn
       continue
     }
     const changed = (k: string) => !created && !!before && JSON.stringify(before[k]) !== JSON.stringify(data[k])
-    const type = CARD_COLLECTIONS[col]
+    // A workspace's own type's card (`cards`, D-502) by its doc's type.
+    const type = CARD_COLLECTIONS[col] ?? (col === OWN_CARDS && isOwnTypeId(data?.type as string) ? (data!.type as string) : undefined)
     if (col === 'pieces') {
       const kind = String(data.kind)
       if (created) {
@@ -224,7 +226,7 @@ export function stepEvents(base: SnapLike, after: SnapLike, ctx: StepCtx): Learn
       else if (changed('x') || changed('y')) add('piece-moved', { kind, editing: ctx.editing.includes(id) }, `plane:${id}`)
     } else if (type) {
       // A type that holds cards has the package's lesson (D-239); any other, a card's.
-      if (created) add(typeCan(type, 'holds') ? 'package-made' : 'card-made', typeCan(type, 'holds') ? undefined : { kind: type }, `card:${id}`)
+      if (created) add(typeCan(type, 'holds') ? 'package-made' : 'card-made', typeCan(type, 'holds') ? undefined : { kind: type, ...(isOwnTypeId(type) && { own: true }) }, `card:${id}`)
       else {
         if (changed('validation') || changed('status')) add('status-set')
         if (changed('x') || changed('y')) add('card-moved', { focus: ctx.focus })
@@ -398,6 +400,8 @@ export function attach(s: Sources): () => void {
       if (n.linkSelected && n.linkSelected !== p.linkSelected) learn('link-selected', { kind: w?.edges.find((e) => e.id === n.linkSelected)?.kind ?? 'relates' })
       if (n.linking && !p.linking) learn('linking')
       if (n.drawing && !p.drawing) learn('drawing-section')
+      // The card types window (D-499 step 3.1), on one of the workspace's own or one of the pack's.
+      if (n.typesOpen && !p.typesOpen) learn('types-open', { own: isOwnTypeId(n.typesOpen) })
       if (n.packing && !p.packing) learn('packing')
       if (n.bringing && !p.bringing) learn('bringing')
       if (n.toCanvas && !p.toCanvas) learn('to-canvas', { share: !!n.toCanvas.share })

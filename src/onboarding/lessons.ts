@@ -29,7 +29,7 @@ export const EVENTS = [
   'task-for-card', 'task-moved',
   // Other stores.
   'wizard', 'setup-open', 'finder-open', 'threads-open', 'thread-open', 'side-view', 'docs-open', 'following', 'filter-open',
-  'filter-set', 'doc-reader', 'settings-open', 'task-given', 'peer-joined', 'edit-refused',
+  'filter-set', 'doc-reader', 'settings-open', 'task-given', 'peer-joined', 'edit-refused', 'types-open',
   // The URL.
   'canvas-switch',
   // One-line hooks.
@@ -65,7 +65,7 @@ export const PAYLOADS: Record<LessonEvent, readonly string[]> = {
   'axis-unfold': [],
   'parts-folded': [],
   'piece-made': ['kind', 'holds'],
-  'card-made': ['kind'],
+  'card-made': ['kind', 'own'],
   'text-made': ['kind'],
   'link-made': ['kind'],
   'task-made': [],
@@ -101,6 +101,7 @@ export const PAYLOADS: Record<LessonEvent, readonly string[]> = {
   'task-given': ['byOther'],
   'peer-joined': [],
   'edit-refused': [],
+  'types-open': ['own'],
   'canvas-switch': [],
   'plus-open': ['plane'],
   'context-menu': ['kind'],
@@ -327,6 +328,22 @@ export const LESSONS: readonly Lesson[] = [
       { kinds: ['feature'], roles: EDITORS, title: 'Parts fold inside', tab: 'parts', body: 'A feature can hold parts, linked as part of. `−` folds them into the card as a tree; a part’s panel shows its parent.', scene: 'parts' },
       { roles: EDITORS, title: 'Tasks test cards', tab: 'tasks', body: 'The panel lists a card’s tasks and adds new ones. A card being tested offers `+ test it`; once that task is done, `+ log what it taught` turns its result into evidence.', scene: 'task-learned' },
       { roles: EDITORS, title: 'Another type', tab: 'type', body: '`change type` in its panel, or a right-click, makes a card another type. It asks first and says what carries over; the rest goes into its notes. Its links and tasks stay, and undo brings it back.', scene: 'card-retype' },
+    ],
+  },
+  {
+    id: 'card-types', v: 1, format: 'lesson', roles: ALL, area: 'planes', since: 'D-499',
+    trigger: [{ event: 'types-open' }],
+    pages: [
+      { title: 'Kinds of card', tab: 'types', body: "Each card is of a type: its name, colour, fields and what it can do. The Founder pack's six are here to read; your workspace's own sit under them.", scene: 'kind-types' },
+      { roles: EDITORS, title: 'Make your own', tab: 'own', body: '`+ new type` names one. Give it a colour, a sign and fields, each on the card or only in its panel. A change reaches every card of it at once.' },
+      { roles: EDITORS, title: 'Taking things away', tab: 'delete', body: 'Deleting a field asks first when cards hold a value in it. A type goes only once no card is of it: `change type` moves them first.' },
+    ],
+  },
+  {
+    id: 'own-card-made', v: 1, format: 'lesson', roles: EDITORS, area: 'planes', since: 'D-499',
+    trigger: [{ event: 'card-made', when: { own: true } }],
+    pages: [
+      { title: 'A card of your own type', tab: 'card', body: "It's made and named as any card. Its fields are in its panel; the ones you put on its face show on the card. `edit its type…` on its right-click changes the type." },
     ],
   },
   {

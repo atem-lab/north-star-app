@@ -260,6 +260,10 @@ describe('stepEvents', () => {
     expect(stepEvents([snap('a/w/features/f', c)], [snap('a/w/features/f', { ...c, x: 25 })], ctx)).toEqual([{ event: 'card-moved', payload: { focus: true } }])
     expect(stepEvents([snap('a/w/features/f', c)], [snap('a/w/features/f', { ...c, x: 25 }), snap('a/w/packages/p', { title: 'p' })], ctx)).toEqual([{ event: 'package-made', target: 'card:p' }])
   })
+  it("a card of the workspace's own type (`cards`, D-499 step 3.7): card-made, said to be its own", () => {
+    const after = [snap('a/w/cards/k1', { type: 'ct-partner', pieceId: 'p', title: '', x: 0, y: 0 })]
+    expect(stepEvents([], after, ctx)).toEqual([{ event: 'card-made', payload: { kind: 'ct-partner', own: true }, target: 'card:k1' }])
+  })
   it('one event per kind per step (a paste of five)', () => {
     const after = [1, 2, 3, 4, 5].map((i) => snap(`a/w/ideas/i${i}`, { title: 't' }))
     expect(stepEvents([], after, ctx)).toEqual([{ event: 'card-made', payload: { kind: 'idea' }, target: 'card:i1' }])

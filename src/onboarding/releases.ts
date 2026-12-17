@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-17-card-types',
+    date: '2026-12-17',
+    title: 'Card types of your own',
+    items: [
+      // D-499 step 3.1: `card types…` makes a workspace's own types; their cards made from the `+` as the six's.
+      { title: 'Your own card types', tab: 'types', line: '`card types…` at the foot of a plane’s `+` makes a type: a name, a colour, a sign, fields. Its cards come from the `+`.', scene: 'kind-types', lessons: ['card-types', 'own-card-made'] },
+    ],
+  },
+  {
     id: '2026-12-17-retype',
     date: '2026-12-17',
     title: 'A card can change its type',
