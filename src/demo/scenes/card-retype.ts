@@ -2,9 +2,9 @@
 // and the idea that solves it below. The hand clicks the problem, then `change type` in its panel: the window asks
 // first; the hand picks `idea` and the window says what carries over, what goes into its notes and where its evidence
 // goes. It stops there: nothing is changed.
-import { aim, cursor, inFocus, wait, type Scene } from '../director'
-import { PLANE_K, base, focusRoute, moved, smallPlane } from '../fixtures/kit'
+import { aim, cursor, wait, type Scene } from '../director'
 import { stage, view } from '../fixtures/o10'
+import panel from './card-panel'
 
 const CARD = '[data-target="card:r-greasy"]'
 
@@ -21,16 +21,11 @@ const button = (word: string) =>
   )
 
 const scene: Scene = {
+  // The card panel's plane, as its scene has it.
+  ...panel,
   id: 'card-retype',
-  fixture: smallPlane([moved('c-office', PLANE_K, 0, 0), moved('r-greasy', PLANE_K, 0, 150, { tags: ['price'] }), moved('i-preorder', PLANE_K, 0, 300)], {
-    edges: base.edges.filter((e) => e.id === 'e-1' || e.id === 'e-8'),
-  }),
-  view: 'focus',
-  route: focusRoute(),
-  size: [640, 400],
   length: 7200,
   poster: 6300,
-  cursor: inFocus(330, 380),
   setup: [...stage('card-retype'), view(0.78, 16, 22)],
   steps: [
     { at: 300, do: cursor.to(aim(CARD, 0.5, 0.55), 800) },
