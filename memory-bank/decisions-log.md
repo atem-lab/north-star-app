@@ -9093,7 +9093,7 @@ only those two); the seam's `unlink` hangs left of a side seam so it never cover
 its making) in its words; Outlook/Live and work mail file that as junk or drop it, and the sign-in mail's words can't be
 changed in Firebase at all.
 **What:** a callable function `sendSignInLink` (functions/src/index.ts, its words and checks in signInMail.ts): the admin
-SDK makes the link, our mail carries it through Resend from `North Star <hello@atem-lab.com>` (atem-lab.com already
+SDK makes the link, our mail carries it through Resend from `North Star <north-star@atem-lab.com>` (atem-lab.com already
 verified there for the waitlist). Text A (short: the button first, an hour, the same browser, which address it signs
 in, the link written out, "didn't ask for this", "North Star, by ATEM" with atem-lab.com, Impressum, Privacy), German
 for a German browser. Look "Paper" from `.demo/signin-mail/` (B "Night" and C "Head" not picked): white, black ink, a
@@ -9106,6 +9106,9 @@ The landing says to look in spam if nothing comes (3a9f9a94).
 **Then (same day, from the person's own report):** Microsoft 365's default anti-phishing put both Firebase mails in
 quarantine ("External domain spoofing", the link detonated). So the mail's link is our own address (`ownLink`), never
 firebaseapp.com, and the landing says to look in quarantine on Microsoft 365 too.
+**Then (same day, the user):** the sender's address is `north-star@atem-lab.com` (was hello@): the product's name, the
+lab's verified domain; a domain of North Star's own not taken (north-star.atem-lab.com is a CNAME, it could hold no MX,
+and a new domain starts with no standing at Microsoft). Hotmail still filed it as junk then; atem-lab.com has no MX.
 **Alternatives:** Firebase's templates with a custom domain only (the sign-in mail's words still not ours; kept for the
 address check); Resend's SMTP inside Firebase (the same fixed words).
 **Not yet:** the function deployed (asked first); tried live with an Outlook address; `limits/signin_*` documents are

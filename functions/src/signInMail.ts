@@ -7,7 +7,7 @@ import type { Lang } from './waitlist.js'
 
 export type SignInMail = { from: string; to: string[]; subject: string; html: string; text: string }
 
-export const SIGN_IN_FROM = 'North Star <hello@atem-lab.com>'
+export const SIGN_IN_FROM = 'North Star <north-star@atem-lab.com>'
 // The same cap as src/model/limits.ts' EMAIL_MAX.
 export const SIGN_IN_EMAIL_MAX = 320
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/

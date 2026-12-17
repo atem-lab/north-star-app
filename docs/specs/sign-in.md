@@ -29,7 +29,7 @@ key) until the link is used or a day has passed, so the link opened here needs n
 
 **The mail (D-504):** the built app asks our server for it (`sendSignInLink`, functions/src/signInMail.ts): Firebase
 makes the link there (the admin SDK's `generateSignInWithEmailLink`), and our own mail carries it through Resend, from
-`North Star <hello@atem-lab.com>`, in the "Paper" look picked from `.demo/signin-mail/` (white, black ink, a black
+`North Star <north-star@atem-lab.com>`, in the "Paper" look picked from `.demo/signin-mail/` (white, black ink, a black
 square button, the name with North Star's colour cursor drawn as text and a coloured box, never a picture). Its words:
 "Sign in to North Star" / "Here's your link to sign in." / the button / "It works once, for the next hour. Open it in
 the browser where you asked for it, and you're in." / "This link signs in sam@example.com." / the link written out /
