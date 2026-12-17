@@ -9038,6 +9038,9 @@ its name (badge, panel head, undo lines). The four site readers run at once (one
 in memory now applies a batch in order, as Firestore does (a card made and arranged in one apply was refused on the
 stage). The two writes' refusals taken into the situations baseline, as every write's is. The runbook:
 docs/specs/catalyst-demo.md. Checked: flows 45, scenes 76, situations 49.
+An own type's face shows its face rows (its first two fields) that hold a value, `label value` in small Inter under
+the title (the six have none, unchanged; the peer's phase 3 draws faces for every type). `read_site` stays a plain
+import: the server's agent runs the same tools, and a part (state/part.ts) is the browser's (serverAgent.test.ts).
 **Not yet:** the rules deployed (asked first); a workspace's bundle 928.7 of 922 KB, the first load 202.2 of 202, the workspaces page
 672.6 of 671.5, and two more listeners than loads-baseline (30/28, 49/47): the user's call; a run on a real key against
 axelspringer.com and two other sites, timed; `/business-ideas` (Catalyst's ideate-use-case); the face's rows from `values`.
