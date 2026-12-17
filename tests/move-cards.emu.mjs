@@ -3,6 +3,7 @@
 // A fixture workspace seeded in the six's own collections, moved, read back by the app's own fromDocs: the same cards;
 // run again, nothing; a straggler written to an old collection after, moved; a clash in `cards`, refused untouched.
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { runnerImport } from 'vite'
@@ -86,6 +87,19 @@ const SIX = ['customers', 'problems', 'competitors', 'ideas', 'features', 'packa
   assert.deepEqual(await read(wid), before)
   assert.equal((await db.doc(`workspaces/${wid}`).get()).data().cardsIn, undefined)
   ok('a clash in cards stops it before anything is written')
+}
+
+{
+  // `--all`: every workspace not moved yet, through the command line as it will be run; the one with a clash taken away first.
+  await db.recursiveDelete(db.doc('workspaces/move-2'))
+  for (const wid of ['move-3', 'move-4']) await seed(wid)
+  const out = execFileSync('node', [`${root}scripts/move-cards.mjs`, '--all', '--go'], { env: process.env, encoding: 'utf8' })
+  assert.match(out, /2 workspaces not moved yet/)
+  for (const wid of ['move-3', 'move-4']) {
+    assert.equal((await db.doc(`workspaces/${wid}`).get()).data().cardsIn, 'cards')
+    for (const c of SIX) assert.equal((await db.collection(`workspaces/${wid}/${c}`).get()).size, 0)
+  }
+  ok('--all moves every workspace not moved yet, one after another')
 }
 
 console.log(`move-cards: ${n} ok`)

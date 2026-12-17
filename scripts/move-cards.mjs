@@ -6,6 +6,8 @@
 //   node scripts/move-cards.mjs --workspace <wid> --go         moves it on the emulators
 //   node scripts/move-cards.mjs --workspace <wid> --go --live  the real project (the user only, credentials from
 //                                                              GOOGLE_APPLICATION_CREDENTIALS; asked for first, D-322)
+//   node scripts/move-cards.mjs --all [--go] [--live]          every workspace not moved yet, one after another, the
+//                                                              same steps for each; it stops at the first that fails
 //
 // In order: every doc copied to `cards/{id}`, every copy read back and checked to give its doc again, the old docs
 // deleted, then the workspace's doc says `cardsIn: 'cards'` (the app writes to `cards` from then on, step 2.4), then
@@ -88,9 +90,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const argv = process.argv.slice(2)
   const arg = (name) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : undefined)
   const wid = arg('--workspace')
+  const all = argv.includes('--all')
   const live = argv.includes('--live')
-  if (!wid) {
-    console.error('usage: node scripts/move-cards.mjs --workspace <wid> [--go] [--live]')
+  if (!wid === !all) {
+    console.error('usage: node scripts/move-cards.mjs (--workspace <wid> | --all) [--go] [--live]')
     process.exit(2)
   }
   if (!live) process.env.FIRESTORE_EMULATOR_HOST ??= '127.0.0.1:8080'
@@ -99,7 +102,17 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { getFirestore } = require('firebase-admin/firestore')
   initializeApp({ projectId: live ? 'north-star-db' : 'demo-north-star' })
   try {
-    await moveWorkspace(getFirestore(), wid, { go: argv.includes('--go') })
+    const db = getFirestore()
+    const go = argv.includes('--go')
+    if (wid) await moveWorkspace(db, wid, { go })
+    else {
+      const left = (await db.collection('workspaces').get()).docs.filter((d) => d.get('cardsIn') !== 'cards').map((d) => d.id)
+      console.log(`${left.length} workspaces not moved yet`)
+      for (const [i, id] of left.entries()) {
+        console.log(`\n[${i + 1}/${left.length}] ${id}`)
+        await moveWorkspace(db, id, { go })
+      }
+    }
     process.exit(0)
   } catch (e) {
     console.error(e instanceof Error ? e.message : e)
