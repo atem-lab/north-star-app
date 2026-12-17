@@ -106,6 +106,61 @@ describe('own card types', () => {
     expect(ws.cards.find((c) => c.id === id)?.values).toBeUndefined()
   })
 
+  it('update_card_type: renamed, recoloured, a field renamed, added and moved to the face; its cards follow at once', () => {
+    const ctx = ctxOf()
+    let ws = project(ctx.ws, buildBatch(ctx, [REVENUE]))
+    const at = (w: typeof ws) => ({ ...ctx, ws: w })
+    const plans = buildBatch(at(ws), [
+      {
+        op: 'update_card_type',
+        args: {
+          type: 'ct-revenue',
+          name: 'Income',
+          tone: 'lime',
+          fields: [{ key: 'kind', label: 'Kind', options: ['sales', 'subscription', 'ads', 'fees'], show: 'face' }, { key: 'amount', label: 'Sum', show: 'panel' }, { label: 'Year', kind: 'number', show: 'face' }],
+        },
+      },
+    ])
+    expect(validate(plans, ws, ctx.actor)).toEqual({ ok: true })
+    expect(plans[0].writes).toHaveLength(1)
+    expect(plans[0].writes[0].patch).toMatchObject({ name: 'Income', tone: 'lime' })
+    ws = project(ws, plans)
+    const t = findType('ct-revenue')!
+    expect(t.name).toBe('income')
+    expect(t.fields.map((f) => [f.key, f.label, f.kind])).toEqual([['kind', 'Kind', 'choice'], ['amount', 'Sum', 'text'], ['year', 'Year', 'number']])
+    expect(t.face.rows).toEqual(['kind', 'year'])
+    // Nothing changed: nothing written.
+    expect(buildBatch(at(ws), [{ op: 'update_card_type', args: { type: 'ct-revenue', name: 'Income' } }])[0].writes).toEqual([])
+  })
+
+  it("update_card_type refuses what comes later: a field taken away, a kind changed, a choice's value dropped, a third on the face, the pack's six", () => {
+    const ctx = ctxOf()
+    const ws = project(ctx.ws, buildBatch(ctx, [REVENUE]))
+    const refusal = (args: Record<string, unknown>) => {
+      try {
+        buildBatch({ ...ctx, ws }, [{ op: 'update_card_type', args }])
+      } catch (e) {
+        expect(e).toBeInstanceOf(OpsRefused)
+        return (e as OpsRefused).errors[0].message
+      }
+      throw new Error('not refused')
+    }
+    expect(refusal({ type: 'ct-revenue', fields: [{ key: 'amount', label: 'Amount' }] })).toMatch(/taken away.*Kind/)
+    expect(refusal({ type: 'ct-revenue', fields: [{ key: 'amount', label: 'Amount', kind: 'number' }, { key: 'kind', label: 'Kind' }] })).toMatch(/kind can't change/)
+    expect(refusal({ type: 'ct-revenue', fields: [{ key: 'amount', label: 'Amount' }, { key: 'kind', label: 'Kind', options: ['sales'] }] })).toMatch(/subscription, ads/)
+    expect(refusal({ type: 'ct-revenue', fields: [{ key: 'amount', label: 'Amount', show: 'face' }, { key: 'kind', label: 'Kind', show: 'face' }, { label: 'Year', show: 'face' }] })).toMatch(/at most 2/)
+    expect(refusal({ type: 'customer', name: 'Client' })).toMatch(/isn't a card type of this workspace/)
+    expect(refusal({ type: 'ct-revenue', name: 'Customer' })).toMatch(/already/)
+  })
+
+  it('a person names a type first and says what it means after; the agent says at once', () => {
+    const ctx = ctxOf()
+    expect(() => buildBatch(ctx, [{ op: 'create_card_type', args: { name: 'Partner' } }])).toThrow(OpsRefused)
+    const plans = buildBatch(ctx, [{ op: 'create_card_type', args: { name: 'Partner', meaningLater: true } }])
+    expect(plans[0].writes[0].set).not.toHaveProperty('meaning')
+    expect(validate(plans, ctx.ws, ctx.actor)).toEqual({ ok: true })
+  })
+
   it('cleans a type and a card for import, keeping only what the rules take', () => {
     expect(cleanCardType({ id: 'customer', name: 'x', tone: 'gold' }, 1)).toBeNull()
     expect(cleanCardType({ id: 'ct-a', name: 'A', tone: 'gold', extra: 1, fields: [{ key: 'k', label: 'K', kind: 'weird' }] }, 1)).toEqual({ name: 'A', tone: 'gold', fields: [{ key: 'k', label: 'K', kind: 'text' }], createdAt: 1 })

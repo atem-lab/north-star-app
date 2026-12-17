@@ -1258,6 +1258,12 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   await deny('D-502: a card type whose id is not ct-…', () => setDoc(at('cardTypes', 'customer'), { name: 'Customer', tone: 'gold', createdAt: 1 }))
   await deny('D-502: a card type in a colour not its own six', () => setDoc(at('cardTypes', 'ct-x'), { name: 'X', tone: 'red', createdAt: 1 }))
   await deny('D-502: a card type with no name', () => setDoc(at('cardTypes', 'ct-y'), { name: '', tone: 'lime', createdAt: 1 }))
+  // D-499 step 3.3: a type changed in the card types window or by update_card_type: renamed, recoloured, its fields with
+  // where each shows, its meaning taken away; the change's time kept; still never a colour not its own.
+  await allow('D-499 3.3: a card type renamed, recoloured, its fields placed', () => updateDoc(at('cardTypes', 'ct-partner'), { name: 'Supplier', tone: 'sand', fields: [{ key: 'amount', label: 'Sum', kind: 'text', show: 'panel' }, { key: 'year', label: 'Year', kind: 'number', show: 'face' }], updatedAt: 2 }))
+  await allow("D-499 3.3: a card type's meaning taken away (said later)", () => updateDoc(at('cardTypes', 'ct-partner'), { meaning: deleteField(), updatedAt: 3 }))
+  await deny('D-499 3.3: a card type recoloured to a colour not its own', () => updateDoc(at('cardTypes', 'ct-partner'), { tone: 'cyan', updatedAt: 4 }))
+  await deny('D-499 3.3: a card type changed with a time that is not a number', () => updateDoc(at('cardTypes', 'ct-partner'), { updatedAt: 'now' }))
   await deny('D-502: a card of a pack type in cards', () => setDoc(at('cards', 'o2'), { type: 'customer', title: 'x', pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
   await deny('D-502: a card whose values are not a map', () => updateDoc(at('cards', 'o1'), { values: 'x' }))
   await allow('D-502: a link to a card of an own type', () => setDoc(at('edges', 'e2'), { fromId: 'o1', fromType: 'ct-partner', toId: 'c1', toType: 'customer', kind: 'relates' }))

@@ -5,7 +5,7 @@
 // links, its fields shown in its panel; no status, parts, list or members until later phases. Pure: no Firebase.
 import type { CardTypeDef, TypeField } from './cardTypes'
 import { flat, kept } from './words'
-import { OWN_TYPE_ID_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTIONS_MAX } from './limits'
+import { OWN_FACE_ROWS_MAX, OWN_TYPE_ID_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTIONS_MAX } from './limits'
 
 // The colours a workspace's types take (D-499: six of their own, the six's stay theirs), as tokens (`--type-<tone>`).
 export const OWN_TONES = ['gold', 'lime', 'fuchsia', 'sand', 'slate', 'chalk'] as const
@@ -14,6 +14,10 @@ export type OwnTone = (typeof OWN_TONES)[number]
 // A field of a workspace's type: text, long text, a number, or a choice of a few values (§4.1's first kinds).
 export const OWN_FIELD_KINDS = ['text', 'long', 'number', 'choice'] as const
 export type OwnFieldKind = (typeof OWN_FIELD_KINDS)[number]
+
+// Where a field shows (§4.2): as a row on the card's face, or only in its panel.
+export const FIELD_PLACES = ['face', 'panel'] as const
+export type FieldPlace = (typeof FIELD_PLACES)[number]
 
 // Its id: `ct-` and its name in small letters (`ct-partner`), so a pack's id is never taken (firestore.rules holds it).
 const OWN_TYPE_ID = /^ct-[a-z0-9-]{1,40}$/ // tokens-ok: OWN_TYPE_ID_MAX, written into the pattern as firestore.rules does
@@ -29,10 +33,15 @@ export type CardTypeDoc = {
   plural?: string
   tone: string
   meaning?: string
-  fields?: { key: string; label: string; kind: string; options?: string[] }[]
+  fields?: StoredField[]
   createdAt?: number
   createdBy?: string
+  updatedAt?: number
 }
+
+// A field as stored: `show` says where it shows; a type with none said shows its first fields on the face (as D-502's
+// types were made).
+export type StoredField = { key: string; label: string; kind: string; options?: string[]; show?: FieldPlace }
 
 // `Business partner` → `ct-business-partner`.
 export function typeIdFor(name: string): string {
@@ -63,6 +72,13 @@ function fieldsOf(d: CardTypeDoc): TypeField[] {
   })
 }
 
+// The fields its card's face shows as rows: those said to (`show: 'face'`), else its first ones.
+export function faceRows(d: CardTypeDoc): string[] {
+  const fields = (d.fields ?? []).filter((f) => f && typeof f.key === 'string')
+  const said = fields.some((f) => f.show)
+  return (said ? fields.filter((f) => f.show === 'face') : fields).slice(0, OWN_FACE_ROWS_MAX).map((f) => f.key)
+}
+
 // The doc as a type: the plainest abilities, its fields in its panel, its colour one of the six own tones.
 export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
   const name = kept(d.name, OWN_TYPE_NAME_MAX) || 'card'
@@ -86,7 +102,7 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     fields,
     lists: [],
     abilities: { status: false, parts: false, holds: false, plan: false, tags: true },
-    face: { rows: fields.slice(0, 2).map((f) => f.key), foot: [] },
+    face: { rows: faceRows(d).filter((k) => fields.some((f) => f.key === k)), foot: [] },
     panel: fields.length ? [{ section: 'details', fields: fields.map((f) => f.key) }] : [],
     otherLinks: 'links',
     relations: [],

@@ -173,6 +173,8 @@ export const MoveIcon = path('M6.75 2.75h2.5v6.5h-2.5M2.25 6h5M5.5 4.25 7.25 6 5
 export const LinkIcon = path('M5.25 6.75 6.75 5.25M4.75 4.5 3.75 5.5a1.75 1.75 0 0 0 2.5 2.5l1-1M7.25 7.5l1-1a1.75 1.75 0 0 0-2.5-2.5l-1 1')
 // Fold or unfold what it holds: a chevron down.
 export const FoldIcon = path('M3 4.75 6 7.75l3-3')
+// The fold's chevron turned up: a row moved up (a card type's field, D-499 step 3.3).
+export const UpIcon = path('M3 7.25 6 4.25l3 3')
 // Leave: an arrow out of a door.
 export const LeaveIcon = path('M5.25 2.5h-2.5v7h2.5M7.5 4 9.5 6l-2 2M9.25 6H4.75')
 // Invite someone: a person and a plus.

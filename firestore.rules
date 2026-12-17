@@ -395,7 +395,8 @@ service cloud.firestore {
         && optText(d, 'meaning', 300)
         && (!('fields' in d) || (d.fields is list && d.fields.size() <= 24))
         && d.createdAt is number
-        && optText(d, 'createdBy', 128);
+        && optText(d, 'createdBy', 128)
+        && (!('updatedAt' in d) || d.updatedAt is number);
     }
 
     // The Founder pack's six (D-499, src/model/packs/founder.ts), kept in `cards` once their workspace is moved
@@ -491,7 +492,7 @@ service cloud.firestore {
           && onlyKeys(d, ['competitorId', 'name', 'description', 'category', 'availability', 'url', 'createdAt', 'updatedAt']))
         || (collection == 'items' && validItem(wid, d) && onlyKeys(d, ['cardId', 'list', 'values', 'createdAt', 'updatedAt']))
         || (collection == 'comparisons' && validComparison(id, d) && onlyKeys(d, ['featureId', 'competitorId', 'competitorFeatureId', 'criteria', 'updatedAt']))
-        || (collection == 'cardTypes' && validCardType(id, d) && onlyKeys(d, ['name', 'plural', 'tone', 'meaning', 'fields', 'createdAt', 'createdBy']))
+        || (collection == 'cardTypes' && validCardType(id, d) && onlyKeys(d, ['name', 'plural', 'tone', 'meaning', 'fields', 'createdAt', 'createdBy', 'updatedAt']))
         || (collection == 'cards' && validCardsDoc(wid, d) && onlyKeys(d, cardKeys().concat(['type', 'values', 'memberIds', 'criteria'])))
         || (collection == 'edges' && validEdge(d) && onlyKeys(d, ['fromId', 'fromType', 'toId', 'toType', 'kind', 'label']))
         || (collection == 'evidence' && validEvidence(d)

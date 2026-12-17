@@ -113,6 +113,7 @@ const CLIENT_ONLY: Partial<Record<keyof typeof L, string>> = {
   CARET_MAX: 'a caret in presence: database.rules.json, checked in tests/unit/liveText.test.ts',
   SUMMARY_CARDS_MAX: 'cards in a workspace summary: the rules cap the joined string (SUMMARY_CARDS_CHARS), not the count',
   OWN_TYPE_OPTIONS_MAX: "a choice's values, inside the fields list: the app cleans them (ownTypes.ts)",
+  OWN_FACE_ROWS_MAX: "a field's place, inside the fields list: the app keeps it (ownTypes.ts)",
   OWN_TYPES_MAX: 'how many types the agent may make in a workspace: counting docs is beyond a rule',
   BLOCKS_MAX: 'one op\'s size (create_block_canvas), not data',
   BAND_COLS_MAX: 'one op\'s layout (create_block_canvas), not data',

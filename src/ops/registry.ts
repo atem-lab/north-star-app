@@ -20,9 +20,9 @@ import { VALIDATIONS, FEATURE_PRIORITIES, FEATURE_STATUSES, FEATURE_IMPACTS, FEA
 import { EVIDENCE_KINDS, AVAILABILITIES, STANCES, BOX_TONES, DOC_VIEWS } from '../model/shapes'
 import { project } from './project'
 import { createCard, createPackage, duplicate, updateCard } from './cards'
-import { createCardType } from './cardTypes'
+import { createCardType, updateCardType } from './cardTypes'
 import { createBlockCanvas } from './blockCanvas'
-import { OWN_FIELD_KINDS, OWN_TONES } from '../model/ownTypes'
+import { FIELD_PLACES, OWN_FIELD_KINDS, OWN_TONES } from '../model/ownTypes'
 import { EDGE_KINDS, link, unlink, updateLink } from './edges'
 import { createEvidence, updateEvidence } from './evidence'
 import { createCompetitorFeature, updateCompetitorFeature } from './features'
@@ -262,12 +262,33 @@ export const OPS: OpDef[] = [
         plural: s('left out: the name + s'),
         meaning: s('one or two sentences: what one is and when to make one'),
         tone: { type: 'string', enum: [...OWN_TONES], description: 'its colour; types that belong together may share one' },
-        fields: { type: 'array', description: 'a few fields at most, each with a label and kind', items: obj({ label: s(), kind: { type: 'string', enum: [...OWN_FIELD_KINDS] }, options: { type: 'array', items: s(), description: 'choice only' } }, ['label']) },
+        fields: { type: 'array', description: 'a few fields at most, each with a label and kind', items: obj({ label: s(), kind: { type: 'string', enum: [...OWN_FIELD_KINDS] }, options: { type: 'array', items: s(), description: 'choice only' }, show: { type: 'string', enum: [...FIELD_PLACES], description: 'face: a row on the card (at most 2); panel: only in its panel; left out: the first two on the face' } }, ['label']) },
         handle,
       },
       ['name', 'meaning'],
     ),
     build: createCardType,
+  },
+  {
+    name: 'update_card_type',
+    kind: 'card',
+    summary: "Change a workspace's own card type: its name, colour, meaning, or its fields (add, rename, reorder, face or panel); its cards follow.",
+    args: obj(
+      {
+        type: s('its id (ct-…)'),
+        name: s(),
+        plural: s(),
+        meaning: s(),
+        tone: { type: 'string', enum: [...OWN_TONES] },
+        fields: {
+          type: 'array',
+          description: 'every field, in order: one there by its key (its label may change), a new one without a key; none may be left out',
+          items: obj({ key: s(), label: s(), kind: { type: 'string', enum: [...OWN_FIELD_KINDS] }, options: { type: 'array', items: s() }, show: { type: 'string', enum: [...FIELD_PLACES], description: 'face: a row on the card (at most 2); panel: only in its panel' } }, ['label']),
+        },
+      },
+      ['type'],
+    ),
+    build: updateCardType,
   },
   {
     name: 'create_block_canvas',
