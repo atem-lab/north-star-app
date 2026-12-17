@@ -139,7 +139,7 @@ describe('Claude: the web_search server tool', () => {
     expect(claudeBody({ messages: ASK, tools: [], web: true }, { model: AMODEL }).tools).toEqual([webTool(AMODEL)])
   })
 
-  it('reads queries, results and citations from the content; a search's error said apart, other blocks add nothing', () => {
+  it('reads queries, results and citations from the content; a search error said apart, other blocks add nothing', () => {
     const w = webOf([
       { type: 'server_tool_use', id: 's1', name: 'web_search', input: { query: 'flink fees' } },
       { type: 'web_search_tool_result', tool_use_id: 's1', content: [{ type: 'web_search_result', url: 'https://a.example/x', title: 'A', encrypted_content: 'E', page_age: null }] },
