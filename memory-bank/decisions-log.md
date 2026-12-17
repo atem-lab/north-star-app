@@ -9043,6 +9043,14 @@ docs/specs/catalyst-demo.md. Checked: flows 45, scenes 76, situations 49.
 An own type's face shows its face rows (its first two fields) that hold a value, `label value` in small Inter under
 the title (the six have none, unchanged; the peer's phase 3 draws faces for every type). `read_site` stays a plain
 import: the server's agent runs the same tools, and a part (state/part.ts) is the browser's (serverAgent.test.ts).
-**Not yet:** the rules deployed (asked first); a workspace's bundle 928.7 of 922 KB, the first load 202.2 of 202, the workspaces page
-672.6 of 671.5, and two more listeners than loads-baseline (30/28, 49/47): the user's call; a run on a real key against
-axelspringer.com and two other sites, timed; `/business-ideas` (Catalyst's ideate-use-case); the face's rows from `values`.
+Then (same day, after the user's first real runs): Claude said the site "can't be accessed", OpenAI refused a follow-up
+("try again") as no /business-model turn. A skill may `follows` (business-model does): the next turn keeps its guide
+without a plan. The site's readers ask held to its domain, and a reader that finds no page of it asks again unheld
+with `site:` in every search, only the site's pages kept; a search's error codes come back as the reason, said word
+for word. On Claude a held search is the basic `web_search_20250305` (the newer one runs under code execution, which an
+organisation may have off, and may cite nothing); links to the site in a reader's answer count as pages it read
+(57037e17, aafe6412, 15f4a194; pushed, live). The rules deployed 2026-12-17 (the user: "kuralları sen deploy et").
+**Not yet:** the user to try it live, on Claude and on OpenAI (if Claude fails, its reason now says why; web search on
+in Claude Console → Settings → Capabilities); the bundle and loads over their baselines (first load 202.0/202, the
+workspaces page 673.0/671.5, listeners 30/28 and 49/47): the user's call; a run against two other sites, timed; the
+face's rows from `values`.
