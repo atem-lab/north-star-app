@@ -103,7 +103,7 @@ export async function researchAll(model: AgentModel, questions: string[], contex
 
 // One gate per turn's env: every call of a turn shares it.
 const gates = new WeakMap<object, Gate>()
-export const gateOf = (env: object) => gates.get(env) ?? (gates.set(env, gate(RESEARCHERS)), gates.get(env)!)
+const gateOf = (env: object) => gates.get(env) ?? (gates.set(env, gate(RESEARCHERS)), gates.get(env)!)
 
 // The findings as the agent reads them: a section per question, its pages after it (cited first).
 export function foundText(found: Found[]): string {

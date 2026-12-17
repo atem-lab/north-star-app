@@ -1,8 +1,8 @@
 // `read_site` (`/business-model`, the Catalyst demo, D-502): a company's own website read by researchers held to that
-// site. Only the tool is here, in the workspace's code; what it does is fetched when it first runs (siteRead.ts,
-// agent.parts.ts' `siteCode`). Pure: no React, no Firebase.
+// site; what it does is siteRead.ts. A plain import, not a part: the server's agent runs the same tools, and a part
+// (state/part.ts) is the browser's (tests/unit/serverAgent.test.ts). Pure: no React, no Firebase.
 import { toolDef, type AgentTool } from './contract'
-import { siteCode } from './agent.parts'
+import { readSite } from './siteRead'
 import { kept as cut } from '../model/words'
 
 const FOCUS_MAX = 300
@@ -23,9 +23,6 @@ export const readSiteTool: AgentTool = {
   run: async (env, a) => {
     if (env.skill !== 'business-model') return { ok: false, text: 'read_site runs only in /business-model. For one fact, search the web yourself.' }
     if (!env.model) return { ok: false, text: 'read_site has no model to run here' }
-    // Only the fetch of its code is caught here; a stop or the provider's failure goes on as any tool's does.
-    const code = await siteCode.load().catch(() => null)
-    if (!code) return { ok: false, text: 'read_site could not start (its code did not load). Tell the person to try again; write nothing from memory.' }
-    return code.readSite({ ...env, model: env.model }, a.url, cut(a.focus, FOCUS_MAX))
+    return readSite({ ...env, model: env.model }, a.url, cut(a.focus, FOCUS_MAX))
   },
 }

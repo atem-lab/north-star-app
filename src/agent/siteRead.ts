@@ -1,4 +1,4 @@
-// What `read_site` does (D-502), fetched when /business-model first reads a site (agent.parts.ts' `siteCode`): a
+// What `read_site` does (D-502): a
 // company's own website read by researchers whose web search is kept to that site (`domains`), one per part of the
 // business model, the same way `/research` runs its questions (research.ts). What they found comes back with the rules
 // for the model's 12 sections, adapted from Datentreiber's Catalyst (github.com/Datentreiber-Org/Catalyst-MCP,
