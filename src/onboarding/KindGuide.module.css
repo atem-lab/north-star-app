@@ -173,3 +173,8 @@
   font: 0.9em var(--font-mono);
 }
 
+
+/* A workspace's own type in the demo's place: its small card, big. */
+.made {
+  font-size: var(--text-xl);
+}

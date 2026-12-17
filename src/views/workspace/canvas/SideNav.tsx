@@ -6,7 +6,7 @@ import type { Piece, PieceKind } from '../../../data/model'
 import { isBare } from '../../../data/pieces'
 import type { MatrixSetup } from '../../../data/matrix'
 import type { TableSetup } from '../../../data/table'
-import { addCard, CARD_TYPES, type CardType } from '../../../data/cards'
+import { addCard } from '../../../data/cards'
 import { cardsOn } from '../../../data/places'
 import { addLabel, CANVAS, PARA_W, STICKY_H, STICKY_W, TITLE_W } from '../../../data/labels'
 import { snap } from '../../../data/grid'
@@ -23,13 +23,18 @@ import { useTableUi } from '../table/Table'
 import { shownPieces } from './shownBox'
 import { useAuthor } from '../text/TextItems'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
-import { typeDef } from '../../../model/cardTypes'
+import { addableTypes, firstOwnType, typeDef, typesInOrder, typeWord } from '../../../model/cardTypes'
+import { ownTypeDef, typeIdFor } from '../../../model/ownTypes'
+import { cardTypeWindow } from '../cardTypes/cardTypes.parts'
+import { PartView } from '../../../ui/patterns/PartView'
+import { TypeMark } from '../cards/TypeMark'
+import { TypeIcon } from '../../../ui/primitives/TypeIcon'
 import { usePlace } from '../places/placeStore'
 import { DocsTools } from '../documents/DocsPlace'
 import { newChannel } from '../threads/ThreadInbox'
 import { Button } from '../../../ui/primitives/Button'
 import { LinkIcon, PlusIcon } from '../../../ui/primitives/hudIcons'
-import { CARD_GLYPH, PACKAGE_GLYPH, PIECE_GLYPH, TEXT_GLYPH } from './glyphs'
+import { PIECE_GLYPH, TEXT_GLYPH } from './glyphs'
 import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { useWs } from './context'
 import { nearClearIn } from '../../../model/pieceMoves'
@@ -61,7 +66,44 @@ export function SideNav({ wid, focused, editor }: { wid: string; focused?: WithI
       <FitTool plane={focused?.id ?? null} />
       <FinderTool />
       <GuideTool />
+      <CardTypesDoor wid={wid} editor={editor} />
     </>
+  )
+}
+
+// The card types window (D-499 step 3.1), opened by the `+`'s `card types…` and a card's `edit its type…`: the pack's
+// six to read, the workspace's own to make, change and delete (owners and editors; a viewer reads them all).
+function CardTypesDoor({ wid, editor }: { wid: string; editor: boolean }) {
+  const open = useCanvasView((s) => s.typesOpen)
+  const { cardTypes, cards, workspace } = useWs()
+  if (!open) return null
+  const docs = cardTypes ?? []
+  const pick = (id: string) => useCanvasView.setState({ typesOpen: id })
+  return (
+    <PartView of={cardTypeWindow}>
+      {(m) => (
+        <m.CardTypeWindow
+          pack={typesInOrder()}
+          own={docs.map(ownTypeDef)}
+          stored={docs}
+          edit={
+            editor
+              ? {
+                  // Its id is its name's (typeIdFor), so the window goes to it as the write lands.
+                  create: (name) => (void m.createType(wid, name), typeIdFor(name)),
+                  change: (id, change) => void m.changeTypeDoc(wid, id, change),
+                  remove: (id) => void m.removeType(wid, id),
+                }
+              : undefined
+          }
+          cards={cards}
+          current={open}
+          onPick={pick}
+          onClose={() => useCanvasView.setState({ typesOpen: null })}
+          workspaceName={workspace?.name}
+        />
+      )}
+    </PartView>
   )
 }
 
@@ -72,7 +114,8 @@ export function SideNav({ wid, focused, editor }: { wid: string; focused?: WithI
 // sticky note in the middle, typed at once; a section drawn with the crosshair; the project title (on the canvas, one).
 // Viewers make nothing (D-098).
 function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
-  const { pieces, cards, labels, places } = useWs()
+  // `cardTypes` read so the `+` redraws when one is made or deleted: its rows are addableTypes().
+  const { pieces, cards, labels, places, cardTypes: _types } = useWs()
   const me = useAuthor()
   const hasTitle = labels.some((l) => l.kind === 'title')
   // The middle of the screen in the open space's px.
@@ -114,7 +157,7 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
     const r = document.querySelector('[aria-label="Add to the plane"]')?.getBoundingClientRect()
     if (plane && r) useCanvasView.setState({ bringing: { plane, at: null, screen: [r.right + 8, r.top] } })
   }
-  const addHere = async (type: CardType) => {
+  const addHere = async (type: string) => {
     const at = planeMiddle()
     if (!plane || !at) return
     const id = await addCard(wid, plane, type, at, cardsOn(cards, places, plane))
@@ -142,15 +185,18 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
         items={
           plane
             ? [
-                // What it's for: a card of each type, then a package, side by side (D-482).
-                ...CARD_TYPES.map((t) => ({ key: t, label: t, quick: true, icon: CARD_GLYPH, letter: typeDef(t).letter, tone: CARD_TONE[t], onSelect: () => void addHere(t) })),
+                // What it's for: a card of each type, the workspace's own after the six's, each a small card in its
+                // colour with its sign (D-499 step 3.1), then a package, side by side (D-482).
+                ...addableTypes().map((t) => ({ key: t.id, label: typeWord(t.id), quick: true, icon: <TypeMark type={t.id} />, letter: t.letter || undefined, tone: t.tone, onSelect: () => void addHere(t.id) })),
                 // A package (D-240): picked from the plane's cards, as a section is drawn.
-                { key: 'package', label: 'package', quick: true, icon: PACKAGE_GLYPH, letter: typeDef('package').letter, tone: CARD_TONE.package, onSelect: () => useCanvasView.setState({ packing: plane, drawing: null }) },
+                { key: 'package', label: 'package', quick: true, icon: <TypeMark type="package" />, letter: typeDef('package').letter, tone: CARD_TONE.package, onSelect: () => useCanvasView.setState({ packing: plane, drawing: null }) },
                 ...text,
                 // One already on another plane (D-281), last under a rule (D-291): the menu turns into the list of them,
                 // opening where it did.
                 { key: 'rule', heading: '' },
                 { key: 'existing', label: 'existing card…', icon: <LinkIcon />, letter: 'e', sub: 'one already on another plane', onSelect: () => bringHere() },
+                // The types themselves (D-499 step 3.1): the six to read, the workspace's own to make and change.
+                { key: 'types', label: 'card types…', icon: <TypeIcon name="star" />, sub: 'make one of your own', onSelect: () => useCanvasView.setState({ typesOpen: firstOwnType() ?? 'customer' }) },
               ]
             : [
                 { key: 'plane', label: 'plane', quick: true, icon: PIECE_GLYPH.plane, letter: 'p', onSelect: () => void add('plane') },

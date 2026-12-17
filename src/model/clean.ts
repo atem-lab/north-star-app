@@ -5,7 +5,7 @@ import { AVAILABILITIES, CARD_FIELDS, CELL_KINDS, COL_W, CONFIDENCES, CRITERION_
 import { bytesOf as bytes } from './notes'
 import { findType, typeDef, type TypeField } from './cardTypes'
 import { fromCardsDoc, toCardsDoc } from './cardMove'
-import { isOwnTypeId, OWN_FIELD_KINDS, OWN_TONES, FIELD_PLACES } from './ownTypes'
+import { isOwnTypeId, OWN_FIELD_KINDS, OWN_TONES, FIELD_PLACES, TYPE_ICONS } from './ownTypes'
 import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTIONS_MAX } from './limits'
 import { newId } from './scales'
 import { textMax } from './labels'
@@ -106,6 +106,7 @@ export function cleanCardType(d: Raw, now: number) {
     name: str(d.name, OWN_TYPE_NAME_MAX),
     plural: str(d.plural, OWN_TYPE_NAME_MAX),
     tone: oneOf(d.tone, OWN_TONES),
+    icon: oneOf(d.icon, TYPE_ICONS),
     meaning: str(d.meaning, OWN_TYPE_MEANING_MAX),
     fields: fields.length ? fields : undefined,
     createdAt: num(d.createdAt) ?? now,

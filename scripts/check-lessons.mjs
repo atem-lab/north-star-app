@@ -274,7 +274,7 @@ if (LESSONS.filter((l) => l.format === 'guide').length !== 1) bad('there must be
   let keysSeen = 0
   let rowsRead = 0
   lines.forEach((line, i) => {
-    for (const m of line.matchAll(/\bkey\s*:\s*(?:(['"])([\w-]+)\1|(\w+))\s*,\s*(\w+)\s*:\s*([^,]*)/g)) {
+    for (const m of line.matchAll(/\bkey\s*:\s*(?:(['"])([\w-]+)\1|([\w.]+))\s*,\s*(\w+)\s*:\s*([^,]*)/g)) {
       const [, , quoted, variable, prop, value] = m
       if (prop === 'heading') continue
       keysSeen++
@@ -289,6 +289,11 @@ if (LESSONS.filter((l) => l.format === 'guide').length !== 1) bad('there must be
         if (label === undefined) bad(`can't read label of the \`+\` menu's row "${quoted}": ${value.trim()}`)
         else (menu.set(quoted, { label, where }), rowsRead++)
       } else if (new RegExp(`CARD_TYPES\\.map\\(\\(?${variable}\\)?\\s*=>`).test(line) && value.trim() === variable) {
+        for (const t of cardTypes) menu.set(t, { label: t, where })
+        rowsRead++
+      } else if (/addableTypes\(\)\.map\(\(?(\w+)\)?\s*=>/.test(line) && variable.endsWith('.id') && /^typeWord\(\w+\.id\)$/.test(value.trim())) {
+        // Every type a card can be made of (D-499 step 3.1): the pack's, said by their id; a workspace's own come and
+        // go with it and are guided by their own meaning (KindGuide's madeRow).
         for (const t of cardTypes) menu.set(t, { label: t, where })
         rowsRead++
       } else bad(`can't read key of the \`+\` menu's row "key: ${variable}" (${layoutFile})`)

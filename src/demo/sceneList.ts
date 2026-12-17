@@ -21,6 +21,7 @@ import cardIdea from './scenes/card-idea'
 import cardFeature from './scenes/card-feature'
 import kindPackage from './scenes/kind-package'
 import kindExisting from './scenes/kind-existing'
+import kindTypes from './scenes/kind-types'
 import kindDeck from './scenes/kind-deck'
 import kindTimeline from './scenes/kind-timeline'
 import kindSection from './scenes/kind-section'
@@ -85,7 +86,7 @@ import canvases from './scenes/canvases'
 
 export const SCENES: Record<string, Scene> = Object.fromEntries([planeDrag, canvasFit, deckDrag, peersComment, plusAddsPlane].map((s) => [s.id, s]))
 // O9: the kind guide's rows and the `+` and pieces lessons.
-for (const s of [kindPlane, kindMatrix, kindTable, kindDocuments, kindHeading, kindParagraph, kindSticky, kindTitle, cardCustomer, cardProblem, cardCompetitor, cardIdea, cardFeature, kindPackage, kindExisting, kindDeck, kindTimeline, kindSection, editMoveResize, editDone, consoleAppear, focusInk, lensFocus, unframe, stick, beside, besidePick, planeInside, canvasesShare]) SCENES[s.id] = s
+for (const s of [kindPlane, kindMatrix, kindTable, kindDocuments, kindHeading, kindParagraph, kindSticky, kindTitle, cardCustomer, cardProblem, cardCompetitor, cardIdea, cardFeature, kindPackage, kindExisting, kindTypes, kindDeck, kindTimeline, kindSection, editMoveResize, editDone, consoleAppear, focusInk, lensFocus, unframe, stick, beside, besidePick, planeInside, canvasesShare]) SCENES[s.id] = s
 // O10: planes and cards.
 for (const s of [linkDraw, cardMakeName, cardPanel, cardRetype, evidence, linkBar, forFilter, planeFilter, multiSelect, pkgScene, sharedCard, competitorFeatures, parts]) SCENES[s.id] = s
 // O11: text, matrix and table.

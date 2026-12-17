@@ -3,7 +3,7 @@
 // (§5.2). The type is known to the registry as soon as the op builds, so a card of it later in the same batch is drawn
 // in the preview as the real write would be. Pure: no Firebase.
 import { findType, setOwnTypes, typesInOrder } from '../model/cardTypes'
-import { fieldKeyFor, FIELD_PLACES, isOwnTypeId, ownTypeDef, OWN_FIELD_KINDS, OWN_TONES, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type OwnFieldKind, type StoredField } from '../model/ownTypes'
+import { fieldKeyFor, FIELD_PLACES, isOwnTypeId, isTypeIcon, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_TONES, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type OwnFieldKind, type StoredField } from '../model/ownTypes'
 import { LONG_TEXT_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, TAG_MAX, TAGS_MAX, TITLE_MAX } from '../model/limits'
 import { kept, norm } from '../model/words'
 import type { AnyType } from '../model/cards'
@@ -16,6 +16,8 @@ export type CreateCardTypeArgs = {
   name: string
   plural?: string
   tone?: string
+  // Its sign on its small card in the `+` menu (TYPE_ICONS); none: a star.
+  icon?: string
   meaning?: string
   fields?: { label: string; kind?: string; options?: string[]; show?: string }[]
   handle?: string
@@ -52,6 +54,7 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
     name,
     ...(kept(args.plural, OWN_TYPE_NAME_MAX) ? { plural: kept(args.plural, OWN_TYPE_NAME_MAX) } : {}),
     tone,
+    ...(isTypeIcon(args.icon) ? { icon: args.icon } : {}),
     ...(meaning ? { meaning } : {}),
     ...(fields.length ? { fields } : {}),
     createdAt: ctx.now,
@@ -70,6 +73,7 @@ export type UpdateCardTypeArgs = {
   name?: string
   plural?: string
   tone?: string
+  icon?: string
   meaning?: string
   // Every field, in the order it shows: one already there named by its key (its label may change), a new one without;
   // one left out is deleted with its values on every card (§5.3, step 3.4), as is a choice's value left out; a kind
@@ -99,6 +103,10 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
   if (args.tone !== undefined) {
     if (!(OWN_TONES as readonly string[]).includes(String(args.tone))) refuse(UPDATE, `${String(args.tone)} isn't one of the own colours`, `one of ${OWN_TONES.join(', ')}`)
     if (args.tone !== had.tone) patch.tone = args.tone
+  }
+  if (args.icon !== undefined) {
+    if (!isTypeIcon(args.icon)) refuse(UPDATE, `${String(args.icon)} isn't one of the signs`, `one of ${TYPE_ICONS.join(', ')}`)
+    if (args.icon !== (had.icon ?? 'star')) patch.icon = args.icon
   }
   if (args.meaning !== undefined) {
     const meaning = kept(args.meaning, OWN_TYPE_MEANING_MAX)

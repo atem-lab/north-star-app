@@ -278,6 +278,7 @@ export const LESSONS: readonly Lesson[] = [
       { key: 'feature', label: 'feature', v: 1, where: 'plane', scene: 'card-feature', lines: ["What you'd build.", 'Parts, must-haves, and what it rests on.'] },
       { key: 'package', label: 'package', v: 1, where: 'plane', scene: 'kind-package', lines: ['Group cards into one bundle.', 'It has a name and a rating.'] },
       { key: 'existing', label: 'existing card…', v: 1, where: 'plane', scene: 'kind-existing', lines: ['Bring a card from another plane.', "It's the same card, in two places."] },
+      { key: 'types', label: 'card types…', v: 1, where: 'plane', scene: 'kind-types', lines: ['The kinds of card, and your own.', 'Name one, give it fields: it joins this menu.'] },
     ],
   },
   {

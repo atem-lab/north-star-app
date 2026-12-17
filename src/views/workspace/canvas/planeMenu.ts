@@ -4,19 +4,20 @@
 // current one checked), remove. Text: edit, duplicate, copy, delete. Empty plane: a card of each type or text right
 // there, and paste. Editors only for the changes; anyone can open.
 import { cardsOn, elsewhere, type Place } from '../../../data/places'
-import { addCard, copyCards, foldCard, foldPackage, type Card, type CardType, CARD_TYPES } from '../../../data/cards'
+import { addCard, copyCards, foldCard, foldPackage, type Card } from '../../../data/cards'
 import { deleteEdge, reverseEdge, updateEdge, type Edge } from '../../../data/edges'
 import { LINK_KINDS } from '../../../model/edges'
 import { addLabel, deleteLabel, PARA_W, STICKY_W, type Label } from '../../../data/labels'
 import { snap, GRID } from '../../../data/grid'
 import { useCanvasView } from './viewStore'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
-import { CARD_GLYPH, TEXT_GLYPH } from './glyphs'
+import { TEXT_GLYPH } from './glyphs'
 import { linkTone } from '../plane/PlaneLinks'
 import { clipboard, deleteHere, onPlane, packageThese, pasteSame, selectedIds, setSelection } from './selection'
 import { foldsOf } from '../../../model/cardInside'
-import { CARD_TONE } from '../../../ui/foundation/cardTone'
-import { typeCan, typeDef } from '../../../model/cardTypes'
+import { addableTypes, firstOwnType, typeCan, typeDef, typeWord } from '../../../model/cardTypes'
+import { TypeIcon } from '../../../ui/primitives/TypeIcon'
+import { TypeMark } from '../cards/TypeMark'
 import { plural } from '../../../model/words'
 import { createElement } from 'react'
 import { BinIcon, CopyIcon, DuplicateIcon, EditIcon, FoldIcon, LinkIcon, MinusIcon, MoveIcon, OpenIcon, TurnRightIcon } from '../../../ui/primitives/hudIcons'
@@ -120,7 +121,11 @@ function cardItems(c: Ctx, id: string): PromptEntry[] {
           // Another type (D-499 step 3.5): its panel opens and asks first.
           ...(typeCan(card.type, 'holds')
             ? []
-            : [{ key: 'retype', label: 'change type…', icon: icon(MoveIcon), onSelect: () => (setSelection([id]), useCanvasView.setState({ retyping: id })) }]),
+            : [
+                { key: 'retype', label: 'change type…', icon: icon(MoveIcon), onSelect: () => (setSelection([id]), useCanvasView.setState({ retyping: id })) },
+                // Its type itself, in the card types window (D-499 step 3.1): changed there when it's the workspace's own.
+                { key: 'type', label: 'edit its type…', icon: createElement(TypeIcon, { name: typeDef(card.type).icon }), tone: typeDef(card.type).tone, onSelect: () => useCanvasView.setState({ typesOpen: card.type }) },
+              ]),
           ...(elsewhere(card, c.places, c.plane).length
             ? [
                 { key: 'off', label: 'take off this plane', icon: icon(MinusIcon), onSelect: () => deleteHere(c.wid, c.plane, [card], c) },
@@ -167,7 +172,7 @@ function emptyItems(c: Ctx): PromptEntry[] {
   if (!c.editor) return []
   const [x, y] = c.at
   const others = c.cards
-  const card = async (type: CardType) => {
+  const card = async (type: string) => {
     const id = await addCard(c.wid, c.plane, type, [x + 100, y + 50], others)
     useCanvasView.setState({ cardSelected: id, cardEditing: id, fresh: id, cardMulti: [] })
   }
@@ -190,7 +195,7 @@ function emptyItems(c: Ctx): PromptEntry[] {
       ? [{ key: 'same', label: `the same ${clipboard.cards.length > 1 ? `${clipboard.cards.length} cards` : 'card'} here`, icon: icon(LinkIcon), onSelect: () => pasteSame(c.wid, c.plane, { cards: c.all, places: c.places, edges: c.edges }, [x, y]) }]
       : []),
     // A card of each type, side by side (D-482); the head says it goes where you pressed.
-    ...CARD_TYPES.map((t) => ({ key: t, label: t, quick: true, icon: CARD_GLYPH, letter: typeDef(t).letter, tone: CARD_TONE[t], onSelect: () => void card(t) })),
+    ...addableTypes().map((t) => ({ key: t.id, label: typeWord(t.id), quick: true, icon: createElement(TypeMark, { type: t.id }), letter: t.letter || undefined, tone: t.tone, onSelect: () => void card(t.id) })),
     { key: 'text', heading: 'text' },
     { key: 'heading', label: 'heading', icon: TEXT_GLYPH.heading, letter: 'h', onSelect: () => void text('heading') },
     { key: 'paragraph', label: 'paragraph', icon: TEXT_GLYPH.paragraph, letter: 'a', onSelect: () => void text('paragraph') },
@@ -199,6 +204,8 @@ function emptyItems(c: Ctx): PromptEntry[] {
     // them, where it was.
     { key: 'rule', heading: '' },
     { key: 'existing', label: 'existing card…', icon: icon(LinkIcon), letter: 'e', sub: 'one already on another plane', onSelect: () => useCanvasView.setState({ bringing: { plane: c.plane, at: c.at, screen: c.screen } }) },
+    // The types themselves, as in the `+` (D-499 step 3.1).
+    { key: 'types', label: 'card types…', icon: createElement(TypeIcon, { name: 'star' }), sub: 'make one of your own', onSelect: () => useCanvasView.setState({ typesOpen: firstOwnType() ?? 'customer' }) },
   ]
 }
 

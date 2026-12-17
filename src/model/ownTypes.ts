@@ -15,6 +15,12 @@ export type OwnTone = (typeof OWN_TONES)[number]
 export const OWN_FIELD_KINDS = ['text', 'long', 'number', 'choice'] as const
 export type OwnFieldKind = (typeof OWN_FIELD_KINDS)[number]
 
+// The signs a type takes (D-499: one drawn set, shown only on its small card in the `+` menu); drawn by
+// ui/primitives/TypeIcon.tsx. The Founder pack's six use some of them (people, warn, flag, bulb, box, stack).
+export const TYPE_ICONS = ['star', 'coin', 'scale', 'flag', 'warn', 'box', 'truck', 'people', 'building', 'chart', 'target', 'beaker', 'calendar', 'bolt', 'leaf', 'key', 'shield', 'pin', 'chat', 'puzzle', 'bulb', 'stack'] as const
+export type TypeIconName = (typeof TYPE_ICONS)[number]
+export const isTypeIcon = (v: unknown): v is TypeIconName => (TYPE_ICONS as readonly unknown[]).includes(v)
+
 // Where a field shows (§4.2): as a row on the card's face, or only in its panel.
 export const FIELD_PLACES = ['face', 'panel'] as const
 export type FieldPlace = (typeof FIELD_PLACES)[number]
@@ -32,6 +38,7 @@ export type CardTypeDoc = {
   name: string
   plural?: string
   tone: string
+  icon?: string
   meaning?: string
   fields?: StoredField[]
   createdAt?: number
@@ -104,7 +111,7 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     name: name.toLowerCase(),
     plural: (kept(d.plural, OWN_TYPE_NAME_MAX) || `${name}s`).toLowerCase(),
     tone: `var(--type-${toneOf(d.tone)})`,
-    icon: 'star',
+    icon: isTypeIcon(d.icon) ? d.icon : 'star',
     letter: '',
     // A canvas's picture draws it as a card with no letter of its own (summary.ts reads an unknown letter as an idea's).
     code: 'i',

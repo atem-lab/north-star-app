@@ -23,7 +23,7 @@ import { createCard, createPackage, duplicate, updateCard } from './cards'
 import { createCardType, deleteCardType, updateCardType } from './cardTypes'
 import { changeCardType } from './retype'
 import { createBlockCanvas } from './blockCanvas'
-import { FIELD_PLACES, OWN_FIELD_KINDS, OWN_TONES } from '../model/ownTypes'
+import { FIELD_PLACES, OWN_FIELD_KINDS, OWN_TONES, TYPE_ICONS } from '../model/ownTypes'
 import { EDGE_KINDS, link, unlink, updateLink } from './edges'
 import { createEvidence, updateEvidence } from './evidence'
 import { createCompetitorFeature, updateCompetitorFeature } from './features'
@@ -263,6 +263,7 @@ export const OPS: OpDef[] = [
         plural: s('left out: the name + s'),
         meaning: s('one or two sentences: what one is and when to make one'),
         tone: { type: 'string', enum: [...OWN_TONES], description: 'its colour; types that belong together may share one' },
+        icon: { type: 'string', enum: [...TYPE_ICONS], description: 'its sign on its small card in the + menu; left out: a star' },
         fields: { type: 'array', description: 'a few fields at most, each with a label and kind', items: obj({ label: s(), kind: { type: 'string', enum: [...OWN_FIELD_KINDS] }, options: { type: 'array', items: s(), description: 'choice only' }, show: { type: 'string', enum: [...FIELD_PLACES], description: 'face: a row on the card (at most 2); panel: only in its panel; left out: the first two on the face' } }, ['label']) },
         handle,
       },
@@ -281,6 +282,7 @@ export const OPS: OpDef[] = [
         plural: s(),
         meaning: s(),
         tone: { type: 'string', enum: [...OWN_TONES] },
+        icon: { type: 'string', enum: [...TYPE_ICONS] },
         fields: {
           type: 'array',
           description: "every field, in order: one there by its key (its label may change), a new one without a key; one left out is deleted with its values on every card, as is a choice's value left out; a kind turns only text ↔ long, number or choice → text or long",

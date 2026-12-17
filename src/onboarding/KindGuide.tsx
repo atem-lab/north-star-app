@@ -17,9 +17,11 @@ import { Demo } from './Demo'
 import { lessonById, type GuideLesson, type GuideRow } from './lessons'
 import { useProgress } from './progress'
 import styles from './KindGuide.module.css'
-import { typeMap } from '../model/cardTypes'
+import { findType, typeMap } from '../model/cardTypes'
 import { Button } from '../ui/primitives/Button'
 import { CARD_GLYPH, PACKAGE_GLYPH, PIECE_GLYPH, TEXT_GLYPH } from '../views/workspace/canvas/glyphs'
+import { TypeMark } from '../views/workspace/cards/TypeMark'
+import { isOwnTypeId } from '../model/ownTypes'
 import { LinkIcon } from '../ui/primitives/hudIcons'
 
 type Props = { menu: DOMRect; row: string | null; where: 'canvas' | 'plane'; onHide: () => void }
@@ -51,6 +53,14 @@ const LOOK: Record<string, { glyph: ReactNode; tone?: string }> = {
 
 const seenId = (key: string) => `kind-guide:${key}`
 
+// A row for a workspace's own card type: its meaning (said when it was made), how it was made, no demo.
+function madeRow(key: string | null): GuideRow | null {
+  if (!isOwnTypeId(key)) return null
+  const t = findType(key)
+  if (!t) return null
+  return { key: t.id, label: t.name, v: 1, lines: [t.meaning || `A card type made in this workspace.`, 'Made here: `card types…` at the foot of this menu changes it.'], scene: '', where: 'plane' }
+}
+
 // The menu's panel: the outermost element round its list whose box is `menu`.
 function panelOf(menu: DOMRect): HTMLElement | null {
   const near = (a: number, b: number) => Math.abs(a - b) <= 3
@@ -74,7 +84,8 @@ export function KindGuide({ menu, row, where, onHide }: Props) {
   const rows = useMemo(() => (lesson?.rows ?? []).filter((r) => r.where === where || r.where === 'both'), [lesson, where])
   const seen = useProgress((s) => s.seen)
   const markSeen = useProgress((s) => s.markSeen)
-  const cur = rows.find((r) => r.key === row) ?? null
+  // A workspace's own type (D-499 step 3.1) has no row of the lesson's: its own meaning, and no demo.
+  const cur = rows.find((r) => r.key === row) ?? (where === 'plane' ? madeRow(row) : null)
   const seenN = rows.filter((r) => (seen[seenId(r.key)] ?? 0) >= r.v).length
   const [hidden, setHidden] = useState(false)
 
@@ -169,6 +180,16 @@ function DemoSlot({ row, width }: { row: GuideRow | null; width: number }) {
     return (
       <div className={styles.noDemo} style={{ width, height: Math.round((width * 10) / 16) }}>
         <span>▸ a demo for each row</span>
+      </div>
+    )
+  }
+  // A workspace's own type: its small card, big, where a demo would play.
+  if (!row.scene) {
+    return (
+      <div className={styles.noDemo} style={{ width, height: Math.round((width * 10) / 16) }}>
+        <span className={styles.made}>
+          <TypeMark type={row.key} />
+        </span>
       </div>
     )
   }

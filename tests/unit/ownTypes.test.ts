@@ -6,7 +6,7 @@ import { validate } from '../../src/ops/validate'
 import { project } from '../../src/ops/project'
 import { buildBatch } from '../../src/ops/registry'
 import { OpsRefused, type OpCtx } from '../../src/ops/types'
-import { findType } from '../../src/model/cardTypes'
+import { addableTypes, findType, setStoredTypes } from '../../src/model/cardTypes'
 import { cleanCardType, cleanOwnCard } from '../../src/model/clean'
 import { typeIdFor, ownTypeDef } from '../../src/model/ownTypes'
 import { CARD } from '../../src/model/cards'
@@ -131,6 +131,27 @@ describe('own card types', () => {
     expect(t.face.rows).toEqual(['kind', 'year'])
     // Nothing changed: nothing written.
     expect(buildBatch(at(ws), [{ op: 'update_card_type', args: { type: 'ct-revenue', name: 'Income' } }])[0].writes).toEqual([])
+  })
+
+  it('a sign (step 3.1): from the set, a star when none; changed by update_card_type, refused outside the set', () => {
+    const ctx = ctxOf()
+    const made = buildBatch(ctx, [{ op: 'create_card_type', args: { ...REVENUE.args, icon: 'coin' } }])
+    expect(made[0].writes[0].set).toMatchObject({ icon: 'coin' })
+    expect(buildBatch(ctxOf(), [PARTNER])[0].writes[0].set).not.toHaveProperty('icon')
+    const ws = project(ctx.ws, made)
+    expect(findType('ct-revenue')!.icon).toBe('coin')
+    const at = { ...ctx, ws }
+    expect(buildBatch(at, [{ op: 'update_card_type', args: { type: 'ct-revenue', icon: 'chart' } }])[0].writes[0].patch).toMatchObject({ icon: 'chart' })
+    expect(() => buildBatch(at, [{ op: 'update_card_type', args: { type: 'ct-revenue', icon: 'rocket' } }])).toThrow(/isn't one of the signs/)
+    expect(ownTypeDef({ id: 'ct-x', name: 'X', tone: 'gold' }).icon).toBe('star')
+  })
+
+  it("the `+`'s types (step 3.1): the pack's five, then the workspace's own as stored, never one only previewed", () => {
+    buildBatch(ctxOf(), [PARTNER, REVENUE])
+    setStoredTypes(['ct-revenue'])
+    expect(addableTypes().map((t) => t.id)).toEqual(['customer', 'problem', 'competitor', 'idea', 'feature', 'ct-revenue'])
+    setStoredTypes([])
+    expect(addableTypes().map((t) => t.id)).toEqual(['customer', 'problem', 'competitor', 'idea', 'feature'])
   })
 
   it("update_card_type refuses a kind's unsafe turn, a third on the face, the pack's six, a taken name", () => {

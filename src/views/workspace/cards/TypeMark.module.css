@@ -1,0 +1,17 @@
+/* A type's small card: a plane card's face in miniature (its tint over the raised ground, its round corner, its colour
+   as a line), the sign on it in the type's colour. Sized by the text it sits in. */
+.mark {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25em;
+  height: 1.6em;
+  border: var(--line-w) solid color-mix(in srgb, var(--tone) var(--mix-soft), transparent);
+  border-radius: var(--space-1);
+  background: color-mix(in srgb, var(--tone) var(--card-tint), var(--bg-raised));
+  color: var(--tone);
+}
+
+.mark > svg {
+  width: 1.15em;
+  height: 1.15em;
+}

@@ -41,11 +41,12 @@ const one = (type: AnyType) => a(typeWord(type).toLowerCase())
 // signatures, labels, undo keys and promises (resolved once the server has the write).
 
 // A new card centred on `at` (plane px), on the grid, moved right past any card it would cover: one undo step.
-export function addCard(wid: string, pieceId: string, type: CardType, at: [number, number], others: Card[]) {
+// `type`: one of the six's or a workspace's own (`ct-…`, D-499 step 3.1).
+export function addCard(wid: string, pieceId: string, type: string, at: [number, number], others: Card[]) {
   // No card made (no workspace shown, or refused): '' (callers select it, which selects nothing). Keyed as its title
   // is, so the title typed next (`fresh`) joins this step.
-  return runUiWith(wid, `add ${one(type)}`, (ctx) => {
-    const plan = createCard(ctx, { type, plane: pieceId, where: { at, avoid: others } })
+  return runUiWith(wid, `add ${one(type as AnyType)}`, (ctx) => {
+    const plan = createCard(ctx, { type: type as CardType, plane: pieceId, where: { at, avoid: others } })
     return { plans: [plan], value: plan.ids.$new }
   }, '', (id) => ({ key: `card-title:${id}` }))
 }

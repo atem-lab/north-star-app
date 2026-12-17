@@ -7,6 +7,7 @@ import { ALL_TYPES, FEATURE_EFFORTS, FEATURE_IMPACTS, FEATURE_STATUSES, PRIORITI
 import { AVAILABILITIES, CELL_KINDS, CONFIDENCES, DOC_COLS, DOC_KINDS, EVIDENCE_KINDS, TOTALS_AS, TOTALS_AT } from '../../src/model/shapes'
 import { TYPE_OF_COLLECTION, WS_COLLECTIONS } from '../../src/model/fromDocs'
 import { typeDef } from '../../src/model/cardTypes'
+import { OWN_TONES, TYPE_ICONS } from '../../src/model/ownTypes'
 import { cleanCanvas, cleanCard, cleanCell, cleanComparison, cleanCompetitorFeature, cleanEdge, cleanEvidence, cleanLabel, cleanPiece, cleanPlace, cleanSpot, cleanTask, type Ids, type Raw } from '../../src/model/clean'
 import { KEPT } from '../../src/ops/validate'
 import { BUNDLE_COLLECTIONS } from '../../src/io/bundle'
@@ -41,6 +42,8 @@ const VALUES: [string, readonly string[], string[][]][] = [
   ['DOC_KINDS', DOC_KINDS, [words(rules.match(/d\.kind in \[([^\]]*)\]\s*&& isText\(d\.title/)?.[1] ?? ''), words(rules.match(/t\.kinds\.toSet\(\)\.hasOnly\(\[([^\]]*)\]/)?.[1] ?? '')]],
   ['DOC_COLS', DOC_COLS, isIn('t.sort.col')],
   ['ALL_TYPES', ALL_TYPES, isIn('d.type')],
+  ['OWN_TONES', OWN_TONES, isIn('d.tone')],
+  ['TYPE_ICONS', TYPE_ICONS, isIn('d.icon')],
 ]
 
 describe('value lists match firestore.rules', () => {

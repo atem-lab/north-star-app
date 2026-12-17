@@ -140,6 +140,17 @@ export function setOwnTypes(defs: readonly CardTypeDef[]) {
   for (const d of defs) if (!BY_ID.has(d.id)) OWN.set(d.id, d)
 }
 export const ownTypes = (): CardTypeDef[] => [...OWN.values()]
+// Which of them the workspace holds now (fromDocs.ts, on every load): the registry keeps a type only previewed, or one
+// deleted, so a card drawn from it still reads; what may be made (the `+`) is only what is stored.
+const STORED: string[] = []
+export function setStoredTypes(ids: readonly string[]) {
+  STORED.splice(0, STORED.length, ...ids)
+}
+// The types a card can be made of, in the `+` menu's order (D-499 step 3.1): the pack's (never a package, made from a
+// selection), then the workspace's own in the order made.
+// Where the card types window opens from the `+`: the workspace's first own type, else none (the caller's customer).
+export const firstOwnType = (): string | undefined => STORED.find((id) => OWN.has(id))
+export const addableTypes = (): CardTypeDef[] => [...FOUNDER_PACK.filter((t) => !t.abilities.holds), ...STORED.flatMap((id) => OWN.get(id) ?? [])]
 // The word a type is said by on the screen: a workspace's own type its name (`Revenue`), never its id; the six their id
 // (`customer`), as ever (D-502).
 export const typeWord = (id: string): string => OWN.get(id)?.name ?? id

@@ -14,7 +14,9 @@ import { typeWord, type CardTypeDef, type TypeField } from '../../../model/cardT
 import type { Card } from '../../../model/cards'
 import { PlaneCard } from '../cards/PlaneCard'
 import { CARD } from '../../../model/cards'
-import { faceRows, FIELD_PLACES, OWN_FIELD_KINDS, OWN_TONES, SAFE_TURNS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
+import { faceRows, FIELD_PLACES, OWN_FIELD_KINDS, OWN_TONES, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
+import { TypeIcon } from '../../../ui/primitives/TypeIcon'
+import { TypeMark } from '../cards/TypeMark'
 import { OWN_FACE_ROWS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX } from '../../../model/limits'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import { Choice } from '../../../ui/primitives/Choice'
@@ -69,7 +71,7 @@ function sample(t: CardTypeDef): Card {
 
 // A field as the window changes it: one there by its key, a new one without (the op's `fields`, ops/cardTypes.ts).
 export type FieldChange = { key?: string; label: string; kind?: OwnFieldKind; options?: string[]; show?: FieldPlace }
-export type TypeChange = { name?: string; plural?: string; tone?: string; meaning?: string; fields?: FieldChange[] }
+export type TypeChange = { name?: string; plural?: string; tone?: string; icon?: string; meaning?: string; fields?: FieldChange[] }
 
 // Writing a workspace's own type (step 3.3): the caller's (the app's ops, the gallery's made-up store). `create` gives
 // the new type's id, or null when it was refused (said by the caller).
@@ -156,6 +158,9 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], current, o
             </Row>
             <Row label="colour">
               <span className={styles.swatch} style={{ background: t.tone }} aria-hidden />
+            </Row>
+            <Row label="sign" hint="On its small card in the + menu.">
+              <TypeMark type={t.id} />
             </Row>
           </Section>
           <Section label="fields" count={t.fields.length}>
@@ -259,6 +264,15 @@ function OwnTypeForm({ doc, cards, change, remove }: { doc: CardTypeDoc; cards: 
         </Row>
         <Row label="colour">
           <Choice label="Its colour" bare boxed options={OWN_TONES} tones={TONE_OF} value={doc.tone as (typeof OWN_TONES)[number]} onChange={(tone) => change({ tone })} />
+        </Row>
+        <Row wide label="sign" hint="On its small card in the + menu, nowhere else.">
+          <span className={styles.icons} role="group" aria-label="Its sign">
+            {TYPE_ICONS.map((k) => (
+              <Button key={k} icon size="sm" label={k} pressed={(doc.icon ?? 'star') === k} onClick={() => change({ icon: k })}>
+                <TypeIcon name={k} />
+              </Button>
+            ))}
+          </span>
         </Row>
       </Section>
       <Section label="fields" count={fields.length} note={`At most ${OWN_FACE_ROWS_MAX} show on the card's face; every one shows in its panel.`}>

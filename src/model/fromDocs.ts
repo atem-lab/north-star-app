@@ -5,7 +5,7 @@
 // Every doc here is `{ ...data, id }`, as hooks.ts' useQuery gives it. What a step leaves out is not the app's (a card,
 // label or thread without its space, a canvas without a name, a place or spot whose two ends aren't both there).
 import { ALL_TYPES, CARD_COLLECTION, toCards, type AnyType, type Card, type CardDoc } from './cards'
-import { findType, setOwnTypes } from './cardTypes'
+import { findType, setOwnTypes, setStoredTypes } from './cardTypes'
 import { FEATURE_LIST, fromCardsDoc, fromItemDoc } from './cardMove'
 import { isOwnTypeId, ownTypeDef, type CardTypeDoc } from './ownTypes'
 import { canvasList, canvasOf, type Canvas, type Spot } from './canvases'
@@ -111,6 +111,7 @@ export function ownTypesFrom(docs: RawDoc[]) {
     .sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0))
     .map(ownTypeDef)
   setOwnTypes(defs)
+  setStoredTypes(defs.map((d) => d.id))
   return defs
 }
 
