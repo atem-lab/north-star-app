@@ -66,14 +66,23 @@
   width: 100%;
 }
 
-/* Pointed at, a tool turns into a block of the spine's ink with its glyph in the spine's colour (D-503); the one that
-   ends edit is that block already. */
-.tools :is(button, a):not([data-tone='danger'], :disabled):is(:hover, :focus-visible) {
+/* A tool that opens a menu (`⋯`, a lens's link) is the kit's Menu: its trigger as wide and tall as every tool's cell,
+   its glyph the same size, in the spine's ink. */
+.tools > * > button[aria-haspopup] {
+  --_icon: var(--tool-icon);
+  width: 100%;
+  height: var(--spine-cell);
+  color: inherit;
+}
+
+/* Pointed at (or its menu open), a tool turns into a block of the spine's ink with its glyph in the spine's colour
+   (D-503); the one that ends edit is that block already. */
+.tools :is(button, a):not([data-tone='danger'], :disabled):is(:hover, :focus-visible, [aria-expanded='true']) {
   background: var(--fg);
   color: var(--kind);
 }
 
-.spine[data-editing] .tools :is(button, a):not([data-tone='danger'], :disabled):is(:hover, :focus-visible) {
+.spine[data-editing] .tools :is(button, a):not([data-tone='danger'], :disabled):is(:hover, :focus-visible, [aria-expanded='true']) {
   background: var(--kind);
   color: var(--on-accent);
 }

@@ -13,6 +13,8 @@ import { Button } from '../../../ui/primitives/Button'
 import { Field } from '../../../ui/primitives/Field'
 import { Label } from '../../../ui/primitives/Label'
 import { Menu } from '../../../ui/patterns/Menu'
+import { MenuHead } from '../../../ui/patterns/MenuHead'
+import { TypeBadge } from '../cards/TypeBadge'
 import { Popover } from '../../../ui/patterns/Popover'
 import { PieceMoreIcon } from '../../../ui/primitives/hudIcons'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
@@ -21,6 +23,7 @@ import { PIECE_FLAG } from '../../../ui/foundation/feel'
 import { tokenPx } from '../../../styles/cssToken'
 import { leadingNumber } from '../../../model/words'
 import type { PieceKind } from '../../../data/model'
+import { KIND_NAME } from '../../../model/pieces'
 import { PIECE_GLYPH } from './glyphs'
 import styles from './PieceSpine.module.css'
 
@@ -74,6 +77,24 @@ type Props = {
   onKeys?: (on: boolean) => void
   'data-learn'?: string
 }
+
+// A piece's tools as a menu's entries (D-503): its `⋯` and its right-click list them alike, with the right-click's look
+// (D-482): what you do most (focus, edit, done) as squares, the rest as rows with their icons, deleting last; a pick
+// (a lens's plane) its rows under its word. A tool with a panel of its own stays on the spine. `at`: where a prompt it
+// opens hangs.
+const QUICK = new Set(['focus', 'edit', 'done'])
+export function spineEntries(tools: SpineTool[], at: () => SpineAt, openPanel?: (t: SpineTool) => void): PromptEntry[] {
+  return tools.flatMap((t): PromptEntry[] =>
+    t.items
+      ? [{ heading: t.label, key: `${t.key}-head` }, ...t.items]
+      : t.panel && !openPanel
+        ? []
+        : [{ key: t.key, label: t.label, icon: t.icon, quick: QUICK.has(t.key) || undefined, danger: t.tone === 'danger', hint: t.badge || undefined, onSelect: () => (t.panel ? openPanel?.(t) : t.onPress?.(at())) }],
+  )
+}
+
+// What a piece's menu is about, on its paper head: its kind as a badge in its colour, its name.
+const spineHead = (kind: PieceKind, name: string) => <MenuHead mark={<TypeBadge kind={KIND_NAME[kind]} tone={PIECE_TONE[kind]} />} name={name || `untitled ${KIND_NAME[kind]}`} />
 
 // The room kept under the name, in screen px. The glyph's cell on top and each tool's are `cell()` (the CSS's
 // `--spine-cell`).
@@ -202,11 +223,8 @@ export function PieceSpine({ kind, name, width, height, flag: flies = true, open
               right
               label={<PieceMoreIcon />}
               ariaLabel="more"
-              items={rest.flatMap((t): PromptEntry[] =>
-                t.items
-                  ? [{ heading: t.label, key: `${t.key}-head` }, ...t.items]
-                  : [{ key: t.key, label: t.label, glyph: t.icon, danger: t.tone === 'danger', onSelect: () => (t.panel ? openPanel(t, null) : t.onPress?.(beside(null))) }],
-              )}
+              head={spineHead(kind, name)}
+              items={spineEntries(rest, () => beside(null), (t) => openPanel(t, null))}
             />
           )}
         </div>

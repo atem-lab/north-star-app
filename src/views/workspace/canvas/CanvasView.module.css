@@ -171,7 +171,8 @@
   --t: calc(1.5 * var(--space-1) * var(--zs, 1));
 }
 
-/* Its `unlink`, in its middle at screen size: a block in the plane's colour, black under the pointer. */
+/* Its `unlink`, in its middle at screen size: a block in the plane's colour, black under the pointer. Down a side seam
+   it hangs left of it, so it never covers a spine (the lens's when it's on the right, the plane's when on the left). */
 .unlinkAt {
   position: absolute;
   z-index: var(--z-3);
@@ -183,6 +184,11 @@
   position: absolute;
   translate: -50% -50%;
   scale: var(--zs, 1);
+}
+
+.unlinkAt[data-across] > * {
+  translate: -100% -50%;
+  transform-origin: 100% 50%;
 }
 
 .unlink {

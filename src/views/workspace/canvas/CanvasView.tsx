@@ -45,10 +45,10 @@ import { cardsByPlane, elsewhere } from '../../../data/places'
 import { runCells } from '../../../ui/primitives/Appear'
 import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { TypeBadge } from '../cards/TypeBadge'
-import { BinIcon, DownloadIcon, EditIcon, LinkIcon, MinusIcon, MoveIcon, NewTabIcon, OpenIcon, PlaceIcon, ShareIcon, SpeechIcon, WriteIcon, PieceAlsoIcon, PieceCommentIcon, PieceDeleteIcon, PieceDoneIcon, PieceEditIcon, PieceFocusIcon, PieceFrameIcon, PieceLinkIcon, PieceMoveIcon, PieceSetupIcon, PieceToolsIcon, PieceUnframeIcon, PieceUnlinkIcon, PieceWhereIcon } from '../../../ui/primitives/hudIcons'
+import { BinIcon, DownloadIcon, EditIcon, MinusIcon, NewTabIcon, OpenIcon, PlaceIcon, ShareIcon, SpeechIcon, WriteIcon, PieceAlsoIcon, PieceCommentIcon, PieceDeleteIcon, PieceDoneIcon, PieceEditIcon, PieceFocusIcon, PieceFrameIcon, PieceLinkIcon, PieceMoveIcon, PieceSetupIcon, PieceToolsIcon, PieceUnframeIcon, PieceUnlinkIcon, PieceWhereIcon } from '../../../ui/primitives/hudIcons'
 import { Button } from '../../../ui/primitives/Button'
 import { CARRIED, carriedStyle, Landing, Marks, ZOOM_SETTLE_MS, type Handle as MarkHandle } from '../../../ui/primitives/Marks'
-import { PieceSpine, spineInset, type SpineAt, type SpineTool } from './PieceSpine'
+import { PieceSpine, spineEntries, spineInset, type SpineAt, type SpineTool } from './PieceSpine'
 import { DrawSection } from './DrawSection'
 import { labelBox, TextItems } from '../text/TextItems'
 import { spaceBounds } from './spaceBounds'
@@ -512,6 +512,9 @@ export function CanvasView() {
       head: menuHead(on, targetId),
       items: [
         ...own.slice(0, 1),
+        // A piece's own tools, as its spine has them now (D-503): the same entries its `⋯` lists; comment and the
+        // canvases' moves are this menu's own, below.
+        ...(piece ? spineEntries((toolsOfPiece.get(piece.id)?.() ?? []).filter((t) => !RIGHT_CLICK_OWN.has(t.key)), () => [e.clientX, e.clientY]) : []),
         {
           key: 'comment',
           label: 'comment',
@@ -535,7 +538,7 @@ export function CanvasView() {
               {
                 key: 'move',
                 label: 'move to canvas…',
-                icon: <MoveIcon />,
+                icon: <PieceMoveIcon />,
                 letter: 'm',
                 onSelect: () =>
                   useCanvasView.setState({ toCanvas: { pieces: piece ? movingWith(piece.id) : [], labels: label ? [label.id] : [], screen: [e.clientX, e.clientY] } }),
@@ -545,7 +548,7 @@ export function CanvasView() {
         // The same piece on another canvas as well (D-302's session 3); shared, off this one or everywhere.
         ...(editor && !focused && piece
           ? [
-              { key: 'also', label: 'also on canvas…', icon: <LinkIcon />, letter: 'a', onSelect: () => useCanvasView.setState({ toCanvas: { pieces: movingWith(piece.id), labels: [], screen: [e.clientX, e.clientY], share: true } }) },
+              { key: 'also', label: 'also on canvas…', icon: <PieceAlsoIcon />, letter: 'a', onSelect: () => useCanvasView.setState({ toCanvas: { pieces: movingWith(piece.id), labels: [], screen: [e.clientX, e.clientY], share: true } }) },
               ...(piece.canvases
                 ? [
                     { key: 'off', label: 'take it off this canvas', icon: <MinusIcon />, letter: 't', hint: `on ${piece.canvases.length}`, onSelect: () => takeOffHere(wsNow(), piece) },
@@ -1348,6 +1351,7 @@ function Bond({ wid, piece, plane: at, zoom, layer, editor }: { wid: string; pie
         {lit && editor && (
           <span
             className={styles.unlinkAt}
+            data-across={across || undefined}
             data-screen-sized
             style={{ ...style, ...mid }}
             onPointerEnter={() => useCanvasView.setState({ bondHover: piece.id })}
@@ -1702,11 +1706,11 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
     editor &&
       sticks(piece) && {
         key: 'link',
-        label: host ? 'linked: change or unlink' : 'link to a plane',
+        label: host ? `linked to ${host.name || 'a plane'}` : 'link to a plane',
         icon: host ? <PieceUnlinkIcon /> : <PieceLinkIcon />,
         items: [
-          ...(host ? [{ key: 'unlink', label: 'unlink', onSelect: () => void linkLens(wid, piece, null) }] : []),
-          ...planes.map((p) => ({ key: p.id, label: p.name || 'unnamed plane', current: p.id === host?.id, onSelect: () => void linkLens(wid, piece, p.id) })),
+          ...(host ? [{ key: 'unlink', label: 'unlink', icon: <PieceUnlinkIcon />, onSelect: () => void linkLens(wid, piece, null) }] : []),
+          ...planes.map((p) => ({ key: p.id, label: p.name || 'unnamed plane', icon: PIECE_GLYPH.plane, tone: PIECE_TONE.plane, current: p.id === host?.id, onSelect: () => void linkLens(wid, piece, p.id) })),
         ],
       },
     unframe,
@@ -1729,6 +1733,12 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
     editor && { key: 'also', label: 'also on…', icon: <PieceAlsoIcon />, onPress: (at: SpineAt) => toCanvas(at, { share: true }) },
     { key: 'delete', label: 'delete', icon: <PieceDeleteIcon />, tone: 'danger' as const, onPress: () => askDeleteHere(piece.id) },
   ].filter((t): t is SpineTool => !!t)
+  const toolsNow = useRef<SpineTool[]>([])
+  toolsNow.current = editing ? editTools : restTools
+  useLayoutEffect(() => {
+    toolsOfPiece.set(piece.id, () => toolsNow.current)
+    return () => void toolsOfPiece.delete(piece.id)
+  }, [piece.id])
   return (
     <>
     <div
@@ -1840,6 +1850,11 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
     </>
   )
 }
+
+// Each piece's spine tools as it shows them now (rest or edit), for its right-click (D-503): set while it's drawn.
+const toolsOfPiece = new Map<string, () => SpineTool[]>()
+// What the right-click has of its own for a piece, so its spine's are left out there.
+const RIGHT_CLICK_OWN = new Set(['comment', 'move', 'also'])
 
 // The handles of a framed piece in edit (D-500): none on its spine's side.
 const SPINE_HANDLES: MarkHandle[] = ['n', 'ne', 'e', 'se', 's']
