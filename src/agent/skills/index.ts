@@ -34,6 +34,8 @@ export type Skill = {
   tools?: string[]
   // A big job: plan first, change nothing until the person says go.
   plan?: boolean
+  // Its guide holds on the person's next message too ("try again", "focus on money"), as a plan skill's does, with no plan.
+  follows?: boolean
 }
 
 const CITE = 'Every claim about the workspace names its card: short id and title, as c12 "Title". A claim the workspace doesn\'t back says "unknown" instead. When the person asks about one plane ("for Pricing", "on Roadmap"): that plane\'s cards first; a card from another plane only as context, marked with its plane, as c47 "Localmate" (on Rivals). A document about the whole workspace needs no such mark.'
@@ -318,6 +320,7 @@ export const SKILLS: Skill[] = [
       'Answer in four lines at most: the company, the types made and why (one line), the parts left empty, that it waits in the preview.',
     ],
     tools: ['read_site', 'change'],
+    follows: true,
   },
   // Catalyst's ideate-use-case (D-502): ideas each grown from one exact part of the business model, with why.
   {

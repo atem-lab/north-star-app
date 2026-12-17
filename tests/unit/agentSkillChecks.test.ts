@@ -52,6 +52,17 @@ describe('a skill\'s checks (agent-bugs 21)', () => {
     expect(m2.seen[0].messages.some((x) => x.content.startsWith('## Skill:'))).toBe(false)
   })
 
+  it('/business-model (D-502): a follow-up ("try again") keeps the skill, so read_site still runs; the next one not', async () => {
+    const { e, history } = await play('skill-business-model-01', [{ answer: 'The site could not be read.' }])
+    const m2 = stubModel([{ calls: [{ name: 'read_site', args: { url: 'acme.example' } }] }, { answer: 'ok' }])
+    const t = await runTurn(m2, e, AGENT_TOOLS, history, 'try again')
+    expect(m2.seen[0].messages.some((x) => x.content.startsWith('## Skill: /business-model'))).toBe(true)
+    expect(m2.seen[1].messages.at(-1)?.content).not.toMatch(/runs only in \/business-model/)
+    const m3 = stubModel([{ answer: 'ok' }])
+    await runTurn(m3, e, AGENT_TOOLS, t.history, 'thanks')
+    expect(m3.seen[0].messages.some((x) => x.content.startsWith('## Skill:'))).toBe(false)
+  })
+
   it('the reference scripts set off no check (test, import, compare)', async () => {
     for (const id of ['skill-test-01', 'skill-import-01', 'skill-compare-02']) expect((await play(id, refOf(id))).checks).toEqual([])
   })

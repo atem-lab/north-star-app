@@ -721,14 +721,14 @@ export const SHORTER_NOTE = (n: number) =>
 const CHECKS_NOTE = (name: string, found: Warning[]) =>
   `Before the person sees the preview, the /${name} guide's checks found:\n${found.map((f) => `- ${f.model}`).join('\n')}\nFix them with change now, or, if one is right as it is, say why in your answer. Then answer again.`
 
-// The plan skill the person's last message started, when this message isn't a skill of its own: its `go` (or a note
+// The plan skill (or one that `follows`) the person's last message started, when this message isn't a skill of its own: its `go` (or a note
 // on its plan) is the turn its "on go" steps are for.
 function planSkillBefore(past: ModelMessage[]): { skill: Skill; rest: string } | null {
   for (let i = past.length - 1; i >= 0; i--) {
     const m = past[i]
     if (m.role !== 'user' || m.content.startsWith(STEER_HEAD)) continue
     const s = parseSkill(m.content)
-    return s && 'skill' in s && s.skill.plan ? s : null
+    return s && 'skill' in s && (s.skill.plan || s.skill.follows) ? s : null
   }
   return null
 }
