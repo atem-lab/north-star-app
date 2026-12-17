@@ -12,7 +12,10 @@
 // passes it), so nothing waits for the workspace store. The agent's steps (`actor: 'agent'`) never teach. Undo from the
 // history store (its last step moving to `future`).
 import { canvasOf } from '../model/canvases'
-import { typeCan } from '../model/cardTypes'
+import { fromCardsDoc } from '../model/cardMove'
+import { TYPE_OF_COLLECTION } from '../model/fromDocs'
+import { OWN_CARDS } from '../model/ownTypes'
+import { findType, typeCan } from '../model/cardTypes'
 import type { LessonEvent } from './lessons'
 import type { LearnEvent, Payload } from './queue'
 import { DEDUPE_MS, learn, setLearnClock } from './learn'
@@ -127,8 +130,15 @@ export type Sources = {
 
 // ── Helpers ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-const CARD_COLLECTIONS: Record<string, string> = {
-  customers: 'customer', problems: 'problem', competitors: 'competitor', ideas: 'idea', features: 'feature', packages: 'package',
+const CARD_COLLECTIONS: Record<string, string> = TYPE_OF_COLLECTION
+
+// A `cards` doc of one of the six, as its own collection held it (cardMove.ts); anything else as it is.
+function asOwnCollection(col: string, data: Doc | null, before: Doc | null): { col: string; data: Doc | null; before: Doc | null } {
+  const doc = data ?? before
+  const type = col === OWN_CARDS && doc ? findType(doc.type as string) : undefined
+  if (!type?.fixed) return { col, data, before }
+  const back = (d: Doc | null) => (d ? fromCardsDoc(d).doc : null)
+  return { col: type.collection, data: back(data), before: back(before) }
 }
 // The filters' fields as the dock names them (SHOW FOR TAG REGION LINKS).
 const FILTER_KINDS: Record<string, string> = { hide: 'show', for: 'for', tags: 'tag', regions: 'region', links: 'links' }
@@ -186,11 +196,12 @@ export function stepEvents(base: SnapLike, after: SnapLike, ctx: StepCtx): Learn
   const made = new Set(ctx.created ?? [])
   let deletedAny = false
   let confirmed = false
-  for (const { ref, data } of after) {
+  for (const snap of after) {
+    const { ref } = snap
     const parts = ref.path.split('/')
-    const col = parts[parts.length - 2]
     const id = parts[parts.length - 1]
-    const before = was.get(ref.path) ?? null
+    // One of the six kept in `cards` (D-499 phase 2) is read as in its own collection, so its lessons come the same.
+    const { col, data, before } = asOwnCollection(parts[parts.length - 2], snap.data, was.get(ref.path) ?? null)
     const created = !!data && (!before || made.has(id))
     if (!data) {
       if (before) {

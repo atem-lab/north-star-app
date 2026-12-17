@@ -6,6 +6,8 @@
 // Version 2 (D-246); files from before it (version 1, North Star 1.0) are refused (D-248).
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { str } from '../model/clean'
+import { findType } from '../model/cardTypes'
+import { fromCardsDoc } from '../model/cardMove'
 import type { BundleDocument, Raw } from '../model/clean'
 export type { BundleDocument, Raw } from '../model/clean'
 
@@ -61,7 +63,28 @@ export function makeBundle(workspace: { name: string; description?: string }, da
     documents,
   } as Bundle
   for (const c of BUNDLE_COLLECTIONS) bundle[c] = data[c]
-  return bundle
+  return sixInOwnCollections(bundle)
+}
+
+// The file keeps the six in their own collections, whichever way the workspace keeps them (D-499 phase 2, step 2.4):
+// a `cards` doc of one of the six goes back to its type's collection through the move (cardMove.ts), so a moved
+// workspace exports the same file, and a file holding them in `cards` imports the same. A workspace's own types stay
+// in `cards`.
+export function sixInOwnCollections<B extends Record<BundleCollection, Raw[]>>(bundle: B): B {
+  const own: Raw[] = []
+  const back: Partial<Record<BundleCollection, Raw[]>> = {}
+  for (const d of bundle.cards ?? []) {
+    const t = findType(d.type as string)
+    if (!t?.fixed) own.push(d)
+    else {
+      const coll = t.collection as BundleCollection
+      back[coll] = [...(back[coll] ?? []), { ...fromCardsDoc(d).doc, id: d.id } as Raw]
+    }
+  }
+  if (own.length === (bundle.cards ?? []).length) return bundle
+  const out = { ...bundle, cards: own }
+  for (const [c, list] of Object.entries(back) as [BundleCollection, Raw[]][]) out[c] = [...(bundle[c] ?? []), ...list]
+  return out
 }
 
 export function zipBundle(bundle: Bundle): Blob {
@@ -116,7 +139,7 @@ export async function readBundle(file: File): Promise<Bundle> {
     files,
   } as Bundle
   for (const c of BUNDLE_COLLECTIONS) bundle[c] = docs(b[c])
-  return bundle
+  return sixInOwnCollections(bundle)
 }
 
 // ---- Cleaning (every clean* below) lives in src/model/clean.ts, without Firebase (S3); re-exported here.

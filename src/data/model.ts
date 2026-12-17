@@ -38,6 +38,9 @@ export type Workspace = {
   roles: Record<string, Role>
   inviteCode: string
   createdAt: number
+  // Where the six card types are kept (D-499 phase 2, card-types.md §9): `cards` once the move script has moved them
+  // (step 2.7), else each in its own collection. Only the move writes it.
+  cardsIn?: 'cards'
 }
 
 export type InviteCode = {

@@ -1,11 +1,12 @@
 // Phase 2's move (card-types.md §5.2, step 2.1): every one of the six's cards turned into the `cards` shape and back
 // is the same doc, and the `cards` doc holds only what that shape takes.
 import { describe, expect, it } from 'vitest'
-import { fromCardsDoc, toCardsDoc } from '../../src/model/cardMove'
+import { cardsMoved, fromCardsDoc, toCardsDoc, toCardsFields } from '../../src/model/cardMove'
 import { typeDef, typesInOrder } from '../../src/model/cardTypes'
 import { fixtureDocs, lensDocs } from './fixtures/ws'
 import { cleanCard, cleanOwnCard } from '../../src/model/clean'
 import { fromDocs } from '../../src/model/fromDocs'
+import { BUNDLE_COLLECTIONS, makeBundle, type BundleCollection, type Raw } from '../../src/io/bundle'
 
 // Every fixture card, and a full one of each type made by the cleaner from every field it takes.
 const FULL = { x: 10, y: 20, pieceId: 'p1', title: 'T', name: 'N', body: 'B', notes: 'Nn', tags: ['a'], folded: true, url: 'https://x.io', description: 'D', pricing: '9', audience: 'cooks', regions: ['US', 'Germany'], validation: 'testing', priority: 'P1', status: 'building', impact: 'high', effort: 'S', criteria: [{ id: 'c1', text: 'fast' }], memberIds: ['m'], createdAt: 5, updatedAt: 6 }
@@ -68,5 +69,26 @@ describe('the move to one cards collection', () => {
       }
       expect(fromDocs(moved).cards).toEqual(fromDocs(docs).cards)
     }
+  })
+
+  it("a change's fields renamed for cards (step 2.4)", () => {
+    expect(toCardsFields('competitor', { name: 'Wolt', notes: 'n', regions: ['US'], x: 3, tags: ['a'] })).toEqual({ title: 'Wolt', body: 'n', 'values.regions': ['US'], x: 3, tags: ['a'] })
+    expect(toCardsFields('feature', { priority: 'P1', validation: 'testing', criteria: [] }, true)).toEqual({ values: { priority: 'P1' }, validation: 'testing', criteria: [] })
+    expect(toCardsFields('customer', { title: 't', body: 'b' })).toEqual({ title: 't', body: 'b' })
+    expect(cardsMoved({ cardsIn: 'cards' })).toBe(true)
+    expect(cardsMoved({})).toBe(false)
+  })
+
+  it('a moved workspace exports the same file, the six in their own collections (step 2.4)', () => {
+    const docs = fixtureDocs() as unknown as Record<string, Raw[]>
+    const data = (d: Record<string, Raw[]>) => Object.fromEntries(BUNDLE_COLLECTIONS.map((c) => [c, d[c] ?? []])) as Record<BundleCollection, Raw[]>
+    const moved: Record<string, Raw[]> = { ...docs, cards: [...(docs.cards ?? [])] }
+    for (const t of typesInOrder()) {
+      for (const { id, ...d } of docs[t.collection]) moved.cards.push({ id, ...toCardsDoc(t.id, d) } as Raw)
+      moved[t.collection] = []
+    }
+    const sorted = (b: Record<string, unknown>) => Object.fromEntries(BUNDLE_COLLECTIONS.map((c) => [c, [...(b[c] as Raw[])].sort((x, y) => (x.id < y.id ? -1 : 1))]))
+    const w = { name: 'W' }
+    expect(sorted(makeBundle(w, data(moved), []))).toEqual(sorted(makeBundle(w, data(docs), [])))
   })
 })

@@ -83,7 +83,8 @@ vi.mock('firebase/firestore', () => {
 import { apply } from '../../src/ops/firestore'
 import { onTracked, redo, setReadOnly, undo, useHistory } from '../../src/data/history'
 import { ATOMIC_WRITE_BYTES, ATOMIC_WRITE_MAX } from '../../src/model/limits'
-import { WS_COLLECTIONS } from '../../src/model/fromDocs'
+import { TYPE_OF_COLLECTION, WS_COLLECTIONS } from '../../src/model/fromDocs'
+import { toCardsDoc } from '../../src/model/cardMove'
 import { DELETE } from '../../src/ops/types'
 import { wsFrom } from './fixtures/ws'
 import { OpsRefused, type Plan } from '../../src/ops/types'
@@ -452,5 +453,45 @@ describe('apply', () => {
     await Promise.resolve()
     expect(useHistory.getState().past).toHaveLength(0)
     expect(useHistory.getState().notice?.text).toBe("Couldn't edit a problem: the server refused it")
+  })
+})
+
+// D-499 phase 2, step 2.4: in a workspace that keeps the six in `cards`, the same plans land there, read back the same,
+// and undo and redo follow; nothing is written to the six's own collections.
+describe('apply in a workspace with the six moved into cards', () => {
+  const SIX = ['customers', 'problems', 'competitors', 'ideas', 'features', 'packages']
+  const movedWs = () => ({ ...structuredClone(fake.data.get(`workspaces/${WID}`)!), id: WID }) as RawDoc
+  beforeEach(() => {
+    seed()
+    for (const [p, d] of [...fake.data]) {
+      const [c, id] = p.slice(`workspaces/${WID}/`.length).split('/')
+      const type = TYPE_OF_COLLECTION[c]
+      if (!type || !id) continue
+      fake.data.delete(p)
+      fake.data.set(path('cards', id), toCardsDoc(type, d))
+    }
+    fake.data.set(`workspaces/${WID}`, { ...fake.data.get(`workspaces/${WID}`)!, cardsIn: 'cards' })
+  })
+  const inOwn = () => [...fake.data.keys()].filter((p) => SIX.some((c) => p.startsWith(`workspaces/${WID}/${c}/`)))
+  const more = (): Plan[] => [
+    { op: 'update_card', label: 'a competitor', writes: [{ coll: 'competitors', id: ID.orderly, patch: { name: 'Orderly GmbH', regions: ['Germany'], notes: 'quick', updatedAt: T + 2 } }], ids: {} },
+    { op: 'update_card', label: 'a feature', writes: [{ coll: 'features', id: ID.qr, set: { priority: 'P2', impact: 'low', updatedAt: T + 3 }, merge: true }], ids: {} },
+  ]
+
+  it('writes land in cards and read back as the plans project them', async () => {
+    const ws = listened()
+    expect(ws.cards).toEqual(fixtureWs().cards)
+    const res = await apply(WID, [...plans(), ...more()], { ws: { ...ws, workspace: movedWs() as never }, by: ALICE })
+    await res.written
+    expect(inOwn()).toEqual([])
+    expect(fake.data.get(path('cards', 'idNew000000000000001'))).toMatchObject({ type: 'idea', title: 'Tip jar' })
+    expect(fake.data.get(path('cards', ID.orderly))).toMatchObject({ type: 'competitor', title: 'Orderly GmbH', body: 'quick', values: { regions: ['Germany'] } })
+    expect(fake.data.get(path('cards', ID.qr))).toMatchObject({ type: 'feature', values: { priority: 'P2', impact: 'low' } })
+    expect(listened().cards).toEqual(project(fixtureWs(), [...plans(), ...more()]).cards)
+    await undo()
+    expect(listened().cards).toEqual(fixtureWs().cards)
+    expect(inOwn()).toEqual([])
+    await redo()
+    expect(listened().cards).toEqual(project(fixtureWs(), [...plans(), ...more()]).cards)
   })
 })

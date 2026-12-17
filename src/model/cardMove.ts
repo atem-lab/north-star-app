@@ -48,3 +48,26 @@ export function fromCardsDoc(d: StoredCard): { type: AnyType; doc: StoredCard } 
     },
   }
 }
+
+// A change to one of the six's fields, named as its own collection names them, renamed for its `cards` doc (step 2.4):
+// the title and notes to `title` and `body`, a field of its own to `values.<key>`, the rest as it is. `nested` for a
+// merged set (its own fields in a `values` map, merged into what's there); else dot paths, as an update takes them.
+export function toCardsFields(type: AnyType, fields: StoredCard, nested = false): StoredCard {
+  const t = typeDef(type)
+  const own = new Set(t.fields.filter((f) => f.key !== 'validation').map((f) => f.key))
+  const out: StoredCard = {}
+  const values: StoredCard = {}
+  for (const [k, v] of Object.entries(fields)) {
+    if (k === t.titleKey) out.title = v
+    else if (k === t.notesKey) out.body = v
+    else if (own.has(k)) {
+      if (nested) values[k] = v
+      else out[`values.${k}`] = v
+    } else out[k] = v
+  }
+  if (nested && Object.keys(values).length) out.values = values
+  return out
+}
+
+// Whether a workspace keeps the six in `cards` (its doc's `cardsIn`, set by the move script, step 2.7).
+export const cardsMoved = (workspace: { cardsIn?: unknown } | null | undefined) => workspace?.cardsIn === 'cards'

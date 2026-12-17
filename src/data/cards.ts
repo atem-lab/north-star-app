@@ -16,9 +16,18 @@ export type { CardType, AnyType, Validation, CardFields, Card } from '../model/c
 import { CARD, CARD_COLLECTION, type AnyType, type Card, type CardFields, type CardType } from '../model/cards'
 import { placeId } from '../model/placement'
 import { boundsOf } from '../model/layout'
+import { cardsMoved } from '../model/cardMove'
+import { OWN_CARDS } from '../model/ownTypes'
+import { getRealWs } from './wsStore'
 
+// A card's doc: in its type's collection, or in `cards` in a workspace that keeps the six there (D-499 phase 2, step
+// 2.4; its x and y are top-level in both, so a drag's writes are the same).
+const collOf = (wid: string, type: AnyType) => {
+  const ws = getRealWs()
+  return ws?.wid === wid && cardsMoved(ws.workspace) ? OWN_CARDS : CARD_COLLECTION[type]
+}
 const ref = (wid: string, type: AnyType, id?: string) =>
-  id ? doc(collection(db(), 'workspaces', wid, CARD_COLLECTION[type]), id) : doc(collection(db(), 'workspaces', wid, CARD_COLLECTION[type]))
+  id ? doc(collection(db(), 'workspaces', wid, collOf(wid, type)), id) : doc(collection(db(), 'workspaces', wid, collOf(wid, type)))
 
 // A card on a plane besides its home (D-281): fixed by the two, so a card is on a plane once.
 const placeRef = (wid: string, plane: string, cardId: string) => doc(collection(db(), 'workspaces', wid, 'places'), placeId(plane, cardId))

@@ -11,6 +11,9 @@ import { docAt, toDocs, type DocStore } from './docs'
 import { autoId } from './newId'
 import { isDelete, OpsRefused, type OpActor, type OpCtx, type Plan, type Write } from './types'
 import { docBytes, wholeBatches } from '../data/batches'
+import { cardsMoved, toCardsDoc, toCardsFields } from '../model/cardMove'
+import { TYPE_OF_COLLECTION } from '../model/fromDocs'
+import { OWN_CARDS } from '../model/ownTypes'
 
 
 function refOf(wid: string, w: Pick<Write, 'coll' | 'id'>): DocumentReference {
@@ -18,6 +21,20 @@ function refOf(wid: string, w: Pick<Write, 'coll' | 'id'>): DocumentReference {
   // A document's body lives under it (documents.ts' bodyRef): only the agent notes are written by ops (S16).
   if (w.coll === 'docBodies') return doc(db(), 'workspaces', wid, 'documents', w.id, 'content', 'body')
   return doc(db(), 'workspaces', wid, w.coll, w.id)
+}
+
+// A write to one of the six's own collections, as written in a workspace that keeps them in `cards` (D-499 phase 2,
+// card-types.md §9 step 2.4): the same id in `cards`, its fields renamed by the move (cardMove.ts). The ops and their
+// plans keep the six's own names; only here, at the door, do they change. Undo reads and restores the doc it touched,
+// so it follows.
+function inCards(w: Write): Write {
+  const type = TYPE_OF_COLLECTION[w.coll]
+  if (!type) return w
+  if (w.del) return { ...w, coll: OWN_CARDS as Write['coll'] }
+  if (w.set && w.merge) return { ...w, coll: OWN_CARDS as Write['coll'], set: { type, ...toCardsFields(type, w.set, true) } }
+  if (w.set) return { ...w, coll: OWN_CARDS as Write['coll'], set: toCardsDoc(type, w.set) }
+  if (w.patch) return { ...w, coll: OWN_CARDS as Write['coll'], patch: toCardsFields(type, w.patch) }
+  return w
 }
 
 // DELETE as Firestore's deleteField(), in a patch's values and a merged set's maps.
@@ -72,8 +89,9 @@ export async function apply(wid: string, plans: Plan[], opts: ApplyOpts = {}): P
   const ids = Object.assign({}, ...plans.map((p) => p.ids)) as Record<string, string>
   if (!writable()) return { ids, step: null, written: Promise.resolve() }
 
-  // Each doc once, in the order first written.
-  const writes = plans.flatMap((p) => p.writes)
+  // Each doc once, in the order first written; in a workspace that keeps the six in `cards`, theirs written there.
+  const moved = cardsMoved(ws.workspace)
+  const writes = plans.flatMap((p) => p.writes).map((w) => (moved ? inCards(w) : w))
   // Nothing to write (an arrange where everything already is): no step, nothing to undo (S9).
   if (!writes.length) return { ids, step: null, written: Promise.resolve() }
   const refs = new Map<string, DocumentReference>()
