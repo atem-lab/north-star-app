@@ -60,13 +60,13 @@ describe('how often', () => {
 describe('the link on our own address', () => {
   const inner = 'https://north-star-db.firebaseapp.com/__/auth/action?apiKey=AIzaX&mode=signIn&oobCode=CODE1&continueUrl=https://north-star.atem-lab.com/workspaces&lang=en'
   const firebase = `https://north-star-db.firebaseapp.com/__/auth/links?link=${encodeURIComponent(inner)}`
-  it('leads straight to the way back, with what Firebase would have added', () => {
+  it('leads straight to the way back with the code alone', () => {
     const u = new URL(ownLink(firebase, 'https://north-star.atem-lab.com/workspaces?focus=p1'))
     expect(u.origin + u.pathname).toBe('https://north-star.atem-lab.com/workspaces')
-    expect(Object.fromEntries(u.searchParams)).toEqual({ focus: 'p1', apiKey: 'AIzaX', oobCode: 'CODE1', mode: 'signIn', lang: 'en' })
+    expect(Object.fromEntries(u.searchParams)).toEqual({ focus: 'p1', signin: 'CODE1' })
   })
   it('reads the action link itself too', () => {
-    expect(new URL(ownLink(inner, 'https://north-star.atem-lab.com/')).searchParams.get('oobCode')).toBe('CODE1')
+    expect(new URL(ownLink(inner, 'https://north-star.atem-lab.com/')).searchParams.get('signin')).toBe('CODE1')
   })
   it('leaves anything else as it was', () => {
     for (const l of ['not a url', 'https://north-star-db.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=x&apiKey=k']) expect(ownLink(l, 'https://north-star.atem-lab.com/')).toBe(l)

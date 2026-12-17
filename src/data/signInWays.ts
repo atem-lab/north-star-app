@@ -179,7 +179,7 @@ export class WrongAddress extends Error {
 }
 
 // What a sign-in link adds to the address, taken away once it is used or has failed.
-const LINK_PARAMS = ['apiKey', 'oobCode', 'mode', 'lang', 'continueUrl', 'tenantId']
+const LINK_PARAMS = ['apiKey', 'oobCode', 'mode', 'lang', 'continueUrl', 'tenantId', 'signin']
 export function withoutLink(href: string): string {
   const url = new URL(href)
   for (const p of LINK_PARAMS) url.searchParams.delete(p)

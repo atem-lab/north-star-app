@@ -53,14 +53,11 @@ export function ownLink(firebaseLink: string, backTo: string): string {
     const inner = new URL(outer.searchParams.get('link') ?? firebaseLink)
     const q = inner.searchParams
     const [apiKey, oobCode, mode] = [q.get('apiKey'), q.get('oobCode'), q.get('mode')]
-    if (!apiKey || !oobCode || mode !== 'signIn') return firebaseLink
+    if (!apiKey || !oobCode || mode !== 'signIn' || q.get('tenantId')) return firebaseLink
+    // Only the code: the app puts back what Firebase's own link carries (its public key, the mode), so the mail holds
+    // one short link with nothing in it that reads as a key (Outlook.com junked the long one, D-504).
     const own = new URL(backTo)
-    own.searchParams.set('apiKey', apiKey)
-    own.searchParams.set('oobCode', oobCode)
-    own.searchParams.set('mode', 'signIn')
-    own.searchParams.set('lang', q.get('lang') ?? 'en')
-    const tenant = q.get('tenantId')
-    if (tenant) own.searchParams.set('tenantId', tenant)
+    own.searchParams.set('signin', oobCode)
     return own.href
   } catch {
     return firebaseLink

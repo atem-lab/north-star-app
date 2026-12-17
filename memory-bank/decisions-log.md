@@ -9109,6 +9109,9 @@ firebaseapp.com, and the landing says to look in quarantine on Microsoft 365 too
 **Then (same day, the user):** the sender's address is `north-star@atem-lab.com` (was hello@): the product's name, the
 lab's verified domain; a domain of North Star's own not taken (north-star.atem-lab.com is a CNAME, it could hold no MX,
 and a new domain starts with no standing at Microsoft). Hotmail still filed it as junk then; atem-lab.com has no MX.
+**Then (same day, the junked mail's headers):** SPF, DKIM (atem-lab.com) and DMARC all pass, compauth pass, BCL 0, but
+SCL 5 (`SpamFilterAuthJ`): content and a new sender, not identity. The link now carries only the code
+(`?signin=<code>`), the app making Firebase's link whole again (`wholeLink`, auth.ts); no MX added (not why).
 **Alternatives:** Firebase's templates with a custom domain only (the sign-in mail's words still not ours; kept for the
 address check); Resend's SMTP inside Firebase (the same fixed words).
 **Not yet:** the function deployed (asked first); tried live with an Outlook address; `limits/signin_*` documents are

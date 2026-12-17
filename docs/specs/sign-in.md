@@ -37,8 +37,10 @@ the browser where you asked for it, and you're in." / "This link signs in sam@ex
 atem-lab.com, Impressum, Privacy; in German to a browser in German. The server takes a way back only to the app or
 localhost, one address at most once a minute and five an hour (by its hash in `limits/`), a thousand a day in all;
 a refusal is said in its words. The link in the mail is our own address, not Firebase's
-(`ownLink`: the way back with `apiKey`, `oobCode`, `mode`, `lang`, as Firebase's page would have sent it on), since
-Microsoft 365 quarantined Firebase's mail as phishing for a sender and a link on different domains (2026-12-17). Dev, the emulators and Firebase in memory keep Firebase's own mail, which they write
+(`ownLink`: the way back with `?signin=<code>` alone; the app puts Firebase's public key and the mode back beside the
+code, `wholeLink` in auth.ts), since Microsoft 365 quarantined Firebase's mail as phishing for a sender and a link on
+different domains, and Outlook.com junked ours while its link carried `apiKey=AIza…` (2026-12-17; SPF, DKIM and DMARC
+all passed, SCL 5). Dev, the emulators and Firebase in memory keep Firebase's own mail, which they write
 down instead of sending (signInDev.ts). Firebase's templates still send the address check (`confirmAddress`): its
 sender name is North Star, the project's public name North Star (was "north-face"), its domain atem-lab.com once
 Firebase has checked the DNS records (added 2026-12-17).
