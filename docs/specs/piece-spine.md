@@ -47,14 +47,15 @@ spine's `link to…` and `unlink` link and unlink; nothing about the plane on th
 **Polish (D-503).** The icons are one outline set ("Çizgi"): the kinds' and the tools' on a 20 grid, a 1.6 stroke,
 square ends. The glyph and each tool sit in a cell a little taller than a control (34 px) at 18 px; a hairline over
 the tools; a tool pointed at is a block of the spine's ink with its glyph in the kind's colour (in edit the other way
-round). It opens at once. Pieces have no corner L's: a peer's selection and a drag's landing are a line round it,
+round). Every tool alike (D-505): none filled at rest, a block when pointed at, its word on a tag beside the spine,
+in edit too; only deleting keeps its red. It opens at once. Pieces have no corner L's: a peer's selection and a drag's landing are a line round it,
 edit's corner handles small squares inside, its line inside the edge drawn over the contents.
 
 **Edit (E3).** Nothing is added outside the piece, its size, place, spine width and contents stay exactly as when
 done (the user's rule: what you see while moving and sizing is what you get). The spine turns black, its icon,
 tools and name in the kind's colour; a 1.5 px line in the kind's colour inside the piece's edge; the resize handles
-inside the edge in the kind's colour (none on the spine's side). Tools: `done` (filled), `frame`/`unframe`,
-`move to…`, `also on…`, `delete` (red), the rest into `⋯` as above. The name is typed where it reads, on the spine
+inside the edge in the kind's colour (none on the spine's side). Tools: `done`, `frame`/`unframe`,
+`move to…`, `also on…`, `delete` (its glyph red, a red block when pointed at), the rest into `⋯` as above. The name is typed where it reads, on the spine
 (Enter or Escape ends edit, as `done`). No `>` and no `17/80`: the limit stays (`PIECE_NAME_MAX`). `delete` still
 asks in the hazard confirm.
 

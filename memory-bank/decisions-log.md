@@ -9097,8 +9097,8 @@ reached by the keyboard says its name on a tag in the piece's colour beside it (
 A menu entry may open a list of its own (`opens` in promptModel.ts, PromptPanel): picked, the menu turns into that list
 where it is, the focus in its field, Escape back to the squares (it had been the piece's own state, the focus lost on
 the page). A column of tools is the kit's `Cells` (its own file, out of the first load; Button's and Menu's `data-cell`): no gap, each the column's
-width, pointed at a block of its ink (`--cell-ink`), its word on a tag beside it (`--cell-say`, `--cell-say-ink`; never
-in edit, E3); the spine's own trigger CSS and tag went. The seam's `unlink` is Button's `primary` in the plane's colour
+width, pointed at a block of its ink (`--cell-ink`), its word on a tag beside it (`--cell-say`, `--cell-say-ink`; in edit
+too since D-505); the spine's own trigger CSS and tag went. The seam's `unlink` is Button's `primary` in the plane's colour
 (`--button-go`). The keyboard reaches a piece: its glyph (or flag) is one Tab stop that opens the spine, Enter into its
 tools, the menu key or ⇧F10 its right-click. Picking the plane it's already on writes nothing. A spine tool may have a
 short `word` (comments, where, tools, setup) for its square and tag. The right-click lists move and also on from the
@@ -9136,3 +9136,17 @@ SCL 5 (`SpamFilterAuthJ`): content and a new sender, not identity. The link now 
 address check); Resend's SMTP inside Firebase (the same fixed words).
 **Not yet:** the function deployed (asked first); tried live with an Outlook address; `limits/signin_*` documents are
 never swept (one small document per address that asked).
+
+### D-505 · 2026-12-17 · Accepted (the user: "bir behavior tanımlandıysa bir düğme için, bu ordaki bütün düğmeler için de geçerli olmalı"): every tool in a column of cells acts alike
+**Context:** on a piece's spine (D-500, D-503) a tool's word showed on a tag beside it at rest but not in edit (E3 kept
+everything off the piece); `done` was filled in the piece's colour at rest (`primary`, the only filled one, and the same
+fill the others get only when pointed at); `delete` was red but never filled when pointed at. The user asked for one
+behaviour per kind of control, not one per button.
+**Decision:** in the kit's `Cells` (Button's and Menu's `data-cell`) every cell looks and acts the same: at rest only its
+glyph in the column's ink, never a fill, whatever its tone; pointed at, with the keyboard or its menu open, a block of the
+column's ink with the glyph in `--cell-ink`; its word on the tag beside the column, in edit too. The only tone a cell keeps
+is deleting's: its glyph red at rest, a red block (`--danger`, `--on-danger`) when pointed at. `SpineTool`'s `tone` is
+`danger` only; `done` is a plain tool (it stays first). This changes E3's "nothing over the piece" only for the passing tag.
+**Checked:** the gallery (PieceSpine's edit states, done and delete pointed at, dark and light) in headless Chrome.
+**Not yet:** the user to see it in the real app.
+

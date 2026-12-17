@@ -1763,7 +1763,7 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
   const moveTool: SpineTool | false = editor && !piece.spot && { key: 'move', label: 'move to…', icon: <PieceMoveIcon />, onPress: (at: SpineAt) => toCanvas(at) }
   const alsoTool: SpineTool | false = editor && { key: 'also', label: 'also on…', icon: <PieceAlsoIcon />, onPress: (at: SpineAt) => toCanvas(at, { share: true }) }
   const editTools: SpineTool[] = [
-    { key: 'done', label: 'done', icon: <PieceDoneIcon />, tone: 'primary' as const, onPress: () => (commit(), setEditing(piece.id, false)) },
+    { key: 'done', label: 'done', icon: <PieceDoneIcon />, onPress: () => (commit(), setEditing(piece.id, false)) },
     unframe,
     moveTool,
     alsoTool,

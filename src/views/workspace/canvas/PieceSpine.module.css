@@ -35,7 +35,7 @@
   width: var(--piece-spine-open);
 }
 
-/* Edit (E3): black, its glyph, tools and name in the kind's colour; the one that ends edit filled in it. */
+/* Edit (E3): black, its glyph, tools and name in the kind's colour; its tools act as at rest (D-505). */
 .spine[data-editing] {
   --fg-strong: var(--kind);
   --fg-dim: var(--kind);

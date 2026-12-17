@@ -28,7 +28,7 @@ const tools = (linked: boolean, onEdit = said('edit'), lens = true): SpineTool[]
   { key: 'where', label: 'on 2 canvases: where', word: 'where', icon: <PieceWhereIcon />, badge: 2, onPress: said('where') },
 ]
 const editTools = (onDone = said('done')): SpineTool[] => [
-  { key: 'done', label: 'done', icon: <PieceDoneIcon />, tone: 'primary', onPress: onDone },
+  { key: 'done', label: 'done', icon: <PieceDoneIcon />, onPress: onDone },
   { key: 'frame', label: 'frame', icon: <PieceFrameIcon />, onPress: said('frame') },
   { key: 'move', label: 'move to…', icon: <PieceMoveIcon />, onPress: said('move to') },
   { key: 'also', label: 'also on…', icon: <PieceAlsoIcon />, onPress: said('also on') },
@@ -112,6 +112,23 @@ export default example({
       },
     },
     'edit (E3)': two({ kind: 'matrix', name: 'Rivals × features', w: 440, h: 300, editing: true }, { kind: 'timeline', name: 'Roadmap', w: 560, h: 170, editing: true }),
+    // D-505: in edit every tool acts as at rest: none filled before it's pointed at, its word beside it; deleting red.
+    'edit: done pointed at, its word beside it': {
+      render: two({ kind: 'matrix', name: 'Rivals × features', w: 440, h: 300, editing: true }, { kind: 'plane', name: '01 Lunch', w: 440, h: 300, editing: true }),
+      hover: '[data-cell][data-say="done"]',
+      setup: async ({ root, wait }) => {
+        await wait(100)
+        root.querySelector('[data-cell][data-say="done"]')?.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }))
+      },
+    },
+    'edit: delete pointed at, red': {
+      render: two({ kind: 'matrix', name: 'Rivals × features', w: 440, h: 300, editing: true }, { kind: 'plane', name: '01 Lunch', w: 440, h: 300, editing: true }),
+      hover: '[data-cell][data-say="delete"]',
+      setup: async ({ root, wait }) => {
+        await wait(100)
+        root.querySelector('[data-cell][data-say="delete"]')?.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }))
+      },
+    },
     'small: the flag': two({ kind: 'plane', name: '01 Lunch', w: 220, h: 140 }, { kind: 'timeline', name: 'Roadmap', w: 200, h: 70, linked: true }),
     'tiny: the flag alone': two({ kind: 'matrix', name: 'Rivals × features', w: 120, h: 80 }, { kind: 'documents', name: 'Research', w: 90, h: 60 }),
     'every kind': () => (

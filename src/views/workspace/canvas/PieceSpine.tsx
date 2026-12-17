@@ -7,7 +7,7 @@
 // thins to a line and the name flies as a flag across the piece's top-left, as wide as the name, never past the piece.
 // The keyboard comes in by its glyph (or the flag), one stop per piece: focused, the spine opens and Tab goes on into
 // its tools; the menu key (or ⇧F10) there is the piece's right-click. A tool pointed at or focused says its word on a
-// tag beside the spine (the kit's `Cells`), not in edit, where nothing is drawn over the piece (E3).
+// tag beside the spine (the kit's `Cells`), in edit too: every tool acts alike (D-505).
 //
 // It draws only itself, in screen px: the caller places it at its piece's left edge (the piece's size on the screen
 // given), lays the contents right of `spineInset`, and says what each tool does.
@@ -50,7 +50,8 @@ export type SpineTool = {
   // Controls of its own (an unframed table's pages, a timeline's weeks, a documents list's tools): a panel beside the
   // spine, opened by the tool and closed by it, Escape or a press elsewhere.
   panel?: ReactNode
-  tone?: 'primary' | 'danger'
+  // Deleting: its glyph red, red when pointed at (D-505: no tool is filled at rest).
+  tone?: 'danger'
   // Something it switches that is on now (a link held).
   on?: boolean
   // A count on it (conversations inside), magenta when something's new.
@@ -261,7 +262,7 @@ export function PieceSpine({ kind, name, width, height, flag: flies = true, open
         {PIECE_GLYPH[kind]}
       </span>
       {!!on.length && (
-        <Cells say={!editing} label="tools" className={styles.tools} onPointerDown={own}>
+        <Cells label="tools" className={styles.tools} onPointerDown={own}>
           {kept.map(tool)}
           {!!rest.length && (
             <Menu
