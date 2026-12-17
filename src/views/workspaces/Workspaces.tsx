@@ -90,8 +90,10 @@ export function Workspaces({ user }: { user: AuthUser }) {
   const none = !workspaces.isLoading && sorted.length === 0
   // By the clock, or every third opening in this browser a light line (greetings.ts); picked once as the page opens.
   const [hello] = useState(() => nextGreeting(user.name ? first(user.name) : undefined))
-  // The list stands in the middle from its first frame; the page makes room on the right only once the right column
-  // holds something, the list sliding over as its cards slide in (D-481, the CSS's `.page:has(.side:not(:empty))`).
+  // The list stands in the middle from its first frame; the page makes room on the right only once the margin note
+  // holds something, the list sliding over as it comes in (D-481, D-510, the CSS's `.body:has(.side:not(:empty))`).
+  // Moved down, North Star folds to its cursor where the folded spine has it (D-510).
+  const [folded, setFolded] = useState(false)
 
   const [typed, setTyped] = useState('')
   const [pick, setPick] = useState(0)
@@ -287,8 +289,9 @@ export function Workspaces({ user }: { user: AuthUser }) {
     />
   )
   return (
-    <main className={styles.page} onDragOver={onDragOver} onDragLeave={(e) => !e.relatedTarget && setDragging(false)} onDrop={onDrop}>
-      <Hud />
+    <>
+    <Hud folded={folded} />
+    <main className={styles.page} data-folded={folded || undefined} onScroll={(e) => setFolded(e.currentTarget.scrollTop > 0)} onDragOver={onDragOver} onDragLeave={(e) => !e.relatedTarget && setDragging(false)} onDrop={onDrop}>
 
       <div className={styles.wrap}>
         <header className={styles.head}>
@@ -306,7 +309,7 @@ export function Workspaces({ user }: { user: AuthUser }) {
         )}
 
         {workspaces.isLoading ? null : (
-          <div>
+          <div className={styles.body}>
             <section className={styles.left} aria-label="Your workspaces">
               {/* `Your workspaces` and the field at its right, a first visit too. */}
               <div className={styles.tilesHead}>
@@ -421,6 +424,7 @@ export function Workspaces({ user }: { user: AuthUser }) {
         )}
       </PartView>
     </main>
+    </>
   )
 }
 

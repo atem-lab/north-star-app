@@ -10,9 +10,13 @@ field and button (D-480).
 - **The backdrop:** under the page, through one even veil, `--backdrop-veil` (D-483): `--bg` at 40 % in dark, none in
   light, never deeper further down.
 - **The HUD:** top left the North Star mark (`<Hud mark />`: the kit's name, `@atem-lab/kit/name.css`, North Star alone in the page's ink with the favicon's colour cursor still on its baseline, D-486); you and
-  settings bottom left, as on every page. No breadcrumb, no `workspaces` word.
-- **Width:** the right column takes `--size-lg` at the window's right edge; the rest of the page is centred in what's
-  left, up to `--page-wide` less the panel, the same gutter both sides (`--space-12`; `--space-4` under 760 px).
+  settings bottom left, as on every page. No breadcrumb, no `workspaces` word. Moved down (the page's scroll past 0,
+  D-510), the name fades out and the colour cursor alone fades in where the workspace's folded spine has it (a
+  `--spine-narrow-w` square at the window's corner, the same size), `--dur-fast`, no ground, no line, nothing moving;
+  only what passes right under the cursor melts (a round mask on the page), so nothing overlaps it.
+- **Width:** the page is centred up to `--page-wide`, the same gutter both sides (`--space-12`; `--space-4` under 760
+  px); the tiles and the margin note (`--side-w`) side by side in its grid, `--space-12` apart (D-510); under 1100 px
+  the note goes over the tiles, its two lists side by side, under 760 one under the other.
 - **The head:** the greeting (`Good morning | afternoon | evening, <first name>`; every third opening in this browser a light line at random instead, never the same twice in a row, counted in the browser only, `views/workspaces/greetings.ts`, D-484; a first visit `Welcome`) in Mona
   Sans at `--text-hero`, nothing under it (no counts: the right column says what waits), a first visit too. The one field, at the right of
   `Your workspaces` level with it, on every visit, the first too, and still at the right when it wraps under it
@@ -37,20 +41,22 @@ field and button (D-480).
     you looked + people asking), `N new in Talk` or `mentioned you in Talk` (D-492), `N tasks of yours late` (magenta), `you can read it` (a viewer); its canvas's picture
     (WorkspacePicture, as it was) tilted in the corner, half off the tile. Nothing moved: the tile is fainter.
   - The last tile is `Bring one in` (a .zip), quiet beside theirs. Beside the field (which only finds) `+ new` and `join` (D-506): `+ new` puts a tile at the head of the grid in the next workspace's colour, its name typed on it (Enter or `create` makes it, Escape drops it); `join` opens a window with the code in eight boxes; sent, the same window says so and what comes next (an owner lets you in; it waits under Waiting for you), `done` closes it. A first visit's big tile is the new tile, always there; its join tile has a `join` button.
-- **Right, two square cards on the backdrop at the window's right edge (ForYou.tsx), no counts in their heads, rows a
-  line apart; each card's title on a paper head as a window's (D-482), nothing over the title, the body the page's
-  black with a line round it; colour only in the workspaces' squares and bars and the `Late` head (D-485):**
-  - `Waiting for you`. People first, each on a soft grey block with its workspace's colour as a bar on its left and its buttons at its
-    end: your address to confirm (`confirm it`), an invite (`join`, `decline`), people asking to join one of yours
+- **Right, a margin note (ForYou.tsx, D-510, replacing D-485's two cards):** no box, no paper head; each list under a
+  2 px rule in `--fg-strong` with a small title (Mona Sans, `--text-md`), its count in grey and, for what waits, `N
+  late` in magenta; rows a line each, the workspace and when under it; behind the note a ground with no edge, the
+  page's black at `--mix-near` fading out a gutter past it on every side, so the backdrop's waves never take the words.
+  Colour only in the workspaces' squares, the late marks and the avatars.
+  - `Waiting for you`. People first, each a row as a task's (its workspace's square, its title, its line) with its plain
+    buttons under the words: your address to confirm (`confirm it`), an invite (`join`, `decline`), people asking to join one of yours
     (`open`; let them in from its settings → people), your own request (`withdraw`, `data-learn="pending-row"`). Then
     the tasks given to you that aren't finished, grouped `Late` (its head magenta, `since yesterday` in the row's own grey), `Today and tomorrow`,
     `This week`, `Later, or no day`, each a row with its workspace's square, its title, `new` if given since you last
     looked, the workspace's name and its day; a row opens the workspace with Tasks as the page on `mine`
-    (`?page=tasks&deck=mine`). Six shown, `all N tasks` for the rest.
+    (`?page=tasks&deck=mine`); a late one's day in magenta. Six shown, `all N tasks` for the rest.
   - `While you were away`: a row for each person in each workspace, newest first: their circle in their colour,
     `Ayla worked on 8 cards`, the workspace's square and name, how long ago; and a row for what was written in its
     Talk, by who wrote last (`Ayla and Jonas wrote in 2 conversations, 1 of them mentions you`, D-492); a row opens the
-    workspace. Six shown.
+    workspace. Four shown, `all N` for the rest.
 - **A first visit ("Ayna", D-481):** `Welcome, <name>`; `Your workspaces` with the field at its right, as always; the
   big tile as the one you're about to make, the colour a first one takes (`--ws-hue-1`) and the sample picture tilted
   in its corner: not typed yet (or what the field has picked is a code, not a new name), a faint `Your first workspace` and `Type its name in the field above`; typed, the name
@@ -61,8 +67,8 @@ field and button (D-480).
 - **The right column when empty:** `Waiting for you` is not drawn when nothing waits, as `While you were away` isn't
   when nothing moved. With nothing in the right column the page takes the whole width, its list in the window's
   middle from its first frame (never on the left while the page is still coming); it makes room on the right only once
-  something is drawn there (the user, 2026-12-15: the list moved left with nothing beside it): then the list slides
-  over and the cards slide in from the window's edge together, 600 ms in-out, the second card a beat later.
+  something is drawn there (the user, 2026-12-15: the list moved left with nothing beside it): then the grid's column
+  opens and the list slides over, 600 ms in-out, the lists fading in, the second a beat later (D-510).
 - A tile shows it's pointed at by lifting (the one you left keeps its colour); no Marks (PieceCard's `bare`). Its words
   let a press through to the card, only its buttons take their own.
 - Under 760 px one column: the cards under the tiles; the big tile's picture hidden.

@@ -27,6 +27,44 @@
   font-family: var(--font-mono);
 }
 
+/* Folded (D-510): the name fades out and the cursor alone fades in, in a square as wide as the folded spine at the
+   window's corner, where the spine has it folded (Spine.module.css `.spine[data-narrow] .home`); nothing else moves. */
+.markBox > .mark,
+.folded {
+  transition: opacity var(--dur-fast) ease;
+}
+
+.folded {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spine-narrow-w);
+  height: var(--spine-narrow-w);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.markBox[data-folded] > .mark {
+  opacity: 0;
+}
+
+.markBox[data-folded] > .folded {
+  opacity: 1;
+}
+
+/* The cursor alone, with no letter before it to stand after; the name's box is its baseline (name.css: line-height 0),
+   so half the cursor's height down puts it in the square's middle, as Spine.module.css does. */
+.cursorOnly {
+  translate: 0 calc(var(--cursor-h) / 2);
+}
+
+.cursorOnly::after {
+  margin-left: 0;
+}
+
 /* You and settings bottom left (D-175). */
 .corner {
   position: fixed;

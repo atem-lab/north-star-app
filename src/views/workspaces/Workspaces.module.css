@@ -11,14 +11,10 @@
   overflow-y: auto;
 }
 
-/* The list in the window's middle; it makes room on the right only once the right column holds something, never
-   while the page is still coming, and it slides over as the column slides in (the user, 2026-12-15). */
-.page {
-  transition: padding-right var(--dur-slow) var(--ease-in-out);
-}
-
-.page:has(.side:not(:empty)) {
-  padding-right: var(--size-lg);
+/* The North Star mark folded to its cursor once the page has moved (D-510): what passes right under the cursor melts
+   there, nothing else; no ground, no line. */
+.page[data-folded] {
+  mask-image: radial-gradient(circle at calc(var(--spine-narrow-w) / 2) calc(var(--spine-narrow-w) / 2), transparent var(--space-4), black var(--space-6));
 }
 
 /* The backdrop's veil (`--backdrop-veil`, D-483): even over the whole page in dark, none in light. */
@@ -36,7 +32,7 @@
   flex-direction: column;
   gap: var(--space-12);
   width: 100%;
-  max-width: calc(var(--page-wide) - var(--size-lg));
+  max-width: var(--page-wide);
   margin: 0 auto;
   padding: calc(var(--hud-h) + var(--space-6)) var(--space-12) calc(var(--space-12) * 2);
 }
@@ -186,6 +182,24 @@
   color: var(--accent-yellow);
 }
 
+/* The tiles and the margin note side by side. The list stands in the middle from its first frame; the column takes
+   its room only once it holds something, never while the page is still coming, the list sliding over as it comes in
+   (the user, 2026-12-15). */
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 0;
+  align-items: start;
+  column-gap: 0;
+  transition:
+    grid-template-columns var(--dur-slow) var(--ease-in-out),
+    column-gap var(--dur-slow) var(--ease-in-out);
+}
+
+.body:has(.side:not(:empty)) {
+  grid-template-columns: minmax(0, 1fr) var(--side-w);
+  column-gap: var(--space-12);
+}
+
 /* ── the tiles ── */
 
 .left {
@@ -195,8 +209,7 @@
   min-width: 0;
 }
 
-.h2,
-.panelHead {
+.h2 {
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
@@ -454,24 +467,38 @@
 }
 
 
-/* ── the right: two square cards on the backdrop at the window's right edge, each titled on paper, what waits for
-   you over what moved; rows a line apart, colour only in the workspaces' squares and bars. ── */
+/* ── the right: a margin note (D-510). Two lists with no box, each under a rule with a small title and its count; rows a
+   line each, the workspace and when under it. Read over the backdrop through a ground with no edge: the page's black
+   fading out past the column on every side, so a wave passing behind never takes the words. ── */
 
 .side {
-  position: fixed;
-  z-index: var(--z-panel);
-  top: 0;
-  right: 0;
-  bottom: 0;
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  width: var(--size-lg);
-  padding: var(--space-4) var(--space-4) var(--space-4) 0;
-  overflow-y: auto;
+  gap: var(--space-8);
+  min-width: 0;
 }
 
-/* Each card slides in from the window's edge as the list makes room, the second a beat later. */
+.side:empty {
+  display: none;
+}
+
+/* The ground: no edge, no line; even under the words, gone a gutter past them. */
+.side::before {
+  content: '';
+  position: absolute;
+  z-index: var(--z-under);
+  inset: calc(-1 * var(--space-8)) calc(-1 * var(--space-12));
+  background: color-mix(in srgb, var(--bg) var(--mix-near), transparent);
+  pointer-events: none;
+  mask-image:
+    linear-gradient(90deg, transparent, black var(--space-12), black calc(100% - var(--space-12)), transparent),
+    linear-gradient(transparent, black var(--space-8), black calc(100% - var(--space-8)), transparent);
+  mask-composite: intersect;
+}
+
+/* Each list comes in as the column makes room, the second a beat later. */
 .side > * {
   animation: sideIn var(--dur-slow) var(--ease-in-out) both;
 }
@@ -482,76 +509,145 @@
 
 @keyframes sideIn {
   from {
-    transform: translateX(calc(100% + var(--space-4)));
+    opacity: 0;
   }
 }
 
 .panel {
   display: flex;
-  flex: none;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: 0 var(--space-6) var(--space-6);
-  background: var(--bg);
-  box-shadow: inset 0 0 0 var(--line-w) var(--line);
+  padding-top: var(--space-3);
+  box-shadow: inset 0 var(--line-w-bold) 0 var(--fg-strong);
 }
 
-/* Its title on a paper head, as a window's (D-482, D-485); the body the page's black. */
 .panelHead {
-  margin: 0 calc(-1 * var(--space-6)) var(--space-2);
-  padding: var(--space-4) var(--space-6);
-  background: var(--paper);
-  color: var(--on-paper);
-}
-
-.rows > li + li {
-  box-shadow: inset 0 var(--line-w) 0 var(--line);
-}
-
-/* Someone waits on you: a soft block with its workspace's colour as a bar, its buttons at its end. Its words and
-   buttons line up with a task row's (the title in a square's width from the left, the day flush right), the block
-   reaching out as far as a row's hover does. */
-.act {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  margin: 0 calc(-1 * var(--space-3));
-  padding: var(--space-4) var(--space-3) var(--space-4) calc(var(--space-3) + var(--space-4));
-  background: var(--wash-2);
-  box-shadow: inset var(--line-w-bold) 0 0 var(--hue);
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  color: var(--fg-strong);
+  font-family: var(--font-control);
+  font-size: var(--text-md);
+  font-stretch: var(--stretch-control);
+  font-weight: var(--weight-control);
 }
 
-.actWords {
+.count {
+  color: var(--fg-dim);
+  font-weight: var(--weight-medium);
+}
+
+.lateMark {
+  padding: var(--space-half) var(--space-1);
+  background: color-mix(in srgb, var(--accent-magenta) var(--mix-pick), transparent);
+  color: var(--accent-magenta);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}
+
+/* A row: its workspace's square, its words (a line, then where), its day at the right; the shade under the pointer
+   reaching a little past the words. Someone waiting on you is the same row with its buttons under its words. */
+.act,
+.taskRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--space-3);
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-2) var(--space-2) var(--space-2) calc(var(--space-2) + var(--space-4));
+  color: inherit;
+  text-decoration: none;
+}
+
+.act::before,
+.taskRow::before {
+  content: '';
+  position: absolute;
+  left: var(--space-2);
+  top: calc(var(--space-2) + var(--space-1) + var(--space-half));
+  width: var(--space-2);
+  height: var(--space-2);
+  background: var(--hue);
+}
+
+.actGo {
+  grid-column: 1 / -1;
+  margin-top: var(--space-1);
+  margin-left: calc(-1 * var(--space-2));
+}
+
+.taskRow:hover,
+.taskRow:focus-visible,
+.feedRow:hover,
+.feedRow:focus-visible {
+  background: var(--state-row);
+}
+
+.rowWords {
   display: flex;
-  flex: 1 1 var(--size-xs);
   flex-direction: column;
   gap: var(--space-half);
   min-width: 0;
 }
 
-.actWords b {
+.rowTitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--fg);
+  font-size: var(--text-sm);
+  line-height: var(--lh-snug);
+}
+
+.rowTitle b {
   color: var(--fg-strong);
-  font-size: var(--text-md);
   font-weight: var(--weight-bold);
 }
 
-.actWords span {
-  color: var(--fg-muted);
-  font-size: var(--text-sm);
+.cut {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.newMark {
+  flex: none;
+  color: var(--accent-cyan);
+}
+
+.rowWhere {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--fg-dim);
+  font-size: var(--text-xs);
+}
+
+.rowDue {
+  color: var(--fg-dim);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.rowDue[data-late] {
+  color: var(--accent-magenta);
 }
 
 .group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  margin-top: var(--space-2);
+  margin-top: var(--space-3);
 }
 
 .groupHead {
-  margin: 0;
+  margin: 0 0 var(--space-half);
   color: var(--fg-dim);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   font-weight: var(--weight-bold);
 }
 
@@ -569,113 +665,27 @@
   display: none;
 }
 
-/* A task given to you: its workspace's square, its title, where, when. */
-.taskRow {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: var(--space-3);
-  row-gap: var(--space-half);
-  margin: 0 calc(-1 * var(--space-3));
-  padding: var(--space-2) var(--space-3) var(--space-2) calc(var(--space-3) + var(--space-4));
-  color: inherit;
-  text-decoration: none;
-}
-
-.taskRow::before {
-  content: '';
-  position: absolute;
-  left: var(--space-3);
-  top: calc(var(--space-2) + var(--space-1) + var(--space-half));
-  width: var(--space-2);
-  height: var(--space-2);
-  background: var(--hue);
-}
-
-.taskRow:hover,
-.taskRow:focus-visible,
-.feedRow:hover,
-.feedRow:focus-visible {
-  background: var(--state-row);
-}
-
-.rowTitle {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  min-width: 0;
-  color: var(--fg);
-  font-size: var(--text-md);
-}
-
-.cut {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.newMark {
-  flex: none;
-  padding: 0 var(--space-1);
-  background: var(--fg-strong);
-  color: var(--bg);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-}
-
-.rowWhere {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  grid-column: 1;
-  color: var(--fg-dim);
-  font-size: var(--text-sm);
-}
-
-.rowDue {
-  grid-column: 2;
-  grid-row: 1;
-  color: var(--fg-muted);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-}
-
-
-
 /* While you were away: their circle, what they did, where and when. */
 .feedRow {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  margin: 0 calc(-1 * var(--space-3));
-  padding: var(--space-2) var(--space-3);
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-2);
   color: inherit;
   text-decoration: none;
 }
 
-.feedWords {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-half);
-  min-width: 0;
-  color: var(--fg);
-  font-size: var(--text-md);
-}
-
-.feedWords b {
-  font-weight: var(--weight-bold);
-}
-
 .swatch {
   flex: none;
-  width: var(--space-2);
-  height: var(--space-2);
+  width: var(--space-1);
+  height: var(--space-1);
   background: var(--hue);
 }
 
 .more {
   align-self: flex-start;
+  margin-top: var(--space-1);
 }
 
 /* ── a first visit ("Ayna", D-481): the big tile is the one you're about to make, written as you type; joining and
@@ -735,10 +745,27 @@
 }
 
 
+/* Narrower: the margin note over the tiles, its two lists side by side; on a phone one under the other. */
+@media (max-width: 1100px) {
+  .body,
+  .body:has(.side:not(:empty)) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-12);
+  }
+
+  .side:not(:empty) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: var(--space-12);
+    order: -1;
+  }
+}
+
 @media (max-width: 760px) {
-  .page,
-  .page:has(.side:not(:empty)) {
-    padding-right: 0;
+  .side:not(:empty) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-8);
   }
 
   .find {
@@ -748,12 +775,6 @@
   .wrap {
     padding-right: var(--space-4);
     padding-left: var(--space-4);
-  }
-
-  .side {
-    position: static;
-    width: auto;
-    margin: 0 var(--space-4);
   }
 
   .find {

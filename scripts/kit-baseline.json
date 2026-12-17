@@ -168,9 +168,6 @@
   "src/views/workspaces/WorkspacePicture.tsx": {
     "kindSwitch": 2
   },
-  "src/views/workspaces/Workspaces.module.css": {
-    "paperHead": 1
-  },
   "src/views/workspaces/Workspaces.tsx": {
     "windowKeys": 1
   }

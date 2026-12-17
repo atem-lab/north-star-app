@@ -1,8 +1,9 @@
-// The workspaces page's right column (D-480, docs/specs/workspaces-page.md §3): two square cards that read apart, each
-// titled on paper (D-485). On top what waits for you, each with what you can do about it: people first (they wait on
-// an answer: an invite, someone asking to join one of yours, your own request, your address to confirm), then the
-// tasks given to you by when they're due, each in its workspace's colour. Under it, what happened while you were away,
-// newest first: who did what, where.
+// The workspaces page's right column (D-480, D-510, docs/specs/workspaces-page.md §3): a margin note, two lists that
+// lie on the page with no box, each under a rule and a small title with its count, read over the backdrop through a
+// ground with no edge (the CSS's `.side::before`). On top what waits for you, each with what you can do about it: people
+// first (they wait on an answer: an invite, someone asking to join one of yours, your own request, your address to
+// confirm), then the tasks given to you by when they're due, each in its workspace's colour. Under it, what happened
+// while you were away, newest first: who did what, where.
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { AuthUser } from '../../data/auth'
@@ -15,6 +16,7 @@ import { dueText, newForYou } from '../../model/tasks'
 import { codeText, people, plural } from '../../model/words'
 import { Avatar } from '../../ui/primitives/Avatar'
 import { Button } from '../../ui/primitives/Button'
+import { Label } from '../../ui/primitives/Label'
 import { ButtonGroup } from '../../ui/primitives/ButtonGroup'
 import { openSettingsAt } from '../../ui/patterns/SettingsButton'
 import { workspacePath } from '../../app/paths'
@@ -22,31 +24,38 @@ import { byDue, type Glance } from '../../model/glance'
 import { agoText, DUE_GROUPS, dueGroup, first, hueStyle, talkWords, workedOn } from './glanceWords'
 import styles from './Workspaces.module.css'
 
-// Shown before `all N`.
+// Shown before `all N`: your tasks, and who worked while you were away.
 const SHOWN = 6
+const SHOWN_AWAY = 4
 
 // Where a task given to you opens: Tasks as the page, on the tab of yours (D-423's address).
 const tasksPath = (wid: string) => `${workspacePath(wid)}?page=tasks&deck=mine`
 
-// A card: its title on a paper head, as a window's (D-482, D-485).
-function Panel({ title, children }: { title: string; children: ReactNode }) {
+// A list under a rule: its title small, its count beside it, how many are late in magenta (D-510).
+function Panel({ title, count, late, children }: { title: string; count: number; late?: number; children: ReactNode }) {
   return (
     <section className={styles.panel}>
-      <h2 className={styles.panelHead}>{title}</h2>
+      <h2 className={styles.panelHead}>
+        {title}
+        <span className={styles.count}>{count}</span>
+        {!!late && <span className={styles.lateMark}>{late} late</span>}
+      </h2>
       {children}
     </section>
   )
 }
 
-// One thing someone waits on you for: its workspace's colour as the block's ground, its buttons at its end.
+// One thing someone waits on you for: a row as a task's, its workspace's square, its buttons under its words.
 function Act({ hue, title, line, children, learn }: { hue?: string; title: ReactNode; line: ReactNode; children: ReactNode; learn?: string }) {
   return (
     <div className={styles.act} style={hueStyle(hue)} data-learn={learn}>
-      <span className={styles.actWords}>
-        <b>{title}</b>
-        <span>{line}</span>
+      <span className={styles.rowWords}>
+        <span className={styles.rowTitle}>
+          <span className={styles.cut}>{title}</span>
+        </span>
+        <span className={styles.rowWhere}>{line}</span>
       </span>
-      {children}
+      <ButtonGroup className={styles.actGo}>{children}</ButtonGroup>
     </div>
   )
 }
@@ -85,30 +94,29 @@ export function WaitingPanel({ user, workspaces, glances, invites, requests, hue
   let left = all ? Infinity : SHOWN
   // Nothing waits: not shown, as `While you were away` isn't when nothing moved.
   if (total === 0) return null
+  const late = mine.filter((t) => dueGroup(t.due) === 'late').length
   return (
-    <Panel title="Waiting for you">
+    <Panel title="Waiting for you" count={total} late={late}>
       {unconfirmed && (
         <Act hue="var(--accent-yellow)" title="Your address isn’t confirmed" line={`Invites to ${user.email} reach you once it is.`}>
-          <Button tone="main" onClick={() => openSettingsAt('account')}>
+          <Button onClick={() => openSettingsAt('account')}>
             confirm it
           </Button>
         </Act>
       )}
       {invites.map((i) => (
         <Act key={i.id} hue={hues.get(i.workspaceId)} title={i.name} line={`invited you · ${people(i.memberCount)} in it`}>
-          <ButtonGroup>
-            <Button tone="primary" disabled={busy !== null} onClick={() => runBusy(i.id, 'Could not join. Check your connection and try again; the invite may have been taken back.', async () => (await acceptInvite(i.workspaceId, user), onOpen(i.workspaceId)))}>
+          <Button disabled={busy !== null} onClick={() => runBusy(i.id, 'Could not join. Check your connection and try again; the invite may have been taken back.', async () => (await acceptInvite(i.workspaceId, user), onOpen(i.workspaceId)))}>
               join
             </Button>
             <Button tone="danger" disabled={busy !== null} onClick={() => runBusy(i.id, 'Could not decline the invite. Check your connection and try again.', () => declineInvite(i.workspaceId, user.email ?? ''))}>
               decline
             </Button>
-          </ButtonGroup>
         </Act>
       ))}
       {askingIn.map((w) => (
         <Act key={w.id} hue={hues.get(w.id)} title={`${plural(asking(w.id), 'person asks', 'people ask')} to join`} line={`${w.name} · let them in from its settings → people`}>
-          <Button tone="main" onClick={() => onOpen(w.id)}>
+          <Button onClick={() => onOpen(w.id)}>
             open
           </Button>
         </Act>
@@ -133,13 +141,15 @@ export function WaitingPanel({ user, workspaces, glances, invites, requests, hue
               {list.map((t) => (
                 <li key={t.key} style={hueStyle(hues.get(t.wid))}>
                   <Link to={tasksPath(t.wid)} className={styles.taskRow}>
-                    <span className={styles.rowTitle}>
-                      <span className={styles.cut}>{t.title}</span>
-                      {t.isNew && <span className={styles.newMark}>new</span>}
+                    <span className={styles.rowWords}>
+                      <span className={styles.rowTitle}>
+                        <span className={styles.cut}>{t.title}</span>
+                        {t.isNew && <Label face="control" className={styles.newMark}>new</Label>}
+                      </span>
+                      <span className={styles.rowWhere}>{t.where}</span>
                     </span>
-                    <span className={styles.rowWhere}>{t.where}</span>
                     {t.due && (
-                      <span className={styles.rowDue}>
+                      <span className={styles.rowDue} data-late={group === 'late' || undefined}>
                         {group === 'late' ? `since ${dueText(t.due)}` : dueText(t.due)}
                       </span>
                     )}
@@ -177,14 +187,16 @@ export function AwayPanel({ workspaces, glances, hues }: { workspaces: readonly 
     .sort((a, b) => b.at - a.at)
   if (feed.length === 0) return null
   return (
-    <Panel title="While you were away">
+    <Panel title="While you were away" count={feed.length}>
       <ul className={styles.rows}>
-        {(all ? feed : feed.slice(0, SHOWN)).map((x) => (
+        {(all ? feed : feed.slice(0, SHOWN_AWAY)).map((x) => (
           <li key={x.key} style={hueStyle(hues.get(x.w.id))}>
             <Link to={workspacePath(x.w.id)} className={styles.feedRow}>
               <Avatar name={x.name ?? '?'} color={accent(presenceColor(x.by))} size="sm" />
-              <span className={styles.feedWords}>
-                <span>{x.what}</span>
+              <span className={styles.rowWords}>
+                <span className={styles.rowTitle}>
+                  <span className={styles.cut}>{x.what}</span>
+                </span>
                 <span className={styles.rowWhere}>
                   <i className={styles.swatch} aria-hidden />
                   {x.w.name} · {agoText(x.at)}
@@ -194,7 +206,7 @@ export function AwayPanel({ workspaces, glances, hues }: { workspaces: readonly 
           </li>
         ))}
       </ul>
-      {feed.length > SHOWN && (
+      {feed.length > SHOWN_AWAY && (
         <Button className={styles.more} onClick={() => setAll((a) => !a)}>
           {all ? 'fewer' : `all ${feed.length}`}
         </Button>

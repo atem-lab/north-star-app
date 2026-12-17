@@ -8441,7 +8441,7 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
     of who did it, who's in it now, `N new for you`, `N tasks of yours late`, `you can read it` for a viewer, and its
     canvas's picture (today's WorkspacePicture, never more detail) tilted in its corner; one where nothing moved is
     fainter. A dashed tile starts a new one; `join with a code`, `import a .zip` under them.
-  - Right, a panel the window's height at its right edge, the field on top of it (level with the mark), then
+  - Right (its look since D-510: a margin note in the page's grid), a panel the window's height at its right edge, the field on top of it (level with the mark), then
     `Waiting for you` (a magenta rule on top):
     your address to confirm, invites (join, decline), people asking to join yours (open), your own requests
     (withdraw), each on its workspace's colour, then the tasks given to you that aren't finished, by when they're due
@@ -8469,7 +8469,7 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
   counts under the greeting and no count of workspaces; `⋯` at each tile's right (a line round it tried, then taken off); the right
   column two square cards (`Waiting for you` tinted magenta, `While you were away` lined), picked from three looks
   (a raised sheet, the cards, a line with a time line), no counts in their heads (the user: "cards güzel… numaralara
-  gerek yok"); a tile opens on a press anywhere but its buttons, lifts, no Marks.
+  gerek yok"; superseded by D-485, then D-510: a margin note with no box, a small count in each list's title); a tile opens on a press anywhere but its buttons, lifts, no Marks.
 
 ### D-481 · 2026-12-15 · Accepted (the user picked "Ayna" from four looks at .demo/first-visit/: "ayna güzeli onu seçiyorum"; and "input fielda basmadan create buttonuna basınca açılan modalı kaldır ve sil koddan. gerek yok")
 **The workspaces page's first visit, and a new workspace with no window.** Fixes the user listed first, the same day:
@@ -8578,6 +8578,7 @@ already faint, and it all but vanished. Now one token, `--backdrop-veil` (tokens
 - **Not yet:** the user to read the pool and take out or add lines.
 
 ### D-485 · 2026-12-15 · Accepted (the user, after seven looks for the workspaces page's right column at the `ns-sidelook` worktree, `?side=`: "bu kadar renkli olmasına gerek yok gibime geliyor"; then "kağıt başlık olsun ama başlıklarda gereksiz iki yazı var. Onlardan ana başlık olanı tut üstündeki küçük yazıyı kaldır")
+**Superseded by D-510:** the cards, their paper heads and blocks are gone; the right column is a margin note with no box. Kept as history.
 **The workspaces page's two right cards titled on paper, their colour taken down.** Changes D-480's look of `Waiting
 for you` and `While you were away` (ForYou.tsx, Workspaces.module.css, docs/specs/workspaces-page.md).
 - Each card's title sits on a paper head (`--paper`, `--on-paper`), as a window's since D-482; only the title, no small
@@ -9205,4 +9206,31 @@ revert, drop), a table cell's bar like the matrix's, a package band's link handl
 **Checked:** typecheck, check:tokens, check:kit, check:gallery, unit tests (1514), check:flows (49), check:scenes, the
 live gallery for the folders changed; the link bar, text bar, package band in the gallery and the seam's unlink in its
 flow, in headless Chrome. **Not yet:** the user to see it in the real app.
+
+### D-510 · 2026-12-18 · Built, the user to see it in the real app (the user: "kenar notu ama arkasından şekiller geçerken kaybolmaması lazım. Katlanır olsun ancak ne abartılı bir animasyon istioyrum ne de siyah bg yada border. HUG da nasıl foldda tek başına duruyosa burda da öyle dursun"; then "evet, örtü ve sade katlanırı uygulamaya geçir"): the workspaces page's margin note, and North Star folding as the page moves
+**Context:** The workspaces page's right column (D-480, D-485) was two square cards 420 px wide, fixed to the window's
+right edge, each on a paper head: "çok kaba ve bayaaa yer kaplıyor" (at 820 px it took half the page). And on a small
+screen the tiles and words scrolled under the fixed North Star mark, which has nothing behind it, and overlapped it.
+Five layouts and four mark fixes were laid out in `.demo/ws-side/` (A margin note, B a strip, C a sentence under the
+greeting with a drawer, D on the tiles, E one tabbed card; melt, a ground, in the flow, fold); the user picked A and
+the fold, then three ways for the note to read over the backdrop (a veil with no edge, frosted, a halo) and picked the veil.
+**Decision:** (1) The right column is a margin note in the page's grid, `--side-w` (300) wide: no box, no paper head;
+each list under a 2 px rule with a small title (Mona Sans, `--text-md`), its count, and `N late` in magenta for what
+waits; rows a line each (the workspace's square, the title cut, `new`, the day at the right, magenta when late; the
+workspace under it); someone waiting on you is the same row with its plain buttons under its words (`decline` and
+`withdraw` red); `While you were away` shows four, then `all N`. (2) Behind it a ground with no edge: the page's black at
+`--mix-near`, fading out a gutter past the column on every side, so a wave of the backdrop never takes the words. (3)
+It takes its room only once it holds something, the list sliding over (the grid's column, 600 ms) and the lists fading
+in, the second a beat later. Under 1100 px it goes over the tiles, its two lists side by side; under 760 one under the other.
+(4) Moved down (the page's scroll past 0), North Star's name fades out and its colour cursor alone fades in where the
+workspace's folded spine has it (a `--spine-narrow-w` square at the window's corner, the same size): a fade only,
+`--dur-fast`, no ground, no line, nothing moving; back at the top the name returns. Only what passes right under the
+cursor melts (a round mask on the page, `--space-4` to `--space-6` round its middle), so nothing overlaps it; the HUD
+is drawn outside the page so the mask never takes it.
+**Alternatives:** B, C, D, E (in the demo); the mark on a fading black strip, in the page's flow, melting the whole top
+strip, or folding onto a black square with a line (the user: no black ground or border, no big animation).
+**Checked:** typecheck, check:tokens, check:kit, check:gallery, check:repeats' names, check:situations (the workspaces
+page's and the app's); headless Chrome on the situations' stage at 1440, 1000 and 390, dark and light, scrolled (the
+cursor measured in the 46 px square's middle). **Not yet:** the user to see it in the real app; the corner's you and
+settings still overlap the tiles on a phone (as before).
 

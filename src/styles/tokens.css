@@ -409,6 +409,7 @@
   --size-sm: calc(260px * var(--ui));
   --size-md: calc(340px * var(--ui));
   --size-lg: calc(420px * var(--ui));
+  --side-w: calc(300px * var(--ui)); /* the workspaces page's margin note, what waits for you (D-510) */
   --size-xl: calc(560px * var(--ui));
   --page-w: calc(1100px * var(--ui)); /* the backoffice */
   --page-wide: calc(1520px * var(--ui)); /* the workspaces page: its tiles and the column of what waits for you (D-480) */
