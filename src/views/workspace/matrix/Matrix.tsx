@@ -23,6 +23,7 @@ import {
   addCardEntry,
   addNamed,
   CONFIDENCE_MARK,
+  CONFIDENCE_SAID,
   CONFIDENCES,
   cellView,
   emptySetup,
@@ -610,7 +611,7 @@ const Head = memo(function Head({ entry, which, style, at, hot: hotStore, lit, c
             title={unfold.shown ? 'fold what it is judged on into its cells' : 'unfold what it is judged on, to score each'}
             onClick={(e) => (e.stopPropagation(), unfold.toggle(!unfold.shown))}
           >
-            {unfold.shown ? '−' : `+ ${entry.subs!.length}`}
+            {`${unfold.shown ? '−' : '+'} ${entry.subs!.length}`}
           </Button>
         </span>
       )}
@@ -993,7 +994,7 @@ function CellBar({ setup, cell, row, col, editor, onFold, at, room, write, onTyp
             {rolled ? `${read.step?.label ?? (read.number !== undefined ? fmt(read.number) : '')} · ` : ''}read from what it's judged on, {cell.parts.length}
           </span>
           {onFold && (
-            <Button onClick={onFold.toggle}>
+            <Button title={onFold.shown ? 'fold what it is judged on into its cells' : 'unfold what it is judged on, to score each'} onClick={onFold.toggle}>
               {onFold.shown ? 'fold' : 'unfold to score'}
             </Button>
           )}
@@ -1001,14 +1002,14 @@ function CellBar({ setup, cell, row, col, editor, onFold, at, room, write, onTyp
       )}
       {!out && !rolled && setup.cell === 'scale' && (
         <ButtonGroup className={styles.barGroup} label="Steps">
-          {setup.steps.map((s, i) => (
+          {setup.steps.map((s) => (
             <Button
               key={s.id}
               className={styles.barTool}
               pressed={read.step?.id === s.id}
               disabled={!editor}
               style={{ ['--tone' as string]: TONE_VAR[s.tone], ['--button-on' as string]: TONE_VAR[s.tone] }}
-              title={`${s.label} (${i + 1})`}
+              title={s.label}
               onClick={() => write({ value: read.step?.id === s.id ? undefined : s.id })}
             >
               {setup.marks ? <span className={styles.stepGlyph}>{s.glyph}</span> : <StepSquare steps={setup.steps} step={s} />} {s.label}
@@ -1018,11 +1019,11 @@ function CellBar({ setup, cell, row, col, editor, onFold, at, room, write, onTyp
       )}
       {!out && !rolled && !cell?.parts && setup.cell !== 'scale' && editor && (
         <ButtonGroup>
-          <Button onClick={onType} title="type it (Enter)">
+          <Button onClick={onType} title="type it">
             {read.number !== undefined || read.text ? 'change' : 'type'}
           </Button>
           {(read.number !== undefined || read.text) && (
-            <Button onClick={() => write({ value: undefined })} title="clear it (Backspace)">
+            <Button onClick={() => write({ value: undefined })} title="clear it">
               clear
             </Button>
           )}
@@ -1031,13 +1032,13 @@ function CellBar({ setup, cell, row, col, editor, onFold, at, room, write, onTyp
       {(setup.notRelevant || setup.confidence) && (
         <ButtonGroup className={styles.barGroup}>
           {setup.notRelevant && (
-            <Button pressed={out} disabled={!editor} title="they can't be compared here: left out of the totals (-)" onClick={() => write({ notRelevant: out ? undefined : true })}>
+            <Button pressed={out} disabled={!editor} title="they can't be compared here: left out of the totals" onClick={() => write({ notRelevant: out ? undefined : true })}>
               — doesn't apply
             </Button>
           )}
           {setup.confidence && !out &&
             CONFIDENCES.map((c) => (
-              <Button key={c} pressed={cell?.confidence === c} disabled={!editor} onClick={() => write({ confidence: cell?.confidence === c ? undefined : c })}>
+              <Button key={c} pressed={cell?.confidence === c} disabled={!editor} title={CONFIDENCE_SAID[c]} onClick={() => write({ confidence: cell?.confidence === c ? undefined : c })}>
                 {CONFIDENCE_MARK[c] ? `${CONFIDENCE_MARK[c]} ` : ''}
                 {c}
               </Button>

@@ -47,6 +47,7 @@ import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { TypeBadge } from '../cards/TypeBadge'
 import { BinIcon, DownloadIcon, EditIcon, MinusIcon, NewTabIcon, OpenIcon, PlaceIcon, ShareIcon, SpeechIcon, WriteIcon, PieceAlsoIcon, PieceCommentIcon, PieceDeleteIcon, PieceDoneIcon, PieceEditIcon, PieceFocusIcon, PieceFrameIcon, PieceLinkIcon, PieceMoveIcon, PieceSetupIcon, PieceToolsIcon, PieceUnframeIcon, PieceUnlinkIcon, PieceWhereIcon } from '../../../ui/primitives/hudIcons'
 import { Button } from '../../../ui/primitives/Button'
+import { Cells } from '../../../ui/primitives/Cells'
 import { CARRIED, carriedStyle, Landing, Marks, ZOOM_SETTLE_MS, type Handle as MarkHandle } from '../../../ui/primitives/Marks'
 import { PieceSpine, spineEntries, spineHead, spineInset, type SpineAt, type SpineTool } from './PieceSpine'
 import { nearestFirst } from '../../../model/pieceMoves'
@@ -508,7 +509,10 @@ export function CanvasView() {
             : task
               ? 'task'
               : 'link'
-    const own = inPlane && on !== 'plane' && on !== 'task' ? planeItems(on, targetId, inPlane) : []
+    // The canvas's own text has what the same text has inside a plane (D-508): edit, copy, duplicate, delete. The
+    // project title is one a workspace: never copied nor deleted.
+    const onCanvas = !focused && label?.pieceId === CANVAS && label.kind !== 'title' ? planeCtx(wid, CANVAS, editor, { cards, labels, edges, places, pieces }, { uid: user?.id, author: authorName(user) }, [0, 0], [e.clientX, e.clientY]) : null
+    const own = inPlane && on !== 'plane' && on !== 'task' ? planeItems(on, targetId, inPlane) : onCanvas ? planeItems('label', targetId, onCanvas) : []
     // Several selected: only what's done to all of them, no comment.
     if (own[0] && 'heading' in own[0]) return setMenu({ at: [e.clientX, e.clientY], what: 'selection', items: own.slice(1), head: <MenuHead name={own[0].heading} meta="what's done to all of them" /> })
     setMenu({
@@ -558,16 +562,10 @@ export function CanvasView() {
               },
             ]
           : []),
-        // A piece on other canvases too (D-302's session 3): off this one or everywhere.
-        ...(editor && !focused && piece
-          ? [
-              ...(piece.canvases
-                ? [
-                    { key: 'off', label: 'take it off this canvas', icon: <MinusIcon />, letter: 't', hint: `on ${piece.canvases.length}`, onSelect: () => takeOffHere(wsNow(), piece) },
-                    { key: 'everywhere', label: 'delete everywhere', icon: <BinIcon />, letter: 'x', danger: true, onSelect: () => useCanvasView.setState({ confirming: piece.id }) },
-                  ]
-                : []),
-            ]
+        // A piece on other canvases too (D-302's session 3): off this one. Deleting is edit's (D-180), and its `delete`
+        // asks `only from here` or `delete everywhere` (D-313): one delete in the menu, never three (D-508).
+        ...(editor && !focused && piece && piece.canvases && !(toolsOfPiece.get(piece.id)?.() ?? []).some((t) => t.key === 'delete')
+          ? [{ key: 'off', label: 'take it off this canvas', icon: <MinusIcon />, letter: 't', hint: `on ${piece.canvases.length}`, onSelect: () => takeOffHere(wsNow(), piece) }]
           : []),
       ].filter((i) => i.key !== 'comment' || !previewOpen()), // no comments while the agent's preview is open (S15)
     })
@@ -1373,9 +1371,12 @@ function Bond({ wid, piece, plane: at, zoom, layer, editor }: { wid: string; pie
             onPointerLeave={() => useCanvasView.setState((s) => (s.bondHover === piece.id ? { bondHover: null } : {}))}
             onPointerDown={(e) => e.stopPropagation()}
           >
-            <Button icon size="sm" tone="primary" label={`unlink from ${at.name || 'its plane'}`} onClick={() => void linkLens(wid, piece, null)}>
-              <PieceUnlinkIcon />
-            </Button>
+            {/* A spine's tool on the seam (D-508): the same cell, its word on the tag beside it. */}
+            <Cells label="seam">
+              <Button icon size="md" label={`unlink from ${at.name || 'its plane'}`} word="unlink" onClick={() => void linkLens(wid, piece, null)}>
+                <PieceUnlinkIcon />
+              </Button>
+            </Cells>
           </span>
         )}
       </>

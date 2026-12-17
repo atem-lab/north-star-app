@@ -285,20 +285,20 @@ function LinkBar({ edge, zoom }: { edge: Edge; zoom: number }) {
         <ButtonGroup>
           <Button
             disabled={edge.kind === FOR}
-            title={edge.kind === FOR ? 'A customer tag always points at the customer' : 'Turn the arrow around'}
+            title={edge.kind === FOR ? 'a customer tag always points at the customer' : 'turn the arrow round'}
             onClick={() => void reverseEdge(wid, edge)}
           >
-            ⇄ reverse
+            turn it round
           </Button>
           <Button
             tone="danger"
-            title="Delete or Backspace"
+            title="delete this link"
             onClick={() => {
               useCanvasView.setState({ linkSelected: null })
               void deleteEdge(wid, edge.id)
             }}
           >
-            × remove
+            delete
           </Button>
         </ButtonGroup>
       </Console>

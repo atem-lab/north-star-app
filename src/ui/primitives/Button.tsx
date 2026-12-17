@@ -7,8 +7,9 @@
 // - `size`: `sm` (the default, 24 px: rows, bars, docks, panels), `md` (30 px: the HUD's tools, a place's head), `lg`
 //   (48 px: the page's, the landing's ways in). A size is only its numbers.
 // - `tone`: main is a row's strong one (a dock's `unfocus`) in a lined box, primary the one that goes (a paper block on
-//   dark, black on light, cyan when pointed at: save, add, make, apply, sign in; at most one on a surface), danger
-//   magenta ink, hazard the solid magenta one where deleting is the point (the hazard confirm).
+//   dark, black on light, cyan when pointed at: save, add, make, apply, sign in; at most one on a surface, never a glyph
+//   alone, D-508), danger red ink (`--danger`, D-482), hazard the solid red one where deleting is the point (the hazard
+//   confirm).
 // - `working`: it is doing what it was pressed for (D-453, docs/specs/waiting.md): its rule runs in colour, its word
 //   stays as it was (never "saving…"), and it takes no second press. `ended` is how that went: the rule green (`well`,
 //   which the caller takes away after a moment) or red (`ill`, which stays until the person acts; say why in words
@@ -87,6 +88,9 @@ export function Button({ children, size = 'sm', tone, pressed, icon, label, word
     <button
       aria-label={label}
       {...rest}
+      // A glyph alone says what it does when pointed at (D-508): its `title`, else its `label`; in a column of cells the
+      // tag beside it says it, in a group of rows its word.
+      title={rest.title ?? (icon && !cell && !row ? label : undefined)}
       // At work it takes no second press: a submit button submits nothing meanwhile.
       type={working && type === 'submit' ? 'button' : type}
       className={cls}

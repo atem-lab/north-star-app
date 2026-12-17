@@ -12,7 +12,7 @@ const parts = [
   { ...moved('f-pickup', PLANE_K, 250, 175), id: 'f-slot', title: 'Pickup slot at checkout', status: 'building' as const, priority: undefined },
 ]
 const partOf = (id: string): Edge => ({ id: `po-${id}`, fromId: id, fromType: 'feature', toId: feature.id, toType: 'feature', kind: 'part-of' })
-const FOLD = aim(`[data-target="card:${feature.id}"] button[title="Fold its parts into it"]`, 0.5, 0.5)
+const FOLD = aim(`[data-target="card:${feature.id}"] button[title="fold its parts into it"]`, 0.5, 0.5)
 
 const scene: Scene = {
   id: 'parts',

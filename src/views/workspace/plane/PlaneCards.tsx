@@ -52,6 +52,7 @@ import { keysTaken } from '../../../ui/foundation/focus'
 import { boxDrag, pressDrag, type DragBox } from '../../../ui/foundation/dragPointer'
 import { focusNow } from '../../../state/address'
 import { useWhole } from '../../../state/whole'
+import { NextIcon } from '../../../ui/primitives/hudIcons'
 export type { Detail }
 
 // How a card is drawn by how big it is on screen (D-111, D-153): everything while its small text (8 px) is 4 px or more;
@@ -652,8 +653,9 @@ function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, pa
         />
         {live && <Marks zoom={zoom} short={Math.min(CARD.w, h)} tone="var(--type)" corner="var(--w-card-radius)" selected={selected} pressed={pressed} dragging={moving} target={target} peers={peers} />}
         {live && editor && !lifted && (hovered || linkingFrom) && (
-          <span className={styles.handle} data-linking={linkingFrom || undefined} onPointerDown={startLink} aria-label="Drag to another card to link">
-            <span aria-hidden>›</span>
+          // Says what it does when pointed at, its arrow drawn (D-508).
+          <span className={styles.handle} data-linking={linkingFrom || undefined} onPointerDown={startLink} aria-label="Drag to another card to link" title="drag to another card to link them">
+            <NextIcon />
           </span>
         )}
         {live && <ThreadChip wid={wid} thread={thread} zoom={zoom} />}

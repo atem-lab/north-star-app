@@ -402,9 +402,11 @@
   justify-content: flex-start;
 }
 
+/* Pointed at, as every button is (D-508): the grey fill, its words strong; no colour of its own. */
 .add:hover {
   border-color: var(--fg-faint);
-  color: var(--accent-magenta);
+  background: var(--state-hover);
+  color: var(--fg-strong);
 }
 
 .add[data-open] {

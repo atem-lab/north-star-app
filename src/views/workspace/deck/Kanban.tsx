@@ -74,7 +74,7 @@ import { Rule } from '../../../ui/primitives/Rule'
 import styles from './Kanban.module.css'
 import { DECK_PX } from '../../../model/world'
 import { keysTaken } from '../../../ui/foundation/focus'
-import { CheckIcon, CloseIcon, LimitIcon, NextIcon, PrevIcon } from '../../../ui/primitives/hudIcons'
+import { BinIcon, CheckIcon, LimitIcon, NextIcon, PrevIcon } from '../../../ui/primitives/hudIcons'
 import { plural } from '../../../model/words'
 import { PieceLayer } from '../canvas/PieceLayer'
 import { focusNow } from '../../../state/address'
@@ -787,8 +787,9 @@ function ColumnHead({ col, n, count, holds, live, editor, naming, first, last, a
         <CheckIcon />
       </Button>
       {!alone && (
-        <Button icon tone="danger" title={count ? `take it away: its ${count} task${count > 1 ? 's go' : ' goes'} to the column ${first ? 'after' : 'before'} it` : 'take it away'} aria-label="Delete the column" onClick={onDelete}>
-          <CloseIcon />
+        <Button icon tone="danger" title={count ? `delete it: its ${count} task${count > 1 ? 's go' : ' goes'} to the column ${first ? 'after' : 'before'} it` : 'delete it'} aria-label="Delete the column" onClick={onDelete}>
+          {/* Deleting is the bin everywhere (D-508). */}
+          <BinIcon />
         </Button>
       )}
     </ButtonGroup>

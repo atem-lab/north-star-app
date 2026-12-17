@@ -1001,9 +1001,14 @@ export function WeekTools({ piece, compact }: { piece: Pick<Piece, 'kind'> & { i
       ) : STRIP_SCALES.map((sc) => (
         <DockAction key={sc.name} label={sc.name} pressed={sc === near && Math.abs(Math.log(ppd / sc.ppd)) < 0.25} title={`${sc.ppd} px a day (a pinch on it changes it too)`} onClick={() => scaleStrip(piece.id, sc.ppd)} />
       ))}
-      <DockAction label="‹" title="a week back" onClick={() => step(-1)} />
+      {/* Drawn arrows, as on its console on the canvas (D-508). */}
+      <Button icon label="a week back" onClick={() => step(-1)}>
+        <PrevIcon />
+      </Button>
       <DockAction label="today" pressed={onToday} title="back to today" onClick={() => toToday(piece.id)} />
-      <DockAction label="›" title="a week on" onClick={() => step(1)} />
+      <Button icon label="a week on" onClick={() => step(1)}>
+        <NextIcon />
+      </Button>
     </>
   )
 }
@@ -1016,13 +1021,13 @@ export function TimelineWeeks({ piece, toolClass }: { piece: WithId<Piece>; tool
   const step = (by: number) => glideStrip(piece.id, { from: stripOf(piece.id).from + by * 7 })
   return (
     <ButtonGroup label="Weeks">
-      <Button icon className={toolClass} title="a week back" aria-label="A week back" onClick={() => step(-1)}>
+      <Button icon className={toolClass} label="a week back" onClick={() => step(-1)}>
         <PrevIcon />
       </Button>
       <Button className={toolClass} pressed={onToday} title="back to today" onClick={() => toToday(piece.id)}>
         today
       </Button>
-      <Button icon className={toolClass} title="a week on" aria-label="A week on" onClick={() => step(1)}>
+      <Button icon className={toolClass} label="a week on" onClick={() => step(1)}>
         <NextIcon />
       </Button>
     </ButtonGroup>

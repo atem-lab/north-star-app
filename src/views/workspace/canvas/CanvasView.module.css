@@ -187,9 +187,18 @@
 /* Its `unlink`, in its middle at screen size: the kit's one that goes, a block in the plane's colour (its go colours
    are the plane's here); cyan when pointed at, as every one that goes. Down a side seam
    it hangs left of it, so it never covers a spine (the lens's when it's on the right, the plane's when on the left). */
+/* The seam's `unlink`: a cell of a spine in the plane's colour, as every tool on a piece is (D-508): its glyph in the
+   spine's ink, a block of that ink when pointed at, its word on a tag beside it. */
 .unlinkAt {
-  --button-go: var(--host);
-  --button-go-ink: var(--on-accent);
+  --fg: var(--on-accent);
+  --fg-dim: var(--on-accent);
+  --fg-strong: var(--on-accent);
+  --state-hover: color-mix(in srgb, var(--on-accent) var(--mix-pick), transparent);
+  --cell-ink: var(--host);
+  --cell-say: var(--host);
+  --cell-say-ink: var(--on-accent);
+  --button-h: var(--spine-cell);
+  --spine-cell: calc(var(--control) + var(--space-1));
   position: absolute;
   z-index: var(--z-3);
   width: 0;
@@ -198,6 +207,9 @@
 
 .unlinkAt > * {
   position: absolute;
+  width: var(--piece-spine-open);
+  background: var(--host);
+  color: var(--on-accent);
   translate: -50% -50%;
   scale: var(--zs, 1);
 }

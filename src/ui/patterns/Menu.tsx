@@ -116,6 +116,8 @@ export function Menu({ word, label, summary, items, up, right, alignEnd, primary
         data-hud={(icon && hud) || undefined}
         aria-controls={open ? id : undefined}
         aria-label={ariaLabel}
+        // A glyph alone says what it opens when pointed at, as a Button's does (D-508).
+        title={icon && !row && !cell ? ariaLabel : undefined}
         data-learn={learnAs}
         onClick={() => (open ? close(false) : setOpen(true))}
         onKeyDown={(e) => {

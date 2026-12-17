@@ -97,11 +97,10 @@ export function PackageBand({ card, facts, members, editor, onFold, className, o
           <i key={m.id} data-on style={{ background: CARD_TONE[m.type] }} />
         ))}
       </span>
-      {editor && (
-        <button /* kit-ok: on the package's band at the world's size: the Button's cell drawn in world units (D-344) */ className={styles.fold} onPointerDown={(e) => e.stopPropagation()} onClick={onFold} title="Fold its members into it">
-          − {members.length}
-        </button>
-      )}
+      {/* As a card's `+ N parts`: there for everyone, pressed only by an editor, its words the folded one's (D-508). */}
+      <button /* kit-ok: on the package's band at the world's size: the Button's cell drawn in world units (D-344) */ className={styles.fold} disabled={!editor} onPointerDown={(e) => e.stopPropagation()} onClick={onFold} title="fold its members into it">
+        − {members.length} inside
+      </button>
     </CardFace>
   )
 }
@@ -239,7 +238,7 @@ function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, 
           <button /* kit-ok: a card face's `+ N parts`, at the world's size: the Button's cell drawn in world units (D-344) */
             className={styles.fold}
             disabled={!editor}
-            title={typeCan(card.type, 'holds') ? 'Lay what it holds out on the plane' : card.folded ? 'Unfold its parts onto the plane' : 'Fold its parts into it'}
+            title={typeCan(card.type, 'holds') ? 'lay what it holds out on the plane' : card.folded ? 'unfold its parts onto the plane' : 'fold its parts into it'}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={onFold}
           >

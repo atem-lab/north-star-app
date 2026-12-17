@@ -357,11 +357,11 @@ export function TableView({ piece, view, live, editor, onCard, onView, onCanvas 
 
         {live && editor && (
           <>
-            <Button icon data-col style={box(width, 0, T.add, T.head)} title="add a column" aria-label="Add a column" onPointerDown={own} onClick={() => openSetup(piece.id, 'cols' satisfies TableTab)}>
+            <Button icon data-col style={box(width, 0, T.add, T.head)} label="add a column" onPointerDown={own} onClick={() => openSetup(piece.id, 'cols' satisfies TableTab)}>
               <PlusIcon />
             </Button>
+            {/* Words, as the matrix's `+ row` is; a glyph alone (the column's +) is drawn (D-508). */}
             <Button
-              icon
               style={box(0, bottom, nameW, T.add)}
               title="add a named row"
               aria-label="Add a row"

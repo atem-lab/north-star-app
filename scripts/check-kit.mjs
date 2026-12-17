@@ -36,6 +36,10 @@ const RULES = {
     ['menuHost', /<(?:MenuPanel|PromptPanel)\b/g],
     ['bracketSpan', /<span[^>]*>\s*[[\]]\s*<\/span>/g],
     ['rawLimit', /maxLength=\{\d+\}/g],
+    // D-508: a glyph alone filled at rest (every icon button is filled only when pointed at; at most one primary, with
+    // words), and a key written into a button's hover words (keys are shown only in `?` and the lessons, D-344, D-355).
+    ['filledGlyph', /<Button\b[^>]*\bicon\b[^>]*\btone="primary"|<Button\b[^>]*\btone="primary"[^>]*\bicon\b/g],
+    ['keyInWord', /title=\{?[`'"][^`'"]*\((?:⌘|⇧|Enter|Esc|Backspace|Delete|\d|-)[^)]*\)[`'"]/g],
     // D-358: a card's colour under its old second name (CARD_TONE, ui/foundation/cardTone.ts).
     ['typeAccent', /\bTYPE_ACCENT\b/g],
   ],

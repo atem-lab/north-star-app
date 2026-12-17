@@ -100,8 +100,14 @@
     "windowKeys": 4,
     "rafLoop": 2
   },
+  "src/views/workspace/canvas/FinderTool.tsx": {
+    "keyInWord": 1
+  },
   "src/views/workspace/canvas/MoveToCanvas.tsx": {
     "windowKeys": 1
+  },
+  "src/views/workspace/canvas/SetupShell.tsx": {
+    "keyInWord": 1
   },
   "src/views/workspace/canvas/collab.tsx": {
     "rafLoop": 4
@@ -117,6 +123,9 @@
   },
   "src/views/workspace/deck/Timeline.tsx": {
     "rafLoop": 4
+  },
+  "src/views/workspace/documents/DocEditor.tsx": {
+    "keyInWord": 1
   },
   "src/views/workspace/documents/Documents.tsx": {
     "windowKeys": 1
@@ -153,7 +162,8 @@
     "menuFrame": 1
   },
   "src/views/workspace/threads/Threads.tsx": {
-    "rafLoop": 1
+    "rafLoop": 1,
+    "filledGlyph": 1
   },
   "src/views/workspaces/WorkspacePicture.tsx": {
     "kindSwitch": 2

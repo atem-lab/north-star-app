@@ -9175,3 +9175,32 @@ is deleting's: its glyph red at rest, a red block (`--danger`, `--on-danger`) wh
   motion). The arrow is `BackIcon` in hudIcons.tsx. The link's name is "Back to your workspaces".
 - **Why:** the mark alone didn't say it was a way back.
 - **Not yet:** the user to see it in the real app.
+
+### D-508 · 2026-12-18 · Accepted (the user, after D-505: "evet, canvas'taki diğer bileşenleri de tara"; then "sadece canvas üzerinde componentlere odaklan şimdilik"): one behaviour per kind of control on the canvas
+**Context:** after D-505 a read of the canvas's components found the same kind of control acting differently from one
+piece, bar or menu to the next: a glyph button filled at rest (the seam's `unlink`, a task sheet's `+ log what it
+taught`), deleting under three names and two icons, hover words on some buttons and not their siblings (Button's own
+comment said `label` showed on hover; it didn't), keys written in hover words (keys are shown only in `?` and lessons,
+D-344), typed glyphs beside drawn ones, the canvas's text with almost nothing on its right-click.
+**Decision:** on the canvas: (1) a glyph button says what it does when pointed at: Button and Menu make `label` its hover
+word unless `title` says more (in `Cells` the tag says it, in rows the word); (2) nothing is filled at rest: no glyph alone
+`primary` (check:kit's `filledGlyph`), a task sheet's `+ log what it taught` plain, the seam's `unlink` a spine's cell
+(the plane's colour, a block of its ink when pointed at, its word on the tag); (3) deleting is `delete` with the bin, red:
+a link (its bar and right-click), a deck's column; a piece's right-click one `delete` in edit (it asks only here or
+everywhere, D-313), `take it off this canvas` at rest; (4) the same action the same word: `turn it round`, `also on…`
+(with the spine's icon), `take it off this plane`; (5) symbols drawn, never typed on a button: a timeline's week arrows in
+its dock too, a card's link handle, a section's name edge `top`/`left` as words, the table's `+ row` words like the
+matrix's, `package these` with the package type's icon; (6) hover words lowercase, no keys in them (check:kit's
+`keyInWord`), no D-numbers; every button of the text bar, the matrix's cell bar (its confidences say what each means,
+`CONFIDENCE_SAID`) says what it does; (7) folding reads alike: `+ N`/`− N` on a matrix head both ways, a package band
+`− N inside` there for a viewer too, unpressable as a card's `+ N parts` is; the matrix's add card greys when pointed at
+as every button does, no magenta; (8) the canvas's own text has the right-click text has in a plane (edit, copy,
+duplicate, delete), the project title left out.
+**Left (off the canvas, the user: later):** Docs' page and reader window (`done` filled, two primaries, delete not red in
+a document's dock, actions named and ordered apart), the threads panel's deletes, the setup panel's `done`/`close`, the
+HUD's `find (⌘F)` and fit's key: today's are in check:kit's baseline. **Asked, not decided:** Escape in fields (keep,
+revert, drop), a table cell's bar like the matrix's, a package band's link handle (comments say it has one; it hasn't).
+**Checked:** typecheck, check:tokens, check:kit, check:gallery, unit tests (1514), check:flows (49), check:scenes, the
+live gallery for the folders changed; the link bar, text bar, package band in the gallery and the seam's unlink in its
+flow, in headless Chrome. **Not yet:** the user to see it in the real app.
+

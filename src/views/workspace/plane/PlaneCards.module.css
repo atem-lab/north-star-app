@@ -70,6 +70,11 @@
   cursor: crosshair;
 }
 
+.handle > svg {
+  width: 1em;
+  height: 1em;
+}
+
 .handle:hover {
   color: var(--fg-strong);
 }

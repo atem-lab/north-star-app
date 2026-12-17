@@ -832,17 +832,19 @@ function TitleFields({ wid, id, name, description }: { wid: string; id: string; 
   )
 }
 
-const SCALES: [TextScale, string][] = [['small', 'S'], ['medium', 'M'], ['large', 'L']]
-const SIZES: [HeadingSize, string][] = [['heading', 'H1'], ['subheading', 'H2'], ['minor', 'H3']]
+// Each with what it is said as when pointed at (D-508: every button in the bar says what it does).
+const SCALES: [TextScale, string, string][] = [['small', 'S', 'small'], ['medium', 'M', 'medium'], ['large', 'L', 'large']]
+const SIZES: [HeadingSize, string, string][] = [['heading', 'H1', 'heading'], ['subheading', 'H2', 'subheading'], ['minor', 'H3', 'minor heading']]
 // A quarter turn either way (D-156): ↺ reads upwards, ↻ downwards; pressed again, it's level again.
 const TURNS: [90 | -90, ReactNode, string][] = [
   [90, <TurnLeftIcon key="l" />, 'turn left: reads upwards'],
   [-90, <TurnRightIcon key="r" />, 'turn right: reads downwards'],
 ]
-// Where a section's name sits (D-157): in the top edge, or up the left one.
+// Where a section's name sits (D-157): in the top edge, or up the left one. Words, as the sizes are: no typed glyph
+// (D-508).
 const SIDES: ['top' | 'left', string, string][] = [
-  ['top', '⌐ top', 'name in the top edge'],
-  ['left', '⌊ left', 'name up the left edge'],
+  ['top', 'top', 'name in the top edge'],
+  ['left', 'left', 'name up the left edge'],
 ]
 
 // Under the selected one, at the screen's own size: how it's set, the Console named by its kind (D-347). A heading
@@ -859,8 +861,8 @@ function LabelBar({ l, zoom }: { l: Label; zoom: number }) {
     <Console at="under" fill={false} name={kind} aria-label={kind} className={styles.bar} data-learn="text-bar" data-screen-sized style={{ ...zsOf(zoom), transform: `scale(${1 / zoom})` }} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
       {sizes.length > 0 && (
         <ButtonGroup label="Size">
-          {sizes.map(([s, name]) => (
-            <Button key={s} pressed={named ? headingSize(l) === s : scale === s} onClick={() => set(named ? { size: s as HeadingSize } : { scale: s as TextScale })}>
+          {sizes.map(([s, name, said]) => (
+            <Button key={s} title={said} pressed={named ? headingSize(l) === s : scale === s} onClick={() => set(named ? { size: s as HeadingSize } : { scale: s as TextScale })}>
               {name}
             </Button>
           ))}
@@ -870,13 +872,13 @@ function LabelBar({ l, zoom }: { l: Label; zoom: number }) {
         <>
           <span className={styles.rule2} />
           <ButtonGroup label="Style">
-            <Button icon pressed={!!l.bold} title="bold" style={{ fontWeight: 'var(--weight-bold)' }} onClick={() => set({ bold: l.bold ? undefined : true })}>
+            <Button icon pressed={!!l.bold} label="bold" style={{ fontWeight: 'var(--weight-bold)' }} onClick={() => set({ bold: l.bold ? undefined : true })}>
               B
             </Button>
-            <Button icon pressed={!!l.italic} title="italic" style={{ fontStyle: 'italic' }} onClick={() => set({ italic: l.italic ? undefined : true })}>
+            <Button icon pressed={!!l.italic} label="italic" style={{ fontStyle: 'italic' }} onClick={() => set({ italic: l.italic ? undefined : true })}>
               I
             </Button>
-            <Button icon pressed={!!l.caps} title="capitals" onClick={() => set({ caps: l.caps ? undefined : true })}>
+            <Button icon pressed={!!l.caps} label="capitals" onClick={() => set({ caps: l.caps ? undefined : true })}>
               AA
             </Button>
           </ButtonGroup>
@@ -887,7 +889,7 @@ function LabelBar({ l, zoom }: { l: Label; zoom: number }) {
           <span className={styles.rule2} />
           <ButtonGroup label="Turn">
             {TURNS.map(([t, glyph, name]) => (
-              <Button key={t} icon pressed={l.rotate === t} aria-label={name} title={name} onClick={() => set({ rotate: l.rotate === t ? undefined : t })}>
+              <Button key={t} icon pressed={l.rotate === t} label={name} onClick={() => set({ rotate: l.rotate === t ? undefined : t })}>
                 {glyph}
               </Button>
             ))}
@@ -899,7 +901,7 @@ function LabelBar({ l, zoom }: { l: Label; zoom: number }) {
           <span className={styles.rule2} />
           <ButtonGroup label="Name's edge">
             {SIDES.map(([s, glyph, name]) => (
-              <Button key={s} icon pressed={(l.side ?? 'top') === s} title={name} onClick={() => set({ side: s === 'left' ? 'left' : undefined })}>
+              <Button key={s} pressed={(l.side ?? 'top') === s} title={name} onClick={() => set({ side: s === 'left' ? 'left' : undefined })}>
                 {glyph}
               </Button>
             ))}
@@ -920,10 +922,10 @@ function LabelBar({ l, zoom }: { l: Label; zoom: number }) {
       ))}
       <span className={styles.rule2} />
       <ButtonGroup>
-        <Button title="or double-click it" onClick={() => useCanvasView.setState({ labelEditing: l.id })}>
+        <Button title={kind === 'section' ? 'rename it, or double-click it' : 'write in it, or double-click it'} onClick={() => useCanvasView.setState({ labelEditing: l.id })}>
           {kind === 'section' ? 'rename' : 'edit'}
         </Button>
-        <Button tone="danger" title={kind === 'section' ? 'delete (Delete); what it holds stays' : 'delete (Delete)'} onClick={() => void deleteLabel(wid, l)}>
+        <Button tone="danger" title={kind === 'section' ? 'delete it; what it holds stays' : 'delete it'} onClick={() => void deleteLabel(wid, l)}>
           delete
         </Button>
       </ButtonGroup>

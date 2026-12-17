@@ -72,7 +72,7 @@ function several(c: Ctx, n: number): PromptEntry[] {
     ...(c.editor
       ? [
           ...(packable.length
-            ? [{ key: 'pkg', label: `package ${packable.length === picked.length ? 'these' : `the ${packable.length} cards`}`, glyph: '▣', letter: 'p', tone: 'var(--accent-blue)', onSelect: () => setSelection([packageThese(c.wid, packable, c.all)]) }]
+            ? [{ key: 'pkg', label: `package ${packable.length === picked.length ? 'these' : `the ${packable.length} cards`}`, icon: createElement(TypeIcon, { name: typeDef('package').icon }), letter: 'p', tone: typeDef('package').tone, onSelect: () => setSelection([packageThese(c.wid, packable, c.all)]) }]
             : []),
           { key: 'dup', label: 'duplicate them', quick: true, icon: icon(DuplicateIcon), letter: 'd', onSelect: () => setSelection(copyCards(c.wid, c.plane, picked, c.edges, by2(), texts)) },
           {
@@ -129,7 +129,7 @@ function cardItems(c: Ctx, id: string): PromptEntry[] {
             : [{ key: 'retype', label: 'change type…', icon: icon(MoveIcon), onSelect: () => (setSelection([id]), useCanvasView.setState({ retyping: id })) }]),
           ...(elsewhere(card, c.places, c.plane).length
             ? [
-                { key: 'off', label: 'take off this plane', icon: icon(MinusIcon), onSelect: () => deleteHere(c.wid, c.plane, [card], c) },
+                { key: 'off', label: 'take it off this plane', icon: icon(MinusIcon), onSelect: () => deleteHere(c.wid, c.plane, [card], c) },
                 everywhere(c, [card]),
               ]
             : [{ key: 'del', label: 'delete', icon: icon(BinIcon), danger: true, onSelect: () => deleteHere(c.wid, c.plane, [card], c) }]),
@@ -163,7 +163,7 @@ function linkItems(c: Ctx, id: string): PromptEntry[] {
     ...(e.kind === 'for' ? [] : [{ key: 'rev', label: 'turn it round', quick: true, icon: icon(TurnRightIcon), letter: 'r', onSelect: () => void reverseEdge(c.wid, e) }]),
     { key: 'kind', heading: 'kind' },
     ...LINK_KINDS.map((g) => ({ key: `k-${g.kind}`, label: g.label, glyph: '━', tone: linkTone(g.kind), checked: e.kind === g.kind, onSelect: () => void updateEdge(c.wid, id, { kind: g.kind }) })),
-    { key: 'del', label: 'remove', icon: icon(BinIcon), danger: true, onSelect: () => void deleteEdge(c.wid, id) },
+    { key: 'del', label: 'delete', icon: icon(BinIcon), danger: true, onSelect: () => void deleteEdge(c.wid, id) },
   ]
 }
 

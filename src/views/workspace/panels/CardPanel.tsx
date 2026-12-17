@@ -316,7 +316,7 @@ function ManyInside({ cards, texts, editor }: { cards: Card[]; texts: Label[]; e
       {editor && packable.length > 0 && (
         <PanelSection n={4} name="package">
           <ButtonGroup>
-            <Button onClick={() => setSelection([packageThese(wid, packable, every)])} title="One thing to rate and rank, holding these cards (D-239)">
+            <Button onClick={() => setSelection([packageThese(wid, packable, every)])} title="one thing to rate and rank, holding these cards">
               package these {packable.length}
             </Button>
           </ButtonGroup>

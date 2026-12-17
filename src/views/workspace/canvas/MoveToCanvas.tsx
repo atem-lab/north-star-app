@@ -19,7 +19,7 @@ import { runCells } from '../../../ui/primitives/Appear'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { ContextMenu } from '../../../ui/patterns/ContextMenu'
 import { MenuHead } from '../../../ui/patterns/MenuHead'
-import { BinIcon, LinkIcon, MinusIcon, PlusIcon } from '../../../ui/primitives/hudIcons'
+import { BinIcon, MinusIcon, PieceAlsoIcon, PlusIcon } from '../../../ui/primitives/hudIcons'
 import { useWs, useWsNow, type WorkspaceCtx } from './context'
 import { shownPieces } from './shownBox'
 import { labelBox } from '../text/TextItems'
@@ -163,7 +163,7 @@ function WherePrompt({ asked, onClose }: { asked: { pieces: string[]; screen: [n
       onSelect: () => id !== ws.canvas && navigate(canvasPath(ws.wid, id)),
     })),
     { key: 'rule', heading: '' },
-    { key: 'also', label: 'also on canvas…', icon: <LinkIcon />, letter: 'a', onSelect: () => (useCanvasView.setState({ toCanvas: { pieces: [p.id], labels: [], screen: asked.screen, share: true } }), 'keep' as const) },
+    { key: 'also', label: 'also on…', icon: <PieceAlsoIcon />, letter: 'a', onSelect: () => (useCanvasView.setState({ toCanvas: { pieces: [p.id], labels: [], screen: asked.screen, share: true } }), 'keep' as const) },
     { key: 'off', label: 'take it off this canvas', icon: <MinusIcon />, letter: 't', onSelect: () => takeOffHere(now(), p) },
     { key: 'delete', label: 'delete everywhere', icon: <BinIcon />, letter: 'x', danger: true, onSelect: () => useCanvasView.setState({ confirming: p.id }) },
   ]

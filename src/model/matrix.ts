@@ -65,6 +65,8 @@ export type MatrixSetup = {
 
 // `documented` needs no mark (D-136).
 export const CONFIDENCE_MARK: Record<Confidence, string> = { documented: '', inferred: '~', guess: '?' }
+// What each says, pointed at (D-508).
+export const CONFIDENCE_SAID: Record<Confidence, string> = { documented: 'written down somewhere you can point to', inferred: 'worked out from what is known', guess: 'a guess, not checked' }
 
 export type Cell = {
   matrixId: string

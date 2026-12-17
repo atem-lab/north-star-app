@@ -87,7 +87,7 @@ export function TaskSheet({ task, card, finished, selected, live, lifted, learn,
         </span>
       )}
       {learn && (
-        <Button tone="primary" className={styles.learn} title="log what it taught on its card, as evidence" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => (e.stopPropagation(), learn())}>
+        <Button className={styles.learn} title="log what it taught on its card, as evidence" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => (e.stopPropagation(), learn())}>
           + log what it taught
         </Button>
       )}
