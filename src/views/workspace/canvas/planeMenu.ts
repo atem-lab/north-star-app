@@ -15,7 +15,7 @@ import { TEXT_GLYPH } from './glyphs'
 import { linkTone } from '../plane/PlaneLinks'
 import { clipboard, deleteHere, onPlane, packageThese, pasteSame, selectedIds, setSelection } from './selection'
 import { foldsOf } from '../../../model/cardInside'
-import { addableTypes, firstOwnType, typeCan, typeDef, typeWord } from '../../../model/cardTypes'
+import { addableTypes, firstOwnType, isKnownType, typeCan, typeDef, typesInOrder, typeWord } from '../../../model/cardTypes'
 import { TypeIcon } from '../../../ui/primitives/TypeIcon'
 import { TypeMark } from '../cards/TypeMark'
 import { plural } from '../../../model/words'
@@ -115,11 +115,11 @@ function cardItems(c: Ctx, id: string): PromptEntry[] {
       ? [{ key: 'fold', label: `${card.folded ? 'unfold' : 'fold'} ${plural(parts, 'part')}`, icon: icon(FoldIcon), onSelect: () => void foldCard(c.wid, card, !card.folded) }]
       : []),
     { key: 'copy', label: 'copy', quick: true, icon: icon(CopyIcon), onSelect: () => Object.assign(clipboard, { cards: [card], labels: [], edges: c.edges, pasted: 0 }) },
-    // Its type itself, in the card types window (D-499 step 3.1): changed there by an editor when it's the workspace's
-    // own, read by anyone.
-    ...(typeCan(card.type, 'holds')
+    // Its type itself, in the card types window (D-499 step 3.1): `edit` only where it can be changed (an editor, the
+    // workspace's own type), `see` otherwise; a card whose type is gone has none to open (another type is offered below).
+    ...(typeCan(card.type, 'holds') || !isKnownType(card.type)
       ? []
-      : [{ key: 'type', label: c.editor ? 'edit its type…' : 'see its type…', icon: createElement(TypeIcon, { name: typeDef(card.type).icon }), tone: typeDef(card.type).tone, onSelect: () => useCanvasView.setState({ typesOpen: card.type }) }]),
+      : [{ key: 'type', label: c.editor && !typeDef(card.type).fixed ? 'edit its type…' : 'see its type…', icon: createElement(TypeIcon, { name: typeDef(card.type).icon }), tone: typeDef(card.type).tone, onSelect: () => useCanvasView.setState({ typesOpen: card.type }) }]),
     ...(c.editor
       ? [
           { key: 'dup', label: 'duplicate', quick: true, icon: icon(DuplicateIcon), letter: 'd', onSelect: () => setSelection(copyCards(c.wid, c.plane, [card], c.edges, by2())) },
@@ -206,7 +206,7 @@ function emptyItems(c: Ctx): PromptEntry[] {
     { key: 'rule', heading: '' },
     { key: 'existing', label: 'existing card…', icon: icon(LinkIcon), letter: 'e', sub: 'one already on another plane', onSelect: () => useCanvasView.setState({ bringing: { plane: c.plane, at: c.at, screen: c.screen } }) },
     // The types themselves, as in the `+` (D-499 step 3.1).
-    { key: 'types', label: 'card types…', icon: createElement(TypeIcon, { name: 'star' }), sub: 'make one of your own', onSelect: () => useCanvasView.setState({ typesOpen: firstOwnType() ?? 'customer' }) },
+    { key: 'types', label: 'card types…', icon: createElement(TypeIcon, { name: 'star' }), sub: 'make one of your own', onSelect: () => useCanvasView.setState({ typesOpen: firstOwnType() ?? typesInOrder()[0].id }) },
   ]
 }
 

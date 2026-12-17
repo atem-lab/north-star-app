@@ -6,6 +6,7 @@ import { ownTypeDef, type CardTypeDoc } from '../../../model/ownTypes'
 import { createCardType, deleteCardType, updateCardType } from '../../../ops/cardTypes'
 import { DELETE, type OpCtx } from '../../../ops/types'
 import { counterIds } from '../../../ops/newId'
+import { OWN_TYPE_FIELDS_MAX, OWN_TYPES_MAX } from '../../../model/limits'
 
 import type { Card } from '../../../model/cards'
 import { CardTypeWindow, type TypeEdit } from './CardTypeWindow'
@@ -20,8 +21,8 @@ function Open({ first }: { first: string }) {
 // Changed where it's shown (step 3.3): the real ops on a made-up store, so a refusal, a new field's key and the card
 // on the right are the app's.
 // With `cards`, the workspace holds Advertising, a Revenue with an amount and a kind: deleting either asks first.
-function Editable({ first, cards = [] }: { first: string; cards?: Card[] }) {
-  const [docs, setDocs] = useState<CardTypeDoc[]>(() => (knowOwnType(), [REVENUE]))
+function Editable({ first, cards = [], start = [REVENUE] }: { first: string; cards?: Card[]; start?: CardTypeDoc[] }) {
+  const [docs, setDocs] = useState<CardTypeDoc[]>(() => (knowOwnType(), start))
   const [current, setCurrent] = useState(first)
   const ctx = (): OpCtx => ({ ws: { cardTypes: docs, cards } as unknown as OpCtx['ws'], actor: { uid: 'alice', name: 'Alice' } as OpCtx['actor'], now: Date.now(), newId: counterIds('g') })
   const edit: TypeEdit = {
@@ -62,6 +63,14 @@ function Editable({ first, cards = [] }: { first: string; cards?: Card[] }) {
   return <CardTypeWindow pack={typesInOrder()} own={docs.map(ownTypeDef)} stored={docs} edit={edit} cards={cards} current={current} onPick={setCurrent} onClose={() => {}} workspaceName="Pazar" />
 }
 
+// As many own types as a workspace may hold, one with as many fields as a type may hold: nothing more is offered.
+const MANY: CardTypeDoc[] = [
+  { ...REVENUE, fields: Array.from({ length: OWN_TYPE_FIELDS_MAX }, (_, i) => ({ key: `f${i + 1}`, label: `Field ${i + 1}`, kind: 'text' })) },
+  ...Array.from({ length: OWN_TYPES_MAX - 1 }, (_, i) => ({ id: `ct-t${i + 1}`, name: `Type ${i + 1}`, tone: 'sand' }) as CardTypeDoc),
+]
+// A type written by hand outside the app: a field that is nothing, a choice whose values are one string, an unknown kind.
+const CRAFTED = { ...REVENUE, fields: [null, { key: 'kind', label: 'Kind', kind: 'choice', options: 'sales,ads' }, { key: 'size', label: 'Size', kind: 'weird' }] } as unknown as CardTypeDoc
+
 export default example({
   name: 'CardTypeWindow',
   place: 'canvas/cards',
@@ -76,5 +85,8 @@ export default example({
     'a new type, named first': () => <Editable first="+new" />,
     'the pack’s six, beside one to change': () => <Editable first="idea" />,
     'one with a card: deleting a field asks, the type can’t go': () => <Editable first="ct-revenue" cards={[OWN_CARD]} />,
+    'as many types as it may hold: no new one': () => <Editable first="+new" start={MANY} />,
+    'as many fields as a type may hold: no new one': () => <Editable first="ct-revenue" start={MANY} />,
+    'a type written by hand, read safely': () => <Editable first="ct-revenue" start={[CRAFTED]} />,
   },
 })

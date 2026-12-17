@@ -6,6 +6,7 @@ import { typesInOrder } from '../../../model/cardTypes'
 import { ownTypeDef } from '../../../model/ownTypes'
 import type { CardTypeDef } from '../../../model/cardTypes'
 import { plural } from '../../../model/words'
+import { OWN_TYPES_MAX } from '../../../model/limits'
 import { Button } from '../../../ui/primitives/Button'
 import { Row, Section } from '../../../ui/patterns/SettingsForm'
 import { NEW_TYPE, useCanvasView } from '../canvas/viewStore'
@@ -17,6 +18,8 @@ const open = (id: string) => useCanvasView.setState({ typesOpen: id })
 export function CardTypesSettings({ editor }: { editor: boolean }) {
   const { cardTypes, cards } = useWs()
   const own = (cardTypes ?? []).map(ownTypeDef)
+  // As many as a workspace may hold of its own: the op would refuse one more, so it isn't offered.
+  const full = own.length >= OWN_TYPES_MAX
   const count = (id: string) => cards.filter((c) => c.type === id).length
   const row = (t: CardTypeDef) => (
     <Row
@@ -44,8 +47,8 @@ export function CardTypesSettings({ editor }: { editor: boolean }) {
       >
         {own.map(row)}
         {editor && (
-          <Row label="a new type" hint="A name, a colour, a sign and fields. It joins every plane's +.">
-            <Button size="sm" onClick={() => open(NEW_TYPE)}>
+          <Row label="a new type" hint={full ? `A workspace holds at most ${OWN_TYPES_MAX}; delete one to make another.` : "A name, a colour, a sign and fields. It joins every plane's +."}>
+            <Button size="sm" disabled={full} onClick={() => open(NEW_TYPE)}>
               + new type
             </Button>
           </Row>

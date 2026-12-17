@@ -10,7 +10,7 @@ import { addCard } from '../../../data/cards'
 import { cardsOn } from '../../../data/places'
 import { addLabel, CANVAS, PARA_W, STICKY_H, STICKY_W, TITLE_W } from '../../../data/labels'
 import { snap } from '../../../data/grid'
-import { bringIntoView, canvasCenter, NEW_TYPE, planeMiddle, useCanvasView } from './viewStore'
+import { bringIntoView, canvasCenter, planeMiddle, useCanvasView } from './viewStore'
 import { Menu } from '../../../ui/patterns/Menu'
 import { learn } from '../../../onboarding/learn'
 import { GuideTool } from '../../../onboarding/GuideTool'
@@ -24,9 +24,6 @@ import { shownPieces } from './shownBox'
 import { useAuthor } from '../text/TextItems'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { addableTypes, firstOwnType, typeDef, typesInOrder, typeWord } from '../../../model/cardTypes'
-import { ownTypeDef } from '../../../model/ownTypes'
-import { cardTypeWindow } from '../cardTypes/cardTypes.parts'
-import { PartView } from '../../../ui/patterns/PartView'
 import { TypeMark } from '../cards/TypeMark'
 import { TypeIcon } from '../../../ui/primitives/TypeIcon'
 import { usePlace } from '../places/placeStore'
@@ -66,45 +63,7 @@ export function SideNav({ wid, focused, editor }: { wid: string; focused?: WithI
       <FitTool plane={focused?.id ?? null} />
       <FinderTool />
       <GuideTool />
-      <CardTypesDoor wid={wid} editor={editor} />
     </>
-  )
-}
-
-// The card types window (D-499 step 3.1), opened by the `+`'s `card types…` and a card's `edit its type…`: the pack's
-// six to read, the workspace's own to make, change and delete (owners and editors; a viewer reads them all).
-function CardTypesDoor({ wid, editor }: { wid: string; editor: boolean }) {
-  const open = useCanvasView((s) => s.typesOpen)
-  const { cardTypes, cards, workspace } = useWs()
-  if (!open) return null
-  const docs = cardTypes ?? []
-  const pick = (id: string) => useCanvasView.setState({ typesOpen: id })
-  return (
-    <PartView of={cardTypeWindow}>
-      {(m) => (
-        <m.CardTypeWindow
-          pack={typesInOrder()}
-          own={docs.map(ownTypeDef)}
-          stored={docs}
-          edit={
-            editor
-              ? {
-                  // Its id is known once the write is made (a name's id may be taken, `-2`); the window goes to it then,
-                  // and stays where it is when it was refused (said in the toast).
-                  create: (name) => (void m.createType(wid, name).then((id) => id && useCanvasView.getState().typesOpen === NEW_TYPE && pick(id)), null),
-                  change: (id, change) => void m.changeTypeDoc(wid, id, change),
-                  remove: (id) => void m.removeType(wid, id),
-                }
-              : undefined
-          }
-          cards={cards}
-          current={open}
-          onPick={pick}
-          onClose={() => useCanvasView.setState({ typesOpen: null })}
-          workspaceName={workspace?.name}
-        />
-      )}
-    </PartView>
   )
 }
 
@@ -197,7 +156,7 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
                 { key: 'rule', heading: '' },
                 { key: 'existing', label: 'existing card…', icon: <LinkIcon />, letter: 'e', sub: 'one already on another plane', onSelect: () => bringHere() },
                 // The types themselves (D-499 step 3.1): the six to read, the workspace's own to make and change.
-                { key: 'types', label: 'card types…', icon: <TypeIcon name="star" />, sub: 'make one of your own', onSelect: () => useCanvasView.setState({ typesOpen: firstOwnType() ?? 'customer' }) },
+                { key: 'types', label: 'card types…', icon: <TypeIcon name="star" />, sub: 'make one of your own', onSelect: () => useCanvasView.setState({ typesOpen: firstOwnType() ?? typesInOrder()[0].id }) },
               ]
             : [
                 { key: 'plane', label: 'plane', quick: true, icon: PIECE_GLYPH.plane, letter: 'p', onSelect: () => void add('plane') },

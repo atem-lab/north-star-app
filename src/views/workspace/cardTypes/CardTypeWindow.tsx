@@ -14,10 +14,10 @@ import { typeWord, type CardTypeDef, type TypeField } from '../../../model/cardT
 import type { Card } from '../../../model/cards'
 import { PlaneCard } from '../cards/PlaneCard'
 import { CARD } from '../../../model/cards'
-import { faceRows, FIELD_PLACES, OWN_FIELD_KINDS, OWN_TONES, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
+import { FIELD_PLACES, OWN_FIELD_KINDS, OWN_TONES, ownTypeDef, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
 import { TypeIcon } from '../../../ui/primitives/TypeIcon'
 import { TypeMark } from '../cards/TypeMark'
-import { OWN_FACE_ROWS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX } from '../../../model/limits'
+import { OWN_FACE_ROWS_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPES_MAX } from '../../../model/limits'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import { Choice } from '../../../ui/primitives/Choice'
 import { Field } from '../../../ui/primitives/Field'
@@ -71,8 +71,9 @@ function sample(t: CardTypeDef): Card {
   return { id: `sample-${t.id}`, type: t.id as Card['type'], pieceId: 'p', title: t.placeholder || `A ${t.name.toLowerCase()}`, x: 0, y: 0, ...(t.fixed ? {} : { values }) }
 }
 
-// A field as the window shows it.
-type FieldShown = { key: string; label: string; kind?: OwnFieldKind; options?: string[]; show?: FieldPlace }
+// A field as the window shows it: read through the type's cleaner (ownTypeDef), so a stored one that isn't a field (a
+// crafted write, a choice whose values aren't a list) is left out or read safely, never drawn as it lies.
+type FieldShown = { key: string; label: string; kind: OwnFieldKind; options?: readonly string[]; show: FieldPlace }
 // What the window changes: the type's words, and its fields by steps naming each by its key (ops/cardTypes.ts), so
 // only a field or value it drops loses what cards hold.
 export type TypeChange = Omit<UpdateCardTypeArgs, 'type'>
@@ -108,6 +109,8 @@ const TONE_OF = Object.fromEntries(OWN_TONES.map((t) => [t, `var(--type-${t})`])
 
 export function CardTypeWindow({ pack, own, stored, edit, cards = [], current, onPick, onClose, workspaceName }: Props) {
   const naming = !!edit && current === NEW
+  // As many of its own as a workspace may hold (the op refuses one more): `+ new type` says so instead of asking a name.
+  const full = own.length >= OWN_TYPES_MAX
   const t = [...pack, ...own].find((x) => x.id === current) ?? pack[0]
   const card = useMemo(() => sample(t), [t])
   const made = t.relations.filter((r) => r.from === t.id)
@@ -124,7 +127,7 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], current, o
           onPick={onPick}
           groups={[
             { name: 'founder pack', items: pack.map((x) => ({ id: x.id, label: x.plural })) },
-            ...(own.length || edit ? [{ name: workspaceName ?? 'this workspace', items: [...own.map((x) => ({ id: x.id, label: x.plural })), ...(edit ? [{ id: NEW, label: '+ new type' }] : [])] }] : []),
+            ...(own.length || edit ? [{ name: workspaceName ?? 'this workspace', items: [...own.map((x) => ({ id: x.id, label: x.plural })), ...(edit ? [{ id: NEW, label: '+ new type', ...(full ? { note: `at most ${OWN_TYPES_MAX}` } : {}) }] : [])] }] : []),
           ]}
         />
       }
@@ -134,12 +137,17 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], current, o
     >
       <div className={styles.body}>
         {naming ? (
-          <NewType onMade={(name) => {
-            const id = edit!.create(name)
-            if (id) onPick(id)
-          }} />
+          <NewType
+            full={full}
+            onMade={(name) => {
+              const id = edit!.create(name)
+              if (id) onPick(id)
+            }}
+          />
         ) : doc ? (
           <OwnTypeForm
+            // A type picked next is a new form: nothing asked or typed about the last one stays.
+            key={doc.id}
             doc={doc}
             cards={cards}
             change={(c) => edit!.change(doc.id, c)}
@@ -203,13 +211,18 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], current, o
 }
 
 // `+ new type`: its name first, made as typed (Enter or leaving); what it means after, in its rows.
-function NewType({ onMade }: { onMade: (name: string) => void }) {
+// Past OWN_TYPES_MAX it says so: one has to go first.
+function NewType({ full, onMade }: { full: boolean; onMade: (name: string) => void }) {
   return (
     <div className={styles.form}>
       <Section label="a new card type">
-        <Row wide label="name" hint="What one card is called, a word or two.">
-          <CommitField line autoFocus empty="undo" label="The new type's name" placeholder="Partner" maxLength={OWN_TYPE_NAME_MAX} value="" onSave={(v) => v.trim() && onMade(v.trim())} />
-        </Row>
+        {full ? (
+          <Note>{`A workspace holds at most ${OWN_TYPES_MAX} card types of its own. Delete one to make another.`}</Note>
+        ) : (
+          <Row wide label="name" hint="What one card is called, a word or two.">
+            <CommitField line autoFocus empty="undo" label="The new type's name" placeholder="Partner" maxLength={OWN_TYPE_NAME_MAX} value="" onSave={(v) => v.trim() && onMade(v.trim())} />
+          </Row>
+        )}
       </Section>
     </div>
   )
@@ -224,8 +237,11 @@ const cardsWord = (n: number) => `${n} card${n === 1 ? '' : 's'}`
 function OwnTypeForm({ doc, cards, change, remove }: { doc: CardTypeDoc; cards: OwnCards; change: (c: TypeChange) => void; remove: () => void }) {
   const [ask, setAsk] = useState<Ask | null>(null)
   const use = typeUse(cards, doc.id)
-  const face = faceRows(doc)
-  const fields: FieldShown[] = (doc.fields ?? []).map((f) => ({ key: f.key, label: f.label, kind: f.kind as OwnFieldKind, show: face.includes(f.key) ? 'face' : 'panel', ...(f.kind === 'choice' ? { options: f.options ?? [] } : {}) }))
+  const def = ownTypeDef(doc)
+  const fields: FieldShown[] = def.fields.map((f) => ({ key: f.key, label: f.label, kind: f.kind as OwnFieldKind, show: def.face.rows.includes(f.key) ? 'face' : 'panel', ...(f.kind === 'choice' ? { options: f.options ?? [] } : {}) }))
+  // What's typed in it as stored, read safely (a crafted write may hold anything).
+  const plural = typeof doc.plural === 'string' ? doc.plural : ''
+  const tone = (OWN_TONES as readonly string[]).includes(doc.tone) ? (doc.tone as (typeof OWN_TONES)[number]) : undefined
   // A field deleted: at once when no card holds a value in it (undo brings it back), else asked first.
   const drop = (i: number) => {
     const f = fields[i]
@@ -254,23 +270,23 @@ function OwnTypeForm({ doc, cards, change, remove }: { doc: CardTypeDoc; cards: 
   }
   return (
     <div className={styles.form}>
-      <Section label={doc.name}>
+      <Section label={def.name}>
         <Row wide label="what it means" hint="Shown in the + menu and read by the agent.">
-          <CommitField label="What it means" placeholder="What one is, and when to make one." rows={2} maxLength={OWN_TYPE_MEANING_MAX} value={doc.meaning ?? ''} onSave={(v) => change({ meaning: v })} />
+          <CommitField label="What it means" placeholder="What one is, and when to make one." rows={2} maxLength={OWN_TYPE_MEANING_MAX} value={def.meaning} onSave={(v) => change({ meaning: v })} />
         </Row>
         <Row wide label="name" hint="One card.">
-          <CommitField line empty="undo" label="Its name" maxLength={OWN_TYPE_NAME_MAX} value={doc.name} onSave={(v) => change({ name: v })} />
+          <CommitField line empty="undo" label="Its name" maxLength={OWN_TYPE_NAME_MAX} value={def.name} onSave={(v) => change({ name: v })} />
         </Row>
-        <Row wide label="many" hint="Left empty: the name and an s.">
-          <CommitField line label="Its name for many" placeholder={`${doc.name}s`} maxLength={OWN_TYPE_NAME_MAX} value={doc.plural ?? ''} onSave={(v) => change({ plural: v })} />
+        <Row wide label="many" hint="Left empty: a plural made from the name.">
+          <CommitField line label="Its name for many" placeholder={def.plural} maxLength={OWN_TYPE_NAME_MAX} value={plural} onSave={(v) => change({ plural: v })} />
         </Row>
         <Row label="colour">
-          <Choice label="Its colour" bare boxed options={OWN_TONES} tones={TONE_OF} value={doc.tone as (typeof OWN_TONES)[number]} onChange={(tone) => change({ tone })} />
+          <Choice label="Its colour" bare boxed options={OWN_TONES} tones={TONE_OF} value={tone} onChange={(tone) => change({ tone })} />
         </Row>
         <Row wide label="sign" hint="On its small card in the + menu, nowhere else.">
           <span className={styles.icons} role="group" aria-label="Its sign">
             {TYPE_ICONS.map((k) => (
-              <Button key={k} icon size="sm" label={k} pressed={(doc.icon ?? 'star') === k} onClick={() => change({ icon: k })}>
+              <Button key={k} icon size="sm" label={k} pressed={def.icon === k} onClick={() => change({ icon: k })}>
                 <TypeIcon name={k} />
               </Button>
             ))}
@@ -279,7 +295,7 @@ function OwnTypeForm({ doc, cards, change, remove }: { doc: CardTypeDoc; cards: 
       </Section>
       <Section label="fields" count={fields.length} note={`At most ${OWN_FACE_ROWS_MAX} show on the card's face; every one shows in its panel.`}>
         {fields.map((f, i) => {
-          const kind = doc.fields?.[i]?.kind as OwnFieldKind
+          const kind = f.kind
           return (
             <div key={f.key} className={styles.field}>
               <Row
@@ -318,11 +334,16 @@ function OwnTypeForm({ doc, cards, change, remove }: { doc: CardTypeDoc; cards: 
             </div>
           )
         })}
-        <AddRow onAdd={(label, kind) => change({ add: [{ label, kind, show: onFace < OWN_FACE_ROWS_MAX ? 'face' : 'panel' }] })} />
+        {/* As many as a type may hold (the op refuses one more): it says so instead of a row to add one. */}
+        {fields.length >= OWN_TYPE_FIELDS_MAX ? (
+          <Note>{`A type holds at most ${OWN_TYPE_FIELDS_MAX} fields. Delete one to add another.`}</Note>
+        ) : (
+          <AddRow onAdd={(label, kind) => change({ add: [{ label, kind, show: onFace < OWN_FACE_ROWS_MAX ? 'face' : 'panel' }] })} />
+        )}
       </Section>
       <Section label="delete">
-        <Row label={`delete ${doc.name}`} hint={use.cards ? `${cardsWord(use.cards)} ${use.cards === 1 ? 'is' : 'are'} ${doc.name}: delete ${use.cards === 1 ? 'it' : 'them'} first.` : 'No card is of it.'}>
-          <Button tone="danger" size="sm" disabled={use.cards > 0} onClick={() => setAsk({ title: `Delete ${doc.name}?`, line: 'The type goes from the + menu and the agent’s list.', confirm: 'delete the type', go: remove })}>
+        <Row label={`delete ${def.name}`} hint={use.cards ? `${cardsWord(use.cards)} ${use.cards === 1 ? 'is' : 'are'} ${def.name}: delete ${use.cards === 1 ? 'it' : 'them'} first.` : 'No card is of it.'}>
+          <Button tone="danger" size="sm" disabled={use.cards > 0} onClick={() => setAsk({ title: `Delete ${def.name}?`, line: 'The type goes from the + menu and the agent’s list.', confirm: 'delete the type', go: remove })}>
             delete
           </Button>
         </Row>
@@ -330,7 +351,7 @@ function OwnTypeForm({ doc, cards, change, remove }: { doc: CardTypeDoc; cards: 
       {ask && (
         <HazardConfirm
           title={ask.title}
-          context={doc.name}
+          context={def.name}
           lines={[ask.line]}
           confirm={ask.confirm}
           onCancel={() => setAsk(null)}

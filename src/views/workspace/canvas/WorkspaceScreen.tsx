@@ -23,6 +23,7 @@ import { CanvasCover } from './CanvasSwitch'
 import { CanvasView } from './CanvasView'
 import { useWs } from './context'
 import { SideNav } from './SideNav'
+import { CardTypesDoor } from '../cardTypes/CardTypesDoor'
 import styles from './WorkspaceLayout.module.css'
 
 type Props = {
@@ -79,6 +80,8 @@ export function WorkspaceScreen({ shown, loading = false, editor, settings, sett
       {!loading && <Places editor={editor} />}
       {/* The finder (⌘F, the side nav's compass): nothing drawn until it's opened. */}
       {!loading && <Finder />}
+      {/* The card types window (D-499): here, not with the canvas's tools, so Settings opens it over any page. */}
+      {!loading && <CardTypesDoor editor={editor} />}
       {/* What was just done, and the work going on in the background (D-453): part of the screen, so a lesson's
           scene shows it as the app does. */}
       <Toast />
