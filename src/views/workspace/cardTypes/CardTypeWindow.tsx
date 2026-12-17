@@ -2,7 +2,9 @@
 // 0): the workspace's types on the paper side (the Founder pack's six, then its own), the type picked as aligned rows in
 // the middle, a live card of it on the right. A workspace's own type is changed where it's shown (step 3.3): its name,
 // colour, meaning and fields (added, renamed, moved, on the face or in the panel), each change one undo step, the card
-// on the right changing at once; `+ new type` names one first. The six stay as they are. Everything is read from the
+// on the right changing at once; `+ new type` names one first. Taking things away (step 3.4): a field or a choice's
+// value deleted asks when cards hold it, a field's kind turns only safely, a type with no cards deleted after asking.
+// The six stay as they are. Everything is read from the
 // type's definition (cardTypes.ts), never its name; writing is the caller's (`edit`).
 import { useMemo, useState } from 'react'
 import { Window } from '../../../ui/patterns/Window'
@@ -12,14 +14,16 @@ import { typeWord, type CardTypeDef, type TypeField } from '../../../model/cardT
 import type { Card } from '../../../model/cards'
 import { PlaneCard } from '../cards/PlaneCard'
 import { CARD } from '../../../model/cards'
-import { faceRows, FIELD_PLACES, OWN_FIELD_KINDS, OWN_TONES, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
+import { faceRows, FIELD_PLACES, OWN_FIELD_KINDS, OWN_TONES, SAFE_TURNS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
 import { OWN_FACE_ROWS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX } from '../../../model/limits'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import { Choice } from '../../../ui/primitives/Choice'
 import { Field } from '../../../ui/primitives/Field'
 import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
-import { FoldIcon, PlusIcon, UpIcon } from '../../../ui/primitives/hudIcons'
+import { BinIcon, FoldIcon, PlusIcon, UpIcon } from '../../../ui/primitives/hudIcons'
+import { HazardConfirm } from '../../../ui/patterns/HazardConfirm'
+import { Select } from '../../../ui/patterns/Select'
 import styles from './CardTypeWindow.module.css'
 
 const KIND: Record<TypeField['kind'], string> = {
@@ -72,7 +76,11 @@ export type TypeChange = { name?: string; plural?: string; tone?: string; meanin
 export type TypeEdit = {
   create: (name: string) => string | null
   change: (id: string, change: TypeChange) => void
+  remove: (id: string) => void
 }
+
+// The workspace's cards of its own types, to say what deleting holds (`34 cards have a value`).
+type OwnCards = readonly { type: string; values?: Record<string, unknown> }[]
 
 type Props = {
   // The Founder pack's six, then the workspace's own, in the flow's order.
@@ -81,6 +89,7 @@ type Props = {
   // The workspace's own as stored (their names as typed, where each field shows), to change them; with `edit`.
   stored?: readonly CardTypeDoc[]
   edit?: TypeEdit
+  cards?: OwnCards
   current: string
   onPick: (id: string) => void
   onClose: () => void
@@ -91,7 +100,7 @@ const NEW = '+new'
 const KIND_OPTIONS: readonly OwnFieldKind[] = OWN_FIELD_KINDS
 const TONE_OF = Object.fromEntries(OWN_TONES.map((t) => [t, `var(--type-${t})`])) as Record<(typeof OWN_TONES)[number], string>
 
-export function CardTypeWindow({ pack, own, stored, edit, current, onPick, onClose, workspaceName }: Props) {
+export function CardTypeWindow({ pack, own, stored, edit, cards = [], current, onPick, onClose, workspaceName }: Props) {
   const naming = !!edit && current === NEW
   const t = [...pack, ...own].find((x) => x.id === current) ?? pack[0]
   const card = useMemo(() => sample(t), [t])
@@ -125,7 +134,15 @@ export function CardTypeWindow({ pack, own, stored, edit, current, onPick, onClo
             if (id) onPick(id)
           }} />
         ) : doc ? (
-          <OwnTypeForm doc={doc} change={(c) => edit!.change(doc.id, c)} />
+          <OwnTypeForm
+            doc={doc}
+            cards={cards}
+            change={(c) => edit!.change(doc.id, c)}
+            remove={() => {
+              edit!.remove(doc.id)
+              onPick(own.find((x) => x.id !== doc.id)?.id ?? pack[0].id)
+            }}
+          />
         ) : (
           <div className={styles.form}>
           <Section label={t.name}>
@@ -191,9 +208,34 @@ function NewType({ onMade }: { onMade: (name: string) => void }) {
 }
 
 // A workspace's own type, changed where it's shown: each row saves as it ends (CommitField), one undo step each.
-function OwnTypeForm({ doc, change }: { doc: CardTypeDoc; change: (c: TypeChange) => void }) {
+// What deleting asks first: its question, the line under it, and the change once it's confirmed.
+type Ask = { title: string; line: string; confirm: string; go: () => void }
+
+const cardsWord = (n: number) => `${n} card${n === 1 ? '' : 's'}`
+
+function OwnTypeForm({ doc, cards, change, remove }: { doc: CardTypeDoc; cards: OwnCards; change: (c: TypeChange) => void; remove: () => void }) {
+  const [ask, setAsk] = useState<Ask | null>(null)
+  const use = typeUse(cards, doc.id)
   const face = faceRows(doc)
-  const fields: FieldChange[] = (doc.fields ?? []).map((f) => ({ key: f.key, label: f.label, show: face.includes(f.key) ? 'face' : 'panel', ...(f.kind === 'choice' ? { options: f.options ?? [] } : {}) }))
+  const fields: FieldChange[] = (doc.fields ?? []).map((f) => ({ key: f.key, label: f.label, kind: f.kind as OwnFieldKind, show: face.includes(f.key) ? 'face' : 'panel', ...(f.kind === 'choice' ? { options: f.options ?? [] } : {}) }))
+  // A field deleted: at once when no card holds a value in it (undo brings it back), else asked first.
+  const drop = (i: number) => {
+    const f = fields[i]
+    const go = () => setFields(fields.filter((_, j) => j !== i))
+    const n = use.values[f.key!] ?? 0
+    if (!n) return go()
+    setAsk({ title: `Delete ${f.label}?`, line: `${cardsWord(n)} ${n === 1 ? 'has' : 'have'} a value in it; the values go with it.`, confirm: 'delete the field', go })
+  }
+  // A choice's values typed anew: one taken away that cards hold is asked about first.
+  const values = (i: number, typed: string) => {
+    const f = fields[i]
+    const next = typed.split(',').map((o) => o.trim()).filter(Boolean)
+    const lost = (f.options ?? []).filter((o) => !next.includes(o))
+    const go = () => at(i, { options: next })
+    const n = cards.filter((c) => c.type === doc.id && lost.includes(String(c.values?.[f.key!] ?? ''))).length
+    if (!n) return go()
+    setAsk({ title: `Take ${lost.join(', ')} away?`, line: `${cardsWord(n)} ${n === 1 ? 'has' : 'have'} it as ${f.label}; ${n === 1 ? 'it goes' : 'those go'} with it.`, confirm: 'take it away', go })
+  }
   const onFace = fields.filter((f) => f.show === 'face').length
   const setFields = (next: FieldChange[]) => change({ fields: next })
   const at = (i: number, f: Partial<FieldChange>) => setFields(fields.map((x, j) => (j === i ? { ...x, ...f } : x)))
@@ -236,16 +278,25 @@ function OwnTypeForm({ doc, change }: { doc: CardTypeDoc; change: (c: TypeChange
                       <Button icon size="sm" label={`Move ${f.label} down`} disabled={i === fields.length - 1} onClick={() => move(i, 1)}>
                         <FoldIcon />
                       </Button>
+                      <Button icon size="sm" tone="danger" label={`Delete ${f.label}`} onClick={() => drop(i)}>
+                        <BinIcon />
+                      </Button>
                     </ButtonGroup>
                   </span>
                 }
-                hint={KIND[kind]}
+                hint={
+                  SAFE_TURNS[kind]?.length ? (
+                    <Select<OwnFieldKind> ariaLabel={`${f.label}'s kind`} value={kind} options={[kind, ...SAFE_TURNS[kind]].map((k) => ({ value: k, label: KIND[k] }))} onChange={(k) => at(i, { kind: k })} />
+                  ) : (
+                    KIND[kind]
+                  )
+                }
               >
                 <Choice label={`Where ${f.label} shows`} bare boxed options={FIELD_PLACES} value={f.show} onChange={(show) => at(i, { show })} disabled={f.show === 'panel' && onFace >= OWN_FACE_ROWS_MAX} />
               </Row>
               {kind === 'choice' && (
-                <Row wide label="its values" hint="Commas between them; one there can't be taken away yet.">
-                  <CommitField line label={`${f.label}'s values`} value={(f.options ?? []).join(', ')} onSave={(v) => at(i, { options: v.split(',').map((o) => o.trim()).filter(Boolean) })} />
+                <Row wide label="its values" hint="Commas between them.">
+                  <CommitField line label={`${f.label}'s values`} value={(f.options ?? []).join(', ')} onSave={(v) => values(i, v)} />
                 </Row>
               )}
             </div>
@@ -253,6 +304,26 @@ function OwnTypeForm({ doc, change }: { doc: CardTypeDoc; change: (c: TypeChange
         })}
         <AddRow onAdd={(label, kind) => setFields([...fields, { label, kind, show: onFace < OWN_FACE_ROWS_MAX ? 'face' : 'panel' }])} />
       </Section>
+      <Section label="delete">
+        <Row label={`delete ${doc.name}`} hint={use.cards ? `${cardsWord(use.cards)} ${use.cards === 1 ? 'is' : 'are'} ${doc.name}: delete ${use.cards === 1 ? 'it' : 'them'} first.` : 'No card is of it.'}>
+          <Button tone="danger" size="sm" disabled={use.cards > 0} onClick={() => setAsk({ title: `Delete ${doc.name}?`, line: 'The type goes from the + menu and the agent’s list.', confirm: 'delete the type', go: remove })}>
+            delete
+          </Button>
+        </Row>
+      </Section>
+      {ask && (
+        <HazardConfirm
+          title={ask.title}
+          context={doc.name}
+          lines={[ask.line]}
+          confirm={ask.confirm}
+          onCancel={() => setAsk(null)}
+          onConfirm={() => {
+            setAsk(null)
+            ask.go()
+          }}
+        />
+      )}
     </div>
   )
 }

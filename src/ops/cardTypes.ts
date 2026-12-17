@@ -3,11 +3,11 @@
 // (§5.2). The type is known to the registry as soon as the op builds, so a card of it later in the same batch is drawn
 // in the preview as the real write would be. Pure: no Firebase.
 import { findType, setOwnTypes, typesInOrder } from '../model/cardTypes'
-import { fieldKeyFor, FIELD_PLACES, isOwnTypeId, ownTypeDef, OWN_FIELD_KINDS, OWN_TONES, typeIdFor, type CardTypeDoc, type FieldPlace, type OwnFieldKind, type StoredField } from '../model/ownTypes'
+import { fieldKeyFor, FIELD_PLACES, isOwnTypeId, ownTypeDef, OWN_FIELD_KINDS, OWN_TONES, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type OwnFieldKind, type StoredField } from '../model/ownTypes'
 import { LONG_TEXT_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, TAG_MAX, TAGS_MAX, TITLE_MAX } from '../model/limits'
 import { kept, norm } from '../model/words'
 import type { AnyType } from '../model/cards'
-import { DELETE, type OpCtx, type Plan } from './types'
+import { DELETE, type OpCtx, type Plan, type Write } from './types'
 import { handleOf, refuse } from './util'
 
 const OP = 'create_card_type'
@@ -71,13 +71,15 @@ export type UpdateCardTypeArgs = {
   plural?: string
   tone?: string
   meaning?: string
-  // Every field, in the order it shows: one already there named by its key (its label may change), a new one without.
-  // Taking one away, or changing an existing one's kind, comes later (card-types.md §5.3, step 3.4).
+  // Every field, in the order it shows: one already there named by its key (its label may change), a new one without;
+  // one left out is deleted with its values on every card (§5.3, step 3.4), as is a choice's value left out; a kind
+  // changes only by a safe turn (SAFE_TURNS).
   fields?: { key?: string; label: string; kind?: string; options?: string[]; show?: string }[]
 }
 
-// Changes a workspace's own type (card-types.md §5.3: renaming anything, adding a field, its place, its order), the
-// cards of it following at once since they read it. One undo step; nothing written when nothing changes.
+// Changes a workspace's own type (card-types.md §5.3: renaming anything, a field added, placed, moved, turned or
+// deleted), the cards of it following at once since they read it; what a deleted field or value held is taken off
+// every card in the same step. One undo step; nothing written when nothing changes.
 export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
   const had = (ctx.ws.cardTypes ?? []).find((t) => t.id === args.type)
   if (!had) refuse(UPDATE, `${String(args.type)} isn't a card type of this workspace`, isOwnTypeId(args.type) ? 'make it first with create_card_type' : "the Founder pack's six can't be changed; a workspace's own type's id starts with ct-")
@@ -102,9 +104,11 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
     const meaning = kept(args.meaning, OWN_TYPE_MEANING_MAX)
     if (meaning !== (had.meaning ?? '')) patch.meaning = meaning || DELETE
   }
+  const cleared: Write[] = []
   if (args.fields !== undefined) {
     const fields = fieldsAfter(had.fields ?? [], args.fields)
     if (JSON.stringify(fields) !== JSON.stringify(had.fields ?? [])) patch.fields = fields
+    cleared.push(...valuesGone(ctx, had.id, had.fields ?? [], fields))
   }
   if (!Object.keys(patch).length) return { op: UPDATE, label: `change card type ${had.name}`, writes: [], ids: {}, meta: { kind: 'card type' } }
   const after = { ...had, ...patch } as Record<string, unknown>
@@ -113,11 +117,40 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
   setOwnTypes([ownTypeDef(after as CardTypeDoc)])
   return {
     op: UPDATE,
-    label: `change card type ${String(after.name)}`,
-    writes: [{ coll: 'cardTypes', id: had.id, patch: { ...patch, updatedAt: ctx.now } }],
+    label: `change card type ${String(after.name)}${cleared.length ? ` (values off ${cleared.length} card${cleared.length === 1 ? '' : 's'})` : ''}`,
+    writes: [{ coll: 'cardTypes', id: had.id, patch: { ...patch, updatedAt: ctx.now } }, ...cleared],
     ids: {},
     meta: { kind: 'card type' },
   }
+}
+
+const DROP = 'delete_card_type'
+
+// Deletes a workspace's own type that no card is of (§5.3); one with cards is refused with how many, to be changed or
+// deleted first. One undo step.
+export function deleteCardType(ctx: OpCtx, args: { type: string }): Plan {
+  const had = (ctx.ws.cardTypes ?? []).find((t) => t.id === args.type)
+  if (!had) refuse(DROP, `${String(args.type)} isn't a card type of this workspace`, "the Founder pack's six stay; a workspace's own type's id starts with ct-")
+  const n = ctx.ws.cards.filter((c) => c.type === had.id).length
+  if (n) refuse(DROP, `${n} card${n === 1 ? ' is' : 's are'} ${had.name}`, 'delete them first, or give them another type')
+  return { op: DROP, label: `delete card type ${had.name}`, writes: [{ coll: 'cardTypes', id: had.id, del: true }], ids: {}, meta: { kind: 'card type' } }
+}
+
+// Each card of the type that held a value now gone (its field deleted, or a choice's value taken away): that value
+// off it, the map gone with its last.
+function valuesGone(ctx: OpCtx, type: string, had: StoredField[], now: StoredField[]): Write[] {
+  const after = new Map(now.map((f) => [f.key, f]))
+  const gone = (key: string, v: unknown) => {
+    const f = after.get(key)
+    if (!f) return had.some((h) => h.key === key)
+    return f.kind === 'choice' && !(f.options ?? []).includes(String(v))
+  }
+  return ctx.ws.cards.flatMap((c): Write[] => {
+    if (c.type !== type || !c.values) return []
+    const left = Object.fromEntries(Object.entries(c.values).filter(([k, v]) => !gone(k, v)))
+    if (Object.keys(left).length === Object.keys(c.values).length) return []
+    return [{ coll: 'cards', id: c.id, patch: { values: Object.keys(left).length ? left : DELETE, updatedAt: ctx.now } }]
+  })
 }
 
 // The fields as they will be: every one there kept (its key and kind), a new one keyed by its label.
@@ -132,14 +165,15 @@ function fieldsAfter(had: StoredField[], given: NonNullable<UpdateCardTypeArgs['
     const old = g.key ? byKey.get(g.key) : undefined
     const show = placeOf(g.show) ?? old?.show
     if (old) {
-      if (g.kind !== undefined && g.kind !== old.kind) refuse(UPDATE, `${old.label}'s kind can't change yet`, 'make a new field of that kind')
-      let options = old.options
-      if (old.kind === 'choice' && g.options !== undefined) {
-        options = optionsOf(g.options)
-        const lost = (old.options ?? []).filter((o) => !options!.includes(o))
-        if (lost.length) refuse(UPDATE, `${old.label}'s values can't be taken away yet (${lost.join(', ')})`, 'add new ones beside them')
+      const was = old.kind as OwnFieldKind
+      let kind = was
+      if (g.kind !== undefined && g.kind !== was) {
+        if (!(SAFE_TURNS[was] ?? []).includes(g.kind as OwnFieldKind))
+          refuse(UPDATE, `${old.label} can't turn from ${was} into ${String(g.kind)}`, SAFE_TURNS[was]?.length ? `it may turn into ${SAFE_TURNS[was].join(' or ')}; else make a new field` : 'make a new field of that kind')
+        kind = g.kind as OwnFieldKind
       }
-      out.push({ key: old.key, label, kind: old.kind, ...(options ? { options } : {}), ...(show ? { show } : {}) })
+      const options = kind === 'choice' ? (g.options !== undefined ? optionsOf(g.options) : old.options) : undefined
+      out.push({ key: old.key, label, kind, ...(options ? { options } : {}), ...(show ? { show } : {}) })
       continue
     }
     if (g.key) refuse(UPDATE, `there is no field ${g.key}`, 'leave the key out for a new field')
@@ -151,8 +185,6 @@ function fieldsAfter(had: StoredField[], given: NonNullable<UpdateCardTypeArgs['
     taken.add(key)
     out.push({ key, label, kind, ...(options ? { options } : {}), ...(show ? { show } : {}) })
   }
-  const gone = had.filter((f) => !out.some((o) => o.key === f.key))
-  if (gone.length) refuse(UPDATE, `a field can't be taken away yet (${gone.map((f) => f.label).join(', ')})`, 'keep it in the list')
   if (faceCount(out) > OWN_FACE_ROWS_MAX) refuse(UPDATE, `a card's face shows at most ${OWN_FACE_ROWS_MAX} fields`, 'show the others in its panel')
   return out
 }

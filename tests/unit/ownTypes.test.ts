@@ -133,7 +133,7 @@ describe('own card types', () => {
     expect(buildBatch(at(ws), [{ op: 'update_card_type', args: { type: 'ct-revenue', name: 'Income' } }])[0].writes).toEqual([])
   })
 
-  it("update_card_type refuses what comes later: a field taken away, a kind changed, a choice's value dropped, a third on the face, the pack's six", () => {
+  it("update_card_type refuses a kind's unsafe turn, a third on the face, the pack's six, a taken name", () => {
     const ctx = ctxOf()
     const ws = project(ctx.ws, buildBatch(ctx, [REVENUE]))
     const refusal = (args: Record<string, unknown>) => {
@@ -141,16 +141,53 @@ describe('own card types', () => {
         buildBatch({ ...ctx, ws }, [{ op: 'update_card_type', args }])
       } catch (e) {
         expect(e).toBeInstanceOf(OpsRefused)
-        return (e as OpsRefused).errors[0].message
+        return (e as OpsRefused).errors[0]
       }
       throw new Error('not refused')
     }
-    expect(refusal({ type: 'ct-revenue', fields: [{ key: 'amount', label: 'Amount' }] })).toMatch(/taken away.*Kind/)
-    expect(refusal({ type: 'ct-revenue', fields: [{ key: 'amount', label: 'Amount', kind: 'number' }, { key: 'kind', label: 'Kind' }] })).toMatch(/kind can't change/)
-    expect(refusal({ type: 'ct-revenue', fields: [{ key: 'amount', label: 'Amount' }, { key: 'kind', label: 'Kind', options: ['sales'] }] })).toMatch(/subscription, ads/)
-    expect(refusal({ type: 'ct-revenue', fields: [{ key: 'amount', label: 'Amount', show: 'face' }, { key: 'kind', label: 'Kind', show: 'face' }, { label: 'Year', show: 'face' }] })).toMatch(/at most 2/)
-    expect(refusal({ type: 'customer', name: 'Client' })).toMatch(/isn't a card type of this workspace/)
-    expect(refusal({ type: 'ct-revenue', name: 'Customer' })).toMatch(/already/)
+    expect(refusal({ type: 'ct-revenue', fields: [{ key: 'amount', label: 'Amount', kind: 'number' }, { key: 'kind', label: 'Kind' }] }).fix).toMatch(/long; else make a new field/)
+    expect(refusal({ type: 'ct-revenue', fields: [{ key: 'amount', label: 'Amount', show: 'face' }, { key: 'kind', label: 'Kind', show: 'face' }, { label: 'Year', show: 'face' }] }).message).toMatch(/at most 2/)
+    expect(refusal({ type: 'customer', name: 'Client' }).message).toMatch(/isn't a card type of this workspace/)
+    expect(refusal({ type: 'ct-revenue', name: 'Customer' }).message).toMatch(/already/)
+  })
+
+  it('taking things away (step 3.4): a field deleted and a choice\'s value dropped clear them off every card in the same step; a safe turn keeps the values', () => {
+    const ctx = ctxOf()
+    const plane = ctx.ws.pieces.find((p) => p.kind === 'plane')!.id
+    const made = buildBatch(ctx, [
+      REVENUE,
+      { op: 'create_card', args: { type: 'ct-revenue', plane, title: 'Ads', values: { Amount: '€1bn', Kind: 'ads' }, handle: '$a' } },
+      { op: 'create_card', args: { type: 'ct-revenue', plane, title: 'Shop', values: { Kind: 'sales' }, handle: '$b' } },
+    ])
+    let ws = project(ctx.ws, made)
+    const [a, b] = [made[1].ids.$a, made[2].ids.$b]
+    // Amount deleted, `ads` dropped from Kind: Ads loses both (its map goes), Shop keeps sales.
+    const plans = buildBatch({ ...ctx, ws }, [{ op: 'update_card_type', args: { type: 'ct-revenue', fields: [{ key: 'kind', label: 'Kind', options: ['sales', 'subscription'] }] } }])
+    expect(validate(plans, ws, ctx.actor)).toEqual({ ok: true })
+    expect(plans[0].writes.map((w) => w.id)).toEqual(['ct-revenue', a])
+    expect(plans[0].label).toMatch(/values off 1 card\b/)
+    ws = project(ws, plans)
+    expect(ws.cards.find((c) => c.id === a)?.values).toBeUndefined()
+    expect(ws.cards.find((c) => c.id === b)?.values).toEqual({ kind: 'sales' })
+    // Kind turned into text: no card changes, the value reads as before.
+    const turned = buildBatch({ ...ctx, ws }, [{ op: 'update_card_type', args: { type: 'ct-revenue', fields: [{ key: 'kind', label: 'Kind', kind: 'text' }] } }])
+    expect(turned[0].writes).toHaveLength(1)
+    ws = project(ws, turned)
+    expect(findType('ct-revenue')?.fields).toEqual([{ key: 'kind', label: 'Kind', kind: 'text' }])
+    expect(ws.cards.find((c) => c.id === b)?.values).toEqual({ kind: 'sales' })
+  })
+
+  it('delete_card_type: refused while a card is of it, deleted once none is', () => {
+    const ctx = ctxOf()
+    const plane = ctx.ws.pieces.find((p) => p.kind === 'plane')!.id
+    const made = buildBatch(ctx, [REVENUE, { op: 'create_card', args: { type: 'ct-revenue', plane, title: 'Ads', handle: '$a' } }])
+    let ws = project(ctx.ws, made)
+    expect(() => buildBatch({ ...ctx, ws }, [{ op: 'delete_card_type', args: { type: 'ct-revenue' } }])).toThrow(/1 card is revenue|1 card is Revenue/)
+    ws = project(ws, buildBatch({ ...ctx, ws }, [{ op: 'delete', args: { ids: [made[1].ids.$a] } }]))
+    const plans = buildBatch({ ...ctx, ws }, [{ op: 'delete_card_type', args: { type: 'ct-revenue' } }])
+    expect(validate(plans, ws, ctx.actor)).toEqual({ ok: true })
+    expect(project(ws, plans).cardTypes ?? []).toEqual([])
+    expect(() => buildBatch({ ...ctx, ws }, [{ op: 'delete_card_type', args: { type: 'idea' } }])).toThrow(OpsRefused)
   })
 
   it('a person names a type first and says what it means after; the agent says at once', () => {

@@ -79,6 +79,22 @@ export function faceRows(d: CardTypeDoc): string[] {
   return (said ? fields.filter((f) => f.show === 'face') : fields).slice(0, OWN_FACE_ROWS_MAX).map((f) => f.key)
 }
 
+// A field's kind may turn only where every value it holds still reads (card-types.md §5.3, step 3.4): text and long
+// text either way; a number or a choice into text. Any other change is a new field.
+export const SAFE_TURNS: Record<OwnFieldKind, readonly OwnFieldKind[]> = { text: ['long'], long: ['text'], number: ['text', 'long'], choice: ['text', 'long'] }
+
+// How much a type is used: its cards, and how many of them hold a value in each field (what deleting one asks about).
+export function typeUse(cards: readonly { type: string; values?: Record<string, unknown> }[], id: string): { cards: number; values: Record<string, number> } {
+  const values: Record<string, number> = {}
+  let n = 0
+  for (const c of cards) {
+    if (c.type !== id) continue
+    n++
+    for (const [k, v] of Object.entries(c.values ?? {})) if (v !== undefined && v !== '') values[k] = (values[k] ?? 0) + 1
+  }
+  return { cards: n, values }
+}
+
 // The doc as a type: the plainest abilities, its fields in its panel, its colour one of the six own tones.
 export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
   const name = kept(d.name, OWN_TYPE_NAME_MAX) || 'card'

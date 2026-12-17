@@ -20,7 +20,7 @@ import { VALIDATIONS, FEATURE_PRIORITIES, FEATURE_STATUSES, FEATURE_IMPACTS, FEA
 import { EVIDENCE_KINDS, AVAILABILITIES, STANCES, BOX_TONES, DOC_VIEWS } from '../model/shapes'
 import { project } from './project'
 import { createCard, createPackage, duplicate, updateCard } from './cards'
-import { createCardType, updateCardType } from './cardTypes'
+import { createCardType, deleteCardType, updateCardType } from './cardTypes'
 import { createBlockCanvas } from './blockCanvas'
 import { FIELD_PLACES, OWN_FIELD_KINDS, OWN_TONES } from '../model/ownTypes'
 import { EDGE_KINDS, link, unlink, updateLink } from './edges'
@@ -272,7 +272,7 @@ export const OPS: OpDef[] = [
   {
     name: 'update_card_type',
     kind: 'card',
-    summary: "Change a workspace's own card type: its name, colour, meaning, or its fields (add, rename, reorder, face or panel); its cards follow.",
+    summary: "Change a workspace's own card type: its name, colour, meaning, or its fields (add, rename, reorder, face or panel, delete, a safe kind turn); its cards follow.",
     args: obj(
       {
         type: s('its id (ct-…)'),
@@ -282,13 +282,20 @@ export const OPS: OpDef[] = [
         tone: { type: 'string', enum: [...OWN_TONES] },
         fields: {
           type: 'array',
-          description: 'every field, in order: one there by its key (its label may change), a new one without a key; none may be left out',
+          description: "every field, in order: one there by its key (its label may change), a new one without a key; one left out is deleted with its values on every card, as is a choice's value left out; a kind turns only text ↔ long, number or choice → text or long",
           items: obj({ key: s(), label: s(), kind: { type: 'string', enum: [...OWN_FIELD_KINDS] }, options: { type: 'array', items: s() }, show: { type: 'string', enum: [...FIELD_PLACES], description: 'face: a row on the card (at most 2); panel: only in its panel' } }, ['label']),
         },
       },
       ['type'],
     ),
     build: updateCardType,
+  },
+  {
+    name: 'delete_card_type',
+    kind: 'card',
+    summary: "Delete a workspace's own card type no card is of (one with cards is refused: delete or retype them first).",
+    args: obj({ type: s('its id (ct-…)') }, ['type']),
+    build: deleteCardType,
   },
   {
     name: 'create_block_canvas',
