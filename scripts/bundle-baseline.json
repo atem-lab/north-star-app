@@ -1,9 +1,9 @@
 {
   "reach": [],
-  "firstLoadKb": 202,
+  "firstLoadKb": 202.5,
   "momentsKb": {
-    "after": 671.5,
-    "workspace": 922
+    "after": 674,
+    "workspace": 931
   },
   "partsKb": {
     "document editor": 198,
