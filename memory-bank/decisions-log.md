@@ -9004,3 +9004,28 @@ pomegranate's colours are unchanged (the pomegranate's skin takes the heavier gl
 it; E a black disc with dark's sphere in it; F B with a page-coloured outline round each dot. The user: "C yap".
 **Checked:** headless on the situations stage, light before/after and dark unchanged; check:tokens 0, unit tests pass.
 **Not yet:** the user to see it in the real app, over the full backdrop of an empty canvas too.
+
+### D-502 · 2026-12-17 · Accepted (the user asked for it, for the Datentreiber meeting on 2026-12-18): Catalyst's /business-model, own card types made by the agent
+**Why:** the user meets an investor from Datentreiber, who build "Catalyst", an MCP server (github.com/Datentreiber-Org/Catalyst-MCP,
+Apache-2.0) with `analyze-business-model` (a company's text into Datentreiber's 12 business-model sections, only what the source
+supports) and `ideate-use-case`; their Miro demo turns www.axelspringer.com into a Business Model / Case Canvas of cards. The user:
+do their analyze skill in North Star with a `/` command and a site's address, the agent making the card types that are missing and
+filling a plane with the right data, as a basis for a partnership.
+**What:** `/business-model <website>` in a new `catalyst` skill group. `read_site` (src/agent/site.ts, only in that skill): four
+readers (`researchAll` with Catalyst's evidence rules as their prompt, the web search held to the site's domain by `allowed_domains`,
+OpenAI's and Claude's) on who it serves, what it offers, how it runs, money; it returns the findings with their pages and the 12
+sections' rules. A workspace's own card types (D-499's §5, this slice built ahead of its phase 2): `cardTypes/{ct-…}` (name, plural,
+tone in the six own colours, meaning, fields), their cards in one `cards` collection with `type` and `values`; `create_card_type`
+(refuses a type already there, by id, name or plural, against the workspace in the batch, never a previewed one dropped) and
+`create_block_canvas` (a new plane of named sections in bands of columns, the cards placed by the app on the grid, one undo step).
+Rules (`validCardType`, `validOwnCard`, links and tasks to own types), validate, clean, export and import, two listeners, the map
+lists own types, the badge says the type's name, six tokens `--type-gold…chalk` in both themes. End users, buyers and decision
+makers are `customer` cards tagged; the other parts get types named as the canvas does, coloured by area. Three evals, the dev
+stub plays it (no key needed), the preview words a type by its meaning.
+**Alternatives:** Catalyst's MCP server itself (it takes text only; a site read is their Miro app's); coordinates from the model
+(text ops refuse them; `arrange` clusters read less like the canvas).
+**Checked:** unit 1272, rules 826 (12 new), evals 3/3 reference, 3/3 wrong fail, check:tokens 0, kit, repeats, gallery; driven in the
+app on the situations stage with the dev stub (headless): types, plane, badges, apply.
+**Not yet:** the rules deployed (asked first); a workspace's bundle 928.7 of 922 KB, the first load 202.2 of 202, the workspaces page
+672.6 of 671.5, and two more listeners than loads-baseline (30/28, 49/47): the user's call; a run on a real key against
+axelspringer.com and two other sites, timed; `/business-ideas` (Catalyst's ideate-use-case); the face's rows from `values`.
