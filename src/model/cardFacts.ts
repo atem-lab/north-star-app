@@ -3,7 +3,7 @@
 // from links (D-207): how many solve a problem, compete, are tagged for a customer; a card's customers by name. Its
 // tasks on any kanban, finished and all (D-254), kept apart so the line's cut never hides them.
 import { ALL_TYPES, type Card } from './cards'
-import { hasRole, typeCan, typeDef, typeOfRole } from './cardTypes'
+import { hasRole, typeCan, typeDef, typeOfRole, type CardTypeDef } from './cardTypes'
 import type { WorkspaceData } from '../data/workspaceData'
 import { FOR, type Edge } from './edges'
 import { packageTree } from './cardInside'
@@ -17,6 +17,16 @@ export type Facts = { head?: string; clash?: boolean; proof?: Proof; meta: strin
 // Where it operates: `US · Germany +1` (D-145).
 const regionText = (regions: string[] | undefined) =>
   regions?.length ? regions.slice(0, 2).join(' · ') + (regions.length > 2 ? ` +${regions.length - 2}` : '') : undefined
+
+// The face's head (D-499 §4): the field its type puts there, as the card holds it (the six's on the card, a workspace's
+// own in `values`); a list as its first two and how many more. The status is the caller's: it has its evidence.
+function headOf(c: Card, def: CardTypeDef): string | undefined {
+  const key = def.face.head
+  if (!key) return undefined
+  const v = def.fixed ? (c as unknown as Record<string, unknown>)[key] : c.values?.[key]
+  if (Array.isArray(v)) return regionText(v.map(String))
+  return v === undefined || v === null || v === '' ? undefined : String(v)
+}
 
 export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'competitorFeatures' | 'edges'>, tasks?: Map<string, { done: number; all: number }>, planes?: Map<string, number>, filling = false): Map<string, Facts> {
   const { edges } = data
@@ -48,9 +58,11 @@ export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'c
     const v = c.validation
     // While the fill comes (D-466) the evidence isn't here: no `!` for what can't be read yet.
     const clash = !filling && !!v && ((v === 'validated' && (!t || t.supports === 0 || t.contradicts > t.supports)) || (v === 'invalidated' && (!t || t.contradicts === 0)))
-    const status = { head: v ? `${v}${clash ? ' !' : ''}` : undefined, clash, proof: t ? { ...t, clash } : undefined }
+    const def = typeDef(c.type)
+    const head = def.face.head === 'validation' ? (v ? `${v}${clash ? ' !' : ''}` : undefined) : headOf(c, def)
+    const status = { head, clash, proof: t ? { ...t, clash } : undefined }
     // The line is written for what the type is for (D-499, §4.5); a type with none has only its customers.
-    switch (typeDef(c.type).role) {
+    switch (def.role) {
       case 'who':
         out.set(c.id, { ...status, meta: `${count(c.id, FOR, 'to')} tagged for them` })
         break
@@ -66,11 +78,11 @@ export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'c
       }
       case 'rival': {
         const rivals = new Set(edges.filter((e) => e.kind === 'competes-with' && (e.fromId === c.id || e.toId === c.id)).map((e) => (e.fromId === c.id ? e.toId : e.fromId)))
-        out.set(c.id, { head: regionText(c.regions), meta: line(filling ? `vs ${rivals.size}` : `vs ${rivals.size} · ${n(featureCount.get(c.id) ?? 0, 'feature')}`, forOf(c.id)) })
+        out.set(c.id, { head, meta: line(filling ? `vs ${rivals.size}` : `vs ${rivals.size} · ${n(featureCount.get(c.id) ?? 0, 'feature')}`, forOf(c.id)) })
         break
       }
       case 'build':
-        out.set(c.id, { head: c.priority, meta: line([c.status, c.impact && `impact ${c.impact}`, c.effort && `effort ${c.effort}`].filter(Boolean).join(' · '), forOf(c.id)) })
+        out.set(c.id, { head, meta: line([c.status, c.impact && `impact ${c.impact}`, c.effort && `effort ${c.effort}`].filter(Boolean).join(' · '), forOf(c.id)) })
         break
       case 'group': {
         // What it holds by type, in chain order; its rating and how sure we are (D-239).
