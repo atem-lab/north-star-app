@@ -1,0 +1,348 @@
+# Card types made by people (and by the agent)
+
+Status: **plan agreed 2026-12-17 (D-499). Nothing built; phase 0's preview at `.demo/card-types/`.** Written from a read of how cards work today (model/cards.ts,
+model/cardInside.ts, CardPanel.tsx, PlaneCard.tsx, firestore.rules, the agent's prompt and skills). The questions in §10
+were answered by the user (D-499).
+
+## 1. The idea in one paragraph
+
+Today North Star has six card types (customer, problem, competitor, idea, feature, package). Each one is written in
+code: its fields, its face, its panel, its rules, what the agent knows about it. They fit one use: founders. To grow
+past founders, **people should make their own card types**: say what fields a card has, what its face shows, what its
+panel shows, whether it holds a list inside it (as a competitor holds its features) and whether it holds other cards
+(as a package does). The agent should understand any type from what it is told about it, and should be able to make a
+new type itself when the cards there don't fit the work. The six we have become the first **pack** of types, written
+in the same format as anyone's, so there is one path in the app, not "built-in" and "custom" side by side.
+
+We start small: **cards on planes only.** Pieces, tasks, text and the rest are not part of this plan.
+
+## 2. Words
+
+| Word | Means |
+|---|---|
+| **card type** (on screen) / `CardType` (code) | The definition: name, colour, icon, meaning, fields, what it can do, its face, its panel. Changing it changes every card of that type. |
+| **template** | A starting point when you make a type ("Simple card", "Card with a list", "Card that holds cards", "Copy of Competitor"). Used once, then the type is its own. |
+| **field** | One value a card of that type keeps (a number, a choice, a date…). |
+| **ability** | A ready-made behaviour the app already knows how to do, turned on for a type (a status with evidence, parts, a list inside, holding cards). |
+| **block** | One part of the face or the panel (a field's row, the list, the members). |
+| **relation** | A link kind expected between two types ("an idea *solves* a problem"). |
+| **role** | A short known word that says what a type is *for* (`who`, `pain`, `rival`, `bet`, `build`, `group`), so app features and agent skills can work on any type that has it. |
+| **pack** | A set of types that belong together (the Founder pack: today's six). |
+
+Why "type" and not "template" on screen: a template is copied once and then forgotten; our types stay live (rename a
+field and every card shows the new name). "Template" stays for the starting points.
+
+## 3. What every card has, what is on by default, what is free
+
+This is the core decision. The rule behind it: **a card must always behave like a North Star card** (selected,
+moved, linked, talked about, on several planes, undone), so those parts are never optional. What a card *means* and
+*holds* is free.
+
+### 3.1 Always there (never turned off)
+- **A title.** The type may rename its label ("Name", "Question", "Headline"), not remove it. Everything that lists a
+  card (finder, links, matrix heads, table, Talk, the agent) needs one line to call it.
+- **Its type's badge, colour and icon** on the face.
+- **A place on a plane** (x, y, one card on many planes, D-281), selection, Marks, moving, copy, duplicate, delete,
+  undo, right-click.
+- **Links** to any other card (at least `relates`), comments and Talk, tasks given for it, the `PLANES` section.
+- **Notes** (a long text in the panel; the type can rename its label).
+- **Who made it, when, last changed.**
+
+### 3.2 On by default, can be turned off
+- **Tags** (`#chips`; off for a type where they mean nothing).
+- **Parts** (`part of` a card of the same type, folded as a tree, D-226).
+
+### 3.3 Off by default, can be turned on (abilities)
+These are today's special behaviours, made general:
+
+| Ability | Today on | What it gives |
+|---|---|---|
+| **Status with evidence** | customer, problem, idea | hypothesis → testing → validated / invalidated, evidence for and against, the `!` when they disagree, the confidence rule (cardFacts.ts). |
+| **List inside** | competitor (its features), feature (its criteria) | small rows that live only inside this card, each with its own few fields (name + up to 6), grouped by one of them (a competitor's features by category), shown on the face as it grows and in the panel. Optionally *matched* to cards of another type (a competitor's feature ≈ our feature). Optionally *scored* in a matrix (criteria, D-249). |
+| **Holds cards** | package | picks cards as members, folds them into rows or unfolds a frame round them on the plane, moves them together, nests, a rating from what it holds. |
+| **Plan fields** | feature, package | priority, impact, effort: what decks and the priorities template read. Kept as an ability (not plain fields) because the priorities order and the deck's columns are written for them. |
+
+A type can have **any mix** of these. "A card with fields listed on it *and* cards inside it" is just *fields on the
+face + holds cards*. This answers the user's question "some fixed kinds of card, or free?": **free, built from
+blocks; the templates are the fixed kinds people start from.**
+
+### 3.4 Fully the type's own
+- **Name** (one and many: "Business case", "Business cases"), **colour** (from a set of tones made to read in both
+  themes, never a free colour), **icon** (from a drawn set, as the HUD's).
+- **Meaning**: one or two sentences, what it is and when to make one. Shown in the `+` menu's kind guide and the
+  onboarding, and the main thing the agent reads (§7).
+- **Fields** (§4.1), **the face** (§4.2), **the panel's order** (§4.3), **relations** (§4.4), **a role** (optional).
+
+## 4. What a type is made of
+
+### 4.1 Fields
+
+Field kinds, first set:
+
+| Kind | Stores | Notes |
+|---|---|---|
+| short text | text ≤ 200 | |
+| long text | text ≤ 20000 | the panel only, or the face cut to N lines |
+| number | number + a unit word | € / months / users |
+| choice | one of a list | each option may have a tone (a lamp on the face) |
+| choices | some of a list | as chips; regions are this, with their known names (D-145) as a special list |
+| scale | a step 1..N with named steps | as the matrix's scale |
+| date | a day | |
+| link | a URL | |
+| check | yes / no | |
+| person | a member | as a task's "given to" |
+
+Each field has a **stable id** (`f_k3x9`), a label, a hint, and is optional. The stored value is keyed by the id, never
+the label, so renaming never loses data.
+
+**A reference to another card is never a field.** It is always a link (an edge), with a relation (§4.4). So the graph
+the canvas draws, the filters, Talk and the agent read stays one thing.
+
+Not in the first set (later, if asked): formulas ("payback = cost ÷ gain per month"), files, rich text in a field,
+required fields.
+
+### 4.2 The face
+
+The face keeps one fixed anatomy (D-358's `CardFace`, so every card on a plane still reads as one family); the type
+fills its slots:
+
+```
+┌───────────────────────────────┐
+│ [BADGE]  status lamp · 1 value │  head: the badge, then at most one choice field as a lamp or word, one small value
+│ Title, up to 3 lines           │  title: always
+│ label   value                  │  body: blocks, in the type's order:
+│ label   value                  │    - field rows (label + value), up to 6
+│ ▸ list inside (by group)       │    - the list inside (as the competitor's today)
+│ ▸ parts / members              │    - parts tree or members (folded)
+│ #tag #tag      € 40k  ☐ 2/5    │  foot: tags, up to 3 fields as small facts, tasks' count
+└───────────────────────────────┘
+```
+
+- **Width**: 8 grid steps (today's) or wide, 12 steps. **Height** grows with the body, snapped to the grid (as a
+  folded feature or an open competitor grows today).
+- Each field shown on the face picks one **look** that fits its kind: `word`, `chip`, `lamp`, `row` (label + value),
+  `text` (cut to 2 lines), `bar` (a scale or a number against a max).
+- Far out and zoomed out nothing changes: the title pill, then bars (D-152).
+- **Not offered:** free placing by pixels, fonts, sizes, own colours per field. That is how the canvas stays one
+  language with 30 people's types on it.
+
+### 4.3 The panel
+
+Made from the type in this order, the person can drag the type's own sections:
+what it is (the fields not on the face, then the face's) → the abilities' sections (status and evidence, the list
+inside, members, plan) → its relations' link sections (§4.4) → other links → planes → tasks → tags → notes → talk.
+This is today's panel (CardPanel.tsx's `if (card.type === …)` chain) written once from data.
+
+### 4.4 Relations and the flow
+
+A relation says what links are *expected* between two types:
+
+```
+{ from: 'idea', link: 'solves', to: 'problem', here: 'solves', there: 'solved by', expected: true }
+```
+
+It gives, in one place, what is hard-coded in five today:
+- the link kind a drawn link gets (`defaultKind` in model/edges.ts);
+- the link sections of both panels ("solves" on the idea, "solved by" on the problem), with their `+ problem`;
+- the cards suggested first in a picker;
+- the agent's checks: `expected` and none there → "a business case for no idea" (today's skills `unlinked` list);
+- **the flow**: the order of types in a workspace (today "customer → problem → competitor → idea → feature", D-045),
+  read from the relations and kept as one ordered list the person may change. Lists, the `+` menu, the finder and the
+  agent read it.
+
+Link kinds themselves stay the eight we have in this plan (a new link kind is a later step: its colour and group are a
+design job, D-394's `LINK_KINDS`).
+
+### 4.5 Roles
+
+Some app features are written for one meaning, not one type: the FOR filter (customers), the confidence rule, the
+priorities template (features + packages), the agent's skills (Mom Test on customers and problems, lean canvas from
+problems and segments). They stay working on renamed and new types through a **role**: `who`, `pain`, `rival`, `bet`,
+`build`, `group`, or none. A person makes a *Segment* type with the role `who`: the FOR filter works on it as on customers. A type with
+no role is simply left out of those features. The agent reads roles too (§7).
+
+## 5. Data
+
+### 5.1 Where types live
+- `workspaces/{wid}/cardTypes/{typeId}`: one doc per type (name, plural, tone, icon, meaning, role, fields, abilities,
+  face, panel order, relations, the pack it came from, version). Read with the workspace's first tier (cards can't be
+  drawn without it), one listener, a few small docs.
+- The six are the Founder pack, in code (`src/model/packs/founder.ts`), in the same format, **fixed**: not editable,
+  not deletable, never copied into a workspace (D-499). One registry gives the app the pack's types and the
+  workspace's own, so every part reads a type one way. Other packs, and changing the six, come later.
+- Per workspace first. A person's own library and sharing a type between workspaces come in phase 9.
+
+### 5.2 Where cards live (the big change)
+Today: six collections (`customers`, `problems`, …), each with its own fields and its own rule. With types made by
+people that can't hold: rules can't know a field someone made a minute ago.
+
+**Proposal: one `cards` collection.**
+```
+cards/{id}: { type, pieceId, title, x, y, tags?, folded?, body?, values: { f_k3x9: 40000, … },
+              validation?, memberIds?, createdAt, updatedAt }
+```
+- What every card has stays top-level, checked by the rule as today. A type's own fields go in `values`.
+- The rule checks `values` loosely (a map, at most N keys, total size); Firestore rules can't loop over a map. The
+  client cleans `values` against the type on every write (clean.ts) and reads them through the type (a value whose
+  field is gone or whose kind changed is not shown). Who may write is still the rule's job, unchanged. This loosens
+  D-335's "each kind takes its own fields" for `values` only: a decision to write down (§10).
+- The list inside becomes one `items` collection (`items/{id}: { cardId, values, createdAt }`), today's
+  `competitorFeatures`; `comparisons` become matches between an item and a card.
+- Ids stay the same in the move, so links, places, threads, tasks and evidence keep pointing at the right card;
+  `edges.fromType/toType` become type ids.
+- **Live data moves once** (a script run by hand per workspace, its own undo-less step, tried on a copy first), then
+  the six collections and their rules are deleted (no backwards compatibility, D-335). Export goes to v3 with the types
+  in it; v2 files are read by a converter in import (they're files people keep, unlike live docs).
+
+### 5.3 Changing a type that has cards
+- Rename anything: free, live.
+- Add a field: free.
+- Delete a field: asks ("34 cards have a value"), removes them as one undo step (batched, D-369).
+- Change a field's kind: only safe turns (short ↔ long text, choice → choices, number → text); else make a new field.
+- Delete a type: only with no cards, or after moving its cards to another type.
+- **Change a card's type** (new; today impossible): fields matched by label and kind, the rest kept in notes; asks.
+
+### 5.4 Limits (into model/limits.ts, the same in the rules)
+30 types a workspace, 24 fields a type, 40 options a choice, 6 face rows, 200 rows in a card's list.
+
+## 6. Making a type (the screen)
+
+A window (the kit's `Window`, a part fetched when opened, D-451), from three doors: the `+` menu's last row
+`new card type…`, a card's right-click `edit its type…`, Settings → workspace → card types (the list).
+
+- **Left:** the workspace's types in the flow's order (drag to reorder), `+ new type`.
+- **Middle:** the type, top to bottom: name and plural, colour, icon, meaning; fields (add, drag, each a row with its
+  kind and where it shows: face / panel); abilities as switches; relations ("Business case *for* Idea"); role.
+- **Right:** a live sample: the real `PlaneCard` with made-up values (far, near, open) and its panel under it. What you
+  change you see at once.
+- Start: `from a template` (Simple, With a list, Holds cards, Copy of …) or `describe it` (the agent writes the first
+  draft, phase 7).
+- The look follows the current rules: no mono, no terminal marks, the paper head, square, Inter and Mona Sans.
+
+A preview page in `.demo/card-types/` with two or three directions for this window and for custom faces comes before
+it is built (§9, phase 0).
+
+## 7. The agent
+
+### 7.1 Understanding types (phase 6)
+- The system prompt's hard-coded lines about the five types (src/agent/prompt.ts, lines 34–35, 75, 86) are generated
+  from the workspace's types: for each, its name, meaning, role, fields (kind and options), abilities, relations, in a
+  short form. Past a token budget, only names and meanings, with a `get_card_types` tool for the rest.
+- `create_card` / `update_card` take `type` and `values` by field label; ops/validate.ts checks them against the type
+  and says what's wrong in words the model can fix.
+- Skills say **roles**, not type names ("a `pain` card with no `who`"); the `unlinked` check reads `expected`
+  relations, so it works on a "business case with no idea" without new code.
+- Example the evals hold: a workspace with a *Business case* type (meaning: "why a bet is worth the money: cost, gain,
+  payback; made for an idea before building it"; fields cost €, gain per year €, payback months, risk low/medium/high,
+  decision go/later/no; relation *for* an idea, expected). Asked "which ideas are ready to build?", the agent reads the
+  business cases and their decisions. Asked "make a business case for the delivery idea", it fills the fields from
+  the workspace and leaves unknown ones empty with a note.
+
+### 7.2 Making types (phase 7)
+- New ops: `create_card_type`, `update_card_type`. They go through the preview like every change (D-312, D-333): the
+  preview shows the type as the sample card and its fields, and the cards it would make with it; accepting is one undo
+  step.
+- When: the agent first checks if an existing type's meaning fits (also near names: "Supplier" vs "Vendor"). Only when
+  none fits does it propose a new type, and says why in one line ("Your bike-marketplace idea needs suppliers with a
+  stock and a price; no type here holds that."). It never changes a type that has cards without showing how many.
+- Evals: makes a type only when needed, never a duplicate; its types are small (few fields, the right kinds, a
+  meaning); then uses them.
+- The agent on the server (D-434) is paused by the user; the agent's phases here run on the browser loop as today, and
+  move with it when it is switched on.
+
+## 8. What other parts of the app do with any type
+
+| Part | Phase | With any type |
+|---|---|---|
+| Plane, cards, links, packages | 3–4 | everything (this plan's heart) |
+| `+` menu, kind guide, finder | 3 | types in the flow's order; the finder searches values too |
+| Table | 8 | any field as a column (read-only, as card fields today) |
+| Matrix | 8 | "every card of a type" as an axis; a list inside unfolded as rows (criteria today) |
+| Deck of cards | 8 | columns and rows by any choice field |
+| Filters (FOR, REGION, TAG) | 8 | by any choice / choices field; FOR by the `who` role |
+| Priorities | 8 | types with the plan ability |
+| Export / import | 2 | types travel with the cards (v3) |
+| Onboarding | 3, 7 | a lesson for the type window and for the agent making a type |
+
+Until phase 8, a card of a new type shows in those parts by its title, badge and colour only.
+
+## 9. Phases
+
+Each phase ends usable, checked (gallery, flows, situations, check:bundle, measure:loads where it loads), committed,
+and seen by the user before the next starts. 1 and 2 change nothing on screen.
+
+**Phase 0: decide and see (no app code).** _(§10 answered 2026-12-17, D-499; the preview built at `.demo/card-types/`, port 5471: faces on a plane, the type window in three directions (A workshop, B on the card, C in sentences), colours and icons; picked 2026-12-17: the faces as drawn, window A "Workshop", the six new colours only, the badge a word with no icon; a type's icon only in the `+` menu, each type there a small card in its shape and colour with its icon on it, D-499.)_ The user answers §10. A preview page (`.demo/card-types/`) with: the type
+window in two or three directions, custom faces (a simple card, a card with field rows, a list inside, holding cards,
+both), the tones and icons for new types. The user picks. A decision (D-xxx) written.
+
+**Phase 1: the six as data (one path, no look change).** `CardType` and the Founder pack in code, the same format §4
+describes. Every place that asks `card.type === 'competitor'` (about 70 files today: views 16, ops 14, model 14,
+agent 17, data 6, onboarding 4, io 1) asks the type's definition instead: its abilities, face, panel order, relations, role.
+Done when a type's name is written only in the pack, and the gallery's before/after is the same picture.
+
+An ability's own code stays (a competitor's features still live in `competitorFeatures`, a package's members in
+`memberIds`, until phases 2 and 4); what changes is the question that picks it: `def.abilities.list`, not
+`type === 'competitor'`. Roles for the six: customer `who`, problem `pain`, competitor `rival`, idea `bet`, feature
+`build`, package `group`. Each step is its own commit, checked (tsc, unit, gallery, check:gallery:live, flows,
+situations, scenes, the agent's stub evals) and the same on screen:
+
+| Step | What | Where (today's branches) |
+|---|---|---|
+| 1.1 | **Done 2026-12-17.** **The format and the pack.** `src/model/cardTypes.ts`: the `CardTypeDef` type (id, name, plural, tone, icon, letter, meaning, role, the collection and title/notes fields until phase 2, fields, abilities, face slots, panel order, relations, placeholder, notes hint) and `typeDef(id)`, `typesInOrder()`; `src/model/packs/founder.ts` holds the six, each with its icon for the `+` menu. A unit test holds the pack to today's constants. New files only. | none changed |
+| 1.2 | **Names, order, colours, words from the pack**, and check:kit's new `typeName` rule (a quoted type name outside the pack refused, today's in its baseline, only shrinking). | `CARD_TYPES`, `ALL_TYPES`, `CARD_COLLECTION`, `titleField`, `CARD_TONE`, `CARD_PLACEHOLDER`, CardPanel's `NOTES_HINT`/`TONE`/`PICK_*`, SideNav's and planeMenu's `CARD_LETTER`, BringCards' `ORDER`/`MANY`, summary.ts, graph.ts, glossary.ts, table/rows.ts, the filter docks |
+| 1.3 | **Relations.** The pack's relations give the drawn link's kind, the suggested cards in pickers, and the agent's `unlinked` checks. | model/edges.ts `defaultKind`, CardPanel's pickers, agent/skills/checks.ts |
+| 1.4 | **The panel from the type.** CardPanel's `if (card.type === …)` chain becomes one list of sections read from the type (abilities, relations, the always-there ones), same order as today. | CardPanel.tsx, CardPanelKinds.tsx |
+| 1.5 | **Abilities on the plane.** Parts, the list inside, holding cards, status with evidence, plan fields: each asked of the type. | cardInside.ts, PlaneCard.tsx, PlaneCards.tsx, cardFacts.ts, kanbanCards.ts, model/table.ts, model/matrix.ts, planeFilter.ts, WorkspacePicture.tsx, BringCards, CardSheet |
+| 1.6 | **Ops and the agent.** Argument checks and the tools' type lists from the pack; the prompt's lines about the five types written from their meanings; skills by role. | ops/validate, cards, registry, matrix, table, features, merge, arrange, util, text, docs, diff; agent/read/*, tools.ts, prompt.ts, skills, devStub*, changeset, preview |
+| 1.7 | **Data, files, lessons.** Collections read through the pack until phase 2 makes them one. | fromDocs.ts, workspaceData.ts, importWorkspace.ts, io/bundle.ts, flowSeed.ts, hooks.ts, evidence.ts; onboarding/lessons.ts, events.ts, Demo.tsx |
+| 1.8 | **Closed.** check:kit's `typeName` baseline at 0, the gallery's screens compared before and after (each from its own worktree), docs/specs/cards.md and ARCHITECTURE.md say where a type is read. | |
+
+**Phase 2: one `cards` collection.** The new shape (§5.2), rules and `test:rules`, `cardTypes/` (empty until phase 3), `items/` for the lists inside, the move script (tried on the emulators, then on a copy of a live
+workspace, then live; deploys asked first, D-322), export v3, import reading v2, the agent's read layer, glance and
+measure:loads checked. Still no look change.
+
+**Phase 3: simple types of your own.** The type window (name, colour, icon, meaning, fields, face, panel order), cards
+of new types on planes made from `+`, edited in the panel, shown on the face. Changing and deleting fields and types
+(§5.3), changing a card's type. Lessons and what's-new.
+
+**Phase 4: lists inside and holding cards, for any type.** The two abilities from the window, in any mix with fields:
+a card with field rows *and* a list, a card that holds cards *and* shows fields. Matching a list's rows to cards.
+
+**Phase 5: relations and the flow.** Relations in the window, the panel's link sections and default link kinds from
+them, the flow's order (a list the person drags), expected links.
+
+**Phase 6: the agent understands types.** §7.1, its evals first (agent work is gated by evals, D-312).
+
+**Phase 7: the agent makes types.** §7.2, evals first; the window's `describe it`.
+
+**Phase 8: the rest of the app reads any type.** §8's table, one lens at a time.
+
+**Phase 9: beyond founders.** Packs as a choice when a workspace is made (Founder, Product, Research, Sales…, each a
+small set with relations and roles), a person's own library of types, copying a type to another workspace. The
+landing and onboarding words stop saying "startup" only.
+
+Rough size: 0 small; 1 large (wide but plain); 2 large and risky (live data); 3 large; 4 medium; 5 medium; 6 medium;
+7 medium; 8 large; 9 medium.
+
+## 10. Questions for the user (answered, D-499)
+
+Answers: 1 yes; 2 **no, the six stay fixed for now** (packs for other workflows later); 3 owners and editors; 4 slots
+for this first stage (free layout maybe later); 5 per workspace; 6 "card type"; 7 phase 1 first. The questions as
+asked:
+
+1. **One `cards` collection (§5.2)?** Recommended: yes; it is the only way rules can take fields made at run time,
+   and it loosens D-335 for `values` only.
+2. **The six editable?** Recommended: yes, copied into each workspace as a pack; features keep working by role.
+3. **Who makes and changes types?** Recommended: owners and editors (it's content); deleting a type with cards, or a
+   field with values, goes through the hazard confirm.
+4. **Face by slots, not free layout (§4.2)?** Recommended: slots, so the canvas stays one language.
+5. **Types per workspace first, a personal library later (phase 9)?** Recommended: yes.
+6. **The word on screen:** "card type" (recommended) or "template"?
+7. **Phase 1 before anything new is seen?** Recommended: yes; otherwise new types would be a second path beside the
+   six (against D-494's one path).
+
+## 11. What this plan does not do
+- Types for pieces, tasks, text or stickies.
+- New link kinds, formulas, required fields, field-level permissions, code or scripts in a type.
+- Per-card layout changes (a card always looks as its type says).
+- A marketplace of types between people.

@@ -8947,3 +8947,26 @@ no steps between ground, piece and card; heavy white-on-dark badges. These colou
 **Not taken now:** the demo's "Ayna" light layout (a grey piece with cards a step lighter); the user picked colours only.
 **Verified:** check:tokens 0, tsc, check:gallery, check:repeats --names; the situations stage (`pazar`) in headless
 Chrome, dark and light, the canvas and a plane in focus.
+
+### D-499 · 2026-12-17 · Accepted (the user answered Q-042): card types made by people, the plan and its first rules
+**Context:** the user wants people (and later the agent) to make their own card types, to take the app past founders;
+starting with cards on planes. The plan: docs/specs/card-types.md, phases 0–9.
+**Decision (the user's answers to §10):**
+- One `cards` collection, a type's own fields in `values` (checked loosely by the rule, cleaned by the client against
+  the type): "önerdiğin gibi". This loosens D-335 for `values` only, once phase 2 is built.
+- The six (customer, problem, competitor, idea, feature, package) stay fixed for now: in code as the Founder pack, the
+  same format as a person's type, not editable, not deletable, never copied into a workspace. Packs for other
+  workflows come later ("ana anlatım hala bu 6 kart üzerinden").
+- Owners and editors make and change types ("editors and upper").
+- The face by fixed slots for now; free layout may come later (the user left the choice to me; slots picked for this
+  first stage, so the canvas stays one language).
+- Types belong to a workspace; a library or sharing is thought about later.
+- On screen: "card type".
+- Phase 1 (the six as data, no look change) comes before anything new is seen; phase 0's preview first.
+**Phase 0's picks (the user, 2026-12-17, on `.demo/card-types/`, port 5471):** the faces as drawn ("faces work for me
+definitely": the face by slots, fields as rows, a list inside, holding cards, both); the type window is direction A,
+"Workshop" (the type list on the paper side, a form beside a live card: "safe ve initial implementationda yeterli"); new
+types take the six new colours only (gold, lime, fuchsia, sand, slate, chalk; the six's colours stay theirs); the badge
+keeps its word only, no icon on a card on the plane; a type's icon is seen only in the `+` menu, where each type is drawn
+as a small card in its shape and colour with its icon on it (not above it), the six too.
+**Not yet:** everything; phase 1 next.

@@ -63,3 +63,5 @@ App Check on Firestore, RTDB, Storage and the functions. IPs are personal data: 
 long they are kept before any of it is on.
 
 _Q-041 (situations: the page, the pictures, when) was answered in D-472: the user took the recommendations._
+
+_Q-042 (card types made by people) was answered by D-499._

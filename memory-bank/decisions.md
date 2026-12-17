@@ -248,6 +248,7 @@ feature comes back as a piece, and check them with the user then.
   height, bare on the ground under the main screen (D-387), kind + `[×] esc`, an Inter title, `01 NAME ──` sections, a `[verb]` foot; cell by cell.
 
 ## Cards and links on planes
+- Card types made by people (D-499, docs/specs/card-types.md; planned, nothing built): a type is data (name, colour, icon, meaning, fields, abilities, face by slots, panel, relations, role); the six are the Founder pack, fixed in code in the same format; a workspace's own types in `cardTypes/`, made by owners and editors; cards in one `cards` collection with `values`; made in a window of rows beside a live card ("Workshop"); new types' colours six of their own (gold, lime, fuchsia, sand, slate, chalk); the badge a word, a type's icon only on its small card in the `+` menu; phase 1 (the six as data) first.
 - Plane details (D-291, D-294): a card's face is `--card-tint` of its type's colour (16 % in both themes, D-368), on kanbans and a
   table's card names too (not tasks); `existing card…` last under a rule; a section or unfolded package dragged shrinks
   with what it holds as one, only its landing L's shown; text's L's on its edges, a heading's or paragraph's landing

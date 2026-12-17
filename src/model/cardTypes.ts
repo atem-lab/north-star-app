@@ -1,0 +1,137 @@
+// A card type as data (D-499, docs/specs/card-types.md §4): what a card of that type keeps, can do, shows on its face
+// and in its panel, which links it expects, and what it means. The six (customer, problem, competitor, idea, feature,
+// package) are the Founder pack (packs/founder.ts), fixed, in this same format; a workspace's own types come in phase 3.
+// Phase 1 moves every `card.type === '…'` in the app onto these definitions, one step at a time (§9, steps 1.2–1.8).
+import { FOUNDER_PACK } from './packs/founder'
+import type { AnyType } from './cards'
+import type { KnownKind } from './edges'
+
+// What a type is for (§4.5): app features written for one meaning (the FOR filter, the confidence rule, the
+// priorities, the agent's skills) find their types by role, never by name. A type with no role is left out of them.
+export const TYPE_ROLES = ['who', 'pain', 'rival', 'bet', 'build', 'group'] as const
+export type TypeRole = (typeof TYPE_ROLES)[number]
+
+// A field's kind (§4.1). The six's fields are stored under their own keys until phase 2 puts every type's in `values`.
+export type FieldKind = 'text' | 'long' | 'number' | 'choice' | 'choices' | 'scale' | 'date' | 'link' | 'check' | 'person'
+export type TypeField = {
+  key: string
+  label: string
+  kind: FieldKind
+  // A choice's or choices' values, in their order.
+  options?: readonly string[]
+}
+
+// A list inside the card (§3.3): rows that live only in it. The six's: a competitor's features (their own collection,
+// grouped by category, each matched to one of our features) and a feature's must-haves (scored in a matrix).
+export type TypeList = {
+  key: string
+  label: string
+  // What a row is called, one and many.
+  one: string
+  many: string
+  // The field its rows are grouped by in the panel and on the face.
+  groupBy?: string
+  // Its rows matched to cards of this type (a competitor's feature ≈ our feature).
+  matches?: AnyType
+  // Its rows scored as a matrix's rows (a feature's criteria, D-249).
+  scored?: boolean
+  // Shown on the face as the card grows under the pointer (a competitor's features), or only in the panel.
+  onFace: boolean
+}
+
+// What the app already knows how to do, switched on per type (§3.2, §3.3).
+export type TypeAbilities = {
+  // hypothesis → testing → validated / invalidated, evidence for and against (D-137).
+  status: boolean
+  // `part of` a card of the same type, folded into it as a tree (D-226).
+  parts: boolean
+  // Picks cards as members, folds them in or frames them on the plane (a package, D-239).
+  holds: boolean
+  // Read by decks and the priorities template (D-268, D-271).
+  plan: boolean
+  tags: boolean
+}
+
+// The face's slots (§4.2): one field beside the badge, rows under the title, small facts at the foot; by key.
+export type FaceSlots = { head?: string; rows: readonly string[]; foot: readonly string[] }
+
+// Which of a card's links a panel section lists (§4.3): any rule that fits; `out` the card is the link's start, `in`
+// its end; `other` the card at the far end is of this type.
+export type LinkMatch = { kinds?: readonly KnownKind[]; not?: readonly KnownKind[]; dir?: 'out' | 'in'; other?: AnyType }
+// A section of links with a name, and what its `+` adds: a link of `kind` to a card of `types`, drawn from this card
+// (`me`) or from the one picked (`other`).
+export type LinkSection = {
+  links: string
+  match: readonly LinkMatch[]
+  add: { label: string; types: readonly AnyType[]; kind: KnownKind; from: 'me' | 'other' }
+  count?: boolean
+}
+// The panel's sections in order (§4.3), as CardPanel draws them today: the abilities' and the type's own, its link
+// sections, and `take` (links a section shows elsewhere, kept out of `other links`: parts, what a feature rests on).
+// Every card's own ones (other links, planes, tasks, tags, notes, talk) always follow, so they aren't listed.
+export type PanelItem =
+  | 'status'
+  | 'evidence'
+  | 'parts'
+  | 'plan'
+  | 'profile'
+  | 'restsOn'
+  | 'holds'
+  | `list:${string}`
+  | LinkSection
+  | { take: readonly LinkMatch[] }
+
+// A link this type expects (§4.4): drawing one from `from` to `to` gives it `kind`; `here` names it on `from`'s panel,
+// `there` on `to`'s; `expected`, a card with none is pointed out (the agent's `unlinked`).
+export type TypeRelation = { from: AnyType; kind: KnownKind; to: AnyType; here: string; there: string; expected?: boolean }
+
+export type CardTypeDef = {
+  id: AnyType
+  name: string
+  plural: string
+  // Its colour: a token (the six's `--type-*`, D-498).
+  tone: string
+  // Its sign on its small card in the `+` menu (D-499), never on the plane's badge; a name in the drawn set phase 3 adds.
+  icon: string
+  // The `+` menu's letter; a package is made from a selection, never from `+` (D-239).
+  letter?: string
+  // Its letter in a canvas's summary string (model/summary.ts, firestore.rules `validSummary`).
+  code: string
+  // What it is and when to make one: the `+` menu's guide, the lessons, the agent (§7.1).
+  meaning: string
+  role?: TypeRole
+  fixed: boolean
+  // Where its cards are kept until phase 2 (one `cards` collection), and the fields its title and notes are stored in.
+  collection: string
+  titleKey: string
+  notesKey: string
+  // The faint question an empty card asks (D-358), and its notes' hint.
+  placeholder: string
+  notesHint: string
+  fields: readonly TypeField[]
+  lists: readonly TypeList[]
+  abilities: TypeAbilities
+  face: FaceSlots
+  panel: readonly PanelItem[]
+  // `other links` is called `links` on a type whose link sections are only others' (a customer's).
+  otherLinks: string
+  relations: readonly TypeRelation[]
+}
+
+const BY_ID = new Map<string, CardTypeDef>(FOUNDER_PACK.map((t) => [t.id, t]))
+
+// A type by its id; every card's type is one of them (a card whose type isn't known isn't the app's, fromDocs.ts).
+export function typeDef(id: AnyType): CardTypeDef {
+  const t = BY_ID.get(id)
+  if (!t) throw new Error(`no card type ${id}`)
+  return t
+}
+
+// Every type in the flow's order (D-045: customers → problems → competitors → ideas → features, then packages).
+export const typesInOrder = (): readonly CardTypeDef[] => FOUNDER_PACK
+
+// The kind a link gets when drawn from one card to another (§4.4): the first relation that fits, else `relates`.
+export function linkKindFor(from: AnyType, to: AnyType): KnownKind {
+  for (const t of FOUNDER_PACK) for (const r of t.relations) if (r.from === from && r.to === to) return r.kind
+  return 'relates'
+}
