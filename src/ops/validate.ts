@@ -9,7 +9,7 @@
 // rewrite (a deck without columns, a step without an id, an untrimmed name). So each written doc is checked as it was
 // too: a reference already dangling before isn't the plan's, and a field's shape counts only when the plan changed it.
 import { CARD_COLLECTION, CARD_TYPES, type AnyType } from '../model/cards'
-import { typeDef } from '../model/cardTypes'
+import { typeDef, typesInOrder } from '../model/cardTypes'
 import { isOwnTypeId, OWN_TONES } from '../model/ownTypes'
 import { CANVAS } from '../model/labels'
 import { MAIN } from '../model/canvases'
@@ -88,6 +88,13 @@ function undefinedAt(v: unknown, path = ''): string | null {
 // A piece's fields that name other things (cleanPiece asks the Ids for them).
 const REF_FIELDS = new Set(['stuckTo', 'docId', 'matrix', 'table', 'kanban', 'timeline'])
 
+// Read from the pack, not named (check:kit's typeName): evidence backs a type with a status (D-137); a competitor's
+// features and their comparisons belong to the type holding the pack's matched list, and match the type it names.
+const TESTED = (): AnyType[] => typesInOrder().filter((t) => t.abilities.status).map((t) => t.id)
+const MATCHED = () => {
+  const holder = typesInOrder().find((t) => t.lists.some((l) => l.matches))!
+  return { holder: holder.id, matched: holder.lists.find((l) => l.matches)!.matches! }
+}
 const titleOf = (coll: Coll) => (coll === 'workspace' ? 'the workspace' : `${coll}/`)
 
 export function validate(plans: Plan[], ws: WorkspaceCtx, actor: OpActor): Verdict {
@@ -353,11 +360,11 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
     card(d.fromId, d.fromType, 'its start')
     card(d.toId, d.toType, 'its end')
     if (d.fromId === d.toId) ref('a link joins two different cards', 'pick another card for one end')
-  } else if (coll === 'evidence') card(d.nodeId, d.nodeType, 'its card', ['customer', 'problem', 'idea'])
-  else if (coll === 'competitorFeatures') card(d.competitorId, 'competitor', 'its competitor')
+  } else if (coll === 'evidence') card(d.nodeId, d.nodeType, 'its card', TESTED())
+  else if (coll === 'competitorFeatures') card(d.competitorId, MATCHED().holder, 'its competitor')
   else if (coll === 'comparisons') {
-    card(d.featureId, 'feature', 'its feature')
-    card(d.competitorId, 'competitor', 'its competitor')
+    card(d.featureId, MATCHED().matched, 'its feature')
+    card(d.competitorId, MATCHED().holder, 'its competitor')
     if (d.competitorFeatureId !== undefined && !docAt(store, 'competitorFeatures', String(d.competitorFeatureId)))
       ref(`competitor feature ${String(d.competitorFeatureId)} isn't in the workspace`, 'use an existing competitor feature id')
   } else if (coll === 'places') {

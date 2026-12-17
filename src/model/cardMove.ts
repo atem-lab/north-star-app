@@ -6,7 +6,7 @@
 // competitor's features) is `items` (step 2.5, below). The id is the same both ways, so links, places, threads, tasks
 // and evidence keep pointing at the card.
 // Pure: no Firebase. The move script (step 2.7) and import's v2 converter (step 2.6) both use it.
-import { typeDef } from './cardTypes'
+import { typeDef, typesInOrder } from './cardTypes'
 import type { AnyType } from './cards'
 
 // A doc as stored, without its id.
@@ -84,8 +84,8 @@ export const cardsMoved = (workspace: { cardsIn?: unknown } | null | undefined) 
 export const ITEMS = 'items'
 // The rows' collection before the move.
 export const COMPETITOR_FEATURES = 'competitorFeatures'
-// The list they are: the competitor type's list matched to another type's cards (a feature ≈ ours).
-export const FEATURE_LIST = typeDef('competitor').lists.find((l) => l.matches)!.key
+// The list they are: the pack's one list matched to another type's cards (a competitor's features, a feature ≈ ours).
+export const FEATURE_LIST = typesInOrder().flatMap((t) => t.lists).find((l) => l.matches)!.key
 // A row's own fields (firestore.rules' validCompetitorFeature), kept in `values`.
 const ROW_VALUES = ['name', 'description', 'category', 'availability', 'url'] as const
 const ROW_TIMES = ['createdAt', 'updatedAt'] as const

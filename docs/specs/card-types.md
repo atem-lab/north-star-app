@@ -1,6 +1,8 @@
 # Card types made by people (and by the agent)
 
-Status: **plan agreed 2026-12-17 (D-499). Nothing built; phase 0's preview at `.demo/card-types/`.** Written from a read of how cards work today (model/cards.ts,
+Status: **plan agreed 2026-12-17 (D-499); phases 1, 2 and 3 built and live (every workspace's cards moved into `cards`
+and a competitor's features into `items`, live 2026-12-17; Settings' card types list committed, not pushed); a review's
+fixes 2026-12-18 (below, after §9's phase 3); phases 4–9 not started. Phase 0's preview at `.demo/card-types/`.** Written from a read of how cards work today (model/cards.ts,
 model/cardInside.ts, CardPanel.tsx, PlaneCard.tsx, firestore.rules, the agent's prompt and skills). The questions in §10
 were answered by the user (D-499).
 
@@ -111,7 +113,7 @@ fills its slots:
 │ [BADGE]  status lamp · 1 value │  head: the badge, then at most one choice field as a lamp or word, one small value
 │ Title, up to 3 lines           │  title: always
 │ label   value                  │  body: blocks, in the type's order:
-│ label   value                  │    - field rows (label + value), up to 6
+│ label   value                  │    - field rows (label + value), up to 2 (OWN_FACE_ROWS_MAX)
 │ ▸ list inside (by group)       │    - the list inside (as the competitor's today)
 │ ▸ parts / members              │    - parts tree or members (folded)
 │ #tag #tag      € 40k  ☐ 2/5    │  foot: tags, up to 3 fields as small facts, tasks' count
@@ -191,19 +193,25 @@ cards/{id}: { type, pieceId, title, x, y, tags?, folded?, body?, values: { f_k3x
 - Ids stay the same in the move, so links, places, threads, tasks and evidence keep pointing at the right card;
   `edges.fromType/toType` become type ids.
 - **Live data moves once** (a script run by hand per workspace, its own undo-less step, tried on a copy first), then
-  the six collections and their rules are deleted (no backwards compatibility, D-335). Export goes to v3 with the types
-  in it; v2 files are read by a converter in import (they're files people keep, unlike live docs).
+  the six collections and their rules are deleted (no backwards compatibility, D-335). Export stays v2 (step 2.6): the
+  file keeps the six in their own collections whichever way a workspace keeps them, and own types travel in
+  `cardTypes` and `cards`.
 
 ### 5.3 Changing a type that has cards
 - Rename anything: free, live.
 - Add a field: free.
 - Delete a field: asks ("34 cards have a value"), removes them as one undo step (batched, D-369).
-- Change a field's kind: only safe turns (short ↔ long text, choice → choices, number → text); else make a new field.
-- Delete a type: only with no cards, or after moving its cards to another type.
+- Change a field's kind: only safe turns, as built (ownTypes.ts' `SAFE_TURNS`: short ↔ long text, number → short or
+  long text, choice → short or long text; long → short cuts what cards hold in the same step); else make a new field.
+- Delete a type: the window and the agent offer it only with no cards, or after moving its cards to another type. The
+  rules can't count cards, so a card whose type is gone meanwhile reads as `unknown type`: drawn as a plain card, never
+  thrown on, and it can be given another type or deleted.
 - **Change a card's type** (new; today impossible): fields matched by label and kind, the rest kept in notes; asks.
 
 ### 5.4 Limits (into model/limits.ts, the same in the rules)
-30 types a workspace, 24 fields a type, 40 options a choice, 6 face rows, 200 rows in a card's list.
+30 types a workspace (OWN_TYPES_MAX), 24 fields a type (OWN_TYPE_FIELDS_MAX), 40 values a choice
+(OWN_TYPE_OPTIONS_MAX), each at most 40 letters (OWN_TYPE_OPTION_MAX), 2 face rows (OWN_FACE_ROWS_MAX), an id at most
+`ct-` and 40 (OWN_TYPE_ID_MAX); 200 rows in a card's list later, with phase 4.
 
 ## 6. Making a type (the screen)
 
@@ -261,7 +269,7 @@ it is built (§9, phase 0).
 | Deck of cards | 8 | columns and rows by any choice field |
 | Filters (FOR, REGION, TAG) | 8 | by any choice / choices field; FOR by the `who` role |
 | Priorities | 8 | types with the plan ability |
-| Export / import | 2 | types travel with the cards (v3) |
+| Export / import | 2 | types travel with the cards (v2, step 2.6) |
 | Onboarding | 3, 7 | a lesson for the type window and for the agent making a type |
 
 Until phase 8, a card of a new type shows in those parts by its title, badge and colour only.
@@ -298,7 +306,7 @@ situations, scenes, the agent's stub evals) and the same on screen:
 | 1.8 | **Done 2026-12-17: all 798 gallery states the same text and picture before and after (a second run settled 27 timing differences: carets, the orb, loading parts).** **Closed.** check:kit's `typeName` baseline at 0, the gallery's screens compared before and after (each from its own worktree), docs/specs/cards.md and ARCHITECTURE.md say where a type is read. | |
 
 **Phase 2: one `cards` collection.** The new shape (§5.2), rules and `test:rules`, `cardTypes/` (empty until phase 3), `items/` for the lists inside, the move script (tried on the emulators, then on a copy of a live
-workspace, then live; deploys asked first, D-322), export v3, import reading v2, the agent's read layer, glance and
+workspace, then live; deploys asked first, D-322), export still v2 (step 2.6), the agent's read layer, glance and
 measure:loads checked. Still no look change.
 
 **Phase 2's steps (planned 2026-12-17, while the user was away; nothing live is moved, nothing deployed, without
@@ -314,15 +322,16 @@ the six, in the same shape:
 | 2.2 | **Done 2026-12-17 (not deployed).** **`cards` holds the six once moved.** A workspace's doc with `cardsIn: 'cards'` (set by the move) takes the six in `cards` only: each one's `values` checked as its own collection's rule checked them (its keys, its options, a competitor's regions a list ≤ 20), a package's `memberIds`, a feature's `criteria`; its old collections refuse writes. An unmoved workspace as before. `cleanOwnCard` cleans one of the six through the move and the old cleaner. | firestore.rules (test:rules 840/0), clean.ts |
 | 2.3 | **Done 2026-12-17.** **Read the six from `cards`.** `cardsFrom` reads a `cards` doc of one of the six as it was in its own collection (through the move), so a workspace reads the same whichever way it keeps them, no flag needed to read; the app, the ops and the agent all build cards there, the glance reads no card collection. A whole fixture workspace moved reads the same cards. | fromDocs.ts |
 | 2.4 | **Done 2026-12-17.** **Write the six to `cards`.** In a moved workspace (`cardsIn: 'cards'` on its doc, typed in data/model.ts) the ops' one door (`apply`, ops/firestore.ts) writes a card's set, merged set, update or delete to `cards/{id}` with its fields renamed by the move (`toCardsFields`: the title and notes, `values.<key>`); the ops and their plans keep the six's names. A drag's and a discarded new card's ref (data/cards.ts) the same; undo and redo restore the docs they touched. The lessons read a `cards` doc of the six as its own collection held it. An export file keeps the six in their own collections whichever way the workspace keeps them, and a file holding them in `cards` imports the same (io/bundle.ts `sixInOwnCollections`). A fake-Firestore test applies real plans in a moved workspace: the same cards as projected, undo and redo, nothing in the old collections. | data/model.ts, ops/firestore.ts, data/cards.ts, onboarding/events.ts, io/bundle.ts |
-| 2.5 | **Built 2026-12-17 (the user: "2.5 ile devam et"), committed, not pushed, the rules not deployed: a moved workspace reads and writes a competitor's features as `items`, stops listening to the six old collections (measure:loads: a workspace's listeners 30 → 24, 49 → 43), and every new or imported workspace is born moved (`cardsIn` set at creation, never changed by a client after); the change log takes `cards`, `items` and `cardTypes` (moved workspaces' card edits had been left out of it since the live move). The script moves the rows of workspaces already moved.** **Lists as `items`.** A competitor's features become `items/{id}: { cardId, list: 'features', values: { name, description, category, availability, url }, createdAt, updatedAt }`, the same ids, so comparisons (`competitorFeatureId`) keep pointing right; comparisons stay as they are (already a match between a feature and a competitor's item). A feature's criteria stay on the card (at most 8, their ids only unique within it, and cells point at `card~criterion`): a scored list kept on its card, not an item. Done as 2.2–2.4 were: the move's own pair of functions (item ↔ competitor feature), the rules taking `items` only in a moved workspace (its values checked as `validCompetitorFeature` checks them), read through the move into `ws.competitorFeatures`, written at the ops' door. **Loads:** a moved workspace reads `items` *instead of* `competitorFeatures` (the same paged read and its count, `useRanged`/`useCuts`, by name), so the listeners stay as many; and it could stop listening to the six old card collections (six fewer). measure:loads before and after, on the seeded workspaces. The move script then moves `competitorFeatures` too. | model/cardMove.ts, firestore.rules, data/workspaceData.ts, model/fromDocs.ts, ops/firestore.ts, scripts/move-cards.mjs |
-| 2.6 | **Mostly settled by 2.4 and D-502 (2026-12-17).** The file keeps the six in their own collections whichever way a workspace keeps them (`sixInOwnCollections`, both ways), and a workspace's own types travel in `cardTypes` and `cards` (D-502), so v2 still holds everything. A v3 only if 2.5 changes what the file holds; then a v2 file is read through the move. | io/bundle.ts |
-| 2.7 | **Script built and tried on the emulators 2026-12-17 (`npm run test:move`, 5 checks); no live run.** **The move, run by hand.** A node script per workspace (admin SDK): the emulators first, then a copy of a live workspace, then live, one workspace at a time; the user there, each run asked for (D-322). Then the six collections' code, rules and `cardsIn` deleted (D-335). measure:loads and check:bundle before and after. | new scripts/move-cards.mjs |
+| 2.5 | **Pushed and live 2026-12-17, its rules deployed; the rows of every moved workspace moved live by the user that day. Built 2026-12-17 (the user: "2.5 ile devam et"): a moved workspace reads and writes a competitor's features as `items`, stops listening to the six old collections (measure:loads: a workspace's listeners 30 → 24, 49 → 43), and every new or imported workspace is born moved (`cardsIn` set at creation, never changed by a client after); the change log takes `cards`, `items` and `cardTypes` (moved workspaces' card edits had been left out of it since the live move). The script moves the rows of workspaces already moved.** **Lists as `items`.** A competitor's features become `items/{id}: { cardId, list: 'features', values: { name, description, category, availability, url }, createdAt, updatedAt }`, the same ids, so comparisons (`competitorFeatureId`) keep pointing right; comparisons stay as they are (already a match between a feature and a competitor's item). A feature's criteria stay on the card (at most 8, their ids only unique within it, and cells point at `card~criterion`): a scored list kept on its card, not an item. Done as 2.2–2.4 were: the move's own pair of functions (item ↔ competitor feature), the rules taking `items` only in a moved workspace (its values checked as `validCompetitorFeature` checks them), read through the move into `ws.competitorFeatures`, written at the ops' door. **Loads:** a moved workspace reads `items` *instead of* `competitorFeatures` (the same paged read and its count, `useRanged`/`useCuts`, by name), so the listeners stay as many; and it could stop listening to the six old card collections (six fewer). measure:loads before and after, on the seeded workspaces. The move script then moves `competitorFeatures` too. | model/cardMove.ts, firestore.rules, data/workspaceData.ts, model/fromDocs.ts, ops/firestore.ts, scripts/move-cards.mjs |
+| 2.6 | **Settled (2026-12-17): the file stays v2; 2.5's `items` go back to `competitorFeatures` in it the same way (`sixInOwnCollections`).** Mostly settled by 2.4 and D-502. The file keeps the six in their own collections whichever way a workspace keeps them (`sixInOwnCollections`, both ways), and a workspace's own types travel in `cardTypes` and `cards` (D-502), so v2 still holds everything. A v3 only if 2.5 changes what the file holds; then a v2 file is read through the move. | io/bundle.ts |
+| 2.7 | **Script built and tried on the emulators 2026-12-17 (`npm run test:move`); run live by the user 2026-12-17 (`--all`: every workspace's cards into `cards`). Left, asked first: deleting the six collections' code, rules and `cardsIn`.** **The move, run by hand.** A node script per workspace (admin SDK): the emulators first, then a copy of a live workspace, then live, one workspace at a time; the user there, each run asked for (D-322). Then the six collections' code, rules and `cardsIn` deleted (D-335). measure:loads and check:bundle before and after. | new scripts/move-cards.mjs |
 
 **Phase 3: simple types of your own.** The type window (name, colour, icon, meaning, fields, face, panel order), cards
 of new types on planes made from `+`, edited in the panel, shown on the face. Changing and deleting fields and types
 (§5.3), changing a card's type. Lessons and what's-new.
 
-**Phase 3's steps (planned 2026-12-17, while the user was away; nothing built):** D-502 already built part of it for
+**Phase 3's steps (planned 2026-12-17, while the user was away; all built and pushed 2026-12-17, Settings' list
+committed, not pushed):** D-502 already built part of it for
 the demo: own types made by the agent (`create_card_type`), their cards in `cards`, the panel showing and editing their
 `values`, the face showing the first two fields that hold a value, the badge saying the type's name. Phase 3 gives
 people the same by hand, in the window picked in phase 0 (A, "Workshop"):
@@ -331,12 +340,35 @@ people the same by hand, in the window picked in phase 0 (A, "Workshop"):
 |---|---|---|
 | 3.0 | **Done by D-502.** The above. | ownTypes.ts, ops/cardTypes.ts, CardPanel, PlaneCard |
 | 3.1 | **Built (2026-12-17): the `+` and a plane's right-click make a card of any type, each a small card in its colour with its sign (TypeMark, TypeIcon's set of 22); `card types…` opens the window (a part), a card's right-click `edit its type…`; a type's sign picked in the window (rules: `icon`); the kind guide's own row for a made type. Settings' door (2026-12-17, the user: "settings sayfasını yap"): Settings → workspace → `card types`, the Founder pack and `made here` as rows (the small card, the name, its cards) with `open` (`edit` an own one, for an editor) showing it in the window over Settings, Escape back; `+ new type` for an editor (`NEW_TYPE`).** **The `+` menu makes any type's card.** Its card rows from the registry (the six, then the workspace's types), each a small card in its shape and colour with its icon on it (D-499's pick); a new type's card made and named as the six's are. Its lesson's words for a made type. | SideNav's AddToCanvas, planeMenu, KindGuide |
-| 3.2 | **Built to look at, in the gallery only (39b47e77): `CardTypeWindow`, not opened from the app yet.** **The window, to look at.** A part fetched when opened (`cardTypeWindow`), the kit's `Window` with the paper head down the side (`head="side"`): the types on the paper (the six locked, then the workspace's, `+ new type`), the type in the middle, a live card on the right (the real `PlaneCard` far, near and open, and its panel under it, on made-up values). Doors: the `+` menu's last row `new card type…`, a card's right-click `edit its type…`, Settings → workspace → card types. Seen by the user before 3.3. | new views/workspace/cardTypes/, its gallery |
+| 3.2 | **Built (39b47e77), seen by the user, opened from the app by 3.1's doors.** **The window, to look at.** A part fetched when opened (`cardTypeWindow`), the kit's `Window` with the paper head down the side (`head="side"`): the types on the paper (the six locked, then the workspace's, `+ new type`), the type in the middle, a live card on the right (the real `PlaneCard` far, near and open, and its panel under it, on made-up values). Doors: the `+` menu's last row `new card type…`, a card's right-click `edit its type…`, Settings → workspace → card types. Seen by the user before 3.3. | new views/workspace/cardTypes/, its gallery |
 | 3.3 | **Built (2026-12-17), in the window and the op; its door and the icon with 3.1.** **Making and changing a type.** Name and plural, colour (the six own), icon (from a short set), meaning; fields added, renamed, reordered, each with its kind and where it shows (face, panel); one undo step a change, the card on the right changing at once. `update_card_type` beside `create_card_type`, the rule's update. | ops/cardTypes.ts, firestore.rules (test:rules) |
 | 3.4 | **Built (2026-12-17); moving a type's cards before deleting it waits for 3.5.** **Taking things away (§5.3).** A field deleted asks ("34 cards have a value") and removes the values as one step (batched, D-369); a field's kind changed only by the safe turns; a type deleted only with no cards, or after moving them to another type. | ops/cardTypes.ts |
 | 3.5 | **Built (2026-12-17): `change_card_type`, RetypeWindow from the panel and the right-click.** **Changing a card's type.** From the card's panel and right-click: fields matched by label and kind, the rest kept in its notes; asks first; one undo step. | ops/cards.ts, CardPanel |
 | 3.6 | **Built (2026-12-17): the head (0df0741c), the rows (D-502) and the foot (a field's look, `row` or `word`, in `face.looks`) from the type; the six's lines the same words; a made type's foot not offered in the window yet.** **Faces by slots for every type (§4).** head, rows and foot from the type; the six's faces the same picture as before (compared in the gallery). | cards/PlaneCard, CardFace |
 | 3.7 | **Part built (2026-12-17): a card's type changed, a page of `card-panel` (v4) with its scene `card-retype` and a what's-new line; then (2026-12-17) the rest: lessons `card-types` (on `types-open`, the window's first opening) and `own-card-made` (on `card-made` with `own`), a what's-new line, flows (tests/flows/card-types.flow.mjs: a type made from the `+`, its card made, named and undone; a card's `edit its type…`), situations (cardTypes.situation.ts: the window from the `+`; a viewer reads it, `see its type…`). **Done.** **Lessons and what's new.** A lesson for the window and for a made type's card; a what's-new line; flows for making a type and a card of it; situations for the window. | onboarding/lessons.ts, releases.ts, tests/flows |
+
+**Review fixes (2026-12-18).** A review of phases 1–3 found places where the code didn't hold what this plan says.
+What changed, by behaviour:
+- A card whose type isn't there reads as `unknown type` (drawn plain, never thrown on; another type can be given, or it
+  can be deleted). The list of a workspace's own types is that workspace's alone: replaced whole when it changes,
+  never written by a preview, a plan or the server's agent (P1).
+- The rules: an own type's card names a type that exists when it is made or retyped; a type's fields checked one by
+  one (label, kind, a choice's values as a list); a type made only once, its maker and date fixed; a new workspace
+  keeps its cards in `cards` (P2).
+- The agent finds and reads own types' cards, lists only the workspace's own types, says a type's name (never its id),
+  and asks a why before taking values off cards or deleting a type; what it reads of a site is only the site's (P3).
+- Import keeps a field's key whole with its values, each value by its field's kind, at most 30 types (P4).
+- The move script copies and deletes in one batch, only what it read, checked first, and never with someone in the
+  workspace (P5).
+- A type's id from its name's letters (`-2` past a taken one), only names refused as taken; a type's fields changed
+  in steps by key (add, rename, drop, turn, place, choices, order), only a dropped field or value losing what cards
+  hold; a number field reads one number; repeated labels and values refused (P6).
+- The window and the panel: the door from any page, limits shown before they're hit, `edit its type…` only for an own
+  type, a type's word everywhere a card is counted or picked (P7). Lessons that ask an ability, not a name (P8). The
+  stage's workspace keeps its cards in `cards`, as live ones do (P9).
+- check:kit's `typeName` also catches a name after `??` or `||`, in a list, handed to a call that reads a type, a
+  constant read by a name, in double quotes; an own type's id pattern and a choice's value read from their own limits;
+  a block canvas's measures from model/world.ts; ARCHITECTURE.md and PRODUCT.md say where cards and types live (P10).
 
 **Phase 4: lists inside and holding cards, for any type.** The two abilities from the window, in any mix with fields:
 a card with field rows *and* a list, a card that holds cards *and* shows fields. Matching a list's rows to cards.

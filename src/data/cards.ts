@@ -1,6 +1,8 @@
-// Cards on a plane (D-187): customers, problems, competitors, ideas, features and packages, each in its own collection
-// (D-037, D-040), at home on one plane (`pieceId`) at x/y in that plane's px (its top-left corner); other planes it's on
-// keep its spot there in `places` (D-281, places.ts). A competitor keeps its title as `name`.
+// Cards on a plane (D-187): the Founder pack's six and a workspace's own types (D-499, D-502), at home on one plane
+// (`pieceId`) at x/y in that plane's px (its top-left corner); other planes it's on keep its spot there in `places`
+// (D-281, places.ts). A moved workspace (`cardsIn: 'cards'`, D-499 phase 2) keeps every card in `cards`, its type's
+// fields in `values`; one not moved yet keeps the six each in its own collection (D-037, D-040), a competitor's title
+// as `name`, and its own types' cards in `cards`.
 import { a } from '../model/words'
 import { typeWord } from '../model/cardTypes'
 import { collection, doc } from './backend/firestore'

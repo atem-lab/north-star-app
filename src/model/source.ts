@@ -6,6 +6,7 @@ import { isOnPlane, type Card, ALL_STATUSES } from './cards'
 import { OWN_TYPE_NAME_MAX } from './limits'
 import { isOwnTypeId } from './ownTypes'
 import { kept } from './words'
+import { typesInOrder } from './cardTypes'
 
 export const RULE_FIELDS = ['plane', 'type', 'status', 'tag', 'title'] as const
 export type RuleField = (typeof RULE_FIELDS)[number]
@@ -77,7 +78,8 @@ const matches = (c: Card, rules: Rule[]) => rules.every((r) => !active(r) || mee
 // brought it.
 export type Row = { key: string; name: string; card?: Card; item?: SourceItem; auto: boolean }
 
-const TYPE_ORDER: Card['type'][] = ['customer', 'problem', 'competitor', 'idea', 'feature']
+// The chain (D-045) is the pack's order; a type that holds cards (a package) isn't on it.
+const TYPE_ORDER: Card['type'][] = typesInOrder().filter((t) => !t.abilities.holds).map((t) => t.id as Card['type'])
 // Where a type stands: the chain's place, every other type (a workspace's own, a package) after it.
 const rankOf = (t: string) => {
   const i = TYPE_ORDER.indexOf(t as Card['type'])

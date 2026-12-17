@@ -4,7 +4,7 @@
 // nothing here writes the registry. Pure: no Firebase.
 import { findType, typesInOrder, type CardTypeDef, type TypeField } from '../model/cardTypes'
 import { fieldKeyFor, FIELD_PLACES, isOwnTypeId, isTypeIcon, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_TONES, readNumber, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type OwnFieldKind, type StoredField } from '../model/ownTypes'
-import { LONG_TEXT_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, TAG_MAX, TAGS_MAX, TITLE_MAX } from '../model/limits'
+import { LONG_TEXT_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, TAG_MAX, TAGS_MAX, TITLE_MAX } from '../model/limits'
 import { kept, norm } from '../model/words'
 import type { AnyType } from '../model/cards'
 import { DELETE, isDelete, type Delete, type OpCtx, type Plan, type Write } from './types'
@@ -29,10 +29,10 @@ const placeOf = (v: unknown): FieldPlace | undefined => ((FIELD_PLACES as readon
 const faceCount = (fields: StoredField[]) => fields.filter((f) => f.show === 'face').length
 const kindOf = (v: unknown): OwnFieldKind => ((OWN_FIELD_KINDS as readonly string[]).includes(String(v)) ? (v as OwnFieldKind) : 'text')
 
-// A choice's values as given: on one line within TAG_MAX each, at most OWN_TYPE_OPTIONS_MAX; one given twice (as
+// A choice's values as given: on one line within OWN_TYPE_OPTION_MAX each, at most OWN_TYPE_OPTIONS_MAX; one given twice (as
 // typed, `norm`) refused, since a card holding it couldn't say which.
 function choicesGiven(op: string, label: string, v: unknown): string[] {
-  const list = (Array.isArray(v) ? v : []).map((o) => kept(o, TAG_MAX)).filter(Boolean)
+  const list = (Array.isArray(v) ? v : []).map((o) => kept(o, OWN_TYPE_OPTION_MAX)).filter(Boolean)
   const twice = list.find((o, i) => list.findIndex((x) => norm(x) === norm(o)) !== i)
   if (twice) refuse(op, `${label} has the value "${twice}" twice`, 'give each value once')
   if (list.length > OWN_TYPE_OPTIONS_MAX) refuse(op, `${label} has more than ${OWN_TYPE_OPTIONS_MAX} values`, 'keep the ones that matter')

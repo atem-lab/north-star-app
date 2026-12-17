@@ -168,7 +168,7 @@ export function mergeCards(ctx: OpCtx, args: MergeCardsArgs): Plan {
   // Packages listing it.
   for (const p of ws.cards) {
     if (!typeCan(p.type, 'holds') || !p.memberIds?.some((m) => ids.has(m))) continue
-    writes.push({ coll: cardColl('package'), id: p.id, patch: { memberIds: swapped(p.memberIds, ids, keep.id), updatedAt: now } })
+    writes.push({ coll: cardColl(p.type), id: p.id, patch: { memberIds: swapped(p.memberIds, ids, keep.id), updatedAt: now } })
   }
 
   // Matrices, tables and decks naming it in their setup; matrix cells keyed by it.

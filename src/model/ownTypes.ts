@@ -5,7 +5,7 @@
 // links, its fields shown in its panel; no status, parts, list or members until later phases. Pure: no Firebase.
 import type { CardTypeDef, TypeField } from './cardTypes'
 import { flat, kept, norm } from './words'
-import { ID_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_ID_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTIONS_MAX, TAG_MAX } from './limits'
+import { ID_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_ID_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX } from './limits'
 
 // The colours a workspace's types take (D-499: six of their own, the six's stay theirs), as tokens (`--type-<tone>`).
 export const OWN_TONES = ['gold', 'lime', 'fuchsia', 'sand', 'slate', 'chalk'] as const
@@ -26,7 +26,7 @@ export const FIELD_PLACES = ['face', 'panel'] as const
 export type FieldPlace = (typeof FIELD_PLACES)[number]
 
 // Its id: `ct-` and its name in small letters (`ct-partner`), so a pack's id is never taken (firestore.rules holds it).
-const OWN_TYPE_ID = /^ct-[a-z0-9-]{1,40}$/ // tokens-ok: OWN_TYPE_ID_MAX, written into the pattern as firestore.rules does
+const OWN_TYPE_ID = new RegExp(`^ct-[a-z0-9-]{1,${OWN_TYPE_ID_MAX}}$`)
 export const isOwnTypeId = (id: string | null | undefined) => !!id && OWN_TYPE_ID.test(id)
 
 // The collection every own type's cards are kept in (§5.2).
@@ -149,11 +149,11 @@ function fieldsOf(d: CardTypeDoc): TypeField[] {
   })
 }
 
-// A choice's values as read: from a list, each on one line within TAG_MAX, each once (compared as typed, `norm`).
+// A choice's values as read: from a list, each on one line within OWN_TYPE_OPTION_MAX, each once (compared as typed, `norm`).
 export function optionsOf(v: unknown): string[] {
   const out: string[] = []
   for (const o of Array.isArray(v) ? v : []) {
-    const k = kept(o, TAG_MAX)
+    const k = kept(o, OWN_TYPE_OPTION_MAX)
     if (k && !out.some((x) => norm(x) === norm(k))) out.push(k)
   }
   return out.slice(0, OWN_TYPE_OPTIONS_MAX)

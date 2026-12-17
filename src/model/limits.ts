@@ -11,6 +11,8 @@ export const OWN_TYPE_NAME_MAX = 30
 export const OWN_TYPE_MEANING_MAX = 300
 export const OWN_TYPE_FIELDS_MAX = 24
 export const OWN_TYPE_OPTIONS_MAX = 40
+// One of a choice's values (its own limit, not a tag's, though the same length today).
+export const OWN_TYPE_OPTION_MAX = 40
 export const OWN_TYPES_MAX = 30
 // How many of a type's fields its card's face shows as rows (card-types.md §4.2), the rest in its panel.
 export const OWN_FACE_ROWS_MAX = 2

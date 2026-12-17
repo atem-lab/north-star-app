@@ -114,6 +114,7 @@ const CLIENT_ONLY: Partial<Record<keyof typeof L, string>> = {
   CARET_MAX: 'a caret in presence: database.rules.json, checked in tests/unit/liveText.test.ts',
   SUMMARY_CARDS_MAX: 'cards in a workspace summary: the rules cap the joined string (SUMMARY_CARDS_CHARS), not the count',
   OWN_TYPE_OPTIONS_MAX: "a choice's values, inside the fields list: the rules check they are a list, their count is past what a rule may cost (the app cleans them, ownTypes.ts)",
+  OWN_TYPE_OPTION_MAX: "one of a choice's values, inside the fields list: the app cleans it (ownTypes.ts)",
   OWN_FACE_ROWS_MAX: "a field's place, inside the fields list: the app keeps it (ownTypes.ts)",
   OWN_TYPES_MAX: 'how many types the agent may make in a workspace: counting docs is beyond a rule',
   BLOCKS_MAX: 'one op\'s size (create_block_canvas), not data',
@@ -144,5 +145,18 @@ describe('limits match firestore.rules', () => {
   it('every limit is checked or says why not', () => {
     const covered = new Set<string>([...CASES.map(([n]) => n), ...BASE64_CASES.map(([n]) => n), ...Object.keys(CLIENT_ONLY)])
     expect(Object.keys(L).filter((n) => !covered.has(n))).toEqual([])
+  })
+})
+
+// P10 (card types review): an own type's id pattern and a choice's value are read from their own limits.
+describe("own types' limits where they're used", () => {
+  it("an own type's id is ct- and up to OWN_TYPE_ID_MAX letters", async () => {
+    const { isOwnTypeId } = await import('../../src/model/ownTypes')
+    expect(isOwnTypeId(`ct-${'a'.repeat(L.OWN_TYPE_ID_MAX)}`)).toBe(true)
+    expect(isOwnTypeId(`ct-${'a'.repeat(L.OWN_TYPE_ID_MAX + 1)}`)).toBe(false)
+  })
+  it("a choice's value is cut at OWN_TYPE_OPTION_MAX", async () => {
+    const { optionsOf } = await import('../../src/model/ownTypes')
+    expect(optionsOf(['x'.repeat(L.OWN_TYPE_OPTION_MAX + 9)])[0]).toHaveLength(L.OWN_TYPE_OPTION_MAX)
   })
 })

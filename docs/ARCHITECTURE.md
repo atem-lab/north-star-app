@@ -85,7 +85,9 @@ Fully WebGL text editing is painful and inaccessible. So:
 Source of truth: `src/data/model.ts`.
 
 ```
-workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), memberIds[], roles{uid: owner|editor|viewer}, inviteCode
+workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), memberIds[], roles{uid: owner|editor|viewer}, inviteCode,
+                        cardsIn? ('cards': its cards kept in `cards`, D-499 phase 2; every workspace since the live move and
+                        every new one, set at creation, never changed by a client after)
   members/{uid}         name, email?, photo?, joinedAt                            (people list, D-098)
   pieces/{id}           kind (plane|matrix|table|documents|document|kanban|timeline), x, y, w, h (canvas px), name?,
                         stuckTo? (a plane's id, or a kanban's for a timeline; D-210, D-262), open? (out of its window on the
@@ -100,21 +102,30 @@ workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), m
                         holds? ('cards'), source? (a table's rows), colField? (status|impact|effort|priority) (D-268),
                         rowField?, names?[{col, row, name ≤ 40, tone? (good|bad)}] (≤ 40) (D-269)}
                         timeline = {rows? (kanban|assignee|card)} (D-262); kanbans?[] (≤ 20) still allowed, ignored (D-289)
-  customers/{id}        pieceId (its plane), title, x, y (plane px), body?, tags[]?, validation? (D-137)
-  problems/{id}         the same
-  ideas/{id}            the same
-  features/{id}         pieceId, title, x, y, body?, tags[]?, priority?, status?, impact?, effort? (D-138),
-                        criteria?[{id, text}] (≤ 8, D-133), folded? (its parts folded into it, D-164, D-225)
-  competitors/{id}      pieceId, name, x, y, description?, audience?, pricing?, url?, regions[]? (D-145), notes?, tags[]?
-  packages/{id}         pieceId, title, x, y, body?, tags[]?, memberIds (≤ 60), impact?, effort?, folded? (D-141, D-239)
-                        A card's type is data (D-499, docs/specs/card-types.md): the six above are the Founder pack
-                        (src/model/packs/founder.ts), each a `CardTypeDef` (src/model/cardTypes.ts) naming its collection,
-                        title and notes keys, fields, lists, abilities, face, panel, role and relations. Code asks the type
-                        (`typeDef`, `typeCan`, `hasRole`, `hasField`, `faceList`, `linkKindFor`), never its name; check:kit's
-                        `typeName` rule refuses a name test (at 0). Phase 2 moves them into one `cards` collection.
+  cards/{id}            type (one of the six, or an own type's `ct-…` id), pieceId (its plane), title, x, y (plane px), body?,
+                        tags[]?, folded?, validation? (the six's tested types only), memberIds? (≤ 60, a package's),
+                        criteria?[{id, text}] (≤ 8, a feature's, D-133), values {key: value} (≤ 24: the type's own fields,
+                        a competitor's name, pricing, regions…, by key), createdAt, updatedAt     (D-499 §5.2, D-502)
+                        A card's type is data (D-499, docs/specs/card-types.md): the six are the Founder pack
+                        (src/model/packs/founder.ts), each a `CardTypeDef` (src/model/cardTypes.ts) with its fields, lists,
+                        abilities, face, panel, role and relations; a workspace's own types are `cardTypes` docs read into
+                        the same shape (src/model/ownTypes.ts), that workspace's alone. Code asks the type (`typeDef`,
+                        `typeCan`, `hasRole`, `hasField`, `faceList`, `linkKindFor`), never its name; check:kit's `typeName`
+                        refuses a name test. A card whose type isn't there reads as `unknown type`, never thrown on.
+                        Written through one door (`apply`, ops/firestore.ts), the six's fields renamed by the move
+                        (src/model/cardMove.ts); read back through it (fromDocs.ts), so code sees one shape either way.
+  cardTypes/{ct-…}      name (≤ 30), plural?, tone (one of six own colours), icon?, meaning? (≤ 300), fields[{key, label,
+                        kind (text|long|number|choice), options? (≤ 40), show? (face|panel)}] (≤ 24), createdAt, createdBy,
+                        updatedAt: a workspace's own card type (D-502, D-499 phase 3), owners and editors write it
+  items/{id}            cardId, list ('features'), values {name, description?, category?, availability?, url?}, createdAt,
+                        updatedAt: a list's rows kept apart from their card, today a competitor's features (step 2.5;
+                        the same ids as the `competitorFeatures` they were, so comparisons keep pointing at them)
+  customers, problems, ideas, features, competitors, packages, competitorFeatures/{id}
+                        the six's own collections and the features' rows before the move: read only in a workspace not
+                        moved (none live since 2026-12-17), their writes refused in a moved one; their code and rules go
+                        once the user asks (D-499 2.7, D-335)
   places/{id}           planeId, cardId, type, x, y (its spot there), folded?, createdAt: a card on a plane besides its home
                         (`pieceId`); the same card, fields and links shared (id = planeId_cardId; D-281, D-282)
-  competitorFeatures/{id}  competitorId, name, description?, category?, availability? (free|paid|enterprise|beta), url? (D-164)
   comparisons/{id}      featureId, competitorId, competitorFeatureId? (their feature matching ours, D-164),
                         criteria? {criterionId: met|part|no} (D-133) (id = featureId_competitorId)
   edges/{id}            fromId, fromType, toId, toType, kind, label? (always straight: bend points dropped, D-292)
@@ -163,7 +174,7 @@ RTDB: presence/{wid}/{uid}   name, color, photo? (googleusercontent.com only, D-
 - **Roles** (D-098): `owner` (any number, never none: people, roles, the invite code, the workspace key, deleting it),
   `editor` (all content), `viewer` (reads everything, keeps their own documents). Authority comes from `roles`; `ownerId` is
   only the creator. Viewers get the app locked (`editLocked`) and writes are refused in `history.ts`.
-- **Loaded on demand** (D-098): opening a workspace loads its pieces, cards, links, text, cells and tasks once
+- **Loaded on demand** (D-098): opening a workspace loads its pieces, card types, cards, links, text, cells and tasks once
   (`src/data/workspaceData.ts`, shared by every piece), nothing else.
   Documents, the people list and threads' messages load only where they're shown, paged (`usePaged` in
   `src/data/hooks.ts`: several queries merged, never skipping rows). Composite indexes in `firestore.indexes.json`.
@@ -263,14 +274,19 @@ must be in Firebase Auth → Settings → Authorized domains. Workspaces are sha
 - **Export** ✅ (D-080, D-246; Settings → workspace → export): a `.zip` holding `workspace.json` (`format:
   north-star.workspace`, `version: 2`) with every content collection read fresh (`BUNDLE_COLLECTIONS` in
   `src/io/bundle.ts`: pieces, the cards of every type and packages, competitor features, comparisons, edges, evidence,
-  labels, cells, tasks; cards and text without a space stay out, D-248), plus the documents you can see (`.md` and
-  reports) with their content, without the author's uid. Never members, roles, codes, threads (D-159) or anything AI.
+  labels, cells, tasks, the workspace's own card types (`cardTypes`, without who made them) and their cards; cards and
+  text without a space stay out, D-248), plus the documents you can see (`.md` and
+  reports) with their content, without the author's uid. Still version 2 whichever way a workspace keeps its cards (D-499 step 2.6): the
+  six go in their own collections and a competitor's features as `competitorFeatures` (`sixInOwnCollections`), so a
+  file reads the same from a moved workspace and an old one. Never members, roles, codes, threads (D-159) or anything AI.
   Images and PDFs stay behind until Storage is live, and the page says how many.
 - **Import** ✅ (D-080, D-246; workspaces page, `src/data/importWorkspace.ts`): a bundle becomes a new workspace you own.
   Every doc is rebuilt from known fields in the shapes `firestore.rules` takes, with new ids, and everything that points
   somewhere follows (planes and spaces, links, evidence, competitor features and matches, package members, matrix axes,
   table and kanban rules, `stuckTo`, `docId`, cell ids re-derived from matrix, row and column). What points outside the
-  file is left out and counted. Documents become yours, shared as they were. Written in batches (≤ 450 writes or ~4 MB;
+  file is left out and counted. The new workspace is born moved (`cardsIn: 'cards'`); own card types come in once each,
+  at most 30, a field's key kept whole with its values and each value cleaned by its field's kind (`cleanCardType`,
+  `cleanOwnCard`). Documents become yours, shared as they were. Written in batches (≤ 450 writes or ~4 MB;
   documents 6 to a batch); if one fails the half-made workspace is deleted. A version 1 (1.0) file is refused (D-248).
 - **Matrix → TSV** and **board → PNG** (D-080) went with 1.0 (D-248). PDF later.
 

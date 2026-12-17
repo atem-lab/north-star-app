@@ -6,6 +6,7 @@
 import { CARD } from '../model/cards'
 import { GRID } from '../model/grid'
 import { BLOCK_CARDS_MAX, BLOCKS_MAX, BAND_COLS_MAX } from '../model/limits'
+import { BLOCKS_GRID } from '../model/world'
 import { createCard } from './cards'
 import { createPiece } from './pieces'
 import { project } from './project'
@@ -19,14 +20,13 @@ export type BlockCard = { title: string; notes?: string; tags?: string[]; values
 export type Block = { name: string; type: string; cards?: BlockCard[] }
 export type BlockCanvasArgs = { name: string; canvas: string; bands: { columns: Block[][] }[]; handle?: string }
 
-// The canvas's measures, in grid steps: a block's padding round its cards and the room its name takes on top, the gap
-// between cards, blocks and bands, and the plane's margin. A top band's column is one card wide; a band of fewer, wider
-// columns (the foot: revenues, costs) fills the same width and wraps its cards in rows.
-const PAD = GRID
-const HEAD = 2 * GRID
-const GAP = GRID
-const BETWEEN = 2 * GRID
-const MARGIN = 2 * GRID
+// The canvas's measures, in px from model/world.ts' grid steps (BLOCKS_GRID). A top band's column is one card wide; a
+// band of fewer, wider columns (the foot: revenues, costs) fills the same width and wraps its cards in rows.
+const PAD = BLOCKS_GRID.pad * GRID
+const HEAD = BLOCKS_GRID.head * GRID
+const GAP = BLOCKS_GRID.gap * GRID
+const BETWEEN = BLOCKS_GRID.between * GRID
+const MARGIN = BLOCKS_GRID.margin * GRID
 const STEP = { w: CARD.w + GAP, h: CARD.h + GAP }
 
 const blockH = (cards: number, perRow: number) => HEAD + PAD + Math.max(1, Math.ceil(Math.max(cards, 1) / perRow)) * STEP.h - GAP + PAD

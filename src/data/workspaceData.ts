@@ -149,13 +149,13 @@ export function useWorkspaceData(wid: string, moved = false): { data: WorkspaceD
   const spots = useSame(useMemo(() => spotsFrom(spotDocs.data as RawDoc[], pieces.data, canvases), [spotDocs.data, pieces.data, canvases]))
   // Each piece says the canvases it's on when that's more than its own; the others stay the same objects.
   const shared = useSame(useMemo(() => piecesFrom(pieces.data as unknown as RawDoc[], spots), [pieces.data, spots]))
-  const customers = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.customer, !moved)
-  const problems = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.problem, !moved)
-  const competitors = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.competitor, !moved)
-  const ideas = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.idea, !moved)
-  const features = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.feature, !moved)
+  const customers = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.customer, !moved) // kit-ok: the six's old collections, read until the workspace is moved (D-499 phase 2)
+  const problems = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.problem, !moved) // kit-ok: the six's old collections, read until the workspace is moved (D-499 phase 2)
+  const competitors = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.competitor, !moved) // kit-ok: the six's old collections, read until the workspace is moved (D-499 phase 2)
+  const ideas = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.idea, !moved) // kit-ok: the six's old collections, read until the workspace is moved (D-499 phase 2)
+  const features = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.feature, !moved) // kit-ok: the six's old collections, read until the workspace is moved (D-499 phase 2)
   // Packages (D-239). A moved workspace keeps all six in `cards` (D-499 phase 2): these not listened to at all.
-  const packages = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.package, !moved)
+  const packages = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.package, !moved) // kit-ok: the six's old collections, read until the workspace is moved (D-499 phase 2)
   // A workspace's own types and their cards (D-502): the types read first, so their cards are known when drawn.
   const typeDocs = useWorkspaceCollection<Record<string, unknown>>(wid, 'cardTypes')
   const ownCards = useWorkspaceCollection<CardDoc>(wid, OWN_CARDS)
