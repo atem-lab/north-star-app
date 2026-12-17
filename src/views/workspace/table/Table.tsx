@@ -10,6 +10,7 @@ import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
 import { retitleCard, TITLE_MAX, type Card } from '../../../data/cards'
 import { setCell, TEXT_MAX, TONE_VAR, type Cell } from '../../../data/matrix'
+import { CellBar, CellSteps, CellTyped } from '../canvas/CellBar'
 import { rowsOf, type Row } from '../../../data/source'
 import { addNamedRow, cellAt, cellsByKey, CHECKED, COL_W, colName, DEFAULT_STEPS, emptyTable, fieldText, NAME_COL, readOwn, sortedRows, type FieldCtx, removeRow, renameRow, setColumnWidth, setTablePart, type Column, type TableSetup } from '../../../data/table'
 import { kindOfPiece } from '../../../data/pieces'
@@ -237,6 +238,25 @@ export function TableView({ piece, view, live, editor, onCard, onView, onCanvas 
   }
 
   const own = live ? (e: ReactPointerEvent) => e.stopPropagation() : undefined
+  // The selected cell's bar (D-508), as a matrix's: under one of its own columns' cells, what can be done to it with the
+  // pointer as well as the keys (its steps, `type`/`clear`, its tick). A card's field is read only: no bar.
+  const selCol = selected ? cols[selected.c] : undefined
+  const selRow = selected ? rows[selected.r] : undefined
+  const bar =
+    live && selected && selCol && selRow && !selCol.field && typing !== selKey(piece.id, selRow.key, selCol.id) ? (
+      <OwnCellBar
+        key={selKey(piece.id, selRow.key, selCol.id)}
+        col={selCol}
+        row={selRow.name}
+        read={readOwn(selCol, at(selRow.key, selCol.id))}
+        editor={editor}
+        at={[view.ox + xs[selected.c] * view.zoom, view.oy + (T.head + (selected.r + 1) * T.row) * view.zoom]}
+        room={onCanvas ? 0 : (layer.current?.clientWidth ?? 0)}
+        onCanvas={onCanvas}
+        write={(value) => write(selRow.key, selCol.id, value)}
+        onType={() => setTyping(selKey(piece.id, selRow.key, selCol.id))}
+      />
+    ) : null
   const sortBy = (col: string) => {
     if (!live || !editor) return
     const s = setup.sort
@@ -388,7 +408,7 @@ export function TableView({ piece, view, live, editor, onCard, onView, onCanvas 
 
 
   return (
-    <PieceLayer layerRef={layer} layer={styles.layer} world={styles.world} view={view} settled={settled} live={live} onCanvas={onCanvas}>
+    <PieceLayer layerRef={layer} layer={styles.layer} world={styles.world} view={view} settled={settled} live={live} onCanvas={onCanvas} over={bar}>
       <div className={styles.table} style={{ width: width + (live && editor ? T.add : 0), height: bottom + T.add }} role="grid" aria-label={piece.name || 'table'}>
         {headsShown}
 
@@ -704,3 +724,21 @@ export function TablePager({ piece, editor }: { piece: WithId<Piece>; editor: bo
     </span>
   )
 }
+
+// One of its own columns' cells, selected (D-508): the bar a matrix's cell has (canvas/CellBar), for its kind: a scale's
+// steps, a number's or text's `type`/`clear`, a check's tick. A viewer reads it: steps shown, nothing pressed.
+function OwnCellBar({ col, row, read, editor, at, room, onCanvas, write, onType }: { col: Column; row: string | undefined; read: ReturnType<typeof readOwn>; editor: boolean; at: [number, number]; room: number; onCanvas: boolean; write: (value: Cell['value']) => void; onType: () => void }) {
+  const steps = col.steps ?? DEFAULT_STEPS
+  return (
+    <CellBar row={row ?? ''} col={colName(col)} at={at} room={room} onCanvas={onCanvas} data-learn="table-cell-bar">
+      {col.kind === 'scale' && <CellSteps steps={steps} current={read.step?.id} editor={editor} face={(s) => <span style={{ color: TONE_VAR[s.tone] }}>{s.glyph}</span>} onPick={(id) => write(id)} />}
+      {(col.kind === 'number' || col.kind === 'text' || !col.kind) && editor && <CellTyped has={read.number !== undefined || !!read.text} onType={onType} onClear={() => write(undefined)} />}
+      {col.kind === 'check' && (
+        <Button pressed={!!read.checked} disabled={!editor} title={read.checked ? 'not done' : 'done'} onClick={() => write(read.checked ? undefined : CHECKED)}>
+          done
+        </Button>
+      )}
+    </CellBar>
+  )
+}
+

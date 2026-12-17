@@ -72,21 +72,26 @@ export default [
     },
   },
   {
-    name: '4.3 Escape while naming a just-made card leaves no card behind',
+    // D-508: Escape keeps what's new and typed; nothing typed, nothing made.
+    name: '4.3 Escape while naming a just-made card: nothing typed leaves no card, a title typed keeps it',
     seed: LUNCH,
     open: lunchFocus,
     async run(f) {
       seeded(f)
       const was = await steps(f)
+      const empty = await startProblem(f)
+      await f.key('Escape')
+      await f.until('the empty card went, nothing selected, still in focus', async (s) => !(await cardsShown(f)).includes(empty) && !s.cardSelected && s.focused)
+      await f.tick(1000)
+      if ((await cardsShown(f)).length !== 3) throw new Error(`only the seed's three cards: ${await cardsShown(f)}`)
+      // Made and dropped: nothing left to undo either (or ⌘Z would bring back a card nobody named).
+      if ((await steps(f)) !== was) throw new Error(`no undo step should be left: ${was} → ${await steps(f)}`)
       const id = await startProblem(f)
       await f.page.keyboard.type('Half a th')
       await f.key('Escape')
-      await f.until('the card went, nothing selected, still in focus', async (s) => !(await cardsShown(f)).includes(id) && !s.cardSelected && s.focused)
+      await f.until('the named card stays, still in focus', async (s) => (await cardsShown(f)).includes(id) && s.focused)
       await f.tick(1000)
-      const left = await cardsShown(f)
-      if (left.length !== 3) throw new Error(`only the seed's three cards: ${left}`)
-      // Made and dropped: nothing left to undo either (or ⌘Z would bring back a card nobody named).
-      if ((await steps(f)) !== was) throw new Error(`no undo step should be left: ${was} → ${await steps(f)}`)
+      if ((await cardsShown(f)).length !== 4) throw new Error(`the seed's three and the one named: ${await cardsShown(f)}`)
     },
   },
   {

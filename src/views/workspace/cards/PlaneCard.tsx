@@ -7,7 +7,7 @@
 // Its look (D-409): a bare face (no bar, no outer line), its kind a badge in its colour, a status a lamp before its
 // word; zoomed out the badge stays as a pill of colour over the title; rows inside start with a dot of their colour.
 // Also the unfolded package's band (D-239): the same face, a line tall, its name, rating, a cell per member, `− N`.
-import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type Ref } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from 'react'
 import { WORLD } from '../../../model/world'
 import { CARD, type Card } from '../../../data/cards'
 import { faceList, typeCan, typeDef } from '../../../model/cardTypes'
@@ -80,11 +80,13 @@ type BandProps = {
   onPointerDown?: (e: ReactPointerEvent<HTMLDivElement>) => void
   onPointerEnter?: () => void
   onPointerLeave?: () => void
+  // Drawn on it at its end: its `›` while pointed at (D-508).
+  children?: ReactNode
 } & Record<`data-${string}`, string | undefined>
 
 // An unfolded package's band (D-239): it is the package (select, drag them all, its `›`); its name, its rating, a cell
 // per member in their colours, `− N` to fold them in.
-export function PackageBand({ card, facts, members, editor, onFold, className, onPointerDown, onPointerEnter, onPointerLeave, ...data }: BandProps) {
+export function PackageBand({ card, facts, members, editor, onFold, className, onPointerDown, onPointerEnter, onPointerLeave, children, ...data }: BandProps) {
   return (
     <CardFace {...data} className={[styles.band, className].filter(Boolean).join(' ')} tone={CARD_TONE.package} tint bare onPointerDown={onPointerDown} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
       <TypeBadge type="package" className={styles.kind} />
@@ -101,6 +103,7 @@ export function PackageBand({ card, facts, members, editor, onFold, className, o
       <button /* kit-ok: on the package's band at the world's size: the Button's cell drawn in world units (D-344) */ className={styles.fold} disabled={!editor} onPointerDown={(e) => e.stopPropagation()} onClick={onFold} title="fold its members into it">
         − {members.length} inside
       </button>
+      {children}
     </CardFace>
   )
 }

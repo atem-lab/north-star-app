@@ -71,7 +71,7 @@ import { DUR } from '../../../ui/foundation/motion'
 import { MATRIX_PX } from '../../../model/world'
 import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
-import { Console } from '../../../ui/patterns/Console'
+import { CellBar, CellSteps, CellTyped } from '../canvas/CellBar'
 import { Empty } from '../../../ui/primitives/Empty'
 import { PromptList } from '../../../ui/patterns/PromptList'
 import { cardEntry } from '../plane/cardEntry'
@@ -430,7 +430,7 @@ export function MatrixView({ piece, view, live, editor, onCanvas = false, onView
         <>
           {/* Not while the cell is under the held heads. */}
           {live && !far && selected && selBox && !((dx > 0 && selBox.x < dx + M.head) || (dy > 0 && selBox.y < dy + M.top)) && (
-            <CellBar
+            <MatrixCellBar
               key={selKey(piece.id, rows[selected.r].key, cols[selected.c].key)}
               setup={setup}
               cell={shownAt(rows[selected.r], cols[selected.c])}
@@ -450,6 +450,7 @@ export function MatrixView({ piece, view, live, editor, onCanvas = false, onView
               at={[view.ox + selBox.x * view.zoom, view.oy + (selBox.y + M.row) * view.zoom]}
               // On the canvas (D-228) it's counter-scaled in CSS and not kept in: the canvas pans.
               room={onCanvas ? 0 : (layer.current?.clientWidth ?? 0)}
+              onCanvas={onCanvas}
               write={(fields) => write(rows[selected.r].key, cols[selected.c].key, fields)}
               onType={() => setTyping(selKey(piece.id, rows[selected.r].key, cols[selected.c].key))}
             />
@@ -708,6 +709,14 @@ function AddEntry({ which, label, style, piece, setup, shown, onPress, onAdded }
     setQ('')
     field.current?.focus()
   }
+  // A name typed and not yet added: kept as the axis's new name when the field ends.
+  const keepTyped = () => {
+    const name = q.trim()
+    if (!name) return
+    setQ('')
+    onAdded?.(which)
+    void addNamed(wid, piece.id, setup, which, name)
+  }
   if (!open)
     return (
       <button /* kit-ok: the dashed card that ends an axis, to add to it */ className={styles.add} data-which={which} style={style} onPointerDown={onPress} onClick={() => setOpen(true)} title={`add a ${label}`}>
@@ -727,13 +736,14 @@ function AddEntry({ which, label, style, piece, setup, shown, onPress, onAdded }
         onChange={(e) => setQ(e.target.value)}
         onKeyDown={(e) => {
           e.stopPropagation()
-          if (e.key === 'Escape') return setOpen(false)
+          // Escape ends it, a name typed kept (D-508: what's new and typed is kept), as leaving does.
+          if (e.key === 'Escape') return (keepTyped(), setOpen(false))
           // Before the write: the local copy shows it before the promise settles.
           onKey(e, (o) => (onAdded?.(which), void ('card' in o ? addCardEntry(wid, piece.id, setup, which, o.card) : addNamed(wid, piece.id, setup, which, o.name)).then(done)))
         }}
         onBlur={(e) => {
           // Not when picking a card from the list under it.
-          if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node)) setOpen(false)
+          if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node)) (keepTyped(), setOpen(false))
         }}
       />
       {matches.length > 0 && (
@@ -961,33 +971,19 @@ type BarProps = {
   onFold?: { shown: boolean; toggle: () => void }
   at: [number, number]
   room: number
+  onCanvas: boolean
   write: (fields: Parameters<typeof setCell>[4]) => void
   onType: () => void
 }
 
-// The selected cell's bar, at screen size under it, kept inside the screen: where it is, then its value (the steps, or
-// `[type]`), `doesn't apply`, how sure, and its note.
-function CellBar({ setup, cell, row, col, editor, onFold, at, room, write, onType }: BarProps) {
+// The selected cell's bar (canvas/CellBar, the table's too, D-508): where it is, then its value (the steps, or
+// `type`), `doesn't apply`, how sure, and its note.
+function MatrixCellBar({ setup, cell, row, col, editor, onFold, at, room, onCanvas, write, onType }: BarProps) {
   const out = setup.notRelevant && !relevant(cell)
   const read = readCell(setup, cell)
   const rolled = !!cell?.rolled
-  const bar = useRef<HTMLDivElement>(null)
-  const [w, setW] = useState(0)
-  useEffect(() => {
-    const el = bar.current
-    if (!el) return
-    const ro = new ResizeObserver(() => setW(el.offsetWidth))
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-  const left = room && w ? Math.max(8, Math.min(at[0], room - w - 8)) : at[0]
   return (
-    <Console ref={bar} at="under" fill={false} className={styles.cellBar} data-learn="cell-bar" data-screen-sized style={{ left, top: at[1] + 8 }} aria-label="Cell" onPointerDown={(e) => e.stopPropagation()}>
-      <div className={styles.where}>
-        <span>{row.name || 'untitled'}</span>
-        <span className={styles.cross}>×</span>
-        <span>{col.name || 'untitled'}</span>
-      </div>
+    <CellBar row={row.name} col={col.name} at={at} room={room} onCanvas={onCanvas}>
       {cell?.parts && (
         <div className={styles.barRow}>
           <span className={styles.barNote}>
@@ -1001,34 +997,16 @@ function CellBar({ setup, cell, row, col, editor, onFold, at, room, write, onTyp
         </div>
       )}
       {!out && !rolled && setup.cell === 'scale' && (
-        <ButtonGroup className={styles.barGroup} label="Steps">
-          {setup.steps.map((s) => (
-            <Button
-              key={s.id}
-              className={styles.barTool}
-              pressed={read.step?.id === s.id}
-              disabled={!editor}
-              style={{ ['--tone' as string]: TONE_VAR[s.tone], ['--button-on' as string]: TONE_VAR[s.tone] }}
-              title={s.label}
-              onClick={() => write({ value: read.step?.id === s.id ? undefined : s.id })}
-            >
-              {setup.marks ? <span className={styles.stepGlyph}>{s.glyph}</span> : <StepSquare steps={setup.steps} step={s} />} {s.label}
-            </Button>
-          ))}
-        </ButtonGroup>
+        <CellSteps
+          steps={setup.steps}
+          current={read.step?.id}
+          editor={editor}
+          toolClass={styles.barTool}
+          face={(s) => (setup.marks ? <span className={styles.stepGlyph}>{s.glyph}</span> : <StepSquare steps={setup.steps} step={s} />)}
+          onPick={(value) => write({ value })}
+        />
       )}
-      {!out && !rolled && !cell?.parts && setup.cell !== 'scale' && editor && (
-        <ButtonGroup>
-          <Button onClick={onType} title="type it">
-            {read.number !== undefined || read.text ? 'change' : 'type'}
-          </Button>
-          {(read.number !== undefined || read.text) && (
-            <Button onClick={() => write({ value: undefined })} title="clear it">
-              clear
-            </Button>
-          )}
-        </ButtonGroup>
-      )}
+      {!out && !rolled && !cell?.parts && setup.cell !== 'scale' && editor && <CellTyped has={read.number !== undefined || !!read.text} onType={onType} onClear={() => write({ value: undefined })} />}
       {(setup.notRelevant || setup.confidence) && (
         <ButtonGroup className={styles.barGroup}>
           {setup.notRelevant && (
@@ -1059,6 +1037,6 @@ function CellBar({ setup, cell, row, col, editor, onFold, at, room, write, onTyp
       ) : (
         cell?.notes && <p className={styles.noteText}>{cell.notes}</p>
       )}
-    </Console>
+    </CellBar>
   )
 }

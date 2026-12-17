@@ -179,7 +179,8 @@ function NewFeature({ card, cards, categories, onDone }: { card: Card; cards: Ca
   const keys = (e: React.KeyboardEvent) => {
     e.stopPropagation()
     if (e.key === 'Enter' && !e.shiftKey) (e.preventDefault(), add())
-    if (e.key === 'Escape') onDone(null, null)
+    // Escape (D-508): what's new and typed is kept; nothing named, nothing added.
+    if (e.key === 'Escape') (f.name.trim() ? add() : onDone(null, null))
   }
   return (
     <div className={styles.form}>

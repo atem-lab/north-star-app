@@ -503,7 +503,8 @@ function Kicker({ kick, size, hidden }: { kick: { num: string; rest: string }; s
 }
 
 // Typing a heading with its small line over it, or a section's name with its number before it (`row`); Tab moves
-// between the two. Kept as it's typed (`useTyped`); Enter, Escape or leaving ends it. A heading left empty goes away; a
+// between the two. Kept as it's typed (`useTyped`); Enter, Escape or leaving ends it (Escape on one that was there puts
+// back what it said, D-508). A heading left empty goes away; a
 // section may have no name. One just made (`fresh`, D-250) and left with nothing typed goes as if never made; its text
 // is one undo step with its making.
 function NamedFields({ l, kick, kickSize, row }: { l: Label; kick: string; kickSize: number; row?: boolean }) {
@@ -521,10 +522,12 @@ function NamedFields({ l, kick, kickSize, row }: { l: Label; kick: string; kickS
     main.current?.focus()
     main.current?.select()
   }, [])
-  const finish = () => {
+  const finish = (escape = false) => {
     const end = typed.end()
     if (!end) return
     useCanvasView.setState({ labelEditing: null })
+    // Escape (D-508): one just made keeps what's typed, as Enter does; one that was there goes back to what it said.
+    if (escape && !end.fresh) return end.back()
     const v = now()
     if (end.fresh && !v.text && (heading || !v.kicker)) return discard(wid, l)
     if (!v.text && heading) return void deleteLabel(wid, l)
@@ -532,7 +535,7 @@ function NamedFields({ l, kick, kickSize, row }: { l: Label; kick: string; kickS
   }
   const onKeyDown = (e: ReactKeyboardEvent) => {
     e.stopPropagation()
-    if (e.key === 'Enter' || e.key === 'Escape') (e.preventDefault(), finish())
+    if (e.key === 'Enter' || e.key === 'Escape') (e.preventDefault(), finish(e.key === 'Escape'))
   }
   return (
     <span
@@ -570,7 +573,8 @@ function NamedFields({ l, kick, kickSize, row }: { l: Label; kick: string; kickS
   )
 }
 
-// Typing into a paragraph or a sticky note: kept as it's typed (`useTyped`); ⌘Enter, Escape or leaving ends it. A
+// Typing into a paragraph or a sticky note: kept as it's typed (`useTyped`); ⌘Enter, Escape or leaving ends it (Escape
+// on one that was there puts back what it said, D-508). A
 // paragraph left empty goes away; one just made (D-250), a sticky note too, left empty goes as if never made.
 function Field({ l }: { l: Label }) {
   const { wid } = useWs()
@@ -585,10 +589,12 @@ function Field({ l }: { l: Label }) {
   }, [])
   // As tall as what's in it.
   useAutoGrow(ref, draft)
-  const finish = () => {
+  const finish = (escape = false) => {
     const end = typed.end()
     if (!end) return
     useCanvasView.setState({ labelEditing: null })
+    // Escape (D-508): one just made keeps what's typed; one that was there goes back to what it said (⌘Z: the typing).
+    if (escape && !end.fresh) return end.back()
     const text = draft.trim()
     if (end.fresh && !text) return discard(wid, l)
     if (!text && kindOf(l) === 'paragraph') return void deleteLabel(wid, l)
@@ -606,10 +612,10 @@ function Field({ l }: { l: Label }) {
       aria-label={`${kindOf(l)} text`}
       onChange={(e) => setDraft(e.target.value)}
       onPointerDown={(e) => e.stopPropagation()}
-      onBlur={finish}
+      onBlur={() => finish()}
       onKeyDown={(e) => {
         e.stopPropagation()
-        if ((e.key === 'Enter' && (e.metaKey || e.ctrlKey)) || e.key === 'Escape') (e.preventDefault(), finish())
+        if ((e.key === 'Enter' && (e.metaKey || e.ctrlKey)) || e.key === 'Escape') (e.preventDefault(), finish(e.key === 'Escape'))
       }}
     />
   )
@@ -630,7 +636,9 @@ const sameTyped = (a: Typed, b: Typed) => a.text === b.text && (a.kicker || unde
 // The whole go is one undo step: one just made (D-250) shares its making's step (`text`), any other a step of its own
 // (a key per go, so a later go isn't merged into this one). `end()` is the last word (null once ended): it says whether
 // the item was just made, and `write` puts the final value down if it changed.
-function useTyped(wid: string, l: Label, start: Typed) {
+function useTyped(wid: string, l: Label, first: Typed) {
+  // What it said when this go began.
+  const [start] = useState(first)
   const saved = useRef(start)
   const ended = useRef(false)
   const [go] = useState(() => ({ fresh: useCanvasView.getState().fresh === l.id, key: `text:${Date.now()}` }))
@@ -657,7 +665,17 @@ function useTyped(wid: string, l: Label, start: Typed) {
     if (ended.current) return null
     ended.current = true
     endFresh(l.id)
-    return { fresh: go.fresh, write }
+    // Escape on one that was there (D-508): what it said before this go, put back as a step of its own, so ⌘Z brings
+    // what was typed back (nothing typed is ever lost, as above).
+    const back = () => {
+      if (sameTyped(saved.current, start)) return
+      const patch: Typed = {}
+      if (start.text !== saved.current.text) patch.text = start.text
+      if ((start.kicker || undefined) !== (saved.current.kicker || undefined)) patch.kicker = start.kicker
+      saved.current = start
+      void updateLabel(latest.current.wid, latest.current.l, patch, `text:back:${Date.now()}`, true)
+    }
+    return { fresh: go.fresh, write, back }
   }
   return { useSave, end }
 }
@@ -771,7 +789,8 @@ function TitleBlock({ l, style, common, press, edit, typing, editor, zoom, w, ma
   )
 }
 
-// Just made (D-250) and nothing changed, Escape takes the block away again; anything typed is kept.
+// Just made (D-250) and nothing changed, Escape takes the block away again; anything typed is kept. One that was
+// there, Escape puts back the name and line it had (D-508).
 function TitleFields({ wid, id, name, description }: { wid: string; id: string; name: string; description: string }) {
   const [n, setN] = useState(name)
   const [d, setD] = useState(description)
@@ -782,12 +801,20 @@ function TitleFields({ wid, id, name, description }: { wid: string; id: string; 
   useAutoGrow(about, d)
   // Kept as it's typed, like the other text (useWhilePaused); Escape, Enter or leaving ends it.
   const saved = useRef({ name, description })
+  // Put back by Escape: what's waiting from the typing isn't written after it as it goes.
+  const back = useRef(false)
   const keep = () => {
+    if (back.current) return
     const nn = n.trim()
     if (nn && nn !== saved.current.name) (void renameWorkspace(wid, nn), (saved.current.name = nn))
     if (d.trim() !== saved.current.description) (void describeWorkspace(wid, d), (saved.current.description = d.trim()))
   }
   useWhilePaused(keep, [n, d])
+  const putBack = () => {
+    back.current = true
+    if (saved.current.name !== name) (void renameWorkspace(wid, name), (saved.current.name = name))
+    if (saved.current.description !== description.trim()) (void describeWorkspace(wid, description), (saved.current.description = description.trim()))
+  }
   return (
     <div
       ref={root}
@@ -805,8 +832,11 @@ function TitleFields({ wid, id, name, description }: { wid: string; id: string; 
         e.stopPropagation()
         if (e.key === 'Escape') {
           const untouched = n === name && d === description
-          if (endFresh(id) && untouched) discard(wid, { id })
-          else keep()
+          const fresh = endFresh(id)
+          if (fresh && untouched) discard(wid, { id })
+          // One just made keeps what's typed; one that was there goes back to what it said (D-508).
+          else if (fresh) keep()
+          else putBack()
           useCanvasView.setState({ labelEditing: null })
         }
         if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') (e.target as HTMLElement).blur()

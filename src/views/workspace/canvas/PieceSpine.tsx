@@ -75,7 +75,7 @@ type Props = {
   editing?: boolean
   // In order, most used first: what fits stays on the spine, the rest goes into `⋯`.
   tools: SpineTool[]
-  // In edit: the name as typed; Enter keeps it and ends edit, Escape puts it back and ends edit, leaving keeps it.
+  // In edit: the name as typed; Enter keeps it and ends edit, Escape ends edit (the caller puts a changed name back, keeps a first one, D-508), leaving keeps it.
   onRename?: (name: string) => void
   onDone?: () => void
   onCancel?: () => void

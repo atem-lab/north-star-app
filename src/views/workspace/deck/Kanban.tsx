@@ -818,7 +818,8 @@ function AddTask({ open, quiet, onPress, onOpen, onClose, onAdd }: AddProps) {
       </Button>
     )
   // The kit's prompt (D-326), a `>` and a field as tall as its text, on a sheet in the task's place: Enter makes it and
-  // keeps the field for the next, Escape or leaving it empty stops; leaving it with words keeps them as a task.
+  // keeps the field for the next; Escape or leaving ends it, words typed kept as a task (D-508: what's new and typed
+  // is kept), nothing typed nothing made.
   const done = () => {
     if (draft.trim()) onAdd(draft)
     setDraft('')
@@ -841,7 +842,7 @@ function AddTask({ open, quiet, onPress, onOpen, onClose, onAdd }: AddProps) {
           onAdd(v)
           setDraft('')
         }}
-        onEscape={() => (setDraft(''), onClose())}
+        onEscape={done}
       />
     </div>
   )

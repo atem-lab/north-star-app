@@ -4,7 +4,7 @@
 // Escape stops); with several kanbans, which one is picked above the field. A customer, problem or idea still being
 // tested offers `+ test it`: a task named "Test: <title>" (made at once with one kanban, typed first with several),
 // until such a test is open.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Card } from '../../../data/cards'
 import { useAuth } from '../../../data/auth'
 import { addTask, orderBetween, tasksIn, TASK_TITLE_MAX, untested, type Task } from '../../../data/tasks'
@@ -50,6 +50,15 @@ export function TasksSection({ n, card, editor }: { n: number; card: Card; edito
   const testing = mine.some((m) => !m.col?.done && m.t.title.startsWith('Test:'))
   const testable = editor && untested(card) && kanbans.length > 0 && !testing
 
+  // The field ends (Escape, or leaving it): what's typed made a task once, however many of the two come.
+  const ended = useRef(false)
+  const endDraft = () => {
+    if (ended.current) return
+    ended.current = true
+    if (draft?.trim()) make(draft)
+    setDraft(null)
+  }
+  useEffect(() => void (draft === '' && (ended.current = false)), [draft])
   const make = (title: string) => {
     const t = title.trim().slice(0, TASK_TITLE_MAX)
     if (!t || !kanban || !user) return
@@ -108,9 +117,10 @@ export function TasksSection({ n, card, editor }: { n: number; card: Card; edito
             maxLength={TASK_TITLE_MAX}
             label="New task"
             onChange={setDraft}
-            onBlur={() => setDraft(null)}
+            // Leaving or Escape keeps what's typed as a task (D-508: what's new and typed is kept).
+            onBlur={endDraft}
             onSubmit={(v) => v.trim() && (make(v), setDraft(''))}
-            onEscape={() => setDraft(null)}
+            onEscape={endDraft}
           />
         </div>
       )}

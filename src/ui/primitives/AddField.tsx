@@ -1,7 +1,7 @@
 // What a `+ tag` (`+ region`, `+ criterion`, `+ label`, `+ step`) turns into (D-359): a small field that has the
 // keyboard at once; Enter adds what's typed (trimmed, when there's something) and the caller says whether it stays open
-// for the next. Leaving it adds what's typed too, then closes (the user, 2026-11-03: nothing typed is lost); Escape
-// closes it and drops what's typed. The caller holds what's typed (its suggestions read it).
+// for the next. Leaving it adds what's typed too, then closes (the user, 2026-11-03: nothing typed is lost); so does
+// Escape (D-508: what's new and typed is kept; nothing typed, nothing added). The caller holds what's typed (its suggestions read it).
 import { useRef } from 'react'
 import { Field } from './Field'
 
@@ -17,7 +17,7 @@ type Props = {
 }
 
 export function AddField({ value, onChange, onAdd, onClose, label, placeholder, maxLength, className }: Props) {
-  // Escape closes it; the blur that may follow as it goes adds nothing.
+  // Escape ends it; the blur that may follow as it goes adds nothing more.
   const dropped = useRef(false)
   return (
     <Field
@@ -34,8 +34,11 @@ export function AddField({ value, onChange, onAdd, onClose, label, placeholder, 
         if (t && !dropped.current) onAdd(t)
         onClose()
       }}
+      // What's new and typed is kept (D-508): Escape adds it, as leaving does, then closes.
       onEscape={() => {
         dropped.current = true
+        const t = value.trim()
+        if (t) onAdd(t)
         onClose()
       }}
       onEnter={(v) => {

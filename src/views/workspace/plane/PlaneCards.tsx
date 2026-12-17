@@ -40,7 +40,7 @@ import { toPlane, useCanvasView } from '../canvas/viewStore'
 import { useWs, useWsNow } from '../canvas/context'
 import { useStill } from '../canvas/still'
 import { factsOf, useTaskTally, type Facts } from './cardFacts'
-import { createEdge, linkKindFor } from '../../../data/edges'
+import { createEdge, linkKindFor, type Edge } from '../../../data/edges'
 import { linkGroup } from '../../../model/edges'
 import { drawLinks, ghostOf, LinkChips, LinkLines } from './PlaneLinks'
 import { learn } from '../../../onboarding/learn'
@@ -143,7 +143,6 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
   const selId = useCanvasView((s) => (live ? s.cardSelected : null))
   const openIds = new Set([hoverId, selId].filter((x): x is string => !!x))
   const linking = useCanvasView((s) => (live ? s.linking : null))
-  const ghost = linking && !linking.over ? ghostOf(cards, linking) : null
   // Where each card is drawn, and how tall: a folded feature holds its parts, a hovered competitor its features (only
   // while cards show everything); a folded part is its row in the feature that holds it.
   const landing = useCanvasView((s) => (live ? s.landing : NO_LIVE))
@@ -174,6 +173,8 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
     const [x, y] = at(c)
     return { x, y, w: CARD.w, h: heightOf(c) }
   }
+  // The link being drawn from a `›`, from where its card is drawn (an unfolded package's band and frame too).
+  const ghost = linking && !linking.over ? ghostOf(cards, linking, boxOf) : null
   // `part of` lines inside a fold are left out.
   // The plane's filter (D-233), in focus: the cards it keeps, the kinds of link it hides (still shown on the card
   // pointed at or selected, and the selected link).
@@ -448,6 +449,45 @@ const sameProps = (a: BoxProps, b: BoxProps) => (Object.keys(a) as (keyof BoxPro
 // One card on a plane: drawn again only when what it shows changed (one card's title changing draws that card).
 const CardBox = memo(CardBoxOf, sameProps)
 
+// Pressed on a `›` and dragged onto another card (D-152, D-207): a link from `card` to it. `origin` is where the box the
+// handle sits in starts on the plane (a card's place, an unfolded package's frame).
+function linkFrom(e: ReactPointerEvent<HTMLSpanElement>, wid: string, card: Card, origin: [number, number], zoom: number, now: () => { cards: Card[]; edges: Edge[] }) {
+  if (e.button !== 0) return
+  e.stopPropagation()
+  e.preventDefault()
+  const box = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect()
+  const toPlane = (ev: { clientX: number; clientY: number }): [number, number] => [origin[0] + (ev.clientX - box.left) / zoom, origin[1] + (ev.clientY - box.top) / zoom]
+  const overAt = (ev: { clientX: number; clientY: number }) => {
+    const hit = document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLElement>('[data-target^="card:"]')?.dataset.target?.slice(5)
+    return hit && hit !== card.id ? hit : null
+  }
+  useCanvasView.setState({ linking: { from: card.id, to: toPlane(e), over: null }, linkSelected: null })
+  const move = (ev: PointerEvent) => useCanvasView.setState({ linking: { from: card.id, to: toPlane(ev), over: overAt(ev) } })
+  const up = (ev: PointerEvent) => {
+    const over = ev.type === 'pointerup' ? overAt(ev) : null
+    useCanvasView.setState({ linking: null })
+    const { cards, edges } = now()
+    const other = over && cards.find((c) => c.id === over)
+    if (!other) return
+    // One link between two cards from the handle: an existing one is selected instead.
+    const was = edges.find((x) => (x.fromId === card.id && x.toId === other.id) || (x.fromId === other.id && x.toId === card.id))
+    if (was) return useCanvasView.setState({ linkSelected: was.id, cardSelected: null, labelSelected: null })
+    const id = createEdge(wid, card, other, linkKindFor(card.type, other.type))
+    useCanvasView.setState({ linkSelected: id, linkLabelling: true, cardSelected: null, labelSelected: null })
+  }
+  pressDrag(move, up)
+}
+
+// The `›` beside a card or a package's band while it's pointed at: dragged to another card, a link (D-508: a package's
+// band has it as a card has).
+function LinkHandle({ linking, onPointerDown }: { linking: boolean; onPointerDown: (e: ReactPointerEvent<HTMLSpanElement>) => void }) {
+  return (
+    <span className={styles.handle} data-linking={linking || undefined} onPointerDown={onPointerDown} aria-label="Drag to another card to link" title="drag to another card to link them">
+      <NextIcon />
+    </span>
+  )
+}
+
 // An unfolded package (D-239): no card, a frame round its members and a band over it that is the package (its name,
 // rating, a cell per member, `[−]` to fold them in). The band takes the pointer (select, drag them all, its `›`); the
 // frame lets it through to the cards and the plane.
@@ -486,6 +526,8 @@ function PackageFrame({ card, facts, zoom, live, editor, place, members = [] }: 
   const lead = shift?.lead === card.id
   const carried = shift ? carriedStyle(shift, [x - shift.dx, y - shift.dy]) : undefined
   const fold = () => void foldPackage(wid, card, [snap(place.x), snap(place.y)])
+  const now = useWsNow()
+  const linkingFrom = useCanvasView((s) => live && s.linking?.from === card.id)
   return (
     <>
       <div
@@ -507,7 +549,10 @@ function PackageFrame({ card, facts, zoom, live, editor, place, members = [] }: 
           onPointerDown={press}
           onPointerEnter={live ? () => useCanvasView.setState({ cardHovered: card.id }) : undefined}
           onPointerLeave={live ? () => useCanvasView.getState().cardHovered === card.id && useCanvasView.setState({ cardHovered: null }) : undefined}
-        />
+        >
+          {/* Its `›`, as a card's (D-508): from the band, which starts where the frame does. */}
+          {live && editor && !carried && (hovered || linkingFrom) && <LinkHandle linking={linkingFrom} onPointerDown={(e) => linkFrom(e, wid, card, [x, y], zoom, now)} />}
+        </PackageBand>
         <div className={styles.frame} />
         {live && <Marks zoom={zoom} tier="l" short={Math.min(place.w, place.h)} hover={hovered} selected={selected} pressed={pressed} dragging={!!carried} peers={peers} />}
         {live && <ThreadChip wid={wid} thread={thread} zoom={zoom} />}
@@ -577,32 +622,7 @@ function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, pa
   }
 
   // The `›` (D-152, D-207): pressed and dragged onto another card, a link from this one to it.
-  const startLink = (e: ReactPointerEvent<HTMLSpanElement>) => {
-    if (e.button !== 0) return
-    e.stopPropagation()
-    e.preventDefault()
-    const box = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect()
-    const toPlane = (ev: { clientX: number; clientY: number }): [number, number] => [card.x + (ev.clientX - box.left) / zoom, card.y + (ev.clientY - box.top) / zoom]
-    const overAt = (ev: { clientX: number; clientY: number }) => {
-      const hit = document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLElement>('[data-target^="card:"]')?.dataset.target?.slice(5)
-      return hit && hit !== card.id ? hit : null
-    }
-    useCanvasView.setState({ linking: { from: card.id, to: toPlane(e), over: null }, linkSelected: null })
-    const move = (ev: PointerEvent) => useCanvasView.setState({ linking: { from: card.id, to: toPlane(ev), over: overAt(ev) } })
-    const up = (ev: PointerEvent) => {
-      const over = ev.type === 'pointerup' ? overAt(ev) : null
-      useCanvasView.setState({ linking: null })
-      const { cards, edges } = now()
-      const other = over && cards.find((c) => c.id === over)
-      if (!other) return
-      // One link between two cards from the handle: an existing one is selected instead.
-      const was = edges.find((x) => (x.fromId === card.id && x.toId === other.id) || (x.fromId === other.id && x.toId === card.id))
-      if (was) return useCanvasView.setState({ linkSelected: was.id, cardSelected: null, labelSelected: null })
-      const id = createEdge(wid, card, other, linkKindFor(card.type, other.type))
-      useCanvasView.setState({ linkSelected: id, linkLabelling: true, cardSelected: null, labelSelected: null })
-    }
-    pressDrag(move, up)
-  }
+  const startLink = (e: ReactPointerEvent<HTMLSpanElement>) => linkFrom(e, wid, card, [card.x, card.y], zoom, now)
 
   // The face, small, under the pointer: from where it lands (the box) to where it is, 0.8 round the point held, alone or
   // with a selection; its marks on `<Landing>` meanwhile (D-265). `lifted`: it's the one held (it leads the move).
@@ -653,10 +673,7 @@ function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, pa
         />
         {live && <Marks zoom={zoom} short={Math.min(CARD.w, h)} tone="var(--type)" corner="var(--w-card-radius)" selected={selected} pressed={pressed} dragging={moving} target={target} peers={peers} />}
         {live && editor && !lifted && (hovered || linkingFrom) && (
-          // Says what it does when pointed at, its arrow drawn (D-508).
-          <span className={styles.handle} data-linking={linkingFrom || undefined} onPointerDown={startLink} aria-label="Drag to another card to link" title="drag to another card to link them">
-            <NextIcon />
-          </span>
+          <LinkHandle linking={linkingFrom} onPointerDown={startLink} />
         )}
         {live && <ThreadChip wid={wid} thread={thread} zoom={zoom} />}
       </div>

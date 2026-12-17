@@ -54,8 +54,6 @@ function exit(p: V, d: V, box: { x: number; y: number; w?: number; h?: number })
   return Math.min(...ts)
 }
 
-const centre = (c: Card): V => [c.x + CARD.w / 2, c.y + CARD.h / 2]
-
 // Each link whose two cards are both here, from edge to edge. Links between the same pair are spread square to their
 // line round the centres, the side taken from the pair (not the direction), within 80 % of a card's shorter side (D-113).
 // `boxOf` is where a card is drawn: a grown card's whole box, a folded part's row (D-225); `skip` leaves a link out.
@@ -307,10 +305,12 @@ function LinkBar({ edge, zoom }: { edge: Edge; zoom: number }) {
 }
 
 // The link being drawn from a card's `›`: from that card's edge to the pointer.
-export function ghostOf(cards: Card[], linking: { from: string; to: V } | null): { a: V; b: V } | null {
-  const c = linking && cards.find((k) => k.id === linking.from)
-  if (!c || !linking) return null
-  const p = centre(c)
+// `boxOf` is where the card is drawn (an unfolded package's band and frame, a grown card), as for the links.
+export function ghostOf(cards: Card[], linking: { from: string; to: V } | null, boxOf?: (c: Card) => B): { a: V; b: V } | null {
+  const k = linking && cards.find((x) => x.id === linking.from)
+  if (!k || !linking) return null
+  const c: B = boxOf ? boxOf(k) : { x: k.x, y: k.y, w: CARD.w, h: CARD.h }
+  const p: V = [c.x + c.w / 2, c.y + c.h / 2]
   const len = Math.hypot(linking.to[0] - p[0], linking.to[1] - p[1])
   if (len < 1) return null
   const d: V = [(linking.to[0] - p[0]) / len, (linking.to[1] - p[1]) / len]

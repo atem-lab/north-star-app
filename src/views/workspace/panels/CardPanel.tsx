@@ -562,7 +562,8 @@ function Title({ card, editor }: { card: Card; editor: boolean }) {
           e.stopPropagation()
           if (e.key === 'Enter' && !e.shiftKey) (e.preventDefault(), done(true, fresh ? 'shut' : undefined))
           if (e.key === 'Tab' && fresh && !e.shiftKey) (e.preventDefault(), draft.trim() && done(true, 'next'))
-          if (e.key === 'Escape') done(false)
+          // Escape (D-508): a card just made keeps what's typed (nothing typed, it goes); a title changed goes back.
+          if (e.key === 'Escape') done(fresh)
           if (e.key === 'ArrowDown' && alike.length) (e.preventDefault(), same.current?.querySelector('button')?.focus())
         }}
       />
@@ -703,7 +704,8 @@ export function EvidenceForm({ start, onDone }: { start?: Partial<Evidence>; onD
   const keys = (e: React.KeyboardEvent) => {
     e.stopPropagation()
     if (e.key === 'Enter' && !e.shiftKey) (e.preventDefault(), save())
-    if (e.key === 'Escape') onDone(null)
+    // Escape (D-508): new evidence keeps what's typed; a change to what's there goes back.
+    if (e.key === 'Escape') (start ? onDone(null) : save())
   }
   return (
     <div className={styles.form}>

@@ -146,12 +146,13 @@ export function takeOffHere(ws: WorkspaceCtx, p: WithId<Piece>) {
 }
 
 // Where a shared piece is (its console's `⧉ 2`, D-302's session 3): the canvases it's on, going there; putting it on
-// one more; taking it off this one; deleting it everywhere.
+// one more; taking it off this one; in edit, deleting it everywhere.
 function WherePrompt({ asked, onClose }: { asked: { pieces: string[]; screen: [number, number] }; onClose: () => void }) {
   const ws = useWs()
   const now = useWsNow()
   const navigate = useNavigate()
   const p = piecesOn(ws.canvas, ws.pieces, ws.spots).find((x) => x.id === asked.pieces[0])
+  const editing = useCanvasView((st) => !!p && st.editing.includes(p.id))
   if (!p?.canvases) return null
   const items: PromptEntry[] = [
     ...p.canvases.map((id, i) => ({
@@ -165,7 +166,8 @@ function WherePrompt({ asked, onClose }: { asked: { pieces: string[]; screen: [n
     { key: 'rule', heading: '' },
     { key: 'also', label: 'also on…', icon: <PieceAlsoIcon />, letter: 'a', onSelect: () => (useCanvasView.setState({ toCanvas: { pieces: [p.id], labels: [], screen: asked.screen, share: true } }), 'keep' as const) },
     { key: 'off', label: 'take it off this canvas', icon: <MinusIcon />, letter: 't', onSelect: () => takeOffHere(now(), p) },
-    { key: 'delete', label: 'delete everywhere', icon: <BinIcon />, letter: 'x', danger: true, onSelect: () => useCanvasView.setState({ confirming: p.id }) },
+    // Deleting is edit's (D-180), as on its spine and right-click (D-508).
+    ...(editing ? [{ key: 'delete', label: 'delete everywhere', icon: <BinIcon />, letter: 'x', danger: true, onSelect: () => useCanvasView.setState({ confirming: p.id }) }] : []),
   ]
   return <ContextMenu at={asked.screen} what="canvas" head={<MenuHead name={p.name || KIND_NAME[kindOfPiece(p)]} meta={`on ${p.canvases.length} canvases`} />} items={items} onClose={onClose} />
 }

@@ -1857,7 +1857,8 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
             tools={editing ? editTools : restTools}
             onRename={ownName ? setDraft : undefined}
             onDone={() => (commit(), setEditing(piece.id, false))}
-            onCancel={() => (revert(), setEditing(piece.id, false))}
+            // Escape (D-508): a name it had goes back; one it hadn't (just made) keeps what's typed.
+            onCancel={() => ((piece.name ?? '') ? revert() : commit(), setEditing(piece.id, false))}
             onLeave={commit}
             onKeys={setKeys}
             data-learn="console"

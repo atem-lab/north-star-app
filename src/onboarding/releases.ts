@@ -21,6 +21,16 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-18-one-behaviour',
+    date: '2026-12-18',
+    title: 'Every button alike',
+    items: [
+      // D-508: a table's cell gets a matrix's bar; Escape one rule while typing.
+      { title: 'A bar under a table’s cell', tab: 'cells', line: 'Click a cell of a table’s own column: a bar under it sets its step, types, clears or ticks it, as in a matrix.', lessons: ['table'] },
+      { title: 'Escape keeps what’s new', tab: 'typing', line: 'Escape while typing keeps something new you typed, and puts back what was there if you were changing it. ⌘Z brings the typing back.', lessons: [] },
+    ],
+  },
+  {
     id: '2026-12-17-ws-new-join',
     date: '2026-12-17',
     title: 'Start or join, plainly',

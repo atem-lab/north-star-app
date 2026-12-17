@@ -9207,6 +9207,23 @@ revert, drop), a table cell's bar like the matrix's, a package band's link handl
 live gallery for the folders changed; the link bar, text bar, package band in the gallery and the seam's unlink in its
 flow, in headless Chrome. **Not yet:** the user to see it in the real app.
 
+### D-509 · 2026-12-18 · Accepted (the user: "escape önerini uygula, paketlere de tutamaç ekle. Yapman gereken her şeyi yapabilirsin 3. dışında"): Escape one rule while typing, a table cell's bar, a package's link handle
+**Context:** D-508 left three things asked, not decided. Escape did three things in fields side by side: a card's new
+title dropped what was typed, a paragraph kept it, a matrix's new head dropped it, an empty table cell dropped it, a
+`+ tag` dropped it. A table's own cells had only keys where a matrix's cell has a bar under it. A package's band said it
+could be linked from; it had no handle.
+**Decision:** (1) Escape while typing: something new keeps what was typed (a new card's title, a new head, a cell that
+was empty, a new tag, task, evidence or feature, new text); a change to what was there goes back to it (a piece's or a
+card's name, existing text, a filled cell), written as its own undo step so ⌘Z brings the typing back (D-330's lost
+writing); nothing typed, nothing made. This replaces D-250's "Escape takes it away" and AddField's "Escape drops it".
+(2) A table's own column's selected cell gets the matrix's bar (one `CellBar` in canvas/, both use it): its steps, `type`/
+`clear`, or its tick; a card's field none. (3) A package band has the card's link handle (`›`), pointed at, in edit for
+an editor, a link drawn from it as from a card. (4) The "where" menu's `delete everywhere` only in edit (D-180), as the
+right-click's; the HUD's fit and find say no keys (D-508's `keyInWord`).
+**Checked:** typecheck, check:tokens, check:kit, check:gallery, check:lessons, unit tests (1564), check:flows (writes'
+4.3 rewritten to the new rule: nothing typed leaves no card, a title typed keeps it), check:scenes (78); the matrix's and
+the table's bar side by side in headless Chrome. **Not yet:** the user to see it in the real app.
+
 ### D-510 · 2026-12-18 · Built, the user to see it in the real app (the user: "kenar notu ama arkasından şekiller geçerken kaybolmaması lazım. Katlanır olsun ancak ne abartılı bir animasyon istioyrum ne de siyah bg yada border. HUG da nasıl foldda tek başına duruyosa burda da öyle dursun"; then "evet, örtü ve sade katlanırı uygulamaya geçir"): the workspaces page's margin note, and North Star folding as the page moves
 **Context:** The workspaces page's right column (D-480, D-485) was two square cards 420 px wide, fixed to the window's
 right edge, each on a paper head: "çok kaba ve bayaaa yer kaplıyor" (at 820 px it took half the page). And on a small

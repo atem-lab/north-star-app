@@ -1,6 +1,7 @@
 // A value typed in place in a grid's cell (a matrix's number or text, a table's own column; D-361: each had its own):
-// it has the keyboard at once; Enter or leaving keeps it, Escape drops it. A number reads `,` as `.`; what isn't one is
-// refused (`null`, the cell left as it was), as is Escape; nothing typed clears the cell (`undefined`).
+// it has the keyboard at once; Enter or leaving keeps it. Escape (D-508): a value changed goes back to what it was
+// (`null`, the cell left as it was); a cell that was empty keeps what's typed, as leaving does. A number reads `,` as
+// `.`; what isn't one is refused (`null`); nothing typed clears the cell (`undefined`).
 type Props = {
   className?: string
   label: string
@@ -23,7 +24,7 @@ export function CellInput({ className, label, numeric, initial, max, onTyped }: 
         e.stopPropagation()
         if (e.key === 'Enter') e.currentTarget.blur()
         if (e.key === 'Escape') {
-          e.currentTarget.dataset.cancel = 'true'
+          if (initial !== '') e.currentTarget.dataset.cancel = 'true'
           e.currentTarget.blur()
         }
       }}

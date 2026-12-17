@@ -78,6 +78,7 @@ feature comes back as a piece, and check them with the user then.
 - Situations (D-472, docs/specs/situations.md; planned, steps 2–5 before letter C; one dev page, the gallery grown; pictures in the repo): every state of the app is a path plus a value on each axis, written as data and opened by its address; conditions made true only at the doors by a dev-only module, never built; named ones beside what they're about with words and checks, generated ones over every path × person × settings × device; one dev page by component, system or page; an inventory from the code's registries whose gaps only shrink; a fix comes with its situation.
 - Flows (D-455): what a person does, step by step, checked in the real components with real keys and clicks in headless Chrome, `npm run check:flows` (tests/flows/, stages in src/demo/flowStages.ts, the stage's clock moved only by the flow; what writes in the app on the situations' stage, Firebase in memory, no emulators, D-494), CI's own job; a fault found by hand gets its failing flow before its fix.
 - One behaviour per kind of control on the canvas (D-508): a glyph button says what it does when pointed at (`label` is its hover word); nothing filled at rest (no glyph alone `primary`, check:kit's `filledGlyph`); deleting is `delete`, the bin, red, one per menu; one word per action (`turn it round`, `also on…`, `take it off this plane`); symbols drawn, never typed on a button; hover words lowercase with no keys (`keyInWord`) and no D-numbers; text on the canvas has the right-click text has in a plane.
+- Escape while typing (D-509): something new keeps what was typed, a change to what was there goes back (its own undo step), nothing typed makes nothing; a table's own cell has the matrix's bar (`CellBar`); a package band the card's link handle; `delete everywhere` only in edit.
 - ESLint with only `eslint-plugin-react-hooks`, as warnings: `npm run lint` counts them, CI never fails on them (D-320).
 
 ## Accounts, sharing, roles
@@ -262,7 +263,7 @@ feature comes back as a piece, and check them with the user then.
   screen, the title alone in whole words, then bars (D-152, D-153). On the canvas a plane shows a fitted picture (few cards grow to fill it: up to 2 ×, in focus 1.5 ×, D-363); in
   focus click selects, drag moves (snapped, alt free), Delete removes. Deleting a plane takes its cards, links and text (cards also on another plane stay there, D-282).
 - Made and named (D-250): `+` in focus makes a card at the view's middle with its panel open for the title (never typed
-  on the card, D-221); Enter keeps it (Tab makes the next of its type beside it), Escape or nothing typed takes it away;
+  on the card, D-221); Enter or Escape keeps it (Tab makes the next of its type beside it), nothing typed takes it away (D-509);
   making and naming are one undo step; paragraphs and sticky notes keep ⌘Enter. Wizards: Enter next, last makes it.
 - Text saves as it's typed (D-330): a 500 ms pause, a hidden tab or leaving writes it; Escape, Enter or a click away
   ends it and keeps it; one go is one undo step; a just-made one goes only when left with nothing typed.

@@ -417,12 +417,12 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'table', v: 1, format: 'lesson', roles: ALL, area: 'lenses', since: 'D-209, D-213, D-218, D-224, D-349',
+    id: 'table', v: 2, format: 'lesson', roles: ALL, area: 'lenses', since: 'D-209, D-213, D-218, D-224, D-349, D-508',
     trigger: [{ event: 'piece-made', when: { kind: 'table' } }, { event: 'focus-in', when: { kind: 'table' } }], after: ['piece-made'],
     pages: [
       { title: 'A table', tab: 'table', body: 'A table lists cards as rows, picked by rules: a plane, a type, a status, a tag. New cards that match join it by themselves.', scene: 'table-rules' },
       { title: 'Working in a window', tab: 'window', body: '`focus` opens it in the middle with its dock below; `esc` goes back. Unframed, it lies on the canvas and you work on it right there.', scene: 'lens-focus' },
-      { roles: EDITORS, title: 'Working in cells', tab: 'cells', body: 'Click a cell; Enter or a double-click types in it. Arrows move between cells, `space` ticks a check, Backspace clears a cell.', scene: 'table-keys' },
+      { roles: EDITORS, title: 'Working in cells', tab: 'cells', body: 'Click a cell: a bar under it sets its step, types in it, clears it or ticks it, as in a matrix. Enter or a double-click types too; arrows move between cells.', scene: 'table-keys' },
       { roles: EDITORS, title: 'Sort and size', tab: 'sort', body: "Click a column's head to sort the rows by it. Drag a head's edge to widen its column; everyone here sees the same widths.", scene: 'table-keys' },
       { roles: VIEWERS, title: 'Reading a table', tab: 'reading', body: "Each row is a card. Click a head to sort by it; click a card's name to open its panel.", scene: 'table-keys' },
       { roles: EDITORS, title: 'Your own columns', tab: 'yours', body: "`setup` in the dock adds columns of your own beside the cards' fields: a scale, a number, a few words, or a check.", scene: 'table-setup' },

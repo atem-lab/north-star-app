@@ -48,6 +48,8 @@ export const KEYS: readonly KeyRow[] = [
   { keys: '⇥', what: 'keep it and make the next of its type', where: 'a new card', lesson: 'focus-plane', editors: true },
   { keys: '↓', what: 'to the cards like it (use that one)', where: 'a new card', editors: true },
   { keys: '⌘↵', what: 'done typing a paragraph or sticky note (a heading: ↵)', where: 'text', lesson: 'text-made', editors: true },
+  // D-508: one rule for Escape while typing, everywhere.
+  { keys: 'esc', what: 'stop typing: something new keeps what you typed; a change to what was there goes back (⌘Z brings the typing back)', where: 'typing', editors: true },
   { keys: '⇧ click', what: 'add to the selection', where: 'a plane', lesson: 'focus-plane' },
   { keys: '⌥ drag', what: 'draw a box round things to select them', where: 'a plane', lesson: 'focus-plane' },
   { keys: '↑ ↓ ← →', what: 'nudge what is selected a grid step (⇧: four)', where: 'a plane', editors: true },

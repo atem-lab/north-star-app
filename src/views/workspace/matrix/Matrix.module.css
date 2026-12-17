@@ -473,32 +473,8 @@
   font-size: var(--text-sm);
 }
 
-/* The selected cell's bar, at screen size under it, kept on the screen (like text's bar, D-188). */
-.cellBar {
-  position: absolute;
-  z-index: var(--z-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  width: max-content;
-  max-width: var(--size-lg);
-  padding: var(--space-2) var(--space-3);
-  background: var(--bg);
-  color: var(--fg-dim);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  cursor: default;
-}
-
-.where {
-  display: flex;
-  gap: var(--space-1);
-  overflow: hidden;
-  color: var(--fg);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
+/* The selected cell's bar is canvas/CellBar (shared with a table's, D-508); a card's cell read from its parts says so
+   in a row of its own. */
 .barRow {
   display: flex;
   flex-wrap: wrap;
@@ -743,13 +719,6 @@
   .kinds {
     grid-template-columns: 1fr;
   }
-}
-
-/* Open on the canvas (D-228) the matrix's view stays at 1 under the canvas's zoom: the bar under a cell is brought back
-   to the screen's size by the piece's `--z`. */
-.layer[data-on-canvas='true'] .cellBar {
-  transform: scale(calc(1 / var(--z, 1)));
-  transform-origin: 0 0;
 }
 
 /* Far out, the cells as squares on one canvas (CellDots), under the heads. */
