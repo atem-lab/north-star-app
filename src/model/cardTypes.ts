@@ -121,6 +121,9 @@ export type CardTypeDef = {
 const BY_ID = new Map<string, CardTypeDef>(FOUNDER_PACK.map((t) => [t.id, t]))
 
 // A type by its id; every card's type is one of them (a card whose type isn't known isn't the app's, fromDocs.ts).
+// A type by an id that may name none (old data, a matrix axis with no type): undefined then.
+export const findType = (id: string | undefined): CardTypeDef | undefined => (id ? BY_ID.get(id as AnyType) : undefined)
+
 export function typeDef(id: AnyType): CardTypeDef {
   const t = BY_ID.get(id)
   if (!t) throw new Error(`no card type ${id}`)
@@ -134,7 +137,12 @@ export const typesInOrder = (): readonly CardTypeDef[] => FOUNDER_PACK
 export const typeMap = <V>(pick: (t: CardTypeDef) => V) => Object.fromEntries(FOUNDER_PACK.map((t) => [t.id, pick(t)])) as Record<AnyType, V>
 
 // The kind a link gets when drawn from one card to another (§4.4): the first relation that fits, else `relates`.
+// The kind a link gets when drawn from a card of one type to one of another (the old board's defaultKind): the first
+// relation between them, else `relates`.
 export function linkKindFor(from: AnyType, to: AnyType): KnownKind {
   for (const t of FOUNDER_PACK) for (const r of t.relations) if (r.from === from && r.to === to) return r.kind
   return 'relates'
 }
+
+// The links a card of a type is expected to have (`expected` relations): one with none is unlinked (the agent's gaps).
+export const expectedLinks = (): TypeRelation[] => FOUNDER_PACK.flatMap((t) => t.relations.filter((r) => r.expected))

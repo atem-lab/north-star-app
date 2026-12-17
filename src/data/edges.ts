@@ -5,7 +5,8 @@ import { runUi, startUiWith } from '../ops/firestore'
 import { link, unlink, updateLink } from '../ops/edges'
 
 // What a link is lives in src/model/edges.ts, without Firebase (S3).
-export { FOR, defaultKind } from '../model/edges'
+export { FOR } from '../model/edges'
+export { linkKindFor } from '../model/cardTypes'
 export type { EdgeKind, Edge } from '../model/edges'
 import { FOR, type Edge, type EdgeKind } from '../model/edges'
 

@@ -6,6 +6,13 @@
 // one-line note listing the skills.
 // Pure: no React, no Firebase. `/research` (D-360 step 2) runs its questions through the `research` tool (research.ts).
 import { METHODS, type Method } from './methods'
+import { expectedLinks, typeDef } from '../../model/cardTypes'
+import { a } from '../../ops/util'
+
+// Unlinked (the gaps skill): a card missing a link its type expects (D-499: the pack's `expected` relations).
+const unlinked = expectedLinks()
+  .map((r) => `${a(typeDef(r.from).name)} with no ${r.kind} link to ${a(typeDef(r.to).name)}`)
+  .join(', ')
 
 export type SkillGroup = 'analysis' | 'building' | 'documents'
 
@@ -51,7 +58,7 @@ export const SKILLS: Skill[] = [
       'Look for, with query (kind card) and get:',
       '- untested: customers, problems and ideas still a hypothesis with no evidence (no_evidence);',
       '- unbacked: validated with no evidence, or `!` where status and evidence disagree (contradicting);',
-      '- unlinked: a problem with no customer (no for link), an idea that solves nothing, a feature no idea inspired;',
+      `- unlinked: ${unlinked};`,
       '- stale: testing with no task, or tasks overdue on its cards.',
       'Answer by group, worst first, at most five items each, each cited, each with the fix you can propose (a test task, a link, a status, evidence to find).',
       'End: "Say which to fix and I\'ll propose the changes."',

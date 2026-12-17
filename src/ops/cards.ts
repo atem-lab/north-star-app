@@ -1,7 +1,8 @@
 // Card ops (S4, D-312; docs/specs/agent-actions.md §1, §6's create_package): pure builders `(ctx, args) => Plan`, the
 // same writes data/cards.ts made before it wrapped them. Every cascade is read from the snapshot (R5), never passed in.
 import { CARD, CARD_TYPES, TITLE_MAX, type AnyType, type Card, type CardFields, type CardType } from '../model/cards'
-import { defaultKind, type Edge, type EdgeKind } from '../model/edges'
+import { type Edge, type EdgeKind } from '../model/edges'
+import { linkKindFor } from '../model/cardTypes'
 import { CANVAS, kindOf, type Label } from '../model/labels'
 import { labelBox } from '../model/labelBox'
 import { TEXT_NAMES } from './text'
@@ -100,7 +101,7 @@ export function createCard(ctx: OpCtx, args: CreateCardArgs): Plan {
     const [from, to] = l.reverse ? [{ id: other.id, type: other.type }, { id, type }] : [{ id, type }, { id: other.id, type: other.type }]
     const eid = ctx.newId()
     ids[`${h}.link${i + 1}`] = eid
-    writes.push({ coll: 'edges', id: eid, set: { fromId: from.id, fromType: from.type, toId: to.id, toType: to.type, kind: l.kind ?? defaultKind(from.type, to.type), ...(l.label ? { label: l.label } : {}) } })
+    writes.push({ coll: 'edges', id: eid, set: { fromId: from.id, fromType: from.type, toId: to.id, toType: to.type, kind: l.kind ?? linkKindFor(from.type, to.type), ...(l.label ? { label: l.label } : {}) } })
   })
   if (room) room.obstacles.push({ ...spot, ...CARD })
   ;(args.parts ?? []).forEach((p, i) => {

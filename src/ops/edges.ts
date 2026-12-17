@@ -1,5 +1,6 @@
 // Link ops (S4, D-312; agent-actions.md §2): link, unlink, update_link (kind, label, turn round).
-import { defaultKind, FOR, PICK_ORDER, type EdgeKind } from '../model/edges'
+import { FOR, PICK_ORDER, type EdgeKind } from '../model/edges'
+import { linkKindFor } from '../model/cardTypes'
 import { DELETE, type OpCtx, type Plan } from './types'
 import { cardIn, find, handleOf, refuse } from './util'
 
@@ -16,7 +17,7 @@ export function link(ctx: OpCtx, args: LinkArgs): Plan {
   kindOk('link', args.kind)
   const from = cardIn(ctx, 'link', args.from)
   const to = cardIn(ctx, 'link', args.to)
-  const kind = args.kind ?? defaultKind(from.type, to.type)
+  const kind = args.kind ?? linkKindFor(from.type, to.type)
   const id = ctx.newId()
   return {
     op: 'link',

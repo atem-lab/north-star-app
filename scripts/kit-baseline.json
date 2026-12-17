@@ -29,9 +29,6 @@
   "src/agent/read/tools.ts": {
     "typeName": 10
   },
-  "src/agent/skills/checks.ts": {
-    "typeName": 10
-  },
   "src/agent/ui/Agent.module.css": {
     "menuFrame": 1
   },
@@ -86,9 +83,6 @@
   },
   "src/model/clean.ts": {
     "typeName": 4
-  },
-  "src/model/edges.ts": {
-    "typeName": 9
   },
   "src/model/findIndex.ts": {
     "rawCut": 1

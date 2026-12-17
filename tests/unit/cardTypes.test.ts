@@ -3,9 +3,9 @@
 import { describe, expect, it } from 'vitest'
 import { ALL_TYPES, CARD_COLLECTION, CARD_TYPES, titleField, type AnyType } from '../../src/model/cards'
 import { CARD_PLACEHOLDER } from '../../src/model/cardName'
-import { defaultKind, LINK_KINDS } from '../../src/model/edges'
+import { LINK_KINDS } from '../../src/model/edges'
 import { CARD_TONE } from '../../src/ui/foundation/cardTone'
-import { linkKindFor, typeDef, typesInOrder, TYPE_ROLES, type LinkSection, type PanelItem } from '../../src/model/cardTypes'
+import { expectedLinks, findType, linkKindFor, typeDef, typesInOrder, TYPE_ROLES, type LinkSection, type PanelItem } from '../../src/model/cardTypes'
 
 const KINDS = new Set<string>(LINK_KINDS.map((k) => k.kind))
 const isLinks = (p: PanelItem): p is LinkSection => typeof p === 'object' && 'links' in p
@@ -45,7 +45,19 @@ describe('the Founder pack', () => {
   })
 
   it('draws a link of the kind the app gives it today', () => {
-    for (const from of ALL_TYPES) for (const to of ALL_TYPES) expect(linkKindFor(from, to), `${from} → ${to}`).toBe(defaultKind(from, to))
+    // The old board's defaultKind, written out: to a customer `for`, an idea solves a problem, a competitor competes with
+    // a problem or an idea, a feature is inspired by an idea, anything else relates.
+    const was = (from: AnyType, to: AnyType) =>
+      to === 'customer' && from !== 'customer' ? 'for'
+      : from === 'idea' && to === 'problem' ? 'solves'
+      : from === 'competitor' && (to === 'problem' || to === 'idea') ? 'competes-with'
+      : from === 'feature' && to === 'idea' ? 'inspired-by'
+      : 'relates'
+    for (const from of ALL_TYPES) for (const to of ALL_TYPES) expect(linkKindFor(from, to), `${from} → ${to}`).toBe(was(from, to))
+  })
+
+  it("expects a problem's customer, an idea's problem and a feature's idea (the agent's unlinked)", () => {
+    expect(expectedLinks().map((r) => `${r.from} ${r.kind} ${r.to}`)).toEqual(['problem for customer', 'idea solves problem', 'feature inspired-by idea'])
   })
 
   it('names only known link kinds and types, its face only its own fields', () => {
@@ -77,5 +89,8 @@ describe('the Founder pack', () => {
 
   it('refuses a type it does not know', () => {
     expect(() => typeDef('board' as AnyType)).toThrow()
+    expect(findType('board')).toBeUndefined()
+    expect(findType(undefined)).toBeUndefined()
+    expect(findType('idea')?.role).toBe('bet')
   })
 })

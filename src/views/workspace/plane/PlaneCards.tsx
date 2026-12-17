@@ -39,7 +39,7 @@ import { toPlane, useCanvasView } from '../canvas/viewStore'
 import { useWs, useWsNow } from '../canvas/context'
 import { useStill } from '../canvas/still'
 import { factsOf, useTaskTally, type Facts } from './cardFacts'
-import { createEdge, defaultKind } from '../../../data/edges'
+import { createEdge, linkKindFor } from '../../../data/edges'
 import { linkGroup } from '../../../model/edges'
 import { drawLinks, ghostOf, LinkChips, LinkLines } from './PlaneLinks'
 import { learn } from '../../../onboarding/learn'
@@ -596,7 +596,7 @@ function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, pa
       // One link between two cards from the handle: an existing one is selected instead.
       const was = edges.find((x) => (x.fromId === card.id && x.toId === other.id) || (x.fromId === other.id && x.toId === card.id))
       if (was) return useCanvasView.setState({ linkSelected: was.id, cardSelected: null, labelSelected: null })
-      const id = createEdge(wid, card, other, defaultKind(card.type, other.type))
+      const id = createEdge(wid, card, other, linkKindFor(card.type, other.type))
       useCanvasView.setState({ linkSelected: id, linkLabelling: true, cardSelected: null, labelSelected: null })
     }
     pressDrag(move, up)

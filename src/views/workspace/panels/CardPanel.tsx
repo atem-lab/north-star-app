@@ -29,7 +29,7 @@ import {
   type CardType,
 } from '../../../data/cards'
 import { CompetitorProfile, CompetitorFeatures, Criteria, hasMatches, InPackages, MatchedBy, Parent, Parts, RestsOn } from './CardPanelKinds'
-import { createEdge, defaultKind, deleteEdge, FOR, type Edge, type EdgeKind } from '../../../data/edges'
+import { createEdge, linkKindFor, deleteEdge, FOR, type Edge, type EdgeKind } from '../../../data/edges'
 import { linkLabel } from '../../../model/edges'
 import { addEvidence, EVIDENCE_KINDS, mismatch, removeEvidence, tally, updateEvidence, type Evidence, type EvidenceKind, type Stance } from '../../../data/evidence'
 import { glide, planeArea, useCanvasView } from '../canvas/viewStore'
@@ -773,7 +773,7 @@ function LinkSection({ n, name, card, cards, editor, links, add, count, extra }:
   const pick = (other: Card) => {
     picker.close()
     const [from, to] = add.from === 'me' ? [card, other] : [other, card]
-    const id = createEdge(wid, from, to, add.kind ?? defaultKind(from.type, to.type))
+    const id = createEdge(wid, from, to, add.kind ?? linkKindFor(from.type, to.type))
     // A plain link opens with its label ready, as one drawn on the plane does (D-154).
     if (!add.kind) useCanvasView.setState({ linkSelected: id, linkLabelling: true, cardSelected: null })
   }

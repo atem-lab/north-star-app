@@ -11,6 +11,7 @@ import type { Changeset, Warning } from '../changeset'
 import type { AgentWs } from '../contract'
 import type { Ids } from '../read'
 import { cut, plural } from '../../model/words'
+import { findType, type TypeRole } from '../../model/cardTypes'
 
 export type CheckCtx = {
   // The workspace without the pending changes, and with them.
@@ -29,6 +30,9 @@ export type CheckCtx = {
 type Check = (c: CheckCtx) => Warning[]
 
 const madeOf = (cs: Changeset) => new Set(cs.items.flatMap((i) => i.made))
+// Whether a card (or a matrix axis's type) is of the type that plays a role (D-499): the checks ask the role, never a
+// type's name, so they hold for a pack's own words.
+const plays = (type: string | undefined, role: TypeRole) => findType(type)?.role === role
 const q = (s: string | undefined, n = 40) => `"${cut((s ?? ''), n)}"`
 const cardName = (c: CheckCtx, card: Card) => `${c.ids.short('card', card.id)} ${q(card.title)}`
 const names = (cards: Card[]) => `${cards.slice(0, 5).map((x) => q(x.title)).join(', ')}${cards.length > 5 ? ', …' : ''}`
@@ -67,7 +71,7 @@ const CHECKS: Record<string, Check> = {
     const made = madeOf(c.cs)
     const ideas = new Set(c.after.tasks.filter((t) => made.has(t.id) && t.cardId).map((t) => t.cardId!))
     return c.after.cards
-      .filter((card) => ideas.has(card.id) && card.type === 'idea' && card.validation !== 'testing' && (c.before.cards.find((x) => x.id === card.id)?.validation ?? 'hypothesis') === 'hypothesis')
+      .filter((card) => ideas.has(card.id) && plays(card.type, 'bet') && card.validation !== 'testing' && (c.before.cards.find((x) => x.id === card.id)?.validation ?? 'hypothesis') === 'hypothesis')
       .map((card) => ({
         model: `the idea ${cardName(c, card)} gets test tasks but is still ${card.validation ?? 'without a status'}: the guide sets it to testing (update_card validation: testing)`,
         person: `the idea ${q(card.title)} gets test tasks, but its status is ${card.validation ?? 'not set'}, not testing`,
@@ -77,8 +81,8 @@ const CHECKS: Record<string, Check> = {
   // /import: the customer the ask names is the `for` of every card made for it (import-01).
   import: (c) => {
     const made = madeOf(c.cs)
-    const customers = named(c, c.before.cards.filter((x) => x.type === 'customer'))
-    const fresh = c.after.cards.filter((x) => made.has(x.id) && x.type !== 'customer')
+    const customers = named(c, c.before.cards.filter((x) => plays(x.type, 'who')))
+    const fresh = c.after.cards.filter((x) => made.has(x.id) && !plays(x.type, 'who'))
     const out: Warning[] = []
     for (const who of customers) {
       const missing = fresh.filter((x) => !c.after.edges.some((e) => e.kind === FOR && e.fromId === x.id && e.toId === who.id))
@@ -108,9 +112,9 @@ const CHECKS: Record<string, Check> = {
     const planes = namedPlanes(c)
     const deck = c.after.pieces.find((x) => x.kind === 'kanban' && isPriorities(x.kanban))
     const asked = planes.length
-      ? c.after.cards.filter((x) => x.type === 'feature' && planes.some((pl) => isOnPlane(x, pl.id)))
+      ? c.after.cards.filter((x) => plays(x.type, 'build') && planes.some((pl) => isOnPlane(x, pl.id)))
       : deck
-        ? heldCards(deck, c.after.cards).filter((x) => x.type === 'feature')
+        ? heldCards(deck, c.after.cards).filter((x) => plays(x.type, 'build'))
         : []
     const where = planes.length ? planes.map(deckName).join(', ') : deck ? deckName(deck) : ''
     const whereNamed = planes.length ? planes.map((pl) => q(pl.name)).join(', ') : deck ? q(deck.name) : ''
@@ -130,18 +134,18 @@ const CHECKS: Record<string, Check> = {
     const made = madeOf(c.cs)
     const out: Warning[] = []
     const planes = namedPlanes(c)
-    const rivals = named(c, c.before.cards.filter((x) => x.type === 'competitor'))
+    const rivals = named(c, c.before.cards.filter((x) => plays(x.type, 'rival')))
     for (const p of c.after.pieces.filter((x) => x.kind === 'matrix' && made.has(x.id) && x.matrix)) {
       const m = p.matrix!
       const name = `${c.ids.short('piece', p.id)} ${q(p.name)}`
-      const featurePlanes = planes.filter((pl) => c.after.cards.some((x) => x.type === 'feature' && isOnPlane(x, pl.id)))
-      if (featurePlanes.length && m.rows.type === 'feature' && !m.rows.plane)
+      const featurePlanes = planes.filter((pl) => c.after.cards.some((x) => plays(x.type, 'build') && isOnPlane(x, pl.id)))
+      if (featurePlanes.length && plays(m.rows.type, 'build') && !m.rows.plane)
         out.push({ model: `the matrix ${name} takes every feature, but the ask names ${featurePlanes.map((pl) => `${c.ids.short('piece', pl.id)} ${q(pl.name)}`).join(', ')}: set rows.plane to it`, person: `the matrix ${q(p.name)} takes every feature, not only those on ${featurePlanes.map((pl) => q(pl.name)).join(', ')}` })
       if (rivals.length) {
         const shown = new Set(m.cols.items.map((i) => i.cardId).filter(Boolean))
         const left = rivals.filter((r) => !shown.has(r.id))
-        if (m.cols.type === 'competitor' && !m.cols.items.length) out.push({ model: `the matrix ${name} takes every competitor, but the ask names ${rivals.map((r) => cardName(c, r)).join(', ')}: put those in cols.items (and no type), so only they are columns`, person: `the matrix ${q(p.name)} takes every competitor, not only ${names(rivals)}` })
-        else if (left.length && m.cols.type !== 'competitor') out.push({ model: `the matrix ${name} leaves out ${left.map((r) => cardName(c, r)).join(', ')}, which the ask names: add them to cols.items`, person: `the matrix ${q(p.name)} leaves out ${names(left)}, which the ask names` })
+        if (plays(m.cols.type, 'rival') && !m.cols.items.length) out.push({ model: `the matrix ${name} takes every competitor, but the ask names ${rivals.map((r) => cardName(c, r)).join(', ')}: put those in cols.items (and no type), so only they are columns`, person: `the matrix ${q(p.name)} takes every competitor, not only ${names(rivals)}` })
+        else if (left.length && !plays(m.cols.type, 'rival')) out.push({ model: `the matrix ${name} leaves out ${left.map((r) => cardName(c, r)).join(', ')}, which the ask names: add them to cols.items`, person: `the matrix ${q(p.name)} leaves out ${names(left)}, which the ask names` })
       }
     }
     return out
