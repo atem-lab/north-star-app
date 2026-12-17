@@ -40,3 +40,25 @@ describe('a card’s head', () => {
     expect(headOf(card('ct-rev', { values: { amount: '€1bn' } }))).toBeUndefined()
   })
 })
+
+// The foot (step 3.6): the type's foot fields first on the facts line, each in its look.
+describe('a card’s foot', () => {
+  const metaOf = (c: Card) => factsOf([c], none).get(c.id)?.meta
+  afterEach(() => setOwnTypes([]))
+
+  it('a feature reads as before: its status alone, impact and effort with their names', () => {
+    expect(metaOf(card('feature', { status: 'planned', impact: 'high', effort: 'low' }))).toBe('planned · impact high · effort low')
+    expect(metaOf(card('feature', { impact: 'high' }))).toBe('impact high')
+    expect(metaOf(card('feature'))).toBe('')
+  })
+
+  it('the other five have none: their lines as before', () => {
+    expect(metaOf(card('customer'))).toBe('0 tagged for them')
+    expect(metaOf(card('problem'))).toBe('0 solve it · vs 0')
+  })
+
+  it('any type with foot fields: a type of one’s own too', () => {
+    setOwnTypes([{ ...ownTypeDef({ id: 'ct-deal', name: 'Deal', tone: 'gold', fields: [{ key: 'stage', label: 'stage', kind: 'choice', options: ['won'] }, { key: 'sum', label: 'sum', kind: 'number' }] }), face: { rows: [], foot: ['stage', 'sum'], looks: { stage: 'word' } } }])
+    expect(metaOf(card('ct-deal', { values: { stage: 'won', sum: 40 } }))).toBe('won · sum 40')
+  })
+})

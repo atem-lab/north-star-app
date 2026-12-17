@@ -20,12 +20,24 @@ const regionText = (regions: string[] | undefined) =>
 
 // The face's head (D-499 §4): the field its type puts there, as the card holds it (the six's on the card, a workspace's
 // own in `values`); a list as its first two and how many more. The status is the caller's: it has its evidence.
-function headOf(c: Card, def: CardTypeDef): string | undefined {
-  const key = def.face.head
-  if (!key) return undefined
+function valueOf(c: Card, def: CardTypeDef, key: string): string | undefined {
   const v = def.fixed ? (c as unknown as Record<string, unknown>)[key] : c.values?.[key]
   if (Array.isArray(v)) return regionText(v.map(String))
   return v === undefined || v === null || v === '' ? undefined : String(v)
+}
+const headOf = (c: Card, def: CardTypeDef) => (def.face.head ? valueOf(c, def, def.face.head) : undefined)
+
+// The face's foot (§4.2, D-499 step 3.6): its fields that hold a value, each in its look (`planned · impact high`),
+// first on the facts line.
+function footOf(c: Card, def: CardTypeDef): string {
+  return def.face.foot
+    .flatMap((key) => {
+      const v = valueOf(c, def, key)
+      if (!v) return []
+      const label = def.fields.find((f) => f.key === key)?.label ?? key
+      return [def.face.looks?.[key] === 'word' ? v : `${label} ${v}`]
+    })
+    .join(' · ')
 }
 
 export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'competitorFeatures' | 'edges'>, tasks?: Map<string, { done: number; all: number }>, planes?: Map<string, number>, filling = false): Map<string, Facts> {
@@ -61,28 +73,29 @@ export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'c
     const def = typeDef(c.type)
     const head = def.face.head === 'validation' ? (v ? `${v}${clash ? ' !' : ''}` : undefined) : headOf(c, def)
     const status = { head, clash, proof: t ? { ...t, clash } : undefined }
+    const foot = footOf(c, def)
     // The line is written for what the type is for (D-499, §4.5); a type with none has only its customers.
     switch (def.role) {
       case 'who':
-        out.set(c.id, { ...status, meta: `${count(c.id, FOR, 'to')} tagged for them` })
+        out.set(c.id, { ...status, meta: line(foot, `${count(c.id, FOR, 'to')} tagged for them`) })
         break
       case 'pain': {
         const rivals = count(c.id, 'competes-with', 'to') + count(c.id, 'competes-with', 'from')
-        out.set(c.id, { ...status, meta: line(`${count(c.id, 'solves', 'to')} solve it · vs ${rivals}`, forOf(c.id)) })
+        out.set(c.id, { ...status, meta: line(foot, `${count(c.id, 'solves', 'to')} solve it · vs ${rivals}`, forOf(c.id)) })
         break
       }
       case 'bet': {
         const build = typeOfRole('build')
-        out.set(c.id, { ...status, meta: line(`solves ${count(c.id, 'solves', 'from')}${build ? ` · ${n(linkedTo(c.id, build.id), build.name, build.plural)}` : ''}`, forOf(c.id)) })
+        out.set(c.id, { ...status, meta: line(foot, `solves ${count(c.id, 'solves', 'from')}${build ? ` · ${n(linkedTo(c.id, build.id), build.name, build.plural)}` : ''}`, forOf(c.id)) })
         break
       }
       case 'rival': {
         const rivals = new Set(edges.filter((e) => e.kind === 'competes-with' && (e.fromId === c.id || e.toId === c.id)).map((e) => (e.fromId === c.id ? e.toId : e.fromId)))
-        out.set(c.id, { head, meta: line(filling ? `vs ${rivals.size}` : `vs ${rivals.size} · ${n(featureCount.get(c.id) ?? 0, 'feature')}`, forOf(c.id)) })
+        out.set(c.id, { head, meta: line(foot, filling ? `vs ${rivals.size}` : `vs ${rivals.size} · ${n(featureCount.get(c.id) ?? 0, 'feature')}`, forOf(c.id)) })
         break
       }
       case 'build':
-        out.set(c.id, { head, meta: line([c.status, c.impact && `impact ${c.impact}`, c.effort && `effort ${c.effort}`].filter(Boolean).join(' · '), forOf(c.id)) })
+        out.set(c.id, { head, meta: line(foot, forOf(c.id)) })
         break
       case 'group': {
         // What it holds by type, in chain order; its rating and how sure we are (D-239).
@@ -103,7 +116,7 @@ export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'c
         break
       }
       default:
-        out.set(c.id, { ...status, meta: forOf(c.id) })
+        out.set(c.id, { ...status, meta: line(foot, forOf(c.id)) })
     }
     const t2 = tasks?.get(c.id)
     if (t2) out.get(c.id)!.tasks = t2

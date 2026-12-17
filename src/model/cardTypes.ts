@@ -52,8 +52,10 @@ export type TypeAbilities = {
   tags: boolean
 }
 
-// The face's slots (§4.2): one field beside the badge, rows under the title, small facts at the foot; by key.
-export type FaceSlots = { head?: string; rows: readonly string[]; foot: readonly string[] }
+// The face's slots (§4.2): one field beside the badge, rows under the title, small facts at the foot; by key. A field's
+// look on the face (§4.2): `row` its label and value (`impact high`, the default), `word` its value alone (`planned`).
+export type FaceLook = 'row' | 'word'
+export type FaceSlots = { head?: string; rows: readonly string[]; foot: readonly string[]; looks?: Readonly<Record<string, FaceLook>> }
 
 // Which of a card's links a panel section lists (§4.3): any rule that fits; `out` the card is the link's start, `in`
 // its end; `other` the card at the far end is of this type.

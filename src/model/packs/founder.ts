@@ -135,7 +135,7 @@ export const FOUNDER_PACK: readonly CardTypeDef[] = [
     ],
     lists: [{ key: 'criteria', label: 'judged on', one: 'must-have', many: 'must-haves', scored: true, onFace: false }],
     abilities: { ...none, parts: true, plan: true },
-    face: { head: 'priority', rows: [], foot: ['status', 'impact', 'effort'] },
+    face: { head: 'priority', rows: [], foot: ['status', 'impact', 'effort'], looks: { status: 'word' } },
     panel: [
       ownParts('feature'),
       { section: 'plan', fields: ['priority', 'status', 'impact', 'effort'] },
