@@ -8,6 +8,27 @@
 // app); and `npm run eval:quick` passes.
 import { oneLine } from './read/text'
 import { SKILL_LINES } from './skills'
+import { typesInOrder } from '../model/cardTypes'
+
+// The card types as the pack gives them (D-499): those made from `+` in the flow's order, the ones tested with
+// evidence, the one with regions and a list of its own; then what holds cards. Written to read as the six did.
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+const and = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`)
+function cardTypesLine(): string {
+  const made = typesInOrder().filter((t) => !t.abilities.holds)
+  const tested = made.filter((t) => t.abilities.status).map((t) => t.plural)
+  const listed = made.flatMap((t) => {
+    const list = t.lists.find((l) => l.onFace)
+    return list ? [`A ${t.name} has ${t.fields.some((f) => f.key === 'regions') ? 'regions and ' : ''}its own ${list.many}.`] : []
+  })
+  return [
+    `Cards have ${WORDS[made.length] ?? made.length} types, in this order everywhere: ${made.map((t) => t.name).join(' → ')}.`,
+    tested.length ? `${cap(and(tested))} have a status (hypothesis, testing, validated, invalidated) and evidence that supports or contradicts it.` : '',
+    ...listed,
+  ].filter(Boolean).join(' ')
+}
+const holdsLine = () => typesInOrder().filter((t) => t.abilities.holds).map((t) => `A ${t.name} groups cards. `).join('')
 
 export type PromptSection = { title: string; body: string }
 
@@ -31,8 +52,8 @@ export function promptSections(o: { workspaceName?: string } = {}): PromptSectio
       title: 'What a workspace holds',
       body: [
         'Canvases hold pieces: planes (cards, links between them, text, sections, sticky notes, packages), matrices, tables, decks (tasks or cards in columns), timelines (the days of a deck\'s tasks) and documents.',
-        'Cards have five types, in this order everywhere: customer → problem → competitor → idea → feature. Customers, problems and ideas have a status (hypothesis, testing, validated, invalidated) and evidence that supports or contradicts it. A competitor has regions and its own features.',
-        'Links have kinds: for (tags a card with a customer), solves, competes-with, inspired-by, part-of, depends-on, contradicts, relates. A package groups cards. One card can be on several planes.',
+        cardTypesLine(),
+        `Links have kinds: for (tags a card with a customer), solves, competes-with, inspired-by, part-of, depends-on, contradicts, relates. ${holdsLine()}One card can be on several planes.`,
       ].join('\n'),
     },
     {

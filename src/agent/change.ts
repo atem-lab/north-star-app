@@ -49,12 +49,12 @@ export { ID_KEYS } from './idKeys'
 // What a name under a key may be (left out: anything). Keys whose names the op reads itself (a matrix's row and col, a
 // deck's column, a table's entry) take only short or real ids here; a name passes as written.
 const KINDS: Record<string, IdKind[]> = {
-  card: ['card'], cards: ['card'], keep: ['card'], merge: ['card'], competitor: ['card'], ours: ['card'], memberIds: ['card'], open: ['card'], fold: ['card'],
+  card: ['card'], cards: ['card'], keep: ['card'], merge: ['card'], competitor: ['card'], ours: ['card'], memberIds: ['card'], open: ['card'], fold: ['card'], // kit-ok: argument keys and the id kinds they take (`competitor` a card's id), not card types
   from: ['card'], to: ['card'],
   plane: ['piece'], pieces: ['piece'], deck: ['piece'], stuck_to: ['piece'], tasks_to: ['piece'],
   canvas: ['canvas'],
   task: ['task'], tasks: ['task'], before: ['task'], after: ['task'], from_task: ['task'],
-  link: ['link'], evidence: ['evidence'], doc: ['document'], feature: ['feature'],
+  link: ['link'], evidence: ['evidence'], doc: ['document'], feature: ['feature'], // kit-ok: argument keys and the id kinds they take (`feature` a competitor's feature row), not card types
   in_section: ['text'],
 }
 const NAMES_AS_WRITTEN = new Set(['row', 'col', 'column', 'values', 'entry'])
@@ -82,7 +82,7 @@ function nameOfThing(ws: AgentWs, kind: IdKind, id: string): string[] {
       return [d.docs.get(id)?.title ?? '']
     case 'text':
       return [d.labels.get(id)?.text.split('\n')[0] ?? '']
-    case 'feature':
+    case 'feature': // kit-ok: an id's kind (a competitor's feature row), not a card type
       return [d.featuresById.get(id)?.name ?? '']
     case 'person':
       return [d.names.get(id) ?? '', ...(c.members?.filter((m) => m.uid === id).map((m) => m.email ?? '') ?? [])]

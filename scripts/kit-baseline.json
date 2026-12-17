@@ -1,48 +1,14 @@
 {
-  "src/agent/change.ts": {
-    "typeName": 3
-  },
-  "src/agent/devStub.ts": {
-    "typeName": 3
-  },
-  "src/agent/devStubSkills.ts": {
-    "typeName": 21
-  },
-  "src/agent/picture.ts": {
-    "typeName": 1
-  },
-  "src/agent/read/derive.ts": {
-    "typeName": 1
-  },
-  "src/agent/read/ids.ts": {
-    "typeName": 1
-  },
-  "src/agent/read/lines.ts": {
-    "typeName": 4
-  },
-  "src/agent/read/map.ts": {
-    "typeName": 2
-  },
-  "src/agent/read/names.ts": {
-    "typeName": 1
-  },
-  "src/agent/read/tools.ts": {
-    "typeName": 10
-  },
   "src/agent/ui/Agent.module.css": {
     "menuFrame": 1
   },
   "src/agent/ui/Agent.tsx": {
     "windowKeys": 1,
-    "rafLoop": 1,
-    "typeName": 2
+    "rafLoop": 1
   },
   "src/agent/ui/PreviewMarks.tsx": {
     "rafLoop": 2,
     "windowKeys": 1
-  },
-  "src/agent/ui/suggest.ts": {
-    "typeName": 2
   },
   "src/data/cards.ts": {
     "typeName": 1
@@ -99,24 +65,10 @@
     "typeName": 2
   },
   "src/ops/arrange.ts": {
-    "typeName": 9,
     "rawCut": 1
   },
-  "src/ops/cards.ts": {
-    "typeName": 5
-  },
-  "src/ops/features.ts": {
-    "typeName": 2
-  },
-  "src/ops/lens.ts": {
-    "typeName": 1
-  },
   "src/ops/matrix.ts": {
-    "rawCut": 2,
-    "typeName": 4
-  },
-  "src/ops/merge.ts": {
-    "typeName": 5
+    "rawCut": 2
   },
   "src/ops/newId.ts": {
     "rawCut": 2
@@ -124,18 +76,8 @@
   "src/ops/notes.ts": {
     "rawCut": 3
   },
-  "src/ops/table.ts": {
-    "typeName": 1
-  },
-  "src/ops/text.ts": {
-    "typeName": 2
-  },
-  "src/ops/util.ts": {
-    "typeName": 8
-  },
   "src/ops/validate.ts": {
-    "rawCut": 1,
-    "typeName": 1
+    "rawCut": 1
   },
   "src/ui/patterns/Menu.tsx": {
     "kitRaw": 1
@@ -168,7 +110,7 @@
     "windowKeys": 1
   },
   "src/views/workspace/canvas/CanvasView.tsx": {
-    "kindSwitch": 17,
+    "kindSwitch": 16,
     "windowKeys": 4,
     "rafLoop": 2
   },

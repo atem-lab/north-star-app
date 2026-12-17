@@ -1101,7 +1101,7 @@ function Answer({ text }: { text: string }) {
 // reason, the stepper `‹ 3 / 9 ›` (←/→ or j/k while the preview has the keyboard) gliding to each change, and the foot
 // `[apply ↵] [discard esc]`; `> change something…` is the column's prompt below it.
 
-const NOUN: Record<string, string> = { card: 'card', link: 'link', text: 'text', task: 'task', piece: 'piece', canvas: 'canvas', place: 'place', evidence: 'evidence', feature: 'feature', package: 'package', lens: 'cell', matrix: 'matrix', table: 'table', deck: 'deck', timeline: 'timeline' }
+const NOUN: Record<string, string> = { card: 'card', link: 'link', text: 'text', task: 'task', piece: 'piece', canvas: 'canvas', place: 'place', evidence: 'evidence', feature: 'feature', package: 'package', lens: 'cell', matrix: 'matrix', table: 'table', deck: 'deck', timeline: 'timeline' } // kit-ok: the nouns of what a change touches, words for the preview, not a type test
 const verbOf = (i: ChangeLine) => (i.sign === '−' ? 'deleted' : i.sign === '+' ? 'new' : 'changed')
 // `4 new cards, 3 new links, 1 changed task`, in the order first met.
 function counted(items: ChangeLine[]): string {

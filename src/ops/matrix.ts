@@ -3,6 +3,7 @@
 // unit, options, totals, an axis's type, plane, name, unfolding and which cards are shown open). Entries and cells are
 // src/ops/lens.ts' (shared with tables). Every setup written is checked against what clean.ts (firestore.rules) takes.
 import { CARD_TYPES, isOnPlane, type CardType } from '../model/cards'
+import { isScored, typeCan } from '../model/cardTypes'
 import { SCALES } from '../model/scales'
 import { CELL_KINDS, TONES, TOTALS_AS, TOTALS_AT, type Tone } from '../model/shapes'
 import { GLYPH_MAX, LABEL_MAX, MAX_ENTRIES, MAX_STEPS, NAME_MAX, TEMPLATES, entriesOf, type Axis, type AxisItem, type MatrixSetup, type Step } from '../model/matrix'
@@ -105,7 +106,7 @@ function axisFrom(ctx: OpCtx, op: string, spec: unknown, which: 'rows' | 'cols')
   for (const c of s.cards ?? []) {
     const card = ctx.ws.cards.find((x) => x.id === c)
     if (!card) refuse(op, `${side}: there is no card ${String(c)}`, 'use the id of an existing card (search for it)')
-    if (card.type === 'package') refuse(op, `${side}: a package can't be a row or column`, 'add its cards instead')
+    if (typeCan(card.type, 'holds')) refuse(op, `${side}: ${a(card.type)} can't be a row or column`, 'add its cards instead')
     // One its type brings already (on any plane, or on the plane given).
     if (card.type === s.type && (s.plane === undefined || isOnPlane(card, planeRef(ctx, op, s.plane)))) continue
     items.push({ id: shortId(ctx), cardType: card.type, cardId: card.id })
@@ -116,7 +117,7 @@ function axisFrom(ctx: OpCtx, op: string, spec: unknown, which: 'rows' | 'cols')
   }
   if (!s.type && !items.length) refuse(op, `${side} would be empty`, 'give a card type (every card of it joins), cards or names')
   if (items.length > MAX_ENTRIES) refuse(op, `${side}: at most ${MAX_ENTRIES} added by hand`, 'use a type instead of listing the cards')
-  if (s.unfold && s.type !== 'feature') refuse(op, `${side}: only features unfold (into what they're judged on)`, 'say type: feature, or leave unfold out')
+  if (s.unfold && !isScored(s.type)) refuse(op, `${side}: only features unfold (into what they're judged on)`, 'say type: feature, or leave unfold out')
   return {
     ...(s.type ? { type: s.type } : {}),
     ...(s.plane !== undefined ? { plane: planeRef(ctx, op, s.plane) } : {}),
@@ -245,7 +246,7 @@ function axisPatch(ctx: OpCtx, op: string, a: Axis, p: AxisPatch, which: 'rows' 
     // The UI drops what was taken out with the type.
     if (p.type !== a.type) out[at('hide')] = DELETE
     if (!p.type) out[at('plane')] = DELETE
-    if (p.type !== 'feature' && a.unfold) ((out[at('unfold')] = DELETE), (out[at('open')] = DELETE))
+    if (!isScored(p.type) && a.unfold) ((out[at('unfold')] = DELETE), (out[at('open')] = DELETE))
   }
   if ('plane' in p && p.plane !== undefined) {
     if (p.plane !== null && !type) refuse(op, `${which}: a plane narrows a type's cards`, 'give the axis a type first')
@@ -253,7 +254,7 @@ function axisPatch(ctx: OpCtx, op: string, a: Axis, p: AxisPatch, which: 'rows' 
   }
   if ('noun' in p) out[at('noun')] = typeof p.noun === 'string' && p.noun.trim() ? p.noun.trim().slice(0, AXIS_NOUN_MAX) : DELETE
   if (p.unfold !== undefined) {
-    if (p.unfold && type !== 'feature') refuse(op, `${which}: only features unfold (into what they're judged on)`, 'give the axis type feature first')
+    if (p.unfold && !isScored(type)) refuse(op, `${which}: only features unfold (into what they're judged on)`, 'give the axis type feature first')
     out[at('unfold')] = p.unfold ? 'criteria' : DELETE
     out[at('open')] = DELETE
   }

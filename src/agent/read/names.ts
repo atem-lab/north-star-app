@@ -52,7 +52,7 @@ export function namedShort(ws: ReadWs, ids: Ids, short: string): Named | undefin
       const v = ws.evidence.find((x) => x.id === id)
       return v ? { kind: 'evidence', name: q(oneLine(v.text, 60), 60), go: v.nodeId } : undefined
     }
-    case 'feature': {
+    case 'feature': { // kit-ok: an id's kind (a competitor's feature row), not a card type
       const f = ws.competitorFeatures.find((x) => x.id === id)
       return f ? { kind: 'feature', name: q(f.name, 50), go: f.competitorId } : undefined
     }

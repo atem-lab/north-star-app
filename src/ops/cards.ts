@@ -2,7 +2,7 @@
 // same writes data/cards.ts made before it wrapped them. Every cascade is read from the snapshot (R5), never passed in.
 import { CARD, CARD_TYPES, TITLE_MAX, type AnyType, type Card, type CardFields, type CardType } from '../model/cards'
 import { type Edge, type EdgeKind } from '../model/edges'
-import { linkKindFor } from '../model/cardTypes'
+import { isScored, linkKindFor, typeCan, typeDef } from '../model/cardTypes'
 import { CANVAS, kindOf, type Label } from '../model/labels'
 import { labelBox } from '../model/labelBox'
 import { TEXT_NAMES } from './text'
@@ -162,14 +162,14 @@ export function updateCard(ctx: OpCtx, args: UpdateCardArgs): Plan {
     writes.push({ coll: cardColl(card.type), id: card.id, patch: { ...own, ...spot, updatedAt: now } })
   }
   // Criteria taken off a feature take their scores with them (D-133, D-249): matrix cells and old comparisons' scores.
-  if (args.fields && 'criteria' in args.fields && card.type === 'feature') {
+  if (args.fields && 'criteria' in args.fields && isScored(card.type)) {
     const next = new Set(((args.fields.criteria as { id: string }[] | null | undefined) ?? []).map((c) => c.id))
     writes.push(...criterionCascade(ctx, card.id, (card.criteria ?? []).map((c) => c.id).filter((id) => !next.has(id))))
   }
   const onlySpot = !Object.keys(own).length
   const label =
     onlySpot && args.folded !== undefined
-      ? card.type === 'package'
+      ? typeCan(card.type, 'holds')
         ? args.folded
           ? 'fold a package'
           : 'unfold a package'
@@ -197,7 +197,7 @@ export function createPackage(ctx: OpCtx, args: CreatePackageArgs): Plan {
   const spots = members.map((m) => shown.get(m.id) ?? m)
   const x = args.x ?? Math.min(...spots.map((s) => s.x))
   const y = args.y ?? Math.min(...spots.map((s) => s.y))
-  const n = ctx.ws.cards.filter((c) => c.type === 'package').length + 1
+  const n = ctx.ws.cards.filter((c) => typeCan(c.type, 'holds')).length + 1
   const id = ctx.newId()
   const now = ctx.now
   const set: Record<string, unknown> = { title: (args.name ?? `Package ${n}`).slice(0, TITLE_MAX), pieceId: plane, memberIds: members.map((m) => m.id).slice(0, PACKAGE_MEMBERS_MAX), x: snap(x), y: snap(y), createdAt: now, updatedAt: now }
@@ -395,8 +395,8 @@ export function duplicatePlan(ctx: OpCtx, args: DuplicateArgs): { plan: Plan; id
     for (const k of COPIED) if (c[k] !== undefined) d[k] = c[k]
     // A package keeps its members: the copies when they were copied with it, else the same cards (D-239); members
     // since deleted are left out (a new doc may not point at what isn't there).
-    if (c.type === 'package') d.memberIds = (c.memberIds ?? []).map((m) => made.get(m) ?? m).filter((m) => exists.has(m) || [...made.values()].includes(m))
-    if (c.notes) d[c.type === 'competitor' ? 'notes' : 'body'] = c.notes
+    if (typeCan(c.type, 'holds')) d.memberIds = (c.memberIds ?? []).map((m) => made.get(m) ?? m).filter((m) => exists.has(m) || [...made.values()].includes(m))
+    if (c.notes) d[typeDef(c.type).notesKey] = c.notes
     const id = made.get(c.id)!
     writes.push({ coll: cardColl(c.type), id, set: d })
     order.push(id)

@@ -28,6 +28,7 @@
 //   demo      "preview demo: <kind>" (S15's screenshots) → one `change` with a batch that touches that kind on the
 //             "Pazar" fixture (cards, links, text, matrix, table, deck, timeline, pieces, canvases, places, or flow:
 //             a bit of everything), then says what's in the preview.
+import { hasRole } from '../model/cardTypes'
 import type { AgentEnv, AgentModel, ModelEvent, ModelMessage, ModelRequest, ModelResponse, ToolCall, Usage, WebUse } from './contract'
 import { abortError } from './provider'
 import { estimateTokens } from './read/text'
@@ -297,8 +298,8 @@ export function demoBatch(env: Env, what: string): { ops: Op[]; summary: string 
   if (!seg) return null
   const on = (plane: string) => ws.cards.filter((c) => c.pieceId === plane).sort((a, b) => a.y - b.y || a.x - b.x)
   const segCards = on(seg.id)
-  const cust = segCards.filter((c) => c.type === 'customer')
-  const prob = segCards.filter((c) => c.type === 'problem')
+  const cust = segCards.filter((c) => hasRole(c.type, 'who'))
+  const prob = segCards.filter((c) => hasRole(c.type, 'pain'))
   // A link drawn on the plane (`for` and `relates` are hidden until a card is picked, D-128).
   const shownLink = (e: { kind: string }) => e.kind !== 'for' && e.kind !== 'relates'
   const linkOn = (plane: string) => ws.edges.find((e) => shownLink(e) && on(plane).some((c) => c.id === e.fromId) && on(plane).some((c) => c.id === e.toId))
@@ -370,7 +371,7 @@ export function demoBatch(env: Env, what: string): { ops: Op[]; summary: string 
     case 'table': {
       const t = piece('Backlog', 'table')
       if (!t?.table) return null
-      const feat = ws.cards.filter((c) => c.type === 'feature')
+      const feat = ws.cards.filter((c) => hasRole(c.type, 'build'))
       return {
         summary: 'rework the backlog',
         ops: [

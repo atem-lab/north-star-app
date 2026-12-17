@@ -1,5 +1,6 @@
 // One line per thing, the same everywhere the read layer lists them (map, view, query, search, get):
 //   c12 · problem · "Founders can't price" · testing +2 −1 · #pricing · for c3 · ⧉ also on p4 "Rivals"
+import { faceList, hasField, typeCan } from '../../model/cardTypes'
 import type { Card } from '../../model/cards'
 import { FOR, READ_ORDER } from '../../model/edges'
 import { kindOf, type Label } from '../../model/labels'
@@ -30,17 +31,15 @@ function cardHead(c: Card, d: Derived): string[] {
     const p = f?.proof
     out.push(`${c.validation}${p ? ` +${p.supports} −${p.contradicts}` : ''}${f?.clash ? ' !' : ''}`)
   }
-  if (c.type === 'competitor' && c.regions?.length) out.push(c.regions.join(', '))
-  if (c.type === 'feature') {
-    for (const x of [c.priority, c.status, c.impact && `impact ${c.impact}`, c.effort && `effort ${c.effort}`]) if (x) out.push(x)
-  }
-  if (c.type === 'package') {
-    for (const x of [c.impact && `impact ${c.impact}`, c.effort && `effort ${c.effort}`]) if (x) out.push(x)
-    out.push(`holds ${f?.meta ?? 'nothing'}`)
-  }
-  if (c.type === 'competitor') {
+  // Its type's own fields (D-499): regions, then the plan's, as it had them; what it holds; its list's rows.
+  const own = (k: string) => hasField(c.type, k)
+  if (own('regions') && c.regions?.length) out.push(c.regions.join(', '))
+  for (const x of [own('priority') && c.priority, own('status') && c.status, own('impact') && c.impact && `impact ${c.impact}`, own('effort') && c.effort && `effort ${c.effort}`]) if (x) out.push(x)
+  if (typeCan(c.type, 'holds')) out.push(`holds ${f?.meta ?? 'nothing'}`)
+  const list = faceList(c.type)
+  if (list) {
     const n = d.featuresOf.get(c.id)?.length ?? 0
-    if (n) out.push(count(n, 'feature'))
+    if (n) out.push(count(n, list.one))
   }
   return out
 }

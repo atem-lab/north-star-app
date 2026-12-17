@@ -3,6 +3,7 @@
 // screenshotted without a key. Dev only: imported by devStub.ts, which models.ts loads only in a dev build.
 // A big job answers a plan first whose first line carries `(/name)`; the "go" (or "yes") after it runs that skill's
 // change (devStub.ts' pickScript sends it here).
+import { hasRole } from '../model/cardTypes'
 import type { AgentEnv, ModelMessage } from './contract'
 import { clean, derive } from './read/derive'
 import { kindOfPiece } from '../model/pieces'
@@ -10,7 +11,7 @@ import { canvasOf } from '../model/canvases'
 import { viewOf } from './changeset'
 import { parseSkill } from './skills'
 import type { Card } from '../model/cards'
-import { plural, cut } from '../model/words'
+import { a, plural, cut } from '../model/words'
 
 type Env = Pick<AgentEnv, 'getWs' | 'ids'> & { changes?: AgentEnv['changes'] }
 type Call = { name: string; args: Record<string, unknown> }
@@ -80,9 +81,9 @@ export function skillStep(env: Env, ask: string, step: number, results: Result[]
     case 'gaps': {
       if (step === 0) return { calls: [{ name: 'query', args: { kind: 'card', contradicting: true, limit: 20 } }, { name: 'query', args: { kind: 'card', type: 'problem', status: 'hypothesis', no_evidence: true, limit: 20 } }] }
       const unbacked = k.ws.cards.filter((c) => c.validation === 'validated' && !k.backed.has(c.id)).slice(0, 3)
-      const untested = k.ws.cards.filter((c) => c.type === 'problem' && c.validation === 'hypothesis' && !k.backed.has(c.id)).slice(0, 3)
+      const untested = k.ws.cards.filter((c) => hasRole(c.type, 'pain') && c.validation === 'hypothesis' && !k.backed.has(c.id)).slice(0, 3)
       const forCust = new Set(k.ws.edges.filter((e) => e.kind === 'for').map((e) => e.fromId))
-      const unlinked = k.ws.cards.filter((c) => c.type === 'problem' && !forCust.has(c.id)).slice(0, 2)
+      const unlinked = k.ws.cards.filter((c) => hasRole(c.type, 'pain') && !forCust.has(c.id)).slice(0, 2)
       const late = k.ws.tasks.filter((t) => t.due && t.due < today() && t.cardId).slice(0, 2)
       return {
         answer: [
@@ -98,7 +99,7 @@ export function skillStep(env: Env, ask: string, step: number, results: Result[]
       const deck = k.decks.find((p) => p.kanban?.holds !== 'cards')
       const a = k.ws.cards.find((c) => c.validation === 'validated' && !k.backed.has(c.id))
       const t = k.ws.tasks.filter((x) => x.due && x.due < today()).sort((x, y) => (x.due! < y.due! ? -1 : 1))[0]
-      const idea = k.ws.cards.filter((c) => c.type === 'idea' && c.validation === 'hypothesis').sort((x, y) => k.linksOf(y).length - k.linksOf(x).length)[0]
+      const idea = k.ws.cards.filter((c) => hasRole(c.type, 'bet') && c.validation === 'hypothesis').sort((x, y) => k.linksOf(y).length - k.linksOf(x).length)[0]
       if (step === 0) return { calls: [{ name: 'query', args: { kind: 'card', contradicting: true, limit: 10 } }, { name: 'query', args: { kind: 'task', overdue: true, limit: 10 } }] }
       if (/\btasks?\b/i.test(rest) && deck && step === 1)
         return change(
@@ -153,7 +154,7 @@ export function skillStep(env: Env, ask: string, step: number, results: Result[]
     }
     case 'test': {
       const sel = rest.replace(/["“”]/g, '').trim()
-      const idea = (sel && (k.card(sel) ?? (/^c\d+$/.test(sel) ? k.ws.cards.find((c) => c.id === env.ids.real(sel)?.id) : undefined))) || k.ws.cards.find((c) => c.type === 'idea' && c.validation === 'hypothesis')
+      const idea = (sel && (k.card(sel) ?? (/^c\d+$/.test(sel) ? k.ws.cards.find((c) => c.id === env.ids.real(sel)?.id) : undefined))) || k.ws.cards.find((c) => hasRole(c.type, 'bet') && c.validation === 'hypothesis')
       if (!idea) return { answer: 'Which idea? Name it after /test.' }
       const home = k.ws.pieces.find((p) => p.id === idea.pieceId)
       if (!go) {
@@ -181,9 +182,9 @@ export function skillStep(env: Env, ask: string, step: number, results: Result[]
       return done(`The test waits in the preview: a deck with four dated tasks for ${k.cite(idea)}${idea.validation === 'hypothesis' ? `, and ${k.C(idea)} set to testing` : ''}. Apply it as one undo step.`)
     }
     case 'compare': {
-      const plane = (rest && k.named(rest)) || k.planes.sort((a, b) => k.onPlane(b).filter((c) => c.type === 'feature').length - k.onPlane(a).filter((c) => c.type === 'feature').length)[0]
+      const plane = (rest && k.named(rest)) || k.planes.sort((a, b) => k.onPlane(b).filter((c) => hasRole(c.type, 'build')).length - k.onPlane(a).filter((c) => hasRole(c.type, 'build')).length)[0]
       if (!plane) return { answer: 'There is no plane with features yet.' }
-      const feats = new Set(k.onPlane(plane).filter((c) => c.type === 'feature').map((c) => c.id))
+      const feats = new Set(k.onPlane(plane).filter((c) => hasRole(c.type, 'build')).map((c) => c.id))
       const matches = k.ws.comparisons.filter((c) => c.competitorFeatureId && feats.has(c.featureId))
       if (!go) {
         if (step === 0) return { calls: [{ name: 'view', args: { piece: k.P(plane) } }, { name: 'query', args: { kind: 'card', type: 'competitor', limit: 20 } }] }
@@ -204,13 +205,13 @@ export function skillStep(env: Env, ask: string, step: number, results: Result[]
     }
     case 'prioritize': {
       const plane = (rest && k.named(rest)) || k.planes.find((p) => /pricing/i.test(p.name ?? '')) || k.planes[0]
-      const gaps = plane ? k.onPlane(plane).filter((c) => c.type === 'feature' && (!c.impact || !c.effort)) : []
+      const gaps = plane ? k.onPlane(plane).filter((c) => hasRole(c.type, 'build') && (!c.impact || !c.effort)) : []
       if (!go) {
         if (step === 0) return { calls: [{ name: 'view', args: { piece: k.P(plane!) } }] }
         return plan('prioritize', rest, [`Fill impact or effort on ${plural(gaps.length, 'feature')} of ${k.P(plane!)} ${q(plane!.name)}: ${gaps.slice(0, 4).map(k.cite).join(', ')}.`, 'Then explain the order: impact × confidence ÷ effort.'])
       }
       if (step === 0) return change(gaps.map((c) => ({ op: 'update_card', args: { card: k.C(c), fields: { ...(c.impact ? {} : { impact: 'medium' }), ...(c.effort ? {} : { effort: 'M' }) } } })), `impact and effort on ${plane!.name}`, 'Filling them in.')
-      const ranked = k.onPlane(plane!).filter((c) => c.type === 'feature' && c.impact && c.effort).sort((a, b) => score(b) - score(a))
+      const ranked = k.onPlane(plane!).filter((c) => hasRole(c.type, 'build') && c.impact && c.effort).sort((a, b) => score(b) - score(a))
       const n = env.changes?.items.filter((i) => i.op === 'update_card').length ?? 0
       return done(`In the preview: impact or effort on ${plural(n, 'feature')}.\nOrder (impact × confidence ÷ effort): first ${ranked.slice(0, 2).map(k.cite).join(' and ')}; last ${ranked.slice(-1).map(k.cite).join('')}.`)
     }
@@ -226,7 +227,7 @@ export function skillStep(env: Env, ask: string, step: number, results: Result[]
       const plane = (rest && k.named(rest)) || k.planes[0]
       if (!plane) return { answer: 'There is no plane to organise.' }
       const type = (['competitor', 'idea', 'problem', 'customer', 'feature'] as const).find((t) => new RegExp(`\\b${t}`, 'i').test(rest))
-      const items = k.onPlane(plane).filter((c) => c.pieceId === plane.id && c.type !== 'package' && (!type || c.type === type))
+      const items = k.onPlane(plane).filter((c) => c.pieceId === plane.id && !hasRole(c.type, 'group') && (!type || c.type === type))
       const byRegion = /region/i.test(rest)
       const by = /status/i.test(rest) ? 'status' : 'type'
       const region = (c: Card) => (c.regions?.[0] === 'Turkey' ? 'Turkey' : ['Germany', 'DACH'].includes(c.regions?.[0] ?? '') ? 'Germany and DACH' : 'Europe and global')
@@ -245,7 +246,7 @@ export function skillStep(env: Env, ask: string, step: number, results: Result[]
       const fresh = notes.filter((n, i) => notes.findIndex((m) => m.text === n.text) === i && !k.card(n.text))
       if (!go) {
         if (step === 0) return { calls: [{ name: 'query', args: { kind: 'text', type: 'sticky', plane: k.P(plane!) } }] }
-        return plan('sort-stickies', rest, [...fresh.map((n) => `${env.ids.short('text', n.id)} ${q(n.text)} → ${typeOf(n.text) === 'idea' ? 'an idea' : 'a problem'} in its words.`), 'A section "From the sticky notes" around them; the notes stay.'])
+        return plan('sort-stickies', rest, [...fresh.map((n) => `${env.ids.short('text', n.id)} ${q(n.text)} → ${a(typeOf(n.text))} in its words.`), 'A section "From the sticky notes" around them; the notes stay.'])
       }
       if (step === 0)
         return change(
@@ -267,7 +268,7 @@ export function skillStep(env: Env, ask: string, step: number, results: Result[]
       const picks = facts.flatMap((f) => {
         const want = new Set([...context, ...words(f), ...(/cash/i.test(f) ? ['card', 'payment'] : [])])
         const best = k.ws.cards
-          .filter((c) => (c.type === 'problem' || c.type === 'customer') && !used.has(norm(c.title)))
+          .filter((c) => (hasRole(c.type, 'pain') || hasRole(c.type, 'who')) && !used.has(norm(c.title)))
           .map((c) => ({ c, n: [...words(c.title)].filter((w) => want.has(w)).length }))
           .sort((a, b) => b.n - a.n)[0]
         if (!best || best.n < 2) return []
@@ -287,7 +288,7 @@ export function skillStep(env: Env, ask: string, step: number, results: Result[]
     case 'dedupe': {
       const norm = (t: string) => t.toLowerCase().replace(/\((early|core)\)/g, '').replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim()
       const type = (['customer', 'problem', 'competitor', 'idea', 'feature'] as const).find((t) => new RegExp(`\\b${t}`, 'i').test(rest))
-      const list = k.ws.cards.filter((c) => c.type !== 'package' && (!type || c.type === type))
+      const list = k.ws.cards.filter((c) => !hasRole(c.type, 'group') && (!type || c.type === type))
       const pairs: [Card, Card][] = []
       for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (list[i].type === list[j].type && norm(list[i].title) === norm(list[j].title)) pairs.push([list[i], list[j]])
       const keepOf = ([a, b]: [Card, Card]): [Card, Card] => (k.linksOf(a).length + (a.tags?.length ?? 0) >= k.linksOf(b).length + (b.tags?.length ?? 0) ? [a, b] : [b, a])
@@ -322,7 +323,7 @@ export function skillStep(env: Env, ask: string, step: number, results: Result[]
       const topic = rest.trim() || 'the market'
       if (!go) {
         if (step === 0) return { calls: [{ name: 'query', args: { kind: 'card', type: 'competitor', limit: 20 } }] }
-        const rival = k.ws.cards.find((c) => c.type === 'competitor')
+        const rival = k.ws.cards.find((c) => hasRole(c.type, 'rival'))
         return plan('research', rest, [
           rival ? `What does ${rival.title} charge, and where does it sell? (changes ${k.cite(rival)})` : 'Who already sells this, and at what price? (new)',
           `How big is the market for ${topic}, in numbers? (new)`,
@@ -387,17 +388,17 @@ function documentFor(name: string, rest: string, k: ReturnType<typeof kit>): { t
     return e.length ? ` (+${plus} −${minus})` : ''
   }
   const line = (c: Card, tail = '') => `- ${k.cite(c)}${ev(c)}${tail}`
-  const strong = top((c) => c.type !== 'problem' && c.validation === 'validated' && k.backed.has(c.id))
+  const strong = top((c) => !hasRole(c.type, 'pain') && c.validation === 'validated' && k.backed.has(c.id))
   const weak = top((c) => c.validation === 'invalidated' || (c.validation === 'validated' && !k.backed.has(c.id)))
-  const probs = top((c) => c.type === 'problem' && c.validation === 'validated')
-  const rivals = top((c) => c.type === 'competitor', 2)
-  const custs = top((c) => c.type === 'customer' && c.validation === 'validated', 2)
-  const ideas = top((c) => c.type === 'idea' && c.validation !== 'invalidated', 2)
+  const probs = top((c) => hasRole(c.type, 'pain') && c.validation === 'validated')
+  const rivals = top((c) => hasRole(c.type, 'rival'), 2)
+  const custs = top((c) => hasRole(c.type, 'who') && c.validation === 'validated', 2)
+  const ideas = top((c) => hasRole(c.type, 'bet') && c.validation !== 'invalidated', 2)
   switch (name) {
     case 'swot':
       return { title: `SWOT: ${startup}`, lines: [`# SWOT: ${startup}`, '', '## Strengths', ...strong.map((c) => line(c, ': validated, with evidence.')), '', '## Weaknesses', ...weak.map((c) => line(c, c.validation === 'invalidated' ? ': invalidated.' : ': validated with nothing behind it.')), '', '## Opportunities', ...probs.map((c) => line(c, ': a validated problem.')), '', '## Threats', ...rivals.map((c) => line(c, `: ${c.regions?.join(', ') || 'region unknown'}.`)), '', '## So what', `- Lead with ${strong[0] ? k.cite(strong[0]) : 'what is proven'}; back or drop ${weak[0] ? k.cite(weak[0]) : 'the unbacked cards'}.`] }
     case 'interview': {
-      const who = (rest && k.card(rest.replace(/["“”]/g, ''))) || custs[0] || k.ws.cards.find((c) => c.type === 'customer')!
+      const who = (rest && k.card(rest.replace(/["“”]/g, ''))) || custs[0] || k.ws.cards.find((c) => hasRole(c.type, 'who'))!
       const linked = k.ws.edges.filter((e) => e.toId === who.id && e.kind === 'for').map((e) => k.ws.cards.find((c) => c.id === e.fromId)).filter((c): c is Card => !!c).slice(0, 3)
       return { title: `Interview script: ${who.title.slice(0, 60)}`, lines: [`# Interview script: ${who.title}`, '', '## Who and why', line(who, ': we test whether their pain is real enough to pay for.'), '', '## Warm-up', '- What does a normal Saturday look like for you?', '', '## The past, specifically', ...linked.map((c) => `- Tell me about the last time this happened: ${k.cite(c)}. What did you do? What did it cost you?`), '- What do you use today instead?', '', '## Listen for', '- Money or time lost, workarounds, things they already pay for.', '', '## Ask for', '- A one-week pre-order pilot.'] }
     }

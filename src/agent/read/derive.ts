@@ -1,5 +1,6 @@
 // What the read layer works out once per snapshot (kept while the snapshot object is the same): lookups by id, each
 // plane's cards at their spots there, facts, folds, links and tasks by card, people's names, today.
+import { typeCan } from '../../model/cardTypes'
 import type { Card } from '../../model/cards'
 import { factsOf, type Facts } from '../../model/cardFacts'
 import { foldsOf, type Folds } from '../../model/cardInside'
@@ -121,7 +122,7 @@ export function derive(ws: ReadWs): Derived {
   const threadsOn = new Map<string, WithId<Thread>[]>()
   for (const t of ws.threads) threadsOn.set(t.targetId, [...(threadsOn.get(t.targetId) ?? []), t])
   const packagesOf = new Map<string, string[]>()
-  for (const c of ws.cards) if (c.type === 'package') for (const m of c.memberIds ?? []) packagesOf.set(m, [...(packagesOf.get(m) ?? []), c.id])
+  for (const c of ws.cards) if (typeCan(c.type, 'holds')) for (const m of c.memberIds ?? []) packagesOf.set(m, [...(packagesOf.get(m) ?? []), c.id])
   // Names: the people list first, then what people signed.
   const names = new Map<string, string>()
   for (const m of ws.members ?? []) if (m.name) names.set(m.uid, m.name)

@@ -3,6 +3,8 @@
 // update_cell for both). Rows and columns are named by key, a card's title, a typed name, a criterion
 // (`Card › criterion`) or a column's name (src/model/lens.ts); unclear → refused with the candidates. Every change is
 // worked out from the snapshot (R5, R7): the cells an entry takes with it, a hidden card brought back, a column's sort.
+import { typeCan } from '../model/cardTypes'
+import { a } from '../model/words'
 import { SUB, cellKey, subKey, type Axis, type AxisItem, type Cell, type Entry, type MatrixSetup } from '../model/matrix'
 import { CHECKED, COL_NAME_MAX, MAX_COLS, NAME_COL, colName, DEFAULT_STEPS, type Column, type TableSetup } from '../model/table'
 import { MAX_ITEMS, type Row, type Source } from '../model/source'
@@ -90,7 +92,7 @@ export function axisAdd(ctx: OpCtx, args: AxisAddArgs): Plan {
   if (args.card !== undefined) {
     const card = ctx.ws.cards.find((c) => c.id === args.card)
     if (!card) refuse(op, `there is no card ${String(args.card)}`, 'use the id of an existing card (search for it)')
-    if (card.type === 'package') refuse(op, "a package can't be a row or column", 'add its cards instead')
+    if (typeCan(card.type, 'holds')) refuse(op, `${a(card.type)} can't be a row or column`, 'add its cards instead')
     // A card taken out comes back instead (a matrix: one its type brings; a table: one its rules bring).
     if (src.hide?.includes(card.id) && (!isMatrix || (src as Axis).type === card.type)) {
       const hide = src.hide.filter((h) => h !== card.id)

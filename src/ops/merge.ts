@@ -22,7 +22,8 @@ import { cardColl, cardData, cardIn, once, refuse } from './util'
 import { comparisonId } from '../model/shapes'
 import { TAGS_MAX } from '../model/limits'
 import { cellIdOf, cellKey } from '../model/matrix'
-import { cut as cutTo } from '../model/words'
+import { a, cut as cutTo } from '../model/words'
+import { typeCan } from '../model/cardTypes'
 
 export type MergeCardsArgs = {
   // The card that stays.
@@ -89,9 +90,9 @@ export function mergeCards(ctx: OpCtx, args: MergeCardsArgs): Plan {
   if (!list.length) refuse(OP, 'nothing to merge into the kept card', 'give merge: the cards to fold into it')
   const gone: Card[] = list.map((id) => cardIn(ctx, OP, id))
   if (gone.some((c) => c.id === keep.id)) refuse(OP, 'the kept card is also in merge', 'leave the kept card out of merge')
-  if (keep.type === 'package' || gone.some((c) => c.type === 'package')) refuse(OP, "packages aren't merged", 'merge cards; a package is changed by what it holds')
+  if (typeCan(keep.type, 'holds') || gone.some((c) => typeCan(c.type, 'holds'))) refuse(OP, "packages aren't merged", 'merge cards; a package is changed by what it holds')
   const other = gone.find((c) => c.type !== keep.type)
-  if (other) refuse(OP, `"${other.title}" is ${other.type === 'idea' ? 'an' : 'a'} ${other.type} and the kept card is ${keep.type === 'idea' ? 'an' : 'a'} ${keep.type}: only cards of one type merge`, 'merge cards of the same type; link the others instead')
+  if (other) refuse(OP, `"${other.title}" is ${a(other.type)} and the kept card is ${a(keep.type)}: only cards of one type merge`, 'merge cards of the same type; link the others instead')
   const ids = new Set(gone.map((c) => c.id))
   const now = ctx.now
   const writes: Write[] = []
@@ -166,7 +167,7 @@ export function mergeCards(ctx: OpCtx, args: MergeCardsArgs): Plan {
 
   // Packages listing it.
   for (const p of ws.cards) {
-    if (p.type !== 'package' || !p.memberIds?.some((m) => ids.has(m))) continue
+    if (!typeCan(p.type, 'holds') || !p.memberIds?.some((m) => ids.has(m))) continue
     writes.push({ coll: cardColl('package'), id: p.id, patch: { memberIds: swapped(p.memberIds, ids, keep.id), updatedAt: now } })
   }
 

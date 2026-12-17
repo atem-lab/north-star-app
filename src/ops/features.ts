@@ -1,4 +1,5 @@
 // Competitor feature ops (S4, D-312; agent-actions.md §4): a competitor's features (D-164) and which of ours each
+import { faceList, isMatched } from '../model/cardTypes'
 // matches (the comparison doc `<featureId>_<competitorId>`, its `competitorFeatureId`: one of theirs per feature of ours
 // and competitor).
 import type { Availability } from '../model/shapes'
@@ -12,7 +13,7 @@ export type FeatureFields = { name: string; description?: string; category?: str
 function oursOk(ctx: OpCtx, op: string, ours: string | null | undefined) {
   if (!ours) return
   const c = cardIn(ctx, op, ours)
-  if (c.type !== 'feature') refuse(op, `ours ${c.id} is ${a(c.type)}, not a feature`, 'match it to one of our features (a feature card), or pass null')
+  if (!isMatched(c.type)) refuse(op, `ours ${c.id} is ${a(c.type)}, not a feature`, 'match it to one of our features (a feature card), or pass null')
 }
 
 const cmpId = comparisonId
@@ -24,7 +25,7 @@ export type CreateFeatureArgs = FeatureFields & { competitor: string; ours?: str
 export function createCompetitorFeature(ctx: OpCtx, args: CreateFeatureArgs): Plan {
   const op = 'create_competitor_feature'
   const comp = cardIn(ctx, op, args.competitor)
-  if (comp.type !== 'competitor') refuse(op, `${comp.id} is a ${comp.type}, not a competitor`, 'add the feature to a competitor')
+  if (!faceList(comp.type)?.matches) refuse(op, `${comp.id} is a ${comp.type}, not a competitor`, 'add the feature to a competitor')
   const { competitor: _, ours, handle: __, ...fields } = args
   oursOk(ctx, op, ours)
   const id = ctx.newId()

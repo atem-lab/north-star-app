@@ -9,6 +9,7 @@
 // rewrite (a deck without columns, a step without an id, an untrimmed name). So each written doc is checked as it was
 // too: a reference already dangling before isn't the plan's, and a field's shape counts only when the plan changed it.
 import { CARD_COLLECTION, CARD_TYPES, type AnyType } from '../model/cards'
+import { typeDef } from '../model/cardTypes'
 import { CANVAS } from '../model/labels'
 import { MAIN } from '../model/canvases'
 import { TYPE_OF_COLLECTION, WS_COLLECTIONS, type RawDoc } from '../model/fromDocs'
@@ -363,7 +364,7 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
 }
 
 function hintFor(coll: Coll, type?: AnyType): string {
-  if (type) return `a card needs x and y (numbers) and a ${type === 'competitor' ? 'name' : 'title'}; ${CARD_TYPES.join(', ')} and package each have their own fields`
+  if (type) return `a card needs x and y (numbers) and a ${typeDef(type).titleKey}; ${CARD_TYPES.join(', ')} and package each have their own fields`
   switch (coll) {
     case 'labels':
       return 'text needs x and y; a section also w and h'

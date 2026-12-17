@@ -4,6 +4,7 @@
 // ones list their tasks. When it would pass its budget (≤ 15k tokens, estimated), it says less, level by level: first
 // the notes' words and task lines go, then big planes are summed up (counts by type and status, the first few titles,
 // "use view/query for the rest"), then every plane.
+import { hasField } from '../../model/cardTypes'
 import { kindOf } from '../../model/labels'
 import { kindOfPiece } from '../../model/pieces'
 import type { Card } from '../../model/cards'
@@ -66,7 +67,7 @@ function render(ws: ReadWs, ids: Ids, L: Level): string {
   }
   // agent-bugs 15: the map's regions are as typed, so a list read off them misses the competitors a bigger region
   // covers; the note says where the containment is done.
-  if (ws.cards.some((c) => c.type === 'competitor' && c.regions?.length))
+  if (ws.cards.some((c) => hasField(c.type, 'regions') && c.regions?.length))
     out.push(`Regions below are as typed: a place counts inside the bigger ones (Germany is in DACH, EU, Europe, Global), so a competitor list or count by region comes from query({region}), never from these lines.`)
   if (L.n > 0) out.push(`(Summed up to fit: level ${L.n}. Use view, query and search for the rest.)`)
 
@@ -165,7 +166,7 @@ const STATUS_ORDER = ['hypothesis', 'testing', 'validated', 'invalidated', 'idea
 function statusCounts(list: Card[]): string {
   const m = new Map<string, number>()
   for (const c of list) {
-    const s = c.validation ?? (c.type === 'feature' ? c.status : undefined)
+    const s = c.validation ?? (hasField(c.type, 'status') ? c.status : undefined)
     if (s) m.set(s, (m.get(s) ?? 0) + 1)
   }
   const said = STATUS_ORDER.filter((s) => m.has(s)).map((s) => `${s} ${m.get(s)}`)

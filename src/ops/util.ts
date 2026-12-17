@@ -9,6 +9,7 @@ export function refuse(op: string, message: string, fix: string): never {
 }
 
 import { a } from '../model/words'
+import { findType, hasField, typeDef } from '../model/cardTypes'
 export { a }
 // For undo's labels: `an idea`, `a feature`.
 export const one = (type: AnyType) => a(type)
@@ -33,21 +34,26 @@ export function find<T extends { id: string }>(list: T[], op: string, id: unknow
 // The fields each type of card takes (src/model/clean.ts' cleanCard, firestore.rules' lists). A field another type
 // takes is refused here with the right one named, before validate turns it into a rules-shaped refusal (mini, build-06:
 // an idea given `status`, told only that "hypothesis" isn't a feature status, then refused for having status at all).
-const OWN_FIELDS: Record<string, string[]> = {
-  competitor: ['tags', 'notes', 'url', 'description', 'pricing', 'audience', 'regions'],
-  customer: ['tags', 'notes', 'validation'],
-  problem: ['tags', 'notes', 'validation'],
-  idea: ['tags', 'notes', 'validation'],
-  feature: ['tags', 'notes', 'validation', 'priority', 'status', 'criteria', 'impact', 'effort'],
-  package: ['tags', 'notes', 'validation', 'impact', 'effort', 'memberIds'],
+// Read from the type (D-499): every card's tags and notes; a validation where the rules take one (a type tested with
+// evidence, or one with plan fields); its own fields; its scored list (a feature's criteria); what it holds.
+const ownFields = (type: AnyType): string[] => {
+  const t = typeDef(type)
+  return [
+    'tags',
+    'notes',
+    ...(t.abilities.status || t.abilities.plan ? ['validation'] : []),
+    ...t.fields.map((f) => f.key).filter((k) => k !== 'validation'),
+    ...t.lists.filter((l) => l.scored).map((l) => l.key),
+    ...(t.abilities.holds ? ['memberIds'] : []),
+  ]
 }
 export function checkCardFields(op: string, type: AnyType, fields: Record<string, unknown> | undefined) {
-  const own = OWN_FIELDS[type]
-  if (!own) return
+  if (!findType(type)) return
+  const own = ownFields(type)
   const wrong = Object.keys(fields ?? {}).filter((k) => k !== 'title' && k !== 'name' && !own.includes(k))
   if (!wrong.length) return
   const a = /^[aeiou]/.test(type) ? 'an' : 'a'
-  const hint = wrong.includes('status') && own.includes('validation') && type !== 'feature' ? `; how far ${a} ${type} is tested is validation (hypothesis, testing, validated, invalidated)` : ''
+  const hint = wrong.includes('status') && own.includes('validation') && !hasField(type, 'status') ? `; how far ${a} ${type} is tested is validation (hypothesis, testing, validated, invalidated)` : ''
   refuse(op, `${a} ${type} has no ${wrong.join(', ')}${hint}`, `${a} ${type}'s fields: ${own.join(', ')}`)
 }
 
@@ -55,7 +61,7 @@ export function cardData(type: AnyType, fields: Record<string, unknown> | undefi
   const out: Record<string, unknown> = {}
   for (const [k, v] of Object.entries(fields ?? {})) {
     if (k === 'title' || k === 'name') continue
-    const key = k === 'notes' && type !== 'competitor' ? 'body' : k
+    const key = k === 'notes' ? typeDef(type).notesKey : k
     if (v === undefined || v === null) {
       if (patch) out[key] = DELETE
     } else out[key] = v

@@ -16,7 +16,8 @@
 // block never lands in one or on its name. A member of an unfolded package isn't moved without its package.
 import { chainRank, linkGraph } from '../model/graph'
 import { cardsOn } from '../model/placement'
-import { CARD, type Card } from '../model/cards'
+import { ALL_TYPES, CARD, type Card } from '../model/cards'
+import { typeCan, typeMap } from '../model/cardTypes'
 import { carriedWith, foldedHeight, foldsOf, packageBox, type Folds } from '../model/cardInside'
 import { CANVAS, kindOf, type Label } from '../model/labels'
 import { labelBox } from '../model/labelBox'
@@ -82,9 +83,10 @@ type Kind = 'card' | 'text' | 'section' | 'piece'
 // labelBox, a piece's), as drawn (`shown`; null: hidden in a fold).
 export type Thing = { id: string; kind: Kind; at: { x: number; y: number }; box: Box; shown: Box | null; card?: Card; label?: Label; pieceKind?: string }
 
-const TYPE_ORDER = ['customer', 'problem', 'competitor', 'idea', 'feature', 'package']
-const TYPE_HEAD: Record<string, string> = { customer: 'Customers', problem: 'Problems', competitor: 'Competitors', idea: 'Ideas', feature: 'Features', package: 'Packages', sticky: 'Notes', heading: 'Headings', paragraph: 'Paragraphs', section: 'Sections', title: 'Title' }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+const TYPE_ORDER: string[] = ALL_TYPES
+// A group's heading: a card type's plural (D-499), a text kind's own word.
+const TYPE_HEAD: Record<string, string> = { ...typeMap((t) => cap(t.plural)), sticky: 'Notes', heading: 'Headings', paragraph: 'Paragraphs', section: 'Sections', title: 'Title' }
 
 export function arrangeAny(ctx: OpCtx, args: LayoutArgs): Plan {
   if (args.layout === undefined && args.where === undefined) return arrange(ctx, args)
@@ -399,7 +401,7 @@ export function sceneOf(ctx: OpCtx, s: Space): Scene {
     const others: TBoxed[] = cardBoxes(cards)
     const holder = new Map<string, string>()
     for (const c of cards)
-      if (c.type === 'package' && !c.folded && !folds.hidden.has(c.id)) for (const m of folds.members.get(c.id) ?? []) if (m.id !== c.id && !holder.has(m.id)) holder.set(m.id, c.id)
+      if (typeCan(c.type, 'holds') && !c.folded && !folds.hidden.has(c.id)) for (const m of folds.members.get(c.id) ?? []) if (m.id !== c.id && !holder.has(m.id)) holder.set(m.id, c.id)
     return {
       things,
       packageHolding: (id) => holder.get(id),
@@ -414,7 +416,7 @@ export function sceneOf(ctx: OpCtx, s: Space): Scene {
         for (const t of things) {
           if (moving.has(t.id) || t.id === except || !t.shown) continue
           // An unfolded package that stays, some of its members moving away: its frame round those that stay.
-          if (t.card?.type === 'package' && !t.card.folded && (folds.members.get(t.id) ?? []).some((m) => moving.has(m.id))) {
+          if (t.card && typeCan(t.card.type, 'holds') && !t.card.folded && (folds.members.get(t.id) ?? []).some((m) => moving.has(m.id))) {
             const kept = (folds.members.get(t.id) ?? []).filter((m) => !moving.has(m.id)).flatMap((m) => shownOf.get(m.id) ?? [])
             const frame = packageBox(kept)
             if (frame) out.push(frame)
@@ -454,7 +456,7 @@ function shownCards(cards: Card[], folds: Folds): Map<string, Box> {
     let b: Box = { x: c.x, y: c.y, w: CARD.w, h: CARD.h }
     const rows = folds.rows.get(c.id)
     if (rows) b = { ...b, h: foldedHeight(rows.length) }
-    else if (c.type === 'package' && !c.folded && depth < 8) {
+    else if (typeCan(c.type, 'holds') && !c.folded && depth < 8) {
       const here = (folds.members.get(c.id) ?? []).filter((m) => m.id !== c.id && cards.some((k) => k.id === m.id))
       const frame = packageBox(here.flatMap((m) => of(m, depth + 1) ?? []))
       if (frame) b = frame

@@ -1,6 +1,7 @@
 // The read tools (agent.md §4.4): search, query, get, view, neighbours, read_document, whats_new, and where_am_i for the
 // context's last part. Each is `(ws, ids, args) → { text, more? }`, pure over the snapshot; text stays under ~8k tokens
 // (§7.2 point 4), paged, saying how to narrow. Workspace text is inside <workspace_content> wrappers.
+import { faceList, hasField, hasRole, isMatched, typeCan, typeDef } from '../../model/cardTypes'
 import { FOR } from '../../model/edges'
 import { linkGraph } from '../../model/graph'
 import { isOnPlane, type Card, ALL_TYPES, ALL_STATUSES, PRIORITIES } from '../../model/cards'
@@ -363,7 +364,7 @@ export function query(ws: ReadWs, ids: Ids, a: QueryArgs): ToolResult {
   if (canvas.err) return fail(canvas.err)
   const linked = one(a.linked_to, ['card'], 'card')
   if (linked.err) return fail(linked.err)
-  const forC = one(a.for, ['card'], kind === 'card' ? 'customer' : 'card', kind === 'card' ? (_, id) => d.cards.get(id)?.type === 'customer' : undefined)
+  const forC = one(a.for, ['card'], kind === 'card' ? 'customer' : 'card', kind === 'card' ? (_, id) => hasRole(d.cards.get(id)?.type, 'who') : undefined)
   if (forC.err) return fail(forC.err)
   const words = a.title?.toLowerCase().trim()
   const onCanvas = (pieceId: string) => {
@@ -380,7 +381,7 @@ export function query(ws: ReadWs, ids: Ids, a: QueryArgs): ToolResult {
       if (types.length && !types.includes(c.type)) return false
       if (statuses.length && !statuses.includes(statusOf(c) ?? '')) return false
       if (tags.length && !(c.tags ?? []).some((t) => tags.includes(t))) return false
-      if (regions.length && !(c.type === 'competitor' && inRegions(c.regions, regions))) return false
+      if (regions.length && !(hasField(c.type, 'regions') && inRegions(c.regions, regions))) return false
       if (plane.id && !isOnPlane(c, plane.id)) return false
       if (canvas.id && !(d.planesOf.get(c.id) ?? []).some(onCanvas)) return false
       if (prios.length && !prios.includes(c.priority ?? '')) return false
@@ -557,7 +558,7 @@ function describe(ws: ReadWs, ids: Ids, kind: IdKind, id: string, full: boolean)
       const c = d.cards.get(v.nodeId)
       return { author: 'workspace', text: [`## ${ids.short('evidence', v.id)} evidence (${v.stance}, ${v.kind}) on ${c ? `${ids.short('card', c.id)} ${q(c.title)}` : 'a card that is gone'}`, v.text, ...(v.source ? [`source: ${v.source}`] : []), ...(v.url ? [`link: ${v.url}`] : []), ...(v.date ? [`learned ${v.date}`] : [])].join('\n') }
     }
-    case 'feature': {
+    case 'feature': { // kit-ok: an id's kind (a competitor's feature row), not a card type
       const f = d.featuresById.get(id)!
       const c = d.cards.get(f.competitorId)
       const ours = ws.comparisons.filter((m) => m.competitorFeatureId === f.id).map((m) => (d.cards.get(m.featureId) ? `${ids.short('card', m.featureId)} ${q(d.cards.get(m.featureId)!.title, 40)}` : null)).filter(Boolean)
@@ -599,11 +600,11 @@ function cardText(ws: ReadWs, ids: Ids, d: Derived, c: Card, full: boolean): str
   const planes = d.planesOf.get(c.id) ?? []
   lines.push(`on ${planes.map((p, i) => `${ids.short('piece', p)} ${q(d.nameById(p), 40)}${i === 0 ? ' (home)' : ''}`).join(', ') || 'no plane'}`)
   if (c.tags?.length) lines.push(`tags ${c.tags.map((t) => `#${t}`).join(' ')}`)
-  if (c.type === 'competitor') {
+  if (typeDef(c.type).panel.includes('profile')) {
     const prof = [c.regions?.length && `regions ${c.regions.join(', ')}`, c.description && `does: ${c.description}`, c.audience && `for: ${c.audience}`, c.pricing && `pricing: ${c.pricing}`, c.url && `site: ${c.url}`].filter(Boolean)
     lines.push(...(prof as string[]))
   }
-  if (c.type === 'feature' || c.type === 'package') {
+  if (typeCan(c.type, 'plan')) {
     const sure = confidenceFor(c, ws.cards, ws.edges)
     if (sure) lines.push(`confidence ${sure.level} (${sure.why})`)
   }
@@ -629,11 +630,11 @@ function cardText(ws: ReadWs, ids: Ids, d: Derived, c: Card, full: boolean): str
   if (kids.length) lines.push(`parts: ${kids.map((k) => `${ids.short('card', k)} ${q(d.cards.get(k)?.title, 40)}`).join(', ')}${c.folded ? ' (folded into it)' : ''}`)
   const pk = d.packagesOf.get(c.id) ?? []
   if (pk.length) lines.push(`in package ${pk.map((p) => `${ids.short('card', p)} ${q(d.cards.get(p)?.title, 40)}`).join(', ')}`)
-  if (c.type === 'package') {
+  if (typeCan(c.type, 'holds')) {
     const tree = packageTree(c, ws.cards, ws.edges)
     lines.push(`holds (${tree.length}):`, ...tree.slice(0, full ? 60 : 10).map((r) => `${'  '.repeat(r.depth + 1)}- ${ids.short('card', r.card.id)} ${r.card.type} ${q(r.card.title, 50)}`))
   }
-  if (c.type === 'competitor') {
+  if (faceList(c.type)) {
     const feats = d.featuresOf.get(c.id) ?? []
     if (feats.length) {
       lines.push(`their features (${feats.length}):`)
@@ -644,7 +645,7 @@ function cardText(ws: ReadWs, ids: Ids, d: Derived, c: Card, full: boolean): str
         }
     }
   }
-  if (c.type === 'feature') {
+  if (isMatched(c.type)) {
     const theirs = ws.comparisons.filter((m) => m.featureId === c.id)
     for (const m of theirs) {
       const f = m.competitorFeatureId ? d.featuresById.get(m.competitorFeatureId) : undefined
@@ -1020,7 +1021,7 @@ export function structure(ws: ReadWs, ids: Ids, a: StructureArgs): ToolResult {
   }
   const elsewhere = on.filter((c) => (d.planesOf.get(c.id) ?? []).length > 1)
   if (elsewhere.length) lines.push(`Also on other planes: ${few(elsewhere.map((c) => c.id), 6)}`)
-  const pkgs = on.filter((c) => c.type === 'package')
+  const pkgs = on.filter((c) => typeCan(c.type, 'holds'))
   if (pkgs.length) lines.push(`Packages: ${pkgs.map((p) => `${cite(p.id)} (${(p.memberIds ?? []).length} inside)`).join('; ')}`)
   const texts = [...d.labels.values()].filter((l) => l.pieceId === plane.id)
   const sections = texts.filter((l) => kindOf(l) === 'section').length

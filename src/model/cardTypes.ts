@@ -134,11 +134,16 @@ const BY_ID = new Map<string, CardTypeDef>(FOUNDER_PACK.map((t) => [t.id, t]))
 
 // A type by its id; every card's type is one of them (a card whose type isn't known isn't the app's, fromDocs.ts).
 // A type by an id that may name none (old data, a matrix axis with no type): undefined then.
-export const findType = (id: string | undefined): CardTypeDef | undefined => (id ? BY_ID.get(id as AnyType) : undefined)
+export const findType = (id: string | null | undefined): CardTypeDef | undefined => (id ? BY_ID.get(id as AnyType) : undefined)
 
 // Asked of a type by what it can do or what it is for, never by its name (D-499): an unknown type can do nothing.
 export const typeCan = (id: string | undefined, ability: keyof TypeAbilities) => !!findType(id)?.abilities[ability]
 export const hasRole = (id: string | undefined, role: TypeRole) => findType(id)?.role === role
+export const hasField = (id: string | undefined, key: string) => !!findType(id)?.fields.some((f) => f.key === key)
+// Whether another type's list matches its rows to cards of this one (our feature ≈ a competitor's, D-164).
+export const isMatched = (id: string | undefined) => !!id && FOUNDER_PACK.some((t) => t.lists.some((l) => l.matches === id))
+// Whether a type has a list scored as a matrix's rows (a feature's must-haves, D-249), so a matrix axis unfolds it.
+export const isScored = (id: string | null | undefined) => !!findType(id)?.lists.some((l) => l.scored)
 // The type that plays a role (the six have one each).
 export const typeOfRole = (role: TypeRole): CardTypeDef | undefined => FOUNDER_PACK.find((t) => t.role === role)
 // The list a type shows on its face as it grows under the pointer (a competitor's features).

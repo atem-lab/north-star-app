@@ -4,6 +4,7 @@
 // screen's: R1) or on a plane. `arrange` moves text, cards and pieces; a section carries what's wholly inside it (R7,
 // src/model/textPlace.ts). `delete` takes text too (cards.ts' deleteThings): nothing goes with it.
 import { cardsOn } from '../model/placement'
+import { typeCan } from '../model/cardTypes'
 import { carriedWith, foldsOf } from '../model/cardInside'
 import { CANVAS, kindOf, LABEL_COLORS, PARA_W, STICKY_W, TITLE_W, textMax, type Label, type LabelColor, type TextKind, type TextScale } from '../model/labels'
 import { labelBox } from '../model/labelBox'
@@ -389,7 +390,7 @@ export function arrange(ctx: OpCtx, args: ArrangeArgs): Plan {
     out.push(write)
     const l = ctx.ws.labels.find((x) => x.id === m.id)
     const card = l ? undefined : ctx.ws.cards.find((c) => c.id === m.id)
-    if (i < given) kinds.add(l ? kindOf(l) : card ? (card.type === 'package' ? 'package' : 'card') : kindOfPiece(ctx.ws.pieces.find((p) => p.id === m.id)!))
+    if (i < given) kinds.add(l ? kindOf(l) : card ? (typeCan(card.type, 'holds') ? card.type : 'card') : kindOfPiece(ctx.ws.pieces.find((p) => p.id === m.id)!))
     if (args.carry === false) continue
     const [dx, dy] = [m.x - from.x, m.y - from.y]
     // A section carries what's wholly inside it where it was (R7); a card what's folded into it, a package its members.
@@ -414,7 +415,7 @@ export function arrange(ctx: OpCtx, args: ArrangeArgs): Plan {
   }
   const n = moves.length
   const one = given === 1 ? ctx.ws.labels.find((x) => x.id === moves[0].id) : undefined
-  const pkg = given === 1 ? ctx.ws.cards.find((c) => c.id === moves[0].id && c.type === 'package') : undefined
+  const pkg = given === 1 ? ctx.ws.cards.find((c) => c.id === moves[0].id && typeCan(c.type, 'holds')) : undefined
   const piece1 = given === 1 ? ctx.ws.pieces.find((p) => p.id === moves[0].id) : undefined
   const label = stuck
     ? `stick a ${stuck}`

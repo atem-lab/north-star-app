@@ -2,6 +2,8 @@
 // rules, cards and names by hand, columns) and update_table (a template, its rules, only-by-hand, sort, page size).
 // Rows, columns and cells are src/ops/lens.ts' (shared with matrices).
 import { CARD_TYPES } from '../model/cards'
+import { typeCan } from '../model/cardTypes'
+import { a } from '../model/words'
 import { FIELDS, OWN_KINDS, COL_W, type Field, type OwnKind } from '../model/shapes'
 import { MAX_ITEMS, MAX_RULES, MAX_VALUES, RULE_FIELDS, STATUSES, type Rule, type RuleField, type Source, type SourceItem } from '../model/source'
 import { COL_NAME_MAX, MAX_COLS, NAME_COL, TEMPLATES, colName, type Column, type TableSetup } from '../model/table'
@@ -111,7 +113,7 @@ export function tableSetupFrom(ctx: OpCtx, op: string, spec: unknown): TableSetu
   for (const c of s.cards ?? []) {
     const card = ctx.ws.cards.find((x) => x.id === c)
     if (!card) refuse(op, `there is no card ${String(c)}`, 'use the id of an existing card')
-    if (card.type === 'package') refuse(op, "a package can't be a row", 'add its cards instead')
+    if (typeCan(card.type, 'holds')) refuse(op, `${a(card.type)} can't be a row`, 'add its cards instead')
     items.push({ id: shortId(ctx), cardType: card.type, cardId: card.id })
   }
   for (const n of s.names ?? []) items.push({ id: shortId(ctx), name: String(n).slice(0, MATRIX_NAME_MAX) })

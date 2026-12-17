@@ -26,7 +26,7 @@ const PREFIX: Record<IdKind, string> = {
   task: 't',
   link: 'e',
   evidence: 'v',
-  feature: 'f',
+  feature: 'f', // kit-ok: an id's kind (a competitor's feature row), not a card type
   document: 'd',
   canvas: 'k',
   thread: 'm',
