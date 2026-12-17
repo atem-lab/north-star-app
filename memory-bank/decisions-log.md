@@ -9084,9 +9084,27 @@ k3–k6 in the demo).
 **Not yet:** the user to see it in the real app (dark and light, 25 % and 400 %, a stuck piece made before, touch).
 **Then (same day, the user after a look):** the spine's menu tools (a lens's link, `⋯`) fill the spine's width as every
 tool does; `⋯` and a piece's right-click are one list of its tools (`spineEntries`) on the right-click's look, its paper
-head the kind's badge and the name, focus, edit and done as squares, the rest as rows with their icons; the right-click
-of a piece now offers its spine's tools (focus, edit, link, unframe…) before comment and the canvases' moves (it had
-only those two); the seam's `unlink` hangs left of a side seam so it never covers a spine.
+head the kind's badge and the name; the right-click of a piece now offers its spine's tools (focus, edit, link,
+unframe…) before comment and the canvases' moves (it had only those two); the seam's `unlink` hangs left of a side seam
+so it never covers a spine.
+**Then (the user, same day):** every tool of a piece is a square in its `⋯` and right-click (deleting still apart at
+the foot), the words short (`link to…`, `unlink`, `move to…`, `also on…`); linking is one `link to…` square that turns
+the same menu into a list of the planes it can stick to, the nearest first, with the kit's field to find in once there
+are nine or more (the user's pick over choosing on the canvas), `unlink` its own square; a spine tool pointed at or
+reached by the keyboard says its name on a tag in the piece's colour beside it (not inside `⋯`, whose squares have words).
+**Then (a review of the above, same day, the user: "hepsini düzelt"):** what it had built by hand went into the kit.
+A menu entry may open a list of its own (`opens` in promptModel.ts, PromptPanel): picked, the menu turns into that list
+where it is, the focus in its field, Escape back to the squares (it had been the piece's own state, the focus lost on
+the page). A column of tools is the kit's `Cells` (its own file, out of the first load; Button's and Menu's `data-cell`): no gap, each the column's
+width, pointed at a block of its ink (`--cell-ink`), its word on a tag beside it (`--cell-say`, `--cell-say-ink`; never
+in edit, E3); the spine's own trigger CSS and tag went. The seam's `unlink` is Button's `primary` in the plane's colour
+(`--button-go`). The keyboard reaches a piece: its glyph (or flag) is one Tab stop that opens the spine, Enter into its
+tools, the menu key or ⇧F10 its right-click. Picking the plane it's already on writes nothing. A spine tool may have a
+short `word` (comments, where, tools, setup) for its square and tag. The right-click lists move and also on from the
+piece's own tools (one definition; at rest too, not in a plane's focus), and closes if its piece is deleted meanwhile.
+One stuck a step out has its seam fill the step; edit's inside line is drawn over the contents (a table's head hid it);
+the name's room counts the hairline. Lessons: piece-made's stick page says `link to…` (v5), canvases' move page where
+`move to…` is (v5).
 
 ### D-504 · 2026-12-17 · Accepted (the user picked text A and look 1 "Paper"): the sign-in link in our own mail
 **Why:** someone asked for a link by email and it never came (2026-12-17). Firebase's mail came from
@@ -9117,9 +9135,3 @@ SCL 5 (`SpamFilterAuthJ`): content and a new sender, not identity. The link now 
 address check); Resend's SMTP inside Firebase (the same fixed words).
 **Not yet:** the function deployed (asked first); tried live with an Outlook address; `limits/signin_*` documents are
 never swept (one small document per address that asked).
-
-**Then (the user, same day):** every tool of a piece is a square in its `⋯` and right-click (deleting still apart at
-the foot), the words short (`link to…`, `unlink`, `move to…`, `also on…`); linking is one `link to…` square that turns
-the same menu into a list of the planes it can stick to, the nearest first, with the kit's field to find in once there
-are nine or more (the user's pick over choosing on the canvas), `unlink` its own square; a spine tool pointed at or
-reached by the keyboard says its name on a tag in the piece's colour beside it (not inside `⋯`, whose squares have words).

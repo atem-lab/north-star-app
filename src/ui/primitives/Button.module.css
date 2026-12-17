@@ -290,6 +290,28 @@
   transform: scaleX(0);
 }
 
+/* cell (the kit's `Cells`, D-503, a piece's spine): a glyph alone filling its column's width, a cell tall (the
+   column's `--button-h`) at the HUD's glyph size. Pointed at, with the keyboard or its menu open, a block of the
+   column's ink with its glyph in `--cell-ink`; danger keeps its red, the one that goes its own fill. */
+:where(.button[data-cell]) {
+  width: 100%;
+  --_icon: var(--tool-icon);
+}
+
+:where(.button[data-cell]:is(:hover, :focus-visible, [aria-expanded='true']):not([data-tone='danger'], [data-tone='primary'], :disabled)) {
+  background: var(--fg);
+  color: var(--cell-ink, var(--bg));
+}
+
+:where(.button[data-cell][data-tone='primary']:is(:hover, :focus-visible):not(:disabled)) {
+  background: var(--fg);
+  color: var(--cell-ink, var(--bg));
+}
+
+:where(.button[data-cell]:hover:not(:disabled))::after {
+  transform: scaleX(0);
+}
+
 /* A drawn glyph (hudIcons.tsx's `CloseIcon`, `PrevIcon`…): one box for all of them, so every icon button's drawing is the
    same size and sits at the same height. */
 :where(.button > svg) {

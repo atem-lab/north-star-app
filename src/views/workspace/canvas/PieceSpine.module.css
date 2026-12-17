@@ -10,6 +10,11 @@
   --state-press: color-mix(in srgb, var(--on-accent) var(--mix-near), transparent);
   --button-go: var(--on-accent);
   --button-go-ink: var(--kind);
+  /* Its tools are the kit's cells (the kit's `Cells`, D-503): pointed at, a block of the spine's ink with the glyph in
+     its colour; the word beside it on a tag in its colour. */
+  --cell-ink: var(--kind);
+  --cell-say: var(--kind);
+  --cell-say-ink: var(--on-accent);
   /* A tool's cell (D-503): a little taller than a control, so its 18 px glyph has air above and below. */
   --button-h: var(--spine-cell);
   --spine-cell: calc(var(--control) + var(--space-1));
@@ -39,6 +44,7 @@
   --state-press: color-mix(in srgb, var(--kind) var(--mix-near), transparent);
   --button-go: var(--kind);
   --button-go-ink: var(--on-accent);
+  --cell-ink: var(--on-accent);
   background: var(--on-accent);
   color: var(--kind);
   box-shadow: inset calc(-1 * var(--line-w)) 0 0 var(--kind);
@@ -53,55 +59,17 @@
   font-size: var(--tool-icon);
 }
 
-/* Its tools, a hairline over them in its ink. */
+/* The keyboard on it (the way into the spine, D-503): a fill, as every state is (D-479). */
+.glyph:focus-visible,
+.flag:focus-visible {
+  outline: none;
+  background: var(--state-focus);
+}
+
+/* Its tools (the kit's cells), a hairline over them in its ink. */
 .tools {
   flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
   border-top: var(--line-w) solid color-mix(in srgb, currentColor var(--mix-pick), transparent);
-}
-
-.tools > * {
-  width: 100%;
-}
-
-/* A tool that opens a menu (`⋯`, a lens's link) is the kit's Menu: its trigger as wide and tall as every tool's cell,
-   its glyph the same size, in the spine's ink. */
-.tools > * > button[aria-haspopup] {
-  --_icon: var(--tool-icon);
-  width: 100%;
-  height: var(--spine-cell);
-  color: inherit;
-}
-
-/* Pointed at (or its menu open), a tool turns into a block of the spine's ink with its glyph in the spine's colour
-   (D-503); the one that ends edit is that block already. */
-.tools :is(button, a):not([data-tone='danger'], :disabled):is(:hover, :focus-visible, [aria-expanded='true']) {
-  background: var(--fg);
-  color: var(--kind);
-}
-
-.spine[data-editing] .tools :is(button, a):not([data-tone='danger'], :disabled):is(:hover, :focus-visible, [aria-expanded='true']) {
-  background: var(--kind);
-  color: var(--on-accent);
-}
-
-/* A tool's word beside the spine while it's pointed at or the keyboard is on it (D-503): a tag in its colour, level with it,
-   never taking the pointer. */
-.tip {
-  position: absolute;
-  left: calc(100% + var(--space-1));
-  z-index: var(--z-3);
-  padding: var(--space-1) var(--space-2);
-  --fg: var(--on-accent);
-  --fg-dim: var(--on-accent);
-  --fg-strong: var(--on-accent);
-  background: var(--kind);
-  color: var(--on-accent);
-  white-space: nowrap;
-  pointer-events: none;
-  translate: 0 -50%;
 }
 
 /* The name, up the rest of the spine, bottom to top. */

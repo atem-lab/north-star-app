@@ -295,7 +295,10 @@ Values will be tuned against contrast checks (WCAG AA for text).
   `--piece-spine-open`), its contents starting right of it. At rest its glyph on top and its name written up it (the
   number magenta), whole before any tool but the first. Pointed at, tapped or with the keyboard in it, it widens over
   the contents (they don't move) with its tools under the glyph, one per 34 px cell (D-503: icons one outline set, a tool pointed at a block of the spine's ink), most used first (focus, edit, a
-  lens's link, unframe, conversations inside, where); what doesn't fit is in `⋯` with its words (O2). A lens stuck to a
+  lens's `link to…` and `unlink`, unframe, conversations inside, where), the one pointed at or focused saying its word
+  on a tag beside the spine (the kit's `Cells`, not in edit); what doesn't fit is in `⋯`, which with the right-click
+  is one menu of its tools as squares, `link to…` opening the planes nearest first in its place (D-503); the glyph is
+  the keyboard's one stop per piece, the menu key its right-click. A lens stuck to a
   plane sits against it joined by a seam in that plane's colour, `unlink` on it when pointed at (D-503); no L's round a
   piece. Edit (E3): the spine black, the kind's colour moves to its ink,
   the name typed where it reads, `done` first; a line and handles in the kind's colour inside the edge, none on the

@@ -38,6 +38,12 @@ export default example({
         ['selected', <Thing><Marks selected /></Thing>],
         ['target', <Thing><Marks target /></Thing>],
       ]),
+    'bare: no L’s, only its handles and others’ name tags (a piece, D-503)': () =>
+      row([
+        ['selected', <Thing><Marks bare selected /></Thing>],
+        ['with handles', <Thing><Marks bare selected handles={['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw']} live={false} /></Thing>],
+        ['someone else’s', <Thing><Marks bare peers={[{ uid: 'b', name: 'Bob', color: '#3d7bff' }]} /></Thing>],
+      ]),
     'a round thing: the corner’s curve (D-387)': () =>
       row([
         ['hover', <Thing round="var(--w-card-radius)"><Marks hover corner="var(--w-card-radius)" /></Thing>],

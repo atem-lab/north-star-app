@@ -49,6 +49,7 @@ import { BinIcon, DownloadIcon, EditIcon, MinusIcon, NewTabIcon, OpenIcon, Place
 import { Button } from '../../../ui/primitives/Button'
 import { CARRIED, carriedStyle, Landing, Marks, ZOOM_SETTLE_MS, type Handle as MarkHandle } from '../../../ui/primitives/Marks'
 import { PieceSpine, spineEntries, spineHead, spineInset, type SpineAt, type SpineTool } from './PieceSpine'
+import { nearestFirst } from '../../../model/pieceMoves'
 import { DrawSection } from './DrawSection'
 import { labelBox, TextItems } from '../text/TextItems'
 import { spaceBounds } from './spaceBounds'
@@ -461,13 +462,17 @@ export function CanvasView() {
     return x.gone ? `a deleted ${x.kind}` : `${x.kind} ${x.name ? `"${x.name}"` : ''}`.trim()
   }
   // Right-click (D-193): a menu on a plane, a card, a piece of text or a link (D-207); only `comment` for now. Elsewhere, nothing.
-  const [menu, setMenu] = useState<{ at: [number, number]; what: string; items: PromptEntry[]; head?: React.ReactNode } | null>(null)
+  const [menu, setMenu] = useState<{ at: [number, number]; what: string; items: PromptEntry[]; head?: React.ReactNode; pieceId?: string } | null>(null)
   // What a menu is about, on its paper head (D-482): its kind as a badge in its colour, its name.
   const menuHead = (on: Thread['on'], targetId: string) => {
     const x = thingOf({ on, targetId })
     return <MenuHead mark={<TypeBadge kind={x.kind} tone={x.tone ?? 'var(--fg-dim)'} />} name={x.name || `untitled ${x.kind}`} />
   }
   const closeMenu = useCallback(() => setMenu(null), [])
+  // A piece's menu goes with the piece (deleted by someone else while it's open): nothing in it to act on (D-503).
+  useEffect(() => {
+    if (menu?.pieceId && !everyPiece.some((p) => p.id === menu.pieceId)) setMenu(null)
+  }, [menu, everyPiece])
   useEffect(() => void (menu && learn('context-menu', { kind: menu.what })), [menu])
   const rightClick = (e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest('input, textarea, [role=dialog], [aria-label=Threads]')) return
@@ -509,6 +514,7 @@ export function CanvasView() {
     setMenu({
       at: [e.clientX, e.clientY],
       what,
+      pieceId: piece?.id,
       head: menuHead(on, targetId),
       items: [
         ...own.slice(0, 1),
@@ -516,11 +522,10 @@ export function CanvasView() {
         // canvases' moves are this menu's own, below.
         ...(piece
           ? spineEntries(
-              (toolsOfPiece.get(piece.id)?.() ?? []).filter((t) => !RIGHT_CLICK_OWN.has(t.key)),
+              (toolsOfPiece.get(piece.id)?.() ?? []).filter((t) => !RIGHT_CLICK_OWN.has(t.key) && !(focused && NOT_IN_FOCUS.has(t.key))),
               () => [e.clientX, e.clientY],
-              undefined,
-              // A pick (a lens's plane): this menu turns into its list where it is.
-              (t) => setMenu({ at: [e.clientX, e.clientY], what: 'link', items: t.items ?? [], head: spineHead(kindOfPiece(piece), piece.name ?? '', t.label) }),
+              // A pick (a lens's plane): this menu turns into its list where it is, Escape back.
+              (t) => spineHead(kindOfPiece(piece), piece.name ?? '', t.word ?? t.label),
             )
           : []),
         {
@@ -539,9 +544,9 @@ export function CanvasView() {
           },
         },
         ...own.slice(1),
-        // To another canvas (D-302's session 2): a piece, or the canvas's own text (a section with what it holds).
-        // Here through a spot it isn't moved, only taken off (its own canvas keeps it).
-        ...(editor && !focused && ((piece && !piece.spot) || label?.pieceId === CANVAS)
+        // The canvas's own text to another canvas (D-302's session 2): a section with what it holds. A piece's moves are
+        // its own tools (above).
+        ...(editor && !focused && label?.pieceId === CANVAS
           ? [
               {
                 key: 'move',
@@ -549,15 +554,13 @@ export function CanvasView() {
                 quick: true,
                 icon: <PieceMoveIcon />,
                 letter: 'm',
-                onSelect: () =>
-                  useCanvasView.setState({ toCanvas: { pieces: piece ? movingWith(piece.id) : [], labels: label ? [label.id] : [], screen: [e.clientX, e.clientY] } }),
+                onSelect: () => useCanvasView.setState({ toCanvas: { pieces: [], labels: [label.id], screen: [e.clientX, e.clientY] } }),
               },
             ]
           : []),
-        // The same piece on another canvas as well (D-302's session 3); shared, off this one or everywhere.
+        // A piece on other canvases too (D-302's session 3): off this one or everywhere.
         ...(editor && !focused && piece
           ? [
-              { key: 'also', label: 'also on…', quick: true, icon: <PieceAlsoIcon />, letter: 'a', onSelect: () => useCanvasView.setState({ toCanvas: { pieces: movingWith(piece.id), labels: [], screen: [e.clientX, e.clientY], share: true } }) },
               ...(piece.canvases
                 ? [
                     { key: 'off', label: 'take it off this canvas', icon: <MinusIcon />, letter: 't', hint: `on ${piece.canvases.length}`, onSelect: () => takeOffHere(wsNow(), piece) },
@@ -1354,9 +1357,12 @@ function Bond({ wid, piece, plane: at, zoom, layer, editor }: { wid: string; pie
     const edge = side === 'right' ? (plane.x + plane.w + box.x) / 2 : side === 'left' ? (plane.x + box.x + box.w) / 2 : side === 'bottom' ? (plane.y + plane.h + box.y) / 2 : (plane.y + box.y + box.h) / 2
     const seam = across ? { left: edge, top: a, height: b - a } : { top: edge, left: a, width: b - a }
     const mid = across ? { left: edge, top: (a + b) / 2 } : { left: (a + b) / 2, top: edge }
+    // One stuck before the seam still keeps a step between them: the seam fills it, so the two read as joined.
+    const gap = side === 'right' ? box.x - (plane.x + plane.w) : side === 'left' ? plane.x - (box.x + box.w) : side === 'bottom' ? box.y - (plane.y + plane.h) : plane.y - (box.y + box.h)
+    const filled = gap > 1 ? ({ '--gap': `${gap}px` } as CSSProperties) : undefined
     return (
       <>
-        <span className={styles.seam} data-learn="bond" data-across={across || undefined} data-lit={lit || undefined} data-screen-sized style={{ ...style, ...seam }} aria-hidden />
+        <span className={styles.seam} data-learn="bond" data-across={across || undefined} data-gap={filled ? true : undefined} data-lit={lit || undefined} data-screen-sized style={{ ...style, ...filled, ...seam }} aria-hidden />
         {lit && editor && (
           <span
             className={styles.unlinkAt}
@@ -1367,7 +1373,7 @@ function Bond({ wid, piece, plane: at, zoom, layer, editor }: { wid: string; pie
             onPointerLeave={() => useCanvasView.setState((s) => (s.bondHover === piece.id ? { bondHover: null } : {}))}
             onPointerDown={(e) => e.stopPropagation()}
           >
-            <Button icon size="sm" className={styles.unlink} label={`unlink from ${at.name || 'its plane'}`} onClick={() => void linkLens(wid, piece, null)}>
+            <Button icon size="sm" tone="primary" label={`unlink from ${at.name || 'its plane'}`} onClick={() => void linkLens(wid, piece, null)}>
               <PieceUnlinkIcon />
             </Button>
           </span>
@@ -1705,10 +1711,26 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
   const kindTools: SpineTool[] =
     open && rec
       ? ([
-          rec.console && { key: 'tools', label: `the ${KIND_NAME[kind]}'s tools`, icon: <PieceToolsIcon />, panel: <rec.console piece={piece} editor={editor} toolClass="" /> },
-          rec.setup && editor && { key: 'setup', label: rec.setup.title, icon: <PieceSetupIcon />, on: setupOn, onPress: () => toggleSetup(piece.id) },
+          rec.console && { key: 'tools', label: `the ${KIND_NAME[kind]}'s tools`, word: 'tools', icon: <PieceToolsIcon />, panel: <rec.console piece={piece} editor={editor} toolClass="" /> },
+          rec.setup && editor && { key: 'setup', label: rec.setup.title, word: 'setup', icon: <PieceSetupIcon />, on: setupOn, onPress: () => toggleSetup(piece.id) },
         ] as (SpineTool | false | undefined)[]).filter((t): t is SpineTool => !!t)
       : []
+  const hostId = host?.id
+  const linkItems = useMemo(
+    () =>
+      editor && sticks(piece)
+        ? nearestFirst(planes, { x: box.x, y: box.y, w: box.w, h: box.h }).map((p) => ({
+            key: p.id,
+            label: p.name || 'unnamed plane',
+            icon: PIECE_GLYPH[p.kind ?? 'plane'],
+            tone: PIECE_TONE[p.kind ?? 'plane'],
+            current: p.id === hostId,
+            onSelect: () => (p.id === hostId ? undefined : void linkLens(wid, piece, p.id)),
+          }))
+        : [],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [editor, planes, box.x, box.y, box.w, box.h, hostId, wid, piece],
+  )
   const restTools: SpineTool[] = [
     { key: 'focus', label: 'focus', icon: <PieceFocusIcon />, onPress: onFocus },
     editor && { key: 'edit', label: 'edit', icon: <PieceEditIcon />, onPress: () => setEditing(piece.id, true) },
@@ -1717,35 +1739,44 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
         key: 'link',
         label: 'link to…',
         icon: <PieceLinkIcon />,
-        // Nearest first, the one it's on marked; the list finds by typing once it's long (D-503).
-        items: nearestFirst(planes, box).map((p) => ({ key: p.id, label: p.name || 'unnamed plane', icon: PIECE_GLYPH[p.kind ?? 'plane'], tone: PIECE_TONE[p.kind ?? 'plane'], current: p.id === host?.id, onSelect: () => void linkLens(wid, piece, p.id) })),
+        // Nearest first, the one it's on marked (picked again, nothing is written); the list finds by typing once it's
+        // long (D-503).
+        items: linkItems,
       },
     editor && sticks(piece) && host && { key: 'unlink', label: 'unlink', icon: <PieceUnlinkIcon />, onPress: () => void linkLens(wid, piece, null) },
     unframe,
     comments.count > 0 && {
       key: 'comment',
       label: `${plural(comments.count, 'conversation')} inside${comments.fresh ? ', something new' : ''}`,
+      word: 'comments',
       icon: comments.mentioned ? '@' : <PieceCommentIcon />,
       badge: comments.count,
       fresh: comments.fresh,
       keep: comments.fresh,
       onPress: comments.onOpen,
     },
-    piece.canvases && { key: 'where', label: `on ${piece.canvases.length} canvases: where`, icon: <PieceWhereIcon />, badge: piece.canvases.length, onPress: (at: SpineAt) => toCanvas(at, { where: true }) },
+    piece.canvases && { key: 'where', label: `on ${piece.canvases.length} canvases: where`, word: 'where', icon: <PieceWhereIcon />, badge: piece.canvases.length, onPress: (at: SpineAt) => toCanvas(at, { where: true }) },
     ...kindTools,
   ].filter((t): t is SpineTool => !!t)
+  // To another canvas, or on one more (D-302): on the spine in edit, in the right-click always. Through a spot it isn't
+  // moved, only taken off (its own canvas keeps it).
+  const moveTool: SpineTool | false = editor && !piece.spot && { key: 'move', label: 'move to…', icon: <PieceMoveIcon />, onPress: (at: SpineAt) => toCanvas(at) }
+  const alsoTool: SpineTool | false = editor && { key: 'also', label: 'also on…', icon: <PieceAlsoIcon />, onPress: (at: SpineAt) => toCanvas(at, { share: true }) }
   const editTools: SpineTool[] = [
     { key: 'done', label: 'done', icon: <PieceDoneIcon />, tone: 'primary' as const, onPress: () => (commit(), setEditing(piece.id, false)) },
     unframe,
-    editor && !piece.spot && { key: 'move', label: 'move to…', icon: <PieceMoveIcon />, onPress: (at: SpineAt) => toCanvas(at) },
-    editor && { key: 'also', label: 'also on…', icon: <PieceAlsoIcon />, onPress: (at: SpineAt) => toCanvas(at, { share: true }) },
+    moveTool,
+    alsoTool,
     { key: 'delete', label: 'delete', icon: <PieceDeleteIcon />, tone: 'danger' as const, onPress: () => askDeleteHere(piece.id) },
   ].filter((t): t is SpineTool => !!t)
+  // What its right-click lists (D-503): the spine's tools as they are now, the canvases' moves too at rest.
   const toolsNow = useRef<SpineTool[]>([])
-  toolsNow.current = editing ? editTools : restTools
+  toolsNow.current = editing ? editTools : [...restTools, moveTool, alsoTool].filter((t): t is SpineTool => !!t)
   useLayoutEffect(() => {
-    toolsOfPiece.set(piece.id, () => toolsNow.current)
-    return () => void toolsOfPiece.delete(piece.id)
+    const mine = () => toolsNow.current
+    toolsOfPiece.set(piece.id, mine)
+    // Only its own: a piece drawn twice (two canvases on one page, the gallery's) doesn't take the other's away.
+    return () => void (toolsOfPiece.get(piece.id) === mine && toolsOfPiece.delete(piece.id))
   }, [piece.id])
   return (
     <>
@@ -1859,16 +1890,12 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
   )
 }
 
-// What a piece can stick to, the nearest to it first (its middle to theirs).
-const nearestFirst = <T extends Box>(planes: T[], to: Box) => {
-  const d = (p: Box) => Math.hypot(p.x + p.w / 2 - (to.x + to.w / 2), p.y + p.h / 2 - (to.y + to.h / 2))
-  return [...planes].sort((a, b) => d(a) - d(b))
-}
-
 // Each piece's spine tools as it shows them now (rest or edit), for its right-click (D-503): set while it's drawn.
 const toolsOfPiece = new Map<string, () => SpineTool[]>()
-// What the right-click has of its own for a piece, so its spine's are left out there.
-const RIGHT_CLICK_OWN = new Set(['comment', 'move', 'also'])
+// A spine tool the right-click has its own of: comment (a new conversation, where the spine's opens those inside).
+const RIGHT_CLICK_OWN = new Set(['comment'])
+// Not while a plane is in focus: the canvases' moves are the canvas's.
+const NOT_IN_FOCUS = new Set(['move', 'also'])
 
 // The handles of a framed piece in edit (D-500): none on its spine's side.
 const SPINE_HANDLES: MarkHandle[] = ['n', 'ne', 'e', 'se', 's']

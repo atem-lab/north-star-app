@@ -22,6 +22,9 @@
 // - `word`: in a group of rows (ButtonGroup `rows`, D-496) a glyph alone says its word after it, the whole width: this
 //   word, else `label` (a label that says more, `Talk, 3 new`, gives its short word here). Its corner mark sits at the
 //   row's end; on, the row is an ink block.
+// - in a group of cells (the kit's `Cells`, D-503, a piece's spine) a glyph alone fills the column's width, a cell
+//   tall; pointed at, with the keyboard or its menu open it is a block of the column's ink, its glyph in `--cell-ink`
+//   (the column's own colour). Its `word` (else `label`) is what the group says beside it.
 // - `dot` is a magenta mark on its corner (something new, unread); `badge` a count there (CountBadge), magenta for
 //   what's new, `badgeTone` cyan for people waiting (the gear).
 // - `link`: no box, in the row's own face, colour and size, wrapping, underlined faint on hover: a name that goes somewhere
@@ -32,7 +35,7 @@
 // A caller's class only places it (margin, flex, shown on hover); it never repaints, repads or resizes it (D-344).
 import { useContext, type ButtonHTMLAttributes, type ReactNode, type Ref } from 'react'
 import { CountBadge } from './CountBadge'
-import { InRows } from './rows'
+import { InCells, InRows } from './rows'
 import styles from './Button.module.css'
 
 export type ButtonTone = 'primary' | 'danger' | 'main' | 'hazard'
@@ -65,6 +68,7 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
 export function Button({ children, size = 'sm', tone, pressed, icon, label, word, link, look, working, ended, dot, badge, badgeTone, className, type = 'button', onClick, href, away, ...rest }: Props) {
   const cls = [styles.button, className].filter(Boolean).join(' ')
   const row = useContext(InRows) && icon && !look && !href
+  const cell = useContext(InCells) && icon && !look && !href
   const sized = size === 'sm' ? undefined : size
   if (href)
     return (
@@ -91,6 +95,8 @@ export function Button({ children, size = 'sm', tone, pressed, icon, label, word
       data-icon={icon || undefined}
       data-link={link || undefined}
       data-row={row || undefined}
+      data-cell={cell || undefined}
+      data-say={cell ? (word ?? label) : undefined}
       data-mark={mark ? '' : undefined}
       aria-pressed={pressed}
       aria-busy={working || undefined}

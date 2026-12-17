@@ -77,6 +77,31 @@ export default example({
   note: 'a menu (D-222; its look D-482): a paper head saying what it’s about, a field to find in when the list is long, what you do most side by side, the rest as rows, deleting apart at the foot; Enter picks the lit row',
   states: {
     'an action menu: head, side by side, rows, deleting': { size: [480, 420], render: () => <div style={box('var(--size-md)')}><PromptPanel head={ON_CARD_HEAD} items={ON_CARD} ariaLabel="on this card" onClose={none} /></div> },
+    'a square that opens its own list (`opens`, D-503)': {
+      size: [480, 480],
+      render: () => (
+        <div style={box('var(--size-md)')}>
+          <PromptPanel
+            head={ON_CARD_HEAD}
+            ariaLabel="on this card"
+            onClose={none}
+            items={[
+              ...ON_CARD.slice(0, 2),
+              {
+                key: 'pick',
+                label: 'link to…',
+                quick: true,
+                icon: <MoveIcon />,
+                onSelect: () => 'keep' as const,
+                opens: { items: ['01 Lunch', '02 Grocers', '03 Cafés', '04 Rivals', '05 Pricing', '06 Pilots', '07 Shops', '08 Bakers', '09 Markets', '10 Kiosks'].map((n, i) => ({ key: n, label: n, current: i === 0, onSelect: none })) },
+              },
+            ]}
+          />
+        </div>
+      ),
+      setup: (c) => c.click('[data-key="pick"]'),
+      note: 'picked, the menu turns into its list where it is, the field ready to type in; Escape goes back to the squares',
+    },
     'a short list: no field, letters jump': () => <div style={box()}><PromptPanel items={ADD} ariaLabel="add" onClose={none} /></div>,
     typed: {
       render: () => <div style={box()}><PromptPanel line items={ADD} ariaLabel="add" onClose={none} /></div>,

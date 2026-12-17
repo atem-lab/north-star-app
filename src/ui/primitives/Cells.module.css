@@ -1,0 +1,29 @@
+/* A column of tools as cells (src/ui/primitives/Cells.tsx, D-503): stacked with no gap, each as wide as the column
+   (Button's `data-cell` draws them). */
+.cells {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.cells > :not(.say) {
+  width: 100%;
+}
+
+/* What a cell does, beside the column level with it while it's pointed at or has the keyboard: a tag in the column's
+   colour, never taking the pointer. */
+.say {
+  position: absolute;
+  left: calc(100% + var(--space-1));
+  z-index: var(--z-3);
+  padding: var(--space-1) var(--space-2);
+  --fg: var(--cell-say-ink, var(--on-paper));
+  --fg-dim: var(--cell-say-ink, var(--on-paper));
+  --fg-strong: var(--cell-say-ink, var(--on-paper));
+  background: var(--cell-say, var(--paper));
+  color: var(--cell-say-ink, var(--on-paper));
+  white-space: nowrap;
+  pointer-events: none;
+  translate: 0 -50%;
+}

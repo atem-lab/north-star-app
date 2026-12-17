@@ -2,7 +2,8 @@
 // above it (`up`) or beside it (`right`), in the one positioner (Popover, D-482's step 4: over everything, a docked
 // column too). Tick rows keep it open; anything else runs and closes it. Escape closes it and gives focus back to the
 // trigger, a press outside closes it. `hud` only sizes the trigger as the HUD's tools. A glyph trigger in a group of rows
-// (ButtonGroup `rows`, D-496) is the row Button draws there: its glyph, its `word` after it, the whole width.
+// (ButtonGroup `rows`, D-496) is the row Button draws there: its glyph, its `word` after it, the whole width; in a
+// column of `Cells` (D-503) it is Button's cell, the column's width, its word said beside the column.
 import { AnimatePresence } from 'motion/react'
 import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Popover } from './Popover'
@@ -11,7 +12,7 @@ import type { PromptEntry } from '../foundation/promptModel'
 import { PromptPanel } from './PromptPanel'
 import styles from './Menu.module.css'
 import buttonStyles from '../primitives/Button.module.css'
-import { InRows } from '../primitives/rows'
+import { InCells, InRows } from '../primitives/rows'
 
 type Props = {
   // Its word in a group of rows (D-496), after its glyph.
@@ -68,6 +69,7 @@ export function Menu({ word, label, summary, items, up, right, alignEnd, primary
   const trigger = useRef<HTMLButtonElement>(null)
   const id = useId()
   const row = useContext(InRows) && !!icon
+  const cell = useContext(InCells) && !!icon
 
   const close = (refocus = true) => {
     setOpen(false)
@@ -100,9 +102,11 @@ export function Menu({ word, label, summary, items, up, right, alignEnd, primary
     <div ref={root} className={styles.root}>
       <button
         ref={trigger}
-        className={row ? buttonStyles.button : icon ? styles.icon : primary ? styles.primary : plain ? styles.plain : styles.trigger}
+        className={row || cell ? buttonStyles.button : icon ? styles.icon : primary ? styles.primary : plain ? styles.plain : styles.trigger}
         data-row={row || undefined}
-        data-size={row ? 'md' : undefined}
+        data-cell={cell || undefined}
+        data-say={cell ? (word ?? ariaLabel) : undefined}
+        data-size={row || cell ? 'md' : undefined}
         aria-haspopup="menu"
         aria-expanded={open}
         data-active={active || undefined}
@@ -118,7 +122,7 @@ export function Menu({ word, label, summary, items, up, right, alignEnd, primary
           if (e.key === 'ArrowDown' && !open) (e.preventDefault(), setOpen(true))
         }}
       >
-        {row ? label : <span className={styles.label}>{label}</span>}
+        {row || cell ? label : <span className={styles.label}>{label}</span>}
         {row && <span data-word>{word ?? ariaLabel}</span>}
         {summary !== undefined && <span className={styles.summary}>{summary}</span>}
         {!primary && !icon && (

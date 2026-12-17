@@ -48,6 +48,9 @@ export type PromptItem = {
   words?: string
   // Shown only before anything is typed: a suggestion listed again further down.
   browse?: boolean
+  // A pick of its own (D-503: a lens's `link to…`): picked, the panel turns into this list where it is, its field to
+  // find in by the same rule, the keys in it; Escape goes back to where it was. `head` over it instead of the panel's.
+  opens?: { head?: ReactNode; items: PromptEntry[] }
 }
 
 // A section's name in small caps (its `count` at the right); an empty heading is a plain rule (D-291, D-482).

@@ -75,6 +75,12 @@ export function touchSide(box: Box, plane: Box): Side | null {
   return along && (Math.abs(gap - STICK_GAP) <= 1 || Math.abs(gap - OLD_GAP) <= 1) ? side : null
 }
 
+// What a piece can stick to, the nearest first, middle to middle (D-503: a lens's `link to…` list).
+export function nearestFirst<T extends Box>(planes: T[], to: Box): T[] {
+  const d = (p: Box) => Math.hypot(p.x + p.w / 2 - (to.x + to.w / 2), p.y + p.h / 2 - (to.y + to.h / 2))
+  return [...planes].sort((a, b) => d(a) - d(b))
+}
+
 // Which side of `plane` a stuck piece sits on.
 function sideOf(box: Box, plane: Box): Side {
   const gaps: [Side, number][] = [

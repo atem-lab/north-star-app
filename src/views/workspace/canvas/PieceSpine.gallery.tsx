@@ -5,18 +5,27 @@ import { PieceAlsoIcon, PieceCommentIcon, PieceDeleteIcon, PieceDoneIcon, PieceE
 import { PIECE_TONE } from '../../../ui/foundation/pieceTone'
 import { PIECE_FLAG } from '../../../ui/foundation/feel'
 import type { PieceKind } from '../../../data/model'
+import type { PromptEntry } from '../../../ui/foundation/promptModel'
+import { PIECE_GLYPH } from './glyphs'
 import { PieceSpine, type SpineTool } from './PieceSpine'
 
 const said = (w: string) => () => console.info(`[spine] ${w}`)
 
-// A piece's tools as the canvas will give them (step 3 takes them from PlaneConsole): most used first.
-const tools = (linked: boolean, onEdit = said('edit')): SpineTool[] => [
+// The planes a lens may stick to, nearest first, as the canvas gives them (D-503): ten, so the list finds by typing.
+const PLANES = ['01 Lunch', '02 Grocers', '03 Cafés', '04 Rivals', '05 Pricing', '06 Pilots', '07 Shops', '08 Bakers', '09 Markets', '10 Kiosks']
+const planeItems = (linked: boolean): PromptEntry[] =>
+  PLANES.map((n, i) => ({ key: `p${i}`, label: n, icon: PIECE_GLYPH.plane, tone: PIECE_TONE.plane, current: linked && i === 0, onSelect: said(`link to ${n}`) }))
+
+// A piece's tools as the canvas gives them (CanvasView's restTools): most used first; a lens's `link to…` a list, its
+// `unlink` while it's on a plane.
+const tools = (linked: boolean, onEdit = said('edit'), lens = true): SpineTool[] => [
   { key: 'focus', label: 'focus', icon: <PieceFocusIcon />, onPress: said('focus') },
   { key: 'edit', label: 'edit', icon: <PieceEditIcon />, onPress: onEdit },
-  { key: 'link', label: linked ? 'unlink from 01 Lunch' : 'link to a plane', icon: linked ? <PieceUnlinkIcon /> : <PieceLinkIcon />, on: linked, onPress: said('link') },
+  ...(lens ? [{ key: 'link', label: 'link to…', icon: <PieceLinkIcon />, items: planeItems(linked) }] : []),
+  ...(lens && linked ? [{ key: 'unlink', label: 'unlink', icon: <PieceUnlinkIcon />, onPress: said('unlink') }] : []),
   { key: 'frame', label: 'unframe', icon: <PieceUnframeIcon />, onPress: said('unframe') },
-  { key: 'comment', label: 'comment', icon: <PieceCommentIcon />, onPress: said('comment') },
-  { key: 'where', label: 'also on 2 canvases', icon: <PieceWhereIcon />, onPress: said('where') },
+  { key: 'comment', label: '2 conversations inside', word: 'comments', icon: <PieceCommentIcon />, badge: 2, onPress: said('comments') },
+  { key: 'where', label: 'on 2 canvases: where', word: 'where', icon: <PieceWhereIcon />, badge: 2, onPress: said('where') },
 ]
 const editTools = (onDone = said('done')): SpineTool[] => [
   { key: 'done', label: 'done', icon: <PieceDoneIcon />, tone: 'primary', onPress: onDone },
@@ -54,7 +63,7 @@ function Piece({ kind = 'plane', name = '01 Lunch', w = 520, h = 320, open, edit
         height={h}
         open={open || hover}
         editing={editing}
-        tools={editing ? editTools(() => setEditing(false)) : tools(!!linked, () => setEditing(true))}
+        tools={editing ? editTools(() => setEditing(false)) : tools(!!linked, () => setEditing(true), kind !== 'plane')}
         onRename={setTyped}
         onDone={() => setEditing(false)}
         nameMax={80}
@@ -80,7 +89,28 @@ export default example({
     'at rest': two({ kind: 'plane', name: '01 Lunch' }, { kind: 'matrix', name: 'Rivals × features', w: 440, h: 300 }),
     'pointed at': two({ open: true }, { kind: 'table', name: 'Features', w: 440, h: 300, open: true }),
     'a short piece: the name first, the rest in ⋯': two({ kind: 'timeline', name: 'Roadmap', w: 560, h: 170, open: true }, { kind: 'matrix', name: 'Rivals × features by region', w: 440, h: 220, open: true }),
-    'linked to a plane: its tool says unlink': two({ kind: 'matrix', name: 'Rivals × features', w: 440, h: 300, linked: true }, { kind: 'matrix', name: 'Rivals × features', w: 440, h: 300, linked: true, open: true }),
+    'linked to a plane: link to… and unlink': two({ kind: 'matrix', name: 'Rivals × features', w: 440, h: 300, linked: true }, { kind: 'matrix', name: 'Rivals × features', w: 440, h: 520, linked: true, open: true }),
+    'a tool pointed at: its word beside the spine': {
+      render: two({ kind: 'table', name: 'Features', w: 440, h: 300, open: true }, { kind: 'plane', name: '01 Lunch', w: 440, h: 300, open: true }),
+      hover: '[data-cell][data-say="edit"]',
+      setup: async ({ root, wait }) => {
+        await wait(100)
+        // The tag follows the pointer; held hovered here, so said by a pointer over the first piece's edit.
+        root.querySelector('[data-cell][data-say="edit"]')?.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }))
+      },
+    },
+    '⋯ open: its tools as squares': {
+      render: two({ kind: 'timeline', name: 'Roadmap', w: 560, h: 170, open: true }, { kind: 'matrix', name: 'Rivals × features', w: 440, h: 220, open: true, linked: true }),
+      setup: ({ click }) => click('[aria-label="more"]'),
+    },
+    'link to…: the planes nearest first, found by typing': {
+      render: two({ kind: 'matrix', name: 'Rivals × features', w: 440, h: 520, open: true, linked: true }, { kind: 'table', name: 'Features', w: 440, h: 520 }),
+      setup: async ({ click, type, wait }) => {
+        click('[data-cell][data-say="link to…"]')
+        await wait(200)
+        type('0')
+      },
+    },
     'edit (E3)': two({ kind: 'matrix', name: 'Rivals × features', w: 440, h: 300, editing: true }, { kind: 'timeline', name: 'Roadmap', w: 560, h: 170, editing: true }),
     'small: the flag': two({ kind: 'plane', name: '01 Lunch', w: 220, h: 140 }, { kind: 'timeline', name: 'Roadmap', w: 200, h: 70, linked: true }),
     'tiny: the flag alone': two({ kind: 'matrix', name: 'Rivals × features', w: 120, h: 80 }, { kind: 'documents', name: 'Research', w: 90, h: 60 }),

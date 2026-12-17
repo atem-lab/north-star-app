@@ -135,11 +135,15 @@
   translate: -100% 0;
 }
 
-/* In edit (E3) a line in its colour inside its edge: nothing added outside it, so what you size is what it is. */
-.piece[data-editing='true']:not([data-open='true']) {
-  box-shadow:
-    var(--piece-shadow),
-    inset 0 0 0 calc(var(--line-w-bold) / var(--z, 1)) var(--kind);
+/* In edit (E3) a line in its colour inside its edge: nothing added outside it, so what you size is what it is. Drawn
+   over what it holds (a table's head no longer hides it), never taking the pointer. */
+.piece[data-editing='true']:not([data-open='true'])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-1);
+  box-shadow: inset 0 0 0 calc(var(--line-w-bold) / var(--z, 1)) var(--kind);
+  pointer-events: none;
 }
 
 /* A matrix or table about to stick to this plane (D-210): its edge in cyan. */
@@ -171,9 +175,21 @@
   --t: calc(1.5 * var(--space-1) * var(--zs, 1));
 }
 
-/* Its `unlink`, in its middle at screen size: a block in the plane's colour, black under the pointer. Down a side seam
+/* Stuck before the seam, a step out (D-503): it fills the step, touching both. */
+.seam[data-gap] {
+  --t: max(calc(var(--space-1) * var(--zs, 1)), var(--gap));
+}
+
+.seam[data-gap][data-lit] {
+  --t: max(calc(1.5 * var(--space-1) * var(--zs, 1)), var(--gap));
+}
+
+/* Its `unlink`, in its middle at screen size: the kit's one that goes, a block in the plane's colour (its go colours
+   are the plane's here); cyan when pointed at, as every one that goes. Down a side seam
    it hangs left of it, so it never covers a spine (the lens's when it's on the right, the plane's when on the left). */
 .unlinkAt {
+  --button-go: var(--host);
+  --button-go-ink: var(--on-accent);
   position: absolute;
   z-index: var(--z-3);
   width: 0;
@@ -189,16 +205,6 @@
 .unlinkAt[data-across] > * {
   translate: -100% -50%;
   transform-origin: 100% 50%;
-}
-
-.unlink {
-  background: var(--host);
-  color: var(--on-accent);
-}
-
-.unlink:is(:hover, :focus-visible) {
-  background: var(--on-accent);
-  color: var(--host);
 }
 
 /* Apart: a straight line, never dashed, under the pieces so it never crosses one. */

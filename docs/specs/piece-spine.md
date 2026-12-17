@@ -21,10 +21,18 @@ Mona Sans caps, `nameNum` dimmer). The contents start right of it. No band on to
 outside the piece.
 
 **Pointed at** (or tapped once on touch, or the keyboard in it). The spine widens to 40 px over the contents (the
-contents don't move) and shows its tools as a column of icon buttons under the kind's icon, each with its word on
-hover. Order, first to last: `focus`, `edit`, `⇆` link or unlink (lenses), `frame`/`unframe`, `comment`, `⧉ where`,
-then the kind's own (a table's pager, a timeline's weeks, the documents' tools). What doesn't fit goes into `⋯`
-(O2), which opens the kit's menu panel (D-482) beside the spine with each tool's word.
+contents don't move) and shows its tools as a column of icon buttons under the kind's icon (the kit's ButtonGroup
+`cells`), the one pointed at or reached by the keyboard saying its short word on a tag in the piece's colour beside
+the spine (not in edit). Order, first to last: `focus`, `edit`, `link to…` and, once stuck, `unlink` (lenses),
+`frame`/`unframe`, `comments`, `where`, then the kind's own (a table's pager, a timeline's weeks, the documents'
+tools). What doesn't fit goes into `⋯` (O2), which opens the kit's menu panel (D-482) beside the spine; it and the
+piece's right-click are one menu of its tools as squares (`spineEntries`, D-503), the right-click adding comment and
+the canvases' moves. `link to…` is a square there that turns the menu into the planes it can stick to, nearest first,
+the one it's on marked (picked again, nothing written), a field to find in from nine (the kit's `opens`); Escape goes
+back to the squares.
+
+**The keyboard.** A piece's glyph (or its flag when small) is one Tab stop: focused, the spine opens; Enter goes into
+its tools, Tab on through them; the menu key or ⇧F10 there opens its right-click (on a flag Enter does too).
 
 **The name comes first.** Before tools are laid out, room for the whole name is kept; the tools get what's left,
 one slot always (`focus`, or `done` in edit) plus `⋯`. Only a very long name on a short piece is still cut with `…`,
@@ -33,14 +41,14 @@ its whole name on hover.
 **Linked: the seam (D-503, replacing L0's `⇆ 01` on the spine, picked from `.demo/piece-polish/`).** A stuck lens sits
 against its plane, no gap. Along the edge they share, a band in the plane's colour, 4 screen px, 6 while either is
 pointed at, with `unlink` in its middle for an editor (its word names the plane); apart, a line in the plane's
-colour. A lens stuck before D-503 sits a grid step out, read as touching, until its plane next moves. The spine's
-link tool links and unlinks (its icon `unlink` once stuck); nothing about the plane on the spine or the flag.
+colour. A lens stuck before D-503 sits a grid step out, the seam filling the step, until its plane next moves. The
+spine's `link to…` and `unlink` link and unlink; nothing about the plane on the spine or the flag.
 
 **Polish (D-503).** The icons are one outline set ("Çizgi"): the kinds' and the tools' on a 20 grid, a 1.6 stroke,
 square ends. The glyph and each tool sit in a cell a little taller than a control (34 px) at 18 px; a hairline over
 the tools; a tool pointed at is a block of the spine's ink with its glyph in the kind's colour (in edit the other way
 round). It opens at once. Pieces have no corner L's: a peer's selection and a drag's landing are a line round it,
-edit's corner handles small squares inside.
+edit's corner handles small squares inside, its line inside the edge drawn over the contents.
 
 **Edit (E3).** Nothing is added outside the piece, its size, place, spine width and contents stay exactly as when
 done (the user's rule: what you see while moving and sizing is what you get). The spine turns black, its icon,

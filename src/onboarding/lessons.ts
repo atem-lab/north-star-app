@@ -283,12 +283,12 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'piece-made', v: 4, format: 'lesson', roles: EDITORS, area: 'canvas', since: 'D-180, D-182, D-210, D-228, D-289, D-306, D-307, D-349, D-357, D-500, D-503',
+    id: 'piece-made', v: 5, format: 'lesson', roles: EDITORS, area: 'canvas', since: 'D-180, D-182, D-210, D-228, D-289, D-306, D-307, D-349, D-357, D-500, D-503',
     trigger: [{ event: 'piece-made' }],
     pages: [
       { title: "It's in edit mode", tab: 'edit', body: 'A new piece starts in edit mode: its left edge turns black and its name is typed there. Drag it to move it, pull an edge or a corner to resize it. Hold `alt` to move off the grid.', scene: 'edit-move-resize' },
       { kinds: [...LENSES, 'document'], title: 'Framed or unframed', tab: 'frame', body: "Framed, it's a window you open to work in. `unframe` on its left edge lays it on the canvas at its own size, live: click and type in it right there. Point at it and `frame` puts it back.", scene: 'unframe' },
-      { kinds: STICKING, title: 'Stick it to a plane', tab: 'stick', body: "Drop it near a plane's edge and it sticks against it, joined by a seam in the plane's colour: it reads only that plane's cards and moves with it. `unlink` on the seam lets go; `alt` keeps it free.", scene: 'stick' },
+      { kinds: STICKING, title: 'Stick it to a plane', tab: 'stick', body: "Drop it near a plane's edge and it sticks, joined by a seam in the plane's colour: it reads only that plane's cards and moves with it. `link to…` picks a plane by name, `unlink` lets go.", scene: 'stick' },
       { title: 'Other canvases', tab: 'canvas', body: '`move to…` on its left edge takes the piece to another canvas, or to a new one you name right there. `also on…` puts the same piece on one more canvas; `⧉ 2` then says it is on two.', scene: 'canvases-share' },
       { title: "Done when you're done", tab: 'done', body: 'Press `done` on its left edge to leave edit mode: it looks just as it did in edit. Pieces only move in edit mode, so nothing shifts by accident; `edit` brings it back.', scene: 'edit-done' },
       { title: 'Nothing is lost', tab: 'undo', body: 'Deleting a piece asks first, and takes what it holds with it. Every change, a delete too, can be undone with `⌘Z` and done again with `⇧⌘Z`.' },
@@ -519,12 +519,12 @@ export const LESSONS: readonly Lesson[] = [
 
   // 9. Canvases and settings
   {
-    id: 'canvases', v: 4, format: 'lesson', roles: ALL, area: 'canvases', since: 'D-302, D-305, D-306, D-307, D-313, D-349, D-496, D-503',
+    id: 'canvases', v: 5, format: 'lesson', roles: ALL, area: 'canvases', since: 'D-302, D-305, D-306, D-307, D-313, D-349, D-496, D-503',
     // After the menu closes (no `within`): a modal never covers an open menu.
     trigger: [{ event: 'crumb-open' }, { event: 'canvas-made' }, { event: 'canvas-switch' }, { event: 'to-canvas' }],
     pages: [
       { title: 'More than one canvas', tab: 'canvases', body: "Big work splits into canvases. The cover at the top left lists them; pick one to go there, or make a new one.", scene: 'canvases' },
-      { roles: EDITORS, title: 'Move or share a piece', tab: 'move', body: 'In a piece\'s `⋯` or its right-click, `move to…` takes it to another canvas. `also on…` puts the same piece there too; `⧉ 2` says it is on two.', scene: 'canvases-share' },
+      { roles: EDITORS, title: 'Move or share a piece', tab: 'move', body: 'In a piece\'s right-click, or on its left edge in edit, `move to…` takes it to another canvas. `also on…` puts the same piece there too; `⧉ 2` says it is on two.', scene: 'canvases-share' },
       { roles: EDITORS, title: 'Deleting a shared piece', tab: 'delete', body: 'Delete then asks: `only from here` keeps it on the other canvases, `delete everywhere` removes it from all of them.' },
     ],
   },
