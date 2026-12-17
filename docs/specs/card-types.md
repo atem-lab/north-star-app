@@ -322,6 +322,22 @@ the six, in the same shape:
 of new types on planes made from `+`, edited in the panel, shown on the face. Changing and deleting fields and types
 (§5.3), changing a card's type. Lessons and what's-new.
 
+**Phase 3's steps (planned 2026-12-17, while the user was away; nothing built):** D-502 already built part of it for
+the demo: own types made by the agent (`create_card_type`), their cards in `cards`, the panel showing and editing their
+`values`, the face showing the first two fields that hold a value, the badge saying the type's name. Phase 3 gives
+people the same by hand, in the window picked in phase 0 (A, "Workshop"):
+
+| Step | What | Where |
+|---|---|---|
+| 3.0 | **Done by D-502.** The above. | ownTypes.ts, ops/cardTypes.ts, CardPanel, PlaneCard |
+| 3.1 | **The `+` menu makes any type's card.** Its card rows from the registry (the six, then the workspace's types), each a small card in its shape and colour with its icon on it (D-499's pick); a new type's card made and named as the six's are. Its lesson's words for a made type. | SideNav's AddToCanvas, planeMenu, KindGuide |
+| 3.2 | **The window, to look at.** A part fetched when opened (`cardTypeWindow`), the kit's `Window` with the paper head down the side (`head="side"`): the types on the paper (the six locked, then the workspace's, `+ new type`), the type in the middle, a live card on the right (the real `PlaneCard` far, near and open, and its panel under it, on made-up values). Doors: the `+` menu's last row `new card type…`, a card's right-click `edit its type…`, Settings → workspace → card types. Seen by the user before 3.3. | new views/workspace/cardTypes/, its gallery |
+| 3.3 | **Making and changing a type.** Name and plural, colour (the six own), icon (from a short set), meaning; fields added, renamed, reordered, each with its kind and where it shows (face, panel); one undo step a change, the card on the right changing at once. `update_card_type` beside `create_card_type`, the rule's update. | ops/cardTypes.ts, firestore.rules (test:rules) |
+| 3.4 | **Taking things away (§5.3).** A field deleted asks ("34 cards have a value") and removes the values as one step (batched, D-369); a field's kind changed only by the safe turns; a type deleted only with no cards, or after moving them to another type. | ops/cardTypes.ts |
+| 3.5 | **Changing a card's type.** From the card's panel and right-click: fields matched by label and kind, the rest kept in its notes; asks first; one undo step. | ops/cards.ts, CardPanel |
+| 3.6 | **Faces by slots for every type (§4).** head, rows and foot from the type; the six's faces the same picture as before (compared in the gallery). | cards/PlaneCard, CardFace |
+| 3.7 | **Lessons and what's new.** A lesson for the window and for a made type's card; a what's-new line; flows for making a type and a card of it; situations for the window. | onboarding/lessons.ts, releases.ts, tests/flows |
+
 **Phase 4: lists inside and holding cards, for any type.** The two abilities from the window, in any mix with fields:
 a card with field rows *and* a list, a card that holds cards *and* shows fields. Matching a list's rows to cards.
 
