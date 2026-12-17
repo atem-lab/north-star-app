@@ -99,6 +99,12 @@
   opacity: var(--o-dim);
 }
 
+/* Its field's box: the name's room. */
+.nameBox {
+  position: absolute;
+  inset: 0;
+}
+
 /* Typed where it reads: the same face and caps as at rest (what you type is what it will read), no well, a line
    beside it. */
 .nameField {

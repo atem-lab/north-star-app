@@ -5,7 +5,7 @@ import { setEditing } from '../../views/workspace/canvas/viewStore'
 import { aim, camera, cursor, onStage, run, wait, type Scene } from '../director'
 import { CLEAR, PLANE_E, bare, base, planeE, planeECards, planeEEdges } from '../fixtures/kit'
 
-const DONE = `[data-target="plane:${PLANE_E}"] [role="toolbar"] button[data-tone="primary"]`
+const DONE = `[data-target="plane:${PLANE_E}"] button[aria-label="done"]`
 
 const scene: Scene = {
   id: 'edit-done',

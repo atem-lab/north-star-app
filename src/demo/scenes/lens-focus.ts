@@ -5,7 +5,7 @@ import { aim, camera, cursor, onStage, wait, type Scene } from '../director'
 import { CLEAR, TABLE_F, bare, lensFixture } from '../fixtures/kit'
 
 const T = `[data-target="plane:${TABLE_F}"]`
-const FOCUS = `${T} [role="toolbar"] button[title^="make the"]`
+const FOCUS = `${T} button[aria-label="focus"]`
 
 const scene: Scene = {
   id: 'lens-focus',

@@ -123,11 +123,11 @@ export default [
       const id = f.ids.pieces['01 Lunch']
       const plane = `[data-target="plane:${id}"]`
       await f.until('the plane is drawn', async () => !!(await box(f, plane)))
-      // Its console shows while pointed at: `edit` there.
+      // Its spine opens while pointed at (D-500): `edit` there.
       const b = await box(f, plane)
       await f.page.mouse.move(b.x + b.w / 2, b.y + b.h / 2)
       await f.tick(300)
-      await f.click(`${plane} button[title="move, resize or rename the plane"]`)
+      await f.click(`${plane} button[aria-label="edit"]`)
       await f.until('edit mode, the plane selected', () => f.read((p) => {
         const v = window.__flow.stores.useCanvasView.getState()
         return v.selected === p && v.editing.includes(p)

@@ -1,19 +1,20 @@
 // A piece's spine (D-500, docs/specs/piece-spine.md): the coloured column down a framed piece's left edge, holding its
 // kind, its name and its tools. At rest: its kind's glyph and its name written up it. Opened (pointed at, tapped, the
 // keyboard in it): wider over the contents (they don't move) with its tools under the glyph, one per slot, what doesn't
-// fit in `⋯` with its words (O2); the whole name is kept before any tool, one tool always stays. A lens on a plane wears
+// fit in `⋯` with its words (O2); the whole name is kept before any tool but the first, which always stays. A lens on a plane wears
 // the plane's number on top, `⇆ 01`, in that plane's colour (L0). In edit (E3) the spine turns black, the kind's colour
 // moves to its ink, the name is typed where it reads; nothing is drawn outside the piece. Small on the screen (FLAG) it
 // thins to a line and the name flies as a flag across the piece's top-left, as wide as the name, never past the piece.
 //
-// It draws only itself: the caller places it at its piece's left edge (screen px, the piece's height and width on the
-// screen given), lays the contents right of `--piece-spine`, and says what each tool does.
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+// It draws only itself, in screen px: the caller places it at its piece's left edge (the piece's size on the screen
+// given), lays the contents right of `spineInset`, and says what each tool does.
+import { useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from 'react'
 import { Button } from '../../../ui/primitives/Button'
 import { Field } from '../../../ui/primitives/Field'
 import { Label } from '../../../ui/primitives/Label'
 import { Menu } from '../../../ui/patterns/Menu'
 import { MoreIcon } from '../../../ui/primitives/hudIcons'
+import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { PIECE_TONE } from '../../../ui/foundation/pieceTone'
 import { PIECE_FLAG } from '../../../ui/foundation/feel'
 import { tokenPx } from '../../../styles/cssToken'
@@ -22,15 +23,25 @@ import type { PieceKind } from '../../../data/model'
 import { PIECE_GLYPH } from './glyphs'
 import styles from './PieceSpine.module.css'
 
+// A point on the screen beside what was pressed: where a prompt it opens hangs (move to…, where).
+export type SpineAt = [number, number]
+
 export type SpineTool = {
   key: string
   // Its word: on hover beside the spine, in `⋯`'s list, read out.
   label: string
   icon: ReactNode
-  onPress: () => void
+  onPress?: (at: SpineAt) => void
+  // A pick instead of a press (a lens's plane): the kit's menu beside the spine.
+  items?: PromptEntry[]
   tone?: 'primary' | 'danger'
   // Something it switches that is on now (a link held).
   on?: boolean
+  // A count on it (conversations inside), magenta when something's new.
+  badge?: number
+  fresh?: boolean
+  // Shown at rest too, not only opened: something new waiting (D-195's small tab).
+  keep?: boolean
   'data-learn'?: string
 }
 
@@ -47,26 +58,47 @@ type Props = {
   link?: { label: string; tone: string }
   // In order, most used first: what fits stays on the spine, the rest goes into `⋯`.
   tools: SpineTool[]
-  // In edit: the name as typed, and how edit ends (Enter, Escape).
+  // In edit: the name as typed; Enter keeps it and ends edit, Escape puts it back and ends edit, leaving keeps it.
   onRename?: (name: string) => void
   onDone?: () => void
+  onCancel?: () => void
+  onLeave?: () => void
+  nameLabel?: string
+  placeholder?: string
   nameMax?: number
+  // The keyboard came into its tools or left them.
+  onKeys?: (on: boolean) => void
+  'data-learn'?: string
 }
 
 // The glyph's cell on top and the room kept under the name, in screen px.
 const HEAD = 30
 const FOOT = 4
 
-export function PieceSpine({ kind, name, width, height, open, editing, link, tools, onRename, onDone, nameMax }: Props) {
-  const flag = width < PIECE_FLAG.w || height < PIECE_FLAG.h
+const small = (width: number, height: number) => width < PIECE_FLAG.w || height < PIECE_FLAG.h
+
+// How far in from the piece's left edge its contents start, in the piece's own px at `zoom`: the spine's width, or the
+// flag's line.
+export function spineInset(width: number, height: number, zoom: number) {
+  return tokenPx(small(width * zoom, height * zoom) ? '--piece-spine-thin' : '--piece-spine') / zoom
+}
+
+// What a press on the spine's tools and name does: their own, never the piece's move or the canvas's pan.
+const own = (e: { stopPropagation: () => void }) => e.stopPropagation()
+
+export function PieceSpine({ kind, name, width, height, open, editing, link, tools, onRename, onDone, onCancel, onLeave, nameLabel = 'Piece name', placeholder, nameMax, onKeys, 'data-learn': learnAs }: Props) {
+  const flag = small(width, height)
   const shown = !flag && (open || editing)
   const numbered = leadingNumber(name)
+  const root = useRef<HTMLDivElement>(null)
 
   // How long the name runs up the spine, measured as drawn, so it is kept whole before the tools are laid out.
   const measure = useRef<HTMLSpanElement>(null)
   const [nameLen, setNameLen] = useState(0)
   useLayoutEffect(() => {
-    const read = () => measure.current && setNameLen(measure.current.getBoundingClientRect().height)
+    // Its laid-out length, not its box on the screen: a scaled stage (the lessons' frame) or the canvas mid-zoom would
+    // count their scale in it.
+    const read = () => measure.current && setNameLen(measure.current.offsetHeight)
     read()
     // Measured in a fallback face until Mona Sans is in, which runs longer: again once it is.
     let live = true
@@ -77,23 +109,35 @@ export function PieceSpine({ kind, name, width, height, open, editing, link, too
   const slot = tokenPx('--control')
   const room = height - HEAD - (link ? slot : 0) - nameLen - FOOT
   const fits = Math.max(0, Math.floor(room / slot))
-  const all = fits >= tools.length
-  const kept = all ? tools : tools.slice(0, Math.max(1, fits - 1))
-  const rest = all ? [] : tools.slice(kept.length)
+  const on = shown ? tools : tools.filter((t) => t.keep)
+  const all = fits >= on.length
+  // What fits keeps a slot for `⋯`; the first tool (focus, or done in edit) always stays, even over the name's end.
+  const kept = all ? on : on.slice(0, Math.max(1, fits - 1))
+  const rest = all ? [] : on.slice(kept.length)
+
+  // Beside the spine, level with what was pressed.
+  const beside = (el: Element | null): SpineAt => {
+    const r = (el ?? root.current)?.getBoundingClientRect()
+    return r ? [r.right + 6, r.top] : [0, 0]
+  }
 
   const style = { '--kind': PIECE_TONE[kind], ...(link && { '--host': link.tone }) } as CSSProperties
-  const nameText = numbered ? (
-    <>
-      <span className={styles.num}>{numbered.num}</span> {numbered.rest}
-    </>
+  const nameText = name ? (
+    numbered ? (
+      <>
+        <span className={styles.num}>{numbered.num}</span> {numbered.rest}
+      </>
+    ) : (
+      name
+    )
   ) : (
-    name
+    placeholder
   )
 
   if (flag)
     return (
-      <div className={styles.spine} data-flag data-editing={editing || undefined} style={style}>
-        <div className={styles.flag} data-size={width < 100 ? 'xs' : width < 150 ? 'sm' : undefined} style={{ maxWidth: width }}>
+      <div ref={root} className={styles.spine} data-flag data-editing={editing || undefined} style={style}>
+        <div className={styles.flag} data-size={width < 100 ? 'xs' : width < 150 ? 'sm' : undefined} style={{ maxWidth: width }} title={name || undefined}>
           {link && <span className={styles.flagHost}>⇆ {link.label}</span>}
           <span className={styles.glyph} aria-hidden>
             {PIECE_GLYPH[kind]}
@@ -105,8 +149,37 @@ export function PieceSpine({ kind, name, width, height, open, editing, link, too
       </div>
     )
 
+  const tool = (t: SpineTool) =>
+    t.items ? (
+      <Menu key={t.key} icon quiet right label={t.icon} ariaLabel={t.label} items={t.items} />
+    ) : (
+      <Button
+        key={t.key}
+        icon
+        size="md"
+        label={t.label}
+        tone={t.tone}
+        pressed={t.on}
+        badge={t.badge || undefined}
+        badgeTone={t.fresh ? 'magenta' : undefined}
+        data-learn={t['data-learn']}
+        onClick={(e) => t.onPress?.(beside(e.currentTarget))}
+      >
+        {t.icon}
+      </Button>
+    )
+
   return (
-    <div className={styles.spine} data-open={shown || undefined} data-editing={editing || undefined} style={style}>
+    <div
+      ref={root}
+      className={styles.spine}
+      data-open={shown || undefined}
+      data-editing={editing || undefined}
+      data-learn={shown ? learnAs : undefined}
+      style={style}
+      onFocus={() => onKeys?.(true)}
+      onBlur={(e: FocusEvent<HTMLDivElement>) => !e.currentTarget.contains(e.relatedTarget as Node | null) && onKeys?.(false)}
+    >
       {link && (
         <span className={styles.host} title={`linked to ${link.label}`}>
           ⇆ {link.label}
@@ -115,13 +188,9 @@ export function PieceSpine({ kind, name, width, height, open, editing, link, too
       <span className={styles.glyph} aria-hidden>
         {PIECE_GLYPH[kind]}
       </span>
-      {shown && (
-        <div className={styles.tools}>
-          {kept.map((t) => (
-            <Button key={t.key} icon size="md" label={t.label} tone={t.tone} pressed={t.on} onClick={t.onPress} data-learn={t['data-learn']}>
-              {t.icon}
-            </Button>
-          ))}
+      {!!on.length && (
+        <div className={styles.tools} onPointerDown={own}>
+          {kept.map(tool)}
           {!!rest.length && (
             <Menu
               icon
@@ -129,22 +198,40 @@ export function PieceSpine({ kind, name, width, height, open, editing, link, too
               right
               label={<MoreIcon />}
               ariaLabel="more"
-              items={rest.map((t) => ({ key: t.key, label: t.label, glyph: t.icon, danger: t.tone === 'danger', onSelect: () => t.onPress() }))}
+              items={rest.flatMap((t): PromptEntry[] =>
+                t.items
+                  ? [{ heading: t.label, key: `${t.key}-head` }, ...t.items]
+                  : [{ key: t.key, label: t.label, glyph: t.icon, danger: t.tone === 'danger', onSelect: () => t.onPress?.(beside(null)) }],
+              )}
             />
           )}
         </div>
       )}
       <div className={styles.name}>
         {editing && onRename ? (
-          <Field label="Piece name" look="plain" orient="up" className={styles.nameField} value={name} onChange={onRename} onEnter={() => onDone?.()} onEscape={() => onDone?.()} maxLength={nameMax} autoFocus />
+          <span className={styles.nameBox} onPointerDown={own}>
+            <Field
+              label={nameLabel}
+              look="plain"
+              orient="up"
+              className={styles.nameField}
+              value={name}
+              placeholder={placeholder}
+              onChange={onRename}
+              onEnter={() => onDone?.()}
+              onEscape={() => onCancel?.()}
+              onBlur={() => onLeave?.()}
+              maxLength={nameMax}
+            />
+          </span>
         ) : (
-          <Label face="control" className={styles.nameText} title={name}>
+          <Label face="control" className={styles.nameText} title={name || undefined}>
             {nameText}
           </Label>
         )}
       </div>
       <span ref={measure} className={styles.measure} aria-hidden>
-        {name}
+        {name || placeholder}
       </span>
     </div>
   )

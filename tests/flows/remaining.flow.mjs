@@ -17,11 +17,17 @@ const escape = async (f, what, ok, ms = LEAVE) => {
 }
 const leaves = (f) => escape(f, 'left focus', left)
 const view = (f) => f.read(() => window.__demoStores.useCanvasView.getState())
-// A press on the last button whose words are `text`.
+// A press on the last button whose words are `text`, written or, an icon's, said (a piece's spine, D-500).
 const pressWord = async (f, text, within = '') => {
   const all = await f.page.$$(`${within} button`)
   const hits = []
-  for (const b of all) if ((await b.evaluate((el) => el.textContent.trim())) === text) hits.push(b)
+  for (const b of all) if ((await b.evaluate((el) => el.textContent.trim() || el.getAttribute('aria-label'))) === text) hits.push(b)
+  // Not on a short spine: in its `⋯` (O2, D-500), its row named by the tool's key.
+  if (!hits.length && (await f.count(`${within} button[aria-label="more"]`))) {
+    await f.click(`${within} button[aria-label="more"]`)
+    await f.tick(300)
+    if (await f.count(`[data-key="${text}"]`)) return void (await f.click(`[data-key="${text}"]`), await f.tick(0))
+  }
   if (!hits.length) throw new Error(`no button says ${text}`)
   await hits[hits.length - 1].click()
   await f.tick(0)
@@ -114,7 +120,7 @@ export default [
     name: '1.14 on the canvas: Escape lets go of a plane, the next does nothing',
     stage: 'canvas',
     async run(f) {
-      // Out of edit mode a press on a plane pans (D-186): its console's `edit` is what selects it.
+      // Out of edit mode a press on a plane pans (D-186): its spine's `edit` is what selects it (D-500).
       await f.click('[data-target="plane:p-lunch"]')
       await f.tick(OPEN)
       await pressWord(f, 'edit', '[data-target="plane:p-lunch"]')

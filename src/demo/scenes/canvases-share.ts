@@ -5,11 +5,11 @@
 import { setEditing } from '../../views/workspace/canvas/viewStore'
 import { MAIN } from '../../data/canvases'
 import { aim, camera, cursor, onStage, run, set, wait, type Scene } from '../director'
-import { AT, CLEAR, PLANE_E, bare, base, byText, planeE, planeECards, planeEEdges } from '../fixtures/kit'
+import { AT, CLEAR, PLANE_E, bare, base, planeE, planeECards, planeEEdges } from '../fixtures/kit'
 
 const LAUNCH = 'c-launch'
-const DONE = `[data-target="plane:${PLANE_E}"] [role="toolbar"] button[data-tone="primary"]`
-const ALSO = byText(`[data-target="plane:${PLANE_E}"] button`, 'also on')
+const DONE = `[data-target="plane:${PLANE_E}"] button[aria-label="done"]`
+const ALSO = `[data-target="plane:${PLANE_E}"] button[aria-label="also on…"]`
 const ROW = aim(`[data-learn="prompt"] [data-key="${LAUNCH}"]`, 0.3, 0.5)
 
 const scene: Scene = {

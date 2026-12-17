@@ -119,6 +119,40 @@
 
 /* --kind: its kind's colour, set on the piece from PIECE_TONE (ui/foundation/pieceTone.ts). */
 
+/* Framed it wears its spine (D-500), not the band: the kind's colour down its left edge. */
+.piece:not([data-open='true'])::after {
+  content: none;
+}
+
+/* Its spine's layer: the piece's box at screen size, scaled back into the world from its top-left, so the spine
+   (PieceSpine) is drawn in screen px whatever the zoom. Only the spine takes the pointer. */
+.spineLayer {
+  position: absolute;
+  z-index: var(--z-1);
+  top: 0;
+  left: 0;
+  width: calc(100% * var(--z, 1));
+  height: calc(100% * var(--z, 1));
+  transform: scale(calc(1 / var(--z, 1)));
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.spineLayer > * {
+  pointer-events: auto;
+}
+
+.spineLayer[data-away='true'] {
+  visibility: hidden;
+}
+
+/* In edit (E3) a line in its colour inside its edge: nothing added outside it, so what you size is what it is. */
+.piece[data-editing='true']:not([data-open='true']) {
+  box-shadow:
+    var(--piece-shadow),
+    inset 0 0 0 calc(var(--line-w-bold) / var(--z, 1)) var(--kind);
+}
+
 /* A matrix or table about to stick to this plane (D-210): its edge in cyan. */
 .piece[data-stick='true'] {
   border-color: var(--accent-cyan);

@@ -50,8 +50,9 @@ import { cardsByPlane, elsewhere } from '../../../data/places'
 import { runCells } from '../../../ui/primitives/Appear'
 import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { TypeBadge } from '../cards/TypeBadge'
-import { BinIcon, DownloadIcon, EditIcon, LinkIcon, MinusIcon, MoveIcon, NewTabIcon, OpenIcon, PlaceIcon, ShareIcon, SpeechIcon, WriteIcon } from '../../../ui/primitives/hudIcons'
-import { CARRIED, carriedStyle, EVERY_HANDLE, Landing, Marks, ZOOM_SETTLE_MS } from '../../../ui/primitives/Marks'
+import { BinIcon, CheckIcon, CopyIcon, DownloadIcon, EditIcon, GrowIcon, LinkIcon, MinusIcon, MoveIcon, NewTabIcon, OpenIcon, PlaceIcon, PlusIcon, ShareIcon, SpeechIcon, TargetIcon, WriteIcon } from '../../../ui/primitives/hudIcons'
+import { CARRIED, carriedStyle, Landing, Marks, ZOOM_SETTLE_MS, type Handle as MarkHandle } from '../../../ui/primitives/Marks'
+import { PieceSpine, spineInset, type SpineAt, type SpineTool } from './PieceSpine'
 import { DrawSection } from './DrawSection'
 import { labelBox, TextItems } from '../text/TextItems'
 import { spaceBounds } from './spaceBounds'
@@ -1317,12 +1318,12 @@ type BoxProps = {
   labels: Label[]
   content: Bounds | null
   // A matrix or a table: the planes it can stick to (D-210).
-  planes: (Box & { id: string })[]
+  planes: (Box & { id: string; name?: string; kind?: PieceKind })[]
   // A plane: what's stuck to it, moved with it (as drawn), and what's stuck to those (a kanban's timeline, D-298): each
   // after the one it's stuck to.
   followers: WithId<Piece>[]
   // A matrix or a table: the plane it's linked to (D-215), named first in its edge.
-  host: (Box & { id: string; name?: string }) | null
+  host: (Box & { id: string; name?: string; kind: PieceKind }) | null
 }
 
 // A link between a plane and a matrix or table (D-210, D-215), quiet grey, cyan while either is under the pointer.
@@ -1390,6 +1391,13 @@ function innerView(box: Box, b: Bounds | null, bare = false, pad = GRID, most = 
   return { ox: (box.w - 2) / 2 - cx * zoom, oy: (box.h - 2) / 2 - cy * zoom, zoom }
 }
 
+// A framed piece's view right of its spine (D-500): fitted in what the spine leaves, moved over by it.
+function besideSpine(box: Box, zoom: number, b: Bounds | null, bare = false, pad = GRID, most = 1): PlaneCam {
+  const inset = spineInset(box.w, box.h, zoom)
+  const v = innerView({ ...box, w: box.w - inset }, b, bare, pad, most)
+  return { ...v, ox: v.ox + inset }
+}
+
 // How a piece shows what's in it: a table at its own size from the top-left, cut by its edge (D-208); a matrix fitted
 // whole in its window, a little room round it (D-214); a plane's cards fitted.
 // A timeline (D-262) is fitted in its window, as a matrix is: two weeks are wider than any window.
@@ -1398,7 +1406,7 @@ const asShown = (p: Piece): [boolean, number, number] => (kindRecord(p)?.fitted 
 // That view on the screen, where focus starts from and goes back to.
 function homeOf(piece: Piece, at: ScreenRect, content: Bounds | null): PlaneCam {
   // Open on the canvas (D-228): its contents a margin in from its corner, at their own size.
-  const v = isOpen(piece) ? { ox: OPEN_PAD, oy: OPEN_PAD, zoom: 1 } : innerView(piece, content, ...asShown(piece))
+  const v = isOpen(piece) ? { ox: OPEN_PAD, oy: OPEN_PAD, zoom: 1 } : besideSpine(piece, at.zoom, content, ...asShown(piece))
   return { ox: at.x + at.zoom * (1 + v.ox), oy: at.y + at.zoom * (1 + v.oy), zoom: at.zoom * v.zoom }
 }
 
@@ -1633,10 +1641,16 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
   const [noFit, pad, most] = asShown(piece)
   // Its own view, the same object until its box or contents change, so what's in it isn't drawn again as the canvas
   // moves (Matrix, Table, Cards below).
-  const inner = useMemo(() => innerView({ x: 0, y: 0, w: box.w, h: box.h }, content, noFit, pad, most), [box.w, box.h, content, noFit, pad, most])
+  // Framed, right of its spine (D-500), which is the same screen width at every zoom: in the piece's px it changes with it.
+  const inset = open ? 0 : spineInset(box.w, box.h, zoom)
+  const inner = useMemo(
+    () => (inset ? besideSpine({ x: 0, y: 0, w: box.w, h: box.h }, zoom, content, noFit, pad, most) : innerView({ x: 0, y: 0, w: box.w, h: box.h }, content, noFit, pad, most)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `zoom` counts only through the inset
+    [box.w, box.h, content, noFit, pad, most, inset],
+  )
   // Going between framed and unframed (D-267): the window breaks cell by cell (or builds) while what's in it grows from
   // fitted in it to its own size (or shrinks back), 320 ms; nothing else moves. Reduced motion: at once.
-  const fitted = useMemo(() => innerView({ x: 0, y: 0, w: piece.w, h: piece.h }, content, noFit, pad, most), [piece.w, piece.h, content, noFit, pad, most])
+  const fitted = useMemo(() => besideSpine({ x: 0, y: 0, w: piece.w, h: piece.h }, zoom, content, noFit, pad, most), [piece.w, piece.h, content, noFit, pad, most, zoom])
   const [morph, setMorph] = useState<{ to: 'open' | 'framed'; t: number } | null>(null)
   const wasOpen = useRef(open)
   useEffect(() => {
@@ -1676,6 +1690,55 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
   const numbered = numberOf(name)
   const nameRef = useRef<HTMLSpanElement | null>(null)
   useNameFills(nameRef, box.w, zoom, `${name} ${editing} ${piece.canvases?.length}`)
+
+  // Framed, its spine (D-500) holds what its console did: the name typed on it in edit, its tools in order.
+  // A document on its own is named by its document (above), never typed here.
+  const ownName = !piece.docId
+  const { draft, setDraft, commit, revert } = useCommit(piece.name ?? '', (typed) => {
+    const t = typed.trim()
+    if (t !== (piece.name ?? '')) void renamePiece(wid, piece.id, t, kind)
+  })
+  const [keys, setKeys] = useState(false)
+  const spineShown = !open && (pointed || tapped || setupOn || keys || editing)
+  useLayoutEffect(() => {
+    if (spineShown) learn('console-shown', { kind, editing }, `plane:${piece.id}`)
+  }, [spineShown, kind, editing, piece.id])
+  const toCanvas = (at: SpineAt, more: { share?: true; where?: true } = {}) =>
+    useCanvasView.setState({ toCanvas: { pieces: more.where ? [piece.id] : movingWith(piece.id), labels: [], screen: at, ...more } })
+  const unframe: SpineTool | null =
+    editor && canOpen(piece) ? { key: 'frame', label: 'unframe', icon: <GrowIcon />, 'data-learn': 'console-unframe', onPress: () => void openPiece(wid, piece, true) } : null
+  const restTools: SpineTool[] = [
+    { key: 'focus', label: 'focus', icon: <TargetIcon />, onPress: onFocus },
+    editor && { key: 'edit', label: 'edit', icon: <EditIcon />, onPress: () => setEditing(piece.id, true) },
+    editor &&
+      sticks(piece) && {
+        key: 'link',
+        label: host ? 'linked: change or unlink' : 'link to a plane',
+        icon: <LinkIcon />,
+        items: [
+          ...(host ? [{ key: 'unlink', label: 'unlink', onSelect: () => void linkLens(wid, piece, null) }] : []),
+          ...planes.map((p) => ({ key: p.id, label: p.name || 'unnamed plane', current: p.id === host?.id, onSelect: () => void linkLens(wid, piece, p.id) })),
+        ],
+      },
+    unframe,
+    comments.count > 0 && {
+      key: 'comment',
+      label: `${plural(comments.count, 'conversation')} inside${comments.fresh ? ', something new' : ''}`,
+      icon: comments.mentioned ? '@' : <SpeechIcon />,
+      badge: comments.count,
+      fresh: comments.fresh,
+      keep: comments.fresh,
+      onPress: comments.onOpen,
+    },
+    piece.canvases && { key: 'where', label: `on ${piece.canvases.length} canvases: where`, icon: <CopyIcon />, badge: piece.canvases.length, onPress: (at: SpineAt) => toCanvas(at, { where: true }) },
+  ].filter((t): t is SpineTool => !!t)
+  const editTools: SpineTool[] = [
+    { key: 'done', label: 'done', icon: <CheckIcon />, tone: 'primary' as const, onPress: () => (commit(), setEditing(piece.id, false)) },
+    unframe,
+    editor && !piece.spot && { key: 'move', label: 'move to…', icon: <MoveIcon />, onPress: (at: SpineAt) => toCanvas(at) },
+    editor && { key: 'also', label: 'also on…', icon: <PlusIcon />, onPress: (at: SpineAt) => toCanvas(at, { share: true }) },
+    { key: 'delete', label: 'delete', icon: <BinIcon />, tone: 'danger' as const, onPress: () => askDeleteHere(piece.id) },
+  ].filter((t): t is SpineTool => !!t)
   return (
     <>
     <div
@@ -1700,7 +1763,7 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
       onPointerEnter={(e) => (hover(true)(), e.pointerType !== 'touch' && setPointed(true))}
       onPointerLeave={() => (hover(false)(), setPointed(false))}
     >
-      {editing && kind !== 'document' ? (
+      {!open ? null : editing && kind !== 'document' ? (
         <NameField value={piece.name ?? ''} placeholder={KIND_NAME[kind]} onSave={(name) => name !== (piece.name ?? '') && void renamePiece(wid, piece.id, name, kind)} />
       ) : (
         // Its kind's tab, then the name (D-365); unnamed: the tab alone. A number it starts with in magenta before it
@@ -1726,13 +1789,40 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
         short={Math.min(box.w, box.h)}
         tone={tone}
         live={!editing}
-        selected={editing}
+        // Framed in edit (E3, D-500) nothing is drawn outside it: its line and handles are inside.
+        selected={editing && open}
         dragging={!!carried}
         peers={peers}
-        handles={editing && !open ? EVERY_HANDLE : undefined}
+        // Framed (D-500): inside its edge in its colour, none on its spine's side; an open one only moves.
+        handles={editing && !open ? SPINE_HANDLES : undefined}
+        inside
         onHandle={(h, ev) => press(h)(ev)}
         resizing={sizing === 'move' ? null : sizing}
       />
+      {!open && (
+        // Its spine (D-500): at screen size in the piece's top-left, over what's in it; away while it's in focus.
+        <div className={styles.spineLayer} data-screen-sized data-away={focusing || undefined}>
+          <PieceSpine
+            kind={kind}
+            name={editing && ownName ? draft : (name ?? '')}
+            placeholder={KIND_NAME[kind]}
+            nameLabel={`${KIND_NAME[kind]} name`}
+            nameMax={PIECE_NAME_MAX}
+            width={box.w * zoom}
+            height={box.h * zoom}
+            open={pointed || tapped || setupOn || keys}
+            editing={editing}
+            link={host ? { label: hostLabel(host.name), tone: PIECE_TONE[host.kind] } : undefined}
+            tools={editing ? editTools : restTools}
+            onRename={ownName ? setDraft : undefined}
+            onDone={() => (commit(), setEditing(piece.id, false))}
+            onCancel={() => (revert(), setEditing(piece.id, false))}
+            onLeave={commit}
+            onKeys={setKeys}
+            data-learn="console"
+          />
+        </div>
+      )}
       {/* A comment on the plane itself (D-195), not on what's in it. */}
       <ThreadChip wid={wid} thread={own} zoom={zoom} />
       {/* What's in it, a picture here: the pointer goes through to the canvas (D-186, D-187). Open on the canvas (D-228),
@@ -1754,7 +1844,7 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
       ) : (
         <Cards cards={cards} labels={labels} view={inner} live={false} editor={editor} />
       )}
-      <PlaneConsole
+      {open && <PlaneConsole
         // In focus, or on its way there or back (D-185), the plane's console isn't here.
         className={focusing ? styles.consoleAway : undefined}
         shown={pointed || tapped || setupOn}
@@ -1776,12 +1866,18 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
           // console is only `[focus] [edit]`.
           open && rec && (rec.console || rec.setup) ? <OpenTools piece={piece} editor={editor} /> : undefined
         }
-      />
+      />}
     </div>
     {carried && <Landing x={left} y={top} w={box.w} h={box.h} zoom={zoom} tier="l" tone={tone} />}
     </>
   )
 }
+
+// The handles of a framed piece in edit (D-500): none on its spine's side.
+const SPINE_HANDLES: MarkHandle[] = ['n', 'ne', 'e', 'se', 's']
+
+// A lens's plane on its spine's top (L0, D-500): the number its name starts with, else its first letters.
+const hostLabel = (name?: string) => leadingNumber(name ?? '')?.num ?? (name ?? '').trim().slice(0, 3).toUpperCase()
 
 // The name in the top edge in edit mode (D-180, D-223): a field framed in cyan on the edge, a cyan `>` before it and
 // what's typed against the most (`17/80`) after it; as wide as what's typed. Enter or leaving it keeps it, Escape puts

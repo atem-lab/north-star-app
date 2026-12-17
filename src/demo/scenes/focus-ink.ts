@@ -5,7 +5,7 @@ import { aim, camera, cursor, onStage, wait, type Scene } from '../director'
 import { CLEAR, PLANE_E, bare, base, planeE, planeECards, planeEEdges } from '../fixtures/kit'
 
 const P = `[data-target="plane:${PLANE_E}"]`
-const FOCUS = `${P} [role="toolbar"] button[title^="make the"]`
+const FOCUS = `${P} button[aria-label="focus"]`
 
 const scene: Scene = {
   id: 'focus-ink',

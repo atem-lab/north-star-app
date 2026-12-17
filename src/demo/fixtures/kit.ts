@@ -6,7 +6,7 @@ import type { Piece } from '../../data/model'
 import type { Label } from '../../data/labels'
 import type { Card } from '../../data/cards'
 import type { TableSetup } from '../../data/table'
-import { change, key, pointOf, run, type Action, type Step, type Target } from '../director'
+import { change, cursor, key, pointOf, run, set, wait, type Action, type Step, type Target } from '../director'
 import { P, pazar, workspace, WID } from './pazar'
 import { planeArea, useCanvasView } from '../../views/workspace/canvas/viewStore'
 import { isReducedMotion } from '../../state/motion'
@@ -175,3 +175,16 @@ export const shutPanelOnPick = (id: string): Action =>
       if (s.panelShut !== id) useCanvasView.setState({ panelShut: id })
     })
   }, 'its panel stays shut')
+
+// A piece in edit unframed from its spine's `⋯` (D-500: a short spine keeps `done` and `⋯`, unframe is in the list): the
+// hand opens it, picks the row, and the `open` it would write is shown with set() at the press. 2 s from `at`.
+export const unframeFromMore = (id: string, at: number): Step[] => [
+  { at, do: cursor.to(`[data-target="plane:${id}"] button[aria-label="more"]`, 900) },
+  { do: wait(300) },
+  { do: cursor.press() },
+  { do: wait(300) },
+  { do: cursor.to('[data-key="frame"]', 500) },
+  { do: wait(300) },
+  { do: cursor.press() },
+  { do: set((ws) => ({ ...ws, pieces: ws.pieces.map((p) => (p.id === id ? { ...p, open: true } : p)) }), 'unframed') },
+]
