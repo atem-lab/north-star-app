@@ -122,6 +122,39 @@
   color: var(--placeholder);
 }
 
+/* A type's own fields with a value (D-502): `label value`, one line each, under the title. */
+.values {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-1);
+}
+
+.value {
+  display: flex;
+  gap: var(--space-1);
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--small);
+  line-height: var(--lh-snug);
+  white-space: nowrap;
+}
+
+.value > span {
+  flex: none;
+  color: var(--fg-dim);
+}
+
+.value > b {
+  overflow: hidden;
+  color: var(--fg);
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+}
+
+.title[data-lines='1'] {
+  -webkit-line-clamp: 1;
+}
+
 /* The facts line, on the tag chips or at the bottom. */
 .facts {
   overflow: hidden;

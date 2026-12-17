@@ -10,7 +10,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type Ref } from 'react'
 import { WORLD } from '../../../model/world'
 import { CARD, type Card } from '../../../data/cards'
-import { faceList, typeCan } from '../../../model/cardTypes'
+import { faceList, typeCan, typeDef } from '../../../model/cardTypes'
 import type { CompetitorFeature } from '../../../data/competitorFeatures'
 import { byCategory, INDENT } from '../../../model/cardInside'
 import type { Facts, Proof } from '../plane/cardFacts'
@@ -126,6 +126,14 @@ function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, 
   const ours = features?.filter((f) => matched.has(f.id)).length ?? 0
   const title = card.title.length > TITLE_SHOWN ? `${card.title.slice(0, TITLE_SHOWN - 1).trimEnd()}…` : card.title
   const head = facts?.head && facts.head.length > 24 ? `${facts.head.slice(0, 23)}…` : facts?.head
+  // The type's face rows (D-502): its own fields that hold a value, as `label value` lines under the title. The six
+  // have none, so their faces are as before.
+  const def = typeDef(card.type)
+  const shown = def.face.rows.flatMap((key) => {
+    const f = def.fields.find((x) => x.key === key)
+    const v = card.values?.[key]
+    return f && v !== undefined && v !== '' ? [{ key, label: f.label, value: String(v) }] : []
+  })
   return (
     <>
       <span className={styles.head}>
@@ -137,9 +145,19 @@ function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, 
         )}
         {filling && FILLED.has(card.type) ? <SoftValue ch={5} /> : facts?.proof && <ProofCells proof={facts.proof} />}
       </span>
-      <p className={styles.title} data-empty={!card.title || undefined} data-lines={inside || tags.length ? 2 : 3} data-inside={inside || undefined}>
+      <p className={styles.title} data-empty={!card.title || undefined} data-lines={shown.length > 1 ? 1 : inside || tags.length || shown.length ? 2 : 3} data-inside={inside || undefined}>
         {title || cardPlaceholder(card.type)}
       </p>
+      {shown.length > 0 && (
+        <span className={styles.values}>
+          {shown.map((r) => (
+            <span key={r.key} className={styles.value}>
+              <span>{r.label}</span>
+              <b>{r.value}</b>
+            </span>
+          ))}
+        </span>
+      )}
       {groups && (
         <div className={styles.inner}>
           {groups.map((g) => (

@@ -8,6 +8,7 @@ import type { Facts } from '../plane/cardFacts'
 import { GRID } from '../../../data/grid'
 import { PackageBand, PlaneCard, type Detail } from './PlaneCard'
 import { TITLE } from '../../../gallery/samples'
+import { OWN_CARD, knowOwnType } from '../../../gallery/panels'
 
 // Cards at their plane size (200 × 100, taller when they hold something), as in a focused plane at 100 %.
 // A status for the three that have one, so each lamp shows (D-409).
@@ -55,6 +56,14 @@ export default example({
     'every type, full': () => every('full'),
     'compact (zoomed out)': () => every('compact'),
     'far (bars)': () => every('far'),
+    'a workspace’s own type, its fields on the face (D-502)': () => {
+      knowOwnType()
+      return grid([
+        card({ ...OWN_CARD, x: 0, y: 0 }, { facts: undefined }),
+        card({ ...OWN_CARD, id: 'o-long', title: 'Classifieds marketplaces in Europe and North America', values: { amount: '€2.4bn (2025)' } }, { facts: undefined }),
+        card({ ...OWN_CARD, id: 'o-none', title: 'Licensing', values: undefined }, { facts: undefined }),
+      ])
+    },
     'the workspace’s fill still coming': () => grid(ALL_TYPES.map((t) => card(of(t), { filling: true, facts: t === 'competitor' ? { ...FACTS.competitor, meta: 'vs 2' } : FACTS[t] }))),
     'every status (its lamp)': () =>
       grid(
