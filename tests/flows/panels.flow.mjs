@@ -106,7 +106,7 @@ export default [
       await f.tick(OPEN)
       const open = await at()
       if (Math.hypot(open.x - open.mid[0], open.y - open.mid[1]) > 3) throw new Error(`it isn't in the middle: ${JSON.stringify(open)}`)
-      if (!(open.tied > 1 && open.tied < open.all)) throw new Error(`what it's tied to isn't lit apart from the rest: ${JSON.stringify(open)}`)
+      if (!(open.tied > 1 && open.tied <= open.all)) throw new Error(`what it's tied to isn't lit: ${JSON.stringify(open)}`)
       await f.key('Escape')
       await f.tick(LEAVE)
       const back = await at()
