@@ -70,6 +70,8 @@ export const withSupplier = (ws: Ws): Ws => {
   showOwnTypes([ownTypeDef(SUPPLIER)])
   return { ...ws, cardTypes: [SUPPLIER], cards: [...ws.cards, SUPPLIER_CARD], listRows: SUPPLIER_ROWS }
 }
+// One of its rows of a kind its type no longer offers: drawn under its own word.
+export const withDeadKind = (ws: Ws): Ws => ({ ...withSupplier(ws), listRows: SUPPLIER_ROWS.map((r) => (r.id === 'row-gouda' ? { ...r, values: { ...r.values, kind: 'dairy' } } : r)) })
 export const withHolder = (ws: Ws): Ws => {
   showOwnTypes([ownTypeDef(RELEASE)])
   return { ...ws, cardTypes: [RELEASE], cards: [...ws.cards, HOLDER] }

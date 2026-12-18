@@ -192,4 +192,34 @@ export default [
       await f.until('⌘Z took the row away', async () => !(await panelSays(f, 'Croissant')))
     },
   },
+  {
+    name: "4.4 a type's list switched off: it asks, every card's rows go with it, one ⌘Z brings them all back",
+    seed: { ...ABLE, items: ['Croissant', 'Rye loaf'].map((name, i) => ({ id: `w-row${i}`, cardId: 'w-lenz', list: 'rows', values: { name }, createdAt: i + 1 })) },
+    open: lunchFocus,
+    async run(f) {
+      seeded(f)
+      const both = async () => (await panelSays(f, 'Croissant')) && (await panelSays(f, 'Rye loaf'))
+      await openPanel(f, 'Bakery Lenz')
+      await f.until('both rows are in the panel', both)
+      const n = await steps(f)
+      const card = (await f.page.$$(`[data-target="card:${f.ids.cards['Bakery Lenz']}"]`)).at(-1)
+      await card.click({ button: 'right' })
+      await f.tick(400)
+      await f.click('[role=menu] [data-key="type"]')
+      const box = '[role=dialog] [aria-label="Supplier has a list inside"]'
+      await f.until('the window is open on Supplier', async () => (await f.count(box)) > 0, 10000)
+      await f.tick(400)
+      await f.click(box)
+      await f.tick(400)
+      await f.until('it asks, saying how many go', () => f.read(() => [...document.querySelectorAll('[role=dialog], [role=alertdialog]')].some((d) => d.textContent.includes('2 products go with it'))))
+      if ((await steps(f)) !== n) throw new Error('nothing should be written before the answer')
+      await press(f, 'take the list away')
+      await f.until('the list went, one undo step', async () => (await steps(f)) === n + 1, 5000)
+      await f.key('Escape')
+      await f.until('the window closed', async () => (await f.count(box)) === 0)
+      await f.until('no row is left in the panel', async () => !(await panelSays(f, 'Croissant')) && !(await panelSays(f, 'Rye loaf')))
+      await undo(f)
+      await f.until('⌘Z brought both rows back', both, 5000)
+    },
+  },
 ]

@@ -8,7 +8,7 @@ import { collection, doc } from './backend/firestore'
 import { db } from './store'
 import { discardNew } from './history'
 import type { Edge } from './edges'
-import { forgetRecent, present, runUi, runUiWith, startUiWith } from '../ops/firestore'
+import { forgetRecent, present, runUi as runUiRaw, runUiWith, settledWrite, startUiWith } from '../ops/firestore'
 import { createCard, createPackage, deleteThings, duplicatePlan, updateCard as updateCardOp } from '../ops/cards'
 import { createListRow, updateListRow } from '../ops/listRows'
 
@@ -18,7 +18,7 @@ export type { CardType, AnyType, Validation, CardFields, Card } from '../model/c
 import { CARD, type AnyType, type Card, type CardFields, type CardType } from '../model/cards'
 import { placeId } from '../model/placement'
 import { boundsOf } from '../model/layout'
-import { OWN_CARDS } from '../model/ownTypes'
+import { OWN_CARDS, type ListRow } from '../model/ownTypes'
 
 // A card's doc: in `cards`, every type's (D-499's move; its x and y are top-level, so a drag writes them as ever).
 const ref = (wid: string, _type: AnyType, id?: string) =>
@@ -32,18 +32,21 @@ export const spotRef = (wid: string, card: Card) => (card.on ? placeRef(wid, car
 // For undo's labels: `an idea`, `a feature`.
 const one = (type: AnyType) => a(typeWord(type).toLowerCase())
 
+// Settled: a card's write the server refuses is said at the foot, never left to a `void` caller as an unhandled rejection.
+const runUi: typeof runUiRaw = (...a) => settledWrite(runUiRaw(...a), undefined)
+
 // Every write below is an op (S4, D-312: src/ops/cards.ts) applied as one undo step; the functions keep their old
-// signatures, labels, undo keys and promises (resolved once the server has the write).
+// signatures, labels, undo keys and promises (resolved once the server has the write, or has refused it).
 
 // A new card centred on `at` (plane px), on the grid, moved right past any card it would cover: one undo step.
 // `type`: one of the six's or a workspace's own (`ct-…`, D-499 step 3.1).
 export function addCard(wid: string, pieceId: string, type: string, at: [number, number], others: Card[]) {
   // No card made (no workspace shown, or refused): '' (callers select it, which selects nothing). Keyed as its title
   // is, so the title typed next (`fresh`) joins this step.
-  return runUiWith(wid, `add ${one(type as AnyType)}`, (ctx) => {
+  return settledWrite(runUiWith(wid, `add ${one(type as AnyType)}`, (ctx) => {
     const plan = createCard(ctx, { type: type as CardType, plane: pieceId, where: { at, avoid: others } })
     return { plans: [plan], value: plan.ids.$new }
-  }, '', (id) => ({ key: `card-title:${id}` }))
+  }, '', (id) => ({ key: `card-title:${id}` })), '')
 }
 
 // The end of a drag: one undo step from where it started.
@@ -103,7 +106,7 @@ function addPackageOp(wid: string, plane: string, members: Card[], at: [number, 
 // A package folds its members in (`at`: where its card goes, where its band was) or lays them out again (`null`):
 // one undo step (D-239). On the plane it's shown on only (D-281).
 export function foldPackage(wid: string, card: Card, at: [number, number] | null) {
-  return runUi(wid, (ctx) => [updateCardOp(ctx, { card: card.id, plane: card.on, folded: !!at, ...(at ? { x: at[0], y: at[1] } : {}) })], { label: at ? 'fold a package' : 'unfold a package' })
+  return runUi(wid, (ctx) => [updateCardOp(ctx, { card: card.id, plane: card.on, folded: !!at, ...(at ? { x: at[0], y: at[1] } : {}) })], { label: at ? `fold ${one(card.type)}` : `unfold ${one(card.type)}` })
 }
 
 // A card's parts folded into it (D-225) or laid out again, on the plane it's shown on only (D-281): a fold changes its
@@ -128,15 +131,15 @@ export function updateCards(wid: string, list: { card: Card; fields: Partial<Car
 }
 
 // Copies of cards (and text, D-229) on a plane, moved by `by`, with the links between them (D-227: paste, duplicate):
-// one undo step. Returns the new ids, cards then text.
-export function copyCards(wid: string, pieceId: string, list: Card[], edges: Edge[], by: [number, number], labels: ({ id: string; x: number; y: number } & Record<string, unknown>)[] = []) {
-  return copyCardsOp(wid, pieceId, list, edges, by, labels).ids
+// one undo step. Returns the new ids, cards then text. `rows`: their lists' rows as they were copied, else as they are.
+export function copyCards(wid: string, pieceId: string, list: Card[], edges: Edge[], by: [number, number], labels: ({ id: string; x: number; y: number } & Record<string, unknown>)[] = [], rows?: ListRow[]) {
+  return copyCardsOp(wid, pieceId, list, edges, by, labels, rows).ids
 }
 
 // As copyCards, with the write to wait for (R4): `applied` resolves once it's recorded and issued locally.
-function copyCardsOp(wid: string, pieceId: string, list: Card[], edges: Edge[], by: [number, number], labels: ({ id: string; x: number; y: number } & Record<string, unknown>)[] = []) {
+function copyCardsOp(wid: string, pieceId: string, list: Card[], edges: Edge[], by: [number, number], labels: ({ id: string; x: number; y: number } & Record<string, unknown>)[] = [], rows?: ListRow[]) {
   const { value: ids, applied } = startUiWith(wid, 'duplicate these', (ctx) => {
-    const { plan, ids } = duplicatePlan(ctx, { to: pieceId, by, source: { cards: list, edges, labels } })
+    const { plan, ids } = duplicatePlan(ctx, { to: pieceId, by, source: { cards: list, edges, labels, rows } })
     return { plans: [plan], value: ids }
   }, [] as string[])
   return { ids, applied }

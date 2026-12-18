@@ -54,6 +54,14 @@ describe('CommitField, one line', () => {
     expect(onSave).toHaveBeenCalledTimes(1)
   })
 
+  it('a write given back and refused: the field shows what is stored again (P4-10)', async () => {
+    const { field } = draw({ onSave: () => Promise.resolve() })
+    type(field, 'abc')
+    key(field, 'Enter')
+    await act(async () => {})
+    expect(field.value).toBe('to do')
+  })
+
   it('leaving unchanged saves nothing but still ends', () => {
     const { field, onSave, onEnd } = draw()
     act(() => field.blur())

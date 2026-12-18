@@ -16,7 +16,7 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type Point
 import { faceList, typeCan } from '../../../model/cardTypes'
 import { CARD, copyCards, foldCard, foldPackage, moveCard, moveCards, spotRef, type Card } from '../../../data/cards'
 import { planeOf } from '../../../data/places'
-import { clipboard, deleteHere, heldAt, onPlane, pasteSame, selectedIds, setSelection, startGroupDrag, startMove, toggleSelected, useLanding } from '../canvas/selection'
+import { clipboard, copyThese, deleteHere, heldAt, onPlane, pasteCopies, pasteSame, selectedIds, setSelection, startGroupDrag, startMove, toggleSelected, useLanding } from '../canvas/selection'
 import { toggleGuides, toggleSnap, useGuides } from '../canvas/guides'
 import { keep, useFilter } from '../canvas/planeFilter'
 import { useSearchParams } from 'react-router-dom'
@@ -372,7 +372,7 @@ function usePlaneKeys(live: boolean, editor: boolean, cards: Card[], labels: Lab
         stop()
         clipboard.pasted++
         const by = clipboard.pasted * 2 * GRID
-        setSelection(copyCards(wid, plane, clipboard.cards, clipboard.edges, [by, by], clipboard.labels))
+        setSelection(pasteCopies(wid, plane, [by, by]))
       }
       if (e.key === 'Escape' && cardMulti.length) return (stop(), setSelection([]))
       // Snapping and guides, on and off (D-231).
@@ -405,7 +405,7 @@ function usePlaneKeys(live: boolean, editor: boolean, cards: Card[], labels: Lab
       if (!picked.length && !texts.length) return
       if (key === 'c') {
         stop()
-        Object.assign(clipboard, { cards: picked, labels: texts, edges, pasted: 0 })
+        copyThese(picked, texts, edges)
       }
       if (key === 'd' && editor && plane) {
         stop()

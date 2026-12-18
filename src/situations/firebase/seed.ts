@@ -15,6 +15,10 @@ const SUPPLIER = 'ct-supplier'
 // delete are refused on in a situation.
 const GROCER = 'ct-grocer'
 const LENZ = { card: 'w-lenz', row: 'r-croissant' }
+// A second card of it whose row's kind is no choice any more (someone took `bread` away as it was saved).
+const MARKET = { card: 'w-market', row: 'r-baguette' }
+// A type whose cards hold others (phase 4.1) and have a field, and a card of it: both are refused in a situation.
+const ROUTE = { type: 'ct-route', card: 'w-route' }
 
 // Pazar with someone waiting on its owner: an invite by email and a request to join. Its cards kept in `cards`, as
 // every live workspace's are (D-499's move).
@@ -22,9 +26,13 @@ const withPazar = (): Partial<World> => ({
   workspaces: [{ ...pazar, wid: WID, workspace }],
   docs: {
     [`workspaces/${WID}/cardTypes/${SUPPLIER}`]: { name: 'Supplier', tone: 'gold', icon: 'star', meaning: 'A farm or shop a cook buys from.', fields: [{ key: 'city', label: 'City', kind: 'text', show: 'face' }], createdAt: workspace.createdAt, createdBy: workspace.ownerId, updatedAt: workspace.createdAt },
-    [`workspaces/${WID}/cardTypes/${GROCER}`]: { name: 'Grocer', tone: 'lime', icon: 'truck', meaning: 'A shop that sells to our cooks.', fields: [], list: { one: 'Product' }, createdAt: workspace.createdAt + 1, createdBy: workspace.ownerId, updatedAt: workspace.createdAt + 1 },
+    [`workspaces/${WID}/cardTypes/${GROCER}`]: { name: 'Grocer', tone: 'lime', icon: 'truck', meaning: 'A shop that sells to our cooks.', fields: [], list: { one: 'Product', fields: [{ key: 'kind', label: 'Kind', kind: 'choice', options: ['cheese', 'drinks'] }], groupBy: 'kind' }, createdAt: workspace.createdAt + 1, createdBy: workspace.ownerId, updatedAt: workspace.createdAt + 1 },
     [`workspaces/${WID}/cards/${LENZ.card}`]: { type: GROCER, pieceId: 'p-product', title: 'Bakery Lenz', x: 900, y: 0, values: {}, createdAt: workspace.createdAt, updatedAt: workspace.createdAt },
     [`workspaces/${WID}/items/${LENZ.row}`]: { cardId: LENZ.card, list: 'rows', values: { name: 'Croissant' }, createdAt: workspace.createdAt, updatedAt: workspace.createdAt },
+    [`workspaces/${WID}/cards/${MARKET.card}`]: { type: GROCER, pieceId: 'p-product', title: 'Corner Market', x: 1150, y: 0, values: {}, createdAt: workspace.createdAt, updatedAt: workspace.createdAt },
+    [`workspaces/${WID}/items/${MARKET.row}`]: { cardId: MARKET.card, list: 'rows', values: { name: 'Baguette', kind: 'bread' }, createdAt: workspace.createdAt, updatedAt: workspace.createdAt },
+    [`workspaces/${WID}/cardTypes/${ROUTE.type}`]: { name: 'Route', tone: 'sand', icon: 'flag', meaning: 'A round of deliveries.', holds: true, fields: [{ key: 'day', label: 'Day', kind: 'text', show: 'face' }], createdAt: workspace.createdAt + 2, createdBy: workspace.ownerId, updatedAt: workspace.createdAt + 2 },
+    [`workspaces/${WID}/cards/${ROUTE.card}`]: { type: ROUTE.type, pieceId: 'p-product', title: 'Morning round', x: 1150, y: 150, values: { day: 'Monday' }, createdAt: workspace.createdAt, updatedAt: workspace.createdAt },
     [`invites/${WID}_${CAST.ines.email}`]: { workspaceId: WID, email: CAST.ines.email, name: workspace.name, memberCount: workspace.memberIds.length, invitedBy: workspace.ownerId, at: workspace.createdAt },
     [`joinRequests/${WID}_${CAST.arda.uid}`]: { workspaceId: WID, uid: CAST.arda.uid, name: CAST.arda.name, email: CAST.arda.email, code: workspace.inviteCode || 'PAZAR1', createdAt: workspace.createdAt },
   },

@@ -4,7 +4,7 @@
 // the same cards instead, D-290), deletes with Delete, lets go with Escape.
 import { useEffect } from 'react'
 import { planeMiddle, useCanvasView } from './viewStore'
-import { addPackage, type Card } from '../../../data/cards'
+import { addPackage, copyCards, type Card } from '../../../data/cards'
 import { bringIn, elsewhere, planeOf, removeHere, type Place } from '../../../data/places'
 import { useHistory } from '../../../data/history'
 import type { Edge } from '../../../data/edges'
@@ -17,6 +17,8 @@ import { DRAG_PX } from '../../../ui/foundation/feel'
 import { pressDrag } from '../../../ui/foundation/dragPointer'
 import { boundsOf } from '../../../model/layout'
 import { typeCan } from '../../../model/cardTypes'
+import type { ListRow } from '../../../model/ownTypes'
+import { getWs } from '../../../data/wsStore'
 
 // What's on the open plane, kept by its view as it draws: which ids are text, and how to move the selection (each
 // with what it carries: a folded card's parts).
@@ -179,7 +181,15 @@ export function startGroupDrag(
 }
 
 // The tab's clipboard: what was copied, and how many times it's been pasted (each paste lands a step further).
-export const clipboard: { cards: Card[]; labels: Label[]; edges: Edge[]; pasted: number } = { cards: [], labels: [], edges: [], pasted: 0 }
+export const clipboard: { cards: Card[]; labels: Label[]; edges: Edge[]; rows: ListRow[]; pasted: number } = { cards: [], labels: [], edges: [], rows: [], pasted: 0 }
+
+// Copied as they are now, the rows of their lists with them (a card deleted since is pasted whole, P4-18).
+export function copyThese(cards: Card[], labels: Label[], edges: Edge[]) {
+  const ids = new Set(cards.map((c) => c.id))
+  Object.assign(clipboard, { cards, labels, edges, rows: (getWs()?.listRows ?? []).filter((r) => ids.has(r.cardId)), pasted: 0 })
+}
+// Copies of what was copied, moved by `by`; their ids.
+export const pasteCopies = (wid: string, plane: string, by: [number, number]) => copyCards(wid, plane, clipboard.cards, clipboard.edges, by, clipboard.labels, clipboard.rows)
 
 // A package of these cards on their plane (D-239), named after how many the workspace has; it shows unfolded, a frame
 // round them. Returns its id, to select it.

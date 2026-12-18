@@ -79,10 +79,22 @@ const openSupplier = async (s: S) => {
 
 // Pazar's Bakery Lenz (a Grocer, a type with a list inside; the stage's seed) on 02 Product, its panel open: its one row,
 // Croissant, under PRODUCTS.
+const openCard = async (s: S, id: string, title: string) => {
+  await s.sees(title)
+  // A real press on it, on its band when it holds cards (a drag is ready from there, so a made-up event won't do).
+  await s.until(`${title}'s panel should open`, async () => {
+    if (await s.read(inPanel, title)) return true
+    const at = await s.read((sel) => {
+      const el = [...document.querySelectorAll<HTMLElement>(sel)].at(-1)
+      const r = (el?.querySelector('[data-learn="package-band"]') ?? el)?.getBoundingClientRect()
+      return r && { x: r.x + r.width / 2, y: r.y + Math.min(r.height / 2, 30) }
+    }, `[data-target="card:${id}"]`)
+    if (at) await (s.page as { mouse: { click: (x: number, y: number) => Promise<void> } }).mouse.click(at.x, at.y)
+    return false
+  })
+}
 const openLenz = async (s: S) => {
-  await s.sees('Bakery Lenz')
-  await s.read(() => [...document.querySelectorAll<HTMLElement>('[data-target="card:w-lenz"]')].at(-1)?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, isPrimary: true })))
-  await s.until("Bakery Lenz's panel should open", () => s.read(() => !!document.querySelector('aside[role=dialog]')?.textContent?.includes('Bakery Lenz')))
+  await openCard(s, 'w-lenz', 'Bakery Lenz')
   await s.until('its row should be there', () => s.read(() => !!document.querySelector('aside[role=dialog]')?.textContent?.includes('Croissant')))
 }
 const inPanel = (words: string) => !!document.querySelector('aside[role=dialog]')?.textContent?.includes(words)
@@ -308,6 +320,7 @@ const situations: Situation[] = [
       await s.type('Brioche')
       await s.key('Enter')
       await s.sees('the server refused it')
+      await s.until('the row should be Croissant again', () => s.read(() => document.querySelector<HTMLInputElement>('[aria-label="Product\'s name"]')?.value === 'Croissant'))
     },
     covers: ['action:edit a row:refused', 'action:edit * *:refused'],
     from: 'D-499',
@@ -326,6 +339,67 @@ const situations: Situation[] = [
       await s.until('Croissant should still be there', () => s.read(inPanel, 'Croissant'))
     },
     covers: ['action:remove a row:refused'],
+    from: 'D-499',
+  },
+  {
+    name: "card types: a list's row of a kind that is no choice any more",
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-product',
+    sees: "Corner Market's one product, Baguette, is of `bread`, a kind its type no longer offers: its panel counts it and lists it under BREAD, where it opens, as the card's face does.",
+    steps: async (s) => {
+      await openCard(s, 'w-market', 'Corner Market')
+      await pressTitled(s, 'Open Baguette')
+      await s.until('Baguette should open', () => s.read(() => document.querySelector<HTMLInputElement>('[aria-label="Product\'s name"]')?.value === 'Baguette'))
+    },
+    from: 'D-499',
+  },
+  {
+    name: 'card types: what a card holds refused',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-product',
+    given: { faults: ['write:cards:refused'] },
+    sees: 'Morning round (a Route, a type that holds cards) given Bakery Lenz in its panel: the rules refuse it, the foot says so, and it holds nothing.',
+    steps: async (s) => {
+      await openCard(s, 'w-route', 'Morning round')
+      await s.until('its + card should be pressed', () =>
+        s.read(() => {
+          const b = [...document.querySelectorAll<HTMLElement>('aside[role=dialog] button')].filter((e) => e.textContent?.replace(/\s/g, '') === '+card').at(-1)
+          b?.click()
+          return !!b
+        }),
+      )
+      await s.until('the list of cards should offer Bakery Lenz', () => s.read(inPanel, 'Bakery Lenz'))
+      await s.until('its field should have the keyboard', () => s.read(() => !!document.activeElement?.matches('aside[role=dialog] input')))
+      await s.type('Bakery Lenz')
+      // Narrowed to it before Enter picks it.
+      await s.until('only Bakery Lenz should be left', () => s.read(() => document.querySelectorAll('aside[role=dialog] [role=option], aside[role=dialog] [role=menuitem]').length === 1))
+      await s.key('Enter')
+      await s.sees('the server refused it')
+      await s.until('it should hold nothing', async () => !(await s.read(inPanel, 'Bakery Lenz')))
+    },
+    from: 'D-499',
+  },
+  {
+    name: "card types: a made type's field refused",
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-product',
+    given: { faults: ['write:cards:refused'] },
+    sees: "Morning round's Day changed from Monday to Friday in its panel: the rules refuse it, the foot says so, and Day is Monday again.",
+    steps: async (s) => {
+      await openCard(s, 'w-route', 'Morning round')
+      await s.read(() => {
+        const f = document.querySelector<HTMLInputElement>('aside[role=dialog] [aria-label="Day"]')
+        f?.focus()
+        f?.select()
+      })
+      await s.type('Friday')
+      await s.key('Enter')
+      await s.sees('the server refused it')
+      await s.until('Day should be Monday again', () => s.read(() => document.querySelector<HTMLInputElement>('aside[role=dialog] [aria-label="Day"]')?.value === 'Monday'))
+    },
     from: 'D-499',
   },
   {

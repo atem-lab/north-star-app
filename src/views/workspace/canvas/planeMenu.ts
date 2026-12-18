@@ -13,7 +13,7 @@ import { useCanvasView } from './viewStore'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { TEXT_GLYPH } from './glyphs'
 import { linkTone } from '../plane/PlaneLinks'
-import { clipboard, deleteHere, onPlane, packageThese, pasteSame, selectedIds, setSelection } from './selection'
+import { clipboard, copyThese, deleteHere, onPlane, packageThese, pasteCopies, pasteSame, selectedIds, setSelection } from './selection'
 import { foldsOf } from '../../../model/cardInside'
 import { addableTypes, holderType, firstOwnType, isKnownType, typeCan, typeDef, typesInOrder, typeWord } from '../../../model/cardTypes'
 import { TypeIcon } from '../../../ui/primitives/TypeIcon'
@@ -68,7 +68,7 @@ function several(c: Ctx, n: number): PromptEntry[] {
   const shared = picked.filter((x) => elsewhere(x, c.places, c.plane).length)
   return [
     { key: 'sel', heading: `${n} selected` },
-    { key: 'copy', label: 'copy them', quick: true, icon: icon(CopyIcon), onSelect: () => Object.assign(clipboard, { cards: picked, labels: texts, edges: c.edges, pasted: 0 }) },
+    { key: 'copy', label: 'copy them', quick: true, icon: icon(CopyIcon), onSelect: () => copyThese(picked, texts, c.edges) },
     ...(c.editor
       ? [
           ...(packable.length
@@ -114,7 +114,7 @@ function cardItems(c: Ctx, id: string): PromptEntry[] {
       : c.editor && parts
       ? [{ key: 'fold', label: `${card.folded ? 'unfold' : 'fold'} ${plural(parts, 'part')}`, icon: icon(FoldIcon), onSelect: () => void foldCard(c.wid, card, !card.folded) }]
       : []),
-    { key: 'copy', label: 'copy', quick: true, icon: icon(CopyIcon), onSelect: () => Object.assign(clipboard, { cards: [card], labels: [], edges: c.edges, pasted: 0 }) },
+    { key: 'copy', label: 'copy', quick: true, icon: icon(CopyIcon), onSelect: () => copyThese([card], [], c.edges) },
     // Its type itself, in the card types window (D-499 step 3.1): `edit` only where it can be changed (an editor, the
     // workspace's own type), `see` otherwise; a card whose type is gone has none to open (another type is offered below).
     ...(typeCan(card.type, 'holds') || !isKnownType(card.type)
@@ -145,7 +145,7 @@ function labelItems(c: Ctx, id: string): PromptEntry[] {
   if (cardMulti.length > 1 && cardMulti.includes(id)) return several(c, cardMulti.length)
   return [
     ...(c.editor ? [{ key: 'edit', label: 'edit', quick: true, icon: icon(EditIcon), letter: 'e', onSelect: () => useCanvasView.setState({ labelSelected: id, labelEditing: id, cardSelected: null, cardMulti: [] }) }] : []),
-    { key: 'copy', label: 'copy', quick: true, icon: icon(CopyIcon), onSelect: () => Object.assign(clipboard, { cards: [], labels: [l], edges: [], pasted: 0 }) },
+    { key: 'copy', label: 'copy', quick: true, icon: icon(CopyIcon), onSelect: () => copyThese([], [l], []) },
     ...(c.editor
       ? [
           { key: 'dup', label: 'duplicate', quick: true, icon: icon(DuplicateIcon), letter: 'd', onSelect: () => setSelection(copyCards(c.wid, c.plane, [], [], by2(), [l])) },
@@ -187,7 +187,7 @@ function emptyItems(c: Ctx): PromptEntry[] {
     // The copies' top-left where the pointer is.
     const all = [...clipboard.cards, ...clipboard.labels]
     const [l, t] = [Math.min(...all.map((k) => k.x)), Math.min(...all.map((k) => k.y))]
-    setSelection(copyCards(c.wid, c.plane, clipboard.cards, clipboard.edges, [snap(x - l), snap(y - t)], clipboard.labels))
+    setSelection(pasteCopies(c.wid, c.plane, [snap(x - l), snap(y - t)]))
   }
   return [
     ...(paste ? [{ key: 'paste', label: `paste ${paste > 1 ? `${paste} things` : 'it'} here`, icon: icon(CopyIcon), letter: 'v', onSelect: pasteHere }] : []),
