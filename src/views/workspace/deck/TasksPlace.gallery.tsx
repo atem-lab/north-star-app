@@ -38,9 +38,7 @@ const ownDays = (ws: Ws): Ws => ({ ...ws, pieces: ws.pieces.map((p) => (p.id ===
 
 const find = async (c: GalleryCtx) => {
   await c.wait(1400)
-  c.click('button[aria-label="find in Tasks"]')
-  await c.wait(200)
-  c.type('shelf')
+  c.type('shelf', 'input[aria-label="Find in this deck"]')
 }
 
 // Someone who may only read (D-098): the app's own screen with `editor` off.
@@ -59,8 +57,8 @@ export default example({
   states: {
     'beside the canvas: mine': screen({ only: [P.lunch, P.deck], then: open(false) }),
     'as the page: a deck and its days': screen({ only: ALL, then: open(true) }),
-    'as the page: the days closed': screen({ only: ALL, then: async (c) => (open(true)(), await c.wait(1400), c.click('[aria-label="Deck"] button[aria-pressed="true"]')) }),
-    'as the page: the find open': screen({ only: ALL, then: async (c) => (open(true)(), await find(c)) }),
+    'as the page: the days closed': screen({ only: ALL, then: async (c) => (open(true)(), await c.wait(1400), c.click('button[aria-label="Days"]')) }),
+    'as the page: found in this deck': screen({ only: ALL, then: async (c) => (open(true)(), await find(c)) }),
     'as the page: mine': screen({ only: ALL, then: page('mine') }),
     'as the page: all · days': screen({ only: ALL, then: page('all') }),
     'as the page: many decks, long names': screen({ only: [...ALL, ...MANY.map((d) => d.id)], change: many, then: page(MANY[4].id) }),
