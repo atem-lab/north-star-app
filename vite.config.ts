@@ -79,11 +79,20 @@ const backendSwitch = {
   },
 }
 
+// What the built app may frame (D-518): itself (Firebase's sign-in helper, the lessons' demo) and https sites. Not the
+// emulators' builds, whose sign-in frame is on http.
+const framePolicy = {
+  name: 'frame-policy',
+  apply: 'build' as const,
+  transformIndexHtml: () =>
+    firebaseEnv.VITE_USE_EMULATORS === 'true' ? [] : [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: "frame-src 'self' https:" }, injectTo: 'head-prepend' as const }],
+}
+
 // Served from the root of its own domain (north-star.atem-lab.com, D-430); CI sets BASE_PATH (deploy.yml).
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   customLogger: logger,
-  plugins: [react(), firstPaint, authHelper, backendSwitch],
+  plugins: [react(), firstPaint, authHelper, framePolicy, backendSwitch],
   // This app's own port, so it never lands on another project's 5173; strict, so it fails rather than moving.
   server: { port: 5288, strictPort: true },
   // The backend's switches (above) import the SDK themselves, which the dev server's first look at the pages doesn't

@@ -171,7 +171,7 @@ function DocPage({ dest, lens, scale, refocus }: { dest: Extract<Dest, { kind: '
   useScrolledTo(lens, scale, refocus, dest.target.k, (top, bottom, h) => setView((v) => ({ ...v, oy: docScrolledTo(v.oy, top, bottom, h) })))
   return (
     <div className={styles.plane}>
-      <DocumentPieceView piece={dest.piece} view={view} live={false} />
+      <DocumentPieceView piece={dest.piece} view={view} live={false} still />
     </div>
   )
 }

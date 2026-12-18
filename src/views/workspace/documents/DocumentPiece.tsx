@@ -11,6 +11,10 @@ import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
 import { filesAvailable, linkHost, useDocBody, useFileUrl, type Doc } from '../../../data/documents'
 import { Soft } from '../../../ui/primitives/Soft'
+import { PartView } from '../../../ui/patterns/PartView'
+import { canBeLive } from '../../../model/embeds'
+import { liveSite } from './documents.parts'
+import { goStill, useLive } from './live'
 import { placeDocument, pieceRef } from '../../../data/pieces'
 import { useAuth } from '../../../data/auth'
 import { sheetEdges } from '../../../ui/foundation/sheet'
@@ -85,9 +89,15 @@ export function documentBounds(piece: WithId<Piece>): Bounds {
 // a fade and `[continue reading ↗]` (`onMore`), which reads it in focus.
 const OPEN_MAX = 6000
 
-type Props = { piece: WithId<Piece>; view: PlaneCam; live: boolean; onCanvas?: boolean; onMore?: () => void }
+// A site's focus takes the keyboard when nothing has it (the menu it was opened from is gone): the next Tab is the site's.
+const takeKeys = (el: HTMLElement | null) => void (document.activeElement === document.body && el?.focus({ preventScroll: true }))
+// A link that can be used in place (D-518), its address known.
+const liveable = (d: WithId<Doc> | null | undefined) => (d?.url && canBeLive(d) ? (d as WithId<Doc> & { url: string }) : null)
 
-export function DocumentPieceView({ piece, view, live, onCanvas = false, onMore }: Props) {
+// `still`: a picture of it only, its site never live in it (the finder's preview).
+type Props = { piece: WithId<Piece>; view: PlaneCam; live: boolean; onCanvas?: boolean; onMore?: () => void; still?: boolean }
+
+export function DocumentPieceView({ piece, view, live, onCanvas = false, onMore, still = false }: Props) {
   const { wid, documents } = useWs()
   const { user } = useAuth()
   const d = documents.find((x) => x.id === piece.docId) ?? null
@@ -122,6 +132,8 @@ export function DocumentPieceView({ piece, view, live, onCanvas = false, onMore 
   // A picture or a link fills the piece whole: no page cut under it (D-515).
   const face = d?.kind === 'image' || d?.kind === 'link'
   const room = useRoom(layer, face && !onCanvas, view)
+  const site = liveable(d)
+  const siteLive = useLive((s) => s.live.includes(piece.id)) && !still
   return (
     <div ref={layer} className={styles.layer} data-live={live || undefined} data-cut={(!live && !onCanvas && !face) || undefined} data-on-canvas={onCanvas || undefined}>
       <div className={styles.world} data-world style={style}>
@@ -131,8 +143,13 @@ export function DocumentPieceView({ piece, view, live, onCanvas = false, onMore 
           </p>
         ) : d.kind === 'image' || d.kind === 'link' ? (
           // A picture or a link (D-515, look A): the thing itself fills the piece, no page round it.
-          <div ref={content} style={room ?? { width: piece.w - 2, height: piece.h - 2 }}>
+          <div ref={content} className={styles.face} style={room ?? { width: piece.w - 2, height: piece.h - 2 }}>
             {d.kind === 'image' ? <ImageFace d={d} /> : <LinkFace d={d} />}
+            {site && siteLive && (
+              <div className={styles.site}>
+                <PartView of={liveSite}>{(m) => <m.LiveSite id={piece.id} d={site} />}</PartView>
+              </div>
+            )}
           </div>
         ) : (
           // On the canvas a press on it is its own until it moves 5 px (D-217's rule): a link's click still lands.
@@ -268,6 +285,12 @@ function DocPane({ id, list, box, first, focus }: PaneProps) {
   const acts = useDocActions(d, list?.id)
   const zoom = useDocUi((s) => s.readerZooms[id] ?? 1)
   const hidden = useDocUi((s) => s.listHidden)
+  // A link that can be live is its site in its focus (D-518); its copy on the canvas goes still.
+  const site = focus ? liveable(d) : null
+  const pieceId = focus?.piece.id
+  useEffect(() => {
+    if (pieceId) goStill(pieceId)
+  }, [pieceId])
   const el = useRef<HTMLDivElement>(null)
   // The finder's pick in it (D-236): its page scrolls to the match.
   const column = useRef<HTMLDivElement>(null)
@@ -290,20 +313,27 @@ function DocPane({ id, list, box, first, focus }: PaneProps) {
 
   return (
     <div className={`${beside.pane} ${styles.reader}`} data-alone={((hidden || focus) && first) || undefined} style={{ left: box.x, top: 0, width: box.w, height: box.h }} onPointerDown={(e) => e.stopPropagation()} aria-label={focus ? d.title : `${d.title}, beside the list`}>
-      <div ref={el} className={styles.readerScroll} data-scrolls>
-        <DocRead d={d} zoom={zoom} links column={column} outline={el} />
-      </div>
+      {site ? (
+        <div ref={takeKeys} className={styles.site} tabIndex={-1}>
+          <PartView of={liveSite}>{(m) => <m.SitePage d={site} />}</PartView>
+        </div>
+      ) : (
+        <div ref={el} className={styles.readerScroll} data-scrolls>
+          <DocRead d={d} zoom={zoom} links column={column} outline={el} />
+        </div>
+      )}
       {/* Its title is on the page already: the dock only says what it is, so it fits a narrow part. */}
-      <FocusDock label={focus ? 'Focus' : 'document beside'} name={<span className={beside.kind}>document</span>}>
+      <FocusDock label={focus ? 'Focus' : 'document beside'} name={<span className={beside.kind}>{d.kind === 'link' ? 'link' : 'document'}</span>}>
         {/* The list put away: its button here, in the first one's dock (D-232). */}
         {!focus && hidden && first && <DockAction label="≡ list" title="show the documents list beside them" onClick={() => useDocUi.setState({ listHidden: false })} />}
         {/* What this person may do with it (useDocActions): the same as in its row, but renaming (its title is typed there). */}
+        {acts.open && <DockAction label={acts.open.label} title={acts.open.title} onClick={acts.open.run} />}
         {acts.share && <DockAction label={acts.share.label} title={acts.share.title} onClick={acts.share.run} />}
         {acts.write && <DockAction label={acts.write.label} title={acts.write.title} onClick={acts.write.run} />}
         {acts.place && list && <DockAction label={acts.place.label} title={acts.place.title} onClick={acts.place.run} />}
-        <DockAction label={acts.download.label} title={acts.download.title} onClick={acts.download.run} />
+        {acts.download && <DockAction label={acts.download.label} title={acts.download.title} onClick={acts.download.run} />}
         {acts.remove && <DockAction label={acts.remove.label} title={acts.remove.title} onClick={acts.remove.run} />}
-        <DocZoom reader={id} />
+        {!site && <DocZoom reader={id} />}
         {/* With the list put away Escape goes straight to the canvas: no `esc` on a close then. */}
         {focus ? (
           <DockAction label="unfocus" main title="back to the canvas" onClick={focus.onUnfocus} />

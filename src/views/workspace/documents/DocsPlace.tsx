@@ -704,6 +704,7 @@ function DocDock({ d }: { d: WithId<Doc> }) {
           {act(acts.write, () => useDocsAt.setState({ writing: d.id }))}
           {/* Placed from here, it's asked and seen on the canvas: Docs goes back beside it. */}
           {act(acts.place, () => (setPage(false), acts.place?.run()))}
+          {act(acts.open)}
           {act(acts.download)}
           {act(acts.remove)}
           <Button tone="main" title="back to the folder" onClick={() => useDocsAt.setState({ open: null })}>

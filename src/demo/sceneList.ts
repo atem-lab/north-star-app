@@ -69,6 +69,7 @@ import docBeside from './scenes/doc-beside'
 import documents from './scenes/documents'
 import docPlace from './scenes/doc-place'
 import mediaPlace from './scenes/media-place'
+import mediaUse from './scenes/media-use'
 import deckAdd from './scenes/deck-add'
 // O11's.
 import matrixWizard from './scenes/matrix-wizard'
@@ -98,6 +99,6 @@ for (const s of [linkDraw, cardMakeName, cardPanel, cardRetype, ownCardMade, car
 // O11: text, matrix and table.
 for (const s of [matrixWizard, tableRules, matrixKeys, matrixSure, criteria, tableKeys, tableSetup, textEdit, sticky, section, finderHeading]) SCENES[s.id] = s
 // O12: documents, decks and days.
-for (const s of [deckFilter, taskPanel, taskLearned, cardDeck, priorities, sideView, sideMine, timelineScroll, timelineDraw, docBeside, documents, docPlace, mediaPlace, deckAdd]) SCENES[s.id] = s
+for (const s of [deckFilter, taskPanel, taskLearned, cardDeck, priorities, sideView, sideMine, timelineScroll, timelineDraw, docBeside, documents, docPlace, mediaPlace, mediaUse, deckAdd]) SCENES[s.id] = s
 // O13: the side nav's pages, together, canvases.
 for (const s of [sidenavFit, peersCursors, follow, thread, threadsPanel, canvases]) SCENES[s.id] = s

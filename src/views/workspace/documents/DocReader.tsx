@@ -138,9 +138,15 @@ export function DocReaderView({ d, body, loading, failed, me, onClose, onDownloa
               place on the canvas
             </Button>
           )}
-          <Button title={d.path ? 'save the file as it was uploaded' : 'save it as a .md file'} onClick={onDownload}>
-            download
-          </Button>
+          {d.url ? (
+            <Button href={d.url} away title="open it in a new tab">
+              open
+            </Button>
+          ) : (
+            <Button title={d.path ? 'save the file as it was uploaded' : 'save it as a .md file'} onClick={onDownload}>
+              download
+            </Button>
+          )}
           {share && (
             <Button title={share.title} onClick={share.run}>
               {share.label}

@@ -45,7 +45,7 @@ import { cardsByPlane, elsewhere } from '../../../data/places'
 import { runCells } from '../../../ui/primitives/Appear'
 import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { TypeBadge } from '../cards/TypeBadge'
-import { BinIcon, DownloadIcon, EditIcon, MinusIcon, NewTabIcon, OpenIcon, PlaceIcon, ShareIcon, SpeechIcon, WriteIcon, PieceAlsoIcon, PieceCommentIcon, PieceDeleteIcon, PieceDoneIcon, PieceEditIcon, PieceAgainIcon, PieceFocusIcon, PieceOpenIcon, PieceFrameIcon, PieceLinkIcon, PieceMoveIcon, PieceSetupIcon, PieceToolsIcon, PieceUnframeIcon, PieceUnlinkIcon, PieceWhereIcon } from '../../../ui/primitives/hudIcons'
+import { BinIcon, DownloadIcon, EditIcon, MinusIcon, NewTabIcon, OpenIcon, PlaceIcon, ShareIcon, SpeechIcon, WriteIcon, PieceAlsoIcon, PieceUseIcon, PieceCommentIcon, PieceDeleteIcon, PieceDoneIcon, PieceEditIcon, PieceAgainIcon, PieceFocusIcon, PieceOpenIcon, PieceFrameIcon, PieceLinkIcon, PieceMoveIcon, PieceSetupIcon, PieceToolsIcon, PieceUnframeIcon, PieceUnlinkIcon, PieceWhereIcon } from '../../../ui/primitives/hudIcons'
 import { Button } from '../../../ui/primitives/Button'
 import { Cells } from '../../../ui/primitives/Cells'
 import { CARRIED, carriedStyle, Landing, Marks, ZOOM_SETTLE_MS, type Handle as MarkHandle } from '../../../ui/primitives/Marks'
@@ -74,6 +74,8 @@ import { deleteDocument, docRights, downloadDocument, linkHost, lookAgain, typeO
 import { addLinkHere, placeShared } from '../../../data/pieces'
 import { URL_MAX } from '../../../model/limits'
 import { PIECE_SIZE } from '../../../model/pieces'
+import { canBeLive } from '../../../model/embeds'
+import { letGo, putInUse, useLive } from '../documents/live'
 import { useWork } from '../../../state/work'
 import { closeDocs, shareOrAsk, openDoc, pinnedView, readDoc, readerLeft, uploadFiles, useDocUi } from '../documents/Documents'
 import { DocPlace, DocReaders, documentHome, membersOf, piecesOfDoc } from '../documents/DocumentPiece'
@@ -116,7 +118,7 @@ async function pasteLink(wid: string, who: { uid: string; name: string }, url: s
 }
 
 // A link read again (D-515): said at the foot while it goes and how it ended, why when it didn't.
-async function readAgain(wid: string, d: Parameters<typeof lookAgain>[1]) {
+async function readAgain(wid: string, d: WithId<Doc>) {
   const work = useWork.getState()
   const id = work.start(`${hostOf(d.url ?? '')}, read again`)
   try {
@@ -126,6 +128,8 @@ async function readAgain(wid: string, d: Parameters<typeof lookAgain>[1]) {
     work.end(id, 'ill', `${hostOf(d.url ?? '')} wasn’t read again`, e instanceof Error ? e.message : undefined)
   }
 }
+// A site under this many px wide on the screen is too small to use where it is (D-518).
+const USE_MIN = 320
 // What the wheel scrolls rather than zooms: the threads panel, an open thread, a menu.
 const SCROLLS_ITSELF = 'section[aria-label=Threads], [role=dialog], [role=menu], [data-scrolls]'
 
@@ -617,7 +621,9 @@ export function CanvasView() {
       ...(may.rename ? [{ key: 'rename', label: 'rename', quick: true, icon: <EditIcon />, letter: 'r', onSelect: () => useDocUi.setState({ renaming: d.id }) }] : []),
       ...(may.share ? [{ key: 'share', label: d.shared ? 'unshare' : 'share with everyone', icon: <ShareIcon />, letter: 's', onSelect: () => shareOrAsk(wid, d, pieces) }] : []),
       ...(may.write ? [{ key: 'write', label: 'write in it', quick: true, icon: <WriteIcon />, letter: 'w', onSelect: () => readDoc(d.id, true) }] : []),
-      { key: 'download', label: 'download .md', quick: true, icon: <DownloadIcon />, letter: 'd', onSelect: () => void downloadDocument(wid, d) },
+      d.url
+        ? { key: 'site', label: 'open in a new tab', icon: <NewTabIcon />, letter: 't', onSelect: () => void window.open(d.url, '_blank', 'noopener') }
+        : { key: 'download', label: d.path ? 'download' : 'download .md', quick: true, icon: <DownloadIcon />, letter: 'd', onSelect: () => void downloadDocument(wid, d) },
       ...(may.remove ? [{ key: 'delete', label: 'delete', icon: <BinIcon />, letter: 'x', danger: true, onSelect: () => useDocUi.setState({ deleting: d.id }) }] : []),
     ]
   }
@@ -1804,7 +1810,12 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
   )
   const shows = kind === 'media' ? documents.find((d) => d.id === piece.docId) : undefined
   const link = shows?.kind === 'link' && shows.url ? (shows as typeof shows & { url: string }) : undefined
+  // Whether its site can be used in it (D-518), and is now.
+  const usable = !!link && canBeLive(link)
+  const inUse = useLive((s) => s.inUse === piece.id)
   const restTools: SpineTool[] = [
+    // Used in place, or in its focus when it's too small on the screen to use.
+    usable && { key: 'use', label: inUse ? 'done using it' : 'use it here', word: inUse ? 'done' : 'use it', icon: <PieceUseIcon />, on: inUse, onPress: () => (inUse ? letGo(piece.id) : box.w * zoom < USE_MIN ? onFocus() : putInUse(piece.id)) },
     // A link (D-515): its site in a new tab; read again by its author. Its site first: it's what a link is for.
     link && { key: 'open', label: `open ${hostOf(link.url)}`, word: 'open', icon: <PieceOpenIcon />, onPress: () => void window.open(link.url, '_blank', 'noopener') },
     link && link.uid === me && { key: 'again', label: 'read the link again', word: 'read again', icon: <PieceAgainIcon />, onPress: () => void readAgain(wid, link) },

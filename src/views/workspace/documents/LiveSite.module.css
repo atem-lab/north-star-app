@@ -1,0 +1,72 @@
+/* A link live in its piece (D-518): its band on the piece's own ground, the site under it. */
+.live {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+}
+
+.band {
+  display: flex;
+  flex: none;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-1) var(--space-3);
+  border-bottom: var(--line-w) solid var(--piece-edge);
+  background: var(--bg);
+}
+
+/* In use: the band's line in the piece's own colour. */
+.live[data-in-use='true'] .band {
+  border-bottom-color: var(--kind-media);
+}
+
+.host {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--fg-muted);
+  font-family: var(--font-display);
+  font-size: var(--w-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.site {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Nothing of it until it has loaded: its card shows through. Not in use, the pointer is the canvas's. */
+.frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.frame[data-loaded='true'] {
+  visibility: visible;
+  /* A page with no ground of its own is written for white. */
+  background: white;
+}
+
+.frame[data-in-use='true'] {
+  pointer-events: auto;
+}
+
+.coming {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+}
+
+/* In focus, over its dock. */
+.page {
+  position: absolute;
+  inset: 0 0 calc(var(--space-12) + var(--space-2));
+}

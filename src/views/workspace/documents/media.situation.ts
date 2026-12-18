@@ -1,9 +1,10 @@
 // The media piece (D-515, docs/specs/media.md) as situations (D-472, docs/specs/situations.md): a web address pasted
 // on the canvas becomes a link in gold, read by the server (memory's stand-in for `lookLink`); when the server can't
 // read it the foot says so and nothing is placed; a viewer's paste places nothing.
-import type { Situation } from '../../../situations/situation'
+import type { Situation, Steps } from '../../../situations/situation'
 
 const URL = 'https://www.example.org/menu'
+const FIGMA = 'https://www.figma.com/design/lunchflow/Stall-flow'
 
 // A paste as the browser sends it, on the page (sent there whole: the address comes as its argument).
 const paste = (text: string) => {
@@ -12,6 +13,38 @@ const paste = (text: string) => {
   document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }))
 }
 const links = () => document.querySelectorAll('[data-kind="media"]').length
+
+// The last link's right-click.
+const menuOfLink = () => {
+  const piece = [...document.querySelectorAll<HTMLElement>('[data-kind="media"]')].at(-1)!
+  const r = piece.getBoundingClientRect()
+  piece.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, button: 2 }))
+}
+const framed = () => {
+  const may = document.querySelector('iframe[sandbox]')?.getAttribute('sandbox') ?? ''
+  return may.includes('allow-scripts') && !may.includes('top-navigation')
+}
+
+// A link to a site that may be framed, pasted, and `use it` picked in its right-click.
+const useSite = async (s: Steps) => {
+  await s.sees('01 Lunch')
+  await s.read(paste, 'https://example.com/')
+  await s.sees('A page on example.com')
+  await s.read(menuOfLink)
+  const row = '[data-key="use"]'
+  // The menu come whole, and what a press there lands on is the row.
+  await s.until('`use it` in its menu, still', async () =>
+    s.read(async (sel) => {
+      const at = () => document.querySelector(sel)?.getBoundingClientRect()
+      const was = at()
+      await new Promise((done) => setTimeout(done, 300))
+      const r = at()
+      return !!was && !!r && was.x === r.x && was.y === r.y && !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest(sel)
+    }, row),
+  )
+  await (s.page as { click: (sel: string) => Promise<void> }).click(row)
+  await s.sees('unfocus')
+}
 
 // Pasted, the foot says it couldn't be added, and nothing is placed.
 const notAdded: Situation['steps'] = async (s) => {
@@ -101,6 +134,80 @@ const situations: Situation[] = [
       s.check('no piece placed', (await s.read(links)) === before)
     },
     from: 'D-515',
+  },
+  {
+    name: 'a site that may be framed, too small to use where it is, opens in its focus',
+    system: 'canvas',
+    page: 'workspace',
+    path: '/workspaces/pazar',
+    sees: 'A link to a site that allows it: small on the screen, `use it` in its menu opens its focus, the site filling the page.',
+    steps: async (s) => {
+      await useSite(s)
+      await s.until('its site, sandboxed', () => s.read(framed))
+    },
+    from: 'D-518',
+  },
+  {
+    name: 'a live site’s code comes slowly',
+    system: 'canvas',
+    page: 'workspace',
+    path: '/workspaces/pazar',
+    given: { faults: ['code:live site:slow:3000'] },
+    sees: 'The site’s focus, empty over its dock until its code is here, then the site.',
+    steps: async (s) => {
+      await useSite(s)
+      s.check('no site while its code comes', !(await s.read(framed)))
+      await s.until('its site', () => s.read(framed), 8000)
+    },
+    covers: ['part:live site:waits'],
+    from: 'D-518',
+  },
+  {
+    name: 'a live site whose code can’t come says so',
+    system: 'canvas',
+    page: 'workspace',
+    path: '/workspaces/pazar',
+    given: { faults: ['code:live site:fails'] },
+    sees: 'The site’s focus with the red lamp, why, and `try again`; its dock still leads out.',
+    steps: async (s) => {
+      await useSite(s)
+      await s.sees('try again')
+    },
+    covers: ['part:live site:fails'],
+    from: 'D-518',
+  },
+  {
+    name: 'an embed whose page can’t be read is named from its address',
+    system: 'canvas',
+    page: 'workspace',
+    path: '/workspaces/pazar',
+    given: { faults: ['code:embed addresses:slow:2000'] },
+    sees: 'A Figma address pasted, its page not answering: the foot says it is being read, then the gold piece, named as the file is.',
+    steps: async (s) => {
+      await s.sees('01 Lunch')
+      await s.read(paste, FIGMA)
+      await s.sees('Reading figma.com')
+      await s.sees('Stall flow', 8000)
+    },
+    covers: ['part:embed addresses:waits'],
+    from: 'D-518',
+  },
+  {
+    name: 'an embed neither read nor named isn’t added',
+    system: 'canvas',
+    page: 'workspace',
+    path: '/workspaces/pazar',
+    given: { faults: ['code:embed addresses:fails'] },
+    sees: 'A Figma address pasted, its page not answering and our own list not fetched: the foot says it couldn’t be added.',
+    steps: async (s) => {
+      await s.sees('01 Lunch')
+      const before = await s.read(links)
+      await s.read(paste, FIGMA)
+      await s.sees('couldn’t be added')
+      s.check('no piece placed', (await s.read(links)) === before)
+    },
+    covers: ['part:embed addresses:fails'],
+    from: 'D-518',
   },
 ]
 

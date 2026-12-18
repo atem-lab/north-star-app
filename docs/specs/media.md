@@ -268,7 +268,7 @@ drop) → M1.5 (Docs, lessons, the agent, situations, flows, loads) → the user
 function and the rules (both kinds) and push → the move, run live by the user → the rules refuse `document`, its code
 deleted, pushed.
 
-## 8c. M2, step by step (D-518)
+## 8c. M2, step by step (D-518; M2.1–M2.3 built 2026-12-18)
 
 A link is a card until someone asks to use it; then its site is there, live, in the piece or in focus. **No server
 change:** `lookLink` already keeps whether a site may be framed (`frameable`, M1.2), and a known embed's address is
@@ -281,7 +281,7 @@ worked out in the browser, so nothing is deployed but the app.
   CodePen pens, Spline scenes, Typeform forms. Their page, seen signed out: a private one shows its maker's own
   sign-in or refusal. YouTube, Vimeo and Loom are M3b's (our own controls).
 
-**On the canvas.** A live-able link's spine has `use it` after `open`. Pressed, the site comes in the piece over its
+**On the canvas.** A live-able link's spine has `use it` first, then `open`. Pressed, the site comes in the piece over its
 card (the card stays until it has loaded) under a band: its address, `done`, and `still`. While **in use** the pointer
 and the keys are the site's. It ends with `done`, a press anywhere outside, or Escape while the keys are still ours:
 once someone has clicked into a site the browser gives Escape to that site and tells us nothing, so the band, not a

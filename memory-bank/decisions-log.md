@@ -9413,3 +9413,19 @@ own order (D-045), then own types each after those they link to. A card without 
 strip; a slot or a small mark on the card for a missing link.
 **Replaces:** the spec's order kept as a list the person drags (§4.4, §6).
 **Not yet:** 5.2–5.5; the agent reading these links (phase 6).
+
+### D-518 · 2026-12-18 · Built (the user: "M2'yi planla. Sonra da başla ve durmadan devam et"): M2, sites used in place
+**What:** docs/specs/media.md §8c. A link whose site may be framed (`frameable`, M1.2), or a known embed (Figma, Miro,
+Google Docs, Sheets, Slides, CodePen, Spline, Typeform) by the address its maker gives, can be used where it is: `use it`
+on its spine brings the site into the piece over its card, under a band with `done` and `still`; in focus it fills the
+page. In use it has the pointer and the keys; `done`, a press outside, or Escape while the keys are ours, gives them
+back and it stays live, the canvas panning through it. At most three live, one off the screen goes still, one too small
+to use opens its focus. Live is this tab's alone. The frame is sandboxed (no moving our page, dialogs or downloads), our
+own app is never framed, the built app frames only itself and https. An embed whose page can't be read is still placed,
+named from its address. A link is opened, never downloaded (it gave an empty .md).
+**Why:** most sites refuse a frame and all cost speed, so a card at rest and live only when asked (D-514); embeds by
+their makers' addresses because their own pages refuse a frame.
+**Alternatives:** live on arrival; Escape as the way out (a site clicked into gets the key, not us: the band's `done`
+instead, changing §4); fetching a site through our server without its frame header (never).
+**Not yet:** YouTube, Vimeo and Loom (M3b); a site's picture for those that refuse; the agent opening one (never by
+itself); private embeds show their maker's own sign-in, which a browser blocking third-party cookies may refuse.

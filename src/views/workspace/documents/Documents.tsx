@@ -8,7 +8,7 @@ import { memo, useMemo, useRef, type PointerEvent as ReactPointerEvent } from 'r
 import { create } from 'zustand'
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
-import { DOC_LIMITS, DocumentError, docRights, downloadDocument, emptyDocuments, filesAvailable, newDocument, refusal, renameDocument, shareDocument, typeOfFile, uploadFile, uploadMarkdown, useFileUrl, type Doc, type DocCol, type DocKind, type DocumentsSetup } from '../../../data/documents'
+import { DOC_LIMITS, DocumentError, docRights, downloadDocument, emptyDocuments, filesAvailable, linkHost, newDocument, refusal, renameDocument, shareDocument, typeOfFile, uploadFile, uploadMarkdown, useFileUrl, type Doc, type DocCol, type DocKind, type DocumentsSetup } from '../../../data/documents'
 import { setDocumentsSetup } from '../../../data/pieces'
 import { useWork } from '../../../state/work'
 import { useAuth } from '../../../data/auth'
@@ -33,7 +33,7 @@ import { CommitField } from '../../../ui/primitives/CommitField'
 import { Empty } from '../../../ui/primitives/Empty'
 import { pagesOf } from '../../../model/paging'
 import { PageArrows, PageSize } from '../canvas/Pager'
-import { BinIcon, DownloadIcon, EditIcon, PlaceIcon, ShareIcon, WriteIcon } from '../../../ui/primitives/hudIcons'
+import { BinIcon, DownloadIcon, EditIcon, NewTabIcon, PlaceIcon, ShareIcon, WriteIcon } from '../../../ui/primitives/hudIcons'
 import { cut, authorName } from '../../../model/words'
 import { NOTES_ID } from '../../../model/notes'
 import { DOC_VIEWS } from '../../../model/shapes'
@@ -136,7 +136,9 @@ export function useDocActions(d: WithId<Doc>, near?: string) {
     // `edit`, as the window's own button: `write` in a list's dock starts a new one.
     write: act(may.write, { label: 'edit', title: 'edit: write in it, on the page as it reads', run: () => readDoc(d.id, true) }),
     place: act(may.place, { label: 'place ↗', title: `place: put it on the canvas on its own${d.shared ? '' : ' (shares it; asks first)'}`, run: () => useDocUi.setState({ placing: { docId: d.id, near } }) }),
-    download: { label: 'download', title: d.path ? 'download: save the file as it was uploaded' : 'download: save it as a .md file', run: () => void downloadDocument(wid, d) } as DocAct,
+    // A link has no file of its own: it's opened where it is (D-518).
+    open: act(!!d.url, { label: 'open ↗', title: `open ${linkHost(d.url)} in a new tab`, run: () => void window.open(d.url, '_blank', 'noopener') }),
+    download: act(!d.url, { label: 'download', title: d.path ? 'download: save the file as it was uploaded' : 'download: save it as a .md file', run: () => void downloadDocument(wid, d) }),
     remove: act(may.remove, { label: 'delete', title: 'delete the document (asks first)', run: () => useDocUi.setState({ deleting: d.id }) }),
   }
 }
@@ -403,9 +405,16 @@ function RowActions({ d, list, editor, onCanvas }: { d: WithId<Doc>; list: WithI
           <PlaceIcon />
         </Button>
       )}
-      <Button icon title={a.download.title} aria-label="Download" onClick={press(a.download.run)}>
-        <DownloadIcon />
-      </Button>
+      {a.open && (
+        <Button icon title={a.open.title} aria-label="Open in a new tab" onClick={press(a.open.run)}>
+          <NewTabIcon />
+        </Button>
+      )}
+      {a.download && (
+        <Button icon title={a.download.title} aria-label="Download" onClick={press(a.download.run)}>
+          <DownloadIcon />
+        </Button>
+      )}
       {a.remove && (
         <Button icon tone="danger" title={a.remove.title} aria-label="Delete" onClick={press(a.remove.run)}>
           <BinIcon />

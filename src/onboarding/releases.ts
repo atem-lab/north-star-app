@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-18-live-sites',
+    date: '2026-12-18',
+    title: 'Sites that work on the canvas',
+    items: [
+      // D-518, media M2: a link used where it is.
+      { title: 'Use a site in place', tab: 'use', line: '`use it` on a link opens its site right there: Figma, Miro, Google files, and sites that allow it.', scene: 'media-use', lessons: ['doc-place'] },
+    ],
+  },
+  {
     id: '2026-12-18-media',
     date: '2026-12-18',
     title: 'Pictures and links on the canvas',

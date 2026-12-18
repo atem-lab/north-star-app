@@ -73,4 +73,49 @@ export default [
       if (shared !== 'share and place a document') throw new Error(`its last step: ${shared}`)
     },
   },
+  {
+    name: 'media 3 a site used in place: the pointer is its, a press outside, Escape or `done` gives it back, `still` its card',
+    // A small plane, so the link lands on the screen at its own size.
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      await paste(f, { text: 'https://example.com/' })
+      await f.until('its card', async () => (await media(f)).some((t) => t.includes('A page on example.com')))
+      const site = () =>
+        f.read(() => {
+          const e = document.querySelector('[data-kind="media"] iframe')
+          if (!e) return null
+          const r = e.getBoundingClientRect()
+          return { src: e.src, takes: getComputedStyle(e).pointerEvents === 'auto', may: e.getAttribute('sandbox'), x: r.x, y: r.y, w: r.width, h: r.height }
+        })
+      if (await site()) throw new Error('live before anyone asked')
+      await f.page.keyboard.press('0')
+      await f.tick(1500)
+      const at = await f.read(() => {
+        const r = document.querySelector('[data-kind="media"]').getBoundingClientRect()
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2 }
+      })
+      await f.page.mouse.move(at.x, at.y)
+      // The spine's tools by the right-click, whatever fits on the spine itself.
+      const pick = async (key) => {
+        await f.page.mouse.click(at.x, at.y, { button: 'right' })
+        await f.until('its menu', () => f.read((k) => !!document.querySelector(`[data-key="${k}"]`), key))
+        await f.tick(400)
+        await f.click(`[data-key="${key}"]`)
+      }
+      await pick('use')
+      await f.until('the site in use', async () => (await site())?.takes === true)
+      const s = await site()
+      if (s.src !== 'https://example.com/') throw new Error(`framed: ${s.src}`)
+      if (!s.may || /top-navigation|modals|downloads/.test(s.may)) throw new Error(`sandbox: ${s.may}`)
+      await f.page.keyboard.press('Escape')
+      await f.until('Escape: live, the pointer the canvas’s', async () => (await site())?.takes === false)
+      await pick('use')
+      await f.until('in use again', async () => (await site())?.takes === true)
+      await f.page.mouse.click(at.x, 4)
+      await f.until('a press outside gives it back', async () => (await site())?.takes === false)
+      await f.click('[data-kind="media"] button[title="back to its card"]')
+      await f.until('its card again', async () => (await site()) === null)
+    },
+  },
 ]

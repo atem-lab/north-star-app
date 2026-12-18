@@ -233,6 +233,32 @@
   user-select: none;
 }
 
+.face {
+  position: relative;
+}
+
+/* Where a site stands live (D-518): over its card, or the whole focus. Its code not come: that, said over the card. */
+.site {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.site:focus {
+  outline: none;
+}
+
+.site > * {
+  pointer-events: auto;
+}
+
+.site > [role='alert'] {
+  display: grid;
+  height: 100%;
+  place-content: center;
+  background: var(--bg);
+}
+
 .faceNote {
   margin: var(--w-doc-pad);
   color: var(--fg-dim);

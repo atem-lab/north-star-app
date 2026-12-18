@@ -22,3 +22,8 @@ export const fileFactsCode = part('file facts', 'opened', () => import('./fileFa
   waits: { as: 'caller', says: 'the upload’s line at the foot' },
   fails: { as: 'caller', says: 'that line stays and says the file couldn’t be uploaded' },
 })
+// A site used in place (D-518): the first time someone presses `use it`, or a link that can be live is in focus.
+export const liveSite = part('live site', 'opened', () => import('./LiveSite'), {
+  waits: { as: 'nothing' },
+  fails: 'says',
+})

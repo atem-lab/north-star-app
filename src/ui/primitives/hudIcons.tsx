@@ -221,6 +221,8 @@ export const PieceFrameIcon = tool('M2.5 2.5h15v15h-15z M6 7.5h8 M6 10.5h8 M6 13
 export const PieceCommentIcon = tool('M2.5 3.5h15v10H9.5L5.5 17v-3.5h-3z')
 // Open it where it lives (a link's site, D-515): a box and an arrow out of its corner.
 export const PieceOpenIcon = tool('M8.5 3.5h-5v13h13v-5 M11.5 2.5h6v6 M17.5 2.5l-8 8')
+// Use it here (a site, D-518): a window with the pointer in it.
+export const PieceUseIcon = tool('M17.5 8V3.5h-15v11H8 M2.5 6.5h15', 'M10 9.5l7.5 3-3.2 1.2-1.3 3.3z')
 // Read it again (a link, D-515): a turn with its arrow's head.
 export const PieceAgainIcon = tool('M16.5 10.5a6.5 6.5 0 1 1-2.2-5.4 M15.5 2.5v3.5H12')
 // More: three squares.
