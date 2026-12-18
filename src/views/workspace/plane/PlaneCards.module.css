@@ -152,6 +152,19 @@
   cursor: grab;
 }
 
+/* A card's panel open (D-516): it and what it's tied to (`data-tied`) stay lit, the rest dims, text too; what's pointed
+   at comes back while it is. */
+.layer[data-opened] :is(.box > .card, .pkg, [data-target^='label:']) {
+  transition:
+    opacity var(--dur-quick) var(--ease-out),
+    scale var(--dur-quick) var(--ease-out),
+    translate var(--dur-quick) var(--ease-out);
+}
+
+.layer[data-opened] :is(.box:not([data-tied], :hover) > .card, .pkg:not([data-tied], :hover), [data-target^='label:']:not(:hover)) {
+  opacity: var(--o-faint);
+}
+
 /* Picking a package's cards (D-240): clicks pick, a drag boxes them in. */
 .layer[data-packing='true'],
 .layer[data-packing='true'] .box {

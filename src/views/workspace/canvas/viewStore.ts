@@ -46,6 +46,10 @@ type State = {
   planeHome: PlaneCam | null
   // Cards in the focused plane (D-187): the one selected, and the one whose title is being typed.
   cardSelected: string | null
+  // A card pressed and not let go yet, and the last one put down by a drag: what you open comes to the middle once it's
+  // let go, never what you just put somewhere (D-516, openedMiddle.ts).
+  cardHeld: string | null
+  cardCarried: string | null
   cardEditing: string | null
   // Text anywhere (D-188): the one selected, the one being typed, and a section being drawn in a space.
   labelSelected: string | null
@@ -130,12 +134,16 @@ export type ScreenRect = { x: number; y: number; w: number; h: number; zoom: num
 // The card types window's naming of a new type (`typesOpen`), from its own list or Settings' page.
 export const NEW_TYPE = '+new'
 
-export const useCanvasView = create<State>(() => ({ cams: {}, size: { w: 0, h: 0 }, pad: 0, selected: null, editing: [], confirming: null, deleting: null, retyping: null, typesOpen: null, bringing: null, toCanvas: null, focusSpread: false, focusArrived: false, focusLeaving: false, planeCam: null, planeHome: null, cardSelected: null, cardEditing: null, labelSelected: null, labelEditing: null, fresh: null, panelShut: null, drawing: null, packing: null, dragShift: null, linkSelected: null, cardHovered: null, linkHovered: null, linking: null, linkLabelling: false, cfOpen: null, cardMulti: [], landing: {}, stickHint: null, following: {}, bondHover: null, beside: 0, split: savedSplit() }))
+export const useCanvasView = create<State>(() => ({ cams: {}, size: { w: 0, h: 0 }, pad: 0, selected: null, editing: [], confirming: null, deleting: null, retyping: null, typesOpen: null, bringing: null, toCanvas: null, focusSpread: false, focusArrived: false, focusLeaving: false, planeCam: null, planeHome: null, cardSelected: null, cardHeld: null, cardCarried: null, cardEditing: null, labelSelected: null, labelEditing: null, fresh: null, panelShut: null, drawing: null, packing: null, dragShift: null, linkSelected: null, cardHovered: null, linkHovered: null, linking: null, linkLabelling: false, cfOpen: null, cardMulti: [], landing: {}, stickHint: null, following: {}, bondHover: null, beside: 0, split: savedSplit() }))
 
 // A panel Enter shut opens again once the card is let go or another is picked.
 useCanvasView.subscribe((s, was) => {
   if (s.panelShut && s.cardSelected !== was.cardSelected) useCanvasView.setState({ panelShut: null })
+  if (s.cardCarried && s.cardSelected !== s.cardCarried) useCanvasView.setState({ cardCarried: null })
 })
+// A card pressed, and let go: carried when it was dragged.
+export const holdCard = (id: string) => useCanvasView.setState({ cardHeld: id })
+export const dropCard = (id: string) => useCanvasView.setState((s) => ({ cardHeld: null, cardCarried: s.dragShift ? id : s.cardCarried }))
 
 export function setEditing(id: string, on: boolean) {
   useCanvasView.setState((s) => ({
@@ -187,11 +195,18 @@ export function canvasCenter(wid: string): [number, number] {
 // A camera move that visibly travels (eased both ends, motion.ts' tween); a newer one stops it. Reduced motion: there
 // at once. `ms` is DUR.glide unless the caller has a reason.
 let moving = () => {}
+let heading: Record<string, number> | null = null
 export function glide<T extends Record<string, number>>(from: T, to: T, ms: number, apply: (v: T) => void) {
   moving()
-  moving = glideValues(from, to, ms, apply)
+  heading = to
+  moving = glideValues(from, to, ms, apply, { onDone: () => heading === to && (heading = null) })
 }
-export const stopGlide = () => moving()
+export const stopGlide = () => ((heading = null), moving())
+// Where the focused plane's view is, or is on its way to (`way`).
+export function headedTo(): { cam: PlaneCam | null; way: boolean } {
+  const way = !!heading && 'ox' in heading
+  return { cam: way ? (heading as PlaneCam) : useCanvasView.getState().planeCam, way }
+}
 
 export type Bounds = { x: number; y: number; w: number; h: number }
 

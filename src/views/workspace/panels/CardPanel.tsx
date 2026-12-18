@@ -33,6 +33,7 @@ import { createEdge, linkKindFor, deleteEdge, FOR, type Edge, type EdgeKind } fr
 import { linkLabel } from '../../../model/edges'
 import { addEvidence, EVIDENCE_KINDS, mismatch, removeEvidence, tally, updateEvidence, type Evidence, type EvidenceKind, type Stance } from '../../../data/evidence'
 import { glide, planeArea, useCanvasView } from '../canvas/viewStore'
+import { useOpenedInMiddle } from '../canvas/openedMiddle'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { cardEntry, whereList } from '../plane/cardEntry'
 import { InPlaceMenu } from '../../../ui/patterns/InPlaceMenu'
@@ -112,30 +113,7 @@ export function CardPanel({ cards, labels = [], editor, selected, onClose }: Pan
   const retyping = useCanvasView((s) => s.retyping)
   const unRetype = () => useCanvasView.setState({ retyping: null })
   const close = onClose ?? (() => useCanvasView.setState({ cardSelected: null }))
-  // The card picked stays whole in what's seen of its plane (48 px in), past what the canvas moved for the panel if it has
-  // to (a card at the edge); given back as the panel goes, unless the view was moved since. Only on its own plane in
-  // focus: picked from a matrix's or a table's head, the view is the lens's.
-  const pad = useCanvasView((s) => s.pad)
-  const lent = useRef<{ by: number; at: number } | null>(null)
-  useEffect(() => {
-    const c = useCanvasView.getState().planeCam
-    const back = lent.current
-    const to = (ox: number) => c && glide(c, { ...c, ox }, DUR.glide, (v) => useCanvasView.setState({ planeCam: v }))
-    if (!card) {
-      lent.current = null
-      if (c && back && Math.abs(c.ox - back.at) < 1) to(c.ox - back.by)
-      return
-    }
-    if (!c || planeOf(card) !== plane) return
-    const a = planeArea()
-    const [x0, x1] = [c.ox + card.x * c.zoom, c.ox + (card.x + CARD.w) * c.zoom]
-    const by = x1 > a.x + a.w - 48 ? a.x + a.w - 48 - x1 : x0 < a.x + 48 ? a.x + 48 - x0 : 0
-    if (!by) return
-    lent.current = { by: (back && Math.abs(c.ox - back.at) < 1 ? back.by : 0) + by, at: c.ox + by }
-    to(c.ox + by)
-    // When a card is picked, or what's seen of the canvas changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [card?.id, pad])
+  useOpenedInMiddle(card)
   return (
     <AnimatePresence>
       {count > 1 && (

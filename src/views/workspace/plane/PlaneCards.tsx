@@ -36,7 +36,8 @@ import { useRevealed } from '../../../state/curtain'
 import { isReducedMotion } from '../../../state/motion'
 import { runCells } from '../../../ui/primitives/Appear'
 import type { PlaneCam } from '../canvas/viewStore'
-import { toPlane, useCanvasView } from '../canvas/viewStore'
+import { dropCard, holdCard, toPlane, useCanvasView } from '../canvas/viewStore'
+import { openedCard } from '../canvas/openedMiddle'
 import { useWs, useWsNow } from '../canvas/context'
 import { useStill } from '../canvas/still'
 import { factsOf, useTaskTally, type Facts } from './cardFacts'
@@ -100,8 +101,10 @@ export function PlaneCards({ cards, labels, view, live, editor }: Props) {
     const keep = e.shiftKey || packing ? selectedIds() : []
     boxDrag(e, at, setBox, (box) => setSelection([...new Set([...keep, ...onPlane.hit(box, packing)])]))
   }
+  // A card's panel open: it and what it's tied to stay lit, the rest dims (D-516).
+  const opened = useCanvasView((s) => live && !!openedCard(s) && cards.some((c) => c.id === s.cardSelected))
   return (
-    <div className={styles.layer} data-live={live || undefined} data-packing={packing || undefined} onPointerDown={boxSelect}>
+    <div className={styles.layer} data-live={live || undefined} data-opened={opened || undefined} data-packing={packing || undefined} onPointerDown={boxSelect}>
       <div className={styles.world} data-world data-zooming={view.zoom !== settled || undefined} style={{ transform: `translate(${view.ox}px, ${view.oy}px) scale(${view.zoom})` }}>
         <Inside cards={cards} labels={labels} zoom={settled} detail={detail} live={live} editor={editor} still={still} box={box} />
       </div>
@@ -206,12 +209,15 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
   const shown = cards.filter((c) => kept.has(c.id))
   const lit = useCanvasView((s) => (live ? [s.cardHovered, s.cardSelected, ...s.cardMulti, s.linking?.from].filter(Boolean).join(' ') : ''))
   const linkSel = useCanvasView((s) => (live ? s.linkSelected : null))
+  const opened = useCanvasView((s) => (live ? openedCard(s) : null))
   // What a card is folded into, all the way out (itself when it isn't).
   const outer = (id: string) => {
     let at = id
     for (let i = 0; i < 12 && folds.hidden.has(at); i++) at = folds.hidden.get(at)!
     return at
   }
+  // With a card's panel open (D-516): what it's tied to, as drawn (folded away, what it's in), and a package's members.
+  const tied = new Set(opened ? [opened, ...edges.flatMap((e) => (e.fromId === opened ? [e.toId] : e.toId === opened ? [e.fromId] : [])), ...(folds.members.get(opened) ?? []).map((m) => m.id)].map(outer) : [])
   const links = drawLinks(
     shown,
     edges,
@@ -293,6 +299,7 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
           h={heightOf(c)}
           tuck={folds.hidden.has(c.id) ? boxOf(c) : null}
           dim={outsiders.has(c.id)}
+          tied={tied.has(c.id)}
           parts={folds.count.get(c.id) ?? 0}
           rows={folds.rows.get(c.id)}
           carries={carriedBy(c.id)}
@@ -431,6 +438,7 @@ type BoxProps = {
   open: boolean
   // In an unfolded package's frame but not in it (D-242).
   dim?: boolean
+  tied?: boolean
   // The workspace's fill still coming: its evidence and features stand soft (D-466).
   filling?: boolean
   // An unfolded package (D-239): its box (band and frame round its members), and its members.
@@ -502,7 +510,7 @@ function LinkHandle({ linking, onPointerDown }: { linking: boolean; onPointerDow
 // An unfolded package (D-239): no card, a frame round its members and a band over it that is the package (its name,
 // rating, a cell per member, `[−]` to fold them in). The band takes the pointer (select, drag them all, its `›`); the
 // frame lets it through to the cards and the plane.
-function PackageFrame({ card, facts, zoom, live, editor, place, members = [] }: BoxProps & { place: Box }) {
+function PackageFrame({ card, facts, zoom, live, editor, place, tied, members = [] }: BoxProps & { place: Box }) {
   const { wid } = useWs()
   // Its own thread only: a message elsewhere doesn't draw it again (D-287).
   const thread = useThreadOn(live ? card.id : null)
@@ -519,10 +527,11 @@ function PackageFrame({ card, facts, zoom, live, editor, place, members = [] }: 
     if (e.shiftKey || useCanvasView.getState().packing) return toggleSelected(card.id)
     setSelection([card.id])
     if (!editor || !members.length) return
+    holdCard(card.id)
     setPressed(true)
     // Its members and what they carry; the package itself has no place of its own while unfolded.
     const ids = members.map((m) => m.id)
-    startGroupDrag(e, zoom, members[0], () => setPressed(false), [...ids, ...onPlane.carried(ids)], heldAt(e, place.x, place.y, zoom), card.id)
+    startGroupDrag(e, zoom, members[0], () => (setPressed(false), dropCard(card.id)), [...ids, ...onPlane.carried(ids)], heldAt(e, place.x, place.y, zoom), card.id)
   }
   // Dragged by its band, or carried whole by what holds it (a package it's in, D-291): the frame and band go 0.8 round
   // the point held with its members, as one; its marks where it lands only when it's the one dragged. A package inside
@@ -547,6 +556,7 @@ function PackageFrame({ card, facts, zoom, live, editor, place, members = [] }: 
         data-selected={selected || undefined}
         data-pressed={pressed || undefined}
         data-dragging={!!carried || undefined}
+        data-tied={tied || undefined}
         data-target={`card:${card.id}`}
       >
         <PackageBand
@@ -573,7 +583,7 @@ function PackageFrame({ card, facts, zoom, live, editor, place, members = [] }: 
   )
 }
 
-function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, parts, rows, carries, features, matched, open, counts, dim, filling }: BoxProps) {
+function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, parts, rows, carries, features, matched, open, counts, dim, tied, filling }: BoxProps) {
   const { wid } = useWs()
   // Its own thread only: a message elsewhere doesn't draw the card again (D-287).
   const thread = useThreadOn(live ? card.id : null)
@@ -615,6 +625,7 @@ function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, pa
       setPressed(true)
       return startGroupDrag(e, zoom, card, () => setPressed(false))
     }
+    holdCard(card.id)
     setSelection([card.id])
     setPressed(true)
     // By itself (D-358's one move): with what's folded into it (D-164), lined up by its own box (its parts are inside
@@ -628,7 +639,7 @@ function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, pa
       what: 'move a card',
       // Its own op (moveCard, moveCards: their undo words), as before the one move.
       commit: (dx, dy) => (carries.length ? moveCards(wid, [card, ...carries].map((c) => ({ card: c, to: [c.x + dx, c.y + dy] as [number, number] }))) : moveCard(wid, card, [card.x + dx, card.y + dy])),
-      onEnd: () => setPressed(false),
+      onEnd: () => (setPressed(false), dropCard(card.id)),
     })
   }
 
@@ -657,6 +668,7 @@ function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, pa
         data-pressed={pressed || moving || undefined}
         data-dragging={moving || undefined}
         data-dim={dim || undefined}
+        data-tied={tied || undefined}
         data-link-target={target || undefined}
         data-target={`card:${card.id}`}
         onPointerDown={press}
