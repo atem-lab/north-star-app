@@ -1,6 +1,6 @@
 # Media: pictures, video, sites and embeds (a plan, not decided)
 
-_2026-12-18. Agreed (D-514): §9 taken as recommended. M0 done: look A picked (D-515, `.demo/media/`). M1 planned in §8b; M1.1 built (data, rules reading both kinds, `scripts/move-media.mjs`; rules not deployed); M1.2 built (`lookLink`, not deployed); M1.3 built in part, M1.4 built (below)._
+_2026-12-18. Agreed (D-514): §9 taken as recommended. M0 done: look A picked (D-515, `.demo/media/`). M1 planned in §8b; M1.1 built (data, rules reading both kinds, `scripts/move-media.mjs`; rules not deployed); M1.2 built (`lookLink`, not deployed); M1.3 built in part, M1.4 and M1.5 built (below); M1 waits for the user to see it, then the deploys._
 
 Today a workspace can hold an image or a PDF only as a **document** (D-232, D-425): uploaded, kept in Storage,
 shown in a documents list, the document piece or the reader. There is no video, no site, no embed, and nothing you
@@ -238,6 +238,15 @@ it couldn't be. Checked by tests/flows/media.flow.mjs on Firebase in memory (`lo
 - Each is one undo step: the piece and its document together (a cascade, D-046).
 
 ### M1.5 Docs and the rest
+_Built 2026-12-18:_ a link's row and the lists say its site (`lengthOf`); the `doc-place` lesson (v3) opens with
+pictures and links (scene `media-place`), a what's-new line; the agent's `create_piece` offers `media`, not
+`document` (still taken); PieceSpine's gallery has the media kind; six situations in
+src/views/workspace/documents/media.situation.ts (pasted, refused, slow, failed, the write refused, a viewer) and
+tests/flows/media.flow.mjs (an address, other text, a paste while typing, undo, a picture). **Not done:**
+DocumentPiece kept its name (no `MediaPiece` file; its gallery holds the link and picture states), the piece isn't a
+part of its own, and check:bundle is over its budgets: a workspace 959 of 952 KB and right after the first screen 694
+of 689, over before media (956 and 692 at 1d1c9833); media adds about 3 KB. Raising them is the user's call.
+
 - Docs: a link is a row like any document (its site and address on the second line, a `↗`), opens in the reader as its
   card with `open ↗`; images as today. Its kind's mark and filter (`kinds`) include `link`.
 - Gallery: `MediaPiece.gallery.tsx` (image wide and tall, link with and without a picture, reading, failed, pointed

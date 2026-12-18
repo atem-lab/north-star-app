@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { create } from 'zustand'
 import { learn } from '../../../onboarding/events'
 import type { WithId } from '../../../data/hooks'
-import { DOC_LIMITS, filesAvailable, newDocument, renameDocument, useDocBody, useFileUrl, type Doc } from '../../../data/documents'
+import { DOC_LIMITS, filesAvailable, linkHost, newDocument, renameDocument, useDocBody, useFileUrl, type Doc } from '../../../data/documents'
 import { deleteFolder, makeFolder, moveDocument, renameFolder, type Folder } from '../../../data/folders'
 import { roleOf } from '../../../data/workspaces'
 import { NOTES_ID } from '../../../model/notes'
@@ -183,6 +183,7 @@ function DocRow({ d, path }: { d: WithId<Doc>; path?: string }) {
           <span className={styles.meta}>
             {placed && <Label className={styles.placed}>on the canvas</Label>}
             {path ? `${path} · ` : ''}
+            {d.kind === 'link' ? `${linkHost(d.url)} · ` : ''}
             {d.name} · {ago(d.createdAt)}
             {d.shared ? '' : ' · only you'}
           </span>

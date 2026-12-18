@@ -443,9 +443,12 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'doc-place', v: 2, format: 'lesson', roles: EDITORS, area: 'documents', since: 'D-234, D-349',
+    id: 'doc-place', v: 3, format: 'lesson', roles: EDITORS, area: 'documents', since: 'D-234, D-349, D-515',
     trigger: [{ event: 'piece-made', when: { kind: 'media' } }], after: ['piece-made'],
-    pages: [{ title: 'A document on the canvas', body: 'A placed document is a window anyone here can read. Unframe it to read it on the canvas itself.', scene: 'doc-place' }],
+    pages: [
+      { title: 'Pictures and links', tab: 'paste', body: 'Paste a picture, or a web address on its own, on the canvas: it goes where you look, for everyone here. Drop pictures in too. A link shows what its site says; `open` on its left edge goes there.', scene: 'media-place' },
+      { title: 'A document on the canvas', tab: 'document', body: 'A placed document is a window anyone here can read. Unframe it to read it on the canvas itself.', scene: 'doc-place' },
+    ],
   },
 
   // 7. Decks and days

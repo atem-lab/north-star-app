@@ -39,6 +39,8 @@ export function lengthOf(d: Doc) {
   if (d.kind === 'markdown') return d.words !== undefined ? (d.words >= 1000 ? `${(d.words / 1000).toFixed(1)}k w` : `${d.words} w`) : formatSize(d.size)
   if (d.kind === 'report') return `${d.sections ?? 0} §`
   if (d.kind === 'pdf' && d.pages) return `${d.pages} p`
+  // A link has no size: where it goes instead (D-515).
+  if (d.kind === 'link') return linkHost(d.url)
   return formatSize(d.size)
 }
 

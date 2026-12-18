@@ -88,6 +88,7 @@ export default example({
   states: {
     'at rest': two({ kind: 'plane', name: '01 Lunch' }, { kind: 'matrix', name: 'Rivals × features', w: 440, h: 300 }),
     'pointed at': two({ open: true }, { kind: 'table', name: 'Features', w: 440, h: 300, open: true }),
+    'media, in gold (D-515)': two({ kind: 'media', name: 'Markthalle Neun', w: 420, h: 440 }, { kind: 'media', name: 'Interviews: Kreuzberg offices', w: 440, h: 300, open: true }),
     'a short piece: the name first, the rest in ⋯': two({ kind: 'timeline', name: 'Roadmap', w: 560, h: 170, open: true }, { kind: 'matrix', name: 'Rivals × features by region', w: 440, h: 220, open: true }),
     'linked to a plane: link to… and unlink': two({ kind: 'matrix', name: 'Rivals × features', w: 440, h: 300, linked: true }, { kind: 'matrix', name: 'Rivals × features', w: 440, h: 520, linked: true, open: true }),
     'a tool pointed at: its word beside the spine': {

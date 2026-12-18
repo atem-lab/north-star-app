@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-18-media',
+    date: '2026-12-18',
+    title: 'Pictures and links on the canvas',
+    items: [
+      // D-515, media M1: a picture or an address pasted or dropped on the canvas, in gold.
+      { title: 'Paste a picture or a link', tab: 'paste', line: 'Paste a picture, or a web address on its own, on the canvas: it goes where you look, for everyone here.', scene: 'media-place', lessons: ['doc-place'] },
+    ],
+  },
+  {
     id: '2026-12-18-card-abilities',
     date: '2026-12-18',
     title: 'Card types that hold more',

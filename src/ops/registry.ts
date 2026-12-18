@@ -530,17 +530,17 @@ export const OPS: OpDef[] = [
   {
     name: 'create_piece',
     kind: 'piece',
-    summary: 'Put a piece on a canvas: a plane (cards go on it), a deck (tasks), a matrix, a table, a timeline, a documents list, or one document. Optionally stuck to a plane (a timeline: a deck or a plane).',
+    summary: 'Put a piece on a canvas: a plane (cards go on it), a deck (tasks), a matrix, a table, a timeline, a documents list, or media: one document, picture or link out of the documents. Optionally stuck to a plane (a timeline: a deck or a plane).',
     args: obj(
       {
-        kind: { type: 'string', enum: PIECE_KINDS },
+        kind: { type: 'string', enum: PIECE_KINDS.filter((k) => k !== 'document') },
         name: s(),
         canvas: s('the canvas it goes on (main for the first)'),
         matrix: matrixSpec,
         table: tableSpec,
         deck: deckSpec,
         setup: { type: 'object', description: "timeline or documents list: its setup as the piece stores it; left out, a blank one (a matrix, table or deck: use matrix / table / deck)" },
-        doc: s('document only: the shared document it shows'),
+        doc: s('media only: the shared document, picture or link it shows'),
         stuck_to: s('matrix, table, deck: the plane it sticks to; timeline: a deck or a plane'),
         where: obj({ near: s('right of this piece') }, ['near'], 'left out: beside what it sticks to, else under everything on the canvas'),
         handle,

@@ -32,7 +32,7 @@ const paste = (f, what) =>
 
 export default [
   {
-    name: 'media 1 an address pasted is a link piece, one undo step; other text makes nothing',
+    name: 'media 1 an address pasted is a link piece, one undo step; other text, or a paste while typing, makes nothing',
     seed: SEED,
     async run(f) {
       await seeded(f)
@@ -40,6 +40,17 @@ export default [
       await paste(f, { text: 'just some words' })
       await f.tick(600)
       if ((await media(f)).length) throw new Error('text that is no address made a piece')
+      // While typing (here a field of the page's own), the paste is the field's.
+      await f.read(() => {
+        const field = document.createElement('input')
+        field.id = 'typing'
+        document.body.append(field)
+        field.focus()
+      })
+      await paste(f, { text: 'https://www.example.org/typed', into: '#typing' })
+      await f.tick(600)
+      await f.read(() => document.getElementById('typing')?.remove())
+      if ((await media(f)).length) throw new Error('a paste while typing made a piece')
       await paste(f, { text: 'https://www.example.org/menu' })
       await f.until('a link piece with its page', async () => (await media(f)).some((t) => t.includes('A page on example.org')))
       if ((await past(f)) !== before + 1) throw new Error(`not one step: ${(await past(f)) - before}`)
