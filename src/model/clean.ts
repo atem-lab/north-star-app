@@ -5,7 +5,7 @@ import { AVAILABILITIES, CARD_FIELDS, CELL_KINDS, COL_W, CONFIDENCES, CRITERION_
 import { bytesOf as bytes } from './notes'
 import { findType, typeDef, type CardTypeDef, type TypeField } from './cardTypes'
 import { fromCardsDoc, toCardsDoc } from './cardMove'
-import { isOwnTypeId, OWN_FIELD_KINDS, OWN_TONES, FIELD_PLACES, OWN_LIST, ROW_NAME, TYPE_ICONS } from './ownTypes'
+import { isOwnTypeId, OWN_FIELD_KINDS, OWN_TONES, FIELD_PLACES, OWN_LIST, ROW_NAME, storedLinks, TYPE_ICONS, type CardTypeDoc } from './ownTypes'
 import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX } from './limits'
 import { SITE_NAME_MAX } from './limits'
 import { newId } from './scales'
@@ -135,6 +135,8 @@ export function cleanCardType(d: Raw, now: number) {
     : []
   const one = l && str(l.one, OWN_TYPE_NAME_MAX)?.trim()
   const group = l && listFields.find((f) => f.key === l.groupBy && f.kind === 'choice')?.key
+  // Its links to other types (D-517), read as the app reads them; whether each type came over is cleanCardTypes'.
+  const links = storedLinks({ id: d.id, name: d.name, plural: d.plural, tone: '', links: d.links } as CardTypeDoc)
   return compact({
     name: str(d.name, OWN_TYPE_NAME_MAX),
     plural: str(d.plural, OWN_TYPE_NAME_MAX),
@@ -144,6 +146,7 @@ export function cleanCardType(d: Raw, now: number) {
     fields: fields.length ? fields : undefined,
     holds: yes(d.holds),
     list: one ? compact({ one, many: str(l!.many, OWN_TYPE_NAME_MAX)?.trim() || undefined, fields: listFields.length ? listFields : undefined, groupBy: group }) : undefined,
+    links: links.length ? links : undefined,
     createdAt: num(d.createdAt) ?? now,
   })
 }
@@ -157,6 +160,12 @@ export function cleanCardTypes(list: readonly Raw[], now: number) {
     const fields = cleanCardType(d, now)
     if (!fields || types.length >= OWN_TYPES_MAX || types.some((t) => t.id === d.id)) skipped++
     else types.push({ id: d.id, fields })
+  }
+  // A link to a type that isn't there goes: the pack's are, a workspace's own only if it came over too.
+  for (const { fields } of types) {
+    const links = fields.links?.filter((k) => findType(k.to)?.fixed || types.some((t) => t.id === k.to))
+    if (links?.length) fields.links = links
+    else delete fields.links
   }
   return { types, skipped }
 }

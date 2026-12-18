@@ -283,3 +283,10 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     relations: linksOf(d, plural),
   }
 }
+
+// A type's links as stored, read as the app reads them (linksOf: a crafted entry left out): what its changes start from,
+// and what a file brings over.
+export function storedLinks(d: CardTypeDoc): StoredLink[] {
+  const def = ownTypeDef(d)
+  return def.relations.map((r) => ({ to: r.to, kind: r.kind, ...(r.there !== def.plural ? { there: r.there } : {}), ...(r.expected ? { must: true } : {}) }))
+}

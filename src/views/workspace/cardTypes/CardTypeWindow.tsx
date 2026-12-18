@@ -151,7 +151,7 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [],
       <div className={styles.body} data-whole={mapped || undefined}>
         {mapped ? (
           <div className={styles.form}>
-            <TypeMap types={all} />
+            <TypeMap types={all} change={edit && ((id, links) => edit.change(id, { links }))} />
           </div>
         ) : naming ? (
           <NewType

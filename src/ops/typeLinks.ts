@@ -1,17 +1,11 @@
 // How a workspace's own type links to other types, changed (D-517, docs/specs/card-types.md §9 step 5.2): steps that name
 // each link by the type it goes to, used by `create_card_type` and `update_card_type` (cardTypes.ts), and what a deleted
 // type takes from the others. Pure: no Firebase.
-import { ownTypeDef, type CardTypeDoc, type LinkSteps, type StoredLink } from '../model/ownTypes'
+import { storedLinks, type CardTypeDoc, type LinkSteps, type StoredLink } from '../model/ownTypes'
 import { LINK_KINDS } from '../model/edges'
 import { OWN_LINKS_MAX, OWN_TYPE_NAME_MAX } from '../model/limits'
 import { kept } from '../model/words'
 import { refuse } from './util'
-
-// A type's links as stored, read as the app reads them (ownTypes.ts' linksOf: a crafted entry left out).
-function storedLinks(d: CardTypeDoc): StoredLink[] {
-  const def = ownTypeDef(d)
-  return def.relations.map((r) => ({ to: r.to, kind: r.kind, ...(r.there !== def.plural ? { there: r.there } : {}), ...(r.expected ? { must: true } : {}) }))
-}
 
 // The type's links after the steps. `known`: the ids of every type there is, the pack's and the workspace's own. A new
 // link with no kind said `relates`.

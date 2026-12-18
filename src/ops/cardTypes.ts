@@ -3,12 +3,13 @@
 // (§5.2). A card of it later in the same batch is built on the projection, whose types hold it (registry.ts' build);
 // nothing here writes the registry. Pure: no Firebase.
 import { findType, typesInOrder, type CardTypeDef, type TypeField } from '../model/cardTypes'
-import { fieldKeyFor, FIELD_PLACES, isOwnTypeId, isTypeIcon, listOf, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_TONES, readNumber, ROW_NAME, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type OwnFieldKind, type StoredField, type StoredList } from '../model/ownTypes'
+import { fieldKeyFor, FIELD_PLACES, isOwnTypeId, isTypeIcon, listOf, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_TONES, readNumber, ROW_NAME, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type LinkSteps, type OwnFieldKind, type StoredField, type StoredList } from '../model/ownTypes'
 import { LONG_TEXT_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX, TAG_MAX, TAGS_MAX, TITLE_MAX } from '../model/limits'
 import { kept, norm } from '../model/words'
 import type { AnyType } from '../model/cards'
 import { DELETE, isDelete, type Delete, type OpCtx, type Plan, type Write } from './types'
 import { handleOf, refuse } from './util'
+import { linksAfter, linksWithout } from './typeLinks'
 
 const OP = 'create_card_type'
 
@@ -168,6 +169,9 @@ export type UpdateCardTypeArgs = FieldSteps & {
   list?: { one?: string; many?: string; groupBy?: string | null } | null
   // Its list's fields, by the same steps as the type's (add, rename, drop, turn, choices, order; no place).
   listFields?: Omit<FieldSteps, 'place'>
+  // The links its cards are expected to have (D-517), by the type each goes to (typeLinks.ts). Links already drawn
+  // between cards stay as they are.
+  links?: LinkSteps
 }
 
 // Changes a workspace's own type (card-types.md §5.3: renaming anything, a field added, placed, moved, turned or
@@ -210,6 +214,11 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
     if (!args.holds && had.holds) for (const c of ctx.ws.cards) if (c.type === had.id && c.memberIds?.length) onCards.push({ coll: 'cards', id: c.id, patch: { memberIds: DELETE, updatedAt: ctx.now } })
   }
   onCards.push(...listChange(ctx, had, args, patch))
+  if (args.links !== undefined) {
+    const known = new Set<string>([...typesInOrder(), ...(ctx.ws.cardTypes ?? [])].map((t) => t.id))
+    const links = linksAfter(UPDATE, had, args.links, known)
+    if (JSON.stringify(links) !== JSON.stringify(had.links ?? [])) patch.links = links.length ? links : DELETE
+  }
   if (STEP_NAMES.some((k) => args[k] !== undefined)) {
     const was = storedOf(had)
     const { fields, off, cut, now } = fieldsAfter(was, args)
@@ -424,7 +433,9 @@ export function deleteCardType(ctx: OpCtx, args: { type: string }): Plan {
   if (!had) refuse(DROP, `${String(args.type)} isn't a card type of this workspace`, "the Founder pack's six stay; a workspace's own type's id starts with ct-")
   const n = ctx.ws.cards.filter((c) => c.type === had.id).length
   if (n) refuse(DROP, `${n} card${n === 1 ? ' is' : 's are'} ${had.name}`, 'delete them first, or give them another type')
-  return { op: DROP, label: `delete card type ${had.name}`, writes: [{ coll: 'cardTypes', id: had.id, del: true }], ids: {}, meta: { kind: 'card type' } }
+  // The other types' links to it go with it, so undo brings both back.
+  const others: Write[] = linksWithout(ctx.ws.cardTypes ?? [], had.id).map((o) => ({ coll: 'cardTypes', id: o.id, patch: { links: o.links.length ? o.links : DELETE, updatedAt: ctx.now } }))
+  return { op: DROP, label: `delete card type ${had.name}`, writes: [{ coll: 'cardTypes', id: had.id, del: true }, ...others], ids: {}, meta: { kind: 'card type' } }
 }
 
 // A workspace's own type's fields as given (by label or key) read into `values.<key>` changes: a value as its field

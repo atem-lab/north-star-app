@@ -1,8 +1,11 @@
 // A type's links changed by steps (D-517, step 5.2): what each step keeps, what is refused, what a deleted type takes.
 import { describe, expect, it } from 'vitest'
 import { linksAfter, linksWithout } from '../../src/ops/typeLinks'
-import { ownTypeDef, type CardTypeDoc, type LinkSteps, type StoredLink } from '../../src/model/ownTypes'
+import { type CardTypeDoc, type LinkSteps, type StoredLink } from '../../src/model/ownTypes'
 import { OWN_LINKS_MAX } from '../../src/model/limits'
+import { deleteCardType, updateCardType } from '../../src/ops/cardTypes'
+import { cleanCardTypes } from '../../src/model/clean'
+import { DELETE, type OpCtx } from '../../src/ops/types'
 
 const doc = (id: string, links?: StoredLink[]): CardTypeDoc => ({ id, name: 'Case', tone: 'lime', ...(links ? { links } : {}) })
 const known = new Set(['idea', 'problem', 'customer', 'ct-case', 'ct-partner', ...Array.from({ length: 12 }, (_, i) => `ct-t${i}`)])
@@ -21,7 +24,7 @@ describe('linksAfter', () => {
   })
   it('gives what the app reads back the same', () => {
     const links = after([IDEA], { set: [{ to: 'problem', kind: 'solves' }] })
-    expect(after(ownTypeDef(doc('ct-case', links)) && links, {})).toEqual(links)
+    expect(after(links, {})).toEqual(links)
   })
   it('makes room with a drop in the same step, and refuses one too many', () => {
     const full = Array.from({ length: OWN_LINKS_MAX }, (_, i) => ({ to: `ct-t${i}`, kind: 'for' }))
@@ -43,5 +46,28 @@ describe('linksWithout', () => {
   it('takes the links to a deleted type from the others, and leaves the rest', () => {
     const types = [doc('ct-gone', [{ to: 'ct-case', kind: 'for' }]), doc('ct-case', [IDEA, { to: 'ct-gone', kind: 'relates' }]), doc('ct-partner', [{ to: 'ct-gone', kind: 'for' }]), doc('ct-t1', [IDEA])]
     expect(linksWithout(types, 'ct-gone')).toEqual([{ id: 'ct-case', links: [IDEA] }, { id: 'ct-partner', links: [] }])
+  })
+})
+
+describe('the ops', () => {
+  const ctx = (cardTypes: CardTypeDoc[]) => ({ ws: { cardTypes, cards: [], listRows: [] }, actor: { uid: 'alice', name: 'Alice' }, now: 9, newId: () => 'n' }) as unknown as OpCtx
+  it('writes only the links, nothing when they are as they were, and none as no field', () => {
+    const has = doc('ct-case', [IDEA])
+    expect(updateCardType(ctx([has]), { type: 'ct-case', links: { set: [{ to: 'idea', kind: 'solves' }] } }).writes).toEqual([{ coll: 'cardTypes', id: 'ct-case', patch: { links: [{ ...IDEA, kind: 'solves' }], updatedAt: 9 } }])
+    expect(updateCardType(ctx([has]), { type: 'ct-case', links: { set: [{ to: 'idea', kind: 'for' }] } }).writes).toEqual([])
+    expect(updateCardType(ctx([has]), { type: 'ct-case', links: { drop: ['idea'] } }).writes[0].patch).toEqual({ links: DELETE, updatedAt: 9 })
+  })
+  it('takes the links to a deleted type with it, in the same step', () => {
+    const { writes } = deleteCardType(ctx([doc('ct-gone'), doc('ct-case', [IDEA, { to: 'ct-gone', kind: 'for' }]), doc('ct-partner', [{ to: 'ct-gone', kind: 'for' }]), doc('ct-t1')]), { type: 'ct-gone' })
+    expect(writes).toEqual([{ coll: 'cardTypes', id: 'ct-gone', del: true }, { coll: 'cardTypes', id: 'ct-case', patch: { links: [IDEA], updatedAt: 9 } }, { coll: 'cardTypes', id: 'ct-partner', patch: { links: DELETE, updatedAt: 9 } }])
+  })
+})
+
+describe('a file brought in', () => {
+  it('keeps the links between types that came over, and drops the rest', () => {
+    const raw = [{ ...doc('ct-case', [IDEA, { to: 'ct-partner', kind: 'for' }, { to: 'ct-left', kind: 'for' }, { to: 'problem', kind: 'eats' }]) }, { ...doc('ct-partner', [{ to: 'ct-left', kind: 'for' }]), name: 'Partner' }]
+    const { types } = cleanCardTypes(raw as never, 1)
+    expect(types[0].fields.links).toEqual([IDEA, { to: 'ct-partner', kind: 'for' }])
+    expect(types[1].fields).not.toHaveProperty('links')
   })
 })
