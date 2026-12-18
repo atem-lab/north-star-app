@@ -8992,7 +8992,7 @@ import cleaner's output for every type. The workspace's budget 920 → 921 KB fo
 edit, links, unframed). Five directions (`.demo/piece-look/`), then the spine's variants (`.demo/piece-spine/`), then
 three open questions on "Araçlı sırt" (`.demo/spine-tools/`), then the far view and the name's room
 (`.demo/spine-final/`, port 5471).
-**Decision:** a framed piece wears a coloured column on its left edge, the piece spine: kind icon, the name written up
+**Decision:** a framed piece wears a coloured column on its left edge (graphite with a strip of its colour since D-513; edit resizes from every edge since D-513), the piece spine: kind icon, the name written up
 it, its tools as icon buttons while pointed at (replacing the band, the name in the top edge with its kind tab, and the
 console pill). Links as today with `⇆ 01` on the lens's spine (L0: the user, "L2 yi seçmemiştim ben, L0 ı seçmiştim");
 tools that don't fit go into `⋯`, a menu with their words (O2); the name's whole length is kept before tools, one tool
@@ -9143,8 +9143,9 @@ never swept (one small document per address that asked).
 everything off the piece); `done` was filled in the piece's colour at rest (`primary`, the only filled one, and the same
 fill the others get only when pointed at); `delete` was red but never filled when pointed at. The user asked for one
 behaviour per kind of control, not one per button.
-**Decision:** in the kit's `Cells` (Button's and Menu's `data-cell`) every cell looks and acts the same: at rest only its
-glyph in the column's ink, never a fill, whatever its tone; pointed at, with the keyboard or its menu open, a block of the
+**Decision:** in the kit's `Cells` (Button's and Menu's `data-cell`) every cell looks and acts the same (its look since
+D-513: a menu's square, a soft wash with the glyph dim, the strongest ink when pointed at, the tag on a menu's frame;
+deleting on a red wash): at rest only its glyph in the column's ink, never a fill, whatever its tone; pointed at, with the keyboard or its menu open, a block of the
 column's ink with the glyph in `--cell-ink`; its word on the tag beside the column, in edit too. The only tone a cell keeps
 is deleting's: its glyph red at rest, a red block (`--danger`, `--on-danger`) when pointed at. `SpineTool`'s `tone` is
 `danger` only; `done` is a plain tool (it stays first). This changes E3's "nothing over the piece" only for the passing tag.
@@ -9317,3 +9318,27 @@ check:scenes (81) on the moved stage. Pushed 2026-12-18 by another session's pus
 Rules deployed 2026-12-18 (the user: "kuralları deploy et"), test:rules 954 first; a workspace's budget 952 KB (the
 user's call). **Not yet:** the six's old collections and `cardsIn`
 (the user's call); a refused rename leaves the typed name in the window's field until it is reopened (CommitField).
+
+### D-513 · 2026-12-18 · Built, the user to see it in the real app (the user, from `.demo/spine-colors/`: "4 e bayıldımmmm … hem renkleri koruyoruz hemde gözü yormadan"; then "şu anki edit modu kalsın … sadece normal ve edit mode da buttonların davranışı ve görüntüsünün birbirleri ile alakalı olmasını isterim. Link için de grafit köprü olsun … bir kablo ile birbirine bağlı olanlarda linkin üzerine gelince de keşke unlink buttonu görsem"; then "edit modunda … her kenar ve köşeden olcak şekilde yap" and "Sağ tıklayınca çıkan paneldeki buttonlar gibi yapsak? … Ayrıca tool tip de buna göre güncellenmeli"): a quieter piece spine, its tools as a menu's squares, a graphite seam, unlink on the line
+**What:** (1) **At rest** a piece's spine is graphite (`--piece-card`), its kind's colour only in a strip along its
+outer edge (`--piece-spine-strip`, 3 px) and in its glyph; its name in the page's ink. The flag the same (graphite,
+the strip), its thin line still the kind's colour. (2) **Edit stays E3** (black, its glyph and name in the kind's
+colour, a line on its inner edge and round the piece); black in both themes, it reads dark's colours (`data-ground`,
+D-421). (3) **Its tools look and act the same at rest and in edit, as a menu's squares** (the kit's `Cells`, Button's
+`data-cell`, replacing D-505's "no fill at rest, a block when pointed at"): a soft wash (`--wash-2`), the glyph dim;
+pointed at, with the keyboard or its menu open, the glyph in the strongest ink; deleting red on a red wash. The word
+beside is a tag on a menu's frame (PromptFrame) in the strongest ink. (4) **The seam a graphite bridge:** touching,
+a graphite band with a line in the plane's colour down its middle; apart, the line as before. Its `unlink` a cell as
+the spine's, graphite, its glyph in the plane's colour. (5) **`unlink` on the line too:** an editor pointing at the
+line between a plane and a lens linked from further off (an unseen wider stroke holds the pointer), or at either
+piece, gets `unlink` in the line's middle, as the touching seam has it in its. (6) **In edit a framed piece resizes
+from every edge and corner** (D-500 had none on the spine's side): the handles inside the edge, over the spine.
+**Why:** the full-colour spines and seams were loud on a canvas of many pieces; the strip keeps the colour without
+tiring the eye; tools that look one way at rest and another in edit read as two things.
+**Alternatives** (`.demo/spine-colors/`, `.demo/spine-edit/`, port 5290): a muted block, a dark tint with coloured
+words, the glyph alone, a coloured cap, paper, colour only when pointed at; for edit a black spine with a muted line,
+the strip as the frame, a wider strip; for the seam a muted band, a thin line like the strip.
+**Checked:** typecheck, vitest (1433), check:tokens, check:kit, check:gallery, check:lessons, check:repeats --names,
+check:flows seam and spine; in headless Chrome on the situations' stage, dark and light: rest, edit, a tool pointed
+at in both, the tag, the seam's and the line's `unlink`, the left edge dragged (the box grew left). **Not yet:** the
+user to see it in the real app; touch.

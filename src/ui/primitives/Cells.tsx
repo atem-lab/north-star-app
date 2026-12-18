@@ -1,8 +1,8 @@
 // A column of tools as cells (D-503, a piece's spine): stacked with no gap, every glyph alone in it (a Button, a Menu's
-// trigger) a cell as wide as the column, a block of its ink when pointed at (Button's `data-cell`, `--cell-ink`). The
-// one pointed at or with the keyboard says its word on a tag beside the column, level with it (`say`, on by default;
-// never while its menu is open). The tag is only seen: the button keeps its name. Its colours: `--cell-say` (the tag)
-// and `--cell-say-ink` (its words). Apart from ButtonGroup, so what only a workspace uses stays out of the first load.
+// trigger) a cell as wide as the column, as a menu's square: a soft wash, its glyph dim, the strongest ink when pointed
+// at (Button's `data-cell`, D-513). The one pointed at or with the keyboard says its word on a tag beside the column,
+// level with it, on a menu's frame (`say`, on by default; never while its menu is open). The tag is only seen: the
+// button keeps its name. Apart from ButtonGroup, so what only a workspace uses stays out of the first load.
 import { useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 import { InCells } from './rows'
 import { Label } from './Label'

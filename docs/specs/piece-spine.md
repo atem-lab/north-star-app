@@ -15,15 +15,16 @@ Not to be confused with the workspace's spine (D-496, `Spine.tsx`, the HUD's pap
 
 ## 1. The look, state by state
 
-**At rest.** A column 28 screen px wide down the piece's left edge, in the kind's colour (`--kind`,
-`PIECE_TONE`), ink dark on it. From the top: the kind's icon, then the name written up the spine (bottom to top,
+**At rest.** A column 28 screen px wide down the piece's left edge, graphite (`--piece-card`), the kind's colour
+(`--kind`, `PIECE_TONE`) only in a 3 px strip along its outer edge (`--piece-spine-strip`) and in its glyph; the name
+and tools in the page's ink (D-513, replacing the column in the kind's colour with dark ink). From the top: the kind's icon, then the name written up the spine (bottom to top,
 Mona Sans caps, `nameNum` dimmer). The contents start right of it. No band on top, no name in the top edge, nothing
 outside the piece.
 
 **Pointed at** (or tapped once on touch, or the keyboard in it). The spine widens to 40 px over the contents (the
 contents don't move) and shows its tools as a column of icon buttons under the kind's icon (the kit's ButtonGroup
-`cells`), the one pointed at or reached by the keyboard saying its short word on a tag in the piece's colour beside
-the spine (not in edit). Order, first to last: `focus`, `edit`, `link to…` and, once stuck, `unlink` (lenses),
+`cells`), the one pointed at or reached by the keyboard saying its short word on a tag on a menu's frame beside
+the spine (D-513). Order, first to last: `focus`, `edit`, `link to…` and, once stuck, `unlink` (lenses),
 `frame`/`unframe`, `comments`, `where`, then the kind's own (a table's pager, a timeline's weeks, the documents'
 tools). What doesn't fit goes into `⋯` (O2), which opens the kit's menu panel (D-482) beside the spine; it and the
 piece's right-click are one menu of its tools as squares (`spineEntries`, D-503), the right-click adding comment and
@@ -39,29 +40,32 @@ one slot always (`focus`, or `done` in edit) plus `⋯`. Only a very long name o
 its whole name on hover.
 
 **Linked: the seam (D-503, replacing L0's `⇆ 01` on the spine, picked from `.demo/piece-polish/`).** A stuck lens sits
-against its plane, no gap. Along the edge they share, a band in the plane's colour, 4 screen px, 6 while either is
-pointed at, with `unlink` in its middle for an editor (its word names the plane); apart, a line in the plane's
+against its plane, no gap. Along the edge they share, a graphite band with a 2 px line in the plane's colour down its
+middle (D-513), 4 screen px, 6 while either is pointed at, with `unlink` in its middle for an editor (its word names
+the plane); apart, a line in the plane's colour, and pointing at it (an unseen wider stroke holds the pointer) or at
+either piece puts `unlink` in the line's middle (D-513). `unlink` is a spine's cell: graphite, its glyph in the plane's
 colour. A lens stuck before D-503 sits a grid step out, the seam filling the step, until its plane next moves. The
 spine's `link to…` and `unlink` link and unlink; nothing about the plane on the spine or the flag.
 
 **Polish (D-503).** The icons are one outline set ("Çizgi"): the kinds' and the tools' on a 20 grid, a 1.6 stroke,
 square ends. The glyph and each tool sit in a cell a little taller than a control (34 px) at 18 px; a hairline over
-the tools; a tool pointed at is a block of the spine's ink with its glyph in the kind's colour (in edit the other way
-round). Every tool alike (D-505): none filled at rest, a block when pointed at, its word on a tag beside the spine,
-in edit too; only deleting keeps its red. It opens at once. Pieces have no corner L's: a peer's selection and a drag's landing are a line round it,
+the tools. Every tool alike, at rest and in edit (D-505, its look D-513): a menu's square, a soft wash (`--wash-2`)
+with the glyph dim; pointed at, focused or its menu open, the glyph in the strongest ink; its word on a tag on a menu's
+frame beside the spine; only deleting keeps its red (glyph red, a red wash when pointed at). It opens at once. Pieces have no corner L's: a peer's selection and a drag's landing are a line round it,
 edit's corner handles small squares inside, its line inside the edge drawn over the contents.
 
 **Edit (E3).** Nothing is added outside the piece, its size, place, spine width and contents stay exactly as when
 done (the user's rule: what you see while moving and sizing is what you get). The spine turns black, its icon,
-tools and name in the kind's colour; a 1.5 px line in the kind's colour inside the piece's edge; the resize handles
-inside the edge in the kind's colour (none on the spine's side). Tools: `done`, `frame`/`unframe`,
+name in the kind's colour, its tools as at rest (D-513; black in both themes, so it reads dark's colours,
+`data-ground`); a 1.5 px line in the kind's colour inside the piece's edge; the resize handles inside the edge in the
+kind's colour, on every corner and edge, the spine's side too (D-513). Tools: `done`, `frame`/`unframe`,
 `move to…`, `also on…`, `delete` (its glyph red, a red block when pointed at), the rest into `⋯` as above. The name is typed where it reads, on the spine
 (Enter or Escape ends edit, as `done`). No `>` and no `17/80`: the limit stays (`PIECE_NAME_MAX`). `delete` still
 asks in the hazard confirm.
 
 **Small on the screen: the flag.** When a piece is narrower than 240 or shorter than 110 screen px, its spine thins
-to a 6 px line in its colour and the name becomes a flag: a block in the same colour across the top-left, inside the
-piece, starting where the line starts (a Γ). The flag is as wide as the name, never wider than the piece, two lines
+to a 6 px line in its colour and the name becomes a flag: a graphite block with the strip on its edge (D-513) across
+the top-left, inside the piece, starting where the line starts (a Γ). The flag is as wide as the name, never wider than the piece, two lines
 at most (Mona Sans 12 px caps; 10 px under 150 px wide, 9 under 100, where the kind's icon drops out). Decided per piece from the shown zoom, so a big plane
 may still wear its spine while a short timeline beside it flies a flag. No tools while flagged: a double-click
 focuses, a drag on the flag moves (as the spine does). This replaces the name growing down onto the piece (D-372)
@@ -72,8 +76,8 @@ landing L's as today.
 
 **Unframed (`open`).** See §4: not settled.
 
-**Light theme.** The spine's colours are the piece's `--kind-*` set (D-498), which already has light values; the
-ink on it stays dark in both. E3's black spine stays black in light.
+**Light theme.** The spine's strip and glyph are the piece's `--kind-*` set (D-498), which already has light values;
+the graphite is light's `--piece-card`. E3's black spine stays black in light, in dark's colours.
 
 **Reduced motion.** The 40 px widening and the `⋯` panel appear without the slide.
 

@@ -390,6 +390,7 @@
   --piece-spine: calc(28px * var(--ui));
   --piece-spine-open: calc(40px * var(--ui));
   --piece-spine-thin: calc(6px * var(--ui));
+  --piece-spine-strip: calc(3px * var(--ui)); /* its kind's colour along its outer edge, the rest graphite (D-513) */
   --mark-size: calc(34px * var(--ui)); /* North Star's mark in the HUD (the kit's --name-size): across the wide spine's inside, the same on the workspaces page (D-496) */
   --scroll-size: var(--space-2); /* the bar's width, its track */
   --underline-offset: calc(3px * var(--ui));

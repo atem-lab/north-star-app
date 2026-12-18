@@ -21,6 +21,17 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-18-quiet-edges',
+    date: '2026-12-18',
+    title: 'Quieter pieces',
+    items: [
+      // D-513: a piece's edge graphite with a strip of its colour, its tools as a menu's squares, unlink on the line too.
+      { title: 'Quieter edges', tab: 'edges', line: 'A piece’s left edge is graphite now, its colour a thin strip and its icon; its tools look the same in edit.', lessons: [] },
+      { title: 'Resize from every side', tab: 'resize', line: 'In edit a piece resizes from every edge and corner, its left side too.', lessons: [] },
+      { title: 'Unlink from the line', tab: 'unlink', line: 'Point at the line between a plane and a piece linked from further off: `unlink` waits in its middle.', lessons: ['piece-made'] },
+    ],
+  },
+  {
     id: '2026-12-18-one-behaviour',
     date: '2026-12-18',
     title: 'Every button alike',

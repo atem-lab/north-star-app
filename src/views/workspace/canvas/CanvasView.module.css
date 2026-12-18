@@ -151,19 +151,23 @@
   border-color: var(--accent-cyan);
 }
 
-/* A link between a plane and what's stuck to it (D-215) as a seam (D-503): in the plane's colour (`--host`), screen-sized
-   by `--zs`. Touching, a band along the edge they share, wider while either is under the pointer; apart, a line. */
+/* A link between a plane and what's stuck to it (D-215) as a seam (D-503): a graphite bridge, the spines' ground, with a
+   line in the plane's colour (`--host`) down its middle (D-513); screen-sized by `--zs`. Touching, a band along the edge
+   they share, wider while either is under the pointer; apart, a line. */
 .seam {
   --t: calc(var(--space-1) * var(--zs, 1));
+  --core: calc(var(--line-w-bold) * var(--zs, 1));
+  --seam-to: to bottom;
   position: absolute;
   z-index: var(--z-2);
   width: var(--t);
-  background: var(--host);
+  background: linear-gradient(var(--seam-to), var(--piece-card) calc(50% - var(--core) / 2), var(--host) 0, var(--host) calc(50% + var(--core) / 2), var(--piece-card) 0);
   pointer-events: none;
   translate: 0 calc(var(--t) / -2);
 }
 
 .seam[data-across] {
+  --seam-to: to right;
   translate: calc(var(--t) / -2) 0;
 }
 
@@ -184,19 +188,12 @@
   --t: max(calc(1.5 * var(--space-1) * var(--zs, 1)), var(--gap));
 }
 
-/* Its `unlink`, in its middle at screen size: the kit's one that goes, a block in the plane's colour (its go colours
-   are the plane's here); cyan when pointed at, as every one that goes. Down a side seam
-   it hangs left of it, so it never covers a spine (the lens's when it's on the right, the plane's when on the left). */
-/* The seam's `unlink`: a cell of a spine in the plane's colour, as every tool on a piece is (D-508): its glyph in the
-   spine's ink, a block of that ink when pointed at, its word on a tag beside it. */
+/* The seam's `unlink`, in its middle at screen size (on a line apart, in the line's middle): a cell of a spine, as every
+   tool on a piece is (D-508, D-513): graphite, its glyph in the plane's colour, the strongest ink when pointed at, its
+   word on a tag on a menu's frame. Down a side seam it hangs left of it, so it never covers
+   a spine (the lens's when it's on the right, the plane's when on the left). */
 .unlinkAt {
-  --fg: var(--on-accent);
-  --fg-dim: var(--on-accent);
-  --fg-strong: var(--on-accent);
-  --state-hover: color-mix(in srgb, var(--on-accent) var(--mix-pick), transparent);
-  --cell-ink: var(--host);
-  --cell-say: var(--host);
-  --cell-say-ink: var(--on-accent);
+  --spine-ground: var(--piece-card);
   --button-h: var(--spine-cell);
   --spine-cell: calc(var(--control) + var(--space-1));
   position: absolute;
@@ -208,10 +205,14 @@
 .unlinkAt > * {
   position: absolute;
   width: var(--piece-spine-open);
-  background: var(--host);
-  color: var(--on-accent);
+  background: var(--spine-ground);
+  color: var(--fg);
   translate: -50% -50%;
   scale: var(--zs, 1);
+}
+
+.unlinkAt [data-cell]:not(:hover, :focus-visible) > svg {
+  color: var(--host);
 }
 
 .unlinkAt[data-across] > * {
@@ -233,6 +234,14 @@
 .bondLine line {
   stroke: var(--host);
   stroke-width: calc(2 * var(--line-w) * var(--zs, 1));
+}
+
+/* The line's hold for the pointer (D-513): wider than the line and unseen, so pointing at the cable lights it and an
+   editor gets `unlink` in its middle. */
+.bondLine line[data-hold] {
+  stroke: transparent;
+  stroke-width: calc(var(--space-3) * var(--zs, 1));
+  pointer-events: stroke;
 }
 
 .bondLine[data-lit='true'] line {
@@ -421,7 +430,7 @@
   pointer-events: none;
 }
 
-/* Its spine (D-500): the kind's colour down its left edge, as wide as the spine on the screen. */
+/* Its spine (D-500, D-513): graphite down its left edge with the kind's strip, as wide as the spine on the screen. */
 .ghostWindow::after {
   content: '';
   position: absolute;
@@ -429,7 +438,8 @@
   bottom: calc(-1 * var(--line-w));
   left: calc(-1 * var(--line-w));
   width: calc(var(--piece-spine) / var(--z, 1));
-  background: var(--kind);
+  background: var(--piece-card);
+  box-shadow: inset calc(var(--piece-spine-strip) / var(--z, 1)) 0 0 var(--kind);
 }
 
 .piece[data-morph='framed'] {

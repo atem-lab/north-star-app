@@ -1,20 +1,11 @@
-/* A piece's spine (PieceSpine.tsx, D-500, docs/specs/piece-spine.md). Screen-sized: a column in the kind's colour down
-   the piece's left edge, ink black on it (`--on-accent`, D-498), what stands on it (the kit's Button and Menu) reading
-   that ink. Opened it widens over the contents, which never move; in edit it turns black and the colour goes to its
-   ink; flagged it is a line and the name a block across the top-left. */
+/* A piece's spine (PieceSpine.tsx, D-500, docs/specs/piece-spine.md). Screen-sized: a graphite column down the piece's
+   left edge, its kind's colour only in a strip along its outer edge and in its glyph (D-513); its name and tools in the
+   page's ink. Opened it widens over the contents, which never move; in edit it turns black (dark's colours in both
+   themes, `data-ground`) and its glyph and name take the kind's colour; flagged it is a line and the name a block across
+   the top-left. Its tools look and act the same at rest and in edit, as a menu's squares: a soft wash, the glyph dim,
+   the strongest ink when pointed at, the word on a tag on a menu's frame (the kit's `Cells`, D-503, D-505, D-513). */
 .spine {
-  --fg-strong: var(--on-accent);
-  --fg-dim: var(--on-accent);
-  --fg: var(--on-accent);
-  --state-hover: color-mix(in srgb, var(--on-accent) var(--mix-pick), transparent);
-  --state-press: color-mix(in srgb, var(--on-accent) var(--mix-near), transparent);
-  --button-go: var(--on-accent);
-  --button-go-ink: var(--kind);
-  /* Its tools are the kit's cells (the kit's `Cells`, D-503): pointed at, a block of the spine's ink with the glyph in
-     its colour; the word beside it on a tag in its colour. */
-  --cell-ink: var(--kind);
-  --cell-say: var(--kind);
-  --cell-say-ink: var(--on-accent);
+  --spine-ground: var(--piece-card);
   /* A tool's cell (D-503): a little taller than a control, so its 18 px glyph has air above and below. */
   --button-h: var(--spine-cell);
   --spine-cell: calc(var(--control) + var(--space-1));
@@ -27,27 +18,24 @@
   flex-direction: column;
   align-items: stretch;
   width: var(--piece-spine);
-  background: var(--kind);
-  color: var(--on-accent);
+  background: var(--spine-ground);
+  color: var(--fg);
+  box-shadow: inset var(--piece-spine-strip) 0 0 var(--kind);
 }
 
 .spine[data-open] {
   width: var(--piece-spine-open);
 }
 
-/* Edit (E3): black, its glyph, tools and name in the kind's colour; its tools act as at rest (D-505). */
+/* Edit (E3): black, a line in the kind's colour on its inner edge, its glyph and name in that colour; its tools as at
+   rest (D-513). */
 .spine[data-editing] {
-  --fg-strong: var(--kind);
-  --fg-dim: var(--kind);
-  --fg: var(--kind);
-  --state-hover: color-mix(in srgb, var(--kind) var(--mix-pick), transparent);
-  --state-press: color-mix(in srgb, var(--kind) var(--mix-near), transparent);
-  --button-go: var(--kind);
-  --button-go-ink: var(--on-accent);
-  --cell-ink: var(--on-accent);
-  background: var(--on-accent);
-  color: var(--kind);
+  --spine-ground: var(--bg);
   box-shadow: inset calc(-1 * var(--line-w)) 0 0 var(--kind);
+}
+
+.spine[data-editing] .name {
+  color: var(--kind);
 }
 
 /* Its kind, on top: the glyph at a tool's size in a tool's cell (D-503). */
@@ -56,6 +44,7 @@
   display: grid;
   place-items: center;
   height: var(--spine-cell);
+  color: var(--kind);
   font-size: var(--tool-icon);
 }
 
@@ -133,9 +122,12 @@
   pointer-events: none;
 }
 
-/* Flagged: a line in the kind's colour, the name a block across the top-left from it (a Γ). */
+/* Flagged: a line in the kind's colour, the name a block across the top-left from it (a Γ): graphite with the strip
+   on its edge, as the spine is. */
 .spine[data-flag] {
   width: var(--piece-spine-thin);
+  background: var(--kind);
+  box-shadow: none;
 }
 
 .flag {
@@ -147,8 +139,9 @@
   align-items: flex-start;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-2);
-  background: var(--kind);
-  color: var(--on-accent);
+  background: var(--spine-ground);
+  color: var(--fg);
+  box-shadow: inset var(--piece-spine-strip) 0 0 var(--kind);
   font-size: var(--text-xs);
 }
 

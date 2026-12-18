@@ -1346,6 +1346,25 @@ function Bond({ wid, piece, plane: at, zoom, layer, editor }: { wid: string; pie
   const lit = useCanvasView((s) => s.bondHover === piece.id || s.bondHover === at.id)
   const side = touchSide(box, plane)
   const style = { '--host': PIECE_TONE[at.kind], '--zs': 1 / zoom } as CSSProperties
+  const hovered = (on: boolean) => () => useCanvasView.setState((s) => (on ? { bondHover: piece.id } : s.bondHover === piece.id ? { bondHover: null } : {}))
+  // `unlink` in the seam's middle, or the line's (D-513): a spine's tool (D-508), the same cell, its word on the tag.
+  const unlink = (mid: { left: number; top: number }, across: boolean) => (
+    <span
+      className={styles.unlinkAt}
+      data-across={across || undefined}
+      data-screen-sized
+      style={{ ...style, ...mid }}
+      onPointerEnter={hovered(true)}
+      onPointerLeave={hovered(false)}
+      onPointerDown={(e) => e.stopPropagation()}
+    >
+      <Cells label="seam">
+        <Button icon size="md" label={`unlink from ${at.name || 'its plane'}`} word="unlink" onClick={() => void linkLens(wid, piece, null)}>
+          <PieceUnlinkIcon />
+        </Button>
+      </Cells>
+    </span>
+  )
   if (side) {
     if (layer === 'under') return null
     const across = side === 'right' || side === 'left'
@@ -1361,28 +1380,10 @@ function Bond({ wid, piece, plane: at, zoom, layer, editor }: { wid: string; pie
     return (
       <>
         <span className={styles.seam} data-learn="bond" data-across={across || undefined} data-gap={filled ? true : undefined} data-lit={lit || undefined} data-screen-sized style={{ ...style, ...filled, ...seam }} aria-hidden />
-        {lit && editor && (
-          <span
-            className={styles.unlinkAt}
-            data-across={across || undefined}
-            data-screen-sized
-            style={{ ...style, ...mid }}
-            onPointerEnter={() => useCanvasView.setState({ bondHover: piece.id })}
-            onPointerLeave={() => useCanvasView.setState((s) => (s.bondHover === piece.id ? { bondHover: null } : {}))}
-            onPointerDown={(e) => e.stopPropagation()}
-          >
-            {/* A spine's tool on the seam (D-508): the same cell, its word on the tag beside it. */}
-            <Cells label="seam">
-              <Button icon size="md" label={`unlink from ${at.name || 'its plane'}`} word="unlink" onClick={() => void linkLens(wid, piece, null)}>
-                <PieceUnlinkIcon />
-              </Button>
-            </Cells>
-          </span>
-        )}
+        {lit && editor && unlink(mid, across)}
       </>
     )
   }
-  if (layer === 'over') return null
   // Apart: from the plane's side facing it, its middle (kept inside the side), to the piece's facing side.
   const cx = (q: Box) => q.x + q.w / 2
   const cy = (q: Box) => q.y + q.h / 2
@@ -1392,9 +1393,12 @@ function Bond({ wid, piece, plane: at, zoom, layer, editor }: { wid: string; pie
   const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi)
   const A = flat ? [dx > 0 ? plane.x + plane.w : plane.x, clamp(cy(box), plane.y + 30, plane.y + plane.h - 30)] : [clamp(cx(box), plane.x + 30, plane.x + plane.w - 30), dy > 0 ? plane.y + plane.h : plane.y]
   const B = flat ? [dx > 0 ? box.x : box.x + box.w, clamp(A[1], box.y + 20, box.y + box.h - 20)] : [clamp(A[0], box.x + 20, box.x + box.w - 20), dy > 0 ? box.y : box.y + box.h]
+  // Over the pieces: an editor's `unlink` in the line's middle while it's lit (the line, the lens or the plane pointed at).
+  if (layer === 'over') return lit && editor ? unlink({ left: (A[0] + B[0]) / 2, top: (A[1] + B[1]) / 2 }, false) : null
   return (
     <svg className={styles.bondLine} data-learn="bond" data-lit={lit || undefined} data-screen-sized style={style} aria-hidden>
       <line x1={A[0]} y1={A[1]} x2={B[0]} y2={B[1]} />
+      {editor && <line data-hold x1={A[0]} y1={A[1]} x2={B[0]} y2={B[1]} onPointerEnter={hovered(true)} onPointerLeave={hovered(false)} />}
     </svg>
   )
 }
@@ -1833,8 +1837,9 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
         selected={editing && open}
         dragging={!!carried}
         peers={peers}
-        // Framed (D-500): inside its edge in its colour, none on its spine's side; an open one only moves.
-        handles={editing && !open ? SPINE_HANDLES : undefined}
+        // Framed (D-500): inside its edge in its colour, on every corner and edge, its spine's side too (D-513); an open
+        // one only moves.
+        handles={editing && !open ? EDIT_HANDLES : undefined}
         inside
         onHandle={(h, ev) => press(h)(ev)}
         resizing={sizing === 'move' ? null : sizing}
@@ -1899,8 +1904,8 @@ const RIGHT_CLICK_OWN = new Set(['comment'])
 // Not while a plane is in focus: the canvases' moves are the canvas's.
 const NOT_IN_FOCUS = new Set(['move', 'also'])
 
-// The handles of a framed piece in edit (D-500): none on its spine's side.
-const SPINE_HANDLES: MarkHandle[] = ['n', 'ne', 'e', 'se', 's']
+// The handles of a framed piece in edit (D-500, D-513): every corner and edge, over its spine on its side.
+const EDIT_HANDLES: MarkHandle[] = [...CORNERS, ...EDGES]
 
 // What deleting does, said as the `delete everywhere` answer when there are two (D-313).
 const everywhereIf = (two: boolean, line: string) => (two ? `Everywhere: ${line[0].toLowerCase()}${line.slice(1)}` : line)

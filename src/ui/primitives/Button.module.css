@@ -291,31 +291,36 @@
 }
 
 /* cell (the kit's `Cells`, D-503, a piece's spine): a glyph alone filling its column's width, a cell tall (the
-   column's `--button-h`) at the HUD's glyph size. Every cell in a column looks and acts alike (D-505): at rest only its
-   glyph, in the column's ink (a deleting one's red), never a fill, whatever its tone; pointed at, with the keyboard or
-   its menu open, a block: of the column's ink with its glyph in `--cell-ink`, a deleting one's red with its glyph in
-   `--on-danger`. */
+   column's `--button-h`) at the HUD's glyph size. Every cell in a column looks and acts alike (D-505), as a menu's
+   square does (D-513): at rest a soft wash with its glyph dim (a deleting one's red), whatever its tone; pointed at,
+   with the keyboard or its menu open, the glyph in the strongest ink (a deleting one's on the red wash). */
 :where(.button[data-cell]) {
   width: 100%;
+  background: var(--wash-2);
+  color: var(--fg-dim);
   --_icon: var(--tool-icon);
 }
 
 :where(.button[data-cell][data-tone='primary']) {
-  background: none;
-  color: var(--fg);
+  background: var(--wash-2);
+  color: var(--fg-dim);
   font-weight: inherit;
   font-stretch: inherit;
 }
 
+:where(.button[data-cell][data-tone='danger']) {
+  color: var(--danger);
+}
+
 :where(.button[data-cell]:is(:hover, :focus-visible, [aria-expanded='true']):not(:disabled)) {
-  background: var(--fg);
-  color: var(--cell-ink, var(--bg));
+  background: var(--wash-2);
+  color: var(--fg-strong);
   box-shadow: none;
 }
 
 :where(.button[data-cell][data-tone='danger']:is(:hover, :focus-visible):not(:disabled)) {
-  background: var(--danger);
-  color: var(--on-danger);
+  background: var(--wash-danger);
+  color: var(--danger);
 }
 
 :where(.button[data-cell]:hover:not(:disabled))::after {

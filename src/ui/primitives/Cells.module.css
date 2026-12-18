@@ -11,18 +11,15 @@
   width: 100%;
 }
 
-/* What a cell does, beside the column level with it while it's pointed at or has the keyboard: a tag in the column's
-   colour, never taking the pointer. */
+/* What a cell does, beside the column level with it while it's pointed at or has the keyboard: a tag on a menu's frame
+   (D-513), its word in the strongest ink, as a menu's square says it when pointed at; never taking the pointer. */
 .say {
+  composes: frame from '../foundation/PromptFrame.module.css';
   position: absolute;
   left: calc(100% + var(--space-1));
   z-index: var(--z-3);
   padding: var(--space-1) var(--space-2);
-  --fg: var(--cell-say-ink, var(--on-paper));
-  --fg-dim: var(--cell-say-ink, var(--on-paper));
-  --fg-strong: var(--cell-say-ink, var(--on-paper));
-  background: var(--cell-say, var(--paper));
-  color: var(--cell-say-ink, var(--on-paper));
+  color: var(--fg-strong);
   white-space: nowrap;
   pointer-events: none;
   translate: 0 -50%;

@@ -186,7 +186,7 @@ export function PieceSpine({ kind, name, width, height, flag: flies = true, open
 
   if (flag)
     return (
-      <div ref={root} className={styles.spine} data-flag data-editing={editing || undefined} style={style}>
+      <div ref={root} className={styles.spine} data-flag data-editing={editing || undefined} data-ground={editing || undefined} style={style}>
         <div
           className={styles.flag}
           // The keyboard's one stop on a small piece: its right-click by the menu key (D-503).
@@ -239,6 +239,8 @@ export function PieceSpine({ kind, name, width, height, flag: flies = true, open
       onKeyDown={(e) => void (!(e.target as HTMLElement).closest('input, textarea') && menuKey(e, false))}
       data-open={shown || undefined}
       data-editing={editing || undefined}
+      // In edit it's black in both themes, so it reads dark's colours (D-421's ground, D-513).
+      data-ground={editing || undefined}
       data-learn={shown ? learnAs : undefined}
       style={style}
       onFocus={() => onKeys?.(true)}
