@@ -37,6 +37,7 @@ export const RELEASES: readonly Release[] = [
       // D-499 phase 4: a type of your own may hold cards (as a package) and keep a list inside its cards.
       { title: 'Cards that hold cards', tab: 'holds', line: 'Tick `holds cards` on a type of your own: its cards pick others as members, as a package does.', scene: 'card-type-abilities', lessons: ['card-types'] },
       { title: 'A list inside a card', tab: 'list', line: 'Tick `a list inside`: each card of the type keeps its own rows, like products or people, added in its panel.', scene: 'card-type-abilities', lessons: ['card-types'] },
+      { title: 'How your types link', tab: 'links', line: '`how they link` in the card types window: drag a type of your own to another, and say whether every card needs that link.', scene: 'card-type-map', lessons: ['card-types'] },
     ],
   },
   {

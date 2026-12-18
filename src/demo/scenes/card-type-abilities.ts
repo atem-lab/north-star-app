@@ -3,10 +3,9 @@
 // do; the hand ticks `holds cards`,
 // then `a list inside` (shown with set(), what the window's change would have written: the stage writes nothing), and
 // the list's own rows come under it, called `product`. Held there.
-import { aim, camera, cursor, inFocus, run, set, wait, type Scene } from '../director'
-import { PARTNER, focusRoute, toTypesWindow, withPartner } from '../fixtures/kit'
-import { stage } from '../fixtures/o10'
-import { cardTypeWindow } from '../../views/workspace/cardTypes/cardTypes.parts'
+import { aim, cursor, inFocus, run, set, wait } from '../director'
+import { PARTNER, toTypesWindow } from '../fixtures/kit'
+import { onTypesWindow } from '../fixtures/cardTypes'
 import type { CardTypeDoc } from '../../model/ownTypes'
 
 const SPOT = inFocus(420, 200)
@@ -16,33 +15,20 @@ const LIST = `[role="dialog"] [aria-label="${PARTNER.name} has a list inside"]`
 const partner = (more: Partial<CardTypeDoc>) =>
   set((ws) => ({ ...ws, cardTypes: (ws.cardTypes ?? []).map((t) => (t.id === PARTNER.id ? { ...t, ...more } : t)) }), 'Partner changed')
 
-const scene: Scene = {
-  id: 'card-type-abilities',
-  fixture: withPartner(),
-  view: 'focus',
-  parts: [cardTypeWindow],
-  route: focusRoute(),
-  size: [1280, 800],
-  length: 8000,
-  poster: 7900,
-  cursor: inFocus(420, 330),
-  setup: [...stage('card-type-abilities'), camera.frame({ x: -25, y: -25, w: 525, h: 300 }, 30)],
-  steps: [
-    ...toTypesWindow(SPOT),
-    // The window comes in cell by cell first; then its body is scrolled to `what it can do`, as a person's wheel would.
-    { do: wait(900) },
-    { do: run(() => document.querySelector(LIST)?.scrollIntoView({ block: 'center', behavior: 'instant' }), 'down to what it can do') },
-    { do: wait(300) },
-    { do: cursor.to(aim(HOLDS), 700) },
-    { do: wait(250) },
-    { do: cursor.press() },
-    { do: partner({ holds: true }) },
-    { do: wait(600) },
-    { do: cursor.to(aim(LIST), 700) },
-    { do: wait(250) },
-    { do: cursor.press() },
-    { do: partner({ holds: true, list: { one: 'Product', fields: [{ key: 'price', label: 'Price', kind: 'number' }] } }) },
-    { do: wait(1200) },
-  ],
-}
-export default scene
+export default onTypesWindow('card-type-abilities', [
+  ...toTypesWindow(SPOT),
+  // The window comes in cell by cell first; then its body is scrolled to `what it can do`, as a person's wheel would.
+  { do: wait(900) },
+  { do: run(() => document.querySelector(LIST)?.scrollIntoView({ block: 'center', behavior: 'instant' }), 'down to what it can do') },
+  { do: wait(300) },
+  { do: cursor.to(aim(HOLDS), 700) },
+  { do: wait(250) },
+  { do: cursor.press() },
+  { do: partner({ holds: true }) },
+  { do: wait(600) },
+  { do: cursor.to(aim(LIST), 700) },
+  { do: wait(250) },
+  { do: cursor.press() },
+  { do: partner({ holds: true, list: { one: 'Product', fields: [{ key: 'price', label: 'Price', kind: 'number' }] } }) },
+  { do: wait(1200) },
+])
