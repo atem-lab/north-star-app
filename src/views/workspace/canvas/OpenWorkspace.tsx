@@ -16,7 +16,6 @@ import { Button } from '../../../ui/primitives/Button'
 import { Failed } from '../../../ui/patterns/Failed'
 import { useWorkspaceStore, WorkspaceContext, type WorkspaceCtx } from './context'
 import { useCanvasSwap } from './WorkspaceScreen'
-import { cardsMoved } from '../../../model/cardMove'
 import styles from './OpenWorkspace.module.css'
 
 const NOT_WHOLE = 'The rest of this workspace is still coming. Try again in a moment.'
@@ -63,7 +62,7 @@ export function OpenWorkspace({ wid, children, useShownElsewhere, useHold = noHo
 }
 
 function Loaded({ wid, workspace, children, useShownElsewhere, useHold = noHold }: { wid: string; workspace: Open['workspace'] } & Draw) {
-  const { data, isLoading, whole, error } = useWorkspaceData(wid, cardsMoved(workspace))
+  const { data, isLoading, whole, error } = useWorkspaceData(wid)
   useHold(isLoading)
   // One of its collections couldn't be read: never opened on part of itself (every write decides from what is loaded,
   // so a delete or an undo here would go wrong, D-458); it says so instead.

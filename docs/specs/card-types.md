@@ -370,7 +370,7 @@ What changed, by behaviour:
   constant read by a name, in double quotes; an own type's id pattern and a choice's value read from their own limits;
   a block canvas's measures from model/world.ts; ARCHITECTURE.md and PRODUCT.md say where cards and types live (P10).
 
-**Step 2.8: the old path deleted (planned 2026-12-18, not built).** What 2.7 left, asked first. Checked live first
+**Step 2.8: the old path deleted (planned 2026-12-18; steps 1 and 2 built that day).** What 2.7 left, asked first. Checked live first
 (2026-12-18, read only, the admin SDK): 10 workspaces, every one `cardsIn: 'cards'`; nothing in `customers`,
 `problems`, `competitors`, `ideas`, `features`, `packages` or `competitorFeatures`, under any workspace or left from a
 deleted one (collection groups, all 0); `cards` 289, `items` 242, `cardTypes` 9. So every line below serves no data.
@@ -396,8 +396,8 @@ at the door. Everything reads them; changing it is phase-sized for no user-visib
 
 Steps, each its own commit with tsc, vitest, test:rules, check:flows, check:situations, check:scenes, check:bundle,
 measure:loads before and after:
-1. The stage and seeds always moved (`pazar-old`, `tiny`, loads-seeds); situations that needed the old path go or move.
-2. Reading and writing: `cardsMoved` gone, `inCards` always, the old listeners gone; `useWorkspaceData(wid)`.
+1. **Done 2026-12-18 (44c6ec49).** The stage and seeds always moved (`pazar-old`, `tiny`); the seeds keep writing `cardsIn` until step 3.
+2. **Done 2026-12-18.** Reading and writing: `cardsMoved` no longer asked by the app, `inCards` always, the old listeners gone in the app and in the server's agent (functions/src/agent/workspace.ts: a functions deploy), `useWorkspaceData(wid)`.
 3. The rules: the old collections refused whole (no match left), `cardsIn` no longer asked; then the field checks
    above. test:rules; deployed only when asked (D-322).
 4. The move script and test:move deleted; docs (this table's 2.7, ARCHITECTURE.md §5, CLAUDE.md's commands).

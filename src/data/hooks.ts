@@ -81,15 +81,9 @@ export function useDoc<T>(path: string | null): Live<WithId<T> | null> {
   )
 }
 
-// A whole subcollection of a workspace, e.g. useWorkspaceCollection<Idea>(wid, 'ideas').
+// A whole subcollection of a workspace, e.g. useWorkspaceCollection<Task>(wid, 'tasks').
 export function useWorkspaceCollection<T>(wid: string, name: string, ...constraints: QueryConstraint[]) {
   return useQuery<T>(query(collection(db(), 'workspaces', wid, name), ...constraints), `${wid}/${name}`)
-}
-
-// The same while `on`; otherwise no listener, an empty list and nothing waited for (a collection a workspace no longer
-// keeps, D-499 phase 2).
-export function useWorkspaceCollectionWhen<T>(wid: string, name: string, on: boolean) {
-  return useQuery<T>(on ? query(collection(db(), 'workspaces', wid, name)) : null, `${wid}/${name}`)
 }
 
 // A big collection read in pieces (D-458, docs/specs/loads.md §6): the Firestore client takes each answer in one go on

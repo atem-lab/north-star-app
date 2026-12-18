@@ -121,9 +121,9 @@ workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), m
                         updatedAt: a list's rows kept apart from their card, today a competitor's features (step 2.5;
                         the same ids as the `competitorFeatures` they were, so comparisons keep pointing at them)
   customers, problems, ideas, features, competitors, packages, competitorFeatures/{id}
-                        the six's own collections and the features' rows before the move: read only in a workspace not
-                        moved (none live since 2026-12-17), their writes refused in a moved one; their code and rules go
-                        once the user asks (D-499 2.7, D-335)
+                        the six's own collections and the features' rows before the move: empty live (checked
+                        2026-12-18), never read nor written by the app or the server since card-types.md step 2.8;
+                        their rules go in that step's step 3 (D-335)
   places/{id}           planeId, cardId, type, x, y (its spot there), folded?, createdAt: a card on a plane besides its home
                         (`pieceId`); the same card, fields and links shared (id = planeId_cardId; D-281, D-282)
   comparisons/{id}      featureId, competitorId, competitorFeatureId? (their feature matching ours, D-164),

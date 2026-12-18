@@ -2,10 +2,10 @@
 // cards on its planes (D-187), the text written anywhere (D-188), the matrices' cells (D-204), what hangs off the cards,
 // the comment threads and the documents you may see.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { CARD_COLLECTION, type Card, type CardFields } from './cards'
+import { type AnyType, type Card, type CardFields } from './cards'
 import type { Folder } from './folders'
 import type { WithId } from './hooks'
-import { useRanged, useWorkspaceCollection, useWorkspaceCollectionWhen } from './hooks'
+import { useRanged, useWorkspaceCollection } from './hooks'
 import { collection, documentId, endBefore, orderBy, query, startAt } from './backend/firestore'
 import { db } from './store'
 import { fetchCount } from './reads'
@@ -23,7 +23,7 @@ import type { Place } from './places'
 import type { Canvas, Spot } from './canvases'
 import { OWN_CARDS, type CardTypeDoc } from '../model/ownTypes'
 import { forgetOwnTypes, showOwnTypes, type CardTypeDef } from '../model/cardTypes'
-import { COMPETITOR_FEATURES, ITEMS } from '../model/cardMove'
+import { ITEMS } from '../model/cardMove'
 import { canvasesFrom, cardsFrom, featureRowsFrom, labelsFrom, ownTypesFrom, piecesFrom, placedFrom, placesFrom, spotsFrom, threadsFrom, type RawDoc } from '../model/fromDocs'
 
 export type WorkspaceData = {
@@ -140,7 +140,7 @@ function useCuts(wid: string, on: boolean, lenses: readonly string[], rows: stri
 //   started together answer together, so asked for with the frame they would hold it back (measured: a big
 //   workspace's frame is there in 0.24 s, with the cells in 4.4 s).
 // `whole`: both tiers here. Nothing writes before that (state/whole.ts).
-export function useWorkspaceData(wid: string, moved = false): { data: WorkspaceData; isLoading: boolean; whole: boolean; error: Error | null } {
+export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading: boolean; whole: boolean; error: Error | null } {
   const pieces = useWorkspaceCollection<Piece>(wid, 'pieces')
   const canvasDocs = useWorkspaceCollection<Omit<Canvas, 'id'>>(wid, 'canvases')
   // Each step is src/model/fromDocs.ts' (the ops' project runs the same ones, S3).
@@ -149,13 +149,6 @@ export function useWorkspaceData(wid: string, moved = false): { data: WorkspaceD
   const spots = useSame(useMemo(() => spotsFrom(spotDocs.data as RawDoc[], pieces.data, canvases), [spotDocs.data, pieces.data, canvases]))
   // Each piece says the canvases it's on when that's more than its own; the others stay the same objects.
   const shared = useSame(useMemo(() => piecesFrom(pieces.data as unknown as RawDoc[], spots), [pieces.data, spots]))
-  const customers = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.customer, !moved) // kit-ok: the six's old collections, read until the workspace is moved (D-499 phase 2)
-  const problems = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.problem, !moved) // kit-ok: the six's old collections, read until the workspace is moved (D-499 phase 2)
-  const competitors = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.competitor, !moved) // kit-ok: the six's old collections, read until the workspace is moved (D-499 phase 2)
-  const ideas = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.idea, !moved) // kit-ok: the six's old collections, read until the workspace is moved (D-499 phase 2)
-  const features = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.feature, !moved) // kit-ok: the six's old collections, read until the workspace is moved (D-499 phase 2)
-  // Packages (D-239). A moved workspace keeps all six in `cards` (D-499 phase 2): these not listened to at all.
-  const packages = useWorkspaceCollectionWhen<CardDoc>(wid, CARD_COLLECTION.package, !moved) // kit-ok: the six's old collections, read until the workspace is moved (D-499 phase 2)
   // A workspace's own types and their cards (D-502): the types read first, so their cards are known when drawn.
   const typeDocs = useWorkspaceCollection<Record<string, unknown>>(wid, 'cardTypes')
   const ownCards = useWorkspaceCollection<CardDoc>(wid, OWN_CARDS)
@@ -169,20 +162,19 @@ export function useWorkspaceData(wid: string, moved = false): { data: WorkspaceD
   const placeDocs = useWorkspaceCollection<Omit<Place, 'id'>>(wid, 'places')
   const { user } = useAuth()
   const documents = useDocuments(wid, user?.id)
-  const frame = [canvasDocs, spotDocs, pieces, customers, problems, competitors, ideas, features, packages, typeDocs, ownCards, labelDocs, placeDocs, edges, threadDocs, tasks, documents]
+  const frame = [canvasDocs, spotDocs, pieces, typeDocs, ownCards, labelDocs, placeDocs, edges, threadDocs, tasks, documents]
   const framed = !frame.some((l) => l.isLoading)
   // (A flow may hold the rest back, dev only: state/whole.ts.)
   const held = useRestHeld()
   const rest = framed && !held
   const lenses = useMemo(() => pieces.data.filter((p) => p.kind === 'matrix' || p.kind === 'table').map((p) => p.id), [pieces.data]) // kit-ok: which pieces have cells, to cut their ids; not a view telling kinds apart
-  // A competitor's features: a moved workspace's `items` (step 2.5).
-  const rowsIn = moved ? ITEMS : COMPETITOR_FEATURES
-  const cuts = useCuts(wid, rest, lenses, rowsIn)
+  // A competitor's features: kept in `items` (D-499 step 2.5).
+  const cuts = useCuts(wid, rest, lenses, ITEMS)
   const cut = rest && !!cuts
   const cells = useRanged<Cell>(wid, 'cells', cuts?.cells ?? NO_CUTS, cut)
   const evidence = useRanged<Omit<Evidence, 'id'>>(wid, 'evidence', cuts?.evidence ?? NO_CUTS, cut)
-  const rowDocs = useRanged<Record<string, unknown>>(wid, rowsIn, cuts?.competitorFeatures ?? NO_CUTS, cut)
-  const rows = useMemo(() => (moved ? (featureRowsFrom([], rowDocs.data as RawDoc[]) as unknown as WithId<Omit<CompetitorFeature, 'id'>>[]) : (rowDocs.data as unknown as WithId<Omit<CompetitorFeature, 'id'>>[])), [moved, rowDocs.data])
+  const rowDocs = useRanged<Record<string, unknown>>(wid, ITEMS, cuts?.competitorFeatures ?? NO_CUTS, cut)
+  const rows = useMemo(() => featureRowsFrom([], rowDocs.data as RawDoc[]) as unknown as WithId<Omit<CompetitorFeature, 'id'>>[], [rowDocs.data])
   const competitorFeatures = { ...rowDocs, data: rows }
   const comparisons = useRanged<Omit<Comparison, 'id'>>(wid, 'comparisons', cuts?.comparisons ?? NO_CUTS, cut)
   const folders = useRanged<Folder>(wid, 'folders', NO_CUTS, rest)
@@ -190,15 +182,9 @@ export function useWorkspaceData(wid: string, moved = false): { data: WorkspaceD
   const threads = useSame(useMemo(() => threadsFrom(threadDocs.data as unknown as RawDoc[]), [threadDocs.data]))
   const cards = useMemo(
     () =>
-      cardsFrom({
-        customer: customers.data as RawDoc[],
-        problem: problems.data as RawDoc[],
-        competitor: competitors.data as RawDoc[],
-        idea: ideas.data as RawDoc[],
-        feature: features.data as RawDoc[],
-        package: packages.data as RawDoc[],
-      }, ownCards.data as RawDoc[], ownTypes),
-    [customers.data, problems.data, competitors.data, ideas.data, features.data, packages.data, ownCards.data, ownTypes],
+      // Every card is in `cards` (D-499's move): the six's read back through the move, own types' as they are.
+      cardsFrom({} as Record<AnyType, RawDoc[]>, ownCards.data as RawDoc[], ownTypes),
+    [ownCards.data, ownTypes],
   )
   const places = useSame(useMemo(() => placesFrom(placeDocs.data as RawDoc[], pieces.data, cards), [placeDocs.data, pieces.data, cards]))
   // Each card says the planes it's on when that's more than its home (D-281); the others stay the same objects.

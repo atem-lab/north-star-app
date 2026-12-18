@@ -15,21 +15,14 @@ import { createCard, createPackage, deleteThings, duplicatePlan, updateCard as u
 // What a card is (its types, fields, the doc → card conversion) lives in src/model/cards.ts, without Firebase (S3).
 export { CARD_TYPES, ALL_TYPES, CARD_COLLECTION, CARD, TITLE_MAX, VALIDATIONS, isOnPlane } from '../model/cards'
 export type { CardType, AnyType, Validation, CardFields, Card } from '../model/cards'
-import { CARD, CARD_COLLECTION, type AnyType, type Card, type CardFields, type CardType } from '../model/cards'
+import { CARD, type AnyType, type Card, type CardFields, type CardType } from '../model/cards'
 import { placeId } from '../model/placement'
 import { boundsOf } from '../model/layout'
-import { cardsMoved } from '../model/cardMove'
 import { OWN_CARDS } from '../model/ownTypes'
-import { getRealWs } from './wsStore'
 
-// A card's doc: in its type's collection, or in `cards` in a workspace that keeps the six there (D-499 phase 2, step
-// 2.4; its x and y are top-level in both, so a drag's writes are the same).
-const collOf = (wid: string, type: AnyType) => {
-  const ws = getRealWs()
-  return ws?.wid === wid && cardsMoved(ws.workspace) ? OWN_CARDS : CARD_COLLECTION[type]
-}
-const ref = (wid: string, type: AnyType, id?: string) =>
-  id ? doc(collection(db(), 'workspaces', wid, collOf(wid, type)), id) : doc(collection(db(), 'workspaces', wid, collOf(wid, type)))
+// A card's doc: in `cards`, every type's (D-499's move; its x and y are top-level, so a drag writes them as ever).
+const ref = (wid: string, _type: AnyType, id?: string) =>
+  id ? doc(collection(db(), 'workspaces', wid, OWN_CARDS), id) : doc(collection(db(), 'workspaces', wid, OWN_CARDS))
 
 // A card on a plane besides its home (D-281): fixed by the two, so a card is on a plane once.
 const placeRef = (wid: string, plane: string, cardId: string) => doc(collection(db(), 'workspaces', wid, 'places'), placeId(plane, cardId))

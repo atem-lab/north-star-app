@@ -83,8 +83,8 @@ vi.mock('firebase/firestore', () => {
 import { apply } from '../../src/ops/firestore'
 import { onTracked, redo, setReadOnly, undo, useHistory } from '../../src/data/history'
 import { ATOMIC_WRITE_BYTES, ATOMIC_WRITE_MAX } from '../../src/model/limits'
-import { TYPE_OF_COLLECTION, WS_COLLECTIONS } from '../../src/model/fromDocs'
-import { toCardsDoc, toItemDoc } from '../../src/model/cardMove'
+import { WS_COLLECTIONS } from '../../src/model/fromDocs'
+import { stored } from './fixtures/stored'
 import { DELETE } from '../../src/ops/types'
 import { wsFrom } from './fixtures/ws'
 import { OpsRefused, type Plan } from '../../src/ops/types'
@@ -105,7 +105,7 @@ function seed() {
   fake.net.failAt = 0
   fake.net.slow = false
   const docs = fixtureDocs()
-  for (const c of WS_COLLECTIONS) for (const { id, ...d } of docs[c]) fake.data.set(path(c, id), d)
+  for (const [c, id, d] of stored(docs)) fake.data.set(path(c, id), d)
   const { id: _, ...w } = WORKSPACE
   fake.data.set(`workspaces/${WID}`, structuredClone(w))
   useHistory.setState({ wid: WID, past: [], future: [], notice: null })
@@ -147,8 +147,8 @@ describe('apply', () => {
 
     // The ids at once, the step recorded, the writes issued locally.
     expect(res.ids).toEqual({ $a: 'idNew000000000000001', $b: 'edNew000000000000001' })
-    expect(fake.data.get(path('ideas', 'idNew000000000000001'))).toMatchObject({ title: 'Tip jar' })
-    expect(fake.data.get(path('problems', ID.menu))).toMatchObject({ title: 'Menus change hourly' })
+    expect(fake.data.get(path('cards', 'idNew000000000000001'))).toMatchObject({ type: 'idea', title: 'Tip jar' })
+    expect(fake.data.get(path('cards', ID.menu))).toMatchObject({ type: 'problem', title: 'Menus change hourly' })
     expect(fake.data.has(path('edges', ID.e4))).toBe(false)
     expect(fake.data.get(`workspaces/${WID}`)).toMatchObject({ name: 'Tablebook GmbH', roles: WORKSPACE.roles })
     await res.written
@@ -160,7 +160,7 @@ describe('apply', () => {
     expect(step.key).toBe(res.step!.key)
     expect(step.key).toMatch(/^ops:/)
     expect(step.label).toBe('add an idea, link, edit a problem, unlink, rename the workspace')
-    const refs = [path('ideas', 'idNew000000000000001'), path('edges', 'edNew000000000000001'), path('problems', ID.menu), path('edges', ID.e4), `workspaces/${WID}`]
+    const refs = [path('cards', 'idNew000000000000001'), path('edges', 'edNew000000000000001'), path('cards', ID.menu), path('edges', ID.e4), `workspaces/${WID}`]
     expect(step.before.map((s) => s.ref.path)).toEqual(refs)
     expect(step.after.map((s) => s.ref.path)).toEqual(refs)
     expect(step.before.map((s) => s.data === null)).toEqual([true, true, false, false, false])
@@ -273,7 +273,7 @@ describe('apply', () => {
     const { tracked } = await import('../../src/data/history')
     const heard: unknown[] = []
     const off = onTracked((label, meta) => heard.push([label, meta]))
-    const r = fake.ref(path('ideas', ID.preorder))
+    const r = fake.ref(path('cards', ID.preorder))
     await tracked('rename an idea', [r as never], async () => fake.data.set(r.path, { ...fake.data.get(r.path), title: 'x' }))
     await tracked('move an idea', [r as never], async () => {}, { meta: { kind: 'card', ids: [ID.preorder] } })
     off()
@@ -457,29 +457,14 @@ describe('apply', () => {
   })
 })
 
-// D-499 phase 2, step 2.4: in a workspace that keeps the six in `cards`, the same plans land there, read back the same,
-// and undo and redo follow; nothing is written to the six's own collections.
+// D-499 phase 2: the six's cards are kept in `cards` and a competitor's features in `items`; the plans still name the
+// six's collections and the door turns them, so the same plans land there, read back the same, and undo and redo follow;
+// nothing is written to the six's own collections.
 const byId = <T extends { id: string }>(l: T[]) => [...l].sort((a, b) => (a.id < b.id ? -1 : 1))
 
-describe('apply in a workspace with the six moved into cards', () => {
+describe('apply with the six in cards', () => {
+  beforeEach(seed)
   const SIX = ['customers', 'problems', 'competitors', 'ideas', 'features', 'packages']
-  const movedWs = () => ({ ...structuredClone(fake.data.get(`workspaces/${WID}`)!), id: WID }) as RawDoc
-  beforeEach(() => {
-    seed()
-    for (const [p, d] of [...fake.data]) {
-      const [c, id] = p.slice(`workspaces/${WID}/`.length).split('/')
-      if (c === 'competitorFeatures' && id) {
-        fake.data.delete(p)
-        fake.data.set(path('items', id), toItemDoc(d))
-        continue
-      }
-      const type = TYPE_OF_COLLECTION[c]
-      if (!type || !id) continue
-      fake.data.delete(p)
-      fake.data.set(path('cards', id), toCardsDoc(type, d))
-    }
-    fake.data.set(`workspaces/${WID}`, { ...fake.data.get(`workspaces/${WID}`)!, cardsIn: 'cards' })
-  })
   const inOwn = () => [...fake.data.keys()].filter((p) => [...SIX, 'competitorFeatures'].some((c) => p.startsWith(`workspaces/${WID}/${c}/`)))
   const more = (): Plan[] => [
     { op: 'update_card', label: 'a competitor', writes: [{ coll: 'competitors', id: ID.orderly, patch: { name: 'Orderly GmbH', regions: ['Germany'], notes: 'quick', updatedAt: T + 2 } }], ids: {} },
@@ -492,7 +477,7 @@ describe('apply in a workspace with the six moved into cards', () => {
   it('writes land in cards and read back as the plans project them', async () => {
     const ws = listened()
     expect(ws.cards).toEqual(fixtureWs().cards)
-    const res = await apply(WID, [...plans(), ...more()], { ws: { ...ws, workspace: movedWs() as never }, by: ALICE })
+    const res = await apply(WID, [...plans(), ...more()], { ws, by: ALICE })
     await res.written
     expect(inOwn()).toEqual([])
     expect(fake.data.get(path('cards', 'idNew000000000000001'))).toMatchObject({ type: 'idea', title: 'Tip jar' })
@@ -509,10 +494,10 @@ describe('apply in a workspace with the six moved into cards', () => {
     await redo()
     expect(listened().cards).toEqual(project(fixtureWs(), [...plans(), ...more()]).cards)
   })
-  // Step 3.5: a card given another type is deleted from its old collection and set in the new one; both are cards/{id}
-  // here, so the door writes it once, whole, and undo brings the old one back.
+  // Step 3.5: a card given another type is deleted from its old collection and set in the new one; both are cards/{id},
+  // so the door writes it once, whole, and undo brings the old one back.
   it("a card's type changed is one doc written whole in cards, and undone", async () => {
-    const ws = { ...listened(), workspace: movedWs() as never }
+    const ws = listened()
     const before = structuredClone(fake.data.get(path('cards', ID.anna)))
     const plan = changeCardType({ ws, actor: ALICE, now: T + 9, newId: counterIds('n') }, { card: ID.anna, to: 'problem' })
     const res = await apply(WID, [plan], { ws, by: ALICE })

@@ -69,7 +69,7 @@ describe('change_card_type', () => {
     expect(why(ID.loyalty, 'idea')).toMatch(/in a package/)
     expect(why(ID.orderly, 'idea')).toMatch(/1 feature listed/)
     expect(why(ID.anna, 'customer')).toMatch(/already/)
-    // Not moved yet: the six in their own collections can't be changed into each other.
-    expect(() => buildBatch(ctxOf(wsFrom(fixtureDocs())), [{ op: 'change_card_type', args: { card: ID.anna, to: 'problem' } }])).toThrow(/one collection/)
+    // Every workspace keeps its cards in `cards` (card-types.md step 2.8): one with no `cardsIn` changes a type too.
+    expect(() => buildBatch(ctxOf(wsFrom(fixtureDocs())), [{ op: 'change_card_type', args: { card: ID.anna, to: 'problem' } }])).not.toThrow()
   })
 })

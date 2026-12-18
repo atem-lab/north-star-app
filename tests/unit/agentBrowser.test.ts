@@ -77,6 +77,7 @@ vi.mock('firebase/firestore', () => {
 
 import { onTracked, setReadOnly, tracked, undo, useHistory } from '../../src/data/history'
 import { WS_COLLECTIONS } from '../../src/model/fromDocs'
+import { stored } from './fixtures/stored'
 import { browserApply, lockTurn, unlockTurn, undoAgentStep, holdLock, releaseLock, locksHeld, lockPreview, releaseAgentLocks, PREVIEW_LOCK } from '../../src/agent/browser'
 import { discardNew, redo } from '../../src/data/history'
 import { fromDocs } from '../../src/model/fromDocs'
@@ -92,7 +93,7 @@ function seed() {
   fake.data.clear()
   fake.net.refuse = false
   const docs = fixtureDocs()
-  for (const c of WS_COLLECTIONS) for (const { id, ...d } of docs[c]) fake.data.set(path(c, id), d)
+  for (const [c, id, d] of stored(docs)) fake.data.set(path(c, id), d)
   const { id: _, ...w } = WORKSPACE
   fake.data.set(`workspaces/${WID}`, structuredClone(w))
   useHistory.setState({ wid: WID, past: [], future: [], notice: null })
@@ -131,7 +132,7 @@ describe('the agent in the browser', () => {
     expect(past[0].label).toBe('agent: add an idea, link')
     expect(a.step?.key).toBe(past[0].key)
     expect(heard).toEqual(['agent'])
-    expect(fake.data.get(path('ideas', 'brw001'))).toMatchObject({ title: 'Tip jar' })
+    expect(fake.data.get(path('cards', 'brw001'))).toMatchObject({ type: 'idea', title: 'Tip jar' })
     // Still locked for the person after the agent's write.
     expect(locksHeld()).toEqual(['agent'])
     await tracked('person edit', [], async () => {})
@@ -165,7 +166,7 @@ describe('the agent in the browser', () => {
     await Promise.resolve()
     // The merged step holds both batches' docs (history.ts joins new docs into a merged step), so one undo gives the
     // exact start back.
-    expect(past[0].before.map((b) => b.ref.path)).toEqual([path('ideas', 'brw001'), path('ideas', 'brw002')])
+    expect(past[0].before.map((b) => b.ref.path)).toEqual([path('cards', 'brw001'), path('cards', 'brw002')])
     expect(past[0].after).toHaveLength(2)
     expect(new Map(fake.data)).toEqual(before)
   })
@@ -232,7 +233,7 @@ describe('the agent in the browser', () => {
     expect(two.ok).toBe(true)
     const step = useHistory.getState().past[0]
     expect(useHistory.getState().past).toHaveLength(1)
-    expect(step.after.map((a) => a.ref.path).sort()).toEqual([path('edges', 'brw002'), path('ideas', 'brw001')].sort())
+    expect(step.after.map((a) => a.ref.path).sort()).toEqual([path('edges', 'brw002'), path('cards', 'brw001')].sort())
     const after = new Map(fake.data)
     unlockTurn()
     await undo()
@@ -241,7 +242,7 @@ describe('the agent in the browser', () => {
     await redo()
     await Promise.resolve()
     expect(fake.data.get(path('edges', 'brw002'))).toBeTruthy()
-    expect(fake.data.get(path('ideas', 'brw001'))).toMatchObject({ title: 'Tip jar 2' })
+    expect(fake.data.get(path('cards', 'brw001'))).toMatchObject({ title: 'Tip jar 2' })
     expect(new Map(fake.data)).toEqual(after)
   })
 

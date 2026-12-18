@@ -11,7 +11,7 @@ import { docAt, toDocs, type DocStore } from './docs'
 import { autoId } from './newId'
 import { isDelete, OpsRefused, type OpActor, type OpCtx, type Plan, type Write } from './types'
 import { docBytes, wholeBatches } from '../data/batches'
-import { cardsMoved, COMPETITOR_FEATURES, FEATURE_LIST, ITEMS, toCardsDoc, toCardsFields, toItemDoc, toItemFields } from '../model/cardMove'
+import { COMPETITOR_FEATURES, FEATURE_LIST, ITEMS, toCardsDoc, toCardsFields, toItemDoc, toItemFields } from '../model/cardMove'
 import { TYPE_OF_COLLECTION } from '../model/fromDocs'
 import { OWN_CARDS } from '../model/ownTypes'
 
@@ -105,9 +105,8 @@ export async function apply(wid: string, plans: Plan[], opts: ApplyOpts = {}): P
   const ids = Object.assign({}, ...plans.map((p) => p.ids)) as Record<string, string>
   if (!writable()) return { ids, step: null, written: Promise.resolve() }
 
-  // Each doc once, in the order first written; in a workspace that keeps the six in `cards`, theirs written there.
-  const moved = cardsMoved(ws.workspace)
-  const writes = sameDocOnce(plans.flatMap((p) => p.writes).map((w) => (moved ? inCards(w) : w)))
+  // Each doc once, in the order first written; the six's written in `cards`, a competitor's features in `items`.
+  const writes = sameDocOnce(plans.flatMap((p) => p.writes).map(inCards))
   // Nothing to write (an arrange where everything already is): no step, nothing to undo (S9).
   if (!writes.length) return { ids, step: null, written: Promise.resolve() }
   const refs = new Map<string, DocumentReference>()

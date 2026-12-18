@@ -13,7 +13,13 @@
 import { collection, doc, getDoc, limit, onSnapshot, orderBy, query, where, type DocumentData, type Query, type Unsubscribe } from 'firebase/firestore'
 import type { AgentWs } from '../../../src/agent/contract'
 import type { DocBody } from '../../../src/data/documents'
-import { fromDocs, WS_COLLECTIONS, type Docs, type RawDoc } from '../../../src/model/fromDocs'
+import { fromDocs, TYPE_OF_COLLECTION, WS_COLLECTIONS, type Docs, type RawDoc } from '../../../src/model/fromDocs'
+import { COMPETITOR_FEATURES } from '../../../src/model/cardMove'
+
+// What a workspace keeps in Firestore: all but the six's own collections and competitorFeatures, which live in `cards`
+// and `items` since D-499's move (checked live 2026-12-18, card-types.md step 2.8); the snapshot keeps their names
+// empty and reads the cards back through `cards` and `items`, as the app does (data/workspaceData.ts).
+const STORED = WS_COLLECTIONS.filter((c) => !Object.hasOwn(TYPE_OF_COLLECTION, c) && c !== COMPETITOR_FEATURES)
 import { fromChangeDoc, type ChangeEntry } from '../../../src/model/changeLog'
 import { MAIN } from '../../../src/model/canvases'
 import { CHANGES_READ, MEMBERS_READ } from '../../../src/model/limits'
@@ -87,7 +93,7 @@ export async function openWorkspace(person: Person, wid: string, o: { canvas?: s
   try {
     await Promise.all([
       listenDoc(ws() as [string, ...string[]], (d) => void (workspace = d)),
-      ...WS_COLLECTIONS.map((c) => listen(col(c), (docs) => void (raw[c] = docs))),
+      ...STORED.map((c) => listen(col(c), (docs) => void (raw[c] = docs))),
       listen(query(col('documents'), where('shared', '==', true)), (docs) => void (documents.shared = docs)),
       listen(query(col('documents'), where('uid', '==', person.uid)), (docs) => void (documents.mine = docs)),
       listen(query(col('changes'), orderBy('at', 'desc'), limit(CHANGES_READ)), (docs) => void (changeLog = docs.flatMap(({ id, ...d }) => fromChangeDoc(id, d) ?? [])), true),

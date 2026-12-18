@@ -1,7 +1,6 @@
 // A card given another type (D-499 phase 3, step 3.5; docs/specs/card-types.md §5.3), apart from ops/cardTypes.ts,
 // which every card write imports: this comes only with the agent and the card panel. Pure: no Firebase.
 import { retype } from '../model/retype'
-import { cardsMoved } from '../model/cardMove'
 import { isOwnTypeId } from '../model/ownTypes'
 import type { OpCtx, Plan, Write } from './types'
 import { refuse, titleField } from './util'
@@ -13,7 +12,6 @@ const RETYPE = 'change_card_type'
 // evidence told its new type (evidence a type that isn't tested can't hold goes into the notes). Written as the old
 // doc deleted and the new one set, which a workspace keeping every card in `cards` writes as one doc. One undo step.
 export function changeCardType(ctx: OpCtx, args: { card: string; to: string }): Plan {
-  if (!cardsMoved(ctx.ws.workspace)) refuse(RETYPE, "this workspace's cards aren't kept in one collection yet", 'ask the lab to move them first')
   const r = retype(ctx.ws, args.card, args.to)
   if (!r.ok) refuse(RETYPE, r.why, r.fix)
   const card = ctx.ws.cards.find((c) => c.id === args.card)!

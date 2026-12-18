@@ -80,6 +80,7 @@ vi.mock('firebase/firestore', () => {
 
 import { onTracked, undo, useHistory } from '../../src/data/history'
 import { WS_COLLECTIONS, type Docs, type RawDoc } from '../../src/model/fromDocs'
+import { stored } from './fixtures/stored'
 import { makeStore, registerStore } from '../../src/data/wsStore'
 import { addCard, addPackage, deleteCard, deleteCards, discardCard, moveCard, retitleCard, updateCard, copyCards } from '../../src/data/cards'
 import { createEdge, deleteEdge, reverseEdge, updateEdge } from '../../src/data/edges'
@@ -127,7 +128,7 @@ function seed(docs = fixtureDocs()) {
   fake.data.clear()
   fake.commits.n = 0
   fake.commits.batches = []
-  for (const c of WS_COLLECTIONS) for (const { id, ...d } of docs[c]) fake.data.set(path(c, id), d)
+  for (const [c, id, d] of stored(docs)) fake.data.set(path(c, id), d)
   const { id: _, ...w } = WORKSPACE
   fake.data.set(`workspaces/${WID}`, structuredClone(w))
   useHistory.setState({ wid: WID, past: [], future: [], notice: null })
@@ -139,22 +140,22 @@ describe('data/ functions as ops', () => {
 
   it('addCard + its first title (fresh) are one undo step, even before the snapshot shows the card; undo takes it away', async () => {
     const id = await addCard(WID, ID.planeA, 'idea', [150, 400], cardsOn(ws().cards, ws().places, ID.planeA))
-    expect(fake.data.get(path('ideas', id))).toMatchObject({ title: '', pieceId: ID.planeA, x: 50, y: 350 })
+    expect(fake.data.get(path('cards', id))).toMatchObject({ type: 'idea', title: '', pieceId: ID.planeA, x: 50, y: 350 })
     // Not echoed yet: the made card is only in the adapter's recent writes.
     const made = { id, type: 'idea' as const, pieceId: ID.planeA, title: "", x: 50, y: 350 }
     await retitleCard(WID, made, 'Tip jar', true)
-    expect(fake.data.get(path('ideas', id))).toMatchObject({ title: 'Tip jar' })
+    expect(fake.data.get(path('cards', id))).toMatchObject({ title: 'Tip jar' })
     const { past } = useHistory.getState()
     expect(past.map((s) => [s.label, s.key])).toEqual([['add an idea', `card-title:${id}`]])
     await undo()
     await settle()
-    expect(fake.data.has(path('ideas', id))).toBe(false)
+    expect(fake.data.has(path('cards', id))).toBe(false)
   })
 
   it('discardCard takes a card just made and its step away', async () => {
     const id = await addCard(WID, ID.planeA, 'idea', [150, 400], [])
     await discardCard(WID, { id, type: 'idea' })
-    expect(fake.data.has(path('ideas', id))).toBe(false)
+    expect(fake.data.has(path('cards', id))).toBe(false)
     expect(useHistory.getState().past).toEqual([])
   })
 
@@ -167,10 +168,10 @@ describe('data/ functions as ops', () => {
     const id = addPackage(WID, ID.planeA, [q], [q.x, q.y], 2)
     await settle()
     expect(fake.commits.n).toBe(1)
-    const moved = fake.data.get(path('problems', ID.queue))!
+    const moved = fake.data.get(path('cards', ID.queue))!
     expect([moved.x, moved.y]).not.toEqual([50, 225])
-    expect(fake.data.get(path('packages', id))).toMatchObject({ x: moved.x, y: moved.y, memberIds: [ID.queue] })
-    expect(fake.data.get(path('problems', ID.menu))).toMatchObject({ x: 275, y: 225 })
+    expect(fake.data.get(path('cards', id))).toMatchObject({ type: 'package', x: moved.x, y: moved.y, memberIds: [ID.queue] })
+    expect(fake.data.get(path('cards', ID.menu))).toMatchObject({ x: 275, y: 225 })
     expect(useHistory.getState().past.map((s) => s.label)).toEqual(['package these'])
     await undo()
     await settle()
@@ -178,10 +179,10 @@ describe('data/ functions as ops', () => {
   })
 
   it('typing a title merges into one step; the write is the title and updatedAt, as before', async () => {
-    const before = structuredClone(fake.data.get(path('problems', ID.menu)))
+    const before = structuredClone(fake.data.get(path('cards', ID.menu)))
     await retitleCard(WID, card(ID.menu), 'Menus change')
     await retitleCard(WID, card(ID.menu), 'Menus change hourly')
-    const after = fake.data.get(path('problems', ID.menu))!
+    const after = fake.data.get(path('cards', ID.menu))!
     expect(Object.keys(after).sort()).toEqual(Object.keys(before!).sort())
     expect(after.title).toBe('Menus change hourly')
     expect(after.updatedAt).toBeGreaterThan(before!.updatedAt as number)
@@ -191,13 +192,13 @@ describe('data/ functions as ops', () => {
     await undo()
     await undo()
     await settle()
-    expect(fake.data.get(path('problems', ID.menu))).toEqual(before)
+    expect(fake.data.get(path('cards', ID.menu))).toEqual(before)
   })
 
   it('deleteCard reads its own cascade (links, places, evidence), whatever lists are passed; one ⌘Z brings all back', async () => {
     const before = new Map(fake.data)
     await deleteCard(WID, card(ID.anna), [], [])
-    expect(fake.data.has(path('customers', ID.anna))).toBe(false)
+    expect(fake.data.has(path('cards', ID.anna))).toBe(false)
     expect(fake.data.has(path('edges', ID.e1))).toBe(false)
     expect(fake.data.has(path('places', `${ID.planeB}_${ID.anna}`))).toBe(false)
     expect(fake.data.has(path('evidence', ID.ev1))).toBe(false)
@@ -209,13 +210,13 @@ describe('data/ functions as ops', () => {
 
   it('deleteCards of a competitor takes its features and matches; removeHere takes a card off when it is elsewhere', async () => {
     await deleteCards(WID, [card(ID.orderly)], ws().edges, [], ws().places)
-    expect(fake.data.has(path('competitorFeatures', ID.cf1))).toBe(false)
+    expect(fake.data.has(path('items', ID.cf1))).toBe(false)
     expect(fake.data.has(path('comparisons', `${ID.qr}_${ID.orderly}`))).toBe(false)
     expect(useHistory.getState().past.at(-1)!.label).toBe('delete 1 cards')
     echo()
     const off = await removeHere(WID, ID.planeA, [card(ID.anna)], { edges: [], places: [] })
     expect(off.map((c) => c.id)).toEqual([ID.anna])
-    expect(fake.data.get(path('customers', ID.anna))).toMatchObject({ pieceId: ID.planeB, x: 50, y: 300 })
+    expect(fake.data.get(path('cards', ID.anna))).toMatchObject({ pieceId: ID.planeB, x: 50, y: 300 })
     expect(useHistory.getState().past.at(-1)!.label).toBe('take a card off this plane')
   })
 
@@ -252,7 +253,7 @@ describe('data/ functions as ops', () => {
     expect(fake.data.get(path('comparisons', `${ID.loyalty}_${ID.orderly}`))).not.toHaveProperty('competitorFeatureId')
     echo()
     await removeCompetitorFeature(WID, f, [])
-    expect(fake.data.has(path('competitorFeatures', f.id))).toBe(false)
+    expect(fake.data.has(path('items', f.id))).toBe(false)
   })
 
   it('bringIn says what comes and its box at once; takeOff takes it off; moveCard moves its place there', async () => {
@@ -275,7 +276,7 @@ describe('data/ functions as ops', () => {
     const ids = copyCards(WID, ID.planeA, [card(ID.anna), card(ID.queue)], ws().edges, [50, 50], [ws().labels.find((l) => l.id === ID.note)! as never])
     expect(ids).toHaveLength(3)
     await settle()
-    expect(fake.data.get(path('customers', ids[0]))).toMatchObject({ title: 'Anna, café owner', x: 100, y: 100 })
+    expect(fake.data.get(path('cards', ids[0]))).toMatchObject({ type: 'customer', title: 'Anna, café owner', x: 100, y: 100 })
     expect(fake.data.get(path('labels', ids[2]))).toMatchObject({ kind: 'sticky', x: 650, y: 100 })
     expect(useHistory.getState().past.map((s) => s.label)).toEqual(['paste 3 things'])
   })
@@ -290,7 +291,7 @@ describe('data/ functions as ops', () => {
     const res = await apply(WID, plans, { ws: ws(), by: ALICE })
     await res.written
     expect(useHistory.getState().past).toHaveLength(1)
-    expect(fake.data.has(path('competitorFeatures', ID.cf1))).toBe(false)
+    expect(fake.data.has(path('items', ID.cf1))).toBe(false)
     await undo()
     await settle()
     expect(new Map(fake.data)).toEqual(before)
@@ -334,10 +335,10 @@ describe('data/ functions as ops', () => {
 
   it('delete wrappers leave out what a collaborator just deleted and delete the rest', async () => {
     const gone = card(ID.barista)
-    fake.data.delete(path('customers', ID.barista))
+    fake.data.delete(path('cards', ID.barista))
     echo()
     await deleteCards(WID, [gone, card(ID.menu)], [], [], [])
-    expect(fake.data.has(path('problems', ID.menu))).toBe(false)
+    expect(fake.data.has(path('cards', ID.menu))).toBe(false)
     expect(useHistory.getState().past.map((s) => s.label)).toEqual(['delete 2 cards'])
     await deleteCard(WID, gone)
     expect(useHistory.getState().past).toHaveLength(1)
@@ -380,7 +381,7 @@ describe('data/ functions as ops', () => {
       await settle()
       expect(recentCount()).toBe(0)
       expect(useHistory.getState().notice?.text).toMatch(/^Couldn't status of a problem: .*validation/)
-      expect(fake.data.get(path('problems', ID.menu))).not.toHaveProperty('validation')
+      expect(fake.data.get(path('cards', ID.menu))).not.toHaveProperty('validation')
     })
 
     it('retires after its cap, even if the store never shows it', async () => {
@@ -399,7 +400,7 @@ describe('data/ functions as ops', () => {
     it("doesn't hide a collaborator's newer value once the store has shown ours", async () => {
       await retitleCard(WID, card(ID.menu), 'Mine')
       echo()
-      fake.data.set(path('problems', ID.menu), { ...fake.data.get(path('problems', ID.menu))!, title: 'Theirs' })
+      fake.data.set(path('cards', ID.menu), { ...fake.data.get(path('cards', ID.menu))!, title: 'Theirs' })
       echo()
       expect(uiCtx(WID)!.ws.cards.find((c) => c.id === ID.menu)!.title).toBe('Theirs')
     })
@@ -465,7 +466,7 @@ describe('data/ functions as ops', () => {
         { ref: placeRef as never, from: { x: 50, y: 300 }, to: { x: 75, y: 300 } },
       ])
       expect(fake.data.get(path('labels', ID.note))).toMatchObject({ x: 650, y: 150 })
-      expect(fake.data.get(path('ideas', ID.preorder))).toMatchObject({ x: 600, y: 325 })
+      expect(fake.data.get(path('cards', ID.preorder))).toMatchObject({ x: 600, y: 325 })
       expect(fake.data.get(path('places', `${ID.planeB}_${ID.anna}`))).toEqual({ ...before.get(path('places', `${ID.planeB}_${ID.anna}`)), x: 75 })
       expect(useHistory.getState().past.map((s) => s.label)).toEqual(['move a section and what is in it'])
       expect(fake.commits.n).toBe(1)
@@ -499,8 +500,8 @@ describe('data/ functions as ops', () => {
       const ctx = { ws: ws(), actor: ALICE, now: Date.now(), newId: counterIds('n') }
       const a = await apply(WID, buildBatch(ctx, [{ op: 'arrange', args: { items: [ID.pkg], by: [100, 0] } }]))
       await a.written
-      expect(fake.data.get(path('features', ID.qr))).toMatchObject({ x: 400 })
-      expect(fake.data.get(path('features', ID.loyalty))).toMatchObject({ x: 650 })
+      expect(fake.data.get(path('cards', ID.qr))).toMatchObject({ x: 400 })
+      expect(fake.data.get(path('cards', ID.loyalty))).toMatchObject({ x: 650 })
       expect(useHistory.getState().past.map((s) => s.label)).toEqual(['move a package'])
       await undo()
       await settle()
@@ -515,7 +516,7 @@ describe('data/ functions as ops', () => {
       const plans = buildBatch(ctx, [{ op: 'arrange', args: { items: [SEC.plane], by: [0, 50] } }])
       const a = await apply(WID, plans)
       await a.written
-      expect(fake.data.get(path('ideas', ID.preorder))).toMatchObject({ y: 275 })
+      expect(fake.data.get(path('cards', ID.preorder))).toMatchObject({ y: 275 })
       expect(fake.data.get(path('labels', ID.note))).toMatchObject({ y: 100 })
       expect(useHistory.getState().past.map((s) => s.label)).toEqual(['move a section and what is in it'])
       await undo()
@@ -534,12 +535,12 @@ describe('pieces and canvases as ops (S6)', () => {
     const before = new Map(fake.data)
     await deletePiece(WID, ID.planeA, [], [], [], 'plane')
     expect(fake.data.has(path('pieces', ID.planeA))).toBe(false)
-    for (const id of [ID.barista, ID.preorder]) expect(fake.data.has(path(id.startsWith('cust') ? 'customers' : 'ideas', id))).toBe(false)
-    expect(fake.data.has(path('problems', ID.queue))).toBe(false)
+    for (const id of [ID.barista, ID.preorder]) expect(fake.data.has(path('cards', id))).toBe(false)
+    expect(fake.data.has(path('cards', ID.queue))).toBe(false)
     expect(fake.data.has(path('edges', ID.e1))).toBe(false)
     expect(fake.data.has(path('labels', ID.note))).toBe(false)
     // Anna stays, at home on the market plane.
-    expect(fake.data.get(path('customers', ID.anna))).toMatchObject({ pieceId: ID.planeB, x: 50, y: 300 })
+    expect(fake.data.get(path('cards', ID.anna))).toMatchObject({ pieceId: ID.planeB, x: 50, y: 300 })
     expect(fake.data.has(path('places', `${ID.planeB}_${ID.anna}`))).toBe(false)
     expect(useHistory.getState().past.map((s) => s.label)).toEqual(['delete a plane'])
     await undo()
@@ -801,7 +802,7 @@ describe('matrices, tables and criteria as ops (S7)', () => {
   it('dropCriterionScores reads its cascade from the workspace (whatever is passed): cells and old scores, one step, one ⌘Z back', async () => {
     const before = new Map(fake.data)
     await dropCriterionScores(WID, ID.qr, 'c1', [], { ref: {} as never, write: () => {} }, [])
-    expect(fake.data.get(path('features', ID.qr))!.criteria).toBeUndefined()
+    expect(fake.data.get(path('cards', ID.qr))!.criteria).toBeUndefined()
     expect(cellDoc(ID.matrix, ID.orderly, `${ID.qr}~c1`)).toBeUndefined()
     expect(fake.data.get(path('comparisons', `${ID.qr}_${ID.orderly}`))!.criteria).toBeUndefined()
     expect(labels()).toEqual(['remove a criterion'])

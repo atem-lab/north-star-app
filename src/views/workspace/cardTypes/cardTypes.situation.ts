@@ -26,7 +26,8 @@ type S = Parameters<NonNullable<Situation['steps']>>[0]
 
 // A card's right-click on 01 Lunch, its `change type…`, `idea` picked and `make it an idea` pressed: what each retype
 // situation does, the write landing or refused.
-const retypeGreasy = async (s: S) => {
+// The problem's right-click and its `change type…` pressed: the window asked for.
+const askRetype = async (s: S) => {
   await s.sees('Delivery lunch is greasy')
   await s.read(() => {
     const card = [...document.querySelectorAll('[data-target="card:r-greasy"]')].at(-1)
@@ -35,6 +36,9 @@ const retypeGreasy = async (s: S) => {
   })
   await s.until('its menu should offer change type…', () => s.read(() => !!document.querySelector('[role=menu] [data-key="retype"]')))
   await s.read(click, '[role=menu] [data-key="retype"]')
+}
+const retypeGreasy = async (s: S) => {
+  await askRetype(s)
   await s.sees('Make Delivery lunch is greasy')
   await s.until('the window should offer idea', () =>
     s.read(() => {
@@ -268,14 +272,7 @@ const situations: Situation[] = [
     given: { faults: ['code:changing a card’s type:fails'] },
     sees: "A problem's `change type…`: it says it couldn't be fetched, with `try again`; the card is still a problem.",
     steps: async (s) => {
-      await s.sees('Delivery lunch is greasy')
-      await s.read(() => {
-        const card = [...document.querySelectorAll('[data-target="card:r-greasy"]')].at(-1)
-        const r = card?.getBoundingClientRect()
-        if (r) card!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, button: 2 }))
-      })
-      await s.until('its menu should offer change type…', () => s.read(() => !!document.querySelector('[role=menu] [data-key="retype"]')))
-      await s.read(click, '[role=menu] [data-key="retype"]')
+      await askRetype(s)
       await s.sees('couldn’t be fetched')
       s.check('the card should still be a problem', (await typeOf(s)) === 'problem')
     },
