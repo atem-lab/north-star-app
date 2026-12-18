@@ -41,7 +41,8 @@ import { agentUi } from '../ui'
 import { AgentGhost } from './AgentGhost'
 import { AgentCorner } from './AgentCorner'
 import { isPhone } from '../../ui/foundation/phone'
-import { dockBox, dragBox, grow, shrink, useBoxPlace, useBoxPlaced } from './boxPlace'
+import { useEscapeLayer } from '../../ui/foundation/useEscapeLayer'
+import { onControl, dockBox, dragBox, grow, shrink, useBoxPlace, useBoxPlaced } from './boxPlace'
 import { PreviewMarks } from './PreviewMarks'
 import { ChatsView, NotesDiff, NotesView } from './AgentMemory'
 import styles from './Agent.module.css'
@@ -129,6 +130,8 @@ export function Agent() {
   useBoxPlaced(box, orb, mode)
   // The box growing into the window and back, from where it stood.
   const stood = useRef<{ mode: typeof mode; at: DOMRect | null }>({ mode: 'closed', at: null })
+  // Read as the mode changes, before React draws it: after, the box is the window already.
+  useLayoutEffect(() => useAgent.subscribe((s, was) => void (s.mode === 'full' && was.mode === 'box' && (stood.current.at = box.current?.getBoundingClientRect() ?? null))), [])
   useLayoutEffect(() => {
     const el = box.current
     const was = stood.current
@@ -136,10 +139,7 @@ export function Agent() {
     if (el && mode === 'box' && was.mode === 'full') shrink(el)
     stood.current = { mode, at: null }
     document.documentElement.toggleAttribute('data-agent-full', mode === 'full')
-    return () => {
-      stood.current.at = el?.getBoundingClientRect() ?? null
-      document.documentElement.removeAttribute('data-agent-full')
-    }
+    return () => document.documentElement.removeAttribute('data-agent-full')
   }, [mode])
 
   // ⌘J opens or folds it from anywhere; `/` opens it when nothing has the keyboard. On Windows and Linux it's Ctrl+J,
@@ -256,10 +256,7 @@ function Box({ elRef, full }: { elRef: RefObject<HTMLElement | null>; full: bool
   const stick = useStickToBottom(log, [chat.entries])
   useEffect(() => input.current?.focus({ preventScroll: true }), [])
 
-  const onKey = (e: ReactKeyboardEvent<HTMLElement>) => {
-    if (e.key !== 'Escape' || e.defaultPrevented) return
-    e.preventDefault()
-    e.stopPropagation()
+  const stepBack = () => {
     // A document read beside the box (D-382) closes first: never the preview under it.
     const doc = useDocUi.getState()
     if (doc.beside && (doc.draft || doc.reading)) useDocUi.setState({ draft: null, reading: null, editing: false, beside: false })
@@ -269,6 +266,14 @@ function Box({ elRef, full }: { elRef: RefObject<HTMLElement | null>; full: bool
     else if (full) agentActions.full(false)
     else closeAgent()
   }
+  const onKey = (e: ReactKeyboardEvent<HTMLElement>) => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return
+    e.preventDefault()
+    e.stopPropagation()
+    stepBack()
+  }
+  // As the whole window Escape is its own wherever the keyboard is (pressing an answer's words takes it off the box).
+  useEscapeLayer(stepBack, { on: full, root: elRef })
   const onInputKey = (e: ReactKeyboardEvent<HTMLTextAreaElement>) => {
     if (skills.onKey(e)) return
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -300,7 +305,7 @@ function Box({ elRef, full }: { elRef: RefObject<HTMLElement | null>; full: bool
       data-learn="agent-box"
       onKeyDown={onKey}
     >
-      <header className={styles.head} onPointerDown={(e: React.PointerEvent<HTMLElement>) => !full && elRef.current && dragBox(e, elRef.current)} onDoubleClick={() => !full && elRef.current && dockBox(elRef.current, 'home')}>
+      <header className={styles.head} onPointerDown={(e: React.PointerEvent<HTMLElement>) => !full && elRef.current && dragBox(e, elRef.current)} onDoubleClick={(e: React.MouseEvent<HTMLElement>) => !full && elRef.current && !onControl(e.target) && dockBox(elRef.current, 'home')}>
         {!full && <span className={styles.grip} aria-hidden />}
         <span className={styles.title} title={title}>
           {title}

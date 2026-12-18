@@ -1940,3 +1940,9 @@ on main; pushed by another session's push; the rules deployed 2026-12-18, the wo
   one (`data-sheet`); the demo stage routed a pointer capture but didn't take a real mouse's, so a flow's drag past the
   element was lost (src/demo/director.ts); the orb read its colours from the page, not from where it stands.
 - On a phone a docked column used to cover the HUD's bar and leave the rail's strip empty on the left.
+- A review by a subagent found ten faults, all real, all fixed: a page changed for another left the edge travelling for
+  good; Delete and Escape reached what's under the agent as the whole window; the box didn't grow from where it stood;
+  fit put pieces under the box; a box let go low stood over the orb; a held edge's release lost with Escape or a system
+  gesture; tabs outliving what they name. Flows 2.13–2.15 and two in agent-corner hold them.
+- Checked: unit 1726, flows 66, situations 94, scenes 85, gallery:live 127, measure:loads within its baseline. Not seen by
+  the user in the real app; check:bundle over four budgets (the user's call).

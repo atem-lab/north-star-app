@@ -74,8 +74,8 @@ const situations: Situation[] = [
     sees: 'The page light, a quarter larger, still.',
     steps: async (s) => {
       await s.sees('Pazar')
-      // Its picture comes a moment after its name: the page is still once it's drawn (an undrawn canvas is 300 wide).
-      await s.until('the tile should have its picture', () => s.read(() => [...document.querySelectorAll('main canvas, [data-workspace] canvas')].every((c) => (c as HTMLCanvasElement).width !== 300)))
+      // Your tasks' names come a moment after the page (their own read): it is still once they're here.
+      await s.sees('Portion counter')
     },
     covers: ['generated:/workspaces@theme=light', 'generated:/workspaces@motion=reduced'],
     from: 'D-470',

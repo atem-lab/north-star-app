@@ -53,6 +53,12 @@
   visibility: hidden;
 }
 
+/* Under the agent as the whole window, once it has grown over it. */
+:global(html[data-agent-full]) .column {
+  visibility: hidden;
+  transition: visibility 0s linear var(--dur-slow);
+}
+
 /* On a phone a column is the whole screen over the HUD's bar (D-516): nothing beside it to drag its edge towards. */
 @media (max-width: 640px) {
   .column {

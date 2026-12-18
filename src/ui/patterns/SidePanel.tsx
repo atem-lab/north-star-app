@@ -55,7 +55,7 @@ export function SidePanel({ kind, tone, title, under, label, of, name, reopen, o
   // Escape lets go of everything opened; its own `×` only of this one, the one before coming forward.
   const letGo = () => {
     onClose()
-    clearOpened()
+    clearOpened(id)
   }
   return (
     <EdgeColumn

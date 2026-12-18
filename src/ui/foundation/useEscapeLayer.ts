@@ -33,8 +33,8 @@ function onKey(e: KeyboardEvent) {
   const inside = !!top.root?.current && !!t && top.root.current.contains(t)
   if (!inside) {
     const own = t?.closest?.(top.root ? OWN : OWN_ANYWHERE)
-    // Someone else's menu or dialog, not one holding this layer.
-    if (own && !own.contains(top.root?.current ?? null)) return
+    // Someone else's menu or dialog, not one holding this layer, nor one already closing with the focus still in it.
+    if (own && !own.closest('[data-leaving]') && !own.contains(top.root?.current ?? null)) return
   }
   if (!top.fields && t?.closest?.(FIELD)) return
   // A menu holding the keys with no field (D-482) keeps its Escape as a field does: it closes itself first.

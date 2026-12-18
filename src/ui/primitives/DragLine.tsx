@@ -7,7 +7,7 @@
 // A 9 px strip to grab either way; while held the whole page keeps the cursor and selects nothing. What the drag means
 // (the size, its limits, keeping it in the browser) is the caller's: `onDrag` hears every step. Its parent must be
 // positioned.
-import { useState, type CSSProperties, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useState, type CSSProperties, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { dragPointer } from '../foundation/dragPointer'
 import styles from './DragLine.module.css'
 
@@ -29,6 +29,10 @@ type Props = {
 export function DragLine({ at, onStart, onDrag, onEnd, label, className, ...rest }: Props) {
   const [held, setHeld] = useState(false)
   const sideways = at === 'left' || at === 'right' || at === 'x'
+  // Gone while it's held (Escape closed what it's on): its release is never heard.
+  useEffect(() => {
+    if (held) return () => document.documentElement.removeAttribute('data-resizing')
+  }, [held])
   return (
     <div
       {...rest}

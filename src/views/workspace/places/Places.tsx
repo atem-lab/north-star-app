@@ -44,7 +44,7 @@ usePlace.subscribe((s, was) => {
     moving(true)
     usePageWay.setState({ shown: s.open, arrived: false, from: was.open ? tokenPx('--sheet-rail-w') + (was.width ?? tokenPx('--panel-w')) : tokenPx('--sheet-rail-w') })
   } else if (s.open && s.page) usePageWay.setState({ shown: s.open })
-  else if (was.open && was.page) {
+  else if (was.open && was.page && usePageWay.getState().shown) {
     moving(true)
     usePageWay.setState({ arrived: false })
   }
@@ -64,6 +64,12 @@ export const PageScope = ({ children }: { children: ReactNode }) => <InPage.Prov
 export function PlaceHead({ place, after, tools }: { place: Place; after?: ReactNode; tools?: ReactNode }) {
   const page = useContext(InPage)
   const phone = usePhone()
+  // The column and the page are two heads: the keyboard on one's arrows goes on to the other's.
+  const arrows = useRef<HTMLButtonElement>(null)
+  const asPage = usePlace((s) => s.page)
+  useEffect(() => {
+    if (asPage === page && document.activeElement?.closest('[data-place-arrows]')) arrows.current?.focus()
+  }, [asPage, page])
   return (
     <header className={styles.head}>
       <h2 className={styles.title}>{PLACE_NAME[place]}</h2>
@@ -71,11 +77,11 @@ export function PlaceHead({ place, after, tools }: { place: Place; after?: React
       <ButtonGroup className={styles.tools}>
         {!page && !phone && tools}
         {phone ? null : page ? (
-          <Button icon onClick={() => setPage(false)} aria-label="beside the canvas" title="beside the canvas again">
+          <Button icon ref={arrows} data-place-arrows onClick={() => setPage(false)} aria-label="beside the canvas" title="beside the canvas again">
             <ShrinkIcon />
           </Button>
         ) : (
-          <Button icon onClick={() => setPage(true)} aria-label="full" title="the whole window, as the canvas is">
+          <Button icon ref={arrows} data-place-arrows onClick={() => setPage(true)} aria-label="full" title="the whole window, as the canvas is">
             <GrowIcon />
           </Button>
         )}
@@ -123,7 +129,8 @@ export function PlaceEdge({ place }: { place: Place }) {
       label={`${PLACE_NAME[place]}'s width`}
       onStart={() => (was.current = usePlace.getState().width)}
       onDrag={(e) => dragPlace(e.clientX)}
-      onEnd={(e) => dropPlace(e.clientX, was.current)}
+      // Taken away by the system (a tablet's gesture), it's as it was.
+      onEnd={(e) => (e.type === 'pointercancel' ? usePlace.setState({ width: was.current }) : dropPlace(e.clientX, was.current))}
     />
   )
 }
@@ -200,7 +207,7 @@ function PlacePage({ place, children }: { place: Place; children: ReactNode }) {
             onDrag={(e) => setEdge(e.clientX)}
             onEnd={(e) => {
               setHeld(false)
-              if (!staysPage(e.clientX)) return dropPlace(e.clientX, null)
+              if (e.type !== 'pointercancel' && !staysPage(e.clientX)) return dropPlace(e.clientX, null)
               setEdge(window.innerWidth)
               setTimeout(() => usePlace.getState().page && (moving(false), usePageWay.setState({ arrived: true })), DUR.slow)
             }}
@@ -240,12 +247,6 @@ export function Places({ editor }: { editor: boolean }) {
     if (p.open && p.page && !usePageWay.getState().shown) usePageWay.setState({ shown: p.open, arrived: true, from: window.innerWidth })
     return () => usePageWay.setState({ shown: null, arrived: false })
   }, [])
-  // Said on the root while a place is open beside the canvas: on a narrow window the agent's closed orb steps aside
-  // (Agent.module.css), as the column then reaches the window's right edge, its prompt under the orb.
-  useEffect(() => {
-    document.documentElement.toggleAttribute('data-place-beside', !!open && !page)
-    return () => document.documentElement.removeAttribute('data-place-beside')
-  }, [open, page])
   return (
     <>
       {shown && (

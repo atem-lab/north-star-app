@@ -48,8 +48,9 @@ export function closePlace() {
 export function openPlace(place: Place) {
   const { open, page } = usePlace.getState()
   if (open === place) return closePlace()
-  if (open === 'talk') toggleInbox(false)
   usePlace.setState({ open: place, page })
+  // After: Talk closed first would close the place between the two, and the page's edge would set off.
+  if (open === 'talk') toggleInbox(false)
   if (place === 'talk') toggleInbox(true)
 }
 
@@ -58,7 +59,7 @@ export const setPage = (page: boolean) => usePlace.setState({ page: page && !isP
 // Tasks opened on a deck (D-419: a task's `show on board` / `show on days`, in place of the old side view): the board
 // beside the canvas, its days as the page (where the days stand beside the board).
 export function openTasks(tab: string, days = false, linked: string | null = null) {
-  if (usePlace.getState().open === 'talk') toggleInbox(false)
+  const was = usePlace.getState().open
   usePlace.setState((s) => ({
     open: 'tasks',
     // A deck's days as the page, unless it's a plane's (that stays beside the plane, the days in the column).
@@ -68,6 +69,7 @@ export function openTasks(tab: string, days = false, linked: string | null = nul
     // From a plane, room for its deck's columns beside it.
     width: linked ? linkedWidth(s.width) : s.width,
   }))
+  if (was === 'talk') toggleInbox(false)
 }
 
 // A plane's linked deck or days (its dock's `⇆`): opens Tasks there, linked; pressed again, closes it.
@@ -97,6 +99,8 @@ const asPageAt = () => Math.max(window.innerWidth / 2, tokenPx('--sheet-rail-w')
 // before, the column is that wide.
 export const dragPlace = (right: number) => usePlace.setState({ width: Math.round(Math.max(PANEL_W.min, right - tokenPx('--sheet-rail-w'))) })
 export function dropPlace(right: number, was: number | null) {
+  // Closed while it was held (Escape): nothing to let go of.
+  if (!usePlace.getState().open) return
   if (right > asPageAt()) usePlace.setState({ page: true, width: was })
   else usePlace.setState({ page: false, width: Math.round(Math.min(asPageAt() - tokenPx('--sheet-rail-w'), Math.max(PANEL_W.min, right - tokenPx('--sheet-rail-w')))) })
 }

@@ -67,7 +67,10 @@ function rectFor(dock: Dock, a: Area): Rect {
   const home = { left, width, top: null, bottom: over ? Math.max(up, a.foot + a.orb) : up }
   if (dock === 'home') return home
   const { x, y } = useBoxPlace.getState()
-  return { ...home, left: Math.max(lo, Math.min(a.x1 - a.gap - width, x)), bottom: Math.max(a.foot + a.gap, Math.min(a.H - a.gap - least, y)) }
+  const bottom = Math.max(a.foot + a.gap, Math.min(a.H - a.gap - least, y))
+  // Low enough to reach the orb's corner, it stops beside it.
+  const right = bottom < a.foot + a.orb && !over ? a.x1 - a.orb : a.x1 - a.gap
+  return { ...home, left: Math.max(lo, Math.min(right - width, x)), bottom: over ? Math.max(bottom, a.foot + a.orb) : bottom }
 }
 
 function write(el: HTMLElement, dock: Dock, r: Rect, a: Area) {
@@ -155,8 +158,9 @@ export function dockBox(el: HTMLElement, dock: Dock) {
 
 // Dragged by its head. It leaves where it's docked only once it's really dragged, its head staying under the pointer;
 // near an edge the place it would take is shown first (`over`).
+export const onControl = (t: EventTarget) => !!(t as Element).closest('button, a, input, [role=combobox]')
 export function dragBox(e: ReactPointerEvent<HTMLElement>, el: HTMLElement) {
-  if (e.button !== 0 || isPhone() || (e.target as Element).closest('button, a, input, [role=combobox]')) return
+  if (e.button !== 0 || isPhone() || onControl(e.target)) return
   e.preventDefault()
   const at = el.getBoundingClientRect()
   const [x0, y0] = [e.clientX, e.clientY]
@@ -192,7 +196,11 @@ export function dragBox(e: ReactPointerEvent<HTMLElement>, el: HTMLElement) {
       if (!on) return
       delete el.dataset.moving
       if (to && ev.type !== 'pointercancel') dockBox(el, to)
-      else useBoxPlace.setState({ over: null })
+      else {
+        // Off the edge it was kept on.
+        keepLocal(KEY.agentDock, null)
+        useBoxPlace.setState({ over: null })
+      }
     },
   )
 }

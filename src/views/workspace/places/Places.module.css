@@ -131,6 +131,12 @@
   visibility: hidden;
 }
 
+/* Nor, once it has grown over them, anything under the agent as the whole window. */
+:global(html[data-agent-full]) :is(.behind, .page) {
+  visibility: hidden;
+  transition: visibility 0s linear var(--dur-slow);
+}
+
 /* One head for every place (D-419): its name big, the tools and `×` at the right, a line under it. */
 .head {
   display: flex;

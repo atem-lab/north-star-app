@@ -91,7 +91,8 @@ export function holdKeys() {
 }
 export const keysHeld = () => held > 0
 export function keysTaken(t: EventTarget | null, o: { docked?: boolean; home?: Element | null } = {}) {
-  if (held) return true
+  // The agent as the whole window (D-516): what's under it is out of sight, so no key is for it.
+  if (held || document.documentElement.hasAttribute('data-agent-full')) return true
   if (isTyping(t)) return true
   if (!(t instanceof Element)) return false
   if (t.closest(HOLDS_KEYS)) return true

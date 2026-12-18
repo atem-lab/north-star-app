@@ -26,13 +26,20 @@ export function bringFront(id: string) {
   if (!up.has(id)) t.open?.()
 }
 
-// Everything let go of: no tab stays behind.
-export function clearOpened() {
+// Everything let go of: no tab stays behind, the one being closed (`closing`, still up as it leaves) neither.
+export function clearOpened(closing?: string) {
   const { things } = useRightColumn.getState()
   set(
-    things.filter((t) => up.has(t.id)),
+    things.filter((t) => t.id !== closing && up.has(t.id)),
     null,
   )
+}
+
+// What a tab would open again is gone (a card or a task deleted): its tab goes. `there` says what still is.
+export function dropGone(there: (id: string) => boolean) {
+  const { things, front } = useRightColumn.getState()
+  const left = things.filter((t) => !t.open || there(t.id))
+  if (left.length !== things.length) set(left, left.some((t) => t.id === front) ? front : null)
 }
 
 // The one in front closed by its own `×`: the one opened before it comes forward. Called after `close`, so a thing that
@@ -70,7 +77,7 @@ export function useOpened({ id, kind, name, open }: Opened, on: boolean) {
       if (!reopens) set(useRightColumn.getState().things.filter((t) => t.id !== id), useRightColumn.getState().front)
       if (!up.size) {
         clearTimeout(letGo)
-        letGo = setTimeout(clearOpened, KEEP_MS)
+        letGo = setTimeout(() => clearOpened(), KEEP_MS)
       }
     }
     // Its words changing (a title typed) is written below, without coming to the front again.

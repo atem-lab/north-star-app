@@ -232,6 +232,40 @@ export default [
     },
   },
   {
+    name: '2.14 Escape twice while Docs is still on its way to being the page: closed, the focus kept; the arrows keep the keyboard',
+    stage: 'plane-focus',
+    async run(f) {
+      const page = () => f.read(() => !!document.querySelector('section[role=dialog][aria-label="Docs"]'))
+      const held = () => f.read(() => document.activeElement?.getAttribute('aria-label'))
+      await f.click(PLACES[2].button)
+      await f.tick(OPEN)
+      await f.click('button[aria-label="full"]')
+      await f.tick(120)
+      if ((await held()) !== 'beside the canvas') throw new Error(`the keyboard is on ${await held()}, not on the page's arrows`)
+      await f.key('Escape')
+      await f.tick(120)
+      if ((await held()) !== 'full') throw new Error(`the keyboard is on ${await held()}, not on the column's arrows`)
+      await f.key('Escape')
+      await f.tick(LEAVE)
+      if (await page()) throw new Error('Docs is still the page')
+      await f.expect('back in focus, nothing docked', inFocus)
+    },
+  },
+  {
+    name: '2.15 from Talk as the page straight to Tasks as the page: nothing left travelling, the canvas hidden under it',
+    stage: 'plane-focus',
+    async run(f) {
+      await f.click(PLACES[0].button)
+      await f.tick(OPEN)
+      await f.click('button[aria-label="full"]')
+      await f.tick(LEAVE)
+      await f.click(PLACES[1].button)
+      await f.tick(LEAVE)
+      const at = await f.read(() => ({ page: !!document.querySelector('section[role=dialog][aria-label="Tasks"]'), moving: document.documentElement.hasAttribute('data-place-moving'), clip: document.querySelector('section[role=dialog]')?.style.clipPath }))
+      if (!at.page || at.moving || at.clip) throw new Error(`the page is still travelling: ${JSON.stringify(at)}`)
+    },
+  },
+  {
     name: "2.9 unfocus with a card's panel open: the panel goes with the focus",
     stage: 'plane-focus',
     async run(f) {

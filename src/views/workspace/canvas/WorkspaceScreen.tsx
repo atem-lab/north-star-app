@@ -16,6 +16,7 @@ import { Finder } from '../find/Finder'
 import { ThreadsTool } from '../threads/ThreadsTool'
 import { TasksTool } from '../deck/TasksTool'
 import { DocsTool } from '../documents/DocsTool'
+import { dropGone } from '../../../ui/foundation/rightColumn'
 import { CanvasBehind, Places } from '../places/Places'
 import { PLACE_NAME, usePlace } from '../places/placeStore'
 import { Spine } from './Spine'
@@ -38,6 +39,13 @@ type Props = {
   settingsBadge?: number
   // What else lies on the screen (the app's: a document's window, the toast, the coach).
   children?: ReactNode
+}
+
+// A card or a task deleted (by anyone) takes its tab on the right with it. Its own part, so a write draws only this.
+function TabsThere() {
+  const { cards, tasks } = useWs()
+  useEffect(() => dropGone((id) => cards.some((c) => c.id === id) || tasks.some((t) => t.id === id)), [cards, tasks])
+  return null
 }
 
 export function WorkspaceScreen({ shown, loading = false, editor, settings, settingsBadge, children }: Props) {
@@ -77,6 +85,7 @@ export function WorkspaceScreen({ shown, loading = false, editor, settings, sett
         settingsBadge={settingsBadge}
       />
       {/* One per canvas (D-302): going to another builds it anew, its camera its own. */}
+      {!loading && <TabsThere />}
       <CanvasBehind>{!loading && <CanvasView key={shown} />}</CanvasBehind>
       {/* Talk, Tasks and Docs beside the canvas, or one as the page in its place (D-412). */}
       {!loading && <Places editor={editor} />}

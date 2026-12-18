@@ -190,4 +190,28 @@ export default [
       await f.expect('still in focus', (s) => s.focused)
     },
   },
+  {
+    name: "the box as the whole window with the keyboard nowhere: it grew from where it stood, Delete reaches nothing under it, Escape is its own",
+    stage: 'plane-focus-agent',
+    async run(f) {
+      await f.tick(OPEN)
+      await orbShown(f)
+      await ask(f)
+      const from = await boxAt(f)
+      await f.click('button[aria-label="the whole window"]')
+      const clip = await f.read((sel) => document.querySelector(sel).getAnimations().map((a) => a.effect.getKeyframes()[0].clipPath).find(Boolean), BOX)
+      if (!clip || Math.abs(parseFloat(clip.slice(6)) - from.y) > 2) throw new Error(`it didn't grow from where it stood (${from.y}): ${clip}`)
+      await f.tick(OPEN)
+      await f.read(() => document.activeElement.blur())
+      const cards = () => f.read(() => document.querySelectorAll('[data-target^="card:"]').length)
+      const was = await cards()
+      await f.key('Delete')
+      await f.tick(OPEN)
+      if ((await cards()) !== was) throw new Error('Delete took a card under the window')
+      await f.key('Escape')
+      await f.tick(OPEN)
+      if ((await boxAt(f)).y < 50) throw new Error("Escape didn't bring the box back")
+      await f.expect('still in focus', (s) => s.focused)
+    },
+  },
 ]

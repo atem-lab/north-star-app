@@ -249,7 +249,7 @@ export function fitCanvas(wid: string, pieces: Bounds[], instant = false) {
     // With a column docked the side nav's tools are on the ground, off the sheet: no room kept for them.
     const nav = area.x ? 0 : Math.max(0, tokenPx('--sheet-rail-w') - padFor(area.w, area.h, 96))
     const { zoom, cx, cy } = fitInto(boundsOf(pieces), area.w - nav, area.h, 96)
-    to = { x: area.x + (area.w - size.w + nav) / 2 - cx * zoom, y: -cy * zoom, zoom }
+    to = { x: area.x + (area.w - size.w + nav) / 2 - cx * zoom, y: (area.h - size.h) / 2 - cy * zoom, zoom }
   }
   if (instant) setCam(wid, to)
   else glide(camOf(wid), to, DUR.glide, (c) => setCam(wid, c))
@@ -265,10 +265,10 @@ export function bringIntoView(wid: string, b: Bounds) {
   const sx = (x: number) => size.w / 2 + c.x + x * c.zoom
   const sy = (y: number) => size.h / 2 + c.y + y * c.zoom
   const pad = 64
-  if (sx(b.x) >= area.x + pad && sx(b.x + b.w) <= area.x + area.w - pad && sy(b.y) >= pad && sy(b.y + b.h) <= size.h - pad) return
+  if (sx(b.x) >= area.x + pad && sx(b.x + b.w) <= area.x + area.w - pad && sy(b.y) >= pad && sy(b.y + b.h) <= area.h - pad) return
   const fit = fitInto(b, area.w, area.h, 96)
   const zoom = Math.min(c.zoom, fit.zoom)
-  glide(c, { x: area.x + (area.w - size.w) / 2 - fit.cx * zoom, y: -fit.cy * zoom, zoom }, DUR.glide, (v) => setCam(wid, v))
+  glide(c, { x: area.x + (area.w - size.w) / 2 - fit.cx * zoom, y: (area.h - size.h) / 2 - fit.cy * zoom, zoom }, DUR.glide, (v) => setCam(wid, v))
 }
 
 // Fit as the canvas does it (D-186): the side nav's button calls what CanvasView set here, the same as `0`.

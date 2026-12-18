@@ -57,6 +57,8 @@ sheet that never comes back, breaks the layout everywhere after it.
 | 2.6 | ✅ A place and the card's panel together | open Tasks, click a card | both columns, the sheet drawn back from both; close each, sheet 0 | built |
 | 2.7 | ✅ A place as the page | open Docs, `full`, then back | the page, then the canvas again with focus kept | built |
 | 2.13 | ✅ A place's edge dragged | Docs' edge let go before and past the middle of the window, then the page's own edge dragged back | a wider column; the page; beside the canvas again | built |
+| 2.15 | ✅ One page to another | Talk as the page, then Tasks | Tasks as the page, nothing left travelling | built |
+| 2.14 | ✅ Escape while a place travels | Docs' `full`, Escape at once, Escape again | beside the canvas, then closed, focus kept; the keyboard goes with the arrows | built |
 | 2.8 | ✅ Place in the address | open Talk, read the route | `?place=talk`; back closes it | built (remaining) |
 | 2.9 | ✅ Leaving focus with a panel open | click card, `[unfocus]` | panel gone with the focus, sheet 0 | built |
 | 2.10 | ✅ The orb back in its corner | a card's panel opened, closed by Esc or `×` | the orb stepped left of the panel, then back where it was | built (agent-corner) |
