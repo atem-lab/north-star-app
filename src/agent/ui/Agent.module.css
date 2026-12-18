@@ -1,164 +1,151 @@
-/* The agent (S14, D-312; agent.md §4.6): a tab on the screen's foot at the bottom right (D-389), growing into a column on
-   the right that lies on the ground under the main screen (D-387; the right panel's look, D-219: the kind along the
-   top, mono only on the system's bits, Inter for the rest, D-337). Tokens only; light under [data-theme='light']. */
+/* The agent's box (D-516, docs/specs/panels.md): plain, dark, square, a thin edge. Where it stands is written on it by
+   boxPlace.ts (`--box-left`…); grown to the whole window it is this file's alone. The orb is AgentCorner's. Inter for what's read,
+   mono only on the system's bits (D-337). Tokens only; light under [data-theme='light']. */
 
-/* The column's width. `--agent-width` is the dragged one (Agent.tsx, a page value: pageValues.ts); `--ai-w` is how much of
-   the right edge the column takes, read by a document docked beside it (DocReader). Never leaves the app less than 360 px.
-   None of them is inherited, and each is set on the elements that read it (`[data-sheet]`, `[data-app]`), never on
-   <html>: so whoever reads one reads it on itself. */
-@property --agent-width { syntax: '*'; inherits: false; }
-@property --agent-col-w { syntax: '*'; inherits: false; }
-@property --ai-w { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@property --agent-page-w { syntax: '*'; inherits: false; }
-
-:global(:is([data-sheet], [data-app])) {
-  --agent-col-w: min(var(--agent-width, var(--size-lg)), calc(100vw - var(--size-md)));
-}
-
-/* As the page (D-424): wide, the canvas beside it keeping its least (Agent.tsx works the width out). */
-:global(html[data-agent-full] :is([data-sheet], [data-app])) {
-  --agent-col-w: var(--agent-page-w, var(--size-xl));
-}
-
-/* While its column is up (`data-agent-open`, Agent.tsx). */
-:global(html[data-agent-open] :is([data-sheet], [data-app])) {
-  --ai-w: var(--agent-col-w);
-}
-
-/* ≤ 760 px the chat covers the screen (1.0's D-114): the app keeps its width under it. */
-@media (max-width: 760px) {
-  :global(html[data-agent-open] :is([data-sheet], [data-app])) {
-    --ai-w: 0px;
-  }
-}
-
-/* ---- The box */
-
-/* Closed, the orb alone in the bottom-right corner (D-408; it was a tab on the foot, D-389). Opened small, a box rising
-   from the main screen's foot under it, the orb riding its top edge: top corners round, a line that goes cyan while the
-   keyboard is in it, no foot line. */
 .box {
   position: fixed;
-  right: calc(var(--box-inset, 0px) + var(--space-3));
-  bottom: var(--box-lift, 0px);
-  z-index: var(--z-panel);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  transition:
-    right var(--dur-slow) var(--ease-out),
-    bottom var(--dur-slow) var(--ease-out);
-}
-
-.box:not([data-open]) {
-  padding-bottom: var(--space-3);
-}
-
-/* A phone (D-511): the HUD a bar at the foot, the orb stands on it. */
-:global(html:has([data-phone-bar])) .box {
-  margin-bottom: calc(var(--control-xl) + env(safe-area-inset-bottom));
-}
-
-/* A narrow window with a place beside the canvas (Talk, Tasks, Docs; D-422): the column reaches the right edge, its
-   prompt and foot under the corner, so the closed orb steps aside until it goes. */
-@media (max-width: 760px) {
-  :global(html[data-place-beside]) .box:not([data-open]) {
-    display: none;
-  }
-}
-
-.panel {
-  --tab-line: var(--line-hover);
+  left: var(--box-left, 0px);
+  top: var(--box-top, auto);
+  bottom: var(--box-foot, 0px);
+  z-index: calc(var(--z-panel) + 1);
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  /* Clear of the focus dock at the bottom's middle on narrower windows (≈ 360 px wide round the middle). */
-  width: clamp(var(--size-sm), calc(50vw - var(--panel-w) / 2 - var(--space-3)), var(--size-lg));
-  max-width: var(--box-room, none);
-  border: var(--line-w) solid var(--tab-line);
-  border-bottom: 0;
-  border-radius: var(--radius-box) var(--radius-box) 0 0;
-  background: var(--bg);
+  width: var(--box-w, var(--agent-w));
+  max-height: var(--box-max, none);
+  border: var(--line-w) solid var(--line-hover);
+  background: linear-gradient(var(--wash-2), var(--wash-2)), var(--bg-raised);
+  box-shadow: var(--piece-shadow);
   color: var(--fg);
   font-family: var(--font-display);
   font-size: var(--text-xs);
   line-height: var(--space-4);
-  transition: border-color var(--dur-fast) var(--ease-out);
+  transition:
+    left var(--dur-slow) var(--ease-out),
+    width var(--dur-slow) var(--ease-out),
+    bottom var(--dur-slow) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
 }
 
-.panel:focus-within {
-  --tab-line: var(--accent-cyan);
+.box:focus-within {
+  border-color: var(--fg-dim);
 }
 
-.boxTop {
+.box[data-moving] {
+  transition: none;
+  user-select: none;
+}
+
+/* Space held: what's behind it is seen, and pressed. */
+.box[data-through] {
+  opacity: var(--o-through);
+  pointer-events: none;
+}
+
+/* The whole window but the spine (a phone's bar at the foot). */
+.box[data-full] {
+  left: var(--sheet-rail-w);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  max-height: none;
+  border: 0;
+  background: var(--bg);
+  box-shadow: none;
+  transition: none;
+}
+
+:global(html:has([data-phone-bar])) .box[data-full] {
+  left: 0;
+  bottom: calc(var(--control-xl) + env(safe-area-inset-bottom));
+}
+
+:global(html[data-motion='reduced']) .box {
+  transition: none;
+}
+
+/* Where it would stick, while it's dragged there. */
+.landing {
+  position: fixed;
+  z-index: var(--z-panel);
+  box-sizing: border-box;
+  height: auto;
+  min-height: var(--size-xs);
+  border: var(--line-w) solid var(--accent-cyan);
+  background: var(--wash-cyan);
+  pointer-events: none;
+}
+
+/* Its head: what the chat is about, the model, the tools; dragged by it. */
+.head {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4) var(--space-2);
-  border-bottom: var(--line-w) solid var(--line);
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-1) var(--space-4);
+  touch-action: none;
 }
 
-/* PanelHead (D-359), at the box's own padding. */
-.boxHead {
-  padding: 0;
+.box:not([data-full]) .head {
+  cursor: grab;
 }
 
-.boxModel {
-  font-family: var(--font-mono);
+.box[data-moving] .head {
+  cursor: grabbing;
+}
+
+.grip {
+  position: absolute;
+  top: var(--space-1);
+  left: calc(50% - var(--space-4));
+  width: var(--space-8);
+  height: var(--line-w-bold);
+  background: var(--line-hover);
+}
+
+.head:hover .grip,
+.box[data-moving] .grip {
+  background: var(--fg-dim);
+}
+
+.title {
+  flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: var(--fg-dim);
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* ---- The column */
-
-/* On EdgeColumn (D-359): the edge, the height, the line, the marks and the cells are its. In the right panel's place, the two by
-   tabs (D-435). */
-.column {
-  --column-z: var(--z-panel);
-}
-
-@media (max-width: 760px) {
-  .panel {
-    width: calc(100vw - 2 * var(--space-3) - var(--control-lg) - var(--space-6));
-  }
-
-  :global(:is([data-sheet], [data-app])),
-  :global(html[data-agent-full] :is([data-sheet], [data-app])) {
-    --agent-col-w: 100%;
-  }
-}
-
-/* PanelHead (D-359), here with a rule under it and room above the log. */
-.head {
-  padding-bottom: var(--space-3);
-  border-bottom: var(--line-w) solid var(--line);
+.tools {
+  flex: none;
 }
 
 .model {
-  font-family: var(--font-mono);
   min-width: 0;
   overflow: hidden;
   color: var(--fg-dim);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
 
 /* `apply · 2 deletes`: the deletes said strongest (the cell is the go's cyan, D-344). */
 .applyDeletes {
   font-weight: var(--weight-bold);
 }
 
-
-/* ---- The page (D-424): the saved chats on the left, the conversation on the rest, as wide as it reads well. */
-
+/* The conversation; in the whole window the saved chats on its left, and the conversation as wide as it reads well. */
 .page {
   display: flex;
   flex: 1;
   min-height: 0;
+}
+
+.box[data-full] .head {
+  border-bottom: var(--line-w) solid var(--line);
 }
 
 .pageChats {
@@ -172,6 +159,13 @@
   overflow: hidden;
 }
 
+/* No room for the two side by side. */
+@media (max-width: 760px) {
+  .pageChats {
+    display: none;
+  }
+}
+
 .pageTalk {
   display: flex;
   flex: 1;
@@ -180,7 +174,8 @@
   min-height: 0;
 }
 
-.page[data-split] .pageTalk > * {
+.box[data-full] .pageTalk > * {
+  box-sizing: border-box;
   width: 100%;
   max-width: calc(var(--size-xl) + 2 * var(--space-12));
   margin-inline: auto;
@@ -194,53 +189,47 @@
   flex-direction: column;
   gap: var(--space-4);
   min-height: 0;
-  padding: var(--space-4) var(--space-6);
+  padding: var(--space-2) var(--space-4) var(--space-4);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-/* The person's message, numbered as a turn: `01 ──` (mono, the number magenta, D-266) and their words in Inter. */
+/* At the foot's middle (and let go free) a long conversation stops here and scrolls, so the canvas stays seen. */
+.box:is([data-dock='home'], [data-dock='free']):not([data-full]) .log {
+  max-height: 46vh;
+}
+
+.box[data-full] .log {
+  padding-top: var(--space-8);
+}
+
+/* The person's message, at the right. */
 .you {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: baseline;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
+  align-self: flex-end;
+  max-width: 80%;
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--wash-3);
 }
 
 .you:first-child {
   margin-top: 0;
 }
 
-.turn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.turnLine {
-  width: var(--space-4);
-  height: var(--line-w);
-  background: var(--accent-magenta);
-}
-
-
 .youText {
   min-width: 0;
   color: var(--fg-strong);
-  font-family: var(--font-display);
   font-size: var(--text-sm);
   line-height: var(--lh-body);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-/* The agent's answer, indented as far as the prompt's text. */
+/* The agent's answer. */
 .answer {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding-left: 2ch;
 }
 
 .fold {
@@ -449,22 +438,16 @@
   letter-spacing: var(--track-title);
 }
 
+/* What to ask first, a row each. */
 .asks {
   display: flex;
   flex-direction: column;
 }
 
-
-
-
-/* One ask per line, the prompt's row: a `›` where it goes, lit under the pointer. */
 .ask {
-  display: flex;
-  gap: 1ch;
-  padding: var(--space-1) var(--space-2);
-  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-2) var(--space-3);
+  margin: 0 calc(-1 * var(--space-3));
   border: 0;
-  border-left: var(--line-w-bold) solid transparent;
   background: none;
   color: var(--fg);
   font-family: var(--font-display);
@@ -474,46 +457,25 @@
   cursor: pointer;
 }
 
-.askMark {
-  font-family: var(--font-mono);
-  color: var(--fg-faint);
-}
-
 .ask:hover,
 .ask:focus-visible {
-  border-left-color: var(--accent-cyan);
-  background: var(--wash-2);
+  background: var(--state-row);
   color: var(--fg-strong);
   outline: none;
 }
 
-.ask:hover .askMark,
-.ask:focus-visible .askMark {
-  color: var(--accent-magenta);
-}
-
-.can {
+.skills {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-half);
-  margin: 0;
-  padding: 0;
-  color: var(--fg-muted);
-  list-style: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 calc(-1 * var(--space-3));
 }
 
-.canMark {
-  font-family: var(--font-mono);
-  display: inline-block;
-  width: 2ch;
-  color: var(--accent-cyan);
+.skillMore {
+  padding-inline: var(--space-3);
+  color: var(--fg-dim);
 }
-
-.canMark[data-tone='no'] {
-  color: var(--accent-magenta);
-}
-
-/* ---- The pending changes (S14's list; S15's preview): the ledger look, `01 CHANGES ──`, rows split by dashes */
 
 .changes {
   display: flex;
@@ -736,28 +698,34 @@
   flex: none;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-6) var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-3);
   border-top: var(--line-w) solid var(--line);
 }
 
 .prompt {
   display: flex;
   align-items: flex-start;
-  gap: 1ch;
-  padding: var(--space-2) var(--space-3);
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  color: var(--fg-strong);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  line-height: var(--lh-body);
   cursor: text;
 }
 
-.foot .prompt {
-  padding: var(--space-2) 0;
+/* No sign before what's typed. */
+.prompt > span:empty {
+  display: none;
 }
 
 /* The prompt grows with its text up to here, then scrolls. */
 .prompt textarea {
-  max-height: 40vh;
+  max-height: 30vh;
+  font: inherit;
 }
 
-/* The apply button's box: the column finds the button in it to focus (Button takes no ref). */
+/* The apply button's box: the preview finds the button in it to focus (Button takes no ref). */
 .applyBox {
   display: contents;
 }
@@ -791,52 +759,6 @@
 
 .scopeHere {
   color: var(--accent-cyan);
-}
-
-/* ---- Small things */
-
-/* The mascot (D-407): the orb, alone in the corner while closed (D-408), riding the box's top edge at its right end
-   while open. Only the orb's own square takes the pointer; its canvas bleeds past it with nothing to press. */
-.perch {
-  flex: none;
-  width: var(--orb);
-  height: var(--orb);
-  border-radius: var(--radius-full);
-  cursor: pointer;
-}
-
-.box[data-open] .perch {
-  margin-right: var(--space-3);
-}
-
-.perch:focus-visible {
-  outline: none;
-  border-radius: var(--radius-full);
-  background: var(--state-focus);
-}
-
-/* The agent's mark: a small cyan square with a dark `>` notch. */
-.mark {
-  display: inline-block;
-  flex: none;
-  width: var(--dot-lg);
-  height: var(--dot-lg);
-  background: var(--accent-cyan);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 70%, 45% 50%, 0 30%);
-}
-
-.mark[data-running] {
-  animation: pulse var(--dur-blink) steps(2) infinite;
-}
-
-@keyframes pulse {
-  50% {
-    opacity: var(--o-faint);
-  }
-}
-
-:global(html[data-motion='reduced']) .mark[data-running] {
-  animation: none;
 }
 
 .spinner {
@@ -944,14 +866,14 @@
   font-size: var(--text-sm);
 }
 
-/* In the column the menu takes its room in the foot (the log above shrinks), so it never lies over a half row. */
+/* The menu takes its room in the foot (the log above shrinks), so it never lies over a half row. */
 .foot .skillAnchor {
   height: auto;
 }
 
 .foot .skillMenu {
   position: relative;
-  max-height: min(50vh, var(--menu-h));
+  max-height: min(40vh, var(--menu-h));
 }
 
 .skillName {
@@ -979,35 +901,6 @@
   font-size: var(--text-xs);
   line-height: var(--lh-body);
   vertical-align: var(--line-w);
-}
-
-/* The empty chat's skills: the name mono cyan, the summary in the ask's voice. */
-.ask[data-skill-ask] {
-  align-items: baseline;
-}
-
-.ask[data-skill-ask] .skillName {
-  flex: none;
-  min-width: 9ch;
-  font-size: var(--text-sm);
-}
-
-.ask[data-skill-ask] .skillSummary {
-  font-size: var(--text-sm);
-}
-
-.skillMore {
-  margin: var(--space-1) 0 0;
-  color: var(--fg-dim);
-  font-size: var(--text-xs);
-}
-
-.skillKey {
-  padding: 0 var(--space-1);
-  border: var(--line-w) solid var(--line-hover);
-  color: var(--accent-cyan);
-  font: inherit;
-  font-family: var(--font-mono);
 }
 
 /* ---- The job (D-328): a big job's plan as a live checklist above the prompt */

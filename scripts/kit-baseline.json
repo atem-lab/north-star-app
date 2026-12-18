@@ -3,8 +3,7 @@
     "menuFrame": 1
   },
   "src/agent/ui/Agent.tsx": {
-    "windowKeys": 1,
-    "rafLoop": 1
+    "windowKeys": 1
   },
   "src/agent/ui/PreviewMarks.tsx": {
     "rafLoop": 2,

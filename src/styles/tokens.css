@@ -226,6 +226,7 @@
   --mix-strong: 72%;
   --mix-near: 86%;
   /* Opacity: faint (others while one is lit, ghosts), dim, soft. 0 and 1 stay as numbers. */
+  --o-through: 0.08; /* seen through while a key is held (the agent's box, D-516): just enough left to see where it stands */
   --o-faint: 0.35;
   --o-dim: 0.6;
   --o-soft: 0.85;
@@ -404,6 +405,8 @@
   --landing-ways: calc(360px * var(--ui)); /* the landing's column of ways in (D-477) */
   /* The agent's mascot, the orb (D-407): its sphere's size; its canvas bleeds past it for what floats round it. */
   --orb: calc(72px * var(--ui));
+  --agent-w: calc(680px * var(--ui)); /* the agent's box at the foot's middle (D-516) */
+  --agent-side-w: calc(380px * var(--ui)); /* against an edge */
   --tool-icon: calc(18px * var(--ui)); /* a HUD tool's icon (src/ui/primitives/hudIcons.tsx, D-343) */
   /* One ladder for screen boxes' widths (and a few heights): off-ladder sizes snap to it. */
   --size-xs: calc(160px * var(--ui));

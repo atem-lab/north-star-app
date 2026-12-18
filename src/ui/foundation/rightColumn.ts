@@ -1,38 +1,87 @@
-// The right side is one column (D-435): the thing selected (a card's, a task's panel: SidePanel) and the agent's column
-// stand in the same place, as wide as the agent's, and share it by tabs; what came last is in front. With only one of
-// them there are no tabs. Each says it's there; the one behind isn't shown and takes no keys.
+// The right side is one column holding the things you opened (D-516): a card's or a task's panel (SidePanel), a document
+// read beside the agent (DocReader). With more than one there are tabs over the panel's head (RightTabs), the last
+// opened in front, three at most. A thing is there while its panel is up, and after it too when it can be opened again
+// (`open`): a card picked after another leaves the first as a tab. Its `×` closes the one in front and the one before
+// comes forward; Escape, or letting go of it on the canvas, closes them all.
 import { useLayoutEffect } from 'react'
 import { create } from 'zustand'
 
-export type RightTab = 'thing' | 'agent'
-type State = { thing: string | null; agent: boolean; front: RightTab }
-export const useRightColumn = create<State>(() => ({ thing: null, agent: false, front: 'thing' }))
-export const bringFront = (front: RightTab) => useRightColumn.setState({ front })
+export type Opened = { id: string; kind: string; name: string; open?: () => void }
+type State = { things: Opened[]; front: string | null }
+export const useRightColumn = create<State>(() => ({ things: [], front: null }))
 
-// The thing's panel is up, by its kind's word (`feature`); another thing picked (`what` changes) comes to the front too.
-// Never while its sheet's column is leaving (`on` false).
-export function useThingPanel(kind: string, what: string, on: boolean) {
-  useLayoutEffect(() => {
-    if (!on) return
-    useRightColumn.setState({ thing: kind, front: 'thing' })
-  }, [kind, what, on])
-  useLayoutEffect(() => {
-    if (!on) return
-    return () => useRightColumn.setState({ thing: null })
-  }, [on])
+const TABS_MAX = 3
+// The panels up now, and the wait before what was opened is let go of once none is: one thing leading to another (a
+// card to a task in its deck) leaves the column empty while the view travels.
+const up = new Set<string>()
+const KEEP_MS = 1500
+let letGo: ReturnType<typeof setTimeout> | undefined
+const set = (things: Opened[], front: string | null) => useRightColumn.setState({ things, front })
+
+export function bringFront(id: string) {
+  const { things } = useRightColumn.getState()
+  const t = things.find((x) => x.id === id)
+  if (!t) return
+  useRightColumn.setState({ front: id })
+  if (!up.has(id)) t.open?.()
 }
 
-export function useAgentPanel(on: boolean) {
-  useLayoutEffect(() => {
-    if (!on) return
-    useRightColumn.setState({ agent: true, front: 'agent' })
-    return () => useRightColumn.setState({ agent: false })
-  }, [on])
+// Everything let go of: no tab stays behind.
+export function clearOpened() {
+  const { things } = useRightColumn.getState()
+  set(
+    things.filter((t) => up.has(t.id)),
+    null,
+  )
 }
 
-// Behind the other one now.
-export const isBehind = (me: RightTab) => {
-  const s = useRightColumn.getState()
-  return !!s.thing && s.agent && s.front !== me
+// The one in front closed by its own `×`: the one opened before it comes forward. Called after `close`, so a thing that
+// shares its place (two cards have one selection) is opened over it.
+export function closeOpened(id: string, close: () => void) {
+  const { things } = useRightColumn.getState()
+  const at = things.findIndex((t) => t.id === id)
+  const rest = things.filter((t) => t.id !== id)
+  close()
+  const next = rest[Math.min(Math.max(at - 1, 0), rest.length - 1)]
+  set(rest, next?.id ?? null)
+  if (next) bringFront(next.id)
 }
-export const useBehind = (me: RightTab) => useRightColumn(() => isBehind(me))
+
+// A panel is up, `on` false once it starts leaving.
+export function useOpened({ id, kind, name, open }: Opened, on: boolean) {
+  const reopens = !!open
+  useLayoutEffect(() => {
+    if (!on) return
+    clearTimeout(letGo)
+    up.add(id)
+    const { things } = useRightColumn.getState()
+    const me: Opened = { id, kind, name, ...(open ? { open } : {}) }
+    const there = things.some((t) => t.id === id)
+    let next = there ? things.map((t) => (t.id === id ? me : t)) : [...things, me]
+    // One too many: the oldest that isn't up goes.
+    while (next.length > TABS_MAX) {
+      const old = next.find((t) => t.id !== id && !up.has(t.id)) ?? next[0]
+      next = next.filter((t) => t !== old)
+    }
+    set(next, id)
+    return () => {
+      up.delete(id)
+      // What can't be opened again goes with its panel.
+      if (!reopens) set(useRightColumn.getState().things.filter((t) => t.id !== id), useRightColumn.getState().front)
+      if (!up.size) {
+        clearTimeout(letGo)
+        letGo = setTimeout(clearOpened, KEEP_MS)
+      }
+    }
+    // Its words changing (a title typed) is written below, without coming to the front again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, on, reopens])
+  useLayoutEffect(() => {
+    const { things } = useRightColumn.getState()
+    if (!things.some((t) => t.id === id && (t.name !== name || t.kind !== kind))) return
+    useRightColumn.setState({ things: things.map((t) => (t.id === id ? { ...t, name, kind } : t)) })
+  }, [id, name, kind])
+}
+
+// Behind another one now: there, but not shown.
+export const useBehind = (id: string) => useRightColumn((s) => s.things.length > 1 && s.front !== null && s.front !== id && up.has(s.front))

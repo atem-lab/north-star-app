@@ -83,10 +83,10 @@ export const useDocUi = create<{
   // Read in its own window, over whatever's open (DocReader.tsx); `editing`: written there (D-373).
   reading: string | null
   editing: boolean
-  // Read beside the agent's column, docked, rather than in a window (D-382): what the agent wrote, read from its chat.
+  // Read docked at the right, beside the agent's box, rather than in a window (D-382): what the agent wrote, read from its chat.
   beside: boolean
-  // A document the agent proposes, read before it's made (D-381, D-382): its text in the reader's own view, beside the
-  // agent's column; the preview's `create` makes it. Not a document yet: nothing here is written.
+  // A document the agent proposes, read before it's made (D-381, D-382): its text in the reader's own view, docked at
+  // the right; the preview's `create` makes it. Not a document yet: nothing here is written.
   draft: DocDraft | null
 }>(() => ({ pages: {}, readers: [], sideBySide: false, listHidden: false, readerAt: null, readerZooms: {}, readerWeights: {}, renaming: null, unsharing: null, drag: null, dropped: null, placing: null, deleting: null, reading: null, editing: false, beside: false, draft: null }))
 

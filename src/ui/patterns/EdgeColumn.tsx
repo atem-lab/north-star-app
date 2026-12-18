@@ -1,7 +1,6 @@
-// A column docked to an edge of the screen (D-359): the shell every side panel is built on (the right panel, D-219; the
-// agent's column; the tasks side view). What each had to do for itself before, once:
-// - fixed to the edge (`side`), the screen's full height, `offset` from that edge (what's already there: a pane beside,
-//   the agent's column), `width` (the right panel's 400 by default);
+// A column docked to an edge of the screen (D-359): the shell every side panel is built on (the right panel, D-219; a
+// document beside the agent; Talk, Tasks and Docs). What each had to do for itself before, once:
+// - fixed to the edge (`side`), the screen's full height, `offset` from that edge (what's already there: a pane beside), `width` (the right panel's 400 by default);
 // - on the ground under the main screen (D-387, foundation/sheet.ts): the screen draws back from
 //   it, its shadow on it (D-516); the column itself is bare, the ground's colour, no line, no marks; only what the sheet has drawn back off is
 //   shown, so the sheet's edge uncovers it as it opens and covers it again as it closes;
@@ -50,7 +49,8 @@ export function EdgeColumn({ side = 'right', offset = '0px', width, label, onClo
   const [present, safeToRemove] = usePresence()
   // Leaving, it hears Escape no more: the next one is for what's under it (a plane's focus).
   useEscapeLayer(() => onClose?.(), { on: escape && !!onClose && !behind && present, root })
-  useSheetColumn(root, side, present)
+  // One behind another takes no room of its own: the one in front says how wide the column is.
+  useSheetColumn(root, side, present && !behind)
   // Leaving: the sheet travels back over it first (Sheet.module.css's time), then it goes. The clock starts once, when it
   // starts leaving: `safeToRemove` is a new function on every draw of what holds it, and a holder that draws more often
   // than that time (a card's panel while the view glides home) kept it from ever going (tests/unit/edgeColumnLeaves).

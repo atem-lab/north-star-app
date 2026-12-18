@@ -1,6 +1,6 @@
 // A docked panel's top line (D-359): what it is (`problem`, `agent`, `threads`) in small caps in its tone, what the caller
 // puts after it, then its tools joined with the one `×` at the far right (D-219, D-344). The right panel's and the
-// agent's column's; where it sits (its padding) is the caller's class.
+// agent's document's; where it sits (its padding) is the caller's class.
 import type { CSSProperties, ReactNode } from 'react'
 import { Button } from '../primitives/Button'
 import { ButtonGroup } from '../primitives/ButtonGroup'

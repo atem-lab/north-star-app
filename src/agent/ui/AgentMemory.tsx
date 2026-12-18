@@ -4,7 +4,6 @@
 // editors (one undo step, as the person); and a notes change in the preview as a line diff (+ added, − taken out).
 // DOM text only (never under the ASCII effect); tokens only; the list's build-up is PromptPanel's.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
 import type { PromptEntry } from '../../ui/foundation/promptModel'
 import { InPlaceMenu } from '../../ui/patterns/InPlaceMenu'
 import { Markdown } from '../../ui/primitives/Markdown'
@@ -20,15 +19,10 @@ import { agentActions, isViewer, liveWs, useAgent } from './agentStore'
 import styles from './AgentMemory.module.css'
 import { Button } from '../../ui/primitives/Button'
 import { ButtonGroup } from '../../ui/primitives/ButtonGroup'
-import { Rule as KitRule } from '../../ui/primitives/Rule'
+import { Label } from '../../ui/primitives/Label'
 import { firstName } from '../../model/words'
 
 // `01 ── CHATS` as the column's other views start.
-// A section's head: the kit's Rule (D-326), its words faint after the line.
-function Rule({ n, label, aside }: { n: string; label: string; aside?: ReactNode }) {
-  return <KitRule n={n} name={label} aside={aside} />
-}
-
 // ---- The saved chats
 
 // `beside`: the agent's page shows it beside the conversation (D-424): the prompt keeps the keyboard, and it never closes.
@@ -87,7 +81,10 @@ export function ChatsView({ beside = false }: { beside?: boolean } = {}) {
   ]
   return (
     <div className={styles.view} data-agent-chats>
-      <Rule n="01" label="chats" aside={list ? undefined : <Spinner />} />
+      <header className={styles.name}>
+        <Label face="control">chats</Label>
+        {!list && <Spinner />}
+      </header>
       <p className={styles.lead}>Saved for you, private unless you share one. Pick one to go on with it.</p>
       <InPlaceMenu
         height="full"
@@ -135,7 +132,10 @@ export function NotesView() {
   }
   return (
     <div className={styles.view} data-agent-notes>
-      <Rule n="01" label="agent notes" aside={doc ? `${doc.words ?? 0} words · ${ago(doc.updatedAt)}` : 'none yet'} />
+      <header className={styles.name}>
+        <Label face="control">agent notes</Label>
+        <span className={styles.count}>{doc ? `${doc.words ?? 0} words · ${ago(doc.updatedAt)}` : 'none yet'}</span>
+      </header>
       <p className={styles.lead}>The workspace's memory: read at the start of every chat. Everyone here reads it; owners and editors change it, and the agent proposes changes in its preview.</p>
       {editing ? (
         <div className={styles.edit}>

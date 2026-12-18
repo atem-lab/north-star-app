@@ -59,7 +59,8 @@ sheet that never comes back, breaks the layout everywhere after it.
 | 2.8 | ✅ Place in the address | open Talk, read the route | `?place=talk`; back closes it | built (remaining) |
 | 2.9 | ✅ Leaving focus with a panel open | click card, `[unfocus]` | panel gone with the focus, sheet 0 | built |
 | 2.10 | ✅ The orb back in its corner | a card's panel opened, closed by Esc or `×` | the orb stepped left of the panel, then back where it was | built (agent-corner) |
-| 2.11 | ✅ Agent and card share the right | ⌘J, a message (the dev stub: `query: 'agentStub=1'`), click card, switch tabs, close both | tabs while both, the agent's alone after the card's, the orb back in its corner | built (agent-corner) |
+| 2.11 | ✅ The agent's box beside a card's panel | ⌘J, a message (the dev stub: `query: 'agentStub=1'`), click card, another card, close both | the box stays and takes no place in the right column; a tab a card; the orb back in its corner | built (agent-corner) |
+| 2.12 | ✅ The agent's box moved | its head dragged to the right edge, double-clicked; space held; the whole window, Escape twice | follows the pointer, sticks along the edge clear of the orb, goes home; see-through while held; back to the box, then closed | built (agent-corner) |
 
 ## 3. Making the stage able to do more
 

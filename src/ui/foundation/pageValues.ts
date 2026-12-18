@@ -1,5 +1,5 @@
 // Values worked out at run time that a few elements read as custom properties: how far the main screen has drawn back
-// (sheet.ts), a dragged panel's width (panelWidth.ts), the agent's column's (Agent.tsx). Never written on <html>: a
+// (sheet.ts), a dragged panel's width (panelWidth.ts), the agent's box's place (boxPlace.ts). Never written on <html>: a
 // custom property there is inherited by everything, and each change has the browser work out the style of every
 // element on the page again, the canvas's thousands too (24 ms against 1 on a small canvas), in the frame a panel opens
 // or at every step of a drag. They are rules in a style sheet of their own, for the elements that say they read them:
@@ -29,7 +29,6 @@ export function setPageValue(name: `--${string}`, value: string, scope: Scope = 
   for (const fn of [...heard]) fn()
 }
 
-export const pageValue = (name: `--${string}`) => values.get(name)
 
 // Told after any of them changes (what's placed by measuring the page: the agent's tab, clear of a panel).
 export function onPageValue(fn: () => void) {

@@ -30,7 +30,7 @@ let layers: HTMLElement[] | null = null
 // Kept while the sheet travels home: the tools it drew back off are still there.
 let cut = 0
 // Where the sheet's left and right edges are now, from the window's (0 with no column), and who hears them change: the
-// canvas keeps its middle in the sheet's (D-435), the agent's page leaves the canvas its least (D-424).
+// canvas keeps its middle in the sheet's (D-435), the agent's box stands in it (D-516).
 type Edges = { x0: number; x1: number }
 let edges: Edges = { x0: 0, x1: 0 }
 const heard = new Set<(e: Edges) => void>()
@@ -122,14 +122,12 @@ function railGround(on: boolean) {
 
 const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
 if (typeof window !== 'undefined') window.addEventListener('resize', measure)
-// A column can move without changing size: a document read beside the agent steps aside as the agent's column opens and
-// closes (`data-agent-open` on the root: Agent.tsx). A dragged width changes the column's own size, which `watch` sees.
 // The spine folding or opening (`data-spine`, D-496) changes the rail's width.
 if (typeof MutationObserver !== 'undefined')
   new MutationObserver((changes) => {
     if (changes.some((c) => c.attributeName === 'data-spine')) forgetTokens()
     if (columns.size || spines) measure()
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-agent-open', 'data-spine'] })
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-spine'] })
 
 // A docked column is on the ground while `present` (false as soon as it starts leaving, so the sheet comes back as it
 // breaks apart, not after).

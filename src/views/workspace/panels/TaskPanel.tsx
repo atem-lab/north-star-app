@@ -15,6 +15,7 @@ import { useWorkspaceMembers } from '../../../data/workspaces'
 import { useCanvasView } from '../canvas/viewStore'
 import { PanelAction, PanelSection, SidePanel } from '../../../ui/patterns/SidePanel'
 import { Select } from '../../../ui/patterns/Select'
+import { closeOpened } from '../../../ui/foundation/rightColumn'
 import { CardPicker, EvidenceForm, PLACEHOLDER } from './CardPanel'
 import { useWs } from '../canvas/context'
 import { kanbanOf, selectTask, useKanbanUi } from '../deck/Kanban'
@@ -97,6 +98,8 @@ export function TaskPanel({ editor }: { editor: boolean }) {
           tone={TONE}
           label={`task ${task.title}`}
           of={task.id}
+          name={task.title}
+          reopen={() => selectTask(piece.id, task.id)}
           title={<Title key={task.id} task={task} editor={editor} />}
           onClose={close}
           actions={
@@ -110,7 +113,7 @@ export function TaskPanel({ editor }: { editor: boolean }) {
                   danger
                   title="Delete or Backspace"
                   onClick={() => {
-                    close()
+                    closeOpened(task.id, close)
                     void deleteTask(wid, task)
                   }}
                 />

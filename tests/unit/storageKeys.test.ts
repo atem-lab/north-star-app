@@ -82,7 +82,6 @@ describe('moving what an older version kept', () => {
       'northstar.agent.effort': KEY.agentEffort,
       'northstar.agent.models': KEY.agentModels,
       'northstar.agent.pay': KEY.agentPay,
-      'northstar.agent.width': KEY.agentWidth,
       'northstar.agent.server': KEY.agentServer,
       'northstar.agentUsage.v1': KEY.agentUsage,
       'northstar.agentStub': KEY.agentStub,

@@ -208,6 +208,10 @@ agent's own new things). Until the user turns it on, everything previews.
 
 ### 4.6 Where it lives: the bottom-right corner (D-312)
 
+_Since D-516 (docs/specs/panels.md) the orb alone keeps that corner, open or closed; the conversation is a box in the
+middle of the canvas's foot that can be dragged, sticks to a side edge and grows to the whole window. Where the lines
+below say a small box in the corner or a column on the right, that holds._
+
 As in 1.0 (D-081, D-094): a **small box in the screen's bottom-right corner** (that corner is free today: the bottom
 left holds people/threads/gear, the focus dock is at the bottom's middle, a plane's console is on the plane, not the
 screen). It's there on every canvas and in every focus, so it never has to be found.

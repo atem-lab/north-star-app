@@ -1,6 +1,6 @@
 # Side panels, their pages and the agent's box (D-516)
 
-Status: agreed with the user 2026-12-18; steps 1–3 built that day. The picture to build to: `.demo/panels4/` (port 5471; not in
+Status: agreed with the user 2026-12-18; steps 1–4 built that day. The picture to build to: `.demo/panels4/` (port 5471; not in
 git), every pick on at once. Until a step below is built, what stands today holds (D-387, D-424, D-435, D-457).
 
 ## What was picked
@@ -70,14 +70,17 @@ Each one is shipped whole: gallery, lesson, flow and situation with it, checked 
 4. **The agent out of the right column.** The box, its places and the orb's words, over the same conversation code;
    `rightColumn.ts` and RightTabs for the opened things; the agent's previews, the document it docks beside its column
    (D-381) and `?agent=open|full` (D-437) each get their place.
+   Built (`src/agent/ui/boxPlace.ts` where the box stands, `AgentCorner.tsx` the orb). The right column holds at most
+   three opened things, a tab each by its name; a panel's `×` closes that one, Escape lets go of them all. A document
+   the agent wrote opens there too. What you open lands clear of the box, whether it's at the foot or at a side.
 5. **A place's page.** The edge pushing, the dragged edge, the actions moved into the spine (it already has a place for
    a page's own tools); the address as today (D-423).
 6. **The phone and touch.** The box and the orb beside the HUD's bar (D-511), the box dragged by touch, no space key.
 
 ## Open
 
-- The orb stands over a page's content in its corner (seen on Tasks' days). Recommended: a page keeps that corner free
-  at its foot. To settle with the orb and the box together, before step 4.
+- Settled by the recommendation (the user, 2026-12-18: build it all without waiting): a page keeps the orb's corner free
+  at its foot.
 - What the tabs of the right column hold (above). Before step 4.
 - Where a working agent is seen when the box is closed: recommended, the orb goes on saying it.
 - The agent's own screen (answers, proposals, jobs) comes after this, in its own round.

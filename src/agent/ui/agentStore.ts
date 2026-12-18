@@ -88,7 +88,10 @@ export type Entry =
 // `pay`: who pays for this chat, when the person picked it here (D-434); left out, Settings' choice.
 export type Chat = { id: string; wid: string; model: string; entries: Entry[]; wf: WorkflowState; saved?: ChatSummary | null; from?: string; job?: Job | null; pay?: Pay }
 
-export type Mode = 'closed' | 'box' | 'column'
+// `box`: over the canvas, where it stands (boxPlace.ts); `full`: the whole window (D-516).
+export type Mode = 'closed' | 'box' | 'full'
+// Asked or opened something: up, as large as it is.
+const shown = (mode: Mode): Mode => (mode === 'closed' ? 'box' : mode)
 
 // What the column shows: the chat, the list of saved chats, or the agent notes.
 export type View = 'chat' | 'chats' | 'notes'
@@ -922,8 +925,13 @@ export const agentActions = {
     useAgent.setState({ wid: null, mode: 'closed', view: 'chat', touch: null })
   },
   open() {
-    const s = get()
-    useAgent.setState({ mode: s.chat.entries.length ? 'column' : 'box' })
+    useAgent.setState({ mode: shown(get().mode) })
+  },
+  // The whole window, or the box again (D-516). The saved chats stand beside the conversation there, so the box's own
+  // view of them goes back to it.
+  full(on: boolean) {
+    useAgent.setState({ mode: on ? 'full' : 'box', ...(on && get().view === 'chats' ? { view: 'chat' as const } : {}) })
+    if (on) void agentActions.listChats()
   },
   close() {
     useAgent.setState({ mode: 'closed' })
@@ -934,7 +942,7 @@ export const agentActions = {
     const s = get()
     const phase = s.chat.wf.phase
     if (phase === 'applying') return
-    useAgent.setState({ mode: 'column' })
+    useAgent.setState({ mode: shown(s.mode) })
     // While it works: steering, handed to the model at its next step (D-328).
     if (phase === 'running') {
       push({ id: uid('you'), kind: 'user', text: t, steer: true })
@@ -1028,6 +1036,8 @@ export const agentActions = {
     const st = previewState()
     setCurrent(item)
     if (!i || !st) return
+    // Seen on the canvas: the box again, if it was the whole window (D-516).
+    if (get().mode === 'full') useAgent.setState({ mode: 'box' })
     const go = goOf(i, st.ws)
     if (go) void agentUi.show(go.id, { ...(go.plane ? { plane: go.plane } : {}), ...(go.canvas ? { canvas: go.canvas } : {}), ...(go.focus ? { focus: true } : {}) }).catch(() => {})
   },
@@ -1040,11 +1050,11 @@ export const agentActions = {
     leave()
     const chat = newChat(s.wid ?? '')
     chats.set(chat.wid, chat)
-    useAgent.setState({ chat, mode: s.mode === 'closed' ? 'box' : s.mode, view: 'chat', touch: null })
+    useAgent.setState({ chat, mode: shown(s.mode), view: 'chat', touch: null })
   },
   // ---- Saved chats (S16)
   show(view: View) {
-    useAgent.setState({ view, mode: 'column' })
+    useAgent.setState({ view, mode: shown(get().mode) })
     if (view === 'chats') void agentActions.listChats()
   },
   async listChats(more = false) {
@@ -1077,7 +1087,7 @@ export const agentActions = {
     const chat: Chat = { id: mine ? id : newChatId(s.wid), wid: s.wid, model: got.summary.model, entries: entriesOf(got.body.turns), wf: initialWorkflow(), saved: mine ? got.summary : null, ...(mine ? {} : { from: got.summary.uid }), job }
     runtimes.set(chat.id, runtime({ history: historyOf(got.body.turns), ids: makeIds(got.body.ids), job }))
     chats.set(chat.wid, chat)
-    useAgent.setState({ chat, view: 'chat', mode: 'column', touch: null })
+    useAgent.setState({ chat, view: 'chat', mode: shown(s.mode), touch: null })
     joinServerChat(chat)
   },
   async renameChat(id: string, title: string) {

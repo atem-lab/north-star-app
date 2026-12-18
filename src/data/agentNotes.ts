@@ -3,7 +3,7 @@
 // other documents (it's always shared, so useDocuments has it); its text is read here, live, once the summary is there
 // (the body's rule reads the summary: a listener opened before it exists would be refused and never come back).
 //
-// People edit it in the agent's column (saveNotes: the same op the agent proposes, update_notes, through runUi: one
+// People edit it in the agent's box (saveNotes: the same op the agent proposes, update_notes, through runUi: one
 // undo step, as the person); the agent proposes changes through its preview (src/agent/changeset.ts).
 import { doc } from './backend/firestore'
 import { watchDoc } from './reads'

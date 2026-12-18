@@ -3,10 +3,11 @@
 // this reads it, with what takes it further: placing it on the canvas, downloading it, and writing a .md (D-373):
 // `edit` turns the page into the editor in place (DocEditor, loaded then), `done` back. Written together (D-374): the
 // editor is the shared text (liveTransport.ts), others' carets come through presence, and the head shows who's writing.
-// Beside the agent (D-382): what the agent wrote is read docked to the left of its column, the whole height, no shade,
+// Beside the agent (D-382): what the agent wrote is read docked on the right, the whole height, no shade, its box beside it (D-516),
 // so the chat and its one `create` stay where they are. Its draft (D-381) is read there before it's made; the
 // preview's `create` makes it and the same page goes on to the document made, nothing more to press.
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, type ReactNode } from 'react'
+import { useIsPresent } from 'motion/react'
 import type { WithId } from '../../../data/hooks'
 import { downloadDocument, renameDocument, useDocBody, writeDocumentText, type Doc, type DocBody } from '../../../data/documents'
 import { useAuth } from '../../../data/auth'
@@ -22,6 +23,8 @@ import { CommitField } from '../../../ui/primitives/CommitField'
 import { Window } from '../../../ui/patterns/Window'
 import { EdgeColumn } from '../../../ui/patterns/EdgeColumn'
 import { PanelHead } from '../../../ui/patterns/PanelHead'
+import { RightTabs } from '../../../ui/patterns/RightTabs'
+import { closeOpened, useBehind, useOpened } from '../../../ui/foundation/rightColumn'
 import { useWs } from '../canvas/context'
 import { DocContent, splitTitle } from './DocContent'
 import { useDocActions, useDocUi, type DocAct, type DocDraft } from './Documents'
@@ -58,7 +61,7 @@ type ViewProps = {
   writers?: Peer[]
   // The agent's draft (D-381): not made yet, made from the agent's preview.
   draft?: boolean
-  // Docked beside the agent's column (D-382), not a window.
+  // Docked on the right while the agent's box is there (D-382, D-516), not a window.
   docked?: boolean
 }
 
@@ -163,17 +166,30 @@ export function DocReaderView({ d, body, loading, failed, me, onClose, onDownloa
   )
   if (docked)
     return (
-      <EdgeColumn label={d.title} onClose={onClose} offset="var(--ai-w, 0px)" width="var(--doc-beside-w)" className={styles.beside} working={loading && !body} data-doc-beside>
-        <PanelHead className={styles.besideHead} kind={draft ? "the agent's draft" : 'document'} tone={draft ? 'var(--accent-cyan)' : undefined} onClose={onClose} />
+      <Docked id={d.id} title={d.title} draft={draft} working={!!loading && !body} onClose={onClose}>
         {page}
         {foot}
-      </EdgeColumn>
+      </Docked>
     )
   return (
     <Window title={d.title} context={draft ? "the agent's draft" : 'document'} onClose={onClose} flush className={styles.reader}>
       {page}
       {foot}
     </Window>
+  )
+}
+
+// Read beside the agent's box: one of the right column's opened things (D-516), by its tabs with a card's panel.
+function Docked({ id, title, draft, working, onClose, children }: { id: string; title: string; draft: boolean; working: boolean; onClose: () => void; children: ReactNode }) {
+  const present = useIsPresent()
+  const kind = draft ? "the agent's draft" : 'document'
+  useOpened({ id, kind, name: title }, present)
+  return (
+    <EdgeColumn label={title} onClose={onClose} behind={useBehind(id)} width="var(--doc-beside-w)" className={styles.beside} working={working} data-sheet data-doc-beside>
+      <RightTabs />
+      <PanelHead className={styles.besideHead} kind={kind} tone={draft ? 'var(--accent-cyan)' : undefined} onClose={() => closeOpened(id, onClose)} />
+      {children}
+    </EdgeColumn>
   )
 }
 

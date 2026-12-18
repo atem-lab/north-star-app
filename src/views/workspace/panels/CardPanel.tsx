@@ -41,6 +41,7 @@ import { InPlaceMenu } from '../../../ui/patterns/InPlaceMenu'
 import { PanelAction, PanelAdd, PanelSection, SidePanel } from '../../../ui/patterns/SidePanel'
 import { retypeWindow } from '../cardTypes/cardTypes.parts'
 import { PartView } from '../../../ui/patterns/PartView'
+import { closeOpened } from '../../../ui/foundation/rightColumn'
 import { changeType } from '../../../data/cardTypes'
 import { factsOf } from '../plane/cardFacts'
 import { byCategory, packageTree } from '../../../model/cardInside'
@@ -152,6 +153,8 @@ export function CardPanel({ cards, labels = [], editor, selected, onClose }: Pan
           tone={TONE[card.type]}
           label={`${typeWord(card.type)} ${card.title}`}
           of={card.id}
+          name={card.title}
+          reopen={onClose ? undefined : () => openAgain(card)}
           title={<Title card={card} editor={editor} />}
           under={typeDef(card.type).abilities.status && (editor || card.validation) ? <Status card={card} editor={editor} /> : undefined}
           onClose={close}
@@ -176,7 +179,7 @@ export function CardPanel({ cards, labels = [], editor, selected, onClose }: Pan
                     danger
                     title="Delete or Backspace"
                     onClick={() => {
-                      close()
+                      closeOpened(card.id, close)
                       void deleteCard(wid, card, edges, places)
                     }}
                   />
@@ -973,6 +976,12 @@ export function CardPicker({
       onClose={onClose}
     />
   )
+}
+
+// From its tab (D-516): its panel again, the view going to it where it's drawn here.
+function openAgain(c: Card) {
+  if (onPlane.boxes().some((x) => x.id === c.id)) goToCard(c)
+  else useCanvasView.setState({ cardSelected: c.id, labelSelected: null, linkSelected: null })
 }
 
 // Selects a card on the plane and brings it into view, clear of the panel.

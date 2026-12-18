@@ -126,7 +126,23 @@ export function useCanvasArea() {
 export function planeArea() {
   const { size, beside, split } = useCanvasView.getState()
   const a = canvasArea()
-  return { x: a.x, w: beside ? Math.round(a.w * split) : a.w, h: size.h }
+  const w = beside ? Math.round(a.w * split) : a.w
+  // Never less than half of it, whatever stands over it.
+  const over = covered()
+  const left = Math.min(w / 2, over.left)
+  const right = beside ? 0 : Math.min(w / 2, over.right)
+  return { x: a.x + left, w: w - left - right, h: size.h - Math.min(size.h / 2, over.foot) }
+}
+
+// What stands over the canvas for now (the agent's box, D-516): how much of its foot, its left and its right it takes.
+// Asked when something is brought into view, which lands clear of it; not listened to, so a box growing as it's
+// written in never moves the view.
+type Cover = { foot: number; left: number; right: number }
+let covered = (): Cover => ({ foot: 0, left: 0, right: 0 })
+export function coverCanvas(by: () => Cover) {
+  const was = covered
+  covered = by
+  return () => void (covered = was)
 }
 
 export type ScreenRect = { x: number; y: number; w: number; h: number; zoom: number }
@@ -189,7 +205,8 @@ export function planeMiddle(): [number, number] | null {
 export function canvasCenter(wid: string): [number, number] {
   const { x, y, zoom } = camOf(wid)
   const a = planeArea()
-  return [(a.x + a.w / 2 - useCanvasView.getState().size.w / 2 - x) / zoom, -y / zoom]
+  const { size } = useCanvasView.getState()
+  return [(a.x + a.w / 2 - size.w / 2 - x) / zoom, (a.h / 2 - size.h / 2 - y) / zoom]
 }
 
 // A camera move that visibly travels (eased both ends, motion.ts' tween); a newer one stops it. Reduced motion: there

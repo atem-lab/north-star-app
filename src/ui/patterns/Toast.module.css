@@ -3,7 +3,8 @@
   position: fixed;
   /* The middle of the main screen (foundation/sheet.ts). */
   left: calc(50% + (var(--sheet-x0, 0px) - var(--sheet-x1, 0px)) / 2);
-  bottom: calc(var(--hud-y) + var(--space-12));
+  /* Over the agent's box while it's at the foot's middle (D-516). */
+  bottom: max(calc(var(--hud-y) + var(--space-12)), calc(var(--agent-over, 0px) + var(--space-3)));
   z-index: var(--z-float);
   display: flex;
   align-items: center;

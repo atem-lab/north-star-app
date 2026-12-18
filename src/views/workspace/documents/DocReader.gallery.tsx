@@ -16,7 +16,7 @@ export default example({
   name: 'Document reader',
   place: 'panels/documents',
   file: 'src/views/workspace/documents/DocReader.tsx',
-  note: "a document read in a window: the agent's open, the finder's match in a document no list shows; its foot holds what this person may do with it (D-392); beside the agent's column, docked (D-382): its draft read before it's made, then the document made",
+  note: "a document read in a window: the agent's open, the finder's match in a document no list shows; its foot holds what this person may do with it (D-392); docked at the right beside the agent's box (D-382, D-516): its draft read before it's made, then the document made",
   states: {
     'an editor': () => <DocReaderView d={interviews} body={body} me="demo" onClose={none} onDownload={none} onPlace={none} />,
     // Everything its author may do with it (D-392): the same as in its row and beside its list.
