@@ -222,4 +222,50 @@ export default [
       await f.until('⌘Z brought both rows back', both, 5000)
     },
   },
+  {
+    name: 'D-517 the map of types: a type dragged to another links them, needed by every card, ⌘Z takes it back',
+    seed: ABLE,
+    open: lunchFocus,
+    async run(f) {
+      seeded(f)
+      await openPlus(f)
+      await f.click(`${MENU} [data-key="types"]`)
+      await f.until('the card types window is open', async () => (await view(f)).typesOpen && (await f.count(WINDOW)) > 0, 10000)
+      await f.tick(400)
+      await press(f, 'how they link')
+      await f.until('the map is drawn', async () => (await f.count('[data-type-map] [data-type="ct-crew"]')) > 0)
+      const LINK = '[data-link="ct-crew>idea"]'
+      const middle = async (type) => {
+        const b = await (await f.page.$(`[data-type-map] [data-type="${type}"]`)).boundingBox()
+        return [b.x + b.width / 2, b.y + b.height / 2]
+      }
+      const was = await steps(f)
+      const from = await middle('ct-crew')
+      const to = await middle('idea')
+      await f.page.mouse.move(...from)
+      await f.page.mouse.down()
+      await f.page.mouse.move((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, { steps: 4 })
+      await f.page.mouse.move(...to, { steps: 4 })
+      await f.page.mouse.up()
+      await f.until('the two are linked, the new link the one picked', async () => (await f.count(`${LINK}[aria-pressed="true"]`)) === 1)
+      await f.until('it is one undo step', async () => (await steps(f)) === was + 1)
+      const NEEDS = '[aria-label="Every crew needs an idea"]'
+      await f.click(NEEDS)
+      await f.until('every crew needs one', () => f.read((sel) => document.querySelector(sel)?.getAttribute('aria-checked') === 'true' || !!document.querySelector(sel)?.checked, NEEDS))
+      await f.key('Escape')
+      await f.until('the window is shut', async () => !(await view(f)).typesOpen)
+      while ((await steps(f)) > was) {
+        const n = await steps(f)
+        await undo(f)
+        await f.until('⌘Z takes a step back', async () => (await steps(f)) < n)
+      }
+      await openPlus(f)
+      await f.click(`${MENU} [data-key="types"]`)
+      await f.until('the window is open again', async () => (await f.count(WINDOW)) > 0)
+      await f.tick(400)
+      await press(f, 'how they link')
+      await f.until('the map is drawn again', async () => (await f.count('[data-type-map] [data-type="ct-crew"]')) > 0)
+      await f.until('the link is gone', async () => (await f.count(LINK)) === 0)
+    },
+  },
 ]
