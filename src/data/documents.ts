@@ -239,12 +239,19 @@ export function linkHost(url: string | undefined) {
   }
 }
 
-export async function addLink(wid: string, who: { uid: string; name: string }, url: string, opts: { shared?: boolean } = {}): Promise<string> {
+// A link read before it's written (D-515): its new document and summary, for a caller that writes them with more (a
+// link pasted on the canvas is written with its piece, one step).
+export async function readLink(wid: string, who: { uid: string; name: string }, url: string, opts: { shared?: boolean } = {}) {
   const ref = doc(docsOf(wid))
   const address = url.trim()
   const looked = await lookLink(wid, ref.id, address)
   const now = Date.now()
   const summary: Doc = { kind: 'link', origin: 'link', uid: who.uid, name: who.name, shared: !!opts.shared, size: 0, url: address, ...linkFacts(looked), createdAt: now, updatedAt: now }
+  return { ref, summary }
+}
+
+export async function addLink(wid: string, who: { uid: string; name: string }, url: string, opts: { shared?: boolean } = {}): Promise<string> {
+  const { ref, summary } = await readLink(wid, who, url, opts)
   await tracked('add a link', [ref], () => {
     const batch = newBatch()
     batch.set(ref, summary)

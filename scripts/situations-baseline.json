@@ -337,6 +337,7 @@
  "said:src/views/workspace/documents/DocEditor.tsx:Failed",
  "said:src/views/workspace/documents/DocReader.tsx:Soft",
  "said:src/views/workspace/documents/DocsPlace.tsx:Empty",
+ "said:src/views/workspace/documents/DocumentPiece.tsx:Soft",
  "said:src/views/workspace/documents/Documents.tsx:Empty",
  "said:src/views/workspace/matrix/Matrix.tsx:Empty",
  "said:src/views/workspace/table/Table.tsx:Empty",

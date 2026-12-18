@@ -1,6 +1,6 @@
 # Media: pictures, video, sites and embeds (a plan, not decided)
 
-_2026-12-18. Agreed (D-514): §9 taken as recommended. M0 done: look A picked (D-515, `.demo/media/`). M1 planned in §8b; M1.1 built (data, rules reading both kinds, `scripts/move-media.mjs`; rules not deployed); M1.2 built (`lookLink`, not deployed); M1.3 built in part (below)._
+_2026-12-18. Agreed (D-514): §9 taken as recommended. M0 done: look A picked (D-515, `.demo/media/`). M1 planned in §8b; M1.1 built (data, rules reading both kinds, `scripts/move-media.mjs`; rules not deployed); M1.2 built (`lookLink`, not deployed); M1.3 built in part, M1.4 built (below)._
 
 Today a workspace can hold an image or a PDF only as a **document** (D-232, D-425): uploaded, kept in Storage,
 shown in a documents list, the document piece or the reader. There is no video, no site, no embed, and nothing you
@@ -222,6 +222,13 @@ spine:
   Taken from Docs (a row's `↗`, dragged out) it lands as a media piece; a private one still asks first (DocPlace).
 
 ### M1.4 Paste and drop
+_Built 2026-12-18:_ pictures dropped on the empty canvas or pasted go on it at once, shared, side by side
+(`placeShared`, each its own step after the upload); a PDF or `.md` dropped with them is placed under them, asked first
+as before; one address pasted is read by the server and its document and piece written as one step (`addLinkHere`);
+a media piece's first size by what it holds (`mediaSize`: a picture its own shape up to 640 wide, a link 420 × 440 or
+200 with no picture); placing writes `kind: 'media'` now. While it's read the foot says `Reading <host>`, and why when
+it couldn't be. Checked by tests/flows/media.flow.mjs on Firebase in memory (`lookLink` has a stand-in there).
+
 - **Drop** on the empty canvas (CanvasView's `dropFiles`): an image becomes a media piece where it was let go, shared;
   several images in a short row; a PDF or `.md` a media piece too, private and asked first as today; anything else said in a toast.
   On a documents list, as today (into Docs).

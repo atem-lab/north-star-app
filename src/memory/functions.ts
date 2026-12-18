@@ -40,6 +40,19 @@ const STAND_INS: Record<string, (data: Data) => unknown> = {
   syncAccess: () => ({ ok: true }),
   // Deleting the account (D-432): memory only says it went; signing out follows in the app.
   deleteAccount: () => ({ ok: true }),
+  // A link read by the server (D-515, functions/src/link.ts): memory reads no site, so it says what the address
+  // names (its host) and has no picture; a refused address is refused as the server would.
+  lookLink: (data) => {
+    let host = ''
+    try {
+      const u = new URL(String(data.url ?? ''))
+      if (u.protocol === 'http:' || u.protocol === 'https:') host = u.hostname.replace(/^www\./, '')
+    } catch {
+      host = ''
+    }
+    if (!host) throw Object.assign(new Error('That address can’t be read.'), { code: 'functions/invalid-argument' })
+    return { title: `A page on ${host}`, excerpt: null, siteName: host, thumbPath: null, frameable: false, lookedAt: memory.now() }
+  },
   // Your glances of your workspaces (docs/specs/glance.md), by the server's own refresh, read from memory.
   glanceMe: async (data) => {
     const uid = (getAuth().currentUser as { uid?: string } | null)?.uid

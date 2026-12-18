@@ -6,11 +6,12 @@ import { collection, doc } from './backend/firestore'
 import { newBatch } from './writes'
 import { emptySetup, type MatrixSetup } from './matrix'
 import { emptyTable, type TableSetup } from './table'
-import { docRef, type Doc, type DocumentsSetup } from './documents'
+import { docRef, readLink, type Doc, type DocumentsSetup } from './documents'
+import { fetchDoc } from './reads'
 import { emptyKanban, type KanbanSetup } from './tasks'
 import { db } from './store'
 import { GRID, snap } from '../model/grid'
-import { tracked } from './history'
+import { absent, tracked } from './history'
 import type { Piece, PieceKind } from './model'
 import { canvasField, canvasHere, onCanvas, shownHere, type Spot } from './canvases'
 import type { Card } from './cards'
@@ -117,14 +118,27 @@ export function openPiece(wid: string, piece: Piece & { id: string }, open: bool
 // step when it isn't yet (asked first: everyone sees the canvas). An image takes its own shape. One undo step.
 // Already shared: an op (S6: create_piece). Shared in the same step: a plain batch, as before (documents aren't an ops
 // collection yet).
-export async function placeDocument(wid: string, d: Pick<Doc, 'shared' | 'kind' | 'width' | 'height'> & { id: string }, at: [number, number], others: Box[], share: boolean) {
-  const base = PIECE_SIZE.media
-  const size = d.kind === 'image' && d.width && d.height ? { w: base.w, h: snap(Math.max(PIECE_MIN.h, Math.min(1200, (base.w * d.height) / d.width))) } : base
+// A media piece's first size (D-515): a picture at its own shape, at most 640 wide; a link's card 420 wide, shorter
+// with no picture of its site; anything read as a page the page's window.
+const PICTURE_W = 640
+const LINK = { w: 420, h: 440, bare: 200 }
+type Placed = Pick<Doc, 'shared' | 'kind' | 'width' | 'height' | 'thumbPath'> & { id: string }
+export function mediaSize(d: Omit<Placed, 'id' | 'shared'>) {
+  if (d.kind === 'link') return { w: LINK.w, h: d.thumbPath ? LINK.h : LINK.bare }
+  if (d.kind === 'image' && d.width && d.height) {
+    const w = Math.max(PIECE_MIN.w, Math.min(PICTURE_W, d.width))
+    return { w, h: snap(Math.max(PIECE_MIN.h, Math.min(1200, (w * d.height) / d.width))) }
+  }
+  return PIECE_SIZE.media
+}
+
+export async function placeDocument(wid: string, d: Placed, at: [number, number], others: Box[], share: boolean) {
+  const size = mediaSize(d)
   const box = { x: snap(at[0] - size.w / 2), y: snap(at[1] - size.h / 2), ...size }
   Object.assign(box, nearClear(box, others))
   if (!share)
     return runUiWith(wid, 'place a document', (ctx) => {
-      const plan = createPiece(ctx, { kind: 'document', doc: d.id, canvas: canvasHere(), size, where: { x: box.x, y: box.y } })
+      const plan = createPiece(ctx, { kind: 'media', doc: d.id, canvas: canvasHere(), size, where: { x: box.x, y: box.y } })
       return { plans: [plan], value: plan.ids.$new }
     }, '', { label: 'place a document' })
   const ref = doc(col(wid))
@@ -132,11 +146,48 @@ export async function placeDocument(wid: string, d: Pick<Doc, 'shared' | 'kind' 
   const shared = docRef(wid, d.id)
   await tracked('share and place a document', [ref, shared], () => {
     const batch = newBatch()
-    batch.set(ref, { kind: 'document', docId: d.id, ...box, ...canvasField(), createdAt: now, updatedAt: now })
+    batch.set(ref, { kind: 'media', docId: d.id, ...box, ...canvasField(), createdAt: now, updatedAt: now })
     batch.update(shared, { shared: true, updatedAt: now })
     return batch.commit()
   })
   return ref.id
+}
+
+// A link pasted on the canvas (D-515): read by the server, then its document (shared) and its piece written as one
+// step, so one undo takes both away.
+export async function addLinkHere(wid: string, who: { uid: string; name: string }, url: string, at: [number, number], others: Box[]) {
+  const { ref: docR, summary } = await readLink(wid, who, url, { shared: true })
+  const size = mediaSize(summary)
+  const box = { x: snap(at[0] - size.w / 2), y: snap(at[1] - size.h / 2), ...size }
+  Object.assign(box, nearClear(box, others))
+  const ref = doc(col(wid))
+  await tracked('add a link', [docR, ref], () => {
+    const batch = newBatch()
+    batch.set(docR, summary)
+    batch.set(ref, { kind: 'media', docId: docR.id, ...box, ...canvasField(), createdAt: summary.createdAt, updatedAt: summary.createdAt })
+    return batch.commit()
+  }, { before: absent([docR, ref]) })
+  return ref.id
+}
+
+// Things just added from outside (D-515: pictures dropped or pasted, a link pasted) put on the canvas side by side from
+// `at`, each shared as it's placed (everyone sees the canvas, D-514 B): their summaries read as they are now.
+export async function placeShared(wid: string, ids: string[], at: [number, number], others: Box[]) {
+  const placed: string[] = []
+  const boxes = [...others]
+  let x = at[0]
+  for (const id of ids) {
+    const snapDoc = await fetchDoc(docRef(wid, id))
+    if (!snapDoc.exists()) continue
+    const d = { ...(snapDoc.data() as Doc), id }
+    const size = mediaSize(d)
+    const piece = await placeDocument(wid, d, [x + size.w / 2, at[1]], boxes, true)
+    if (!piece) continue
+    placed.push(piece)
+    boxes.push({ x: snap(x), y: snap(at[1] - size.h / 2), ...size })
+    x += size.w + GRID
+  }
+  return placed
 }
 
 // A documents list's setup (D-232): its view, kinds, sort, page size, merged; one undo step (S6: update_piece).
