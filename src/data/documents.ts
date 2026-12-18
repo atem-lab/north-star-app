@@ -14,6 +14,8 @@ import { newBatch, patchDoc, sendFile } from './writes'
 import { fetchDoc, fetchFile } from './reads'
 import { useEffect, useMemo, useState } from 'react'
 import { callFunction, useEmulators } from './firebase'
+import { embedAddress } from './data.parts'
+import { isEmbed } from '../model/embeds'
 import { db } from './store'
 import { absent, tracked } from './history'
 import { useDoc, useQuery, type WithId } from './hooks'
@@ -239,12 +241,21 @@ export function linkHost(url: string | undefined) {
   }
 }
 
+// A known embed's page that wouldn't be read (Figma's and CodePen's refuse our reader) is still a link (D-518): named from
+// its address. Any other reason (not allowed, the day's limit, offline) stands.
+async function embedUnread(url: string, e: unknown): Promise<LinkLook> {
+  const unread = ((e as Error)?.cause as { code?: string } | undefined)?.code === 'functions/unavailable'
+  const embed = unread && isEmbed(url) ? (await embedAddress.load()).embedOf(url) : null
+  if (!embed) throw e
+  return { title: embed.title, excerpt: null, siteName: null, thumbPath: null, frameable: false, lookedAt: Date.now() }
+}
+
 // A link read before it's written (D-515): its new document and summary, for a caller that writes them with more (a
 // link pasted on the canvas is written with its piece, one step).
 export async function readLink(wid: string, who: { uid: string; name: string }, url: string, opts: { shared?: boolean } = {}) {
   const ref = doc(docsOf(wid))
   const address = url.trim()
-  const looked = await lookLink(wid, ref.id, address)
+  const looked = await lookLink(wid, ref.id, address).catch((e) => embedUnread(address, e))
   const now = Date.now()
   const summary: Doc = { kind: 'link', origin: 'link', uid: who.uid, name: who.name, shared: !!opts.shared, size: 0, url: address, ...linkFacts(looked), createdAt: now, updatedAt: now }
   return { ref, summary }

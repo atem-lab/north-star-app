@@ -22,3 +22,8 @@ export const presenceCode = part('presence', 'opened', () => import('./presence'
   waits: { as: 'caller', says: 'nothing: signing out goes on once it is here (it nearly always is already)' },
   fails: { as: 'caller', says: 'signing out goes on without it (the server takes the presence away itself)' },
 })
+// The known embeds' addresses (D-518): only when an embed's own page couldn't be read, to name it.
+export const embedAddress = part('embed addresses', 'opened', () => import('../model/embedAddress'), {
+  waits: { as: 'caller', says: 'the pasted link’s line at the foot' },
+  fails: { as: 'caller', says: 'that line says the link couldn’t be added' },
+})

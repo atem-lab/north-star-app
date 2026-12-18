@@ -11,6 +11,7 @@ import { fetchDoc } from './reads'
 import { emptyKanban, type KanbanSetup } from './tasks'
 import { db } from './store'
 import { GRID, snap } from '../model/grid'
+import { isEmbed } from '../model/embeds'
 import { absent, tracked } from './history'
 import type { Piece, PieceKind } from './model'
 import { canvasField, canvasHere, onCanvas, shownHere, type Spot } from './canvases'
@@ -122,8 +123,11 @@ export function openPiece(wid: string, piece: Piece & { id: string }, open: bool
 // with no picture of its site; anything read as a page the page's window.
 const PICTURE_W = 640
 const LINK = { w: 420, h: 440, bare: 200 }
-type Placed = Pick<Doc, 'shared' | 'kind' | 'width' | 'height' | 'thumbPath'> & { id: string }
+const EMBED = { w: 800, h: 600 }
+type Placed = Pick<Doc, 'shared' | 'kind' | 'width' | 'height' | 'thumbPath' | 'url'> & { id: string }
 function mediaSize(d: Omit<Placed, 'id' | 'shared'>) {
+  // An embed is made to be used in place (D-518): room for it from the start.
+  if (isEmbed(d.url)) return EMBED
   if (d.kind === 'link') return { w: LINK.w, h: d.thumbPath ? LINK.h : LINK.bare }
   if (d.kind === 'image' && d.width && d.height) {
     const w = Math.max(PIECE_MIN.w, Math.min(PICTURE_W, d.width))

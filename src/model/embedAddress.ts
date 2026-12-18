@@ -1,0 +1,50 @@
+// The address a known embed is framed by (D-518, docs/specs/media.md §8c), the one its maker gives for it, and what to
+// call it when its page couldn't be read. Null for anything else: a site is framed by its own address.
+export type Embed = { title: string; src: string }
+
+// `My-page_name` in an address, as words.
+const named = (slug: string | undefined, or: string) => {
+  let t = slug ?? ''
+  try {
+    t = decodeURIComponent(t)
+  } catch {
+    // Not an encoded name: as it is.
+  }
+  return t.replace(/[-_+]+/g, ' ').trim() || or
+}
+
+const GOOGLE: Record<string, [title: string, page: string, published: string]> = {
+  document: ['Google Doc', 'preview', 'pub?embedded=true'],
+  spreadsheets: ['Google Sheet', 'preview', 'pubhtml?widget=true'],
+  presentation: ['Google Slides', 'embed', 'embed'],
+}
+
+export function embedOf(url: string): Embed | null {
+  let u: URL
+  try {
+    u = new URL(url)
+  } catch {
+    return null
+  }
+  if (u.protocol !== 'https:') return null
+  const host = u.hostname.replace(/^www\./, '')
+  const [a, b, c, d] = u.pathname.split('/').filter(Boolean)
+  if (host === 'figma.com' && /^(file|design|board|proto|slides|deck)$/.test(a ?? '') && b) {
+    const q = new URLSearchParams(u.search)
+    // Who shared it is theirs, not the frame's.
+    q.delete('t')
+    q.set('embed-host', 'north-star')
+    return { title: named(c, 'Figma file'), src: `https://embed.figma.com/${a === 'file' ? 'design' : a}/${b}${c ? `/${c}` : ''}?${q}` }
+  }
+  if (host === 'miro.com' && a === 'app' && b === 'board' && c) return { title: 'Miro board', src: `https://miro.com/app/live-embed/${c}/?embedMode=view_only_without_ui` }
+  if (host === 'docs.google.com' && a && Object.hasOwn(GOOGLE, a) && b === 'd' && c) {
+    const [title, page, published] = GOOGLE[a]
+    // Published to the web it is `/d/e/{id}`, with an address of its own.
+    if (c === 'e') return d ? { title, src: `https://docs.google.com/${a}/d/e/${d}/${published}` } : null
+    return { title, src: `https://docs.google.com/${a}/d/${c}/${page}` }
+  }
+  if (host === 'codepen.io' && a && b === 'pen' && c) return { title: 'CodePen pen', src: `https://codepen.io/${a}/embed/${c}?default-tab=result` }
+  if (host === 'my.spline.design' && a) return { title: named(a.replace(/-[0-9a-f]{16,}$/i, ''), 'Spline scene'), src: `https://my.spline.design/${a}/` }
+  if (host.endsWith('.typeform.com') && a === 'to' && b) return { title: 'Typeform', src: `https://${host}/to/${b}${u.search}` }
+  return null
+}

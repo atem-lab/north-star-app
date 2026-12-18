@@ -95,7 +95,7 @@ export async function callFunction<T>(name: string, data: unknown, fallback: str
     return got
   } catch (e) {
     answered({ failed: true })
-    throw new Error((e as Error)?.message || fallback)
+    throw new Error((e as Error)?.message || fallback, { cause: e })
   }
 }
 

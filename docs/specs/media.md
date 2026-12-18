@@ -268,6 +268,40 @@ drop) → M1.5 (Docs, lessons, the agent, situations, flows, loads) → the user
 function and the rules (both kinds) and push → the move, run live by the user → the rules refuse `document`, its code
 deleted, pushed.
 
+## 8c. M2, step by step (D-518)
+
+A link is a card until someone asks to use it; then its site is there, live, in the piece or in focus. **No server
+change:** `lookLink` already keeps whether a site may be framed (`frameable`, M1.2), and a known embed's address is
+worked out in the browser, so nothing is deployed but the app.
+
+**Which links can be live** (`canBeLive`, src/model/embeds.ts), `https` only, never our own app:
+- a site whose server answer allowed it (`frameable`);
+- a **known embed**, whatever its own page answers, by the address its maker gives for framing (`embedOf`,
+  src/model/embedAddress.ts): Figma (files, boards, prototypes, slides), Miro boards, Google Docs, Sheets and Slides,
+  CodePen pens, Spline scenes, Typeform forms. Their page, seen signed out: a private one shows its maker's own
+  sign-in or refusal. YouTube, Vimeo and Loom are M3b's (our own controls).
+
+**On the canvas.** A live-able link's spine has `use it` after `open`. Pressed, the site comes in the piece over its
+card (the card stays until it has loaded) under a band: its address, `done`, and `still`. While **in use** the pointer
+and the keys are the site's. It ends with `done`, a press anywhere outside, or Escape while the keys are still ours:
+once someone has clicked into a site the browser gives Escape to that site and tells us nothing, so the band, not a
+key, is the way out (changing §4's "Escape gives them back"). Then it is **live but not in use**: still drawn, the
+pointer the canvas's again, so it drags, pans and zooms. `still` makes it its card. At most three are live, the oldest
+going still; one off the screen goes still by itself. Too small on the screen to use (under 320 px wide), `use it`
+opens its focus.
+- **In focus** the site fills the page over its dock (`open`, `unfocus` last), in use at once.
+- Live is yours alone, in this tab: never written, never shown to others, gone with a reload. Viewers may use one.
+
+**Safety.** The frame is sandboxed: scripts, forms, pop-ups and its own origin's storage, never our page's address, no
+modals or downloads; only our site's name goes to it, never the workspace's path (`strict-origin-when-cross-origin`).
+A site not in use can't take the keys. The built app gets `frame-src 'self' https:`.
+
+### Steps
+- **M2.1** which links can be live and the known embeds' addresses (pure, tested); a known embed whose page can't be
+  read is still placed, named from its address; embeds placed 800 × 600.
+- **M2.2** the live frame (`LiveSite`, a part), `use it` / `done` / `still`, focus, the frame policy; gallery.
+- **M2.3** lesson, what's new, situations, flows, loads, docs.
+
 ## 9. Decided (D-514, as recommended)
 
 - **A. Where items live.** (1) Grow `documents` (it already holds images and PDFs, with folders, sharing, the finder
