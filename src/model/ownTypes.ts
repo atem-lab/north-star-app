@@ -66,6 +66,10 @@ export type StoredList = { one: string; many?: string; fields?: StoredField[]; g
 // section is called on that type's panel (none: many of this type), and whether a card without one is said to need it.
 export type StoredLink = { to: string; kind: string; there?: string; must?: boolean }
 
+// What changes in a type's links, by the type each goes to: `set` makes one or changes what it says of it, `drop` takes
+// one away. `there: null`, its section on the other type is called by this type's name for many again.
+export type LinkSteps = { set?: { to: string; kind?: string; there?: string | null; must?: boolean }[]; drop?: string[] }
+
 // The one list a workspace's own type may have, and the key its rows are kept by (`items/{id}`'s `list`): a pack's
 // lists have their own keys (a competitor's `features`), so a row never reads as another's.
 export const OWN_LIST = 'rows'

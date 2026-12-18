@@ -1,0 +1,117 @@
+/* The map of types (D-517): blocks in their colours on the grid's dots, lines in their kinds' colours under them, each
+   with its word. Wider than its window (many columns) it scrolls by itself. */
+.scroll {
+  overflow-x: auto;
+  border: var(--line-w) solid var(--line);
+}
+
+.map {
+  position: relative;
+  min-width: calc(var(--cols) * 10 * var(--space-4));
+  height: calc(var(--rows) * 6 * var(--space-4));
+}
+
+.map::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--grid-mark);
+  mask: var(--grid-mark-shape);
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lines line {
+  stroke-width: var(--line-w-bold);
+  stroke-dasharray: var(--space-1);
+}
+
+.lines line[data-needed] {
+  stroke-dasharray: none;
+}
+
+/* What isn't about the type or link picked steps back. */
+.lines line[data-back] {
+  opacity: var(--o-faint);
+}
+
+.lines .drawing {
+  stroke: var(--accent-cyan);
+  stroke-dasharray: none;
+}
+
+.type,
+.word {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-control);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-control);
+  line-height: var(--lh-none);
+  cursor: pointer;
+}
+
+.type {
+  width: max-content;
+  max-width: calc(0.72 * 100% / var(--cols));
+  padding: var(--space-2) var(--space-3);
+  overflow: hidden;
+  border: 0;
+  background: var(--tone);
+  color: var(--on-accent);
+  font-stretch: var(--stretch-control);
+  line-height: var(--lh-tight);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+:global([data-theme='light']) .type {
+  color: var(--bg-raised);
+}
+
+/* A link can be drawn from it: a finger on it draws, it doesn't scroll. */
+.type[data-own] {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.type[aria-pressed='true'],
+.type:focus-visible {
+  outline: var(--line-w-bold) solid var(--fg);
+  outline-offset: var(--space-1);
+}
+
+.type[data-over] {
+  outline: var(--line-w-bold) solid var(--accent-cyan);
+  outline-offset: var(--space-1);
+}
+
+.word {
+  padding: var(--space-1) var(--space-2);
+  border: var(--line-w) solid currentColor;
+  white-space: nowrap;
+  background: var(--bg);
+  color: var(--tone);
+}
+
+.word[data-back] {
+  color: var(--fg-dim);
+}
+
+.word:hover,
+.word:focus-visible,
+.word[aria-pressed='true'] {
+  outline: 0;
+  background: var(--tone);
+  color: var(--bg);
+}
+
+.said {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}

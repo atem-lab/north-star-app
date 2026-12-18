@@ -4,19 +4,22 @@
 // colour, meaning and fields (added, renamed, moved, on the face or in the panel), each change one undo step, the card
 // on the right changing at once; `+ new type` names one first. Taking things away (step 3.4): a field or a choice's
 // value deleted asks when cards hold it, a field's kind turns only safely, a type with no cards deleted after asking.
-// The six stay as they are. Everything is read from the
+// The six stay as they are. How the types link is a page of its own, a map of them all (D-517, TypeMap.tsx).
+// Everything is read from the
 // type's definition (cardTypes.ts), never its name; writing is the caller's (`edit`).
 import { useMemo, useState } from 'react'
 import { Window } from '../../../ui/patterns/Window'
 import { SideList } from '../../../ui/patterns/SideList'
 import { Note, Row, Section } from '../../../ui/patterns/SettingsForm'
-import { typeWord, type CardTypeDef, type TypeField } from '../../../model/cardTypes'
+import { inFlow, typeWord, type CardTypeDef, type TypeField } from '../../../model/cardTypes'
 import type { Card } from '../../../model/cards'
 import { PlaneCard } from '../cards/PlaneCard'
 import { CARD } from '../../../model/cards'
 import { FIELD_PLACES, listOf, OWN_FIELD_KINDS, OWN_TONES, ownTypeDef, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
 import { TypeIcon } from '../../../ui/primitives/TypeIcon'
 import { TypeMark } from '../cards/TypeMark'
+import { TypeMap } from './TypeMap'
+import { TYPE_MAP } from './typeMapLayout'
 import { OWN_FACE_ROWS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPES_MAX } from '../../../model/limits'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import { Choice } from '../../../ui/primitives/Choice'
@@ -114,6 +117,10 @@ const TONE_OF = Object.fromEntries(OWN_TONES.map((t) => [t, `var(--type-${t})`])
 
 export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [], current, onPick, onClose, workspaceName }: Props) {
   const naming = !!edit && current === NEW
+  const mapped = current === TYPE_MAP
+  // The workspace's own after those they link to (D-517).
+  const flow = useMemo(() => inFlow(own), [own])
+  const all = useMemo(() => [...pack, ...flow], [pack, flow])
   // As many of its own as a workspace may hold (the op refuses one more): `+ new type` says so instead of asking a name.
   const full = own.length >= OWN_TYPES_MAX
   const t = [...pack, ...own].find((x) => x.id === current) ?? pack[0]
@@ -128,11 +135,12 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [],
         <SideList<string>
           label="Card types"
           on="paper"
-          current={naming ? NEW : t.id}
+          current={naming ? NEW : mapped ? TYPE_MAP : t.id}
           onPick={onPick}
           groups={[
+            { name: 'together', items: [{ id: TYPE_MAP, label: 'how they link' }] },
             { name: 'founder pack', items: pack.map((x) => ({ id: x.id, label: x.plural })) },
-            ...(own.length || edit ? [{ name: workspaceName ?? 'this workspace', items: [...own.map((x) => ({ id: x.id, label: x.plural })), ...(edit ? [{ id: NEW, label: '+ new type', ...(full ? { note: `at most ${OWN_TYPES_MAX}` } : {}) }] : [])] }] : []),
+            ...(own.length || edit ? [{ name: workspaceName ?? 'this workspace', items: [...flow.map((x) => ({ id: x.id, label: x.plural })), ...(edit ? [{ id: NEW, label: '+ new type', ...(full ? { note: `at most ${OWN_TYPES_MAX}` } : {}) }] : [])] }] : []),
           ]}
         />
       }
@@ -140,8 +148,12 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [],
       flush
       className={styles.window}
     >
-      <div className={styles.body}>
-        {naming ? (
+      <div className={styles.body} data-whole={mapped || undefined}>
+        {mapped ? (
+          <div className={styles.form}>
+            <TypeMap types={all} />
+          </div>
+        ) : naming ? (
           <NewType
             full={full}
             onMade={(name) => {
@@ -204,7 +216,7 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [],
           {t.fixed && <Note>The Founder pack’s six stay as they are for now.</Note>}
         </div>
         )}
-        {!naming && <div className={styles.live} aria-label={`A ${t.name.toLowerCase()} as it shows on a plane`}>
+        {!naming && !mapped && <div className={styles.live} aria-label={`A ${t.name.toLowerCase()} as it shows on a plane`}>
           {(['full', 'compact', 'far'] as const).map((detail) => (
             <div key={detail} className={styles.card} style={{ width: CARD.w, height: CARD.h }}>
               <PlaneCard card={card} detail={detail} editor={false} parts={0} matched={NONE} open={false} className={styles.placed} />
