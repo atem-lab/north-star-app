@@ -91,6 +91,8 @@
   --kind-deck: #ffa07a;
   --kind-docs: #8ecbff;
   --kind-timeline: #d8f56b;
+  /* One thing out of Docs or from outside on the canvas (D-515): gold. */
+  --kind-media: #ffd166;
 
   /* What an assistant proposal does to an item in its preview (D-096): diff colours, kept apart from the type colours. */
   --diff-new: #a6ff3d;
@@ -552,6 +554,7 @@
   --kind-deck: #ff824e;
   --kind-docs: #0099f0;
   --kind-timeline: #8cc700;
+  --kind-media: #f5ac00;
 
   --diff-new: #4f9400;
   --diff-edited: #d25d00;

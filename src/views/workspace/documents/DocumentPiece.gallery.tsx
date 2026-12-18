@@ -2,10 +2,39 @@ import { example } from '../../../gallery/example'
 import { docTexts, onCanvas, PAZAR } from '../../../gallery/canvas'
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
+import { memory } from '../../../memory/memory'
+import { WID } from '../../../demo/fixtures/pazar'
+import type { Doc } from '../../../data/documents'
 
 const AT = PAZAR.workspace.createdAt + 9 * 24 * 3600 * 1000
 const DOC: WithId<Piece> = { id: 'doc-piece', kind: 'media', docId: 'doc-interviews', x: 0, y: 0, w: 600, h: 375, name: '08 Interviews', createdAt: AT, updatedAt: AT }
 const add = (ws: typeof PAZAR) => ({ ...ws, pieces: [...ws.pieces, DOC] })
+
+// A link and a picture on their own (D-515, look A): the thing fills the piece. Their files planted in the in-memory
+// Storage (a drawn picture, no network).
+const DRAWN = (w: number, h: number, words: string) =>
+  new Blob(
+    [
+      // tokens-ok: a made-up picture's own colours, not the app's
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1d4f"/><stop offset="1" stop-color="#d4572a"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><text x="50%" y="55%" font-family="sans-serif" font-size="${Math.round(h / 6)}" fill="#fff" text-anchor="middle">${words}</text></svg>`,
+    ],
+    { type: 'image/svg+xml' },
+  )
+const LINK_PIC = `workspaces/${WID}/documents/doc-link/preview.png`
+const IMAGE = `workspaces/${WID}/documents/doc-photo/stall.svg`
+const plant = () => {
+  memory.files.set(LINK_PIC, DRAWN(1200, 630, 'Markthalle Neun'))
+  memory.files.set(IMAGE, DRAWN(900, 600, 'the stall at 7:40'))
+}
+const media = (id: string, d: Doc, box: { w: number; h: number }) => (ws: typeof PAZAR) => ({
+  ...ws,
+  documents: [...ws.documents, { ...d, id }],
+  pieces: [...ws.pieces, { id: `p-${id}`, kind: 'media' as const, docId: id, x: 0, y: 0, ...box, createdAt: AT, updatedAt: AT }],
+})
+const by = { uid: 'u-alice', name: 'Alice', shared: true, createdAt: AT, updatedAt: AT }
+const LINK: Doc = { kind: 'link', origin: 'link', size: 0, url: 'https://markthalle-neun.de/en/', title: 'Markthalle Neun: a market hall in Kreuzberg', excerpt: 'Street food on Thursdays, a weekly market on Fridays and Saturdays, and the breakfast market every Sunday.', siteName: 'Markthalle Neun', thumbPath: LINK_PIC, frameable: false, lookedAt: AT, ...by }
+const BARE: Doc = { ...LINK, title: 'Lunch delivery in Berlin: what offices pay', siteName: undefined, thumbPath: undefined, url: 'https://example.com/report/lunch-2026', excerpt: 'Eleven offices asked, three answers.' }
+const PHOTO: Doc = { kind: 'image', origin: 'upload', contentType: 'image/svg+xml', size: 2400, path: IMAGE, width: 900, height: 600, title: 'stall at 7:40', ...by }
 
 export default example({
   name: 'Document',
@@ -16,5 +45,8 @@ export default example({
     'on the canvas': onCanvas({ only: [DOC.id], change: add, then: () => docTexts() }),
     'in focus': onCanvas({ only: [DOC.id], change: add, focus: DOC.id, then: () => docTexts() }),
     unframed: onCanvas({ only: [DOC.id], change: add, open: [DOC.id], then: () => docTexts() }),
+    'a link': onCanvas({ only: ['p-doc-link'], change: media('doc-link', LINK, { w: 420, h: 440 }), then: plant, note: 'the site’s picture, name, title and words; open and read again on its spine' }),
+    'a link with no picture': onCanvas({ only: ['p-doc-bare'], change: media('doc-bare', BARE, { w: 420, h: 200 }), note: 'a site with no picture of its own: its words alone' }),
+    'a picture': onCanvas({ only: ['p-doc-photo'], change: media('doc-photo', PHOTO, { w: 600, h: 400 }), then: plant, note: 'at its own shape, the piece round it' }),
   },
 })

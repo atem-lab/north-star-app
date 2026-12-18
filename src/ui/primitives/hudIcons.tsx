@@ -219,6 +219,10 @@ export const PieceUnframeIcon = tool('M2.5 2.5h3 M8.5 2.5h3 M14.5 2.5h3v3 M17.5 
 export const PieceFrameIcon = tool('M2.5 2.5h15v15h-15z M6 7.5h8 M6 10.5h8 M6 13.5h4.5')
 // Conversations inside: a speech box.
 export const PieceCommentIcon = tool('M2.5 3.5h15v10H9.5L5.5 17v-3.5h-3z')
+// Open it where it lives (a link's site, D-515): a box and an arrow out of its corner.
+export const PieceOpenIcon = tool('M8.5 3.5h-5v13h13v-5 M11.5 2.5h6v6 M17.5 2.5l-8 8')
+// Read it again (a link, D-515): a turn with its arrow's head.
+export const PieceAgainIcon = tool('M16.5 10.5a6.5 6.5 0 1 1-2.2-5.4 M15.5 2.5v3.5H12')
 // More: three squares.
 export const PieceMoreIcon = tool('', 'M3 8.75h2.5v2.5H3z M8.75 8.75h2.5v2.5h-2.5z M14.5 8.75H17v2.5h-2.5z')
 // Done: a tick, heavier.

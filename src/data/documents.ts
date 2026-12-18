@@ -230,6 +230,15 @@ const linkFacts = (l: LinkLook) => ({
   lookedAt: l.lookedAt,
 })
 
+// A link's site by name, `www.` left off; '' when it isn't an address.
+export function linkHost(url: string | undefined) {
+  try {
+    return url ? new URL(url).hostname.replace(/^www\./, '') : ''
+  } catch {
+    return ''
+  }
+}
+
 export async function addLink(wid: string, who: { uid: string; name: string }, url: string, opts: { shared?: boolean } = {}): Promise<string> {
   const ref = doc(docsOf(wid))
   const address = url.trim()

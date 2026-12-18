@@ -7,7 +7,7 @@ import { KEY, keepLocal, readLocal } from '../../../state/local'
 import { Button } from '../../../ui/primitives/Button'
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { WithId } from '../../../data/hooks'
-import { filesAvailable, readFile, useFileUrl, type Doc, type DocBody, type DocKind } from '../../../data/documents'
+import { filesAvailable, linkHost, readFile, useFileUrl, type Doc, type DocBody, type DocKind } from '../../../data/documents'
 import { ago } from '../../../ui/foundation/ago'
 import { Markdown } from '../../../ui/primitives/Markdown'
 import styles from './DocContent.module.css'
@@ -47,6 +47,7 @@ function lengthWords(d: Doc) {
   if (d.kind === 'markdown') return d.words !== undefined ? plural(d.words, 'word') : formatSize(d.size)
   if (d.kind === 'report') return [plural(d.sections ?? 0, 'section'), d.sources ? plural(d.sources, 'source') : ''].filter(Boolean).join(' · ')
   if (d.kind === 'pdf' && d.pages) return plural(d.pages, 'page')
+  if (d.kind === 'link') return d.siteName ?? linkHost(d.url)
   return [d.width && d.height ? `${d.width} × ${d.height}` : '', formatSize(d.size)].filter(Boolean).join(' · ')
 }
 
@@ -98,6 +99,8 @@ export const DocContent = memo(function DocContent({ d, body, loading = false, f
         <Markdown text={splitTitle(body?.text ?? '', d.title).rest} links={links} />
       ) : d.kind === 'report' ? (
         <Report body={body ?? {}} research={d.reportKind === 'research'} links={links} />
+      ) : d.kind === 'link' ? (
+        <LinkPage d={d} />
       ) : !filesAvailable ? (
         <p className={styles.note}>Images and PDFs show here once files are stored (Storage, the paid plan).</p>
       ) : d.kind === 'image' ? (
@@ -108,6 +111,24 @@ export const DocContent = memo(function DocContent({ d, body, loading = false, f
     </article>
   )
 })
+
+// A link read as a page (D-515): its picture, what the site says of itself, and the way there.
+function LinkPage({ d }: { d: WithId<Doc> }) {
+  const url = useFileUrl(d.thumbPath)
+  return (
+    <>
+      {d.thumbPath && url && <img className={styles.image} src={url} alt="" />}
+      {d.excerpt && <p className={styles.linkExcerpt}>{d.excerpt}</p>}
+      {d.url && (
+        <p className={styles.linkAddress}>
+          <a href={d.url} target="_blank" rel="noopener noreferrer">
+            {d.url}
+          </a>
+        </p>
+      )}
+    </>
+  )
+}
 
 // An image document (D-425): at its own shape, never wider than the page; its place kept while it loads.
 function FileImage({ d }: { d: WithId<Doc> }) {

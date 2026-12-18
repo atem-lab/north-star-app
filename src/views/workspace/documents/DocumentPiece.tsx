@@ -9,7 +9,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { create } from 'zustand'
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
-import { useDocBody, type Doc } from '../../../data/documents'
+import { filesAvailable, linkHost, useDocBody, useFileUrl, type Doc } from '../../../data/documents'
+import { Soft } from '../../../ui/primitives/Soft'
 import { placeDocument, pieceRef } from '../../../data/pieces'
 import { useAuth } from '../../../data/auth'
 import { sheetEdges } from '../../../ui/foundation/sheet'
@@ -118,13 +119,21 @@ export function DocumentPieceView({ piece, view, live, onCanvas = false, onMore 
   }, [piece.id, onCanvas, !!d, !!body.data])
 
   const style: CSSProperties = { transform: `translate(${view.ox}px, ${view.oy}px) scale(${view.zoom})` }
+  // A picture or a link fills the piece whole: no page cut under it (D-515).
+  const face = d?.kind === 'image' || d?.kind === 'link'
+  const room = useRoom(layer, face && !onCanvas, view)
   return (
-    <div ref={layer} className={styles.layer} data-live={live || undefined} data-cut={(!live && !onCanvas) || undefined} data-on-canvas={onCanvas || undefined}>
+    <div ref={layer} className={styles.layer} data-live={live || undefined} data-cut={(!live && !onCanvas && !face) || undefined} data-on-canvas={onCanvas || undefined}>
       <div className={styles.world} data-world style={style}>
         {!d ? (
           <p className={styles.gone} style={{ width, margin: PAD }}>
             This document is gone, or only its author sees it now.
           </p>
+        ) : d.kind === 'image' || d.kind === 'link' ? (
+          // A picture or a link (D-515, look A): the thing itself fills the piece, no page round it.
+          <div ref={content} style={room ?? { width: piece.w - 2, height: piece.h - 2 }}>
+            {d.kind === 'image' ? <ImageFace d={d} /> : <LinkFace d={d} />}
+          </div>
         ) : (
           // On the canvas a press on it is its own until it moves 5 px (D-217's rule): a link's click still lands.
           <div ref={clip} className={onCanvas ? styles.openClip : undefined} style={onCanvas ? { maxHeight: OPEN_MAX } : undefined} data-cut={(onCanvas && cut) || undefined}>
@@ -140,6 +149,45 @@ export function DocumentPieceView({ piece, view, live, onCanvas = false, onMore 
             </Button>
           </div>
         )}
+      </div>
+    </div>
+  )
+}
+
+// The room inside its window in its own px, past where its view starts (the spine takes the window's left, D-500),
+// followed as it's resized.
+function useRoom(layer: React.RefObject<HTMLDivElement | null>, on: boolean, view: PlaneCam) {
+  const [room, setRoom] = useState<{ width: number; height: number } | null>(null)
+  useLayoutEffect(() => {
+    const el = layer.current
+    if (!on || !el) return void setRoom(null)
+    const ro = new ResizeObserver(() => setRoom({ width: (el.clientWidth - view.ox) / view.zoom, height: (el.clientHeight - view.oy) / view.zoom }))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [layer, on, view.ox, view.oy, view.zoom])
+  return room
+}
+
+// A picture on its own (D-515): at its own shape in the piece, the room round it the piece's.
+function ImageFace({ d }: { d: WithId<Doc> }) {
+  const url = useFileUrl(d.path)
+  if (url === false) return <p className={styles.faceNote}>{filesAvailable ? 'This picture couldn’t be read.' : 'Pictures show here once files are stored.'}</p>
+  return url ? <img className={styles.picture} src={url} alt={d.title} draggable={false} /> : <Soft label="the picture" lines={0} />
+}
+
+// A link (D-515): the site's picture on top at 1200 : 630, then the site's name, its title and what it says of itself;
+// the address last. Opened from the spine's `open`.
+function LinkFace({ d }: { d: WithId<Doc> }) {
+  const url = useFileUrl(d.thumbPath)
+  const host = linkHost(d.url)
+  return (
+    <div className={styles.link}>
+      {d.thumbPath && <div className={styles.linkPicture}>{url ? <img src={url} alt="" draggable={false} /> : url === null && <Soft label="the site's picture" lines={0} />}</div>}
+      <div className={styles.linkWords}>
+        <p className={styles.linkSite}>{d.siteName ?? host}</p>
+        <p className={styles.linkTitle}>{d.title}</p>
+        {d.excerpt && <p className={styles.linkExcerpt}>{d.excerpt}</p>}
+        <p className={styles.linkHost}>{host}</p>
       </div>
     </div>
   )

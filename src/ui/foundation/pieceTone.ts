@@ -8,7 +8,7 @@ export const PIECE_TONE: Record<PieceKind, string> = {
   table: 'var(--kind-table)',
   kanban: 'var(--kind-deck)',
   documents: 'var(--kind-docs)',
-  // A media piece (D-515): the documents' blue until M1.3 gives it its own gold.
-  media: 'var(--kind-docs)',
+  // One thing out of Docs or from outside (D-515): gold.
+  media: 'var(--kind-media)',
   timeline: 'var(--kind-timeline)',
 }

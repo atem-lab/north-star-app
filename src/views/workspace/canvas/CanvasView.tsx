@@ -45,7 +45,7 @@ import { cardsByPlane, elsewhere } from '../../../data/places'
 import { runCells } from '../../../ui/primitives/Appear'
 import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { TypeBadge } from '../cards/TypeBadge'
-import { BinIcon, DownloadIcon, EditIcon, MinusIcon, NewTabIcon, OpenIcon, PlaceIcon, ShareIcon, SpeechIcon, WriteIcon, PieceAlsoIcon, PieceCommentIcon, PieceDeleteIcon, PieceDoneIcon, PieceEditIcon, PieceFocusIcon, PieceFrameIcon, PieceLinkIcon, PieceMoveIcon, PieceSetupIcon, PieceToolsIcon, PieceUnframeIcon, PieceUnlinkIcon, PieceWhereIcon } from '../../../ui/primitives/hudIcons'
+import { BinIcon, DownloadIcon, EditIcon, MinusIcon, NewTabIcon, OpenIcon, PlaceIcon, ShareIcon, SpeechIcon, WriteIcon, PieceAlsoIcon, PieceCommentIcon, PieceDeleteIcon, PieceDoneIcon, PieceEditIcon, PieceAgainIcon, PieceFocusIcon, PieceOpenIcon, PieceFrameIcon, PieceLinkIcon, PieceMoveIcon, PieceSetupIcon, PieceToolsIcon, PieceUnframeIcon, PieceUnlinkIcon, PieceWhereIcon } from '../../../ui/primitives/hudIcons'
 import { Button } from '../../../ui/primitives/Button'
 import { Cells } from '../../../ui/primitives/Cells'
 import { CARRIED, carriedStyle, Landing, Marks, ZOOM_SETTLE_MS, type Handle as MarkHandle } from '../../../ui/primitives/Marks'
@@ -70,7 +70,8 @@ import { Beside } from './Beside'
 import { toggleTasksFrom, usePlace } from '../places/placeStore'
 import { openPlace } from '../places/placeStore'
 import { isOpen, OPEN_PAD, shownPieces, useOpenSize } from './shownBox'
-import { deleteDocument, docRights, downloadDocument, unshareDocument, type Doc } from '../../../data/documents'
+import { deleteDocument, docRights, downloadDocument, linkHost, lookAgain, unshareDocument, type Doc } from '../../../data/documents'
+import { useWork } from '../../../state/work'
 import { closeDocs, shareOrAsk, openDoc, pinnedView, readDoc, readerLeft, uploadFiles, useDocUi } from '../documents/Documents'
 import { DocPlace, DocReaders, documentHome, membersOf, piecesOfDoc } from '../documents/DocumentPiece'
 import { clearFound, useFind } from '../find/find'
@@ -92,6 +93,20 @@ import { stuckChain } from '../../../model/pieceMoves'
 import { resizedBox } from '../../../model/resizeBox'
 import { cut, plural, leadingNumber, authorName } from '../../../model/words'
 
+
+// A link's site by name, for words (D-515).
+const hostOf = (url: string) => linkHost(url) || 'the site'
+// A link read again (D-515): said at the foot while it goes and how it ended, why when it didn't.
+async function readAgain(wid: string, d: Parameters<typeof lookAgain>[1]) {
+  const work = useWork.getState()
+  const id = work.start(`${hostOf(d.url ?? '')}, read again`)
+  try {
+    await lookAgain(wid, d)
+    work.end(id, 'well', `${hostOf(d.url ?? '')}, read again`)
+  } catch (e) {
+    work.end(id, 'ill', `${hostOf(d.url ?? '')} wasn’t read again`, e instanceof Error ? e.message : undefined)
+  }
+}
 // What the wheel scrolls rather than zooms: the threads panel, an open thread, a menu.
 const SCROLLS_ITSELF = 'section[aria-label=Threads], [role=dialog], [role=menu], [data-scrolls]'
 
@@ -1621,7 +1636,7 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
 
   // Conversations (D-193, D-195): the one on the plane itself has its own chip under its corner, like any component's;
   // the ones on what's inside it are counted in its console, apart.
-  const { threads } = useWs()
+  const { threads, documents } = useWs()
   const me = myUid()
   const seen = useReads(wid, me || null).data?.seen
   const own = threadOn(threads, piece.id)
@@ -1736,7 +1751,12 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [editor, planes, box.x, box.y, box.w, box.h, hostId, wid, piece],
   )
+  const shows = kind === 'media' ? documents.find((d) => d.id === piece.docId) : undefined
+  const link = shows?.kind === 'link' && shows.url ? (shows as typeof shows & { url: string }) : undefined
   const restTools: SpineTool[] = [
+    // A link (D-515): its site in a new tab; read again by its author. Its site first: it's what a link is for.
+    link && { key: 'open', label: `open ${hostOf(link.url)}`, word: 'open', icon: <PieceOpenIcon />, onPress: () => void window.open(link.url, '_blank', 'noopener') },
+    link && link.uid === me && { key: 'again', label: 'read the link again', word: 'read again', icon: <PieceAgainIcon />, onPress: () => void readAgain(wid, link) },
     { key: 'focus', label: 'focus', icon: <PieceFocusIcon />, onPress: onFocus },
     editor && { key: 'edit', label: 'edit', icon: <PieceEditIcon />, onPress: () => setEditing(piece.id, true) },
     editor &&

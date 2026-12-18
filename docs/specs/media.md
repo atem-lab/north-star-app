@@ -1,6 +1,6 @@
 # Media: pictures, video, sites and embeds (a plan, not decided)
 
-_2026-12-18. Agreed (D-514): §9 taken as recommended. M0 done: look A picked (D-515, `.demo/media/`). M1 planned in §8b; M1.1 built (data, rules reading both kinds, `scripts/move-media.mjs`; rules not deployed); M1.2 built (`lookLink`, not deployed)._
+_2026-12-18. Agreed (D-514): §9 taken as recommended. M0 done: look A picked (D-515, `.demo/media/`). M1 planned in §8b; M1.1 built (data, rules reading both kinds, `scripts/move-media.mjs`; rules not deployed); M1.2 built (`lookLink`, not deployed); M1.3 built in part (below)._
 
 Today a workspace can hold an image or a PDF only as a **document** (D-232, D-425): uploaded, kept in Storage,
 shown in a documents list, the document piece or the reader. There is no video, no site, no embed, and nothing you
@@ -194,6 +194,13 @@ of the caller's own; returns `{ title, excerpt, siteName, thumbPath, frameable, 
   undone or failed write is swept by `sweepDocumentFiles` after a day, as today.
 
 ### M1.3 The media piece
+_Built 2026-12-18, in part:_ the piece's gold (`--kind-media`), a picture filling the piece and a link's face (its
+picture, site, title, words, address) drawn by DocumentPieceView itself (no part of its own yet), a link read as a page
+(DocContent), the spine's `open` first and `read again` for its author (said at the foot, `src/state/work.ts`); seen in
+the gallery (Document: `a link`, `a link with no picture`, `a picture`). Left for M1.4 and M1.5: a link while it's read
+and one that couldn't be, an image resized keeping its shape and its `W × H`, `see it whole`, `download`, `copy the
+address` in the menu, the folder `media/` and its part.
+
 `src/views/workspace/media/MediaPiece.tsx` (a part, `media.parts.ts`, loaded when a canvas holds one), on the piece
 spine:
 - **Image:** the picture fills the piece at its own shape (the thumbnail first, the file when it is big on the
@@ -201,7 +208,7 @@ spine:
   free), never under 160 on its short side; badge `W × H`. Tools: `see it whole` (DocReader's window, D-371),
   `download`, `⋯`.
 - **Link:** the preview picture on top at 1200 : 630, then the site's name, the title (two lines) and the description
-  (three); 420 × 360 to start. Tools: `open ↗` (a new tab, `noopener`), `read it again` (its author; the server again),
+  (three); 420 × 440 to start (200 tall with no picture). Tools: `open ↗` (a new tab, `noopener`), `read it again` (its author; the server again),
   `⋯`. While read: `Light` round the piece, `Soft` inside, `reading the link…` never written (D-453): the address
   shown, quiet. Couldn't be read: the card still made with the address, the red lamp and why (`the site didn't
   answer`, `not a web page`, `refused us`), `try again`.

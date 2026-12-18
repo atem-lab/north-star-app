@@ -265,3 +265,19 @@ a.cite:hover {
 .arrive {
   composes: focus from '../../../ui/foundation/Enter.module.css';
 }
+
+/* A link read as a page (D-515). */
+.linkExcerpt {
+  margin-top: var(--space-4);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.linkAddress {
+  margin-top: var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+.linkAddress a {
+  color: var(--accent-cyan);
+}
