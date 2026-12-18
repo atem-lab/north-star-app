@@ -17,6 +17,7 @@ export default example({
         <SettingsButton workspace={() => null} workspaceName="Pazar" badge={2} />
       </div>
     ),
+    'your square alone': { render: () => <SettingsButton gear={false} />, note: 'the phone’s bar (D-511): the gear in its menu' },
     'open: account': { render: () => <SettingsButton workspace={() => null} workspaceName="Pazar" />, setup: (c) => c.click('[aria-label^="Account"]'), note: 'the window over the gallery; Escape closes it' },
     'open: display': {
       render: () => <SettingsButton workspace={() => null} workspaceName="Pazar" />,

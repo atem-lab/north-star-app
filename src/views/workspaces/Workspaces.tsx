@@ -90,8 +90,8 @@ export function Workspaces({ user }: { user: AuthUser }) {
   const none = !workspaces.isLoading && sorted.length === 0
   // By the clock, or every third opening in this browser a light line (greetings.ts); picked once as the page opens.
   const [hello] = useState(() => nextGreeting(user.name ? first(user.name) : undefined))
-  // The list stands in the middle from its first frame; the page makes room on the right only once the margin note
-  // holds something, the list sliding over as it comes in (D-481, D-510, the CSS's `.body:has(.side:not(:empty))`).
+  // The list stands in the middle from its first frame; the margin note at the window's right edge, the page giving way
+  // only as much as it needs once it holds something (D-481, D-510, the CSS's `.page:has(.sideIn:not(:empty))`).
   // Moved down, North Star folds to its cursor where the folded spine has it (D-510).
   const [folded, setFolded] = useState(false)
 
@@ -290,7 +290,17 @@ export function Workspaces({ user }: { user: AuthUser }) {
   )
   return (
     <>
-    <Hud folded={folded} />
+    <Hud
+      folded={folded}
+      onFind={() => {
+        const f = prompt.current
+        f?.scrollIntoView({ block: 'center' })
+        f?.focus()
+      }}
+      onNew={startNew}
+      onJoin={() => setJoinOpen(true)}
+      onFile={() => file.current?.click()}
+    />
     <main className={styles.page} data-folded={folded || undefined} onScroll={(e) => setFolded(e.currentTarget.scrollTop > 0)} onDragOver={onDragOver} onDragLeave={(e) => !e.relatedTarget && setDragging(false)} onDrop={onDrop}>
 
       <div className={styles.wrap}>
@@ -341,8 +351,10 @@ export function Workspaces({ user }: { user: AuthUser }) {
               )}
             </section>
             <aside className={styles.side}>
+              <div className={styles.sideIn}>
               <WaitingPanel user={user} workspaces={sorted} glances={glances.data} invites={invites.data} requests={requests.data} hues={hues} onOpen={go} onError={warn} />
               {!none && <AwayPanel workspaces={sorted} glances={glances.data} hues={hues} />}
+              </div>
             </aside>
           </div>
         )}
@@ -374,7 +386,7 @@ export function Workspaces({ user }: { user: AuthUser }) {
             at={menu.at}
             items={menuItems(menu.w)}
             what="workspace"
-            head={<MenuHead swatch={hues.get(menu.w.id)} name={menu.w.name} meta={`${menu.w.memberIds.length === 1 ? 'only you' : `${menu.w.memberIds.length} people`} · you ${isOwnerOf(menu.w, user.id) ? 'own it' : canEditIn(menu.w, user.id) ? 'edit it' : 'read it'}`} />}
+            head={<MenuHead name={menu.w.name} meta={`${menu.w.memberIds.length === 1 ? 'only you' : `${menu.w.memberIds.length} people`} · you ${isOwnerOf(menu.w, user.id) ? 'own it' : canEditIn(menu.w, user.id) ? 'edit it' : 'read it'}`} />}
             onClose={() => setMenu(null)}
           />
       )}

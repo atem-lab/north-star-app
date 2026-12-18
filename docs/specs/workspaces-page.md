@@ -14,8 +14,13 @@ field and button (D-480).
   D-510), the name fades out and the colour cursor alone fades in where the workspace's folded spine has it (a
   `--spine-narrow-w` square at the window's corner, the same size), `--dur-fast`, no ground, no line, nothing moving;
   only what passes right under the cursor melts (a round mask on the page), so nothing overlaps it.
+  On a phone (≤ 640 px, D-511) the HUD is one paper bar at the foot instead (the spine's paper): North Star, pressed,
+  opens the menu over the whole screen with no margin (new workspace, join with a code, bring one in, settings); find
+  (to the field) and `+` new at its right, your square last; no gear, no mark on top; the page keeps its foot clear.
 - **Width:** the page is centred up to `--page-wide`, the same gutter both sides (`--space-12`; `--space-4` under 760
-  px); the tiles and the margin note (`--side-w`) side by side in its grid, `--space-12` apart (D-510); under 1100 px
+  px); the margin note (`--side-w`) at the window's right edge, the list in the window's middle; the page gives way
+  on the right only as much as the note needs (nothing on a wide window, at most the note's width and its gap; D-511,
+  the user: the list shrank on every load with room to spare); under 1100 px
   the note goes over the tiles, its two lists side by side, under 760 one under the other.
 - **The head:** the greeting (`Good morning | afternoon | evening, <first name>`; every third opening in this browser a light line at random instead, never the same twice in a row, counted in the browser only, `views/workspaces/greetings.ts`, D-484; a first visit `Welcome`) in Mona
   Sans at `--text-hero`, nothing under it (no counts: the right column says what waits), a first visit too. The one field, at the right of
@@ -67,8 +72,9 @@ field and button (D-480).
 - **The right column when empty:** `Waiting for you` is not drawn when nothing waits, as `While you were away` isn't
   when nothing moved. With nothing in the right column the page takes the whole width, its list in the window's
   middle from its first frame (never on the left while the page is still coming); it makes room on the right only once
-  something is drawn there (the user, 2026-12-15: the list moved left with nothing beside it): then the grid's column
-  opens and the list slides over, 600 ms in-out, the lists fading in, the second a beat later (D-510).
+  something is drawn there (the user, 2026-12-15: the list moved left with nothing beside it): then, only where the
+  window is too narrow for both, the list slides over, 600 ms in-out, the lists fading in, the second a beat later
+  (D-510, D-511).
 - A tile shows it's pointed at by lifting (the one you left keeps its colour); no Marks (PieceCard's `bare`). Its words
   let a press through to the card, only its buttons take their own.
 - Under 760 px one column: the cards under the tiles; the big tile's picture hidden.

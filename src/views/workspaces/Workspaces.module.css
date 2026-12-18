@@ -182,22 +182,17 @@
   color: var(--accent-yellow);
 }
 
-/* The tiles and the margin note side by side. The list stands in the middle from its first frame; the column takes
-   its room only once it holds something, never while the page is still coming, the list sliding over as it comes in
-   (the user, 2026-12-15). */
-.body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 0;
-  align-items: start;
-  column-gap: 0;
-  transition:
-    grid-template-columns var(--dur-slow) var(--ease-in-out),
-    column-gap var(--dur-slow) var(--ease-in-out);
+/* The list in the window's middle; the margin note at the window's right edge. The page gives way on the right only
+   as much as the note needs (D-510, the user: "önceki gibi en sağda açılsa sadece yer kalmadığı durumlarda ana
+   workspaces listesini daraltsa"): nothing on a wide window, the note's width and its gap at most; never while the page
+   is still coming, and sliding over as the note comes in (the user, 2026-12-15). */
+.page {
+  --side-room: calc(var(--side-w) + var(--space-12));
+  transition: padding-right var(--dur-slow) var(--ease-in-out);
 }
 
-.body:has(.side:not(:empty)) {
-  grid-template-columns: minmax(0, 1fr) var(--side-w);
-  column-gap: var(--space-12);
+.page:has(.sideIn:not(:empty)) {
+  padding-right: clamp(0px, calc(var(--page-wide) + 2 * var(--side-room) - 100vw), var(--side-room));
 }
 
 /* ── the tiles ── */
@@ -472,20 +467,33 @@
    fading out past the column on every side, so a wave passing behind never takes the words. ── */
 
 .side {
+  position: fixed;
+  z-index: var(--z-panel);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: calc(var(--side-w) + 2 * var(--space-12));
+  padding: calc(var(--hud-h) + var(--space-6)) var(--space-12) var(--space-8);
+  overflow-y: auto;
+  pointer-events: none;
+}
+
+.side:has(> .sideIn:empty) {
+  display: none;
+}
+
+.sideIn {
   position: relative;
   isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
-  min-width: 0;
+  pointer-events: auto;
 }
 
-.side:empty {
-  display: none;
-}
-
-/* The ground: no edge, no line; even under the words, gone a gutter past them. */
-.side::before {
+/* The ground: no edge, no line; even under the words, gone a gutter past them (the note's padding, so its scroll never
+   cuts the fade). */
+.sideIn::before {
   content: '';
   position: absolute;
   z-index: var(--z-under);
@@ -499,11 +507,11 @@
 }
 
 /* Each list comes in as the column makes room, the second a beat later. */
-.side > * {
+.sideIn > * {
   animation: sideIn var(--dur-slow) var(--ease-in-out) both;
 }
 
-.side > :nth-child(2) {
+.sideIn > :nth-child(2) {
   animation-delay: var(--dur-press);
 }
 
@@ -747,23 +755,34 @@
 
 /* Narrower: the margin note over the tiles, its two lists side by side; on a phone one under the other. */
 @media (max-width: 1100px) {
-  .body,
-  .body:has(.side:not(:empty)) {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--space-12);
+  .page:has(.sideIn:not(:empty)) {
+    padding-right: 0;
   }
 
-  .side:not(:empty) {
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+  }
+
+  .side {
+    position: static;
+    order: -1;
+    width: auto;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .sideIn:not(:empty) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     column-gap: var(--space-12);
-    order: -1;
   }
 }
 
 @media (max-width: 760px) {
-  .side:not(:empty) {
+  .sideIn:not(:empty) {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--space-8);
   }
@@ -908,4 +927,17 @@
 .codeBoxes[data-sent] .codeBox {
   background: none;
   box-shadow: inset 0 0 0 var(--line-w-bold) var(--accent-green);
+}
+
+/* A phone (D-511): the HUD is a bar at the foot (Hud.tsx), so no mark on top to clear or melt under, and room kept
+   at the foot so the last tile ends above the bar. */
+@media (max-width: 640px) {
+  .page[data-folded] {
+    mask-image: none;
+  }
+
+  .wrap {
+    padding-top: var(--space-8);
+    padding-bottom: calc(var(--control-xl) + var(--space-12));
+  }
 }

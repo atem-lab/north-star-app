@@ -9251,3 +9251,18 @@ page's and the app's); headless Chrome on the situations' stage at 1440, 1000 an
 cursor measured in the 46 px square's middle). **Not yet:** the user to see it in the real app; the corner's you and
 settings still overlap the tiles on a phone (as before).
 
+### D-511 · 2026-12-18 · Built, the user to see it on a phone (the user: "alt şerit olsun, uygula"; "önceki gibi en sağda açılsa sadece yer kalmadığı durumlarda ana workspaces listesini daraltsa bence daha iyi olur"; "o açılan panelde workspace in rengini görmeme gerek yok"): the workspaces page on a phone, the margin note at the right edge
+- **A phone's HUD (≤ 640 px):** picked "A · Alt şerit" from four at `.demo/phone-hud/` (a bar at the foot, one square,
+  a top bar, the spine opening). `Hud` draws, on a phone, one paper bar at the foot (the spine's paper): North Star,
+  pressed, opens the menu; find (scrolls to and focuses the field) and `+` new; your square (`SettingsButton gear={false}`).
+  The menu is the kit's PromptPanel in a bare `Window` over the whole screen, no margin (the user: "telefonda açılan
+  modallar … bütün ekranı kaplayabilir"), on paper, rows 48 tall: new workspace, join with a code, bring one in,
+  settings. Fixes the avatar and gear lying over the tiles on a phone. Only one SettingsButton is mounted (phone or
+  not, by `matchMedia`), since two would both open Settings.
+- **The margin note at the right edge:** D-510 had put it in the page's grid beside the list, so the list shrank on
+  every load even on a wide window with room to spare. Now the note is fixed at the window's right edge and the page
+  pads its right only by `clamp(0, page-wide + 2 × (note + gap) − 100vw, note + gap)`: nothing on a wide window.
+- **A workspace's menu:** its head no longer shows the workspace's colour square (MenuHead's `swatch` left out).
+- **Not yet:** a workspace itself on a phone (the spine; the user's next step); windows full-screen on a phone everywhere
+  (offered, to plan); the toast at the foot may sit under the bar.
+

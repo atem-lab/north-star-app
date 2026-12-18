@@ -77,3 +77,70 @@
   align-items: center;
   color: var(--fg-dim);
 }
+
+/* ── a phone (D-511): one paper bar at the foot, under the thumb ── */
+
+.bar {
+  --fg: var(--on-paper);
+  --fg-strong: var(--on-paper);
+  --fg-dim: var(--on-paper-dim);
+  --fg-muted: var(--on-paper-dim);
+  --atem-white: var(--on-paper);
+  position: fixed;
+  z-index: var(--z-hud);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2) env(safe-area-inset-bottom);
+  background: var(--paper);
+  color: var(--on-paper);
+}
+
+/* North Star, pressed for the menu: the bar's left, everything else pushed to the right. */
+.home {
+  margin-right: auto;
+  text-transform: none;
+}
+
+.home .mark {
+  --name-size: var(--text-md);
+}
+
+.you {
+  display: flex;
+  padding: 0 var(--space-2);
+}
+
+/* The menu (D-511): the whole screen, no margin round it, the spine's paper. */
+.sheetScrim {
+  padding: 0;
+  place-items: stretch;
+}
+
+.sheet {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+.menu.menu {
+  --bg: var(--paper);
+  --bg-raised: var(--paper);
+  --fg: var(--on-paper);
+  --fg-strong: var(--on-paper);
+  --fg-dim: var(--on-paper-dim);
+  --fg-muted: var(--on-paper-dim);
+  --line: color-mix(in srgb, var(--on-paper) var(--mix-wash), transparent);
+  --atem-white: var(--on-paper);
+  --control: var(--control-xl);
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border: none;
+  border-radius: 0;
+  background: var(--paper);
+  font-size: var(--text-md);
+}

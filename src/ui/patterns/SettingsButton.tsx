@@ -32,9 +32,11 @@ type Props = {
   workspace?: WorkspaceSettings
   workspaceName?: string
   badge?: number
+  // Without the gear: your square alone (the phone's bar, Hud.tsx; Settings then opens from its menu, `openSettingsAt`).
+  gear?: boolean
 }
 
-export function SettingsButton({ workspace, workspaceName, badge = 0 }: Props) {
+export function SettingsButton({ workspace, workspaceName, badge = 0, gear = true }: Props) {
   const { user } = useAuth()
   const myColor = usePresence((s) => s.myColor)
   const theme = useTheme((s) => s.theme)
@@ -84,7 +86,7 @@ export function SettingsButton({ workspace, workspaceName, badge = 0 }: Props) {
         <Avatar name={who} photo={safePhoto(user.photoURL)} color={myColor ? themeAccent(myColor, theme) : 'var(--accent-cyan)'} />
         {row && <span data-word>{user.name || 'You'}</span>}
       </button>
-      <SettingsTool open={open} waiting={badge} working={busy} ended={ended} onAhead={ahead} onClick={() => show()} />
+      {gear && <SettingsTool open={open} waiting={badge} working={busy} ended={ended} onAhead={ahead} onClick={() => show()} />}
       {open && (
         <PartView of={settingsWindow}>
           {(m) => <m.SettingsWindow user={user} page={page} onPage={setPage} onClose={() => setOpen(false)} workspace={workspace} workspaceName={workspaceName} badge={badge} />}
