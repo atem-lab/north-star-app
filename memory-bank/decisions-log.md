@@ -9314,6 +9314,6 @@ change-type window, now a part) gives the keyboard's place to the page's start, 
 **Checked:** typecheck, vitest (1632), test:rules (954), test:move (15), check:kit, check:tokens, check:gallery,
 check:lessons, check:repeats, check:memory; check:situations (63) and situations:inventory --check, check:flows (50),
 check:scenes (81) on the moved stage. Pushed 2026-12-18 by another session's push (the app's code only).
-**Not yet:** `npm run deploy:rules` (asked first; the live rules are the older, looser ones, which the new app's
-writes pass); a workspace's bundle 951.5 KB over its 951 (the user's call); the six's old collections and `cardsIn`
+Rules deployed 2026-12-18 (the user: "kuralları deploy et"), test:rules 954 first; a workspace's budget 952 KB (the
+user's call). **Not yet:** the six's old collections and `cardsIn`
 (the user's call); a refused rename leaves the typed name in the window's field until it is reopened (CommitField).
