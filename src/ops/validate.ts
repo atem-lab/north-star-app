@@ -10,7 +10,7 @@
 // too: a reference already dangling before isn't the plan's, and a field's shape counts only when the plan changed it.
 import { CARD_COLLECTION, CARD_TYPES, type AnyType } from '../model/cards'
 import { typeDef, typesInOrder } from '../model/cardTypes'
-import { isOwnTypeId, OWN_LIST, OWN_TONES, ROW_NAME } from '../model/ownTypes'
+import { isOwnTypeId, listOf, OWN_LIST, OWN_TONES, ROW_NAME, type CardTypeDoc } from '../model/ownTypes'
 import { CANVAS } from '../model/labels'
 import { MAIN } from '../model/canvases'
 import { TYPE_OF_COLLECTION, WS_COLLECTIONS, type RawDoc } from '../model/fromDocs'
@@ -21,7 +21,7 @@ import { a } from './util'
 import { DOC_COLLS, isDelete, type Coll, type OpActor, type OpError, type Plan, type Verdict, type Write } from './types'
 import { NOTES_ID, NOTES_MAX, NOTES_ROLE } from '../model/notes'
 import { DOC_LIMITS } from '../model/shapes'
-import { AUTHOR_NAME_MAX, CANVAS_NAME_MAX, DESCRIPTION_MAX, WORKSPACE_NAME_KEPT_MAX, ID_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPES_PER_BATCH, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX } from '../model/limits'
+import { AUTHOR_NAME_MAX, CANVAS_NAME_MAX, DESCRIPTION_MAX, WORKSPACE_NAME_KEPT_MAX, ID_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPES_PER_BATCH, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX, TITLE_MAX } from '../model/limits'
 
 const COLLS = new Set<string>([...WS_COLLECTIONS, 'workspace', ...DOC_COLLS])
 
@@ -296,9 +296,14 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
     const v = d.values as Record<string, unknown> | undefined
     if (d.list !== OWN_LIST) problems.push({ field: 'list', message: "a row written by an op is a workspace's own type's list row", fix: 'use create_list_row' })
     if (!v || typeof v !== 'object' || Array.isArray(v) || typeof v[ROW_NAME] !== 'string' || !(v[ROW_NAME] as string).trim()) problems.push({ field: 'values', message: 'a row needs a name', fix: 'give it a name' })
+    else if ((v[ROW_NAME] as string).length > TITLE_MAX) problems.push({ field: 'values', message: `a row's name is at most ${TITLE_MAX} characters`, fix: 'shorten it' })
     else if (Object.keys(v).length > OWN_LIST_FIELDS_MAX + 1) problems.push({ field: 'values', message: `a row holds its name and at most ${OWN_LIST_FIELDS_MAX} fields`, fix: 'keep the fields its list has' })
     const t = has.cardType(d.cardId)
     if (!t) ref(`its card ${String(d.cardId)} isn't a card in the workspace`, 'add the row to a card that is there')
+    else {
+      const type = docAt(store, 'cardTypes', t) as CardTypeDoc | undefined
+      if (!type || !listOf(type)) ref(`its card ${String(d.cardId)} is of a type with no list inside`, 'switch on a list for its type first (update_card_type list)')
+    }
   } else if (coll === 'cardTypes') {
     if (!isOwnTypeId(d.id) || typeof d.name !== 'string' || !(OWN_TONES as readonly string[]).includes(String(d.tone))) problems.push({ message: 'a card type needs a ct- id, a name and one of the own colours', fix: 'use create_card_type' })
   }

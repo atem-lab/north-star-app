@@ -5,7 +5,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as mem from '../../src/memory/firestore'
 import { memory } from '../../src/memory/memory'
-import { OWN_TYPES_PER_BATCH } from '../../src/model/limits'
+import { OWN_LIST_ROWS_MAX, OWN_TYPES_PER_BATCH } from '../../src/model/limits'
 import { BUNDLE_COLLECTIONS, BUNDLE_FORMAT, BUNDLE_VERSION, type Bundle } from '../../src/io/bundle'
 
 type Set = { path: string; data: Record<string, unknown> }
@@ -106,5 +106,32 @@ describe("importing a made type's members and list rows", () => {
     expect(card('Pilot').data.memberIds).toEqual([comp.path.split('/').pop()])
     const rows = sets.filter((s) => /\/items\/[^/]+$/.test(s.path) && s.data.list === 'rows')
     expect(rows.map((s) => s.data)).toEqual([{ cardId: card('Lenz').path.split('/').pop(), list: 'rows', values: { price: 2.5, name: 'Croissant' }, createdAt: T, updatedAt: expect.any(Number) }])
+  })
+
+  it('leaves out the rows, members and links of a card whose plane is missing, and rows past the limit (P4-06)', async () => {
+    const b = bundleWith(0)
+    b.cardTypes = [
+      { id: 'ct-release', name: 'Release', tone: 'lime', holds: true, createdAt: T },
+      { id: 'ct-supplier', name: 'Supplier', tone: 'sand', list: { one: 'product' }, createdAt: T },
+    ]
+    const at = { pieceId: 'p1', x: 0, y: 0, createdAt: T, updatedAt: T }
+    b.cards = [
+      { id: 'r1', type: 'ct-release', title: 'Pilot', ...at, memberIds: ['lost', 's1'] },
+      { id: 'lost', type: 'ct-supplier', title: 'Lost', ...at, pieceId: 'nowhere' },
+      { id: 's1', type: 'ct-supplier', title: 'Lenz', ...at },
+    ]
+    b.edges = [{ id: 'e1', fromId: 's1', fromType: 'ct-supplier', toId: 'lost', toType: 'ct-supplier', kind: 'relates' }]
+    const row = (id: string, cardId: string) => ({ id, cardId, list: 'rows', values: { name: id }, createdAt: T })
+    b.items = [row('x', 'lost'), ...Array.from({ length: OWN_LIST_ROWS_MAX + 5 }, (_, i) => row(`n${i}`, 's1'))]
+    const r = await importWorkspace(b, 'u1', 'Ann')
+    const sets = batches.flat()
+    const lenz = sets.find((s) => s.data.title === 'Lenz')!.path.split('/').pop()
+    const rows = sets.filter((s) => s.data.list === 'rows')
+    expect(new Set(rows.map((s) => s.data.cardId))).toEqual(new Set([lenz]))
+    expect(rows).toHaveLength(OWN_LIST_ROWS_MAX)
+    expect(sets.find((s) => s.data.title === 'Pilot')!.data.memberIds).toEqual([lenz])
+    expect(sets.filter((s) => /\/edges\//.test(s.path))).toHaveLength(0)
+    // The card, its row, the five past the limit, the link, and bundleWith's two nameless features.
+    expect(r.skipped).toBe(10)
   })
 })

@@ -465,7 +465,8 @@ service cloud.firestore {
       return collection != 'cards' || d.get('type', null) == was.get('type', null) || typeThere(wid, collection, d);
     }
 
-    // A list's row kept apart from its card (card-types.md §9, step 2.5): today only a competitor's features.
+    // A list's row kept apart from its card (card-types.md §9): a competitor's features (step 2.5) or a workspace's
+    // own type's list (phase 4.2).
     function validItem(d) {
       return isText(d.cardId, 128) && (validRow(d) || validFeatureRow(d));
     }

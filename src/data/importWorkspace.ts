@@ -41,11 +41,11 @@ import { spotId } from '../model/canvases'
 import { placeId } from '../model/placement'
 import { comparisonId } from '../model/shapes'
 import { cellKey } from '../model/matrix'
-import { ID_MAX, OWN_TYPES_PER_BATCH, PACKAGE_MEMBERS_MAX } from '../model/limits'
+import { ID_MAX, OWN_LIST_ROWS_MAX, OWN_TYPES_PER_BATCH, PACKAGE_MEMBERS_MAX } from '../model/limits'
 import { COMPETITOR_FEATURES, ITEMS, toCardsDoc, toItemDoc } from '../model/cardMove'
 import { TYPE_OF_COLLECTION } from '../model/fromDocs'
 import { isOwnTypeId, OWN_CARDS, OWN_LIST, ownTypeDef, type CardTypeDoc } from '../model/ownTypes'
-import { cleanListRow } from '../model/clean'
+import { cleanListRow, type Raw } from '../model/clean'
 
 // A document's content rule reads its summary (getAfter), and a batch's rules may read at most 20 documents.
 const DOCUMENTS_PER_BATCH = 6
@@ -66,7 +66,10 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
   // New ids first, for everything that can be pointed at: pieces, cards (and competitor features), documents.
   const pieceIds = new Map(bundle.pieces.map((p) => [p.id, doc(col('pieces')).id]))
   const cardIds = new Map<string, { id: string; type: AnyType | 'competitorFeature' }>()
-  for (const type of ALL_TYPES) for (const d of bundle[CARD_COLLECTION[type] as 'customers']) cardIds.set(d.id, { id: doc(col(CARD_COLLECTION[type])).id, type })
+  // A card comes over when it can be read and its plane is in the file (D-187); only then has it a new id, so nothing that
+  // names it (a row, a member, a link, evidence) is written for a card that isn't.
+  for (const type of ALL_TYPES)
+    for (const d of bundle[CARD_COLLECTION[type] as 'customers']) if (pieceIds.has(d.pieceId as string) && cleanCard(type, d, now)) cardIds.set(d.id, { id: doc(col(CARD_COLLECTION[type])).id, type })
   for (const d of bundle.competitorFeatures) cardIds.set(d.id, { id: doc(col('competitorFeatures')).id, type: 'competitorFeature' })
   // A workspace's own types keep their ids (`ct-…`, their names), each once, at most as many as a workspace holds;
   // their cards get new ones and keep only their type's fields (D-502).
@@ -74,7 +77,11 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
   skipped += own.skipped
   const ownTypes = new Map(own.types.map((t) => [t.id, ownTypeDef({ id: t.id, ...t.fields } as CardTypeDoc)]))
   for (const t of own.types) writes.push([doc(col('cardTypes'), t.id), t.fields])
-  for (const d of bundle.cards ?? []) if (ownTypes.has(String(d.type))) cardIds.set(d.id, { id: doc(col('cards')).id, type: d.type as AnyType })
+  const ownCard = (d: Raw) => {
+    const type = ownTypes.get(String(d.type))
+    return type && pieceIds.has(d.pieceId as string) ? cleanOwnCard(d, now, type) : null
+  }
+  for (const d of bundle.cards ?? []) if (ownCard(d)) cardIds.set(d.id, { id: doc(col('cards')).id, type: d.type as AnyType })
   const docIds = new Map(bundle.documents.map((d) => [d.id, doc(col('documents')).id]))
   // Folders (D-415): a file from before them has none.
   const folderIds = new Map((bundle.folders ?? []).map((d) => [d.id, doc(col('folders')).id]))
@@ -134,7 +141,6 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
   const homes = new Map<string, string>()
   for (const type of ALL_TYPES) {
     for (const d of bundle[CARD_COLLECTION[type] as 'customers']) {
-      // On a plane that came over (D-187).
       const fields = cleanCard(type, d, now)
       const on = ids.piece(d.pieceId)
       if (!fields || !on) {
@@ -149,8 +155,7 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
   }
 
   for (const d of bundle.cards ?? []) {
-    const type = ownTypes.get(String(d.type))
-    const fields = type ? cleanOwnCard(d, now, type) : null
+    const fields = ownCard(d)
     const on = ids.piece(d.pieceId)
     if (!fields || !on) {
       skipped++
@@ -164,15 +169,18 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
   }
 
   // A list's rows (phase 4.2): with their card's new id, cleaned against its type's list; one whose card didn't come
-  // over, or whose type has no list, is left out.
+  // over, whose type has no list, or past what a card's list holds, is left out.
+  const listed = new Map<string, number>()
   for (const d of (bundle.items ?? []).filter((x) => x.list === OWN_LIST)) {
     const card = ids.card(d.cardId)
     const list = card ? ownTypes.get(card.type)?.lists.find((l) => l.key === OWN_LIST) : undefined
     const fields = card && cleanListRow(d, now, list)
-    if (!card || !fields) {
+    const held = listed.get(card?.id ?? '') ?? 0
+    if (!card || !fields || held >= OWN_LIST_ROWS_MAX) {
       skipped++
       continue
     }
+    listed.set(card.id, held + 1)
     writes.push([doc(col('items')), { cardId: card.id, ...fields }])
   }
 

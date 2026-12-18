@@ -5,7 +5,7 @@ import { AVAILABILITIES, CARD_FIELDS, CELL_KINDS, COL_W, CONFIDENCES, CRITERION_
 import { bytesOf as bytes } from './notes'
 import { findType, typeDef, type CardTypeDef, type TypeField } from './cardTypes'
 import { fromCardsDoc, toCardsDoc } from './cardMove'
-import { isOwnTypeId, OWN_FIELD_KINDS, OWN_TONES, FIELD_PLACES, TYPE_ICONS } from './ownTypes'
+import { isOwnTypeId, OWN_FIELD_KINDS, OWN_TONES, FIELD_PLACES, OWN_LIST, ROW_NAME, TYPE_ICONS } from './ownTypes'
 import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX } from './limits'
 import { SITE_NAME_MAX } from './limits'
 import { newId } from './scales'
@@ -119,7 +119,7 @@ export function cleanCardType(d: Raw, now: number) {
     })
   // Its list inside (phase 4.2): read as the app reads it (listOf), its fields as a type's are, never one keyed `name`.
   const l = obj(d.list)
-  const lk = new Set<string>(['name'])
+  const lk = new Set<string>([ROW_NAME])
   const listFields = l
     ? (Array.isArray(l.fields) ? l.fields : [])
         .map(obj)
@@ -211,13 +211,13 @@ export function cleanOwnCard(d: Raw, now: number, own?: CardTypeDef) {
 // the caller's (a new id). Null with no name or no list.
 export function cleanListRow(d: Raw, now: number, list?: { fields?: readonly TypeField[] }) {
   const given = obj(d.values) ?? {}
-  const name = str(given.name, TITLE_MAX)?.trim()
+  const name = str(given[ROW_NAME], TITLE_MAX)?.trim()
   if (!list || !name) return null
   const values = (list.fields ?? []).flatMap((f) => {
-    const v = Object.hasOwn(given, f.key) && f.key !== 'name' ? ownValue(f, given[f.key]) : undefined
+    const v = Object.hasOwn(given, f.key) && f.key !== ROW_NAME ? ownValue(f, given[f.key]) : undefined
     return v === undefined || v === '' ? [] : [[f.key, v] as const]
   })
-  return { list: 'rows' as const, values: { ...Object.fromEntries(values), name }, ...times(d, now) }
+  return { list: OWN_LIST, values: { ...Object.fromEntries(values), [ROW_NAME]: name }, ...times(d, now) }
 }
 
 // A feature's must-haves (D-133): ids kept as they are (the cells' scores refer to them), only safe ones.
