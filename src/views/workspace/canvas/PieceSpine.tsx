@@ -243,7 +243,12 @@ export function PieceSpine({ kind, name, width, height, flag: flies = true, open
       data-ground={editing || undefined}
       data-learn={shown ? learnAs : undefined}
       style={style}
-      onFocus={() => onKeys?.(true)}
+      // Only the keyboard holds it open (D-513): a press focuses a tool too, and the name's field takes the focus in edit,
+      // and neither may keep the tools out once the pointer has gone.
+      onFocus={(e: FocusEvent<HTMLDivElement>) => {
+        const t = e.target as HTMLElement
+        if (!t.closest('input, textarea') && t.matches(':focus-visible')) onKeys?.(true)
+      }}
       onBlur={(e: FocusEvent<HTMLDivElement>) => !e.currentTarget.contains(e.relatedTarget as Node | null) && onKeys?.(false)}
     >
       <span

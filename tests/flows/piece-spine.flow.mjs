@@ -1,6 +1,7 @@
 // A piece's spine (D-500, docs/specs/piece-spine.md) in the real app, on the situations' stage: what doesn't fit on a
 // short spine is in `⋯` and runs from there; in edit (E3) nothing is drawn outside the piece and its box stays the
-// one it has when done; small on the screen the name is a flag, and a press on the flag drags the piece in edit.
+// one it has when done; small on the screen the name is a flag, and a press on the flag drags the piece in edit; a
+// tool pressed with the pointer, or edit left with `done`, never holds the spine open once the pointer has gone (D-513).
 
 // One plane whose name runs longer than its height on the screen: its spine keeps only its first tool and `⋯`.
 const LONG = 'A long name for the lunch plane that runs past its edge'
@@ -100,6 +101,33 @@ export default [
         const now = await box(f, plane(f))
         return now.x - was.x > 20 && now.y - was.y > 5
       })
+    },
+  },
+  {
+    name: 'spine 4 after a tool pressed or `done`, the pointer leaving folds the spine',
+    seed: SEED,
+    async run(f) {
+      await seeded(f)
+      const opened = () => f.count(`${plane(f)} [data-open]`)
+      const away = async () => {
+        const b = await box(f, plane(f))
+        await f.page.mouse.move(b.x + b.w / 2, b.y + b.h + 200)
+        await f.tick(300)
+      }
+      // `⋯` pressed and its menu shut: the tool keeps the focus, the spine doesn't stay.
+      await pointAt(f)
+      await f.click(`${plane(f)} button[aria-label="more"]`)
+      await f.tick(400)
+      await f.page.keyboard.press('Escape')
+      await f.tick(200)
+      await away()
+      if (await opened()) throw new Error('the spine stayed open after `⋯` was pressed and the pointer left')
+      // Edit, then `done` pressed: the name's field and `done` gone, the spine folds as the pointer leaves.
+      await editVia(f)
+      await f.click(`${plane(f)} button[aria-label="done"]`)
+      await f.until('edit left', () => view(f).then((v) => !v.editing.includes(f.ids.pieces[LONG])))
+      await away()
+      if (await opened()) throw new Error('the spine stayed open after `done` and the pointer left')
     },
   },
 ]

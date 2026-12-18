@@ -1805,7 +1805,8 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
       ref={self}
       onPointerDown={(e) => (tap(e), press('move')(e))}
       onPointerEnter={(e) => (hover(true)(), e.pointerType !== 'touch' && setPointed(true))}
-      onPointerLeave={() => (hover(false)(), setPointed(false))}
+      // The pointer leaving lets the spine fold even if the keyboard's hold on it was never let go (what held it gone).
+      onPointerLeave={() => (hover(false)(), setPointed(false), setKeys(false))}
     >
       {open && (
         // Unframed, the name is a heading's small line over it, `04 ── RIVALS` (D-267), after its kind's tab (D-365); in
