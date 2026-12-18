@@ -5,7 +5,8 @@
 // top-level. A list kept on the card (a feature's criteria) stays top-level under its key; a list kept apart (a
 // competitor's features) is `items` (step 2.5, below). The id is the same both ways, so links, places, threads, tasks
 // and evidence keep pointing at the card.
-// Pure: no Firebase. The move script (step 2.7) and import's v2 converter (step 2.6) both use it.
+// Pure: no Firebase. The door's writes (ops/firestore.ts) and import's v2 converter (step 2.6) use it; the move script
+// that used it once (step 2.7) is in git history (card-types.md step 2.8).
 import { typeDef, typesInOrder } from './cardTypes'
 import type { AnyType } from './cards'
 

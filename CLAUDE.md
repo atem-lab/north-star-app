@@ -33,8 +33,6 @@ Functions in `functions/` for the assistant's shared workspace key (D-079).
 - `npm run dev` (real Firebase, http://localhost:5288, set in `vite.config.ts`), `npm run dev:emu` + `npm run emulators` (local, test users; builds and runs the functions too)
 - `npm run test:rules`: run after any change to `firestore.rules` / `database.rules.json`, then ask the user before
   `npm run deploy:rules` (D-322; storage-less until Blaze, `deploy:storage` apart)
-- `npm run test:move`: the card move script (scripts/move-cards.mjs, D-499 phase 2) on the Firestore emulator; the script
-  itself moves one workspace's six card types into `cards` (`--go`; `--live` only by the user, asked first)
 - `npm run check:gallery`: every component in a covered folder has its `X.gallery.tsx`, and the gallery stays out of
   the app and every build (D-324); the gallery itself: `/gallery.html` on the dev server
 - `npm run check:gallery:live`: the gallery's examples that press, drag or right-click, run in headless Chrome; a step
