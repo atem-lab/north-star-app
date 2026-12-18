@@ -101,7 +101,8 @@ workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), m
                         rowField?, names?[{col, row, name ≤ 40, tone? (good|bad)}] (≤ 40) (D-269)}
                         timeline = {rows? (kanban|assignee|card)} (D-262); kanbans?[] (≤ 20) still allowed, ignored (D-289)
   cards/{id}            type (one of the six, or an own type's `ct-…` id), pieceId (its plane), title, x, y (plane px), body?,
-                        tags[]?, folded?, validation? (the six's tested types only), memberIds? (≤ 60, a package's),
+                        tags[]?, folded?, validation? (the six's tested types only), memberIds? (≤ 60, a package's, or
+                        an own type's that holds cards, D-499 phase 4.1),
                         criteria?[{id, text}] (≤ 8, a feature's, D-133), values {key: value} (≤ 24: the type's own fields,
                         a competitor's name, pricing, regions…, by key), createdAt, updatedAt     (D-499 §5.2, D-502)
                         A card's type is data (D-499, docs/specs/card-types.md): the six are the Founder pack
@@ -113,11 +114,15 @@ workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), m
                         Written through one door (`apply`, ops/firestore.ts), the six's fields renamed by the move
                         (src/model/cardMove.ts); read back through it (fromDocs.ts), so code sees one shape either way.
   cardTypes/{ct-…}      name (≤ 30), plural?, tone (one of six own colours), icon?, meaning? (≤ 300), fields[{key, label,
-                        kind (text|long|number|choice), options? (≤ 40), show? (face|panel)}] (≤ 24), createdAt, createdBy,
+                        kind (text|long|number|choice), options? (≤ 40), show? (face|panel)}] (≤ 24), holds? (its cards
+                        hold others as a package, phase 4.1), list? {one, many?, fields[] (≤ 6, a field's shape), groupBy?
+                        (a choice field's key)} (a list inside its cards, phase 4.2), createdAt, createdBy,
                         updatedAt: a workspace's own card type (D-502, D-499 phase 3), owners and editors write it
-  items/{id}            cardId, list ('features'), values {name, description?, category?, availability?, url?}, createdAt,
-                        updatedAt: a list's rows kept apart from their card, today a competitor's features (step 2.5;
-                        the same ids as the `competitorFeatures` they were, so comparisons keep pointing at them)
+  items/{id}            cardId, list ('features' | 'rows'), values, createdAt, updatedAt: a list's rows kept apart from
+                        their card: a competitor's features (`features`, values {name, description?, category?,
+                        availability?, url?}; step 2.5, the same ids as the `competitorFeatures` they were, so
+                        comparisons keep pointing at them), or the rows of an own type's list inside (`rows`, values
+                        {name, the list's fields by key} ≤ 7, ≤ 200 a card; phase 4.2), deleted with their card
   customers, problems, ideas, features, competitors, packages, competitorFeatures/{id}
                         the six's own collections and the features' rows before the move: empty live (checked
                         2026-12-18); no rule reads or writes them since card-types.md step 2.8 (D-335)
@@ -271,7 +276,8 @@ must be in Firebase Auth → Settings → Authorized domains. Workspaces are sha
 - **Export** ✅ (D-080, D-246; Settings → workspace → export): a `.zip` holding `workspace.json` (`format:
   north-star.workspace`, `version: 2`) with every content collection read fresh (`BUNDLE_COLLECTIONS` in
   `src/io/bundle.ts`: pieces, the cards of every type and packages, competitor features, comparisons, edges, evidence,
-  labels, cells, tasks, the workspace's own card types (`cardTypes`, without who made them) and their cards; cards and
+  labels, cells, tasks, the workspace's own card types (`cardTypes`, without who made them), their cards and their
+  lists' rows (`items` with `list: 'rows'`, D-499 phase 4.3); cards and
   text without a space stay out, D-248), plus the documents you can see (`.md` and
   reports) with their content, without the author's uid. Still version 2 whichever way a workspace keeps its cards (D-499 step 2.6): the
   six go in their own collections and a competitor's features as `competitorFeatures` (`sixInOwnCollections`), so a
@@ -283,7 +289,8 @@ must be in Firebase Auth → Settings → Authorized domains. Workspaces are sha
   table and kanban rules, `stuckTo`, `docId`, cell ids re-derived from matrix, row and column). What points outside the
   file is left out and counted. The new workspace is born moved (`cardsIn: 'cards'`); own card types come in once each,
   at most 30, a field's key kept whole with its values and each value cleaned by its field's kind (`cleanCardType`,
-  `cleanOwnCard`). Documents become yours, shared as they were. Written in batches (≤ 450 writes or ~4 MB;
+  `cleanOwnCard`); what a holding card holds follows its members' new ids, and a list's rows their card's, each
+  cleaned by its type's list (`cleanListRow`). Documents become yours, shared as they were. Written in batches (≤ 450 writes or ~4 MB;
   documents 6 to a batch); if one fails the half-made workspace is deleted. A version 1 (1.0) file is refused (D-248).
 - **Matrix → TSV** and **board → PNG** (D-080) went with 1.0 (D-248). PDF later.
 

@@ -11,6 +11,10 @@ const param = (name: string) => new URLSearchParams(location.search).get(name)
 
 // A type of Pazar's own (D-499), no card of it yet: what the card types window changes and deletes in a situation.
 const SUPPLIER = 'ct-supplier'
+// Another, with a list inside (phase 4.2), and one card of it on 02 Product holding one row: what a row's change and
+// delete are refused on in a situation.
+const GROCER = 'ct-grocer'
+const LENZ = { card: 'w-lenz', row: 'r-croissant' }
 
 // Pazar with someone waiting on its owner: an invite by email and a request to join. Its cards kept in `cards`, as
 // every live workspace's are (D-499's move).
@@ -18,6 +22,9 @@ const withPazar = (): Partial<World> => ({
   workspaces: [{ ...pazar, wid: WID, workspace }],
   docs: {
     [`workspaces/${WID}/cardTypes/${SUPPLIER}`]: { name: 'Supplier', tone: 'gold', icon: 'star', meaning: 'A farm or shop a cook buys from.', fields: [{ key: 'city', label: 'City', kind: 'text', show: 'face' }], createdAt: workspace.createdAt, createdBy: workspace.ownerId, updatedAt: workspace.createdAt },
+    [`workspaces/${WID}/cardTypes/${GROCER}`]: { name: 'Grocer', tone: 'lime', icon: 'truck', meaning: 'A shop that sells to our cooks.', fields: [], list: { one: 'Product' }, createdAt: workspace.createdAt + 1, createdBy: workspace.ownerId, updatedAt: workspace.createdAt + 1 },
+    [`workspaces/${WID}/cards/${LENZ.card}`]: { type: GROCER, pieceId: 'p-product', title: 'Bakery Lenz', x: 900, y: 0, values: {}, createdAt: workspace.createdAt, updatedAt: workspace.createdAt },
+    [`workspaces/${WID}/items/${LENZ.row}`]: { cardId: LENZ.card, list: 'rows', values: { name: 'Croissant' }, createdAt: workspace.createdAt, updatedAt: workspace.createdAt },
     [`invites/${WID}_${CAST.ines.email}`]: { workspaceId: WID, email: CAST.ines.email, name: workspace.name, memberCount: workspace.memberIds.length, invitedBy: workspace.ownerId, at: workspace.createdAt },
     [`joinRequests/${WID}_${CAST.arda.uid}`]: { workspaceId: WID, uid: CAST.arda.uid, name: CAST.arda.name, email: CAST.arda.email, code: workspace.inviteCode || 'PAZAR1', createdAt: workspace.createdAt },
   },

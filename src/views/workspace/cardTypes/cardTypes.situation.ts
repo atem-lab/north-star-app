@@ -77,6 +77,18 @@ const openSupplier = async (s: S) => {
   await s.until('the window should show Supplier', () => s.read(() => !!document.querySelector('[aria-label="Its name"]')))
 }
 
+// Pazar's Bakery Lenz (a Grocer, a type with a list inside; the stage's seed) on 02 Product, its panel open: its one row,
+// Croissant, under PRODUCTS.
+const openLenz = async (s: S) => {
+  await s.sees('Bakery Lenz')
+  await s.read(() => [...document.querySelectorAll<HTMLElement>('[data-target="card:w-lenz"]')].at(-1)?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, isPrimary: true })))
+  await s.until("Bakery Lenz's panel should open", () => s.read(() => !!document.querySelector('aside[role=dialog]')?.textContent?.includes('Bakery Lenz')))
+  await s.until('its row should be there', () => s.read(() => !!document.querySelector('aside[role=dialog]')?.textContent?.includes('Croissant')))
+}
+const inPanel = (words: string) => !!document.querySelector('aside[role=dialog]')?.textContent?.includes(words)
+// A row's buttons in the panel say what they do on hover (`title`), not in words.
+const pressTitled = (s: S, title: string) => s.until(`${title} should be pressed`, () => s.read(click, `aside[role=dialog] [title="${title}"]`))
+
 const situations: Situation[] = [
   {
     name: 'card types: a type made from the + joins the +',
@@ -97,6 +109,43 @@ const situations: Situation[] = [
       await s.until('the window should close', () => s.read(() => !document.querySelector('[role=dialog]')))
       await s.press('Add to the plane')
       await s.until('Partner should be in the +', () => s.read(() => !!document.querySelector('[data-learn="plus-menu"] [data-key="ct-partner"]')))
+    },
+    from: 'D-499',
+  },
+  {
+    name: 'card types: a type made to hold cards and to keep a list, a card of it given a row',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    sees: "The window on Supplier: `holds cards` and `a list inside` ticked (its rows called `item`, the list's name and fields under it); then a Supplier made from the + and named Lenz, and `+ item` in its panel adds Eggs.",
+    steps: async (s) => {
+      await openSupplier(s)
+      const box = (label: string) => `[role=dialog] [aria-label="${label}"]`
+      const ticked = (label: string) => s.read((sel) => document.querySelector(sel)?.getAttribute('aria-checked') === 'true', box(label))
+      await s.read(click, box('Supplier holds cards'))
+      await s.until('holds cards should be ticked', () => ticked('Supplier holds cards'))
+      await s.read(click, box('Supplier has a list inside'))
+      await s.until('a list inside should be ticked', () => ticked('Supplier has a list inside'))
+      await s.until("the list's row name should show", () => s.read(() => !!document.querySelector('[aria-label="What one row is called"]')))
+      await s.key('Escape')
+      await s.until('the window should close', () => s.read(() => !document.querySelector('[role=dialog]')))
+      await s.press('Add to the plane')
+      await s.until('Supplier should be in the +', () => s.read(() => !!document.querySelector('[data-learn="plus-menu"] [data-key="ct-supplier"]')))
+      await s.read(click, '[data-learn="plus-menu"] [data-key="ct-supplier"]')
+      await s.until('its title field should have the keyboard', () => s.read(() => document.activeElement?.getAttribute('aria-label') === 'Title'))
+      await s.type('Lenz\n')
+      await s.sees('Lenz')
+      // The section's add: `+` and its word, no space between them in the page.
+      await s.until("its panel's + item should be pressed", () =>
+        s.read(() => {
+          const b = [...document.querySelectorAll<HTMLElement>('aside[role=dialog] button')].filter((e) => e.textContent?.replace(/\s/g, '') === '+item').at(-1)
+          b?.click()
+          return !!b
+        }),
+      )
+      await s.until("the row's name field should have the keyboard", () => s.read(() => document.activeElement?.getAttribute('aria-label') === "A new item's name"))
+      await s.type('Eggs\n')
+      await s.sees('Eggs')
     },
     from: 'D-499',
   },
@@ -214,6 +263,69 @@ const situations: Situation[] = [
       s.check('its list should still say Suppliers', await s.read(() => [...document.querySelectorAll('[role=dialog] button, [role=dialog] [role=option], [role=dialog] a')].some((e) => e.textContent?.trim().toLowerCase() === 'suppliers')))
     },
     covers: ['action:change the card type *:refused', 'data:cardTypes:write-refused'],
+    from: 'D-499',
+  },
+  {
+    name: "card types: a list's row refused",
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-product',
+    given: { faults: ['write:items:refused'] },
+    sees: "Bakery Lenz's panel on 02 Product: `+ product` and Bread typed, the rules refuse it, the foot says so, and its products are still Croissant alone.",
+    steps: async (s) => {
+      await openLenz(s)
+      await s.until("its panel's + product should be pressed", () =>
+        s.read(() => {
+          const b = [...document.querySelectorAll<HTMLElement>('aside[role=dialog] button')].filter((e) => e.textContent?.replace(/\s/g, '') === '+product').at(-1)
+          b?.click()
+          return !!b
+        }),
+      )
+      await s.until("the row's name field should have the keyboard", () => s.read(() => document.activeElement?.getAttribute('aria-label') === "A new product's name"))
+      await s.type('Bread\n')
+      await s.sees('the server refused it')
+      await s.until('Bread should not stay', async () => !(await s.read(inPanel, 'Bread')))
+    },
+    covers: ['action:add a row:refused', 'action:add * *:refused'],
+    from: 'D-499',
+  },
+  {
+    name: "card types: a list's row's change refused",
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-product',
+    given: { faults: ['write:items:refused'] },
+    sees: 'Croissant opened in Bakery Lenz’s panel and renamed Brioche: the rules refuse it, the foot says so, and the row is Croissant again.',
+    steps: async (s) => {
+      await openLenz(s)
+      await pressTitled(s, 'Open Croissant')
+      await s.until("the row's name should be there", () => s.read(() => !!document.querySelector('[aria-label="Product\'s name"]')))
+      await s.read(() => {
+        const f = document.querySelector<HTMLInputElement | HTMLTextAreaElement>('[aria-label="Product\'s name"]')
+        f?.focus()
+        f?.select()
+      })
+      await s.type('Brioche')
+      await s.key('Enter')
+      await s.sees('the server refused it')
+    },
+    covers: ['action:edit a row:refused', 'action:edit * *:refused'],
+    from: 'D-499',
+  },
+  {
+    name: "card types: a list's row's delete refused",
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-product',
+    given: { faults: ['write:items:refused'] },
+    sees: 'Croissant taken out of Bakery Lenz’s panel: the rules refuse it, the foot says so, and Croissant is still there.',
+    steps: async (s) => {
+      await openLenz(s)
+      await pressTitled(s, 'Remove Croissant')
+      await s.sees('the server refused it')
+      await s.until('Croissant should still be there', () => s.read(inPanel, 'Croissant'))
+    },
+    covers: ['action:remove a row:refused'],
     from: 'D-499',
   },
   {

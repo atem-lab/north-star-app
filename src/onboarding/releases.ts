@@ -21,6 +21,16 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-18-card-abilities',
+    date: '2026-12-18',
+    title: 'Card types that hold more',
+    items: [
+      // D-499 phase 4: a type of your own may hold cards (as a package) and keep a list inside its cards.
+      { title: 'Cards that hold cards', tab: 'holds', line: 'Tick `holds cards` on a type of your own: its cards pick others as members, as a package does.', scene: 'card-type-abilities', lessons: ['card-types'] },
+      { title: 'A list inside a card', tab: 'list', line: 'Tick `a list inside`: each card of the type keeps its own rows, like products or people, added in its panel.', scene: 'card-type-abilities', lessons: ['card-types'] },
+    ],
+  },
+  {
     id: '2026-12-18-quiet-edges',
     date: '2026-12-18',
     title: 'Quieter pieces',

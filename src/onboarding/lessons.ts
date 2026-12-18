@@ -340,11 +340,12 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'card-types', v: 1, format: 'lesson', roles: ALL, area: 'planes', since: 'D-499',
+    id: 'card-types', v: 2, format: 'lesson', roles: ALL, area: 'planes', since: 'D-499',
     trigger: [{ event: 'types-open' }],
     pages: [
       { title: 'Kinds of card', tab: 'types', body: "Each card is of a type: its name, colour, fields and what it can do. The Founder pack's six are here to read; your workspace's own sit under them.", scene: 'kind-types' },
       { roles: EDITORS, title: 'Make your own', tab: 'own', body: '`+ new type` names one. Give it a colour, a sign and fields, each on the card or only in its panel. A change reaches every card of it at once.', scene: 'card-type-make' },
+      { roles: EDITORS, title: 'What it can do', tab: 'can do', body: '`holds cards` lets its cards hold others, as a package does. `a list inside` gives each card rows of its own, like products or people, with their own fields.', scene: 'card-type-abilities' },
       { roles: EDITORS, title: 'Taking things away', tab: 'delete', body: 'Deleting a field asks first when cards hold a value in it. A type goes only once no card is of it: `change type` moves them first.', scene: 'card-type-delete' },
     ],
   },

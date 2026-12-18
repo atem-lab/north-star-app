@@ -1,7 +1,12 @@
 [
+ "action:add * *:refused",
+ "action:add a row:refused",
  "action:change the card type *:refused",
  "action:delete the card type *:refused",
+ "action:edit * *:refused",
+ "action:edit a row:refused",
  "action:make * *:refused",
+ "action:remove a row:refused",
  "call:glanceMe:fails",
  "call:glanceMe:slow",
  "data:cardTypes:read-fails",

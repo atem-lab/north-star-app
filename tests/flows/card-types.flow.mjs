@@ -5,6 +5,34 @@
 // that ⌘Z takes back.
 import { LUNCH, lunchFocus } from './seeds/lunch.mjs'
 
+// Phase 4 (card-types.md §9, 4.4): Lunch with a made type that holds cards (Crew) and one with a list inside
+// (Supplier), a card of each on 01 Lunch.
+const CREW = { id: 'ct-crew', name: 'Crew', tone: 'lime', holds: true, fields: [], createdAt: 1 }
+const SUPPLIER = { id: 'ct-supplier', name: 'Supplier', tone: 'sand', fields: [], list: { one: 'Product', many: 'Products', fields: [{ key: 'price', label: 'Price', kind: 'number' }] }, createdAt: 2 }
+const ABLE = {
+  ...LUNCH,
+  cardTypes: [CREW, SUPPLIER],
+  cards: [
+    { id: 'w-crew', type: 'ct-crew', pieceId: 'p-lunch', title: 'Kitchen crew', x: 600, y: 100, values: {} },
+    { id: 'w-lenz', type: 'ct-supplier', pieceId: 'p-lunch', title: 'Bakery Lenz', x: 600, y: 400, values: {} },
+  ],
+}
+const PANEL = 'aside[role=dialog]'
+const panelSays = (f, words) => f.read((sel, w) => [...document.querySelectorAll(sel)].at(-1)?.textContent.includes(w) ?? false, PANEL, words)
+// A card's panel by a press on it; an unfolded holder only on its band, as a package.
+const openPanel = async (f, title, part = '') => {
+  const card = `[data-target="card:${f.ids.cards[title]}"]${part}`
+  await f.until(`${title} is drawn`, async () => (await f.count(card)) > 0)
+  await (await f.page.$$(card)).at(-1).click()
+  await f.until(`${title}'s panel`, () => panelSays(f, title), 5000)
+  await f.tick(400)
+}
+const undo = async (f) => {
+  await f.page.keyboard.down('Meta')
+  await f.page.keyboard.press('z')
+  await f.page.keyboard.up('Meta')
+}
+
 const PLUS = '[aria-label="Add to the plane"]'
 const MENU = '[data-learn="plus-menu"]'
 const WINDOW = '[role=dialog]'
@@ -119,6 +147,49 @@ export default [
       await f.page.keyboard.press('z')
       await f.page.keyboard.up('Meta')
       await f.until('⌘Z made it a problem again', async () => (await typeOf()) === 'problem')
+    },
+  },
+  {
+    name: "4.4 a type that holds cards: its card's panel picks two, each one undo step",
+    seed: ABLE,
+    open: lunchFocus,
+    async run(f) {
+      seeded(f)
+      await openPanel(f, 'Kitchen crew', ' [data-learn="package-band"]')
+      for (const title of ['Office workers', 'Pre-order from home cooks']) {
+        // Picks on one card within 2 s join one step (history.ts' MERGE_WITHIN_MS, as a package's); a person's are apart.
+        await f.tick(2100)
+        const n = await steps(f)
+        await f.click(`${PANEL} button::-p-text(+ card)`)
+        await f.tick(400)
+        await f.page.keyboard.type(title)
+        await f.tick(300)
+        await f.key('Enter')
+        await f.until(`${title} is in what it holds`, async () => (await steps(f)) === n + 1 && (await panelSays(f, title)), 5000)
+      }
+      await undo(f)
+      await f.until('⌘Z took the second out', async () => !(await panelSays(f, 'Pre-order from home cooks')) && (await panelSays(f, 'Office workers')))
+    },
+  },
+  {
+    name: "4.4 a type with a list inside: + product in its card's panel adds a row, ⌘Z takes it away",
+    seed: ABLE,
+    open: lunchFocus,
+    async run(f) {
+      seeded(f)
+      await openPanel(f, 'Bakery Lenz')
+      const n = await steps(f)
+      await f.until('its + product', async () => (await f.page.$$(`${PANEL} button::-p-text(+ product)`)).length > 0)
+      await f.tick(300)
+      await f.click(`${PANEL} button::-p-text(+ product)`)
+      await f.until("the row's name field has the keyboard", () => f.read(() => document.activeElement?.getAttribute('aria-label') === "A new product's name"))
+      await f.page.keyboard.type('Croissant')
+      await f.key('Enter')
+      await f.until('the row is in the panel, one undo step', async () => (await panelSays(f, 'Croissant')) && (await steps(f)) === n + 1, 5000)
+      await f.key('Escape')
+      await f.tick(300)
+      await undo(f)
+      await f.until('⌘Z took the row away', async () => !(await panelSays(f, 'Croissant')))
     },
   },
 ]

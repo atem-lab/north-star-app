@@ -81,6 +81,7 @@ import { useDismiss } from '../../../ui/foundation/useDismiss'
 import { CELL_SEL } from '../canvas/gridCursor'
 import { CloseIcon } from '../../../ui/primitives/hudIcons'
 import { STANCES } from '../../../model/shapes'
+import { noted } from '../../../state/loads'
 
 // Type = the panel's colour, as the card's edge (D-055).
 const TONE: Record<AnyType, string> = CARD_TONE
@@ -493,6 +494,9 @@ function OwnValue({ f, now, editor, onSave }: { f: TypeField; now: string | numb
   return <CommitField look="plain" line value={now === undefined ? '' : String(now)} onSave={onSave} label={f.label} readOnly={!editor} maxLength={VALUE_MAX} inputMode={f.kind === 'number' ? 'decimal' : undefined} />
 }
 
+// A row's write the server refused: the foot already says so (tracked), so only noted, never left unhandled.
+const rowRefused = noted("a list row's write")
+
 // The list inside a workspace's own type's card (D-499 phase 4.2): its rows under the list's name, grouped by its
 // choice field (in the order of its values, the ones with none first), each a row that opens to its name and fields
 // typed in place; `+ <one>` names a new one where it will stand.
@@ -521,7 +525,7 @@ function OwnList({ n, card, editor }: P) {
             open === r.id ? (
               <div key={r.id} className={styles.cfOpen}>
                 <div className={styles.cfHead}>
-                  <CommitField look="plain" line value={rowName(r)} onSave={(v) => v.trim() && void updateListRowValues(wid, r.id, { name: v })} label={`${list.one}'s name`} readOnly={!editor} maxLength={TITLE_MAX} />
+                  <CommitField look="plain" line value={rowName(r)} onSave={(v) => v.trim() && void updateListRowValues(wid, r.id, { name: v }).catch(rowRefused)} label={`${list.one}'s name`} readOnly={!editor} maxLength={TITLE_MAX} />
                   <Button onClick={() => setOpen(null)}>close</Button>
                 </div>
                 {fields.length > 0 && (
@@ -529,7 +533,7 @@ function OwnList({ n, card, editor }: P) {
                     {fields.map((f) => (
                       <Fragment key={f.key}>
                         <UiLabel>{f.label}</UiLabel>
-                        <OwnValue f={f} now={r.values[f.key]} editor={editor} onSave={(v) => void updateListRowValues(wid, r.id, { values: { [f.key]: v } })} />
+                        <OwnValue f={f} now={r.values[f.key]} editor={editor} onSave={(v) => void updateListRowValues(wid, r.id, { values: { [f.key]: v } }).catch(rowRefused)} />
                       </Fragment>
                     ))}
                   </div>
@@ -540,7 +544,7 @@ function OwnList({ n, card, editor }: P) {
                       tone="danger"
                       onClick={() => {
                         setOpen(null)
-                        void removeListRow(wid, r.id)
+                        void removeListRow(wid, r.id).catch(rowRefused)
                       }}
                     >
                       delete
@@ -549,7 +553,7 @@ function OwnList({ n, card, editor }: P) {
                 )}
               </div>
             ) : (
-              <PanelRow key={r.id} tone={tone} name={rowName(r)} onGo={() => setOpen(r.id)} goTitle={`Open ${rowName(r)}`} type={after(r)} onRemove={editor ? () => void removeListRow(wid, r.id) : undefined} removeTitle={`Remove ${rowName(r)}`} />
+              <PanelRow key={r.id} tone={tone} name={rowName(r)} onGo={() => setOpen(r.id)} goTitle={`Open ${rowName(r)}`} type={after(r)} onRemove={editor ? () => void removeListRow(wid, r.id).catch(rowRefused) : undefined} removeTitle={`Remove ${rowName(r)}`} />
             ),
           )}
         </div>
@@ -563,7 +567,7 @@ function OwnList({ n, card, editor }: P) {
           maxLength={TITLE_MAX}
           onAdd={(name) => {
             setDraft('')
-            void addListRow(wid, card, name)
+            void addListRow(wid, card, name).catch(rowRefused)
           }}
           onClose={() => {
             setDraft('')
