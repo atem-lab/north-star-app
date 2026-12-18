@@ -55,6 +55,11 @@
   padding-bottom: var(--space-3);
 }
 
+/* A phone (D-511): the HUD a bar at the foot, the orb stands on it. */
+:global(html:has([data-phone-bar])) .box {
+  margin-bottom: calc(var(--control-xl) + env(safe-area-inset-bottom));
+}
+
 /* A narrow window with a place beside the canvas (Talk, Tasks, Docs; D-422): the column reaches the right edge, its
    prompt and foot under the corner, so the closed orb steps aside until it goes. */
 @media (max-width: 760px) {

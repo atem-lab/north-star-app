@@ -9265,6 +9265,11 @@ settings still overlap the tiles on a phone (as before).
 - **Settings on a phone (the user: "hud dışındaki her yeri bir sayfa gibi kaplar ayarlar mobil ekranlarda"):** a window
   with its head down the side (Settings, a card type, the guide) is a page on a phone: no frame, no margin, every edge
   but the bar at the foot, which stays pressable (Window.module.css).
+- **A workspace on a phone (the user: "workspace'in telefon haline geçelim"):** the spine (Spine.tsx) becomes the same
+  paper bar at the foot: North Star's cursor and the workspace's name (pressed, the spine itself opened over the whole
+  screen above the bar: back to the workspaces, the canvas's cover, the pages, who's here, settings; a page picked closes
+  it), what you do here as glyphs (`+` with its menu opening up, fit, find, the guide), your square; no rail, the canvas
+  the whole width; the orb stands on the bar. `usePhone` (ui/foundation/phone.ts) says a phone for both.
 - **A workspace's menu:** its head no longer shows the workspace's colour square (MenuHead's `swatch` left out).
 - **Not yet:** a workspace itself on a phone (the spine; the user's next step); windows full-screen on a phone everywhere
   (offered, to plan); the toast at the foot may sit under the bar.

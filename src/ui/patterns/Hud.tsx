@@ -5,7 +5,6 @@
 // folded spine at the window's corner, at the same size; no ground, no line, nothing moving but the fade.
 // On a phone (D-511) it is one paper bar at the foot, under the thumb: North Star (pressed, the menu, the whole screen),
 // find and new, your square; the gear, joining and bringing one in are in the menu.
-import { useEffect, useState } from 'react'
 import { useAuth } from '../../data/auth'
 import '@atem-lab/kit/name.css'
 import styles from './Hud.module.css'
@@ -13,6 +12,7 @@ import { SettingsButton } from './SettingsButton'
 import { ButtonGroup } from '../primitives/ButtonGroup'
 import { PartView } from './PartView'
 import { phoneBar } from './hud.parts'
+import { usePhone } from '../foundation/phone'
 
 // What the page does from the phone's bar and its menu.
 export type HudActions = {
@@ -20,20 +20,6 @@ export type HudActions = {
   onNew?: () => void
   onJoin?: () => void
   onFile?: () => void
-}
-
-// A phone: the bar at the foot in place of the mark and the corner (Workspaces.module.css keeps the page clear of it).
-const PHONE = '(max-width: 640px)' // tokens-ok: the app's phone width, as the CSS's `max-width: 640px`
-
-function usePhone() {
-  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia(PHONE).matches)
-  useEffect(() => {
-    const q = window.matchMedia(PHONE)
-    const on = () => setPhone(q.matches)
-    q.addEventListener('change', on)
-    return () => q.removeEventListener('change', on)
-  }, [])
-  return phone
 }
 
 // The kit's name (@atem-lab/kit/name.css, D-486): North Star alone (data-bare), in the ink it stands on (data-plain),

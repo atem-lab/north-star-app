@@ -12,11 +12,13 @@ import { Link } from 'react-router-dom'
 import { WORKSPACES } from '../../../app/paths'
 import { KEY, keepLocal, readLocal } from '../../../state/local'
 import { useSheetSpine } from '../../../ui/foundation/sheet'
-import { SettingsButton, type WorkspaceSettings } from '../../../ui/patterns/SettingsButton'
+import { SettingsButton, openSettingsAt, type WorkspaceSettings } from '../../../ui/patterns/SettingsButton'
+import { Window } from '../../../ui/patterns/Window'
+import { usePhone } from '../../../ui/foundation/phone'
 import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Label } from '../../../ui/primitives/Label'
-import { BackIcon, PrevIcon } from '../../../ui/primitives/hudIcons'
+import { BackIcon, GearIcon, PrevIcon } from '../../../ui/primitives/hudIcons'
 import styles from './Spine.module.css'
 
 type Props = {
@@ -41,7 +43,7 @@ type Props = {
 // a strip (D-496).
 const SMALL = '(max-width: 1099px)' // tokens-ok: under this the wide spine (232) and a panel (400) leave the canvas too little
 
-function useFolded() {
+function useFolded(rail = true) {
   // Folded by default (the user, 2026-12-16): opened, it's kept so in this browser.
   const [open, setOpen] = useState(() => readLocal(KEY.spineWide) === '1')
   const [small, setSmall] = useState(() => typeof window !== 'undefined' && window.matchMedia(SMALL).matches)
@@ -54,11 +56,13 @@ function useFolded() {
   const narrow = !open || small
   // The root says it, so the rail's width (`--sheet-rail-w`) and everything docked beside it follow; before the sheet
   // measures it (useSheetSpine, after this) and before the canvas's first fit.
+  // Not for the phone's sheet: there is no rail on a phone, the canvas the whole width.
   useLayoutEffect(() => {
+    if (!rail) return
     const root = document.documentElement
     root.dataset.spine = narrow ? 'narrow' : 'wide'
     return () => void delete root.dataset.spine
-  }, [narrow])
+  }, [narrow, rail])
   const fold = () => {
     keepLocal(KEY.spineWide, open ? null : '1')
     setOpen(!open)
@@ -66,12 +70,20 @@ function useFolded() {
   return { narrow, small, fold }
 }
 
-export function Spine({ name, canvas, focused, doing, actions, pages, people, settings, settingsBadge }: Props) {
-  const { narrow, small, fold } = useFolded()
-  useSheetSpine()
+export function Spine(props: Props) {
+  const phone = usePhone()
+  return phone ? <PhoneSpine {...props} /> : <Column {...props} />
+}
+
+// The spine down the left edge (folded or opened); `sheet`: the phone's, opened over the whole screen (PhoneSpine).
+function Column({ name, canvas, focused, doing, actions, pages, people, settings, settingsBadge, sheet, onPicked }: Props & { sheet?: boolean; onPicked?: () => void }) {
+  const folding = useFolded(!sheet)
+  useSheetSpine(!sheet)
+  const narrow = sheet ? false : folding.narrow
+  const { small, fold } = folding
   const wide = !narrow
   return (
-    <nav className={styles.spine} data-narrow={narrow || undefined} aria-label="Workspace">
+    <nav className={styles.spine} data-narrow={narrow || undefined} data-sheet={sheet || undefined} aria-label="Workspace">
       <div className={styles.where}>
         {/* The kit's name (D-486): North Star alone with the colour cursor still; folded, the cursor alone. Pointed at
             or reached by the keyboard, a back arrow takes its place (opened, with its words), so it reads as the way out. */}
@@ -108,17 +120,20 @@ export function Spine({ name, canvas, focused, doing, actions, pages, people, se
         )}
       </div>
 
-      <div className={styles.doing} data-learn="sidenav">
-        {/* Folded too, unseen: the tools then stand where they stand opened. */}
-        <Label face="control" className={styles.caps}>{doing}</Label>
-        <ButtonGroup rows={wide} vertical label="Tools">
-          {actions}
-        </ButtonGroup>
-      </div>
+      {!sheet && (
+        <div className={styles.doing} data-learn="sidenav">
+          {/* Folded too, unseen: the tools then stand where they stand opened. */}
+          <Label face="control" className={styles.caps}>{doing}</Label>
+          <ButtonGroup rows={wide} vertical label="Tools">
+            {actions}
+          </ButtonGroup>
+        </div>
+      )}
 
       <div className={styles.foot}>
         {wide && <Label face="control" className={styles.caps}>Pages</Label>}
-        <ButtonGroup rows={wide} vertical label="Pages">
+        {/* On the phone's sheet a page picked closes it, the page then shown. */}
+        <ButtonGroup rows={wide} vertical label="Pages" onClick={onPicked}>
           {pages}
         </ButtonGroup>
         {/* Who's here: a facepile opened, a stack folded; its head only while someone is (CSS, since PeopleHere draws nothing then). */}
@@ -127,8 +142,15 @@ export function Spine({ name, canvas, focused, doing, actions, pages, people, se
           {people}
         </div>
         <ButtonGroup rows={wide} vertical label="You and settings" className={styles.you}>
-          <SettingsButton workspace={settings} workspaceName={name} badge={settingsBadge} />
-          {!small && (
+          {sheet ? (
+            // The phone's bar holds your square (one SettingsButton on the page): here the way into Settings.
+            <Button icon size="md" word="Settings" label="Settings" badge={settingsBadge} badgeTone="cyan" onClick={() => (onPicked?.(), openSettingsAt())}>
+              <GearIcon />
+            </Button>
+          ) : (
+            <SettingsButton workspace={settings} workspaceName={name} badge={settingsBadge} />
+          )}
+          {!small && !sheet && (
             <Button icon size="md" word="Fold" label={wide ? 'Fold the side' : 'Open the side'} title={wide ? 'only the icons' : 'the icons with their words'} onClick={fold}>
               <span className={styles.fold} data-open={narrow || undefined}>
                 <PrevIcon />
@@ -138,5 +160,37 @@ export function Spine({ name, canvas, focused, doing, actions, pages, people, se
         </ButtonGroup>
       </div>
     </nav>
+  )
+}
+
+// A phone (D-511): the spine's paper laid along the foot. North Star's cursor and the workspace's name (pressed, the
+// spine opened over the whole screen above the bar: where you are and the canvases, the pages, who's here, settings),
+// what you do here as glyphs, your square. No rail: the canvas takes the whole width.
+function PhoneSpine(props: Props) {
+  const { name, actions, settings, settingsBadge } = props
+  const [open, setOpen] = useState(false)
+  const close = () => setOpen(false)
+  return (
+    <>
+      <nav className={styles.bar} aria-label="Workspace" data-phone-bar="">
+        <Button size="lg" className={styles.barHome} dot={!!settingsBadge} onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open} label="the workspace’s menu">
+          <span className={`name ${styles.mark} ${styles.barCursor}`} data-of="ns" data-bare="" data-plain="" data-cursor="colour" aria-hidden="true">
+            <span className="of" />
+          </span>
+          <span className={styles.barName}>{name}</span>
+        </Button>
+        <ButtonGroup label="Tools" className={styles.barTools}>
+          {actions}
+        </ButtonGroup>
+        <span className={styles.barYou}>
+          <SettingsButton workspace={settings} workspaceName={name} badge={settingsBadge} gear={false} />
+        </span>
+      </nav>
+      {open && (
+        <Window look="bare" label="Workspace" onClose={close} close className={styles.sheetBox} scrimProps={{ className: styles.sheetScrim }}>
+          <Column {...props} sheet onPicked={close} />
+        </Window>
+      )}
+    </>
   )
 }

@@ -38,6 +38,7 @@ import { nearClearIn } from '../../../model/pieceMoves'
 import { makeNewPiece } from './useDraftWizard'
 import { FitTool } from './FitTool'
 import { FinderTool } from './FinderTool'
+import { usePhone } from '../../../ui/foundation/phone'
 
 // `focused`: the piece in focus, if any; `editor`: whether you may make things (viewers make nothing, D-098).
 // While a place is the page (D-412), the page's own actions stand here instead of the canvas's.
@@ -117,6 +118,7 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
     const r = document.querySelector('[aria-label="Add to the plane"]')?.getBoundingClientRect()
     if (plane && r) useCanvasView.setState({ bringing: { plane, at: null, screen: [r.right + 8, r.top] } })
   }
+  const phone = usePhone()
   const addHere = async (type: string) => {
     const at = planeMiddle()
     if (!plane || !at) return
@@ -128,7 +130,10 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
       <Menu
         icon
         hud
-        right
+        // On a phone the `+` is on the bar at the foot (D-511): its menu opens up, over it.
+        right={!phone}
+        up={phone}
+        alignEnd={phone}
         word={plane ? 'Add to the plane' : 'Add'}
         label={
           // Drawn, not a glyph: a font's `+` is small and sits off centre.

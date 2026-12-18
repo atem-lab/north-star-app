@@ -25,7 +25,8 @@ export type WorkspaceSettings = (page: WorkspacePage, part?: 'note') => ReactNod
 export type SettingsPage = 'account' | 'display' | 'agent' | WorkspacePage
 // Opens Settings on a page from elsewhere (the agent's `settings → the agent`): heard by the mounted SettingsButton.
 const OPEN_AT = KEY.settingsAt
-export const openSettingsAt = (page: 'agent' | 'account' | 'display') => window.dispatchEvent(new CustomEvent(OPEN_AT, { detail: page }))
+// No page: where the gear goes (the people page while someone asks to join).
+export const openSettingsAt = (page?: 'agent' | 'account' | 'display') => window.dispatchEvent(new CustomEvent(OPEN_AT, { detail: page }))
 
 type Props = {
   // The current workspace's pages, if there is one.
