@@ -16,7 +16,7 @@ field and button (D-480).
   only what passes right under the cursor melts (a round mask on the page), so nothing overlaps it.
   On a phone (≤ 640 px, D-511) the HUD is one paper bar at the foot instead (the spine's paper): North Star, pressed,
   opens the menu over the whole screen with no margin (new workspace, join with a code, bring one in, settings); find
-  (to the field) and `+` new at its right, your square last; no gear, no mark on top; the page keeps its foot clear.
+  (to the field) and `+` new at its right, your square last; no gear, no mark on top; the page keeps its foot clear. Settings opens as a page over everything but the bar.
 - **Width:** the page is centred up to `--page-wide`, the same gutter both sides (`--space-12`; `--space-4` under 760
   px); the margin note (`--side-w`) at the window's right edge, the list in the window's middle; the page gives way
   on the right only as much as the note needs (nothing on a wide window, at most the note's width and its gap; D-511,

@@ -9262,6 +9262,9 @@ settings still overlap the tiles on a phone (as before).
 - **The margin note at the right edge:** D-510 had put it in the page's grid beside the list, so the list shrank on
   every load even on a wide window with room to spare. Now the note is fixed at the window's right edge and the page
   pads its right only by `clamp(0, page-wide + 2 × (note + gap) − 100vw, note + gap)`: nothing on a wide window.
+- **Settings on a phone (the user: "hud dışındaki her yeri bir sayfa gibi kaplar ayarlar mobil ekranlarda"):** a window
+  with its head down the side (Settings, a card type, the guide) is a page on a phone: no frame, no margin, every edge
+  but the bar at the foot, which stays pressable (Window.module.css).
 - **A workspace's menu:** its head no longer shows the workspace's colour square (MenuHead's `swatch` left out).
 - **Not yet:** a workspace itself on a phone (the spine; the user's next step); windows full-screen on a phone everywhere
   (offered, to plan); the toast at the foot may sit under the bar.

@@ -95,7 +95,7 @@ function PhoneBar({ signedIn, onFind, onNew, onJoin, onFile }: { signedIn: boole
 
   return (
     <header>
-      <nav className={styles.bar} aria-label="North Star">
+      <nav className={styles.bar} aria-label="North Star" data-phone-bar="">
         <Button size="lg" className={styles.home} onClick={() => setMenu(true)} aria-haspopup="dialog" aria-expanded={menu} label="menu">
           <Mark />
         </Button>
