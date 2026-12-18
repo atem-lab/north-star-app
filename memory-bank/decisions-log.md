@@ -9144,8 +9144,7 @@ everything off the piece); `done` was filled in the piece's colour at rest (`pri
 fill the others get only when pointed at); `delete` was red but never filled when pointed at. The user asked for one
 behaviour per kind of control, not one per button.
 **Decision:** in the kit's `Cells` (Button's and Menu's `data-cell`) every cell looks and acts the same (its look since
-D-513: a menu's square, a soft wash with the glyph dim, the strongest ink when pointed at, the tag on a menu's frame;
-deleting on a red wash): at rest only its glyph in the column's ink, never a fill, whatever its tone; pointed at, with the keyboard or its menu open, a block of the
+D-513: no fill, the glyph dim, only it turning to the strongest ink when pointed at, the tag on a menu's frame): at rest only its glyph in the column's ink, never a fill, whatever its tone; pointed at, with the keyboard or its menu open, a block of the
 column's ink with the glyph in `--cell-ink`; its word on the tag beside the column, in edit too. The only tone a cell keeps
 is deleting's: its glyph red at rest, a red block (`--danger`, `--on-danger`) when pointed at. `SpineTool`'s `tone` is
 `danger` only; `done` is a plain tool (it stays first). This changes E3's "nothing over the piece" only for the passing tag.
@@ -9325,8 +9324,10 @@ outer edge (`--piece-spine-strip`, 3 px) and in its glyph; its name in the page'
 the strip), its thin line still the kind's colour. (2) **Edit stays E3** (black, its glyph and name in the kind's
 colour, a line on its inner edge and round the piece); black in both themes, it reads dark's colours (`data-ground`,
 D-421). (3) **Its tools look and act the same at rest and in edit, as a menu's squares** (the kit's `Cells`, Button's
-`data-cell`, replacing D-505's "no fill at rest, a block when pointed at"): a soft wash (`--wash-2`), the glyph dim;
-pointed at, with the keyboard or its menu open, the glyph in the strongest ink; deleting red on a red wash. The word
+`data-cell`, replacing D-505's "no fill at rest, a block when pointed at"): no fill ever, the glyph dim; pointed at,
+with the keyboard or its menu open, only the glyph changes, to the strongest ink (the user, after a first try with a
+soft wash: "hoverda sadece icon svg sinin renginin değişmesini istemiştim diğer herkes aynı kalıp"); deleting's glyph
+red. The word
 beside is a tag on a menu's frame (PromptFrame) in the strongest ink. (4) **The seam a graphite bridge:** touching,
 a graphite band with a line in the plane's colour down its middle; apart, the line as before. Its `unlink` a cell as
 the spine's, graphite, its glyph in the plane's colour. (5) **`unlink` on the line too:** an editor pointing at the

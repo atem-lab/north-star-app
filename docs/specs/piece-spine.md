@@ -49,9 +49,8 @@ spine's `link to…` and `unlink` link and unlink; nothing about the plane on th
 
 **Polish (D-503).** The icons are one outline set ("Çizgi"): the kinds' and the tools' on a 20 grid, a 1.6 stroke,
 square ends. The glyph and each tool sit in a cell a little taller than a control (34 px) at 18 px; a hairline over
-the tools. Every tool alike, at rest and in edit (D-505, its look D-513): a menu's square, a soft wash (`--wash-2`)
-with the glyph dim; pointed at, focused or its menu open, the glyph in the strongest ink; its word on a tag on a menu's
-frame beside the spine; only deleting keeps its red (glyph red, a red wash when pointed at). It opens at once. Pieces have no corner L's: a peer's selection and a drag's landing are a line round it,
+the tools. Every tool alike, at rest and in edit (D-505, its look D-513): no fill, the glyph dim; pointed at, focused or its menu open, the glyph in the strongest ink; its word on a tag on a menu's
+frame beside the spine; only deleting keeps its red (its glyph red). It opens at once. Pieces have no corner L's: a peer's selection and a drag's landing are a line round it,
 edit's corner handles small squares inside, its line inside the edge drawn over the contents.
 
 **Edit (E3).** Nothing is added outside the piece, its size, place, spine width and contents stay exactly as when

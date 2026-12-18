@@ -2,7 +2,7 @@
    left edge, its kind's colour only in a strip along its outer edge and in its glyph (D-513); its name and tools in the
    page's ink. Opened it widens over the contents, which never move; in edit it turns black (dark's colours in both
    themes, `data-ground`) and its glyph and name take the kind's colour; flagged it is a line and the name a block across
-   the top-left. Its tools look and act the same at rest and in edit, as a menu's squares: a soft wash, the glyph dim,
+   the top-left. Its tools look and act the same at rest and in edit, with no fill: the glyph dim,
    the strongest ink when pointed at, the word on a tag on a menu's frame (the kit's `Cells`, D-503, D-505, D-513). */
 .spine {
   --spine-ground: var(--piece-card);

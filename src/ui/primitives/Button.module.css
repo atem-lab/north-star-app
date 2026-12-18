@@ -292,17 +292,17 @@
 
 /* cell (the kit's `Cells`, D-503, a piece's spine): a glyph alone filling its column's width, a cell tall (the
    column's `--button-h`) at the HUD's glyph size. Every cell in a column looks and acts alike (D-505), as a menu's
-   square does (D-513): at rest a soft wash with its glyph dim (a deleting one's red), whatever its tone; pointed at,
-   with the keyboard or its menu open, the glyph in the strongest ink (a deleting one's on the red wash). */
+   square's glyph does (D-513): no fill ever, whatever its tone; at rest its glyph dim (a deleting one's red); pointed
+   at, with the keyboard or its menu open, only the glyph changes, to the strongest ink. */
 :where(.button[data-cell]) {
   width: 100%;
-  background: var(--wash-2);
+  background: none;
   color: var(--fg-dim);
   --_icon: var(--tool-icon);
 }
 
 :where(.button[data-cell][data-tone='primary']) {
-  background: var(--wash-2);
+  background: none;
   color: var(--fg-dim);
   font-weight: inherit;
   font-stretch: inherit;
@@ -313,13 +313,13 @@
 }
 
 :where(.button[data-cell]:is(:hover, :focus-visible, [aria-expanded='true']):not(:disabled)) {
-  background: var(--wash-2);
+  background: none;
   color: var(--fg-strong);
   box-shadow: none;
 }
 
 :where(.button[data-cell][data-tone='danger']:is(:hover, :focus-visible):not(:disabled)) {
-  background: var(--wash-danger);
+  background: none;
   color: var(--danger);
 }
 

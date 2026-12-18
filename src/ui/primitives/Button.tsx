@@ -24,7 +24,7 @@
 //   word, else `label` (a label that says more, `Talk, 3 new`, gives its short word here). Its corner mark sits at the
 //   row's end; on, the row is an ink block.
 // - in a group of cells (the kit's `Cells`, D-503, a piece's spine) a glyph alone fills the column's width, a cell
-//   tall, as a menu's square: a soft wash, its glyph dim; pointed at, with the keyboard or its menu open, its glyph in
+//   tall, no fill, its glyph dim (D-513); pointed at, with the keyboard or its menu open, its glyph in
 //   the strongest ink (D-513). Its `word` (else `label`) is what the group says beside it.
 // - `dot` is a magenta mark on its corner (something new, unread); `badge` a count there (CountBadge), magenta for
 //   what's new, `badgeTone` cyan for people waiting (the gear).
