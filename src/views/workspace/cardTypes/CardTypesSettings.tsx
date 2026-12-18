@@ -1,8 +1,8 @@
 // Settings → workspace → card types (D-499 step 3.1, docs/specs/card-types.md §6): every type a card here can be, the
-// Founder pack's six then the workspace's own, each with its sign and how many cards are of it (what it's for is in the window); `open`
+// Founder pack's six then the workspace's own after those they link to (D-517), each with its sign and how many cards are of it (what it's for is in the window); `open`
 // shows it in the card types window over Settings (Escape back here). An owner or editor names a new one from here too.
 import { useWs } from '../canvas/context'
-import { typesInOrder } from '../../../model/cardTypes'
+import { inFlow, typesInOrder } from '../../../model/cardTypes'
 import { ownTypeDef } from '../../../model/ownTypes'
 import type { CardTypeDef } from '../../../model/cardTypes'
 import { plural } from '../../../model/words'
@@ -17,7 +17,7 @@ const open = (id: string) => useCanvasView.setState({ typesOpen: id })
 
 export function CardTypesSettings({ editor }: { editor: boolean }) {
   const { cardTypes, cards } = useWs()
-  const own = (cardTypes ?? []).map(ownTypeDef)
+  const own = inFlow((cardTypes ?? []).map(ownTypeDef))
   // As many as a workspace may hold of its own: the op would refuse one more, so it isn't offered.
   const full = own.length >= OWN_TYPES_MAX
   const count = (id: string) => cards.filter((c) => c.type === id).length

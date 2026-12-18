@@ -445,9 +445,9 @@ and can't look inside it (as `holds` and `list`: no room in what `validCardType`
 | Step | What | Where |
 |---|---|---|
 | 5.1 | **The model** (built 2026-12-18). The links read from a type, the kind a drawn link gets, the flow (`inFlow`, the `+` menu in it), the sections links add to both panels (`panelOf`). | cardTypes.ts, ownTypes.ts, limits.ts |
-| 5.2 | **Written.** `links` in create_card_type and update_card_type (add, change, drop), validate, the rules, the cleaner, export and import (types have new ids there). A type deleted takes the links to it along, in one undo step. | ops/cardTypes.ts, registry.ts, validate.ts, firestore.rules, clean.ts |
+| 5.2 | **Written** (its core, typeLinks.ts, built 2026-12-18; not used by the ops yet). `links` in create_card_type and update_card_type (add, change, drop), validate, the rules, the cleaner, export and import (types have new ids there). A type deleted takes the links to it along, in one undo step. | ops/cardTypes.ts, registry.ts, validate.ts, firestore.rules, clean.ts |
 | 5.3 | **The panel.** Its sections from `panelOf`, `Needs an idea`, the `+` with its kind; pickers suggest the type a link goes to first. | CardPanel.tsx |
-| 5.4 | **The map**, a page of the window (`how they link`), with the keyboard's way and on touch; the window's list and Settings in the flow's order. Drawn 2026-12-18, ahead of 5.2 and 5.3: in the window it is only read until 5.2 writes links; left: that, Settings' order. | CardTypeWindow.tsx, TypeMap.tsx, typeMapLayout.ts |
+| 5.4 | **The map**, a page of the window (`how they link`), with the keyboard's way and on touch; the window's list and Settings in the flow's order. Drawn 2026-12-18, ahead of 5.2 and 5.3: in the window it is only read until 5.2 writes links. | CardTypeWindow.tsx, TypeMap.tsx, typeMapLayout.ts |
 | 5.5 | **Lessons, flows, situations, docs.** | onboarding/, tests/flows, cardTypes.situation.ts, docs |
 
 Not in this phase: the agent reading these links or saying what's missing (phase 6, evals first); new link kinds.
