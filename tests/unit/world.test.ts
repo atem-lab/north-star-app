@@ -1,6 +1,6 @@
 // The made-up world (src/memory/world.ts) as every live workspace now is (card types fix P9): Pazar keeps the six's cards
 // in `cards` and a competitor's features in `items`, planted through the move's own converters, and reads back as the
-// fixture it was made from. A workspace not moved (the small gallery one, `tiny`) still plants the old collections.
+// fixture it was made from. Every workspace is planted so, the small gallery one (`tiny`) too (card-types.md step 2.8).
 import { describe, expect, it, vi } from 'vitest'
 
 // The demo's clock lives on demo.html's window; its day is all the fixture reads.
@@ -47,10 +47,11 @@ describe('the made-up world', () => {
     expect(byId(back.competitorFeatures)).toEqual(byId(pazar.competitorFeatures))
   })
 
-  it('a workspace not moved keeps the old collections', () => {
+  it('a workspace whose fixture says nothing of the move is planted moved too', () => {
     expect(cardsMoved(tinyWs)).toBe(false)
     const small = docsOf({ ...tiny, wid: TINY, workspace: tinyWs })
-    expect(Object.keys(small).some((p) => p.startsWith(`workspaces/${TINY}/customers/`))).toBe(true)
-    expect(Object.keys(small).some((p) => p.startsWith(`workspaces/${TINY}/cards/`))).toBe(false)
+    expect(cardsMoved(small[`workspaces/${TINY}`])).toBe(true)
+    expect(Object.keys(small).some((p) => p.startsWith(`workspaces/${TINY}/customers/`))).toBe(false)
+    expect(Object.keys(small).some((p) => p.startsWith(`workspaces/${TINY}/cards/`))).toBe(true)
   })
 })

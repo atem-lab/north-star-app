@@ -2,11 +2,11 @@
 // is, and `plant` writing it into Firebase in memory as the app's own documents. The one way made-up data comes in: the
 // situations' stage builds its world from the address (src/situations/firebase/seed.ts); the gallery's examples, the
 // lessons' scenes and the flows' stages will too. A workspace is a fixture (src/demo/fixtures/), turned into its
-// documents by ops/docs.ts' `toDocs` (held to the round trip by tests/unit/ops.test.ts). A workspace whose doc says
-// `cardsIn: 'cards'` (as every live one is since D-499's move, and Pazar is) is planted as the move left it: the six's
-// cards in `cards`, a competitor's features in `items`, through the move's own converters (model/cardMove.ts).
+// documents by ops/docs.ts' `toDocs` (held to the round trip by tests/unit/ops.test.ts). Every workspace is planted as
+// every live one is since D-499's move (checked live 2026-12-18, card-types.md step 2.8): the six's cards in `cards`, a
+// competitor's features in `items`, through the move's own converters (model/cardMove.ts), its doc saying so.
 import { toDocs } from '../ops/docs'
-import { cardsMoved, COMPETITOR_FEATURES, ITEMS, toCardsDoc, toItemDoc } from '../model/cardMove'
+import { COMPETITOR_FEATURES, ITEMS, toCardsDoc, toItemDoc } from '../model/cardMove'
 import { OWN_CARDS } from '../model/ownTypes'
 import { TYPE_OF_COLLECTION } from '../model/fromDocs'
 import type { WorkspaceCtx } from '../data/wsStore'
@@ -47,12 +47,12 @@ const without = ({ id: _id, ...rest }: Record<string, unknown>) => rest
 // A workspace's own documents by their paths (its members aside): what plant writes, and what a change is told apart by.
 export function docsOf(ws: Omit<WorkspaceCtx, 'canvas'>): Record<string, object> {
   const { wid, workspace } = ws
-  const docs: Record<string, object> = { [`workspaces/${wid}`]: without(workspace as unknown as Record<string, unknown>) }
-  const moved = cardsMoved(workspace)
+  // `cardsIn` until the app stops asking (card-types.md step 2.8, steps 2 and 3).
+  const docs: Record<string, object> = { [`workspaces/${wid}`]: { ...without(workspace as unknown as Record<string, unknown>), cardsIn: 'cards' } }
   for (const [coll, byId] of toDocs({ ...ws, canvas: 'main' })) {
     if (coll === 'workspace') continue
-    const type = moved && Object.hasOwn(TYPE_OF_COLLECTION, coll) ? TYPE_OF_COLLECTION[coll] : undefined
-    const rows = moved && coll === COMPETITOR_FEATURES
+    const type = Object.hasOwn(TYPE_OF_COLLECTION, coll) ? TYPE_OF_COLLECTION[coll] : undefined
+    const rows = coll === COMPETITOR_FEATURES
     for (const [id, d] of byId) {
       if (type) docs[`workspaces/${wid}/${OWN_CARDS}/${id}`] = toCardsDoc(type, without(d))
       else if (rows) docs[`workspaces/${wid}/${ITEMS}/${id}`] = toItemDoc(without(d))

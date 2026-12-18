@@ -111,13 +111,13 @@ src/situations/.env.situations, so the real project's config never reaches it). 
 the seed), auth (the person signed in from the start), firestore, database, functions (stand-ins: `syncAccess`; one
 with none fails saying so), storage, memory (what they keep; every answer waits for the seed), persons (`?person=`),
 seed (`?data=pazar`, the default, or `none`: Pazar's fixture through `toDocs` under its own ids, its cards in `cards`
-and its feature rows in `items` as every moved workspace's (D-499; `pazar-old` keeps them in the six's own collections,
-as before the move), a type of its own (`ct-supplier`), its members, an invite and a request to join, every lesson seen
+and its feature rows in `items` as every live workspace's (D-499; every made-up workspace is planted so, card-types.md
+step 2.8), a type of its own (`ct-supplier`), its members, an invite and a request to join, every lesson seen
 but by `new`). The demo's clock is stood in for (today, the browser's time).
 tests/unit/situationsFirebase.test.ts holds its answers to Firestore's and the Realtime Database's. Seen working: the
 landing signed out, the workspaces page (owner, new), Pazar's canvas, a plane in focus as a viewer (no `+`), Docs and
 Tasks as the page, a write landing and drawn, a card made from `+` and taken back by ⌘Z, a listener failing
-(`?fault=listen:cards:fails`, or `listen:customers:fails` on `pazar-old`: "Part of this workspace couldn't be read").
+(`?fault=listen:cards:fails`: "Part of this workspace couldn't be read").
 Not yet: `big`, `small` and `empty` data, the others in the room (presence), the time axis (a fixed day), the rest of
 the functions' stand-ins: each comes with the situations that need it.
 A situation says its ground; the default is the stage.

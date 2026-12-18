@@ -241,21 +241,5 @@ const situations: Situation[] = [
     covers: ['said:src/views/workspace/canvas/OpenWorkspace.tsx:Failed'],
     from: 'D-471',
   },
-  {
-    // A workspace whose cards are still kept as before D-499's move reads the six's own collections, while the app
-    // reads that way.
-    name: "part of a workspace not moved yet can't be read",
-    system: 'data',
-    page: 'workspace',
-    path: '/workspaces/pazar',
-    given: { data: 'pazar-old', faults: ['listen:customers:fails'] },
-    sees: "Part of this workspace couldn't be read, with reload and the way back.",
-    steps: async (s) => {
-      await s.sees('Part of this workspace couldn’t be read')
-      await s.sees('back to workspaces')
-    },
-    covers: ['data:customers:read-fails'],
-    from: 'D-471',
-  },
 ]
 export default situations

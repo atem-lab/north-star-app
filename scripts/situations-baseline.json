@@ -122,6 +122,7 @@
  "data:audit:write-refused",
  "data:changes:read-fails",
  "data:changes:write-refused",
+ "data:customers:read-fails",
  "data:customers:write-refused",
  "data:documents:read-fails",
  "data:documents:write-refused",
