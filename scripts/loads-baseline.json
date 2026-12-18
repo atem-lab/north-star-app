@@ -32,7 +32,7 @@
     "writes": 1
   },
   "workspaces page: many": {
-    "sources": 12,
+    "sources": 14,
     "docs": 41,
     "waitedDocs": 20,
     "reads": 0,
