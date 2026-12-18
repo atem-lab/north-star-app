@@ -1,18 +1,17 @@
-/* The main screen as a sheet (D-387, docs/specs/surfaces.md; sheet.ts makes and moves these). A column docked to an
-   edge lies on the ground under the screen: while one is there the screen lifts, goes round, draws in `--sheet-gap` from
-   the window's edges and back from the column by its width. Nothing in the screen is laid out again: two fixed
+/* The main screen as a sheet (D-387; flat, D-516, docs/specs/panels.md; sheet.ts makes and moves these). A column docked
+   to an edge lies on the ground under the screen: while one is there the screen draws back from it by its width, square,
+   the window's full height. Nothing in the screen is laid out again: two fixed
    layers over it draw the look. `.ground` paints the ground's colour over everything outside the sheet (a spread
-   shadow from `.hole`, the sheet's box in it), under the column. `.rim` is the sheet's lit edge and the shadow it casts on the ground
-   and the column. With no column both are the whole window, square, and draw nothing. */
+   shadow from `.hole`, the sheet's box in it), under the column. `.rim` is the shadow the sheet casts on the columns.
+   With no column both are the whole window and draw nothing. */
 .hole,
 .rim {
   /* sheet.ts's: all 0 with no column, so they are the whole window. */
-  inset: var(--sheet-b, 0px) var(--sheet-x1, 0px) var(--sheet-b, 0px) var(--sheet-x0, 0px);
-  border-radius: 0;
+  inset: 0 var(--sheet-x1, 0px) 0 var(--sheet-x0, 0px);
   pointer-events: none;
   transition:
     inset var(--dur-slow) var(--ease-out),
-    border-radius var(--dur-slow) var(--ease-out),
+    clip-path var(--dur-slow) var(--ease-out),
     opacity var(--dur-fast) var(--ease-out);
 }
 
@@ -40,16 +39,10 @@
 .rim {
   position: fixed;
   z-index: calc(var(--z-panel) + 1);
-  /* No shadow to its left: it would dim the tools on the rail. */
-  clip-path: inset(-100vmax -100vmax -100vmax 0);
-  box-shadow:
-    var(--lift) var(--lift-shade),
-    inset 0 0 0 var(--line-w) var(--sheet-rim);
+  /* Its shadow falls on a column, never on the rail's tools: cut at the rail's edge. */
+  clip-path: inset(0 -100vmax 0 calc(var(--sheet-rail, 0px) - var(--sheet-x0, 0px)));
+  box-shadow: var(--sheet-cast) var(--sheet-shade);
   opacity: 0;
-}
-
-:is(.hole, .rim)[data-open] {
-  border-radius: var(--radius-sheet);
 }
 
 .rim[data-open] {

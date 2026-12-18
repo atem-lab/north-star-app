@@ -10,6 +10,7 @@ import { OWN_TYPE_FIELDS_MAX, OWN_TYPES_MAX } from '../../../model/limits'
 
 import type { Card } from '../../../model/cards'
 import { CardTypeWindow, type TypeEdit } from './CardTypeWindow'
+import { TYPE_MAP } from './typeMapLayout'
 
 // The window as it opens, on the pack's six and one of the workspace's own (D-502's Revenue); a type picked in its list.
 function Open({ first }: { first: string }) {
@@ -82,6 +83,7 @@ export default example({
     'a feature (the pack’s, fixed)': () => <Open first="feature" />,
     'a competitor (a list inside)': () => <Open first="competitor" />,
     'a package (holds cards)': () => <Open first="package" />,
+    'how the types link, the map': () => <Open first={TYPE_MAP} />,
     'the workspace’s own type': () => <Open first="ct-revenue" />,
     'the workspace’s own type, to change': () => <Editable first="ct-revenue" />,
     'a new type, named first': () => <Editable first="+new" />,

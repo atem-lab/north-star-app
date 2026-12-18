@@ -2,7 +2,7 @@
 // same writes data/cards.ts made before it wrapped them. Every cascade is read from the snapshot (R5), never passed in.
 import { CARD, CARD_TYPES, TITLE_MAX, type AnyType, type Card, type CardFields, type CardType } from '../model/cards'
 import { type Edge, type EdgeKind } from '../model/edges'
-import { isScored, linkKindFor, typeCan, typeDef } from '../model/cardTypes'
+import { faceList, isScored, linkKindFor, typeCan, typeDef } from '../model/cardTypes'
 import { CANVAS, kindOf, type Label } from '../model/labels'
 import { labelBox } from '../model/labelBox'
 import { TEXT_NAMES } from './text'
@@ -18,7 +18,8 @@ import { DELETE, OpsRefused, type OpCtx, type Plan, type Write } from './types'
 import { cardColl, cardData, cardIn, checkCardFields, handleOf, once, one, plural, refuse, titleField } from './util'
 import { evidenceData, type EvidenceInput } from './evidence'
 import { ownCardPatch, ownCardSet } from './cardTypes'
-import { isOwnTypeId } from '../model/ownTypes'
+import { packageTree } from '../model/cardInside'
+import { isOwnTypeId, type ListRow } from '../model/ownTypes'
 import { PACKAGE_MEMBERS_MAX } from '../model/limits'
 
 // ---- create_card
@@ -149,6 +150,18 @@ export type UpdateCardArgs = {
   folded?: boolean
 }
 
+// What a card is newly given to hold is neither itself nor a card that holds it, however deep (the panel's picker offers
+// neither).
+function noLoops(ctx: OpCtx, op: string, card: Card, memberIds: string[]) {
+  const { cards, edges } = ctx.ws
+  for (const id of memberIds) {
+    if (card.memberIds?.includes(id)) continue
+    if (id === card.id) refuse(op, `"${card.title}" can't hold itself`, 'leave it out of memberIds')
+    const m = cards.find((c) => c.id === id)
+    if (m && typeCan(m.type, 'holds') && packageTree(m, cards, edges).some((r) => r.card.id === card.id)) refuse(op, `"${m.title}" can't go in "${card.title}": it holds it already`, 'leave it out, or take the other out of it first')
+  }
+}
+
 export function updateCard(ctx: OpCtx, args: UpdateCardArgs): Plan {
   const op = 'update_card'
   const card = cardIn(ctx, op, args.card)
@@ -165,6 +178,7 @@ export function updateCard(ctx: OpCtx, args: UpdateCardArgs): Plan {
       : {}
     : { ...cardData(card.type, args.fields as Record<string, unknown>, true) }
   if (args.title !== undefined) own[titleField(card.type)] = String(args.title).slice(0, TITLE_MAX)
+  if (Array.isArray(own.memberIds)) noLoops(ctx, op, card, own.memberIds as string[])
   const spot: Record<string, unknown> = {}
   if (args.x !== undefined) spot.x = args.x
   if (args.y !== undefined) spot.y = args.y
@@ -190,8 +204,8 @@ export function updateCard(ctx: OpCtx, args: UpdateCardArgs): Plan {
     onlySpot && args.folded !== undefined
       ? typeCan(card.type, 'holds')
         ? args.folded
-          ? 'fold a package'
-          : 'unfold a package'
+          ? `fold ${one(card.type)}`
+          : `unfold ${one(card.type)}`
         : args.folded
           ? 'fold parts'
           : 'unfold parts'
@@ -378,7 +392,7 @@ export type DuplicateArgs = {
   // How far the copies move from the originals (plane px); two grid steps right and down unless said.
   by?: [number, number]
   // What was copied, as it was (the tab's clipboard: it may hold cards since changed or deleted). Instead of `ids`.
-  source?: { cards: Card[]; edges: Edge[]; labels?: ({ id: string; x: number; y: number } & Record<string, unknown>)[] }
+  source?: { cards: Card[]; edges: Edge[]; labels?: ({ id: string; x: number; y: number } & Record<string, unknown>)[]; rows?: readonly ListRow[] }
   handle?: string
 }
 
@@ -433,8 +447,10 @@ export function duplicatePlan(ctx: OpCtx, args: DuplicateArgs): { plan: Plan; id
     writes.push({ coll: cardColl(c.type), id, set: d })
     order.push(id)
   }
-  // Its list's rows come with it (phase 4.3), new rows on the copy.
-  for (const row of (ws.listRows ?? []).filter((x) => made.has(x.cardId)))
+  // Its list's rows come with it (phase 4.3), new rows on the copy: as they were copied, or as they are now; none when
+  // its type has no list any more.
+  const listed = new Set(list.filter((c) => faceList(c.type)).map((c) => c.id))
+  for (const row of (args.source?.rows ?? ws.listRows ?? []).filter((x) => listed.has(x.cardId)))
     writes.push({ coll: 'items', id: ctx.newId(), set: { cardId: made.get(row.cardId)!, list: row.list, values: { ...row.values }, createdAt: now, updatedAt: now } })
   const texts: string[] = []
   const canvas = ws.canvas && ws.canvas !== MAIN ? { canvasId: ws.canvas } : {}

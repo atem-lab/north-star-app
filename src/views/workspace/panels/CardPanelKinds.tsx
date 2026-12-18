@@ -40,7 +40,7 @@ import { CommitField } from '../../../ui/primitives/CommitField'
 import { Label } from '../../../ui/primitives/Label'
 import { CATEGORY_MAX, FACT_MAX, CRITERION_MAX, LONG_TEXT_MAX, REGION_MAX, TITLE_MAX, URL_MAX } from '../../../model/limits'
 import { cardName } from '../../../model/cardName'
-import { typeDef } from '../../../model/cardTypes'
+import { typeDef, typeWord } from '../../../model/cardTypes'
 import { a } from '../../../model/words'
 
 // The cards a list's rows may be matched to (a competitor's feature ≈ one of ours, D-164): of the type its list
@@ -540,9 +540,11 @@ export function InPackages({ card, cards }: { card: Card; cards: Card[] }) {
     .filter((x): x is { p: Card; depth: number } => x.depth !== undefined)
     .sort((a, b) => a.depth - b.depth)
   if (!around.length) return null
+  // `in package`, or what the type that holds it is called (phase 4.1); held by several kinds, only `in`.
+  const kinds = new Set(around.map(({ p }) => typeWord(p.type).toLowerCase()))
   return (
     <div className={styles.parent}>
-      <span>in package</span>
+      <span>{kinds.size === 1 ? `in ${[...kinds][0]}` : 'in'}</span>
       {around.map(({ p }) => (
         <Button link key={p.id} className={styles.parentTo} data-package onClick={() => goToCard(p)}>
           ↑ {p.title || PLACEHOLDER[p.type]}

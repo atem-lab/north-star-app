@@ -8,8 +8,9 @@ import { smallWs } from './fixtures/workspaces'
 import { get, makeIds, query, search, workspaceMap } from '../../src/agent/read'
 import { READ_TOOLS } from '../../src/agent/read/tools'
 import { choicesOf, rowsOf } from '../../src/model/source'
-import { addCall, canAutoApply, emptyChangeset } from '../../src/agent/changeset'
-import { parseChange } from '../../src/agent/change'
+import { addCall, canAutoApply, emptyChangeset, type ChangeOp } from '../../src/agent/changeset'
+import { parseChange, runChange } from '../../src/agent/change'
+import { drawnWs, targetsOf } from '../../src/agent/preview'
 import { readSite } from '../../src/agent/siteRead'
 import type { AgentEnv, AgentModel, AgentWs, ModelRequest, ModelResponse } from '../../src/agent/contract'
 import type { Card } from '../../src/model/cards'
@@ -207,5 +208,77 @@ describe('read_site’s second round', () => {
     expect(out.text).not.toContain('fraud')
     expect(out.text).toContain('Acme sells widgets')
     expect(out.text).toMatch(/not from acme\.com/)
+  })
+})
+
+// Phase 4's review (P4-04, P4-05, P4-13): what the preview says of a list's rows and of what a card holds.
+describe("the preview and a made type's list and members", () => {
+  const TYPES = [
+    { id: 'ct-supplier', name: 'Supplier', tone: 'sand', createdAt: 1, list: { one: 'product', fields: [{ key: 'price', label: 'Price', kind: 'number' }] } },
+    { id: 'ct-crew', name: 'Crew', tone: 'lime', holds: true, createdAt: 2 },
+  ]
+  const LENZ = 'card8888888888888888'
+  const CREW = 'card7777777777777777'
+  const ROW = 'row1111111111111111'
+  const ws = () => {
+    const d = fixtureDocs()
+    d.cardTypes = TYPES as never
+    d.cards = [
+      { id: LENZ, type: 'ct-supplier', pieceId: ID.planeA, title: 'Bakery Lenz', x: 900, y: 400, createdAt: T, updatedAt: T },
+      { id: CREW, type: 'ct-crew', pieceId: ID.planeA, title: 'Kitchen', x: 900, y: 600, memberIds: [LENZ], createdAt: T, updatedAt: T },
+    ] as never
+    d.items = [{ id: ROW, cardId: LENZ, list: 'rows', values: { name: 'Croissant', price: 2.5 }, createdAt: T }] as never
+    return wsFrom(d) as AgentWs
+  }
+  const add = (op: ChangeOp) => {
+    const live = ws()
+    const r = addCall(emptyChangeset(), [op], { live, actor: ALICE, now: T + 1000 })
+    if (!r.ok) throw new Error(JSON.stringify(r.errors))
+    const drawn = drawnWs(live, r.cs)
+    return { item: r.cs.items[0], drawn, marks: targetsOf(drawn.diff, live, drawn.ws, r.cs, drawn.view).filter((t) => t.id === LENZ) }
+  }
+
+  it('a row added, changed or deleted is said by name, on its card and its plane, and marks the card (P4-04)', () => {
+    const made = add({ op: 'create_list_row', args: { card: LENZ, name: 'Brioche' } })
+    const changed = add({ op: 'update_list_row', args: { row: ROW, values: { Price: 3 } } })
+    const gone = add({ op: 'delete', args: { ids: [ROW] }, why: 'sold out' })
+    expect(made.item.line).toMatch(/new product "Brioche" of supplier "Bakery Lenz"/i)
+    expect(changed.item.line).toMatch(/changed product "Croissant" of supplier "Bakery Lenz": Price/i)
+    expect(gone.item.line).toMatch(/deleted product "Croissant" of supplier "Bakery Lenz"/i)
+    for (const x of [made, changed, gone]) {
+      expect(x.item.line).not.toContain('nothing to change')
+      expect(x.item.where).toMatch(/ · plane$/)
+      expect(x.marks).toHaveLength(1)
+    }
+    expect([made, changed, gone].map((x) => x.item.sign)).toEqual(['+', '~', '−'])
+    expect(made.marks[0].was).toEqual(['+ product "Brioche"'])
+    // What is deleted is still drawn under the preview.
+    expect(gone.drawn.ws.listRows?.map((r) => r.id)).toEqual([ROW])
+    expect(gone.drawn.view.listRows).toEqual([])
+  })
+
+  it("a type's change that takes rows' values, rows or what a card holds is a delete and needs a why (P4-05)", () => {
+    const live = ws()
+    const ops: ChangeOp[] = [
+      { op: 'update_card_type', args: { type: 'ct-supplier', listFields: { drop: ['price'] } } },
+      { op: 'update_card_type', args: { type: 'ct-supplier', list: null } },
+      { op: 'update_card_type', args: { type: 'ct-crew', holds: false } },
+    ]
+    for (const op of ops) {
+      const no = addCall(emptyChangeset(), [op], { live, actor: ALICE, now: T + 1000 })
+      expect(no.ok, JSON.stringify(op)).toBe(false)
+      if (!no.ok) expect(no.errors[0].message).toMatch(/why/)
+      expect(add({ ...op, why: 'asked for' }).item).toMatchObject({ delete: true, sign: '−' })
+    }
+    expect(add({ op: 'update_card_type', args: { type: 'ct-supplier', listFields: { rename: [{ key: 'price', label: 'Cost' }] } } }).item.delete).toBe(false)
+  })
+
+  it("a new row's short id is told, so it can be changed without reading the card again (P4-13)", async () => {
+    const live = ws()
+    const ids = makeIds()
+    ids.sync(live)
+    const env = { getWs: () => live, ids, actor: ALICE, now: () => T + 1000 } as unknown as AgentEnv
+    const r = await runChange(env, { ops: [{ op: 'create_list_row', args: { card: ids.short('card', LENZ), name: 'Brioche', handle: '$r' } }] })
+    expect(r.text).toMatch(/New: \$r → r\d+/)
   })
 })

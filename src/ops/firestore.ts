@@ -309,6 +309,10 @@ function applyUi(wid: string, ctx: OpCtx, plans: Plan[], opts: UiOpts = {}): Pro
 // The promise a UI write gave before (S4 keeps it): resolved once the server has the write.
 export const serverHas = (p: Promise<Applied | null>): Promise<void> => p.then((a) => a?.written)
 
+// A UI write nobody waits on (`void` callers), settled either way: one the server refuses is said at the foot and undone
+// (history.ts' tracked), so its rejection, left unhandled, would only break the page's next step.
+export const settledWrite = <T,>(p: Promise<T>, refused: T): Promise<T> => p.catch(() => refused)
+
 // A plan the builder refused (what it names isn't there): said in the toast, as a refused write was; anything else is
 // thrown on.
 function sayRefused(e: unknown, label: string) {

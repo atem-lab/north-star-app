@@ -5,7 +5,7 @@
 // line in its notes (`Amount: €1bn`). Evidence follows to a type that is tested; else its lines go into the notes too.
 // What can't change yet is said, with what to do first. Pure: no Firebase.
 import { typesInOrder, unknownType, type CardTypeDef, type TypeField } from './cardTypes'
-import { isOwnTypeId, OWN_LIST, rowName, type CardTypeDoc } from './ownTypes'
+import { isOwnTypeId, OWN_LIST, ROW_NAME, rowName, type CardTypeDoc } from './ownTypes'
 import { ownTypesFrom, type RawDoc } from './fromDocs'
 import { LONG_TEXT_MAX } from './limits'
 import { a, norm } from './words'
@@ -120,7 +120,9 @@ export function retype(ws: RetypeWs, cardId: string, toId: string): Retype {
     noted.push(label.toLowerCase())
     lines.push(`${label}:`)
     for (const x of rows) {
-      const more = (list?.fields ?? []).filter((f) => present(x.values[f.key])).map((f) => `${f.label}: ${said(x.values[f.key])}`)
+      // No list to read (its type is gone): what it held, by its keys, as the card's own values above.
+      const fields = list ? (list.fields ?? []) : Object.keys(x.values).filter((k) => k !== ROW_NAME).map((k) => ({ key: k, label: k }))
+      const more = fields.filter((f) => present(x.values[f.key])).map((f) => `${f.label}: ${said(x.values[f.key])}`)
       lines.push(`- ${rowName(x)}${more.length ? ` (${more.join(', ')})` : ''}`)
     }
   }

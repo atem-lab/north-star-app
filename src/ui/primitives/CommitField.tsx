@@ -9,14 +9,15 @@
 // way to undo). There: `autoFocus`, `select` (everything selected as it opens), `clean` (what may be typed), and
 // `onEnd` once it's over (kept, put back or untouched), so the caller can stop showing it.
 // `look`: Field's (`bare` for a name typed where it's drawn at the world's size: a matrix's head, a table's row; D-406,
-// they were InlineField). `onSave` hears the whole text, only when it changed (the caller trims or checks).
+// they were InlineField). `onSave` hears the whole text, only when it changed (the caller trims or checks);
+// giving back the write's promise, the field shows what is stored once it's over (a refused value goes back).
 import { useRef, type CSSProperties, type InputHTMLAttributes, type MouseEventHandler, type PointerEventHandler } from 'react'
 import { useCommit } from '../foundation/useCommit'
 import { Field } from './Field'
 
 type Props = {
   value: string
-  onSave: (value: string) => void
+  onSave: (value: string) => unknown
   label: string
   placeholder?: string
   enter?: 'ends' | 'shift' | 'newline'

@@ -33,6 +33,7 @@ import { createEdge, linkKindFor, deleteEdge, FOR, type Edge, type EdgeKind } fr
 import { linkLabel } from '../../../model/edges'
 import { addEvidence, EVIDENCE_KINDS, mismatch, removeEvidence, tally, updateEvidence, type Evidence, type EvidenceKind, type Stance } from '../../../data/evidence'
 import { glide, planeArea, useCanvasView } from '../canvas/viewStore'
+import { useOpenedInMiddle } from '../canvas/openedMiddle'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { cardEntry, whereList } from '../plane/cardEntry'
 import { InPlaceMenu } from '../../../ui/patterns/InPlaceMenu'
@@ -41,10 +42,10 @@ import { retypeWindow } from '../cardTypes/cardTypes.parts'
 import { PartView } from '../../../ui/patterns/PartView'
 import { changeType } from '../../../data/cardTypes'
 import { factsOf } from '../plane/cardFacts'
-import { packageTree } from '../../../model/cardInside'
+import { byCategory, packageTree } from '../../../model/cardInside'
 import { labelBox } from '../text/TextItems'
 import { kindOf, labelRef, moveMany, type Label } from '../../../data/labels'
-import { clipboard, deleteHere, onPlane, packageThese, setSelection } from '../canvas/selection'
+import { copyThese, deleteHere, onPlane, packageThese, setSelection } from '../canvas/selection'
 import { bringIn, cardsOn, elsewhere, onPlane as isOn, planeOf, planesOf, takeOff, type Place } from '../../../data/places'
 import { planeTitle } from '../../../data/canvases'
 import { useGoTo } from '../canvas/goTo'
@@ -61,7 +62,7 @@ import { Button } from '../../../ui/primitives/Button'
 import { Choice } from '../../../ui/primitives/Choice'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import { isOwnTypeId, OWN_LIST, rowName, type ListRow } from '../../../model/ownTypes'
-import { VALUE_MAX } from '../../../model/limits'
+import { OWN_LIST_ROWS_MAX, PACKAGE_MEMBERS_MAX, VALUE_MAX } from '../../../model/limits'
 import { AddField } from '../../../ui/primitives/AddField'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Field } from '../../../ui/primitives/Field'
@@ -81,7 +82,6 @@ import { useDismiss } from '../../../ui/foundation/useDismiss'
 import { CELL_SEL } from '../canvas/gridCursor'
 import { CloseIcon } from '../../../ui/primitives/hudIcons'
 import { STANCES } from '../../../model/shapes'
-import { noted } from '../../../state/loads'
 
 // Type = the panel's colour, as the card's edge (D-055).
 const TONE: Record<AnyType, string> = CARD_TONE
@@ -112,30 +112,7 @@ export function CardPanel({ cards, labels = [], editor, selected, onClose }: Pan
   const retyping = useCanvasView((s) => s.retyping)
   const unRetype = () => useCanvasView.setState({ retyping: null })
   const close = onClose ?? (() => useCanvasView.setState({ cardSelected: null }))
-  // The card picked stays whole in what's seen of its plane (48 px in), past what the canvas moved for the panel if it has
-  // to (a card at the edge); given back as the panel goes, unless the view was moved since. Only on its own plane in
-  // focus: picked from a matrix's or a table's head, the view is the lens's.
-  const pad = useCanvasView((s) => s.pad)
-  const lent = useRef<{ by: number; at: number } | null>(null)
-  useEffect(() => {
-    const c = useCanvasView.getState().planeCam
-    const back = lent.current
-    const to = (ox: number) => c && glide(c, { ...c, ox }, DUR.glide, (v) => useCanvasView.setState({ planeCam: v }))
-    if (!card) {
-      lent.current = null
-      if (c && back && Math.abs(c.ox - back.at) < 1) to(c.ox - back.by)
-      return
-    }
-    if (!c || planeOf(card) !== plane) return
-    const a = planeArea()
-    const [x0, x1] = [c.ox + card.x * c.zoom, c.ox + (card.x + CARD.w) * c.zoom]
-    const by = x1 > a.x + a.w - 48 ? a.x + a.w - 48 - x1 : x0 < a.x + 48 ? a.x + 48 - x0 : 0
-    if (!by) return
-    lent.current = { by: (back && Math.abs(c.ox - back.at) < 1 ? back.by : 0) + by, at: c.ox + by }
-    to(c.ox + by)
-    // When a card is picked, or what's seen of the canvas changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [card?.id, pad])
+  useOpenedInMiddle(card)
   return (
     <AnimatePresence>
       {count > 1 && (
@@ -148,7 +125,7 @@ export function CardPanel({ cards, labels = [], editor, selected, onClose }: Pan
           onClose={() => setSelection([])}
           actions={
             <>
-              <PanelAction label="copy" onClick={() => Object.assign(clipboard, { cards: many, labels: texts, edges, pasted: 0 })} />
+              <PanelAction label="copy" onClick={() => copyThese(many, texts, edges)} />
               {editor && plane && <PanelAction label="duplicate" onClick={() => setSelection(copyCards(wid, plane, many, edges, [2 * GRID, 2 * GRID], texts))} />}
               {editor && plane && (
                 <PanelAction
@@ -414,7 +391,7 @@ function Holds({ n, card, cards, editor }: P) {
   const around = new Set(cards.filter((c) => typeDef(c.type).abilities.holds && packageTree(c, cards, edges).some((r) => r.card.id === card.id)).map((c) => c.id))
   const set = (next: string[]) => void updateCard(wid, card, { memberIds: next }, 'contents of')
   return (
-    <PanelSection n={n} name="holds" count={tree.length || undefined} add={picker.add('card', editor && ids.length < 60)} empty={!tree.length && !picker.picking}>
+    <PanelSection n={n} name="holds" count={tree.length || undefined} add={picker.add('card', editor && ids.length < PACKAGE_MEMBERS_MAX)} empty={!tree.length && !picker.picking}>
       {tree.map(({ card: c, depth }) => (
         <PanelRow
           key={c.id}
@@ -422,8 +399,8 @@ function Holds({ n, card, cards, editor }: P) {
           card={TONE[c.type]}
           name={c.title || PLACEHOLDER[c.type]}
           onGo={() => goToCard(c)}
-          type={c.validation ?? c.priority ?? c.type}
-          removeTitle="Take it out of the package, with its parts (the cards stay)"
+          type={c.validation ?? c.priority ?? typeWord(c.type)}
+          removeTitle={`Take it out of the ${typeWord(card.type).toLowerCase()}, with its parts (the cards stay)`}
           onRemove={
             editor && depth === 0
               ? () => {
@@ -468,7 +445,7 @@ function FieldsSection({ n, name, fields, card, editor }: P & { name: string; fi
             return (
               <Fragment key={key}>
                 <UiLabel>{f.label}</UiLabel>
-                <OwnValue f={f} now={card.values?.[key]} editor={editor} onSave={(v) => void updateCardValues(wid, card, { [key]: v }, `${f.label} of`)} />
+                <OwnValue f={f} now={card.values?.[key]} editor={editor} onSave={(v) => updateCardValues(wid, card, { [key]: v }, `${f.label} of`)} />
               </Fragment>
             )
           return (
@@ -484,8 +461,8 @@ function FieldsSection({ n, name, fields, card, editor }: P & { name: string; fi
 }
 
 // One value of a workspace's own type's field, a card's or a list row's (D-502, phase 4.2): a choice picked, the rest
-// typed in place; '' clears it.
-function OwnValue({ f, now, editor, onSave }: { f: TypeField; now: string | number | undefined; editor: boolean; onSave: (v: string) => void }) {
+// typed in place; '' clears it. `onSave` gives back its write: a value refused (not a number) goes back to what is kept.
+function OwnValue({ f, now, editor, onSave }: { f: TypeField; now: string | number | undefined; editor: boolean; onSave: (v: string) => unknown }) {
   // A choice whose values aren't given yet: nothing to pick until its type has some.
   if (f.kind === 'choice' && !f.options?.length) return <span className={styles.noValues}>no values yet: give them in its type</span>
   if (f.options?.length) return <Choice bare clearable options={[...f.options]} value={now === undefined ? undefined : String(now)} disabled={!editor} label={f.label} onChange={(v) => onSave(v ?? '')} />
@@ -493,9 +470,6 @@ function OwnValue({ f, now, editor, onSave }: { f: TypeField; now: string | numb
   if (f.kind === 'long') return <CommitField look="plain" enter="shift" rows={2} value={now === undefined ? '' : String(now)} onSave={onSave} label={f.label} readOnly={!editor} maxLength={LONG_TEXT_MAX} />
   return <CommitField look="plain" line value={now === undefined ? '' : String(now)} onSave={onSave} label={f.label} readOnly={!editor} maxLength={VALUE_MAX} inputMode={f.kind === 'number' ? 'decimal' : undefined} />
 }
-
-// A row's write the server refused: the foot already says so (tracked), so only noted, never left unhandled.
-const rowRefused = noted("a list row's write")
 
 // The list inside a workspace's own type's card (D-499 phase 4.2): its rows under the list's name, grouped by its
 // choice field (in the order of its values, the ones with none first), each a row that opens to its name and fields
@@ -512,20 +486,22 @@ function OwnList({ n, card, editor }: P) {
   const rows = (listRows ?? []).filter((r) => r.cardId === card.id).sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0))
   const fields = list.fields ?? []
   const group = fields.find((f) => f.key === list.groupBy)
-  const groups = group ? ['', ...(group.options ?? [])].map((g) => ({ g, rows: rows.filter((r) => String(r.values[group.key] ?? '') === g) })).filter((x) => x.rows.length) : [{ g: '', rows }]
+  const full = rows.length >= OWN_LIST_ROWS_MAX
+  // Grouped as the card's face is, a value that is no choice any more under its own word: every row counted is drawn.
+  const groups = byCategory(rows.map((r) => ({ id: r.id, name: rowName(r), category: group && String(r.values[group.key] ?? ''), createdAt: r.createdAt ?? 0, r })), group?.options)
   const tone = CARD_TONE[card.type]
   // What a closed row says after its name: its fields' values but the one it is grouped under.
   const after = (r: ListRow) => fields.filter((f) => f.key !== group?.key && r.values[f.key] !== undefined && r.values[f.key] !== '').map((f) => String(r.values[f.key])).join(' · ')
   return (
-    <PanelSection n={n} name={list.many.toLowerCase()} count={rows.length || undefined} add={editor ? { label: list.one.toLowerCase(), onClick: () => setAdding(true) } : undefined} empty={!rows.length && !adding}>
-      {groups.map(({ g, rows: inGroup }) => (
+    <PanelSection n={n} name={list.many.toLowerCase()} count={rows.length || undefined} add={editor && !full ? { label: list.one.toLowerCase(), onClick: () => setAdding(true) } : undefined} empty={!rows.length && !adding}>
+      {groups.map(({ cat: g, items }) => (
         <div key={g || '-'}>
           {g && <UiLabel as="div" className={styles.cat}>{g}</UiLabel>}
-          {inGroup.map((r) =>
+          {items.map(({ r }) =>
             open === r.id ? (
               <div key={r.id} className={styles.cfOpen}>
                 <div className={styles.cfHead}>
-                  <CommitField look="plain" line value={rowName(r)} onSave={(v) => v.trim() && void updateListRowValues(wid, r.id, { name: v }).catch(rowRefused)} label={`${list.one}'s name`} readOnly={!editor} maxLength={TITLE_MAX} />
+                  <CommitField look="plain" line value={rowName(r)} empty="undo" onSave={(v) => updateListRowValues(wid, r.id, { name: v })} label={`${list.one}'s name`} readOnly={!editor} maxLength={TITLE_MAX} />
                   <Button onClick={() => setOpen(null)}>close</Button>
                 </div>
                 {fields.length > 0 && (
@@ -533,7 +509,7 @@ function OwnList({ n, card, editor }: P) {
                     {fields.map((f) => (
                       <Fragment key={f.key}>
                         <UiLabel>{f.label}</UiLabel>
-                        <OwnValue f={f} now={r.values[f.key]} editor={editor} onSave={(v) => void updateListRowValues(wid, r.id, { values: { [f.key]: v } }).catch(rowRefused)} />
+                        <OwnValue f={f} now={r.values[f.key]} editor={editor} onSave={(v) => updateListRowValues(wid, r.id, { values: { [f.key]: v } })} />
                       </Fragment>
                     ))}
                   </div>
@@ -544,7 +520,7 @@ function OwnList({ n, card, editor }: P) {
                       tone="danger"
                       onClick={() => {
                         setOpen(null)
-                        void removeListRow(wid, r.id).catch(rowRefused)
+                        void removeListRow(wid, r.id)
                       }}
                     >
                       delete
@@ -553,12 +529,12 @@ function OwnList({ n, card, editor }: P) {
                 )}
               </div>
             ) : (
-              <PanelRow key={r.id} tone={tone} name={rowName(r)} onGo={() => setOpen(r.id)} goTitle={`Open ${rowName(r)}`} type={after(r)} onRemove={editor ? () => void removeListRow(wid, r.id).catch(rowRefused) : undefined} removeTitle={`Remove ${rowName(r)}`} />
+              <PanelRow key={r.id} tone={tone} name={rowName(r)} onGo={() => setOpen(r.id)} goTitle={`Open ${rowName(r)}`} type={after(r)} onRemove={editor ? () => void removeListRow(wid, r.id) : undefined} removeTitle={`Remove ${rowName(r)}`} />
             ),
           )}
         </div>
       ))}
-      {adding && (
+      {adding && !full && (
         <AddField
           value={draft}
           onChange={setDraft}
@@ -567,7 +543,7 @@ function OwnList({ n, card, editor }: P) {
           maxLength={TITLE_MAX}
           onAdd={(name) => {
             setDraft('')
-            void addListRow(wid, card, name).catch(rowRefused)
+            void addListRow(wid, card, name)
           }}
           onClose={() => {
             setDraft('')
@@ -930,6 +906,8 @@ export function CardPicker({
     if (!makeType || !title) return
     // On the plane it's looked at on, under its spot there (D-281).
     const id = await addCard(wid, planeOf(card), makeType, [card.x + CARD.w / 2, card.y + CARD.h * 2], cards)
+    // Refused (said at the foot): nothing to pick.
+    if (!id) return
     const made: Card = { id, type: makeType, pieceId: planeOf(card), title, x: 0, y: 0 }
     await retitleCard(wid, made, title, true)
     onPick(made)
@@ -945,7 +923,7 @@ export function CardPicker({
       return cardEntry(c, () => onPick(c), {
         key,
         hint: (hint || [held ? `${held} inside` : '', whereList(on)].filter(Boolean).join(' · ')).toUpperCase(),
-        words: [c.type, ...(c.tags ?? []), ...on].join(' '),
+        words: [typeWord(c.type), ...(c.tags ?? []), ...on].join(' '),
         browse,
       })
     }
@@ -958,10 +936,11 @@ export function CardPicker({
       out.push({ key: '#suggested', heading: 'suggested' })
       for (const x of firsts) out.push(row(byId.get(x.id)!, `s:${x.id}`, x.why, true))
     }
-    for (const type of PICK_ORDER) {
+    // The six, then the workspace's own types: every card offered is found by its name, not only the ones suggested.
+    for (const type of new Set<AnyType>([...ALL_TYPES, ...ownTypes().map((t) => t.id), ...open.map((c) => c.type)])) {
       const list = open.filter((c) => c.type === type).sort((a, b) => (a.title || '~').localeCompare(b.title || '~'))
       if (!list.length) continue
-      out.push({ key: `#${type}`, heading: `${PICK_MANY[type]} · ${list.length}` })
+      out.push({ key: `#${type}`, heading: `${typeDef(type).plural.toLowerCase()} · ${list.length}` })
       for (const c of list) out.push(row(c, c.id, ''))
     }
     return out
@@ -974,17 +953,14 @@ export function CardPicker({
       ref={root}
       className={styles.picker}
       items={items}
-      ariaLabel={types ? `Pick a ${types.join(' or ')}` : 'Pick a card'}
-      prompt={prompt ?? (types && types.length < 3 ? `find ${types.map((t) => PICK_MANY[t]).join(', ')}…` : 'find a card…')}
-      empty={types ? `No ${types.map((t) => PICK_MANY[t]).join(' or ')} to pick yet` : 'No cards to pick yet'}
+      ariaLabel={types ? `Pick a ${types.map((t) => typeWord(t)).join(' or ')}` : 'Pick a card'}
+      prompt={prompt ?? (types && types.length < 3 ? `find ${types.map((t) => typeDef(t).plural).join(', ')}…` : 'find a card…')}
+      empty={types ? `No ${types.map((t) => typeDef(t).plural).join(' or ')} to pick yet` : 'No cards to pick yet'}
       more={more}
       onClose={onClose}
     />
   )
 }
-
-const PICK_ORDER = ALL_TYPES
-const PICK_MANY = typeMap((t) => t.plural)
 
 // Selects a card on the plane and brings it into view, clear of the panel.
 export function goToCard(c: Card) {

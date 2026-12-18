@@ -44,6 +44,14 @@ describe('change_card_type', () => {
     expect(ws.evidence.some((e) => e.nodeId === ID.anna)).toBe(false)
   })
 
+  it("a card whose type is gone made an idea: its rows' values go into its notes by key, as its own do (P4-07)", () => {
+    const d = fixtureDocs()
+    d.cards = [{ id: 'lost1', type: 'ct-gone', pieceId: ID.planeA, title: 'Lenz', x: 0, y: 0, values: { deal: 'x' }, createdAt: T, updatedAt: T }] as never
+    d.items = [{ id: 'row1', cardId: 'lost1', list: 'rows', values: { name: 'R1', price: 2, cat: 'a' }, createdAt: T }] as never
+    const r = retype(wsFrom(d), 'lost1', 'idea')
+    expect(r.ok && r.notes).toBe('deal: x\nrows:\n- R1 (price: 2, cat: a)')
+  })
+
   it("a made type's card with a list made another type: its rows go into its notes, a line each, and the rows go (phase 4.3)", () => {
     const ctx = ctxOf()
     const SUPPLIER = { op: 'create_card_type', args: { name: 'Supplier', meaning: 'Who we buy from.', list: { one: 'product', fields: [{ label: 'Price', kind: 'number' }] } } }

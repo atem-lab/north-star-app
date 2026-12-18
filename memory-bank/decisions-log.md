@@ -9382,3 +9382,34 @@ thing on the canvas, a single item, and reads as one.
 by the user); the preview picture made smaller on the server
 (no image library in the functions; later if pictures run big).
 **Next:** M1.1. **Not yet:** everything in §8b.
+
+### D-516 · 2026-12-18 · Agreed, steps 1 and 2 built (the user, from `.demo/panels3/` and `.demo/panels4/`: "Sağda ve solda bir şey açılınca canvasın ortada elevate olması hoşuma gidiyordu … agentın alt ortaya açılması"; then nineteen picks in two rounds, the last "tuvalin oturuşu -> düz, gölgeli … taşıyınca -> kenara yapışır … nerede -> sırtta"): side panels, their pages, and the agent as a box in the middle at the foot
+**What:** docs/specs/panels.md has every pick. In short: the canvas stays raised between docked columns but flat, no
+gap and no round corner, its shadow on the columns; what's opened comes to its middle and stays lit with what it's
+tied to; a card's panel shows only what it holds, what's empty in one `Add` row; column lines run end to end; a place
+becomes the page by its edge pushing the canvas off, its list staying put, its actions in the spine's middle; the
+agent leaves the right column for a plain box at the foot's middle, capped at about half the window, sticking to a
+side edge when dragged there, growing to the whole window; the orb always in the bottom right corner on its own,
+saying what it's doing.
+**Why:** the round sheet sat flush against the spine and the two didn't fit; the agent isn't about one side, and it's
+asked about what's on the canvas, so it opens over it; a page's actions use the spine's middle, which the canvas's
+tools leave empty there.
+**Alternatives:** five whole other layouts (a book, in place, a trail, a map, tiles) and the first round of paper
+heads, all turned down; an even gap round the sheet, a square frame, joined to the spine; the orb looking at the box
+or tied to it by a line; a borderless or frosted box; corners or free placing; actions in the page's head, under the
+list, in a console or in place.
+**When built it replaces:** the round sheet (D-387), the agent in the right column and its tab (D-424, D-435, D-408),
+focus's ink for a place's page (D-457), a page's tools on the breadcrumb's row or a foot dock (D-457, D-459), the card
+panel's numbered sections (D-219, D-221). Until then those stand.
+**Not yet:** all of it; the open points are in the spec.
+
+### D-517 · 2026-12-18 · Agreed, step 5.1 built (the user, from `.demo/card-relations/`: "map, from the links, only in the panel"): how card types link to each other, their order, and a missing link (D-499's phase 5)
+**What:** a workspace's own type says which types its cards link to, on a map of all the types in the card types window:
+drag from one to another, press a line's word to change it. The order of types is never set by hand: the pack first in its
+own order (D-045), then own types each after those they link to. A card without a link it needs is told so in its panel
+(`Needs an idea`), never on its face. Steps in docs/specs/card-types.md §9, phase 5.
+**Why:** the user's picks; the map shows the whole at once, and an order read from the links can't disagree with them.
+**Alternatives:** links as sentences or as two panels facing each other; the order dragged in the window's list or on a
+strip; a slot or a small mark on the card for a missing link.
+**Replaces:** the spec's order kept as a list the person drags (§4.4, §6).
+**Not yet:** 5.2–5.5; the agent reading these links (phase 6).

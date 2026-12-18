@@ -42,7 +42,7 @@ import { colName, type Column, type TableSetup } from '../model/table'
 import { tableRows } from '../model/lens'
 import { lineDiff, notesOf, NOTES_ID, NOTES_TITLE, type DiffLine } from '../model/notes'
 import { cut, plural } from '../model/words'
-import { ownTypeDef } from '../model/ownTypes'
+import { listOf, ownTypeDef, rowName, type ListRow } from '../model/ownTypes'
 import { typeWord } from '../model/cardTypes'
 
 // Handles are read under id keys, and `handle` itself (buildBatch's own default) is never resolved.
@@ -123,17 +123,19 @@ export const pendingCount = (cs: Changeset | undefined) => cs?.items.length ?? 0
 // The ops that take something away: each needs the agent's `why`, and shows struck in the preview.
 export const DELETE_OPS = new Set(['delete', 'unlink', 'axis_remove', 'merge_cards', 'delete_card_type'])
 
-// A change to a card type that takes values off its cards (a field deleted, a choice's value taken away, D-333): a
-// delete as well, known only once built, so it asks its `why` then.
+// A change to a card type that takes away what its cards hold (a field deleted, a choice's value taken away, on cards or
+// in their lists' rows; the cards a card held, D-333): a delete as well, known only once built, so it asks its `why` then.
 function clearsValues(plan: Plan, before: WorkspaceCtx, after: WorkspaceCtx): boolean {
   if (!plan.writes.some((w) => w.coll === 'cardTypes')) return false
-  const now = new Map(after.cards.map((c) => [c.id, c]))
   const has = (v: unknown) => v !== undefined && v !== null && v !== ''
-  return before.cards.some((c) => {
-    if (!c.values || !plan.writes.some((w) => w.id === c.id && isCardCollection(w.coll))) return false
-    const left = now.get(c.id)?.values ?? {}
-    return Object.entries(c.values).some(([k, v]) => has(v) && !has(left[k]))
-  })
+  const lost = (was: Record<string, unknown> | undefined, left: Record<string, unknown> | undefined) => Object.entries(was ?? {}).some(([k, v]) => has(v) && !has(left?.[k]))
+  const wrote = new Set(plan.writes.map((w) => w.id))
+  const now = new Map(after.cards.map((c) => [c.id, c]))
+  const rowsNow = new Map((after.listRows ?? []).map((r) => [r.id, r]))
+  return (
+    before.cards.some((c) => wrote.has(c.id) && (lost(c.values, now.get(c.id)?.values) || (c.memberIds ?? []).some((m) => !now.get(c.id)?.memberIds?.includes(m)))) ||
+    (before.listRows ?? []).some((r) => wrote.has(r.id) && lost(r.values, rowsNow.get(r.id)?.values))
+  )
 }
 
 // The ops whose delete is known only once built.
@@ -142,7 +144,15 @@ const clearsValuesOp = (op: string) => op === 'update_card_type'
 // A type's word in a preview: a workspace's own type its name (`partner`), never its id; the six their id.
 function typeWordIn(ws: WorkspaceCtx, type: string | undefined): string {
   const own = type ? (ws.cardTypes ?? []).find((t) => t.id === type) : undefined
-  return own ? ownTypeDef(own).name : (type ?? 'card')
+  return own ? ownTypeDef(own).name : type ? typeWord(type) : 'card'
+}
+
+// A list's row in a preview: what its list calls one (`product`) and its name; `row` when the list is gone.
+export function rowWords(ws: WorkspaceCtx, row: Pick<ListRow, 'cardId' | 'values'>): { one: string; name: string; label: (key: string) => string | undefined } {
+  const type = ws.cards.find((c) => c.id === row.cardId)?.type
+  const doc = (ws.cardTypes ?? []).find((t) => t.id === type)
+  const list = doc && listOf(doc)
+  return { one: list ? list.one.toLowerCase() : 'row', name: rowName(row), label: (key) => list?.fields.find((f) => f.key === key)?.label }
 }
 
 export type BuildCtx = { live: WorkspaceCtx; actor: OpActor; now: number; newId?: () => string }
@@ -244,7 +254,7 @@ const canvasWhere = (n: Named, id: string) => `${n.ws.canvases.find((c) => c.id 
 const cardOf = (n: Named, id: string | undefined): Card | undefined => (id ? n.d.cards.get(id) : undefined)
 const cardName = (n: Named, id: string | undefined) => {
   const c = cardOf(n, id)
-  return c ? `${typeWord(c.type)} ${q(c.title, 50)}` : 'a card'
+  return c ? `${oneLine(typeWordIn(n.ws, c.type), 30)} ${q(c.title, 50)}` : 'a card'
 }
 
 // Where a changed doc is, in the workspace that has it.
@@ -263,6 +273,7 @@ function whereOf(n: Named, kind: Change['kind'], item: Record<string, unknown>):
     case 'edges':
     case 'evidence':
     case 'competitorFeatures':
+    case 'items':
     case 'comparisons': {
       const card = s('fromId') ?? s('nodeId') ?? s('cardId') ?? s('competitorId') ?? s('featureId')
       return pieceWhere(n, cardOf(n, card)?.pieceId)
@@ -342,6 +353,16 @@ function wordsOf(n: Named, ids: Ids | undefined, id: string, ch: Change, item: R
       return `${n.d.nameById(String(item.pieceId))} ${ch.change === 'removed' ? 'off' : 'also on'} ${canvasWhere(n, String(item.canvasId ?? 'main'))}`
     case 'competitorFeatures':
       return `${v} feature ${q(String(item.name ?? ''), 40)} of ${cardName(n, item.competitorId as string)}${fields}`
+    case 'items': {
+      // A made type's list row: which of its fields changed, by their labels (a field since dropped, as it was called).
+      const row = item as unknown as ListRow
+      const is = rowWords(n.ws, row)
+      const was = (ch.was as ListRow | undefined)?.values ?? {}
+      const before = nb && rowWords(nb.ws, row)
+      const keys = [...new Set([...Object.keys(was), ...Object.keys(row.values)])].filter((k) => was[k] !== row.values[k])
+      const said = [...new Set(keys.map((k) => is.label(k) ?? before?.label(k) ?? k))].map((l) => oneLine(l, 30))
+      return `${v} ${oneLine(is.one, 30)} ${q(is.name, 40)} of ${cardName(n, row.cardId)}${ch.change === 'changed' && said.length ? `: ${said.slice(0, 5).join(', ')}` : ''}`
+    }
     case 'comparisons':
       return `${v} match for ${cardName(n, item.competitorId as string)}`
     case 'canvases':
@@ -403,7 +424,7 @@ function setupWords(was: { matrix?: MatrixSetup; table?: TableSetup }, now: { ma
 
 // The order a doc's change is worth naming first: what the person thinks of (cards, text, tasks, pieces) before what
 // comes with it (places, spots, cells).
-const RANK: Partial<Record<string, number>> = { places: 5, pieceSpots: 5, cells: 3, edges: 2, evidence: 2 }
+const RANK: Partial<Record<string, number>> = { places: 5, pieceSpots: 5, cells: 3, edges: 2, evidence: 2, items: 2 }
 
 function itemsOf(groups: Group[], built: Built[], live: WorkspaceCtx, ids: Ids | undefined, keep: Map<string, ChangeItem>): ChangeItem[] {
   const items: ChangeItem[] = []
@@ -459,7 +480,7 @@ function itemsOf(groups: Group[], built: Built[], live: WorkspaceCtx, ids: Ids |
         const name = (c: { id: string; title: string }) => `${sid(c.id)}"${cut(c.title, 40)}"`
         const moved = (coll: string) => plan.writes.filter((w) => w.coll === coll && w.patch).length
         const n = (k: number, one: string, many = `${one}s`) => (k ? [`${k} ${k === 1 ? one : many}`] : [])
-        const what = [...n(moved('edges'), 'link'), ...n(moved('evidence'), 'evidence', 'evidence'), ...n(moved('tasks'), 'task'), ...n(moved('competitorFeatures'), 'competitor feature'), ...n(plan.writes.filter((w) => w.coll === 'places' && w.set).length, 'plane')]
+        const what = [...n(moved('edges'), 'link'), ...n(moved('evidence'), 'evidence', 'evidence'), ...n(moved('tasks'), 'task'), ...n(moved('competitorFeatures'), 'competitor feature'), ...n(moved('items'), 'row'), ...n(plan.writes.filter((w) => w.coll === 'places' && w.set).length, 'plane')]
         const goneWords = gone.map(name).join(', ')
         const line = `merge ${goneWords} into ${keepCard ? name(keepCard) : 'the kept card'}: ${what.length ? `${what.join(', ')} move` : 'nothing else to move'}; ${gone.map((c) => sid(c.id).trim() || `"${c.title}"`).join(', ')} goes`
         items.push({ id: s.item, call: g.call, op: s.op, kind: 'card', label: plan.label, line, strike: goneWords, where: (parts.find((p) => p.change === 'removed' && p.where) ?? parts.find((p) => p.where))?.where ?? was?.where ?? 'the workspace', sign: '~', ids: wrote, made, dependsOn, delete: false, ...(s.why ? { why: s.why } : {}) })
@@ -519,6 +540,7 @@ export function listIn(ws: WorkspaceCtx, kind: string): { id: string }[] {
     edges: ws.edges,
     evidence: ws.evidence,
     competitorFeatures: ws.competitorFeatures,
+    items: ws.listRows,
     comparisons: ws.comparisons,
     places: ws.places,
     pieceSpots: ws.spots,
@@ -657,10 +679,10 @@ export function addCall(cs: Changeset, ops: ChangeOp[], c: BuildCtx & { ids?: Id
   if (!v.ok) return { ok: false, errors: v.errors }
   base = { ...out, nextItem: next, nextCall: steps.length ? call + 1 : call }
   const added = base.items.filter((i) => steps.some((s) => s.item === i.id))
-  // A delete found only once built (a card type's change taking values off cards) asks its why as the others do.
+  // A delete found only once built (a card type's change taking away what cards hold) asks its why as the others do.
   const whyless = added.filter((i) => i.delete && !i.why && !DELETE_OPS.has(i.op) && clearsValuesOp(i.op))
   if (whyless.length)
-    return { ok: false, errors: whyless.map((i) => ({ op: i.op, message: `${i.op} takes values off cards (${i.line}): it is a delete and needs a why`, fix: 'give the op a why: the reason the person reads beside it in the preview' })) }
+    return { ok: false, errors: whyless.map((i) => ({ op: i.op, message: `${i.op} takes away what cards hold (${i.line}): it is a delete and needs a why`, fix: 'give the op a why: the reason the person reads beside it in the preview' })) }
   const handles: Record<string, string> = {}
   const gi = r.groups.findIndex((g) => g.call === call)
   if (gi >= 0) for (const p of r.built[gi].plans) for (const [h, id] of Object.entries(p.ids)) handles[h.replace(/#\d+$/, '')] = id

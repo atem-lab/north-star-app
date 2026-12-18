@@ -36,12 +36,11 @@
 
 /* Closed, the orb alone in the bottom-right corner (D-408; it was a tab on the foot, D-389). Opened small, a box rising
    from the main screen's foot under it, the orb riding its top edge: top corners round, a line that goes cyan while the
-   keyboard is in it, no foot line. The screen is a sheet while a column is docked (D-387, foundation/sheet.ts): it
-   stands on its foot (`--sheet-b`) and clear of its round corner (`--sheet-round`), and travels with it. */
+   keyboard is in it, no foot line. */
 .box {
   position: fixed;
-  right: calc(var(--box-inset, 0px) + var(--space-3) + var(--sheet-round, 0px));
-  bottom: calc(var(--box-lift, 0px) + var(--sheet-b, 0px));
+  right: calc(var(--box-inset, 0px) + var(--space-3));
+  bottom: var(--box-lift, 0px);
   z-index: var(--z-panel);
   display: flex;
   flex-direction: column;

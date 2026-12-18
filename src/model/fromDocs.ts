@@ -176,13 +176,13 @@ export function placedFrom(cards: Card[], places: Place[]): Card[] {
   })
 }
 
-// A competitor's features (D-499 step 2.5): those kept as before, then a moved workspace's `items` of that list, read
-// back into the same shape. The same list when there are no items.
 // A workspace's own types' list rows (phase 4.2): the `items` kept as `rows`, each with its card and a values map.
 export function listRowsFrom(items: RawDoc[]): ListRow[] {
   return items.filter((d) => d.list === OWN_LIST && typeof d.cardId === 'string' && !!d.values && typeof d.values === 'object' && !Array.isArray(d.values)) as unknown as ListRow[]
 }
 
+// A competitor's features (D-499 step 2.5): those kept as before, then a moved workspace's `items` of that list, read
+// back into the same shape. The same list when there are no items.
 export function featureRowsFrom(docs: RawDoc[], items: RawDoc[]): RawDoc[] {
   const rows = items.filter((d) => d.list === FEATURE_LIST)
   return rows.length ? [...docs, ...rows.map((d) => ({ ...fromItemDoc(d), id: d.id }) as RawDoc)] : docs

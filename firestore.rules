@@ -356,7 +356,7 @@ service cloud.firestore {
         && (!('icon' in d) || (d.icon is string && d.icon.matches('star|coin|scale|flag|warn|box|truck|people|building|chart|target|beaker|calendar|bolt|leaf|key|shield|pin|chat|puzzle|bulb|stack')))
         && d.get('meaning', '') is string && d.get('meaning', '').size() <= 300
         && (!('fields' in d) || validTypeFields(d.fields))
-        // `holds` and `list` (phase 4) are named by the keys below and not checked here: a type of 24 full fields leaves
+        // `holds`, `list` (phase 4) and `links` (D-517, linksOf) are named by the keys below and not checked here: a type of 24 full fields leaves
         // no room in what a rule may cost (tests/rules.test.mjs R2). The app reads them through its cleaner
         // (ownTypes.ts: `holds` only when true; `listOf`, what a row is called, at most OWN_LIST_FIELDS_MAX fields, a
         // choice it's grouped by), and a row's own rule (validRow) caps what a row holds.
@@ -465,7 +465,8 @@ service cloud.firestore {
       return collection != 'cards' || d.get('type', null) == was.get('type', null) || typeThere(wid, collection, d);
     }
 
-    // A list's row kept apart from its card (card-types.md §9, step 2.5): today only a competitor's features.
+    // A list's row kept apart from its card (card-types.md §9): a competitor's features (step 2.5) or a workspace's
+    // own type's list (phase 4.2).
     function validItem(d) {
       return isText(d.cardId, 128) && (validRow(d) || validFeatureRow(d));
     }
@@ -997,11 +998,11 @@ service cloud.firestore {
       // the shape is read.
       match /cardTypes/{tid} {
         allow create: if canEdit(wid) && validCardType(tid, request.resource.data)
-          && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'list', 'createdAt', 'createdBy', 'updatedAt']);
+          && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'list', 'links', 'createdAt', 'createdBy', 'updatedAt']);
         allow update: if request.resource.data.createdAt == resource.data.createdAt
             && request.resource.data.get('createdBy', null) == resource.data.get('createdBy', null)
           ? canEdit(wid) && validCardType(tid, request.resource.data)
-            && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'list', 'createdAt', 'createdBy', 'updatedAt'])
+            && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'list', 'links', 'createdAt', 'createdBy', 'updatedAt'])
           : false;
       }
 

@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const SRC = join(__dirname, '..', '..', 'src')
-const READS = /var\(--(sheet-(x0|x1|b|rail|round|cut)|panel-width|agent-col-w)\b/
+const READS = /var\(--(sheet-(x0|x1|rail|cut)|panel-width|agent-col-w)\b/
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

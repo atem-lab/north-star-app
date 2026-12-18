@@ -4,14 +4,16 @@
 // What moves to the kept card, from each merged one:
 // - links (from and to it): pointed at the kept card; one that would link the card to itself, or repeat a link the kept
 //   card already has (same other end and kind), goes instead;
-// - evidence, tasks, a competitor's features and the matches naming it: pointed at the kept card;
+// - evidence, tasks, a competitor's features, a made type's list rows and the matches naming it: pointed at the kept
+//   card (refused when its list would pass OWN_LIST_ROWS_MAX);
 // - its planes: where the kept card isn't shown yet, the kept card is placed at the merged one's spot (a place), so
 //   every plane that showed either still shows the one card;
 // - packages listing it: list the kept card instead (once);
 // - matrices, tables and decks naming it in their setup (rows or columns added by hand, hand-picked cards): the kept
 //   card instead (once); in their `hide` lists the merged card is just dropped (the kept card stays shown or hidden as it was); a matrix cell keyed by it moves to the kept card's key when that cell is
 //   free (else it stays, unread, as cells of deleted cards do, D-141);
-// - its fields where the kept card has none (status, regions, priority, impact, effort, profile, criteria…), its tags
+// - its fields where the kept card has none (status, regions, priority, impact, effort, profile, criteria…; a made type's
+//   `values` by key), its tags
 //   added to the kept card's, its notes added under the kept card's.
 // Comments (threads) are not ops yet (validate refuses them): a merged card's threads stay where they were.
 import { titleField, TITLE_MAX, type Card } from '../model/cards'
@@ -20,10 +22,10 @@ import { kindOfPiece } from '../model/pieces'
 import type { OpCtx, Plan, Write } from './types'
 import { cardColl, cardData, cardIn, once, refuse } from './util'
 import { comparisonId } from '../model/shapes'
-import { TAGS_MAX } from '../model/limits'
+import { OWN_LIST_ROWS_MAX, TAGS_MAX } from '../model/limits'
 import { cellIdOf, cellKey } from '../model/matrix'
 import { a, cut as cutTo } from '../model/words'
-import { typeCan } from '../model/cardTypes'
+import { faceList, typeCan, typeDef } from '../model/cardTypes'
 
 export type MergeCardsArgs = {
   // The card that stays.
@@ -115,6 +117,13 @@ export function mergeCards(ctx: OpCtx, args: MergeCardsArgs): Plan {
     if (!t) refuse(OP, 'the new title is empty', 'give a title, or leave title out to keep its own')
     patch[titleField(keep.type)] = t.slice(0, TITLE_MAX)
   }
+  // A made type's fields, by its path each, where the kept card holds none.
+  const held = (v: unknown) => v !== undefined && v !== null && v !== ''
+  for (const f of typeDef(keep.type).fields) {
+    if (held(keep.values?.[f.key])) continue
+    const from = gone.map((c) => c.values?.[f.key]).find(held)
+    if (from !== undefined) patch[`values.${f.key}`] = from
+  }
   if (Object.keys(patch).length) writes.push({ coll: cardColl(keep.type), id: keep.id, patch: { ...patch, updatedAt: now } })
 
   // Links: pointed at the kept card; self-links and repeats go.
@@ -137,6 +146,12 @@ export function mergeCards(ctx: OpCtx, args: MergeCardsArgs): Plan {
   for (const v of ws.evidence) if (ids.has(v.nodeId)) writes.push({ coll: 'evidence', id: v.id, patch: { nodeId: keep.id, nodeType: keep.type, updatedAt: now } })
   for (const t of ws.tasks) if (t.cardId && ids.has(t.cardId)) writes.push({ coll: 'tasks', id: t.id, patch: { cardId: keep.id, cardType: keep.type, updatedAt: now } })
   for (const f of ws.competitorFeatures) if (ids.has(f.competitorId)) writes.push({ coll: 'competitorFeatures', id: f.id, patch: { competitorId: keep.id, updatedAt: now } })
+  // A made type's list rows; left by a list since switched off, they go as they would have then.
+  const inside = faceList(keep.type)
+  const rows = (ws.listRows ?? []).filter((r) => ids.has(r.cardId))
+  const has = (ws.listRows ?? []).filter((r) => r.cardId === keep.id).length
+  if (inside && rows.length && has + rows.length > OWN_LIST_ROWS_MAX) refuse(OP, `the kept card would have ${has + rows.length} ${inside.many}, and a card's list holds at most ${OWN_LIST_ROWS_MAX}`, 'merge fewer cards, or take some rows away first')
+  for (const r of rows) writes.push(inside ? { coll: 'items', id: r.id, patch: { cardId: keep.id, updatedAt: now } } : { coll: 'items', id: r.id, del: true })
   const matched = new Set(ws.comparisons.filter((c) => !ids.has(c.featureId) && !ids.has(c.competitorId)).map((c) => `${c.featureId}|${c.competitorId}`))
   for (const c of ws.comparisons) {
     if (!ids.has(c.featureId) && !ids.has(c.competitorId)) continue

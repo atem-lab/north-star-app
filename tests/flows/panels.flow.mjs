@@ -89,6 +89,31 @@ export default [
     },
   },
   {
+    name: "2.2b a card opened comes to the middle, what it's tied to lit; closed, the view is where it was (D-516)",
+    stage: 'plane-focus',
+    async run(f) {
+      // The card's middle, the middle of what's seen between the docked columns, and which cards stay lit.
+      const at = () =>
+        f.read((s) => {
+          const all = document.querySelectorAll(s)
+          const r = all[all.length - 1].getBoundingClientRect()
+          const left = document.querySelector('nav[aria-label="Workspace"]')?.getBoundingClientRect().right ?? 0
+          const right = document.querySelector('aside[data-learn="card-panel"]')?.getBoundingClientRect().left ?? innerWidth
+          return { x: r.x + r.width / 2, y: r.y + r.height / 2, mid: [(left + right) / 2, innerHeight / 2], tied: document.querySelectorAll('[data-opened] [data-tied]').length, all: document.querySelectorAll('[data-opened] [data-target^="card:"]').length }
+        }, CARD)
+      const was = await at()
+      await openCard(f)
+      await f.tick(OPEN)
+      const open = await at()
+      if (Math.hypot(open.x - open.mid[0], open.y - open.mid[1]) > 3) throw new Error(`it isn't in the middle: ${JSON.stringify(open)}`)
+      if (!(open.tied > 1 && open.tied <= open.all)) throw new Error(`what it's tied to isn't lit: ${JSON.stringify(open)}`)
+      await f.key('Escape')
+      await f.tick(LEAVE)
+      const back = await at()
+      if (Math.hypot(back.x - was.x, back.y - was.y) > 2 || back.all) throw new Error(`the view isn't as it was: ${JSON.stringify({ was, back })}`)
+    },
+  },
+  {
     name: '2.3 open, Escape, open again at once: one column, staying',
     stage: 'plane-focus',
     async run(f) {
@@ -132,7 +157,7 @@ export default [
     async run(f) {
       await f.click(PLACES[1].button)
       await f.tick(OPEN)
-      // With a column on the left only, the sheet's right edge keeps the gap.
+      // With a column on the left only, the sheet's right edge is the window's.
       const alone = await sheet(f)
       await f.click(CARD)
       await f.tick(OPEN)

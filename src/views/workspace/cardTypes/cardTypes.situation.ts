@@ -77,12 +77,46 @@ const openSupplier = async (s: S) => {
   await s.until('the window should show Supplier', () => s.read(() => !!document.querySelector('[aria-label="Its name"]')))
 }
 
+// The window's map of how the types link (D-517), Supplier picked on it and linked to the idea from the list under it (the
+// keyboard's way; the drag is tests/flows/card-types.flow.mjs').
+const LINK = '[data-link="ct-supplier>idea"]'
+const openMap = async (s: S) => {
+  await openTypes(s)
+  await s.sees('Founder pack')
+  await s.press('how they link')
+  await s.until('the map should show Supplier', () => s.read(() => !!document.querySelector('[data-type-map] [data-type="ct-supplier"]')))
+}
+const linkSupplier = async (s: S) => {
+  await openMap(s)
+  await s.read(click, '[data-type-map] [data-type="ct-supplier"]')
+  await s.until('link it to… should open', () => s.read(click, '[aria-label="Link Supplier to"]'))
+  await s.until('idea should be picked', () =>
+    s.read(() => {
+      const o = [...document.querySelectorAll<HTMLElement>('[role=option], [role=menuitem]')].filter((e) => e.textContent?.trim().toLowerCase() === 'idea').at(-1)
+      o?.click()
+      return !!o
+    }),
+  )
+}
+
 // Pazar's Bakery Lenz (a Grocer, a type with a list inside; the stage's seed) on 02 Product, its panel open: its one row,
 // Croissant, under PRODUCTS.
+const openCard = async (s: S, id: string, title: string) => {
+  await s.sees(title)
+  // A real press on it, on its band when it holds cards (a drag is ready from there, so a made-up event won't do).
+  await s.until(`${title}'s panel should open`, async () => {
+    if (await s.read(inPanel, title)) return true
+    const at = await s.read((sel) => {
+      const el = [...document.querySelectorAll<HTMLElement>(sel)].at(-1)
+      const r = (el?.querySelector('[data-learn="package-band"]') ?? el)?.getBoundingClientRect()
+      return r && { x: r.x + r.width / 2, y: r.y + Math.min(r.height / 2, 30) }
+    }, `[data-target="card:${id}"]`)
+    if (at) await (s.page as { mouse: { click: (x: number, y: number) => Promise<void> } }).mouse.click(at.x, at.y)
+    return false
+  })
+}
 const openLenz = async (s: S) => {
-  await s.sees('Bakery Lenz')
-  await s.read(() => [...document.querySelectorAll<HTMLElement>('[data-target="card:w-lenz"]')].at(-1)?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, isPrimary: true })))
-  await s.until("Bakery Lenz's panel should open", () => s.read(() => !!document.querySelector('aside[role=dialog]')?.textContent?.includes('Bakery Lenz')))
+  await openCard(s, 'w-lenz', 'Bakery Lenz')
   await s.until('its row should be there', () => s.read(() => !!document.querySelector('aside[role=dialog]')?.textContent?.includes('Croissant')))
 }
 const inPanel = (words: string) => !!document.querySelector('aside[role=dialog]')?.textContent?.includes(words)
@@ -266,6 +300,52 @@ const situations: Situation[] = [
     from: 'D-499',
   },
   {
+    name: 'card types: two types linked on the map',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    sees: 'The window’s `how they link`: Supplier pressed and linked to the idea from the list under the map; the new link is picked, its kind, `every supplier needs one` and its name on the idea under it.',
+    steps: async (s) => {
+      await linkSupplier(s)
+      await s.until('the new link should be picked', () => s.read((sel) => document.querySelector(sel)?.getAttribute('aria-pressed') === 'true', LINK))
+      await s.sees('every supplier needs one')
+    },
+    from: 'D-517',
+  },
+  {
+    name: 'card types: a link between types refused',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    given: { faults: ['write:cardTypes:refused'] },
+    sees: 'Supplier linked to the idea on the map: the rules refuse it, the foot says so, and the map has no such link.',
+    steps: async (s) => {
+      await linkSupplier(s)
+      await s.sees('the server refused it')
+      await s.until('the link should be gone', async () => !(await s.read((sel) => !!document.querySelector(sel), LINK)))
+    },
+    from: 'D-517',
+  },
+  {
+    name: 'card types: a viewer reads the map of types',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    given: { person: 'viewer' },
+    sees: 'A viewer’s `how they link`: every type and link there, a type pressed says what it means, and nothing offers to link or change.',
+    steps: async (s) => {
+      await s.sees('Office workers')
+      await s.read(rightClickLastCard)
+      await s.until('its type should be pressed', () => s.read(click, TYPE_ROW))
+      await s.sees('Founder pack')
+      await s.press('how they link')
+      await s.until('a link should be there', () => s.read(() => !!document.querySelector('[data-link="idea>problem"]')))
+      await s.read(click, '[data-type-map] [data-type="ct-supplier"]')
+      s.check('a viewer should not be offered a link', !(await s.read(() => document.body.textContent?.toLowerCase().includes('link it to'))))
+    },
+    from: 'D-517',
+  },
+  {
     name: "card types: a list's row refused",
     system: 'cards',
     page: 'workspace',
@@ -308,6 +388,7 @@ const situations: Situation[] = [
       await s.type('Brioche')
       await s.key('Enter')
       await s.sees('the server refused it')
+      await s.until('the row should be Croissant again', () => s.read(() => document.querySelector<HTMLInputElement>('[aria-label="Product\'s name"]')?.value === 'Croissant'))
     },
     covers: ['action:edit a row:refused', 'action:edit * *:refused'],
     from: 'D-499',
@@ -326,6 +407,67 @@ const situations: Situation[] = [
       await s.until('Croissant should still be there', () => s.read(inPanel, 'Croissant'))
     },
     covers: ['action:remove a row:refused'],
+    from: 'D-499',
+  },
+  {
+    name: "card types: a list's row of a kind that is no choice any more",
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-product',
+    sees: "Corner Market's one product, Baguette, is of `bread`, a kind its type no longer offers: its panel counts it and lists it under BREAD, where it opens, as the card's face does.",
+    steps: async (s) => {
+      await openCard(s, 'w-market', 'Corner Market')
+      await pressTitled(s, 'Open Baguette')
+      await s.until('Baguette should open', () => s.read(() => document.querySelector<HTMLInputElement>('[aria-label="Product\'s name"]')?.value === 'Baguette'))
+    },
+    from: 'D-499',
+  },
+  {
+    name: 'card types: what a card holds refused',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-product',
+    given: { faults: ['write:cards:refused'] },
+    sees: 'Morning round (a Route, a type that holds cards) given Bakery Lenz in its panel: the rules refuse it, the foot says so, and it holds nothing.',
+    steps: async (s) => {
+      await openCard(s, 'w-route', 'Morning round')
+      await s.until('its + card should be pressed', () =>
+        s.read(() => {
+          const b = [...document.querySelectorAll<HTMLElement>('aside[role=dialog] button')].filter((e) => e.textContent?.replace(/\s/g, '') === '+card').at(-1)
+          b?.click()
+          return !!b
+        }),
+      )
+      await s.until('the list of cards should offer Bakery Lenz', () => s.read(inPanel, 'Bakery Lenz'))
+      await s.until('its field should have the keyboard', () => s.read(() => !!document.activeElement?.matches('aside[role=dialog] input')))
+      await s.type('Bakery Lenz')
+      // Narrowed to it before Enter picks it.
+      await s.until('only Bakery Lenz should be left', () => s.read(() => document.querySelectorAll('aside[role=dialog] [role=option], aside[role=dialog] [role=menuitem]').length === 1))
+      await s.key('Enter')
+      await s.sees('the server refused it')
+      await s.until('it should hold nothing', async () => !(await s.read(inPanel, 'Bakery Lenz')))
+    },
+    from: 'D-499',
+  },
+  {
+    name: "card types: a made type's field refused",
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-product',
+    given: { faults: ['write:cards:refused'] },
+    sees: "Morning round's Day changed from Monday to Friday in its panel: the rules refuse it, the foot says so, and Day is Monday again.",
+    steps: async (s) => {
+      await openCard(s, 'w-route', 'Morning round')
+      await s.read(() => {
+        const f = document.querySelector<HTMLInputElement>('aside[role=dialog] [aria-label="Day"]')
+        f?.focus()
+        f?.select()
+      })
+      await s.type('Friday')
+      await s.key('Enter')
+      await s.sees('the server refused it')
+      await s.until('Day should be Monday again', () => s.read(() => document.querySelector<HTMLInputElement>('aside[role=dialog] [aria-label="Day"]')?.value === 'Monday'))
+    },
     from: 'D-499',
   },
   {

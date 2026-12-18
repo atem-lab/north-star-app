@@ -85,7 +85,7 @@ const cardFields = obj(
     impact: { type: 'string', enum: FEATURE_IMPACTS, description: 'feature or package' },
     effort: { type: 'string', enum: FEATURE_EFFORTS, description: 'feature or package' },
     criteria: { type: 'array', items: obj({ id: s('a–z 0–9, ≤ 16'), text: s() }, ['id', 'text']), description: 'feature only: what it is judged on (≤ 8)' },
-    memberIds: ids('package only: the cards it holds'),
+    memberIds: ids('a package, or a card of a type that holds cards: the cards it holds'),
   },
   [],
   'fields to set; null takes one away',

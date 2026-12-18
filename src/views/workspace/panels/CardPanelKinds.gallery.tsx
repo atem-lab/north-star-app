@@ -1,6 +1,6 @@
 import { example } from '../../../gallery/example'
 import { onCanvas, P } from '../../../gallery/canvas'
-import { PACKAGE, withMatch, withPackage, withParts } from '../../../gallery/panels'
+import { HOLDER, PACKAGE, withHolder, withMatch, withPackage, withParts } from '../../../gallery/panels'
 import { useCanvasView } from '../canvas/viewStore'
 
 const scroll = (to: string) => async () => {
@@ -27,5 +27,6 @@ export default example({
     'part: its parent': onCanvas({ only: [P.product], focus: P.product, change: withParts, card: 'f-cutoff' }),
     'feature: matched by': onCanvas({ only: [P.product], focus: P.product, change: withMatch, card: 'f-pickup', then: scroll('match') }),
     'member: in package': onCanvas({ only: [P.product], focus: P.product, change: withPackage, card: 'f-qr', note: `in ${PACKAGE.title} ↑` }),
+    'member: in a made type’s card': onCanvas({ only: [P.product], focus: P.product, change: withHolder, card: 'f-qr', note: `in release, ${HOLDER.title} ↑: the type that holds it by its name` }),
   },
 })
