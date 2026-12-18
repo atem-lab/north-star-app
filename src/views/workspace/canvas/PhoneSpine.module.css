@@ -1,12 +1,8 @@
 /* A workspace on a phone (PhoneSpine.tsx, D-511): the spine's paper along the foot, the spine opened over the screen. */
 
 .bar {
-  --fg: var(--on-paper);
-  --fg-strong: var(--on-paper);
-  --fg-dim: var(--on-paper-dim);
-  --fg-muted: var(--on-paper-dim);
+  composes: ink from '../../../ui/foundation/PaperInk.module.css';
   --bg: var(--paper);
-  --state-hover: color-mix(in srgb, var(--on-paper) var(--mix-pick), transparent);
   --atem-white: var(--on-paper);
   position: fixed;
   z-index: var(--z-panel);
@@ -67,11 +63,7 @@
 }
 
 .sheetBox {
-  --fg: var(--on-paper);
-  --fg-strong: var(--on-paper);
-  --fg-dim: var(--on-paper-dim);
-  --fg-muted: var(--on-paper-dim);
-  --state-hover: color-mix(in srgb, var(--on-paper) var(--mix-pick), transparent);
+  composes: ink from '../../../ui/foundation/PaperInk.module.css';
   display: flex;
   width: 100%;
   height: 100%;

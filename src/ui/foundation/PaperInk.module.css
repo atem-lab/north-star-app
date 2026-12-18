@@ -1,0 +1,10 @@
+/* What's drawn on paper reads its ink (D-482, D-496, D-511): the page's greys and the pointer's shade turned to the
+   paper's dark ink. One home for a surface laid on `--paper` (a window's head, the spine, a phone's bar):
+   `composes: ink from '…/PaperInk.module.css'`. */
+.ink {
+  --fg: var(--on-paper);
+  --fg-strong: var(--on-paper);
+  --fg-dim: var(--on-paper-dim);
+  --fg-muted: var(--on-paper-dim);
+  --state-hover: color-mix(in srgb, var(--on-paper) var(--mix-pick), transparent);
+}
