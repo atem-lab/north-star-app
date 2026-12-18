@@ -170,13 +170,13 @@ function ManyInside({ tasks: picked, cols, editor }: { tasks: Task[]; cols: { id
   return (
     <>
       <div className={styles.under}>{inCol.map(([c, n]) => `${n} in ${c.name}`).join(' · ')}</div>
-      <PanelSection n={1} name="move to">
+      <PanelSection name="move to">
         <Choice bare clearable options={cols.map((c) => c.name)} value={col === SEVERAL ? undefined : cols.find((c) => c.id === col)?.name} disabled={!editor} label="Move to" onChange={(name) => {
           const to = cols.find((c) => c.name === name)
           if (to) moveTo(to.id)
         }} />
       </PanelSection>
-      <PanelSection n={2} name="given to">
+      <PanelSection name="given to">
         <Select
           value={who}
           options={options}
@@ -189,7 +189,7 @@ function ManyInside({ tasks: picked, cols, editor }: { tasks: Task[]; cols: { id
           }}
         />
       </PanelSection>
-      <PanelSection n={3} name="due" count={due === SEVERAL ? 'several' : due ? dueText(due) : undefined}>
+      <PanelSection name="due" count={due === SEVERAL ? 'several' : due ? dueText(due) : undefined}>
         <div className={own.row}>
           <Field
             size="sm"
@@ -218,12 +218,13 @@ type InsideProps = { task: Task; cols: { id: string; name: string; done?: boolea
 function Inside({ task, cols, editor }: InsideProps) {
   const { wid, tasks, cards } = useWs()
   const col = cols.find((c) => c.id === task.col)
-  // `learned` is a section only when there's something in it, the ones after it numbered on.
+  // `learned` is a section only when there's something in it.
   const learns = (task.learned && task.learned !== 'skip') || (editor && learnable(task, cards.find((c) => c.id === task.cardId), !!col?.done))
   const names = cols.map((c) => c.name)
   return (
     <>
-      <PanelSection n={1} name="column">
+      <ForCard task={task} editor={editor} />
+      <PanelSection name="column">
         <Choice bare clearable options={names} value={col?.name} disabled={!editor} label="Column" onChange={(name) => {
             const to = cols.find((c) => c.name === name)
             if (!to || to.id === task.col) return
@@ -232,14 +233,13 @@ function Inside({ task, cols, editor }: InsideProps) {
             void moveTask(wid, task, to.id, orderBetween(last, undefined))
           }} />
       </PanelSection>
-      <Assignee task={task} editor={editor} n={2} />
-      <Due task={task} finished={!!col?.done} editor={editor} n={3} />
-      <Priority task={task} editor={editor} n={4} />
-      <Labels task={task} editor={editor} n={5} />
-      <ForCard task={task} editor={editor} n={6} />
-      {learns && <Learned task={task} finished={!!col?.done} editor={editor} n={7} />}
-      <Checklist task={task} editor={editor} n={learns ? 8 : 7} />
-      <Notes task={task} editor={editor} n={learns ? 9 : 8} />
+      <Assignee task={task} editor={editor} />
+      <Due task={task} finished={!!col?.done} editor={editor} />
+      <Priority task={task} editor={editor} />
+      <Labels task={task} editor={editor} />
+      {learns && <Learned task={task} finished={!!col?.done} editor={editor} />}
+      <Checklist task={task} editor={editor} />
+      <Notes task={task} editor={editor} />
     </>
   )
 }
@@ -247,14 +247,15 @@ function Inside({ task, cols, editor }: InsideProps) {
 const NOBODY = ''
 
 // Who it's given to: one member (a square with their initials on the card), or nobody.
-function Assignee({ task, editor, n }: { task: Task; editor: boolean; n: number }) {
+function Assignee({ task, editor }: { task: Task; editor: boolean }) {
   const { wid, workspace } = useWs()
   const listed = useWorkspaceMembers(wid, workspace.memberIds)
   const options = [{ value: NOBODY, label: 'nobody' }, ...listed.map((m) => ({ value: m.id, label: m.name }))]
   // Given to someone who's not loaded (or gone): their name as it was.
   if (task.assignee && !listed.some((m) => m.id === task.assignee)) options.push({ value: task.assignee, label: task.assigneeName ?? 'someone' })
+  const [open, setOpen] = useState(false)
   return (
-    <PanelSection n={n} name="given to">
+    <PanelSection name="given to" add={editor && !task.assignee && !open ? { label: 'person', onClick: () => setOpen(true) } : undefined} empty={!task.assignee && !open}>
       <Select
         value={task.assignee ?? NOBODY}
         options={options}
@@ -272,7 +273,7 @@ function Assignee({ task, editor, n }: { task: Task; editor: boolean; n: number 
 // When it's done: from a first day (D-304, or none: just a due day) to its due day. A first day after the due day takes
 // the due day with it, a due day before the first day the first day; one undo step. Past its due day (and not finished),
 // the card and this say so in magenta.
-function Due({ task, finished, editor, n }: { task: Task; finished: boolean; editor: boolean; n: number }) {
+function Due({ task, finished, editor }: { task: Task; finished: boolean; editor: boolean }) {
   const { wid } = useWs()
   const late = overdue(task, finished)
   const days = task.start && task.due ? Math.round((Date.parse(task.due) - Date.parse(task.start)) / 86400000) + 1 : 0
@@ -280,8 +281,10 @@ function Due({ task, finished, editor, n }: { task: Task; finished: boolean; edi
   // No due day, no first day either: a task without one sits in the tray, and an old first day would come back with
   // the next due day.
   const setDue = (due: string) => void updateTask(wid, task, !due ? { start: undefined, due: undefined } : task.start && due < task.start ? { start: due, due } : { due }, due ? 'set a due day' : 'clear a due day')
+  const [open, setOpen] = useState(false)
+  const dated = !!(task.start || task.due)
   return (
-    <PanelSection n={n} name="when" count={task.due ? `${task.start ? `${dueText(task.start)} → ` : ''}${dueText(task.due)}${days > 1 ? ` · ${days} days` : ''}` : undefined}>
+    <PanelSection name="when" add={editor && !dated && !open ? { label: 'day', onClick: () => setOpen(true) } : undefined} empty={!dated && !open} count={task.due ? `${task.start ? `${dueText(task.start)} → ` : ''}${dueText(task.due)}${days > 1 ? ` · ${days} days` : ''}` : undefined}>
       <div className={own.row}>
         <Field
           size="sm"
@@ -326,7 +329,7 @@ export function learnable(task: Task, card: Card | undefined, finished: boolean)
   return finished && !task.learned && untested(card)
 }
 
-function Learned({ task, finished, editor, n }: { task: Task; finished: boolean; editor: boolean; n: number }) {
+function Learned({ task, finished, editor }: { task: Task; finished: boolean; editor: boolean }) {
   const { wid, cards, evidence } = useWs()
   const card = task.cardId ? cards.find((c) => c.id === task.cardId) : undefined
   const asked = useKanbanUi((s) => s.learning === task.id)
@@ -339,7 +342,7 @@ function Learned({ task, finished, editor, n }: { task: Task; finished: boolean;
   const logged = task.learned && task.learned !== 'skip' ? evidence.find((e) => e.id === task.learned) : undefined
   if (logged)
     return (
-      <PanelSection n={n} name="learned" count={logged.stance === 'supports' ? 'supports it' : 'against it'}>
+      <PanelSection name="learned" count={logged.stance === 'supports' ? 'supports it' : 'against it'}>
         <p className={own.learned}>
           <span className={own.cell} data-filled={logged.stance === 'supports' || undefined} aria-hidden />
           {logged.text}
@@ -349,7 +352,7 @@ function Learned({ task, finished, editor, n }: { task: Task; finished: boolean;
   if (!editor || !card || !learnable(task, card, finished)) return null
   const start: Partial<Evidence> = { text: task.notes?.trim() ? `${task.title}: ${task.notes.trim()}` : task.title, kind: 'observation', date: today() }
   return (
-    <PanelSection n={n} name="learned" add={open ? undefined : { label: 'log it on the card', onClick: () => setOpen(true) }}>
+    <PanelSection name="learned" add={open ? undefined : { label: 'log it on the card', onClick: () => setOpen(true) }}>
       {open ? (
         <EvidenceForm
           start={start}
@@ -371,10 +374,11 @@ function Learned({ task, finished, editor, n }: { task: Task; finished: boolean;
 }
 
 // How urgent (D-256): `[P1] [P2] [P3]`, a click on the picked one clears it.
-function Priority({ task, editor, n }: { task: Task; editor: boolean; n: number }) {
+function Priority({ task, editor }: { task: Task; editor: boolean }) {
   const { wid } = useWs()
+  const [open, setOpen] = useState(false)
   return (
-    <PanelSection n={n} name="priority">
+    <PanelSection name="priority" add={editor && !task.priority && !open ? { label: 'priority', onClick: () => setOpen(true) } : undefined} empty={!task.priority && !open}>
       <Choice bare clearable options={TASK_PRIORITIES} value={task.priority} disabled={!editor} label="Priority" onChange={(v) => void updateTask(wid, task, { priority: v }, v ? 'set a task’s priority' : 'clear a task’s priority')} />
     </PanelSection>
   )
@@ -382,14 +386,14 @@ function Priority({ task, editor, n }: { task: Task; editor: boolean; n: number 
 
 // Its #labels (D-256), as a card's tags (D-056): chips, `×` on hover; `+ label` types one (Enter adds and keeps typing, a
 // leading `#` dropped); the kanban's other labels offered as you type.
-function Labels({ task, editor, n }: { task: Task; editor: boolean; n: number }) {
+function Labels({ task, editor }: { task: Task; editor: boolean }) {
   const { wid, tasks } = useWs()
   const labels = task.labels ?? []
   const [draft, setDraft] = useState<string | null>(null)
   const set = (next: string[]) => void updateTask(wid, task, { labels: next.length ? next : undefined }, 'label a task')
   const known = [...new Set(tasks.filter((t) => t.pieceId === task.pieceId).flatMap((t) => t.labels ?? []))].sort()
   return (
-    <PanelSection n={n} name="labels" add={editor && draft === null ? { label: 'label', onClick: () => setDraft('') } : undefined} empty={!labels.length && draft === null}>
+    <PanelSection name="labels" add={editor && draft === null ? { label: 'label', onClick: () => setDraft('') } : undefined} empty={!labels.length && draft === null}>
       <TagList items={labels} editor={editor} word="label" max={LABEL_MAX} room={LABELS_MAX} suggest={known} draft={draft} onDraft={setDraft} onAdd={(t) => set([...labels, t])} onRemove={(t) => set(labels.filter((x) => x !== t))} />
     </PanelSection>
   )
@@ -398,7 +402,7 @@ function Labels({ task, editor, n }: { task: Task; editor: boolean; n: number })
 const NO_CARD = { id: '', type: 'idea', pieceId: '', title: '', x: 0, y: 0 } as Card
 
 // The card it's for (a feature, an idea, a problem…, on any plane): its row opens that card's panel; `×` lets go.
-function ForCard({ task, editor, n }: { task: Task; editor: boolean; n: number }) {
+function ForCard({ task, editor }: { task: Task; editor: boolean }) {
   const { wid, cards, tasks, pieces } = useWs()
   const { picking, close, add } = usePicker()
   // What the picker offers first (D-299): what this kanban's other tasks are for most, then the cards on the plane the
@@ -422,7 +426,7 @@ function ForCard({ task, editor, n }: { task: Task; editor: boolean; n: number }
   }
   const exclude = useMemo(() => new Set(task.cardId ? [task.cardId] : []), [task.cardId])
   return (
-    <PanelSection n={n} name="for" add={add(task.cardId ? 'change' : 'card', editor)} empty={!task.cardId && !picking}>
+    <PanelSection name="for" add={add(task.cardId ? 'change' : 'card', editor)} empty={!task.cardId && !picking}>
       {task.cardId && (
         <div className={own.row}>
           {card ? (
@@ -471,7 +475,7 @@ function ForCard({ task, editor, n }: { task: Task; editor: boolean; n: number }
 
 // Its checklist: `[x]` rows, a click on the box ticks it, on the text types over it; `×` takes one away; `+ step` types
 // new ones (Enter adds and keeps typing).
-function Checklist({ task, editor, n }: { task: Task; editor: boolean; n: number }) {
+function Checklist({ task, editor }: { task: Task; editor: boolean }) {
   const { wid } = useWs()
   const checks = task.checks ?? []
   // A step being added (null: none), the kit's AddField: Enter adds and stays for the next, leaving adds and closes.
@@ -480,7 +484,7 @@ function Checklist({ task, editor, n }: { task: Task; editor: boolean; n: number
   const set = (next: Check[], key?: string) => void setChecks(wid, task, next, key)
   const ticked = checks.filter((c) => c.done).length
   return (
-    <PanelSection n={n} name="checklist" count={checks.length ? `${ticked}/${checks.length}` : undefined} add={editor && draft === null ? { label: 'step', onClick: () => setDraft('') } : undefined} empty={!checks.length && draft === null}>
+    <PanelSection name="steps" count={checks.length ? `${ticked}/${checks.length}` : undefined} add={editor && draft === null ? { label: 'step', onClick: () => setDraft('') } : undefined} empty={!checks.length && draft === null}>
       <ul className={own.checks}>
         {checks.map((c) => (
           <li key={c.id} className={own.check} data-done={c.done || undefined}>
@@ -531,7 +535,7 @@ function Checklist({ task, editor, n }: { task: Task; editor: boolean; n: number
   )
 }
 
-function Notes({ task, editor, n }: { task: Task; editor: boolean; n: number }) {
+function Notes({ task, editor }: { task: Task; editor: boolean }) {
   const { wid } = useWs()
-  return <NotesSection n={n} value={task.notes} placeholder="What it takes, what done looks like." max={TASK_NOTES_MAX} editor={editor} onSave={(v) => void updateTask(wid, task, { notes: v }, 'edit a task’s notes')} />
+  return <NotesSection value={task.notes} placeholder="What it takes, what done looks like." max={TASK_NOTES_MAX} editor={editor} onSave={(v) => void updateTask(wid, task, { notes: v }, 'edit a task’s notes')} />
 }

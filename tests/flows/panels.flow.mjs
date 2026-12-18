@@ -242,6 +242,9 @@ export default [
     async run(f) {
       await openCard(f)
       const NOTES = 'aside[role=dialog] textarea[aria-label="Notes"]'
+      // No notes yet (D-516): `+ note` in the Add row opens the field with the keyboard in it.
+      await pressWord(f, "+ note")
+      await f.tick(300)
       await f.click(NOTES)
       const before = await f.read(() => ({ cam: JSON.stringify(window.__demoStores.useCanvasView.getState().planeCam ?? null), pins: window.__demoStores.useThreadView.getState().show }))
       for (const k of ['t', '0', 'c']) await f.key(k)

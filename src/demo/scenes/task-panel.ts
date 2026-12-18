@@ -1,11 +1,11 @@
 // `deck` "A task's panel" (lessons.ts, D-349): 05 Launch in focus, no HUD, its `doing` column on the left.
 // The hand clicks "Sign up five more cooks": its panel builds on the right (its column, who has it, its days, its card,
-// its checklist); the hand goes over the panel, it scrolls down to the checklist, and the last step is ticked (shown
+// its checklist); the hand goes over the panel, and the last step is ticked (shown
 // with set(): `3/3` on the task too).
 import { K } from '../../views/workspace/deck/Kanban'
 import { aim, cursor, onStage, set, wait, type Scene } from '../director'
 import { base } from '../fixtures/kit'
-import { scrollPanel, view } from '../fixtures/o10'
+import { view } from '../fixtures/o10'
 import { NO_HUD, calmTasks, pageStyle } from '../fixtures/o12'
 import { WID, P } from '../fixtures/pazar'
 
@@ -34,7 +34,6 @@ const scene: Scene = {
     { do: wait(1300) },
     { do: cursor.to(onStage(430, 260), 700) },
     { do: wait(250) },
-    { do: scrollPanel('#checklist', 1100) },
     { do: wait(300) },
     { do: cursor.to(VISITS, 700) },
     { do: wait(300) },

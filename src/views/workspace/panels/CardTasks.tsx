@@ -9,7 +9,7 @@ import type { Card } from '../../../data/cards'
 import { useAuth } from '../../../data/auth'
 import { addTask, orderBetween, tasksIn, TASK_TITLE_MAX, untested, type Task } from '../../../data/tasks'
 import { useCanvasView } from '../canvas/viewStore'
-import { PanelSection } from '../../../ui/patterns/SidePanel'
+import { PanelAdd, PanelSection } from '../../../ui/patterns/SidePanel'
 import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { PromptField } from '../../../ui/primitives/PromptField'
@@ -30,7 +30,7 @@ function openTask(t: Pick<Task, 'id' | 'pieceId'>) {
   selectTask(t.pieceId, t.id)
 }
 
-export function TasksSection({ n, card, editor }: { n: number; card: Card; editor: boolean }) {
+export function TasksSection({ card, editor }: { card: Card; editor: boolean }) {
   const { wid, tasks, pieces } = useWs()
   const { user } = useAuth()
   const kanbans = pieces.filter((p) => kindOfPiece(p) === 'kanban')
@@ -74,12 +74,12 @@ export function TasksSection({ n, card, editor }: { n: number; card: Card; edito
   }
 
   return (
+    <>
     <PanelSection
-      n={n}
-      name="tasks"
+      name="to do"
       count={mine.length ? `${done}/${mine.length}` : undefined}
       add={editor && kanbans.length && draft === null ? { label: 'task', onClick: () => setDraft('') } : undefined}
-      empty={!mine.length && draft === null && !testable && !(editor && !kanbans.length)}
+      empty={!mine.length && draft === null}
     >
       {mine.map(({ t, col, on }) => (
         <CardRow
@@ -124,14 +124,8 @@ export function TasksSection({ n, card, editor }: { n: number; card: Card; edito
           />
         </div>
       )}
-      {testable && draft === null && (
-        <ButtonGroup>
-          <Button onClick={testIt} title="A task to find out whether this holds">
-            + test it
-          </Button>
-        </ButtonGroup>
-      )}
-      {editor && !kanbans.length && <p className={own.none}>no deck yet</p>}
     </PanelSection>
+    {testable && draft === null && <PanelAdd label="test it" onClick={testIt} />}
+    </>
   )
 }

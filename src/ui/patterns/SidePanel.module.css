@@ -27,22 +27,58 @@
   padding-bottom: var(--space-4);
 }
 
-.section {
-  padding: var(--space-4) var(--space-6) var(--space-2);
+/* Its choices' words start where the title does (a Button's own side padding is --space-3). */
+.under {
+  padding: var(--space-3) var(--space-6) 0 var(--space-3);
 }
 
-/* `01 STATUS ────`: the kit's Rule (D-266, D-277); its place in the section is the panel's (two classes, so it wins over
-   the Rule's own margin whatever order the stylesheets load in). */
-.section .rule {
-  margin: 0 0 var(--space-3);
+.section,
+.adds {
+  padding: var(--space-4) var(--space-6) var(--space-1);
 }
 
-.section[data-empty='true'] {
-  padding-bottom: 0;
-}
-
-.section[data-empty='true'] .rule {
+/* A section's name (D-516): plain words, no number, no line; its count after it, what adds to it at the right end. */
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--btn-h-sm);
   margin-bottom: var(--space-1);
+}
+
+.name > h3 {
+  margin: 0;
+}
+
+.name > button {
+  margin-left: auto;
+}
+
+.count {
+  color: var(--fg-dim);
+  font-size: var(--text-xs);
+}
+
+.plus {
+  color: var(--accent-magenta);
+}
+
+/* What the thing doesn't have yet, all in one row at the end; nothing left to add, no row. */
+.adds {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+.adds:not(:has(button)) {
+  display: none;
+}
+
+.addList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-1);
 }
 
 .foot {

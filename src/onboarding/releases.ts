@@ -30,6 +30,15 @@ export const RELEASES: readonly Release[] = [
     ],
   },
   {
+    id: '2026-12-18-panels',
+    date: '2026-12-18',
+    title: 'Calmer panels',
+    items: [
+      // D-516 steps 2 and 3: the opened card in the middle and lit, its panel only what it holds.
+      { title: 'What you open, in the middle', tab: 'cards', line: 'Open a card: it comes to the middle, what it’s tied to lit. Its panel shows what it holds; `Add` has the rest.', scene: 'card-panel', lessons: ['card-panel'] },
+    ],
+  },
+  {
     id: '2026-12-18-media',
     date: '2026-12-18',
     title: 'Pictures and links on the canvas',
@@ -46,6 +55,7 @@ export const RELEASES: readonly Release[] = [
       // D-499 phase 4: a type of your own may hold cards (as a package) and keep a list inside its cards.
       { title: 'Cards that hold cards', tab: 'holds', line: 'Tick `holds cards` on a type of your own: its cards pick others as members, as a package does.', scene: 'card-type-abilities', lessons: ['card-types'] },
       { title: 'A list inside a card', tab: 'list', line: 'Tick `a list inside`: each card of the type keeps its own rows, like products or people, added in its panel.', scene: 'card-type-abilities', lessons: ['card-types'] },
+      { title: 'How your types link', tab: 'links', line: '`how they link` in the card types window: drag a type of your own to another, and say whether every card needs that link.', scene: 'card-type-map', lessons: ['card-types'] },
     ],
   },
   {

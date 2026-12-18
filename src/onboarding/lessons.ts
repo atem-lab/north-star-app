@@ -327,10 +327,10 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'card-panel', v: 5, format: 'lesson', roles: ALL, area: 'planes', since: 'D-221, D-137, D-044, D-225, D-226, D-254, D-349, D-378, D-499',
+    id: 'card-panel', v: 6, format: 'lesson', roles: ALL, area: 'planes', since: 'D-221, D-137, D-044, D-225, D-226, D-254, D-349, D-378, D-499, D-516',
     trigger: [{ event: 'card-selected' }],
     pages: [
-      { title: 'Everything about a card', tab: 'panel', body: 'The panel on the right holds what a card is, what backs it, its links by meaning, its tags and notes, all edited in place. Drag its left edge to widen it; `esc` closes it.', scene: 'card-panel' },
+      { title: 'Everything about a card', tab: 'panel', body: 'A card you open comes to the middle, and what it’s tied to stays lit. Its panel shows only what it holds; `Add`, at the end, has the rest. Drag its left edge to widen it; `esc` closes it.', scene: 'card-panel' },
       { can: 'status', title: 'Is it true?', tab: 'evidence', body: 'Customers, problems and ideas have a status: hypothesis, testing, validated, invalidated. Evidence for or against shows on the card as cells, filled for, hollow against; `!` when they disagree.', scene: 'evidence' },
       { can: 'for', title: "Who it's for", tab: 'for', body: "A `for` link tags a card with a customer, so each customer is a segment. The plane's filter, FOR, then shows only that customer's cards.", scene: 'for-filter' },
       { kinds: ['competitor'], title: 'Their features inside', tab: 'features', body: "A competitor holds its features as small cards inside it. Point at it to see them; open its panel to add more and match them to ours.", scene: 'competitor-features' },
@@ -340,12 +340,13 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'card-types', v: 2, format: 'lesson', roles: ALL, area: 'planes', since: 'D-499',
+    id: 'card-types', v: 3, format: 'lesson', roles: ALL, area: 'planes', since: 'D-499, D-517',
     trigger: [{ event: 'types-open' }],
     pages: [
       { title: 'Kinds of card', tab: 'types', body: "Each card is of a type: its name, colour, fields and what it can do. The Founder pack's six are here to read; your workspace's own sit under them.", scene: 'kind-types' },
       { roles: EDITORS, title: 'Make your own', tab: 'own', body: '`+ new type` names one. Give it a colour, a sign and fields, each on the card or only in its panel. A change reaches every card of it at once.', scene: 'card-type-make' },
       { roles: EDITORS, title: 'What it can do', tab: 'can do', body: '`holds cards` lets its cards hold others, as a package does. `a list inside` gives each card rows of its own, like products or people, with their own fields.', scene: 'card-type-abilities' },
+      { roles: EDITORS, title: 'How they link', tab: 'links', body: '`how they link` is a map of every type. Drag from a type of your own to another, then press the word on the line: its kind, and whether every card needs one. Cards made next follow it.', scene: 'card-type-map' },
       { roles: EDITORS, title: 'Taking things away', tab: 'delete', body: 'Deleting a field asks first when cards hold a value in it. A type goes only once no card is of it: `change type` moves them first.', scene: 'card-type-delete' },
     ],
   },

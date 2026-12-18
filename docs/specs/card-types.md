@@ -446,9 +446,9 @@ and can't look inside it (as `holds` and `list`: no room in what `validCardType`
 |---|---|---|
 | 5.1 | **The model** (built 2026-12-18). The links read from a type, the kind a drawn link gets, the flow (`inFlow`, the `+` menu in it), the sections links add to both panels (`panelOf`). | cardTypes.ts, ownTypes.ts, limits.ts |
 | 5.2 | **Written** (built 2026-12-18; rules not deployed). `links` in update_card_type (`set`, `drop`, by the type each goes to), the rules, the cleaner, export and import (a type keeps its id there; a link to a type that didn't come over goes). A type deleted takes the links to it along, in one undo step. The agent's own arguments don't say `links` yet (phase 6). | ops/cardTypes.ts, typeLinks.ts, firestore.rules, clean.ts |
-| 5.3 | **The panel.** Its sections from `panelOf`, `Needs an idea`, the `+` with its kind; pickers suggest the type a link goes to first. | CardPanel.tsx |
+| 5.3 | **The panel.** Its sections from `panelOf`, a missing link said (`needs an idea`): built by the panels' rework (D-516's step 3), since it draws the panel anew; to check once committed. | CardPanel.tsx |
 | 5.4 | **The map**, a page of the window (`how they link`), with the keyboard's way and on touch; the window's list and Settings in the flow's order. Drawn 2026-12-18, ahead of 5.2 and 5.3: changed in the window since 5.2. | CardTypeWindow.tsx, TypeMap.tsx, typeMapLayout.ts |
-| 5.5 | **Lessons, flows, situations, docs.** | onboarding/, tests/flows, cardTypes.situation.ts, docs |
+| 5.5 | **Lessons, flows, situations, docs** (built 2026-12-18): the lesson's page and scene `card-type-map`, what's new, the map's flow, three situations; left: 5.3's panel in a flow. | onboarding/, tests/flows, cardTypes.situation.ts, docs |
 
 Not in this phase: the agent reading these links or saying what's missing (phase 6, evals first); new link kinds.
 

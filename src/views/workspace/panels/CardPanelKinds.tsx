@@ -17,16 +17,16 @@ import {
 import { cellKey, cellRef, meets, readCell, relevant, subKey } from '../../../data/matrix'
 import { kindOfPiece } from '../../../data/pieces'
 import { deleteField } from '../../../data/backend/firestore'
-import { deleteEdge, FOR } from '../../../data/edges'
-import { linkLabel } from '../../../model/edges'
+import { deleteEdge, FOR, type Edge } from '../../../data/edges'
+import { linkWord } from '../../../model/linkWord'
 import { mismatch } from '../../../data/evidence'
 import { PanelSection } from '../../../ui/patterns/SidePanel'
 import { Select } from '../../../ui/patterns/Select'
 import { CardPicker, goToCard, PLACEHOLDER, type P } from './CardPanel'
+import { FieldRows } from './FieldRows'
 import { createEdge } from '../../../data/edges'
 import { useWs } from '../canvas/context'
 import { useCanvasView } from '../canvas/viewStore'
-import { linkTone } from '../plane/PlaneLinks'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { packageTree } from '../../../model/cardInside'
 import { confidenceFor } from '../plane/cardFacts'
@@ -40,8 +40,7 @@ import { CommitField } from '../../../ui/primitives/CommitField'
 import { Label } from '../../../ui/primitives/Label'
 import { CATEGORY_MAX, FACT_MAX, CRITERION_MAX, LONG_TEXT_MAX, REGION_MAX, TITLE_MAX, URL_MAX } from '../../../model/limits'
 import { cardName } from '../../../model/cardName'
-import { typeDef, typeWord } from '../../../model/cardTypes'
-import { a } from '../../../model/words'
+import { typeDef } from '../../../model/cardTypes'
 
 // The cards a list's rows may be matched to (a competitor's feature ≈ one of ours, D-164): of the type its list
 // matches, on the plane it's looked at on, brought ones too (D-281).
@@ -58,7 +57,7 @@ const MAX_CRITERIA = 8
 
 // A text field shown as its value. What's typed is kept only on Enter or on leaving the field (the user: not while
 // still typing); Escape puts it back; shift+Enter is a new line where it may have several. Leaving the panel keeps it.
-function ValueField({ value, placeholder, editor, multiline, onSave, link, max }: { value?: string; placeholder: string; editor: boolean; multiline?: boolean; onSave: (v: string) => void; link?: boolean; max: number }) {
+function ValueField({ value, placeholder, editor, fresh, multiline, onSave, link, max }: { value?: string; placeholder: string; editor: boolean; fresh?: boolean; multiline?: boolean; onSave: (v: string) => void; link?: boolean; max: number }) {
   if (!editor)
     return link && value ? (
       <a className={styles.url} href={/^https?:/.test(value) ? value : `https://${value}`} target="_blank" rel="noreferrer">
@@ -73,6 +72,7 @@ function ValueField({ value, placeholder, editor, multiline, onSave, link, max }
     <CommitField
       enter={multiline ? 'shift' : 'ends'}
       quiet
+      autoFocus={fresh}
       size="sm"
       label={placeholder}
       className={styles.field}
@@ -86,33 +86,36 @@ function ValueField({ value, placeholder, editor, multiline, onSave, link, max }
 }
 
 // A competitor's profile (D-040): what it does, for whom, its price, where it operates (D-145), its site.
-export function CompetitorProfile({ n, card, editor }: P) {
+export function CompetitorProfile({ card, editor }: P) {
   const { wid } = useWs()
   const [region, setRegion] = useState<string | null>(null)
   const regions = card.regions ?? []
   const save = (field: 'description' | 'audience' | 'pricing' | 'url') => (v: string) => void updateCard(wid, card, { [field]: v || undefined }, 'profile of')
   const setRegions = (next: string[]) => void updateCard(wid, card, { regions: next.length ? next : undefined }, 'regions of')
   return (
-    <PanelSection n={n} name="profile">
-      <div className={styles.plan}>
-        <Label>does</Label>
-        <ValueField value={card.description} placeholder="what they offer" editor={editor} multiline onSave={save('description')} max={LONG_TEXT_MAX} />
-        <Label>for</Label>
-        <ValueField value={card.audience} placeholder="who buys it" editor={editor} onSave={save('audience')} max={FACT_MAX} />
-        <Label>pricing</Label>
-        <ValueField value={card.pricing} placeholder="what it costs" editor={editor} onSave={save('pricing')} max={FACT_MAX} />
-        <Label>where</Label>
-        <TagList items={regions} editor={editor} word="region" placeholder="US, Germany…" hash={false} max={REGION_MAX} inlineAdd draft={region} onDraft={setRegion} onAdd={(r) => setRegions([...regions, r])} onRemove={(r) => setRegions(regions.filter((x) => x !== r))} />
-        <Label>site</Label>
-        <ValueField value={card.url} placeholder="their website" editor={editor} link onSave={save('url')} max={URL_MAX} />
-      </div>
-    </PanelSection>
+    <FieldRows
+      name="profile"
+      editor={editor}
+      rows={[
+        { key: 'description', word: 'does', add: 'what they do', has: !!card.description, value: (fresh) => <ValueField value={card.description} placeholder="what they offer" editor={editor} fresh={fresh} multiline onSave={save('description')} max={LONG_TEXT_MAX} /> },
+        { key: 'audience', word: 'for', add: 'who buys it', has: !!card.audience, value: (fresh) => <ValueField value={card.audience} placeholder="who buys it" editor={editor} fresh={fresh} onSave={save('audience')} max={FACT_MAX} /> },
+        { key: 'pricing', word: 'price', has: !!card.pricing, value: (fresh) => <ValueField value={card.pricing} placeholder="what it costs" editor={editor} fresh={fresh} onSave={save('pricing')} max={FACT_MAX} /> },
+        {
+          key: 'regions',
+          word: 'where',
+          add: 'region',
+          has: regions.length > 0,
+          value: () => <TagList items={regions} editor={editor} word="region" placeholder="US, Germany…" hash={false} max={REGION_MAX} inlineAdd draft={region} onDraft={setRegion} onAdd={(r) => setRegions([...regions, r])} onRemove={(r) => setRegions(regions.filter((x) => x !== r))} />,
+        },
+        { key: 'url', word: 'site', has: !!card.url, value: (fresh) => <ValueField value={card.url} placeholder="their website" editor={editor} fresh={fresh} link onSave={save('url')} max={URL_MAX} /> },
+      ]}
+    />
   )
 }
 
 // Its features, the basic cards inside it (D-164): by category (grey caps), each row its name and how it's offered, and
 // `≈ our …` in cyan when it matches one of ours. A row opens in place for its details, one at a time.
-export function CompetitorFeatures({ n, card, cards, editor }: P) {
+export function CompetitorFeatures({ card, cards, editor }: P) {
   const { wid, competitorFeatures, comparisons } = useWs()
   const list = competitorFeatures.filter((f) => f.competitorId === card.id).sort((a, b) => a.createdAt - b.createdAt)
   // One open at a time; a small card inside the competitor on the plane opens its own here (D-225).
@@ -130,15 +133,15 @@ export function CompetitorFeatures({ n, card, cards, editor }: P) {
   const categories = order.filter(Boolean)
   return (
     <PanelSection
-      n={n}
-      name="features"
+     
+      name="what they offer"
       count={list.length ? `${list.length}${matched ? ` · ${matched} match ours` : ''}` : undefined}
       add={editor ? { label: 'feature', onClick: () => setAdding(true) } : undefined}
       empty={!list.length && !adding}
     >
       {order.map((cat) => (
         <div key={cat || '-'}>
-          {cat && <Label as="div" className={styles.cat}>{cat}</Label>}
+          {cat && <Label as="div" face="control" className={styles.cat}>{cat}</Label>}
           {groups.get(cat)!.map((f) => {
             const o = ours(f)
             return open === f.id ? (
@@ -185,26 +188,26 @@ function NewFeature({ card, cards, categories, onDone }: { card: Card; cards: Ca
   return (
     <div className={styles.form}>
       <Field size="sm" label="Its name" autoFocus placeholder="its name" value={f.name} maxLength={TITLE_MAX} onChange={(v) => setF({ ...f, name: v })} onKeyDown={keys} />
-      <div className={styles.plan}>
-        <Label>about</Label>
+      <div className={styles.details}>
+        <span className={styles.word}>about</span>
         <Field multiline size="sm" rows={1} label="What it does" placeholder="what it does" value={f.description ?? ''} maxLength={LONG_TEXT_MAX} onChange={(v) => setF({ ...f, description: v })} onKeyDown={keys} />
-        <Label>category</Label>
+        <span className={styles.word}>category</span>
         <div className={styles.cats}>
           <Field size="sm" label="Category" placeholder="booking, operations…" value={f.category ?? ''} maxLength={CATEGORY_MAX} onChange={(v) => setF({ ...f, category: v })} onKeyDown={keys} />
           {categories.length > 0 && (
             <Choice bare clearable options={categories} value={f.category} label="Categories in use" onChange={(v) => setF({ ...f, category: v })} />
           )}
         </div>
-        <Label>offered</Label>
+        <span className={styles.word}>offered</span>
         <Choice bare clearable options={AVAILABILITIES} value={f.availability} label="Offered" onChange={(v) => setF({ ...f, availability: v })} />
-        <Label>ours</Label>
+        <span className={styles.word}>ours</span>
         <Select
           value={ours}
           ariaLabel="Our feature it matches"
           options={[{ value: '', label: 'none' }, ...features.map((c) => ({ value: c.id, label: cardName(c) }))]}
           onChange={setOurs}
         />
-        <Label>seen at</Label>
+        <span className={styles.word}>seen at</span>
         <Field size="sm" label="Seen at" placeholder="where it was seen" value={f.url ?? ''} maxLength={URL_MAX} onChange={(v) => setF({ ...f, url: v })} onKeyDown={keys} />
       </div>
       <div className={styles.formActions}>
@@ -233,14 +236,14 @@ function FeatureDetails({ f, card, cards, ours, editor, categories, onClose }: {
           close
         </Button>
       </div>
-      <div className={styles.plan}>
-        <Label>about</Label>
+      <div className={styles.details}>
+        <span className={styles.word}>about</span>
         <ValueField value={f.description} placeholder="what it does" editor={editor} multiline onSave={(v) => set({ description: v })} max={LONG_TEXT_MAX} />
-        <Label>category</Label>
+        <span className={styles.word}>category</span>
         <ValueField value={f.category} placeholder={categories.length ? categories.join(', ') : 'booking, operations…'} editor={editor} onSave={(v) => set({ category: v })} max={CATEGORY_MAX} />
-        <Label>offered</Label>
+        <span className={styles.word}>offered</span>
         <Choice bare clearable options={AVAILABILITIES} value={f.availability} disabled={!editor} label="Offered" onChange={(v) => set({ availability: v })} />
-        <Label>ours</Label>
+        <span className={styles.word}>ours</span>
         {editor ? (
           <Select
             value={ours?.id ?? ''}
@@ -251,7 +254,7 @@ function FeatureDetails({ f, card, cards, ours, editor, categories, onClose }: {
         ) : (
           <span>{ours?.title ?? '—'}</span>
         )}
-        <Label>seen at</Label>
+        <span className={styles.word}>seen at</span>
         <ValueField value={f.url} placeholder="where it was seen" editor={editor} link onSave={(v) => set({ url: v })} max={URL_MAX} />
       </div>
       {editor && (
@@ -271,64 +274,34 @@ function FeatureDetails({ f, card, cards, ours, editor, categories, onClose }: {
   )
 }
 
-// A card that's a part of another of its type (D-164, D-226): its parent on a line under the header; `[detach]` takes
-// the link away.
-// Without one, `+ a feature` makes it a part of one (the user: from the part's side too, not only `+ part`).
-export function Parent({ card, cards, editor }: { card: Card; cards: Card[]; editor: boolean }) {
-  const { wid, edges } = useWs()
-  const picker = usePicker()
+// What a card is a part of (D-164, D-226): the link to its parent of the same type, if it has one; and what can't be
+// made its parent, itself and all its parts down (no loops). Both shown and made in `tied to` (D-516).
+export function partOfCard(card: Card, cards: Card[], edges: Edge[]) {
   const e = edges.find((x) => x.kind === 'part-of' && x.fromId === card.id)
   const parent = e && cards.find((c) => c.id === e.toId)
-  if (!e || !parent) {
-    if (!editor) return null
-    // Not itself or any of its parts, all the way down (no loops).
-    const below = new Set([card.id])
-    for (let grew = true; grew; ) {
-      grew = false
-      for (const x of edges) if (x.kind === 'part-of' && below.has(x.toId) && !below.has(x.fromId)) (below.add(x.fromId), (grew = true))
-    }
-    return (
-      <div className={styles.parent} data-none>
-        <span>part of</span>
-        {picker.picking ? (
-          <div className={styles.parentPick}>
-            <CardPicker card={card} cards={cards} types={[card.type]} exclude={below} onPick={picker.pick((c: Card) => createEdge(wid, card, c, 'part-of'))} onClose={picker.close} />
-          </div>
-        ) : (
-          <Button onClick={picker.open}>
-            <span className={styles.plus}>+</span> {a(typeDef(card.type).name)}
-          </Button>
-        )}
-      </div>
-    )
+  return e && parent ? { e, parent } : null
+}
+export function partsBelow(card: Card, edges: Edge[]) {
+  const below = new Set([card.id])
+  for (let grew = true; grew; ) {
+    grew = false
+    for (const x of edges) if (x.kind === 'part-of' && below.has(x.toId) && !below.has(x.fromId)) (below.add(x.fromId), (grew = true))
   }
-  return (
-    <div className={styles.parent}>
-      <span>part of</span>
-      <Button link className={styles.parentTo} onClick={() => goToCard(parent)}>
-        ↑ {parent.title || PLACEHOLDER[parent.type]}
-      </Button>
-      {editor && (
-        <Button onClick={() => void deleteEdge(wid, e.id)}>
-          detach
-        </Button>
-      )}
-    </div>
-  )
+  return below
 }
 
 // Its parts (features `part of` it), as a tree; `+ part` picks a feature on the plane or makes one.
-export function Parts({ n, card, cards, editor }: P) {
+export function Parts({ card, cards, editor }: P) {
   const { wid, edges } = useWs()
   const picker = usePicker()
   const byId = new Map(cards.map((c) => [c.id, c]))
   const kids = (id: string) => edges.filter((e) => e.kind === 'part-of' && e.toId === id && byId.has(e.fromId))
-  const rows: { e: (typeof edges)[number]; c: Card; depth: number; last: boolean }[] = []
+  const rows: { e: Edge; c: Card; depth: number }[] = []
   const walk = (id: string, depth: number, seen: Set<string>) => {
     const list = kids(id)
-    list.forEach((e, i) => {
+    list.forEach((e) => {
       if (seen.has(e.fromId) || depth > 5) return
-      rows.push({ e, c: byId.get(e.fromId)!, depth, last: i === list.length - 1 })
+      rows.push({ e, c: byId.get(e.fromId)!, depth })
       walk(e.fromId, depth + 1, new Set([...seen, e.fromId]))
     })
   }
@@ -337,12 +310,12 @@ export function Parts({ n, card, cards, editor }: P) {
   const above = new Set<string>()
   for (let at: string | undefined = card.id; at && !above.has(at); at = edges.find((e) => e.kind === 'part-of' && e.fromId === at)?.toId) above.add(at)
   return (
-    <PanelSection n={n} name="parts" count={rows.length || undefined} add={picker.add('part', editor)} empty={!rows.length && !picker.picking}>
-      {rows.map(({ e, c, depth, last }) => (
+    <PanelSection name="made of" count={rows.length || undefined} add={picker.add('part', editor)} empty={!rows.length && !picker.picking}>
+      {rows.map(({ e, c, depth }) => (
         <PanelRow
           key={e.id}
-          tree={{ depth, mark: last ? '└' : '├' }}
-          card={CARD_TONE[c.type]}
+          depth={depth}
+          tone={CARD_TONE[c.type]}
           name={c.title || PLACEHOLDER[c.type]}
           onGo={() => goToCard(c)}
           type={c.status ?? c.validation}
@@ -368,7 +341,7 @@ export function Parts({ n, card, cards, editor }: P) {
 // scores against the other axis (competitors, mostly). Each says how it does there, across every matrix that scores it:
 // `met by N` (cells in the scale's upper half), `◇ open` (scored, nobody meets it: white space), or nothing yet. `×`
 // takes one away with its cells.
-export function Criteria({ n, card, editor }: P) {
+export function Criteria({ card, editor }: P) {
   const { wid, comparisons, cells, pieces } = useWs()
   const list = card.criteria ?? []
   const [adding, setAdding] = useState<string | null>(null)
@@ -399,7 +372,7 @@ export function Criteria({ n, card, editor }: P) {
   }
   return (
     <PanelSection
-      n={n}
+     
       name="judged on"
       count={list.length ? `${list.length} of ${MAX_CRITERIA}` : undefined}
       add={editor && list.length < MAX_CRITERIA ? { label: 'criterion', onClick: () => setAdding('') } : undefined}
@@ -444,7 +417,7 @@ export function Criteria({ n, card, editor }: P) {
 
 // What it rests on (D-138): the ideas linked to it, and the problems they solve, with their status; how sure that makes
 // it is the one rule (D-271, cardFacts.ts: the share of validated and testing; anything invalidated: `broken`).
-export function RestsOn({ n, card, cards, editor }: P) {
+export function RestsOn({ card, cards, editor }: P) {
   const { wid, edges, evidence } = useWs()
   const picker = usePicker()
   const byId = new Map(cards.map((c) => [c.id, c]))
@@ -457,13 +430,12 @@ export function RestsOn({ n, card, cards, editor }: P) {
   const parentCard = parent && byId.get(parent.toId)
   const status = (c: Card) => `${c.validation ?? 'no status'}${mismatch(c.validation, evidence.filter((e) => e.nodeId === c.id)) ? ' !' : ''}`
   return (
-    <PanelSection n={n} name="rests on" add={picker.add(on ? typeDef(on).name : '', editor && !!on)} empty={!ideas.length && !parentCard && !picker.picking}>
+    <PanelSection name="what backs it" add={picker.add(on ? typeDef(on).name : '', editor && !!on)} empty={!ideas.length && !parentCard && !picker.picking}>
       {ideas.map(({ e, c }) => (
         <div key={e.id}>
           <PanelRow
-            tone={linkTone(e.kind)}
-            card={CARD_TONE[c.type]}
-            kind={e.fromId === card.id ? `${linkLabel(e.kind)} →` : `← ${linkLabel(e.kind)}`}
+            kind={linkWord(e, card.id)}
+            tone={CARD_TONE[c.type]}
             name={c.title || PLACEHOLDER[c.type]}
             onGo={() => goToCard(c)}
             type={status(c)}
@@ -474,7 +446,7 @@ export function RestsOn({ n, card, cards, editor }: P) {
             .filter((s) => s.kind === 'solves' && s.fromId === c.id && byId.has(s.toId))
             .map((s) => {
               const p = byId.get(s.toId)!
-              return <PanelRow key={s.id} tone={linkTone('solves')} card={CARD_TONE[p.type]} faint kind="· solves" name={p.title || PLACEHOLDER[p.type]} onGo={() => goToCard(p)} type={status(p)} />
+              return <PanelRow key={s.id} kind="which solves" tone={CARD_TONE[p.type]} faint name={p.title || PLACEHOLDER[p.type]} onGo={() => goToCard(p)} type={status(p)} />
             })}
         </div>
       ))}
@@ -510,12 +482,11 @@ export function MatchedBy({ card, cards, editor }: { card: Card; cards: Card[]; 
     .filter((r): r is { c: (typeof r)['c']; f: CompetitorFeature; who: Card } => !!r.f && !!r.who)
   return (
     <>
-      {rows.map(({ c, f, who }) => (
+      {rows.map(({ c, f, who }, i) => (
         <PanelRow
           key={c.id}
-          tone="var(--accent-yellow)"
-          card={CARD_TONE[who.type]}
-          kind="≈ theirs"
+          kind={i ? '' : 'matched by'}
+          tone={CARD_TONE[who.type]}
           name={`${who.title} · ${f.name}`}
           onGo={() => goToCard(who)}
           type={f.availability}
@@ -530,26 +501,11 @@ export function MatchedBy({ card, cards, editor }: { card: Card; cards: Card[]; 
 export const hasMatches = (card: Card, comparisons: { featureId: string; competitorFeatureId?: string }[]) =>
   comparisons.some((c) => c.featureId === card.id && c.competitorFeatureId)
 
-// The packages a card is in (D-240), as a part's parent shows (D-221): `in package ↑ Deposits`, nearest first; a click
-// goes to it.
-export function InPackages({ card, cards }: { card: Card; cards: Card[] }) {
-  const { edges } = useWs()
-  const around = cards
+// The packages a card is in (D-240) and any other card that holds it (phase 4.1), nearest first: rows of `tied to`.
+export const holdersOf = (card: Card, cards: Card[], edges: Edge[]) =>
+  cards
     .filter((p) => typeDef(p.type).abilities.holds && isOnPlane(p, planeOf(card)))
     .map((p) => ({ p, depth: packageTree(p, cards, edges).find((r) => r.card.id === card.id)?.depth }))
     .filter((x): x is { p: Card; depth: number } => x.depth !== undefined)
     .sort((a, b) => a.depth - b.depth)
-  if (!around.length) return null
-  // `in package`, or what the type that holds it is called (phase 4.1); held by several kinds, only `in`.
-  const kinds = new Set(around.map(({ p }) => typeWord(p.type).toLowerCase()))
-  return (
-    <div className={styles.parent}>
-      <span>{kinds.size === 1 ? `in ${[...kinds][0]}` : 'in'}</span>
-      {around.map(({ p }) => (
-        <Button link key={p.id} className={styles.parentTo} data-package onClick={() => goToCard(p)}>
-          ↑ {p.title || PLACEHOLDER[p.type]}
-        </Button>
-      ))}
-    </div>
-  )
-}
+    .map((x) => x.p)

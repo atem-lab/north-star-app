@@ -24,13 +24,13 @@
 
 /* Its quick facts, under the title. */
 .under {
-  padding: var(--space-3) var(--space-6) var(--space-half);
+  padding: var(--space-3) var(--space-6) 0;
   color: var(--fg-dim);
   font-size: var(--text-xs);
 }
 
 .warn {
-  margin: var(--space-2) 0 0;
+  margin: var(--space-1) 0 0 var(--space-3);
   color: var(--accent-magenta);
   font-size: var(--text-xs);
 }
@@ -80,6 +80,8 @@
 /* (a Button icon, tone danger) */
 .x {
   align-self: start;
+  /* As tall as a line, so a row with one is no taller than a row without. */
+  margin-block: calc(-1 * var(--space-1));
   opacity: 0;
 }
 
@@ -87,33 +89,46 @@
   opacity: 1;
 }
 
-/* A link row: swatch, kind with its arrow, the other card, its type. */
+/* A row to another thing: its word, its square, its name, a quiet word after (PanelRow). */
 .link {
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
-  padding: var(--space-half) 0;
+  padding: var(--space-1) 0;
+}
+
+.link:hover {
+  background: var(--bg-raised);
+}
+
+.link[data-faint] {
+  opacity: var(--o-dim);
+}
+
+/* What a field or a link is, in a word: one column down the panel. */
+.word {
+  flex: none;
+  width: 11ch;
+  color: var(--fg-dim);
+  font-size: var(--text-xs);
 }
 
 .swatch {
   flex: none;
-  align-self: center;
-  width: var(--dot-lg);
-  height: var(--line-w-bold);
-  background: var(--tone);
+  width: var(--dot);
+  height: var(--dot);
+  background: var(--row-card);
 }
 
-.kind {
-  flex: none;
-  width: 13ch;
-  color: var(--tone);
-}
-
-/* A row tinted by the card it goes to: only where --panel-tint has a value (the light theme). */
-:is(.link, .part)[data-card='true'] {
+/* Tinted by the card it goes to: only where --panel-tint has a value (the light theme). */
+.link[data-card='true'] {
   background: color-mix(in srgb, var(--row-card) var(--panel-tint), transparent);
   /* A hairline of the page under it, so neighbours stay rows and not one block. */
   box-shadow: inset 0 calc(-1 * var(--line-w)) 0 var(--bg);
+}
+
+.link[data-card='true']:hover {
+  background: color-mix(in srgb, var(--row-card) var(--panel-tint), var(--bg-raised));
 }
 
 /* The other card, a Button link. */
@@ -194,12 +209,36 @@
   margin: var(--space-half) 0 var(--space-2);
 }
 
-/* Label | value rows: a feature's plan, a competitor's profile, a competitor feature's details. */
+/* Word | value rows: a card's fields (FieldRows), a competitor feature's details. */
 .plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* A form's word | field rows (a competitor's feature, a list's row). */
+.details {
   display: grid;
-  grid-template-columns: 11ch 1fr;
-  gap: var(--space-2) var(--space-3);
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2);
   align-items: baseline;
+}
+
+/* A link its type needs and doesn't have (D-517). */
+.needs {
+  margin: 0;
+  color: var(--accent-yellow);
+}
+
+.fieldRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.value {
+  flex: 1;
+  min-width: 0;
 }
 
 
@@ -284,51 +323,6 @@
 }
 
 
-/* A part's parent, under the header. */
-.parent {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-6);
-  border-bottom: var(--line-w) solid var(--line);
-  color: var(--fg-dim);
-  font-size: var(--text-xs);
-}
-
-/* A Button link in the part's colour (`.parent` and `[data-link]` outweigh the link's own `color: inherit`). */
-.parentTo {
-  flex: 1;
-}
-
-.parent .parentTo[data-link] {
-  color: var(--link-part);
-}
-
-/* The package it's in (D-240): blue, side by side when several. */
-.parentTo[data-package] {
-  flex: none;
-}
-
-.parent .parentTo[data-link][data-package] {
-  color: var(--accent-blue);
-}
-
-.part {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  padding: var(--space-half) 0;
-}
-
-.tree {
-  flex: none;
-  color: var(--link-part);
-}
-
-.part:hover .x {
-  opacity: 1;
-}
-
 .crit {
   display: grid;
   grid-template-columns: var(--space-4) 1fr auto;
@@ -365,22 +359,10 @@
   color: var(--accent-magenta);
 }
 
-.swatch[data-faint] {
-  opacity: var(--o-dim);
-}
-
 .cats {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-}
-
-.parent[data-none] {
-  color: var(--fg-dim);
-}
-
-.parentPick {
-  flex: 1;
 }
 
 .crit {

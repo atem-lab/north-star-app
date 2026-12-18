@@ -7,14 +7,14 @@ export const FOR = 'for'
 // (`--link-<group>`) and the plane's filter go by; in the filter's and the link bar's order. A kind is named nowhere
 // else: the type, the agent's choices and the order it reads them in come from here.
 export const LINK_KINDS = [
-  { kind: 'solves', label: 'solves', group: 'solves' },
-  { kind: 'part-of', label: 'part of', group: 'part' },
-  { kind: 'competes-with', label: 'competes', group: 'competes' },
-  { kind: 'contradicts', label: 'contradicts', group: 'clashes' },
-  { kind: 'inspired-by', label: 'inspired by', group: 'draws' },
-  { kind: 'depends-on', label: 'depends on', group: 'depends' },
-  { kind: 'relates', label: 'relates', group: 'plain' },
-  { kind: FOR, label: 'for', group: 'for' },
+  { kind: 'solves', label: 'solves', back: 'solved by', group: 'solves' },
+  { kind: 'part-of', label: 'part of', back: 'made of', group: 'part' },
+  { kind: 'competes-with', label: 'competes', back: 'competes', group: 'competes' },
+  { kind: 'contradicts', label: 'contradicts', back: 'contradicted by', group: 'clashes' },
+  { kind: 'inspired-by', label: 'inspired by', back: 'inspires', group: 'draws' },
+  { kind: 'depends-on', label: 'depends on', back: 'needed by', group: 'depends' },
+  { kind: 'relates', label: 'relates', back: 'relates', group: 'plain' },
+  { kind: FOR, label: 'for', back: 'tagged', group: 'for' },
 ] as const
 export type KnownKind = (typeof LINK_KINDS)[number]['kind']
 export type LinkGroup = (typeof LINK_KINDS)[number]['group']
@@ -23,6 +23,8 @@ export type EdgeKind = KnownKind | (string & {})
 const BY_KIND = new Map<string, (typeof LINK_KINDS)[number]>(LINK_KINDS.map((k) => [k.kind, k]))
 // A kind nobody knows (old data, another app's) reads as its own name and goes with the plain ones.
 export const linkLabel = (kind: string): string => BY_KIND.get(kind)?.label ?? kind
+// The same link said from the card it points at (`solved by`).
+export const linkBack = (kind: string): string => BY_KIND.get(kind)?.back ?? kind
 export const linkGroup = (kind: string): LinkGroup => BY_KIND.get(kind)?.group ?? 'plain'
 
 // The same kinds in two more orders (tests/unit/sameLists.test.ts holds each to LINK_KINDS): what the agent may pick
