@@ -4,6 +4,7 @@
 // Phase 1 moves every `card.type === '…'` in the app onto these definitions, one step at a time (§9, steps 1.2–1.8).
 import { FOUNDER_PACK } from './packs/founder'
 import { inText, isOwnTypeId, OWN_CARDS } from './ownTypes'
+import { a } from './words'
 import type { AnyType } from './cards'
 import type { Edge, KnownKind } from './edges'
 
@@ -303,10 +304,7 @@ export const typeMap = <V>(pick: (t: CardTypeDef) => V) =>
 export const linkKindFor = (from: AnyType, to: AnyType): KnownKind => findType(from)?.relations.find((r) => r.to === to)?.kind ?? 'relates'
 
 // A type's name in a sentence, with its article: `an idea`, `a business case`.
-export function aType(id: AnyType): string {
-  const word = inText(typeDef(id).name)
-  return `${/^[aeiou]/i.test(word) ? 'an' : 'a'} ${word}`
-}
+export const aType = (id: AnyType): string => a(inText(typeDef(id).name))
 
 // A type's panel with what the workspace's own types' links add to it (phase 5): a section for each link of its own, and
 // one for each own type that links to it, under the name that type gave it. They come before the pack's link sections,
