@@ -1,6 +1,7 @@
 // The workspaces `npm run measure:loads` opens (docs/specs/loads.md): made the same on every run, so what the measure
 // counts (listeners started, documents read) is the same too. Bundle-shaped, as an export's workspace.json holds a
-// workspace (the app's own import makes them: src/data/flowSeed.ts).
+// workspace (the app's own import makes them: src/data/flowSeed.ts, born moved: the six's cards in `cards`, a
+// competitor's features in `items`, `cardsIn: 'cards'` on the workspace, as every live one is since D-499's move).
 // - small: a workspace a week old.
 // - big: as big as the biggest real one measured by hand on 2026-12-03 (39 pieces, 116 cards, about 3,400 matrix
 //   cells, 1,100 comparisons, 240 links): where waiting for everything is felt.
@@ -70,7 +71,8 @@ export const SEEDS = {
 // The workspaces page with many workspaces (REFACTOR-PLAN D1, docs/specs/glance.md): `n` workspaces another person
 // shares with you, each visited by you, with their changes since, tasks they gave you (one finished), its picture,
 // and in the ones you own someone asking to join. Written past the rules (the emulator's admin), as a team's months
-// would leave them: the documents' paths and fields, in the order to write them.
+// would leave them: the documents' paths and fields, in the order to write them. Each kept as moved (`cardsIn`), as the
+// rules have every new workspace.
 export function manyWorkspaces(me, other, n = 20, now = Date.now()) {
   const docs = []
   const put = (path, fields) => docs.push({ path, fields })
@@ -78,7 +80,7 @@ export function manyWorkspaces(me, other, n = 20, now = Date.now()) {
   for (let i = 0; i < n; i++) {
     const wid = `many-${me.slice(0, 8)}-${i}`
     const owner = i % 2 === 0
-    put(`workspaces/${wid}`, { name: `Team ${i + 1}`, ownerId: other, memberIds: [other, me], roles: { [other]: 'owner', [me]: owner ? 'owner' : 'editor' }, inviteCode: `MANY${String(i).padStart(4, '0')}`, createdAt: now - (n - i) * 86_400_000 })
+    put(`workspaces/${wid}`, { name: `Team ${i + 1}`, ownerId: other, memberIds: [other, me], roles: { [other]: 'owner', [me]: owner ? 'owner' : 'editor' }, inviteCode: `MANY${String(i).padStart(4, '0')}`, cardsIn: 'cards', createdAt: now - (n - i) * 86_400_000 })
     put(`workspaces/${wid}/members/${me}`, { name: 'Me', joinedAt: now - 30 * 86_400_000 })
     put(`workspaces/${wid}/members/${other}`, { name: 'Ayla Kaya', joinedAt: now - 30 * 86_400_000 })
     put(`workspaces/${wid}/threadReads/${me}`, { seen: {}, visited, tasks: visited, updatedAt: visited })

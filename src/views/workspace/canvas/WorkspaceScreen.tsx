@@ -48,7 +48,9 @@ export function WorkspaceScreen({ shown, loading = false, editor, settings, sett
   const focused = focusId ? pieces.find((p) => p.id === focusId) : undefined
   const placePage = usePlace((s) => (s.page ? s.open : null))
   return (
-    <div className={styles.app} data-app>
+    // `main`: where the keyboard's place goes when what held it has gone (a window closing after what opened it went,
+    // focus.ts), as on the workspaces page; focusable by script only.
+    <main className={styles.app} data-app>
       <Spine
         name={workspace.name}
         // The canvas shown, its box opening the canvases (D-302); not on a page, where the canvases' switch isn't the
@@ -86,7 +88,7 @@ export function WorkspaceScreen({ shown, loading = false, editor, settings, sett
           scene shows it as the app does. */}
       <Toast />
       {children}
-    </div>
+    </main>
   )
 }
 

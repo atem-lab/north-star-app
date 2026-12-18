@@ -5,6 +5,7 @@
 import { aim, cursor, wait, type Scene } from '../director'
 import { stage, view } from '../fixtures/o10'
 import panel from './card-panel'
+import { retypeWindow } from '../../views/workspace/cardTypes/cardTypes.parts'
 
 const CARD = '[data-target="card:r-greasy"]'
 
@@ -27,6 +28,8 @@ const scene: Scene = {
   length: 7200,
   poster: 6300,
   setup: [...stage('card-retype'), view(0.78, 16, 22)],
+  // The window that asks first is fetched when opened (cardTypes.parts.ts): here before the first frame.
+  parts: [retypeWindow],
   steps: [
     { at: 300, do: cursor.to(aim(CARD, 0.5, 0.55), 800) },
     { do: wait(250) },

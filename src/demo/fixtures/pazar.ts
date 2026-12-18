@@ -37,6 +37,8 @@ export const workspace: WithId<Workspace> = {
   roles: { [DEMO_USER.uid]: 'owner', [PEOPLE.ayla.uid]: 'editor', [PEOPLE.jonas.uid]: 'editor', [PEOPLE.lena.uid]: 'viewer' },
   inviteCode: '',
   createdAt: AT,
+  // Its cards kept in one collection, as every live workspace's are since D-499's move (planted so by memory/world.ts).
+  cardsIn: 'cards',
 }
 
 // ——— pieces on the canvas ———

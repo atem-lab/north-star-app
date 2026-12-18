@@ -1,6 +1,8 @@
 // Card types made by people (D-499 step 3.1, docs/specs/card-types.md) as situations (D-472, docs/specs/situations.md):
 // the window opened from a plane's `+`, a type named in it, and that type's card in the `+`; a viewer reads the types,
-// and an editor reads the Founder pack's (`see its type…`, never `edit`); Settings' page of them, opening one over itself.
+// and an editor reads the Founder pack's (`see its type…`, never `edit`); Settings' page of them, opening one over itself;
+// on Pazar, kept as every moved workspace (D-499's move), a card's type changed, and each write of the window and of a
+// card's type refused by the rules; the window's code slow and failing.
 import type { Situation } from '../../../situations/situation'
 
 // Pressed in the page by its selector: the menu's rows and the side list's item say their words in capitals.
@@ -19,6 +21,57 @@ const rightClickLastCard = () => {
 // The menu's row for the card's type, and what it says (its label, without its icon's words).
 const TYPE_ROW = '[role=menu] [data-key="type"]'
 const rowWords = (sel: string) => document.querySelector(sel)?.textContent?.trim().toLowerCase() ?? ''
+
+type S = Parameters<NonNullable<Situation['steps']>>[0]
+
+// A card's right-click on 01 Lunch, its `change type…`, `idea` picked and `make it an idea` pressed: what each retype
+// situation does, the write landing or refused.
+const retypeGreasy = async (s: S) => {
+  await s.sees('Delivery lunch is greasy')
+  await s.read(() => {
+    const card = [...document.querySelectorAll('[data-target="card:r-greasy"]')].at(-1)
+    const r = card?.getBoundingClientRect()
+    if (r) card!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, button: 2 }))
+  })
+  await s.until('its menu should offer change type…', () => s.read(() => !!document.querySelector('[role=menu] [data-key="retype"]')))
+  await s.read(click, '[role=menu] [data-key="retype"]')
+  await s.sees('Make Delivery lunch is greasy')
+  await s.until('the window should offer idea', () =>
+    s.read(() => {
+      const b = [...document.querySelectorAll<HTMLElement>('[role=dialog] button, [role=dialog] [role=tab], [role=dialog] [role=radio]')].filter((e) => e.textContent?.trim().toLowerCase() === 'idea').at(-1)
+      b?.click()
+      return !!b
+    }),
+  )
+  await s.press('make it an idea')
+}
+const typeOf = (s: S) =>
+  s.read(() => {
+    const at = [...document.querySelectorAll('[data-target="card:r-greasy"]')].at(-1)
+    return (at?.matches('[data-type]') ? at : at?.querySelector('[data-type]'))?.getAttribute('data-type') ?? null
+  })
+
+// The + menu's `card types…` pressed on 01 Lunch.
+const openTypes = async (s: S) => {
+  await s.sees('Office workers')
+  await s.press('Add to the plane')
+  await s.until('the + menu should offer card types…', () => s.read(() => !!document.querySelector('[data-learn="plus-menu"] [data-key="types"]')))
+  await s.read(click, '[data-learn="plus-menu"] [data-key="types"]')
+}
+
+// The card types window on Pazar's own type, Supplier (the stage's seed).
+const openSupplier = async (s: S) => {
+  await openTypes(s)
+  await s.sees('Founder pack')
+  await s.until('the window should list Suppliers', () =>
+    s.read(() => {
+      const b = [...document.querySelectorAll<HTMLElement>('[role=dialog] button, [role=dialog] [role=option], [role=dialog] a')].filter((e) => e.textContent?.trim().toLowerCase() === 'suppliers').at(-1)
+      b?.click()
+      return !!b
+    }),
+  )
+  await s.until('the window should show Supplier', () => s.read(() => !!document.querySelector('[aria-label="Its name"]')))
+}
 
 const situations: Situation[] = [
   {
@@ -106,6 +159,157 @@ const situations: Situation[] = [
       await s.sees('Founder pack')
     },
     covers: ['path:settings/types'],
+    from: 'D-499',
+  },
+  {
+    name: "card types: a card's type changed on a moved workspace",
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    sees: 'Pazar keeps its cards in one collection: a problem’s right-click `change type…`, `idea`, `make it an idea`, and the card is an idea where it was.',
+    steps: async (s) => {
+      await s.sees('Delivery lunch is greasy')
+      s.check('the card should start a problem', (await typeOf(s)) === 'problem')
+      await retypeGreasy(s)
+      await s.until('the card should be an idea', async () => (await typeOf(s)) === 'idea')
+    },
+    from: 'D-499',
+  },
+  {
+    name: "card types: a card's type change refused",
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    given: { faults: ['write:cards:refused'] },
+    sees: 'The rules refuse the change: the foot says it couldn’t make the card an idea, and the card is still a problem.',
+    steps: async (s) => {
+      await retypeGreasy(s)
+      await s.sees('the server refused it')
+      await s.until('the card should be a problem again', async () => (await typeOf(s)) === 'problem')
+    },
+    covers: ['action:make * *:refused'],
+    from: 'D-499',
+  },
+  {
+    name: 'card types: a type’s change refused',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    given: { faults: ['write:cardTypes:refused'] },
+    sees: 'Supplier renamed Grower in the window: the rules refuse it, the foot says so, and the type is still Supplier (its list says Suppliers).',
+    steps: async (s) => {
+      await openSupplier(s)
+      await s.read(() => {
+        const f = document.querySelector<HTMLInputElement | HTMLTextAreaElement>('[aria-label="Its name"]')
+        f?.focus()
+        f?.select()
+      })
+      await s.type('Grower')
+      await s.key('Enter')
+      await s.sees('the server refused it')
+      s.check('its list should still say Suppliers', await s.read(() => [...document.querySelectorAll('[role=dialog] button, [role=dialog] [role=option], [role=dialog] a')].some((e) => e.textContent?.trim().toLowerCase() === 'suppliers')))
+    },
+    covers: ['action:change the card type *:refused', 'data:cardTypes:write-refused'],
+    from: 'D-499',
+  },
+  {
+    name: 'card types: a type’s delete refused',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    given: { faults: ['write:cardTypes:refused'] },
+    sees: 'Supplier’s `delete`, asked and confirmed: the rules refuse it, the foot says so, and Supplier is still in the +.',
+    steps: async (s) => {
+      await openSupplier(s)
+      await s.press('delete')
+      await s.press('delete the type')
+      await s.sees('the server refused it')
+      await s.key('Escape')
+      await s.until('the window should close', () => s.read(() => !document.querySelector('[role=dialog]')))
+      await s.press('Add to the plane')
+      await s.until('Supplier should still be in the +', () => s.read(() => !!document.querySelector('[data-learn="plus-menu"] [data-key="ct-supplier"]')))
+    },
+    covers: ['action:delete the card type *:refused'],
+    from: 'D-499',
+  },
+  {
+    name: "card types: a workspace's own types can't be read",
+    system: 'data',
+    page: 'workspace',
+    path: '/workspaces/pazar',
+    given: { faults: ['listen:cardTypes:fails'] },
+    sees: "Pazar's own types are part of it: Part of this workspace couldn't be read, with reload and the way back.",
+    steps: async (s) => {
+      await s.sees('Part of this workspace couldn’t be read')
+      await s.sees('back to workspaces')
+    },
+    covers: ['data:cardTypes:read-fails'],
+    from: 'D-499',
+  },
+  {
+    name: "card types: changing a card's type comes slowly",
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    given: { faults: ['code:changing a card’s type:slow:2500'] },
+    sees: "A problem's `change type…`: nothing stands in its place while its code comes, then the window asking first; the change goes through.",
+    steps: async (s) => {
+      await retypeGreasy(s)
+      await s.until('the card should be an idea', async () => (await typeOf(s)) === 'idea')
+    },
+    covers: ['part:card types: changing a card’s type:waits'],
+    from: 'D-499',
+  },
+  {
+    name: "card types: changing a card's type can't come",
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    given: { faults: ['code:changing a card’s type:fails'] },
+    sees: "A problem's `change type…`: it says it couldn't be fetched, with `try again`; the card is still a problem.",
+    steps: async (s) => {
+      await s.sees('Delivery lunch is greasy')
+      await s.read(() => {
+        const card = [...document.querySelectorAll('[data-target="card:r-greasy"]')].at(-1)
+        const r = card?.getBoundingClientRect()
+        if (r) card!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, button: 2 }))
+      })
+      await s.until('its menu should offer change type…', () => s.read(() => !!document.querySelector('[role=menu] [data-key="retype"]')))
+      await s.read(click, '[role=menu] [data-key="retype"]')
+      await s.sees('couldn’t be fetched')
+      s.check('the card should still be a problem', (await typeOf(s)) === 'problem')
+    },
+    covers: ['part:card types: changing a card’s type:fails'],
+    from: 'D-499',
+  },
+  {
+    name: 'card types: the window comes slowly',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    given: { faults: ['code:card types: the window:slow:2500'] },
+    sees: '`card types…` pressed: nothing stands in its place while its code comes, then the window on the customer.',
+    steps: async (s) => {
+      await openTypes(s)
+      s.check('no window yet while its code comes', !(await s.read(() => document.body.textContent?.includes('Founder pack'))))
+      await s.sees('Founder pack')
+    },
+    covers: ['part:card types: the window:waits'],
+    from: 'D-499',
+  },
+  {
+    name: 'card types: the window can’t come',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    given: { faults: ['code:card types: the window:fails'] },
+    sees: '`card types…` pressed: it says the window couldn’t be fetched, with `try again`; the plane goes on.',
+    steps: async (s) => {
+      await openTypes(s)
+      await s.sees('couldn’t be fetched')
+      await s.sees('Office workers')
+    },
+    covers: ['part:card types: the window:fails'],
     from: 'D-499',
   },
 ]

@@ -2,8 +2,13 @@
 // is, and `plant` writing it into Firebase in memory as the app's own documents. The one way made-up data comes in: the
 // situations' stage builds its world from the address (src/situations/firebase/seed.ts); the gallery's examples, the
 // lessons' scenes and the flows' stages will too. A workspace is a fixture (src/demo/fixtures/), turned into its
-// documents by ops/docs.ts' `toDocs` (held to the round trip by tests/unit/ops.test.ts).
+// documents by ops/docs.ts' `toDocs` (held to the round trip by tests/unit/ops.test.ts). A workspace whose doc says
+// `cardsIn: 'cards'` (as every live one is since D-499's move, and Pazar is) is planted as the move left it: the six's
+// cards in `cards`, a competitor's features in `items`, through the move's own converters (model/cardMove.ts).
 import { toDocs } from '../ops/docs'
+import { cardsMoved, COMPETITOR_FEATURES, ITEMS, toCardsDoc, toItemDoc } from '../model/cardMove'
+import { OWN_CARDS } from '../model/ownTypes'
+import { TYPE_OF_COLLECTION } from '../model/fromDocs'
 import type { WorkspaceCtx } from '../data/wsStore'
 import { LESSONS } from '../onboarding/lessons'
 import { RELEASES } from '../onboarding/releases'
@@ -43,9 +48,16 @@ const without = ({ id: _id, ...rest }: Record<string, unknown>) => rest
 export function docsOf(ws: Omit<WorkspaceCtx, 'canvas'>): Record<string, object> {
   const { wid, workspace } = ws
   const docs: Record<string, object> = { [`workspaces/${wid}`]: without(workspace as unknown as Record<string, unknown>) }
+  const moved = cardsMoved(workspace)
   for (const [coll, byId] of toDocs({ ...ws, canvas: 'main' })) {
     if (coll === 'workspace') continue
-    for (const [id, d] of byId) docs[coll === 'docBodies' ? `workspaces/${wid}/documents/${id}/content/body` : `workspaces/${wid}/${coll}/${id}`] = without(d)
+    const type = moved && Object.hasOwn(TYPE_OF_COLLECTION, coll) ? TYPE_OF_COLLECTION[coll] : undefined
+    const rows = moved && coll === COMPETITOR_FEATURES
+    for (const [id, d] of byId) {
+      if (type) docs[`workspaces/${wid}/${OWN_CARDS}/${id}`] = toCardsDoc(type, without(d))
+      else if (rows) docs[`workspaces/${wid}/${ITEMS}/${id}`] = toItemDoc(without(d))
+      else docs[coll === 'docBodies' ? `workspaces/${wid}/documents/${id}/content/body` : `workspaces/${wid}/${coll}/${id}`] = without(d)
+    }
   }
   return docs
 }

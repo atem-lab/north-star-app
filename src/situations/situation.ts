@@ -9,7 +9,8 @@ export type PersonKey = 'owner' | 'editor' | 'viewer' | 'new' | 'invited' | 'ask
 export type Device = 'desktop' | 'laptop' | 'tablet' | 'phone'
 export type Given = {
   person?: PersonKey
-  data?: 'pazar' | 'none'
+  // `pazar-old`: Pazar's cards kept as before D-499's move, in the six's own collections.
+  data?: 'pazar' | 'pazar-old' | 'none'
   // `door:name part:how[:ms]` (src/situations/faults.ts).
   faults?: string[]
   theme?: 'dark' | 'light' | 'system'
