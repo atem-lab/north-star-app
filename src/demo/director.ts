@@ -90,9 +90,15 @@ const describe = (el: Element) => `${el.tagName.toLowerCase()}${el.getAttribute(
 let capture: Element | null = null
 
 // A pointer capture on a made-up pointer would throw (no such pointer); here it routes the moves to the element, as a
-// real capture does.
-Element.prototype.setPointerCapture = function (this: Element) {
+// real capture does. A real pointer (a flow's mouse on the stage) is captured for real too.
+const realCapture = Element.prototype.setPointerCapture
+Element.prototype.setPointerCapture = function (this: Element, id: number) {
   capture = this
+  try {
+    realCapture.call(this, id)
+  } catch {
+    // The hand's pointer: the browser knows no such one.
+  }
 }
 Element.prototype.releasePointerCapture = function (this: Element) {
   if (capture === this) capture = null

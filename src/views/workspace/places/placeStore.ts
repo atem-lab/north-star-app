@@ -16,12 +16,14 @@ type State = {
   page: boolean
   // A column's width, dragged at its right edge (null: the right panel's, `--panel-w`); this tab's.
   width: number | null
+  // As the page, a deck's days under its board (the spine's `days`).
+  days: boolean
   // What Tasks shows (its tab: a deck's id, `mine`, `all`; with a deck's days beside it on the page); null: its own pick.
   // `linked`: opened from a plane's dock (D-300 → D-419): that plane's deck, `⇆ linked to` it, only its cards' tasks.
   tasks: { tab: string; days: boolean; linked?: string | null } | null
 }
 
-export const usePlace = create<State>(() => ({ open: null, page: false, width: null, tasks: null }))
+export const usePlace = create<State>(() => ({ open: null, page: false, width: null, days: true, tasks: null }))
 
 const talking = (s: { inbox: boolean; openId: string | null; draft: unknown }) => s.inbox || !!s.openId || !!s.draft
 
@@ -60,6 +62,7 @@ export function openTasks(tab: string, days = false, linked: string | null = nul
     open: 'tasks',
     // A deck's days as the page, unless it's a plane's (that stays beside the plane, the days in the column).
     page: (days && !linked) || (s.open === 'tasks' && s.page),
+    days: s.days || days,
     tasks: { tab, days, linked },
     // From a plane, room for its deck's columns beside it.
     width: linked ? linkedWidth(s.width) : s.width,
@@ -82,5 +85,18 @@ function linkedWidth(now: number | null) {
   return Math.round(Math.min(PANEL_W.max, Math.max(PANEL_W.min, want)))
 }
 
-// A column's right edge dragged to `right` (screen x), from the rail's edge `from`.
-export const dragWidth = (from: number, right: number) => usePlace.setState({ width: Math.round(Math.min(PANEL_W.max, Math.max(PANEL_W.min, right - from))) })
+// How wide the open place's column is, and where its right edge stands on the screen.
+export const placeWidth = () => usePlace.getState().width ?? tokenPx('--panel-w')
+export const placeEdge = () => tokenPx('--sheet-rail-w') + placeWidth()
+// Past the middle of the window a place is the page, not a column (D-516); never before a column's least width.
+const asPageAt = () => Math.max(window.innerWidth / 2, tokenPx('--sheet-rail-w') + PANEL_W.min + tokenPx('--space-12'))
+
+// A column's right edge dragged to `right` (screen x): it goes where the pointer does, past the middle too, so it's
+// seen on its way to being the page. Let go there it is the page, the column its old width again behind it; let go
+// before, the column is that wide.
+export const dragPlace = (right: number) => usePlace.setState({ width: Math.round(Math.max(PANEL_W.min, right - tokenPx('--sheet-rail-w'))) })
+export function dropPlace(right: number, was: number | null) {
+  if (right > asPageAt()) usePlace.setState({ page: true, width: was })
+  else usePlace.setState({ page: false, width: Math.round(Math.min(asPageAt() - tokenPx('--sheet-rail-w'), Math.max(PANEL_W.min, right - tokenPx('--sheet-rail-w')))) })
+}
+export const staysPage = (right: number) => right > asPageAt()

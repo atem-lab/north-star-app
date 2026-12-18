@@ -28,12 +28,11 @@ import { useEscapeLayer } from '../../../ui/foundation/useEscapeLayer'
 import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Choice } from '../../../ui/primitives/Choice'
-import { Field } from '../../../ui/primitives/Field'
 import { Label } from '../../../ui/primitives/Label'
 import { Empty } from '../../../ui/primitives/Empty'
-import { BinIcon, CloseIcon, DownloadIcon, EditIcon, FolderIcon, WriteIcon } from '../../../ui/primitives/hudIcons'
+import { BinIcon, DownloadIcon, EditIcon, FolderIcon, WriteIcon } from '../../../ui/primitives/hudIcons'
 import { CardRow } from '../cards/CardRow'
-import { PlaceFind } from '../places/Places'
+import { PlaceFind, PlaceHead, PlaceSpread } from '../places/Places'
 import { setPage, usePlace } from '../places/placeStore'
 import { DocContent, KindMark, lengthOf } from './DocContent'
 import { DocRead } from './DocumentPiece'
@@ -297,32 +296,41 @@ function DocsPage({ s }: { s: Shown }) {
   const lit = open ? folderOf(open, folders) : k ? undefined : s.at
   return (
     <div className={styles.pageRoot}>
-      <div className={styles.explorer}>
-        <Tree s={s} lit={lit} />
+      <PlaceSpread
+        side={
+          <>
+            <PlaceHead place="docs" />
+            {/* Nothing kept yet, nothing to find. */}
+            {s.docs.length > 0 && <PlaceFind value={s.q} onChange={(v) => useDocsAt.setState({ q: v, open: null })} label="Find in Docs" />}
+            <Tree s={s} lit={lit} />
+          </>
+        }
+        title={<PathBar s={s} lit={lit} />}
+        picked={!!open || !!k || !!s.at || !s.docs.length}
+      >
         <section className={styles.main} aria-label={open ? open.title || 'untitled' : k ? 'Found' : s.where}>
-          <PathBar s={s} lit={lit} />
           {open ? <ReadPage key={open.id} d={open} s={s} /> : <Contents s={s} view={view} />}
         </section>
-      </div>
-      {open ? (
-        <DocDock d={open} />
-      ) : (
-        (here.length > 0 || !!s.kind) && (
-          <Console at="foot" className={styles.dock} data-reduced={isReducedMotion() || undefined} aria-label="Docs" name="docs" info={k ? `${here.length} found` : plural(here.length, 'document')} {...stopCanvas}>
-            <ButtonGroup>
-              {(s.kinds.length > 1 || s.kind) && (
-                <Select<string>
-                  ariaLabel="Which kinds"
-                  value={s.kind ?? ALL_KINDS}
-                  options={[{ value: ALL_KINDS, label: 'every kind' }, ...s.kinds.map((x) => ({ value: x as string, label: KIND_NAME[x] }))]}
-                  onChange={(v) => useDocsAt.setState({ kind: v === ALL_KINDS ? null : (v as Doc['kind']) })}
-                />
-              )}
-              <Choice bare label="Show as" options={VIEWS} value={view} onChange={setView} />
-            </ButtonGroup>
-          </Console>
-        )
-      )}
+        {open ? (
+          <DocDock d={open} />
+        ) : (
+          (here.length > 0 || !!s.kind) && (
+            <Console at="foot" className={styles.dock} data-reduced={isReducedMotion() || undefined} aria-label="Docs" name="docs" info={k ? `${here.length} found` : plural(here.length, 'document')} {...stopCanvas}>
+              <ButtonGroup>
+                {(s.kinds.length > 1 || s.kind) && (
+                  <Select<string>
+                    ariaLabel="Which kinds"
+                    value={s.kind ?? ALL_KINDS}
+                    options={[{ value: ALL_KINDS, label: 'every kind' }, ...s.kinds.map((x) => ({ value: x as string, label: KIND_NAME[x] }))]}
+                    onChange={(v) => useDocsAt.setState({ kind: v === ALL_KINDS ? null : (v as Doc['kind']) })}
+                  />
+                )}
+                <Choice bare label="Show as" options={VIEWS} value={view} onChange={setView} />
+              </ButtonGroup>
+            </Console>
+          )
+        )}
+      </PlaceSpread>
     </div>
   )
 }
@@ -406,15 +414,14 @@ function Tree({ s, lit }: { s: Shown; lit: string | null | undefined }) {
 }
 
 // Where you are, over the list or the document: All files / a folder / the one open, each part going there, the last
-// one where you are (a document read: its name); found, it says so. At its end the find.
+// one where you are (a document read: its name); found, it says so.
 function PathBar({ s, lit }: { s: Shown; lit: string | null | undefined }) {
-  const { folders, docs, q, k, open, subs, here } = s
+  const { folders, q, k, open, subs, here } = s
   const way = lit === undefined ? [] : [{ id: null as string | null, name: TOP }, ...folderPath(lit, folders)]
   const last = open ? open.title || 'untitled' : k ? `found “${q.trim()}”` : undefined
   const holds = k ? `${here.length || 'nothing'} in docs` : [subs.length ? plural(subs.length, 'folder') : '', here.length ? plural(here.length, 'document') : subs.length ? '' : 'empty'].filter(Boolean).join(' · ')
   return (
-    <header className={styles.bar}>
-      <p className={styles.path} aria-label="Where you are">
+          <p className={styles.path} aria-label="Where you are">
         {/* Found, nothing lit: the find is from the top. */}
         {(lit === undefined ? [{ id: null as string | null, name: 'Docs' }] : way).map((f, i, all) =>
           i === all.length - 1 && !last ? (
@@ -439,19 +446,6 @@ function PathBar({ s, lit }: { s: Shown; lit: string | null | undefined }) {
         )}
         {!open && <span className={styles.holds}>{holds}</span>}
       </p>
-      {/* Nothing kept yet, nothing to find. */}
-      {docs.length > 0 && (
-        <span className={styles.find}>
-          <Label>find</Label>
-          <Field value={q} onChange={(v) => useDocsAt.setState({ q: v, open: null })} onEscape={() => useDocsAt.setState({ q: '' })} label="Find in Docs" placeholder="in every folder" />
-          {q && (
-            <Button icon size="sm" label="Clear the find" onClick={() => useDocsAt.setState({ q: '' })}>
-              <CloseIcon />
-            </Button>
-          )}
-        </span>
-      )}
-    </header>
   )
 }
 

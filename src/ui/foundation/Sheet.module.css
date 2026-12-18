@@ -52,3 +52,13 @@
 :is(.hole, .rim)[data-reduced] {
   transition: none;
 }
+
+/* A place becoming the page, or coming back from it (D-516, Places.tsx): its column gives way at once and the page's own
+   edge travels, so the sheet takes no time and casts nothing on the left meanwhile. */
+:global([data-place-moving]) :is(.hole, .rim) {
+  transition: none;
+}
+
+:global([data-place-moving]) .rim {
+  clip-path: inset(0 -100vmax 0 0);
+}

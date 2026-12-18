@@ -48,6 +48,13 @@ export const DeckIcon = () => (
   </Icon>
 )
 
+// A deck's days, under its board: bars along a strip of days.
+export const DaysIcon = () => (
+  <Icon>
+    <path d="M1.75 3.25h14.5M4.5 1.75v3M9 1.75v3M13.5 1.75v3M2.75 8.25h7M6.75 11.75h8M4.75 15.25h5" />
+  </Icon>
+)
+
 // A folder (D-415): its tab on the left, its body under it.
 export const FolderIcon = () => (
   <Icon>

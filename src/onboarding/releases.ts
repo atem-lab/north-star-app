@@ -36,6 +36,8 @@ export const RELEASES: readonly Release[] = [
     items: [
       // D-516 steps 2 and 3: the opened card in the middle and lit, its panel only what it holds.
       { title: 'What you open, in the middle', tab: 'cards', line: 'Open a card: it comes to the middle, what it’s tied to lit. Its panel shows what it holds; `Add` has the rest.', scene: 'card-panel', lessons: ['card-panel'] },
+      // D-516 step 5: a place's page.
+      { title: 'A place, pulled open', tab: 'places', line: 'Drag the edge of Talk, Tasks or Docs past the middle: it pushes the canvas off and takes the whole window. `esc` puts it back.', scene: 'side-view', lessons: ['side-view', 'docs', 'comment'] },
     ],
   },
   {

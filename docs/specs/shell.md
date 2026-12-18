@@ -89,6 +89,10 @@ After a design review of every place (a subagent judging screenshots against the
 
 ## The page is the whole window (D-457, 2026-12-03)
 
+_Since D-516 (docs/specs/panels.md, step 5) the page comes by its column's edge pushing the canvas off, not by focus's
+ink; the column's list stays at its left with what's open beside it, their heads on one line; its actions are in the
+spine, not on a row on top; Tasks' decks are that list. Where this section and the next say otherwise, that holds._
+
 - **It looks as a piece in focus does:** the window's black, the breadcrumb alone on top ending with the place's name
   (`workspaces / Pazar / Tasks`), the HUD's buttons on the left, a dock on the foot where what's shown has one. No head
   band and no name of its own (this replaces "one head" above for the page; beside the canvas the head stays).

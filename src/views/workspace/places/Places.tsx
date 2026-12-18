@@ -1,14 +1,14 @@
-// A place beside the canvas, and a place as the page (D-412, docs/specs/shell.md).
-// - PlaceColumn: a column on the left ground, beside the HUD's rail (EdgeColumn, D-387, D-395): the place's name and
-//   its tools in the head with `full` and `×`; its right edge dragged.
-// - PlacePage: the place as the whole window, as the canvas is and a piece in focus (D-457): only the breadcrumb on
-//   top, ending with its name; what it shows and its tools on that row, at the right, `beside the canvas` last; Escape
-//   back beside the canvas. It spreads from its column cell by cell, as a focus does, and draws back into it. The
-//   canvas stays mounted under it, hidden once it has arrived (CanvasBehind), so its camera and selection are as they were.
+// A place beside the canvas, and a place as the page (D-412, D-516, docs/specs/shell.md, docs/specs/panels.md).
+// - PlaceColumn: a column on the left ground, beside the spine (EdgeColumn, D-387, D-395): the place's name and its
+//   tools in the head with `full` and `×`; its right edge dragged, past the middle of the window it's the page.
+// - PlacePage: the place as the whole window, as the canvas is and a piece in focus. Its column's edge moves across and
+//   pushes the canvas off, the list staying where it is, and what's open fills the room it leaves; back the same way.
+//   Its tools are in the spine (SideNav). Escape back beside the canvas. The canvas stays mounted under it, hidden once
+//   the edge has arrived (CanvasBehind), so its camera and selection are as they were.
+// - PlaceSpread: what a page is made of, its list and the thing open.
 // - Places: what WorkspaceScreen mounts: Tasks' and Docs' column or page (Talk draws its own, ThreadInbox, into the
 //   page's host).
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { EdgeColumn } from '../../../ui/patterns/EdgeColumn'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Field } from '../../../ui/primitives/Field'
@@ -18,68 +18,86 @@ import { DragLine } from '../../../ui/primitives/DragLine'
 import { stopCanvas } from '../../../ui/foundation/canvasGuard'
 import { useEscapeLayer } from '../../../ui/foundation/useEscapeLayer'
 import { tokenPx } from '../../../styles/cssToken'
-import { ink, RAGGED } from '../../../ui/foundation/ink'
 import { DUR } from '../../../ui/foundation/motion'
 import { isReducedMotion } from '../../../state/motion'
 import { create } from 'zustand'
 import { AnimatePresence } from 'motion/react'
-import { closePlace, dragWidth, PLACE_NAME, setPage, usePlace, type Place } from './placeStore'
+import { closePlace, dragPlace, dropPlace, PLACE_NAME, placeEdge, setPage, staysPage, usePlace, type Place } from './placeStore'
 import { TasksPlace } from '../deck/TasksPlace'
 import { DocsHeadTools, DocsPlace } from '../documents/DocsPlace'
 import { usePageHost } from './pageHost'
 import styles from './Places.module.css'
 
 
-// The page on its way (D-457): `shown` from `full` until it has drawn back into its column (so what's in it stays while
-// it leaves), `arrived` once it covers the window (the canvas under it is hidden from then).
-const usePageWay = create<{ shown: boolean; arrived: boolean }>(() => ({ shown: false, arrived: false }))
-// Whether the page is drawn: it is the page, or it's still drawing back. Talk reads it for what it draws into the host.
-export function usePageShown(place: Place) {
-  const page = usePlace((s) => s.open === place && s.page)
-  const shown = usePageWay((s) => s.shown)
-  const open = usePlace((s) => s.open === place)
-  return page || (open && shown)
-}
+// The page on its way (D-516): which place is drawn as the page, from when it's asked for until its edge is back where
+// it came from (so what's in it stays while it leaves), and `arrived` once it covers the window (the canvas under it is
+// hidden from then). `from`: where its edge sets off, in screen px: its column's, else the spine's.
+type Way = { shown: Place | null; arrived: boolean; from: number }
+const usePageWay = create<Way>(() => ({ shown: null, arrived: false, from: 0 }))
+// While the edge moves the root says so (`data-place-moving`): the column and its page take each other's place at once,
+// so the one edge that travels is the page's (Sheet.module.css, EdgeColumn.module.css).
+const moving = (on: boolean) => document.documentElement.toggleAttribute('data-place-moving', on)
+// Heard before anything is drawn again: the width the column had, the sheet already told to take no time.
+usePlace.subscribe((s, was) => {
+  if (s.open && s.page && !(was.open && was.page)) {
+    moving(true)
+    usePageWay.setState({ shown: s.open, arrived: false, from: was.open ? tokenPx('--sheet-rail-w') + (was.width ?? tokenPx('--panel-w')) : tokenPx('--sheet-rail-w') })
+  } else if (s.open && s.page) usePageWay.setState({ shown: s.open })
+  else if (was.open && was.page) {
+    moving(true)
+    usePageWay.setState({ arrived: false })
+  }
+})
+// Whether the page is drawn: it is the page, or its edge is still on its way back. Talk reads it for what it draws into
+// the page's host.
+export const usePageShown = (place: Place) => usePageWay((s) => s.shown === place)
 
 // Inside the page. Talk draws into the page's host from its own tree, so it says so itself (PageScope).
 const InPage = createContext(false)
 export const PageScope = ({ children }: { children: ReactNode }) => <InPage.Provider value>{children}</InPage.Provider>
 
-// One head for every place (D-419): beside the canvas its name big, what it shows beside it (`after`), its own tools,
-// then `full` and `×` at the right. As the page it has no band and no name (the breadcrumb ends with it, D-457): what
-// it shows and its tools stand on the breadcrumb's row, at the right, over the HUD's bar, `beside the canvas` last.
+// One head for every place (D-419), the same beside the canvas and as the page (D-516): its name, what it shows beside
+// it (`after`), then the arrows that make it the page or put it back beside the canvas, and `×`. Beside the canvas its
+// own tools stand there too; as the page they're in the spine, where the canvas's are otherwise (SideNav).
 export function PlaceHead({ place, after, tools }: { place: Place; after?: ReactNode; tools?: ReactNode }) {
-  const page = usePlace((s) => s.open === place && s.page)
-  const inPage = useContext(InPage)
-  if (inPage)
-    return page
-      ? createPortal( // kit-ok: the page's row over the HUD's bar, which is the app's (D-457)
-          <header className={styles.headBare} data-sheet data-reduced={isReducedMotion() || undefined} {...stopCanvas}>
-            {after}
-            <ButtonGroup>
-              {tools}
-              <Button icon onClick={() => setPage(false)} aria-label="beside the canvas" title="beside the canvas again">
-                <ShrinkIcon />
-              </Button>
-            </ButtonGroup>
-          </header>,
-          document.body,
-        )
-      : null
+  const page = useContext(InPage)
   return (
     <header className={styles.head}>
       <h2 className={styles.title}>{PLACE_NAME[place]}</h2>
       {after}
       <ButtonGroup className={styles.tools}>
-        {tools}
-        <Button icon onClick={() => setPage(true)} aria-label="full" title="the whole window, as the canvas is">
-          <GrowIcon />
-        </Button>
+        {!page && tools}
+        {page ? (
+          <Button icon onClick={() => setPage(false)} aria-label="beside the canvas" title="beside the canvas again">
+            <ShrinkIcon />
+          </Button>
+        ) : (
+          <Button icon onClick={() => setPage(true)} aria-label="full" title="the whole window, as the canvas is">
+            <GrowIcon />
+          </Button>
+        )}
         <Button icon aria-label={`Close ${PLACE_NAME[place]}`} title="close" onClick={closePlace}>
           <CloseIcon />
         </Button>
       </ButtonGroup>
     </header>
+  )
+}
+
+// A place as the page (D-516): what its column held stays where it was, at the left (`side`: the head, the find, the
+// list), and beside it the one thing that's open, under its name (`title`). Their two heads are one line across the
+// page, and the line between them runs from top to foot. Too narrow for two, it shows the open thing (`picked`, which
+// then brings its own way back) or the list.
+export function PlaceSpread({ side, title, picked = true, children }: { side: ReactNode; title?: ReactNode; picked?: boolean; children: ReactNode }) {
+  return (
+    <div className={styles.spread} data-picked={picked || undefined}>
+      <div className={styles.side} data-ground>{side}</div>
+      <div className={styles.main}>
+        {/* With no title the thing open draws its own head there, as tall (a conversation's): the line is the page's. */}
+        <header className={styles.mainHead}>{title}</header>
+        {children}
+      </div>
+    </div>
   )
 }
 
@@ -90,6 +108,20 @@ export function PlaceFind({ value, onChange, label, onClose }: { value: string; 
     <div className={styles.find}>
       <Field size="sm" autoFocus={!!onClose} value={value} onChange={onChange} onEscape={() => (onChange(''), onClose?.())} label={label} placeholder={label.toLowerCase()} />
     </div>
+  )
+}
+
+// A column's right edge, dragged: it goes with the pointer, and let go past the middle of the window it's the page.
+export function PlaceEdge({ place }: { place: Place }) {
+  const was = useRef<number | null>(null)
+  return (
+    <DragLine
+      at="right"
+      label={`${PLACE_NAME[place]}'s width`}
+      onStart={() => (was.current = usePlace.getState().width)}
+      onDrag={(e) => dragPlace(e.clientX)}
+      onEnd={(e) => dropPlace(e.clientX, was.current)}
+    />
   )
 }
 
@@ -107,54 +139,72 @@ function PlaceColumn({ place, tools, head = true, children }: { place: Place; to
       data-off-space
       data-viewer-ok
     >
-      <DragLine at="right" label={`${PLACE_NAME[place]}'s width`} onDrag={(e) => dragWidth(tokenPx('--sheet-rail-w'), e.clientX)} />
+      <PlaceEdge place={place} />
       {head && <PlaceHead place={place} tools={tools} />}
       {children}
     </EdgeColumn>
   )
 }
 
-function PlacePage({ place, head = true, tools, leaving, children }: { place: Place; head?: boolean; tools?: ReactNode; leaving: boolean; children: ReactNode }) {
+function PlacePage({ place, children }: { place: Place; children: ReactNode }) {
   const box = useRef<HTMLElement>(null)
+  const on = usePlace((s) => !!s.open && s.page)
+  const arrived = usePageWay((s) => s.arrived)
+  // Where the edge is, in screen px: what the page shows ends there, the canvas (its shadow on the page) starts there.
+  const [edge, setEdge] = useState(() => (isReducedMotion() ? window.innerWidth : usePageWay.getState().from))
+  const [held, setHeld] = useState(false)
   // Escape steps back beside the canvas first (D-457); the column's own closes the place.
-  useEscapeLayer(() => setPage(false), { root: box, on: !leaving })
-  // The column it spreads from and draws back into, in its own px.
-  const column = () => ({ x: tokenPx('--sheet-rail-w'), y: 0, w: usePlace.getState().width ?? tokenPx('--panel-w'), h: window.innerHeight })
-  const [shade, setShade] = useState(!isReducedMotion())
+  useEscapeLayer(() => setPage(false), { root: box, on })
+  // The edge goes to the window's right, or back to the column's (closed from the page: the spine's).
   useLayoutEffect(() => {
-    const el = box.current
-    if (!el || isReducedMotion()) return void usePageWay.setState({ arrived: true })
-    const raf = requestAnimationFrame(() => setShade(false))
-    const stop = ink(el, column(), 'in', DUR.focusIn, RAGGED, () => usePageWay.setState({ arrived: true }))
-    return () => (stop(), cancelAnimationFrame(raf))
-    // On mount only.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-  useLayoutEffect(() => {
-    const el = box.current
-    if (!leaving) return
-    usePageWay.setState({ arrived: false })
-    if (!el || isReducedMotion()) return void usePageWay.setState({ shown: false })
-    setShade(true)
-    return ink(el, column(), 'out', DUR.focusOut, RAGGED, () => usePageWay.setState({ shown: false }))
-  }, [leaving])
+    // Where it sets off from is laid out first, or it would start where it ends.
+    void box.current?.offsetWidth
+    setEdge(on ? window.innerWidth : usePlace.getState().open ? placeEdge() : tokenPx('--sheet-rail-w'))
+    const there = () => {
+      moving(false)
+      usePageWay.setState(on ? { arrived: true } : { shown: null, arrived: false })
+    }
+    if (isReducedMotion()) return there()
+    const t = setTimeout(there, DUR.slow)
+    return () => clearTimeout(t)
+  }, [on])
+  useEffect(() => () => void moving(false), [])
+  const still = arrived && !held
   return (
     <InPage.Provider value>
-    <section
-      ref={box}
-      {...stopCanvas}
-      className={styles.page}
-      data-shade={shade || undefined}
-      data-sheet
-      role="dialog" /* kit-ok: the page in the canvas's place (D-412): the canvas's keys and wheel step aside for it */
-      aria-label={PLACE_NAME[place]}
-      data-learn={`page-${place}`}
-      data-off-space
-      data-viewer-ok
-    >
-      {head && <PlaceHead place={place} tools={tools} />}
-      <div className={styles.pageBody}>{children}</div>
-    </section>
+      <section
+        ref={box}
+        {...stopCanvas}
+        className={styles.page}
+        style={still ? undefined : { clipPath: `inset(0 calc(100vw - ${edge}px) 0 0)` }}
+        data-held={held || undefined}
+        data-leaving={on ? undefined : ''}
+        data-sheet
+        role="dialog" /* kit-ok: the page in the canvas's place (D-412): the canvas's keys and wheel step aside for it */
+        aria-label={PLACE_NAME[place]}
+        data-learn={`page-${place}`}
+        data-off-space
+        data-viewer-ok
+      >
+        <div className={styles.pageBody}>{children}</div>
+        {/* The page's own edge, dragged back: past the middle of the window it's beside the canvas again. */}
+        {on && (
+          <DragLine
+            at="right"
+            className={styles.pageLine}
+            label={`${PLACE_NAME[place]}, the whole window`}
+            onStart={() => (moving(true), setHeld(true), usePageWay.setState({ arrived: false }))}
+            onDrag={(e) => setEdge(e.clientX)}
+            onEnd={(e) => {
+              setHeld(false)
+              if (!staysPage(e.clientX)) return dropPlace(e.clientX, null)
+              setEdge(window.innerWidth)
+              setTimeout(() => usePlace.getState().page && (moving(false), usePageWay.setState({ arrived: true })), DUR.slow)
+            }}
+          />
+        )}
+      </section>
+      {!still && <div className={styles.push} style={{ transform: `translateX(${edge}px)` }} data-held={held || undefined} aria-hidden />}
     </InPage.Provider>
   )
 }
@@ -178,12 +228,12 @@ export function Places({ editor }: { editor: boolean }) {
   const { open, page } = usePlace()
   // The page stays drawn while it draws back into its column.
   const shown = usePageWay((s) => s.shown)
+  // Mounted with a place already the page (the address, a lesson's stage): it's there, nothing travels.
   useLayoutEffect(() => {
-    if (open && page) usePageWay.setState({ shown: true })
-  }, [open, page])
-  useEffect(() => {
-    if (!open) usePageWay.setState({ shown: false, arrived: false })
-  }, [open])
+    const p = usePlace.getState()
+    if (p.open && p.page && !usePageWay.getState().shown) usePageWay.setState({ shown: p.open, arrived: true, from: window.innerWidth })
+    return () => usePageWay.setState({ shown: null, arrived: false })
+  }, [])
   // Said on the root while a place is open beside the canvas: on a narrow window the agent's closed orb steps aside
   // (Agent.module.css), as the column then reaches the window's right edge, its prompt under the orb.
   useEffect(() => {
@@ -192,9 +242,9 @@ export function Places({ editor }: { editor: boolean }) {
   }, [open, page])
   return (
     <>
-      {open && (page || shown) && (
-        <PlacePage key={open} place={open} head={open === 'docs'} leaving={!page}>
-          {open === 'talk' ? <TalkHost /> : open === 'tasks' ? <TasksPlace page editor={editor} head={(tabs, tools) => <PlaceHead place="tasks" after={tabs} tools={tools} />} /> : <DocsPlace page />}
+      {shown && (
+        <PlacePage place={shown}>
+          {shown === 'talk' ? <TalkHost /> : shown === 'tasks' ? <TasksPlace page editor={editor} head={() => null} /> : <DocsPlace page />}
         </PlacePage>
       )}
       <AnimatePresence>

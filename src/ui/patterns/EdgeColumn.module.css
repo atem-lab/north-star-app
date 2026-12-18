@@ -52,3 +52,8 @@
 .column[data-behind] {
   visibility: hidden;
 }
+
+/* A place becoming the page, or coming back from it (Sheet.module.css): its column is there, or gone, at once. */
+:global([data-place-moving]) .column[data-side='left'] {
+  transition: none;
+}

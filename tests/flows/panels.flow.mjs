@@ -176,6 +176,34 @@ export default [
     },
   },
   {
+    name: "2.13 Docs' edge dragged: past the middle of the window it's the page, its own edge dragged back it's beside the canvas",
+    stage: 'plane-focus',
+    async run(f) {
+      await f.click('button[aria-label^="Docs"]')
+      await f.tick(OPEN)
+      const page = () => f.read(() => !!document.querySelector('section[role=dialog][aria-label="Docs"]'))
+      const line = (label) => f.read((l) => { const r = document.querySelector(`[role=separator][aria-label="${l}"]`).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, window.innerWidth] }, label)
+      const drag = async (label, to) => {
+        const [x, y, W] = await line(label)
+        await f.page.mouse.move(x, y)
+        await f.page.mouse.down()
+        await f.page.mouse.move(W * to, y, { steps: 4 })
+        await f.page.mouse.up()
+        await f.tick(OPEN)
+      }
+      await drag("Docs's width", 0.45)
+      if (await page()) throw new Error('let go before the middle it became the page')
+      await drag("Docs's width", 0.7)
+      if (!(await page())) throw new Error('let go past the middle it is not the page')
+      await f.expect('its column gone', (s) => s.place === 'docs' && s.columns.length === 0)
+      await drag('Docs, the whole window', 0.8)
+      if (!(await page())) throw new Error('let go still past the middle it left the page')
+      await drag('Docs, the whole window', 0.3)
+      if (await page()) throw new Error("dragged back before the middle it's still the page")
+      await f.expect('beside the canvas again', (s) => s.place === 'docs' && s.columns.length === 1)
+    },
+  },
+  {
     name: '2.7 Docs as the page, then beside the canvas again: the focus kept',
     stage: 'plane-focus',
     async run(f) {

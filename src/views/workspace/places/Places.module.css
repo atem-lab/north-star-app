@@ -4,54 +4,112 @@
   font-size: var(--text-sm);
 }
 
-/* The page (D-457): the whole window, as the canvas is, under the HUD and over the canvas. What's in it keeps clear of
-   the breadcrumb's bar on top and of the HUD's buttons on the left. With a column docked on the right
-   what's in it keeps inside the sheet (`--sheet-x1`). Its colour turns with the ink, the ground's where its column lay (`data-shade`). */
+/* The page (D-516): the whole window beside the spine, under the HUD and over the canvas. It is laid out whole from the
+   start and shown up to its edge (`clip-path`, Places.tsx), which travels from its column's to the window's right. With
+   a column docked on the right what's in it keeps inside the sheet (`--sheet-x1`). In dark it
+   has the column's colour, the ground's: it is that column, wider. In light its list stays on the dark ground as the
+   column's did, the thing open on the page's light. */
+:global(:root:not([data-theme='light'])) .page,
+.side {
+  --bg: var(--ground);
+}
+
 .page {
   position: fixed;
   z-index: calc(var(--z-hud) - 1);
   inset: 0;
   display: flex;
   flex-direction: column;
-  padding: var(--hud-h) var(--sheet-x1, 0px) 0 var(--sheet-rail-w);
+  padding: 0 var(--sheet-x1, 0px) 0 var(--sheet-rail-w);
   overflow: hidden;
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-display);
   font-size: var(--text-sm);
-  transition: background-color var(--dur-slow) linear;
+  transition: clip-path var(--dur-slow) var(--ease-out);
 }
 
-.page[data-shade] {
-  background: var(--ground);
+.page[data-leaving] {
+  pointer-events: none;
 }
 
-/* Its head: no band, no name. What it shows and its tools on the breadcrumb's row, at the right, in once the ink is
-   most of the way. */
-.headBare {
+/* The canvas as the edge pushes it: its own edge there, its shadow on the page, as the sheet's on a column. */
+.push {
   position: fixed;
-  z-index: calc(var(--z-hud) + 1);
-  top: 0;
-  right: calc(var(--sheet-x1, 0px) + var(--space-4));
+  z-index: calc(var(--z-hud) - 1);
+  inset: 0;
+  clip-path: inset(0 0 0 -100vmax);
+  box-shadow: var(--sheet-cast) var(--sheet-shade);
+  pointer-events: none;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+:is(.page, .push)[data-held] {
+  transition: none;
+}
+
+/* Where the page's edge is taken back by: the middle of its right side, clear of the orb's corner. */
+.page > .pageLine {
+  top: 25%;
+  right: var(--sheet-x1, 0px);
+  bottom: 25%;
+}
+
+/* Its list and the thing open (PlaceSpread). The list as wide as its column was by default, so it doesn't move. */
+.spread {
+  display: grid;
+  flex: 1;
+  grid-template-columns: min(var(--panel-w), 34cqw) minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.side,
+.main {
+  position: relative;
   display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.side {
+  border-right: var(--line-w) solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* As tall as the place's own head: one line under both. */
+.mainHead {
+  display: flex;
+  flex: none;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
+  box-sizing: border-box;
+  min-width: 0;
   height: var(--hud-h);
-  animation: bareIn var(--dur-fast) var(--dur-slow) linear both;
+  padding: 0 var(--space-6);
+  border-bottom: var(--line-w) solid var(--line);
 }
 
-.headBare[data-reduced] {
-  animation: none;
-}
+@container (max-width: 719px) {
+  .spread {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-@keyframes bareIn {
-  from {
-    opacity: 0;
+  .side {
+    border-right: 0;
+  }
+
+  .spread[data-picked] > .side,
+  .spread:not([data-picked]) > .main {
+    display: none;
   }
 }
 
 .pageBody {
   position: relative;
+  container-type: inline-size;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -79,8 +137,10 @@
   flex: none;
   align-items: center;
   gap: var(--space-2);
+  box-sizing: border-box;
   min-width: 0;
-  padding: var(--space-4) var(--space-3) var(--space-3) var(--space-6);
+  height: var(--hud-h);
+  padding: 0 var(--space-3) 0 var(--space-6);
   border-bottom: var(--line-w) solid var(--line);
 }
 

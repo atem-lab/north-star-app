@@ -16,7 +16,7 @@ export default example({
   name: 'Places',
   place: 'screens/places',
   file: 'src/views/workspace/places/Places.tsx',
-  note: 'Talk, Tasks and Docs (D-412, docs/specs/shell.md): beside the canvas a column on the left ground, `full` the whole window as the canvas is (D-457): the breadcrumb alone on top, its switch and tools on that row, in and out with focus’s ink; the canvas fills the window until something docks',
+  note: 'Talk, Tasks and Docs (D-412, docs/specs/shell.md): beside the canvas a column on the left ground, as the page the whole window (D-516): the column’s edge pushes the canvas off, its list stays where it was, what’s open stands beside it, its actions in the spine; back the same way',
   states: {
     'nothing open': screen({ only: [P.lunch, P.product, P.deck] }),
     'talk beside': screen({ only: [P.lunch, P.product], change: withThreads, then: open('talk') }),

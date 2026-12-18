@@ -19,6 +19,7 @@
 /* YOU · WORKSPACE; a group may name what it's about after it (the workspace). */
 .groupLabel {
   composes: fieldLabel from '../foundation/Frame.module.css';
+  font-family: var(--font-control);
   display: flex;
   align-items: baseline;
   gap: var(--space-2);

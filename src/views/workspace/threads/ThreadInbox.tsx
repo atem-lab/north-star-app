@@ -30,11 +30,9 @@ import { AnimatePresence } from 'motion/react'
 import { Select } from '../../../ui/patterns/Select'
 import { EdgeColumn } from '../../../ui/patterns/EdgeColumn'
 import { createPortal } from 'react-dom'
-import { DragLine } from '../../../ui/primitives/DragLine'
-import { PageScope, PlaceFind, PlaceHead, usePageShown } from '../places/Places'
-import { closePlace, dragWidth, setPage, usePlace } from '../places/placeStore'
+import { PageScope, PlaceEdge, PlaceFind, PlaceHead, PlaceSpread, usePageShown } from '../places/Places'
+import { closePlace, setPage, usePlace } from '../places/placeStore'
 import { usePageHost } from '../places/pageHost'
-import { tokenPx } from '../../../styles/cssToken'
 import styles from './Threads.module.css'
 import { firstName, plural } from '../../../model/words'
 import { cardRefsAsText } from '../../../model/cardRefs'
@@ -229,9 +227,10 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
   // said yet is said there too (`page`).
   const listOf = (page: boolean) => (
     <>
-      {finding && (
+      {/* On the page the find is always there, over the list (its tools are in the spine). */}
+      {(finding || (page && !nothing)) && (
         <div className={styles.findSlot}>
-          <PlaceFind value={q} onChange={setQ} label="Find in Talk" onClose={endFind} />
+          <PlaceFind value={q} onChange={setQ} label="Find in Talk" onClose={page ? undefined : endFind} />
         </div>
       )}
       {naming !== null && !page && <div className={styles.naming}>{nameField()}</div>}
@@ -343,11 +342,16 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
           // docked column does. Without it the canvas took the pointer to pan, and no press in here ever became a click.
           <PageScope>
           <div className={styles.talkPage} {...stopCanvas}>
-            {listHead}
-            <div className={styles.talkGrid} data-open={convo || naming !== null ? true : undefined} data-none={!all.length && !convo ? true : undefined}>
-              <div className={styles.list} data-learn="threads" data-viewer-ok>
-                {listOf(true)}
-              </div>
+            <PlaceSpread
+              picked={!!convo || naming !== null || !all.length}
+              side={
+                <div className={styles.list} data-learn="threads" data-viewer-ok>
+                  {listHead}
+                  {listOf(true)}
+                </div>
+              }
+            >
+            <div className={styles.talkGrid} data-none={!all.length && !convo ? true : undefined}>
               <div className={styles.convo} data-learn="thread-column" data-viewer-ok>
                 {(naming !== null || !pagePanel) && hero}
                 {/* Kept while a channel is named over it, so a reply half typed is still there after. */}
@@ -360,6 +364,7 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
               {/* Its place is kept while nothing is said in it, so the conversation never moves sideways. */}
               {naming === null && convo && thing ? <ThreadAside wid={wid} thread={convo.thread} draft={convo.draft} thing={thing} where={where} channel={onChannel} onShow={show} /> : <div className={styles.margin} aria-hidden />}
             </div>
+            </PlaceSpread>
           </div>
           </PageScope>,
           host,
@@ -386,7 +391,7 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
           data-off-space
           data-viewer-ok
         >
-          <DragLine at="right" label="Talk's width" onDrag={(e) => dragWidth(tokenPx('--sheet-rail-w'), e.clientX)} />
+          <PlaceEdge place="talk" />
           {listHead}
           {panel && !finding && naming === null ? (
             <div className={styles.beside}>

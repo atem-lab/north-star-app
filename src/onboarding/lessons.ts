@@ -481,18 +481,18 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'docs', v: 6, format: 'lesson', roles: ALL, area: 'decks', since: 'D-232, D-412, D-415, D-457, D-459, D-460',
+    id: 'docs', v: 7, format: 'lesson', roles: ALL, area: 'decks', since: 'D-232, D-412, D-415, D-457, D-459, D-460, D-516',
     trigger: [{ event: 'docs-open' }],
     pages: [
       { title: 'Docs', tab: 'docs', body: 'Every document you may see, the shared ones and your own, in folders. A row opens it here; `open ↗` gives it its window, to write in, share or place.' },
-      { roles: EDITORS, title: 'Folders', tab: 'folders', body: "The arrows in its head give Docs the whole window: folders a tree, the path on top saying where you are. There `edit` writes a document where you read it. The left edge's tools make a folder, write or upload." },
+      { roles: EDITORS, title: 'Folders', tab: 'folders', body: "Drag its edge past the middle, or press the arrows: Docs takes the whole window, folders at the left, what's open beside them. `edit` writes there. The left edge's tools make a folder, write or upload." },
     ],
   },
   {
-    id: 'side-view', v: 8, format: 'lesson', roles: ALL, area: 'decks', since: 'D-300, D-314, D-349, D-412, D-419, D-422, D-457, D-459',
+    id: 'side-view', v: 9, format: 'lesson', roles: ALL, area: 'decks', since: 'D-300, D-314, D-349, D-412, D-419, D-422, D-457, D-459, D-516',
     trigger: [{ event: 'side-view' }],
     pages: [
-      { title: 'Tasks, beside you', tab: 'tasks', body: "Tasks opens beside the canvas from anywhere, or with `t`. The tabs are the workspace's decks. A plane's `⇆ deck` opens its deck here, linked to it. The arrows give Tasks the whole window, its days under it.", scene: 'side-view' },
+      { title: 'Tasks, beside you', tab: 'tasks', body: "Tasks opens beside the canvas from anywhere, or with `t`. The tabs are its decks; a plane's `⇆ deck` opens its own here. Drag the edge past the middle: Tasks takes the whole window, a deck's days under it.", scene: 'side-view' },
       { title: 'Yours', tab: 'mine', body: '`mine` lists the tasks given to you, from every deck. The find narrows it, or a deck, to the tasks with your words.', scene: 'side-mine' },
       { title: 'Every deck on days', tab: 'days', body: '`all · days` puts the tasks of every deck on one strip of days.', scene: 'side-mine' },
     ],

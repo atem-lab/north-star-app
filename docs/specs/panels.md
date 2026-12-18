@@ -1,7 +1,7 @@
 # Side panels, their pages and the agent's box (D-516)
 
-Status: agreed with the user 2026-12-18; steps 1–4 built that day. The picture to build to: `.demo/panels4/` (port 5471; not in
-git), every pick on at once. Until a step below is built, what stands today holds (D-387, D-424, D-435, D-457).
+Status: agreed with the user 2026-12-18; steps 1–5 built that day. The picture to build to: `.demo/panels4/` (port 5471; not in
+git), every pick on at once. Until a step below is built, what stands today holds (D-511).
 
 ## What was picked
 
@@ -75,6 +75,11 @@ Each one is shipped whole: gallery, lesson, flow and situation with it, checked 
    the agent wrote opens there too. What you open lands clear of the box, whether it's at the foot or at a side.
 5. **A place's page.** The edge pushing, the dragged edge, the actions moved into the spine (it already has a place for
    a page's own tools); the address as today (D-423).
+   Built (`places/Places.tsx`: the page laid out whole and shown up to its edge, which travels; `PlaceSpread` its list
+   and the thing open, two heads on one line). Let go past the middle the column is the page; the page's own right edge
+   is dragged back the same way. In the spine: Docs' folder, write and upload; Talk's new channel; Tasks' new task and
+   its days. How a thing is shown (a deck's filter and lanes, Docs as a list or a shelf) stays on that thing's dock at
+   the foot, as it does for a piece in focus; the find is over the list. Tasks' decks are the list, not tabs.
 6. **The phone and touch.** The box and the orb beside the HUD's bar (D-511), the box dragged by touch, no space key.
 
 ## Open

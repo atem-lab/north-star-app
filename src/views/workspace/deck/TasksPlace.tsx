@@ -1,10 +1,10 @@
 // Tasks as a place (D-412, docs/specs/shell.md): the canvas's decks, `mine` and `all · days` as tabs; under them a
 // deck's real board (the tasks side view's Board: KanbanView with its dock), the tasks given to you (Mine), or every
 // deck's days (Days). Beside the canvas, one at a time, each with its own dock, a find under the head.
-// As the page (D-457) it stands as a deck in focus does: the board fitted to the window and in its middle, one dock on
-// the foot. What's the workspace's is said on the breadcrumb's row (the decks, `mine`, `all · days`, a find that opens
-// there); a deck's days are a floor under its board, across the window (time runs sideways, so do a board's columns),
-// the line between them dragged; what it's linked to is the dock's name. A plane's linked deck opens here too (D-422).
+// As the page (D-516) the decks, yours and every deck's days are the list at the left, under the place's head and its
+// find; the one picked beside it, under its name: a deck's board fitted to its part and in its middle, one dock on the
+// foot for how it's shown, its days a floor under it (time runs sideways, so do a board's columns), the line between
+// them dragged; what it's linked to is the dock's name. A new task and the days are the spine's (TasksTools). A plane's linked deck opens here too (D-422).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
@@ -13,24 +13,21 @@ import { useWs, useWsNow } from '../canvas/context'
 import { glidePlaneTo } from '../canvas/Beside'
 import type { Card } from '../../../data/cards'
 import { Label } from '../../../ui/primitives/Label'
-import { Field } from '../../../ui/primitives/Field'
 import { DragLine } from '../../../ui/primitives/DragLine'
-import { FindIcon } from '../../../ui/primitives/hudIcons'
+import { DaysIcon, PlusIcon } from '../../../ui/primitives/hudIcons'
 import { FocusDock } from '../canvas/FocusDock'
 import { LensSetup, LensTools } from '../canvas/pieceKinds'
 import type { Task } from '../../../data/tasks'
 import { useCanvasView } from '../canvas/viewStore'
 import { Tabs } from '../../../ui/primitives/Tabs'
-import { Menu } from '../../../ui/patterns/Menu'
-import { MenuHead } from '../../../ui/patterns/MenuHead'
-import { Num } from '../../../ui/primitives/Rule'
-import { leadingNumber } from '../../../model/words'
+import { SideList } from '../../../ui/patterns/SideList'
+import { create } from 'zustand'
 import { Button } from '../../../ui/primitives/Button'
 import { Empty } from '../../../ui/primitives/Empty'
 import { learn } from '../../../onboarding/events'
 import { kanbanOf, useKanbanUi } from './Kanban'
 import { NO_FILTER, setKanbanFilter, useKanbanFilter } from './kanbanFilter'
-import { PlaceFind } from '../places/Places'
+import { PlaceFind, PlaceHead, PlaceSpread } from '../places/Places'
 import { setPage, usePlace } from '../places/placeStore'
 import { Board, Days, DaysTools, deckTab, Mine, useDaysPiece } from './TasksSide'
 import styles from './TasksPlace.module.css'
@@ -55,15 +52,13 @@ function useBox() {
   return { ref, ...size }
 }
 
-// Past this many decks the tabs get a list of them all beside them.
-const MANY_DECKS = 4 // tokens-ok: a count, not a size
 // The days' share of the page under a board, and how far the line between them goes.
 // Until the line is dragged the days get what three of their rows need, never more than `auto` of the page.
 const DAYS_SHARE = { start: 0.46, least: 0.28, most: 0.7, auto: 0.6 } // tokens-ok: shares of the page's height, not sizes
 const DAYS_ROWS = 2 // tokens-ok: a count, not a size
 
-// `head`: the place's head, given what goes in it (the tabs: one row, D-419) and, as the page, its tools (the find).
-export function TasksPlace({ page = false, editor, head }: { page?: boolean; editor: boolean; head: (tabs: ReactNode, tools?: ReactNode) => ReactNode }) {
+// `head`: the place's head beside the canvas, given what goes in it (the tabs: one row, D-419).
+export function TasksPlace({ page = false, editor, head }: { page?: boolean; editor: boolean; head: (tabs: ReactNode) => ReactNode }) {
   const { pieces, canvas, spots, canvases } = useWs()
   const now = useWsNow()
   // Every deck in the workspace (D-419: Tasks is the workspace's, as Talk and Docs are): this canvas's first, then the
@@ -86,11 +81,7 @@ export function TasksPlace({ page = false, editor, head }: { page?: boolean; edi
   // Opened from a plane (D-419, the old side view's `linked`): its deck, or every deck's days for its cards.
   const linked = asked?.linked ? pieces.find((p) => p.id === asked.linked) : undefined
   const setTab = (t: Tab) => usePlace.setState({ tasks: { tab: t, days: false, linked: linked && (t === 'all' || decks.find((d) => d.id === t)?.stuckTo === linked.id) ? linked.id : null } })
-  const [withDays, setWithDays] = useState(page)
-  // Asked for again (a task's `show on days`) after they were closed: they open.
-  useEffect(() => {
-    if (asked?.days) setWithDays(true)
-  }, [asked])
+  const withDays = usePlace((s) => s.days)
   // The days' share of the page, under the board.
   const [share, setShare] = useState<number | null>(null)
   const [need, setNeed] = useState<number[]>([])
@@ -98,11 +89,15 @@ export function TasksPlace({ page = false, editor, head }: { page?: boolean; edi
   // Tasks' find (D-419): a deck's tasks through its filter's `text` (as its filter dock narrows it), mine's rows; as
   // the page every deck's days too, through their own filter.
   const [find, setFind] = useState('')
-  const [finding, setFinding] = useState(false)
   // Its lesson, as the side view's was (onboarding: `side-view`).
   useEffect(() => learn('side-view'), [])
   const deck = decks.find((d) => d.id === tab)
   const filter = useKanbanFilter(deck?.id ?? '')
+  useEffect(() => {
+    if (!page) return
+    useShownDeck.setState({ id: deck?.id ?? null })
+    return () => useShownDeck.setState({ id: null })
+  }, [page, deck?.id])
   const ofCards = !!deck && kanbanOf(deck).holds === 'cards'
   // The days shown with it: the deck's under its board, or every deck's.
   const days = useDaysPiece(deck && !ofCards ? deck : null, tab === 'all' ? (linked ?? null) : null)
@@ -145,7 +140,6 @@ export function TasksPlace({ page = false, editor, head }: { page?: boolean; edi
     const r = box.ref.current?.getBoundingClientRect()
     if (r) setShare(Math.min(DAYS_SHARE.most, Math.max(DAYS_SHARE.least, (r.bottom - e.clientY) / r.height)))
   }
-  const endFind = () => (setFind(''), setFinding(false))
   // Opened from a plane (D-419): what it's linked to, and the way back to every deck.
   const isLinked = !!linked && (tab === 'all' || deck?.stuckTo === linked.id)
   const unlink = (
@@ -153,37 +147,25 @@ export function TasksPlace({ page = false, editor, head }: { page?: boolean; edi
       all decks
     </Button>
   )
-  // Many decks in a narrow window: the row has room for one name, so it holds the picked deck alone, whole (the rest
-  // are in the list beside it): a row of cut names would cut the picked one too.
-  const tight = page && decks.length > MANY_DECKS && box.w > 0 && box.w < 2 * tokenPx('--size-xl')
   const tabs = (
-    <div className={styles.tabs} data-page={page || undefined} data-tight={tight || undefined}>
-      {decks.length > 0 && (!tight || deck) && <Tabs className={styles.decks} label="Decks" value={deck ? tab : ''} onChange={setTab} options={decks.flatMap((d, i) => (tight && d.id !== tab ? [] : [deckTab(d, i, undefined, tight ? undefined : onOf(d))]))} />}
-      {/* More decks than a row shows at a glance: every one in a list too, found by typing. */}
-      {page && decks.length > MANY_DECKS && (
-        <Menu
-          plain
-          alignEnd
-          label="decks"
-          summary={decks.length}
-          ariaLabel="Every deck"
-          prompt="a deck…"
-          head={<MenuHead name="Every deck" meta={`${decks.length} decks in this workspace`} />}
-          items={decks.map((d, i) => ({ key: d.id, glyph: <Num n={leadingNumber(d.name ?? '')?.num ?? i + 1} />, label: leadingNumber(d.name ?? '')?.rest || d.name || 'deck', hint: onOf(d), current: d.id === tab, onSelect: () => setTab(d.id) }))}
-        />
-      )}
+    <div className={styles.tabs}>
+      {decks.length > 0 && <Tabs className={styles.decks} label="Decks" value={deck ? tab : ''} onChange={setTab} options={decks.map((d, i) => deckTab(d, i, undefined, onOf(d)))} />}
       <Tabs className={styles.across} label="Across decks" value={deck ? '' : tab} onChange={setTab} options={[{ value: 'mine', label: 'mine' }, { value: 'all', label: 'all · days' }]} />
-      {page && finding && (
-        <div className={styles.find}>
-          <Field size="sm" autoFocus value={find} onChange={setFind} onEscape={endFind} label="Find in Tasks" placeholder={deck ? 'find in this deck' : tab === 'all' ? 'find in every deck' : 'find in mine'} />
-        </div>
-      )}
     </div>
   )
-  const findTool = (
-    <Button icon pressed={finding} aria-label="find in Tasks" title={finding ? 'close the find' : 'find in Tasks'} onClick={() => (finding ? endFind() : setFinding(true))}>
-      <FindIcon />
-    </Button>
+  const nameOf = (d: WithId<Piece>) => d.name || 'deck'
+  // As the page: the same, as the list at its left.
+  const list = (
+    <SideList<Tab>
+      label="Tasks"
+      className={styles.pageList}
+      current={deck ? deck.id : tab}
+      onPick={setTab}
+      groups={[
+        { name: 'Across decks', items: [{ id: 'mine', label: 'Given to you' }, { id: 'all', label: 'Every deck, by day' }] },
+        { name: 'Decks', items: decks.map((d) => ({ id: d.id, label: nameOf(d), note: onOf(d) ? `${d.stuckTo ? 'linked to' : 'on'} ${onOf(d)}` : undefined })) },
+      ]}
+    />
   )
   const area = { x: 0, y: 0, w: box.w, h: box.h }
   // The page's one dock (D-457), on the window's foot as a focus's: what's shown says what's in it. `mine` has none.
@@ -201,26 +183,11 @@ export function TasksPlace({ page = false, editor, head }: { page?: boolean; edi
     >
       {isLinked && unlink}
       {deck && <LensTools piece={deck} editor={editor} />}
-      {deck && !ofCards && (
-        <Button pressed={withDays} title={withDays ? 'close its days' : 'its days under it'} onClick={() => setWithDays(!withDays)}>
-          days
-        </Button>
-      )}
       {(two || tab === 'all') && <DaysTools deck={deck ?? null} plane={tab === 'all' ? (linked ?? null) : null} editor={editor} filter={!oneFilter} compact={!!deck} />}
     </FocusDock>
   )
-  return (
-    <>
-      {head(tabs, page ? findTool : undefined)}
-      {!page && isLinked && (
-        <div className={styles.linked}>
-          <span>
-            <Label className={styles.linkedWord}>⇆ linked to</Label> <b>{linked.name || 'a plane'}</b> <span className={styles.dim}>· its cards only</span>
-          </span>
-          {unlink}
-        </div>
-      )}
-      {!page && tab !== 'all' && !daysAlone && <PlaceFind value={find} onChange={setFind} label="Find in Tasks" />}
+  // What the tab shows, in its box.
+  const shown = (
       <div ref={box.ref} className={styles.area} data-page={page || undefined}>
         {box.w > 0 &&
           (page && !decks.length ? (
@@ -256,6 +223,62 @@ export function TasksPlace({ page = false, editor, head }: { page?: boolean; edi
         {page && deck && <LensSetup piece={deck} editor={editor} />}
         {box.w > 0 && pageDock}
       </div>
+  )
+  if (page)
+    return (
+      <PlaceSpread
+        side={
+          <>
+            <PlaceHead place="tasks" />
+            {decks.length > 0 && <PlaceFind value={find} onChange={setFind} label={deck ? 'Find in this deck' : tab === 'all' ? 'Find in every deck' : 'Find in yours'} />}
+            {list}
+          </>
+        }
+        title={<h3 className={styles.pageTitle}>{deck ? nameOf(deck) : tab === 'all' ? 'Every deck, by day' : 'Given to you'}</h3>}
+      >
+        {shown}
+      </PlaceSpread>
+    )
+  return (
+    <>
+      {head(tabs)}
+      {isLinked && (
+        <div className={styles.linked}>
+          <span>
+            <Label className={styles.linkedWord}>⇆ linked to</Label> <b>{linked.name || 'a plane'}</b> <span className={styles.dim}>· its cards only</span>
+          </span>
+          {unlink}
+        </div>
+      )}
+      {tab !== 'all' && !daysAlone && <PlaceFind value={find} onChange={setFind} label="Find in Tasks" />}
+      {shown}
     </>
   )
 }
+
+// The page's actions, in the spine's middle (SideNav, D-516): a new task in the deck shown (typed in its first column,
+// as that column's own `+ add a task`), and its days under it or not.
+export function TasksTools({ editor }: { editor: boolean }) {
+  const { pieces } = useWs()
+  const tab = usePlace((s) => s.tasks?.tab)
+  const days = usePlace((s) => s.days)
+  // With nothing picked the page shows the first deck, as TasksPlace does; which one it is only that knows.
+  const deck = useShownDeck((s) => s.id)
+  const piece = pieces.find((p) => p.id === deck)
+  if (!piece || tab === 'mine' || tab === 'all' || kanbanOf(piece).holds === 'cards') return null
+  const first = kanbanOf(piece).cols[0]
+  return (
+    <>
+      {editor && first && (
+        <Button icon size="md" word="New task" label="New task" title={`a new task in ${first.name}`} onClick={() => useKanbanUi.setState({ adding: `${first.id}|` })}>
+          <PlusIcon />
+        </Button>
+      )}
+      <Button icon size="md" word="Days" label="Days" pressed={days} title={days ? 'close its days' : 'its days under it'} onClick={() => usePlace.setState({ days: !days })}>
+        <DaysIcon />
+      </Button>
+    </>
+  )
+}
+// The deck the page shows, for its tools in the spine.
+const useShownDeck = create<{ id: string | null }>(() => ({ id: null }))

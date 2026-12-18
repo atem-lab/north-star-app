@@ -133,9 +133,13 @@
   padding: var(--space-4) var(--space-1);
 }
 
-/* ---- Docs as the page (D-457): a file explorer in this app's hand. The tree bare on the page at the left, the folder
-   open beside it; their tops on one line (the tree's first row, the path), one quiet rule between them. */
+/* ---- Docs as the page (D-457): a file explorer in this app's hand. The tree where the column's list was,
+   the folder open beside it under its path (PlaceSpread, D-516). */
 .pageRoot {
+  /* One height for the tree's rows, the list's heads and the way back. */
+  --line-h: var(--control);
+  /* A step in for each folder a folder is under. */
+  --step: var(--space-4);
   position: relative;
   display: flex;
   flex: 1;
@@ -144,7 +148,7 @@
   container-type: inline-size;
 }
 
-/* The dock stands on the page's own foot: with a column docked on the right the page is already inside the sheet. */
+/* The dock stands on the foot of what's open, in its middle. */
 .dock {
   composes: rise from '../../../ui/foundation/Enter.module.css';
   --rise-from: translate(-50%, var(--space-2));
@@ -158,33 +162,15 @@
   bottom: 0;
 }
 
-.explorer {
-  --tree-w: calc(var(--size-sm) + var(--space-6));
-  /* One height for the tree's rows, the path and the line under it. */
-  --line-h: var(--control);
-  /* A step in for each folder a folder is under. */
-  --step: var(--space-4);
-  display: grid;
-  flex: 1;
-  grid-template-columns: var(--tree-w) minmax(0, 1fr);
-  min-width: 0;
-  min-height: 0;
-  padding: var(--space-6) var(--space-8) 0 var(--space-6);
-}
-
-/* The tree: bare, its own scroll, a quiet rule on its right. */
+/* The tree: its own scroll. */
 .tree {
   display: flex;
   flex-direction: column;
   gap: var(--space-half);
   min-height: 0;
   overflow-y: auto;
-  /* The rule stops short of the window's foot. */
-  margin-bottom: var(--space-6);
-  /* Room on its left for an arrow's ring with the keyboard. */
-  margin-left: calc(-1 * var(--space-1));
-  padding: 0 var(--space-4) var(--space-8) var(--space-1);
-  border-right: var(--line-w) solid var(--line);
+  flex: 1;
+  padding: var(--space-3) var(--space-3) var(--space-8) var(--space-3);
 }
 
 .branch {
@@ -318,23 +304,18 @@
 .main {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  box-sizing: border-box;
   /* On a wide window a line's last columns stay within reach of its name. */
+  width: 100%;
   max-width: calc(var(--measure) + var(--size-xl));
   min-width: 0;
   min-height: 0;
-  padding-left: var(--space-6);
+  padding: var(--space-3) var(--space-3) 0;
+  container: docs / inline-size;
 }
 
-/* Where you are, and the find at its end; as tall as a tree's row, so the two start on one line. */
-.bar {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-4);
-  min-height: var(--line-h);
-  padding: 0 var(--space-3);
-}
-
+/* Where you are, the head over what's open. */
 .path {
   display: flex;
   flex: 1;
@@ -363,7 +344,7 @@
   white-space: nowrap;
 }
 
-.bar .sep {
+.path .sep {
   color: var(--fg-faint);
 }
 
@@ -383,19 +364,6 @@
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   white-space: nowrap;
-}
-
-.find {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-2);
-  width: calc(var(--size-sm) + var(--space-12));
-}
-
-.find > input {
-  flex: 1;
-  min-width: 0;
 }
 
 /* Under the path: the heads of the list, or the way back from a document; one height, one line under both. */
@@ -665,16 +633,10 @@
   line-height: var(--lh-body);
 }
 
-/* Less room (a column docked beside, a small window): the tree narrower, its steps smaller. */
+/* Less room (a column docked beside, a small window): the tree's steps smaller. */
 @container (max-width: 1100px) {
-  .explorer {
-    --tree-w: calc(var(--size-xs) + var(--space-12));
+  .tree {
     --step: var(--space-3);
-    padding-right: var(--space-6);
-  }
-
-  .find {
-    width: calc(var(--size-xs) + var(--space-8));
   }
 
   /* A document under its folder keeps its name; its kind is on the page beside it. */
@@ -683,8 +645,8 @@
   }
 }
 
-/* Less still: who wrote it is left out of the list (the document says it). */
-@container (max-width: 900px) {
+/* Less still, for the list itself: who wrote it is left out (the document says it). */
+@container docs (max-width: 600px) {
   .table {
     --cols: calc(var(--space-8) + var(--space-2)) minmax(0, 1fr) calc(var(--space-12) + var(--space-6)) calc(var(--space-12) + var(--space-4));
   }
@@ -692,34 +654,5 @@
   .heads > [data-col='by'],
   .prow > .cell {
     display: none;
-  }
-}
-
-/* No room for a tree: the path alone says where you are, and goes up. */
-@container (max-width: 760px) {
-  .explorer {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .tree {
-    display: none;
-  }
-
-  .main {
-    padding-left: 0;
-  }
-
-  /* The find under the path, as wide as the page. */
-  .bar {
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .path {
-    flex-basis: 100%;
-  }
-
-  .find {
-    width: 100%;
   }
 }

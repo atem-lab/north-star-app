@@ -28,6 +28,7 @@ import { TypeMark } from '../cards/TypeMark'
 import { TypeIcon } from '../../../ui/primitives/TypeIcon'
 import { usePlace } from '../places/placeStore'
 import { DocsTools } from '../documents/DocsPlace'
+import { TasksTools } from '../deck/TasksPlace'
 import { newChannel } from '../threads/ThreadInbox'
 import { Button } from '../../../ui/primitives/Button'
 import { LinkIcon, PlusIcon } from '../../../ui/primitives/hudIcons'
@@ -48,6 +49,7 @@ export function SideNav({ wid, focused, editor }: { wid: string; focused?: WithI
     return (
       <>
         {page === 'docs' && <DocsTools />}
+        {page === 'tasks' && <TasksTools editor={editor} />}
         {page === 'talk' && (
           <Button icon size="md" label="New channel" title="a new channel in Talk" onClick={newChannel}>
             <PlusIcon />

@@ -8,33 +8,23 @@
   overflow: hidden;
 }
 
-/* As the page (D-457) the tabs stand on the breadcrumb's row, at the right: as wide as their words, close together,
-   the decks first, then what's across them after a wider gap. Many decks, or long names: the decks' row keeps to its
-   share of the window and scrolls sideways (Tabs does it: the picked one kept in view, the hidden end fading), the
-   breadcrumb never covered. */
-.tabs[data-page] {
-  flex: none;
-  gap: var(--space-4);
-  overflow: visible;
+/* As the page: the decks as the list at its left, the one shown named over it. */
+.pageList.pageList {
+  flex: 1;
+  padding: var(--space-4) var(--space-3);
+  border: 0;
+  background: none;
 }
 
-.tabs[data-page] .decks {
-  max-width: min(46vw, calc(100vw - var(--size-xl) - var(--size-sm)));
-}
-
-.tabs[data-page] :is(.decks, .across) > * {
-  flex: none;
-}
-
-/* Only the picked deck in the row (a narrow window, many decks): never cut. */
-.tabs[data-tight] .decks {
-  max-width: none;
-}
-
-/* The find, opened from its glass on that row: a small field beside the tabs, nothing under the breadcrumb. */
-.find {
-  flex: none;
-  width: var(--size-xs);
+.pageTitle {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--fg-strong);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* The parts are placed in it by their box (TasksSide.module.css .part). */
