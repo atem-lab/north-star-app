@@ -4,7 +4,7 @@
 // nothing here writes the registry. Pure: no Firebase.
 import { findType, typesInOrder, type CardTypeDef, type TypeField } from '../model/cardTypes'
 import { fieldKeyFor, FIELD_PLACES, isOwnTypeId, isTypeIcon, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_TONES, readNumber, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type OwnFieldKind, type StoredField } from '../model/ownTypes'
-import { LONG_TEXT_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, TAG_MAX, TAGS_MAX, TITLE_MAX } from '../model/limits'
+import { LONG_TEXT_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, PACKAGE_MEMBERS_MAX, TAG_MAX, TAGS_MAX, TITLE_MAX } from '../model/limits'
 import { kept, norm } from '../model/words'
 import type { AnyType } from '../model/cards'
 import { DELETE, isDelete, type Delete, type OpCtx, type Plan, type Write } from './types'
@@ -20,6 +20,8 @@ export type CreateCardTypeArgs = {
   icon?: string
   meaning?: string
   fields?: { label: string; kind?: string; options?: string[]; show?: string }[]
+  // Its cards hold other cards, as a package does (phase 4).
+  holds?: boolean
   handle?: string
   // A person making one in the card types window names it first and says what it means after; the agent always says.
   meaningLater?: boolean
@@ -95,6 +97,7 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
     ...(isTypeIcon(args.icon) ? { icon: args.icon } : {}),
     ...(meaning ? { meaning } : {}),
     ...(fields.length ? { fields } : {}),
+    ...(args.holds === true ? { holds: true } : {}),
     createdAt: ctx.now,
     createdBy: ctx.actor.uid,
   }
@@ -131,6 +134,8 @@ export type UpdateCardTypeArgs = FieldSteps & {
   tone?: string
   icon?: string
   meaning?: string
+  // Its cards hold other cards (phase 4); switched off, what each held lets go (the cards stay).
+  holds?: boolean
 }
 
 // Changes a workspace's own type (card-types.md §5.3: renaming anything, a field added, placed, moved, turned or
@@ -166,6 +171,12 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
     if (meaning !== (had.meaning ?? '')) patch.meaning = meaning || DELETE
   }
   const onCards: Write[] = []
+  if (args.holds !== undefined) {
+    if (typeof args.holds !== 'boolean') refuse(UPDATE, 'holds is yes or no', 'give holds as true or false')
+    if (args.holds !== (had.holds === true)) patch.holds = args.holds || DELETE
+    // Switched off: each card of it lets go of what it held, in the same step (the cards it held stay where they are).
+    if (!args.holds && had.holds) for (const c of ctx.ws.cards) if (c.type === had.id && c.memberIds?.length) onCards.push({ coll: 'cards', id: c.id, patch: { memberIds: DELETE, updatedAt: ctx.now } })
+  }
   if (STEP_NAMES.some((k) => args[k] !== undefined)) {
     const was = storedOf(had)
     const { fields, gone, cut, renamed } = fieldsAfter(was, args)
@@ -176,9 +187,10 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
   const after = { ...had, ...patch } as Record<string, unknown>
   for (const [k, v] of Object.entries(patch)) if (v === DELETE) delete after[k]
   const n = onCards.length
+  const what = patch.holds === DELETE ? 'let go of what' : 'values off'
   return {
     op: UPDATE,
-    label: `change card type ${String(after.name)}${n ? ` (values off ${n} card${n === 1 ? '' : 's'})` : ''}`,
+    label: `change card type ${String(after.name)}${n ? ` (${what} ${n} card${n === 1 ? '' : 's'}${patch.holds === DELETE ? ' held' : ''})` : ''}`,
     writes: [{ coll: 'cardTypes', id: had.id, patch: { ...patch, updatedAt: ctx.now } }, ...onCards],
     ids: {},
     meta: { kind: 'card type' },
@@ -360,9 +372,19 @@ function ownDef(op: string, type: AnyType): CardTypeDef {
 // What's given for a card beside its title: notes, tags, and the type's fields (named in `fields` or `values`).
 function givenOf(fields: Record<string, unknown> | undefined, values: Record<string, unknown> | undefined) {
   const f = fields ?? {}
-  const other = Object.keys(f).filter((k) => !['notes', 'tags', 'title', 'name'].includes(k))
+  const other = Object.keys(f).filter((k) => !['notes', 'tags', 'title', 'name', 'memberIds'].includes(k))
   return { f, values: { ...Object.fromEntries(other.map((k) => [k, f[k]])), ...(values ?? {}) } }
 }
+// What a card of a type that holds cards holds (phase 4): ids, at most PACKAGE_MEMBERS_MAX, each once; null or [] lets
+// go of them all. A type that holds none refuses it.
+function membersOf(op: string, def: CardTypeDef, f: Record<string, unknown>, patch: boolean): Record<string, unknown> {
+  if (!('memberIds' in f)) return {}
+  if (!def.abilities.holds) refuse(op, `a ${def.name} holds no cards`, `switch on "holds cards" for ${def.name} first (update_card_type holds: true)`)
+  const ids = f.memberIds == null ? [] : Array.isArray(f.memberIds) ? [...new Set(f.memberIds.map(String))] : refuse(op, 'memberIds is a list of card ids', 'give the ids of the cards it holds')
+  if (ids.length > PACKAGE_MEMBERS_MAX) refuse(op, `a ${def.name} holds at most ${PACKAGE_MEMBERS_MAX} cards`, 'hold fewer')
+  return ids.length ? { memberIds: ids } : patch ? { memberIds: DELETE } : {}
+}
+
 const notesTags = (f: Record<string, unknown>) => ({
   ...(typeof f.notes === 'string' && f.notes.trim() ? { body: f.notes.slice(0, LONG_TEXT_MAX) } : {}),
   ...(Array.isArray(f.tags) ? { tags: f.tags.map((t) => kept(t, TAG_MAX)).filter(Boolean).slice(0, TAGS_MAX) } : {}),
@@ -374,7 +396,7 @@ export function ownCardSet(op: string, type: AnyType, fields: Record<string, unk
   const def = ownDef(op, type)
   const g = givenOf(fields, values)
   const kept_ = Object.fromEntries(Object.entries(ownValues(op, def, g.values)).filter(([, v]) => !isDelete(v)))
-  return { type, ...notesTags(g.f), ...(Object.keys(kept_).length ? { values: kept_ } : {}) }
+  return { type, ...notesTags(g.f), ...membersOf(op, def, g.f, false), ...(Object.keys(kept_).length ? { values: kept_ } : {}) }
 }
 
 // A change to a card of a workspace's own type: its notes and tags, each field by its own path (`values.<key>`, DELETE
@@ -382,5 +404,5 @@ export function ownCardSet(op: string, type: AnyType, fields: Record<string, unk
 export function ownCardPatch(op: string, type: AnyType, fields: Record<string, unknown> | undefined, values: Record<string, unknown> | undefined): Record<string, unknown> {
   const def = ownDef(op, type)
   const g = givenOf(fields, values)
-  return { ...notesTags(g.f), ...Object.fromEntries(Object.entries(ownValues(op, def, g.values)).map(([k, v]) => [`values.${k}`, v])) }
+  return { ...notesTags(g.f), ...membersOf(op, def, g.f, true), ...Object.fromEntries(Object.entries(ownValues(op, def, g.values)).map(([k, v]) => [`values.${k}`, v])) }
 }

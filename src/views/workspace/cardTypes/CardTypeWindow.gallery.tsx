@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { example } from '../../../gallery/example'
-import { ownTypes, typesInOrder } from '../../../model/cardTypes'
-import { knowOwnType, OWN_CARD, REVENUE } from '../../../gallery/panels'
+import { ownTypes, showOwnTypes, typesInOrder } from '../../../model/cardTypes'
+import { HOLDER, knowOwnType, OWN_CARD, RELEASE, REVENUE } from '../../../gallery/panels'
 import { ownTypeDef, type CardTypeDoc } from '../../../model/ownTypes'
 import { createCardType, deleteCardType, updateCardType } from '../../../ops/cardTypes'
 import { DELETE, type OpCtx } from '../../../ops/types'
@@ -60,6 +60,8 @@ function Editable({ first, cards = [], start = [REVENUE] }: { first: string; car
       }
     },
   }
+  // Every type it holds known to the registry, as a workspace's listener does, so the live card reads its own.
+  showOwnTypes(docs.map(ownTypeDef))
   return <CardTypeWindow pack={typesInOrder()} own={docs.map(ownTypeDef)} stored={docs} edit={edit} cards={cards} current={current} onPick={setCurrent} onClose={() => {}} workspaceName="Pazar" />
 }
 
@@ -85,6 +87,7 @@ export default example({
     'a new type, named first': () => <Editable first="+new" />,
     'the pack’s six, beside one to change': () => <Editable first="idea" />,
     'one with a card: deleting a field asks, the type can’t go': () => <Editable first="ct-revenue" cards={[OWN_CARD]} />,
+    'one that holds cards (phase 4): switching it off asks': () => <Editable first="ct-release" start={[REVENUE, RELEASE]} cards={[HOLDER]} />,
     'as many types as it may hold: no new one': () => <Editable first="+new" start={MANY} />,
     'as many fields as a type may hold: no new one': () => <Editable first="ct-revenue" start={MANY} />,
     'a type written by hand, read safely': () => <Editable first="ct-revenue" start={[CRAFTED]} />,

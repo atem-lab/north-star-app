@@ -44,3 +44,12 @@ export const withOwnType = (ws: Ws): Ws => {
   knowOwnType()
   return { ...ws, cardTypes: [REVENUE], cards: [...ws.cards, OWN_CARD] }
 }
+
+// A workspace's own type that holds cards (D-499 phase 4.1), as a package does, and a card of it holding three features
+// on 03 Product, folded into it.
+export const RELEASE: CardTypeDoc = { id: 'ct-release', name: 'Release', tone: 'lime', icon: 'flag', meaning: 'What ships together, and when.', holds: true, fields: [{ key: 'when', label: 'When', kind: 'text', show: 'face' }] }
+export const HOLDER: Card = { id: 'o-pilot', type: 'ct-release' as Card['type'], pieceId: P.product, title: 'Pilot at Factory', x: 0, y: 0, memberIds: ['f-pickup', 'f-qr', 'f-counter'], values: { when: 'March' } }
+export const withHolder = (ws: Ws): Ws => {
+  showOwnTypes([ownTypeDef(RELEASE)])
+  return { ...ws, cardTypes: [RELEASE], cards: [...ws.cards, HOLDER] }
+}

@@ -22,6 +22,7 @@ import { CommitField } from '../../../ui/primitives/CommitField'
 import { Choice } from '../../../ui/primitives/Choice'
 import { Field } from '../../../ui/primitives/Field'
 import { Button } from '../../../ui/primitives/Button'
+import { Checkbox } from '../../../ui/primitives/Checkbox'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { BinIcon, FoldIcon, PlusIcon, UpIcon } from '../../../ui/primitives/hudIcons'
 import { HazardConfirm } from '../../../ui/patterns/HazardConfirm'
@@ -88,7 +89,7 @@ export type TypeEdit = {
 }
 
 // The workspace's cards of its own types, to say what deleting holds (`34 cards have a value`).
-type OwnCards = readonly { type: string; values?: Record<string, unknown> }[]
+type OwnCards = readonly { type: string; values?: Record<string, unknown>; memberIds?: readonly string[] }[]
 
 type Props = {
   // The Founder pack's six, then the workspace's own, in the flow's order.
@@ -347,6 +348,22 @@ function OwnTypeForm({ doc, cards, change, remove }: { doc: CardTypeDoc; cards: 
         ) : (
           <AddRow onAdd={(label, kind, options) => change({ add: [{ label, kind, ...(options.length ? { options } : {}), show: onFace < OWN_FACE_ROWS_MAX ? 'face' : 'panel' }] })} />
         )}
+      </Section>
+      <Section label="what it can do">
+        <Row label="holds cards" hint="Picks cards as members, folded into it or laid out round it on the plane, as a package.">
+          <Checkbox
+            aria-label={`${def.name} holds cards`}
+            checked={def.abilities.holds}
+            onChange={(on) => {
+              if (on) return change({ holds: true })
+              // Switched off: what its cards hold lets go (the cards stay), asked first when any holds something.
+              const n = cards.filter((c) => c.type === doc.id && c.memberIds?.length).length
+              const go = () => change({ holds: false })
+              if (!n) return go()
+              setAsk({ title: `Stop ${def.plural} holding cards?`, line: `${cardsWord(n)} ${n === 1 ? 'holds' : 'hold'} other cards; they let go of them, the cards stay where they are.`, confirm: 'stop holding', go })
+            }}
+          />
+        </Row>
       </Section>
       <Section label="delete">
         <Row label={`delete ${def.name}`} hint={use.cards ? `${cardsWord(use.cards)} ${use.cards === 1 ? 'is' : 'are'} ${def.name}: delete ${use.cards === 1 ? 'it' : 'them'} first.` : 'No card is of it.'}>

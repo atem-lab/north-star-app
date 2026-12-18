@@ -223,6 +223,40 @@ describe('own card types', () => {
     expect(() => buildBatch({ ...ctx, ws }, [{ op: 'update_card_type', args: { type: 'ct-revenue', choices: [{ key: 'kind', rename: [{ from: 'tv', to: 'TV' }] }] } }])).toThrow(OpsRefused)
   })
 
+  it('4.1: a type that holds cards: its card picks members, switched off each lets go in the same step', () => {
+    const ctx = ctxOf()
+    const plane = ctx.ws.pieces.find((p) => p.kind === 'plane')!.id
+    const some = ctx.ws.cards.filter((c) => c.pieceId === plane).slice(0, 2).map((c) => c.id)
+    const made = buildBatch(ctx, [
+      { op: 'create_card_type', args: { name: 'Release', meaning: 'What ships together.', holds: true } },
+      { op: 'create_card', args: { type: 'ct-release', plane, title: 'Pilot', fields: { memberIds: some }, handle: '$r' } },
+    ])
+    expect(JSON.stringify(validate(made, ctx.ws, ctx.actor))).toBe('{"ok":true}')
+    let ws = project(ctx.ws, made)
+    const r = made[1].ids.$r
+    expect(ws.cards.find((c) => c.id === r)?.memberIds).toEqual(some)
+    const def = withTypesOf(ws, () => findType('ct-release'))!
+    expect(def.abilities.holds).toBe(true)
+    expect(def.panel).toContain('holds')
+    // A member taken out, by a change of its list.
+    const less = buildBatch({ ...ctx, ws }, [{ op: 'update_card', args: { card: r, fields: { memberIds: some.slice(0, 1) } } }])
+    ws = project(ws, less)
+    expect(ws.cards.find((c) => c.id === r)?.memberIds).toEqual(some.slice(0, 1))
+    // Switched off: the type says so and the card lets go, one plan.
+    const off = buildBatch({ ...ctx, ws }, [{ op: 'update_card_type', args: { type: 'ct-release', holds: false } }])
+    expect(off[0].label).toMatch(/let go of what 1 card held/)
+    ws = project(ws, off)
+    expect(ws.cards.find((c) => c.id === r)?.memberIds).toBeUndefined()
+    expect(withTypesOf(ws, () => findType('ct-release'))?.abilities.holds).toBe(false)
+    // A type that holds none refuses members.
+    expect(() => buildBatch({ ...ctx, ws }, [{ op: 'update_card', args: { card: r, fields: { memberIds: some } } }])).toThrow(/holds no cards/)
+    // Import keeps a holder's members, not a plain one's.
+    const now = T
+    const raw = { id: 'x', type: 'ct-release', x: 0, y: 0, memberIds: ['a', 'b'] }
+    expect(cleanOwnCard(raw, now, ownTypeDef({ id: 'ct-release', name: 'Release', tone: 'gold', holds: true }))?.memberIds).toEqual(['a', 'b'])
+    expect(cleanOwnCard(raw, now, ownTypeDef({ id: 'ct-release', name: 'Release', tone: 'gold' }))?.memberIds).toBeUndefined()
+  })
+
   it('delete_card_type: refused while a card is of it, deleted once none is', () => {
     const ctx = ctxOf()
     const plane = ctx.ws.pieces.find((p) => p.kind === 'plane')!.id

@@ -8,7 +8,7 @@ import { typesInOrder, unknownType, type CardTypeDef, type TypeField } from './c
 import { isOwnTypeId, type CardTypeDoc } from './ownTypes'
 import { ownTypesFrom, type RawDoc } from './fromDocs'
 import { LONG_TEXT_MAX } from './limits'
-import { norm } from './words'
+import { a, norm } from './words'
 
 type CardLike = { id: string; type: string; title: string; notes?: string; values?: Record<string, unknown> } & Record<string, unknown>
 export type RetypeWs = {
@@ -67,7 +67,10 @@ export function retype(ws: RetypeWs, cardId: string, toId: string): Retype {
   const to = typeIn(ws, toId)
   if (!to) return { ok: false, why: `${toId} isn't a card type here`, fix: "use one of the six, or one of the workspace's own (ct-…)" }
   if (from.id === to.id) return { ok: false, why: `${card.title || 'it'} is already a ${to.name}`, fix: 'pick another type' }
-  if (from.abilities.holds || to.abilities.holds) return { ok: false, why: 'a package holds cards and is made from them', fix: 'make a package from cards with `package these`, or take this one apart' }
+  if (from.abilities.holds || to.abilities.holds) {
+    const holder = from.abilities.holds ? from : to
+    return { ok: false, why: `${a(holder.name)} holds cards and is made from them`, fix: holder.fixed ? 'make a package from cards with `package these`, or take this one apart' : `make ${a(holder.name)} with the +, then pick what it holds in its panel` }
+  }
   if (ws.cards.some((c) => (c.memberIds as string[] | undefined)?.includes(card.id))) return { ok: false, why: 'it is in a package', fix: 'take it out of its package first' }
   if (ws.edges.some((e) => e.kind === 'part-of' && (e.fromId === card.id || e.toId === card.id))) return { ok: false, why: 'it has parts, or is a part of another card', fix: 'take the parts apart first' }
   const items = ws.competitorFeatures.filter((f) => f.competitorId === card.id).length

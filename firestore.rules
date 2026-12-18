@@ -355,6 +355,7 @@ service cloud.firestore {
         && (!('icon' in d) || (d.icon is string && d.icon.matches('star|coin|scale|flag|warn|box|truck|people|building|chart|target|beaker|calendar|bolt|leaf|key|shield|pin|chat|puzzle|bulb|stack')))
         && d.get('meaning', '') is string && d.get('meaning', '').size() <= 300
         && (!('fields' in d) || validTypeFields(d.fields))
+        && d.get('holds', false) is bool
         && d.createdAt is number
         && d.get('createdBy', '') is string && d.get('createdBy', '').size() <= 128
         && d.get('updatedAt', 0) is number;
@@ -440,8 +441,9 @@ service cloud.firestore {
             && packValues(d.type, d.get('values', {}))
             && (d.type == 'package' ? d.memberIds is list && d.memberIds.size() <= 60 : !('memberIds' in d))
             && (d.type == 'feature' ? !('criteria' in d) || (d.criteria is list && d.criteria.size() <= 8) : !('criteria' in d))))
-        // An own type has no status (its abilities are the plainest, ownTypes.ts), no members, no must-haves.
-        && (ownType(d.type) ? !('memberIds' in d) && !('criteria' in d) && !('validation' in d) : true);
+        // An own type has no status (ownTypes.ts) and no must-haves; one that holds cards (phase 4) keeps its members as
+        // a package does. Whether its type holds is the app's to read (a rule reading the type would cost a read a card).
+        && (ownType(d.type) ? (!('memberIds' in d) || (d.memberIds is list && d.memberIds.size() <= 60)) && !('criteria' in d) && !('validation' in d) : true);
     }
 
     // An own type's card is made, or turned into one, only where its type is (the card types' fix plan, decision 3):
@@ -970,11 +972,11 @@ service cloud.firestore {
       // the shape is read.
       match /cardTypes/{tid} {
         allow create: if canEdit(wid) && validCardType(tid, request.resource.data)
-          && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'createdAt', 'createdBy', 'updatedAt']);
+          && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'createdAt', 'createdBy', 'updatedAt']);
         allow update: if request.resource.data.createdAt == resource.data.createdAt
             && request.resource.data.get('createdBy', null) == resource.data.get('createdBy', null)
           ? canEdit(wid) && validCardType(tid, request.resource.data)
-            && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'createdAt', 'createdBy', 'updatedAt'])
+            && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'createdAt', 'createdBy', 'updatedAt'])
           : false;
       }
 

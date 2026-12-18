@@ -21,7 +21,7 @@ import { a } from './util'
 import { DOC_COLLS, isDelete, type Coll, type OpActor, type OpError, type Plan, type Verdict, type Write } from './types'
 import { NOTES_ID, NOTES_MAX, NOTES_ROLE } from '../model/notes'
 import { DOC_LIMITS } from '../model/shapes'
-import { AUTHOR_NAME_MAX, CANVAS_NAME_MAX, DESCRIPTION_MAX, WORKSPACE_NAME_KEPT_MAX, ID_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPES_PER_BATCH } from '../model/limits'
+import { AUTHOR_NAME_MAX, CANVAS_NAME_MAX, DESCRIPTION_MAX, WORKSPACE_NAME_KEPT_MAX, ID_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPES_PER_BATCH, PACKAGE_MEMBERS_MAX } from '../model/limits'
 
 const COLLS = new Set<string>([...WS_COLLECTIONS, 'workspace', ...DOC_COLLS])
 
@@ -286,8 +286,11 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
     if (!isOwnTypeId(d.type as string) || !docAt(store, 'cardTypes', d.type as string)) problems.push({ field: 'type', message: `${String(d.type)} isn't a card type of this workspace`, fix: 'make it first with create_card_type' })
     if (typeof d.title !== 'string' || typeof d.x !== 'number' || typeof d.y !== 'number') problems.push({ message: 'a card needs a title, x and y', fix: 'use create_card' })
     if (d.values !== undefined && (typeof d.values !== 'object' || Array.isArray(d.values) || Object.keys(d.values as object).length > OWN_TYPE_FIELDS_MAX)) problems.push({ field: 'values', message: 'values is a map of the type\'s fields', fix: 'name each field by its label' })
-    const extra = Object.keys(d).filter((k) => !['id', 'type', 'pieceId', 'title', 'body', 'x', 'y', 'tags', 'folded', 'values', 'createdAt', 'updatedAt'].includes(k))
-    if (extra.length) problems.push({ field: extra[0], message: `a card of the workspace's own type has no ${extra.join(', ')}`, fix: 'put its fields in values' })
+    // A type that holds cards (phase 4) keeps its members as a package does: a list of cards of the workspace.
+    const holds = docAt(store, 'cardTypes', d.type as string)?.holds === true
+    const extra = Object.keys(d).filter((k) => !['id', 'type', 'pieceId', 'title', 'body', 'x', 'y', 'tags', 'folded', 'values', 'createdAt', 'updatedAt', ...(holds ? ['memberIds'] : [])].includes(k))
+    if (extra.length) problems.push({ field: extra[0], message: `a card of the workspace's own type has no ${extra.join(', ')}`, fix: extra.includes('memberIds') ? 'switch on holds cards for its type first' : 'put its fields in values' })
+    if (holds && d.memberIds !== undefined && (!Array.isArray(d.memberIds) || d.memberIds.length > PACKAGE_MEMBERS_MAX)) problems.push({ field: 'memberIds', message: `memberIds is a list of at most ${PACKAGE_MEMBERS_MAX} card ids`, fix: 'hold fewer cards' })
   } else if (coll === 'cardTypes') {
     if (!isOwnTypeId(d.id) || typeof d.name !== 'string' || !(OWN_TONES as readonly string[]).includes(String(d.tone))) problems.push({ message: 'a card type needs a ct- id, a name and one of the own colours', fix: 'use create_card_type' })
   }
@@ -354,7 +357,10 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
     if (type !== undefined && type !== t) ref(`${what} ${String(id)} is ${a(t)}, not ${a(String(type))}`, `say ${t}`)
     if (only && !only.includes(t)) ref(`${what} ${String(id)} is ${a(t)}; it must be ${a(only.join(' or '))}`, `use ${a(only.join(' or '))}`)
   }
-  if (coll === 'cards') plane(d.pieceId, 'its plane')
+  if (coll === 'cards') {
+    plane(d.pieceId, 'its plane')
+    if (Array.isArray(d.memberIds)) for (const m of d.memberIds) card(m, undefined, 'member')
+  }
   if (cardColl) {
     plane(d.pieceId, 'its plane')
     if (Array.isArray(d.memberIds)) for (const m of d.memberIds) card(m, undefined, 'member')

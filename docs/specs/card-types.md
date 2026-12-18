@@ -415,6 +415,19 @@ measure:loads before and after:
 **Phase 4: lists inside and holding cards, for any type.** The two abilities from the window, in any mix with fields:
 a card with field rows *and* a list, a card that holds cards *and* shows fields. Matching a list's rows to cards.
 
+**Phase 4's steps (planned 2026-12-18, the user: "sıradaki phase ile devam et pushlamadan"; nothing pushed or deployed
+without the user):** the looks are phase 0's (`.demo/card-types/`: Supplier's list, Release and Market holding cards).
+
+| Step | What | Where |
+|---|---|---|
+| 4.1 | **Built 2026-12-18 (rules not deployed).** **Holding cards.** A type's `holds` (a switch in the window's `what it can do`); its cards keep `memberIds` (≤ 60) as a package does, picked in the panel's `holds` section after its fields, folded into it or laid out under a band in its colour, as a package is (the package code already asks the ability). Switched off, every card of it lets go of what it held in the same step, asked first when any holds something. The rules take `holds` on a type and `memberIds` on an own type's card (whether its type holds is the app's: reading the type would cost a read a card); validate and the cleaner take members only for a type that holds. A card that holds or is held still can't change type. | ownTypes.ts, clean.ts, ops/cardTypes.ts, ops/validate.ts, firestore.rules, CardTypeWindow |
+| 4.2 | **A list inside.** A type's `list` (`{ one, many, fields }`: a row's name and up to 6 fields of the kinds a type's fields have, one choice it is grouped by); its rows `items/{id}: { cardId, list: 'rows', values }`, in memory as `ws.listRows`; the panel's section (add, edit in place, delete, by group), the face's strip of cells that opens as the card grows under the pointer, as a competitor's features. Taken away asks first and deletes the rows. | ownTypes.ts, cardMove.ts, workspaceData.ts, ops, firestore.rules, CardPanel, PlaneCard |
+| 4.3 | **Everywhere a card goes.** Both abilities with fields: export and import (rows and members follow their new ids), a card's type changed (rows into its notes, as a list today), copy and duplicate, the agent's reading (its rows and members said), the finder (rows' names). | io, importWorkspace.ts, retype.ts, ops/cards.ts, agent/read, findIndex.ts |
+| 4.4 | **Lessons, flows, situations, docs.** The window's lesson (a page for `what it can do`), a what's-new line, a flow making a holding type and a card that holds two, one adding a list row; situations for a holder and a list; ARCHITECTURE.md and PRODUCT.md. | onboarding/, tests/flows, cardTypes.situation.ts, docs |
+
+Not in this phase: matching a list's rows to cards of another type (a competitor's feature ≈ our feature), a list
+scored in a matrix (criteria), a holder's rating from what it holds; each later, asked first.
+
 **Phase 5: relations and the flow.** Relations in the window, the panel's link sections and default link kinds from
 them, the flow's order (a list the person drags), expected links.
 

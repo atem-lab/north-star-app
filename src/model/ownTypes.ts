@@ -1,8 +1,9 @@
 // A workspace's own card types (D-499 phase 2–3's first slice, docs/specs/card-types.md §5.1; built for the Catalyst
 // demo, D-502): a `cardTypes/{id}` doc made by an owner, an editor or the agent (`create_card_type`), turned into the
 // same CardTypeDef the Founder pack's six are, so the app asks it one way (cardTypes.ts' `findType`). Its cards live in
-// the one `cards` collection (§5.2), their own fields in `values`. What it can do is the plainest: a title, notes, tags,
-// links, its fields shown in its panel; no status, parts, list or members until later phases. Pure: no Firebase.
+// the one `cards` collection (§5.2), their own fields in `values`. What it can do: a title, notes, tags, links, its fields
+// shown in its panel, and, switched on (phase 4), holding cards as a package does (`holds`, its members in
+// `memberIds`); no status or parts. Pure: no Firebase.
 import type { CardTypeDef, TypeField } from './cardTypes'
 import { flat, kept, norm } from './words'
 import { ID_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_ID_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX } from './limits'
@@ -41,6 +42,8 @@ export type CardTypeDoc = {
   icon?: string
   meaning?: string
   fields?: StoredField[]
+  // It holds other cards as a package does (phase 4, §3.3): members picked in its panel, folded into it or laid out.
+  holds?: boolean
   createdAt?: number
   createdBy?: string
   updatedAt?: number
@@ -211,9 +214,10 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     notesHint: 'What the source says, and where.',
     fields,
     lists: [],
-    abilities: { status: false, parts: false, holds: false, plan: false, tags: true },
+    abilities: { status: false, parts: false, holds: d.holds === true, plan: false, tags: true },
     face: { rows: faceRows(d).filter((k) => fields.some((f) => f.key === k)), foot: [] },
-    panel: fields.length ? [{ section: 'details', fields: fields.map((f) => f.key) }] : [],
+    // Its fields, then what it holds (§4.3: the type's own, then the abilities').
+    panel: [...(fields.length ? [{ section: 'details', fields: fields.map((f) => f.key) }] : []), ...(d.holds === true ? (['holds'] as const) : [])],
     otherLinks: 'links',
     relations: [],
   }
