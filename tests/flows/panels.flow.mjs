@@ -132,7 +132,7 @@ export default [
     async run(f) {
       await f.click(PLACES[1].button)
       await f.tick(OPEN)
-      // With a column on the left only, the sheet's right edge keeps the gap.
+      // With a column on the left only, the sheet's right edge is the window's.
       const alone = await sheet(f)
       await f.click(CARD)
       await f.tick(OPEN)

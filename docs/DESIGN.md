@@ -149,9 +149,10 @@ Values will be tuned against contrast checks (WCAG AA for text).
   14 px (`--radius-box`); the toast a pill. What rises from the floor is a tab: the foot dock, its drawer, a setup
   panel, the threads dock (top corners round, the line cyan while in use). A window doesn't clip (a menu opened in it
   hangs past its edge), so what paints up to its corners rounds its own (`--window-inner`).
-- **The main screen is a sheet** (D-387, `src/ui/foundation/sheet.ts`): a column docked to an edge (`EdgeColumn`) lies
-  bare on the ground under it (`--ground`: no line, no marks). While one is there the screen lifts (a shadow, a lit
-  rim), goes round and draws in `--sheet-gap` from the window and back from the column by its width, in `--dur-slow`;
+- **The main screen is a sheet** (D-387; flat, D-516, `src/ui/foundation/sheet.ts`): a column docked to an edge (`EdgeColumn`) lies
+  bare on the ground under it (`--ground`: no line, no marks). While one is there the screen draws back from it by its
+  width, in `--dur-slow`, square and flush with the spine, the top and the foot, its shadow falling on the column
+  (`--sheet-cast`, `--sheet-shade`); a column's lines run up to its edge;
   the foot dock and the threads dock travel with it. Two fixed layers draw it: nothing in the screen is laid out again.
   The HUD's tools on the left edge stay where they are (D-389): the sheet draws back off them (`--sheet-rail-w`) and
   they're left on a rail of ground beside it; the breadcrumb rides the sheet. With no column the canvas fills the

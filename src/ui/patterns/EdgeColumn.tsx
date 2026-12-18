@@ -2,8 +2,8 @@
 // agent's column; the tasks side view). What each had to do for itself before, once:
 // - fixed to the edge (`side`), the screen's full height, `offset` from that edge (what's already there: a pane beside,
 //   the agent's column), `width` (the right panel's 400 by default);
-// - on the ground under the main screen (D-387, foundation/sheet.ts): the screen lifts, goes round and draws back from
-//   it; the column itself is bare, the ground's colour, no line, no marks; only what the sheet has drawn back off is
+// - on the ground under the main screen (D-387, foundation/sheet.ts): the screen draws back from
+//   it, its shadow on it (D-516); the column itself is bare, the ground's colour, no line, no marks; only what the sheet has drawn back off is
 //   shown, so the sheet's edge uncovers it as it opens and covers it again as it closes;
 // - no entrance of its own (D-395): it's there at once, under the sheet, and the sheet drawing back is what shows it;
 //   closing, it stays until the sheet is back over it (wrap it in <AnimatePresence>);

@@ -1,13 +1,11 @@
-// The main screen as a sheet (D-387, docs/specs/surfaces.md): a column docked to an edge (EdgeColumn) lies on the
-// ground under the screen, and while one is there the screen lifts, goes round and draws back from it. The columns say
+// The main screen as a sheet (D-387; flat, D-516, docs/specs/panels.md): a column docked to an edge (EdgeColumn) lies on
+// the ground under the screen, and while one is there the screen draws back from it, square and flush with the window's
+// top and foot, its shadow on the column. The columns say
 // they're there (`useSheetColumn`); this measures them, keeps the two layers that draw the sheet (Sheet.module.css)
 // and tells what rides the sheet how far it has moved, as custom properties on every `[data-sheet]` element (below):
 //   --sheet-x0, --sheet-x1   how far the sheet's left and right edges are from the window's: a column's reach on
-//                            its side; on a side with none, the rail if the HUD has one there (below), else the gap;
-//                            0 with no column
-//   --sheet-b                how far its top and foot are from the window's (the gap; 0 with no column)
+//                            its side; on a side with none, the rail if the HUD has one there (below), else 0
 //   --sheet-rail             the rail's width while it shows, else 0
-//   --sheet-round            the sheet's corner while it's lifted, else 0 (what sits on its foot keeps clear of it)
 //   --sheet-cut              where the ground's paint starts from the window's left: the rail's width while the HUD's
 //                            tools stand on it, so the ground never passes over them as the sheet travels
 // The rail (D-389): the HUD's tools on the left edge stay where they are, and while a column is docked the sheet draws
@@ -20,7 +18,7 @@ import { useLayoutEffect, type RefObject } from 'react'
 import { isReducedMotion } from '../../state/motion'
 import { DUR } from './motionTokens'
 import { forgetTokens, tokenPx } from '../../styles/cssToken'
-import { pageValue, setPageValue } from './pageValues'
+import { setPageValue } from './pageValues'
 import styles from './Sheet.module.css'
 
 type Side = 'right' | 'left'
@@ -41,9 +39,6 @@ export function onSheetEdges(fn: (e: Edges) => void) {
   return () => void heard.delete(fn)
 }
 export const sheetEdges = () => edges
-
-// The sheet's corner now, in px: 0 while it fills the window (the agent's tab keeps clear of it, as its CSS does).
-export const sheetRound = () => parseFloat(pageValue('--sheet-round') ?? '') || 0
 
 function make(): HTMLElement[] {
   const ground = document.createElement('div')
@@ -77,9 +72,6 @@ function measure() {
     }
   }
   const open = columns.size > 0
-  const gap = open ? tokenPx('--sheet-gap') : 0
-  // Read before anything is written: a token's first read works the page's style out.
-  const round = open ? tokenPx('--radius-sheet') : 0
   const rail = open && rails > 0 && !covered ? railW : 0
   if (open) cut = rail
   else if (!layers?.[0].hasAttribute('data-open')) cut = rails > 0 ? railW : 0
@@ -98,14 +90,12 @@ function measure() {
     layers = make()
     void layers[0].offsetWidth
   }
-  const x0 = left || rail || (open ? gap : base)
-  const x1 = right || gap
+  const x0 = left || rail || (open ? 0 : base)
+  const x1 = right
   setPageValue('--sheet-x0', `${x0}px`)
   setPageValue('--sheet-x1', `${x1}px`)
   tell({ x0, x1 })
-  setPageValue('--sheet-b', `${gap}px`)
   setPageValue('--sheet-rail', `${rail}px`)
-  setPageValue('--sheet-round', `${round}px`)
   setPageValue('--sheet-cut', `${cut}px`)
   railGround(rail > 0)
   for (const el of layers) {

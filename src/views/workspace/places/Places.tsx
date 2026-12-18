@@ -20,7 +20,6 @@ import { useEscapeLayer } from '../../../ui/foundation/useEscapeLayer'
 import { tokenPx } from '../../../styles/cssToken'
 import { ink, RAGGED } from '../../../ui/foundation/ink'
 import { DUR } from '../../../ui/foundation/motion'
-import { onSheetEdges, sheetEdges } from '../../../ui/foundation/sheet'
 import { isReducedMotion } from '../../../state/motion'
 import { create } from 'zustand'
 import { AnimatePresence } from 'motion/react'
@@ -52,11 +51,10 @@ export const PageScope = ({ children }: { children: ReactNode }) => <InPage.Prov
 export function PlaceHead({ place, after, tools }: { place: Place; after?: ReactNode; tools?: ReactNode }) {
   const page = usePlace((s) => s.open === place && s.page)
   const inPage = useContext(InPage)
-  const lifted = useLifted()
   if (inPage)
     return page
       ? createPortal( // kit-ok: the page's row over the HUD's bar, which is the app's (D-457)
-          <header className={styles.headBare} data-sheet data-lifted={lifted || undefined} data-reduced={isReducedMotion() || undefined} {...stopCanvas}>
+          <header className={styles.headBare} data-sheet data-reduced={isReducedMotion() || undefined} {...stopCanvas}>
             {after}
             <ButtonGroup>
               {tools}
@@ -116,18 +114,10 @@ function PlaceColumn({ place, tools, head = true, children }: { place: Place; to
   )
 }
 
-// Something is docked on the right, so the main screen is a lifted sheet even with no place beside it.
-function useLifted() {
-  const [lifted, setLifted] = useState(sheetEdges().x1 > 0)
-  useEffect(() => onSheetEdges((e) => setLifted(e.x1 > 0)), [])
-  return lifted
-}
-
 function PlacePage({ place, head = true, tools, leaving, children }: { place: Place; head?: boolean; tools?: ReactNode; leaving: boolean; children: ReactNode }) {
   const box = useRef<HTMLElement>(null)
   // Escape steps back beside the canvas first (D-457); the column's own closes the place.
   useEscapeLayer(() => setPage(false), { root: box, on: !leaving })
-  const lifted = useLifted()
   // The column it spreads from and draws back into, in its own px.
   const column = () => ({ x: tokenPx('--sheet-rail-w'), y: 0, w: usePlace.getState().width ?? tokenPx('--panel-w'), h: window.innerHeight })
   const [shade, setShade] = useState(!isReducedMotion())
@@ -155,7 +145,6 @@ function PlacePage({ place, head = true, tools, leaving, children }: { place: Pl
       {...stopCanvas}
       className={styles.page}
       data-shade={shade || undefined}
-      data-lifted={lifted || undefined}
       data-sheet
       role="dialog" /* kit-ok: the page in the canvas's place (D-412): the canvas's keys and wheel step aside for it */
       aria-label={PLACE_NAME[place]}

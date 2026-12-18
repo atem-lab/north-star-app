@@ -203,7 +203,7 @@
   --radius-full: 999px; /* only what is a dot: a lamp, a mark, a count, a person, a slider's knob */
   --ground: #121215; /* what a docked column lies on, under the main screen */
   --lift-shade: rgba(0, 0, 0, 0.7);
-  --sheet-rim: rgba(255, 255, 255, 0.16); /* the lifted screen's lit edge */
+  --sheet-shade: rgba(0, 0, 0, 0.95); /* the main screen's shadow on a docked column (D-516), with --sheet-cast */
   --lamp: 0.5em; /* its width and height */
   --lamp-gap: 0.55em; /* lamp to word */
   --lamp-glow: 0.55em; /* its glow while on */
@@ -382,9 +382,7 @@
   --radius-menu: 0px;
   --radius-window: 0px;
   --radius-card: 0px; /* a card that isn't on the canvas (a workspace's tile, the onboarding's ways in): square too (D-480) */
-  --radius-sheet: calc(24px * var(--ui)); /* the main screen lifted as a sheet while a column is docked: it keeps its round corner (D-387) */
-  --sheet-gap: var(--space-2); /* how far the main screen draws in from the window while a column is docked */
-  --sheet-rail-w: calc(60px * var(--ui)); /* and from the left, off the HUD's tools: their strip and its margins (D-389) */
+  --sheet-rail-w: calc(60px * var(--ui)); /* how far the main screen draws back from the left while a column is docked, off the HUD's tools: their strip and its margins (D-389) */
   --spine-w: calc(232px * var(--ui)); /* the workspace's spine, wide: the paper column down the left edge (D-496) */
   --spine-narrow-w: calc(46px * var(--ui)); /* and folded, its glyphs alone, a HUD cell and a small step either side */
   /* A piece's spine on the canvas (D-500, docs/specs/piece-spine.md): its coloured column at rest, opened while pointed
@@ -430,7 +428,8 @@
      box-shadow: var(--feather) color-mix(in srgb, var(--bg) var(--mix-strong), transparent). */
   --feather: 0 0 calc(16px * var(--ui)) calc(10px * var(--ui)); /* the hugging shade behind ink on the page (D-277) */
   --ink-feather: 0 0 calc(18px * var(--ui)) calc(12px * var(--ui)); /* the same, round the onboarding's ink (--ink-shade) */
-  --lift: 0 calc(18px * var(--ui)) calc(50px * var(--ui)) 0; /* the main screen lifted over the ground (D-387), with --lift-shade */
+  --lift: 0 calc(18px * var(--ui)) calc(50px * var(--ui)) 0; /* a tile lifted over the page (D-480), with --lift-shade */
+  --sheet-cast: 0 0 calc(28px * var(--ui)) calc(4px * var(--ui)); /* the main screen over a docked column (D-516), with --sheet-shade */
   /* Marks (D-265, src/ui/primitives/Marks.tsx): the four L's of anything selectable, in screen px, by tier (the thing's short side
      on screen: < 48 S, < 240 M, else L). len / stroke; how far out hovered, selected, at rest (where they leave to);
      pressed, the L's length on the corners. */
@@ -473,7 +472,6 @@
   --menu-shade: 0 0 transparent;
   --menu-blur: var(--surface-blur);
   --window-dim: var(--scrim); /* behind a window: dimmed, not veiled in the page's grey (D-421) */
-  --sheet-rim: rgba(0, 0, 0, 0.12);
   --bg-raised: #ffffff;
   --piece: #ffffff;
   --piece-card: #ffffff;

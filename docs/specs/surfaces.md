@@ -39,6 +39,8 @@ written fast, and its numbers aren't tokens.
 
 ## The sheet
 
+_Flat since D-516: no gap and no round corner, its shadow on the columns (docs/specs/panels.md)._
+
 After the "Only Panels" project's map: the main screen is a sheet lying on a ground.
 
 - **Closed:** the screen fills the window, square, as today. Nothing shows that it's a sheet.

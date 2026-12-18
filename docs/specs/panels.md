@@ -1,0 +1,65 @@
+# Side panels, their pages and the agent's box (D-516)
+
+Status: agreed with the user 2026-12-18, nothing built. The picture to build to: `.demo/panels4/` (port 5471; not in
+git), every pick on at once. Until a step below is built, what stands today holds (D-387, D-424, D-435, D-457).
+
+## What was picked
+
+**The canvas while a column is open**
+- It stays the raised thing in the middle, but flat: no gap, no round corner, flush with the spine, the columns, the
+  top and the foot; its shadow falls on the columns, so they read as lying under it. This takes the place of the lifted
+  round sheet (D-387, the corner D-479 kept).
+- It neither shrinks nor darkens.
+- What you open comes to the middle of what's seen of the canvas; it and what it's tied to stay lit, the rest dims.
+- The lines in a column run from one end to the other, up to the canvas's edge. On a page the list's head line and the
+  page's are one line.
+
+**A card's panel**
+- Only the sections that hold something, in plain words (what backs it, tied to, to do, said about it, written about
+  in), no numbers and no rules with numbers; links grouped by what they mean. What's empty is one `Add` row at the end.
+- The right column keeps its tabs. The agent leaves it, so the tabs are the things you opened (three at most in the
+  preview; **an assumption, the user hasn't picked it**).
+
+**A place (Talk, Tasks, Docs) and its page**
+- The column's list stays where it is; its right edge moves across and pushes the canvas off, and the page fills the
+  room it leaves (in the place of focus's ink, D-457). Back is the same the other way.
+- The column's edge is dragged; past the middle of the window it becomes the page.
+- A page's head is its name alone. Its actions are in the middle of the spine, where the canvas's tools stand
+  otherwise; folded, the glyphs with their word when pointed at; opened, with words.
+
+**The agent: a box in the middle at the foot, no side of its own**
+- The orb is always in the bottom right corner, on its own, with the box closed, open or the whole window. A press
+  opens and closes the box. While it works the orb says what it is doing ("checking due days…"); the answer comes in
+  the box. The box never goes over the orb's corner.
+- The box is plain: dark, square, a thin edge. It opens in the middle of what's seen of the canvas.
+- A long conversation stops at about half the window's height and scrolls inside.
+- Pressing the canvas leaves it open. Holding space (not while typing) makes it see-through.
+- Dragged by its head it sticks to the left or right edge: the place is shown first, then it grows along that edge.
+  Let go near the middle of the foot, or its head double-clicked, it goes home. Anywhere else it stays where it was left.
+- The whole window: the box grows from where it stands; chats on the left; Escape goes back to the box.
+- It says nothing unasked for now. Suggestions and onboarding by the agent are planned, not part of this.
+
+## Steps
+
+Each one is shipped whole: gallery, lesson, flow and situation with it, checked in both themes and reduced motion.
+
+1. **The flat canvas and the lines.** `foundation/sheet.ts`, `Sheet.module.css`, the tokens `--sheet-gap` and
+   `--radius-sheet`; what reads `--sheet-round`; lines in EdgeColumn, PanelHead, PlaceHead. A shadow for light theme.
+2. **What you open, in the middle and lit.** The canvas's camera and `canvasArea()`; dimming without redrawing the
+   contents (D-279, D-287): measured on a big workspace before and after.
+3. **The card's panel.** CardPanel and CardPanelKinds on the new sections, then TaskPanel; every field of today's
+   panel has a place in the new one, listed before it's built; a workspace's own types too (D-499).
+4. **The agent out of the right column.** The box, its places and the orb's words, over the same conversation code;
+   `rightColumn.ts` and RightTabs for the opened things; the agent's previews, the document it docks beside its column
+   (D-381) and `?agent=open|full` (D-437) each get their place.
+5. **A place's page.** The edge pushing, the dragged edge, the actions moved into the spine (it already has a place for
+   a page's own tools); the address as today (D-423).
+6. **The phone and touch.** The box and the orb beside the HUD's bar (D-511), the box dragged by touch, no space key.
+
+## Open
+
+- The orb stands over a page's content in its corner (seen on Tasks' days). Recommended: a page keeps that corner free
+  at its foot. To settle with the orb and the box together, before step 4.
+- What the tabs of the right column hold (above). Before step 4.
+- Where a working agent is seen when the box is closed: recommended, the orb goes on saying it.
+- The agent's own screen (answers, proposals, jobs) comes after this, in its own round.

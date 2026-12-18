@@ -55,10 +55,10 @@
 /* `under`: hanging under what it belongs to; the caller places it. */
 
 /* On the foot of the box it's in, in the middle: the canvas's, whose middle is always the main screen's (D-435), a
-   pane's, a place's. It stands on the sheet's foot (`--sheet-b`, foundation/sheet.ts, D-387) and travels with it. */
+   pane's, a place's. It stands on the main screen's foot. */
 .console[data-at='foot'] {
   left: 50%;
-  bottom: var(--sheet-b, 0px);
+  bottom: 0;
   transform: translateX(-50%);
   transition: bottom var(--dur-slow) var(--ease-out);
 }
