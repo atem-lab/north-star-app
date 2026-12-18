@@ -121,6 +121,7 @@ const CLIENT_ONLY: Partial<Record<keyof typeof L, string>> = {
   OWN_TYPE_OPTIONS_MAX: "a choice's values, inside the fields list: the rules check they are a list, their count is past what a rule may cost (the app cleans them, ownTypes.ts)",
   OWN_TYPE_OPTION_MAX: "one of a choice's values, inside the fields list: the app cleans it (ownTypes.ts)",
   OWN_FACE_ROWS_MAX: "a field's place, inside the fields list: the app keeps it (ownTypes.ts)",
+  OWN_LINKS_MAX: "a type's links: no room in what its rule may cost (validCardType); the app's reader holds it (ownTypes.ts' linksOf)",
   OWN_LIST_ROWS_MAX: "rows in one card's list: counting docs is beyond a rule (create_list_row holds it)",
   OWN_TYPES_MAX: 'how many types the agent may make in a workspace: counting docs is beyond a rule',
   BLOCKS_MAX: 'one op\'s size (create_block_canvas), not data',

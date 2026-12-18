@@ -3,7 +3,7 @@
 // package) are the Founder pack (packs/founder.ts), fixed, in this same format; a workspace's own types come in phase 3.
 // Phase 1 moves every `card.type === '…'` in the app onto these definitions, one step at a time (§9, steps 1.2–1.8).
 import { FOUNDER_PACK } from './packs/founder'
-import { isOwnTypeId, OWN_CARDS } from './ownTypes'
+import { inText, isOwnTypeId, OWN_CARDS } from './ownTypes'
 import type { AnyType } from './cards'
 import type { Edge, KnownKind } from './edges'
 
@@ -72,6 +72,8 @@ export type LinkSection = {
   add: { label: string; types: readonly AnyType[]; kind: KnownKind; from: 'me' | 'other' }
   count?: boolean
   matched?: boolean
+  // What a card with no link here is said to need (phase 5: `an idea`).
+  needs?: string
 }
 // A section of the type's own choice fields, a row each, by key (a feature's plan, a package's rating).
 export type FieldsSection = { section: string; fields: readonly string[] }
@@ -199,9 +201,25 @@ export function ownTypes(): CardTypeDef[] {
 }
 // Where the card types window opens from the `+`: the workspace's first own type, else none (the caller's customer).
 export const firstOwnType = (): string | undefined => ownTypes()[0]?.id
+// The flow (phase 5, §4.4): nobody sets it, it's read from the links. A type comes after those it links to, and keeps the
+// order it was made in where its links don't say; types that link round in a circle keep that order too. The pack links
+// to none of a workspace's own, so it stays first, in its own order (D-045).
+export function inFlow(own: readonly CardTypeDef[]): CardTypeDef[] {
+  const byId = new Map<string, CardTypeDef>(own.map((t) => [t.id, t]))
+  const out: CardTypeDef[] = []
+  const seen = new Set<string>()
+  const put = (t: CardTypeDef) => {
+    if (seen.has(t.id)) return
+    seen.add(t.id)
+    for (const r of t.relations) if (byId.has(r.to)) put(byId.get(r.to)!)
+    out.push(t)
+  }
+  own.forEach(put)
+  return out
+}
 // The types a card can be made of, in the `+` menu's order (D-499 step 3.1): the pack's (never a package, made from a
-// selection), then the workspace's own in the order made.
-export const addableTypes = (): CardTypeDef[] => [...FOUNDER_PACK.filter((t) => !t.abilities.holds), ...ownTypes()]
+// selection), then the workspace's own in the flow's order.
+export const addableTypes = (): CardTypeDef[] => [...FOUNDER_PACK.filter((t) => !t.abilities.holds), ...inFlow(ownTypes())]
 // The pack's type that holds others (a package): what `package these` and the `+`'s package make, asked by its
 // ability, never by its name (check:kit's typeName).
 export const holderType = (): CardTypeDef => FOUNDER_PACK.find((t) => t.abilities.holds)!
@@ -280,13 +298,38 @@ export const typeMap = <V>(pick: (t: CardTypeDef) => V) =>
     },
   })
 
-// The kind a link gets when drawn from one card to another (§4.4): the first relation that fits, else `relates`.
-// The kind a link gets when drawn from a card of one type to one of another (the old board's defaultKind): the first
-// relation between them, else `relates`.
-export function linkKindFor(from: AnyType, to: AnyType): KnownKind {
-  for (const t of FOUNDER_PACK) for (const r of t.relations) if (r.from === from && r.to === to) return r.kind
-  return 'relates'
+// The kind a link gets when drawn from a card of one type to one of another (§4.4): the relation between them, else
+// `relates`.
+export const linkKindFor = (from: AnyType, to: AnyType): KnownKind => findType(from)?.relations.find((r) => r.to === to)?.kind ?? 'relates'
+
+// A type's panel with what the workspace's own types' links add to it (phase 5): a section for each link of its own, and
+// one for each own type that links to it, under the name that type gave it. They come before the pack's link sections,
+// which would take the same links first (a customer's `tagged for them` takes every `for`). A link to a type that is
+// gone adds nothing. The pack's own links have their sections in its panels already.
+export function panelOf(def: CardTypeDef): readonly PanelItem[] {
+  const mine = def.fixed ? [] : def.relations.filter((r) => isKnownType(r.to))
+  const word = (id: AnyType) => inText(typeDef(id).name)
+  const added: LinkSection[] = [
+    ...mine.map((r): LinkSection => ({
+      // Two links of one kind say where each goes.
+      links: mine.some((x) => x !== r && x.kind === r.kind) ? `${r.here} · ${inText(typeDef(r.to).plural)}` : r.here,
+      match: [{ kinds: [r.kind], dir: 'out', other: r.to }],
+      add: { label: word(r.to), types: [r.to], kind: r.kind, from: 'me' },
+      ...(r.expected ? { needs: `${/^[aeiou]/i.test(word(r.to)) ? 'an' : 'a'} ${word(r.to)}` } : {}),
+    })),
+    ...inFlow(ownTypes()).flatMap((t) =>
+      t.relations.filter((r) => r.to === def.id).map((r): LinkSection => ({
+        links: inText(r.there),
+        match: [{ kinds: [r.kind], dir: 'in', other: r.from }],
+        add: { label: word(r.from), types: [r.from], kind: r.kind, from: 'other' },
+        count: true,
+      })),
+    ),
+  ]
+  if (!added.length) return def.panel
+  const at = def.panel.findIndex((i) => typeof i !== 'string' && ('links' in i || 'take' in i))
+  return at < 0 ? [...def.panel, ...added] : [...def.panel.slice(0, at), ...added, ...def.panel.slice(at)]
 }
 
-// The links a card of a type is expected to have (`expected` relations): one with none is unlinked (the agent's gaps).
+// The links a card of one of the pack's types is expected to have (`expected` relations): one with none is unlinked (the agent's gaps).
 export const expectedLinks = (): TypeRelation[] => FOUNDER_PACK.flatMap((t) => t.relations.filter((r) => r.expected))

@@ -19,6 +19,8 @@ export const OWN_FACE_ROWS_MAX = 2
 // A type's list inside (phase 4.2, card-types.md §3.3): a row's fields besides its name, and the rows one card holds.
 export const OWN_LIST_FIELDS_MAX = 6
 export const OWN_LIST_ROWS_MAX = 200
+// The links a workspace's own type says its cards have (D-499 phase 5), one to a type.
+export const OWN_LINKS_MAX = 8
 // A block canvas (`create_block_canvas`): its blocks, a band's columns, a block's cards.
 export const BLOCKS_MAX = 16
 export const BAND_COLS_MAX = 6

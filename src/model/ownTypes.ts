@@ -4,9 +4,10 @@
 // the one `cards` collection (§5.2), their own fields in `values`. What it can do: a title, notes, tags, links, its fields
 // shown in its panel, and, switched on (phase 4), holding cards as a package does (`holds`, its members in
 // `memberIds`); no status or parts. Pure: no Firebase.
-import type { CardTypeDef, TypeField } from './cardTypes'
+import type { CardTypeDef, TypeField, TypeRelation } from './cardTypes'
+import { LINK_KINDS, linkLabel, type KnownKind } from './edges'
 import { flat, kept, norm } from './words'
-import { ID_MAX, OWN_FACE_ROWS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_ID_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX } from './limits'
+import { ID_MAX, OWN_FACE_ROWS_MAX, OWN_LINKS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_ID_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX } from './limits'
 
 // The colours a workspace's types take (D-499: six of their own, the six's stay theirs), as tokens (`--type-<tone>`).
 export const OWN_TONES = ['gold', 'lime', 'fuchsia', 'sand', 'slate', 'chalk'] as const
@@ -46,6 +47,8 @@ export type CardTypeDoc = {
   holds?: boolean
   // A list inside it (phase 4.2, §3.3): rows that live only in its card, each a name and a few fields of its own.
   list?: StoredList
+  // The links its cards are expected to have (phase 5, §4.4).
+  links?: StoredLink[]
   createdAt?: number
   createdBy?: string
   updatedAt?: number
@@ -58,6 +61,10 @@ export type StoredField = { key: string; label: string; kind: string; options?: 
 // A type's list inside as stored (phase 4.2): what a row is called (one, many), its fields besides its name (the kinds a
 // type's fields have; no `show`, a row shows in its card's panel and face whole), the choice field it is grouped by.
 export type StoredList = { one: string; many?: string; fields?: StoredField[]; groupBy?: string }
+
+// A link a type's cards have, as stored (phase 5): the type it goes to (a pack's or a workspace's own), its kind, what its
+// section is called on that type's panel (none: many of this type), and whether a card without one is said to need it.
+export type StoredLink = { to: string; kind: string; there?: string; must?: boolean }
 
 // The one list a workspace's own type may have, and the key its rows are kept by (`items/{id}`'s `list`): a pack's
 // lists have their own keys (a competitor's `features`), so a row never reads as another's.
@@ -223,7 +230,21 @@ export function typeUse(cards: readonly { type: string; values?: Record<string, 
 }
 
 // A name inside a sentence: small letters, an acronym kept (`Which partner?`, `Which CRM?`).
-const inText = (name: string) => name.split(' ').map((w) => (/^[A-Z0-9]{2,}$/.test(w) ? w : w.toLowerCase())).join(' ')
+export const inText = (name: string) => name.split(' ').map((w) => (/^[A-Z0-9]{2,}$/.test(w) ? w : w.toLowerCase())).join(' ')
+
+// Its links as read (phase 5): each to another type, once, of a kind there is; at most OWN_LINKS_MAX. Whether the type it
+// goes to is still there is asked where it's used (cardTypes.ts), since a type is read alone.
+function linksOf(d: CardTypeDoc, plural: string): TypeRelation[] {
+  const seen = new Set<string>([d.id])
+  return (Array.isArray(d.links) ? d.links : [])
+    .flatMap((l): TypeRelation[] => {
+      const known = l && typeof l === 'object' ? LINK_KINDS.find((k) => k.kind === l.kind) : undefined
+      if (!known || typeof l.to !== 'string' || !l.to || l.to.length > ID_MAX || seen.has(l.to)) return []
+      seen.add(l.to)
+      return [{ from: d.id as TypeRelation['from'], kind: known.kind as KnownKind, to: l.to as TypeRelation['to'], here: linkLabel(known.kind), there: kept(l.there, OWN_TYPE_NAME_MAX) || plural, ...(l.must === true ? { expected: true } : {}) }]
+    })
+    .slice(0, OWN_LINKS_MAX)
+}
 
 // The doc as a type: the plainest abilities, its fields in its panel, its colour one of the six own tones.
 export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
@@ -231,10 +252,11 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
   const name = kept(d.name, OWN_TYPE_NAME_MAX) || 'card'
   const fields = fieldsOf(d)
   const list = listOf(d)
+  const plural = kept(d.plural, OWN_TYPE_NAME_MAX) || pluralOf(name)
   return {
     id: d.id as CardTypeDef['id'],
     name,
-    plural: kept(d.plural, OWN_TYPE_NAME_MAX) || pluralOf(name),
+    plural,
     tone: `var(--type-${toneOf(d.tone)})`,
     icon: isTypeIcon(d.icon) ? d.icon : 'star',
     letter: '',
@@ -254,6 +276,6 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     // Its fields, then its list and what it holds (§4.3: the type's own, then the abilities').
     panel: [...(fields.length ? [{ section: 'details', fields: fields.map((f) => f.key) }] : []), ...(list ? ([`list:${OWN_LIST}`] as const) : []), ...(d.holds === true ? (['holds'] as const) : [])],
     otherLinks: 'links',
-    relations: [],
+    relations: linksOf(d, plural),
   }
 }

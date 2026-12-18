@@ -149,8 +149,7 @@ It gives, in one place, what is hard-coded in five today:
 - the cards suggested first in a picker;
 - the agent's checks: `expected` and none there → "a business case for no idea" (today's skills `unlinked` list);
 - **the flow**: the order of types in a workspace (today "customer → problem → competitor → idea → feature", D-045),
-  read from the relations and kept as one ordered list the person may change. Lists, the `+` menu, the finder and the
-  agent read it.
+  read from the relations alone, never set by hand (D-517). Lists, the `+` menu, the finder and the agent read it.
 
 Link kinds themselves stay the eight we have in this plan (a new link kind is a later step: its colour and group are a
 design job, D-394's `LINK_KINDS`).
@@ -218,7 +217,7 @@ cards/{id}: { type, pieceId, title, x, y, tags?, folded?, body?, values: { f_k3x
 A window (the kit's `Window`, a part fetched when opened, D-451), from three doors: the `+` menu's last row
 `new card type…`, a card's right-click `edit its type…`, Settings → workspace → card types (the list).
 
-- **Left:** the workspace's types in the flow's order (drag to reorder), `+ new type`.
+- **Left:** the workspace's types in the flow's order (read from the links, D-517), `+ new type`.
 - **Middle:** the type, top to bottom: name and plural, colour, icon, meaning; fields (add, drag, each a row with its
   kind and where it shows: face / panel); abilities as switches; relations ("Business case *for* Idea"); role.
 - **Right:** a live sample: the real `PlaneCard` with made-up values (far, near, open) and its panel under it. What you
@@ -428,8 +427,30 @@ without the user):** the looks are phase 0's (`.demo/card-types/`: Supplier's li
 Not in this phase: matching a list's rows to cards of another type (a competitor's feature ≈ our feature), a list
 scored in a matrix (criteria), a holder's rating from what it holds; each later, asked first.
 
-**Phase 5: relations and the flow.** Relations in the window, the panel's link sections and default link kinds from
-them, the flow's order (a list the person drags), expected links.
+**Phase 5: relations and the flow.** Picked by the user 2026-12-18 from `.demo/card-relations/` (D-517): links are set on
+a **map** of all the types, the order is read **from the links**, and a missing link is said **only in the panel**.
+
+- **The map**, a section of the window: every type a block in its colour, a line for each link in its kind's colour with
+  its word on it (dashed when no card needs it). Drag from a type to another to link them; press a word to change the
+  link under the map: its kind, what its section is called on the other type, `every … needs one`, delete. The pack's
+  types and their links are drawn and can't be changed; a type of your own may link to them. With the keyboard: a
+  type's `+ link` picks from a list, so nothing needs a drag. The map places the types by itself, by the flow.
+- **The flow:** nobody sets it. The pack first in its own order (D-045), then a workspace's own, each after those it
+  links to, else in the order made; links that go round in a circle keep the order made.
+- **A missing link:** the panel's section says `Needs an idea`; the card's face says nothing.
+
+Data: a type's `links: [{ to, kind, there?, must? }]`, at most 8, one to a type, never to itself. The rules name the key
+and can't look inside it (as `holds` and `list`: no room in what `validCardType` may cost); the reader drops what's bad.
+
+| Step | What | Where |
+|---|---|---|
+| 5.1 | **The model** (built 2026-12-18). The links read from a type, the kind a drawn link gets, the flow (`inFlow`, the `+` menu in it), the sections links add to both panels (`panelOf`). | cardTypes.ts, ownTypes.ts, limits.ts |
+| 5.2 | **Written.** `links` in create_card_type and update_card_type (add, change, drop), validate, the rules, the cleaner, export and import (types have new ids there). A type deleted takes the links to it along, in one undo step. | ops/cardTypes.ts, registry.ts, validate.ts, firestore.rules, clean.ts |
+| 5.3 | **The panel.** Its sections from `panelOf`, `Needs an idea`, the `+` with its kind; pickers suggest the type a link goes to first. | CardPanel.tsx |
+| 5.4 | **The map** in the window, with the keyboard's way and on touch; the window's list and Settings in the flow's order. | CardTypeWindow.tsx, a new TypeMap |
+| 5.5 | **Lessons, flows, situations, docs.** | onboarding/, tests/flows, cardTypes.situation.ts, docs |
+
+Not in this phase: the agent reading these links or saying what's missing (phase 6, evals first); new link kinds.
 
 **Phase 6: the agent understands types.** §7.1, its evals first (agent work is gated by evals, D-312).
 
