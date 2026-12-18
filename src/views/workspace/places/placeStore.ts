@@ -3,6 +3,7 @@
 // main sheet. Talk is the threads' own store (useThreadView, D-197): it's open while the threads' list or a
 // conversation is, however it was opened (the HUD's button, a chip on the canvas, the finder).
 import { create } from 'zustand'
+import { isPhone } from '../../../ui/foundation/phone'
 import { PANEL_W } from '../../../ui/foundation/feel'
 import { tokenPx } from '../../../styles/cssToken'
 import { useThreadView, toggleInbox } from '../threads/threadView'
@@ -12,7 +13,7 @@ export const PLACE_NAME: Record<Place, string> = { talk: 'Talk', tasks: 'Tasks',
 
 type State = {
   open: Place | null
-  // The open place is the page, not a column beside the canvas.
+  // The open place is the page, not a column beside the canvas. Never on a phone: its column is the whole screen there.
   page: boolean
   // A column's width, dragged at its right edge (null: the right panel's, `--panel-w`); this tab's.
   width: number | null
@@ -52,7 +53,7 @@ export function openPlace(place: Place) {
   if (place === 'talk') toggleInbox(true)
 }
 
-export const setPage = (page: boolean) => usePlace.setState({ page })
+export const setPage = (page: boolean) => usePlace.setState({ page: page && !isPhone() })
 
 // Tasks opened on a deck (D-419: a task's `show on board` / `show on days`, in place of the old side view): the board
 // beside the canvas, its days as the page (where the days stand beside the board).
@@ -61,7 +62,7 @@ export function openTasks(tab: string, days = false, linked: string | null = nul
   usePlace.setState((s) => ({
     open: 'tasks',
     // A deck's days as the page, unless it's a plane's (that stays beside the plane, the days in the column).
-    page: (days && !linked) || (s.open === 'tasks' && s.page),
+    page: !isPhone() && ((days && !linked) || (s.open === 'tasks' && s.page)),
     days: s.days || days,
     tasks: { tab, days, linked },
     // From a plane, room for its deck's columns beside it.

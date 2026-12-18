@@ -1,7 +1,7 @@
 # Side panels, their pages and the agent's box (D-516)
 
-Status: agreed with the user 2026-12-18; steps 1–5 built that day. The picture to build to: `.demo/panels4/` (port 5471; not in
-git), every pick on at once. Until a step below is built, what stands today holds (D-511).
+Status: agreed with the user 2026-12-18; all six steps built that day. The picture to build to: `.demo/panels4/` (port 5471; not in
+git), every pick on at once.
 
 ## What was picked
 
@@ -81,6 +81,10 @@ Each one is shipped whole: gallery, lesson, flow and situation with it, checked 
    its days. How a thing is shown (a deck's filter and lanes, Docs as a list or a shelf) stays on that thing's dock at
    the foot, as it does for a piece in focus; the find is over the list. Tasks' decks are the list, not tabs.
 6. **The phone and touch.** The box and the orb beside the HUD's bar (D-511), the box dragged by touch, no space key.
+   Built. On a phone one thing is on the screen at a time, over the bar (`--foot-bar`): a place is its column at the
+   whole width, its tools on the bar, with no arrows and no edge to drag (beside the canvas and the page are the same
+   there); a card's panel too, the agent's box and orb waiting under it, as the orb does under a conversation. The box
+   has one place there, the foot. On a tablet a finger drags the box and a place's edge as the mouse does.
 
 ## Open
 

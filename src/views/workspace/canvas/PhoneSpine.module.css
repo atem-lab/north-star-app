@@ -19,8 +19,9 @@
 
 /* North Star's cursor and the workspace's name: the menu. It gives way first when the tools need the room. */
 .barHome {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   justify-content: flex-start;
+  margin-right: auto;
   min-width: 0;
   gap: var(--space-2);
   text-transform: none;
@@ -57,7 +58,7 @@
 
 /* The spine opened over the whole screen above the bar, no margin, no frame. */
 .sheetScrim {
-  bottom: calc(var(--control-xl) + env(safe-area-inset-bottom));
+  bottom: var(--foot-bar);
   padding: 0;
   place-items: stretch;
 }

@@ -18,6 +18,7 @@ import { DaysIcon, PlusIcon } from '../../../ui/primitives/hudIcons'
 import { FocusDock } from '../canvas/FocusDock'
 import { LensSetup, LensTools } from '../canvas/pieceKinds'
 import type { Task } from '../../../data/tasks'
+import { usePhone } from '../../../ui/foundation/phone'
 import { useCanvasView } from '../canvas/viewStore'
 import { Tabs } from '../../../ui/primitives/Tabs'
 import { SideList } from '../../../ui/patterns/SideList'
@@ -92,12 +93,13 @@ export function TasksPlace({ page = false, editor, head }: { page?: boolean; edi
   // Its lesson, as the side view's was (onboarding: `side-view`).
   useEffect(() => learn('side-view'), [])
   const deck = decks.find((d) => d.id === tab)
+  const phone = usePhone()
   const filter = useKanbanFilter(deck?.id ?? '')
   useEffect(() => {
-    if (!page) return
+    if (!page && !phone) return
     useShownDeck.setState({ id: deck?.id ?? null })
     return () => useShownDeck.setState({ id: null })
-  }, [page, deck?.id])
+  }, [page, phone, deck?.id])
   const ofCards = !!deck && kanbanOf(deck).holds === 'cards'
   // The days shown with it: the deck's under its board, or every deck's.
   const days = useDaysPiece(deck && !ofCards ? deck : null, tab === 'all' ? (linked ?? null) : null)
@@ -262,6 +264,7 @@ export function TasksTools({ editor }: { editor: boolean }) {
   const { pieces } = useWs()
   const tab = usePlace((s) => s.tasks?.tab)
   const days = usePlace((s) => s.days)
+  const phone = usePhone()
   // With nothing picked the page shows the first deck, as TasksPlace does; which one it is only that knows.
   const deck = useShownDeck((s) => s.id)
   const piece = pieces.find((p) => p.id === deck)
@@ -274,9 +277,10 @@ export function TasksTools({ editor }: { editor: boolean }) {
           <PlusIcon />
         </Button>
       )}
-      <Button icon size="md" word="Days" label="Days" pressed={days} title={days ? 'close its days' : 'its days under it'} onClick={() => usePlace.setState({ days: !days })}>
+      {/* On a phone a deck's days never stand under it: `all · days` has them. */}
+      {!phone && <Button icon size="md" word="Days" label="Days" pressed={days} title={days ? 'close its days' : 'its days under it'} onClick={() => usePlace.setState({ days: !days })}>
         <DaysIcon />
-      </Button>
+      </Button>}
     </>
   )
 }

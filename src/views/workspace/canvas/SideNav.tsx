@@ -42,9 +42,10 @@ import { FinderTool } from './FinderTool'
 import { usePhone } from '../../../ui/foundation/phone'
 
 // `focused`: the piece in focus, if any; `editor`: whether you may make things (viewers make nothing, D-098).
-// While a place is the page (D-412), the page's own actions stand here instead of the canvas's.
+// While a place is the page (D-412), or the whole screen of a phone, its own actions stand here instead of the canvas's.
 export function SideNav({ wid, focused, editor }: { wid: string; focused?: WithId<Piece>; editor: boolean }) {
-  const page = usePlace((s) => (s.page ? s.open : null))
+  const phone = usePhone()
+  const page = usePlace((s) => (s.page || phone ? s.open : null))
   if (page)
     return (
       <>

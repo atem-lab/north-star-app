@@ -16,6 +16,7 @@ import { CloseIcon, GrowIcon, ShrinkIcon } from '../../../ui/primitives/hudIcons
 import { Button } from '../../../ui/primitives/Button'
 import { DragLine } from '../../../ui/primitives/DragLine'
 import { stopCanvas } from '../../../ui/foundation/canvasGuard'
+import { usePhone } from '../../../ui/foundation/phone'
 import { useEscapeLayer } from '../../../ui/foundation/useEscapeLayer'
 import { tokenPx } from '../../../styles/cssToken'
 import { DUR } from '../../../ui/foundation/motion'
@@ -58,16 +59,18 @@ export const PageScope = ({ children }: { children: ReactNode }) => <InPage.Prov
 
 // One head for every place (D-419), the same beside the canvas and as the page (D-516): its name, what it shows beside
 // it (`after`), then the arrows that make it the page or put it back beside the canvas, and `×`. Beside the canvas its
-// own tools stand there too; as the page they're in the spine, where the canvas's are otherwise (SideNav).
+// own tools stand there too; as the page they're in the spine, where the canvas's are otherwise (SideNav). On a phone
+// it's the whole screen either way: its tools on the HUD's bar, no arrows.
 export function PlaceHead({ place, after, tools }: { place: Place; after?: ReactNode; tools?: ReactNode }) {
   const page = useContext(InPage)
+  const phone = usePhone()
   return (
     <header className={styles.head}>
       <h2 className={styles.title}>{PLACE_NAME[place]}</h2>
       {after}
       <ButtonGroup className={styles.tools}>
-        {!page && tools}
-        {page ? (
+        {!page && !phone && tools}
+        {phone ? null : page ? (
           <Button icon onClick={() => setPage(false)} aria-label="beside the canvas" title="beside the canvas again">
             <ShrinkIcon />
           </Button>
@@ -226,6 +229,9 @@ function TalkHost() {
 
 export function Places({ editor }: { editor: boolean }) {
   const { open, page } = usePlace()
+  // A window made as narrow as a phone's: the column is the whole screen there.
+  const phone = usePhone()
+  useEffect(() => void (phone && page && setPage(false)), [phone, page])
   // The page stays drawn while it draws back into its column.
   const shown = usePageWay((s) => s.shown)
   // Mounted with a place already the page (the address, a lesson's stage): it's there, nothing travels.

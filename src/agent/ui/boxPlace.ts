@@ -5,6 +5,7 @@
 import { useLayoutEffect, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
 import { create } from 'zustand'
 import { pressDrag } from '../../ui/foundation/dragPointer'
+import { isPhone } from '../../ui/foundation/phone'
 import { DRAG_PX } from '../../ui/foundation/feel'
 import { DUR } from '../../ui/foundation/motionTokens'
 import { onSheetEdges, sheetEdges } from '../../ui/foundation/sheet'
@@ -30,10 +31,13 @@ const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)' // tokens-ok: --ease-out for the We
 
 // The phone's bar at the window's foot (D-511) is under everything else there.
 const bar = () => document.querySelector('[data-phone-bar]')?.getBoundingClientRect().height ?? 0
+// On a phone there's one place for it, the foot over the bar: an edge would be the whole screen.
+const dockNow = (): Dock => (isPhone() ? 'home' : useBoxPlace.getState().dock)
 
 function area(): Area {
   const gap = tokenPx('--space-3')
-  const e = sheetEdges()
+  // A phone's column covers the canvas whole, and the box stands over it.
+  const e = isPhone() ? { x0: 0, x1: 0 } : sheetEdges()
   return { x0: e.x0, x1: window.innerWidth - e.x1, W: window.innerWidth, H: window.innerHeight, gap, orb: tokenPx('--orb') + 2 * gap, foot: bar() }
 }
 
@@ -81,7 +85,7 @@ function write(el: HTMLElement, dock: Dock, r: Rect, a: Area) {
 function covers(el: HTMLElement | null) {
   const none = { foot: 0, left: 0, right: 0 }
   if (!el) return none
-  const { dock } = useBoxPlace.getState()
+  const dock = dockNow()
   const at = el.offsetHeight
   const a = area()
   const r = rectFor(dock, a)
@@ -97,7 +101,7 @@ export function useBoxPlaced(box: RefObject<HTMLElement | null>, orb: RefObject<
       frame = 0
       const a = area()
       const el = box.current
-      const dock = useBoxPlace.getState().dock
+      const dock = dockNow()
       if (el && state === 'box') write(el, dock, rectFor(dock, a), a)
       // The orb over a dock as wide as the window (a narrow one).
       const o = orb.current
@@ -143,6 +147,7 @@ function settle(el: HTMLElement, dock: Dock) {
 }
 
 export function dockBox(el: HTMLElement, dock: Dock) {
+  if (isPhone()) return
   keepLocal(KEY.agentDock, dock === 'left' || dock === 'right' ? dock : null)
   useBoxPlace.setState({ dock, over: null })
   settle(el, dock)
@@ -151,7 +156,7 @@ export function dockBox(el: HTMLElement, dock: Dock) {
 // Dragged by its head. It leaves where it's docked only once it's really dragged, its head staying under the pointer;
 // near an edge the place it would take is shown first (`over`).
 export function dragBox(e: ReactPointerEvent<HTMLElement>, el: HTMLElement) {
-  if (e.button !== 0 || (e.target as Element).closest('button, a, input, [role=combobox]')) return
+  if (e.button !== 0 || isPhone() || (e.target as Element).closest('button, a, input, [role=combobox]')) return
   e.preventDefault()
   const at = el.getBoundingClientRect()
   const [x0, y0] = [e.clientX, e.clientY]

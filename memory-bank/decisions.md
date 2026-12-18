@@ -426,7 +426,7 @@ feature comes back as a piece, and check them with the user then.
 
 ## Agent (planned, docs/specs/agent.md)
 - Catalyst (D-502): `/business-model <website>` reads a company's site (`read_site`, readers held to its domain, Catalyst's evidence rules) and lays its business model out as Datentreiber's canvas, making the card types the six lack; only what the site says.
-- Its mascot (D-407, D-408): 1.0's orb (`AgentOrb`: ASCII sphere, eyes, moods, antics, the `nar` pomegranate), 72 px (`--orb`); closed it's the orb alone in the bottom-right corner (a press, ⌘J or `/` opens the box), open it rides the box's top edge. The chat a column at the far right whose `full` makes it the page: its chats beside the conversation, the canvas still beside it (D-424). In light its dots are inked darker and two glyphs heavier at 800 (`--orb-*` tokens), dark as the kit draws it (D-501).
+- Its mascot (D-407, D-408): 1.0's orb (`AgentOrb`: ASCII sphere, eyes, moods, antics, the `nar` pomegranate), 72 px (`--orb`); always alone in the bottom-right corner, the box closed or open (a press, ⌘J or `/` opens and closes it); the box's `full` has the chats beside the conversation (D-424), the rest D-516's. In light its dots are inked darker and two glyphs heavier at 800 (`--orb-*` tokens), dark as the kit draws it (D-501).
 - The agent (D-312, not started): browser loop as the signed-in person over a shared `src/ops/` layer; map + read
   tools, no vector DB; OpenAI first, the person picks the model, their own keys first, else the workspace's OpenAI key when the owners let them (D-427); every change previewed on
   the real components, one undo step; in the bottom-right corner growing into a column; knowledge base as wide as it
@@ -470,15 +470,23 @@ feature comes back as a piece, and check them with the user then.
   in `?` and lessons, as this computer writes them (`Ctrl+F` off a Mac, D-355). The demo frame and its first look (D-316).
 
 ## The shell (D-412, docs/specs/shell.md)
-- Agreed, not built (D-516, docs/specs/panels.md, which says what it replaces; until then the lines here and above stand): the canvas between docked columns raised but flat, its shadow on them; what's opened in its middle and lit; a card's panel only what it holds; a place's edge pushes the canvas off to become the page, its actions in the spine; the agent a plain box at the foot's middle that sticks to a side edge, the orb always on its own in the corner, saying what it does.
-- A place as the page is the whole window, as the canvas is and a piece in focus (D-457): only the breadcrumb on top, ending with its name; what it shows and its tools on that row at the right, `beside the canvas` last; Escape back beside the canvas first. It spreads from its column cell by cell with focus's ink (`ui/foundation/ink.ts`, 820 ms) and draws back into it (700 ms); the canvas hidden once covered. Where lines below say the page is in the main sheet with a head, or grows from its column, this holds.
+- Side panels, their pages, the agent's box (D-516, docs/specs/panels.md; built 2026-12-18; where an older line here or
+  above says otherwise, this holds): the canvas between docked columns raised but flat, its shadow on them, lines end to
+  end; what's opened comes to its middle and stays lit with what it's tied to; a card's panel only what it holds, the rest
+  in one `Add` row; the right column the things you opened, a tab each, three at most. A place's edge, dragged past the
+  middle or by its arrows, pushes the canvas off and it is the page: its list stays at the left, what's open beside it,
+  heads on one line, its actions in the spine, how a thing is shown on its dock. The agent is a plain box at the foot's
+  middle (half the window at most, dragged it sticks to a side edge, space sees through it, `full` grows it), the orb
+  always on its own in the corner, saying what it does. On a phone one thing at a time over the HUD's bar, a place's
+  tools on it.
+- A place as the page is the whole window but the spine (D-457, D-516); Escape back beside the canvas first; the canvas hidden once covered. Focus's ink is a piece's alone now.
 - Inside each page (D-459): Docs a file explorer (the folder tree always on the left, the path over a list with sorting heads, a document read in the list's place and written there too, `edit` to `done`, D-460; a foot dock); Talk the conversation in the middle with the list and what it's about in its margins, no lines, the prompt a tab on the foot; Tasks a deck's board fitted in the middle with its days under it, one dock, tabs and the find on the breadcrumb's row.
-- Between docked columns the canvas is moved, never zoomed, so its middle is the sheet's: by half of what the two sides take (D-435); what's seen is `canvasArea()` and everything that fits, frames or lands uses it. The right is one column: the thing selected and the agent by tabs (`RightTabs`), what came last in front.
-- The canvas is home, filling the window until something docks; Talk, Tasks and Docs open beside it as a column on the left ground, `full` makes one the page in the canvas's place; the right is the thing selected and the agent at the far right; the HUD bare buttons on the left edge: the page's actions in the middle, the places at the foot.
+- Between docked columns the canvas is moved, never zoomed, so its middle is the sheet's: by half of what the two sides take (D-435); what's seen is `canvasArea()` and everything that fits, frames or lands uses it. The right is one column, the things opened by tabs (`RightTabs`), what came last in front.
+- The canvas is home, filling the window until something docks; Talk, Tasks and Docs open beside it as a column on the left ground, `full` makes one the page in the canvas's place; the right is what you opened; the spine on the left edge (D-496): the page's actions in its middle, the places at its foot.
 
 - The decks side view is Tasks now (D-422): a plane's `⇆ deck`/`⇆ timeline` open Tasks linked to it, a task's `show on…` too; following follows into Tasks; the agent opens decks there.
 - A place is in the address (D-423): `?place=` beside, `?page=` as the page, with what's open in it (`thread`, `deck`, `doc`, `folder`); read on arriving, then written in place, never a history step. The agent too (D-437): `?agent=open`, `?agent=full`.
-- The places alike (D-419): one head (`PlaceHead`), an opened item under it with one back row, one find (`PlaceFind`); the places are the workspace's (Tasks every deck, what each is on); on a page the breadcrumb ends with it and the canvases' switch is gone; `full` grows the page from its column.
+- The places alike (D-419): one head (`PlaceHead`), an opened item under it with one back row, one find (`PlaceFind`); the places are the workspace's (Tasks every deck, what each is on).
 - Folders in Docs (D-415): `folders/` (a name, the folder it's in), content owners and editors change; a document's `folderId`, moved by its author or, shared, by an owner or editor; a folder deleted, what's in it goes up.
 
 - Channels in Talk (D-416): a thread `on: 'channel'`, its name its `targetId` (`[a-z0-9-]`, ≤ 40), on top of Talk's list, `+ channel`, never resolved, no chip.

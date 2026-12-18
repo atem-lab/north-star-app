@@ -7,6 +7,7 @@
 //   &doc=<id>&folder=<id>          Docs: the document open, the folder shown
 // The address is read once, on arriving at a workspace; after that the stores lead and the address follows, always in
 // place (a place is never a step back), and put back when something else writes the address (a focus, a canvas).
+import { isPhone } from '../../../ui/foundation/phone'
 import { useEffect, useLayoutEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { usePlace, type Place } from './placeStore'
@@ -48,7 +49,7 @@ function openFromAddress(q: URLSearchParams) {
   const deck = q.get('deck')
   usePlace.setState({
     open: place,
-    page: asPage !== null,
+    page: asPage !== null && !isPhone(),
     ...(place === 'tasks' && deck && { tasks: { tab: deck, days: q.has('days'), linked: q.get('linked') } }),
   })
   if (place === 'talk') useThreadView.setState({ inbox: true, scope: null, openId: q.get('thread'), draft: null })

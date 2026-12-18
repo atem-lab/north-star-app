@@ -1,3 +1,16 @@
+/* A phone's HUD bar along the window's foot (D-511): what fills the window ends over it, and there is no rail. Here, not
+   in tokens.css, so the first load doesn't carry it. */
+:global(:root) {
+  --foot-bar: 0px;
+}
+
+@media (max-width: 640px) {
+  :global(:root) {
+    --foot-bar: calc(var(--control-xl) + env(safe-area-inset-bottom));
+    --sheet-rail-w: 0px;
+  }
+}
+
 /* The main screen as a sheet (D-387; flat, D-516, docs/specs/panels.md; sheet.ts makes and moves these). A column docked
    to an edge lies on the ground under the screen: while one is there the screen draws back from it by its width, square,
    the window's full height. Nothing in the screen is laid out again: two fixed
@@ -20,8 +33,8 @@
   /* Not over the rail (D-389): the HUD's tools are left on the ground there, and the HUD paints that ground itself,
      under them (Hud.module.css `.rail`). This box starts where the paint may (`--sheet-cut`, the rail's width while
      the tools stand on it) and cuts what's outside it, so the cut stays put while the sheet's edge travels: the
-     ground never passes over the tools on the way. */
-  inset: 0 0 0 var(--sheet-cut, 0px);
+     ground never passes over the tools on the way. A phone's bar at the foot is left out the same way. */
+  inset: 0 0 var(--foot-bar) var(--sheet-cut, 0px);
   /* Over the app (its HUD too: only the margins outside the sheet are painted), under a column of the same layer
      that comes after it in the page. */
   z-index: calc(var(--z-panel) - 1);
@@ -38,6 +51,7 @@
 
 .rim {
   position: fixed;
+  bottom: var(--foot-bar);
   z-index: calc(var(--z-panel) + 1);
   /* Its shadow falls on a column, never on the rail's tools: cut at the rail's edge. */
   clip-path: inset(0 -100vmax 0 calc(var(--sheet-rail, 0px) - var(--sheet-x0, 0px)));

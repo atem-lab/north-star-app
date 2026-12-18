@@ -4,22 +4,24 @@
 // there's something to read. It says nothing that wasn't asked for.
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useDisplay } from '../../state/display'
+import { usePhone } from '../../ui/foundation/phone'
+import { usePlace } from '../../views/workspace/places/placeStore'
 import { tokenPx } from '../../styles/cssToken'
 import { AgentOrb, type OrbCue, type OrbMood } from './AgentOrb'
 import { useAgent, type Entry } from './agentStore'
 import styles from './AgentCorner.module.css'
 
-type Props = { open: boolean; mood: OrbMood; says?: string; label: string; cue?: OrbCue; onPress?: () => void; elRef?: RefObject<HTMLDivElement | null> }
+type Props = { open: boolean; mood: OrbMood; says?: string; label: string; cue?: OrbCue; ground?: boolean; onPress?: () => void; elRef?: RefObject<HTMLDivElement | null> }
 
-// Pure: what it shows is given (the gallery's).
-export function CornerOrb({ open, mood, says, label, cue, onPress, elRef }: Props) {
+// Pure: what it shows is given (the gallery's). `ground`: it stands on the ground, not on the canvas.
+export function CornerOrb({ open, mood, says, label, cue, ground, onPress, elRef }: Props) {
   const [hover, setHover] = useState(false)
   const [focused, setFocused] = useState(false)
   const lit = (hover || focused) && mood === 'idle'
   // Drawn again when the interface's size changes (D-417): the orb's canvas is sized in px.
   useDisplay((s) => s.size)
   return (
-    <div ref={elRef} className={styles.corner} data-agent data-sheet>
+    <div ref={elRef} className={styles.corner} data-agent data-sheet data-ground={ground || undefined}>
       <p className={styles.says} data-on={!!says || undefined} data-narrow={open || undefined} role="status">
         {says}
       </p>
@@ -41,7 +43,7 @@ export function CornerOrb({ open, mood, says, label, cue, onPress, elRef }: Prop
           onPress?.()
         }}
       >
-        <AgentOrb size={tokenPx('--orb')} mood={lit ? 'hover' : mood} cue={cue} />
+        <AgentOrb size={tokenPx('--orb')} mood={lit ? 'hover' : mood} cue={cue} ground={ground} />
       </div>
     </div>
   )
@@ -71,6 +73,9 @@ export function AgentCorner({ elRef, onPress }: { elRef: RefObject<HTMLDivElemen
   // The box opening startles it (1.0's cue, D-095).
   const [rose, setRose] = useState(0)
   useEffect(() => void (open && setRose((n) => n + 1)), [open])
+  // On a phone a place open is the whole screen, the ground under the orb.
+  const phone = usePhone()
+  const placed = usePlace((s) => !!s.open)
   const says = working ? now || 'working…' : open ? undefined : waiting ? 'changes to look at' : ready ? 'your answer is here' : undefined
   return (
     <CornerOrb
@@ -80,6 +85,7 @@ export function AgentCorner({ elRef, onPress }: { elRef: RefObject<HTMLDivElemen
       cue={rose ? { kind: 'startled', n: rose } : undefined}
       says={says}
       label={open ? 'Close the agent' : working ? 'The agent, working' : waiting ? 'The agent, changes waiting' : 'Ask the agent'}
+      ground={phone && placed}
       onPress={onPress}
     />
   )

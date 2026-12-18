@@ -40,6 +40,7 @@ import { firstAsks } from './suggest'
 import { agentUi } from '../ui'
 import { AgentGhost } from './AgentGhost'
 import { AgentCorner } from './AgentCorner'
+import { isPhone } from '../../ui/foundation/phone'
 import { dockBox, dragBox, grow, shrink, useBoxPlace, useBoxPlaced } from './boxPlace'
 import { PreviewMarks } from './PreviewMarks'
 import { ChatsView, NotesDiff, NotesView } from './AgentMemory'
@@ -243,7 +244,7 @@ function Box({ elRef, full }: { elRef: RefObject<HTMLElement | null>; full: bool
   const viewer = isViewer(chat.wid)
   const dock = useBoxPlace((s) => s.dock)
   useLayoutEffect(() => {
-    document.documentElement.dataset.agentDock = full ? 'full' : dock
+    document.documentElement.dataset.agentDock = full ? 'full' : isPhone() ? 'home' : dock
     return () => void delete document.documentElement.dataset.agentDock
   }, [full, dock])
 

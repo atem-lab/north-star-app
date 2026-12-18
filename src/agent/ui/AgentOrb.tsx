@@ -55,8 +55,9 @@ type Colors = {
   pith: string
 }
 
-function readColors(): Colors {
-  const css = getComputedStyle(document.documentElement)
+// From where it stands: on the ground it's dark's in light too (D-421).
+function readColors(el: Element): Colors {
+  const css = getComputedStyle(el)
   const v = (name: string) => css.getPropertyValue(name).trim()
   return {
     bg: v('--bg'),
@@ -214,7 +215,8 @@ type Particle = {
 }
 type Eye = { s: number; x: number; y: number; rx: number; ry: number }
 
-export function AgentOrb({ size, mood, cue, peek }: { size: number; mood: OrbMood; cue?: OrbCue; peek?: 'top' | 'side' }) {
+// `ground`: it stands on the ground (a phone's column), so it is drawn again in the ground's colours.
+export function AgentOrb({ size, mood, cue, peek, ground }: { size: number; mood: OrbMood; cue?: OrbCue; peek?: 'top' | 'side'; ground?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const moodRef = useRef(mood)
   moodRef.current = mood
@@ -238,7 +240,7 @@ export function AgentOrb({ size, mood, cue, peek }: { size: number; mood: OrbMoo
     el.height = full * dpr
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     // Theme tokens transition (tokens.css), so the colours are read again every few frames, not once.
-    let colors = readColors()
+    let colors = readColors(el)
     let frames = 0
     const R = size * 0.42
     const c = full / 2
@@ -757,7 +759,7 @@ export function AgentOrb({ size, mood, cue, peek }: { size: number; mood: OrbMoo
 
     const draw = (now: number, dt: number) => {
       const m = moodRef.current
-      if (++frames % 8 === 0) colors = readColors()
+      if (++frames % 8 === 0) colors = readColors(el)
       clock += dt
 
       // Reactions: tired after talking; closing the chat makes it sad or play dead, then it revives.
@@ -1073,7 +1075,7 @@ export function AgentOrb({ size, mood, cue, peek }: { size: number; mood: OrbMoo
     }
     // `mood` is read live through moodRef; under reduced motion `redraw` carries it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [size, full, reduced, theme, redraw])
+  }, [size, full, reduced, theme, redraw, ground])
 
   // The canvas bleeds past the orb (negative margin) for the floating glyphs; the button stays orb-sized.
   const bleed = (full - size) / 2

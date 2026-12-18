@@ -335,9 +335,9 @@ Values will be tuned against contrast checks (WCAG AA for text).
 - Top left on every page but the landing (which has none, D-340): the breadcrumb (`# north-star / workspaces / <name>`, then the focused plane's name, D-189).
   Everything else moves to a left side nav piece by piece. Screen-edge margins come only from `--hud-x` / `--hud-y`.
 - The shell (D-412, docs/specs/shell.md): the canvas fills the window until something docks; Talk, Tasks and Docs
-  open beside it as a column on the left ground (`full`: the page, in the canvas's place in the main sheet); the right
-  is the thing selected and the agent at the far right. On the left edge bare buttons: the open page's actions in the
-  middle (the canvas's side nav, or a page's own), the places at the foot over who's here, you and the gear.
+  open beside it as a column on the left ground (its edge dragged past the middle, or its arrows: the page, the whole
+  window but the spine, D-516); the right is what you opened. In the spine the open page's actions in the middle (the
+  canvas's side nav, or a page's own), the places at the foot over who's here, you and the gear.
 - The side nav's tools at the middle of the left edge (D-178): HUD tools (Button `icon` `md`) like the gear (D-344); the `+` a drawn 18 px (every icon's size, D-402)
   `+` in its cell (the tools' ink, blue when pointed at or open, D-496), its menu opening right.
 - Bottom-left corner, `--space-3` from the edges, top to bottom (D-175, D-193): people here (D-169: squares, no names,
@@ -399,8 +399,8 @@ Two families, each on its own shell; they share only foundation parts (`src/ui/f
 (`useEscapeLayer`: what opened last closes first; a field keeps its Escape in a panel), focus in and back
 (`focus.ts`), the canvas guard, `dragPointer`, and the sheet a docked column lies under (`sheet.ts`, D-387).
 - **Docked to an edge:** `EdgeColumn` (full height, bare on the ground under the main screen, D-387; no entrance of its own, the screen drawing back uncovers it and covers it again, D-395) with `PanelHead`
-  (kind in its tone, tools and one `×` joined): the right panel (`SidePanel`, 400 px to start, its left edge dragged 320–800 and kept in the browser, D-378) and the agent's column. The
-  threads dock stays bottom left in its own shape with the same parts. A dragged edge and a line that shares the screen between two parts are one `DragLine` (9 px to grab; on an edge a
+  (kind in its tone, tools and one `×` joined): the right panel (`SidePanel`, 400 px to start, its left edge dragged 320–800 and kept in the browser, D-378) and the places on the left (Talk, Tasks, Docs). On a phone a column is the whole screen over the HUD's bar (`--foot-bar`, D-516).
+  The agent isn't docked: a plain box over the canvas, its orb on its own in the corner (docs/specs/panels.md). A dragged edge and a line that shares the screen between two parts are one `DragLine` (9 px to grab; on an edge a
   cyan line while pointed at, between two parts a 1 px rule that goes cyan): beside a plane, between stacked panes, the tasks side view and its days, the documents.
 - **Over the page:** the one `Window` (scrim, focus kept inside, Escape), whose anatomy is its own (D-482,
   [specs/overlays.md](specs/overlays.md)): a **paper head** (`--paper`; `context` in small Mona caps over the title, the

@@ -47,7 +47,7 @@
   left: var(--sheet-rail-w);
   top: 0;
   right: 0;
-  bottom: 0;
+  bottom: var(--foot-bar);
   width: auto;
   max-height: none;
   border: 0;
@@ -56,9 +56,11 @@
   transition: none;
 }
 
-:global(html:has([data-phone-bar])) .box[data-full] {
-  left: 0;
-  bottom: calc(var(--control-xl) + env(safe-area-inset-bottom));
+/* On a phone a panel on the right is the whole screen: the box waits under it, as it was. */
+@media (max-width: 640px) {
+  :global(html:has([data-sheet][data-side='right']:not([data-leaving]))) .box {
+    visibility: hidden;
+  }
 }
 
 :global(html[data-motion='reduced']) .box {

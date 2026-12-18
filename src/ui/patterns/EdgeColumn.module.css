@@ -6,7 +6,7 @@
   --bg: var(--ground);
   position: fixed;
   top: 0;
-  bottom: 0;
+  bottom: var(--foot-bar);
   z-index: var(--column-z, calc(var(--z-panel) - 1));
   display: flex;
   flex-direction: column;
@@ -51,6 +51,17 @@
 
 .column[data-behind] {
   visibility: hidden;
+}
+
+/* On a phone a column is the whole screen over the HUD's bar (D-516): nothing beside it to drag its edge towards. */
+@media (max-width: 640px) {
+  .column {
+    width: 100%;
+  }
+
+  .column > [role='separator'][aria-orientation='vertical'] {
+    display: none;
+  }
 }
 
 /* A place becoming the page, or coming back from it (Sheet.module.css): its column is there, or gone, at once. */

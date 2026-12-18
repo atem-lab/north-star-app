@@ -1931,3 +1931,12 @@ on main; pushed by another session's push; the rules deployed 2026-12-18, the wo
 - Checked on 957e6a9d: flows 58 and the new one, situations 82, test:rules 989/0, measure:loads within its baseline;
   unit tests 1699 on f5a59487. A worktree whose node_modules is a symlink fails flows and situations with 403s: copy it (`cp -Rc`).
 - Not done: the rules deployed, pushed, seen by the user in the real app; check:bundle over three budgets (the user's call).
+
+## Done (D-516: side panels, their pages, the agent's box, 2026-12-18)
+- Six steps, a commit each: the flat canvas and the lines (83255e06), the opened thing in the middle and lit (5bc211d4,
+  6d02abea), the card's and the task's panel (957e6a9d), the agent's box and orb (e3b30b84), a place's page by its edge
+  (37f2d885), the phone and touch.
+- Found on the way: `?agent=open|full` was lost in StrictMode's double mount; DocReader's docked column never said it was
+  one (`data-sheet`); the demo stage routed a pointer capture but didn't take a real mouse's, so a flow's drag past the
+  element was lost (src/demo/director.ts); the orb read its colours from the page, not from where it stands.
+- On a phone a docked column used to cover the HUD's bar and leave the rail's strip empty on the left.
