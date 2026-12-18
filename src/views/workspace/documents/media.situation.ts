@@ -13,6 +13,15 @@ const paste = (text: string) => {
 }
 const links = () => document.querySelectorAll('[data-kind="media"]').length
 
+// Pasted, the foot says it couldn't be added, and nothing is placed.
+const notAdded: Situation['steps'] = async (s) => {
+  await s.sees('01 Lunch')
+  const before = await s.read(links)
+  await s.read(paste, URL)
+  await s.sees('couldn’t be added')
+  s.check('no piece placed', (await s.read(links)) === before)
+}
+
 const situations: Situation[] = [
   {
     name: 'an address pasted becomes a link in gold',
@@ -36,13 +45,7 @@ const situations: Situation[] = [
     path: '/workspaces/pazar',
     given: { faults: ['call:lookLink:refused'] },
     sees: 'The server refuses the address: the foot says the site couldn’t be added, and no piece comes.',
-    steps: async (s) => {
-      await s.sees('01 Lunch')
-      const before = await s.read(links)
-      await s.read(paste, URL)
-      await s.sees('couldn’t be added')
-      s.check('no piece placed', (await s.read(links)) === before)
-    },
+    steps: notAdded,
     from: 'D-515',
   },
   {
@@ -68,13 +71,7 @@ const situations: Situation[] = [
     path: '/workspaces/pazar',
     given: { faults: ['call:lookLink:fails'] },
     sees: 'The server call fails: the foot says the site couldn’t be added, and no piece comes.',
-    steps: async (s) => {
-      await s.sees('01 Lunch')
-      const before = await s.read(links)
-      await s.read(paste, URL)
-      await s.sees('couldn’t be added')
-      s.check('no piece placed', (await s.read(links)) === before)
-    },
+    steps: notAdded,
     covers: ['call:lookLink:fails'],
     from: 'D-515',
   },
@@ -85,13 +82,7 @@ const situations: Situation[] = [
     path: '/workspaces/pazar',
     given: { faults: ['write:documents:refused'] },
     sees: 'The site is read but the write is refused: the foot says the site couldn’t be added, and no piece comes.',
-    steps: async (s) => {
-      await s.sees('01 Lunch')
-      const before = await s.read(links)
-      await s.read(paste, URL)
-      await s.sees('couldn’t be added')
-      s.check('no piece placed', (await s.read(links)) === before)
-    },
+    steps: notAdded,
     covers: ['action:add a link:refused'],
     from: 'D-515',
   },

@@ -123,7 +123,7 @@ export function openPiece(wid: string, piece: Piece & { id: string }, open: bool
 const PICTURE_W = 640
 const LINK = { w: 420, h: 440, bare: 200 }
 type Placed = Pick<Doc, 'shared' | 'kind' | 'width' | 'height' | 'thumbPath'> & { id: string }
-export function mediaSize(d: Omit<Placed, 'id' | 'shared'>) {
+function mediaSize(d: Omit<Placed, 'id' | 'shared'>) {
   if (d.kind === 'link') return { w: LINK.w, h: d.thumbPath ? LINK.h : LINK.bare }
   if (d.kind === 'image' && d.width && d.height) {
     const w = Math.max(PIECE_MIN.w, Math.min(PICTURE_W, d.width))

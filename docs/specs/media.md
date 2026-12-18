@@ -177,7 +177,7 @@ M1, on the same item); the agent placing a link (later, an op).
 
 ### M1.2 `lookLink`, the server reading a link (built 2026-12-18)
 A callable function (`functions/src/link.ts`, in europe-west1 as every callable), reached by `callFunction` through
-`addLink` and `lookAgain` (src/data/documents.ts): `{ wid, docId, url }` from an owner or editor, the id new or a link
+`readLink` and `lookAgain` (src/data/documents.ts): `{ wid, docId, url }` from an owner or editor, the id new or a link
 of the caller's own; returns `{ title, excerpt, siteName, thumbPath, frameable, lookedAt }` or a reason it couldn't.
 - **Only the open web:** `http`/`https` on 80/443; the name resolved and refused if it is a private, loopback,
   link-local or metadata address, checked again after every redirect (at most 5); no cookies; its own plain

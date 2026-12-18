@@ -250,16 +250,6 @@ export async function readLink(wid: string, who: { uid: string; name: string }, 
   return { ref, summary }
 }
 
-export async function addLink(wid: string, who: { uid: string; name: string }, url: string, opts: { shared?: boolean } = {}): Promise<string> {
-  const { ref, summary } = await readLink(wid, who, url, opts)
-  await tracked('add a link', [ref], () => {
-    const batch = newBatch()
-    batch.set(ref, summary)
-    return batch.commit()
-  }, { before: absent([ref]) })
-  return ref.id
-}
-
 // A link of yours read again: what the site says of itself now, its picture replaced.
 export async function lookAgain(wid: string, d: WithId<Doc>) {
   if (d.kind !== 'link' || !d.url) return
