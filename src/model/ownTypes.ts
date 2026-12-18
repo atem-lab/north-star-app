@@ -68,7 +68,7 @@ export const OWN_LIST = 'rows'
 export type ListRow = { id: string; cardId: string; list: typeof OWN_LIST; values: Record<string, string | number>; createdAt?: number; updatedAt?: number }
 export const ROW_NAME = 'name'
 // Its name, as read.
-export const rowName = (r: Pick<ListRow, 'values'>) => (typeof r.values?.[ROW_NAME] === 'string' ? (r.values[ROW_NAME] as string) : '')
+export const rowName = (r: { values: Record<string, unknown> }) => (typeof r.values?.[ROW_NAME] === 'string' ? (r.values[ROW_NAME] as string) : '')
 
 // A name or label in plain small letters, digits and dashes (`Müşteri` → `musteri`, `Revenue & advantage` →
 // `revenue-advantage`): accents stripped (every combining mark, `\p{M}`), a few letters that don't decompose spelt

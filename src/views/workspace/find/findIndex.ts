@@ -20,6 +20,7 @@ import { pageText, snippet } from '../../../model/findIndex'
 import type { ReactNode } from 'react'
 import { CARD_GLYPH, PIECE_GLYPH, TEXT_GLYPH } from '../canvas/glyphs'
 import { kindRecord, type FindCtx } from '../canvas/pieceKinds'
+import type { ListRow } from '../../../model/ownTypes'
 import type { Place } from '../canvas/goTo'
 import { cardsOn, type Place as CardPlace } from '../../../data/places'
 import { typeWord } from '../../../model/cardTypes'
@@ -58,6 +59,8 @@ type Data = {
   room: { w: number; h: number }
   // What a table, matrix or list holds, built once while its data stays the same (not on every key typed).
   held: Map<string, { items: FindItem[]; content: Bounds }>
+  // A made type's list rows (phase 4.3): found as their card's text.
+  listRows?: readonly ListRow[]
 }
 
 // The documents nothing shows on any canvas (no list takes them, no piece is one): the agent's, with no list made yet.
@@ -91,7 +94,7 @@ function pageRows(id: string, text: string, re: RegExp, dest: (k: number) => Des
 
 // Every space's matches, in reading order; the one you're in (`here`) first.
 export function findGroups(data: Data, re: RegExp, here: string): Group[] {
-  const { pieces, cards, places, labels, cells, tasks, documents, bodies, workspace, me, fieldText, room, held } = data
+  const { pieces, cards, places, labels, cells, tasks, documents, bodies, workspace, me, fieldText, room, held, listRows = [] } = data
   const groups: Group[] = []
   const textRows = (space: string): Row[] =>
     labels
@@ -124,7 +127,7 @@ export function findGroups(data: Data, re: RegExp, here: string): Group[] {
       rows = [
         ...own.flatMap((c): Row[] => {
           // Its title first, then its fields and notes (card-types.md §8): the first that matches says where.
-          const hit = cardTexts(c).find(([, text]) => matchesIn(text, re, 1).length)
+          const hit = cardTexts(c, listRows).find(([, text]) => matchesIn(text, re, 1).length)
           if (!hit) return []
           const box = { x: c.x, y: c.y, w: CARD.w, h: CARD.h }
           const place: Place = { id: c.id, space: p.id, label: cardName(c), glyph: CARD_GLYPH, box, whole: true }

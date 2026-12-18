@@ -206,6 +206,20 @@ export function cleanOwnCard(d: Raw, now: number, own?: CardTypeDef) {
   })
 }
 
+// A row of a workspace's own type's list (phase 4.2, `items` with `list: 'rows'`), as an import keeps it: its name
+// (never blank: the rules' validRow refuses one) and, in `values`, only its list's fields, each by its kind. Its card is
+// the caller's (a new id). Null with no name or no list.
+export function cleanListRow(d: Raw, now: number, list?: { fields?: readonly TypeField[] }) {
+  const given = obj(d.values) ?? {}
+  const name = str(given.name, TITLE_MAX)?.trim()
+  if (!list || !name) return null
+  const values = (list.fields ?? []).flatMap((f) => {
+    const v = Object.hasOwn(given, f.key) && f.key !== 'name' ? ownValue(f, given[f.key]) : undefined
+    return v === undefined || v === '' ? [] : [[f.key, v] as const]
+  })
+  return { list: 'rows' as const, values: { ...Object.fromEntries(values), name }, ...times(d, now) }
+}
+
 // A feature's must-haves (D-133): ids kept as they are (the cells' scores refer to them), only safe ones.
 const CRITERION_ID = /^[a-z0-9]{1,16}$/
 function criteria(v: unknown) {

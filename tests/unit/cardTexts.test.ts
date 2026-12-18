@@ -23,4 +23,14 @@ describe('cardTexts', () => {
     const c = { ...base, id: 'c2', type: 'ct-partner', title: '', values: { city: 'Berlin' } } as unknown as Card
     expect(withOwnTypes([def], () => cardTexts(c))).toEqual([['city', 'Berlin']])
   })
+
+  it("reads a made type's list rows (phase 4.3), each by what a row is called, before its notes", () => {
+    const def = ownTypeDef({ id: 'ct-supplier', name: 'Supplier', tone: 'sand', list: { one: 'Product', fields: [{ key: 'price', label: 'Price', kind: 'number' }] } })
+    const c = { ...base, id: 'c3', type: 'ct-supplier', title: 'Lenz', notes: 'n' } as unknown as Card
+    const rows = [
+      { cardId: 'c3', values: { name: 'Croissant', price: 2.5 } },
+      { cardId: 'other', values: { name: 'Not here' } },
+    ]
+    expect(withOwnTypes([def], () => cardTexts(c, rows))).toEqual([['', 'Lenz'], ['product', 'Croissant · 2.5'], ['notes', 'n']])
+  })
 })

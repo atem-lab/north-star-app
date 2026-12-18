@@ -41,6 +41,8 @@ export function changeCardType(ctx: OpCtx, args: { card: string; to: string }): 
     ...ctx.ws.evidence
       .filter((e) => e.nodeId === card.id)
       .map((e): Write => (r.evidence.into === 'follows' ? { coll: 'evidence', id: e.id, patch: { nodeType: to.id, updatedAt: now } } : { coll: 'evidence', id: e.id, del: true })),
+    // Its list's rows, written into its notes (phase 4.3).
+    ...r.rows.map((id): Write => ({ coll: 'items', id, del: true })),
   ]
   return { op: RETYPE, label: `make ${card.title || 'a card'} a ${to.name}`, writes, ids: {}, meta: { kind: 'card', ids: [card.id] } }
 }

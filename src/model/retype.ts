@@ -5,7 +5,7 @@
 // line in its notes (`Amount: €1bn`). Evidence follows to a type that is tested; else its lines go into the notes too.
 // What can't change yet is said, with what to do first. Pure: no Firebase.
 import { typesInOrder, unknownType, type CardTypeDef, type TypeField } from './cardTypes'
-import { isOwnTypeId, type CardTypeDoc } from './ownTypes'
+import { isOwnTypeId, OWN_LIST, rowName, type CardTypeDoc } from './ownTypes'
 import { ownTypesFrom, type RawDoc } from './fromDocs'
 import { LONG_TEXT_MAX } from './limits'
 import { a, norm } from './words'
@@ -19,6 +19,8 @@ export type RetypeWs = {
   evidence: readonly { nodeId: string; text: string; stance: string; source?: string }[]
   competitorFeatures: readonly { competitorId: string }[]
   comparisons: readonly { featureId: string }[]
+  // A workspace's own types' list rows (phase 4.2).
+  listRows?: readonly { id: string; cardId: string; values: Record<string, unknown>; createdAt?: number }[]
 }
 
 export type Retype =
@@ -35,6 +37,8 @@ export type Retype =
       noted: string[]
       // Its evidence: following it, gone into its notes, or none.
       evidence: { n: number; into: 'follows' | 'notes' }
+      // Its list's rows (phase 4.3): written into its notes, then deleted with the change.
+      rows: string[]
     }
   | { ok: false; why: string; fix: string }
 
@@ -108,6 +112,18 @@ export function retype(ws: RetypeWs, cardId: string, toId: string): Retype {
     noted.push(l.label)
     lines.push(`${l.label}: ${said(v)}`)
   }
+  // A list's rows (phase 4.3): a line each under the list's name, its fields after its name, then gone with the change.
+  const rows = (ws.listRows ?? []).filter((x) => x.cardId === card.id).sort((x, y) => (x.createdAt ?? 0) - (y.createdAt ?? 0))
+  const list = from.lists.find((l) => l.key === OWN_LIST)
+  if (rows.length) {
+    const label = list?.many ?? 'rows'
+    noted.push(label.toLowerCase())
+    lines.push(`${label}:`)
+    for (const x of rows) {
+      const more = (list?.fields ?? []).filter((f) => present(x.values[f.key])).map((f) => `${f.label}: ${said(x.values[f.key])}`)
+      lines.push(`- ${rowName(x)}${more.length ? ` (${more.join(', ')})` : ''}`)
+    }
+  }
   const ev = ws.evidence.filter((e) => e.nodeId === card.id)
   const follows = to.abilities.status && !isOwnTypeId(to.id)
   if (ev.length && !follows) for (const e of ev) lines.push(`${e.stance === 'contradicts' ? 'Against' : 'For'}: ${e.text}${e.source ? ` (${e.source})` : ''}`)
@@ -115,5 +131,5 @@ export function retype(ws: RetypeWs, cardId: string, toId: string): Retype {
   // Written whole or not at all: a note the rules would refuse is said before anything is written.
   if (notes && notes.length > LONG_TEXT_MAX)
     return { ok: false, why: `its notes, with what doesn't carry over, would pass ${LONG_TEXT_MAX} characters`, fix: 'shorten its notes first, or give it a type that keeps more of its fields' }
-  return { ok: true, from, to, values, notes, carried, noted, evidence: { n: ev.length, into: follows ? 'follows' : 'notes' } }
+  return { ok: true, from, to, values, notes, carried, noted, evidence: { n: ev.length, into: follows ? 'follows' : 'notes' }, rows: rows.map((x) => x.id) }
 }

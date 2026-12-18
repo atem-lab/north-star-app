@@ -17,8 +17,9 @@ import { kindOfPiece, KIND_NAME } from '../../model/pieces'
 import { derive, type Derived, clean } from './derive'
 import { norm, oneLine } from './text'
 import type { ReadWs } from './types'
+import { rowName } from '../../model/ownTypes'
 
-export type IdKind = 'card' | 'piece' | 'text' | 'task' | 'link' | 'evidence' | 'feature' | 'document' | 'canvas' | 'thread' | 'person'
+export type IdKind = 'card' | 'piece' | 'text' | 'task' | 'link' | 'evidence' | 'feature' | 'row' | 'document' | 'canvas' | 'thread' | 'person'
 const PREFIX: Record<IdKind, string> = {
   card: 'c',
   piece: 'p',
@@ -27,6 +28,8 @@ const PREFIX: Record<IdKind, string> = {
   link: 'e',
   evidence: 'v',
   feature: 'f', // kit-ok: an id's kind (a competitor's feature row), not a card type
+  // A row of a list inside a workspace's own type's card (phase 4.3).
+  row: 'r',
   document: 'd',
   canvas: 'k',
   thread: 'm',
@@ -121,6 +124,7 @@ function inOrder(ws: ReadWs, d: Derived): [IdKind, string[]][] {
     ['person', [...uids, ...others]],
     ['evidence', [...ws.evidence].sort(byTime).map((v) => v.id)],
     ['feature', [...ws.competitorFeatures].sort(byTime).map((f) => f.id)],
+    ['row', [...(ws.listRows ?? [])].sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0) || (a.id < b.id ? -1 : 1)).map((r) => r.id)],
     ['thread', [...ws.threads].sort(byTime).map((t) => t.id)],
     ['link', [...ws.edges].sort(byId).map((e) => e.id)],
   ]
@@ -164,6 +168,8 @@ function named(ws: ReadWs, d: Derived, kinds: Set<IdKind>): Named[] {
     }
   if (kinds.has('feature'))
     for (const f of ws.competitorFeatures) out.push({ kind: 'feature', id: f.id, names: [f.name], title: `competitor feature "${oneLine(f.name, 60)}"`, where: `of ${d.cards.get(f.competitorId)?.title ?? '?'}` })
+  if (kinds.has('row'))
+    for (const r of ws.listRows ?? []) out.push({ kind: 'row', id: r.id, names: [rowName(r)], title: `row "${oneLine(rowName(r), 60)}"`, where: `of ${d.cards.get(r.cardId)?.title ?? '?'}` })
   return out
 }
 
@@ -176,6 +182,7 @@ function kindOfReal(ws: ReadWs, d: Derived, id: string): IdKind | undefined {
   if (d.edges.has(id)) return 'link'
   if (d.evidenceById.has(id)) return 'evidence'
   if (d.featuresById.has(id)) return 'feature'
+  if (d.rowsById.has(id)) return 'row'
   if (d.docs.has(id)) return 'document'
   if (ws.canvases.some((c) => c.id === id)) return 'canvas'
   if (d.threads.has(id)) return 'thread'

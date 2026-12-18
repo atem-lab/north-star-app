@@ -32,7 +32,7 @@ const SYMBOL_LEGEND =
   'Reading a line: +a −b evidence for/against · ! status and evidence disagree · ☐ d/a tasks done/all · ⧉ on more than one plane (or canvas) · 7/5 count/limit · ✓ finished column · for cN tagged for that customer · part of cN its parent · solves cN, ←solves cN links from it / to it · #tag'
 
 const ID_LEGEND =
-  'Ids (stable in this chat; a title works too): c card · p piece · x text · t task · d document · k canvas · u person · e link · v evidence · f competitor feature · m comment thread'
+  'Ids (stable in this chat; a title works too): c card · p piece · x text · t task · d document · k canvas · u person · e link · v evidence · f competitor feature · r row of a list inside a card · m comment thread'
 
 export function workspaceMap(ws: ReadWs, ids: Ids, o: { budget?: number } = {}): string {
   ws = clean(ws)
@@ -60,6 +60,12 @@ export function readOwnTypes(ws: Pick<ReadWs, 'cardTypes'>): CardTypeDef[] {
 const fieldWords = (f: CardTypeDef['fields'][number]) =>
   `${f.kind === 'choice' ? `${oneLine(f.label, 30)} [${(f.options ?? []).slice(0, 12).map((o) => oneLine(o, 30)).join('|')}]` : `${oneLine(f.label, 30)} (${f.kind})`} =${oneLine(f.key, 30)}`
 
+// A made type's list inside (phase 4.2), as the map says it: what a row is, its fields (create_list_row's values).
+const listWords = (t: CardTypeDef) => {
+  const l = t.lists[0]
+  return l ? ` · a list of ${oneLine(l.many, 30)} inside (rows: name${(l.fields ?? []).map((f) => `, ${fieldWords(f)}`).join('')})` : ''
+}
+
 function render(ws: ReadWs, ids: Ids, L: Level): string {
   const d = derive(ws)
   const out: string[] = []
@@ -72,7 +78,7 @@ function render(ws: ReadWs, ids: Ids, L: Level): string {
   // The workspace's own card types (D-502): their ids are what create_card takes and what their cards' lines say.
   const own = readOwnTypes(ws)
   if (own.length)
-    out.push(`Card types of this workspace's own (beside the six): ${own.map((t) => `${t.id} ${q(t.name, 30)}${t.meaning ? ` (${q(t.meaning, 120)})` : ''}${t.fields.length ? ` fields: ${t.fields.map(fieldWords).join(', ')}` : ''}`).join(' · ')}`)
+    out.push(`Card types of this workspace's own (beside the six): ${own.map((t) => `${t.id} ${q(t.name, 30)}${t.meaning ? ` (${q(t.meaning, 120)})` : ''}${t.fields.length ? ` fields: ${t.fields.map(fieldWords).join(', ')}` : ''}${t.abilities.holds ? ' · holds cards (fields.memberIds)' : ''}${listWords(t)}`).join(' · ')}`)
   if (people.length) out.push(`People: ${people.map((u) => `${ids.short('person', u)} ${d.names.get(u) ?? u}${roles[u] ? ` (${roles[u]})` : ''}`).join(' · ')}`)
   out.push(
     `Holds: ${[count(ws.canvases.length, 'canvas', 'canvases'), count(ws.pieces.length, 'piece'), count(ws.cards.length, 'card'), count(ws.edges.length, 'link'), count(tasksShown, 'task'), count(ws.labels.length, 'text'), count(ws.documents.length, 'document'), count(ws.threads.length, 'comment thread')].join(' · ')}`,

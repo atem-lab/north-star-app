@@ -31,6 +31,7 @@ import { TEXT_KINDS } from '../../ops/text'
 import { PIECE_KINDS } from '../../ops/pieces'
 import { norm, plural } from '../../model/words'
 import { readOwnTypes } from './map'
+import { rowName, type ListRow } from '../../model/ownTypes'
 
 export { view, readDocument }
 
@@ -571,6 +572,11 @@ function describe(ws: ReadWs, ids: Ids, kind: IdKind, id: string, full: boolean)
       const ours = ws.comparisons.filter((m) => m.competitorFeatureId === f.id).map((m) => (d.cards.get(m.featureId) ? `${ids.short('card', m.featureId)} ${q(d.cards.get(m.featureId)!.title, 40)}` : null)).filter(Boolean)
       return { author: 'workspace', text: [`## ${ids.short('feature', f.id)} competitor feature ${q(f.name)} of ${c ? `${ids.short('card', c.id)} ${q(c.title, 40)}` : '?'}`, [f.category && `category ${f.category}`, f.availability].filter(Boolean).join(' · '), ...(f.description ? [f.description] : []), ...(f.url ? [`seen at ${f.url}`] : []), ...(ours.length ? [`≈ our ${ours.join(', ')}`] : [])].filter(Boolean).join('\n') }
     }
+    case 'row': {
+      const r = d.rowsById.get(id)!
+      const c = d.cards.get(r.cardId)
+      return { author: 'workspace', text: `## ${rowSays(ws, ids, c, r)} · in ${c ? `${ids.short('card', c.id)} ${q(c.title, 40)}` : 'a card that is gone'}` }
+    }
     case 'document': {
       const x = d.docs.get(id)!
       return { author: x.name, text: [`## ${ids.short('document', x.id)} ${x.kind} ${q(x.title, 120)}`, `by ${x.name} · ${x.shared ? 'shared' : 'private'} · added ${dayOf(x.createdAt)}${x.words ? ` · ${x.words} words` : ''}${x.pages ? ` · ${x.pages} pages` : ''}`, ...(x.excerpt ? [`starts: ${oneLine(x.excerpt, full ? 400 : 120)}`] : []), `read it: read_document(${ids.short('document', x.id)})`].join('\n') }
@@ -600,6 +606,16 @@ function describe(ws: ReadWs, ids: Ids, kind: IdKind, id: string, full: boolean)
       return { author: 'workspace', text: `## ${ids.short('link', e.id)} link: ${end(e.fromId)} —${e.kind}→ ${end(e.toId)}${e.label ? ` · label ${q(e.label)}` : ''}` }
     }
   }
+}
+
+// A made type's list (phase 4.2) as the workspace holds it, read from its own types, not from the types shown.
+const listOfCard = (ws: ReadWs, c: Card | undefined) => (c && derive(ws).listsOf.get(c.type)) || null
+
+// A list row as the agent reads it: its id, its name, its fields by their labels.
+function rowSays(ws: ReadWs, ids: Ids, c: Card | undefined, r: ListRow): string {
+  const fields = listOfCard(ws, c)?.fields ?? []
+  const more = fields.filter((f) => r.values[f.key] !== undefined && r.values[f.key] !== '').map((f) => `${f.label} ${q(String(r.values[f.key]), 60)}`)
+  return [`${ids.short('row', r.id)} row ${q(rowName(r), 60)}`, ...more].join(' · ')
 }
 
 function cardText(ws: ReadWs, ids: Ids, d: Derived, c: Card, full: boolean): string {
@@ -651,6 +667,14 @@ function cardText(ws: ReadWs, ids: Ids, d: Derived, c: Card, full: boolean): str
           lines.push(`- ${ids.short('feature', f.id)} ${q(f.name, 50)}${g.cat ? ` · ${g.cat}` : ''}${f.availability ? ` · ${f.availability}` : ''}${ours.length ? ` · ≈ our ${ours.join(', ')}` : ''}`)
         }
     }
+  }
+  // Its list's rows (phase 4.3), each with its own id for update_list_row and delete.
+  const rows = d.rowsOf.get(c.id) ?? []
+  const list = listOfCard(ws, c)
+  if (list && rows.length) {
+    lines.push(`its ${list.many.toLowerCase()} (${rows.length}):`)
+    for (const r of full ? rows : rows.slice(0, 12)) lines.push(`- ${rowSays(ws, ids, c, r)}`)
+    if (!full && rows.length > 12) lines.push(`… ${rows.length - 12} more: get(${ids.short('card', c.id)})`)
   }
   if (isMatched(c.type)) {
     const theirs = ws.comparisons.filter((m) => m.featureId === c.id)

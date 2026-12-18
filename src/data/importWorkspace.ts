@@ -44,7 +44,8 @@ import { cellKey } from '../model/matrix'
 import { ID_MAX, OWN_TYPES_PER_BATCH, PACKAGE_MEMBERS_MAX } from '../model/limits'
 import { COMPETITOR_FEATURES, ITEMS, toCardsDoc, toItemDoc } from '../model/cardMove'
 import { TYPE_OF_COLLECTION } from '../model/fromDocs'
-import { isOwnTypeId, OWN_CARDS, ownTypeDef, type CardTypeDoc } from '../model/ownTypes'
+import { isOwnTypeId, OWN_CARDS, OWN_LIST, ownTypeDef, type CardTypeDoc } from '../model/ownTypes'
+import { cleanListRow } from '../model/clean'
 
 // A document's content rule reads its summary (getAfter), and a batch's rules may read at most 20 documents.
 const DOCUMENTS_PER_BATCH = 6
@@ -155,8 +156,24 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
       skipped++
       continue
     }
-    writes.push([doc(col('cards'), cardIds.get(d.id)!.id), { ...fields, pieceId: on }])
+    // What it holds (phase 4.1) by their new ids; one that didn't come over is let go.
+    const held = (fields as { memberIds?: unknown }).memberIds
+    const members = Array.isArray(held) && { memberIds: held.flatMap((m) => ids.card(m)?.id ?? []) }
+    writes.push([doc(col('cards'), cardIds.get(d.id)!.id), { ...fields, ...members, pieceId: on }])
     homes.set(cardIds.get(d.id)!.id, on)
+  }
+
+  // A list's rows (phase 4.2): with their card's new id, cleaned against its type's list; one whose card didn't come
+  // over, or whose type has no list, is left out.
+  for (const d of (bundle.items ?? []).filter((x) => x.list === OWN_LIST)) {
+    const card = ids.card(d.cardId)
+    const list = card ? ownTypes.get(card.type)?.lists.find((l) => l.key === OWN_LIST) : undefined
+    const fields = card && cleanListRow(d, now, list)
+    if (!card || !fields) {
+      skipped++
+      continue
+    }
+    writes.push([doc(col('items')), { cardId: card.id, ...fields }])
   }
 
   // The other planes a card is on (D-281): a plane that came over, not its home; once per plane. The id is fixed by the two.

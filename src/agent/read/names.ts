@@ -7,6 +7,7 @@ import { derive, nameOf } from './derive'
 import { oneLine, q } from './text'
 import type { IdKind, Ids } from './ids'
 import type { ReadWs } from './types'
+import { rowName } from '../../model/ownTypes'
 
 // `go`: the real id to bring into view (the UI facade's goTo: a card, piece, text, task or canvas); left out when the
 // thing has no place of its own to go to (a document, a comment thread, a person).
@@ -55,6 +56,10 @@ export function namedShort(ws: ReadWs, ids: Ids, short: string): Named | undefin
     case 'feature': { // kit-ok: an id's kind (a competitor's feature row), not a card type
       const f = ws.competitorFeatures.find((x) => x.id === id)
       return f ? { kind: 'feature', name: q(f.name, 50), go: f.competitorId } : undefined
+    }
+    case 'row': {
+      const r = d.rowsById.get(id)
+      return r ? { kind: 'row', name: q(rowName(r), 50), go: r.cardId } : undefined
     }
     case 'document': {
       const doc = d.docs.get(id)

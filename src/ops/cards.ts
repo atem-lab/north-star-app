@@ -420,6 +420,11 @@ export function duplicatePlan(ctx: OpCtx, args: DuplicateArgs): { plan: Plan; id
   for (const c of list) {
     const d: Record<string, unknown> = { [titleField(c.type)]: c.title, pieceId: args.to, x: c.x + by[0], y: c.y + by[1], createdAt: now, updatedAt: now }
     for (const k of COPIED) if (c[k] !== undefined) d[k] = c[k]
+    // A workspace's own type's card: its type and its values (D-502).
+    if (isOwnTypeId(c.type)) {
+      d.type = c.type
+      if (c.values && Object.keys(c.values).length) d.values = { ...c.values }
+    }
     // A package keeps its members: the copies when they were copied with it, else the same cards (D-239); members
     // since deleted are left out (a new doc may not point at what isn't there).
     if (typeCan(c.type, 'holds')) d.memberIds = (c.memberIds ?? []).map((m) => made.get(m) ?? m).filter((m) => exists.has(m) || [...made.values()].includes(m))
@@ -428,6 +433,9 @@ export function duplicatePlan(ctx: OpCtx, args: DuplicateArgs): { plan: Plan; id
     writes.push({ coll: cardColl(c.type), id, set: d })
     order.push(id)
   }
+  // Its list's rows come with it (phase 4.3), new rows on the copy.
+  for (const row of (ws.listRows ?? []).filter((x) => made.has(x.cardId)))
+    writes.push({ coll: 'items', id: ctx.newId(), set: { cardId: made.get(row.cardId)!, list: row.list, values: { ...row.values }, createdAt: now, updatedAt: now } })
   const texts: string[] = []
   const canvas = ws.canvas && ws.canvas !== MAIN ? { canvasId: ws.canvas } : {}
   for (const l of labels) {

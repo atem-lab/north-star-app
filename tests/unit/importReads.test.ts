@@ -80,3 +80,31 @@ describe("a competitor's feature with no name", () => {
     expect(r.skipped).toBeGreaterThanOrEqual(2)
   })
 })
+
+// Card types phase 4.3: what a made type's card holds and the rows of its list come over with their new ids.
+describe("importing a made type's members and list rows", () => {
+  it('maps members to the new cards, brings rows to their card cleaned against its list, leaves out the rest', async () => {
+    const b = bundleWith(0)
+    b.cardTypes = [
+      { id: 'ct-release', name: 'Release', tone: 'lime', holds: true, createdAt: T },
+      { id: 'ct-supplier', name: 'Supplier', tone: 'sand', list: { one: 'product', fields: [{ key: 'price', label: 'Price', kind: 'number' }] }, createdAt: T },
+    ]
+    b.cards = [
+      { id: 'r1', type: 'ct-release', title: 'Pilot', pieceId: 'p1', x: 0, y: 0, memberIds: ['comp', 'gone'], createdAt: T, updatedAt: T },
+      { id: 's1', type: 'ct-supplier', title: 'Lenz', pieceId: 'p1', x: 0, y: 0, createdAt: T, updatedAt: T },
+    ]
+    b.items = [
+      { id: 'row1', cardId: 's1', list: 'rows', values: { name: 'Croissant', price: '2.5', other: 'x' }, createdAt: T },
+      { id: 'row2', cardId: 's1', list: 'rows', values: { name: '  ' }, createdAt: T },
+      { id: 'row3', cardId: 'r1', list: 'rows', values: { name: 'No list here' }, createdAt: T },
+      { id: 'row4', cardId: 'gone', list: 'rows', values: { name: 'No card' }, createdAt: T },
+    ]
+    await importWorkspace(b, 'u1', 'Ann')
+    const sets = batches.flat()
+    const card = (title: string) => sets.find((s) => /\/cards\/[^/]+$/.test(s.path) && s.data.title === title)!
+    const comp = sets.find((s) => /\/cards\/[^/]+$/.test(s.path) && s.data.type === 'competitor')!
+    expect(card('Pilot').data.memberIds).toEqual([comp.path.split('/').pop()])
+    const rows = sets.filter((s) => /\/items\/[^/]+$/.test(s.path) && s.data.list === 'rows')
+    expect(rows.map((s) => s.data)).toEqual([{ cardId: card('Lenz').path.split('/').pop(), list: 'rows', values: { price: 2.5, name: 'Croissant' }, createdAt: T, updatedAt: expect.any(Number) }])
+  })
+})

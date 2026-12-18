@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest'
 import { fixtureDocs, wsFrom, ID, ALICE, T } from './fixtures/ws'
 import { smallWs } from './fixtures/workspaces'
-import { makeIds, query, search, workspaceMap } from '../../src/agent/read'
+import { get, makeIds, query, search, workspaceMap } from '../../src/agent/read'
 import { READ_TOOLS } from '../../src/agent/read/tools'
 import { choicesOf, rowsOf } from '../../src/model/source'
 import { addCall, canAutoApply, emptyChangeset } from '../../src/agent/changeset'
@@ -151,6 +151,43 @@ describe('the preview and own types', () => {
     if (!r.ok) throw new Error(JSON.stringify(r.errors))
     expect(r.cs.items[0].line).not.toContain('ct-partner')
     expect(r.cs.items[0].line).toMatch(/partner "Zebracorp alliance"/i)
+  })
+})
+
+// Card types phase 4.3: a made type's list rows read by the agent, each with its own short id it changes them by.
+describe("the agent and a made type's list", () => {
+  const SUPPLIER: CardTypeDoc = { id: 'ct-supplier', name: 'Supplier', tone: 'sand', createdAt: 1, list: { one: 'product', fields: [{ key: 'price', label: 'Price', kind: 'number' }] } }
+  const LENZ = 'card8888888888888888'
+  const lenz = { id: LENZ, type: 'ct-supplier', pieceId: ID.planeA, title: 'Bakery Lenz', x: 900, y: 400, createdAt: T, updatedAt: T }
+  const rows = [
+    { id: 'row1111111111111111', cardId: LENZ, list: 'rows', values: { name: 'Croissant', price: 2.5 }, createdAt: T },
+    { id: 'row2222222222222222', cardId: LENZ, list: 'rows', values: { name: 'Gouda' }, createdAt: T + 1 },
+  ]
+  const ws = () => {
+    const d = fixtureDocs()
+    d.cardTypes = [SUPPLIER as never]
+    d.cards = [lenz as never]
+    d.items = rows as never
+    return wsFrom(d) as AgentWs
+  }
+
+  it('reads the rows under the card, its line counting them, each row a short id get reads', () => {
+    const w = ws()
+    const ids = makeIds()
+    const read = get(w, ids, { ids: [LENZ] }).text
+    expect(read).toMatch(/its products \(2\):\n- r1 row "Croissant" · Price "2\.5"\n- r2 row "Gouda"/)
+    expect(search(w, ids, { query: 'Bakery Lenz' }).text).toContain('2 products')
+    expect(get(w, ids, { ids: ['r2'] }).text).toContain('r2 row "Gouda" · in')
+  })
+
+  it('changes a row by its short id, and refuses an id of another kind', () => {
+    const w = ws()
+    const ids = makeIds()
+    get(w, ids, { ids: [LENZ] })
+    const p = parseChange(w, ids, { ops: [{ op: 'update_list_row', args: { row: 'r1', values: { Price: 3 } } }] })
+    expect(p.ok && p.ops[0].args).toMatchObject({ row: 'row1111111111111111', values: { Price: 3 } })
+    const wrong = parseChange(w, ids, { ops: [{ op: 'update_list_row', args: { row: 'c1', name: 'x' } }] })
+    expect(wrong.ok).toBe(false)
   })
 })
 

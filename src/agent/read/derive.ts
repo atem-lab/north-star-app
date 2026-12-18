@@ -15,6 +15,7 @@ import type { Piece, Thread } from '../../data/model'
 import type { WithId } from '../../data/hooks'
 import type { Evidence } from '../../data/evidence'
 import type { CompetitorFeature } from '../../data/competitorFeatures'
+import { listOf, type ListRow } from '../../model/ownTypes'
 import type { ReadWs } from './types'
 import { defang } from './text'
 
@@ -31,6 +32,11 @@ export type Derived = {
   threads: Map<string, WithId<Thread>>
   evidenceById: Map<string, Evidence>
   featuresById: Map<string, CompetitorFeature>
+  // A workspace's own types' list rows (phase 4.3), by id and by card, oldest first.
+  rowsById: Map<string, ListRow>
+  rowsOf: Map<string, ListRow[]>
+  // Each made type's list by its id, as the workspace holds it.
+  listsOf: Map<string, NonNullable<ReturnType<typeof listOf>>>
   docs: Map<string, ReadWs['documents'][number]>
   // Each plane's cards at their spot there (a card brought from elsewhere with `on` set).
   onPlane: Map<string, Card[]>
@@ -119,6 +125,8 @@ export function derive(ws: ReadWs): Derived {
   for (const l of evidenceOf.values()) l.sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0) || (a.id < b.id ? -1 : 1))
   const featuresOf = new Map<string, CompetitorFeature[]>()
   for (const f of ws.competitorFeatures) featuresOf.set(f.competitorId, [...(featuresOf.get(f.competitorId) ?? []), f])
+  const rowsOf = new Map<string, ListRow[]>()
+  for (const r of [...(ws.listRows ?? [])].sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0))) rowsOf.set(r.cardId, [...(rowsOf.get(r.cardId) ?? []), r])
   const threadsOn = new Map<string, WithId<Thread>[]>()
   for (const t of ws.threads) threadsOn.set(t.targetId, [...(threadsOn.get(t.targetId) ?? []), t])
   const packagesOf = new Map<string, string[]>()
@@ -149,6 +157,9 @@ export function derive(ws: ReadWs): Derived {
     threads: new Map(ws.threads.map((t) => [t.id, t])),
     evidenceById: new Map(ws.evidence.map((v) => [v.id, v])),
     featuresById: new Map(ws.competitorFeatures.map((f) => [f.id, f])),
+    rowsById: new Map((ws.listRows ?? []).map((r) => [r.id, r])),
+    rowsOf,
+    listsOf: new Map((ws.cardTypes ?? []).flatMap((t) => (listOf(t) ? [[t.id, listOf(t)!] as const] : []))),
     docs,
     onPlane,
     planesOf: planes,

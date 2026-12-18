@@ -29,6 +29,7 @@ import { TITLE_MAX } from '../model/limits'
 import type { AgentEnv, AgentWs } from './contract'
 import type { OpError } from '../ops/types'
 import { plural } from '../model/words'
+import { rowName } from '../model/ownTypes'
 
 // ---- No coordinates (agent.md §4.4, §7.1 rule 4): the args the UI uses to put things at exact spots stay out of the
 // agent's view of each op and are refused when sent: a card's x/y, a duplicate's or arrange's [dx, dy] (`by`, and `stick`,
@@ -59,7 +60,7 @@ const KINDS: Record<string, IdKind[]> = {
 }
 const NAMES_AS_WRITTEN = new Set(['row', 'col', 'column', 'values', 'entry'])
 // Per op, where a key means something else (a duplicate's from/to are planes; a move_task's before/after are tasks).
-const OP_KINDS: Record<string, Record<string, IdKind[]>> = { duplicate: { from: ['piece'], to: ['piece'] }, move_to_canvas: { from: ['canvas'] }, place_on: { from: ['canvas'] } }
+const OP_KINDS: Record<string, Record<string, IdKind[]>> = { update_list_row: { row: ['row'] }, duplicate: { from: ['piece'], to: ['piece'] }, move_to_canvas: { from: ['canvas'] }, place_on: { from: ['canvas'] } }
 const LITERALS = new Set(['new_deck', 'none', 'me', 'canvas', 'clear'])
 
 const SHORT = /^[a-z]\d+$/
@@ -84,6 +85,8 @@ function nameOfThing(ws: AgentWs, kind: IdKind, id: string): string[] {
       return [d.labels.get(id)?.text.split('\n')[0] ?? '']
     case 'feature': // kit-ok: an id's kind (a competitor's feature row), not a card type
       return [d.featuresById.get(id)?.name ?? '']
+    case 'row':
+      return [d.rowsById.get(id) ? rowName(d.rowsById.get(id)!) : '']
     case 'person':
       return [d.names.get(id) ?? '', ...(c.members?.filter((m) => m.uid === id).map((m) => m.email ?? '') ?? [])]
     default:

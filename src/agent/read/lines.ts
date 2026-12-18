@@ -41,6 +41,10 @@ function cardHead(c: Card, d: Derived): string[] {
     const n = d.featuresOf.get(c.id)?.length ?? 0
     if (n) out.push(count(n, list.one))
   }
+  // A made type's list rows (phase 4.3).
+  const rows = d.rowsOf.get(c.id)?.length ?? 0
+  const ownList = d.listsOf.get(c.type)
+  if (rows && ownList) out.push(count(rows, ownList.one))
   return out
 }
 

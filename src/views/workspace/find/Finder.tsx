@@ -169,7 +169,7 @@ function Panel() {
       const name = ws.canvases.find((x) => x.id === c)?.name ?? ''
       const tag = (r: Row): Row => (other ? { ...r, id: `${c}:${r.id}`, dest: { ...r.dest, canvas: c } } : r)
       const groups = findGroups(
-        { pieces, cards: ws.cards, places: ws.places, labels, cells: ws.cells, tasks: ws.tasks, documents: ws.documents, bodies, workspace: ws.workspace, me: user?.id, fieldText, room: size, held },
+        { pieces, cards: ws.cards, places: ws.places, labels, cells: ws.cells, tasks: ws.tasks, documents: ws.documents, bodies, workspace: ws.workspace, me: user?.id, fieldText, room: size, held, listRows: ws.listRows },
         re,
         here,
       )

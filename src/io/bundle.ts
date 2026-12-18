@@ -8,6 +8,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { str } from '../model/clean'
 import { findType } from '../model/cardTypes'
 import { FEATURE_LIST, fromCardsDoc, fromItemDoc } from '../model/cardMove'
+import { OWN_LIST } from '../model/ownTypes'
 import type { BundleDocument, Raw } from '../model/clean'
 export type { BundleDocument, Raw } from '../model/clean'
 
@@ -39,7 +40,8 @@ export const BUNDLE_COLLECTIONS = [
   // A workspace's own card types and their cards (D-502); a file without them has none.
   'cardTypes',
   'cards',
-  // A moved workspace's list rows (D-499 step 2.5); the file holds them as before, so this is always empty in one.
+  // A moved workspace's list rows (D-499 step 2.5): a competitor's features go back to theirs, so only a workspace's own
+  // types' rows (phase 4.2) are here.
   'items',
 ] as const
 export type BundleCollection = (typeof BUNDLE_COLLECTIONS)[number]
@@ -88,8 +90,10 @@ function sixInOwnCollections<B extends Record<BundleCollection, Raw[]>>(bundle: 
   }
   // A competitor's features kept as `items` go back to `competitorFeatures` the same way (step 2.5).
   const rows = (bundle.items ?? []).filter((d) => d.list === FEATURE_LIST).map((d) => ({ ...fromItemDoc(d), id: d.id }) as Raw)
-  if (own.length === (bundle.cards ?? []).length && !(bundle.items ?? []).length) return bundle
-  const out = { ...bundle, cards: own, items: [] as Raw[] }
+  // A workspace's own types' list rows (phase 4.2) stay in `items`, as kept.
+  const listRows = (bundle.items ?? []).filter((d) => d.list === OWN_LIST)
+  if (own.length === (bundle.cards ?? []).length && listRows.length === (bundle.items ?? []).length) return bundle
+  const out = { ...bundle, cards: own, items: listRows }
   for (const [c, list] of Object.entries(back) as [BundleCollection, Raw[]][]) out[c] = [...(bundle[c] ?? []), ...list]
   if (rows.length) out.competitorFeatures = [...(bundle.competitorFeatures ?? []), ...rows]
   return out

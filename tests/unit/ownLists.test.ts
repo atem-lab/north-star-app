@@ -91,6 +91,19 @@ describe("an own type's list inside", () => {
     expect(withTypesOf(ws, () => findType('ct-supplier'))!.lists[0]).toEqual(expect.objectContaining({ one: 'item', many: 'items' }))
   })
 
+  it('a card duplicated or pasted keeps its type, its values and its rows, new ones on the copy (phase 4.3)', () => {
+    const { ctx, ws: w0, card } = supplied()
+    const plane = ctx.ws.pieces.find((p) => p.kind === 'plane')!.id
+    const plans = buildBatch({ ...ctx, ws: w0 }, [{ op: 'duplicate', args: { ids: [card], to: plane } }])
+    ok(plans, w0)
+    const ws = project(w0, plans)
+    const copy = ws.cards.find((c) => c.id !== card && c.type === 'ct-supplier')!
+    expect(copy.title).toBe('Bakery Lenz')
+    const of = (id: string) => ws.listRows?.filter((r) => r.cardId === id).map((r) => r.values)
+    expect(of(copy.id)).toEqual(of(card))
+    expect(of(copy.id)).toHaveLength(2)
+  })
+
   it('a card of a type with no list takes no rows; the six keep theirs their own way', () => {
     const { ctx, ws } = supplied()
     const idea = ws.cards.find((c) => c.type === 'idea')!

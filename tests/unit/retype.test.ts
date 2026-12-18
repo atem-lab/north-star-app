@@ -44,6 +44,26 @@ describe('change_card_type', () => {
     expect(ws.evidence.some((e) => e.nodeId === ID.anna)).toBe(false)
   })
 
+  it("a made type's card with a list made another type: its rows go into its notes, a line each, and the rows go (phase 4.3)", () => {
+    const ctx = ctxOf()
+    const SUPPLIER = { op: 'create_card_type', args: { name: 'Supplier', meaning: 'Who we buy from.', list: { one: 'product', fields: [{ label: 'Price', kind: 'number' }] } } }
+    let ws = project(ctx.ws, buildBatch(ctx, [SUPPLIER, REVENUE]))
+    const made = buildBatch({ ...ctx, ws }, [
+      { op: 'create_card', args: { type: 'ct-supplier', plane: ID.planeA, title: 'Lenz', handle: '$s' } },
+      { op: 'create_list_row', args: { card: '$s', name: 'Croissant', values: { Price: 2.5 } } },
+      { op: 'create_list_row', args: { card: '$s', name: 'Gouda' } },
+    ])
+    ws = project(ws, made)
+    const id = made[0].ids.$s
+    const r = retype(ws, id, 'ct-revenue')
+    expect(r.ok && [r.noted, r.notes, r.rows.length]).toEqual([['products'], 'products:\n- Croissant (Price: 2.5)\n- Gouda', 2])
+    const plans = buildBatch({ ...ctx, ws }, [{ op: 'change_card_type', args: { card: id, to: 'ct-revenue' } }])
+    expect(validate(plans, ws, ctx.actor)).toEqual({ ok: true })
+    ws = project(ws, plans)
+    expect(ws.listRows).toEqual([])
+    expect(ws.cards.find((c) => c.id === id)?.notes).toBe('products:\n- Croissant (Price: 2.5)\n- Gouda')
+  })
+
   it('an idea made a feature: its status (hypothesis) has no place there and goes into the notes', () => {
     const ctx = ctxOf()
     const plans = buildBatch(ctx, [{ op: 'change_card_type', args: { card: ID.preorder, to: 'feature' } }])
