@@ -1900,3 +1900,11 @@ code's reshaping (D15 step 4, the same behaviour) not deployed.
 
 ## Done (2026-12-16): D-498 card, piece and link colours
 Cards "Canlı (açıktan)" in both themes, pieces "Şeker kutusu" (`--kind-*`), links "Gökkuşağı", light card tint 15 %; picked on `.demo/card-colors/` (5471). Built in tokens.css, pieceTone.ts, cardTone.ts (`CARD_INK`), TypeBadge; checked on the situations stage in headless Chrome, both themes. Not committed; the user to see it in the real app.
+
+## Done (2026-12-18): D-512 card types made safe
+A review of D-499/D-502 (parallel reviewers, then a second pass checking each finding) and its fix plan in eleven
+packages, each built by a subagent in its own worktree and merged one by one: P1 the type list (04c1f395), P2 the
+rules (f4e79949), P2b the rules' read budget (88c36412), P3 the agent (e474a660), P4 import (6c4fd7ed), P5 the move
+script (4412df3d), P6 the ops (fb52c6d1), P7 the UI (9f315193, 2f17cad0), P8 onboarding (fd366c91), P9 the stage
+(32477c28, with the workspace's `main`), P10 checks and docs (27e5756d, 0b59516f). All checks listed in D-512 passed
+on main; pushed by another session's push; the rules not deployed.

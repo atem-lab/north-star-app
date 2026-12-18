@@ -9269,3 +9269,46 @@ settings still overlap the tiles on a phone (as before).
 - **Not yet:** a workspace itself on a phone (the spine; the user's next step); windows full-screen on a phone everywhere
   (offered, to plan); the toast at the foot may sit under the bar.
 
+### D-512 · 2026-12-18 · Built, committed, not pushed (the user, after a review of D-499 and D-502's work: "Açık bulduğun her şeyi düzeltmek istiyorum"): card types made safe to read, write and move
+**Context:** A review of the card types work (D-499 phases 1–3, D-502) by parallel reviewers, each finding checked
+again by a second pass, found a type read from one shared list that was never emptied (a workspace's own types
+staying after you left it), a card whose type was gone stopping its workspace from opening, a type's fields taken
+as they were written (a choice's values not a list), the agent's search and query seeing only the six, an import
+and the move script trusting what they read, a type made from its name alone, and checks that only tested the six
+in their old collections. The plan was written in eleven packages (P1–P10, then P2b) and built by subagents, one
+worktree each, merged one by one with every check run.
+**Decision:** (1) **The type list (P1):** a workspace's own types are shown only while it is open (`showOwnTypes`,
+forgotten on leaving; `withTypesOf(ws, …)` for the ops, the agent and a preview); a type no longer there reads as
+`unknown type` and its card still draws, moves and can be given another type; `typeDef` never throws. (2) **The
+rules (P2):** a card of an own type is made or turned into one only when that type exists; a type's fields are
+checked one by one (a key, a label of 1–30, a list of values); a type's `createdAt`/`createdBy` never change; an own
+card carries no status; a new workspace is born moved (`cardsIn: 'cards'`); a competitor's feature row has a name.
+(3) **What one write may hold (P2b):** a batch's rules read at most 20 documents, a card of an own type costs one: an
+import is cut so each batch holds cards of at most 15 own types (`OWN_TYPES_PER_BATCH`), and one change by the app
+or the agent past 15 is refused with "make them in two goes" (deleting a plane with cards of 16 own types too).
+(4) **The agent (P3):** search and query read every type, a type by its id, name or plural; a change that clears a
+field's values is a delete needing a why; `read_site` keeps to the site's own links. (5) **Import and export
+(P4):** export stays v2 (no `createdBy`); import cleans each type and keeps only its fields' values, at most 30 types.
+(6) **The move script (P5):** it reads back before it writes, stops when someone is in the workspace, writes each
+card's copy and the old card's delete together only if nothing changed meanwhile, cuts batches at 400 docs or 4 MB.
+(7) **What the ops take (P6):** a type's id from its name with `-2`… on a clash (refused only on a name clash), a
+field's key from its label, `update_card_type` by field steps (add, rename, drop, turn, place, choices, order) by
+key, only a dropped field or value clearing values, a number read as one number (`1,000` and `1.500` refused as
+either). (8) **The UI (P7):** the card types window is the workspace's, opening from Settings on any page; a badly
+made type never stops it; it shows its limits; `edit its type…` only for a workspace's own type; the change-type
+window a part fetched when opened; N selected counts every type by its own words; a long field keeps its lines.
+(9) **Onboarding (P8):** a lesson page can say which ability its card's type needs (`can`/`cannot`), so an own type's
+card is not taught statuses; three new scenes. (10) **The stage (P9):** the situations' and flows' data and the
+measure's seeds are moved (`cards`, `items`), so every check runs the path people are on. (11) **Checks (P10):**
+check:kit's `typeName` catches a type named in a comparison, a `case`, a list, a call or a map read
+(scripts/kit-type-name.mjs); a package's colour and badge read from the card's own type (`holderType()`).
+**Alternatives:** deleting the six's old collections and `cardsIn` now (left for the user to decide); checking a
+field's kind and the 40-values cap in the rules (past what one rule may cost: the app cleans them).
+(12) **Integration:** the workspace's root is a `main`, so a window that closes after what opened it has gone (the
+change-type window, now a part) gives the keyboard's place to the page's start, as on the workspaces page.
+**Checked:** typecheck, vitest (1632), test:rules (954), test:move (15), check:kit, check:tokens, check:gallery,
+check:lessons, check:repeats, check:memory; check:situations (63) and situations:inventory --check, check:flows (50),
+check:scenes (81) on the moved stage. Pushed 2026-12-18 by another session's push (the app's code only).
+**Not yet:** `npm run deploy:rules` (asked first; the live rules are the older, looser ones, which the new app's
+writes pass); a workspace's bundle 951.5 KB over its 951 (the user's call); the six's old collections and `cardsIn`
+(the user's call); a refused rename leaves the typed name in the window's field until it is reopened (CommitField).
