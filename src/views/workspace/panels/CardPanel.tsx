@@ -20,6 +20,9 @@ import {
   TITLE_MAX,
   updateCard,
   updateCardValues,
+  addListRow,
+  updateListRowValues,
+  removeListRow,
   VALIDATIONS,
   type AnyType,
   type Card,
@@ -57,14 +60,15 @@ import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { Button } from '../../../ui/primitives/Button'
 import { Choice } from '../../../ui/primitives/Choice'
 import { CommitField } from '../../../ui/primitives/CommitField'
-import { isOwnTypeId } from '../../../model/ownTypes'
+import { isOwnTypeId, OWN_LIST, rowName, type ListRow } from '../../../model/ownTypes'
 import { VALUE_MAX } from '../../../model/limits'
+import { AddField } from '../../../ui/primitives/AddField'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Field } from '../../../ui/primitives/Field'
 import { Label as UiLabel } from '../../../ui/primitives/Label'
 import { EVIDENCE_TEXT_MAX, LONG_TEXT_MAX, SOURCE_MAX, TAG_MAX, URL_MAX } from '../../../model/limits'
 import { CARD_PLACEHOLDER } from '../../../model/cardName'
-import { hasField, linkFits, ownTypes, typeDef, typeMap, typeWord, type LinkMatch } from '../../../model/cardTypes'
+import { hasField, linkFits, ownTypes, typeDef, typeMap, typeWord, type LinkMatch, type TypeField } from '../../../model/cardTypes'
 import { ALIGNS, alignTo, spreadTo } from '../../../model/layout'
 import { firstName, plural, leadingNumber } from '../../../model/words'
 import { ago } from '../../../ui/foundation/ago'
@@ -459,26 +463,13 @@ function FieldsSection({ n, name, fields, card, editor }: P & { name: string; fi
           const f = own.find((x) => x.key === key)
           if (!f) return null
           // A workspace's own type (D-502): its values by key in `values`; a choice picked, the rest typed in place.
-          if (isOwnTypeId(card.type)) {
-            const now = card.values?.[key]
-            const save = (v: string) => void updateCardValues(wid, card, { [key]: v }, `${f.label} of`)
+          if (isOwnTypeId(card.type))
             return (
               <Fragment key={key}>
                 <UiLabel>{f.label}</UiLabel>
-                {f.kind === 'choice' && !f.options?.length ? (
-                  // A choice whose values aren't given yet: nothing to pick until its type has some.
-                  <span className={styles.noValues}>no values yet: give them in its type</span>
-                ) : f.options?.length ? (
-                  <Choice bare clearable options={[...f.options]} value={now === undefined ? undefined : String(now)} disabled={!editor} label={f.label} onChange={(v) => save(v ?? '')} />
-                ) : f.kind === 'long' ? (
-                  // Long text keeps its line breaks and grows with them, up to what the op keeps (LONG_TEXT_MAX).
-                  <CommitField look="plain" enter="shift" rows={2} value={now === undefined ? '' : String(now)} onSave={save} label={f.label} readOnly={!editor} maxLength={LONG_TEXT_MAX} />
-                ) : (
-                  <CommitField look="plain" line value={now === undefined ? '' : String(now)} onSave={save} label={f.label} readOnly={!editor} maxLength={VALUE_MAX} inputMode={f.kind === 'number' ? 'decimal' : undefined} />
-                )}
+                <OwnValue f={f} now={card.values?.[key]} editor={editor} onSave={(v) => void updateCardValues(wid, card, { [key]: v }, `${f.label} of`)} />
               </Fragment>
             )
-          }
           return (
             <Fragment key={key}>
               <UiLabel>{f.label}</UiLabel>
@@ -491,9 +482,102 @@ function FieldsSection({ n, name, fields, card, editor }: P & { name: string; fi
   )
 }
 
+// One value of a workspace's own type's field, a card's or a list row's (D-502, phase 4.2): a choice picked, the rest
+// typed in place; '' clears it.
+function OwnValue({ f, now, editor, onSave }: { f: TypeField; now: string | number | undefined; editor: boolean; onSave: (v: string) => void }) {
+  // A choice whose values aren't given yet: nothing to pick until its type has some.
+  if (f.kind === 'choice' && !f.options?.length) return <span className={styles.noValues}>no values yet: give them in its type</span>
+  if (f.options?.length) return <Choice bare clearable options={[...f.options]} value={now === undefined ? undefined : String(now)} disabled={!editor} label={f.label} onChange={(v) => onSave(v ?? '')} />
+  // Long text keeps its line breaks and grows with them, up to what the op keeps (LONG_TEXT_MAX).
+  if (f.kind === 'long') return <CommitField look="plain" enter="shift" rows={2} value={now === undefined ? '' : String(now)} onSave={onSave} label={f.label} readOnly={!editor} maxLength={LONG_TEXT_MAX} />
+  return <CommitField look="plain" line value={now === undefined ? '' : String(now)} onSave={onSave} label={f.label} readOnly={!editor} maxLength={VALUE_MAX} inputMode={f.kind === 'number' ? 'decimal' : undefined} />
+}
+
+// The list inside a workspace's own type's card (D-499 phase 4.2): its rows under the list's name, grouped by its
+// choice field (in the order of its values, the ones with none first), each a row that opens to its name and fields
+// typed in place; `+ <one>` names a new one where it will stand.
+function OwnList({ n, card, editor }: P) {
+  const { wid, listRows } = useWs()
+  const list = typeDef(card.type).lists.find((l) => l.key === OWN_LIST)
+  // One open at a time; a row pressed on the card's face opens here, as a competitor's feature does (D-225).
+  const open = useCanvasView((s) => s.cfOpen)
+  const setOpen = (id: string | null) => useCanvasView.setState({ cfOpen: id })
+  const [adding, setAdding] = useState(false)
+  const [draft, setDraft] = useState('')
+  if (!list) return null
+  const rows = (listRows ?? []).filter((r) => r.cardId === card.id).sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0))
+  const fields = list.fields ?? []
+  const group = fields.find((f) => f.key === list.groupBy)
+  const groups = group ? ['', ...(group.options ?? [])].map((g) => ({ g, rows: rows.filter((r) => String(r.values[group.key] ?? '') === g) })).filter((x) => x.rows.length) : [{ g: '', rows }]
+  const tone = CARD_TONE[card.type]
+  // What a closed row says after its name: its fields' values but the one it is grouped under.
+  const after = (r: ListRow) => fields.filter((f) => f.key !== group?.key && r.values[f.key] !== undefined && r.values[f.key] !== '').map((f) => String(r.values[f.key])).join(' · ')
+  return (
+    <PanelSection n={n} name={list.many.toLowerCase()} count={rows.length || undefined} add={editor ? { label: list.one.toLowerCase(), onClick: () => setAdding(true) } : undefined} empty={!rows.length && !adding}>
+      {groups.map(({ g, rows: inGroup }) => (
+        <div key={g || '-'}>
+          {g && <UiLabel as="div" className={styles.cat}>{g}</UiLabel>}
+          {inGroup.map((r) =>
+            open === r.id ? (
+              <div key={r.id} className={styles.cfOpen}>
+                <div className={styles.cfHead}>
+                  <CommitField look="plain" line value={rowName(r)} onSave={(v) => v.trim() && void updateListRowValues(wid, r.id, { name: v })} label={`${list.one}'s name`} readOnly={!editor} maxLength={TITLE_MAX} />
+                  <Button onClick={() => setOpen(null)}>close</Button>
+                </div>
+                {fields.length > 0 && (
+                  <div className={styles.plan}>
+                    {fields.map((f) => (
+                      <Fragment key={f.key}>
+                        <UiLabel>{f.label}</UiLabel>
+                        <OwnValue f={f} now={r.values[f.key]} editor={editor} onSave={(v) => void updateListRowValues(wid, r.id, { values: { [f.key]: v } })} />
+                      </Fragment>
+                    ))}
+                  </div>
+                )}
+                {editor && (
+                  <div className={styles.formActions}>
+                    <Button
+                      tone="danger"
+                      onClick={() => {
+                        setOpen(null)
+                        void removeListRow(wid, r.id)
+                      }}
+                    >
+                      delete
+                    </Button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <PanelRow key={r.id} tone={tone} name={rowName(r)} onGo={() => setOpen(r.id)} goTitle={`Open ${rowName(r)}`} type={after(r)} onRemove={editor ? () => void removeListRow(wid, r.id) : undefined} removeTitle={`Remove ${rowName(r)}`} />
+            ),
+          )}
+        </div>
+      ))}
+      {adding && (
+        <AddField
+          value={draft}
+          onChange={setDraft}
+          label={`A new ${list.one.toLowerCase()}'s name`}
+          placeholder={`a ${list.one.toLowerCase()}'s name`}
+          maxLength={TITLE_MAX}
+          onAdd={(name) => {
+            setDraft('')
+            void addListRow(wid, card, name)
+          }}
+          onClose={() => {
+            setDraft('')
+            setAdding(false)
+          }}
+        />
+      )}
+    </PanelSection>
+  )
+}
+
 // The sections a type names by word (D-499): what the app already draws for that ability or list.
 const ITEM_VIEWS = { status: StatusSection, evidence: EvidenceSection, parts: Parts, profile: CompetitorProfile, restsOn: RestsOn, holds: Holds }
-const LIST_VIEWS: Record<string, (p: P) => ReactNode> = { features: CompetitorFeatures, criteria: Criteria }
+const LIST_VIEWS: Record<string, (p: P) => ReactNode> = { features: CompetitorFeatures, criteria: Criteria, [OWN_LIST]: OwnList }
 
 // The title, typed in place: Enter or leaving keeps it, Escape puts it back. The card itself isn't typed on any more
 // (the user, once the panel came): a new card opens its panel with this field ready (`cardEditing`).

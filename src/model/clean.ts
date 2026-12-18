@@ -6,7 +6,7 @@ import { bytesOf as bytes } from './notes'
 import { findType, typeDef, type CardTypeDef, type TypeField } from './cardTypes'
 import { fromCardsDoc, toCardsDoc } from './cardMove'
 import { isOwnTypeId, OWN_FIELD_KINDS, OWN_TONES, FIELD_PLACES, TYPE_ICONS } from './ownTypes'
-import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, PACKAGE_MEMBERS_MAX } from './limits'
+import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX } from './limits'
 import { newId } from './scales'
 import { textMax } from './labels'
 import { RULE_FIELDS } from './source'
@@ -116,6 +116,24 @@ export function cleanCardType(d: Raw, now: number) {
       const kind = oneOf(f.kind, OWN_FIELD_KINDS) ?? 'text'
       return [compact({ key, label, kind, options: kind === 'choice' ? [...new Set(strings(f.options, OWN_TYPE_OPTIONS_MAX, OWN_TYPE_OPTION_MAX))] : undefined, show: oneOf(f.show, FIELD_PLACES) })]
     })
+  // Its list inside (phase 4.2): read as the app reads it (listOf), its fields as a type's are, never one keyed `name`.
+  const l = obj(d.list)
+  const lk = new Set<string>(['name'])
+  const listFields = l
+    ? (Array.isArray(l.fields) ? l.fields : [])
+        .map(obj)
+        .flatMap((f) => {
+          const key = f && fieldKey(f.key)
+          const label = f && str(f.label, OWN_TYPE_NAME_MAX)?.trim()
+          if (!f || !key || !label || lk.has(key)) return []
+          lk.add(key)
+          const kind = oneOf(f.kind, OWN_FIELD_KINDS) ?? 'text'
+          return [compact({ key, label, kind, options: kind === 'choice' ? [...new Set(strings(f.options, OWN_TYPE_OPTIONS_MAX, OWN_TYPE_OPTION_MAX))] : undefined })]
+        })
+        .slice(0, OWN_LIST_FIELDS_MAX)
+    : []
+  const one = l && str(l.one, OWN_TYPE_NAME_MAX)?.trim()
+  const group = l && listFields.find((f) => f.key === l.groupBy && f.kind === 'choice')?.key
   return compact({
     name: str(d.name, OWN_TYPE_NAME_MAX),
     plural: str(d.plural, OWN_TYPE_NAME_MAX),
@@ -124,6 +142,7 @@ export function cleanCardType(d: Raw, now: number) {
     meaning: str(d.meaning, OWN_TYPE_MEANING_MAX),
     fields: fields.length ? fields : undefined,
     holds: yes(d.holds),
+    list: one ? compact({ one, many: str(l!.many, OWN_TYPE_NAME_MAX)?.trim() || undefined, fields: listFields.length ? listFields : undefined, groupBy: group }) : undefined,
     createdAt: num(d.createdAt) ?? now,
   })
 }

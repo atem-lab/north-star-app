@@ -14,10 +14,10 @@ import { typeWord, type CardTypeDef, type TypeField } from '../../../model/cardT
 import type { Card } from '../../../model/cards'
 import { PlaneCard } from '../cards/PlaneCard'
 import { CARD } from '../../../model/cards'
-import { FIELD_PLACES, OWN_FIELD_KINDS, OWN_TONES, ownTypeDef, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
+import { FIELD_PLACES, listOf, OWN_FIELD_KINDS, OWN_TONES, ownTypeDef, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
 import { TypeIcon } from '../../../ui/primitives/TypeIcon'
 import { TypeMark } from '../cards/TypeMark'
-import { OWN_FACE_ROWS_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPES_MAX } from '../../../model/limits'
+import { OWN_FACE_ROWS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPES_MAX } from '../../../model/limits'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import { Choice } from '../../../ui/primitives/Choice'
 import { Field } from '../../../ui/primitives/Field'
@@ -89,7 +89,9 @@ export type TypeEdit = {
 }
 
 // The workspace's cards of its own types, to say what deleting holds (`34 cards have a value`).
-type OwnCards = readonly { type: string; values?: Record<string, unknown>; memberIds?: readonly string[] }[]
+type OwnCards = readonly { id?: string; type: string; values?: Record<string, unknown>; memberIds?: readonly string[] }[]
+// The rows of its cards' lists (phase 4.2), to say what switching a list off or dropping a field of it takes.
+type OwnRows = readonly { cardId: string; values: Record<string, unknown> }[]
 
 type Props = {
   // The Founder pack's six, then the workspace's own, in the flow's order.
@@ -99,6 +101,7 @@ type Props = {
   stored?: readonly CardTypeDoc[]
   edit?: TypeEdit
   cards?: OwnCards
+  rows?: OwnRows
   current: string
   onPick: (id: string) => void
   onClose: () => void
@@ -109,7 +112,7 @@ const NEW = NEW_TYPE
 const KIND_OPTIONS: readonly OwnFieldKind[] = OWN_FIELD_KINDS
 const TONE_OF = Object.fromEntries(OWN_TONES.map((t) => [t, `var(--type-${t})`])) as Record<(typeof OWN_TONES)[number], string>
 
-export function CardTypeWindow({ pack, own, stored, edit, cards = [], current, onPick, onClose, workspaceName }: Props) {
+export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [], current, onPick, onClose, workspaceName }: Props) {
   const naming = !!edit && current === NEW
   // As many of its own as a workspace may hold (the op refuses one more): `+ new type` says so instead of asking a name.
   const full = own.length >= OWN_TYPES_MAX
@@ -152,6 +155,7 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], current, o
             key={doc.id}
             doc={doc}
             cards={cards}
+            rows={rows}
             change={(c) => edit!.change(doc.id, c)}
             remove={() => {
               edit!.remove(doc.id)
@@ -236,7 +240,20 @@ type Ask = { title: string; line: string; confirm: string; go: () => void }
 
 const cardsWord = (n: number) => `${n} card${n === 1 ? '' : 's'}`
 
-function OwnTypeForm({ doc, cards, change, remove }: { doc: CardTypeDoc; cards: OwnCards; change: (c: TypeChange) => void; remove: () => void }) {
+// A choice's values typed anew, against what they were: added, taken away, and the ones written only differently
+// (`high` → `High`), renamed in place so what holds them follows.
+function valuesTyped(was: readonly string[], typed: string) {
+  const next = typed.split(',').map((o) => o.trim()).filter(Boolean)
+  const rename = was.flatMap((o) => {
+    const to = next.find((x) => x !== o && norm(x) === norm(o))
+    return to && !next.includes(o) ? [{ from: o, to }] : []
+  })
+  const lost = was.filter((o) => !next.includes(o) && !rename.some((r) => r.from === o))
+  const added = next.filter((o) => !was.includes(o) && !rename.some((r) => r.to === o))
+  return { rename, lost, added }
+}
+
+function OwnTypeForm({ doc, cards, rows, change, remove }: { doc: CardTypeDoc; cards: OwnCards; rows: OwnRows; change: (c: TypeChange) => void; remove: () => void }) {
   const [ask, setAsk] = useState<Ask | null>(null)
   const use = typeUse(cards, doc.id)
   const def = ownTypeDef(doc)
@@ -256,14 +273,7 @@ function OwnTypeForm({ doc, cards, change, remove }: { doc: CardTypeDoc; cards: 
   // following; one taken away that cards hold is asked about first.
   const values = (i: number, typed: string) => {
     const f = fields[i]
-    const was = f.options ?? []
-    const next = typed.split(',').map((o) => o.trim()).filter(Boolean)
-    const rename = was.flatMap((o) => {
-      const to = next.find((x) => x !== o && norm(x) === norm(o))
-      return to && !next.includes(o) ? [{ from: o, to }] : []
-    })
-    const lost = was.filter((o) => !next.includes(o) && !rename.some((r) => r.from === o))
-    const added = next.filter((o) => !was.includes(o) && !rename.some((r) => r.to === o))
+    const { rename, lost, added } = valuesTyped(f.options ?? [], typed)
     const go = () => change({ choices: [{ key: f.key, add: added, drop: lost, ...(rename.length ? { rename } : {}) }] })
     const n = cards.filter((c) => c.type === doc.id && lost.includes(String(c.values?.[f.key] ?? ''))).length
     if (!n) return go()
@@ -349,6 +359,7 @@ function OwnTypeForm({ doc, cards, change, remove }: { doc: CardTypeDoc; cards: 
           <AddRow onAdd={(label, kind, options) => change({ add: [{ label, kind, ...(options.length ? { options } : {}), show: onFace < OWN_FACE_ROWS_MAX ? 'face' : 'panel' }] })} />
         )}
       </Section>
+      <ListForm doc={doc} cards={cards} rows={rows} change={change} ask={setAsk} />
       <Section label="what it can do">
         <Row label="holds cards" hint="Picks cards as members, folded into it or laid out round it on the plane, as a package.">
           <Checkbox
@@ -389,9 +400,94 @@ function OwnTypeForm({ doc, cards, change, remove }: { doc: CardTypeDoc; cards: 
   )
 }
 
+// Its list inside (phase 4.2, card-types.md §3.3): switched on with what a row is called, its fields (a name, a kind, a
+// choice's values; at most OWN_LIST_FIELDS_MAX), the choice its rows are grouped by. What takes rows' values away, or
+// every row, is asked first.
+function ListForm({ doc, cards, rows, change, ask }: { doc: CardTypeDoc; cards: OwnCards; rows: OwnRows; change: (c: TypeChange) => void; ask: (a: Ask) => void }) {
+  const list = listOf(doc)
+  const name = ownTypeDef(doc).name
+  const ofType = new Set(cards.filter((c) => c.type === doc.id && c.id).map((c) => c.id!))
+  const mine = rows.filter((r) => ofType.has(r.cardId))
+  const rowsWord = (n: number, one = list?.one ?? 'row', many = list?.many ?? 'rows') => `${n} ${(n === 1 ? one : many).toLowerCase()}`
+  const fields = list?.fields ?? []
+  const choices = fields.filter((f) => f.kind === 'choice')
+  const many = typeof doc.list?.many === 'string' ? doc.list.many : ''
+  const drop = (key: string, label: string) => {
+    const go = () => change({ listFields: { drop: [key] } })
+    const n = mine.filter((r) => r.values[key] !== undefined && r.values[key] !== '').length
+    if (!n) return go()
+    ask({ title: `Delete ${label}?`, line: `${rowsWord(n)} ${n === 1 ? 'has' : 'have'} a value in it; the values go with it.`, confirm: 'delete the field', go })
+  }
+  const values = (key: string, label: string, was: readonly string[], typed: string) => {
+    const { rename, lost, added } = valuesTyped(was, typed)
+    const go = () => change({ listFields: { choices: [{ key, add: added, drop: lost, ...(rename.length ? { rename } : {}) }] } })
+    const n = mine.filter((r) => lost.includes(String(r.values[key] ?? ''))).length
+    if (!n) return go()
+    ask({ title: `Take ${lost.join(', ')} away?`, line: `${rowsWord(n)} ${n === 1 ? 'has' : 'have'} it as ${label}; ${n === 1 ? 'it goes' : 'those go'} with it.`, confirm: 'take it away', go })
+  }
+  return (
+    <Section label="list inside" count={list ? fields.length : undefined} note={list ? `Each ${list.one.toLowerCase()} has a name and at most ${OWN_LIST_FIELDS_MAX} fields, shown in the card's panel and on its face as it grows.` : undefined}>
+      <Row label="a list inside" hint={`Rows that live only in a ${name} card: products, people, steps.`}>
+        <Checkbox
+          aria-label={`${name} has a list inside`}
+          checked={!!list}
+          onChange={(on) => {
+            if (on) return change({ list: { one: 'item' } })
+            const go = () => change({ list: null })
+            if (!mine.length) return go()
+            ask({ title: `Take ${name}'s list away?`, line: `${rowsWord(mine.length)} ${mine.length === 1 ? 'goes' : 'go'} with it, from every ${name} card.`, confirm: 'take the list away', go })
+          }}
+        />
+      </Row>
+      {list && (
+        <>
+          <Row wide label="one row" hint="What one row is called.">
+            <CommitField line empty="undo" label="What one row is called" maxLength={OWN_TYPE_NAME_MAX} value={list.one} onSave={(v) => change({ list: { one: v } })} />
+          </Row>
+          <Row wide label="many" hint="Left empty: a plural made from it. Its section's name.">
+            <CommitField line label="What many rows are called" placeholder={list.many} maxLength={OWN_TYPE_NAME_MAX} value={many} onSave={(v) => change({ list: { many: v } })} />
+          </Row>
+          {fields.map((f) => (
+            <div key={f.key} className={styles.field}>
+              <Row
+                wide
+                label={
+                  <span className={styles.fieldName}>
+                    <CommitField line look="bare" empty="undo" label={`The list's field ${f.label}`} maxLength={OWN_TYPE_NAME_MAX} value={f.label} onSave={(v) => change({ listFields: { rename: [{ key: f.key, label: v }] } })} />
+                    <Button icon size="sm" tone="danger" label={`Delete ${f.label} from the list`} onClick={() => drop(f.key, f.label)}>
+                      <BinIcon />
+                    </Button>
+                  </span>
+                }
+              >
+                <span className={styles.kindWord}>{KIND[f.kind as OwnFieldKind]}</span>
+              </Row>
+              {f.kind === 'choice' && (
+                <Row wide label="its values" hint="Commas between them.">
+                  <CommitField line label={`The list's ${f.label} values`} value={(f.options ?? []).join(', ')} onSave={(v) => values(f.key, f.label, f.options ?? [], v)} />
+                </Row>
+              )}
+            </div>
+          ))}
+          {fields.length >= OWN_LIST_FIELDS_MAX ? (
+            <Note>{`A row holds at most ${OWN_LIST_FIELDS_MAX} fields. Delete one to add another.`}</Note>
+          ) : (
+            <AddRow what="the list" onAdd={(label, kind, options) => change({ listFields: { add: [{ label, kind, ...(options.length ? { options } : {}) }] } })} />
+          )}
+          {choices.length > 0 && (
+            <Row label="grouped by" hint="Its rows under each of the choice's values.">
+              <Select<string> ariaLabel="What the rows are grouped by" value={list.groupBy ?? ''} options={[{ value: '', label: 'nothing' }, ...choices.map((f) => ({ value: f.key, label: f.label }))]} onChange={(k) => change({ list: { groupBy: k || null } })} />
+            </Row>
+          )}
+        </>
+      )}
+    </Section>
+  )
+}
+
 // A new field: its name and its kind (which stays: a field's kind changes later, step 3.4); a choice its values too,
 // so it never stands with nothing to pick.
-function AddRow({ onAdd }: { onAdd: (label: string, kind: OwnFieldKind, options: string[]) => void }) {
+function AddRow({ what = 'the type', onAdd }: { what?: string; onAdd: (label: string, kind: OwnFieldKind, options: string[]) => void }) {
   const [label, setLabel] = useState('')
   const [kind, setKind] = useState<OwnFieldKind>('text')
   const [values, setValues] = useState('')
@@ -409,19 +505,19 @@ function AddRow({ onAdd }: { onAdd: (label: string, kind: OwnFieldKind, options:
         wide
         label={
           <span className={styles.fieldName}>
-            <Field look="bare" label="A new field's name" placeholder="a new field" value={label} maxLength={OWN_TYPE_NAME_MAX} onChange={setLabel} onEnter={add} />
-            <Button icon size="sm" label="Add the field" disabled={!ready} onClick={add}>
+            <Field look="bare" label={what === 'the type' ? "A new field's name" : `A new field's name for ${what}`} placeholder="a new field" value={label} maxLength={OWN_TYPE_NAME_MAX} onChange={setLabel} onEnter={add} />
+            <Button icon size="sm" label={what === 'the type' ? 'Add the field' : `Add the field to ${what}`} disabled={!ready} onClick={add}>
               <PlusIcon />
             </Button>
           </span>
         }
         hint={KIND[kind]}
       >
-        <Choice label="The new field's kind" bare boxed options={KIND_OPTIONS} value={kind} onChange={setKind} />
+        <Choice label={what === 'the type' ? "The new field's kind" : `The new field's kind for ${what}`} bare boxed options={KIND_OPTIONS} value={kind} onChange={setKind} />
       </Row>
       {kind === 'choice' && (
         <Row wide label="its values" hint="Commas between them.">
-          <Field look="bare" label="The new field's values" placeholder="low, medium, high" value={values} onChange={setValues} onEnter={add} />
+          <Field look="bare" label={what === 'the type' ? "The new field's values" : `The new field's values for ${what}`} placeholder="low, medium, high" value={values} onChange={setValues} onEnter={add} />
         </Row>
       )}
     </>

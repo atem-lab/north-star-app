@@ -11,8 +11,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEven
 import { WORLD } from '../../../model/world'
 import { CARD, type Card } from '../../../data/cards'
 import { faceList, typeCan, typeDef } from '../../../model/cardTypes'
-import type { CompetitorFeature } from '../../../data/competitorFeatures'
-import { byCategory, INDENT } from '../../../model/cardInside'
+import { byCategory, INDENT, type FaceRow } from '../../../model/cardInside'
 import type { Facts, Proof } from '../plane/cardFacts'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { Chip } from '../../../ui/primitives/Chip'
@@ -34,7 +33,7 @@ const TITLE_SHOWN = 80
 
 // What its insides do (the plane says what): a competitor's feature opened, a member's row picked, its parts folded.
 type Acts = {
-  onFeature?: (f: CompetitorFeature) => void
+  onFeature?: (f: FaceRow) => void
   onMember?: (c: Card) => void
   onFold?: () => void
 }
@@ -47,7 +46,7 @@ type Props = {
   parts: number
   rows?: { card: Card; depth: number }[]
   inPkg?: Map<string, number>
-  features?: CompetitorFeature[]
+  features?: FaceRow[]
   matched: Set<string>
   open: boolean
   // The workspace's fill still coming (D-466): its evidence and a competitor's features stand soft where they'll be.
@@ -115,7 +114,7 @@ type FullProps = {
   parts: number
   rows?: { card: Card; depth: number }[]
   inPkg?: Map<string, number>
-  features?: CompetitorFeature[]
+  features?: FaceRow[]
   matched: Set<string>
   open: boolean
   filling?: boolean
@@ -124,7 +123,11 @@ type FullProps = {
 function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, open, filling, onFeature, onMember, onFold }: FullProps) {
   const tags = card.tags ?? []
   const inside = !!rows || open
-  const groups = open && features?.length ? byCategory(features) : null
+  // Its list on the face (a competitor's features, an own type's rows, phase 4.2): its word and its groups' order.
+  const list = faceList(card.type)
+  const order = list?.groupBy ? list.fields?.find((f) => f.key === list.groupBy)?.options : undefined
+  const many = list?.many.toLowerCase() ?? 'features'
+  const groups = open && features?.length ? byCategory(features, order) : null
   const ours = features?.filter((f) => matched.has(f.id)).length ?? 0
   const title = card.title.length > TITLE_SHOWN ? `${card.title.slice(0, TITLE_SHOWN - 1).trimEnd()}…` : card.title
   const head = facts?.head && facts.head.length > 24 ? `${facts.head.slice(0, 23)}…` : facts?.head
@@ -216,16 +219,16 @@ function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, 
         </span>
       )}
       {!filling && !open && features && features.length > 0 && (
-        <span className={styles.strip} aria-label={`${features.length} features, ${ours} match ours`}>
+        <span className={styles.strip} aria-label={`${features.length} ${many}${list?.matches ? `, ${ours} match ours` : ''}`}>
           <span className={styles.cells}>
-            {byCategory(features)
+            {byCategory(features, order)
               .flatMap((g) => g.items)
               .slice(0, 12)
               .map((f) => (
                 <i key={f.id} data-match={matched.has(f.id) || undefined} />
               ))}
           </span>
-          {features.length} features{ours ? ` · ${ours} ≈ ours` : ''}
+          {features.length} {many}{ours ? ` · ${ours} ≈ ours` : ''}
         </span>
       )}
       <span className={styles.foot}>

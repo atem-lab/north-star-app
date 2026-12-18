@@ -8,7 +8,10 @@ import type { Facts } from '../plane/cardFacts'
 import { GRID } from '../../../data/grid'
 import { PackageBand, PlaneCard, type Detail } from './PlaneCard'
 import { TITLE } from '../../../gallery/samples'
-import { OWN_CARD, knowOwnType } from '../../../gallery/panels'
+import { OWN_CARD, SUPPLIER, SUPPLIER_CARD, knowOwnType } from '../../../gallery/panels'
+import { showOwnTypes } from '../../../model/cardTypes'
+import { ownTypeDef } from '../../../model/ownTypes'
+import type { FaceRow } from '../../../model/cardInside'
 
 // Cards at their plane size (200 × 100, taller when they hold something), as in a focused plane at 100 %.
 // A status for the three that have one, so each lamp shows (D-409).
@@ -39,6 +42,13 @@ const features: CompetitorFeature[] = [
   { id: 'f4', competitorId: 'c-competitor', name: 'Office drop-off', category: 'delivery', availability: 'enterprise', createdAt: 0 },
 ]
 const matched = new Set(['f1', 'f3'])
+// A supplier's products (phase 4.2): grouped under their kind in its order, the rest of their values after the name.
+const products: FaceRow[] = [
+  { id: 'r1', name: 'Croissant', category: 'bread', availability: '2.5', createdAt: 1 },
+  { id: 'r2', name: 'Rye loaf', category: 'bread', availability: '4.2', createdAt: 2 },
+  { id: 'r3', name: 'Gouda', category: 'cheese', createdAt: 3 },
+  { id: 'r4', name: 'Seasonal tart', createdAt: 4 },
+]
 const parts = [
   { card: of('feature', { id: 'p1', title: 'Scan the QR', status: 'planned' }), depth: 0 },
   { card: of('feature', { id: 'p2', title: 'Pay in the browser', status: 'building' }), depth: 1 },
@@ -82,6 +92,14 @@ export default example({
       ),
     'a competitor, closed': () => grid(card(of('competitor'), { features, matched })),
     'a competitor, open': () => grid(card(of('competitor'), { features, matched, open: true }, openHeight(byCategory(features)))),
+    'an own type’s list, closed and open (phase 4.2)': () => {
+      showOwnTypes([ownTypeDef(SUPPLIER)])
+      const order = ['bread', 'cheese', 'drinks']
+      return grid([
+        card({ ...SUPPLIER_CARD, x: 0, y: 0 }, { facts: undefined, features: products }),
+        card({ ...SUPPLIER_CARD, id: 'o-lenz-open', x: 0, y: 0 }, { facts: undefined, features: products, open: true }, openHeight(byCategory(products, order))),
+      ])
+    },
     'a feature, folded': () => grid(card(of('feature', { folded: true }), { parts: 3, rows: parts }, foldedHeight(parts.length))),
     'a feature with parts, out': () => grid(card(of('feature'), { parts: 3 })),
     'a package, folded': () => grid(card(of('package', { folded: true }), { parts: 3, rows: members.map((m) => ({ card: m, depth: 0 })), inPkg: new Map() }, foldedHeight(members.length))),

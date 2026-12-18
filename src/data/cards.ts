@@ -10,6 +10,7 @@ import { discardNew } from './history'
 import type { Edge } from './edges'
 import { forgetRecent, present, runUi, runUiWith, startUiWith } from '../ops/firestore'
 import { createCard, createPackage, deleteThings, duplicatePlan, updateCard as updateCardOp } from '../ops/cards'
+import { createListRow, updateListRow } from '../ops/listRows'
 
 // What a card is (its types, fields, the doc → card conversion) lives in src/model/cards.ts, without Firebase (S3).
 export { CARD_TYPES, ALL_TYPES, CARD_COLLECTION, CARD, TITLE_MAX, VALIDATIONS, isOnPlane } from '../model/cards'
@@ -153,4 +154,16 @@ export const cardRef = ref
 export function cardBounds(cards: Card[]) {
   if (!cards.length) return null
   return boundsOf(cards.map((c) => ({ x: c.x, y: c.y, w: CARD.w, h: CARD.h })))
+}
+
+// A row of a list inside a card of a workspace's own type (D-499 phase 4.2): added with its name, changed field by field,
+// taken away; each one undo step through the ops (ops/listRows.ts), as the agent writes them.
+export function addListRow(wid: string, card: Card, name: string, values: Record<string, string | number> = {}) {
+  return runUi(wid, (ctx) => [createListRow(ctx, { card: card.id, name, values })], { label: 'add a row' })
+}
+export function updateListRowValues(wid: string, row: string, change: { name?: string; values?: Record<string, string | number> }) {
+  return runUi(wid, (ctx) => [updateListRow(ctx, { row, ...change })], { label: 'edit a row', key: `row:${row}:${Object.keys(change.values ?? {}).sort().join(',')}${change.name !== undefined ? ':name' : ''}` })
+}
+export function removeListRow(wid: string, row: string) {
+  return runUi(wid, (ctx) => [deleteThings(ctx, { ids: [row] })], { label: 'remove a row' })
 }

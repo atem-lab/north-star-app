@@ -1,6 +1,6 @@
 import { example } from '../../../gallery/example'
 import { onCanvas, P } from '../../../gallery/canvas'
-import { HOLDER, OWN_CARD, PACKAGE, REVENUE, withHolder, withOwnType, withPackage } from '../../../gallery/panels'
+import { HOLDER, OWN_CARD, PACKAGE, REVENUE, SUPPLIER_CARD, withHolder, withOwnType, withPackage, withSupplier } from '../../../gallery/panels'
 import { showOwnTypes } from '../../../model/cardTypes'
 import { ownTypeDef, type CardTypeDoc } from '../../../model/ownTypes'
 
@@ -31,6 +31,7 @@ export default example({
     'a workspace’s own type (D-502)': onCanvas({ only: [P.lunch], focus: P.lunch, change: withOwnType, card: OWN_CARD.id, note: 'its fields from `values`: a choice picked, text typed in place' }),
     'an own type’s choice with no values yet': onCanvas({ only: [P.lunch], focus: P.lunch, change: withUnsetChoice, card: OWN_CARD.id, note: '`no values yet`, nothing to pick until its type gives some' }),
     'an own type that holds cards (phase 4)': onCanvas({ only: [P.product], focus: P.product, change: withHolder, card: HOLDER.id, note: 'its field, then what it holds, picked as a package’s are' }),
+    'an own type with a list inside (phase 4.2)': onCanvas({ only: [P.lunch], focus: P.lunch, change: withSupplier, card: SUPPLIER_CARD.id, note: 'its products under their kind (none first), each row its other values; the card open on the plane with the same rows' }),
     'several selected': onCanvas({ only: [P.lunch], focus: P.lunch, cards: ['r-greasy', 'r-break', 'r-same'], note: '`3 selected`: line up, space out, tag, package' }),
   },
 })

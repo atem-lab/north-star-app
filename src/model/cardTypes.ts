@@ -38,6 +38,8 @@ export type TypeList = {
   scored?: boolean
   // Shown on the face as the card grows under the pointer (a competitor's features), or only in the panel.
   onFace: boolean
+  // A workspace's own type's list (phase 4.2): its rows' fields besides their name, kept in `values` (ownTypes.ts).
+  fields?: readonly TypeField[]
 }
 
 // What the app already knows how to do, switched on per type (§3.2, §3.3).

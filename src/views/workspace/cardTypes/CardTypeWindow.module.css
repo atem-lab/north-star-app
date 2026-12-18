@@ -72,3 +72,9 @@
   flex-wrap: wrap;
   gap: var(--space-1);
 }
+
+/* A list's field's kind, where a type's field has its place (a list's fields show whole in its rows). */
+.kindWord {
+  color: var(--fg-dim);
+  font-size: var(--text-xs);
+}

@@ -22,6 +22,7 @@ import { project } from './project'
 import { withTypesOf } from '../model/fromDocs'
 import { createCard, createPackage, duplicate, updateCard } from './cards'
 import { createCardType, deleteCardType, updateCardType } from './cardTypes'
+import { createListRow, updateListRow } from './listRows'
 import { changeCardType } from './retype'
 import { createBlockCanvas } from './blockCanvas'
 import { FIELD_PLACES, OWN_FIELD_KINDS, OWN_TONES, TYPE_ICONS } from '../model/ownTypes'
@@ -267,6 +268,7 @@ export const OPS: OpDef[] = [
         icon: { type: 'string', enum: [...TYPE_ICONS], description: 'its sign on its small card in the + menu; left out: a star' },
         fields: { type: 'array', description: 'a few fields at most, each with a label and kind', items: obj({ label: s(), kind: { type: 'string', enum: [...OWN_FIELD_KINDS] }, options: { type: 'array', items: s(), description: 'choice only' }, show: { type: 'string', enum: [...FIELD_PLACES], description: 'face: a row on the card (at most 2); panel: only in its panel; left out: the first two on the face' } }, ['label']) },
         holds: { type: 'boolean', description: "its cards hold other cards, as a package does (their ids in a card's fields.memberIds)" },
+        list: obj({ one: s('what a row is called: product'), many: s('left out: one + s'), fields: { type: 'array', description: 'at most 6 besides its name', items: obj({ label: s(), kind: { type: 'string', enum: [...OWN_FIELD_KINDS] }, options: { type: 'array', items: s() } }, ['label']) }, groupBy: s('the label of a choice field its rows are grouped by') }, ['one']),
         handle,
       },
       ['name', 'meaning'],
@@ -293,6 +295,8 @@ export const OPS: OpDef[] = [
         choices: { type: 'array', description: "a choice's values added, taken away, or written anew (rename: in place, its cards follow), by its key; what cards hold of one taken away goes too (a delete: give a why)", items: obj({ key: s(), add: { type: 'array', items: s() }, drop: { type: 'array', items: s() }, rename: { type: 'array', items: obj({ from: s(), to: s() }, ['from', 'to']) } }, ['key']) },
         order: { type: 'array', items: s(), description: 'field keys in the order they show; those left out keep theirs after' },
         holds: { type: 'boolean', description: 'its cards hold other cards; false: each lets go of what it held (the cards stay)' },
+        list: { ...obj({ one: s(), many: s(), groupBy: s('a choice field of the list, by key; null: none') }), description: 'its list inside: switched on with one (what a row is called), renamed, grouped; null switches it off and deletes every row (a delete: give a why)' },
+        listFields: { type: 'object', description: "its list's fields by the same steps as the type's (add, rename, drop, turn, choices, order), by key" },
       },
       ['type'],
     ),
@@ -431,6 +435,20 @@ export const OPS: OpDef[] = [
     summary: "Change a competitor's feature, or which of ours it matches (ours: null for none).",
     args: obj({ feature: s(), fields: obj(featureFields), ours: orNull('our feature it matches; null: none') }, ['feature']),
     build: updateCompetitorFeature,
+  },
+  {
+    name: 'create_list_row',
+    kind: 'card',
+    summary: "Add a row to the list inside a card of a workspace's own type (one whose type has a list): its name and its list's fields by label.",
+    args: obj({ card: s(), name: s(), values: { type: 'object', description: "the list's fields by label or key" }, handle }, ['card', 'name']),
+    build: createListRow,
+  },
+  {
+    name: 'update_list_row',
+    kind: 'card',
+    summary: "Change a row of a card's list: its name, or its fields by label or key ('' clears one). A row is deleted with delete.",
+    args: obj({ row: s(), name: s(), values: { type: 'object', description: "the list's fields by label or key" } }, ['row']),
+    build: updateListRow,
   },
   {
     name: 'create_text',

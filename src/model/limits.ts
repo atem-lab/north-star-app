@@ -16,6 +16,9 @@ export const OWN_TYPE_OPTION_MAX = 40
 export const OWN_TYPES_MAX = 30
 // How many of a type's fields its card's face shows as rows (card-types.md §4.2), the rest in its panel.
 export const OWN_FACE_ROWS_MAX = 2
+// A type's list inside (phase 4.2, card-types.md §3.3): a row's fields besides its name, and the rows one card holds.
+export const OWN_LIST_FIELDS_MAX = 6
+export const OWN_LIST_ROWS_MAX = 200
 // A block canvas (`create_block_canvas`): its blocks, a band's columns, a block's cards.
 export const BLOCKS_MAX = 16
 export const BAND_COLS_MAX = 6

@@ -4,7 +4,6 @@
 import { CARD, type Card } from './cards'
 import { GRID } from './grid'
 import { WORLD } from './world'
-import type { CompetitorFeature } from '../data/competitorFeatures'
 import type { Edge } from './edges'
 import { boundsOf } from './layout'
 import { typeCan } from './cardTypes'
@@ -129,11 +128,17 @@ export function foldsOf(cards: Card[], edges: Edge[]): Folds {
 
 export const foldedHeight = (parts: number) => Math.max(CARD.h, INNER_TOP + parts * PART_ROW + FOOT)
 
-// A competitor's features as its panel lists them (D-221): by category, none first, oldest first within one.
-export function byCategory(list: CompetitorFeature[]) {
-  const groups = new Map<string, CompetitorFeature[]>()
+// A row inside a card's face (D-225; a workspace's own type's list, phase 4.2): its name, the group it stands under, a
+// quiet word after it. A competitor's feature is one as it is (its category, how it's offered).
+export type FaceRow = { id: string; name: string; category?: string; availability?: string; createdAt: number }
+
+// A card's rows as its panel lists them (D-221): by group, none first, oldest first within one; the groups in `order`
+// when given (a choice's values, phase 4.2), else by name.
+export function byCategory<T extends FaceRow>(list: T[], order?: readonly string[]) {
+  const groups = new Map<string, T[]>()
   for (const f of [...list].sort((a, b) => a.createdAt - b.createdAt)) groups.set(f.category ?? '', [...(groups.get(f.category ?? '') ?? []), f])
-  return [...groups.keys()].sort((a, b) => (a === '' ? -1 : b === '' ? 1 : a.localeCompare(b))).map((cat) => ({ cat, items: groups.get(cat)! }))
+  const at = (g: string) => (order ? order.indexOf(g) : -1)
+  return [...groups.keys()].sort((a, b) => (a === '' ? -1 : b === '' ? 1 : at(a) - at(b) || a.localeCompare(b))).map((cat) => ({ cat, items: groups.get(cat)! }))
 }
 
 export function openHeight(groups: { cat: string; items: unknown[] }[]) {

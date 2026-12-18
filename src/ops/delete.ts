@@ -23,7 +23,7 @@ export function deleteAny(ctx: OpCtx, args: DeleteAnyArgs): Plan {
   // Tasks (S8), and deck columns (their tasks go to the column before, D-251).
   const tasks = ids.filter((id) => !pieces.includes(id) && !canvases.includes(id) && ctx.ws.tasks.some((t) => t.id === id))
   const columns = ids.filter((id) => !pieces.includes(id) && !canvases.includes(id) && !tasks.includes(id)).flatMap((id) => {
-    if ([...ctx.ws.cards, ...ctx.ws.labels, ...ctx.ws.edges, ...ctx.ws.evidence, ...ctx.ws.competitorFeatures, ...ctx.ws.comparisons].some((x) => x.id === id)) return []
+    if ([...ctx.ws.cards, ...ctx.ws.labels, ...ctx.ws.edges, ...ctx.ws.evidence, ...ctx.ws.competitorFeatures, ...(ctx.ws.listRows ?? []), ...ctx.ws.comparisons].some((x) => x.id === id)) return []
     const c = columnById(ctx, op, id, args.deck)
     return c ? [{ id, ...c }] : []
   })

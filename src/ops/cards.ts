@@ -287,6 +287,8 @@ export function cardCascade(ctx: OpCtx, gone: Card[]): Write[] {
     ...evidence.filter((e) => ids.has(e.nodeId)).map((e): Write => ({ coll: 'evidence', id: e.id, del: true })),
     ...competitorFeatures.filter((f) => ids.has(f.competitorId)).map((f): Write => ({ coll: 'competitorFeatures', id: f.id, del: true })),
     ...comparisons.filter((c) => ids.has(c.featureId) || ids.has(c.competitorId)).map((c): Write => ({ coll: 'comparisons', id: c.id, del: true })),
+    // A list's rows live only in their card (phase 4.2): they go with it.
+    ...(ctx.ws.listRows ?? []).filter((r) => ids.has(r.cardId)).map((r): Write => ({ coll: 'items', id: r.id, del: true })),
   ]
 }
 
@@ -330,6 +332,12 @@ export function deleteThings(ctx: OpCtx, args: DeleteArgs): Plan {
       for (const c of ws.comparisons) if (c.competitorFeatureId === id) writes.push({ coll: 'comparisons', id: c.id, patch: { competitorFeatureId: DELETE } })
       kinds.add('feature')
       single = 'remove a competitor feature'
+      continue
+    }
+    if ((ws.listRows ?? []).some((r) => r.id === id)) {
+      writes.push({ coll: 'items', id, del: true })
+      kinds.add('row')
+      single = 'remove a row'
       continue
     }
     if (ws.comparisons.some((c) => c.id === id)) {

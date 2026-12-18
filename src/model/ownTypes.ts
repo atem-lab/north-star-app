@@ -6,7 +6,7 @@
 // `memberIds`); no status or parts. Pure: no Firebase.
 import type { CardTypeDef, TypeField } from './cardTypes'
 import { flat, kept, norm } from './words'
-import { ID_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_ID_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX } from './limits'
+import { ID_MAX, OWN_FACE_ROWS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_ID_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX } from './limits'
 
 // The colours a workspace's types take (D-499: six of their own, the six's stay theirs), as tokens (`--type-<tone>`).
 export const OWN_TONES = ['gold', 'lime', 'fuchsia', 'sand', 'slate', 'chalk'] as const
@@ -44,6 +44,8 @@ export type CardTypeDoc = {
   fields?: StoredField[]
   // It holds other cards as a package does (phase 4, §3.3): members picked in its panel, folded into it or laid out.
   holds?: boolean
+  // A list inside it (phase 4.2, §3.3): rows that live only in its card, each a name and a few fields of its own.
+  list?: StoredList
   createdAt?: number
   createdBy?: string
   updatedAt?: number
@@ -52,6 +54,21 @@ export type CardTypeDoc = {
 // A field as stored: `show` says where it shows; a type with none said shows its first fields on the face (as D-502's
 // types were made).
 export type StoredField = { key: string; label: string; kind: string; options?: string[]; show?: FieldPlace }
+
+// A type's list inside as stored (phase 4.2): what a row is called (one, many), its fields besides its name (the kinds a
+// type's fields have; no `show`, a row shows in its card's panel and face whole), the choice field it is grouped by.
+export type StoredList = { one: string; many?: string; fields?: StoredField[]; groupBy?: string }
+
+// The one list a workspace's own type may have, and the key its rows are kept by (`items/{id}`'s `list`): a pack's
+// lists have their own keys (a competitor's `features`), so a row never reads as another's.
+export const OWN_LIST = 'rows'
+
+// A row of a list inside a card (phase 4.2), as kept in `items/{id}`: its card, its name and its fields' values by key
+// in `values` (the name at `values.name`, so a field is never called `name`).
+export type ListRow = { id: string; cardId: string; list: typeof OWN_LIST; values: Record<string, string | number>; createdAt?: number; updatedAt?: number }
+export const ROW_NAME = 'name'
+// Its name, as read.
+export const rowName = (r: Pick<ListRow, 'values'>) => (typeof r.values?.[ROW_NAME] === 'string' ? (r.values[ROW_NAME] as string) : '')
 
 // A name or label in plain small letters, digits and dashes (`Müşteri` → `musteri`, `Revenue & advantage` →
 // `revenue-advantage`): accents stripped (every combining mark, `\p{M}`), a few letters that don't decompose spelt
@@ -165,6 +182,23 @@ export function optionsOf(v: unknown): string[] {
 // The stored fields that are fields at all: a list's entries that are objects, at most OWN_TYPE_FIELDS_MAX.
 const storedFields = (d: CardTypeDoc): StoredField[] => (Array.isArray(d.fields) ? d.fields : []).filter((f): f is StoredField => !!f && typeof f === 'object').slice(0, OWN_TYPE_FIELDS_MAX)
 
+// A list's fields as read, as a type's are (fieldsOf), at most OWN_LIST_FIELDS_MAX, never one keyed as the row's name.
+function listFieldsOf(l: StoredList): TypeField[] {
+  return fieldsOf({ fields: (Array.isArray(l.fields) ? l.fields : []).filter((f) => !!f && typeof f === 'object' && f.key !== ROW_NAME).slice(0, OWN_LIST_FIELDS_MAX) } as CardTypeDoc)
+}
+
+// Its list as the app reads it: one with a name for one and many, else none.
+export function listOf(d: Pick<CardTypeDoc, 'list'>): { one: string; many: string; fields: TypeField[]; groupBy?: string } | null {
+  const l = d.list
+  if (!l || typeof l !== 'object') return null
+  const one = kept(l.one, OWN_TYPE_NAME_MAX)
+  const many = kept(l.many, OWN_TYPE_NAME_MAX) || (one && pluralOf(one))
+  if (!one) return null
+  const fields = listFieldsOf(l)
+  const groupBy = fields.find((f) => f.key === l.groupBy && f.kind === 'choice')?.key
+  return { one, many, fields, ...(groupBy ? { groupBy } : {}) }
+}
+
 // The fields its card's face shows as rows: those said to (`show: 'face'`), else its first ones.
 function faceRows(d: CardTypeDoc): string[] {
   const fields = storedFields(d).filter((f) => isFieldKey(f.key))
@@ -196,6 +230,7 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
   // Its name as typed (`CRM`, `Partner`), compared by `norm` wherever names meet.
   const name = kept(d.name, OWN_TYPE_NAME_MAX) || 'card'
   const fields = fieldsOf(d)
+  const list = listOf(d)
   return {
     id: d.id as CardTypeDef['id'],
     name,
@@ -213,11 +248,11 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     placeholder: `Which ${inText(name)}?`,
     notesHint: 'What the source says, and where.',
     fields,
-    lists: [],
+    lists: list ? [{ key: OWN_LIST, label: list.many.toLowerCase(), one: list.one, many: list.many, fields: list.fields, ...(list.groupBy ? { groupBy: list.groupBy } : {}), onFace: true }] : [],
     abilities: { status: false, parts: false, holds: d.holds === true, plan: false, tags: true },
     face: { rows: faceRows(d).filter((k) => fields.some((f) => f.key === k)), foot: [] },
-    // Its fields, then what it holds (§4.3: the type's own, then the abilities').
-    panel: [...(fields.length ? [{ section: 'details', fields: fields.map((f) => f.key) }] : []), ...(d.holds === true ? (['holds'] as const) : [])],
+    // Its fields, then its list and what it holds (§4.3: the type's own, then the abilities').
+    panel: [...(fields.length ? [{ section: 'details', fields: fields.map((f) => f.key) }] : []), ...(list ? ([`list:${OWN_LIST}`] as const) : []), ...(d.holds === true ? (['holds'] as const) : [])],
     otherLinks: 'links',
     relations: [],
   }

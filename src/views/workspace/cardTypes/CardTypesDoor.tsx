@@ -14,7 +14,7 @@ import { changeTypeDoc, createType, removeType } from '../../../data/cardTypes'
 
 export function CardTypesDoor({ editor }: { editor: boolean }) {
   const open = useCanvasView((s) => s.typesOpen)
-  const { wid, cardTypes, cards, workspace } = useWs()
+  const { wid, cardTypes, cards, listRows, workspace } = useWs()
   useEffect(() => () => useCanvasView.setState({ typesOpen: null, retyping: null }), [wid])
   if (!open) return null
   const docs = cardTypes ?? []
@@ -38,6 +38,7 @@ export function CardTypesDoor({ editor }: { editor: boolean }) {
               : undefined
           }
           cards={cards}
+          rows={listRows}
           current={open}
           onPick={pick}
           onClose={() => useCanvasView.setState({ typesOpen: null })}

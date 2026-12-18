@@ -1282,7 +1282,12 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   await deny("D-499 4.1: an own type's card with members that are not a list", () => setDoc(at('cards', 'o4'), { type: 'ct-partner', title: 'x', pieceId: 'p1', x: 0, y: 0, memberIds: 'o1', createdAt: 1, updatedAt: 1 }))
   await deny("D-499 4.1: an own type's card holding more than 60", () => setDoc(at('cards', 'o5'), { type: 'ct-partner', title: 'x', pieceId: 'p1', x: 0, y: 0, memberIds: Array.from({ length: 61 }, (_, i) => `m${i}`), createdAt: 1, updatedAt: 1 }))
   await allow('D-499 4.1: a card type switched to hold cards', () => updateDoc(at('cardTypes', 'ct-partner'), { holds: true, updatedAt: 7 }))
-  await deny('D-499 4.1: a card type whose holds is not yes or no', () => updateDoc(at('cardTypes', 'ct-partner'), { holds: 'yes', updatedAt: 8 }))
+  await allow('D-499 4.2: a card type given a list inside', () => updateDoc(at('cardTypes', 'ct-partner'), { list: { one: 'product', many: 'products', fields: [{ key: 'price', label: 'Price', kind: 'number' }, { key: 'kind', label: 'Kind', kind: 'choice', options: ['a', 'b'] }], groupBy: 'kind' }, updatedAt: 9 }))
+  await allow("D-499 4.2: a row of a card's list", () => setDoc(at('items', 'row1'), { cardId: 'o1', list: 'rows', values: { name: 'Croissant', price: 3 }, createdAt: 1, updatedAt: 1 }))
+  await deny("D-499 4.2: a row with no name", () => setDoc(at('items', 'row2'), { cardId: 'o1', list: 'rows', values: { price: 3 }, createdAt: 1, updatedAt: 1 }))
+  await deny("D-499 4.2: a row with a blank name", () => setDoc(at('items', 'row3'), { cardId: 'o1', list: 'rows', values: { name: '  ' }, createdAt: 1, updatedAt: 1 }))
+  await deny("D-499 4.2: a row with eight values", () => setDoc(at('items', 'row4'), { cardId: 'o1', list: 'rows', values: Object.fromEntries([['name', 'x'], ...Array.from({ length: 7 }, (_, i) => [`f${i}`, 1])]), createdAt: 1, updatedAt: 1 }))
+  await deny("D-499 4.2: a row in a list that isn't one", () => setDoc(at('items', 'row5'), { cardId: 'o1', list: 'other', values: { name: 'x' }, createdAt: 1, updatedAt: 1 }))
   // D-499 phase 2 (step 2.2): the six live in `cards`, each one's values checked as its own collection's rule checked
   // them. Every workspace keeps them there (step 2.8), whatever its `cardsIn` says: this one was moved by the script.
   const mv = 'moved-ws'
@@ -1376,7 +1381,7 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   // with 24 of them: a map of known keys, a label of 1–30, a choice's values a list. The worst case passes, made and
   // changed: it is the guard that a rule added to validCardType still fits.
   const full = (i) => field({ key: `field-key-${i}`, label: `Label ${i}`.padEnd(30, 'x'), kind: 'choice', options: Array.from({ length: 40 }, (_, j) => `value ${j}`), show: i < 2 ? 'face' : 'panel' })
-  const widest = type({ name: 'W'.repeat(30), plural: 'P'.repeat(30), icon: 'stack', meaning: 'm'.repeat(300), holds: true, updatedAt: 1, fields: Array.from({ length: 24 }, (_, i) => full(i)) })
+  const widest = type({ name: 'W'.repeat(30), plural: 'P'.repeat(30), icon: 'stack', meaning: 'm'.repeat(300), holds: true, list: { one: 'O'.repeat(30), many: 'M'.repeat(30), fields: Array.from({ length: 6 }, (_, i) => ({ key: `l${i}`, label: `L${i}`, kind: 'choice', options: ['a'] })), groupBy: 'l0' }, updatedAt: 1, fields: Array.from({ length: 24 }, (_, i) => full(i)) })
   await allow('R2: 24 full fields, the most a type holds (what a rule may cost)', () => setDoc(inMoved('cardTypes', 'ct-wide'), widest))
   await allow('R2: 24 full fields, changed', () => updateDoc(inMoved('cardTypes', 'ct-wide'), { name: 'Wide', fields: widest.fields, updatedAt: 2 }))
   await allow('R2: 23 full fields', () => setDoc(inMoved('cardTypes', 'ct-wide-23'), { ...widest, fields: widest.fields.slice(0, 23) }))

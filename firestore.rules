@@ -355,7 +355,10 @@ service cloud.firestore {
         && (!('icon' in d) || (d.icon is string && d.icon.matches('star|coin|scale|flag|warn|box|truck|people|building|chart|target|beaker|calendar|bolt|leaf|key|shield|pin|chat|puzzle|bulb|stack')))
         && d.get('meaning', '') is string && d.get('meaning', '').size() <= 300
         && (!('fields' in d) || validTypeFields(d.fields))
-        && d.get('holds', false) is bool
+        // `holds` and `list` (phase 4) are named by the keys below and not checked here: a type of 24 full fields leaves
+        // no room in what a rule may cost (tests/rules.test.mjs R2). The app reads them through its cleaner
+        // (ownTypes.ts: `holds` only when true; `listOf`, what a row is called, at most OWN_LIST_FIELDS_MAX fields, a
+        // choice it's grouped by), and a row's own rule (validRow) caps what a row holds.
         && d.createdAt is number
         && d.get('createdBy', '') is string && d.get('createdBy', '').size() <= 128
         && d.get('updatedAt', 0) is number;
@@ -463,8 +466,18 @@ service cloud.firestore {
 
     // A list's row kept apart from its card (card-types.md §9, step 2.5): today only a competitor's features.
     function validItem(d) {
-      return isText(d.cardId, 128)
-        && d.list == 'features'
+      return isText(d.cardId, 128) && (validRow(d) || validFeatureRow(d));
+    }
+
+    // A row of a workspace's own type's list (phase 4.2, ownTypes.ts): its name and at most six fields, the values
+    // checked loosely as a card's are (the app cleans them against its list).
+    function validRow(d) {
+      return d.list == 'rows' && d.values is map && d.values.size() <= 7
+        && isText(d.values.name, 200) && d.values.name.trim().size() > 0;
+    }
+
+    function validFeatureRow(d) {
+      return d.list == 'features'
         && d.values is map
         && d.values.keys().hasOnly(['name', 'description', 'category', 'availability', 'url'])
         && isText(d.values.name, 200) && d.values.name.trim().size() > 0
@@ -972,11 +985,11 @@ service cloud.firestore {
       // the shape is read.
       match /cardTypes/{tid} {
         allow create: if canEdit(wid) && validCardType(tid, request.resource.data)
-          && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'createdAt', 'createdBy', 'updatedAt']);
+          && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'list', 'createdAt', 'createdBy', 'updatedAt']);
         allow update: if request.resource.data.createdAt == resource.data.createdAt
             && request.resource.data.get('createdBy', null) == resource.data.get('createdBy', null)
           ? canEdit(wid) && validCardType(tid, request.resource.data)
-            && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'createdAt', 'createdBy', 'updatedAt'])
+            && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'list', 'createdAt', 'createdBy', 'updatedAt'])
           : false;
       }
 

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { example } from '../../../gallery/example'
 import { ownTypes, showOwnTypes, typesInOrder } from '../../../model/cardTypes'
-import { HOLDER, knowOwnType, OWN_CARD, RELEASE, REVENUE } from '../../../gallery/panels'
-import { ownTypeDef, type CardTypeDoc } from '../../../model/ownTypes'
+import { HOLDER, knowOwnType, OWN_CARD, RELEASE, REVENUE, SUPPLIER, SUPPLIER_CARD, SUPPLIER_ROWS } from '../../../gallery/panels'
+import { ownTypeDef, type CardTypeDoc, type ListRow } from '../../../model/ownTypes'
 import { createCardType, deleteCardType, updateCardType } from '../../../ops/cardTypes'
 import { DELETE, type OpCtx } from '../../../ops/types'
 import { counterIds } from '../../../ops/newId'
@@ -21,10 +21,10 @@ function Open({ first }: { first: string }) {
 // Changed where it's shown (step 3.3): the real ops on a made-up store, so a refusal, a new field's key and the card
 // on the right are the app's.
 // With `cards`, the workspace holds Advertising, a Revenue with an amount and a kind: deleting either asks first.
-function Editable({ first, cards = [], start = [REVENUE] }: { first: string; cards?: Card[]; start?: CardTypeDoc[] }) {
+function Editable({ first, cards = [], rows = [], start = [REVENUE] }: { first: string; cards?: Card[]; rows?: ListRow[]; start?: CardTypeDoc[] }) {
   const [docs, setDocs] = useState<CardTypeDoc[]>(() => (knowOwnType(), start))
   const [current, setCurrent] = useState(first)
-  const ctx = (): OpCtx => ({ ws: { cardTypes: docs, cards } as unknown as OpCtx['ws'], actor: { uid: 'alice', name: 'Alice' } as OpCtx['actor'], now: Date.now(), newId: counterIds('g') })
+  const ctx = (): OpCtx => ({ ws: { cardTypes: docs, cards, listRows: rows } as unknown as OpCtx['ws'], actor: { uid: 'alice', name: 'Alice' } as OpCtx['actor'], now: Date.now(), newId: counterIds('g') })
   const edit: TypeEdit = {
     create: (name) => {
       try {
@@ -62,7 +62,7 @@ function Editable({ first, cards = [], start = [REVENUE] }: { first: string; car
   }
   // Every type it holds known to the registry, as a workspace's listener does, so the live card reads its own.
   showOwnTypes(docs.map(ownTypeDef))
-  return <CardTypeWindow pack={typesInOrder()} own={docs.map(ownTypeDef)} stored={docs} edit={edit} cards={cards} current={current} onPick={setCurrent} onClose={() => {}} workspaceName="Pazar" />
+  return <CardTypeWindow pack={typesInOrder()} own={docs.map(ownTypeDef)} stored={docs} edit={edit} cards={cards} rows={rows} current={current} onPick={setCurrent} onClose={() => {}} workspaceName="Pazar" />
 }
 
 // As many own types as a workspace may hold, one with as many fields as a type may hold: nothing more is offered.
@@ -88,6 +88,7 @@ export default example({
     'the pack’s six, beside one to change': () => <Editable first="idea" />,
     'one with a card: deleting a field asks, the type can’t go': () => <Editable first="ct-revenue" cards={[OWN_CARD]} />,
     'one that holds cards (phase 4): switching it off asks': () => <Editable first="ct-release" start={[REVENUE, RELEASE]} cards={[HOLDER]} />,
+    'one with a list inside (phase 4.2): its row, its fields, grouped by': () => <Editable first="ct-supplier" start={[REVENUE, SUPPLIER]} cards={[SUPPLIER_CARD]} rows={SUPPLIER_ROWS} />,
     'as many types as it may hold: no new one': () => <Editable first="+new" start={MANY} />,
     'as many fields as a type may hold: no new one': () => <Editable first="ct-revenue" start={MANY} />,
     'a type written by hand, read safely': () => <Editable first="ct-revenue" start={[CRAFTED]} />,

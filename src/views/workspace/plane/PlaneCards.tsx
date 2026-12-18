@@ -22,8 +22,8 @@ import { keep, useFilter } from '../canvas/planeFilter'
 import { useSearchParams } from 'react-router-dom'
 import { useHistory } from '../../../data/history'
 import { labelRef, moveMany } from '../../../data/labels'
-import type { CompetitorFeature } from '../../../data/competitorFeatures'
-import { byCategory, foldedHeight, foldsOf, openHeight, packageBox, partRowBox, type Box } from '../../../model/cardInside'
+import { byCategory, foldedHeight, foldsOf, openHeight, packageBox, partRowBox, type Box, type FaceRow } from '../../../model/cardInside'
+import { rowName } from '../../../model/ownTypes'
 import type { Label } from '../../../data/labels'
 import { labelBox, TextItems } from '../text/TextItems'
 import { usePeersOn } from '../canvas/collab'
@@ -117,7 +117,7 @@ const Inside = memo(PlaneInside)
 const Panel = memo(CardPanel)
 
 function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: InsideProps) {
-  const { wid, evidence, competitorFeatures, comparisons, edges, places } = useWs()
+  const { wid, evidence, competitorFeatures, listRows, comparisons, edges, places } = useWs()
   const tally = useTaskTally()
   // How many planes each card is on (D-281): its home and its places.
   const spread = useMemo(() => {
@@ -132,11 +132,21 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
   const shift = useCanvasView((s) => (live ? s.dragShift : null))
   const folds = useMemo(() => foldsOf(cards, edges), [cards, edges])
   useEffect(() => void (!partsSaid.on && live && cards.some((c) => !typeCan(c.type, 'holds') && folds.rows.has(c.id)) && ((partsSaid.on = true), learn('parts-folded'))), [live, cards, folds])
+  // What each card's face lists inside it: a competitor's features, an own type's rows (phase 4.2) grouped under its
+  // choice, the rest of their values the word after the name.
   const featuresOf = useMemo(() => {
-    const m = new Map<string, CompetitorFeature[]>()
+    const m = new Map<string, FaceRow[]>()
     for (const f of competitorFeatures) m.set(f.competitorId, [...(m.get(f.competitorId) ?? []), f])
+    const typeOf = new Map(cards.map((c) => [c.id, c.type]))
+    for (const r of listRows ?? []) {
+      const list = faceList(typeOf.get(r.cardId) ?? '')
+      if (!list) continue
+      const v = (k: string) => (r.values[k] === undefined || r.values[k] === '' ? '' : String(r.values[k]))
+      const row: FaceRow = { id: r.id, name: rowName(r), category: list.groupBy ? v(list.groupBy) || undefined : undefined, availability: (list.fields ?? []).filter((f) => f.key !== list.groupBy).map((f) => v(f.key)).filter(Boolean).join(' · ') || undefined, createdAt: r.createdAt ?? 0 }
+      m.set(r.cardId, [...(m.get(r.cardId) ?? []), row])
+    }
     return m
-  }, [competitorFeatures])
+  }, [competitorFeatures, listRows, cards])
   const matched = useMemo(() => new Set(comparisons.filter((c) => c.competitorFeatureId).map((c) => c.competitorFeatureId!)), [comparisons])
   const hoverId = useCanvasView((s) => (live ? s.cardHovered : null))
   // A competitor is open while hovered and while it's selected (the user).
@@ -152,7 +162,8 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
     const rows = folds.rows.get(c.id)
     if (rows) return foldedHeight(rows.length)
     const list = !!faceList(c.type) && openIds.has(c.id) ? featuresOf.get(c.id) : undefined
-    return list?.length ? openHeight(byCategory(list)) : CARD.h
+    const kind = faceList(c.type)
+    return list?.length ? openHeight(byCategory(list, kind?.groupBy ? kind.fields?.find((f) => f.key === kind.groupBy)?.options : undefined)) : CARD.h
   }
   const boxOf = (c: Card, depth = 0): Box => {
     const holder = folds.hidden.get(c.id)
@@ -414,8 +425,8 @@ type BoxProps = {
   parts: number
   rows?: { card: Card; depth: number }[]
   carries: Card[]
-  // A competitor's features, which of them match ours, and whether it's open (hovered).
-  features?: CompetitorFeature[]
+  // What its face lists (a competitor's features, an own type's rows), which match ours, and whether it's open (hovered).
+  features?: FaceRow[]
   matched: Set<string>
   open: boolean
   // In an unfolded package's frame but not in it (D-242).

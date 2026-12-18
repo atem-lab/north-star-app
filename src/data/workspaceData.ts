@@ -21,10 +21,10 @@ import { useDocuments, type Doc } from './documents'
 import type { Task } from './tasks'
 import type { Place } from './places'
 import type { Canvas, Spot } from './canvases'
-import { OWN_CARDS, type CardTypeDoc } from '../model/ownTypes'
+import { OWN_CARDS, type CardTypeDoc, type ListRow } from '../model/ownTypes'
 import { forgetOwnTypes, showOwnTypes, type CardTypeDef } from '../model/cardTypes'
 import { ITEMS } from '../model/cardMove'
-import { canvasesFrom, cardsFrom, featureRowsFrom, labelsFrom, ownTypesFrom, piecesFrom, placedFrom, placesFrom, spotsFrom, threadsFrom, type RawDoc } from '../model/fromDocs'
+import { canvasesFrom, cardsFrom, featureRowsFrom, labelsFrom, listRowsFrom, ownTypesFrom, piecesFrom, placedFrom, placesFrom, spotsFrom, threadsFrom, type RawDoc } from '../model/fromDocs'
 
 export type WorkspaceData = {
   // The workspace's canvases in order, `main` first even without its doc (D-302).
@@ -46,6 +46,8 @@ export type WorkspaceData = {
   // What was learned about a card (D-137) and a competitor's features (D-164): counted on the cards (D-205).
   evidence: Evidence[]
   competitorFeatures: CompetitorFeature[]
+  // A workspace's own types' list rows (phase 4.2), kept in `items` beside a competitor's features.
+  listRows?: ListRow[]
   // Which of a competitor's features matches one of ours (D-221).
   comparisons: Comparison[]
   // Links between cards (D-207).
@@ -176,6 +178,7 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
   const rowDocs = useRanged<Record<string, unknown>>(wid, ITEMS, cuts?.competitorFeatures ?? NO_CUTS, cut)
   const rows = useMemo(() => featureRowsFrom([], rowDocs.data as RawDoc[]) as unknown as WithId<Omit<CompetitorFeature, 'id'>>[], [rowDocs.data])
   const competitorFeatures = { ...rowDocs, data: rows }
+  const listRows = useMemo(() => listRowsFrom(rowDocs.data as RawDoc[]), [rowDocs.data])
   const comparisons = useRanged<Omit<Comparison, 'id'>>(wid, 'comparisons', cuts?.comparisons ?? NO_CUTS, cut)
   const folders = useRanged<Folder>(wid, 'folders', NO_CUTS, rest)
   const fill = [cells, evidence, competitorFeatures, comparisons, folders]
@@ -195,8 +198,8 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
   const all = [...frame, ...fill]
   // The same object while nothing in it changed (the workspace's context is built from it).
   const data = useMemo(
-    () => ({ canvases, spots, pieces: shared, cards: placed, cardTypes: typeDocs.data as unknown as CardTypeDoc[], labels, threads, cells: cells.data, evidence: evidence.data, competitorFeatures: competitorFeatures.data, comparisons: comparisons.data, edges: edges.data, documents: documents.data, tasks: tasks.data, places, folders: folders.data }),
-    [folders.data, canvases, spots, shared, placed, typeDocs.data, labels, threads, cells.data, evidence.data, competitorFeatures.data, comparisons.data, edges.data, documents.data, tasks.data, places],
+    () => ({ canvases, spots, pieces: shared, cards: placed, cardTypes: typeDocs.data as unknown as CardTypeDoc[], labels, threads, cells: cells.data, evidence: evidence.data, competitorFeatures: competitorFeatures.data, listRows, comparisons: comparisons.data, edges: edges.data, documents: documents.data, tasks: tasks.data, places, folders: folders.data }),
+    [folders.data, canvases, spots, shared, placed, typeDocs.data, labels, threads, cells.data, evidence.data, competitorFeatures.data, listRows, comparisons.data, edges.data, documents.data, tasks.data, places],
   )
   return {
     data,
