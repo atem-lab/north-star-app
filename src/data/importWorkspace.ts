@@ -17,6 +17,7 @@ import {
   cleanCompetitorFeature,
   cleanDocument,
   cleanFileDocument,
+  cleanLinkDocument,
   cleanEdge,
   cleanEvidence,
   cleanLabel,
@@ -308,7 +309,26 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
   }
   docWrites.push(...files)
 
-  for (const d of bundle.documents.filter((x) => x.kind !== 'image' && x.kind !== 'pdf')) {
+  // Links (D-515): the summary, its preview picture uploaded first when the file holds one and files are kept.
+  for (const d of bundle.documents.filter((x) => x.kind === 'link')) {
+    const clean = cleanLinkDocument(d, now, ids)
+    if (!clean) {
+      skipped++
+      continue
+    }
+    const id = docIds.get(d.id)!
+    const bytes = filesAvailable && clean.thumb ? bundle.files?.[clean.thumb] : undefined
+    const ext = clean.thumb?.split('.').pop()?.toLowerCase()
+    const type = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : ext === 'gif' ? 'image/gif' : 'image/jpeg'
+    let thumbPath: string | undefined
+    if (bytes?.length) {
+      const path = `workspaces/${wid}/documents/${id}/preview.${ext === 'jpg' || ext === 'jpeg' || !ext ? 'jpg' : ext}`
+      thumbPath = await putFile(path, bytes, type).then(() => path, () => undefined)
+    }
+    docWrites.push([[doc(col('documents'), id), { ...clean.summary, ...(thumbPath && { thumbPath }), uid, name: clean.summary.name ?? name }]])
+  }
+
+  for (const d of bundle.documents.filter((x) => x.kind !== 'image' && x.kind !== 'pdf' && x.kind !== 'link')) {
     const clean = cleanDocument(d, now, ids)
     if (!clean) {
       skipped++

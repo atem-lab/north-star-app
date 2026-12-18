@@ -48,7 +48,7 @@ export const PIECE_GLYPH: Record<PieceKind, ReactNode> = {
     </Kind>
   ),
   // A page with its corner folded and two lines.
-  document: (
+  media: (
     <Kind>
       <path d="M4 2.5h8l4 4v11H4z M12 2.5v4h4 M7 10.5h6 M7 14h4" />
     </Kind>

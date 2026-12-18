@@ -17,7 +17,7 @@ import { plural } from '../../../model/words'
 import { pdfReader } from './documents.parts'
 
 // Each kind's mark (D-232): a square in its colour and a short name.
-const KIND_SHORT: Record<DocKind, string> = { markdown: 'md', image: 'img', pdf: 'pdf', report: 'rep' }
+const KIND_SHORT: Record<DocKind, string> = { markdown: 'md', image: 'img', pdf: 'pdf', report: 'rep', link: 'url' }
 
 export function KindMark({ kind }: { kind: DocKind }) {
   return (

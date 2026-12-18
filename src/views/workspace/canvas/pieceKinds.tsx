@@ -143,7 +143,7 @@ export const PIECE_KINDS: Record<LensKind, KindRecord> = {
       hint: (it) => (it.key.startsWith('t|') ? 'title' : it.key.startsWith('e|') ? 'first words' : 'added by') + pageOf(it),
     },
   },
-  document: {
+  media: {
     Shown: DocumentShown,
     // The same page as a document beside the list (D-232), its own dock with `[unfocus]`.
     Focused: DocFocus,

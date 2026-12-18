@@ -14,7 +14,7 @@ export type SummaryPiece = { kind: PieceKind; x: number; y: number; w: number; h
 export type SummaryCard = { piece: number; type: AnyType; x: number; y: number }
 export type Summary = { pieces: SummaryPiece[]; cards: SummaryCard[]; n: number; at: number }
 
-const KIND: Record<PieceKind, string> = { plane: 'p', matrix: 'm', table: 't', documents: 'd', document: 'o', kanban: 'k', timeline: 'l' }
+const KIND: Record<PieceKind, string> = { plane: 'p', matrix: 'm', table: 't', documents: 'd', media: 'o', kanban: 'k', timeline: 'l' }
 // A type's letter in the string, from its definition (D-499).
 const TYPE = typeMap((t) => t.code)
 const KIND_OF = Object.fromEntries(Object.entries(KIND).map(([k, v]) => [v, k])) as Record<string, PieceKind>

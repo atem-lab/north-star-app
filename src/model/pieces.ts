@@ -9,7 +9,7 @@ export const PIECE_SIZE: Record<PieceKind, { w: number; h: number }> = {
   matrix: { w: 800, h: 500 },
   table: { w: 800, h: 400 },
   documents: { w: 800, h: 450 },
-  document: { w: 650, h: 500 },
+  media: { w: 650, h: 500 },
   kanban: { w: 900, h: 500 },
   timeline: { w: 1000, h: 420 },
 }
@@ -17,11 +17,14 @@ export const PIECE_SIZE: Record<PieceKind, { w: number; h: number }> = {
 // The smallest a piece resizes to (D-180): room for its name and its console. Whole steps of the grid.
 export const PIECE_MIN = { w: 325, h: 200 }
 
-export const KIND_NAME: Record<PieceKind, string> = { plane: 'plane', matrix: 'matrix', table: 'table', documents: 'documents', document: 'document', kanban: 'deck', timeline: 'timeline' }
+// A media piece's word is its document's kind once M1.3 draws it (D-515); until then the word it had.
+export const KIND_NAME: Record<PieceKind, string> = { plane: 'plane', matrix: 'matrix', table: 'table', documents: 'documents', media: 'document', kanban: 'deck', timeline: 'timeline' }
 
 // What a piece is.
-const KINDS: PieceKind[] = ['matrix', 'table', 'documents', 'document', 'kanban', 'timeline']
-export const kindOfPiece = (p: Pick<Piece, 'kind'>): PieceKind => (KINDS.includes(p.kind) ? p.kind : 'plane')
+const KINDS: PieceKind[] = ['matrix', 'table', 'documents', 'media', 'kanban', 'timeline']
+// A piece stored `document` is a media piece (D-515), until the move turns every one over.
+export const kindOfPiece = (p: Pick<Piece, 'kind'>): PieceKind => ((p.kind as string) === 'document' ? 'media' : KINDS.includes(p.kind) ? p.kind : 'plane')
+export const isMedia = (p: Pick<Piece, 'kind'>) => kindOfPiece(p) === 'media'
 
 // Not a plane (D-206, D-209, D-232): just its contents on the canvas, at their own size, with a focus of its own (no
 // ink, no marks).
@@ -37,6 +40,6 @@ export const hostKinds = (p: Pick<Piece, 'kind'>): PieceKind[] => (p.kind === 't
 // What others stick to: a plane, a kanban.
 export const isHost = (p: Pick<Piece, 'kind'>) => kindOfPiece(p) === 'plane' || p.kind === 'kanban'
 
-// What can be taken out of its window onto the canvas (D-228): a lens, the documents list, a document (D-234), a kanban
-// (D-251), a timeline (D-289).
-export const canOpen = (p: Pick<Piece, 'kind'>) => isLens(p) || p.kind === 'documents' || p.kind === 'document' || p.kind === 'kanban' || p.kind === 'timeline'
+// What can be taken out of its window onto the canvas (D-228): a lens, the documents list, a media piece (D-234), a
+// kanban (D-251), a timeline (D-289).
+export const canOpen = (p: Pick<Piece, 'kind'>) => isLens(p) || p.kind === 'documents' || isMedia(p) || p.kind === 'kanban' || p.kind === 'timeline'

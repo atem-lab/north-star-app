@@ -181,7 +181,7 @@ export function CanvasView() {
   const focusedRec = focused ? kindRecord(focused) : null
   // Documents (D-232): the list, and one on its own.
   const focusedDocuments = focused && kindOfPiece(focused) === 'documents'
-  const focusedDocument = focused && kindOfPiece(focused) === 'document'
+  const focusedDocument = focused && kindOfPiece(focused) === 'media'
   // A kanban (D-251), a timeline (D-262).
   const focusedKanban = focused && kindOfPiece(focused) === 'kanban'
   const focusedTimeline = focused && kindOfPiece(focused) === 'timeline'
@@ -490,7 +490,7 @@ export function CanvasView() {
     // A document in a list (D-232): its own menu, no comment (threads go on what's on the canvas).
     if (on === 'doc') {
       const d = documents.find((x) => x.id === targetId)
-      return d ? setMenu({ at: [e.clientX, e.clientY], what: 'document', items: docMenu(d), head: <MenuHead mark={<TypeBadge kind="document" tone={PIECE_TONE.document} />} name={d.title} meta={d.shared ? 'shared' : 'only you see it'} /> }) : setMenu(null)
+      return d ? setMenu({ at: [e.clientX, e.clientY], what: 'document', items: docMenu(d), head: <MenuHead mark={<TypeBadge kind="document" tone={PIECE_TONE.media} />} name={d.title} meta={d.shared ? 'shared' : 'only you see it'} /> }) : setMenu(null)
     }
     // A plane on the canvas is in the canvas; a card or text, in the space it's written in; a task, its kanban (D-260).
     const task = on === 'task' ? tasks.find((x) => x.id === targetId) : undefined
@@ -1196,7 +1196,7 @@ export function CanvasView() {
               : []),
             everywhereIf(
               !!confirming.canvases,
-              kindOfPiece(confirming) === 'document'
+              kindOfPiece(confirming) === 'media'
               ? 'It goes from the canvas; the document stays in its list.'
               : kindOfPiece(confirming) === 'documents'
                 ? 'The list goes; the documents in it stay.'
@@ -1498,7 +1498,7 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
   const rec = kindRecord(piece)
   // A document on its own is named by its document's title (D-232); it has no name of its own.
   const docTitle = useWs().documents.find((d) => d.id === piece.docId)?.title
-  const name = kind === 'document' ? docTitle : piece.name
+  const name = kind === 'media' ? docTitle : piece.name
   const open = isOpen(piece)
   // Where a move or resize has it, held after the drop until the data gets there (else it would jump back for a moment).
   const [held, setHeld] = useState<Box | null>(null)

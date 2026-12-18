@@ -10,7 +10,8 @@ export type CriterionScore = 'met' | 'part' | 'no'
 export const CRITERION_SCORES: CriterionScore[] = ['met', 'part', 'no']
 
 // documents.ts
-export const DOC_KINDS = ['markdown', 'image', 'pdf', 'report'] as const
+// `link` (D-515): an address with what the site says of itself, read by the server (`lookLink`).
+export const DOC_KINDS = ['markdown', 'image', 'pdf', 'report', 'link'] as const
 export type DocKind = (typeof DOC_KINDS)[number]
 export const DOC_COLS = ['kind', 'title', 'by', 'size', 'added'] as const
 export type DocCol = (typeof DOC_COLS)[number]

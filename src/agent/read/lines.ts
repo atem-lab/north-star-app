@@ -129,7 +129,7 @@ export function deckCounts(ws: ReadWs, deck: P): { line: string; tasks: Task[] }
 }
 
 // A piece's name in quotes; a nameless one (a document piece: its document's title) says so.
-export const pieceTitle = (d: Derived, p: P) => (p.name || p.kind === 'document' ? q(d.pieceName(p), 60) : '(unnamed)')
+export const pieceTitle = (d: Derived, p: P) => (p.name || kindOfPiece(p) === 'media' ? q(d.pieceName(p), 60) : '(unnamed)')
 
 // A piece in words, one line: kind, name, what it holds.
 export function pieceLine(ws: ReadWs, ids: Ids, p: P): string {
@@ -204,7 +204,7 @@ export function pieceSays(ws: ReadWs, ids: Ids, p: P): string {
       const n = ws.documents.filter((x) => !kinds?.length || kinds.includes(x.kind)).length
       return `${count(n, 'document')}${kinds?.length ? ` (${kinds.join(', ')})` : ''}`
     }
-    case 'document': {
+    case 'media': {
       const doc = p.docId ? d.docs.get(p.docId) : undefined
       return doc ? `shows ${ids.short('document', doc.id)} (${doc.kind}${doc.words ? `, ${doc.words} words` : ''})` : 'its document is not here (private or gone)'
     }

@@ -8,7 +8,7 @@ import { CLEAR, base, piece, unframeFromMore } from '../fixtures/kit'
 import { DOC_TEXTS, NO_HUD, docText, glideTo, pageStyle } from '../fixtures/o12'
 
 const DOC = 'dp-interviews'
-const doc = piece(DOC, { kind: 'document', docId: 'doc-interviews', x: CLEAR.x, y: CLEAR.y, w: 600, h: 375, name: '08 Interviews' })
+const doc = piece(DOC, { kind: 'media', docId: 'doc-interviews', x: CLEAR.x, y: CLEAR.y, w: 600, h: 375, name: '08 Interviews' })
 
 const scene: Scene = {
   id: 'doc-place',

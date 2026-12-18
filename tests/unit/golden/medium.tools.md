@@ -124,7 +124,7 @@ Notes:
 - d1 · markdown · "Interview notes — stall owners" · by Mert Kaya · 2026-07-23 — Restaurants buy in bulk early in the morning; they are a different product from weekend shoppers. S…
 </workspace_content>
 
-=== view(p8) · document
+=== view(p8) · media
 # d1 markdown "Interview notes — stall owners" · by Mert Kaya · 326 words
 <workspace_content author="Mert Kaya">
 1│ # Interview notes — stall owners

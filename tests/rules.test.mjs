@@ -714,6 +714,27 @@ await allow('a documents list opened onto the canvas (D-234)', () => addDoc(sub(
 await allow('a document opened onto the canvas (D-234)', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'document', docId: 'd1', open: true, x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
 await deny('a plane holding a docId', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'plane', docId: 'd1', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
 
+// Media (D-515): a link is a document of its own kind; one document on the canvas is a `media` piece (`document` its old
+// name, taken until the move).
+const linkOf = (who, extra = {}) => ({ kind: 'link', title: 'Stripe', excerpt: 'Payments', origin: 'link', uid: who.uid, name: 'x', shared: true, size: 0, url: 'https://stripe.com/', siteName: 'Stripe', lookedAt: 1, frameable: false, createdAt: 1, updatedAt: 1, ...extra })
+const { url: _u, ...noUrl } = linkOf(bob)
+await allow('member adds a link', () => setDoc(docDoc(bob.fs, 'l1'), linkOf(bob)))
+await allow('a link with its preview picture', () => setDoc(docDoc(bob.fs, 'l2'), linkOf(bob, { thumbPath: `workspaces/${wid}/documents/l2/preview.jpg` })))
+await deny('a link without its address', () => setDoc(docDoc(bob.fs, 'l3'), noUrl))
+await deny('a link to something not on the web', () => setDoc(docDoc(bob.fs, 'l3'), linkOf(bob, { url: 'javascript:alert(1)' })))
+await deny('a link holding a file', () => setDoc(docDoc(bob.fs, 'l3'), linkOf(bob, { contentType: 'image/png', path: `workspaces/${wid}/documents/l3/a.png` })))
+await deny('a link said to be an upload', () => setDoc(docDoc(bob.fs, 'l3'), linkOf(bob, { origin: 'upload' })))
+await deny('a .md with a site name', () => saveDoc(bob, 'd20', { siteName: 'Stripe' }))
+await deny('an address on a .md', () => saveDoc(bob, 'd20', { url: 'https://stripe.com/' }))
+await allow('its author reads a link again', () => updateDoc(docDoc(bob.fs, 'l1'), { title: 'Stripe | Payments', excerpt: 'New words', siteName: 'Stripe Inc', lookedAt: 2, frameable: true, updatedAt: 2 }))
+await deny('another member reads a link again', () => updateDoc(docDoc(alice.fs, 'l1'), { excerpt: 'Theirs', lookedAt: 3, updatedAt: 3 }))
+await deny("its author changes a link's address", () => updateDoc(docDoc(bob.fs, 'l1'), { url: 'https://example.org/', updatedAt: 3 }))
+await allow('editor puts a media piece on the canvas', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'media', docId: 'l1', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
+await allow('a media piece opened onto the canvas', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'media', docId: 'l1', open: true, x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
+await deny('a media piece without its document', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'media', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
+await deny('viewer puts a media piece on the canvas', () => addDoc(sub(dave.fs, 'pieces'), { kind: 'media', docId: 'l1', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
+await allow('a documents list showing only links', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'documents', documents: { view: 'table', kinds: ['link'] }, x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
+
 // Writing a .md in the app (D-373): its author, or any owner or editor once it's shared; the text and its counts only.
 const writeText = (who, id, text, counts = { size: text.length, words: 3, excerpt: text.slice(0, 20), updatedAt: 3 }) => {
   const w = writeBatch(who.fs)

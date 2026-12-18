@@ -96,7 +96,7 @@
     "windowKeys": 1
   },
   "src/views/workspace/canvas/CanvasView.tsx": {
-    "kindSwitch": 16,
+    "kindSwitch": 13,
     "windowKeys": 4,
     "rafLoop": 2
   },
@@ -138,7 +138,7 @@
     "rafLoop": 1
   },
   "src/views/workspace/find/findIndex.ts": {
-    "kindSwitch": 7
+    "kindSwitch": 3
   },
   "src/views/workspace/matrix/Matrix.module.css": {
     "menuFrame": 2

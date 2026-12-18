@@ -63,12 +63,12 @@ type Data = {
 // The documents nothing shows on any canvas (no list takes them, no piece is one): the agent's, with no list made yet.
 // There's nowhere to go to, so they open in their own window (DocReader.tsx).
 export function aloneGroups(documents: WithId<Doc>[], pieces: WithId<Piece>[], bodies: Record<string, DocBody>, re: RegExp, me?: string): Group[] {
-  const shown = new Set(pieces.filter((p) => kindOfPiece(p) === 'document').map((p) => p.docId))
+  const shown = new Set(pieces.filter((p) => kindOfPiece(p) === 'media').map((p) => p.docId))
   for (const p of pieces) if (kindOfPiece(p) === 'documents') for (const d of listed(documents, documentsOf(p), me)) shown.add(d.id)
   return documents.flatMap((d): Group[] => {
     if (shown.has(d.id) || !bodies[d.id]) return []
     const rows = pageRows(`doc:${d.id}`, pageText(d, bodies[d.id]), re, () => ({ kind: 'alone', doc: d }), 'in no list')
-    return rows.length ? [{ space: `doc:${d.id}`, title: `${d.title} · document`, glyph: PIECE_GLYPH.document, rows, count: rows.length }] : []
+    return rows.length ? [{ space: `doc:${d.id}`, title: `${d.title} · document`, glyph: PIECE_GLYPH.media, rows, count: rows.length }] : []
   })
 }
 
@@ -115,7 +115,7 @@ export function findGroups(data: Data, re: RegExp, here: string): Group[] {
   for (const p of ordered) {
     const kind = kindOfPiece(p)
     const rec = kindRecord(p)
-    const name = kind === 'document' ? (documents.find((d) => d.id === p.docId)?.title ?? 'document') : p.name || KIND_NAME[kind]
+    const name = kind === 'media' ? (documents.find((d) => d.id === p.docId)?.title ?? 'document') : p.name || KIND_NAME[kind]
     const title = `${name} · ${KIND_NAME[kind]}`
     let rows: Row[] = []
     if (kind === 'plane') {
@@ -166,7 +166,7 @@ export function findGroups(data: Data, re: RegExp, here: string): Group[] {
           return [{ id: `${p.id}:task:${t.id}`, glyph: '☐', text: hit[0] ? `${t.title} — ${snippet(hit[1], re)}` : snippet(t.title, re), hint, dest: { kind: 'lens', piece: p, target: { kind: 'lens', space: p.id, key: `task:${t.id}`, k: 0, view } } }]
         }),
       )
-    } else if (kind === 'document') {
+    } else if (kind === 'media') {
       const d = documents.find((x) => x.id === p.docId)
       if (d) rows = pageRows(p.id, pageText(d, bodies[d.id]), re, (k) => ({ kind: 'doc', piece: p, target: { kind: 'page', space: p.id, k } }), d.title)
     }
@@ -176,11 +176,11 @@ export function findGroups(data: Data, re: RegExp, here: string): Group[] {
   // The documents no piece shows on its own: read beside the first list on the canvas.
   const list = ordered.find((p) => kindOfPiece(p) === 'documents')
   if (list) {
-    const shown = new Set(pieces.filter((p) => kindOfPiece(p) === 'document').map((p) => p.docId))
+    const shown = new Set(pieces.filter((p) => kindOfPiece(p) === 'media').map((p) => p.docId))
     for (const d of listed(documents, documentsOf(list), me)) {
       if (shown.has(d.id) || !bodies[d.id]) continue
       const rows = pageRows(`doc:${d.id}`, pageText(d, bodies[d.id]), re, (k) => ({ kind: 'reader', list, doc: d, target: { kind: 'page', space: `doc:${d.id}`, k } }), `beside ${list.name || 'documents'}`)
-      if (rows.length) groups.push({ space: `doc:${d.id}`, title: `${d.title} · document`, glyph: PIECE_GLYPH.document, rows, count: rows.length })
+      if (rows.length) groups.push({ space: `doc:${d.id}`, title: `${d.title} · document`, glyph: PIECE_GLYPH.media, rows, count: rows.length })
     }
   }
 

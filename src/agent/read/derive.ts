@@ -136,7 +136,7 @@ export function derive(ws: ReadWs): Derived {
   for (const list of Object.values(ws.messages ?? {})) for (const m of list) learn(m.uid, m.name)
   const docs = new Map(ws.documents.map((d) => [d.id, d]))
   const pieceName = (p: P) => {
-    if (p.kind === 'document') return (p.docId && docs.get(p.docId)?.title) || p.name || 'document'
+    if (kindOfPiece(p) === 'media') return (p.docId && docs.get(p.docId)?.title) || p.name || 'document'
     return p.name || `unnamed ${KIND_NAME[kindOfPiece(p)]}`
   }
   const d: Derived = {

@@ -7,6 +7,7 @@ import { findType, typeDef, type CardTypeDef, type TypeField } from './cardTypes
 import { fromCardsDoc, toCardsDoc } from './cardMove'
 import { isOwnTypeId, OWN_FIELD_KINDS, OWN_TONES, FIELD_PLACES, TYPE_ICONS } from './ownTypes'
 import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX } from './limits'
+import { SITE_NAME_MAX } from './limits'
 import { newId } from './scales'
 import { textMax } from './labels'
 import { RULE_FIELDS } from './source'
@@ -293,18 +294,19 @@ export function cleanLabel(d: Raw, now: number) {
 
 // ---- Pieces (pieces.ts): their setups point at cards, planes and documents, all given their new ids here.
 
-const PIECE_KINDS = ['plane', 'matrix', 'table', 'documents', 'document', 'kanban', 'timeline'] as const
+const PIECE_KINDS = ['plane', 'matrix', 'table', 'documents', 'media', 'kanban', 'timeline'] as const
 
 export function cleanPiece(d: Raw, now: number, ids: Ids) {
-  const kind = oneOf(d.kind, PIECE_KINDS)
+  // A file's `document` piece is a media piece (D-515).
+  const kind = d.kind === 'document' ? 'media' : oneOf(d.kind, PIECE_KINDS)
   const x = num(d.x)
   const y = num(d.y)
   const w = size(d.w)
   const h = size(d.h)
   if (!kind || x === undefined || y === undefined || !w || !h) return null
-  const docId = kind === 'document' ? ids.doc(d.docId) : undefined
+  const docId = kind === 'media' ? ids.doc(d.docId) : undefined
   // A document on its own that didn't come over (someone else's private one) shows nothing.
-  if (kind === 'document' && !docId) return null
+  if (kind === 'media' && !docId) return null
   const lens = kind === 'matrix' || kind === 'table'
   const matrix = kind === 'matrix' ? cleanMatrix(d.matrix, ids) : undefined
   const table = kind === 'table' ? cleanTable(d.table, ids) : undefined
@@ -441,7 +443,7 @@ function cleanTable(v: unknown, ids: Ids) {
 function cleanDocumentsSetup(v: unknown) {
   const t = obj(v)
   const sort = obj(t?.sort)
-  const kinds = strings(t?.kinds, 4, 20).filter((k) => (DOC_KINDS as readonly string[]).includes(k))
+  const kinds = strings(t?.kinds, DOC_KINDS.length, 20).filter((k) => (DOC_KINDS as readonly string[]).includes(k))
   return compact({
     view: oneOf(t?.view, DOC_VIEWS) ?? 'table',
     kinds: kinds.length ? kinds : undefined,
@@ -589,6 +591,30 @@ export function cleanFileDocument(d: BundleDocument, now: number, ids: Ids) {
   })
   const thumb = str(d.thumb, 400)
   return { summary, file, contentType, ...(thumb?.startsWith('files/') && { thumb }) }
+}
+
+// A link (D-515): its address and what the site said of itself; its preview picture, when it had one, named in the
+// file (`thumb`) for the importer to upload. Null when it's broken.
+export function cleanLinkDocument(d: BundleDocument, now: number, ids: Ids) {
+  const url = str(d.url, URL_MAX)?.trim()
+  if (d.kind !== 'link' || !url || !/^https?:\/\/\S+$/.test(url)) return null
+  const summary = compact({
+    kind: 'link' as const,
+    title: str(d.title, DOC_LIMITS.title)?.trim() || url.slice(0, DOC_LIMITS.title),
+    excerpt: str(d.excerpt, DOC_LIMITS.excerpt),
+    origin: 'link' as const,
+    name: str(d.name, AUTHOR_NAME_MAX) || undefined,
+    shared: d.shared === true,
+    size: 0,
+    url,
+    siteName: str(d.siteName, SITE_NAME_MAX),
+    lookedAt: int(d.lookedAt, 0, Number.MAX_SAFE_INTEGER),
+    frameable: typeof d.frameable === 'boolean' ? d.frameable : undefined,
+    folderId: ids.folder?.(d.folderId),
+    ...times(d, now),
+  })
+  const thumb = str(d.thumb, 400)
+  return { summary, ...(thumb?.startsWith('files/') && { thumb }) }
 }
 
 export function cleanDocument(d: BundleDocument, now: number, ids: Ids) {

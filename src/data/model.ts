@@ -72,10 +72,11 @@ export type JoinRequest = {
 // x/y is its top-left corner.
 // A matrix (D-204): two lists crossed, its cells filled; its setup on the piece, its cells in `cells`.
 // A table (D-209): rows from rules, columns of the cards' fields and its own; its own columns' values in `cells`.
-// Documents (D-232): `documents` lists them, `document` shows one on its own.
+// Documents (D-232): `documents` lists them; `media` (D-515) shows one on its own: an image, a link, a PDF, a written
+// document, a report. Stored `document` before the move, read as `media` (kindOfPiece).
 // A kanban (D-251): its columns on the piece, its tasks in `tasks`.
 // A timeline (D-262): kanbans' tasks on a row of days, by due day; which kanbans and its rows on the piece.
-export type PieceKind = 'plane' | 'matrix' | 'table' | 'documents' | 'document' | 'kanban' | 'timeline'
+export type PieceKind = 'plane' | 'matrix' | 'table' | 'documents' | 'media' | 'kanban' | 'timeline'
 export type Piece = {
   kind: PieceKind
   x: number
@@ -87,7 +88,7 @@ export type Piece = {
   table?: TableSetup
   // A documents list's view, kinds, sort, page size (D-232).
   documents?: DocumentsSetup
-  // The document a document piece shows (D-232).
+  // The document a media piece shows (D-232, D-515).
   docId?: string
   // A kanban's columns (D-251).
   kanban?: KanbanSetup

@@ -38,7 +38,7 @@ const MIXED: WithId<Doc>[] = [
 const mixed = (ws: typeof PAZAR): typeof PAZAR => ({
   ...ws,
   documents: MIXED,
-  pieces: [...ws.pieces, { id: 'doc-on-canvas', kind: 'document', docId: 'doc-pricing', x: 2600, y: 1400, w: 600, h: 375, name: '08 Pricing', createdAt: AT, updatedAt: AT }],
+  pieces: [...ws.pieces, { id: 'doc-on-canvas', kind: 'media', docId: 'doc-pricing', x: 2600, y: 1400, w: 600, h: 375, name: '08 Pricing', createdAt: AT, updatedAt: AT }],
 })
 const LONG = 'Everything we heard in the second round of interviews with office managers in Kreuzberg, Neukölln and Mitte, in the order we heard it'
 const many = (ws: typeof PAZAR): typeof PAZAR => ({

@@ -32,7 +32,7 @@ const { SAMPLE_RELEASES } = await import(at('src/onboarding/releases.sample.ts')
 // empty states' lines stay short, at 25).
 const MAX = { title: 6, body: 40, pages: 8, line: 25 }
 // Piece kinds made elsewhere than the `+` menu: a document comes out of a documents list or a dropped file (D-232).
-const NOT_IN_PLUS = ['document']
+const NOT_IN_PLUS = ['media']
 const PENDING_FILE = 'scripts/lessons-pending.json'
 const problems = []
 const bad = (msg) => problems.push(`lessons: ${msg}`)

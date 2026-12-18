@@ -296,7 +296,7 @@ export const LESSONS: readonly Lesson[] = [
     trigger: [{ event: 'piece-made' }],
     pages: [
       { title: "It's in edit mode", tab: 'edit', body: 'A new piece starts in edit mode: its left edge turns black and its name is typed there. Drag it to move it, pull an edge or a corner to resize it. Hold `alt` to move off the grid.', scene: 'edit-move-resize' },
-      { kinds: [...LENSES, 'document'], title: 'Framed or unframed', tab: 'frame', body: "Framed, it's a window you open to work in. `unframe` on its left edge lays it on the canvas at its own size, live: click and type in it right there. Point at it and `frame` puts it back.", scene: 'unframe' },
+      { kinds: [...LENSES, 'media'], title: 'Framed or unframed', tab: 'frame', body: "Framed, it's a window you open to work in. `unframe` on its left edge lays it on the canvas at its own size, live: click and type in it right there. Point at it and `frame` puts it back.", scene: 'unframe' },
       { kinds: STICKING, title: 'Stick it to a plane', tab: 'stick', body: "Drop it near a plane's edge and it sticks: it reads only that plane's cards and moves with it. `link to…` picks a plane by name. Point at the seam or the line to a far plane: `unlink` lets go.", scene: 'stick' },
       { title: 'Other canvases', tab: 'canvas', body: '`move to…` on its left edge takes the piece to another canvas, or to a new one you name right there. `also on…` puts the same piece on one more canvas; `⧉ 2` then says it is on two.', scene: 'canvases-share' },
       { title: "Done when you're done", tab: 'done', body: 'Press `done` on its left edge to leave edit mode: it looks just as it did in edit. Pieces only move in edit mode, so nothing shifts by accident; `edit` brings it back.', scene: 'edit-done' },
@@ -443,7 +443,7 @@ export const LESSONS: readonly Lesson[] = [
   },
   {
     id: 'doc-place', v: 2, format: 'lesson', roles: EDITORS, area: 'documents', since: 'D-234, D-349',
-    trigger: [{ event: 'piece-made', when: { kind: 'document' } }], after: ['piece-made'],
+    trigger: [{ event: 'piece-made', when: { kind: 'media' } }], after: ['piece-made'],
     pages: [{ title: 'A document on the canvas', body: 'A placed document is a window anyone here can read. Unframe it to read it on the canvas itself.', scene: 'doc-place' }],
   },
 

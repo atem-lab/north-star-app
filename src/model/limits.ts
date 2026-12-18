@@ -39,6 +39,8 @@ export const PHOTO_MAX = 2000
 // A competitor's short facts (pricing, audience) and any card's web address (D-164).
 export const FACT_MAX = 2000
 export const URL_MAX = 2000
+// A link's site name, as the site gives it (D-515).
+export const SITE_NAME_MAX = 200
 // A competitor feature's category (D-164).
 export const CATEGORY_MAX = 100
 // What a feature is judged on (D-133): one criterion.

@@ -45,5 +45,15 @@ export async function exportWorkspace(wid: string, uid: string, workspace: { nam
     }),
   )
   const sent = carried.filter((d): d is BundleDocument => !!d)
-  return { bundle: { ...makeBundle(workspace, data, [...documents, ...sent]), files }, leftOut: summaries.size - textual.length - sent.length }
+  // Links (D-515): always, their preview picture with them where files are kept (a link without it still travels).
+  const links = await Promise.all(
+    [...summaries.values()].filter((d) => d.kind === 'link').map(async (d): Promise<BundleDocument> => {
+      const { uid: _uid, thumbPath, ...rest } = d
+      if (!filesAvailable || typeof thumbPath !== 'string') return rest
+      const thumb = `files/${d.id}/${thumbPath.split('/').pop()}`
+      files[thumb] = await bytes(thumbPath).catch(() => new Uint8Array())
+      return { ...rest, ...(files[thumb].length && { thumb }) }
+    }),
+  )
+  return { bundle: { ...makeBundle(workspace, data, [...documents, ...sent, ...links]), files }, leftOut: summaries.size - textual.length - sent.length - links.length }
 }

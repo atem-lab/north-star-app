@@ -1,0 +1,259 @@
+# Media: pictures, video, sites and embeds (a plan, not decided)
+
+_2026-12-18. Agreed (D-514): §9 taken as recommended. M0 done: look A picked (D-515, `.demo/media/`). M1 planned in §8b; M1.1 built (data, rules reading both kinds, `scripts/move-media.mjs`; rules not deployed)._
+
+Today a workspace can hold an image or a PDF only as a **document** (D-232, D-425): uploaded, kept in Storage,
+shown in a documents list, the document piece or the reader. There is no video, no site, no embed, and nothing you
+can *do* with a picture beyond looking at it. This plan treats all of it as one family, **media**, split by how it
+behaves, not by its file type.
+
+## 1. Kinds, by how they behave
+
+| Behaviour | What | Comes from |
+|---|---|---|
+| **Still** | image, a PDF's page, a site's picture, a link's card (title, text, image) | upload, paste, a link |
+| **Plays** | video, a GIF, audio (a voice recording, an interview) | upload, recorded in the app (audio), or a link (YouTube, Vimeo, Loom) |
+| **Live** | a site that lets itself be framed, a known embed (Figma, Miro, Google Slides/Sheets/Docs, Loom, CodePen, Spline, Typeform) | a link |
+
+One rule ties them together: **at rest everything is still.** A video shows its poster, a recording its waveform, a site its picture or its
+card, an embed its picture. It only plays or goes live when someone asks (§4). This keeps the canvas fast, keeps
+pan and zoom working (a live frame would catch the pointer), and means 50 media pieces cost as much as 50 pictures.
+
+## 2. What a site allows (measured 2026-12-18)
+
+A site can refuse to be shown inside another one (`X-Frame-Options`, CSP `frame-ancestors`). Of 12 common sites
+tried, 10 refuse (axelspringer.com, stripe, notion, linear, github, google, figma.com, producthunt, apple, vercel);
+only Hacker News and Wikipedia allow it. So **a site is a card and a picture first, live only when it allows it.**
+
+Never: fetching the site through our server and removing that header. It breaks the site's scripts and logins, and
+serves someone else's page from our domain (a security and legal problem). Signing in inside a frame mostly won't
+work either (Safari and Firefox block the site's cookies there): a live site is its public page.
+
+## 3. Data: one item, shown in many places
+
+Media is **what it is** (one item) apart from **where it's shown** (a piece, a document, a message, a card):
+
+```
+workspaces/{wid}/media/{id}   (or documents/{id} grown: §9 A)
+  kind        image | video | audio | site | embed
+  source      upload | link | snapshot
+  url?        the link as given (site, embed, video link)
+  provider?   youtube | vimeo | loom | figma | miro | google | … (known embeds only, from one list)
+  frameable?  the server's answer for a site (§5), with when it was asked
+  title, excerpt, siteName?, favicon?   from the site's own preview tags (Open Graph, oEmbed)
+  path?, posterPath?, thumbPath?        files in Storage
+  width?, height?, duration?
+  peaks?      a recording's waveform, a few hundred numbers, drawn without fetching the file
+  shared, uid, name, createdAt, updatedAt   as documents
+pieces/{id}  kind 'media'  mediaId, look: still | card | live, crop?, start?, end?
+```
+
+The same item can stand in a piece on the canvas, inside a written document (Tiptap's image or embed block), in a
+Talk message (a link turns into its card), and as a card's picture (a competitor's site, its logo). Deleting the
+item asks where it still stands, as a shared piece does (D-313).
+
+## 4. Interaction on the canvas
+
+- **Paste or drop anything.** An image file, a video file, a URL: dropped or pasted on the canvas it becomes the
+  right media piece where it was let go; on a plane, in a document, in Talk the same. This is the main door, before
+  any menu.
+- **A video** plays in place on the canvas with our own controls (play, the time line, sound), not the browser's:
+  our controls don't catch pan and zoom. Only one plays with sound at a time.
+- **A recording** is a waveform with its name, length and who recorded it; it plays in place with our controls
+  (play, a press on the wave to jump, speed 1× / 1.5× / 2×), and keeps playing while you move round the canvas, a
+  small bar at the foot saying what is playing. Made by uploading a file (mp3, m4a, wav, webm, ogg) or **recorded
+  in the app** (the browser's microphone, after asking; the `+`'s `record`, a stop button, then it's placed). Its
+  use here: a customer interview put on the plane beside the customer's card, a founder's voice note.
+- **A live site or embed** is a picture until it is **focused** (as a plane is, D-184) or pressed with `use it`;
+  then the frame takes the pointer and the keys, with a band saying so and Escape giving them back to the canvas.
+  Only what's on the screen is live (`visible.ts`), at most a few at once; past that the oldest turns back into its
+  picture.
+- **Always there:** `open ↗` in a new tab, `refresh` for a picture, `download` for an upload.
+
+### Things we could build on top (the interesting part)
+
+1. **Pins.** A point on an image or site picture, a moment in a video or a recording (`1:24`), becomes a Talk thread about that
+   point (D-192's comments, with a place inside the media). The most useful one: "this button on their pricing page".
+2. **Clips and crops.** A piece shows only part of an item: a video from 0:40 to 1:10, a region of a screenshot. The
+   item is kept once.
+3. **Watching together.** Whoever presses play leads; people following them (D-067) see the same moment. Presence
+   already carries the rest.
+4. **A site over time.** Each `refresh` of a site's picture is kept with its date: a competitor's page as it changed,
+   two dates side by side.
+5. **A recording written out.** Its words as text (a speech-to-text model on the agent's key, D-434), each line at
+   its moment, a press playing from there; a line quoted into a card's evidence (D-137) with its moment. The most
+   useful for interviews; a cost per minute, so asked for, never by itself.
+6. **Click-through mocks.** Areas on a picture link to another picture: the startup's app as a clickable story from
+   screenshots, played in focus. The biggest one; only if 1–4 land well.
+
+## 5. Server
+
+One function, `lookLink(url)` (`callFunction`, a part loaded when a link is pasted): fetches the page once, reads its
+headers (frameable or not), its preview tags and the known embed providers' oEmbed, and returns the kind, title, text,
+image and the embed address. The agent's `read_site` (D-502) fetches pages already; the two share their fetch.
+
+A site's **picture** needs a browser on the server (headless Chrome in a Cloud Function, 1–2 GB of memory, a few
+seconds a picture). Costs a little per picture, so: made on paste and on `refresh`, never on a timer; one workspace
+limited per day. Its file goes to Storage like any upload.
+
+## 6. Files and cost
+
+- Images stay at 10 MB. Video needs much more (say 200 MB) and must stream: today a file is read whole through the
+  rules (`getBlob`, D-425), which is fine for a picture and wrong for a video. A video needs a short-lived signed
+  address from a function (minutes, per person), never a lasting download link.
+- Storage and download traffic for video cost real money at scale. **Video links first** (YouTube, Vimeo, Loom cost
+  us nothing), uploads after, with a limit per workspace.
+- A recording up to 100 MB (about an hour as m4a). A short one can be read whole as an image is; past a few MB it
+  streams the way video does.
+- The poster, the thumbnail and a recording's peaks are made in the browser on upload (as `fileFacts.ts` does for images today).
+
+## 7. Safety
+
+- Frames are `sandbox`ed (scripts, forms and pop-ups on; never our own origin) and never shown under the ASCII
+  effect (a hard rule).
+- Known embeds come from one list with their exact addresses; any other site only by the server's answer.
+- The app gets a `frame-src` policy once frames exist.
+- A link from a person or the agent is data: the agent never opens a live frame by itself.
+
+## 8. Steps (if agreed)
+
+| Step | What | Size |
+|---|---|---|
+| M0 | Settle §9, a preview page of the looks (`.demo/media/`) | small |
+| M1 | The item (§3), `lookLink`, a pasted link becomes its card; images as a `media` piece; paste and drop | medium |
+| M2 | Sites: frameable check, live in focus; known embeds | medium |
+| M3 | Recordings: uploaded and recorded in the app, the waveform piece, playing while you move | medium |
+| M3b | Video by link (YouTube, Vimeo, Loom), our controls on the canvas | medium |
+| M4 | Pins (§4.1), then clips and crops (§4.2); a recording written out (§4.5), a cost | medium |
+| M5 | Site pictures on the server, kept over time (§4.4) | medium, a cost |
+| M6 | Uploaded video, streamed (§6); watching together (§4.3) | large |
+| M7 | Click-through mocks (§4.6), only if wanted then | large |
+
+Each step with its gallery pages, lessons, situations, flows and rules, as every feature (CLAUDE.md).
+
+## 8b. M1, step by step (D-515)
+
+**The look is A, Çerçeve** (D-515, from `.demo/media/`): a media piece is a framed piece like the others, with the
+graphite spine (D-500, D-513), a strip and glyph in media's own colour (`--kind-media`, yellow, a seventh kind tone),
+its name up the spine, its tools on the spine when pointed at, what doesn't fit in `⋯` (D-503); small on the screen
+the spine a 6 px line and the name a flag. The thing itself fills the rest, edge to edge. A badge bottom left says what
+it is (`1280 × 800`, `stripe.com`); waiting is `Light` round it and `Soft` in it; failing is the red lamp, why, one
+button, and `open ↗` (D-453, D-466).
+
+**One gold piece for every single thing** (the user, 2026-12-18: "Documents'ten dışarı çıkan ya da dışarıyla erişimi olan
+her şey bu yeni componentlerle ifade edilir"): whatever comes out of the library onto the canvas, or reaches outside
+it, is a media piece: an image, a link, and also a PDF, a written document and a report, taken from Docs or dropped.
+The `document` piece goes into it. The spine says what each is (`image`, `link`, `pdf`, `document`); the colour is
+media's for all. A **documents list** stays its own piece (a view of Docs, its blue): it is the library, not a thing
+out of it.
+
+**What M1 holds:** pictures and link cards on the canvas, put there by paste and drop, and every document piece moved
+into the media piece. Not in M1: sites live and their
+pictures (M2, M5), recordings (M3), video (M3b), pins (M4); a plane, a written document and Talk taking media (after
+M1, on the same item); the agent placing a link (later, an op).
+
+### M1.1 Data and rules (built 2026-12-18)
+- `documents/{id}` grows a kind, **`link`**: `url` (≤ `URL_MAX`, `https?://` only), `siteName?`, `excerpt` (the
+  site's description), `title` (its title, else the address), `thumbPath?` (the site's preview picture in Storage,
+  stored by the server, §M1.2), `lookedAt` (when it was read), `origin: 'link'`, `frameable?` (for M2). `contentType` and `path` absent for a
+  link, `size` 0. Images stay `kind: 'image'` as today.
+- A new piece kind, **`media`**: `pieces/{id}` with `docId`; x/y/w/h in canvas px; it shows any document: an image or
+  a link now, a PDF, a written document or a report as the `document` piece reads them today, and recordings, video
+  and sites later. One record in `pieceKinds.tsx`, `PIECE_TONE.media`; its word on the spine is the document's kind.
+- **The `document` piece moved into it:** `scripts/move-media.mjs` (every workspace; only the
+  `kind` field changes, each piece only if unchanged since it was read; nobody needs to leave, as the app reads both)
+  turns every `kind: 'document'` piece into `kind: 'media'` with the same id, `docId`, place, size, `open` and
+  canvases; an export's `document` piece is read as `media` on import; then the rules refuse `document` (no backwards compatibility, D-335) and its code goes. The app is
+  pushed reading both before the move, and only `media` after.
+- Pasted or dropped on the canvas it is **shared at once** (D-514 B): the summary is written `shared: true` by its
+  author (the rules already allow it). Uploaded in Docs it stays private, and placing a private one still asks
+  (DocPlace).
+- Its author may refresh a link: an update touching only `title`, `excerpt`, `siteName`, `thumbPath`, `lookedAt`,
+  `updatedAt`. Every edit as today (rename, share, folder).
+- `firestore.rules` (documents: the kind, its fields, the refresh; pieces: `media` with its `docId`),
+  `src/model/clean.ts`, `shapes.ts` (`DOC_KINDS`, the piece kinds), `limits.ts` (`SITE_NAME_MAX`,
+  `LINK_LOOKS_PER_DAY`), tests/rules.test.mjs and sameLists. Export and import carry a link and its preview file as
+  they carry an image (`cleanFileDocument`). The finder finds a link by title, site and address.
+
+### M1.2 `lookLink`, the server reading a link
+A callable function (`functions/src/link.ts`, europe-west3), reached by `callFunction`: `{ wid, docId, url }` from an
+owner or editor; returns `{ title, excerpt, siteName, thumbPath?, frameable }` or a reason it couldn't.
+- **Only the open web:** `http`/`https` on 80/443; the name resolved and refused if it is a private, loopback,
+  link-local or metadata address, checked again after every redirect (at most 5); no cookies; its own plain
+  user-agent naming the product, never a person.
+- **Small and quick:** 8 s in all, the page read up to 1 MB and only if `text/html`; the preview picture up to 2 MB
+  and only `image/jpeg|png|webp|gif`, stored as it came (no image library in the functions) at
+  `workspaces/{wid}/documents/{docId}/preview.<ext>`, read later through the rules like any file.
+- **What it reads:** `og:title`, `og:description`, `og:image`, `og:site_name`, else `<title>` and the meta
+  description; whether the site allows a frame (`X-Frame-Options`, CSP `frame-ancestors`), kept for M2.
+- **Limits:** `LINK_LOOKS_PER_DAY` a workspace (300), 10 a minute a person; over them it says so. Its log holds counts
+  and the outcome, never the address.
+- The client writes the summary itself (one `tracked` step, so an undo takes it away); a preview file left by an
+  undone or failed write is swept by `sweepDocumentFiles` after a day, as today.
+
+### M1.3 The media piece
+`src/views/workspace/media/MediaPiece.tsx` (a part, `media.parts.ts`, loaded when a canvas holds one), on the piece
+spine:
+- **Image:** the picture fills the piece at its own shape (the thumbnail first, the file when it is big on the
+  screen); made at most 640 wide (its height by its shape); resized in edit from every side keeping its shape (alt
+  free), never under 160 on its short side; badge `W × H`. Tools: `see it whole` (DocReader's window, D-371),
+  `download`, `⋯`.
+- **Link:** the preview picture on top at 1200 : 630, then the site's name, the title (two lines) and the description
+  (three); 420 × 360 to start. Tools: `open ↗` (a new tab, `noopener`), `read it again` (its author; the server again),
+  `⋯`. While read: `Light` round the piece, `Soft` inside, `reading the link…` never written (D-453): the address
+  shown, quiet. Couldn't be read: the card still made with the address, the red lamp and why (`the site didn't
+  answer`, `not a web page`, `refused us`), `try again`.
+- Right-click and `⋯`: one menu (D-503's): open or see it whole, read it again, copy the address, comment, move
+  to…, also on…, delete (from here; the item stays in Docs).
+- Zoomed out: a line and a flag as every framed piece. Light theme: as every piece.
+
+- **A PDF, a written document, a report:** the reading the `document` piece does today, unchanged inside the media
+  piece: its title and text at reading size, cut with a fade, unframed up to 6000 px, its focus the same page as the
+  reader (DocPane), `− 100 % +`, "on this page". Its tools: `read`, `download`, `⋯`; a written one `edit` for who may.
+  Taken from Docs (a row's `↗`, dragged out) it lands as a media piece; a private one still asks first (DocPlace).
+
+### M1.4 Paste and drop
+- **Drop** on the empty canvas (CanvasView's `dropFiles`): an image becomes a media piece where it was let go, shared;
+  several images in a short row; a PDF or `.md` a media piece too, private and asked first as today; anything else said in a toast.
+  On a documents list, as today (into Docs).
+- **Paste** on the canvas (⌘V / Ctrl+V), not while typing: an image in the clipboard → a media piece at the view's
+  middle on the first clear spot; one address alone (`https?://…`) → a link piece there, read at once; otherwise
+  today's paste (the cards copied). In a plane's focus: today's paste only (media on planes later).
+- Each is one undo step: the piece and its document together (a cascade, D-046).
+
+### M1.5 Docs and the rest
+- Docs: a link is a row like any document (its site and address on the second line, a `↗`), opens in the reader as its
+  card with `open ↗`; images as today. Its kind's mark and filter (`kinds`) include `link`.
+- Gallery: `MediaPiece.gallery.tsx` (image wide and tall, link with and without a picture, reading, failed, pointed
+  at, small, light), PieceSpine's gallery with the new kind; check:gallery.
+- Lessons: the document piece's lesson becomes the media piece's (made: paste a link or a picture, take a document out
+  of Docs, what each does; its version bumped), a line in `releases.ts`; check:lessons.
+- The agent: wherever it makes or reads a `document` piece (`create_piece`, the map, `place`), it says `media`; its
+  prompt's words for pieces too.
+- Situations and flows: a media piece's situations (image, link, reading, failed; viewer); flows "paste a link" (a
+  card, read, open), "drop a picture" (where it lands, undo takes it away), "paste while typing" (nothing placed);
+  the inventory covers `lookLink` and its fault.
+- Loads: the piece a part with its budget, `lookLink` through `callFunction`; check:bundle and measure:loads.
+- Deploys (asked first): the function, the Firestore rules.
+
+### Order
+M1.1 (data, rules reading both kinds, tests) → M1.2 (the function, on the emulators with a few real sites) → M1.3
+(the piece, gallery first: images, links, then the reading kinds moved over from `DocumentPiece`) → M1.4 (paste and
+drop) → M1.5 (Docs, lessons, the agent, situations, flows, loads) → the user sees it in the real app → deploy the
+function and the rules (both kinds) and push → the move, run live by the user → the rules refuse `document`, its code
+deleted, pushed.
+
+## 9. Decided (D-514, as recommended)
+
+- **A. Where items live.** (1) Grow `documents` (it already holds images and PDFs, with folders, sharing, the finder
+  and export), the Docs place becoming "files"; or (2) a new `media` collection beside it. Recommendation: (1) one
+  library under the hood, because two libraries would split folders, sharing and search; on screen it can still be
+  shown apart.
+- **B. Private or shared by default.** Documents start private (D-232). Recommendation: a pasted picture or link on
+  the canvas is shared at once (it was put where everyone looks); an upload in Docs stays private as today.
+- **C. Which interactions first**, after M1–M3: pins, clips, a site over time, watching together, click-through mocks.
+  Recommendation: pins first.
+- **D. Video uploads at all**, or links only for now. Recommendation: links only until someone needs uploads.
+- **E. Site pictures on the server** (a cost per picture) or only the card. Recommendation: yes, with a daily limit.
+- **F. Recordings:** uploads only, or recorded in the app too; written out to text, and on whose key.
+  Recommendation: both ways in at M3; the text in M4, asked for per recording, on the agent's key.

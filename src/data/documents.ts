@@ -24,7 +24,7 @@ import { DOC_LIMITS, type DocCol, type DocKind } from '../model/shapes'
 import { bytesOf, excerptOf, markdownSummary, NOTES_ID, wordsOf } from '../model/notes'
 
 // Where it came from: uploaded by someone, or written by the assistant.
-export type DocOrigin = 'upload' | 'assistant'
+export type DocOrigin = 'upload' | 'assistant' | 'link'
 
 // The file types a document may be; the same list is in firestore.rules (and storage.rules for files).
 const DOC_TYPES = ['text/markdown', 'image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/svg+xml', 'application/pdf'] as const
@@ -63,6 +63,12 @@ export type Doc = {
   reportKind?: ReportKind
   // The folder it's in (D-415, folders.ts); none: at the top.
   folderId?: string
+  // A link's (D-515): its address, the site's own name, when the server read it and whether the site lets itself be
+  // framed (for M2); its title and excerpt are the site's, its preview picture `thumbPath`.
+  url?: string
+  siteName?: string
+  lookedAt?: number
+  frameable?: boolean
   createdAt: number
   updatedAt: number
 }

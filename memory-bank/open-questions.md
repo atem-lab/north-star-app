@@ -65,3 +65,5 @@ long they are kept before any of it is on.
 _Q-041 (situations: the page, the pictures, when) was answered in D-472: the user took the recommendations._
 
 _Q-042 (card types made by people) was answered by D-499._
+
+_Q-043 (media: pictures, video, sites and embeds) was answered by D-514: the user took the recommendations._

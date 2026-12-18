@@ -9346,3 +9346,39 @@ the strip as the frame, a wider strip; for the seam a muted band, a thin line li
 check:flows seam and spine; in headless Chrome on the situations' stage, dark and light: rest, edit, a tool pointed
 at in both, the tag, the seam's and the line's `unlink`, the left edge dragged (the box grew left). **Not yet:** the
 user to see it in the real app; touch.
+
+### D-514 · 2026-12-18 · Agreed, not built (the user: "önerilerine katılıyorum, M0'ın önizleme sayfasını yap"; before: "img falan da koyabiliyorum app e documents üzerinden belki daha genel düşünüp düzgün bir plan çıkaraibliriz … interactionlı şeyler … static ve static olmayan olarak"; "ses kaydı yükleme de canvasa koyma özelliği de istiyorum"): media, pictures, video, recordings, sites and embeds as one family
+**What:** docs/specs/media.md, its §9 taken as recommended. Media by how it behaves: still (an image, a PDF's page, a
+site's picture, a link's card), plays (video, a GIF, a recording), live (a site that allows a frame, a known embed);
+at rest everything is still, it plays or goes live only when asked (focus or `use it`, Escape back). (A) Items kept
+in `documents` grown into one library (the Docs place becoming its files), shown apart where it helps. (B) Pasted or
+dropped on the canvas it is shared at once; an upload in Docs stays private (D-232). (C) After M1–M3 pins come first
+(a point on a picture, a moment in a video or a recording, as a Talk thread). (D) Video by link only (YouTube, Vimeo,
+Loom) until someone needs uploads. (E) A site's picture taken on the server, made on paste and `refresh`, a daily
+limit per workspace. (F) Recordings uploaded and recorded in the app, at M3; written out to text in M4, asked for per
+recording, on the agent's key. Never: a site fetched through our server with its frame header removed.
+**Why:** 10 of 12 common sites refuse a frame (measured 2026-12-18), so a site is a card and a picture first; a
+still-at-rest rule keeps pan, zoom and speed; one library keeps folders, sharing, the finder and export whole.
+**Alternatives:** a separate `media` collection; video uploads now; only a link's card, no picture.
+**Next:** M0, a preview page of the looks (`.demo/media/`, port 5471), then M1. **Not yet:** everything.
+
+### D-515 · 2026-12-18 · Planned, not built (the user, from `.demo/media/`: "Çerçeve görünümü olsun, M1'i planla"; then "Documents'ten dışarı çıkan ya da dışarıyla erişimi olan her şey bu yeni componentlerle ifade edilir … docuemtnsten bir şeyi canvasa aktarınca document olarak geçiyor ama her türlü şey bu altın rengi component altına girse güzel olur"): media pieces in look A, one gold piece for every single thing, and M1's plan
+**What:** a media piece is framed like the other pieces: the graphite spine (D-500, D-513) with a strip and glyph in
+media's own colour (`--kind-media`, yellow, a seventh kind tone), its name up it, its tools on it when pointed at,
+`⋯` for what doesn't fit; small, a 6 px line and a flag; the thing edge to edge beside it. M1 (docs/specs/media.md
+§8b): a `link` document kind and a `media` piece kind (`docId`) for every single thing out of the library or
+reaching outside it, a PDF, a written document and a report too: the `document` piece moves into it (a move script,
+the rules then refuse `document`), its reading kept, the spine naming each thing's kind, the colour media's for all;
+a documents list stays its own piece; `lookLink`, a
+callable function reading a link's preview tags and picture on the open web only (private addresses refused, every
+redirect checked, 8 s, 1 MB, the picture ≤ 2 MB stored as it came, 300 a workspace a day, 10 a minute a person, never
+the address in its log); images and links put on the canvas by drop and paste, shared at once, one undo step with
+their document; Docs lists links. Not in M1: planes, written documents and Talk taking media, sites live, recordings,
+video, pins, the agent placing a link.
+**Why:** look A keeps one family of pieces on the canvas; B (paper with a caption) and C (bare with a flag) were the
+alternatives. One gold piece because everything taken out of Docs or brought in from outside is the same kind of
+thing on the canvas, a single item, and reads as one.
+**Alternatives:** B Baskı, C Çıplak; a `media` piece beside the `document` piece (the plan's first form, turned down
+by the user); the preview picture made smaller on the server
+(no image library in the functions; later if pictures run big).
+**Next:** M1.1. **Not yet:** everything in §8b.

@@ -29,8 +29,9 @@ import { boundsOf } from '../model/layout'
 type P = Piece & { id: string }
 
 // What the model may make, by the names it sees.
-export const PIECE_KINDS = ['plane', 'deck', 'matrix', 'table', 'timeline', 'documents', 'document'] as const
-const STORED: Record<string, PieceKind> = { plane: 'plane', deck: 'kanban', kanban: 'kanban', matrix: 'matrix', table: 'table', timeline: 'timeline', documents: 'documents', document: 'document' }
+// `document` is the media piece (D-515) by its older word; both make one.
+export const PIECE_KINDS = ['plane', 'deck', 'matrix', 'table', 'timeline', 'documents', 'document', 'media'] as const
+const STORED: Record<string, PieceKind> = { plane: 'plane', deck: 'kanban', kanban: 'kanban', matrix: 'matrix', table: 'table', timeline: 'timeline', documents: 'documents', document: 'media', media: 'media' }
 // The setup field each kind keeps.
 const SETUP_KEY: Partial<Record<PieceKind, 'matrix' | 'table' | 'kanban' | 'timeline' | 'documents'>> = { matrix: 'matrix', table: 'table', kanban: 'kanban', timeline: 'timeline', documents: 'documents' }
 
@@ -121,7 +122,7 @@ export function createPiece(ctx: OpCtx, args: CreatePieceArgs): Plan {
   const key = SETUP_KEY[kind]
   if (args.setup !== undefined && (!key || !args.setup || typeof args.setup !== 'object' || Array.isArray(args.setup)))
     refuse(op, key ? 'setup is an object' : `${a(KIND_NAME[kind])} has no setup`, key ? `give the ${KIND_NAME[kind]}'s setup as an object, or leave it out for a blank one` : 'leave setup out')
-  if (kind === 'document') {
+  if (kind === 'media') {
     if (typeof args.doc !== 'string') refuse(op, 'a document piece shows a document', 'give doc: the id of a document')
     const d = (ws.documents ?? []).find((x) => x.id === args.doc)
     if (!d) refuse(op, `there is no document ${args.doc}`, 'use the id of a document you can see')
@@ -175,7 +176,7 @@ export function createPiece(ctx: OpCtx, args: CreatePieceArgs): Plan {
     ...size,
     ...(name ? { name } : {}),
     ...(key && setup ? { [key]: setup } : {}),
-    ...(kind === 'document' ? { docId: args.doc } : {}),
+    ...(kind === 'media' ? { docId: args.doc } : {}),
     ...(host ? { stuckTo: host.id } : {}),
     ...(canvas !== MAIN ? { canvasId: canvas } : {}),
     createdAt: now,

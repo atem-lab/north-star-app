@@ -224,7 +224,8 @@ export function stepEvents(base: SnapLike, after: SnapLike, ctx: StepCtx): Learn
     // A workspace's own type's card (`cards`, D-502) by its doc's type.
     const type = CARD_COLLECTIONS[col] ?? (col === OWN_CARDS && isOwnTypeId(data?.type as string) ? (data!.type as string) : undefined)
     if (col === 'pieces') {
-      const kind = String(data.kind)
+      // A piece stored `document` is a media piece (D-515).
+      const kind = data.kind === 'document' ? 'media' : String(data.kind)
       if (created) {
         add('piece-made', { kind, holds: kind === 'kanban' ? ((data.kanban as { holds?: string } | undefined)?.holds ?? 'tasks') : 'none' }, `plane:${id}`)
         continue

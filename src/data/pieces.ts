@@ -70,7 +70,7 @@ export function addPiece(wid: string, kind: PieceKind, at: [number, number], oth
       ...(size ? { size } : {}),
       ...named,
       ...(start ? { setup: JSON.parse(JSON.stringify(start)) } : {}),
-      ...(kind === 'document' && docId ? { doc: docId } : {}),
+      ...(kind === 'media' && docId ? { doc: docId } : {}),
     })
     return { plans: [plan], value: plan.ids.$new }
   }, '')
@@ -118,7 +118,7 @@ export function openPiece(wid: string, piece: Piece & { id: string }, open: bool
 // Already shared: an op (S6: create_piece). Shared in the same step: a plain batch, as before (documents aren't an ops
 // collection yet).
 export async function placeDocument(wid: string, d: Pick<Doc, 'shared' | 'kind' | 'width' | 'height'> & { id: string }, at: [number, number], others: Box[], share: boolean) {
-  const base = PIECE_SIZE.document
+  const base = PIECE_SIZE.media
   const size = d.kind === 'image' && d.width && d.height ? { w: base.w, h: snap(Math.max(PIECE_MIN.h, Math.min(1200, (base.w * d.height) / d.width))) } : base
   const box = { x: snap(at[0] - size.w / 2), y: snap(at[1] - size.h / 2), ...size }
   Object.assign(box, nearClear(box, others))

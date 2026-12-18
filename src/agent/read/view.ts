@@ -51,7 +51,7 @@ export function view(ws: ReadWs, ids: Ids, a: ViewArgs): ToolResult {
     case 'documents':
       res = documentsView(ws, ids, d, p, a.page)
       break
-    case 'document':
+    case 'media':
       res = p.docId && d.docs.has(p.docId) ? readDocument(ws, ids, { id: p.docId, range: a.page && a.page > 1 ? `page ${a.page}` : undefined }) : { text: `${ids.short('piece', p.id)} document: its document is not here (private to someone else, or gone).` }
       break
   }
@@ -337,7 +337,7 @@ const DOC_LINES = 250
 
 export function readDocument(ws: ReadWs, ids: Ids, a: ReadDocArgs): ToolResult {
   ws = clean(ws)
-  const r = resolve(ws, ids, a.id, ['document', 'piece'], (k, id) => k === 'document' || derive(ws).pieces.get(id)?.kind === 'document', 'document')
+  const r = resolve(ws, ids, a.id, ['document', 'piece'], (k, id) => k === 'document' || (derive(ws).pieces.get(id) ? kindOfPiece(derive(ws).pieces.get(id)!) === 'media' : false), 'document')
   if (!('id' in r)) return { text: unclear(a.id, r) }
   const d = derive(ws)
   const docId = r.kind === 'piece' ? d.pieces.get(r.id)?.docId : r.id

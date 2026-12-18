@@ -78,7 +78,7 @@ c5 —solves→ c3
 - d1 · markdown · "Interview notes — Anna" · by Alice · 2026-09-21 — Anna runs two cafés and loses orders every morning.
 </workspace_content>
 
-=== view(p10) · document
+=== view(p10) · media
 # d1 markdown "Interview notes — Anna" · by Alice · 50 words
 <workspace_content author="Alice">
 1│ # Interview notes — Anna

@@ -4,7 +4,7 @@ import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
 
 const AT = PAZAR.workspace.createdAt + 9 * 24 * 3600 * 1000
-const DOC: WithId<Piece> = { id: 'doc-piece', kind: 'document', docId: 'doc-interviews', x: 0, y: 0, w: 600, h: 375, name: '08 Interviews', createdAt: AT, updatedAt: AT }
+const DOC: WithId<Piece> = { id: 'doc-piece', kind: 'media', docId: 'doc-interviews', x: 0, y: 0, w: 600, h: 375, name: '08 Interviews', createdAt: AT, updatedAt: AT }
 const add = (ws: typeof PAZAR) => ({ ...ws, pieces: [...ws.pieces, DOC] })
 
 export default example({

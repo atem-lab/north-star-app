@@ -254,7 +254,7 @@ Lines 1–60 of 94 (page 1/2). Next: page 2. Or query deck=… with column, assi
 - d1 · markdown · "Interview notes" · by Sofia Rossi · 2026-10-29 — The VAT return is the moment of pain. Everything else is a nice-to-have until that is solved. Alrea…
 </workspace_content>
 
-=== view(p12) · document
+=== view(p12) · media
 # d1 markdown "Interview notes" · by Sofia Rossi · 362 words
 <workspace_content author="Sofia Rossi">
 1│ # Interview notes

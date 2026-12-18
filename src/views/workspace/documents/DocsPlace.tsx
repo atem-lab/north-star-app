@@ -40,8 +40,9 @@ import { DocRead } from './DocumentPiece'
 import { DocWrite } from './DocReader'
 import { readDoc, uploadFiles, useDocActions, type DocAct } from './Documents'
 import styles from './DocsPlace.module.css'
+import { isMedia } from '../../../model/pieces'
 
-const KIND_WORD: Record<Doc['kind'], string> = { markdown: 'md', report: 'report', image: 'image', pdf: 'pdf' }
+const KIND_WORD: Record<Doc['kind'], string> = { markdown: 'md', report: 'report', image: 'image', pdf: 'pdf', link: 'link' }
 
 function Reading({ d }: { d: WithId<Doc> }) {
   const { wid } = useWs()
@@ -162,7 +163,7 @@ function FolderRow({ f, count, editor, line }: { f: WithId<Folder>; count: numbe
 function DocRow({ d, path }: { d: WithId<Doc>; path?: string }) {
   // Shown on a canvas on its own (a document piece, D-234): said, as the threads say where they are.
   const { pieces } = useWs()
-  const placed = pieces.some((p) => p.kind === 'document' && p.docId === d.id)
+  const placed = pieces.some((p) => isMedia(p) && p.docId === d.id)
   const renaming = useDocsAt((s) => s.renaming === d.id)
   if (renaming)
     return (
@@ -279,7 +280,7 @@ export function DocsPlace({ page = false }: { page?: boolean }) {
 // name and a line under it goes back. On the foot a dock, as a piece in focus has: how the list is shown, or what can
 // be done with the document read. What makes things (a folder, a document, an upload) is the HUD's middle on the left.
 
-const KIND_NAME: Record<Doc['kind'], string> = { markdown: 'md', report: 'reports', image: 'images', pdf: 'pdfs' }
+const KIND_NAME: Record<Doc['kind'], string> = { markdown: 'md', report: 'reports', image: 'images', pdf: 'pdfs', link: 'links' }
 const ALL_KINDS = 'all'
 const VIEWS = ['list', 'shelf'] as const
 const TOP = 'All files'
@@ -508,7 +509,7 @@ function Contents({ s, view }: { s: Shown; view: (typeof VIEWS)[number] }) {
 function useDocFacts(d: WithId<Doc>, me: string | undefined) {
   const { pieces } = useWs()
   const renaming = useDocsAt((x) => x.renaming === d.id)
-  return { placed: pieces.some((p) => p.kind === 'document' && p.docId === d.id), by: d.uid === me ? 'you' : d.name, renaming }
+  return { placed: pieces.some((p) => isMedia(p) && p.docId === d.id), by: d.uid === me ? 'you' : d.name, renaming }
 }
 
 // Its name typed over where it stands, in its line's or its sheet's box.
