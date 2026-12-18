@@ -1922,3 +1922,12 @@ on main; pushed by another session's push; the rules deployed 2026-12-18, the wo
   repeats' names, the inventory, gallery:live for the panels, card-types' flows (6) and situations (20; four of them fail
   on the code before). firestore.rules changed in a comment only: nothing to deploy. Not seen by eye in the real app.
 - A workspace downloads 960.7 KB over its budget of 960 (959.9 before these): the user's call.
+
+## Done (card types phase 5, how types link, D-517, 2026-12-18)
+- 5.1 the model (1aa1f378), 5.4 the map (75b3547b), 5.2 written (1e824e0a, e3e86ef2), 5.3 the panel (in D-516's step 3,
+  957e6a9d), 5.5 lesson v3, scene `card-type-map`, what's new, two flows, three situations (75a29d12, 4327b88a, f5a59487).
+- Found on the way: a link refused on the map lost the keyboard (now back on its type); `card-type-abilities` and
+  `media-place` played `plane-drag` in the lessons, not being in Demo.tsx's BUILT (tests/unit/builtScenes.test.ts refuses it).
+- Checked on 957e6a9d: flows 58 and the new one, situations 82, test:rules 989/0, measure:loads within its baseline;
+  unit tests 1699 on f5a59487. A worktree whose node_modules is a symlink fails flows and situations with 403s: copy it (`cp -Rc`).
+- Not done: the rules deployed, pushed, seen by the user in the real app; check:bundle over three budgets (the user's call).

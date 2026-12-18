@@ -268,4 +268,23 @@ export default [
       await f.until('the link is gone', async () => (await f.count(LINK)) === 0)
     },
   },
+  {
+    name: "D-517 a link every card of a type needs: its card's panel says so, linked there it doesn't, ⌘Z and it does again",
+    seed: { ...ABLE, cardTypes: [{ ...CREW, links: [{ to: 'idea', kind: 'relates', must: true }] }, SUPPLIER] },
+    open: lunchFocus,
+    async run(f) {
+      seeded(f)
+      await openPanel(f, 'Kitchen crew', ' [data-learn="package-band"]')
+      await f.until('its panel says what it needs', () => panelSays(f, 'needs an idea'), 5000)
+      const n = await steps(f)
+      await f.click(`${PANEL} button::-p-text(+ idea)`)
+      await f.tick(400)
+      await f.page.keyboard.type('Pre-order from home cooks')
+      await f.tick(300)
+      await f.key('Enter')
+      await f.until('it is linked, one undo step, and needs nothing', async () => (await steps(f)) === n + 1 && (await panelSays(f, 'Pre-order from home cooks')) && !(await panelSays(f, 'needs an idea')), 5000)
+      await undo(f)
+      await f.until('⌘Z: it needs an idea again', () => panelSays(f, 'needs an idea'), 5000)
+    },
+  },
 ]

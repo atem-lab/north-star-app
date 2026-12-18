@@ -9403,7 +9403,7 @@ focus's ink for a place's page (D-457), a page's tools on the breadcrumb's row o
 panel's numbered sections (D-219, D-221). Until then those stand.
 **Not yet:** all of it; the open points are in the spec.
 
-### D-517 · 2026-12-18 · Agreed, step 5.1 built (the user, from `.demo/card-relations/`: "map, from the links, only in the panel"): how card types link to each other, their order, and a missing link (D-499's phase 5)
+### D-517 · 2026-12-18 · Agreed, built (the user, from `.demo/card-relations/`: "map, from the links, only in the panel"): how card types link to each other, their order, and a missing link (D-499's phase 5)
 **What:** a workspace's own type says which types its cards link to, on a map of all the types in the card types window:
 drag from one to another, press a line's word to change it. The order of types is never set by hand: the pack first in its
 own order (D-045), then own types each after those they link to. A card without a link it needs is told so in its panel
@@ -9412,7 +9412,8 @@ own order (D-045), then own types each after those they link to. A card without 
 **Alternatives:** links as sentences or as two panels facing each other; the order dragged in the window's list or on a
 strip; a slot or a small mark on the card for a missing link.
 **Replaces:** the spec's order kept as a list the person drags (§4.4, §6).
-**Not yet:** 5.2–5.5; the agent reading these links (phase 6).
+**Built:** 2026-12-18, all five steps (card-types.md §9); the rules not deployed, not pushed.
+**Not yet:** the agent reading and setting these links (phase 6).
 
 ### D-518 · 2026-12-18 · Built (the user: "M2'yi planla. Sonra da başla ve durmadan devam et"): M2, sites used in place
 **What:** docs/specs/media.md §8c. A link whose site may be framed (`frameable`, M1.2), or a known embed (Figma, Miro,
