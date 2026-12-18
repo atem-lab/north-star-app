@@ -84,6 +84,7 @@ import { useAxisAdd } from './axisAdd'
 import { cellAt, cellsByKey } from '../../../model/table'
 import { useWhole } from '../../../state/whole'
 import { SoftBox } from '../../../ui/primitives/Soft'
+import { typeWord } from '../../../model/cardTypes'
 
 // The matrix's parts in its own px: model/world.ts (D-325).
 export const M = MATRIX_PX
@@ -752,7 +753,7 @@ function AddEntry({ which, label, style, piece, setup, shown, onPress, onAdded }
           <PromptList
             role="listbox"
             label="Cards that match"
-            entries={matches.map((c) => cardEntry(c, () => (onAdded?.(which), void addCardEntry(wid, piece.id, setup, which, c).then(done)), { hint: c.type }))}
+            entries={matches.map((c) => cardEntry(c, () => (onAdded?.(which), void addCardEntry(wid, piece.id, setup, which, c).then(done)), { hint: typeWord(c.type) }))}
             picked={options[lit] && 'card' in options[lit] ? options[lit].card.id : null}
             q={q.trim()}
             onPick={(i) => i.onSelect({ shift: false, alt: false })}

@@ -3,7 +3,7 @@
 // magenta) and the values it has other than the columns' own.
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import type { Card } from '../../../data/cards'
-import { typeCan } from '../../../model/cardTypes'
+import { typeCan, typeWord } from '../../../model/cardTypes'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { cardName } from '../../../model/cardName'
 import { CardFace } from './CardFace'
@@ -48,7 +48,7 @@ export function CardSheet({ card, field, rowField, sure, finished, selected, liv
       marks={live && !lifted}
       peersOf={card.id}
       button={live && !lifted}
-      label={`${card.type}: ${cardName(card)}`}
+      label={`${typeWord(card.type)}: ${cardName(card)}`}
       data-sheet
       data-card
       data-ccard={card.id}

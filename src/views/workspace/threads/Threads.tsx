@@ -51,6 +51,7 @@ import { presenceColor, usePresence } from '../../../data/presence'
 import { useThemeAccent } from '../../../state/theme'
 import { CardFace } from '../cards/CardFace'
 import { TypeBadge } from '../cards/TypeBadge'
+import { typeWord } from '../../../model/cardTypes'
 
 // Talk's own store (which thread is open, the list, the pins) lives in threadView.ts, apart from this big file, so the
 // places' store can read it without an import cycle (D-422).
@@ -373,7 +374,7 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
         const c = cards.find((x) => x.id === part)
         const was = text.split(CARD_SPLIT)[i + 1]
         return c ? (
-          <button /* kit-ok: a card named in a message, which shows it on the canvas */ key={i} type="button" className={styles.cardRef} style={{ '--tone': CARD_TONE[c.type] } as CSSProperties} title={`${c.type} on ${planeName(c)} · show it on the canvas`} onClick={() => onCard?.(c.id)}>
+          <button /* kit-ok: a card named in a message, which shows it on the canvas */ key={i} type="button" className={styles.cardRef} style={{ '--tone': CARD_TONE[c.type] } as CSSProperties} title={`${typeWord(c.type)} on ${planeName(c)} · show it on the canvas`} onClick={() => onCard?.(c.id)}>
             <TypeBadge type={c.type} className={styles.badge} />
             {c.title || was}
           </button>

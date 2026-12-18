@@ -22,6 +22,7 @@ import { CARD_GLYPH, PIECE_GLYPH, TEXT_GLYPH } from '../canvas/glyphs'
 import { kindRecord, type FindCtx } from '../canvas/pieceKinds'
 import type { Place } from '../canvas/goTo'
 import { cardsOn, type Place as CardPlace } from '../../../data/places'
+import { typeWord } from '../../../model/cardTypes'
 
 // A text cut round a match, a document's text as read: src/model/findIndex.ts (R8).
 
@@ -124,7 +125,7 @@ export function findGroups(data: Data, re: RegExp, here: string): Group[] {
           if (!c.title || !matchesIn(c.title, re, 1).length) return []
           const box = { x: c.x, y: c.y, w: CARD.w, h: CARD.h }
           const place: Place = { id: c.id, space: p.id, label: c.title, glyph: CARD_GLYPH, box, whole: true }
-          return [{ id: `card:${c.id}`, glyph: CARD_GLYPH, text: snippet(c.title, re), hint: c.type, tone: c.type, dest: { kind: 'place', place, target: { kind: 'space', space: p.id, key: `card:${c.id}`, k: 0 } } }]
+          return [{ id: `card:${c.id}`, glyph: CARD_GLYPH, text: snippet(c.title, re), hint: typeWord(c.type), tone: c.type, dest: { kind: 'place', place, target: { kind: 'space', space: p.id, key: `card:${c.id}`, k: 0 } } }]
         }),
         ...textRows(p.id),
       ]

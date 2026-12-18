@@ -36,6 +36,7 @@ import { usePicker } from './usePicker'
 import { AddField } from '../../../ui/primitives/AddField'
 import { CloseIcon } from '../../../ui/primitives/hudIcons'
 import { placeStoreCode } from '../places/places.parts'
+import { typeWord } from '../../../model/cardTypes'
 
 const TONE = 'var(--accent-cyan)'
 
@@ -430,7 +431,7 @@ function ForCard({ task, editor, n }: { task: Task; editor: boolean; n: number }
               tone={CARD_TONE[card.type]}
               hint="open its panel"
               onClick={() => open(card)}
-              lead={<Label className={own.cardType}>{card.type}</Label>}
+              lead={<Label className={own.cardType}>{typeWord(card.type)}</Label>}
               title={card.title || PLACEHOLDER[card.type]}
               empty={!card.title}
               end={

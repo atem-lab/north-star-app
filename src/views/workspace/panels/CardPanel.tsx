@@ -947,7 +947,7 @@ function PlanesSection({ n, card, editor }: P) {
     const b = cardBounds(cardsOn(cards, places, plane))
     const at: [number, number] = b ? [b.x + b.w + GRID + CARD.w / 2, b.y + CARD.h / 2] : [CARD.w / 2, CARD.h / 2]
     const base = cards.find((c) => c.id === card.id) ?? card
-    if (bringIn(wid, plane, [base], { cards, places, edges }, at).ids.length) useHistory.getState().say(`Brought "${card.title || `this ${card.type}`}" to ${name(plane)}`)
+    if (bringIn(wid, plane, [base], { cards, places, edges }, at).ids.length) useHistory.getState().say(`Brought "${card.title || `this ${typeWord(card.type)}`}" to ${name(plane)}`)
   }
   return (
     <PanelSection n={n} name="planes" count={on.length > 1 ? on.length : undefined} add={editor && others.length ? { label: 'place on', onClick: picker.toggle } : undefined}>

@@ -43,6 +43,7 @@ import { tableRows } from '../model/lens'
 import { lineDiff, notesOf, NOTES_ID, NOTES_TITLE, type DiffLine } from '../model/notes'
 import { cut, plural } from '../model/words'
 import { ownTypeDef } from '../model/ownTypes'
+import { typeWord } from '../model/cardTypes'
 
 // Handles are read under id keys, and `handle` itself (buildBatch's own default) is never resolved.
 const HANDLE_KEYS: ReadonlySet<string> = ID_KEYS
@@ -243,7 +244,7 @@ const canvasWhere = (n: Named, id: string) => `${n.ws.canvases.find((c) => c.id 
 const cardOf = (n: Named, id: string | undefined): Card | undefined => (id ? n.d.cards.get(id) : undefined)
 const cardName = (n: Named, id: string | undefined) => {
   const c = cardOf(n, id)
-  return c ? `${c.type} ${q(c.title, 50)}` : 'a card'
+  return c ? `${typeWord(c.type)} ${q(c.title, 50)}` : 'a card'
 }
 
 // Where a changed doc is, in the workspace that has it.
@@ -792,7 +793,7 @@ export function inNames(text: string, ws: WorkspaceCtx): string {
   const n = namedOf(ws)
   const name = (id: string): string | undefined => {
     const c = n.d.cards.get(id)
-    if (c) return `${c.type} ${q(c.title, 50)}`
+    if (c) return `${typeWord(c.type)} ${q(c.title, 50)}`
     const p = n.d.pieces.get(id)
     if (p) return `${KIND_NAME[kindOfPiece(p)]} ${q(n.d.pieceName(p), 50)}`
     const t = n.d.tasks.get(id)
