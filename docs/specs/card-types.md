@@ -370,7 +370,7 @@ What changed, by behaviour:
   constant read by a name, in double quotes; an own type's id pattern and a choice's value read from their own limits;
   a block canvas's measures from model/world.ts; ARCHITECTURE.md and PRODUCT.md say where cards and types live (P10).
 
-**Step 2.8: the old path deleted (planned 2026-12-18; steps 1 to 4 built that day).** What 2.7 left, asked first. Checked live first
+**Step 2.8: the old path deleted (planned 2026-12-18; all five steps done that day).** What 2.7 left, asked first. Checked live first
 (2026-12-18, read only, the admin SDK): 10 workspaces, every one `cardsIn: 'cards'`; nothing in `customers`,
 `problems`, `competitors`, `ideas`, `features`, `packages` or `competitorFeatures`, under any workspace or left from a
 deleted one (collection groups, all 0); `cards` 289, `items` 242, `cardTypes` 9. So every line below serves no data.
@@ -403,7 +403,8 @@ measure:loads before and after:
    The field checks above didn't fit (above). test:rules 962; deployed once the app is live and the functions are deployed, asked first.
 4. **Done 2026-12-18.** The move script and test:move deleted (scripts/move-cards.mjs, tests/move-cards.emu.mjs, its
    package.json line); docs (this table's 2.7, CLAUDE.md's commands; ARCHITECTURE.md §5 never named it).
-5. Optional, the user's call: clear `cardsIn` from the 10 live workspace docs (admin, read back first).
+5. **Done 2026-12-18 (the user: "cardsIn'i temizle").** `cardsIn` deleted from every live workspace doc (11, all
+   `'cards'`; read first, read back: 0 left), an admin write of that field only.
 
 **Phase 4: lists inside and holding cards, for any type.** The two abilities from the window, in any mix with fields:
 a card with field rows *and* a list, a card that holds cards *and* shows fields. Matching a list's rows to cards.

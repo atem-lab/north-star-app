@@ -9318,8 +9318,8 @@ Rules deployed 2026-12-18 (the user: "kuralları deploy et"), test:rules 954 fir
 user's call). The six's old collections and `cardsIn` then gone (card-types.md step 2.8, 2026-12-18: the app and
 the server's agent read and write only `cards`/`items`, the rules refuse the old collections, the move script deleted;
 pushed, functions and rules deployed that day; a type's field kind, place, key and 40-values cap tried in the rules and
-left to the app: 24 full fields go past the 1000 expressions a request may cost). **Not yet:** `cardsIn` left on the
-10 live workspace docs, read by nothing (step 5, the user's call); a refused rename leaves the typed name in the window's field until it is reopened (CommitField).
+left to the app: 24 full fields go past the 1000 expressions a request may cost). `cardsIn` deleted from the 11 live
+workspace docs the same day (step 5, the user: "cardsIn'i temizle"; read back, 0 left). **Not yet:** a refused rename leaves the typed name in the window's field until it is reopened (CommitField).
 
 ### D-513 · 2026-12-18 · Built, the user to see it in the real app (the user, from `.demo/spine-colors/`: "4 e bayıldımmmm … hem renkleri koruyoruz hemde gözü yormadan"; then "şu anki edit modu kalsın … sadece normal ve edit mode da buttonların davranışı ve görüntüsünün birbirleri ile alakalı olmasını isterim. Link için de grafit köprü olsun … bir kablo ile birbirine bağlı olanlarda linkin üzerine gelince de keşke unlink buttonu görsem"; then "edit modunda … her kenar ve köşeden olcak şekilde yap" and "Sağ tıklayınca çıkan paneldeki buttonlar gibi yapsak? … Ayrıca tool tip de buna göre güncellenmeli"): a quieter piece spine, its tools as a menu's squares, a graphite seam, unlink on the line
 **What:** (1) **At rest** a piece's spine is graphite (`--piece-card`), its kind's colour only in a strip along its

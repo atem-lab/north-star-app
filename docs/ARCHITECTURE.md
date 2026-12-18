@@ -86,8 +86,6 @@ Source of truth: `src/data/model.ts`.
 
 ```
 workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), memberIds[], roles{uid: owner|editor|viewer}, inviteCode,
-                        cardsIn? (left on the workspaces made before card-types.md step 2.8; read by nothing, written by
-                        no one since)
   members/{uid}         name, email?, photo?, joinedAt                            (people list, D-098)
   pieces/{id}           kind (plane|matrix|table|documents|document|kanban|timeline), x, y, w, h (canvas px), name?,
                         stuckTo? (a plane's id, or a kanban's for a timeline; D-210, D-262), open? (out of its window on the
