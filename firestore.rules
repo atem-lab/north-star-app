@@ -75,7 +75,7 @@ service cloud.firestore {
       return !(key in d) || d[key] in values;
     }
 
-    // Customers, problems, ideas, features and packages: cards on a plane (D-187), `pieceId` the plane.
+    // What every card has (D-187), whatever its type: on a plane, `pieceId` the plane.
     function validCard(d) {
       return isText(d.title, 200)
         && optText(d, 'body', 20000)
@@ -98,31 +98,6 @@ service cloud.firestore {
         && optText(d, 'url', 2000)
         && (!('date' in d) || (d.date is string && d.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')))
         && d.createdAt is number;
-    }
-
-    function validFeature(d) {
-      return validCard(d)
-        && optIn(d, 'priority', ['P1', 'P2', 'P3'])
-        && optIn(d, 'status', ['idea', 'planned', 'building', 'shipped'])
-        && optIn(d, 'effort', ['S', 'M', 'L'])
-        && optIn(d, 'impact', ['low', 'medium', 'high'])
-        // What it must do (D-133): a short list; the cells score against it.
-        && (!('criteria' in d) || (d.criteria is list && d.criteria.size() <= 8));
-    }
-
-    function validCompetitor(d) {
-      return isText(d.name, 200)
-        && optText(d, 'url', 2000)
-        && optText(d, 'description', 20000)
-        && optText(d, 'pricing', 2000)
-        && optText(d, 'audience', 2000)
-        && optText(d, 'notes', 20000)
-        && (!('tags' in d) || (d.tags is list && d.tags.size() <= 30))
-        // Where it operates (D-145).
-        && (!('regions' in d) || (d.regions is list && d.regions.size() <= 20))
-        && d.x is number && d.y is number
-        && isText(d.pieceId, 128)
-        && optBool(d, 'folded');
     }
 
     // Text anywhere (D-188): headings, paragraphs, sticky notes, sections (a frame with a name, w/h its size) and the
@@ -158,14 +133,6 @@ service cloud.firestore {
         // Which canvas (D-302), for text on the canvas only (on a plane it goes with the plane).
         && (!('canvasId' in d) || (d.pieceId == 'canvas' && isText(d.canvasId, 128)))
         && d.x is number && d.y is number;
-    }
-
-    // A package (D-239): a card holding a piece of the chain by id, on its plane.
-    function validPackage(d) {
-      return validCard(d)
-        && d.memberIds is list && d.memberIds.size() <= 60
-        && optIn(d, 'impact', ['low', 'medium', 'high'])
-        && optIn(d, 'effort', ['S', 'M', 'L']);
     }
 
     // Something on the workspace's canvas (D-176): a plane (D-180), a matrix, a table, documents; a box in canvas pixels.
@@ -309,16 +276,6 @@ service cloud.firestore {
         && d.updatedAt is number;
     }
 
-    function validCompetitorFeature(d) {
-      return isText(d.competitorId, 128)
-        && isText(d.name, 200)
-        && optText(d, 'description', 20000)
-        && optText(d, 'category', 100)
-        // How it's offered, and where it was seen (D-164).
-        && optIn(d, 'availability', ['free', 'paid', 'enterprise', 'beta'])
-        && optText(d, 'url', 2000);
-    }
-
     // One of ours against one competitor (D-221): which of theirs matches it, and its must-haves' scores (D-133). The id is
     // fixed by its two ends.
     function validComparison(id, d) {
@@ -444,29 +401,15 @@ service cloud.firestore {
       return f.keys().hasOnly(['key', 'label', 'kind', 'options', 'show']) && f.label.matches('(?s).{1,30}') && f.get('options', []) is list;
     }
 
-    // The Founder pack's six (D-499, src/model/packs/founder.ts), kept in `cards` once their workspace is moved
-    // (card-types.md §9, step 2.2): its doc says `cardsIn: 'cards'`, set by the move script (admin, step 2.7).
+    // The Founder pack's six (D-499, src/model/packs/founder.ts), kept in `cards` with every other card. Their own
+    // collections and `competitorFeatures` are gone, empty live since D-499's move (card-types.md step 2.8): no rule
+    // reads or writes them.
     function packType(t) {
       return t in ['customer', 'problem', 'competitor', 'idea', 'feature', 'package'];
     }
 
-    // The six's own collections, before the move.
-    function packCollections() {
-      return ['customers', 'problems', 'competitors', 'ideas', 'features', 'packages'];
-    }
-
-    // What a moved workspace no longer keeps: the six's own collections, and a competitor's features (now `items`,
-    // step 2.5).
-    function movedAway() {
-      return packCollections().concat(['competitorFeatures']);
-    }
-
-    function cardsMoved(wid) {
-      return workspace(wid).get('cardsIn', null) == 'cards';
-    }
-
-    // One of the six's own fields in `values`, checked as its own collection's rule checks them (validFeature,
-    // validPackage, validCompetitor): its keys and nothing else, each value of its kind. A workspace's own type's
+    // One of the six's own fields in `values`, checked as their own collections' rules checked them before the move:
+    // its keys and nothing else, each value of its kind. A workspace's own type's
     // values are checked loosely (rules can't loop over a map; the app cleans them against the type; D-499 §10).
     function packValues(t, v) {
       return (t in ['customer', 'problem', 'idea'] && v.keys().size() == 0)
@@ -488,12 +431,12 @@ service cloud.firestore {
 
     // A card in the one `cards` collection (card-types.md §5.2): what every card has, its type, its fields in
     // `values`; a type that holds cards its `memberIds`, a feature its must-haves (`criteria`, D-133) until lists are
-    // `items` (step 2.5). A workspace's own type always; one of the six only once its workspace is moved.
-    function validCardsDoc(wid, d) {
+    // `items` (step 2.5). A workspace's own type, or one of the six.
+    function validCardsDoc(d) {
       return validCard(d)
         && (!('values' in d) || (d.values is map && d.values.size() <= 24))
         && (ownType(d.type)
-          || (packType(d.type) && cardsMoved(wid)
+          || (packType(d.type)
             && packValues(d.type, d.get('values', {}))
             && (d.type == 'package' ? d.memberIds is list && d.memberIds.size() <= 60 : !('memberIds' in d))
             && (d.type == 'feature' ? !('criteria' in d) || (d.criteria is list && d.criteria.size() <= 8) : !('criteria' in d))))
@@ -516,11 +459,9 @@ service cloud.firestore {
       return collection != 'cards' || d.get('type', null) == was.get('type', null) || typeThere(wid, collection, d);
     }
 
-    // A list's row kept apart from its card, once its workspace is moved (card-types.md §9, step 2.5): today only a
-    // competitor's features, their fields in `values` checked as validCompetitorFeature checks them.
-    function validItem(wid, d) {
-      return cardsMoved(wid)
-        && isText(d.cardId, 128)
+    // A list's row kept apart from its card (card-types.md §9, step 2.5): today only a competitor's features.
+    function validItem(d) {
+      return isText(d.cardId, 128)
         && d.list == 'features'
         && d.values is map
         && d.values.keys().hasOnly(['name', 'description', 'category', 'availability', 'url'])
@@ -535,29 +476,15 @@ service cloud.firestore {
       return d.keys().hasOnly(keys);
     }
 
-    function valid(wid, collection, id, d) {
-      // A moved workspace keeps the six in `cards` only (card-types.md §9, step 2.2), a competitor's features in
-      // `items` only (step 2.5).
-      return !(collection in movedAway() && cardsMoved(wid))
-        && validContent(wid, collection, id, d);
-    }
-
-    function validContent(wid, collection, id, d) {
+    function valid(collection, id, d) {
       return (collection == 'labels' && validLabel(d)
           && onlyKeys(d, ['pieceId', 'canvasId', 'text', 'x', 'y', 'kind', 'size', 'color', 'bold', 'italic', 'caps', 'rotate', 'kicker', 'side', 'scale', 'uid', 'author', 'folded', 'w', 'h', 'createdAt', 'updatedAt']))
-        || (collection in ['customers', 'problems', 'ideas'] && validCard(d) && onlyKeys(d, cardKeys()))
-        || (collection == 'features' && validFeature(d) && onlyKeys(d, cardKeys().concat(['priority', 'status', 'criteria', 'impact', 'effort'])))
-        || (collection == 'competitors' && validCompetitor(d)
-          && onlyKeys(d, ['pieceId', 'name', 'notes', 'url', 'description', 'pricing', 'audience', 'regions', 'tags', 'folded', 'x', 'y', 'createdAt', 'updatedAt']))
-        || (collection == 'competitorFeatures' && validCompetitorFeature(d)
-          && onlyKeys(d, ['competitorId', 'name', 'description', 'category', 'availability', 'url', 'createdAt', 'updatedAt']))
-        || (collection == 'items' && validItem(wid, d) && onlyKeys(d, ['cardId', 'list', 'values', 'createdAt', 'updatedAt']))
+        || (collection == 'items' && validItem(d) && onlyKeys(d, ['cardId', 'list', 'values', 'createdAt', 'updatedAt']))
         || (collection == 'comparisons' && validComparison(id, d) && onlyKeys(d, ['featureId', 'competitorId', 'competitorFeatureId', 'criteria', 'updatedAt']))
-        || (collection == 'cards' && validCardsDoc(wid, d) && onlyKeys(d, cardKeys().concat(['type', 'values', 'memberIds', 'criteria'])))
+        || (collection == 'cards' && validCardsDoc(d) && onlyKeys(d, cardKeys().concat(['type', 'values', 'memberIds', 'criteria'])))
         || (collection == 'edges' && validEdge(d) && onlyKeys(d, ['fromId', 'fromType', 'toId', 'toType', 'kind', 'label']))
         || (collection == 'evidence' && validEvidence(d)
           && onlyKeys(d, ['nodeId', 'nodeType', 'kind', 'text', 'stance', 'source', 'url', 'date', 'createdAt', 'updatedAt']))
-        || (collection == 'packages' && validPackage(d) && onlyKeys(d, cardKeys().concat(['memberIds', 'impact', 'effort'])))
         || (collection == 'pieces' && validPiece(d)
           && onlyKeys(d, ['kind', 'x', 'y', 'w', 'h', 'name', 'matrix', 'table', 'documents', 'docId', 'kanban', 'timeline', 'stuckTo', 'open', 'canvasId', 'createdAt', 'updatedAt']))
         || (collection == 'cells' && validCell(id, d) && onlyKeys(d, ['matrixId', 'row', 'col', 'value', 'notes', 'notRelevant', 'confidence', 'updatedAt']))
@@ -595,13 +522,9 @@ service cloud.firestore {
         && request.resource.data.roles[request.auth.uid] == 'owner'
         && request.resource.data.inviteCode is string
         && !('invitedEmails' in request.resource.data)
-        && optText(request.resource.data, 'description', 1000)
-        // Born keeping its cards in `cards` (D-499 phase 2), always; never changed after (the move script, admin, set it
-        // on the workspaces made before).
-        && request.resource.data.get('cardsIn', null) == 'cards';
+        && optText(request.resource.data, 'description', 1000);
 
-      allow update: if (editing() || joiningByInvite() || leaving() || ownerManaging())
-        && request.resource.data.get('cardsIn', null) == resource.data.get('cardsIn', null);
+      allow update: if editing() || joiningByInvite() || leaving() || ownerManaging();
 
       allow delete: if roleIn(resource.data) == 'owner';
 
@@ -1059,14 +982,14 @@ service cloud.firestore {
       // Shapes mirror src/data/model.ts; change both together.
       match /{collection}/{docId} {
         function known() {
-          return collection in ['labels', 'customers', 'problems', 'ideas', 'features', 'competitors', 'competitorFeatures', 'comparisons', 'edges', 'evidence', 'packages', 'pieces', 'cells', 'tasks', 'places', 'canvases', 'pieceSpots', 'folders', 'cardTypes', 'cards', 'items'];
+          return collection in ['labels', 'comparisons', 'edges', 'evidence', 'pieces', 'cells', 'tasks', 'places', 'canvases', 'pieceSpots', 'folders', 'cardTypes', 'cards', 'items'];
         }
         allow read: if isMember(wid) && known();
         allow delete: if canEdit(wid) && known();
-        allow create: if collection != 'cardTypes' && canEdit(wid) && valid(wid, collection, docId, request.resource.data)
+        allow create: if collection != 'cardTypes' && canEdit(wid) && valid(collection, docId, request.resource.data)
           && typeThere(wid, collection, request.resource.data);
         allow update: if collection != 'cardTypes' && canEdit(wid) && keepsType(wid, collection, resource.data, request.resource.data)
-          && valid(wid, collection, docId, request.resource.data);
+          && valid(collection, docId, request.resource.data);
       }
     }
 

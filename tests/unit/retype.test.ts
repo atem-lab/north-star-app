@@ -8,9 +8,9 @@ import { project } from '../../src/ops/project'
 import { buildBatch } from '../../src/ops/registry'
 import { OpsRefused, type OpCtx } from '../../src/ops/types'
 import { retype } from '../../src/model/retype'
-import { ALICE, fixtureDocs, ID, T, WORKSPACE, wsFrom } from './fixtures/ws'
+import { ALICE, fixtureDocs, ID, T, wsFrom } from './fixtures/ws'
 
-const moved = () => wsFrom(fixtureDocs(), { ...WORKSPACE, cardsIn: 'cards' })
+const moved = () => wsFrom(fixtureDocs())
 const ctxOf = (ws = moved()): OpCtx => ({ ws, actor: ALICE, now: T + 1000, newId: counterIds('new') })
 const REVENUE = { op: 'create_card_type', args: { name: 'Revenue', meaning: 'Where money comes from.', tone: 'slate', fields: [{ label: 'Amount', kind: 'text' }, { label: 'status', kind: 'choice', options: ['hoped', 'testing'] }] } }
 
@@ -69,7 +69,5 @@ describe('change_card_type', () => {
     expect(why(ID.loyalty, 'idea')).toMatch(/in a package/)
     expect(why(ID.orderly, 'idea')).toMatch(/1 feature listed/)
     expect(why(ID.anna, 'customer')).toMatch(/already/)
-    // Every workspace keeps its cards in `cards` (card-types.md step 2.8): one with no `cardsIn` changes a type too.
-    expect(() => buildBatch(ctxOf(wsFrom(fixtureDocs())), [{ op: 'change_card_type', args: { card: ID.anna, to: 'problem' } }])).not.toThrow()
   })
 })

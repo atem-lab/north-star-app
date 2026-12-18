@@ -106,21 +106,13 @@ const wsRef = doc(collection(alice.fs, 'workspaces'))
 const wid = wsRef.id
 let CODE = 'TESTCODE'
 const acme = { name: 'Acme', ownerId: alice.uid, memberIds: [alice.uid], roles: { [alice.uid]: 'owner' }, inviteCode: CODE, createdAt: Date.now() }
-await deny('R7: a workspace born without cardsIn (every one is born moved, D-499 phase 2)', async () => {
+// Born without `cardsIn`: the rules no longer ask it (card-types.md step 2.8, every card is in `cards`).
+await allow('owner creates workspace + invite code', async () => {
   const b = writeBatch(alice.fs)
   b.set(wsRef, acme)
   b.set(doc(alice.fs, 'inviteCodes', CODE), { workspaceId: wid, createdBy: alice.uid })
   await b.commit()
 })
-await allow('owner creates workspace + invite code', async () => {
-  const b = writeBatch(alice.fs)
-  b.set(wsRef, { ...acme, cardsIn: 'cards' })
-  b.set(doc(alice.fs, 'inviteCodes', CODE), { workspaceId: wid, createdBy: alice.uid })
-  await b.commit()
-})
-// The six's old collections still have their rules until they are deleted (card-types.md §9, 2.7's last step); no
-// client can make a workspace that uses them, so the suite turns this one back as an admin would, to test them.
-await seed(`workspaces/${wid}`, acme)
 await deny('create workspace owned by someone else', () =>
   addDoc(collection(bob.fs, 'workspaces'), { name: 'x', ownerId: alice.uid, memberIds: [alice.uid], roles: { [alice.uid]: 'owner' }, inviteCode: 'X', createdAt: 1 }),
 )
@@ -137,13 +129,14 @@ await deny('invite code for a workspace you do not own', () =>
   writeBatch(bob.fs).set(doc(bob.fs, 'inviteCodes', 'BOBCODE1'), { workspaceId: wid, createdBy: bob.uid }).commit(),
 )
 
-const ideas = (fs) => collection(fs, 'workspaces', wid, 'ideas')
+// Every card is in `cards` (D-499, card-types.md step 2.8), its type in `type`.
+const cards = (fs) => collection(fs, 'workspaces', wid, 'cards')
 await allow('owner reads workspace', () => getDoc(doc(alice.fs, 'workspaces', wid)))
-await allow('owner creates idea', () => addDoc(ideas(alice.fs), { title: 'First', pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
+await allow('owner creates idea', () => addDoc(cards(alice.fs), { type: 'idea', title: 'First', pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
 
 await deny('non-member reads workspace', () => getDoc(doc(bob.fs, 'workspaces', wid)))
-await deny('non-member lists ideas', () => getDocs(ideas(bob.fs)))
-await deny('non-member creates idea', () => addDoc(ideas(bob.fs), { title: 'x', pieceId: 'p1', x: 0, y: 0 }))
+await deny('non-member lists the cards', () => getDocs(cards(bob.fs)))
+await deny('non-member creates idea', () => addDoc(cards(bob.fs), { type: 'idea', title: 'x', pieceId: 'p1', x: 0, y: 0 }))
 await deny('signed-out user reads invite code', () => getDoc(doc(anon.fs, 'inviteCodes', CODE)))
 await allow('signed-in user gets invite code by exact value', () => getDoc(doc(bob.fs, 'inviteCodes', CODE)))
 await deny('anyone lists invite codes', () => getDocs(collection(bob.fs, 'inviteCodes')))
@@ -221,7 +214,7 @@ await deny("a member (not owner) lists the workspace's invites (D13: the address
 await deny("a member (not owner) reads an invite (D13)", () => getDoc(inviteRef(bob.fs, 'carol@example.com')))
 await deny('a browser keeps the name current (the server does, D12)', () => updateDoc(inviteRef(alice.fs, 'carol@example.com'), { name: 'Acme Inc' }))
 await deny('invitee renames their invite', () => updateDoc(inviteRef(dave.fs, 'dave@example.com'), { name: 'Mine now' }))
-await deny('invitee lists ideas before joining', () => getDocs(ideas(dave.fs)))
+await deny('invitee lists the cards before joining', () => getDocs(cards(dave.fs)))
 const joinBy = (who, role, drop = true) => {
   const b = writeBatch(who.fs).update(doc(who.fs, 'workspaces', wid), { memberIds: arrayUnion(who.uid), [`roles.${who.uid}`]: role })
   if (drop) b.delete(inviteRef(who.fs, `${who.name}@example.com`))
@@ -237,7 +230,7 @@ await deny('outsider joins on someone else\'s invite', async () => {
     .commit()
 })
 await allow('invitee joins, their invite gone with it', () => joinBy(dave, 'editor'))
-await allow('new member lists ideas', () => getDocs(ideas(dave.fs)))
+await allow('new member lists the cards', () => getDocs(cards(dave.fs)))
 await allow('invitee declines: their invite deleted', () => deleteDoc(inviteRef(carol.fs, 'carol@example.com')))
 await allow('owner takes an invite back', async () => {
   await invite(alice, 'grace@example.com')
@@ -265,8 +258,8 @@ await deny('request with the old code', () => setDoc(reqRef(carol.fs, carol.uid)
 await allow('request with the new code', () => setDoc(reqRef(carol.fs, carol.uid), request(carol)))
 
 await allow('member reads workspace', () => getDoc(doc(bob.fs, 'workspaces', wid)))
-await allow('member lists ideas', () => getDocs(ideas(bob.fs)))
-await allow('member creates idea', () => addDoc(ideas(bob.fs), { title: 'Bob', pieceId: 'p1', x: 1, y: 1, createdAt: 1, updatedAt: 1 }))
+await allow('member lists the cards', () => getDocs(cards(bob.fs)))
+await allow('member creates idea', () => addDoc(cards(bob.fs), { type: 'idea', title: 'Bob', pieceId: 'p1', x: 1, y: 1, createdAt: 1, updatedAt: 1 }))
 await allow('member renames workspace', () => join(bob, { name: 'Acme 2' }))
 await allow('member describes workspace', () => join(bob, { description: 'Shift scheduling for small restaurants' }))
 await deny('workspace description too long', () => join(bob, { description: 'x'.repeat(1001) }))
@@ -276,20 +269,22 @@ await deny('workspace description not text', () => join(bob, { description: 5 })
 const sub = (fs, name) => collection(fs, 'workspaces', wid, name)
 const card = { title: 'Card', pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 }
 await deny('unknown collection', () => addDoc(sub(bob.fs, 'secrets'), { title: 'x' }))
-await deny('a card on no plane (1.0, D-248)', () => addDoc(ideas(bob.fs), { title: 'x', x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
-await deny('idea without a position', () => addDoc(ideas(bob.fs), { title: 'x', createdAt: 1, updatedAt: 1 }))
-await deny('idea with a numeric title', () => addDoc(ideas(bob.fs), { ...card, title: 5 }))
-await allow('feature with priority, status, effort', () => addDoc(sub(bob.fs, 'features'), { ...card, priority: 'P1', status: 'planned', effort: 'M' }))
-await allow('feature with an impact', () => addDoc(sub(bob.fs, 'features'), { ...card, impact: 'high' }))
-await deny('feature with an unknown impact', () => addDoc(sub(bob.fs, 'features'), { ...card, impact: 'huge' }))
-await deny('feature with an unknown status', () => addDoc(sub(bob.fs, 'features'), { ...card, status: 'someday' }))
+const idea = { ...card, type: 'idea' }
+const feature = { ...card, type: 'feature' }
+await deny('a card on no plane (1.0, D-248)', () => addDoc(cards(bob.fs), { type: 'idea', title: 'x', x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
+await deny('idea without a position', () => addDoc(cards(bob.fs), { type: 'idea', title: 'x', createdAt: 1, updatedAt: 1 }))
+await deny('idea with a numeric title', () => addDoc(cards(bob.fs), { ...idea, title: 5 }))
+await deny('a card with no type', () => addDoc(cards(bob.fs), card))
+await allow('feature with priority, status, effort', () => addDoc(cards(bob.fs), { ...feature, values: { priority: 'P1', status: 'planned', effort: 'M' } }))
+await allow('feature with an impact', () => addDoc(cards(bob.fs), { ...feature, values: { impact: 'high' } }))
+await deny('feature with an unknown impact', () => addDoc(cards(bob.fs), { ...feature, values: { impact: 'huge' } }))
+await deny('feature with an unknown status', () => addDoc(cards(bob.fs), { ...feature, values: { status: 'someday' } }))
+await deny("feature with its priority beside its values, as its old collection kept it", () => addDoc(cards(bob.fs), { ...feature, priority: 'P1' }))
 // Parts folded into a feature (D-164): on All the feature's, on a plane the placement's.
-await allow('feature with its parts folded', () => addDoc(sub(bob.fs, 'features'), { ...card, folded: true }))
-await deny('feature folded with a non-bool', () => addDoc(sub(bob.fs, 'features'), { ...card, folded: 'yes' }))
-// Packages (D-239).
-await allow('a package', () => addDoc(sub(bob.fs, 'packages'), { ...card, memberIds: ['a', 'b'], impact: 'high', effort: 'M' }))
-await deny('a package without its members', () => addDoc(sub(bob.fs, 'packages'), { ...card }))
-await deny('a package with members that are not a list', () => addDoc(sub(bob.fs, 'packages'), { ...card, memberIds: 'a' }))
+await allow('feature with its parts folded', () => addDoc(cards(bob.fs), { ...feature, folded: true }))
+await deny('feature folded with a non-bool', () => addDoc(cards(bob.fs), { ...feature, folded: 'yes' }))
+// Packages (D-239); one with its members, and one without, are in step 2.2's cases below.
+await deny('a package with members that are not a list', () => addDoc(cards(bob.fs), { ...card, type: 'package', memberIds: 'a' }))
 await deny('the old board\'s planes (D-248)', () => addDoc(sub(bob.fs, 'planes'), { name: 'Competitors', order: 1, createdAt: 1 }))
 await deny('the old board\'s placements (D-248)', () => setDoc(doc(sub(bob.fs, 'placements'), 'p1_c1'), { planeId: 'p1', itemId: 'c1', itemType: 'idea', x: 1, y: 2 }))
 // The canvas (D-176): planes placed on it (D-180).
@@ -420,9 +415,9 @@ await deny('a spot without a place', () => setDoc(spotRef(bob), { canvasId: 'c1'
 await allow('a member reads the spots', () => getDocs(sub(alice.fs, 'pieceSpots')))
 await allow('a piece taken off another canvas', () => deleteDoc(spotRef(bob)))
 // Cards on a plane (D-187).
-await allow('an idea on a plane', () => addDoc(sub(bob.fs, 'ideas'), { title: '', pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
-await allow('a competitor on a plane', () => addDoc(sub(bob.fs, 'competitors'), { name: 'Crewly', pieceId: 'p1', x: 25, y: 50, createdAt: 1, updatedAt: 1 }))
-await deny('a card with a numeric plane', () => addDoc(sub(bob.fs, 'ideas'), { title: '', pieceId: 5, x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
+await allow('an idea on a plane', () => addDoc(cards(bob.fs), { type: 'idea', title: '', pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
+await allow('a competitor on a plane', () => addDoc(cards(bob.fs), { type: 'competitor', title: 'Crewly', pieceId: 'p1', x: 25, y: 50, createdAt: 1, updatedAt: 1 }))
+await deny('a card with a numeric plane', () => addDoc(cards(bob.fs), { type: 'idea', title: '', pieceId: 5, x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
 // Text anywhere in the workspace (D-188).
 await allow('a heading on the canvas', () => addDoc(sub(bob.fs, 'labels'), { text: 'Plan', pieceId: 'canvas', x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
 await allow('a big section on the canvas', () => addDoc(sub(bob.fs, 'labels'), { text: 'Q1', kind: 'section', pieceId: 'canvas', x: 0, y: 0, w: 4800, h: 3000, createdAt: 1, updatedAt: 1 }))
@@ -430,8 +425,8 @@ await allow('a sticky note on a plane', () => addDoc(sub(bob.fs, 'labels'), { te
 await deny('text with a numeric space', () => addDoc(sub(bob.fs, 'labels'), { text: 'x', pieceId: 3, x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
 await allow('a link from a package', () => addDoc(sub(bob.fs, 'edges'), { fromId: 'k1', fromType: 'package', toId: 'p1', toType: 'problem', kind: 'solves' }))
 // Status and evidence (D-137).
-await allow('problem with a validation status', () => addDoc(sub(bob.fs, 'problems'), { ...card, validation: 'testing' }))
-await deny('problem with an unknown validation status', () => addDoc(sub(bob.fs, 'problems'), { ...card, validation: 'proven' }))
+await allow('problem with a validation status', () => addDoc(cards(bob.fs), { ...card, type: 'problem', validation: 'testing' }))
+await deny('problem with an unknown validation status', () => addDoc(cards(bob.fs), { ...card, type: 'problem', validation: 'proven' }))
 const ev = { nodeId: 'p1', nodeType: 'problem', kind: 'interview', text: 'We lose three shifts a week', stance: 'supports', createdAt: 1, updatedAt: 1 }
 await allow('evidence on a problem', () => addDoc(sub(bob.fs, 'evidence'), { ...ev, source: 'Anna, café owner', date: '2026-10-12' }))
 await deny('evidence without text', () => addDoc(sub(bob.fs, 'evidence'), { ...ev, text: '' }))
@@ -440,17 +435,20 @@ await deny('evidence with an unknown stance', () => addDoc(sub(bob.fs, 'evidence
 await deny('evidence with a free-text date', () => addDoc(sub(bob.fs, 'evidence'), { ...ev, date: 'last week' }))
 // Criteria (D-133): a short list on the feature, scored per cell.
 const crit = (n) => Array.from({ length: n }, (_, i) => ({ id: `c${i}`, text: `must ${i}` }))
-await allow('feature with criteria', () => addDoc(sub(bob.fs, 'features'), { ...card, criteria: crit(3) }))
-await deny('feature with more than 8 criteria', () => addDoc(sub(bob.fs, 'features'), { ...card, criteria: crit(9) }))
-await deny('feature with criteria that are not a list', () => addDoc(sub(bob.fs, 'features'), { ...card, criteria: 'trace' }))
-const compRef = await addDoc(sub(alice.fs, 'competitors'), { name: 'Rival', url: 'https://rival.example', pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 })
+await allow('feature with criteria', () => addDoc(cards(bob.fs), { ...feature, criteria: crit(3) }))
+await deny('feature with more than 8 criteria', () => addDoc(cards(bob.fs), { ...feature, criteria: crit(9) }))
+await deny('feature with criteria that are not a list', () => addDoc(cards(bob.fs), { ...feature, criteria: 'trace' }))
+await deny('an idea with criteria (only a feature has them)', () => addDoc(cards(bob.fs), { ...idea, criteria: crit(1) }))
+const compRef = await addDoc(cards(alice.fs), { type: 'competitor', title: 'Rival', values: { url: 'https://rival.example' }, pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 })
 await allow('competitor', () => getDoc(compRef))
-await deny('competitor without a name', () => addDoc(sub(bob.fs, 'competitors'), { url: 'x', pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
-await deny('competitor on no plane (1.0, D-248)', () => addDoc(sub(bob.fs, 'competitors'), { name: 'x', createdAt: 1, updatedAt: 1 }))
-await allow('competitor feature', () => addDoc(sub(bob.fs, 'competitorFeatures'), { competitorId: compRef.id, name: 'SSO', category: 'auth', createdAt: 1, updatedAt: 1 }))
-await allow('competitor feature with availability and source', () => addDoc(sub(bob.fs, 'competitorFeatures'), { competitorId: compRef.id, name: 'SSO', availability: 'enterprise', url: 'https://rival.example/sso', createdAt: 1, updatedAt: 1 }))
-await deny('competitor feature with an unknown availability', () => addDoc(sub(bob.fs, 'competitorFeatures'), { competitorId: compRef.id, name: 'SSO', availability: 'cheap', createdAt: 1, updatedAt: 1 }))
-await deny('competitor feature without its competitor', () => addDoc(sub(bob.fs, 'competitorFeatures'), { name: 'SSO', createdAt: 1, updatedAt: 1 }))
+await deny('competitor without a name', () => addDoc(cards(bob.fs), { type: 'competitor', values: { url: 'x' }, pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
+await deny('competitor on no plane (1.0, D-248)', () => addDoc(cards(bob.fs), { type: 'competitor', title: 'x', createdAt: 1, updatedAt: 1 }))
+// A competitor's features are rows in `items` (step 2.5), their fields in `values`.
+const featureRow = (values = {}, more = {}) => ({ cardId: compRef.id, list: 'features', values: { name: 'SSO', ...values }, createdAt: 1, updatedAt: 1, ...more })
+await allow('competitor feature', () => addDoc(sub(bob.fs, 'items'), featureRow({ category: 'auth' })))
+await allow('competitor feature with availability and source', () => addDoc(sub(bob.fs, 'items'), featureRow({ availability: 'enterprise', url: 'https://rival.example/sso' })))
+await deny('competitor feature without its competitor', () => addDoc(sub(bob.fs, 'items'), (({ cardId: _c, ...r }) => r)(featureRow())))
+await deny('competitor feature with a category past 100', () => addDoc(sub(bob.fs, 'items'), featureRow({ category: 'x'.repeat(101) })))
 const cell = (id, data) => writeBatch(bob.fs).set(doc(sub(bob.fs, 'comparisons'), id), data).commit()
 await allow('a match keyed by feature_competitor', () => cell(`f1_${compRef.id}`, { featureId: 'f1', competitorId: compRef.id, competitorFeatureId: 'cf1' }))
 await deny('a match with a free id', () => cell('random', { featureId: 'f1', competitorId: compRef.id }))
@@ -465,9 +463,10 @@ await allow('competitor moved on its plane', () => updateDoc(compRef, { x: 2, y:
 await deny('competitor with a text position', () => updateDoc(compRef, { x: 'left' }))
 await allow('competitor with tags (D-056)', () => updateDoc(compRef, { tags: ['direct', 'enterprise'] }))
 await deny('competitor with tags as a string', () => updateDoc(compRef, { tags: 'direct' }))
-await allow('competitor with regions (D-145)', () => updateDoc(compRef, { regions: ['US', 'Germany'] }))
-await deny('competitor with regions as a string', () => updateDoc(compRef, { regions: 'US' }))
-await deny('competitor with over 20 regions', () => updateDoc(compRef, { regions: Array.from({ length: 21 }, (_, i) => `r${i}`) }))
+await allow('competitor with regions (D-145)', () => updateDoc(compRef, { 'values.regions': ['US', 'Germany'] }))
+await deny('competitor with regions as a string', () => updateDoc(compRef, { 'values.regions': 'US' }))
+await deny('competitor with over 20 regions', () => updateDoc(compRef, { 'values.regions': Array.from({ length: 21 }, (_, i) => `r${i}`) }))
+await deny('competitor with regions beside its values, as its old collection kept them', () => updateDoc(compRef, { regions: ['US'] }))
 await allow('edge tagging an idea for a customer', () => addDoc(sub(bob.fs, 'edges'), { fromId: 'a', fromType: 'idea', toId: 'c', toType: 'customer', kind: 'for' }))
 await allow('edge from an idea to a problem', () => addDoc(sub(bob.fs, 'edges'), { fromId: 'a', fromType: 'idea', toId: 'p', toType: 'problem', kind: 'solves' }))
 // Labels: text on the board (D-050). Groups are retired (D-049).
@@ -584,8 +583,8 @@ await deny('nobody writes a report', () => setDoc(doc(bob.fs, 'workspaces', wid,
 // Roles (D-098): viewers read only; any number of owners, never none.
 const role = (who, uid, r) => join(who, { [`roles.${uid}`]: r })
 await allow('owner makes a member a viewer', () => role(alice, dave.uid, 'viewer'))
-await allow('viewer reads ideas', () => getDocs(ideas(dave.fs)))
-await deny('viewer creates an idea', () => addDoc(ideas(dave.fs), { title: 'x', pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
+await allow('viewer reads the cards', () => getDocs(cards(dave.fs)))
+await deny('viewer creates an idea', () => addDoc(cards(dave.fs), { type: 'idea', title: 'x', pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
 await deny('viewer puts a plane on the canvas (D-176)', () => addDoc(sub(dave.fs, 'pieces'), { kind: 'plane', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
 await allow('viewer reads the canvas', () => getDocs(sub(dave.fs, 'pieces')))
 await deny('viewer fills a matrix cell (D-204)', () => setDoc(doc(sub(dave.fs, 'cells'), 'm1_f9_a1'), { matrixId: 'm1', row: 'f9', col: 'a1', value: 'no', updatedAt: 1 }))
@@ -598,7 +597,7 @@ await deny('viewer adds a canvas (D-302)', () => setDoc(doc(sub(dave.fs, 'canvas
 await allow('viewer reads the canvases', () => getDocs(sub(dave.fs, 'canvases')))
 await deny('viewer puts a piece on another canvas', () => setDoc(doc(sub(dave.fs, 'pieceSpots'), 'c1_p1'), { canvasId: 'c1', pieceId: 'p1', x: 0, y: 0, createdAt: 1 }))
 await deny('viewer deletes an idea', async () => {
-  const one = (await getDocs(ideas(dave.fs))).docs[0]
+  const one = (await getDocs(cards(dave.fs))).docs[0]
   await deleteDoc(doc(dave.fs, one.ref.path))
 })
 await deny('viewer renames the workspace', () => join(dave, { name: 'Mine' }))
@@ -1098,7 +1097,7 @@ await deny('owner leaves (must delete instead)', () =>
 )
 await allow('member leaves', () => join(bob, { memberIds: arrayRemove(bob.uid), [`roles.${bob.uid}`]: deleteField() }))
 await deny('former member reads workspace', () => getDoc(doc(bob.fs, 'workspaces', wid)))
-await deny('former member lists ideas', () => getDocs(ideas(bob.fs)))
+await deny('former member lists the cards', () => getDocs(cards(bob.fs)))
 
 // Presence (D-317), members only since D-426: its rules read the copy of the roles functions keep (seeded here; this
 // workspace's members changed above, so presence gets one of its own).
@@ -1154,7 +1153,7 @@ await deny('read outside /presence', () => rtGet(ref(alice.rt, '/')))
 
 await deny('member deletes the invite code', () => writeBatch(carol.fs).delete(doc(carol.fs, 'inviteCodes', CODE)).commit())
 await allow('owner deletes children, invite code, then workspace', async () => {
-  const children = await getDocs(ideas(alice.fs))
+  const children = await getDocs(cards(alice.fs))
   const b1 = writeBatch(alice.fs)
   children.forEach((d) => b1.delete(d.ref))
   await b1.commit()
@@ -1236,36 +1235,34 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   const fieldsWs = { name: 'Fields', ownerId: alice.uid, memberIds: [alice.uid], roles: { [alice.uid]: 'owner' }, inviteCode: 'FIELDSQ1', createdAt: Date.now() }
   await allow('Q-029: a workspace for the field checks', async () => {
     const b = writeBatch(alice.fs)
-    b.set(qRef, { ...fieldsWs, cardsIn: 'cards' })
+    b.set(qRef, fieldsWs)
     b.set(doc(alice.fs, 'inviteCodes', 'FIELDSQ1'), { workspaceId: q, createdBy: alice.uid })
     await b.commit()
   })
-  // Unmoved by an admin, as above: the old collections' shapes are checked here too.
-  await seed(`workspaces/${q}`, fieldsWs)
   const at = (coll, id) => doc(alice.fs, 'workspaces', q, coll, id)
   const kinds = [
     ['labels', 'l1', { pieceId: 'canvas', text: 'Hello', x: 0, y: 0, createdAt: 1, updatedAt: 1 }],
-    ['customers', 'c1', { title: 'Office workers', body: 'notes', pieceId: 'p1', x: 0, y: 0, tags: ['b2c'], validation: 'testing', createdAt: 1, updatedAt: 1 }],
-    ['features', 'f1', { title: 'Pickup', pieceId: 'p1', x: 0, y: 0, priority: 'P1', status: 'idea', impact: 'high', effort: 'S', criteria: [], createdAt: 1, updatedAt: 1 }],
-    ['packages', 'k1', { title: 'Launch', pieceId: 'p1', x: 0, y: 0, memberIds: [], impact: 'low', effort: 'M', createdAt: 1, updatedAt: 1 }],
-    ['competitors', 'r1', { name: 'Wolt', notes: 'n', url: 'https://wolt.com', regions: ['Germany'], pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 }],
-    ['competitorFeatures', 'cf1', { competitorId: 'r1', name: 'Order ahead', availability: 'free', createdAt: 1, updatedAt: 1 }],
+    ['cards', 'c1', { type: 'customer', title: 'Office workers', body: 'notes', pieceId: 'p1', x: 0, y: 0, tags: ['b2c'], validation: 'testing', createdAt: 1, updatedAt: 1 }, 'a customer'],
+    ['cards', 'f1', { type: 'feature', title: 'Pickup', pieceId: 'p1', x: 0, y: 0, values: { priority: 'P1', status: 'idea', impact: 'high', effort: 'S' }, criteria: [], createdAt: 1, updatedAt: 1 }, 'a feature'],
+    ['cards', 'k1', { type: 'package', title: 'Launch', pieceId: 'p1', x: 0, y: 0, memberIds: [], values: { impact: 'low', effort: 'M' }, createdAt: 1, updatedAt: 1 }, 'a package'],
+    ['cards', 'r1', { type: 'competitor', title: 'Wolt', body: 'n', pieceId: 'p1', x: 0, y: 0, values: { url: 'https://wolt.com', regions: ['Germany'] }, createdAt: 1, updatedAt: 1 }, 'a competitor'],
+    ['items', 'cf1', { cardId: 'r1', list: 'features', values: { name: 'Order ahead', availability: 'free' }, createdAt: 1, updatedAt: 1 }, "a competitor's feature"],
     ['comparisons', 'f1_r1', { featureId: 'f1', competitorId: 'r1', competitorFeatureId: 'cf1', criteria: {}, updatedAt: 1 }],
     ['edges', 'e1', { fromId: 'c1', fromType: 'customer', toId: 'f1', toType: 'feature', kind: 'for', label: 'x' }],
     ['evidence', 'v1', { nodeId: 'c1', nodeType: 'customer', kind: 'quote', text: 'Too dear', stance: 'supports', createdAt: 1, updatedAt: 1 }],
     ['pieces', 'p1', { kind: 'plane', name: 'Lunch', x: 0, y: 0, w: 960, h: 600, createdAt: 1, updatedAt: 1 }],
     ['cells', 'm1_a_b', { matrixId: 'm1', row: 'a', col: 'b', value: 3, updatedAt: 1 }],
     ['cardTypes', 'ct-partner', { name: 'Partner', tone: 'gold', meaning: 'Helps deliver it.', fields: [{ key: 'amount', label: 'Amount', kind: 'text' }], createdAt: 1, createdBy: 'x' }],
-    ['cards', 'o1', { type: 'ct-partner', title: 'PrintCo', body: 'n', pieceId: 'p1', x: 0, y: 0, tags: [], values: { amount: '€1bn' }, createdAt: 1, updatedAt: 1 }],
+    ['cards', 'o1', { type: 'ct-partner', title: 'PrintCo', body: 'n', pieceId: 'p1', x: 0, y: 0, tags: [], values: { amount: '€1bn' }, createdAt: 1, updatedAt: 1 }, "an own type's card"],
   ]
-  for (const [coll, id, data] of kinds) {
-    await deny(`Q-029: ${coll} created with an unknown field`, () => setDoc(at(coll, id), { ...data, junk: 1 }))
-    await allow(`Q-029: ${coll} created with its own fields`, () => setDoc(at(coll, id), data))
-    await deny(`Q-029: ${coll} updated with an unknown field`, () => updateDoc(at(coll, id), { junk: 1 }))
+  for (const [coll, id, data, what = coll] of kinds) {
+    await deny(`Q-029: ${what} created with an unknown field`, () => setDoc(at(coll, id), { ...data, junk: 1 }))
+    await allow(`Q-029: ${what} created with its own fields`, () => setDoc(at(coll, id), data))
+    await deny(`Q-029: ${what} updated with an unknown field`, () => updateDoc(at(coll, id), { junk: 1 }))
   }
-  // A field of another kind is unknown too: a customer has no priority, a competitor no title.
-  await deny('Q-029: a customer with a feature\'s priority', () => updateDoc(at('customers', 'c1'), { priority: 'P1' }))
-  await deny('Q-029: a competitor with a title', () => updateDoc(at('competitors', 'r1'), { title: 'Wolt' }))
+  // A field of another kind is unknown too: a customer has no priority, a competitor no `name` (its title is its name).
+  await deny('Q-029: a customer with a feature\'s priority', () => updateDoc(at('cards', 'c1'), { 'values.priority': 'P1' }))
+  await deny('Q-029: a competitor with a name, as its old collection kept it', () => updateDoc(at('cards', 'r1'), { name: 'Wolt' }))
   await deny('Q-029: a link with bend points (D-292)', () => updateDoc(at('edges', 'e1'), { bends: [] }))
   // D-502: a workspace's own card types and their cards.
   await deny('D-502: a card type whose id is not ct-…', () => setDoc(at('cardTypes', 'customer'), { name: 'Customer', tone: 'gold', createdAt: 1 }))
@@ -1279,24 +1276,22 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   await deny('D-499 3.3: a card type changed with a time that is not a number', () => updateDoc(at('cardTypes', 'ct-partner'), { updatedAt: 'now' }))
   await allow('D-499 3.1: a card type given a sign from the set', () => updateDoc(at('cardTypes', 'ct-partner'), { icon: 'truck', updatedAt: 5 }))
   await deny('D-499 3.1: a card type given a sign not in the set', () => updateDoc(at('cardTypes', 'ct-partner'), { icon: 'rocket', updatedAt: 6 }))
-  await deny('D-502: a card of a pack type in cards', () => setDoc(at('cards', 'o2'), { type: 'customer', title: 'x', pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
   await deny('D-502: a card whose values are not a map', () => updateDoc(at('cards', 'o1'), { values: 'x' }))
   await allow('D-502: a link to a card of an own type', () => setDoc(at('edges', 'e2'), { fromId: 'o1', fromType: 'ct-partner', toId: 'c1', toType: 'customer', kind: 'relates' }))
   await deny("D-502: an own type's card with members", () => setDoc(at('cards', 'o3'), { type: 'ct-partner', title: 'x', pieceId: 'p1', x: 0, y: 0, memberIds: [], createdAt: 1, updatedAt: 1 }))
-  // D-499 phase 2 (step 2.2): once moved (`cardsIn: 'cards'`, set by the move script), the six live in `cards` only,
-  // each one's values checked as its own collection's rule checked them.
+  // D-499 phase 2 (step 2.2): the six live in `cards`, each one's values checked as its own collection's rule checked
+  // them. Every workspace keeps them there (step 2.8), whatever its `cardsIn` says: this one was moved by the script.
   const mv = 'moved-ws'
   await seed(`workspaces/${mv}`, { name: 'Moved', ownerId: alice.uid, memberIds: [alice.uid], roles: { [alice.uid]: 'owner' }, cardsIn: 'cards', createdAt: 1 })
   const inMoved = (coll, id) => doc(alice.fs, 'workspaces', mv, coll, id)
   // An own type's card is made only where its type is (decision 3 of the card types' fix plan).
   await seed(`workspaces/${mv}/cardTypes/ct-partner`, { name: 'Partner', tone: 'gold', createdAt: 1 })
   const card = (type, more = {}) => ({ type, title: 'x', pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1, ...more })
-  await allow('2.2: a customer in cards, moved', () => setDoc(inMoved('cards', 'c1'), card('customer', { validation: 'testing', tags: ['b2c'], body: 'n' })))
+  await allow('2.2: a customer in cards', () => setDoc(inMoved('cards', 'c1'), card('customer', { validation: 'testing', tags: ['b2c'], body: 'n' })))
   await allow('2.2: a feature in cards with its plan and must-haves', () => setDoc(inMoved('cards', 'f1'), card('feature', { values: { priority: 'P1', status: 'idea', impact: 'high', effort: 'S' }, criteria: [] })))
   await allow('2.2: a package in cards with its members', () => setDoc(inMoved('cards', 'k1'), card('package', { memberIds: ['c1'], values: { impact: 'low' } })))
   await allow('2.2: a competitor in cards with its profile', () => setDoc(inMoved('cards', 'r1'), card('competitor', { body: 'n', values: { regions: ['Germany'], url: 'https://wolt.com', pricing: '9' } })))
-  await allow('2.2: an own type in a moved workspace', () => setDoc(inMoved('cards', 'o1'), card('ct-partner', { values: { amount: '€1bn' } })))
-  await deny('2.2: a customer in its own collection, moved', () => setDoc(inMoved('customers', 'c2'), { title: 'x', pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
+  await allow("2.2: an own type's card in cards", () => setDoc(inMoved('cards', 'o1'), card('ct-partner', { values: { amount: '€1bn' } })))
   await deny("2.2: a feature's priority not one of its own", () => setDoc(inMoved('cards', 'f2'), card('feature', { values: { priority: 'P9' } })))
   await deny("2.2: a customer with a feature's field", () => setDoc(inMoved('cards', 'c3'), card('customer', { values: { priority: 'P1' } })))
   await deny('2.2: a package without its members', () => setDoc(inMoved('cards', 'k2'), card('package')))
@@ -1304,17 +1299,19 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   await deny('2.2: a competitor with too many regions', () => setDoc(inMoved('cards', 'r2'), card('competitor', { values: { regions: Array(21).fill('US') } })))
   await deny('2.2: a type that is neither the six nor own', () => setDoc(inMoved('cards', 'z1'), card('widget')))
   await deny('2.2: a card with an unknown field', () => setDoc(inMoved('cards', 'c5'), card('customer', { junk: 1 })))
-  await deny("2.5: an owner takes a workspace's cardsIn away", () => updateDoc(doc(alice.fs, 'workspaces', mv), { cardsIn: deleteField() }))
-  await deny("2.5: an owner marks a workspace moved by hand", () => updateDoc(doc(alice.fs, 'workspaces', wid), { cardsIn: 'cards' }))
-  await allow('2.5: a workspace born moved', () => setDoc(doc(alice.fs, 'workspaces', 'born-moved'), { name: 'New', ownerId: alice.uid, memberIds: [alice.uid], roles: { [alice.uid]: 'owner' }, inviteCode: 'BORN0001', cardsIn: 'cards', createdAt: 1 }))
-  await deny('2.5: a workspace born with cardsIn something else', () => setDoc(doc(alice.fs, 'workspaces', 'born-odd'), { name: 'New', ownerId: alice.uid, memberIds: [alice.uid], roles: { [alice.uid]: 'owner' }, inviteCode: 'BORN0002', cardsIn: 'elsewhere', createdAt: 1 }))
-  await allow('2.5: an owner renames a moved workspace', () => updateDoc(doc(alice.fs, 'workspaces', mv), { name: 'Moved, renamed' }))
+  // Step 2.8: `cardsIn` is no longer asked: a workspace born with it (as the app made them until now) or without it
+  // (the Q-029 workspace above) is fine, and one keeps it through a rename.
+  await allow('2.8: a workspace born with cardsIn', () => setDoc(doc(alice.fs, 'workspaces', 'born-moved'), { name: 'New', ownerId: alice.uid, memberIds: [alice.uid], roles: { [alice.uid]: 'owner' }, inviteCode: 'BORN0001', cardsIn: 'cards', createdAt: 1 }))
+  await allow('2.8: an owner renames a workspace with cardsIn', () => updateDoc(doc(alice.fs, 'workspaces', mv), { name: 'Moved, renamed' }))
+  // The six's own collections and a competitor's features' are gone (step 2.8): no read or write there, even an owner's.
+  for (const coll of ['customers', 'problems', 'competitors', 'ideas', 'features', 'packages', 'competitorFeatures']) {
+    await deny(`2.8: an owner writes in the old ${coll}`, () => setDoc(inMoved(coll, 'old1'), coll === 'competitorFeatures' ? { competitorId: 'r1', name: 'x', createdAt: 1, updatedAt: 1 } : { title: 'x', name: 'x', pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
+    await deny(`2.8: an owner reads the old ${coll}`, () => getDocs(collection(alice.fs, 'workspaces', mv, coll)))
+  }
   // Step 2.5: a moved workspace keeps a competitor's features in `items`, their fields in `values`.
   const item = (more = {}, values = {}) => ({ cardId: 'r1', list: 'features', values: { name: 'Group order', ...values }, createdAt: 1, ...more })
   await allow("2.5: a competitor's feature as an item", () => setDoc(inMoved('items', 'i1'), item({ updatedAt: 2 }, { description: 'd', category: 'ordering', availability: 'paid', url: 'https://x.io' })))
   await allow('2.5: an item renamed', () => updateDoc(inMoved('items', 'i1'), { 'values.name': 'Group orders' }))
-  await deny('2.5: a feature row in its own collection, moved', () => setDoc(inMoved('competitorFeatures', 'i2'), { competitorId: 'r1', name: 'x', createdAt: 1 }))
-  await deny('2.5: an item in a workspace not moved', () => setDoc(at('items', 'i3'), item()))
   await deny('2.5: an item of another list', () => setDoc(inMoved('items', 'i4'), item({ list: 'criteria' })))
   await deny('2.5: an item whose name is not text', () => setDoc(inMoved('items', 'i5'), item({}, { name: 5 })))
   await deny('2.5: an item offered some other way', () => setDoc(inMoved('items', 'i6'), item({}, { availability: 'free-ish' })))
@@ -1413,7 +1410,7 @@ await allow('owner deletes children, invite code, then workspace', async () => {
 
   // Roles on the three new collections: an editor writes, a viewer reads, nobody else does either.
   const rw = 'roles-moved'
-  await seed(`workspaces/${rw}`, { name: 'Roles', ownerId: alice.uid, memberIds: [alice.uid, bob.uid, dave.uid], roles: ROLES, cardsIn: 'cards', createdAt: 1 })
+  await seed(`workspaces/${rw}`, { name: 'Roles', ownerId: alice.uid, memberIds: [alice.uid, bob.uid, dave.uid], roles: ROLES, createdAt: 1 })
   await seed(`workspaces/${rw}/cardTypes/ct-partner`, { name: 'Partner', tone: 'gold', createdAt: 1 })
   await seed(`workspaces/${rw}/cards/o1`, card('ct-partner'))
   await seed(`workspaces/${rw}/items/i1`, item())

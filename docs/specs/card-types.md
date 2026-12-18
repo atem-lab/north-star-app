@@ -370,7 +370,7 @@ What changed, by behaviour:
   constant read by a name, in double quotes; an own type's id pattern and a choice's value read from their own limits;
   a block canvas's measures from model/world.ts; ARCHITECTURE.md and PRODUCT.md say where cards and types live (P10).
 
-**Step 2.8: the old path deleted (planned 2026-12-18; steps 1 and 2 built that day).** What 2.7 left, asked first. Checked live first
+**Step 2.8: the old path deleted (planned 2026-12-18; steps 1 to 3 built that day).** What 2.7 left, asked first. Checked live first
 (2026-12-18, read only, the admin SDK): 10 workspaces, every one `cardsIn: 'cards'`; nothing in `customers`,
 `problems`, `competitors`, `ideas`, `features`, `packages` or `competitorFeatures`, under any workspace or left from a
 deleted one (collection groups, all 0); `cards` 289, `items` 242, `cardTypes` 9. So every line below serves no data.
@@ -387,9 +387,9 @@ What goes (D-335: code kept only for old data is deleted), and what stays:
 | The stage | `?data=pazar-old`, the gallery's unmoved `tiny`, world.ts' unmoved branch, loads-seeds' `cardsIn` | |
 | Files | nothing: export stays v2 with the six in their own files, import reads them into `cards` (a .zip people hold) | |
 
-Freed by it: the rules lose a workspace read per content write and the expressions that held the moved check, so a
-type's field kind, its place, its key's pattern and the 40-values cap (left to the app by the review's P2 for want of
-room) go into the rules then, each with its case in tests/rules.test.mjs.
+Freed by it: the rules lose a workspace read per card and feature row written. A type's field kind, its place, its
+key's pattern and the 40-values cap stay the app's (the review's P2): tried in step 3, a type of 24 full fields then
+goes past the 1000 expressions a request may cost (a type's rule never read `cardsIn`, so nothing was freed there).
 
 Not in this step (its own decision if ever): the six as arrays in memory (`ws.customers`…) and old-shaped ops turned
 at the door. Everything reads them; changing it is phase-sized for no user-visible gain.
@@ -398,8 +398,9 @@ Steps, each its own commit with tsc, vitest, test:rules, check:flows, check:situ
 measure:loads before and after:
 1. **Done 2026-12-18 (44c6ec49).** The stage and seeds always moved (`pazar-old`, `tiny`); the seeds keep writing `cardsIn` until step 3.
 2. **Done 2026-12-18.** Reading and writing: `cardsMoved` no longer asked by the app, `inCards` always, the old listeners gone in the app and in the server's agent (functions/src/agent/workspace.ts: a functions deploy), `useWorkspaceData(wid)`.
-3. The rules: the old collections refused whole (no match left), `cardsIn` no longer asked; then the field checks
-   above. test:rules; deployed only when asked (D-322).
+3. **Done 2026-12-18.** The rules: the old collections refused whole (out of the content match's `known()`, their
+   own rules and the moved check gone), `cardsIn` no longer asked nor written (the app, the stage, loads-seeds).
+   The field checks above didn't fit (above). test:rules 962; deployed once the app is live and the functions are deployed, asked first.
 4. The move script and test:move deleted; docs (this table's 2.7, ARCHITECTURE.md §5, CLAUDE.md's commands).
 5. Optional, the user's call: clear `cardsIn` from the 10 live workspace docs (admin, read back first).
 

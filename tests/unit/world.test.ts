@@ -8,7 +8,6 @@ vi.mock('../../src/demo/clock', () => ({ DEMO_DAY: Date.UTC(2026, 9, 20, 9, 0) }
 import { docsOf } from '../../src/memory/world'
 import { WID, pazar, workspace } from '../../src/demo/fixtures/pazar'
 import { WID as TINY, tiny, workspace as tinyWs } from '../../src/demo/fixtures/tiny'
-import { cardsMoved } from '../../src/model/cardMove'
 import { fromDocs, WS_COLLECTIONS, type Docs, type RawDoc } from '../../src/model/fromDocs'
 
 // The planted docs read back as the listeners would get them.
@@ -29,8 +28,6 @@ describe('the made-up world', () => {
   const docs = docsOf(ws)
   const paths = Object.keys(docs)
 
-  it('Pazar is a moved workspace', () => expect(cardsMoved(workspace)).toBe(true))
-
   it("plants Pazar's cards in `cards` and its feature rows in `items`, nothing in the old collections", () => {
     for (const old of ['customers', 'problems', 'competitors', 'ideas', 'features', 'packages', 'competitorFeatures'])
       expect(paths.filter((p) => p.startsWith(`workspaces/${WID}/${old}/`))).toEqual([])
@@ -47,10 +44,8 @@ describe('the made-up world', () => {
     expect(byId(back.competitorFeatures)).toEqual(byId(pazar.competitorFeatures))
   })
 
-  it('a workspace whose fixture says nothing of the move is planted moved too', () => {
-    expect(cardsMoved(tinyWs)).toBe(false)
+  it('any workspace is planted with its cards in `cards`', () => {
     const small = docsOf({ ...tiny, wid: TINY, workspace: tinyWs })
-    expect(cardsMoved(small[`workspaces/${TINY}`])).toBe(true)
     expect(Object.keys(small).some((p) => p.startsWith(`workspaces/${TINY}/customers/`))).toBe(false)
     expect(Object.keys(small).some((p) => p.startsWith(`workspaces/${TINY}/cards/`))).toBe(true)
   })

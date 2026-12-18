@@ -74,9 +74,6 @@ function renamed(fields: StoredCard, to: (key: string) => string | typeof IN_VAL
   return out
 }
 
-// Whether a workspace keeps the six in `cards` (its doc's `cardsIn`, set by the move script, step 2.7).
-export const cardsMoved = (workspace: { cardsIn?: unknown } | null | undefined) => workspace?.cardsIn === 'cards'
-
 // A list's rows kept apart from their card (step 2.5): a competitor's features, today `competitorFeatures/{id}` with
 // the competitor's id and their fields at the top, become `items/{id}` with the card's id, the list's key and their fields
 // in `values`. The same id both ways, so a comparison's `competitorFeatureId` keeps pointing at the row. Only the

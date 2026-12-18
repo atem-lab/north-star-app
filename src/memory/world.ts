@@ -47,8 +47,7 @@ const without = ({ id: _id, ...rest }: Record<string, unknown>) => rest
 // A workspace's own documents by their paths (its members aside): what plant writes, and what a change is told apart by.
 export function docsOf(ws: Omit<WorkspaceCtx, 'canvas'>): Record<string, object> {
   const { wid, workspace } = ws
-  // `cardsIn` until the app stops asking (card-types.md step 2.8, steps 2 and 3).
-  const docs: Record<string, object> = { [`workspaces/${wid}`]: { ...without(workspace as unknown as Record<string, unknown>), cardsIn: 'cards' } }
+  const docs: Record<string, object> = { [`workspaces/${wid}`]: without(workspace as unknown as Record<string, unknown>) }
   for (const [coll, byId] of toDocs({ ...ws, canvas: 'main' })) {
     if (coll === 'workspace') continue
     const type = Object.hasOwn(TYPE_OF_COLLECTION, coll) ? TYPE_OF_COLLECTION[coll] : undefined

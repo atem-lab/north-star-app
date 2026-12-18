@@ -86,8 +86,8 @@ Source of truth: `src/data/model.ts`.
 
 ```
 workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), memberIds[], roles{uid: owner|editor|viewer}, inviteCode,
-                        cardsIn? ('cards': its cards kept in `cards`, D-499 phase 2; every workspace since the live move and
-                        every new one, set at creation, never changed by a client after)
+                        cardsIn? (left on the workspaces made before card-types.md step 2.8; read by nothing, written by
+                        no one since)
   members/{uid}         name, email?, photo?, joinedAt                            (people list, D-098)
   pieces/{id}           kind (plane|matrix|table|documents|document|kanban|timeline), x, y, w, h (canvas px), name?,
                         stuckTo? (a plane's id, or a kanban's for a timeline; D-210, D-262), open? (out of its window on the
@@ -122,8 +122,7 @@ workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), m
                         the same ids as the `competitorFeatures` they were, so comparisons keep pointing at them)
   customers, problems, ideas, features, competitors, packages, competitorFeatures/{id}
                         the six's own collections and the features' rows before the move: empty live (checked
-                        2026-12-18), never read nor written by the app or the server since card-types.md step 2.8;
-                        their rules go in that step's step 3 (D-335)
+                        2026-12-18); no rule reads or writes them since card-types.md step 2.8 (D-335)
   places/{id}           planeId, cardId, type, x, y (its spot there), folded?, createdAt: a card on a plane besides its home
                         (`pieceId`); the same card, fields and links shared (id = planeId_cardId; D-281, D-282)
   comparisons/{id}      featureId, competitorId, competitorFeatureId? (their feature matching ours, D-164),

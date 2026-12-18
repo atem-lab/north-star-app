@@ -1,7 +1,7 @@
 // Phase 2's move (card-types.md §5.2, step 2.1): every one of the six's cards turned into the `cards` shape and back
 // is the same doc, and the `cards` doc holds only what that shape takes.
 import { describe, expect, it } from 'vitest'
-import { cardsMoved, fromCardsDoc, fromItemDoc, toCardsDoc, toCardsFields, toItemDoc, toItemFields } from '../../src/model/cardMove'
+import { fromCardsDoc, fromItemDoc, toCardsDoc, toCardsFields, toItemDoc, toItemFields } from '../../src/model/cardMove'
 import { typeDef, typesInOrder } from '../../src/model/cardTypes'
 import { fixtureDocs, lensDocs } from './fixtures/ws'
 import { cleanCard, cleanOwnCard } from '../../src/model/clean'
@@ -75,8 +75,6 @@ describe('the move to one cards collection', () => {
     expect(toCardsFields('competitor', { name: 'Wolt', notes: 'n', regions: ['US'], x: 3, tags: ['a'] })).toEqual({ title: 'Wolt', body: 'n', 'values.regions': ['US'], x: 3, tags: ['a'] })
     expect(toCardsFields('feature', { priority: 'P1', validation: 'testing', criteria: [] }, true)).toEqual({ values: { priority: 'P1' }, validation: 'testing', criteria: [] })
     expect(toCardsFields('customer', { title: 't', body: 'b' })).toEqual({ title: 't', body: 'b' })
-    expect(cardsMoved({ cardsIn: 'cards' })).toBe(true)
-    expect(cardsMoved({})).toBe(false)
   })
 
   it('a moved workspace exports the same file, the six and the feature rows in their own collections (steps 2.4, 2.5)', () => {

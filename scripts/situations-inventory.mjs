@@ -58,7 +58,8 @@ for (const p of parts) {
 
 // Data: collections and the Realtime Database's roots.
 const rules = read('firestore.rules')
-const known = rules.match(/collection in \[([^\]]+)\]/)?.[1] ?? ''
+// The content match's own list (`known()`), and every collection with a match of its own.
+const known = rules.match(/function known\(\) \{\s*return collection in \[([^\]]+)\]/)?.[1] ?? ''
 const collections = uniq([...matches(/'([a-zA-Z]+)'/g, known), ...matches(/match \/([a-zA-Z]+)\/\{/g, rules)].filter((c) => c !== 'databases' && c !== 'content'))
 const rt = Object.keys(JSON.parse(read('database.rules.json')).rules)
 for (const c of [...collections, ...rt.map((r) => `rtdb/${r}`)]) {

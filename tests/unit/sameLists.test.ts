@@ -9,7 +9,7 @@ import { TYPE_OF_COLLECTION, WS_COLLECTIONS } from '../../src/model/fromDocs'
 import { typeDef } from '../../src/model/cardTypes'
 import { OWN_TONES, TYPE_ICONS, ownTypeDef, type CardTypeDoc } from '../../src/model/ownTypes'
 import { cleanCanvas, cleanCard, cleanCardType, cleanCell, cleanComparison, cleanCompetitorFeature, cleanEdge, cleanEvidence, cleanLabel, cleanOwnCard, cleanPiece, cleanPlace, cleanSpot, cleanTask, type Ids, type Raw } from '../../src/model/clean'
-import { toItemDoc } from '../../src/model/cardMove'
+import { toCardsDoc, toItemDoc } from '../../src/model/cardMove'
 import { KEPT } from '../../src/ops/validate'
 import { BUNDLE_COLLECTIONS } from '../../src/io/bundle'
 import { colors, fonts, palettes } from '../../src/styles/tokens'
@@ -24,7 +24,7 @@ const sorted = (a: readonly string[]) => [...a].sort()
 
 // ---- Values: every place the rules list a field's values, against the model's list.
 // `optIn(d, 'field', [...])`, every time it's written.
-const optIn = (field: string) => [...rules.matchAll(new RegExp(`optIn\\(\\w+, '${field}', \\[([^\\]]*)\\]\\)`, 'g'))].map((m) => words(m[1]))
+const optIn = (field: string) => [...rules.matchAll(new RegExp(`optIn\\([\\w.]+, '${field}', \\[([^\\]]*)\\]\\)`, 'g'))].map((m) => words(m[1]))
 // `expr in [...]`, every time.
 const isIn = (expr: string) => [...rules.matchAll(new RegExp(`${expr.replace(/\./g, '\\.')} in \\[([^\\]]*)\\]`, 'g'))].map((m) => words(m[1]))
 // `expr.matches('a|b|c')`, every time: a rule written for what it may cost reads a list of words as one regex.
@@ -57,11 +57,19 @@ describe('value lists match firestore.rules', () => {
     })
 })
 
-// ---- Collections: what a workspace holds (fromDocs.ts), what an export carries (io/bundle.ts) and what the rules
-// take as content are one list; threads are the listeners' only (never exported, their own rule).
+// ---- Collections: what a workspace holds (fromDocs.ts) and what an export carries (io/bundle.ts) are one list, and
+// the rules take it as content as Firestore keeps it: the six's cards in `cards`, a competitor's features in `items`
+// (card-types.md step 2.8); threads are the listeners' only (never exported, their own rule).
+const MOVED = (c: string) => !!TYPE_OF_COLLECTION[c] || c === 'competitorFeatures'
+const storedIn = (c: string) => (TYPE_OF_COLLECTION[c] ? 'cards' : c === 'competitorFeatures' ? 'items' : c)
 describe('collections', () => {
   const content = WS_COLLECTIONS.filter((c) => c !== 'threads')
   it('an export carries every content collection', () => expect(sorted(BUNDLE_COLLECTIONS)).toEqual(sorted(content)))
+  it('the old collections are no content of the rules: read and written by none', () => {
+    const known = words(rules.match(/function known\(\) \{\s*return collection in \[([^\]]*)\]/)?.[1] ?? '')
+    expect(known.length).toBeGreaterThan(10)
+    expect(content.filter((c) => MOVED(c) && known.includes(c))).toEqual([])
+  })
   it("the rules' content shapes cover every content collection", () => {
     const at = rules.indexOf("collection == 'labels'")
     const block = rules.slice(at, rules.indexOf('}', at))
@@ -69,7 +77,7 @@ describe('collections', () => {
     // A collection the content match leaves out of its writes (`collection != 'x'`) is written by a match of its own.
     const own = [...new Set([...rules.matchAll(/allow (?:create|update): if collection != '(\w+)'/g)].map((m) => m[1]))]
     for (const c of own) expect(rules, c).toMatch(new RegExp(`match /${c}/\\{\\w+\\} \\{\\s*allow create`))
-    expect(sorted([...named, ...own])).toEqual(sorted(content))
+    expect(sorted([...named, ...own])).toEqual(sorted(content.filter((c) => !MOVED(c))))
   })
 })
 
@@ -134,19 +142,24 @@ function named(coll: string): Set<string> {
 
 describe("a cleaner's fields are the rules' fields", () => {
   const emitted = new Map<string, Set<string>>()
+  // The six and a competitor's features as they are written: turned at the door (ops/firestore.ts), as model/cardMove.ts does.
+  const stored = (coll: string, d: Record<string, unknown> | null | undefined) =>
+    !d ? {} : TYPE_OF_COLLECTION[coll] ? toCardsDoc(TYPE_OF_COLLECTION[coll], d) : coll === 'competitorFeatures' ? toItemDoc(d) : d
   for (const docs of [fixtureDocs(), lensDocs(), taskDocs()])
     for (const [coll, list] of Object.entries(docs))
-      for (const raw of list as Raw[]) for (const k of Object.keys(clean(coll, raw) ?? {})) emitted.set(coll, (emitted.get(coll) ?? new Set()).add(k))
+      for (const raw of list as Raw[]) for (const k of Object.keys(stored(coll, clean(coll, raw)))) emitted.set(coll, (emitted.get(coll) ?? new Set()).add(k))
   const colls = [...emitted.keys()].filter((c) => c !== 'threads')
   it('the fixtures reach the cleaners', () => expect(colls.length).toBeGreaterThan(8))
   for (const coll of colls) {
     it(`${coll}: nothing the rules refuse`, () => {
-      const ok = new Set(allowed(coll))
+      const ok = new Set(allowed(storedIn(coll)))
       expect([...emitted.get(coll)!].filter((k) => !ok.has(k))).toEqual([])
       // What the writer adds itself is allowed too.
-      expect(keptFor(coll).filter((k) => !ok.has(k) && !(TYPE_OF_COLLECTION[coll] && k === 'memberIds'))).toEqual([])
+      const kept = MOVED(coll) ? Object.keys(stored(coll, Object.fromEntries(keptFor(coll).map((k) => [k, 1])))) : keptFor(coll)
+      expect(kept.filter((k) => !ok.has(k) && !(TYPE_OF_COLLECTION[coll] && k === 'memberIds'))).toEqual([])
     })
-    it(`${coll}: every field the rules take is handled`, () => {
+    // `cards` and `items` both ways: the describe below.
+    if (!MOVED(coll)) it(`${coll}: every field the rules take is handled`, () => {
       const handled = new Set([...emitted.get(coll)!, ...keptFor(coll), ...named(coll)])
       expect(sorted(allowed(coll).filter((k) => !handled.has(k)))).toEqual([])
     })

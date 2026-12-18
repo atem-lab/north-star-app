@@ -15,10 +15,10 @@ import { ownTypeDef } from '../../src/model/ownTypes'
 import { factsOf } from '../../src/model/cardFacts'
 import { retype } from '../../src/model/retype'
 import { LONG_TEXT_MAX } from '../../src/model/limits'
-import { ALICE, fixtureDocs, ID, T, WORKSPACE, wsFrom } from './fixtures/ws'
+import { ALICE, fixtureDocs, ID, T, wsFrom } from './fixtures/ws'
 
 const empty = (): Docs => Object.fromEntries(WS_COLLECTIONS.map((c) => [c, []])) as unknown as Docs
-const moved = () => wsFrom(fixtureDocs(), { ...WORKSPACE, cardsIn: 'cards' })
+const moved = () => wsFrom(fixtureDocs())
 const ctxOf = (ws = moved()): OpCtx => ({ ws, actor: ALICE, now: T + 1000, newId: counterIds('n') })
 const PARTNER = ownTypeDef({ id: 'ct-partner', name: 'Partner', tone: 'gold' })
 const refusedBy = (f: () => unknown) => {
