@@ -26,6 +26,7 @@ import { BadRequest, cleanBody, MODEL_ID, modelsAllowed } from './request.js'
 import { scrub, seal, unseal } from './seal'
 import { KEY_ALLOWED_MAX, KEY_MODELS_MAX } from '../../src/model/limits'
 import type { Deps as AgentDeps } from './agent/serve'
+import { lookAt, LookError, LOOKS_PER_DAY, mayLookNow, readAddress } from './link.js'
 import { mayResend, ownLink, readSignInAsk, SIGN_IN_A_DAY, SignInError, signInMail, type SignInMail } from './signInMail.js'
 import { type Lang, langOf, readWaitlistBody, WaitlistError, waitlistNotice, type WaitlistEntry } from './waitlist.js'
 
@@ -640,6 +641,59 @@ export const sendSignInLink = onCall({ cors: ORIGINS, maxInstances: 4, secrets: 
   }
   if (!(await sendMail(signInMail(ask.email, ownLink(link, ask.url), ask.lang)))) throw new HttpsError('unavailable', LINK_NOT_SENT)
   return { ok: true }
+})
+
+// ---- Reading a link (D-515, link.ts): what a site says of itself, its preview picture kept beside its document ----
+// An owner or editor asks for a document that is theirs to make: a new id, or a link of their own read again. The
+// browser writes the summary itself (one undo step); a picture left by a write that never came is swept after a day.
+// Logged by outcome and size only, never the address.
+
+const MAY_ADD = ['owner', 'editor']
+
+export const lookLink = onCall({ cors: ORIGINS, maxInstances: 4, timeoutSeconds: 30 }, async (req) => {
+  const uid = req.auth?.uid
+  if (!uid) throw new HttpsError('unauthenticated', 'Sign in again.')
+  const { wid, docId, url: raw } = (req.data ?? {}) as { wid?: unknown; docId?: unknown; url?: unknown }
+  const ws = await workspaceOf(wid)
+  if (!ws.memberIds.includes(uid) || !MAY_ADD.includes(ws.roles?.[uid] ?? '')) throw new HttpsError('permission-denied', 'Only owners and editors can add a link.')
+  if (typeof docId !== 'string' || !DOC_ID.test(docId)) throw new HttpsError('invalid-argument', 'Which document?')
+  let url: URL
+  try {
+    url = readAddress(raw)
+  } catch (e) {
+    throw new HttpsError('invalid-argument', e instanceof Error ? e.message : 'That isn’t a web address.')
+  }
+  const existing = await db().doc(`workspaces/${wid}/documents/${docId}`).get()
+  if (existing.exists && (existing.get('kind') !== 'link' || existing.get('uid') !== uid)) throw new HttpsError('permission-denied', 'Only its author can read a link again.')
+  // A person's minute, then the workspace's day.
+  const minute = db().doc(`limits/linkmin_${uid}`)
+  const may = await db().runTransaction(async (tx) => {
+    const { ok, kept } = mayLookNow(((await tx.get(minute)).data()?.at as number[] | undefined) ?? [], Date.now())
+    if (ok) tx.set(minute, { at: [...kept, Date.now()] })
+    return ok
+  })
+  if (!may) throw new HttpsError('resource-exhausted', 'Too many links just now. Try again in a minute.')
+  if (!(await underLimit(`link_${wid}`, LOOKS_PER_DAY))) throw new HttpsError('resource-exhausted', 'This workspace has read enough links today. Try again tomorrow.')
+  const began = Date.now()
+  try {
+    const looked = await lookAt(url)
+    let thumbPath: string | undefined
+    if (looked.picture) {
+      const at = `workspaces/${wid}/documents/${docId}/`
+      const bucket = getStorage().bucket()
+      const [old] = await bucket.getFiles({ prefix: `${at}preview.` })
+      await Promise.all(old.map((f) => f.delete({ ignoreNotFound: true })))
+      thumbPath = `${at}preview.${looked.picture.ext}`
+      await bucket.file(thumbPath).save(looked.picture.bytes, { contentType: looked.picture.type, resumable: false })
+    }
+    logger.info('link read', { ok: true, ms: Date.now() - began, picture: looked.picture?.bytes.length ?? 0, frameable: looked.frameable })
+    return { title: looked.title, excerpt: looked.excerpt ?? null, siteName: looked.siteName ?? null, thumbPath: thumbPath ?? null, frameable: looked.frameable, lookedAt: Date.now() }
+  } catch (e) {
+    const code = e instanceof LookError ? e.code : 'internal'
+    logger.info('link read', { ok: false, code, ms: Date.now() - began })
+    if (e instanceof LookError) throw new HttpsError(e.code === 'inside' || e.code === 'address' ? 'invalid-argument' : 'unavailable', e.message)
+    throw new HttpsError('internal', 'The site couldn’t be read. Try again.')
+  }
 })
 
 // ---- The waitlist (D-429): an email for a product that isn't out yet, on it only once its owner confirmed (D-432) ----

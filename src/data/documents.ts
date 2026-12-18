@@ -13,7 +13,7 @@ import { collection, deleteField, doc, query, where, type DocumentReference } fr
 import { newBatch, patchDoc, sendFile } from './writes'
 import { fetchDoc, fetchFile } from './reads'
 import { useEffect, useMemo, useState } from 'react'
-import { useEmulators } from './firebase'
+import { callFunction, useEmulators } from './firebase'
 import { db } from './store'
 import { absent, tracked } from './history'
 import { useDoc, useQuery, type WithId } from './hooks'
@@ -214,6 +214,44 @@ export async function uploadFile(wid: string, who: { uid: string; name: string }
     return batch.commit()
   }, { before: absent([ref]) })
   return ref.id
+}
+
+// A link (D-515): the server reads what the site says of itself and keeps its preview picture beside the document
+// (`lookLink`, functions/src/link.ts); the summary is written here, one undo step. `shared` when it goes straight onto
+// the canvas (D-514 B), private as any upload otherwise. Its words when the site can't be read are the server's.
+type LinkLook = { title: string; excerpt: string | null; siteName: string | null; thumbPath: string | null; frameable: boolean; lookedAt: number }
+const lookLink = (wid: string, docId: string, url: string) => callFunction<LinkLook>('lookLink', { wid, docId, url }, 'The site couldn’t be read. Try again.')
+const linkFacts = (l: LinkLook) => ({
+  title: l.title,
+  ...(l.excerpt && { excerpt: l.excerpt }),
+  ...(l.siteName && { siteName: l.siteName }),
+  ...(l.thumbPath && { thumbPath: l.thumbPath }),
+  frameable: l.frameable,
+  lookedAt: l.lookedAt,
+})
+
+export async function addLink(wid: string, who: { uid: string; name: string }, url: string, opts: { shared?: boolean } = {}): Promise<string> {
+  const ref = doc(docsOf(wid))
+  const address = url.trim()
+  const looked = await lookLink(wid, ref.id, address)
+  const now = Date.now()
+  const summary: Doc = { kind: 'link', origin: 'link', uid: who.uid, name: who.name, shared: !!opts.shared, size: 0, url: address, ...linkFacts(looked), createdAt: now, updatedAt: now }
+  await tracked('add a link', [ref], () => {
+    const batch = newBatch()
+    batch.set(ref, summary)
+    return batch.commit()
+  }, { before: absent([ref]) })
+  return ref.id
+}
+
+// A link of yours read again: what the site says of itself now, its picture replaced.
+export async function lookAgain(wid: string, d: WithId<Doc>) {
+  if (d.kind !== 'link' || !d.url) return
+  const looked = await lookLink(wid, d.id, d.url)
+  const ref = docRef(wid, d.id)
+  const fresh = linkFacts(looked)
+  const gone = (['excerpt', 'siteName', 'thumbPath'] as const).filter((k) => d[k] !== undefined && !(k in fresh))
+  return tracked('read a link again', [ref], () => patchDoc(ref, { ...fresh, ...Object.fromEntries(gone.map((k) => [k, deleteField()])), updatedAt: Date.now() }))
 }
 
 // A file's bytes, read through the rules each time (never a download link, which anyone holding it could open), kept

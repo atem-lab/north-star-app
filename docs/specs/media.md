@@ -1,6 +1,6 @@
 # Media: pictures, video, sites and embeds (a plan, not decided)
 
-_2026-12-18. Agreed (D-514): §9 taken as recommended. M0 done: look A picked (D-515, `.demo/media/`). M1 planned in §8b; M1.1 built (data, rules reading both kinds, `scripts/move-media.mjs`; rules not deployed)._
+_2026-12-18. Agreed (D-514): §9 taken as recommended. M0 done: look A picked (D-515, `.demo/media/`). M1 planned in §8b; M1.1 built (data, rules reading both kinds, `scripts/move-media.mjs`; rules not deployed); M1.2 built (`lookLink`, not deployed)._
 
 Today a workspace can hold an image or a PDF only as a **document** (D-232, D-425): uploaded, kept in Storage,
 shown in a documents list, the document piece or the reader. There is no video, no site, no embed, and nothing you
@@ -175,18 +175,20 @@ M1, on the same item); the agent placing a link (later, an op).
   `LINK_LOOKS_PER_DAY`), tests/rules.test.mjs and sameLists. Export and import carry a link and its preview file as
   they carry an image (`cleanFileDocument`). The finder finds a link by title, site and address.
 
-### M1.2 `lookLink`, the server reading a link
-A callable function (`functions/src/link.ts`, europe-west3), reached by `callFunction`: `{ wid, docId, url }` from an
-owner or editor; returns `{ title, excerpt, siteName, thumbPath?, frameable }` or a reason it couldn't.
+### M1.2 `lookLink`, the server reading a link (built 2026-12-18)
+A callable function (`functions/src/link.ts`, in europe-west1 as every callable), reached by `callFunction` through
+`addLink` and `lookAgain` (src/data/documents.ts): `{ wid, docId, url }` from an owner or editor, the id new or a link
+of the caller's own; returns `{ title, excerpt, siteName, thumbPath, frameable, lookedAt }` or a reason it couldn't.
 - **Only the open web:** `http`/`https` on 80/443; the name resolved and refused if it is a private, loopback,
   link-local or metadata address, checked again after every redirect (at most 5); no cookies; its own plain
   user-agent naming the product, never a person.
-- **Small and quick:** 8 s in all, the page read up to 1 MB and only if `text/html`; the preview picture up to 2 MB
+- **Small and quick:** 8 s in all, the page read up to its first 1 MB (what a site says of itself is at the top; a
+  streamed page's tags after `</head>` taken too) and only if `text/html`; the preview picture up to 2 MB
   and only `image/jpeg|png|webp|gif`, stored as it came (no image library in the functions) at
   `workspaces/{wid}/documents/{docId}/preview.<ext>`, read later through the rules like any file.
 - **What it reads:** `og:title`, `og:description`, `og:image`, `og:site_name`, else `<title>` and the meta
   description; whether the site allows a frame (`X-Frame-Options`, CSP `frame-ancestors`), kept for M2.
-- **Limits:** `LINK_LOOKS_PER_DAY` a workspace (300), 10 a minute a person; over them it says so. Its log holds counts
+- **Limits:** `LOOKS_PER_DAY` a workspace (300, in link.ts, the server's alone), 10 a minute a person; over them it says so. Its log holds counts
   and the outcome, never the address.
 - The client writes the summary itself (one `tracked` step, so an undo takes it away); a preview file left by an
   undone or failed write is swept by `sweepDocumentFiles` after a day, as today.

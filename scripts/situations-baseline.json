@@ -39,6 +39,7 @@
  "action:package these:refused",
  "action:place a document:refused",
  "action:put it on another canvas too:refused",
+ "action:read a link again:refused",
  "action:remove a competitor feature:refused",
  "action:remove a criterion:refused",
  "action:remove evidence:refused",
