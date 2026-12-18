@@ -4,7 +4,7 @@
 // map: its kind, whether every card needs one, what its section is called on the other type, taking it away. A link is
 // drawn by dragging from a type of the workspace's own to another, or picked from `link it to` under the map, which is
 // the keyboard's way and a finger's. The pack's types and links are read only, so is everything without `change`.
-import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { aType, typeDef, type CardTypeDef, type TypeRelation } from '../../../model/cardTypes'
 import { inText, type LinkSteps } from '../../../model/ownTypes'
 import { LINK_KINDS, linkGroup, linkLabel } from '../../../model/edges'
@@ -78,7 +78,19 @@ export function TypeMap({ types, change }: Props) {
   const half = (id: string) => ({ w: (blocks.current.get(id)?.offsetWidth ?? 0) / 2, h: (blocks.current.get(id)?.offsetHeight ?? 0) / 2 })
 
   const link = picked && 'from' in picked ? links.find((l) => l.from === picked.from && l.to === picked.to) : undefined
-  const type = picked && 'type' in picked ? types.find((t) => t.id === picked.type) : undefined
+  // The type picked; a link picked that isn't there (not written yet, refused, taken away) is its type's.
+  const typeId = picked && ('type' in picked ? picked.type : link ? undefined : picked.from)
+  const type = types.find((t) => t.id === typeId)
+  // The keyboard follows: to a link's word once it is there, to its type's block when it goes with what held the focus.
+  const now = link ? `${link.from}>${link.to}` : null
+  const last = useRef<string | null>(null)
+  useEffect(() => {
+    const was = last.current
+    last.current = now
+    const lost = !document.activeElement || document.activeElement === document.body
+    if (now && now !== was && lost) box.current?.querySelector<HTMLElement>(`[data-link="${CSS.escape(now)}"]`)?.focus()
+    else if (!now && was && lost) blocks.current.get(was.split('>')[0])?.focus()
+  }, [now])
   // With something picked the lines that aren't about it step back.
   const about = (l: TypeRelation) => (link ? l === link : !type || l.from === type.id || l.to === type.id)
   const crowded = links.length > WORDS_MAX

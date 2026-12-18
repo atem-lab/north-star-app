@@ -77,6 +77,28 @@ const openSupplier = async (s: S) => {
   await s.until('the window should show Supplier', () => s.read(() => !!document.querySelector('[aria-label="Its name"]')))
 }
 
+// The window's map of how the types link (D-517), Supplier picked on it and linked to the idea from the list under it (the
+// keyboard's way; the drag is tests/flows/card-types.flow.mjs').
+const LINK = '[data-link="ct-supplier>idea"]'
+const openMap = async (s: S) => {
+  await openTypes(s)
+  await s.sees('Founder pack')
+  await s.press('how they link')
+  await s.until('the map should show Supplier', () => s.read(() => !!document.querySelector('[data-type-map] [data-type="ct-supplier"]')))
+}
+const linkSupplier = async (s: S) => {
+  await openMap(s)
+  await s.read(click, '[data-type-map] [data-type="ct-supplier"]')
+  await s.until('link it to… should open', () => s.read(click, '[aria-label="Link Supplier to"]'))
+  await s.until('idea should be picked', () =>
+    s.read(() => {
+      const o = [...document.querySelectorAll<HTMLElement>('[role=option], [role=menuitem]')].filter((e) => e.textContent?.trim().toLowerCase() === 'idea').at(-1)
+      o?.click()
+      return !!o
+    }),
+  )
+}
+
 // Pazar's Bakery Lenz (a Grocer, a type with a list inside; the stage's seed) on 02 Product, its panel open: its one row,
 // Croissant, under PRODUCTS.
 const openCard = async (s: S, id: string, title: string) => {
@@ -276,6 +298,52 @@ const situations: Situation[] = [
     },
     covers: ['action:change the card type *:refused', 'data:cardTypes:write-refused'],
     from: 'D-499',
+  },
+  {
+    name: 'card types: two types linked on the map',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    sees: 'The window’s `how they link`: Supplier pressed and linked to the idea from the list under the map; the new link is picked, its kind, `every supplier needs one` and its name on the idea under it.',
+    steps: async (s) => {
+      await linkSupplier(s)
+      await s.until('the new link should be picked', () => s.read((sel) => document.querySelector(sel)?.getAttribute('aria-pressed') === 'true', LINK))
+      await s.sees('every supplier needs one')
+    },
+    from: 'D-517',
+  },
+  {
+    name: 'card types: a link between types refused',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    given: { faults: ['write:cardTypes:refused'] },
+    sees: 'Supplier linked to the idea on the map: the rules refuse it, the foot says so, and the map has no such link.',
+    steps: async (s) => {
+      await linkSupplier(s)
+      await s.sees('the server refused it')
+      await s.until('the link should be gone', async () => !(await s.read((sel) => !!document.querySelector(sel), LINK)))
+    },
+    from: 'D-517',
+  },
+  {
+    name: 'card types: a viewer reads the map of types',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    given: { person: 'viewer' },
+    sees: 'A viewer’s `how they link`: every type and link there, a type pressed says what it means, and nothing offers to link or change.',
+    steps: async (s) => {
+      await s.sees('Office workers')
+      await s.read(rightClickLastCard)
+      await s.until('its type should be pressed', () => s.read(click, TYPE_ROW))
+      await s.sees('Founder pack')
+      await s.press('how they link')
+      await s.until('a link should be there', () => s.read(() => !!document.querySelector('[data-link="idea>problem"]')))
+      await s.read(click, '[data-type-map] [data-type="ct-supplier"]')
+      s.check('a viewer should not be offered a link', !(await s.read(() => document.body.textContent?.toLowerCase().includes('link it to'))))
+    },
+    from: 'D-517',
   },
   {
     name: "card types: a list's row refused",
