@@ -9,13 +9,10 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../../data/auth'
 import '@atem-lab/kit/name.css'
 import styles from './Hud.module.css'
-import { SettingsButton, openSettingsAt } from './SettingsButton'
+import { SettingsButton } from './SettingsButton'
 import { ButtonGroup } from '../primitives/ButtonGroup'
-import { Button } from '../primitives/Button'
-import { Window } from './Window'
-import { PromptPanel } from './PromptPanel'
-import type { PromptEntry } from '../foundation/promptModel'
-import { CodeIcon, FindIcon, FolderIcon, GearIcon, PlusIcon } from '../primitives/hudIcons'
+import { PartView } from './PartView'
+import { phoneBar } from './hud.parts'
 
 // What the page does from the phone's bar and its menu.
 export type HudActions = {
@@ -41,7 +38,7 @@ function usePhone() {
 
 // The kit's name (@atem-lab/kit/name.css, D-486): North Star alone (data-bare), in the ink it stands on (data-plain),
 // with the favicon's colour cursor standing still on the baseline (data-cursor="colour").
-function Mark({ className }: { className?: string }) {
+export function Mark({ className }: { className?: string }) {
   return (
     <span className={`name ${styles.mark} ${className ?? ''}`} data-of="ns" data-bare="" data-plain="" data-cursor="colour" aria-label="North Star">
       <span className="of" aria-hidden="true">
@@ -55,7 +52,8 @@ export function Hud({ folded = false, phone: forced, ...acts }: { folded?: boole
   const { user } = useAuth()
   const media = usePhone()
   const phone = forced ?? media
-  if (phone) return <PhoneBar signedIn={!!user} {...acts} />
+  // The bar's code comes only on a phone (D-458: a part, `hud.parts.ts`); nothing stands there meanwhile.
+  if (phone) return <PartView of={phoneBar}>{(m) => <m.PhoneBar signedIn={!!user} {...acts} />}</PartView>
 
   return (
     <header>
@@ -75,52 +73,6 @@ export function Hud({ folded = false, phone: forced, ...acts }: { folded?: boole
             <SettingsButton />
           </ButtonGroup>
         </div>
-      )}
-    </header>
-  )
-}
-
-// The phone's bar (D-511): the spine's paper laid along the foot. Its menu fills the screen, no margin round it.
-function PhoneBar({ signedIn, onFind, onNew, onJoin, onFile }: { signedIn: boolean } & HudActions) {
-  const [menu, setMenu] = useState(false)
-  const close = () => setMenu(false)
-  const items: PromptEntry[] = [
-    { key: 'h-ws', heading: 'workspaces' },
-    ...(onNew ? [{ key: 'new', label: 'new workspace', icon: <PlusIcon />, onSelect: onNew }] : []),
-    ...(onJoin ? [{ key: 'join', label: 'join with a code', icon: <CodeIcon />, onSelect: onJoin }] : []),
-    ...(onFile ? [{ key: 'file', label: 'bring one in', hint: '.zip', icon: <FolderIcon />, onSelect: onFile }] : []),
-    { key: 'h-you', heading: 'you' },
-    { key: 'settings', label: 'settings', icon: <GearIcon />, hint: 'account, display', onSelect: () => openSettingsAt('account') },
-  ]
-
-  return (
-    <header>
-      <nav className={styles.bar} aria-label="North Star" data-phone-bar="">
-        <Button size="lg" className={styles.home} onClick={() => setMenu(true)} aria-haspopup="dialog" aria-expanded={menu} label="menu">
-          <Mark />
-        </Button>
-        <ButtonGroup label="Find and new">
-          {onFind && (
-            <Button icon size="lg" label="find a workspace" onClick={onFind}>
-              <FindIcon />
-            </Button>
-          )}
-          {onNew && (
-            <Button icon size="lg" label="new workspace" onClick={onNew}>
-              <PlusIcon />
-            </Button>
-          )}
-        </ButtonGroup>
-        {signedIn && (
-          <span className={styles.you}>
-            <SettingsButton gear={false} />
-          </span>
-        )}
-      </nav>
-      {menu && (
-        <Window look="bare" label="Menu" onClose={close} close className={styles.sheet} scrimProps={{ className: styles.sheetScrim }}>
-          <PromptPanel className={styles.menu} ariaLabel="Menu" head={<Mark />} items={items} onClose={close} line={false} />
-        </Window>
       )}
     </header>
   )
