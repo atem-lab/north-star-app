@@ -44,6 +44,8 @@ function lists(ws: WorkspaceCtx): [Coll, Item[]][] {
     ['cells', ws.cells as unknown as Item[]],
     ['evidence', ws.evidence],
     ['competitorFeatures', ws.competitorFeatures],
+    // A workspace's own types' list rows (phase 4.2).
+    ['items', ws.listRows ?? []],
     ['comparisons', ws.comparisons],
     ['edges', ws.edges],
     ['threads', ws.threads],

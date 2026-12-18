@@ -330,7 +330,7 @@ function describeResult(o: { cs: Changeset; added: ChangeItem[]; handles: Record
   }
   if (body.length) lines.push(wrap('workspace', body.join('\n')))
   const made = Object.entries(handles).flatMap(([h, id]) => {
-    for (const k of ['card', 'piece', 'text', 'task', 'link', 'evidence', 'feature', 'canvas', 'document'] as const) {
+    for (const k of ['card', 'piece', 'text', 'task', 'link', 'evidence', 'feature', 'row', 'canvas', 'document'] as const) {
       const s = ids.has(k, id)
       if (s) return [`${h} → ${s}`]
     }

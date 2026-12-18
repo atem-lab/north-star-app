@@ -35,7 +35,7 @@ import { fromDocs, ownTypesFrom, withTypesOf, type RawDoc } from '../model/fromD
 import { overlayOwnTypes } from '../model/cardTypes'
 import { docsOf, toDocs } from '../ops/docs'
 import type { Coll } from '../ops/types'
-import { listIn, previewDiff, viewOf, type ChangeItem, type Changeset, type PreviewChange } from './changeset'
+import { listIn, previewDiff, rowWords, viewOf, type ChangeItem, type Changeset, type PreviewChange } from './changeset'
 import { cut, plural } from '../model/words'
 
 export type MarkChange = 'added' | 'changed' | 'removed' | 'moved'
@@ -138,7 +138,7 @@ function takenOutKept(ws: WorkspaceCtx, real: WorkspaceCtx, diff: Map<string, Pr
 const LEAVING = 'preview-leaving-'
 
 // The lists the workspace holds, by field.
-const LISTS = ['cards', 'labels', 'tasks', 'pieces', 'cells', 'edges', 'evidence', 'competitorFeatures', 'comparisons', 'places', 'spots', 'canvases', 'threads'] as const
+const LISTS = ['cards', 'labels', 'tasks', 'pieces', 'cells', 'edges', 'evidence', 'competitorFeatures', 'listRows', 'comparisons', 'places', 'spots', 'canvases', 'threads'] as const
 
 // What the changes don't touch keeps the real workspace's objects, and a list with nothing touched is the real list
 // itself (D-287: `useWs()` draws again only what reads a field that changed; the converters make a new card object
@@ -323,6 +323,13 @@ export function targetsOf(diff: Map<string, PreviewChange>, real: WorkspaceCtx, 
       case 'competitorFeatures': {
         const f = (now ?? was) as { competitorId?: string; name?: string }
         if (f?.competitorId) addExtra(f.competitorId, ch.item, `${ch.change === 'added' ? '+' : ch.change === 'removed' ? '−' : '~'} feature ${short(f.name, 24)}`)
+        break
+      }
+      case 'items': {
+        const r = (now ?? was) as Parameters<typeof rowWords>[1] | undefined
+        if (!r?.cardId) break
+        const { one, name } = rowWords(ch.change === 'removed' ? real : ws, r)
+        addExtra(r.cardId, ch.item, `${ch.change === 'added' ? '+' : ch.change === 'removed' ? '−' : '~'} ${one} ${short(name, 24)}`)
         break
       }
       case 'comparisons': {
