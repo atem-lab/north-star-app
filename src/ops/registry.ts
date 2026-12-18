@@ -289,7 +289,7 @@ export const OPS: OpDef[] = [
         drop: { type: 'array', items: s(), description: 'keys of fields to delete: what every card holds in them goes too (a delete: give a why)' },
         turn: { type: 'array', description: "a field's kind, by its key: only text ↔ long, number or choice → text or long", items: obj({ key: s(), kind: { type: 'string', enum: [...OWN_FIELD_KINDS] } }, ['key', 'kind']) },
         place: { type: 'array', description: 'where a field shows, by its key', items: obj({ key: s(), show: { type: 'string', enum: [...FIELD_PLACES] } }, ['key', 'show']) },
-        choices: { type: 'array', description: "a choice's values added or taken away, by its key; what cards hold of one taken away goes too (a delete: give a why)", items: obj({ key: s(), add: { type: 'array', items: s() }, drop: { type: 'array', items: s() } }, ['key']) },
+        choices: { type: 'array', description: "a choice's values added, taken away, or written anew (rename: in place, its cards follow), by its key; what cards hold of one taken away goes too (a delete: give a why)", items: obj({ key: s(), add: { type: 'array', items: s() }, drop: { type: 'array', items: s() }, rename: { type: 'array', items: obj({ from: s(), to: s() }, ['from', 'to']) } }, ['key']) },
         order: { type: 'array', items: s(), description: 'field keys in the order they show; those left out keep theirs after' },
       },
       ['type'],

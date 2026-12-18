@@ -23,6 +23,7 @@ import { kindRecord, type FindCtx } from '../canvas/pieceKinds'
 import type { Place } from '../canvas/goTo'
 import { cardsOn, type Place as CardPlace } from '../../../data/places'
 import { typeWord } from '../../../model/cardTypes'
+import { cardName, cardTexts } from '../../../model/cardName'
 
 // A text cut round a match, a document's text as read: src/model/findIndex.ts (R8).
 
@@ -122,10 +123,13 @@ export function findGroups(data: Data, re: RegExp, here: string): Group[] {
       const own = cardsOn(cards, places, p.id).sort(readingOrder)
       rows = [
         ...own.flatMap((c): Row[] => {
-          if (!c.title || !matchesIn(c.title, re, 1).length) return []
+          // Its title first, then its fields and notes (card-types.md §8): the first that matches says where.
+          const hit = cardTexts(c).find(([, text]) => matchesIn(text, re, 1).length)
+          if (!hit) return []
           const box = { x: c.x, y: c.y, w: CARD.w, h: CARD.h }
-          const place: Place = { id: c.id, space: p.id, label: c.title, glyph: CARD_GLYPH, box, whole: true }
-          return [{ id: `card:${c.id}`, glyph: CARD_GLYPH, text: snippet(c.title, re), hint: typeWord(c.type), tone: c.type, dest: { kind: 'place', place, target: { kind: 'space', space: p.id, key: `card:${c.id}`, k: 0 } } }]
+          const place: Place = { id: c.id, space: p.id, label: cardName(c), glyph: CARD_GLYPH, box, whole: true }
+          const text = hit[0] ? `${cardName(c)} — ${hit[0]}: ${snippet(hit[1], re)}` : snippet(c.title, re)
+          return [{ id: `card:${c.id}`, glyph: CARD_GLYPH, text, hint: typeWord(c.type), tone: c.type, dest: { kind: 'place', place, target: { kind: 'space', space: p.id, key: `card:${c.id}`, k: 0 } } }]
         }),
         ...textRows(p.id),
       ]

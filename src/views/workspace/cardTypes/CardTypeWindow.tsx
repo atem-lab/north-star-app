@@ -27,6 +27,7 @@ import { BinIcon, FoldIcon, PlusIcon, UpIcon } from '../../../ui/primitives/hudI
 import { HazardConfirm } from '../../../ui/patterns/HazardConfirm'
 import { Select } from '../../../ui/patterns/Select'
 import styles from './CardTypeWindow.module.css'
+import { norm } from '../../../model/words'
 import { NEW_TYPE } from '../canvas/viewStore'
 import type { UpdateCardTypeArgs } from '../../../ops/cardTypes'
 
@@ -250,13 +251,19 @@ function OwnTypeForm({ doc, cards, change, remove }: { doc: CardTypeDoc; cards: 
     if (!n) return go()
     setAsk({ title: `Delete ${f.label}?`, line: `${cardsWord(n)} ${n === 1 ? 'has' : 'have'} a value in it; the values go with it.`, confirm: 'delete the field', go })
   }
-  // A choice's values typed anew: one taken away that cards hold is asked about first.
+  // A choice's values typed anew: one written only differently (`high` → `High`) is renamed in place, its cards
+  // following; one taken away that cards hold is asked about first.
   const values = (i: number, typed: string) => {
     const f = fields[i]
+    const was = f.options ?? []
     const next = typed.split(',').map((o) => o.trim()).filter(Boolean)
-    const lost = (f.options ?? []).filter((o) => !next.includes(o))
-    const added = next.filter((o) => !(f.options ?? []).includes(o))
-    const go = () => change({ choices: [{ key: f.key, add: added, drop: lost }] })
+    const rename = was.flatMap((o) => {
+      const to = next.find((x) => x !== o && norm(x) === norm(o))
+      return to && !next.includes(o) ? [{ from: o, to }] : []
+    })
+    const lost = was.filter((o) => !next.includes(o) && !rename.some((r) => r.from === o))
+    const added = next.filter((o) => !was.includes(o) && !rename.some((r) => r.to === o))
+    const go = () => change({ choices: [{ key: f.key, add: added, drop: lost, ...(rename.length ? { rename } : {}) }] })
     const n = cards.filter((c) => c.type === doc.id && lost.includes(String(c.values?.[f.key] ?? ''))).length
     if (!n) return go()
     setAsk({ title: `Take ${lost.join(', ')} away?`, line: `${cardsWord(n)} ${n === 1 ? 'has' : 'have'} it as ${f.label}; ${n === 1 ? 'it goes' : 'those go'} with it.`, confirm: 'take it away', go })
@@ -338,7 +345,7 @@ function OwnTypeForm({ doc, cards, change, remove }: { doc: CardTypeDoc; cards: 
         {fields.length >= OWN_TYPE_FIELDS_MAX ? (
           <Note>{`A type holds at most ${OWN_TYPE_FIELDS_MAX} fields. Delete one to add another.`}</Note>
         ) : (
-          <AddRow onAdd={(label, kind) => change({ add: [{ label, kind, show: onFace < OWN_FACE_ROWS_MAX ? 'face' : 'panel' }] })} />
+          <AddRow onAdd={(label, kind, options) => change({ add: [{ label, kind, ...(options.length ? { options } : {}), show: onFace < OWN_FACE_ROWS_MAX ? 'face' : 'panel' }] })} />
         )}
       </Section>
       <Section label="delete">
@@ -365,30 +372,41 @@ function OwnTypeForm({ doc, cards, change, remove }: { doc: CardTypeDoc; cards: 
   )
 }
 
-// A new field: its name and its kind (which stays: a field's kind changes later, step 3.4).
-function AddRow({ onAdd }: { onAdd: (label: string, kind: OwnFieldKind) => void }) {
+// A new field: its name and its kind (which stays: a field's kind changes later, step 3.4); a choice its values too,
+// so it never stands with nothing to pick.
+function AddRow({ onAdd }: { onAdd: (label: string, kind: OwnFieldKind, options: string[]) => void }) {
   const [label, setLabel] = useState('')
   const [kind, setKind] = useState<OwnFieldKind>('text')
+  const [values, setValues] = useState('')
+  const options = values.split(',').map((o) => o.trim()).filter(Boolean)
+  const ready = !!label.trim() && (kind !== 'choice' || options.length > 0)
   const add = () => {
-    const l = label.trim()
-    if (!l) return
-    onAdd(l, kind)
+    if (!ready) return
+    onAdd(label.trim(), kind, kind === 'choice' ? options : [])
     setLabel('')
+    setValues('')
   }
   return (
-    <Row
-      wide
-      label={
-        <span className={styles.fieldName}>
-          <Field look="bare" label="A new field's name" placeholder="a new field" value={label} maxLength={OWN_TYPE_NAME_MAX} onChange={setLabel} onEnter={add} />
-          <Button icon size="sm" label="Add the field" disabled={!label.trim()} onClick={add}>
-            <PlusIcon />
-          </Button>
-        </span>
-      }
-      hint={KIND[kind]}
-    >
-      <Choice label="The new field's kind" bare boxed options={KIND_OPTIONS} value={kind} onChange={setKind} />
-    </Row>
+    <>
+      <Row
+        wide
+        label={
+          <span className={styles.fieldName}>
+            <Field look="bare" label="A new field's name" placeholder="a new field" value={label} maxLength={OWN_TYPE_NAME_MAX} onChange={setLabel} onEnter={add} />
+            <Button icon size="sm" label="Add the field" disabled={!ready} onClick={add}>
+              <PlusIcon />
+            </Button>
+          </span>
+        }
+        hint={KIND[kind]}
+      >
+        <Choice label="The new field's kind" bare boxed options={KIND_OPTIONS} value={kind} onChange={setKind} />
+      </Row>
+      {kind === 'choice' && (
+        <Row wide label="its values" hint="Commas between them.">
+          <Field look="bare" label="The new field's values" placeholder="low, medium, high" value={values} onChange={setValues} onEnter={add} />
+        </Row>
+      )}
+    </>
   )
 }

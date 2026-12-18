@@ -75,6 +75,37 @@ describe('the card types window', () => {
     draw(win([a, b], 'ct-b', [held]))
     expect(document.querySelector('[role="alertdialog"]')).toBeNull()
   })
+
+  // Typed as a person types: the value set through React's setter, then Enter.
+  const typeIn = (el: HTMLInputElement, v: string, enter = true) =>
+    act(() => {
+      el.focus()
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, v)
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+      if (enter) el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    })
+
+  it("renames a choice's value written only differently, asking nothing, so the cards holding it keep it", () => {
+    const changes: unknown[] = []
+    const t = doc('ct-r', 'Risk', { fields: [{ key: 'level', label: 'Level', kind: 'choice', options: ['low', 'high'] }] })
+    const held = { id: 'c1', type: 'ct-r', pieceId: 'p', title: 'x', x: 0, y: 0, values: { level: 'high' } } as unknown as Card
+    draw(h(CardTypeWindow, { pack: typesInOrder(), own: [ownTypeDef(t)], stored: [t], edit: { ...NOOP_EDIT, change: (_id, c) => void changes.push(c) }, cards: [held], current: 'ct-r', onPick: () => {}, onClose: () => {} }))
+    typeIn(document.querySelector<HTMLInputElement>('input[aria-label="Level\'s values"]')!, 'low, High')
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull()
+    expect(changes).toEqual([{ choices: [{ key: 'level', add: [], drop: [], rename: [{ from: 'high', to: 'High' }] }] }])
+  })
+
+  it('adds a choice field only with its values', () => {
+    const changes: unknown[] = []
+    const t = doc('ct-r', 'Risk')
+    draw(h(CardTypeWindow, { pack: typesInOrder(), own: [ownTypeDef(t)], stored: [t], edit: { ...NOOP_EDIT, change: (_id, c) => void changes.push(c) }, cards: [], current: 'ct-r', onPick: () => {}, onClose: () => {} }))
+    typeIn(document.querySelector<HTMLInputElement>('input[aria-label="A new field\'s name"]')!, 'Level', false)
+    const choice = [...document.querySelectorAll<HTMLElement>('[aria-label="The new field\'s kind"] button, [aria-label="The new field\'s kind"] [role="radio"]')].find((b) => /one of a few|choice/.test(b.textContent ?? ''))!
+    act(() => choice.click())
+    expect(document.querySelector<HTMLButtonElement>('button[aria-label="Add the field"]')!.disabled).toBe(true)
+    typeIn(document.querySelector<HTMLInputElement>('input[aria-label="The new field\'s values"]')!, 'low, high')
+    expect(changes).toEqual([{ add: [{ label: 'Level', kind: 'choice', options: ['low', 'high'], show: 'face' }] }])
+  })
 })
 
 describe('changing a card’s type', () => {

@@ -465,7 +465,10 @@ function FieldsSection({ n, name, fields, card, editor }: P & { name: string; fi
             return (
               <Fragment key={key}>
                 <UiLabel>{f.label}</UiLabel>
-                {f.options?.length ? (
+                {f.kind === 'choice' && !f.options?.length ? (
+                  // A choice whose values aren't given yet: nothing to pick until its type has some.
+                  <span className={styles.noValues}>no values yet: give them in its type</span>
+                ) : f.options?.length ? (
                   <Choice bare clearable options={[...f.options]} value={now === undefined ? undefined : String(now)} disabled={!editor} label={f.label} onChange={(v) => save(v ?? '')} />
                 ) : f.kind === 'long' ? (
                   // Long text keeps its line breaks and grows with them, up to what the op keeps (LONG_TEXT_MAX).

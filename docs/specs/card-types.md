@@ -370,6 +370,12 @@ What changed, by behaviour:
   constant read by a name, in double quotes; an own type's id pattern and a choice's value read from their own limits;
   a block canvas's measures from model/world.ts; ARCHITECTURE.md and PRODUCT.md say where cards and types live (P10).
 
+**An end-to-end check (2026-12-18).** A made type's card says its type's name everywhere (the finder, the task
+panel, a matrix's picker, an untitled card, toasts, the agent's preview), never its id; the finder looks through a
+card's fields and notes too (§8), the first that matches saying where; a choice field is added with its values (the
+panel says `no values yet` for one that has none); a choice's value written only differently (`high` → `High`) is
+renamed in place, its cards following (`update_card_type`'s `choices` `rename`), never deleted and added.
+
 **Step 2.8: the old path deleted (planned 2026-12-18; all five steps done that day).** What 2.7 left, asked first. Checked live first
 (2026-12-18, read only, the admin SDK): 10 workspaces, every one `cardsIn: 'cards'`; nothing in `customers`,
 `problems`, `competitors`, `ideas`, `features`, `packages` or `competitorFeatures`, under any workspace or left from a

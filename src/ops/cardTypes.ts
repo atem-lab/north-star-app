@@ -117,8 +117,9 @@ export type FieldSteps = {
   turn?: { key: string; kind: string }[]
   // Where it shows: a row on the card's face (at most OWN_FACE_ROWS_MAX) or only in its panel.
   place?: { key: string; show: string }[]
-  // A choice's values added (after the others) or taken away (with what cards held of them).
-  choices?: { key: string; add?: string[]; drop?: string[] }[]
+  // A choice's values added (after the others), taken away (with what cards held of them), or written anew
+  // (`rename`: in place, and every card holding it follows, so `high` → `High` loses nothing).
+  choices?: { key: string; add?: string[]; drop?: string[]; rename?: { from: string; to: string }[] }[]
   // The fields in this order; any not named keep theirs after.
   order?: string[]
 }
@@ -167,9 +168,9 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
   const onCards: Write[] = []
   if (STEP_NAMES.some((k) => args[k] !== undefined)) {
     const was = storedOf(had)
-    const { fields, gone, cut } = fieldsAfter(was, args)
+    const { fields, gone, cut, renamed } = fieldsAfter(was, args)
     if (JSON.stringify(fields) !== JSON.stringify(had.fields ?? [])) patch.fields = fields.length ? fields : DELETE
-    onCards.push(...valuesOff(ctx, had.id, gone, cut))
+    onCards.push(...valuesOff(ctx, had.id, gone, cut, renamed))
   }
   if (!Object.keys(patch).length) return { op: UPDATE, label: `change card type ${had.name}`, writes: [], ids: {}, meta: { kind: 'card type' } }
   const after = { ...had, ...patch } as Record<string, unknown>
@@ -207,8 +208,9 @@ function keysIn(step: string, list: unknown, have: Map<string, StoredField>, key
 
 // The fields after the steps, what is dropped (a whole field: its key; a choice's value: key and value) and which
 // fields' values are cut to TITLE_MAX (long turned into text).
-function fieldsAfter(was: StoredField[], s: FieldSteps): { fields: StoredField[]; gone: Map<string, Set<string> | 'all'>; cut: Set<string> } {
+function fieldsAfter(was: StoredField[], s: FieldSteps): { fields: StoredField[]; gone: Map<string, Set<string> | 'all'>; cut: Set<string>; renamed: Map<string, Map<string, string>> } {
   const have = new Map(was.map((f) => [f.key, { ...f }]))
+  const renamed = new Map<string, Map<string, string>>()
   const gone = new Map<string, Set<string> | 'all'>()
   const cut = new Set<string>()
   const drop = keysIn('drop', s.drop, have)
@@ -240,6 +242,19 @@ function fieldsAfter(was: StoredField[], s: FieldSteps): { fields: StoredField[]
   for (const c of s.choices ?? []) {
     const f = have.get(c.key)!
     if (f.kind !== 'choice') refuse(UPDATE, `${f.label} isn't a choice`, 'only a choice has values to add or take away')
+    // Written anew first, in place: the cards holding it follow (valuesOff).
+    for (const rn of Array.isArray(c.rename) ? c.rename : []) {
+      const at = (f.options ?? []).findIndex((x) => norm(x) === norm(String(rn?.from ?? '')))
+      if (at < 0) refuse(UPDATE, `"${String(rn?.from)}" isn't one of ${f.label}'s values`, `its values: ${(f.options ?? []).join(', ')}`)
+      const to = kept(rn.to, OWN_TYPE_OPTION_MAX)
+      if (!to) refuse(UPDATE, `a value of ${f.label} needs a word`, 'take it away with drop instead')
+      const from = f.options![at]
+      if (to === from) continue
+      f.options = f.options!.map((x, i) => (i === at ? to : x))
+      const m = renamed.get(f.key) ?? new Map<string, string>()
+      m.set(from, to)
+      renamed.set(f.key, m)
+    }
     const off = choicesGiven(UPDATE, f.label, c.drop)
     const on = choicesGiven(UPDATE, f.label, c.add)
     const missing = off.find((o) => !(f.options ?? []).some((x) => norm(x) === norm(o)))
@@ -253,6 +268,7 @@ function fieldsAfter(was: StoredField[], s: FieldSteps): { fields: StoredField[]
     have.delete(k)
     gone.set(k, 'all')
     cut.delete(k)
+    renamed.delete(k)
   }
   // The order: those named first as named, the rest after as they were.
   const order = s.order === undefined ? [] : keysIn('order', s.order, new Map([...have].filter(([k]) => !drop.includes(k))))
@@ -272,19 +288,21 @@ function fieldsAfter(was: StoredField[], s: FieldSteps): { fields: StoredField[]
   if (fields.length > OWN_TYPE_FIELDS_MAX) refuse(UPDATE, `a card type has at most ${OWN_TYPE_FIELDS_MAX} fields`, 'keep the ones that matter')
   labelsOnce(UPDATE, fields)
   faceRoom(UPDATE, fields)
-  return { fields, gone, cut }
+  return { fields, gone, cut, renamed }
 }
 
 // On each card of the type: a dropped field's value, or a dropped choice value, taken off by its path; a long value
 // turned into text cut to TITLE_MAX. The rest of `values` untouched, so another person's change beside it stays.
-function valuesOff(ctx: OpCtx, type: string, gone: Map<string, Set<string> | 'all'>, cut: Set<string>): Write[] {
-  if (!gone.size && !cut.size) return []
+function valuesOff(ctx: OpCtx, type: string, gone: Map<string, Set<string> | 'all'>, cut: Set<string>, renamed: Map<string, Map<string, string>>): Write[] {
+  if (!gone.size && !cut.size && !renamed.size) return []
   return ctx.ws.cards.flatMap((c): Write[] => {
     if (c.type !== type || !c.values) return []
     const patch: Record<string, unknown> = {}
     for (const [k, v] of Object.entries(c.values)) {
       const g = gone.get(k)
+      const to = renamed.get(k)?.get(String(v))
       if (g === 'all' || (g && g.has(String(v)))) patch[`values.${k}`] = DELETE
+      else if (to !== undefined) patch[`values.${k}`] = to
       else if (cut.has(k) && typeof v === 'string' && v.length > TITLE_MAX) patch[`values.${k}`] = v.slice(0, TITLE_MAX)
     }
     return Object.keys(patch).length ? [{ coll: 'cards', id: c.id, patch: { ...patch, updatedAt: ctx.now } }] : []

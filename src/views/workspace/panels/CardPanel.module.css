@@ -467,3 +467,9 @@
   flex: none;
   margin-left: auto;
 }
+
+/* A choice field with no values given yet (an own type's, D-499): said, nothing to pick. */
+.noValues {
+  color: var(--fg-dim);
+  font-size: var(--text-xs);
+}

@@ -209,6 +209,20 @@ describe('own card types', () => {
     expect(ws.cards.find((c) => c.id === b)?.values).toEqual({ kind: 'sales' })
   })
 
+  it("a choice's value written anew is renamed in place, and the cards holding it follow (nothing lost)", () => {
+    const ctx = ctxOf()
+    const plane = ctx.ws.pieces.find((p) => p.kind === 'plane')!.id
+    const made = buildBatch(ctx, [REVENUE, { op: 'create_card', args: { type: 'ct-revenue', plane, title: 'Ads', values: { Kind: 'ads' }, handle: '$a' } }])
+    let ws = project(ctx.ws, made)
+    const a = made[1].ids.$a
+    const plans = buildBatch({ ...ctx, ws }, [{ op: 'update_card_type', args: { type: 'ct-revenue', choices: [{ key: 'kind', rename: [{ from: 'ads', to: 'Ads' }] }] } }])
+    expect(validate(plans, ws, ctx.actor)).toEqual({ ok: true })
+    ws = project(ws, plans)
+    expect(ws.cardTypes?.[0].fields?.find((f) => f.key === 'kind')?.options).toEqual(['sales', 'subscription', 'Ads'])
+    expect(ws.cards.find((c) => c.id === a)?.values).toEqual({ kind: 'Ads' })
+    expect(() => buildBatch({ ...ctx, ws }, [{ op: 'update_card_type', args: { type: 'ct-revenue', choices: [{ key: 'kind', rename: [{ from: 'tv', to: 'TV' }] }] } }])).toThrow(OpsRefused)
+  })
+
   it('delete_card_type: refused while a card is of it, deleted once none is', () => {
     const ctx = ctxOf()
     const plane = ctx.ws.pieces.find((p) => p.kind === 'plane')!.id
