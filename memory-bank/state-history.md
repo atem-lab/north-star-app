@@ -1911,3 +1911,14 @@ on main; pushed by another session's push; the rules deployed 2026-12-18, the wo
 
 ## Done (moved from state.md 2026-12-18): fonts and greys (D-337)
 - D-337 fonts and greys (2026-11-01): Inter + JetBrains Mono, mono only on system bits, brighter greys, the agent's
+
+## Done (card types phase 4's review fixed, 2026-12-18)
+- All 18 findings of docs/reviews/card-types-phase4-review.md were real and are fixed (P4-01–P4-18; commits 229c0922 the
+  ops, import and limits, db678ac2 the agent's preview and deletes, 916cb732 the panel and refused writes). One more found
+  by P4-11's situation: the card picker found no card of a workspace's own types by its name.
+- `CommitField`'s `onSave` may give back its write: once it's over the field shows what is stored, so a refused value
+  doesn't stay. A UI write nobody waits on is settled by `settledWrite` (src/ops/firestore.ts).
+- Checked on a clean copy with only these changes: tsc, 1695 unit tests, test:rules 987/0, kit, gallery, tokens, lessons,
+  repeats' names, the inventory, gallery:live for the panels, card-types' flows (6) and situations (20; four of them fail
+  on the code before). firestore.rules changed in a comment only: nothing to deploy. Not seen by eye in the real app.
+- A workspace downloads 960.7 KB over its budget of 960 (959.9 before these): the user's call.
