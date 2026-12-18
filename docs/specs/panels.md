@@ -1,6 +1,6 @@
 # Side panels, their pages and the agent's box (D-516)
 
-Status: agreed with the user 2026-12-18, nothing built. The picture to build to: `.demo/panels4/` (port 5471; not in
+Status: agreed with the user 2026-12-18; steps 1–3 built that day. The picture to build to: `.demo/panels4/` (port 5471; not in
 git), every pick on at once. Until a step below is built, what stands today holds (D-387, D-424, D-435, D-457).
 
 ## What was picked
@@ -49,6 +49,24 @@ Each one is shipped whole: gallery, lesson, flow and situation with it, checked 
    contents (D-279, D-287): measured on a big workspace before and after.
 3. **The card's panel.** CardPanel and CardPanelKinds on the new sections, then TaskPanel; every field of today's
    panel has a place in the new one, listed before it's built; a workspace's own types too (D-499).
+   Built. Where everything went:
+
+   | Before | Now |
+   |---|---|
+   | `01 STATUS`, the facts line | the status under the title, no name; the facts line gone (its counts are in the sections), a package's confidence kept |
+   | `EVIDENCE`; a feature's `RESTS ON` | What backs it |
+   | `PARTS` | Made of; what it's a part of, a row of Tied to |
+   | `FOR`, `SOLVED BY · COMPETED FOR`, `OTHER LINKS`…, in package, matched by | Tied to, one list, each kind's word once; a link its type needs and lacks is said there |
+   | `PLAN`, `RATING`, `PROFILE`, a made type's fields | the same name, only the fields with a value |
+   | `FEATURES` of a competitor | What they offer |
+   | `TASKS`, `+ test it` | To do; `test it` in Add |
+   | `TALK` | Said about it |
+   | `PLANES` | On planes, only when it's on another one too |
+   | `TAGS`, `NOTES` | the same, only when there are any |
+   | a task's sections | its card first; given to, when, priority, labels, steps and notes only when set |
+
+   "Written about in" isn't there: no document says which cards it's about yet. With no deck in the workspace the panel
+   no longer says so; there's just no `+ task`.
 4. **The agent out of the right column.** The box, its places and the orb's words, over the same conversation code;
    `rightColumn.ts` and RightTabs for the opened things; the agent's previews, the document it docks beside its column
    (D-381) and `?agent=open|full` (D-437) each get their place.

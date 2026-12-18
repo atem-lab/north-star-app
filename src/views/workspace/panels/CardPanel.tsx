@@ -28,16 +28,17 @@ import {
   type Card,
   type CardType,
 } from '../../../data/cards'
-import { CompetitorProfile, CompetitorFeatures, Criteria, hasMatches, InPackages, MatchedBy, Parent, Parts, RestsOn } from './CardPanelKinds'
-import { createEdge, linkKindFor, deleteEdge, FOR, type Edge, type EdgeKind } from '../../../data/edges'
-import { linkLabel } from '../../../model/edges'
+import { CompetitorProfile, CompetitorFeatures, Criteria, hasMatches, holdersOf, MatchedBy, partOfCard, Parts, partsBelow, RestsOn } from './CardPanelKinds'
+import { FieldRows } from './FieldRows'
+import { createEdge, linkKindFor, deleteEdge, type Edge, type EdgeKind } from '../../../data/edges'
+import { linkWord } from '../../../model/linkWord'
 import { addEvidence, EVIDENCE_KINDS, mismatch, removeEvidence, tally, updateEvidence, type Evidence, type EvidenceKind, type Stance } from '../../../data/evidence'
 import { glide, planeArea, useCanvasView } from '../canvas/viewStore'
 import { useOpenedInMiddle } from '../canvas/openedMiddle'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { cardEntry, whereList } from '../plane/cardEntry'
 import { InPlaceMenu } from '../../../ui/patterns/InPlaceMenu'
-import { PanelAction, PanelSection, SidePanel } from '../../../ui/patterns/SidePanel'
+import { PanelAction, PanelAdd, PanelSection, SidePanel } from '../../../ui/patterns/SidePanel'
 import { retypeWindow } from '../cardTypes/cardTypes.parts'
 import { PartView } from '../../../ui/patterns/PartView'
 import { changeType } from '../../../data/cardTypes'
@@ -52,7 +53,6 @@ import { useGoTo } from '../canvas/goTo'
 import { useHistory } from '../../../data/history'
 import { GRID } from '../../../data/grid'
 import { useWs } from '../canvas/context'
-import { linkTone } from '../plane/PlaneLinks'
 import { TasksSection } from './CardTasks'
 import { openThread, startComment, threadOn } from '../threads/Threads'
 import styles from './CardPanel.module.css'
@@ -69,7 +69,7 @@ import { Field } from '../../../ui/primitives/Field'
 import { Label as UiLabel } from '../../../ui/primitives/Label'
 import { EVIDENCE_TEXT_MAX, LONG_TEXT_MAX, SOURCE_MAX, TAG_MAX, URL_MAX } from '../../../model/limits'
 import { CARD_PLACEHOLDER } from '../../../model/cardName'
-import { hasField, linkFits, ownTypes, typeDef, typeMap, typeWord, type LinkMatch, type TypeField } from '../../../model/cardTypes'
+import { aType, hasField, linkFits, ownTypes, panelOf, typeCan, typeDef, typeMap, typeWord, type PanelItem, type TypeField } from '../../../model/cardTypes'
 import { ALIGNS, alignTo, spreadTo } from '../../../model/layout'
 import { firstName, plural, leadingNumber } from '../../../model/words'
 import { ago } from '../../../ui/foundation/ago'
@@ -153,6 +153,7 @@ export function CardPanel({ cards, labels = [], editor, selected, onClose }: Pan
           label={`${typeWord(card.type)} ${card.title}`}
           of={card.id}
           title={<Title card={card} editor={editor} />}
+          under={typeDef(card.type).abilities.status && (editor || card.validation) ? <Status card={card} editor={editor} /> : undefined}
           onClose={close}
           actions={
             <>
@@ -278,7 +279,7 @@ function ManyInside({ cards, texts, editor }: { cards: Card[]; texts: Label[]; e
   return (
     <>
       <div className={styles.under}>{kinds}</div>
-      <PanelSection n={1} name="line up">
+      <PanelSection name="line up">
         <ButtonGroup>
           {ALIGNS.map((how) => (
             <Button key={how} disabled={!editor} onClick={() => moveTo(alignTo(items, how))}>
@@ -287,7 +288,7 @@ function ManyInside({ cards, texts, editor }: { cards: Card[]; texts: Label[]; e
           ))}
         </ButtonGroup>
       </PanelSection>
-      <PanelSection n={2} name="space out">
+      <PanelSection name="space out">
         <ButtonGroup>
           <Button disabled={!editor || items.length < 3} onClick={() => moveTo(spreadTo(items, 'x'))}>
             ↔ across
@@ -298,7 +299,7 @@ function ManyInside({ cards, texts, editor }: { cards: Card[]; texts: Label[]; e
         </ButtonGroup>
       </PanelSection>
       <PanelSection
-        n={3}
+       
         name="tags"
         count={all.length ? `on all ${cards.length} cards` : undefined}
         add={editor && cards.length && adding === null ? { label: 'tag', onClick: () => setAdding('') } : undefined}
@@ -307,7 +308,7 @@ function ManyInside({ cards, texts, editor }: { cards: Card[]; texts: Label[]; e
         <TagList items={all} editor={editor} word="tag" max={TAG_MAX} removeLabel="Take it off all of them" draft={adding} onDraft={setAdding} onAdd={(t) => retag(t, true)} onRemove={(t) => retag(t, false)} />
       </PanelSection>
       {editor && packable.length > 0 && (
-        <PanelSection n={4} name="package">
+        <PanelSection name="package">
           <ButtonGroup>
             <Button onClick={() => setSelection([packageThese(wid, packable, every)])} title="one thing to rate and rank, holding these cards">
               package these {packable.length}
@@ -319,70 +320,40 @@ function ManyInside({ cards, texts, editor }: { cards: Card[]; texts: Label[]; e
   )
 }
 
-// What the panel shows of a card: its quick facts, then its type's sections.
+// What the panel shows of a card (D-516): only what it holds, in plain words. Its type's own sections in their order
+// (D-499), then everything it's tied to, what's to do, what was said, where else it is, its tags and notes.
 function Inside({ card, cards, editor }: { card: Card; cards: Card[]; editor: boolean }) {
-  const { evidence, competitorFeatures, comparisons, edges } = useWs()
-  const facts = useMemo(() => factsOf(cards, { evidence, competitorFeatures, edges }).get(card.id), [cards, evidence, competitorFeatures, edges, card.id])
-  const under = [facts?.head, facts?.meta, facts?.sure].filter(Boolean).join(' · ')
-  const mine = useMemo(() => edges.filter((e) => e.fromId === card.id || e.toId === card.id), [edges, card.id])
-  const byId = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards])
-  // Links in the sections before `other links` are taken out of it.
-  const shown = new Set<string>()
-  const take = (keep: (e: Edge) => boolean) => {
-    const list = mine.filter((e) => !shown.has(e.id) && keep(e) && byId.has(e.fromId === card.id ? e.toId : e.fromId))
-    list.forEach((e) => shown.add(e.id))
-    return list
-  }
+  const { evidence, competitorFeatures, edges } = useWs()
+  // How sure what it holds makes it (D-243).
+  const sure = useMemo(() => (typeCan(card.type, 'holds') ? factsOf(cards, { evidence, competitorFeatures, edges }).get(card.id)?.sure : undefined), [cards, evidence, competitorFeatures, edges, card.id, card.type])
   const p = { card, cards, editor }
   const def = typeDef(card.type)
-  let n = 0
-  const next = () => ++n
   const sections: ReactNode[] = []
-  const takeAny = (match: readonly LinkMatch[]) => take((e) => match.some((m) => linkFits(e, card.id, m)))
-
-  // The type's own sections in its order (D-499), then every card's.
-  for (const item of def.panel) {
+  const links: LinkItem[] = []
+  for (const item of panelOf(def)) {
     if (typeof item === 'string') {
       const View = item.startsWith('list:') ? LIST_VIEWS[item.slice(5)] : ITEM_VIEWS[item as keyof typeof ITEM_VIEWS]
-      if (View) sections.push(<View key={item} n={next()} {...p} />)
-    } else if ('take' in item) takeAny(item.take)
-    else if ('section' in item) sections.push(<FieldsSection key={`fields:${item.section}`} n={next()} name={item.section} fields={item.fields} {...p} />)
-    else
-      sections.push(
-        <LinkSection
-          key={`links:${item.links}`}
-          n={next()}
-          name={item.links}
-          {...p}
-          links={takeAny(item.match)}
-          add={item.add as LinkAdd}
-          count={item.count}
-          extra={item.matched && hasMatches(card, comparisons) ? <MatchedBy card={card} cards={cards} editor={editor} /> : undefined}
-        />,
-      )
+      if (View) sections.push(<View key={item} {...p} />)
+    } else if ('section' in item) sections.push(<FieldsSection key={`fields:${item.section}`} name={item.section} fields={item.fields} {...p} />)
+    else links.push(item)
   }
-  const rest = take(() => true)
-  sections.push(
-    <LinkSection key="links" n={next()} name={def.otherLinks} {...p} links={rest} add={{ label: 'link', types: null, kind: null, from: 'me' }} />,
-    <PlanesSection key="planes" n={next()} {...p} />,
-    <TasksSection key="tasks" n={next()} card={card} editor={editor} />,
-    <TagsSection key="tags" n={next()} {...p} />,
-    <CardNotes key="notes" n={next()} {...p} />,
-    <CardTalk key="talk" n={next()} {...p} />,
-  )
   return (
     <>
-      {under && <div className={styles.under}>{under}</div>}
-      {def.abilities.parts && <Parent card={card} cards={cards} editor={editor} />}
-      <InPackages card={card} cards={cards} />
+      {sure && <div className={styles.under}>{sure}</div>}
       {sections}
+      <Tied {...p} items={links} />
+      <TasksSection card={card} editor={editor} />
+      <CardTalk {...p} />
+      <PlanesSection {...p} />
+      <TagsSection {...p} />
+      <CardNotes {...p} />
     </>
   )
 }
 
 // What a package holds (D-239): each a row in its type's colour that goes to it, `×` takes it out (the card stays);
 // a member's parts come with it, under it (taken out with it); `+ card` adds one from its plane.
-function Holds({ n, card, cards, editor }: P) {
+function Holds({ card, cards, editor }: P) {
   const { wid, edges } = useWs()
   const picker = usePicker()
   const ids = card.memberIds ?? []
@@ -391,12 +362,12 @@ function Holds({ n, card, cards, editor }: P) {
   const around = new Set(cards.filter((c) => typeDef(c.type).abilities.holds && packageTree(c, cards, edges).some((r) => r.card.id === card.id)).map((c) => c.id))
   const set = (next: string[]) => void updateCard(wid, card, { memberIds: next }, 'contents of')
   return (
-    <PanelSection n={n} name="holds" count={tree.length || undefined} add={picker.add('card', editor && ids.length < PACKAGE_MEMBERS_MAX)} empty={!tree.length && !picker.picking}>
+    <PanelSection name="holds" count={tree.length || undefined} add={picker.add('card', editor && ids.length < PACKAGE_MEMBERS_MAX)} empty={!tree.length && !picker.picking}>
       {tree.map(({ card: c, depth }) => (
         <PanelRow
           key={c.id}
-          tree={{ depth, mark: depth ? '└' : '▌', tone: depth ? undefined : TONE[c.type] }}
-          card={TONE[c.type]}
+          depth={depth}
+          tone={TONE[c.type]}
           name={c.title || PLACEHOLDER[c.type]}
           onGo={() => goToCard(c)}
           type={c.validation ?? c.priority ?? typeWord(c.type)}
@@ -431,50 +402,44 @@ function Holds({ n, card, cards, editor }: P) {
 
 // A section of the type's own choice fields, a row each (a feature's plan D-138, a package's rating D-239): its values
 // from the field, picked or cleared in place.
-function FieldsSection({ n, name, fields, card, editor }: P & { name: string; fields: readonly string[] }) {
+function FieldsSection({ name, fields, card, editor }: P & { name: string; fields: readonly string[] }) {
   const { wid } = useWs()
   const own = typeDef(card.type).fields
   return (
-    <PanelSection n={n} name={name}>
-      <div className={styles.plan}>
-        {fields.map((key) => {
-          const f = own.find((x) => x.key === key)
-          if (!f) return null
-          // A workspace's own type (D-502): its values by key in `values`; a choice picked, the rest typed in place.
-          if (isOwnTypeId(card.type))
-            return (
-              <Fragment key={key}>
-                <UiLabel>{f.label}</UiLabel>
-                <OwnValue f={f} now={card.values?.[key]} editor={editor} onSave={(v) => updateCardValues(wid, card, { [key]: v }, `${f.label} of`)} />
-              </Fragment>
-            )
-          return (
-            <Fragment key={key}>
-              <UiLabel>{f.label}</UiLabel>
-              <Choice bare clearable options={[...(f.options ?? [])]} value={(card as Record<string, unknown>)[key] as string | undefined} disabled={!editor} label={f.label} onChange={(v) => void updateCard(wid, card, { [key]: v }, `${f.label} of`)} />
-            </Fragment>
-          )
-        })}
-      </div>
-    </PanelSection>
+    <FieldRows
+      name={name}
+      editor={editor}
+      rows={fields.flatMap((key) => {
+        const f = own.find((x) => x.key === key)
+        if (!f) return []
+        const word = f.label.toLowerCase()
+        // A workspace's own type (D-502): its values by key in `values`; a choice picked, the rest typed in place.
+        if (isOwnTypeId(card.type)) {
+          const now = card.values?.[key]
+          return [{ key, word, has: now !== undefined && now !== '', value: (fresh: boolean) => <OwnValue f={f} now={now} editor={editor} fresh={fresh} onSave={(v) => updateCardValues(wid, card, { [key]: v }, `${f.label} of`)} /> }]
+        }
+        const now = (card as Record<string, unknown>)[key] as string | undefined
+        return [{ key, word, has: !!now, value: () => <Choice bare clearable options={[...(f.options ?? [])]} value={now} disabled={!editor} label={f.label} onChange={(v) => void updateCard(wid, card, { [key]: v }, `${f.label} of`)} /> }]
+      })}
+    />
   )
 }
 
 // One value of a workspace's own type's field, a card's or a list row's (D-502, phase 4.2): a choice picked, the rest
 // typed in place; '' clears it. `onSave` gives back its write: a value refused (not a number) goes back to what is kept.
-function OwnValue({ f, now, editor, onSave }: { f: TypeField; now: string | number | undefined; editor: boolean; onSave: (v: string) => unknown }) {
+function OwnValue({ f, now, editor, fresh, onSave }: { f: TypeField; now: string | number | undefined; editor: boolean; fresh?: boolean; onSave: (v: string) => unknown }) {
   // A choice whose values aren't given yet: nothing to pick until its type has some.
   if (f.kind === 'choice' && !f.options?.length) return <span className={styles.noValues}>no values yet: give them in its type</span>
   if (f.options?.length) return <Choice bare clearable options={[...f.options]} value={now === undefined ? undefined : String(now)} disabled={!editor} label={f.label} onChange={(v) => onSave(v ?? '')} />
   // Long text keeps its line breaks and grows with them, up to what the op keeps (LONG_TEXT_MAX).
-  if (f.kind === 'long') return <CommitField look="plain" enter="shift" rows={2} value={now === undefined ? '' : String(now)} onSave={onSave} label={f.label} readOnly={!editor} maxLength={LONG_TEXT_MAX} />
-  return <CommitField look="plain" line value={now === undefined ? '' : String(now)} onSave={onSave} label={f.label} readOnly={!editor} maxLength={VALUE_MAX} inputMode={f.kind === 'number' ? 'decimal' : undefined} />
+  if (f.kind === 'long') return <CommitField look="plain" autoFocus={fresh} enter="shift" rows={2} value={now === undefined ? '' : String(now)} onSave={onSave} label={f.label} readOnly={!editor} maxLength={LONG_TEXT_MAX} />
+  return <CommitField look="plain" autoFocus={fresh} line value={now === undefined ? '' : String(now)} onSave={onSave} label={f.label} readOnly={!editor} maxLength={VALUE_MAX} inputMode={f.kind === 'number' ? 'decimal' : undefined} />
 }
 
 // The list inside a workspace's own type's card (D-499 phase 4.2): its rows under the list's name, grouped by its
 // choice field (in the order of its values, the ones with none first), each a row that opens to its name and fields
 // typed in place; `+ <one>` names a new one where it will stand.
-function OwnList({ n, card, editor }: P) {
+function OwnList({ card, editor }: P) {
   const { wid, listRows } = useWs()
   const list = typeDef(card.type).lists.find((l) => l.key === OWN_LIST)
   // One open at a time; a row pressed on the card's face opens here, as a competitor's feature does (D-225).
@@ -493,10 +458,10 @@ function OwnList({ n, card, editor }: P) {
   // What a closed row says after its name: its fields' values but the one it is grouped under.
   const after = (r: ListRow) => fields.filter((f) => f.key !== group?.key && r.values[f.key] !== undefined && r.values[f.key] !== '').map((f) => String(r.values[f.key])).join(' · ')
   return (
-    <PanelSection n={n} name={list.many.toLowerCase()} count={rows.length || undefined} add={editor && !full ? { label: list.one.toLowerCase(), onClick: () => setAdding(true) } : undefined} empty={!rows.length && !adding}>
+    <PanelSection name={list.many.toLowerCase()} count={rows.length || undefined} add={editor && !full ? { label: list.one.toLowerCase(), onClick: () => setAdding(true) } : undefined} empty={!rows.length && !adding}>
       {groups.map(({ cat: g, items }) => (
         <div key={g || '-'}>
-          {g && <UiLabel as="div" className={styles.cat}>{g}</UiLabel>}
+          {g && <UiLabel as="div" face="control" className={styles.cat}>{g}</UiLabel>}
           {items.map(({ r }) =>
             open === r.id ? (
               <div key={r.id} className={styles.cfOpen}>
@@ -505,10 +470,10 @@ function OwnList({ n, card, editor }: P) {
                   <Button onClick={() => setOpen(null)}>close</Button>
                 </div>
                 {fields.length > 0 && (
-                  <div className={styles.plan}>
+                  <div className={styles.details}>
                     {fields.map((f) => (
                       <Fragment key={f.key}>
-                        <UiLabel>{f.label}</UiLabel>
+                        <span className={styles.word}>{f.label.toLowerCase()}</span>
                         <OwnValue f={f} now={r.values[f.key]} editor={editor} onSave={(v) => updateListRowValues(wid, r.id, { values: { [f.key]: v } })} />
                       </Fragment>
                     ))}
@@ -556,7 +521,8 @@ function OwnList({ n, card, editor }: P) {
 }
 
 // The sections a type names by word (D-499): what the app already draws for that ability or list.
-const ITEM_VIEWS = { status: StatusSection, evidence: EvidenceSection, parts: Parts, profile: CompetitorProfile, restsOn: RestsOn, holds: Holds }
+// Its status isn't one: it's on top, under the title (Status).
+const ITEM_VIEWS = { status: undefined, evidence: EvidenceSection, parts: Parts, profile: CompetitorProfile, restsOn: RestsOn, holds: Holds }
 const LIST_VIEWS: Record<string, (p: P) => ReactNode> = { features: CompetitorFeatures, criteria: Criteria, [OWN_LIST]: OwnList }
 
 // The title, typed in place: Enter or leaving keeps it, Escape puts it back. The card itself isn't typed on any more
@@ -687,31 +653,31 @@ async function makeNext(wid: string, card: Card, cards: Card[], places: Place[])
   useCanvasView.setState({ cardSelected: id, cardEditing: id, fresh: id, cardMulti: [] })
 }
 
-export type P = { n: number; card: Card; cards: Card[]; editor: boolean }
+export type P = { card: Card; cards: Card[]; editor: boolean }
 
-// `[pills]`: a click picks, a click on the picked one clears.
-function StatusSection({ n, card, editor }: P) {
+// What's known of it so far, under the title: a click picks, a click on the picked one clears.
+function Status({ card, editor }: { card: Card; editor: boolean }) {
   const { wid, evidence } = useWs()
   const warn = mismatch(card.validation, evidence.filter((e) => e.nodeId === card.id))
   return (
-    <PanelSection n={n} name="status" data-learn="panel-status">
+    <div data-learn="panel-status">
       <Choice bare clearable options={VALIDATIONS} value={card.validation} disabled={!editor} label="Status" onChange={(v) => void updateCard(wid, card, { validation: v }, 'status of')} />
       {warn && <p className={styles.warn}>! {warn}</p>}
-    </PanelSection>
+    </div>
   )
 }
 
 // What was learned (D-137): filled cell = supports, outlined = against (a click turns it round); `+ evidence` opens a
 // small form: the text, for or against, its kind, where it came from, when.
-function EvidenceSection({ n, card, editor }: P) {
+function EvidenceSection({ card, editor }: P) {
   const { wid, evidence } = useWs()
   const list = evidence.filter((e) => e.nodeId === card.id).sort((a, b) => a.createdAt - b.createdAt)
   const [adding, setAdding] = useState(false)
   const t = tally(list)
   return (
     <PanelSection
-      n={n}
-      name="evidence"
+     
+      name="what backs it"
       count={list.length ? `${t.supports} for · ${t.contradicts} against` : undefined}
       add={editor ? { label: 'evidence', onClick: () => setAdding(true) } : undefined}
       empty={!list.length && !adding}
@@ -816,52 +782,99 @@ export function EvidenceForm({ start, onDone }: { start?: Partial<Evidence>; onD
 // or to it.
 export type LinkAdd = { label: string; types: AnyType[] | null; kind: EdgeKind | null; from: 'me' | 'other' }
 
-// Links as rows like the old panel's (D-154): the kind's colour, its name with an arrow (→ from this card, ← to it),
-// the other card, its type. A row goes to that card; `×` unlinks.
-function LinkSection({ n, name, card, cards, editor, links, add, count, extra }: P & { name: string; links: Edge[]; add: LinkAdd; count?: boolean; extra?: ReactNode }) {
-  const { wid } = useWs()
-  const picker = usePicker()
+// Everything it's tied to (D-516), one list: what it's a part of, what holds it, then its links grouped by what they mean
+// (the word once, on the first of them), then what it's matched by. A row goes to that card, `×` unlinks. What could tie
+// it to more is in the Add row, one for each thing its type links to; a link its type needs and lacks is said here.
+type LinkItem = Extract<PanelItem, { links: string } | { take: unknown }>
+type Picking = LinkAdd & { exclude?: Set<string> }
+const ANY_LINK: LinkAdd = { label: 'link', types: null, kind: null, from: 'me' }
+
+function Tied({ card, cards, editor, items }: P & { items: LinkItem[] }) {
+  const { wid, edges, comparisons } = useWs()
+  const [adding, setAdding] = useState<Picking | null>(null)
   const byId = new Map(cards.map((c) => [c.id, c]))
-  const pick = (other: Card) => {
-    picker.close()
-    const [from, to] = add.from === 'me' ? [card, other] : [other, card]
-    const id = createEdge(wid, from, to, add.kind ?? linkKindFor(from.type, to.type))
-    // A plain link opens with its label ready, as one drawn on the plane does (D-154).
-    if (!add.kind) useCanvasView.setState({ linkSelected: id, linkLabelling: true, cardSelected: null })
+  const otherOf = (e: Edge) => (e.fromId === card.id ? e.toId : e.fromId)
+  const mine = edges.filter((e) => (e.fromId === card.id || e.toId === card.id) && byId.has(otherOf(e)))
+  // Links shown by a section of their own (its parts, what a feature rests on) aren't said twice.
+  const elsewhere = items.flatMap((i) => ('take' in i ? i.take : []))
+  const links = mine.filter((e) => !elsewhere.some((m) => linkFits(e, card.id, m)))
+  const groups = new Map<string, Edge[]>()
+  for (const item of items) if ('links' in item) for (const e of links) if (item.match.some((m) => linkFits(e, card.id, m))) add(e)
+  for (const e of links) add(e)
+  function add(e: Edge) {
+    const w = linkWord(e, card.id)
+    const list = groups.get(w) ?? []
+    if (!list.includes(e)) groups.set(w, [...list, e])
   }
+  const needs = editor ? items.flatMap((i) => ('links' in i && i.needs && !links.some((e) => i.match.some((m) => linkFits(e, card.id, m))) ? [i.needs] : [])) : []
+  const canPart = typeCan(card.type, 'parts')
+  const up = canPart ? partOfCard(card, cards, edges) : null
+  const holders = holdersOf(card, cards, edges)
+  const matched = items.some((i) => 'links' in i && i.matched) && hasMatches(card, comparisons)
+  const pick = (to: Card) => {
+    if (!adding) return
+    setAdding(null)
+    const [a, b] = adding.from === 'me' ? [card, to] : [to, card]
+    const id = createEdge(wid, a, b, adding.kind ?? linkKindFor(a.type, b.type))
+    // A plain link opens with its label ready, as one drawn on the plane does (D-154).
+    if (!adding.kind) useCanvasView.setState({ linkSelected: id, linkLabelling: true, cardSelected: null })
+  }
+  const adds: Picking[] = [
+    ...items.flatMap((i) => ('links' in i ? [i.add as LinkAdd] : [])),
+    ...(canPart && !up ? [{ label: `part of ${aType(card.type)}`, types: [card.type as AnyType], kind: 'part-of', from: 'me' as const, exclude: partsBelow(card, edges) }] : []),
+    ANY_LINK,
+  ]
+  const section = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (adding) section.current?.scrollIntoView({ block: 'nearest' })
+  }, [adding])
   return (
-    <PanelSection n={n} name={name} count={count && links.length ? links.length : undefined} add={picker.add(add.label, editor)} empty={!links.length && !picker.picking && !extra} {...(add.kind === FOR && add.from === 'me' && { 'data-learn': 'panel-for' })}>
-      {links.map((e) => {
-        const other = byId.get(e.fromId === card.id ? e.toId : e.fromId)!
-        const out = e.fromId === card.id
-        const kind = linkLabel(e.kind)
-        return (
-          <PanelRow
-            key={e.id}
-            tone={linkTone(e.kind)}
-            card={TONE[other.type]}
-            kind={out ? `${kind} →` : `← ${kind}`}
-            name={other.title || PLACEHOLDER[other.type]}
-            onGo={() => goToCard(other)}
-            goTitle={e.label ? `"${e.label}"` : undefined}
-            type={hasField(other.type, 'priority') ? [other.priority, other.status].filter(Boolean).join(' · ') || other.type : other.type}
-            onRemove={editor ? () => void deleteEdge(wid, e.id) : undefined}
-            removeTitle="Unlink"
-          />
-        )
-      })}
-      {extra}
-      {picker.picking && (
-        <CardPicker
-          card={card}
-          cards={cards}
-          types={add.types}
-          exclude={new Set([card.id, ...links.map((e) => (e.fromId === card.id ? e.toId : e.fromId))])}
-          onPick={pick}
-          onClose={picker.close}
-        />
-      )}
-    </PanelSection>
+    <>
+      <PanelSection name="tied to" empty={!links.length && !up && !holders.length && !matched && !needs.length && !adding} data-learn="panel-for">
+        {needs.map((w) => (
+          <p key={w} className={styles.needs}>
+            needs {w}
+          </p>
+        ))}
+        {up && <PanelRow kind="part of" tone={TONE[up.parent.type]} name={up.parent.title || PLACEHOLDER[up.parent.type]} onGo={() => goToCard(up.parent)} onRemove={editor ? () => void deleteEdge(wid, up.e.id) : undefined} removeTitle="Detach" />}
+        {holders.map((h, i) => (
+          <PanelRow key={h.id} kind={i && holders[i - 1].type === h.type ? '' : `in ${typeWord(h.type).toLowerCase()}`} tone={TONE[h.type]} name={h.title || PLACEHOLDER[h.type]} onGo={() => goToCard(h)} />
+        ))}
+        {[...groups].map(([word, list]) =>
+          list.map((e, i) => {
+            const other = byId.get(otherOf(e))!
+            return (
+              <PanelRow
+                key={e.id}
+                kind={i ? '' : word}
+                tone={TONE[other.type]}
+                name={other.title || PLACEHOLDER[other.type]}
+                onGo={() => goToCard(other)}
+                goTitle={[typeWord(other.type).toLowerCase(), e.label && `"${e.label}"`].filter(Boolean).join(' · ')}
+                type={hasField(other.type, 'priority') ? [other.priority, other.status].filter(Boolean).join(' · ') : other.validation}
+                onRemove={editor ? () => void deleteEdge(wid, e.id) : undefined}
+                removeTitle="Unlink"
+              />
+            )
+          }),
+        )}
+        {matched && <MatchedBy card={card} cards={cards} editor={editor} />}
+        {adding && (
+          <div ref={section}>
+            <CardPicker
+              key={adding.label}
+              card={card}
+              cards={cards}
+              types={adding.types}
+              exclude={new Set([card.id, ...(adding.exclude ?? []), ...links.filter((e) => !adding.kind || e.kind === adding.kind).map(otherOf)])}
+              onPick={pick}
+              onClose={() => setAdding(null)}
+            />
+          </div>
+        )}
+      </PanelSection>
+      {editor && adds.map((x, i) => <PanelAdd key={`${i} ${x.label}`} label={x.label} onClick={() => setAdding(x)} />)}
+    </>
   )
 }
 
@@ -991,7 +1004,7 @@ function PlaneName({ name }: { name: string }) {
 // The planes it's on (D-281): the same card on each. A name goes there (into its focus, gliding to the card), `here`
 // marks the one in focus, `×` takes it off one (while it's on another); `+ place on` brings it to another plane, right of
 // what's there, with its parts or members.
-function PlanesSection({ n, card, editor }: P) {
+function PlanesSection({ card, editor }: P) {
   const { wid, cards, places, pieces, edges, canvases, canvas } = useWs()
   const picker = usePicker()
   const focus = useSearchParams()[0].get('focus')
@@ -1017,7 +1030,7 @@ function PlanesSection({ n, card, editor }: P) {
     if (bringIn(wid, plane, [base], { cards, places, edges }, at).ids.length) useHistory.getState().say(`Brought "${card.title || `this ${typeWord(card.type)}`}" to ${name(plane)}`)
   }
   return (
-    <PanelSection n={n} name="planes" count={on.length > 1 ? on.length : undefined} add={editor && others.length ? { label: 'place on', onClick: picker.toggle } : undefined}>
+    <PanelSection name="on planes" count={on.length > 1 ? on.length : undefined} add={editor && others.length ? { label: 'plane', onClick: picker.toggle } : undefined} empty={on.length === 1 && on[0] === focus && !picker.picking}>
       {on.map((id) => (
         <PanelRow
           key={id}
@@ -1042,13 +1055,13 @@ function PlanesSection({ n, card, editor }: P) {
 }
 
 // Tags (D-056): chips, `×` on hover; `+ tag` types one (Enter adds, a leading `#` dropped).
-function TagsSection({ n, card, editor }: P) {
+function TagsSection({ card, editor }: P) {
   const { wid } = useWs()
   const tags = card.tags ?? []
   const [draft, setDraft] = useState<string | null>(null)
   const set = (next: string[]) => void updateCard(wid, card, { tags: next.length ? next : undefined }, 'tag')
   return (
-    <PanelSection n={n} name="tags" add={editor && draft === null ? { label: 'tag', onClick: () => setDraft('') } : undefined} empty={!tags.length && draft === null}>
+    <PanelSection name="tags" add={editor && draft === null ? { label: 'tag', onClick: () => setDraft('') } : undefined} empty={!tags.length && draft === null}>
       <TagList items={tags} editor={editor} word="tag" max={TAG_MAX} draft={draft} onDraft={setDraft} onAdd={(t) => set([...tags, t])} onRemove={(t) => set(tags.filter((x) => x !== t))} />
     </PanelSection>
   )
@@ -1056,18 +1069,18 @@ function TagsSection({ n, card, editor }: P) {
 
 // What was last said about it (D-435): who and what; a press opens its conversation in Talk. Nothing said: no section
 // (the foot's `comment` starts it).
-function CardTalk({ n, card }: P) {
+function CardTalk({ card }: P) {
   const t = threadOn(useWs().threads, card.id)
   if (!t) return null
   return (
-    <PanelSection n={n} name="talk" count={t.count}>
+    <PanelSection name="said about it" count={t.count}>
       <PanelRow kind={firstName(t.lastName ?? t.name)} name={cardRefsAsText(t.lastText ?? '')} goTitle="open its conversation" type={ago(t.lastAt)} onGo={() => openThread(t.id)} />
     </PanelSection>
   )
 }
 
 // Notes: the panel's NotesSection, with the type's hint.
-function CardNotes({ n, card, editor }: P) {
+function CardNotes({ card, editor }: P) {
   const { wid } = useWs()
-  return <NotesSection n={n} value={card.notes} placeholder={NOTES_HINT[card.type]} max={LONG_TEXT_MAX} editor={editor} onSave={(v) => void updateCard(wid, card, { notes: v }, 'notes of')} />
+  return <NotesSection value={card.notes} placeholder={NOTES_HINT[card.type]} max={LONG_TEXT_MAX} editor={editor} onSave={(v) => void updateCard(wid, card, { notes: v }, 'notes of')} />
 }

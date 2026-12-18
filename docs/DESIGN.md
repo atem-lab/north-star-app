@@ -104,7 +104,7 @@ Values will be tuned against contrast checks (WCAG AA for text).
   project title).
 - *Numbers.* A number, wherever there is one, is magenta, mono, before the name: a piece's name (`▦ PLANE 01 PAZAR`, a
   leading number in the name is taken apart), kanban columns (`01 TODO`), sections, a heading's small line, the right
-  panel's sections (`01 STATUS`), the suggested order.
+  timeline's rows, the suggested order (a panel's sections have none, D-516).
 - *Two edges.* Containers have one (pieces, sections), their name cut into it the same way: a 16 px lead of edge, 8 px
   clear each side of the name (a piece's in screen px, a section's in its space's). What's held has none (cards, tasks,
   rows, cells): it's a surface whose colour comes from a band.
@@ -124,7 +124,7 @@ Values will be tuned against contrast checks (WCAG AA for text).
 - *Ink (D-277).* Text on the canvas (headings and their small lines, paragraphs, the project title, section names) sits
   on a shade line by line, as long as each line (`src/ui/primitives/Ink.tsx`), never a box. *Lines:* straight, edge grey, holds
   (pieces, sections); fading to the right opens a region (H1, the project title); dashed separates a list's rows
-  (tables, lists); a short magenta lead starts something numbered (the title's and an H1's rule, panel sections).
+  (tables, lists); a short magenta lead starts something numbered (the title's and an H1's rule).
 
 ## 5. ASCII rendering
 

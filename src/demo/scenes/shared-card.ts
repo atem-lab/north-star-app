@@ -41,9 +41,9 @@ const scene: Scene = {
     { do: cursor.press() },
     { do: wait(800) },
     { do: cursor.to((c) => ({ x: 400 * c.scale, y: 300 * c.scale }), 500) },
-    { do: scrollPanel('#planes', 900) },
+    { do: scrollPanel('#on planes', 900) },
     { do: wait(100) },
-    { do: cursor.to(inSection('planes', 'Lunch'), 600) },
+    { do: cursor.to(inSection('on planes', 'Lunch'), 600) },
     { do: wait(400) },
   ],
 }

@@ -89,7 +89,7 @@ export const FOUNDER_PACK: readonly CardTypeDef[] = [
     panel: [
       'profile',
       'list:features',
-      { links: 'competes for', match: [{ kinds: ['competes-with'] }], add: { label: 'link', types: ['problem', 'idea'], kind: 'competes-with', from: 'me' } },
+      { links: 'competes for', match: [{ kinds: ['competes-with'] }], add: { label: 'problem or idea', types: ['problem', 'idea'], kind: 'competes-with', from: 'me' } },
     ],
     relations: [
       { from: 'competitor', kind: 'competes-with', to: 'problem', here: 'competes for', there: 'competed for' },

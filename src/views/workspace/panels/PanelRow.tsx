@@ -1,20 +1,18 @@
-// One row of a panel's list of other things (D-361: written eight times in the card panel and its kinds): a link row
-// (a swatch in `tone`, the kind), or a tree row (`depth` steps in, its mark), then the thing's name as a link that goes
-// there, a quiet word after it, and `×` on hover while editing.
+// One row of a panel's list of other things (D-361, D-516): what it is to this one in a word (`solves`; left out on the
+// rows after the first of a kind), a square in its colour, its name as a link that goes there, a quiet word after it, and
+// `×` on hover while editing. `depth`: steps in, for a row under another.
 import type { ReactNode } from 'react'
 import { Button } from '../../../ui/primitives/Button'
 import styles from './CardPanel.module.css'
 import { CloseIcon } from '../../../ui/primitives/hudIcons'
 
 type Props = {
-  // A link row: the swatch's colour and the kind's words (`solves →`, `≈ theirs`); `faint` for one under another.
-  tone?: string
+  // What it is to this one; undefined: the list has no such words.
   kind?: ReactNode
+  // The square's colour: the card's it goes to.
+  tone?: string
+  depth?: number
   faint?: boolean
-  // A tree row instead: how deep and its mark (`└`, `├`, `▌`), its colour when it has one.
-  tree?: { depth: number; mark: string; tone?: string }
-  // The colour of the card it goes to: the row's tint (--panel-tint, none in the dark theme).
-  card?: string
   name: ReactNode
   onGo: () => void
   goTitle?: string
@@ -23,24 +21,11 @@ type Props = {
   removeTitle?: string
 }
 
-export function PanelRow({ tone, kind, faint, tree, card, name, onGo, goTitle, type, onRemove, removeTitle = 'Remove' }: Props) {
+export function PanelRow({ kind, tone, depth = 0, faint, name, onGo, goTitle, type, onRemove, removeTitle = 'Remove' }: Props) {
   return (
-    <div
-      className={tree ? styles.part : styles.link}
-      data-card={card ? true : undefined}
-      style={{
-        ...(tree ? { paddingLeft: `calc(${tree.depth} * var(--space-4))` } : { ['--tone' as string]: tone ?? 'var(--fg)' }),
-        ...(card ? { ['--row-card' as string]: card } : undefined),
-      }}
-    >
-      {tree ? (
-        <span className={styles.tree} style={tree.tone ? { color: tree.tone } : undefined}>
-          {tree.mark}
-        </span>
-      ) : (
-        <span className={styles.swatch} data-faint={faint || undefined} aria-hidden />
-      )}
-      {kind !== undefined && <span className={styles.kind}>{kind}</span>}
+    <div className={styles.link} data-kind={kind !== undefined || undefined} data-faint={faint || undefined} data-card={tone ? true : undefined} style={{ ['--row-card' as string]: tone, ...(depth ? { paddingLeft: `calc(${depth} * var(--space-4))` } : undefined) }}>
+      {kind !== undefined && <span className={styles.word}>{kind}</span>}
+      {tone && <span className={styles.swatch} aria-hidden />}
       <Button link className={styles.to} onClick={onGo} title={goTitle}>
         {name}
       </Button>

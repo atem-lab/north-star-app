@@ -11,6 +11,14 @@ const PANEL = 'aside[role=dialog]'
 // A panel's or the focus's leaving, with room (as focus-escape.flow.mjs).
 const LEAVE = 1500
 const OPEN = 800
+// A press on the last button whose words are `text`.
+const pressWord = async (f, text) => {
+  const hits = []
+  for (const b of await f.page.$$("button")) if ((await b.evaluate((el) => el.textContent.trim())) === text) hits.push(b)
+  if (!hits.length) throw new Error(`no button says ${text}`)
+  await hits[hits.length - 1].click()
+  await f.tick(0)
+}
 
 const inFocus = (s) => s.focused && s.columns.length === 0
 const quiet = (s) => s.focused && !s.cardSelected && !s.cardMulti.length && !s.linkSelected && !s.thread && s.columns.length === 0 && s.sheetRight === 0
@@ -115,7 +123,9 @@ export default [
       await f.click(GREASY)
       await f.tick(OPEN)
       await f.expect("the problem's panel", opened('r-greasy'))
-      await f.click(`${PANEL} textarea[aria-label=Notes]`)
+      // No notes yet (D-516): `+ note` in the Add row opens the field with the keyboard in it.
+      await pressWord(f, "+ note")
+      await f.tick(300)
       await f.page.keyboard.type('ask the canteen')
       await f.tick(0)
       await f.key('Escape')

@@ -19,7 +19,7 @@ export default example({
   name: 'Card panel',
   place: 'panels/cards',
   file: 'src/views/workspace/panels/CardPanel.tsx',
-  note: 'a card’s right panel (D-221): what it is → what backs it → links by meaning → tags → notes',
+  note: 'a card’s right panel (D-221, D-516): only the sections that hold something, in plain words; the rest in one Add row',
   states: {
     customer: lunch('c-office'),
     problem: lunch('r-greasy', 'validated, with evidence for it'),

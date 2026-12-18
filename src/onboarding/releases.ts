@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-18-panels',
+    date: '2026-12-18',
+    title: 'Calmer panels',
+    items: [
+      // D-516 steps 2 and 3: the opened card in the middle and lit, its panel only what it holds.
+      { title: 'What you open, in the middle', tab: 'cards', line: 'Open a card: it comes to the middle, what it’s tied to lit. Its panel shows what it holds; `Add` has the rest.', scene: 'card-panel', lessons: ['card-panel'] },
+    ],
+  },
+  {
     id: '2026-12-18-media',
     date: '2026-12-18',
     title: 'Pictures and links on the canvas',

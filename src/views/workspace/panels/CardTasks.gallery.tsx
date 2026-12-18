@@ -4,7 +4,7 @@ import { onCanvas, P } from '../../../gallery/canvas'
 const scrollTo = async () => {
   await new Promise((r) => setTimeout(r, 500))
   const panel = document.querySelector<HTMLElement>('[data-learn="card-panel"]')
-  ;[...(panel?.querySelectorAll<HTMLElement>('h3') ?? [])].find((h) => h.textContent?.toLowerCase().includes('tasks'))?.scrollIntoView({ block: 'start' })
+  ;[...(panel?.querySelectorAll<HTMLElement>('h3') ?? [])].find((h) => h.textContent?.toLowerCase().includes('to do'))?.scrollIntoView({ block: 'start' })
 }
 
 export default example({
@@ -16,6 +16,6 @@ export default example({
   states: {
     'with tasks': onCanvas({ only: [P.lunch, P.deck], focus: P.lunch, card: 'c-cooks', then: scrollTo }),
     'testing: + test it': onCanvas({ only: [P.lunch, P.deck], focus: P.lunch, card: 'r-same', then: scrollTo }),
-    'no deck': onCanvas({ only: [P.lunch], focus: P.lunch, card: 'c-cooks', then: scrollTo, note: 'no deck on the canvas: it says where to put one' }),
+    'no deck': onCanvas({ only: [P.lunch], focus: P.lunch, card: 'c-cooks', then: scrollTo, note: 'no deck on the canvas: nothing to add a task to' }),
   },
 })

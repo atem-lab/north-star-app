@@ -1,14 +1,15 @@
 // The right panel (D-219): one look for every panel that opens on the right, whatever fills it. A terminal column flush
 // with the screen's right edge (EdgeColumn, D-359); with the agent's column there it shares that column's place and
 // width, by tabs (D-435). Its head
-// (PanelHead: the kind in its colour, tools, `×`), the title under it, then sections under rules that carry a number and
-// a name (`01 STATUS ────`), actions at the foot, joined (D-344). The main screen drawing back uncovers it as it opens and covers
+// (PanelHead: the kind in its colour, tools, `×`), the title under it, then only the sections that hold something, each
+// under its name in plain words (D-516); what is empty is one `Add` row at the end. Actions at the foot, joined (D-344). The main screen drawing back uncovers it as it opens and covers
 // it again as it closes (D-395): wrap it in <AnimatePresence>.
-import { useRef, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import styles from './SidePanel.module.css'
 import { Button } from '../primitives/Button'
 import { DragLine } from '../primitives/DragLine'
-import { Rule } from '../primitives/Rule'
+import { Label } from '../primitives/Label'
 import { EdgeColumn } from './EdgeColumn'
 import { PanelHead } from './PanelHead'
 import { RightTabs } from './RightTabs'
@@ -21,6 +22,8 @@ type Props = {
   kind: string
   tone?: string
   title: ReactNode
+  // Under the title, before the sections: the one thing about it that is always there to set (a card's status).
+  under?: ReactNode
   label: string
   // Which thing it is (an id): another one picked comes to the front of the right column (D-435).
   of?: string
@@ -37,13 +40,15 @@ type Props = {
 }
 
 // On the docked column (EdgeColumn, D-359): fixed right, full height, under the sheet, Escape; this is what's in it.
-export function SidePanel({ kind, tone, title, label, of, onClose, actions, width, tools, children }: Props) {
+export function SidePanel({ kind, tone, title, under, label, of, onClose, actions, width, tools, children }: Props) {
   // Where its right edge is on the screen, read as a drag starts (what's beside it or the agent's column can move it).
   const edge = useRef(0)
   const agent = useRightColumn((s) => s.agent)
   // Read, never `usePresence()`: that one makes the leaving wait for a `safeToRemove` this never calls, so a closed panel
   // stayed for good, keeping Escape and the sheet (2026-12-03). EdgeColumn is what says when it may go.
   const present = useIsPresent()
+  // The Add row's place, where empty sections put what makes them.
+  const [adds, setAdds] = useState<HTMLElement | null>(null)
   useThingPanel(kind, of ?? label, present)
   return (
     <EdgeColumn
@@ -66,22 +71,67 @@ export function SidePanel({ kind, tone, title, label, of, onClose, actions, widt
       <RightTabs />
       <PanelHead className={tone ? styles.toned : undefined} kind={kind} tools={tools} onClose={onClose} />
       <div className={[styles.title, tone ? styles.toned : ''].filter(Boolean).join(' ')}>{title}</div>
-      <div className={styles.body}>{children}</div>
+      <div className={styles.body}>
+        {under && <div className={styles.under}>{under}</div>}
+        <Adds.Provider value={adds}>{children}</Adds.Provider>
+        <section className={styles.adds}>
+          <Label face="control">Add</Label>
+          <div ref={setAdds} className={styles.addList} />
+        </section>
+      </div>
       {actions && <footer className={styles.foot}>{actions}</footer>}
     </EdgeColumn>
   )
 }
 
-// A section under a rule with its number and name (and a count after it); what adds to it sits at the rule's right
-// end (`+ tag`, the user's). With nothing in it, it's just its rule.
-// `data-learn`: its name for the onboarding's lessons (D-315).
-type SectionProps = { n: number; name: ReactNode; count?: ReactNode; add?: { label: string; onClick: () => void }; empty?: boolean; children?: ReactNode; 'data-learn'?: string }
+const Adds = createContext<HTMLElement | null>(null)
 
-export function PanelSection({ n, name, count, add, empty, children, 'data-learn': learnAs }: SectionProps) {
+// One `+ word` in the panel's Add row, from wherever in the panel what it adds belongs.
+export function PanelAdd({ label, onClick }: { label: string; onClick: () => void }) {
+  const host = useContext(Adds)
+  return host && createPortal(<AddButton label={label} onClick={onClick} />, host)
+}
+
+const AddButton = ({ label, onClick }: { label: string; onClick: () => void }) => (
+  <Button onClick={onClick}>
+    <span className={styles.plus}>+ </span>
+    {label}
+  </Button>
+)
+
+// A section under its name, a count after it and what adds to it at the line's right end (`+ tag`). With nothing in it
+// it isn't drawn: what adds to it is in the panel's Add row, and pressed there the section comes into view.
+// `data-learn`: its name for the onboarding's lessons (D-315).
+type SectionProps = { name: ReactNode; count?: ReactNode; add?: { label: string; onClick: () => void }; empty?: boolean; children?: ReactNode; 'data-learn'?: string }
+
+export function PanelSection({ name, count, add, empty, children, 'data-learn': learnAs }: SectionProps) {
+  const el = useRef<HTMLElement>(null)
+  const asked = useRef(false)
+  useEffect(() => {
+    if (empty || !asked.current) return
+    asked.current = false
+    el.current?.scrollIntoView({ block: 'nearest' })
+  }, [empty])
+  if (empty)
+    return add ? (
+      <PanelAdd
+        label={add.label}
+        onClick={() => {
+          asked.current = true
+          add.onClick()
+        }}
+      />
+    ) : null
   return (
-    <section className={styles.section} data-empty={empty || undefined} data-learn={learnAs}>
-      <Rule className={styles.rule} n={n} name={name} count={count} add={add} />
-      {!empty && children}
+    <section ref={el} className={styles.section} data-learn={learnAs}>
+      <header className={styles.name}>
+        <Label as="h3" face="control">
+          {name}
+        </Label>
+        {count !== undefined && <span className={styles.count}>{count}</span>}
+        {add && <AddButton {...add} />}
+      </header>
+      {children}
     </section>
   )
 }

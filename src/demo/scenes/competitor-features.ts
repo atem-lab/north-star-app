@@ -4,7 +4,7 @@
 // panel Stubenkoch stays open. All real.
 import { aim, cursor, inFocus, wait, type Scene } from '../director'
 import { PLANE_K, focusRoute, moved, smallPlane } from '../fixtures/kit'
-import { scrollPanel, stage, view } from '../fixtures/o10'
+import { stage, view } from '../fixtures/o10'
 
 const SHEF = '[data-target="card:k-shef"]'
 
@@ -24,7 +24,7 @@ const scene: Scene = {
     { do: cursor.press() },
     { do: wait(1100) },
     { do: cursor.to((c) => ({ x: 430 * c.scale, y: 260 * c.scale }), 900) },
-    { do: scrollPanel('#features', 1000) },
+    { do: wait(500) },
     { do: wait(700) },
   ],
 }
