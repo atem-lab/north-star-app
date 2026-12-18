@@ -468,6 +468,7 @@ feature comes back as a piece, and check them with the user then.
   in `?` and lessons, as this computer writes them (`Ctrl+F` off a Mac, D-355). The demo frame and its first look (D-316).
 
 ## The shell (D-412, docs/specs/shell.md)
+- Agreed, not built (D-516, docs/specs/panels.md, which says what it replaces; until then the lines here and above stand): the canvas between docked columns raised but flat, its shadow on them; what's opened in its middle and lit; a card's panel only what it holds; a place's edge pushes the canvas off to become the page, its actions in the spine; the agent a plain box at the foot's middle that sticks to a side edge, the orb always on its own in the corner, saying what it does.
 - A place as the page is the whole window, as the canvas is and a piece in focus (D-457): only the breadcrumb on top, ending with its name; what it shows and its tools on that row at the right, `beside the canvas` last; Escape back beside the canvas first. It spreads from its column cell by cell with focus's ink (`ui/foundation/ink.ts`, 820 ms) and draws back into it (700 ms); the canvas hidden once covered. Where lines below say the page is in the main sheet with a head, or grows from its column, this holds.
 - Inside each page (D-459): Docs a file explorer (the folder tree always on the left, the path over a list with sorting heads, a document read in the list's place and written there too, `edit` to `done`, D-460; a foot dock); Talk the conversation in the middle with the list and what it's about in its margins, no lines, the prompt a tab on the foot; Tasks a deck's board fitted in the middle with its days under it, one dock, tabs and the find on the breadcrumb's row.
 - Between docked columns the canvas is moved, never zoomed, so its middle is the sheet's: by half of what the two sides take (D-435); what's seen is `canvasArea()` and everything that fits, frames or lands uses it. The right is one column: the thing selected and the agent by tabs (`RightTabs`), what came last in front.
@@ -506,6 +507,7 @@ feature comes back as a piece, and check them with the user then.
 
 ## Rejected: don't propose again
 Tried or asked for and turned down by the user. Details in the log under the D-number.
+- For side panels and the agent (D-516): whole other layouts (book, in place, trail, map, tiles), paper heads everywhere, the canvas kept as a thin strip beside a page, one top bar on every page; the canvas shrinking back while a panel is open; the box folding when the canvas is pressed.
 - On the workspaces page (D-506): a pressed `+ new`/`join` turning into its own field; nudging the field when pressed empty; `join` as a panel under its button; the steps after joining as a row of stages.
 - For a piece (D-503): icon sets solid or two-tone; a lens's link as a hinge, a pin, the family's colour, a ribbon or a tab.
 - Google's own in-page account box (FedCM, One Tap) for signing in: only reliable on Google's drawn button, Chrome and Edge only, held back after closes (D-493).

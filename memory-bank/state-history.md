@@ -1908,3 +1908,6 @@ rules (f4e79949), P2b the rules' read budget (88c36412), P3 the agent (e474a660)
 script (4412df3d), P6 the ops (fb52c6d1), P7 the UI (9f315193, 2f17cad0), P8 onboarding (fd366c91), P9 the stage
 (32477c28, with the workspace's `main`), P10 checks and docs (27e5756d, 0b59516f). All checks listed in D-512 passed
 on main; pushed by another session's push; the rules deployed 2026-12-18, the workspace's budget 952 KB.
+
+## Done (moved from state.md 2026-12-18): fonts and greys (D-337)
+- D-337 fonts and greys (2026-11-01): Inter + JetBrains Mono, mono only on system bits, brighter greys, the agent's
