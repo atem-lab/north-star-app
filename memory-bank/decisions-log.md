@@ -9520,3 +9520,15 @@ pack on its tile, under its name (D-506: no window); `Founder`, the six alone, i
 packs; the product page still speaks to founders (its own repository).
 **Checked.** test:rules (13 new), unit tests (bringTypes), a flow, five situations, a lesson page with its scene, dark,
 light and a phone. The situation found a fault: with the workspaces' list still coming, `a workspace` waited for ever.
+
+### D-523 · 2026-12-19 · Agreed, being built (the user: "evet, önerilerini kabul ediyorum, M5.1 ile başla ve durmadan devam et"): M5, a site's picture, kept over time
+docs/specs/media.md §8f. The three it asked, taken as recommended:
+- **A picture only when asked** (`take its picture`), never by a paste, a timer or the agent.
+- **Our own browser on Google**, not Cloudflare's: no other company sees the addresses.
+- **A cookie box's plain `reject` is pressed**, never `accept` nor a paid choice.
+**The browser apart:** `drawSite` is in a package and codebase of its own (`functions-browser/`), with an account that has no
+role in the project, since it runs strangers' code; every request of a page goes through a proxy in it with `lookLink`'s guard.
+Its own flags, not the package's list, which turns the browser's walls between sites off.
+**Found while building:** taking a long picture makes the page tall for a moment, and a page that sees it may build itself
+anew (HubSpot's menu came out bare): the page's code is stopped first. A frame kept shut never answers (40 s lost): asked
+for a moment only. A cookie box may come late: looked for again after the scrolling.

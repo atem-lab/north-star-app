@@ -125,7 +125,7 @@ limited per day. Its file goes to Storage like any upload.
 | M3 | Recordings: uploaded and recorded in the app, the waveform piece, playing while you move | medium |
 | M3b | Video by link (YouTube, Vimeo, Loom), our controls on the canvas | medium |
 | M4 | Pins (§4.1), then clips and crops (§4.2); a recording written out (§4.5), a cost; planned in §8e | medium |
-| M5 | Site pictures on the server, kept over time (§4.4); proposed in §8f | medium, a cost |
+| M5 | Site pictures on the server, kept over time (§4.4); planned in §8f | medium, a cost |
 | M6 | Uploaded video, streamed (§6); watching together (§4.3) | large |
 | M7 | Click-through mocks (§4.6), only if wanted then | large |
 
@@ -494,7 +494,7 @@ watching together (M6).
 2. **A pin on the item**, so it shows in every piece of it, or only on the piece it was put on. Recommendation: the item.
 3. **The workspace's key pays for writing out only once the owners tick it.** Recommendation: yes.
 
-## 8f. M5, step by step (proposed 2026-12-19, nothing built; its three questions are Q-045)
+## 8f. M5, step by step (D-523, agreed 2026-12-19, being built)
 
 A link on the canvas can show **its page as it looks**, and keep how it looked: a competitor's pricing page in March beside
 today's, and what its words said then. For sites that can't be framed (10 of 12, §2) it is the only way to see them here.
@@ -524,7 +524,7 @@ today's, and what its words said then. For sites that can't be framed (10 of 12,
 - `takeShot`, the one the app calls, checks who, the limits and the address as `lookLink` does, stores the file and writes the
   record. It has the page drawn by `drawSite`, a function only it may call, which holds the browser.
 - **The browser runs strangers' code, so it is given nothing:** an account of its own with no rights in the project, a new
-  profile each time, one page at a time, no cookies, no downloads, stopped after 25 s.
+  profile each time, one page at a time, no cookies, no downloads, stopped after 40 s.
 - **It must not reach inside.** Every request of the page, not only its address, goes through a small proxy in the function that
   uses `lookLink`'s guard (private and metadata addresses refused at each connection, ports 80 and 443 only); whatever
   doesn't go by a proxy (WebRTC, QUIC) is off. Tested with a page that tries.
@@ -561,7 +561,7 @@ then), and a yes to the try's deploy. The other deploys are asked once, at the e
 **Not in M5:** pictures taken on a timer, being told when a page changed, pages behind a sign-in, a phone's width, the agent
 taking pictures.
 
-### To settle (Q-045)
+### Settled (the user, 2026-12-19: all three as recommended)
 1. **When a picture is taken:** only when asked, or at once for every pasted link. Recommendation: when asked.
 2. **Whose browser:** our own on Google, or Cloudflare's (10 free minutes a day, then a paid plan with 10 hours a month; no
    Chrome to keep up to date, but another company sees every address, so the privacy page names it). Recommendation: our own.
