@@ -25,7 +25,7 @@ import { createCardType, deleteCardType, updateCardType } from './cardTypes'
 import { createListRow, updateListRow } from './listRows'
 import { changeCardType } from './retype'
 import { createBlockCanvas } from './blockCanvas'
-import { FIELD_PLACES, OWN_FIELD_KINDS, OWN_TONES, TYPE_ICONS } from '../model/ownTypes'
+import { FIELD_PLACES, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TYPE_ICONS } from '../model/ownTypes'
 import { EDGE_KINDS, link, unlink, updateLink } from './edges'
 import { createEvidence, updateEvidence } from './evidence'
 import { createCompetitorFeature, updateCompetitorFeature } from './features'
@@ -73,6 +73,9 @@ const handle = s('a name for the new thing ($a, $b…) that later ops in the sam
 // A card type's link to another type (D-517).
 const typeLink = obj({ to: s('the type it goes to: one of the six, or a ct-… id'), kind: kindArg('relates when left out'), must: { type: 'boolean', description: 'every card of this type needs one' }, there: s("what the other card's panel calls them; left out: this type's plural") }, ['to'])
 
+const PLAN_SAID = 'its cards are rated by priority, impact and effort (card fields), for priorities decks'
+const ROLE_SAID = 'who: its cards are people or groups others are for, as customers are (for links, the FOR filter)'
+
 const cardFields = obj(
   {
     validation: { type: 'string', enum: VALIDATIONS, description: 'customer, problem, idea: how far it is tested' },
@@ -83,10 +86,10 @@ const cardFields = obj(
     audience: s('competitor only'),
     pricing: s('competitor only'),
     url: s('competitor only'),
-    priority: { type: 'string', enum: FEATURE_PRIORITIES, description: 'feature only' },
+    priority: { type: 'string', enum: FEATURE_PRIORITIES, description: 'feature, or a type with a plan' },
     status: { type: 'string', enum: FEATURE_STATUSES, description: "feature only (a customer's, problem's or idea's is validation)" },
-    impact: { type: 'string', enum: FEATURE_IMPACTS, description: 'feature or package' },
-    effort: { type: 'string', enum: FEATURE_EFFORTS, description: 'feature or package' },
+    impact: { type: 'string', enum: FEATURE_IMPACTS, description: 'feature, package, or a type with a plan' },
+    effort: { type: 'string', enum: FEATURE_EFFORTS, description: 'feature, package, or a type with a plan' },
     criteria: { type: 'array', items: obj({ id: s('a–z 0–9, ≤ 16'), text: s() }, ['id', 'text']), description: 'feature only: what it is judged on (≤ 8)' },
     memberIds: ids('a package, or a card of a type that holds cards: the cards it holds'),
   },
@@ -272,6 +275,8 @@ export const OPS: OpDef[] = [
         fields: { type: 'array', description: 'a few fields at most, each with a label and kind', items: obj({ label: s(), kind: { type: 'string', enum: [...OWN_FIELD_KINDS] }, options: { type: 'array', items: s(), description: 'choice only' }, show: { type: 'string', enum: [...FIELD_PLACES], description: 'face: a row on the card (at most 2); panel: only in its panel; left out: the first two on the face' } }, ['label']) },
         links: { type: 'array', description: 'the types its cards link to', items: typeLink },
         holds: { type: 'boolean', description: "its cards hold other cards, as a package does (their ids in a card's fields.memberIds)" },
+        plan: { type: 'boolean', description: PLAN_SAID },
+        role: { type: 'string', enum: [...OWN_ROLES], description: ROLE_SAID },
         list: obj({ one: s('what a row is called: product'), many: s('left out: one + s'), fields: { type: 'array', description: 'at most 6 besides its name', items: obj({ label: s(), kind: { type: 'string', enum: [...OWN_FIELD_KINDS] }, options: { type: 'array', items: s() } }, ['label']) }, groupBy: s('the label of a choice field its rows are grouped by') }, ['one']),
         handle,
       },
@@ -299,6 +304,8 @@ export const OPS: OpDef[] = [
         choices: { type: 'array', description: "a choice's values added, taken away, or written anew (rename: in place, its cards follow), by its key; what cards hold of one taken away goes too (a delete: give a why)", items: obj({ key: s(), add: { type: 'array', items: s() }, drop: { type: 'array', items: s() }, rename: { type: 'array', items: obj({ from: s(), to: s() }, ['from', 'to']) } }, ['key']) },
         order: { type: 'array', items: s(), description: 'field keys in the order they show; those left out keep theirs after' },
         holds: { type: 'boolean', description: 'its cards hold other cards; false: each lets go of what it held (the cards stay)' },
+        plan: { type: 'boolean', description: `${PLAN_SAID}; false: what its cards hold of them goes (a delete: give a why)` },
+        role: { anyOf: [{ type: 'string', enum: [...OWN_ROLES] }, { type: 'null' }], description: ROLE_SAID },
         list: { ...obj({ one: s(), many: s(), groupBy: s('a choice field of the list, by key; null: none') }), description: 'its list inside: switched on with one (what a row is called), renamed, grouped; null switches it off and deletes every row (a delete: give a why)' },
         links: {
           ...obj({

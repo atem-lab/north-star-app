@@ -9519,7 +9519,37 @@ pack on its tile, under its name (D-506: no window); `Founder`, the six alone, i
 - The app's words say "project", not "startup": the glossary, two lessons, the agent's prompt, its researchers, skills.
 **Why copies.** A shared, live type would let one workspace's change reach another whose people never saw it.
 **Not chosen.** Leaving the six out of a workspace: the agent, the templates and the filters lean on them (D-499).
-**Not yet.** A role for a made type (FOR by it) and the plan ability (a priorities deck of it); the agent doesn't offer
-packs; the product page still speaks to founders (its own repository).
+**Not yet.** (A role for a made type and the plan ability: D-523.) The agent doesn't offer packs; the product page still speaks to founders (its own repository).
 **Checked.** test:rules (13 new), unit tests (bringTypes), a flow, five situations, a lesson page with its scene, dark,
 light and a phone. The situation found a fault: with the workspaces' list still coming, `a workspace` waited for ever.
+
+### D-523 · 2026-12-19 · Built, its rule deployed (the user: "evet, FOR ve priorities deck'i yap, pushlamadan devam et"): a person's own card type can have a plan, and others can be for it (D-499's last two)
+**What.** Two ticks in the card types window's `what it can do`. `has a plan`: the type's cards get a priority, an impact
+and an effort, as a feature's, so a priorities deck ranks them. `others are for it`: cards can be for one of them, as for
+a customer, and the FOR filter lists them.
+**Rules.**
+- The plan's three are the type's, with a feature's values (`PLAN_FIELDS`, from model/cardValues.ts), never renamed or
+  changed one by one. They are kept in the card's `values` under their own keys, and read as every card's priority,
+  impact and effort, so decks, the suggested order and the agent read one thing.
+- A planned type has at most 21 fields of its own (24 is what a card's `values` may hold), none called priority, impact or
+  effort: one there is deleted first, and the window says so.
+- Switched off, what cards hold of the plan goes in the same undo step, asked first when any holds some.
+- Confidence for such a card comes from every tested card it's linked to: a made type may link to any, where a feature
+  rests on its ideas.
+- Only `who` can be given as a role. The other roles (`pain`, `rival`, `bet`, `build`, `group`) drive skills, templates and
+  text written for the six.
+- A link drawn to a type others are for is `for`. Switched off, the links stay as they are.
+- A problem that is for one of them no longer counts as lacking a customer.
+- A new priorities deck takes every planned type; decks made before don't change by themselves.
+- The rules let the two keys in and don't check them: a type of 24 full fields leaves no room in what a rule may cost. The
+  cleaner reads `plan` only when true and `role` only when `who`.
+**Why stored with its fields.** Beside them at the card's top level it would need the cards' rule changed, and export,
+import, undo and a type's change would each need a second path.
+**Checked.** test:rules 1057/0, unit tests (plannedTypes), two flows, a situation, a lesson page with its scene.
+**Loads.** It went 0.5 and 1 KB over the workspaces page's and a workspace's budgets. So the code that makes and changes
+types now comes with the card types window (`ops/ownCards.ts` is what every card write still needs), and Settings'
+card types, people and agent key pages when the first is opened (the part `settings: the workspace`); neither raised. The
+recordings' words went to 4.3 KB, their budget from 4 to 5 (the user's call): code it shared is now its own.
+**Seen on the way.** The fields of a made type were drawn as the browser's own white boxes in a card's panel since they were
+built; they are the kit's quiet fields now, as a competitor's are.
+**Not yet.** The paid runs on real models (with D-499's 6.5); the user to see it.

@@ -33,6 +33,22 @@ const LENSES = {
     { id: 'm-fit', kind: 'matrix', x: 1300, y: 0, w: 900, h: 500, name: '03 Fit', matrix: { rows: { type: 'ct-deal', items: [], unfold: 'list', open: ['d-library'] }, cols: { items: [{ id: 'x', name: 'today' }] }, cell: 'scale', steps: [{ id: 'no', glyph: '○', label: 'no', tone: 'dim' }, { id: 'yes', glyph: '●', label: 'yes', tone: 'cyan' }] } },
   ],
 }
+// D-523: a type with a plan and one others are for, a card of each, and a priorities deck that takes the first.
+const PLANNED = {
+  ...LUNCH,
+  cardTypes: [
+    { id: 'ct-project', name: 'Project', tone: 'lime', plan: true, createdAt: 1 },
+    { id: 'ct-segment', name: 'Segment', tone: 'fuchsia', role: 'who', createdAt: 2 },
+  ],
+  cards: [
+    { id: 'j-oven', type: 'ct-project', pieceId: 'p-lunch', title: 'A second oven', x: 600, y: 100, values: { impact: 'high', effort: 'S' } },
+    { id: 'g-night', type: 'ct-segment', pieceId: 'p-lunch', title: 'Night shift', x: 600, y: 300 },
+  ],
+  pieces: [
+    ...LUNCH.pieces,
+    { id: 'k-first', kind: 'kanban', x: 0, y: 900, w: 1200, h: 700, name: '02 First', kanban: { cols: [{ id: 'todo', name: 'todo' }], holds: 'cards', colField: 'effort', rowField: 'impact', source: { rules: [{ field: 'type', values: ['feature', 'ct-project'] }], items: [] } } },
+  ],
+}
 const PANEL = 'aside[role=dialog]'
 const panelSays = (f, words) => f.read((sel, w) => [...document.querySelectorAll(sel)].at(-1)?.textContent.includes(w) ?? false, PANEL, words)
 // A card's panel by a press on it; an unfolded holder only on its band, as a package.
@@ -330,6 +346,61 @@ export default [
       await f.until('it is linked, one undo step, and needs nothing', async () => (await steps(f)) === n + 1 && (await panelSays(f, 'Pre-order from home cooks')) && !(await panelSays(f, 'needs an idea')), 5000)
       await undo(f)
       await f.until('⌘Z: it needs an idea again', () => panelSays(f, 'needs an idea'), 5000)
+    },
+  },
+  {
+    name: 'D-523 a priorities deck: a card of a planned type dropped in a box has its effort and impact, ⌘Z puts it back',
+    seed: PLANNED,
+    open: (ids) => `/workspaces/${ids.wid}?focus=${ids.pieces['02 First']}`,
+    async run(f) {
+      seeded(f)
+      const id = f.ids.cards['A second oven']
+      const box = (col, row) => `[data-ccol="${col}"][data-crow="${row}"]`
+      const inBox = (col, row) => f.read((sel) => !!document.querySelector(sel), `${box(col, row)} [data-ccard="${id}"]`)
+      await f.until('it stands in effort S, impact high', () => inBox('S', 'high'))
+      await f.tick(1000)
+      const n = await steps(f)
+      const at = async (sel) => {
+        const b = await (await f.page.$(sel)).boundingBox()
+        return [b.x + b.width / 2, b.y + Math.min(b.height / 2, 40)]
+      }
+      const from = await at(`[data-ccard="${id}"]`)
+      const to = await at(box('L', 'medium'))
+      await f.page.mouse.move(...from)
+      await f.page.mouse.down()
+      await f.page.mouse.move((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, { steps: 4 })
+      await f.page.mouse.move(...to, { steps: 4 })
+      await f.tick(100)
+      await f.page.mouse.up()
+      await f.until('it is in effort L, impact medium, one undo step', async () => (await inBox('L', 'medium')) && (await steps(f)) === n + 1, 5000)
+      await undo(f)
+      await f.until('⌘Z: back where it was', () => inBox('S', 'high'), 5000)
+    },
+  },
+  {
+    name: 'D-523 a card made for one of a type others are for: the link is `for`, and the filter leaves only theirs',
+    seed: PLANNED,
+    open: lunchFocus,
+    async run(f) {
+      seeded(f)
+      await openPanel(f, 'A second oven')
+      await f.until('its plan is in its panel', async () => (await panelSays(f, 'impact')) && (await panelSays(f, 'effort')))
+      const n = await steps(f)
+      await f.click(`${PANEL} button::-p-text(+ segment)`)
+      await f.tick(400)
+      await f.page.keyboard.type('Night shift')
+      await f.tick(300)
+      await f.key('Enter')
+      await f.until('it is for the night shift, one undo step', async () => (await steps(f)) === n + 1 && (await panelSays(f, 'Night shift')), 5000)
+      await f.key('Escape')
+      await f.tick(300)
+      await f.click('button[title="what this plane shows"]')
+      const row = `[data-learn="filter-strip"] [data-key="${f.ids.cards['Night shift']}"]`
+      await f.until('the filter offers the night shift', async () => (await f.count(row)) > 0, 5000)
+      await f.tick(400)
+      await f.click(row)
+      const left = [f.ids.cards['A second oven'], f.ids.cards['Night shift']].sort().join()
+      await f.until('only the oven and the night shift are left', async () => (await cardsShown(f)).sort().join() === left, 5000)
     },
   },
   {

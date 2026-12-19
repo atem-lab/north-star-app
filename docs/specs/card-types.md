@@ -2,7 +2,7 @@
 
 Status: **plan agreed 2026-12-17 (D-499); phases 1, 2 and 3 built and live (every workspace's cards moved into `cards`
 and a competitor's features into `items`, live 2026-12-17; Settings' card types list committed, not pushed); a review's
-fixes 2026-12-18 (below, after §9's phase 3); phases 4–9 not started. Phase 0's preview at `.demo/card-types/`.** Written from a read of how cards work today (model/cards.ts,
+fixes 2026-12-18 (below, after §9's phase 3); phases 4–9 built and pushed 2026-12-19; phase 10 (a plan, and cards for it, D-523) built and pushed that day. Phase 0's preview at `.demo/card-types/`.** Written from a read of how cards work today (model/cards.ts,
 model/cardInside.ts, CardPanel.tsx, PlaneCard.tsx, firestore.rules, the agent's prompt and skills). The questions in §10
 were answered by the user (D-499).
 
@@ -271,8 +271,7 @@ it is built (§9, phase 0).
 | Export / import | 2 | types travel with the cards (v2, step 2.6) |
 | Onboarding | 3, 7 | a lesson for the type window and for the agent making a type |
 
-Built in phase 8, but two: priorities for a made type and FOR by one, which wait until a type can be given the plan ability
-and a role.
+Built in phase 8, but for priorities and FOR by a made type, which came after phase 9 (D-523, phase 10 below).
 
 ## 9. Phases
 
@@ -463,7 +462,7 @@ Not in this phase: the agent reading these links or saying what's missing (phase
 | 6.4 | **Links set** (built 2026-12-19). `links` in the agent's update_card_type; the preview says them by name. | ops/registry.ts, change.ts, changeset.ts |
 | 6.5 | **Measured** on real models, in one batch (paid: the user's). | evals/ |
 
-Not in this phase: a role on a made type (no place to set one yet, so skills still name the six's); making types (phase 7).
+Not in this phase: a role on a made type (`who` came with phase 10); making types (phase 7).
 
 **Phase 7: the agent makes types.** §7.2, evals first; the window's `describe it`. Built 2026-12-19, measured on the stub only.
 
@@ -491,8 +490,7 @@ types' `Price` are two fields and a renamed one keeps its places. One that is go
 | 8.4 | **The filters.** SHOW with the made types on the plane, a column for each of their choices. | model/planeFilter.ts, canvas/FilterDock.tsx |
 | 8.5 | **The finder** searches their values and list rows (it already did, since 4.3: tested here); lessons, what's new, a scene, three flows, two situations, two evals (types-13, types-14). | find/, onboarding/, tests/flows |
 
-Not in this phase: priorities for a made type (it can't be given the plan ability yet) and FOR by a made type (it can't
-be given a role): both read the ability and the role already, so they follow when a type can be given them.
+Not in this phase: priorities for a made type and FOR by one (phase 10).
 
 **Phase 9: beyond founders (built 2026-12-19, D-522).** Packs, a person's own library and copying between workspaces
 are one action: types are brought in, as copies, one undo step.
@@ -506,7 +504,18 @@ are one action: types are brought in, as copies, one undo step.
 | 9.5 | **A pack when a workspace is made,** picked on the new tile under its name. | views/workspaces/Workspaces.tsx |
 | 9.6 | **Words.** "Project" where the app said "startup": glossary, lessons, the agent. | onboarding/, agent/ |
 
-Left: a role and the plan ability for a made type (phase 8's two), the agent offering a pack, the product page's words.
+Left: the agent offering a pack, the product page's words.
+
+**Phase 10: a plan, and cards for it (D-523, built 2026-12-19).** Two ticks in the window's `what it can do`.
+
+| Step | What | Where |
+|---|---|---|
+| 10.1 | **`has a plan`** (`plan: true` on the type). Its cards have a feature's priority, impact and effort, kept in `values` under those keys and read as every card's; at most 21 fields of its own beside them, none by their names. Decks by those fields and a new priorities deck take them; their confidence comes from the tested cards they are linked to. Switched off, what its cards hold of them goes, asked first. | model/ownTypes.ts (`PLAN_FIELDS`), cards.ts, kanbanCards.ts, cardFacts.ts, ops/cardTypes.ts |
+| 10.2 | **`others are for it`** (`role: 'who'`, the only role a person's type takes). A link drawn to one is `for`; every other type's panel offers one; its own says what is tagged for it; FOR lists it beside the customers. Switched off, the links stay. | model/cardTypes.ts, canvas/FilterDock.tsx |
+| 10.3 | **The agent** reads both, sets both, and a problem for an own `who` no longer counts as lacking a customer. | agent/read/ownTypes.ts, ops/registry.ts |
+| 10.4 | **Rules, lesson, what's new, two flows, a situation.** The rules only let the two keys in; what they may hold is the cleaner's (a type of 24 full fields leaves no room to check more). | firestore.rules, onboarding/, tests/ |
+
+Not in this phase: the other roles; decks made before don't take a planned type by themselves (their setup adds it).
 
 Rough size: 0 small; 1 large (wide but plain); 2 large and risky (live data); 3 large; 4 medium; 5 medium; 6 medium;
 7 medium; 8 large; 9 medium.

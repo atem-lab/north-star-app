@@ -1,6 +1,6 @@
 import { example } from '../../../gallery/example'
 import { onCanvas, PAZAR } from '../../../gallery/canvas'
-import { withDeals } from '../../../gallery/panels'
+import { withDeals, withPlanned } from '../../../gallery/panels'
 import { emptyKanban } from '../../../data/tasks'
 import { KANBAN_TEMPLATES } from '../../../model/kanbanCards'
 import type { WithId } from '../../../data/hooks'
@@ -26,6 +26,16 @@ export default example({
   states: {
     'priorities: on the canvas': onCanvas({ only: [PRIORITIES.id], change: with_(PRIORITIES) }),
     'priorities: in focus': onCanvas({ only: [PRIORITIES.id], change: with_(PRIORITIES), focus: PRIORITIES.id, note: 'effort × impact, the corners named (D-271)' }),
+    // Set up over the types with a plan, the workspace's own among them (D-523).
+    'priorities: with a made type’s cards': onCanvas({
+      only: [PRIORITIES.id],
+      change: (ws) => {
+        const w = withPlanned(ws)
+        return with_(deck(PRIORITIES.id, '08 Priorities', KANBAN_TEMPLATES.findIndex((t) => t.key === 'priorities')))(w)
+      },
+      focus: PRIORITIES.id,
+      note: 'the lime projects ranked beside the features',
+    }),
     ...Object.fromEntries(
       KANBAN_TEMPLATES.flatMap((tpl, i) => {
         if (tpl.key === 'tasks' || tpl.key === 'priorities') return []

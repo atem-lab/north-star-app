@@ -21,6 +21,16 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-19-type-plan',
+    date: '2026-12-19',
+    title: 'Your own types, planned',
+    items: [
+      // D-523: the plan ability and the `who` role for a made type.
+      { title: 'Rank cards of your own type', tab: 'plan', line: 'Tick `has a plan` on a type: its cards get a priority, an impact and an effort, and a new priorities deck takes them.', scene: 'card-type-plan', lessons: ['card-types'] },
+      { title: 'Cards for more than customers', tab: 'for', line: 'Tick `others are for it`: cards can be for a segment or a team, and a plane’s filter shows only theirs.', lessons: ['card-types'] },
+    ],
+  },
+  {
     id: '2026-12-19-docs-folders',
     date: '2026-12-19',
     title: 'Folders you can drag',

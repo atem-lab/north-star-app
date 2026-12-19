@@ -20,7 +20,7 @@ function Demo({ start = {}, editor = true }: { start?: Record<string, string>; e
         rows={[
           pick('impact'),
           pick('effort'),
-          { key: 'price', word: 'price', has: !!v.price, value: (fresh) => <CommitField look="plain" line autoFocus={fresh} label="price" value={v.price ?? ''} readOnly={!editor} onSave={set('price')} /> },
+          { key: 'price', word: 'price', has: !!v.price, value: (fresh) => <CommitField quiet size="sm" line autoFocus={fresh} label="price" value={v.price ?? ''} readOnly={!editor} onSave={set('price')} /> },
         ]}
       />
     </SidePanel>

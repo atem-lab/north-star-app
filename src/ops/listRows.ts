@@ -7,7 +7,7 @@ import { OWN_LIST_ROWS_MAX, TITLE_MAX } from '../model/limits'
 import { kept } from '../model/words'
 import { isDelete, type OpCtx, type Plan } from './types'
 import { cardIn, handleOf, refuse } from './util'
-import { ownValues } from './cardTypes'
+import { ownValues } from './ownCards'
 
 const MAKE = 'create_list_row'
 const CHANGE = 'update_list_row'

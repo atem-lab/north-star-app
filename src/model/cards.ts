@@ -2,8 +2,8 @@
 // all of it under the same names and keeps the writes.
 import { GRID } from './grid'
 import { TITLE_MAX } from './limits'
-import { typeDef, typeMap, typesInOrder } from './cardTypes'
-import { OWN_CARDS, isOwnTypeId } from './ownTypes'
+import { typeCan, typeDef, typeMap, typesInOrder } from './cardTypes'
+import { OWN_CARDS, PLAN_FIELDS, PLAN_KEYS, isOwnTypeId } from './ownTypes'
 export { TITLE_MAX }
 
 export const CARD_TYPES = ['customer', 'problem', 'competitor', 'idea', 'feature'] as const
@@ -74,12 +74,25 @@ const notesField = (type: AnyType) => typeDef(type).notesKey
 export type CardDoc = { id: string; type?: string; pieceId?: string; title?: string; name?: string; x?: number; y?: number; body?: string; createdAt?: number; updatedAt?: number } & CardFields
 
 // A doc that didn't change (the same object, hooks.ts) gives the same card, so what's drawn from it stays memoised.
-const made = new WeakMap<CardDoc, Card>()
+// A card of an own type also asks whether its type was planned then: the same doc reads otherwise once that is switched.
+const made = new WeakMap<CardDoc, { card: Card; planned: boolean }>()
+// Its plan (priority, impact, effort), a workspace's own type's from its `values` while the type is planned (D-523), so
+// what reads a card's plan reads every type's alike.
+function planOf(d: CardDoc, own: boolean, planned: boolean): Pick<CardFields, 'priority' | 'status' | 'impact' | 'effort'> {
+  if (!own) return { priority: d.priority, status: d.status, impact: d.impact, effort: d.effort }
+  const held = (key: string) => {
+    const v = planned ? d.values?.[key] : undefined
+    return typeof v === 'string' && PLAN_FIELDS.find((f) => f.key === key)!.options!.includes(v) ? v : undefined
+  }
+  return { priority: held('priority'), status: undefined, impact: held('impact'), effort: held('effort') }
+}
 
 export function toCards(type: AnyType, docs: CardDoc[]): Card[] {
+  const own = isOwnTypeId(type)
+  const planned = own && typeCan(type, 'plan')
   return docs.flatMap((d) => {
     const kept = made.get(d)
-    if (kept) return [kept]
+    if (kept && kept.planned === planned) return [kept.card]
     const out: Card[] = d.pieceId
       ? [
           {
@@ -92,10 +105,7 @@ export function toCards(type: AnyType, docs: CardDoc[]): Card[] {
             tags: d.tags,
             validation: d.validation,
             regions: d.regions,
-            priority: d.priority,
-            status: d.status,
-            impact: d.impact,
-            effort: d.effort,
+            ...planOf(d, own, planned),
             notes: (d as Record<string, unknown>)[notesField(type)] as string | undefined,
             description: d.description,
             audience: d.audience,
@@ -110,7 +120,7 @@ export function toCards(type: AnyType, docs: CardDoc[]): Card[] {
           },
         ]
       : []
-    if (out[0]) made.set(d, out[0])
+    if (out[0]) made.set(d, { card: out[0], planned })
     return out
   })
 }
@@ -120,11 +130,13 @@ export function toCards(type: AnyType, docs: CardDoc[]): Card[] {
 // (createdAt, updatedAt) when it has them (a doc's server timestamps that aren't numbers yet are left out).
 export function cardDoc(c: Card): CardDoc {
   const d: Record<string, unknown> = { id: c.id, pieceId: c.pieceId, [titleField(c.type)]: c.title, x: c.x, y: c.y }
-  if (isOwnTypeId(c.type)) d.type = c.type
+  // An own type's plan is in its `values`, never beside them.
+  const own = isOwnTypeId(c.type)
+  if (own) d.type = c.type
   for (const k of ['tags', 'validation', 'regions', 'priority', 'status', 'impact', 'effort', 'description', 'audience', 'pricing', 'url', 'criteria', 'folded', 'memberIds', 'values', 'createdAt', 'updatedAt'] as const)
-    if (c[k] !== undefined) d[k] = c[k]
+    if (c[k] !== undefined && !(own && PLAN_KEYS.includes(k))) d[k] = c[k]
   if (c.notes !== undefined) d[notesField(c.type)] = c.notes
   // Read back unchanged, the doc gives this very card (toCards' memo), so a copy of the workspace keeps its objects.
-  if (!c.planes && !c.on) made.set(d as CardDoc, c)
+  if (!c.planes && !c.on) made.set(d as CardDoc, { card: c, planned: own && typeCan(c.type, 'plan') })
   return d as CardDoc
 }

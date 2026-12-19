@@ -5,12 +5,13 @@
 //
 // Rows (D-269): another field across the columns, `no value` on top, so the kanban becomes a grid of boxes (a column ×
 // a row), dropping into one setting both fields. A card shows only when both fields apply to it.
-import { ALL_TYPES, isOnPlane, type AnyType, type Card, type CardFields } from './cards'
-import { typeCan, typeDef, typeOfRole, typesInOrder } from './cardTypes'
+import { isOnPlane, type AnyType, type Card, type CardFields } from './cards'
+import { ownTypes, plannedTypes, typeCan, typeDef, typeOfRole, typesInOrder } from './cardTypes'
 import type { Edge } from './edges'
 import { byType, rowsOf, type Source } from './source'
 import { fieldAt, isOwnRef, ownFields, ownValue, type DeckField } from './cardFields'
 import { CARD_FIELDS } from './shapes'
+import { PLAN_KEYS } from './ownTypes'
 import type { CardField, KanbanSetup } from '../data/tasks'
 import type { Piece } from '../data/model'
 import { confidenceFor, scoreOf } from './cardFacts'
@@ -40,12 +41,15 @@ const FIELD_VALUES: Record<CardField, Values[]> = { status: valuesOf('status'), 
 // that is gone, or no choice any more, has none. Read each time, since a type may change. A value spelt as the `no
 // value` column's own mark can't be a column.
 const fieldValues = (field: DeckField): Values[] => {
-  if (!isOwnRef(field)) return FIELD_VALUES[field]
+  if (!isOwnRef(field)) {
+    // A planned type of the workspace's own (D-523) has the same three, with the same values.
+    const own = PLAN_KEYS.includes(field) ? ownTypes().filter((t) => t.abilities.plan).map((t) => t.id) : []
+    return own.length ? FIELD_VALUES[field].map((v) => ({ values: v.values, types: [...v.types, ...own] })) : FIELD_VALUES[field]
+  }
   const at = fieldAt(field)
   return at?.field.kind === 'choice' ? [{ values: (at.field.options ?? []).filter((o) => o !== NO_VALUE), types: [at.type.id as AnyType] }] : []
 }
 
-const appliesTo = (field: DeckField, type: AnyType) => fieldValues(field).some((v) => v.types.includes(type))
 // The types a field applies to, in the flow's order.
 export const typesOfField = (field: DeckField): AnyType[] => [...new Set(fieldValues(field).flatMap((v) => v.types))]
 
@@ -83,6 +87,7 @@ function patchFor(c: Card, field: DeckField, col: string): BoxPatch | null {
   if (value !== undefined && !fieldValues(field).some((v) => v.types.includes(c.type) && v.values.includes(value))) return null
   if (value === valueOf(c, field)) return null
   if (isOwnRef(field)) return { values: { [fieldAt(field)!.field.key]: value ?? null } }
+  if (!typeDef(c.type).fixed) return { values: { [field]: value ?? null } }
   const key = field === 'status' && isValidated(c.type) ? 'validation' : field
   return { fields: { [key]: value } as Partial<CardFields> }
 }
@@ -131,8 +136,10 @@ export function heldCards(piece: Pick<Piece, 'stuckTo'> & { kanban?: KanbanSetup
   const field = k?.colField ?? 'status'
   const row = rowFieldOf(k)
   const source: Source = k?.source ?? { rules: [], items: [] }
+  const inCols = new Set(typesOfField(field))
+  const inRows = row && new Set(typesOfField(row))
   return rowsOf(source, cards)
-    .flatMap((r) => (r.card && appliesTo(field, r.card.type) && (!row || appliesTo(row, r.card.type)) ? [r.card] : []))
+    .flatMap((r) => (r.card && inCols.has(r.card.type) && (!inRows || inRows.has(r.card.type)) ? [r.card] : []))
     .filter((c) => !piece.stuckTo || isOnPlane(c, piece.stuckTo))
 }
 
@@ -205,8 +212,8 @@ export const KANBAN_TEMPLATES: KanbanTemplate[] = [
       holds: 'cards',
       colField: 'effort',
       rowField: 'impact',
-      // What's planned: the types with plan fields (features and packages).
-      source: { rules: [{ field: 'type', values: ALL_TYPES.filter((t) => typeDef(t).abilities.plan) }], items: [] },
+      // What's planned: the types with plan fields (features, packages and the workspace's own with a plan).
+      source: { rules: [{ field: 'type', values: plannedTypes().map((t) => t.id) }], items: [] },
       names: [
         { col: 'S', row: 'high', name: 'quick wins', tone: 'good' },
         { col: 'L', row: 'high', name: 'big bets' },

@@ -65,13 +65,15 @@ function Panel({ plane, cards, f }: { plane: string; cards: Card[]; f: Filter })
   const set = (patch: Partial<Filter>) => setFilter(plane, { ...f, ...patch })
   // FOR lists the cards others are tagged for (the types whose role is `who`), REGION the regions of the types that have them.
   const customers = cards.filter((c) => typeDef(c.type).role === 'who')
+  // Customers, or the workspace's own types others are for (D-523).
+  const anyone = customers.every((c) => typeDef(c.type).fixed) ? 'any customer' : 'anyone'
   const tagCount = new Map<string, number>()
   for (const c of cards) for (const t of c.tags ?? []) tagCount.set(t, (tagCount.get(t) ?? 0) + 1)
   const tags = [...tagCount.keys()].sort()
   const regions = [...new Set(cards.filter((c) => typeDef(c.type).fields.some((x) => x.key === 'regions')).flatMap((c) => c.regions ?? []))].sort()
   const own = inFlow(ownTypes()).filter((t) => cards.some((c) => c.type === t.id)).map((t) => t.id)
   const show: PromptEntry[] = [...ALL_TYPES, ...own].map((t) => ({ key: t, label: inText(typeDef(t).plural), checked: !f.hide.includes(t), tone: CARD_TONE[t], onSelect: () => set({ hide: flip(f.hide, t) }) }))
-  const forItems = pickRows(f.for, 'any customer', customers.map((c) => ({ key: c.id, label: cardName(c), tone: CARD_TONE[c.type] })), (v) => set({ for: v }))
+  const forItems = pickRows(f.for, anyone, customers.map((c) => ({ key: c.id, label: cardName(c), tone: CARD_TONE[c.type] })), (v) => set({ for: v }))
   const tagItems = pickRows(f.tags, 'any tag', tags.map((t) => ({ key: t, label: `#${t}`, hint: `${tagCount.get(t)}` })), (v) => set({ tags: v }))
   const regionItems = pickRows(f.regions, 'anywhere', regions.map((r) => ({ key: r, label: r })), (v) => set({ regions: v }))
   const choices = choicesOn(cards)
@@ -97,7 +99,7 @@ function Panel({ plane, cards, f }: { plane: string; cards: Card[]; f: Filter })
       <FilterColumns>
         <FilterColumn label="show" items={show} narrowing={f.hide.length} ariaLabel="Show card types" />
         {/* A filter with nothing to pick on this plane isn't shown: the drawer keeps its room for the rest. */}
-        {customers.length > 0 && <FilterColumn label="for" items={forItems} narrowing={f.for.length} rise wide ariaLabel="Only cards for these customers" />}
+        {customers.length > 0 && <FilterColumn label="for" items={forItems} narrowing={f.for.length} rise wide ariaLabel="Only cards for these" />}
         {tags.length > 0 && <FilterColumn label="tag" items={tagItems} narrowing={f.tags.length} rise ariaLabel="Only cards with these tags" />}
         {regions.length > 0 && <FilterColumn label="region" items={regionItems} narrowing={f.regions.length} rise ariaLabel="Competitors in these places" />}
         {choices.map(({ at, values }) => (

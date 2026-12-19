@@ -17,9 +17,9 @@ import { criterionCascade, rowsGone } from './lens'
 import { DELETE, OpsRefused, type OpCtx, type Plan, type Write } from './types'
 import { cardColl, cardData, cardIn, checkCardFields, handleOf, once, one, plural, refuse, titleField } from './util'
 import { evidenceData, type EvidenceInput } from './evidence'
-import { ownCardPatch, ownCardSet } from './cardTypes'
+import { ownCardPatch, ownCardSet } from './ownCards'
 import { packageTree } from '../model/cardInside'
-import { isOwnTypeId, type ListRow } from '../model/ownTypes'
+import { isOwnTypeId, PLAN_KEYS, type ListRow } from '../model/ownTypes'
 import { PACKAGE_MEMBERS_MAX } from '../model/limits'
 
 // ---- create_card
@@ -434,7 +434,8 @@ export function duplicatePlan(ctx: OpCtx, args: DuplicateArgs): { plan: Plan; id
   const order: string[] = []
   for (const c of list) {
     const d: Record<string, unknown> = { [titleField(c.type)]: c.title, pieceId: args.to, x: c.x + by[0], y: c.y + by[1], createdAt: now, updatedAt: now }
-    for (const k of COPIED) if (c[k] !== undefined) d[k] = c[k]
+    // (a planned own type's plan is in its values, D-523)
+    for (const k of COPIED) if (c[k] !== undefined && !(isOwnTypeId(c.type) && PLAN_KEYS.includes(k))) d[k] = c[k]
     // A workspace's own type's card: its type and its values (D-502).
     if (isOwnTypeId(c.type)) {
       d.type = c.type

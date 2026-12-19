@@ -42,7 +42,6 @@ import { PanelAction, PanelAdd, PanelSection, SidePanel } from '../../../ui/patt
 import { retypeWindow } from '../cardTypes/cardTypes.parts'
 import { PartView } from '../../../ui/patterns/PartView'
 import { closeOpened } from '../../../ui/foundation/rightColumn'
-import { changeType } from '../../../data/cardTypes'
 import { factsOf } from '../plane/cardFacts'
 import { byCategory, packageTree } from '../../../model/cardInside'
 import { labelBox } from '../text/TextItems'
@@ -198,7 +197,7 @@ export function CardPanel({ cards, labels = [], editor, selected, onClose }: Pan
                   onClose={unRetype}
                   onGo={(to) => {
                     unRetype()
-                    void changeType(wid, card, to)
+                    void m.changeType(wid, card, to)
                   }}
                 />
               )}
@@ -436,8 +435,8 @@ function OwnValue({ f, now, editor, fresh, onSave }: { f: TypeField; now: string
   if (f.kind === 'choice' && !f.options?.length) return <span className={styles.noValues}>no values yet: give them in its type</span>
   if (f.options?.length) return <Choice bare clearable options={[...f.options]} value={now === undefined ? undefined : String(now)} disabled={!editor} label={f.label} onChange={(v) => onSave(v ?? '')} />
   // Long text keeps its line breaks and grows with them, up to what the op keeps (LONG_TEXT_MAX).
-  if (f.kind === 'long') return <CommitField look="plain" autoFocus={fresh} enter="shift" rows={2} value={now === undefined ? '' : String(now)} onSave={onSave} label={f.label} readOnly={!editor} maxLength={LONG_TEXT_MAX} />
-  return <CommitField look="plain" autoFocus={fresh} line value={now === undefined ? '' : String(now)} onSave={onSave} label={f.label} readOnly={!editor} maxLength={VALUE_MAX} inputMode={f.kind === 'number' ? 'decimal' : undefined} />
+  if (f.kind === 'long') return <CommitField quiet size="sm" className={styles.field} autoFocus={fresh} enter="shift" rows={2} value={now === undefined ? '' : String(now)} onSave={onSave} label={f.label} readOnly={!editor} maxLength={LONG_TEXT_MAX} />
+  return <CommitField quiet size="sm" className={styles.field} autoFocus={fresh} line value={now === undefined ? '' : String(now)} onSave={onSave} label={f.label} readOnly={!editor} maxLength={VALUE_MAX} inputMode={f.kind === 'number' ? 'decimal' : undefined} />
 }
 
 // The list inside a workspace's own type's card (D-499 phase 4.2): its rows under the list's name, grouped by its
@@ -470,7 +469,7 @@ function OwnList({ card, editor }: P) {
             open === r.id ? (
               <div key={r.id} className={styles.cfOpen}>
                 <div className={styles.cfHead}>
-                  <CommitField look="plain" line value={rowName(r)} empty="undo" onSave={(v) => updateListRowValues(wid, r.id, { name: v })} label={`${list.one}'s name`} readOnly={!editor} maxLength={TITLE_MAX} />
+                  <CommitField quiet size="sm" className={styles.field} line value={rowName(r)} empty="undo" onSave={(v) => updateListRowValues(wid, r.id, { name: v })} label={`${list.one}'s name`} readOnly={!editor} maxLength={TITLE_MAX} />
                   <Button onClick={() => setOpen(null)}>close</Button>
                 </div>
                 {fields.length > 0 && (

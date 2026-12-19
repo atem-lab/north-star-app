@@ -52,6 +52,8 @@
  "part:recorder:waits",
  "part:recording words:fails",
  "part:recording words:waits",
+ "part:settings: the workspace:fails",
+ "part:settings: the workspace:waits",
  "part:settings:fails",
  "part:settings:waits",
  "part:sign-in by email:fails",

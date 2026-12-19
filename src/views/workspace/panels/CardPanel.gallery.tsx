@@ -1,6 +1,6 @@
 import { example } from '../../../gallery/example'
 import { onCanvas, P } from '../../../gallery/canvas'
-import { HOLDER, OWN_CARD, PACKAGE, REVENUE, SUPPLIER_CARD, withDeadKind, withHolder, withOwnType, withPackage, withSupplier } from '../../../gallery/panels'
+import { HOLDER, OWN_CARD, PACKAGE, PROJECT_CARD, REVENUE, SEGMENT_CARD, SUPPLIER_CARD, withDeadKind, withHolder, withOwnType, withPackage, withPlanned, withSupplier } from '../../../gallery/panels'
 import { showOwnTypes } from '../../../model/cardTypes'
 import { ownTypeDef, type CardTypeDoc } from '../../../model/ownTypes'
 
@@ -33,6 +33,8 @@ export default example({
     'an own type that holds cards (phase 4)': onCanvas({ only: [P.product], focus: P.product, change: withHolder, card: HOLDER.id, note: 'its field, then what it holds, picked as a package’s are' }),
     'an own type with a list inside (phase 4.2)': onCanvas({ only: [P.lunch], focus: P.lunch, change: withSupplier, card: SUPPLIER_CARD.id, note: 'its products under their kind (none first), each row its other values; the card open on the plane with the same rows' }),
     'a list’s row of a kind no longer offered': onCanvas({ only: [P.lunch], focus: P.lunch, change: withDeadKind, card: SUPPLIER_CARD.id, note: 'Gouda under DAIRY, a kind its type dropped: still listed, opened and deleted' }),
+    'an own type with a plan (D-523)': onCanvas({ only: [P.product], focus: P.product, change: withPlanned, card: PROJECT_CARD.id, note: 'its plan as a feature’s, then its own fields; who it is for' }),
+    'an own type others are for (D-523)': onCanvas({ only: [P.product], focus: P.product, change: withPlanned, card: SEGMENT_CARD.id, note: 'what is tagged for it, `tag a card` in the Add row' }),
     'several selected': onCanvas({ only: [P.lunch], focus: P.lunch, cards: ['r-greasy', 'r-break', 'r-same'], note: '`3 selected`: line up, space out, tag, package' }),
   },
 })

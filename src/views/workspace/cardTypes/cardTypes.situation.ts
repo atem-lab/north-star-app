@@ -227,6 +227,27 @@ const situations: Situation[] = [
     from: 'D-499',
   },
   {
+    name: 'card types: a type given a plan, and cards for it',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    sees: 'The window on Supplier: `has a plan` and `others are for it` ticked, its card beside them rated; then in a problem’s panel, `supplier` among what it can be tied to.',
+    steps: async (s) => {
+      await openSupplier(s)
+      for (const label of ['Supplier has a plan', 'Other cards are for Suppliers']) {
+        const box = `[role=dialog] [aria-label="${label}"]`
+        await s.read(click, box)
+        await s.until(`${label} should be ticked`, () => s.read((sel) => document.querySelector(sel)?.getAttribute('aria-checked') === 'true', box))
+      }
+      await s.key('Escape')
+      await s.until('the window should close', () => s.read(() => !document.querySelector('[role=dialog]')))
+      await openCard(s, 'r-greasy', 'Delivery lunch is greasy')
+      await s.until('its panel should offer a supplier', () => s.read(() => [...document.querySelectorAll('aside[role=dialog] button')].some((b) => b.textContent?.trim().toLowerCase().replace(/^\+\s*/, '') === 'supplier')))
+    },
+    covers: [],
+    from: 'D-523',
+  },
+  {
     name: 'card types: a matrix of every card of one, its list unfolded into rows',
     system: 'cards',
     page: 'workspace',
