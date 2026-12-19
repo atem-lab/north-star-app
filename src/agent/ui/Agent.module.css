@@ -1,6 +1,6 @@
 /* The agent's box (D-516, docs/specs/panels.md): plain, dark, square, a thin edge. Where it stands is written on it by
-   boxPlace.ts (`--box-left`…); grown to the whole window it is this file's alone. The orb is AgentCorner's. Inter for what's read,
-   mono only on the system's bits (D-337). Tokens only; light under [data-theme='light']. */
+   boxPlace.ts (`--box-left`…); grown to the whole window it is this file's alone. The orb is AgentCorner's. Inter throughout,
+   no mono (D-495). Tokens only; light under [data-theme='light']. */
 
 .box {
   position: fixed;
@@ -235,12 +235,16 @@
 }
 
 .fold {
+  display: inline-flex;
+  align-items: center;
   align-self: flex-start;
+  gap: var(--space-1);
   padding: 0;
   border: 0;
   background: none;
   color: var(--fg-dim);
   font: inherit;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 
@@ -250,31 +254,35 @@
 }
 
 .foldMark {
-  font-family: var(--font-mono);
-  color: var(--fg-faint);
+  display: flex;
+  rotate: -90deg;
+}
+
+.fold[aria-expanded='true'] .foldMark {
+  rotate: none;
 }
 
 .steps {
   display: flex;
   flex-direction: column;
+  gap: var(--space-half);
   margin: 0;
-  padding: 0 0 0 var(--space-2);
-  border-left: var(--line-w) solid var(--line);
+  padding: 0;
   list-style: none;
 }
 
 .step {
   display: flex;
-  align-items: baseline;
-  gap: 1ch;
+  align-items: center;
+  gap: var(--space-2);
   color: var(--fg-dim);
 }
 
 .stepMark {
-  font-family: var(--font-mono);
+  display: flex;
   flex: none;
-  width: 1.5ch;
-  color: var(--accent-cyan);
+  justify-content: center;
+  width: var(--space-3);
 }
 
 .step[data-ok='no'] .stepMark {
@@ -282,7 +290,6 @@
 }
 
 .stepLabel {
-  font-family: var(--font-mono);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -290,15 +297,15 @@
 }
 
 .stepMs {
-  font-family: var(--font-mono);
   flex: none;
   margin-left: auto;
   color: var(--fg-dim);
+  font-variant-numeric: tabular-nums;
 }
 
 /* What the model said between its steps (`Adding the idea to p3.`). */
 .say {
-  padding: var(--space-half) 0 var(--space-half) 2.5ch;
+  padding: var(--space-half) 0 var(--space-half) var(--space-5);
   color: var(--fg-muted);
   font-family: var(--font-display);
   font-size: var(--text-xs);
@@ -306,9 +313,15 @@
 
 .thinking {
   display: flex;
-  gap: 1ch;
+  gap: var(--space-2);
   margin: 0;
   color: var(--fg-dim);
+}
+
+/* Over Loading's own face and size. */
+.answer .thinking {
+  font-family: inherit;
+  font-size: inherit;
 }
 
 .answerText {
@@ -336,9 +349,8 @@
 .num {
   flex: none;
   min-width: 1.5ch;
-  color: var(--accent-magenta);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  color: var(--fg-dim);
+  font-variant-numeric: tabular-nums;
 }
 
 .answerText strong {
@@ -347,12 +359,13 @@
 }
 
 .answerText code {
+  padding: 0 var(--space-1);
+  background: var(--wash-3);
   color: var(--fg-strong);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  font-family: inherit;
 }
 
-/* A cited thing: its short id in mono cyan, the title after it, dashed under; a click (or Enter) goes there. */
+/* A cited thing: its name, dashed under; a click (or Enter) goes there. */
 .cite {
   color: var(--fg-strong);
   text-decoration: underline dashed var(--line-hover);
@@ -365,12 +378,6 @@
 .cite:focus-visible {
   text-decoration-color: var(--accent-cyan);
   outline: none;
-}
-
-.citeId {
-  color: var(--accent-cyan);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
 }
 
 .caret {
@@ -394,16 +401,9 @@
 }
 
 .meta {
-  font-family: var(--font-mono);
   margin: 0;
   color: var(--fg-dim);
-}
-
-/* Tokens per answer (agent.md §4.8): counts, never prices. */
-.tokens {
-  font-family: var(--font-mono);
-  margin: 0;
-  color: var(--fg-dim);
+  font-variant-numeric: tabular-nums;
 }
 
 .note {
@@ -482,21 +482,34 @@
 .changes {
   display: flex;
   flex-direction: column;
+  gap: var(--space-3);
+}
+
+.changesHead {
+  display: flex;
+  align-items: baseline;
   gap: var(--space-2);
-  margin-left: 2ch;
+  margin: 0;
+  color: var(--fg-strong);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
 }
 
 
 
 .changesState {
   color: var(--fg-dim);
-  letter-spacing: normal;
-  text-transform: none;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
 }
 
 .whereName {
-  composes: label from '../../ui/primitives/Label.module.css';
-  margin-top: var(--space-1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  color: var(--fg);
+  font-weight: var(--weight-medium);
 }
 
 .items {
@@ -507,8 +520,9 @@
 
 .item {
   display: flex;
-  gap: 1ch;
-  padding: var(--space-1) 0;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
 }
 
 /* A notes change (S16): its diff on a line of its own under the row, the tick beside the row's words. */
@@ -518,13 +532,37 @@
 }
 
 .item + .item {
-  border-top: var(--line-w) dashed var(--line);
+  border-top: var(--line-w) solid var(--line);
 }
 
+/* The drawn signs beside words, a capital's height as on a button. */
+.foldMark svg,
+.stepMark svg,
+.itemMark svg,
+.statusMark svg,
+.jobSign svg {
+  width: var(--space-3);
+  height: var(--space-3);
+}
+
+/* As tall as the row's first line, so the sign stands at its middle. */
 .itemMark {
-  font-family: var(--font-mono);
+  display: flex;
   flex: none;
+  align-items: center;
+  height: 1lh;
   color: var(--accent-cyan);
+}
+
+/* Its box on the row's first line too. */
+.item .itemTick {
+  height: 1lh;
+  min-height: 0;
+  padding-inline: 0 var(--space-1);
+}
+
+.itemMark[data-sign='change'] {
+  color: var(--accent-yellow);
 }
 
 .item[data-delete] .itemMark {
@@ -561,8 +599,10 @@
   color: var(--fg-dim);
 }
 
-.why {
-  color: var(--fg-muted);
+.why,
+.needs {
+  display: block;
+  color: var(--fg-dim);
 }
 
 .warnings {
@@ -573,10 +613,8 @@
 }
 
 .whereCount {
-  font-family: var(--font-mono);
-  color: var(--fg-muted);
-  letter-spacing: normal;
-  text-transform: none;
+  color: var(--fg-dim);
+  font-weight: var(--weight-regular);
 }
 
 /* An item ticked off (a Checkbox, D-344); one off because it needs one that is can't be ticked alone. */
@@ -607,10 +645,6 @@
   background: var(--wash-2);
 }
 
-.needs {
-  color: var(--fg-dim);
-}
-
 .changesNote {
   margin: 0;
   color: var(--fg-muted);
@@ -619,14 +653,11 @@
 .stepper {
   display: flex;
   align-items: center;
-  gap: 1ch;
-  padding-top: var(--space-2);
-  border-top: var(--line-w) dashed var(--line);
+  gap: var(--space-2);
 }
 
 .stepAt {
   padding: 0 var(--space-2);
-  font-family: var(--font-mono);
   color: var(--fg);
   font-variant-numeric: tabular-nums;
 }
@@ -644,25 +675,24 @@
   color: var(--fg-dim);
 }
 
-/* After an accept: a status line, `✓ APPLIED · 1 change · Segments  [undo]`. */
+/* After an accept: a status line: a tick, `Applied`, what and where, `undo`. */
 .status {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 1ch;
-  margin: 0 0 0 2ch;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
   color: var(--fg);
 }
 
 .statusMark {
-  font-family: var(--font-mono);
+  display: flex;
   color: var(--accent-green);
 }
 
 .statusWord {
-  composes: label from '../../ui/primitives/Label.module.css';
   color: var(--accent-green);
-  font-size: inherit;
+  font-weight: var(--weight-medium);
 }
 
 .status[data-undone] .statusMark,
@@ -760,13 +790,6 @@
 }
 
 .scopeHere {
-  color: var(--accent-cyan);
-}
-
-.spinner {
-  font-family: var(--font-mono);
-  display: inline-block;
-  width: 1ch;
   color: var(--accent-cyan);
 }
 
@@ -878,28 +901,13 @@
   max-height: min(40vh, var(--menu-h));
 }
 
-.skillName {
-  color: var(--accent-cyan);
-  font-family: var(--font-mono);
-  white-space: nowrap;
-}
-
-.skillSummary {
-  min-width: 0;
-  color: var(--fg-muted);
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  line-height: var(--lh-body);
-}
-
-/* In the person's message: the skill they started with, as a chip in the mono voice. */
+/* In the person's message: the skill they started with, as a chip. */
 .skillChip {
   display: inline-block;
   margin-right: var(--space-half);
   padding: 0 var(--space-2);
-  border: var(--line-w) solid color-mix(in srgb, var(--accent-cyan) var(--mix-soft), var(--line));
-  color: var(--accent-cyan);
-  font-family: var(--font-mono);
+  background: var(--wash-3);
+  color: var(--fg-strong);
   font-size: var(--text-xs);
   line-height: var(--lh-body);
   vertical-align: var(--line-w);
@@ -910,11 +918,11 @@
 .job {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   max-height: var(--menu-h);
-  padding-bottom: var(--space-2);
+  padding: var(--space-1) 0 var(--space-3);
   overflow-y: auto;
-  border-bottom: var(--line-w) dashed var(--line);
+  border-bottom: var(--line-w) solid var(--line);
   font-family: var(--font-display);
   font-size: var(--text-xs);
 }
@@ -926,31 +934,21 @@
   min-width: 0;
 }
 
-.jobKind {
-  composes: label from '../../ui/primitives/Label.module.css';
-  flex: none;
-}
-
 .jobTitle {
   min-width: 0;
   overflow: hidden;
   color: var(--fg-strong);
-  font-family: var(--font-display);
   font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.jobRule {
-  flex: 1;
-  min-width: var(--space-4);
-  border-top: var(--line-w) solid var(--line);
-}
-
 .jobCount {
-  font-family: var(--font-mono);
   flex: none;
-  color: var(--accent-magenta);
+  margin-left: auto;
+  color: var(--fg-dim);
+  font-variant-numeric: tabular-nums;
 }
 
 .jobSteps {
@@ -964,8 +962,8 @@
 
 .jobStep {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  align-items: baseline;
+  grid-template-columns: var(--space-3) minmax(0, 1fr);
+  align-items: start;
   gap: var(--space-2);
   color: var(--fg-muted);
   line-height: var(--lh-snug);
@@ -975,24 +973,23 @@
   color: var(--fg-strong);
 }
 
-.jobStep[data-state='doing'] .jobMark {
-  color: var(--accent-cyan);
-}
-
 .jobStep[data-state='done'],
 .jobStep[data-state='skipped'] {
   color: var(--fg-dim);
 }
 
-.jobMark {
-  font-family: var(--font-mono);
+/* As tall as the step's first line, so the sign stands at its middle. */
+.jobSign {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1lh;
   color: var(--fg-dim);
-  white-space: pre;
+  font-variant-numeric: tabular-nums;
 }
 
-.jobN {
-  font-family: var(--font-mono);
-  color: var(--accent-magenta);
+.jobStep[data-state='done'] .jobSign {
+  color: var(--accent-green);
 }
 
 .jobText {
@@ -1001,19 +998,19 @@
 }
 
 .jobWhy {
+  display: block;
   color: var(--fg-dim);
 }
 
 .jobFoot {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
 }
 
 .jobUsed {
-  font-family: var(--font-mono);
   color: var(--fg-dim);
 }
 
@@ -1040,8 +1037,8 @@
 }
 
 .steerTag {
-  composes: label from '../../ui/primitives/Label.module.css';
-  color: var(--accent-cyan);
+  display: block;
+  color: var(--fg-dim);
 }
 
 /* The web (D-360): a page linked in the answer, and the sources under it (cited first; the rest a step quieter). */
@@ -1094,14 +1091,16 @@
 .sourceNum {
   flex: none;
   min-width: 1.5ch;
-  color: var(--accent-magenta);
-  font-family: var(--font-mono);
+  color: var(--fg-dim);
+  font-variant-numeric: tabular-nums;
 }
 
 .sourceSite {
-  font-family: var(--font-mono);
+  flex: none;
+  color: var(--fg-dim);
 }
 
-.sourceTitle {
-  color: inherit;
+.sourcesHead {
+  margin: 0;
+  color: var(--fg-dim);
 }

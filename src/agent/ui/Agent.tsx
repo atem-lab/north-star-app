@@ -57,9 +57,7 @@ import { Loading } from '../../ui/primitives/Loading'
 import { Light } from '../../ui/primitives/Light'
 import { Spinner } from '../../ui/primitives/Spinner'
 import { PromptField } from '../../ui/primitives/PromptField'
-import { Num, Rule } from '../../ui/primitives/Rule'
-import { Label } from '../../ui/primitives/Label'
-import { CloseIcon, GrowIcon, ListIcon, NextIcon, PlusIcon, PrevIcon, ShrinkIcon, WriteIcon } from '../../ui/primitives/hudIcons'
+import { CheckIcon, CloseIcon, EditIcon, FoldIcon, GrowIcon, ListIcon, MinusIcon, NextIcon, PlusIcon, PrevIcon, ShrinkIcon, TurnLeftIcon, WriteIcon } from '../../ui/primitives/hudIcons'
 import { plural } from '../../model/words'
 
 // The agent in the address (D-437): `?agent=open` while its box is up, `?agent=full` as the whole window, so a reload or
@@ -175,7 +173,7 @@ export function Agent() {
       <Landing />
       <AgentCorner elRef={orb} onPress={() => (mode === 'closed' ? openFromOrb() : closeAgent())} />
       <AgentGhost />
-      <PreviewMarks />
+      <MarksBehind />
     </>
   )
 }
@@ -223,7 +221,7 @@ function useWhere() {
   const name = piece?.name?.trim() || (piece ? KIND_NAME[kindOfPiece(piece)] : '') || ''
   const workspace = ws.workspace.name?.trim() || 'this workspace'
   // `ask about Pazar…` on a canvas, `ask about Segments…` in a plane's focus; the scope line names the canvas too.
-  return { focus, here: name || (ws.canvases.length > 1 && canvas?.name ? `${workspace} · ${canvas.name}` : ''), ask: name || workspace, workspace }
+  return { focus, here: name || (ws.canvases.length > 1 && canvas?.name ? `${workspace} · ${canvas.name}` : ''), ask: name || workspace }
 }
 
 // ---- The box
@@ -240,7 +238,7 @@ function Box({ elRef, full }: { elRef: RefObject<HTMLElement | null>; full: bool
   const view = useAgent((s) => s.view)
   const phase = chat.wf.phase
   const running = phase === 'running' || phase === 'applying'
-  const { workspace, here, ask, focus } = useWhere()
+  const { here, ask, focus } = useWhere()
   const [text, setText] = useState('')
   const input = useRef<HTMLTextAreaElement>(null)
   const log = useRef<HTMLDivElement>(null)
@@ -380,7 +378,7 @@ function Box({ elRef, full }: { elRef: RefObject<HTMLElement | null>; full: bool
             </PromptField>
             {full && (
               <p className={styles.scope}>
-                <Label className={styles.scopeLabel}>sees</Label> whole workspace{here ? <> · you're in <span className={styles.scopeHere}>"{here}"</span></> : <> · {workspace}</>}
+                It sees the whole workspace{here && <> · you're in <span className={styles.scopeHere}>{here}</span></>}
               </p>
             )}
             {serverAgentOn() && !stubOn() && <PaySwitch />}
@@ -431,7 +429,7 @@ function PaySwitch() {
   return (
     <div className={styles.scopeRow}>
       <p className={styles.scope} title={open ? `€${(lab.usedCents / 100).toFixed(2)} of €${(lab.limitCents / 100).toFixed(2)} this month; it starts again on ${lab.resets}` : undefined}>
-        <Label className={styles.scopeLabel}>paid by</Label>
+        <span className={styles.scopeLabel}>Paid by</span>
         {left}
       </p>
       <Select ariaLabel="Who pays for this chat" value={current} options={options.map((p) => ({ value: p, label: PAY_WORDS[p] }))} onChange={(v) => agentActions.setPay(v as Pay)} />
@@ -508,10 +506,22 @@ function FirstAsks({ focus, onAsk }: { focus: string | null; onAsk: (t: string) 
   )
 }
 
+// The preview's marks on the canvas: not while the agent is the whole window, which they would be drawn over.
+function MarksBehind() {
+  return useAgent((x) => x.mode === 'full') ? null : <PreviewMarks />
+}
+
 // ---- One entry
 
 // The job's checklist (D-328): the plan as state, live; what it has used against its budget; the person's controls.
-const MARKS: Record<JobStep['state'], string> = { todo: ' ', doing: '>', done: '×', skipped: '−' }
+// A step's sign: its number until it starts, then the light while it works, a tick, or a line when skipped.
+function JobSign({ step }: { step: JobStep }) {
+  return (
+    <span className={styles.jobSign} role="img" aria-label={`${step.n}, ${step.state}`}>
+      {step.state === 'doing' ? <Spinner /> : step.state === 'done' ? <CheckIcon /> : step.state === 'skipped' ? <MinusIcon /> : step.n}
+    </span>
+  )
+}
 const kTok = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : `${Math.round(n / 1000)}k`)
 
 function JobPanel({ job, phase }: { job: Job; phase: string }) {
@@ -521,31 +531,25 @@ function JobPanel({ job, phase }: { job: Job; phase: string }) {
   return (
     <section className={styles.job} aria-label="The job" data-status={job.status}>
       <header className={styles.jobHead}>
-        <span className={styles.jobKind}>job</span>
         <span className={styles.jobTitle}>{job.title}</span>
-        <span className={styles.jobRule} aria-hidden />
         <span className={styles.jobCount}>
-          {done}/{job.steps.length}
+          {done} of {plural(job.steps.length, 'step')}
         </span>
       </header>
       <ol className={styles.jobSteps}>
         {job.steps.map((x) => (
           <li key={x.n} className={styles.jobStep} data-state={x.state}>
-            <span className={styles.jobMark} aria-label={x.state}>
-              [{MARKS[x.state]}]
-            </span>
-            <Num n={x.n} className={styles.jobN} />
+            <JobSign step={x} />
             <span className={styles.jobText}>
               {x.title}
-              {x.why && <span className={styles.jobWhy}> · {x.why}</span>}
+              {x.why && <span className={styles.jobWhy}>{x.why}</span>}
             </span>
           </li>
         ))}
       </ol>
       <footer className={styles.jobFoot}>
-        <span className={styles.jobUsed} data-over={over || undefined}>
-          {job.status === 'paused' && job.paused ? `paused: ${job.paused} · ` : job.status === 'planned' ? 'waiting for go · ' : job.status === 'running' && !job.stopAfter ? `${previewOf(job) === 'all' ? 'one preview' : 'step by step'} · ` : job.status === 'done' ? 'done · ' : job.stopAfter ? 'stops after this step · ' : ''}
-          {kTok(job.tokens)} / {kTok(job.budget)} tokens
+        <span className={styles.jobUsed} data-over={over || undefined} title={`${kTok(job.tokens)} of at most ${kTok(job.budget)} tokens used`}>
+          {job.status === 'paused' ? `Paused${job.paused ? `: ${job.paused}` : ''}` : job.status === 'planned' ? 'Waits for your go' : job.status === 'done' ? 'Done' : job.stopAfter ? 'Stops after this step' : previewOf(job) === 'all' ? 'One preview at the end' : 'Step by step'}
         </span>
         <ButtonGroup className={styles.jobTools} label="the job">
           {job.status === 'running' && !job.stopAfter && (
@@ -589,15 +593,12 @@ const EntryView = memo(function EntryView({ entry }: { entry: Entry }) {
       // The app's own go-on to a job's next step: a quiet line, not the person's words.
       if (entry.auto)
         return (
-          <p className={styles.goOn}>
-            <span aria-hidden>→ </span>
-            {entry.text}
-          </p>
+          <p className={styles.goOn}>{entry.text}</p>
         )
       if (entry.steer)
         return (
           <div className={styles.you} data-steer>
-            <span className={styles.steerTag}>while it worked</span>
+            <span className={styles.steerTag}>While it worked</span>
             <span className={styles.youText}>
               <YouText text={entry.text} />
             </span>
@@ -639,13 +640,16 @@ const secs = (ms: number) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${Mat
 function AgentAnswer({ entry }: { entry: Extract<Entry, { kind: 'agent' }> }) {
   const [unfold, setUnfold] = useState(false)
   const tools = entry.steps.filter((s) => !s.say)
-  const folded = !entry.running && tools.length > 0 && !unfold
+  const used = entry.usage.input > 0 || entry.usage.output > 0
+  const folded = !entry.running && !unfold
   return (
     <div className={styles.answer}>
-      {tools.length > 0 && !entry.running && (
-        <button /* kit-ok: a fold line (mark, how many steps, how long) that opens the steps, not a verb */ className={styles.fold} onClick={() => setUnfold((u) => !u)} aria-expanded={!folded}>
-          <span className={styles.foldMark}>{folded ? '▸' : '▾'}</span> {plural(tools.length, 'step')}
-          {entry.ms !== undefined && <> · {secs(entry.ms)}</>}
+      {(tools.length > 0 || used) && !entry.running && (
+        <button /* kit-ok: a fold line (how many steps, how long) that opens the steps and what they used, not a verb */ className={styles.fold} onClick={() => setUnfold((u) => !u)} aria-expanded={!folded}>
+          {[...(tools.length ? [plural(tools.length, 'step')] : []), ...(entry.ms !== undefined ? [secs(entry.ms)] : [])].join(', ') || 'How it answered'}
+          <span className={styles.foldMark} aria-hidden>
+            <FoldIcon />
+          </span>
         </button>
       )}
       {!folded && entry.steps.length > 0 && (
@@ -654,6 +658,12 @@ function AgentAnswer({ entry }: { entry: Extract<Entry, { kind: 'agent' }> }) {
             <Step key={s.id} s={s} />
           ))}
         </ol>
+      )}
+      {!folded && !entry.running && used && (
+        // Counts, never prices (agent.md §4.8).
+        <p className={styles.meta}>
+          {[entry.model, `${k(entry.usage.input)} tokens read${entry.usage.cached ? `, ${k(entry.usage.cached)} of them kept from before` : ''}`, `${k(entry.usage.output)} written`].filter(Boolean).join(' · ')}
+        </p>
       )}
       {entry.running && !entry.live && !entry.steps.some((s) => s.running) && (
         <Loading label="thinking" className={styles.thinking} />
@@ -665,11 +675,11 @@ function AgentAnswer({ entry }: { entry: Extract<Entry, { kind: 'agent' }> }) {
         </div>
       )}
       {!entry.running && entry.sources?.length ? <Sources sources={entry.sources} /> : null}
-      {entry.end === 'stopped' && <p className={styles.meta}>stopped</p>}
-      {entry.end === 'budget' && <p className={styles.meta}>it ran out of steps for this turn: ask it to go on</p>}
+      {entry.end === 'stopped' && <p className={styles.meta}>Stopped</p>}
+      {entry.end === 'budget' && <p className={styles.meta}>It ran out of steps for this turn: ask it to go on</p>}
       {entry.error && (
         <p className={styles.note} data-tone="error">
-          ! {entry.error}
+          {entry.error}
           {entry.errorSettings && (
             <>
               {' '}
@@ -678,11 +688,6 @@ function AgentAnswer({ entry }: { entry: Extract<Entry, { kind: 'agent' }> }) {
               </Button>
             </>
           )}
-        </p>
-      )}
-      {!entry.running && (entry.usage.input > 0 || entry.usage.output > 0) && (
-        <p className={styles.tokens} title={`${entry.model}${entry.usage.cached ? ` · ${k(entry.usage.cached)} of the input cached` : ''}`}>
-          {k(entry.usage.input)} in · {k(entry.usage.output)} out
         </p>
       )}
     </div>
@@ -697,15 +702,15 @@ function Sources({ sources }: { sources: Source[] }) {
   const shown = all ? sources : sources.slice(0, SOURCES_SHOWN)
   return (
     <div className={styles.sources}>
-      <Label>sources</Label>
+      <p className={styles.sourcesHead}>Sources</p>
       <ol className={styles.sourceList}>
         {shown.map((src, i) => (
           <li key={src.url} className={styles.source} data-cited={src.cited ? 'yes' : undefined}>
             <span className={styles.sourceNum}>{i + 1}</span>
             <WebLink href={src.url}>
-              <span className={styles.sourceSite}>{siteOf(src.url)}</span>
-              {src.title ? <span className={styles.sourceTitle}> {src.title}</span> : null}
+              {src.title || siteOf(src.url)}
             </WebLink>
+            {src.title ? <span className={styles.sourceSite}>{siteOf(src.url)}</span> : null}
           </li>
         ))}
       </ol>
@@ -723,7 +728,7 @@ function Step({ s }: { s: StepLine }) {
   return (
     <li className={styles.step} data-ok={s.ok === false ? 'no' : undefined}>
       <span className={styles.stepMark} aria-hidden>
-        {s.running ? <Spinner className={styles.spinner} /> : s.ok === false ? '!' : '·'}
+        {s.running ? <Spinner /> : s.ok === false ? <CloseIcon /> : <CheckIcon />}
       </span>
       <span className={styles.stepLabel}>{s.label || '…'}</span>
       {!s.running && s.ms !== undefined && <span className={styles.stepMs}>{secs(s.ms)}</span>}
@@ -732,8 +737,8 @@ function Step({ s }: { s: StepLine }) {
 }
 
 // The answer in light Markdown (paragraphs, `- ` bullets, **bold**, `code`), with cited things as links: `c12 "title"`
-// goes there (the UI facade's goTo). Every short id, of every letter, shows its name (agent-bugs 2): a bare `c12` reads
-// `c12 "Bread club"`; one with no place to go to (a document, a person) is named but not a link.
+// goes there (the UI facade's goTo). A short id is the model's own word for a thing and is never shown: its name stands
+// in its place (agent-bugs 2), a link when there is somewhere to go (a document or a person has nowhere).
 // A web page (D-360): `[title](https://…)` or a bare `https://…` is a link that opens in a new tab.
 const CITE = /\[[^\]\n]{1,200}\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s<>()]*[^\s<>().,;:!?'"]|\*\*[^*]+\*\*|`[^`]+`|\b[cptxkevfdmu]\d+\b(?:\s+"[^"\n]{1,90}")?/g
 const MD_LINK = /^\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)$/
@@ -751,12 +756,18 @@ function goSee(id: string) {
   void agentUi.goTo(id).catch(() => {})
 }
 
+// A name as it is read, without the quotes it is given in (a link's two names keep theirs).
+const bare = (name: string) => name.trim().replace(/^"([^"]*)"$/, '$1')
+
 function inline(line: string): ReactNode[] {
   const out: ReactNode[] = []
   let at = 0
   for (const m of line.matchAll(CITE)) {
     const t = m[0]
     const i = m.index!
+    // Inside a name already taken with the id before it.
+    if (i < at) continue
+    let end = i + t.length
     if (i > at) out.push(line.slice(at, i))
     const md = t.startsWith('[') ? MD_LINK.exec(t) : null
     if (md)
@@ -777,10 +788,12 @@ function inline(line: string): ReactNode[] {
       const short = /^[a-z]\d+/.exec(t)![0]
       const named = namedOfShort(short)
       const real = named?.go
-      // The model's own title when it gave one, else the name.
-      const rest = t.length > short.length ? t.slice(short.length) : named ? ` ${named.name}` : ''
+      // The model's own title when it gave one, else the name; a name written after the id anyway is taken with it.
+      const name = bare(t.length > short.length ? t.slice(short.length) : (named?.name ?? ''))
+      const after = line.slice(end)
+      if (name && t === short && after.trimStart().toLowerCase().startsWith(name.toLowerCase())) end += after.length - after.trimStart().length + name.length
       out.push(
-        !named ? (
+        !name ? (
           t
         ) : real ? (
           // A span, not a button: a button is inline-block, so a wrapped title's underline ran to the edge.
@@ -797,18 +810,14 @@ function inline(line: string): ReactNode[] {
             }}
             title="go there"
           >
-            <span className={styles.citeId}>{short}</span>
-            {rest}
+            {name}
           </span>
         ) : (
-          <span key={i}>
-            <span className={styles.citeId}>{short}</span>
-            {rest}
-          </span>
+          name
         ),
       )
     }
-    at = i + t.length
+    at = end
   }
   if (at < line.length) out.push(line.slice(at))
   return out
@@ -848,10 +857,10 @@ function Answer({ text }: { text: string }) {
   )
 }
 
-// ---- The preview (S15, agent.md §4.5): `01 CHANGES ──`, grouped by where (`Segments · plane: 4 new cards, 3 links`),
+// ---- The preview (S15, agent.md §4.5): `7 changes`, grouped by where (`Segments · plane`, `4 new cards, 3 links`),
 // each change a row with its tick (off takes what needs it off too, with a short note), deletes struck with the agent's
-// reason, the stepper `‹ 3 / 9 ›` (←/→ or j/k while the preview has the keyboard) gliding to each change, and the foot
-// `[apply ↵] [discard esc]`; `> change something…` is the column's prompt below it.
+// reason, the stepper `‹ 3 of 9 ›` (←/→ or j/k while the preview has the keyboard) gliding to each change, and the foot
+// `apply`, `discard`; the box's prompt below it changes them.
 
 const NOUN: Record<string, string> = { card: 'card', link: 'link', text: 'text', task: 'task', piece: 'piece', canvas: 'canvas', place: 'place', evidence: 'evidence', feature: 'feature', package: 'package', lens: 'cell', matrix: 'matrix', table: 'table', deck: 'deck', timeline: 'timeline' } // kit-ok: the nouns of what a change touches, words for the preview, not a type test
 const verbOf = (i: ChangeLine) => (i.sign === '−' ? 'deleted' : i.sign === '+' ? 'new' : 'changed')
@@ -896,21 +905,16 @@ function Changes({ entry }: { entry: Extract<Entry, { kind: 'changes' }> }) {
   const deletes = on.filter((i) => i.delete).length
   return (
     <section className={styles.changes} data-state={entry.state} onKeyDown={onKey} aria-label="The changes">
-      <Rule
-        n={1}
-        name={live ? 'changes' : on.length === 1 ? 'change' : 'changes'}
-        aside={
-          <span className={styles.changesState}>
-            {live && on.length !== entry.items.length ? `${on.length} of ${entry.items.length} · ` : `${on.length} · `}
-            {STATE_WORDS[entry.state]}
-          </span>
-        }
-      />
+      <h3 className={styles.changesHead}>
+        {live && on.length !== entry.items.length ? `${on.length} of ${plural(entry.items.length, 'change')}` : plural(on.length, 'change')}
+        {/* Applied, undone, discarded: said by the line under it. */}
+        {!SETTLED.includes(entry.state) && <span className={styles.changesState}>{STATE_WORDS[entry.state]}</span>}
+      </h3>
       {groups.map(([where, list]) => (
         <div key={where} className={styles.where}>
           <div className={styles.whereName}>
             {where}
-            <span className={styles.whereCount}>: {counted(list.filter((i) => i.on))}</span>
+            <span className={styles.whereCount}>{counted(list.filter((i) => i.on))}</span>
           </div>
           <ul className={styles.items}>
             {list.map((i) => (
@@ -923,7 +927,7 @@ function Changes({ entry }: { entry: Extract<Entry, { kind: 'changes' }> }) {
       {entry.warnings.length > 0 && (
         <ul className={styles.warnings}>
           {entry.warnings.map((w, j) => (
-            <li key={j}>{w}</li>
+            <li key={j}>{unshort(w)}</li>
           ))}
         </ul>
       )}
@@ -936,13 +940,13 @@ function Changes({ entry }: { entry: Extract<Entry, { kind: 'changes' }> }) {
                 <PrevIcon />
               </Button>
               <span className={styles.stepAt} aria-live="polite">
-                <Num n={at >= 0 ? String(at + 1) : '–'} /> / {on.length}
+                {at >= 0 ? `${at + 1} of ${on.length}` : on.length}
               </span>
               <Button icon onClick={() => go(at + 1)} disabled={!on.length} aria-label="The next change">
                 <NextIcon />
               </Button>
             </ButtonGroup>
-            <span className={styles.changesHint}>{at >= 0 && on[at] ? on[at].where : '← → goes to each one'}</span>
+            <span className={styles.changesHint}>{at >= 0 && on[at] ? on[at].where : 'see each one on the canvas'}</span>
           </div>
           <div className={styles.changesFoot}>
             {/* The deletes it holds named on the button (agent-bugs 17, D-333): accepting is the yes to them, so none goes
@@ -957,13 +961,21 @@ function Changes({ entry }: { entry: Extract<Entry, { kind: 'changes' }> }) {
               discard
             </Button>
             </ButtonGroup>
-            <span className={styles.changesHint}>{on.length ? 'one undo step · the app waits till then' : 'nothing ticked: apply closes it'}</span>
+            <span className={styles.changesHint}>{on.length ? 'One undo takes it all back' : 'Nothing ticked: apply closes it'}</span>
           </div>
         </>
       )}
     </section>
   )
 }
+
+// A change's words without the model's short ids: gone before the name they come with, else the name in their place. What
+// is in quotes is someone's own words, left as written.
+const unshort = (text: string) =>
+  text
+    .split(/("[^"]*")/)
+    .map((part, i, all) => (i % 2 ? part : part.replace(/\b[cptxkevfdmu]\d+\b(\s*$)?/g, (id, end?: string) => (end !== undefined && all[i + 1] ? '' : (namedOfShort(id.trim())?.name ?? id)))))
+    .join('')
 
 // A removed item: only its verb struck (`delete a card`), what it names left readable.
 function ItemText({ line, struck, strike }: { line: string; struck: boolean; strike?: string }) {
@@ -998,6 +1010,8 @@ const STATE_WORDS: Record<Extract<Entry, { kind: 'changes' }>['state'], string> 
   unapplied: 'not applied',
 }
 
+const SETTLED = ['applied', 'undone', 'discarded']
+
 // A new document (D-381): its name, how long, its first words, never its text here; `read` opens it beside the column
 // (D-382), and the preview's `create` makes it.
 const docText = (i: ChangeLine) => (i.diff ?? []).map((l) => l.text).join('\n')
@@ -1013,20 +1027,25 @@ function docStart(i: ChangeLine) {
   return words.length > 90 ? `${words.slice(0, 90).trimEnd()}…` : words
 }
 
+// What a change does, as a sign: a new thing, one taken away, one changed.
+const Sign = ({ sign }: { sign: ChangeLine['sign'] }) => (
+  <span className={styles.itemMark} data-sign={sign === '+' ? 'add' : sign === '−' ? 'remove' : 'change'} aria-hidden>
+    {sign === '+' ? <PlusIcon /> : sign === '−' ? <MinusIcon /> : <EditIcon />}
+  </span>
+)
+
 function ChangeRow({ i, live, current, onGo }: { i: ChangeLine; live: boolean; current: boolean; onGo: () => void }) {
   const draft = useDocUi((s) => s.draft)
   if (i.op === 'create_document' && i.doc) {
     const viewing = draft?.item === i.id
     return (
       <li className={styles.item} data-off={!i.on || undefined} data-current={current || viewing || undefined}>
-        {live && <Checkbox checked={i.on} aria-label={`${i.on ? 'untick' : 'tick'}: ${docLine(i)}`} onChange={(on) => agentActions.tick(i.id, on)} disabled={!i.on && !!i.needs} />}
-        <span className={styles.itemMark} aria-hidden>
-          {i.sign}
-        </span>
+        {live && <Checkbox className={styles.itemTick} checked={i.on} aria-label={`${i.on ? 'untick' : 'tick'}: ${docLine(i)}`} onChange={(on) => agentActions.tick(i.id, on)} disabled={!i.on && !!i.needs} />}
+        <Sign sign={i.sign} />
         <span className={styles.itemLine}>
           <ItemText line={docLine(i)} struck={false} />
           {docStart(i) && <span className={styles.docStart}>“{docStart(i)}”</span>}
-          {i.why && <span className={styles.why}> — {i.why}</span>}
+          {i.why && <span className={styles.why}>{i.why}</span>}
         </span>
         {live && i.on && (
           <Button
@@ -1047,24 +1066,24 @@ function ChangeRow({ i, live, current, onGo }: { i: ChangeLine; live: boolean; c
       </li>
     )
   }
+  const line = unshort(i.line)
   return (
     <li className={styles.item} data-diff={i.diff || i.type ? '' : undefined} data-delete={i.delete || undefined} data-off={!i.on || undefined} data-current={current || undefined}>
       {live && (
         <Checkbox
+          className={styles.itemTick}
           checked={i.on}
-          aria-label={`${i.on ? 'untick' : 'tick'}: ${i.line}`}
-          title={i.needs ? `off: it needs ${i.needs.join(', ')}` : i.on ? 'untick: leave this change out' : 'tick: put it back'}
+          aria-label={`${i.on ? 'untick' : 'tick'}: ${line}`}
+          title={i.needs ? `off: it needs ${unshort(i.needs.join(', '))}` : i.on ? 'untick: leave this change out' : 'tick: put it back'}
           onChange={(on) => agentActions.tick(i.id, on)}
           disabled={!i.on && !!i.needs}
         />
       )}
-      <span className={styles.itemMark} aria-hidden>
-        {i.sign}
-      </span>
+      <Sign sign={i.sign} />
       <span className={styles.itemLine} onClick={live && i.on ? onGo : undefined} data-go={(live && i.on) || undefined}>
-        <ItemText line={i.line} struck={i.delete} strike={i.strike} />
-        {i.why && <span className={styles.why}> — {i.why}</span>}
-        {i.needs && <span className={styles.needs}> · off: it needs {(i.needsWords ?? i.needs).join('; ')}</span>}
+        <ItemText line={line} struck={i.delete} strike={i.strike && unshort(i.strike)} />
+        {i.why && <span className={styles.why}>{i.why}</span>}
+        {i.needs && <span className={styles.needs}>Off: it needs {unshort((i.needsWords ?? i.needs).join('; '))}</span>}
       </span>
       {i.diff && <NotesDiff lines={i.diff} />}
       {live && i.on && i.type && <TypeSample type={i.type} />}
@@ -1072,7 +1091,7 @@ function ChangeRow({ i, live, current, onGo }: { i: ChangeLine; live: boolean; c
   )
 }
 
-// After an accept: `✓ APPLIED · 1 change · Segments  [undo]`; undone, `↺ UNDONE · …`; a discard, its own words.
+// After an accept: a tick, `Applied`, what and where, `undo`; undone, `Undone`; a discard, its own words.
 function ReportLine({ entry }: { entry: Extract<Entry, { kind: 'report' }> }) {
   const r = entry.report
   const wf = useAgent((s) => s.chat.wf)
@@ -1085,7 +1104,6 @@ function ReportLine({ entry }: { entry: Extract<Entry, { kind: 'report' }> }) {
   if (!r.step) {
     return (
       <p className={styles.status}>
-        <span className={styles.statusMark} aria-hidden>·</span>
         <span className={styles.statusText}>{r.text}</span>
       </p>
     )
@@ -1094,10 +1112,10 @@ function ReportLine({ entry }: { entry: Extract<Entry, { kind: 'report' }> }) {
   return (
     <div className={styles.status} data-undone={shown.undone || undefined}>
       <span className={styles.statusMark} aria-hidden>
-        {shown.undone ? '↺' : '✓'}
+        {shown.undone ? <TurnLeftIcon /> : <CheckIcon />}
       </span>
-      <span className={styles.statusWord}>{shown.undone ? 'undone' : 'applied'}</span>
-      <span className={styles.statusText}>· {what.join(' · ')}</span>
+      <span className={styles.statusWord}>{shown.undone ? 'Undone' : 'Applied'}</span>
+      <span className={styles.statusText}>{what.join(' · ')}</span>
       {(docs.length > 0 || (current && !shown.undone)) && (
         <ButtonGroup className={styles.undo}>
           {docs.map((d, i) => (

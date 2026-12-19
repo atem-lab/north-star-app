@@ -115,7 +115,7 @@ describe('/research', () => {
 
   it('plans before it searches; the guide names the tool, the link form and the context rule', () => {
     const g = skillGuide(skillNamed('research')!, 'rival fees')
-    expect(g).toMatch(/big job: answer first with a short numbered plan/)
+    expect(g).toMatch(/big job: plan it first, make no change/)
     expect(g).toMatch(/Never search before go/)
     expect(g).toMatch(/a research call/)
     expect(g).toMatch(/research again with sharper questions/)

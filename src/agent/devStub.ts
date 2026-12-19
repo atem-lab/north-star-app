@@ -20,7 +20,7 @@
 //             the agent notes, then says it waits in the preview.
 //   skill     a `/` command (S17) → that skill's script in devStubSkills.ts (a plan first for big jobs, then its change
 //             on "go"; documents written from the workspace; answers citing real cards).
-//   job       "job demo" (D-328) → `plan` with three steps, answers the plan; on "go" (or the app's "Go on with step N")
+//   job       "job demo" (D-328) → `plan` with three steps, answers what it makes; on "go" (or the app's "Go on with step N")
 //             → `progress` doing, one `change` (an idea on the first plane), `progress` done, says it's in the preview;
 //             after the apply the app goes on with the next step by itself.
 //   web       "web demo" (D-360) → searches the web twice (made-up pages) and answers with linked sources, so the
@@ -174,7 +174,7 @@ function nextStep(env: Env, ask: string, step: number, results: { name: string; 
   if (kind === 'job') {
     if (/^\s*job demo\b/i.test(ask)) {
       if (step === 0) return { calls: [{ name: 'plan', args: { title: 'Three ideas, one per step', steps: JOB_STEPS.map((title, i) => ({ title, check: `idea ${i + 1} on the first plane` })) } }] }
-      return { answer: ['The plan, as a checklist below:', ...JOB_STEPS.map((t, i) => `${i + 1}. ${t}`), JOB_MARK].join('\n') }
+      return { answer: `Three new ideas on the first plane, one at a time.\n${JOB_MARK}` }
     }
     const n = Number(/step (\d+)/i.exec(ask)?.[1] ?? 1)
     const plane = firstPlane(env)
