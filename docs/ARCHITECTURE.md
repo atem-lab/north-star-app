@@ -154,6 +154,9 @@ workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), m
                         check every character); owners and editors add, members read, never changed, owners clear it (S16)
     content/body        a recording's lines {t, text} and how its writing out goes, written by the server (D-521);
                         a .md's text, or a report's answer, sections, implications, openQuestions, sources (fetched when opened)
+    shots/{sid}         a link's site as it looked on a day: at, uid, name, by (site|person), path, thumb, width, height;
+                        written by the server only (`siteShot`), at most 24 a link; the link's `shot` names the newest (D-524)
+      words/body        what the page said that day, read when two days are compared or the agent asks (D-524)
   reports/{id}          1.0's reports: only read and deleted, to be moved to documents once (D-090, D-248)
     content/body
   threads/{id}          on (card|label|link|plane|task|media), targetId, pin? ({x, y} of a picture or {t} of a recording, D-521), planeId (its space: `canvas`, a plane's or a kanban's id),
@@ -310,7 +313,9 @@ src/
   state/          canvas view, curtain, display, motion, theme
   styles/         tokens (tokens.css + tokens.ts), global.css
 functions/        Cloud Functions (Blaze): the workspace key (D-079, D-427), RTDB's copy of roles (D-426), deleting a
-                  workspace (D-487), cleanups
+                  workspace (D-487), cleanups; `siteShot`, a link's pictures of its site (D-524)
+functions-browser/ a codebase of its own: `drawSite`, the browser that draws a site for `siteShot`, with an account that
+                  has no rights in the project and every request of a page through a guarded proxy (D-524)
 tests/            rules tests (npm run test:rules)
 scripts/          check-memory.mjs
 docs/             product, architecture, design, roadmap, specs/

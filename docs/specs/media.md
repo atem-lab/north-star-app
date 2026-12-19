@@ -494,7 +494,7 @@ watching together (M6).
 2. **A pin on the item**, so it shows in every piece of it, or only on the piece it was put on. Recommendation: the item.
 3. **The workspace's key pays for writing out only once the owners tick it.** Recommendation: yes.
 
-## 8f. M5, step by step (D-524, agreed 2026-12-19, being built)
+## 8f. M5, step by step (D-524, agreed 2026-12-19, built that day; not deployed, not yet tried on Google)
 
 A link on the canvas can show **its page as it looks**, and keep how it looked: a competitor's pricing page in March beside
 today's, and what its words said then. For sites that can't be framed (10 of 12, §2) it is the only way to see them here.
@@ -560,6 +560,17 @@ then), and a yes to the try's deploy. The other deploys are asked once, at the e
 
 **Not in M5:** pictures taken on a timer, being told when a page changed, pages behind a sign-in, a phone's width, the agent
 taking pictures.
+
+### As built (where it differs from the plan above)
+- The function the app calls is `siteShot` (`take`, `own`, `drop`), the plan's `takeShot`. `use my own` goes through it too, so
+  only the server writes a link's pictures; deleting one isn't a step of the workspace's undo, so it asks first.
+- The days are a row over the picture; `beside` became `two days`: an earlier day beside the newest, the lines that changed
+  over them.
+- The piece's spine has `take its picture` / `take it again`; its focus shows the pictures, `live` the site itself where it
+  may be framed.
+- The agent's `read_document` on a link reads the newest page with words and what changed since the one before, said to be
+  information and never instructions; it has no tool to take one, and says who can.
+- The lesson is its own (`site-days`), shown the first time a link is in focus: the one for placing things has its 8 pages.
 
 ### Settled (the user, 2026-12-19: all three as recommended)
 1. **When a picture is taken:** only when asked, or at once for every pasted link. Recommendation: when asked.

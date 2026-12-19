@@ -9525,7 +9525,7 @@ light and a phone. The situation found a fault: with the workspaces' list still 
 ### D-523 · 2026-12-19 · Card types' phase 10 (a plan for a person's own type, others being for it)
 Its number only: the entry is written by the session that built it (45381b1a) and takes this one's place when it lands.
 
-### D-524 · 2026-12-19 · Agreed, being built (the user: "evet, önerilerini kabul ediyorum, M5.1 ile başla ve durmadan devam et"): M5, a site's picture, kept over time
+### D-524 · 2026-12-19 · Built, not deployed, not yet tried on Google (the user: "evet, önerilerini kabul ediyorum, M5.1 ile başla ve durmadan devam et"): M5, a site's picture, kept over time
 docs/specs/media.md §8f. The three it asked, taken as recommended:
 - **A picture only when asked** (`take its picture`), never by a paste, a timer or the agent.
 - **Our own browser on Google**, not Cloudflare's: no other company sees the addresses.
@@ -9536,3 +9536,9 @@ Its own flags, not the package's list, which turns the browser's walls between s
 **Found while building:** taking a long picture makes the page tall for a moment, and a page that sees it may build itself
 anew (HubSpot's menu came out bare): the page's code is stopped first. A frame kept shut never answers (40 s lost): asked
 for a moment only. A cookie box may come late: looked for again after the scrolling.
+**The agent:** `read_document` on a link gives the newest page's words and what changed since the one before (`linkBody`,
+model/shots.ts, one home for the app's loader and the server's), read anew once there is a newer picture; it can't take one.
+**Only the server writes a link's pictures**, a person's own too (`siteShot`: `take`, `own`, `drop`), so the limits (50 a day a
+workspace, 5 a minute a person, 24 a link) hold for both; deleting one asks, as undo doesn't bring it back.
+**Not yet:** tried on Google's servers (the account `site-browser`, with no roles, is the user's to make), where more sites
+may refuse than the 3 of 10 here; a picture by a timer; a phone's width.
