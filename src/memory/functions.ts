@@ -3,6 +3,7 @@
 // one when a page needs it. Faults (`call:<name>:<how>`) act before this, at the door. Never in the app's build.
 import { memory } from './memory'
 import { getAuth } from './auth'
+import { ref, set } from './database'
 import { refreshGlances, type GlanceSource, type GlanceWs } from '../model/glanceRefresh'
 import { isVideo } from '../model/embeds'
 import type { SummaryDoc } from '../model/summary'
@@ -37,8 +38,13 @@ const memorySource: GlanceSource = {
 }
 
 const STAND_INS: Record<string, (data: Data) => unknown> = {
-  // The copy of who may do what (D-426): the memory has no rules to keep it for.
-  syncAccess: () => ({ ok: true }),
+  // The copy of who may do what (D-426), as functions/src/mirror.ts keeps it: writing together waits for it (D-374).
+  syncAccess: async ({ wid, doc }) => {
+    await set(ref(undefined, `access/${wid}`), at(`workspaces/${wid}`)?.roles ?? null)
+    const d = doc ? at(`workspaces/${wid}/documents/${doc}`) : undefined
+    if (d) await set(ref(undefined, `docAccess/${wid}/${doc}`), { uid: d.uid, shared: d.shared === true, kind: d.kind })
+    return { ok: true }
+  },
   // Deleting the account (D-432): memory only says it went; signing out follows in the app.
   deleteAccount: () => ({ ok: true }),
   // A link read by the server (D-515, functions/src/link.ts): memory reads no site, so it says what the address

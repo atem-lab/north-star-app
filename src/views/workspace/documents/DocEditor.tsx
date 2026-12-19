@@ -208,6 +208,9 @@ export function DocEditor({ text, onSave, label, autoFocus = false, live }: Prop
   const dirty = useRef(false)
   const save = useRef(onSave)
   save.current = onSave
+  // Named while the shared text was still opening: the text takes the keyboard once it's here.
+  const takes = useRef(autoFocus)
+  takes.current = autoFocus
   const [linking, setLinking] = useState<string | null>(null)
   const [opening, setOpening] = useState<'open' | 'opening' | 'failed'>(live ? 'opening' : 'open')
 
@@ -237,7 +240,7 @@ export function DocEditor({ text, onSave, label, autoFocus = false, live }: Prop
         element: el,
         extensions: [...extensionsOf(!!live), ...more],
         ...(live ? {} : { content: text, contentType: 'markdown' as const }),
-        autofocus: autoFocus ? 'end' : false,
+        autofocus: takes.current ? 'end' : false,
         editorProps: {
           attributes: {
             class: `${md.md} ${styles.page}`,

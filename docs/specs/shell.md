@@ -130,7 +130,9 @@ nothing changed.
   the scale, `‹ today ›`; linked to a plane, its name says so (`all decks` first). Tabs and the find (a glass that
   opens a small field) on the breadcrumb's row; past four decks `decks N ▾`. `SOON` only while the days are closed.
   `mine` a reading column; `all · days` a timeline as in focus; no deck: words and `+ deck…`.
-- Not yet: the tree's rename, drag and width; flows for the three pages.
+- What a person does on each is held by tests/flows/places.flow.mjs (2026-12-19): making, reading and sending there, and
+  Escape back step by step. Enter in a document's title goes on to its text.
+- Not yet: the tree's rename, drag and width.
 
 ## The address (D-423, 2026-11-20)
 
