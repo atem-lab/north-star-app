@@ -64,15 +64,6 @@
   opacity: 1;
 }
 
-/* What someone else has selected (D-067, D-068): a frame in their colour just outside, their name over its corner; a
-   second person's sits a little further out. */
-.ring {
-  position: absolute;
-  inset: calc(-1 * var(--space-1) - var(--i) * var(--space-1));
-  border: var(--line-w) solid var(--peer);
-  pointer-events: none;
-}
-
 .ringName {
   position: absolute;
   bottom: 100%;
@@ -90,10 +81,4 @@
   box-shadow: 0 0 0 var(--line-w) var(--peer);
   pointer-events: none;
   transition: transform var(--dur-snap) linear;
-}
-
-.peerDrag > .ringName {
-  position: absolute;
-  bottom: 100%;
-  left: calc(-1 * var(--line-w));
 }
