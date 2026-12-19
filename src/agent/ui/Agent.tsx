@@ -10,6 +10,7 @@
 // Everything it shows is DOM text, never under the ASCII effect; colours are tokens (light under [data-theme='light']);
 // every animation reads useMotion().reduced (Appear and the spinner do).
 import { AnimatePresence } from 'motion/react'
+import { DUR } from '../../ui/foundation/motionTokens'
 import { useStickToBottom } from '../../ui/foundation/useStickToBottom'
 import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -30,7 +31,7 @@ import { isTyping, keysTaken } from '../../ui/foundation/focus'
 import { useRightColumn } from '../../ui/foundation/rightColumn'
 import { stopCanvas } from '../../ui/foundation/canvasGuard'
 import { useHeldKey } from '../../ui/foundation/useHeldKey'
-import { agentActions, byWhereLines, canRun, chatModel, isViewer, namedOfShort, stubOn, useAgent, type ChangeLine, type Entry, type StepLine } from './agentStore'
+import { agentActions, byWhereLines, canRun, chatModel, isViewer, namedOfShort, seeCanvas, stubOn, useAgent, type ChangeLine, type Entry, type StepLine } from './agentStore'
 import { pickerRows } from '../models'
 import { previewOf, type Job, type JobStep } from '../job'
 import { siteOf } from '../web'
@@ -340,7 +341,7 @@ function Box({ elRef, full }: { elRef: RefObject<HTMLElement | null>; full: bool
           </div>
         )}
         <div className={styles.pageTalk}>
-          <div className={styles.log} ref={log} onScroll={stick.onScroll}>
+          <div className={styles.log} data-agent-log ref={log} onScroll={stick.onScroll}>
             {view === 'chats' && !full ? <ChatsView /> : view === 'notes' ? <NotesView /> : chat.entries.length === 0 ? <Empty focus={focus} ask={ask} /> : chat.entries.map((e) => <EntryView key={e.id} entry={e} />)}
           </div>
           <footer className={styles.foot}>
@@ -752,8 +753,9 @@ const WebLink = ({ href, children }: { href: string; children: ReactNode }) => (
 
 // A thing named in an answer, on the canvas: the box again, if it was the whole window.
 function goSee(id: string) {
-  if (useAgent.getState().mode === 'full') agentActions.full(false)
-  void agentUi.goTo(id).catch(() => {})
+  void seeCanvas()
+    .then(() => agentUi.goTo(id))
+    .catch(() => {})
 }
 
 // A name as it is read, without the quotes it is given in (a link's two names keep theirs).
@@ -890,6 +892,28 @@ function Changes({ entry }: { entry: Extract<Entry, { kind: 'changes' }> }) {
   useEffect(() => {
     if (at >= on.length) setAt(on.length - 1)
   }, [on.length, at])
+  // Back in the box to see one on the canvas, the arrows and `apply` stay in sight.
+  const full = useAgent((s) => s.mode === 'full')
+  const foot = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (full || at < 0) return
+    const log = foot.current?.closest('[data-agent-log]')
+    if (!log) return
+    // The box narrows as it settles and its lines wrap anew: kept in sight until it stands, or the person scrolls.
+    const sized = new ResizeObserver(() => foot.current?.scrollIntoView({ block: 'nearest' }))
+    const stop = () => sized.disconnect()
+    sized.observe(log)
+    const once = window.setTimeout(stop, DUR.slow + DUR.fast)
+    log.addEventListener('wheel', stop, { once: true, passive: true })
+    log.addEventListener('pointerdown', stop, { once: true })
+    return () => {
+      stop()
+      window.clearTimeout(once)
+      log.removeEventListener('wheel', stop)
+      log.removeEventListener('pointerdown', stop)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [full])
   const go = (k: number) => {
     if (!on.length) return
     const n = (k + on.length) % on.length
@@ -948,7 +972,7 @@ function Changes({ entry }: { entry: Extract<Entry, { kind: 'changes' }> }) {
             </ButtonGroup>
             <span className={styles.changesHint}>{at >= 0 && on[at] ? on[at].where : 'see each one on the canvas'}</span>
           </div>
-          <div className={styles.changesFoot}>
+          <div ref={foot} className={styles.changesFoot}>
             {/* The deletes it holds named on the button (agent-bugs 17, D-333): accepting is the yes to them, so none goes
                 unseen in a long list. */}
             <ButtonGroup>
