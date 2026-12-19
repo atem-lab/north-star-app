@@ -9476,7 +9476,7 @@ and its marks ran over it). Now what is shown waits for the box to stand in its 
 steps is at most 58 % of the window, the canvas counts up to two thirds of its height as covered, and the marks are cut
 out round the box. Two situations hold it, on a desk and a phone.
 
-### D-521 · 2026-12-19 · Built, not deployed (the user: "evet, önerilerini kabul ediyorum, iğnelerle başla ve durmadan devam et"): M4, pins, parts, and a recording written out
+### D-521 · 2026-12-19 · Built, the functions and rules deployed (the user: "evet, önerilerini kabul ediyorum, iğnelerle başla ve durmadan devam et"): M4, pins, parts, and a recording written out
 docs/specs/media.md §8e. The three it asked, taken as recommended:
 - **A pin is on the item, not the piece:** a Talk thread `on: 'media'` with a `pin`, a spot of a picture or a moment of a
   recording, so it shows wherever the item stands. Only on a shared item; it never starts the sound.

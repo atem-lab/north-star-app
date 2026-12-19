@@ -399,7 +399,7 @@ a real microphone, by the user.
 3. **A recording made on the canvas is shared at once**, the bar saying so. Recommendation: yes, one rule for
    everything put on the canvas.
 
-## 8e. M4, step by step (D-521; agreed and built 2026-12-19, not deployed)
+## 8e. M4, step by step (D-521; agreed and built 2026-12-19, functions and rules deployed)
 
 _Built as planned, all five steps, but for:_ `see it whole` wasn't needed (a picture's focus shows it whole); a line is
 picked by its tick and the two verbs (`for a card`, `against a card`) stand under the line ticked last; writing out is
