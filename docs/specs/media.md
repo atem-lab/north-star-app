@@ -302,6 +302,92 @@ A site not in use can't take the keys. The built app gets `frame-src 'self' http
 - **M2.2** the live frame (`LiveSite`, a part), `use it` / `done` / `still`, focus, the frame policy; gallery.
 - **M2.3** lesson, what's new, situations, flows, loads, docs.
 
+## 8d. M3, step by step (planned 2026-12-19, not agreed, nothing built)
+
+Two things that play: **recordings** (audio uploaded, or recorded in the app) and **video by link** (YouTube, Vimeo,
+Loom; §8's M3b). Video goes first: it is small and stands on M2.
+
+**Tried before planning** (2026-12-19, Chrome 159 headless):
+- YouTube and Vimeo play by themselves after our press in M2's sandbox, nothing in it loosened; Loom comes in the same
+  way but waits for a second press, on its own button.
+- All three answer an oEmbed address with no key: title, picture, shape; Vimeo and Loom the length too.
+- Chrome records `audio/mp4` (AAC), which knows its length and can be jumped in. Its `webm` doesn't say its length. Both
+  still play when only their first seconds were kept, so a recording cut off by a crash can be saved.
+- An hour of audio (26 MB, m4a) took 7.5 s and 230 MB of memory to read into a waveform, even at the lowest rate: too
+  heavy past an hour. A recording made in the app gets its waveform as it is made, for nothing.
+- Not tried: Safari, Firefox, a phone, a real microphone, YouTube's oEmbed asked from our server.
+
+### Video by link
+- A YouTube, Vimeo or Loom address is a link as today, known by its address, as M2's embeds are. Its card is its
+  **picture at the video's own shape**, edge to edge, with a play mark and its length when known (YouTube doesn't say).
+- `play` is first on its spine, where `use it` stands for a site, and a press on the mark does the same. The video comes
+  in its place, as a live site does (M2: the band, `done`, `still`, focus fills the page, at most three live).
+- **The maker's own controls, not ours.** This changes §4. Ours would mean another company's script in our page or
+  messages they don't promise to keep, Loom has none to use, and YouTube's terms don't let anything lie over its
+  player. What we lose: while it's in use the pointer is the video's, so the canvas is moved from outside it.
+- `youtube-nocookie.com` and Vimeo's `dnt=1`, so less is kept about who watches; a `t=` in the address starts there.
+- `lookLink` asks the three oEmbed addresses (fixed in the code, never from what was pasted) in place of the page.
+  **A functions deploy.** No rules change but the length (`duration`, shared with recordings).
+
+### Recordings: the item
+- `documents/{id}` grows a kind, **`audio`**, on screen a `recording`: `path`, `contentType` (`audio/mp4`, `audio/mpeg`,
+  `audio/wav`, `audio/webm`, `audio/ogg`), `duration` (seconds), `peaks` (at most 200 whole numbers 0–100, in the
+  summary, so the wave is drawn without fetching the file). Private until shared, folders, rename, delete, the finder:
+  as any document.
+- **At most 50 MB** (an hour from a phone is about 30), images and PDFs still 10. Read whole through the rules, as an
+  image is, but only on the first `play`, with its progress shown. Streaming, and §6's 100 MB, come with M6: they need
+  signed addresses, an IAM step in the console, and nothing in an hour's interview needs them yet.
+- An uploaded file's wave is read in the browser up to an hour; longer, or one the browser can't read, gets a plain
+  line and still plays if the browser can play it.
+- Storage rules and Firestore rules both change. **Two rules deploys.**
+
+### Recordings: the piece and playing
+- A media piece (look A) 460 × 150: `play`, the wave, the time now and the length, who and when. A press on the wave
+  jumps; speed 1 / 1.5 / 2 is a tool on its spine; `download` in `⋯`. At rest it is numbers drawn, no file fetched.
+- **One player for the app.** It goes on while you pan, open a focus or go to Docs, and stops when you leave the
+  workspace. A bar at the foot says what plays: pause, the time, the name (a press goes to it), `×`. Starting a
+  recording stills a live video and the other way round: one sound at a time.
+- Playing is yours alone; listening together is M6. A viewer may play.
+- With the keyboard: the wave is a slider (arrows 5 s). Space plays only when the player has the keys, as it already
+  sees through the agent's box on the canvas.
+
+### Recordings: made in the app
+- `record` in the canvas's `+` and beside `upload` in Docs. The browser asks for the microphone then, never before.
+- While it records: a bar at the foot with the wave as it comes, the time, `pause`, `stop`, and `throw away` (asked
+  first); the app stays usable. `stop` puts it on the canvas at the view's middle, named `Recording, 19 Dec 14:05`, the
+  name ready to be typed over; from Docs it goes to the list. At most two hours, said ten minutes before.
+- **Never lost.** Its sound is kept in this browser every few seconds until it is safely uploaded. A crash, a closed
+  tab or a failed upload: the next time that person opens that workspace the foot offers it, `keep` or `throw away`.
+  Leaving while recording asks first; the screen is kept awake where the browser allows.
+- **Shared at once from the canvas, private from Docs**, as pictures are (D-514 B). The recording bar says which before
+  `stop`, as an interview is more delicate than a picture.
+- **Consent.** In Germany and elsewhere recording someone without their yes is a crime. The first time the bar says so
+  in one line, and so does the lesson. The privacy page should name recordings: checked with atem-lab.com's session.
+- No microphone, or a no to it: said plainly with how to allow it. Viewers record into Docs (their own documents, as
+  they add today), not onto the canvas.
+
+### Steps
+| Step | What | Deploy |
+|---|---|---|
+| M3.1 | Video by link: known addresses, oEmbed in `lookLink`, the card with its play mark, `play`; gallery, lesson, situations, flow | functions |
+| M3.2 | The `audio` kind: rules for both, types, limits, cleaning, export and import, upload and drop, wave and length read in the browser; rules tests | Firestore and Storage rules |
+| M3.3 | The piece, the one player, the bar at the foot, the recording in Docs and the reader; gallery | – |
+| M3.4 | Recording in the app: the bar, kept in the browser, offered again after a crash; gallery | – |
+| M3.5 | Lesson and scene, what's new, situations (no microphone, refused, cut off, upload failed, viewer), flows, the agent's words (it sees a recording's name and length, not what is said), loads | – |
+
+Each step is committed as it's done; the code that plays and records is fetched on the first press, never at opening.
+Order in the app: the rules go out before the app that writes `audio`. Before it's called done: Safari and a phone with
+a real microphone, by the user.
+
+**Not in M3:** recordings written out as text, pins at a moment (M4); uploaded video, streaming, listening together
+(M6); recording the screen or another tab's sound; media on planes, in a document, in Talk.
+
+### To settle
+1. **Video with the maker's own controls**, not ours. Recommendation: yes (above).
+2. **50 MB a recording and no streaming yet.** Recommendation: yes.
+3. **A recording made on the canvas is shared at once**, the bar saying so. Recommendation: yes, one rule for
+   everything put on the canvas.
+
 ## 9. Decided (D-514, as recommended)
 
 - **A. Where items live.** (1) Grow `documents` (it already holds images and PDFs, with folders, sharing, the finder
