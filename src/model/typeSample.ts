@@ -16,7 +16,10 @@ export const FIELD_KIND_SAID: Record<TypeField['kind'], string> = {
   person: 'a person',
 }
 
+// A planned type's, as a card reads them from its values.
+const PLANNED = { priority: 'P1', impact: 'high', effort: 'S' } as const
+
 export function sampleCard(t: CardTypeDef): Card {
   const values = Object.fromEntries(t.fields.filter((f) => f.kind !== 'choices').map((f) => [f.key, f.options?.[0] ?? (f.kind === 'number' ? 12 : 'example')])) as Card['values']
-  return { id: `sample-${t.id}`, type: t.id as Card['type'], pieceId: 'p', title: t.placeholder || `A ${t.name.toLowerCase()}`, x: 0, y: 0, ...(t.fixed ? {} : { values }) }
+  return { id: `sample-${t.id}`, type: t.id as Card['type'], pieceId: 'p', title: t.placeholder || `A ${t.name.toLowerCase()}`, x: 0, y: 0, ...(t.fixed ? {} : { values, ...(t.abilities.plan ? PLANNED : {}) }) }
 }

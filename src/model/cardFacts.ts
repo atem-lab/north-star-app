@@ -153,12 +153,15 @@ export function confidenceOf(held: Card[]): Confidence {
 // What a feature or a package rests on (see confidenceOf). Others rest on nothing here.
 function restsOn(c: Card, cards: Card[], edges: Edge[]): Card[] {
   if (typeCan(c.type, 'holds')) return packageTree(c, cards, edges).map((r) => r.card)
-  // A feature rests on the cards of the type it's expected to link to (its ideas, D-499), and what they solve.
-  const on = typeCan(c.type, 'plan') ? typeDef(c.type).relations.find((r) => r.expected)?.to : undefined
-  if (!on) return []
+  if (!typeCan(c.type, 'plan')) return []
+  // A feature rests on the cards of the type it's expected to link to (its ideas, D-499), and what they solve; a card of a
+  // workspace's own planned type (D-523) on every tested card it's linked to, since it may link to any.
+  const def = typeDef(c.type)
+  const on = def.relations.find((r) => r.expected)?.to
+  const counts = (t: string) => (def.fixed ? t === on : typeCan(t, 'status'))
   const byId = new Map(cards.map((x) => [x.id, x]))
   const ideas = edges
-    .filter((e) => e.kind !== FOR && e.kind !== 'part-of' && ((e.fromId === c.id && e.toType === on) || (e.toId === c.id && e.fromType === on)))
+    .filter((e) => e.kind !== FOR && e.kind !== 'part-of' && ((e.fromId === c.id && counts(e.toType)) || (e.toId === c.id && counts(e.fromType))))
     .flatMap((e) => byId.get(e.fromId === c.id ? e.toId : e.fromId) ?? [])
   if (!ideas.length) {
     // A part with nothing of its own rests on what its parent rests on (D-221's "what its parent rests on").

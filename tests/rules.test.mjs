@@ -1280,6 +1280,7 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   await deny('library: an id that is not ct-…', () => setDoc(own(dave, dave.uid, 'customer'), type))
   await deny('library: a key a type has not', () => setDoc(own(dave, dave.uid, 'ct-x'), { ...type, from: 'w1' }))
   await deny('library: a colour not one of the six', () => setDoc(own(dave, dave.uid, 'ct-x'), { ...type, tone: 'red' }))
+  await allow('library: a type with a plan, and cards for it (D-523)', () => setDoc(own(dave, dave.uid, 'ct-segment'), { ...type, plan: true, role: 'who' }))
   await allow('library: a type of 24 full fields', () => setDoc(own(dave, dave.uid, 'ct-full'), { ...type, fields: Array.from({ length: 24 }, (_, i) => ({ key: `f${i}`, label: `Field ${i}`, kind: 'choice', options: ['a', 'b'], show: 'panel' })), links: [{ to: 'idea', kind: 'for' }], list: { one: 'row' }, holds: true, updatedAt: 3, createdBy: 'dave' }))
   await allow('library: take one out', () => deleteDoc(own(dave)))
 }
@@ -1402,6 +1403,8 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   await allow("D-499 4.1: an own type's card with members (whether its type holds is the app's)", () => setDoc(at('cards', 'o3'), { type: 'ct-partner', title: 'x', pieceId: 'p1', x: 0, y: 0, memberIds: ['o1'], createdAt: 1, updatedAt: 1 }))
   await deny("D-499 4.1: an own type's card with members that are not a list", () => setDoc(at('cards', 'o4'), { type: 'ct-partner', title: 'x', pieceId: 'p1', x: 0, y: 0, memberIds: 'o1', createdAt: 1, updatedAt: 1 }))
   await deny("D-499 4.1: an own type's card holding more than 60", () => setDoc(at('cards', 'o5'), { type: 'ct-partner', title: 'x', pieceId: 'p1', x: 0, y: 0, memberIds: Array.from({ length: 61 }, (_, i) => `m${i}`), createdAt: 1, updatedAt: 1 }))
+  await allow('D-523: a card type given a plan, and cards for it', () => updateDoc(at('cardTypes', 'ct-partner'), { plan: true, role: 'who', updatedAt: 6 }))
+  await deny('D-523: a card type with a field nobody knows', () => updateDoc(at('cardTypes', 'ct-partner'), { pain: true, updatedAt: 6 }))
   await allow('D-499 4.1: a card type switched to hold cards', () => updateDoc(at('cardTypes', 'ct-partner'), { holds: true, updatedAt: 7 }))
   await allow('D-499 4.2: a card type given a list inside', () => updateDoc(at('cardTypes', 'ct-partner'), { list: { one: 'product', many: 'products', fields: [{ key: 'price', label: 'Price', kind: 'number' }, { key: 'kind', label: 'Kind', kind: 'choice', options: ['a', 'b'] }], groupBy: 'kind' }, updatedAt: 9 }))
   await allow('D-517: a card type given links to other types', () => updateDoc(at('cardTypes', 'ct-partner'), { links: [{ to: 'idea', kind: 'for', there: 'Deals', must: true }], updatedAt: 10 }))
@@ -1503,7 +1506,7 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   // with 24 of them: a map of known keys, a label of 1–30, a choice's values a list. The worst case passes, made and
   // changed: it is the guard that a rule added to validCardType still fits.
   const full = (i) => field({ key: `field-key-${i}`, label: `Label ${i}`.padEnd(30, 'x'), kind: 'choice', options: Array.from({ length: 40 }, (_, j) => `value ${j}`), show: i < 2 ? 'face' : 'panel' })
-  const widest = type({ name: 'W'.repeat(30), plural: 'P'.repeat(30), icon: 'stack', meaning: 'm'.repeat(300), holds: true, list: { one: 'O'.repeat(30), many: 'M'.repeat(30), fields: Array.from({ length: 6 }, (_, i) => ({ key: `l${i}`, label: `L${i}`, kind: 'choice', options: ['a'] })), groupBy: 'l0' }, updatedAt: 1, fields: Array.from({ length: 24 }, (_, i) => full(i)) })
+  const widest = type({ name: 'W'.repeat(30), plural: 'P'.repeat(30), icon: 'stack', meaning: 'm'.repeat(300), holds: true, list: { one: 'O'.repeat(30), many: 'M'.repeat(30), fields: Array.from({ length: 6 }, (_, i) => ({ key: `l${i}`, label: `L${i}`, kind: 'choice', options: ['a'] })), groupBy: 'l0' }, plan: true, role: 'who', updatedAt: 1, fields: Array.from({ length: 24 }, (_, i) => full(i)) })
   await allow('R2: 24 full fields, the most a type holds (what a rule may cost)', () => setDoc(inMoved('cardTypes', 'ct-wide'), widest))
   await allow('R2: 24 full fields, linked to 8 types (D-517)', () => updateDoc(inMoved('cardTypes', 'ct-wide'), { links: Array.from({ length: 8 }, (_, i) => ({ to: `ct-l${i}`, kind: 'relates', there: 'x'.repeat(30), must: true })), updatedAt: 2 }))
   await allow('R2: 24 full fields, changed', () => updateDoc(inMoved('cardTypes', 'ct-wide'), { name: 'Wide', fields: widest.fields, updatedAt: 2 }))

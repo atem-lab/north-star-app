@@ -3,8 +3,8 @@
 // (§5.2). A card of it later in the same batch is built on the projection, whose types hold it (registry.ts' build);
 // nothing here writes the registry. Pure: no Firebase.
 import { findType, typesInOrder, type CardTypeDef, type TypeField } from '../model/cardTypes'
-import { fieldKeyFor, FIELD_PLACES, isOwnTypeId, isTypeIcon, listOf, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_TONES, readNumber, ROW_NAME, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type LinkSteps, type OwnFieldKind, type StoredField, type StoredList } from '../model/ownTypes'
-import { LONG_TEXT_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX, TAG_MAX, TAGS_MAX, TITLE_MAX } from '../model/limits'
+import { fieldKeyFor, FIELD_PLACES, fieldsMax, isOwnTypeId, isTypeIcon, listOf, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, PLAN_FIELDS, PLAN_KEYS, readNumber, ROW_NAME, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type LinkSteps, type OwnFieldKind, type StoredField, type StoredList } from '../model/ownTypes'
+import { LONG_TEXT_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX, TAG_MAX, TAGS_MAX, TITLE_MAX } from '../model/limits'
 import { kept, norm } from '../model/words'
 import { isOwnRef } from '../model/cardFields'
 import type { Source } from '../model/source'
@@ -26,6 +26,10 @@ export type CreateCardTypeArgs = {
   fields?: { label: string; kind?: string; options?: string[]; show?: string }[]
   // Its cards hold other cards, as a package does (phase 4).
   holds?: boolean
+  // Its cards are rated by priority, impact and effort, for decks and priorities (D-523).
+  plan?: boolean
+  // `who`: its cards are who others are for, as a customer's are (D-523).
+  role?: string
   // A list inside its cards (phase 4.2): what a row is called, its fields besides its name, the choice it's grouped by
   // (by label).
   list?: { one: string; many?: string; fields?: { label: string; kind?: string; options?: string[] }[]; groupBy?: string }
@@ -67,6 +71,21 @@ function placed(fields: StoredField[]): StoredField[] {
   return fields.map((f) => ({ ...f, show: f.show ?? (room-- > 0 ? 'face' : 'panel') }))
 }
 
+// The fields a planned type may have beside the plan's three (D-523): none by their names, and room for them in what a
+// card's `values` hold.
+function planRoom(op: string, plan: boolean, fields: StoredField[]) {
+  const max = fieldsMax({ plan })
+  if (fields.length > max) refuse(op, `a card type has at most ${max} fields${plan ? ` beside its plan's ${PLAN_KEYS.length}` : ''}`, 'keep the ones that matter')
+  const same = plan ? fields.find((f) => PLAN_FIELDS.some((p) => p.key === f.key || norm(p.label) === norm(f.label))) : undefined
+  if (same) refuse(op, `its field ${same.label} stands where the plan's ${PLAN_FIELDS.map((p) => p.label).join(', ')} go`, 'delete that field first; what its cards held in it goes too')
+}
+
+// What a type is for, as given: one of OWN_ROLES, or null (nothing).
+function roleGiven(op: string, v: unknown): string | null {
+  if (v === null || (OWN_ROLES as readonly unknown[]).includes(v)) return v as string | null
+  refuse(op, `${String(v)} isn't something a type can be for`, `${OWN_ROLES.join(', ')}, or null`)
+}
+
 export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
   const name = kept(args.name, OWN_TYPE_NAME_MAX)
   if (!name) refuse(OP, 'a card type needs a name', `name it in a word or two (≤ ${OWN_TYPE_NAME_MAX} characters), as one card is called: "Partner"`)
@@ -82,7 +101,8 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
   const id = typeIdFor(name, mine.map((t) => t.id))
   const tone = (OWN_TONES as readonly string[]).includes(String(args.tone)) ? String(args.tone) : OWN_TONES[mine.length % OWN_TONES.length]
   const given = Array.isArray(args.fields) ? args.fields : []
-  if (given.length > OWN_TYPE_FIELDS_MAX) refuse(OP, `a card type has at most ${OWN_TYPE_FIELDS_MAX} fields`, 'keep the ones that matter')
+  const plan = args.plan === true
+  const role = args.role === undefined ? null : roleGiven(OP, args.role)
   const keys: string[] = []
   const fields = placed(
     given.flatMap((f) => {
@@ -96,6 +116,7 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
       return [{ key, label, kind, ...(options ? { options } : {}), ...(show ? { show } : {}) }]
     }),
   )
+  planRoom(OP, plan, fields)
   labelsOnce(OP, fields)
   faceRoom(OP, fields)
   const doc: CardTypeDoc = {
@@ -107,6 +128,8 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
     ...(meaning ? { meaning } : {}),
     ...(fields.length ? { fields } : {}),
     ...(args.holds === true ? { holds: true } : {}),
+    ...(plan ? { plan } : {}),
+    ...(role ? { role } : {}),
     ...(args.list ? { list: newList(OP, args.list) } : {}),
     createdAt: ctx.now,
     createdBy: ctx.actor.uid,
@@ -173,6 +196,10 @@ export type UpdateCardTypeArgs = FieldSteps & {
   meaning?: string
   // Its cards hold other cards (phase 4); switched off, what each held lets go (the cards stay).
   holds?: boolean
+  // Its cards are rated with a plan (D-523); switched off, each card's priority, impact and effort go.
+  plan?: boolean
+  // What it is for (D-523): `who`, or null for nothing. Links already drawn stay.
+  role?: string | null
   // Its list inside (phase 4.2): switched on with what a row is called (`{ one }`), renamed, grouped by one of its
   // choice fields by key (`groupBy`, null for none), or switched off (`null`: every card's rows deleted with it).
   list?: { one?: string; many?: string; groupBy?: string | null } | null
@@ -223,16 +250,28 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
     // Switched off: each card of it lets go of what it held, in the same step (the cards it held stay where they are).
     if (!args.holds && had.holds) for (const c of ctx.ws.cards) if (c.type === had.id && c.memberIds?.length) onCards.push({ coll: 'cards', id: c.id, patch: { memberIds: DELETE, updatedAt: ctx.now } })
   }
+  if (args.plan !== undefined && typeof args.plan !== 'boolean') refuse(UPDATE, 'plan is yes or no', 'give plan as true or false')
+  const planned = had.plan === true
+  const plan = args.plan ?? planned
+  if (plan !== planned) patch.plan = plan || DELETE
+  if (args.role !== undefined) {
+    const role = roleGiven(UPDATE, args.role)
+    if (role !== (ownTypeDef(had).role ?? null)) patch.role = role ?? DELETE
+  }
   onCards.push(...listChange(ctx, had, args, patch))
   if (args.links !== undefined) {
     const known = new Set<string>([...typesInOrder(), ...(ctx.ws.cardTypes ?? [])].map((t) => t.id))
     const links = linksAfter(UPDATE, had, args.links, known)
     if (JSON.stringify(links) !== JSON.stringify(had.links ?? [])) patch.links = links.length ? links : DELETE
   }
-  if (STEP_NAMES.some((k) => args[k] !== undefined)) {
+  const stepped = STEP_NAMES.some((k) => args[k] !== undefined)
+  if (stepped || plan !== planned) {
     const was = storedOf(had)
-    const { fields, off, cut, now } = fieldsAfter(was, args)
-    if (JSON.stringify(fields) !== JSON.stringify(had.fields ?? [])) patch.fields = fields.length ? fields : DELETE
+    const { fields, off, cut, now } = fieldsAfter(was, args, plan ? PLAN_KEYS : [])
+    planRoom(UPDATE, plan, fields)
+    // Its plan switched off goes from its cards with it, in the same write as a field's values.
+    if (planned && !plan) for (const k of PLAN_KEYS) off.add(k)
+    if (stepped && JSON.stringify(fields) !== JSON.stringify(had.fields ?? [])) patch.fields = fields.length ? fields : DELETE
     onCards.push(...valuesOff(ctx, had.id, off, cut, now))
     onLenses.push(...lensesFollow(ctx, had.id, now))
   }
@@ -258,7 +297,7 @@ const STEP_NAMES = ['add', 'rename', 'drop', 'turn', 'place', 'choices', 'order'
 function storedOf(d: CardTypeDoc): StoredField[] {
   const def = ownTypeDef(d)
   const face = new Set(def.face.rows)
-  return def.fields.map((f) => ({ key: f.key, label: f.label, kind: f.kind, ...(f.options ? { options: [...f.options] } : {}), show: face.has(f.key) ? 'face' : 'panel' }))
+  return def.fields.filter((f) => !f.plan).map((f) => ({ key: f.key, label: f.label, kind: f.kind, ...(f.options ? { options: [...f.options] } : {}), show: face.has(f.key) ? 'face' : 'panel' }))
 }
 
 // What a step's list names, each key once and of a field the type has.
@@ -353,7 +392,6 @@ function fieldsAfter(was: StoredField[], s: FieldSteps, reserved: readonly strin
     const show = placeOf(a.show) ?? (faceCount(fields) < OWN_FACE_ROWS_MAX ? 'face' : 'panel')
     fields.push({ key, label, kind, ...(options ? { options } : {}), show })
   }
-  if (fields.length > OWN_TYPE_FIELDS_MAX) refuse(UPDATE, `a card type has at most ${OWN_TYPE_FIELDS_MAX} fields`, 'keep the ones that matter')
   labelsOnce(UPDATE, fields)
   faceRoom(UPDATE, fields)
   return { fields, off: new Set(drop), cut, now }

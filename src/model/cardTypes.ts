@@ -6,7 +6,7 @@ import { FOUNDER_PACK } from './packs/founder'
 import { inText, isOwnTypeId, OWN_CARDS } from './ownTypes'
 import { a } from './words'
 import type { AnyType } from './cards'
-import type { Edge, KnownKind } from './edges'
+import { FOR, type Edge, type KnownKind } from './edges'
 
 // What a type is for (§4.5): app features written for one meaning (the FOR filter, the confidence rule, the
 // priorities, the agent's skills) find their types by role, never by name. A type with no role is left out of them.
@@ -21,6 +21,8 @@ export type TypeField = {
   kind: FieldKind
   // A choice's or choices' values, in their order.
   options?: readonly string[]
+  // One of the plan's (PLAN_FIELDS, ownTypes.ts): there while its type is planned, never renamed, moved or dropped alone.
+  plan?: true
 }
 
 // A list inside the card (§3.3): rows that live only in it. The six's: a competitor's features (their own collection,
@@ -279,6 +281,10 @@ export const isMatched = (id: string | undefined) => !!id && FOUNDER_PACK.some((
 export const isScored = (id: string | null | undefined) => !!findType(id)?.lists.some((l) => l.scored)
 // The type that plays a role (the six have one each).
 export const typeOfRole = (role: TypeRole): CardTypeDef | undefined => FOUNDER_PACK.find((t) => t.role === role)
+// The workspace's own types that play it, in the flow's order (a person's Segment beside the pack's customer).
+export const ownOfRole = (role: TypeRole): CardTypeDef[] => inFlow(ownTypes()).filter((t) => t.role === role)
+// Every type with a plan (priority, impact, effort), the pack's first: what a priorities deck takes.
+export const plannedTypes = (): CardTypeDef[] => [...FOUNDER_PACK, ...inFlow(ownTypes())].filter((t) => t.abilities.plan)
 // The list a type shows on its face as it grows under the pointer (a competitor's features).
 export const faceList = (id: string | undefined): TypeList | undefined => findType(id)?.lists.find((l) => l.onFace)
 
@@ -299,9 +305,13 @@ export const typeMap = <V>(pick: (t: CardTypeDef) => V) =>
     },
   })
 
-// The kind a link gets when drawn from a card of one type to one of another (§4.4): the relation between them, else
-// `relates`.
-export const linkKindFor = (from: AnyType, to: AnyType): KnownKind => findType(from)?.relations.find((r) => r.to === to)?.kind ?? 'relates'
+// Whether it is a workspace's own type that cards are for (`who`), as the pack's customer is.
+const ownWho = (t: CardTypeDef | undefined) => !!t && !t.fixed && t.role === 'who'
+
+// The kind a link gets when drawn from a card of one type to one of another (§4.4): the relation between them; to one
+// of a type that cards are for, `for`; else `relates`.
+export const linkKindFor = (from: AnyType, to: AnyType): KnownKind =>
+  findType(from)?.relations.find((r) => r.to === to)?.kind ?? (ownWho(findType(to)) && !hasRole(from, 'who') ? FOR : 'relates')
 
 // A type's name in a sentence, with its article: `an idea`, `a business case`.
 export const aType = (id: AnyType): string => a(inText(typeDef(id).name))
@@ -329,10 +339,24 @@ export function panelOf(def: CardTypeDef): readonly PanelItem[] {
         count: true,
       })),
     ),
+    ...taggedFor(def),
   ]
   if (!added.length) return def.panel
   const at = def.panel.findIndex((i) => typeof i !== 'string' && ('links' in i || 'take' in i))
   return at < 0 ? [...def.panel, ...added] : [...def.panel.slice(0, at), ...added, ...def.panel.slice(at)]
+}
+
+// What a type that cards are for adds (§4.5): on its own panel the cards tagged for it, on every other type's a way to tag
+// one of it, unless its own links say so already.
+function taggedFor(def: CardTypeDef): LinkSection[] {
+  if (ownWho(def)) {
+    const types = addableTypes().filter((t) => t.role !== 'who').map((t) => t.id)
+    return [{ links: 'tagged for them', match: [{ kinds: [FOR], dir: 'in' }], add: { label: 'tag a card', types, kind: FOR, from: 'other' } }]
+  }
+  if (def.role === 'who') return []
+  return ownOfRole('who')
+    .filter((w) => !def.relations.some((r) => r.to === w.id))
+    .map((w) => ({ links: 'for', match: [{ kinds: [FOR], dir: 'out', other: w.id }], add: { label: inText(w.name), types: [w.id], kind: FOR, from: 'me' } }))
 }
 
 // The links a card of one of the pack's types is expected to have (`expected` relations): one with none is unlinked (the agent's gaps).
