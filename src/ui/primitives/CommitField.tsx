@@ -8,6 +8,8 @@
 // (a deck column's name, a checklist's step, a document's title in its row; D-392: each had its own draft and its own
 // way to undo). There: `autoFocus`, `select` (everything selected as it opens), `clean` (what may be typed), and
 // `onEnd` once it's over (kept, put back or untouched), so the caller can stop showing it.
+// `onNext`: what Enter goes on to once the value is kept (a document's title: its text), so the keyboard isn't left
+//   nowhere; false when that isn't here yet: the value is kept and the keyboard stays.
 // `look`: Field's (`bare` for a name typed where it's drawn at the world's size: a matrix's head, a table's row; D-406,
 // they were InlineField). `onSave` hears the whole text, only when it changed (the caller trims or checks);
 // giving back the write's promise, the field shows what is stored once it's over (a refused value goes back).
@@ -35,6 +37,7 @@ type Props = {
   select?: boolean
   clean?: (typed: string) => string
   onEnd?: () => void
+  onNext?: (from: HTMLElement) => boolean
   inputMode?: InputHTMLAttributes<HTMLInputElement>['inputMode']
   style?: CSSProperties
   onClick?: MouseEventHandler
@@ -42,7 +45,7 @@ type Props = {
   [data: `data-${string}`]: unknown
 }
 
-export function CommitField({ value, onSave, enter = 'ends', escape = 'undo', empty = 'save', rows = 1, line, select, clean, onEnd, ...field }: Props) {
+export function CommitField({ value, onSave, enter = 'ends', escape = 'undo', empty = 'save', rows = 1, line, select, clean, onEnd, onNext, ...field }: Props) {
   const el = useRef<HTMLInputElement & HTMLTextAreaElement>(null)
   const { draft, setDraft, commit, revert } = useCommit(value, onSave)
   // Leaving ends it once (a field taken away while it has the keyboard can blur again).
@@ -53,6 +56,11 @@ export function CommitField({ value, onSave, enter = 'ends', escape = 'undo', em
     if (empty === 'undo' && !draft.trim()) revert()
     else commit()
     onEnd?.()
+  }
+  const enterEnds = (from: HTMLElement) => {
+    // What takes the keyboard next ends this one (its blur).
+    if (!onNext || (empty === 'undo' && !draft.trim())) return from.blur()
+    if (!onNext(from)) commit()
   }
   const undo = () => {
     if (escape === 'undo') revert()
@@ -66,7 +74,7 @@ export function CommitField({ value, onSave, enter = 'ends', escape = 'undo', em
     onFocus: (e: { currentTarget: HTMLInputElement | HTMLTextAreaElement }) => ((ended.current = false), select && e.currentTarget.select()),
     onBlur: leave,
   }
-  if (line) return <Field {...shared} onChange={(v) => setDraft(clean ? clean(v) : v)} onEnter={() => el.current?.blur()} onEscape={undo} />
+  if (line) return <Field {...shared} onChange={(v) => setDraft(clean ? clean(v) : v)} onEnter={() => el.current && enterEnds(el.current)} onEscape={undo} />
   return (
     <Field
       {...shared}
@@ -74,7 +82,7 @@ export function CommitField({ value, onSave, enter = 'ends', escape = 'undo', em
       rows={rows}
       onChange={(v) => setDraft(clean ? clean(v) : enter === 'ends' ? v.replace(/\n/g, '') : v)}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' && !e.nativeEvent.isComposing && enter !== 'newline' && !(enter === 'shift' && e.shiftKey)) (e.preventDefault(), e.currentTarget.blur())
+        if (e.key === 'Enter' && !e.nativeEvent.isComposing && enter !== 'newline' && !(enter === 'shift' && e.shiftKey)) (e.preventDefault(), enterEnds(e.currentTarget))
         if (e.key === 'Escape') (e.preventDefault(), undo())
       }}
     />

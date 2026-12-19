@@ -1,0 +1,109 @@
+// What a person does in each place as the page (docs/specs/shell.md, D-459, D-460, D-516), on the situations' stage:
+// a document written and read where it's listed, a channel made and talked in, a task made on a deck; Escape brings the
+// place back beside the canvas before it closes it.
+import { DECK } from './seeds/deck.mjs'
+
+const PAGE = (name) => `section[role="dialog"][aria-label="${name}"]`
+const COLUMN = (name) => `aside[role="dialog"][aria-label="${name}"]`
+const at = (place) => (ids) => `/workspaces/${ids.wid}?page=${place}`
+const says = (f, sel, words) => f.read((s, w) => [...document.querySelectorAll(s)].some((e) => e.innerText.includes(w)), sel, words)
+// What a list's rows say.
+const rows = (f, list) => f.read((s) => [...document.querySelectorAll(`${s} button`)].map((b) => b.innerText.trim()), list)
+const steps = (f) => f.read(() => window.__flow.stores.useHistory.getState().past.length)
+// The page in place (its edge has pushed the canvas off), so a press lands where a person's would.
+const whole = (f, name) =>
+  f.until(`${name} is the whole window`, () =>
+    f.read((s) => {
+      const el = document.querySelector(s)
+      return !!el && el.getBoundingClientRect().right === innerWidth && getComputedStyle(el).clipPath === 'none'
+    }, PAGE(name)),
+  )
+const typing = (f, label) => f.until(`"${label}" has the keyboard`, () => f.read((l) => document.activeElement?.getAttribute('aria-label') === l, label))
+const type = async (f, text) => {
+  await f.page.keyboard.type(text)
+  await f.tick(0)
+}
+const undo = async (f) => {
+  await f.page.keyboard.down('Meta')
+  await f.page.keyboard.press('z')
+  await f.page.keyboard.up('Meta')
+}
+// Escape twice: beside the canvas, then closed.
+const leave = async (f, name) => {
+  await f.read(() => document.activeElement?.blur())
+  await f.key('Escape')
+  await f.until(`Escape brings ${name} back beside the canvas`, async () => !(await f.count(PAGE(name))) && (await f.count(COLUMN(name))) === 1)
+  await f.key('Escape')
+  await f.until(`the next Escape closes ${name}`, async (s) => s.place === null && !(await f.count(COLUMN(name))))
+}
+
+export default [
+  {
+    name: 'places 1 Docs as the page: a document named, Enter to its text, is read there, then a row in the list; a folder made; Escape twice',
+    seed: DECK,
+    open: at('docs'),
+    async run(f) {
+      await whole(f, 'Docs')
+      await f.click('button[aria-label="Write a document"]')
+      await typing(f, 'Document title')
+      await type(f, 'Stall rules')
+      await f.key('Enter')
+      // The shared text may still be opening: the keyboard stays in the title until it's there.
+      await f.until('Enter goes on to the text', () => f.read(() => document.activeElement?.isContentEditable === true))
+      await type(f, 'A cook sells what they cooked.')
+      await f.until('what was typed is on the page', () => says(f, '[contenteditable="true"]', 'A cook sells what they cooked.'))
+      await f.click('button[title^="back to reading it"]')
+      await f.until('it is read in the same place', async () => !(await f.count('[contenteditable="true"]')) && (await says(f, PAGE('Docs'), 'A cook sells what they cooked.')))
+      await f.click('button[title="back to the folder"]')
+      await f.until('it is a row of the list', async () => (await rows(f, 'section[aria-label="All files"]')).some((r) => r.split('\n').includes('Stall rules')))
+      await f.click('button[aria-label="New folder"]')
+      await typing(f, 'Folder name')
+      await type(f, 'Permits')
+      await f.key('Enter')
+      await f.until('the folder is in the tree', () => says(f, 'nav[aria-label="Folders"]', 'Permits'))
+      await leave(f, 'Docs')
+    },
+  },
+  {
+    name: 'places 2 Talk as the page: a channel made there is the conversation, what is sent stands in it and in the list; Escape closes it, then the page, then Talk',
+    seed: DECK,
+    open: at('talk'),
+    async run(f) {
+      await whole(f, 'Talk')
+      await f.click('button[aria-label="New channel"]')
+      await typing(f, "A new channel's name")
+      await type(f, 'launch')
+      await f.key('Enter')
+      await f.until('the channel is the conversation', () => f.read(() => !!document.querySelector('[aria-label="First message"], [aria-label="Reply"]')))
+      await f.click('[aria-label="First message"], [aria-label="Reply"]')
+      await type(f, 'The first stall opens on Monday')
+      await f.key('Enter')
+      await f.until('the message stands in it', () => says(f, PAGE('Talk'), 'The first stall opens on Monday'))
+      await f.until('the channel is in the list, its last words under it', async () => (await rows(f, '[data-learn="threads"]')).some((r) => r.includes('launch') && r.includes('The first stall opens')))
+      await f.read(() => document.activeElement?.blur())
+      await f.key('Escape')
+      await f.until('Escape closes the conversation first', async (s) => s.thread === null && (await f.count(PAGE('Talk'))) === 1)
+      await leave(f, 'Talk')
+    },
+  },
+  {
+    name: 'places 3 Tasks as the page: a new task from the spine, named, is on the board in one undo step that ⌘Z takes away; Escape twice',
+    seed: DECK,
+    open: at('tasks'),
+    async run(f) {
+      await whole(f, 'Tasks')
+      const n = await steps(f)
+      await f.click('button[aria-label="New task"]')
+      await f.until('its name is typed on the board', () => f.read((s) => !!document.activeElement?.closest(s) && document.activeElement.matches('input, textarea'), PAGE('Tasks')))
+      await type(f, 'Rent the oven')
+      await f.key('Enter')
+      const there = () => says(f, `${PAGE('Tasks')} [data-task]`, 'Rent the oven')
+      await f.until('the task is on the board', there)
+      await f.until('one undo step', async () => (await steps(f)) === n + 1)
+      await f.read(() => document.activeElement?.blur())
+      await undo(f)
+      await f.until('⌘Z takes it away', async () => !(await there()))
+      await leave(f, 'Tasks')
+    },
+  },
+]

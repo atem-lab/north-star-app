@@ -41,9 +41,12 @@ function area(): Area {
   return { x0: e.x0, x1: window.innerWidth - e.x1, W: window.innerWidth, H: window.innerHeight, gap, orb: tokenPx('--orb') + 2 * gap, foot: bar() }
 }
 
+// Every dock standing on a foot: the canvas's, a pane's, a page's (Docs').
+const FOOT = '[role=toolbar][data-at=foot]'
+
 // How far up from the window's foot something from `left` to `right` clears the docks standing there.
 function lift(a: Area, left: number, right: number): number {
-  const docks = [...document.querySelectorAll<HTMLElement>('[data-learn=dock]')].map((d) => d.getBoundingClientRect()).filter((d) => d.width && d.bottom > a.H - a.foot - a.gap * 4 && d.left < right && d.right > left)
+  const docks = [...document.querySelectorAll<HTMLElement>(FOOT)].map((d) => d.getBoundingClientRect()).filter((d) => d.width && d.bottom > a.H - a.foot - a.gap * 4 && d.left < right && d.right > left)
   return Math.max(a.foot, ...docks.map((d) => a.H - d.top))
 }
 
@@ -122,7 +125,7 @@ export function useBoxPlaced(box: RefObject<HTMLElement | null>, orb: RefObject<
     const offs = [onPageValue(later), onSheetEdges(later), useBoxPlace.subscribe(later), coverCanvas(() => covers(state === 'box' ? box.current : null))]
     window.addEventListener('resize', later)
     // A dock travels with the sheet (D-387): where it ends up is known when its move ends.
-    const moved = (e: TransitionEvent) => void ((e.target as Element).matches?.('[data-learn=dock]') && later())
+    const moved = (e: TransitionEvent) => void ((e.target as Element).matches?.(FOOT) && later())
     document.addEventListener('transitionend', moved, true)
     fit()
     return () => {

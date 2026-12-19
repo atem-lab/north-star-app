@@ -9406,6 +9406,11 @@ focus's ink for a place's page (D-457), a page's tools on the breadcrumb's row o
 panel's numbered sections (D-219, D-221).
 **Built:** 2026-12-18, six steps (83255e06, 5bc211d4, 957e6a9d, e3b30b84, 37f2d885, and the phone's after it); not pushed.
 **Not yet:** the agent's own screen (answers, proposals, jobs), its own round; the user to see it in the real app.
+**Flows for the three pages (2026-12-19, tests/flows/places.flow.mjs), and what they found:** Enter in a document's title
+left the keyboard nowhere, so the words typed next ran the app's keys and closed Docs: now Enter goes on to the text, and
+while the shared text is still opening the keyboard stays in the title (`CommitField`'s `onNext`). In a window of about
+1100 px or less the orb stood on a document's `close` and took its press: the orb and the box now clear every dock on a
+foot, Docs' too. On the test stage no document could be written (`syncAccess` copied nothing): it does as the server.
 
 ### D-517 · 2026-12-18 · Agreed, built (the user, from `.demo/card-relations/`: "map, from the links, only in the panel"): how card types link to each other, their order, and a missing link (D-499's phase 5)
 **What:** a workspace's own type says which types its cards link to, on a map of all the types in the card types window:

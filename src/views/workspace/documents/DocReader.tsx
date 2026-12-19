@@ -85,6 +85,15 @@ function EditorShape() {
   )
 }
 
+// Enter in the title goes on to the text under it, at its start.
+// While that is still opening the keyboard stays, and
+// the text takes it once it's here (DocEditor).
+function toText(title: HTMLElement) {
+  const text = title.closest('article')?.querySelector<HTMLElement>('[role=textbox][contenteditable]')
+  text?.focus()
+  return !!text
+}
+
 type WriteWith = { onSave?: (text: string) => void; onRename?: (title: string) => void; live?: LiveSetup }
 function writeParts(d: WithId<Doc>, body: DocBody | null, editing: boolean, { onSave, onRename, live }: WriteWith) {
   const writing = editing && !!onSave && !!body
@@ -109,7 +118,7 @@ function writeParts(d: WithId<Doc>, body: DocBody | null, editing: boolean, { on
   ) : undefined
   const title =
     writing && onRename ? (
-      <CommitField className={styles.titleField} value={d.title} onSave={(v) => v.trim() && onRename(v)} label="Document title" empty="undo" maxLength={DOC_LIMITS.title} autoFocus={fresh} select={fresh} />
+      <CommitField className={styles.titleField} value={d.title} onSave={(v) => v.trim() && onRename(v)} label="Document title" empty="undo" maxLength={DOC_LIMITS.title} autoFocus={fresh} select={fresh} onNext={toText} />
     ) : undefined
   return { writing, editor, title }
 }
