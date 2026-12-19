@@ -149,6 +149,8 @@ export type ScreenRect = { x: number; y: number; w: number; h: number; zoom: num
 
 // The card types window's naming of a new type (`typesOpen`), from its own list or Settings' page.
 export const NEW_TYPE = '+new'
+// Its page that brings types in from a pack, the person's own or another workspace (D-522).
+export const BRING_TYPES = '+bring'
 
 export const useCanvasView = create<State>(() => ({ cams: {}, size: { w: 0, h: 0 }, pad: 0, selected: null, editing: [], confirming: null, deleting: null, retyping: null, typesOpen: null, bringing: null, toCanvas: null, focusSpread: false, focusArrived: false, focusLeaving: false, planeCam: null, planeHome: null, cardSelected: null, cardHeld: null, cardCarried: null, cardEditing: null, labelSelected: null, labelEditing: null, fresh: null, panelShut: null, drawing: null, packing: null, dragShift: null, linkSelected: null, cardHovered: null, linkHovered: null, linking: null, linkLabelling: false, cfOpen: null, cardMulti: [], landing: {}, stickHint: null, following: {}, bondHover: null, beside: 0, split: savedSplit() }))
 

@@ -494,9 +494,19 @@ types' `Price` are two fields and a renamed one keeps its places. One that is go
 Not in this phase: priorities for a made type (it can't be given the plan ability yet) and FOR by a made type (it can't
 be given a role): both read the ability and the role already, so they follow when a type can be given them.
 
-**Phase 9: beyond founders.** Packs as a choice when a workspace is made (Founder, Product, Research, Sales…, each a
-small set with relations and roles), a person's own library of types, copying a type to another workspace. The
-landing and onboarding words stop saying "startup" only.
+**Phase 9: beyond founders (built 2026-12-19, D-522).** Packs, a person's own library and copying between workspaces
+are one action: types are brought in, as copies, one undo step.
+
+| Step | What | Where |
+|---|---|---|
+| 9.1 | **The packs.** Product, Research, Sales as data, 3 or 4 types each with meaning, fields, links, sign and colour; beside the six, never instead. | model/packs/index.ts (names), more.ts |
+| 9.2 | **Bringing in.** A pure op (names met, links kept, limits), and the window's page `+ bring types in`, from Settings too. | ops/bringTypes.ts, cardTypes/BringTypes.tsx, BringTypesLive.tsx |
+| 9.3 | **Another workspace's types,** read once when picked (its members may). | data/myTypes.ts |
+| 9.4 | **The person's library.** `keep` at a type's foot, `my types` on the page, its own rule. | data/myTypes.ts, firestore.rules |
+| 9.5 | **A pack when a workspace is made,** picked on the new tile under its name. | views/workspaces/Workspaces.tsx |
+| 9.6 | **Words.** "Project" where the app said "startup": glossary, lessons, the agent. | onboarding/, agent/ |
+
+Left: a role and the plan ability for a made type (phase 8's two), the agent offering a pack, the product page's words.
 
 Rough size: 0 small; 1 large (wide but plain); 2 large and risky (live data); 3 large; 4 medium; 5 medium; 6 medium;
 7 medium; 8 large; 9 medium.

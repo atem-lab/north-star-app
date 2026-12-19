@@ -1,6 +1,6 @@
 // `research` (D-360 step 2, docs/specs/agent-web.md §2): the questions of a `/research` plan, each researched by its
 // own researcher: one response of the turn's model with the provider's web search on, no workspace tools, a short
-// context of the startup and the question, nothing else of the workspace. At most RESEARCHERS run at once, across every
+// context of the project and the question, nothing else of the workspace. At most RESEARCHERS run at once, across every
 // call of the turn; a call may follow another where the findings leave a gap (D-362). Their findings come back to the agent as one result (each with its pages), which it writes up as a cited document; their
 // tokens and searches count in the turn's usage, their pages in its sources. Pure: no React, no Firebase.
 import { joinSources, toolDef, type AgentModel, type AgentTool, type ModelRequest, type ModelResponse, type Source, type Usage, type WebUse, addUsage, NO_USAGE } from './contract'
@@ -9,7 +9,7 @@ import { cut as cutTo, kept as cut, plural } from '../model/words'
 
 // What a researcher is told. Short: it answers one question and nothing else.
 export const RESEARCHER_PROMPT = [
-  'You research one question for a startup team, on the web. Search as much as the question needs: follow leads, check a number on a second page, look for the parts still open. Stop when it is answered, or when the web plainly does not say.',
+  'You research one question for a team, on the web. Search as much as the question needs: follow leads, check a number on a second page, look for the parts still open. Stop when it is answered, or when the web plainly does not say.',
   'Then answer with every fact you found that bears on the question, the facts first, as many lines as they need; short lines, no padding.',
   'Every fact carries its page as a Markdown link, [title](url), right after it. Give numbers with their date and place.',
   'Keep what the pages say apart from your own reading, and say plainly what the pages do not settle.',
@@ -44,7 +44,7 @@ async function researchOne(model: AgentModel, question: string, context: string,
   const req: ModelRequest = {
     messages: [
       { role: 'system', content: o.prompt ?? RESEARCHER_PROMPT },
-      { role: 'user', content: `The startup: ${context || 'not said'}\n\nThe question: ${question}` },
+      { role: 'user', content: `The project: ${context || 'not said'}\n\nThe question: ${question}` },
     ],
     tools: [],
     web: true,
@@ -128,11 +128,11 @@ export const usageOf = (found: Found[]) => found.reduce((u, f) => addUsage(u, f.
 export const researchTool: AgentTool = {
   def: toolDef(
     'research',
-    `Research questions on the web, each by its own researcher (${RESEARCHERS} at once), for /research once the person said go. Give the questions (1–${RESEARCH_QUESTIONS}, each one thing the web can answer) and the startup's context in two to four lines (what it does, for whom, where): nothing else of the workspace goes out. Returns each question's findings with their links. Call it again with new questions where the findings leave a gap. Changes nothing.`,
+    `Research questions on the web, each by its own researcher (${RESEARCHERS} at once), for /research once the person said go. Give the questions (1–${RESEARCH_QUESTIONS}, each one thing the web can answer) and the project's context in two to four lines (what it does, for whom, where): nothing else of the workspace goes out. Returns each question's findings with their links. Call it again with new questions where the findings leave a gap. Changes nothing.`,
     {
       properties: {
         questions: { type: 'array', items: { type: 'string' }, description: `1–${RESEARCH_QUESTIONS} questions, as the person left them` },
-        context: { type: 'string', description: `the startup in two to four lines (≤ ${CONTEXT_MAX} characters)` },
+        context: { type: 'string', description: `the project in two to four lines (≤ ${CONTEXT_MAX} characters)` },
       },
       required: ['questions', 'context'],
     },

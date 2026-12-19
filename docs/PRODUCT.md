@@ -1,6 +1,6 @@
 # North Star: Product Spec
 
-> A visual, real-time collaborative workspace for the startup ideation phase.
+> A visual, real-time collaborative workspace for working out an idea: a startup first, and a product, research or sales as well (D-522).
 > Capture ideas as cards on planes, connect and structure them, break competitors down into features,
 > and compare everything in one linked model.
 
@@ -20,7 +20,7 @@ lens on that same graph.
 
 | Entity | Description | Key fields |
 |---|---|---|
-| **Workspace** | One startup idea space; the unit of sharing | name, description, members, roles (owners, editors, viewers; D-098) |
+| **Workspace** | One project's space; the unit of sharing | name, description, members, roles (owners, editors, viewers; D-098) |
 | **Customer** | Who it's for, at any breadth; doubles as the segment (D-044) | title, notes, position, status (D-137) |
 | **Problem** | A pain worth solving; ideas link to it (D-041) | title, notes, position, status (D-137) |
 | **Piece** | Something placed on a workspace's canvas: a plane, matrix, table, documents list, document, deck (the kanban; called so on screen, D-301) or timeline (D-176) | kind, position, size, name, its setup, the plane it's stuck to, framed or open |

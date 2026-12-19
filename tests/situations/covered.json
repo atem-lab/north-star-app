@@ -22,6 +22,8 @@
  "generated:/workspaces@person=new",
  "generated:/workspaces@person=owner",
  "generated:/workspaces@theme=light",
+ "part:card types: bringing in:fails",
+ "part:card types: bringing in:waits",
  "part:card types: changing a card’s type:fails",
  "part:card types: changing a card’s type:waits",
  "part:card types: the window:fails",
@@ -36,6 +38,8 @@
  "part:onboarding: the guide:waits",
  "part:onboarding: the player:fails",
  "part:onboarding: the player:waits",
+ "part:packs:fails",
+ "part:packs:waits",
  "part:recorder:fails",
  "part:recorder:waits",
  "part:settings:fails",
@@ -61,6 +65,8 @@
  "path:settings/types",
  "said:src/app/Crash.tsx:Failed",
  "said:src/views/workspace/canvas/OpenWorkspace.tsx:Failed",
+ "said:src/views/workspace/cardTypes/BringTypes.tsx:Failed",
+ "said:src/views/workspace/cardTypes/BringTypes.tsx:Soft",
  "said:src/views/workspace/find/FindModal.tsx:Empty",
  "said:src/views/workspaces/pieces.tsx:Soft"
 ]

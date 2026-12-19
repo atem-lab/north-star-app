@@ -32,7 +32,7 @@ export const METHODS = {
     '- Quick wins (high impact, small effort) first; big bets only with evidence; drop low-impact, high-effort work.',
   ].join('\n'),
   swot: [
-    'SWOT: strengths and weaknesses are inside the startup (what we have or lack); opportunities and threats are outside (market, competitors, timing).',
+    'SWOT: strengths and weaknesses are inside the team (what we have or lack); opportunities and threats are outside (market, competitors, timing).',
     '- Each point is one specific line backed by a card or evidence, never a general truth ("fast-growing market").',
     '- Strengths: validated ideas and features with evidence. Weaknesses: invalidated or untested bets, gaps. Opportunities: validated problems no competitor covers well. Threats: strong competitors, contradicting evidence.',
     '- End with two or three "so what" lines: what to do because of it.',

@@ -1,6 +1,6 @@
 # North Star
 
-A visual, real-time collaborative workspace for the startup ideation phase. Customers, problems,
+A visual, real-time collaborative workspace for working out an idea, a startup first. Customers, problems,
 competitors, ideas and features as cards on planes, linked and compared in matrices, tables, decks and
 timelines on one canvas, rendered in a 3D ASCII aesthetic.
 

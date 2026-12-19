@@ -9475,3 +9475,29 @@ back and go to each change (they did before, but the conversation jumped to its 
 and its marks ran over it). Now what is shown waits for the box to stand in its place (`seeCanvas`), the box with a job's
 steps is at most 58 % of the window, the canvas counts up to two thirds of its height as covered, and the marks are cut
 out round the box. Two situations hold it, on a desk and a phone.
+
+### D-521 · 2026-12-19 · Media M4, on the branch `media-m4`: its entry comes with that branch's merge
+The number is taken there; this line goes when the branch is merged.
+
+### D-522 · 2026-12-19 · Built, its rule not deployed (the user: "phase 9'a geç"; "hiç durmadan devam et"): card types past founders: packs, a person's own library, types from another workspace (D-499's phase 9)
+**What.** One action for all three: card types are *brought in*, from a ready pack (Product, Research, Sales: 3 or 4
+types each), from the types a person kept (`keep` at a type's foot), or from another workspace they're in. A page of
+the card types window, `+ bring types in`; Settings → workspace → card types opens it too. A new workspace picks its
+pack on its tile, under its name (D-506: no window); `Founder`, the six alone, is the default.
+**Rules.**
+- What's brought is a copy and the workspace's own from then on; nothing follows where it came from, nor the other way.
+- The Founder pack's six stay in every workspace, fixed (D-499). A pack comes beside them, never in their place.
+- All brought together are one undo step. A name already here is that type: not made twice, and links go to it. A link to
+  a type neither here nor brought is left out.
+- The library is `users/{uid}/cardTypes/{ct-…}`, read and written by that person alone, checked by the same rule as a
+  workspace's types; gone with the account (`users/{uid}` deleted whole). Not undoable, not exported.
+- A pack that can't be added leaves the workspace made, and the page says where to bring the types in.
+- The packs' types and the bringing code load only when used (a part on the workspaces page, the window's part in a
+  workspace); the first pages carry only the packs' names.
+- The app's words say "project", not "startup": the glossary, two lessons, the agent's prompt, its researchers, skills.
+**Why copies.** A shared, live type would let one workspace's change reach another whose people never saw it.
+**Not chosen.** Leaving the six out of a workspace: the agent, the templates and the filters lean on them (D-499).
+**Not yet.** A role for a made type (FOR by it) and the plan ability (a priorities deck of it); the agent doesn't offer
+packs; the product page still speaks to founders (its own repository).
+**Checked.** test:rules (13 new), unit tests (bringTypes), a flow, five situations, a lesson page with its scene, dark,
+light and a phone. The situation found a fault: with the workspaces' list still coming, `a workspace` waited for ever.

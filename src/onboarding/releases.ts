@@ -21,6 +21,16 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-19-type-packs',
+    date: '2026-12-19',
+    title: 'Ready card types',
+    items: [
+      // D-522, card-types.md phase 9: packs, a person's own library, types from another workspace.
+      { title: 'Packs for your kind of work', tab: 'packs', line: 'Product, research or sales: pick one as you make a workspace, or `+ bring types in` from the card types window.', scene: 'card-type-bring', lessons: ['card-types', 'workspaces'] },
+      { title: 'Your own, in every workspace', tab: 'your own', line: '`keep` a type you made, then bring it into any other workspace. You can also take types straight from one you are in.', lessons: ['card-types'] },
+    ],
+  },
+  {
     id: '2026-12-19-types-everywhere',
     date: '2026-12-19',
     title: 'Your card types, everywhere',

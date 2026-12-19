@@ -5,9 +5,9 @@
 // on the right changing at once; `+ new type` names one first. Taking things away (step 3.4): a field or a choice's
 // value deleted asks when cards hold it, a field's kind turns only safely, a type with no cards deleted after asking.
 // The six stay as they are. How the types link is a page of its own, a map of them all (D-517, TypeMap.tsx).
-// Everything is read from the
-// type's definition (cardTypes.ts), never its name; writing is the caller's (`edit`).
-import { useMemo, useState } from 'react'
+// Types are brought in from a pack, the person's own library or another workspace on a page the caller gives (`bring`,
+// D-522), and one is kept in that library from its own page's foot. Everything is read from the type's definition (cardTypes.ts), never its name; writing is the caller's (`edit`).
+import { useMemo, useState, type ReactNode } from 'react'
 import { Window } from '../../../ui/patterns/Window'
 import { SideList } from '../../../ui/patterns/SideList'
 import { Note, Row, Section } from '../../../ui/patterns/SettingsForm'
@@ -32,7 +32,7 @@ import { HazardConfirm } from '../../../ui/patterns/HazardConfirm'
 import { Select } from '../../../ui/patterns/Select'
 import styles from './CardTypeWindow.module.css'
 import { norm } from '../../../model/words'
-import { NEW_TYPE } from '../canvas/viewStore'
+import { BRING_TYPES, NEW_TYPE } from '../canvas/viewStore'
 import type { UpdateCardTypeArgs } from '../../../ops/cardTypes'
 
 // Where a field shows: on the card's face (its head, a row, its foot) or only in its panel.
@@ -72,6 +72,10 @@ export type TypeEdit = {
   remove: (id: string) => void
   // `describe it` (phase 7): the agent makes the type from these words, in its preview.
   describe?: (words: string) => void
+  // Kept in the person's own library (D-522), to bring into any workspace of theirs.
+  keep?: (doc: CardTypeDoc) => Promise<void>
+  // The page that brings types in.
+  bring?: ReactNode
 }
 
 // The workspace's cards of its own types, to say what deleting holds (`34 cards have a value`).
@@ -101,6 +105,7 @@ const TONE_OF = Object.fromEntries(OWN_TONES.map((t) => [t, `var(--type-${t})`])
 export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [], current, onPick, onClose, workspaceName }: Props) {
   const naming = !!edit && current === NEW
   const mapped = current === TYPE_MAP
+  const bringing = !!edit?.bring && current === BRING_TYPES
   // The workspace's own after those they link to (D-517).
   const flow = useMemo(() => inFlow(own), [own])
   const all = useMemo(() => [...pack, ...flow], [pack, flow])
@@ -118,12 +123,12 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [],
         <SideList<string>
           label="Card types"
           on="paper"
-          current={naming ? NEW : mapped ? TYPE_MAP : t.id}
+          current={naming ? NEW : mapped ? TYPE_MAP : bringing ? BRING_TYPES : t.id}
           onPick={onPick}
           groups={[
             { name: 'together', items: [{ id: TYPE_MAP, label: 'how they link' }] },
             { name: 'founder pack', items: pack.map((x) => ({ id: x.id, label: x.plural })) },
-            ...(own.length || edit ? [{ name: workspaceName ?? 'this workspace', items: [...flow.map((x) => ({ id: x.id, label: x.plural })), ...(edit ? [{ id: NEW, label: '+ new type', ...(full ? { note: `at most ${OWN_TYPES_MAX}` } : {}) }] : [])] }] : []),
+            ...(own.length || edit ? [{ name: workspaceName ?? 'this workspace', items: [...flow.map((x) => ({ id: x.id, label: x.plural })), ...(edit ? [{ id: NEW, label: '+ new type', ...(full ? { note: `at most ${OWN_TYPES_MAX}` } : {}) }, ...(edit.bring ? [{ id: BRING_TYPES, label: '+ bring types in' }] : [])] : [])] }] : []),
           ]}
         />
       }
@@ -131,11 +136,13 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [],
       flush
       className={styles.window}
     >
-      <div className={styles.body} data-whole={mapped || undefined}>
+      <div className={styles.body} data-whole={mapped || bringing || undefined}>
         {mapped ? (
           <div className={styles.form}>
             <TypeMap types={all} change={edit && ((id, links) => edit.change(id, { links }))} />
           </div>
+        ) : bringing ? (
+          edit!.bring
         ) : naming ? (
           <NewType
             full={full}
@@ -153,6 +160,7 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [],
             cards={cards}
             rows={rows}
             change={(c) => edit!.change(doc.id, c)}
+            keep={edit!.keep && (() => edit!.keep!(doc))}
             remove={() => {
               edit!.remove(doc.id)
               onPick(own.find((x) => x.id !== doc.id)?.id ?? pack[0].id)
@@ -200,7 +208,7 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [],
           {t.fixed && <Note>The Founder pack’s six stay as they are for now.</Note>}
         </div>
         )}
-        {!naming && !mapped && <div className={styles.live} aria-label={`A ${t.name.toLowerCase()} as it shows on a plane`}>
+        {!naming && !mapped && !bringing && <div className={styles.live} aria-label={`A ${t.name.toLowerCase()} as it shows on a plane`}>
           {(['full', 'compact', 'far'] as const).map((detail) => (
             <div key={detail} className={styles.card} style={{ width: CARD.w, height: CARD.h }}>
               <PlaneCard card={card} detail={detail} editor={false} parts={0} matched={NONE} open={false} className={styles.placed} />
@@ -264,7 +272,7 @@ function valuesTyped(was: readonly string[], typed: string) {
   return { rename, lost, added }
 }
 
-function OwnTypeForm({ doc, cards, rows, change, remove }: { doc: CardTypeDoc; cards: OwnCards; rows: OwnRows; change: (c: TypeChange) => void; remove: () => void }) {
+function OwnTypeForm({ doc, cards, rows, change, keep, remove }: { doc: CardTypeDoc; cards: OwnCards; rows: OwnRows; change: (c: TypeChange) => void; keep?: () => Promise<void>; remove: () => void }) {
   const [ask, setAsk] = useState<Ask | null>(null)
   const use = typeUse(cards, doc.id)
   const def = ownTypeDef(doc)
@@ -387,6 +395,7 @@ function OwnTypeForm({ doc, cards, rows, change, remove }: { doc: CardTypeDoc; c
           />
         </Row>
       </Section>
+      {keep && <Keep name={def.plural} keep={keep} />}
       <Section label="delete">
         <Row label={`delete ${def.name}`} hint={use.cards ? `${cardsWord(use.cards)} ${use.cards === 1 ? 'is' : 'are'} ${def.name}: delete ${use.cards === 1 ? 'it' : 'them'} first.` : 'No card is of it.'}>
           <Button tone="danger" size="sm" disabled={use.cards > 0} onClick={() => setAsk({ title: `Delete ${def.name}?`, line: 'The type goes from the + menu and the agent’s list.', confirm: 'delete the type', go: remove })}>
@@ -408,6 +417,24 @@ function OwnTypeForm({ doc, cards, rows, change, remove }: { doc: CardTypeDoc; c
         />
       )}
     </div>
+  )
+}
+
+// Kept in the person's own library (D-522): the button's light says it is, or why it isn't. Kept again, the new copy takes
+// the older one's place.
+function Keep({ name, keep }: { name: string; keep: () => Promise<void> }) {
+  const [state, setState] = useState<'working' | 'well' | 'ill' | null>(null)
+  return (
+    <Section label="my types">
+      <Row
+        label={`keep ${name}`}
+        hint={state === 'ill' ? 'It couldn’t be kept. Try again.' : state === 'well' ? 'Kept. Bring it into another workspace from its card types.' : 'A copy of your own, to bring into any workspace of yours. Later changes here don’t reach it.'}
+      >
+        <Button size="sm" working={state === 'working'} ended={state === 'well' || state === 'ill' ? state : undefined} onClick={() => (setState('working'), void keep().then(() => setState('well'), () => setState('ill')))}>
+          keep
+        </Button>
+      </Row>
+    </Section>
   )
 }
 

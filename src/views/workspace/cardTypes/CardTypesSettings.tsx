@@ -9,7 +9,7 @@ import { plural } from '../../../model/words'
 import { OWN_TYPES_MAX } from '../../../model/limits'
 import { Button } from '../../../ui/primitives/Button'
 import { Row, Section } from '../../../ui/patterns/SettingsForm'
-import { NEW_TYPE, useCanvasView } from '../canvas/viewStore'
+import { BRING_TYPES, NEW_TYPE, useCanvasView } from '../canvas/viewStore'
 import { TypeMark } from '../cards/TypeMark'
 import styles from './CardTypesSettings.module.css'
 
@@ -50,6 +50,13 @@ export function CardTypesSettings({ editor }: { editor: boolean }) {
           <Row label="a new type" hint={full ? `A workspace holds at most ${OWN_TYPES_MAX}; delete one to make another.` : "A name, a colour, a sign and fields. It joins every plane's +."}>
             <Button size="sm" disabled={full} onClick={() => open(NEW_TYPE)}>
               + new type
+            </Button>
+          </Row>
+        )}
+        {editor && (
+          <Row label="types from elsewhere" hint="A ready pack, the ones you kept, or another workspace of yours.">
+            <Button size="sm" onClick={() => open(BRING_TYPES)}>
+              bring types in
             </Button>
           </Row>
         )}

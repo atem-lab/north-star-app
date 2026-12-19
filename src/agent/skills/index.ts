@@ -260,7 +260,7 @@ export const SKILLS: Skill[] = [
   },
   {
     name: 'swot',
-    summary: 'a SWOT of the startup from its cards, as a document',
+    summary: 'a SWOT of the project from its cards, as a document',
     group: 'documents',
     when: 'A one-page strategic read.',
     steps: ['Read validated and invalidated cards, competitors and their regions, contradicting evidence (query).', 'Four sections, three to five lines each, then "So what".', DOC],
@@ -269,7 +269,7 @@ export const SKILLS: Skill[] = [
   },
   {
     name: 'one-pager',
-    summary: 'a one-page summary of the startup, as a document',
+    summary: 'a one-page summary of the project, as a document',
     group: 'documents',
     when: 'Something to send an advisor or a new teammate.',
     steps: [
@@ -299,7 +299,7 @@ export const SKILLS: Skill[] = [
     steps: [
       'Read what the workspace already knows about the topic (search, query, get): the project, its customers, competitors, open questions.',
       'Plan, then wait for go: numbered questions the web can answer, as many as cover the topic whole (three at least), each one thing (a rival\'s price in a country, a market\'s size, a rule), and for each the card it would change (cited) or "new". Say the person can drop, change or add questions in their reply. Never search before go.',
-      'On go: a research call with the questions as the person left them and the startup in two to four lines (what, for whom, where). Nothing else of the workspace goes into it. Where the findings leave a gap, research again with sharper questions before writing.',
+      'On go: a research call with the questions as the person left them and the project in two to four lines (what, for whom, where). Nothing else of the workspace goes into it. Where the findings leave a gap, research again with sharper questions before writing.',
       'Then one change: create_document "Research: <topic>": a short summary first, a section per question with its findings, every fact with its link as [title](url) from the findings (none from memory), what the pages don\'t settle said as open, then Sources. Only where a finding plainly backs or contradicts a card: create_evidence on it (kind link, stance, the fact, source the site, url the page). A rival the workspace lacks: create_card competitor, if the person asked about rivals.',
       'Answer in two or three lines: what the document holds and that it waits in the preview.',
     ],

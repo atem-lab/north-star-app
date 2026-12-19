@@ -12,6 +12,16 @@ export const cardTypeWindow = part('card types: the window', 'opened', async () 
   fails: 'says',
 })
 
+// Its page that brings types in, the packs' types with it, and keeping one in the person's own library (D-522): fetched
+// when that page is opened or `keep` is pressed.
+export const bringInPage = part('card types: bringing in', 'opened', async () => {
+  const [{ BringTypesLive }, { keepType }] = await Promise.all([import('./BringTypesLive'), import('../../../data/myTypes')])
+  return { BringTypesLive, keepType }
+}, {
+  waits: { as: 'soft', says: 'Card types coming', lines: 3 },
+  fails: 'says',
+})
+
 // A card given another type, asked first (D-499 step 3.5, panels/RetypeWindow.tsx): fetched when a card's `change
 // type` is pressed; its window is the only thing that needs it.
 export const retypeWindow = part('card types: changing a card’s type', 'opened', async () => {

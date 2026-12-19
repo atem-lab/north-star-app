@@ -93,3 +93,26 @@
   gap: var(--space-3);
   min-width: 0;
 }
+
+/* A type to bring in (D-522): its sign, its name with what it's for across the row, its tick at the right edge. */
+.bring {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.bringText strong {
+  color: var(--fg-strong);
+}
+
+.bringText p {
+  margin: var(--space-1) 0 0;
+  color: var(--fg-muted);
+  line-height: var(--lh-body);
+}
+
+.bring[data-same] strong {
+  color: var(--fg-muted);
+}

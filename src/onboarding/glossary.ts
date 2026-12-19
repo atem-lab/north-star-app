@@ -5,7 +5,7 @@
 export type Term = { id: string; forms: readonly string[]; meaning: string }
 
 export const TERMS: readonly Term[] = [
-  { id: 'workspace', forms: ['workspace', 'workspaces'], meaning: 'One startup: its canvases, cards, tasks and the people working on it.' },
+  { id: 'workspace', forms: ['workspace', 'workspaces'], meaning: 'One project, a startup or anything else: its canvases, cards, tasks and the people working on it.' },
   { id: 'canvas', forms: ['canvas', 'canvases'], meaning: 'The big open space of a workspace, where every piece sits. You pan and zoom round it.' },
   { id: 'piece', forms: ['piece', 'pieces'], meaning: 'Anything placed on the canvas: a plane, a deck, a matrix, a table, a timeline, documents.' },
   { id: 'plane', forms: ['plane', 'planes'], meaning: 'A piece that holds cards and their links: a board to lay out one part of your thinking.' },

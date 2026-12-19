@@ -50,7 +50,7 @@ describe('/research', () => {
       expect(r.web).toBe(true)
       expect(r.messages).toHaveLength(2)
       expect(r.messages[0]).toEqual({ role: 'system', content: RESEARCHER_PROMPT })
-      expect(r.messages[1].content).toMatch(/^The startup: Pazar: pre-orders from market stalls\n\nThe question: /)
+      expect(r.messages[1].content).toMatch(/^The project: Pazar: pre-orders from market stalls\n\nThe question: /)
     }
   })
 

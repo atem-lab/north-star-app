@@ -1185,6 +1185,13 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // A person's own library of card types (D-522): copies kept to bring into any workspace of theirs; theirs alone.
+    match /users/{uid}/cardTypes/{tid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid && validCardType(tid, request.resource.data)
+        && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'list', 'links', 'createdAt', 'createdBy', 'updatedAt']);
+    }
+
     match /users/{uid}/private/onboarding {
       allow read, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid && validOnboarding(request.resource.data);

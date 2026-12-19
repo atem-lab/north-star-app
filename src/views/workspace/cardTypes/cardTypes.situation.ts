@@ -267,6 +267,146 @@ const situations: Situation[] = [
     from: 'D-499',
   },
   {
+    name: 'card types: a workspace made with a pack, then Pazar’s own brought in',
+    system: 'cards',
+    page: 'workspaces',
+    path: '/workspaces',
+    sees: 'A new workspace named with `Research` picked under its name; opened, Settings → card types lists its four beside the six; `bring types in`, `a workspace`, lists Pazar’s own, and brought, its Supplier is shown.',
+    steps: async (s) => {
+      await s.sees('Your workspaces')
+      await s.press('+ new')
+      await s.type('Kitchen robots')
+      await s.press('Research')
+      await s.sees('Questions, interviews, findings')
+      await s.press('create Kitchen robots')
+      await s.until('the workspace should open', () => s.read(() => /^\/workspaces\/.+/.test(location.pathname) && !!document.querySelector('button[aria-label^="Settings"]')), 10000)
+      // The new page's gear, once the curtain is off it (the page left has one too).
+      await s.until('the new workspace should be shown', () => s.read(() => !document.body.textContent?.includes('Your workspaces') && !!document.querySelector('button[aria-label^="Settings"]') && !!(window as unknown as { __curtain?: { getState: () => { revealed: boolean } } }).__curtain?.getState().revealed))
+      await s.read(() => (document.querySelector('button[aria-label^="Settings"]') as HTMLElement).click())
+      await s.press('card types')
+      await s.sees('Interviews')
+      await s.sees('Findings')
+      await s.press('bring types in')
+      await s.sees('which pack')
+      await s.press('a workspace')
+      await s.sees('Suppliers')
+      await s.press('bring in 3 types')
+      await s.until('Pazar’s first should be shown', () => s.read(() => (document.querySelector('[aria-label="Its name"]') as HTMLInputElement | null)?.value === 'Supplier'))
+    },
+    from: 'D-522',
+  },
+  {
+    name: 'card types: a pack slow to come into a new workspace',
+    system: 'cards',
+    page: 'workspaces',
+    path: '/workspaces',
+    given: { faults: ['code:packs:slow:3000'] },
+    sees: 'The tile’s create button works until the pack’s types are in, then the workspace opens.',
+    steps: async (s) => {
+      await s.sees('Your workspaces')
+      await s.press('+ new')
+      await s.type('Kitchen robots')
+      await s.press('Sales')
+      await s.press('create Kitchen robots')
+      await s.until('create should be at work', () => s.read(() => !!document.querySelector('button[data-working]')))
+      await s.until('the workspace should open', () => s.read(() => /^\/workspaces\/.+/.test(location.pathname)), 10000)
+    },
+    covers: ['part:packs:waits'],
+    from: 'D-522',
+  },
+  {
+    name: 'card types: a pack that can’t come leaves the workspace made, and says so',
+    system: 'cards',
+    page: 'workspaces',
+    path: '/workspaces',
+    given: { faults: ['code:packs:fails'] },
+    sees: 'The new workspace among yours, and a line saying its card types couldn’t be added and where to bring them in.',
+    steps: async (s) => {
+      await s.sees('Your workspaces')
+      await s.press('+ new')
+      await s.type('Kitchen robots')
+      await s.press('Sales')
+      await s.press('create Kitchen robots')
+      await s.sees('couldn’t be added')
+      await s.sees('open Kitchen robots')
+    },
+    covers: ['part:packs:fails'],
+    from: 'D-522',
+  },
+  {
+    name: 'card types: the ones you kept, still coming',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    given: { faults: ['listen:my card types:hangs'] },
+    sees: '`bring types in`, `my types`: soft lines where the types will stand, the other places still there to pick.',
+    steps: async (s) => {
+      await openTypes(s)
+      await s.sees('Founder pack')
+      await s.press('+ bring types in')
+      await s.press('my types')
+      await s.until('soft lines should stand there', () => s.read(() => !!document.querySelector('[role=dialog] [aria-label="Card types coming"]')))
+      await s.press('a pack')
+      await s.sees('Requests')
+    },
+    covers: ['said:src/views/workspace/cardTypes/BringTypes.tsx:Soft'],
+    from: 'D-522',
+  },
+  {
+    name: 'card types: the ones you kept can’t be read',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    given: { faults: ['listen:my card types:fails'] },
+    sees: '`bring types in`, `my types`: the red lamp and that they couldn’t be read; the packs still there to pick.',
+    steps: async (s) => {
+      await openTypes(s)
+      await s.sees('Founder pack')
+      await s.press('+ bring types in')
+      await s.press('my types')
+      await s.sees('couldn’t be read')
+      await s.press('a pack')
+      await s.sees('Requests')
+    },
+    covers: ['said:src/views/workspace/cardTypes/BringTypes.tsx:Failed'],
+    from: 'D-522',
+  },
+  {
+    name: 'card types: bringing in, its page slow to come',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    given: { faults: ['code:bringing in:slow:3000'] },
+    sees: '`+ bring types in` picked: soft lines in the window, then the packs.',
+    steps: async (s) => {
+      await openTypes(s)
+      await s.sees('Founder pack')
+      await s.press('+ bring types in')
+      await s.until('soft lines should stand there', () => s.read(() => !!document.querySelector('[role=dialog] [aria-label="Card types coming"]')))
+      await s.sees('which pack')
+    },
+    covers: ['part:card types: bringing in:waits'],
+    from: 'D-522',
+  },
+  {
+    name: 'card types: bringing in, its page can’t come',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    given: { faults: ['code:bringing in:fails'] },
+    sees: '`+ bring types in` picked: the red lamp, why, and `try again`; the types in the list still open.',
+    steps: async (s) => {
+      await openTypes(s)
+      await s.sees('Founder pack')
+      await s.press('+ bring types in')
+      await s.sees('try again')
+      await s.press('problems')
+      await s.until('a type should still open', () => s.read(() => !document.querySelector('[role=dialog]')?.textContent?.includes('try again')))
+    },
+    covers: ['part:card types: bringing in:fails'],
+    from: 'D-522',
+  },
+  {
     name: 'card types: a viewer reads them and changes nothing',
     system: 'cards',
     page: 'workspace',

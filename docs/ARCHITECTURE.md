@@ -114,6 +114,7 @@ workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), m
                         refuses a name test. A card whose type isn't there reads as `unknown type`, never thrown on.
                         Written through one door (`apply`, ops/firestore.ts), the six's fields renamed by the move
                         (src/model/cardMove.ts); read back through it (fromDocs.ts), so code sees one shape either way.
+  (a person's kept types, the same shape: users/{uid}/cardTypes/{ct-…}, theirs alone, D-522)
   cardTypes/{ct-…}      name (≤ 30), plural?, tone (one of six own colours), icon?, meaning? (≤ 300), fields[{key, label,
                         kind (text|long|number|choice), options? (≤ 40), show? (face|panel)}] (≤ 24), holds? (its cards
                         hold others as a package, phase 4.1), list? {one, many?, fields[] (≤ 6, a field's shape), groupBy?

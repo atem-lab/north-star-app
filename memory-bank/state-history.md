@@ -1988,3 +1988,10 @@ on main; pushed by another session's push; the rules deployed 2026-12-18, the wo
   `plane-filter` pressed a row scrolled out of sight (it hides problems now). Only check-scenes.mjs, the long one, saw it.
 - firestore.rules changed in 8.2 and 8.3 (test:rules 1006/0), deployed 2026-12-19 (the user's yes).
 Not in this phase: a priorities deck and FOR by a made type (no plan ability or role can be given to one yet).
+## Done (card types phase 9, beyond founders, D-522, 2026-12-19)
+- Packs (Product, Research, Sales), types kept by a person, types from another workspace: one page, `+ bring types in`, in
+  the card types window; a new workspace's tile picks a pack. "Startup" became "project" in lessons and the agent's words.
+- ops/bringTypes.ts pure, data/myTypes.ts the reads and writes, both in parts fetched when used. Lessons card-types v5
+  (a page, the scene `card-type-bring`), workspaces v6, welcome v6; release `2026-12-19-type-packs`.
+- Found by its situation and fixed: `a workspace` waited for ever when the workspaces' list came after the page opened.
+- firestore.rules: `users/{uid}/cardTypes` (test:rules 1019/0), not deployed.

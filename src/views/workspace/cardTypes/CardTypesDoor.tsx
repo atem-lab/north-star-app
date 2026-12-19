@@ -8,16 +8,18 @@ import { useCanvasView, NEW_TYPE } from '../canvas/viewStore'
 import { useWs } from '../canvas/context'
 import { typesInOrder } from '../../../model/cardTypes'
 import { ownTypeDef } from '../../../model/ownTypes'
-import { cardTypeWindow } from './cardTypes.parts'
+import { bringInPage, cardTypeWindow } from './cardTypes.parts'
 import { PartView } from '../../../ui/patterns/PartView'
 import { askAgent } from '../../../state/askAgent'
 import { closeSettings } from '../../../ui/patterns/SettingsButton'
+import { useAuthStore } from '../../../data/auth'
 import { changeTypeDoc, createType, removeType } from '../../../data/cardTypes'
 
 export function CardTypesDoor({ editor }: { editor: boolean }) {
   const open = useCanvasView((s) => s.typesOpen)
   const { wid, cardTypes, cards, listRows, workspace } = useWs()
   useEffect(() => () => useCanvasView.setState({ typesOpen: null, retyping: null }), [wid])
+  const uid = useAuthStore((s) => s.user?.id)
   if (!open) return null
   const docs = cardTypes ?? []
   const pick = (id: string) => useCanvasView.setState({ typesOpen: id })
@@ -36,6 +38,8 @@ export function CardTypesDoor({ editor }: { editor: boolean }) {
                   create: (name) => (void createType(wid, name).then((id) => id && useCanvasView.getState().typesOpen === NEW_TYPE && pick(id)), null),
                   change: (id, change) => void changeTypeDoc(wid, id, change),
                   remove: (id) => void removeType(wid, id),
+                  keep: uid ? (d) => bringInPage.load().then((b) => b.keepType(uid, d)) : undefined,
+                  bring: <PartView of={bringInPage}>{(b) => <b.BringTypesLive wid={wid} here={docs.map(ownTypeDef)} onBrought={pick} />}</PartView>,
                   // Over to the agent: this window and Settings under it go, so its preview is in sight.
                   describe: (words) => {
                     useCanvasView.setState({ typesOpen: null })

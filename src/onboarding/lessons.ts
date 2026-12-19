@@ -225,11 +225,11 @@ export const LESSONS: readonly Lesson[] = [
   // 1. Start: the canvas's welcome, the workspaces page, asking to join. The welcome is about the canvas only: what's
   // inside a piece is taught when that piece is first opened (D-349).
   {
-    id: 'welcome', v: 5, format: 'welcome', roles: ALL, area: 'start', since: 'D-174, D-349, D-351, D-357, D-496, D-500',
+    id: 'welcome', v: 6, format: 'welcome', roles: ALL, area: 'start', since: 'D-174, D-349, D-351, D-357, D-496, D-500, D-522',
     trigger: [{ event: 'canvas-open', when: { first: true } }],
     pages: [
-      { audience: 'new', title: 'This is your canvas', tab: 'canvas', body: "A canvas is an endless surface for your startup's work. Drag the empty space to move around, scroll to zoom round the pointer, press `0` to see everything at once.", scene: 'canvas-fit' },
-      { audience: 'invited', title: '{owner} started this workspace', tab: 'canvas', body: "You're on its canvas: an endless surface for this startup's work. Drag the empty space to move around, scroll to zoom, press `0` to see everything at once.", scene: 'canvas-fit' },
+      { audience: 'new', title: 'This is your canvas', tab: 'canvas', body: "A canvas is an endless surface for your project. Drag the empty space to move around, scroll to zoom round the pointer, press `0` to see everything at once.", scene: 'canvas-fit' },
+      { audience: 'invited', title: '{owner} started this workspace', tab: 'canvas', body: "You're on its canvas: an endless surface for this project. Drag the empty space to move around, scroll to zoom, press `0` to see everything at once.", scene: 'canvas-fit' },
       { roles: EDITORS, title: 'Everything here is a piece', tab: 'pieces', body: "Each box on a canvas is a piece: a plane for your cards, a table, a matrix, a deck of tasks, a timeline, or documents. Text sits between them. Press the `+` to add one.", scene: 'plus-adds-plane' },
       { roles: VIEWERS, title: 'Everything here is a piece', tab: 'pieces', body: 'Each box on a canvas is a piece: a plane for cards, a table, a matrix, a deck of tasks, a timeline, or documents. Text sits between them.', scene: 'lens-focus' },
       { roles: VIEWERS, title: "You're here to read", tab: 'reading', body: 'As a viewer you look around, comment, and keep your own documents. Changing the work stays with owners and editors; ask one if you need to edit.', scene: 'thread' },
@@ -241,11 +241,11 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'workspaces', v: 5, format: 'lesson', roles: ALL, area: 'start', since: 'D-338, D-345, D-349, D-480, D-506',
+    id: 'workspaces', v: 6, format: 'lesson', roles: ALL, area: 'start', since: 'D-338, D-345, D-349, D-480, D-506, D-522',
     trigger: [{ event: 'workspaces-open' }],
     pages: [
-      { title: 'Your workspaces', tab: 'workspaces', body: "A workspace is one startup: its canvases, cards, tasks and people, in its own colour. The one you left is on top. Each says what moved and who wrote in Talk while you were away, and who's in it now." },
-      { title: 'Start, join or bring one', tab: 'start', body: "`+ new` at the top starts one: name it on its tile. `join` asks a window for a teammate's code. The last tile, `Bring one in`, imports a .zip; so does dropping the file anywhere." },
+      { title: 'Your workspaces', tab: 'workspaces', body: "A workspace is one project: its canvases, cards, tasks and people, in its own colour. The one you left is on top. Each says what moved and who wrote in Talk while you were away, and who's in it now." },
+      { title: 'Start, join or bring one', tab: 'start', body: "`+ new` at the top starts one: name it on its tile and pick its card types. `join` asks for a teammate's code. The last tile, `Bring one in`, imports a .zip; so does dropping the file anywhere." },
       { title: 'Each one', tab: 'actions', body: "Open a workspace with a click. Its `⋯`, or a right-click on it, holds the rest: open in a new tab, rename it, copy its invite code, leave it, or delete it." },
       { title: 'What waits for you', tab: 'needs', body: "On the right: invites, people asking to join yours, codes you sent, then the tasks given to you by when they're due, in their workspace's colour. Under it, what others did while you were away." },
     ],
@@ -341,11 +341,12 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'card-types', v: 4, format: 'lesson', roles: ALL, area: 'planes', since: 'D-499, D-517',
+    id: 'card-types', v: 5, format: 'lesson', roles: ALL, area: 'planes', since: 'D-499, D-517, D-522',
     trigger: [{ event: 'types-open' }],
     pages: [
       { title: 'Kinds of card', tab: 'types', body: "Each card is of a type: its name, colour, fields and what it can do. The Founder pack's six are here to read; your workspace's own sit under them.", scene: 'kind-types' },
       { roles: EDITORS, title: 'Make your own', tab: 'own', body: '`+ new type` names one, or `describe it` and the agent shows you one first. Give it a colour, a sign and fields, on the card or in its panel. A change reaches every card of it.', scene: 'card-type-make' },
+      { roles: EDITORS, title: 'Bring some in', tab: 'bring in', body: "`+ bring types in` takes ready ones: a pack for product work, research or sales, types you kept, or another workspace's. `keep` at a type's foot puts it among yours.", scene: 'card-type-bring' },
       { roles: EDITORS, title: 'What it can do', tab: 'can do', body: '`holds cards` lets its cards hold others, as a package does. `a list inside` gives each card rows of its own, like products or people, with their own fields.', scene: 'card-type-abilities' },
       { roles: EDITORS, title: 'How they link', tab: 'links', body: '`how they link` is a map of every type. Drag from a type of your own to another, then press the word on the line: its kind, and whether every card needs one. Cards made next follow it.', scene: 'card-type-map' },
       { roles: EDITORS, title: 'Taking things away', tab: 'delete', body: 'Deleting a field asks first when cards hold a value in it. A type goes only once no card is of it: `change type` moves them first.', scene: 'card-type-delete' },

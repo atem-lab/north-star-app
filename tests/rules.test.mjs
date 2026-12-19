@@ -1206,6 +1206,26 @@ await allow('owner deletes children, invite code, then workspace', async () => {
 })
 
 
+// ---- A person's own library of card types (D-522): users/{uid}/cardTypes/{ct-…}, theirs alone ----
+{
+  const own = (who, uid = who.uid, id = 'ct-deal') => doc(who.fs, 'users', uid, 'cardTypes', id)
+  const type = { name: 'Deal', tone: 'lime', icon: 'coin', meaning: 'One sale.', fields: [{ key: 'worth', label: 'Worth', kind: 'number', show: 'face' }], createdAt: 1 }
+  await allow('library: keep a type', () => setDoc(own(dave), type))
+  await allow('library: keep it again, newer', () => setDoc(own(dave), { ...type, name: 'Sale', createdAt: 2 }))
+  await allow('library: list your own', () => getDocs(collection(dave.fs, 'users', dave.uid, 'cardTypes')))
+  await deny("library: read someone else's", () => getDoc(own(alice, dave.uid)))
+  await deny("library: list someone else's", () => getDocs(collection(alice.fs, 'users', dave.uid, 'cardTypes')))
+  await deny("library: write into someone else's", () => setDoc(own(alice, dave.uid), type))
+  await deny("library: delete from someone else's", () => deleteDoc(own(alice, dave.uid)))
+  await deny('library: signed out reads', () => getDoc(own(anon, dave.uid)))
+  await deny('library: an id that is not ct-…', () => setDoc(own(dave, dave.uid, 'customer'), type))
+  await deny('library: a key a type has not', () => setDoc(own(dave, dave.uid, 'ct-x'), { ...type, from: 'w1' }))
+  await deny('library: a colour not one of the six', () => setDoc(own(dave, dave.uid, 'ct-x'), { ...type, tone: 'red' }))
+  await allow('library: a type of 24 full fields', () => setDoc(own(dave, dave.uid, 'ct-full'), { ...type, fields: Array.from({ length: 24 }, (_, i) => ({ key: `f${i}`, label: `Field ${i}`, kind: 'choice', options: ['a', 'b'], show: 'panel' })), links: [{ to: 'idea', kind: 'for' }], list: { one: 'row' }, holds: true, updatedAt: 3, createdBy: 'dave' }))
+  await allow('library: take one out', () => deleteDoc(own(dave)))
+}
+
+
 // ---- Glances (docs/specs/glance.md): users/{uid}/glance/{wid}, made by the server, read by the person only ----
 {
   const glanceDoc = (who, uid = who.uid) => doc(who.fs, 'users', uid, 'glance', 'w1')

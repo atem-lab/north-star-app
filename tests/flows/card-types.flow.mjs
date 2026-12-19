@@ -399,4 +399,45 @@ export default [
       await f.until('everything is back', async () => (await cardsShown(f)).length === all.length)
     },
   },
+  {
+    name: '9 card types brought in: a pack in one undo step, one kept among yours and brought back once deleted',
+    seed: ABLE,
+    open: lunchFocus,
+    async run(f) {
+      seeded(f)
+      const own = () => f.read(() => [...document.querySelectorAll('[role=dialog] nav button, [role=dialog] button')].map((b) => b.textContent.trim().toLowerCase()))
+      const lists = async (w) => (await own()).includes(w)
+      await openPlus(f)
+      await f.click(`${MENU} [data-key="types"]`)
+      await f.until('the card types window is open', () => lists('+ bring types in'), 10000)
+      await press(f, '+ bring types in')
+      await f.until('it offers the packs', () => lists('sales'))
+      await press(f, 'sales')
+      const n = await steps(f)
+      await f.until('it offers the sales pack', () => lists('bring in 3 types'))
+      await press(f, 'bring in 3 types')
+      await f.until('the three are here, shown, one undo step', async () => (await view(f)).typesOpen === 'ct-account' && (await lists('deals')) && (await lists('objections')) && (await steps(f)) === n + 1, 5000)
+
+      // Crew has a card: its page keeps a copy; Deals has none, so it can be kept, deleted and brought back.
+      await press(f, 'deals')
+      await f.until('its page is shown', () => lists('keep'))
+      await press(f, 'keep')
+      await f.until('kept', () => f.read(() => document.querySelector('[role=dialog]').textContent.includes('Kept.')), 5000)
+      await press(f, '+ bring types in')
+      await press(f, 'my types')
+      await f.until('it is among mine, and already here', () => f.read(() => /Deals\s*Already here/.test(document.querySelector('[role=dialog]').textContent)), 5000)
+      await f.key('Escape')
+      await f.until('the window closed', async () => !(await view(f)).typesOpen && (await f.count(WINDOW)) === 0)
+      await undo(f)
+      await openPlus(f)
+      await f.until('⌘Z took the pack back', async () => (await f.count(`${MENU} [data-key="ct-crew"]`)) > 0 && (await f.count(`${MENU} [data-key="ct-deal"]`)) === 0, 5000)
+      await f.click(`${MENU} [data-key="types"]`)
+      await f.until('the window again', () => lists('+ bring types in'), 5000)
+      await press(f, '+ bring types in')
+      await press(f, 'my types')
+      await f.until('mine still has it', () => lists('bring in 1 type'), 5000)
+      await press(f, 'bring in 1 type')
+      await f.until('Deals is here again', async () => (await view(f)).typesOpen === 'ct-deal' && (await lists('deals')), 5000)
+    },
+  },
 ]
