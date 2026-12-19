@@ -1,12 +1,14 @@
 // Table ops (S7, D-312; docs/specs/agent-actions.md §12): a table's setup from typed arguments (create_piece's `table`:
 // rules, cards and names by hand, columns) and update_table (a template, its rules, only-by-hand, sort, page size).
 // Rows, columns and cells are src/ops/lens.ts' (shared with matrices).
+import { norm } from '../model/words'
 import { CARD_TYPES } from '../model/cards'
-import { typeCan } from '../model/cardTypes'
+import { isKnownType, ownTypes, typeCan } from '../model/cardTypes'
+import { fieldAt, findOwnField, ownFieldsSaid, type OwnRef } from '../model/cardFields'
 import { a } from '../model/words'
-import { FIELDS, OWN_KINDS, COL_W, type Field, type OwnKind } from '../model/shapes'
+import { FIELDS, OWN_KINDS, COL_W, type OwnKind } from '../model/shapes'
 import { MAX_ITEMS, MAX_RULES, MAX_VALUES, RULE_FIELDS, STATUSES, type Rule, type RuleField, type Source, type SourceItem } from '../model/source'
-import { COL_NAME_MAX, MAX_COLS, NAME_COL, TEMPLATES, colName, type Column, type TableSetup } from '../model/table'
+import { COL_NAME_MAX, MAX_COLS, NAME_COL, TEMPLATES, colName, type Column, type FieldRef, type TableSetup } from '../model/table'
 import { candidates, findCol } from '../model/lens'
 import type { Piece } from '../data/model'
 import { DELETE, type OpCtx, type Plan } from './types'
@@ -28,22 +30,43 @@ export function rulesFrom(ctx: OpCtx, op: string, v: unknown): Rule[] {
   if (v.length > MAX_RULES) refuse(op, `at most ${MAX_RULES} rules`, 'use fewer rules')
   return v.map((x: unknown) => {
     const r = x as RuleSpec
-    if (!r || !(RULE_FIELDS as readonly unknown[]).includes(r.field)) refuse(op, `${String(r?.field)} isn't a rule's field`, `use one of ${RULE_FIELDS.join(', ')}`)
+    if (!r) refuse(op, 'a rule is an object', 'give { field, not, values }')
+    const field = fieldGiven(op, r.field, RULE_FIELDS, "a rule's field", true) as RuleField
     const raw = typeof (r.values as unknown) === 'string' ? [r.values as unknown as string] : r.values
     if (!Array.isArray(raw) || !raw.every((s) => typeof s === 'string')) refuse(op, `the ${r.field} rule's values are a list of text`, 'give values: ["…"]')
     if (raw.length > MAX_VALUES) refuse(op, `a rule takes at most ${MAX_VALUES} values`, 'use fewer values')
     let values = raw.map((s) => s.slice(0, VALUE_MAX))
     if (r.field === 'plane') values = values.map((p) => planeRef(ctx, op, p))
-    if (r.field === 'type') for (const t of values) if (!(CARD_TYPES as readonly string[]).includes(t)) refuse(op, `${t} isn't a card type`, `use ${CARD_TYPES.join(', ')}`)
+    if (r.field === 'type') values = values.map((t) => typeGiven(op, t))
     if (r.field === 'status') for (const s of values) if (!STATUSES.includes(s)) refuse(op, `${s} isn't a status`, `use ${STATUSES.join(', ')}`)
     if (r.field === 'title') values = values.slice(0, 1)
-    return { field: r.field, ...(r.not ? { not: true } : {}), values }
+    const options = fieldAt(field)?.field.options
+    if (options) values = values.map((v) => options.find((o) => norm(o) === norm(v)) ?? refuse(op, `"${v}" isn't one of its values`, `use ${options.join(', ')}`))
+    return { field, ...(r.not ? { not: true } : {}), values }
   })
+}
+
+// A field as given: one of every card's (`known`), or a workspace's own type's by its reference, `Type: Field` or its label
+// (cardFields.ts); `choices`: only one with values to pick from.
+export function fieldGiven<T extends string>(op: string, v: unknown, known: readonly T[], what: string, choices = false): T | OwnRef {
+  if ((known as readonly unknown[]).includes(v)) return v as T
+  const found = typeof v === 'string' ? findOwnField(v, choices) : { many: [] }
+  if ('it' in found) return found.it.ref
+  if (found.many.length) return refuse(op, `several types have ${String(v)}`, `say which: ${found.many.map((f) => `"${f.type.name}: ${f.field.label}"`).join(', ')}`)
+  const own = ownFieldsSaid(choices)
+  return refuse(op, `${String(v)} isn't ${what}`, `use one of ${known.join(', ')}${own ? `, or a made type's ${choices ? 'choice' : 'field'}: ${own}` : ''}`)
+}
+
+// A card type as given: an id, or a workspace's own type's name.
+export function typeGiven(op: string, t: string): string {
+  if (isKnownType(t)) return t
+  const own = ownTypes()
+  return own.find((x) => norm(x.name) === norm(t) || norm(x.plural) === norm(t))?.id ?? refuse(op, `${t} isn't a card type`, `use ${[...CARD_TYPES, ...own.map((x) => `${x.name} (${x.id})`)].join(', ')}`)
 }
 
 // ---- Columns
 
-export type ColumnSpec = { field?: Field; name?: string; kind?: OwnKind; unit?: string; scale?: string; steps?: StepSpec[]; width?: number; id?: string }
+export type ColumnSpec = { field?: FieldRef; name?: string; kind?: OwnKind; unit?: string; scale?: string; steps?: StepSpec[]; width?: number; id?: string }
 
 const clampW = (w: number) => Math.round(Math.min(COL_W.max, Math.max(COL_W.min, w)))
 
@@ -53,9 +76,9 @@ export function columnFrom(ctx: OpCtx, op: string, v: unknown): Column {
   const id = typeof c.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(c.id) ? c.id : shortId(ctx)
   const width = c.width === undefined ? {} : typeof c.width === 'number' && Number.isFinite(c.width) ? { width: clampW(c.width) } : refuse(op, 'width is a number', `give px (${COL_W.min}–${COL_W.max})`)
   if (c.field !== undefined) {
-    if (!(FIELDS as readonly unknown[]).includes(c.field)) refuse(op, `${String(c.field)} isn't a card field`, `use one of ${FIELDS.join(', ')}`)
+    const field = fieldGiven(op, c.field, FIELDS, 'a card field')
     if (c.kind !== undefined) refuse(op, 'a card field column shows the field; it has no kind', 'leave kind out, or leave field out for a column of its own')
-    return { id, field: c.field, ...(typeof c.name === 'string' && c.name.trim() ? { name: c.name.trim().slice(0, COL_NAME_MAX) } : {}), ...width }
+    return { id, field, ...(typeof c.name === 'string' && c.name.trim() ? { name: c.name.trim().slice(0, COL_NAME_MAX) } : {}), ...width }
   }
   if (!(OWN_KINDS as readonly unknown[]).includes(c.kind)) refuse(op, `a column of its own needs a kind (${OWN_KINDS.join(', ')})`, 'give kind, or field for a card field')
   if (typeof c.name !== 'string' || !c.name.trim()) refuse(op, 'a column of its own needs a name', 'give name')

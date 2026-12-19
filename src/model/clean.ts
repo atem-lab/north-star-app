@@ -12,6 +12,7 @@ import { FILE_TYPES, isFileKind } from './shapes'
 import { newId } from './scales'
 import { textMax } from './labels'
 import { RULE_FIELDS } from './source'
+import { isOwnRef } from './cardFields'
 import type { DocBody } from '../data/documents'
 
 export type Raw = Record<string, unknown> & { id: string }
@@ -421,7 +422,7 @@ function cleanSource(v: unknown, ids: Ids) {
   const rows = obj(v) ?? {}
   const rules = list(rows.rules, 12).flatMap((raw) => {
     const r = obj(raw)
-    const field = oneOf(r?.field, RULE_FIELDS)
+    const field = isOwnRef(r?.field) ? r.field : oneOf(r?.field, RULE_FIELDS)
     if (!r || !field) return []
     let values = strings(r.values, 50, 200)
     // A plane rule names planes: only those that came over.
@@ -442,7 +443,7 @@ function cleanTable(v: unknown, ids: Ids) {
     return [
       compact({
         id: ownId(c.id),
-        field: oneOf(c.field, FIELDS),
+        field: isOwnRef(c.field) ? c.field : oneOf(c.field, FIELDS),
         name: str(c.name, TABLE_COL_NAME_MAX),
         kind,
         steps: c.steps === undefined ? undefined : steps(c.steps),

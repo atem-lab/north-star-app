@@ -5,8 +5,9 @@
 import type { Card } from './cards'
 import { entriesOf, Axis, Entry, } from './matrix'
 import { rowsOf, type Row } from './source'
-import { colName, NAME_COL, type Column, type TableSetup } from './table'
+import { colFullName, colName, NAME_COL, type Column, type TableSetup } from './table'
 import { norm } from './words'
+import { fieldFullName, fieldName } from './cardFields'
 
 // Lower case, single spaces, no quotes round it.
 
@@ -71,7 +72,7 @@ export const rowLine = (r: Row) => `${r.name || '(unnamed)'} [${r.key}]`
 // field's `impact (card field)`).
 function colNames(c: Column): string[] {
   const n = colName(c)
-  return [n, ...(c.unit ? [`${n} (${c.unit})`, `${n} ${c.unit}`] : []), ...(c.field ? [`${c.field} (card field)`] : [])]
+  return [n, ...(c.unit ? [`${n} (${c.unit})`, `${n} ${c.unit}`] : []), ...(c.field ? [`${fieldName(c.field)} (card field)`, c.field, fieldFullName(c.field), fieldFullName(c.field).replace(' · ', ': ')] : [])]
 }
 
 // A column by id or name; the name column as NAME_COL (`name`).
@@ -81,7 +82,7 @@ export function findCol(t: TableSetup, ref: string): Found<Column | typeof NAME_
   return found
 }
 
-export const colLine = (c: Column) => `${colName(c)} [${c.id}]${c.field ? ' (a card field: read-only)' : ''}`
+export const colLine = (c: Column) => `${colFullName(c)} [${c.id}]${c.field ? ' (a card field: read-only)' : ''}`
 
 // A list of candidates for a refusal: the first few lines and how many more.
 export function candidates(lines: string[], max = 12): string {

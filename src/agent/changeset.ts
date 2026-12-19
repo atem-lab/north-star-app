@@ -16,6 +16,7 @@
 // turn. The agent's new `change` calls ADD items; `change(drop: ['i2'])` takes items (and what depends on them) off
 // first, so "make the second one a problem instead" is one call: drop i2, add the new op. Nothing is ever replaced
 // silently.
+import { fieldFullName } from '../model/cardFields'
 import { overlaps, planeBoxes } from '../model/overlaps'
 import { buildBatch, REGISTRY } from '../ops/registry'
 import { project, projectLoose } from '../ops/project'
@@ -416,7 +417,7 @@ function setupWords(was: { matrix?: MatrixSetup; table?: TableSetup }, now: { ma
     for (const i of now.table.rows.items) if (!was.table.rows.items.some((x) => x.id === i.id)) out.push(`+ row ${q(i.name ?? nowWs.cards.find((c) => c.id === i.cardId)?.title ?? 'unnamed', 40)}`)
     for (const i of was.table.rows.items) if (!now.table.rows.items.some((x) => x.id === i.id)) out.push(`− row ${q(i.name ?? wasWs.cards.find((c) => c.id === i.cardId)?.title ?? 'unnamed', 40)}`)
     if (JSON.stringify(was.table.rows.rules) !== JSON.stringify(now.table.rows.rules)) {
-      const rules = now.table.rows.rules.map((r) => `${r.field} ${r.not ? 'is not' : 'is'} ${r.values.map((v) => (r.field === 'plane' ? nameOfPlane(v) : v)).join(' or ')}`)
+      const rules = now.table.rows.rules.map((r) => `${fieldFullName(r.field)} ${r.not ? 'is not' : 'is'} ${r.values.map((v) => (r.field === 'plane' ? nameOfPlane(v) : v)).join(' or ')}`)
       out.push(rules.length ? `rule: ${rules.join(' and ')}` : 'rules: none (every card)')
       const a = new Set(tableRows(was.table, wasWs.cards).map((r) => r.key))
       const b = new Set(tableRows(now.table, nowWs.cards).map((r) => r.key))

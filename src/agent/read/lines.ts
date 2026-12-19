@@ -1,5 +1,6 @@
 // One line per thing, the same everywhere the read layer lists them (map, view, query, search, get):
 //   c12 · problem · "Founders can't price" · testing +2 −1 · #pricing · for c3 · ⧉ also on p4 "Rivals"
+import { fieldFullName } from '../../model/cardFields'
 import { clock } from '../../model/words'
 import { faceList, hasField, typeCan } from '../../model/cardTypes'
 import type { Card } from '../../model/cards'
@@ -161,7 +162,7 @@ const axisWords = (ids: Ids, d: Derived, a: MatrixSetup['rows']) => {
 // A rule as words: `type is feature`, `plane is not p2`.
 export function ruleWords(ids: Ids, d: Derived, r: { field: string; not?: boolean; values: string[] }) {
   const vals = r.field === 'plane' ? r.values.map((v) => (d.pieces.get(v) ? ids.short('piece', v) : v)) : r.field === 'tag' ? r.values.map((v) => `#${v}`) : r.values
-  return `${r.field} ${r.not ? 'is not' : r.field === 'title' ? 'has' : 'is'} ${vals.join(' or ')}`
+  return `${fieldFullName(r.field)} ${r.not ? 'is not' : r.field === 'title' ? 'has' : 'is'} ${vals.join(' or ')}`
 }
 
 // What a piece holds, in a few words.

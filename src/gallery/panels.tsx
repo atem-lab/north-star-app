@@ -70,6 +70,58 @@ export const withSupplier = (ws: Ws): Ws => {
   showOwnTypes([ownTypeDef(SUPPLIER)])
   return { ...ws, cardTypes: [SUPPLIER], cards: [...ws.cards, SUPPLIER_CARD], listRows: SUPPLIER_ROWS }
 }
+// A workspace's own type read by the lenses (D-499 phase 8): its cards with a number, two choices and a list inside,
+// beside Pazar's, on 01 Lunch.
+export const DEAL: CardTypeDoc = {
+  id: 'ct-deal',
+  name: 'Deal',
+  tone: 'gold',
+  icon: 'coin',
+  meaning: 'A company we are selling to, and where it stands.',
+  createdAt: 1,
+  fields: [
+    { key: 'price', label: 'Price a month', kind: 'number' },
+    { key: 'stage', label: 'Stage', kind: 'choice', options: ['first call', 'trial', 'signed', 'lost'] },
+    { key: 'size', label: 'Size', kind: 'choice', options: ['small', 'medium', 'large'] },
+  ],
+  list: { one: 'need', fields: [] },
+}
+const deal = (n: number, title: string, values: Record<string, string | number>): Card => ({ id: `o-deal-${n}`, type: 'ct-deal' as Card['type'], pieceId: P.lunch, title, x: 1250, y: 25 + n * 125, values })
+export const DEALS: Card[] = [
+  deal(0, 'Factory canteen', { price: 1200, stage: 'trial', size: 'large' }),
+  deal(1, 'Studio Nord', { price: 90, stage: 'signed', size: 'small' }),
+  deal(2, 'City library', { price: 340, stage: 'first call', size: 'medium' }),
+  deal(3, 'Harbour offices', { stage: 'first call', size: 'large' }),
+  deal(4, 'Print shop Weber', {}),
+]
+export const DEAL_ROWS: ListRow[] = [
+  { id: 'need-invoice', cardId: 'o-deal-0', list: 'rows', values: { name: 'One invoice a month' }, createdAt: 1 },
+  { id: 'need-allergens', cardId: 'o-deal-0', list: 'rows', values: { name: 'Allergens on every dish' }, createdAt: 2 },
+  { id: 'need-card', cardId: 'o-deal-1', list: 'rows', values: { name: 'Pay by card' }, createdAt: 3 },
+]
+export const withDeals = (ws: Ws): Ws => {
+  showOwnTypes([ownTypeDef(DEAL)])
+  return { ...ws, cardTypes: [DEAL], cards: [...ws.cards, ...DEALS], listRows: DEAL_ROWS }
+}
+// Pazar's piece `id` given another setup, over the deals.
+export const dealsIn = (id: string, setup: Partial<Ws['pieces'][number]>) => (ws: Ws): Ws => {
+  const w = withDeals(ws)
+  return { ...w, pieces: w.pieces.map((p) => (p.id === id ? { ...p, ...setup } : p)) }
+}
+export const DEALS_TABLE = dealsIn(P.table, {
+  name: 'Deals by price',
+  table: {
+    rows: { rules: [{ field: 'type', values: ['ct-deal'] }], items: [] },
+    cols: [
+      { id: 'd-type', field: 'type' },
+      { id: 'd-price', field: 'ct-deal:price' },
+      { id: 'd-stage', field: 'ct-deal:stage' },
+      { id: 'd-gone', field: 'ct-deal:gone' },
+    ],
+    sort: { col: 'd-price', desc: true },
+  },
+})
+
 // One of its rows of a kind its type no longer offers: drawn under its own word.
 export const withDeadKind = (ws: Ws): Ws => ({ ...withSupplier(ws), listRows: SUPPLIER_ROWS.map((r) => (r.id === 'row-gouda' ? { ...r, values: { ...r.values, kind: 'dairy' } } : r)) })
 export const withHolder = (ws: Ws): Ws => {

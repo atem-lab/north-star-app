@@ -13,7 +13,7 @@ import { statusOf } from '../../model/source'
 import { confidenceFor } from '../../model/cardFacts'
 import { entriesOf, nounOf, type MatrixSetup } from '../../model/matrix'
 import { tableRows } from '../../model/lens'
-import { colName, type TableSetup } from '../../model/table'
+import { colFullName, colName, type TableSetup } from '../../model/table'
 import { packageTree, byCategory } from '../../model/cardInside'
 import { sectionHolds, cardBoxes, piecesShown } from '../../model/textPlace'
 import { matchesIn, snippet, pageText } from '../../model/findIndex'
@@ -728,7 +728,7 @@ function pieceText(ws: ReadWs, ids: Ids, d: Derived, p: P, full: boolean): strin
   if (kind === 'table' && p.table) {
     const t = p.table as TableSetup
     lines.push(`rows: ${t.manual ? 'only typed by hand' : t.rows.rules.length ? t.rows.rules.map((r) => ruleWords(ids, d, r)).join(' and ') : 'every card'}${t.rows.items.length ? ` + ${count(t.rows.items.length, 'row')} added by hand` : ''}${t.rows.hide?.length ? ` (${t.rows.hide.length} taken out)` : ''}`)
-    lines.push(`columns: name, ${t.cols.map((c) => (c.field ? `${c.field} (card field)` : `${colName(c)} (${c.kind ?? 'text'}${c.unit ? `, ${c.unit}` : ''}${c.kind === 'scale' && c.steps ? `: ${c.steps.map((s) => s.label).join('/')}` : ''})`)).join(', ')}`)
+    lines.push(`columns: name, ${t.cols.map((c) => (c.field ? `${colFullName(c)} (card field)` : `${colName(c)} (${c.kind ?? 'text'}${c.unit ? `, ${c.unit}` : ''}${c.kind === 'scale' && c.steps ? `: ${c.steps.map((s) => s.label).join('/')}` : ''})`)).join(', ')}`)
     if (t.sort) lines.push(`sorted by ${t.sort.col === 'name' ? 'name' : colName(t.cols.find((c) => c.id === t.sort!.col) ?? { id: '' })}${t.sort.desc ? ', high first' : ''}`)
     if (t.pageSize) lines.push(`${t.pageSize} rows a page`)
   }

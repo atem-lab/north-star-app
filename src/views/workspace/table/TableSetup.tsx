@@ -10,7 +10,12 @@ import type { Piece } from '../../../data/model'
 import { kindOfPiece } from '../../../data/pieces'
 import { newId, SCALES } from '../../../data/matrix'
 import { choicesOf, MAX_RULES, RULE_FIELDS, rowsOf, type Rule, type RuleField, type Source, type SourceItem } from '../../../data/source'
+import { useMemo } from 'react'
+import { inFlow } from '../../../model/cardTypes'
+import { ownTypeDef } from '../../../model/ownTypes'
+import { fieldAt, fieldFullName, fieldName, isOwnRef, ownFields, ownRef } from '../../../model/cardFields'
 import {
+  colFullName,
   colName,
   COL_NAME_MAX,
   DEFAULT_STEPS,
@@ -24,7 +29,7 @@ import {
   setTablePart,
   TEMPLATES,
   type Column,
-  type Field,
+  type FieldRef,
   type OwnKind,
   type TableSetup,
 } from '../../../data/table'
@@ -120,7 +125,7 @@ export function RowsEditor({ setup, onChange, onRemoveItem, cardsOnly }: EditorP
           <Options
             pick="act"
             label="Add a rule on"
-            options={RULE_FIELDS.filter((f) => !rows.rules.some((r) => r.field === f)).map((f) => ({ value: f, label: `+ ${f}` }))}
+            options={ruleFields().filter((f) => !rows.rules.some((r) => r.field === f)).map((f) => ({ value: f, label: `+ ${fieldFullName(f)}` }))}
             onPick={(f) => set({ ...rows, rules: [...rows.rules, { field: f, values: [] }] })}
           />
         </Row>
@@ -151,6 +156,9 @@ export function RowsEditor({ setup, onChange, onRemoveItem, cardsOnly }: EditorP
   )
 }
 
+// What a rule can look at: every card's, then the choices of the workspace's own types.
+const ruleFields = (): RuleField[] => [...RULE_FIELDS, ...ownFields(true).map((f) => f.ref)]
+
 // One rule: `where type is idea · feature`, `and plane is not 02`, `and title has "sync"`. Its values are picked from
 // what the workspace has; a rule with none picked doesn't narrow anything yet.
 function RuleLine({ rule, first, onChange, onRemove }: { rule: Rule; first: boolean; onChange: (r: Rule, key?: string) => void; onRemove: () => void }) {
@@ -163,7 +171,7 @@ function RuleLine({ rule, first, onChange, onRemove }: { rule: Rule; first: bool
         <Select<string>
           ariaLabel="What it looks at"
           value={rule.field}
-          options={RULE_FIELDS.map((f) => ({ value: f, label: f }))}
+          options={[...new Set([...ruleFields(), rule.field])].map((f) => ({ value: f, label: fieldFullName(f) }))}
           onChange={(f) => onChange({ field: f as RuleField, values: [], ...(rule.not ? { not: true } : {}) })}
         />
         <Options
@@ -177,13 +185,13 @@ function RuleLine({ rule, first, onChange, onRemove }: { rule: Rule; first: bool
         ) : choices.length ? (
           <Options
             pick="many"
-            label={`${rule.field} values`}
+            label={`${fieldName(rule.field)} values`}
             values={rule.values}
             options={choices.map((c) => ({ value: c.value, label: c.label, swatch: rule.field === 'type' ? CARD_TONE[c.value as keyof typeof CARD_TONE] : undefined }))}
             onChange={(values) => onChange({ ...rule, values })}
           />
         ) : (
-          <Empty as="span">{rule.field === 'tag' ? 'no tags yet' : 'nothing to pick yet'}</Empty>
+          <Empty as="span">{rule.field === 'tag' ? 'no tags yet' : isOwnRef(rule.field) && fieldAt(rule.field)?.field.kind !== 'choice' ? 'its field is gone: the rule narrows nothing' : 'nothing to pick yet'}</Empty>
         )}
         {rule.auto && (
           <span className={styles.auto} title="set by itself: the plane it's linked to. Change it and it's yours">
@@ -219,6 +227,16 @@ export function ColumnsEditor({ setup, onChange, onRemoveCol }: EditorProps & { 
     set(next)
   }
   const full = cols.length >= MAX_COLS
+  // The card's fields switched on and off, a row of them at a time.
+  const pick = (among: readonly FieldRef[], next: readonly FieldRef[]) => {
+    const off = cols.find((x) => x.field && among.includes(x.field) && !next.includes(x.field))
+    const on = next.find((f) => !cols.some((x) => x.field === f))
+    if (off) drop(off)
+    else if (on) set([...cols, { id: newId(), field: on }])
+  }
+  // The workspace's own types that have fields, in the flow's order (D-499 phase 8).
+  const { cardTypes } = useWs()
+  const own = useMemo(() => inFlow((cardTypes ?? []).map(ownTypeDef)).filter((t) => t.fields.length), [cardTypes])
   return (
     <>
       <Row label="the card's" hint="shown as they are on the card; switch one on to add it, off to take it out">
@@ -227,14 +245,23 @@ export function ColumnsEditor({ setup, onChange, onRemoveCol }: EditorProps & { 
           label="The card's fields as columns"
           values={FIELDS.filter((f) => cols.some((x) => x.field === f))}
           options={FIELDS.map((f) => ({ value: f, label: f, disabled: full && !cols.some((x) => x.field === f) }))}
-          onChange={(next) => {
-            const off = cols.find((x) => x.field && !next.includes(x.field))
-            const on = next.find((f) => !cols.some((x) => x.field === f))
-            if (off) drop(off)
-            else if (on) set([...cols, { id: newId(), field: on as Field }])
-          }}
+          onChange={(next) => pick(FIELDS, next)}
         />
       </Row>
+      {own.map((t) => {
+        const refs = t.fields.map((f) => ownRef(t.id, f.key))
+        return (
+          <Row key={t.id} label={t.name} hint="its own fields">
+            <Options<FieldRef>
+              pick="many"
+              label={`${t.name}'s fields as columns`}
+              values={refs.filter((r) => cols.some((x) => x.field === r))}
+              options={t.fields.map((f, i) => ({ value: refs[i], label: f.label, swatch: t.tone, disabled: full && !cols.some((x) => x.field === refs[i]) }))}
+              onChange={(next) => pick(refs, next)}
+            />
+          </Row>
+        )
+      })}
       <Row label="its own" hint="values only this table holds">
         <Options
           pick="act"
@@ -261,7 +288,7 @@ export function ColumnsEditor({ setup, onChange, onRemoveCol }: EditorProps & { 
                 </Button>
               </ButtonGroup>
               {c.field ? (
-                <span className={styles.colFixed}>{colName(c)}</span>
+                <span className={styles.colFixed}>{colFullName(c)}</span>
               ) : (
                 <AutosaveField well className={m.pillField} label="column name" maxLength={COL_NAME_MAX} value={c.name ?? ''} placeholder="name" onSave={(n) => edit(c, { name: n.trim() || undefined }, 'name')} />
               )}
@@ -324,7 +351,7 @@ function ViewEditor({ setup, onChange }: EditorProps) {
           <Select<string>
             ariaLabel="Sort by"
             value={setup.sort?.col ?? NONE}
-            options={[{ value: NONE, label: 'as they come' }, { value: NAME_COL, label: setup.manual ? 'name' : 'title' }, ...setup.cols.map((c) => ({ value: c.id, label: colName(c) }))]}
+            options={[{ value: NONE, label: 'as they come' }, { value: NAME_COL, label: setup.manual ? 'name' : 'title' }, ...setup.cols.map((c) => ({ value: c.id, label: colFullName(c) }))]}
             onChange={(v) => onChange('sort', v === NONE ? undefined : { col: v, ...(setup.sort?.desc ? { desc: true } : {}) })}
           />
           {setup.sort && (

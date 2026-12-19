@@ -7,9 +7,11 @@ import { OWN_TYPE_NAME_MAX } from './limits'
 import { isOwnTypeId } from './ownTypes'
 import { kept } from './words'
 import { typesInOrder } from './cardTypes'
+import { fieldAt, isOwnRef, ownValue, type OwnRef } from './cardFields'
 
 export const RULE_FIELDS = ['plane', 'type', 'status', 'tag', 'title'] as const
-export type RuleField = (typeof RULE_FIELDS)[number]
+// One of those, or a choice of a workspace's own type (`ct-revenue:decision`, card-types.md §8).
+export type RuleField = (typeof RULE_FIELDS)[number] | OwnRef
 
 export type Rule = {
   field: RuleField
@@ -65,12 +67,15 @@ function meets(c: Card, r: Rule) {
       hit = !words || c.title.toLowerCase().includes(words)
       break
     }
+    default:
+      hit = v.includes(String(ownValue(c, r.field) ?? ''))
   }
   return r.not ? !hit : hit
 }
 
-// A rule with nothing picked yet doesn't narrow anything: it's being set up.
-const active = (r: Rule) => r.values.some((x) => x.trim())
+// A rule with nothing picked yet doesn't narrow anything: it's being set up; nor does one on a field that is gone, or no
+// longer a choice.
+const active = (r: Rule) => r.values.some((x) => x.trim()) && (!isOwnRef(r.field) || fieldAt(r.field)?.field.kind === 'choice')
 
 const matches = (c: Card, rules: Rule[]) => rules.every((r) => !active(r) || meets(c, r))
 
@@ -122,5 +127,7 @@ export function choicesOf(field: RuleField, cards: Card[], planes: { id: string;
       return [...new Set(cards.flatMap((c) => c.tags ?? []))].sort().map((t) => ({ value: t, label: `#${t}` }))
     case 'title':
       return []
+    default:
+      return (fieldAt(field)?.field.options ?? []).map((o) => ({ value: o, label: o }))
   }
 }

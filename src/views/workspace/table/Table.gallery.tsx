@@ -1,5 +1,6 @@
 import { example } from '../../../gallery/example'
 import { onCanvas, P } from '../../../gallery/canvas'
+import { DEALS_TABLE } from '../../../gallery/panels'
 
 export default example({
   name: 'Table',
@@ -17,6 +18,8 @@ export default example({
         click('button[data-cell][data-kind="number"]')
       },
     },
+    // D-499 phase 8: a workspace's own type's fields as columns, sorted by its number, one whose field is gone.
+    'a made type’s fields': onCanvas({ only: [P.table], focus: P.table, change: DEALS_TABLE }),
     unframed: onCanvas({ only: [P.table], open: [P.table] }),
     'edit mode': onCanvas({ only: [P.table], edit: [P.table], selected: P.table }),
   },

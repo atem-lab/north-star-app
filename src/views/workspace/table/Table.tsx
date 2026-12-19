@@ -89,7 +89,8 @@ const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1))
 // What a row reads in a column, as text: for a card's field, and for sorting.
 export type FieldText = (row: Row, field: NonNullable<Column['field']>) => string
 export function useFieldText(): FieldText {
-  const { pieces, evidence } = useWs()
+  // `cardTypes`: a column of an own type's field reads by its type (a choice's order, a name).
+  const { pieces, evidence, cardTypes } = useWs()
   return useMemo(() => {
     const planeName = new Map(pieces.filter((p) => kindOfPiece(p) === 'plane').map((p) => [p.id, p.name || 'unnamed plane']))
     const learned = new Map<string, { supports: number; contradicts: number }>()
@@ -101,7 +102,8 @@ export function useFieldText(): FieldText {
     // Every plane it's on, its home first (D-281).
     const ctx: FieldCtx = { planes: (c) => (c.planes ?? [c.pieceId]).map((p) => planeName.get(p) ?? ''), proof: (c) => learned.get(c.id) }
     return (row: Row, field: NonNullable<Column['field']>): string => fieldText(ctx, row.card, field)
-  }, [pieces, evidence])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- cardTypes: what fieldText reads through the registry
+  }, [pieces, evidence, cardTypes])
 }
 
 // A table's rows, in its source's order or sorted by a column (model/table.ts' sortedRows, the agent's reading too).

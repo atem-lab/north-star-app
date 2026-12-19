@@ -11,7 +11,8 @@ import type { Cell, Step } from './matrix'
 import { newId, SCALES } from './scales'
 import { statusOf, type Row, type Rule, type Source } from './source'
 import type { Card } from './cards'
-import { typeOfRole } from './cardTypes'
+import { typeOfRole, typeWord } from './cardTypes'
+import { fieldFullName, fieldName, isOwnRef, ownSortKey, ownValue, type OwnRef } from './cardFields'
 
 export { FIELDS, OWN_KINDS, COL_W } from './shapes'
 export type { Field, OwnKind } from './shapes'
@@ -19,10 +20,12 @@ import type { Field, OwnKind } from './shapes'
 import { TABLE_COL_NAME_MAX as COL_NAME_MAX } from './limits'
 export { COL_NAME_MAX }
 
+export type FieldRef = Field | OwnRef
+
 export type Column = {
   id: string
-  // A card's field; or, without one, a column of its own.
-  field?: Field
+  // A card's field (every card's, or a workspace's own type's, D-499 phase 8); or, without one, a column of its own.
+  field?: FieldRef
   name?: string
   kind?: OwnKind
   // A scale's steps, low to high (kept when the kind changes, so changing back finds them).
@@ -53,10 +56,12 @@ export const NAME_COL = 'name'
 // The page sizes the dock offers (D-213).
 
 // What a column is called in its head.
-export const colName = (c: Column) => c.name || c.field || 'column'
+export const colName = (c: Column) => c.name || (c.field && fieldName(c.field)) || 'column'
+// Said in full where columns are listed: an own type's field with its type.
+export const colFullName = (c: Column) => (c.field && !c.name ? fieldFullName(c.field) : colName(c))
 
 const own = (id: () => string, name: string, kind: OwnKind, extra: Partial<Column> = {}): Column => ({ id: id(), name, kind, ...extra })
-const field = (id: () => string, f: Field): Column => ({ id: id(), field: f })
+const field = (id: () => string, f: FieldRef): Column => ({ id: id(), field: f })
 const rule = (r: Rule) => r
 
 // Setups to start from; the setup changes any of it after.
@@ -135,11 +140,12 @@ export type FieldCtx = {
 }
 
 // A card's field as its column shows it.
-export function fieldText(ctx: FieldCtx, c: Card | undefined, field: Field): string {
+export function fieldText(ctx: FieldCtx, c: Card | undefined, field: FieldRef): string {
   if (!c) return ''
+  if (isOwnRef(field)) return String(ownValue(c, field) ?? '')
   switch (field) {
     case 'type':
-      return c.type
+      return typeWord(c.type)
     case 'plane':
       return ctx.planes(c).filter(Boolean).join(', ')
     case 'status':
@@ -158,8 +164,9 @@ export function fieldText(ctx: FieldCtx, c: Card | undefined, field: Field): str
 }
 
 // What a row sorts by in a column: text in lower case, a step's place on its scale, a number, a check as 1; '' = empty.
-export function sortKey(col: Column | typeof NAME_COL, row: Row, text: (row: Row, field: Field) => string, byKey: Map<string, Cell>): string | number {
+export function sortKey(col: Column | typeof NAME_COL, row: Row, text: (row: Row, field: FieldRef) => string, byKey: Map<string, Cell>): string | number {
   if (col === NAME_COL) return row.name.toLowerCase()
+  if (isOwnRef(col.field)) return ownSortKey(row.card, col.field)
   if (col.field) return text(row, col.field).toLowerCase()
   const v = readOwn(col, cellAt(byKey, row.key, col.id))
   if (v.step) return (col.steps ?? DEFAULT_STEPS).indexOf(v.step)
@@ -169,7 +176,7 @@ export function sortKey(col: Column | typeof NAME_COL, row: Row, text: (row: Row
 }
 
 // The rows as the table's sort says (its source's order without one); empty ones last, whichever way.
-export function sortedRows(setup: TableSetup, rows: Row[], text: (row: Row, field: Field) => string, byKey: Map<string, Cell>): Row[] {
+export function sortedRows(setup: TableSetup, rows: Row[], text: (row: Row, field: FieldRef) => string, byKey: Map<string, Cell>): Row[] {
   const s = setup.sort
   const col = s && (s.col === NAME_COL ? NAME_COL : setup.cols.find((c) => c.id === s.col))
   if (!s || !col) return rows

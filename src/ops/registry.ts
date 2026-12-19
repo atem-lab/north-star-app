@@ -152,12 +152,12 @@ const matrixOptions = (nullable: boolean): Record<string, ArgSchema> => {
   }
 }
 const ruleSpec = obj(
-  { field: { type: 'string', enum: RULE_FIELDS }, not: b('is not'), values: { type: 'array', items: s(), description: 'any of these: plane ids or names, card types, statuses, tags; title: the words it holds' } },
+  { field: { anyOf: [{ type: 'string', enum: RULE_FIELDS }, s('a made type\'s choice: "Type: Field"')] }, not: b('is not'), values: { type: 'array', items: s(), description: "any of these: plane ids or names, card types, statuses, tags, the choice's values; title: the words it holds" } },
   ['field', 'values'],
 )
 const columnSpec = obj(
   {
-    field: { type: 'string', enum: FIELDS, description: "a card field, shown read-only (leave kind out)" },
+    field: { anyOf: [{ type: 'string', enum: FIELDS }, s('a made type\'s field: "Type: Field"')], description: 'a card field, shown read-only (leave kind out)' },
     name: s('its head'),
     kind: { type: 'string', enum: OWN_KINDS, description: 'a column of its own: its values (name needed)' },
     unit: s('number columns'),
