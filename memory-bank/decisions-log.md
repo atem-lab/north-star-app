@@ -9468,7 +9468,8 @@ The normal chat stays (Q-044); this only cleans it.
   refusal tell the model to say only what comes of it. *Not measured on a real model:* it may still list them at times.
 - **Also:** the canvas's preview marks were drawn over the agent as the whole window; not drawn there now.
 **Checked:** unit tests, two situations (agentChat), the agent's flows, screenshots on the stub (dark, light, a phone).
-**Not yet:** the marks' and the agent's tags on the canvas are still mono, as people's are.
+**Tags too (2026-12-19):** the preview's tags, the agent's ghost's and people's name tags on the canvas, and the small
+mono bits left in the card's and the task's panel and the agent's usage line, are Inter; a key's field stays mono.
 **Then (the user: "tam ekrandaki değişiklik oklarını da düzelt"):** from the whole window the changes' arrows bring the box
 back and go to each change (they did before, but the conversation jumped to its start, the card could land under the box
 and its marks ran over it). Now what is shown waits for the box to stand in its place (`seeCanvas`), the box with a job's

@@ -8,7 +8,7 @@
 /* A day picked with the browser's own calendar, in our field's look. */
 .date {
   width: auto;
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Light's own picker, except on the ground, which is dark in both themes (D-421). */
