@@ -25,7 +25,10 @@ import { create } from 'zustand'
 import { AnimatePresence } from 'motion/react'
 import { closePlace, dragPlace, dropPlace, PLACE_NAME, placeEdge, setPage, staysPage, usePlace, type Place } from './placeStore'
 import { TasksPlace } from '../deck/TasksPlace'
-import { DocsHeadTools, DocsPlace } from '../documents/DocsPlace'
+import { DocsHeadTools } from '../documents/DocMakers'
+import { docsPlace } from '../documents/documents.parts'
+import { PartView } from '../../../ui/patterns/PartView'
+import { Soft } from '../../../ui/primitives/Soft'
 import { usePageHost } from './pageHost'
 import styles from './Places.module.css'
 
@@ -234,6 +237,26 @@ function TalkHost() {
   return <div ref={(el) => usePageHost.setState({ el })} className={styles.talkHost} />
 }
 
+// Docs' code comes when Docs is opened (D-458). As the page its head, with the way back, is there before it, and if it
+// can't be fetched; beside the canvas the column has it.
+function Docs({ page }: { page?: boolean }) {
+  const around = (what: ReactNode) => {
+    const room = <div className={styles.coming}>{what}</div>
+    return page ? (
+      <PlaceSpread side={<><PlaceHead place="docs" />{room}</>} picked={false}>
+        {null}
+      </PlaceSpread>
+    ) : (
+      room
+    )
+  }
+  return (
+    <PartView of={docsPlace} shape={<Soft lines={6} />} around={around}>
+      {(m) => <m.DocsPlace page={page} />}
+    </PartView>
+  )
+}
+
 export function Places({ editor }: { editor: boolean }) {
   const { open, page } = usePlace()
   // A window made as narrow as a phone's: the column is the whole screen there.
@@ -251,7 +274,7 @@ export function Places({ editor }: { editor: boolean }) {
     <>
       {shown && (
         <PlacePage place={shown}>
-          {shown === 'talk' ? <TalkHost /> : shown === 'tasks' ? <TasksPlace page editor={editor} head={() => null} /> : <DocsPlace page />}
+          {shown === 'talk' ? <TalkHost /> : shown === 'tasks' ? <TasksPlace page editor={editor} head={() => null} /> : <Docs page />}
         </PlacePage>
       )}
       <AnimatePresence>
@@ -271,7 +294,7 @@ export function Places({ editor }: { editor: boolean }) {
         )}
         {open === 'docs' && !page && (
           <PlaceColumn key="docs" place="docs" tools={<DocsHeadTools />}>
-            <DocsPlace />
+            <Docs />
           </PlaceColumn>
         )}
       </AnimatePresence>

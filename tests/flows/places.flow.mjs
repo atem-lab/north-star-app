@@ -126,7 +126,7 @@ export default [
     },
   },
   {
-    name: 'places 4 Docs as the page: a document dragged into a folder in the tree, a folder into another, never into itself; Escape puts it back; ⌘Z undoes it; a folder renamed in the tree',
+    name: 'places 4 Docs as the page: a document dragged into a folder in the tree, a folder into another, never into itself; Escape puts it back; ⌘Z undoes it; a folder renamed in the tree; moved from its row with the keyboard',
     seed: DECK,
     open: at('docs'),
     async run(f) {
@@ -180,6 +180,17 @@ export default [
       await type(f, 'Papers')
       await f.key('Enter')
       await f.until('renamed where it stands', () => says(f, TREE, 'Papers'))
+
+      // The same without dragging: the row's own tool, with the keyboard alone.
+      const before = await steps(f)
+      await f.read(() => document.querySelector('button[aria-label="Move Stall rules into a folder"]').focus())
+      await f.key('Enter')
+      await f.until('the folders it may go into', async () => (await f.count('[role="menu"], [role="listbox"]')) > 0)
+      for (let i = 0; i < 5 && !(await f.read(() => (document.activeElement?.innerText ?? '').includes('Berlin / Papers') || !!document.querySelector('[data-active]')?.innerText?.includes('Berlin / Papers'))); i++) await f.key('ArrowDown')
+      await f.key('Enter')
+      await f.until('Stall rules is in Papers, one undo step', async () => !(await listed('Stall rules')) && (await steps(f)) === before + 1)
+      await undo(f)
+      await f.until('⌘Z brings it back again', () => listed('Stall rules'))
       await leave(f, 'Docs')
     },
   },

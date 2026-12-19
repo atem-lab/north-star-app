@@ -212,14 +212,16 @@ async function run(s) {
       let left = []
       await until('', async () => !(left = await unseen()).length, 3000).catch(() => said.push(`a finger can press what it can't see: ${left.slice(0, 5).join(', ')}`))
     }
-    // The keyboard reaches the page: Tab lands on something seen (last: it moves the focus).
-    await page.keyboard.press('Tab')
-    const reached = await page.evaluate(() => {
+    // The keyboard reaches the page: Tab lands on something seen (last: it moves the focus). A press
+    // is lost while a frame in the page (a live site) is still being set up, so one that reached nothing is pressed again.
+    const tab = async () => (await page.keyboard.press('Tab'), page.evaluate(() => {
       const el = document.activeElement
       if (!el || el === document.body) return 'nothing'
       const r = el.getBoundingClientRect()
       return r.width && r.height && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight ? '' : `"${(el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 40)}", out of sight`
-    })
+    }))
+    let reached = await tab()
+    if (reached === 'nothing') await until('', async () => (reached = await tab()) !== 'nothing', 3000).catch(() => {})
     if (reached) said.push(`Tab reaches ${reached}`)
   } catch (e) {
     said.unshift(e.message.slice(0, 700))

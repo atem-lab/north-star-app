@@ -12,7 +12,7 @@ import { useEffect, useLayoutEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { usePlace, type Place } from './placeStore'
 import { useThreadView } from '../threads/threadView'
-import { useDocsAt } from '../documents/DocsPlace'
+import { useDocsAt } from '../documents/docsAt'
 
 const KEYS = ['place', 'page', 'thread', 'deck', 'days', 'linked', 'doc', 'folder'] as const
 const PLACES: readonly Place[] = ['talk', 'tasks', 'docs']

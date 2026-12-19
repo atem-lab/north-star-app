@@ -5,7 +5,7 @@ import { PEOPLE } from '../../../demo/fixtures/pazar'
 import type { WithId } from '../../../data/hooks'
 import type { Doc } from '../../../data/documents'
 import { usePlace } from '../places/placeStore'
-import { useDocsAt } from './DocsPlace'
+import { useDocsAt } from './docsAt'
 
 type At = Partial<ReturnType<typeof useDocsAt.getState>>
 const open = (page: boolean, at: At = {}) => () => (docTexts(), usePlace.setState({ open: 'docs', page }), useDocsAt.setState({ view: 'list', writing: null, ...at }))

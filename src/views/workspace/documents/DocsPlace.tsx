@@ -3,24 +3,23 @@
 // over them, one find; a row opens the document in the list's place (`‹ docs` back). As the page (D-457) it is a file
 // explorer (the folders' tree, the path, the list): see DocsPage below. Writing in one: on the page where it's read
 // (D-460); beside the canvas the reader window's (`edit`, D-371, D-373).
-// DocsTools: what makes things, in the HUD's middle while Docs is the page: a folder, a document written, an upload.
+// A part (documents.parts.ts, D-458): fetched when Docs is opened. Where it is is docsAt.ts, what makes things DocMakers.tsx.
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react'
-import { create } from 'zustand'
 import { learn } from '../../../onboarding/events'
 import type { WithId } from '../../../data/hooks'
-import { DOC_LIMITS, FILES_TAKEN, filesAvailable, linkHost, newDocument, renameDocument, useDocBody, useFileUrl, type Doc } from '../../../data/documents'
-import { deleteFolder, makeFolder, moveDocument, renameFolder, type Folder } from '../../../data/folders'
+import { DOC_LIMITS, filesAvailable, linkHost, renameDocument, useDocBody, useFileUrl, type Doc } from '../../../data/documents'
+import { deleteFolder, moveDocument, renameFolder, type Folder } from '../../../data/folders'
 import { roleOf } from '../../../data/workspaces'
 import { NOTES_ID } from '../../../model/notes'
 import { FOLDER_NAME_MAX } from '../../../model/limits'
 import { plural } from '../../../model/words'
-import { KEY, keepLocal, readLocal } from '../../../state/local'
 import { isReducedMotion } from '../../../state/motion'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import { Select } from '../../../ui/patterns/Select'
+import { Menu } from '../../../ui/patterns/Menu'
+import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { Console } from '../../../ui/patterns/Console'
 import { useAuth } from '../../../data/auth'
-import { authorName } from '../../../model/words'
 import { useWs } from '../canvas/context'
 import { ago } from '../../../ui/foundation/ago'
 import { stopCanvas } from '../../../ui/foundation/canvasGuard'
@@ -30,18 +29,19 @@ import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Choice } from '../../../ui/primitives/Choice'
 import { Label } from '../../../ui/primitives/Label'
 import { Empty } from '../../../ui/primitives/Empty'
-import { BinIcon, DownloadIcon, EditIcon, FolderIcon, MicIcon, WriteIcon } from '../../../ui/primitives/hudIcons'
+import { BinIcon, EditIcon, FolderIcon, MoveIcon } from '../../../ui/primitives/hudIcons'
 import { CardRow } from '../cards/CardRow'
 import { PlaceFind, PlaceHead, PlaceSpread } from '../places/Places'
-import { setPage, usePlace } from '../places/placeStore'
+import { setPage } from '../places/placeStore'
 import { DocContent, KindMark, lengthOf } from './DocContent'
 import { DocRead } from './DocumentPiece'
 import { DocWrite } from './DocReader'
-import { readDoc, uploadFiles, useDocActions, type DocAct } from './Documents'
-import { record } from './recording'
+import { readDoc, useDocActions, type DocAct } from './Documents'
 import styles from './DocsPlace.module.css'
 import { isMedia } from '../../../model/pieces'
-import { carry, folderPath, useCarried, type Carried } from './folderDrag'
+import { carry, folderPath, mayGoInto, moveInto, useCarried, type Carried } from './folderDrag'
+import { inTree, setView, useDocsAt } from './docsAt'
+import { UPLOAD_HINT, useDocMakers, useUpload } from './DocMakers'
 import { DUR } from '../../../ui/foundation/motion'
 
 const KIND_WORD: Record<Doc['kind'], string> = { markdown: 'md', report: 'report', image: 'image', pdf: 'pdf', link: 'link', audio: 'recording' }
@@ -57,42 +57,41 @@ function Reading({ d }: { d: WithId<Doc> }) {
 const mayMoveDoc = (d: Pick<Doc, 'uid' | 'shared'> & { id: string }, me: string | undefined, role: string | undefined) =>
   d.id !== NOTES_ID && ((!!me && d.uid === me) || (d.shared && (role === 'owner' || role === 'editor')))
 
-// Where Docs is: the folder open (null: the top) and the document read. Kept while Docs is closed and opened again.
-// `q`: what's being found; `kind`: only that kind shown; `view`: the page's documents as lines or as sheets (kept in
-// this browser); `writing`: the document being written on the page (D-460), written only while it's the one read.
-const VIEW_KEY = KEY.docsView
-export const useDocsAt = create<{ folder: string | null; open: string | null; renaming: string | null; writing: string | null; q: string; kind: Doc['kind'] | null; view: 'list' | 'shelf' }>(() => ({
-  folder: null,
-  open: null,
-  renaming: null,
-  writing: null,
-  q: '',
-  kind: null,
-  view: readLocal(VIEW_KEY) === 'shelf' ? 'shelf' : 'list',
-}))
-const setView = (view: 'list' | 'shelf') => (useDocsAt.setState({ view }), keepLocal(VIEW_KEY, view))
-
 // How many documents are in a folder, its folders' too.
 const countIn = (id: string, folders: WithId<Folder>[], docs: WithId<Doc>[]): number =>
   docs.filter((d) => d.folderId === id).length + folders.filter((f) => f.parent === id).reduce((n, f) => n + countIn(f.id, folders, docs), 0)
 // A document whose folder is gone stands at the top.
 const folderOf = (d: WithId<Doc>, folders: WithId<Folder>[]) => (d.folderId && folders.some((f) => f.id === d.folderId) ? d.folderId : null)
 
-// Holding a row to drag it into a folder (folderDrag.ts), on the page and for who may move it.
+const TOP = 'All files'
+const pathSaid = (id: string, folders: WithId<Folder>[]) => folderPath(id, folders).map((x) => x.name).join(' / ')
+
+// Holding a row to drag it into a folder (folderDrag.ts), on the page and for who may move it (not what its menu holds).
 function useCarry(c: Carried, may: boolean) {
   const { wid, folders } = useWs()
   const held = useCarried((s) => s.held?.id === c.id)
-  return may ? { 'data-held': held || undefined, onPointerDown: (e: PointerEvent) => carry(e, wid, c, folders) } : undefined
+  return may ? { 'data-held': held || undefined, onPointerDown: (e: PointerEvent) => e.currentTarget.contains(e.target as Node) && carry(e, wid, c, folders) } : undefined
 }
-const useCarryDoc = (d: WithId<Doc>) => {
+const useDocMove = (d: WithId<Doc>) => {
   const { folders, workspace } = useWs()
   const { user } = useAuth()
-  return useCarry({ id: d.id, name: d.title || 'untitled', from: folderOf(d, folders) }, mayMoveDoc(d, user?.id, roleOf(workspace, user?.id) ?? undefined))
+  const c = { id: d.id, name: d.title || 'untitled', from: folderOf(d, folders) }
+  return [c, mayMoveDoc(d, user?.id, roleOf(workspace, user?.id) ?? undefined)] as const
 }
+const useCarryDoc = (d: WithId<Doc>) => useCarry(...useDocMove(d))
+
+// The same move without dragging, for a finger and the keyboard: the folders it may go into, picked from a list.
+function MoveTo({ c }: { c: Carried }) {
+  const { wid, folders } = useWs()
+  const items = [{ id: null, label: TOP }, ...folders.map((f) => ({ id: f.id, label: pathSaid(f.id, folders) })).sort((a, b) => a.label.localeCompare(b.label))]
+    .filter((x) => mayGoInto(c, x.id, folders))
+    .map((x) => ({ key: x.id ?? TOP, label: x.label, icon: <FolderIcon />, onSelect: () => void moveInto(wid, c, x.id) }))
+  if (!items.length) return null
+  return <Menu icon quiet alignEnd label={<MoveIcon />} ariaLabel={`Move ${c.name} into a folder`} head={<MenuHead name={c.name} meta={`in ${c.from ? pathSaid(c.from, folders) : TOP}, move it to`} />} items={items} />
+}
+
 // What takes it (null: the top), lit while it would.
 const useTakes = (id: string | null) => ({ 'data-into': id ?? '', 'data-over': useCarried((s) => s.into === id) || undefined })
-// A folder renamed in the tree, not in the list: `renaming` says which of the two.
-const inTree = (id: string) => `tree:${id}`
 
 function Crumbs({ at, folders }: { at: string | null; folders: WithId<Folder>[] }) {
   return (
@@ -129,7 +128,8 @@ function FolderRow({ f, count, editor, line }: { f: WithId<Folder>; count: numbe
   const { user } = useAuth()
   const role = roleOf(useWs().workspace, user?.id) ?? undefined
   const renaming = useDocsAt((s) => s.renaming === f.id)
-  const held = useCarry({ id: f.id, name: f.name, from: f.parent ?? null, folder: true }, editor && !!line)
+  const c = { id: f.id, name: f.name, from: f.parent ?? null, folder: true }
+  const held = useCarry(c, editor && !!line)
   const takes = useTakes(f.id)
   if (renaming)
     return (
@@ -166,6 +166,7 @@ function FolderRow({ f, count, editor, line }: { f: WithId<Folder>; count: numbe
       {editor && (
         <span className={styles.rowTools}>
           <RenameFolder f={f} />
+          <MoveTo c={c} />
           <Button
             icon
             tone="danger"
@@ -308,7 +309,6 @@ export function DocsPlace({ page = false }: { page?: boolean }) {
 const KIND_NAME: Record<Doc['kind'], string> = { markdown: 'md', report: 'reports', image: 'images', pdf: 'pdfs', link: 'links', audio: 'recordings' }
 const ALL_KINDS = 'all'
 const VIEWS = ['list', 'shelf'] as const
-const TOP = 'All files'
 
 // Going somewhere in Docs: a folder (null: the top) closes the document read and ends the find.
 const goFolder = (folder: string | null) => useDocsAt.setState({ folder, open: null, q: '' })
@@ -618,7 +618,8 @@ const OnlyYou = () => (
 
 const RowTools = ({ d }: { d: WithId<Doc> }) => {
   const acts = useDocActions(d)
-  if (!acts.rename && !acts.remove) return null
+  const [c, may] = useDocMove(d)
+  if (!acts.rename && !acts.remove && !may) return null
   return (
     <span className={styles.rowTools}>
       {acts.rename && (
@@ -626,6 +627,7 @@ const RowTools = ({ d }: { d: WithId<Doc> }) => {
           <EditIcon />
         </Button>
       )}
+      {may && <MoveTo c={c} />}
       {acts.remove && (
         <Button icon tone="danger" aria-label={`Delete ${d.title}`} title={acts.remove.title} onClick={acts.remove.run}>
           <BinIcon />
@@ -772,7 +774,7 @@ function DocDock({ d }: { d: WithId<Doc> }) {
   const { user } = useAuth()
   const acts = useDocActions(d)
   const may = mayMoveDoc(d, user?.id, roleOf(workspace, user?.id) ?? undefined)
-  const options = [{ value: '', label: 'All files' }, ...folders.map((f) => ({ value: f.id, label: folderPath(f.id, folders).map((x) => x.name).join(' / ') }))]
+  const options = [{ value: '', label: 'All files' }, ...folders.map((f) => ({ value: f.id, label: pathSaid(f.id, folders) }))]
   const writing = useWritten(d)
   const act = (a: DocAct | undefined, run = a?.run) =>
     a && (
@@ -807,38 +809,6 @@ function DocDock({ d }: { d: WithId<Doc> }) {
   )
 }
 
-// What makes things in Docs, for its head, its empty state and the HUD's middle: a document written into the folder
-// open (opened to be written: on the page where it will be read, beside the canvas in the reader's window), and for
-// owners and editors a folder there (its name typed at once: in the list, or in the tree while a document or what was
-// found has the list's place).
-function useDocMakers() {
-  const { wid, workspace } = useWs()
-  const { user } = useAuth()
-  const role = roleOf(workspace, user?.id)
-  return {
-    user,
-    write: () => user && void newDocument(wid, { uid: user.id, name: authorName(user) }).then(async (id) => (await placeNew(wid, id), usePlace.getState().page ? useDocsAt.setState({ open: id, writing: id, q: '' }) : readDoc(id, true))),
-    // A recording made into the folder open (D-519), private as every document made here.
-    record: () => user && record(wid, { uid: user.id, name: authorName(user) }, { to: 'docs', folder: useDocsAt.getState().folder }),
-    folder: role === 'owner' || role === 'editor' ? () => user && void makeFolder(wid, useDocsAt.getState().folder, 'untitled folder', user.id).then((id) => useDocsAt.setState((s) => ({ renaming: usePlace.getState().page && (s.open || s.q) ? inTree(id) : id }))) : null,
-  }
-}
-
-// Docs' own tools in its head beside the canvas (D-419; on the page they're the HUD's middle): a new folder, write.
-export function DocsHeadTools() {
-  const make = useDocMakers()
-  if (!make.user) return null
-  return (
-    <>
-      {make.folder && <Button onClick={make.folder}>+ folder</Button>}
-      <Button onClick={make.write}>write</Button>
-      <Button onClick={make.record} title={RECORD_HINT}>
-        record
-      </Button>
-    </>
-  )
-}
-
 // An empty folder's (or Docs') first step beside the canvas: write a document into it.
 function FirstDoc() {
   const make = useDocMakers()
@@ -865,63 +835,5 @@ function FirstSteps() {
       </Button>
       {picker}
     </ButtonGroup>
-  )
-}
-
-// A document made while a folder is open goes into it.
-const placeNew = async (wid: string, id: string) => {
-  const folder = useDocsAt.getState().folder
-  if (folder) await moveDocument(wid, id, folder)
-}
-
-const RECORD_HINT = 'record what is said here (only you hear it until you share it)'
-const UPLOAD_HINT = filesAvailable ? 'add .md files, images, PDFs and recordings' : 'add .md files (the rest comes with Storage)'
-// Uploading: what opens the file picker, and the picker itself (never drawn), to put beside the button.
-function useUpload() {
-  const { wid } = useWs()
-  const { user } = useAuth()
-  const input = useRef<HTMLInputElement>(null)
-  const picker = (
-    <input /* kit-ok: the hidden file picker an upload button opens */
-      ref={input}
-      type="file"
-      multiple
-      accept={FILES_TAKEN}
-      hidden
-      className={styles.picker}
-      onChange={(e) => {
-        const files = [...(e.target.files ?? [])]
-        e.target.value = ''
-        if (files.length && user) void uploadFiles(wid, { uid: user.id, name: authorName(user) }, files).then((ids) => ids.forEach((id) => void placeNew(wid, id)))
-      }}
-    />
-  )
-  return [() => input.current?.click(), picker] as const
-}
-
-// The page's actions (the HUD's middle while Docs is the page): what makes things: a folder here, a document written
-// (private until shared), files brought in.
-export function DocsTools() {
-  const make = useDocMakers()
-  const [pick, picker] = useUpload()
-  if (!make.user) return null
-  return (
-    <>
-      {make.folder && (
-        <Button icon size="md" label="New folder" title="a new folder here" onClick={make.folder}>
-          <FolderIcon />
-        </Button>
-      )}
-      <Button icon size="md" label="Write a document" title="write a new document (only you see it until you share it)" onClick={make.write}>
-        <WriteIcon />
-      </Button>
-      <Button icon size="md" label="Upload documents" title={UPLOAD_HINT} onClick={pick}>
-        <DownloadIcon />
-      </Button>
-      <Button icon size="md" label="Record" title={RECORD_HINT} onClick={make.record}>
-        <MicIcon />
-      </Button>
-      {picker}
-    </>
   )
 }

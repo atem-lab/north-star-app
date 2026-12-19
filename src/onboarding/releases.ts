@@ -26,7 +26,7 @@ export const RELEASES: readonly Release[] = [
     title: 'Folders you can drag',
     items: [
       // D-459's tree: dragged and renamed.
-      { title: 'Drag into a folder', tab: 'folders', line: 'With Docs as the whole window, drag a document or a folder into another. The pencil in the tree renames a folder.', lessons: ['docs'] },
+      { title: 'Drag into a folder', tab: 'folders', line: "As the whole window, drag a document or folder into another; on a phone, use its row's arrow. The tree's pencil renames a folder.", lessons: ['docs'] },
     ],
   },
   {

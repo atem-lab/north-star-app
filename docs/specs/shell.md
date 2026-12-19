@@ -139,7 +139,9 @@ nothing changed.
   where it stands in the tree; a new folder is named there while a document or what was found has the list's place.
 - **Under a finger (2026-12-19)** a row's rename and delete are always there, the row ending before them: they only showed
   to a pointer that hovers, so a tap on a row's end pressed a delete nobody saw.
-- Not yet: the tree's width; moving a folder by the keyboard or by touch (a document's dock has its folder list).
+- **Moved without dragging (2026-12-19).** A row's end has `move` between rename and delete, beside the canvas, on the page
+  and on a phone: a menu of the folders it may go into, for a finger and the keyboard.
+- Not yet: the tree's width.
 
 ## The address (D-423, 2026-11-20)
 

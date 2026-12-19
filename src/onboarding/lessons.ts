@@ -489,11 +489,11 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'docs', v: 9, format: 'lesson', roles: ALL, area: 'decks', since: 'D-232, D-412, D-415, D-457, D-459, D-460, D-516, D-519',
+    id: 'docs', v: 10, format: 'lesson', roles: ALL, area: 'decks', since: 'D-232, D-412, D-415, D-457, D-459, D-460, D-516, D-519',
     trigger: [{ event: 'docs-open' }],
     pages: [
       { title: 'Docs', tab: 'docs', body: 'Every document you may see, the shared ones and your own, in folders. A row opens it here; `open ↗` gives it its window, to write in, share or place.' },
-      { roles: EDITORS, title: 'Folders', tab: 'folders', body: "Press the arrows: Docs takes the whole window, folders at the left. Drag a document or a folder into another; a folder's pencil renames it. The left edge's tools make a folder, write, upload or record." },
+      { roles: EDITORS, title: 'Folders', tab: 'folders', body: "Press the arrows: Docs takes the whole window, folders at the left. Drag a document or a folder into another, or move it with its row's arrow. The left edge's tools make a folder, write, upload or record." },
     ],
   },
   {

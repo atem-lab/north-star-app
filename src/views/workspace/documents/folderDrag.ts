@@ -1,6 +1,7 @@
 // A document or a folder held and dragged into another folder, on Docs' page (D-459, docs/specs/shell.md): its row in the
 // list, its sheet or its line in the tree is held; a folder in the tree, in the list or in the path takes it. What takes
-// it says so with `data-into` (its id, '' the top). A finger scrolls, so it never drags.
+// it says so with `data-into` (its id, '' the top). A finger scrolls, so it never drags: it has `move to` at the
+// row's end (DocsPlace's MoveTo), as the keyboard has.
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import { create } from 'zustand'
 import type { WithId } from '../../../data/hooks'
@@ -19,6 +20,9 @@ export const folderPath = (id: string | null, folders: WithId<Folder>[]) => {
 export type Carried = { id: string; name: string; from: string | null; folder?: boolean }
 // Where it may go: anywhere but where it is, and a folder never into itself or what's in it.
 export const mayGoInto = (c: Carried, into: string | null, folders: WithId<Folder>[]) => into !== c.from && !(c.folder && folderPath(into, folders).some((f) => f.id === c.id))
+
+// Moved there. Refused, the foot says why (history.ts) and it's where it was.
+export const moveInto = (wid: string, c: Carried, into: string | null) => (c.folder ? moveFolder : moveDocument)(wid, c.id, into).catch(() => {})
 
 // What's held, where the pointer is, and the folder under it that takes it (undefined: none).
 export const useCarried = create<{ held: (Carried & { x: number; y: number }) | null; into: string | null | undefined }>(() => ({ held: null, into: undefined }))
@@ -43,8 +47,7 @@ export function carry(e: ReactPointerEvent, wid: string, c: Carried, folders: Wi
       swallowClick()
       const { into } = useCarried.getState()
       end()
-      // Refused, the foot says why (history.ts) and it's back where it was.
-      if (into !== undefined && ev.type === 'pointerup') (c.folder ? moveFolder : moveDocument)(wid, c.id, into).catch(() => {})
+      if (into !== undefined && ev.type === 'pointerup') moveInto(wid, c, into)
     },
   )
 }
