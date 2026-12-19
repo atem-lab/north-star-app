@@ -125,7 +125,7 @@ limited per day. Its file goes to Storage like any upload.
 | M3 | Recordings: uploaded and recorded in the app, the waveform piece, playing while you move | medium |
 | M3b | Video by link (YouTube, Vimeo, Loom), our controls on the canvas | medium |
 | M4 | Pins (§4.1), then clips and crops (§4.2); a recording written out (§4.5), a cost; planned in §8e | medium |
-| M5 | Site pictures on the server, kept over time (§4.4) | medium, a cost |
+| M5 | Site pictures on the server, kept over time (§4.4); proposed in §8f | medium, a cost |
 | M6 | Uploaded video, streamed (§6); watching together (§4.3) | large |
 | M7 | Click-through mocks (§4.6), only if wanted then | large |
 
@@ -493,6 +493,79 @@ watching together (M6).
    today and stops on 2027-02-26. Recommendation: the pauses.
 2. **A pin on the item**, so it shows in every piece of it, or only on the piece it was put on. Recommendation: the item.
 3. **The workspace's key pays for writing out only once the owners tick it.** Recommendation: yes.
+
+## 8f. M5, step by step (proposed 2026-12-19, nothing built; its three questions are Q-045)
+
+A link on the canvas can show **its page as it looks**, and keep how it looked: a competitor's pricing page in March beside
+today's, and what its words said then. For sites that can't be framed (10 of 12, §2) it is the only way to see them here.
+
+**Measured before planning** (2026-12-19, ten real sites, an invisible Chrome on this computer saying it is one):
+- **Six came out usable** (Stripe, Notion, Linear, Hacker News, Datentreiber, HubSpot's prices), four of them with a cookie
+  box over a part. **Three turned it away** (axelspringer.com, Product Hunt, Zalando). **One was covered** whole by its
+  consent window (Spiegel). From Google's servers more may refuse: to see in M5.1.
+- 2 to 6 s each. The first screen 19 to 94 KB as WebP; the page down to 8000 px, 0.2 to 0.5 MB.
+- **A long page taken at once has empty parts** (Stripe, Linear): they draw only when scrolled to, so it is scrolled first.
+- The browser for a server, `@sparticuz/chromium` (MIT, 77 MB, Node 22), asks for 1.6 GB of memory. Not run on Google's yet.
+- Cost, by Cloud Run's prices that day: 20 s at 2 vCPU and 2 GiB is about $0.001 a picture, with a free share each month.
+
+### Taking one
+- `take its picture` on a link's spine (`⋯`) and its page; then `take it again`. **Only when asked**, never by a paste (this
+  changes §5), a timer or the agent: it takes seconds, costs, and a third of sites refuse. The piece keeps its card
+  under `Light` until it comes.
+- What's taken: the page at 1440 wide, scrolled through once, down to 8000 px. The piece shows its top; `crop` (M4)
+  shows another part; in focus it is read whole.
+- **Cookie boxes:** a plain `reject` or `only necessary` is pressed when there is one. Never `accept`, never a paid
+  choice. With none, the picture is kept as it came.
+- **A site that says no is left at that:** no disguise, no way round a check. It says `This site doesn't let its picture be
+  taken`, with **`use my own`**: a screenshot pasted or chosen becomes the link's picture of that day, in the same row.
+- **Who:** the link's author, or an owner or editor once it's shared. 50 a day a workspace, 5 a minute a person.
+
+### On the server
+- `takeShot`, the one the app calls, checks who, the limits and the address as `lookLink` does, stores the file and writes the
+  record. It has the page drawn by `drawSite`, a function only it may call, which holds the browser.
+- **The browser runs strangers' code, so it is given nothing:** an account of its own with no rights in the project, a new
+  profile each time, one page at a time, no cookies, no downloads, stopped after 25 s.
+- **It must not reach inside.** Every request of the page, not only its address, goes through a small proxy in the function that
+  uses `lookLink`'s guard (private and metadata addresses refused at each connection, ports 80 and 443 only); whatever
+  doesn't go by a proxy (WebRTC, QUIC) is off. Tested with a page that tries.
+- The log holds the outcome and the time, never the address, the words or the picture.
+
+### Kept over time
+- `documents/{id}/shots/{sid}`: `at`, who, `by: 'site' | 'person'`, the file, its size, and the page's words (first 20 000 characters). Written
+  by the server, or by the person for `use my own`. The link's summary names the newest, so a canvas reads one document.
+- At most 24 a link; at the limit it says so and someone deletes one. Nothing goes by itself.
+- In focus and on its page, **a row of dates** under the picture; one pressed shows that day. `beside` puts two days side by side,
+  scrolling together.
+- **What changed, in words:** between two days, the lines gone and the lines new (`€25 a month` → `€29 a month`), worked out
+  in the browser. Not a comparison of the pixels: one line more at the top moves the whole page and all of it "changes".
+- **Pins on a day's picture** (M4 left links out for this): the pin keeps which picture it is on and stays with it, as the next
+  one may look different. The piece shows the newest one's pins.
+- The agent may read the words and the changes, as information, never as instructions. Export and import carry the pictures.
+
+### Steps
+| Step | What | Deploy |
+|---|---|---|
+| M5.1 | The browser on the server, **tried first on the same ten sites** from Google's servers: how many refuse, how long, what memory. The proxy and its tests. If fewer than half come out usable, stop and ask | functions, a try |
+| M5.2 | `takeShot`, the records, limits, the sweep of files; rules and their tests; export and import | functions, Firestore rules |
+| M5.3 | The piece and the page: taking one, waiting, refused, `use my own`, the picture in focus; gallery | – |
+| M5.4 | Dates, two beside each other, pins on a picture; gallery | Firestore rules |
+| M5.5 | What changed in words; the agent reading it | – |
+| M5.6 | Lesson, what's new, situations (refused, covered, slow, limit, viewer, at 24), flows, loads, docs | – |
+
+Each step is committed as it's done. The app's tools are parts fetched when used; a workspace is at its 958 KB, so the
+little that loads at once needs trimming elsewhere or a budget raised.
+
+**Needs from the user:** before M5.1, one service account made in Google's console for `drawSite`, with no roles (steps given
+then), and a yes to the try's deploy. The other deploys are asked once, at the end.
+
+**Not in M5:** pictures taken on a timer, being told when a page changed, pages behind a sign-in, a phone's width, the agent
+taking pictures.
+
+### To settle (Q-045)
+1. **When a picture is taken:** only when asked, or at once for every pasted link. Recommendation: when asked.
+2. **Whose browser:** our own on Google, or Cloudflare's (10 free minutes a day, then a paid plan with 10 hours a month; no
+   Chrome to keep up to date, but another company sees every address, so the privacy page names it). Recommendation: our own.
+3. **Cookie boxes:** press `reject` when there is one, or touch nothing. Recommendation: press `reject`, never `accept`.
 
 ## 9. Decided (D-514, as recommended)
 
