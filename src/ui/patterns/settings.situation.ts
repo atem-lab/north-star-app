@@ -75,26 +75,26 @@ const situations: Situation[] = [
     from: 'D-491',
   },
   {
-    name: 'the agent key’s page comes slowly',
+    name: 'a workspace’s page in Settings comes slowly',
     system: 'settings',
     page: 'workspace',
     path: '/workspaces/pazar',
-    given: { faults: ['code:settings: the agent key:slow:2500'] },
+    given: { faults: ['code:settings: the workspace:slow:2500'] },
     sees: 'Settings → agent key: soft lines where the page will be, then who may use the key and the key’s field.',
     steps: async (s) => {
       await openKeyPage(s)
       s.check('no key field yet while its code comes', !(await s.read(() => !!document.querySelector('input[placeholder="sk-…"]'))))
       await s.until('the key’s field should come', () => s.read(() => !!document.querySelector('input[placeholder="sk-…"]')))
     },
-    covers: ['part:settings: the agent key:waits'],
+    covers: ['part:settings: the workspace:waits'],
     from: 'D-523',
   },
   {
-    name: 'the agent key’s page can’t come',
+    name: 'a workspace’s page in Settings can’t come',
     system: 'settings',
     page: 'workspace',
     path: '/workspaces/pazar',
-    given: { faults: ['code:settings: the agent key:fails'] },
+    given: { faults: ['code:settings: the workspace:fails'] },
     sees: 'Settings → agent key: it couldn’t be fetched, with `try again`; the other pages work.',
     steps: async (s) => {
       await openKeyPage(s)
@@ -102,7 +102,7 @@ const situations: Situation[] = [
       await s.press('export')
       await s.sees('A copy for you')
     },
-    covers: ['part:settings: the agent key:fails'],
+    covers: ['part:settings: the workspace:fails'],
     from: 'D-523',
   },
   {

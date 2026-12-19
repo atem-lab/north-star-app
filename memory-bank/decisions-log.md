@@ -9545,8 +9545,8 @@ a customer, and the FOR filter lists them.
 import, undo and a type's change would each need a second path.
 **Checked.** test:rules 1057/0, unit tests (plannedTypes), two flows, a situation, a lesson page with its scene.
 **Loads.** It went 0.5 and 1 KB over the workspaces page's and a workspace's budgets. So the code that makes and changes
-types now comes with the card types window (`ops/ownCards.ts` is what every card write still needs), and Settings' agent
-key page with that page (the part `settings: the agent key`): 672 of 678 and 957.5 of 958 KB, neither raised. The
+types now comes with the card types window (`ops/ownCards.ts` is what every card write still needs), and Settings'
+card types, people and agent key pages when the first is opened (the part `settings: the workspace`); neither raised. The
 recordings' words went to 4.3 KB, over their 4: code it shared is now its own.
 **Seen on the way.** The fields of a made type were drawn as the browser's own white boxes in a card's panel since they were
 built; they are the kit's quiet fields now, as a competitor's are.
