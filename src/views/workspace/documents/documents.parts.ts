@@ -39,3 +39,5 @@ export const recorder = part('recorder', 'opened', () => import('./RecordBar'), 
 })
 // An item's pins and putting one (D-521): when there is one on what's drawn, or one is begun.
 export const pinsPart = part('pins', 'opened', () => import('./Pins'), { waits: { as: 'nothing' }, fails: 'nothing' })
+// Choosing the part a piece shows (D-521): the spine's `crop`, or `part` on a recording.
+export const partsPart = part('crop and clip', 'opened', () => import('./Parts'), { waits: { as: 'nothing' }, fails: 'says' })

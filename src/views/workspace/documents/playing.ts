@@ -1,6 +1,7 @@
 // The one recording playing in this tab (D-519, docs/specs/media.md §8d): its document, where it is, how fast. One
 // sound at a time, going on while you pan, open a focus or go to Docs, and gone with the workspace (SoundBar.tsx).
 // Yours alone: never written, never shown to others. What plays it is fetched on the first press (soundPlayer.ts).
+import type { Clip } from '../../../model/parts'
 import { create } from 'zustand'
 import type { WithId } from '../../../data/hooks'
 import type { Doc } from '../../../data/documents'
@@ -19,6 +20,8 @@ type Sound = {
   playing: boolean
   at: number
   length: number
+  // The part being played (a piece's, D-521): it stops at its end; none, all of it.
+  clip?: Clip
   speed: (typeof SPEEDS)[number]
   // Where each was left in this tab, by document, so a press on it goes on from there.
   left: Record<string, number>
@@ -36,8 +39,8 @@ const quiet = () => {
   return true
 }
 
-export const playOrPause = (d: WithId<Doc>) => quiet() || withPlayer(d, (m) => m.toggle(d))
-export const jumpTo = (d: WithId<Doc>, seconds: number) => quiet() || withPlayer(d, (m) => m.seek(d, seconds))
+export const playOrPause = (d: WithId<Doc>, clip?: Clip) => quiet() || withPlayer(d, (m) => m.toggle(d, clip))
+export const jumpTo = (d: WithId<Doc>, seconds: number, clip?: Clip) => quiet() || withPlayer(d, (m) => m.seek(d, seconds, clip))
 export const playFrom = (d: WithId<Doc>, seconds: number) => quiet() || withPlayer(d, (m) => m.playAt(d, seconds))
 // Put at a moment without playing it (a pin opened, D-521): the one that's up moves there, another waits there unread.
 export const goToMoment = (d: WithId<Doc>, seconds: number) =>

@@ -21,6 +21,7 @@ import type { DocumentsSetup } from './documents'
 import type { KanbanSetup, TimelineSetup } from './tasks'
 import type { MatrixSetup } from './matrix'
 import type { TableSetup } from './table'
+import type { Clip, Crop } from '../model/parts'
 import { MESSAGE_MAX, MENTIONS_MAX } from '../model/limits'
 export { MESSAGE_MAX, MENTIONS_MAX }
 
@@ -90,6 +91,9 @@ export type Piece = {
   documents?: DocumentsSetup
   // The document a media piece shows (D-232, D-515).
   docId?: string
+  // The part of it this piece shows (D-521): of a picture, of a recording. Missing: the whole.
+  crop?: Crop
+  clip?: Clip
   // A kanban's columns (D-251).
   kanban?: KanbanSetup
   // A timeline's kanbans and rows (D-262).

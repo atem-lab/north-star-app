@@ -42,3 +42,5 @@ export function shownIn(w: number, h: number, iw = 0, ih = 0): Box {
 
 // A share kept inside the thing and short enough to write.
 export const share = (n: number) => Math.round(Math.min(1, Math.max(0, n)) * 10000) / 10000
+// How far an arrow key moves a spot or a part, a share of the picture.
+export const SPOT_STEP = 0.02

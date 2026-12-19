@@ -215,7 +215,7 @@ export function pieceSays(ws: ReadWs, ids: Ids, p: P): string {
     }
     case 'media': {
       const doc = p.docId ? d.docs.get(p.docId) : undefined
-      return doc ? `shows ${ids.short('document', doc.id)} (${doc.kind}${doc.words ? `, ${doc.words} words` : ''}${doc.duration ? `, ${clock(doc.duration)} long` : ''})` : 'its document is not here (private or gone)'
+      return doc ? `shows ${ids.short('document', doc.id)} (${doc.kind}${doc.words ? `, ${doc.words} words` : ''}${doc.duration ? `, ${clock(doc.duration)} long` : ''})${p.crop ? ', only a part of the picture' : ''}${p.clip ? `, only ${clock(p.clip.start)}–${clock(p.clip.end)} of it` : ''}` : 'its document is not here (private or gone)'
     }
   }
 }

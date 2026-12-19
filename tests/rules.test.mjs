@@ -746,6 +746,18 @@ await deny('another member reads a link again', () => updateDoc(docDoc(alice.fs,
 await deny("its author changes a link's address", () => updateDoc(docDoc(bob.fs, 'l1'), { url: 'https://example.org/', updatedAt: 3 }))
 await allow('editor puts a media piece on the canvas', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'media', docId: 'l1', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
 await allow('a media piece opened onto the canvas', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'media', docId: 'l1', open: true, x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
+{
+  const PART = { kind: 'media', docId: 'l1', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }
+  const put = (more) => () => addDoc(sub(alice.fs, 'pieces'), { ...PART, ...more })
+  await allow('a media piece showing a part of its picture', put({ crop: { x: 0.2, y: 0, w: 0.8, h: 0.5 } }))
+  await allow('a media piece showing a part of its recording', put({ clip: { start: 12.5, end: 40 } }))
+  await deny('a part running out of the picture', put({ crop: { x: 0.5, y: 0, w: 0.8, h: 0.5 } }))
+  await deny('a part with nothing in it', put({ crop: { x: 0.5, y: 0, w: 0, h: 0.5 } }))
+  await deny('a part with a field more', put({ crop: { x: 0, y: 0, w: 0.8, h: 0.5, by: 'me' } }))
+  await deny('a clip that ends before it starts', put({ clip: { start: 40, end: 12 } }))
+  await deny('a clip in words', put({ clip: { start: '0', end: '10' } }))
+  await deny('a plane showing a part', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'plane', x: 0, y: 0, w: 1, h: 1, crop: { x: 0, y: 0, w: 0.5, h: 0.5 }, createdAt: 1, updatedAt: 1 }))
+}
 await deny('a media piece without its document', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'media', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
 await deny('viewer puts a media piece on the canvas', () => addDoc(sub(dave.fs, 'pieces'), { kind: 'media', docId: 'l1', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
 await allow('a documents list showing only links', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'documents', documents: { view: 'table', kinds: ['link'] }, x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))

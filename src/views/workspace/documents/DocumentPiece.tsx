@@ -13,7 +13,9 @@ import { filesAvailable, linkHost, useDocBody, useFileUrl, type Doc } from '../.
 import { Soft } from '../../../ui/primitives/Soft'
 import { PartView } from '../../../ui/patterns/PartView'
 import { canBeLive, isVideo } from '../../../model/embeds'
-import { liveSite } from './documents.parts'
+import { liveSite, partsPart } from './documents.parts'
+import { useParting } from './parting'
+import { partSize, type Crop } from '../../../model/parts'
 import { Sound } from './Sound'
 import { PinLayer } from './PinLayer'
 import { zsIn } from '../../../ui/primitives/Marks'
@@ -136,6 +138,7 @@ export function DocumentPieceView({ piece, view, live, onCanvas = false, onMore,
   const face = d?.kind === 'image' || d?.kind === 'link' || d?.kind === 'audio'
   const room = useRoom(layer, face && !onCanvas, view)
   const site = liveable(d)
+  const parting = useParting((s) => s.piece === piece.id) && !still
   const siteLive = useLive((s) => s.live.includes(piece.id)) && !still
   return (
     <div ref={layer} className={styles.layer} data-live={live || undefined} data-cut={(!live && !onCanvas && !face) || undefined} data-on-canvas={onCanvas || undefined}>
@@ -147,7 +150,7 @@ export function DocumentPieceView({ piece, view, live, onCanvas = false, onMore,
         ) : face ? (
           // A picture, a link or a recording (D-515, look A): the thing itself fills the piece, no page round it.
           <div ref={content} className={styles.face} style={room ?? { width: piece.w - 2, height: piece.h - 2 }}>
-            {d.kind === 'image' ? <ImageFace d={d} still={still} /> : d.kind === 'audio' ? <Sound d={d} me={user?.id} face still={still} /> : isVideo(d.url) ? <VideoFace d={d} onPlay={still || !onMore ? undefined : () => openLive(piece.id, layer.current?.getBoundingClientRect().width ?? 0, onMore)} /> : <LinkFace d={d} />}
+            {parting && d.kind !== 'link' ? <PartView of={partsPart}>{(m) => (d.kind === 'image' ? <m.Cropper d={d} piece={piece} /> : <m.Clipper d={d} piece={piece} />)}</PartView> : d.kind === 'image' ? <ImageFace d={d} crop={piece.crop} still={still} /> : d.kind === 'audio' ? <Sound d={d} me={user?.id} face clip={piece.clip} still={still} /> : isVideo(d.url) ? <VideoFace d={d} onPlay={still || !onMore ? undefined : () => openLive(piece.id, layer.current?.getBoundingClientRect().width ?? 0, onMore)} /> : <LinkFace d={d} />}
             {site && siteLive && (
               <div className={styles.site}>
                 <PartView of={liveSite}>{(m) => <m.LiveSite id={piece.id} d={site} />}</PartView>
@@ -188,14 +191,23 @@ function useRoom(layer: React.RefObject<HTMLDivElement | null>, on: boolean, vie
   return room
 }
 
-// A picture on its own (D-515): at its own shape in the piece, the room round it the piece's.
-function ImageFace({ d, still }: { d: WithId<Doc>; still?: boolean }) {
+// A picture on its own (D-515): at its own shape in the piece, the room round it the piece's. Only a part of it shown
+// (D-521): that part at its own shape, the rest outside its edge.
+function ImageFace({ d, crop, still }: { d: WithId<Doc>; crop?: Crop; still?: boolean }) {
   const url = useFileUrl(d.path)
   if (url === false) return <p className={styles.faceNote}>{filesAvailable ? 'This picture couldn’t be read.' : 'Pictures show here once files are stored.'}</p>
   return url ? (
     <>
-      <img className={styles.picture} src={url} alt={d.title} draggable={false} />
-      <PinLayer d={d} still={still} />
+      {crop && d.width && d.height ? (
+        <svg className={styles.picture} viewBox={`0 0 ${partSize(d, crop).w} ${partSize(d, crop).h}`} role="img" aria-label={`${d.title}, a part of it`}>
+          <svg width={partSize(d, crop).w} height={partSize(d, crop).h}>
+            <image href={url} x={-crop.x * d.width} y={-crop.y * d.height} width={d.width} height={d.height} />
+          </svg>
+        </svg>
+      ) : (
+        <img className={styles.picture} src={url} alt={d.title} draggable={false} />
+      )}
+      <PinLayer d={d} part={{ crop }} still={still} />
     </>
   ) : (
     <Soft label="the picture" lines={0} />

@@ -40,6 +40,14 @@ const paste = (f, what) =>
     target.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }))
   }, what)
 
+// `crop` or `part` by the right-click, whatever fits on the spine itself.
+const pickPart = async (f, x, y) => {
+  await f.page.mouse.click(x, y, { button: 'right' })
+  await f.until('its menu', () => f.read(() => !!document.querySelector('[data-key="part"]')))
+  await f.tick(400)
+  await f.click('[data-key="part"]')
+}
+
 export default [
   {
     name: 'media 1 an address pasted is a link piece, one undo step; other text, or a paste while typing, makes nothing',
@@ -272,7 +280,8 @@ export default [
       })
       for (let i = 0; i < 5; i++) await f.page.keyboard.press('ArrowRight')
       const to = await pic()
-      if (to.x !== from.x || to.y !== from.y) throw new Error(`an arrow moved the piece: ${JSON.stringify([from, to])}`)
+      // A pixel: the last of a glide. An arrow would move it 25.
+      if (Math.abs(to.x - from.x) > 1 || Math.abs(to.y - from.y) > 1) throw new Error(`an arrow moved the piece: ${JSON.stringify([from, to])}`)
       await f.page.keyboard.press('Enter')
       await f.until('started where the arrows left it', async () => (await pins()).some((p) => p.draft && near(p.x, 0.6) && near(p.y, 0.5)))
     },
@@ -309,6 +318,116 @@ export default [
       await f.read(() => [...document.querySelectorAll('[data-learn="thread"] button')].find((b) => /play from 0:/i.test(b.textContent)).setAttribute('data-from', ''))
       await f.click('[data-from]')
       await f.until('played from there', () => f.read(() => /0:(29|3\d) \/ 1:00/.test(document.querySelector('[data-foot-bar]')?.innerText.replace(/\s+/g, ' ') ?? '')))
+    },
+  },
+  {
+    name: 'media 9 a picture cropped: a side dragged, Escape back, a press outside keeps it, one undo step, its pins by the whole picture',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      await paste(f, { picture: true })
+      await f.until('its picture', () => f.read(() => !!document.querySelector('[data-kind="media"] [data-pins]')))
+      await f.page.keyboard.press('0')
+      await f.tick(1500)
+      const box = (sel) =>
+        f.read((s) => {
+          const r = document.querySelector(s)?.getBoundingClientRect()
+          return r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null
+        }, sel)
+      const start = async () => {
+        const p = await box('[data-kind="media"]')
+        await pickPart(f, p.x + p.w / 2, p.y + p.h / 2)
+        await f.until('the whole picture in handles, the menu gone', () => f.read(() => !!document.querySelector('[data-parting] [role="group"]') && !document.querySelector('[data-learn="menu"]')))
+      }
+      const part = () => f.read(() => document.querySelector('[data-kind="media"] svg[role="img"]')?.getAttribute('viewBox') ?? null)
+      const shape = async () => (await box('[data-kind="media"]')).h
+      const was = await shape()
+      const drag = async (at, dx, dy) => {
+        const h = await box(`[data-parting] [data-at="${at}"]`)
+        const whole = await f.read(() => {
+          const r = document.querySelector('[data-parting] [role="group"]').parentElement.getBoundingClientRect()
+          return { w: r.width, h: r.height }
+        })
+        const [x, y] = [h.x + h.w / 2, h.y + h.h / 2]
+        await f.page.mouse.move(x, y)
+        await f.page.mouse.down()
+        await f.page.mouse.move(x + whole.w * dx, y + whole.h * dy, { steps: 4 })
+        await f.page.mouse.up()
+        await f.until('half of it kept', () => f.read(() => parseFloat(document.querySelector('[data-parting] [role="group"]')?.style.width ?? '') < 55))
+      }
+      await start()
+      await drag('e', -0.5, 0)
+      await f.page.keyboard.press('Escape')
+      await f.until('Escape: as it was', async () => !(await f.read(() => !!document.querySelector('[data-parting]'))) && (await part()) === null)
+      await start()
+      await drag('e', -0.5, 0)
+      const before = await past(f)
+      // The bare canvas over it (the left edge is the spine's).
+      const over = await box('[data-kind="media"]')
+      await f.page.mouse.click(over.x + over.w / 2, 4)
+      await f.until('its left half', async () => /^0 0 (1[56]\d)(\.\d+)? 200/.test((await part()) ?? ''))
+      if ((await past(f)) !== before + 1) throw new Error('not one undo step')
+      await f.until('the piece in the part’s shape', async () => (await shape()) > was * 1.3)
+      const z = async (shift) => {
+        await f.page.keyboard.down('Meta')
+        if (shift) await f.page.keyboard.down('Shift')
+        await f.page.keyboard.press('z')
+        if (shift) await f.page.keyboard.up('Shift')
+        await f.page.keyboard.up('Meta')
+      }
+      await z()
+      await f.until('one undo: whole, in its old shape', async () => (await part()) === null && Math.abs((await shape()) - was) < 2)
+      await z(true)
+      await f.until('redone: the part again', async () => (await part()) !== null && (await shape()) > was * 1.3)
+      // A pin put on the part is at its spot on the whole.
+      const p = await box('[data-kind="media"] [data-pins]')
+      await f.page.mouse.click(p.x + p.w / 2, p.y + p.h / 2, { button: 'right' })
+      await f.until('its menu', () => f.read(() => !!document.querySelector('[data-key="comment"]')))
+      await f.tick(400)
+      await f.click('[data-key="comment"]')
+      await f.until('started in the part’s middle', () =>
+        f.read(() => {
+          const l = document.querySelector('[data-kind="media"] [data-pins]').getBoundingClientRect()
+          const d = document.querySelector('[data-kind="media"] [data-draft]')?.getBoundingClientRect()
+          return !!d && Math.abs(d.x + d.width / 2 - l.x - l.width / 2) < 6
+        }),
+      )
+    },
+  },
+  {
+    name: 'media 10 a part of a recording: its end moved by the keys, kept by Enter; it plays from its start and stops at its end; the whole again',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      await paste(f, { sound: 60 })
+      await f.until('its piece', async () => (await media(f)).some((t) => t.includes('1:00')))
+      await f.page.keyboard.press('0')
+      await f.tick(1500)
+      const start = async () => {
+        const c = await f.read(() => {
+          const r = document.querySelector('[data-kind="media"]').getBoundingClientRect()
+          return { x: r.x + r.width / 2, y: r.y + 20 }
+        })
+        await pickPart(f, c.x, c.y)
+        await f.until('its start in the keyboard', () => f.read(() => document.activeElement?.getAttribute('aria-label') === 'Where it starts'))
+      }
+      await start()
+      await f.page.keyboard.press('PageUp')
+      await f.page.keyboard.press('ArrowRight')
+      await f.read(() => document.querySelector('[data-parting] [aria-label="Where it ends"]').focus())
+      for (let i = 0; i < 4; i++) await f.page.keyboard.press('PageDown')
+      for (let i = 0; i < 6; i++) await f.page.keyboard.press('ArrowLeft')
+      await f.page.keyboard.press('Enter')
+      await f.until('three seconds, said of the whole', async () => (await media(f)).some((t) => t.includes('0:03') && t.includes('from 0:11 of 1:00')))
+      await f.click('[data-kind="media"] button[aria-label="play"]')
+      const bar = () => f.read(() => document.querySelector('[data-foot-bar]')?.innerText.replace(/\s+/g, ' ') ?? null)
+      await f.until('it plays from its start', async () => /0:1[123] \/ 1:00/.test((await bar()) ?? ''))
+      await f.until('it stops at its end, by itself', () => f.read(() => !!document.querySelector('[data-foot-bar] button[aria-label="play"]')))
+      if (!/0:11 \/ 1:00/.test(await bar())) throw new Error(`stopped at ${await bar()}`)
+      await start()
+      await f.read(() => [...document.querySelectorAll('[data-parting] button')].find((b) => b.textContent === 'the whole recording').setAttribute('data-whole', ''))
+      await f.click('[data-parting] [data-whole]')
+      await f.until('the whole again', async () => (await media(f)).some((t) => t.includes('1:00') && !t.includes('from 0:11')))
     },
   },
 ]

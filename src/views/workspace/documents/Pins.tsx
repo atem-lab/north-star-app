@@ -8,7 +8,8 @@ import type { WithId } from '../../../data/hooks'
 import type { Thread, ThreadPin } from '../../../data/model'
 import { useFileUrl, type Doc } from '../../../data/documents'
 import { useReads } from '../../../data/threads'
-import { pinsOn, share, shownIn } from '../../../model/pins'
+import { pinsOn, share, SPOT_STEP, type Box } from '../../../model/pins'
+import { inClip, partIn, type Clip, type Crop } from '../../../model/parts'
 import { isNew } from '../../../model/talk'
 import { clock, plural } from '../../../model/words'
 import { useDismiss } from '../../../ui/foundation/useDismiss'
@@ -20,10 +21,10 @@ import { pinAt, stopPinning, usePinning } from './pinning'
 import { goToMoment, playFrom } from './playing'
 import styles from './Pins.module.css'
 
-const STEP = 0.02 // tokens-ok: how far an arrow key moves the spot, a share of the picture
 const VIEW = 0.4 // tokens-ok: how much of a picture's width its conversation shows round the spot
 
-export function Pins({ d, length }: { d: WithId<Doc>; length?: number }) {
+// `crop`, `clip`: the part shown here; a pin outside it isn't drawn, but the one count has it.
+export function Pins({ d, length, crop, clip }: { d: WithId<Doc>; length?: number; crop?: Crop; clip?: Clip }) {
   const { wid, threads } = useWs()
   const me = myUid()
   const seen = useReads(wid, me || null).data?.seen
@@ -44,9 +45,16 @@ export function Pins({ d, length }: { d: WithId<Doc>; length?: number }) {
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  const at = size && shownIn(size.w, size.h, d.width, d.height)
+  const at = size && partIn(size.w, size.h, d, crop)
+  const shown = clip ?? { start: 0, end: length ?? 0 }
   const place = (pin: ThreadPin): CSSProperties | null =>
-    't' in pin ? (length ? { left: `${Math.min(1, pin.t / length) * 100}%`, top: '100%' } : null) : at && { left: at.x + pin.x * at.w, top: at.y + pin.y * at.h }
+    't' in pin
+      ? shown.end > shown.start && inClip(pin.t, clip)
+        ? { left: `${Math.min(1, (pin.t - shown.start) / (shown.end - shown.start)) * 100}%`, top: '100%' }
+        : null
+      : at && (!crop || (pin.x >= crop.x && pin.x <= crop.x + crop.w && pin.y >= crop.y && pin.y <= crop.y + crop.h))
+        ? { left: at.whole.x + pin.x * at.whole.w, top: at.whole.y + pin.y * at.whole.h }
+        : null
   const all = pinsOn(threads, d.id)
   const open = all.filter((p) => !p.t.resolved)
   const fresh = (t: WithId<Thread>) => isNew(t, seen, t.id, me)
@@ -97,17 +105,19 @@ export function Pins({ d, length }: { d: WithId<Doc>; length?: number }) {
         </button>
       )}
       {draft && place(draft) && <span className={styles.pin} data-screen-sized data-draft style={{ ...place(draft), '--who': colorOf(me) } as CSSProperties} aria-hidden />}
-      {pinning && at && d.kind === 'image' && <Spot d={d} at={at} />}
+      {pinning && at && d.kind === 'image' && <Spot d={d} at={at.part} crop={crop} />}
     </span>
   )
 }
 
 // The picture waiting for its spot: a cross follows the pointer or the arrows.
-function Spot({ d, at }: { d: WithId<Doc>; at: { x: number; y: number; w: number; h: number } }) {
+function Spot({ d, at, crop }: { d: WithId<Doc>; at: Box; crop?: Crop }) {
   const [spot, setSpot] = useState({ x: 0.5, y: 0.5 })
   const el = useRef<HTMLButtonElement>(null)
   useDismiss(el, stopPinning, { escape: true })
   useLayoutEffect(() => el.current?.focus({ preventScroll: true }), [])
+  // The spot is a share of what's shown; the pin, of the whole picture.
+  const put = (s: { x: number; y: number }) => pinAt(d.id, crop ? { x: share(crop.x + s.x * crop.w), y: share(crop.y + s.y * crop.h) } : s)
   const under = (e: React.MouseEvent) => {
     const r = e.currentTarget.getBoundingClientRect()
     return { x: share((e.clientX - r.x) / r.width), y: share((e.clientY - r.y) / r.height) }
@@ -122,9 +132,9 @@ function Spot({ d, at }: { d: WithId<Doc>; at: { x: number; y: number; w: number
       onPointerDown={(e) => e.stopPropagation()}
       onPointerMove={(e) => setSpot(under(e))}
       // Enter presses it too (no place of the pointer's then): where the cross is.
-      onClick={(e) => pinAt(d.id, e.detail ? under(e) : spot)}
+      onClick={(e) => put(e.detail ? under(e) : spot)}
       onKeyDown={(e) => {
-        const by = { ArrowLeft: [-STEP, 0], ArrowRight: [STEP, 0], ArrowUp: [0, -STEP], ArrowDown: [0, STEP] }[e.key]
+        const by = { ArrowLeft: [-SPOT_STEP, 0], ArrowRight: [SPOT_STEP, 0], ArrowUp: [0, -SPOT_STEP], ArrowDown: [0, SPOT_STEP] }[e.key]
         if (e.key !== 'Escape') e.stopPropagation()
         if (!by) return
         e.preventDefault()

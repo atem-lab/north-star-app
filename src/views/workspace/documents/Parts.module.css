@@ -1,0 +1,157 @@
+/* Choosing the part a piece shows (Parts.tsx, D-521), inside the piece: the thing on top, the line and the buttons under
+   it, covering nothing. Handles at the screen's size (`--zs`). */
+.parting {
+  --wave-on: var(--kind-media);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  pointer-events: auto;
+}
+
+.band {
+  display: flex;
+  flex: none;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border-top: var(--line-w) solid var(--piece-edge);
+}
+
+.says {
+  flex: 1;
+  min-width: 0;
+  color: var(--fg-muted);
+  font-family: var(--font-display);
+  font-size: var(--w-text-sm);
+  line-height: var(--lh-snug);
+}
+
+.says b {
+  color: var(--fg-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+/* Exactly over the picture; what isn't kept under the dark of the kept part's own edge. */
+.over {
+  position: absolute;
+  overflow: hidden;
+}
+
+.kept {
+  position: absolute;
+  outline: var(--line-w) solid var(--accent-cyan);
+  outline-offset: calc(-1 * var(--line-w));
+  box-shadow: 0 0 0 100vmax var(--scrim);
+  cursor: move;
+  touch-action: none;
+}
+
+/* No fill with the keyboard: what's under it is what is being chosen. */
+.kept:focus-visible {
+  background: none;
+  outline-width: var(--line-w-bold);
+}
+
+.handle {
+  position: absolute;
+  width: var(--space-3);
+  height: var(--space-3);
+  border: var(--line-w-bold) solid var(--accent-cyan);
+  background: var(--bg);
+  transform: translate(-50%, -50%) scale(var(--zs, 1));
+  touch-action: none;
+}
+
+.handle[data-at='nw'] { left: var(--space-1); top: var(--space-1); cursor: nwse-resize; }
+.handle[data-at='n'] { left: 50%; top: var(--space-1); cursor: ns-resize; }
+.handle[data-at='ne'] { left: calc(100% - var(--space-1)); top: var(--space-1); cursor: nesw-resize; }
+.handle[data-at='e'] { left: calc(100% - var(--space-1)); top: 50%; cursor: ew-resize; }
+.handle[data-at='se'] { left: calc(100% - var(--space-1)); top: calc(100% - var(--space-1)); cursor: nwse-resize; }
+.handle[data-at='s'] { left: 50%; top: calc(100% - var(--space-1)); cursor: ns-resize; }
+.handle[data-at='sw'] { left: var(--space-1); top: calc(100% - var(--space-1)); cursor: nesw-resize; }
+.handle[data-at='w'] { left: var(--space-1); top: 50%; cursor: ew-resize; }
+
+/* A recording's two ends on its wave. */
+.ends {
+  display: flex;
+  flex: 1;
+  gap: var(--space-6);
+  align-items: center;
+  min-height: 0;
+  padding: var(--space-4) var(--space-6) var(--space-4) var(--space-4);
+}
+
+.waveBox {
+  position: relative;
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+}
+
+.wave {
+  height: 100%;
+}
+
+.out {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--scrim);
+}
+
+.end {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--space-4);
+  cursor: ew-resize;
+  touch-action: none;
+  transform: translateX(-50%) scaleX(var(--zs, 1));
+}
+
+.end::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - var(--line-w));
+  width: var(--line-w-bold);
+  background: var(--accent-cyan);
+}
+
+/* Its grip. */
+.end::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - var(--space-3));
+  left: calc(50% - var(--space-1));
+  width: var(--space-2);
+  height: var(--space-6);
+  background: var(--accent-cyan);
+}
+
+.end:focus-visible {
+  background: none;
+  outline: none;
+}
+
+.end:focus-visible::before,
+.end:focus-visible::after {
+  background: var(--fg-strong);
+}

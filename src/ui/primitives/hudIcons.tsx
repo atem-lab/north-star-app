@@ -241,6 +241,11 @@ export const PieceSpeedIcon = tool('M3.2 14.5a7.5 7.5 0 1 1 13.6 0 M10 11.5l3.5-
 export const PieceDownloadIcon = tool('M10 2.5v10 M5.5 8.5L10 13l4.5-4.5 M3.5 16.5h13')
 // Read it again (a link, D-515): a turn with its arrow's head.
 export const PieceAgainIcon = tool('M16.5 10.5a6.5 6.5 0 1 1-2.2-5.4 M15.5 2.5v3.5H12')
+// Show a part of it (D-521): a picture's two crossing corners; a recording's two ends with its sound between.
+export const PieceCropIcon = tool('M5.5 2.5v12h12 M2.5 5.5h12v12')
+export const PieceClipIcon = tool('M4 3.5v13 M16 3.5v13 M7.5 8v4 M10 6v8 M12.5 8v4')
+// Its address copied: one sheet over another.
+export const PieceCopyIcon = tool('M7 7h9.5v9.5H7z M4 13V3.5h9.5')
 // More: three squares.
 export const PieceMoreIcon = tool('', 'M3 8.75h2.5v2.5H3z M8.75 8.75h2.5v2.5h-2.5z M14.5 8.75H17v2.5h-2.5z')
 // Done: a tick, heavier.

@@ -12,6 +12,7 @@ import { FILE_TYPES, isFileKind } from './shapes'
 import { newId } from './scales'
 import { textMax } from './labels'
 import { RULE_FIELDS } from './source'
+import { CLIP_LEAST, CROP_LEAST, type Clip, type Crop } from './parts'
 import { isOwnRef } from './cardFields'
 import type { DocBody } from '../data/documents'
 
@@ -321,6 +322,16 @@ export function cleanLabel(d: Raw, now: number) {
 
 const PIECE_KINDS = ['plane', 'matrix', 'table', 'documents', 'media', 'kanban', 'timeline'] as const
 
+// The part of a picture or a recording a piece shows (D-521), as firestore.rules takes it.
+function cleanCrop(v: unknown): Crop | undefined {
+  const [x, y, w, h] = ['x', 'y', 'w', 'h'].map((k) => num(obj(v)?.[k]) ?? -1)
+  return x >= 0 && y >= 0 && w >= CROP_LEAST && h >= CROP_LEAST && x + w <= 1.001 && y + h <= 1.001 ? { x, y, w, h } : undefined
+}
+function cleanClip(v: unknown): Clip | undefined {
+  const [start, end] = ['start', 'end'].map((k) => num(obj(v)?.[k]) ?? -1)
+  return start >= 0 && end >= start + CLIP_LEAST && end <= 86400 ? { start, end } : undefined
+}
+
 export function cleanPiece(d: Raw, now: number, ids: Ids) {
   // A file's `document` piece is a media piece (D-515).
   const kind = d.kind === 'document' ? 'media' : oneOf(d.kind, PIECE_KINDS)
@@ -348,6 +359,8 @@ export function cleanPiece(d: Raw, now: number, ids: Ids) {
     kanban: kind === 'kanban' ? cleanKanban(d.kanban, ids) : undefined,
     timeline: kind === 'timeline' ? cleanTimeline(d.timeline) : undefined,
     docId,
+    crop: kind === 'media' ? cleanCrop(d.crop) : undefined,
+    clip: kind === 'media' ? cleanClip(d.clip) : undefined,
     stuckTo: lens || kind === 'kanban' || kind === 'timeline' ? ids.piece(d.stuckTo) : undefined,
     open: kind !== 'plane' ? bool(d.open) : undefined,
     ...times(d, now),

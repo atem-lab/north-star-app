@@ -137,6 +137,15 @@ service cloud.firestore {
 
     // Something on the workspace's canvas (D-176): a plane (D-180), a matrix, a table, documents; a box in canvas pixels.
     // `media` (D-515) shows one document; `document` is its old name, taken until every piece is moved.
+    function validCrop(c) {
+      return c is map && c.keys().hasOnly(['x', 'y', 'w', 'h']) && c.keys().hasAll(['x', 'y', 'w', 'h'])
+        && c.x is number && c.y is number && c.w is number && c.h is number
+        && c.x >= 0 && c.y >= 0 && c.w >= 0.05 && c.h >= 0.05 && c.x + c.w <= 1.001 && c.y + c.h <= 1.001;
+    }
+    function validClip(c) {
+      return c is map && c.keys().hasOnly(['start', 'end']) && c.keys().hasAll(['start', 'end'])
+        && c.start is number && c.end is number && c.start >= 0 && c.end >= c.start + 1 && c.end <= 86400;
+    }
     function validPiece(d) {
       return d.kind in ['plane', 'matrix', 'table', 'documents', 'document', 'media', 'kanban', 'timeline']
         && d.x is number && d.y is number
@@ -151,6 +160,9 @@ service cloud.firestore {
         && (!('documents' in d) || (d.kind == 'documents' && validDocuments(d.documents)))
         && (!(d.kind in ['document', 'media']) || isText(d.docId, 128))
         && (!('docId' in d) || d.kind in ['document', 'media'])
+        // The part of a picture or a recording a media piece shows (D-521).
+        && (!('crop' in d) || (d.kind == 'media' && validCrop(d.crop)))
+        && (!('clip' in d) || (d.kind == 'media' && validClip(d.clip)))
         // A kanban's columns (D-251), on kanbans only.
         && (!('kanban' in d) || (d.kind == 'kanban' && validKanban(d.kanban)))
         // A timeline's kanbans and rows (D-262), on timelines only.
@@ -503,7 +515,7 @@ service cloud.firestore {
         || (collection == 'evidence' && validEvidence(d)
           && onlyKeys(d, ['nodeId', 'nodeType', 'kind', 'text', 'stance', 'source', 'url', 'date', 'createdAt', 'updatedAt']))
         || (collection == 'pieces' && validPiece(d)
-          && onlyKeys(d, ['kind', 'x', 'y', 'w', 'h', 'name', 'matrix', 'table', 'documents', 'docId', 'kanban', 'timeline', 'stuckTo', 'open', 'canvasId', 'createdAt', 'updatedAt']))
+          && onlyKeys(d, ['kind', 'x', 'y', 'w', 'h', 'name', 'matrix', 'table', 'documents', 'docId', 'crop', 'clip', 'kanban', 'timeline', 'stuckTo', 'open', 'canvasId', 'createdAt', 'updatedAt']))
         || (collection == 'cells' && validCell(id, d) && onlyKeys(d, ['matrixId', 'row', 'col', 'value', 'notes', 'notRelevant', 'confidence', 'updatedAt']))
         || (collection == 'tasks' && validTask(d))
         || (collection == 'places' && validPlace(id, d))

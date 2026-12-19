@@ -45,7 +45,7 @@ import { cardsByPlane, elsewhere } from '../../../data/places'
 import { runCells } from '../../../ui/primitives/Appear'
 import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { TypeBadge } from '../cards/TypeBadge'
-import { BinIcon, DownloadIcon, EditIcon, MinusIcon, NewTabIcon, OpenIcon, PlaceIcon, ShareIcon, SpeechIcon, WriteIcon, PieceAlsoIcon, PieceDownloadIcon, PiecePauseIcon, PiecePlayIcon, PieceSpeedIcon, PieceUseIcon, PieceCommentIcon, PieceDeleteIcon, PieceDoneIcon, PieceEditIcon, PieceAgainIcon, PieceFocusIcon, PieceOpenIcon, PieceFrameIcon, PieceLinkIcon, PieceMoveIcon, PieceSetupIcon, PieceToolsIcon, PieceUnframeIcon, PieceUnlinkIcon, PieceWhereIcon } from '../../../ui/primitives/hudIcons'
+import { BinIcon, DownloadIcon, EditIcon, MinusIcon, NewTabIcon, OpenIcon, PlaceIcon, ShareIcon, SpeechIcon, WriteIcon, PieceAlsoIcon, PieceDownloadIcon, PiecePauseIcon, PiecePlayIcon, PieceSpeedIcon, PieceUseIcon, PieceCommentIcon, PieceDeleteIcon, PieceDoneIcon, PieceEditIcon, PieceAgainIcon, PieceClipIcon, PieceCopyIcon, PieceCropIcon, PieceFocusIcon, PieceOpenIcon, PieceFrameIcon, PieceLinkIcon, PieceMoveIcon, PieceSetupIcon, PieceToolsIcon, PieceUnframeIcon, PieceUnlinkIcon, PieceWhereIcon } from '../../../ui/primitives/hudIcons'
 import { Button } from '../../../ui/primitives/Button'
 import { Cells } from '../../../ui/primitives/Cells'
 import { CARRIED, carriedStyle, Landing, Marks, ZOOM_SETTLE_MS, type Handle as MarkHandle } from '../../../ui/primitives/Marks'
@@ -76,9 +76,12 @@ import { URL_MAX } from '../../../model/limits'
 import { PIECE_SIZE } from '../../../model/pieces'
 import { canBeLive, isVideo } from '../../../model/embeds'
 import { letGo, useLive, openLive } from '../documents/live'
+import { useHistory } from '../../../data/history'
 import { goToMoment, nextSpeed, playOrPause, speedWord, useSound } from '../documents/playing'
 import { momentOf, pinAt, pinUnder, startPinning } from '../documents/pinning'
 import { canPin, pinName, pinsOn } from '../../../model/pins'
+import { inClip, keepShape, partSize } from '../../../model/parts'
+import { startParting, useParting } from '../documents/parting'
 import { useWork } from '../../../state/work'
 import { closeDocs, shareOrAsk, openDoc, pinnedView, readDoc, readerLeft, uploadFiles, useDocUi } from '../documents/Documents'
 import { DocPlace, DocReaders, documentHome, membersOf, piecesOfDoc } from '../documents/DocumentPiece'
@@ -120,6 +123,13 @@ async function pasteLink(wid: string, who: { uid: string; name: string }, url: s
     work.end(id, 'ill', `${host} couldn’t be added`, e instanceof Error ? e.message : undefined)
   }
 }
+
+// A link's address copied, said at the foot.
+const copyAddress = (url: string) =>
+  navigator.clipboard.writeText(url).then(
+    () => useHistory.getState().say('Address copied'),
+    () => useHistory.getState().say('This browser didn’t let the address be copied'),
+  )
 
 // A link read again (D-515): said at the foot while it goes and how it ended, why when it didn't.
 async function readAgain(wid: string, d: WithId<Doc>) {
@@ -1686,6 +1696,9 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
       const [dx, dy] = [ev.clientX - sx, ev.clientY - sy]
       if (!to && Math.hypot(dx, dy) < DRAG_PX) return
       to = dragBox(from, handle, dx / zoom, dy / zoom, ev.altKey)
+      // A picture keeps its shape (D-515), alt free.
+      const pic = shows?.kind === 'image' && !ev.altKey ? partSize(shows, piece.crop) : null
+      if (pic?.w && pic.h && handle !== 'move') to = keepShape(from, to, handle, pic.h / pic.w, inset, PIECE_MIN)
       if (handle === 'move') setMoving({ free: [from.x + dx / zoom, from.y + dy / zoom], at })
       else setSizing(handle)
       if (lens) {
@@ -1855,7 +1868,7 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
   const plays = useLive((s) => !s.live.includes(piece.id)) && isVideo(link?.url)
   // A recording (D-519): its play and how fast, while it's the one up.
   const sound = shows?.kind === 'audio' ? shows : undefined
-  const heard = useSound((s) => (s.d && s.d.id === sound?.id ? (s.playing ? 'playing' : 'paused') : null))
+  const heard = useSound((s) => (s.d && s.d.id === sound?.id && inClip(s.at, piece.clip) ? (s.playing ? 'playing' : 'paused') : null))
   const speed = useSound((s) => (sound ? s.speed : 1))
   const file = shows?.path ? shows : undefined
   // A picture or a recording everyone sees takes pins (D-521): a spot pressed next (in its focus when it's small here),
@@ -1863,18 +1876,26 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
   const pinnable = !previewOpen() && shows && canPin(shows) ? shows : undefined
   const small = box.w * zoom < PINS_LEAST
   const putPin = () => {
-    if (pinnable?.kind === 'audio') return pinAt(pinnable.id, { t: momentOf(pinnable.id) })
+    if (pinnable?.kind === 'audio') {
+      const t = momentOf(pinnable.id)
+      return pinAt(pinnable.id, { t: inClip(t, piece.clip) ? t : piece.clip!.start })
+    }
     if (small) onFocus()
     startPinning(pinnable!.id)
   }
+  // Showing only a part of it (D-521): a picture or a recording whose size is known, big enough here to take hold of.
+  const partable = editor && !open && !small && ((shows?.kind === 'image' && !!shows.path && !!shows.width && !!shows.height) || (sound?.duration ?? 0) >= 2)
+  const parting = useParting((s) => s.piece === piece.id)
   const restTools: SpineTool[] = [
-    sound && { key: 'play', label: heard === 'playing' ? 'pause' : 'play', icon: heard === 'playing' ? <PiecePauseIcon /> : <PiecePlayIcon />, on: heard === 'playing', onPress: () => playOrPause(sound) },
+    sound && { key: 'play', label: heard === 'playing' ? 'pause' : 'play', icon: heard === 'playing' ? <PiecePauseIcon /> : <PiecePlayIcon />, on: heard === 'playing', onPress: () => playOrPause(sound, piece.clip) },
     sound && { key: 'speed', label: `speed ${speedWord(speed)}: faster`, word: speedWord(speed), icon: <PieceSpeedIcon />, onPress: nextSpeed },
     pinnable && { key: 'pin', label: pinnable.kind === 'audio' ? 'comment at this moment' : 'comment on a spot', word: 'comment', icon: <PieceCommentIcon />, onPress: putPin },
+    partable && { key: 'part', label: `show only a part of the ${sound ? 'recording' : 'picture'}`, word: sound ? 'part' : 'crop', icon: sound ? <PieceClipIcon /> : <PieceCropIcon />, on: parting, onPress: () => startParting(piece.id) },
     // Used in place, or in its focus when it's too small on the screen to use.
     usable && { key: 'use', label: inUse ? 'done using it' : plays ? 'play it here' : 'use it here', word: inUse ? 'done' : plays ? 'play' : 'use it', icon: plays ? <PiecePlayIcon /> : <PieceUseIcon />, on: inUse, onPress: () => (inUse ? letGo(piece.id) : openLive(piece.id, box.w * zoom, onFocus)) },
     // A link (D-515): its site in a new tab; read again by its author. Its site first: it's what a link is for.
     link && { key: 'open', label: `open ${hostOf(link.url)}`, word: 'open', icon: <PieceOpenIcon />, onPress: () => void window.open(link.url, '_blank', 'noopener') },
+    link && { key: 'address', label: 'copy the address', word: 'copy', icon: <PieceCopyIcon />, onPress: () => void copyAddress(link.url) },
     link && link.uid === me && { key: 'again', label: 'read the link again', word: 'read again', icon: <PieceAgainIcon />, onPress: () => void readAgain(wid, link) },
     { key: 'focus', label: 'focus', icon: <PieceFocusIcon />, onPress: onFocus },
     editor && { key: 'edit', label: 'edit', icon: <PieceEditIcon />, onPress: () => setEditing(piece.id, true) },
