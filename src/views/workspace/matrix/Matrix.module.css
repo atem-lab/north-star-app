@@ -449,12 +449,6 @@
   color: var(--placeholder);
 }
 
-.addHint {
-  color: var(--fg-dim);
-  font-size: var(--w-text-sm);
-  white-space: nowrap;
-}
-
 .picks {
   composes: frame from '../../../ui/foundation/PromptFrame.module.css';
   position: absolute;
@@ -713,12 +707,6 @@
   width: var(--dot-lg);
   height: var(--dot-lg);
   margin: 0 auto;
-}
-
-@media (max-width: 760px) {
-  .kinds {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* Far out, the cells as squares on one canvas (CellDots), under the heads. */

@@ -53,13 +53,6 @@
   overflow-wrap: anywhere;
 }
 
-.inviteForm {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-}
-
 /* The kit's Field (its round well, D-384); only its room is here. */
 .input {
   flex: 1;

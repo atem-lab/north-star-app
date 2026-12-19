@@ -40,10 +40,6 @@
 }
 
 /* Across the decks, in the corner: MINE and ALL · DAYS (a Tabs row of their own, D-300). */
-.corner {
-  flex-shrink: 0;
-}
-
 
 /* A deck linked to a plane (D-210): only its cards' tasks. */
 .link {
@@ -77,10 +73,6 @@
 
 /* The line between the deck and its days (beside's line, from the column's top down). */
 /* The side view's own split line, over it (it sits over a focus, .side's layer). */
-.outerLine {
-  z-index: calc(var(--z-world-ui) + 1);
-}
-
 
 .tabName {
   display: inline-block;
@@ -93,10 +85,6 @@
 /* The picked deck alone in the row (Tasks as the page, a narrow window with many decks): more of its name. */
 [data-tight] .tabName {
   max-width: 24ch;
-}
-
-.sep {
-  color: var(--fg-faint);
 }
 
 /* What a tab shows: a view of its own under the tabs (a board, days), or MINE's list. */
