@@ -1,0 +1,6 @@
+/* Over the whole of what it's on (PinLayer.tsx, D-521); presses go through it to what's under, but on a pin. */
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}

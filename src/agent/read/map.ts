@@ -63,7 +63,7 @@ function render(ws: ReadWs, ids: Ids, L: Level): string {
   )
   if (ws.threads.length) {
     const open = ws.threads.filter((t) => !t.resolved)
-    const on = [...new Set([...open, ...ws.threads.filter((t) => t.resolved)].sort((a, b) => b.lastAt - a.lastAt).map((t) => (t.on === 'card' ? ids.short('card', t.targetId) : t.on === 'task' ? ids.short('task', t.targetId) : t.on === 'plane' ? ids.short('piece', t.targetId) : t.on === 'label' ? ids.short('text', t.targetId) : ids.short('link', t.targetId))))]
+    const on = [...new Set([...open, ...ws.threads.filter((t) => t.resolved)].sort((a, b) => b.lastAt - a.lastAt).map((t) => (t.on === 'card' ? ids.short('card', t.targetId) : t.on === 'task' ? ids.short('task', t.targetId) : t.on === 'plane' ? ids.short('piece', t.targetId) : t.on === 'label' ? ids.short('text', t.targetId) : t.on === 'media' ? ids.short('document', t.targetId) : ids.short('link', t.targetId))))]
     out.push(`Comments: ${count(ws.threads.length, 'thread')} (${ws.threads.length - open.length} resolved) on ${on.slice(0, 12).join(', ')}${on.length > 12 ? '…' : ''} · query({kind: "comment"}) lists them`)
   }
   // agent-bugs 15: the map's regions are as typed, so a list read off them misses the competitors a bigger region

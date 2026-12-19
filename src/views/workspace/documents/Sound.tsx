@@ -11,6 +11,9 @@ import { Wave } from '../../../ui/primitives/Wave'
 import { PiecePauseIcon, PiecePlayIcon } from '../../../ui/primitives/hudIcons'
 import { jumpTo, playOrPause, useSound } from './playing'
 import { soundPlayer } from './documents.parts'
+import { PinLayer } from './PinLayer'
+import { momentOf, pinAt } from './pinning'
+import { canPin } from '../../../model/pins'
 import styles from './Sound.module.css'
 
 export function Sound({ d, me, face, still }: { d: WithId<Doc>; me?: string; face?: boolean; still?: boolean }) {
@@ -39,7 +42,10 @@ export function Sound({ d, me, face, still }: { d: WithId<Doc>; me?: string; fac
             {playing ? <PiecePauseIcon /> : <PiecePlayIcon />}
           </Button>
         )}
-        <Wave className={styles.wave} peaks={d.peaks} at={at} length={length} label={`where ${d.title} is`} onJump={still ? undefined : (s) => jumpTo(d, s)} />
+        <span className={styles.waveBox}>
+          <Wave className={styles.wave} peaks={d.peaks} at={at} length={length} label={`where ${d.title} is`} onJump={still ? undefined : (s) => jumpTo(d, s)} />
+          <PinLayer d={d} length={length} still={still} />
+        </span>
       </div>
       <p className={styles.foot}>
         {mine && state === 'failed' ? (
@@ -52,6 +58,7 @@ export function Sound({ d, me, face, still }: { d: WithId<Doc>; me?: string; fac
               {at > 0 || mine ? `${clock(at)} / ` : ''}
               {length ? clock(length) : 'length not known'}
             </span>
+            {!face && !still && length > 0 && canPin(d) && <Button onClick={() => pinAt(d.id, { t: momentOf(d.id) })}>comment at {clock(at)}</Button>}
             {face && (
               <span>
                 {d.uid === me ? 'you' : d.name} · {ago(d.createdAt)}

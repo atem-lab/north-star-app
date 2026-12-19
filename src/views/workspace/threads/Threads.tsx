@@ -52,6 +52,8 @@ import { useThemeAccent } from '../../../state/theme'
 import { CardFace } from '../cards/CardFace'
 import { TypeBadge } from '../cards/TypeBadge'
 import { typeWord } from '../../../model/cardTypes'
+import { PartView } from '../../../ui/patterns/PartView'
+import { pinsPart } from '../documents/documents.parts'
 
 // Talk's own store (which thread is open, the list, the pins) lives in threadView.ts, apart from this big file, so the
 // places' store can read it without an import cycle (D-422).
@@ -74,6 +76,9 @@ export function usePersonColor() {
   const me = myUid()
   return (uid: string) => accent((uid === me ? mine : peers.find((p) => p.uid === uid)?.color) ?? presenceColor(uid))
 }
+
+// What's said of a conversation whose thing isn't there: a pin's item may only be taken back by its author (D-521).
+export const goneWords = (t: Pick<Thread, 'on'> | null | undefined) => (t?.on === 'media' ? 'what it was on was deleted, or isn’t shared now' : 'what it was on was deleted')
 
 // What a conversation is on, as a glyph (D-435): its name's first letters in its kind's colour; a channel's in a circle.
 export function ThreadGlyph({ thing, channel }: { thing: ThreadThing; channel?: boolean }) {
@@ -112,7 +117,8 @@ function threadsByTarget(threads: readonly WithId<Thread>[]) {
   if (!m) {
     m = new Map()
     for (const t of threads) {
-      if (t.resolved || t.on === 'channel') continue
+      // Pins (D-521) are many to one item: their own list (model/pins.ts).
+      if (t.resolved || t.on === 'channel' || t.on === 'media') continue
       const had = m.get(t.targetId)
       if (!had || t.lastAt > had.lastAt) m.set(t.targetId, t)
     }
@@ -212,6 +218,7 @@ type PanelProps = {
 // a round well at its foot.
 export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, onShow, wide = false, onCard, onList }: PanelProps) {
   const channel = (thread?.on ?? draft?.on) === 'channel'
+  const pin = (thread ?? draft)?.pin
   const messages = useMessages(wid, thread?.id ?? null)
   const members = useWorkspaceMembers(wid, useWs().workspace.memberIds)
   const reads = useReads(wid, myUid() || null).data
@@ -275,7 +282,7 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
     return members.filter((m) => m.id !== me && (!q || m.name.toLowerCase().split(/\s+/).some((w) => w.startsWith(q)) || m.name.toLowerCase().startsWith(q))).slice(0, 6)
   }, [suggest, members, me])
   // The workspace's cards whose name has what's typed after `#` (D-436), the ones starting with it first.
-  const { cards, pieces } = useWs()
+  const { cards, pieces, documents } = useWs()
   const cardMatches = useMemo(() => {
     if (!suggest?.card) return []
     const q = suggest.q.trim().toLowerCase()
@@ -360,6 +367,8 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
   // The `@` list's keys (usePromptPick): its first row again as each key is typed.
   const mention = usePromptPick(matches, !!suggest && !suggest.card, { pick, close: () => setSuggest(null), reset: suggest })
   const cardPick = usePromptPick(cardMatches, !!suggest?.card, { pick: pickCard, close: () => setSuggest(null), reset: suggest })
+  const pinnedOn = pin && documents.find((d) => d.id === (thread ?? draft)!.targetId)
+  const toIt = where === 'Docs' ? 'show it in Docs' : 'show it on the canvas'
   const planeName = (c: Card) => pieces.find((p) => p.id === c.pieceId)?.name || 'a plane'
 
   const resolved = !!thread?.resolved
@@ -417,7 +426,7 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
           flat={wide || channel || !thing.tone}
           button={onShow ? true : undefined}
           label={onShow ? `Go to ${title}` : undefined}
-          title={onShow ? 'show it on the canvas' : undefined}
+          title={onShow ? toIt : undefined}
           className={styles.thing}
           data-goes={onShow ? true : undefined}
           onClick={onShow}
@@ -425,7 +434,7 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
         >
           <h3 className={styles.title} data-gone={thing.gone || undefined}>
             {resolved ? '✓ ' : ''}
-            {thing.gone ? 'what it was on was deleted' : thing.name || thing.kind}
+            {thing.gone ? goneWords(thread ?? draft) : thing.name || thing.kind}
           </h3>
           <span className={styles.where}>
             {!channel && (thing.tone && !thing.gone ? <TypeBadge kind={thing.kind} tone={thing.tone} className={styles.badge} /> : <Label>{thing.kind}</Label>)}
@@ -448,7 +457,7 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
           )}
           <ButtonGroup>
             {onShow && (
-              <Button icon aria-label="show it on the canvas" title="show it on the canvas" onClick={onShow}>
+              <Button icon aria-label={toIt} title={toIt} onClick={onShow}>
                 <TargetIcon />
               </Button>
             )}
@@ -466,6 +475,8 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
           </ButtonGroup>
         </div>
       </header>
+      {/* A pin (D-521): the picture round its spot, or the moment to play from. */}
+      {pin && pinnedOn && <PartView of={pinsPart}>{(m) => <m.PinAbout d={pinnedOn} pin={pin} />}</PartView>}
       {deleting && thread && (
         <HazardConfirm
           title={`delete the conversation on ${title}?`}

@@ -868,11 +868,13 @@ service cloud.firestore {
       // (count, time) and being resolved or reopened; owners and editors delete any, a starter one nobody answered.
       match /threads/{tid} {
         function validThread(d) {
-          return d.keys().hasOnly(['on', 'targetId', 'planeId', 'x', 'y', 'uid', 'name', 'count', 'lastAt', 'lastUid', 'lastName', 'lastText', 'lastMid', 'takenMid', 'mentions', 'resolved', 'resolvedBy', 'createdAt', 'updatedAt'])
+          return d.keys().hasOnly(['on', 'targetId', 'planeId', 'x', 'y', 'pin', 'uid', 'name', 'count', 'lastAt', 'lastUid', 'lastName', 'lastText', 'lastMid', 'takenMid', 'mentions', 'resolved', 'resolvedBy', 'createdAt', 'updatedAt'])
             // 'plane' (D-193): a comment on a plane on the canvas.
             // 'task' (D-260): one of a kanban's tasks.
             // 'channel' (D-416): a conversation on nothing, its name in `targetId` (lowercase words joined by `-`).
-            && d.on in ['card', 'label', 'link', 'plane', 'task', 'channel']
+            // 'media' (D-521): a pin on a document's picture or recording, `targetId` the document.
+            && d.on in ['card', 'label', 'link', 'plane', 'task', 'channel', 'media']
+            && ((d.on == 'media') == ('pin' in d))
             && isText(d.targetId, 128)
             && (d.on != 'channel' || d.targetId.matches('[a-z0-9][a-z0-9-]{0,39}'))
             && isText(d.planeId, 128)
@@ -885,8 +887,22 @@ service cloud.firestore {
             && optBool(d, 'resolved') && optText(d, 'resolvedBy', 128)
             && d.createdAt is number && d.updatedAt is number;
         }
+        // A pin (D-521): a spot on a picture (0 to 1) or a moment of a recording (seconds), and only on one everyone
+        // sees, since everyone reads a thread. Looked up only as it starts: taken back later, what was said stays.
+        function pinnable(d) {
+          return d.on != 'media' || (exists(/databases/$(database)/documents/workspaces/$(wid)/documents/$(d.targetId))
+            && pinOn(d.pin, get(/databases/$(database)/documents/workspaces/$(wid)/documents/$(d.targetId)).data));
+        }
+        function pinOn(p, item) {
+          return p is map && item.shared == true && (
+            (item.kind == 'image' && p.keys().hasOnly(['x', 'y']) && p.keys().hasAll(['x', 'y']) && share(p.x) && share(p.y))
+            || (item.kind == 'audio' && p.keys().hasOnly(['t']) && p.keys().hasAll(['t']) && p.t is number && p.t >= 0 && p.t <= 86400));
+        }
+        function share(n) {
+          return n is number && n >= 0 && n <= 1;
+        }
         allow read: if isMember(wid);
-        allow create: if isMember(wid) && validThread(request.resource.data)
+        allow create: if isMember(wid) && validThread(request.resource.data) && pinnable(request.resource.data)
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.count == 1
           && (!('lastUid' in request.resource.data) || request.resource.data.lastUid == request.auth.uid);

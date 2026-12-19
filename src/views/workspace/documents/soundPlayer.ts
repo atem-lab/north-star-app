@@ -101,6 +101,12 @@ export async function seek(d: WithId<Doc>, seconds: number) {
   if (await ready(d, seconds)) await start()
 }
 
+export async function playAt(d: WithId<Doc>, seconds: number) {
+  if (!(await ready(d, seconds))) return
+  audio.currentTime = seconds
+  await start()
+}
+
 export const pause = () => audio.pause()
 export function stop() {
   asked++

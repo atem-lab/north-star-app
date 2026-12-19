@@ -199,6 +199,8 @@ function targetName(ids: Ids, d: Derived, on: string, id: string): string {
   if (on === 'plane') return d.pieces.get(id) ? `${ids.short('piece', id)} ${q(d.nameById(id), 40)}` : 'a piece that is gone'
   if (on === 'task') return d.tasks.get(id) ? `${ids.short('task', id)} ${q(d.tasks.get(id)!.title, 40)}` : 'a task that is gone'
   if (on === 'label') return d.labels.get(id) ? `${ids.short('text', id)} ${q(d.labels.get(id)!.text, 40)}` : 'text that is gone'
+  // A pin (D-521): on a picture or a recording.
+  if (on === 'media') return d.docs.get(id) ? `${ids.short('document', id)} ${q(d.docs.get(id)!.title, 40)} (a spot or a moment of it)` : 'a picture or recording that is gone'
   if (on === 'link') return d.edges.get(id) ? `${ids.short('link', id)} link` : 'a link that is gone'
   return id
 }

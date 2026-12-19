@@ -76,7 +76,9 @@ import { URL_MAX } from '../../../model/limits'
 import { PIECE_SIZE } from '../../../model/pieces'
 import { canBeLive, isVideo } from '../../../model/embeds'
 import { letGo, useLive, openLive } from '../documents/live'
-import { nextSpeed, playOrPause, speedWord, useSound } from '../documents/playing'
+import { goToMoment, nextSpeed, playOrPause, speedWord, useSound } from '../documents/playing'
+import { momentOf, pinAt, pinUnder, startPinning } from '../documents/pinning'
+import { canPin, pinName, pinsOn } from '../../../model/pins'
 import { useWork } from '../../../state/work'
 import { closeDocs, shareOrAsk, openDoc, pinnedView, readDoc, readerLeft, uploadFiles, useDocUi } from '../documents/Documents'
 import { DocPlace, DocReaders, documentHome, membersOf, piecesOfDoc } from '../documents/DocumentPiece'
@@ -97,7 +99,7 @@ import { panPointer, pressDrag } from '../../../ui/foundation/dragPointer'
 import { keysTaken } from '../../../ui/foundation/focus'
 import { stuckChain } from '../../../model/pieceMoves'
 import { resizedBox } from '../../../model/resizeBox'
-import { cut, plural, leadingNumber, authorName } from '../../../model/words'
+import { clock, cut, plural, leadingNumber, authorName } from '../../../model/words'
 
 
 // A link's site by name, for words (D-515).
@@ -447,6 +449,11 @@ export function CanvasView() {
     }
     // A task (D-260): it has no place in its kanban's px worth keeping; only whether it's still there.
     if (t.on === 'task') return { at: [t.x, t.y], gone: !tasks.some((x) => x.id === t.targetId) }
+    // A pin (D-521): its item's piece, the spot itself the piece's own to show.
+    if (t.on === 'media') {
+      const p = pieces.find((x) => x.docId === t.targetId)
+      return { at: p ? [p.x + p.w / 2, p.y + p.h / 2] : [t.x, t.y], gone: !documents.some((d) => d.id === t.targetId) }
+    }
     return { at: [t.x, t.y], gone: false }
   }
   // Where a thread is: a card's where the card is (D-290): the plane in focus when it's there, else the one the thread was
@@ -459,6 +466,7 @@ export function CanvasView() {
   }
   // What the threads list says of it: that plane, `+N` when the card is on others too.
   const whereOf = (t: WithId<Thread>) => {
+    if (t.on === 'media' && !everyPiece.some((p) => p.docId === t.targetId)) return 'Docs'
     const sp = threadSpace(t)
     const c = t.on === 'card' ? cards.find((x) => x.id === t.targetId) : undefined
     const more = c?.planes && sp !== space ? c.planes.length - 1 : 0
@@ -471,7 +479,7 @@ export function CanvasView() {
     return sp === CANVAS ? 'the canvas' : p?.name || `a ${p ? KIND_NAME[kindOfPiece(p)] : 'plane'}`
   }
   // What a thread is on (D-398): its kind, its name and its colour apart, for the threads' rows and a conversation's head.
-  const thingOf = (t: Pick<Thread, 'on' | 'targetId'>): ThreadThing => {
+  const thingOf = (t: Pick<Thread, 'on' | 'targetId'> & { id?: string; pin?: Thread['pin'] }): ThreadThing => {
     // A channel (D-416): its name, on nothing.
     if (t.on === 'channel') return { kind: 'channel', name: `# ${t.targetId}` }
     if (t.on === 'card') {
@@ -490,6 +498,14 @@ export function CanvasView() {
     if (t.on === 'task') {
       const k = tasks.find((x) => x.id === t.targetId)
       return k ? { kind: 'task', name: k.title.slice(0, 40) } : { kind: 'task', name: '', gone: true }
+    }
+    // A pin (D-521): its picture or recording, and which spot or moment of it. One being started is the next.
+    if (t.on === 'media') {
+      const d = documents.find((x) => x.id === t.targetId)
+      const pins = pinsOn(threads, t.targetId)
+      const n = pins.find((p) => p.t.id === t.id)?.n ?? pins.length + 1
+      const kind = d?.kind === 'audio' || (t.pin && 't' in t.pin) ? 'recording' : 'picture'
+      return d ? { kind, name: t.pin ? `${pinName(t.pin, n)} · ${d.title}` : d.title, tone: PIECE_TONE.media } : { kind, name: '', gone: true }
     }
     const e = edges.find((x) => x.id === t.targetId)
     const name = (id?: string) => cards.find((c) => c.id === id)?.title || 'untitled'
@@ -514,10 +530,16 @@ export function CanvasView() {
   }, [menu, everyPiece])
   useEffect(() => void (menu && learn('context-menu', { kind: menu.what })), [menu])
   const rightClick = (e: React.MouseEvent) => {
-    if ((e.target as HTMLElement).closest('input, textarea, [role=dialog], [aria-label=Threads]')) return
+    // A recording's wave is a slider, not a field: its moments have a menu (D-521).
+    if ((e.target as HTMLElement).closest('input:not([type=range]), textarea, [role=dialog], [aria-label=Threads]')) return
     e.preventDefault()
     if (focusId && !useCanvasView.getState().focusArrived) return
-    const hit = (e.target as HTMLElement).closest<HTMLElement>('[data-target]')?.dataset.target
+    const target = (e.target as HTMLElement).closest<HTMLElement>('[data-target]')
+    const hit = target?.dataset.target
+    // A spot of a picture or a moment of a recording under the pointer (D-521): on its piece, or in its page.
+    const spot = previewOpen() ? null : pinUnder(target ?? (e.target as HTMLElement).closest('article'), e.clientX, e.clientY)
+    const pinHere: PromptEntry | null = spot && { key: 'comment', label: 't' in spot.pin ? `comment at ${clock(spot.pin.t)}` : 'comment here', quick: true, icon: <SpeechIcon />, letter: 'c', onSelect: () => pinAt(spot.doc, spot.pin) }
+    if (!hit && spot && pinHere) return setMenu({ at: [e.clientX, e.clientY], what: 'document', items: [pinHere], head: menuHead('media', spot.doc) })
     // Inside a focused plane (D-237): what can be done with what's under the pointer, or added where it is.
     const inPlane = focused && !isBare(focused) ? planeCtx(wid, focused.id, editor, { cards, labels, edges, places, pieces }, { uid: user?.id, author: authorName(user) }, planeToSpace(e.clientX, e.clientY), [e.clientX, e.clientY]) : null
     if (!hit) {
@@ -570,7 +592,7 @@ export function CanvasView() {
               (t) => spineHead(kindOfPiece(piece), piece.name ?? '', t.word ?? t.label),
             )
           : []),
-        {
+        pinHere ?? {
           key: 'comment',
           label: 'comment',
           quick: true,
@@ -713,6 +735,12 @@ export function CanvasView() {
 
   // From the threads panel: to its space, the pin in the middle, open.
   const goTo = (t: WithId<Thread>) => {
+    // A pin (D-521): its moment waits there; its item's piece, else its page in a window.
+    if (t.on === 'media') {
+      const d = documents.find((x) => x.id === t.targetId)
+      if (d && t.pin && 't' in t.pin) goToMoment(d, t.pin.t)
+      if (!everyPiece.some((p) => p.docId === t.targetId) || pieces.some((p) => p.id === focusId && p.docId === t.targetId)) return (openThread(t.id), d && readIfNone(d.id))
+    }
     // On another canvas (D-302's session 4): that canvas first; this goes on from there (below).
     const other = threadCanvas(t)
     if (other !== canvas) return void ((waitingThread = t.id), setParams(canvasParams(other)))
@@ -737,12 +765,18 @@ export function CanvasView() {
       glide(c, { ...c, x: -x * c.zoom, y: -y * c.zoom }, DUR.glide, (v) => setCam(wid, v))
     }
   }
+  // A pin's item with no piece on any canvas is read in its window; in its own focus it's there already.
+  const readIfNone = (id: string) => void (!everyPiece.some((p) => p.docId === id) && readDoc(id))
   // The canvas a thread is on (D-302's session 4): its space's, or for the canvas's own the text's or the plane's.
   const threadCanvas = (t: WithId<Thread>): string => {
     const sp = threadSpace(t)
     const at = (id: string) => (pieces.some((p) => p.id === id) ? canvas : canvasOfId(id))
     if (sp !== CANVAS) return at(sp)
     if (t.on === 'plane') return at(t.targetId)
+    if (t.on === 'media') {
+      const p = pieces.find((x) => x.docId === t.targetId) ?? everyPiece.find((x) => x.docId === t.targetId)
+      return p ? at(p.id) : canvas
+    }
     const l = t.on === 'label' ? everyLabel.find((x) => x.id === t.targetId) : undefined
     return l ? canvasOf(l) : canvas
   }
@@ -1824,9 +1858,19 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
   const heard = useSound((s) => (s.d && s.d.id === sound?.id ? (s.playing ? 'playing' : 'paused') : null))
   const speed = useSound((s) => (sound ? s.speed : 1))
   const file = shows?.path ? shows : undefined
+  // A picture or a recording everyone sees takes pins (D-521): a spot pressed next (in its focus when it's small here),
+  // or the moment it is at.
+  const pinnable = !previewOpen() && shows && canPin(shows) ? shows : undefined
+  const small = box.w * zoom < PINS_LEAST
+  const putPin = () => {
+    if (pinnable?.kind === 'audio') return pinAt(pinnable.id, { t: momentOf(pinnable.id) })
+    if (small) onFocus()
+    startPinning(pinnable!.id)
+  }
   const restTools: SpineTool[] = [
     sound && { key: 'play', label: heard === 'playing' ? 'pause' : 'play', icon: heard === 'playing' ? <PiecePauseIcon /> : <PiecePlayIcon />, on: heard === 'playing', onPress: () => playOrPause(sound) },
     sound && { key: 'speed', label: `speed ${speedWord(speed)}: faster`, word: speedWord(speed), icon: <PieceSpeedIcon />, onPress: nextSpeed },
+    pinnable && { key: 'pin', label: pinnable.kind === 'audio' ? 'comment at this moment' : 'comment on a spot', word: 'comment', icon: <PieceCommentIcon />, onPress: putPin },
     // Used in place, or in its focus when it's too small on the screen to use.
     usable && { key: 'use', label: inUse ? 'done using it' : plays ? 'play it here' : 'use it here', word: inUse ? 'done' : plays ? 'play' : 'use it', icon: plays ? <PiecePlayIcon /> : <PieceUseIcon />, on: inUse, onPress: () => (inUse ? letGo(piece.id) : openLive(piece.id, box.w * zoom, onFocus)) },
     // A link (D-515): its site in a new tab; read again by its author. Its site first: it's what a link is for.
@@ -1892,6 +1936,7 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
       // What the right-click menu comments on (D-193).
       data-target={`plane:${piece.id}`}
       data-kind={kind}
+      data-small={(pinnable && small) || undefined}
       data-open={open || undefined}
       data-morph={morph?.to}
       // A matrix in focus is its focused copy's: the one here would show under it as it glides.
@@ -1997,7 +2042,9 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
 // Each piece's spine tools as it shows them now (rest or edit), for its right-click (D-503): set while it's drawn.
 const toolsOfPiece = new Map<string, () => SpineTool[]>()
 // A spine tool the right-click has its own of: comment (a new conversation, where the spine's opens those inside).
-const RIGHT_CLICK_OWN = new Set(['comment'])
+const RIGHT_CLICK_OWN = new Set(['comment', 'pin'])
+// Narrower than this on the screen (px) a piece's pins are one count (D-521).
+const PINS_LEAST = 200 // tokens-ok: when a piece is too small for its pins
 // Not while a plane is in focus: the canvases' moves are the canvas's.
 const NOT_IN_FOCUS = new Set(['move', 'also'])
 

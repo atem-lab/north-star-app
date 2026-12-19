@@ -16,6 +16,9 @@ import { Soft } from '../../../ui/primitives/Soft'
 import { clock, plural } from '../../../model/words'
 import { Sound } from './Sound'
 import { pdfReader } from './documents.parts'
+import { PinLayer } from './PinLayer'
+import { startPinning } from './pinning'
+import { canPin } from '../../../model/pins'
 
 // Each kind's mark (D-232): a square in its colour and a short name.
 const KIND_SHORT: Record<DocKind, string> = { markdown: 'md', image: 'img', pdf: 'pdf', report: 'rep', link: 'url', audio: 'rec' }
@@ -109,7 +112,7 @@ export const DocContent = memo(function DocContent({ d, body, loading = false, f
       ) : !filesAvailable ? (
         <p className={styles.note}>Images and PDFs show here once files are stored (Storage, the paid plan).</p>
       ) : d.kind === 'image' ? (
-        <FileImage d={d} />
+        <FileImage d={d} links={links} />
       ) : d.kind === 'audio' ? (
         <Sound d={d} me={me} still={!links} />
       ) : (
@@ -138,11 +141,23 @@ function LinkPage({ d }: { d: WithId<Doc> }) {
 }
 
 // An image document (D-425): at its own shape, never wider than the page; its place kept while it loads.
-function FileImage({ d }: { d: WithId<Doc> }) {
+function FileImage({ d, links }: { d: WithId<Doc>; links: boolean }) {
   const url = useFileUrl(d.path)
   if (url === false) return <p className={styles.note}>This file couldn&apos;t be read.</p>
   return url ? (
-    <img className={styles.image} src={url} alt={d.title} width={d.width} height={d.height} />
+    <>
+      {links && canPin(d) && (
+        <div className={styles.pdfTools}>
+          <Button title="then press the spot" onClick={() => startPinning(d.id)}>
+            comment on a spot
+          </Button>
+        </div>
+      )}
+      <span className={styles.pictured}>
+        <img className={styles.image} src={url} alt={d.title} width={d.width} height={d.height} />
+        <PinLayer d={d} still={!links} />
+      </span>
+    </>
   ) : (
     <div className={styles.image} data-loading style={d.width && d.height ? { aspectRatio: `${d.width} / ${d.height}` } : undefined} />
   )

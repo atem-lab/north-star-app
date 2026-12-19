@@ -16,7 +16,7 @@ import { nextSpeed, playOrPause, speedWord, stopSound, useSound } from './playin
 import styles from './SoundBar.module.css'
 
 // One part: what plays, and this.
-export { pause, seek, stop, toggle } from './soundPlayer'
+export { pause, playAt, seek, stop, toggle } from './soundPlayer'
 
 export function SoundBar() {
   const { d, state, why, playing, at, length, speed } = useSound()

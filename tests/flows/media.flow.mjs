@@ -214,4 +214,101 @@ export default [
       await f.until('it plays', async () => /0:0[1-9] \/ 0:0/.test((await bar()) ?? ''))
     },
   },
+  {
+    name: 'media 7 a pin on a picture: where the right-click was, kept once said, by the keyboard too; Escape puts none',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      await paste(f, { picture: true })
+      await f.until('its picture', () => f.read(() => !!document.querySelector('[data-kind="media"] [data-pins]')))
+      await f.page.keyboard.press('0')
+      await f.tick(1500)
+      const pic = () =>
+        f.read(() => {
+          const r = document.querySelector('[data-kind="media"] [data-pins]').getBoundingClientRect()
+          return { x: r.x, y: r.y, w: r.width, h: r.height }
+        })
+      // The pins and the one being started, by their middles as shares of the layer.
+      const pins = () =>
+        f.read(() => {
+          const l = document.querySelector('[data-kind="media"] [data-pins]')
+          const r = l.getBoundingClientRect()
+          return [...l.querySelectorAll('[data-screen-sized]')]
+            .map((e) => ({ e, b: e.getBoundingClientRect() }))
+            .filter(({ b }) => b.width > 0)
+            .map(({ e, b }) => ({ n: e.textContent, draft: e.hasAttribute('data-draft'), x: (b.x + b.width / 2 - r.x) / r.width, y: (b.y + b.height / 2 - r.y) / r.height }))
+        })
+      const near = (a, b) => Math.abs(a - b) < 0.02
+      const r = await pic()
+      await f.page.mouse.click(r.x + r.w * 0.25, r.y + r.h * 0.5, { button: 'right' })
+      await f.until('its menu', () => f.read(() => !!document.querySelector('[data-key="comment"]')))
+      await f.tick(400)
+      await f.click('[data-key="comment"]')
+      await f.until('the one being started, at the spot', async () => (await pins()).some((p) => p.draft && near(p.x, 0.25) && near(p.y, 0.5)))
+      await f.until('its field', () => f.read(() => document.activeElement?.tagName === 'TEXTAREA'))
+      await f.page.keyboard.type('No price here')
+      await f.page.keyboard.press('Enter')
+      await f.until('pin 1 where it was pressed', async () => (await pins()).some((p) => p.n === '1' && near(p.x, 0.25) && near(p.y, 0.5)))
+      // By the keyboard: the spine's tool, the arrows, Enter.
+      const tool = '[data-kind="media"] button[aria-label="comment on a spot"]'
+      const q = await pic()
+      await f.page.mouse.move(q.x + q.w / 2, q.y + q.h / 2)
+      await f.until('its tool on the spine', () => f.read((t) => !!document.querySelector(t), tool))
+      await f.click(tool)
+      const waits = () => f.read(() => /^Where on/.test(document.activeElement?.getAttribute('aria-label') ?? ''))
+      await f.until('waiting for the spot', waits)
+      await f.page.keyboard.press('Escape')
+      await f.until('Escape: no longer', async () => !(await waits()))
+      if ((await pins()).length !== 1) throw new Error('Escape put a pin')
+      await f.click(tool)
+      await f.until('waiting again', waits)
+      // The canvas still (Talk's column docking moves it).
+      let from = await pic()
+      await f.until('the canvas still', async () => {
+        const now = await pic()
+        const same = now.x === from.x && now.y === from.y && now.w === from.w
+        from = now
+        return same
+      })
+      for (let i = 0; i < 5; i++) await f.page.keyboard.press('ArrowRight')
+      const to = await pic()
+      if (to.x !== from.x || to.y !== from.y) throw new Error(`an arrow moved the piece: ${JSON.stringify([from, to])}`)
+      await f.page.keyboard.press('Enter')
+      await f.until('started where the arrows left it', async () => (await pins()).some((p) => p.draft && near(p.x, 0.6) && near(p.y, 0.5)))
+    },
+  },
+  {
+    name: 'media 8 a pin on a recording: at the moment pointed at; opened, the recording waits there and doesn’t play',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      await paste(f, { sound: 60 })
+      await f.until('its wave', () => f.read(() => !!document.querySelector('[data-kind="media"] [data-pins][data-on="wave"]')))
+      await f.page.keyboard.press('0')
+      await f.tick(1500)
+      const r = await f.read(() => {
+        const b = document.querySelector('[data-kind="media"] [data-pins]').getBoundingClientRect()
+        return { x: b.x, y: b.y, w: b.width, h: b.height }
+      })
+      await f.page.mouse.click(r.x + r.w / 2, r.y + r.h / 2, { button: 'right' })
+      await f.until('its menu says the moment', () => f.read(() => /comment at 0:(29|30)/i.test(document.querySelector('[data-key="comment"]')?.textContent ?? '') || /comment at 0:(29|30)/i.test(document.querySelector('[data-key="comment"]')?.getAttribute('aria-label') ?? '')))
+      await f.tick(400)
+      await f.click('[data-key="comment"]')
+      await f.until('its field', () => f.read(() => document.activeElement?.tagName === 'TEXTAREA'))
+      await f.page.keyboard.type('Ten loaves a day')
+      await f.page.keyboard.press('Enter')
+      const pin = '[data-kind="media"] [data-pins] button[aria-label^="Pin 1 at 0:"]'
+      await f.until('its pin', () => f.read((p) => !!document.querySelector(p), pin))
+      // Closed, then opened by its pin: there, not playing.
+      await f.click(pin)
+      await f.until('closed', () => f.read(() => !document.querySelector('[data-learn="thread"]')))
+      await f.click(pin)
+      await f.until('opened', () => f.read(() => /ten loaves a day/i.test(document.querySelector('[data-learn="thread"]')?.innerText ?? '')))
+      await f.until('it waits at that moment', async () => (await media(f)).some((t) => /0:(29|30)/.test(t)))
+      if (await f.read(() => !!document.querySelector('[data-foot-bar]'))) throw new Error('opening a pin started the recording')
+      await f.read(() => [...document.querySelectorAll('[data-learn="thread"] button')].find((b) => /play from 0:/i.test(b.textContent)).setAttribute('data-from', ''))
+      await f.click('[data-from]')
+      await f.until('played from there', () => f.read(() => /0:(29|3\d) \/ 1:00/.test(document.querySelector('[data-foot-bar]')?.innerText.replace(/\s+/g, ' ') ?? '')))
+    },
+  },
 ]

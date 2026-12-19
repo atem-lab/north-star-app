@@ -38,6 +38,10 @@ const quiet = () => {
 
 export const playOrPause = (d: WithId<Doc>) => quiet() || withPlayer(d, (m) => m.toggle(d))
 export const jumpTo = (d: WithId<Doc>, seconds: number) => quiet() || withPlayer(d, (m) => m.seek(d, seconds))
+export const playFrom = (d: WithId<Doc>, seconds: number) => quiet() || withPlayer(d, (m) => m.playAt(d, seconds))
+// Put at a moment without playing it (a pin opened, D-521): the one that's up moves there, another waits there unread.
+export const goToMoment = (d: WithId<Doc>, seconds: number) =>
+  useSound.getState().d?.id === d.id ? jumpTo(d, seconds) : useSound.setState((s) => ({ left: { ...s.left, [d.id]: seconds } }))
 export const nextSpeed = () => useSound.setState((s) => ({ speed: SPEEDS[(SPEEDS.indexOf(s.speed) + 1) % SPEEDS.length] }))
 export const pauseSound = () => soundPlayer.now()?.pause()
 export const stopSound = () => soundPlayer.now()?.stop()

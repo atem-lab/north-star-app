@@ -15,6 +15,8 @@ import { PartView } from '../../../ui/patterns/PartView'
 import { canBeLive, isVideo } from '../../../model/embeds'
 import { liveSite } from './documents.parts'
 import { Sound } from './Sound'
+import { PinLayer } from './PinLayer'
+import { zsIn } from '../../../ui/primitives/Marks'
 import { goStill, useLive, openLive } from './live'
 import { placeDocument, pieceRef } from '../../../data/pieces'
 import { useAuth } from '../../../data/auth'
@@ -129,7 +131,7 @@ export function DocumentPieceView({ piece, view, live, onCanvas = false, onMore,
     // nothing to measure, and its box stayed the window's, the text running out of it).
   }, [piece.id, onCanvas, !!d, !!body.data])
 
-  const style: CSSProperties = { transform: `translate(${view.ox}px, ${view.oy}px) scale(${view.zoom})` }
+  const style: CSSProperties = { ...zsIn(view.zoom, true), transform: `translate(${view.ox}px, ${view.oy}px) scale(${view.zoom})` }
   // A picture or a link fills the piece whole: no page cut under it (D-515).
   const face = d?.kind === 'image' || d?.kind === 'link' || d?.kind === 'audio'
   const room = useRoom(layer, face && !onCanvas, view)
@@ -145,7 +147,7 @@ export function DocumentPieceView({ piece, view, live, onCanvas = false, onMore,
         ) : face ? (
           // A picture, a link or a recording (D-515, look A): the thing itself fills the piece, no page round it.
           <div ref={content} className={styles.face} style={room ?? { width: piece.w - 2, height: piece.h - 2 }}>
-            {d.kind === 'image' ? <ImageFace d={d} /> : d.kind === 'audio' ? <Sound d={d} me={user?.id} face still={still} /> : isVideo(d.url) ? <VideoFace d={d} onPlay={still || !onMore ? undefined : () => openLive(piece.id, layer.current?.getBoundingClientRect().width ?? 0, onMore)} /> : <LinkFace d={d} />}
+            {d.kind === 'image' ? <ImageFace d={d} still={still} /> : d.kind === 'audio' ? <Sound d={d} me={user?.id} face still={still} /> : isVideo(d.url) ? <VideoFace d={d} onPlay={still || !onMore ? undefined : () => openLive(piece.id, layer.current?.getBoundingClientRect().width ?? 0, onMore)} /> : <LinkFace d={d} />}
             {site && siteLive && (
               <div className={styles.site}>
                 <PartView of={liveSite}>{(m) => <m.LiveSite id={piece.id} d={site} />}</PartView>
@@ -187,10 +189,17 @@ function useRoom(layer: React.RefObject<HTMLDivElement | null>, on: boolean, vie
 }
 
 // A picture on its own (D-515): at its own shape in the piece, the room round it the piece's.
-function ImageFace({ d }: { d: WithId<Doc> }) {
+function ImageFace({ d, still }: { d: WithId<Doc>; still?: boolean }) {
   const url = useFileUrl(d.path)
   if (url === false) return <p className={styles.faceNote}>{filesAvailable ? 'This picture couldn’t be read.' : 'Pictures show here once files are stored.'}</p>
-  return url ? <img className={styles.picture} src={url} alt={d.title} draggable={false} /> : <Soft label="the picture" lines={0} />
+  return url ? (
+    <>
+      <img className={styles.picture} src={url} alt={d.title} draggable={false} />
+      <PinLayer d={d} still={still} />
+    </>
+  ) : (
+    <Soft label="the picture" lines={0} />
+  )
 }
 
 // A video by its link (D-519): its own picture at the video's shape, how long it is, and the sign that plays it there

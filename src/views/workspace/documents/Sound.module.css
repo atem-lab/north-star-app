@@ -36,14 +36,23 @@
   min-height: var(--control-lg);
 }
 
-.wave {
+/* The wave and, over it, its pins. */
+.waveBox {
+  position: relative;
   flex: 1;
+  min-width: 0;
+}
+
+.wave {
   height: calc(2 * var(--control-lg));
 }
 
-.sound[data-face] .wave {
+.sound[data-face] .waveBox {
   align-self: stretch;
-  height: auto;
+}
+
+.sound[data-face] .wave {
+  height: 100%;
 }
 
 /* Its presses its own, over a piece whose window leaves them to the canvas. */

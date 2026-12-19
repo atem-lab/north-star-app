@@ -37,3 +37,5 @@ export const recorder = part('recorder', 'opened', () => import('./RecordBar'), 
   waits: { as: 'caller', says: 'nothing: the bar at the foot comes with it, asking for the microphone' },
   fails: { as: 'caller', says: 'the foot says it couldn’t be fetched' },
 })
+// An item's pins and putting one (D-521): when there is one on what's drawn, or one is begun.
+export const pinsPart = part('pins', 'opened', () => import('./Pins'), { waits: { as: 'nothing' }, fails: 'nothing' })
