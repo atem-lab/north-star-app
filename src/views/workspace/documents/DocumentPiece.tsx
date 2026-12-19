@@ -107,7 +107,8 @@ export function DocumentPieceView({ piece, view, live, onCanvas = false, onMore,
   const { user } = useAuth()
   const d = documents.find((x) => x.id === piece.docId) ?? null
   // Its text at every zoom, as everything else on the canvas (the user, 2026-10-22: no title alone, no bars).
-  const body = useDocBody(wid, d)
+  // A recording's words are for its page, not its piece (D-521).
+  const body = useDocBody(wid, d, d?.kind !== 'audio')
   const layer = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
   // Unframed: what's drawn of it, cut at OPEN_MAX; its size is the drawn box's (shownBox.ts).

@@ -268,13 +268,16 @@ export function cleanComparison(d: Raw, now: number) {
 }
 
 // One piece of evidence (D-137), without its card.
-export function cleanEvidence(d: Raw, now: number) {
+export function cleanEvidence(d: Raw, now: number, ids: Pick<Ids, 'doc'>) {
   const text = str(d.text, EVIDENCE_TEXT_MAX)?.trim()
   const kind = oneOf(d.kind, EVIDENCE_KINDS)
   const stance = oneOf(d.stance, STANCES)
   if (!text || !kind || !stance) return null
   const date = typeof d.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : undefined
-  return compact({ text, kind, stance, source: str(d.source, SOURCE_MAX), url: str(d.url, URL_MAX), date, ...times(d, now) })
+  // The recording it's from, with its moment; that recording not there, neither.
+  const docId = d.docId === undefined ? undefined : ids.doc(d.docId)
+  const t = docId && num(d.t) !== undefined && (d.t as number) >= 0 ? (d.t as number) : undefined
+  return compact({ text, kind, stance, source: str(d.source, SOURCE_MAX), url: str(d.url, URL_MAX), date, docId, t, ...times(d, now) })
 }
 
 // A link, without its ends; bend points in an older file are left out (D-292).

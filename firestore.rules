@@ -97,6 +97,9 @@ service cloud.firestore {
         && optText(d, 'source', 200)
         && optText(d, 'url', 2000)
         && (!('date' in d) || (d.date is string && d.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')))
+        // The recording it's from and its moment in it, in seconds (D-521).
+        && optText(d, 'docId', 128)
+        && (!('t' in d) || ('docId' in d && d.t is number && d.t >= 0 && d.t <= 86400))
         && d.createdAt is number;
     }
 
@@ -513,7 +516,7 @@ service cloud.firestore {
         || (collection == 'cards' && validCardsDoc(d) && onlyKeys(d, cardKeys().concat(['type', 'values', 'memberIds', 'criteria'])))
         || (collection == 'edges' && validEdge(d) && onlyKeys(d, ['fromId', 'fromType', 'toId', 'toType', 'kind', 'label']))
         || (collection == 'evidence' && validEvidence(d)
-          && onlyKeys(d, ['nodeId', 'nodeType', 'kind', 'text', 'stance', 'source', 'url', 'date', 'createdAt', 'updatedAt']))
+          && onlyKeys(d, ['nodeId', 'nodeType', 'kind', 'text', 'stance', 'source', 'url', 'date', 'docId', 't', 'createdAt', 'updatedAt']))
         || (collection == 'pieces' && validPiece(d)
           && onlyKeys(d, ['kind', 'x', 'y', 'w', 'h', 'name', 'matrix', 'table', 'documents', 'docId', 'crop', 'clip', 'kanban', 'timeline', 'stuckTo', 'open', 'canvasId', 'createdAt', 'updatedAt']))
         || (collection == 'cells' && validCell(id, d) && onlyKeys(d, ['matrixId', 'row', 'col', 'value', 'notes', 'notRelevant', 'confidence', 'updatedAt']))

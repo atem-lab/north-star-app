@@ -15,7 +15,8 @@ import { numText } from '../../../ui/primitives/Rule'
 import { Soft } from '../../../ui/primitives/Soft'
 import { clock, plural } from '../../../model/words'
 import { Sound } from './Sound'
-import { pdfReader } from './documents.parts'
+import { pdfReader, wordsPart } from './documents.parts'
+import { PartView } from '../../../ui/patterns/PartView'
 import { PinLayer } from './PinLayer'
 import { startPinning } from './pinning'
 import { canPin } from '../../../model/pins'
@@ -55,7 +56,7 @@ function lengthWords(d: Doc) {
   if (d.kind === 'report') return [plural(d.sections ?? 0, 'section'), d.sources ? plural(d.sources, 'source') : ''].filter(Boolean).join(' · ')
   if (d.kind === 'pdf' && d.pages) return plural(d.pages, 'page')
   if (d.kind === 'link') return [d.siteName ?? linkHost(d.url), d.duration && clock(d.duration)].filter(Boolean).join(' · ')
-  if (d.kind === 'audio') return [d.duration ? clock(d.duration) : '', formatSize(d.size)].filter(Boolean).join(' · ')
+  if (d.kind === 'audio') return [d.duration ? clock(d.duration) : '', d.words ? plural(d.words, 'word') : formatSize(d.size)].filter(Boolean).join(' · ')
   return [d.width && d.height ? `${d.width} × ${d.height}` : '', formatSize(d.size)].filter(Boolean).join(' · ')
 }
 
@@ -97,9 +98,9 @@ export const DocContent = memo(function DocContent({ d, body, loading = false, f
           {d.title}
         </h1>
       )}
-      {loading && !body ? (
+      {loading && !body && d.kind !== 'audio' ? (
         <Soft label="opening the document" lines={5} />
-      ) : failed && !body ? (
+      ) : failed && !body && d.kind !== 'audio' ? (
         <p className={styles.note}>This document&apos;s text couldn&apos;t be read. Reload the page to try again.</p>
       ) : editor ? (
         editor
@@ -114,7 +115,11 @@ export const DocContent = memo(function DocContent({ d, body, loading = false, f
       ) : d.kind === 'image' ? (
         <FileImage d={d} links={links} />
       ) : d.kind === 'audio' ? (
-        <Sound d={d} me={me} still={!links} />
+        <>
+          <Sound d={d} me={me} still={!links} />
+          {links && !loading && <PartView of={wordsPart}>{(m) => <m.Words d={d} body={body} me={me} />}</PartView>}
+          {links && failed && <p className={styles.note}>What is said in it couldn&apos;t be read. Reload the page to try again.</p>}
+        </>
       ) : (
         <PdfPages d={d} />
       )}

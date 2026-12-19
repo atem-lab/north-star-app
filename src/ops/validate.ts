@@ -264,7 +264,7 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
   else if (coll === 'labels') ((cleaned = cleanLabel(raw, now)), (kept = KEPT.labels))
   else if (coll === 'pieces') ((cleaned = cleanPiece(raw, now, ids)), (kept = KEPT.pieces))
   else if (coll === 'edges') ((cleaned = cleanEdge(raw)), (kept = KEPT.edges))
-  else if (coll === 'evidence') ((cleaned = cleanEvidence(raw, now)), (kept = KEPT.evidence))
+  else if (coll === 'evidence') ((cleaned = cleanEvidence(raw, now, ids)), (kept = KEPT.evidence))
   else if (coll === 'competitorFeatures') {
     ;((cleaned = cleanCompetitorFeature(raw, now)), (kept = KEPT.competitorFeatures))
     // Never blank: firestore.rules' items rule refuses it (validItem).

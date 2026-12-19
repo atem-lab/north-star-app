@@ -72,7 +72,8 @@ import { EVIDENCE_TEXT_MAX, LONG_TEXT_MAX, SOURCE_MAX, TAG_MAX, URL_MAX } from '
 import { CARD_PLACEHOLDER } from '../../../model/cardName'
 import { aType, hasField, linkFits, ownTypes, panelOf, typeCan, typeDef, typeMap, typeWord, type PanelItem, type TypeField } from '../../../model/cardTypes'
 import { ALIGNS, alignTo, spreadTo } from '../../../model/layout'
-import { firstName, plural, leadingNumber } from '../../../model/words'
+import { playFrom } from '../documents/playing'
+import { clock, firstName, plural, leadingNumber } from '../../../model/words'
 import { ago } from '../../../ui/foundation/ago'
 import { cardRefsAsText } from '../../../model/cardRefs'
 import { TagList } from './TagList'
@@ -701,7 +702,9 @@ function EvidenceSection({ card, editor }: P) {
 }
 
 function EvidenceRow({ e, editor }: { e: Evidence; editor: boolean }) {
-  const { wid } = useWs()
+  const { wid, documents } = useWs()
+  // The recording it's from, when this person can hear it (D-521).
+  const heard = e.docId ? documents.find((d) => d.id === e.docId && d.kind === 'audio') : undefined
   const [editing, setEditing] = useState(false)
   const src = [e.kind, e.source, e.date].filter(Boolean).join(' · ')
   if (editing)
@@ -731,9 +734,17 @@ function EvidenceRow({ e, editor }: { e: Evidence; editor: boolean }) {
           <CloseIcon />
         </Button>
       )}
-      {(src || e.url) && (
+      {(src || e.url || heard) && (
         <span className={styles.src}>
           {src}
+          {heard && (
+            <>
+              {src && ' · '}
+              <Button link title={`play ${heard.title} from there`} onClick={() => playFrom(heard, e.t ?? 0)}>
+                {clock(e.t ?? 0)}
+              </Button>
+            </>
+          )}
           {e.url && (
             <a href={e.url} target="_blank" rel="noreferrer">
               {' '}

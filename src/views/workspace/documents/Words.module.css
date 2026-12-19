@@ -1,0 +1,115 @@
+/* What is said in a recording (Words.tsx, D-521): its lines by their moment, the one being said lit. */
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+  font-family: var(--font-display);
+}
+
+.head,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+
+.name {
+  margin: 0;
+  color: var(--fg-strong);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.count {
+  flex: 1;
+  color: var(--fg-dim);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+
+.offer,
+.ask {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+}
+
+.at {
+  min-width: calc(2 * var(--space-5));
+  color: var(--fg-dim);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.text,
+.missing {
+  margin: 0;
+  color: var(--fg-muted);
+}
+
+.text {
+  cursor: pointer;
+}
+
+.missing {
+  color: var(--fg-dim);
+}
+
+.line:hover .text,
+.line[data-now] .text {
+  color: var(--fg-strong);
+}
+
+.line[data-now] .at {
+  color: var(--kind-media);
+}
+
+/* Its tick waits until the line is pointed at or the keyboard is in it; where nothing points, it's there. */
+@media (hover: hover) {
+  .tick {
+    opacity: 0;
+  }
+
+  .line:hover .tick,
+  .line:focus-within .tick,
+  .line[data-ticked] .tick {
+    opacity: 1;
+  }
+}
+
+/* What's ticked stays in reach at the foot of a long one. */
+.evidence {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-top: var(--line-w) solid var(--line);
+  background: var(--bg);
+}

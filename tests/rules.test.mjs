@@ -692,6 +692,11 @@ await deny('a recording of a type that is no sound', () => sound(bob, 's3', { co
 await deny('a sound said to be an image', () => setDoc(docDoc(bob.fs, 's3'), { ...docOf(bob, { kind: 'image', contentType: 'audio/mp4' }) }))
 await deny('a wave of more bars than kept', () => sound(bob, 's3', { peaks: Array(201).fill(1) }))
 await deny('a wave on a .md', () => saveDoc(bob, 's4', { peaks: [1] }))
+// Evidence from a recording keeps it and the moment.
+const heard = (extra) => setDoc(doc(bob.fs, 'workspaces', wid, 'evidence', 'ev-heard'), { nodeId: 'i1', nodeType: 'idea', kind: 'interview', text: 'Ten loaves.', stance: 'supports', createdAt: 1, ...extra })
+await allow('evidence with its recording and moment', () => heard({ docId: 's1', t: 84.5 }))
+await deny('evidence with a moment of nothing', () => heard({ t: 84 }))
+await deny('evidence at a moment before its start', () => heard({ docId: 's1', t: -1 }))
 // What is said in it (D-521): the server writes it; a browser only with the recording itself.
 const written = { lines: [{ t: 0, text: 'Ten loaves.' }], writing: { state: 'done', run: 'r', by: 'x', at: 1, updatedAt: 1, done: 1, total: 1 } }
 const withWords = (who, id, b = written, extra = {}) => {

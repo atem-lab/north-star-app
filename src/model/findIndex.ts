@@ -44,6 +44,7 @@ export function pageText(d: Doc, body: DocBody | undefined) {
       ...(body.sources?.length ? ['Sources', ...body.sources.map((x, i) => `${i + 1} ${x.title}`)] : []),
     ].join('\n')
   }
+  if (body.lines) return [d.title, ...body.lines.map((l) => l.text)].join('\n')
   let text = body.text ?? ''
   const m = /^\s*#{1,6}\s+(.+?)\s*#*\s*(\n|$)/.exec(text)
   if (m && m[1].trim() === d.title.trim()) text = text.slice(m[0].length)

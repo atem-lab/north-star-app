@@ -430,4 +430,50 @@ export default [
       await f.until('the whole again', async () => (await media(f)).some((t) => t.includes('1:00') && !t.includes('from 0:11')))
     },
   },
+  {
+    name: 'media 11 a recording written out: nobody can pay, then a key; its lines come, one is played from, two become evidence on a card, one undo step',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 1200, h: 725 }], problems: [{ id: 'r-waste', pieceId: 'p-lunch', title: 'Bread is thrown away', x: 100, y: 100 }] },
+    async run(f) {
+      await seeded(f)
+      const route = await f.read(() => location.pathname)
+      await paste(f, { sound: 60 })
+      await f.until('its piece', async () => (await media(f)).some((t) => t.includes('1:00')))
+      const id = await f.read(() => document.querySelector('[data-kind="media"]').dataset.target.slice('plane:'.length))
+      await f.go(`${route}?focus=${id}`)
+      const button = (name) => f.read((n) => [...document.querySelectorAll('section[aria-label="what is said in it"] button')].some((b) => b.textContent.trim() === n && !b.disabled && (b.setAttribute('data-press', n), true)), name)
+      const press = async (name) => {
+        await f.until(`\`${name}\``, () => button(name))
+        await f.click(`[data-press="${name}"]`)
+      }
+      const says = () => f.read(() => document.querySelector('section[aria-label="what is said in it"]')?.innerText.replace(/\s+/g, ' ') ?? '')
+      await press('write it out')
+      await f.until('it says where the sound goes and that nobody can pay', async () => /goes to OpenAI.*€0\.01.*Nobody can pay for it yet/.test(await says()))
+      await press('not now')
+      await f.read(() => localStorage.setItem('north-star.agent.openai-key', 'sk-made-up-for-a-flow-000000'))
+      await press('write it out')
+      await f.until('paid by your key', async () => /Paid by your key/.test(await says()))
+      if (/0:14/.test(await says())) throw new Error('written before the yes')
+      await press('write it out')
+      await f.until('it says how far it is', async () => /of 3 parts written/.test(await says()))
+      await f.until('its three lines', async () => /0:00 We bake.*0:14 Yesterday.*0:31 Twenty euros/.test(await says()))
+      await f.until('its words counted', async () => /\d+ words/.test(await says()))
+      await f.read(() => [...document.querySelectorAll('section[aria-label="what is said in it"] li p')][1].setAttribute('data-line', ''))
+      await f.click('[data-line]')
+      await f.until('played from that line, lit', () => f.read(() => /0:1\d \/ 1:00/.test(document.querySelector('[data-foot-bar]')?.innerText.replace(/\s+/g, ' ') ?? '') && document.querySelector('li[data-now] p')?.textContent.startsWith('Yesterday')))
+      const before = await past(f)
+      for (const at of ['0:14', '0:31']) {
+        await f.read((a) => document.querySelector(`[role="checkbox"][aria-label="the line at ${a}, for evidence"]`).focus(), at)
+        await f.page.keyboard.press('Space')
+      }
+      await press('for a card')
+      await f.until('its cards', () => f.read(() => /bread is thrown away/i.test(document.querySelector('section[aria-label="what is said in it"]')?.innerText ?? '')))
+      await f.page.keyboard.type('bread')
+      await f.page.keyboard.press('Enter')
+      await f.until('kept, the ticks gone', async () => (await past(f)) === before + 1 && (await f.read(() => !document.querySelector('li[data-ticked]'))))
+      await f.go(`${route}?focus=${f.ids.pieces['01 Lunch']}`)
+      await f.until('its plane', () => f.read((c) => !!document.querySelector(`[data-target="card:${c}"]`), f.ids.cards['Bread is thrown away']))
+      await f.read((c) => window.__flow.stores.useCanvasView.setState({ cardSelected: c }), f.ids.cards['Bread is thrown away'])
+      await f.until('on the card, with its moment', () => f.read(() => /Yesterday I threw away ten loaves.*Twenty euros/s.test(document.body.innerText) && [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === '0:14')))
+    },
+  },
 ]
