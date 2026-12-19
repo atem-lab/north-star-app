@@ -2,8 +2,8 @@
   "reach": [],
   "firstLoadKb": 165,
   "momentsKb": {
-    "after": 670,
-    "workspace": 947
+    "after": 678,
+    "workspace": 958
   },
   "partsKb": {
     "document editor": 198,
@@ -22,6 +22,9 @@
     "firebase functions": 5,
     "sign-in by email": 4,
     "live site": 4,
+    "recording words": 4,
+    "crop and clip": 4,
+    "pins": 3,
     "onboarding: the guide": 5,
     "sound player": 4,
     "the ATEM mark": 3,
