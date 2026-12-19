@@ -9,7 +9,9 @@
   overflow-y: auto;
 }
 
+/* Its words in the middle of it, where its tools are. */
 .row {
+  align-items: center;
   min-height: var(--control-lg);
 }
 
@@ -84,7 +86,8 @@
   position: relative;
 }
 
-/* A folder's or a document's rename and delete over the row's right end (its count, its columns), while pointed at. */
+/* A folder's or a document's rename and delete over the row's right end (its count, its columns), while pointed at; what
+   they stand over goes while they're there: no words half under them (the 2026-11-25 tour). */
 .rowTools {
   position: absolute;
   top: 50%;
@@ -92,18 +95,26 @@
   display: inline-flex;
   padding-left: var(--space-2);
   background: var(--bg);
-  opacity: 0;
   transform: translateY(-50%);
 }
 
-.toolRow:hover .rowTools,
-.rowTools:focus-within {
-  opacity: 1;
+@media (hover: hover) {
+  .toolRow:not(:hover) .rowTools:not(:focus-within),
+  .toolRow:has(.rowTools):is(:hover, :focus-within) :is(.meta, .cellNum, .count) {
+    opacity: 0;
+  }
 }
 
-/* What they stand over goes while they're there: no words half under them (the 2026-11-25 tour). */
-.toolRow:has(.rowTools):is(:hover, :focus-within) :is(.meta, .cellNum, .count) {
-  opacity: 0;
+/* A finger can't point: they're always there, and the rows (the list's heads too) end before them. */
+@media (hover: none) {
+  .toolRow:has(.rowTools) > .row,
+  .table:has(.rowTools) :is(.heads, .prow) {
+    padding-right: calc(2 * var(--control) + var(--space-2));
+  }
+
+  .toolRow > .twig {
+    padding-right: var(--control-lg);
+  }
 }
 
 .folderEdit {

@@ -168,17 +168,18 @@
   font-family: var(--font-display);
 }
 
-/* `×` to take a row out: shown while hovered. */
-/* A row's `×` (a Button icon, tone danger), shown while the row is pointed at. */
+/* A row's `×` (a Button icon, tone danger), shown while the row is pointed at or tapped; unseen, it can't be pressed. */
 .remove {
   flex-shrink: 0;
   opacity: 0;
+  pointer-events: none;
   transition: opacity var(--dur-fast) var(--ease-out);
 }
 
 .name:hover .remove,
 .remove:focus-visible {
   opacity: 1;
+  pointer-events: auto;
 }
 
 /* A cell: a card's field left-aligned in grey (its type in its colour); its own values centred, in their step's colour. */

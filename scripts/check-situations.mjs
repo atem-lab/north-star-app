@@ -193,6 +193,25 @@ async function run(s) {
         .map((el) => (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 40))
     })
     if (out.length) said.push(`out of the window: ${out.slice(0, 5).join(', ')}`)
+    // Under a finger nothing is pressed that isn't seen: what shows itself only to a pointer that hovers is there from the
+    // start on a touch screen (a folder was deleted by a tap on its row's end). An entrance may still be drawing: waited out.
+    if (device.touch) {
+      const unseen = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll('button, a[href], [role=button]')]
+            .filter((el) => {
+              const r = el.getBoundingClientRect()
+              const top = r.width && r.height ? document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) : null
+              if (!top || !el.contains(top)) return false
+              let seen = 1
+              for (let p = el; p; p = p.parentElement) seen *= Number(getComputedStyle(p).opacity)
+              return seen < 0.05
+            })
+            .map((el) => (el.getAttribute('aria-label') || el.title || el.textContent || el.tagName).trim().slice(0, 40)),
+        )
+      let left = []
+      await until('', async () => !(left = await unseen()).length, 3000).catch(() => said.push(`a finger can press what it can't see: ${left.slice(0, 5).join(', ')}`))
+    }
     // The keyboard reaches the page: Tab lands on something seen (last: it moves the focus).
     await page.keyboard.press('Tab')
     const reached = await page.evaluate(() => {
