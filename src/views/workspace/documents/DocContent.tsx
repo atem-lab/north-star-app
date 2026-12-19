@@ -15,7 +15,11 @@ import { numText } from '../../../ui/primitives/Rule'
 import { Soft } from '../../../ui/primitives/Soft'
 import { clock, plural } from '../../../model/words'
 import { Sound } from './Sound'
-import { pdfReader } from './documents.parts'
+import { pdfReader, wordsPart } from './documents.parts'
+import { PartView } from '../../../ui/patterns/PartView'
+import { PinLayer } from './PinLayer'
+import { startPinning } from './pinning'
+import { canPin } from '../../../model/pins'
 
 // Each kind's mark (D-232): a square in its colour and a short name.
 const KIND_SHORT: Record<DocKind, string> = { markdown: 'md', image: 'img', pdf: 'pdf', report: 'rep', link: 'url', audio: 'rec' }
@@ -52,7 +56,7 @@ function lengthWords(d: Doc) {
   if (d.kind === 'report') return [plural(d.sections ?? 0, 'section'), d.sources ? plural(d.sources, 'source') : ''].filter(Boolean).join(' · ')
   if (d.kind === 'pdf' && d.pages) return plural(d.pages, 'page')
   if (d.kind === 'link') return [d.siteName ?? linkHost(d.url), d.duration && clock(d.duration)].filter(Boolean).join(' · ')
-  if (d.kind === 'audio') return [d.duration ? clock(d.duration) : '', formatSize(d.size)].filter(Boolean).join(' · ')
+  if (d.kind === 'audio') return [d.duration ? clock(d.duration) : '', d.words ? plural(d.words, 'word') : formatSize(d.size)].filter(Boolean).join(' · ')
   return [d.width && d.height ? `${d.width} × ${d.height}` : '', formatSize(d.size)].filter(Boolean).join(' · ')
 }
 
@@ -94,9 +98,9 @@ export const DocContent = memo(function DocContent({ d, body, loading = false, f
           {d.title}
         </h1>
       )}
-      {loading && !body ? (
+      {loading && !body && d.kind !== 'audio' ? (
         <Soft label="opening the document" lines={5} />
-      ) : failed && !body ? (
+      ) : failed && !body && d.kind !== 'audio' ? (
         <p className={styles.note}>This document&apos;s text couldn&apos;t be read. Reload the page to try again.</p>
       ) : editor ? (
         editor
@@ -109,9 +113,13 @@ export const DocContent = memo(function DocContent({ d, body, loading = false, f
       ) : !filesAvailable ? (
         <p className={styles.note}>Images and PDFs show here once files are stored (Storage, the paid plan).</p>
       ) : d.kind === 'image' ? (
-        <FileImage d={d} />
+        <FileImage d={d} links={links} />
       ) : d.kind === 'audio' ? (
-        <Sound d={d} me={me} still={!links} />
+        <>
+          <Sound d={d} me={me} still={!links} />
+          {links && !loading && <PartView of={wordsPart}>{(m) => <m.Words d={d} body={body} me={me} />}</PartView>}
+          {links && failed && <p className={styles.note}>What is said in it couldn&apos;t be read. Reload the page to try again.</p>}
+        </>
       ) : (
         <PdfPages d={d} />
       )}
@@ -138,11 +146,23 @@ function LinkPage({ d }: { d: WithId<Doc> }) {
 }
 
 // An image document (D-425): at its own shape, never wider than the page; its place kept while it loads.
-function FileImage({ d }: { d: WithId<Doc> }) {
+function FileImage({ d, links }: { d: WithId<Doc>; links: boolean }) {
   const url = useFileUrl(d.path)
   if (url === false) return <p className={styles.note}>This file couldn&apos;t be read.</p>
   return url ? (
-    <img className={styles.image} src={url} alt={d.title} width={d.width} height={d.height} />
+    <>
+      {links && canPin(d) && (
+        <div className={styles.pdfTools}>
+          <Button title="then press the spot" onClick={() => startPinning(d.id)}>
+            comment on a spot
+          </Button>
+        </div>
+      )}
+      <span className={styles.pictured}>
+        <img className={styles.image} src={url} alt={d.title} width={d.width} height={d.height} />
+        <PinLayer d={d} still={!links} />
+      </span>
+    </>
   ) : (
     <div className={styles.image} data-loading style={d.width && d.height ? { aspectRatio: `${d.width} / ${d.height}` } : undefined} />
   )

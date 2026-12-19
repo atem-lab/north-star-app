@@ -253,7 +253,7 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
   // Evidence (D-137) on a customer, problem or idea.
   for (const d of bundle.evidence) {
     const on = ids.card(d.nodeId)
-    const fields = cleanEvidence(d, now)
+    const fields = cleanEvidence(d, now, ids)
     const ok = on && typeCan(on.type, 'status')
     put(doc(col('evidence')), ok && fields ? { nodeId: on.id, nodeType: on.type, ...fields } : null)
   }
@@ -334,7 +334,7 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
       skipped++
       continue
     }
-    files.push([[doc(col('documents'), id), { ...clean.summary, path, ...(thumb && { thumbPath: `${at}/thumb.webp` }), uid, name: clean.summary.name ?? name }]])
+    files.push([[doc(col('documents'), id), { ...clean.summary, path, ...(thumb && { thumbPath: `${at}/thumb.webp` }), uid, name: clean.summary.name ?? name }], ...(clean.body ? [[doc(col('documents'), id, 'content', 'body'), clean.body] as Write] : [])])
   }
   docWrites.push(...files)
 

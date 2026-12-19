@@ -9481,8 +9481,23 @@ and its marks ran over it). Now what is shown waits for the box to stand in its 
 steps is at most 58 % of the window, the canvas counts up to two thirds of its height as covered, and the marks are cut
 out round the box. Two situations hold it, on a desk and a phone.
 
-### D-521 · 2026-12-19 · Media M4, on the branch `media-m4`: its entry comes with that branch's merge
-The number is taken there; this line goes when the branch is merged.
+### D-521 · 2026-12-19 · Built, the functions and rules deployed (the user: "evet, önerilerini kabul ediyorum, iğnelerle başla ve durmadan devam et"): M4, pins, parts, and a recording written out
+docs/specs/media.md §8e. The three it asked, taken as recommended:
+- **A pin is on the item, not the piece:** a Talk thread `on: 'media'` with a `pin`, a spot of a picture or a moment of a
+  recording, so it shows wherever the item stands. Only on a shared item; it never starts the sound.
+- **Moments by cutting at the pauses, no speakers.** OpenAI's lasting model (`gpt-transcribe`) gives only words; the ones
+  that give times or speakers stop on 2027-02-26. The server cuts the sound itself (`ffmpeg`), 10 to 30 s a line.
+- **The workspace's key pays only once its owners tick `recordings written out`**; else one's own key or North Star's.
+**Also:** `crop` and `clip` are the piece's, the item stays whole, and it says a crop hides nothing. Writing out is asked for
+each time, never by itself nor by the agent: the cost, who pays and that the sound goes to OpenAI are said before the yes.
+The run is a server task, held for and settled on the ledger by the minute; a stretch that fails is said in its place; a
+run that fails leaves the words from before. The text is the server's to write. Its lines become evidence with the
+recording and moment (`docId`, `t`); from a private recording it says first that everyone will read the words. The
+agent reads the lines as information, said to be a machine's.
+**Checked:** rules tests, the whole server run on the emulators with a made-up OpenAI (no credit, limits, a viewer, a private
+recording, a file that isn't one, twice at once; no key or words in a log), flows media 7–11, ten situations.
+**Not yet:** a real key and recording; Safari, a phone; the privacy page saying recordings may be sent to OpenAI, before
+it goes live; correcting the text by hand, pins on video, PDFs and links.
 
 ### D-522 · 2026-12-19 · Built, its rule not deployed (the user: "phase 9'a geç"; "hiç durmadan devam et"): card types past founders: packs, a person's own library, types from another workspace (D-499's phase 9)
 **What.** One action for all three: card types are *brought in*, from a ready pack (Product, Research, Sales: 3 or 4

@@ -109,7 +109,7 @@ const clean = (coll: string, raw: Raw): Record<string, unknown> | null | undefin
   if (coll === 'labels') return cleanLabel(raw, 0)
   if (coll === 'pieces') return cleanPiece(raw, 0, ids)
   if (coll === 'edges') return cleanEdge(raw)
-  if (coll === 'evidence') return cleanEvidence(raw, 0)
+  if (coll === 'evidence') return cleanEvidence(raw, 0, ids)
   if (coll === 'competitorFeatures') return cleanCompetitorFeature(raw, 0)
   if (coll === 'comparisons') return cleanComparison(raw, 0)
   if (coll === 'places') return cleanPlace(raw, 0)

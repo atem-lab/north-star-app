@@ -31,6 +31,19 @@ export const RELEASES: readonly Release[] = [
     ],
   },
   {
+    id: '2026-12-19-media-words',
+    date: '2026-12-19',
+    title: 'Closer to pictures and recordings',
+    items: [
+      // D-521, media M4: a conversation on one spot or moment.
+      { title: 'Pins', tab: 'pins', line: 'Right-click a picture or a recording’s wave and `comment`: the conversation stays on that spot, or at that moment.', scene: 'media-pins', lessons: ['doc-place'] },
+      // D-521: a piece showing a part of its thing.
+      { title: 'Only a part of it', tab: 'part', line: '`crop` a picture or keep a `part` of a recording: this piece shows only that, the whole stays in Docs.', scene: 'media-part', lessons: ['doc-place'] },
+      // D-521: a recording written out, its lines as evidence.
+      { title: 'A recording, written out', tab: 'written', line: 'Open a recording and `write it out`: read it, find in it, and use its lines as evidence on a card.', scene: 'media-words', lessons: ['doc-place'] },
+    ],
+  },
+  {
     id: '2026-12-19-types-everywhere',
     date: '2026-12-19',
     title: 'Your card types, everywhere',

@@ -264,7 +264,11 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
   else if (coll === 'labels') ((cleaned = cleanLabel(raw, now)), (kept = KEPT.labels))
   else if (coll === 'pieces') ((cleaned = cleanPiece(raw, now, ids)), (kept = KEPT.pieces))
   else if (coll === 'edges') ((cleaned = cleanEdge(raw)), (kept = KEPT.edges))
-  else if (coll === 'evidence') ((cleaned = cleanEvidence(raw, now)), (kept = KEPT.evidence))
+  else if (coll === 'evidence') {
+    // The recording it's from may be someone's own, or gone (D-521): not this person's to see, the evidence still theirs to edit.
+    cleaned = cleanEvidence(raw, now, { doc: (old) => (typeof old === 'string' ? old : undefined) })
+    kept = KEPT.evidence
+  }
   else if (coll === 'competitorFeatures') {
     ;((cleaned = cleanCompetitorFeature(raw, now)), (kept = KEPT.competitorFeatures))
     // Never blank: firestore.rules' items rule refuses it (validItem).

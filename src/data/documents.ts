@@ -10,6 +10,7 @@
 // The pieces (pieces.ts): a `documents` piece lists them (a table or a shelf of sheets, `DocumentsSetup`); a `document`
 // piece shows one (`docId`).
 import { collection, deleteField, doc, query, where, type DocumentReference } from './backend/firestore'
+import type { WrittenOut } from '../model/writeOut'
 import { newBatch, patchDoc, sendFile } from './writes'
 import { fetchDoc, fetchFile } from './reads'
 import { useEffect, useMemo, useState } from 'react'
@@ -90,7 +91,8 @@ export type ReportBody = {
   sources: { title: string; url: string }[]
 }
 // A .md's text; a report's answer and sections.
-export type DocBody = { text?: string; answer?: string } & Partial<ReportBody>
+// A recording's: what is said in it, once written out (D-521), and how that goes; the server writes both.
+export type DocBody = { text?: string; answer?: string } & Partial<ReportBody> & Partial<WrittenOut>
 
 // The documents piece (D-232): how it lists them, shared by everyone; which page you're on is yours.
 export type DocumentsView = 'table' | 'shelf'
@@ -128,7 +130,7 @@ export function useDocuments(wid: string, uid: string | undefined) {
 
 // A document's content, read live while it's shown; nothing when `enabled` is false (too far away to read).
 export function useDocBody(wid: string, d: WithId<Doc> | null | undefined, enabled = true) {
-  const textual = d && (d.kind === 'markdown' || d.kind === 'report')
+  const textual = d && (d.kind === 'markdown' || d.kind === 'report' || d.kind === 'audio')
   return useDoc<DocBody>(enabled && textual ? `workspaces/${wid}/documents/${d.id}/content/body` : null)
 }
 

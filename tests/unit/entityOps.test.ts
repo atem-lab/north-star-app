@@ -250,6 +250,10 @@ describe('evidence', () => {
     expect(e.stance).toBe('contradicts')
     expect(e.date).toBeUndefined()
     expect(refused(ctx, [createEvidence(ctx, { card: ID.qr, kind: 'data', text: 'x', stance: 'supports' })])[0].message).toMatch(/must be a customer or problem or idea/)
+    // From a recording this person can't see, or gone (D-521): still theirs to edit, its recording and moment kept.
+    const ws = fixtureWs()
+    const heard = ctxOf({ ...ws, evidence: ws.evidence.map((x) => (x.id === ID.ev1 ? { ...x, docId: 'someone-elses', t: 84 } : x)) })
+    expect(run(heard, [updateEvidence(heard, { evidence: ID.ev1, fields: { stance: 'contradicts' } })]).evidence.find((x) => x.id === ID.ev1)).toMatchObject({ stance: 'contradicts', docId: 'someone-elses', t: 84 })
     expect(refused(ctx, [updateEvidence(ctx, { evidence: ID.ev1, fields: { stance: 'meh' } })])[0].message).toMatch(/stance|isn't a valid/)
   })
 })

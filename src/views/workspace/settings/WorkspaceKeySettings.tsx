@@ -10,6 +10,7 @@ import type { Role } from '../../../data/model'
 import { roleOf, useMembers } from '../../../data/workspaces'
 import { mayUseWorkspaceKey, setKeyAccess, setKeyLimit, setKeyModels, setWorkspaceKey, useAiConfig, useKeySpend, useRate, type AiConfig, type KeyAccess, type Spend } from '../../../data/workspaceKey'
 import { centsTyped, eurText, microToCents, monthOf, USD_PER_EUR } from '../../../agent/money'
+import { WRITE_OUT_MINUTE, WRITE_OUT_MODEL } from '../../../model/writeOut'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import { FIT_WORDS, KNOWN_MODELS, SUGGESTED } from '../../../agent/models'
 import { Button } from '../../../ui/primitives/Button'
@@ -169,6 +170,13 @@ export function WorkspaceKeyView({ wid, workspace, me, config, names, spend = []
                 />
               </Row>
             ))}
+            <Row label="recordings written out" hint={`The sound goes to OpenAI and comes back as text (${WRITE_OUT_MODEL}), $${((WRITE_OUT_MINUTE / 1e6) * 60).toFixed(2)} an hour.`}>
+              <Checkbox
+                aria-label="write out recordings on the workspace key"
+                checked={models.includes(WRITE_OUT_MODEL)}
+                onChange={(on) => void setKeyModels(wid, on ? [...models, WRITE_OUT_MODEL] : models.filter((x) => x !== WRITE_OUT_MODEL))}
+              />
+            </Row>
           </Section>
           <Section label="limits" note="A month's use, counted in dollars as OpenAI bills it and shown in euros. When a limit is reached the agent stops and says so; it starts again on the 1st.">
             {(['person', 'total'] as const).map((which) => (

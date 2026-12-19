@@ -30,7 +30,7 @@ import { isDay, isFinished, overdue } from '../../model/tasks'
 import { DOC_KINDS } from '../../model/shapes'
 import { TEXT_KINDS } from '../../ops/text'
 import { PIECE_KINDS } from '../../ops/pieces'
-import { norm, plural } from '../../model/words'
+import { clock, norm, plural } from '../../model/words'
 import { fieldsSaid, lackWords, linksLacking, typeText } from './ownTypes'
 import { rowName, type ListRow } from '../../model/ownTypes'
 
@@ -39,6 +39,10 @@ export { view, readDocument }
 // ---- search
 
 // `card` is every card, of the six and of the workspace's own types (D-502).
+// The recording evidence is from, one this person can read, and the moment (D-521).
+const saidAt = (d: ReturnType<typeof derive>, ids: Ids, v: { docId?: string; t?: number }) =>
+  v.docId && d.docs.has(v.docId) ? ` · said in ${ids.short('document', v.docId)} at ${clock(v.t ?? 0)}` : ''
+
 const SEARCH_KINDS = ['card', 'customer', 'problem', 'competitor', 'idea', 'feature', 'package', 'text', 'task', 'cell', 'evidence', 'competitor_feature', 'document', 'comment', 'piece'] as const
 export type SearchArgs = { query: string; kinds?: string[]; scope?: string; page?: number; limit?: number }
 
@@ -200,6 +204,8 @@ function targetName(ids: Ids, d: Derived, on: string, id: string): string {
   if (on === 'plane') return d.pieces.get(id) ? `${ids.short('piece', id)} ${q(d.nameById(id), 40)}` : 'a piece that is gone'
   if (on === 'task') return d.tasks.get(id) ? `${ids.short('task', id)} ${q(d.tasks.get(id)!.title, 40)}` : 'a task that is gone'
   if (on === 'label') return d.labels.get(id) ? `${ids.short('text', id)} ${q(d.labels.get(id)!.text, 40)}` : 'text that is gone'
+  // A pin (D-521): on a picture or a recording.
+  if (on === 'media') return d.docs.get(id) ? `${ids.short('document', id)} ${q(d.docs.get(id)!.title, 40)} (a spot or a moment of it)` : 'a picture or recording that is gone'
   if (on === 'link') return d.edges.get(id) ? `${ids.short('link', id)} link` : 'a link that is gone'
   return id
 }
@@ -575,7 +581,7 @@ function describe(ws: ReadWs, ids: Ids, kind: IdKind, id: string, full: boolean)
     case 'evidence': {
       const v = d.evidenceById.get(id)!
       const c = d.cards.get(v.nodeId)
-      return { author: 'workspace', text: [`## ${ids.short('evidence', v.id)} evidence (${v.stance}, ${v.kind}) on ${c ? `${ids.short('card', c.id)} ${q(c.title)}` : 'a card that is gone'}`, v.text, ...(v.source ? [`source: ${v.source}`] : []), ...(v.url ? [`link: ${v.url}`] : []), ...(v.date ? [`learned ${v.date}`] : [])].join('\n') }
+      return { author: 'workspace', text: [`## ${ids.short('evidence', v.id)} evidence (${v.stance}, ${v.kind}) on ${c ? `${ids.short('card', c.id)} ${q(c.title)}` : 'a card that is gone'}`, v.text, ...(v.source ? [`source: ${v.source}`] : []), ...(saidAt(d, ids, v) ? [saidAt(d, ids, v).slice(3)] : []), ...(v.url ? [`link: ${v.url}`] : []), ...(v.date ? [`learned ${v.date}`] : [])].join('\n') }
     }
     case 'feature': { // kit-ok: an id's kind (a competitor's feature row), not a card type
       const f = d.featuresById.get(id)!
@@ -652,7 +658,7 @@ function cardText(ws: ReadWs, ids: Ids, d: Derived, c: Card, full: boolean): str
   const ev = d.evidenceOf.get(c.id) ?? []
   if (ev.length) {
     lines.push(`evidence (${ev.length}):`)
-    for (const v of full ? ev : ev.slice(0, 3)) lines.push(`- ${ids.short('evidence', v.id)} ${v.stance === 'supports' ? '+ supports' : '− contradicts'} · ${v.kind} · ${q(v.text, full ? 300 : 100)}${v.source ? ` · ${oneLine(v.source, 60)}` : ''}${v.date ? ` · ${v.date}` : ''}`)
+    for (const v of full ? ev : ev.slice(0, 3)) lines.push(`- ${ids.short('evidence', v.id)} ${v.stance === 'supports' ? '+ supports' : '− contradicts'} · ${v.kind} · ${q(v.text, full ? 300 : 100)}${v.source ? ` · ${oneLine(v.source, 60)}` : ''}${saidAt(d, ids, v)}${v.date ? ` · ${v.date}` : ''}`)
     if (!full && ev.length > 3) lines.push(`… ${ev.length - 3} more`)
   }
   const links = d.linksOf.get(c.id) ?? []

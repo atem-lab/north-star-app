@@ -51,7 +51,7 @@ export function useTalkFound(re: RegExp | null): FoundRow[] {
   const ws = useWs()
   return useMemo(() => {
     if (!re) return []
-    const nameOf = (id: string) => ws.cards.find((c) => c.id === id)?.title ?? ws.pieces.find((p) => p.id === id)?.name ?? ws.tasks.find((t) => t.id === id)?.title ?? ws.labels.find((l) => l.id === id)?.text ?? 'something'
+    const nameOf = (id: string) => ws.cards.find((c) => c.id === id)?.title ?? ws.pieces.find((p) => p.id === id)?.name ?? ws.tasks.find((t) => t.id === id)?.title ?? ws.labels.find((l) => l.id === id)?.text ?? ws.documents.find((d) => d.id === id)?.title ?? 'something'
     return ws.threads.flatMap((t): FoundRow[] => {
       const channel = t.on === 'channel'
       const name = channel ? `#${t.targetId}` : `on ${nameOf(t.targetId)}`
@@ -73,7 +73,7 @@ export function useTalkFound(re: RegExp | null): FoundRow[] {
         },
       ]
     })
-  }, [re, ws.threads, ws.cards, ws.pieces, ws.tasks, ws.labels])
+  }, [re, ws.threads, ws.cards, ws.pieces, ws.tasks, ws.labels, ws.documents])
 }
 
 export function useNotesFound(re: RegExp | null): FoundRow[] {

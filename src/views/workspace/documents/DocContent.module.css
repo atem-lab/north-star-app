@@ -42,6 +42,19 @@
   margin-top: var(--space-4);
 }
 
+/* The picture and, over it, its pins (D-521). */
+.pictured {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: var(--space-4);
+}
+
+.pictured .image {
+  margin-top: 0;
+}
+
 .image[data-loading] {
   width: 100%;
   background: var(--wash-2);

@@ -23,6 +23,9 @@ export type Evidence = {
   url?: string
   // When it was learned, `YYYY-MM-DD`.
   date?: string
+  // The recording it's from and the moment in it, in seconds (D-521).
+  docId?: string
+  t?: number
   createdAt: number
 }
 

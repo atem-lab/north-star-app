@@ -3,7 +3,7 @@ import type { EvidenceKind } from '../model/shapes'
 import { DELETE, type OpCtx, type Plan } from './types'
 import { cardIn, find, handleOf, refuse } from './util'
 
-export type EvidenceInput = { kind: EvidenceKind; text: string; stance: 'supports' | 'contradicts'; source?: string; url?: string; date?: string }
+export type EvidenceInput = { kind: EvidenceKind; text: string; stance: 'supports' | 'contradicts'; source?: string; url?: string; date?: string; docId?: string; t?: number }
 
 // A new piece's doc: empty optional fields left out (evidence.ts' addEvidence).
 export function evidenceData(fields: EvidenceInput & { nodeId: string; nodeType: string }, now: number): Record<string, unknown> {

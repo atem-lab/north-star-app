@@ -6,6 +6,7 @@ import { getAuth } from './auth'
 import { ref, set } from './database'
 import { refreshGlances, type GlanceSource, type GlanceWs } from '../model/glanceRefresh'
 import { isVideo } from '../model/embeds'
+import { wordsIn, type SpokenLine } from '../model/writeOut'
 import type { SummaryDoc } from '../model/summary'
 
 type Data = Record<string, unknown>
@@ -37,6 +38,13 @@ const memorySource: GlanceSource = {
   done: async () => memory.changed(),
 }
 
+const SAID_MS = 500
+const SAID: SpokenLine[] = [
+  { t: 0, text: 'We bake at four and by noon I know if the day was good.' },
+  { t: 14, text: 'Yesterday I threw away ten loaves. Most days it is ten loaves.' },
+  { t: 31, text: 'Twenty euros a month to know how many to bake? Yes, at once.' },
+]
+
 const STAND_INS: Record<string, (data: Data) => unknown> = {
   // The copy of who may do what (D-426), as functions/src/mirror.ts keeps it: writing together waits for it (D-374).
   syncAccess: async ({ wid, doc }) => {
@@ -63,6 +71,26 @@ const STAND_INS: Record<string, (data: Data) => unknown> = {
     // A video (D-519): what its maker would say of it, without its picture.
     if (isVideo(String(data.url))) return { title: `A video on ${host}`, excerpt: 'Its maker', siteName: host, thumbPath: null, frameable: true, duration: 272, width: 1280, height: 720, lookedAt: memory.now() }
     return { title: `A page on ${host}`, excerpt: null, siteName: host, thumbPath: null, frameable: host === 'example.com', lookedAt: memory.now() }
+  },
+  // Nobody has opened North Star's own key here (D-434).
+  labStatus: () => ({ state: 'off', agreed: false, models: [], limitCents: 0, usedCents: 0, resets: '' }),
+  // A recording written out (D-521, functions/src/writeOut.ts): nothing is heard here, so the same few lines come, a
+  // part at a time, on whoever's key.
+  writeOut: (data) => {
+    const doc = `workspaces/${String(data.wid)}/documents/${String(data.doc)}`
+    const total = SAID.length
+    const kept = (at(`${doc}/content/body`)?.lines as unknown[] | undefined) ?? []
+    const put = (done: number) => {
+      const d = at(doc)
+      if (!d) return
+      const lines = done ? SAID.slice(0, done) : kept
+      memory.docs.set(`${doc}/content/body`, { lines, writing: { state: done < total ? 'working' : 'done', run: 'memory', by: String(d.uid), at: Date.now(), updatedAt: Date.now(), done, total } })
+      if (done === total) memory.docs.set(doc, { ...d, words: wordsIn(SAID) })
+      memory.changed()
+      if (done < total) setTimeout(() => put(done + 1), SAID_MS)
+    }
+    put(0)
+    return { run: 'memory' }
   },
   // Your glances of your workspaces (docs/specs/glance.md), by the server's own refresh, read from memory.
   glanceMe: async (data) => {

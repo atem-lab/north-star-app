@@ -21,6 +21,7 @@ import type { DocumentsSetup } from './documents'
 import type { KanbanSetup, TimelineSetup } from './tasks'
 import type { MatrixSetup } from './matrix'
 import type { TableSetup } from './table'
+import type { Clip, Crop } from '../model/parts'
 import { MESSAGE_MAX, MENTIONS_MAX } from '../model/limits'
 export { MESSAGE_MAX, MENTIONS_MAX }
 
@@ -90,6 +91,9 @@ export type Piece = {
   documents?: DocumentsSetup
   // The document a media piece shows (D-232, D-515).
   docId?: string
+  // The part of it this piece shows (D-521): of a picture, of a recording. Missing: the whole.
+  crop?: Crop
+  clip?: Clip
   // A kanban's columns (D-251).
   kanban?: KanbanSetup
   // A timeline's kanbans and rows (D-262).
@@ -132,8 +136,12 @@ export type Presence = {
 // where the thing was when the thread began, used when the thing is gone. `count` and `lastAt` follow its messages.
 // 'task' (D-260): a kanban's task; its thread's `planeId` is the kanban.
 // 'channel' (D-416): a conversation on nothing, in Talk; its name is `targetId`.
-export const THREAD_TARGETS = ['card', 'label', 'link', 'plane', 'task', 'channel'] as const
+// 'media' (D-521): a pin, on one spot of a shared picture or one moment of a recording: `targetId` is the document, so it
+// shows wherever that stands, and many may be on one.
+export const THREAD_TARGETS = ['card', 'label', 'link', 'plane', 'task', 'channel', 'media'] as const
 export type ThreadTarget = (typeof THREAD_TARGETS)[number]
+// Where a pin is: a spot on the whole picture (0 to 1 from its top left), or a moment of the whole recording (seconds).
+export type ThreadPin = { x: number; y: number } | { t: number }
 
 export type Thread = {
   on: ThreadTarget
@@ -143,6 +151,8 @@ export type Thread = {
   planeId: string
   x: number
   y: number
+  // Only on `media`: set as it starts, never moved.
+  pin?: ThreadPin
   uid: string
   name: string
   count: number

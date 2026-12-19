@@ -108,6 +108,68 @@ const soundPlay = async (s: Steps) => {
   await s.read(() => document.querySelector<HTMLButtonElement>('[data-kind="media"] button[aria-label="play"]')!.click())
 }
 
+// ---- Pins, parts and what is said (D-521)
+
+const KEY = { 'north-star.agent.openai-key': 'sk-made-up-for-a-situation-0000' }
+const SAYS = 'section[aria-label="what is said in it"]'
+const saysNow = () => document.querySelector('section[aria-label="what is said in it"]')?.textContent ?? ''
+// A recording pasted, then its focus, as a link there would go.
+const inRecording = async (s: Steps) => {
+  await s.sees('01 Lunch')
+  await s.read(pasteSound)
+  await s.until('its piece', () => s.read(() => !!document.querySelector('[data-kind="media"] button[aria-label="play"]')))
+  await s.read(() => {
+    const id = [...document.querySelectorAll<HTMLElement>('[data-kind="media"]')].at(-1)!.dataset.target!.slice('plane:'.length)
+    history.pushState(null, '', `${location.pathname}?focus=${id}`)
+    dispatchEvent(new PopStateEvent('popstate'))
+  })
+  await s.sees('unfocus')
+}
+const yes = async (s: Steps) => {
+  await s.press('write it out')
+  await s.sees('goes to OpenAI')
+  await s.until('`write it out` ready', () => s.read((at) => [...document.querySelectorAll<HTMLButtonElement>(`${at} button`)].some((b) => b.textContent?.trim() === 'write it out' && !b.disabled), SAYS))
+  await s.press('write it out')
+}
+// `part` picked in the right-click of a recording just pasted.
+const partOfSound = async (s: Steps) => {
+  await s.sees('01 Lunch')
+  await s.read(pasteSound)
+  await s.until('its piece', () => s.read(() => !!document.querySelector('[data-kind="media"] button[aria-label="play"]')))
+  // Near enough to take hold of: from far off it isn't offered.
+  const on = await s.read(() => {
+    const r = [...document.querySelectorAll('[data-kind="media"]')].at(-1)!.getBoundingClientRect()
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 }
+  })
+  const mouse = (s.page as { mouse: { move: (x: number, y: number) => Promise<void>; wheel: (d: { deltaY: number }) => Promise<void> } }).mouse
+  await mouse.move(on.x, on.y)
+  await s.until('near enough', async () => {
+    await mouse.wheel({ deltaY: -200 })
+    return s.read(() => [...document.querySelectorAll('[data-kind="media"]')].at(-1)!.getBoundingClientRect().width > 400)
+  })
+  await s.read(menuOfLink)
+  await s.until('`part` in its menu', () => s.read(() => !!document.querySelector('[data-key="part"]')))
+  await s.read(() => document.querySelector<HTMLElement>('[data-key="part"]')!.click())
+}
+const parting = () => !!document.querySelector('[data-parting] [aria-label="Where it ends"]')
+// A pin begun by the right-click of a recording just pasted.
+const pinOnSound = async (s: Steps) => {
+  await s.sees('01 Lunch')
+  await s.read(pasteSound)
+  await s.until('its piece', () => s.read(() => !!document.querySelector('[data-kind="media"] button[aria-label="play"]')))
+  await s.read(menuOfLink)
+  await s.until('`comment` in its menu', () => s.read(() => !!document.querySelector('[data-key="comment"]')))
+  await s.read(() => document.querySelector<HTMLElement>('[data-key="comment"]')!.click())
+  await s.until('its field', () => s.read(() => document.activeElement?.tagName === 'TEXTAREA'))
+  await s.type('Ten loaves a day')
+  await s.key('Enter')
+}
+// The keyboard back on the page: Talk's field is the last thing a Tab reaches, and so is a menu opened by the pointer
+// with nothing focused before it (gone, the next Tab leaves the page first, as from its end).
+const backOnPage = (s: Steps) => s.read(() => document.querySelector<HTMLElement>('button[aria-label="Add to the canvas"]')?.focus())
+const pin = () => !!document.querySelector('[data-kind="media"] button[aria-label^="Pin 1 at"]')
+const at = { system: 'canvas', page: 'workspace', path: '/workspaces/pazar', from: 'D-521' }
+
 const situations: Situation[] = [
   {
     name: 'an address pasted becomes a link in gold',
@@ -442,6 +504,138 @@ const situations: Situation[] = [
       s.check('not on the canvas', (await s.read(links)) === before)
     },
     from: 'D-519',
+  },
+  {
+    ...at,
+    name: 'a recording written out on nobody’s key says how to get one',
+    sees: 'In its focus, `write it out`: what it costs and that the sound goes to OpenAI, that nobody can pay, and `add a key`; nothing is sent.',
+    steps: async (s) => {
+      await inRecording(s)
+      await s.press('write it out')
+      await s.sees('Nobody can pay for it yet')
+      await s.sees('add a key')
+    },
+  },
+  {
+    ...at,
+    name: 'a recording’s writing out slow to start',
+    given: { kept: KEY, faults: ['call:writeOut:slow:3000'] },
+    sees: 'The yes given, the server late: its button works and keeps its word, then the lines come in.',
+    steps: async (s) => {
+      await inRecording(s)
+      await yes(s)
+      s.check('no line yet', !(await s.read(saysNow)).includes('We bake at four'))
+      await s.until('its lines', async () => (await s.read(saysNow)).includes('Twenty euros a month'), 10000)
+    },
+    covers: ['call:writeOut:slow'],
+  },
+  {
+    ...at,
+    name: 'a recording’s writing out that can’t start says so, where it was asked',
+    given: { kept: KEY, faults: ['call:writeOut:fails'] },
+    sees: 'The server fails: the red lamp and why beside the button, which is still there to press again.',
+    steps: async (s) => {
+      await inRecording(s)
+      await yes(s)
+      await s.sees('couldn’t be started')
+    },
+    covers: ['call:writeOut:fails'],
+  },
+  {
+    ...at,
+    name: 'a recording whose server stopped halfway keeps its lines',
+    given: { kept: KEY },
+    sees: 'The run ended with a reason: the red lamp and why, `try again`, the lines written so far still there.',
+    steps: async (s) => {
+      await inRecording(s)
+      await yes(s)
+      await s.until('its lines', async () => (await s.read(saysNow)).includes('Twenty euros a month'))
+      await s.read(async () => {
+        // Written as the server would: its words as they were, the run failed.
+        const { memory } = (await import(/* @vite-ignore */ '/src/memory/memory.ts' as string)) as { memory: { docs: Map<string, { writing?: object }>; changed: () => void } } // kit-ok: run in the page by the check, where a server's write is put into Firebase in memory
+        for (const [path, d] of memory.docs) if (d.writing) memory.docs.set(path, { ...d, writing: { ...d.writing, state: 'failed', why: 'The key’s OpenAI account has no credit left.' } })
+        memory.changed()
+      })
+      await s.sees('no credit left')
+      await s.sees('try again')
+      s.check('its lines still there', (await s.read(saysNow)).includes('We bake at four'))
+    },
+    covers: ['said:src/views/workspace/documents/Words.tsx:Failed'],
+  },
+  {
+    ...at,
+    name: 'what is said in a recording, its code slow to come',
+    given: { faults: ['code:recording words:slow:2500'] },
+    sees: 'A recording’s focus: its wave and play at once, what is said under it once its code is here.',
+    steps: async (s) => {
+      await inRecording(s)
+      s.check('its play at once', await s.read(() => !!document.querySelector('button[aria-label="play"]')))
+      s.check('nothing under it yet', !(await s.read(saysNow)))
+      await s.until('what is said', async () => /write it out/i.test(await s.read(saysNow)), 8000)
+    },
+    covers: ['part:recording words:waits'],
+  },
+  {
+    ...at,
+    name: 'what is said in a recording, its code not coming, says so',
+    given: { faults: ['code:recording words:fails'] },
+    sees: 'A recording’s focus: it plays as ever, with the red lamp and `try again` where what is said would be.',
+    steps: async (s) => {
+      await inRecording(s)
+      await s.sees('try again')
+      s.check('its play still there', await s.read(() => !!document.querySelector('button[aria-label="play"]')))
+    },
+    covers: ['part:recording words:fails'],
+  },
+  {
+    ...at,
+    name: 'a part of a recording, its code slow to come',
+    given: { faults: ['code:crop and clip:slow:2500'] },
+    sees: '`part` pressed: the piece as it was until its code is here, then its two handles.',
+    steps: async (s) => {
+      await partOfSound(s)
+      s.check('no handles yet', !(await s.read(parting)))
+      await s.until('its handles', () => s.read(parting), 8000)
+    },
+    covers: ['part:crop and clip:waits'],
+  },
+  {
+    ...at,
+    name: 'a part of a recording, its code not coming, says so',
+    given: { faults: ['code:crop and clip:fails'] },
+    sees: '`part` pressed: it says it couldn’t be fetched; the recording is as it was.',
+    steps: async (s) => {
+      await partOfSound(s)
+      await s.sees('couldn’t')
+      s.check('no handles', !(await s.read(parting)))
+      await backOnPage(s)
+    },
+    covers: ['part:crop and clip:fails'],
+  },
+  {
+    ...at,
+    name: 'pins whose code is slow to come',
+    given: { faults: ['code:pins:slow:2500'] },
+    sees: 'A comment at a moment of a recording, said: its conversation in Talk at once, its pin once its code is here.',
+    steps: async (s) => {
+      await pinOnSound(s)
+      await s.until('its pin', () => s.read(pin), 8000)
+      await backOnPage(s)
+    },
+    covers: ['part:pins:waits'],
+  },
+  {
+    ...at,
+    name: 'pins whose code can’t come leave the conversation in Talk',
+    given: { faults: ['code:pins:fails'] },
+    sees: 'A comment at a moment of a recording, said: no pin on it, its conversation in Talk to read.',
+    steps: async (s) => {
+      await pinOnSound(s)
+      await s.sees('Ten loaves a day')
+      s.check('no pin', !(await s.read(pin)))
+      await backOnPage(s)
+    },
+    covers: ['part:pins:fails'],
   },
 ]
 

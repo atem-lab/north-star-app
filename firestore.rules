@@ -97,6 +97,9 @@ service cloud.firestore {
         && optText(d, 'source', 200)
         && optText(d, 'url', 2000)
         && (!('date' in d) || (d.date is string && d.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')))
+        // The recording it's from and its moment in it, in seconds (D-521).
+        && optText(d, 'docId', 128)
+        && (!('t' in d) || ('docId' in d && d.t is number && d.t >= 0 && d.t <= 86400))
         && d.createdAt is number;
     }
 
@@ -137,6 +140,15 @@ service cloud.firestore {
 
     // Something on the workspace's canvas (D-176): a plane (D-180), a matrix, a table, documents; a box in canvas pixels.
     // `media` (D-515) shows one document; `document` is its old name, taken until every piece is moved.
+    function validCrop(c) {
+      return c is map && c.keys().hasOnly(['x', 'y', 'w', 'h']) && c.keys().hasAll(['x', 'y', 'w', 'h'])
+        && c.x is number && c.y is number && c.w is number && c.h is number
+        && c.x >= 0 && c.y >= 0 && c.w >= 0.05 && c.h >= 0.05 && c.x + c.w <= 1.001 && c.y + c.h <= 1.001;
+    }
+    function validClip(c) {
+      return c is map && c.keys().hasOnly(['start', 'end']) && c.keys().hasAll(['start', 'end'])
+        && c.start is number && c.end is number && c.start >= 0 && c.end >= c.start + 1 && c.end <= 86400;
+    }
     function validPiece(d) {
       return d.kind in ['plane', 'matrix', 'table', 'documents', 'document', 'media', 'kanban', 'timeline']
         && d.x is number && d.y is number
@@ -151,6 +163,9 @@ service cloud.firestore {
         && (!('documents' in d) || (d.kind == 'documents' && validDocuments(d.documents)))
         && (!(d.kind in ['document', 'media']) || isText(d.docId, 128))
         && (!('docId' in d) || d.kind in ['document', 'media'])
+        // The part of a picture or a recording a media piece shows (D-521).
+        && (!('crop' in d) || (d.kind == 'media' && validCrop(d.crop)))
+        && (!('clip' in d) || (d.kind == 'media' && validClip(d.clip)))
         // A kanban's columns (D-251), on kanbans only.
         && (!('kanban' in d) || (d.kind == 'kanban' && validKanban(d.kanban)))
         // A timeline's kanbans and rows (D-262), on timelines only.
@@ -509,9 +524,9 @@ service cloud.firestore {
         || (collection == 'cards' && validCardsDoc(d) && onlyKeys(d, cardKeys().concat(['type', 'values', 'memberIds', 'criteria'])))
         || (collection == 'edges' && validEdge(d) && onlyKeys(d, ['fromId', 'fromType', 'toId', 'toType', 'kind', 'label']))
         || (collection == 'evidence' && validEvidence(d)
-          && onlyKeys(d, ['nodeId', 'nodeType', 'kind', 'text', 'stance', 'source', 'url', 'date', 'createdAt', 'updatedAt']))
+          && onlyKeys(d, ['nodeId', 'nodeType', 'kind', 'text', 'stance', 'source', 'url', 'date', 'docId', 't', 'createdAt', 'updatedAt']))
         || (collection == 'pieces' && validPiece(d)
-          && onlyKeys(d, ['kind', 'x', 'y', 'w', 'h', 'name', 'matrix', 'table', 'documents', 'docId', 'kanban', 'timeline', 'stuckTo', 'open', 'canvasId', 'createdAt', 'updatedAt']))
+          && onlyKeys(d, ['kind', 'x', 'y', 'w', 'h', 'name', 'matrix', 'table', 'documents', 'docId', 'crop', 'clip', 'kanban', 'timeline', 'stuckTo', 'open', 'canvasId', 'createdAt', 'updatedAt']))
         || (collection == 'cells' && validCell(id, d) && onlyKeys(d, ['matrixId', 'row', 'col', 'value', 'notes', 'notRelevant', 'confidence', 'updatedAt']))
         || (collection == 'tasks' && validTask(d))
         || (collection == 'places' && validPlace(id, d))
@@ -751,6 +766,15 @@ service cloud.firestore {
             && isMember(wid) && (isNotes(summaryAfter())
               ? (canEdit(wid) && notesBody(request.resource.data))
               : (summaryAfter().uid == request.auth.uid || (summaryAfter().shared == true && isOwner(wid))));
+          // A recording's words (D-521) are the server's to write (functions/src/writeOut.ts). A browser puts them back
+          // only with the recording itself: an undone delete, an import.
+          function writtenOut(b) {
+            return b.keys().hasOnly(['lines', 'writing']) && b.lines is list && b.lines.size() <= 1500
+              && (!('writing' in b) || b.writing is map);
+          }
+          allow create: if part == 'body' && writtenOut(request.resource.data) && isMember(wid)
+            && !exists(/databases/$(database)/documents/workspaces/$(wid)/documents/$(id)) && summaryAfter().kind == 'audio'
+            && (summaryAfter().uid == request.auth.uid || (summaryAfter().shared == true && isOwner(wid)));
           // The agent notes' text (S16); a .md's, written in the app (D-373), by whoever may write it, only its text.
           allow update: if part == 'body' && isMember(wid)
             && (isNotes(summaryAfter())
@@ -876,11 +900,13 @@ service cloud.firestore {
       // (count, time) and being resolved or reopened; owners and editors delete any, a starter one nobody answered.
       match /threads/{tid} {
         function validThread(d) {
-          return d.keys().hasOnly(['on', 'targetId', 'planeId', 'x', 'y', 'uid', 'name', 'count', 'lastAt', 'lastUid', 'lastName', 'lastText', 'lastMid', 'takenMid', 'mentions', 'resolved', 'resolvedBy', 'createdAt', 'updatedAt'])
+          return d.keys().hasOnly(['on', 'targetId', 'planeId', 'x', 'y', 'pin', 'uid', 'name', 'count', 'lastAt', 'lastUid', 'lastName', 'lastText', 'lastMid', 'takenMid', 'mentions', 'resolved', 'resolvedBy', 'createdAt', 'updatedAt'])
             // 'plane' (D-193): a comment on a plane on the canvas.
             // 'task' (D-260): one of a kanban's tasks.
             // 'channel' (D-416): a conversation on nothing, its name in `targetId` (lowercase words joined by `-`).
-            && d.on in ['card', 'label', 'link', 'plane', 'task', 'channel']
+            // 'media' (D-521): a pin on a document's picture or recording, `targetId` the document.
+            && d.on in ['card', 'label', 'link', 'plane', 'task', 'channel', 'media']
+            && ((d.on == 'media') == ('pin' in d))
             && isText(d.targetId, 128)
             && (d.on != 'channel' || d.targetId.matches('[a-z0-9][a-z0-9-]{0,39}'))
             && isText(d.planeId, 128)
@@ -893,8 +919,22 @@ service cloud.firestore {
             && optBool(d, 'resolved') && optText(d, 'resolvedBy', 128)
             && d.createdAt is number && d.updatedAt is number;
         }
+        // A pin (D-521): a spot on a picture (0 to 1) or a moment of a recording (seconds), and only on one everyone
+        // sees, since everyone reads a thread. Looked up only as it starts: taken back later, what was said stays.
+        function pinnable(d) {
+          return d.on != 'media' || (exists(/databases/$(database)/documents/workspaces/$(wid)/documents/$(d.targetId))
+            && pinOn(d.pin, get(/databases/$(database)/documents/workspaces/$(wid)/documents/$(d.targetId)).data));
+        }
+        function pinOn(p, item) {
+          return p is map && item.shared == true && (
+            (item.kind == 'image' && p.keys().hasOnly(['x', 'y']) && p.keys().hasAll(['x', 'y']) && share(p.x) && share(p.y))
+            || (item.kind == 'audio' && p.keys().hasOnly(['t']) && p.keys().hasAll(['t']) && p.t is number && p.t >= 0 && p.t <= 86400));
+        }
+        function share(n) {
+          return n is number && n >= 0 && n <= 1;
+        }
         allow read: if isMember(wid);
-        allow create: if isMember(wid) && validThread(request.resource.data)
+        allow create: if isMember(wid) && validThread(request.resource.data) && pinnable(request.resource.data)
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.count == 1
           && (!('lastUid' in request.resource.data) || request.resource.data.lastUid == request.auth.uid);

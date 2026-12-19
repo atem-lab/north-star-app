@@ -10,7 +10,7 @@ import { fetchDoc, fetchDocs, watchDoc } from './reads'
 import { firebase } from './firebase'
 import { db } from './store'
 import { useQuery, type Live, type WithId } from './hooks'
-import { MENTIONS_MAX, MESSAGE_MAX, type Thread, type ThreadMessage, type ThreadReads, type ThreadTarget } from './model'
+import { MENTIONS_MAX, MESSAGE_MAX, type Thread, type ThreadMessage, type ThreadPin, type ThreadReads, type ThreadTarget } from './model'
 import { authorName } from '../model/words'
 import { AUTHOR_NAME_MAX } from '../model/limits'
 
@@ -68,7 +68,7 @@ export function useReads(wid: string, uid: string | null): Live<WithId<ThreadRea
   return useSyncExternalStore(subscribe, get, get)
 }
 
-export type NewThread = { on: ThreadTarget; targetId: string; planeId: string; at: [number, number] }
+export type NewThread = { on: ThreadTarget; targetId: string; planeId: string; at: [number, number]; pin?: ThreadPin }
 
 // How much of the newest message a thread keeps for its preview.
 const PREVIEW_MAX = 160
@@ -87,6 +87,7 @@ export async function startThread(wid: string, t: NewThread, text: string, menti
     planeId: t.planeId,
     x: t.at[0],
     y: t.at[1],
+    ...(t.pin && { pin: t.pin }),
     ...who,
     count: 1,
     lastAt: now,

@@ -1976,6 +1976,7 @@ on main; pushed by another session's push; the rules deployed 2026-12-18, the wo
   told the model to use the handle; handles and type names are now read where a card's type goes.
 - Evals types-08 to 12; on the stub 140 tasks, 0 failed, 14 unjudged, wrong ones all fail. Not run on a real model: the
   user's credit. Seen in headless Chrome, dark and light.
+
 ## Done (card types phase 8, the rest of the app reads any type, 2026-12-19)
 - 8.1 a table's columns and rules (54b32752), 8.2 a deck of cards by a made type's choice (73c6d2cf), 8.3 a matrix of any
   type with its list unfolded (56a27921), 8.4 a plane's filter (c11d6e30), 8.5 the finder (it already searched values and
@@ -1988,6 +1989,13 @@ on main; pushed by another session's push; the rules deployed 2026-12-18, the wo
   `plane-filter` pressed a row scrolled out of sight (it hides problems now). Only check-scenes.mjs, the long one, saw it.
 - firestore.rules changed in 8.2 and 8.3 (test:rules 1006/0), deployed 2026-12-19 (the user's yes).
 Not in this phase: a priorities deck and FOR by a made type (no plan ability or role can be given to one yet).
+
+## Done (media M4, D-521, 2026-12-19)
+Five steps on `media-m4`: M4.1 pins, M4.2 crop and clip, M4.3 writing out on the server (functions `writeOut`, `runWriteOut`;
+`ffmpeg-static`), M4.4 reading it and evidence, M4.5 lessons (`doc-place` v7, scenes `media-pins`, `media-part`,
+`media-words`), what's new, ten situations, flow media 11. Found on the way: a run that failed wiped the words from before; a
+line opening with a long pause had too early a moment; the bar for ticked lines lay over the lines, now under the one
+ticked last.
 ## Done (card types phase 9, beyond founders, D-522, 2026-12-19)
 - Packs (Product, Research, Sales), types kept by a person, types from another workspace: one page, `+ bring types in`, in
   the card types window; a new workspace's tile picks a pack. "Startup" became "project" in lessons and the agent's words.

@@ -698,6 +698,28 @@ await deny('a recording of a type that is no sound', () => sound(bob, 's3', { co
 await deny('a sound said to be an image', () => setDoc(docDoc(bob.fs, 's3'), { ...docOf(bob, { kind: 'image', contentType: 'audio/mp4' }) }))
 await deny('a wave of more bars than kept', () => sound(bob, 's3', { peaks: Array(201).fill(1) }))
 await deny('a wave on a .md', () => saveDoc(bob, 's4', { peaks: [1] }))
+// Evidence from a recording keeps it and the moment.
+const heard = (extra) => setDoc(doc(bob.fs, 'workspaces', wid, 'evidence', 'ev-heard'), { nodeId: 'i1', nodeType: 'idea', kind: 'interview', text: 'Ten loaves.', stance: 'supports', createdAt: 1, ...extra })
+await allow('evidence with its recording and moment', () => heard({ docId: 's1', t: 84.5 }))
+await deny('evidence with a moment of nothing', () => heard({ t: 84 }))
+await deny('evidence at a moment before its start', () => heard({ docId: 's1', t: -1 }))
+// What is said in it (D-521): the server writes it; a browser only with the recording itself.
+const written = { lines: [{ t: 0, text: 'Ten loaves.' }], writing: { state: 'done', run: 'r', by: 'x', at: 1, updatedAt: 1, done: 1, total: 1 } }
+const withWords = (who, id, b = written, extra = {}) => {
+  const { words: _w, excerpt: _e, ...d } = docOf(who, { kind: 'audio', contentType: 'audio/mp4', size: 2048, duration: 62, words: 2, path: `workspaces/${wid}/documents/${id}/talk.m4a`, ...extra })
+  const w = writeBatch(who.fs)
+  w.set(docDoc(who.fs, id), d)
+  w.set(docBody(who.fs, id), b)
+  return w.commit()
+}
+await deny('its author writes words into a recording', () => setDoc(docBody(bob.fs, 's1'), written))
+await allow('a recording brought back with its words', () => withWords(bob, 's5'))
+await deny('its words changed after', () => setDoc(docBody(bob.fs, 's5'), { lines: [] }))
+await deny('a recording brought back with more lines than kept', () => withWords(bob, 's6', { lines: Array(1501).fill({ t: 0, text: '' }) }))
+await deny('a recording brought back with a field nobody knows', () => withWords(bob, 's6', { ...written, by: 'x' }))
+await deny('an outsider brings a recording back', () => withWords(carol, 's6'))
+await deny('a .md with lines', () => saveDoc(bob, 's6', {}, written))
+await deny('another member reads a private recording’s words', () => getDoc(docBody(alice.fs, 's5')))
 await deny('nothing else is stored', () => uploadBytes(fileRef(bob.st, 'elsewhere/plan.pdf'), pdf, asPdf))
 // Folders of documents (D-415), content like the rest: owners and editors make and change them; a document moved by its author, or by an owner
 // or editor once it's shared.
@@ -752,6 +774,18 @@ await deny('another member reads a link again', () => updateDoc(docDoc(alice.fs,
 await deny("its author changes a link's address", () => updateDoc(docDoc(bob.fs, 'l1'), { url: 'https://example.org/', updatedAt: 3 }))
 await allow('editor puts a media piece on the canvas', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'media', docId: 'l1', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
 await allow('a media piece opened onto the canvas', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'media', docId: 'l1', open: true, x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
+{
+  const PART = { kind: 'media', docId: 'l1', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }
+  const put = (more) => () => addDoc(sub(alice.fs, 'pieces'), { ...PART, ...more })
+  await allow('a media piece showing a part of its picture', put({ crop: { x: 0.2, y: 0, w: 0.8, h: 0.5 } }))
+  await allow('a media piece showing a part of its recording', put({ clip: { start: 12.5, end: 40 } }))
+  await deny('a part running out of the picture', put({ crop: { x: 0.5, y: 0, w: 0.8, h: 0.5 } }))
+  await deny('a part with nothing in it', put({ crop: { x: 0.5, y: 0, w: 0, h: 0.5 } }))
+  await deny('a part with a field more', put({ crop: { x: 0, y: 0, w: 0.8, h: 0.5, by: 'me' } }))
+  await deny('a clip that ends before it starts', put({ clip: { start: 40, end: 12 } }))
+  await deny('a clip in words', put({ clip: { start: '0', end: '10' } }))
+  await deny('a plane showing a part', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'plane', x: 0, y: 0, w: 1, h: 1, crop: { x: 0, y: 0, w: 0.5, h: 0.5 }, createdAt: 1, updatedAt: 1 }))
+}
 await deny('a media piece without its document', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'media', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
 await deny('viewer puts a media piece on the canvas', () => addDoc(sub(dave.fs, 'pieces'), { kind: 'media', docId: 'l1', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
 await allow('a documents list showing only links', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'documents', documents: { view: 'table', kinds: ['link'] }, x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
@@ -984,6 +1018,31 @@ await deny('a channel with too long a name', () => start(bob, 't2c4', { on: 'cha
 await deny('a thread on a plane without its id', () => start(bob, 't2q', { on: 'plane', targetId: undefined }))
 await deny('a thread for someone else', () => setDoc(thr(bob.fs, 't3'), threadOf(dave)))
 await deny('a thread on a card without its id', () => setDoc(thr(bob.fs, 't4'), { ...threadOf(bob), targetId: undefined }))
+// Pins (D-521): on a spot of a shared picture, or a moment of a shared recording.
+{
+  const item = (id, extra) => setDoc(docDoc(bob.fs, id), docOf(bob, { path: `workspaces/${wid}/documents/${id}/f`, shared: true, ...extra }))
+  await item('pin-img', { kind: 'image', contentType: 'image/png' })
+  await item('pin-own', { kind: 'image', contentType: 'image/png', shared: false })
+  await item('pin-rec', { kind: 'audio', contentType: 'audio/mp4' })
+  await item('pin-pdf', { kind: 'pdf', contentType: 'application/pdf' })
+  const pin = (who, id, targetId, at, extra = {}) => start(who, id, { on: 'media', targetId, planeId: 'canvas', x: 0, y: 0, pin: at, ...extra })
+  await allow('a viewer pins a spot on a shared picture', () => pin(dave, 'pn1', 'pin-img', { x: 0.25, y: 1 }))
+  await allow('a pin on a moment of a recording', () => pin(bob, 'pn2', 'pin-rec', { t: 84.5 }))
+  await deny('a pin on a picture only its author sees', () => pin(bob, 'pn3', 'pin-own', { x: 0.5, y: 0.5 }))
+  await deny('a pin on nothing', () => pin(bob, 'pn4', 'nope', { x: 0.5, y: 0.5 }))
+  await deny('a pin on a PDF', () => pin(bob, 'pn5', 'pin-pdf', { x: 0.5, y: 0.5 }))
+  await deny('a pin outside the picture', () => pin(bob, 'pn6', 'pin-img', { x: 1.2, y: 0.5 }))
+  await deny('a pin half said', () => pin(bob, 'pn7', 'pin-img', { x: 0.5 }))
+  await deny('a moment on a picture', () => pin(bob, 'pn8', 'pin-img', { t: 3 }))
+  await deny('a spot on a recording', () => pin(bob, 'pn9', 'pin-rec', { x: 0.5, y: 0.5 }))
+  await deny('a moment before the start', () => pin(bob, 'pn10', 'pin-rec', { t: -1 }))
+  await deny('a pin with more on it', () => pin(bob, 'pn11', 'pin-img', { x: 0.5, y: 0.5, w: 1 }))
+  await deny('a conversation on media with no pin', () => pin(bob, 'pn12', 'pin-img', undefined))
+  await deny('a pin on a card', () => start(bob, 'pn13', { pin: { x: 0.5, y: 0.5 } }))
+  await deny('a pin moved', () => updateDoc(thr(dave.fs, 'pn1'), { pin: { x: 0.5, y: 0.5 } }))
+  await allow('its author takes the picture back', () => updateDoc(docDoc(bob.fs, 'pin-img'), { shared: false, updatedAt: 9 }))
+  await allow('and the pin is still resolved', () => updateDoc(thr(dave.fs, 'pn1'), { resolved: true, resolvedBy: dave.uid, updatedAt: 9 }))
+}
 await deny('a non-member reads threads', () => getDocs(collection(carol.fs, 'workspaces', wid, 'threads')))
 await allow('editor answers', () => {
   const b = writeBatch(bob.fs)

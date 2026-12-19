@@ -2,6 +2,7 @@
 // read whole through the rules on that press, never before and never by a lasting link (D-425).
 import type { WithId } from '../../../data/hooks'
 import { readRecording, type Doc } from '../../../data/documents'
+import { inClip, type Clip } from '../../../model/parts'
 import { useSound } from './playing'
 
 const audio = new Audio()
@@ -24,7 +25,17 @@ const drop = () => {
   url = null
 }
 
-audio.ontimeupdate = () => url && audio.readyState && !sizing && set({ at: audio.currentTime })
+audio.ontimeupdate = () => {
+  if (!url || !audio.readyState || sizing) return
+  const { clip } = useSound.getState()
+  // A part's end: it stops there, back at its start.
+  if (clip && !audio.paused && audio.currentTime >= clip.end) {
+    audio.currentTime = clip.start
+    set({ at: clip.start })
+    return audio.pause()
+  }
+  set({ at: audio.currentTime })
+}
 audio.onplay = () => set({ playing: true })
 audio.onpause = () => (set({ playing: false }), keepPlace())
 audio.onended = () => (set({ playing: false, at: 0 }), (audio.currentTime = 0), keepPlace())
@@ -57,7 +68,7 @@ async function ready(d: WithId<Doc>, from?: number): Promise<boolean> {
   keepPlace()
   drop()
   const at = from ?? s.left[d.id] ?? 0
-  set({ d, state: 'coming', why: undefined, playing: false, at, length: d.duration ?? 0 })
+  set({ d, state: 'coming', why: undefined, clip: undefined, playing: false, at, length: d.duration ?? 0 })
   try {
     const blob = await readRecording(d.path!)
     if (mine !== asked) return false
@@ -84,21 +95,35 @@ async function ready(d: WithId<Doc>, from?: number): Promise<boolean> {
 // it plays.
 const start = () => audio.play().catch(() => {})
 
-export async function toggle(d: WithId<Doc>) {
+export async function toggle(d: WithId<Doc>, clip?: Clip) {
   const s = useSound.getState()
-  if (s.d?.id === d.id && s.state === 'coming') return
-  if (s.d?.id === d.id && s.playing) return audio.pause()
-  if (await ready(d)) await start()
+  const up = s.d?.id === d.id
+  if (up && s.state === 'coming') return
+  // Where it is isn't in the part asked for: that part from its start.
+  if (!inClip(up ? s.at : (s.left[d.id] ?? 0), clip)) return playAt(d, clip!.start, clip)
+  if (up && s.playing) return audio.pause()
+  if (!(await ready(d))) return
+  set({ clip })
+  await start()
 }
 
-export async function seek(d: WithId<Doc>, seconds: number) {
+export async function seek(d: WithId<Doc>, seconds: number, clip?: Clip) {
   const was = useSound.getState()
   if (was.d?.id === d.id && was.state === 'ready') {
     audio.currentTime = seconds
-    return set({ at: seconds })
+    return set({ at: seconds, clip })
   }
   // A press on the wave of one not playing plays it from there.
-  if (await ready(d, seconds)) await start()
+  if (!(await ready(d, seconds))) return
+  set({ clip })
+  await start()
+}
+
+export async function playAt(d: WithId<Doc>, seconds: number, clip?: Clip) {
+  if (!(await ready(d, seconds))) return
+  audio.currentTime = seconds
+  set({ at: seconds, clip })
+  await start()
 }
 
 export const pause = () => audio.pause()

@@ -67,8 +67,9 @@ export async function passRunKey(db: Firestore, run: string, next: string): Prom
 }
 export const dropRunKey = async (db: Firestore, run: string) => void (await runSecret(db, run).delete())
 
-// The model a run talks to, on its key. Who may pay is asked again: the owners may have changed their mind since.
-export async function modelFor(db: Firestore, run: Run & { id: string }, o: { secret: string; safetyId: string; openai?: string; step: () => number; log?: (what: string, more: Record<string, unknown>) => void }): Promise<AgentModel> {
+// The key a run is paid with, opened, and the limits on it. Who may pay is asked again: the owners may have changed their
+// mind since.
+export async function keyFor(db: Firestore, run: Pick<Run, 'uid' | 'wid' | 'paidBy' | 'provider' | 'model'> & { id: string }, secret: string): Promise<{ key: string; limits?: Limits }> {
   let box: Box | undefined
   let limits: Limits | undefined
   if (run.paidBy === 'lab') {
@@ -85,7 +86,12 @@ export async function modelFor(db: Firestore, run: Run & { id: string }, o: { se
     box ??= (await ownSecret(db, run.uid, run.provider).get()).data() as Box | undefined
   }
   if (!box) throw new Refused(run.paidBy === 'workspace' ? 'This workspace has no key.' : run.paidBy === 'lab' ? "North Star's key isn't set." : 'Your key is gone from the server; send the message again.')
-  const key = unseal(box, o.secret)
+  return { key: unseal(box, secret), ...(limits ? { limits } : {}) }
+}
+
+// The model a run talks to, on its key.
+export async function modelFor(db: Firestore, run: Run & { id: string }, o: { secret: string; safetyId: string; openai?: string; step: () => number; log?: (what: string, more: Record<string, unknown>) => void }): Promise<AgentModel> {
+  const { key, limits } = await keyFor(db, run, o.secret)
   const effort = effortFor(run.model) ? ((run.effort as Effort | undefined) ?? effortFor(run.model)) : null
   const model: AgentModel =
     run.provider === 'anthropic'

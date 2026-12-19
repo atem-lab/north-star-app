@@ -17,7 +17,7 @@ import type { Thread } from '../../../data/model'
 import { markSeen, useReads } from '../../../data/threads'
 import { isNew } from '../../../model/talk'
 import { ago } from '../../../ui/foundation/ago'
-import { closeThread, openThread, startComment, myUid, ThreadGlyph, ThreadPanel, toggleInbox, useThreadView, type ThreadThing } from './Threads'
+import { goneWords, closeThread, openThread, startComment, myUid, ThreadGlyph, ThreadPanel, toggleInbox, useThreadView, type ThreadThing } from './Threads'
 import { ThreadAside } from './ThreadAside'
 import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
@@ -57,7 +57,7 @@ type Props = {
   inside?: (t: WithId<Thread>, plane: string) => boolean
   titleOf: (t: Pick<Thread, 'on' | 'targetId'>) => string
   // What a thread is on, apart: its kind, name and colour (D-398).
-  thingOf: (t: Pick<Thread, 'on' | 'targetId'>) => ThreadThing
+  thingOf: (t: Pick<Thread, 'on' | 'targetId'> & { id?: string; pin?: Thread['pin'] }) => ThreadThing
   // Takes the board to a thread (on its plane, D-168) and opens it.
   onGo: (t: WithId<Thread>) => void
   // The place each thread is seen on, by name (D-168): its rows stand under it.
@@ -159,7 +159,7 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
           <ThreadGlyph thing={thing} channel={t.on === 'channel'} />
           <span className={styles.rowTitle} data-gone={thing.gone || undefined}>
             {t.resolved ? '✓ ' : ''}
-            {thing.gone ? 'what it was on was deleted' : thing.name || 'untitled'}
+            {thing.gone ? goneWords(t) : thing.name || 'untitled'}
           </span>
           <span className={styles.when}>{ago(t.lastAt)}</span>
           <span className={styles.rowText}>

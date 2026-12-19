@@ -7,11 +7,13 @@ import { findType, typeDef, type CardTypeDef, type TypeField } from './cardTypes
 import { fromCardsDoc, toCardsDoc } from './cardMove'
 import { isOwnTypeId, OWN_FIELD_KINDS, OWN_TONES, FIELD_PLACES, OWN_LIST, ROW_NAME, storedLinks, TYPE_ICONS, type CardTypeDoc } from './ownTypes'
 import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX } from './limits'
-import { AUDIO_BYTES_MAX, FILE_BYTES_MAX, PEAKS_MAX, SITE_NAME_MAX } from './limits'
+import { AUDIO_BYTES_MAX, FILE_BYTES_MAX, PEAKS_MAX, SITE_NAME_MAX, SPOKEN_LINES_MAX, SPOKEN_TEXT_MAX } from './limits'
+import { wordsIn, type SpokenLine } from './writeOut'
 import { FILE_TYPES, isFileKind } from './shapes'
 import { newId } from './scales'
 import { textMax } from './labels'
 import { RULE_FIELDS } from './source'
+import { CLIP_LEAST, CROP_LEAST, type Clip, type Crop } from './parts'
 import { isOwnRef } from './cardFields'
 import type { DocBody } from '../data/documents'
 
@@ -266,13 +268,16 @@ export function cleanComparison(d: Raw, now: number) {
 }
 
 // One piece of evidence (D-137), without its card.
-export function cleanEvidence(d: Raw, now: number) {
+export function cleanEvidence(d: Raw, now: number, ids: Pick<Ids, 'doc'>) {
   const text = str(d.text, EVIDENCE_TEXT_MAX)?.trim()
   const kind = oneOf(d.kind, EVIDENCE_KINDS)
   const stance = oneOf(d.stance, STANCES)
   if (!text || !kind || !stance) return null
   const date = typeof d.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : undefined
-  return compact({ text, kind, stance, source: str(d.source, SOURCE_MAX), url: str(d.url, URL_MAX), date, ...times(d, now) })
+  // The recording it's from, with its moment; that recording not there, neither.
+  const docId = d.docId === undefined ? undefined : ids.doc(d.docId)
+  const t = docId && num(d.t) !== undefined && (d.t as number) >= 0 ? (d.t as number) : undefined
+  return compact({ text, kind, stance, source: str(d.source, SOURCE_MAX), url: str(d.url, URL_MAX), date, docId, t, ...times(d, now) })
 }
 
 // A link, without its ends; bend points in an older file are left out (D-292).
@@ -321,6 +326,16 @@ export function cleanLabel(d: Raw, now: number) {
 
 const PIECE_KINDS = ['plane', 'matrix', 'table', 'documents', 'media', 'kanban', 'timeline'] as const
 
+// The part of a picture or a recording a piece shows (D-521), as firestore.rules takes it.
+function cleanCrop(v: unknown): Crop | undefined {
+  const [x, y, w, h] = ['x', 'y', 'w', 'h'].map((k) => num(obj(v)?.[k]) ?? -1)
+  return x >= 0 && y >= 0 && w >= CROP_LEAST && h >= CROP_LEAST && x + w <= 1.001 && y + h <= 1.001 ? { x, y, w, h } : undefined
+}
+function cleanClip(v: unknown): Clip | undefined {
+  const [start, end] = ['start', 'end'].map((k) => num(obj(v)?.[k]) ?? -1)
+  return start >= 0 && end >= start + CLIP_LEAST && end <= 86400 ? { start, end } : undefined
+}
+
 export function cleanPiece(d: Raw, now: number, ids: Ids) {
   // A file's `document` piece is a media piece (D-515).
   const kind = d.kind === 'document' ? 'media' : oneOf(d.kind, PIECE_KINDS)
@@ -348,6 +363,8 @@ export function cleanPiece(d: Raw, now: number, ids: Ids) {
     kanban: kind === 'kanban' ? cleanKanban(d.kanban, ids) : undefined,
     timeline: kind === 'timeline' ? cleanTimeline(d.timeline) : undefined,
     docId,
+    crop: kind === 'media' ? cleanCrop(d.crop) : undefined,
+    clip: kind === 'media' ? cleanClip(d.clip) : undefined,
     stuckTo: lens || kind === 'kanban' || kind === 'timeline' ? ids.piece(d.stuckTo) : undefined,
     open: kind !== 'plane' ? bool(d.open) : undefined,
     ...times(d, now),
@@ -593,12 +610,22 @@ export function cleanCell(d: Raw, now: number) {
 
 // An image's, a PDF's or a recording's summary (D-425, D-519), its bytes named in the file (`file`, `thumb`): the importer uploads them and
 // adds the paths. Null when it's broken or names no file.
+// What is said in a recording (D-521), in order; none, nothing. How the writing went stays behind.
+function cleanLines(body: unknown): { lines: SpokenLine[] } | null {
+  const lines = list(obj(body)?.lines, SPOKEN_LINES_MAX)
+    .map((l) => ({ t: num(obj(l)?.t) ?? -1, text: str(obj(l)?.text, SPOKEN_TEXT_MAX) ?? '', ...(obj(l)?.failed === true && { failed: true as const }) }))
+    .filter((l) => l.t >= 0 && (l.text || 'failed' in l))
+    .sort((a, b) => a.t - b.t)
+  return lines.length ? { lines } : null
+}
+
 export function cleanFileDocument(d: BundleDocument, now: number, ids: Ids) {
   const kind = isFileKind(d.kind) ? d.kind : null
   const title = str(d.title, DOC_LIMITS.title)?.trim()
   const file = str(d.file, 400)
   if (!kind || !title || !file?.startsWith('files/')) return null
   const contentType = oneOf(d.contentType, FILE_TYPES[kind] as readonly string[])
+  const body = kind === 'audio' ? cleanLines(d.body) : null
   if (!contentType) return null
   const summary = compact({
     kind,
@@ -609,6 +636,7 @@ export function cleanFileDocument(d: BundleDocument, now: number, ids: Ids) {
     contentType,
     size: int(d.size, 0, kind === 'audio' ? AUDIO_BYTES_MAX : FILE_BYTES_MAX) ?? 0,
     duration: kind === 'audio' ? int(d.duration, 1, 1_000_000) : undefined,
+    words: body ? wordsIn(body.lines) : undefined,
     peaks: kind === 'audio' && Array.isArray(d.peaks) ? d.peaks.slice(0, PEAKS_MAX).map((p) => int(p, 0, 100) ?? 0) : undefined,
     width: int(d.width, 1, 1_000_000),
     height: int(d.height, 1, 1_000_000),
@@ -617,7 +645,7 @@ export function cleanFileDocument(d: BundleDocument, now: number, ids: Ids) {
     ...times(d, now),
   })
   const thumb = str(d.thumb, 400)
-  return { summary, file, contentType, ...(thumb?.startsWith('files/') && { thumb }) }
+  return { summary, file, contentType, ...(body && { body }), ...(thumb?.startsWith('files/') && { thumb }) }
 }
 
 // A link (D-515): its address and what the site said of itself; its preview picture, when it had one, named in the

@@ -16,10 +16,10 @@ import { nextSpeed, playOrPause, speedWord, stopSound, useSound } from './playin
 import styles from './SoundBar.module.css'
 
 // One part: what plays, and this.
-export { pause, seek, stop, toggle } from './soundPlayer'
+export { pause, playAt, seek, stop, toggle } from './soundPlayer'
 
 export function SoundBar() {
-  const { d, state, why, playing, at, length, speed } = useSound()
+  const { d, state, why, playing, at, length, speed, clip } = useSound()
   const { documents } = useWs()
   const now = useWsNow()
   const gone = !!d && !documents.some((x) => x.id === d.id)
@@ -45,7 +45,7 @@ export function SoundBar() {
         )
       }
     >
-      <Button icon size="md" label={playing ? 'pause' : 'play'} working={state === 'coming'} onClick={() => playOrPause(d)}>
+      <Button icon size="md" label={playing ? 'pause' : 'play'} working={state === 'coming'} onClick={() => playOrPause(d, clip)}>
         {playing ? <PiecePauseIcon /> : <PiecePlayIcon />}
       </Button>
       <span className={styles.time}>

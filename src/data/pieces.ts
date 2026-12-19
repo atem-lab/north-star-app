@@ -2,8 +2,8 @@
 // documents (D-232): a list of them, or one on its own; kanbans (D-251).
 // Every write is an op (S6, src/ops/pieces.ts) behind the same signature: the canvas shown (this module's global, R1) is
 // read here and passed to the op, which never reads it.
-import { collection, doc } from './backend/firestore'
-import { newBatch } from './writes'
+import { collection, deleteField, doc } from './backend/firestore'
+import { newBatch, patchDoc } from './writes'
 import { emptySetup, type MatrixSetup } from './matrix'
 import { emptyTable, type TableSetup } from './table'
 import { docRef, readLink, type Doc, type DocumentsSetup } from './documents'
@@ -25,6 +25,7 @@ import { runUi, uiCtx, runUiWith } from '../ops/firestore'
 import { createPiece, place, rename as renameOp, updatePiece } from '../ops/pieces'
 import { deleteAny } from '../ops/delete'
 import { nearClearIn } from '../model/pieceMoves'
+import type { Clip, Crop } from '../model/parts'
 
 const col = (wid: string) => collection(db(), 'workspaces', wid, 'pieces')
 export const pieceRef = (wid: string, id: string) => doc(col(wid), id)
@@ -202,6 +203,15 @@ export async function placeShared(wid: string, ids: string[], at: [number, numbe
     x += size.w + GRID
   }
   return placed
+}
+
+// The part of its picture or recording a piece shows (D-521), null the whole again; a picture's piece takes the part's
+// shape in the same undo step. The item isn't touched: another piece of it shows what it showed.
+export function showPart(wid: string, id: string, part: { crop: Crop | null } | { clip: Clip | null }, size?: { w: number; h: number }) {
+  const ref = pieceRef(wid, id)
+  const [key, value] = Object.entries(part)[0] as ['crop' | 'clip', Crop | Clip | null]
+  const label = value ? (key === 'crop' ? 'crop a picture' : 'show a part of a recording') : `show the whole ${key === 'crop' ? 'picture' : 'recording'}`
+  return tracked(label, [ref], () => patchDoc(ref, { [key]: value ?? deleteField(), ...size, updatedAt: Date.now() }))
 }
 
 // A documents list's setup (D-232): its view, kinds, sort, page size, merged; one undo step (S6: update_piece).
