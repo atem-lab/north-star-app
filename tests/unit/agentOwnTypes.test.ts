@@ -330,3 +330,44 @@ describe('a made type read whole, and its links', () => {
     expect(r.cs.items[0].line).toContain('links to idea (relates, every one needs it)')
   })
 })
+
+// Phase 7 (card-types.md §7.2): a type made with its links and used in the same call, and a change to one said whole.
+describe('making a type', () => {
+  const ctx = () => ({ live: opsWs(), actor: ALICE, now: T + 1000 })
+  const SUPPLIER = { name: 'Supplier', meaning: 'who we buy from', fields: [{ label: 'Price', kind: 'number' }], links: [{ to: 'idea', must: true }], handle: '$s' }
+
+  it('a card of it in the same call by its handle, its links kept, the type on its preview item and never an id in its line', () => {
+    const ws = opsWs()
+    const p = parseChange(ws, makeIds(), { ops: [{ op: 'create_card_type', args: SUPPLIER, why: 'no type holds a price' }, { op: 'create_card', args: { type: '$s', plane: ID.planeA, title: 'Krause', values: { Price: 6 } } }] })
+    if (!p.ok) throw new Error(p.text)
+    const r = addCall(emptyChangeset(), p.ops, ctx())
+    if (!r.ok) throw new Error(JSON.stringify(r.errors))
+    const [type, card] = r.cs.items
+    expect(type.type).toMatchObject({ id: 'ct-supplier', links: [{ to: 'idea', kind: 'relates', must: true }] })
+    expect(type.why).toBe('no type holds a price')
+    expect(card.dependsOn).toContain(type.id)
+    expect(card.line).toMatch(/supplier/i)
+    expect(`${type.line} ${card.line}`).not.toContain('ct-')
+  })
+
+  it('a link to no type there is refused; a title that looks like a handle stays text', () => {
+    const bad = addCall(emptyChangeset(), [{ op: 'create_card_type', args: { ...SUPPLIER, links: [{ to: 'ct-nobody' }] } }], ctx())
+    expect(bad.ok).toBe(false)
+    const ok = addCall(emptyChangeset(), [{ op: 'create_card_type', args: SUPPLIER }, { op: 'create_card', args: { type: '$s', plane: ID.planeA, title: '$s' } }], ctx())
+    if (!ok.ok) throw new Error(JSON.stringify(ok.errors))
+    expect(JSON.stringify(ok.cs.plans[1].writes)).toContain('"title":"$s"')
+  })
+
+  it("a card's type given by its name is that type", () => {
+    const p = parseChange(opsWs(), makeIds(), { ops: [{ op: 'create_card', args: { type: 'partner', plane: ID.planeA, title: 'Krause' } }] })
+    expect(p.ok && p.ops[0].args.type).toBe('ct-partner')
+  })
+
+  it('a change to a type says each part and how many cards are of it', () => {
+    const r = addCall(emptyChangeset(), [{ op: 'update_card_type', args: { type: 'ct-partner', add: [{ label: 'Owner', kind: 'text' }], rename: [{ key: 'deal', label: 'Terms' }] } }], ctx())
+    if (!r.ok) throw new Error(JSON.stringify(r.errors))
+    expect(r.cs.items[0].line).toContain('+ field Owner')
+    expect(r.cs.items[0].line).toContain('field Deal → Terms')
+    expect(r.cs.items[0].line).toContain('1 card is of it')
+  })
+})

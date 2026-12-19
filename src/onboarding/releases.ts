@@ -32,6 +32,15 @@ export const RELEASES: readonly Release[] = [
     ],
   },
   {
+    id: '2026-12-19-describe-type',
+    date: '2026-12-19',
+    title: 'Card types in your own words',
+    items: [
+      // D-517, card-types.md phase 7: a type made by the agent from its description, shown first.
+      { title: 'Describe a card type', tab: 'describe', line: 'In `card types…`, `+ new type`: say what you want to keep, and the agent shows you the type before it’s made.', scene: 'card-type-make', lessons: ['card-types'] },
+    ],
+  },
+  {
     id: '2026-12-18-live-sites',
     date: '2026-12-18',
     title: 'Sites that work on the canvas',

@@ -102,6 +102,35 @@ export default [
     },
   },
   {
+    name: '7.4 + new type → describe it: the agent shows the type and a card of it, nothing made until apply; then it is in the +',
+    seed: LUNCH,
+    // The agent answers from its dev stub: no model, no key.
+    open: (ids) => `${lunchFocus(ids)}&agentStub=1`,
+    async run(f) {
+      seeded(f)
+      await openPlus(f)
+      await f.click(`${MENU} [data-key="types"]`)
+      await f.until('the card types window is open', async () => (await view(f)).typesOpen && (await f.count(WINDOW)) > 0, 10000)
+      await f.tick(400)
+      await press(f, '+ new type')
+      await f.until('it can be described', () => f.read(() => !!document.querySelector('[aria-label="What the new type is for"]')))
+      await f.click('[aria-label="What the new type is for"]')
+      await f.page.keyboard.type('Suppliers: price per box, boxes a week')
+      const n = await steps(f)
+      await press(f, 'describe it')
+      await f.until('the window gave way to the agent', async () => !(await view(f)).typesOpen)
+      await f.until('the type is shown as a card with its fields', () => f.read(() => {
+        const t = document.querySelector('[data-type-sample="ct-supplier"]')
+        return !!t && /price per box/i.test(t.textContent) && /supplier/i.test(t.textContent)
+      }), 10000)
+      if ((await steps(f)) !== n) throw new Error('the type was made before it was applied')
+      await press(f, 'apply')
+      await f.until('it was made in one undo step', async () => (await steps(f)) === n + 1, 5000)
+      await openPlus(f)
+      await f.until('Supplier is in the +', async () => (await f.count(`${MENU} [data-key="ct-supplier"]`)) > 0)
+    },
+  },
+  {
     name: "3.7 a card's right-click → edit its type…: the window opens on its type",
     seed: LUNCH,
     open: lunchFocus,

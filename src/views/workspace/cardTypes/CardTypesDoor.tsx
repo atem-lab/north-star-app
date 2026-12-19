@@ -10,6 +10,8 @@ import { typesInOrder } from '../../../model/cardTypes'
 import { ownTypeDef } from '../../../model/ownTypes'
 import { cardTypeWindow } from './cardTypes.parts'
 import { PartView } from '../../../ui/patterns/PartView'
+import { askAgent } from '../../../state/askAgent'
+import { closeSettings } from '../../../ui/patterns/SettingsButton'
 import { changeTypeDoc, createType, removeType } from '../../../data/cardTypes'
 
 export function CardTypesDoor({ editor }: { editor: boolean }) {
@@ -34,6 +36,12 @@ export function CardTypesDoor({ editor }: { editor: boolean }) {
                   create: (name) => (void createType(wid, name).then((id) => id && useCanvasView.getState().typesOpen === NEW_TYPE && pick(id)), null),
                   change: (id, change) => void changeTypeDoc(wid, id, change),
                   remove: (id) => void removeType(wid, id),
+                  // Over to the agent: this window and Settings under it go, so its preview is in sight.
+                  describe: (words) => {
+                    useCanvasView.setState({ typesOpen: null })
+                    closeSettings()
+                    askAgent(`Make a card type for this: ${words}`)
+                  },
                 }
               : undefined
           }

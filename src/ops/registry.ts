@@ -70,6 +70,9 @@ const kindArg = (description?: string): ArgSchema => ({ type: 'string', enum: ED
 const orNull = (description: string): ArgSchema => ({ type: ['string', 'null'], description })
 const handle = s('a name for the new thing ($a, $b…) that later ops in the same batch can use instead of its id')
 
+// A card type's link to another type (D-517).
+const typeLink = obj({ to: s('the type it goes to: one of the six, or a ct-… id'), kind: kindArg('relates when left out'), must: { type: 'boolean', description: 'every card of this type needs one' }, there: s("what the other card's panel calls them; left out: this type's plural") }, ['to'])
+
 const cardFields = obj(
   {
     validation: { type: 'string', enum: VALIDATIONS, description: 'customer, problem, idea: how far it is tested' },
@@ -258,7 +261,7 @@ export const OPS: OpDef[] = [
   {
     name: 'create_card_type',
     kind: 'card',
-    summary: "A card type of the workspace's own, when none fits (id: ct-<name>, -2 when taken: use its $handle; its cards: create_card with values).",
+    summary: "A card type of the workspace's own, only when no type's meaning in the map fits, whatever it is called (a Vendor is a Supplier: use it and say so). Small: the few fields people compare or decide by, the rest in notes. why: what no type here holds. Its id: ct-<name>, -2 when taken: use its $handle; its cards: create_card with values.",
     args: obj(
       {
         name: s('what one card is called, a word or two: Partner'),
@@ -267,6 +270,7 @@ export const OPS: OpDef[] = [
         tone: { type: 'string', enum: [...OWN_TONES], description: 'its colour; types that belong together may share one' },
         icon: { type: 'string', enum: [...TYPE_ICONS], description: 'its sign on its small card in the + menu; left out: a star' },
         fields: { type: 'array', description: 'a few fields at most, each with a label and kind', items: obj({ label: s(), kind: { type: 'string', enum: [...OWN_FIELD_KINDS] }, options: { type: 'array', items: s(), description: 'choice only' }, show: { type: 'string', enum: [...FIELD_PLACES], description: 'face: a row on the card (at most 2); panel: only in its panel; left out: the first two on the face' } }, ['label']) },
+        links: { type: 'array', description: 'the types its cards link to', items: typeLink },
         holds: { type: 'boolean', description: "its cards hold other cards, as a package does (their ids in a card's fields.memberIds)" },
         list: obj({ one: s('what a row is called: product'), many: s('left out: one + s'), fields: { type: 'array', description: 'at most 6 besides its name', items: obj({ label: s(), kind: { type: 'string', enum: [...OWN_FIELD_KINDS] }, options: { type: 'array', items: s() } }, ['label']) }, groupBy: s('the label of a choice field its rows are grouped by') }, ['one']),
         handle,
@@ -298,7 +302,7 @@ export const OPS: OpDef[] = [
         list: { ...obj({ one: s(), many: s(), groupBy: s('a choice field of the list, by key; null: none') }), description: 'its list inside: switched on with one (what a row is called), renamed, grouped; null switches it off and deletes every row (a delete: give a why)' },
         links: {
           ...obj({
-            set: { type: 'array', items: obj({ to: s('the type it goes to: one of the six, or a ct-… id'), kind: kindArg('relates when left out'), must: { type: 'boolean', description: 'every card of this type needs one' }, there: s("what the other card's panel calls them; left out: this type's plural") }, ['to']) },
+            set: { type: 'array', items: typeLink },
             drop: { type: 'array', items: s(), description: 'the types it no longer links to' },
           }),
           description: 'how its cards link to other types: new or changed, and taken away. Links already drawn stay',

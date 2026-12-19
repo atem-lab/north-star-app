@@ -22,7 +22,7 @@ function Open({ first }: { first: string }) {
 // Changed where it's shown (step 3.3): the real ops on a made-up store, so a refusal, a new field's key and the card
 // on the right are the app's.
 // With `cards`, the workspace holds Advertising, a Revenue with an amount and a kind: deleting either asks first.
-function Editable({ first, cards = [], rows = [], start = [REVENUE] }: { first: string; cards?: Card[]; rows?: ListRow[]; start?: CardTypeDoc[] }) {
+function Editable({ first, cards = [], rows = [], start = [REVENUE], describe }: { describe?: boolean; first: string; cards?: Card[]; rows?: ListRow[]; start?: CardTypeDoc[] }) {
   const [docs, setDocs] = useState<CardTypeDoc[]>(() => (knowOwnType(), start))
   const [current, setCurrent] = useState(first)
   const ctx = (): OpCtx => ({ ws: { cardTypes: docs, cards, listRows: rows } as unknown as OpCtx['ws'], actor: { uid: 'alice', name: 'Alice' } as OpCtx['actor'], now: Date.now(), newId: counterIds('g') })
@@ -61,6 +61,7 @@ function Editable({ first, cards = [], rows = [], start = [REVENUE] }: { first: 
       }
     },
   }
+  if (describe) edit.describe = () => {}
   // Every type it holds known to the registry, as a workspace's listener does, so the live card reads its own.
   showOwnTypes(docs.map(ownTypeDef))
   return <CardTypeWindow pack={typesInOrder()} own={docs.map(ownTypeDef)} stored={docs} edit={edit} cards={cards} rows={rows} current={current} onPick={setCurrent} onClose={() => {}} workspaceName="Pazar" />
@@ -87,6 +88,7 @@ export default example({
     'the workspace’s own type': () => <Open first="ct-revenue" />,
     'the workspace’s own type, to change': () => <Editable first="ct-revenue" />,
     'a new type, named first': () => <Editable first="+new" />,
+    'a new type, named or described to the agent': () => <Editable first="+new" describe />,
     'the pack’s six, beside one to change': () => <Editable first="idea" />,
     'one with a card: deleting a field asks, the type can’t go': () => <Editable first="ct-revenue" cards={[OWN_CARD]} />,
     'one that holds cards (phase 4): switching it off asks': () => <Editable first="ct-release" start={[REVENUE, RELEASE]} cards={[HOLDER]} />,

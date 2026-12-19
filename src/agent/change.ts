@@ -62,7 +62,9 @@ const NAMES_AS_WRITTEN = new Set(['row', 'col', 'column', 'values', 'entry'])
 // Per op, where a key means something else (a duplicate's from/to are planes; a move_task's before/after are tasks).
 const OP_KINDS: Record<string, Record<string, IdKind[]>> = { update_list_row: { row: ['row'] }, duplicate: { from: ['piece'], to: ['piece'] }, move_to_canvas: { from: ['canvas'] }, place_on: { from: ['canvas'] } }
 // Ops whose `to` is a card type, not a card: one of the six or a workspace's own, by its id or its name.
-const TO_A_TYPE = new Set(['update_card_type', 'change_card_type'])
+const TO_A_TYPE = new Set(['create_card_type', 'update_card_type', 'change_card_type'])
+// Ops whose `type` is a card type: a workspace's own may be given by its name.
+const OF_A_TYPE = new Set(['create_card', 'update_card_type', 'delete_card_type'])
 const typeNamed = (ws: AgentWs, v: string) => (ws.cardTypes ?? []).find((t) => t.id === v || norm(t.name) === norm(v))?.id ?? v
 const LITERALS = new Set(['new_deck', 'none', 'me', 'canvas', 'clear'])
 
@@ -133,7 +135,7 @@ function oneId(ws: AgentWs, ids: Ids, key: string, kinds: IdKind[] | undefined, 
 
 // Every id in an op's args resolved, deeply, only under ID_KEYS.
 function resolveIds(ws: AgentWs, ids: Ids, op: string, v: unknown, path = 'args', key = '', asId = false): Resolve {
-  if (typeof v === 'string' && key === 'to' && TO_A_TYPE.has(op)) return { value: typeNamed(ws, v.trim()), errors: [] }
+  if (typeof v === 'string' && ((key === 'to' && TO_A_TYPE.has(op)) || (key === 'type' && path.endsWith('.args.type') && OF_A_TYPE.has(op)))) return { value: typeNamed(ws, v.trim()), errors: [] }
   if (typeof v === 'string') return asId ? oneId(ws, ids, key, OP_KINDS[op]?.[key] ?? KINDS[key], v, path) : { value: v, errors: [] }
   if (Array.isArray(v)) {
     const out = v.map((x, i) => resolveIds(ws, ids, op, x, `${path}[${i}]`, key, asId))

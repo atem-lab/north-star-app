@@ -83,3 +83,13 @@
   color: var(--fg-dim);
   font-size: var(--text-xs);
 }
+
+/* `describe it`: what's typed for the agent, its button at the row's right edge. */
+.describe {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  align-items: flex-end;
+  gap: var(--space-3);
+  min-width: 0;
+}

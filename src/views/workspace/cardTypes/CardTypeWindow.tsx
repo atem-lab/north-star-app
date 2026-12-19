@@ -11,8 +11,8 @@ import { useMemo, useState } from 'react'
 import { Window } from '../../../ui/patterns/Window'
 import { SideList } from '../../../ui/patterns/SideList'
 import { Note, Row, Section } from '../../../ui/patterns/SettingsForm'
-import { inFlow, typeWord, type CardTypeDef, type TypeField } from '../../../model/cardTypes'
-import type { Card } from '../../../model/cards'
+import { inFlow, typeWord, type CardTypeDef } from '../../../model/cardTypes'
+import { FIELD_KIND_SAID, sampleCard } from '../../../model/typeSample'
 import { PlaneCard } from '../cards/PlaneCard'
 import { CARD } from '../../../model/cards'
 import { FIELD_PLACES, listOf, OWN_FIELD_KINDS, OWN_TONES, ownTypeDef, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
@@ -34,19 +34,6 @@ import styles from './CardTypeWindow.module.css'
 import { norm } from '../../../model/words'
 import { NEW_TYPE } from '../canvas/viewStore'
 import type { UpdateCardTypeArgs } from '../../../ops/cardTypes'
-
-const KIND: Record<TypeField['kind'], string> = {
-  text: 'text',
-  long: 'long text',
-  number: 'a number',
-  choice: 'one of a few',
-  choices: 'several words',
-  scale: 'a scale',
-  date: 'a date',
-  link: 'a link',
-  check: 'yes or no',
-  person: 'a person',
-}
 
 // Where a field shows: on the card's face (its head, a row, its foot) or only in its panel.
 function whereShown(t: CardTypeDef, key: string): string {
@@ -70,12 +57,6 @@ function abilities(t: CardTypeDef): string[] {
 
 const NONE = new Set<string>()
 
-// A card of the type on made-up values, as the plane draws it.
-function sample(t: CardTypeDef): Card {
-  const values = Object.fromEntries(t.fields.filter((f) => f.kind !== 'choices').map((f) => [f.key, f.options?.[0] ?? 'example'])) as Card['values']
-  return { id: `sample-${t.id}`, type: t.id as Card['type'], pieceId: 'p', title: t.placeholder || `A ${t.name.toLowerCase()}`, x: 0, y: 0, ...(t.fixed ? {} : { values }) }
-}
-
 // A field as the window shows it: read through the type's cleaner (ownTypeDef), so a stored one that isn't a field (a
 // crafted write, a choice whose values aren't a list) is left out or read safely, never drawn as it lies.
 type FieldShown = { key: string; label: string; kind: OwnFieldKind; options?: readonly string[]; show: FieldPlace }
@@ -89,6 +70,8 @@ export type TypeEdit = {
   create: (name: string) => string | null
   change: (id: string, change: TypeChange) => void
   remove: (id: string) => void
+  // `describe it` (phase 7): the agent makes the type from these words, in its preview.
+  describe?: (words: string) => void
 }
 
 // The workspace's cards of its own types, to say what deleting holds (`34 cards have a value`).
@@ -124,7 +107,7 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [],
   // As many of its own as a workspace may hold (the op refuses one more): `+ new type` says so instead of asking a name.
   const full = own.length >= OWN_TYPES_MAX
   const t = [...pack, ...own].find((x) => x.id === current) ?? pack[0]
-  const card = useMemo(() => sample(t), [t])
+  const card = useMemo(() => sampleCard(t), [t])
   const made = t.relations.filter((r) => r.from === t.id)
   const doc = edit && !t.fixed ? stored?.find((d) => d.id === t.id) : undefined
   return (
@@ -156,6 +139,7 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [],
         ) : naming ? (
           <NewType
             full={full}
+            describe={edit!.describe}
             onMade={(name) => {
               const id = edit!.create(name)
               if (id) onPick(id)
@@ -196,7 +180,7 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [],
             {t.fields.length ? (
               t.fields.map((f) => (
                 <Row key={f.key} label={f.label} hint={whereShown(t, f.key)}>
-                  <span className={styles.value}>{KIND[f.kind]}</span>
+                  <span className={styles.value}>{FIELD_KIND_SAID[f.kind]}</span>
                 </Row>
               ))
             ) : (
@@ -230,7 +214,10 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [],
 
 // `+ new type`: its name first, made as typed (Enter or leaving); what it means after, in its rows.
 // Past OWN_TYPES_MAX it says so: one has to go first.
-function NewType({ full, onMade }: { full: boolean; onMade: (name: string) => void }) {
+function NewType({ full, onMade, describe }: { full: boolean; onMade: (name: string) => void; describe?: (words: string) => void }) {
+  const [words, setWords] = useState('')
+  const said = words.trim()
+  const go = () => said && describe?.(said)
   return (
     <div className={styles.form}>
       <Section label="a new card type">
@@ -242,6 +229,18 @@ function NewType({ full, onMade }: { full: boolean; onMade: (name: string) => vo
           </Row>
         )}
       </Section>
+      {describe && !full && (
+        <Section label="or describe it" note="The agent makes it from your words and shows it first. Nothing is made until you apply it.">
+          <Row wide label="what you want to keep" hint="What one is, and what you compare them by.">
+            <span className={styles.describe}>
+              <Field multiline rows={3} label="What the new type is for" placeholder="The farms we buy from: their price per box, and how many boxes a week." maxLength={OWN_TYPE_MEANING_MAX} value={words} onChange={setWords} onEnter={go} />
+              <Button size="sm" tone="main" disabled={!said} onClick={go}>
+                describe it
+              </Button>
+            </span>
+          </Row>
+        </Section>
+      )}
     </div>
   )
 }
@@ -348,9 +347,9 @@ function OwnTypeForm({ doc, cards, rows, change, remove }: { doc: CardTypeDoc; c
                 }
                 hint={
                   SAFE_TURNS[kind]?.length ? (
-                    <Select<OwnFieldKind> ariaLabel={`${f.label}'s kind`} value={kind} options={[kind, ...SAFE_TURNS[kind]].map((k) => ({ value: k, label: KIND[k] }))} onChange={(k) => change({ turn: [{ key: f.key, kind: k }] })} />
+                    <Select<OwnFieldKind> ariaLabel={`${f.label}'s kind`} value={kind} options={[kind, ...SAFE_TURNS[kind]].map((k) => ({ value: k, label: FIELD_KIND_SAID[k] }))} onChange={(k) => change({ turn: [{ key: f.key, kind: k }] })} />
                   ) : (
-                    KIND[kind]
+                    FIELD_KIND_SAID[kind]
                   )
                 }
               >
@@ -472,7 +471,7 @@ function ListForm({ doc, cards, rows, change, ask }: { doc: CardTypeDoc; cards: 
                   </span>
                 }
               >
-                <span className={styles.kindWord}>{KIND[f.kind as OwnFieldKind]}</span>
+                <span className={styles.kindWord}>{FIELD_KIND_SAID[f.kind as OwnFieldKind]}</span>
               </Row>
               {f.kind === 'choice' && (
                 <Row wide label="its values" hint="Commas between them.">
@@ -523,7 +522,7 @@ function AddRow({ what = 'the type', onAdd }: { what?: string; onAdd: (label: st
             </Button>
           </span>
         }
-        hint={KIND[kind]}
+        hint={FIELD_KIND_SAID[kind]}
       >
         <Choice label={what === 'the type' ? "The new field's kind" : `The new field's kind for ${what}`} bare boxed options={KIND_OPTIONS} value={kind} onChange={setKind} />
       </Row>

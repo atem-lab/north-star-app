@@ -123,6 +123,20 @@ const inPanel = (words: string) => !!document.querySelector('aside[role=dialog]'
 // A row's buttons in the panel say what they do on hover (`title`), not in words.
 const pressTitled = (s: S, title: string) => s.until(`${title} should be pressed`, () => s.read(click, `aside[role=dialog] [title="${title}"]`))
 
+// `+ new type` in the window, described to the agent (its dev stub): the windows go, its preview holds a card of the type.
+const describeFarm = async (s: S) => {
+  await s.until('a new type should be describable', async () => {
+    if (await s.read(() => !!document.querySelector('[aria-label="What the new type is for"]'))) return true
+    await s.press('+ new type')
+    return false
+  })
+  await s.read(() => document.querySelector<HTMLElement>('[aria-label="What the new type is for"]')!.focus())
+  await s.type('Farms: price per box, boxes a week')
+  await s.press('describe it')
+  await s.until('the agent should show a card of it', () => s.read(() => !!document.querySelector('[data-type-sample="ct-farm"] [data-type]')))
+  await s.until('no window should be left over it', () => s.read(() => !document.querySelector('[role=dialog][aria-modal=true]')))
+}
+
 const situations: Situation[] = [
   {
     name: 'card types: a type made from the + joins the +',
@@ -145,6 +159,35 @@ const situations: Situation[] = [
       await s.until('Partner should be in the +', () => s.read(() => !!document.querySelector('[data-learn="plus-menu"] [data-key="ct-partner"]')))
     },
     from: 'D-499',
+  },
+  {
+    name: 'card types: one described, the agent shows it before it is made',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch&agentStub=1',
+    sees: "01 Lunch in focus, the agent's box open over it: a new card type, Farm, as a card of it with its two fields, waiting to be applied.",
+    steps: async (s) => {
+      await openTypes(s)
+      await s.sees('Founder pack')
+      await describeFarm(s)
+    },
+    from: 'D-517',
+  },
+  {
+    name: 'card types: one described from Settings, which gives way to the agent',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?agentStub=1',
+    sees: "Settings and the card types window over it closed, the agent's box open with the type it proposes.",
+    steps: async (s) => {
+      await s.until('the settings button should be there', () => s.read(() => !!document.querySelector('button[aria-label^="Settings"]')))
+      await s.read(click, 'button[aria-label^="Settings"]')
+      await s.press('card types')
+      await s.sees('made here')
+      await s.press('+ new type')
+      await describeFarm(s)
+    },
+    from: 'D-517',
   },
   {
     name: 'card types: a type made to hold cards and to keep a list, a card of it given a row',

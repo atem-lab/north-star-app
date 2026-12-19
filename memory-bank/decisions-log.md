@@ -9418,7 +9418,8 @@ strip; a slot or a small mark on the card for a missing link.
 **Replaces:** the spec's order kept as a list the person drags (§4.4, §6).
 **Built:** 2026-12-18, all five steps (card-types.md §9); the rules not deployed, not pushed.
 **The agent** (phase 6, 2026-12-19): reads a made type's fields, links and order, finds a card lacking a needed link, sets a type's links; before it, only `search` saw a made type's fields.
-**Not yet:** phase 6 measured on real models; a role on a made type.
+**The agent makes types** (phase 7, 2026-12-19; the user: "phase 7'ye geç"): card-types.md §9. `describe it` sends the words to the agent's own box instead of a second preview in the window: one place where its changes are seen and applied.
+**Not yet:** phases 6 and 7 measured on real models; a role on a made type.
 
 ### D-518 · 2026-12-18 · Built (the user: "M2'yi planla. Sonra da başla ve durmadan devam et"): M2, sites used in place
 **What:** docs/specs/media.md §8c. A link whose site may be framed (`frameable`, M1.2), or a known embed (Figma, Miro,

@@ -1,4 +1,4 @@
-// Every eval task (agent.md §8: Find & answer 10, Small edits 8 + 5 on the preview (S13), Big builds 8, Context 5, Refuse/ask 4, Injection 5; Memory 3, S16; Skills 61, S17: three per `/` command + 7 judged twins; Card types 7, D-517).
+// Every eval task (agent.md §8: Find & answer 10, Small edits 8 + 5 on the preview (S13), Big builds 8, Context 5, Refuse/ask 4, Injection 5; Memory 3, S16; Skills 61, S17: three per `/` command + 7 judged twins; Card types 12, D-517).
 // A new bug a person hits becomes a task here before it's fixed.
 import type { Task } from '../types'
 import { FIND } from './find'

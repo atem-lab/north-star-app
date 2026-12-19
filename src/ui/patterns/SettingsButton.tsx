@@ -27,6 +27,9 @@ export type SettingsPage = 'account' | 'display' | 'agent' | WorkspacePage
 const OPEN_AT = KEY.settingsAt
 // No page: where the gear goes (the people page while someone asks to join).
 export const openSettingsAt = (page?: 'agent' | 'account' | 'display') => window.dispatchEvent(new CustomEvent(OPEN_AT, { detail: page }))
+// Shuts it, from a window over it that goes on elsewhere (the card types window's `describe it`, to the agent).
+export const closeSettings = () => window.dispatchEvent(new CustomEvent(OPEN_AT, { detail: SHUT }))
+const SHUT = 'shut'
 
 type Props = {
   // The current workspace's pages, if there is one.
@@ -69,7 +72,11 @@ export function SettingsButton({ workspace, workspaceName, badge = 0, gear = tru
     opens.current = show
   })
   useEffect(() => {
-    const on = (e: Event) => opens.current((e as CustomEvent<SettingsPage>).detail)
+    const on = (e: Event) => {
+      const to = (e as CustomEvent<SettingsPage | typeof SHUT>).detail
+      if (to === SHUT) setOpen(false)
+      else opens.current(to)
+    }
     window.addEventListener(OPEN_AT, on)
     return () => window.removeEventListener(OPEN_AT, on)
   }, [])
