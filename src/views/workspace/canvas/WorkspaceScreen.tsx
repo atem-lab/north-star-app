@@ -17,8 +17,10 @@ import { ThreadsTool } from '../threads/ThreadsTool'
 import { TasksTool } from '../deck/TasksTool'
 import { DocsTool } from '../documents/DocsTool'
 import { PartView } from '../../../ui/patterns/PartView'
-import { soundPlayer } from '../documents/documents.parts'
+import { useAuth } from '../../../data/auth'
+import { recorder, soundPlayer } from '../documents/documents.parts'
 import { stopSound, useSound } from '../documents/playing'
+import { useOfferKept, useRecording } from '../documents/recording'
 import { dropGone } from '../../../ui/foundation/rightColumn'
 import { CanvasBehind, Places } from '../places/Places'
 import { PLACE_NAME, usePlace } from '../places/placeStore'
@@ -51,10 +53,22 @@ function TabsThere() {
   return null
 }
 
-// What plays, at the foot (D-519), while a recording is up; leaving the workspace stops it.
+// What plays, or what is being recorded, at the foot (D-519); leaving the workspace stops either.
 function Sounding() {
   const up = useSound((s) => !!s.d)
-  useEffect(() => stopSound, [])
+  const { wid } = useWs()
+  const { user } = useAuth()
+  const recording = useRecording((s) => s.phase !== 'off')
+  useOfferKept(wid, user?.id)
+  useEffect(
+    () => () => {
+      stopSound()
+      void recorder.now()?.leave()
+    },
+    [],
+  )
+  // One bar at a time: what is being recorded first.
+  if (recording) return <PartView of={recorder}>{(m) => <m.RecordBar />}</PartView>
   return up ? <PartView of={soundPlayer}>{(m) => <m.SoundBar />}</PartView> : null
 }
 

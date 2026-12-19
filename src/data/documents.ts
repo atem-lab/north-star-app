@@ -17,7 +17,7 @@ import { callFunction, useEmulators } from './firebase'
 import { embedAddress } from './data.parts'
 import { isEmbed } from '../model/embeds'
 import { db } from './store'
-import { absent, tracked } from './history'
+import { absent, tracked, writable } from './history'
 import { useDoc, useQuery, type WithId } from './hooks'
 
 export { DOC_LIMITS } from '../model/shapes'
@@ -203,6 +203,8 @@ export async function uploadFile(wid: string, who: { uid: string; name: string }
   const type = typeOfFile(file)
   if (!type || type === 'text/markdown') throw new DocumentError('not a file we keep')
   if (!filesAvailable) throw new DocumentError('files come with Storage')
+  // Refused here and not quietly by `tracked`: whoever sends a recording lets go of it once this is done (D-519).
+  if (!writable(true)) throw new DocumentError('nothing can be saved here right now')
   const ref = doc(docsOf(wid))
   const at = `workspaces/${wid}/documents/${ref.id}`
   const path = `${at}/${storedName(file.name)}`
@@ -232,7 +234,7 @@ export async function uploadFile(wid: string, who: { uid: string; name: string }
     const batch = newBatch()
     batch.set(ref, summary)
     return batch.commit()
-  }, { before: absent([ref]) })
+  }, { before: absent([ref]), own: true })
   return ref.id
 }
 
@@ -354,7 +356,7 @@ async function makeMarkdown(wid: string, who: { uid: string; name: string }, tit
     batch.set(ref, summary)
     batch.set(body, { text })
     return batch.commit()
-  }, { before: absent([ref, body]) })
+  }, { before: absent([ref, body]), own: true })
   return ref.id
 }
 
@@ -403,7 +405,7 @@ export function writeDocumentText(wid: string, id: string, text: string) {
 
 export function shareDocument(wid: string, id: string, shared: boolean) {
   const ref = docRef(wid, id)
-  return tracked(shared ? 'share a document' : 'unshare a document', [ref], () => patchDoc(ref, { shared, updatedAt: Date.now() }))
+  return tracked(shared ? 'share a document' : 'unshare a document', [ref], () => patchDoc(ref, { shared, updatedAt: Date.now() }), { own: true })
 }
 
 // Unshared while it's on the canvas on its own (D-232): its pieces go with it, since no one else could see them any more.
@@ -415,14 +417,14 @@ export function unshareDocument(wid: string, id: string, pieces: DocumentReferen
     pieces.forEach((p) => batch.delete(p))
     batch.update(ref, { shared: false, updatedAt: Date.now() })
     return batch.commit()
-  })
+  }, { own: !pieces.length })
 }
 
 export function renameDocument(wid: string, id: string, title: string) {
   const ref = docRef(wid, id)
   const value = title.trim().slice(0, DOC_LIMITS.title)
   if (!value) return Promise.resolve()
-  return tracked('rename a document', [ref], () => patchDoc(ref, { title: value, updatedAt: Date.now() }), { key: `doc-title:${id}` })
+  return tracked('rename a document', [ref], () => patchDoc(ref, { title: value, updatedAt: Date.now() }), { key: `doc-title:${id}`, own: true })
 }
 
 // The document, its content and every piece showing it, as one undo step. The body first: its rule reads the summary.
@@ -437,7 +439,7 @@ export async function deleteDocument(wid: string, id: string, pieces: DocumentRe
     pieces.forEach((p) => batch.delete(p))
     batch.delete(ref)
     return batch.commit()
-  })
+  }, { own: true })
 }
 
 // A document as a file to save: a .md's own text, a report written out, a file as it was uploaded.

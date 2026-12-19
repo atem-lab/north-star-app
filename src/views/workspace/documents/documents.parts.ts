@@ -32,3 +32,8 @@ export const soundPlayer = part('sound player', 'opened', () => import('./SoundB
   waits: { as: 'caller', says: 'the pressed play works (its light) until the sound starts' },
   fails: { as: 'caller', says: 'the recording says the player couldn’t be fetched, with its play to try again' },
 })
+// What records (D-519): the first press on `record`, or when this browser still holds one to offer.
+export const recorder = part('recorder', 'opened', () => import('./RecordBar'), {
+  waits: { as: 'caller', says: 'nothing: the bar at the foot comes with it, asking for the microphone' },
+  fails: { as: 'caller', says: 'the foot says it couldn’t be fetched' },
+})

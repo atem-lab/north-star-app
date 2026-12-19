@@ -179,4 +179,39 @@ export default [
       if (!(await media(f)).some((t) => /0:0\d|0:1\d/.test(t))) throw new Error('where it was left is forgotten')
     },
   },
+  {
+    name: 'media 6 a recording made from `+`: its time and wave at the foot, paused and gone on, stopped onto the canvas, named as it lands, then played',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      await f.click('[aria-label="Add to the canvas"]')
+      await f.until('the menu', () => f.read(() => !!document.querySelector('[data-key="record"]')))
+      await f.tick(400)
+      await f.click('[data-key="record"]')
+      const bar = () => f.read(() => document.querySelector('[data-foot-bar]')?.innerText.replace(/\s+/g, ' ') ?? null)
+      const secs = async () => Number(/0:(\d\d)/.exec((await bar()) ?? '')?.[1] ?? -1)
+      await f.until('asking people said once, and where it goes', async () => /Ask everyone/.test((await bar()) ?? '') && /goes on the canvas/.test((await bar()) ?? ''))
+      await f.until('its time going on', async () => (await secs()) >= 2)
+      await f.click('[data-foot-bar] button[aria-label="pause"]')
+      const held = await secs()
+      await new Promise((r) => setTimeout(r, 1300))
+      if ((await secs()) !== held) throw new Error('its time went on while paused')
+      await f.click('[data-foot-bar] button[aria-label="go on recording"]')
+      await f.until('gone on', async () => (await secs()) > held + 1)
+      await f.read(() => [...document.querySelectorAll('[data-foot-bar] button')].find((b) => b.textContent === 'stop').setAttribute('data-stop', ''))
+      await f.click('[data-foot-bar] [data-stop]')
+      await f.until('its name to be typed', () => f.read(() => document.activeElement?.getAttribute('aria-label') === 'The recording’s name'))
+      await f.page.keyboard.type('Talk with Jana')
+      await f.until('on the canvas', async () => (await media(f)).length === 1)
+      await f.page.keyboard.press('Enter')
+      await f.until('named, with its length', async () => (await media(f)).some((t) => t.includes('Talk with Jana') && /0:0[3-9]/.test(t)))
+      await f.until('the bar gone', async () => (await bar()) === null)
+      const left = await f.read(() => localStorage.getItem('north-star.recordings-kept'))
+      if (left) throw new Error(`still held here: ${left}`)
+      await f.page.keyboard.press('0')
+      await f.tick(1500)
+      await f.click('[data-kind="media"] button[aria-label="play"]')
+      await f.until('it plays', async () => /0:0[1-9] \/ 0:0/.test((await bar()) ?? ''))
+    },
+  },
 ]

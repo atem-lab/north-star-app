@@ -75,7 +75,7 @@ for (const c of callable) {
   add('call', `${c}:fails`, 'the server function fails')
   add('call', `${c}:slow`, 'the server function answers late')
 }
-for (const f of everywhere(/\brequest\(\s*['`]([^'`$]+)/g)) add('fetch', `${f}:fails`, 'the request fails')
+for (const f of everywhere(/(?<!wakeLock\?\.)\brequest\(\s*['`]([^'`$]+)/g)) add('fetch', `${f}:fails`, 'the request fails')
 
 // Actions: every undo step's label (a `${…}` in it read as `*`): what `tracked()` is given, directly or through the
 // ops (src/ops, `runUi`'s and `apply`'s options in src/data).

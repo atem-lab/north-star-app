@@ -96,6 +96,8 @@ type Options = {
   settle?: boolean
   // Merge into the previous step with the same key however long ago it was (e.g. a label's first text into its creation).
   mergeAlways?: boolean
+  // A document of your own (D-098): a viewer's write goes through too.
+  own?: boolean
   // What it was, for whoever listens (`onTracked`): onboarding's checks, the agent's "what changed".
   meta?: TrackedMeta
 }
@@ -134,9 +136,10 @@ export const setReadOnly = (why: string | null, key = 'preview') => {
   if (why) readOnly.set(key, why)
   else readOnly.delete(key)
 }
-// False (and says why) while writes are refused.
-export function writable(): boolean {
-  const why = [...readOnly.values()][0]
+// False (and says why) while writes are refused. `own`: a document of your own, which a viewer makes, names and deletes
+// too (D-098, firestore.rules).
+export function writable(own = false): boolean {
+  const why = [...readOnly].find(([key]) => !(own && key === 'viewer'))?.[1]
   if (why) useHistory.getState().say(why)
   return !why
 }
@@ -145,7 +148,7 @@ export function writable(): boolean {
 type Write = (before: Snapshot) => Promise<unknown>
 
 export function tracked(label: string, refs: DocumentReference[], write: Write, opts: Options = {}) {
-  if (!writable()) return Promise.resolve()
+  if (!writable(opts.own)) return Promise.resolve()
   return serial(() => record(label, refs, write, opts)).then(({ pending }) => pending)
 }
 

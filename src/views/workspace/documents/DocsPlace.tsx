@@ -30,7 +30,7 @@ import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Choice } from '../../../ui/primitives/Choice'
 import { Label } from '../../../ui/primitives/Label'
 import { Empty } from '../../../ui/primitives/Empty'
-import { BinIcon, DownloadIcon, EditIcon, FolderIcon, WriteIcon } from '../../../ui/primitives/hudIcons'
+import { BinIcon, DownloadIcon, EditIcon, FolderIcon, MicIcon, WriteIcon } from '../../../ui/primitives/hudIcons'
 import { CardRow } from '../cards/CardRow'
 import { PlaceFind, PlaceHead, PlaceSpread } from '../places/Places'
 import { setPage, usePlace } from '../places/placeStore'
@@ -38,6 +38,7 @@ import { DocContent, KindMark, lengthOf } from './DocContent'
 import { DocRead } from './DocumentPiece'
 import { DocWrite } from './DocReader'
 import { readDoc, uploadFiles, useDocActions, type DocAct } from './Documents'
+import { record } from './recording'
 import styles from './DocsPlace.module.css'
 import { isMedia } from '../../../model/pieces'
 
@@ -720,6 +721,8 @@ function useDocMakers() {
   return {
     user,
     write: () => user && void newDocument(wid, { uid: user.id, name: authorName(user) }).then(async (id) => (await placeNew(wid, id), usePlace.getState().page ? useDocsAt.setState({ open: id, writing: id, q: '' }) : readDoc(id, true))),
+    // A recording made into the folder open (D-519), private as every document made here.
+    record: () => user && record(wid, { uid: user.id, name: authorName(user) }, { to: 'docs', folder: useDocsAt.getState().folder }),
     folder: role === 'owner' || role === 'editor' ? () => user && void makeFolder(wid, useDocsAt.getState().folder, 'untitled folder', user.id).then((id) => useDocsAt.setState({ renaming: id })) : null,
   }
 }
@@ -732,6 +735,9 @@ export function DocsHeadTools() {
     <>
       {make.folder && <Button onClick={make.folder}>+ folder</Button>}
       <Button onClick={make.write}>write</Button>
+      <Button onClick={make.record} title={RECORD_HINT}>
+        record
+      </Button>
     </>
   )
 }
@@ -771,6 +777,7 @@ const placeNew = async (wid: string, id: string) => {
   if (folder) await moveDocument(wid, id, folder)
 }
 
+const RECORD_HINT = 'record what is said here (only you hear it until you share it)'
 const UPLOAD_HINT = filesAvailable ? 'add .md files, images, PDFs and recordings' : 'add .md files (the rest comes with Storage)'
 // Uploading: what opens the file picker, and the picker itself (never drawn), to put beside the button.
 function useUpload() {
@@ -813,6 +820,9 @@ export function DocsTools() {
       </Button>
       <Button icon size="md" label="Upload documents" title={UPLOAD_HINT} onClick={pick}>
         <DownloadIcon />
+      </Button>
+      <Button icon size="md" label="Record" title={RECORD_HINT} onClick={make.record}>
+        <MicIcon />
       </Button>
       {picker}
     </>

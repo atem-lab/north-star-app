@@ -35,7 +35,7 @@ export function renameFolder(wid: string, id: string, name: string) {
 // A document into a folder (null: to the top).
 export function moveDocument(wid: string, id: string, folder: string | null) {
   const ref = docRef(wid, id)
-  return tracked('move a document', [ref], () => patchDoc(ref, { folderId: folder ?? deleteField(), updatedAt: Date.now() }))
+  return tracked('move a document', [ref], () => patchDoc(ref, { folderId: folder ?? deleteField(), updatedAt: Date.now() }), { own: true })
 }
 
 // A folder deleted: what was in it (its folders, the documents you may move) goes to where it was. One undo step.

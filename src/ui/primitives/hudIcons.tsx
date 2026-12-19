@@ -233,6 +233,8 @@ export const PieceUseIcon = tool('M17.5 8V3.5h-15v11H8 M2.5 6.5h15', 'M10 9.5l7.
 // Play it (a video, a recording, D-519): the old sign, outlined.
 export const PiecePlayIcon = tool('M5.5 3.5v13l11-6.5z')
 export const PiecePauseIcon = tool('M5 3.5h3.5v13H5z M11.5 3.5H15v13h-3.5z')
+// Record it (D-519): a microphone on its stand.
+export const MicIcon = tool('M7.5 2.5h5v8.5h-5z M4.5 9v5h11V9 M10 14v3 M6.5 17.5h7')
 // How fast it plays: a dial and its hand.
 export const PieceSpeedIcon = tool('M3.2 14.5a7.5 7.5 0 1 1 13.6 0 M10 11.5l3.5-4.5')
 // Its file saved (D-519): an arrow down onto a line.

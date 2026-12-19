@@ -31,7 +31,9 @@ import { DocsTools } from '../documents/DocsPlace'
 import { TasksTools } from '../deck/TasksPlace'
 import { newChannel } from '../threads/ThreadInbox'
 import { Button } from '../../../ui/primitives/Button'
-import { LinkIcon, PlusIcon } from '../../../ui/primitives/hudIcons'
+import { LinkIcon, MicIcon, PlusIcon } from '../../../ui/primitives/hudIcons'
+import { PIECE_TONE } from '../../../ui/foundation/pieceTone'
+import { record } from '../documents/recording'
 import { PIECE_GLYPH, TEXT_GLYPH } from './glyphs'
 import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { useWs } from './context'
@@ -178,6 +180,8 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
                 { key: 'kanban', label: 'deck…', quick: true, icon: PIECE_GLYPH.kanban, letter: 'k', onSelect: () => useKanbanUi.setState({ wizard: true }) },
                 // A timeline (D-262): the kanbans' tasks on a row of days.
                 { key: 'timeline', label: 'timeline', quick: true, icon: PIECE_GLYPH.timeline, letter: 'l', onSelect: () => void add('timeline') },
+                // A recording (D-519): made here, on the canvas once it's stopped.
+                { key: 'record', label: 'recording', quick: true, icon: <MicIcon />, letter: 'r', tone: PIECE_TONE.media, onSelect: () => me.uid && record(wid, { uid: me.uid, name: me.author }, { to: 'canvas' }) },
                 ...text,
               ]
         }

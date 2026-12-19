@@ -276,6 +276,7 @@ export const LESSONS: readonly Lesson[] = [
       { key: 'documents', label: 'documents', v: 1, where: 'canvas', scene: 'kind-documents', lines: ['Your files: notes, research, reports.', 'Private until you share them.'] },
       { key: 'kanban', label: 'deck…', v: 1, where: 'canvas', scene: 'kind-deck', lines: ['Columns of tasks, or cards sorted by a field.', 'Drag between columns; give tasks to people and days.'] },
       { key: 'timeline', label: 'timeline', v: 1, where: 'canvas', scene: 'kind-timeline', lines: ['Tasks on a strip of days.', 'Drag to move them; draw to plan a new one.'] },
+      { key: 'record', label: 'recording', v: 1, where: 'canvas', scene: 'media-recording', lines: ['Record what is said here; ask everyone first.', 'Stopped, it goes on the canvas, for everyone to hear.'] },
       { key: 'heading', label: 'heading', v: 1, where: 'both', scene: 'kind-heading', lines: ['A big title on the canvas.', 'Headings are places: the finder takes you to them.'] },
       { key: 'paragraph', label: 'paragraph', v: 1, where: 'both', scene: 'kind-paragraph', lines: ['A block of text, light Markdown.', 'For notes that belong next to the work.'] },
       { key: 'sticky', label: 'sticky note', v: 1, where: 'both', scene: 'kind-sticky', lines: ['A quick paper note in a colour.', 'It shows who wrote it and when.'] },
@@ -444,12 +445,13 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'doc-place', v: 5, format: 'lesson', roles: EDITORS, area: 'documents', since: 'D-234, D-349, D-515, D-518, D-519',
+    id: 'doc-place', v: 6, format: 'lesson', roles: EDITORS, area: 'documents', since: 'D-234, D-349, D-515, D-518, D-519',
     trigger: [{ event: 'piece-made', when: { kind: 'media' } }], after: ['piece-made'],
     pages: [
       { title: 'Pictures and links', tab: 'paste', body: 'Paste a picture, or a web address on its own, on the canvas: it goes where you look, for everyone here. Drop pictures in too. A link shows what its site says; `open` on its left edge goes there.', scene: 'media-place' },
       { title: 'A site, used in place', tab: 'use', body: 'Some sites, and Figma, Miro or Google files, work right on the canvas: `use it` on the left edge. `done`, or a press outside, gives the pointer back; `still` brings the card back. Only you see it live.', scene: 'media-use' },
       { title: 'Video by its link', tab: 'video', body: 'A YouTube, Vimeo or Loom address stands as its picture. `play` starts it right there, with its own controls; `still` brings the picture back. Only you see it playing.', scene: 'media-video' },
+      { title: 'A recording', tab: 'recording', body: "Drop a sound file, or record one from the `+`. Its wave jumps where you press; it plays on while you move, with a bar at the foot. Ask everyone first; recording without their yes is often a crime.", scene: 'media-recording' },
       { title: 'A document on the canvas', tab: 'document', body: 'A placed document is a window anyone here can read. Unframe it to read it on the canvas itself.', scene: 'doc-place' },
     ],
   },
@@ -482,11 +484,11 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'docs', v: 7, format: 'lesson', roles: ALL, area: 'decks', since: 'D-232, D-412, D-415, D-457, D-459, D-460, D-516',
+    id: 'docs', v: 8, format: 'lesson', roles: ALL, area: 'decks', since: 'D-232, D-412, D-415, D-457, D-459, D-460, D-516, D-519',
     trigger: [{ event: 'docs-open' }],
     pages: [
       { title: 'Docs', tab: 'docs', body: 'Every document you may see, the shared ones and your own, in folders. A row opens it here; `open ↗` gives it its window, to write in, share or place.' },
-      { roles: EDITORS, title: 'Folders', tab: 'folders', body: "Drag its edge past the middle, or press the arrows: Docs takes the whole window, folders at the left, what's open beside them. `edit` writes there. The left edge's tools make a folder, write or upload." },
+      { roles: EDITORS, title: 'Folders', tab: 'folders', body: "Drag its edge past the middle, or press the arrows: Docs takes the whole window, folders at the left, what's open beside them. `edit` writes there. The left edge's tools make a folder, write, upload or record." },
     ],
   },
   {

@@ -1,5 +1,6 @@
 // One line per thing, the same everywhere the read layer lists them (map, view, query, search, get):
 //   c12 · problem · "Founders can't price" · testing +2 −1 · #pricing · for c3 · ⧉ also on p4 "Rivals"
+import { clock } from '../../model/words'
 import { faceList, hasField, typeCan } from '../../model/cardTypes'
 import type { Card } from '../../model/cards'
 import { FOR, READ_ORDER } from '../../model/edges'
@@ -213,7 +214,7 @@ export function pieceSays(ws: ReadWs, ids: Ids, p: P): string {
     }
     case 'media': {
       const doc = p.docId ? d.docs.get(p.docId) : undefined
-      return doc ? `shows ${ids.short('document', doc.id)} (${doc.kind}${doc.words ? `, ${doc.words} words` : ''})` : 'its document is not here (private or gone)'
+      return doc ? `shows ${ids.short('document', doc.id)} (${doc.kind}${doc.words ? `, ${doc.words} words` : ''}${doc.duration ? `, ${clock(doc.duration)} long` : ''})` : 'its document is not here (private or gone)'
     }
   }
 }

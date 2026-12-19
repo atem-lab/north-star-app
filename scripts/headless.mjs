@@ -10,6 +10,8 @@ import { pathToFileURL } from 'node:url'
 import { root } from './lib.mjs'
 
 // `who`: the check asking, for what it prints.
+// A microphone of its own that beeps, allowed without asking (D-519): never the machine's.
+const EARS = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']
 export async function headless(who) {
   const cache = process.env.CHECK_LIVE_CACHE || join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'north-star', 'check-gallery-live')
   const lib = join(cache, 'node_modules', 'puppeteer-core')
@@ -29,7 +31,7 @@ export async function headless(who) {
   // Each launch its own browser: a tab behind another gets its frames paused and its timers slowed (the flags don't
   // stop it in headless Chrome), and what runs in it then never does, saying nothing (seen 2026-11-03).
   // `more`: flags of the caller's own (measure:loads: no WebGL where it would be drawn in software).
-  const launch = (more = []) => puppeteer.launch({ executablePath: chrome, headless: 'new', args: ['--no-sandbox', ...more] })
+  const launch = (more = []) => puppeteer.launch({ executablePath: chrome, headless: 'new', args: ['--no-sandbox', ...EARS, ...more] })
   return { launch }
 }
 

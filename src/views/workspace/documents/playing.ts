@@ -5,6 +5,8 @@ import { create } from 'zustand'
 import type { WithId } from '../../../data/hooks'
 import type { Doc } from '../../../data/documents'
 import type * as Player from './SoundBar'
+import { useHistory } from '../../../data/history'
+import { useRecording } from './recording'
 import { soundPlayer } from './documents.parts'
 
 const SPEEDS = [1, 1.5, 2] as const
@@ -26,8 +28,16 @@ export const useSound = create<Sound>(() => ({ d: null, state: 'coming', playing
 const withPlayer = (d: WithId<Doc>, go: (m: typeof Player) => void) =>
   void soundPlayer.load().then(go, () => useSound.setState({ d, state: 'failed', why: 'The player couldn’t be fetched. Try again.', playing: false }))
 
-export const playOrPause = (d: WithId<Doc>) => withPlayer(d, (m) => m.toggle(d))
-export const jumpTo = (d: WithId<Doc>, seconds: number) => withPlayer(d, (m) => m.seek(d, seconds))
+// Not while one is being made: the microphone would hear it.
+const quiet = () => {
+  const { phase } = useRecording.getState()
+  if (phase !== 'on' && phase !== 'paused' && phase !== 'asking') return false
+  useHistory.getState().say('You’re recording: stop that first, then play this.')
+  return true
+}
+
+export const playOrPause = (d: WithId<Doc>) => quiet() || withPlayer(d, (m) => m.toggle(d))
+export const jumpTo = (d: WithId<Doc>, seconds: number) => quiet() || withPlayer(d, (m) => m.seek(d, seconds))
 export const nextSpeed = () => useSound.setState((s) => ({ speed: SPEEDS[(SPEEDS.indexOf(s.speed) + 1) % SPEEDS.length] }))
 export const pauseSound = () => soundPlayer.now()?.pause()
 export const stopSound = () => soundPlayer.now()?.stop()

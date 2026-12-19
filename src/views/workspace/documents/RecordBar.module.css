@@ -1,0 +1,31 @@
+/* A recording being made, at the foot (RecordBar.tsx, D-519). */
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.time {
+  flex: none;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The one round red light every recorder has: full while it records, a ring while it is paused. */
+.dot {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--space-3);
+  height: var(--space-3);
+  border: var(--line-w-bold) solid var(--danger);
+  border-radius: var(--radius-full);
+}
+
+.dot[data-on] {
+  background: var(--danger);
+}
+
+.ask {
+  display: block;
+  color: var(--fg);
+  font-weight: var(--weight-medium);
+}

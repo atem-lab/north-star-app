@@ -3,6 +3,7 @@
 // table its rules give; a deck as columns with their tasks (or cards by a field); a timeline as tasks by their days; a
 // documents list as titles; a document as its text. Paged; every page says how to get the next.
 // `read_document(id, range)`: a document's text by lines or a section, with its table of contents.
+import { clock } from '../../model/words'
 import { kindOf } from '../../model/labels'
 import { kindOfPiece, KIND_NAME } from '../../model/pieces'
 import { cellView, entriesOf, isOpen, nounOf, readCell, readingOf, tops, CONFIDENCE_MARK, type Cell, type Entry, type MatrixSetup } from '../../model/matrix'
@@ -344,7 +345,7 @@ export function readDocument(ws: ReadWs, ids: Ids, a: ReadDocArgs): ToolResult {
   const doc = docId ? d.docs.get(docId) : undefined
   if (!doc) return { text: `${r.short} is not a document you can read (not a document, private to someone else, or gone).` }
   const s = ids.short('document', doc.id)
-  const head = `# ${s} ${doc.kind} ${q(doc.title, 120)} · by ${doc.name}${doc.shared ? '' : ' · private'}${doc.words ? ` · ${doc.words} words` : ''}`
+  const head = `# ${s} ${doc.kind} ${q(doc.title, 120)} · by ${doc.name}${doc.shared ? '' : ' · private'}${doc.words ? ` · ${doc.words} words` : ''}${doc.duration ? ` · ${clock(doc.duration)} long` : ''}`
   const body = ws.bodies?.[doc.id]
   if (!body) {
     const textual = doc.kind === 'markdown' || doc.kind === 'report'

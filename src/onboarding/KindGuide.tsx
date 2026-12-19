@@ -22,7 +22,7 @@ import { Button } from '../ui/primitives/Button'
 import { CARD_GLYPH, PACKAGE_GLYPH, PIECE_GLYPH, TEXT_GLYPH } from '../views/workspace/canvas/glyphs'
 import { TypeMark } from '../views/workspace/cards/TypeMark'
 import { isOwnTypeId } from '../model/ownTypes'
-import { LinkIcon } from '../ui/primitives/hudIcons'
+import { LinkIcon, MicIcon } from '../ui/primitives/hudIcons'
 
 type Props = { menu: DOMRect; row: string | null; where: 'canvas' | 'plane'; onHide: () => void }
 
@@ -41,6 +41,7 @@ const LOOK: Record<string, { glyph: ReactNode; tone?: string }> = {
   documents: { glyph: PIECE_GLYPH.documents },
   kanban: { glyph: PIECE_GLYPH.kanban },
   timeline: { glyph: PIECE_GLYPH.timeline },
+  record: { glyph: <MicIcon />, tone: 'var(--kind-media)' },
   heading: { glyph: TEXT_GLYPH.heading },
   paragraph: { glyph: TEXT_GLYPH.paragraph },
   sticky: { glyph: TEXT_GLYPH.sticky, tone: 'var(--accent-yellow)' },

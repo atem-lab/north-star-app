@@ -5,6 +5,8 @@
   left: calc(50% + (var(--sheet-x0, 0px) - var(--sheet-x1, 0px)) / 2);
   /* Over the agent's box while it's at the foot's middle (D-516). */
   bottom: max(calc(var(--hud-y) + var(--space-12)), calc(var(--agent-over, 0px) + var(--space-3)));
+  /* And over the bar of what plays or is recorded (FootBar, D-519). */
+  margin-bottom: calc(1.1 * var(--foot-over, 0px));
   z-index: var(--z-float);
   display: flex;
   align-items: center;
@@ -21,11 +23,6 @@
   transition:
     opacity var(--dur-fast) var(--ease-out),
     transform var(--dur-fast) var(--ease-out);
-}
-
-/* Over the bar of what plays or is recorded, when there is one (FootBar, D-519). */
-:global(html:has([data-foot-bar])) .toast {
-  margin-bottom: calc(var(--space-12) + var(--space-8));
 }
 
 .toast::before {
