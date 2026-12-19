@@ -137,6 +137,8 @@ nothing changed.
   lit, a folded one opens after a moment, Escape puts it back, one undo step (`folderDrag.ts`). A folder never goes into
   itself or what's in it. Only who may move it can hold it (a viewer their own documents). A folder's pencil renames it
   where it stands in the tree; a new folder is named there while a document or what was found has the list's place.
+- **Under a finger (2026-12-19)** a row's rename and delete are always there, the row ending before them: they only showed
+  to a pointer that hovers, so a tap on a row's end pressed a delete nobody saw.
 - Not yet: the tree's width; moving a folder by the keyboard or by touch (a document's dock has its folder list).
 
 ## The address (D-423, 2026-11-20)
