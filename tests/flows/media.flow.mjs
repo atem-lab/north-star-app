@@ -118,4 +118,22 @@ export default [
       await f.until('its card again', async () => (await site()) === null)
     },
   },
+  {
+    name: 'media 4 a video plays where it stands by its own player, from its sign; `still` brings its picture back',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      await paste(f, { text: 'https://youtu.be/dQw4w9WgXcQ?t=42' })
+      await f.until('its length', async () => (await media(f)).some((t) => t.includes('4:32')))
+      await f.page.keyboard.press('0')
+      await f.tick(1500)
+      const player = () => f.read(() => document.querySelector('[data-kind="media"] iframe')?.src ?? null)
+      if (await player()) throw new Error('a player before anyone asked')
+      await f.click('[data-kind="media"] button[aria-label="play it here"]')
+      await f.until('its player', async () => (await player()) !== null)
+      if (!/^https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ\?.*autoplay=1.*start=42/.test(await player())) throw new Error(`framed: ${await player()}`)
+      await f.click('[data-kind="media"] button[title="back to its card"]')
+      await f.until('its picture again', async () => (await player()) === null)
+    },
+  },
 ]

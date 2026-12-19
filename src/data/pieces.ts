@@ -11,7 +11,7 @@ import { fetchDoc } from './reads'
 import { emptyKanban, type KanbanSetup } from './tasks'
 import { db } from './store'
 import { GRID, snap } from '../model/grid'
-import { isEmbed } from '../model/embeds'
+import { isEmbed, isVideo } from '../model/embeds'
 import { absent, tracked } from './history'
 import type { Piece, PieceKind } from './model'
 import { canvasField, canvasHere, onCanvas, shownHere, type Spot } from './canvases'
@@ -124,8 +124,15 @@ export function openPiece(wid: string, piece: Piece & { id: string }, open: bool
 const PICTURE_W = 640
 const LINK = { w: 420, h: 440, bare: 200 }
 const EMBED = { w: 800, h: 600 }
+const VIDEO = { w: 650, tall: 375 }
 type Placed = Pick<Doc, 'shared' | 'kind' | 'width' | 'height' | 'thumbPath' | 'url'> & { id: string }
 function mediaSize(d: Omit<Placed, 'id' | 'shared'>) {
+  // A video at its own shape (D-519), standing or lying.
+  if (isVideo(d.url)) {
+    const shape = d.width && d.height ? d.height / d.width : 9 / 16
+    const w = shape > 1 ? VIDEO.tall : VIDEO.w
+    return { w, h: snap(Math.max(PIECE_MIN.h, w * Math.min(2, shape))) }
+  }
   // An embed is made to be used in place (D-518): room for it from the start.
   if (isEmbed(d.url)) return EMBED
   if (d.kind === 'link') return { w: LINK.w, h: d.thumbPath ? LINK.h : LINK.bare }

@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-19-media',
+    date: '2026-12-19',
+    title: 'Video on the canvas',
+    items: [
+      // D-519, media M3: a video by its link.
+      { title: 'Video by its link', tab: 'video', line: 'Paste a YouTube, Vimeo or Loom address on the canvas: it stands as its picture, and `play` starts it right there.', scene: 'media-video', lessons: ['doc-place'] },
+    ],
+  },
+  {
     id: '2026-12-18-live-sites',
     date: '2026-12-18',
     title: 'Sites that work on the canvas',

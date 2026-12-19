@@ -444,11 +444,12 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'doc-place', v: 4, format: 'lesson', roles: EDITORS, area: 'documents', since: 'D-234, D-349, D-515, D-518',
+    id: 'doc-place', v: 5, format: 'lesson', roles: EDITORS, area: 'documents', since: 'D-234, D-349, D-515, D-518, D-519',
     trigger: [{ event: 'piece-made', when: { kind: 'media' } }], after: ['piece-made'],
     pages: [
       { title: 'Pictures and links', tab: 'paste', body: 'Paste a picture, or a web address on its own, on the canvas: it goes where you look, for everyone here. Drop pictures in too. A link shows what its site says; `open` on its left edge goes there.', scene: 'media-place' },
       { title: 'A site, used in place', tab: 'use', body: 'Some sites, and Figma, Miro or Google files, work right on the canvas: `use it` on the left edge. `done`, or a press outside, gives the pointer back; `still` brings the card back. Only you see it live.', scene: 'media-use' },
+      { title: 'Video by its link', tab: 'video', body: 'A YouTube, Vimeo or Loom address stands as its picture. `play` starts it right there, with its own controls; `still` brings the picture back. Only you see it playing.', scene: 'media-video' },
       { title: 'A document on the canvas', tab: 'document', body: 'A placed document is a window anyone here can read. Unframe it to read it on the canvas itself.', scene: 'doc-place' },
     ],
   },

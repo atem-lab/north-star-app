@@ -7,6 +7,7 @@ import { lookup as dnsLookup, type LookupAddress } from 'node:dns'
 import { request as httpRequest, type IncomingMessage } from 'node:http'
 import { request as httpsRequest } from 'node:https'
 import { isIP } from 'node:net'
+import { videoOf } from '../../src/model/embedAddress'
 import { DOC_LIMITS } from '../../src/model/shapes'
 import { SITE_NAME_MAX, URL_MAX } from '../../src/model/limits'
 
@@ -259,26 +260,75 @@ function textOf(got: Got) {
   }
 }
 
-export type Looked = { title: string; excerpt?: string; siteName?: string; frameable: boolean; picture?: { bytes: Buffer; type: string; ext: string } }
+// `duration` in seconds and the shape, a video's (D-519).
+export type Looked = { title: string; excerpt?: string; siteName?: string; frameable: boolean; duration?: number; width?: number; height?: number; picture?: { bytes: Buffer; type: string; ext: string } }
+
+type Doors = { lookup: Lookup; address: (raw: string) => URL; deadline: number }
+
+// What a file is by its first bytes: some keep their pictures with no type said (Loom's).
+export function pictureType(b: Buffer): string | undefined {
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg'
+  const head = b.subarray(0, 12).toString('latin1')
+  if (head.startsWith('\x89PNG')) return 'image/png'
+  if (head.startsWith('GIF8')) return 'image/gif'
+  if (head.startsWith('RIFF') && head.endsWith('WEBP')) return 'image/webp'
+}
+
+// A page's or a video's picture, kept only when it's one we keep and small enough; undefined leaves the rest as it is.
+async function pictureAt(raw: string, doors: Doors): Promise<Looked['picture']> {
+  try {
+    const got = await fetchFollowing(doors.address(raw), { ...doors, accept: Object.keys(PICTURE_TYPES).join(','), max: PICTURE_MAX, accepts: (t) => t in PICTURE_TYPES || t === 'application/octet-stream' })
+    const said = String(got.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase()
+    const type = said in PICTURE_TYPES ? said : pictureType(got.body)
+    return got.body.length && type ? { bytes: got.body, type, ext: PICTURE_TYPES[type] } : undefined
+  } catch {
+    return undefined
+  }
+}
+
+// What a video's maker says of it (oEmbed), in our words: plain text cut to size, whole numbers or nothing.
+export function readOembed(raw: string): Omit<Looked, 'picture' | 'title' | 'frameable'> & { title?: string; pictures: string[] } {
+  let o: Record<string, unknown>
+  try {
+    o = JSON.parse(raw) as Record<string, unknown>
+  } catch {
+    throw new LookError('not-a-page', 'The video didn’t say what it is.')
+  }
+  if (!o || typeof o !== 'object') throw new LookError('not-a-page', 'The video didn’t say what it is.')
+  const text = (v: unknown, max: number) => (typeof v === 'string' ? tidy(v, max) : undefined)
+  const count = (v: unknown) => (typeof v === 'number' && v >= 1 && v < 1_000_000 ? Math.round(v) : undefined)
+  const thumb = typeof o.thumbnail_url === 'string' ? o.thumbnail_url : ''
+  const [width, height] = [count(o.width), count(o.height)]
+  return {
+    title: text(o.title, DOC_LIMITS.title),
+    excerpt: text(o.author_name, DOC_LIMITS.excerpt),
+    siteName: text(o.provider_name, SITE_NAME_MAX),
+    duration: count(o.duration),
+    ...(width && height && { width, height }),
+    // YouTube names its small picture; its sharp one isn't there for every video.
+    pictures: [...(/^https:\/\/i\.ytimg\.com\/.*\/hqdefault\.jpg$/.test(thumb) ? [thumb.replace('hqdefault', 'maxresdefault')] : []), ...(thumb ? [thumb] : [])],
+  }
+}
+
+async function lookAtVideo(video: { title: string; oembed: string }, doors: Doors): Promise<Looked> {
+  const got = await fetchFollowing(new URL(video.oembed), { ...doors, accept: 'application/json', max: PAGE_MAX, accepts: (t) => t === 'application/json' || t === 'text/json' })
+  const { pictures, title, ...said } = readOembed(got.body.toString('utf8'))
+  let picture: Looked['picture']
+  for (const p of pictures) if ((picture = await pictureAt(p, doors))) break
+  return { title: title ?? video.title, ...said, frameable: true, picture }
+}
 
 // A link read: the page, then its picture if it has one (a picture that fails leaves the rest as it is).
 export async function lookAt(url: URL, opts: { lookup?: Lookup; now?: () => number; address?: (raw: string) => URL } = {}): Promise<Looked> {
   const lookup = opts.lookup ?? guardedLookup()
   const address = opts.address ?? ((raw: string) => readAddress(raw))
   const deadline = (opts.now ?? Date.now)() + LOOK_MS
+  const doors = { lookup, address, deadline }
+  const video = videoOf(url.toString())
+  if (video) return lookAtVideo(video, doors)
   const page = await fetchFollowing(url, { accept: 'text/html,application/xhtml+xml', max: PAGE_MAX, cut: true, deadline, lookup, address, accepts: (t) => t === 'text/html' || t === 'application/xhtml+xml' })
   const said = readHead(textOf(page), page.url)
-  let picture: Looked['picture']
-  if (said.picture) {
-    try {
-      const at = address(said.picture.toString())
-      const got = await fetchFollowing(at, { accept: Object.keys(PICTURE_TYPES).join(','), max: PICTURE_MAX, deadline, lookup, address, accepts: (t) => t in PICTURE_TYPES })
-      const type = String(got.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase()
-      if (got.body.length && PICTURE_TYPES[type]) picture = { bytes: got.body, type, ext: PICTURE_TYPES[type] }
-    } catch {
-      picture = undefined
-    }
-  }
+  const picture = said.picture && (await pictureAt(said.picture.toString(), doors))
   return {
     title: said.title ?? (url.hostname + (url.pathname === '/' ? '' : url.pathname)).slice(0, DOC_LIMITS.title),
     excerpt: said.excerpt,

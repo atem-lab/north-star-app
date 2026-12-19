@@ -45,7 +45,7 @@ import { cardsByPlane, elsewhere } from '../../../data/places'
 import { runCells } from '../../../ui/primitives/Appear'
 import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { TypeBadge } from '../cards/TypeBadge'
-import { BinIcon, DownloadIcon, EditIcon, MinusIcon, NewTabIcon, OpenIcon, PlaceIcon, ShareIcon, SpeechIcon, WriteIcon, PieceAlsoIcon, PieceUseIcon, PieceCommentIcon, PieceDeleteIcon, PieceDoneIcon, PieceEditIcon, PieceAgainIcon, PieceFocusIcon, PieceOpenIcon, PieceFrameIcon, PieceLinkIcon, PieceMoveIcon, PieceSetupIcon, PieceToolsIcon, PieceUnframeIcon, PieceUnlinkIcon, PieceWhereIcon } from '../../../ui/primitives/hudIcons'
+import { BinIcon, DownloadIcon, EditIcon, MinusIcon, NewTabIcon, OpenIcon, PlaceIcon, ShareIcon, SpeechIcon, WriteIcon, PieceAlsoIcon, PiecePlayIcon, PieceUseIcon, PieceCommentIcon, PieceDeleteIcon, PieceDoneIcon, PieceEditIcon, PieceAgainIcon, PieceFocusIcon, PieceOpenIcon, PieceFrameIcon, PieceLinkIcon, PieceMoveIcon, PieceSetupIcon, PieceToolsIcon, PieceUnframeIcon, PieceUnlinkIcon, PieceWhereIcon } from '../../../ui/primitives/hudIcons'
 import { Button } from '../../../ui/primitives/Button'
 import { Cells } from '../../../ui/primitives/Cells'
 import { CARRIED, carriedStyle, Landing, Marks, ZOOM_SETTLE_MS, type Handle as MarkHandle } from '../../../ui/primitives/Marks'
@@ -74,8 +74,8 @@ import { deleteDocument, docRights, downloadDocument, linkHost, lookAgain, typeO
 import { addLinkHere, placeShared } from '../../../data/pieces'
 import { URL_MAX } from '../../../model/limits'
 import { PIECE_SIZE } from '../../../model/pieces'
-import { canBeLive } from '../../../model/embeds'
-import { letGo, putInUse, useLive } from '../documents/live'
+import { canBeLive, isVideo } from '../../../model/embeds'
+import { letGo, useLive, openLive } from '../documents/live'
 import { useWork } from '../../../state/work'
 import { closeDocs, shareOrAsk, openDoc, pinnedView, readDoc, readerLeft, uploadFiles, useDocUi } from '../documents/Documents'
 import { DocPlace, DocReaders, documentHome, membersOf, piecesOfDoc } from '../documents/DocumentPiece'
@@ -128,8 +128,6 @@ async function readAgain(wid: string, d: WithId<Doc>) {
     work.end(id, 'ill', `${hostOf(d.url ?? '')} wasn’t read again`, e instanceof Error ? e.message : undefined)
   }
 }
-// A site under this many px wide on the screen is too small to use where it is (D-518).
-const USE_MIN = 320
 // What the wheel scrolls rather than zooms: the threads panel, an open thread, a menu.
 const SCROLLS_ITSELF = 'section[aria-label=Threads], [role=dialog], [role=menu], [data-scrolls]'
 
@@ -1813,9 +1811,15 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
   // Whether its site can be used in it (D-518), and is now.
   const usable = !!link && canBeLive(link)
   const inUse = useLive((s) => s.inUse === piece.id)
+  // The same one each time, so the contents drawn in its window aren't drawn again for it.
+  const focusNow = useRef(onFocus)
+  focusNow.current = onFocus
+  const intoFocus = useCallback(() => focusNow.current(), [])
+  // A video not up yet (D-519): `play`, the same way in.
+  const plays = useLive((s) => !s.live.includes(piece.id)) && isVideo(link?.url)
   const restTools: SpineTool[] = [
     // Used in place, or in its focus when it's too small on the screen to use.
-    usable && { key: 'use', label: inUse ? 'done using it' : 'use it here', word: inUse ? 'done' : 'use it', icon: <PieceUseIcon />, on: inUse, onPress: () => (inUse ? letGo(piece.id) : box.w * zoom < USE_MIN ? onFocus() : putInUse(piece.id)) },
+    usable && { key: 'use', label: inUse ? 'done using it' : plays ? 'play it here' : 'use it here', word: inUse ? 'done' : plays ? 'play' : 'use it', icon: plays ? <PiecePlayIcon /> : <PieceUseIcon />, on: inUse, onPress: () => (inUse ? letGo(piece.id) : openLive(piece.id, box.w * zoom, onFocus)) },
     // A link (D-515): its site in a new tab; read again by its author. Its site first: it's what a link is for.
     link && { key: 'open', label: `open ${hostOf(link.url)}`, word: 'open', icon: <PieceOpenIcon />, onPress: () => void window.open(link.url, '_blank', 'noopener') },
     link && link.uid === me && { key: 'again', label: 'read the link again', word: 'read again', icon: <PieceAgainIcon />, onPress: () => void readAgain(wid, link) },
@@ -1970,7 +1974,7 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
           {rec && <rec.Shown piece={piece} view={openView} live={live && !editing} editor={editor} onCanvas onFocus={onFocus} />}
         </div>
       ) : rec ? (
-        <rec.Shown piece={piece} view={framedView} live={false} editor={editor} />
+        <rec.Shown piece={piece} view={framedView} live={false} editor={editor} onFocus={intoFocus} />
       ) : (
         <Cards cards={cards} labels={labels} view={inner} live={false} editor={editor} />
       )}

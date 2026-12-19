@@ -302,7 +302,7 @@ A site not in use can't take the keys. The built app gets `frame-src 'self' http
 - **M2.2** the live frame (`LiveSite`, a part), `use it` / `done` / `still`, focus, the frame policy; gallery.
 - **M2.3** lesson, what's new, situations, flows, loads, docs.
 
-## 8d. M3, step by step (planned 2026-12-19, not agreed, nothing built)
+## 8d. M3, step by step (D-519, agreed 2026-12-19)
 
 Two things that play: **recordings** (audio uploaded, or recorded in the app) and **video by link** (YouTube, Vimeo,
 Loom; §8's M3b). Video goes first: it is small and stands on M2.
@@ -382,7 +382,7 @@ a real microphone, by the user.
 **Not in M3:** recordings written out as text, pins at a moment (M4); uploaded video, streaming, listening together
 (M6); recording the screen or another tab's sound; media on planes, in a document, in Talk.
 
-### To settle
+### Settled (the user, 2026-12-19: all three as recommended)
 1. **Video with the maker's own controls**, not ours. Recommendation: yes (above).
 2. **50 MB a recording and no streaming yet.** Recommendation: yes.
 3. **A recording made on the canvas is shared at once**, the bar saying so. Recommendation: yes, one rule for

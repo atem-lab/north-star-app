@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Doc } from '../../../data/documents'
 import { linkHost } from '../../../data/documents'
+import { isVideo } from '../../../model/embeds'
 import { embedOf } from '../../../model/embedAddress'
 import { useDismiss } from '../../../ui/foundation/useDismiss'
 import { Button } from '../../../ui/primitives/Button'
@@ -36,7 +37,8 @@ function Frame({ url, inUse }: { url: string; inUse: boolean }) {
         src={embedOf(url)?.src ?? url}
         title={`${linkHost(url)}, live`}
         sandbox={MAY}
-        allow="fullscreen; clipboard-write"
+        // A video plays as it comes: someone pressed `play` (D-519).
+        allow={isVideo(url) ? 'autoplay; encrypted-media; fullscreen; picture-in-picture' : 'fullscreen; clipboard-write'}
         // Our site's name, never the workspace's path; some embeds ask for it.
         referrerPolicy="strict-origin-when-cross-origin"
         tabIndex={inUse ? undefined : -1}

@@ -4,6 +4,7 @@
 import { memory } from './memory'
 import { getAuth } from './auth'
 import { refreshGlances, type GlanceSource, type GlanceWs } from '../model/glanceRefresh'
+import { isVideo } from '../model/embeds'
 import type { SummaryDoc } from '../model/summary'
 
 type Data = Record<string, unknown>
@@ -53,6 +54,8 @@ const STAND_INS: Record<string, (data: Data) => unknown> = {
     if (!host) throw Object.assign(new Error('That address can’t be read.'), { code: 'functions/invalid-argument' })
     // As Figma answers our reader at times: an embed is named from its address then (D-518).
     if (host === 'figma.com') throw Object.assign(new Error('The site didn’t answer.'), { code: 'functions/unavailable' })
+    // A video (D-519): what its maker would say of it, without its picture.
+    if (isVideo(String(data.url))) return { title: `A video on ${host}`, excerpt: 'Its maker', siteName: host, thumbPath: null, frameable: true, duration: 272, width: 1280, height: 720, lookedAt: memory.now() }
     return { title: `A page on ${host}`, excerpt: null, siteName: host, thumbPath: null, frameable: host === 'example.com', lookedAt: memory.now() }
   },
   // Your glances of your workspaces (docs/specs/glance.md), by the server's own refresh, read from memory.

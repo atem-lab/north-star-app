@@ -18,6 +18,14 @@ export function nameLetters(name: string) {
   return (words.length > 1 ? words.slice(0, 2).map((w) => [...w][0]).join('') : [...(words[0] ?? '?')].slice(0, 2).join('')).toUpperCase()
 }
 
+// A length of time as a player says it: `0:07`, `4:05`, `1:02:30`.
+export function clock(seconds: number) {
+  const s = Math.max(0, Math.round(seconds))
+  const two = (n: number) => String(n).padStart(2, '0')
+  const [h, m] = [Math.floor(s / 3600), Math.floor(s / 60) % 60]
+  return `${h ? `${h}:${two(m)}` : m}:${two(s % 60)}`
+}
+
 // An invite code as it's shown and copied: `ABCD-EFGH` (D-062).
 export const codeText = (code: string) => `${code.slice(0, 4)}-${code.slice(4)}`
 

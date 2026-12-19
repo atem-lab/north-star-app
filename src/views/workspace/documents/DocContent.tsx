@@ -13,7 +13,7 @@ import { Markdown } from '../../../ui/primitives/Markdown'
 import styles from './DocContent.module.css'
 import { numText } from '../../../ui/primitives/Rule'
 import { Soft } from '../../../ui/primitives/Soft'
-import { plural } from '../../../model/words'
+import { clock, plural } from '../../../model/words'
 import { pdfReader } from './documents.parts'
 
 // Each kind's mark (D-232): a square in its colour and a short name.
@@ -49,7 +49,7 @@ function lengthWords(d: Doc) {
   if (d.kind === 'markdown') return d.words !== undefined ? plural(d.words, 'word') : formatSize(d.size)
   if (d.kind === 'report') return [plural(d.sections ?? 0, 'section'), d.sources ? plural(d.sources, 'source') : ''].filter(Boolean).join(' · ')
   if (d.kind === 'pdf' && d.pages) return plural(d.pages, 'page')
-  if (d.kind === 'link') return d.siteName ?? linkHost(d.url)
+  if (d.kind === 'link') return [d.siteName ?? linkHost(d.url), d.duration && clock(d.duration)].filter(Boolean).join(' · ')
   return [d.width && d.height ? `${d.width} × ${d.height}` : '', formatSize(d.size)].filter(Boolean).join(' · ')
 }
 

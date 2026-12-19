@@ -9435,3 +9435,17 @@ their makers' addresses because their own pages refuse a frame.
 instead, changing §4); fetching a site through our server without its frame header (never).
 **Not yet:** YouTube, Vimeo and Loom (M3b); a site's picture for those that refuse; the agent opening one (never by
 itself); private embeds show their maker's own sign-in, which a browser blocking third-party cookies may refuse.
+
+### D-519 · 2026-12-19 · Agreed, being built (the user: "evet, önerilerini kabul ediyorum, linkle videodan başla ve durmadan devam et"): M3, what plays: video by its link and recordings
+docs/specs/media.md §8d, with what was tried before it. The three it asked, taken as recommended:
+- **A video plays in its maker's own player** (YouTube, Vimeo, Loom), not with our controls (this changes media.md §4):
+  Loom has none to drive, YouTube's terms keep its player clear of anything over it, and ours would mean another
+  company's script in our page. `play` where a site has `use it`; the same frame, band and limits as D-518. The server
+  asks the makers' oEmbed addresses (fixed in the code) for the title, picture, shape and length.
+- **A recording is at most 50 MB and read whole** through the rules, only on the first `play`; streaming and bigger
+  files with M6 (signed addresses, an IAM step).
+- **A recording made on the canvas is shared at once**, as pictures and links are (D-514 B), and its bar says so before
+  it's stopped; one made in Docs stays private.
+**Also:** one player for the app, one sound at a time; a recording being made is kept in this browser until it's safely
+uploaded, and offered again after a crash; recording someone needs their yes, said the first time and in the lesson.
+**Not yet:** words from a recording and pins at a moment (M4); uploaded video, streaming, listening together (M6).

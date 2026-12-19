@@ -75,7 +75,7 @@ const MatrixShown = memo(({ piece, view, live, editor, onCanvas, onView }: Shown
 const TableShown = memo(({ piece, view, live, editor, onCanvas, page, onView, onCard }: ShownProps) => <TableView piece={piece} view={view} live={live} editor={editor} onCanvas={onCanvas} page={page} onView={onView} onCard={onCard} />)
 // Open on the canvas (D-234), a row's click takes the list into focus with the document beside it.
 const DocumentsShown = memo(({ piece, view, live, editor, onCanvas, onFocus, page }: ShownProps) => <DocumentsView piece={piece} view={view} live={live} editor={editor} onCanvas={onCanvas} onOpen={onCanvas ? onFocus : undefined} page={page} />)
-const DocumentShown = memo(({ piece, view, live, onCanvas, onFocus }: ShownProps) => <DocumentPieceView piece={piece} view={view} live={live} onCanvas={onCanvas} onMore={onCanvas ? onFocus : undefined} />)
+const DocumentShown = memo(({ piece, view, live, onCanvas, onFocus }: ShownProps) => <DocumentPieceView piece={piece} view={view} live={live} onCanvas={onCanvas} onMore={onFocus} />)
 const KanbanShown = memo(({ piece, view, live, editor, onCanvas }: ShownProps) => <KanbanView piece={piece} view={view} live={live} editor={editor} onCanvas={onCanvas} />)
 const TimelineShown = memo(({ piece, view, live, editor, onCanvas }: ShownProps) => <TimelineView piece={piece} view={view} live={live} editor={editor} onCanvas={onCanvas} />)
 

@@ -12,9 +12,9 @@ import type { Piece } from '../../../data/model'
 import { filesAvailable, linkHost, useDocBody, useFileUrl, type Doc } from '../../../data/documents'
 import { Soft } from '../../../ui/primitives/Soft'
 import { PartView } from '../../../ui/patterns/PartView'
-import { canBeLive } from '../../../model/embeds'
+import { canBeLive, isVideo } from '../../../model/embeds'
 import { liveSite } from './documents.parts'
-import { goStill, useLive } from './live'
+import { goStill, useLive, openLive } from './live'
 import { placeDocument, pieceRef } from '../../../data/pieces'
 import { useAuth } from '../../../data/auth'
 import { sheetEdges } from '../../../ui/foundation/sheet'
@@ -34,8 +34,8 @@ import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Label } from '../../../ui/primitives/Label'
 import { Window } from '../../../ui/patterns/Window'
 import { DragLine } from '../../../ui/primitives/DragLine'
-import { people as peopleWord, cut, plural } from '../../../model/words'
-import { MinusIcon, PlusIcon } from '../../../ui/primitives/hudIcons'
+import { clock, people as peopleWord, cut, plural } from '../../../model/words'
+import { MinusIcon, PiecePlayIcon, PlusIcon } from '../../../ui/primitives/hudIcons'
 
 // The margin round its text, in its px.
 const PAD = WORLD.docPad
@@ -144,7 +144,7 @@ export function DocumentPieceView({ piece, view, live, onCanvas = false, onMore,
         ) : d.kind === 'image' || d.kind === 'link' ? (
           // A picture or a link (D-515, look A): the thing itself fills the piece, no page round it.
           <div ref={content} className={styles.face} style={room ?? { width: piece.w - 2, height: piece.h - 2 }}>
-            {d.kind === 'image' ? <ImageFace d={d} /> : <LinkFace d={d} />}
+            {d.kind === 'image' ? <ImageFace d={d} /> : isVideo(d.url) ? <VideoFace d={d} onPlay={still || !onMore ? undefined : () => openLive(piece.id, layer.current?.getBoundingClientRect().width ?? 0, onMore)} /> : <LinkFace d={d} />}
             {site && siteLive && (
               <div className={styles.site}>
                 <PartView of={liveSite}>{(m) => <m.LiveSite id={piece.id} d={site} />}</PartView>
@@ -190,6 +190,28 @@ function ImageFace({ d }: { d: WithId<Doc> }) {
   const url = useFileUrl(d.path)
   if (url === false) return <p className={styles.faceNote}>{filesAvailable ? 'This picture couldn’t be read.' : 'Pictures show here once files are stored.'}</p>
   return url ? <img className={styles.picture} src={url} alt={d.title} draggable={false} /> : <Soft label="the picture" lines={0} />
+}
+
+// A video by its link (D-519): its own picture at the video's shape, how long it is, and the sign that plays it there
+// (the spine's `play` is the keyboard's). `onPlay` unset: a picture of it only.
+function VideoFace({ d, onPlay }: { d: WithId<Doc>; onPlay?: () => void }) {
+  const url = useFileUrl(d.thumbPath)
+  return (
+    <div className={styles.video}>
+      {d.thumbPath && (url ? <img src={url} alt="" draggable={false} /> : url === null && <Soft label="the video's picture" lines={0} />)}
+      {!d.thumbPath && <p className={styles.linkTitle}>{d.title}</p>}
+      <span className={styles.play}>
+        {onPlay ? (
+          <Button icon size="lg" label="play it here" tabIndex={-1} onPointerDown={(e) => e.stopPropagation()} onClick={onPlay}>
+            <PiecePlayIcon />
+          </Button>
+        ) : (
+          <PiecePlayIcon />
+        )}
+      </span>
+      {!!d.duration && <span className={styles.length}>{clock(d.duration)}</span>}
+    </div>
+  )
 }
 
 // A link (D-515): the site's picture on top at 1200 : 630, then the site's name, its title and what it says of itself;
@@ -323,7 +345,7 @@ function DocPane({ id, list, box, first, focus }: PaneProps) {
         </div>
       )}
       {/* Its title is on the page already: the dock only says what it is, so it fits a narrow part. */}
-      <FocusDock label={focus ? 'Focus' : 'document beside'} name={<span className={beside.kind}>{d.kind === 'link' ? 'link' : 'document'}</span>}>
+      <FocusDock label={focus ? 'Focus' : 'document beside'} name={<span className={beside.kind}>{isVideo(d.url) ? 'video' : d.kind === 'link' ? 'link' : 'document'}</span>}>
         {/* The list put away: its button here, in the first one's dock (D-232). */}
         {!focus && hidden && first && <DockAction label="≡ list" title="show the documents list beside them" onClick={() => useDocUi.setState({ listHidden: false })} />}
         {/* What this person may do with it (useDocActions): the same as in its row, but renaming (its title is typed there). */}

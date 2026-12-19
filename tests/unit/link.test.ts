@@ -2,7 +2,7 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { PICTURE_MAX, frameableOf, guardedLookup, isInside, lookAt, LookError, mayLookNow, PAGE_MAX, readAddress, readHead, unescapeHtml } from '../../functions/src/link'
+import { PICTURE_MAX, frameableOf, guardedLookup, isInside, lookAt, LookError, mayLookNow, PAGE_MAX, pictureType, readAddress, readHead, readOembed, unescapeHtml } from '../../functions/src/link'
 
 describe('only the open web', () => {
   it('refuses addresses inside', () => {
@@ -47,6 +47,21 @@ describe('what a page says of itself', () => {
     expect(frameableOf({ 'content-security-policy': "default-src 'self'; frame-ancestors 'self'" })).toBe(false)
     expect(frameableOf({ 'content-security-policy': 'frame-ancestors *' })).toBe(true)
     expect(frameableOf({ 'content-security-policy': "script-src 'self'" })).toBe(true)
+  })
+  it('reads what a video’s maker says of it', () => {
+    expect(readOembed(JSON.stringify({ title: 'A &amp; B', author_name: 'Ada', provider_name: 'YouTube', width: 200, height: 113, thumbnail_url: 'https://i.ytimg.com/vi/x/hqdefault.jpg', html: '<iframe>' }))).toEqual({
+      title: 'A & B', excerpt: 'Ada', siteName: 'YouTube', duration: undefined, width: 200, height: 113,
+      pictures: ['https://i.ytimg.com/vi/x/maxresdefault.jpg', 'https://i.ytimg.com/vi/x/hqdefault.jpg'],
+    })
+    expect(readOembed('{"duration":20.6,"width":"100%","height":5}')).toMatchObject({ duration: 21, pictures: [] })
+    for (const bad of ['nonsense', 'null', '3']) expect(() => readOembed(bad)).toThrow(LookError)
+  })
+  it('knows a picture by its first bytes when its type isn’t said', () => {
+    const of = (...b: number[]) => pictureType(Buffer.from([...b, ...Array(12).fill(0)]))
+    expect(of(0xff, 0xd8, 0xff)).toBe('image/jpeg')
+    expect(of(0x89, 0x50, 0x4e, 0x47)).toBe('image/png')
+    expect(pictureType(Buffer.from('RIFF1234WEBPVP8 '))).toBe('image/webp')
+    expect(pictureType(Buffer.from('<svg onload="x">'))).toBeUndefined()
   })
   it('ten a minute a person', () => {
     const now = 1_000_000

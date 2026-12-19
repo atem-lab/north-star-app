@@ -632,6 +632,10 @@ export function cleanLinkDocument(d: BundleDocument, now: number, ids: Ids) {
     url,
     siteName: str(d.siteName, SITE_NAME_MAX),
     lookedAt: int(d.lookedAt, 0, Number.MAX_SAFE_INTEGER),
+    // A video's length and shape (D-519).
+    duration: int(d.duration, 1, 1_000_000),
+    width: int(d.width, 1, 1_000_000),
+    height: int(d.height, 1, 1_000_000),
     frameable: typeof d.frameable === 'boolean' ? d.frameable : undefined,
     folderId: ids.folder?.(d.folderId),
     ...times(d, now),

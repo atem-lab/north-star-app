@@ -53,7 +53,9 @@ export type Doc = {
   // A report's counts.
   sections?: number
   sources?: number
-  // An image's size.
+  // A recording's or a video's length in seconds (D-519).
+  duration?: number
+  // An image's size, a video's shape.
   width?: number
   height?: number
   // A file in Storage, and an image's thumbnail beside it.
@@ -221,13 +223,15 @@ export async function uploadFile(wid: string, who: { uid: string; name: string }
 // A link (D-515): the server reads what the site says of itself and keeps its preview picture beside the document
 // (`lookLink`, functions/src/link.ts); the summary is written here, one undo step. `shared` when it goes straight onto
 // the canvas (D-514 B), private as any upload otherwise. Its words when the site can't be read are the server's.
-type LinkLook = { title: string; excerpt: string | null; siteName: string | null; thumbPath: string | null; frameable: boolean; lookedAt: number }
+type LinkLook = { title: string; excerpt: string | null; siteName: string | null; thumbPath: string | null; frameable: boolean; lookedAt: number; duration?: number | null; width?: number | null; height?: number | null }
 const lookLink = (wid: string, docId: string, url: string) => callFunction<LinkLook>('lookLink', { wid, docId, url }, 'The site couldn’t be read. Try again.')
 const linkFacts = (l: LinkLook) => ({
   title: l.title,
   ...(l.excerpt && { excerpt: l.excerpt }),
   ...(l.siteName && { siteName: l.siteName }),
   ...(l.thumbPath && { thumbPath: l.thumbPath }),
+  ...(l.duration && { duration: l.duration }),
+  ...(l.width && l.height && { width: l.width, height: l.height }),
   frameable: l.frameable,
   lookedAt: l.lookedAt,
 })
@@ -267,7 +271,7 @@ export async function lookAgain(wid: string, d: WithId<Doc>) {
   const looked = await lookLink(wid, d.id, d.url)
   const ref = docRef(wid, d.id)
   const fresh = linkFacts(looked)
-  const gone = (['excerpt', 'siteName', 'thumbPath'] as const).filter((k) => d[k] !== undefined && !(k in fresh))
+  const gone = (['excerpt', 'siteName', 'thumbPath', 'duration', 'width', 'height'] as const).filter((k) => d[k] !== undefined && !(k in fresh))
   return tracked('read a link again', [ref], () => patchDoc(ref, { ...fresh, ...Object.fromEntries(gone.map((k) => [k, deleteField()])), updatedAt: Date.now() }))
 }
 

@@ -34,6 +34,7 @@ const media = (id: string, d: Doc, box: { w: number; h: number }) => (ws: typeof
 const by = { uid: 'u-alice', name: 'Alice', shared: true, createdAt: AT, updatedAt: AT }
 const LINK: Doc = { kind: 'link', origin: 'link', size: 0, url: 'https://markthalle-neun.de/en/', title: 'Markthalle Neun: a market hall in Kreuzberg', excerpt: 'Street food on Thursdays, a weekly market on Fridays and Saturdays, and the breakfast market every Sunday.', siteName: 'Markthalle Neun', thumbPath: LINK_PIC, frameable: false, lookedAt: AT, ...by }
 const BARE: Doc = { ...LINK, title: 'Lunch delivery in Berlin: what offices pay', siteName: undefined, thumbPath: undefined, url: 'https://example.com/report/lunch-2026', excerpt: 'Eleven offices asked, three answers.' }
+const VIDEO: Doc = { ...LINK, url: 'https://vimeo.com/76979871', title: 'The breakfast market in a minute', siteName: 'Vimeo', excerpt: 'Markthalle Neun', duration: 62, width: 1280, height: 720 }
 const PHOTO: Doc = { kind: 'image', origin: 'upload', contentType: 'image/svg+xml', size: 2400, path: IMAGE, width: 900, height: 600, title: 'stall at 7:40', ...by }
 
 export default example({
@@ -47,6 +48,8 @@ export default example({
     unframed: onCanvas({ only: [DOC.id], change: add, open: [DOC.id], then: () => docTexts() }),
     'a link': onCanvas({ only: ['p-doc-link'], change: media('doc-link', LINK, { w: 420, h: 440 }), then: plant, note: 'the site’s picture, name, title and words; open and read again on its spine' }),
     'a link with no picture': onCanvas({ only: ['p-doc-bare'], change: media('doc-bare', BARE, { w: 420, h: 200 }), note: 'a site with no picture of its own: its words alone' }),
+    'a video': onCanvas({ only: ['p-doc-video'], change: media('doc-video', VIDEO, { w: 650, h: 375 }), then: plant, note: 'its picture, its length and the play sign; `play` first on its spine' }),
+    'a video with no picture': onCanvas({ only: ['p-doc-video-bare'], change: media('doc-video-bare', { ...VIDEO, thumbPath: undefined, duration: undefined }, { w: 650, h: 375 }), note: 'its name in the picture’s place' }),
     'a picture': onCanvas({ only: ['p-doc-photo'], change: media('doc-photo', PHOTO, { w: 600, h: 400 }), then: plant, note: 'at its own shape, the piece round it' }),
   },
 })

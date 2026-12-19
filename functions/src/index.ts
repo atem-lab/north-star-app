@@ -687,7 +687,7 @@ export const lookLink = onCall({ cors: ORIGINS, maxInstances: 4, timeoutSeconds:
       await bucket.file(thumbPath).save(looked.picture.bytes, { contentType: looked.picture.type, resumable: false })
     }
     logger.info('link read', { ok: true, ms: Date.now() - began, picture: looked.picture?.bytes.length ?? 0, frameable: looked.frameable })
-    return { title: looked.title, excerpt: looked.excerpt ?? null, siteName: looked.siteName ?? null, thumbPath: thumbPath ?? null, frameable: looked.frameable, lookedAt: Date.now() }
+    return { title: looked.title, excerpt: looked.excerpt ?? null, siteName: looked.siteName ?? null, thumbPath: thumbPath ?? null, frameable: looked.frameable, duration: looked.duration ?? null, width: looked.width ?? null, height: looked.height ?? null, lookedAt: Date.now() }
   } catch (e) {
     const code = e instanceof LookError ? e.code : 'internal'
     logger.info('link read', { ok: false, code, ms: Date.now() - began })

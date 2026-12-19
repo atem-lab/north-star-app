@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { canBeLive, isEmbed } from '../../src/model/embeds'
-import { embedOf } from '../../src/model/embedAddress'
+import { canBeLive, isEmbed, isVideo } from '../../src/model/embeds'
+import { embedOf, videoOf } from '../../src/model/embedAddress'
 
 const KNOWN: [url: string, src: string, title: string][] = [
   ['https://www.figma.com/design/AbC123/Lunch-app?node-id=1-2&t=xyz', 'https://embed.figma.com/design/AbC123/Lunch-app?node-id=1-2&embed-host=north-star', 'Lunch app'],
@@ -26,6 +26,35 @@ describe('known embeds (D-518)', () => {
   })
   it('keeps the frame on the address given', () => {
     for (const [, src] of KNOWN) expect(src).toMatch(/^https:\/\//)
+  })
+})
+
+const ID = '0281766fa2d04bb788eaf19e65135184'
+const VIDEOS: [url: string, src: string, page: string][] = [
+  ['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1m30s', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0&start=90', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'],
+  ['https://m.youtube.com/watch?app=desktop&v=dQw4w9WgXcQ', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'],
+  ['https://youtu.be/dQw4w9WgXcQ?si=abc&t=42', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0&start=42', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'],
+  ['https://www.youtube.com/shorts/aBcDeF12345', 'https://www.youtube-nocookie.com/embed/aBcDeF12345?autoplay=1&rel=0', 'https://www.youtube.com/shorts/aBcDeF12345'],
+  ['https://vimeo.com/76979871#t=12s', 'https://player.vimeo.com/video/76979871?autoplay=1&dnt=1#t=12s', 'https://vimeo.com/76979871'],
+  ['https://vimeo.com/76979871/abc123', 'https://player.vimeo.com/video/76979871?autoplay=1&dnt=1&h=abc123', 'https://vimeo.com/76979871/abc123'],
+  ['https://player.vimeo.com/video/76979871?h=abc123', 'https://player.vimeo.com/video/76979871?autoplay=1&dnt=1&h=abc123', 'https://vimeo.com/76979871/abc123'],
+  [`https://www.loom.com/share/${ID}?sid=x`, `https://www.loom.com/embed/${ID}?autoplay=1`, `https://www.loom.com/share/${ID}`],
+  [`https://www.loom.com/share/Our-first-demo-${ID}`, `https://www.loom.com/embed/${ID}?autoplay=1`, `https://www.loom.com/share/${ID}`],
+]
+describe('videos by their link (D-519)', () => {
+  it.each(VIDEOS)('%s', (url, src, page) => {
+    expect(isVideo(url)).toBe(true)
+    expect(isEmbed(url)).toBe(true)
+    expect(videoOf(url)).toMatchObject({ src, page })
+    expect(embedOf(url)?.src).toBe(src)
+    expect(videoOf(url)!.oembed).toContain(encodeURIComponent(page))
+  })
+  it.each(['https://www.youtube.com/@team', 'https://www.youtube.com/watch?list=abcdefgh', 'https://vimeo.com/about', 'https://www.loom.com/pricing', 'http://youtu.be/dQw4w9WgXcQ', 'https://youtube.com.evil.com/watch?v=dQw4w9WgXcQ', 'nonsense'])('%s is none', (url) => {
+    expect(isVideo(url)).toBe(false)
+    expect(videoOf(url)).toBeNull()
+  })
+  it('asks only the three makers, whatever was pasted', () => {
+    for (const [url] of VIDEOS) expect(new URL(videoOf(url)!.oembed).host).toMatch(/^(www\.youtube\.com|vimeo\.com|www\.loom\.com)$/)
   })
 })
 

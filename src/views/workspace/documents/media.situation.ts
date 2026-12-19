@@ -12,6 +12,7 @@ const paste = (text: string) => {
   dt.setData('text/plain', text)
   document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }))
 }
+const VIDEO = 'https://vimeo.com/76979871'
 const links = () => document.querySelectorAll('[data-kind="media"]').length
 
 // The last link's right-click.
@@ -146,6 +147,21 @@ const situations: Situation[] = [
       await s.until('its site, sandboxed', () => s.read(framed))
     },
     from: 'D-518',
+  },
+  {
+    name: 'a video’s address stands as its picture, with its length',
+    system: 'canvas',
+    page: 'workspace',
+    path: '/workspaces/pazar',
+    sees: 'A Vimeo address pasted: a gold piece at the video’s shape, how long it is and a play sign; nothing plays and no player is there yet.',
+    steps: async (s) => {
+      await s.sees('01 Lunch')
+      await s.read(paste, VIDEO)
+      await s.sees('4:32')
+      s.check('its play sign', await s.read(() => !!document.querySelector('[data-kind="media"] button[aria-label="play it here"]')))
+      s.check('no player before anyone asked', await s.read(() => !document.querySelector('iframe[sandbox]')))
+    },
+    from: 'D-519',
   },
   {
     name: 'a live site’s code comes slowly',
