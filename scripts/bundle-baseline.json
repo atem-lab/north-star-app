@@ -1,26 +1,26 @@
 {
   "reach": [],
-  "firstLoadKb": 203,
+  "firstLoadKb": 165,
   "momentsKb": {
-    "after": 699,
-    "workspace": 968
+    "after": 665,
+    "workspace": 935
   },
   "partsKb": {
     "document editor": 198,
     "pdf.js": 132,
     "anthropic": 79,
-    "backoffice": 11,
     "importing": 11,
+    "card types: the window": 10,
+    "backoffice": 11,
     "finder: the window": 10,
     "exporting": 9,
     "firebase storage": 9,
-    "settings": 9,
-    "card types: the window": 10,
-    "onboarding: the guide": 6,
+    "settings": 7,
     "onboarding: the player": 5,
     "settings: the agent": 5,
     "firebase functions": 5,
     "sign-in by email": 4,
+    "onboarding: the guide": 5,
     "the ATEM mark": 3,
     "live site": 4,
     "sign-in ways": 3,

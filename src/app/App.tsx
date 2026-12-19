@@ -1,13 +1,11 @@
 // Plain paths, no `#` (D-070). GitHub Pages has no rewrites, so the build copies index.html to 404.html and every deep
 // link still boots the app.
-import { MotionConfig } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { takeAwayNext, useAuth } from '../data/auth'
 import { useCurtain, useHoldCurtain, usePartHeld, useRevealed } from '../state/curtain'
 import { useBackdropPieces } from '../state/backdrop'
 import { useDisplay } from '../state/display'
-import { useMotion } from '../state/motion'
 import { Backdrop } from '../backdrop/Backdrop'
 import { backdropLevel } from '../backdrop/sceneClock'
 import { DUR } from '../ui/foundation/motionTokens'
@@ -28,16 +26,12 @@ import type { WorkspaceLayout } from '../views/workspace/canvas/WorkspaceLayout'
 // (D-025), and a fetch that failed goes to `Crash`.
 
 export function App() {
-  const reduced = useMotion((s) => s.reduced)
   return (
-    // The in-app motion setting (follow system / full / reduced) drives every motion animation.
-    <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
-      <BrowserRouter basename={import.meta.env.BASE_URL}>
-        <Whole>
-          <Shell />
-        </Whole>
-      </BrowserRouter>
-    </MotionConfig>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <Whole>
+        <Shell />
+      </Whole>
+    </BrowserRouter>
   )
 }
 

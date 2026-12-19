@@ -12,6 +12,10 @@
 }
 
 .status {
+  composes: rise from '../foundation/Enter.module.css';
+  --enter-ms: var(--dur-spring);
+  --enter-timing: var(--ease-out);
+  --rise-from: translateY(var(--space-2));
   position: fixed;
   right: var(--hud-x);
   bottom: var(--hud-y);
@@ -25,6 +29,16 @@
   font-family: var(--font-mono);
   text-transform: uppercase;
   pointer-events: none;
+}
+
+/* A moment before it comes; on the first load a longer one: a quick load never shows it. By the attribute, so a part's
+   styles that bring `rise` again later don't take the delay away. */
+.status[data-booting] {
+  animation-delay: var(--dur-snap);
+}
+
+.status[data-booting='true'] {
+  animation-delay: var(--dur-spring);
 }
 
 .spinner {
