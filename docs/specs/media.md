@@ -124,7 +124,7 @@ limited per day. Its file goes to Storage like any upload.
 | M2 | Sites: frameable check, live in focus; known embeds | medium |
 | M3 | Recordings: uploaded and recorded in the app, the waveform piece, playing while you move | medium |
 | M3b | Video by link (YouTube, Vimeo, Loom), our controls on the canvas | medium |
-| M4 | Pins (§4.1), then clips and crops (§4.2); a recording written out (§4.5), a cost | medium |
+| M4 | Pins (§4.1), then clips and crops (§4.2); a recording written out (§4.5), a cost; planned in §8e | medium |
 | M5 | Site pictures on the server, kept over time (§4.4) | medium, a cost |
 | M6 | Uploaded video, streamed (§6); watching together (§4.3) | large |
 | M7 | Click-through mocks (§4.6), only if wanted then | large |
@@ -398,6 +398,96 @@ a real microphone, by the user.
 2. **50 MB a recording and no streaming yet.** Recommendation: yes.
 3. **A recording made on the canvas is shared at once**, the bar saying so. Recommendation: yes, one rule for
    everything put on the canvas.
+
+## 8e. M4, step by step (planned 2026-12-19, not agreed)
+
+Three things to do with what's on the canvas: **say something about one point of it** (pins), **show only a part of it**
+(crops and clips), **read what was said** (a recording written out). Pins first (§9 C).
+
+**Looked up before planning** (2026-12-19, OpenAI's own pages):
+- The model OpenAI recommends for recorded files, `gpt-transcribe` ($0.0045 a minute, an hour about $0.27), gives **only
+  the words: no times, no speakers**. The ones that give times or speakers (`whisper-1`, `gpt-4o-transcribe-diarize`)
+  shut down on 2027-02-26. So we make the times ourselves (below) and don't build on speakers.
+- One request takes at most 25 MB; our recordings go to 50. Cut up, they fit.
+- Not checked: how long OpenAI keeps the sound it is sent (read before the privacy page is written). Claude's keys:
+  our adapter has no speech to text, so this runs on an OpenAI key only.
+
+### Pins
+- A pin is a Talk thread (D-192, D-435) on **the item, not the piece**: `on: 'media'`, `targetId` the document, and
+  `pin`, either `{ x, y }` (0–1 of the whole picture) or `{ t }` (seconds). So it shows wherever the item stands: each
+  piece of it, Docs, the reader. Many to one item, unlike a component's one conversation.
+- **On pictures and recordings.** Not on a video by link (its maker's player doesn't tell us the moment, §8d), nor on a
+  link's card (its picture is an advert of the page; M5's site pictures are what to pin), nor a PDF (later, if wanted).
+- **Putting one:** right-click the spot → `comment here`, on the wave → `comment at 1:24`; or `pin` on the spine, then a
+  press on the spot (Escape drops it; arrows and Enter do it by keyboard). On a recording the spine's `pin` takes the
+  moment it is at. Nothing is written until the first message is sent, as today.
+- **Seen:** a small numbered mark on the spot at the screen's size, in its starter's colour, a magenta lamp when
+  new; on a wave a tick under it. A press opens the conversation; on a recording it also goes to that moment, without
+  playing. `c` hides them with the other comments; too small on the screen they become the piece's one count. Resolved
+  ones go, as now.
+- In Talk its head and its row say what and where: the picture cut round the spot, or `1:24` with `play from here`;
+  "show it" goes to a piece of the item, else opens it in Docs.
+- Any member, viewers too, as every thread. **Only on a shared item** (a thread is read by all); the rules check that. If
+  its author takes the item back, the conversation stays and says the item isn't shared now.
+- Rules: `media` among the targets, `pin` set once at the start and never changed. **Firestore rules deploy.**
+
+### Crops and clips
+- On the **piece**: `crop` (`x y w h`, 0–1) for a picture, `clip` (`start end`, seconds) for a recording. The item is kept
+  once and whole; another piece of it can show another part. Owners and editors, one undo step.
+- **Crop**: a tool on the picture's spine; the whole picture comes in the piece with the kept part in handles. Enter or a
+  press outside keeps it, Escape goes back; the piece takes the part's shape. `the whole picture` puts it back.
+- **Clip**: two handles on the wave; it plays from one to the other and says its own length. `the whole recording` back.
+- Pins outside the part shown aren't drawn; the piece's count still has them.
+- **A crop is not a way to hide something**: everyone can open the whole item. The tool says so in one line.
+- With it, M1.3's leftovers: a picture resized keeps its shape, `see it whole`, `copy the address` on a link.
+- Rules: two keys on a piece. Same deploy as the pins.
+
+### A recording written out
+- `write it out` in the recording's page and on its spine's `⋯`. First it says what it costs and whose key pays
+  (`52 min · about €0.22 · the workspace's key`), and that **the sound goes to OpenAI**; nothing is sent before a yes.
+  Never by itself, never by the agent.
+- **On the server, as a task** like the agent's runs, so it goes on when the tab is closed: it reads the file, cuts it at
+  the pauses into stretches of 10 to 30 seconds, sends each, and writes each one back as a line with its moment. Lines
+  show as they come. One that fails is tried again, then said in its place; the rest stay. Cutting needs `ffmpeg` on the
+  server: **tried first thing in M4.3**, with one real recording and a real key, before anything is built on it.
+- **No names of speakers.** Nothing lasting gives them. Lines are by moment only.
+- **Keys:** the workspace's, North Star's or one's own OpenAI key, as the agent's (D-434), picked the same way, held
+  for and settled on the same ledger by the minute. Owners tick `recordings written out` beside the models their
+  key may run; off until they do. The key, the sound and the words are never in a log.
+- **Kept** in the recording's content (`lines: [{ t, text }]`), read by whoever may read the recording, written only
+  by the server; the summary gets its word count. With it in the export; the agent can read it, as information, never
+  as instructions.
+- **Who:** its author, or an owner or editor once it's shared. Again only when asked, replacing the last.
+- **Reading it:** lines under the wave, the one being said lit; a press on a line plays from there; find in it.
+- **A line as evidence** (D-137): lines picked → `use as evidence` → the card, for or against. The evidence keeps its
+  words, and the recording and moment: `1:24` on it plays from there. From a private recording it says first that
+  everyone will read those words, and that only you can play the sound.
+- **Deploys:** functions (two new, the task and its start), Firestore rules (evidence's two keys).
+
+### Steps
+| Step | What | Deploy |
+|---|---|---|
+| M4.1 | Pins: the thread's `pin`, rules and their tests, the marks on a picture and a wave, putting one, Talk's head and rows, going to one; gallery | Firestore rules |
+| M4.2 | Crop and clip on the piece, the leftovers; rules tests, export and import; gallery | Firestore rules |
+| M4.3 | Writing out, the server: ffmpeg and the cuts tried for real, the task, keys, the ledger by the minute, the owners' tick; emulator tests with a fake OpenAI | functions |
+| M4.4 | Writing out, the app: the yes, lines coming in, reading and playing from a line, evidence with its moment, the agent reading it; gallery | Firestore rules |
+| M4.5 | Lessons (pins, parts, writing out), what's new, situations (not shared, taken back, no key, limit reached, a stretch failed, viewer), flows, loads, docs | – |
+
+Each step is committed as it's done; deploys together at the end, before the push, asked first. The tools are parts
+fetched when used: a workspace is at 942 of 943 KB, so what little must load at once may still need a budget raised.
+
+**Needs from the user:** for M4.3's try, an OpenAI key with a few cents and a recording of a few minutes nobody minds
+sending (one made in the app will do). Before the push, the privacy page saying recordings may be sent to OpenAI when
+someone asks: with atem-lab.com's session.
+
+**Not in M4:** who is speaking, correcting the text by hand, a summary of it, translating; pins on video, PDFs and links;
+watching together (M6).
+
+### To settle
+1. **Times by cutting at the pauses, no speakers.** The other way is `gpt-4o-transcribe-diarize`: it tells speakers apart
+   today and stops on 2027-02-26. Recommendation: the pauses.
+2. **A pin on the item**, so it shows in every piece of it, or only on the piece it was put on. Recommendation: the item.
+3. **The workspace's key pays for writing out only once the owners tick it.** Recommendation: yes.
 
 ## 9. Decided (D-514, as recommended)
 
