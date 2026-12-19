@@ -1,0 +1,35 @@
+// The one recording playing in this tab (D-519, docs/specs/media.md §8d): its document, where it is, how fast. One
+// sound at a time, going on while you pan, open a focus or go to Docs, and gone with the workspace (SoundBar.tsx).
+// Yours alone: never written, never shown to others. What plays it is fetched on the first press (soundPlayer.ts).
+import { create } from 'zustand'
+import type { WithId } from '../../../data/hooks'
+import type { Doc } from '../../../data/documents'
+import type * as Player from './SoundBar'
+import { soundPlayer } from './documents.parts'
+
+const SPEEDS = [1, 1.5, 2] as const
+
+type Sound = {
+  d: WithId<Doc> | null
+  // Its file on the way, ready to play, or why it can't be.
+  state: 'coming' | 'ready' | 'failed'
+  why?: string
+  playing: boolean
+  at: number
+  length: number
+  speed: (typeof SPEEDS)[number]
+  // Where each was left in this tab, by document, so a press on it goes on from there.
+  left: Record<string, number>
+}
+export const useSound = create<Sound>(() => ({ d: null, state: 'coming', playing: false, at: 0, length: 0, speed: 1, left: {} }))
+
+const withPlayer = (d: WithId<Doc>, go: (m: typeof Player) => void) =>
+  void soundPlayer.load().then(go, () => useSound.setState({ d, state: 'failed', why: 'The player couldn’t be fetched. Try again.', playing: false }))
+
+export const playOrPause = (d: WithId<Doc>) => withPlayer(d, (m) => m.toggle(d))
+export const jumpTo = (d: WithId<Doc>, seconds: number) => withPlayer(d, (m) => m.seek(d, seconds))
+export const nextSpeed = () => useSound.setState((s) => ({ speed: SPEEDS[(SPEEDS.indexOf(s.speed) + 1) % SPEEDS.length] }))
+export const pauseSound = () => soundPlayer.now()?.pause()
+export const stopSound = () => soundPlayer.now()?.stop()
+// What plays, said on a button.
+export const speedWord = (n: number) => `${n}×`

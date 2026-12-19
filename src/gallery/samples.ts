@@ -17,3 +17,6 @@ export const day = (n: number) => {
 
 // A task with nothing but what every task has.
 export const baseTask: Task = { id: 't', pieceId: 'deck', col: 'todo', order: 1, title: 'Ask five stall owners what they lose a week', uid: 'u', createdAt: 0, updatedAt: 0 }
+
+// A recording's wave: talk with its pauses.
+export const SOUND = Array.from({ length: 200 }, (_, i) => Math.round(8 + 92 * Math.abs(Math.sin(i / 3.1) * Math.sin(i / 17) * Math.cos(i / 1.7))))

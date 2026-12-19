@@ -26,6 +26,16 @@ const paste = (f, what) =>
       const blob = await new Promise((r) => c.toBlob(r, 'image/png'))
       dt.items.add(new File([blob], 'stall.png', { type: 'image/png' }))
     }
+    // Seconds of a low tone, as a .wav a browser can play.
+    if (w.sound) {
+      const n = 8000 * w.sound
+      const v = new DataView(new ArrayBuffer(44 + n))
+      const text = (at, t) => [...t].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)))
+      text(0, 'RIFF'), v.setUint32(4, 36 + n, true), text(8, 'WAVEfmt '), v.setUint32(16, 16, true), v.setUint16(20, 1, true), v.setUint16(22, 1, true)
+      v.setUint32(24, 8000, true), v.setUint32(28, 8000, true), v.setUint16(32, 1, true), v.setUint16(34, 8, true), text(36, 'data'), v.setUint32(40, n, true)
+      for (let i = 0; i < n; i++) v.setUint8(44 + i, 128 + 60 * Math.sin(i / 8))
+      dt.items.add(new File([v.buffer], 'interview.wav', { type: 'audio/wav' }))
+    }
     const target = w.into ? document.querySelector(w.into) : document.activeElement ?? document.body
     target.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }))
   }, what)
@@ -134,6 +144,39 @@ export default [
       if (!/^https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ\?.*autoplay=1.*start=42/.test(await player())) throw new Error(`framed: ${await player()}`)
       await f.click('[data-kind="media"] button[title="back to its card"]')
       await f.until('its picture again', async () => (await player()) === null)
+    },
+  },
+  {
+    name: 'media 5 a recording pasted plays from its piece, goes on at the foot, jumps by the keys, and stops',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      await paste(f, { sound: 60 })
+      await f.until('its piece, how long it is', async () => (await media(f)).some((t) => t.includes('interview') && t.includes('1:00')))
+      await f.page.keyboard.press('0')
+      await f.tick(1500)
+      if (await f.read(() => !!document.querySelector('[data-foot-bar]'))) throw new Error('something plays before anyone asked')
+      await f.click('[data-kind="media"] button[aria-label="play"]')
+      const bar = () => f.read(() => document.querySelector('[data-foot-bar]')?.innerText.replace(/\s+/g, ' ') ?? null)
+      await f.until('the bar, and its time going on', async () => /0:0[1-9] \/ 1:00/.test((await bar()) ?? ''))
+      await f.read(() => document.querySelector('[data-kind="media"] input[type=range]').focus())
+      await f.page.keyboard.press('PageUp')
+      await f.page.keyboard.press('ArrowRight')
+      await f.until('further by 11 seconds', async () => /0:1[2-9] \/ 1:00/.test((await bar()) ?? ''))
+      await f.click('[data-foot-bar] button[aria-label="pause"]')
+      await f.until('paused in its piece too', () => f.read(() => !!document.querySelector('[data-kind="media"] button[aria-label="play"]')))
+      const x = () => f.read(() => document.querySelector('[data-kind="media"]').getBoundingClientRect().x)
+      const was = await x()
+      await f.read(() => {
+        const e = document.querySelector('[data-kind="media"] input[type=range]')
+        e.focus()
+      })
+      await f.page.keyboard.press('ArrowLeft')
+      await f.tick(300)
+      if ((await x()) !== was) throw new Error('an arrow on the wave moved the piece')
+      await f.click('[data-foot-bar] button[aria-label="stop"]')
+      await f.until('the bar gone', async () => (await bar()) === null)
+      if (!(await media(f)).some((t) => /0:0\d|0:1\d/.test(t))) throw new Error('where it was left is forgotten')
     },
   },
 ]

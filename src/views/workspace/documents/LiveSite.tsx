@@ -12,13 +12,14 @@ import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Spinner } from '../../../ui/primitives/Spinner'
 import { goStill, letGo, putInUse, useLive } from './live'
+import { pauseSound, useSound } from './playing'
 import styles from './LiveSite.module.css'
 
 // What a site may do in its frame: run, keep its own storage (never ours: canBeLive refuses our origin), take forms,
 // open a page of its own. Not move our page, ask in a dialog, or download.
 const MAY = 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox'
 
-function Frame({ url, inUse }: { url: string; inUse: boolean }) {
+function Frame({ url, inUse, quiet = false }: { url: string; inUse: boolean; quiet?: boolean }) {
   const [loaded, setLoaded] = useState(false)
   const frame = useRef<HTMLIFrameElement>(null)
   // The keys are the site's only while it's in use: one that takes them by itself gives them back.
@@ -34,7 +35,7 @@ function Frame({ url, inUse }: { url: string; inUse: boolean }) {
       <iframe
         ref={frame}
         className={styles.frame}
-        src={embedOf(url)?.src ?? url}
+        src={quiet ? embedOf(url)?.src.replace('autoplay=1', 'autoplay=0') : (embedOf(url)?.src ?? url)}
         title={`${linkHost(url)}, live`}
         sandbox={MAY}
         // A video plays as it comes: someone pressed `play` (D-519).
@@ -55,9 +56,22 @@ function Frame({ url, inUse }: { url: string; inUse: boolean }) {
   )
 }
 
+// One sound at a time (D-519): a video coming up pauses the recording that plays; one started after quiets the video.
+function useOneSound(d: Doc & { url: string }, quiet: () => void) {
+  const now = useRef(quiet)
+  now.current = quiet
+  const video = isVideo(d.url)
+  useEffect(() => {
+    if (!video) return
+    pauseSound()
+    return useSound.subscribe((s, was) => s.playing && !was.playing && now.current())
+  }, [video])
+}
+
 export function LiveSite({ id, d }: { id: string; d: Doc & { url: string } }) {
   const inUse = useLive((s) => s.inUse === id)
   const root = useRef<HTMLDivElement>(null)
+  useOneSound(d, () => goStill(id))
   // A press anywhere else, or Escape while the keys are still ours (clicked into, the site has them: `done`).
   useDismiss(root, () => letGo(id), { on: inUse, escape: true })
   // Off the screen, or gone with its canvas, it goes still.
@@ -97,9 +111,11 @@ export function LiveSite({ id, d }: { id: string; d: Doc & { url: string } }) {
 
 // In its focus: the whole page over its dock.
 export function SitePage({ d }: { d: Doc & { url: string } }) {
+  const [quiet, setQuiet] = useState(false)
+  useOneSound(d, () => setQuiet(true))
   return (
     <div className={styles.page}>
-      <Frame url={d.url} inUse />
+      <Frame url={d.url} inUse quiet={quiet} />
     </div>
   )
 }

@@ -14,6 +14,7 @@ import { Soft } from '../../../ui/primitives/Soft'
 import { PartView } from '../../../ui/patterns/PartView'
 import { canBeLive, isVideo } from '../../../model/embeds'
 import { liveSite } from './documents.parts'
+import { Sound } from './Sound'
 import { goStill, useLive, openLive } from './live'
 import { placeDocument, pieceRef } from '../../../data/pieces'
 import { useAuth } from '../../../data/auth'
@@ -130,7 +131,7 @@ export function DocumentPieceView({ piece, view, live, onCanvas = false, onMore,
 
   const style: CSSProperties = { transform: `translate(${view.ox}px, ${view.oy}px) scale(${view.zoom})` }
   // A picture or a link fills the piece whole: no page cut under it (D-515).
-  const face = d?.kind === 'image' || d?.kind === 'link'
+  const face = d?.kind === 'image' || d?.kind === 'link' || d?.kind === 'audio'
   const room = useRoom(layer, face && !onCanvas, view)
   const site = liveable(d)
   const siteLive = useLive((s) => s.live.includes(piece.id)) && !still
@@ -141,10 +142,10 @@ export function DocumentPieceView({ piece, view, live, onCanvas = false, onMore,
           <p className={styles.gone} style={{ width, margin: PAD }}>
             This document is gone, or only its author sees it now.
           </p>
-        ) : d.kind === 'image' || d.kind === 'link' ? (
-          // A picture or a link (D-515, look A): the thing itself fills the piece, no page round it.
+        ) : face ? (
+          // A picture, a link or a recording (D-515, look A): the thing itself fills the piece, no page round it.
           <div ref={content} className={styles.face} style={room ?? { width: piece.w - 2, height: piece.h - 2 }}>
-            {d.kind === 'image' ? <ImageFace d={d} /> : isVideo(d.url) ? <VideoFace d={d} onPlay={still || !onMore ? undefined : () => openLive(piece.id, layer.current?.getBoundingClientRect().width ?? 0, onMore)} /> : <LinkFace d={d} />}
+            {d.kind === 'image' ? <ImageFace d={d} /> : d.kind === 'audio' ? <Sound d={d} me={user?.id} face still={still} /> : isVideo(d.url) ? <VideoFace d={d} onPlay={still || !onMore ? undefined : () => openLive(piece.id, layer.current?.getBoundingClientRect().width ?? 0, onMore)} /> : <LinkFace d={d} />}
             {site && siteLive && (
               <div className={styles.site}>
                 <PartView of={liveSite}>{(m) => <m.LiveSite id={piece.id} d={site} />}</PartView>
@@ -345,7 +346,7 @@ function DocPane({ id, list, box, first, focus }: PaneProps) {
         </div>
       )}
       {/* Its title is on the page already: the dock only says what it is, so it fits a narrow part. */}
-      <FocusDock label={focus ? 'Focus' : 'document beside'} name={<span className={beside.kind}>{isVideo(d.url) ? 'video' : d.kind === 'link' ? 'link' : 'document'}</span>}>
+      <FocusDock label={focus ? 'Focus' : 'document beside'} name={<span className={beside.kind}>{isVideo(d.url) ? 'video' : d.kind === 'link' ? 'link' : d.kind === 'audio' ? 'recording' : 'document'}</span>}>
         {/* The list put away: its button here, in the first one's dock (D-232). */}
         {!focus && hidden && first && <DockAction label="≡ list" title="show the documents list beside them" onClick={() => useDocUi.setState({ listHidden: false })} />}
         {/* What this person may do with it (useDocActions): the same as in its row, but renaming (its title is typed there). */}
@@ -355,7 +356,7 @@ function DocPane({ id, list, box, first, focus }: PaneProps) {
         {acts.place && list && <DockAction label={acts.place.label} title={acts.place.title} onClick={acts.place.run} />}
         {acts.download && <DockAction label={acts.download.label} title={acts.download.title} onClick={acts.download.run} />}
         {acts.remove && <DockAction label={acts.remove.label} title={acts.remove.title} onClick={acts.remove.run} />}
-        {!site && <DocZoom reader={id} />}
+        {!site && d.kind !== 'audio' && <DocZoom reader={id} />}
         {/* With the list put away Escape goes straight to the canvas: no `esc` on a close then. */}
         {focus ? (
           <DockAction label="unfocus" main title="back to the canvas" onClick={focus.onUnfocus} />

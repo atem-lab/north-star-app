@@ -23,6 +23,11 @@
     transform var(--dur-fast) var(--ease-out);
 }
 
+/* Over the bar of what plays or is recorded, when there is one (FootBar, D-519). */
+:global(html:has([data-foot-bar])) .toast {
+  margin-bottom: calc(var(--space-12) + var(--space-8));
+}
+
 .toast::before {
   content: '›';
   margin-right: 1ch;

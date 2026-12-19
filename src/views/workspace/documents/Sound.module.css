@@ -1,0 +1,72 @@
+/* A recording (Sound.tsx, D-519): play, the wave and the time; on its piece, filling it. */
+.sound {
+  --wave-on: var(--kind-media);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+  font-family: var(--font-display);
+}
+
+.sound[data-face] {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: var(--space-4);
+}
+
+.title {
+  flex: none;
+  margin: 0;
+  overflow: hidden;
+  color: var(--fg-strong);
+  font-size: var(--w-text-xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--lh-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--control-lg);
+}
+
+.wave {
+  flex: 1;
+  height: calc(2 * var(--control-lg));
+}
+
+.sound[data-face] .wave {
+  align-self: stretch;
+  height: auto;
+}
+
+/* Its presses its own, over a piece whose window leaves them to the canvas. */
+.sound[data-face] .play,
+.sound[data-face] .wave {
+  pointer-events: auto;
+}
+
+.foot {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: 0;
+  color: var(--fg-dim);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.sound[data-face] .foot {
+  font-size: var(--w-text-sm);
+}
+
+.why {
+  color: var(--fg);
+}

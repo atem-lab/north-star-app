@@ -1,0 +1,66 @@
+/* A sound's wave (Wave.tsx, D-519): bars from the middle out, stretched to the room its caller gives; drawn twice, faint
+   whole and in its colour up to where it is (`--played`, 0–1). The slider lies over it, unseen. */
+.wave {
+  position: relative;
+  display: block;
+  min-width: 0;
+  height: var(--control-lg);
+}
+
+.wave svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.wave path {
+  fill: none;
+  stroke: var(--fg-faint);
+  stroke-width: var(--line-w-bold);
+  vector-effect: non-scaling-stroke;
+}
+
+.wave .played {
+  clip-path: inset(0 calc(100% - 100% * var(--played)) 0 0);
+}
+
+.wave .played path,
+.wave[data-live] path {
+  stroke: var(--wave-on, var(--fg-strong));
+}
+
+/* No bars known: a line, as thick as a bar is wide. */
+.wave[data-line] path {
+  stroke-width: var(--space-1);
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  cursor: pointer;
+}
+
+.input:focus-visible {
+  outline: var(--line-w) solid var(--accent-cyan);
+  outline-offset: var(--space-1);
+}
+
+.input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--line-w);
+  height: 100%;
+  opacity: 0;
+}
+
+.input::-moz-range-thumb {
+  width: var(--line-w);
+  height: 100%;
+  opacity: 0;
+}

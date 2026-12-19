@@ -16,6 +16,9 @@ import { Finder } from '../find/Finder'
 import { ThreadsTool } from '../threads/ThreadsTool'
 import { TasksTool } from '../deck/TasksTool'
 import { DocsTool } from '../documents/DocsTool'
+import { PartView } from '../../../ui/patterns/PartView'
+import { soundPlayer } from '../documents/documents.parts'
+import { stopSound, useSound } from '../documents/playing'
 import { dropGone } from '../../../ui/foundation/rightColumn'
 import { CanvasBehind, Places } from '../places/Places'
 import { PLACE_NAME, usePlace } from '../places/placeStore'
@@ -46,6 +49,13 @@ function TabsThere() {
   const { cards, tasks } = useWs()
   useEffect(() => dropGone((id) => cards.some((c) => c.id === id) || tasks.some((t) => t.id === id)), [cards, tasks])
   return null
+}
+
+// What plays, at the foot (D-519), while a recording is up; leaving the workspace stops it.
+function Sounding() {
+  const up = useSound((s) => !!s.d)
+  useEffect(() => stopSound, [])
+  return up ? <PartView of={soundPlayer}>{(m) => <m.SoundBar />}</PartView> : null
 }
 
 export function WorkspaceScreen({ shown, loading = false, editor, settings, settingsBadge, children }: Props) {
@@ -95,6 +105,7 @@ export function WorkspaceScreen({ shown, loading = false, editor, settings, sett
       {!loading && <CardTypesDoor editor={editor} />}
       {/* What was just done, and the work going on in the background (D-453): part of the screen, so a lesson's
           scene shows it as the app does. */}
+      {!loading && <Sounding />}
       <Toast />
       {children}
     </main>

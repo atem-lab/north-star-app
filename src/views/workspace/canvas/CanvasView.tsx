@@ -45,7 +45,7 @@ import { cardsByPlane, elsewhere } from '../../../data/places'
 import { runCells } from '../../../ui/primitives/Appear'
 import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { TypeBadge } from '../cards/TypeBadge'
-import { BinIcon, DownloadIcon, EditIcon, MinusIcon, NewTabIcon, OpenIcon, PlaceIcon, ShareIcon, SpeechIcon, WriteIcon, PieceAlsoIcon, PiecePlayIcon, PieceUseIcon, PieceCommentIcon, PieceDeleteIcon, PieceDoneIcon, PieceEditIcon, PieceAgainIcon, PieceFocusIcon, PieceOpenIcon, PieceFrameIcon, PieceLinkIcon, PieceMoveIcon, PieceSetupIcon, PieceToolsIcon, PieceUnframeIcon, PieceUnlinkIcon, PieceWhereIcon } from '../../../ui/primitives/hudIcons'
+import { BinIcon, DownloadIcon, EditIcon, MinusIcon, NewTabIcon, OpenIcon, PlaceIcon, ShareIcon, SpeechIcon, WriteIcon, PieceAlsoIcon, PieceDownloadIcon, PiecePauseIcon, PiecePlayIcon, PieceSpeedIcon, PieceUseIcon, PieceCommentIcon, PieceDeleteIcon, PieceDoneIcon, PieceEditIcon, PieceAgainIcon, PieceFocusIcon, PieceOpenIcon, PieceFrameIcon, PieceLinkIcon, PieceMoveIcon, PieceSetupIcon, PieceToolsIcon, PieceUnframeIcon, PieceUnlinkIcon, PieceWhereIcon } from '../../../ui/primitives/hudIcons'
 import { Button } from '../../../ui/primitives/Button'
 import { Cells } from '../../../ui/primitives/Cells'
 import { CARRIED, carriedStyle, Landing, Marks, ZOOM_SETTLE_MS, type Handle as MarkHandle } from '../../../ui/primitives/Marks'
@@ -76,6 +76,7 @@ import { URL_MAX } from '../../../model/limits'
 import { PIECE_SIZE } from '../../../model/pieces'
 import { canBeLive, isVideo } from '../../../model/embeds'
 import { letGo, useLive, openLive } from '../documents/live'
+import { nextSpeed, playOrPause, speedWord, useSound } from '../documents/playing'
 import { useWork } from '../../../state/work'
 import { closeDocs, shareOrAsk, openDoc, pinnedView, readDoc, readerLeft, uploadFiles, useDocUi } from '../documents/Documents'
 import { DocPlace, DocReaders, documentHome, membersOf, piecesOfDoc } from '../documents/DocumentPiece'
@@ -1818,7 +1819,14 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
   const intoFocus = useCallback(() => focusNow.current(), [])
   // A video not up yet (D-519): `play`, the same way in.
   const plays = useLive((s) => !s.live.includes(piece.id)) && isVideo(link?.url)
+  // A recording (D-519): its play and how fast, while it's the one up.
+  const sound = shows?.kind === 'audio' ? shows : undefined
+  const heard = useSound((s) => (s.d && s.d.id === sound?.id ? (s.playing ? 'playing' : 'paused') : null))
+  const speed = useSound((s) => (sound ? s.speed : 1))
+  const file = shows?.path ? shows : undefined
   const restTools: SpineTool[] = [
+    sound && { key: 'play', label: heard === 'playing' ? 'pause' : 'play', icon: heard === 'playing' ? <PiecePauseIcon /> : <PiecePlayIcon />, on: heard === 'playing', onPress: () => playOrPause(sound) },
+    sound && { key: 'speed', label: `speed ${speedWord(speed)}: faster`, word: speedWord(speed), icon: <PieceSpeedIcon />, onPress: nextSpeed },
     // Used in place, or in its focus when it's too small on the screen to use.
     usable && { key: 'use', label: inUse ? 'done using it' : plays ? 'play it here' : 'use it here', word: inUse ? 'done' : plays ? 'play' : 'use it', icon: plays ? <PiecePlayIcon /> : <PieceUseIcon />, on: inUse, onPress: () => (inUse ? letGo(piece.id) : openLive(piece.id, box.w * zoom, onFocus)) },
     // A link (D-515): its site in a new tab; read again by its author. Its site first: it's what a link is for.
@@ -1849,6 +1857,7 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
     },
     piece.canvases && { key: 'where', label: `on ${piece.canvases.length} canvases: where`, word: 'where', icon: <PieceWhereIcon />, badge: piece.canvases.length, onPress: (at: SpineAt) => toCanvas(at, { where: true }) },
     ...kindTools,
+    file && { key: 'download', label: 'download the file', word: 'download', icon: <PieceDownloadIcon />, onPress: () => void downloadDocument(wid, file) },
   ].filter((t): t is SpineTool => !!t)
   // To another canvas, or on one more (D-302): on the spine in edit, in the right-click always. Through a spot it isn't
   // moved, only taken off (its own canvas keeps it).

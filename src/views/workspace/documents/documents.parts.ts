@@ -27,3 +27,8 @@ export const liveSite = part('live site', 'opened', () => import('./LiveSite'), 
   waits: { as: 'nothing' },
   fails: 'says',
 })
+// What plays a recording and the bar that says so (D-519): the first press on a recording's `play`.
+export const soundPlayer = part('sound player', 'opened', () => import('./SoundBar'), {
+  waits: { as: 'caller', says: 'the pressed play works (its light) until the sound starts' },
+  fails: { as: 'caller', says: 'the recording says the player couldn’t be fetched, with its play to try again' },
+})

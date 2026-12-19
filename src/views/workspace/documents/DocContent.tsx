@@ -14,6 +14,7 @@ import styles from './DocContent.module.css'
 import { numText } from '../../../ui/primitives/Rule'
 import { Soft } from '../../../ui/primitives/Soft'
 import { clock, plural } from '../../../model/words'
+import { Sound } from './Sound'
 import { pdfReader } from './documents.parts'
 
 // Each kind's mark (D-232): a square in its colour and a short name.
@@ -109,6 +110,8 @@ export const DocContent = memo(function DocContent({ d, body, loading = false, f
         <p className={styles.note}>Images and PDFs show here once files are stored (Storage, the paid plan).</p>
       ) : d.kind === 'image' ? (
         <FileImage d={d} />
+      ) : d.kind === 'audio' ? (
+        <Sound d={d} me={me} still={!links} />
       ) : (
         <PdfPages d={d} />
       )}
