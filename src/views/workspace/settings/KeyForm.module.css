@@ -1,0 +1,14 @@
+/* A key's field and its save (KeyForm.tsx). */
+.keyForm {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+/* The key's field: the kit's Field, mono as a key is; only its room is here. */
+.input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+}

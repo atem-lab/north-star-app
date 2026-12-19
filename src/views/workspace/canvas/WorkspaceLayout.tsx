@@ -37,7 +37,8 @@ import type { WorkspaceCtx } from './context'
 import { OpenWorkspace, type Open } from './OpenWorkspace'
 import { WorkspaceScreen } from './WorkspaceScreen'
 import { PeopleSettings } from '../settings/PeopleSettings'
-import { WorkspaceKeySettings } from '../settings/WorkspaceKeySettings'
+import { workspaceKeyPage } from '../settings/settings.parts'
+import { PartView } from '../../../ui/patterns/PartView'
 import { exporting } from './workspace.parts'
 import { useEditKeys } from './useEditKeys'
 import { Coach } from '../../../onboarding/Coach'
@@ -138,7 +139,7 @@ function WorkspaceSettings({ page, wid, workspace, requests }: SettingsProps) {
   if (page === 'types') return <CardTypesSettings editor={editor} />
   if (page === 'people') return <PeopleSettings wid={wid} workspace={workspace} requests={requests} />
   if (page === 'export') return <ExportSection wid={wid} workspace={workspace} />
-  if (page === 'key') return <WorkspaceKeySettings wid={wid} workspace={workspace} />
+  if (page === 'key') return <PartView of={workspaceKeyPage}>{(m) => <m.WorkspaceKeySettings wid={wid} workspace={workspace} />}</PartView>
 
   const run = (p: Promise<unknown>) => {
     setError(null)

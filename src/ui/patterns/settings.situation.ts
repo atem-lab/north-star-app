@@ -21,6 +21,26 @@ const byLink = async (s: Steps) => {
   await openAccount(s)
 }
 
+const openKeyPage = async (s: Steps) => {
+  // The spine's gear: a glyph while it's folded, so it has no word to press; pressed until the window is here, since a
+  // workspace still coming may draw it anew.
+  await s.until('Settings should open', () =>
+    s.read(() => {
+      if (document.querySelector('[role=dialog]')) return true
+      ;(document.querySelector('button[aria-label^="Settings"]') as HTMLElement | null)?.click()
+      return false
+    }),
+  )
+  // Its row says `no key yet` under its name too, so it's found by how it starts.
+  await s.until('the agent key’s row should be there', () =>
+    s.read(() => {
+      const row = [...document.querySelectorAll<HTMLElement>('[role=dialog] button')].find((b) => b.innerText.trim().toLowerCase().startsWith('agent key'))
+      row?.click()
+      return !!row
+    }),
+  )
+}
+
 const situations: Situation[] = [
   {
     name: 'Settings’ window comes slowly',
@@ -53,6 +73,37 @@ const situations: Situation[] = [
     },
     covers: ['part:settings:fails'],
     from: 'D-491',
+  },
+  {
+    name: 'the agent key’s page comes slowly',
+    system: 'settings',
+    page: 'workspace',
+    path: '/workspaces/pazar',
+    given: { faults: ['code:settings: the agent key:slow:2500'] },
+    sees: 'Settings → agent key: soft lines where the page will be, then who may use the key and the key’s field.',
+    steps: async (s) => {
+      await openKeyPage(s)
+      s.check('no key field yet while its code comes', !(await s.read(() => !!document.querySelector('input[placeholder="sk-…"]'))))
+      await s.until('the key’s field should come', () => s.read(() => !!document.querySelector('input[placeholder="sk-…"]')))
+    },
+    covers: ['part:settings: the agent key:waits'],
+    from: 'D-523',
+  },
+  {
+    name: 'the agent key’s page can’t come',
+    system: 'settings',
+    page: 'workspace',
+    path: '/workspaces/pazar',
+    given: { faults: ['code:settings: the agent key:fails'] },
+    sees: 'Settings → agent key: it couldn’t be fetched, with `try again`; the other pages work.',
+    steps: async (s) => {
+      await openKeyPage(s)
+      await s.sees('couldn’t be fetched')
+      await s.press('export')
+      await s.sees('A copy for you')
+    },
+    covers: ['part:settings: the agent key:fails'],
+    from: 'D-523',
   },
   {
     name: 'the account page says how you sign in, and adds a way',

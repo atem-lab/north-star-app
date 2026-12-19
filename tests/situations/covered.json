@@ -50,6 +50,8 @@
  "part:recorder:waits",
  "part:recording words:fails",
  "part:recording words:waits",
+ "part:settings: the agent key:fails",
+ "part:settings: the agent key:waits",
  "part:settings:fails",
  "part:settings:waits",
  "part:sign-in by email:fails",

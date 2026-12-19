@@ -2003,3 +2003,9 @@ ticked last.
   (a page, the scene `card-type-bring`), workspaces v6, welcome v6; release `2026-12-19-type-packs`.
 - Found by its situation and fixed: `a workspace` waited for ever when the workspaces' list came after the page opened.
 - firestore.rules: `users/{uid}/cardTypes` (test:rules 1019/0), not deployed.
+
+## Done (card types phase 10: a plan, and others being for a type, D-523, 2026-12-19)
+- The last two of D-499: `has a plan` (priority, impact, effort on a made type's cards, for priorities decks) and `others
+  are for it` (`role: 'who'`: links to it are `for`, FOR lists it). Model, ops, agent, rules, window, lesson v6, two flows,
+  a situation, gallery states. The rule (two more keys on a type) is not deployed; nothing pushed.
+- test:rules was run from a copy on port 8180, since another program had 8080: 1057 passed, 0 failed.

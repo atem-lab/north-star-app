@@ -122,6 +122,22 @@ export const DEALS_TABLE = dealsIn(P.table, {
   },
 })
 
+// A type with a plan and one others are for (D-523), on 02 Product: two projects rated beside Pazar's features, one for a
+// segment, and the same on Pazar's deck as priorities.
+export const PROJECT: CardTypeDoc = { id: 'ct-project', name: 'Project', tone: 'lime', icon: 'target', meaning: 'Work we plan beside the product.', plan: true, createdAt: 1, fields: [{ key: 'owner', label: 'Owner', kind: 'text', show: 'face' }] }
+export const SEGMENT: CardTypeDoc = { id: 'ct-segment', name: 'Segment', tone: 'fuchsia', icon: 'people', meaning: 'A group of people we plan for.', role: 'who', createdAt: 2 }
+export const PROJECT_CARD: Card = { id: 'o-oven', type: 'ct-project' as Card['type'], pieceId: P.product, title: 'A second oven', x: 0, y: 450, priority: 'P1', impact: 'high', effort: 'S', values: { owner: 'Ana', priority: 'P1', impact: 'high', effort: 'S' } }
+export const SEGMENT_CARD: Card = { id: 'o-night', type: 'ct-segment' as Card['type'], pieceId: P.product, title: 'Night shift', x: 225, y: 450 }
+export const withPlanned = (ws: Ws): Ws => {
+  showOwnTypes([ownTypeDef(PROJECT), ownTypeDef(SEGMENT)])
+  return {
+    ...ws,
+    cardTypes: [PROJECT, SEGMENT],
+    cards: [...ws.cards, PROJECT_CARD, SEGMENT_CARD, { ...PROJECT_CARD, id: 'o-van', title: 'A van of our own', x: 0, y: 575, priority: undefined, impact: 'high', effort: 'L', values: { impact: 'high', effort: 'L' } }],
+    edges: [...ws.edges, { id: 'for-oven', fromId: PROJECT_CARD.id, fromType: PROJECT.id, toId: SEGMENT_CARD.id, toType: SEGMENT.id, kind: 'for' }],
+  }
+}
+
 // One of its rows of a kind its type no longer offers: drawn under its own word.
 export const withDeadKind = (ws: Ws): Ws => ({ ...withSupplier(ws), listRows: SUPPLIER_ROWS.map((r) => (r.id === 'row-gouda' ? { ...r, values: { ...r.values, kind: 'dairy' } } : r)) })
 export const withHolder = (ws: Ws): Ws => {

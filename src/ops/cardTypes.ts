@@ -1,15 +1,13 @@
 // A workspace's own card types as ops (D-502, docs/specs/card-types.md §7.2's first slice): `create_card_type` makes
-// one (a `cardTypes/` doc), and a card of one is written in the `cards` collection with its fields in `values`
-// (§5.2). A card of it later in the same batch is built on the projection, whose types hold it (registry.ts' build);
+// one (a `cardTypes/` doc); what a card of one is written with is ownCards.ts'. A card of it later in the same batch is built on the projection, whose types hold it (registry.ts' build);
 // nothing here writes the registry. Pure: no Firebase.
-import { findType, typesInOrder, type CardTypeDef, type TypeField } from '../model/cardTypes'
-import { fieldKeyFor, FIELD_PLACES, fieldsMax, isOwnTypeId, isTypeIcon, listOf, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, PLAN_FIELDS, PLAN_KEYS, readNumber, ROW_NAME, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type LinkSteps, type OwnFieldKind, type StoredField, type StoredList } from '../model/ownTypes'
-import { LONG_TEXT_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX, TAG_MAX, TAGS_MAX, TITLE_MAX } from '../model/limits'
+import { typesInOrder } from '../model/cardTypes'
+import { fieldKeyFor, FIELD_PLACES, fieldsMax, isOwnTypeId, isTypeIcon, listOf, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, PLAN_FIELDS, PLAN_KEYS, ROW_NAME, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type LinkSteps, type OwnFieldKind, type StoredField, type StoredList } from '../model/ownTypes'
+import { OWN_FACE_ROWS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, TITLE_MAX } from '../model/limits'
 import { kept, norm } from '../model/words'
 import { isOwnRef } from '../model/cardFields'
 import type { Source } from '../model/source'
-import type { AnyType } from '../model/cards'
-import { DELETE, isDelete, type Delete, type OpCtx, type Plan, type Write } from './types'
+import { DELETE, type OpCtx, type Plan, type Write } from './types'
 import { handleOf, refuse } from './util'
 import { linksAfter, linksWithout } from './typeLinks'
 import { rowsGone } from './lens'
@@ -503,78 +501,4 @@ export function deleteCardType(ctx: OpCtx, args: { type: string }): Plan {
   // The other types' links to it go with it, so undo brings both back.
   const others: Write[] = linksWithout(ctx.ws.cardTypes ?? [], had.id).map((o) => ({ coll: 'cardTypes', id: o.id, patch: { links: o.links.length ? o.links : DELETE, updatedAt: ctx.now } }))
   return { op: DROP, label: `delete card type ${had.name}`, writes: [{ coll: 'cardTypes', id: had.id, del: true }, ...others], ids: {}, meta: { kind: 'card type' } }
-}
-
-// A workspace's own type's fields as given (by label or key) read into `values.<key>` changes: a value as its field
-// holds it, or DELETE for one cleared ('' or null). A field the type hasn't, a label two fields share, a number that
-// isn't one or a value a choice hasn't, refused with why.
-export function ownValues(op: string, def: Pick<CardTypeDef, 'name' | 'fields'>, given: Record<string, unknown>): Record<string, string | number | Delete> {
-  const byKey = new Map(def.fields.map((x) => [x.key, x]))
-  const byLabel = new Map<string, TypeField | null>()
-  for (const x of def.fields) byLabel.set(norm(x.label), byLabel.has(norm(x.label)) ? null : x)
-  const out: Record<string, string | number | Delete> = {}
-  for (const [k, v] of Object.entries(given)) {
-    const field = byKey.get(k) ?? byLabel.get(norm(k))
-    if (field === null) refuse(op, `${def.name} has two fields called "${k}"`, `name it by its key: ${def.fields.filter((x) => norm(x.label) === norm(k)).map((x) => x.key).join(' or ')}`)
-    if (!field) refuse(op, `${def.name} has no field "${k}"`, def.fields.length ? `its fields: ${def.fields.map((x) => x.label).join(', ')}; anything else goes in notes` : 'it has no fields: put it in notes')
-    if (v === null || v === undefined || (typeof v === 'string' && !v.trim())) {
-      out[field.key] = DELETE
-      continue
-    }
-    if (field.kind === 'number') {
-      const n = readNumber(v)
-      if (n === null) refuse(op, `"${String(v)}" isn't a number for ${field.label}`, 'one number, as 1200 or 1,5 (1,000 or 1.500 could be either: write 1000 or 1.0); leave it empty to clear it; words go in a text field or the notes')
-      out[field.key] = n
-    } else if (field.kind === 'choice') {
-      const pick = field.options?.find((o) => norm(o) === norm(String(v)))
-      if (!pick) refuse(op, `"${String(v)}" isn't one of ${def.name}'s ${field.label}`, `one of: ${(field.options ?? []).join(', ')}`)
-      out[field.key] = pick
-    } else out[field.key] = String(v).slice(0, field.kind === 'long' ? LONG_TEXT_MAX : TITLE_MAX)
-  }
-  return out
-}
-
-// The type of a card of a workspace's own type, or a refusal.
-function ownDef(op: string, type: AnyType): CardTypeDef {
-  const def = isOwnTypeId(type) ? findType(type) : undefined
-  if (!def) refuse(op, `${String(type)} isn't a card type here`, 'make it first with create_card_type, or use a type the workspace has')
-  return def
-}
-
-// What's given for a card beside its title: notes, tags, and the type's fields (named in `fields` or `values`).
-function givenOf(fields: Record<string, unknown> | undefined, values: Record<string, unknown> | undefined) {
-  const f = fields ?? {}
-  const other = Object.keys(f).filter((k) => !['notes', 'tags', 'title', 'name', 'memberIds'].includes(k))
-  return { f, values: { ...Object.fromEntries(other.map((k) => [k, f[k]])), ...(values ?? {}) } }
-}
-// What a card of a type that holds cards holds (phase 4): ids, at most PACKAGE_MEMBERS_MAX, each once; null or [] lets
-// go of them all. A type that holds none refuses it.
-function membersOf(op: string, def: CardTypeDef, f: Record<string, unknown>, patch: boolean): Record<string, unknown> {
-  if (!('memberIds' in f)) return {}
-  if (!def.abilities.holds) refuse(op, `a ${def.name} holds no cards`, `switch on "holds cards" for ${def.name} first (update_card_type holds: true)`)
-  const ids = f.memberIds == null ? [] : Array.isArray(f.memberIds) ? [...new Set(f.memberIds.map(String))] : refuse(op, 'memberIds is a list of card ids', 'give the ids of the cards it holds')
-  if (ids.length > PACKAGE_MEMBERS_MAX) refuse(op, `a ${def.name} holds at most ${PACKAGE_MEMBERS_MAX} cards`, 'hold fewer')
-  return ids.length ? { memberIds: ids } : patch ? { memberIds: DELETE } : {}
-}
-
-const notesTags = (f: Record<string, unknown>) => ({
-  ...(typeof f.notes === 'string' && f.notes.trim() ? { body: f.notes.slice(0, LONG_TEXT_MAX) } : {}),
-  ...(Array.isArray(f.tags) ? { tags: f.tags.map((t) => kept(t, TAG_MAX)).filter(Boolean).slice(0, TAGS_MAX) } : {}),
-})
-
-// A new card of a workspace's own type: its type, notes, tags and its fields in `values`, each field named by its
-// label or its key.
-export function ownCardSet(op: string, type: AnyType, fields: Record<string, unknown> | undefined, values: Record<string, unknown> | undefined): Record<string, unknown> {
-  const def = ownDef(op, type)
-  const g = givenOf(fields, values)
-  const kept_ = Object.fromEntries(Object.entries(ownValues(op, def, g.values)).filter(([, v]) => !isDelete(v)))
-  return { type, ...notesTags(g.f), ...membersOf(op, def, g.f, false), ...(Object.keys(kept_).length ? { values: kept_ } : {}) }
-}
-
-// A change to a card of a workspace's own type: its notes and tags, each field by its own path (`values.<key>`, DELETE
-// for one cleared), as the six's are, so two people changing two fields of one card both keep theirs.
-export function ownCardPatch(op: string, type: AnyType, fields: Record<string, unknown> | undefined, values: Record<string, unknown> | undefined): Record<string, unknown> {
-  const def = ownDef(op, type)
-  const g = givenOf(fields, values)
-  return { ...notesTags(g.f), ...membersOf(op, def, g.f, true), ...Object.fromEntries(Object.entries(ownValues(op, def, g.values)).map(([k, v]) => [`values.${k}`, v])) }
 }

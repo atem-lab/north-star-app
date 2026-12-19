@@ -13,20 +13,6 @@
   font-size: var(--text-sm);
 }
 
-.keyForm {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-}
-
-/* The key's field: the kit's Field, mono as a key is; only its room is here. */
-.input {
-  flex: 1;
-  min-width: 0;
-  font-family: var(--font-mono);
-}
-
 /* A month's limit, typed where it's shown: room for an amount. */
 .limit {
   width: var(--size-xs);

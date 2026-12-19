@@ -13,7 +13,6 @@ import { PartView } from '../../../ui/patterns/PartView'
 import { askAgent } from '../../../state/askAgent'
 import { closeSettings } from '../../../ui/patterns/SettingsButton'
 import { useAuthStore } from '../../../data/auth'
-import { changeTypeDoc, createType, removeType } from '../../../data/cardTypes'
 
 export function CardTypesDoor({ editor }: { editor: boolean }) {
   const open = useCanvasView((s) => s.typesOpen)
@@ -35,9 +34,9 @@ export function CardTypesDoor({ editor }: { editor: boolean }) {
               ? {
                   // Its id is known once the write is made (a name's id may be taken, `-2`); the window goes to it then,
                   // and stays where it is when it was refused (said in the toast).
-                  create: (name) => (void createType(wid, name).then((id) => id && useCanvasView.getState().typesOpen === NEW_TYPE && pick(id)), null),
-                  change: (id, change) => void changeTypeDoc(wid, id, change),
-                  remove: (id) => void removeType(wid, id),
+                  create: (name) => (void m.createType(wid, name).then((id) => id && useCanvasView.getState().typesOpen === NEW_TYPE && pick(id)), null),
+                  change: (id, change) => void m.changeTypeDoc(wid, id, change),
+                  remove: (id) => void m.removeType(wid, id),
                   keep: uid ? (d) => bringInPage.load().then((b) => b.keepType(uid, d)) : undefined,
                   bring: <PartView of={bringInPage}>{(b) => <b.BringTypesLive wid={wid} here={docs.map(ownTypeDef)} onBrought={pick} />}</PartView>,
                   // Over to the agent: this window and Settings under it go, so its preview is in sight.

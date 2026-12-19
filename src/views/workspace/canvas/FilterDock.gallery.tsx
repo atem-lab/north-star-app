@@ -1,7 +1,7 @@
 import { example } from '../../../gallery/example'
 import { onCanvas, P } from '../../../gallery/canvas'
 import { press } from '../../../gallery/docks'
-import { withDeals } from '../../../gallery/panels'
+import { withDeals, withPlanned } from '../../../gallery/panels'
 
 const OPEN = 'button[title="what this plane shows"]'
 
@@ -31,6 +31,16 @@ export default example({
       then: async () => {
         await press(OPEN)
         await press('[data-learn="filter-strip"] [data-key="first call"]')
+      },
+    }),
+    // A made type others are for, beside the customers (D-523): the cards for the night shift left.
+    'for one of a made type': onCanvas({
+      only: [P.product],
+      focus: P.product,
+      change: withPlanned,
+      then: async () => {
+        await press(OPEN)
+        await press('[data-learn="filter-strip"] [data-key="o-night"]')
       },
     }),
     'with links': onCanvas({ only: [P.product], focus: P.product, then: () => press(OPEN) }),

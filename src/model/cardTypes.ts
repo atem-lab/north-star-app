@@ -282,7 +282,7 @@ export const isScored = (id: string | null | undefined) => !!findType(id)?.lists
 // The type that plays a role (the six have one each).
 export const typeOfRole = (role: TypeRole): CardTypeDef | undefined => FOUNDER_PACK.find((t) => t.role === role)
 // The workspace's own types that play it, in the flow's order (a person's Segment beside the pack's customer).
-export const ownOfRole = (role: TypeRole): CardTypeDef[] => inFlow(ownTypes()).filter((t) => t.role === role)
+const ownOfRole = (role: TypeRole): CardTypeDef[] => inFlow(ownTypes()).filter((t) => t.role === role)
 // Every type with a plan (priority, impact, effort), the pack's first: what a priorities deck takes.
 export const plannedTypes = (): CardTypeDef[] => [...FOUNDER_PACK, ...inFlow(ownTypes())].filter((t) => t.abilities.plan)
 // The list a type shows on its face as it grows under the pointer (a competitor's features).

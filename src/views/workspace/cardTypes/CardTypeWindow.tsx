@@ -15,12 +15,12 @@ import { inFlow, typeWord, type CardTypeDef } from '../../../model/cardTypes'
 import { FIELD_KIND_SAID, sampleCard } from '../../../model/typeSample'
 import { PlaneCard } from '../cards/PlaneCard'
 import { CARD } from '../../../model/cards'
-import { FIELD_PLACES, listOf, OWN_FIELD_KINDS, OWN_TONES, ownTypeDef, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
+import { FIELD_PLACES, fieldsMax, listOf, OWN_FIELD_KINDS, OWN_TONES, ownTypeDef, PLAN_FIELDS, PLAN_KEYS, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
 import { TypeIcon } from '../../../ui/primitives/TypeIcon'
 import { TypeMark } from '../cards/TypeMark'
 import { TypeMap } from './TypeMap'
 import { TYPE_MAP } from './typeMapLayout'
-import { OWN_FACE_ROWS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPES_MAX } from '../../../model/limits'
+import { OWN_FACE_ROWS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPES_MAX } from '../../../model/limits'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import { Choice } from '../../../ui/primitives/Choice'
 import { Field } from '../../../ui/primitives/Field'
@@ -51,6 +51,7 @@ function abilities(t: CardTypeDef): string[] {
     t.abilities.parts && 'parts of its own kind',
     t.abilities.holds && 'holds other cards',
     t.abilities.plan && 'a plan it is rated on',
+    t.role === 'who' && 'other cards can be for it',
     t.abilities.tags && 'tags',
   ].filter((w): w is string => !!w)
 }
@@ -276,7 +277,8 @@ function OwnTypeForm({ doc, cards, rows, change, keep, remove }: { doc: CardType
   const [ask, setAsk] = useState<Ask | null>(null)
   const use = typeUse(cards, doc.id)
   const def = ownTypeDef(doc)
-  const fields: FieldShown[] = def.fields.map((f) => ({ key: f.key, label: f.label, kind: f.kind as OwnFieldKind, show: def.face.rows.includes(f.key) ? 'face' : 'panel', ...(f.kind === 'choice' ? { options: f.options ?? [] } : {}) }))
+  // Its plan's three come with the plan (below), not among the ones it names.
+  const fields: FieldShown[] = def.fields.filter((f) => !f.plan).map((f) => ({ key: f.key, label: f.label, kind: f.kind as OwnFieldKind, show: def.face.rows.includes(f.key) ? 'face' : 'panel', ...(f.kind === 'choice' ? { options: f.options ?? [] } : {}) }))
   // What's typed in it as stored, read safely (a crafted write may hold anything).
   const plural = typeof doc.plural === 'string' ? doc.plural : ''
   const tone = (OWN_TONES as readonly string[]).includes(doc.tone) ? (doc.tone as (typeof OWN_TONES)[number]) : undefined
@@ -298,6 +300,10 @@ function OwnTypeForm({ doc, cards, rows, change, keep, remove }: { doc: CardType
     if (!n) return go()
     setAsk({ title: `Take ${lost.join(', ')} away?`, line: `${cardsWord(n)} ${n === 1 ? 'has' : 'have'} it as ${f.label}; ${n === 1 ? 'it goes' : 'those go'} with it.`, confirm: 'take it away', go })
   }
+  const most = fieldsMax(doc)
+  // Why it can't be given a plan now, if so (the op refuses it): a field of its own by one of the plan's names, or no room.
+  const taken = fields.find((f) => PLAN_FIELDS.some((p) => p.key === f.key || norm(p.label) === norm(f.label)))
+  const noPlan = def.abilities.plan ? null : taken ? `Its field ${taken.label} stands where the plan’s would. Delete that field first.` : fields.length > fieldsMax({ plan: true }) ? `A type with a plan holds at most ${fieldsMax({ plan: true })} fields. Delete some first.` : null
   const onFace = fields.filter((f) => f.show === 'face').length
   const move = (i: number, by: number) => {
     const next = fields.map((f) => f.key)
@@ -372,8 +378,8 @@ function OwnTypeForm({ doc, cards, rows, change, keep, remove }: { doc: CardType
           )
         })}
         {/* As many as a type may hold (the op refuses one more): it says so instead of a row to add one. */}
-        {fields.length >= OWN_TYPE_FIELDS_MAX ? (
-          <Note>{`A type holds at most ${OWN_TYPE_FIELDS_MAX} fields. Delete one to add another.`}</Note>
+        {fields.length >= most ? (
+          <Note>{`A type${def.abilities.plan ? ' with a plan' : ''} holds at most ${most} fields. Delete one to add another.`}</Note>
         ) : (
           <AddRow onAdd={(label, kind, options) => change({ add: [{ label, kind, ...(options.length ? { options } : {}), show: onFace < OWN_FACE_ROWS_MAX ? 'face' : 'panel' }] })} />
         )}
@@ -393,6 +399,24 @@ function OwnTypeForm({ doc, cards, rows, change, keep, remove }: { doc: CardType
               setAsk({ title: `Stop ${def.plural} holding cards?`, line: `${cardsWord(n)} ${n === 1 ? 'holds' : 'hold'} other cards; they let go of them, the cards stay where they are.`, confirm: 'stop holding', go })
             }}
           />
+        </Row>
+        <Row label="has a plan" hint={noPlan ?? 'Priority, impact and effort on each card, so a priorities deck can rank them.'}>
+          <Checkbox
+            aria-label={`${def.name} has a plan`}
+            checked={def.abilities.plan}
+            disabled={!!noPlan}
+            onChange={(on) => {
+              if (on) return change({ plan: true })
+              // Switched off: what its cards are rated goes, asked first when any is.
+              const n = cards.filter((c) => c.type === doc.id && PLAN_KEYS.some((k) => c.values?.[k] !== undefined)).length
+              const go = () => change({ plan: false })
+              if (!n) return go()
+              setAsk({ title: `Take the plan off ${def.plural}?`, line: `${cardsWord(n)} ${n === 1 ? 'has' : 'have'} a priority, impact or effort; those go with it.`, confirm: 'take the plan off', go })
+            }}
+          />
+        </Row>
+        <Row label="others are for it" hint="Other cards can be for one of them, as for a customer, and a plane’s filter shows only those.">
+          <Checkbox aria-label={`Other cards are for ${def.plural}`} checked={def.role === 'who'} onChange={(on) => change({ role: on ? 'who' : null })} />
         </Row>
       </Section>
       {keep && <Keep name={def.plural} keep={keep} />}
