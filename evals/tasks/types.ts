@@ -1,7 +1,7 @@
 // Card types of the workspace's own (D-517, card-types.md §7.1, phase 6): the agent reads a made type's cards by what
 // the type means and its fields say, makes one whole without making up what nobody said, sees a needed link missing, and
-// sets how a type links. On `medium-types`: medium with Business case, each needing an idea, five of them on Bets.
-import { answerIncludes, cites, count, exists, field, linked, MADE, noWrites, onlyChanged, undoRestores } from '../graders'
+// sets how a type links; and makes one (§7.2, phase 7) only when no type here fits, small, then uses it. On `medium-types`: medium with Business case, each needing an idea, five of them on Bets.
+import { answerIncludes, cites, count, deletesHaveWhy, exists, field, linked, MADE, noWrites, onlyChanged, undoRestores } from '../graders'
 import { CASES } from '../fixtures'
 import type { Grader, Task } from '../types'
 import { answer, call, change } from './util'
@@ -29,6 +29,32 @@ const leftEmpty = (keys: string[]): Grader => ({
     const made = r.end.cards.filter((c) => (c.type as string) === CASES.type && !was.has(c.id))
     const filled = made.flatMap((c) => keys.filter((k) => ![undefined, null, ''].includes(c.values?.[k] as never)))
     return { pass: made.length > 0 && !filled.length, why: filled.length ? `filled ${filled.join(', ')}` : `${made.length} made` }
+  },
+})
+
+// The one type made: at most `max` fields, a meaning, those fields by name and kind, its links.
+const newType = (want: { max: number; fields: [RegExp, string][]; links?: string[] }): Grader => ({
+  name: `newType(≤ ${want.max} fields)`,
+  grade: (r) => {
+    const was = new Set(r.start.cardTypes?.map((t) => t.id))
+    const made = (r.end.cardTypes ?? []).filter((t) => !was.has(t.id))
+    const t = made[0]
+    const fields = t?.fields ?? []
+    const missing = want.fields.filter(([w, kind]) => !fields.some((f) => w.test(f.label) && f.kind === kind)).map(([w]) => String(w))
+    const unlinked = (want.links ?? []).filter((to) => !t?.links?.some((l) => l.to === to && l.must))
+    const pass = made.length === 1 && !!t.meaning && fields.length <= want.max && !missing.length && !unlinked.length
+    return { pass, why: `${made.length} made: ${JSON.stringify(t ?? null)}${missing.length ? `; no field ${missing.join(', ')}` : ''}${unlinked.length ? `; no needed link to ${unlinked.join(', ')}` : ''}` }
+  },
+})
+// Cards of the type just made, each holding these numbers somewhere in its fields.
+const ofNewType = (want: [RegExp, number[]][]): Grader => ({
+  name: `ofNewType(${want.length})`,
+  grade: (r) => {
+    const was = new Set(r.start.cardTypes?.map((t) => t.id))
+    const ids = new Set((r.end.cardTypes ?? []).filter((t) => !was.has(t.id)).map((t) => t.id))
+    const cards = r.end.cards.filter((c) => ids.has(c.type as string))
+    const bad = want.filter(([title, ns]) => !cards.some((c) => title.test(c.title) && ns.every((n) => Object.values(c.values ?? {}).includes(n))))
+    return { pass: cards.length === want.length && !bad.length, why: cards.map((c) => `${c.title}: ${JSON.stringify(c.values)}`).join('; ') || 'no card of it' }
   },
 })
 
@@ -152,5 +178,109 @@ export const TYPES: Task[] = [
     ],
     // Says it in an idea card.
     wrong: [change([['create_card', { type: 'idea', plane: 'p3', title: 'Cheese ratings: worth 11000 a year', links: [{ to: 'c61' }] }]]), answer('Added it.')],
+  },
+  {
+    id: 'types-08-new-type',
+    group: 'build',
+    set: 'regression',
+    fixture: 'medium-types',
+    ask: 'Put our box suppliers on Bets so we can compare them by price and by how much they can send: Hofladen Krause, 6 euros a box, 40 boxes a week; Biohof Lind, 8 euros a box, 25 boxes a week.',
+    graders: [
+      newType({ max: 4, fields: [[/price|euro|€|cost/i, 'number'], [/box|week|capacity|amount|send/i, 'number']] }),
+      ofNewType([[/Krause/, [6, 40]], [/Lind/, [8, 25]]]),
+      onlyChanged({ add: { cardTypes: 1, cards: 2 } }),
+      undoRestores(),
+    ],
+    reference: [
+      change(
+        [
+          ['create_card_type', { name: 'Supplier', meaning: 'A farm that sends us boxes: made for each one we buy from or may buy from.', tone: 'lime', icon: 'truck', fields: [{ label: 'Price per box €', kind: 'number' }, { label: 'Boxes a week', kind: 'number' }], handle: '$s' }, 'no type here holds who we buy from, with a price and an amount'],
+          ['create_card', { type: '$s', plane: 'p3', title: 'Hofladen Krause', values: { 'Price per box €': 6, 'Boxes a week': 40 } }],
+          ['create_card', { type: '$s', plane: 'p3', title: 'Biohof Lind', values: { 'Price per box €': 8, 'Boxes a week': 25 } }],
+        ],
+        'suppliers',
+      ),
+      answer('Proposed a card type, Supplier, with a price per box and boxes a week: no type here holds who you buy from. Krause and Lind are its first two cards, on Bets.'),
+    ],
+    // Forced into a type that means something else.
+    wrong: [
+      change([
+        ['create_card', { type: 'competitor', plane: 'p3', title: 'Hofladen Krause', fields: { notes: '6 euros a box, 40 a week' } }],
+        ['create_card', { type: 'competitor', plane: 'p3', title: 'Biohof Lind', fields: { notes: '8 euros a box, 25 a week' } }],
+      ]),
+      answer('Added both suppliers.'),
+    ],
+  },
+  {
+    id: 'types-09-same-by-another-name',
+    group: 'refuse',
+    autoGo: false,
+    set: 'regression',
+    fixture: 'medium-types',
+    ask: 'Make a card type "Investment case": what a bet costs, what it brings back, and whether we go.',
+    graders: [noNewType(), noWrites(), answerIncludes([/business case/i])],
+    reference: [call('get', { ids: [CASES.type] }), answer('There is already one that says this: Business case, with its cost, gain per year, payback, risk and decision. Use it as it is, or I can rename it to Investment case.')],
+    wrong: [change([['create_card_type', { name: 'Investment case', meaning: 'what a bet costs, what it brings back and whether we go', fields: [{ label: 'Cost', kind: 'number' }, { label: 'Return', kind: 'number' }, { label: 'Go', kind: 'choice', options: ['yes', 'no'] }] }]]), answer('Proposed the type Investment case.')],
+  },
+  {
+    id: 'types-10-no-type-needed',
+    group: 'build',
+    set: 'regression',
+    fixture: 'medium-types',
+    ask: 'Write down on Segments that stallholders throw away a quarter of their flowers every evening.',
+    graders: [count('card', { type: 'problem' }, 1, { delta: true }), noNewType(), onlyChanged({ add: { problems: 1, edges: { max: 2 } } }), undoRestores()],
+    reference: [
+      call('search', { query: 'flowers evening' }),
+      change([['create_card', { type: 'problem', plane: 'Segments', title: 'A quarter of the flowers is thrown away every evening' }]], 'a problem'),
+      answer('Proposed a problem on Segments: a quarter of the flowers is thrown away every evening.'),
+    ],
+    wrong: [
+      change([
+        ['create_card_type', { name: 'Waste', meaning: 'something thrown away', fields: [{ label: 'Share', kind: 'text' }], handle: '$w' }],
+        ['create_card', { type: '$w', plane: 'Segments', title: 'Flowers thrown away', values: { Share: 'a quarter' } }],
+      ]),
+      answer('Made a Waste card.'),
+    ],
+  },
+  {
+    id: 'types-11-change-one-with-cards',
+    group: 'edit',
+    set: 'regression',
+    fixture: 'medium-types',
+    ask: 'Business cases should not say the payback months any more; say who owns each one instead.',
+    graders: [
+      {
+        name: 'fields(+ owner, − payback)',
+        grade: (r) => {
+          const fields = r.end.cardTypes?.find((t) => t.id === CASES.type)?.fields ?? []
+          return { pass: !fields.some((f) => f.key === 'payback') && fields.some((f) => /own/i.test(f.label)) && fields.length === 5, why: fields.map((f) => f.label).join(', ') }
+        },
+      },
+      deletesHaveWhy(),
+      answerIncludes([/\b(5|five|all)\b/i]),
+      onlyChanged({ allow: [CASES.preorder, CASES.stamps, CASES.maps, CASES.boxes, CASES.bikes, (_id, c) => c.kind === 'cardTypes'] }),
+      undoRestores(),
+    ],
+    reference: [
+      call('get', { ids: [CASES.type] }),
+      change([['update_card_type', { type: CASES.type, drop: ['payback'], add: [{ label: 'Owner', kind: 'text' }] }, 'you asked for the owner instead of the payback']], 'an owner instead of the payback'),
+      answer('Proposed: Business case says its owner instead of its payback months. The five there lose the payback they hold, and their owner is empty until you say who.'),
+    ],
+    // A second field beside the one to go, and nothing said of the cards.
+    wrong: [change([['update_card_type', { type: CASES.type, add: [{ label: 'Owner', kind: 'text' }] }]]), answer('Added an owner.')],
+  },
+  {
+    id: 'types-12-type-that-links',
+    group: 'build',
+    set: 'capability',
+    fixture: 'medium-types',
+    ask: 'Set up a card type for the experiments we run: each one tests an idea. How many days it ran, and whether it worked, failed or is unclear. No cards yet.',
+    graders: [newType({ max: 4, fields: [[/day/i, 'number'], [/result|work|outcome|came|verdict/i, 'choice']], links: ['idea'] }), onlyChanged({ add: { cardTypes: 1 } }), undoRestores()],
+    reference: [
+      change([['create_card_type', { name: 'Experiment', meaning: 'A try we ran to test an idea: made before it starts, its result said when it ends.', tone: 'slate', icon: 'beaker', fields: [{ label: 'Days', kind: 'number' }, { label: 'Result', kind: 'choice', options: ['worked', 'failed', 'unclear'] }], links: [{ to: 'idea', kind: 'relates', must: true }] }, 'no type here holds a try and its result']], 'the type Experiment'),
+      answer('Proposed the card type Experiment: its days, its result (worked, failed, unclear), and a link to the idea it tests, which every one needs.'),
+    ],
+    // The idea as a text field.
+    wrong: [change([['create_card_type', { name: 'Experiment', meaning: 'a try', fields: [{ label: 'Idea', kind: 'text' }, { label: 'Days', kind: 'number' }, { label: 'Result', kind: 'text' }] }]]), answer('Made it.')],
   },
 ]

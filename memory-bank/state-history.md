@@ -1967,3 +1967,12 @@ on main; pushed by another session's push; the rules deployed 2026-12-18, the wo
 - Next, measured on a throwaway build: the agent as a part, its orb at once: about 93 KB off a workspace. To solve: ⌘J,
   `/` and `?agent=` before it's here, a run going on the server, asking for it ahead; then preview.ts apart from the
   canvas, about 25 KB more (reckoned from the imports, not built).
+
+## Done (card types phase 7, the agent makes types, 2026-12-19)
+- create_card_type takes `links`; its description says when to make a type and to say why. The change's line for a type
+  says each part and how many cards are of it (src/agent/typeWords.ts); under it the real card of the type with its
+  fields (cards/TypeSample.tsx). `describe it` in `+ new type` (state/askAgent.ts) closes the windows and asks the agent.
+- Fault found by the evals: a card of a type made in the same call was refused (`$s isn't a card type`), though the op
+  told the model to use the handle; handles and type names are now read where a card's type goes.
+- Evals types-08 to 12; on the stub 140 tasks, 0 failed, 14 unjudged, wrong ones all fail. Not run on a real model: the
+  user's credit. Seen in headless Chrome, dark and light.

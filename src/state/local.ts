@@ -24,6 +24,7 @@ export const KEY = {
   snap: 'north-star.snap',
   guides: 'north-star.guides',
   settingsAt: 'north-star.settings-at',
+  askAgent: 'north-star.ask-agent',
   panelWidth: 'north-star.panel.width',
   docsView: 'north-star.docs.view',
   pdfDark: 'north-star.pdf.dark',

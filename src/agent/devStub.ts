@@ -41,6 +41,7 @@ import { skillOfPlan, skillStep } from './devStubSkills'
 import { STEER_HEAD } from './loop'
 import { isResearcher } from './stubModel'
 import { cut } from '../model/words'
+import { OWN_TYPE_NAME_MAX } from '../model/limits'
 
 export const DEV_STUB_MARK = 'north-star:agent-dev-stub'
 
@@ -153,7 +154,8 @@ const startupName = (env: Env) => env.getWs().workspace?.name?.trim() || 'your s
 function nextStep(env: Env, ask: string, step: number, results: { name: string; content: string }[], before = '', canWrite = true): Step {
   const last = results[results.length - 1]?.content ?? ''
   const kind = pickScript(ask, before)
-  const why = (t: string) => t.split('\n')[0].replace(/[.\s]+$/, '')
+  // A refusal's first line, with the one under it when that says the reason.
+  const why = (t: string) => t.split('\n').slice(0, /:\s*$/.test(t.split('\n')[0]) ? 2 : 1).join(' ').replace(/[.\s]+$/, '')
   if (kind === 'web')
     return {
       answer: [
@@ -256,6 +258,16 @@ function nextStep(env: Env, ask: string, step: number, results: { name: string; 
         PLAN_MARK,
       ].join('\n'),
     }
+  }
+  // A card type from its words (the card types window's `describe it`): `Suppliers: price per box, boxes a week`.
+  if (kind === 'edit' && /\bcard type\b/i.test(ask)) {
+    const said = ask.replace(/^.*?card type( for this)?:?\s*/i, '').trim()
+    const [head, rest = ''] = said.split(/:\s*/)
+    const name = cut((quoted(ask) ?? head).replace(/^the\s+/i, '').replace(/s$/, '').trim() || 'Thing', OWN_TYPE_NAME_MAX)
+    const fields = rest.split(/,| and /).map((f) => f.replace(/\.$/, '').trim()).filter(Boolean).slice(0, 4).map((label) => ({ label, kind: /price|cost|how many|number|days|boxes/i.test(label) ? 'number' : 'text' }))
+    if (step === 0) return { calls: [{ name: 'change', args: { ops: [{ op: 'create_card_type', args: { name: name[0].toUpperCase() + name.slice(1), meaning: said, fields }, why: 'no type here holds it' }], summary: 'a card type' } }], text: 'Making the type.' }
+    if (results[results.length - 1]?.name === 'change' && /^Proposed/.test(last)) return { answer: 'The card type is in the preview, with a card of it: apply it, or say what to change.' }
+    return { answer: `I couldn't make it: ${why(last)}. Nothing changed.` }
   }
   if (kind === 'edit') {
     const type = TYPES.find((t) => new RegExp(`\\b${t}`, 'i').test(ask)) ?? 'idea'

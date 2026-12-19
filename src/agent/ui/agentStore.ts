@@ -59,6 +59,7 @@ import type { DiffLine } from '../../model/notes'
 import { useDocUi } from '../../views/workspace/documents/Documents'
 import { cut } from '../../model/words'
 import { whenWhole } from '../../state/whole'
+import type { CardTypeDoc } from '../../model/ownTypes'
 
 
 // ---- What the chat shows
@@ -67,7 +68,7 @@ export type StepLine = { id: string; label: string; running: boolean; ok?: boole
 
 // `on`: ticked; off, either the person unticked it (`off`) or it needs one that is (`needs`: those items).
 // `diff`: an agent-notes change's lines (S16), shown in the preview as + / −.
-export type ChangeLine = { id: string; line: string; strike?: string; where: string; delete: boolean; why?: string; on: boolean; needs?: string[]; needsWords?: string[]; kind: string; op: string; sign: '+' | '~' | '−'; diff?: DiffLine[]; doc?: { title: string; shared: boolean } }
+export type ChangeLine = { id: string; line: string; strike?: string; where: string; delete: boolean; why?: string; on: boolean; needs?: string[]; needsWords?: string[]; kind: string; op: string; sign: '+' | '~' | '−'; diff?: DiffLine[]; doc?: { title: string; shared: boolean }; type?: CardTypeDoc }
 
 export type Entry =
   // `steer`: sent while the agent worked (D-328), handed to it between its steps; `auto`: the app's own go-on to the
@@ -433,6 +434,7 @@ const lineOf = (i: ChangeItem, on: boolean, needs?: string[], all?: ChangeItem[]
   ...(i.why ? { why: i.why } : {}),
   ...(i.diff ? { diff: i.diff } : {}),
   ...(i.doc ? { doc: i.doc } : {}),
+  ...(i.type ? { type: i.type } : {}),
   ...(needs?.length ? { needs, needsWords: needs.map((n) => { const x = all?.find((y) => y.id === n); return x ? wordsOfItem(x) : n }) } : {}),
 })
 const linesOf = (cs: Changeset): ChangeLine[] => cs.items.map((i) => lineOf(i, true))

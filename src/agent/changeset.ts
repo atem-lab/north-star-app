@@ -42,11 +42,13 @@ import { colName, type Column, type TableSetup } from '../model/table'
 import { tableRows } from '../model/lens'
 import { lineDiff, notesOf, NOTES_ID, NOTES_TITLE, type DiffLine } from '../model/notes'
 import { cut, plural } from '../model/words'
-import { listOf, ownTypeDef, rowName, type ListRow } from '../model/ownTypes'
+import { listOf, ownTypeDef, rowName, type ListRow, type CardTypeDoc } from '../model/ownTypes'
 import { typeWord } from '../model/cardTypes'
+import { typeChangeSaid } from './typeWords'
 
 // Handles are read under id keys, and `handle` itself (buildBatch's own default) is never resolved.
-const HANDLE_KEYS: ReadonlySet<string> = ID_KEYS
+// A card's `type` too: a type made earlier in the call is named by its handle (create_card_type).
+const HANDLE_KEYS: ReadonlySet<string> = new Set([...ID_KEYS, 'type'])
 
 // One op as the change tool hands it over: args already checked and with real ids (handles stay `$a`), and the agent's
 // reason (required for deletes).
@@ -88,6 +90,8 @@ export type ChangeItem = {
   diff?: DiffLine[]
   // A new document's title and whether it's shared (create_document, D-381).
   doc?: { title: string; shared: boolean }
+  // A card type made or changed, as it would be (phase 7): the preview draws a card of it and its fields.
+  type?: CardTypeDoc
   // The words in `line` to strike (S17: a merge strikes only the merged card's name).
   strike?: string
 }
@@ -138,6 +142,9 @@ function clearsValues(plan: Plan, before: WorkspaceCtx, after: WorkspaceCtx): bo
   )
 }
 
+// The ops that make or change a card type, shown as a card of it.
+const TYPE_OPS = new Set(['create_card_type', 'update_card_type'])
+
 // The ops whose delete is known only once built.
 const clearsValuesOp = (op: string) => op === 'update_card_type'
 
@@ -145,13 +152,6 @@ const clearsValuesOp = (op: string) => op === 'update_card_type'
 function typeWordIn(ws: WorkspaceCtx, type: string | undefined): string {
   const own = type ? (ws.cardTypes ?? []).find((t) => t.id === type) : undefined
   return own ? ownTypeDef(own).name : type ? typeWord(type) : 'card'
-}
-
-// How a type links, in a preview: the others by name (`links to idea (for, every one needs it)`).
-function linksSaid(ws: WorkspaceCtx, type: string): string {
-  const doc = (ws.cardTypes ?? []).find((t) => t.id === type)
-  const links = doc ? ownTypeDef(doc).relations : []
-  return links.length ? `links to ${links.map((r) => `${oneLine(typeWordIn(ws, r.to), 30)} (${r.kind}${r.expected ? ', every one needs it' : ''})`).join(', ')}` : 'links to no type'
 }
 
 // A list's row in a preview: what its list calls one (`product`) and its name; `row` when the list is gone.
@@ -322,7 +322,7 @@ function wordsOf(n: Named, ids: Ids | undefined, id: string, ch: Change, item: R
   switch (ch.kind) {
     case 'cardTypes':
       // The op's label names it (`add card type Partner`): its words are what it means.
-      return ch.change === 'added' && typeof item.meaning === 'string' && item.meaning ? q(item.meaning, 80) : `${v} card type ${q(String(item.name ?? ''), 50)}${fs.includes('links') ? `: ${linksSaid(n.ws, id)}` : ''}`
+      return ch.change === 'added' && typeof item.meaning === 'string' && item.meaning ? q(item.meaning, 80) : ch.change === 'changed' && ch.was ? typeChangeSaid({ ...(ch.was as CardTypeDoc), id }, item as CardTypeDoc, n.ws.cards.filter((c) => c.type === id).length, (t) => oneLine(typeWordIn(n.ws, t), 30)) : `${v} card type ${q(String(item.name ?? ''), 50)}`
     case 'edges': {
       const e = item as { fromId?: string; toId?: string; kind?: string }
       return `${ch.change === 'added' ? 'new link' : ch.change === 'removed' ? 'link removed' : 'link changed'} ${e.kind ?? ''}: ${cardName(n, e.fromId)} → ${cardName(n, e.toId)}${fields}`
@@ -504,6 +504,8 @@ function itemsOf(groups: Group[], built: Built[], live: WorkspaceCtx, ids: Ids |
         ws = after
         return
       }
+      const typeId = TYPE_OPS.has(s.op) ? plan.writes.find((w) => w.coll === 'cardTypes')?.id : undefined
+      const type = typeId ? (after.cardTypes ?? []).find((t) => t.id === typeId) : undefined
       items.push({
         id: s.item,
         call: g.call,
@@ -518,6 +520,7 @@ function itemsOf(groups: Group[], built: Built[], live: WorkspaceCtx, ids: Ids |
         made,
         dependsOn,
         delete: del,
+        ...(type ? { type } : {}),
         ...(s.why ? { why: s.why } : {}),
       })
       ws = after

@@ -246,7 +246,7 @@ it is built (§9, phase 0).
   the workspace and leaves unknown ones empty with a note.
 
 ### 7.2 Making types (phase 7)
-- New ops: `create_card_type`, `update_card_type`. They go through the preview like every change (D-312, D-333): the
+- Ops: `create_card_type`, `update_card_type`. They go through the preview like every change (D-312, D-333): the
   preview shows the type as the sample card and its fields, and the cards it would make with it; accepting is one undo
   step.
 - When: the agent first checks if an existing type's meaning fits (also near names: "Supplier" vs "Vendor"). Only when
@@ -464,7 +464,18 @@ Not in this phase: the agent reading these links or saying what's missing (phase
 
 Not in this phase: a role on a made type (no place to set one yet, so skills still name the six's); making types (phase 7).
 
-**Phase 7: the agent makes types.** §7.2, evals first; the window's `describe it`.
+**Phase 7: the agent makes types.** §7.2, evals first; the window's `describe it`. Built 2026-12-19, measured on the stub only.
+
+| Step | What | Where |
+|---|---|---|
+| 7.1 | **The evals**: five tasks (a type when none fits, one there under another name, none needed, one changed with cards of it, one that links), each with a wrong answer that fails. | evals/tasks/types.ts |
+| 7.2 | **Made well.** create_card_type takes `links`, and says when to make one and why; a card of it in the same call by its handle; a type by its name where a card's type goes. A change says each part and how many cards are of it. | ops/cardTypes.ts, registry.ts, agent/change.ts, changeset.ts, typeWords.ts |
+| 7.3 | **Shown.** Under the change's line, the real card of the type on made-up values, its fields, links and what it holds. | cards/TypeSample.tsx, model/typeSample.ts |
+| 7.4 | **`describe it`** in the window's `+ new type`: the windows give way to the agent, which takes it as the person's message; nothing is made until it is applied. | CardTypeWindow.tsx, state/askAgent.ts |
+| 7.5 | **Lesson, what's new, a flow, two situations.** | onboarding/, tests/flows, cardTypes.situation.ts |
+| 7.6 | **Measured** on real models, with 6.5 (paid: the user's). | evals/ |
+
+Not in this phase: `describe it` for a type already there (say it to the agent); `from a template` (§6).
 
 **Phase 8: the rest of the app reads any type.** §8's table, one lens at a time.
 

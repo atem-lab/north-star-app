@@ -1,0 +1,22 @@
+// A card type shown before any card is of it: a card of it on made-up values, and its fields' kinds in words. The card
+// types window's live card and the agent's preview of a type it makes or changes (docs/specs/card-types.md §6, §7.2).
+import type { CardTypeDef, TypeField } from './cardTypes'
+import type { Card } from './cards'
+
+export const FIELD_KIND_SAID: Record<TypeField['kind'], string> = {
+  text: 'text',
+  long: 'long text',
+  number: 'a number',
+  choice: 'one of a few',
+  choices: 'several words',
+  scale: 'a scale',
+  date: 'a date',
+  link: 'a link',
+  check: 'yes or no',
+  person: 'a person',
+}
+
+export function sampleCard(t: CardTypeDef): Card {
+  const values = Object.fromEntries(t.fields.filter((f) => f.kind !== 'choices').map((f) => [f.key, f.options?.[0] ?? (f.kind === 'number' ? 12 : 'example')])) as Card['values']
+  return { id: `sample-${t.id}`, type: t.id as Card['type'], pieceId: 'p', title: t.placeholder || `A ${t.name.toLowerCase()}`, x: 0, y: 0, ...(t.fixed ? {} : { values }) }
+}

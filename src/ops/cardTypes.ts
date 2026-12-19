@@ -26,6 +26,8 @@ export type CreateCardTypeArgs = {
   // A list inside its cards (phase 4.2): what a row is called, its fields besides its name, the choice it's grouped by
   // (by label).
   list?: { one: string; many?: string; fields?: { label: string; kind?: string; options?: string[] }[]; groupBy?: string }
+  // The types its cards link to (D-517).
+  links?: LinkSteps['set']
   handle?: string
   // A person making one in the card types window names it first and says what it means after; the agent always says.
   meaningLater?: boolean
@@ -105,6 +107,10 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
     ...(args.list ? { list: newList(OP, args.list) } : {}),
     createdAt: ctx.now,
     createdBy: ctx.actor.uid,
+  }
+  if (args.links !== undefined) {
+    const links = linksAfter(OP, doc, { set: args.links }, new Set(here.map((t) => t.id)))
+    if (links.length) doc.links = links
   }
   const { id: _id, ...set } = doc
   return { op: OP, label: `add card type ${name}`, writes: [{ coll: 'cardTypes', id, set }], ids: { [handleOf(args)]: id }, meta: { kind: 'card type' } }

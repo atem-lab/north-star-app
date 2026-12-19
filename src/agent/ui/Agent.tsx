@@ -17,6 +17,8 @@ import { useAuth } from '../../data/auth'
 import { KIND_NAME, kindOfPiece } from '../../model/pieces'
 import { Appear } from '../../ui/primitives/Appear'
 import { Select } from '../../ui/patterns/Select'
+import { TypeSample } from '../../views/workspace/cards/TypeSample'
+import { onAskAgent } from '../../state/askAgent'
 import { openSettingsAt } from '../../ui/patterns/SettingsButton'
 import { useWs } from '../../views/workspace/canvas/context'
 import { documentsOf, listed, useDocUi } from '../../views/workspace/documents/Documents'
@@ -120,6 +122,8 @@ export function Agent() {
   // After the attach (it closes the agent), so what the address says opens it.
   useAgentAddress(wid, user?.id)
   useEffect(() => () => agentActions.detach(), [])
+  // Something said to it from elsewhere in the app (the card types window's `describe it`).
+  useEffect(() => onAskAgent((text) => agentActions.send(text)), [])
 
   // A thing opened from the whole window (a card named in an answer, a document read) is seen on the canvas: the box again.
   const front = useRightColumn((s) => s.front)
@@ -1044,7 +1048,7 @@ function ChangeRow({ i, live, current, onGo }: { i: ChangeLine; live: boolean; c
     )
   }
   return (
-    <li className={styles.item} data-diff={i.diff ? '' : undefined} data-delete={i.delete || undefined} data-off={!i.on || undefined} data-current={current || undefined}>
+    <li className={styles.item} data-diff={i.diff || i.type ? '' : undefined} data-delete={i.delete || undefined} data-off={!i.on || undefined} data-current={current || undefined}>
       {live && (
         <Checkbox
           checked={i.on}
@@ -1063,6 +1067,7 @@ function ChangeRow({ i, live, current, onGo }: { i: ChangeLine; live: boolean; c
         {i.needs && <span className={styles.needs}> · off: it needs {(i.needsWords ?? i.needs).join('; ')}</span>}
       </span>
       {i.diff && <NotesDiff lines={i.diff} />}
+      {live && i.on && i.type && <TypeSample type={i.type} />}
     </li>
   )
 }
