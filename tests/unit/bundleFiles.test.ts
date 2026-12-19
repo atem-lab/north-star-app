@@ -30,6 +30,15 @@ describe('files in a bundle', () => {
     expect(clean?.summary).not.toHaveProperty('path')
   })
 
+  it('a recording keeps what is said in it, in order, and nothing of how it was written', () => {
+    const rec = { id: 'd1', kind: 'audio', title: 'Jana', contentType: 'audio/mp4', size: 7, words: 99, file: 'files/d1/jana.m4a' }
+    const lines = [{ t: 12, text: 'Ten loaves.', extra: 1 }, { t: 0, text: 'We met Jana.' }, { t: 'x', text: 'no' }, { t: 30, text: '', failed: true }, { t: 40, text: '' }]
+    const clean = cleanFileDocument({ ...rec, body: { lines, writing: { state: 'working' } } as never }, 9, ids)
+    expect(clean?.body).toEqual({ lines: [{ t: 0, text: 'We met Jana.' }, { t: 12, text: 'Ten loaves.' }, { t: 30, text: '', failed: true }] })
+    expect(clean?.summary.words).toBe(5)
+    expect(cleanFileDocument(rec, 9, ids)?.summary).not.toHaveProperty('words')
+  })
+
   it('refuses one that names no file, a wrong type or a path outside files/', () => {
     const base = { id: 'd1', kind: 'image', title: 'Shelf', contentType: 'image/png', size: 7 }
     expect(cleanFileDocument(base, 9, ids)).toBeNull()

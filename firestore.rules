@@ -755,6 +755,15 @@ service cloud.firestore {
             && isMember(wid) && (isNotes(summaryAfter())
               ? (canEdit(wid) && notesBody(request.resource.data))
               : (summaryAfter().uid == request.auth.uid || (summaryAfter().shared == true && isOwner(wid))));
+          // A recording's words (D-521) are the server's to write (functions/src/writeOut.ts). A browser puts them back
+          // only with the recording itself: an undone delete, an import.
+          function writtenOut(b) {
+            return b.keys().hasOnly(['lines', 'writing']) && b.lines is list && b.lines.size() <= 1500
+              && (!('writing' in b) || b.writing is map);
+          }
+          allow create: if part == 'body' && writtenOut(request.resource.data) && isMember(wid)
+            && !exists(/databases/$(database)/documents/workspaces/$(wid)/documents/$(id)) && summaryAfter().kind == 'audio'
+            && (summaryAfter().uid == request.auth.uid || (summaryAfter().shared == true && isOwner(wid)));
           // The agent notes' text (S16); a .md's, written in the app (D-373), by whoever may write it, only its text.
           allow update: if part == 'body' && isMember(wid)
             && (isNotes(summaryAfter())

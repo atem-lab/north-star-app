@@ -39,7 +39,9 @@ export async function exportWorkspace(wid: string, uid: string, workspace: { nam
         files[file] = await bytes(String(path))
         const thumb = typeof thumbPath === 'string' ? `files/${d.id}/thumb.webp` : undefined
         if (thumb) files[thumb] = await bytes(String(thumbPath)).catch(() => new Uint8Array())
-        return { ...rest, file, ...(thumb && files[thumb].length && { thumb }) }
+        // What is said in a recording, written out (D-521); not how the writing went.
+        const lines = d.kind === 'audio' ? ((await fetchDoc(bodyRef(wid, d.id))).data() as DocBody | undefined)?.lines : undefined
+        return { ...rest, file, ...(lines?.length && { body: { lines } }), ...(thumb && files[thumb].length && { thumb }) }
       } catch {
         return null
       }

@@ -692,6 +692,23 @@ await deny('a recording of a type that is no sound', () => sound(bob, 's3', { co
 await deny('a sound said to be an image', () => setDoc(docDoc(bob.fs, 's3'), { ...docOf(bob, { kind: 'image', contentType: 'audio/mp4' }) }))
 await deny('a wave of more bars than kept', () => sound(bob, 's3', { peaks: Array(201).fill(1) }))
 await deny('a wave on a .md', () => saveDoc(bob, 's4', { peaks: [1] }))
+// What is said in it (D-521): the server writes it; a browser only with the recording itself.
+const written = { lines: [{ t: 0, text: 'Ten loaves.' }], writing: { state: 'done', run: 'r', by: 'x', at: 1, updatedAt: 1, done: 1, total: 1 } }
+const withWords = (who, id, b = written, extra = {}) => {
+  const { words: _w, excerpt: _e, ...d } = docOf(who, { kind: 'audio', contentType: 'audio/mp4', size: 2048, duration: 62, words: 2, path: `workspaces/${wid}/documents/${id}/talk.m4a`, ...extra })
+  const w = writeBatch(who.fs)
+  w.set(docDoc(who.fs, id), d)
+  w.set(docBody(who.fs, id), b)
+  return w.commit()
+}
+await deny('its author writes words into a recording', () => setDoc(docBody(bob.fs, 's1'), written))
+await allow('a recording brought back with its words', () => withWords(bob, 's5'))
+await deny('its words changed after', () => setDoc(docBody(bob.fs, 's5'), { lines: [] }))
+await deny('a recording brought back with more lines than kept', () => withWords(bob, 's6', { lines: Array(1501).fill({ t: 0, text: '' }) }))
+await deny('a recording brought back with a field nobody knows', () => withWords(bob, 's6', { ...written, by: 'x' }))
+await deny('an outsider brings a recording back', () => withWords(carol, 's6'))
+await deny('a .md with lines', () => saveDoc(bob, 's6', {}, written))
+await deny('another member reads a private recording’s words', () => getDoc(docBody(alice.fs, 's5')))
 await deny('nothing else is stored', () => uploadBytes(fileRef(bob.st, 'elsewhere/plan.pdf'), pdf, asPdf))
 // Folders of documents (D-415), content like the rest: owners and editors make and change them; a document moved by its author, or by an owner
 // or editor once it's shared.

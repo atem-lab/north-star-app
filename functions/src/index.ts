@@ -955,6 +955,38 @@ export const runAgent = onTaskDispatched(
   },
 )
 
+// ---- A recording written out (D-521, docs/specs/media.md §8e; writeOut.ts) ----
+
+const WRITE_OUT_QUEUE = 'locations/europe-west1/functions/runWriteOut'
+export const writeOut = onCall(agentCall, (req) => {
+  const who = callerOf(req)
+  return answered(async ({ deps }) => {
+    const { startWriteOut } = await import('./writeOut')
+    return startWriteOut(who, req.data, {
+      ...deps,
+      enqueue: async (job) => {
+        await getFunctions().taskQueue(WRITE_OUT_QUEUE).enqueue({ ...job }, { dispatchDeadlineSeconds: RUN_SECONDS })
+      },
+    })
+  })
+})
+
+// Once: what it has written is kept as it goes, and asking again is the person's.
+export const runWriteOut = onTaskDispatched({ secrets: [AI_KEY_SECRET], timeoutSeconds: RUN_SECONDS, memory: '1GiB', cpu: 1, concurrency: 1, maxInstances: 5, retryConfig: { maxAttempts: 1 }, rateLimits: { maxConcurrentDispatches: 5 } }, async (req) => {
+  const { workWriteOut } = await import('./writeOut')
+  const { default: ffmpeg } = await import('ffmpeg-static')
+  const wrote = await workWriteOut(req.data as Parameters<typeof workWriteOut>[0], {
+    db: db(),
+    secret: AI_KEY_SECRET.value(),
+    openai: OPENAI,
+    ffmpeg: ffmpeg as unknown as string,
+    fetchFile: async (path, to) => void (await getStorage().bucket().file(path).download({ destination: to })),
+    log: (what, more) => logger.info(what, more ?? {}),
+    deadline: Date.now() + RUN_SECONDS * 1000 - 60_000,
+  })
+  logger.info('write out ended', { wrote })
+})
+
 // Runs left by a worker that died, own keys left behind, live nodes of runs that ended (agent/serve.ts).
 export const sweepAgent = onSchedule({ schedule: 'every 5 minutes', timeZone: 'Europe/Berlin', secrets: [AI_KEY_SECRET, RESEND_API_KEY], memory: '512MiB' }, async () => {
   const { serve, deps } = await agent()

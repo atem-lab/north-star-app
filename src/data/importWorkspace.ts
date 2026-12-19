@@ -330,7 +330,7 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
       skipped++
       continue
     }
-    files.push([[doc(col('documents'), id), { ...clean.summary, path, ...(thumb && { thumbPath: `${at}/thumb.webp` }), uid, name: clean.summary.name ?? name }]])
+    files.push([[doc(col('documents'), id), { ...clean.summary, path, ...(thumb && { thumbPath: `${at}/thumb.webp` }), uid, name: clean.summary.name ?? name }], ...(clean.body ? [[doc(col('documents'), id, 'content', 'body'), clean.body] as Write] : [])])
   }
   docWrites.push(...files)
 

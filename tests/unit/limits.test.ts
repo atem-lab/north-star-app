@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import * as L from '../../src/model/limits'
 // Named apart from `L`: knip reads `L.X` as the only names `L` is used for, and would call the rest unused.
-import { AUDIO_BYTES_MAX, FILE_BYTES_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_ID_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX } from '../../src/model/limits'
+import { AUDIO_BYTES_MAX, SPOKEN_LINES_MAX, FILE_BYTES_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_ID_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX } from '../../src/model/limits'
 import { base64Length } from '../../src/model/base64'
 
 const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8')
@@ -44,6 +44,7 @@ const CASES: [keyof typeof L, () => number][] = [
   ['TAGS_MAX', () => num(body('validCard'), list('d.tags'))],
   ['REGIONS_MAX', () => num(body('packValues'), list('v.regions'))],
   ['FILE_BYTES_MAX', () => num(body('validDoc'), /d\.kind == 'audio' \? \d+ : (\d+)/)],
+  ['SPOKEN_LINES_MAX', () => num(body('writtenOut'), /b\.lines\.size\(\) <= (\d+)/)],
   ['AUDIO_BYTES_MAX', () => num(body('validDoc'), /d\.kind == 'audio' \? (\d+) :/)],
   ['PEAKS_MAX', () => num(body('validDoc'), list('d.peaks'))],
   ['ID_MAX', () => num(body('validCard'), /isText\(d\.pieceId, (\d+)\)/)],
@@ -111,6 +112,7 @@ const CLIENT_ONLY: Partial<Record<keyof typeof L, string>> = {
   MEMBERS_LISTED: 'how many people a picker loads, not data',
   CHANGES_READ: 'how many changes the agent reads, not data',
   MEMBERS_READ: 'how many people the agent reads, not data',
+  SPOKEN_TEXT_MAX: "a line of a recording's words, inside the lines list: the server cuts it (functions/src/writeOut.ts), and so does an import",
   MOVE_SAID_MAX: "RTDB's agentCtl rule, held by tests/rules.test.mjs",
   KEY_ALLOWED_MAX: 'setWorkspaceAi imports it (D-434: ai/config is written by the functions only)',
   KEY_MODELS_MAX: 'setWorkspaceAi imports it (D-434: ai/config is written by the functions only)',

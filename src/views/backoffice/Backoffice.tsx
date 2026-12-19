@@ -11,6 +11,7 @@ import { csv, forecast, type Board, type BoardPerson } from '../../agent/labBoar
 import { centsTyped, eurText, microToCents } from '../../agent/money'
 import { KeyForm } from '../workspace/settings/WorkspaceKeySettings'
 import { KNOWN_MODELS } from '../../agent/models'
+import { WRITE_OUT_MINUTE, WRITE_OUT_MODEL } from '../../model/writeOut'
 import { useHoldPage } from '../../state/curtain'
 import { backofficePage } from '../../app/app.parts'
 import { Button } from '../../ui/primitives/Button'
@@ -505,6 +506,14 @@ function KeyAndLimits({ board, busy, act }: Ctx) {
               />
             ))}
           </div>
+        </Row>
+        <Row label="recordings written out" hint={`${WRITE_OUT_MODEL}, $${WRITE_OUT_MINUTE / 1e6} a minute of sound.`}>
+          <Checkbox
+            aria-label="recordings written out with North Star's key"
+            checked={models.includes(WRITE_OUT_MODEL)}
+            disabled={busy}
+            onChange={(on) => void act(() => setLab({ models: on ? [...models, WRITE_OUT_MODEL] : models.filter((x) => x !== WRITE_OUT_MODEL) }), on ? 'Recordings on.' : 'Recordings off.')}
+          />
         </Row>
       </Section>
       {ask && (

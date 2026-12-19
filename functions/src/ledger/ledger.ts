@@ -55,12 +55,13 @@ export type Who = { source: Source; uid: string; wid: string | null; run: string
 const euros = (cents: number) => `€${(cents / 100).toFixed(2)}`
 
 // Holds what a call may cost and opens its entry; the output it may write comes back. Throws LimitReached, in words.
-export async function hold(db: Firestore, w: Who, o: { input: number; searches: number; asked?: number; limits?: Limits; now?: number }): Promise<Hold> {
+// `flat`: what isn't paid by tokens (a recording written out, by the minute, D-521): that much, or not at all.
+export async function hold(db: Firestore, w: Who, o: { input: number; searches: number; asked?: number; flat?: number; limits?: Limits; now?: number }): Promise<Hold> {
   const now = o.now ?? Date.now()
   const month = monthOf(now)
   const limited = w.source !== 'own'
   if (o.input > INPUT_MAX) throw new LimitReached('This request is too long for the agent; start a new chat.', 'big')
-  if (limited && !priced(w.model)) throw new LimitReached(`${w.model} has no known price, so it can't run on a key with a limit.`, 'unpriced')
+  if (limited && o.flat === undefined && !priced(w.model)) throw new LimitReached(`${w.model} has no known price, so it can't run on a key with a limit.`, 'unpriced')
   const rate = limited ? await rateOf(db, month) : USD_PER_EUR
   const ids = { person: meterId(w.source, month, { uid: w.uid, wid: w.wid }), total: w.source === 'own' ? null : meterId(w.source, month, { uid: null, wid: w.wid }) }
   const call = newCallId(db)
@@ -71,7 +72,7 @@ export async function hold(db: Firestore, w: Who, o: { input: number; searches: 
     const room = (m: Meter, cents?: number) => (cents === undefined ? Infinity : centsToMicro(cents, rate) - m.spent - m.reserved)
     const left = Math.min(limited ? room(person, o.limits?.person) : Infinity, total ? room(total, o.limits?.total) : Infinity)
     const searches = left === Infinity ? o.searches : searchesFor(w.model, left, o)
-    const maxOutput = left === Infinity ? Math.min(o.asked ?? 32_000, 32_000) : outputFor(w.model, left, { ...o, searches })
+    const maxOutput = o.flat !== undefined ? (left >= o.flat ? 0 : null) : left === Infinity ? Math.min(o.asked ?? 32_000, 32_000) : outputFor(w.model, left, { ...o, searches })
     if (maxOutput === null) {
       const which = room(person, o.limits?.person) <= room(total!, o.limits?.total) ? 'person' : 'total'
       bump(tx, db, ids.person, person, { refused: which })
@@ -83,7 +84,7 @@ export async function hold(db: Firestore, w: Who, o: { input: number; searches: 
         which,
       )
     }
-    const reserved = limited ? worstCase(w.model, { input: o.input, output: maxOutput, searches }) : 0
+    const reserved = limited && o.flat !== undefined ? o.flat : limited ? worstCase(w.model, { input: o.input, output: maxOutput, searches }) : 0
     tx.create(callRef(db, call), { ...w, status: 'open', reserved, asked: { input: o.input, searches: o.searches }, cost: 0, input: 0, cached: 0, cacheWrite: 0, output: 0, reasoning: 0, searches: 0, at: now } satisfies Call)
     bump(tx, db, ids.person, person, { reserved })
     if (total && ids.total) bump(tx, db, ids.total, total, { reserved })
