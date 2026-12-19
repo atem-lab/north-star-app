@@ -222,7 +222,7 @@ const taskFields = (nullable: boolean): Record<string, ArgSchema> => {
 }
 const deckSpec = obj(
   {
-    template: { type: 'string', enum: DECK_TEMPLATES, description: 'tasks: todo · doing · done; features: features by status; priorities: features and packages, effort × impact, corners named' },
+    template: { type: 'string', enum: DECK_TEMPLATES, description: 'tasks: todo · doing · done; features: features by status; priorities: features, packages and types with a plan, effort × impact, corners named' },
     holds: { type: 'string', enum: ['tasks', 'cards'], description: 'tasks (default) or cards from the planes' },
     columns: { type: 'array', items: { anyOf: [s('its name'), obj({ name: s(), limit: n('most tasks it should hold'), done: b('the finished column') }, ['name'])] }, description: 'tasks: its columns, left to right (left out: todo · doing · done)' },
     finished: s('tasks: the finished column, by name'),

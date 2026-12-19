@@ -514,6 +514,7 @@ Left: the agent offering a pack, the product page's words.
 | 10.2 | **`others are for it`** (`role: 'who'`, the only role a person's type takes). A link drawn to one is `for`; every other type's panel offers one; its own says what is tagged for it; FOR lists it beside the customers. Switched off, the links stay. | model/cardTypes.ts, canvas/FilterDock.tsx |
 | 10.3 | **The agent** reads both, sets both, and a problem for an own `who` no longer counts as lacking a customer. | agent/read/ownTypes.ts, ops/registry.ts |
 | 10.4 | **Rules, lesson, what's new, two flows, a situation.** The rules only let the two keys in; what they may hold is the cleaner's (a type of 24 full fields leaves no room to check more). | firestore.rules, onboarding/, tests/ |
+| 10.5 | **Its evals** (built 2026-12-20: `types-15` to `types-17`: cases rated, a Team cards are for, a priorities deck of the cases; measured with 6.5). The deck op's words now say that a priorities deck takes types with a plan. | evals/tasks/types.ts, ops/registry.ts |
 
 Not in this phase: the other roles; decks made before don't take a planned type by themselves (their setup adds it).
 

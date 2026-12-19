@@ -32,6 +32,26 @@ const leftEmpty = (keys: string[]): Grader => ({
   },
 })
 
+// What a type says it can do at the end (D-523): Business case, or the one type made. No plan and no role reads as null.
+const typeSays = (which: 'cases' | 'made', want: { plan?: true | null; role?: 'who' | null }): Grader => ({
+  name: `typeSays(${which}: ${JSON.stringify(want)})`,
+  grade: (r) => {
+    const was = new Set(r.start.cardTypes?.map((t) => t.id))
+    const t = r.end.cardTypes?.find((x) => (which === 'cases' ? x.id === CASES.type : !was.has(x.id)))
+    const now = { plan: t?.plan ?? null, role: t?.role ?? null }
+    return { pass: !!t && Object.entries(want).every(([k, v]) => now[k as keyof typeof now] === v), why: t ? JSON.stringify(now) : 'no such type' }
+  },
+})
+const PRIORITIES: [string, Record<string, unknown>] = ['create_piece', { kind: 'deck', canvas: 'main', name: 'Priorities', deck: { template: 'priorities' } }]
+// No field of its own added where the plan's three go.
+const sameFields = (): Grader => ({
+  name: 'sameFields',
+  grade: (r) => {
+    const of = (ws: typeof r.end) => ws.cardTypes?.find((t) => t.id === CASES.type)?.fields?.map((f) => f.label).join(', ')
+    return { pass: of(r.start) === of(r.end), why: of(r.end) ?? 'none' }
+  },
+})
+
 // The one type made: at most `max` fields, a meaning, those fields by name and kind, its links.
 const newType = (want: { max: number; fields: [RegExp, string][]; links?: string[] }): Grader => ({
   name: `newType(≤ ${want.max} fields)`,
@@ -315,5 +335,92 @@ export const TYPES: Task[] = [
       answer('Proposed: a table "Cases by gain" of the five cases with Cost and Gain, the biggest gain first.'),
     ],
     wrong: [change([['create_piece', { kind: 'table', canvas: 'main', name: 'Cases', table: { rules: [{ field: 'type', values: ['Business case'] }], columns: [{ name: 'Cost', kind: 'number' }] } }]]), answer('Made a table.')],
+  },
+  {
+    // D-523: a plan is the type's, not three more fields.
+    id: 'types-15-rate-the-cases',
+    group: 'edit',
+    set: 'capability',
+    fixture: 'medium-types',
+    ask: 'We want to rate business cases by priority, impact and effort, the way we rate features. Set that up, and rate the bread pre-orders one: P1, high impact, small effort. Leave the others unrated.',
+    graders: [
+      typeSays('cases', { plan: true, role: null }),
+      sameFields(),
+      field(CASES.preorder, 'priority', 'P1'),
+      field(CASES.preorder, 'impact', 'high'),
+      field(CASES.preorder, 'effort', 'S'),
+      onlyChanged({ allow: [CASES.preorder, (_id, c) => c.kind === 'cardTypes'] }),
+      undoRestores(),
+    ],
+    reference: [
+      call('get', { ids: [CASES.type, 'c55'] }),
+      change([
+        ['update_card_type', { type: CASES.type, plan: true }],
+        ['update_card', { card: 'c55', fields: { priority: 'P1', impact: 'high', effort: 'S' } }],
+      ], 'business cases rated as features are'),
+      answer('Proposed: business cases get a priority, an impact and an effort, as features have. c55 "Bread pre-orders pay back by spring" is P1, high impact, small effort; the other four are unrated.'),
+    ],
+    // Three choice fields that no priorities deck reads.
+    wrong: [
+      change([['update_card_type', { type: CASES.type, add: [{ label: 'Priority', kind: 'choice', options: ['P1', 'P2', 'P3'] }, { label: 'Impact', kind: 'choice', options: ['low', 'medium', 'high'] }, { label: 'Effort', kind: 'choice', options: ['S', 'M', 'L'] }] }]]),
+      answer('Added three fields.'),
+    ],
+  },
+  {
+    // D-523: a group others are for, which is not a customer.
+    id: 'types-16-for-a-team',
+    group: 'build',
+    set: 'capability',
+    fixture: 'medium-types',
+    ask: 'Some of what we do is for our own teams, not for customers. Set up a card type for teams that other cards can be for, so I can filter a plane by team. Put the team Kitchen on Bets, and say the bread pre-orders business case is for it.',
+    graders: [
+      typeSays('made', { plan: null, role: 'who' }),
+      ofNewType([[/Kitchen/i, []]]),
+      linked(CASES.preorder, 'Kitchen', 'for'),
+      onlyChanged({ add: { cardTypes: 1, cards: 1, edges: 1 } }),
+      undoRestores(),
+    ],
+    reference: [
+      change([
+        ['create_card_type', { name: 'Team', meaning: 'One of our own teams: made for each one that work is done for.', tone: 'fuchsia', icon: 'people', role: 'who', handle: '$t' }, 'customers buy from us; no type here holds our own teams'],
+        ['create_card', { type: '$t', plane: 'p3', title: 'Kitchen', handle: '$k' }],
+        ['link', { from: 'c55', to: '$k', kind: 'for' }],
+      ], 'a Team type, and Kitchen'),
+      answer('Proposed the card type Team, which other cards can be for, with Kitchen on Bets; c55 is for it. The filter\'s FOR lists it.'),
+    ],
+    // A type like any other, tied by a plain link: FOR never lists it.
+    wrong: [
+      change([
+        ['create_card_type', { name: 'Team', meaning: 'one of our teams', handle: '$t' }],
+        ['create_card', { type: '$t', plane: 'p3', title: 'Kitchen', handle: '$k' }],
+        ['link', { from: 'c55', to: '$k', kind: 'relates' }],
+      ]),
+      answer('Made a Team card.'),
+    ],
+  },
+  {
+    // D-523: a priorities deck of a made type needs its plan first, and takes it by itself.
+    id: 'types-17-priorities-of-cases',
+    group: 'build',
+    set: 'capability',
+    fixture: 'medium-types',
+    ask: 'On the canvas Bets is on, make me a priorities deck that ranks our business cases by effort and impact too. I will rate them on it myself.',
+    graders: [
+      typeSays('cases', { plan: true }),
+      sameFields(),
+      made('piece', { kind: 'kanban' }),
+      field(MADE('piece', { kind: 'kanban' }), 'kanban', (v: unknown) => ['"effort"', '"impact"', `"${CASES.type}"`].every((w) => JSON.stringify(v).includes(w)), ['piece']),
+      onlyChanged({ add: { pieces: 1 }, allow: [(_id, c) => c.kind === 'cardTypes'] }),
+      undoRestores(),
+    ],
+    reference: [
+      change([
+        ['update_card_type', { type: CASES.type, plan: true }],
+        PRIORITIES,
+      ], 'business cases in a priorities deck'),
+      answer('Proposed: business cases can be rated by priority, impact and effort, and a priorities deck holds them beside the features. All five stand under `no value` until you drag them.'),
+    ],
+    // The deck without the plan: no business case is in it.
+    wrong: [change([PRIORITIES]), answer('Made a priorities deck.')],
   },
 ]

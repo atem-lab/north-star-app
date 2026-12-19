@@ -4,7 +4,7 @@ The agent's eval harness (S11, D-312; docs/specs/agent.md §6 Phase 3, §8). Bui
 later step (S12's loop and model adapter, S13's `change` tool, prompt changes) is measured the same way.
 
 ```
-npm run eval                      every task (142), the stub model playing each task's reference
+npm run eval                      every task (145), the stub model playing each task's reference
 npm run eval:quick                the regression set (must stay at 100 % on every change)
 npm run eval -- --repeat 3        pass^3: every attempt must pass (catches flaky behaviour)
 npm run eval -- --group build,edit --set capability --task find-01-no-evidence,edit-02-validate-with-interview
