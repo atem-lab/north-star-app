@@ -81,7 +81,7 @@ export function SideNav({ wid, focused, editor }: { wid: string; focused?: WithI
 // Viewers make nothing (D-098).
 function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
   // `cardTypes` read so the `+` redraws when one is made or deleted: its rows are addableTypes().
-  const { pieces, cards, labels, places, cardTypes: _types } = useWs()
+  const { pieces, cards, listRows, labels, places, cardTypes: _types } = useWs()
   const me = useAuthor()
   const hasTitle = labels.some((l) => l.kind === 'title')
   // The middle of the screen in the open space's px.
@@ -104,7 +104,7 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
     // out of sight.
     const box = { x: snap(at[0] - dx), y: snap(at[1] - dy), w: 2 * dx, h: 2 * dy }
     const textHere = labels.filter((l) => l.pieceId === space).map((l) => ({ x: l.x, y: l.y, w: l.w ?? 2 * dx, h: l.kind === 'sticky' ? STICKY_H : 2 * dy }))
-    const spot = nearClearIn(box, plane ? textHere : [...textHere, ...shownPieces(pieces, cards)])
+    const spot = nearClearIn(box, plane ? textHere : [...textHere, ...shownPieces(pieces, cards, listRows)])
     const id = await addLabel(wid, { pieceId: space, text: '', ...rest, x: snap(spot.x), y: snap(spot.y) })
     if (!plane) bringIntoView(wid, { ...box, ...spot })
     useCanvasView.setState({ labelSelected: id, labelEditing: id, fresh: id, cardSelected: null, selected: null })
@@ -118,7 +118,7 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
     // The project title goes on the canvas only, once (D-190).
     ...(hasTitle || plane ? [] : [{ key: 'title', label: 'project title', icon: TEXT_GLYPH.title, letter: 'i', onSelect: () => void addText('title') }]),
   ]
-  const add = (kind: PieceKind, template?: { name: string; setup: () => MatrixSetup | TableSetup }) => makeNewPiece(wid, kind, shownPieces(pieces, cards), template?.setup(), template?.name)
+  const add = (kind: PieceKind, template?: { name: string; setup: () => MatrixSetup | TableSetup }) => makeNewPiece(wid, kind, shownPieces(pieces, cards, listRows), template?.setup(), template?.name)
   const bringHere = () => {
     const r = document.querySelector('[aria-label="Add to the plane"]')?.getBoundingClientRect()
     if (plane && r) useCanvasView.setState({ bringing: { plane, at: null, screen: [r.right + 8, r.top] } })

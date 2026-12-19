@@ -34,6 +34,16 @@ export const RELEASES: readonly Release[] = [
     ],
   },
   {
+    id: '2026-12-19-types-everywhere',
+    date: '2026-12-19',
+    title: 'Your card types, everywhere',
+    items: [
+      // D-499, card-types.md phase 8: the deck, the table, the matrix and the filter read a made type.
+      { title: 'A deck of your own type', tab: 'decks', line: 'In a deck’s `setup`, pick a choice of a type you made: its values are the columns, and a drop changes the card.', scene: 'card-type-lens', lessons: ['card-deck'] },
+      { title: 'Tables, matrices, filters', tab: 'lenses', line: 'A table shows your types’ fields, a matrix scores their cards and lists, and a plane’s filter narrows by their choices.', scene: 'plane-filter', lessons: ['table', 'matrix', 'focus-plane'] },
+    ],
+  },
+  {
     id: '2026-12-19-media',
     date: '2026-12-19',
     title: 'Video and recordings',

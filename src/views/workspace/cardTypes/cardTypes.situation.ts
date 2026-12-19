@@ -227,6 +227,46 @@ const situations: Situation[] = [
     from: 'D-499',
   },
   {
+    name: 'card types: a matrix of every card of one, its list unfolded into rows',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=m-cover',
+    sees: "The matrix's setup on rows, GROCERS picked and `grocers into their products` ticked, opened all: Bakery Lenz and Corner Market down the side, Croissant and Baguette rows of their own under them.",
+    steps: async (s) => {
+      await s.press('setup')
+      const pick = (words: string) =>
+        s.until(`the setup should offer ${words}`, () =>
+          s.read((w) => {
+            const b = [...document.querySelectorAll<HTMLElement>('button, [role=option], [role=radio], [role=checkbox]')].filter((e) => (e.textContent ?? '').trim().toLowerCase().startsWith(w) || e.getAttribute('aria-label')?.toLowerCase() === w).at(-1)
+            b?.click()
+            return !!b
+          }, words),
+        )
+      await pick('grocers')
+      await s.sees('Bakery Lenz')
+      await pick('grocers into their products')
+      await pick('open all')
+      await s.sees('Croissant')
+      await s.sees('Baguette')
+    },
+    from: 'D-499',
+  },
+  {
+    name: "card types: a plane's filter hides one of them",
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-product',
+    sees: "02 Product's filter open, its SHOW listing grocers and routes after the Founder pack's; grocers unticked: Bakery Lenz and Corner Market gone, Morning round still there.",
+    steps: async (s) => {
+      await s.sees('Bakery Lenz')
+      await s.read(click, 'button[title="what this plane shows"]')
+      await s.until('SHOW should list grocers', () => s.read(() => !!document.querySelector('[data-learn="filter-strip"] [data-key="ct-grocer"]')))
+      await s.read(click, '[data-learn="filter-strip"] [data-key="ct-grocer"]')
+      await s.until('the grocers should go', () => s.read(() => !document.querySelector('[data-target="card:w-lenz"]') && !!document.querySelector('[data-target="card:w-route"]')))
+    },
+    from: 'D-499',
+  },
+  {
     name: 'card types: a viewer reads them and changes nothing',
     system: 'cards',
     page: 'workspace',

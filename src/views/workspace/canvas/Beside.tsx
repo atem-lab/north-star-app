@@ -149,11 +149,11 @@ export function glidePlaneTo(picked: Pick<Card, 'id'>, plane: string, cards: Car
 }
 
 function Pane({ piece, plane, box, editor, first, onClose }: PaneProps) {
-  const { cards, places, tasks, pieces, documents } = useWs()
+  const { cards, listRows, places, tasks, pieces, documents } = useWs()
   const kind = kindOfPiece(piece)
   // What sticks to a plane and opens beside it (a matrix, a table): its record (pieceKinds.tsx).
   const rec = PIECE_KINDS[kind as LensKind]
-  const content = rec.bounds(piece, { cards, tasks, pieces, documents })
+  const content = rec.bounds(piece, { cards, listRows, tasks, pieces, documents })
   const { el, view, setView, pan } = usePaneView(content, box)
 
   // A card's row picked: the card selected, and the plane's view glides to put it in the middle of the plane's part.

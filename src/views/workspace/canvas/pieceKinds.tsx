@@ -26,6 +26,7 @@ import { DocFocus, documentBounds, DocumentPieceView } from '../documents/Docume
 import { DockAction } from './FocusDock'
 import { useKanbanSizes, useOpenSize } from './sizes'
 import { toggleSetup, useSetupOn } from './setupStore'
+import type { ListRow } from '../../../model/ownTypes'
 
 export type LensKind = Exclude<PieceKind, 'plane'>
 
@@ -37,7 +38,8 @@ export type LensKind = Exclude<PieceKind, 'plane'>
 export type ShownProps = { piece: WithId<Piece>; view: PlaneCam; live: boolean; editor: boolean; onCanvas?: boolean; onFocus?: () => void; page?: number; onView?: (v: PlaneCam) => void; onCard?: (card: Card) => void }
 
 // What its contents' box is worked out from.
-export type BoundsCtx = { cards: Card[]; tasks: Task[]; pieces: WithId<Piece>[]; documents: WithId<Doc>[]; me?: string }
+// `listRows`: what a matrix's cards unfold into.
+export type BoundsCtx = { cards: Card[]; listRows: readonly ListRow[] | undefined; tasks: Task[]; pieces: WithId<Piece>[]; documents: WithId<Doc>[]; me?: string }
 // And what the finder reads its matches from.
 export type FindCtx = BoundsCtx & { cells: Cell[]; fieldText: FieldText }
 
@@ -53,7 +55,7 @@ export type KindRecord = {
   fitted: boolean
   // Its contents' size opened onto the canvas (D-228, shownBox.ts): worked out from the data, or as it came out when
   // drawn (sizes.ts; undefined until then).
-  opened: (piece: WithId<Piece>, cards: Card[]) => { w: number; h: number } | undefined
+  opened: (piece: WithId<Piece>, cards: Card[], listRows: readonly ListRow[] | undefined) => { w: number; h: number } | undefined
   // Its setup panel (SetupShell round its editors); whose is open is setupStore.ts'.
   setup?: { title: string; Panel: ComponentType<{ piece: WithId<Piece> }> }
   // Its tools in the focus dock (and beside a plane), before its setup.
@@ -108,12 +110,12 @@ const pager = ({ piece, editor }: PieceProps) => <TablePager piece={piece} edito
 export const PIECE_KINDS: Record<LensKind, KindRecord> = {
   matrix: {
     Shown: MatrixShown,
-    bounds: (p, c) => matrixBounds(p, c.cards),
+    bounds: (p, c) => matrixBounds(p, c.cards, c.listRows),
     fitted: true,
-    opened: (p, cards) => matrixBounds(p, cards),
+    opened: (p, cards, listRows) => matrixBounds(p, cards, listRows),
     setup: { title: 'its rows, columns and cells', Panel: MatrixSetupPanel },
     find: {
-      items: (p, c) => matrixFindItems(p, c.cards, c.cells),
+      items: (p, c) => matrixFindItems(p, c.cards, c.cells, c.listRows),
       hint: (it) => (it.key.startsWith('cols|') ? 'column' : it.key.startsWith('rows|') ? 'row' : `cell${pageOf(it)}`),
       heads: { top: M.top, left: M.head },
     },

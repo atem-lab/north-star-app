@@ -8,15 +8,15 @@
 import { ALL_TYPES, isOnPlane, type AnyType, type Card, type CardFields } from './cards'
 import { typeCan, typeDef, typeOfRole, typesInOrder } from './cardTypes'
 import type { Edge } from './edges'
-import { rowsOf, type Source } from './source'
+import { byType, rowsOf, type Source } from './source'
+import { fieldAt, isOwnRef, ownFields, ownValue, type DeckField } from './cardFields'
+import { CARD_FIELDS } from './shapes'
 import type { CardField, KanbanSetup } from '../data/tasks'
 import type { Piece } from '../data/model'
 import { confidenceFor, scoreOf } from './cardFacts'
 
 // The column of cards with the field unset.
 export const NO_VALUE = '-'
-
-export const FIELD_NAME: Record<CardField, string> = { status: 'status', impact: 'impact', effort: 'effort', priority: 'priority' }
 
 // A status is the validation of a type tested with evidence (D-137), else a type's own `status` field (a feature's,
 // D-138); impact, effort and priority each type's field of that key. Read from the types (D-499): one list of values
@@ -36,21 +36,55 @@ const valuesOf = (field: CardField): Values[] => {
 }
 const FIELD_VALUES: Record<CardField, Values[]> = { status: valuesOf('status'), impact: valuesOf('impact'), effort: valuesOf('effort'), priority: valuesOf('priority') }
 
-const appliesTo = (field: CardField, type: AnyType) => FIELD_VALUES[field].some((v) => v.types.includes(type))
+// The same for any field a deck may stand on: a made type's choice (D-499 phase 8) has its own values and one type; one
+// that is gone, or no choice any more, has none. Read each time, since a type may change. A value spelt as the `no
+// value` column's own mark can't be a column.
+const fieldValues = (field: DeckField): Values[] => {
+  if (!isOwnRef(field)) return FIELD_VALUES[field]
+  const at = fieldAt(field)
+  return at?.field.kind === 'choice' ? [{ values: (at.field.options ?? []).filter((o) => o !== NO_VALUE), types: [at.type.id as AnyType] }] : []
+}
+
+const appliesTo = (field: DeckField, type: AnyType) => fieldValues(field).some((v) => v.types.includes(type))
+// The types a field applies to, in the flow's order.
+export const typesOfField = (field: DeckField): AnyType[] => [...new Set(fieldValues(field).flatMap((v) => v.types))]
+
+// What a deck's columns may come from: every card's fields, then the choices of the workspace's own types; and what its
+// rows may, beside columns of `col`: a field some card has both of.
+export const deckFields = (): DeckField[] => [...CARD_FIELDS, ...ownFields(true).map((f) => f.ref)]
+export const fieldsMeet = (a: DeckField, b: DeckField) => a !== b && typesOfField(a).some((t) => typesOfField(b).includes(t))
+export const rowFields = (col: DeckField) => deckFields().filter((f) => fieldsMeet(col, f))
+
+// The cards a deck takes once its columns come from `field`: its source as it is while its rule on types leaves one the
+// field applies to; else that rule on the types it applies to, so the deck isn't left empty.
+export function sourceFor(field: DeckField, source: Source): Source {
+  const types = typesOfField(field)
+  const at = source.rules.findIndex((r) => r.field === 'type' && !r.not && r.values.length)
+  if (!types.length || at < 0 || types.some((t) => source.rules[at].values.includes(t))) return source
+  return { ...source, rules: source.rules.map((r, i) => (i === at ? { ...r, values: types } : r)) }
+}
 
 // Which value a card has: its validation for a customer, problem or idea; the field itself otherwise.
-export function valueOf(c: Card, field: CardField): string | undefined {
+export function valueOf(c: Card, field: DeckField): string | undefined {
+  if (isOwnRef(field)) {
+    const v = ownValue(c, field)
+    return v === undefined ? undefined : String(v)
+  }
   if (field === 'status') return isValidated(c.type) ? c.validation : c.status
   return c[field]
 }
 
+// `fields` every card's, `values` a made type's (null clears one).
+export type BoxPatch = { fields?: Partial<CardFields>; values?: Record<string, string | null> }
+
 // What dropping it in a column writes; null: nothing (the column isn't for its type, or it's there already).
-function patchFor(c: Card, field: CardField, col: string): Partial<CardFields> | null {
+function patchFor(c: Card, field: DeckField, col: string): BoxPatch | null {
   const value = col === NO_VALUE ? undefined : col
-  if (value !== undefined && !FIELD_VALUES[field].some((v) => v.types.includes(c.type) && v.values.includes(value))) return null
+  if (value !== undefined && !fieldValues(field).some((v) => v.types.includes(c.type) && v.values.includes(value))) return null
   if (value === valueOf(c, field)) return null
+  if (isOwnRef(field)) return { values: { [fieldAt(field)!.field.key]: value ?? null } }
   const key = field === 'status' && isValidated(c.type) ? 'validation' : field
-  return { [key]: value } as Partial<CardFields>
+  return { fields: { [key]: value } as Partial<CardFields> }
 }
 
 export type CardCol = {
@@ -67,23 +101,25 @@ export type CardCol = {
 // Its columns: `no value`, then the values of the field, for the types of the cards it holds (a status kanban of
 // features only shows the features' four; of ideas and features, both lists, the chain's first). Impact runs low → high
 // across, high → low down (D-269: the best on top).
-export function axisOf(field: CardField, cards: Card[], down = false): CardCol[] {
+export function axisOf(field: DeckField, cards: Card[], down = false): CardCol[] {
   const types = new Set(cards.map((c) => c.type))
-  const lists = FIELD_VALUES[field].filter((v, _, all) => all.length === 1 || !cards.length || v.types.some((t) => types.has(t)))
+  // A made type's values are only words: none reads as finished or ruled out.
+  const own = isOwnRef(field)
+  const lists = fieldValues(field).filter((v, _, all) => all.length === 1 || !cards.length || v.types.some((t) => types.has(t)))
   const order = (values: readonly string[]) => (down && field === 'impact' ? [...values].reverse() : values)
   return [
     { id: NO_VALUE, name: 'no value', types: [...new Set(lists.flatMap((l) => l.types))] },
-    ...lists.flatMap((l) => order(l.values).map((v) => ({ id: v, name: v, types: l.types, done: v === 'shipped' || v === 'validated' || undefined, out: v === 'invalidated' || undefined }))),
+    ...lists.flatMap((l) => order(l.values).map((v) => ({ id: v, name: v, types: l.types, done: (!own && (v === 'shipped' || v === 'validated')) || undefined, out: (!own && v === 'invalidated') || undefined }))),
   ]
 }
-export const columnsOf = (field: CardField, cards: Card[]) => axisOf(field, cards)
-export const rowsOfField = (field: CardField, cards: Card[]) => axisOf(field, cards, true)
+export const columnsOf = (field: DeckField, cards: Card[]) => axisOf(field, cards)
+export const rowsOfField = (field: DeckField, cards: Card[]) => axisOf(field, cards, true)
 
 // Whether a column or a row takes a card: `no value` any it holds; a value only its own types'.
 export const takes = (at: CardCol | undefined, card: Card) => !!at && at.types.includes(card.type)
 
 // The value a card sits under on an axis: its own, or `no value`.
-export const placeOf = (c: Card, field: CardField, axis: CardCol[]) => {
+export const placeOf = (c: Card, field: DeckField, axis: CardCol[]) => {
   const v = valueOf(c, field)
   return v && axis.some((a) => a.id === v) ? v : NO_VALUE
 }
@@ -105,11 +141,10 @@ export const rowFieldOf = (k: KanbanSetup | undefined) => (k?.rowField && k.rowF
 
 // The cards in each column. No hand order (D-253): by score, best first (D-271: the suggested order's, `score`, unrated
 // last), then by type in the chain's order, then by title.
-const ORDER = ALL_TYPES
 type Score = (c: Card) => number | null
 const sorted = (list: Card[], score?: Score) =>
-  list.sort((a, b) => (score ? (score(b) ?? -1) - (score(a) ?? -1) : 0) || ORDER.indexOf(a.type) - ORDER.indexOf(b.type) || (a.title || '\uffff').localeCompare(b.title || '\uffff'))
-export function byColumn(field: CardField, cols: CardCol[], cards: Card[]) {
+  list.sort((a, b) => (score ? (score(b) ?? -1) - (score(a) ?? -1) : 0) || byType(a, b) || (a.title || '\uffff').localeCompare(b.title || '\uffff'))
+export function byColumn(field: DeckField, cols: CardCol[], cards: Card[]) {
   const out = new Map<string, Card[]>(cols.map((c) => [c.id, []]))
   for (const c of cards) out.get(placeOf(c, field, cols))!.push(c)
   for (const list of out.values()) sorted(list)
@@ -127,7 +162,7 @@ export function scorer(cards: Card[], edges: Edge[]): Score {
 
 // The cards in each box (D-269), keyed `col|row` (row '' without rows).
 export const boxKey = (col: string, row: string) => `${col}|${row}`
-export function byBox(colField: CardField, cols: CardCol[], rowField: CardField | undefined, rows: CardCol[], cards: Card[], score?: Score) {
+export function byBox(colField: DeckField, cols: CardCol[], rowField: DeckField | undefined, rows: CardCol[], cards: Card[], score?: Score) {
   const out = new Map<string, Card[]>()
   for (const c of cards) {
     const k = boxKey(placeOf(c, colField, cols), rowField ? placeOf(c, rowField, rows) : '')
@@ -139,9 +174,13 @@ export function byBox(colField: CardField, cols: CardCol[], rowField: CardField 
 
 // What dropping a card in a box writes (both fields at once, one undo step); null: nothing changes. A box whose column
 // or row doesn't take it is never offered.
-export function boxPatch(c: Card, colField: CardField, col: string, rowField: CardField | undefined, row: string): Partial<CardFields> | null {
-  const patch = { ...patchFor(c, colField, col), ...(rowField ? patchFor(c, rowField, row) : null) }
-  return Object.keys(patch).length ? patch : null
+export function boxPatch(c: Card, colField: DeckField, col: string, rowField: DeckField | undefined, row: string): BoxPatch | null {
+  const a = patchFor(c, colField, col)
+  const b = rowField ? patchFor(c, rowField, row) : null
+  if (!a && !b) return null
+  const fields = { ...a?.fields, ...b?.fields }
+  const values = { ...a?.values, ...b?.values }
+  return { ...(Object.keys(fields).length ? { fields } : {}), ...(Object.keys(values).length ? { values } : {}) }
 }
 
 // How sure we are of it, on its sheet: the one rule (D-271, cardFacts.ts); customers, problems, ideas: nothing.

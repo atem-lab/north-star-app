@@ -162,7 +162,7 @@ const focusedKanbanHere = (p: Pick<Piece, 'kind'>) => p.kind === 'kanban'
 const inSide = (p: Pick<Piece, 'kind'>) => p.kind === 'kanban' || p.kind === 'timeline'
 
 export function CanvasView() {
-  const { wid, workspace, pieces: everyPiece, cards, labels: everyLabel, threads, cells, edges, documents, tasks, places, canvas, spots, canvases } = useWs()
+  const { wid, workspace, pieces: everyPiece, cards, listRows, labels: everyLabel, threads, cells, edges, documents, tasks, places, canvas, spots, canvases } = useWs()
   // Only what's on the canvas shown (D-302): its pieces, and its own text with the planes' (theirs go with them).
   // Looked up by id (a thread's plane, a focus asked for), every piece.
   const wsNow = useWsNow()
@@ -212,7 +212,7 @@ export function CanvasView() {
   // Only the unframed kanbans' sizes: a framed one growing (a task added) draws nothing here.
   const kanbanSizes = useKanbanSizes((s) => pieces.filter((p) => p.kind === 'kanban' && isOpen(p)).map((p) => `${s[p.id]?.w}×${s[p.id]?.h}`).join())
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const shown = useMemo(() => shownPieces(pieces, cards), [pieces, cards, openSizes, kanbanSizes])
+  const shown = useMemo(() => shownPieces(pieces, cards, listRows), [pieces, cards, listRows, openSizes, kanbanSizes])
   // What a new piece keeps clear of, and which moves write a spot (D-307).
   setShownHere(shown)
   // Each space's cards and text, kept the same lists until they change: what's in a piece isn't drawn again as the
@@ -268,13 +268,13 @@ export function CanvasView() {
   // A plane's filter changes what its box holds.
   const filters = usePlaneFilter((s) => s.byPlane)
   const contents = useMemo(() => {
-    const ctx: BoundsCtx = { cards, tasks, pieces, documents, me: user?.id }
+    const ctx: BoundsCtx = { cards, listRows, tasks, pieces, documents, me: user?.id }
     const of = (p: WithId<Piece>) => {
       const rec = kindRecord(p)
       return rec ? rec.bounds(p, ctx) : spaceBounds(cardsBy.get(p.id) ?? NONE, edges, labelsBy.get(p.id) ?? NONE, [], p.id)
     }
     return new Map(pieces.map((p) => [p.id, of(p)]))
-  }, [pieces, cards, edges, cardsBy, labelsBy, documents, user?.id, filters, tasks])
+  }, [pieces, cards, listRows, edges, cardsBy, labelsBy, documents, user?.id, filters, tasks])
   const contentOf = (p: WithId<Piece>) => contents.get(p.id) ?? null
   const bonds = (layer: 'under' | 'over') =>
     shown.map((p) => {

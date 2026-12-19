@@ -18,7 +18,7 @@ import { ease, pageStyle } from '../stageKit'
 // ——— the stage ———
 export { pageStyle }
 // No HUD (a lesson about one part shows that part).
-export const NO_HUD = '& header { display: none !important; }'
+export const NO_HUD = '& :is(header, [data-phone-bar]) { display: none !important; }'
 
 // ——— a document's text ———
 // The text of each made-up document by its title: drawn with the app's own Markdown under its head, where the

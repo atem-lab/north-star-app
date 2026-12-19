@@ -20,7 +20,9 @@ import { updateCards, type Card } from '../../../data/cards'
 import { useCanvasView, type PlaneCam } from '../canvas/viewStore'
 import { useWs } from '../canvas/context'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
-import { boxKey, boxPatch, byBox, byColumn, columnsOf, FIELD_NAME, heldCards, isPriorities, NO_VALUE, placeOf, rowFieldOf, rowsOfField, scorer, sureOf, takes, type CardCol } from '../../../model/kanbanCards'
+import { boxKey, boxPatch, byBox, byColumn, columnsOf, heldCards, isPriorities, NO_VALUE, placeOf, rowFieldOf, rowsOfField, scorer, sureOf, takes, typesOfField, type CardCol } from '../../../model/kanbanCards'
+import { fieldFullName, fieldName, GONE_FIELD } from '../../../model/cardFields'
+import { typeDef } from '../../../model/cardTypes'
 import { suggestedOrder, type Ranked } from '../plane/cardFacts'
 import { create } from 'zustand'
 import { Gap, kanbanOf, K, LaneHead, useKanbanSizes } from './Kanban'
@@ -34,6 +36,8 @@ import { Rule } from '../../../ui/primitives/Rule'
 import { Marks, useSettledZoom } from '../../../ui/primitives/Marks'
 import styles from './Kanban.module.css'
 import { cardName } from '../../../model/cardName'
+import { inText } from '../../../model/ownTypes'
+import { inWords } from '../../../model/words'
 import { KEY, keepLocal, readLocal } from '../../../state/local'
 import { PieceLayer } from '../canvas/PieceLayer'
 
@@ -59,13 +63,17 @@ export function CardKanbanView({ piece, view, live, editor, onCanvas = false, on
 type BoardProps = Omit<Props, 'view' | 'onCanvas'>
 
 const CardBoard = memo(function CardBoard({ piece, live, editor, onCard }: BoardProps) {
-  const { wid, cards, edges } = useWs()
+  const { wid, cards, edges, cardTypes } = useWs()
   const setup = kanbanOf(piece)
   const field = setup.colField ?? 'status'
   const rowField = rowFieldOf(setup)
-  const held = useMemo(() => heldCards(piece, cards), [piece, cards])
-  const cols = useMemo(() => columnsOf(field, held), [field, held])
-  const rows = useMemo(() => (rowField ? rowsOfField(rowField, held) : ONE_ROW), [rowField, held])
+  // `cardTypes`: a made type's field is read through its type (its values, whether it's still there).
+  /* eslint-disable react-hooks/exhaustive-deps */
+  const held = useMemo(() => heldCards(piece, cards), [piece, cards, cardTypes])
+  const cols = useMemo(() => columnsOf(field, held), [field, held, cardTypes])
+  const rows = useMemo(() => (rowField ? rowsOfField(rowField, held) : ONE_ROW), [rowField, held, cardTypes])
+  /* eslint-enable react-hooks/exhaustive-deps */
+  const appliesTo = typesOfField(field)
   const byCol = useMemo(() => byColumn(field, cols, held), [field, cols, held])
   const boxes = useMemo(() => byBox(field, cols, rowField, rows, held, scorer(cards, edges)), [field, cols, rowField, rows, held, cards, edges])
   // The suggested order beside it (D-271).
@@ -109,8 +117,8 @@ const CardBoard = memo(function CardBoard({ piece, live, editor, onCard }: Board
     if (!patch) return
     // Says what changed: one field, or both.
     const said = (f: string, v: string) => (v === NO_VALUE ? `no ${f}` : `${f} ${v}`)
-    const parts = [placeOf(card, field, cols) !== d.over.col && said(FIELD_NAME[field], d.over.col), rowField && placeOf(card, rowField, rows) !== d.over.row && said(FIELD_NAME[rowField], d.over.row)].filter(Boolean)
-    void updateCards(wid, [{ card, fields: patch }], `set a card to ${parts.join(', ')}`)
+    const parts = [placeOf(card, field, cols) !== d.over.col && said(fieldName(field), d.over.col), rowField && placeOf(card, rowField, rows) !== d.over.row && said(fieldName(rowField), d.over.row)].filter(Boolean)
+    void updateCards(wid, [{ card, ...patch }], `set a card to ${parts.join(', ')}`)
   }
   const press = (card: Card) => (e: ReactPointerEvent<HTMLElement>) => {
     if (!live || e.button !== 0) return
@@ -127,7 +135,7 @@ const CardBoard = memo(function CardBoard({ piece, live, editor, onCard }: Board
   )
 
   return (
-    <div ref={board} className={styles.board} style={vars} role="list" aria-label={piece.name || `cards by ${FIELD_NAME[field]}`} data-dragging={lifted ? true : undefined} data-order={orderOn || undefined}>
+    <div ref={board} className={styles.board} style={vars} role="list" aria-label={piece.name || `cards by ${fieldName(field)}`} data-dragging={lifted ? true : undefined} data-order={orderOn || undefined}>
       <div className={styles.grid}>
       <div className={styles.row}>
         {cols.map((c, i) => {
@@ -148,7 +156,7 @@ const CardBoard = memo(function CardBoard({ piece, live, editor, onCard }: Board
           <div key={r.id || 'all'} className={styles.lane} data-folded={folded || undefined} data-off={(!!lifted && !!rowField && !takes(r, lifted)) || undefined}>
             {rowField && (
               <LaneHead
-                lane={{ key: r.id, label: r.id === NO_VALUE ? `no ${FIELD_NAME[rowField]}` : `${FIELD_NAME[rowField]} ${r.name}`, drop: true }}
+                lane={{ key: r.id, label: r.id === NO_VALUE ? `no ${fieldName(rowField)}` : `${fieldName(rowField)} ${r.name}`, drop: true }}
                 count={count}
                 folded={folded}
                 onFold={() => fold(r.id)}
@@ -204,7 +212,7 @@ const CardBoard = memo(function CardBoard({ piece, live, editor, onCard }: Board
       })}
       {!held.length && (
         <Empty className={`${styles.empty} ${styles.emptyWide}`}>
-          no cards here yet: its setup picks which ({FIELD_NAME[field]} applies to {field === 'status' ? 'customers, problems, ideas and features' : field === 'priority' ? 'features' : 'features and packages'})
+          {appliesTo.length ? `no cards here yet: its setup picks which (${fieldFullName(field)} applies to ${inWords(appliesTo.map((t) => inText(typeDef(t).plural)))})` : `its columns come from ${GONE_FIELD}: pick another in its setup`}
         </Empty>
       )}
       </div>

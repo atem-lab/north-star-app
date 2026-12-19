@@ -29,6 +29,9 @@ export function clock(seconds: number) {
 // An invite code as it's shown and copied: `ABCD-EFGH` (D-062).
 export const codeText = (code: string) => `${code.slice(0, 4)}-${code.slice(4)}`
 
+// `a, b and c`.
+export const inWords = (words: readonly string[]) => (words.length < 2 ? (words[0] ?? '') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`)
+
 // Text on one line: every run of spaces and line ends one space, none at the ends.
 export const flat = (s: string) => s.replace(/\s+/g, ' ').trim()
 // Text no longer than `n`, ending in `…` when it was (D-361's round 2: written about twenty times).

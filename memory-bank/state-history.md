@@ -1977,6 +1977,19 @@ on main; pushed by another session's push; the rules deployed 2026-12-18, the wo
 - Evals types-08 to 12; on the stub 140 tasks, 0 failed, 14 unjudged, wrong ones all fail. Not run on a real model: the
   user's credit. Seen in headless Chrome, dark and light.
 
+## Done (card types phase 8, the rest of the app reads any type, 2026-12-19)
+- 8.1 a table's columns and rules (54b32752), 8.2 a deck of cards by a made type's choice (73c6d2cf), 8.3 a matrix of any
+  type with its list unfolded (56a27921), 8.4 a plane's filter (c11d6e30), 8.5 the finder (it already searched values and
+  rows since 4.3; tested), lessons (focus-plane v3, matrix v2, table v3, card-deck v3 with a page and the scene
+  `card-type-lens`), what's new, docs. A made type's field is `ct-type:key` (model/cardFields.ts).
+- Faults found on the way and fixed: an import gave a list's rows new ids while a matrix's unfolded cells kept the old
+  ones; a row deleted, a list switched off or a card's type changed left those rows' cells behind (`rowsGone`, ops/lens.ts).
+- Flows card-types 8.2, 8.3, 8.4; two situations; evals types-13 and 14 (stub: the references pass, the wrong ones fail).
+- The lessons' demo, faults from before: the refusal toast and the phone bar were drawn in scenes with no HUD (both hidden);
+  `plane-filter` pressed a row scrolled out of sight (it hides problems now). Only check-scenes.mjs, the long one, saw it.
+- firestore.rules changed in 8.2 and 8.3 (test:rules 1006/0): not deployed; the app must not be pushed before they are.
+Not in this phase: a priorities deck and FOR by a made type (no plan ability or role can be given to one yet).
+
 ## Done (media M4, D-521, 2026-12-19)
 Five steps on `media-m4`: M4.1 pins, M4.2 crop and clip, M4.3 writing out on the server (functions `writeOut`, `runWriteOut`;
 `ffmpeg-static`), M4.4 reading it and evidence, M4.5 lessons (`doc-place` v7, scenes `media-pins`, `media-part`,

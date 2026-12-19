@@ -13,16 +13,18 @@
 //
 // An axis may unfold its cards into what they're made of (D-249): a feature into what it's judged on (its `criteria`,
 // D-133). Each is a row (or column) of its own under the card, `card~criterion`, its cells ordinary cells; the card's
-// own cells then read from them (rollUp), folded as one small square each. Shown open or folded per card, shared.
+// own cells then read from them (rollUp), folded as one small square each. Shown open or folded per card, shared. A
+// workspace's own type's cards unfold the same way into the rows of the list inside them (D-499 phase 8): `card~row`.
 import { isOnPlane, type AnyType, type Card, type CardType } from './cards'
-import { findType } from './cardTypes'
+import { findType, typeDef } from './cardTypes'
+import { inText, OWN_LIST, rowName, type ListRow } from './ownTypes'
 import { newId, SCALES } from './scales'
 
 export type AxisItem = { id: string; name?: string; cardType?: AnyType; cardId?: string }
 
 export type Axis = {
   // Every card of this type joins by itself; `plane`: only those on that plane.
-  type?: CardType
+  type?: AnyType
   plane?: string
   // Cards of `type` taken out.
   hide?: string[]
@@ -127,7 +129,7 @@ export const emptySetup = (): MatrixSetup => TEMPLATES[TEMPLATES.length - 1].set
 
 // One row or column as shown: its key (the card's id or the entry's), its name, and the card or entry behind it. An
 // unfolding card's `subs` are the keys of what it unfolds into (shown or not); one of those has its `parent` (the card's
-// key), its `sub` (the criterion) and its place among them, `n`.
+// key), its `sub` (the criterion, or the list's row) and its place among them, `n`.
 export type Entry = {
   key: string
   name: string
@@ -146,9 +148,29 @@ export const subKey = (card: string, sub: string) => `${card}${SUB}${sub}`
 
 const byTitle = (a: Card, b: Card) => (a.title ? (b.title ? a.title.localeCompare(b.title) : -1) : b.title ? 1 : 0)
 
+// What a type's cards unfold into: what they're judged on (a feature), the list inside them (a workspace's own type's),
+// or nothing.
+export function unfoldOf(type: string | null | undefined): Unfold | undefined {
+  const lists = findType(type)?.lists ?? []
+  return lists.some((l) => l.scored) ? 'criteria' : lists.some((l) => l.key === OWN_LIST) ? 'list' : undefined
+}
+// What those are called, after `into`: `what they're judged on`, `their products`.
+export const unfoldsInto = (type: string | null | undefined) => {
+  const list = unfoldOf(type) === 'list' && findType(type)!.lists.find((l) => l.key === OWN_LIST)
+  return list ? `their ${inText(list.many)}` : "what they're judged on"
+}
+
+// Each card's list rows, in the order its panel shows them (the order they were made).
+function rowsByCard(rows: readonly ListRow[] | undefined): Map<string, ListRow[]> {
+  const out = new Map<string, ListRow[]>()
+  for (const r of [...(rows ?? [])].sort((x, y) => (x.createdAt ?? 0) - (y.createdAt ?? 0) || (x.id < y.id ? -1 : 1))) out.set(r.cardId, [...(out.get(r.cardId) ?? []), r])
+  return out
+}
+
 // The axis's rows: the type's cards by title (unnamed last), then what was added by hand. A card added by hand that the
 // type already brings is shown once; a card that's gone is left out (its cells stay, and come back with ⌘Z).
-export function entriesOf(a: Axis, cards: Card[]): Entry[] {
+// `listRows`: every list's rows, for an axis that unfolds into them.
+export function entriesOf(a: Axis, cards: Card[], listRows: readonly ListRow[] | undefined): Entry[] {
   const hidden = new Set(a.hide ?? [])
   const auto = a.type ? cards.filter((c) => c.type === a.type && (!a.plane || isOnPlane(c, a.plane)) && !hidden.has(c.id)).sort(byTitle) : []
   const seen = new Set(auto.map((c) => c.id))
@@ -162,11 +184,12 @@ export function entriesOf(a: Axis, cards: Card[]): Entry[] {
       out.push({ key: c.id, name: c.title, card: c, item, auto: false })
     } else out.push({ key: item.id, name: item.name ?? '', item, auto: false })
   }
-  if (a.unfold !== 'criteria') return out
+  if (!a.unfold) return out
   const open = new Set(a.open ?? [])
+  const rowsOf = a.unfold === 'list' ? rowsByCard(listRows) : null
   return out.flatMap((e) => {
-    // A card whose type has a scored list (a feature's must-haves, D-249) unfolds into it.
-    const list = findType(e.card?.type)?.lists.some((l) => l.scored) ? (e.card?.criteria ?? []) : []
+    // A card whose type unfolds the axis's way: a feature into its must-haves (D-249), an own type's card into its list.
+    const list = !e.card || unfoldOf(e.card.type) !== a.unfold ? [] : rowsOf ? (rowsOf.get(e.card.id) ?? []).map((r) => ({ id: r.id, text: rowName(r) })) : (e.card.criteria ?? [])
     if (!list.length) return [e]
     const subs = list.map((c) => subKey(e.key, c.id))
     const head = { ...e, subs }
@@ -179,9 +202,9 @@ export function entriesOf(a: Axis, cards: Card[]): Entry[] {
 export const tops = (list: Entry[]) => list.filter((e) => !e.parent)
 
 // What one row or column is called in the corner: `features`, `criteria`.
-export const nounOf = (a: Axis) => a.noun || (a.type ? `${a.type}s` : 'names')
+export const nounOf = (a: Axis) => a.noun || (a.type ? inText(typeDef(a.type).plural) : 'names')
 // One of them, on the `+` at the axis's end: `feature`, else `row` / `column`.
-export const oneOf = (a: Axis, which: 'rows' | 'cols') => a.type ?? (which === 'rows' ? 'row' : 'column')
+export const oneOf = (a: Axis, which: 'rows' | 'cols') => (a.type ? inText(typeDef(a.type).name) : undefined) ?? (which === 'rows' ? 'row' : 'column')
 
 export const cellKey = (matrixId: string, row: string, col: string) => `${matrixId}_${row}_${col}`
 // A cell's id: its own, else the one its place gives it.

@@ -48,8 +48,8 @@ export function RecordBar() {
       const id = s.docId ?? (await uploadFile(wid, who, file, facts, { title: named }))
       useRecording.setState({ docId: id })
       if (onCanvas) {
-        const { pieces, cards } = now()
-        await placeShared(wid, [id], canvasCenter(wid), shownPieces(pieces, cards))
+        const { pieces, cards, listRows } = now()
+        await placeShared(wid, [id], canvasCenter(wid), shownPieces(pieces, cards, listRows))
       } else if (goes.to === 'docs' && goes.folder) await moveDocument(wid, id, goes.folder)
       if (s.kept) await forget(s.kept.id)
       // Typed over while it went up.

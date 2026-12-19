@@ -3,6 +3,7 @@
 // the candidates when it's unclear. Pure: the ops (src/ops/lens.ts) refuse with these lists, the read layer can show
 // the same names.
 import type { Card } from './cards'
+import type { ListRow } from './ownTypes'
 import { entriesOf, Axis, Entry, } from './matrix'
 import { rowsOf, type Row } from './source'
 import { colFullName, colName, NAME_COL, type Column, type TableSetup } from './table'
@@ -29,9 +30,9 @@ export function findNamed<T>(list: T[], ref: string, keysOf: (t: T) => string[],
 
 // Every row (or column) the axis has, each card's criteria unfolded whether shown open or not (a cell on a folded
 // criterion is still a cell).
-export const axisEntries = (a: Axis, cards: Card[]): Entry[] => {
-  const all = entriesOf({ ...a, open: undefined }, cards).filter((e) => e.subs).map((e) => e.key)
-  return entriesOf({ ...a, open: all }, cards)
+export const axisEntries = (a: Axis, cards: Card[], listRows: readonly ListRow[] | undefined): Entry[] => {
+  const all = entriesOf({ ...a, open: undefined }, cards, listRows).filter((e) => e.subs).map((e) => e.key)
+  return entriesOf({ ...a, open: all }, cards, listRows)
 }
 
 // What an entry is called: its name; a criterion also `Card › criterion` (and `Card > criterion`, `Card: criterion`).
@@ -45,8 +46,8 @@ function entryNames(e: Entry, list: Entry[]): string[] {
 export const entryLine = (e: Entry, list: Entry[]) => `${entryNames(e, list)[e.parent ? 1 : 0] || '(unnamed)'} [${e.key}]`
 
 // An entry by key, its item's id, a card's id or a name.
-export function findEntry(a: Axis, cards: Card[], ref: string): Found<Entry> & { list: Entry[] } {
-  const list = axisEntries(a, cards)
+export function findEntry(a: Axis, cards: Card[], listRows: readonly ListRow[] | undefined, ref: string): Found<Entry> & { list: Entry[] } {
+  const list = axisEntries(a, cards, listRows)
   return { ...findNamed(list, ref, (e) => [e.key, ...(e.item ? [e.item.id] : [])], (e) => entryNames(e, list)), list }
 }
 

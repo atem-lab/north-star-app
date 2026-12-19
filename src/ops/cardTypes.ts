@@ -6,10 +6,13 @@ import { findType, typesInOrder, type CardTypeDef, type TypeField } from '../mod
 import { fieldKeyFor, FIELD_PLACES, isOwnTypeId, isTypeIcon, listOf, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_TONES, readNumber, ROW_NAME, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type LinkSteps, type OwnFieldKind, type StoredField, type StoredList } from '../model/ownTypes'
 import { LONG_TEXT_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX, TAG_MAX, TAGS_MAX, TITLE_MAX } from '../model/limits'
 import { kept, norm } from '../model/words'
+import { isOwnRef } from '../model/cardFields'
+import type { Source } from '../model/source'
 import type { AnyType } from '../model/cards'
 import { DELETE, isDelete, type Delete, type OpCtx, type Plan, type Write } from './types'
 import { handleOf, refuse } from './util'
 import { linksAfter, linksWithout } from './typeLinks'
+import { rowsGone } from './lens'
 
 const OP = 'create_card_type'
 
@@ -213,6 +216,7 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
     if (meaning !== (had.meaning ?? '')) patch.meaning = meaning || DELETE
   }
   const onCards: Write[] = []
+  const onLenses: Write[] = []
   if (args.holds !== undefined) {
     if (typeof args.holds !== 'boolean') refuse(UPDATE, 'holds is yes or no', 'give holds as true or false')
     if (args.holds !== (had.holds === true)) patch.holds = args.holds || DELETE
@@ -230,6 +234,7 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
     const { fields, off, cut, now } = fieldsAfter(was, args)
     if (JSON.stringify(fields) !== JSON.stringify(had.fields ?? [])) patch.fields = fields.length ? fields : DELETE
     onCards.push(...valuesOff(ctx, had.id, off, cut, now))
+    onLenses.push(...lensesFollow(ctx, had.id, now))
   }
   if (!Object.keys(patch).length) return { op: UPDATE, label: `change card type ${had.name}`, writes: [], ids: {}, meta: { kind: 'card type' } }
   const after = { ...had, ...patch } as Record<string, unknown>
@@ -241,7 +246,7 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
   return {
     op: UPDATE,
     label: `change card type ${String(after.name)}${n ? ` (${what} ${n} card${n === 1 ? '' : 's'}${patch.holds === DELETE ? ' held' : ''})` : ''}`,
-    writes: [{ coll: 'cardTypes', id: had.id, patch: { ...patch, updatedAt: ctx.now } }, ...onCards],
+    writes: [{ coll: 'cardTypes', id: had.id, patch: { ...patch, updatedAt: ctx.now } }, ...onCards, ...onLenses],
     ids: {},
     meta: { kind: 'card type' },
   }
@@ -377,7 +382,7 @@ function listChange(ctx: OpCtx, had: CardTypeDoc, args: UpdateCardTypeArgs, patc
   if (args.list === null) {
     if (!was) return []
     patch.list = DELETE
-    return rows.map((r): Write => ({ coll: 'items', id: r.id, del: true }))
+    return rowsGone(ctx, rows)
   }
   if (!was && !args.list?.one) refuse(UPDATE, `${had.name} has no list yet`, 'switch one on with list: { one: "what a row is called" }')
   const read = was ? listOf(had)! : undefined
@@ -427,6 +432,24 @@ function valuesOff(ctx: OpCtx, type: string, off: Set<string>, cut: Set<string>,
     if (c.type !== type || !c.values) return []
     const patch = valuesAfter(c.values, off, cut, now)
     return Object.keys(patch).length ? [{ coll: 'cards', id: c.id, patch: { ...patch, updatedAt: ctx.now } }] : []
+  })
+}
+
+// A choice's value written anew is followed where tables and decks name it (phase 8): their rules on it, and a deck's
+// box names on its columns or rows. One taken away stays named there: it matches nothing, as before.
+function lensesFollow(ctx: OpCtx, type: string, now: ValuesNow): Write[] {
+  const to = (field: string | undefined, v: string) => (isOwnRef(field) && field.startsWith(`${type}:`) ? (now.get(field.slice(type.length + 1))?.get(v) ?? v) : v)
+  const ruled = (s: Source): Source => ({ ...s, rules: s.rules.map((r) => ({ ...r, values: r.values.map((v) => to(r.field, v)) })) })
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+  return ctx.ws.pieces.flatMap((p): Write[] => {
+    const patch: Record<string, unknown> = {}
+    const t = p.table
+    if (t && !same(ruled(t.rows), t.rows)) patch['table.rows'] = ruled(t.rows)
+    const k = p.kanban
+    if (k?.source && !same(ruled(k.source), k.source)) patch['kanban.source'] = ruled(k.source)
+    const names = k?.names?.map((n) => ({ ...n, col: to(k.colField, n.col), row: to(k.rowField, n.row) }))
+    if (names && !same(names, k!.names)) patch['kanban.names'] = names
+    return Object.keys(patch).length ? [{ coll: 'pieces', id: p.id, patch: { ...patch, updatedAt: ctx.now } }] : []
   })
 }
 

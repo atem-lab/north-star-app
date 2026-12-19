@@ -7,18 +7,19 @@ import type { Piece } from '../../../data/model'
 import { canOpen, type Box } from '../../../data/pieces'
 import type { WithId } from '../../../data/hooks'
 import { kindRecord } from './pieceKinds'
+import type { ListRow } from '../../../model/ownTypes'
 import { OPEN_FOOT, OPEN_PAD, useOpenSize } from './sizes'
 
 export { OPEN_PAD, useOpenSize }
 
 export const isOpen = (p: Pick<Piece, 'kind' | 'open'>) => canOpen(p) && !!p.open
 
-function shownBox(p: Piece, cards: Card[]): Box {
+function shownBox(p: Piece, cards: Card[], listRows: readonly ListRow[] | undefined): Box {
   if (!isOpen(p)) return { x: p.x, y: p.y, w: p.w, h: p.h }
   // Until it's been drawn (a kind measured as it draws), its window's size.
-  const b = kindRecord(p)?.opened(p as WithId<Piece>, cards) ?? { w: p.w - 2 * OPEN_PAD, h: p.h - OPEN_PAD - OPEN_FOOT }
+  const b = kindRecord(p)?.opened(p as WithId<Piece>, cards, listRows) ?? { w: p.w - 2 * OPEN_PAD, h: p.h - OPEN_PAD - OPEN_FOOT }
   return { x: p.x, y: p.y, w: Math.ceil(b.w) + 2 * OPEN_PAD, h: Math.ceil(b.h) + OPEN_PAD + OPEN_FOOT }
 }
 
 // The pieces as they're drawn, with everything else they carry.
-export const shownPieces = <P extends Piece>(pieces: P[], cards: Card[]): P[] => pieces.map((p) => (isOpen(p) ? { ...p, ...shownBox(p, cards) } : p))
+export const shownPieces = <P extends Piece>(pieces: P[], cards: Card[], listRows: readonly ListRow[] | undefined): P[] => pieces.map((p) => (isOpen(p) ? { ...p, ...shownBox(p, cards, listRows) } : p))

@@ -4,12 +4,12 @@
 // piece. An axis takes every card of a type (on any plane or one) and what's added by hand: cards and typed names. The
 // cells are a mark from a scale (its steps edited here: glyph, name, colour; shown as squares or as their glyphs), a
 // number (with a unit) or a few words. Options: `doesn't apply`, guesses marked, the totals (where, and as what). An
-// axis's features may unfold into what they're judged on (D-249), all open or all folded from here.
+// axis's features may unfold into what they're judged on (D-249), an own type's cards into their list, all open or all folded from here.
 // Every change is one undo step; typing in a field merges into one.
 import { useRef, useState, type ReactNode } from 'react'
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
-import { CARD_TYPES, isOnPlane, type Card, type CardType } from '../../../data/cards'
+import { isOnPlane, type AnyType, type Card } from '../../../data/cards'
 import { kindOfPiece } from '../../../data/pieces'
 import {
   CELL_KINDS,
@@ -34,6 +34,8 @@ import {
   type CellKind,
   type MatrixSetup,
   type Step,
+  unfoldOf,
+  unfoldsInto,
 } from '../../../data/matrix'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { Select } from '../../../ui/patterns/Select'
@@ -55,7 +57,8 @@ import { AXIS_NOUN_MAX, UNIT_MAX } from '../../../model/limits'
 import { cardName } from '../../../model/cardName'
 import { CloseIcon } from '../../../ui/primitives/hudIcons'
 import { axisKey, useAxisAdd, type AxisOption } from './axisAdd'
-import { findType } from '../../../model/cardTypes'
+import { addableTypes, typeDef, typeWord } from '../../../model/cardTypes'
+import { inText } from '../../../model/ownTypes'
 
 const ANY = 'any'
 const TAB_NAME: Record<SetupTab, string> = { rows: 'rows', cols: 'columns', cells: 'cells', options: 'options' }
@@ -64,14 +67,14 @@ const TAB_NAME: Record<SetupTab, string> = { rows: 'rows', cols: 'columns', cell
 export type SetPart = <K extends keyof MatrixSetup>(part: K, value: MatrixSetup[K] | undefined, key?: string) => void
 
 export function MatrixSetupPanel({ piece }: { piece: WithId<Piece> }) {
-  const { wid, cards, cells } = useWs()
+  const { wid, cards, listRows, cells } = useWs()
   const setup = setupOf(piece)
   // A row or column added here: the matrix's view follows it in, as from its dashed cards (D-214, D-394).
   const part: SetPart = (k, v, key) => {
     if (k === 'rows' || k === 'cols') followAdded(piece.id)
     void setPart(wid, piece.id, k, v, key)
   }
-  const count = { rows: tops(entriesOf(setup.rows, cards)).length, cols: tops(entriesOf(setup.cols, cards)).length }
+  const count = { rows: tops(entriesOf(setup.rows, cards, listRows)).length, cols: tops(entriesOf(setup.cols, cards, listRows)).length }
   // Taking a typed entry out takes its cells too, as its `×` on the table does.
   const removeItem = (which: 'rows' | 'cols', item: AxisItem) =>
     void removeEntry(wid, piece.id, setup, which, { key: item.cardId ?? item.id, name: item.name ?? '', item, auto: false }, cells)
@@ -102,11 +105,12 @@ type AxisProps = {
 // An axis: every card of one type (on any plane or one), then what's added by hand, cards and typed names; and what one
 // of them is called in the corner.
 export function AxisEditor({ which, axis, onChange, onRemoveItem }: AxisProps) {
-  const { cards, pieces } = useWs()
+  // `cardTypes` is read so a type made anew joins the types to pick.
+  const { cards, listRows, pieces, cardTypes: _types } = useWs()
   const planes = pieces.filter((p) => kindOfPiece(p) === 'plane')
   const hidden = axis.hide?.length ?? 0
   const byId = new Map(cards.map((c) => [c.id, c]))
-  const on = new Set([...entriesOf(axis, cards).map((e) => e.key)])
+  const on = new Set([...entriesOf(axis, cards, listRows).map((e) => e.key)])
   const ofType = (t: string) => cards.filter((c) => c.type === t && (!axis.plane || isOnPlane(c, axis.plane))).length
   const drop = (item: AxisItem) => (onRemoveItem ? onRemoveItem(item) : onChange({ ...axis, items: axis.items.filter((i) => i !== item) }))
   return (
@@ -117,8 +121,8 @@ export function AxisEditor({ which, axis, onChange, onRemoveItem }: AxisProps) {
           clearable
           label={`${which}: every card of a type`}
           value={axis.type}
-          options={CARD_TYPES.map((t) => ({ value: t, label: `${t}s`, swatch: CARD_TONE[t], count: ofType(t), title: axis.type === t ? 'click again for none' : `every ${t}` }))}
-          onChange={(t) => onChange({ ...axis, type: t, hide: undefined })}
+          options={addableTypes().map((t) => ({ value: t.id, label: inText(t.plural), swatch: t.tone, count: ofType(t.id), title: axis.type === t.id ? 'click again for none' : `every ${inText(t.name)}` }))}
+          onChange={(t) => onChange({ ...axis, type: t, hide: undefined, ...(axis.unfold && axis.unfold !== unfoldOf(t) ? { unfold: undefined, open: undefined } : {}) })}
         />
       </Row>
       {axis.type && (
@@ -142,7 +146,7 @@ export function AxisEditor({ which, axis, onChange, onRemoveItem }: AxisProps) {
             const c = item.cardId ? byId.get(item.cardId) : undefined
             if (item.cardId && !c) return null
             return (
-              <span key={item.id} className={styles.pill} data-card={c ? true : undefined} style={c ? { ['--type' as string]: CARD_TONE[c.type] } : undefined} title={c ? c.type : 'a typed name'}>
+              <span key={item.id} className={styles.pill} data-card={c ? true : undefined} style={c ? { ['--type' as string]: CARD_TONE[c.type] } : undefined} title={c ? typeWord(c.type) : 'a typed name'}>
                 <span className={styles.pillMark} aria-hidden />
                 {c ? cardName(c) : item.name || 'name'}
                 <Button icon tone="danger" aria-label="Take it out" onClick={() => drop(item)}>
@@ -161,27 +165,29 @@ export function AxisEditor({ which, axis, onChange, onRemoveItem }: AxisProps) {
       </Row>
       <Unfold axis={axis} onChange={onChange} />
       <Row label="called" hint="what one of them is, in the table's corner">
-        <AutosaveField well className={styles.pillField} label="called" placeholder={axis.type ? `${axis.type}s` : 'names'} maxLength={AXIS_NOUN_MAX} value={axis.noun ?? ''} onSave={(n) => n.trim() !== (axis.noun ?? '') && onChange({ ...axis, noun: n.trim() || undefined }, 'noun')} />
+        <AutosaveField well className={styles.pillField} label="called" placeholder={axis.type ? inText(typeDef(axis.type).plural) : 'names'} maxLength={AXIS_NOUN_MAX} value={axis.noun ?? ''} onSave={(n) => n.trim() !== (axis.noun ?? '') && onChange({ ...axis, noun: n.trim() || undefined }, 'noun')} />
       </Row>
     </>
   )
 }
 
-// Its features unfolded into what they're judged on (D-249): their criteria as rows of their own, the feature's cells
+// Its features unfolded into what they're judged on (D-249), or an own type's cards into the list inside them: their criteria as rows of their own, the feature's cells
 // read from them. Then every one opened or folded at once (each its own from its head's `[+]`).
 function Unfold({ axis, onChange }: { axis: Axis; onChange: (a: Axis, key?: string) => void }) {
-  const { cards } = useWs()
-  const on = axis.unfold === 'criteria'
-  const features = entriesOf({ ...axis, unfold: undefined }, cards).filter((e) => !!findType(e.card?.type)?.lists.some((l) => l.scored) && e.card?.criteria?.length)
-  const all = features.map((e) => e.key)
+  const { cards, listRows } = useWs()
+  const kind = unfoldOf(axis.type) ?? axis.unfold ?? 'criteria'
+  const on = axis.unfold === kind
+  const all = entriesOf({ ...axis, unfold: kind, open: undefined }, cards, listRows).filter((e) => e.subs).map((e) => e.key)
+  const who = kind === 'list' && axis.type ? inText(typeDef(axis.type).plural) : kind === 'list' ? 'cards' : 'features'
+  const into = kind === 'list' && !axis.type ? 'the lists inside them' : unfoldsInto(kind === 'list' ? axis.type : undefined)
   const shown = all.filter((k) => axis.open?.includes(k)).length
   return (
     <Row label="unfold" hint="a card's cells read from what it's made of">
       <Checkbox
         checked={on}
-        label="features into what they're judged on"
-        hint={`their criteria as rows of their own; the feature's cells read from them${features.length ? ` · ${features.length} have some` : ''}`}
-        onChange={(v) => onChange({ ...axis, unfold: v ? 'criteria' : undefined, open: undefined })}
+        label={`${who} into ${into}`}
+        hint={`${kind === 'list' ? 'each row of the list on its own' : 'their criteria as rows of their own'}; the card's cells read from them${all.length ? ` · ${all.length} have some` : ''}`}
+        onChange={(v) => onChange({ ...axis, unfold: v ? kind : undefined, open: undefined })}
       />
       {on && all.length > 0 && (
         <>
@@ -203,7 +209,7 @@ function Unfold({ axis, onChange }: { axis: Axis; onChange: (a: Axis, key?: stri
 // type first) under `+ "…" as a name`; arrows move, Enter or a click takes the lit one, Escape lets go. Focused empty,
 // the axis's type's cards not on it yet are offered. The list opens upward: the setup sits at the screen's bottom.
 // Without `onName`, cards only (a kanban holding cards, D-268).
-export function AddPill({ exclude, prefer, onCard, onName }: { exclude: Set<string>; prefer?: CardType; onCard: (c: Card) => void; onName?: (n: string) => void }) {
+export function AddPill({ exclude, prefer, onCard, onName }: { exclude: Set<string>; prefer?: AnyType; onCard: (c: Card) => void; onName?: (n: string) => void }) {
   const [open, setOpen] = useState(false)
   const field = useRef<HTMLInputElement>(null)
   const { q, setQ, query, options, lit, onKey, point } = useAxisAdd({ taken: (id) => exclude.has(id), prefer, names: !!onName, whenEmpty: true })
@@ -245,7 +251,7 @@ export function AddPill({ exclude, prefer, onCard, onName }: { exclude: Set<stri
           <PromptList
             role="listbox"
             label={onName ? 'Cards or a name' : 'Cards'}
-            entries={options.map((o) => ('card' in o ? cardEntry(o.card, () => take(o), { hint: o.card.type }) : { key: '+name', label: `“${o.name}” as a name`, glyph: '+', onSelect: () => take(o) }))}
+            entries={options.map((o) => ('card' in o ? cardEntry(o.card, () => take(o), { hint: typeWord(o.card.type) }) : { key: '+name', label: `“${o.name}” as a name`, glyph: '+', onSelect: () => take(o) }))}
             picked={options[lit] ? axisKey(options[lit]) : null}
             q={query}
             onPick={(i) => i.onSelect({ shift: false, alt: false })}

@@ -9,7 +9,7 @@
 import { useState } from 'react'
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
-import { BOX_NAME_MAX, BOX_NAMES_MAX, CARD_FIELDS, emptyKanban, moveTasksAway, setKanbanSetup, tasksIn, type BoxName, type CardField, type KanbanSetup, type Task, type TaskMove } from '../../../data/tasks'
+import { BOX_NAME_MAX, BOX_NAMES_MAX, type CARD_FIELDS, emptyKanban, moveTasksAway, setKanbanSetup, tasksIn, type BoxName, type KanbanSetup, type Task, type TaskMove } from '../../../data/tasks'
 import { addPiece, GRID, PIECE_SIZE } from '../../../data/pieces'
 import { setEditing } from '../canvas/viewStore'
 import { findGo } from '../find/find'
@@ -20,13 +20,14 @@ import { SetupRow as Row, SetupShell } from '../canvas/SetupShell'
 import { openSetup } from '../canvas/setupStore'
 import { RowsEditor } from '../table/TableSetup'
 import { kanbanOf, KANBAN_TABS, type KanbanTab } from './Kanban'
-import { columnsOf, FIELD_NAME, heldCards, KANBAN_TEMPLATES, NO_VALUE, rowFieldOf, rowsOfField } from '../../../model/kanbanCards'
+import { columnsOf, deckFields, fieldsMeet, heldCards, KANBAN_TEMPLATES, NO_VALUE, rowFieldOf, rowFields, rowsOfField, sourceFor } from '../../../model/kanbanCards'
 import { AutosaveField } from '../../../ui/primitives/AutosaveField'
 import styles from './Kanban.module.css'
 import { useWs } from '../canvas/context'
 import m from '../matrix/Matrix.module.css'
 import { Button } from '../../../ui/primitives/Button'
 import { plural } from '../../../model/words'
+import { fieldAt, fieldFullName, fieldName, isOwnRef, type DeckField } from '../../../model/cardFields'
 import { focusNow } from '../../../state/address'
 
 const TAB_NAME: Record<KanbanTab, string> = { holds: 'holds', cards: 'cards', cols: 'columns', boxes: 'boxes' }
@@ -108,22 +109,23 @@ export function KanbanEditor({ tab, setup, onChange, onHoldCards }: { tab: Kanba
   return (
     <>
       <Row label="columns from" hint="no value comes first: its cards haven't got one yet; drag them out to set it">
-        <Options<CardField>
+        <Options<DeckField>
           pick="one"
           label="Columns from"
           value={field}
-          options={CARD_FIELDS.map((f) => ({ value: f, label: FIELD_NAME[f], title: HINT[f] }))}
-          // The rows' field can't be the columns' too: it goes.
-          onChange={(f) => onChange({ colField: f, ...(f === setup.rowField ? { rowField: undefined } : {}) }, `a deck’s columns by ${FIELD_NAME[f]}`)}
+          options={deckFields().map(option)}
+          // Rows from the same field, or one no card has beside it, go. The deck's rule on types follows a field of other
+          // cards, so it isn't left empty.
+          onChange={(f) => onChange({ colField: f, source: sourceFor(f, setup.source ?? CARDS_START.source), ...(setup.rowField && !fieldsMeet(f, setup.rowField) ? { rowField: undefined } : {}) }, `a deck’s columns by ${fieldName(f)}`)}
         />
       </Row>
       <Row label="rows from" hint="none, or another field: then each box is a column × a row, and dropping a card in one sets both">
-        <Options<CardField | 'none'>
+        <Options<DeckField | 'none'>
           pick="one"
           label="Rows from"
           value={row ?? 'none'}
-          options={[{ value: 'none' as const, label: 'none', title: 'one row' }, ...CARD_FIELDS.filter((f) => f !== field).map((f) => ({ value: f, label: FIELD_NAME[f], title: HINT[f] }))]}
-          onChange={(f) => onChange({ rowField: f === 'none' ? undefined : f }, f === 'none' ? 'no rows on a deck' : `a deck’s rows by ${FIELD_NAME[f]}`)}
+          options={[{ value: 'none' as const, label: 'none', title: 'one row' }, ...rowFields(field).map(option)]}
+          onChange={(f) => onChange({ rowField: f === 'none' ? undefined : f }, f === 'none' ? 'no rows on a deck' : `a deck’s rows by ${fieldName(f)}`)}
         />
       </Row>
     </>
@@ -267,7 +269,7 @@ function BoxesEditor({ setup, onChange }: { setup: KanbanSetup; onChange: SetKan
       <tbody>
         {rows.map((r) => (
           <tr key={r.id}>
-            <th className={styles.boxHead}>{r.id === NO_VALUE ? `no ${FIELD_NAME[row]}` : r.name}</th>
+            <th className={styles.boxHead}>{r.id === NO_VALUE ? `no ${fieldName(row)}` : r.name}</th>
             {cols.map((c) => {
               const n = at(c.id, r.id)
               const i = TONES.findIndex((t) => t.tone === n?.tone)
@@ -288,7 +290,13 @@ function BoxesEditor({ setup, onChange }: { setup: KanbanSetup; onChange: SetKan
   )
 }
 
-const HINT: Record<CardField, string> = {
+// A field as offered: a made type's with its type and colour, its values on hover.
+const option = (f: DeckField) => {
+  const own = isOwnRef(f) ? fieldAt(f) : undefined
+  return { value: f, label: fieldFullName(f), title: own ? own.field.options?.join(' · ') : HINT[f as keyof typeof HINT], ...(own ? { swatch: own.type.tone } : {}) }
+}
+
+const HINT: Record<(typeof CARD_FIELDS)[number], string> = {
   status: 'idea · planned · building · shipped for features; hypothesis → invalidated for customers, problems, ideas',
   impact: 'low · medium · high; features and packages',
   effort: 'S · M · L; features and packages',

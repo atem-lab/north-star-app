@@ -9419,6 +9419,7 @@ strip; a slot or a small mark on the card for a missing link.
 **Built:** 2026-12-18, all five steps (card-types.md §9); the rules not deployed, not pushed.
 **The agent** (phase 6, 2026-12-19): reads a made type's fields, links and order, finds a card lacking a needed link, sets a type's links; before it, only `search` saw a made type's fields.
 **The agent makes types** (phase 7, 2026-12-19; the user: "phase 7'ye geç"): card-types.md §9. `describe it` sends the words to the agent's own box instead of a second preview in the window: one place where its changes are seen and applied.
+**The lenses read any type** (phase 8, 2026-12-19; the user: "phase 8'e geç"): a table, a deck of cards, a matrix and a plane's filter use a made type's fields, named by type and key (`ct-deal:price`), so two types' `Price` stay two fields and a rename moves nothing; a value renamed in a type is followed by the rules and boxes that name it; a row deleted takes its matrix cells. card-types.md §9.
 **Not yet:** phases 6 and 7 measured on real models; a role on a made type.
 
 ### D-518 · 2026-12-18 · Built (the user: "M2'yi planla. Sonra da başla ve durmadan devam et"): M2, sites used in place
@@ -9467,8 +9468,12 @@ The normal chat stays (Q-044); this only cleans it.
   refusal tell the model to say only what comes of it. *Not measured on a real model:* it may still list them at times.
 - **Also:** the canvas's preview marks were drawn over the agent as the whole window; not drawn there now.
 **Checked:** unit tests, two situations (agentChat), the agent's flows, screenshots on the stub (dark, light, a phone).
-**Not yet:** the marks' and the agent's tags on the canvas are still mono, as people's are; in the whole window the
-changes' arrows move on a canvas that isn't seen.
+**Not yet:** the marks' and the agent's tags on the canvas are still mono, as people's are.
+**Then (the user: "tam ekrandaki değişiklik oklarını da düzelt"):** from the whole window the changes' arrows bring the box
+back and go to each change (they did before, but the conversation jumped to its start, the card could land under the box
+and its marks ran over it). Now what is shown waits for the box to stand in its place (`seeCanvas`), the box with a job's
+steps is at most 58 % of the window, the canvas counts up to two thirds of its height as covered, and the marks are cut
+out round the box. Two situations hold it, on a desk and a phone.
 
 ### D-521 · 2026-12-19 · Built, not deployed (the user: "evet, önerilerini kabul ediyorum, iğnelerle başla ve durmadan devam et"): M4, pins, parts, and a recording written out
 docs/specs/media.md §8e. The three it asked, taken as recommended:

@@ -2,12 +2,13 @@
 // without knowing how it's stored (create_piece's `matrix`), and update_matrix (a template, the cells' kind, steps,
 // unit, options, totals, an axis's type, plane, name, unfolding and which cards are shown open). Entries and cells are
 // src/ops/lens.ts' (shared with tables). Every setup written is checked against what clean.ts (firestore.rules) takes.
-import { CARD_TYPES, isOnPlane, type CardType } from '../model/cards'
-import { isScored, typeCan } from '../model/cardTypes'
+import { isOnPlane, type AnyType } from '../model/cards'
+import { typeCan, typeDef } from '../model/cardTypes'
 import { SCALES } from '../model/scales'
 import { CELL_KINDS, TONES, TOTALS_AS, TOTALS_AT, type Tone } from '../model/shapes'
-import { GLYPH_MAX, LABEL_MAX, MAX_ENTRIES, MAX_STEPS, NAME_MAX, TEMPLATES, entriesOf, type Axis, type AxisItem, type MatrixSetup, type Step } from '../model/matrix'
+import { GLYPH_MAX, LABEL_MAX, MAX_ENTRIES, MAX_STEPS, NAME_MAX, TEMPLATES, entriesOf, unfoldOf, type Axis, type AxisItem, type MatrixSetup, type Step } from '../model/matrix'
 import { candidates, findNamed } from '../model/lens'
+import { typeGiven } from './table'
 import type { Piece } from '../data/model'
 import { DELETE, type OpCtx, type Plan } from './types'
 import { a, find, refuse, pieceName } from './util'
@@ -85,30 +86,40 @@ export function stepsFrom(op: string, v: unknown): Step[] {
 
 export type AxisSpec = {
   // Every card of this type joins by itself (one plane's with `plane`).
-  type?: CardType
+  type?: AnyType | string
   plane?: string
   // Cards added by hand (any type), and typed names.
   cards?: string[]
   names?: string[]
   // What one of them is called in the corner.
   noun?: string
-  // A feature axis: each feature unfolds into what it's judged on (its criteria).
+  // Each card unfolds into what it's made of: a feature into its criteria, an own type's card into its list's rows.
   unfold?: boolean
 }
+
+// The type an axis takes every card of: one of the six or a workspace's own, by its id or name; never a package.
+function axisType(op: string, side: string, v: unknown): AnyType {
+  const type = typeGiven(op, String(v))
+  if (isPackage(type)) refuse(op, `${side}: ${a(type)} can't be a row or column`, 'use the type of the cards it holds')
+  return type as AnyType
+}
+// A package holds what stands on an axis and stands on none itself; an own type that holds cards is a card like any.
+const isPackage = (type: AnyType | string) => typeCan(type, 'holds') && typeDef(type as AnyType).fixed
+const NO_UNFOLD = ["its cards have nothing to unfold into: only features (what they're judged on) and a type with a list inside do", 'say type: feature or a type with a list first, or leave unfold out'] as const
 
 function axisFrom(ctx: OpCtx, op: string, spec: unknown, which: 'rows' | 'cols'): Axis {
   const side = which === 'rows' ? 'rows' : 'columns'
   if (!spec || typeof spec !== 'object' || Array.isArray(spec)) refuse(op, `${side} is an object`, 'give { type, plane, cards, names, noun, unfold }')
   const s = spec as AxisSpec
-  if (s.type !== undefined && !(CARD_TYPES as readonly string[]).includes(s.type)) refuse(op, `${String(s.type)} isn't a card type`, `use one of ${CARD_TYPES.join(', ')}`)
+  const type = s.type === undefined ? undefined : axisType(op, side, s.type)
   if (s.plane !== undefined && !s.type) refuse(op, `${side}: a plane narrows a type's cards`, 'give type too, or leave plane out')
   const items: AxisItem[] = []
   for (const c of s.cards ?? []) {
     const card = ctx.ws.cards.find((x) => x.id === c)
     if (!card) refuse(op, `${side}: there is no card ${String(c)}`, 'use the id of an existing card (search for it)')
-    if (typeCan(card.type, 'holds')) refuse(op, `${side}: ${a(card.type)} can't be a row or column`, 'add its cards instead')
+    if (isPackage(card.type)) refuse(op, `${side}: ${a(card.type)} can't be a row or column`, 'add its cards instead')
     // One its type brings already (on any plane, or on the plane given).
-    if (card.type === s.type && (s.plane === undefined || isOnPlane(card, planeRef(ctx, op, s.plane)))) continue
+    if (card.type === type && (s.plane === undefined || isOnPlane(card, planeRef(ctx, op, s.plane)))) continue
     items.push({ id: shortId(ctx), cardType: card.type, cardId: card.id })
   }
   for (const n of s.names ?? []) {
@@ -117,13 +128,13 @@ function axisFrom(ctx: OpCtx, op: string, spec: unknown, which: 'rows' | 'cols')
   }
   if (!s.type && !items.length) refuse(op, `${side} would be empty`, 'give a card type (every card of it joins), cards or names')
   if (items.length > MAX_ENTRIES) refuse(op, `${side}: at most ${MAX_ENTRIES} added by hand`, 'use a type instead of listing the cards')
-  if (s.unfold && !isScored(s.type)) refuse(op, `${side}: only features unfold (into what they're judged on)`, 'say type: feature, or leave unfold out')
+  if (s.unfold && !unfoldOf(type)) refuse(op, `${side}: ${NO_UNFOLD[0]}`, NO_UNFOLD[1])
   return {
-    ...(s.type ? { type: s.type } : {}),
+    ...(type ? { type } : {}),
     ...(s.plane !== undefined ? { plane: planeRef(ctx, op, s.plane) } : {}),
     items,
     ...(typeof s.noun === 'string' && s.noun.trim() ? { noun: s.noun.trim().slice(0, AXIS_NOUN_MAX) } : {}),
-    ...(s.unfold ? { unfold: 'criteria' as const } : {}),
+    ...(s.unfold ? { unfold: unfoldOf(type) } : {}),
   }
 }
 
@@ -208,7 +219,7 @@ export function matrixSetupFrom(ctx: OpCtx, op: string, spec: unknown): MatrixSe
 // ---- update_matrix
 
 export type AxisPatch = {
-  type?: CardType | null
+  type?: AnyType | string | null
   plane?: string | null
   noun?: string | null
   unfold?: boolean
@@ -240,13 +251,12 @@ function axisPatch(ctx: OpCtx, op: string, a: Axis, p: AxisPatch, which: 'rows' 
   const at = (k: string) => `matrix.${which}.${k}`
   let type = a.type
   if ('type' in p) {
-    if (p.type !== null && !(CARD_TYPES as readonly unknown[]).includes(p.type)) refuse(op, `${String(p.type)} isn't a card type`, `use one of ${CARD_TYPES.join(', ')}, or null for names and cards by hand only`)
-    type = p.type ?? undefined
-    out[at('type')] = p.type ?? DELETE
+    type = p.type === null || p.type === undefined ? undefined : axisType(op, which, p.type)
+    out[at('type')] = type ?? DELETE
     // The UI drops what was taken out with the type.
-    if (p.type !== a.type) out[at('hide')] = DELETE
-    if (!p.type) out[at('plane')] = DELETE
-    if (!isScored(p.type) && a.unfold) ((out[at('unfold')] = DELETE), (out[at('open')] = DELETE))
+    if (type !== a.type) out[at('hide')] = DELETE
+    if (!type) out[at('plane')] = DELETE
+    if (a.unfold && unfoldOf(type) !== a.unfold) ((out[at('unfold')] = DELETE), (out[at('open')] = DELETE))
   }
   if ('plane' in p && p.plane !== undefined) {
     if (p.plane !== null && !type) refuse(op, `${which}: a plane narrows a type's cards`, 'give the axis a type first')
@@ -254,15 +264,15 @@ function axisPatch(ctx: OpCtx, op: string, a: Axis, p: AxisPatch, which: 'rows' 
   }
   if ('noun' in p) out[at('noun')] = typeof p.noun === 'string' && p.noun.trim() ? p.noun.trim().slice(0, AXIS_NOUN_MAX) : DELETE
   if (p.unfold !== undefined) {
-    if (p.unfold && !isScored(type)) refuse(op, `${which}: only features unfold (into what they're judged on)`, 'give the axis type feature first')
-    out[at('unfold')] = p.unfold ? 'criteria' : DELETE
+    if (p.unfold && !unfoldOf(type)) refuse(op, `${which}: ${NO_UNFOLD[0]}`, NO_UNFOLD[1])
+    out[at('unfold')] = p.unfold ? unfoldOf(type) : DELETE
     out[at('open')] = DELETE
   }
   if (p.open !== undefined || p.fold !== undefined) {
     const now = new Set(a.open ?? [])
-    const keys = entriesOf(a, ctx.ws.cards).filter((e) => e.subs).map((e) => e.key)
+    const keys = entriesOf(a, ctx.ws.cards, ctx.ws.listRows).filter((e) => e.subs).map((e) => e.key)
     const card = (id: unknown) => {
-      if (typeof id !== 'string' || !keys.includes(id)) refuse(op, `${String(id)} isn't a feature on the matrix's ${which} that unfolds`, keys.length ? `use one of: ${candidates(keys)}` : 'unfold the axis first (unfold: true), and judge its features on something')
+      if (typeof id !== 'string' || !keys.includes(id)) refuse(op, `${String(id)} isn't a card on the matrix's ${which} that unfolds`, keys.length ? `use one of: ${candidates(keys)}` : 'unfold the axis first (unfold: true); its cards need criteria, or rows in their list')
       return id
     }
     for (const k of p.open ?? []) now.add(card(k))

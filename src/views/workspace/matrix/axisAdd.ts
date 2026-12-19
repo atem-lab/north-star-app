@@ -4,14 +4,14 @@
 // takes the lit one (the name, until an arrow moved it). `whenEmpty`: focused with nothing typed, the axis's type's
 // cards not on it yet are offered.
 import { useState, type KeyboardEvent } from 'react'
-import type { Card, CardType } from '../../../data/cards'
+import type { AnyType, Card } from '../../../data/cards'
 import { useWs } from '../canvas/context'
 import { NAME_MAX } from '../../../data/matrix'
 
 export type AxisOption = { name: string } | { card: Card }
 export const axisKey = (o: AxisOption) => ('card' in o ? o.card.id : '+name')
 
-type Opts = { taken: (cardId: string) => boolean; prefer?: CardType; names: boolean; whenEmpty?: boolean }
+type Opts = { taken: (cardId: string) => boolean; prefer?: AnyType; names: boolean; whenEmpty?: boolean }
 
 export function useAxisAdd({ taken, prefer, names, whenEmpty = false }: Opts) {
   const { cards } = useWs()

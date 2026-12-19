@@ -271,7 +271,8 @@ it is built (§9, phase 0).
 | Export / import | 2 | types travel with the cards (v2, step 2.6) |
 | Onboarding | 3, 7 | a lesson for the type window and for the agent making a type |
 
-Until phase 8, a card of a new type shows in those parts by its title, badge and colour only.
+Built in phase 8, but two: priorities for a made type and FOR by one, which wait until a type can be given the plan ability
+and a role.
 
 ## 9. Phases
 
@@ -477,7 +478,7 @@ Not in this phase: a role on a made type (no place to set one yet, so skills sti
 
 Not in this phase: `describe it` for a type already there (say it to the agent); `from a template` (§6).
 
-**Phase 8: the rest of the app reads any type.** §8's table, one lens at a time.
+**Phase 8: the rest of the app reads any type.** §8's table, one lens at a time. Built 2026-12-19.
 
 A made type's field is named where it's used by its type and key, `ct-deal:price` (src/model/cardFields.ts), so two
 types' `Price` are two fields and a renamed one keeps its places. One that is gone says so and narrows nothing.
@@ -488,7 +489,7 @@ types' `Price` are two fields and a renamed one keeps its places. One that is go
 | 8.2 | **The deck of cards.** Columns and rows by a made type's choice; a drop sets it. A value renamed in the type is followed by the rules and boxes that name it. | model/kanbanCards.ts, ops/deck.ts, ops/cardTypes.ts, deck/ |
 | 8.3 | **The matrix.** A made type as an axis, its list unfolded as rows that can be scored. | model/matrix.ts, ops/matrix.ts, matrix/ |
 | 8.4 | **The filters.** SHOW with the made types on the plane, a column for each of their choices. | model/planeFilter.ts, canvas/FilterDock.tsx |
-| 8.5 | **The finder** searches their values; lessons, what's new, flows, situations. | find/, onboarding/, tests/flows |
+| 8.5 | **The finder** searches their values and list rows (it already did, since 4.3: tested here); lessons, what's new, a scene, three flows, two situations, two evals (types-13, types-14). | find/, onboarding/, tests/flows |
 
 Not in this phase: priorities for a made type (it can't be given the plan ability yet) and FOR by a made type (it can't
 be given a role): both read the ability and the role already, so they follow when a type can be given them.

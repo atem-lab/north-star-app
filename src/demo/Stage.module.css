@@ -86,3 +86,8 @@
 :global(html[data-demo-input='pointer']) :global(:focus-visible) {
   outline: none !important;
 }
+
+/* The notice a refused write leaves: a lesson never shows it (a scene shows the write with set()). Work at the foot stays. */
+.stage :global([data-learn='toast']:not([data-work])) {
+  display: none;
+}

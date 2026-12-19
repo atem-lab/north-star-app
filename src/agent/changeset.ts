@@ -404,8 +404,8 @@ function setupWords(was: { matrix?: MatrixSetup; table?: TableSetup }, now: { ma
   const nameOfPlane = (v: string) => nowWs.pieces.find((p) => p.id === v)?.name ?? v
   if (was.matrix && now.matrix) {
     for (const which of ['rows', 'cols'] as const) {
-      const a = entriesOf(was.matrix[which], wasWs.cards)
-      const b = entriesOf(now.matrix[which], nowWs.cards)
+      const a = entriesOf(was.matrix[which], wasWs.cards, wasWs.listRows)
+      const b = entriesOf(now.matrix[which], nowWs.cards, nowWs.listRows)
       const one = which === 'rows' ? 'row' : 'column'
       for (const e of b) if (!a.some((x) => x.key === e.key)) out.push(`+ ${one} ${q(e.name || 'unnamed', 40)}`)
       for (const e of a) if (!b.some((x) => x.key === e.key)) out.push(`− ${one} ${q(e.name || 'unnamed', 40)}`)

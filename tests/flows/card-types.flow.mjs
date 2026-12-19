@@ -17,6 +17,22 @@ const ABLE = {
     { id: 'w-lenz', type: 'ct-supplier', pieceId: 'p-lunch', title: 'Bakery Lenz', x: 600, y: 400, values: {} },
   ],
 }
+// Phase 8: a type with a choice and a list, two cards of it, and a deck and a matrix that read it.
+const DEAL = { id: 'ct-deal', name: 'Deal', tone: 'gold', fields: [{ key: 'stage', label: 'Stage', kind: 'choice', options: ['first call', 'signed'] }], list: { one: 'need' }, createdAt: 3 }
+const LENSES = {
+  ...LUNCH,
+  cardTypes: [DEAL],
+  cards: [
+    { id: 'd-library', type: 'ct-deal', pieceId: 'p-lunch', title: 'City library', x: 600, y: 100, values: { stage: 'first call' } },
+    { id: 'd-nord', type: 'ct-deal', pieceId: 'p-lunch', title: 'Studio Nord', x: 600, y: 300, values: { stage: 'signed' } },
+  ],
+  items: [{ id: 'n-invoice', cardId: 'd-library', list: 'rows', values: { name: 'One invoice' }, createdAt: 1 }],
+  pieces: [
+    ...LUNCH.pieces,
+    { id: 'k-deals', kind: 'kanban', x: 0, y: 900, w: 900, h: 500, name: '02 Deals', kanban: { cols: [{ id: 'todo', name: 'todo' }], holds: 'cards', colField: 'ct-deal:stage', source: { rules: [{ field: 'type', values: ['ct-deal'] }], items: [] } } },
+    { id: 'm-fit', kind: 'matrix', x: 1300, y: 0, w: 900, h: 500, name: '03 Fit', matrix: { rows: { type: 'ct-deal', items: [], unfold: 'list', open: ['d-library'] }, cols: { items: [{ id: 'x', name: 'today' }] }, cell: 'scale', steps: [{ id: 'no', glyph: '○', label: 'no', tone: 'dim' }, { id: 'yes', glyph: '●', label: 'yes', tone: 'cyan' }] } },
+  ],
+}
 const PANEL = 'aside[role=dialog]'
 const panelSays = (f, words) => f.read((sel, w) => [...document.querySelectorAll(sel)].at(-1)?.textContent.includes(w) ?? false, PANEL, words)
 // A card's panel by a press on it; an unfolded holder only on its band, as a package.
@@ -314,6 +330,73 @@ export default [
       await f.until('it is linked, one undo step, and needs nothing', async () => (await steps(f)) === n + 1 && (await panelSays(f, 'Pre-order from home cooks')) && !(await panelSays(f, 'needs an idea')), 5000)
       await undo(f)
       await f.until('⌘Z: it needs an idea again', () => panelSays(f, 'needs an idea'), 5000)
+    },
+  },
+  {
+    name: '8.2 a deck by a made type’s choice: a card dropped in a column has its value, ⌘Z puts it back',
+    seed: LENSES,
+    open: (ids) => `/workspaces/${ids.wid}?focus=${ids.pieces['02 Deals']}`,
+    async run(f) {
+      seeded(f)
+      const id = f.ids.cards['City library']
+      const inCol = (col) => f.read((c, card) => !!document.querySelector(`[data-ccol="${c}"] [data-ccard="${card}"]`), col, id)
+      await f.until('it stands in `first call`', () => inCol('first call'))
+      await f.tick(1000)
+      const n = await steps(f)
+      const at = async (sel) => {
+        const b = await (await f.page.$(sel)).boundingBox()
+        return [b.x + b.width / 2, b.y + Math.min(b.height / 2, 40)]
+      }
+      const from = await at(`[data-ccard="${id}"]`)
+      const to = await at('[data-ccol="signed"]')
+      await f.page.mouse.move(...from)
+      await f.page.mouse.down()
+      await f.page.mouse.move((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, { steps: 4 })
+      await f.page.mouse.move(to[0], to[1] + 20, { steps: 4 })
+      await f.tick(100)
+      await f.page.mouse.up()
+      await f.until('it is in `signed`, one undo step', async () => (await inCol('signed')) && (await steps(f)) === n + 1, 5000)
+      await undo(f)
+      await f.until('⌘Z: back in `first call`', () => inCol('first call'), 5000)
+    },
+  },
+  {
+    name: '8.3 a matrix of a made type, its list unfolded: a row scored, the card’s cell reads from it, ⌘Z clears it',
+    seed: LENSES,
+    open: (ids) => `/workspaces/${ids.wid}?focus=${ids.pieces['03 Fit']}`,
+    async run(f) {
+      seeded(f)
+      const ROW = '[aria-label^="One invoice × today"]'
+      const says = (sel) => f.read((s) => document.querySelector(s)?.getAttribute('aria-label') ?? '', sel)
+      await f.until('the need has a row of its own', async () => (await f.count(ROW)) > 0)
+      await f.tick(1000)
+      const before = await says(ROW)
+      const card = await says('[aria-label^="City library × today"]')
+      const n = await steps(f)
+      await f.click(ROW)
+      await f.tick(100)
+      await f.click(ROW)
+      await f.until('the row is scored and the card’s cell reads from it', async () => (await says(ROW)) !== before && (await says('[aria-label^="City library × today"]')) !== card && (await steps(f)) === n + 1, 5000)
+      await undo(f)
+      await f.until('⌘Z clears both', async () => (await says(ROW)) === before && (await says('[aria-label^="City library × today"]')) === card, 5000)
+    },
+  },
+  {
+    name: '8.4 a plane’s filter by a made type’s choice: its cards narrow, the others stay, reset brings them back',
+    seed: LENSES,
+    open: lunchFocus,
+    async run(f) {
+      seeded(f)
+      const all = (await f.until('the cards are drawn', async () => (await cardsShown(f)).length === 5)) && (await cardsShown(f))
+      await f.click('button[title="what this plane shows"]')
+      await f.tick(400)
+      await f.click('[data-learn="filter-strip"] [data-key="signed"]')
+      await f.until('only the signed deal and the other types are shown', async () => {
+        const now = await cardsShown(f)
+        return now.length === 4 && now.includes(f.ids.cards['Studio Nord']) && !now.includes(f.ids.cards['City library'])
+      })
+      await press(f, 'reset')
+      await f.until('everything is back', async () => (await cardsShown(f)).length === all.length)
     },
   },
 ]

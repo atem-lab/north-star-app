@@ -3,9 +3,11 @@
 // magenta) and the values it has other than the columns' own.
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import type { Card } from '../../../data/cards'
-import { typeCan, typeWord } from '../../../model/cardTypes'
+import { typeCan, typeDef, typeWord } from '../../../model/cardTypes'
+import { ownRef, ownValue } from '../../../model/cardFields'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { cardName } from '../../../model/cardName'
+import { isOwnTypeId } from '../../../model/ownTypes'
 import { CardFace } from './CardFace'
 import { PriorityChip } from './PriorityChip'
 import { TypeBadge } from './TypeBadge'
@@ -28,6 +30,16 @@ type Props = {
   onClick?: () => void
 }
 
+function ownShown(card: Card, shown: (f: string) => boolean): string[] {
+  const def = typeDef(card.type)
+  return def.face.rows
+    .flatMap((k) => {
+      const v = shown(ownRef(def.id, k)) ? ownValue(card, ownRef(def.id, k)) : undefined
+      return v === undefined ? [] : [`${def.fields.find((f) => f.key === k)!.label.toLowerCase()} ${v}`]
+    })
+    .slice(0, 2)
+}
+
 export function CardSheet({ card, field, rowField, sure, finished, selected, live, lifted, className, onPointerDown, onClick }: Props) {
   const shown = (f: string) => f !== field && f !== rowField
   const rest = [
@@ -35,6 +47,8 @@ export function CardSheet({ card, field, rowField, sure, finished, selected, liv
     shown('status') ? (typeCan(card.type, 'status') ? card.validation : card.status) : undefined,
     shown('impact') && card.impact ? `impact ${card.impact}` : undefined,
     shown('effort') && card.effort ? `effort ${card.effort}` : undefined,
+    // A workspace's own type: the fields its face shows, the first two with a value (D-499 phase 8).
+    ...(isOwnTypeId(card.type) ? ownShown(card, shown) : []),
   ].filter(Boolean)
   return (
     <CardFace

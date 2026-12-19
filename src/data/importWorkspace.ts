@@ -171,6 +171,7 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
   // A list's rows (phase 4.2): with their card's new id, cleaned against its type's list; one whose card didn't come
   // over, whose type has no list, or past what a card's list holds, is left out.
   const listed = new Map<string, number>()
+  const rowIds = new Map<string, string>()
   for (const d of (bundle.items ?? []).filter((x) => x.list === OWN_LIST)) {
     const card = ids.card(d.cardId)
     const list = card ? ownTypes.get(card.type)?.lists.find((l) => l.key === OWN_LIST) : undefined
@@ -181,7 +182,9 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
       continue
     }
     listed.set(card.id, held + 1)
-    writes.push([doc(col('items')), { cardId: card.id, ...fields }])
+    const to = doc(col('items'))
+    if (typeof d.id === 'string') rowIds.set(d.id, to.id)
+    writes.push([to, { cardId: card.id, ...fields }])
   }
 
   // The other planes a card is on (D-281): a plane that came over, not its home; once per plane. The id is fixed by the two.
@@ -268,10 +271,11 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
   const celled = new Set<string>()
   for (const d of bundle.cells) {
     const matrix = ids.piece(d.matrixId)
-    // What a card unfolded into, `card~criterion` (D-249): the card's new id, the criterion's kept.
+    // What a card unfolded into, `card~criterion` (D-249): the card's new id, the criterion's kept; a list's
+    // row (D-499 phase 8) has its new one.
     const one = (v: string) => {
       const [card, sub] = v.split(SUB)
-      return sub === undefined ? (ids.card(v)?.id ?? v) : subKey(ids.card(card)?.id ?? card, sub)
+      return sub === undefined ? (ids.card(v)?.id ?? v) : subKey(ids.card(card)?.id ?? card, rowIds.get(sub) ?? sub)
     }
     const at = (v: unknown) => (typeof v === 'string' && v && v.length <= ID_MAX && !v.includes('/') ? one(v) : undefined)
     const row = at(d.row)

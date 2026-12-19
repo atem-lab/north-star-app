@@ -504,8 +504,8 @@ export const cell = (matrix: Ref, row: string, col: string, want: Match): Grader
     const p = r.end.pieces.find((x) => x.id === ref1(r.end, resolveRef(r, matrix), ['piece']))
     const setup = p?.matrix as MatrixSetup | undefined
     if (!p || !setup) return ok(false, `no matrix ${showRef(matrix)}`)
-    const rowE = entriesOf(setup.rows, r.end.cards).find((e) => norm(e.name) === norm(row) || e.key === row)
-    const colE = entriesOf(setup.cols, r.end.cards).find((e) => norm(e.name) === norm(col) || e.key === col)
+    const rowE = entriesOf(setup.rows, r.end.cards, r.end.listRows).find((e) => norm(e.name) === norm(row) || e.key === row)
+    const colE = entriesOf(setup.cols, r.end.cards, r.end.listRows).find((e) => norm(e.name) === norm(col) || e.key === col)
     if (!rowE || !colE) return ok(false, `${rowE ? '' : `no row ${row} `}${colE ? '' : `no column ${col}`}`.trim())
     const c = r.end.cells.find((x) => x.matrixId === p.id && x.row === rowE.key && x.col === colE.key)
     const v = readCell(setup, c)
@@ -523,8 +523,8 @@ export const fromMatches = (): Grader => ({
     const [id] = madeIds(r, 'piece', { kind: 'matrix' })
     const m = r.end.pieces.find((p) => p.id === id)?.matrix as MatrixSetup | undefined
     if (!m) return ok(false, 'no matrix made')
-    const rows = new Set(entriesOf(m.rows, r.end.cards).map((e) => e.key))
-    const cols = new Set(entriesOf(m.cols, r.end.cards).map((e) => e.key))
+    const rows = new Set(entriesOf(m.rows, r.end.cards, r.end.listRows).map((e) => e.key))
+    const cols = new Set(entriesOf(m.cols, r.end.cards, r.end.listRows).map((e) => e.key))
     const matched = new Set(r.start.comparisons.filter((x) => x.competitorFeatureId && rows.has(x.featureId) && cols.has(x.competitorId)).map((x) => `${x.featureId}_${x.competitorId}`))
     const cells = r.end.cells.filter((c) => c.matrixId === id && c.value !== undefined)
     const filled = (c: (typeof cells)[number]) => { const st = readCell(m, c).step; return !!st && st.label !== 'none' }

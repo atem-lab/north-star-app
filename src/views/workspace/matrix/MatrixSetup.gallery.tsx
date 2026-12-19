@@ -1,5 +1,6 @@
 import { example } from '../../../gallery/example'
 import { onCanvas, P } from '../../../gallery/canvas'
+import { DEALS_MATRIX } from '../../../gallery/panels'
 import { SETUP_TABS } from './Matrix'
 import { openSetup } from '../canvas/setupStore'
 
@@ -9,7 +10,8 @@ export default example({
   also: ['forms/layout'],
   file: 'src/views/workspace/matrix/MatrixSetup.tsx',
   note: 'a matrix’s `[setup]` in focus: rows, columns, cells, options',
-  states: Object.fromEntries(
-    SETUP_TABS.map((tab) => [tab, onCanvas({ only: [P.matrix], focus: P.matrix, then: () => openSetup(P.matrix, tab) })]),
-  ),
+  states: {
+    ...Object.fromEntries(SETUP_TABS.map((tab) => [tab, onCanvas({ only: [P.matrix], focus: P.matrix, then: () => openSetup(P.matrix, tab) })])),
+    'rows, a made type’s': onCanvas({ only: [P.matrix], focus: P.matrix, change: DEALS_MATRIX, then: () => openSetup(P.matrix, 'rows') }),
+  },
 })

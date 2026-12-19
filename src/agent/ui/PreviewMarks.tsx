@@ -244,6 +244,8 @@ export function PreviewMarks() {
   const st = usePreview()
   const [drawn, setDrawn] = useState<Drawn[]>([])
   const [app, setApp] = useState<Rect | null>(null)
+  // The layer but for the agent's box: a mark half under it never runs over it.
+  const [around, setAround] = useState('')
   const [hover, setHover] = useState<{ d: Drawn; x: number; y: number } | null>(null)
   // What chips keep clear of (cards' and text's boxes), and the cards' alone (a link's stroke is masked where it crosses one).
   const [boxes, setBoxes] = useState<{ all: Rect[]; cards: Rect[] }>({ all: [], cards: [] })
@@ -398,6 +400,9 @@ export function PreviewMarks() {
         const text = [...document.querySelectorAll('[data-app] [data-target^="label:"]')].map(rectOf).filter((r) => r.w > 4)
         setBoxes({ all: [...cards, ...text], cards })
       }
+      const b = document.querySelector('[data-learn=agent-box]')?.getBoundingClientRect()
+      const hole = b ? `M0 0H${ar.w}V${ar.h}H0Z M${Math.round(b.left - ar.x)} ${Math.round(b.top - ar.y)}h${Math.round(b.width)}v${Math.round(b.height)}h${-Math.round(b.width)}Z` : ''
+      setAround(hole)
       setApp((w) => (w && w.x === ar.x && w.y === ar.y && w.w === ar.w && w.h === ar.h ? w : ar))
     }
 
@@ -413,6 +418,10 @@ export function PreviewMarks() {
     const appEl = document.querySelector('[data-app]') ?? document.body
     const mo = new MutationObserver(moving)
     mo.observe(appEl, { subtree: true, attributes: true, attributeFilter: ['style', 'data-zooming'] })
+    // The box growing as it's written in, or dragged.
+    const boxEl = document.querySelector('[data-learn=agent-box]')
+    const grown = new ResizeObserver(moving)
+    if (boxEl) (grown.observe(boxEl), mo.observe(boxEl, { attributes: true, attributeFilter: ['style'] }))
     window.addEventListener('resize', moving)
     window.addEventListener('scroll', moving, true)
     resolve()
@@ -422,6 +431,7 @@ export function PreviewMarks() {
       cancelAnimationFrame(raf)
       window.clearInterval(every)
       mo.disconnect()
+      grown.disconnect()
       window.removeEventListener('resize', moving)
       window.removeEventListener('scroll', moving, true)
       for (const el of marked) el.removeAttribute('data-preview')
@@ -447,7 +457,7 @@ export function PreviewMarks() {
   const chips = placeChips(drawn, boxes.all)
   const o = (x: number, y: number) => [x - app.x, y - app.y]
   return (
-    <div className={styles.layer} style={{ left: app.x, top: app.y, width: app.w, height: app.h }} aria-hidden data-preview-marks>
+    <div className={styles.layer} style={{ left: app.x, top: app.y, width: app.w, height: app.h, ...(around ? { clipPath: `path(evenodd, '${around}')` } : {}) }} aria-hidden data-preview-marks>
       <svg className={styles.lines} width={app.w} height={app.h}>
         {/* A link's stroke never runs over a card's text: masked out where it crosses a card's box. */}
         <defs>

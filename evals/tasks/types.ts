@@ -1,7 +1,7 @@
 // Card types of the workspace's own (D-517, card-types.md §7.1, phase 6): the agent reads a made type's cards by what
 // the type means and its fields say, makes one whole without making up what nobody said, sees a needed link missing, and
 // sets how a type links; and makes one (§7.2, phase 7) only when no type here fits, small, then uses it. On `medium-types`: medium with Business case, each needing an idea, five of them on Bets.
-import { answerIncludes, cites, count, deletesHaveWhy, exists, field, linked, MADE, noWrites, onlyChanged, undoRestores } from '../graders'
+import { answerIncludes, cites, count, deletesHaveWhy, exists, field, linked, made, MADE, noWrites, onlyChanged, undoRestores } from '../graders'
 import { CASES } from '../fixtures'
 import type { Grader, Task } from '../types'
 import { answer, call, change } from './util'
@@ -282,5 +282,38 @@ export const TYPES: Task[] = [
     ],
     // The idea as a text field.
     wrong: [change([['create_card_type', { name: 'Experiment', meaning: 'a try', fields: [{ label: 'Idea', kind: 'text' }, { label: 'Days', kind: 'number' }, { label: 'Result', kind: 'text' }] }]]), answer('Made it.')],
+  },
+  {
+    // Phase 8: a lens by a made type's field, named as the map says it.
+    id: 'types-13-deck-by-decision',
+    group: 'build',
+    set: 'capability',
+    fixture: 'medium-types',
+    ask: 'On the canvas Bets is on, make me a deck of the business cases with a column for each decision.',
+    graders: [made('piece', { kind: 'kanban' }), field(MADE('piece', { kind: 'kanban' }), 'kanban.colField', `${CASES.type}:decision`, ['piece']), noNewType(), onlyChanged({ add: { pieces: 1 } }), undoRestores()],
+    reference: [
+      change([['create_piece', { kind: 'deck', canvas: 'main', name: 'Cases by decision', deck: { holds: 'cards', col_field: 'Business case: Decision' } }]], 'the cases, a column a decision'),
+      answer('Proposed: a deck "Cases by decision", a column for each decision. Dropping a case in a column sets it.'),
+    ],
+    wrong: [change([['create_piece', { kind: 'deck', canvas: 'main', name: 'Cases', deck: { holds: 'cards', col_field: 'status' } }]]), answer('Made a deck by status.')],
+  },
+  {
+    id: 'types-14-table-by-gain',
+    group: 'build',
+    set: 'capability',
+    fixture: 'medium-types',
+    ask: 'On the canvas Bets is on, make a table of the business cases with their cost and gain, the biggest gain first.',
+    graders: [
+      made('piece', { kind: 'table' }),
+      field(MADE('piece', { kind: 'table' }), 'table.cols', (v: unknown) => [`${CASES.type}:cost`, `${CASES.type}:gain`].every((f) => JSON.stringify(v).includes(`"${f}"`)), ['piece']),
+      field(MADE('piece', { kind: 'table' }), 'table.rows.rules', (v: unknown) => JSON.stringify(v).includes(CASES.type), ['piece']),
+      field(MADE('piece', { kind: 'table' }), 'table.sort', (v: unknown) => !!(v as { desc?: boolean } | undefined)?.desc, ['piece']),
+      onlyChanged({ add: { pieces: 1 } }), undoRestores(),
+    ],
+    reference: [
+      change([['create_piece', { kind: 'table', canvas: 'main', name: 'Cases by gain', table: { rules: [{ field: 'type', values: ['Business case'] }], columns: [{ field: 'Business case: Cost €' }, { field: 'Business case: Gain per year €' }], sort: { col: 'Gain per year €', desc: true } } }]], 'the cases with what they cost and bring'),
+      answer('Proposed: a table "Cases by gain" of the five cases with Cost and Gain, the biggest gain first.'),
+    ],
+    wrong: [change([['create_piece', { kind: 'table', canvas: 'main', name: 'Cases', table: { rules: [{ field: 'type', values: ['Business case'] }], columns: [{ name: 'Cost', kind: 'number' }] } }]]), answer('Made a table.')],
   },
 ]

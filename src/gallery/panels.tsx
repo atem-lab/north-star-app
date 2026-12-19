@@ -72,7 +72,7 @@ export const withSupplier = (ws: Ws): Ws => {
 }
 // A workspace's own type read by the lenses (D-499 phase 8): its cards with a number, two choices and a list inside,
 // beside Pazar's, on 01 Lunch.
-export const DEAL: CardTypeDoc = {
+const DEAL: CardTypeDoc = {
   id: 'ct-deal',
   name: 'Deal',
   tone: 'gold',
@@ -87,14 +87,14 @@ export const DEAL: CardTypeDoc = {
   list: { one: 'need', fields: [] },
 }
 const deal = (n: number, title: string, values: Record<string, string | number>): Card => ({ id: `o-deal-${n}`, type: 'ct-deal' as Card['type'], pieceId: P.lunch, title, x: 1250, y: 25 + n * 125, values })
-export const DEALS: Card[] = [
+const DEALS: Card[] = [
   deal(0, 'Factory canteen', { price: 1200, stage: 'trial', size: 'large' }),
   deal(1, 'Studio Nord', { price: 90, stage: 'signed', size: 'small' }),
   deal(2, 'City library', { price: 340, stage: 'first call', size: 'medium' }),
   deal(3, 'Harbour offices', { stage: 'first call', size: 'large' }),
   deal(4, 'Print shop Weber', {}),
 ]
-export const DEAL_ROWS: ListRow[] = [
+const DEAL_ROWS: ListRow[] = [
   { id: 'need-invoice', cardId: 'o-deal-0', list: 'rows', values: { name: 'One invoice a month' }, createdAt: 1 },
   { id: 'need-allergens', cardId: 'o-deal-0', list: 'rows', values: { name: 'Allergens on every dish' }, createdAt: 2 },
   { id: 'need-card', cardId: 'o-deal-1', list: 'rows', values: { name: 'Pay by card' }, createdAt: 3 },
@@ -127,4 +127,13 @@ export const withDeadKind = (ws: Ws): Ws => ({ ...withSupplier(ws), listRows: SU
 export const withHolder = (ws: Ws): Ws => {
   showOwnTypes([ownTypeDef(RELEASE)])
   return { ...ws, cardTypes: [RELEASE], cards: [...ws.cards, HOLDER] }
+}
+// The deals down a matrix's side, one open on what it needs (D-499 phase 8), its cell read from them.
+export const DEALS_MATRIX = (ws: Ws): Ws => {
+  const was = ws.pieces.find((p) => p.id === P.matrix)!.matrix!
+  const cell = (row: string, col: string, step: number) => ({ id: `${P.matrix}_${row}_${col}`, matrixId: P.matrix, row, col, value: was.steps[step].id, updatedAt: 1 })
+  return {
+    ...dealsIn(P.matrix, { name: 'Deals on what we have', matrix: { ...was, rows: { type: 'ct-deal' as Card['type'], items: [], unfold: 'list', open: ['o-deal-0'] }, cols: { items: [{ id: 'd-now', name: 'today' }, { id: 'd-next', name: 'next release' }], noun: 'when' } } })(ws),
+    cells: [cell('o-deal-0~need-invoice', 'd-now', 3), cell('o-deal-0~need-allergens', 'd-now', 0), cell('o-deal-0~need-allergens', 'd-next', 2), cell('o-deal-1~need-card', 'd-now', 2), cell('o-deal-2', 'd-now', 1)],
+  }
 }

@@ -125,12 +125,12 @@ const stepsArg: ArgSchema = {
 const axisSpec = (side: string) =>
   obj(
     {
-      type: { type: 'string', enum: TYPES5, description: 'every card of this type joins by itself (new ones too)' },
+      type: { anyOf: [{ type: 'string', enum: TYPES5 }, s('one of the workspace\'s own')], description: 'every card of this type joins by itself (new ones too)' },
       plane: s('only the type\'s cards on this plane (id or name)'),
       cards: ids('cards added by hand (any type)'),
       names: { type: 'array', items: s(), description: 'typed names' },
       noun: s(`what one of the ${side} is called`),
-      unfold: b('features only: each opens into what it is judged on (its criteria)'),
+      unfold: b('each card opens into its criteria (features) or its list\'s rows (a type with a list)'),
     },
     [],
     `the ${side}`,
@@ -189,12 +189,12 @@ const matrixSpec = obj(
 const axisPatch = (side: string) =>
   obj(
     {
-      type: { anyOf: [{ type: 'string', enum: TYPES5 }, { type: 'null' }], description: 'null: only what was added by hand' },
+      type: { anyOf: [{ type: 'string', enum: TYPES5 }, s('an own type'), { type: 'null' }], description: 'null: only what was added by hand' },
       plane: orNull('narrow the type to one plane (id or name); null: every plane'),
       noun: orNull(`what one of the ${side} is called`),
-      unfold: b('features: open into their criteria'),
-      open: ids('feature cards shown open'),
-      fold: ids('feature cards shown folded'),
+      unfold: b('cards open into their criteria or their list\'s rows'),
+      open: ids('unfolding cards shown open'),
+      fold: ids('those shown folded'),
       bring_back: b('the cards taken out come back'),
     },
     [],
@@ -226,8 +226,8 @@ const deckSpec = obj(
     lanes: { type: 'string', enum: LANES, description: 'tasks: lanes across the columns by who a task is given to, or by card' },
     rules: { type: 'array', items: ruleSpec, description: 'cards: which cards (every rule must hold)' },
     cards: ids('cards: cards added by hand'),
-    col_field: { type: 'string', enum: CARD_FIELDS, description: "cards: the field its columns are the values of (status when left out)" },
-    row_field: { type: 'string', enum: CARD_FIELDS, description: 'cards: another field across the columns as rows' },
+    col_field: { anyOf: [{ type: 'string', enum: CARD_FIELDS }, s('a made type\'s choice: "Type: Field"')], description: "cards: the field its columns are the values of (status when left out)" },
+    row_field: { anyOf: [{ type: 'string', enum: CARD_FIELDS }, s('a made type\'s choice: "Type: Field"')], description: 'cards: another field of the same cards, across the columns as rows' },
     names: { type: 'array', items: obj({ col: s("the column field's value"), row: s("the row field's value (`-` for no value)"), name: s(), tone: { type: 'string', enum: BOX_TONES } }, ['col', 'row']), description: 'cards: names for its boxes' },
   },
   [],
@@ -736,8 +736,8 @@ export const OPS: OpDef[] = [
         holds: { type: 'string', enum: ['tasks', 'cards'] },
         rules: { type: 'array', items: ruleSpec, description: 'cards: which cards (replaces the rules)' },
         cards: ids('cards: cards added by hand (replaces them)'),
-        col_field: { type: 'string', enum: CARD_FIELDS },
-        row_field: { anyOf: [{ type: 'string', enum: CARD_FIELDS }, { type: 'null' }], description: 'null: no rows' },
+        col_field: { anyOf: [{ type: 'string', enum: CARD_FIELDS }, s('a made type\'s choice: "Type: Field"')] },
+        row_field: { anyOf: [{ type: 'string', enum: CARD_FIELDS }, s('a made type\'s choice: "Type: Field"'), { type: 'null' }], description: 'null: no rows' },
         names: { type: ['array', 'null'], items: obj({ col: s(), row: s(), name: s(), tone: { type: 'string', enum: BOX_TONES } }, ['col', 'row']), description: "cards: its boxes' names (replaces them)" },
         lanes: { anyOf: [{ type: 'string', enum: LANES }, { type: 'null' }], description: 'tasks: lanes by who or by card; null: none' },
         tasks_to: s("switching to cards with tasks on it: 'new_deck' (a new deck of tasks next to it, with its columns) or a deck's id or name (each into the column of the same name)"),
