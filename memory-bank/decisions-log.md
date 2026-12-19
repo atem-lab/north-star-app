@@ -9496,8 +9496,7 @@ recording and moment (`docId`, `t`); from a private recording it says first that
 agent reads the lines as information, said to be a machine's.
 **Checked:** rules tests, the whole server run on the emulators with a made-up OpenAI (no credit, limits, a viewer, a private
 recording, a file that isn't one, twice at once; no key or words in a log), flows media 7–11, ten situations.
-**Not yet:** a real key and recording; Safari, a phone; the privacy page saying recordings may be sent to OpenAI, before
-it goes live; correcting the text by hand, pins on video, PDFs and links.
+**Not yet:** a real key and recording; Safari, a phone; correcting the text by hand, pins on video, PDFs and links.
 
 ### D-522 · 2026-12-19 · Built, its rule not deployed (the user: "phase 9'a geç"; "hiç durmadan devam et"): card types past founders: packs, a person's own library, types from another workspace (D-499's phase 9)
 **What.** One action for all three: card types are *brought in*, from a ready pack (Product, Research, Sales: 3 or 4
