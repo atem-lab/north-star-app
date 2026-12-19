@@ -655,7 +655,7 @@ service cloud.firestore {
         function validDoc(d) {
           return d.keys().hasOnly(['kind', 'title', 'excerpt', 'origin', 'uid', 'name', 'shared', 'contentType', 'size',
               'words', 'pages', 'sections', 'sources', 'duration', 'peaks', 'width', 'height', 'path', 'thumbPath', 'topic', 'model', 'reportKind',
-              'role', 'folderId', 'url', 'siteName', 'lookedAt', 'frameable', 'createdAt', 'updatedAt'])
+              'role', 'folderId', 'url', 'siteName', 'lookedAt', 'frameable', 'shot', 'createdAt', 'updatedAt'])
             // The agent notes (S16): one per workspace, under its fixed id (and only it), always a shared markdown document.
             && ((id == 'agent-notes') == ('role' in d))
             && (!('role' in d) || (d.role == 'agent-notes' && d.kind == 'markdown' && d.shared == true))
@@ -667,7 +667,9 @@ service cloud.firestore {
             && ((d.kind == 'link') == (d.origin == 'link'))
             && ((d.kind == 'link') == ('url' in d))
             && (d.kind == 'link' ? (isText(d.url, 2000) && d.url.matches('https?://[^ ]+') && !('path' in d) && !('contentType' in d) && d.size == 0)
-              : !d.keys().hasAny(['siteName', 'lookedAt', 'frameable']))
+              : !d.keys().hasAny(['siteName', 'lookedAt', 'frameable', 'shot']))
+            // Its newest picture (D-523, shots/ below): the server's to write; here only so an undone delete or an import brings it back.
+            && (!('shot' in d) || (validShot(d.shot) && d.shot.keys().hasOnly(['id', 'at', 'path', 'thumb', 'width', 'height', 'covered']) && isText(d.shot.id, 128)))
             && optText(d, 'siteName', 200)
             && (!('lookedAt' in d) || d.lookedAt is number)
             && (!('frameable' in d) || d.frameable is bool)
@@ -690,6 +692,14 @@ service cloud.firestore {
             // The folder it's in (D-415, folders/ below); the notes stay at the top.
             && optText(d, 'folderId', 128) && !(('role' in d) && ('folderId' in d))
             && d.createdAt is number && d.updatedAt is number;
+        }
+        // What a picture of a site is, on the summary and in shots/ (src/model/shots.ts).
+        function validShot(s) {
+          return s is map && s.keys().hasAll(['at', 'path', 'thumb', 'width', 'height']) && s.at is number
+            && s.path is string && s.path.matches('workspaces/' + wid + '/documents/' + id + '/shot-[A-Za-z0-9_-]+[.](webp|png|jpg)')
+            && s.thumb is string && s.thumb.matches('workspaces/' + wid + '/documents/' + id + '/shot-[A-Za-z0-9_-]+[.](webp|png|jpg)')
+            && s.width is int && s.width >= 1 && s.width <= 8000 && s.height is int && s.height >= 1 && s.height <= 8000
+            && (!('covered' in s) || s.covered is bool);
         }
         function optCount(d, key) {
           return !(key in d) || (d[key] is int && d[key] >= 0);
@@ -747,6 +757,22 @@ service cloud.firestore {
         }
         // Writing together's packets and folded state (D-374) live in RTDB since D-425 (database.rules.json, `live/`):
         // no `edits` or `live` here any more; a function clears any left from before.
+
+        // A link's pictures over time (D-523): read by whoever reads the link. Taken, put and deleted by the server
+        // (`siteShot`); a person writes one only as they bring a workspace in, on a link of their own.
+        match /shots/{sid} {
+          allow read: if isMember(wid) && mayRead(summary());
+          allow create: if isMember(wid) && summaryAfter().uid == request.auth.uid && summaryAfter().kind == 'link'
+            && request.resource.data.keys().hasOnly(['at', 'uid', 'name', 'by', 'path', 'thumb', 'width', 'height', 'covered'])
+            && validShot(request.resource.data) && request.resource.data.uid == request.auth.uid
+            && isText(request.resource.data.name, 200) && request.resource.data.by in ['site', 'person'];
+          // The page's words then, read when two days are compared.
+          match /words/{part} {
+            allow read: if isMember(wid) && mayRead(summary());
+            allow create: if isMember(wid) && part == 'body' && summaryAfter().uid == request.auth.uid
+              && request.resource.data.keys().hasOnly(['text']) && isText(request.resource.data.text, 20000);
+          }
+        }
 
         // A .md's text, or a report's answer and sections; written with its summary (the same batch, hence getAfter).
         match /content/{part} {

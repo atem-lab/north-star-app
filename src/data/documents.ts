@@ -11,6 +11,7 @@
 // piece shows one (`docId`).
 import { collection, deleteField, doc, query, where, type DocumentReference } from './backend/firestore'
 import type { WrittenOut } from '../model/writeOut'
+import type { LinkShot } from '../model/shots'
 import { newBatch, patchDoc, sendFile } from './writes'
 import { fetchDoc, fetchFile } from './reads'
 import { useEffect, useMemo, useState } from 'react'
@@ -77,6 +78,8 @@ export type Doc = {
   siteName?: string
   lookedAt?: number
   frameable?: boolean
+  // The newest picture of its site (D-523, model/shots.ts), the server's to write; the others in shots/.
+  shot?: LinkShot
   createdAt: number
   updatedAt: number
 }

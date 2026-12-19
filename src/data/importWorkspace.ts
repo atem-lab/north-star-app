@@ -46,6 +46,7 @@ import { COMPETITOR_FEATURES, ITEMS, toCardsDoc, toItemDoc } from '../model/card
 import { TYPE_OF_COLLECTION } from '../model/fromDocs'
 import { isOwnTypeId, OWN_CARDS, OWN_LIST, ownTypeDef, type CardTypeDoc } from '../model/ownTypes'
 import { cleanListRow, type Raw } from '../model/clean'
+import { newestShot, shotType, type Shot } from '../model/shots'
 
 // A document's content rule reads its summary (getAfter), and a batch's rules may read at most 20 documents.
 const DOCUMENTS_PER_BATCH = 6
@@ -354,7 +355,34 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
       const path = `workspaces/${wid}/documents/${id}/preview.${ext === 'jpg' || ext === 'jpeg' || !ext ? 'jpg' : ext}`
       thumbPath = await putFile(path, bytes, type).then(() => path, () => undefined)
     }
-    docWrites.push([[doc(col('documents'), id), { ...clean.summary, ...(thumbPath && { thumbPath }), uid, name: clean.summary.name ?? name }]])
+    // Its site's pictures over time (D-523): their files first, then the records with the summary, yours now as it is.
+    const link = doc(col('documents'), id)
+    const shots: (Shot & { id: string })[] = []
+    const words: Write[] = []
+    for (const s of filesAvailable ? clean.shots : []) {
+      const ref = doc(collection(link, 'shots'))
+      const { file, thumb, words: text, ...rest } = s
+      const up = async (from: string, to: string) => {
+        const path = `workspaces/${wid}/documents/${id}/${to}.${/\.(png|jpg)$/.exec(from)?.[1] ?? 'webp'}`
+        const b = bundle.files?.[from]
+        if (!b?.length) throw new Error('missing')
+        await putFile(path, b, shotType(path))
+        return path
+      }
+      try {
+        const [path, small] = [await up(file, `shot-${ref.id}`), await up(thumb, `shot-${ref.id}-thumb`)]
+        shots.push({ ...rest, id: ref.id, name: rest.name || name, uid, path, thumb: small })
+        if (text) words.push([doc(ref, 'words', 'body'), { text }])
+      } catch {
+        skipped++
+      }
+    }
+    const shot = newestShot(shots)
+    docWrites.push([
+      [link, { ...clean.summary, ...(thumbPath && { thumbPath }), ...(shot && { shot }), uid, name: clean.summary.name ?? name }],
+      ...shots.map(({ id: sid, ...s }): Write => [doc(link, 'shots', sid), s]),
+      ...words,
+    ])
   }
 
   for (const d of bundle.documents.filter((x) => !isFileKind(x.kind) && x.kind !== 'link')) {
