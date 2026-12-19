@@ -2007,5 +2007,5 @@ ticked last.
 ## Done (card types phase 10: a plan, and others being for a type, D-523, 2026-12-19)
 - The last two of D-499: `has a plan` (priority, impact, effort on a made type's cards, for priorities decks) and `others
   are for it` (`role: 'who'`: links to it are `for`, FOR lists it). Model, ops, agent, rules, window, lesson v6, two flows,
-  a situation, gallery states. The rule (two more keys on a type) is not deployed; nothing pushed.
+  a situation, gallery states. The rule (two more keys on a type) deployed and the app pushed the same day (the user's call).
 - test:rules was run from a copy on port 8180, since another program had 8080: 1057 passed, 0 failed.

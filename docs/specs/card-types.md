@@ -2,7 +2,7 @@
 
 Status: **plan agreed 2026-12-17 (D-499); phases 1, 2 and 3 built and live (every workspace's cards moved into `cards`
 and a competitor's features into `items`, live 2026-12-17; Settings' card types list committed, not pushed); a review's
-fixes 2026-12-18 (below, after §9's phase 3); phases 4–9 built and pushed 2026-12-19; phase 10 (a plan, and cards for it, D-523) built that day, not pushed. Phase 0's preview at `.demo/card-types/`.** Written from a read of how cards work today (model/cards.ts,
+fixes 2026-12-18 (below, after §9's phase 3); phases 4–9 built and pushed 2026-12-19; phase 10 (a plan, and cards for it, D-523) built and pushed that day. Phase 0's preview at `.demo/card-types/`.** Written from a read of how cards work today (model/cards.ts,
 model/cardInside.ts, CardPanel.tsx, PlaneCard.tsx, firestore.rules, the agent's prompt and skills). The questions in §10
 were answered by the user (D-499).
 

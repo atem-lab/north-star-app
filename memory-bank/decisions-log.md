@@ -9522,7 +9522,7 @@ pack on its tile, under its name (D-506: no window); `Founder`, the six alone, i
 **Checked.** test:rules (13 new), unit tests (bringTypes), a flow, five situations, a lesson page with its scene, dark,
 light and a phone. The situation found a fault: with the workspaces' list still coming, `a workspace` waited for ever.
 
-### D-523 · 2026-12-19 · Built, its rule not deployed (the user: "evet, FOR ve priorities deck'i yap, pushlamadan devam et"): a person's own card type can have a plan, and others can be for it (D-499's last two)
+### D-523 · 2026-12-19 · Built, its rule deployed (the user: "evet, FOR ve priorities deck'i yap, pushlamadan devam et"): a person's own card type can have a plan, and others can be for it (D-499's last two)
 **What.** Two ticks in the card types window's `what it can do`. `has a plan`: the type's cards get a priority, an impact
 and an effort, as a feature's, so a priorities deck ranks them. `others are for it`: cards can be for one of them, as for
 a customer, and the FOR filter lists them.
@@ -9548,7 +9548,7 @@ import, undo and a type's change would each need a second path.
 **Loads.** It went 0.5 and 1 KB over the workspaces page's and a workspace's budgets. So the code that makes and changes
 types now comes with the card types window (`ops/ownCards.ts` is what every card write still needs), and Settings'
 card types, people and agent key pages when the first is opened (the part `settings: the workspace`); neither raised. The
-recordings' words went to 4.3 KB, over their 4: code it shared is now its own.
+recordings' words went to 4.3 KB, their budget from 4 to 5 (the user's call): code it shared is now its own.
 **Seen on the way.** The fields of a made type were drawn as the browser's own white boxes in a card's panel since they were
 built; they are the kit's quiet fields now, as a competitor's are.
 **Not yet.** The paid runs on real models (with D-499's 6.5); the user to see it.
