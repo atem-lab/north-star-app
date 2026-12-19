@@ -1954,3 +1954,6 @@ on main; pushed by another session's push; the rules deployed 2026-12-18, the wo
 - `to` in update_card_type and change_card_type is a type, never a card of that title.
 - Evals: fixture `medium-types`, tasks types-01 to 07. On the stub: 135 tasks, references pass, wrong ones all fail, cut
   and resumed too. Not run on a real model: the user's credit.
+- The evals' `--emulator` and `--server` modes had been broken since D-494 (Firebase started by the page) and step 2.8 (the
+  six's old collections refused): evals/startFirebase.ts starts it, evals/emulator.ts seeds and reads `cards` and `items`.
+  Both 135 tasks, 0 failed, 14 unjudged (`--server` takes about 13 minutes: a new session before every step).
