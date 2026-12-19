@@ -32,6 +32,12 @@ export function renameFolder(wid: string, id: string, name: string) {
   return tracked('rename a folder', [ref], () => patchDoc(ref, { name: folderName(name), updatedAt: Date.now() }), { key: `folder-name:${id}` })
 }
 
+// A folder, with what's in it, into another (null: to the top); never into itself or one inside it (the caller's, folderDrag.ts).
+export function moveFolder(wid: string, id: string, parent: string | null) {
+  const ref = folderRef(wid, id)
+  return tracked('move a folder', [ref], () => patchDoc(ref, { parent: parent ?? deleteField(), updatedAt: Date.now() }))
+}
+
 // A document into a folder (null: to the top).
 export function moveDocument(wid: string, id: string, folder: string | null) {
   const ref = docRef(wid, id)

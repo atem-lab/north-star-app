@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-19-docs-folders',
+    date: '2026-12-19',
+    title: 'Folders you can drag',
+    items: [
+      // D-459's tree: dragged and renamed.
+      { title: 'Drag into a folder', tab: 'folders', line: 'With Docs as the whole window, drag a document or a folder into another. The pencil in the tree renames a folder.', lessons: ['docs'] },
+    ],
+  },
+  {
     id: '2026-12-19-type-packs',
     date: '2026-12-19',
     title: 'Ready card types',

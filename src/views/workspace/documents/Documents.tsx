@@ -16,7 +16,7 @@ import { roleOf } from '../../../data/workspaces'
 import { type Bounds, type PlaneCam } from '../canvas/viewStore'
 import { Select } from '../../../ui/patterns/Select'
 import { ago } from '../../../ui/foundation/ago'
-import { pressDrag } from '../../../ui/foundation/dragPointer'
+import { pressDrag, swallowClick } from '../../../ui/foundation/dragPointer'
 import { DRAG_PX } from '../../../ui/foundation/feel'
 import { useWs } from '../canvas/context'
 import { KindMark, lengthOf } from './DocContent'
@@ -502,15 +502,7 @@ const dragOut = (docId: string) => (e: ReactPointerEvent<HTMLElement>) => {
   }
   const up = (ev: PointerEvent) => {
     useDocUi.setState({ drag: null, dropped: moving && ev.type === 'pointerup' ? { docId, x: ev.clientX, y: ev.clientY } : null })
-    // A drag isn't a click as well: the one that follows it (on the button or its row) goes nowhere.
-    if (moving) {
-      const swallow = (c: MouseEvent) => {
-        c.stopPropagation()
-        c.preventDefault()
-      }
-      window.addEventListener('click', swallow, { capture: true, once: true })
-      setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0)
-    }
+    if (moving) swallowClick()
   }
   pressDrag(move, up)
 }

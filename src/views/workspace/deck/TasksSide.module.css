@@ -1,78 +1,8 @@
-/* The tasks side view (D-300): on the right of the screen, the page's black like what's beside a plane (Beside.module.css
-   .pane), split by the same line; its tabs a row of mono caps on top, the deck's number magenta, how many after it. */
-.side {
-  composes: enter from '../../../ui/foundation/Enter.module.css';
-  --enter-ms: var(--dur-fast);
-  --enter-timing: steps(4);
-  --bg-raised: var(--piece-card);
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  /* Over a focus (CanvasView.module.css .focused, 4; its line 6): it stays put going in and out. */
-  z-index: var(--z-world-ui);
-  overflow: hidden;
-  border-left: var(--line-w) solid var(--piece-edge);
-  background: var(--bg);
-}
-
-.tabs {
-  position: absolute;
-  /* At the top, a side panel's padding over it (SidePanel .top); the HUD's shade stops at the split (Hud .hud). */
-  top: var(--space-4);
-  left: 0;
-  right: 0;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-4);
-  height: var(--head-h);
-  /* The tabs (src/ui/Tabs) pad themselves by --space-2 over and under: the row starts that much higher, so their
-     underline still meets this border. */
-  padding: var(--space-1) var(--space-4) 0;
-  border-bottom: var(--line-w) solid var(--line);
-  white-space: nowrap;
-}
-
-/* The decks (a Tabs row), scrolling sideways when there are many. */
-/* The decks' tabs: one row that scrolls when they don't fit (Tabs does it). */
-.decks {
-  min-width: 0;
-}
-
-/* Across the decks, in the corner: MINE and ALL · DAYS (a Tabs row of their own, D-300). */
-
+/* What Tasks' tabs show (D-300, D-422): a deck, days, or MINE's list. */
 /* A deck linked to a plane (D-210): only its cards' tasks. */
 .link {
   color: var(--accent-cyan);
 }
-
-/* Opened from a plane's dock: whose linked deck this is. */
-.strip {
-  composes: label from '../../../ui/primitives/Label.module.css';
-  position: absolute;
-  left: 0;
-  right: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--space-4);
-  border-bottom: var(--line-w) solid var(--line);
-  font-family: var(--font-mono);
-}
-
-/* Its own colour over the kit's label (which can come again later): outweighs it. */
-.side .strip {
-  color: var(--accent-cyan);
-}
-
-.strip b {
-  color: var(--fg-strong);
-  font-weight: var(--weight-regular);
-}
-
-
-/* The line between the deck and its days (beside's line, from the column's top down). */
-/* The side view's own split line, over it (it sits over a focus, .side's layer). */
 
 .tabName {
   display: inline-block;
@@ -80,11 +10,6 @@
   max-width: 18ch;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-/* The picked deck alone in the row (Tasks as the page, a narrow window with many decks): more of its name. */
-[data-tight] .tabName {
-  max-width: 24ch;
 }
 
 /* What a tab shows: a view of its own under the tabs (a board, days), or MINE's list. */
