@@ -1,9 +1,9 @@
 {
   "reach": [],
-  "firstLoadKb": 202.5,
+  "firstLoadKb": 203,
   "momentsKb": {
-    "after": 695,
-    "workspace": 960
+    "after": 699,
+    "workspace": 968
   },
   "partsKb": {
     "document editor": 198,
@@ -15,7 +15,7 @@
     "exporting": 9,
     "firebase storage": 9,
     "settings": 9,
-    "card types: the window": 7,
+    "card types: the window": 10,
     "onboarding: the guide": 6,
     "onboarding: the player": 5,
     "settings: the agent": 5,
