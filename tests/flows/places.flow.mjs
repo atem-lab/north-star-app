@@ -28,6 +28,25 @@ const undo = async (f) => {
   await f.page.keyboard.press('z')
   await f.page.keyboard.up('Meta')
 }
+// The middle of what `sel` finds with `words` in it.
+const spot = (f, sel, words) =>
+  f.read((s, w) => {
+    const el = [...document.querySelectorAll(s)].find((e) => e.innerText.includes(w))
+    if (!el) throw new Error(`no ${s} says ${w}`)
+    const r = el.getBoundingClientRect()
+    return [r.left + r.width / 2, r.top + r.height / 2]
+  }, sel, words)
+// Held at `from` and taken to `to`, not let go yet.
+const hold = async (f, from, to) => {
+  await f.page.mouse.move(...from)
+  await f.page.mouse.down()
+  for (let i = 1; i <= 8; i++) await f.page.mouse.move(from[0] + ((to[0] - from[0]) * i) / 8, from[1] + ((to[1] - from[1]) * i) / 8)
+  await f.tick(0)
+}
+const letGo = async (f) => {
+  await f.page.mouse.up()
+  await f.tick(0)
+}
 // Escape twice: beside the canvas, then closed.
 const leave = async (f, name) => {
   await f.read(() => document.activeElement?.blur())
@@ -104,6 +123,64 @@ export default [
       await undo(f)
       await f.until('⌘Z takes it away', async () => !(await there()))
       await leave(f, 'Tasks')
+    },
+  },
+  {
+    name: 'places 4 Docs as the page: a document dragged into a folder in the tree, a folder into another, never into itself; Escape puts it back; ⌘Z undoes it; a folder renamed in the tree',
+    seed: DECK,
+    open: at('docs'),
+    async run(f) {
+      const TREE = 'nav[aria-label="Folders"]'
+      const LIST = 'section[aria-label="All files"]'
+      const listed = async (name) => (await rows(f, LIST)).some((r) => r.split('\n').includes(name))
+      const depth = (name) => f.read((s, n) => [...document.querySelectorAll(`${s} li`)].filter((li) => li.innerText.includes(n)).length, TREE, name)
+      await whole(f, 'Docs')
+      for (const name of ['Permits', 'Berlin']) {
+        await f.click('button[aria-label="New folder"]')
+        await typing(f, 'Folder name')
+        await type(f, name)
+        await f.key('Enter')
+        await f.until(`${name} is in the list and the tree`, async () => (await listed(name)) && says(f, TREE, name))
+      }
+      await f.click('button[aria-label="Write a document"]')
+      await typing(f, 'Document title')
+      await type(f, 'Stall rules')
+      await f.read(() => document.activeElement?.blur())
+      await f.click('button[title^="back to reading it"]')
+      await f.click('button[title="back to the folder"]')
+      await f.until('the document is in the list', () => listed('Stall rules'))
+      const n = await steps(f)
+
+      await hold(f, await spot(f, `${LIST} button`, 'Stall rules'), await spot(f, `${TREE} button`, 'Permits'))
+      await f.until('the folder that would take it is lit', async () => (await f.count(`${TREE} [data-over]`)) === 1)
+      await f.key('Escape')
+      await f.until('Escape drops what is held and nothing else', async () => !(await f.count('[data-over]')) && (await f.count(PAGE('Docs'))) === 1)
+      await letGo(f)
+      await f.expect('put back, nothing is written', () => true)
+      if ((await steps(f)) !== n || !(await listed('Stall rules'))) throw new Error('Escape while dragging moved it')
+
+      await hold(f, await spot(f, `${LIST} button`, 'Stall rules'), await spot(f, `${TREE} button`, 'Permits'))
+      await letGo(f)
+      await f.until('it is in Permits, one undo step, nothing opened', async () => !(await listed('Stall rules')) && (await steps(f)) === n + 1 && (await f.count(LIST)) === 1)
+      await undo(f)
+      await f.until('⌘Z brings it back', () => listed('Stall rules'))
+
+      await hold(f, await spot(f, `${TREE} button`, 'Permits'), await spot(f, `${LIST} button`, 'Permits'))
+      if (await f.count('[data-over]')) throw new Error('a folder would go into itself')
+      await letGo(f)
+      await hold(f, await spot(f, `${TREE} button`, 'Permits'), await spot(f, `${TREE} button`, 'Berlin'))
+      await letGo(f)
+      await f.until('Permits is in Berlin', async () => !(await listed('Permits')))
+      await f.click('button[aria-label="Unfold Berlin"]')
+      await f.until('the tree has it under Berlin', async () => (await depth('Permits')) === 2)
+
+      await f.page.mouse.move(...(await spot(f, `${TREE} button`, 'Permits')))
+      await f.click(`${TREE} button[aria-label="Rename Permits"]`)
+      await typing(f, 'Folder name')
+      await type(f, 'Papers')
+      await f.key('Enter')
+      await f.until('renamed where it stands', () => says(f, TREE, 'Papers'))
+      await leave(f, 'Docs')
     },
   },
 ]

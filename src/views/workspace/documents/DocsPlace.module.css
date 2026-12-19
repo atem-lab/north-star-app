@@ -102,7 +102,7 @@
 }
 
 /* What they stand over goes while they're there: no words half under them (the 2026-11-25 tour). */
-.toolRow:has(.rowTools):is(:hover, :focus-within) :is(.meta, .cellNum) {
+.toolRow:has(.rowTools):is(:hover, :focus-within) :is(.meta, .cellNum, .count) {
   opacity: 0;
 }
 
@@ -228,6 +228,13 @@
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 
+.twig[data-edit] {
+  display: flex;
+  flex: 1;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
 .twig:is(:hover, :focus-visible),
 .leaf:is(:hover, :focus-visible) {
   background: var(--wash-2);
@@ -276,6 +283,46 @@
   color: var(--fg-dim);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
+}
+
+/* Held to be dragged into a folder (folderDrag.ts): what's held fades where it was, its name goes with the pointer, and
+   the folder that would take it is lit. */
+.toolRow[data-held],
+.branch [data-held] {
+  opacity: var(--o-faint);
+}
+
+.pageRoot [data-into][data-over] {
+  background: var(--state-focus);
+  color: var(--fg-strong);
+}
+
+.pageRoot:has(> .held) * {
+  cursor: grabbing;
+}
+
+/* Nothing to press on what it passes over. */
+.pageRoot:has(> .held) .rowTools {
+  visibility: hidden;
+}
+
+.held {
+  position: absolute;
+  z-index: var(--z-3);
+  max-width: var(--size-sm);
+  margin: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  overflow: hidden;
+  border: var(--line-w) solid var(--line-hover);
+  background: var(--bg-raised);
+  color: var(--fg-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.held[data-none] {
+  color: var(--fg-dim);
 }
 
 /* A document under its folder, while one is read: the one read marked, the rest quiet. */

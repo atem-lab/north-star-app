@@ -123,9 +123,6 @@
   "src/views/workspace/documents/DocEditor.tsx": {
     "keyInWord": 1
   },
-  "src/views/workspace/documents/Documents.tsx": {
-    "windowKeys": 1
-  },
   "src/views/workspace/find/FindPreview.tsx": {
     "rafLoop": 1
   },

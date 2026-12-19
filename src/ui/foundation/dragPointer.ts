@@ -38,6 +38,33 @@ export function pressDrag(move: (ev: PointerEvent) => void, end?: (ev: PointerEv
   window.addEventListener('pointercancel', up)
 }
 
+// A drag isn't a click as well: the click that follows its release (on what was held or what's under it) goes nowhere.
+export function swallowClick() {
+  const swallow = (c: MouseEvent) => {
+    c.stopPropagation()
+    c.preventDefault()
+  }
+  window.addEventListener('click', swallow, { capture: true, once: true })
+  setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0)
+}
+
+// Escape drops what's dragged, and the keys are the drag's while it lasts: a view's own Escape (let go of what's picked)
+// asks keysTaken and waits. Gives back the way to let them go.
+export function escapeDrops(drop: () => void) {
+  const esc = (ev: KeyboardEvent) => {
+    if (ev.key !== 'Escape') return
+    ev.preventDefault()
+    ev.stopImmediatePropagation()
+    drop()
+  }
+  const free = holdKeys()
+  window.addEventListener('keydown', esc, true)
+  return () => {
+    window.removeEventListener('keydown', esc, true)
+    free()
+  }
+}
+
 // A box drawn from a press (D-394): alt+drag on a plane or on a deck. `at` gives a pointer's place in the caller's own
 // px; `draw` hears the box as it grows, and `null` once it's over; `done` hears it when the pointer lets go. Escape
 // while drawing drops the box (it would reach the canvas and leave the focus), so does a cancel, and a box under
@@ -50,16 +77,10 @@ export function boxDrag(e: At, at: (ev: At) => readonly [number, number], draw: 
   let last: DragBox = { x0, y0, x1: x0, y1: y0 }
   draw(last)
   let dropped = false
-  const esc = (ev: KeyboardEvent) => {
-    if (ev.key !== 'Escape') return
-    ev.preventDefault()
-    ev.stopImmediatePropagation()
+  const free = escapeDrops(() => {
     dropped = true
     draw(null)
-  }
-  // The keys are the box's while it's drawn: a view's own Escape (let go of what's picked) asks keysTaken and waits.
-  const free = holdKeys()
-  window.addEventListener('keydown', esc, true)
+  })
   pressDrag(
     (ev) => {
       if (dropped) return
@@ -68,7 +89,6 @@ export function boxDrag(e: At, at: (ev: At) => readonly [number, number], draw: 
       draw(last)
     },
     (ev) => {
-      window.removeEventListener('keydown', esc, true)
       free()
       draw(null)
       if (dropped || ev.type === 'pointercancel') return

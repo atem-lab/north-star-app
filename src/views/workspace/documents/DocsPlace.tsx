@@ -4,7 +4,7 @@
 // explorer (the folders' tree, the path, the list): see DocsPage below. Writing in one: on the page where it's read
 // (D-460); beside the canvas the reader window's (`edit`, D-371, D-373).
 // DocsTools: what makes things, in the HUD's middle while Docs is the page: a folder, a document written, an upload.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { create } from 'zustand'
 import { learn } from '../../../onboarding/events'
 import type { WithId } from '../../../data/hooks'
@@ -41,6 +41,8 @@ import { readDoc, uploadFiles, useDocActions, type DocAct } from './Documents'
 import { record } from './recording'
 import styles from './DocsPlace.module.css'
 import { isMedia } from '../../../model/pieces'
+import { carry, folderPath, useCarried, type Carried } from './folderDrag'
+import { DUR } from '../../../ui/foundation/motion'
 
 const KIND_WORD: Record<Doc['kind'], string> = { markdown: 'md', report: 'report', image: 'image', pdf: 'pdf', link: 'link', audio: 'recording' }
 
@@ -70,16 +72,27 @@ export const useDocsAt = create<{ folder: string | null; open: string | null; re
 }))
 const setView = (view: 'list' | 'shelf') => (useDocsAt.setState({ view }), keepLocal(VIEW_KEY, view))
 
-const folderPath = (id: string | null, folders: WithId<Folder>[]) => {
-  const out: WithId<Folder>[] = []
-  for (let f = folders.find((x) => x.id === id), n = 0; f && n < folders.length; f = folders.find((x) => x.id === f!.parent), n++) out.unshift(f)
-  return out
-}
 // How many documents are in a folder, its folders' too.
 const countIn = (id: string, folders: WithId<Folder>[], docs: WithId<Doc>[]): number =>
   docs.filter((d) => d.folderId === id).length + folders.filter((f) => f.parent === id).reduce((n, f) => n + countIn(f.id, folders, docs), 0)
 // A document whose folder is gone stands at the top.
 const folderOf = (d: WithId<Doc>, folders: WithId<Folder>[]) => (d.folderId && folders.some((f) => f.id === d.folderId) ? d.folderId : null)
+
+// Holding a row to drag it into a folder (folderDrag.ts), on the page and for who may move it.
+function useCarry(c: Carried, may: boolean) {
+  const { wid, folders } = useWs()
+  const held = useCarried((s) => s.held?.id === c.id)
+  return may ? { 'data-held': held || undefined, onPointerDown: (e: PointerEvent) => carry(e, wid, c, folders) } : undefined
+}
+const useCarryDoc = (d: WithId<Doc>) => {
+  const { folders, workspace } = useWs()
+  const { user } = useAuth()
+  return useCarry({ id: d.id, name: d.title || 'untitled', from: folderOf(d, folders) }, mayMoveDoc(d, user?.id, roleOf(workspace, user?.id) ?? undefined))
+}
+// What takes it (null: the top), lit while it would.
+const useTakes = (id: string | null) => ({ 'data-into': id ?? '', 'data-over': useCarried((s) => s.into === id) || undefined })
+// A folder renamed in the tree, not in the list: `renaming` says which of the two.
+const inTree = (id: string) => `tree:${id}`
 
 function Crumbs({ at, folders }: { at: string | null; folders: WithId<Folder>[] }) {
   return (
@@ -99,6 +112,16 @@ function Crumbs({ at, folders }: { at: string | null; folders: WithId<Folder>[] 
   )
 }
 
+const FolderName = ({ f, look }: { f: WithId<Folder>; look?: 'bare' }) => {
+  const { wid } = useWs()
+  return <CommitField line autoFocus select look={look} value={f.name} label="Folder name" maxLength={FOLDER_NAME_MAX} empty="undo" onSave={(v) => void renameFolder(wid, f.id, v)} onEnd={() => useDocsAt.setState({ renaming: null })} />
+}
+const RenameFolder = ({ f, at = f.id }: { f: WithId<Folder>; at?: string }) => (
+  <Button icon aria-label={`Rename ${f.name}`} title="rename" onClick={() => useDocsAt.setState({ renaming: at })}>
+    <EditIcon />
+  </Button>
+)
+
 // A folder in the one open: a row beside the canvas; on the page a line of the list, in the documents' columns (when
 // it changed, how much is in it). A press opens it; rename and delete over its end while pointed at.
 function FolderRow({ f, count, editor, line }: { f: WithId<Folder>; count: number; editor: boolean; line?: boolean }) {
@@ -106,18 +129,21 @@ function FolderRow({ f, count, editor, line }: { f: WithId<Folder>; count: numbe
   const { user } = useAuth()
   const role = roleOf(useWs().workspace, user?.id) ?? undefined
   const renaming = useDocsAt((s) => s.renaming === f.id)
+  const held = useCarry({ id: f.id, name: f.name, from: f.parent ?? null, folder: true }, editor && !!line)
+  const takes = useTakes(f.id)
   if (renaming)
     return (
       <div className={line ? styles.prow : styles.folderEdit} data-edit data-folder>
         <FolderIcon />
-        <CommitField line autoFocus select value={f.name} label="Folder name" maxLength={FOLDER_NAME_MAX} empty="undo" onSave={(v) => void renameFolder(wid, f.id, v)} onEnd={() => useDocsAt.setState({ renaming: null })} />
+        <FolderName f={f} />
       </div>
     )
   const files = <span className={line ? styles.cellNum : styles.meta}>{line && !count ? 'empty' : plural(count, 'file')}</span>
   // Its tools beside the row, not in it: a button holds no button.
   return (
-    <div className={styles.toolRow}>
+    <div className={styles.toolRow} {...held}>
       <CardRow
+        {...takes}
         className={line ? styles.prow : styles.row}
         titleClass={line ? styles.cellName : undefined}
         data-folder
@@ -139,9 +165,7 @@ function FolderRow({ f, count, editor, line }: { f: WithId<Folder>; count: numbe
       />
       {editor && (
         <span className={styles.rowTools}>
-          <Button icon aria-label={`Rename ${f.name}`} title="rename" onClick={() => useDocsAt.setState({ renaming: f.id })}>
-            <EditIcon />
-          </Button>
+          <RenameFolder f={f} />
           <Button
             icon
             tone="danger"
@@ -295,8 +319,10 @@ function DocsPage({ s }: { s: Shown }) {
   // Where the tree and the path say you are: the folder of the document read, else the folder open; nowhere while
   // finding (what's found is from every folder).
   const lit = open ? folderOf(open, folders) : k ? undefined : s.at
+  const root = useRef<HTMLDivElement>(null)
   return (
-    <div className={styles.pageRoot}>
+    <div ref={root} className={styles.pageRoot}>
+      <Held root={root} />
       <PlaceSpread
         side={
           <>
@@ -336,6 +362,19 @@ function DocsPage({ s }: { s: Shown }) {
   )
 }
 
+// What's held, its name beside the pointer; faint where nothing takes it.
+function Held({ root }: { root: RefObject<HTMLDivElement | null> }) {
+  const { held, into } = useCarried()
+  const r = held && root.current?.getBoundingClientRect()
+  return (
+    r && (
+      <span className={styles.held} data-none={into === undefined || undefined} style={{ left: held.x - r.left, top: held.y - r.top }} aria-hidden>
+        {held.name}
+      </span>
+    )
+  )
+}
+
 // The tree: every folder under the one it's in. A folder's arrow folds and unfolds it, its name opens it; the way to
 // where you are is always unfolded. While a document is read, its folder's documents stand under that folder.
 const TREE_DOCS = 7 // tokens-ok: how many of a folder's documents the tree names under it while one is read
@@ -350,6 +389,20 @@ function Tree({ s, lit }: { s: Shown; lit: string | null | undefined }) {
       return way.length ? new Set([...was, ...way]) : was
     })
   }, [lit, folders])
+  // A folder named in the tree is seen there, whatever was folded; so is one held over a folder for a moment.
+  const unfold = (ids: string[]) => setUnfolded((was) => new Set([...was, ...ids]))
+  const renaming = useDocsAt((x) => x.renaming)
+  useEffect(() => {
+    const f = folders.find((x) => inTree(x.id) === renaming)
+    if (f?.parent) unfold(folderPath(f.parent, folders).map((x) => x.id))
+  }, [renaming, folders])
+  const over = useCarried((x) => x.into)
+  useEffect(() => {
+    if (!over) return
+    const t = setTimeout(() => unfold([over]), DUR.slow)
+    return () => clearTimeout(t)
+  }, [over])
+  const top = useTakes(null)
   const kids = (id: string | null) => folders.filter((f) => (f.parent ?? null) === id || (id === null && f.parent && !folders.some((x) => x.id === f.parent))).sort((a, b) => a.name.localeCompare(b.name))
   const flip = (id: string) => setUnfolded((was) => (was.has(id) ? new Set([...was].filter((x) => x !== id)) : new Set([...was, id])))
   // The documents beside the one read, in its folder.
@@ -363,7 +416,7 @@ function Tree({ s, lit }: { s: Shown; lit: string | null | undefined }) {
       <>
         {near.map((x) => (
           <li key={x.id}>
-            <CardRow className={styles.leaf} selected={x.id === open.id} hint={x.title} empty={!x.title} lead={<KindMark kind={x.kind} />} title={x.title || 'untitled'} onClick={() => useDocsAt.setState({ open: x.id })} />
+            <Leaf d={x} selected={x.id === open.id} />
           </li>
         ))}
         {all.length > near.length && <li className={styles.leafMore}>and {all.length - near.length} more</li>}
@@ -382,7 +435,7 @@ function Tree({ s, lit }: { s: Shown; lit: string | null | undefined }) {
           const on = unfolded.has(f.id)
           return (
             <li key={f.id}>
-              <div className={styles.node}>
+              <Twig f={f} editor={s.editor} selected={lit === f.id} count={countIn(f.id, folders, docs)}>
                 {has ? (
                   <Button icon size="sm" className={styles.fold} aria-expanded={on} label={on ? `Fold ${f.name}` : `Unfold ${f.name}`} onClick={() => flip(f.id)}>
                     <span aria-hidden>{on ? '▾' : '▸'}</span>
@@ -390,8 +443,7 @@ function Tree({ s, lit }: { s: Shown; lit: string | null | undefined }) {
                 ) : (
                   <span className={styles.fold} aria-hidden />
                 )}
-                <CardRow className={styles.twig} data-folder selected={lit === f.id} hint={f.name} lead={<FolderIcon />} title={f.name} end={<span className={styles.count}>{countIn(f.id, folders, docs) || ''}</span>} onClick={() => goFolder(f.id)} />
-              </div>
+              </Twig>
               {on && branch(f.id, depth + 1)}
             </li>
           )
@@ -407,12 +459,56 @@ function Tree({ s, lit }: { s: Shown; lit: string | null | undefined }) {
         </div>
       )}
       <div className={styles.node}>
-        <CardRow className={styles.twig} data-folder data-top selected={lit === null} lead={<FolderIcon />} title={TOP} end={<span className={styles.count}>{docs.length || ''}</span>} onClick={() => goFolder(null)} />
+        <CardRow {...top} className={styles.twig} data-folder data-top selected={lit === null} lead={<FolderIcon />} title={TOP} end={<span className={styles.count}>{docs.length || ''}</span>} onClick={() => goFolder(null)} />
       </div>
       {branch(null, 1)}
     </nav>
   )
 }
+
+// A folder's line in the tree: its arrow (`children`), its name, how much is in it; its rename while pointed at.
+function Twig({ f, editor, selected, count, children }: { f: WithId<Folder>; editor: boolean; selected: boolean; count: number; children: ReactNode }) {
+  const held = useCarry({ id: f.id, name: f.name, from: f.parent ?? null, folder: true }, editor)
+  const takes = useTakes(f.id)
+  const renaming = useDocsAt((s) => s.renaming === inTree(f.id))
+  return (
+    <div className={`${styles.node} ${styles.toolRow}`} {...(renaming ? undefined : held)}>
+      {children}
+      {/* Typed where it's read: the same line, its icon kept. */}
+      {renaming ? (
+        <div className={styles.twig} data-edit>
+          <FolderIcon />
+          <FolderName f={f} look="bare" />
+        </div>
+      ) : (
+        <>
+          <CardRow {...takes} className={styles.twig} data-folder selected={selected} hint={f.name} lead={<FolderIcon />} title={f.name} end={<span className={styles.count}>{count || ''}</span>} onClick={() => goFolder(f.id)} />
+          {editor && (
+            <span className={styles.rowTools}>
+              <RenameFolder f={f} at={inTree(f.id)} />
+            </span>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
+// A document beside the one read, under its folder in the tree.
+function Leaf({ d, selected }: { d: WithId<Doc>; selected: boolean }) {
+  return (
+    <div {...useCarryDoc(d)}>
+      <CardRow className={styles.leaf} selected={selected} hint={d.title} empty={!d.title} lead={<KindMark kind={d.kind} />} title={d.title || 'untitled'} onClick={() => useDocsAt.setState({ open: d.id })} />
+    </div>
+  )
+}
+
+// A part of the path, going there.
+const PathPart = ({ id, name }: { id: string | null; name: string }) => (
+  <Button link {...useTakes(id)} title={`go to ${name}`} onClick={() => goFolder(id)}>
+    {name}
+  </Button>
+)
 
 // Where you are, over the list or the document: All files / a folder / the one open, each part going there, the last
 // one where you are (a document read: its name); found, it says so.
@@ -431,9 +527,7 @@ function PathBar({ s, lit }: { s: Shown; lit: string | null | undefined }) {
             </strong>
           ) : (
             <span key={f.id ?? 'top'} className={styles.part}>
-              <Button link title={`go to ${f.name}`} onClick={() => goFolder(f.id)}>
-                {f.name}
-              </Button>
+              <PathPart id={f.id} name={f.name} />
               <span className={styles.sep} aria-hidden>
                 /
               </span>
@@ -550,10 +644,11 @@ const Rename = ({ d }: { d: WithId<Doc> }) => {
 // changed, how long. A press reads it.
 function PageRow({ d, me, path }: { d: WithId<Doc>; me: string | undefined; path?: string }) {
   const { placed, by, renaming } = useDocFacts(d, me)
+  const held = useCarryDoc(d)
   if (renaming) return <Renaming d={d} className={styles.prow} />
   const under = path && `in ${path}`
   return (
-    <div className={styles.toolRow}>
+    <div className={styles.toolRow} {...held}>
       <CardRow
         className={styles.prow}
         titleClass={styles.cellName}
@@ -589,15 +684,16 @@ function PageRow({ d, me, path }: { d: WithId<Doc>; me: string | undefined; path
 // A file's picture on its sheet (D-425), under its name.
 function SheetPicture({ path }: { path: string }) {
   const url = useFileUrl(path)
-  return url ? <img className={styles.sheetPicture} src={url} alt="" /> : <span className={styles.sheetPicture} aria-hidden />
+  return url ? <img className={styles.sheetPicture} src={url} alt="" draggable={false} /> : <span className={styles.sheetPicture} aria-hidden />
 }
 
 // A document as a sheet of the shelf: its kind, its name, its picture or first words, who and when.
 function Sheet({ d, me }: { d: WithId<Doc>; me: string | undefined }) {
   const { placed, by, renaming } = useDocFacts(d, me)
+  const held = useCarryDoc(d)
   if (renaming) return <Renaming d={d} className={styles.sheet} />
   return (
-    <div className={styles.toolRow}>
+    <div className={styles.toolRow} {...held}>
       <CardRow
         className={styles.sheet}
         titleClass={styles.sheetName}
@@ -713,7 +809,8 @@ function DocDock({ d }: { d: WithId<Doc> }) {
 
 // What makes things in Docs, for its head, its empty state and the HUD's middle: a document written into the folder
 // open (opened to be written: on the page where it will be read, beside the canvas in the reader's window), and for
-// owners and editors a folder there (its name typed at once).
+// owners and editors a folder there (its name typed at once: in the list, or in the tree while a document or what was
+// found has the list's place).
 function useDocMakers() {
   const { wid, workspace } = useWs()
   const { user } = useAuth()
@@ -723,7 +820,7 @@ function useDocMakers() {
     write: () => user && void newDocument(wid, { uid: user.id, name: authorName(user) }).then(async (id) => (await placeNew(wid, id), usePlace.getState().page ? useDocsAt.setState({ open: id, writing: id, q: '' }) : readDoc(id, true))),
     // A recording made into the folder open (D-519), private as every document made here.
     record: () => user && record(wid, { uid: user.id, name: authorName(user) }, { to: 'docs', folder: useDocsAt.getState().folder }),
-    folder: role === 'owner' || role === 'editor' ? () => user && void makeFolder(wid, useDocsAt.getState().folder, 'untitled folder', user.id).then((id) => useDocsAt.setState({ renaming: id })) : null,
+    folder: role === 'owner' || role === 'editor' ? () => user && void makeFolder(wid, useDocsAt.getState().folder, 'untitled folder', user.id).then((id) => useDocsAt.setState((s) => ({ renaming: usePlace.getState().page && (s.open || s.q) ? inTree(id) : id }))) : null,
   }
 }
 

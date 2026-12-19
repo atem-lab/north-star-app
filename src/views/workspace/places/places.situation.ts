@@ -49,6 +49,34 @@ const situations: Situation[] = [
     },
     from: 'D-516',
   },
+  {
+    name: 'a folder dragged into another, refused',
+    system: 'places',
+    page: 'workspace',
+    path: '/workspaces/pazar?page=docs',
+    given: { faults: ['write:folders:refused'] },
+    sees: 'Research let go over Pilot in the tree: it stays where it was, and a line says the server refused it.',
+    steps: async (s) => {
+      await s.until('Docs should be the whole window', () => s.read(whole, PAGE('Docs')))
+      const spot = (name: string) =>
+        s.read((n) => {
+          const r = [...document.querySelectorAll('nav[aria-label="Folders"] [data-into]')].find((e) => e.textContent?.includes(n))?.getBoundingClientRect()
+          return r ? [r.left + r.width / 2, r.top + r.height / 2] : null
+        }, name)
+      await s.until('the folders should be in the tree', async () => !!(await spot('Research')) && !!(await spot('Pilot')))
+      const [from, to] = [(await spot('Research'))!, (await spot('Pilot'))!]
+      const { mouse } = s.page as { mouse: { move: (x: number, y: number, o?: { steps: number }) => Promise<void>; down: () => Promise<void>; up: () => Promise<void> } }
+      await mouse.move(from[0], from[1])
+      await mouse.down()
+      await mouse.move(to[0], to[1], { steps: 8 })
+      await s.until('Pilot should be lit', () => s.read(() => !!document.querySelector('nav[aria-label="Folders"] [data-over]')))
+      await mouse.up()
+      await s.sees('the server refused it')
+      await s.until('Research should still be at the top', async () => !!(await spot('Research')))
+    },
+    covers: ['action:move a folder:refused', 'data:folders:write-refused'],
+    from: 'D-459',
+  },
 ]
 
 export default situations
