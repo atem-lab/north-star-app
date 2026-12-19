@@ -9436,7 +9436,7 @@ instead, changing §4); fetching a site through our server without its frame hea
 **Not yet:** YouTube, Vimeo and Loom (M3b); a site's picture for those that refuse; the agent opening one (never by
 itself); private embeds show their maker's own sign-in, which a browser blocking third-party cookies may refuse.
 
-### D-519 · 2026-12-19 · Agreed, being built (the user: "evet, önerilerini kabul ediyorum, linkle videodan başla ve durmadan devam et"): M3, what plays: video by its link and recordings
+### D-519 · 2026-12-19 · Built, not deployed (the user: "evet, önerilerini kabul ediyorum, linkle videodan başla ve durmadan devam et"): M3, what plays: video by its link and recordings
 docs/specs/media.md §8d, with what was tried before it. The three it asked, taken as recommended:
 - **A video plays in its maker's own player** (YouTube, Vimeo, Loom), not with our controls (this changes media.md §4):
   Loom has none to drive, YouTube's terms keep its player clear of anything over it, and ours would mean another
@@ -9448,4 +9448,9 @@ docs/specs/media.md §8d, with what was tried before it. The three it asked, tak
   it's stopped; one made in Docs stays private.
 **Also:** one player for the app, one sound at a time; a recording being made is kept in this browser until it's safely
 uploaded, and offered again after a crash; recording someone needs their yes, said the first time and in the lesson.
-**Not yet:** words from a recording and pins at a moment (M4); uploaded video, streaming, listening together (M6).
+Leaving the workspace in the app stops a recording and puts it in that workspace's Docs, private: never onto the canvas,
+where everyone would hear what its maker hadn't finished. A viewer records into Docs, and a viewer's own documents are
+let through the app's lock (`own` in data/history.ts), as the rules always allowed (D-098).
+**Checked:** flows media 4–6 (a recording made with Chrome's made microphone, paused, stopped, named, played), 13 new
+situations (no microphone, a no to it, cut off by a reload, not sent, a viewer, slow and failing parts), rules tests.
+**Not yet:** words from a recording and pins at a moment (M4); uploaded video, streaming, listening together (M6). To try: Safari, a phone, a real microphone.

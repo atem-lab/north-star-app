@@ -144,7 +144,7 @@ workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), m
                         notes?, assignee? (uid) + assigneeName?, start? ≤ due? (YYYY-MM-DD, D-304), cardId? + cardType?, checks?[{id, text,
                         done?}] (≤ 50), learned? (evidence id | 'skip', D-254), labels?[] (≤ 20) + priority? (P1–P3, D-256),
                         givenAt? + givenBy? (D-261), uid (who made it) (D-251)
-  documents/{id}        kind (markdown|image|pdf|report), title, excerpt, origin, uid, name, shared, size, words?, path?…   (D-232)
+  documents/{id}        kind (markdown|image|pdf|report|link|audio), title, excerpt, origin, uid, name, shared, size, words?, path?…   (D-232)
   agentChats/{id}       uid, title, createdAt, updatedAt, shared, model, turns, summary? + content/body {turns, ids}: the
                         agent's saved chats; its writer reads and writes it, members read it once shared, an owner may
                         delete a shared one; never a key or a tool's result (S16, D-312)

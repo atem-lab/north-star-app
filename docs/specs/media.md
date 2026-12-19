@@ -302,7 +302,18 @@ A site not in use can't take the keys. The built app gets `frame-src 'self' http
 - **M2.2** the live frame (`LiveSite`, a part), `use it` / `done` / `still`, focus, the frame policy; gallery.
 - **M2.3** lesson, what's new, situations, flows, loads, docs.
 
-## 8d. M3, step by step (D-519, agreed 2026-12-19)
+## 8d. M3, step by step (D-519, agreed and built 2026-12-19)
+
+**Built, all five steps; not deployed.** Checked in headless Chrome with a made microphone; Safari, Firefox, a phone and
+a real microphone still to try. What came out otherwise than planned:
+- A recording's piece is 475 × 200; while its file is fetched the light runs, with no percentage (Firebase's read gives
+  none).
+- Leaving the workspace inside the app while recording doesn't ask: it stops there and what was recorded goes into that
+  workspace's Docs, its maker's alone, said at the foot. Closing the tab asks, as planned.
+- A recording nobody kept or threw away is forgotten by the browser after 30 days; one being made in another tab isn't
+  offered. Nothing plays while you record.
+- Found on the way: a viewer's own documents (D-098) were refused by the app though the rules allow them; now they go
+  through, written ones too.
 
 Two things that play: **recordings** (audio uploaded, or recorded in the app) and **video by link** (YouTube, Vimeo,
 Loom; §8's M3b). Video goes first: it is small and stands on M2.
@@ -335,7 +346,7 @@ Loom; §8's M3b). Video goes first: it is small and stands on M2.
   summary, so the wave is drawn without fetching the file). Private until shared, folders, rename, delete, the finder:
   as any document.
 - **At most 50 MB** (an hour from a phone is about 30), images and PDFs still 10. Read whole through the rules, as an
-  image is, but only on the first `play`, with its progress shown. Streaming, and §6's 100 MB, come with M6: they need
+  image is, but only on the first `play`, the light running meanwhile. Streaming, and §6's 100 MB, come with M6: they need
   signed addresses, an IAM step in the console, and nothing in an hour's interview needs them yet.
 - An uploaded file's wave is read in the browser up to an hour; longer, or one the browser can't read, gets a plain
   line and still plays if the browser can play it.
@@ -358,7 +369,7 @@ Loom; §8's M3b). Video goes first: it is small and stands on M2.
   name ready to be typed over; from Docs it goes to the list. At most two hours, said ten minutes before.
 - **Never lost.** Its sound is kept in this browser every few seconds until it is safely uploaded. A crash, a closed
   tab or a failed upload: the next time that person opens that workspace the foot offers it, `keep` or `throw away`.
-  Leaving while recording asks first; the screen is kept awake where the browser allows.
+  Closing the tab while recording asks first; the screen is kept awake where the browser allows.
 - **Shared at once from the canvas, private from Docs**, as pictures are (D-514 B). The recording bar says which before
   `stop`, as an interview is more delicate than a picture.
 - **Consent.** In Germany and elsewhere recording someone without their yes is a crime. The first time the bar says so
