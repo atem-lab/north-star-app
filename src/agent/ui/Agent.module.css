@@ -867,7 +867,7 @@
   border: var(--line-w) solid var(--ghost);
   background: var(--bg);
   color: var(--fg-strong);
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
   font-size: var(--text-xs);
   line-height: var(--lh-snug);
   white-space: nowrap;

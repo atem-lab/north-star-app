@@ -156,7 +156,7 @@
   padding: 0 calc(var(--space-1) * var(--zs, 1));
   background: var(--peer);
   color: var(--on-accent);
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
   font-size: calc(var(--text-xs) * var(--zs, 1));
   font-style: normal;
   font-weight: var(--weight-regular);

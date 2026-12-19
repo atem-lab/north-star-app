@@ -1987,7 +1987,7 @@ on main; pushed by another session's push; the rules deployed 2026-12-18, the wo
 - Flows card-types 8.2, 8.3, 8.4; two situations; evals types-13 and 14 (stub: the references pass, the wrong ones fail).
 - The lessons' demo, faults from before: the refusal toast and the phone bar were drawn in scenes with no HUD (both hidden);
   `plane-filter` pressed a row scrolled out of sight (it hides problems now). Only check-scenes.mjs, the long one, saw it.
-- firestore.rules changed in 8.2 and 8.3 (test:rules 1006/0): not deployed; the app must not be pushed before they are.
+- firestore.rules changed in 8.2 and 8.3 (test:rules 1006/0), deployed 2026-12-19 (the user's yes).
 Not in this phase: a priorities deck and FOR by a made type (no plan ability or role can be given to one yet).
 
 ## Done (media M4, D-521, 2026-12-19)

@@ -141,7 +141,7 @@
 }
 
 /* The chips, placed by PreviewMarks (outside the top edge at the right end, stacked up when two would meet): the
-   page's colour with a band in the mark's, mono. */
+   page's colour with a band in the mark's. */
 .tag,
 .badge,
 .linkTag {
@@ -149,7 +149,7 @@
   --c: var(--accent-cyan);
   background: var(--bg);
   color: var(--fg-strong);
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
   font-size: var(--text-xs);
   white-space: nowrap;
 }
@@ -249,7 +249,7 @@
   line-height: calc(var(--control-xs) - var(--line-w));
 }
 
-/* `was …` on hover: a small terminal box by the pointer. */
+/* `was …` on hover: a small box by the pointer. */
 .was {
   position: absolute;
   max-width: var(--size-md);
