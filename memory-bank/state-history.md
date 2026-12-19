@@ -2003,3 +2003,17 @@ ticked last.
   (a page, the scene `card-type-bring`), workspaces v6, welcome v6; release `2026-12-19-type-packs`.
 - Found by its situation and fixed: `a workspace` waited for ever when the workspaces' list came after the page opened.
 - firestore.rules: `users/{uid}/cardTypes` (test:rules 1019/0), not deployed.
+
+## Done (media M5: a site's picture, kept over time, D-524, 2026-12-19)
+- **The browser on the server** (`functions-browser/`, `drawSite`): its proxy, cookie boxes, scrolling and limits; tests/unit/siteDraw.test.ts
+  has a page that tries to reach inside, in real Chrome, and reaches nothing. Ten real sites on this Mac: 6 usable, 3 refused, 1
+  covered; it runs in Google's Linux image in Docker. **Not tried on Google's servers.**
+- **`siteShot`** (`take`, `own`, `drop`), `shots/{sid}` with `words/body`, rules (1081/0), the sweep, export and import.
+- **The app:** `take its picture` on the piece and its page, waiting, refused, `use my own`, the days, `two days` with the lines
+  that changed, pins on a day's picture; the gallery's "A site's pictures" seen in dark, light and at a phone's width.
+- **The agent** reads a link's words and what changed (`linkBody`); it has no tool to take one.
+- **Its lesson** (`site-days`, scene `media-days`), what's new, nine situations, flow media 12.
+- **End to end on the emulators:** `siteShot` through `drawSite` with two real pages: kept with words and files; an inner address,
+  this computer and Google's metadata address refused, a viewer refused, dropped and the link naming none.
+- Found on the way: example.com has no heading any more; a made-up picture's files are planted before the link names them.
+

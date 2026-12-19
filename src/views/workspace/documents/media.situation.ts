@@ -113,17 +113,21 @@ const soundPlay = async (s: Steps) => {
 const KEY = { 'north-star.agent.openai-key': 'sk-made-up-for-a-situation-0000' }
 const SAYS = 'section[aria-label="what is said in it"]'
 const saysNow = () => document.querySelector('section[aria-label="what is said in it"]')?.textContent ?? ''
-// A recording pasted, then its focus, as a link there would go.
-const inRecording = async (s: Steps) => {
-  await s.sees('01 Lunch')
-  await s.read(pasteSound)
-  await s.until('its piece', () => s.read(() => !!document.querySelector('[data-kind="media"] button[aria-label="play"]')))
+// The focus of the piece made last, as a link there would go.
+const intoLast = async (s: Steps) => {
   await s.read(() => {
     const id = [...document.querySelectorAll<HTMLElement>('[data-kind="media"]')].at(-1)!.dataset.target!.slice('plane:'.length)
     history.pushState(null, '', `${location.pathname}?focus=${id}`)
     dispatchEvent(new PopStateEvent('popstate'))
   })
   await s.sees('unfocus')
+}
+// A recording pasted, then its focus.
+const inRecording = async (s: Steps) => {
+  await s.sees('01 Lunch')
+  await s.read(pasteSound)
+  await s.until('its piece', () => s.read(() => !!document.querySelector('[data-kind="media"] button[aria-label="play"]')))
+  await intoLast(s)
 }
 const yes = async (s: Steps) => {
   await s.press('write it out')
@@ -176,12 +180,7 @@ const inSite = async (s: Steps, url = URL) => {
   const before = await s.read(links)
   await s.read(paste, url)
   await s.until('its piece', async () => (await s.read(links)) > before)
-  await s.read(() => {
-    const id = [...document.querySelectorAll<HTMLElement>('[data-kind="media"]')].at(-1)!.dataset.target!.slice('plane:'.length)
-    history.pushState(null, '', `${location.pathname}?focus=${id}`)
-    dispatchEvent(new PopStateEvent('popstate'))
-  })
-  await s.sees('unfocus')
+  await intoLast(s)
 }
 const taken = () => document.querySelectorAll('[aria-label="days"] button').length
 const takeOne = async (s: Steps, word = 'take its picture') => {
