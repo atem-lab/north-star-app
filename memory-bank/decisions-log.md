@@ -9419,6 +9419,7 @@ strip; a slot or a small mark on the card for a missing link.
 **Built:** 2026-12-18, all five steps (card-types.md §9); the rules not deployed, not pushed.
 **The agent** (phase 6, 2026-12-19): reads a made type's fields, links and order, finds a card lacking a needed link, sets a type's links; before it, only `search` saw a made type's fields.
 **The agent makes types** (phase 7, 2026-12-19; the user: "phase 7'ye geç"): card-types.md §9. `describe it` sends the words to the agent's own box instead of a second preview in the window: one place where its changes are seen and applied.
+**The lenses read any type** (phase 8, 2026-12-19; the user: "phase 8'e geç"): a table, a deck of cards, a matrix and a plane's filter use a made type's fields, named by type and key (`ct-deal:price`), so two types' `Price` stay two fields and a rename moves nothing; a value renamed in a type is followed by the rules and boxes that name it; a row deleted takes its matrix cells. card-types.md §9.
 **Not yet:** phases 6 and 7 measured on real models; a role on a made type.
 
 ### D-518 · 2026-12-18 · Built (the user: "M2'yi planla. Sonra da başla ve durmadan devam et"): M2, sites used in place

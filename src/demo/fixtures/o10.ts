@@ -46,7 +46,7 @@ export const letGoKeys = (): Action => run(() => holding({}), 'keys up')
 const style = (scene: string, css: string): Action => putStyle(`demo-o10-${scene}`, css.replaceAll('&', onStage(scene)), 'scene css')
 
 // The stage without the HUD, and every key let go (a loop that started over mid-hold).
-export const stage = (scene: string, css = ''): Action[] => [style(scene, `& header { display: none !important; } ${css}`), letGoKeys()]
+export const stage = (scene: string, css = ''): Action[] => [style(scene, `& :is(header, [data-phone-bar]) { display: none !important; } ${css}`), letGoKeys()]
 
 // ——— the panel ———
 

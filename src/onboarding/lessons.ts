@@ -315,7 +315,7 @@ export const LESSONS: readonly Lesson[] = [
 
   // 3. Planes and cards
   {
-    id: 'focus-plane', v: 2, format: 'lesson', roles: ALL, area: 'planes', since: 'D-184, D-185, D-187, D-207, D-227, D-233, D-349',
+    id: 'focus-plane', v: 3, format: 'lesson', roles: ALL, area: 'planes', since: 'D-184, D-185, D-187, D-207, D-227, D-233, D-349, D-499',
     trigger: [{ event: 'focus-in', when: { kind: 'plane' } }],
     pages: [
       { title: "You're inside a plane", tab: 'plane', body: 'A plane is a space for cards. Drag to look around, scroll to zoom, `0` fits it all. The dock at the bottom holds its tools; `esc` goes back to the canvas.', scene: 'plane-inside' },
@@ -324,7 +324,7 @@ export const LESSONS: readonly Lesson[] = [
       { roles: EDITORS, title: 'Link cards', tab: 'links', body: "Point at a card and drag its `›` onto another. The link's kind says what it means: solves, for, competes, depends on. Links make the chain from customer to feature.", scene: 'link-draw' },
       { roles: EDITORS, title: 'Several at once', tab: 'many', body: 'Shift-click cards, or hold `alt` and drag a box round them. Move them together, copy, duplicate, line them up, tag them, or bundle them into a package.', scene: 'multi-select' },
       { roles: VIEWERS, title: 'Read a card', tab: 'cards', body: 'Click a card to open its panel on the right: what it is, the evidence for and against it, its links and notes.', scene: 'card-panel' },
-      { title: 'Show only some', tab: 'filter', body: "The dock's filter shows only some types, one customer's cards, a tag or a region. It passes: leaving the plane clears it.", scene: 'plane-filter' },
+      { title: 'Show only some', tab: 'filter', body: "The dock's filter shows only some types, one customer's cards, a tag or a region, or a value of your own types' choices. It passes: leaving the plane clears it.", scene: 'plane-filter' },
     ],
   },
   {
@@ -407,20 +407,20 @@ export const LESSONS: readonly Lesson[] = [
 
   // 5. Matrix and table: taught when first made or opened, wizard and setup included (D-349).
   {
-    id: 'matrix', v: 1, format: 'lesson', roles: ALL, area: 'lenses', since: 'D-204, D-212, D-216, D-133, D-249, D-349',
+    id: 'matrix', v: 2, format: 'lesson', roles: ALL, area: 'lenses', since: 'D-204, D-212, D-216, D-133, D-249, D-349, D-499',
     trigger: [{ event: 'piece-made', when: { kind: 'matrix' } }, { event: 'focus-in', when: { kind: 'matrix' } }], after: ['piece-made'],
     pages: [
-      { title: 'A matrix', tab: 'matrix', body: 'A matrix scores one list against another: competitors against features, ideas against criteria. Its rows and columns come from your cards, typed names, or single cards.', scene: 'kind-matrix' },
+      { title: 'A matrix', tab: 'matrix', body: 'A matrix scores one list against another: competitors against features, ideas against criteria. Its rows and columns come from every card of a type, your own types too, typed names, or single cards.', scene: 'kind-matrix' },
       { title: 'Working in a window', tab: 'window', body: '`focus` opens it in the middle with its dock below; `esc` goes back. Unframed, it lies on the canvas and you work on it right there.', scene: 'lens-focus' },
       { roles: EDITORS, title: 'Scoring cells', tab: 'score', body: "Click a cell, click again to step it, or type `1`–`9`. Arrows move between cells, `-` means it doesn't apply, Backspace clears it.", scene: 'matrix-keys' },
       { roles: VIEWERS, title: 'Reading the scores', tab: 'reading', body: "Each cell scores a row against a column. `—` means it doesn't apply. Totals, when shown, add up a row or a column.", scene: 'matrix-keys' },
       { title: 'How sure?', tab: 'sure', body: 'A score can say how sure it is: documented, `~` inferred, or `?` a guess, with a note that explains it.', scene: 'matrix-sure' },
-      { roles: EDITORS, title: 'Judged on', tab: 'judged', body: "A feature can list what it's judged on. Unfold its axis and those criteria open as rows; score them and the feature's cell reads from them.", scene: 'criteria' },
+      { roles: EDITORS, title: 'Judged on', tab: 'judged', body: "A feature can list what it's judged on. Unfold its axis and those criteria open as rows; score them and the feature's cell reads from them. Your own type's list inside unfolds into rows too.", scene: 'criteria' },
       { roles: EDITORS, title: 'Change it any time', tab: 'setup', body: "`setup` in the dock has every choice the wizard asked, and more: the axes, what a cell holds, totals.", scene: 'matrix-wizard' },
     ],
   },
   {
-    id: 'table', v: 2, format: 'lesson', roles: ALL, area: 'lenses', since: 'D-209, D-213, D-218, D-224, D-349, D-508',
+    id: 'table', v: 3, format: 'lesson', roles: ALL, area: 'lenses', since: 'D-209, D-213, D-218, D-224, D-349, D-508, D-499',
     trigger: [{ event: 'piece-made', when: { kind: 'table' } }, { event: 'focus-in', when: { kind: 'table' } }], after: ['piece-made'],
     pages: [
       { title: 'A table', tab: 'table', body: 'A table lists cards as rows, picked by rules: a plane, a type, a status, a tag. New cards that match join it by themselves.', scene: 'table-rules' },
@@ -428,7 +428,7 @@ export const LESSONS: readonly Lesson[] = [
       { roles: EDITORS, title: 'Working in cells', tab: 'cells', body: 'Click a cell: a bar under it sets its step, types in it, clears it or ticks it, as in a matrix. Enter or a double-click types too; arrows move between cells.', scene: 'table-keys' },
       { roles: EDITORS, title: 'Sort and size', tab: 'sort', body: "Click a column's head to sort the rows by it. Drag a head's edge to widen its column; everyone here sees the same widths.", scene: 'table-keys' },
       { roles: VIEWERS, title: 'Reading a table', tab: 'reading', body: "Each row is a card. Click a head to sort by it; click a card's name to open its panel.", scene: 'table-keys' },
-      { roles: EDITORS, title: 'Your own columns', tab: 'yours', body: "`setup` in the dock adds columns of your own beside the cards' fields: a scale, a number, a few words, or a check.", scene: 'table-setup' },
+      { roles: EDITORS, title: 'Your own columns', tab: 'yours', body: "`setup` in the dock adds columns of your own beside the cards' fields: a scale, a number, a few words, or a check. The fields of your own card types are there too.", scene: 'table-setup' },
       { roles: EDITORS, title: 'Which rows', tab: 'rows', body: '`setup` also holds the rules that pick the rows: a plane, a type, a status, a tag or a title, each one is or is not. Cards and names can be added by hand too.', scene: 'table-rules' },
     ],
   },
@@ -476,10 +476,11 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'card-deck', v: 2, format: 'lesson', roles: EDITORS, area: 'decks', since: 'D-253, D-271, D-349',
+    id: 'card-deck', v: 3, format: 'lesson', roles: EDITORS, area: 'decks', since: 'D-253, D-271, D-349, D-499',
     trigger: [{ event: 'piece-made', when: { kind: 'kanban', holds: 'cards' } }, { event: 'focus-in', when: { kind: 'kanban', holds: 'cards' } }], after: ['piece-made'],
     pages: [
       { title: 'Cards on a deck', tab: 'cards', body: "Here the columns are one field's values: status, impact, effort or priority. Drop a card in a column and that field changes.", scene: 'card-deck' },
+      { title: 'Your own types too', tab: 'own types', body: "A choice field of a card type you made can be the columns as well: pick it in `setup`, under `columns from`. The deck then holds that type's cards.", scene: 'card-type-lens' },
       { title: 'Suggested order', tab: 'order', body: '`order` ranks cards by impact × confidence ÷ effort, as P1–P3. It only suggests: it never writes anything.', scene: 'priorities' },
     ],
   },

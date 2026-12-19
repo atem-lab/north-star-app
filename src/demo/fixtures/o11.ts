@@ -17,7 +17,7 @@ export { pageStyle }
 
 // The stage without the HUD (the breadcrumb's bar, the side nav, the corner: the app's top <header>), as kit's bare()
 // but only that header: a setup panel's own <header> (its tabs) stays.
-export const NO_HUD = '& [data-scene] [data-app] > header { display: none !important; }'
+export const NO_HUD = '& [data-scene] [data-app] > header, & [data-phone-bar] { display: none !important; }'
 
 // Nothing selected or being typed (the canvas's store outlives the stage: a loop's last selection would be in its first
 // frame).

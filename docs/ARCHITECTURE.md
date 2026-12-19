@@ -93,11 +93,12 @@ workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), m
                         kanban?, timeline?                                       (D-176, D-180, D-204, D-209, D-232, D-251, D-262)
                         matrix = {rows, cols, cell (scale|number|text), steps[{id, glyph, label, tone}], unit?, notRelevant?,
                         confidence?, reading?}; an axis = {type?, plane?, hide?[], items[{id, name? | cardType, cardId}], noun?,
-                        unfold? ('criteria'), open?[] (D-249)}
+                        unfold? ('criteria', or 'list': a made type's rows, its cells filed under `card~row`, D-499), open?[] (D-249)}
                         table = {rows: {rules[{field (plane|type|status|tag|title), not?, values[]}], hide?[], items[]},
                         manual?, cols[{id, field? | name, kind (scale|number|text|check), steps?, unit?}], sort?{col, desc?}} (D-209)
                         kanban = {cols[{id, name, done?, limit?}] (1–12), everyPlane? (D-255), rows? (assignee|card, D-258),
-                        holds? ('cards'), source? (a table's rows), colField? (status|impact|effort|priority) (D-268),
+                        holds? ('cards'), source? (a table's rows), colField? (status|impact|effort|priority, or a made type's
+                        choice `ct-type:key`, as a table's field and a rule's are: model/cardFields.ts, D-499) (D-268),
                         rowField?, names?[{col, row, name ≤ 40, tone? (good|bad)}] (≤ 40) (D-269)}
                         timeline = {rows? (kanban|assignee|card)} (D-262); kanbans?[] (≤ 20) still allowed, ignored (D-289)
   cards/{id}            type (one of the six, or an own type's `ct-…` id), pieceId (its plane), title, x, y (plane px), body?,

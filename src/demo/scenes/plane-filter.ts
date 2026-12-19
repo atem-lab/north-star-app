@@ -1,7 +1,7 @@
 // `focus-plane` "Show only some" (lessons.ts, D-349): 01 Lunch in focus, no HUD, its problems and the ideas for
 // them. The hand presses the dock's `[filter]`: its columns build over the dock (D-364); in SHOW, the real list of card
-// types, it unticks ideas: the ideas go, the problems stay; SHOW's count turns magenta. All real: a filter writes
-// nothing.
+// types, it unticks problems (in sight in the drawer at this height; ideas are scrolled under it): the problems go, the
+// ideas stay; SHOW's count turns magenta. All real: a filter writes nothing.
 import { aim, camera, cursor, inFocus, key, wait, type Scene } from '../director'
 import { PLANE_K, base, focusRoute, moved, smallPlane } from '../fixtures/kit'
 import { stage } from '../fixtures/o10'
@@ -15,7 +15,7 @@ const cards = [
   moved('i-shelf', PLANE_K, 225, 150),
 ]
 const FILTER = aim('button[title="what this plane shows"]')
-const IDEAS = aim('[data-learn="filter-strip"] [data-key="idea"]')
+const PROBLEMS = aim('[data-learn="filter-strip"] [data-key="problem"]')
 
 const scene: Scene = {
   id: 'plane-filter',
@@ -32,7 +32,7 @@ const scene: Scene = {
     { do: wait(300) },
     { do: cursor.press() },
     { do: wait(700) },
-    { do: cursor.to(IDEAS, 600) },
+    { do: cursor.to(PROBLEMS, 600) },
     { do: wait(350) },
     { do: cursor.press() },
     { do: wait(700) },

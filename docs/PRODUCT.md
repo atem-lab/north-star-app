@@ -57,10 +57,11 @@ resized, renamed or deleted. A matrix, table or documents piece can be **unframe
    cells a scale of your own steps, a number or a text, with notes, `not relevant` and how sure; a reading for each
    row and column. Features × competitors is one of its templates; problems × customers, ideas × criteria and a blank
    one are the others. An axis can unfold its features into what they're judged on (their criteria, D-249): each a row
-   under the feature, scored like any cell; a criterion nobody meets is `◇ open` (the white space). Made in a short
+   under the feature, scored like any cell; a criterion nobody meets is `◇ open` (the white space). A made type's cards
+   unfold into their list's rows the same way (D-499). Made in a short
    wizard (start from, rows, columns, cells, with a preview); its heads look like the cards they are (D-212).
 3. **Table** (D-209). The first *lens*: rows are the cards that meet its rules (plane, type, status, tag, words in the
-   title; is or is not) plus cards and names added by hand; columns are the cards' own fields and columns of its own
+   title; is or is not) plus cards and names added by hand; columns are the cards' own fields (a made type's too, its choices as rules, D-499) and columns of its own
    (a scale, a number, a text, a check), sorted by any, widths dragged (D-224), paged (D-213).
    A matrix or a table moved to a plane's edge **sticks** there: it moves with the plane and shows that plane's cards
    (D-210, D-215); in the plane's focus it opens **beside** the plane, the screen split (D-211).
@@ -109,7 +110,8 @@ Overview (D-144), Reports (D-090, D-103; now documents), the assistant (D-074–
   labels, priorities, limits, lanes (D-256, D-258); others' picks and drags shown, tasks given to you counted by your
   square (D-260, D-261).
 - **Cards on a kanban** (D-268, D-269, [specs/priorities.md](specs/priorities.md)): a kanban can hold cards instead,
-  its columns (and rows) a field's values (status, impact, effort, priority), so a drag sets the field. The
+  its columns (and rows) a field's values (status, impact, effort, priority, or a choice of a type made here, D-499), so
+  a drag sets the field. The
   `priorities` template (D-271): features and packages on effort × impact, the corners named, and beside it the
   suggested order impact × confidence ÷ effort; confidence is the share of what a card rests on that's validated or
   being tested, broken by anything invalidated.
