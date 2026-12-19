@@ -607,7 +607,7 @@ export function cleanCell(d: Raw, now: number) {
 // An image's, a PDF's or a recording's summary (D-425, D-519), its bytes named in the file (`file`, `thumb`): the importer uploads them and
 // adds the paths. Null when it's broken or names no file.
 // What is said in a recording (D-521), in order; none, nothing. How the writing went stays behind.
-export function cleanLines(body: unknown): { lines: SpokenLine[] } | null {
+function cleanLines(body: unknown): { lines: SpokenLine[] } | null {
   const lines = list(obj(body)?.lines, SPOKEN_LINES_MAX)
     .map((l) => ({ t: num(obj(l)?.t) ?? -1, text: str(obj(l)?.text, SPOKEN_TEXT_MAX) ?? '', ...(obj(l)?.failed === true && { failed: true as const }) }))
     .filter((l) => l.t >= 0 && (l.text || 'failed' in l))

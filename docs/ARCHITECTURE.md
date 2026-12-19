@@ -131,7 +131,7 @@ workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), m
   comparisons/{id}      featureId, competitorId, competitorFeatureId? (their feature matching ours, D-164),
                         criteria? {criterionId: met|part|no} (D-133) (id = featureId_competitorId)
   edges/{id}            fromId, fromType, toId, toType, kind, label? (always straight: bend points dropped, D-292)
-  evidence/{id}         nodeId, nodeType (customer|problem|idea), kind, text, stance (supports|contradicts), source?, url?,
+  evidence/{id}         nodeId, nodeType (customer|problem|idea), kind, text, stance (supports|contradicts), docId? + t? (the recording it's from and its moment in seconds, D-521), source?, url?,
                         date? (YYYY-MM-DD) (D-137)
   labels/{id}           pieceId (`canvas` or a plane's id), text, x, y, size? (heading|subheading|minor|note), bold?, italic?,
                         caps?, color?, kicker? (≤ 60), rotate? (90|-90), w?, scale? (D-156, D-161), kind?:
@@ -150,10 +150,11 @@ workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), m
                         delete a shared one; never a key or a tool's result (S16, D-312)
   changes/{id}          by, at, kinds[], ids (one comma-joined string), op?, actor: the change log, no free text (rules
                         check every character); owners and editors add, members read, never changed, owners clear it (S16)
-    content/body        a .md's text, or a report's answer, sections, implications, openQuestions, sources (fetched when opened)
+    content/body        a recording's lines {t, text} and how its writing out goes, written by the server (D-521);
+                        a .md's text, or a report's answer, sections, implications, openQuestions, sources (fetched when opened)
   reports/{id}          1.0's reports: only read and deleted, to be moved to documents once (D-090, D-248)
     content/body
-  threads/{id}          on (card|label|link|plane|task), targetId, planeId (its space: `canvas`, a plane's or a kanban's id),
+  threads/{id}          on (card|label|link|plane|task|media), targetId, pin? ({x, y} of a picture or {t} of a recording, D-521), planeId (its space: `canvas`, a plane's or a kanban's id),
                         x, y, uid, name, count, lastAt, lastUid, lastName, lastText (≤ 160), mentions? (uids ≤ 50), resolved?,
                         resolvedBy?  (D-159, D-166, D-192, D-193: any member writes them as themselves, viewers too; not
                         undone, copied or exported; only a message's writer deletes it, an owner only with the whole thread)

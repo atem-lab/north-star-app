@@ -18,6 +18,7 @@ import { Wave } from '../../../ui/primitives/Wave'
 import { useWs } from '../canvas/context'
 import { stopParting } from './parting'
 import { playOrPause, useSound } from './playing'
+import { useRoom } from './useRoom'
 import styles from './Parts.module.css'
 
 const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as const
@@ -60,15 +61,7 @@ export function Cropper({ d, piece }: { d: WithId<Doc>; piece: WithId<Piece> }) 
   const [crop, setCrop] = useState<Crop>(piece.crop ?? { x: 0, y: 0, w: 1, h: 1 })
   const stage = useRef<HTMLDivElement>(null)
   const kept = useRef<HTMLDivElement>(null)
-  const [size, setSize] = useState<{ w: number; h: number } | null>(null)
-  useLayoutEffect(() => {
-    const el = stage.current!
-    const look = () => setSize({ w: el.offsetWidth, h: el.offsetHeight })
-    const ro = new ResizeObserver(look)
-    look()
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
+  const size = useRoom(stage)
   const at = size && partIn(size.w, size.h, d).part
   const there = !!at
   useLayoutEffect(() => {

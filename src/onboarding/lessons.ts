@@ -445,13 +445,16 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'doc-place', v: 6, format: 'lesson', roles: EDITORS, area: 'documents', since: 'D-234, D-349, D-515, D-518, D-519',
+    id: 'doc-place', v: 7, format: 'lesson', roles: EDITORS, area: 'documents', since: 'D-234, D-349, D-515, D-518, D-519, D-521',
     trigger: [{ event: 'piece-made', when: { kind: 'media' } }], after: ['piece-made'],
     pages: [
       { title: 'Pictures and links', tab: 'paste', body: 'Paste a picture, or a web address on its own, on the canvas: it goes where you look, for everyone here. Drop pictures in too. A link shows what its site says; `open` on its left edge goes there.', scene: 'media-place' },
       { title: 'A site, used in place', tab: 'use', body: 'Some sites, and Figma, Miro or Google files, work right on the canvas: `use it` on the left edge. `done`, or a press outside, gives the pointer back; `still` brings the card back. Only you see it live.', scene: 'media-use' },
       { title: 'Video by its link', tab: 'video', body: 'A YouTube, Vimeo or Loom address stands as its picture. `play` starts it right there, with its own controls; `still` brings the picture back. Only you see it playing.', scene: 'media-video' },
       { title: 'A recording', tab: 'recording', body: "Drop a sound file, or record one from the `+`. Its wave jumps where you press; it plays on while you move, with a bar at the foot. Ask everyone first; recording without their yes is often a crime.", scene: 'media-recording' },
+      { title: 'Talk about one spot', tab: 'pins', body: 'Right-click a picture where you mean, or a wave at its moment: `comment` puts a pin there. Press a pin to open what was said; on a recording, `play from` takes you to its moment.', scene: 'media-pins' },
+      { title: 'Only a part of it', tab: 'part', body: 'A picture can be cropped, a recording cut to a part: `crop` or `part` on its left edge. Only this piece changes; the whole stays in Docs and comes back from the same tool.', scene: 'media-part' },
+      { title: 'A recording, written out', tab: 'written', body: 'In its focus, `write it out` first says the cost and who pays; the sound goes to OpenAI. Press a line to hear it. Tick lines to use them as evidence for or against a card.', scene: 'media-words' },
       { title: 'A document on the canvas', tab: 'document', body: 'A placed document is a window anyone here can read. Unframe it to read it on the canvas itself.', scene: 'doc-place' },
     ],
   },

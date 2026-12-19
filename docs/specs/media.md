@@ -399,7 +399,12 @@ a real microphone, by the user.
 3. **A recording made on the canvas is shared at once**, the bar saying so. Recommendation: yes, one rule for
    everything put on the canvas.
 
-## 8e. M4, step by step (planned 2026-12-19, not agreed)
+## 8e. M4, step by step (D-521; agreed and built 2026-12-19, not deployed)
+
+_Built as planned, all five steps, but for:_ `see it whole` wasn't needed (a picture's focus shows it whole); a line is
+picked by its tick and the two verbs (`for a card`, `against a card`) stand under the line ticked last; writing out is
+asked for on the recording's page alone, not on its spine. Tried on the emulators with a made-up OpenAI and the real
+`ffmpeg`. **Not tried:** a real key and a real recording (how well the pauses cut, how well it hears), Safari, a phone.
 
 Three things to do with what's on the canvas: **say something about one point of it** (pins), **show only a part of it**
 (crops and clips), **read what was said** (a recording written out). Pins first (§9 C).
@@ -483,7 +488,7 @@ someone asks: with atem-lab.com's session.
 **Not in M4:** who is speaking, correcting the text by hand, a summary of it, translating; pins on video, PDFs and links;
 watching together (M6).
 
-### To settle
+### Settled (the user, 2026-12-19: all three as recommended)
 1. **Times by cutting at the pauses, no speakers.** The other way is `gpt-4o-transcribe-diarize`: it tells speakers apart
    today and stops on 2027-02-26. Recommendation: the pauses.
 2. **A pin on the item**, so it shows in every piece of it, or only on the piece it was put on. Recommendation: the item.

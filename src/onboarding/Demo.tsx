@@ -36,7 +36,7 @@ BUILT.push('sidenav-fit', 'peers-cursors', 'follow', 'thread', 'threads-panel', 
 // Card types (D-499): the kind guide's row, a card made another type, the window and a made type's card.
 BUILT.push('kind-types', 'card-retype', 'card-type-make', 'card-type-delete', 'card-type-abilities', 'card-type-map', 'own-card-made')
 // Media (D-515).
-BUILT.push('media-place', 'media-use', 'media-video', 'media-recording')
+BUILT.push('media-place', 'media-use', 'media-video', 'media-recording', 'media-pins', 'media-part', 'media-words')
 const playable = (scene: string) => (BUILT.includes(scene) ? scene : 'plane-drag')
 
 type Msg = { ns: typeof DEMO_NS; type: string; [k: string]: unknown }

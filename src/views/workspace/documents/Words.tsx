@@ -1,7 +1,7 @@
 // What is said in a recording (D-521, docs/specs/media.md §8e): asked for once, saying what it costs, who pays and
 // where the sound goes; the lines come in as they're written. The one being said is lit, a press on a line plays from
 // there, ticked lines become evidence on a card with their moment. A part (`wordsPart`), in the recording's page.
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import type { WithId } from '../../../data/hooks'
 import type { Doc, DocBody } from '../../../data/documents'
 import { addEvidence, type Stance } from '../../../data/evidence'
@@ -64,7 +64,7 @@ export function Words({ d, body, me }: { d: WithId<Doc>; body: DocBody | null; m
   if (!lines.length && !may && !working && !why) return null
   return (
     <section className={styles.words} aria-label="what is said in it">
-      <header className={styles.head}>
+      <div className={styles.head}>
         <h2 className={styles.name}>What is said</h2>
         {working && w ? (
           <span className={styles.count} role="status">
@@ -74,7 +74,7 @@ export function Words({ d, body, me }: { d: WithId<Doc>; body: DocBody | null; m
           <span className={styles.count}>{plural(wordsIn(lines), 'word')}</span>
         ) : null}
         {may && lines.length > 0 && !working && !asking && !why && <Button onClick={() => setAsking(true)}>write it again</Button>}
-      </header>
+      </div>
       {w?.state === 'done' && !lines.length && !asking && <p className={styles.note}>{w.why ?? 'Nothing is said in it.'}</p>}
       {why && !asking && <Failed says={why}>{may && <Button onClick={() => setAsking(true)}>try again</Button>}</Failed>}
       {may && !working && (asking ? <Ask d={d} me={me} again={lines.length > 0} onDone={() => setAsking(false)} /> : !lines.length && !why && w?.state !== 'done' && <Offer d={d} onAsk={() => setAsking(true)} />)}
@@ -165,38 +165,44 @@ function Lines({ d, lines, editor }: { d: WithId<Doc>; lines: SpokenLine[]; edit
   const said = norm(find)
   const shown = lines.map((l, i) => ({ l, i })).filter(({ l }) => !said || norm(l.text).includes(said))
   const picked = useMemo(() => lines.filter((l) => ticked.has(l.t) && l.text), [lines, ticked])
+  // Under the line ticked last, where the hand is; that one not shown by the find, under them all.
+  const last = [...ticked].at(-1)
+  const asEvidence = picked.length > 0 && <AsEvidence d={d} picked={picked} onDone={() => setTicked(new Set())} />
   return (
     <>
       {lines.length > FIND_LINES && <Field className={styles.find} label="find in what is said" placeholder="find in it" value={find} onChange={setFind} onKeyDown={(e) => e.key === 'Escape' && find && (e.stopPropagation(), setFind(''))} />}
       {said && !shown.length && <p className={styles.note}>Nobody says that in it.</p>}
       <ol className={styles.lines}>
         {shown.map(({ l, i }) => (
-          <li key={l.t} className={styles.line} data-now={i === now || undefined} data-ticked={ticked.has(l.t) || undefined}>
-            <Button link className={styles.at} title={`play from ${clock(l.t)}`} onClick={() => playFrom(d, l.t)}>
-              {clock(l.t)}
-            </Button>
-            {l.failed ? (
-              <p className={styles.missing}>
-                <Lamp /> This part couldn’t be written: press its time to hear it.
-              </p>
-            ) : (
-              // Words selected to be copied aren't a press.
-              <p className={styles.text} onClick={() => !window.getSelection()?.toString() && playFrom(d, l.t)}>
-                {l.text}
-              </p>
-            )}
-            {editor && !l.failed && (
-              <Checkbox
-                className={styles.tick}
-                aria-label={`the line at ${clock(l.t)}, for evidence`}
-                checked={ticked.has(l.t)}
-                onChange={(on) => setTicked((was) => new Set(on ? [...was, l.t] : [...was].filter((t) => t !== l.t)))}
-              />
-            )}
-          </li>
+          <Fragment key={l.t}>
+            <li className={styles.line} data-now={i === now || undefined} data-ticked={ticked.has(l.t) || undefined}>
+              <Button link className={styles.at} title={`play from ${clock(l.t)}`} onClick={() => playFrom(d, l.t)}>
+                {clock(l.t)}
+              </Button>
+              {l.failed ? (
+                <p className={styles.missing}>
+                  <Lamp /> This part couldn’t be written: press its time to hear it.
+                </p>
+              ) : (
+                // Words selected to be copied aren't a press.
+                <p className={styles.text} onClick={() => !window.getSelection()?.toString() && playFrom(d, l.t)}>
+                  {l.text}
+                </p>
+              )}
+              {editor && !l.failed && (
+                <Checkbox
+                  className={styles.tick}
+                  aria-label={`the line at ${clock(l.t)}, for evidence`}
+                  checked={ticked.has(l.t)}
+                  onChange={(on) => setTicked((was) => new Set(on ? [...was, l.t] : [...was].filter((t) => t !== l.t)))}
+                />
+              )}
+            </li>
+            {l.t === last && asEvidence && <li>{asEvidence}</li>}
+          </Fragment>
         ))}
       </ol>
-      {picked.length > 0 && <AsEvidence d={d} picked={picked} onDone={() => setTicked(new Set())} />}
+      {!shown.some(({ l }) => l.t === last) && asEvidence}
     </>
   )
 }

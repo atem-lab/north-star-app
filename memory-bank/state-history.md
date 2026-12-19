@@ -1976,3 +1976,10 @@ on main; pushed by another session's push; the rules deployed 2026-12-18, the wo
   told the model to use the handle; handles and type names are now read where a card's type goes.
 - Evals types-08 to 12; on the stub 140 tasks, 0 failed, 14 unjudged, wrong ones all fail. Not run on a real model: the
   user's credit. Seen in headless Chrome, dark and light.
+
+## Done (media M4, D-521, 2026-12-19)
+Five steps on `media-m4`: M4.1 pins, M4.2 crop and clip, M4.3 writing out on the server (functions `writeOut`, `runWriteOut`;
+`ffmpeg-static`), M4.4 reading it and evidence, M4.5 lessons (`doc-place` v7, scenes `media-pins`, `media-part`,
+`media-words`), what's new, ten situations, flow media 11. Found on the way: a run that failed wiped the words from before; a
+line opening with a long pause had too early a moment; the bar for ticked lines lay over the lines, now under the one
+ticked last.

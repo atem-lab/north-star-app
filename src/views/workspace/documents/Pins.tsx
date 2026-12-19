@@ -19,6 +19,7 @@ import { useWs } from '../canvas/context'
 import { closeThread, myUid, openThread, useThreadView, usePersonColor } from '../threads/Threads'
 import { pinAt, stopPinning, usePinning } from './pinning'
 import { goToMoment, playFrom } from './playing'
+import { useRoom } from './useRoom'
 import styles from './Pins.module.css'
 
 const VIEW = 0.4 // tokens-ok: how much of a picture's width its conversation shows round the spot
@@ -35,16 +36,7 @@ export function Pins({ d, length, crop, clip }: { d: WithId<Doc>; length?: numbe
   const colorOf = usePersonColor()
   // The layer's size, for where the picture stands whole in it.
   const box = useRef<HTMLSpanElement>(null)
-  const [size, setSize] = useState<{ w: number; h: number } | null>(null)
-  useLayoutEffect(() => {
-    const el = box.current
-    if (!el) return
-    const look = () => setSize({ w: el.offsetWidth, h: el.offsetHeight })
-    const ro = new ResizeObserver(look)
-    look()
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
+  const size = useRoom(box)
   const at = size && partIn(size.w, size.h, d, crop)
   const shown = clip ?? { start: 0, end: length ?? 0 }
   const place = (pin: ThreadPin): CSSProperties | null =>
