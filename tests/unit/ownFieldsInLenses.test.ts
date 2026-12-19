@@ -14,6 +14,8 @@ import { updateCardType } from '../../src/ops/cardTypes'
 import { boxPatch, byColumn, columnsOf, heldCards, rowFields, sourceFor } from '../../src/model/kanbanCards'
 import type { KanbanSetup } from '../../src/data/tasks'
 import { entriesOf, nounOf, oneOf, unfoldOf, unfoldsInto, type Axis, type MatrixSetup } from '../../src/model/matrix'
+import { choicesOn, keep, narrowing, START, type Filter } from '../../src/model/planeFilter'
+import { cardTexts } from '../../src/model/cardName'
 import { updateMatrix } from '../../src/ops/matrix'
 import { updateCell } from '../../src/ops/lens'
 import { deleteThings } from '../../src/ops/cards'
@@ -178,6 +180,32 @@ describe('a matrix by a made type', () => {
     const clean = (type: string) => (cleanPiece({ kind: 'matrix', x: 0, y: 0, w: 500, h: 500, name: 'm', matrix: { rows: { ...axis, type }, cols: { items: [] }, cell: 'scale', steps: [] } } as never, T, { piece: (v: unknown) => v, card: (v: unknown) => v } as never) as { matrix?: MatrixSetup } | null)?.matrix?.rows
     expect(clean('ct-revenue')).toMatchObject({ type: 'ct-revenue', unfold: 'list' })
     expect(clean('video')?.type).toBeUndefined()
+  })
+})
+
+describe('a plane’s filter by a made type’s choice', () => {
+  beforeAll(() => showOwnTypes([REVENUE, RISK].map(ownTypeDef)))
+  const pick = (choices: Filter['choices']) => [...keep(CARDS, [], { ...START, choices })]
+
+  it('a column for each choice in use, with how many have each', () => {
+    expect(choicesOn(CARDS).map((x) => [x.at.ref, x.values])).toEqual([[DECISION, [{ value: 'open', count: 1 }, { value: 'no go', count: 1 }]]])
+    expect(choicesOn([CARDS[2], CARDS[3]])).toEqual([])
+  })
+  it('narrows that type’s cards only; none picked, or a field gone, narrows nothing', () => {
+    expect(pick({ [DECISION]: ['open'] })).toEqual(['b', 'd'])
+    expect(pick({ [DECISION]: ['open', 'no go'] })).toEqual(['a', 'b', 'd'])
+    expect(pick({ [DECISION]: [] })).toHaveLength(4)
+    expect(pick({ 'ct-revenue:gone': ['open'] })).toHaveLength(4)
+    expect([narrowing(START), narrowing({ ...START, choices: { [DECISION]: ['open'], 'ct-revenue:gone': ['x'] } })]).toEqual([0, 1])
+    expect([...keep(CARDS, [], { ...START, hide: ['ct-risk' as Card['type']] })]).toEqual(['a', 'b', 'c'])
+  })
+})
+
+describe('the finder', () => {
+  it('looks through a made type’s values and its list’s rows', () => {
+    const texts = cardTexts(CARDS[0], [])
+    expect(texts).toContainEqual(['decision', 'no go'])
+    expect(texts).toContainEqual(['price', '100'])
   })
 })
 

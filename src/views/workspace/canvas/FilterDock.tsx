@@ -1,8 +1,8 @@
 // A focused plane's filters (D-233): `filter` in the focus dock, a tab of its rail (D-347); picked, its drawer opens as
 // the dock's upper floor, picked again it closes. What's linked to the plane (D-210) has its own `linked N` tab and
 // drawer the same way (D-235); one open at a time. On it, the filters as
-// columns of tick rows side by side (D-364): SHOW (card types), FOR (the plane's customers), TAG (its tags),
-// REGION (where its competitors are), LINKS (kinds of link, each in its colour); `reset` in its title. Builds and breaks cell
+// columns of tick rows side by side (D-364): SHOW (card types, the workspace's own that are here too), FOR (the plane's customers), TAG (its tags),
+// REGION (where its competitors are), one for each choice its own types' cards have set (D-499 phase 8), LINKS (kinds of link, each in its colour); `reset` in its title. Builds and breaks cell
 // by cell (D-034). The filter lasts while the focus is open (D-308).
 import { AnimatePresence } from 'motion/react'
 import { useEffect, type ReactNode } from 'react'
@@ -14,10 +14,11 @@ import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { ConsoleFloor, ConsoleTab, FloorTitle, useEscapeCloses } from '../../../ui/patterns/Console'
 import { linkTone } from '../plane/PlaneLinks'
 import { LINK_KINDS } from '../../../model/edges'
-import { narrowing, setFilter, START, useFilter, useHoldFilter, type Filter } from './planeFilter'
+import { choicesOn, narrowing, setFilter, START, useFilter, useHoldFilter, type Filter } from './planeFilter'
 import styles from './FilterDock.module.css'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
-import { typeDef } from '../../../model/cardTypes'
+import { inFlow, ownTypes, typeDef } from '../../../model/cardTypes'
+import { inText } from '../../../model/ownTypes'
 import { Button } from '../../../ui/primitives/Button'
 import { cardName } from '../../../model/cardName'
 import { flip, pickRows } from './filterPick'
@@ -68,10 +69,14 @@ function Panel({ plane, cards, f }: { plane: string; cards: Card[]; f: Filter })
   for (const c of cards) for (const t of c.tags ?? []) tagCount.set(t, (tagCount.get(t) ?? 0) + 1)
   const tags = [...tagCount.keys()].sort()
   const regions = [...new Set(cards.filter((c) => typeDef(c.type).fields.some((x) => x.key === 'regions')).flatMap((c) => c.regions ?? []))].sort()
-  const show: PromptEntry[] = ALL_TYPES.map((t) => ({ key: t, label: `${t}s`, checked: !f.hide.includes(t), tone: TYPE_TONE[t], onSelect: () => set({ hide: flip(f.hide, t) }) }))
+  const own = inFlow(ownTypes()).filter((t) => cards.some((c) => c.type === t.id)).map((t) => t.id)
+  const show: PromptEntry[] = [...ALL_TYPES, ...own].map((t) => ({ key: t, label: inText(typeDef(t).plural), checked: !f.hide.includes(t), tone: CARD_TONE[t], onSelect: () => set({ hide: flip(f.hide, t) }) }))
   const forItems = pickRows(f.for, 'any customer', customers.map((c) => ({ key: c.id, label: cardName(c), tone: CARD_TONE[c.type] })), (v) => set({ for: v }))
   const tagItems = pickRows(f.tags, 'any tag', tags.map((t) => ({ key: t, label: `#${t}`, hint: `${tagCount.get(t)}` })), (v) => set({ tags: v }))
   const regionItems = pickRows(f.regions, 'anywhere', regions.map((r) => ({ key: r, label: r })), (v) => set({ regions: v }))
+  const choices = choicesOn(cards)
+  // Two types' fields of one name say whose each is.
+  const named = ({ type, field }: (typeof choices)[number]['at']) => (choices.filter((x) => x.at.field.label === field.label).length > 1 ? `${type.name} · ${field.label}` : field.label)
   const linkItems: PromptEntry[] = [
     { key: 'all', label: 'every link', checked: f.links.length === 0, onSelect: () => set({ links: [] }) },
     ...LINK_KINDS.map((g) => ({ key: g.group, label: g.label, checked: !f.links.includes(g.group), tone: linkTone(g.kind), glyph: '━', hint: START.links.includes(g.group) ? 'starts hidden' : undefined, onSelect: () => set({ links: flip(f.links, g.group) }) })),
@@ -95,12 +100,19 @@ function Panel({ plane, cards, f }: { plane: string; cards: Card[]; f: Filter })
         {customers.length > 0 && <FilterColumn label="for" items={forItems} narrowing={f.for.length} rise wide ariaLabel="Only cards for these customers" />}
         {tags.length > 0 && <FilterColumn label="tag" items={tagItems} narrowing={f.tags.length} rise ariaLabel="Only cards with these tags" />}
         {regions.length > 0 && <FilterColumn label="region" items={regionItems} narrowing={f.regions.length} rise ariaLabel="Competitors in these places" />}
+        {choices.map(({ at, values }) => (
+          <FilterColumn
+            key={at.ref}
+            label={named(at)}
+            items={pickRows(f.choices[at.ref] ?? [], `any ${inText(at.field.label)}`, values.map((v) => ({ key: v.value, label: v.value, hint: `${v.count}`, tone: at.type.tone })), (v) => set({ choices: { ...f.choices, [at.ref]: v } }))}
+            narrowing={f.choices[at.ref]?.length ?? 0}
+            rise
+            ariaLabel={`Only ${inText(at.type.plural)} with these in ${at.field.label}`}
+          />
+        ))}
         {/* `for`, `relates` and `competes` start hidden, so only hiding another kind counts as narrowing. */}
         <FilterColumn label="links" items={linkItems} narrowing={linksNarrow} wide noLine ariaLabel="Show links by kind" />
       </FilterColumns>
     </Appear>
   )
 }
-
-// Each card type's colour (its edge), as the old SHOW's swatches.
-const TYPE_TONE: Record<string, string> = CARD_TONE
