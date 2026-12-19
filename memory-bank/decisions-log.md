@@ -9521,7 +9521,10 @@ packs; the product page still speaks to founders (its own repository).
 **Checked.** test:rules (13 new), unit tests (bringTypes), a flow, five situations, a lesson page with its scene, dark,
 light and a phone. The situation found a fault: with the workspaces' list still coming, `a workspace` waited for ever.
 
-### D-523 · 2026-12-19 · Agreed, being built (the user: "evet, önerilerini kabul ediyorum, M5.1 ile başla ve durmadan devam et"): M5, a site's picture, kept over time
+### D-523 · 2026-12-19 · Card types' phase 10 (a plan for a person's own type, others being for it)
+Its number only: the entry is written by the session that built it (45381b1a) and takes this one's place when it lands.
+
+### D-524 · 2026-12-19 · Agreed, being built (the user: "evet, önerilerini kabul ediyorum, M5.1 ile başla ve durmadan devam et"): M5, a site's picture, kept over time
 docs/specs/media.md §8f. The three it asked, taken as recommended:
 - **A picture only when asked** (`take its picture`), never by a paste, a timer or the agent.
 - **Our own browser on Google**, not Cloudflare's: no other company sees the addresses.

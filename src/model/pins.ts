@@ -26,8 +26,11 @@ export function pinsOn<T extends Pinned>(threads: readonly T[], docId: string): 
   return (m.get(docId) as { t: T; n: number }[] | undefined) ?? NONE
 }
 
-// What can be pinned: a picture or a recording everyone sees (firestore.rules says the same).
-export const canPin = (d: { kind: string; shared: boolean; path?: string }) => d.shared && !!d.path && (d.kind === 'image' || d.kind === 'audio')
+// What can be pinned: a picture or a recording everyone sees, or a link with a picture of its site (firestore.rules says
+// the same).
+export const canPin = (d: { kind: string; shared: boolean; path?: string; shot?: unknown }) => d.shared && (d.kind === 'link' ? !!d.shot : !!d.path && (d.kind === 'image' || d.kind === 'audio'))
+// The pins on what's shown: a link's are on one of its pictures each, and stay with it.
+export const pinsShown = <T extends Pinned>(pins: { t: T; n: number }[], shot?: { id: string }) => (shot ? pins.filter(({ t }) => t.pin && 'x' in t.pin && t.pin.shot === shot.id) : pins)
 
 // How a pin is called, before its item's name: its moment, or its number on the picture.
 export const pinName = (pin: ThreadPin, n: number) => ('t' in pin ? clock(pin.t) : `pin ${n}`)

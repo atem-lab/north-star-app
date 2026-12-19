@@ -275,6 +275,32 @@
   font-family: var(--font-display);
 }
 
+/* A picture of its site (D-524): the page's top, and one line under it. */
+.shot {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.shotLine {
+  display: flex;
+  flex: none;
+  gap: var(--space-3);
+  justify-content: space-between;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-top: var(--line-w) solid var(--piece-edge);
+  color: var(--fg-dim);
+  font-size: var(--w-text-sm);
+  white-space: nowrap;
+}
+
+.shotLine > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .linkPicture {
   flex: none;
   aspect-ratio: 1200 / 630;

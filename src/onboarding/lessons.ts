@@ -44,7 +44,8 @@ export const PAYLOADS: Record<LessonEvent, readonly string[]> = {
   'workspaces-open': ['empty'],
   'ws-made': [],
   'join-requested': [],
-  'focus-in': ['kind', 'empty', 'holds'],
+  // `shows`: what a media piece in focus shows (a document's kind).
+  'focus-in': ['kind', 'empty', 'holds', 'shows'],
   'focus-out': ['kind'],
   'edit-on': ['kind'],
   'edit-off': ['kind'],
@@ -457,6 +458,14 @@ export const LESSONS: readonly Lesson[] = [
       { title: 'Only a part of it', tab: 'part', body: 'A picture can be cropped, a recording cut to a part: `crop` or `part` on its left edge. Only this piece changes; the whole stays in Docs and comes back from the same tool.', scene: 'media-part' },
       { title: 'A recording, written out', tab: 'written', body: 'In its focus, `write it out` first says the cost and who pays; the sound goes to OpenAI. Press a line to hear it. Tick lines to use them as evidence for or against a card.', scene: 'media-words' },
       { title: 'A document on the canvas', tab: 'document', body: 'A placed document is a window anyone here can read. Unframe it to read it on the canvas itself.', scene: 'doc-place' },
+    ],
+  },
+  {
+    id: 'site-days', v: 1, format: 'lesson', roles: EDITORS, area: 'documents', since: 'D-524',
+    trigger: [{ event: 'focus-in', when: { kind: 'media', shows: 'link' } }],
+    pages: [
+      { title: 'How a site looked', tab: 'picture', body: '`take its picture` keeps the whole page as it looks today, with its day. Some sites say no: `use my own` takes a screenshot you paste or choose. Right-click a spot on a picture and `comment` on it.', scene: 'media-days' },
+      { title: 'Two days beside each other', tab: 'two days', body: 'Take it again another day: each stays, up to 24. `two days` puts an earlier one beside it, scrolling together, and says which lines of the page changed.', scene: 'media-days' },
     ],
   },
 

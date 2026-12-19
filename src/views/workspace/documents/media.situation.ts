@@ -168,6 +168,27 @@ const pinOnSound = async (s: Steps) => {
 // with nothing focused before it (gone, the next Tab leaves the page first, as from its end).
 const backOnPage = (s: Steps) => s.read(() => document.querySelector<HTMLElement>('button[aria-label="Add to the canvas"]')?.focus())
 const pin = () => !!document.querySelector('[data-kind="media"] button[aria-label^="Pin 1 at"]')
+// ---- A site's pictures (D-524)
+
+// A link pasted, then its focus: its pictures there.
+const inSite = async (s: Steps, url = URL) => {
+  await s.sees('01 Lunch')
+  const before = await s.read(links)
+  await s.read(paste, url)
+  await s.until('its piece', async () => (await s.read(links)) > before)
+  await s.read(() => {
+    const id = [...document.querySelectorAll<HTMLElement>('[data-kind="media"]')].at(-1)!.dataset.target!.slice('plane:'.length)
+    history.pushState(null, '', `${location.pathname}?focus=${id}`)
+    dispatchEvent(new PopStateEvent('popstate'))
+  })
+  await s.sees('unfocus')
+}
+const taken = () => document.querySelectorAll('[aria-label="days"] button').length
+const takeOne = async (s: Steps, word = 'take its picture') => {
+  const before = await s.read(taken)
+  await s.press(word)
+  await s.until('one day more', async () => (await s.read(taken)) === before + 1, 8000)
+}
 const at = { system: 'canvas', page: 'workspace', path: '/workspaces/pazar', from: 'D-521' }
 
 const situations: Situation[] = [
@@ -636,6 +657,130 @@ const situations: Situation[] = [
       await backOnPage(s)
     },
     covers: ['part:pins:fails'],
+  },
+  {
+    ...at,
+    from: 'D-524',
+    name: 'a site’s picture taken twice, two days beside each other',
+    sees: 'A link’s page: its whole page as it looks, who took it; taken again, `two days` puts both beside each other with the line that changed.',
+    steps: async (s) => {
+      await inSite(s)
+      await takeOne(s)
+      await s.sees('Taken by you')
+      await takeOne(s, 'take it again')
+      await s.press('two days')
+      await s.sees('1 line changed')
+      await s.sees('€29 a month')
+    },
+  },
+  {
+    ...at,
+    from: 'D-524',
+    name: 'a site that doesn’t let its picture be taken',
+    sees: 'It says so, and `use my own` takes a screenshot pasted or chosen instead; nothing is kept yet.',
+    steps: async (s) => {
+      await inSite(s, 'https://refuses.example/prices')
+      await s.press('take its picture')
+      await s.sees('doesn’t let its picture be taken')
+      await s.press('use my own')
+      await s.sees('Paste a screenshot of the page here')
+      s.check('no picture kept', (await s.read(taken)) === 0)
+    },
+  },
+  {
+    ...at,
+    from: 'D-524',
+    name: 'a site’s picture that takes long',
+    given: { faults: ['call:siteShot:slow:3000'] },
+    sees: 'Pressed, the button works and the line under it says what is done; then the picture is there.',
+    steps: async (s) => {
+      await inSite(s)
+      await s.press('take its picture')
+      await s.sees('read through once and drawn')
+      await s.until('its day', async () => (await s.read(taken)) === 1, 12_000)
+    },
+    covers: ['call:siteShot:slow'],
+  },
+  {
+    ...at,
+    from: 'D-524',
+    name: 'a site’s picture the server couldn’t take',
+    given: { faults: ['call:siteShot:fails'] },
+    sees: 'It says it couldn’t be taken, with the way to put one’s own.',
+    steps: async (s) => {
+      await inSite(s)
+      await s.press('take its picture')
+      await s.sees('couldn’t be taken')
+      await s.sees('use my own')
+    },
+    covers: ['call:siteShot:fails', 'said:src/views/workspace/documents/Shots.tsx:Failed'],
+  },
+  {
+    ...at,
+    from: 'D-524',
+    name: 'a link’s pictures whose code is slow to come',
+    given: { faults: ['code:site pictures:slow:2500'] },
+    sees: 'The link’s page as it was, its name and words; then how it looked under them.',
+    steps: async (s) => {
+      await inSite(s)
+      await s.sees('A page on example.org')
+      s.check('not here yet', !(await s.read(() => !!document.querySelector('[aria-label="how it looked"]'))))
+      await s.until('its pictures’ part', () => s.read(() => !!document.querySelector('[aria-label="how it looked"]')), 8000)
+    },
+    covers: ['part:site pictures:waits'],
+  },
+  {
+    ...at,
+    from: 'D-524',
+    name: 'a link’s pictures whose code can’t come',
+    given: { faults: ['code:site pictures:fails'] },
+    sees: 'The link’s page with its name, words and address; where its pictures would be, that they couldn’t be fetched.',
+    steps: async (s) => {
+      await inSite(s)
+      await s.sees('A page on example.org')
+      await s.sees('couldn’t')
+    },
+    covers: ['part:site pictures:fails'],
+  },
+  {
+    ...at,
+    from: 'D-524',
+    name: 'a link’s pictures slow to be read',
+    given: { faults: ['listen:shots:slow:2500'] },
+    sees: 'Taken, its place stays soft until its days are read; then the picture.',
+    steps: async (s) => {
+      await inSite(s)
+      await s.press('take its picture')
+      await s.until('its day', async () => (await s.read(taken)) === 1, 12_000)
+    },
+    covers: ['said:src/views/workspace/documents/Shots.tsx:Soft'],
+  },
+  {
+    ...at,
+    from: 'D-524',
+    name: 'a link’s pictures that can’t be read',
+    given: { faults: ['listen:shots:fails'] },
+    sees: 'It says its pictures couldn’t be read.',
+    steps: async (s) => {
+      await inSite(s)
+      await s.sees('pictures couldn’t be read')
+    },
+    covers: ['data:shots:read-fails'],
+  },
+  {
+    ...at,
+    from: 'D-524',
+    name: 'what changed on a site that can’t be read',
+    given: { faults: ['read:words:fails'] },
+    sees: 'The two pictures beside each other; over them, that what the page said couldn’t be read.',
+    steps: async (s) => {
+      await inSite(s)
+      await takeOne(s)
+      await takeOne(s, 'take it again')
+      await s.press('two days')
+      await s.sees('What the page said couldn’t be read')
+    },
+    covers: ['data:words:read-fails'],
   },
 ]
 

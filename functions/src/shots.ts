@@ -1,4 +1,4 @@
-// A site's picture asked for (D-523, docs/specs/media.md §8f): what may be asked, by whom, and the keeping of it. The page is
+// A site's picture asked for (D-524, docs/specs/media.md §8f): what may be asked, by whom, and the keeping of it. The page is
 // drawn elsewhere (functions-browser/, which has no rights here); this side checks, stores and writes the record. Kept
 // apart from index.ts so it's tested without Firebase. Never logs the address, the words or the picture.
 import { SHOT_BYTES_MAX, SHOT_SIDE_MAX, SHOT_WORDS_MAX } from '../../src/model/shots'
@@ -47,9 +47,6 @@ export function readShotAsk(data: unknown): ShotAsk {
   if (d.do === 'drop' && typeof d.shot === 'string' && ID.test(d.shot)) return { ...of, do: 'drop', shot: d.shot }
   throw new ShotError('That can’t be done.')
 }
-
-// Who may: its author, or an owner or editor once it's shared; never a viewer.
-export const mayShoot = (uid: string, role: string | undefined, d: { uid?: unknown; shared?: unknown }) => (role === 'owner' || role === 'editor') && (d.uid === uid || d.shared === true)
 
 // What the browser answered when it couldn't: in its own words, or ours when they aren't known.
 const REFUSALS: Record<string, string> = {

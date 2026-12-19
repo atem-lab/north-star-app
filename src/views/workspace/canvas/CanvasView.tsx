@@ -45,7 +45,7 @@ import { cardsByPlane, elsewhere } from '../../../data/places'
 import { runCells } from '../../../ui/primitives/Appear'
 import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { TypeBadge } from '../cards/TypeBadge'
-import { BinIcon, DownloadIcon, EditIcon, MinusIcon, NewTabIcon, OpenIcon, PlaceIcon, ShareIcon, SpeechIcon, WriteIcon, PieceAlsoIcon, PieceDownloadIcon, PiecePauseIcon, PiecePlayIcon, PieceSpeedIcon, PieceUseIcon, PieceCommentIcon, PieceDeleteIcon, PieceDoneIcon, PieceEditIcon, PieceAgainIcon, PieceClipIcon, PieceCopyIcon, PieceCropIcon, PieceFocusIcon, PieceOpenIcon, PieceFrameIcon, PieceLinkIcon, PieceMoveIcon, PieceSetupIcon, PieceToolsIcon, PieceUnframeIcon, PieceUnlinkIcon, PieceWhereIcon } from '../../../ui/primitives/hudIcons'
+import { BinIcon, DownloadIcon, EditIcon, MinusIcon, NewTabIcon, OpenIcon, PlaceIcon, ShareIcon, SpeechIcon, WriteIcon, PieceAlsoIcon, PieceDownloadIcon, PiecePauseIcon, PiecePlayIcon, PieceSpeedIcon, PieceUseIcon, PieceCommentIcon, PieceDeleteIcon, PieceDoneIcon, PieceEditIcon, PieceAgainIcon, PieceClipIcon, PieceCopyIcon, PieceCropIcon, PieceShotIcon, PieceFocusIcon, PieceOpenIcon, PieceFrameIcon, PieceLinkIcon, PieceMoveIcon, PieceSetupIcon, PieceToolsIcon, PieceUnframeIcon, PieceUnlinkIcon, PieceWhereIcon } from '../../../ui/primitives/hudIcons'
 import { Button } from '../../../ui/primitives/Button'
 import { Cells } from '../../../ui/primitives/Cells'
 import { CARRIED, carriedStyle, Landing, Marks, ZOOM_SETTLE_MS, type Handle as MarkHandle } from '../../../ui/primitives/Marks'
@@ -80,6 +80,8 @@ import { useHistory } from '../../../data/history'
 import { goToMoment, nextSpeed, playOrPause, speedWord, useSound } from '../documents/playing'
 import { momentOf, pinAt, pinUnder, startPinning } from '../documents/pinning'
 import { canPin, pinName, pinsOn } from '../../../model/pins'
+import { mayShoot } from '../../../model/shots'
+import { takePicture, useShooting } from '../documents/shooting'
 import { inClip, keepShape, partSize } from '../../../model/parts'
 import { startParting, useParting } from '../documents/parting'
 import { useWork } from '../../../state/work'
@@ -1740,7 +1742,7 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
 
   // Conversations (D-193, D-195): the one on the plane itself has its own chip under its corner, like any component's;
   // the ones on what's inside it are counted in its console, apart.
-  const { threads, documents } = useWs()
+  const { threads, documents, workspace } = useWs()
   const me = myUid()
   const seen = useReads(wid, me || null).data?.seen
   const own = threadOn(threads, piece.id)
@@ -1864,6 +1866,8 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
   const focusNow = useRef(onFocus)
   focusNow.current = onFocus
   const intoFocus = useCallback(() => focusNow.current(), [])
+  const shootable = !!link && !previewOpen() && !isVideo(link.url) && mayShoot(me, roleOf(workspace, me), link)
+  const shooting = useShooting((s) => !!link && s.at[link.id] === 'work')
   // A video not up yet (D-519): `play`, the same way in.
   const plays = useLive((s) => !s.live.includes(piece.id)) && isVideo(link?.url)
   // A recording (D-519): its play and how fast, while it's the one up.
@@ -1884,7 +1888,7 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
     startPinning(pinnable!.id)
   }
   // Showing only a part of it (D-521): a picture or a recording whose size is known, big enough here to take hold of.
-  const partable = editor && !open && !small && ((shows?.kind === 'image' && !!shows.path && !!shows.width && !!shows.height) || (sound?.duration ?? 0) >= 2)
+  const partable = editor && !open && !small && ((shows?.kind === 'image' && !!shows.path && !!shows.width && !!shows.height) || !!link?.shot || (sound?.duration ?? 0) >= 2)
   const parting = useParting((s) => s.piece === piece.id)
   const restTools: SpineTool[] = [
     sound && { key: 'play', label: heard === 'playing' ? 'pause' : 'play', icon: heard === 'playing' ? <PiecePauseIcon /> : <PiecePlayIcon />, on: heard === 'playing', onPress: () => playOrPause(sound, piece.clip) },
@@ -1896,6 +1900,8 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
     // A link (D-515): its site in a new tab; read again by its author. Its site first: it's what a link is for.
     link && { key: 'open', label: `open ${hostOf(link.url)}`, word: 'open', icon: <PieceOpenIcon />, onPress: () => void window.open(link.url, '_blank', 'noopener') },
     link && { key: 'address', label: 'copy the address', word: 'copy', icon: <PieceCopyIcon />, onPress: () => void copyAddress(link.url) },
+    // The page as it looks (D-524), by who may; seen at once, so not in the workspace's undo.
+    shootable && { key: 'shot', label: link.shot ? 'take its picture again' : 'take its picture', word: 'picture', icon: <PieceShotIcon />, on: shooting, onPress: () => void takePicture(wid, link.id) },
     link && link.uid === me && { key: 'again', label: 'read the link again', word: 'read again', icon: <PieceAgainIcon />, onPress: () => void readAgain(wid, link) },
     { key: 'focus', label: 'focus', icon: <PieceFocusIcon />, onPress: onFocus },
     editor && { key: 'edit', label: 'edit', icon: <PieceEditIcon />, onPress: () => setEditing(piece.id, true) },

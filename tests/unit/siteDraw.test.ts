@@ -1,4 +1,4 @@
-// The browser on the server (D-523, functions-browser/): what a page can reach, and what comes out of it. A real Chrome
+// The browser on the server (D-524, functions-browser/): what a page can reach, and what comes out of it. A real Chrome
 // on pages made here; `[::1]` stands for what's inside (this test's pages are allowed on 127.0.0.1 only).
 import { createSocket } from 'node:dgram'
 import { existsSync } from 'node:fs'

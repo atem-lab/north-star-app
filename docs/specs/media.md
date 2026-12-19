@@ -494,7 +494,7 @@ watching together (M6).
 2. **A pin on the item**, so it shows in every piece of it, or only on the piece it was put on. Recommendation: the item.
 3. **The workspace's key pays for writing out only once the owners tick it.** Recommendation: yes.
 
-## 8f. M5, step by step (D-523, agreed 2026-12-19, being built)
+## 8f. M5, step by step (D-524, agreed 2026-12-19, being built)
 
 A link on the canvas can show **its page as it looks**, and keep how it looked: a competitor's pricing page in March beside
 today's, and what its words said then. For sites that can't be framed (10 of 12, §2) it is the only way to see them here.

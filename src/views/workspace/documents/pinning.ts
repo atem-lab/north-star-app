@@ -37,7 +37,7 @@ export function pinUnder(root: Element | null | undefined, x: number, y: number)
     const from = el.dataset.from?.split(',').map(Number)
     if (el.dataset.on !== 'wave') {
       const [x0, y0, kw, kh] = from ?? [0, 0, 1, 1]
-      return { doc, pin: { x: share(x0 + fx * kw), y: share(y0 + fy * kh) } }
+      return { doc, pin: { x: share(x0 + fx * kw), y: share(y0 + fy * kh), ...(el.dataset.shot && { shot: el.dataset.shot }) } }
     }
     // A recording whose length isn't known has no moments to point at.
     if (w > 0) return { doc, pin: { t: Math.round(((from?.[0] ?? 0) + fx * w) * 10) / 10 } }

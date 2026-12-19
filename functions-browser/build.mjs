@@ -1,4 +1,4 @@
-// Builds the browser's function (D-523) as functions/build.mjs does the others: the repo's own Vite, so it shares their
+// Builds the browser's function (D-524) as functions/build.mjs does the others: the repo's own Vite, so it shares their
 // guard on addresses (functions/src/link.ts); packages stay outside.
 import { rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'

@@ -25,10 +25,10 @@ import { BUSY, confirmMail, CONFIRMS_A_DAY, CONTACT_FAILED, ContactError, contac
 import { BadRequest, cleanBody, MODEL_ID, modelsAllowed } from './request.js'
 import { scrub, seal, unseal } from './seal'
 import { KEY_ALLOWED_MAX, KEY_MODELS_MAX } from '../../src/model/limits'
-import { newestShot, SHOTS_MAX, type Shot } from '../../src/model/shots'
+import { mayShoot, newestShot, SHOTS_MAX, type Shot } from '../../src/model/shots'
 import type { Deps as AgentDeps } from './agent/serve'
 import { lookAt, LookError, LOOKS_PER_DAY, mayLookNow, readAddress } from './link.js'
-import { mayShoot, readPicture, readShotAsk, refusalOf, ShotError, SHOTS_PER_DAY, SHOTS_PER_MINUTE, type ShotAsk, type ShotPicture } from './shots.js'
+import { readPicture, readShotAsk, refusalOf, ShotError, SHOTS_PER_DAY, SHOTS_PER_MINUTE, type ShotAsk, type ShotPicture } from './shots.js'
 import { mayResend, ownLink, readSignInAsk, SIGN_IN_A_DAY, SignInError, signInMail, type SignInMail } from './signInMail.js'
 import { type Lang, langOf, readWaitlistBody, WaitlistError, waitlistNotice, type WaitlistEntry } from './waitlist.js'
 
@@ -377,7 +377,7 @@ export const sweepDocumentFiles = onSchedule({ schedule: 'every day 04:00', time
     const snaps = await db().getAll(...some.map((p) => db().doc(p)))
     for (const snap of snaps) if (!snap.exists) {
       await Promise.all(byDoc.get(snap.ref.path)!.map((f) => f.delete({ ignoreNotFound: true })))
-      // A link's pictures over time (D-523): their records, left so an undo finds them, go with the files.
+      // A link's pictures over time (D-524): their records, left so an undo finds them, go with the files.
       await db().recursiveDelete(snap.ref.collection('shots'))
     }
   }
@@ -965,7 +965,7 @@ export const runAgent = onTaskDispatched(
   },
 )
 
-// ---- A site's picture, kept over time (D-523, docs/specs/media.md §8f; shots.ts) ----
+// ---- A site's picture, kept over time (D-524, docs/specs/media.md §8f; shots.ts) ----
 // The page is drawn by `drawSite`, a function apart with no rights here (functions-browser/), which only this one may call.
 
 const DRAW_URL = process.env.FUNCTIONS_EMULATOR === 'true' ? `http://127.0.0.1:5001/${PROJECT}/europe-west1/drawSite` : `https://europe-west1-${PROJECT}.cloudfunctions.net/drawSite`

@@ -140,8 +140,9 @@ export type Presence = {
 // shows wherever that stands, and many may be on one.
 export const THREAD_TARGETS = ['card', 'label', 'link', 'plane', 'task', 'channel', 'media'] as const
 export type ThreadTarget = (typeof THREAD_TARGETS)[number]
-// Where a pin is: a spot on the whole picture (0 to 1 from its top left), or a moment of the whole recording (seconds).
-export type ThreadPin = { x: number; y: number } | { t: number }
+// Where a pin is: a spot on the whole picture (0 to 1 from its top left; on a link, with which of its pictures it's on,
+// D-524), or a moment of the whole recording (seconds).
+export type ThreadPin = { x: number; y: number; shot?: string } | { t: number }
 
 export type Thread = {
   on: ThreadTarget

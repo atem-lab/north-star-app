@@ -651,7 +651,7 @@ export function cleanFileDocument(d: BundleDocument, now: number, ids: Ids) {
 
 // A link (D-515): its address and what the site said of itself; its preview picture, when it had one, named in the
 // file (`thumb`) for the importer to upload. Null when it's broken.
-// One of its site's pictures over time (D-523), its files named in the .zip; null when it's broken.
+// One of its site's pictures over time (D-524), its files named in the .zip; null when it's broken.
 function cleanShot(v: unknown) {
   const s = obj(v)
   const [file, thumb] = [str(s?.file, 400), str(s?.thumb, 400)]

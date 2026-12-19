@@ -78,7 +78,7 @@ export type Doc = {
   siteName?: string
   lookedAt?: number
   frameable?: boolean
-  // The newest picture of its site (D-523, model/shots.ts), the server's to write; the others in shots/.
+  // The newest picture of its site (D-524, model/shots.ts), the server's to write; the others in shots/.
   shot?: LinkShot
   createdAt: number
   updatedAt: number
@@ -95,7 +95,8 @@ export type ReportBody = {
 }
 // A .md's text; a report's answer and sections.
 // A recording's: what is said in it, once written out (D-521), and how that goes; the server writes both.
-export type DocBody = { text?: string; answer?: string } & Partial<ReportBody> & Partial<WrittenOut>
+// `at`: a link's, for the agent: which of its pictures the text was read from (model/shots.ts' linkBody).
+export type DocBody = { text?: string; answer?: string; at?: number } & Partial<ReportBody> & Partial<WrittenOut>
 
 // The documents piece (D-232): how it lists them, shared by everyone; which page you're on is yours.
 export type DocumentsView = 'table' | 'shelf'
