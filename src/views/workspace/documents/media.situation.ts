@@ -164,8 +164,9 @@ const pinOnSound = async (s: Steps) => {
   await s.type('Ten loaves a day')
   await s.key('Enter')
 }
-// The keyboard back on the page: Talk's field is the last thing a Tab reaches.
-const leaveTalk = (s: Steps) => s.read(() => document.querySelector<HTMLElement>('button[aria-label="Add to the canvas"]')?.focus())
+// The keyboard back on the page: Talk's field is the last thing a Tab reaches, and so is a menu opened by the pointer
+// with nothing focused before it (gone, the next Tab leaves the page first, as from its end).
+const backOnPage = (s: Steps) => s.read(() => document.querySelector<HTMLElement>('button[aria-label="Add to the canvas"]')?.focus())
 const pin = () => !!document.querySelector('[data-kind="media"] button[aria-label^="Pin 1 at"]')
 const at = { system: 'canvas', page: 'workspace', path: '/workspaces/pazar', from: 'D-521' }
 
@@ -607,6 +608,7 @@ const situations: Situation[] = [
       await partOfSound(s)
       await s.sees('couldn’t')
       s.check('no handles', !(await s.read(parting)))
+      await backOnPage(s)
     },
     covers: ['part:crop and clip:fails'],
   },
@@ -618,7 +620,7 @@ const situations: Situation[] = [
     steps: async (s) => {
       await pinOnSound(s)
       await s.until('its pin', () => s.read(pin), 8000)
-      await leaveTalk(s)
+      await backOnPage(s)
     },
     covers: ['part:pins:waits'],
   },
@@ -631,7 +633,7 @@ const situations: Situation[] = [
       await pinOnSound(s)
       await s.sees('Ten loaves a day')
       s.check('no pin', !(await s.read(pin)))
-      await leaveTalk(s)
+      await backOnPage(s)
     },
     covers: ['part:pins:fails'],
   },
