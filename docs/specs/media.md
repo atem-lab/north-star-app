@@ -342,7 +342,7 @@ Loom; §8's M3b). Video goes first: it is small and stands on M2.
 - Storage rules and Firestore rules both change. **Two rules deploys.**
 
 ### Recordings: the piece and playing
-- A media piece (look A) 460 × 150: `play`, the wave, the time now and the length, who and when. A press on the wave
+- A media piece (look A) 475 × 200 (a piece is at least 200 tall; planned as 460 × 150): `play`, the wave, the time now and the length, who and when. A press on the wave
   jumps; speed 1 / 1.5 / 2 is a tool on its spine; `download` in `⋯`. At rest it is numbers drawn, no file fetched.
 - **One player for the app.** It goes on while you pan, open a focus or go to Docs, and stops when you leave the
   workspace. A bar at the foot says what plays: pause, the time, the name (a press goes to it), `×`. Starting a

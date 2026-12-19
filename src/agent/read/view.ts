@@ -350,7 +350,7 @@ export function readDocument(ws: ReadWs, ids: Ids, a: ReadDocArgs): ToolResult {
     const textual = doc.kind === 'markdown' || doc.kind === 'report'
     return finish({
       ...(textual ? { needs: doc.id } : {}),
-      text: [head, `Its text isn't loaded here${doc.kind === 'image' || doc.kind === 'pdf' ? ` (a ${doc.kind}: files come with Storage)` : ''}; what the list shows:`, wrap(doc.name, doc.excerpt ? oneLine(doc.excerpt, 400) : '(no excerpt)')].join('\n'),
+      text: [head, `Its text isn't loaded here${doc.kind === 'image' || doc.kind === 'pdf' ? ` (a ${doc.kind}: files come with Storage)` : doc.kind === 'audio' ? ' (a recording: only its name and length are known, never what is said in it)' : ''}; what the list shows:`, wrap(doc.name, doc.excerpt ? oneLine(doc.excerpt, 400) : '(no excerpt)')].join('\n'),
     })
   }
   const text = doc.kind === 'report' ? pageText(doc, body) : (body.text ?? '')

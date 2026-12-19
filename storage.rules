@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Files in Storage (needs Blaze; D-232, D-425): a document's file (an image, a PDF) and an image's or a PDF's thumbnail,
+// Files in Storage (needs Blaze; D-232, D-425): a document's file (an image, a PDF, a recording) and an image's or a PDF's thumbnail,
 // at workspaces/{wid}/documents/{id}/{name}. The document's summary in Firestore (documents/{id}) says who may see it,
 // as firestore.rules does: its author, and every member once it's shared.
 // The file goes up first and its summary is written after (src/data/documents.ts' uploadFile), so a member may put a file
@@ -30,12 +30,15 @@ service firebase.storage {
       allow read: if isMember() && firestore.exists(summaryPath())
         && (summary().shared == true || summary().uid == request.auth.uid);
       // One of the kinds a document keeps (firestore.rules' contentType list, but .md, which is text in Firestore),
-      // at most 10 MB (DOC_LIMITS' file size).
+      // at most 10 MB, a recording 50 (src/model/limits.ts).
       // Never over a file already there (the emulator, at least, checks an overwrite as a create).
       allow create: if isMember() && resource == null
         && (!firestore.exists(summaryPath()) || summary().uid == request.auth.uid)
-        && request.resource.size <= 10 * 1024 * 1024
-        && request.resource.contentType.matches('image/(png|jpeg|webp|gif|svg[+]xml)|application/pdf');
+        && ((request.resource.size <= 10 * 1024 * 1024
+            && request.resource.contentType.matches('image/(png|jpeg|webp|gif|svg[+]xml)|application/pdf'))
+          // A recording (D-519): up to 50 MB.
+          || (request.resource.size <= 50 * 1024 * 1024
+            && request.resource.contentType.matches('audio/(mp4|mpeg|wav|webm|ogg)')));
       allow update: if false;
       // Whoever may delete the document (firestore.rules' mayDelete): its author, an owner once it's shared.
       allow delete: if isMember() && firestore.exists(summaryPath())

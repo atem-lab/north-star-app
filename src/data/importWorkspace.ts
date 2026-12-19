@@ -39,7 +39,7 @@ import { createWorkspace, deleteWorkspace } from './workspaces'
 import { docBytes, wholeBatches } from './batches'
 import { spotId } from '../model/canvases'
 import { placeId } from '../model/placement'
-import { comparisonId } from '../model/shapes'
+import { comparisonId, isFileKind } from '../model/shapes'
 import { cellKey } from '../model/matrix'
 import { ID_MAX, OWN_LIST_ROWS_MAX, OWN_TYPES_PER_BATCH, PACKAGE_MEMBERS_MAX } from '../model/limits'
 import { COMPETITOR_FEATURES, ITEMS, toCardsDoc, toItemDoc } from '../model/cardMove'
@@ -312,7 +312,7 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
   // Files (D-425): their bytes go up under the new ids first (storage.rules lets a member put a file before its summary),
   // then their summaries with the other documents. Where files aren't kept yet, they're left out.
   const files: Write[][] = []
-  for (const d of bundle.documents.filter((x) => x.kind === 'image' || x.kind === 'pdf')) {
+  for (const d of bundle.documents.filter((x) => isFileKind(x.kind))) {
     const clean = filesAvailable ? cleanFileDocument(d, now, ids) : null
     const bytes = clean && bundle.files?.[clean.file]
     if (!clean || !bytes) {
@@ -353,7 +353,7 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
     docWrites.push([[doc(col('documents'), id), { ...clean.summary, ...(thumbPath && { thumbPath }), uid, name: clean.summary.name ?? name }]])
   }
 
-  for (const d of bundle.documents.filter((x) => x.kind !== 'image' && x.kind !== 'pdf' && x.kind !== 'link')) {
+  for (const d of bundle.documents.filter((x) => !isFileKind(x.kind) && x.kind !== 'link')) {
     const clean = cleanDocument(d, now, ids)
     if (!clean) {
       skipped++

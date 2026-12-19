@@ -1,5 +1,6 @@
 // Export (D-080, D-246): every content collection read once, whole, when asked, and the documents you may see with their
 // content.
+import { isFileKind } from '../model/shapes'
 import { collection, query, where } from './backend/firestore'
 import { fetchDoc, fetchDocs } from './reads'
 import { BUNDLE_COLLECTIONS, makeBundle, type Bundle, type BundleCollection, type BundleDocument, type Raw } from '../io/bundle'
@@ -28,7 +29,7 @@ export async function exportWorkspace(wid: string, uid: string, workspace: { nam
     }),
   )
   const files: Record<string, Uint8Array> = {}
-  const fileDocs = filesAvailable ? [...summaries.values()].filter((d) => (d.kind === 'image' || d.kind === 'pdf') && typeof d.path === 'string') : []
+  const fileDocs = filesAvailable ? [...summaries.values()].filter((d) => isFileKind(d.kind) && typeof d.path === 'string') : []
   const bytes = async (path: string) => new Uint8Array(await (await readFile(path)).arrayBuffer())
   const carried = await Promise.all(
     fileDocs.map(async (d): Promise<BundleDocument | null> => {

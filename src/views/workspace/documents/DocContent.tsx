@@ -17,7 +17,7 @@ import { clock, plural } from '../../../model/words'
 import { pdfReader } from './documents.parts'
 
 // Each kind's mark (D-232): a square in its colour and a short name.
-const KIND_SHORT: Record<DocKind, string> = { markdown: 'md', image: 'img', pdf: 'pdf', report: 'rep', link: 'url' }
+const KIND_SHORT: Record<DocKind, string> = { markdown: 'md', image: 'img', pdf: 'pdf', report: 'rep', link: 'url', audio: 'rec' }
 
 export function KindMark({ kind }: { kind: DocKind }) {
   return (
@@ -39,6 +39,7 @@ export function lengthOf(d: Doc) {
   if (d.kind === 'markdown') return d.words !== undefined ? (d.words >= 1000 ? `${(d.words / 1000).toFixed(1)}k w` : `${d.words} w`) : formatSize(d.size)
   if (d.kind === 'report') return `${d.sections ?? 0} §`
   if (d.kind === 'pdf' && d.pages) return `${d.pages} p`
+  if (d.kind === 'audio' && d.duration) return clock(d.duration)
   // A link has no size: where it goes instead (D-515).
   if (d.kind === 'link') return linkHost(d.url)
   return formatSize(d.size)
@@ -50,6 +51,7 @@ function lengthWords(d: Doc) {
   if (d.kind === 'report') return [plural(d.sections ?? 0, 'section'), d.sources ? plural(d.sources, 'source') : ''].filter(Boolean).join(' · ')
   if (d.kind === 'pdf' && d.pages) return plural(d.pages, 'page')
   if (d.kind === 'link') return [d.siteName ?? linkHost(d.url), d.duration && clock(d.duration)].filter(Boolean).join(' · ')
+  if (d.kind === 'audio') return [d.duration ? clock(d.duration) : '', formatSize(d.size)].filter(Boolean).join(' · ')
   return [d.width && d.height ? `${d.width} × ${d.height}` : '', formatSize(d.size)].filter(Boolean).join(' · ')
 }
 

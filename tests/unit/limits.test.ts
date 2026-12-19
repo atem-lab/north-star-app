@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import * as L from '../../src/model/limits'
 // Named apart from `L`: knip reads `L.X` as the only names `L` is used for, and would call the rest unused.
-import { OWN_TYPE_FIELDS_MAX, OWN_TYPE_ID_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX } from '../../src/model/limits'
+import { AUDIO_BYTES_MAX, FILE_BYTES_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_ID_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX } from '../../src/model/limits'
 import { base64Length } from '../../src/model/base64'
 
 const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8')
@@ -43,6 +43,9 @@ const CASES: [keyof typeof L, () => number][] = [
   ['LONG_TEXT_MAX', () => num(body('validCard'), opt('d', 'body'))],
   ['TAGS_MAX', () => num(body('validCard'), list('d.tags'))],
   ['REGIONS_MAX', () => num(body('packValues'), list('v.regions'))],
+  ['FILE_BYTES_MAX', () => num(body('validDoc'), /d\.kind == 'audio' \? \d+ : (\d+)/)],
+  ['AUDIO_BYTES_MAX', () => num(body('validDoc'), /d\.kind == 'audio' \? (\d+) :/)],
+  ['PEAKS_MAX', () => num(body('validDoc'), list('d.peaks'))],
   ['ID_MAX', () => num(body('validCard'), /isText\(d\.pieceId, (\d+)\)/)],
   ['PACKAGE_MEMBERS_MAX', () => num(body('validCardsDoc'), list('d.memberIds'))],
   ['EMAIL_MAX', () => num(body('validMember'), opt('d', 'email'))],
@@ -143,6 +146,13 @@ describe("an own type's limits in firestore.rules", () => {
     expect(new Set(at)).toEqual(new Set(Array.from({ length: OWN_TYPE_FIELDS_MAX }, (_, i) => i)))
   })
   it("a card keeps a value for each of its type's fields at most", () => expect(num(body('validCardsDoc'), list('d.values'))).toBe(OWN_TYPE_FIELDS_MAX))
+})
+
+// A file's own size, held by Storage's rules too.
+it("a file's limits in storage.rules", () => {
+  const storage = readFileSync(new URL('../../storage.rules', import.meta.url), 'utf8')
+  const mb = [...storage.matchAll(/request\.resource\.size <= (\d+) \* 1024 \* 1024/g)].map((m) => Number(m[1]) * 1024 * 1024)
+  expect(mb).toEqual([FILE_BYTES_MAX, AUDIO_BYTES_MAX])
 })
 
 describe('limits match firestore.rules', () => {

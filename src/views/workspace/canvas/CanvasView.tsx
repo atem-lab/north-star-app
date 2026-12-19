@@ -101,8 +101,9 @@ import { cut, plural, leadingNumber, authorName } from '../../../model/words'
 
 // A link's site by name, for words (D-515).
 const hostOf = (url: string) => linkHost(url) || 'the site'
-// What a paste or a drop puts on the canvas at once (D-515): pictures, the files kept as images.
-const isPicture = (f: File) => typeOfFile(f)?.startsWith('image/') ?? false
+// What a paste or a drop puts on the canvas at once, shared (D-515): pictures and recordings (D-519), which are whole
+// there; a PDF or a .md is asked about first.
+const goesOnCanvas = (f: File) => /^(image|audio)\//.test(typeOfFile(f) ?? '')
 // A pasted address made a link and put on the canvas (D-515), said at the foot while the server reads the site, and why
 // when it couldn't.
 async function pasteLink(wid: string, who: { uid: string; name: string }, url: string, at: [number, number], others: Box[]) {
@@ -674,17 +675,17 @@ export function CanvasView() {
     const onList = focusedDocuments || !!(e.target as HTMLElement).closest('[data-kind=documents]')
     const at = !focusId && !onList ? canvasToSpace(e.clientX, e.clientY) : null
     const who = { uid: user.id, name: authorName(user) }
-    // On the empty canvas (D-515): pictures go on it at once, shared, side by side from where they were let go; a PDF or
+    // On the empty canvas (D-515): pictures and recordings go on it at once, shared, side by side from where they were let go; a PDF or
     // a .md is placed as before (under them when they came together), asked first while it's private.
-    const pictures = at && editor ? files.filter(isPicture) : []
-    const rest = files.filter((f) => !pictures.includes(f))
-    if (pictures.length && at) void uploadFiles(wid, who, pictures).then((ids) => placeShared(wid, ids, at, shownRef.current))
+    const whole = at && editor ? files.filter(goesOnCanvas) : []
+    const rest = files.filter((f) => !whole.includes(f))
+    if (whole.length && at) void uploadFiles(wid, who, whole).then((ids) => placeShared(wid, ids, at, shownRef.current))
     if (!rest.length) return
     const ids = await uploadFiles(wid, who, rest)
-    if (at && editor && ids[0]) useDocUi.setState({ placing: { docId: ids[0], at: pictures.length ? [at[0], at[1] + PIECE_SIZE.media.h] : at } })
+    if (at && editor && ids[0]) useDocUi.setState({ placing: { docId: ids[0], at: whole.length ? [at[0], at[1] + PIECE_SIZE.media.h] : at } })
   }
 
-  // Pasted on the canvas (D-515), not while typing and not in a focus (cards are pasted there): pictures go on it at
+  // Pasted on the canvas (D-515), not while typing and not in a focus (cards are pasted there): pictures and recordings go on it at
   // the view's middle, shared; one web address alone becomes a link, read by the server. Anything else is left to the
   // keys' own paste.
   const shownRef = useRef<Box[]>([])
@@ -695,10 +696,10 @@ export function CanvasView() {
     const onPaste = (e: ClipboardEvent) => {
       if ((e.target as HTMLElement | null)?.closest?.('input, textarea, [contenteditable="true"], [contenteditable=""]')) return
       const at = canvasCenter(wid)
-      const pictures = [...(e.clipboardData?.files ?? [])].filter(isPicture)
-      if (pictures.length) {
+      const whole = [...(e.clipboardData?.files ?? [])].filter(goesOnCanvas)
+      if (whole.length) {
         e.preventDefault()
-        return void uploadFiles(wid, who, pictures).then((ids) => placeShared(wid, ids, at, shownRef.current))
+        return void uploadFiles(wid, who, whole).then((ids) => placeShared(wid, ids, at, shownRef.current))
       }
       const text = e.clipboardData?.getData('text/plain').trim() ?? ''
       if (text.length > URL_MAX || !/^https?:\/\/\S+$/i.test(text)) return

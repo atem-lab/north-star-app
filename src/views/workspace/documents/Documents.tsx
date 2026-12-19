@@ -8,7 +8,7 @@ import { memo, useMemo, useRef, type PointerEvent as ReactPointerEvent } from 'r
 import { create } from 'zustand'
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
-import { DOC_LIMITS, DocumentError, docRights, downloadDocument, emptyDocuments, filesAvailable, linkHost, newDocument, refusal, renameDocument, shareDocument, typeOfFile, uploadFile, uploadMarkdown, useFileUrl, type Doc, type DocCol, type DocKind, type DocumentsSetup } from '../../../data/documents'
+import { DOC_LIMITS, DocumentError, FILES_TAKEN, docRights, downloadDocument, emptyDocuments, filesAvailable, linkHost, newDocument, refusal, renameDocument, shareDocument, typeOfFile, uploadFile, uploadMarkdown, useFileUrl, type Doc, type DocCol, type DocKind, type DocumentsSetup } from '../../../data/documents'
 import { setDocumentsSetup } from '../../../data/pieces'
 import { useWork } from '../../../state/work'
 import { useAuth } from '../../../data/auth'
@@ -554,14 +554,14 @@ function UploadAction({ className }: { className?: string }) {
   if (!user) return null
   return (
     <>
-      <Button className={className} title={filesAvailable ? 'add .md files, images and PDFs' : 'add .md files (images and PDFs come with Storage)'} onClick={() => input.current?.click()}>
+      <Button className={className} title={filesAvailable ? 'add .md files, images, PDFs and recordings' : 'add .md files (the rest comes with Storage)'} onClick={() => input.current?.click()}>
         upload
       </Button>
       <input /* kit-ok: the hidden file picker the button above opens */
         ref={input}
         type="file"
         multiple
-        accept=".md,.markdown,text/markdown,image/*,application/pdf"
+        accept={FILES_TAKEN}
         hidden
         onChange={(e) => {
           const files = [...(e.target.files ?? [])]
@@ -592,6 +592,7 @@ const KIND_FILTER: { value: string; label: string; kinds?: DocKind[] }[] = [
   { value: 'report', label: 'reports', kinds: ['report'] },
   { value: 'image', label: 'images', kinds: ['image'] },
   { value: 'pdf', label: 'pdfs', kinds: ['pdf'] },
+  { value: 'audio', label: 'recordings', kinds: ['audio'] },
 ]
 
 // The list's tools, in its focus dock and in its console once unframed (D-234): its pages, which kinds, how many a

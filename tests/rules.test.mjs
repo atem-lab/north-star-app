@@ -679,6 +679,19 @@ await deny('outsider reads a shared file', () => getBytes(file(carol, 'p1', 'pla
 await deny('another member deletes a shared file', () => deleteObject(file(dave, 'p1', 'plan.pdf')))
 await allow('owner deletes a shared file', () => deleteObject(file(alice, 'p1', 'plan.pdf')))
 await allow('author deletes their own file', async () => { await uploadBytes(file(bob, 'p5', 'plan.pdf'), pdf, asPdf); await fileDoc(bob, 'p5'); await deleteObject(file(bob, 'p5', 'plan.pdf')) })
+// A recording (D-519): its own types, up to 50 MB, its wave a few numbers.
+const asAudio = { contentType: 'audio/mp4' }
+const sound = (who, id, extra = {}) => { const { words: _w, excerpt: _e, ...d } = docOf(who, { kind: 'audio', contentType: 'audio/mp4', size: 2048, duration: 62, peaks: [10, 100, 40], path: `workspaces/${wid}/documents/${id}/talk.m4a`, ...extra }); return setDoc(docDoc(who.fs, id), d) }
+await allow('a recording over 10 MB', () => uploadBytes(file(bob, 's1', 'talk.m4a'), new Uint8Array(11 * 1024 * 1024), asAudio))
+await deny('a recording over 50 MB', () => uploadBytes(file(bob, 's2', 'talk.m4a'), new Uint8Array(50 * 1024 * 1024 + 1), asAudio))
+await deny('a video', () => uploadBytes(file(bob, 's2', 'clip.mp4'), pdf, { contentType: 'video/mp4' }))
+await allow('its summary, its length and wave', () => sound(bob, 's1', { size: 11 * 1024 * 1024 }))
+await deny('a recording said to be bigger than it may', () => sound(bob, 's3', { size: 52428801 }))
+await deny('a recording without its file', () => { const { path: _p, words: _w, ...d } = docOf(bob, { kind: 'audio', contentType: 'audio/mp4' }); return setDoc(docDoc(bob.fs, 's3'), d) })
+await deny('a recording of a type that is no sound', () => sound(bob, 's3', { contentType: 'application/pdf' }))
+await deny('a sound said to be an image', () => setDoc(docDoc(bob.fs, 's3'), { ...docOf(bob, { kind: 'image', contentType: 'audio/mp4' }) }))
+await deny('a wave of more bars than kept', () => sound(bob, 's3', { peaks: Array(201).fill(1) }))
+await deny('a wave on a .md', () => saveDoc(bob, 's4', { peaks: [1] }))
 await deny('nothing else is stored', () => uploadBytes(fileRef(bob.st, 'elsewhere/plan.pdf'), pdf, asPdf))
 // Folders of documents (D-415), content like the rest: owners and editors make and change them; a document moved by its author, or by an owner
 // or editor once it's shared.

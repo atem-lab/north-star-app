@@ -7,7 +7,8 @@ import { findType, typeDef, type CardTypeDef, type TypeField } from './cardTypes
 import { fromCardsDoc, toCardsDoc } from './cardMove'
 import { isOwnTypeId, OWN_FIELD_KINDS, OWN_TONES, FIELD_PLACES, OWN_LIST, ROW_NAME, storedLinks, TYPE_ICONS, type CardTypeDoc } from './ownTypes'
 import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX } from './limits'
-import { SITE_NAME_MAX } from './limits'
+import { AUDIO_BYTES_MAX, FILE_BYTES_MAX, PEAKS_MAX, SITE_NAME_MAX } from './limits'
+import { FILE_TYPES, isFileKind } from './shapes'
 import { newId } from './scales'
 import { textMax } from './labels'
 import { RULE_FIELDS } from './source'
@@ -585,18 +586,14 @@ export function cleanCell(d: Raw, now: number) {
 // ---- Documents (documents.ts): a .md or a report, whose content travels with it. Images and PDFs are files in Storage,
 // which needs the Blaze plan: not exported yet. The importer adds whose it is now.
 
-// The types a file document keeps (firestore.rules' contentType, storage.rules).
-const FILE_TYPES = { image: ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/svg+xml'], pdf: ['application/pdf'] } as const
-const FILE_BYTES_MAX = 10485760
-
-// An image's or a PDF's summary (D-425), its bytes named in the file (`file`, `thumb`): the importer uploads them and
+// An image's, a PDF's or a recording's summary (D-425, D-519), its bytes named in the file (`file`, `thumb`): the importer uploads them and
 // adds the paths. Null when it's broken or names no file.
 export function cleanFileDocument(d: BundleDocument, now: number, ids: Ids) {
-  const kind = oneOf(d.kind, ['image', 'pdf'] as const)
+  const kind = isFileKind(d.kind) ? d.kind : null
   const title = str(d.title, DOC_LIMITS.title)?.trim()
   const file = str(d.file, 400)
   if (!kind || !title || !file?.startsWith('files/')) return null
-  const contentType = oneOf(d.contentType, FILE_TYPES[kind])
+  const contentType = oneOf(d.contentType, FILE_TYPES[kind] as readonly string[])
   if (!contentType) return null
   const summary = compact({
     kind,
@@ -605,7 +602,9 @@ export function cleanFileDocument(d: BundleDocument, now: number, ids: Ids) {
     name: str(d.name, AUTHOR_NAME_MAX) || undefined,
     shared: d.shared === true,
     contentType,
-    size: int(d.size, 0, FILE_BYTES_MAX) ?? 0,
+    size: int(d.size, 0, kind === 'audio' ? AUDIO_BYTES_MAX : FILE_BYTES_MAX) ?? 0,
+    duration: kind === 'audio' ? int(d.duration, 1, 1_000_000) : undefined,
+    peaks: kind === 'audio' && Array.isArray(d.peaks) ? d.peaks.slice(0, PEAKS_MAX).map((p) => int(p, 0, 100) ?? 0) : undefined,
     width: int(d.width, 1, 1_000_000),
     height: int(d.height, 1, 1_000_000),
     pages: int(d.pages, 1, 100_000),

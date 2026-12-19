@@ -11,11 +11,20 @@ export const CRITERION_SCORES: CriterionScore[] = ['met', 'part', 'no']
 
 // documents.ts
 // `link` (D-515): an address with what the site says of itself, read by the server (`lookLink`).
-export const DOC_KINDS = ['markdown', 'image', 'pdf', 'report', 'link'] as const
+export const DOC_KINDS = ['markdown', 'image', 'pdf', 'report', 'link', 'audio'] as const
 export type DocKind = (typeof DOC_KINDS)[number]
 export const DOC_COLS = ['kind', 'title', 'by', 'size', 'added'] as const
 export type DocCol = (typeof DOC_COLS)[number]
 // firestore.rules checks these.
+// The kinds whose bytes are a file in Storage, and the types each takes (firestore.rules, storage.rules).
+export const FILE_TYPES = {
+  image: ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/svg+xml'],
+  pdf: ['application/pdf'],
+  // A recording (D-519).
+  audio: ['audio/mp4', 'audio/mpeg', 'audio/wav', 'audio/webm', 'audio/ogg'],
+} as const
+export type FileKind = keyof typeof FILE_TYPES
+export const isFileKind = (kind: unknown): kind is FileKind => typeof kind === 'string' && Object.hasOwn(FILE_TYPES, kind)
 export const DOC_LIMITS = { title: 300, excerpt: 400, text: 900_000 }
 
 // evidence.ts

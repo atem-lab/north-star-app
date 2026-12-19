@@ -195,7 +195,7 @@ service cloud.firestore {
       return t is map
         && t.keys().hasOnly(['view', 'kinds', 'sort', 'pageSize'])
         && t.view in ['table', 'shelf']
-        && (!('kinds' in t) || (t.kinds is list && t.kinds.size() <= 5 && t.kinds.toSet().hasOnly(['markdown', 'image', 'pdf', 'report', 'link'].toSet())))
+        && (!('kinds' in t) || (t.kinds is list && t.kinds.size() <= 6 && t.kinds.toSet().hasOnly(['markdown', 'image', 'pdf', 'report', 'link', 'audio'].toSet())))
         && (!('sort' in t) || (t.sort is map && t.sort.col in ['kind', 'title', 'by', 'size', 'added'] && optBool(t.sort, 'desc')))
         && (!('pageSize' in t) || (t.pageSize is int && t.pageSize > 0 && t.pageSize <= 100));
     }
@@ -631,12 +631,12 @@ service cloud.firestore {
       match /documents/{id} {
         function validDoc(d) {
           return d.keys().hasOnly(['kind', 'title', 'excerpt', 'origin', 'uid', 'name', 'shared', 'contentType', 'size',
-              'words', 'pages', 'sections', 'sources', 'duration', 'width', 'height', 'path', 'thumbPath', 'topic', 'model', 'reportKind',
+              'words', 'pages', 'sections', 'sources', 'duration', 'peaks', 'width', 'height', 'path', 'thumbPath', 'topic', 'model', 'reportKind',
               'role', 'folderId', 'url', 'siteName', 'lookedAt', 'frameable', 'createdAt', 'updatedAt'])
             // The agent notes (S16): one per workspace, under its fixed id (and only it), always a shared markdown document.
             && ((id == 'agent-notes') == ('role' in d))
             && (!('role' in d) || (d.role == 'agent-notes' && d.kind == 'markdown' && d.shared == true))
-            && d.kind in ['markdown', 'image', 'pdf', 'report', 'link']
+            && d.kind in ['markdown', 'image', 'pdf', 'report', 'link', 'audio']
             && isText(d.title, 300) && d.title.size() > 0
             && optText(d, 'excerpt', 400)
             && d.origin in ['upload', 'assistant', 'link']
@@ -650,8 +650,13 @@ service cloud.firestore {
             && (!('frameable' in d) || d.frameable is bool)
             && isText(d.uid, 128) && isText(d.name, 200)
             && d.shared is bool
-            && optIn(d, 'contentType', ['text/markdown', 'image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/svg+xml', 'application/pdf'])
-            && d.size is int && d.size >= 0 && d.size <= 10485760
+            && optIn(d, 'contentType', ['text/markdown', 'image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/svg+xml', 'application/pdf',
+              'audio/mp4', 'audio/mpeg', 'audio/wav', 'audio/webm', 'audio/ogg'])
+            // A recording (D-519): its file, up to 50 MB, and its wave as a few numbers; nothing else is audio.
+            && ((d.kind == 'audio') == d.get('contentType', '').matches('audio/.*'))
+            && (d.kind == 'audio' ? ('path' in d) : !('peaks' in d))
+            && (!('peaks' in d) || (d.peaks is list && d.peaks.size() <= 200))
+            && d.size is int && d.size >= 0 && d.size <= (d.kind == 'audio' ? 52428800 : 10485760)
             && optCount(d, 'words') && optCount(d, 'pages') && optCount(d, 'sections') && optCount(d, 'sources')
             && optCount(d, 'width') && optCount(d, 'height') && optCount(d, 'duration')
             // A file sits under its own id (D-083's layout).

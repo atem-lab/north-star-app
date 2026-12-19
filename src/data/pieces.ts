@@ -125,6 +125,8 @@ const PICTURE_W = 640
 const LINK = { w: 420, h: 440, bare: 200 }
 const EMBED = { w: 800, h: 600 }
 const VIDEO = { w: 650, tall: 375 }
+// A recording: its play, its wave and its time, no taller than a piece must be.
+const SOUND = { w: 475, h: PIECE_MIN.h }
 type Placed = Pick<Doc, 'shared' | 'kind' | 'width' | 'height' | 'thumbPath' | 'url'> & { id: string }
 function mediaSize(d: Omit<Placed, 'id' | 'shared'>) {
   // A video at its own shape (D-519), standing or lying.
@@ -136,6 +138,7 @@ function mediaSize(d: Omit<Placed, 'id' | 'shared'>) {
   // An embed is made to be used in place (D-518): room for it from the start.
   if (isEmbed(d.url)) return EMBED
   if (d.kind === 'link') return { w: LINK.w, h: d.thumbPath ? LINK.h : LINK.bare }
+  if (d.kind === 'audio') return SOUND
   if (d.kind === 'image' && d.width && d.height) {
     const w = Math.max(PIECE_MIN.w, Math.min(PICTURE_W, d.width))
     return { w, h: snap(Math.max(PIECE_MIN.h, Math.min(1200, (w * d.height) / d.width))) }

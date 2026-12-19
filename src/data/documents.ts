@@ -22,14 +22,15 @@ import { useDoc, useQuery, type WithId } from './hooks'
 
 export { DOC_LIMITS } from '../model/shapes'
 export type { DocKind, DocCol } from '../model/shapes'
-import { DOC_LIMITS, type DocCol, type DocKind } from '../model/shapes'
+import { DOC_LIMITS, FILE_TYPES, type DocCol, type DocKind } from '../model/shapes'
+import { AUDIO_BYTES_MAX, FILE_BYTES_MAX } from '../model/limits'
 import { bytesOf, excerptOf, markdownSummary, NOTES_ID, wordsOf } from '../model/notes'
 
 // Where it came from: uploaded by someone, or written by the assistant.
 export type DocOrigin = 'upload' | 'assistant' | 'link'
 
 // The file types a document may be; the same list is in firestore.rules (and storage.rules for files).
-const DOC_TYPES = ['text/markdown', 'image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/svg+xml', 'application/pdf'] as const
+const DOC_TYPES = ['text/markdown', ...FILE_TYPES.image, ...FILE_TYPES.pdf, ...FILE_TYPES.audio] as const
 export type DocType = (typeof DOC_TYPES)[number]
 
 // A research report's own kind (D-090, D-091), kept on a moved one.
@@ -55,6 +56,8 @@ export type Doc = {
   sources?: number
   // A recording's or a video's length in seconds (D-519).
   duration?: number
+  // A recording's wave: how loud it is along its length, 0 to 100, drawn without its file.
+  peaks?: number[]
   // An image's size, a video's shape.
   width?: number
   height?: number
@@ -100,8 +103,6 @@ export type DocumentsSetup = {
   pageSize?: number
 }
 export const emptyDocuments = (): DocumentsSetup => ({ view: 'table', pageSize: 10 })
-
-const FILE_MAX_BYTES = 10 * 1024 * 1024
 
 // Storage needs the Blaze plan (D-083): live since 2026-11-23 (D-425: the bucket, storage.rules and the Storage agent's
 // role for the rules' Firestore look-ups); the emulators take files too.
@@ -156,28 +157,41 @@ const BY_EXTENSION: Record<string, DocType> = {
   gif: 'image/gif',
   svg: 'image/svg+xml',
   pdf: 'application/pdf',
+  m4a: 'audio/mp4',
+  mp3: 'audio/mpeg',
+  wav: 'audio/wav',
+  ogg: 'audio/ogg',
+  oga: 'audio/ogg',
+  opus: 'audio/ogg',
 }
 
 // What a file would be as a document, by its extension first (browsers give .md no type, or text/plain), then its type.
 export function typeOfFile(file: { name: string; type: string }): DocType | null {
   const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
   if (BY_EXTENSION[ext]) return BY_EXTENSION[ext]
-  return (DOC_TYPES as readonly string[]).includes(file.type) ? (file.type as DocType) : null
+  // `audio/webm;codecs=opus` is `audio/webm`.
+  const type = file.type.split(';')[0]
+  return (DOC_TYPES as readonly string[]).includes(type) ? (type as DocType) : null
 }
+const isAudio = (type: string | null | undefined) => !!type?.startsWith('audio/')
+
+// What a file picker offers (`.m4a`'s type has many names).
+export const FILES_TAKEN = '.md,.markdown,text/markdown,image/*,application/pdf,.m4a,.mp3,.wav,.ogg,.opus,audio/mp4,audio/mpeg,audio/wav,audio/ogg,audio/webm'
 
 // What an upload of these files would refuse, in plain words, before anything is sent; null = fine.
 export function refusal(file: File): string | null {
   const t = typeOfFile(file)
   if (!t) return 'not a type we keep'
   if (t !== 'text/markdown' && !filesAvailable) return 'files come with Storage'
-  if (t === 'text/markdown' ? file.size > DOC_LIMITS.text : file.size >= FILE_MAX_BYTES) return t === 'text/markdown' ? 'over 900 KB of text' : 'over 10 MB'
+  if (t === 'text/markdown') return file.size > DOC_LIMITS.text ? 'over 900 KB of text' : null
+  if (file.size >= (isAudio(t) ? AUDIO_BYTES_MAX : FILE_BYTES_MAX)) return isAudio(t) ? 'over 50 MB' : 'over 10 MB'
   return null
 }
 
 // ---- Files (D-425): images and PDFs in Storage, at workspaces/{wid}/documents/{id}/ (storage.rules)
 
 // What a file says about itself, worked out in the browser before it goes up (views/…/fileFacts.ts).
-export type FileFacts = { width?: number; height?: number; pages?: number; thumb?: Blob }
+export type FileFacts = { width?: number; height?: number; pages?: number; duration?: number; peaks?: number[]; thumb?: Blob }
 
 const fileTitle = (name: string) => name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim().slice(0, DOC_LIMITS.title) || 'untitled'
 // Its name in Storage: the file's own, made safe for a path (the title keeps what was typed).
@@ -185,7 +199,7 @@ const storedName = (name: string) => name.toLowerCase().replace(/[^a-z0-9.]+/g, 
 
 // An image or a PDF as a document of yours (private until shared): the file and its thumbnail go up first, then its
 // summary, one undo step (an undo takes the summary away and leaves the file, so a redo brings it back whole).
-export async function uploadFile(wid: string, who: { uid: string; name: string }, file: File, facts: FileFacts): Promise<string> {
+export async function uploadFile(wid: string, who: { uid: string; name: string }, file: File, facts: FileFacts, as: { title?: string } = {}): Promise<string> {
   const type = typeOfFile(file)
   if (!type || type === 'text/markdown') throw new DocumentError('not a file we keep')
   if (!filesAvailable) throw new DocumentError('files come with Storage')
@@ -197,8 +211,8 @@ export async function uploadFile(wid: string, who: { uid: string; name: string }
   if (facts.thumb && thumbPath) await sendFile(thumbPath, facts.thumb, 'image/webp')
   const now = Date.now()
   const summary: Doc = {
-    kind: type === 'application/pdf' ? 'pdf' : 'image',
-    title: fileTitle(file.name),
+    kind: type === 'application/pdf' ? 'pdf' : isAudio(type) ? 'audio' : 'image',
+    title: as.title?.trim().slice(0, DOC_LIMITS.title) || fileTitle(file.name),
     origin: 'upload',
     uid: who.uid,
     name: who.name,
@@ -209,6 +223,8 @@ export async function uploadFile(wid: string, who: { uid: string; name: string }
     ...(thumbPath && { thumbPath }),
     ...(facts.width && facts.height && { width: Math.round(facts.width), height: Math.round(facts.height) }),
     ...(facts.pages && { pages: facts.pages }),
+    ...(facts.duration && { duration: Math.max(1, Math.round(facts.duration)) }),
+    ...(facts.peaks?.length && { peaks: facts.peaks }),
     createdAt: now,
     updatedAt: now,
   }
@@ -287,6 +303,9 @@ export function readFile(path: string): Promise<Blob> {
   }
   return got
 }
+
+// A recording's bytes (D-519), read the same way but never kept here: the player holds the one it plays.
+export const readRecording = (path: string): Promise<Blob> => fetchFile(path)
 
 // A file as a local address while it's shown: null while it loads, `false` when it can't be read (no Storage yet, or the
 // rules refuse it).
@@ -424,7 +443,7 @@ export async function deleteDocument(wid: string, id: string, pieces: DocumentRe
 // A document as a file to save: a .md's own text, a report written out, a file as it was uploaded.
 export async function downloadDocument(wid: string, d: WithId<Doc>) {
   if (d.path) {
-    const blob = await readFile(d.path)
+    const blob = await (d.kind === 'audio' ? readRecording : readFile)(d.path)
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
     a.download = d.path.split('/').pop() ?? 'file'

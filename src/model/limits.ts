@@ -43,6 +43,10 @@ export const FACT_MAX = 2000
 export const URL_MAX = 2000
 // A link's site name, as the site gives it (D-515).
 export const SITE_NAME_MAX = 200
+// A document's file: an image or a PDF, and a recording (D-519); the bars its wave is drawn with.
+export const FILE_BYTES_MAX = 10 * 1024 * 1024
+export const AUDIO_BYTES_MAX = 50 * 1024 * 1024
+export const PEAKS_MAX = 200
 // A competitor feature's category (D-164).
 export const CATEGORY_MAX = 100
 // What a feature is judged on (D-133): one criterion.

@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { create } from 'zustand'
 import { learn } from '../../../onboarding/events'
 import type { WithId } from '../../../data/hooks'
-import { DOC_LIMITS, filesAvailable, linkHost, newDocument, renameDocument, useDocBody, useFileUrl, type Doc } from '../../../data/documents'
+import { DOC_LIMITS, FILES_TAKEN, filesAvailable, linkHost, newDocument, renameDocument, useDocBody, useFileUrl, type Doc } from '../../../data/documents'
 import { deleteFolder, makeFolder, moveDocument, renameFolder, type Folder } from '../../../data/folders'
 import { roleOf } from '../../../data/workspaces'
 import { NOTES_ID } from '../../../model/notes'
@@ -41,7 +41,7 @@ import { readDoc, uploadFiles, useDocActions, type DocAct } from './Documents'
 import styles from './DocsPlace.module.css'
 import { isMedia } from '../../../model/pieces'
 
-const KIND_WORD: Record<Doc['kind'], string> = { markdown: 'md', report: 'report', image: 'image', pdf: 'pdf', link: 'link' }
+const KIND_WORD: Record<Doc['kind'], string> = { markdown: 'md', report: 'report', image: 'image', pdf: 'pdf', link: 'link', audio: 'recording' }
 
 function Reading({ d }: { d: WithId<Doc> }) {
   const { wid } = useWs()
@@ -280,7 +280,7 @@ export function DocsPlace({ page = false }: { page?: boolean }) {
 // name and a line under it goes back. On the foot a dock, as a piece in focus has: how the list is shown, or what can
 // be done with the document read. What makes things (a folder, a document, an upload) is the HUD's middle on the left.
 
-const KIND_NAME: Record<Doc['kind'], string> = { markdown: 'md', report: 'reports', image: 'images', pdf: 'pdfs', link: 'links' }
+const KIND_NAME: Record<Doc['kind'], string> = { markdown: 'md', report: 'reports', image: 'images', pdf: 'pdfs', link: 'links', audio: 'recordings' }
 const ALL_KINDS = 'all'
 const VIEWS = ['list', 'shelf'] as const
 const TOP = 'All files'
@@ -771,7 +771,7 @@ const placeNew = async (wid: string, id: string) => {
   if (folder) await moveDocument(wid, id, folder)
 }
 
-const UPLOAD_HINT = filesAvailable ? 'add .md files, images and PDFs' : 'add .md files (images and PDFs come with Storage)'
+const UPLOAD_HINT = filesAvailable ? 'add .md files, images, PDFs and recordings' : 'add .md files (the rest comes with Storage)'
 // Uploading: what opens the file picker, and the picker itself (never drawn), to put beside the button.
 function useUpload() {
   const { wid } = useWs()
@@ -782,7 +782,7 @@ function useUpload() {
       ref={input}
       type="file"
       multiple
-      accept=".md,.markdown,text/markdown,image/*,application/pdf"
+      accept={FILES_TAKEN}
       hidden
       className={styles.picker}
       onChange={(e) => {
