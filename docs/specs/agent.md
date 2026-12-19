@@ -339,7 +339,7 @@ moved by a merge (threads aren't ops), documents placed on the canvas by the age
 
   A person using it every day for a mix of these: roughly **$3–20 a month** on gpt-5.6-terra (a few
   questions, two medium changes and a big job every few days), a third of that on mini. The chat shows tokens
-  used per answer (no prices, D-079), and the usage log in their own browser can sum them.
+  used per answer, folded with its steps (no prices, D-079; D-520), and the usage log in their own browser can sum them.
 - Embeddings for documents (§4.9) are made with the same person's key; they cost almost nothing (cents for a whole
   workspace's documents) and are stored in the workspace so others reuse them.
 

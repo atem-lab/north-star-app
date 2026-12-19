@@ -366,7 +366,7 @@ export function skillGuide(skill: Skill, rest = ''): string {
   return [
     `## Skill: /${skill.name} (the person started their message with it; follow this guide for this turn)`,
     skill.when,
-    skill.plan ? 'This is a big job: answer first with a short numbered plan and make no change; wait for the person to say go.' : '',
+    skill.plan ? 'This is a big job: plan it first, make no change, wait for go. Steps in `plan` they see: never list them again.' : '',
     'Steps:',
     ...skill.steps.map((s) => (s.startsWith('-') ? s : `- ${s}`)),
     ...(skill.methods ?? []).map((m) => `Method:\n${METHODS[m]}`),

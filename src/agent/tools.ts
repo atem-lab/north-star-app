@@ -163,7 +163,7 @@ export const opArgs = (name: string): string => {
 // changes"), counted as the preview counts them (each card, text, link or piece added, changed or moved).
 const BIG_CHANGE_AT = 10
 const BIG_CHANGE = (n: number) =>
-  `change refused, nothing added: this would change ${n} things, a big job. Call plan first with its steps and the preview you suggest, answer with the plan in a few lines, and wait for go. (A skill's own steps and a job under way aren't held back.)`
+  `change refused, nothing added: this would change ${n} things, a big job. Call plan first with its steps and the preview you suggest, say in a sentence or two what they end up with (they see the steps: don't list them again), and wait for go. (A skill's own steps and a job under way aren't held back.)`
 const jobOpen = (env: AgentEnv) => {
   const j = env.job?.get()
   return !!j && j.status !== 'done'

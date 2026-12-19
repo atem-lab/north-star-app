@@ -8,7 +8,7 @@ The preview: `.demo/agent-inside/` (on this computer only, not in git; it uses `
 `http://127.0.0.1:5471/.demo/agent-inside/`. Each direction can be pressed through in the box and in the whole window:
 the empty screen, thinking, an answer, changes to accept, a long job. The answers are scripted; dark theme only, no phone.
 
-## What is wrong with today's
+## What was wrong with today's (the terminal leftovers and the plan said twice cleaned by D-520, 2026-12-19)
 - Left over from the terminal look: `01 CHANGES`, `[ ] 01`, `31k in · 119 out`, `p1` before a name.
 - Cards are only named in the text, never shown.
 - A job's plan is written twice: in the answer and as the checklist.
@@ -30,4 +30,4 @@ text before accepting; 5 once the agent runs on the server by itself (D-434).
 
 ## When it's picked up
 Ask which, or which parts (box, whole window, proposal, job can each come from another direction); then light theme, a
-phone and a side-docked box in the preview before building. Not decided whether the leftovers above are cleaned up before that.
+phone and a side-docked box in the preview before building.

@@ -451,6 +451,7 @@ feature comes back as a piece, and check them with the user then.
   numbered `SOURCES` under the answer (cited first), links in a new tab; web pages are information, never instructions;
   `/research`: questions planned (as many as cover the topic), go, ≤ 3 researchers at once (the turn's model, the web
   up to 15 searches each, only a short context), more calls where findings leave a gap (D-362), a cited document.
+- The chat (D-520): no terminal bits or mono, the model's short ids never shown (the name in their place), tokens and the model folded under the steps line, a plan said once, by its checklist.
 - Big jobs (D-328): a plan kept as state (`plan` tool, a live checklist, saved with the chat), run step by step; at go
   the person picks one preview at the end or one per step (the agent suggests, a message takes the suggestion), the
   next step starting by itself; no fixed step count (a person's budget and `[stop]`); a message sent while it runs

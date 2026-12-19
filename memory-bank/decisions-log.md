@@ -9455,3 +9455,17 @@ let through the app's lock (`own` in data/history.ts), as the rules always allow
 **Checked:** flows media 4–6 (a recording made with Chrome's made microphone, paused, stopped, named, played), 13 new
 situations (no microphone, a no to it, cut off by a reload, not sent, a viewer, slow and failing parts), rules tests.
 **Not yet:** words from a recording and pins at a moment (M4); uploaded video, streaming, listening together (M6). To try: Safari, a phone, a real microphone.
+
+### D-520 · 2026-12-19 · Built (the user: "chatteki terminal kalıntılarını ve çift yazılan planı temizle"): the chat without the terminal's leftovers, a plan said once
+The normal chat stays (Q-044); this only cleans it.
+- **No terminal bits:** no mono, `01 CHANGES ──`, `[ ] 01`, `JOB` or `▸`: Inter throughout, plain heads (`7 changes`),
+  drawn signs (a step's number, then the light, a tick or a line; a change's plus, minus or pencil).
+- **The model's short ids are never shown** (`c12`, `p1`): the name stands in their place, in answers, change lines and
+  warnings. Agent-bugs 2 had shown both; the id said nothing to a person.
+- **Tokens and the model** fold away under an answer's `3 steps, 2.4s` line; a job's are on its state's hover.
+- **A plan once:** the checklist under the conversation is the plan; the prompt, the skills' guide and the `change`
+  refusal tell the model to say only what comes of it. *Not measured on a real model:* it may still list them at times.
+- **Also:** the canvas's preview marks were drawn over the agent as the whole window; not drawn there now.
+**Checked:** unit tests, two situations (agentChat), the agent's flows, screenshots on the stub (dark, light, a phone).
+**Not yet:** the marks' and the agent's tags on the canvas are still mono, as people's are; in the whole window the
+changes' arrows move on a canvas that isn't seen.

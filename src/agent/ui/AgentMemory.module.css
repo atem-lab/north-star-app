@@ -92,14 +92,13 @@
 }
 
 /* ---- The notes diff in the preview: `+` lines cyan, `−` lines magenta and struck, context dim, `…` where lines were
-   left out. Mono, one line each, wrapping inside the column. */
+   left out. One line each, wrapping inside the column. */
 
 .diff {
   flex-basis: 100%;
-  margin: var(--space-1) 0 0 4ch;
+  margin: var(--space-1) 0 0 var(--space-5);
   padding: var(--space-2) 0 var(--space-2) var(--space-2);
   border-left: var(--line-w) solid var(--line);
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
   line-height: var(--lh-body);
   white-space: pre-wrap;
