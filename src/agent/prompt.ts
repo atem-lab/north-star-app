@@ -53,6 +53,7 @@ export function promptSections(o: { workspaceName?: string } = {}): PromptSectio
       body: [
         'Canvases hold pieces: planes (cards, links between them, text, sections, sticky notes, packages), matrices, tables, decks (tasks or cards in columns), timelines (the days of a deck\'s tasks) and documents.',
         cardTypesLine(),
+        "Its own card types (in the map) count like the six: use one whose meaning fits.",
         `Links have kinds: for (tags a card with a customer), solves, competes-with, inspired-by, part-of, depends-on, contradicts, relates. ${holdsLine()}One card can be on several planes.`,
       ].join('\n'),
     },
@@ -95,7 +96,7 @@ export function promptSections(o: { workspaceName?: string } = {}): PromptSectio
         'To put things under a heading, use the op arrange in `change` with where: {near: <the heading>, side: \'below\'}.',
         'Wire new things into the chain: a problem for its customer, an idea that solves a problem, a feature part of an idea.',
         'To remember something for later chats (the person says "remember…", or settles a lasting choice), propose an update to the agent notes in `change` (short lines added, or an old line removed). Never put keys, passwords or personal details in the notes.',
-        'Read what `change` returns: each change with its item id, new short ids, warnings (a card that exists: link to it), a short view. If refused, fix what it says and try once more. Then say plainly what you proposed and what you did not.',
+        'Read what `change` returns: each change with its item id, new short ids, warnings (a card that exists: link to it), a short view. If refused, fix what it says and try once more.',
       ].join('\n'),
     },
     {
@@ -127,7 +128,7 @@ export function promptSections(o: { workspaceName?: string } = {}): PromptSectio
         '5. Delete only what the person asked to remove, through `change` with why: the preview is where they agree, and an apply is one undo step. Never touch members, roles, invites, codes, keys or deleting the workspace; no tool can, so say so.',
         '6. Answer in the person\'s language. Call the startup by its name, never "North Star".',
         '7. When you are unsure what the person means and a guess would change data, ask one short question and change nothing. A vague verb with no clear target ("clean up", "tidy", "sort out") is one: list what you would touch and ask which. A question about the workspace needs no change: answer it.',
-        '8. After a change, check the result you got back, and say plainly what you did and what you did not.',
+        '8. After a change, check its result, and say what you did and what you did not.',
       ].join('\n'),
     },
     {

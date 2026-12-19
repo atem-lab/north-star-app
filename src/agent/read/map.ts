@@ -4,14 +4,14 @@
 // ones list their tasks. When it would pass its budget (≤ 15k tokens, estimated), it says less, level by level: first
 // the notes' words and task lines go, then big planes are summed up (counts by type and status, the first few titles,
 // "use view/query for the rest"), then every plane.
-import { hasField, typesInOrder, type CardTypeDef } from '../../model/cardTypes'
-import { isOwnTypeId, ownTypeDef } from '../../model/ownTypes'
+import { hasField, typesInOrder } from '../../model/cardTypes'
 import { kindOf } from '../../model/labels'
 import { kindOfPiece } from '../../model/pieces'
 import type { Card } from '../../model/cards'
 import { derive, type Derived, type P, clean } from './derive'
 import type { Ids } from './ids'
 import { cardLine, deckCounts, pieceLine, taskLine, textLine } from './lines'
+import { typesBlock } from './ownTypes'
 import { canvasNodes, planeNodes, flatten, type Node } from './space'
 import { count, estimateTokens, MAP_BUDGET, oneLine, q, wrap } from './text'
 import type { ReadWs } from './types'
@@ -46,26 +46,6 @@ export function workspaceMap(ws: ReadWs, ids: Ids, o: { budget?: number } = {}):
   return text
 }
 
-// The workspace's own card types (D-502), from the workspace read (`cardTypes`), in the order made: never what the app
-// keeps of another workspace or of a preview dropped.
-export function readOwnTypes(ws: Pick<ReadWs, 'cardTypes'>): CardTypeDef[] {
-  return (ws.cardTypes ?? [])
-    .filter((d) => d && isOwnTypeId(d.id) && typeof d.name === 'string')
-    .sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0))
-    .map(ownTypeDef)
-}
-
-// A field as the map says it: its label, and a choice's values or its kind, each on one line and cut; then its key
-// (`=amount`), which update_card_type's steps name it by.
-const fieldWords = (f: CardTypeDef['fields'][number]) =>
-  `${f.kind === 'choice' ? `${oneLine(f.label, 30)} [${(f.options ?? []).slice(0, 12).map((o) => oneLine(o, 30)).join('|')}]` : `${oneLine(f.label, 30)} (${f.kind})`} =${oneLine(f.key, 30)}`
-
-// A made type's list inside (phase 4.2), as the map says it: what a row is, its fields (create_list_row's values).
-const listWords = (t: CardTypeDef) => {
-  const l = t.lists[0]
-  return l ? ` · a list of ${oneLine(l.many, 30)} inside (rows: name${(l.fields ?? []).map((f) => `, ${fieldWords(f)}`).join('')})` : ''
-}
-
 function render(ws: ReadWs, ids: Ids, L: Level): string {
   const d = derive(ws)
   const out: string[] = []
@@ -76,9 +56,7 @@ function render(ws: ReadWs, ids: Ids, L: Level): string {
   out.push(`Today: ${d.today}`)
   out.push(`Project: ${q(ws.workspace?.name, 120)}${ws.workspace?.description ? ` — building ${q(ws.workspace.description, 300)}` : ''}`)
   // The workspace's own card types (D-502): their ids are what create_card takes and what their cards' lines say.
-  const own = readOwnTypes(ws)
-  if (own.length)
-    out.push(`Card types of this workspace's own (beside the six): ${own.map((t) => `${t.id} ${q(t.name, 30)}${t.meaning ? ` (${q(t.meaning, 120)})` : ''}${t.fields.length ? ` fields: ${t.fields.map(fieldWords).join(', ')}` : ''}${t.abilities.holds ? ' · holds cards (fields.memberIds)' : ''}${listWords(t)}`).join(' · ')}`)
+  out.push(...typesBlock([...d.ownTypes.values()]))
   if (people.length) out.push(`People: ${people.map((u) => `${ids.short('person', u)} ${d.names.get(u) ?? u}${roles[u] ? ` (${roles[u]})` : ''}`).join(' · ')}`)
   out.push(
     `Holds: ${[count(ws.canvases.length, 'canvas', 'canvases'), count(ws.pieces.length, 'piece'), count(ws.cards.length, 'card'), count(ws.edges.length, 'link'), count(tasksShown, 'task'), count(ws.labels.length, 'text'), count(ws.documents.length, 'document'), count(ws.threads.length, 'comment thread')].join(' · ')}`,
@@ -148,7 +126,7 @@ function planeBlock(ws: ReadWs, ids: Ids, d: Derived, p: P, depth: number, L: Le
     const at = pad(depth)
     const home = all.filter((c) => !c.on)
     // The pack's types by their ids (`customer`), the workspace's own by their names (`partner`), in that order.
-    const types = [...typesInOrder().map((t) => ({ id: t.id as string, one: t.id as string, many: `${t.id}s` })), ...readOwnTypes(ws).map((t) => ({ id: t.id as string, one: oneLine(t.name, 30), many: oneLine(t.plural, 30) }))]
+    const types = [...typesInOrder().map((t) => ({ id: t.id as string, one: t.id as string, many: `${t.id}s` })), ...[...d.ownTypes.values()].map((t) => ({ id: t.id as string, one: oneLine(t.name, 30), many: oneLine(t.plural, 30) }))]
     const byType = types.map((t) => [t, home.filter((c) => c.type === t.id)] as const).filter(([, l]) => l.length)
     out.push(`${at}summed up: ${byType.map(([t, l]) => `${t.one} ${l.length}${statusCounts(l)}`).join(' · ')}${all.length > home.length ? ` · ${all.length - home.length} from other planes` : ''}`)
     const heads = flatten(nodes).filter(({ node }) => node.kind === 'section' || (node.kind === 'text' && kindOf(node.label) === 'heading'))

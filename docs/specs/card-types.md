@@ -445,7 +445,7 @@ and can't look inside it (as `holds` and `list`: no room in what `validCardType`
 | Step | What | Where |
 |---|---|---|
 | 5.1 | **The model** (built 2026-12-18). The links read from a type, the kind a drawn link gets, the flow (`inFlow`, the `+` menu in it), the sections links add to both panels (`panelOf`). | cardTypes.ts, ownTypes.ts, limits.ts |
-| 5.2 | **Written** (built 2026-12-18; rules not deployed). `links` in update_card_type (`set`, `drop`, by the type each goes to), the rules, the cleaner, export and import (a type keeps its id there; a link to a type that didn't come over goes). A type deleted takes the links to it along, in one undo step. The agent's own arguments don't say `links` yet (phase 6). | ops/cardTypes.ts, typeLinks.ts, firestore.rules, clean.ts |
+| 5.2 | **Written** (built 2026-12-18; rules deployed 2026-12-19). `links` in update_card_type (`set`, `drop`, by the type each goes to), the rules, the cleaner, export and import (a type keeps its id there; a link to a type that didn't come over goes). A type deleted takes the links to it along, in one undo step. The agent's own arguments don't say `links` yet (phase 6). | ops/cardTypes.ts, typeLinks.ts, firestore.rules, clean.ts |
 | 5.3 | **The panel.** Its sections from `panelOf`, a missing link said (`needs an idea`), in `tied to` (built 2026-12-18 with the panels' rework, D-516's step 3). | CardPanel.tsx |
 | 5.4 | **The map**, a page of the window (`how they link`), with the keyboard's way and on touch; the window's list and Settings in the flow's order. Drawn 2026-12-18, ahead of 5.2 and 5.3: changed in the window since 5.2. | CardTypeWindow.tsx, TypeMap.tsx, typeMapLayout.ts |
 | 5.5 | **Lessons, flows, situations, docs** (built 2026-12-18): the lesson's page and scene `card-type-map`, what's new, two flows (the map, the panel's missing link), three situations. | onboarding/, tests/flows, cardTypes.situation.ts, docs |
@@ -453,6 +453,16 @@ and can't look inside it (as `holds` and `list`: no room in what `validCardType`
 Not in this phase: the agent reading these links or saying what's missing (phase 6, evals first); new link kinds.
 
 **Phase 6: the agent understands types.** §7.1, its evals first (agent work is gated by evals, D-312).
+
+| Step | What | Where |
+|---|---|---|
+| 6.1 | **The evals** (built 2026-12-19: seven tasks, each with a wrong answer that fails). A workspace with a *Business case* type (fixture `medium-types`) and its tasks. | evals/ |
+| 6.2 | **Read** (built 2026-12-19). A card's own fields on its line and whole in `get` (until now only `search` saw them); how types link and their order in the map, a type by `get` when there are too many for the map. | agent/read/ |
+| 6.3 | **What's missing** (built 2026-12-19). `query({missing_link})`, for the six and the made ones; `/gaps` uses it. | read/tools.ts, skills/ |
+| 6.4 | **Links set** (built 2026-12-19). `links` in the agent's update_card_type; the preview says them by name. | ops/registry.ts, change.ts, changeset.ts |
+| 6.5 | **Measured** on real models, in one batch (paid: the user's). | evals/ |
+
+Not in this phase: a role on a made type (no place to set one yet, so skills still name the six's); making types (phase 7).
 
 **Phase 7: the agent makes types.** §7.2, evals first; the window's `describe it`.
 

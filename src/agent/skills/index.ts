@@ -61,7 +61,7 @@ export const SKILLS: Skill[] = [
       'Look for, with query (kind card) and get:',
       '- untested: customers, problems and ideas still a hypothesis with no evidence (no_evidence);',
       '- unbacked: validated with no evidence, or `!` where status and evidence disagree (contradicting);',
-      `- unlinked: ${unlinked};`,
+      `- unlinked (missing_link): ${unlinked}, or a card of the workspace's own type without a link it needs;`,
       '- stale: testing with no task, or tasks overdue on its cards.',
       'Answer by group, worst first, at most five items each, each cited, each with the fix you can propose (a test task, a link, a status, evidence to find).',
       'End: "Say which to fix and I\'ll propose the changes."',

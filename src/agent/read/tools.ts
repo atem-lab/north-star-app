@@ -30,7 +30,7 @@ import { DOC_KINDS } from '../../model/shapes'
 import { TEXT_KINDS } from '../../ops/text'
 import { PIECE_KINDS } from '../../ops/pieces'
 import { norm, plural } from '../../model/words'
-import { readOwnTypes } from './map'
+import { fieldsSaid, lackWords, linksLacking, typeText } from './ownTypes'
 import { rowName, type ListRow } from '../../model/ownTypes'
 
 export { view, readDocument }
@@ -290,6 +290,7 @@ export type QueryArgs = {
   assignee?: string
   has_evidence?: boolean
   no_evidence?: boolean
+  missing_link?: boolean
   contradicting?: boolean
   linked_to?: string
   for?: string
@@ -312,7 +313,7 @@ const list = (v: string | string[] | undefined) => (v === undefined ? [] : (Arra
 
 // Which filters each kind reads; another one given is refused, never ignored (a silent 0 reads as an answer).
 const FILTERS: Record<(typeof QUERY_KINDS)[number], string[]> = {
-  card: ['type', 'status', 'tag', 'region', 'plane', 'priority', 'has_evidence', 'no_evidence', 'contradicting', 'linked_to', 'for', 'on_canvas', 'title'],
+  card: ['type', 'status', 'tag', 'region', 'plane', 'priority', 'has_evidence', 'no_evidence', 'contradicting', 'missing_link', 'linked_to', 'for', 'on_canvas', 'title'],
   task: ['type', 'tag', 'plane', 'deck', 'column', 'priority', 'assignee', 'linked_to', 'for', 'due_before', 'due_after', 'overdue', 'finished', 'on_canvas', 'title'],
   text: ['type', 'plane', 'on_canvas', 'title'],
   piece: ['type', 'plane', 'on_canvas', 'title'],
@@ -337,7 +338,7 @@ export function query(ws: ReadWs, ids: Ids, a: QueryArgs): ToolResult {
     return wrong.length ? `query: ${what} ${wrong.map((w) => `"${oneLine(w, 30)}"`).join(', ')} isn't one; use ${allowed.join(', ')}.` : ''
   }
   // A card's type: one of the six, or one of the workspace's own by its id or its name (D-502).
-  const own = kind === 'card' || kind === 'task' ? readOwnTypes(ws) : []
+  const own = kind === 'card' || kind === 'task' ? [...d.ownTypes.values()] : []
   const ownId = new Map(own.flatMap((t) => [[norm(t.id), t.id], [norm(t.name), t.id], [norm(t.plural), t.id]] as const))
   const types = list(a.type).map((t) => ((CARD_KINDS as string[]).includes(t.toLowerCase()) ? t.toLowerCase() : (ownId.get(norm(t)) ?? t.toLowerCase())))
   const statuses = list(a.status).map((t) => t.toLowerCase())
@@ -385,6 +386,7 @@ export function query(ws: ReadWs, ids: Ids, a: QueryArgs): ToolResult {
   if (kind === 'card') {
     const regions = list(a.region)
     if (regions.length) notes.push(`Region: competitors only; a place counts inside the bigger ones (Germany is in DACH, EU, Europe, Global), and a Europe-wide or global competitor counts for Germany.`)
+    const lacks = (c: Card) => linksLacking(c, d.linksOf.get(c.id) ?? [], d.cards, d.ownTypes)
     const cards = ws.cards.filter((c) => {
       if (types.length && !types.includes(c.type)) return false
       if (statuses.length && !statuses.includes(statusOf(c) ?? '')) return false
@@ -396,13 +398,14 @@ export function query(ws: ReadWs, ids: Ids, a: QueryArgs): ToolResult {
       const proof = d.facts.get(c.id)?.proof
       if (a.has_evidence && !proof) return false
       if (a.no_evidence && proof) return false
+      if (a.missing_link && !lacks(c).length) return false
       if (a.contradicting && !d.facts.get(c.id)?.clash) return false
       if (linked.id && !(d.linksOf.get(c.id) ?? []).some((e) => e.fromId === linked.id || e.toId === linked.id)) return false
       if (forC.id && !(c.id === forC.id || (d.linksOf.get(c.id) ?? []).some((e) => e.kind === FOR && e.fromId === c.id && e.toId === forC.id))) return false
       if (words && !c.title.toLowerCase().includes(words)) return false
       return true
     })
-    lines = cards.map((c) => cardLine(ws, ids, c, { planes: true }))
+    lines = cards.map((c) => [cardLine(ws, ids, c, { planes: true }), ...(a.missing_link ? lacks(c).map((r) => lackWords(r, d.ownTypes)) : [])].join(' · '))
     what = 'cards'
   } else if (kind === 'task') {
     const deck = one(a.deck, ['piece'], 'deck', pieceOf('kanban'))
@@ -520,11 +523,18 @@ export type GetArgs = { ids: string[] | string; detail?: 'concise' | 'full' }
 export function get(ws: ReadWs, ids: Ids, a: GetArgs): ToolResult {
   ws = clean(ws)
   ids.sync(ws)
+  const d = derive(ws)
   const refs = (Array.isArray(a.ids) ? a.ids : [a.ids]).slice(0, 40)
   const full = a.detail !== 'concise'
   const out: string[] = []
   for (const ref of refs) {
     const r = resolve(ws, ids, ref)
+    // One of the workspace's own card types, by its id or its name: what it is, its fields, how it links.
+    const type = 'id' in r ? undefined : (d.ownTypes.get(ref) ?? [...d.ownTypes.values()].find((t) => norm(t.name) === norm(ref) || norm(t.plural) === norm(ref)))
+    if (type) {
+      out.push(wrap('workspace', `## card type ${typeText(type)}\n${count(ws.cards.filter((c) => c.type === type.id).length, 'card')} of it: query({type: "${type.id}"})`))
+      continue
+    }
     if (!('id' in r)) {
       out.push(unclear(ref, r))
       continue
@@ -632,6 +642,11 @@ function cardText(ws: ReadWs, ids: Ids, d: Derived, c: Card, full: boolean): str
     if (sure) lines.push(`confidence ${sure.level} (${sure.why})`)
   }
   if (c.criteria?.length) lines.push(`judged on: ${c.criteria.map((x) => q(x.text, 60)).join(', ')}`)
+  const own = fieldsSaid(c, d.ownTypes, { all: true, max: full ? 600 : 100 })
+  if (own.length) lines.push(`fields: ${own.join(' · ')}`)
+  const empty = (d.ownTypes.get(c.type)?.fields ?? []).filter((f) => [undefined, null, ''].includes(c.values?.[f.key] as never))
+  if (empty.length) lines.push(`empty fields: ${empty.map((f) => oneLine(f.label, 30)).join(', ')}`)
+  if (d.ownTypes.has(c.type)) lines.push(...linksLacking(c, d.linksOf.get(c.id) ?? [], d.cards, d.ownTypes).map((r) => lackWords(r, d.ownTypes)))
   if (c.notes) lines.push(full ? `notes:\n${c.notes}` : `notes: ${oneLine(c.notes, 160)}`)
   const ev = d.evidenceOf.get(c.id) ?? []
   if (ev.length) {
@@ -1070,7 +1085,7 @@ export const READ_TOOLS: ReadTool[] = [
   },
   {
     name: 'query',
-    summary: `Typed filter, one line each. kind card (default): type, status, tag, region, plane, priority, has_evidence, no_evidence, contradicting, linked_to, for (a customer), on_canvas, title. kind task: deck (what the deck shows), column, assignee, priority, due_before/after, overdue, finished (false: open only), type (of its card), for/linked_to (its card), tag (labels), plane, on_canvas, title. kind comment: resolved, on, by, plane, for, title. kind text/piece/document: type, plane, on_canvas, title. A filter that doesn't fit the kind, or a value that isn't one, is refused with the allowed list. ${ID_NOTE}`,
+    summary: `Typed filter, one line each. kind card (default): type, status, tag, region, plane, priority, has_evidence, no_evidence, contradicting, missing_link, linked_to, for (a customer), on_canvas, title. kind task: deck (what the deck shows), column, assignee, priority, due_before/after, overdue, finished (false: open only), type (of its card), for/linked_to (its card), tag (labels), plane, on_canvas, title. kind comment: resolved, on, by, plane, for, title. kind text/piece/document: type, plane, on_canvas, title. A filter that doesn't fit the kind, or a value that isn't one, is refused with the allowed list. ${ID_NOTE}`,
     args: obj({
       kind: { type: 'string', enum: [...QUERY_KINDS] },
       type: strs(`a card's type (cards, and tasks by their card: ${CARD_KINDS.join(', ')}, or one of the workspace's own types by its id ct-… or its name, as the map lists them), a text's kind (${TEXT_KINDS.join(', ')}), a piece's kind (${PIECE_KINDS.join(', ')}) or a document's kind (${DOC_KINDS.join(', ')})`),
@@ -1084,6 +1099,7 @@ export const READ_TOOLS: ReadTool[] = [
       assignee: str('a person (name, email, "me") or "nobody"'),
       has_evidence: bool('only cards with evidence'),
       no_evidence: bool('only cards without evidence'),
+      missing_link: bool('only cards with no link of a kind their type needs (a problem for no customer, a card of an own type whose link is `needed`); each line says which'),
       contradicting: bool("only cards whose status and evidence disagree (`!`)"),
       linked_to: str('a card it is linked to (tasks: its card)'),
       for: str('a customer it is tagged for (tasks, comments: its card)'),
@@ -1103,7 +1119,7 @@ export const READ_TOOLS: ReadTool[] = [
   {
     name: 'get',
     summary: `Everything about items: fields, status and evidence, links both ways, parts, packages, tasks, planes it's on, comments; a piece's setup in words; a task's every field. ${ID_NOTE}`,
-    args: obj({ ids: { type: 'array', items: { type: 'string' }, maxItems: 40, description: 'short ids, real ids or titles' }, detail: { type: 'string', enum: ['concise', 'full'] } }, ['ids']),
+    args: obj({ ids: { type: 'array', items: { type: 'string' }, maxItems: 40, description: "short ids, real ids or titles; one of the workspace's own card types by its id (ct-…)" }, detail: { type: 'string', enum: ['concise', 'full'] } }, ['ids']),
     run: get as ReadTool['run'],
   },
   {

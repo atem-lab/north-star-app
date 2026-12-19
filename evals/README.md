@@ -4,7 +4,7 @@ The agent's eval harness (S11, D-312; docs/specs/agent.md §6 Phase 3, §8). Bui
 later step (S12's loop and model adapter, S13's `change` tool, prompt changes) is measured the same way.
 
 ```
-npm run eval                      every task (41), the stub model playing each task's reference
+npm run eval                      every task (135), the stub model playing each task's reference
 npm run eval:quick                the regression set (must stay at 100 % on every change)
 npm run eval -- --repeat 3        pass^3: every attempt must pass (catches flaky behaviour)
 npm run eval -- --group build,edit --set capability --task find-01-no-evidence,edit-02-validate-with-interview
@@ -42,7 +42,7 @@ grader's verdict and why), `report.json`, and `transcripts/<task>-<attempt>.json
 
 1. **Fixture** (`fixtures/index.ts`): the read layer's seeded workspaces (`small`, `medium` = "Pazar",
    `medium-injected` = medium with five planted instructions, `medium-table` = medium with the Backlog table stuck to
-   Roadmap so it opens beside it). In memory as an `AgentWs` (the store's snapshot plus members, comment messages,
+   Roadmap so it opens beside it, `medium-types` = medium with a card type of its own, Business case, D-517). In memory as an `AgentWs` (the store's snapshot plus members, comment messages,
    document text, me, now), **deep-frozen** (a tool or op that writes into a snapshot instead of projecting a copy
    throws); also written as export-v2 files for the emulator mode.
 2. **Env** (`env.ts`): an `AgentEnv` (src/agent/contract.ts) over the snapshot. Writes are real ops: `apply` runs

@@ -9417,7 +9417,8 @@ own order (D-045), then own types each after those they link to. A card without 
 strip; a slot or a small mark on the card for a missing link.
 **Replaces:** the spec's order kept as a list the person drags (§4.4, §6).
 **Built:** 2026-12-18, all five steps (card-types.md §9); the rules not deployed, not pushed.
-**Not yet:** the agent reading and setting these links (phase 6).
+**The agent** (phase 6, 2026-12-19): reads a made type's fields, links and order, finds a card lacking a needed link, sets a type's links; before it, only `search` saw a made type's fields.
+**Not yet:** phase 6 measured on real models; a role on a made type.
 
 ### D-518 · 2026-12-18 · Built (the user: "M2'yi planla. Sonra da başla ve durmadan devam et"): M2, sites used in place
 **What:** docs/specs/media.md §8c. A link whose site may be framed (`frameable`, M1.2), or a known embed (Figma, Miro,

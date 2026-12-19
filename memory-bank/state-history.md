@@ -1946,3 +1946,11 @@ on main; pushed by another session's push; the rules deployed 2026-12-18, the wo
   gesture; tabs outliving what they name. Flows 2.13–2.15 and two in agent-corner hold them.
 - Checked: unit 1726, flows 66, situations 94, scenes 85, gallery:live 127, measure:loads within its baseline. Not seen by
   the user in the real app; check:bundle over four budgets (the user's call).
+
+## Done (card types phase 6, the agent understands types, 2026-12-19)
+- Found: neither a card's line nor `get` showed a made type's `values`, so no question about them could be answered. Now:
+  src/agent/read/ownTypes.ts (fields on the line and whole in `get`, empty ones named, links and their order in the map,
+  a type by `get` past 1500 tokens), `query({missing_link})` for every type, `/gaps` on it, `links` in update_card_type.
+- `to` in update_card_type and change_card_type is a type, never a card of that title.
+- Evals: fixture `medium-types`, tasks types-01 to 07. On the stub: 135 tasks, references pass, wrong ones all fail, cut
+  and resumed too. Not run on a real model: the user's credit.

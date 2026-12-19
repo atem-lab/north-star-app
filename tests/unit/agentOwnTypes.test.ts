@@ -282,3 +282,51 @@ describe("the preview and a made type's list and members", () => {
     expect(r.text).toMatch(/New: \$r → r\d+/)
   })
 })
+
+// Phase 6 (D-517, card-types.md §7.1): what a made type's cards say, the links it needs, and those links set.
+describe('a made type read whole, and its links', () => {
+  const NEEDS = { ...PARTNER, links: [{ to: 'idea', kind: 'relates', must: true }, { to: 'customer', kind: 'for' }] } as CardTypeDoc
+
+  it("a card's line has its face's fields, get every field and the empty ones, with the link it lacks", () => {
+    const ws = readWs([{ ...NEEDS, fields: [...PARTNER.fields!, { key: 'since', label: 'Since', kind: 'number' }] }])
+    const ids = makeIds()
+    expect(query(ws, ids, { type: 'partner' }).text).toContain('"Zebracorp alliance" · Deal Revenue share · Stage signed')
+    const one = get(ws, ids, { ids: [ZEBRA] }).text
+    expect(one).toContain('fields: Deal Revenue share · Stage signed')
+    expect(one).toContain('empty fields: Since')
+    expect(one).toContain('needs a relates link to an idea')
+    // A link that isn't needed isn't asked for.
+    expect(one).not.toContain('link to a customer')
+  })
+
+  it('missing_link finds it, and not once it is linked', () => {
+    const ws = readWs([NEEDS])
+    const idea = ws.cards.find((c) => c.type === 'idea')!
+    expect(query(ws, makeIds(), { type: 'ct-partner', missing_link: true }).text).toContain('Zebracorp alliance')
+    const linked = { ...ws, edges: [...ws.edges, { id: 'edge9999999999999999', fromId: ZEBRA, fromType: 'ct-partner', toId: idea.id, toType: 'idea', kind: 'relates' } as never] }
+    expect(query(linked, makeIds(), { type: 'ct-partner', missing_link: true }).text).not.toContain('Zebracorp alliance')
+  })
+
+  it('the map says how types link; too many, only what each is, and get says the rest', () => {
+    expect(workspaceMap(readWs([NEEDS]), makeIds())).toContain('links to: idea (relates, needed), customer (for)')
+    const many = Array.from({ length: 24 }, (_, i) => ({ ...NEEDS, id: `ct-t${i}`, name: `T${i}`, createdAt: i, fields: Array.from({ length: 8 }, (_, k) => ({ key: `f${k}`, label: `Field number ${k}`, kind: 'text' })) }))
+    const ws = readWs(many)
+    const map = workspaceMap(ws, makeIds())
+    expect(map).toContain('ct-t23 "T23"')
+    expect(map).not.toContain('Field number 3')
+    expect(get(ws, makeIds(), { ids: ['ct-t3'] }).text).toContain('Field number 3')
+  })
+
+  it("links set through change: `to` is a type, by id or name, never a card of that title; the preview says it by name", () => {
+    const base = opsWs()
+    // A card titled as a type is called.
+    const ws = { ...base, cards: base.cards.map((c) => (c.type === 'idea' ? { ...c, title: 'Idea' } : c)) } as AgentWs
+    const ids = makeIds()
+    const p = parseChange(ws, ids, { ops: [{ op: 'update_card_type', args: { type: 'ct-partner', links: { set: [{ to: 'idea', kind: 'relates', must: true }] } } }] })
+    expect(p.ok && p.ops[0].args).toMatchObject({ links: { set: [{ to: 'idea' }] } })
+    const r = addCall(emptyChangeset(), p.ok ? p.ops : [], { live: ws, actor: ALICE, now: T + 1000 })
+    if (!r.ok) throw new Error(JSON.stringify(r.errors))
+    expect(r.cs.items[0].delete).toBe(false)
+    expect(r.cs.items[0].line).toContain('links to idea (relates, every one needs it)')
+  })
+})

@@ -15,6 +15,7 @@ import { heldCards } from '../../model/kanbanCards'
 import { derive, nameOf, shownTasks, timelineDecks, type Derived, type P } from './derive'
 import type { Ids } from './ids'
 import { count, q, oneLine } from './text'
+import { fieldsSaid } from './ownTypes'
 import type { ReadWs } from './types'
 import { isFinished, overdue } from '../../model/tasks'
 
@@ -35,6 +36,8 @@ function cardHead(c: Card, d: Derived): string[] {
   const own = (k: string) => hasField(c.type, k)
   if (own('regions') && c.regions?.length) out.push(c.regions.join(', '))
   for (const x of [own('priority') && c.priority, own('status') && c.status, own('impact') && c.impact && `impact ${c.impact}`, own('effort') && c.effort && `effort ${c.effort}`]) if (x) out.push(x)
+  // A made type's fields on its face, by their labels (D-517).
+  out.push(...fieldsSaid(c, d.ownTypes))
   if (typeCan(c.type, 'holds')) out.push(`holds ${f?.meta ?? 'nothing'}`)
   const list = faceList(c.type)
   if (list) {

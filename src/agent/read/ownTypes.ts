@@ -1,0 +1,70 @@
+// The workspace's own card types as the agent reads them (D-502, D-517; docs/specs/card-types.md §7.1), from the
+// workspace read (`cardTypes`): never what the app keeps of another workspace or of a preview dropped. What each is for,
+// its fields, what it holds and how it links; a card's fields by their labels; the links a card's type needs and it lacks.
+// Pure: no React, no Firebase.
+import { aType, findType, inFlow, type CardTypeDef, type TypeRelation } from '../../model/cardTypes'
+import type { Card } from '../../model/cards'
+import type { Edge } from '../../model/edges'
+import { isOwnTypeId, ownTypeDef } from '../../model/ownTypes'
+import { a } from '../../model/words'
+import { estimateTokens, oneLine, q } from './text'
+import type { ReadWs } from './types'
+
+// In the flow's order (D-517): each after those it links to, else as made.
+export function readOwnTypes(ws: Pick<ReadWs, 'cardTypes'>): CardTypeDef[] {
+  return inFlow(
+    (ws.cardTypes ?? [])
+      .filter((d) => d && isOwnTypeId(d.id) && typeof d.name === 'string')
+      .sort((x, y) => (x.createdAt ?? 0) - (y.createdAt ?? 0))
+      .map(ownTypeDef),
+  )
+}
+
+// A field: its label, and a choice's values or its kind, each on one line and cut; then its key (`=amount`), which
+// update_card_type's steps name it by.
+const fieldWords = (f: CardTypeDef['fields'][number]) =>
+  `${f.kind === 'choice' ? `${oneLine(f.label, 30)} [${(f.options ?? []).slice(0, 12).map((o) => oneLine(o, 30)).join('|')}]` : `${oneLine(f.label, 30)} (${f.kind})`} =${oneLine(f.key, 30)}`
+
+// Its list inside (phase 4.2): what a row is, its fields (create_list_row's values).
+const listWords = (t: CardTypeDef) => {
+  const l = t.lists[0]
+  return l ? ` · a list of ${oneLine(l.many, 30)} inside (rows: name${(l.fields ?? []).map((f) => `, ${fieldWords(f)}`).join('')})` : ''
+}
+
+// The types it links to, by id, with the kind of link; `needed` when every card of it needs one.
+const linkWords = (t: CardTypeDef) => (t.relations.length ? ` · links to: ${t.relations.map((r) => `${r.to} (${r.kind}${r.expected ? ', needed' : ''})`).join(', ')}` : '')
+
+const short = (t: CardTypeDef) => `${t.id} ${q(t.name, 30)}${t.meaning ? ` (${q(t.meaning, 120)})` : ''}`
+export const typeText = (t: CardTypeDef) => `${short(t)}${t.fields.length ? ` fields: ${t.fields.map(fieldWords).join(', ')}` : ''}${t.abilities.holds ? ' · holds cards (fields.memberIds)' : ''}${listWords(t)}${linkWords(t)}`
+
+// What the map says of them: each on a line, whole; past this many tokens only what each is and its links, and `get`
+// with a type's id says the rest.
+const TYPES_TOKENS = 1500
+export function typesBlock(own: readonly CardTypeDef[]): string[] {
+  if (!own.length) return []
+  const head = "Card types of this workspace's own (beside the six)"
+  const whole = [`${head}:`, ...own.map((t) => `- ${typeText(t)}`)]
+  if (estimateTokens(whole.join('\n')) <= TYPES_TOKENS) return whole
+  return [`${head}; get(a type's id) for its fields:`, ...own.map((t) => `- ${short(t)}${linkWords(t)}`)]
+}
+
+// A card's own fields by their labels (`Decision go`): those on its face, or all of them. Nothing for one left empty.
+export function fieldsSaid(c: Card, own: ReadonlyMap<string, CardTypeDef>, o: { all?: boolean; max?: number } = {}): string[] {
+  const t = own.get(c.type)
+  if (!t) return []
+  return t.fields
+    .filter((f) => o.all || t.face.rows.includes(f.key))
+    .flatMap((f) => {
+      const v = c.values?.[f.key]
+      return v === undefined || v === null || v === '' ? [] : [`${oneLine(f.label, 30)} ${oneLine(String(v), o.max ?? 40)}`]
+    })
+}
+
+// The links a card's type needs and this card lacks (D-517; the six's `expected` ones alike), to types still there.
+export function linksLacking(c: Card, links: readonly Edge[], cards: ReadonlyMap<string, Card>, own: ReadonlyMap<string, CardTypeDef>): TypeRelation[] {
+  const def = own.get(c.type) ?? (isOwnTypeId(c.type) ? undefined : findType(c.type))
+  return (def?.relations ?? []).filter(
+    (r) => r.expected && (own.has(r.to) || (!isOwnTypeId(r.to) && !!findType(r.to))) && !links.some((e) => e.fromId === c.id && e.kind === r.kind && cards.get(e.toId)?.type === r.to),
+  )
+}
+export const lackWords = (r: TypeRelation, own: ReadonlyMap<string, CardTypeDef>) => `needs a ${r.kind} link to ${own.has(r.to) ? a(oneLine(own.get(r.to)!.name, 30)) : aType(r.to)}`

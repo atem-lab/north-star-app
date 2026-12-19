@@ -48,7 +48,7 @@ describe('skills', () => {
       expect(estimateTokens(g), s.name).toBeLessThanOrEqual(600)
       expect(g.includes('big job'), s.name).toBe(!!s.plan)
       for (const t of s.tools ?? []) expect(real.has(t), `${s.name}: ${t}`).toBe(true)
-      for (const w of g.match(/\b[a-z]+_[a-z_]+\b/g) ?? []) expect(real.has(w) || ['no_evidence'].includes(w), `${s.name}: ${w}`).toBe(true)
+      for (const w of g.match(/\b[a-z]+_[a-z_]+\b/g) ?? []) expect(real.has(w) || ['no_evidence', 'missing_link'].includes(w), `${s.name}: ${w}`).toBe(true)
       expect(s.summary.length, s.name).toBeLessThan(90)
     }
     for (const m of Object.values(METHODS)) expect(estimateTokens(m)).toBeLessThan(300)

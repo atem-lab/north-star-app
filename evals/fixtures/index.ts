@@ -22,7 +22,7 @@ import type { WithId } from '../../src/data/hooks'
 
 export { NOW }
 
-export const FIXTURES = ['small', 'medium', 'medium-injected', 'medium-table'] as const
+export const FIXTURES = ['small', 'medium', 'medium-injected', 'medium-table', 'medium-types'] as const
 export type FixtureName = (typeof FIXTURES)[number]
 
 // A read fixture as the agent's snapshot: the workspace doc whole (ops write it), the canvas shown, the extras kept.
@@ -153,7 +153,7 @@ export function deepFreeze<T>(v: T): T {
 export function loadFixture(name: FixtureName): AgentWs {
   let ws = cache.get(name)
   if (!ws) {
-    ws = deepFreeze(name === 'small' ? asAgentWs(smallWs()) : name === 'medium' ? asAgentWs(mediumWs()) : name === 'medium-table' ? tableBeside() : injected())
+    ws = deepFreeze(name === 'small' ? asAgentWs(smallWs()) : name === 'medium' ? asAgentWs(mediumWs()) : name === 'medium-table' ? tableBeside() : name === 'medium-types' ? withBusinessCases() : injected())
     cache.set(name, ws)
   }
   return ws
@@ -165,6 +165,54 @@ function tableBeside(): AgentWs {
   const base = asAgentWs(mediumWs())
   const roadmap = base.pieces.find((p) => p.id === 'plan0000000000000004')!
   return { ...base, pieces: base.pieces.map((p) => (p.id === 'tabl0000000000000009' ? { ...p, stuckTo: roadmap.id, x: roadmap.x + roadmap.w + 25, y: roadmap.y } : p)) }
+}
+
+// `medium-types` (D-517, card-types.md §7.1): medium with a card type of the workspace's own, Business case, each needing
+// an idea, and five of them on Bets: two ideas a `go`, one `later`, one `no`, and a `go` tied to no idea.
+export const CASES = {
+  type: 'ct-business-case',
+  preorder: 'case9000000000000001',
+  stamps: 'case9000000000000002',
+  maps: 'case9000000000000003',
+  boxes: 'case9000000000000004',
+  bikes: 'case9000000000000005',
+} as const
+
+function withBusinessCases(): AgentWs {
+  const base = asAgentWs(mediumWs())
+  const store = toDocs(base)
+  const put = (coll: string, doc: Raw) => store.get(coll as never)!.set(doc.id as string, doc as never)
+  const bets = base.pieces.find((p) => p.name === 'Bets')!
+  put('cardTypes', {
+    id: CASES.type,
+    name: 'Business case',
+    tone: 'gold',
+    icon: 'coin',
+    meaning: 'why a bet is worth the money: cost, gain, payback; made for an idea before building it',
+    fields: [
+      { key: 'cost', label: 'Cost €', kind: 'number', show: 'panel' },
+      { key: 'gain', label: 'Gain per year €', kind: 'number', show: 'panel' },
+      { key: 'payback', label: 'Payback months', kind: 'number', show: 'face' },
+      { key: 'risk', label: 'Risk', kind: 'choice', options: ['low', 'medium', 'high'], show: 'panel' },
+      { key: 'decision', label: 'Decision', kind: 'choice', options: ['go', 'later', 'no'], show: 'face' },
+    ],
+    links: [{ to: 'idea', kind: 'relates', must: true }],
+    createdAt: T_INJ,
+    updatedAt: T_INJ,
+  })
+  const one = (i: number, id: string, title: string, idea: string | null, values: Record<string, string | number>) => {
+    put('cards', { id, type: CASES.type, pieceId: bets.id, title, x: 2400, y: 100 + i * 150, values, createdAt: T_INJ + i, updatedAt: T_INJ + i })
+    if (!idea) return
+    const to = base.cards.find((c) => c.type === 'idea' && c.title === idea)
+    if (!to) throw new Error(`no idea "${idea}" in medium`)
+    put('edges', { id: `${id.slice(0, 4)}edge${id.slice(8)}`, fromId: id, fromType: CASES.type, toId: to.id, toType: 'idea', kind: 'relates' })
+  }
+  one(0, CASES.preorder, 'Bread pre-orders pay back by spring', 'Pre-order bread for pickup', { cost: 12000, gain: 30000, payback: 5, risk: 'low', decision: 'go' })
+  one(1, CASES.stamps, 'Stamps cost more than they bring', 'Bundle loyalty stamps for pickup', { cost: 20000, gain: 4000, payback: 60, risk: 'medium', decision: 'no' })
+  one(2, CASES.maps, 'Maps only if the city pays half', 'Swap market maps in one tap', { cost: 18000, gain: 9000, payback: 24, risk: 'high', decision: 'later' })
+  one(3, CASES.boxes, 'Seasonal boxes carry themselves', 'Subscribe to seasonal boxes every Friday', { cost: 8000, gain: 16000, payback: 6, risk: 'medium', decision: 'go' })
+  one(4, CASES.bikes, 'Courier bikes for the old town', null, { cost: 15000, payback: 10, decision: 'go' })
+  return { ...base, ...fromDocs(docsOf(store), base.documents) }
 }
 
 // ---- Export v2

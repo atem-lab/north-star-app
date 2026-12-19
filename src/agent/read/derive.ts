@@ -1,6 +1,6 @@
 // What the read layer works out once per snapshot (kept while the snapshot object is the same): lookups by id, each
 // plane's cards at their spots there, facts, folds, links and tasks by card, people's names, today.
-import { typeCan } from '../../model/cardTypes'
+import { typeCan, type CardTypeDef } from '../../model/cardTypes'
 import type { Card } from '../../model/cards'
 import { factsOf, type Facts } from '../../model/cardFacts'
 import { foldsOf, type Folds } from '../../model/cardInside'
@@ -16,6 +16,7 @@ import type { WithId } from '../../data/hooks'
 import type { Evidence } from '../../data/evidence'
 import type { CompetitorFeature } from '../../data/competitorFeatures'
 import { listOf, type ListRow } from '../../model/ownTypes'
+import { readOwnTypes } from './ownTypes'
 import type { ReadWs } from './types'
 import { defang } from './text'
 
@@ -37,6 +38,8 @@ export type Derived = {
   rowsOf: Map<string, ListRow[]>
   // Each made type's list by its id, as the workspace holds it.
   listsOf: Map<string, NonNullable<ReturnType<typeof listOf>>>
+  // The workspace's own card types by id, in the flow's order (D-517).
+  ownTypes: Map<string, CardTypeDef>
   docs: Map<string, ReadWs['documents'][number]>
   // Each plane's cards at their spot there (a card brought from elsewhere with `on` set).
   onPlane: Map<string, Card[]>
@@ -160,6 +163,7 @@ export function derive(ws: ReadWs): Derived {
     rowsById: new Map((ws.listRows ?? []).map((r) => [r.id, r])),
     rowsOf,
     listsOf: new Map((ws.cardTypes ?? []).flatMap((t) => (listOf(t) ? [[t.id, listOf(t)!] as const] : []))),
+    ownTypes: new Map(readOwnTypes(ws).map((t) => [t.id, t])),
     docs,
     onPlane,
     planesOf: planes,

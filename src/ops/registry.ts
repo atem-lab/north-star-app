@@ -248,7 +248,7 @@ export const OPS: OpDef[] = [
         links: { type: 'array', items: obj({ to: s('a card'), kind: kindArg('as drawn when left out'), label: s(), reverse: b('the link points at the new card') }, ['to']) },
         parts: { type: 'array', description: 'parts: new cards of its type, each part of it', items: { anyOf: [s('its title'), obj({ title: s(), fields: cardFields }, ['title'])] } },
         evidence: { type: 'array', items: obj(evidenceArgs, ['kind', 'text', 'stance']) },
-        values: { type: 'object', description: "a workspace type's own fields, by label: { \"Revenue\": 4000 }" },
+        values: { type: 'object', description: "a workspace type's own fields, by label: { \"Revenue\": 4000 }; only what the workspace or the person says, the rest left out and named in your answer" },
         handle,
       },
       ['type', 'plane'],
@@ -278,7 +278,7 @@ export const OPS: OpDef[] = [
   {
     name: 'update_card_type',
     kind: 'card',
-    summary: "Change a workspace's own card type: its name, colour, meaning, or its fields by steps naming each by its key (add, rename, drop, turn, place, choices, order; the keys are in the map); its cards follow.",
+    summary: "Change a workspace's own card type: its name, colour, meaning, or its fields by steps naming each by its key (add, rename, drop, turn, place, choices, order; the keys are in the map), or how it links to other types; its cards follow.",
     args: obj(
       {
         type: s('its id (ct-…)'),
@@ -296,6 +296,13 @@ export const OPS: OpDef[] = [
         order: { type: 'array', items: s(), description: 'field keys in the order they show; those left out keep theirs after' },
         holds: { type: 'boolean', description: 'its cards hold other cards; false: each lets go of what it held (the cards stay)' },
         list: { ...obj({ one: s(), many: s(), groupBy: s('a choice field of the list, by key; null: none') }), description: 'its list inside: switched on with one (what a row is called), renamed, grouped; null switches it off and deletes every row (a delete: give a why)' },
+        links: {
+          ...obj({
+            set: { type: 'array', items: obj({ to: s('the type it goes to: one of the six, or a ct-… id'), kind: kindArg('relates when left out'), must: { type: 'boolean', description: 'every card of this type needs one' }, there: s("what the other card's panel calls them; left out: this type's plural") }, ['to']) },
+            drop: { type: 'array', items: s(), description: 'the types it no longer links to' },
+          }),
+          description: 'how its cards link to other types: new or changed, and taken away. Links already drawn stay',
+        },
         listFields: { type: 'object', description: "its list's fields by the same steps as the type's (add, rename, drop, turn, choices, order), by key" },
       },
       ['type'],

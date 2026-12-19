@@ -147,6 +147,13 @@ function typeWordIn(ws: WorkspaceCtx, type: string | undefined): string {
   return own ? ownTypeDef(own).name : type ? typeWord(type) : 'card'
 }
 
+// How a type links, in a preview: the others by name (`links to idea (for, every one needs it)`).
+function linksSaid(ws: WorkspaceCtx, type: string): string {
+  const doc = (ws.cardTypes ?? []).find((t) => t.id === type)
+  const links = doc ? ownTypeDef(doc).relations : []
+  return links.length ? `links to ${links.map((r) => `${oneLine(typeWordIn(ws, r.to), 30)} (${r.kind}${r.expected ? ', every one needs it' : ''})`).join(', ')}` : 'links to no type'
+}
+
 // A list's row in a preview: what its list calls one (`product`) and its name; `row` when the list is gone.
 export function rowWords(ws: WorkspaceCtx, row: Pick<ListRow, 'cardId' | 'values'>): { one: string; name: string; label: (key: string) => string | undefined } {
   const type = ws.cards.find((c) => c.id === row.cardId)?.type
@@ -315,7 +322,7 @@ function wordsOf(n: Named, ids: Ids | undefined, id: string, ch: Change, item: R
   switch (ch.kind) {
     case 'cardTypes':
       // The op's label names it (`add card type Partner`): its words are what it means.
-      return ch.change === 'added' && typeof item.meaning === 'string' && item.meaning ? q(item.meaning, 80) : `${v} card type ${q(String(item.name ?? ''), 50)}`
+      return ch.change === 'added' && typeof item.meaning === 'string' && item.meaning ? q(item.meaning, 80) : `${v} card type ${q(String(item.name ?? ''), 50)}${fs.includes('links') ? `: ${linksSaid(n.ws, id)}` : ''}`
     case 'edges': {
       const e = item as { fromId?: string; toId?: string; kind?: string }
       return `${ch.change === 'added' ? 'new link' : ch.change === 'removed' ? 'link removed' : 'link changed'} ${e.kind ?? ''}: ${cardName(n, e.fromId)} → ${cardName(n, e.toId)}${fields}`
