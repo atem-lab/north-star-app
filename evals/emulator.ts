@@ -12,15 +12,19 @@
 // which only the emulator accepts) with the workspace doc's roles giving the acting person their role; the auth
 // emulator signs in as the fixture's person (an unsigned custom token, accepted only by the emulator); listeners on every
 // collection (as the app has: history reads the cache); the start read back from Firestore (what graders compare with).
+import './startFirebase'
 import { signInWithCustomToken } from 'firebase/auth'
 import { collection, doc, getDocFromServer, getDocsFromServer, onSnapshot, query, waitForPendingWrites, where, type Unsubscribe } from 'firebase/firestore'
-import { db, firebase, useEmulators } from '../src/data/firebase'
+import { firebase, useEmulators } from '../src/data/firebase'
+import { db } from '../src/data/store'
 import { apply } from '../src/ops/firestore'
 import { undo, useHistory } from '../src/data/history'
 import { OpsRefused, type OpError } from '../src/ops/types'
-import { toDocs } from '../src/ops/docs'
+import { docsOf, toDocs } from '../src/ops/docs'
 import { toChangeDoc } from '../src/model/changeLog'
-import { fromDocs, WS_COLLECTIONS, type Docs, type RawDoc } from '../src/model/fromDocs'
+import { COMPETITOR_FEATURES } from '../src/model/cardMove'
+import { fromDocs, TYPE_OF_COLLECTION, WS_COLLECTIONS, type Docs, type RawDoc } from '../src/model/fromDocs'
+import { stored } from '../tests/unit/fixtures/stored'
 import type { Role } from '../src/data/model'
 import type { AgentWs } from '../src/agent/contract'
 import type { Writer } from './env'
@@ -30,6 +34,10 @@ import { readDocBody, type DocBody } from '../src/data/documents'
 export const PROJECT = 'demo-north-star'
 const FIRESTORE = 'http://127.0.0.1:8080'
 const BASE = `projects/${PROJECT}/databases/(default)/documents`
+
+// What Firestore keeps (functions/src/agent/workspace.ts' STORED): the six's cards are in `cards`, competitors' features in
+// `items`, and the rules refuse their old collections (card-types.md step 2.8).
+const STORED = WS_COLLECTIONS.filter((c) => !Object.hasOwn(TYPE_OF_COLLECTION, c) && c !== COMPETITOR_FEATURES)
 
 export type Emulated = { start: AgentWs; write: Writer; undo: () => Promise<AgentWs>; close: () => void; wid: string; readBody: (id: string) => Promise<DocBody | null> }
 
@@ -51,11 +59,7 @@ async function seed(wid: string, start: AgentWs, uid: string, role: Role) {
   const { id: _w, ...workspace } = start.workspace as unknown as Record<string, unknown>
   const roles = { ...(start.workspace.roles ?? {}), [uid]: role }
   writes.push({ update: { name: `${BASE}/workspaces/${wid}`, fields: fieldsOf({ ...workspace, roles, memberIds: [...new Set([...(start.workspace.memberIds ?? []), uid])] }) } })
-  for (const c of WS_COLLECTIONS)
-    for (const [id, d] of store.get(c) ?? []) {
-      const { id: _i, ...fields } = d as Record<string, unknown>
-      writes.push({ update: { name: `${BASE}/workspaces/${wid}/${c}/${id}`, fields: fieldsOf(fields) } })
-    }
+  for (const [c, id, fields] of stored(docsOf(store))) writes.push({ update: { name: `${BASE}/workspaces/${wid}/${c}/${id}`, fields: fieldsOf(fields) } })
   // Documents and their text (agent-bugs 25): read_document loads a body from here, through the rules, as the app does.
   for (const [id, d] of store.get('documents') ?? []) {
     const { id: _i, ...fields } = d as Record<string, unknown>
@@ -88,9 +92,11 @@ async function signIn(uid: string) {
 // The workspace read back from the server, as the listeners' converters make it (the fixture's extras kept: members,
 // messages, document text, me, now; documents aren't a workspace collection here).
 async function readBack(wid: string, base: AgentWs): Promise<AgentWs> {
-  const docs = Object.fromEntries(
-    await Promise.all(WS_COLLECTIONS.map(async (c) => [c, (await getDocsFromServer(collection(db(), 'workspaces', wid, c))).docs.map((d) => ({ ...d.data(), id: d.id }) as RawDoc)])),
-  ) as Docs
+  const none = Object.fromEntries(WS_COLLECTIONS.map((c) => [c, [] as RawDoc[]]))
+  const kept = Object.fromEntries(
+    await Promise.all(STORED.map(async (c) => [c, (await getDocsFromServer(collection(db(), 'workspaces', wid, c))).docs.map((d) => ({ ...d.data(), id: d.id }) as RawDoc)])),
+  )
+  const docs = { ...none, ...kept } as Docs
   const w = await getDocFromServer(doc(db(), 'workspaces', wid))
   // The agent notes (S16), the one document ops write: read back with their text, the fixture's others kept.
   const notes = await getDocFromServer(doc(db(), 'workspaces', wid, 'documents', NOTES_ID))
@@ -124,7 +130,7 @@ export async function emulate(start: AgentWs, o: { role: Role; uid?: string; tag
   // Listeners on every collection, as the app keeps them (history.ts reads the cache), waited for once.
   const offs: Unsubscribe[] = []
   await Promise.all(
-    [...WS_COLLECTIONS.map((c) => collection(db(), 'workspaces', wid, c)), doc(db(), 'workspaces', wid)].map(
+    [...STORED.map((c) => collection(db(), 'workspaces', wid, c)), doc(db(), 'workspaces', wid)].map(
       (ref) =>
         new Promise<void>((res, rej) => {
           let first = true

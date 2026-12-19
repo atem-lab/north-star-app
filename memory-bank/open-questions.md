@@ -67,3 +67,8 @@ _Q-041 (situations: the page, the pictures, when) was answered in D-472: the use
 _Q-042 (card types made by people) was answered by D-499._
 
 _Q-043 (media: pictures, video, sites and embeds) was answered by D-514: the user took the recommendations._
+
+### Q-044 · later · The agent's inner screen
+Five directions tried (clean chat, shown on the canvas, a page for every answer, the bench, the work you gave it). The
+user, 2026-12-19: the normal chat stays for now, these are kept to look at and talk over later. What each is, with its
+cost, and the preview: docs/specs/agent-inside.md. **Recommendation:** on the canvas in the box, a page in the whole window.

@@ -82,8 +82,10 @@ and takes the mark away. Not checked: production's sign-in with Google, a phone,
   that failed stays and says so. Settings' own window, account and display stay with the workspaces page (they are
   its HUD). Measured on the build, gzipped: the workspaces page in all 419 → 409 KB. The 31 KB once written here was
   the whole Settings file; 16 KB of it is the window and the kit's parts the page needs anyway. It is not fetched
-  ahead (the future task below), so its first opening waits for about 4 KB and what it brings. Still there: the
-  motion library (about 40 KB gzipped of the React file) is in the first load for `MotionConfig`.
+  ahead (the future task below), so its first opening waits for about 4 KB and what it brings. The motion
+  library's `motion` component (about 40 KB gzipped of the React file: drag, layout) left the first load 2026-12-19: only
+  the curtain's line used it, which is CSS and a short fade now. What stays is `AnimatePresence` and `usePresence`;
+  importing `motion` or `m` anywhere the first load reaches brings it all back, and the budget refuses it.
 - **A future task (the user, 2026-12-03): fetching ahead as one rule for every "when opened" part.** A part opened
   later (settings' agent page, the agent, the editor, the PDF reader, importing, the backoffice) could be fetched
   before it is opened: while the page is idle, or when the pointer or the keyboard comes near what opens it. Today

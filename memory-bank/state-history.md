@@ -1954,3 +1954,16 @@ on main; pushed by another session's push; the rules deployed 2026-12-18, the wo
 - `to` in update_card_type and change_card_type is a type, never a card of that title.
 - Evals: fixture `medium-types`, tasks types-01 to 07. On the stub: 135 tasks, references pass, wrong ones all fail, cut
   and resumed too. Not run on a real model: the user's credit.
+- The evals' `--emulator` and `--server` modes had been broken since D-494 (Firebase started by the page) and step 2.8 (the
+  six's old collections refused): evals/startFirebase.ts starts it, evals/emulator.ts seeds and reads `cards` and `items`.
+  Both 135 tasks, 0 failed, 14 unjudged (`--server` takes about 13 minutes: a new session before every step).
+
+## Done (41 KB off every first load, 2026-12-19)
+- The curtain's line was the only user of motion's `motion` component, which brought its drag and layout code (41 KB
+  gzipped) with the landing. It is `rise` (Enter.module.css) and a 200 ms fade now; `MotionConfig` went with it.
+  First load 202.5 → 161.3 KB, the workspaces page → 657.1, a workspace → 927.5; budgets lowered to 165, 665, 935.
+- Checked: tsc, 1731 unit tests, the static checks, situations 94, flows 66, measure:loads within its baseline; the line
+  watched frame by frame in headless Chrome (comes, goes, asked for again while leaving, reduced motion). Not by eye.
+- Next, measured on a throwaway build: the agent as a part, its orb at once: about 93 KB off a workspace. To solve: ⌘J,
+  `/` and `?agent=` before it's here, a run going on the server, asking for it ahead; then preview.ts apart from the
+  canvas, about 25 KB more (reckoned from the imports, not built).

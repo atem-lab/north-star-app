@@ -92,4 +92,5 @@ Each one is shipped whole: gallery, lesson, flow and situation with it, checked 
   at its foot.
 - What the tabs of the right column hold (above). Before step 4.
 - Where a working agent is seen when the box is closed: recommended, the orb goes on saying it.
-- The agent's own screen (answers, proposals, jobs) comes after this, in its own round.
+- The agent's own screen (answers, proposals, jobs) comes after this: the chat stays as it is for now, five
+  directions parked for later (2026-12-19, Q-044, [agent-inside.md](agent-inside.md)).

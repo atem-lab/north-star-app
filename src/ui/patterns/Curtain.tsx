@@ -6,13 +6,14 @@
 // under it, and a WebGL context draws into one canvas only (the kit's carve takes the canvas's own). It lives only
 // while the curtain is up, and both read one clock and one dim (sceneClock.ts), so the two are one picture.
 import type { Carve as KitBackdrop, MaskMode } from '@atem-lab/kit/carve.js'
-import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { AnimatePresence, usePresence } from 'motion/react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useCurtain } from '../../state/curtain'
 import { useKitBackdrop } from '../../backdrop/Backdrop'
 import { isReducedMotion } from '../../state/motion'
 import { stepBackdropDim } from '../../backdrop/sceneClock'
 import styles from './Curtain.module.css'
+import { DUR } from '../foundation/motionTokens'
 import { Spinner } from '../primitives/Spinner'
 import { faultPoint } from '../../situations/faults'
 
@@ -32,8 +33,6 @@ export function Curtain({ field = true }: { field?: boolean }) {
   const setRevealed = useCurtain((s) => s.setRevealed)
   const busy = Object.keys(holds).length > 0
   const status = Object.values(holds)[0]
-  // Read as it draws: the line comes and goes with the holds, which draw it again.
-  const reduced = isReducedMotion()
 
   const [mounted, setMounted] = useState(true)
   const sweep = useRef<Sweep>({ phase: 'covered', startedAt: 0 })
@@ -119,25 +118,35 @@ export function Curtain({ field = true }: { field?: boolean }) {
       )}
       <AnimatePresence>
         {mounted && !revealing && (
-          <motion.div
-            key="status"
-            className={styles.status}
-            role="status"
-            aria-live="polite"
-            // Under reduced motion it's there and gone at once: no rise, no fade (`initial` false: it starts where it goes).
-            initial={!reduced && { opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0, transition: { delay: booting.current ? 0.3 : 0.1 } }}
-            exit={{ opacity: 0, transition: { duration: reduced ? 0 : 0.2 } }}
-          >
+          <StatusLine key="status" booting={booting.current}>
             <Spinner className={styles.spinner} />
             <span>{status ?? 'ready'}</span>
-          </motion.div>
+          </StatusLine>
         )}
       </AnimatePresence>
     </>
   )
 }
 
+// What it waits for, risen into place (Curtain.module.css) and faded as the curtain goes; under reduced motion there and
+// gone at once. Never the library's `motion` component: it brings 40 KB gzipped of drag and layout with the first load.
+function StatusLine({ booting, children }: { booting: boolean; children: ReactNode }) {
+  const line = useRef<HTMLDivElement>(null)
+  const [present, gone] = usePresence()
+  useEffect(() => {
+    if (present) return
+    if (!line.current || isReducedMotion()) return gone()
+    // From wherever the entrance had brought it.
+    const fade = line.current.animate({ opacity: 0 }, { duration: DUR.fast, easing: 'ease-out', fill: 'forwards' })
+    fade.onfinish = gone
+    return () => fade.cancel()
+  }, [present, gone])
+  return (
+    <div ref={line} className={styles.status} data-booting={booting} role="status" aria-live="polite">
+      {children}
+    </div>
+  )
+}
 
 // The copy itself: the kit's backdrop on a transparent canvas, masked cell by cell as the sweep goes.
 function CurtainCanvas({ onFrame, field }: { onFrame: (b: KitBackdrop) => void; field: boolean }) {
