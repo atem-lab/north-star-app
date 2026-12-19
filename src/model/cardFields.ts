@@ -6,6 +6,7 @@
 import type { Card } from './cards'
 import { findType, inFlow, ownTypes, type CardTypeDef, type TypeField } from './cardTypes'
 import { norm } from './words'
+import type { CardField } from './shapes'
 
 export type OwnRef = `ct-${string}:${string}`
 const OWN_REF = /^ct-[a-z0-9-]{1,40}:[a-z0-9-]{1,128}$/
@@ -15,6 +16,9 @@ const partsOf = (ref: OwnRef): [string, string] => {
   const at = ref.indexOf(':')
   return [ref.slice(0, at), ref.slice(at + 1)]
 }
+
+// What a deck's columns and rows may come from: every card's own choices, or a made type's.
+export type DeckField = CardField | OwnRef
 
 export type FieldAt = { ref: OwnRef; type: CardTypeDef; field: TypeField }
 // The type and the field a reference names, while both are there.
@@ -32,7 +36,7 @@ export function ownFields(choices = false): FieldAt[] {
   return inFlow(ownTypes()).flatMap((type) => type.fields.filter((f) => !choices || (f.kind === 'choice' && !!f.options?.length)).map((field) => ({ ref: ownRef(type.id, field.key), type, field })))
 }
 
-const GONE_FIELD = 'a field that is gone'
+export const GONE_FIELD = 'a field that is gone'
 // What a field is called where it's used: its label (`Price`), or with its type (`Revenue · Price`) where several
 // types' fields stand together.
 export const fieldName = (ref: string): string => (isOwnRef(ref) ? (fieldAt(ref)?.field.label ?? GONE_FIELD) : ref)

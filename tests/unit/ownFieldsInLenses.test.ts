@@ -9,6 +9,10 @@ import { choicesOf, rowsOf } from '../../src/model/source'
 import { cleanPiece } from '../../src/model/clean'
 import { columnFrom, rulesFrom } from '../../src/ops/table'
 import { fixtureDocs, wsFrom, ALICE, T } from './fixtures/ws'
+import { deckSetupFrom } from '../../src/ops/deck'
+import { updateCardType } from '../../src/ops/cardTypes'
+import { boxPatch, byColumn, columnsOf, heldCards, rowFields, sourceFor } from '../../src/model/kanbanCards'
+import type { KanbanSetup } from '../../src/data/tasks'
 import type { OpCtx } from '../../src/ops/types'
 import type { Card } from '../../src/model/cards'
 
@@ -63,6 +67,60 @@ describe('a made type’s field in a table', () => {
     const p = cleanPiece({ kind: 'table', x: 0, y: 0, w: 500, h: 500, name: 't', table: { rows: { rules: [{ field: DECISION, values: ['open'] }], items: [] }, cols: [{ id: 'c1', field: PRICE }, { id: 'c2', field: 'ct-a:b.c', name: 'x' }] } } as never, T, { piece: (v: unknown) => v, card: (v: unknown) => v } as never) as { table?: TableSetup } | null
     expect(p?.table?.cols.map((c) => c.field)).toEqual([PRICE, undefined])
     expect(p?.table?.rows.rules[0].field).toBe(DECISION)
+  })
+})
+
+describe('a deck by a made type’s choice', () => {
+  const SIZE = 'ct-revenue:size' as const
+  const SIZED: CardTypeDoc = { ...REVENUE, fields: [...REVENUE.fields!, { key: 'size', label: 'Size', kind: 'choice', options: ['S', 'L'] }] }
+  const deck = (k: object) => ({ kanban: { cols: [], holds: 'cards', ...k } as unknown as KanbanSetup })
+  beforeAll(() => showOwnTypes([SIZED, RISK].map(ownTypeDef)))
+
+  it('holds its type’s cards, a column a value, no value first', () => {
+    const held = heldCards(deck({ colField: DECISION }), CARDS)
+    expect(held.map((c) => c.id)).toEqual(['a', 'b', 'c'])
+    const cols = columnsOf(DECISION, held)
+    expect(cols.map((c) => c.id)).toEqual(['-', 'open', 'go', 'no go'])
+    expect([...byColumn(DECISION, cols, held)].map(([k, l]) => [k, l.map((c) => c.id)])).toEqual([['-', ['c']], ['open', ['b']], ['go', []], ['no go', ['a']]])
+  })
+  it('a drop writes the value, both fields at once; into no value, it clears', () => {
+    expect(boxPatch(CARDS[1], DECISION, 'go', SIZE, 'L')).toEqual({ values: { decision: 'go', size: 'L' } })
+    expect(boxPatch(CARDS[1], DECISION, '-', undefined, '')).toEqual({ values: { decision: null } })
+    expect(boxPatch(CARDS[1], DECISION, 'open', undefined, '')).toBeNull()
+    expect(boxPatch(CARDS[3], DECISION, 'go', undefined, '')).toBeNull()
+    expect(boxPatch({ ...CARDS[1], type: 'feature' } as Card, 'impact', 'high', undefined, '')).toEqual({ fields: { impact: 'high' } })
+  })
+  it('a field that is gone, or a number, holds nothing', () => {
+    for (const f of ['ct-revenue:gone', PRICE]) expect(heldCards(deck({ colField: f }), CARDS)).toEqual([])
+  })
+  it('rows only from the same cards’ fields; which cards follows the field', () => {
+    expect(rowFields(DECISION)).toEqual([SIZE])
+    expect(rowFields('effort')).toEqual(['status', 'impact', 'priority'])
+    const features = { rules: [{ field: 'type' as const, values: ['feature'] }], items: [] }
+    expect(sourceFor(DECISION, features).rules).toEqual([{ field: 'type', values: ['ct-revenue'] }])
+    expect(sourceFor('impact', features)).toBe(features)
+    expect(sourceFor(DECISION, { rules: [], items: [] }).rules).toEqual([])
+  })
+  it('the agent makes one by `Type: Field`, its cards unsaid', () => {
+    const s = deckSetupFrom(opCtx(), 'create_piece', { holds: 'cards', col_field: 'Revenue: Decision' })
+    expect(s).toMatchObject({ holds: 'cards', colField: DECISION, source: { rules: [{ field: 'type', values: ['ct-revenue'] }] } })
+    const ctx = opCtx()
+    showOwnTypes([SIZED, RISK].map(ownTypeDef))
+    expect(() => deckSetupFrom(ctx, 'create_piece', { holds: 'cards', col_field: DECISION, row_field: 'impact' })).toThrow(/no card has both/)
+  })
+  it('a value written anew is followed by rules and box names', () => {
+    const ctx = opCtx()
+    const rule = { field: DECISION, values: ['open', 'go'] }
+    const ws = { ...ctx.ws, pieces: [
+      { id: 't1', kind: 'table', table: { rows: { rules: [rule], items: [] }, cols: [] } },
+      { id: 'k1', kind: 'kanban', kanban: { cols: [], holds: 'cards', colField: DECISION, source: { rules: [rule], items: [] }, names: [{ col: 'open', row: '', name: 'x' }] } },
+      { id: 'k2', kind: 'kanban', kanban: { cols: [], holds: 'cards', colField: 'status', names: [{ col: 'open', row: '', name: 'x' }] } },
+    ] } as unknown as typeof ctx.ws
+    const plan = updateCardType({ ...ctx, ws }, { type: 'ct-revenue', choices: [{ key: 'decision', rename: [{ from: 'open', to: 'Waiting' }] }] })
+    const lens = plan.writes.filter((w) => w.coll === 'pieces') as unknown as { id: string; patch: Record<string, unknown> }[]
+    expect(lens.map((w) => w.id)).toEqual(['t1', 'k1'])
+    expect(lens[0].patch['table.rows']).toMatchObject({ rules: [{ values: ['Waiting', 'go'] }] })
+    expect(lens[1].patch).toMatchObject({ 'kanban.source': { rules: [{ values: ['Waiting', 'go'] }] }, 'kanban.names': [{ col: 'Waiting' }] })
   })
 })
 

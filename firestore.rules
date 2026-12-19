@@ -207,6 +207,12 @@ service cloud.firestore {
         && optIn(t, 'rows', ['kanban', 'assignee', 'card']);
     }
 
+    // What a deck's columns and rows may come from: every card's choices, or a workspace's own type's by its type and
+    // key (src/model/cardFields.ts).
+    function deckField(f) {
+      return f in ['status', 'impact', 'effort', 'priority'] || (f is string && f.matches('ct-[a-z0-9-]{1,40}:[a-z0-9-]{1,128}'));
+    }
+
     function validKanban(k) {
       return k is map
         && k.keys().hasOnly(['cols', 'rows', 'holds', 'source', 'colField', 'rowField', 'names'])
@@ -216,9 +222,9 @@ service cloud.firestore {
         // Cards instead of tasks (D-268): which (a lens's source), its columns from one of their fields.
         && optIn(k, 'holds', ['cards'])
         && (!('source' in k) || validSource(k.source))
-        && optIn(k, 'colField', ['status', 'impact', 'effort', 'priority'])
+        && (!('colField' in k) || deckField(k.colField))
         // Its rows from another field, and names for its boxes (D-269).
-        && optIn(k, 'rowField', ['status', 'impact', 'effort', 'priority'])
+        && (!('rowField' in k) || deckField(k.rowField))
         && (!('names' in k) || (k.names is list && k.names.size() <= 40));
     }
 

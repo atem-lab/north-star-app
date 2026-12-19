@@ -483,6 +483,9 @@ function cleanTimeline(v: unknown) {
   return compact({ rows: oneOf(obj(v)?.rows, TIMELINE_ROWS) })
 }
 
+// What a deck's columns or rows come from: one of every card's fields, or a made type's by its reference.
+const deckField = (v: unknown) => (isOwnRef(v) ? v : oneOf(v, CARD_FIELDS))
+
 // Holding cards (D-268): which (its source) and the field its columns come from.
 function cleanKanban(v: unknown, ids: Ids) {
   const seen = new Set<string>()
@@ -501,9 +504,9 @@ function cleanKanban(v: unknown, ids: Ids) {
     rows: oneOf(obj(v)?.rows, KANBAN_ROWS),
     holds: cards,
     source: obj(v)?.source ? cleanSource(obj(v)!.source, ids) : undefined,
-    colField: oneOf(obj(v)?.colField, CARD_FIELDS),
+    colField: deckField(obj(v)?.colField),
     // Its rows and its boxes' names (D-269).
-    rowField: oneOf(obj(v)?.rowField, CARD_FIELDS),
+    rowField: deckField(obj(v)?.rowField),
     names: boxNames(obj(v)?.names),
   })
 }

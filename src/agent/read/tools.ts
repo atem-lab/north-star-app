@@ -13,6 +13,7 @@ import { statusOf } from '../../model/source'
 import { confidenceFor } from '../../model/cardFacts'
 import { entriesOf, nounOf, type MatrixSetup } from '../../model/matrix'
 import { tableRows } from '../../model/lens'
+import { fieldFullName } from '../../model/cardFields'
 import { colFullName, colName, type TableSetup } from '../../model/table'
 import { packageTree, byCategory } from '../../model/cardInside'
 import { sectionHolds, cardBoxes, piecesShown } from '../../model/textPlace'
@@ -734,7 +735,7 @@ function pieceText(ws: ReadWs, ids: Ids, d: Derived, p: P, full: boolean): strin
   }
   if (kind === 'kanban') {
     const k = p.kanban as KanbanSetup | undefined
-    if (k?.holds === 'cards') lines.push(`holds cards from: ${k.source?.rules.length ? k.source.rules.map((r) => ruleWords(ids, d, r)).join(' and ') : 'every card'}; columns by ${k.colField ?? 'status'}${k.rowField ? `, rows by ${k.rowField}` : ''}${k.names?.length ? `; named boxes: ${k.names.map((n) => `${n.col}×${n.row} "${n.name}"`).join(', ')}` : ''}`)
+    if (k?.holds === 'cards') lines.push(`holds cards from: ${k.source?.rules.length ? k.source.rules.map((r) => ruleWords(ids, d, r)).join(' and ') : 'every card'}; columns by ${fieldFullName(k.colField ?? 'status')}${k.rowField ? `, rows by ${fieldFullName(k.rowField)}` : ''}${k.names?.length ? `; named boxes: ${k.names.map((n) => `${n.col}×${n.row} "${n.name}"`).join(', ')}` : ''}`)
     else {
       lines.push(`columns: ${(k?.cols ?? []).map((c, i) => `${String(i + 1).padStart(2, '0')} ${c.name}${c.done ? ' (finished)' : ''}${c.limit ? ` (limit ${c.limit})` : ''}`).join(', ')}${k?.rows ? ` · lanes by ${k.rows}` : ''}`)
       if (full) {

@@ -10,6 +10,7 @@ import { cellView, entriesOf, isOpen, nounOf, readCell, readingOf, tops, CONFIDE
 import { cellAt, cellsByKey, colName, fieldText, readOwn, sortedRows, type Column, type FieldCtx, type TableSetup } from '../../model/table'
 import { axisEntries, tableRows } from '../../model/lens'
 import type { Row } from '../../model/source'
+import { fieldName } from '../../model/cardFields'
 import { axisOf, byBox, byColumn, heldCards, rowFieldOf, scorer, boxKey } from '../../model/kanbanCards'
 import { pageText } from '../../model/findIndex'
 import type { KanbanSetup } from '../../data/tasks'
@@ -277,7 +278,7 @@ function cardDeckView(ws: ReadWs, ids: Ids, d: Derived, p: P, page = 1): ToolRes
     const by = byColumn(field, cols, cards)
     for (const c of cols) {
       const list = by.get(c.id) ?? []
-      lines.push(`## ${field} ${c.name} (${list.length})`)
+      lines.push(`## ${fieldName(field)} ${c.name} (${list.length})`)
       for (const x of list) lines.push(`- ${short(x)}`)
     }
   } else {
@@ -288,7 +289,7 @@ function cardDeckView(ws: ReadWs, ids: Ids, d: Derived, p: P, page = 1): ToolRes
         const list = boxes.get(boxKey(c.id, r.id)) ?? []
         if (!list.length) continue
         const name = k.names?.find((n) => n.col === c.id && n.row === r.id)?.name
-        lines.push(`## ${field} ${c.name} × ${rowField} ${r.name}${name ? ` "${name}"` : ''} (${list.length})`)
+        lines.push(`## ${fieldName(field)} ${c.name} × ${fieldName(rowField)} ${r.name}${name ? ` "${name}"` : ''} (${list.length})`)
         for (const x of list) lines.push(`- ${short(x)}`)
       }
   }

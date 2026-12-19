@@ -90,9 +90,10 @@ const rankOf = (t: string) => {
   const i = TYPE_ORDER.indexOf(t as Card['type'])
   return i < 0 ? TYPE_ORDER.length : i
 }
+export const byType = (a: Card, b: Card) => rankOf(a.type) - rankOf(b.type) || (a.type === b.type ? 0 : a.type < b.type ? -1 : 1)
 // The chain's order (D-045), the workspace's own types after it (each kept together), then by title, unnamed last.
 const byChain = (a: Card, b: Card) =>
-  rankOf(a.type) - rankOf(b.type) || (a.type === b.type ? 0 : a.type < b.type ? -1 : 1) || (a.title ? (b.title ? a.title.localeCompare(b.title) : -1) : b.title ? 1 : 0)
+  byType(a, b) || (a.title ? (b.title ? a.title.localeCompare(b.title) : -1) : b.title ? 1 : 0)
 
 // The rules' cards, then what was added by hand. A card added by hand that the rules already bring shows once; a card
 // that's gone is left out (its cells stay, and come back with ⌘Z). `fromRules` false: only what was added by hand.

@@ -35,7 +35,7 @@ import { create } from 'zustand'
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
 import { passes, useKanbanFilter } from './kanbanFilter'
-import { addTask, CARD_FIELDS, setKanbanSetup, COL_NAME_MAX, LIMIT_MAX, deleteColumn, deleteTasks, emptyKanban, KANBAN_COLS_MAX, moveTasks, orderBetween, setKanbanRows, KANBAN_ROWS, type KanbanRows, type TaskMove, setKanbanCols, shownTasks, TASK_TITLE_MAX, tasksIn, today, type KanbanCol, type KanbanSetup, type Task } from '../../../data/tasks'
+import { addTask, setKanbanSetup, COL_NAME_MAX, LIMIT_MAX, deleteColumn, deleteTasks, emptyKanban, KANBAN_COLS_MAX, moveTasks, orderBetween, setKanbanRows, KANBAN_ROWS, type KanbanRows, type TaskMove, setKanbanCols, shownTasks, TASK_TITLE_MAX, tasksIn, today, type KanbanCol, type KanbanSetup, type Task } from '../../../data/tasks'
 import { newId } from '../../../data/matrix'
 import { useAuth } from '../../../data/auth'
 import { useCanvasView, type Bounds, type PlaneCam } from '../canvas/viewStore'
@@ -61,7 +61,8 @@ import { Assignee } from '../cards/Assignee'
 import { ghostStyle, holdOnBoard, nearestTo, useBoardDrag, useFolds, type Held } from './boardDrag'
 import { learnable } from '../panels/TaskPanel'
 import { CardKanbanView, toggleOrder, useOrderOn } from './CardKanban'
-import { FIELD_NAME, isPriorities, rowFieldOf } from '../../../model/kanbanCards'
+import { fieldFullName, fieldName } from '../../../model/cardFields'
+import { isPriorities, rowFieldOf, rowFields } from '../../../model/kanbanCards'
 import { useKanbanSizes } from '../canvas/sizes'
 import { useMeasuredSize } from '../canvas/useMeasuredSize'
 import { KEY, keepLocal, readLocal } from '../../../state/local'
@@ -650,16 +651,15 @@ export function KanbanLanes({ piece, editor }: { piece: WithId<Piece>; editor: b
   if (kanbanOf(piece).holds === 'cards') {
     const setup = kanbanOf(piece)
     const row = rowFieldOf(setup)
-    const fields = CARD_FIELDS.filter((f) => f !== (setup.colField ?? 'status'))
     return (
       <DrawerPick
         id={`rows:${piece.id}`}
         label="rows"
         title="its rows: by another of the cards' fields"
         disabled={!editor}
-        options={[{ value: '', label: 'none' }, ...fields.map((f) => ({ value: f as string, label: FIELD_NAME[f] }))]}
+        options={[{ value: '', label: 'none' }, ...rowFields(setup.colField ?? 'status').map((f) => ({ value: f as string, label: fieldFullName(f) }))]}
         value={row ?? ''}
-        onPick={(f) => f !== (row ?? '') && void setKanbanSetup(wid, piece.id, { rowField: (f || undefined) as typeof row }, f ? `a deck’s rows by ${FIELD_NAME[f as NonNullable<typeof row>]}` : 'no rows on a deck')}
+        onPick={(f) => f !== (row ?? '') && void setKanbanSetup(wid, piece.id, { rowField: (f || undefined) as typeof row }, f ? `a deck’s rows by ${fieldName(f)}` : 'no rows on a deck')}
       />
     )
   }

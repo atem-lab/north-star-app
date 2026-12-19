@@ -1,5 +1,6 @@
 import { example } from '../../../gallery/example'
 import { onCanvas, PAZAR } from '../../../gallery/canvas'
+import { withDeals } from '../../../gallery/panels'
 import { emptyKanban } from '../../../data/tasks'
 import { KANBAN_TEMPLATES } from '../../../model/kanbanCards'
 import type { WithId } from '../../../data/hooks'
@@ -9,6 +10,13 @@ const AT = PAZAR.workspace.createdAt + 9 * 24 * 3600 * 1000
 const deck = (id: string, name: string, t: number): WithId<Piece> => ({ id, kind: 'kanban', x: 0, y: 1550, w: 1500, h: 700, name, kanban: { ...emptyKanban(), ...KANBAN_TEMPLATES[t].setup() }, createdAt: AT, updatedAt: AT })
 const PRIORITIES = deck('k-priorities', '08 Priorities', KANBAN_TEMPLATES.findIndex((t) => t.key === 'priorities'))
 const with_ = (p: WithId<Piece>) => (ws: typeof PAZAR) => ({ ...ws, pieces: [...ws.pieces, p] })
+
+// Decks by a made type's choices (D-499 phase 8): the deals by stage, × size; and one whose field is gone.
+const dealDeck = (id: string, name: string, kanban: Partial<NonNullable<Piece['kanban']>>): WithId<Piece> => ({ ...deck(id, name, 0), kanban: { ...emptyKanban(), holds: 'cards', source: { rules: [{ field: 'type', values: ['ct-deal'] }], items: [] }, ...kanban } })
+const BY_STAGE = dealDeck('k-stage', '08 Deals', { colField: 'ct-deal:stage' })
+const BY_BOTH = dealDeck('k-both', '08 Deals', { colField: 'ct-deal:stage', rowField: 'ct-deal:size', names: [{ col: 'trial', row: 'large', name: 'worth a visit', tone: 'good' }] })
+const GONE = dealDeck('k-gone', '08 Deals', { colField: 'ct-deal:gone' })
+const dealt = (p: WithId<Piece>) => onCanvas({ only: [p.id], change: (ws) => with_(p)(withDeals(ws)), focus: p.id })
 
 export default example({
   name: 'Cards deck',
@@ -25,5 +33,8 @@ export default example({
         return [[tpl.name, onCanvas({ only: [d.id], change: with_(d), focus: d.id, note: tpl.hint })]]
       }),
     ),
+    'a made type’s choice': dealt(BY_STAGE),
+    'a made type’s choices, both ways': dealt(BY_BOTH),
+    'its field is gone': dealt(GONE),
   },
 })

@@ -72,7 +72,7 @@ export const withSupplier = (ws: Ws): Ws => {
 }
 // A workspace's own type read by the lenses (D-499 phase 8): its cards with a number, two choices and a list inside,
 // beside Pazar's, on 01 Lunch.
-export const DEAL: CardTypeDoc = {
+const DEAL: CardTypeDoc = {
   id: 'ct-deal',
   name: 'Deal',
   tone: 'gold',
@@ -87,14 +87,14 @@ export const DEAL: CardTypeDoc = {
   list: { one: 'need', fields: [] },
 }
 const deal = (n: number, title: string, values: Record<string, string | number>): Card => ({ id: `o-deal-${n}`, type: 'ct-deal' as Card['type'], pieceId: P.lunch, title, x: 1250, y: 25 + n * 125, values })
-export const DEALS: Card[] = [
+const DEALS: Card[] = [
   deal(0, 'Factory canteen', { price: 1200, stage: 'trial', size: 'large' }),
   deal(1, 'Studio Nord', { price: 90, stage: 'signed', size: 'small' }),
   deal(2, 'City library', { price: 340, stage: 'first call', size: 'medium' }),
   deal(3, 'Harbour offices', { stage: 'first call', size: 'large' }),
   deal(4, 'Print shop Weber', {}),
 ]
-export const DEAL_ROWS: ListRow[] = [
+const DEAL_ROWS: ListRow[] = [
   { id: 'need-invoice', cardId: 'o-deal-0', list: 'rows', values: { name: 'One invoice a month' }, createdAt: 1 },
   { id: 'need-allergens', cardId: 'o-deal-0', list: 'rows', values: { name: 'Allergens on every dish' }, createdAt: 2 },
   { id: 'need-card', cardId: 'o-deal-1', list: 'rows', values: { name: 'Pay by card' }, createdAt: 3 },

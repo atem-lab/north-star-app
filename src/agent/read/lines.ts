@@ -196,7 +196,7 @@ export function pieceSays(ws: ReadWs, ids: Ids, p: P): string {
       const k = p.kanban as KanbanSetup | undefined
       if (k?.holds === 'cards') {
         const cards = heldCards(p, ws.cards)
-        return `holds cards: ${count(cards.length, 'card')} by ${k.colField ?? 'status'}${k.rowField ? ` × ${k.rowField}` : ''}${k.source?.rules.length ? ` (${k.source.rules.map((r) => ruleWords(ids, d, r)).join(' and ')})` : ''}`
+        return `holds cards: ${count(cards.length, 'card')} by ${fieldFullName(k.colField ?? 'status')}${k.rowField ? ` × ${fieldFullName(k.rowField)}` : ''}${k.source?.rules.length ? ` (${k.source.rules.map((r) => ruleWords(ids, d, r)).join(' and ')})` : ''}`
       }
       const { line, tasks } = deckCounts(ws, p)
       const late = tasks.filter((t) => overdue(t, isFinished(t, d.doneCols), d.today)).length

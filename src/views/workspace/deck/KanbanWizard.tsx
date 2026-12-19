@@ -4,6 +4,7 @@
 // how many cards each gets. `make the kanban` puts it at the middle of the canvas, in edit mode. Escape or a click outside
 // leaves it; Enter goes to the next step, ⌘Enter makes it (D-250). Nothing is written until it's made.
 import { emptyKanban, type KanbanSetup } from '../../../data/tasks'
+import { fieldName } from '../../../model/cardFields'
 import { useWs } from '../canvas/context'
 import { WizardShell } from '../../../ui/patterns/WizardShell'
 import { useKanbanUi, type KanbanTab } from './Kanban'
@@ -40,7 +41,7 @@ function Wizard() {
 
   const make = () => {
     const t = KANBAN_TEMPLATES.find((x) => x.key === template)
-    const name = t && t.key !== 'tasks' ? t.name : cardsHere ? `cards by ${field}` : undefined
+    const name = t && t.key !== 'tasks' ? t.name : cardsHere ? `cards by ${fieldName(field)}` : undefined
     return makeFromWizard(close, wid, 'kanban', pieces, draft, name)
   }
   const tab: KanbanTab = step === 1 ? 'holds' : 'cols'

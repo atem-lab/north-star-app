@@ -41,9 +41,9 @@ export type KanbanSetup = {
   // What it holds (D-268): tasks (unset) or cards; for cards, which (a source) and the field its columns come from.
   holds?: 'cards'
   source?: Source
-  colField?: CardField
+  colField?: DeckField
   // Its rows (D-269, holding cards): none or another field; and names for its boxes (a column × a row).
-  rowField?: CardField
+  rowField?: DeckField
   names?: BoxName[]
 }
 // A box's name (D-269): small in its corner; `good` washes the box green, `bad` sets its name in magenta.
@@ -51,7 +51,7 @@ export type BoxName = { col: string; row: string; name: string; tone?: 'good' | 
 // The cards' fields a kanban's columns can come from (D-268): src/model/shapes.ts (S3).
 export { CARD_FIELDS } from '../model/shapes'
 export type { CardField } from '../model/shapes'
-import type { CardField } from '../model/shapes'
+import type { DeckField } from '../model/cardFields'
 import { BOX_NAMES_MAX, BOX_NAME_MAX, KANBAN_COLS_MAX, COL_NAME_MAX, TASK_TITLE_MAX, CHECK_MAX, LABELS_MAX, LABEL_MAX, LIMIT_MAX } from '../model/limits'
 import { PRIORITIES as TASK_PRIORITIES } from '../model/cards'
 import { TIMELINE_ROWS, KANBAN_ROWS } from '../model/shapes'

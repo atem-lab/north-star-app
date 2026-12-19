@@ -125,9 +125,9 @@ export function deleteCards(wid: string, list: Card[], _edges: Edge[] = [], labe
   return runUi(wid, (ctx) => [{ ...deleteThings(ctx, { ids: present(ctx, [...list.map((c) => c.id), ...labels.map((l) => l.id)]), everywhere: true }), label }], { label })
 }
 
-// The same fields on several cards, one undo step (a selection's tag).
-export function updateCards(wid: string, list: { card: Card; fields: Partial<CardFields> }[], what: string) {
-  return runUi(wid, (ctx) => list.map((x) => updateCardOp(ctx, { card: x.card.id, fields: x.fields })), { label: what })
+// The same fields on several cards, one undo step (a selection's tag); `values` a made type's, null clearing one.
+export function updateCards(wid: string, list: { card: Card; fields?: Partial<CardFields>; values?: Record<string, unknown> }[], what: string) {
+  return runUi(wid, (ctx) => list.map((x) => updateCardOp(ctx, { card: x.card.id, fields: x.fields, values: x.values })), { label: what })
 }
 
 // Copies of cards (and text, D-229) on a plane, moved by `by`, with the links between them (D-227: paste, duplicate):
