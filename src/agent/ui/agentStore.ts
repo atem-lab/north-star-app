@@ -903,6 +903,14 @@ export function byWhereLines(items: ChangeLine[]): [string, ChangeLine[]][] {
   return [...out]
 }
 
+// To see something on the canvas: the box again, if it was the whole window (D-516), and only once it stands in its
+// place, so what is shown lands clear of it.
+export async function seeCanvas() {
+  if (get().mode !== 'full') return
+  useAgent.setState({ mode: 'box' })
+  for (let i = 0; i < 2; i++) await new Promise((r) => requestAnimationFrame(r)) // kit-ok: two frames, drawn and placed; no loop
+}
+
 // ---- What the UI calls
 
 export const agentActions = {
@@ -1038,10 +1046,8 @@ export const agentActions = {
     const st = previewState()
     setCurrent(item)
     if (!i || !st) return
-    // Seen on the canvas: the box again, if it was the whole window (D-516).
-    if (get().mode === 'full') useAgent.setState({ mode: 'box' })
     const go = goOf(i, st.ws)
-    if (go) void agentUi.show(go.id, { ...(go.plane ? { plane: go.plane } : {}), ...(go.canvas ? { canvas: go.canvas } : {}), ...(go.focus ? { focus: true } : {}) }).catch(() => {})
+    void seeCanvas().then(() => go && agentUi.show(go.id, { ...(go.plane ? { plane: go.plane } : {}), ...(go.canvas ? { canvas: go.canvas } : {}), ...(go.focus ? { focus: true } : {}) })).catch(() => {})
   },
   accept: () => dispatch({ type: 'accept' }),
   discard: () => dispatch({ type: 'discard' }),

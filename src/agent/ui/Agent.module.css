@@ -42,6 +42,15 @@
   pointer-events: none;
 }
 
+/* A job's steps over the prompt take from the conversation's room, never more of the canvas. */
+.box:is([data-dock='home'], [data-dock='free']):not([data-full]) {
+  max-height: min(var(--box-max, 100vh), 58vh);
+}
+
+.box:is([data-dock='home'], [data-dock='free']):not([data-full]) .job {
+  max-height: 24vh;
+}
+
 /* The whole window but the spine (a phone's bar at the foot). */
 .box[data-full] {
   left: var(--sheet-rail-w);

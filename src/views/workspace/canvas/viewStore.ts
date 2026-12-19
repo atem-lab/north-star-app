@@ -127,11 +127,11 @@ export function planeArea() {
   const { size, beside, split } = useCanvasView.getState()
   const a = canvasArea()
   const w = beside ? Math.round(a.w * split) : a.w
-  // Never less than half of it, whatever stands over it.
+  // Never less than half of its width or a third of its height, whatever stands over it.
   const over = covered()
   const left = Math.min(w / 2, over.left)
   const right = beside ? 0 : Math.min(w / 2, over.right)
-  return { x: a.x + left, w: w - left - right, h: size.h - Math.min(size.h / 2, over.foot) }
+  return { x: a.x + left, w: w - left - right, h: size.h - Math.min((size.h * 2) / 3, over.foot) }
 }
 
 // What stands over the canvas for now (the agent's box, D-516): how much of its foot, its left and its right it takes.
