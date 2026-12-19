@@ -1139,7 +1139,7 @@ function ReportLine({ entry }: { entry: Extract<Entry, { kind: 'report' }> }) {
 // What it wrote is saved to the documents (D-383): a documents list shows it (it shows every document you can see).
 // With none on this canvas it shows nowhere, so the report says so and offers one, never made unasked (a shared canvas).
 function NoList({ docs }: { docs: { id: string }[] }) {
-  const { wid, workspace, pieces, spots, cards, documents } = useWs()
+  const { wid, workspace, pieces, spots, cards, listRows, documents } = useWs()
   const { user } = useAuth()
   if (!docs.length || !user) return null
   const role = workspace.roles[user.id]
@@ -1151,7 +1151,7 @@ function NoList({ docs }: { docs: { id: string }[] }) {
   const add = () => {
     // The page beside the column would cover where it lands.
     useDocUi.setState({ reading: null, draft: null, editing: false, beside: false })
-    void addPiece(wid, 'documents', canvasCenter(wid), shownPieces(here, cards))
+    void addPiece(wid, 'documents', canvasCenter(wid), shownPieces(here, cards, listRows))
   }
   return (
     <span className={styles.noList}>

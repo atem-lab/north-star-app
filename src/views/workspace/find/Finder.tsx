@@ -130,10 +130,10 @@ function Panel() {
 
   // What the tables, matrices and lists hold, kept until their data changes.
   // `places`: a table's rows and a matrix's axes read which planes a card is on (isOnPlane).
-  const held = useMemo(() => new Map(), [ws.pieces, ws.cards, ws.places, ws.cells, ws.documents, fieldText, user?.id])
+  const held = useMemo(() => new Map(), [ws.pieces, ws.cards, ws.listRows, ws.places, ws.cells, ws.documents, fieldText, user?.id])
   const groups: Group[] = useMemo(() => {
     if (going) {
-      const places = placesIn(here, shownPieces(piecesOn(ws.canvas, ws.pieces, ws.spots), ws.cards), ws.labels.filter((l) => l.pieceId !== CANVAS || canvasTextOn(ws.canvas)(l)), ws.workspace.name)
+      const places = placesIn(here, shownPieces(piecesOn(ws.canvas, ws.pieces, ws.spots), ws.cards, ws.listRows), ws.labels.filter((l) => l.pieceId !== CANVAS || canvasTextOn(ws.canvas)(l)), ws.workspace.name)
       if (!places.length) return []
       return [
         {
@@ -175,7 +175,7 @@ function Panel() {
       )
       for (const g of groups) all.push(other ? { ...g, space: `${c}:${g.space}`, title: `${name} / ${g.title}`, rows: g.rows.map(tag) } : g)
       // Pieces by their names, as places, first.
-      for (const p of shownPieces(pieces, ws.cards)) {
+      for (const p of shownPieces(pieces, ws.cards, ws.listRows)) {
         if (!p.name || !matchesIn(p.name, re, 1).length) continue
         const kind = kindOfPiece(p)
         const place = { id: p.id, space: CANVAS, label: p.name, glyph: PIECE_GLYPH[kind], box: p, whole: true }

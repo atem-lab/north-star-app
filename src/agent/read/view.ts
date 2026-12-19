@@ -128,13 +128,13 @@ function planeView(ws: ReadWs, ids: Ids, d: Derived, p: P, page = 1): ToolResult
 const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\n/g, ' ')
 const headOf = (ids: Ids, e: Entry) => (e.parent ? `↳ ${oneLine(e.name, 30)}` : e.card ? `${ids.short('card', e.card.id)} ${oneLine(e.card.title, 30)}` : oneLine(e.name, 30) || '(unnamed)')
 
-function stepText(m: MatrixSetup, c: Cell | undefined, rolled?: boolean): string {
+function stepText(m: MatrixSetup, c: Cell | undefined, rolled?: string): string {
   if (!c) return ''
   // As the matrix draws it (Matrix.tsx' CellBox): `—` only where the matrix allows it, `~`/`?` only where it asks.
   if (m.notRelevant && c.notRelevant) return '—'
   const r = readCell(m, c)
   let v = r.step ? `${r.step.glyph} ${r.step.label}` : r.number !== undefined ? `${+r.number.toFixed(2)}${m.unit ? ` ${m.unit}` : ''}` : r.text ? oneLine(r.text, 30) : ''
-  if (rolled && v) v += ' (from criteria)'
+  if (rolled && v) v += ` (from ${rolled})`
   const mark = m.confidence && c.confidence ? CONFIDENCE_MARK[c.confidence] : ''
   return `${v}${mark ? ` ${mark}` : ''}`
 }
@@ -152,8 +152,8 @@ const COLS_PAGE = 8
 function matrixView(ws: ReadWs, ids: Ids, d: Derived, p: P, page = 1, colPage = 1): ToolResult {
   const m = p.matrix as MatrixSetup | undefined
   if (!m) return { text: `${title(ids, d, p)} · not set up` }
-  const rows = entriesOf(m.rows, ws.cards)
-  const cols = entriesOf(m.cols, ws.cards)
+  const rows = entriesOf(m.rows, ws.cards, ws.listRows)
+  const cols = entriesOf(m.cols, ws.cards, ws.listRows)
   const at = cellsByKey(ws.cells, p.id)
   const get = (r: string, c: string) => cellAt(at, r, c)
   const shown = (r: Entry, c: Entry) => cellView(p.id, m, get, r, c)
@@ -162,7 +162,7 @@ function matrixView(ws: ReadWs, ids: Ids, d: Derived, p: P, page = 1, colPage = 
   const notes: string[] = []
   const say = (r: Entry, c: Entry) => {
     const v = shown(r, c)
-    let s = stepText(m, v, v?.rolled)
+    let s = stepText(m, v, v?.rolled ? ((r.subs ? m.rows : m.cols).unfold === 'list' ? 'its list' : 'criteria') : undefined)
     if (v?.notes) {
       notes.push(`*${notes.length + 1} ${headOf(ids, r)} × ${headOf(ids, c)}: ${oneLine(v.notes, 200)}`)
       s += ` *${notes.length}`
@@ -171,8 +171,8 @@ function matrixView(ws: ReadWs, ids: Ids, d: Derived, p: P, page = 1, colPage = 
   }
   const totals = !!m.reading
   // What nobody meets (D-133's white space, Matrix.tsx' ◇): a criterion scored across and met nowhere; its card counts them.
-  const allRows = axisEntries(m.rows, ws.cards)
-  const allCols = axisEntries(m.cols, ws.cards)
+  const allRows = axisEntries(m.rows, ws.cards, ws.listRows)
+  const allCols = axisEntries(m.cols, ws.cards, ws.listRows)
   const openOf = (which: 'rows' | 'cols', key: string) =>
     isOpen(m, which === 'rows' ? tops(allCols).map((c) => cellView(p.id, m, get, { key }, c)) : tops(allRows).map((r) => cellView(p.id, m, get, r, { key })))
   const headOfEntry = (which: 'rows' | 'cols', e: Entry) => {

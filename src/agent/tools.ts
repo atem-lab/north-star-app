@@ -263,8 +263,8 @@ function matchNotes(env: AgentEnv): string[] {
   for (const p of ws.pieces) {
     const m = p.matrix as MatrixSetup | undefined
     if (had.has(p.id) || kindOfPiece(p) !== 'matrix' || !m || m.cell !== 'scale') continue
-    const rows = new Set(entriesOf(m.rows, ws.cards).map((e) => e.key))
-    const cols = new Set(entriesOf(m.cols, ws.cards).map((e) => e.key))
+    const rows = new Set(entriesOf(m.rows, ws.cards, ws.listRows).map((e) => e.key))
+    const cols = new Set(entriesOf(m.cols, ws.cards, ws.listRows).map((e) => e.key))
     const matches = ws.comparisons.filter((x) => x.competitorFeatureId && rows.has(x.featureId) && cols.has(x.competitorId))
     if (!matches.length) continue
     const cells = ws.cells.filter((c) => c.matrixId === p.id && c.value !== undefined)

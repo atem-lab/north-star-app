@@ -33,7 +33,7 @@ export type EvidenceKind = (typeof EVIDENCE_KINDS)[number]
 
 // matrix.ts
 // What a card can unfold into; only a feature's criteria for now (later its parts, a competitor's features).
-export const UNFOLDS = ['criteria'] as const
+export const UNFOLDS = ['criteria', 'list'] as const
 export type Unfold = (typeof UNFOLDS)[number]
 export const TONES = ['dim', 'fg', 'cyan', 'yellow', 'magenta', 'green', 'blue'] as const
 export type Tone = (typeof TONES)[number]

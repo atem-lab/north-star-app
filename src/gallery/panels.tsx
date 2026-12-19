@@ -128,3 +128,12 @@ export const withHolder = (ws: Ws): Ws => {
   showOwnTypes([ownTypeDef(RELEASE)])
   return { ...ws, cardTypes: [RELEASE], cards: [...ws.cards, HOLDER] }
 }
+// The deals down a matrix's side, one open on what it needs (D-499 phase 8), its cell read from them.
+export const DEALS_MATRIX = (ws: Ws): Ws => {
+  const was = ws.pieces.find((p) => p.id === P.matrix)!.matrix!
+  const cell = (row: string, col: string, step: number) => ({ id: `${P.matrix}_${row}_${col}`, matrixId: P.matrix, row, col, value: was.steps[step].id, updatedAt: 1 })
+  return {
+    ...dealsIn(P.matrix, { name: 'Deals on what we have', matrix: { ...was, rows: { type: 'ct-deal' as Card['type'], items: [], unfold: 'list', open: ['o-deal-0'] }, cols: { items: [{ id: 'd-now', name: 'today' }, { id: 'd-next', name: 'next release' }], noun: 'when' } } })(ws),
+    cells: [cell('o-deal-0~need-invoice', 'd-now', 3), cell('o-deal-0~need-allergens', 'd-now', 0), cell('o-deal-0~need-allergens', 'd-next', 2), cell('o-deal-1~need-card', 'd-now', 2), cell('o-deal-2', 'd-now', 1)],
+  }
+}

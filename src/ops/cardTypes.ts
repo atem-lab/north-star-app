@@ -12,6 +12,7 @@ import type { AnyType } from '../model/cards'
 import { DELETE, isDelete, type Delete, type OpCtx, type Plan, type Write } from './types'
 import { handleOf, refuse } from './util'
 import { linksAfter, linksWithout } from './typeLinks'
+import { rowsGone } from './lens'
 
 const OP = 'create_card_type'
 
@@ -381,7 +382,7 @@ function listChange(ctx: OpCtx, had: CardTypeDoc, args: UpdateCardTypeArgs, patc
   if (args.list === null) {
     if (!was) return []
     patch.list = DELETE
-    return rows.map((r): Write => ({ coll: 'items', id: r.id, del: true }))
+    return rowsGone(ctx, rows)
   }
   if (!was && !args.list?.one) refuse(UPDATE, `${had.name} has no list yet`, 'switch one on with list: { one: "what a row is called" }')
   const read = was ? listOf(had)! : undefined

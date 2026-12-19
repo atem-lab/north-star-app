@@ -387,7 +387,8 @@ function cleanAxis(v: unknown, ids: Ids) {
   const a = obj(v) ?? {}
   const plane = a.plane === undefined ? undefined : (ids.piece(a.plane) ?? str(a.plane, ID_MAX))
   return compact({
-    type: oneOf(a.type, CARD_TYPES),
+    // One of the six, or a workspace's own (D-499 phase 8).
+    type: oneOf(a.type, CARD_TYPES) ?? (typeof a.type === 'string' && isOwnTypeId(a.type) ? a.type : undefined),
     plane,
     hide: hidden(a.hide, ids),
     items: items(a.items, ids),

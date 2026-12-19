@@ -4,6 +4,7 @@ import { retype } from '../model/retype'
 import { isOwnTypeId } from '../model/ownTypes'
 import type { OpCtx, Plan, Write } from './types'
 import { refuse, titleField } from './util'
+import { rowsGone } from './lens'
 
 const RETYPE = 'change_card_type'
 
@@ -41,8 +42,8 @@ export function changeCardType(ctx: OpCtx, args: { card: string; to: string }): 
     ...ctx.ws.evidence
       .filter((e) => e.nodeId === card.id)
       .map((e): Write => (r.evidence.into === 'follows' ? { coll: 'evidence', id: e.id, patch: { nodeType: to.id, updatedAt: now } } : { coll: 'evidence', id: e.id, del: true })),
-    // Its list's rows, written into its notes (phase 4.3).
-    ...r.rows.map((id): Write => ({ coll: 'items', id, del: true })),
+    // Its list's rows, written into its notes (phase 4.3), and what matrices scored them.
+    ...rowsGone(ctx, r.rows.map((id) => ({ id, cardId: card.id }))),
   ]
   return { op: RETYPE, label: `make ${card.title || 'a card'} a ${to.name}`, writes, ids: {}, meta: { kind: 'card', ids: [card.id] } }
 }

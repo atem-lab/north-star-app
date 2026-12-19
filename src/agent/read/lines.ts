@@ -2,7 +2,7 @@
 //   c12 · problem · "Founders can't price" · testing +2 −1 · #pricing · for c3 · ⧉ also on p4 "Rivals"
 import { fieldFullName } from '../../model/cardFields'
 import { clock } from '../../model/words'
-import { faceList, hasField, typeCan } from '../../model/cardTypes'
+import { faceList, hasField, typeCan, typeWord } from '../../model/cardTypes'
 import type { Card } from '../../model/cards'
 import { FOR, READ_ORDER } from '../../model/edges'
 import { kindOf, type Label } from '../../model/labels'
@@ -153,10 +153,10 @@ const axisWords = (ids: Ids, d: Derived, a: MatrixSetup['rows']) => {
   const typed = a.items.filter((i) => !i.cardId).length
   const picked = a.items.filter((i) => i.cardId).length
   const parts: string[] = []
-  if (a.type) parts.push(`every ${a.type}${a.plane && d.pieces.get(a.plane) ? ` on ${ids.short('piece', a.plane)}` : ''}${a.hide?.length ? ` (${a.hide.length} taken out)` : ''}`)
+  if (a.type) parts.push(`every ${typeWord(a.type)}${a.plane && d.pieces.get(a.plane) ? ` on ${ids.short('piece', a.plane)}` : ''}${a.hide?.length ? ` (${a.hide.length} taken out)` : ''}`)
   if (picked) parts.push(count(picked, 'card'))
   if (typed) parts.push(count(typed, 'typed name'))
-  return `${nounOf(a)}: ${parts.join(' + ') || 'nothing yet'}${a.unfold ? ', criteria unfolded' : ''}`
+  return `${nounOf(a)}: ${parts.join(' + ') || 'nothing yet'}${a.unfold ? `, ${a.unfold === 'list' ? 'list rows' : 'criteria'} unfolded` : ''}`
 }
 
 // A rule as words: `type is feature`, `plane is not p2`.
@@ -179,8 +179,8 @@ export function pieceSays(ws: ReadWs, ids: Ids, p: P): string {
     case 'matrix': {
       const m = p.matrix as MatrixSetup | undefined
       if (!m) return 'not set up'
-      const rows = entriesOf(m.rows, ws.cards).length
-      const cols = entriesOf(m.cols, ws.cards).length
+      const rows = entriesOf(m.rows, ws.cards, ws.listRows).length
+      const cols = entriesOf(m.cols, ws.cards, ws.listRows).length
       const filled = ws.cells.filter((c) => c.matrixId === p.id && c.value !== undefined).length
       const cell = m.cell === 'scale' ? `scale ${m.steps.map((s) => s.label).join('/')}` : m.cell === 'number' ? `numbers${m.unit ? ` (${m.unit})` : ''}` : 'text'
       return `${rows} rows (${axisWords(ids, d, m.rows)}) × ${cols} columns (${axisWords(ids, d, m.cols)}) · cells: ${cell} · ${filled} filled`

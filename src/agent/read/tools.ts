@@ -1,7 +1,7 @@
 // The read tools (agent.md §4.4): search, query, get, view, neighbours, read_document, whats_new, and where_am_i for the
 // context's last part. Each is `(ws, ids, args) → { text, more? }`, pure over the snapshot; text stays under ~8k tokens
 // (§7.2 point 4), paged, saying how to narrow. Workspace text is inside <workspace_content> wrappers.
-import { faceList, hasField, hasRole, isMatched, typeCan, typeDef } from '../../model/cardTypes'
+import { faceList, hasField, hasRole, isMatched, typeCan, typeDef, typeWord } from '../../model/cardTypes'
 import { FOR } from '../../model/edges'
 import { linkGraph } from '../../model/graph'
 import { isOnPlane, type Card, ALL_TYPES, ALL_STATUSES, PRIORITIES } from '../../model/cards'
@@ -141,7 +141,7 @@ function index(ws: ReadWs, ids: Ids): Entry[] {
     // A matrix's and a table's cells: their words and notes.
     if (p.kind === 'matrix' || p.kind === 'table') {
       const names = new Map<string, string>()
-      if (p.kind === 'matrix' && p.matrix) for (const e of [...entriesOf(p.matrix.rows, ws.cards), ...entriesOf(p.matrix.cols, ws.cards)]) names.set(e.key, e.card ? `${ids.short('card', e.card.id)} ${oneLine(e.name, 30)}` : oneLine(e.name, 30))
+      if (p.kind === 'matrix' && p.matrix) for (const e of [...entriesOf(p.matrix.rows, ws.cards, ws.listRows), ...entriesOf(p.matrix.cols, ws.cards, ws.listRows)]) names.set(e.key, e.card ? `${ids.short('card', e.card.id)} ${oneLine(e.name, 30)}` : oneLine(e.name, 30))
       if (p.kind === 'table' && p.table) {
         for (const r of tableRows(p.table as TableSetup, ws.cards)) names.set(r.key, r.card ? `${ids.short('card', r.card.id)} ${oneLine(r.name, 30)}` : oneLine(r.name, 30))
         for (const c of (p.table as TableSetup).cols) names.set(c.id, colName(c))
@@ -703,7 +703,7 @@ function cardText(ws: ReadWs, ids: Ids, d: Derived, c: Card, full: boolean): str
   const tasks = d.tasksOf.get(c.id) ?? []
   if (tasks.length) lines.push(`tasks (${tasks.length}):`, ...tasks.slice(0, full ? 30 : 5).map((t) => `- ${taskLine(ws, ids, t, { where: true, card: 'none' })}`))
   if (full) {
-    const lenses = ws.pieces.filter((p) => (p.kind === 'matrix' && p.matrix && [...entriesOf(p.matrix.rows, ws.cards), ...entriesOf(p.matrix.cols, ws.cards)].some((e) => e.card?.id === c.id)) || (p.kind === 'table' && p.table && tableRows(p.table as TableSetup, ws.cards).some((r) => r.card?.id === c.id)))
+    const lenses = ws.pieces.filter((p) => (p.kind === 'matrix' && p.matrix && [...entriesOf(p.matrix.rows, ws.cards, ws.listRows), ...entriesOf(p.matrix.cols, ws.cards, ws.listRows)].some((e) => e.card?.id === c.id)) || (p.kind === 'table' && p.table && tableRows(p.table as TableSetup, ws.cards).some((r) => r.card?.id === c.id)))
     if (lenses.length) lines.push(`shown in: ${lenses.map((p) => `${ids.short('piece', p.id)} ${KIND_NAME[kindOfPiece(p)]} ${q(d.pieceName(p), 40)}`).join(', ')}`)
   }
   const threads = d.threadsOn.get(c.id) ?? []
@@ -722,7 +722,7 @@ function pieceText(ws: ReadWs, ids: Ids, d: Derived, p: P, full: boolean): strin
     const m = p.matrix as MatrixSetup
     for (const [side, ax] of [['rows', m.rows], ['columns', m.cols]] as const) {
       const typed = ax.items.filter((i) => !i.cardId).map((i) => q(i.name, 30))
-      lines.push(`${side}: ${nounOf(ax)}${ax.type ? ` = every ${ax.type}${ax.plane ? ` on ${ids.short('piece', ax.plane)}` : ''}` : ''}${ax.items.some((i) => i.cardId) ? ` + cards ${ax.items.filter((i) => i.cardId).map((i) => ids.short('card', i.cardId!)).join(', ')}` : ''}${typed.length ? ` + typed ${typed.join(', ')}` : ''}${ax.hide?.length ? ` (taken out: ${ax.hide.map((h) => ids.short('card', h)).join(', ')})` : ''}${ax.unfold ? ' · unfolds features into their criteria' : ''}`)
+      lines.push(`${side}: ${nounOf(ax)}${ax.type ? ` = every ${typeWord(ax.type)}${ax.plane ? ` on ${ids.short('piece', ax.plane)}` : ''}` : ''}${ax.items.some((i) => i.cardId) ? ` + cards ${ax.items.filter((i) => i.cardId).map((i) => ids.short('card', i.cardId!)).join(', ')}` : ''}${typed.length ? ` + typed ${typed.join(', ')}` : ''}${ax.hide?.length ? ` (taken out: ${ax.hide.map((h) => ids.short('card', h)).join(', ')})` : ''}${ax.unfold ? ` · unfolds cards into ${ax.unfold === 'list' ? "their list's rows" : 'their criteria'}` : ''}`)
     }
     lines.push(`cells: ${m.cell}${m.cell === 'scale' ? ` (${m.steps.map((s) => `${s.glyph} ${s.label}`).join(', ')})` : ''}${m.unit ? ` in ${m.unit}` : ''}${m.notRelevant ? ' · may be not relevant (—)' : ''}${m.confidence ? ' · how sure (~ ?)' : ''}${m.reading ? ` · totals at ${m.totalsAt ?? 'head'}` : ''}`)
   }

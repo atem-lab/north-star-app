@@ -135,3 +135,21 @@ describe("importing a made type's members and list rows", () => {
     expect(r.skipped).toBe(10)
   })
 })
+
+// A matrix unfolding a made type's cards into their list (D-499 phase 8) files its cells under `card~row`: the row gets a
+// new id on import, and its score follows it.
+it('a score on a list row follows the row to its new id', async () => {
+  const b = bundleWith(1, 1) as unknown as Record<string, unknown[]>
+  b.cardTypes = [{ id: 'ct-t0', name: 'T0', tone: 'gold', list: { one: 'need' }, createdAt: T }]
+  b.items = [{ id: 'r-old', cardId: 'c0', list: 'rows', values: { name: 'Invoices' }, createdAt: T }]
+  b.pieces = [...b.pieces, { id: 'm1', kind: 'matrix', x: 0, y: 0, w: 500, h: 500, name: 'M', createdAt: T, updatedAt: T, matrix: { rows: { type: 'ct-t0', items: [], unfold: 'list' }, cols: { items: [{ id: 'x', name: 'x' }] }, cell: 'number', steps: [] } }]
+  b.cells = [{ id: 'm1_c0~r-old_x', matrixId: 'm1', row: 'c0~r-old', col: 'x', value: 4, updatedAt: T }]
+  await importWorkspace(b as unknown as Bundle, 'u1', 'Ann')
+  const all = batches.flat()
+  const row = all.find((s) => /\/items\//.test(s.path) && s.data.list === 'rows')!
+  const card = all.find((s) => /\/cards\//.test(s.path) && s.data.type === 'ct-t0')!
+  const id = (s: Set) => s.path.split('/').at(-1)!
+  const cell = all.find((s) => /\/cells\//.test(s.path))!
+  expect(id(row)).not.toBe('r-old')
+  expect(cell.data.row).toBe(`${id(card)}~${id(row)}`)
+})

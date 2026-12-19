@@ -24,11 +24,11 @@ export function MatrixWizard() {
 const close = () => useMatrixUi.setState({ wizard: false })
 
 function Wizard() {
-  const { wid, pieces, cards } = useWs()
+  const { wid, pieces, cards, listRows } = useWs()
   const { step, setStep, template, draft, edit, start } = useDraftWizard<MatrixSetup>(TEMPLATES, (s) => s)
   const change: SetPart = (k, v) => edit((d) => ({ ...d, [k]: v }))
-  const rows = entriesOf(draft.rows, cards)
-  const cols = entriesOf(draft.cols, cards)
+  const rows = entriesOf(draft.rows, cards, listRows)
+  const cols = entriesOf(draft.cols, cards, listRows)
 
   const make = () => makeFromWizard(close, wid, 'matrix', pieces, draft, `${nounOf(draft.rows)} × ${nounOf(draft.cols)}`)
 

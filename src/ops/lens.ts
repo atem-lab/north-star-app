@@ -34,7 +34,7 @@ function plan(op: string, label: string, p: P, writes: Write[], ids: Record<stri
 function matrixEntry(ctx: OpCtx, op: string, p: P, which: Which, ref: unknown): Entry {
   const a = p.matrix![which]
   if (typeof ref !== 'string' || !ref) refuse(op, `which ${side(which)}?`, `give its key or name`)
-  const f = findEntry(a, ctx.ws.cards, ref)
+  const f = findEntry(a, ctx.ws.cards, ctx.ws.listRows, ref)
   if ('it' in f) return f.it
   const hidden = hiddenCard(a, ctx.ws.cards, ref)
   if (hidden) refuse(op, `"${hidden.title}" is taken out of the matrix's ${which}`, `bring it back first: axis_add with card ${hidden.id}`)
@@ -98,7 +98,7 @@ export function axisAdd(ctx: OpCtx, args: AxisAddArgs): Plan {
       const hide = src.hide.filter((h) => h !== card.id)
       return plan(op, label, p, [{ coll: 'pieces', id: p.id, patch: { [`${path}.hide`]: hide.length ? hide : DELETE, updatedAt: now } }])
     }
-    const shown = isMatrix ? findEntry(src as Axis, ctx.ws.cards, card.id) : findRow(p.table!, ctx.ws.cards, card.id)
+    const shown = isMatrix ? findEntry(src as Axis, ctx.ws.cards, ctx.ws.listRows, card.id) : findRow(p.table!, ctx.ws.cards, card.id)
     if ('it' in shown && (shown.it as { key: string }).key === card.id) refuse(op, `"${card.title}" is a ${side(which)} already`, 'leave it, or add another card')
     if (items.length >= MAX_ITEMS) refuse(op, `at most ${MAX_ITEMS} added by hand`, isMatrix ? 'use a type instead' : 'use rules instead')
     const item: AxisItem = { id: shortId(ctx), cardType: card.type, cardId: card.id }
@@ -146,6 +146,7 @@ export function axisRemove(ctx: OpCtx, args: AxisRemoveArgs): Plan {
   if (byItem) ((auto = false), (item = byItem), (key = byItem.cardId ?? byItem.id))
   else if (isMatrix) {
     const e = matrixEntry(ctx, op, p, which, args.entry)
+    if (e.parent && (src as Axis).unfold === 'list') refuse(op, `"${e.name}" is a row of "${e.card?.title}"'s list`, `delete the row itself (${e.sub?.id}), or fold the card`)
     if (e.parent) refuse(op, `"${e.name}" is what a feature is judged on`, `take it off the feature: update_card ${e.card?.id} with its criteria without it`)
     ;((auto = e.auto), (item = e.item), (key = e.key))
   } else {
@@ -157,7 +158,7 @@ export function axisRemove(ctx: OpCtx, args: AxisRemoveArgs): Plan {
   const items = src.items.filter((i) => i !== item)
   const after = { ...src, items }
   // Its cells go, unless the card still has its row (the type or the rules bring it too).
-  const still = isMatrix ? axisEntries(after as Axis, ctx.ws.cards).some((e) => e.key === key) : tableRows({ ...p.table!, rows: after as Source }, ctx.ws.cards).some((r) => r.key === key)
+  const still = isMatrix ? axisEntries(after as Axis, ctx.ws.cards, ctx.ws.listRows).some((e) => e.key === key) : tableRows({ ...p.table!, rows: after as Source }, ctx.ws.cards).some((r) => r.key === key)
   const gone = still ? [] : cellsOf(ctx, p.id, which, key, isMatrix)
   return plan(op, label, p, [{ coll: 'pieces', id: p.id, patch: { [`${path}.items`]: clone(items), updatedAt: now } }, ...gone])
 }
@@ -239,6 +240,7 @@ export function axisUpdate(ctx: OpCtx, args: AxisUpdateArgs): Plan {
   let item = byItem
   if (!item) {
     const e = isMatrix ? matrixEntry(ctx, op, p, which, args.entry) : tableRow(ctx, op, p, args.entry)
+    if ((e as Entry).parent && (src as Axis).unfold === 'list') refuse(op, "a list row's name is the card's", `change it with update_list_row ${(e as Entry).sub?.id}`)
     if ((e as Entry).parent) refuse(op, "a criterion's words are the feature's", `change them with update_card ${e.card?.id} (its criteria)`)
     if (e.card) refuse(op, `"${e.name}" is a card: its row reads its title`, `rename the card: update_card ${e.card.id} with title`)
     item = e.item
@@ -311,7 +313,10 @@ export function updateCell(ctx: OpCtx, args: UpdateCellArgs): Plan {
       const subs = re.subs ?? ce.subs!
       const scored = ctx.ws.cells.some((c) => c.matrixId === p.id && c.value !== undefined && (re.subs ? subs.includes(c.row) && c.col === col : subs.includes(c.col) && c.row === row))
       const head = re.subs ? re : ce
-      if (scored) refuse(op, `"${head.name}"'s cell reads from what it's judged on, which is scored`, `score its criteria instead: \`${head.name} › criterion\` (${(head.card?.criteria ?? []).map((x) => x.text).join(', ')})`)
+      const side = re.subs ? m!.rows : m!.cols
+      const parts = axisEntries(side, ctx.ws.cards, ctx.ws.listRows).filter((e) => e.parent === head.key).map((e) => e.name)
+      if (scored && side.unfold === 'list') refuse(op, `"${head.name}"'s cell reads from its list's rows, which are scored`, `score its rows instead: \`${head.name} › row\` (${parts.join(', ')})`)
+      if (scored) refuse(op, `"${head.name}"'s cell reads from what it's judged on, which is scored`, `score its criteria instead: \`${head.name} › criterion\` (${parts.join(', ')})`)
     }
     value = (v) => (m!.cell === 'scale' ? stepValue(op, m!.steps, v) : m!.cell === 'number' ? numberValue(op, v) : textValue(op, v))
   } else {
@@ -363,12 +368,21 @@ export function updateCell(ctx: OpCtx, args: UpdateCellArgs): Plan {
 
 // ---- Criteria (D-133, D-249): what a feature is judged on, taken off with its scores
 
+// The matrix cells filed under what a card unfolded into, by its keys (`card~part`): every matrix, any axis.
+const cellsUnder = (ctx: OpCtx, keys: ReadonlySet<string>): Write[] => ctx.ws.cells.filter((c) => keys.has(c.row) || keys.has(c.col)).map((c) => ({ coll: 'cells', id: cellId(c), del: true }))
+
+// List rows deleted while their cards stay (D-499 phase 8), with the cells a matrix keeps under each.
+export const rowsGone = (ctx: OpCtx, rows: readonly { id: string; cardId: string }[]): Write[] => [
+  ...rows.map((r): Write => ({ coll: 'items', id: r.id, del: true })),
+  ...(rows.length ? cellsUnder(ctx, new Set(rows.map((r) => subKey(r.cardId, r.id)))) : []),
+]
+
 // The writes that go with taking criteria `gone` off feature `card`: their matrix cells (every matrix, any axis) and the
 // scores left on the old comparisons.
 export function criterionCascade(ctx: OpCtx, card: string, gone: string[]): Write[] {
   if (!gone.length) return []
   const keys = new Set(gone.map((g) => subKey(card, g)))
-  const cells: Write[] = ctx.ws.cells.filter((c) => keys.has(c.row) || keys.has(c.col)).map((c) => ({ coll: 'cells', id: cellId(c), del: true }))
+  const cells = cellsUnder(ctx, keys)
   const scored: Write[] = ctx.ws.comparisons
     .filter((c) => c.featureId === card && c.criteria && gone.some((g) => g in c.criteria!))
     // Every score gone: the map goes too (an empty one isn't a comparison's, clean.ts).

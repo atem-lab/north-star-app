@@ -125,12 +125,12 @@ const stepsArg: ArgSchema = {
 const axisSpec = (side: string) =>
   obj(
     {
-      type: { type: 'string', enum: TYPES5, description: 'every card of this type joins by itself (new ones too)' },
+      type: { anyOf: [{ type: 'string', enum: TYPES5 }, s('one of the workspace\'s own')], description: 'every card of this type joins by itself (new ones too)' },
       plane: s('only the type\'s cards on this plane (id or name)'),
       cards: ids('cards added by hand (any type)'),
       names: { type: 'array', items: s(), description: 'typed names' },
       noun: s(`what one of the ${side} is called`),
-      unfold: b('features only: each opens into what it is judged on (its criteria)'),
+      unfold: b('each card opens into its criteria (features) or its list\'s rows (a type with a list)'),
     },
     [],
     `the ${side}`,
@@ -189,12 +189,12 @@ const matrixSpec = obj(
 const axisPatch = (side: string) =>
   obj(
     {
-      type: { anyOf: [{ type: 'string', enum: TYPES5 }, { type: 'null' }], description: 'null: only what was added by hand' },
+      type: { anyOf: [{ type: 'string', enum: TYPES5 }, s('an own type'), { type: 'null' }], description: 'null: only what was added by hand' },
       plane: orNull('narrow the type to one plane (id or name); null: every plane'),
       noun: orNull(`what one of the ${side} is called`),
-      unfold: b('features: open into their criteria'),
-      open: ids('feature cards shown open'),
-      fold: ids('feature cards shown folded'),
+      unfold: b('cards open into their criteria or their list\'s rows'),
+      open: ids('unfolding cards shown open'),
+      fold: ids('those shown folded'),
       bring_back: b('the cards taken out come back'),
     },
     [],

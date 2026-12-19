@@ -305,6 +305,9 @@ await allow('a matrix with totals at both ends as a line, cells as marks (D-212)
 await deny('a matrix with totals somewhere unknown', () => addDoc(sub(bob.fs, 'pieces'), { ...piece, kind: 'matrix', matrix: { ...setup, totalsAt: 'side' } }))
 await deny('a matrix with totals as a pie', () => addDoc(sub(bob.fs, 'pieces'), { ...piece, kind: 'matrix', matrix: { ...setup, totalsAs: 'pie' } }))
 await deny('a matrix axis of an unknown type', () => addDoc(sub(bob.fs, 'pieces'), { ...piece, kind: 'matrix', matrix: { ...setup, rows: axis('video') } }))
+await allow('a matrix of every card of a made type, its list unfolded (D-499 phase 8)', () =>
+  addDoc(sub(bob.fs, 'pieces'), { ...piece, kind: 'matrix', matrix: { ...setup, rows: { ...axis('ct-deal'), unfold: 'list', open: ['f1'] } } }))
+await deny('a matrix axis of a made type by a wrong id', () => addDoc(sub(bob.fs, 'pieces'), { ...piece, kind: 'matrix', matrix: { ...setup, rows: axis('ct-Deal!') } }))
 await allow('a matrix cell', () => setDoc(doc(sub(bob.fs, 'cells'), 'm1_f1_a1'), { matrixId: 'm1', row: 'f1', col: 'a1', value: 'no', updatedAt: 1 }))
 await allow('a matrix whose features unfold into what they are judged on, one shown open (D-249)', () =>
   setDoc(doc(sub(bob.fs, 'pieces'), 'm3'), { ...piece, kind: 'matrix', matrix: { ...setup, rows: { ...axis('feature'), unfold: 'criteria', open: ['f1'] } } }))

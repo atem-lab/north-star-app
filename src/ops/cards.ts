@@ -13,7 +13,7 @@ import { besideSpot, clearOffset, firstClear, type Box, type Obstacle } from '..
 import { kindOfPiece } from '../model/pieces'
 import { arrangeAny, sceneOf, type Scene } from './arrange'
 import { project } from './project'
-import { criterionCascade } from './lens'
+import { criterionCascade, rowsGone } from './lens'
 import { DELETE, OpsRefused, type OpCtx, type Plan, type Write } from './types'
 import { cardColl, cardData, cardIn, checkCardFields, handleOf, once, one, plural, refuse, titleField } from './util'
 import { evidenceData, type EvidenceInput } from './evidence'
@@ -348,8 +348,9 @@ export function deleteThings(ctx: OpCtx, args: DeleteArgs): Plan {
       single = 'remove a competitor feature'
       continue
     }
-    if ((ws.listRows ?? []).some((r) => r.id === id)) {
-      writes.push({ coll: 'items', id, del: true })
+    const row = ws.listRows?.find((r) => r.id === id)
+    if (row) {
+      writes.push(...rowsGone(ctx, [row]))
       kinds.add('row')
       single = 'remove a row'
       continue

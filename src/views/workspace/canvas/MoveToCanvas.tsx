@@ -65,7 +65,7 @@ function Prompt({ asked, canvas, canvases, onClose }: { asked: { pieces: string[
     const target = typeof to === 'string' ? await made(to) : to
     if (!target) return
     // What goes: the pieces asked for and what's stuck to them; the text, and what a section holds wholly.
-    const here = shownPieces(piecesOn(canvas, ws.pieces, ws.spots), ws.cards)
+    const here = shownPieces(piecesOn(canvas, ws.pieces, ws.spots), ws.cards, ws.listRows)
     const text = ws.labels.filter(canvasTextOn(canvas))
     const labels = text.filter((l) => asked.labels.includes(l.id))
     const sections = labels.filter((l) => kindOf(l) === 'section').map(labelBox)

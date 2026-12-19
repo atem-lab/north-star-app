@@ -169,12 +169,14 @@ service cloud.firestore {
     function validAxis(a) {
       return a is map
         && a.items is list && a.items.size() <= 200
-        && optIn(a, 'type', ['customer', 'problem', 'competitor', 'idea', 'feature'])
+        // Every card of one of the six, or of a workspace's own type (D-499 phase 8).
+        && (!('type' in a) || a.type in ['customer', 'problem', 'competitor', 'idea', 'feature'] || ownType(a.type))
         && optText(a, 'plane', 128)
         && optText(a, 'noun', 40)
         && (!('hide' in a) || (a.hide is list && a.hide.size() <= 200))
-        // Its features unfolded into what they're judged on, and the ones shown open (D-249).
-        && optIn(a, 'unfold', ['criteria'])
+        // Its features unfolded into what they're judged on, an own type's cards into their list's rows, and the ones
+        // shown open (D-249).
+        && optIn(a, 'unfold', ['criteria', 'list'])
         && (!('open' in a) || (a.open is list && a.open.size() <= 200));
     }
 

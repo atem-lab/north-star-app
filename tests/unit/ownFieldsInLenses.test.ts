@@ -2,7 +2,7 @@
 // as a read-only column and as a rule, its type by name, sorted as its kind sorts, named by the agent as `Type: Field`.
 import { beforeAll, describe, expect, it } from 'vitest'
 import { showOwnTypes } from '../../src/model/cardTypes'
-import { ownTypeDef, type CardTypeDoc } from '../../src/model/ownTypes'
+import { ownTypeDef, type CardTypeDoc, type ListRow } from '../../src/model/ownTypes'
 import { fieldFullName, fieldName, findOwnField, isOwnRef } from '../../src/model/cardFields'
 import { fieldText, colName, sortedRows, type FieldCtx, type TableSetup } from '../../src/model/table'
 import { choicesOf, rowsOf } from '../../src/model/source'
@@ -13,7 +13,12 @@ import { deckSetupFrom } from '../../src/ops/deck'
 import { updateCardType } from '../../src/ops/cardTypes'
 import { boxPatch, byColumn, columnsOf, heldCards, rowFields, sourceFor } from '../../src/model/kanbanCards'
 import type { KanbanSetup } from '../../src/data/tasks'
-import type { OpCtx } from '../../src/ops/types'
+import { entriesOf, nounOf, oneOf, unfoldOf, unfoldsInto, type Axis, type MatrixSetup } from '../../src/model/matrix'
+import { updateMatrix } from '../../src/ops/matrix'
+import { updateCell } from '../../src/ops/lens'
+import { deleteThings } from '../../src/ops/cards'
+import { changeCardType } from '../../src/ops/retype'
+import { isDelete, type OpCtx, type Plan } from '../../src/ops/types'
 import type { Card } from '../../src/model/cards'
 
 const REVENUE: CardTypeDoc = {
@@ -121,6 +126,58 @@ describe('a deck by a made type’s choice', () => {
     expect(lens.map((w) => w.id)).toEqual(['t1', 'k1'])
     expect(lens[0].patch['table.rows']).toMatchObject({ rules: [{ values: ['Waiting', 'go'] }] })
     expect(lens[1].patch).toMatchObject({ 'kanban.source': { rules: [{ values: ['Waiting', 'go'] }] }, 'kanban.names': [{ col: 'Waiting' }] })
+  })
+})
+
+describe('a matrix by a made type', () => {
+  const LISTED: CardTypeDoc = { ...REVENUE, list: { one: 'need' } }
+  const defs = () => showOwnTypes([LISTED, RISK].map(ownTypeDef))
+  const row = (id: string, cardId: string, name: string, createdAt: number): ListRow => ({ id, cardId, list: 'rows', values: { name }, createdAt })
+  const ROWS = [row('r2', 'a', 'second', 2), row('r1', 'a', 'first', 1), row('r3', 'd', 'not its type’s', 3)]
+  const axis: Axis = { type: 'ct-revenue' as Axis['type'], items: [], unfold: 'list', open: ['a'] }
+  // A workspace with the cards, their rows, and a matrix of them scored.
+  const ctxWith = (rows: Axis) => {
+    const ctx = opCtx()
+    defs()
+    const cell = (r: string) => ({ id: `m1_${r}_x`, matrixId: 'm1', row: r, col: 'x', value: 3, updatedAt: 1 })
+    const matrix = { rows, cols: { items: [{ id: 'x', name: 'cost' }] }, cell: 'number', steps: [] } as MatrixSetup
+    return { ...ctx, ws: { ...ctx.ws, cards: CARDS, listRows: ROWS, cardTypes: [LISTED, RISK], cells: [cell('a~r1'), cell('a~r2'), cell('a')], pieces: [{ id: 'm1', kind: 'matrix', name: 'M', x: 0, y: 0, w: 1, h: 1, matrix }] } } as unknown as OpCtx
+  }
+  beforeAll(defs)
+
+  it('every card of the type, one open on its list in the order it was written', () => {
+    expect(entriesOf(axis, CARDS, ROWS).map((e) => [e.key, e.name])).toEqual([['a', 'a'], ['a~r1', 'first'], ['a~r2', 'second'], ['b', 'b'], ['c', 'c']])
+    expect(entriesOf({ ...axis, unfold: undefined }, CARDS, ROWS)).toHaveLength(3)
+    expect([nounOf(axis), oneOf(axis, 'rows'), nounOf({ type: 'feature', items: [] })]).toEqual(['revenues', 'revenue', 'features'])
+    expect([unfoldOf('feature'), unfoldOf('ct-revenue'), unfoldOf('ct-risk'), unfoldOf('ct-gone')]).toEqual(['criteria', 'list', undefined, undefined])
+    expect(unfoldsInto('ct-revenue')).toBe('their needs')
+  })
+  it('the agent makes one by the type’s name; a type with no list can’t unfold, a package is no row', () => {
+    const ctx = ctxWith(axis)
+    const set = (rows: object) => updateMatrix(ctx, { id: 'm1', rows: rows as never }).writes[0] as unknown as { patch: Record<string, unknown> }
+    expect(set({ type: 'Risk' }).patch).toMatchObject({ 'matrix.rows.type': 'ct-risk' })
+    // Its list goes with the type that had it.
+    expect(isDelete(set({ type: 'Risk' }).patch['matrix.rows.unfold'])).toBe(true)
+    expect(set({ type: 'Revenue', unfold: true }).patch).toMatchObject({ 'matrix.rows.unfold': 'list' })
+    expect(() => set({ type: 'Risk', unfold: true })).toThrow(/nothing to unfold into/)
+    expect(() => set({ type: 'package' })).toThrow(/can't be a row/)
+  })
+  it('a scored card reads from its rows: a value of its own is refused, a row’s taken by name', () => {
+    const ctx = ctxWith(axis)
+    expect(() => updateCell(ctx, { id: 'm1', row: 'a', col: 'x', value: 1 })).toThrow(/reads from its list's rows/)
+    expect((updateCell(ctx, { id: 'm1', row: 'a › first', col: 'x', value: 1 }).writes[0] as { id: string }).id).toBe('m1_a~r1_x')
+  })
+  it('a row deleted, the list switched off or the card made another type take the rows’ scores with them, no other', () => {
+    const gone = (p: Plan) => p.writes.filter((w) => w.coll === 'cells' && 'del' in w && w.del).map((w) => w.id)
+    const ctx = ctxWith(axis)
+    expect(gone(deleteThings(ctx, { ids: ['r1'] }))).toEqual(['m1_a~r1_x'])
+    expect(gone(updateCardType(ctx, { type: 'ct-revenue', list: null }))).toEqual(['m1_a~r1_x', 'm1_a~r2_x'])
+    expect(gone(changeCardType(ctx, { card: 'a', to: 'ct-risk' })).sort()).toEqual(['m1_a~r1_x', 'm1_a~r2_x'])
+  })
+  it('keeps its type and its unfolding on import; a made-up type is dropped', () => {
+    const clean = (type: string) => (cleanPiece({ kind: 'matrix', x: 0, y: 0, w: 500, h: 500, name: 'm', matrix: { rows: { ...axis, type }, cols: { items: [] }, cell: 'scale', steps: [] } } as never, T, { piece: (v: unknown) => v, card: (v: unknown) => v } as never) as { matrix?: MatrixSetup } | null)?.matrix?.rows
+    expect(clean('ct-revenue')).toMatchObject({ type: 'ct-revenue', unfold: 'list' })
+    expect(clean('video')?.type).toBeUndefined()
   })
 })
 

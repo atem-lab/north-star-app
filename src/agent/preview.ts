@@ -371,10 +371,10 @@ export function targetsOf(diff: Map<string, PreviewChange>, real: WorkspaceCtx, 
     const item = diff.get(p.id)?.item ?? cs.items.find((i) => i.ids.includes(p.id))?.id
     if (k === 'matrix' && p.matrix && before.matrix && then.matrix) {
       for (const which of ['rows', 'cols'] as const) {
-        const had = new Set(entriesOf(before.matrix[which], real.cards).map((e) => e.key))
-        const stays = new Set(entriesOf(then.matrix[which], after.cards).map((e) => e.key))
+        const had = new Set(entriesOf(before.matrix[which], real.cards, real.listRows).map((e) => e.key))
+        const stays = new Set(entriesOf(then.matrix[which], after.cards, after.listRows).map((e) => e.key))
         const one = which === 'rows' ? 'row' : 'column'
-        for (const e of entriesOf(p.matrix[which], ws.cards)) {
+        for (const e of entriesOf(p.matrix[which], ws.cards, ws.listRows)) {
           const s_ = `[data-find="${which}|${e.key}"]`
           if (!had.has(e.key)) push({ id: `${p.id}|${which}|${e.key}`, change: 'added', sel: s_, up: '[data-find-box]', within: p.id, tier: 's', tag: '+', was: [`new ${one}`], item: e.card ? (diff.get(e.card.id)?.item ?? item) : item })
           else if (!stays.has(e.key) || gone.has(e.key)) push({ id: `${p.id}|${which}|${e.key}`, change: 'removed', sel: s_, up: '[data-find-box]', within: p.id, tier: 's', tag: '−', was: [`${one} taken out`], why: items.get(diff.get(p.id)?.item ?? '')?.why ?? (e.card ? items.get(diff.get(e.card.id)?.item ?? '')?.why : undefined), item: diff.get(e.key)?.item ?? item })

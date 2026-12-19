@@ -18,7 +18,8 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProper
 import { create } from 'zustand'
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
-import { updateCard, type Card } from '../../../data/cards'
+import { updateCard, updateListRowValues, type Card } from '../../../data/cards'
+import type { ListRow } from '../../../model/ownTypes'
 import {
   addCardEntry,
   addNamed,
@@ -49,6 +50,8 @@ import {
   type Reading,
   type Shown,
   type Step,
+  unfoldOf,
+  unfoldsInto,
 } from '../../../data/matrix'
 import { fitInto, glide, useCanvasView, type Bounds, type PlaneCam } from '../canvas/viewStore'
 import { AutosaveField } from '../../../ui/primitives/AutosaveField'
@@ -84,7 +87,7 @@ import { useAxisAdd } from './axisAdd'
 import { cellAt, cellsByKey } from '../../../model/table'
 import { useWhole } from '../../../state/whole'
 import { SoftBox } from '../../../ui/primitives/Soft'
-import { typeWord } from '../../../model/cardTypes'
+import { aType, typeWord } from '../../../model/cardTypes'
 
 // The matrix's parts in its own px: model/world.ts (D-325).
 export const M = MATRIX_PX
@@ -117,18 +120,18 @@ function layout(setup: MatrixSetup, rows: number, cols: number) {
 }
 
 // The box round a matrix, in its px: what fit frames and the canvas shows in its window.
-export function matrixBounds(piece: Pick<Piece, 'matrix'>, cards: Card[]): Bounds {
+export function matrixBounds(piece: Pick<Piece, 'matrix'>, cards: Card[], listRows: readonly ListRow[] | undefined): Bounds {
   const setup = setupOf(piece)
-  const { w, h } = layout(setup, entriesOf(setup.rows, cards).length, entriesOf(setup.cols, cards).length)
+  const { w, h } = layout(setup, entriesOf(setup.rows, cards, listRows).length, entriesOf(setup.cols, cards, listRows).length)
   return { x: 0, y: 0, w, h }
 }
 
 // What find looks through in a matrix (D-236): the column heads, then each row's head and its cells, a cell by what it
 // shows and then its note; each with its box in the matrix's px.
-export function matrixFindItems(piece: WithId<Piece>, cards: Card[], cells: Cell[]): FindItem[] {
+export function matrixFindItems(piece: WithId<Piece>, cards: Card[], cells: Cell[], listRows: readonly ListRow[] | undefined): FindItem[] {
   const setup = setupOf(piece)
-  const rows = entriesOf(setup.rows, cards)
-  const cols = entriesOf(setup.cols, cards)
+  const rows = entriesOf(setup.rows, cards, listRows)
+  const cols = entriesOf(setup.cols, cards, listRows)
   const byKey = cellsByKey(cells, piece.id)
   const at = (row: string, col: string) => cellAt(byKey, row, col)
   const L = layout(setup, rows.length, cols.length)
@@ -164,7 +167,7 @@ const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1))
 type Props = { piece: WithId<Piece>; view: PlaneCam; live: boolean; editor: boolean; onCanvas?: boolean; onView?: (v: PlaneCam) => void }
 
 export function MatrixView({ piece, view, live, editor, onCanvas = false, onView }: Props) {
-  const { wid, cards, cells } = useWs()
+  const { wid, cards, cells, listRows } = useWs()
   // The workspace's fill (its cells among it) still coming: an empty cell stands soft until it's here (D-466).
   const filling = !useWhole()
   const still = useStill()
@@ -172,8 +175,8 @@ export function MatrixView({ piece, view, live, editor, onCanvas = false, onView
   const settled = useSettledZoom(view.zoom, live)
   const setup = setupOf(piece)
   // Kept while each is the same (kept.ts): a card changing elsewhere draws nothing here, one in it only its row.
-  const rows = useKept(useMemo(() => entriesOf(setup.rows, cards), [setup.rows, cards]))
-  const cols = useKept(useMemo(() => entriesOf(setup.cols, cards), [setup.cols, cards]))
+  const rows = useKept(useMemo(() => entriesOf(setup.rows, cards, listRows), [setup.rows, cards, listRows]))
+  const cols = useKept(useMemo(() => entriesOf(setup.cols, cards, listRows), [setup.cols, cards, listRows]))
   const mine = useMemo(() => cells.filter((c) => c.matrixId === piece.id), [cells, piece.id])
   const byKey = useMemo(() => cellsByKey(mine, piece.id), [mine, piece.id])
   const at = (row: string, col: string) => cellAt(byKey, row, col)
@@ -276,6 +279,8 @@ export function MatrixView({ piece, view, live, editor, onCanvas = false, onView
   const renameSub = (e: Entry, text: string) => {
     const card = e.card
     if (!card || !e.sub || !text) return
+    // A row of the list inside it (D-499 phase 8): its name.
+    if (unfoldOf(card.type) === 'list') return void updateListRowValues(wid, e.sub.id, { name: text })
     void updateCard(wid, card, { criteria: (card.criteria ?? []).map((x) => (x.id === e.sub!.id ? { ...x, text: text.slice(0, NAME_MAX) } : x)) }, 'what it is judged on')
   }
   const shown = [...rows, ...cols].map((e) => e.key)
@@ -543,6 +548,8 @@ const Head = memo(function Head({ entry, which, style, at, hot: hotStore, lit, c
   const hot = hotStore((s) => !!s.at && (which === 'rows' ? s.at.r : s.at.c) === at) || lit || chosen
   const [editing, setEditing] = useState(false)
   const sub = !!entry.sub
+  // What its card unfolds into, as said on its head: its must-haves, or an own type's list (D-499 phase 8).
+  const list = unfoldOf(entry.card?.type) === 'list' ? unfoldsInto(entry.card?.type).replace('their', 'its') : null
   const typed = !entry.card || sub
   const open = (editing || naming) && typed && live && editor
   const tone = entry.card ? CARD_TONE[entry.card.type] : undefined
@@ -573,7 +580,7 @@ const Head = memo(function Head({ entry, which, style, at, hot: hotStore, lit, c
           value={entry.name}
           label={which === 'rows' ? 'Row name' : 'Column name'}
           maxLength={NAME_MAX}
-          placeholder={sub ? 'what it is judged on' : 'name'}
+          placeholder={sub && !list ? 'what it is judged on' : 'name'}
           onSave={(typed) => typed.trim() !== entry.name && onRename(typed.trim())}
           onEnd={() => {
             setEditing(false)
@@ -589,7 +596,7 @@ const Head = memo(function Head({ entry, which, style, at, hot: hotStore, lit, c
           )}
           {face && <TypeBadge type={entry.card!.type} className={styles.badge} />}
           <span className={styles.name} data-unnamed={!entry.name || undefined} data-find={`${which}|${entry.key}`}>
-            {entry.name || (sub ? 'unnamed' : entry.card ? `untitled ${entry.card.type}` : 'name')}
+            {entry.name || (sub ? 'unnamed' : entry.card ? `untitled ${typeWord(entry.card.type)}` : 'name')}
           </span>
           {sub && isOpen && (
             <span className={styles.openMark} title="nobody meets it: white space">
@@ -603,14 +610,14 @@ const Head = memo(function Head({ entry, which, style, at, hot: hotStore, lit, c
       {unfold && (
         <span className={styles.unfold} data-learn="axis">
           {unfold.open > 0 && (
-            <span className={styles.openMark} title={`${unfold.open} of what it's judged on nobody meets: white space`}>
+            <span className={styles.openMark} title={list ? `${unfold.open} of ${list} met nowhere: white space` : `${unfold.open} of what it's judged on nobody meets: white space`}>
               ◇ {unfold.open} open
             </span>
           )}
           <Button
             disabled={!(live && editor)}
             aria-expanded={unfold.shown}
-            title={unfold.shown ? 'fold what it is judged on into its cells' : 'unfold what it is judged on, to score each'}
+            title={unfold.shown ? `fold ${list ?? 'what it is judged on'} into its cells` : `unfold ${list ?? 'what it is judged on'}, to score each`}
             onClick={(e) => (e.stopPropagation(), unfold.toggle(!unfold.shown))}
           >
             {`${unfold.shown ? '−' : '+'} ${entry.subs!.length}`}
@@ -618,7 +625,7 @@ const Head = memo(function Head({ entry, which, style, at, hot: hotStore, lit, c
         </span>
       )}
       {live && editor && !open && !sub && (
-        <Button icon tone="danger" className={styles.remove} title={entry.auto ? `take it out (it stays a ${entry.card!.type})` : 'take it out'} aria-label="Take it out" onClick={onRemove}>
+        <Button icon tone="danger" className={styles.remove} title={entry.auto ? `take it out (it stays ${aType(entry.card!.type)})` : 'take it out'} aria-label="Take it out" onClick={onRemove}>
           <CloseIcon />
         </Button>
       )}

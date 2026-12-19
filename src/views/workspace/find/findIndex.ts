@@ -114,7 +114,7 @@ export function findGroups(data: Data, re: RegExp, here: string): Group[] {
   if (canvas.length) groups.push({ space: CANVAS, title: 'on the canvas', glyph: '◇', rows: canvas, count: canvas.length })
 
   const ordered = [...pieces].sort(readingOrder)
-  const ctx: FindCtx = { cards, tasks, pieces, documents, me, cells, fieldText }
+  const ctx: FindCtx = { cards, listRows, tasks, pieces, documents, me, cells, fieldText }
   for (const p of ordered) {
     const kind = kindOfPiece(p)
     const rec = kindRecord(p)
