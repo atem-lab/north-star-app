@@ -132,7 +132,12 @@ nothing changed.
   `mine` a reading column; `all · days` a timeline as in focus; no deck: words and `+ deck…`.
 - What a person does on each is held by tests/flows/places.flow.mjs (2026-12-19): making, reading and sending there, and
   Escape back step by step. Enter in a document's title goes on to its text.
-- Not yet: the tree's rename, drag and width.
+- **Moved and named in the tree (2026-12-19).** A document (its line, its sheet, its name in the tree) or a folder is
+  dragged into a folder in the tree, in the list or in the path, All files for the top: the one that would take it is
+  lit, a folded one opens after a moment, Escape puts it back, one undo step (`folderDrag.ts`). A folder never goes into
+  itself or what's in it. Only who may move it can hold it (a viewer their own documents). A folder's pencil renames it
+  where it stands in the tree; a new folder is named there while a document or what was found has the list's place.
+- Not yet: the tree's width; moving a folder by the keyboard or by touch (a document's dock has its folder list).
 
 ## The address (D-423, 2026-11-20)
 
