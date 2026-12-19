@@ -2,8 +2,8 @@
   "reach": [],
   "firstLoadKb": 165,
   "momentsKb": {
-    "after": 665,
-    "workspace": 935
+    "after": 666,
+    "workspace": 943
   },
   "partsKb": {
     "document editor": 198,
@@ -16,19 +16,21 @@
     "exporting": 9,
     "firebase storage": 9,
     "settings": 7,
+    "recorder": 7,
     "onboarding: the player": 5,
     "settings: the agent": 5,
     "firebase functions": 5,
     "sign-in by email": 4,
-    "onboarding: the guide": 5,
-    "the ATEM mark": 3,
     "live site": 4,
+    "onboarding: the guide": 5,
+    "sound player": 4,
+    "the ATEM mark": 3,
     "sign-in ways": 3,
+    "embed addresses": 2,
     "the workspace’s phone bar": 3,
     "the phone’s bar": 3,
-    "card types: changing a card’s type": 3,
     "file facts": 2,
-    "embed addresses": 2,
+    "card types: changing a card’s type": 3,
     "pdf reader": 2,
     "presence": 1
   }

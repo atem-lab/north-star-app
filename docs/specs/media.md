@@ -304,7 +304,7 @@ A site not in use can't take the keys. The built app gets `frame-src 'self' http
 
 ## 8d. M3, step by step (D-519, agreed and built 2026-12-19)
 
-**Built, all five steps; not deployed.** Checked in headless Chrome with a made microphone; Safari, Firefox, a phone and
+**Built, all five steps; deployed 2026-12-19.** Checked in headless Chrome with a made microphone; Safari, Firefox, a phone and
 a real microphone still to try. What came out otherwise than planned:
 - A recording's piece is 475 × 200; while its file is fetched the light runs, with no percentage (Firebase's read gives
   none).
