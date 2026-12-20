@@ -19,7 +19,7 @@ import { cardColl, cardData, cardIn, checkCardFields, handleOf, once, one, plura
 import { evidenceData, type EvidenceInput } from './evidence'
 import { ownCardPatch, ownCardSet } from './ownCards'
 import { packageTree } from '../model/cardInside'
-import { isOwnTypeId, PLAN_KEYS, type ListRow } from '../model/ownTypes'
+import { isOwnTypeId, GIVEN_KEYS, type ListRow } from '../model/ownTypes'
 import { PACKAGE_MEMBERS_MAX } from '../model/limits'
 
 // ---- create_card
@@ -129,7 +129,7 @@ export function createCard(ctx: OpCtx, args: CreateCardArgs): Plan {
   ;(args.evidence ?? []).forEach((e, i) => {
     const eid = ctx.newId()
     ids[`${h}.evidence${i + 1}`] = eid
-    writes.push({ coll: 'evidence', id: eid, set: evidenceData({ ...e, nodeId: id, nodeType: type as 'customer' }, now) })
+    writes.push({ coll: 'evidence', id: eid, set: evidenceData({ ...e, nodeId: id, nodeType: type }, now) })
   })
   return { op: OP, label: `add ${one(type)}`, writes, ids, meta: { kind: type } }
 }
@@ -434,8 +434,8 @@ export function duplicatePlan(ctx: OpCtx, args: DuplicateArgs): { plan: Plan; id
   const order: string[] = []
   for (const c of list) {
     const d: Record<string, unknown> = { [titleField(c.type)]: c.title, pieceId: args.to, x: c.x + by[0], y: c.y + by[1], createdAt: now, updatedAt: now }
-    // (a planned own type's plan is in its values, D-523)
-    for (const k of COPIED) if (c[k] !== undefined && !(isOwnTypeId(c.type) && PLAN_KEYS.includes(k))) d[k] = c[k]
+    // (what an own type is given, a plan or a status, is in its values)
+    for (const k of COPIED) if (c[k] !== undefined && !(isOwnTypeId(c.type) && GIVEN_KEYS.includes(k))) d[k] = c[k]
     // A workspace's own type's card: its type and its values (D-502).
     if (isOwnTypeId(c.type)) {
       d.type = c.type

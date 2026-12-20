@@ -1,6 +1,6 @@
 // What was learned about a customer, problem or idea (D-137): its own collection, one doc per piece, so people can add
 // and edit pieces at once. Every write is one undo step; typing in one field merges.
-import type { Validation } from './cards'
+import type { AnyType, Validation } from './cards'
 import { present, runUi } from '../ops/firestore'
 import { createEvidence, updateEvidence as updateEvidenceOp } from '../ops/evidence'
 import { deleteThings } from '../ops/cards'
@@ -13,7 +13,8 @@ export type Stance = 'supports' | 'contradicts'
 export type Evidence = {
   id: string
   nodeId: string
-  nodeType: 'customer' | 'problem' | 'idea'
+  // Its card's type: a customer, problem or idea, or a workspace's own that can be tested (D-525).
+  nodeType: AnyType
   kind: EvidenceKind
   // What was learned, in a sentence or a quote.
   text: string

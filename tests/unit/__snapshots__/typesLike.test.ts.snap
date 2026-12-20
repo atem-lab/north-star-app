@@ -1,0 +1,777 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the six, as before > link, show and say the same > lines 1`] = `
+[
+  [
+    "cust0000000000000001",
+    {
+      "clash": false,
+      "head": "testing",
+      "meta": "1 tagged for them",
+      "proof": {
+        "clash": false,
+        "contradicts": 0,
+        "supports": 1,
+      },
+    },
+  ],
+  [
+    "cust0000000000000002",
+    {
+      "clash": false,
+      "head": undefined,
+      "meta": "0 tagged for them",
+      "proof": undefined,
+    },
+  ],
+  [
+    "prob0000000000000001",
+    {
+      "clash": true,
+      "head": "validated !",
+      "meta": "1 solve it · vs 0   [Anna, café owner]",
+      "proof": undefined,
+    },
+  ],
+  [
+    "prob0000000000000002",
+    {
+      "clash": false,
+      "head": undefined,
+      "meta": "0 solve it · vs 0",
+      "proof": undefined,
+    },
+  ],
+  [
+    "comp0000000000000001",
+    {
+      "head": "Germany",
+      "meta": "vs 1 · 1 feature",
+    },
+  ],
+  [
+    "idea0000000000000001",
+    {
+      "clash": false,
+      "head": "hypothesis",
+      "meta": "solves 1 · 1 feature",
+      "proof": undefined,
+    },
+  ],
+  [
+    "feat0000000000000001",
+    {
+      "head": "P1",
+      "meta": "planned · impact high · effort M",
+    },
+  ],
+  [
+    "feat0000000000000002",
+    {
+      "head": undefined,
+      "meta": "impact medium · effort S",
+    },
+  ],
+  [
+    "pack0000000000000001",
+    {
+      "clash": false,
+      "head": undefined,
+      "meta": "2 features",
+      "sure": "confidence low",
+    },
+  ],
+]
+`;
+
+exports[`the six, as before > link, show and say the same > links 1`] = `
+[
+  "customer: relates relates relates relates relates relates",
+  "problem: for relates relates relates relates relates",
+  "competitor: for competes-with relates competes-with relates relates",
+  "idea: for solves relates relates relates relates",
+  "feature: for relates relates inspired-by relates relates",
+  "package: for relates relates relates relates relates",
+]
+`;
+
+exports[`the six, as before > link, show and say the same > panels 1`] = `
+{
+  "competitor": [
+    "profile",
+    "list:features",
+    {
+      "add": {
+        "from": "me",
+        "kind": "competes-with",
+        "label": "problem or idea",
+        "types": [
+          "problem",
+          "idea",
+        ],
+      },
+      "links": "competes for",
+      "match": [
+        {
+          "kinds": [
+            "competes-with",
+          ],
+        },
+      ],
+    },
+  ],
+  "customer": [
+    {
+      "take": [
+        {
+          "kinds": [
+            "part-of",
+          ],
+          "other": "customer",
+        },
+      ],
+    },
+    "status",
+    "evidence",
+    "parts",
+    {
+      "add": {
+        "from": "other",
+        "kind": "for",
+        "label": "tag a card",
+        "types": [
+          "problem",
+          "idea",
+          "feature",
+          "competitor",
+        ],
+      },
+      "links": "tagged for them",
+      "match": [
+        {
+          "dir": "in",
+          "kinds": [
+            "for",
+          ],
+        },
+      ],
+    },
+  ],
+  "feature": [
+    {
+      "take": [
+        {
+          "kinds": [
+            "part-of",
+          ],
+          "other": "feature",
+        },
+      ],
+    },
+    {
+      "fields": [
+        "priority",
+        "status",
+        "impact",
+        "effort",
+      ],
+      "section": "plan",
+    },
+    "parts",
+    "list:criteria",
+    "restsOn",
+    {
+      "take": [
+        {
+          "not": [
+            "for",
+          ],
+          "other": "idea",
+        },
+      ],
+    },
+    {
+      "add": {
+        "from": "me",
+        "kind": "for",
+        "label": "customer",
+        "types": [
+          "customer",
+        ],
+      },
+      "links": "for · matched by",
+      "match": [
+        {
+          "dir": "out",
+          "kinds": [
+            "for",
+          ],
+        },
+      ],
+      "matched": true,
+    },
+  ],
+  "idea": [
+    {
+      "take": [
+        {
+          "kinds": [
+            "part-of",
+          ],
+          "other": "idea",
+        },
+      ],
+    },
+    "status",
+    "evidence",
+    "parts",
+    {
+      "add": {
+        "from": "me",
+        "kind": "solves",
+        "label": "problem",
+        "types": [
+          "problem",
+        ],
+      },
+      "links": "solves",
+      "match": [
+        {
+          "dir": "out",
+          "kinds": [
+            "solves",
+          ],
+        },
+      ],
+    },
+    {
+      "add": {
+        "from": "other",
+        "kind": "inspired-by",
+        "label": "feature",
+        "types": [
+          "feature",
+        ],
+      },
+      "count": true,
+      "links": "features",
+      "match": [
+        {
+          "not": [
+            "for",
+          ],
+          "other": "feature",
+        },
+      ],
+    },
+    {
+      "add": {
+        "from": "me",
+        "kind": "for",
+        "label": "customer",
+        "types": [
+          "customer",
+        ],
+      },
+      "links": "for",
+      "match": [
+        {
+          "dir": "out",
+          "kinds": [
+            "for",
+          ],
+        },
+      ],
+    },
+  ],
+  "package": [
+    {
+      "fields": [
+        "impact",
+        "effort",
+      ],
+      "section": "rating",
+    },
+    "holds",
+  ],
+  "problem": [
+    {
+      "take": [
+        {
+          "kinds": [
+            "part-of",
+          ],
+          "other": "problem",
+        },
+      ],
+    },
+    "status",
+    "evidence",
+    "parts",
+    {
+      "add": {
+        "from": "me",
+        "kind": "for",
+        "label": "customer",
+        "types": [
+          "customer",
+        ],
+      },
+      "links": "for",
+      "match": [
+        {
+          "dir": "out",
+          "kinds": [
+            "for",
+          ],
+        },
+      ],
+    },
+    {
+      "add": {
+        "from": "other",
+        "kind": "solves",
+        "label": "idea that solves it",
+        "types": [
+          "idea",
+        ],
+      },
+      "links": "solved by · competed for",
+      "match": [
+        {
+          "dir": "in",
+          "kinds": [
+            "solves",
+          ],
+        },
+        {
+          "kinds": [
+            "competes-with",
+          ],
+        },
+      ],
+    },
+  ],
+}
+`;
+
+exports[`the six, as before > start the same > decks 1`] = `
+[
+  [
+    "tasks",
+    {},
+  ],
+  [
+    "features",
+    {
+      "colField": "status",
+      "holds": "cards",
+      "source": {
+        "items": [],
+        "rules": [
+          {
+            "field": "type",
+            "values": [
+              "feature",
+            ],
+          },
+        ],
+      },
+    },
+  ],
+  [
+    "priorities",
+    {
+      "colField": "effort",
+      "holds": "cards",
+      "names": [
+        {
+          "col": "S",
+          "name": "quick wins",
+          "row": "high",
+          "tone": "good",
+        },
+        {
+          "col": "L",
+          "name": "big bets",
+          "row": "high",
+        },
+        {
+          "col": "S",
+          "name": "fill-ins",
+          "row": "low",
+        },
+        {
+          "col": "L",
+          "name": "money pits",
+          "row": "low",
+          "tone": "bad",
+        },
+      ],
+      "rowField": "impact",
+      "source": {
+        "items": [],
+        "rules": [
+          {
+            "field": "type",
+            "values": [
+              "feature",
+              "package",
+            ],
+          },
+        ],
+      },
+    },
+  ],
+]
+`;
+
+exports[`the six, as before > start the same > matrices 1`] = `
+[
+  [
+    "compare",
+    {
+      "cell": "scale",
+      "cols": {
+        "items": [],
+        "type": "competitor",
+      },
+      "confidence": true,
+      "notRelevant": true,
+      "reading": true,
+      "rows": {
+        "items": [],
+        "type": "feature",
+        "unfold": "criteria",
+      },
+      "steps": [
+        {
+          "glyph": "○",
+          "id": "none",
+          "label": "none",
+          "tone": "dim",
+        },
+        {
+          "glyph": "◐",
+          "id": "partial",
+          "label": "partial",
+          "tone": "yellow",
+        },
+        {
+          "glyph": "●",
+          "id": "full",
+          "label": "full",
+          "tone": "cyan",
+        },
+        {
+          "glyph": "★",
+          "id": "better",
+          "label": "better",
+          "tone": "magenta",
+        },
+      ],
+    },
+  ],
+  [
+    "pain",
+    {
+      "cell": "scale",
+      "cols": {
+        "items": [],
+        "type": "customer",
+      },
+      "notRelevant": true,
+      "reading": true,
+      "rows": {
+        "items": [],
+        "type": "problem",
+      },
+      "steps": [
+        {
+          "glyph": "▁",
+          "id": "low",
+          "label": "low",
+          "tone": "dim",
+        },
+        {
+          "glyph": "▄",
+          "id": "medium",
+          "label": "medium",
+          "tone": "yellow",
+        },
+        {
+          "glyph": "█",
+          "id": "high",
+          "label": "high",
+          "tone": "magenta",
+        },
+      ],
+    },
+  ],
+  [
+    "score",
+    {
+      "cell": "scale",
+      "cols": {
+        "items": [
+          {
+            "id": "n0",
+            "name": "impact",
+          },
+          {
+            "id": "n1",
+            "name": "effort",
+          },
+          {
+            "id": "n2",
+            "name": "confidence",
+          },
+        ],
+        "noun": "criteria",
+      },
+      "reading": true,
+      "rows": {
+        "items": [],
+        "type": "idea",
+      },
+      "steps": [
+        {
+          "glyph": "1",
+          "id": "one",
+          "label": "one",
+          "tone": "dim",
+        },
+        {
+          "glyph": "2",
+          "id": "two",
+          "label": "two",
+          "tone": "dim",
+        },
+        {
+          "glyph": "3",
+          "id": "three",
+          "label": "three",
+          "tone": "yellow",
+        },
+        {
+          "glyph": "4",
+          "id": "four",
+          "label": "four",
+          "tone": "cyan",
+        },
+        {
+          "glyph": "5",
+          "id": "five",
+          "label": "five",
+          "tone": "magenta",
+        },
+      ],
+    },
+  ],
+  [
+    "blank",
+    {
+      "cell": "scale",
+      "cols": {
+        "items": [
+          {
+            "id": "n2",
+            "name": "column 1",
+          },
+          {
+            "id": "n3",
+            "name": "column 2",
+          },
+        ],
+        "noun": "columns",
+      },
+      "reading": true,
+      "rows": {
+        "items": [
+          {
+            "id": "n0",
+            "name": "row 1",
+          },
+          {
+            "id": "n1",
+            "name": "row 2",
+          },
+        ],
+        "noun": "rows",
+      },
+      "steps": [
+        {
+          "glyph": "✕",
+          "id": "no",
+          "label": "no",
+          "tone": "dim",
+        },
+        {
+          "glyph": "✓",
+          "id": "yes",
+          "label": "yes",
+          "tone": "green",
+        },
+      ],
+    },
+  ],
+]
+`;
+
+exports[`the six, as before > start the same > tables 1`] = `
+[
+  [
+    "cards",
+    {
+      "cols": [
+        {
+          "field": "type",
+          "id": "n0",
+        },
+        {
+          "field": "plane",
+          "id": "n1",
+        },
+        {
+          "field": "status",
+          "id": "n2",
+        },
+        {
+          "field": "tags",
+          "id": "n3",
+        },
+      ],
+      "rows": {
+        "items": [],
+        "rules": [],
+      },
+    },
+  ],
+  [
+    "features",
+    {
+      "cols": [
+        {
+          "field": "status",
+          "id": "n0",
+        },
+        {
+          "field": "priority",
+          "id": "n1",
+        },
+        {
+          "field": "impact",
+          "id": "n2",
+        },
+        {
+          "field": "effort",
+          "id": "n3",
+        },
+        {
+          "id": "n4",
+          "kind": "number",
+          "name": "cost",
+        },
+      ],
+      "rows": {
+        "items": [],
+        "rules": [
+          {
+            "field": "type",
+            "values": [
+              "feature",
+            ],
+          },
+        ],
+      },
+    },
+  ],
+  [
+    "competitors",
+    {
+      "cols": [
+        {
+          "field": "regions",
+          "id": "n0",
+        },
+        {
+          "field": "tags",
+          "id": "n1",
+        },
+        {
+          "id": "n2",
+          "kind": "text",
+          "name": "price",
+        },
+        {
+          "id": "n3",
+          "kind": "scale",
+          "name": "threat",
+          "steps": [
+            {
+              "glyph": "▁",
+              "id": "low",
+              "label": "low",
+              "tone": "dim",
+            },
+            {
+              "glyph": "▄",
+              "id": "medium",
+              "label": "medium",
+              "tone": "yellow",
+            },
+            {
+              "glyph": "█",
+              "id": "high",
+              "label": "high",
+              "tone": "magenta",
+            },
+          ],
+        },
+      ],
+      "rows": {
+        "items": [],
+        "rules": [
+          {
+            "field": "type",
+            "values": [
+              "competitor",
+            ],
+          },
+        ],
+      },
+    },
+  ],
+  [
+    "blank",
+    {
+      "cols": [
+        {
+          "id": "n2",
+          "kind": "text",
+          "name": "notes",
+        },
+        {
+          "id": "n3",
+          "kind": "check",
+          "name": "done",
+        },
+      ],
+      "manual": true,
+      "rows": {
+        "items": [
+          {
+            "id": "n0",
+            "name": "row 1",
+          },
+          {
+            "id": "n1",
+            "name": "row 2",
+          },
+        ],
+        "rules": [],
+      },
+    },
+  ],
+]
+`;

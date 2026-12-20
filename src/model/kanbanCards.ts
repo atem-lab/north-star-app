@@ -11,7 +11,6 @@ import type { Edge } from './edges'
 import { byType, rowsOf, type Source } from './source'
 import { fieldAt, isOwnRef, ownFields, ownValue, type DeckField } from './cardFields'
 import { CARD_FIELDS } from './shapes'
-import { PLAN_KEYS } from './ownTypes'
 import type { CardField, KanbanSetup } from '../data/tasks'
 import type { Piece } from '../data/model'
 import { confidenceFor, scoreOf } from './cardFacts'
@@ -42,9 +41,10 @@ const FIELD_VALUES: Record<CardField, Values[]> = { status: valuesOf('status'), 
 // value` column's own mark can't be a column.
 const fieldValues = (field: DeckField): Values[] => {
   if (!isOwnRef(field)) {
-    // A planned type of the workspace's own (D-523) has the same three, with the same values.
-    const own = PLAN_KEYS.includes(field) ? ownTypes().filter((t) => t.abilities.plan).map((t) => t.id) : []
-    return own.length ? FIELD_VALUES[field].map((v) => ({ values: v.values, types: [...v.types, ...own] })) : FIELD_VALUES[field]
+    // A workspace's own type that is given the field (a plan's, D-523; a tested one's status, D-525) has the same values.
+    const key = field === 'status' ? 'validation' : field
+    const own = ownTypes().flatMap((t) => t.fields.filter((f) => f.given && f.key === key).map((f) => ({ id: t.id, options: f.options })))
+    return own.length ? FIELD_VALUES[field].map((v) => ({ values: v.values, types: [...v.types, ...own.filter((o) => o.options === v.values).map((o) => o.id)] })) : FIELD_VALUES[field]
   }
   const at = fieldAt(field)
   return at?.field.kind === 'choice' ? [{ values: (at.field.options ?? []).filter((o) => o !== NO_VALUE), types: [at.type.id as AnyType] }] : []
@@ -87,8 +87,8 @@ function patchFor(c: Card, field: DeckField, col: string): BoxPatch | null {
   if (value !== undefined && !fieldValues(field).some((v) => v.types.includes(c.type) && v.values.includes(value))) return null
   if (value === valueOf(c, field)) return null
   if (isOwnRef(field)) return { values: { [fieldAt(field)!.field.key]: value ?? null } }
-  if (!typeDef(c.type).fixed) return { values: { [field]: value ?? null } }
   const key = field === 'status' && isValidated(c.type) ? 'validation' : field
+  if (!typeDef(c.type).fixed) return { values: { [key]: value ?? null } }
   return { fields: { [key]: value } as Partial<CardFields> }
 }
 

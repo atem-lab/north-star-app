@@ -35,9 +35,9 @@ const listWords = (t: CardTypeDef) => {
 const linkWords = (t: CardTypeDef) => (t.relations.length ? ` · links to: ${t.relations.map((r) => `${r.to} (${r.kind}${r.expected ? ', needed' : ''})`).join(', ')}` : '')
 
 const short = (t: CardTypeDef) => `${t.id} ${q(t.name, 30)}${t.meaning ? ` (${q(t.meaning, 120)})` : ''}`
-// Its own fields; a planned type's three are said as one thing.
-const own = (t: CardTypeDef) => t.fields.filter((f) => !f.plan)
-export const typeText = (t: CardTypeDef) => `${short(t)}${t.role === 'who' ? ' · others are for it, as for a customer' : ''}${own(t).length ? ` fields: ${own(t).map(fieldWords).join(', ')}` : ''}${t.abilities.plan ? ' · planned: priority P1|P2|P3, impact low|medium|high, effort S|M|L' : ''}${t.abilities.holds ? ' · holds cards (fields.memberIds)' : ''}${listWords(t)}${linkWords(t)}`
+// Its own fields; those it is given are said as one thing.
+const own = (t: CardTypeDef) => t.fields.filter((f) => !f.given)
+export const typeText = (t: CardTypeDef) => `${short(t)}${t.role === 'who' ? ' · others are for it, as for a customer' : ''}${own(t).length ? ` fields: ${own(t).map(fieldWords).join(', ')}` : ''}${t.abilities.plan ? ' · planned: priority P1|P2|P3, impact low|medium|high, effort S|M|L' : ''}${t.abilities.status ? ' · tested: fields.validation hypothesis|testing|validated|invalidated, evidence for and against' : ''}${t.abilities.holds ? ' · holds cards (fields.memberIds)' : ''}${listWords(t)}${linkWords(t)}`
 
 // What the map says of them: each on a line, whole; past this many tokens only what each is and its links, and `get`
 // with a type's id says the rest.
@@ -55,8 +55,8 @@ export function fieldsSaid(c: Card, own: ReadonlyMap<string, CardTypeDef>, o: { 
   const t = own.get(c.type)
   if (!t) return []
   return t.fields
-    // A plan is said with the six's (lines.ts).
-    .filter((f) => !f.plan && (o.all || t.face.rows.includes(f.key)))
+    // A plan or a status is said with the six's (lines.ts).
+    .filter((f) => !f.given && (o.all || t.face.rows.includes(f.key)))
     .flatMap((f) => {
       const v = c.values?.[f.key]
       return v === undefined || v === null || v === '' ? [] : [`${oneLine(f.label, 30)} ${oneLine(String(v), o.max ?? 40)}`]

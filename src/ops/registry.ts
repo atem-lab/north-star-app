@@ -74,6 +74,7 @@ const handle = s('a name for the new thing ($a, $b…) that later ops in the sam
 const typeLink = obj({ to: s('the type it goes to: one of the six, or a ct-… id'), kind: kindArg('relates when left out'), must: { type: 'boolean', description: 'every card of this type needs one' }, there: s("what the other card's panel calls them; left out: this type's plural") }, ['to'])
 
 const PLAN_SAID = 'its cards are rated by priority, impact and effort (card fields), for priorities decks'
+const TESTED_SAID = 'its cards are tested: a status (card fields.validation) and evidence for and against, as a problem is'
 const ROLE_SAID = 'who: its cards are people or groups others are for, as customers are (for links, the FOR filter)'
 
 const cardFields = obj(
@@ -276,6 +277,7 @@ export const OPS: OpDef[] = [
         links: { type: 'array', description: 'the types its cards link to', items: typeLink },
         holds: { type: 'boolean', description: "its cards hold other cards, as a package does (their ids in a card's fields.memberIds)" },
         plan: { type: 'boolean', description: PLAN_SAID },
+        tested: { type: 'boolean', description: TESTED_SAID },
         role: { type: 'string', enum: [...OWN_ROLES], description: ROLE_SAID },
         list: obj({ one: s('what a row is called: product'), many: s('left out: one + s'), fields: { type: 'array', description: 'at most 6 besides its name', items: obj({ label: s(), kind: { type: 'string', enum: [...OWN_FIELD_KINDS] }, options: { type: 'array', items: s() } }, ['label']) }, groupBy: s('the label of a choice field its rows are grouped by') }, ['one']),
         handle,
@@ -305,6 +307,7 @@ export const OPS: OpDef[] = [
         order: { type: 'array', items: s(), description: 'field keys in the order they show; those left out keep theirs after' },
         holds: { type: 'boolean', description: 'its cards hold other cards; false: each lets go of what it held (the cards stay)' },
         plan: { type: 'boolean', description: `${PLAN_SAID}; false: what its cards hold of them goes (a delete: give a why)` },
+        tested: { type: 'boolean', description: `${TESTED_SAID}; false: their statuses and evidence go (a delete: give a why)` },
         role: { anyOf: [{ type: 'string', enum: [...OWN_ROLES] }, { type: 'null' }], description: ROLE_SAID },
         list: { ...obj({ one: s(), many: s(), groupBy: s('a choice field of the list, by key; null: none') }), description: 'its list inside: switched on with one (what a row is called), renamed, grouped; null switches it off and deletes every row (a delete: give a why)' },
         links: {

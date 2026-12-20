@@ -9,7 +9,7 @@
 // rewrite (a deck without columns, a step without an id, an untrimmed name). So each written doc is checked as it was
 // too: a reference already dangling before isn't the plan's, and a field's shape counts only when the plan changed it.
 import { CARD_COLLECTION, CARD_TYPES, type AnyType } from '../model/cards'
-import { typeDef, typesInOrder } from '../model/cardTypes'
+import { typeDef, typeCan, typesInOrder } from '../model/cardTypes'
 import { isOwnTypeId, listOf, OWN_LIST, OWN_TONES, ROW_NAME, type CardTypeDoc } from '../model/ownTypes'
 import { CANVAS } from '../model/labels'
 import { MAIN } from '../model/canvases'
@@ -88,9 +88,10 @@ function undefinedAt(v: unknown, path = ''): string | null {
 // A piece's fields that name other things (cleanPiece asks the Ids for them).
 const REF_FIELDS = new Set(['stuckTo', 'docId', 'matrix', 'table', 'kanban', 'timeline'])
 
-// Read from the pack, not named (check:kit's typeName): evidence backs a type with a status (D-137); a competitor's
+// Read from the types, not named (check:kit's typeName): evidence backs a type with a status (D-137, D-525), a workspace's
+// own as it would be after the plans; a competitor's
 // features and their comparisons belong to the type holding the pack's matched list, and match the type it names.
-const TESTED = (): AnyType[] => typesInOrder().filter((t) => t.abilities.status).map((t) => t.id)
+const tested = (type: AnyType, store: DocStore) => (isOwnTypeId(type) ? docAt(store, 'cardTypes', type)?.tested === true : typeCan(type, 'status'))
 const MATCHED = () => {
   const holder = typesInOrder().find((t) => t.lists.some((l) => l.matches))!
   return { holder: holder.id, matched: holder.lists.find((l) => l.matches)!.matches! }
@@ -402,7 +403,11 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
     card(d.fromId, d.fromType, 'its start')
     card(d.toId, d.toType, 'its end')
     if (d.fromId === d.toId) ref('a link joins two different cards', 'pick another card for one end')
-  } else if (coll === 'evidence') card(d.nodeId, d.nodeType, 'its card', TESTED())
+  } else if (coll === 'evidence') {
+    card(d.nodeId, d.nodeType, 'its card')
+    const t = has.cardType(d.nodeId)
+    if (t && !tested(t, store)) ref(`its card ${String(d.nodeId)} is of a type that isn't tested`, isOwnTypeId(t) ? 'switch on `tested` for its type first (update_card_type), or put it in its notes' : 'put evidence on a customer, problem or idea, or in its notes')
+  }
   else if (coll === 'competitorFeatures') card(d.competitorId, MATCHED().holder, 'its competitor')
   else if (coll === 'comparisons') {
     card(d.featureId, MATCHED().matched, 'its feature')

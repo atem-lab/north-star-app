@@ -518,6 +518,22 @@ Left: the agent offering a pack, the product page's words.
 
 Not in this phase: the other roles; decks made before don't take a planned type by themselves (their setup adds it).
 
+**Phase 11: what a made type is like (D-525, planned 2026-12-20).** The six have a meaning the app works with (§4.5). A
+made type gets one by a single choice, `what it is like`: a customer, a problem, a competitor, an idea, or nothing. It
+takes the place of phase 10's `others are for it`. The app asks "which types are like this", never "which is the one".
+
+| Step | What | Where |
+|---|---|---|
+| 11.1 | **`can be tested`** (`tested: true` on the type): a status and evidence for and against, as a problem's. The status is kept in its cards' `values` (`validation`), as a plan is, and read as every card's; a status deck, confidence, `+ test it` and what moves a task into evidence take them. Switched off, the statuses and evidence go, asked first. Needs a rule: evidence on a made type's card, and the key. | model/ownTypes.ts, cards.ts, kanbanCards.ts, ops/cardTypes.ts, firestore.rules |
+| 11.2 | **`what it is like`** (`role`: `who`, `pain`, `rival`, `bet`). A link between two types gets the kind the six's have for those meanings (an experiment `solves` a complaint), the panel offers both ways, the card's line counts them (`2 solve it`), and what one of the six needs is met by a type like it. Picking a problem or an idea switches `can be tested` on with it; it can be switched off. | model/cardTypes.ts, cardFacts.ts, panels/ |
+| 11.3 | **No role for a feature or a package.** What was tied to those two and is really an ability asks the ability: what a holder's card says of what it holds (`holds`); what is rated (`plan`). | cardFacts.ts, agent/skills/checks.ts |
+| 11.4 | **Starting points.** A competitors table, features × competitors, problems × customers and ideas × criteria start with every type like those. A matrix's axis may bring several types (`also`). Ones made before stay. | model/table.ts, matrix.ts |
+| 11.5 | **A type like a competitor keeps a competitor's features**, by category, each matched to one of ours. It may have a list of its own beside them; its face shows the features. | model/ownTypes.ts, ops/features.ts, panels/ |
+| 11.6 | **The agent**: says what each type is like and sets it, adds evidence, reads what's missing; its guides hold for types like a problem or an idea. Evals with it. | agent/, ops/registry.ts, evals/ |
+| 11.7 | **Lesson, what's new, flows, a situation, docs.** | onboarding/, tests/ |
+
+The six stay as they are: a test holds their links, panels and card lines to today's before anything moves.
+
 Rough size: 0 small; 1 large (wide but plain); 2 large and risky (live data); 3 large; 4 medium; 5 medium; 6 medium;
 7 medium; 8 large; 9 medium.
 

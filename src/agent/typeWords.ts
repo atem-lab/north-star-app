@@ -28,9 +28,10 @@ export function typeChangeSaid(was: CardTypeDoc, now: CardTypeDoc, cards: number
     }
     for (const f of xs) if (!ys.some((y) => y.key === f.key)) out.push(`− ${one} ${f.label}`)
   }
-  const mine = (t: typeof a) => t.fields.filter((f) => !f.plan)
+  const mine = (t: typeof a) => t.fields.filter((f) => !f.given)
   fields(mine(a), mine(b), 'field')
   if (a.abilities.plan !== b.abilities.plan) out.push(b.abilities.plan ? 'rated by priority, impact and effort' : '− priority, impact and effort')
+  if (a.abilities.status !== b.abilities.status) out.push(b.abilities.status ? 'tested: a status and evidence' : '− its status and evidence')
   if (a.role !== b.role) out.push(b.role ? 'others are for it' : 'others are for it no more')
   if (a.face.rows.join() !== b.face.rows.join() && b.face.rows.length) out.push(`shows ${b.face.rows.map((k) => b.fields.find((f) => f.key === k)?.label ?? k).join(' and ')}`)
   if (a.abilities.holds !== b.abilities.holds) out.push(b.abilities.holds ? 'holds cards' : 'holds no cards')

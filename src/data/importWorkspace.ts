@@ -250,11 +250,11 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
     writes.push([doc(col('edges')), { fromId: from.id, fromType: from.type, toId: to.id, toType: to.type, ...fields }])
   }
 
-  // Evidence (D-137) on a customer, problem or idea.
+  // Evidence (D-137) on a customer, problem or idea, or on a card of a type of its own that can be tested (D-525).
   for (const d of bundle.evidence) {
     const on = ids.card(d.nodeId)
     const fields = cleanEvidence(d, now, ids)
-    const ok = on && typeCan(on.type, 'status')
+    const ok = on && (ownTypes.get(on.type)?.abilities.status ?? typeCan(on.type, 'status'))
     put(doc(col('evidence')), ok && fields ? { nodeId: on.id, nodeType: on.type, ...fields } : null)
   }
 

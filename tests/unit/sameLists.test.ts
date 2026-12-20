@@ -41,7 +41,7 @@ const VALUES: [string, readonly string[], string[][]][] = [
   ['TOTALS_AT', TOTALS_AT, optIn('totalsAt')],
   ['TOTALS_AS', TOTALS_AS, optIn('totalsAs')],
   ['CELL_KINDS', CELL_KINDS, isIn('m.cell')],
-  ['EVIDENCE_KINDS', EVIDENCE_KINDS, [words(rules.match(/d\.nodeType in \[[^\]]*\]\s*&& d\.kind in \[([^\]]*)\]/)?.[1] ?? '')]],
+  ['EVIDENCE_KINDS', EVIDENCE_KINDS, [words(rules.match(/ownType\(d\.nodeType\)\)\s*&& d\.kind in \[([^\]]*)\]/)?.[1] ?? '')]],
   ['DOC_KINDS', DOC_KINDS, [words(rules.match(/d\.kind in \[([^\]]*)\]\s*&& isText\(d\.title/)?.[1] ?? ''), words(rules.match(/t\.kinds\.toSet\(\)\.hasOnly\(\[([^\]]*)\]/)?.[1] ?? '')]],
   ['DOC_COLS', DOC_COLS, isIn('t.sort.col')],
   ['ALL_TYPES', ALL_TYPES, isIn('d.type')],

@@ -17,7 +17,7 @@
 //   added to the kept card's, its notes added under the kept card's.
 // Comments (threads) are not ops yet (validate refuses them): a merged card's threads stay where they were.
 import { titleField, TITLE_MAX, type Card } from '../model/cards'
-import { isOwnTypeId, PLAN_KEYS } from '../model/ownTypes'
+import { isOwnTypeId, GIVEN_KEYS } from '../model/ownTypes'
 import { placeId } from '../model/placement'
 import { kindOfPiece } from '../model/pieces'
 import type { OpCtx, Plan, Write } from './types'
@@ -104,8 +104,8 @@ export function mergeCards(ctx: OpCtx, args: MergeCardsArgs): Plan {
   const own: Record<string, unknown> = {}
   const k = keep as Card & Record<string, unknown>
   for (const f of FILL) {
-    // A planned own type's are in its values (below).
-    if (isOwnTypeId(keep.type) && PLAN_KEYS.includes(f)) continue
+    // What an own type is given is in its values (below).
+    if (isOwnTypeId(keep.type) && GIVEN_KEYS.includes(f)) continue
     if (k[f] !== undefined && !(Array.isArray(k[f]) && !(k[f] as unknown[]).length)) continue
     const from = gone.map((c) => (c as Card & Record<string, unknown>)[f]).find((v) => v !== undefined && !(Array.isArray(v) && !v.length))
     if (from !== undefined) own[f] = from

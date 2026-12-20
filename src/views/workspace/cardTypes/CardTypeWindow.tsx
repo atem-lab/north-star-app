@@ -15,7 +15,7 @@ import { inFlow, typeWord, type CardTypeDef } from '../../../model/cardTypes'
 import { FIELD_KIND_SAID, sampleCard } from '../../../model/typeSample'
 import { PlaneCard } from '../cards/PlaneCard'
 import { CARD } from '../../../model/cards'
-import { FIELD_PLACES, fieldsMax, listOf, OWN_FIELD_KINDS, OWN_TONES, ownTypeDef, PLAN_FIELDS, PLAN_KEYS, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
+import { FIELD_PLACES, fieldsMax, listOf, OWN_FIELD_KINDS, OWN_TONES, ownTypeDef, givenFields, PLAN_KEYS, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
 import { TypeIcon } from '../../../ui/primitives/TypeIcon'
 import { TypeMark } from '../cards/TypeMark'
 import { TypeMap } from './TypeMap'
@@ -93,6 +93,8 @@ type Props = {
   edit?: TypeEdit
   cards?: OwnCards
   rows?: OwnRows
+  // The cards that have evidence, to say what no longer testing a type takes.
+  backed?: ReadonlySet<string>
   current: string
   onPick: (id: string) => void
   onClose: () => void
@@ -103,7 +105,7 @@ const NEW = NEW_TYPE
 const KIND_OPTIONS: readonly OwnFieldKind[] = OWN_FIELD_KINDS
 const TONE_OF = Object.fromEntries(OWN_TONES.map((t) => [t, `var(--type-${t})`])) as Record<(typeof OWN_TONES)[number], string>
 
-export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [], current, onPick, onClose, workspaceName }: Props) {
+export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [], backed = NONE, current, onPick, onClose, workspaceName }: Props) {
   const naming = !!edit && current === NEW
   const mapped = current === TYPE_MAP
   const bringing = !!edit?.bring && current === BRING_TYPES
@@ -158,6 +160,7 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [],
             // A type picked next is a new form: nothing asked or typed about the last one stays.
             key={doc.id}
             doc={doc}
+            backed={backed}
             cards={cards}
             rows={rows}
             change={(c) => edit!.change(doc.id, c)}
@@ -273,12 +276,12 @@ function valuesTyped(was: readonly string[], typed: string) {
   return { rename, lost, added }
 }
 
-function OwnTypeForm({ doc, cards, rows, change, keep, remove }: { doc: CardTypeDoc; cards: OwnCards; rows: OwnRows; change: (c: TypeChange) => void; keep?: () => Promise<void>; remove: () => void }) {
+function OwnTypeForm({ doc, cards, rows, backed, change, keep, remove }: { doc: CardTypeDoc; cards: OwnCards; rows: OwnRows; backed: ReadonlySet<string>; change: (c: TypeChange) => void; keep?: () => Promise<void>; remove: () => void }) {
   const [ask, setAsk] = useState<Ask | null>(null)
   const use = typeUse(cards, doc.id)
   const def = ownTypeDef(doc)
-  // Its plan's three come with the plan (below), not among the ones it names.
-  const fields: FieldShown[] = def.fields.filter((f) => !f.plan).map((f) => ({ key: f.key, label: f.label, kind: f.kind as OwnFieldKind, show: def.face.rows.includes(f.key) ? 'face' : 'panel', ...(f.kind === 'choice' ? { options: f.options ?? [] } : {}) }))
+  // What it is given (a plan's three, a status) comes with its ticks (below), not among the ones it names.
+  const fields: FieldShown[] = def.fields.filter((f) => !f.given).map((f) => ({ key: f.key, label: f.label, kind: f.kind as OwnFieldKind, show: def.face.rows.includes(f.key) ? 'face' : 'panel', ...(f.kind === 'choice' ? { options: f.options ?? [] } : {}) }))
   // What's typed in it as stored, read safely (a crafted write may hold anything).
   const plural = typeof doc.plural === 'string' ? doc.plural : ''
   const tone = (OWN_TONES as readonly string[]).includes(doc.tone) ? (doc.tone as (typeof OWN_TONES)[number]) : undefined
@@ -301,9 +304,16 @@ function OwnTypeForm({ doc, cards, rows, change, keep, remove }: { doc: CardType
     setAsk({ title: `Take ${lost.join(', ')} away?`, line: `${cardsWord(n)} ${n === 1 ? 'has' : 'have'} it as ${f.label}; ${n === 1 ? 'it goes' : 'those go'} with it.`, confirm: 'take it away', go })
   }
   const most = fieldsMax(doc)
-  // Why it can't be given a plan now, if so (the op refuses it): a field of its own by one of the plan's names, or no room.
-  const taken = fields.find((f) => PLAN_FIELDS.some((p) => p.key === f.key || norm(p.label) === norm(f.label)))
-  const noPlan = def.abilities.plan ? null : taken ? `Its field ${taken.label} stands where the plan’s would. Delete that field first.` : fields.length > fieldsMax({ plan: true }) ? `A type with a plan holds at most ${fieldsMax({ plan: true })} fields. Delete some first.` : null
+  // Why it can't be given a plan or a status now, if so (the op refuses it): a field of its own by one of their names, or
+  // no room.
+  const why = (is: boolean, add: { plan?: true; tested?: true }): string | null => {
+    if (is) return null
+    const taken = fields.find((f) => givenFields(add).some((p) => p.key === f.key || norm(p.label) === norm(f.label)))
+    const room = fieldsMax({ plan: doc.plan, tested: doc.tested, ...add })
+    return taken ? `Its field ${taken.label} stands where this would. Delete that field first.` : fields.length > room ? `With this it holds at most ${room} fields. Delete some first.` : null
+  }
+  const noPlan = why(def.abilities.plan, { plan: true })
+  const noTest = why(def.abilities.status, { tested: true })
   const onFace = fields.filter((f) => f.show === 'face').length
   const move = (i: number, by: number) => {
     const next = fields.map((f) => f.key)
@@ -379,7 +389,7 @@ function OwnTypeForm({ doc, cards, rows, change, keep, remove }: { doc: CardType
         })}
         {/* As many as a type may hold (the op refuses one more): it says so instead of a row to add one. */}
         {fields.length >= most ? (
-          <Note>{`A type${def.abilities.plan ? ' with a plan' : ''} holds at most ${most} fields. Delete one to add another.`}</Note>
+          <Note>{`It holds at most ${most} fields${def.abilities.plan || def.abilities.status ? ' with what it can do' : ''}. Delete one to add another.`}</Note>
         ) : (
           <AddRow onAdd={(label, kind, options) => change({ add: [{ label, kind, ...(options.length ? { options } : {}), show: onFace < OWN_FACE_ROWS_MAX ? 'face' : 'panel' }] })} />
         )}
@@ -412,6 +422,21 @@ function OwnTypeForm({ doc, cards, rows, change, keep, remove }: { doc: CardType
               const go = () => change({ plan: false })
               if (!n) return go()
               setAsk({ title: `Take the plan off ${def.plural}?`, line: `${cardsWord(n)} ${n === 1 ? 'has' : 'have'} a priority, impact or effort; those go with it.`, confirm: 'take the plan off', go })
+            }}
+          />
+        </Row>
+        <Row label="can be tested" hint={noTest ?? 'A status, from hypothesis to validated, and evidence for and against, as a problem has.'}>
+          <Checkbox
+            aria-label={`${def.name} can be tested`}
+            checked={def.abilities.status}
+            disabled={!!noTest}
+            onChange={(on) => {
+              if (on) return change({ tested: true })
+              // Switched off: their statuses and what was learned go, asked first when any has some.
+              const n = cards.filter((c) => c.type === doc.id && (c.values?.validation !== undefined || backed.has(c.id ?? ''))).length
+              const go = () => change({ tested: false })
+              if (!n) return go()
+              setAsk({ title: `Stop testing ${def.plural}?`, line: `${cardsWord(n)} ${n === 1 ? 'has' : 'have'} a status or evidence; those go with it.`, confirm: 'take them off', go })
             }}
           />
         </Row>

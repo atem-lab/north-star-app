@@ -361,7 +361,7 @@ function Learned({ task, finished, editor }: { task: Task; finished: boolean; ed
           start={start}
           onDone={(fields) => {
             setOpen(false)
-            if (fields) void logLearned(wid, task, { ...fields, nodeId: card.id, nodeType: card.type as Evidence['nodeType'] })
+            if (fields) void logLearned(wid, task, { ...fields, nodeId: card.id, nodeType: card.type })
           }}
         />
       ) : (

@@ -5,7 +5,7 @@
 // line in its notes (`Amount: €1bn`). Evidence follows to a type that is tested; else its lines go into the notes too.
 // What can't change yet is said, with what to do first. Pure: no Firebase.
 import { typesInOrder, unknownType, type CardTypeDef, type TypeField } from './cardTypes'
-import { isOwnTypeId, OWN_LIST, ROW_NAME, rowName, type CardTypeDoc } from './ownTypes'
+import { OWN_LIST, ROW_NAME, rowName, type CardTypeDoc } from './ownTypes'
 import { ownTypesFrom, type RawDoc } from './fromDocs'
 import { LONG_TEXT_MAX } from './limits'
 import { a, norm } from './words'
@@ -127,7 +127,7 @@ export function retype(ws: RetypeWs, cardId: string, toId: string): Retype {
     }
   }
   const ev = ws.evidence.filter((e) => e.nodeId === card.id)
-  const follows = to.abilities.status && !isOwnTypeId(to.id)
+  const follows = to.abilities.status
   if (ev.length && !follows) for (const e of ev) lines.push(`${e.stance === 'contradicts' ? 'Against' : 'For'}: ${e.text}${e.source ? ` (${e.source})` : ''}`)
   const notes = [card.notes?.trim(), lines.join('\n')].filter(Boolean).join('\n\n') || undefined
   // Written whole or not at all: a note the rules would refuse is said before anything is written.

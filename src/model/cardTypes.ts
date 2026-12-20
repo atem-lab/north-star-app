@@ -21,8 +21,9 @@ export type TypeField = {
   kind: FieldKind
   // A choice's or choices' values, in their order.
   options?: readonly string[]
-  // One of the plan's (PLAN_FIELDS, ownTypes.ts): there while its type is planned, never renamed, moved or dropped alone.
-  plan?: true
+  // One its type is given by what it can do (`givenFields`, ownTypes.ts: a plan's three, a tested one's status): there
+  // while that is on, never renamed, moved or dropped alone.
+  given?: true
 }
 
 // A list inside the card (§3.3): rows that live only in it. The six's: a competitor's features (their own collection,

@@ -31,9 +31,9 @@ export function fieldAt(ref: string | undefined): FieldAt | undefined {
 }
 
 // Every field of the workspace's own types, in the flow's order, each type's together; `choices`: only those with
-// values to pick from. Never a planned type's three: those are every card's (`impact`), so they're offered once.
+// values to pick from. Never one a type is given (a plan, a status): those are every card's (`impact`), so they're offered once.
 export function ownFields(choices = false): FieldAt[] {
-  return inFlow(ownTypes()).flatMap((type) => type.fields.filter((f) => !f.plan && (!choices || (f.kind === 'choice' && !!f.options?.length))).map((field) => ({ ref: ownRef(type.id, field.key), type, field })))
+  return inFlow(ownTypes()).flatMap((type) => type.fields.filter((f) => !f.given && (!choices || (f.kind === 'choice' && !!f.options?.length))).map((field) => ({ ref: ownRef(type.id, field.key), type, field })))
 }
 
 export const GONE_FIELD = 'a field that is gone'

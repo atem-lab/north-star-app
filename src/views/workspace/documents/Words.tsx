@@ -10,8 +10,8 @@ import { askWriteOut, usePayers } from '../../../data/writeOut'
 import type { PaidBy } from '../../../data/agentServer'
 import { readKey } from '../../../agent/ui/settings'
 import { eurText, microToCents, USD_PER_EUR } from '../../../agent/money'
-import { CARD_TYPES, type Card } from '../../../model/cards'
-import { typeCan } from '../../../model/cardTypes'
+import { CARD_TYPES, type AnyType, type Card } from '../../../model/cards'
+import { inFlow, ownTypes, typesInOrder } from '../../../model/cardTypes'
 import { cardName } from '../../../model/cardName'
 import { EVIDENCE_TEXT_MAX, SOURCE_MAX } from '../../../model/limits'
 import { clock, cut, norm, plural } from '../../../model/words'
@@ -31,8 +31,8 @@ import { CardPicker } from '../panels/CardPanel'
 import { playFrom, useSound } from './playing'
 import styles from './Words.module.css'
 
-// What a card is tested with evidence by: a type with a status (D-137).
-const TESTED = CARD_TYPES.filter((t) => typeCan(t, 'status'))
+// What can be tested with evidence: the types with a status (D-137), the workspace's own among them (D-525).
+const tested = (): AnyType[] => [...typesInOrder(), ...inFlow(ownTypes())].filter((t) => t.abilities.status).map((t) => t.id)
 const PAID: Record<PaidBy, string> = { own: 'your key', workspace: 'the workspace’s key', lab: 'North Star’s key' }
 // Lines enough to look for one.
 const FIND_LINES = 8 // tokens-ok: how many lines before there is a field to find in
@@ -207,7 +207,7 @@ function Lines({ d, lines, editor }: { d: WithId<Doc>; lines: SpokenLine[]; edit
   )
 }
 
-const NOWHERE: Card = { id: '', type: TESTED[0], pieceId: '', title: '', x: 0, y: 0 }
+const NOWHERE: Card = { id: '', type: CARD_TYPES[0], pieceId: '', title: '', x: 0, y: 0 }
 
 // Ticked lines as evidence (D-137) on a card, for it or against it, with the recording and the moment they're from.
 function AsEvidence({ d, picked, onDone }: { d: WithId<Doc>; picked: SpokenLine[]; onDone: () => void }) {
@@ -216,7 +216,7 @@ function AsEvidence({ d, picked, onDone }: { d: WithId<Doc>; picked: SpokenLine[
   const add = (c: Card) => {
     if (!stance) return
     const text = cut(picked.map((l) => l.text).join(' '), EVIDENCE_TEXT_MAX)
-    void addEvidence(wid, { nodeId: c.id, nodeType: c.type as (typeof TESTED)[number] & 'idea', kind: 'interview', text, stance, source: cut(d.title, SOURCE_MAX), docId: d.id, t: picked[0].t })
+    void addEvidence(wid, { nodeId: c.id, nodeType: c.type, kind: 'interview', text, stance, source: cut(d.title, SOURCE_MAX), docId: d.id, t: picked[0].t })
     useHistory.getState().say(`${stance === 'supports' ? 'For' : 'Against'} ${cardName(c)}, from ${clock(picked[0].t)}`)
     onDone()
   }
@@ -235,7 +235,7 @@ function AsEvidence({ d, picked, onDone }: { d: WithId<Doc>; picked: SpokenLine[
         </ButtonGroup>
       </div>
       {!d.shared && <p className={styles.note}>Only you have this recording: everyone here will read these words, only you can play them.</p>}
-      {stance && <CardPicker card={NOWHERE} cards={cards} types={TESTED} exclude={NONE} make={false} onPick={add} onClose={() => setStance(null)} />}
+      {stance && <CardPicker card={NOWHERE} cards={cards} types={tested()} exclude={NONE} make={false} onPick={add} onClose={() => setStance(null)} />}
     </div>
   )
 }

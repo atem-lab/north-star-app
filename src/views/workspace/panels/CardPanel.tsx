@@ -692,7 +692,7 @@ function EvidenceSection({ card, editor }: P) {
         <EvidenceForm
           onDone={(fields) => {
             setAdding(false)
-            if (fields) void addEvidence(wid, { ...fields, nodeId: card.id, nodeType: card.type as Evidence['nodeType'] })
+            if (fields) void addEvidence(wid, { ...fields, nodeId: card.id, nodeType: card.type })
           }}
         />
       )}
