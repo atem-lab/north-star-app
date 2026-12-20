@@ -2046,3 +2046,8 @@ ticked last.
 - Guarded: `check:bundle` refuses built files that wait for each other (before the deploy, in CI's build job); it refused the
   old build. Checked: each of the 103 built files opened alone in headless Chrome, and a workspace's code straight and after
   the workspaces page. measure:loads not run here (port 8080 taken), CI's does.
+
+## Done (card types: the first paid runs and their fixes, D-525, 2026-12-20)
+- evals/results 2026-12-20T10-52-09-483Z (21 tasks × 3, `claude-sonnet-5-5`, 11/21 every time) and T11-05-21-954Z (the ten that failed,
+  again: 5/10 every time, 22/30 attempts); $2.25 with the first try. 387c45d5, then the blank table's rules.
+- `src/agent/typeHints.ts` (what is said after a change), tests/unit/agentTypeHelp.test.ts; the rest in D-525.

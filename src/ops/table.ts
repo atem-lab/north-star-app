@@ -143,10 +143,11 @@ export function tableSetupFrom(ctx: OpCtx, op: string, spec: unknown): TableSetu
     items.push({ id: shortId(ctx), cardType: card.type, cardId: card.id })
   }
   for (const n of s.names ?? []) items.push({ id: shortId(ctx), name: String(n).slice(0, MATRIX_NAME_MAX) })
-  if (s.cards !== undefined || s.names !== undefined) setup.rows.items = items
+  // Rows by a rule: a blank one's empty rows to type in go.
+  if (s.cards !== undefined || s.names !== undefined || s.rules?.length) setup.rows.items = items
   if (setup.rows.items.length > MAX_ITEMS) refuse(op, `at most ${MAX_ITEMS} rows by hand`, 'use rules instead')
-  // Only names (no template, no rules, no cards): a list of names.
-  const manual = s.manual ?? (s.template === undefined && !s.rules?.length && !s.cards?.length && !!s.names?.length ? true : s.template === 'blank' ? true : undefined)
+  // Only names (no template, no rules, no cards): a list of names. A blank one given rules follows them.
+  const manual = s.manual ?? (s.template === undefined && !s.rules?.length && !s.cards?.length && !!s.names?.length ? true : s.template === 'blank' && !s.rules?.length ? true : undefined)
   if (manual) setup.manual = true
   else delete setup.manual
   if (s.columns !== undefined) {

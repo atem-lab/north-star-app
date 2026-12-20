@@ -9,6 +9,8 @@ import type { AgentEnv } from '../../src/agent/contract'
 import { makeIds } from '../../src/agent/read'
 import { AGENT_TOOLS } from '../../src/agent/tools'
 import { forgetOwnTypes } from '../../src/model/cardTypes'
+import { tableRows } from '../../src/model/lens'
+import type { TableSetup } from '../../src/model/table'
 import { counterIds } from '../../src/ops/newId'
 import { buildBatch } from '../../src/ops/registry'
 
@@ -77,5 +79,11 @@ describe('what is said after a change', () => {
     expect(r.ok).toBe(true)
     expect(r.text).toMatch(/Note: .*by a rule instead/)
     expect((await table(all.slice(1))).text).not.toMatch(/Note:/)
+  })
+  it('a blank table given a rule follows it', async () => {
+    const { env, change } = setup()
+    await change(['create_piece', { kind: 'table', canvas: 'main', name: 'Cases', table: { template: 'blank', rules: [{ field: 'type', values: [CASES.type] }], columns: [{ field: 'gain' }] } }])
+    const t = env.getWs().pieces.find((p) => p.id === env.changes!.items[0].made[0])!.table as TableSetup
+    expect(tableRows(t, env.getWs().cards)).toHaveLength(5)
   })
 })

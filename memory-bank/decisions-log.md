@@ -9554,7 +9554,7 @@ card types, people and agent key pages when the first is opened (the part `setti
 recordings' words went to 4.3 KB, their budget from 4 to 5 (the user's call): code it shared is now its own.
 **Seen on the way.** The fields of a made type were drawn as the browser's own white boxes in a card's panel since they were
 built; they are the kit's quiet fields now, as a competitor's are.
-**Not yet.** The paid runs on real models (with D-499's 6.5); the user to see it.
+**On a real model:** D-525's entry (2026-12-20). **Not yet.** The user to see it.
 
 ### D-524 · 2026-12-20 · Built (the user: "bütün kontroller side nav barda olur. Canvas ve mesela deck yada docs yada talk olarak da kendi actionları altta sıralanır"; "componentin actionları üzerine gelince bir tooltip çıkıyor ya adı yazan, bunu side navbardaki acitonlara da geitrmek istiyorum"): every tool in the spine, beside the canvas too, its glyphs saying their word
 **What.** Talk, Tasks or Docs open beside the canvas: its tools stand in the spine under the canvas's own, under its name
@@ -9594,7 +9594,14 @@ düzgün yapmanın nesi kötü peki?" So the app now asks "which types are like 
 **Not chosen.** A role per meaning beyond the six's; one type taking two.
 **Checked.** test:rules 1060/0, unit tests (typesLike), four stub tasks (types-18 to 21) each with a wrong answer that fails, a
 flow, a situation, two lesson pages with their scenes.
-**Not yet.** The paid runs on real models (with D-499's 6.5); the user to see it.
+**On a real model** (2026-12-20, `claude-sonnet-5-5`, the 21 `types-` tasks three times, $1.57): 11 of 21 every time, 41 of 63
+attempts. It found faults of ours: a change's reply and the agent's readings were written with no type of the workspace known, so
+a right deck was said to hold nothing; a blank table dropped the rules it was given. Fixed, with help in the tools' replies (the
+prompt is at its limit): for the agent alone, a deck by a field its type lacks and a plan's fields by hand are refused with
+the way there; a type others are `for` and a whole type listed by hand are said. Three tasks let a right answer end with a short
+note set apart. The ten that had failed, again ($0.68): 22 of 30 attempts, 8 before. Left as they are: a sticky note for `write
+down` (10), asking who owns each case before changing the type (11).
+**Not yet.** An OpenAI model; the user to see it.
 
 ### D-526 · 2026-12-19 · Built, deployed 2026-12-20, `drawSite` tried on Google first (the user: "evet, önerilerini kabul ediyorum, M5.1 ile başla ve durmadan devam et"): M5, a site's picture, kept over time
 docs/specs/media.md §8f. The three it asked, taken as recommended:
