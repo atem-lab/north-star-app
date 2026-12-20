@@ -16,7 +16,7 @@
 // Who reads them says so with `data-sheet`, and they are a rule for those, never on the root (pageValues.ts).
 import { useLayoutEffect, type RefObject } from 'react'
 import { isReducedMotion } from '../../state/motion'
-import { DUR } from './motionTokens'
+import { DUR, easeOut } from './motionTokens'
 import { forgetTokens, tokenPx } from '../../styles/cssToken'
 import { setPageValue } from './pageValues'
 import styles from './Sheet.module.css'
@@ -33,12 +33,33 @@ let cut = 0
 // canvas keeps its middle in the sheet's (D-435), the agent's box stands in it (D-516).
 type Edges = { x0: number; x1: number }
 let edges: Edges = { x0: 0, x1: 0 }
+// When they last changed: the sheet and what rides it travel there in DUR.slow on `--ease-out` (Sheet.module.css).
+let movedAt = -Infinity
 const heard = new Set<(e: Edges) => void>()
 export function onSheetEdges(fn: (e: Edges) => void) {
   heard.add(fn)
   return () => void heard.delete(fn)
 }
 export const sheetEdges = () => edges
+// How long the sheet still travels, in ms (0 at rest): what moves with it then keeps to its curve, so the two together
+// go one way (openedMiddle.ts).
+export const sheetTravelLeft = () => (isReducedMotion() ? 0 : Math.max(0, DUR.slow - (performance.now() - movedAt)))
+// What rides the sheet by a CSS transition of its transform (the canvas, D-435) says so, and how far that transition
+// has gone, eased, is read from it frame by frame: a move in script then keeps to the very frames the page draws
+// (null while it isn't moving).
+let rider: HTMLElement | null = null
+export const rideSheet = (el: HTMLElement | null) => void (rider = el)
+export function sheetProgress(): number | null {
+  const a = rider?.getAnimations().find((x) => (x as CSSTransition).transitionProperty === 'transform')
+  const k = a?.effect?.getComputedTiming().progress
+  return typeof k === 'number' ? k : null
+}
+// An ease that keeps to the sheet: its progress while it moves, `easeOut` on time (the sheet's own curve) before its
+// transition starts and after it ends, never back.
+export function withTheSheet(): (p: number) => number {
+  let last = 0
+  return (p) => (p >= 1 ? 1 : (last = Math.max(last, sheetProgress() ?? easeOut(p))))
+}
 
 function make(): HTMLElement[] {
   const ground = document.createElement('div')
@@ -107,6 +128,7 @@ function measure() {
 function tell(e: Edges) {
   if (e.x0 === edges.x0 && e.x1 === edges.x1) return
   edges = e
+  movedAt = performance.now()
   for (const fn of heard) fn(edges)
 }
 

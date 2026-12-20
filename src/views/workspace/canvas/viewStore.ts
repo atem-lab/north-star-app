@@ -3,6 +3,7 @@
 // where the side nav's `+` puts new things.
 import { create } from 'zustand'
 import { DUR, glideValues } from '../../../ui/foundation/motion'
+import type { Ease } from '../../../ui/foundation/motionTokens'
 import { zoomLeast } from '../../../ui/foundation/feel'
 import { tokenPx } from '../../../styles/cssToken'
 import { boundsOf } from '../../../model/layout'
@@ -215,10 +216,10 @@ export function canvasCenter(wid: string): [number, number] {
 // at once. `ms` is DUR.glide unless the caller has a reason.
 let moving = () => {}
 let heading: Record<string, number> | null = null
-export function glide<T extends Record<string, number>>(from: T, to: T, ms: number, apply: (v: T) => void) {
+export function glide<T extends Record<string, number>>(from: T, to: T, ms: number, apply: (v: T) => void, ease?: Ease) {
   moving()
   heading = to
-  moving = glideValues(from, to, ms, apply, { onDone: () => heading === to && (heading = null) })
+  moving = glideValues(from, to, ms, apply, { ease, onDone: () => heading === to && (heading = null) })
 }
 export const stopGlide = () => ((heading = null), moving())
 // Where the focused plane's view is, or is on its way to (`way`).

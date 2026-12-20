@@ -33,7 +33,7 @@ import { isNew } from '../../../model/talk'
 import { ThreadInbox } from '../threads/ThreadInbox'
 import { CARD } from '../../../data/cards'
 import { canvasArea, glide, planeArea, stopGlide, useCanvasArea } from './viewStore'
-import { onSheetEdges, sheetEdges } from '../../../ui/foundation/sheet'
+import { onSheetEdges, rideSheet, sheetEdges } from '../../../ui/foundation/sheet'
 import { isReducedMotion } from '../../../state/motion'
 import { isOwnerOf, roleOf } from '../../../data/workspaces'
 import type { Thread } from '../../../data/model'
@@ -869,7 +869,9 @@ export function CanvasView() {
       useCanvasView.setState({ pad: x0 - by })
     }
     move(sheetEdges())
-    return onSheetEdges(move)
+    rideSheet(el)
+    const off = onSheetEdges(move)
+    return () => (off(), rideSheet(null))
   }, [])
   useEffect(() => {
     useCanvasView.setState({ beside: besideCount })
