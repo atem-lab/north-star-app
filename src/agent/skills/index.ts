@@ -59,7 +59,7 @@ export const SKILLS: Skill[] = [
     when: 'An audit of how well the workspace backs its claims. Answer only; change nothing until the person picks fixes.',
     steps: [
       'Look for, with query (kind card) and get:',
-      '- untested: customers, problems and ideas still a hypothesis with no evidence (no_evidence);',
+      '- untested: customers, problems, ideas and cards of any other tested type still a hypothesis with no evidence (no_evidence);',
       '- unbacked: validated with no evidence, or `!` where status and evidence disagree (contradicting);',
       `- unlinked (missing_link): ${unlinked}, or a card of the workspace's own type without a link it needs;`,
       '- stale: testing with no task, or tasks overdue on its cards.',
@@ -132,9 +132,9 @@ export const SKILLS: Skill[] = [
     plan: true,
     when: 'A features × competitors matrix.',
     steps: [
-      'Read our features (a plane the person names, else every feature), the competitors and their features (get).',
+      'Read our features (a plane the person names, else every feature), the competitors (cards of a type like one too) and their features (get).',
       'Plan, then wait for go.',
-      'On go, in one change: create_piece a matrix (template compare, rows: type feature on that plane, cols: type competitor), then update_cell only where a competitor feature matches ours (none, partial, full, better), with confidence documented for a match and guess otherwise; leave a cell empty when the workspace says nothing (that is the gap: say it as ?).',
+      'On go, in one change: create_piece a matrix (template compare, rows: type feature on that plane, cols: type competitor, also: the types here like one), then update_cell only where a competitor feature matches ours (none, partial, full, better), with confidence documented for a match and guess otherwise; leave a cell empty when the workspace says nothing (that is the gap: say it as ?).',
       'Answer: how many cells filled, where the gaps are (cited).',
     ],
     tools: ['query', 'get', 'view', 'change'],

@@ -53,8 +53,8 @@ export function promptSections(o: { workspaceName?: string } = {}): PromptSectio
       body: [
         'Canvases hold pieces: planes (cards, links between them, text, sections, sticky notes, packages), matrices, tables, decks (tasks or cards in columns), timelines (the days of a deck\'s tasks) and documents.',
         cardTypesLine(),
-        "Its own card types (in the map) count like the six: use one whose meaning fits.",
-        `Links have kinds: for (tags a card with a customer), solves, competes-with, inspired-by, part-of, depends-on, contradicts, relates. ${holdsLine()}One card can be on several planes.`,
+        "Its own card types (in the map) count too, one `like a problem` as a problem: use one whose meaning fits.",
+        `Links have kinds: for (who a card is for), solves, competes-with, inspired-by, part-of, depends-on, contradicts, relates. ${holdsLine()}One card can be on several planes.`,
       ].join('\n'),
     },
     {

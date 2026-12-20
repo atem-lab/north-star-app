@@ -2,6 +2,9 @@
 // panels, card lines and starting points, as they were the day before the phase.
 import { afterEach, describe, expect, it } from 'vitest'
 import { linksLacking, readOwnTypes, typeText } from '../../src/agent/read/ownTypes'
+import { makeIds } from '../../src/agent/read/ids'
+import { query } from '../../src/agent/read/tools'
+import { loadFixture } from '../../evals/fixtures'
 import { confidenceFor, factsOf } from '../../src/model/cardFacts'
 import { ALL_TYPES, type AnyType } from '../../src/model/cards'
 import { forgetOwnTypes, linkKindFor, panelOf, typeDef } from '../../src/model/cardTypes'
@@ -278,5 +281,15 @@ describe('a type like a competitor lists its features', () => {
     const w = after([{ op: 'create_card_type', args: { name: 'Deal', meaning: 'x' } }], [card('ct-deal', 'Rewe')])
     const plan = { op: 'create_competitor_feature', args: { competitor: w.at('Rewe').id, name: 'x' } }
     expect(refusal(() => w.run([plan])).message).toMatch(/not a competitor/)
+  })
+})
+
+describe('the agent asked for problems', () => {
+  it('is told of the types like one it left out', () => {
+    const ws = loadFixture('medium-alike')
+    const ask = (type: string | string[]) => JSON.stringify(query(ws, makeIds(), { kind: 'card', type } as never))
+    expect(ask('problem')).toContain('2 cards of ct-headache (Headache), which are like a problem')
+    expect(ask(['problem', 'ct-headache'])).not.toContain('Not in this list')
+    expect(ask('feature')).not.toContain('Not in this list')
   })
 })

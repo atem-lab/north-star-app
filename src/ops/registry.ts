@@ -75,7 +75,8 @@ const typeLink = obj({ to: s('the type it goes to: one of the six, or a ct-… i
 
 const PLAN_SAID = 'its cards are rated by priority, impact and effort (card fields), for priorities decks'
 const TESTED_SAID = 'its cards are tested: a status (card fields.validation) and evidence for and against, as a problem is'
-const ROLE_SAID = 'who: its cards are people or groups others are for, as customers are (for links, the FOR filter)'
+const ROLE_SAID =
+  'what its cards are like, so they link, count and compare as those do. who: a customer (others are for it, the FOR filter). pain: a problem (ideas solve it). rival: a competitor (competes-with, features matched to ours). bet: an idea (it solves problems, features rest on it). pain and bet are tested too. Only when its meaning is one of these'
 
 const cardFields = obj(
   {
@@ -434,7 +435,7 @@ export const OPS: OpDef[] = [
   {
     name: 'create_evidence',
     kind: 'evidence',
-    summary: 'Add what was learned to a customer, problem or idea. from_task: what a finished task taught (on its card unless card is said); the task is marked as logged.',
+    summary: 'Add what was learned to a customer, problem or idea, or a card of a tested type. from_task: what a finished task taught (on its card unless card is said); the task is marked as logged.',
     args: obj({ card: s('needed unless from_task is for a card'), ...evidenceArgs, from_task: s('the task it was learned from'), handle }, ['kind', 'text', 'stance']),
     build: createEvidence,
   },
@@ -448,7 +449,7 @@ export const OPS: OpDef[] = [
   {
     name: 'create_competitor_feature',
     kind: 'feature',
-    summary: "Add a feature to a competitor, optionally matched to one of ours.",
+    summary: "Add a feature to a competitor, or to a card of a type like one, optionally matched to one of ours.",
     args: obj({ competitor: s(), ...featureFields, ours: orNull('our feature it matches'), handle }, ['competitor', 'name']),
     build: createCompetitorFeature,
   },

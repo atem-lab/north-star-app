@@ -1,10 +1,10 @@
 // The read tools (agent.md §4.4): search, query, get, view, neighbours, read_document, whats_new, and where_am_i for the
 // context's last part. Each is `(ws, ids, args) → { text, more? }`, pure over the snapshot; text stays under ~8k tokens
 // (§7.2 point 4), paged, saying how to narrow. Workspace text is inside <workspace_content> wrappers.
-import { matchedList, hasField, hasRole, isMatched, typeCan, typeDef, typeWord } from '../../model/cardTypes'
+import { aType, hasField, hasRole, isMatched, matchedList, typeCan, typeDef, typeOfRole, typeWord } from '../../model/cardTypes'
 import { FOR } from '../../model/edges'
 import { linkGraph } from '../../model/graph'
-import { isOnPlane, type Card, ALL_TYPES, ALL_STATUSES, PRIORITIES } from '../../model/cards'
+import { isOnPlane, type Card, ALL_TYPES, ALL_STATUSES, PRIORITIES, type AnyType } from '../../model/cards'
 import { kindOf } from '../../model/labels'
 import { kindOfPiece, KIND_NAME } from '../../model/pieces'
 import { canvasOf } from '../../model/canvases'
@@ -414,6 +414,9 @@ export function query(ws: ReadWs, ids: Ids, a: QueryArgs): ToolResult {
     })
     lines = cards.map((c) => [cardLine(ws, ids, c, { planes: true }), ...(a.missing_link ? lacks(c).map((r) => lackWords(r, d.ownTypes)) : [])].join(' · '))
     what = 'cards'
+    // Asked for one of the six: the workspace's own types like it are said, so none is missed (D-525).
+    const alike = types.flatMap((t) => own.filter((o) => !!o.role && typeOfRole(o.role)?.id === t && !types.includes(o.id)).map((o) => ({ o, t, n: ws.cards.filter((c) => c.type === o.id).length }))).filter((x) => x.n)
+    if (alike.length) notes.push(`Not in this list: ${alike.map(({ o, t, n }) => `${count(n, 'card')} of ${o.id} (${oneLine(o.name, 30)}), which are like ${aType(t as AnyType)}`).join('; ')}. Give both types when they count too.`)
   } else if (kind === 'task') {
     const deck = one(a.deck, ['piece'], 'deck', pieceOf('kanban'))
     if (deck.err) return fail(deck.err)

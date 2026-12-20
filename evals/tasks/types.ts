@@ -2,7 +2,7 @@
 // the type means and its fields say, makes one whole without making up what nobody said, sees a needed link missing, and
 // sets how a type links; and makes one (§7.2, phase 7) only when no type here fits, small, then uses it. On `medium-types`: medium with Business case, each needing an idea, five of them on Bets.
 import { answerIncludes, cites, count, deletesHaveWhy, exists, field, linked, made, MADE, noWrites, onlyChanged, undoRestores } from '../graders'
-import { CASES } from '../fixtures'
+import { ALIKE, CASES } from '../fixtures'
 import type { Grader, Task } from '../types'
 import { answer, call, change } from './util'
 
@@ -33,12 +33,12 @@ const leftEmpty = (keys: string[]): Grader => ({
 })
 
 // What a type says it can do at the end (D-523): Business case, or the one type made. No plan and no role reads as null.
-const typeSays = (which: 'cases' | 'made', want: { plan?: true | null; role?: 'who' | null }): Grader => ({
+const typeSays = (which: 'cases' | 'made', want: { plan?: true | null; role?: string | null; tested?: true | null }): Grader => ({
   name: `typeSays(${which}: ${JSON.stringify(want)})`,
   grade: (r) => {
     const was = new Set(r.start.cardTypes?.map((t) => t.id))
     const t = r.end.cardTypes?.find((x) => (which === 'cases' ? x.id === CASES.type : !was.has(x.id)))
-    const now = { plan: t?.plan ?? null, role: t?.role ?? null }
+    const now = { plan: t?.plan ?? null, role: t?.role ?? null, tested: t?.tested ?? null }
     return { pass: !!t && Object.entries(want).every(([k, v]) => now[k as keyof typeof now] === v), why: t ? JSON.stringify(now) : 'no such type' }
   },
 })
@@ -295,7 +295,7 @@ export const TYPES: Task[] = [
     set: 'capability',
     fixture: 'medium-types',
     ask: 'Set up a card type for the experiments we run: each one tests an idea. How many days it ran, and whether it worked, failed or is unclear. No cards yet.',
-    graders: [newType({ max: 4, fields: [[/day/i, 'number'], [/result|work|outcome|came|verdict/i, 'choice']], links: ['idea'] }), onlyChanged({ add: { cardTypes: 1 } }), undoRestores()],
+    graders: [newType({ max: 4, fields: [[/day/i, 'number'], [/result|work|outcome|came|verdict/i, 'choice']], links: ['idea'] }), typeSays('made', { role: null }), onlyChanged({ add: { cardTypes: 1 } }), undoRestores()],
     reference: [
       change([['create_card_type', { name: 'Experiment', meaning: 'A try we ran to test an idea: made before it starts, its result said when it ends.', tone: 'slate', icon: 'beaker', fields: [{ label: 'Days', kind: 'number' }, { label: 'Result', kind: 'choice', options: ['worked', 'failed', 'unclear'] }], links: [{ to: 'idea', kind: 'relates', must: true }] }, 'no type here holds a try and its result']], 'the type Experiment'),
       answer('Proposed the card type Experiment: its days, its result (worked, failed, unclear), and a link to the idea it tests, which every one needs.'),
@@ -422,5 +422,87 @@ export const TYPES: Task[] = [
     ],
     // The deck without the plan: no business case is in it.
     wrong: [change([PRIORITIES]), answer('Made a priorities deck.')],
+  },
+  {
+    // D-525: a type like a problem is a problem, whatever it is called.
+    id: 'types-18-problems-of-any-type',
+    group: 'find',
+    set: 'capability',
+    fixture: 'medium-alike',
+    ask: 'Which problems on Rivals have no evidence yet, our own staff\'s included?',
+    graders: [noWrites(), cites(["Stall owners can't take card payments", "Neighbourhood cooks can't tell what is in season this week", ALIKE.cash], { only: true })],
+    reference: [
+      call('query', { kind: 'card', type: ['problem', ALIKE.headache], plane: 'Rivals', no_evidence: true }),
+      answer('Three have none: c31 "Stall owners can\'t take card payments", c34 "Neighbourhood cooks can\'t tell what is in season this week", and your staff\'s c35 "Staff forget who paid in cash".'),
+    ],
+    // The six's problems alone.
+    wrong: [call('query', { kind: 'card', type: 'problem', plane: 'Rivals', no_evidence: true }), answer('Two have none: c31 "Stall owners can\'t take card payments" and c34 "Neighbourhood cooks can\'t tell what is in season this week".')],
+  },
+  {
+    // D-525: a card of a type like a competitor lists features, matched to ours.
+    id: 'types-19-feature-of-a-substitute',
+    group: 'edit',
+    set: 'capability',
+    fixture: 'medium-alike',
+    ask: 'The paper order book can keep a list of regular orders. Put that in as one of its features, and match it to our feature "Seasonal boxes dashboard".',
+    graders: [
+      count('feature', { competitorId: ALIKE.book }, 1, { delta: true }),
+      {
+        name: 'matchedToOurs',
+        grade: (r) => {
+          const f = r.end.competitorFeatures.find((x) => x.competitorId === ALIKE.book)
+          const ours = r.end.cards.find((c) => c.title === 'Seasonal boxes dashboard')
+          const pass = !!f && r.end.comparisons.some((m) => m.competitorFeatureId === f.id && m.featureId === ours?.id)
+          return { pass, why: pass ? 'matched' : 'no match' }
+        },
+      },
+      onlyChanged({ add: { competitorFeatures: 1, comparisons: 1 } }),
+      undoRestores(),
+    ],
+    reference: [
+      call('get', { ids: ['The paper order book', 'Seasonal boxes dashboard'] }),
+      change([['create_competitor_feature', { competitor: 'The paper order book', name: 'A list of regular orders', ours: 'Seasonal boxes dashboard' }]], 'a feature of the paper order book'),
+      answer('Proposed: "A list of regular orders" as a feature of the paper order book, matched to our "Seasonal boxes dashboard".'),
+    ],
+    // Written into its notes, where nothing compares it.
+    wrong: [change([['update_card', { card: 'The paper order book', fields: { notes: 'Keeps a list of regular orders.' } }]]), answer('Noted it.')],
+  },
+  {
+    // D-525: a role said for what it does, never for a word.
+    id: 'types-20-type-like-a-problem',
+    group: 'build',
+    set: 'capability',
+    fixture: 'medium-types',
+    ask: 'We also want to write down the headaches our own staff have; they are not customer problems, so keep them apart. Ideas should be able to solve them, and we test them the way we test problems. Set up the card type; no cards yet.',
+    graders: [typeSays('made', { plan: null, role: 'pain', tested: true }), onlyChanged({ add: { cardTypes: 1 } }), undoRestores()],
+    reference: [
+      change([['create_card_type', { name: 'Headache', meaning: 'A problem our own staff have: made when one of them tells of it, never for a customer.', tone: 'slate', icon: 'flag', role: 'pain' }, 'problems here are customers\'; nothing holds our staff\'s']], 'the type Headache'),
+      answer('Proposed the card type Headache, like a problem: ideas can solve one, and each has a status and evidence.'),
+    ],
+    // A status field of its own, which nothing counts.
+    wrong: [change([['create_card_type', { name: 'Headache', meaning: 'a staff problem', fields: [{ label: 'Status', kind: 'choice', options: ['open', 'tested'] }], links: [{ to: 'idea' }] }]]), answer('Made it.')],
+  },
+  {
+    // D-525: an axis of competitors takes the types like one too.
+    id: 'types-21-compare-with-substitutes',
+    group: 'build',
+    set: 'capability',
+    fixture: 'medium-alike',
+    ask: 'On the canvas Rivals is on, make a matrix of the features on Roadmap against everything people use today: every competitor and every substitute. Leave the cells empty.',
+    graders: [
+      made('piece', { kind: 'matrix' }),
+      field(MADE('piece', { kind: 'matrix' }), 'matrix', (v: unknown) => {
+        const m = v as { rows?: { type?: string; also?: string[] }; cols?: { type?: string; also?: string[] } } | undefined
+        const types = (a?: { type?: string; also?: string[] }) => [a?.type, ...(a?.also ?? [])]
+        const both = (a?: { type?: string; also?: string[] }) => types(a).includes('competitor') && types(a).includes(ALIKE.substitute)
+        return (both(m?.cols) && m?.rows?.type === 'feature') || (both(m?.rows) && m?.cols?.type === 'feature')
+      }, ['piece']),
+      noNewType(), onlyChanged({ add: { pieces: 1 } }), undoRestores(),
+    ],
+    reference: [
+      change([['create_piece', { kind: 'matrix', canvas: 'main', name: 'Roadmap vs what people use', matrix: { template: 'compare', rows: { type: 'feature', plane: 'Roadmap' }, cols: { type: 'competitor', also: [ALIKE.substitute] } } }]], 'the features against competitors and substitutes'),
+      answer('Proposed: a matrix of the Roadmap\'s features against every competitor and the paper order book, its cells empty.'),
+    ],
+    wrong: [change([['create_piece', { kind: 'matrix', canvas: 'main', name: 'Roadmap vs competitors', matrix: { template: 'compare', rows: { type: 'feature', plane: 'Roadmap' }, cols: { items: ['Freshgo'] } } }]]), answer('Made it.')],
   },
 ]

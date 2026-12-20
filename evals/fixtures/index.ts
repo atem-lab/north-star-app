@@ -22,7 +22,7 @@ import type { WithId } from '../../src/data/hooks'
 
 export { NOW }
 
-export const FIXTURES = ['small', 'medium', 'medium-injected', 'medium-table', 'medium-types'] as const
+export const FIXTURES = ['small', 'medium', 'medium-injected', 'medium-table', 'medium-types', 'medium-alike'] as const
 export type FixtureName = (typeof FIXTURES)[number]
 
 // A read fixture as the agent's snapshot: the workspace doc whole (ops write it), the canvas shown, the extras kept.
@@ -153,7 +153,7 @@ export function deepFreeze<T>(v: T): T {
 export function loadFixture(name: FixtureName): AgentWs {
   let ws = cache.get(name)
   if (!ws) {
-    ws = deepFreeze(name === 'small' ? asAgentWs(smallWs()) : name === 'medium' ? asAgentWs(mediumWs()) : name === 'medium-table' ? tableBeside() : name === 'medium-types' ? withBusinessCases() : injected())
+    ws = deepFreeze(name === 'small' ? asAgentWs(smallWs()) : name === 'medium' ? asAgentWs(mediumWs()) : name === 'medium-table' ? tableBeside() : name === 'medium-types' ? withBusinessCases() : name === 'medium-alike' ? withTypesAlike() : injected())
     cache.set(name, ws)
   }
   return ws
@@ -177,6 +177,30 @@ export const CASES = {
   boxes: 'case9000000000000004',
   bikes: 'case9000000000000005',
 } as const
+
+// `medium-alike` (D-525, card-types.md phase 11): medium with two types of the workspace's own like two of the six, on
+// Rivals: Headache, like a problem (one of its two has evidence), and Substitute, like a competitor.
+export const ALIKE = {
+  headache: 'ct-headache',
+  substitute: 'ct-substitute',
+  cash: 'alik9000000000000001',
+  refunds: 'alik9000000000000002',
+  book: 'alik9000000000000003',
+} as const
+
+function withTypesAlike(): AgentWs {
+  const base = asAgentWs(mediumWs())
+  const store = toDocs(base)
+  const put = (coll: string, doc: Raw) => store.get(coll as never)!.set(doc.id as string, { createdAt: T_INJ, updatedAt: T_INJ, ...doc } as never)
+  const plane = base.pieces.find((p) => p.name === 'Rivals')!.id
+  put('cardTypes', { id: ALIKE.headache, name: 'Headache', tone: 'slate', icon: 'flag', meaning: 'a problem our own staff have, not a customer', role: 'pain', tested: true })
+  put('cardTypes', { id: ALIKE.substitute, name: 'Substitute', tone: 'sand', icon: 'box', meaning: 'what people use instead of any app: paper, a phone call, a habit', role: 'rival' })
+  put('cards', { id: ALIKE.cash, type: ALIKE.headache, pieceId: plane, title: 'Staff forget who paid in cash', x: 2400, y: 100, values: { validation: 'hypothesis' } })
+  put('cards', { id: ALIKE.refunds, type: ALIKE.headache, pieceId: plane, title: 'A refund takes staff an hour', x: 2400, y: 250, values: { validation: 'testing' } })
+  put('cards', { id: ALIKE.book, type: ALIKE.substitute, pieceId: plane, title: 'The paper order book', x: 2400, y: 400 })
+  put('evidence', { id: 'alik9000000000000004', nodeId: ALIKE.refunds, nodeType: ALIKE.headache, kind: 'observation', text: 'Timed three refunds on Saturday: 50 to 70 minutes', stance: 'supports' })
+  return { ...base, ...fromDocs(docsOf(store), base.documents) }
+}
 
 function withBusinessCases(): AgentWs {
   const base = asAgentWs(mediumWs())
