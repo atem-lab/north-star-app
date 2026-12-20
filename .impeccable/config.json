@@ -211,6 +211,73 @@
         "rule": "overused-font",
         "value": "mona sans",
         "createdAt": "2026-12-16T02:04:42.933Z"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          ".demo/spine-tools/index.html",
+          ".demo/spine-tools/opts.css",
+          ".demo/spine-tools/spine.css",
+          ".demo/spine-tools/dirs.css",
+          ".demo/spine-tools/base.css"
+        ],
+        "createdAt": "2026-12-17T01:35:12.979Z",
+        "reason": "Claude: the coloured left bar is the spine itself, the design the user picked and asked to deepen (and the app's card type edges, D-055); a demo page, not app code"
+      },
+      {
+        "rule": "layout-transition",
+        "value": "*",
+        "files": [
+          "src/views/workspace/canvas/PieceSpine.module.css"
+        ],
+        "createdAt": "2026-12-17T02:22:22.259Z",
+        "reason": "agent judgement: the piece spine (D-500) is absolutely placed and widens 28 to 40 px over the contents, which never move; only its own short column lays out; a clip would put its glyph and name off centre at rest"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          ".demo/phone-hud/phone.html"
+        ],
+        "createdAt": "2026-12-17T23:58:41.049Z",
+        "reason": "Demo stand-in for the canvas pieces, whose coloured left column is the app's own piece spine (D-500); not a card accent"
+      },
+      {
+        "rule": "layout-transition",
+        "value": "*",
+        "files": [
+          ".demo/side-panels/screen.css"
+        ],
+        "createdAt": "2026-12-18T18:19:12.660Z",
+        "reason": "Claude: throwaway preview page; the canvas sheet's left/width transition only acts out the app's sheet drawing back, the app itself uses a mask"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          ".demo/side-panels/panels.css"
+        ],
+        "createdAt": "2026-12-18T18:19:12.689Z",
+        "reason": "Claude: option E's index tabs carry their thing's colour on the edge on purpose, the same strip a piece's spine has (D-513)"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "/Users/atahankilic/Documents/north-star/.demo/media/index.html"
+        ],
+        "createdAt": "2026-12-18T18:33:27.117Z",
+        "reason": "D-513: the user picked the piece spine's strip of its kind colour from .demo/spine-colors/ ('4 e bayıldım'); this demo copies it"
+      },
+      {
+        "rule": "all-caps-body",
+        "value": "*",
+        "files": [
+          "/Users/atahankilic/Documents/north-star/.demo/media/index.html"
+        ],
+        "createdAt": "2026-12-18T18:33:27.140Z",
+        "reason": "demo chrome: only short button labels are caps; the option buttons' descriptions are set to normal case in media.css (.dir small)"
       }
     ]
   }
