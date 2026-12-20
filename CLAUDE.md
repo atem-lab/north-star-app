@@ -37,7 +37,7 @@ Functions in `functions/` for the assistant's shared workspace key (D-079).
   the app and every build (D-324); the gallery itself: `/gallery.html` on the dev server
 - `npm run check:gallery:live`: the gallery's examples that press, drag or right-click, run in headless Chrome; a step
   that finds nothing fails it (~3 min, so by hand and in CI's own job, not on every write; `-- <path part>` runs some)
-- `npm run check:scenes`: every lesson's scene (src/demo/scenes) played to its end in headless Chrome; a step that finds
+- `npm run check:scenes`: every lesson's scene (src/demo/scenes) played to its end in headless Chrome, on the demo as it is built; a step that finds
   nothing, or an error on the page, fails it (D-401; about a minute, by hand and in CI's own job); `-- <name part>` runs
   some; `check:scenes:full` is the long one with pictures (needs DEMO_URL and PUPPETEER_CORE)
 - `npm run check:flows`: what a person does, step by step (tests/flows/*.flow.mjs), with real keys and clicks in headless

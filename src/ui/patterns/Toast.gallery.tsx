@@ -18,6 +18,7 @@ export default example({
     'two things at once': { size: 'full', render: () => <Toast />, setup: work([{ says: 'Sending 3 files', done: 2, of: 3 }, { says: 'Packing Lunchpost' }]) },
     'it went well': { size: 'full', render: () => <Toast />, setup: work([{ says: '3 files are in', ended: 'well' }]) },
     'it did not': { size: 'full', render: () => <Toast />, setup: work([{ says: '2 of 3 files are in', ended: 'ill', why: 'interviews.pdf: too big' }]) },
+    'done while a failure stands': { size: 'full', render: () => <Toast />, setup: (c) => (work([{ says: 'Not sent', ended: 'ill', why: 'interviews.pdf: too big' }])(c), useHistory.getState().say('Address copied')) },
     long: { size: 'full', render: () => <Toast />, setup: say('Undid: put “Lunch near the office is expensive and samey” on Pazar and Rivals') },
   },
 })

@@ -2051,3 +2051,16 @@ ticked last.
 - evals/results 2026-12-20T10-52-09-483Z (21 tasks × 3, `claude-sonnet-5-5`, 11/21 every time) and T11-05-21-954Z (the ten that failed,
   again: 5/10 every time, 22/30 attempts); $2.25 with the first try. 387c45d5, then the blank table's rules.
 - `src/agent/typeHints.ts` (what is said after a change), tests/unit/agentTypeHelp.test.ts; the rest in D-525.
+
+## Done (media tested in the real app, part 1: pictures and links, 2026-12-20)
+- Worked live: a picture pasted or dropped, a link read (title, picture, words), one undo step, `copy`, `read again`, `open`,
+  addresses refused with why (localhost, inside, no such site, a PDF), a picture keeping its shape as it is resized, a PDF and a
+  written document put on the canvas from Docs (a private one asks first). Not tried: a second person, a real clipboard.
+- Every lesson's demo was black in the live app (`Firebase is not configured`): the demo's build lost the source's order.
+  Fixed in vite.demo.config.ts (`strictExecutionOrder`); `check:scenes` plays the built demo now, not the dev server (c12338d7).
+- Fixed, each with a failing test first (media 13, link.test.ts): a menu's head said `document · untitled document` for a
+  picture or a link (`pieceWord`, its title); a new picture had bands, the spine not counted in its shape (`mediaSize`); a 404
+  said the site couldn't be reached (`There is no page at that address.`, functions/src/link.ts); `[503]` after a refusal's
+  words (`callFunction`); a failure standing at the foot hid what was done after it (`Toast`: a line under it).
+- media 12 failed now and then (CI too): it pressed the confirm while it was still coming in cell by cell, so the press went
+  behind it. The test waits for it now; 12 of 12 with the machine loaded.

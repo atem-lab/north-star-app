@@ -26,6 +26,7 @@ import { createPiece, place, rename as renameOp, updatePiece } from '../ops/piec
 import { deleteAny } from '../ops/delete'
 import { nearClearIn } from '../model/pieceMoves'
 import type { Clip, Crop } from '../model/parts'
+import { worldPx } from '../styles/cssToken'
 
 const col = (wid: string) => collection(db(), 'workspaces', wid, 'pieces')
 export const pieceRef = (wid: string, id: string) => doc(col(wid), id)
@@ -123,6 +124,7 @@ export function openPiece(wid: string, piece: Piece & { id: string }, open: bool
 // A media piece's first size (D-515): a picture at its own shape, at most 640 wide; a link's card 420 wide, shorter
 // with no picture of its site; anything read as a page the page's window.
 const PICTURE_W = 640
+const PICTURE_TALL = 1200
 const LINK = { w: 420, h: 440, bare: 200 }
 const EMBED = { w: 800, h: 600 }
 const VIDEO = { w: 650, tall: 375 }
@@ -141,8 +143,12 @@ function mediaSize(d: Omit<Placed, 'id' | 'shared'>) {
   if (d.kind === 'link') return { w: LINK.w, h: d.thumbPath ? LINK.h : LINK.bare }
   if (d.kind === 'audio') return SOUND
   if (d.kind === 'image' && d.width && d.height) {
-    const w = Math.max(PIECE_MIN.w, Math.min(PICTURE_W, d.width))
-    return { w, h: snap(Math.max(PIECE_MIN.h, Math.min(1200, (w * d.height) / d.width))) }
+    // The picture's own shape beside the spine, as resizing keeps it (model/parts.ts), so no band is left round it: off
+    // the grid, and wider when its height would be too small.
+    const spine = worldPx('--piece-spine')
+    const shape = d.height / d.width
+    const inner = Math.max(PIECE_MIN.w - spine, Math.min(PICTURE_W, d.width), Math.min(PICTURE_TALL, PIECE_MIN.h / shape))
+    return { w: Math.round(inner + spine), h: Math.round(Math.min(PICTURE_TALL, Math.max(PIECE_MIN.h, inner * shape))) }
   }
   return PIECE_SIZE.media
 }

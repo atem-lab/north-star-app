@@ -64,6 +64,7 @@ export type SpineTool = {
 
 type Props = {
   kind: PieceKind
+  word?: string
   name: string
   // The piece's size on the screen (px): how many tools fit, and whether it flies a flag.
   width: number
@@ -102,9 +103,6 @@ export function spineEntries(tools: SpineTool[], at: () => SpineAt, head: (t: Sp
   )
 }
 
-// What a piece's menu is about, on its paper head: its kind as a badge in its colour, its name.
-export const spineHead = (kind: PieceKind, name: string, meta?: string) => <MenuHead mark={<TypeBadge kind={KIND_NAME[kind]} tone={PIECE_TONE[kind]} />} name={name || `untitled ${KIND_NAME[kind]}`} meta={meta} />
-
 // The room kept under the name, in screen px. The glyph's cell on top and each tool's are `cell()` (the CSS's
 // `--spine-cell`).
 const FOOT = 4
@@ -133,7 +131,7 @@ const menuKey = (e: KeyboardEvent<HTMLElement>, enter: boolean) => {
 // What a press on the spine's tools and name does: their own, never the piece's move or the canvas's pan.
 const own = (e: { stopPropagation: () => void }) => e.stopPropagation()
 
-export function PieceSpine({ kind, name, width, height, flag: flies = true, open, editing, tools, onRename, onDone, onCancel, onLeave, nameLabel = 'Piece name', placeholder, nameMax, onKeys, 'data-learn': learnAs }: Props) {
+export function PieceSpine({ kind, word = KIND_NAME[kind], name, width, height, flag: flies = true, open, editing, tools, onRename, onDone, onCancel, onLeave, nameLabel = 'Piece name', placeholder, nameMax, onKeys, 'data-learn': learnAs }: Props) {
   const flag = flies && small(width, height)
   const shown = !flag && (open || editing)
   const numbered = leadingNumber(name)
@@ -154,6 +152,9 @@ export function PieceSpine({ kind, name, width, height, flag: flies = true, open
     void document.fonts.ready.then(() => live && read())
     return () => void (live = false)
   }, [name, flag])
+
+  // What its menus are about, on their paper head: its kind as a badge in its colour, its name; `t`, the tool opened.
+  const head = (t?: SpineTool) => <MenuHead mark={<TypeBadge kind={word} tone={PIECE_TONE[kind]} />} name={name || `untitled ${word}`} meta={t && (t.word ?? t.label)} />
 
   const slot = cell()
   // The glyph's cell, the name, the room under it and the hairline over the tools.
@@ -193,7 +194,7 @@ export function PieceSpine({ kind, name, width, height, flag: flies = true, open
           tabIndex={0}
           role="button"
           aria-haspopup="menu"
-          aria-label={`${KIND_NAME[kind]} ${name}: its menu`.replace('  ', ' ')}
+          aria-label={`${word} ${name}: its menu`.replace('  ', ' ')}
           onMouseDown={(e) => e.preventDefault()}
           // Enter, Space or the menu key: the piece's right-click, here (it has no room for tools).
           onKeyDown={(e) => void menuKey(e, true)} data-size={width < 100 ? 'xs' : width < 150 ? 'sm' : undefined} style={{ maxWidth: width }} title={name || undefined}>
@@ -212,7 +213,7 @@ export function PieceSpine({ kind, name, width, height, flag: flies = true, open
   const panelOn = panel && on.find((t) => t.key === panel.key && t.panel)
   const tool = (t: SpineTool) =>
     t.items ? (
-      <Menu key={t.key} icon quiet right label={t.icon} ariaLabel={t.label} word={t.word} head={spineHead(kind, name, t.word ?? t.label)} items={t.items} />
+      <Menu key={t.key} icon quiet right label={t.icon} ariaLabel={t.label} word={t.word} head={head(t)} items={t.items} />
     ) : (
       <Button
         key={t.key}
@@ -257,7 +258,7 @@ export function PieceSpine({ kind, name, width, height, flag: flies = true, open
         // A press doesn't take focus (it would hold the spine open after the pointer leaves).
         tabIndex={0}
         role="button"
-        aria-label={`${KIND_NAME[kind]} ${name}: its tools`.replace('  ', ' ')}
+        aria-label={`${word} ${name}: its tools`.replace('  ', ' ')}
         onMouseDown={(e) => e.preventDefault()}
         // Enter or Space: into its first tool (the menu key is the whole spine's, below).
         onKeyDown={(e) => {
@@ -278,11 +279,11 @@ export function PieceSpine({ kind, name, width, height, flag: flies = true, open
               right
               label={<PieceMoreIcon />}
               ariaLabel="more"
-              head={spineHead(kind, name)}
+              head={head()}
               items={spineEntries(
                 rest,
                 () => beside(null),
-                (t) => spineHead(kind, name, t.word ?? t.label),
+                head,
                 (t) => openPanel(t, null),
               )}
             />

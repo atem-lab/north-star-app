@@ -172,6 +172,7 @@ async function fetchFollowing(start: URL, opts: Follow): Promise<Got> {
       url = opts.address(new URL(String(to), url).toString())
       continue
     }
+    if (got.status === 404 || got.status === 410) throw new LookError('unreachable', 'There is no page at that address.')
     if (got.status < 200 || got.status >= 300) throw new LookError(got.status === 401 || got.status === 403 ? 'refused' : 'unreachable', got.status === 401 || got.status === 403 ? 'The site didn’t let us read it.' : 'The site couldn’t be reached.')
     return got
   }

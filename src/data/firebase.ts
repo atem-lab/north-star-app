@@ -95,7 +95,8 @@ export async function callFunction<T>(name: string, data: unknown, fallback: str
     return got
   } catch (e) {
     answered({ failed: true })
-    throw new Error((e as Error)?.message || fallback, { cause: e })
+    // The SDK puts the HTTP status after the function's words (` [503]`): not for people.
+    throw new Error(((e as Error)?.message ?? '').replace(/\s*\[\d{3}\]$/, '') || fallback, { cause: e })
   }
 }
 

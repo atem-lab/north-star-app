@@ -49,7 +49,7 @@ import { BinIcon, DownloadIcon, EditIcon, MinusIcon, NewTabIcon, OpenIcon, Place
 import { Button } from '../../../ui/primitives/Button'
 import { Cells } from '../../../ui/primitives/Cells'
 import { CARRIED, carriedStyle, Landing, Marks, ZOOM_SETTLE_MS, type Handle as MarkHandle } from '../../../ui/primitives/Marks'
-import { PieceSpine, spineEntries, spineHead, spineInset, type SpineAt, type SpineTool } from './PieceSpine'
+import { PieceSpine, spineEntries, spineInset, type SpineAt, type SpineTool } from './PieceSpine'
 import { nearestFirst } from '../../../model/pieceMoves'
 import { DrawSection } from './DrawSection'
 import { labelBox, TextItems } from '../text/TextItems'
@@ -73,7 +73,7 @@ import { isOpen, OPEN_PAD, shownPieces, useOpenSize } from './shownBox'
 import { deleteDocument, docRights, downloadDocument, linkHost, lookAgain, typeOfFile, unshareDocument, type Doc } from '../../../data/documents'
 import { addLinkHere, placeShared } from '../../../data/pieces'
 import { URL_MAX } from '../../../model/limits'
-import { PIECE_SIZE } from '../../../model/pieces'
+import { PIECE_SIZE, isMedia, pieceWord } from '../../../model/pieces'
 import { canBeLive, isVideo } from '../../../model/embeds'
 import { letGo, useLive, openLive } from '../documents/live'
 import { useHistory } from '../../../data/history'
@@ -491,6 +491,7 @@ export function CanvasView() {
     return sp === CANVAS ? 'the canvas' : p?.name || `a ${p ? KIND_NAME[kindOfPiece(p)] : 'plane'}`
   }
   // What a thread is on (D-398): its kind, its name and its colour apart, for the threads' rows and a conversation's head.
+  const docOf = (id?: string) => documents.find((x) => x.id === id)
   const thingOf = (t: Pick<Thread, 'on' | 'targetId'> & { id?: string; pin?: Thread['pin'] }): ThreadThing => {
     // A channel (D-416): its name, on nothing.
     if (t.on === 'channel') return { kind: 'channel', name: `# ${t.targetId}` }
@@ -505,7 +506,9 @@ export function CanvasView() {
     }
     if (t.on === 'plane') {
       const p = everyPiece.find((x) => x.id === t.targetId)
-      return p ? { kind: KIND_NAME[kindOfPiece(p)], name: p.name ?? '', tone: PIECE_TONE[kindOfPiece(p)] } : { kind: 'plane', name: '', gone: true }
+      // A media piece is named by what it shows (D-232): its kind, its title.
+      const shows = docOf(p?.docId)
+      return p ? { kind: pieceWord(p, shows), name: (isMedia(p) ? shows?.title : p.name) ?? '', tone: PIECE_TONE[kindOfPiece(p)] } : { kind: 'plane', name: '', gone: true }
     }
     if (t.on === 'task') {
       const k = tasks.find((x) => x.id === t.targetId)
@@ -513,7 +516,7 @@ export function CanvasView() {
     }
     // A pin (D-521): its picture or recording, and which spot or moment of it. One being started is the next.
     if (t.on === 'media') {
-      const d = documents.find((x) => x.id === t.targetId)
+      const d = docOf(t.targetId)
       const pins = pinsOn(threads, t.targetId)
       const n = pins.find((p) => p.t.id === t.id)?.n ?? pins.length + 1
       const kind = d?.kind === 'audio' || (t.pin && 't' in t.pin) ? 'recording' : 'picture'
@@ -531,9 +534,9 @@ export function CanvasView() {
   // Right-click (D-193): a menu on a plane, a card, a piece of text or a link (D-207); only `comment` for now. Elsewhere, nothing.
   const [menu, setMenu] = useState<{ at: [number, number]; what: string; items: PromptEntry[]; head?: React.ReactNode; pieceId?: string } | null>(null)
   // What a menu is about, on its paper head (D-482): its kind as a badge in its colour, its name.
-  const menuHead = (on: Thread['on'], targetId: string) => {
+  const menuHead = (on: Thread['on'], targetId: string, meta?: string) => {
     const x = thingOf({ on, targetId })
-    return <MenuHead mark={<TypeBadge kind={x.kind} tone={x.tone ?? 'var(--fg-dim)'} />} name={x.name || `untitled ${x.kind}`} />
+    return <MenuHead mark={<TypeBadge kind={x.kind} tone={x.tone ?? 'var(--fg-dim)'} />} name={x.name || `untitled ${x.kind}`} meta={meta} />
   }
   const closeMenu = useCallback(() => setMenu(null), [])
   // A piece's menu goes with the piece (deleted by someone else while it's open): nothing in it to act on (D-503).
@@ -561,8 +564,8 @@ export function CanvasView() {
     const [on, targetId] = hit.split(':') as ['card' | 'label' | 'plane' | 'link' | 'doc' | 'task', string]
     // A document in a list (D-232): its own menu, no comment (threads go on what's on the canvas).
     if (on === 'doc') {
-      const d = documents.find((x) => x.id === targetId)
-      return d ? setMenu({ at: [e.clientX, e.clientY], what: 'document', items: docMenu(d), head: <MenuHead mark={<TypeBadge kind="document" tone={PIECE_TONE.media} />} name={d.title} meta={d.shared ? 'shared' : 'only you see it'} /> }) : setMenu(null)
+      const d = docOf(targetId)
+      return d ? setMenu({ at: [e.clientX, e.clientY], what: 'document', items: docMenu(d), head: <MenuHead mark={<TypeBadge kind={pieceWord({ kind: 'media' }, d)} tone={PIECE_TONE.media} />} name={d.title} meta={d.shared ? 'shared' : 'only you see it'} /> }) : setMenu(null)
     }
     // A plane on the canvas is in the canvas; a card or text, in the space it's written in; a task, its kanban (D-260).
     const task = on === 'task' ? tasks.find((x) => x.id === targetId) : undefined
@@ -571,16 +574,8 @@ export function CanvasView() {
     // What it's on, for the menu's name (aria): "On this customer".
     const label = on === 'label' ? labels.find((x) => x.id === targetId) : undefined
     const piece = on === 'plane' ? (pieces.find((x) => x.id === targetId) ?? everyPiece.find((x) => x.id === targetId)) : undefined
-    const what =
-      on === 'card'
-        ? (cards.find((x) => x.id === targetId)?.type ?? 'card')
-        : label
-          ? (label.kind === 'sticky' ? 'sticky note' : label.kind === 'title' ? 'title' : (label.kind ?? (label.size === 'note' ? 'paragraph' : 'heading')))
-          : piece
-            ? KIND_NAME[kindOfPiece(piece)]
-            : task
-              ? 'task'
-              : 'link'
+    const thing = thingOf({ on, targetId })
+    const what = label?.kind === 'sticky' ? 'sticky note' : thing.kind
     // The canvas's own text has what the same text has inside a plane (D-508): edit, copy, duplicate, delete. The
     // project title is one a workspace: never copied nor deleted.
     const onCanvas = !focused && label?.pieceId === CANVAS && label.kind !== 'title' ? planeCtx(wid, CANVAS, editor, { cards, labels, edges, places, pieces }, { uid: user?.id, author: authorName(user) }, [0, 0], [e.clientX, e.clientY]) : null
@@ -601,7 +596,7 @@ export function CanvasView() {
               (toolsOfPiece.get(piece.id)?.() ?? []).filter((t) => !RIGHT_CLICK_OWN.has(t.key) && !(focused && NOT_IN_FOCUS.has(t.key))),
               () => [e.clientX, e.clientY],
               // A pick (a lens's plane): this menu turns into its list where it is, Escape back.
-              (t) => spineHead(kindOfPiece(piece), piece.name ?? '', t.word ?? t.label),
+              (t) => menuHead(on, targetId, t.word ?? t.label),
             )
           : []),
         pinHere ?? {
@@ -749,7 +744,7 @@ export function CanvasView() {
   const goTo = (t: WithId<Thread>) => {
     // A pin (D-521): its moment waits there; its item's piece, else its page in a window.
     if (t.on === 'media') {
-      const d = documents.find((x) => x.id === t.targetId)
+      const d = docOf(t.targetId)
       if (d && t.pin && 't' in t.pin) goToMoment(d, t.pin.t)
       if (!everyPiece.some((p) => p.docId === t.targetId) || pieces.some((p) => p.id === focusId && p.docId === t.targetId)) return (openThread(t.id), d && readIfNone(d.id))
     }
@@ -1615,8 +1610,8 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
   const kind = kindOfPiece(piece)
   const rec = kindRecord(piece)
   // A document on its own is named by its document's title (D-232); it has no name of its own.
-  const docTitle = useWs().documents.find((d) => d.id === piece.docId)?.title
-  const name = kind === 'media' ? docTitle : piece.name
+  const shows = useWs().documents.find((d) => d.id === piece.docId)
+  const name = kind === 'media' ? shows?.title : piece.name
   const open = isOpen(piece)
   // Where a move or resize has it, held after the drop until the data gets there (else it would jump back for a moment).
   const [held, setHeld] = useState<Box | null>(null)
@@ -1742,7 +1737,7 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
 
   // Conversations (D-193, D-195): the one on the plane itself has its own chip under its corner, like any component's;
   // the ones on what's inside it are counted in its console, apart.
-  const { threads, documents, workspace } = useWs()
+  const { threads, workspace } = useWs()
   const me = myUid()
   const seen = useReads(wid, me || null).data?.seen
   const own = threadOn(threads, piece.id)
@@ -1857,7 +1852,6 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [editor, planes, box.x, box.y, box.w, box.h, hostId, wid, piece],
   )
-  const shows = kind === 'media' ? documents.find((d) => d.id === piece.docId) : undefined
   const link = shows?.kind === 'link' && shows.url ? (shows as typeof shows & { url: string }) : undefined
   // Whether its site can be used in it (D-518), and is now.
   const usable = !!link && canBeLive(link)
@@ -2019,6 +2013,7 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
         <div className={styles.spineLayer} data-screen-sized data-away={focusing || undefined} data-outside={open || undefined}>
           <PieceSpine
             kind={kind}
+            word={pieceWord(piece, shows)}
             name={editing && ownName ? draft : (name ?? '')}
             placeholder={KIND_NAME[kind]}
             nameLabel={`${KIND_NAME[kind]} name`}

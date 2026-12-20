@@ -490,6 +490,8 @@ export default [
       const AT = 'section[aria-label="how it looked"]'
       const press = async (name) => {
         await f.until(`\`${name}\``, () => f.read((n, at) => [...document.querySelectorAll(`${at} button, [role="alertdialog"] button`)].some((b) => b.textContent.trim() === n && !b.disabled && (document.querySelectorAll('[data-press]').forEach((x) => x.removeAttribute('data-press')), b.setAttribute('data-press', ''), true)), name, AT))
+        // A window still coming in cell by cell lets a press through: pressed once it is whole.
+        if (await f.read(() => !!document.querySelector('[data-press]').closest('[role="alertdialog"]'))) await f.tick(600)
         await f.click('[data-press]')
       }
       await press('take its picture')
@@ -512,6 +514,44 @@ export default [
       await f.until('gone, the link as before', () => f.read((at) => !document.querySelector(`${at} [aria-label="days"]`) && [...document.querySelectorAll(`${at} button`)].some((b) => b.textContent.trim() === 'take its picture'), AT))
       await f.go(route)
       await f.until('one piece, its card again', async () => { const m = await media(f); return m.length === 1 && m[0].includes('refuses.example') })
+    },
+  },
+  {
+    name: 'media 13 found in the real app: a menu says what the thing is and its name, a pasted picture fills its piece, a refusal in words alone',
+    // A small plane, so what's pasted lands on the screen at its own size.
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      const head = () => f.read(() => document.querySelector('[data-learn="menu"]')?.innerText.replace(/\s+/g, ' ') ?? '')
+      const menuOf = async (want) => {
+        await f.page.keyboard.press('0')
+        await f.tick(1500)
+        const [x, y] = await f.read(() => { const r = document.querySelector('[data-kind="media"]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] })
+        await f.page.mouse.click(x, y, { button: 'right' })
+        await f.until(`its menu: ${want}`, async () => want.test(await head()))
+        await f.page.keyboard.press('Escape')
+      }
+      await paste(f, { picture: true })
+      await f.until('the picture', () => f.read(() => !!document.querySelector('[data-kind="media"] img')?.naturalWidth))
+      await f.until('no band over or beside it', () => f.read(() => {
+        const i = document.querySelector('[data-kind="media"] img')
+        return Math.abs(i.clientWidth / i.clientHeight - i.naturalWidth / i.naturalHeight) < 0.02
+      }))
+      await menuOf(/picture stall/i)
+      await f.page.keyboard.down('Meta')
+      await f.page.keyboard.press('z')
+      await f.page.keyboard.up('Meta')
+      await f.until('gone', async () => !(await media(f)).length)
+      await paste(f, { text: 'https://www.example.org/menu' })
+      await f.until('the link', async () => (await media(f)).some((t) => t.includes('A page on example.org')))
+      await menuOf(/link A page on example.org/i)
+      await paste(f, { text: 'https://refused.example/' })
+      await f.until('why, with no code', () => f.read(() => /The site didn’t let us read it\.(?! ?\[)/.test(document.body.innerText)))
+      // A failure stands at the foot until sent away; what is done meanwhile is still said.
+      await f.page.keyboard.down('Meta')
+      await f.page.keyboard.press('z')
+      await f.page.keyboard.up('Meta')
+      await f.until('the undo said beside the failure', () => f.read(() => /let us read it[^]*add a link/.test(document.querySelector('[data-learn="toast"]')?.innerText ?? '')))
     },
   },
 ]

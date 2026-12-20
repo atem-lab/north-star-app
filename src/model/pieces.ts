@@ -1,5 +1,6 @@
 // What a piece is, without Firebase (S3, D-312); data/pieces.ts re-exports it and keeps the writes.
 import type { Piece, PieceKind } from '../data/model'
+import type { DocKind } from './shapes'
 import { PIECE_NAME_MAX } from './limits'
 export { PIECE_NAME_MAX }
 
@@ -17,8 +18,12 @@ export const PIECE_SIZE: Record<PieceKind, { w: number; h: number }> = {
 // The smallest a piece resizes to (D-180): room for its name and its console. Whole steps of the grid.
 export const PIECE_MIN = { w: 325, h: 200 }
 
-// A media piece's word is its document's kind once M1.3 draws it (D-515); until then the word it had.
+// A media piece's word where its document isn't at hand; with it, `pieceWord`.
 export const KIND_NAME: Record<PieceKind, string> = { plane: 'plane', matrix: 'matrix', table: 'table', documents: 'documents', media: 'document', kanban: 'deck', timeline: 'timeline' }
+
+// What one thing out of Docs or from outside is called wherever it is named (a menu's head, its spine, Talk).
+const MEDIA_WORD: Record<DocKind, string> = { markdown: 'document', report: 'report', image: 'picture', pdf: 'pdf', link: 'link', audio: 'recording' }
+export const pieceWord = (p: Pick<Piece, 'kind'>, d?: { kind: DocKind }) => (isMedia(p) && d ? MEDIA_WORD[d.kind] : KIND_NAME[kindOfPiece(p)])
 
 // What a piece is.
 const KINDS: PieceKind[] = ['matrix', 'table', 'documents', 'media', 'kanban', 'timeline']

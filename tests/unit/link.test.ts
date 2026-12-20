@@ -149,6 +149,6 @@ describe('reading a site', () => {
     await expect(look('/pdf')).rejects.toMatchObject({ code: 'not-a-page' })
     await expect(look('/loop')).rejects.toMatchObject({ code: 'redirects' })
     await expect(look('/inside')).rejects.toMatchObject({ code: 'inside' })
-    await expect(look('/nothing')).rejects.toMatchObject({ code: 'unreachable' })
+    await expect(look('/nothing')).rejects.toMatchObject({ code: 'unreachable', message: 'There is no page at that address.' })
   })
 })
