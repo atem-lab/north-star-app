@@ -104,3 +104,5 @@ src/onboarding/releases.ts) say what the app does now.
 ## Results
 | Part | Date | Where | Mark | What was seen | Fixed in |
 |---|---|---|---|---|---|
+| 0 | 2026-12-20 | A clean copy of 4659d5e1 | ok | Build, bundle (a workspace 956.9 of 958 KB), 1901 unit tests, gallery live, 95 scenes: green. Flows and situations: each passed, but not all in one run; on a busy machine one flow and a few other situations fell each time, all of them green when run again on their own | Chrome not starting no longer ends a whole check (scripts/headless.mjs) |
+| 0 | 2026-12-20 | Gallery, dark and light | fault | The two `share it?` examples asked nothing: the made-up document was Lena's, and an unshared one is seen by its author alone. The app itself was right | DocumentPiece.gallery.tsx |

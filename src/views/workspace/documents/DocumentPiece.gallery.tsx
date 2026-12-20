@@ -4,7 +4,7 @@ import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
 import { useDocUi } from './Documents'
 import { memory } from '../../../memory/memory'
-import { WID } from '../../../demo/fixtures/pazar'
+import { PEOPLE, WID } from '../../../demo/fixtures/pazar'
 import type { Doc } from '../../../data/documents'
 import { SOUND } from '../../../gallery/samples'
 import { useSound } from './playing'
@@ -14,7 +14,8 @@ const AT = PAZAR.workspace.createdAt + 9 * 24 * 3600 * 1000
 const DOC: WithId<Piece> = { id: 'doc-piece', kind: 'media', docId: 'doc-interviews', x: 0, y: 0, w: 600, h: 375, name: '08 Interviews', createdAt: AT, updatedAt: AT }
 const add = (ws: typeof PAZAR) => ({ ...ws, pieces: [...ws.pieces, DOC] })
 // Placing a document only you see (DocPlace): it asks first, since the canvas shares it with everyone (D-232).
-const unshared = (ws: typeof PAZAR) => ({ ...ws, documents: ws.documents.map((d) => (d.id === 'doc-interviews' ? { ...d, shared: false } : d)) })
+// Yours, or it wouldn't be there at all: a document that isn't shared is seen by its author alone.
+const unshared = (ws: typeof PAZAR) => ({ ...ws, documents: ws.documents.map((d) => (d.id === 'doc-interviews' ? { ...d, uid: PEOPLE.you.uid, name: PEOPLE.you.name, shared: false } : d)) })
 
 // A link and a picture on their own (D-515, look A): the thing fills the piece. Their files planted in the in-memory
 // Storage (a drawn picture, no network).

@@ -31,7 +31,17 @@ export async function headless(who) {
   // Each launch its own browser: a tab behind another gets its frames paused and its timers slowed (the flags don't
   // stop it in headless Chrome), and what runs in it then never does, saying nothing (seen 2026-11-03).
   // `more`: flags of the caller's own (measure:loads: no WebGL where it would be drawn in software).
-  const launch = (more = []) => puppeteer.launch({ executablePath: chrome, headless: 'new', args: ['--no-sandbox', ...EARS, ...more] })
+  // Now and then, on a busy machine, Chrome goes down before it has locked its new profile (puppeteer then says "already
+  // running", though each launch has a profile of its own): tried again, or one of hundreds ends the whole check.
+  const launch = async (more = []) => {
+    for (let n = 1; ; n++)
+      try {
+        return await puppeteer.launch({ executablePath: chrome, headless: 'new', args: ['--no-sandbox', ...EARS, ...more] })
+      } catch (e) {
+        if (n === 3 || !/already running/.test(e?.message)) throw e
+        console.log(`${who}: Chrome didn't start, try ${n + 1}`)
+      }
+  }
   return { launch }
 }
 
