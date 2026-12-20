@@ -28,7 +28,7 @@ import { Spine } from './Spine'
 import { CanvasCover } from './CanvasSwitch'
 import { CanvasView } from './CanvasView'
 import { useWs } from './context'
-import { SideNav } from './SideNav'
+import { PlaceTools, SideNav } from './SideNav'
 import { CardTypesDoor } from '../cardTypes/CardTypesDoor'
 import styles from './WorkspaceLayout.module.css'
 
@@ -79,6 +79,8 @@ export function WorkspaceScreen({ shown, loading = false, editor, settings, sett
   const focusId = params.get('focus')
   const focused = focusId ? pieces.find((p) => p.id === focusId) : undefined
   const placePage = usePlace((s) => (s.page ? s.open : null))
+  // Open beside the canvas, its tools stand under the canvas's (D-524).
+  const beside = usePlace((s) => (s.page ? null : s.open))
   return (
     // `main`: where the keyboard's place goes when what held it has gone (a window closing after what opened it went,
     // focus.ts), as on the workspaces page; focusable by script only.
@@ -96,6 +98,7 @@ export function WorkspaceScreen({ shown, loading = false, editor, settings, sett
         }
         doing={placePage ? PLACE_NAME[placePage] : focused ? 'On this piece' : 'On the canvas'}
         actions={<SideNav wid={wid} focused={focused} editor={editor} />}
+        beside={beside && !loading ? { name: PLACE_NAME[beside], actions: <PlaceTools place={beside} editor={editor} /> } : undefined}
         // The pages (D-412): Talk, Tasks and Docs beside the canvas or as the page (the canvas is the cover on top).
         pages={
           <>

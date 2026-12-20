@@ -5,6 +5,7 @@
 // find; the one picked beside it, under its name: a deck's board fitted to its part and in its middle, one dock on the
 // foot for how it's shown, its days a floor under it (time runs sideways, so do a board's columns), the line between
 // them dragged; what it's linked to is the dock's name. A new task and the days are the spine's (TasksTools). A plane's linked deck opens here too (D-422).
+import { flushSync } from 'react-dom'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
@@ -93,13 +94,10 @@ export function TasksPlace({ page = false, editor, head }: { page?: boolean; edi
   // Its lesson, as the side view's was (onboarding: `side-view`).
   useEffect(() => learn('side-view'), [])
   const deck = decks.find((d) => d.id === tab)
-  const phone = usePhone()
   const filter = useKanbanFilter(deck?.id ?? '')
   useEffect(() => {
-    if (!page && !phone) return
     useShownDeck.setState({ id: deck?.id ?? null })
-    return () => useShownDeck.setState({ id: null })
-  }, [page, phone, deck?.id])
+  }, [deck?.id])
   const ofCards = !!deck && kanbanOf(deck).holds === 'cards'
   // The days shown with it: the deck's under its board, or every deck's.
   const days = useDaysPiece(deck && !ofCards ? deck : null, tab === 'all' ? (linked ?? null) : null)
@@ -258,31 +256,51 @@ export function TasksPlace({ page = false, editor, head }: { page?: boolean; edi
   )
 }
 
-// The page's actions, in the spine's middle (SideNav, D-516): a new task in the deck shown (typed in its first column,
-// as that column's own `+ add a task`), and its days under it or not.
+// Tasks' actions in the spine (SideNav, D-516, D-524): a new task in the deck shown, typed in its first column, as that
+// column's own `+ add a task` (with yours or every deck's days shown, the first deck comes up for it); and the deck's
+// days, under its board as the page, in its place beside the canvas.
 export function TasksTools({ editor }: { editor: boolean }) {
   const { pieces } = useWs()
-  const tab = usePlace((s) => s.tasks?.tab)
-  const days = usePlace((s) => s.days)
+  const asked = usePlace((s) => s.tasks)
+  const page = usePlace((s) => s.page)
+  const under = usePlace((s) => s.days)
   const phone = usePhone()
   // With nothing picked the page shows the first deck, as TasksPlace does; which one it is only that knows.
-  const deck = useShownDeck((s) => s.id)
-  const piece = pieces.find((p) => p.id === deck)
-  if (!piece || tab === 'mine' || tab === 'all' || kanbanOf(piece).holds === 'cards') return null
-  const first = kanbanOf(piece).cols[0]
+  const shown = useShownDeck((s) => s.id)
+  const deck = pieces.find((p) => p.id === (shown ?? asked?.tab))
+  const ofTasks = (p: Piece) => kanbanOf(p).holds !== 'cards'
+  const into = deck ?? pieces.find((p) => p.kind === 'kanban' && ofTasks(p))
+  if (!into || !ofTasks(into)) return null
+  const first = kanbanOf(into).cols[0]
+  const days = page ? under : !!asked?.days
+  const newTask = () => {
+    // Drawn before its field is asked for: a board coming or going puts away what was being added.
+    if (!deck || (!page && days)) flushSync(() => usePlace.setState({ tasks: { tab: into.id, days: false, linked: deck ? asked?.linked : null } }))
+    useKanbanUi.setState({ adding: `${first.id}|` })
+  }
   return (
     <>
       {editor && first && (
-        <Button icon size="md" word="New task" label="New task" title={`a new task in ${first.name}`} onClick={() => useKanbanUi.setState({ adding: `${first.id}|` })}>
+        <Button icon size="md" word="New task" label="New task" title={`a new task in ${first.name}`} onClick={newTask}>
           <PlusIcon />
         </Button>
       )}
       {/* On a phone a deck's days never stand under it: `all · days` has them. */}
-      {!phone && <Button icon size="md" word="Days" label="Days" pressed={days} title={days ? 'close its days' : 'its days under it'} onClick={() => usePlace.setState({ days: !days })}>
-        <DaysIcon />
-      </Button>}
+      {!phone && deck && (
+        <Button
+          icon
+          size="md"
+          word="Days"
+          label="Days"
+          pressed={days}
+          title={days ? 'close its days' : page ? 'its days under it' : 'its days'}
+          onClick={() => usePlace.setState(page ? { days: !days } : { tasks: { tab: deck.id, days: !days, linked: asked?.linked } })}
+        >
+          <DaysIcon />
+        </Button>
+      )}
     </>
   )
 }
-// The deck the page shows, for its tools in the spine.
+// The deck Tasks shows, for its tools in the spine.
 const useShownDeck = create<{ id: string | null }>(() => ({ id: null }))

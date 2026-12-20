@@ -1,6 +1,6 @@
 // A place beside the canvas, and a place as the page (D-412, D-516, docs/specs/shell.md, docs/specs/panels.md).
-// - PlaceColumn: a column on the left ground, beside the spine (EdgeColumn, D-387, D-395): the place's name and its
-//   tools in the head with `full` and `×`; its right edge dragged, past the middle of the window it's the page.
+// - PlaceColumn: a column on the left ground, beside the spine (EdgeColumn, D-387, D-395): the place's name in
+//   the head with `full` and `×`, its tools in the spine (D-524); its right edge dragged, past the middle of the window it's the page.
 // - PlacePage: the place as the whole window, as the canvas is and a piece in focus. Its column's edge moves across and
 //   pushes the canvas off, the list staying where it is, and what's open fills the room it leaves; back the same way.
 //   Its tools are in the spine (SideNav). Escape back beside the canvas. The canvas stays mounted under it, hidden once
@@ -25,7 +25,6 @@ import { create } from 'zustand'
 import { AnimatePresence } from 'motion/react'
 import { closePlace, dragPlace, dropPlace, PLACE_NAME, placeEdge, setPage, staysPage, usePlace, type Place } from './placeStore'
 import { TasksPlace } from '../deck/TasksPlace'
-import { DocsHeadTools } from '../documents/DocMakers'
 import { docsPlace } from '../documents/documents.parts'
 import { PartView } from '../../../ui/patterns/PartView'
 import { Soft } from '../../../ui/primitives/Soft'
@@ -61,10 +60,10 @@ const InPage = createContext(false)
 export const PageScope = ({ children }: { children: ReactNode }) => <InPage.Provider value>{children}</InPage.Provider>
 
 // One head for every place (D-419), the same beside the canvas and as the page (D-516): its name, what it shows beside
-// it (`after`), then the arrows that make it the page or put it back beside the canvas, and `×`. Beside the canvas its
-// own tools stand there too; as the page they're in the spine, where the canvas's are otherwise (SideNav). On a phone
-// it's the whole screen either way: its tools on the HUD's bar, no arrows.
-export function PlaceHead({ place, after, tools }: { place: Place; after?: ReactNode; tools?: ReactNode }) {
+// it (`after`), then the arrows that make it the page or put it back beside the canvas, and `×`. Its own tools are in
+// the spine either way (D-524, SideNav's PlaceTools). On a phone it's the whole screen: its tools on the HUD's bar, no
+// arrows.
+export function PlaceHead({ place, after }: { place: Place; after?: ReactNode }) {
   const page = useContext(InPage)
   const phone = usePhone()
   // The column and the page are two heads: the keyboard on one's arrows goes on to the other's.
@@ -78,7 +77,6 @@ export function PlaceHead({ place, after, tools }: { place: Place; after?: React
       <h2 className={styles.title}>{PLACE_NAME[place]}</h2>
       {after}
       <ButtonGroup className={styles.tools}>
-        {!page && !phone && tools}
         {phone ? null : page ? (
           <Button icon ref={arrows} data-place-arrows onClick={() => setPage(false)} aria-label="beside the canvas" title="beside the canvas again">
             <ShrinkIcon />
@@ -138,7 +136,7 @@ export function PlaceEdge({ place }: { place: Place }) {
   )
 }
 
-function PlaceColumn({ place, tools, head = true, children }: { place: Place; tools?: ReactNode; head?: boolean; children: ReactNode }) {
+function PlaceColumn({ place, head = true, children }: { place: Place; head?: boolean; children: ReactNode }) {
   const width = usePlace((s) => s.width)
   return (
     <EdgeColumn
@@ -153,7 +151,7 @@ function PlaceColumn({ place, tools, head = true, children }: { place: Place; to
       data-viewer-ok
     >
       <PlaceEdge place={place} />
-      {head && <PlaceHead place={place} tools={tools} />}
+      {head && <PlaceHead place={place} />}
       {children}
     </EdgeColumn>
   )
@@ -293,7 +291,7 @@ export function Places({ editor }: { editor: boolean }) {
           </PlaceColumn>
         )}
         {open === 'docs' && !page && (
-          <PlaceColumn key="docs" place="docs" tools={<DocsHeadTools />}>
+          <PlaceColumn key="docs" place="docs">
             <Docs />
           </PlaceColumn>
         )}

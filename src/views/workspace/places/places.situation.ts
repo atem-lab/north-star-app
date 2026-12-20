@@ -49,6 +49,8 @@ const situations: Situation[] = [
     sees: 'The folders at the left, all files beside them; the arrows put Docs back beside the canvas.',
     steps: async (s) => {
       await s.until('Docs should be the whole window', () => s.read(whole, PAGE('Docs')))
+      // Its head is drawn again as its code comes (D-458): a press in that moment would land on the one that left.
+      await s.until('its folders', () => s.read(() => !!document.querySelector('[aria-label="Delete Pilot"]')))
       await s.press('beside the canvas')
       await s.until('Docs should be a column again', () => s.read((p) => !document.querySelector(p) && !!document.querySelector('aside[aria-label="Docs"]'), PAGE('Docs')))
     },
@@ -161,6 +163,25 @@ const situations: Situation[] = [
       await s.until('Research should be gone from the top', () => s.read(() => !document.querySelector('[aria-label="Delete Research"]') && !!document.querySelector('[aria-label="Delete Pilot"]')))
     },
     from: 'D-459',
+  },
+  {
+    name: 'Docs beside the canvas in a low window: its tools under the canvas’s',
+    system: 'places',
+    page: 'workspace',
+    path: '/workspaces/pazar?place=docs',
+    sees: 'On the left edge the canvas’s tools, then Docs’ own, then the pages, none over another; Docs’ head has only its arrows and `×`.',
+    steps: async (s) => {
+      await s.until('Docs’ tools should be on the left edge', () => s.read(() => !!document.querySelector('nav[aria-label="Workspace"] button[aria-label="Write a document"]')))
+      await s.until('the canvas’s tools, Docs’ and the pages one after the other', () =>
+        s.read(() => {
+          const nav = document.querySelector('nav[aria-label="Workspace"]')!
+          const box = (name: string) => nav.querySelector(`[aria-label="${name}"]`)!.getBoundingClientRect()
+          return nav.firstElementChild!.getBoundingClientRect().bottom <= box('Tools').top && box('Tools').bottom <= box("Docs's tools").top && box("Docs's tools").bottom <= box('Pages').top
+        }),
+      )
+      s.check('its head has only its arrows and its close', await s.read(() => document.querySelectorAll('[data-learn="place-docs"] header button').length === 2))
+    },
+    from: 'D-524',
   },
   {
     name: 'Docs as the page: its code comes slowly',

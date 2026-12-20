@@ -337,7 +337,8 @@ Values will be tuned against contrast checks (WCAG AA for text).
 - The shell (D-412, docs/specs/shell.md): the canvas fills the window until something docks; Talk, Tasks and Docs
   open beside it as a column on the left ground (its edge dragged past the middle, or its arrows: the page, the whole
   window but the spine, D-516); the right is what you opened. In the spine the open page's actions in the middle (the
-  canvas's side nav, or a page's own), the places at the foot over who's here, you and the gear.
+  canvas's side nav, a page's own, or both, the place beside the canvas under it, D-524; folded, a glyph's word on a tag
+  beside the spine), the places at the foot over who's here, you and the gear.
 - The side nav's tools at the middle of the left edge (D-178): HUD tools (Button `icon` `md`) like the gear (D-344); the `+` a drawn 18 px (every icon's size, D-402)
   `+` in its cell (the tools' ink, blue when pointed at or open, D-496), its menu opening right.
 - Bottom-left corner, `--space-3` from the edges, top to bottom (D-175, D-193): people here (D-169: squares, no names,

@@ -491,9 +491,9 @@ const situations: Situation[] = [
     page: 'workspace',
     path: '/workspaces/pazar?place=docs',
     given: { person: 'viewer' },
-    sees: 'A viewer presses `record` in Docs: the bar says only they can hear it; stopped, it is in the list and not on the canvas.',
+    sees: 'A viewer presses `Record`, Docs’ tool on the left edge: the bar says only they can hear it; stopped, it is in the list and not on the canvas.',
     steps: async (s) => {
-      await s.press('record')
+      await s.press('Record')
       await s.sees('only you can hear it')
       await twoSeconds(s)
       const before = await s.read(links)

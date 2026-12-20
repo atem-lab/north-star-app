@@ -61,15 +61,47 @@
 }
 
 /* The middle: in the middle of the spine's height, not of what the top and the foot leave, so its glyphs stay put
-   when the spine folds or opens (the top is a cover opened, two names folded). Its head is there folded too, unseen.
-   A window too short for that keeps it in the flow between them. */
+   when the spine folds or opens (the top is a cover opened, two names folded). Its head is there folded too, unseen. */
 .doing {
   position: absolute;
   top: 50%;
   left: var(--space-2);
   right: var(--space-2);
   width: auto;
-  translate: 0 -50%;
+  /* `--lift`: up by what a page's own tools, hung under, have no room for over the foot (Spine.tsx's useRoom); at once,
+     so a press never lands on the tool that was there. */
+  translate: 0 calc(-50% - var(--lift, 0px));
+}
+
+/* A page open beside the canvas: its tools under the canvas's, which stay where they stand (D-524). */
+.beside {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+}
+
+.beside:not(:has(button)) {
+  display: none;
+}
+
+.spine[data-narrow] .beside {
+  align-items: center;
+}
+
+.spine[data-narrow] .beside > .caps {
+  visibility: hidden;
+}
+
+/* A glyph's word beside the folded spine, over what is docked there. */
+.tag.tag {
+  position: fixed;
+  left: calc(var(--spine-narrow-w) + var(--space-1));
+  z-index: var(--z-float);
 }
 
 .spine[data-narrow] .doing {
@@ -81,13 +113,16 @@
   visibility: hidden;
 }
 
-@media (max-height: 759px) { /* tokens-ok: under this the top, the middle and the foot no longer fit apart */
-  .doing {
-    position: static;
-    align-self: center;
-    translate: none;
-    padding-block: var(--space-6);
-  }
+/* A window too low for the top, the middle and the foot apart (Spine.tsx's useRoom): one after the other. */
+.spine[data-tight] .doing {
+  position: static;
+  align-self: start;
+  translate: none;
+  padding-block: 0;
+}
+
+.spine[data-tight] .beside {
+  position: static;
 }
 
 .foot {

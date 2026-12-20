@@ -25,7 +25,10 @@ git), every pick on at once.
   room it leaves (in the place of focus's ink, D-457). Back is the same the other way.
 - The column's edge is dragged; past the middle of the window it becomes the page.
 - A page's head is its name alone. Its actions are in the middle of the spine, where the canvas's tools stand
-  otherwise; folded, the glyphs with their word when pointed at; opened, with words.
+  otherwise; folded, the glyphs with their word when pointed at; opened, with words. Beside the canvas they're in the
+  spine too (D-524, 2026-12-20): under the canvas's own tools, under the place's name; its head keeps its name, the
+  arrows and `×`. In a low window both groups go up by what is missing. A glyph's word is on a tag beside the folded
+  spine, as a piece's tools say theirs.
 
 **The agent: a box in the middle at the foot, no side of its own**
 - The orb is always in the bottom right corner, on its own, with the box closed, open or the whole window. A press

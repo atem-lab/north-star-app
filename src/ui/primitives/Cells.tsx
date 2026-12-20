@@ -3,9 +3,9 @@
 // at (Button's `data-cell`, D-513). The one pointed at or with the keyboard says its word on a tag beside the column,
 // level with it, on a menu's frame (`say`, on by default; never while its menu is open). The tag is only seen: the
 // button keeps its name. Apart from ButtonGroup, so what only a workspace uses stays out of the first load.
-import { useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
+import type { HTMLAttributes, ReactNode } from 'react'
 import { InCells } from './rows'
-import { Label } from './Label'
+import { useSay } from './useSay'
 import styles from './Cells.module.css'
 
 type Props = Omit<HTMLAttributes<HTMLSpanElement>, 'children'> & {
@@ -17,39 +17,11 @@ type Props = Omit<HTMLAttributes<HTMLSpanElement>, 'children'> & {
 }
 
 export function Cells({ children, label, say = true, className, ...rest }: Props) {
-  const root = useRef<HTMLSpanElement>(null)
-  const [tag, setTag] = useState<{ word: string; top: number } | null>(null)
-  // Which cell is pointed at or has the keyboard: its word and where its middle is, in the column's own px (a scaled
-  // stage, the lessons' frame or the canvas, counts its scale in the boxes).
-  const find = (e: { target: EventTarget }) => {
-    if (!say) return
-    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-say]')
-    const r = root.current?.getBoundingClientRect()
-    if (!b || !r || !root.current?.contains(b) || b.getAttribute('aria-expanded') === 'true') return setTag(null)
-    const scale = r.height / (root.current.offsetHeight || r.height)
-    const br = b.getBoundingClientRect()
-    setTag({ word: b.dataset.say ?? '', top: (br.top + br.height / 2 - r.top) / scale })
-  }
-  const off = () => setTag(null)
+  const { box, tag } = useSay<HTMLSpanElement>(say)
   return (
-    <span
-      {...rest}
-      ref={root}
-      role="group"
-      aria-label={label}
-      className={[styles.cells, className].filter(Boolean).join(' ')}
-      onPointerOver={find}
-      onPointerLeave={off}
-      onFocus={find}
-      onBlur={off}
-      onClick={off}
-    >
+    <span {...rest} {...box} role="group" aria-label={label} className={[styles.cells, className].filter(Boolean).join(' ')}>
       <InCells.Provider value>{children}</InCells.Provider>
-      {say && tag && (
-        <span className={styles.say} style={{ top: tag.top }} aria-hidden>
-          <Label face="control">{tag.word}</Label>
-        </span>
-      )}
+      {tag}
     </span>
   )
 }
