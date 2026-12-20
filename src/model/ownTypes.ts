@@ -21,7 +21,7 @@ export const OWN_FIELD_KINDS = ['text', 'long', 'number', 'choice'] as const
 export type OwnFieldKind = (typeof OWN_FIELD_KINDS)[number]
 
 // The signs a type takes (D-499: one drawn set, shown only on its small card in the `+` menu); drawn by
-// ui/primitives/TypeIcon.tsx. The Founder pack's six use some of them (people, warn, flag, bulb, box, stack).
+// ui/icons/types.tsx. The Founder pack's six use some of them (people, warn, flag, bulb, box, stack).
 export const TYPE_ICONS = ['star', 'coin', 'scale', 'flag', 'warn', 'box', 'truck', 'people', 'building', 'chart', 'target', 'beaker', 'calendar', 'bolt', 'leaf', 'key', 'shield', 'pin', 'chat', 'puzzle', 'bulb', 'stack'] as const
 export type TypeIconName = (typeof TYPE_ICONS)[number]
 export const isTypeIcon = (v: unknown): v is TypeIconName => (TYPE_ICONS as readonly unknown[]).includes(v)
