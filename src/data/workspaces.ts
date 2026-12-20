@@ -1,3 +1,4 @@
+import type { UseId } from '../model/shapes'
 import { arrayRemove, arrayUnion, collection, deleteField, doc, query, where } from './backend/firestore'
 import { noted } from '../state/loads'
 import { dropDoc, newBatch, patchDoc, putDoc } from './writes'
@@ -50,13 +51,15 @@ export function useWorkspace(wid: string) {
 // (REFACTOR-PLAN D8). An older, longer name stays as it is until it's renamed (the rules take up to KEPT).
 const workspaceName = (raw: string) => raw.trim().slice(0, WORKSPACE_NAME_MAX) || 'Untitled'
 
-export async function createWorkspace(name: string, uid: string, description?: string): Promise<string> {
+// `uses`: what it is for (D-530), as its tile ticked them; left out, it reads as testing an idea (model/uses.ts).
+export async function createWorkspace(name: string, uid: string, description?: string, uses?: readonly UseId[]): Promise<string> {
   const ref = doc(collection(db(), 'workspaces'))
   const inviteCode = newInviteCode()
   const about = description?.trim().slice(0, DESCRIPTION_MAX)
   const workspace: Workspace = {
     name: workspaceName(name),
     ...(about && { description: about }),
+    ...(uses && { uses: [...uses] }),
     ownerId: uid,
     memberIds: [uid],
     roles: { [uid]: 'owner' },

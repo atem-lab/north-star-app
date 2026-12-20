@@ -43,9 +43,12 @@ export function bringTypesIn(wid: string, types: readonly CardTypeDoc[], there: 
   )
 }
 
-// A pack into a workspace just made (the workspaces page): nothing is there yet, so nothing to undo or to meet.
-export async function startWithPack(wid: string, uid: string, name: string, pack: PackId): Promise<void> {
-  const plan = bringTypes({ ws: { cardTypes: [] }, now: Date.now(), actor: { uid, name } as Parameters<typeof bringTypes>[0]['actor'] }, PACK_TYPES[pack])
+// The bundles a workspace just made starts with (the workspaces page, D-530), beside its use cases: nothing is there
+// yet, so nothing to undo or to meet; each bundle's links kept to the others brought with it.
+export async function startWith(wid: string, uid: string, name: string, bundles: readonly PackId[]): Promise<void> {
+  const types = bundles.flatMap((b) => PACK_TYPES[b])
+  if (!types.length) return
+  const plan = bringTypes({ ws: { cardTypes: [] }, now: Date.now(), actor: { uid, name } as Parameters<typeof bringTypes>[0]['actor'] }, types)
   const batch = newBatch()
   for (const w of plan.writes) batch.set(doc(db(), 'workspaces', wid, 'cardTypes', w.id), w.set!)
   await batch.commit()

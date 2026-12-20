@@ -39,6 +39,17 @@ export default example({
     'a few': page({ workspaces: FEW, invites: INVITES, requests: REQUESTS }),
     'first visit': { ...page({}), note: '“Ayna” (D-481): the big tile is the workspace you’re about to make, its name typed on it (D-506); joining and bringing one in under it' },
     'first visit, a name typed': { ...page({}, { setup: typed('Kitchen robots') }), note: 'the name typed on the big tile itself, its button `create Kitchen robots`' },
+    'first visit, selling ticked too': {
+      ...page({}, {
+        setup: async (c) => {
+          await typed('Bike market')(c)
+          await c.wait(400)
+          c.click('[aria-label="What will you do here"] [data-value="sell"]')
+          await c.wait(50)
+        },
+      }),
+      note: 'under the name what it will be for (D-530): use cases ticked, several at once, the card types they bring as marks and how many',
+    },
     'address not confirmed': { ...page({ workspaces: FEW }, {}, { ...ME, ways: ['microsoft'], confirmed: false }), note: 'signed in by Microsoft with an address it didn’t confirm (D-474): invites can’t reach it, `confirm it` opens Settings → account' },
     one: { ...page({ workspaces: [FEW[2]] }), note: 'one tile, `Bring one in` (a .zip) always the last tile (D-506); joining is the field’s `join`' },
     many: page({ workspaces: MANY }),

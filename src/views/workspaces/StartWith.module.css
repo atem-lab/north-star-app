@@ -1,0 +1,41 @@
+/* What a new workspace starts with (D-530), in the tile's own ink. */
+.start {
+  --fg-dim: var(--bg);
+  --fg-muted: var(--bg);
+  --fg: var(--bg);
+  --fg-strong: var(--bg);
+  --line-hover: var(--bg);
+  /* A ticked box filled in the tile's ink, not cyan: the tile may be cyan itself. */
+  --button-on: var(--bg);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.ask,
+.line {
+  margin: 0;
+  color: var(--bg);
+  font-size: var(--text-sm);
+}
+
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--bg);
+  font-size: var(--text-xs);
+}
+
+.marks li {
+  /* The six are named in lower case in code, the bundles' types not: one look. */
+  text-transform: capitalize;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}

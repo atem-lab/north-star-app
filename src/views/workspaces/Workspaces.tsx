@@ -54,8 +54,8 @@ import { keysTaken } from '../../ui/foundation/focus'
 import { codeText, authorName, cut } from '../../model/words'
 import { PartView } from '../../ui/patterns/PartView'
 import { coach, importing, packs } from './workspaces.parts'
-import { PACKS, type PackId } from '../../model/packs'
-import { Choice } from '../../ui/primitives/Choice'
+import { USES } from '../../model/uses'
+import type { UseId } from '../../model/shapes'
 
 // An invite code as typed (workspaces.ts): with the dash it reads as a code first; without, a name first (`Pazarlar`).
 const CODE = INVITE_CODE_TYPED
@@ -136,17 +136,18 @@ export function Workspaces({ user }: { user: AuthUser }) {
   useEffect(() => setPick(0), [q])
 
   const warn = useCallback((text: string) => setNote({ text, tone: 'warn' }), [])
-  // `pack`: card types to start with beside the six (D-522). Made first, then its types: if those fail the workspace
-  // stands, and the page says where to bring them in.
-  const make = async (name: string, pack?: PackId) => {
+  // `uses`: what it is for (D-530), as its tile ticked them; left out (made from the field), testing an idea. Made
+  // first, then its bundles' types: if those fail the workspace stands, and the page says where to bring them in.
+  const make = async (name: string, uses?: readonly UseId[]) => {
     setBusy(true)
     setNote(null)
     try {
-      const id = await createWorkspace(name, user.id)
+      const id = await createWorkspace(name, user.id, undefined, uses)
       learn('ws-made')
-      if (pack) {
+      const bundles = USES.filter((u) => uses?.includes(u.id) && u.bundle !== 'founder').map((u) => u.bundle as Exclude<(typeof u)['bundle'], 'founder'>)
+      if (bundles.length) {
         try {
-          await (await packs.load()).startWithPack(id, user.id, authorName(user), pack)
+          await (await packs.load()).startWith(id, user.id, authorName(user), bundles)
         } catch {
           setDraft(null)
           setBusy(false)
@@ -340,14 +341,14 @@ export function Workspaces({ user }: { user: AuthUser }) {
                 {find}
               </div>
               {none ? (
-                <FirstVisit name={draft ?? ''} fieldRef={prompt} busy={busy} onType={setDraft} onMake={(name, pack) => !busy && void make(name, pack)} onJoin={() => setJoinOpen(true)} onFile={() => file.current?.click()} />
+                <FirstVisit name={draft ?? ''} fieldRef={prompt} busy={busy} onType={setDraft} onMake={(name, uses) => !busy && void make(name, uses)} onJoin={() => setJoinOpen(true)} onFile={() => file.current?.click()} />
               ) : (
                 <>
                   <div className={styles.tiles}>
                     {/* A new one, named where it will read (D-506). */}
                     {draft !== null && (
                       <Appear key="draft" className={styles.wide}>
-                        <DraftTile name={draft} hue={hueStyle(nextHue(sorted.length))} fieldRef={draftField} busy={busy} onType={setDraft} onMake={(name, pack) => !busy && void make(name, pack)} onCancel={() => setDraft(null)} />
+                        <DraftTile name={draft} hue={hueStyle(nextHue(sorted.length))} fieldRef={draftField} busy={busy} onType={setDraft} onMake={(name, uses) => !busy && void make(name, uses)} onCancel={() => setDraft(null)} />
                       </Appear>
                     )}
                     {sorted.map((w, i) => (
@@ -467,7 +468,7 @@ const FIRST_HUE = { '--hue': 'var(--ws-hue-1)' } as CSSProperties
 const JOIN_HUE = { '--hue': 'var(--ws-hue-2)' } as CSSProperties
 const IMPORT_HUE = { '--hue': 'var(--ws-hue-5)' } as CSSProperties
 
-function FirstVisit({ name, fieldRef, busy, onType, onMake, onJoin, onFile }: { name: string; fieldRef: Ref<HTMLInputElement | HTMLTextAreaElement | null>; busy: boolean; onType: (v: string) => void; onMake: (name: string, pack?: PackId) => void; onJoin: () => void; onFile: () => void }) {
+function FirstVisit({ name, fieldRef, busy, onType, onMake, onJoin, onFile }: { name: string; fieldRef: Ref<HTMLInputElement | HTMLTextAreaElement | null>; busy: boolean; onType: (v: string) => void; onMake: (name: string, uses: readonly UseId[]) => void; onJoin: () => void; onFile: () => void }) {
   return (
     <>
       <Appear>
@@ -498,10 +499,8 @@ function FirstVisit({ name, fieldRef, busy, onType, onMake, onJoin, onFile }: { 
 
 // A new workspace as a tile (D-506): at the head of the grid from `+ new`, or a first visit's big one; its name typed
 // on it where it will read, Enter or its button makes it, Escape drops it (a first visit's only empties it). Under the
-// name, the card types it starts with (D-522): the founders' six alone, or a pack beside them.
-const FOUNDER = 'Founder'
-type Start = typeof FOUNDER | (typeof PACKS)[number]['name']
-const STARTS: readonly Start[] = [FOUNDER, ...PACKS.map((p) => p.name)]
+// name, what it will be for (D-530): its use cases, several at once, `Test an idea` to start, and the card types they
+// bring (StartWith, fetched as the tile opens).
 
 function DraftTile({ first, name, hue, fieldRef, busy, onType, onMake, onCancel }: {
   first?: boolean
@@ -510,13 +509,12 @@ function DraftTile({ first, name, hue, fieldRef, busy, onType, onMake, onCancel 
   fieldRef: Ref<HTMLInputElement | HTMLTextAreaElement | null>
   busy: boolean
   onType: (v: string) => void
-  onMake: (name: string, pack?: PackId) => void
+  onMake: (name: string, uses: readonly UseId[]) => void
   onCancel?: () => void
 }) {
   const v = name.trim()
-  const [start, setStart] = useState<Start>(FOUNDER)
-  const pack = PACKS.find((p) => p.name === start)
-  const go = () => v && onMake(v, pack?.id)
+  const [uses, setUses] = useState<UseId[]>(['idea'])
+  const go = () => v && onMake(v, uses)
   return (
     <PieceCard tier="l" bare className={`${styles.tile} ${styles.firstTile}`} style={hue} data-big>
       <div className={styles.draftTop}>
@@ -539,8 +537,7 @@ function DraftTile({ first, name, hue, fieldRef, busy, onType, onMake, onCancel 
         {first ? (v ? 'It opens on its own canvas, and the welcome shows you round.' : 'Your first workspace: type its name here.') : v ? 'It opens on its own canvas.' : 'Type its name here. Enter makes it, Escape drops it.'}
       </p>
       <div className={styles.draftStart}>
-        <Choice label="Card types to start with" bare boxed options={STARTS} value={start} onChange={setStart} />
-        <p className={styles.draftLine}>{pack?.line ?? 'Customers, problems, competitors, ideas, features and packages.'}</p>
+        <PartView of={packs}>{(m) => <m.StartWith uses={uses} onChange={setUses} />}</PartView>
       </div>
       <div className={styles.tilePic} aria-hidden>
         <WorkspacePicture summary={null} sample />
