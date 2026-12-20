@@ -13,7 +13,7 @@ import { useReads } from '../../../data/threads'
 import { useWs } from '../canvas/context'
 import { openPlace, usePlace } from '../places/placeStore'
 import { Button } from '../../../ui/primitives/Button'
-import { DeckIcon } from '../../../ui/primitives/hudIcons'
+import { DeckIcon } from '../../../ui/icons/icons'
 import { plural } from '../../../model/words'
 
 export function TasksTool() {

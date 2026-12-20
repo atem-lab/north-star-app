@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import { example } from '../../gallery/example'
 import { Avatar } from './Avatar'
 import { Button } from './Button'
-import { GearIcon } from './hudIcons'
+import { GearIcon } from '../icons/icons'
 import { none } from '../../gallery/samples'
 
 const row = { display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }

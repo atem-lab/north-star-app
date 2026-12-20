@@ -79,7 +79,7 @@ export function Stage({ scene, onReady, onError }: { scene: Scene; onReady: (c: 
           <div className={styles.top} style={{ width: w, height: h, transform }} aria-hidden>
             <div ref={chip} className={styles.chip} data-shown="false" />
             <div ref={pointer} className={styles.pointer} data-shown="false">
-              <svg viewBox="0 0 16 22" width="16" height="22">
+              <svg /* kit-ok: a picture, not an icon: the demo's pointer */ viewBox="0 0 16 22" width="16" height="22">
                 <path d="M1 1 L1 17 L5 13 L8 20 L10.6 19 L7.6 12.2 L13 12.2 Z" />
               </svg>
             </div>

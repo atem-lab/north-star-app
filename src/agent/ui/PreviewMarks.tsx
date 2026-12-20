@@ -458,7 +458,7 @@ export function PreviewMarks() {
   const o = (x: number, y: number) => [x - app.x, y - app.y]
   return (
     <div className={styles.layer} style={{ left: app.x, top: app.y, width: app.w, height: app.h, ...(around ? { clipPath: `path(evenodd, '${around}')` } : {}) }} aria-hidden data-preview-marks>
-      <svg className={styles.lines} width={app.w} height={app.h}>
+      <svg /* kit-ok: a picture, not an icon: the proposal's lines */ className={styles.lines} width={app.w} height={app.h}>
         {/* A link's stroke never runs over a card's text: masked out where it crosses a card's box. */}
         <defs>
           <mask id="preview-link-mask" maskUnits="userSpaceOnUse" x={0} y={0} width={app.w} height={app.h}>

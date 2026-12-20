@@ -49,7 +49,7 @@ import { Empty } from '../../../ui/primitives/Empty'
 import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { cardName } from '../../../model/cardName'
-import { NextIcon, PrevIcon, CheckIcon } from '../../../ui/primitives/hudIcons'
+import { CheckIcon, NextIcon, PrevIcon } from '../../../ui/icons/icons'
 import { PieceLayer } from '../canvas/PieceLayer'
 
 // A press that only picks (a viewer's, a finished task's): on its release, never on a cancel.

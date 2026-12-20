@@ -20,7 +20,8 @@ import { Menu } from '../../../ui/patterns/Menu'
 import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { TypeBadge } from '../cards/TypeBadge'
 import { Popover } from '../../../ui/patterns/Popover'
-import { PieceMoreIcon } from '../../../ui/primitives/hudIcons'
+import { MoreIcon } from '../../../ui/icons/icons'
+import { KIND_ICON } from '../../../ui/icons/kinds'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { PIECE_TONE } from '../../../ui/foundation/pieceTone'
 import { PIECE_FLAG } from '../../../ui/foundation/feel'
@@ -28,7 +29,6 @@ import { tokenPx } from '../../../styles/cssToken'
 import { leadingNumber } from '../../../model/words'
 import type { PieceKind } from '../../../data/model'
 import { KIND_NAME } from '../../../model/pieces'
-import { PIECE_GLYPH } from './glyphs'
 import styles from './PieceSpine.module.css'
 
 // A point on the screen beside what was pressed: where a prompt it opens hangs (move to…, where).
@@ -199,7 +199,7 @@ export function PieceSpine({ kind, word = KIND_NAME[kind], name, width, height, 
           // Enter, Space or the menu key: the piece's right-click, here (it has no room for tools).
           onKeyDown={(e) => void menuKey(e, true)} data-size={width < 100 ? 'xs' : width < 150 ? 'sm' : undefined} style={{ maxWidth: width }} title={name || undefined}>
           <span className={styles.glyph} aria-hidden>
-            {PIECE_GLYPH[kind]}
+            {KIND_ICON[kind]}
           </span>
           <Label face="control" className={styles.flagName}>
             {nameText}
@@ -267,7 +267,7 @@ export function PieceSpine({ kind, word = KIND_NAME[kind], name, width, height, 
           root.current?.querySelector<HTMLElement>('[data-cell]')?.focus()
         }}
       >
-        {PIECE_GLYPH[kind]}
+        {KIND_ICON[kind]}
       </span>
       {!!on.length && (
         <Cells label="tools" className={styles.tools} onPointerDown={own}>
@@ -277,7 +277,7 @@ export function PieceSpine({ kind, word = KIND_NAME[kind], name, width, height, 
               icon
               quiet
               right
-              label={<PieceMoreIcon />}
+              label={<MoreIcon />}
               ariaLabel="more"
               head={head()}
               items={spineEntries(

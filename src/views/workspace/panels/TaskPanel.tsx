@@ -35,7 +35,7 @@ import { TagList } from './TagList'
 import { NotesSection } from './NotesSection'
 import { usePicker } from './usePicker'
 import { AddField } from '../../../ui/primitives/AddField'
-import { CloseIcon } from '../../../ui/primitives/hudIcons'
+import { CloseIcon } from '../../../ui/icons/icons'
 import { placeStoreCode } from '../places/places.parts'
 import { typeWord } from '../../../model/cardTypes'
 

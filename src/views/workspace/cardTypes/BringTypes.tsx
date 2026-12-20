@@ -7,7 +7,7 @@ import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Checkbox } from '../../../ui/primitives/Checkbox'
 import { Choice } from '../../../ui/primitives/Choice'
-import { BinIcon } from '../../../ui/primitives/hudIcons'
+import { DeleteIcon } from '../../../ui/icons/icons'
 import { Soft } from '../../../ui/primitives/Soft'
 import { Failed } from '../../../ui/patterns/Failed'
 import { Select } from '../../../ui/patterns/Select'
@@ -121,7 +121,7 @@ function Pick({ types, here, bring, forget }: { types: readonly CardTypeDoc[]; h
             />
             {forget && (
               <Button icon size="sm" tone="danger" label={`Take ${def.plural} out of my types`} onClick={() => forget(d.id)}>
-                <BinIcon />
+                <DeleteIcon />
               </Button>
             )}
           </ButtonGroup>

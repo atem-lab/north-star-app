@@ -63,7 +63,7 @@ when it helps. The finder: a search field in the head, results grouped by kind, 
    right-click (a card, text, a link, a piece, a selection, the plane, a document) and the workspaces page's `⋯`.
    Then every other menu on it: the `+` (pieces and cards as squares, text as rows), a setup's start over, people here,
    every deck, the canvases' switch (its new and rename too), move-to and where it is, bringing a card; the finder and
-   the guide get the magnifier and the new rows. Each thing's small picture drawn (`glyphs.tsx`: text's kinds, a card,
+   the guide get the magnifier and the new rows. Each thing's small picture drawn (`glyphs.tsx`, now the icon catalog's `src/ui/icons/kinds.tsx`, D-528: text's kinds, a card,
    a package), no font's box glyphs left in a menu.
 4. One positioner; hand-made portals onto it; check:kit refuses a window head or a menu frame by hand. **Built
    (2026-12-15):** `Popover` is the one door for what floats (floating.ts' `useFloating` with a `Place`: below, above

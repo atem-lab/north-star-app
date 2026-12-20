@@ -142,7 +142,7 @@ export function PeerCursors({ space, toScreen }: { space: string; toScreen: ToSc
           style={{ ['--peer' as string]: tone(p.color) }}
         >
           <span className={styles.hit} />
-          <svg className={styles.arrow} viewBox="0 0 16 16">
+          <svg /* kit-ok: a picture, not an icon: someone's cursor */ className={styles.arrow} viewBox="0 0 16 16">
             <path d="M1 1 L1 13 L4.5 9.5 L7.5 15 L9.5 14 L6.6 8.6 L11.5 8.6 Z" />
           </svg>
           <span className={styles.name}>{p.name}</span>

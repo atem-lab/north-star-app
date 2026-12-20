@@ -25,7 +25,7 @@ import { trapTab, useDialogFocus } from '../foundation/focus'
 import { useEscapeLayer } from '../foundation/useEscapeLayer'
 import enter from '../foundation/Enter.module.css'
 import styles from './Window.module.css'
-import { CloseIcon } from '../primitives/hudIcons'
+import { CloseIcon } from '../icons/icons'
 
 type Props = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
   children?: ReactNode

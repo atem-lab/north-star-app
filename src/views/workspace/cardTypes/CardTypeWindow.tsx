@@ -27,7 +27,7 @@ import { Field } from '../../../ui/primitives/Field'
 import { Button } from '../../../ui/primitives/Button'
 import { Checkbox } from '../../../ui/primitives/Checkbox'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
-import { BinIcon, FoldIcon, PlusIcon, UpIcon } from '../../../ui/primitives/hudIcons'
+import { DeleteIcon, FoldIcon, PlusIcon, UpIcon } from '../../../ui/icons/icons'
 import { HazardConfirm } from '../../../ui/patterns/HazardConfirm'
 import { Select } from '../../../ui/patterns/Select'
 import styles from './CardTypeWindow.module.css'
@@ -385,7 +385,7 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, keep, remove 
                         <FoldIcon />
                       </Button>
                       <Button icon size="sm" tone="danger" label={`Delete ${f.label}`} onClick={() => drop(i)}>
-                        <BinIcon />
+                        <DeleteIcon />
                       </Button>
                     </ButtonGroup>
                   </span>
@@ -563,7 +563,7 @@ function ListForm({ doc, cards, rows, change, ask }: { doc: CardTypeDoc; cards: 
                   <span className={styles.fieldName}>
                     <CommitField line look="bare" empty="undo" label={`The list's field ${f.label}`} maxLength={OWN_TYPE_NAME_MAX} value={f.label} onSave={(v) => change({ listFields: { rename: [{ key: f.key, label: v }] } })} />
                     <Button icon size="sm" tone="danger" label={`Delete ${f.label} from the list`} onClick={() => drop(f.key, f.label)}>
-                      <BinIcon />
+                      <DeleteIcon />
                     </Button>
                   </span>
                 }

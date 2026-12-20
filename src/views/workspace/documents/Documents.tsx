@@ -33,7 +33,7 @@ import { CommitField } from '../../../ui/primitives/CommitField'
 import { Empty } from '../../../ui/primitives/Empty'
 import { pagesOf } from '../../../model/paging'
 import { PageArrows, PageSize } from '../canvas/Pager'
-import { BinIcon, DownloadIcon, EditIcon, NewTabIcon, PlaceIcon, ShareIcon, WriteIcon } from '../../../ui/primitives/hudIcons'
+import { DeleteIcon, DownloadIcon, EditIcon, OpenAwayIcon, PlaceIcon, ShareIcon, WriteIcon } from '../../../ui/icons/icons'
 import { cut, authorName } from '../../../model/words'
 import { NOTES_ID } from '../../../model/notes'
 import { DOC_VIEWS } from '../../../model/shapes'
@@ -407,7 +407,7 @@ function RowActions({ d, list, editor, onCanvas }: { d: WithId<Doc>; list: WithI
       )}
       {a.open && (
         <Button icon title={a.open.title} aria-label="Open in a new tab" onClick={press(a.open.run)}>
-          <NewTabIcon />
+          <OpenAwayIcon />
         </Button>
       )}
       {a.download && (
@@ -417,7 +417,7 @@ function RowActions({ d, list, editor, onCanvas }: { d: WithId<Doc>; list: WithI
       )}
       {a.remove && (
         <Button icon tone="danger" title={a.remove.title} aria-label="Delete" onClick={press(a.remove.run)}>
-          <BinIcon />
+          <DeleteIcon />
         </Button>
       )}
     </ButtonGroup>

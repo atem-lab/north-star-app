@@ -19,10 +19,10 @@ import { useProgress } from './progress'
 import styles from './KindGuide.module.css'
 import { findType, typeMap } from '../model/cardTypes'
 import { Button } from '../ui/primitives/Button'
-import { CARD_GLYPH, PACKAGE_GLYPH, PIECE_GLYPH, TEXT_GLYPH } from '../views/workspace/canvas/glyphs'
+import { LinkIcon, MicIcon } from '../ui/icons/icons'
+import { CARD_ICON, KIND_ICON, PACKAGE_ICON, TEXT_ICON } from '../ui/icons/kinds'
 import { TypeMark } from '../views/workspace/cards/TypeMark'
 import { isOwnTypeId } from '../model/ownTypes'
-import { LinkIcon, MicIcon } from '../ui/primitives/hudIcons'
 
 type Props = { menu: DOMRect; row: string | null; where: 'canvas' | 'plane'; onHide: () => void }
 
@@ -35,20 +35,20 @@ const PAD = 12
 // Each row's glyph and colour, as the `+` menu has them (AddToCanvas in SideNav.tsx; check:lessons
 // keeps the labels in step). Read from the menu's own row when it's there; these are the fallback.
 const LOOK: Record<string, { glyph: ReactNode; tone?: string }> = {
-  plane: { glyph: PIECE_GLYPH.plane },
-  matrix: { glyph: PIECE_GLYPH.matrix },
-  table: { glyph: PIECE_GLYPH.table },
-  documents: { glyph: PIECE_GLYPH.documents },
-  kanban: { glyph: PIECE_GLYPH.kanban },
-  timeline: { glyph: PIECE_GLYPH.timeline },
+  plane: { glyph: KIND_ICON.plane },
+  matrix: { glyph: KIND_ICON.matrix },
+  table: { glyph: KIND_ICON.table },
+  documents: { glyph: KIND_ICON.documents },
+  kanban: { glyph: KIND_ICON.kanban },
+  timeline: { glyph: KIND_ICON.timeline },
   record: { glyph: <MicIcon />, tone: 'var(--kind-media)' },
-  heading: { glyph: TEXT_GLYPH.heading },
-  paragraph: { glyph: TEXT_GLYPH.paragraph },
-  sticky: { glyph: TEXT_GLYPH.sticky, tone: 'var(--accent-yellow)' },
-  section: { glyph: TEXT_GLYPH.section },
-  title: { glyph: TEXT_GLYPH.title },
+  heading: { glyph: TEXT_ICON.heading },
+  paragraph: { glyph: TEXT_ICON.paragraph },
+  sticky: { glyph: TEXT_ICON.sticky, tone: 'var(--accent-yellow)' },
+  section: { glyph: TEXT_ICON.section },
+  title: { glyph: TEXT_ICON.title },
   // Every card type in its colour (D-499), the one that holds cards with the package's glyph.
-  ...typeMap((t) => ({ glyph: t.abilities.holds ? PACKAGE_GLYPH : CARD_GLYPH, tone: t.tone })),
+  ...typeMap((t) => ({ glyph: t.abilities.holds ? PACKAGE_ICON : CARD_ICON, tone: t.tone })),
   existing: { glyph: <LinkIcon /> },
 }
 

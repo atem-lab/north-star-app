@@ -4,7 +4,7 @@
 import type { ReactNode } from 'react'
 import { Button } from '../../../ui/primitives/Button'
 import styles from './CardPanel.module.css'
-import { CloseIcon } from '../../../ui/primitives/hudIcons'
+import { CloseIcon } from '../../../ui/icons/icons'
 
 type Props = {
   // What it is to this one; undefined: the list has no such words.

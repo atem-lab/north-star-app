@@ -29,7 +29,7 @@ export type PromptItem = {
   hint?: ReactNode
   // Before the label: what it is (`▦`, a card's `▌`).
   glyph?: ReactNode
-  // A drawn icon (hudIcons.tsx) before the label, in place of a glyph (D-482).
+  // A drawn icon (src/ui/icons) before the label, in place of a glyph (D-482).
   icon?: ReactNode
   // What you do most (D-482, docs/specs/overlays.md §3): a square with its icon over its word, side by side with the
   // others at the top of the menu, before the rows.

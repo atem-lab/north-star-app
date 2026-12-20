@@ -1,14 +1,14 @@
 import { example } from '../../gallery/example'
 import { none, SOUND } from '../../gallery/samples'
 import { Button } from '../primitives/Button'
-import { CloseIcon, PiecePauseIcon } from '../primitives/hudIcons'
+import { CloseIcon, PauseIcon } from '../icons/icons'
 import { Wave } from '../primitives/Wave'
 import { FootBar } from './FootBar'
 
 const row = (
   <>
     <Button icon size="md" label="pause" onClick={none}>
-      <PiecePauseIcon />
+      <PauseIcon />
     </Button>
     <span>4:23</span>
     <Wave live peaks={SOUND.slice(0, 60)} />

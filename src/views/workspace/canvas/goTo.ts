@@ -12,7 +12,7 @@ import type { Label } from '../../../data/labels'
 import { camOf, fitInto, glide, planeArea, setCam, useCanvasView, type Bounds } from './viewStore'
 import { create } from 'zustand'
 import type { ReactNode } from 'react'
-import { PIECE_GLYPH, TEXT_GLYPH } from './glyphs'
+import { KIND_ICON, TEXT_ICON } from '../../../ui/icons/kinds'
 import { placesIn as placesAt, type PlaceMark } from '../../../model/goTo'
 import { DUR } from '../../../ui/foundation/motion'
 
@@ -28,7 +28,7 @@ export const useGoTo = create<{ asked: Place | null; pending: Place | null }>(()
 const HEADING_TOP = 0.28
 const PAD = 96
 
-const glyphOf = (m: PlaceMark): ReactNode => ('piece' in m ? PIECE_GLYPH[m.piece] : TEXT_GLYPH[m.text])
+const glyphOf = (m: PlaceMark): ReactNode => ('piece' in m ? KIND_ICON[m.piece] : TEXT_ICON[m.text])
 
 export function placesIn(space: string, pieces: WithId<Piece>[], labels: Label[], workspaceName: string): Place[] {
   return placesAt(space, pieces, labels, workspaceName).map(({ mark, ...p }) => ({ ...p, glyph: glyphOf(mark) }))

@@ -84,7 +84,7 @@ export function Light({ state, wide, way = 'round' }: { state: LightState; wide?
   const d = shape ? outline(shape, tokenPx(wide ? '--work-line-wide' : '--work-line') / 2) : ''
   const ended = state !== 'work'
   return (
-    <svg ref={ref} className={styles.light} data-light={state} data-wide={wide || undefined} style={{ '--pieces': PIECES } as CSSProperties} aria-hidden>
+    <svg /* kit-ok: a picture, not an icon: the light running round its host */ ref={ref} className={styles.light} data-light={state} data-wide={wide || undefined} style={{ '--pieces': PIECES } as CSSProperties} aria-hidden>
       {d && (ended ? <path d={d} /> : Array.from({ length: PIECES }, (_, i) => <path key={i} d={d} pathLength={100} style={pieceStyle(i)} />))}
     </svg>
   )

@@ -9,7 +9,7 @@ import { useProgress } from '../../../onboarding/progress'
 import { guideModel } from '../../../onboarding/guideModel'
 import { useGuideRole } from '../../../onboarding/guideState'
 import { playNote } from '../../../onboarding/Coach'
-import { GuideIcon, ThreadsIcon } from '../../../ui/primitives/hudIcons'
+import { GuideIcon, TalkIcon } from '../../../ui/icons/icons'
 import { openPlace } from '../places/placeStore'
 import { openThread } from '../threads/threadView'
 
@@ -65,7 +65,7 @@ export function useTalkFound(re: RegExp | null): FoundRow[] {
           kind: channel ? 'channel' : 'conversation',
           tint: TALK_TINT,
           line: last.length > LAST_MOST ? `${last.slice(0, LAST_MOST)}…` : last || undefined,
-          icon: <ThreadsIcon />,
+          icon: <TalkIcon />,
           where: 'talk',
           piece: null,
           go: () => (closeFinder(), openPlace('talk'), openThread(t.id)),

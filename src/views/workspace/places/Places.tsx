@@ -12,7 +12,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState
 import { EdgeColumn } from '../../../ui/patterns/EdgeColumn'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Field } from '../../../ui/primitives/Field'
-import { CloseIcon, GrowIcon, ShrinkIcon } from '../../../ui/primitives/hudIcons'
+import { CloseIcon, GrowIcon, ShrinkIcon } from '../../../ui/icons/icons'
 import { Button } from '../../../ui/primitives/Button'
 import { DragLine } from '../../../ui/primitives/DragLine'
 import { stopCanvas } from '../../../ui/foundation/canvasGuard'

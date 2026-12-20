@@ -8,7 +8,7 @@ import { freshTalk } from '../../../model/talk'
 import { myUid } from './Threads'
 import { openPlace, usePlace } from '../places/placeStore'
 import { Button } from '../../../ui/primitives/Button'
-import { ThreadsIcon } from '../../../ui/primitives/hudIcons'
+import { TalkIcon } from '../../../ui/icons/icons'
 import { plural } from '../../../model/words'
 
 export function ThreadsTool({ wid, threads }: { wid: string; threads: WithId<Thread>[] }) {
@@ -27,7 +27,7 @@ export function ThreadsTool({ wid, threads }: { wid: string; threads: WithId<Thr
       data-viewer-ok
       onClick={() => openPlace('talk')}
     >
-      <ThreadsIcon />
+      <TalkIcon />
     </Button>
   )
 }

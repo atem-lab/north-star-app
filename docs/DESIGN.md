@@ -175,8 +175,8 @@ Values will be tuned against contrast checks (WCAG AA for text).
   onboarding teaches them). `sm` is a 24 px pill (`--control-sm`), mono 12, `--space-3` at its sides; `tone="main"` a row's strong one (`--fg-strong`), `"primary"` the one that goes, a solid cyan pill
   (save, add, make, apply, done: **at most one on a surface**), `"danger"` red ink (`--danger`, D-482), `"hazard"` the solid red
   one where deleting is the point (the hazard confirm). `icon` is a glyph alone in a 24 px circle (a pill when it holds
-  more); a symbol on it is drawn, never typed (`CloseIcon`, `PrevIcon`, `MoreIcon`… in `hudIcons.tsx`: one 12-unit box, 1.25em in the
-  button, so every icon button's drawing is the same size); letters stay letters (`B`, `100%`). Sizes (D-454): `md` is 30 px (`--control`), the HUD's tools (an `icon` with an 18 px drawing); `lg` 48 px (D-477), the page's (the landing's sign-in, a `primary`). A size is only its numbers: every tone, `pressed`, `icon`, `dot`/`badge`, `working` and `ended` work at each. `link` (a name that goes somewhere) has no pill. The corner is none (square, D-477). A caller's class only places a button (margin, flex, shown on hover), never repaints, repads or
+  more); a symbol on it is drawn, never typed (`CloseIcon`, `PrevIcon`, `MoreIcon`… from the icon catalog, `src/ui/icons`, D-528: one box per
+  button size, so every icon button's drawing is the same size); letters stay letters (`B`, `100%`). Sizes (D-454): `md` is 30 px (`--control`), the HUD's tools (an `icon` with an 18 px drawing); `lg` 48 px (D-477), the page's (the landing's sign-in, a `primary`). A size is only its numbers: every tone, `pressed`, `icon`, `dot`/`badge`, `working` and `ended` work at each. `link` (a name that goes somewhere) has no pill. The corner is none (square, D-477). A caller's class only places a button (margin, flex, shown on hover), never repaints, repads or
   resizes it.
 - **The lamp says what's on** (D-384): anything that can be on (a switch, a tab, a choice, a checkbox, a trigger that
   narrows) has a small round light before its word (`--lamp`, in em), a hollow ring while off, filled and glowing while
@@ -368,7 +368,7 @@ Values will be tuned against contrast checks (WCAG AA for text).
   its look D-482, docs/specs/overlays.md §3), built cell by cell: square, a line round the page's black, no cyan line,
   no terminal marks. On top, on paper (`--paper`), what it's about (`MenuHead`: a card's badge and name, a workspace's
   colour and name, a line about it). What you do most (`quick`) as squares side by side, a drawn icon over a word
-  (`hudIcons.tsx`); the rest as rows: an icon, the label, a line under it when the word alone doesn't say it (`sub`),
+  (the icon catalog, `src/ui/icons`); the rest as rows: an icon, the label, a line under it when the word alone doesn't say it (`sub`),
   data at the right; heads in small caps with a count, an empty one a plain rule; deleting apart at the foot under a
   line, in `--danger`. Picked is a fill in the row's tone (the first until the keys or the pointer move it; Enter picks
   it); tick rows a small box lit in their tone; the value now cyan with `✓`. A list of 9 rows or more (`FIND_FROM`), or

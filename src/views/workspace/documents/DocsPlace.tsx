@@ -29,7 +29,7 @@ import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Choice } from '../../../ui/primitives/Choice'
 import { Label } from '../../../ui/primitives/Label'
 import { Empty } from '../../../ui/primitives/Empty'
-import { BinIcon, EditIcon, FolderIcon, MoveIcon } from '../../../ui/primitives/hudIcons'
+import { DeleteIcon, EditIcon, FolderIcon, MoveIcon } from '../../../ui/icons/icons'
 import { CardRow } from '../cards/CardRow'
 import { PlaceFind, PlaceHead, PlaceSpread } from '../places/Places'
 import { setPage } from '../places/placeStore'
@@ -174,7 +174,7 @@ function FolderRow({ f, count, editor, line }: { f: WithId<Folder>; count: numbe
             title="delete the folder: what's in it goes up a level (undo brings it back)"
             onClick={() => void deleteFolder(wid, f.id, folders, documents, (d) => mayMoveDoc(d, user?.id, role))}
           >
-            <BinIcon />
+            <DeleteIcon />
           </Button>
         </span>
       )}
@@ -630,7 +630,7 @@ const RowTools = ({ d }: { d: WithId<Doc> }) => {
       {may && <MoveTo c={c} />}
       {acts.remove && (
         <Button icon tone="danger" aria-label={`Delete ${d.title}`} title={acts.remove.title} onClick={acts.remove.run}>
-          <BinIcon />
+          <DeleteIcon />
         </Button>
       )}
     </span>

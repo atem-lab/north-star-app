@@ -2,7 +2,7 @@
 // focus the piece's contents centred and fitted, whatever kind it is. `plane`: the piece in focus, if any.
 import { fitHere } from './viewStore'
 import { Button } from '../../../ui/primitives/Button'
-import { FitIcon } from '../../../ui/primitives/hudIcons'
+import { FitIcon } from '../../../ui/icons/icons'
 
 export function FitTool({ plane }: { plane: string | null }) {
   const focused = plane !== null

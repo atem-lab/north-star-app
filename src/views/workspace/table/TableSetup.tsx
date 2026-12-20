@@ -52,7 +52,7 @@ import { Checkbox } from '../../../ui/primitives/Checkbox'
 import { UNIT_MAX, VALUE_MAX } from '../../../model/limits'
 import { cardName } from '../../../model/cardName'
 import { pageSizesWith } from '../../../model/paging'
-import { CloseIcon, NextIcon, PrevIcon } from '../../../ui/primitives/hudIcons'
+import { CloseIcon, NextIcon, PrevIcon } from '../../../ui/icons/icons'
 
 const TAB_NAME: Record<TableTab, string> = { rows: 'rows', cols: 'columns', view: 'view' }
 

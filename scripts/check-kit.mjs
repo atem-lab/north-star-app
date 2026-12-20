@@ -41,6 +41,9 @@ const RULES = {
     // words), and a key written into a button's hover words (keys are shown only in `?` and the lessons, D-344, D-355).
     ['filledGlyph', /<Button\b[^>]*\bicon\b[^>]*\btone="primary"|<Button\b[^>]*\btone="primary"[^>]*\bicon\b/g],
     ['keyInWord', /title=\{?[`'"][^`'"]*\((?:⌘|⇧|Enter|Esc|Backspace|Delete|\d|-)[^)]*\)[`'"]/g],
+    // D-528: an icon drawn in place: every icon comes from the catalog (src/ui/icons), by its meaning. A picture that
+    // isn't an icon (a canvas's map, a cursor, a link's line) says so with `// kit-ok: a picture…`. The kit too.
+    ['rawIcon', /<svg\b/g, /^src\/ui\/icons\//],
     // D-358: a card's colour under its old second name (CARD_TONE, ui/foundation/cardTone.ts).
     ['typeAccent', /\bTYPE_ACCENT\b/g],
   ],
@@ -140,7 +143,7 @@ const isCode = (name) => name in HINT
 const codeSkip = [/\.test\.tsx?$/, /\.d\.ts$/]
 
 // Rules that hold inside the kit as well, where the others don't look.
-const everywhere = new Set(['scrollbar', 'onLook', 'cornerMark'])
+const everywhere = new Set(['scrollbar', 'onLook', 'cornerMark', 'rawIcon'])
 
 const skipped = (file) => skip.some((r) => r.test(file))
 

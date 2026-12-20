@@ -408,7 +408,8 @@
   --orb: calc(72px * var(--ui));
   --agent-w: calc(680px * var(--ui)); /* the agent's box at the foot's middle (D-516) */
   --agent-side-w: calc(380px * var(--ui)); /* against an edge */
-  --tool-icon: calc(18px * var(--ui)); /* a HUD tool's icon (src/ui/primitives/hudIcons.tsx, D-343) */
+  --tool-icon: calc(18px * var(--ui)); /* a HUD tool's icon (src/ui/icons/icons.tsx, D-343, D-528) */
+  --icon-stroke: calc(1.5px * var(--ui)); /* an icon's line, the same at every size (src/ui/icons/icons.tsx, D-528) */
   /* One ladder for screen boxes' widths (and a few heights): off-ladder sizes snap to it. */
   --size-xs: calc(160px * var(--ui));
   --size-sm: calc(260px * var(--ui));

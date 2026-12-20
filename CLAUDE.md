@@ -112,6 +112,9 @@ Functions in `functions/` for the assistant's shared workspace key (D-079).
   grows the kit first. Outside `src/ui`, a raw `<button>`/`<input>`/`<textarea>`, an own `role="dialog"` or portal, a
   hand-drawn bracket or caps label in CSS fails `npm run check:kit` past its baseline (scripts/kit-baseline.json, only
   shrinks: `-- --write` after moving an area); one that truly must stay says why with `// kit-ok: …`.
+- Icons (D-528): every icon comes from the catalog in `src/ui/icons/` (`icons.tsx` by meaning, `kinds.tsx` the kinds),
+  drawn in "Çizgi"; look for its meaning in the gallery's `Icons` page first, draw a new one there, never in place
+  (check:kit's `rawIcon`; a picture that isn't an icon says `// kit-ok: a picture…`).
 - Gallery (D-324, docs/specs/gallery.md): a new component in a covered folder (`src/ui`, `src/views/workspace`, `src/views/workspaces`, `src/onboarding`), or a real change to one,
   ships in the same change with its `X.gallery.tsx` beside it; `npm run check:gallery` must pass.
   The gallery is dev only: never in a build input, never imported by the app.

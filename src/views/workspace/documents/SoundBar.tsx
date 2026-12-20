@@ -5,11 +5,11 @@ import { clock } from '../../../model/words'
 import { FootBar } from '../../../ui/patterns/FootBar'
 import { Button } from '../../../ui/primitives/Button'
 import { Lamp } from '../../../ui/primitives/Lamp'
-import { CloseIcon, PiecePauseIcon, PiecePlayIcon } from '../../../ui/primitives/hudIcons'
+import { CloseIcon, PauseIcon, PlayIcon } from '../../../ui/icons/icons'
+import { KIND_ICON } from '../../../ui/icons/kinds'
 import { useWs, useWsNow } from '../canvas/context'
 import { canvasOf } from '../../../data/canvases'
 import { useGoTo } from '../canvas/goTo'
-import { PIECE_GLYPH } from '../canvas/glyphs'
 import { usePlace } from '../places/placeStore'
 import { readDoc } from './Documents'
 import { nextSpeed, playOrPause, speedWord, stopSound, useSound } from './playing'
@@ -32,7 +32,7 @@ export function SoundBar() {
     const { pieces, canvas } = now()
     const p = usePlace.getState().page || new URLSearchParams(window.location.search).has('focus') ? undefined : pieces.find((x) => x.docId === d.id && canvasOf(x) === canvas)
     if (!p) return readDoc(d.id)
-    useGoTo.setState({ asked: { id: p.id, space: 'canvas', label: d.title, glyph: PIECE_GLYPH.media, box: { x: p.x, y: p.y, w: p.w, h: p.h }, whole: true } })
+    useGoTo.setState({ asked: { id: p.id, space: 'canvas', label: d.title, glyph: KIND_ICON.media, box: { x: p.x, y: p.y, w: p.w, h: p.h }, whole: true } })
   }
   return (
     <FootBar
@@ -46,7 +46,7 @@ export function SoundBar() {
       }
     >
       <Button icon size="md" label={playing ? 'pause' : 'play'} working={state === 'coming'} onClick={() => playOrPause(d, clip)}>
-        {playing ? <PiecePauseIcon /> : <PiecePlayIcon />}
+        {playing ? <PauseIcon /> : <PlayIcon />}
       </Button>
       <span className={styles.time}>
         {clock(at)}

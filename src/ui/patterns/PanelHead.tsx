@@ -5,7 +5,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { Button } from '../primitives/Button'
 import { ButtonGroup } from '../primitives/ButtonGroup'
 import styles from './PanelHead.module.css'
-import { CloseIcon } from '../primitives/hudIcons'
+import { CloseIcon } from '../icons/icons'
 
 type Props = {
   kind: ReactNode

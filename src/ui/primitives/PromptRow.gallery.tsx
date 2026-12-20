@@ -3,7 +3,7 @@ import { example } from '../../gallery/example'
 import { Hit, PromptHead, PromptRow } from './PromptRow'
 import type { PromptItem } from '../foundation/promptModel'
 import { none } from '../../gallery/samples'
-import { BinIcon, CodeIcon, CopyIcon, EditIcon, OpenIcon } from './hudIcons'
+import { CodeIcon, CopyIcon, DeleteIcon, EditIcon, OpenIcon } from '../icons/icons'
 
 const box = (children: ReactNode) => <div style={{ width: 'var(--size-md)', background: 'var(--bg)' }}>{children}</div>
 const row = (item: Partial<PromptItem> & { key: string }, picked = false, q = '') => (
@@ -33,7 +33,7 @@ export default example({
           {row({ key: 'open', icon: <OpenIcon /> }, true)}
           {row({ key: 'rename', icon: <EditIcon /> })}
           {row({ key: 'copy invite code', icon: <CodeIcon />, hint: 'K7Q-2MX', sub: 'whoever has it may ask to join' })}
-          {row({ key: 'delete…', icon: <BinIcon />, danger: true })}
+          {row({ key: 'delete…', icon: <DeleteIcon />, danger: true })}
         </>,
       ),
     'side by side (quick)': () => (

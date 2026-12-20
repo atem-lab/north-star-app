@@ -63,6 +63,8 @@
 .icon {
   display: block;
   flex: none;
+  font-size: var(--text-xs);
+  line-height: var(--lh-none);
 }
 
 /* ---- A conversation (D-435) */

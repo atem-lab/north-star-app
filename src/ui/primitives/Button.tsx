@@ -17,7 +17,7 @@
 // - `pressed` makes it a switch: a dotted rule under its word while `false`, a solid one while `true`; leave it unset
 //   on an action, which gets none.
 // - `icon`: a glyph alone in a square (wider when it holds more, `‹ back`, `100%`); `pressed`, the glyph goes strong
-//   with the rule under it. A symbol on it is drawn, never typed: `CloseIcon`, `PrevIcon`, `MoreIcon`… (hudIcons.tsx), one size per
+//   with the rule under it. A symbol on it is drawn, never typed: `CloseIcon`, `PrevIcon`, `MoreIcon`… (src/ui/icons), one size per
 //   button size. A glyph has no words, so say what it does with `label` (read out; shown on hover unless `title` says
 //   more).
 // - `word`: in a group of rows (ButtonGroup `rows`, D-496) a glyph alone says its word after it, the whole width: this

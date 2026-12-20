@@ -7,7 +7,7 @@
 // marked), then `new canvas`, rename, move up or down and delete for those who edit; typing a name nobody has offers it
 // as a new canvas. Naming (new or rename) turns the same menu into its field. Delete asks in the hazard confirm.
 import { MenuHead } from '../../../ui/patterns/MenuHead'
-import { BinIcon, EditIcon, NextIcon, PlusIcon, PrevIcon } from '../../../ui/primitives/hudIcons'
+import { DeleteIcon, EditIcon, NextIcon, PlusIcon, PrevIcon } from '../../../ui/icons/icons'
 import { memo, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { canvasPath } from '../../../app/paths'
@@ -49,7 +49,7 @@ const Picture = memo(function Picture({ pieces }: { pieces: WithId<Piece>[] }) {
   // A band on top of each, as a piece has: a fiftieth of the picture's height.
   const band = box.h / 50 // tokens-ok: the band's share of the picture, not a size
   return (
-    <svg className={styles.picture} viewBox={`${box.x0} ${box.y0} ${box.w} ${box.h}`} preserveAspectRatio="xMidYMid meet" aria-hidden>
+    <svg /* kit-ok: a picture, not an icon: a canvas's map */ className={styles.picture} viewBox={`${box.x0} ${box.y0} ${box.w} ${box.h}`} preserveAspectRatio="xMidYMid meet" aria-hidden>
       {pieces.map((p) => (
         <g key={p.id} style={{ ['--tone' as string]: PIECE_TONE[p.kind] }}>
           <rect className={styles.piece} x={p.x} y={p.y} width={p.w} height={p.h} />
@@ -123,7 +123,7 @@ export function CanvasCover({ narrow }: { narrow?: boolean }) {
           ...(several && canvases[0].id !== shown.id ? [{ key: 'up', label: 'move it up', icon: <PrevIcon />, onSelect: () => void moveCanvas(wid, canvases, shown.id, -1) }] : []),
           ...(several && canvases[canvases.length - 1].id !== shown.id ? [{ key: 'down', label: 'move it down', icon: <NextIcon />, onSelect: () => void moveCanvas(wid, canvases, shown.id, 1) }] : []),
           // Not the first (`main`): every workspace has it (D-302's review).
-          ...(several && shown.id !== MAIN ? [{ key: 'delete', label: 'delete', icon: <BinIcon />, letter: 'x', danger: true, onSelect: () => setDeleting(shown) }] : []),
+          ...(several && shown.id !== MAIN ? [{ key: 'delete', label: 'delete', icon: <DeleteIcon />, letter: 'x', danger: true, onSelect: () => setDeleting(shown) }] : []),
         ]
       : []),
   ]

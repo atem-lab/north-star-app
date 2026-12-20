@@ -18,7 +18,7 @@ import { tasksIn, type Task } from '../../../data/tasks'
 import { landing, matchesIn, MOST, type FindItem, type FindTarget } from './find'
 import { pageText, snippet } from '../../../model/findIndex'
 import type { ReactNode } from 'react'
-import { CARD_GLYPH, PIECE_GLYPH, TEXT_GLYPH } from '../canvas/glyphs'
+import { CARD_ICON, KIND_ICON, TEXT_ICON } from '../../../ui/icons/kinds'
 import { kindRecord, type FindCtx } from '../canvas/pieceKinds'
 import type { ListRow } from '../../../model/ownTypes'
 import type { Place } from '../canvas/goTo'
@@ -71,7 +71,7 @@ export function aloneGroups(documents: WithId<Doc>[], pieces: WithId<Piece>[], b
   return documents.flatMap((d): Group[] => {
     if (shown.has(d.id) || !bodies[d.id]) return []
     const rows = pageRows(`doc:${d.id}`, pageText(d, bodies[d.id]), re, () => ({ kind: 'alone', doc: d }), 'in no list')
-    return rows.length ? [{ space: `doc:${d.id}`, title: `${d.title} · document`, glyph: PIECE_GLYPH.media, rows, count: rows.length }] : []
+    return rows.length ? [{ space: `doc:${d.id}`, title: `${d.title} · document`, glyph: KIND_ICON.media, rows, count: rows.length }] : []
   })
 }
 
@@ -84,7 +84,7 @@ function pageRows(id: string, text: string, re: RegExp, dest: (k: number) => Des
     const flat = (s: string) => s.replace(/\s+/g, ' ')
     return {
       id: `${id}:${k}`,
-      glyph: TEXT_GLYPH.paragraph,
+      glyph: TEXT_ICON.paragraph,
       text: `${from ? '…' : ''}${flat(text.slice(from, b + 60))}${b + 60 < text.length ? '…' : ''}`,
       hint,
       dest: dest(k),
@@ -105,8 +105,8 @@ export function findGroups(data: Data, re: RegExp, here: string): Group[] {
         const text = kind === 'title' ? [workspace.name, workspace.description].filter(Boolean).join('\n') : l.text
         if (!text || !matchesIn(text, re, 1).length) return []
         const box = labelBox(l)
-        const place: Place = { id: l.id, space, label: text, glyph: TEXT_GLYPH[kind], box, whole: kind !== 'heading' }
-        return [{ id: `label:${l.id}`, glyph: TEXT_GLYPH[kind], text: snippet(text, re), hint: kind === 'title' ? 'project title' : kind, dest: { kind: 'place', place, target: { kind: 'space', space, key: `label:${l.id}`, k: 0 } } }]
+        const place: Place = { id: l.id, space, label: text, glyph: TEXT_ICON[kind], box, whole: kind !== 'heading' }
+        return [{ id: `label:${l.id}`, glyph: TEXT_ICON[kind], text: snippet(text, re), hint: kind === 'title' ? 'project title' : kind, dest: { kind: 'place', place, target: { kind: 'space', space, key: `label:${l.id}`, k: 0 } } }]
       })
 
   // The canvas: its text.
@@ -130,9 +130,9 @@ export function findGroups(data: Data, re: RegExp, here: string): Group[] {
           const hit = cardTexts(c, listRows).find(([, text]) => matchesIn(text, re, 1).length)
           if (!hit) return []
           const box = { x: c.x, y: c.y, w: CARD.w, h: CARD.h }
-          const place: Place = { id: c.id, space: p.id, label: cardName(c), glyph: CARD_GLYPH, box, whole: true }
+          const place: Place = { id: c.id, space: p.id, label: cardName(c), glyph: CARD_ICON, box, whole: true }
           const text = hit[0] ? `${cardName(c)} — ${hit[0]}: ${snippet(hit[1], re)}` : snippet(c.title, re)
-          return [{ id: `card:${c.id}`, glyph: CARD_GLYPH, text, hint: typeWord(c.type), tone: c.type, dest: { kind: 'place', place, target: { kind: 'space', space: p.id, key: `card:${c.id}`, k: 0 } } }]
+          return [{ id: `card:${c.id}`, glyph: CARD_ICON, text, hint: typeWord(c.type), tone: c.type, dest: { kind: 'place', place, target: { kind: 'space', space: p.id, key: `card:${c.id}`, k: 0 } } }]
         }),
         ...textRows(p.id),
       ]
@@ -173,7 +173,7 @@ export function findGroups(data: Data, re: RegExp, here: string): Group[] {
       const d = documents.find((x) => x.id === p.docId)
       if (d) rows = pageRows(p.id, pageText(d, bodies[d.id]), re, (k) => ({ kind: 'doc', piece: p, target: { kind: 'page', space: p.id, k } }), d.title)
     }
-    if (rows.length) groups.push({ space: p.id, title, glyph: PIECE_GLYPH[kind], rows, count: rows.length })
+    if (rows.length) groups.push({ space: p.id, title, glyph: KIND_ICON[kind], rows, count: rows.length })
   }
 
   // The documents no piece shows on its own: read beside the first list on the canvas.
@@ -183,7 +183,7 @@ export function findGroups(data: Data, re: RegExp, here: string): Group[] {
     for (const d of listed(documents, documentsOf(list), me)) {
       if (shown.has(d.id) || !bodies[d.id]) continue
       const rows = pageRows(`doc:${d.id}`, pageText(d, bodies[d.id]), re, (k) => ({ kind: 'reader', list, doc: d, target: { kind: 'page', space: `doc:${d.id}`, k } }), `beside ${list.name || 'documents'}`)
-      if (rows.length) groups.push({ space: `doc:${d.id}`, title: `${d.title} · document`, glyph: PIECE_GLYPH.media, rows, count: rows.length })
+      if (rows.length) groups.push({ space: `doc:${d.id}`, title: `${d.title} · document`, glyph: KIND_ICON.media, rows, count: rows.length })
     }
   }
 

@@ -87,7 +87,7 @@ Found while checking the demo; both are in today's code.
 1. **`Button icon` is too big.** `.sm[data-icon]` sets `--text-sm` (14 px), so its cell comes out 28 px, not the 24 × 24
    D-344 says, and `‹ back` has a bigger word than every other button. Fix: `--text-xs` like the rest, 24 × 24.
 2. **`×` is a small drawing in JetBrains Mono.** At the same size as `‹ back` it looks much smaller. Fix: glyphs that stand
-   for an action are drawn, not typed: add `close` to the set in `src/ui/primitives/hudIcons.tsx`, at 10 px with a
+   for an action are drawn, not typed: add `close` to the set in `src/ui/primitives/hudIcons.tsx` (now the icon catalog, `src/ui/icons`, D-528), at 10 px with a
    1.5 px round stroke, and use it for every close. Do the same for `✓` and the `−` `+` of a zoom if they look off at
    12 px once the first fix is in. Only `×` is drawn in the demo, on buttons titled `close`.
 

@@ -2,7 +2,7 @@ import { example } from '../../gallery/example'
 import { Button } from './Button'
 import { ButtonGroup } from './ButtonGroup'
 import { Avatar } from './Avatar'
-import { FitIcon, ThreadsIcon } from './hudIcons'
+import { FitIcon, TalkIcon } from '../icons/icons'
 import { none } from '../../gallery/samples'
 
 
@@ -38,7 +38,7 @@ export default example({
     'stacked (a HUD column)': () => (
       <ButtonGroup vertical label="tools">
         <Button icon size="md" label="fit" onClick={none}><FitIcon /></Button>
-        <Button icon size="md" label="threads" dot onClick={none}><ThreadsIcon /></Button>
+        <Button icon size="md" label="threads" dot onClick={none}><TalkIcon /></Button>
         <span data-filled><Avatar name="Ada" color="var(--accent-cyan)" /></span>
         <Button icon size="md" label="fit" onClick={none}><FitIcon /></Button>
       </ButtonGroup>

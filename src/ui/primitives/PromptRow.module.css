@@ -26,7 +26,7 @@
   background: var(--wash-danger);
 }
 
-/* A drawn icon (hudIcons.tsx), the dim of the words beside it; in its tone when it has one. */
+/* A drawn icon (src/ui/icons), the dim of the words beside it; in its tone when it has one. */
 .icon {
   flex: none;
   display: grid;

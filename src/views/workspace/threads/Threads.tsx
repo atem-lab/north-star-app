@@ -42,7 +42,7 @@ import { Soft } from '../../../ui/primitives/Soft'
 import { PromptList } from '../../../ui/patterns/PromptList'
 import { PromptField } from '../../../ui/primitives/PromptField'
 import styles from './Threads.module.css'
-import { BinIcon, CheckIcon, EditIcon, ListIcon, SendIcon, TargetIcon } from '../../../ui/primitives/hudIcons'
+import { CheckIcon, CommentIcon, DeleteIcon, EditIcon, ListIcon, SendIcon, TargetIcon } from '../../../ui/icons/icons'
 import { nameLetters, plural } from '../../../model/words'
 import { Avatar } from '../../../ui/primitives/Avatar'
 import { Label } from '../../../ui/primitives/Label'
@@ -89,18 +89,6 @@ export function ThreadGlyph({ thing, channel }: { thing: ThreadThing; channel?: 
   )
 }
 
-// The comment mark (D-167), on the pins and the threads button: a square speech bubble, its tail at the bottom left,
-// three square dots inside, drawn like the toolbar's other icons (square corners, 1.5 stroke on a 16 grid).
-function CommentIcon({ size = 16 }: { size?: number }) {
-  return (
-    <svg viewBox="0 0 16 16" width={size} height={size} aria-hidden className={styles.icon}>
-      <path d="M1.75 2.25h12.5v9h-7.5l-3.5 3v-3h-1.5z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="miter" />
-      <rect x="4.25" y="6" width="1.75" height="1.75" fill="currentColor" />
-      <rect x="7.125" y="6" width="1.75" height="1.75" fill="currentColor" />
-      <rect x="10" y="6" width="1.75" height="1.75" fill="currentColor" />
-    </svg>
-  )
-}
 
 // Whether a thread is inside a plane: made there, or on a card that's on it, brought from another plane too (D-281).
 export const threadIn = (t: Pick<Thread, 'planeId' | 'on' | 'targetId'>, plane: string, cards: Pick<Card, 'id' | 'pieceId' | 'planes'>[]) => {
@@ -164,7 +152,7 @@ function ChipOf({ wid, thread, zoom }: { wid: string; thread: WithId<Thread>; zo
         onDoubleClick={(e) => e.stopPropagation()}
         onClick={() => (thread.id === openId ? closeThread() : openThread(thread.id))}
       >
-        {mentioned ? <span className={styles.mark}>@</span> : <CommentIcon size={11} />}
+        {mentioned ? <span className={styles.mark}>@</span> : <span className={styles.icon}><CommentIcon /></span>}
         {thread.count}
       </button>
     </span>
@@ -469,7 +457,7 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
             )}
             {mayDeleteThread && (
               <Button icon aria-label="delete" title="delete the conversation" onClick={() => setDeleting(true)}>
-                <BinIcon />
+                <DeleteIcon />
               </Button>
             )}
           </ButtonGroup>
@@ -573,7 +561,7 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
                       title="delete"
                       onClick={() => thread && deleteMessage(wid, thread.id, m.id, messages.data.length === 1).then(() => messages.data.length === 1 && closeThread(), fail)}
                     >
-                      <BinIcon />
+                      <DeleteIcon />
                     </Button>
                   </ButtonGroup>
                 )}

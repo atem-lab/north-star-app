@@ -15,7 +15,8 @@ import { doneCols, isFinished } from '../../../model/tasks'
 import { ago } from '../../../ui/foundation/ago'
 import { KIND_NAME, kindOfPiece } from '../../../data/pieces'
 import { useWs } from '../canvas/context'
-import { PIECE_GLYPH } from '../canvas/glyphs'
+import { DeckIcon, DocumentsIcon, FindIcon, GuideIcon, MinusIcon, OpenIcon, PlusIcon, TalkIcon } from '../../../ui/icons/icons'
+import { KIND_ICON } from '../../../ui/icons/kinds'
 import { closeFinder, matchesIn, setQuery, toggleOpt, type FindOpts, type FindScope } from './find'
 import type { Dest, Group, Row } from './findIndex'
 import { FindPreview } from './FindPreview'
@@ -32,7 +33,6 @@ import { Paper } from '../../../ui/primitives/Paper'
 import { Hit } from '../../../ui/primitives/PromptRow'
 import { PromptField } from '../../../ui/primitives/PromptField'
 import { Tabs } from '../../../ui/primitives/Tabs'
-import { DeckIcon, DocsIcon, FindIcon, GuideIcon, MinusIcon, OpenIcon, PlusIcon, ThreadsIcon } from '../../../ui/primitives/hudIcons'
 import { Demo } from '../../../onboarding/Demo'
 import { openPlace, PLACE_NAME, type Place } from '../places/placeStore'
 import styles from './FindModal.module.css'
@@ -97,7 +97,7 @@ export function FindModal({ groups, going, searching, more, found, bad, query, o
             kind,
             tint: card ?? (kindOf ? PIECE_TONE[kindOf] : 'var(--fg-dim)'),
             line: c === 'tasks' ? r.hint || undefined : undefined,
-            glyph: r.glyph === '·' && kindOf ? PIECE_GLYPH[kindOf] : r.glyph,
+            glyph: r.glyph === '·' && kindOf ? KIND_ICON[kindOf] : r.glyph,
             where: place ? whereOf(d) : g.title,
             piece: piece?.id ?? null,
             go: () => go(r),
@@ -112,7 +112,7 @@ export function FindModal({ groups, going, searching, more, found, bad, query, o
   const pages = useMemo(
     () =>
       (['talk', 'tasks', 'docs'] as Place[]).map(
-        (p): FoundRow => ({ id: `page:${p}`, cat: 'go', text: PLACE_NAME[p], icon: p === 'talk' ? <ThreadsIcon /> : p === 'tasks' ? <DeckIcon /> : <DocsIcon />, kind: 'page', tint: 'var(--fg-dim)', line: 'beside the canvas', where: 'beside the canvas', piece: null, go: () => (closeFinder(), openPlace(p)) }),
+        (p): FoundRow => ({ id: `page:${p}`, cat: 'go', text: PLACE_NAME[p], icon: p === 'talk' ? <TalkIcon /> : p === 'tasks' ? <DeckIcon /> : <DocumentsIcon />, kind: 'page', tint: 'var(--fg-dim)', line: 'beside the canvas', where: 'beside the canvas', piece: null, go: () => (closeFinder(), openPlace(p)) }),
       ),
     [],
   )
@@ -139,10 +139,10 @@ export function FindModal({ groups, going, searching, more, found, bad, query, o
         const kindOf = piece ? kindOfPiece(piece) : null
         s =
           r.cat === 'talk'
-            ? { key, name: 'Talk', glyph: <ThreadsIcon />, tone: TALK_TINT, rows: [] }
+            ? { key, name: 'Talk', glyph: <TalkIcon />, tone: TALK_TINT, rows: [] }
             : r.cat === 'notes'
               ? { key, name: 'Notes', glyph: <GuideIcon />, tone: NOTE_TINT, rows: [] }
-              : { key, name: piece ? <PieceName name={piece.name ?? ''} /> : r.where, glyph: kindOf ? PIECE_GLYPH[kindOf] : undefined, tone: kindOf ? PIECE_TONE[kindOf] : undefined, rows: [] }
+              : { key, name: piece ? <PieceName name={piece.name ?? ''} /> : r.where, glyph: kindOf ? KIND_ICON[kindOf] : undefined, tone: kindOf ? PIECE_TONE[kindOf] : undefined, rows: [] }
         out.push(s)
       }
       s.rows.push(r)

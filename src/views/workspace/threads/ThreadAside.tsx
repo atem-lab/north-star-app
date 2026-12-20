@@ -72,7 +72,7 @@ export function ThreadAside({ wid, thread, draft, thing, where, channel, onShow 
           <Rule as="div" className={styles.rule} name={where ? where.toUpperCase() : 'WHERE IT IS'} />
           {near ? (
             <button /* kit-ok: a picture of where the thing is that goes there */ {...mapProps} data-near>
-              <svg viewBox={`${near.x} ${near.y} ${near.w} ${near.h}`} style={{ aspectRatio: `${near.w} / ${near.h}` }} aria-hidden>
+              <svg /* kit-ok: a picture, not an icon: what a conversation is about, small */ viewBox={`${near.x} ${near.y} ${near.w} ${near.h}`} style={{ aspectRatio: `${near.w} / ${near.h}` }} aria-hidden>
                 {near.cards.map((c) => (
                   <foreignObject key={c.id} x={c.x} y={c.y} width={CARD.w} height={CARD.h}>
                     <CardFace tone={CARD_TONE[c.type]} tint bare dim={c !== near.it} className={styles.mini}>
@@ -86,7 +86,7 @@ export function ThreadAside({ wid, thread, draft, thing, where, channel, onShow 
           ) : (
             b && it && (
               <button /* kit-ok: a picture of where the thing is that goes there */ {...mapProps}>
-                <svg viewBox={`${b.x - pad} ${b.y - pad} ${Math.max(1, b.w) + 2 * pad} ${Math.max(1, b.h) + 2 * pad}`} style={{ aspectRatio: `${Math.max(1, b.w) + 2 * pad} / ${Math.max(1, b.h) + 2 * pad}` }} preserveAspectRatio="xMidYMid meet" aria-hidden>
+                <svg /* kit-ok: a picture, not an icon: what a conversation is about, small */ viewBox={`${b.x - pad} ${b.y - pad} ${Math.max(1, b.w) + 2 * pad} ${Math.max(1, b.h) + 2 * pad}`} style={{ aspectRatio: `${Math.max(1, b.w) + 2 * pad} / ${Math.max(1, b.h) + 2 * pad}` }} preserveAspectRatio="xMidYMid meet" aria-hidden>
                   {boxes.map((x) => (
                     <rect key={x.id} x={x.x} y={x.y} width={x.w} height={x.h} rx={Math.min(x.w, x.h) / 6} style={{ '--tone': x.tone } as CSSProperties} data-it={x === it || undefined} />
                   ))}

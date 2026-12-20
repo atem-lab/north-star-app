@@ -94,6 +94,9 @@
   "src/ui/primitives/Marks.tsx": {
     "windowKeys": 1
   },
+  "src/ui/primitives/TypeIcon.tsx": {
+    "rawIcon": 1
+  },
   "src/views/workspace/canvas/CanvasView.tsx": {
     "kindSwitch": 13,
     "windowKeys": 4,
@@ -122,6 +125,12 @@
   },
   "src/views/workspace/documents/DocEditor.tsx": {
     "keyInWord": 1
+  },
+  "src/views/workspace/documents/DocumentPiece.gallery.tsx": {
+    "rawIcon": 1
+  },
+  "src/views/workspace/documents/Pins.gallery.tsx": {
+    "rawIcon": 1
   },
   "src/views/workspace/find/FindPreview.tsx": {
     "rafLoop": 1

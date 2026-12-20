@@ -5,7 +5,7 @@ import { openGuide } from './Coach'
 import { guideBook } from './onboarding.parts'
 import { useGuideDot, useGuideShown } from './guideState'
 import { Button } from '../ui/primitives/Button'
-import { GuideIcon } from '../ui/primitives/hudIcons'
+import { GuideIcon } from '../ui/icons/icons'
 
 export function GuideTool() {
   const dot = useGuideDot()

@@ -121,7 +121,7 @@ const hover = (id: string) => ({
 export function LinkLines({ links, live, zoom, ghost }: { links: Drawn[]; live: boolean; zoom: number; ghost: { a: V; b: V } | null }) {
   const state = useLinkState(live)
   return (
-    <svg className={styles.lines} aria-hidden>
+    <svg /* kit-ok: a picture, not an icon: a plane's links */ className={styles.lines} aria-hidden>
       {links.map(({ edge, a, b }) => {
         const s = state(edge)
         const angle = Math.atan2(b[1] - a[1], b[0] - a[0])

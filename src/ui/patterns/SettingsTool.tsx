@@ -4,7 +4,7 @@
 // pointer or the keyboard comes to it, so the window is asked for before the press (D-491).
 import type { Ended } from '../foundation/ended'
 import { Button } from '../primitives/Button'
-import { GearIcon } from '../primitives/hudIcons'
+import { GearIcon } from '../icons/icons'
 import styles from './SettingsTool.module.css'
 
 export function SettingsTool({ open, waiting = 0, working, ended, onAhead, onClick }: { open: boolean; waiting?: number; working?: boolean; ended?: Ended; onAhead?: () => void; onClick: () => void }) {

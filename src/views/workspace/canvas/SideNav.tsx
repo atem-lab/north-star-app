@@ -30,10 +30,10 @@ import { usePlace, type Place } from '../places/placeStore'
 import { DocsTools } from '../documents/DocMakers'
 import { TasksTools } from '../deck/TasksPlace'
 import { TalkTools } from '../threads/ThreadInbox'
-import { LinkIcon, MicIcon } from '../../../ui/primitives/hudIcons'
+import { LinkIcon, MicIcon, PlusIcon } from '../../../ui/icons/icons'
+import { KIND_ICON, TEXT_ICON } from '../../../ui/icons/kinds'
 import { PIECE_TONE } from '../../../ui/foundation/pieceTone'
 import { record } from '../documents/recording'
-import { PIECE_GLYPH, TEXT_GLYPH } from './glyphs'
 import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { useWs } from './context'
 import { nearClearIn } from '../../../model/pieceMoves'
@@ -111,12 +111,12 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
   }
   const text = [
     { key: 'text', heading: 'text' },
-    { key: 'heading', label: 'heading', icon: TEXT_GLYPH.heading, letter: 'h', onSelect: () => void addText('heading') },
-    { key: 'paragraph', label: 'paragraph', icon: TEXT_GLYPH.paragraph, letter: 'a', onSelect: () => void addText('paragraph') },
-    { key: 'sticky', label: 'sticky note', icon: TEXT_GLYPH.sticky, letter: 'n', tone: 'var(--accent-yellow)', onSelect: () => void addText('sticky') },
-    { key: 'section', label: 'section', icon: TEXT_GLYPH.section, letter: 's', hint: 'draw', onSelect: () => useCanvasView.setState({ drawing: plane ?? CANVAS }) },
+    { key: 'heading', label: 'heading', icon: TEXT_ICON.heading, letter: 'h', onSelect: () => void addText('heading') },
+    { key: 'paragraph', label: 'paragraph', icon: TEXT_ICON.paragraph, letter: 'a', onSelect: () => void addText('paragraph') },
+    { key: 'sticky', label: 'sticky note', icon: TEXT_ICON.sticky, letter: 'n', tone: 'var(--accent-yellow)', onSelect: () => void addText('sticky') },
+    { key: 'section', label: 'section', icon: TEXT_ICON.section, letter: 's', hint: 'draw', onSelect: () => useCanvasView.setState({ drawing: plane ?? CANVAS }) },
     // The project title goes on the canvas only, once (D-190).
-    ...(hasTitle || plane ? [] : [{ key: 'title', label: 'project title', icon: TEXT_GLYPH.title, letter: 'i', onSelect: () => void addText('title') }]),
+    ...(hasTitle || plane ? [] : [{ key: 'title', label: 'project title', icon: TEXT_ICON.title, letter: 'i', onSelect: () => void addText('title') }]),
   ]
   const add = (kind: PieceKind, template?: { name: string; setup: () => MatrixSetup | TableSetup }) => makeNewPiece(wid, kind, shownPieces(pieces, cards, listRows), template?.setup(), template?.name)
   const bringHere = () => {
@@ -140,12 +140,7 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
         up={phone}
         alignEnd={phone}
         word={plane ? 'Add to the plane' : 'Add'}
-        label={
-          // Drawn, not a glyph: a font's `+` is small and sits off centre.
-          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
-            <path d="M10 2v16M2 10h16" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
-        }
+        label={<PlusIcon />}
         ariaLabel={plane ? 'Add to the plane' : 'Add to the canvas'}
         prompt="add…"
         head={<MenuHead name={plane ? 'Add to this plane' : 'Add to the canvas'} meta="at the middle of the screen" />}
@@ -169,17 +164,17 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
                 { key: 'types', label: 'card types…', icon: <TypeIcon name="star" />, sub: 'make one of your own', onSelect: () => useCanvasView.setState({ typesOpen: firstOwnType() ?? typesInOrder()[0].id }) },
               ]
             : [
-                { key: 'plane', label: 'plane', quick: true, icon: PIECE_GLYPH.plane, letter: 'p', onSelect: () => void add('plane') },
+                { key: 'plane', label: 'plane', quick: true, icon: KIND_ICON.plane, letter: 'p', onSelect: () => void add('plane') },
                 // A matrix (D-204), made in its wizard (D-212); its setup changes all of it after.
-                { key: 'matrix', label: 'matrix…', quick: true, icon: PIECE_GLYPH.matrix, letter: 'm', onSelect: () => useMatrixUi.setState({ wizard: true }) },
+                { key: 'matrix', label: 'matrix…', quick: true, icon: KIND_ICON.matrix, letter: 'm', onSelect: () => useMatrixUi.setState({ wizard: true }) },
                 // A table (D-209), made in its wizard (D-218), as a matrix is.
-                { key: 'table', label: 'table…', quick: true, icon: PIECE_GLYPH.table, letter: 't', onSelect: () => useTableUi.setState({ wizard: true }) },
+                { key: 'table', label: 'table…', quick: true, icon: KIND_ICON.table, letter: 't', onSelect: () => useTableUi.setState({ wizard: true }) },
                 // The documents list (D-232); a document on its own comes out of it (or a file dropped on the canvas).
-                { key: 'documents', label: 'documents', quick: true, icon: PIECE_GLYPH.documents, letter: 'd', onSelect: () => void add('documents') },
+                { key: 'documents', label: 'documents', quick: true, icon: KIND_ICON.documents, letter: 'd', onSelect: () => void add('documents') },
                 // A kanban (D-251): the team's tasks in columns, or cards by a field (D-268), made in its wizard.
-                { key: 'kanban', label: 'deck…', quick: true, icon: PIECE_GLYPH.kanban, letter: 'k', onSelect: () => useKanbanUi.setState({ wizard: true }) },
+                { key: 'kanban', label: 'deck…', quick: true, icon: KIND_ICON.kanban, letter: 'k', onSelect: () => useKanbanUi.setState({ wizard: true }) },
                 // A timeline (D-262): the kanbans' tasks on a row of days.
-                { key: 'timeline', label: 'timeline', quick: true, icon: PIECE_GLYPH.timeline, letter: 'l', onSelect: () => void add('timeline') },
+                { key: 'timeline', label: 'timeline', quick: true, icon: KIND_ICON.timeline, letter: 'l', onSelect: () => void add('timeline') },
                 // A recording (D-519): made here, on the canvas once it's stopped.
                 { key: 'record', label: 'recording', quick: true, icon: <MicIcon />, letter: 'r', tone: PIECE_TONE.media, onSelect: () => me.uid && record(wid, { uid: me.uid, name: me.author }, { to: 'canvas' }) },
                 ...text,

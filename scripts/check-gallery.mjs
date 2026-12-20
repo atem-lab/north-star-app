@@ -12,6 +12,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 // Component files with no example, and why.
 const EXEMPT = {
   'src/views/workspace/canvas/WorkspaceLayout.tsx': 'the whole page round an opened workspace (the coach, the agent, settings, presence); how it opens one is OpenWorkspace and what it draws WorkspaceScreen, which have their examples',
+  'src/ui/icons/Icon.tsx': 'the icon catalog’s frame; every icon drawn in it is on the Icons page (icons.gallery.tsx)',
+  'src/ui/icons/firstLoad.tsx': 'the catalog’s icons the first load draws, kept apart for its size; they are on the Icons page too (icons.tsx re-exports them)',
   'src/ui/patterns/Curtain.tsx': 'the page’s own loading curtain (WebGL backdrop); seen on every page load, and it drives the global `revealed` the gallery holds on',
 }
 

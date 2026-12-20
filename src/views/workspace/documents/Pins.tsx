@@ -16,7 +16,7 @@ import { isNew } from '../../../model/talk'
 import { clock, plural } from '../../../model/words'
 import { useDismiss } from '../../../ui/foundation/useDismiss'
 import { Button } from '../../../ui/primitives/Button'
-import { PiecePlayIcon } from '../../../ui/primitives/hudIcons'
+import { PlayIcon } from '../../../ui/icons/icons'
 import { useWs } from '../canvas/context'
 import { closeThread, myUid, openThread, useThreadView, usePersonColor } from '../threads/Threads'
 import { pinAt, stopPinning, usePinning } from './pinning'
@@ -147,7 +147,7 @@ export function PinAbout({ d, pin }: { d: WithId<Doc>; pin: ThreadPin }) {
     <div className={styles.about}>
       {'t' in pin ? (
         <Button onClick={() => playFrom(d, pin.t)}>
-          <PiecePlayIcon /> play from {clock(pin.t)}
+          <PlayIcon /> play from {clock(pin.t)}
         </Button>
       ) : pin.shot ? (
         <OnShot d={d} pin={pin} shot={pin.shot} />
@@ -180,7 +180,7 @@ function Round({ d, x, y }: { d: WithId<Doc>; x: number; y: number }) {
   const h = Math.min(d.height, w / 2)
   const within = (at: number, size: number, all: number) => Math.min(Math.max(0, all - size), Math.max(0, at - size / 2))
   return (
-    <svg className={styles.round} viewBox={`${within(x * d.width, w, d.width)} ${within(y * d.height, h, d.height)} ${w} ${h}`} role="img" aria-label={`The spot on ${d.title}`}>
+    <svg /* kit-ok: a picture, not an icon: the spot on a picture */ className={styles.round} viewBox={`${within(x * d.width, w, d.width)} ${within(y * d.height, h, d.height)} ${w} ${h}`} role="img" aria-label={`The spot on ${d.title}`}>
       {url && <image href={url} width={d.width} height={d.height} />}
       <circle cx={x * d.width} cy={y * d.height} r={w / 24} />
     </svg>

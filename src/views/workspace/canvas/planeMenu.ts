@@ -11,7 +11,8 @@ import { addLabel, deleteLabel, PARA_W, STICKY_W, type Label } from '../../../da
 import { snap, GRID } from '../../../data/grid'
 import { useCanvasView } from './viewStore'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
-import { TEXT_GLYPH } from './glyphs'
+import { CopyIcon, DeleteIcon, DuplicateIcon, EditIcon, FoldIcon, LinkIcon, MinusIcon, MoveIcon, OpenIcon, TurnRightIcon } from '../../../ui/icons/icons'
+import { TEXT_ICON } from '../../../ui/icons/kinds'
 import { linkTone } from '../plane/PlaneLinks'
 import { clipboard, copyThese, deleteHere, onPlane, packageThese, pasteCopies, pasteSame, selectedIds, setSelection } from './selection'
 import { foldsOf } from '../../../model/cardInside'
@@ -20,7 +21,6 @@ import { TypeIcon } from '../../../ui/primitives/TypeIcon'
 import { TypeMark } from '../cards/TypeMark'
 import { plural } from '../../../model/words'
 import { createElement } from 'react'
-import { BinIcon, CopyIcon, DuplicateIcon, EditIcon, FoldIcon, LinkIcon, MinusIcon, MoveIcon, OpenIcon, TurnRightIcon } from '../../../ui/primitives/hudIcons'
 
 // A menu row's drawn icon (D-482).
 const icon = (C: () => React.ReactElement) => createElement(C)
@@ -54,7 +54,7 @@ const by2 = (): [number, number] => [2 * GRID, 2 * GRID]
 const everywhere = (c: Ctx, list: Card[]): PromptEntry => ({
   key: 'everywhere',
   label: 'delete everywhere',
-  icon: icon(BinIcon),
+  icon: icon(DeleteIcon),
   danger: true,
   onSelect: () => useCanvasView.setState({ deleting: { ids: list.map((x) => x.id), plane: c.plane } }),
 })
@@ -78,7 +78,7 @@ function several(c: Ctx, n: number): PromptEntry[] {
           {
             key: 'del',
             label: shared.length ? (shared.length === n ? `take ${n} off this plane` : `remove ${n}`) : `delete ${n}`,
-            icon: icon(shared.length ? MinusIcon : BinIcon),
+            icon: icon(shared.length ? MinusIcon : DeleteIcon),
             danger: !shared.length,
             onSelect: () => {
               setSelection([])
@@ -132,7 +132,7 @@ function cardItems(c: Ctx, id: string): PromptEntry[] {
                 { key: 'off', label: 'take it off this plane', icon: icon(MinusIcon), onSelect: () => deleteHere(c.wid, c.plane, [card], c) },
                 everywhere(c, [card]),
               ]
-            : [{ key: 'del', label: 'delete', icon: icon(BinIcon), danger: true, onSelect: () => deleteHere(c.wid, c.plane, [card], c) }]),
+            : [{ key: 'del', label: 'delete', icon: icon(DeleteIcon), danger: true, onSelect: () => deleteHere(c.wid, c.plane, [card], c) }]),
         ]
       : []),
   ]
@@ -149,7 +149,7 @@ function labelItems(c: Ctx, id: string): PromptEntry[] {
     ...(c.editor
       ? [
           { key: 'dup', label: 'duplicate', quick: true, icon: icon(DuplicateIcon), letter: 'd', onSelect: () => setSelection(copyCards(c.wid, c.plane, [], [], by2(), [l])) },
-          { key: 'del', label: 'delete', icon: icon(BinIcon), danger: true, onSelect: () => void deleteLabel(c.wid, l) },
+          { key: 'del', label: 'delete', icon: icon(DeleteIcon), danger: true, onSelect: () => void deleteLabel(c.wid, l) },
         ]
       : []),
   ]
@@ -163,7 +163,7 @@ function linkItems(c: Ctx, id: string): PromptEntry[] {
     ...(e.kind === 'for' ? [] : [{ key: 'rev', label: 'turn it round', quick: true, icon: icon(TurnRightIcon), letter: 'r', onSelect: () => void reverseEdge(c.wid, e) }]),
     { key: 'kind', heading: 'kind' },
     ...LINK_KINDS.map((g) => ({ key: `k-${g.kind}`, label: g.label, glyph: '━', tone: linkTone(g.kind), checked: e.kind === g.kind, onSelect: () => void updateEdge(c.wid, id, { kind: g.kind }) })),
-    { key: 'del', label: 'delete', icon: icon(BinIcon), danger: true, onSelect: () => void deleteEdge(c.wid, id) },
+    { key: 'del', label: 'delete', icon: icon(DeleteIcon), danger: true, onSelect: () => void deleteEdge(c.wid, id) },
   ]
 }
 
@@ -198,9 +198,9 @@ function emptyItems(c: Ctx): PromptEntry[] {
     // A card of each type, side by side (D-482); the head says it goes where you pressed.
     ...addableTypes().map((t) => ({ key: t.id, label: typeWord(t.id), quick: true, icon: createElement(TypeMark, { type: t.id }), letter: t.letter || undefined, tone: t.tone, onSelect: () => void card(t.id) })),
     { key: 'text', heading: 'text' },
-    { key: 'heading', label: 'heading', icon: TEXT_GLYPH.heading, letter: 'h', onSelect: () => void text('heading') },
-    { key: 'paragraph', label: 'paragraph', icon: TEXT_GLYPH.paragraph, letter: 'a', onSelect: () => void text('paragraph') },
-    { key: 'sticky', label: 'sticky note', icon: TEXT_GLYPH.sticky, letter: 'n', tone: 'var(--accent-yellow)', onSelect: () => void text('sticky') },
+    { key: 'heading', label: 'heading', icon: TEXT_ICON.heading, letter: 'h', onSelect: () => void text('heading') },
+    { key: 'paragraph', label: 'paragraph', icon: TEXT_ICON.paragraph, letter: 'a', onSelect: () => void text('paragraph') },
+    { key: 'sticky', label: 'sticky note', icon: TEXT_ICON.sticky, letter: 'n', tone: 'var(--accent-yellow)', onSelect: () => void text('sticky') },
     // One already on another plane (D-281), last under a rule as in the `+` (D-291): the menu turns into the list of
     // them, where it was.
     { key: 'rule', heading: '' },

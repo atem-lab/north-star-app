@@ -6,7 +6,7 @@ import { Button } from '../../../ui/primitives/Button'
 import { Select } from '../../../ui/patterns/Select'
 import { pageSizesWith, type pagesOf } from '../../../model/paging'
 import styles from './Pager.module.css'
-import { NextIcon, PrevIcon } from '../../../ui/primitives/hudIcons'
+import { NextIcon, PrevIcon } from '../../../ui/icons/icons'
 
 const ALL = 'all'
 type Pages = ReturnType<typeof pagesOf>

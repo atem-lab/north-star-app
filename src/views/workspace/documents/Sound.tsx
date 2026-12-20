@@ -8,7 +8,7 @@ import { ago } from '../../../ui/foundation/ago'
 import { Button } from '../../../ui/primitives/Button'
 import { Lamp } from '../../../ui/primitives/Lamp'
 import { Wave } from '../../../ui/primitives/Wave'
-import { PiecePauseIcon, PiecePlayIcon } from '../../../ui/primitives/hudIcons'
+import { PauseIcon, PlayIcon } from '../../../ui/icons/icons'
 import { jumpTo, playOrPause, useSound } from './playing'
 import { soundPlayer } from './documents.parts'
 import { PinLayer } from './PinLayer'
@@ -44,7 +44,7 @@ export function Sound({ d, me, face, clip, still }: { d: WithId<Doc>; me?: strin
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => playOrPause(d, clip)}
           >
-            {playing ? <PiecePauseIcon /> : <PiecePlayIcon />}
+            {playing ? <PauseIcon /> : <PlayIcon />}
           </Button>
         )}
         <span className={styles.waveBox}>

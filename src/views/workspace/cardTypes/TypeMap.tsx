@@ -140,7 +140,7 @@ export function TypeMap({ types, change }: Props) {
     <Section label="how they link">
       <div className={styles.scroll}>
         <div ref={box} className={styles.map} style={{ ['--cols' as string]: map.cols, ['--rows' as string]: map.rows }} data-type-map>
-          <svg className={styles.lines} aria-hidden>
+          <svg /* kit-ok: a picture, not an icon: the map's lines */ className={styles.lines} aria-hidden>
             <defs>
               <marker id={arrow} viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
                 <path d="M0 0 8 4 0 8z" fill="context-stroke" />

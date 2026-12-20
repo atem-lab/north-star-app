@@ -58,7 +58,7 @@ import { Loading } from '../../ui/primitives/Loading'
 import { Light } from '../../ui/primitives/Light'
 import { Spinner } from '../../ui/primitives/Spinner'
 import { PromptField } from '../../ui/primitives/PromptField'
-import { CheckIcon, CloseIcon, EditIcon, FoldIcon, GrowIcon, ListIcon, MinusIcon, NextIcon, PlusIcon, PrevIcon, ShrinkIcon, TurnLeftIcon, WriteIcon } from '../../ui/primitives/hudIcons'
+import { CheckIcon, CloseIcon, EditIcon, FoldIcon, GrowIcon, ListIcon, MinusIcon, NextIcon, PlusIcon, PrevIcon, ShrinkIcon, TurnLeftIcon, WriteIcon } from '../../ui/icons/icons'
 import { plural } from '../../model/words'
 
 // The agent in the address (D-437): `?agent=open` while its box is up, `?agent=full` as the whole window, so a reload or

@@ -74,7 +74,7 @@
   color: inherit;
 }
 
-/* A drawn glyph in it (hudIcons.tsx's `MoreIcon`…) the size Button gives one: under the label it had none and drew at
+/* A drawn glyph in it (the icon catalog's `MoreIcon`…) the size Button gives one: under the label it had none and drew at
    0 px. */
 .icon .label > svg {
   width: var(--_icon);

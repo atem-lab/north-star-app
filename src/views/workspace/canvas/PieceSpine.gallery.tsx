@@ -1,12 +1,12 @@
 import { useState, type CSSProperties } from 'react'
 import { example } from '../../../gallery/example'
 import { Marks } from '../../../ui/primitives/Marks'
-import { PieceAlsoIcon, PieceCommentIcon, PieceDeleteIcon, PieceDoneIcon, PieceEditIcon, PieceFocusIcon, PieceFrameIcon, PieceLinkIcon, PieceMoveIcon, PieceUnframeIcon, PieceUnlinkIcon, PieceWhereIcon } from '../../../ui/primitives/hudIcons'
+import { AlsoIcon, CheckIcon, CommentIcon, DeleteIcon, EditIcon, FocusIcon, FrameIcon, LinkPiecesIcon, MoveIcon, UnframeIcon, UnlinkPiecesIcon, WhereIcon } from '../../../ui/icons/icons'
+import { KIND_ICON } from '../../../ui/icons/kinds'
 import { PIECE_TONE } from '../../../ui/foundation/pieceTone'
 import { PIECE_FLAG } from '../../../ui/foundation/feel'
 import type { PieceKind } from '../../../data/model'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
-import { PIECE_GLYPH } from './glyphs'
 import { PieceSpine, type SpineTool } from './PieceSpine'
 
 const said = (w: string) => () => console.info(`[spine] ${w}`)
@@ -14,25 +14,25 @@ const said = (w: string) => () => console.info(`[spine] ${w}`)
 // The planes a lens may stick to, nearest first, as the canvas gives them (D-503): ten, so the list finds by typing.
 const PLANES = ['01 Lunch', '02 Grocers', '03 Cafés', '04 Rivals', '05 Pricing', '06 Pilots', '07 Shops', '08 Bakers', '09 Markets', '10 Kiosks']
 const planeItems = (linked: boolean): PromptEntry[] =>
-  PLANES.map((n, i) => ({ key: `p${i}`, label: n, icon: PIECE_GLYPH.plane, tone: PIECE_TONE.plane, current: linked && i === 0, onSelect: said(`link to ${n}`) }))
+  PLANES.map((n, i) => ({ key: `p${i}`, label: n, icon: KIND_ICON.plane, tone: PIECE_TONE.plane, current: linked && i === 0, onSelect: said(`link to ${n}`) }))
 
 // A piece's tools as the canvas gives them (CanvasView's restTools): most used first; a lens's `link to…` a list, its
 // `unlink` while it's on a plane.
 const tools = (linked: boolean, onEdit = said('edit'), lens = true): SpineTool[] => [
-  { key: 'focus', label: 'focus', icon: <PieceFocusIcon />, onPress: said('focus') },
-  { key: 'edit', label: 'edit', icon: <PieceEditIcon />, onPress: onEdit },
-  ...(lens ? [{ key: 'link', label: 'link to…', icon: <PieceLinkIcon />, items: planeItems(linked) }] : []),
-  ...(lens && linked ? [{ key: 'unlink', label: 'unlink', icon: <PieceUnlinkIcon />, onPress: said('unlink') }] : []),
-  { key: 'frame', label: 'unframe', icon: <PieceUnframeIcon />, onPress: said('unframe') },
-  { key: 'comment', label: '2 conversations inside', word: 'comments', icon: <PieceCommentIcon />, badge: 2, onPress: said('comments') },
-  { key: 'where', label: 'on 2 canvases: where', word: 'where', icon: <PieceWhereIcon />, badge: 2, onPress: said('where') },
+  { key: 'focus', label: 'focus', icon: <FocusIcon />, onPress: said('focus') },
+  { key: 'edit', label: 'edit', icon: <EditIcon />, onPress: onEdit },
+  ...(lens ? [{ key: 'link', label: 'link to…', icon: <LinkPiecesIcon />, items: planeItems(linked) }] : []),
+  ...(lens && linked ? [{ key: 'unlink', label: 'unlink', icon: <UnlinkPiecesIcon />, onPress: said('unlink') }] : []),
+  { key: 'frame', label: 'unframe', icon: <UnframeIcon />, onPress: said('unframe') },
+  { key: 'comment', label: '2 conversations inside', word: 'comments', icon: <CommentIcon />, badge: 2, onPress: said('comments') },
+  { key: 'where', label: 'on 2 canvases: where', word: 'where', icon: <WhereIcon />, badge: 2, onPress: said('where') },
 ]
 const editTools = (onDone = said('done')): SpineTool[] => [
-  { key: 'done', label: 'done', icon: <PieceDoneIcon />, onPress: onDone },
-  { key: 'frame', label: 'frame', icon: <PieceFrameIcon />, onPress: said('frame') },
-  { key: 'move', label: 'move to…', icon: <PieceMoveIcon />, onPress: said('move to') },
-  { key: 'also', label: 'also on…', icon: <PieceAlsoIcon />, onPress: said('also on') },
-  { key: 'delete', label: 'delete', icon: <PieceDeleteIcon />, tone: 'danger', onPress: said('delete') },
+  { key: 'done', label: 'done', icon: <CheckIcon />, onPress: onDone },
+  { key: 'frame', label: 'frame', icon: <FrameIcon />, onPress: said('frame') },
+  { key: 'move', label: 'move to…', icon: <MoveIcon />, onPress: said('move to') },
+  { key: 'also', label: 'also on…', icon: <AlsoIcon />, onPress: said('also on') },
+  { key: 'delete', label: 'delete', icon: <DeleteIcon />, tone: 'danger', onPress: said('delete') },
 ]
 
 type Spec = { kind?: PieceKind; name?: string; w?: number; h?: number; open?: boolean; editing?: boolean; linked?: boolean }

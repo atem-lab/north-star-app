@@ -9635,6 +9635,29 @@ up).
 sadece açtığım kart olsun."
 **Verified:** flows agent-corner (its 2.11 now: a second card takes the first's place, no tab) and panels; situations agentBox.
 
+### D-528 · 2026-12-20 · One icon catalog: every icon from one place, by meaning, in "Çizgi"
+**Context:** testing panels (docs/specs/panels-test.md, part 1) the user asked the spine's and the finder's icons to follow
+the outline set the pieces use (D-503's "Çizgi", seen at `.demo/panels-icons/`: "simgeler olur"), then: "simgeleri de
+fixleyelim bu sayede her yerde farklı simgeler kullanılmasın aynı şeyler için … yeniler eklenebilir ancak simgeler bir
+yerden gelse iyi olur". Icons lived in three files in three looks (hudIcons.tsx' 18-grid HUD set and 12-grid button
+glyphs, its 20-grid piece tools; glyphs.tsx' kinds; TypeIcon's round card type signs), with the same thing drawn twice
+(delete, copy, comment, download, open elsewhere, edit, move, more, done) and Tasks and Docs on the spine unlike their
+pieces; two more were drawn in place (the side nav's `+`, Talk's comment mark).
+**Decision:** one catalog, `src/ui/icons/`: `icons.tsx` (named exports by meaning: `DeleteIcon`, `CommentIcon`,
+`TalkIcon`, `DeckIcon` for a deck and Tasks, `DocumentsIcon` for a documents list and Docs…) and `kinds.tsx` (the records
+`KIND_ICON`, `TEXT_ICON`, `CARD_ICON`, `PACKAGE_ICON`). One look, Çizgi: a 20 grid, ink 2.5–17.5, square ends and
+corners, a fill only where it says something; the line one width at every size (`--icon-stroke`, 1.5 px, non-scaling),
+so a small button's icon is as heavy as its text. A button's icon box is `--text-xs` (sm) or `--tool-icon` (md). Named
+exports, not `<Icon name>`, so a part takes only the icons it draws (the workspace's chunk is near its budget). A new
+icon is drawn in the catalog; check:kit's `rawIcon` refuses an `<svg>` anywhere else, the kit too, a picture that isn't
+an icon (a map, a cursor, a link's line, a logo) saying so with `kit-ok`. The gallery's `Icons` and `Kinds` pages list
+them all. Card types' signs (TypeIcon) move into the catalog redrawn in Çizgi, by the card types' session (the user:
+another agent handles it); until then they're in check:kit's baseline.
+**Alternatives:** keep the three files and only merge the twins plus a rule (the user picked the catalog); one
+`<Icon name>` component (every icon in every chunk).
+**Verified:** tsc, check:gallery, check:kit, check:tokens, check:repeats names; the gallery before and after (icons,
+the spine, a piece's spine, menus, windows, the finder, the phone bar, toasts), the same but the merged drawings.
+
 ### D-529 · 2026-12-21 · Adding media: doors in the `+` menu; Office a file card; video by link for now
 **Context:** testing media in the real app (part 1) the user couldn't tell what media can do or how it gets onto the
 canvas: "Ben şu an cidden anlamıyorum bu ui dan neler mümkün olup olmadığını". The `+` menu offered only `recording`.

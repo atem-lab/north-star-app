@@ -45,7 +45,7 @@ import { Label } from '../../../ui/primitives/Label'
 import { Window } from '../../../ui/patterns/Window'
 import { DragLine } from '../../../ui/primitives/DragLine'
 import { clock, people as peopleWord, cut, plural } from '../../../model/words'
-import { MinusIcon, PiecePlayIcon, PlusIcon } from '../../../ui/primitives/hudIcons'
+import { MinusIcon, PlayIcon, PlusIcon } from '../../../ui/icons/icons'
 
 // The margin round its text, in its px.
 const PAD = WORLD.docPad
@@ -208,8 +208,8 @@ function ImageFace({ d, crop, still }: { d: WithId<Doc>; crop?: Crop; still?: bo
   return url ? (
     <>
       {crop && d.width && d.height ? (
-        <svg className={styles.picture} viewBox={`0 0 ${partSize(d, crop).w} ${partSize(d, crop).h}`} role="img" aria-label={`${d.title}, a part of it`}>
-          <svg width={partSize(d, crop).w} height={partSize(d, crop).h}>
+        <svg /* kit-ok: a picture, not an icon: a picture's part */ className={styles.picture} viewBox={`0 0 ${partSize(d, crop).w} ${partSize(d, crop).h}`} role="img" aria-label={`${d.title}, a part of it`}>
+          <svg /* kit-ok: a picture, not an icon: a picture's part */ width={partSize(d, crop).w} height={partSize(d, crop).h}>
             <image href={url} x={-crop.x * d.width} y={-crop.y * d.height} width={d.width} height={d.height} />
           </svg>
         </svg>
@@ -234,10 +234,10 @@ function VideoFace({ d, onPlay }: { d: WithId<Doc>; onPlay?: () => void }) {
       <span className={styles.play}>
         {onPlay ? (
           <Button icon size="lg" label="play it here" tabIndex={-1} onPointerDown={(e) => e.stopPropagation()} onClick={onPlay}>
-            <PiecePlayIcon />
+            <PlayIcon />
           </Button>
         ) : (
-          <PiecePlayIcon />
+          <PlayIcon />
         )}
       </span>
       {!!d.duration && <span className={styles.length}>{clock(d.duration)}</span>}

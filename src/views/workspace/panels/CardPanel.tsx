@@ -81,7 +81,7 @@ import { PanelRow } from './PanelRow'
 import { usePicker } from './usePicker'
 import { useDismiss } from '../../../ui/foundation/useDismiss'
 import { CELL_SEL } from '../canvas/gridCursor'
-import { CloseIcon } from '../../../ui/primitives/hudIcons'
+import { CloseIcon } from '../../../ui/icons/icons'
 import { STANCES } from '../../../model/shapes'
 
 // Type = the panel's colour, as the card's edge (D-055).

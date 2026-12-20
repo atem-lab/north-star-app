@@ -67,7 +67,7 @@ import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Console } from '../../../ui/patterns/Console'
 import { pressDrag } from '../../../ui/foundation/dragPointer'
-import { TurnLeftIcon, TurnRightIcon } from '../../../ui/primitives/hudIcons'
+import { TurnLeftIcon, TurnRightIcon } from '../../../ui/icons/icons'
 import { leadingNumber, authorName } from '../../../model/words'
 export { labelBox } from '../../../model/labelBox'
 
@@ -481,7 +481,7 @@ function StickyBody({ l, who, typing, fold }: { l: Label; who: string; typing: b
 function Checks() {
   const c = 2.8
   return (
-    <svg className={styles.checks} viewBox={`${-c * 7.2} ${-c} ${c * 7.2} ${c * 2}`} width={c * 7.2} height={c * 2} aria-hidden>
+    <svg /* kit-ok: a picture, not an icon: the title's marks */ className={styles.checks} viewBox={`${-c * 7.2} ${-c} ${c * 7.2} ${c * 2}`} width={c * 7.2} height={c * 2} aria-hidden>
       {[0, 1, 2].map((i) => (
         <g key={i}>
           <rect x={-i * c * 2.6 - c} y={-c} width={c} height={c} />
@@ -704,7 +704,7 @@ function useFontsReady() {
 // The app's mark: a four-pointed star.
 function Star({ style }: { style: CSSProperties }) {
   return (
-    <svg className={styles.star} style={style} viewBox="-1 -1 2 2" aria-hidden>
+    <svg /* kit-ok: a picture, not an icon: the title's marks */ className={styles.star} style={style} viewBox="-1 -1 2 2" aria-hidden>
       <path d="M0 -1 L0.2 -0.2 L1 0 L0.2 0.2 L0 1 L-0.2 0.2 L-1 0 L-0.2 -0.2 Z" />
     </svg>
   )

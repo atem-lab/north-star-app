@@ -45,7 +45,8 @@ import { cardsByPlane, elsewhere } from '../../../data/places'
 import { runCells } from '../../../ui/primitives/Appear'
 import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { TypeBadge } from '../cards/TypeBadge'
-import { BinIcon, DownloadIcon, EditIcon, MinusIcon, NewTabIcon, OpenIcon, PlaceIcon, ShareIcon, SpeechIcon, WriteIcon, PieceAlsoIcon, PieceDownloadIcon, PiecePauseIcon, PiecePlayIcon, PieceSpeedIcon, PieceUseIcon, PieceCommentIcon, PieceDeleteIcon, PieceDoneIcon, PieceEditIcon, PieceAgainIcon, PieceClipIcon, PieceCopyIcon, PieceCropIcon, PieceShotIcon, PieceFocusIcon, PieceOpenIcon, PieceFrameIcon, PieceLinkIcon, PieceMoveIcon, PieceSetupIcon, PieceToolsIcon, PieceUnframeIcon, PieceUnlinkIcon, PieceWhereIcon } from '../../../ui/primitives/hudIcons'
+import { AgainIcon, AlsoIcon, CheckIcon, ClipIcon, CommentIcon, CopyIcon, CropIcon, DeleteIcon, DownloadIcon, EditIcon, FocusIcon, FrameIcon, LinkPiecesIcon, MinusIcon, MoveIcon, OpenAwayIcon, OpenIcon, PauseIcon, PlaceIcon, PlayIcon, SetupIcon, ShareIcon, ShotIcon, SpeedIcon, ToolsIcon, UnframeIcon, UnlinkPiecesIcon, UseIcon, WhereIcon, WriteIcon } from '../../../ui/icons/icons'
+import { KIND_ICON } from '../../../ui/icons/kinds'
 import { Button } from '../../../ui/primitives/Button'
 import { Cells } from '../../../ui/primitives/Cells'
 import { CARRIED, carriedStyle, Landing, Marks, ZOOM_SETTLE_MS, type Handle as MarkHandle } from '../../../ui/primitives/Marks'
@@ -96,7 +97,6 @@ import { usePlaneFilter } from './planeFilter'
 import styles from './CanvasView.module.css'
 import { DUR, easeInOut, lerp } from '../../../ui/foundation/motion'
 import { DRAG_PX, KIND_WORD_ZOOM, PLANE_FIT_MAX, clampZoom, wheelStep, zoomAt } from '../../../ui/foundation/feel'
-import { PIECE_GLYPH } from './glyphs'
 import { tokenPx } from '../../../styles/cssToken'
 import type { PieceKind } from '../../../data/model'
 import { PIECE_TONE } from '../../../ui/foundation/pieceTone'
@@ -553,7 +553,7 @@ export function CanvasView() {
     const hit = target?.dataset.target
     // A spot of a picture or a moment of a recording under the pointer (D-521): on its piece, or in its page.
     const spot = previewOpen() ? null : pinUnder(target ?? (e.target as HTMLElement).closest('article'), e.clientX, e.clientY)
-    const pinHere: PromptEntry | null = spot && { key: 'comment', label: 't' in spot.pin ? `comment at ${clock(spot.pin.t)}` : 'comment here', quick: true, icon: <SpeechIcon />, letter: 'c', onSelect: () => pinAt(spot.doc, spot.pin) }
+    const pinHere: PromptEntry | null = spot && { key: 'comment', label: 't' in spot.pin ? `comment at ${clock(spot.pin.t)}` : 'comment here', quick: true, icon: <CommentIcon />, letter: 'c', onSelect: () => pinAt(spot.doc, spot.pin) }
     if (!hit && spot && pinHere) return setMenu({ at: [e.clientX, e.clientY], what: 'document', items: [pinHere], head: menuHead('media', spot.doc) })
     // Inside a focused plane (D-237): what can be done with what's under the pointer, or added where it is.
     const inPlane = focused && !isBare(focused) ? planeCtx(wid, focused.id, editor, { cards, labels, edges, places, pieces }, { uid: user?.id, author: authorName(user) }, planeToSpace(e.clientX, e.clientY), [e.clientX, e.clientY]) : null
@@ -603,7 +603,7 @@ export function CanvasView() {
           key: 'comment',
           label: 'comment',
           quick: true,
-          icon: <SpeechIcon />,
+          icon: <CommentIcon />,
           letter: 'c',
           hint: threadOn(threads, targetId) ? 'open' : undefined,
           // Its conversation if it has one; a new one otherwise.
@@ -623,7 +623,7 @@ export function CanvasView() {
                 key: 'move',
                 label: 'move to…',
                 quick: true,
-                icon: <PieceMoveIcon />,
+                icon: <MoveIcon />,
                 letter: 'm',
                 onSelect: () => useCanvasView.setState({ toCanvas: { pieces: [], labels: [label.id], screen: [e.clientX, e.clientY] } }),
               },
@@ -644,16 +644,16 @@ export function CanvasView() {
     return [
       { key: 'open', label: 'open beside', quick: true, icon: <OpenIcon />, letter: 'o', onSelect: () => openDoc(d.id, false) },
       ...(useDocUi.getState().readers.length && !useDocUi.getState().readers.includes(d.id)
-        ? [{ key: 'alongside', label: 'open next to the others', icon: <NewTabIcon />, letter: 'n', onSelect: () => openDoc(d.id, true) }]
+        ? [{ key: 'alongside', label: 'open next to the others', icon: <OpenAwayIcon />, letter: 'n', onSelect: () => openDoc(d.id, true) }]
         : []),
       ...(editor && may.place ? [{ key: 'place', label: 'place on the canvas', icon: <PlaceIcon />, letter: 'p', hint: d.shared ? undefined : 'shares it', onSelect: () => useDocUi.setState({ placing: { docId: d.id, near: focusId ?? undefined } }) }] : []),
       ...(may.rename ? [{ key: 'rename', label: 'rename', quick: true, icon: <EditIcon />, letter: 'r', onSelect: () => useDocUi.setState({ renaming: d.id }) }] : []),
       ...(may.share ? [{ key: 'share', label: d.shared ? 'unshare' : 'share with everyone', icon: <ShareIcon />, letter: 's', onSelect: () => shareOrAsk(wid, d, pieces) }] : []),
       ...(may.write ? [{ key: 'write', label: 'write in it', quick: true, icon: <WriteIcon />, letter: 'w', onSelect: () => readDoc(d.id, true) }] : []),
       d.url
-        ? { key: 'site', label: 'open in a new tab', icon: <NewTabIcon />, letter: 't', onSelect: () => void window.open(d.url, '_blank', 'noopener') }
+        ? { key: 'site', label: 'open in a new tab', icon: <OpenAwayIcon />, letter: 't', onSelect: () => void window.open(d.url, '_blank', 'noopener') }
         : { key: 'download', label: d.path ? 'download' : 'download .md', quick: true, icon: <DownloadIcon />, letter: 'd', onSelect: () => void downloadDocument(wid, d) },
-      ...(may.remove ? [{ key: 'delete', label: 'delete', icon: <BinIcon />, letter: 'x', danger: true, onSelect: () => useDocUi.setState({ deleting: d.id }) }] : []),
+      ...(may.remove ? [{ key: 'delete', label: 'delete', icon: <DeleteIcon />, letter: 'x', danger: true, onSelect: () => useDocUi.setState({ deleting: d.id }) }] : []),
     ]
   }
   // Delete asks in the hazard confirm (D-182); on a piece also on other canvases it asks which (D-313): `only from here`
@@ -1475,7 +1475,7 @@ function Bond({ wid, piece, plane: at, zoom, layer, editor }: { wid: string; pie
     >
       <Cells label="seam">
         <Button icon size="md" label={`unlink from ${at.name || 'its plane'}`} word="unlink" onClick={() => void linkLens(wid, piece, null)}>
-          <PieceUnlinkIcon />
+          <UnlinkPiecesIcon />
         </Button>
       </Cells>
     </span>
@@ -1511,7 +1511,7 @@ function Bond({ wid, piece, plane: at, zoom, layer, editor }: { wid: string; pie
   // Over the pieces: an editor's `unlink` in the line's middle while it's lit (the line, the lens or the plane pointed at).
   if (layer === 'over') return lit && editor ? unlink({ left: (A[0] + B[0]) / 2, top: (A[1] + B[1]) / 2 }, false) : null
   return (
-    <svg className={styles.bondLine} data-learn="bond" data-lit={lit || undefined} data-screen-sized style={style} aria-hidden>
+    <svg /* kit-ok: a picture, not an icon: a seam's line */ className={styles.bondLine} data-learn="bond" data-lit={lit || undefined} data-screen-sized style={style} aria-hidden>
       <line x1={A[0]} y1={A[1]} x2={B[0]} y2={B[1]} />
       {editor && <line data-hold x1={A[0]} y1={A[1]} x2={B[0]} y2={B[1]} onPointerEnter={hovered(true)} onPointerLeave={hovered(false)} />}
     </svg>
@@ -1594,7 +1594,7 @@ const numberOf = (name: string | undefined): { num: string; rest: string } => le
 function KindTab({ kind }: { kind: PieceKind }) {
   return (
     <span className={styles.nameTab}>
-      {PIECE_GLYPH[kind]}
+      {KIND_ICON[kind]}
       <span className={styles.nameTabWord}>
         <span>{KIND_NAME[kind]}</span>
       </span>
@@ -1826,16 +1826,16 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
   const unframe: SpineTool | null =
     editor && canOpen(piece)
       ? open
-        ? { key: 'frame', label: 'frame', icon: <PieceFrameIcon />, onPress: () => void openPiece(wid, piece, false) }
-        : { key: 'frame', label: 'unframe', icon: <PieceUnframeIcon />, 'data-learn': 'console-unframe', onPress: () => void openPiece(wid, piece, true) }
+        ? { key: 'frame', label: 'frame', icon: <FrameIcon />, onPress: () => void openPiece(wid, piece, false) }
+        : { key: 'frame', label: 'unframe', icon: <UnframeIcon />, 'data-learn': 'console-unframe', onPress: () => void openPiece(wid, piece, true) }
       : null
   // Unframed, its kind's own controls (a table's pages, a timeline's weeks, a documents list's tools) in a panel beside
   // the spine, and its setup.
   const kindTools: SpineTool[] =
     open && rec
       ? ([
-          rec.console && { key: 'tools', label: `the ${KIND_NAME[kind]}'s tools`, word: 'tools', icon: <PieceToolsIcon />, panel: <rec.console piece={piece} editor={editor} toolClass="" /> },
-          rec.setup && editor && { key: 'setup', label: rec.setup.title, word: 'setup', icon: <PieceSetupIcon />, on: setupOn, onPress: () => toggleSetup(piece.id) },
+          rec.console && { key: 'tools', label: `the ${KIND_NAME[kind]}'s tools`, word: 'tools', icon: <ToolsIcon />, panel: <rec.console piece={piece} editor={editor} toolClass="" /> },
+          rec.setup && editor && { key: 'setup', label: rec.setup.title, word: 'setup', icon: <SetupIcon />, on: setupOn, onPress: () => toggleSetup(piece.id) },
         ] as (SpineTool | false | undefined)[]).filter((t): t is SpineTool => !!t)
       : []
   const hostId = host?.id
@@ -1845,7 +1845,7 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
         ? nearestFirst(planes, { x: box.x, y: box.y, w: box.w, h: box.h }).map((p) => ({
             key: p.id,
             label: p.name || 'unnamed plane',
-            icon: PIECE_GLYPH[p.kind ?? 'plane'],
+            icon: KIND_ICON[p.kind ?? 'plane'],
             tone: PIECE_TONE[p.kind ?? 'plane'],
             current: p.id === hostId,
             onSelect: () => (p.id === hostId ? undefined : void linkLens(wid, piece, p.id)),
@@ -1887,55 +1887,55 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
   const partable = editor && !open && !small && ((shows?.kind === 'image' && !!shows.path && !!shows.width && !!shows.height) || !!link?.shot || (sound?.duration ?? 0) >= 2)
   const parting = useParting((s) => s.piece === piece.id)
   const restTools: SpineTool[] = [
-    sound && { key: 'play', label: heard === 'playing' ? 'pause' : 'play', icon: heard === 'playing' ? <PiecePauseIcon /> : <PiecePlayIcon />, on: heard === 'playing', onPress: () => playOrPause(sound, piece.clip) },
-    sound && { key: 'speed', label: `speed ${speedWord(speed)}: faster`, word: speedWord(speed), icon: <PieceSpeedIcon />, onPress: nextSpeed },
-    pinnable && { key: 'pin', label: pinnable.kind === 'audio' ? 'comment at this moment' : 'comment on a spot', word: 'comment', icon: <PieceCommentIcon />, onPress: putPin },
-    partable && { key: 'part', label: `show only a part of the ${sound ? 'recording' : 'picture'}`, word: sound ? 'part' : 'crop', icon: sound ? <PieceClipIcon /> : <PieceCropIcon />, on: parting, onPress: () => startParting(piece.id) },
+    sound && { key: 'play', label: heard === 'playing' ? 'pause' : 'play', icon: heard === 'playing' ? <PauseIcon /> : <PlayIcon />, on: heard === 'playing', onPress: () => playOrPause(sound, piece.clip) },
+    sound && { key: 'speed', label: `speed ${speedWord(speed)}: faster`, word: speedWord(speed), icon: <SpeedIcon />, onPress: nextSpeed },
+    pinnable && { key: 'pin', label: pinnable.kind === 'audio' ? 'comment at this moment' : 'comment on a spot', word: 'comment', icon: <CommentIcon />, onPress: putPin },
+    partable && { key: 'part', label: `show only a part of the ${sound ? 'recording' : 'picture'}`, word: sound ? 'part' : 'crop', icon: sound ? <ClipIcon /> : <CropIcon />, on: parting, onPress: () => startParting(piece.id) },
     // Used in place, or in its focus when it's too small on the screen to use.
-    usable && { key: 'use', label: inUse ? 'done using it' : plays ? 'play it here' : 'use it here', word: inUse ? 'done' : plays ? 'play' : 'use it', icon: plays ? <PiecePlayIcon /> : <PieceUseIcon />, on: inUse, onPress: () => (inUse ? letGo(piece.id) : openLive(piece.id, box.w * zoom, onFocus)) },
+    usable && { key: 'use', label: inUse ? 'done using it' : plays ? 'play it here' : 'use it here', word: inUse ? 'done' : plays ? 'play' : 'use it', icon: plays ? <PlayIcon /> : <UseIcon />, on: inUse, onPress: () => (inUse ? letGo(piece.id) : openLive(piece.id, box.w * zoom, onFocus)) },
     // A link (D-515): its site in a new tab; read again by its author. Its site first: it's what a link is for.
-    link && { key: 'open', label: `open ${hostOf(link.url)}`, word: 'open', icon: <PieceOpenIcon />, onPress: () => void window.open(link.url, '_blank', 'noopener') },
-    link && { key: 'address', label: 'copy the address', word: 'copy', icon: <PieceCopyIcon />, onPress: () => void copyAddress(link.url) },
+    link && { key: 'open', label: `open ${hostOf(link.url)}`, word: 'open', icon: <OpenAwayIcon />, onPress: () => void window.open(link.url, '_blank', 'noopener') },
+    link && { key: 'address', label: 'copy the address', word: 'copy', icon: <CopyIcon />, onPress: () => void copyAddress(link.url) },
     // The page as it looks (D-526), by who may; seen at once, so not in the workspace's undo.
-    shootable && { key: 'shot', label: link.shot ? 'take its picture again' : 'take its picture', word: 'picture', icon: <PieceShotIcon />, on: shooting, onPress: () => void takePicture(wid, link.id) },
-    link && link.uid === me && { key: 'again', label: 'read the link again', word: 'read again', icon: <PieceAgainIcon />, onPress: () => void readAgain(wid, link) },
-    { key: 'focus', label: 'focus', icon: <PieceFocusIcon />, onPress: onFocus },
-    editor && { key: 'edit', label: 'edit', icon: <PieceEditIcon />, onPress: () => setEditing(piece.id, true) },
+    shootable && { key: 'shot', label: link.shot ? 'take its picture again' : 'take its picture', word: 'picture', icon: <ShotIcon />, on: shooting, onPress: () => void takePicture(wid, link.id) },
+    link && link.uid === me && { key: 'again', label: 'read the link again', word: 'read again', icon: <AgainIcon />, onPress: () => void readAgain(wid, link) },
+    { key: 'focus', label: 'focus', icon: <FocusIcon />, onPress: onFocus },
+    editor && { key: 'edit', label: 'edit', icon: <EditIcon />, onPress: () => setEditing(piece.id, true) },
     editor &&
       sticks(piece) && {
         key: 'link',
         label: 'link to…',
-        icon: <PieceLinkIcon />,
+        icon: <LinkPiecesIcon />,
         // Nearest first, the one it's on marked (picked again, nothing is written); the list finds by typing once it's
         // long (D-503).
         items: linkItems,
       },
-    editor && sticks(piece) && host && { key: 'unlink', label: 'unlink', icon: <PieceUnlinkIcon />, onPress: () => void linkLens(wid, piece, null) },
+    editor && sticks(piece) && host && { key: 'unlink', label: 'unlink', icon: <UnlinkPiecesIcon />, onPress: () => void linkLens(wid, piece, null) },
     unframe,
     comments.count > 0 && {
       key: 'comment',
       label: `${plural(comments.count, 'conversation')} inside${comments.fresh ? ', something new' : ''}`,
       word: 'comments',
-      icon: comments.mentioned ? '@' : <PieceCommentIcon />,
+      icon: comments.mentioned ? '@' : <CommentIcon />,
       badge: comments.count,
       fresh: comments.fresh,
       keep: comments.fresh,
       onPress: comments.onOpen,
     },
-    piece.canvases && { key: 'where', label: `on ${piece.canvases.length} canvases: where`, word: 'where', icon: <PieceWhereIcon />, badge: piece.canvases.length, onPress: (at: SpineAt) => toCanvas(at, { where: true }) },
+    piece.canvases && { key: 'where', label: `on ${piece.canvases.length} canvases: where`, word: 'where', icon: <WhereIcon />, badge: piece.canvases.length, onPress: (at: SpineAt) => toCanvas(at, { where: true }) },
     ...kindTools,
-    file && { key: 'download', label: 'download the file', word: 'download', icon: <PieceDownloadIcon />, onPress: () => void downloadDocument(wid, file) },
+    file && { key: 'download', label: 'download the file', word: 'download', icon: <DownloadIcon />, onPress: () => void downloadDocument(wid, file) },
   ].filter((t): t is SpineTool => !!t)
   // To another canvas, or on one more (D-302): on the spine in edit, in the right-click always. Through a spot it isn't
   // moved, only taken off (its own canvas keeps it).
-  const moveTool: SpineTool | false = editor && !piece.spot && { key: 'move', label: 'move to…', icon: <PieceMoveIcon />, onPress: (at: SpineAt) => toCanvas(at) }
-  const alsoTool: SpineTool | false = editor && { key: 'also', label: 'also on…', icon: <PieceAlsoIcon />, onPress: (at: SpineAt) => toCanvas(at, { share: true }) }
+  const moveTool: SpineTool | false = editor && !piece.spot && { key: 'move', label: 'move to…', icon: <MoveIcon />, onPress: (at: SpineAt) => toCanvas(at) }
+  const alsoTool: SpineTool | false = editor && { key: 'also', label: 'also on…', icon: <AlsoIcon />, onPress: (at: SpineAt) => toCanvas(at, { share: true }) }
   const editTools: SpineTool[] = [
-    { key: 'done', label: 'done', icon: <PieceDoneIcon />, onPress: () => (commit(), setEditing(piece.id, false)) },
+    { key: 'done', label: 'done', icon: <CheckIcon />, onPress: () => (commit(), setEditing(piece.id, false)) },
     unframe,
     moveTool,
     alsoTool,
-    { key: 'delete', label: 'delete', icon: <PieceDeleteIcon />, tone: 'danger' as const, onPress: () => askDeleteHere(piece.id) },
+    { key: 'delete', label: 'delete', icon: <DeleteIcon />, tone: 'danger' as const, onPress: () => askDeleteHere(piece.id) },
   ].filter((t): t is SpineTool => !!t)
   // What its right-click lists (D-503): the spine's tools as they are now, the canvases' moves too at rest.
   const toolsNow = useRef<SpineTool[]>([])

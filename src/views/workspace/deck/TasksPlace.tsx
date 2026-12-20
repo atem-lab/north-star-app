@@ -15,7 +15,7 @@ import { glidePlaneTo } from '../canvas/Beside'
 import type { Card } from '../../../data/cards'
 import { Label } from '../../../ui/primitives/Label'
 import { DragLine } from '../../../ui/primitives/DragLine'
-import { DaysIcon, PlusIcon } from '../../../ui/primitives/hudIcons'
+import { PlusIcon, TimelineIcon } from '../../../ui/icons/icons'
 import { FocusDock } from '../canvas/FocusDock'
 import { LensSetup, LensTools } from '../canvas/pieceKinds'
 import type { Task } from '../../../data/tasks'
@@ -296,7 +296,7 @@ export function TasksTools({ editor }: { editor: boolean }) {
           title={days ? 'close its days' : page ? 'its days under it' : 'its days'}
           onClick={() => usePlace.setState(page ? { days: !days } : { tasks: { tab: deck.id, days: !days, linked: asked?.linked } })}
         >
-          <DaysIcon />
+          <TimelineIcon />
         </Button>
       )}
     </>

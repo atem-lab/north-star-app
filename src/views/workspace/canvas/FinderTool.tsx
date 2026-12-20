@@ -4,7 +4,7 @@ import { openFinder, useFind } from '../find/find'
 import { findWindow } from '../find/find.parts'
 import { useFinderComing } from '../find/Finder'
 import { Button } from '../../../ui/primitives/Button'
-import { CompassIcon } from '../../../ui/primitives/hudIcons'
+import { CompassIcon } from '../../../ui/icons/icons'
 
 export function FinderTool() {
   const open = useFind((s) => s.open)

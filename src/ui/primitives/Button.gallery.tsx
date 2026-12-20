@@ -1,7 +1,7 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react'
 import { example } from '../../gallery/example'
 import { Button } from './Button'
-import { CloseIcon, CompassIcon } from './hudIcons'
+import { CloseIcon, CompassIcon } from '../icons/icons'
 import { none } from '../../gallery/samples'
 
 const row = (items: [string, ReactNode][]) => (

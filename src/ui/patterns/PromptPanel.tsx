@@ -12,7 +12,7 @@ import { PromptList } from './PromptList'
 import { layMenu, narrow, pickable as pickables, type How, type PromptEntry, type PromptItem } from '../foundation/promptModel'
 import { usePromptNav } from '../foundation/usePromptNav'
 import { FIND_FROM } from '../foundation/feel'
-import { FindIcon } from '../primitives/hudIcons'
+import { FindIcon } from '../icons/icons'
 
 import styles from './PromptPanel.module.css'
 

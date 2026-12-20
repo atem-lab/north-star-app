@@ -5,7 +5,7 @@ import { Tabs } from '../primitives/Tabs'
 import type { PromptEntry } from '../foundation/promptModel'
 import { none } from '../../gallery/samples'
 import { MenuHead } from './MenuHead'
-import { BinIcon, SpeechIcon, CopyIcon, DuplicateIcon, EditIcon, FoldIcon, MoveIcon, OpenIcon } from '../primitives/hudIcons'
+import { CommentIcon, CopyIcon, DeleteIcon, DuplicateIcon, EditIcon, FoldIcon, MoveIcon, OpenIcon } from '../icons/icons'
 
 const ADD: PromptEntry[] = [
   { key: 'h1', heading: 'pieces' },
@@ -57,13 +57,13 @@ function Scoped() {
 // rows (a line under the one that needs it), deleting apart at the foot.
 const ON_CARD: PromptEntry[] = [
   { key: 'open', label: 'open', quick: true, icon: <OpenIcon />, onSelect: none },
-  { key: 'comment', label: 'comment', quick: true, icon: <SpeechIcon />, onSelect: none },
+  { key: 'comment', label: 'comment', quick: true, icon: <CommentIcon />, onSelect: none },
   { key: 'copy', label: 'copy', quick: true, icon: <CopyIcon />, onSelect: none },
   { key: 'duplicate', label: 'duplicate', quick: true, icon: <DuplicateIcon />, onSelect: none },
   { key: 'move', label: 'move to another canvas', icon: <MoveIcon />, hint: '3', onSelect: none },
   { key: 'rename', label: 'rename', icon: <EditIcon />, onSelect: none },
   { key: 'fold', label: 'fold its parts', icon: <FoldIcon />, sub: '2 parts inside', onSelect: none },
-  { key: 'delete', label: 'delete', danger: true, icon: <BinIcon />, onSelect: none },
+  { key: 'delete', label: 'delete', danger: true, icon: <DeleteIcon />, onSelect: none },
 ]
 const ON_CARD_HEAD = <MenuHead mark={<span style={{ padding: '0 var(--space-1)', background: 'var(--type-customer)', color: 'var(--on-accent)', fontSize: 'var(--text-xs)' }}>CUSTOMER</span>} name="Office workers on a short break" meta="testing · +2 −1 · on 01 Lunch" />
 

@@ -53,7 +53,7 @@ import { keysTaken } from '../../../ui/foundation/focus'
 import { boxDrag, pressDrag, type DragBox } from '../../../ui/foundation/dragPointer'
 import { focusNow } from '../../../state/address'
 import { useWhole } from '../../../state/whole'
-import { NextIcon } from '../../../ui/primitives/hudIcons'
+import { NextIcon } from '../../../ui/icons/icons'
 export type { Detail }
 
 // How a card is drawn by how big it is on screen (D-111, D-153): everything while its small text (8 px) is 4 px or more;

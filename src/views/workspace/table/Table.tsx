@@ -36,7 +36,7 @@ import { cellSel, useGridCursor, type CellAt } from '../canvas/gridCursor'
 import { openSetup, useSetupClosesOnLeave } from '../canvas/setupStore'
 import { CellInput } from '../canvas/CellInput'
 import { PageArrows, PageSize } from '../canvas/Pager'
-import { CloseIcon, PlusIcon } from '../../../ui/primitives/hudIcons'
+import { CloseIcon, PlusIcon } from '../../../ui/icons/icons'
 import { PieceLayer } from '../canvas/PieceLayer'
 
 // Its parts in its own px: the head, a row, the name column, the `+` column and row.

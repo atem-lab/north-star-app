@@ -22,7 +22,7 @@ import { agoText, dueGroup, first, hueStyle, movedLine, talkLine } from './glanc
 import styles from './Workspaces.module.css'
 import { plural } from '../../model/words'
 import { newForYou } from '../../model/tasks'
-import { MoreIcon } from '../../ui/primitives/hudIcons'
+import { MoreIcon } from '../../ui/icons/icons'
 
 // The workspace's menu (open, rename, invite code, leave, delete), under its `⋯`: right-click opens the same.
 function More({ name, onMenu }: { name: string; onMenu: (at: [number, number]) => void }) {

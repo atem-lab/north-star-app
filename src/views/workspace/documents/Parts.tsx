@@ -13,7 +13,7 @@ import { clock } from '../../../model/words'
 import { dragPointer } from '../../../ui/foundation/dragPointer'
 import { useDismiss } from '../../../ui/foundation/useDismiss'
 import { Button } from '../../../ui/primitives/Button'
-import { PiecePauseIcon, PiecePlayIcon } from '../../../ui/primitives/hudIcons'
+import { PauseIcon, PlayIcon } from '../../../ui/icons/icons'
 import { Wave } from '../../../ui/primitives/Wave'
 import { useWs } from '../canvas/context'
 import { stopParting } from './parting'
@@ -175,7 +175,7 @@ export function Clipper({ d, piece }: { d: WithId<Doc>; piece: WithId<Piece> }) 
     >
       <div className={styles.ends}>
         <Button icon size="lg" tone="main" label={playing ? 'pause' : 'play the part'} onClick={() => playOrPause(d, clip)}>
-          {playing ? <PiecePauseIcon /> : <PiecePlayIcon />}
+          {playing ? <PauseIcon /> : <PlayIcon />}
         </Button>
         <div ref={wave} className={styles.waveBox}>
           <Wave className={styles.wave} peaks={d.peaks} at={inClip(at, clip) ? at : 0} length={length} />

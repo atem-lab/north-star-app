@@ -1,6 +1,6 @@
 import { example } from '../../../gallery/example'
 import { Button } from '../../../ui/primitives/Button'
-import { FitIcon, CompassIcon, DocsIcon, ThreadsIcon } from '../../../ui/primitives/hudIcons'
+import { CompassIcon, DocumentsIcon, FitIcon, TalkIcon } from '../../../ui/icons/icons'
 import { PhoneSpine } from './PhoneSpine'
 
 // The spine's own parts are given by WorkspaceScreen; here plain stand-ins, so the bar and its sheet show alone.
@@ -15,8 +15,8 @@ const props = {
   ),
   pages: (
     <>
-      <Button icon size="md" word="Talk" label="Talk"><ThreadsIcon /></Button>
-      <Button icon size="md" word="Docs" label="Docs"><DocsIcon /></Button>
+      <Button icon size="md" word="Talk" label="Talk"><TalkIcon /></Button>
+      <Button icon size="md" word="Docs" label="Docs"><DocumentsIcon /></Button>
     </>
   ),
   people: null,

@@ -2,7 +2,7 @@ import { example } from '../../gallery/example'
 import { Button } from './Button'
 import { Cells } from './Cells'
 import { Menu } from '../patterns/Menu'
-import { PieceEditIcon, PieceFocusIcon, PieceMoreIcon } from './hudIcons'
+import { EditIcon, FocusIcon, MoreIcon } from '../icons/icons'
 import { none } from '../../gallery/samples'
 
 export default example({
@@ -16,9 +16,9 @@ export default example({
       render: () => (
         <div style={{ width: 'var(--piece-spine)', background: 'var(--piece-card)', boxShadow: 'inset var(--piece-spine-strip) 0 0 var(--kind-plane)' }}>
           <Cells label="tools">
-            <Button icon label="focus" onClick={none}><PieceFocusIcon /></Button>
-            <Button icon label="edit" onClick={none}><PieceEditIcon /></Button>
-            <Menu icon quiet right label={<PieceMoreIcon />} ariaLabel="more" items={[{ key: 'a', label: 'unframe', onSelect: none }]} />
+            <Button icon label="focus" onClick={none}><FocusIcon /></Button>
+            <Button icon label="edit" onClick={none}><EditIcon /></Button>
+            <Menu icon quiet right label={<MoreIcon />} ariaLabel="more" items={[{ key: 'a', label: 'unframe', onSelect: none }]} />
           </Cells>
         </div>
       ),
@@ -29,8 +29,8 @@ export default example({
     'no word (edit, E3)': () => (
       <div style={{ width: 'var(--piece-spine)', background: 'var(--on-accent)', color: 'var(--type-feature)' }}>
         <Cells label="tools" say={false}>
-          <Button icon label="focus" onClick={none}><PieceFocusIcon /></Button>
-          <Button icon label="edit" onClick={none}><PieceEditIcon /></Button>
+          <Button icon label="focus" onClick={none}><FocusIcon /></Button>
+          <Button icon label="edit" onClick={none}><EditIcon /></Button>
         </Cells>
       </div>
     ),

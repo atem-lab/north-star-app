@@ -10,7 +10,7 @@ import { Button } from '../primitives/Button'
 import { Window } from './Window'
 import { PromptPanel } from './PromptPanel'
 import type { PromptEntry } from '../foundation/promptModel'
-import { CodeIcon, FindIcon, FolderIcon, GearIcon, PlusIcon } from '../primitives/hudIcons'
+import { CodeIcon, FindIcon, FolderIcon, GearIcon, PlusIcon } from '../icons/icons'
 
 export function PhoneBar({ signedIn, onFind, onNew, onJoin, onFile }: { signedIn: boolean } & HudActions) {
   const [menu, setMenu] = useState(false)

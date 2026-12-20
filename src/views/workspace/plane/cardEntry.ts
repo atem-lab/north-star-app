@@ -2,7 +2,7 @@
 // a matrix's axis, a deck's cards): a drawn card in its type's colour (D-482), its title (`untitled idea` while it has none), found by
 // its type and tags too. The caller adds what it knows: the planes it's on (`where`), why it's suggested, what it does
 // when picked.
-import { CARD_GLYPH } from '../canvas/glyphs'
+import { CARD_ICON } from '../../../ui/icons/kinds'
 import type { Card } from '../../../data/cards'
 import type { PromptItem } from '../../../ui/foundation/promptModel'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
@@ -13,7 +13,7 @@ export function cardEntry(c: Card, onSelect: PromptItem['onSelect'], more: Parti
   return {
     key: c.id,
     label: cardName(c),
-    icon: CARD_GLYPH,
+    icon: CARD_ICON,
     tone: CARD_TONE[c.type],
     words: [typeWord(c.type), ...(c.tags ?? [])].join(' '),
     onSelect,

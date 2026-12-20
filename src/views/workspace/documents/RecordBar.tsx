@@ -16,7 +16,7 @@ import { Button } from '../../../ui/primitives/Button'
 import { Field } from '../../../ui/primitives/Field'
 import { Lamp } from '../../../ui/primitives/Lamp'
 import { Wave } from '../../../ui/primitives/Wave'
-import { BinIcon, CloseIcon, PiecePauseIcon, PiecePlayIcon } from '../../../ui/primitives/hudIcons'
+import { CloseIcon, DeleteIcon, PauseIcon, PlayIcon } from '../../../ui/icons/icons'
 import { useWs, useWsNow } from '../canvas/context'
 import { canvasCenter } from '../canvas/viewStore'
 import { shownPieces } from '../canvas/shownBox'
@@ -91,7 +91,7 @@ export function RecordBar() {
   )
   const bin = (
     <Button icon tone="danger" label="throw away" onClick={() => setAsking(true)}>
-      <BinIcon />
+      <DeleteIcon />
     </Button>
   )
 
@@ -185,7 +185,7 @@ export function RecordBar() {
       </span>
       <Wave live peaks={levels} className={styles.grow} />
       <Button icon size="md" label={on ? 'pause' : 'go on recording'} onClick={pauseOrGoOn}>
-        {on ? <PiecePauseIcon /> : <PiecePlayIcon />}
+        {on ? <PauseIcon /> : <PlayIcon />}
       </Button>
       <Button tone="primary" disabled={!kept} onClick={() => void endRecording()}>
         stop

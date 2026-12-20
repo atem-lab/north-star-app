@@ -38,11 +38,11 @@ export function Wave({ peaks, at = 0, length = 0, label = 'where it is', onJump,
   const jump = (to: number) => onJump?.(Math.min(length, Math.max(0, to)))
   return (
     <span className={[styles.wave, className].filter(Boolean).join(' ')} style={{ '--played': share } as CSSProperties} data-live={live || undefined} data-line={!bars || undefined}>
-      <svg viewBox={`0 0 ${slots} 100`} preserveAspectRatio="none" aria-hidden>
+      <svg /* kit-ok: a picture, not an icon: a recording's wave */ viewBox={`0 0 ${slots} 100`} preserveAspectRatio="none" aria-hidden>
         <path d={d} />
       </svg>
       {!live && (
-        <svg className={styles.played} viewBox={`0 0 ${slots} 100`} preserveAspectRatio="none" aria-hidden>
+        <svg /* kit-ok: a picture, not an icon: a recording's wave */ className={styles.played} viewBox={`0 0 ${slots} 100`} preserveAspectRatio="none" aria-hidden>
           <path d={d} />
         </svg>
       )}

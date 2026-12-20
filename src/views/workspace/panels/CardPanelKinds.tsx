@@ -51,7 +51,7 @@ const matchable = (card: Card, cards: Card[]) => {
 import { TagList } from './TagList'
 import { PanelRow } from './PanelRow'
 import { usePicker } from './usePicker'
-import { CloseIcon } from '../../../ui/primitives/hudIcons'
+import { CloseIcon } from '../../../ui/icons/icons'
 
 const MAX_CRITERIA = 8
 

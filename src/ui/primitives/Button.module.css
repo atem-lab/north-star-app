@@ -17,7 +17,7 @@
      height, its side padding and its drawn glyph's size are named once here, so a size below only says its numbers,
      and the rule, an icon and the tick box follow. */
   --_h: var(--button-h, max(var(--control-sm), calc(2 * var(--text-xs))));
-  --_icon: calc(1.25 * var(--text-xs));
+  --_icon: var(--text-xs);
   /* One side padding for every worded button, tab, trigger and option, so words in a row sit the same distance apart
      everywhere. Nothing composing this sets its own. */
   --_pad: var(--button-pad, var(--space-3));
@@ -327,7 +327,7 @@
   transform: scaleX(0);
 }
 
-/* A drawn glyph (hudIcons.tsx's `CloseIcon`, `PrevIcon`…): one box for all of them, so every icon button's drawing is the
+/* A drawn glyph (the icon catalog's `CloseIcon`, `PrevIcon`…, src/ui/icons, D-528; its ink three quarters of this box): one box for all of them, so every icon button's drawing is the
    same size and sits at the same height. */
 :where(.button > svg) {
   flex: none;
