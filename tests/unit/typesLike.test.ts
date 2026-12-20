@@ -8,7 +8,7 @@ import { forgetOwnTypes, linkKindFor, panelOf, typeDef } from '../../src/model/c
 import { linkWord } from '../../src/model/linkWord'
 import { withTypesOf } from '../../src/model/fromDocs'
 import { boxPatch, KANBAN_TEMPLATES, placeOf, columnsOf, typesOfField } from '../../src/model/kanbanCards'
-import { TEMPLATES as MATRICES } from '../../src/model/matrix'
+import { entriesOf, nounOf, TEMPLATES as MATRICES } from '../../src/model/matrix'
 import { TEMPLATES as TABLES } from '../../src/model/table'
 import { untested } from '../../src/model/tasks'
 import { counterIds } from '../../src/ops/newId'
@@ -204,5 +204,33 @@ describe('a type like one of the six', () => {
       const facts = factsOf(w.ws().cards, w.ws())
       expect([facts.get(w.at('March').id)!.meta, facts.get(w.at('April').id)!.meta]).toEqual(['1 problem', 'nothing inside'])
     })
+  })
+})
+
+describe('starting points with types like the six', () => {
+  const start = (w: ReturnType<typeof after>) =>
+    withTypesOf(w.ws(), () => ({ table: TABLES.find((t) => t.key === 'competitors')!.setup(), compare: MATRICES.find((t) => t.key === 'compare')!.setup(), pain: MATRICES.find((t) => t.key === 'pain')!.setup() }))
+
+  it('take every type like those they compare', () => {
+    const w = after(LIKE, [card('ct-substitute', 'Pen and paper'), card('ct-complaint', 'Cold bread')])
+    const { table, compare, pain } = start(w)
+    expect(table.rows.rules[0].values).toEqual(['competitor', 'ct-substitute'])
+    expect([compare.rows.type, compare.rows.also, compare.cols.also, pain.rows.also, pain.cols.also]).toEqual(['feature', undefined, ['ct-substitute'], ['ct-complaint'], ['ct-segment']])
+    withTypesOf(w.ws(), () => {
+      const names = entriesOf(compare.cols, w.ws().cards, []).map((e) => e.name)
+      expect(names).toContain('Pen and paper')
+      expect(names.length).toBe(w.ws().cards.filter((c) => c.type === 'competitor').length + 1)
+      expect(nounOf(compare.cols)).toBe('competitors, substitutes')
+    })
+  })
+
+  it('an axis takes another type by hand, and lets it go when its own type changes', () => {
+    const w = after(LIKE, [card('ct-substitute', 'Pen and paper')])
+    const axis = () => w.ws().pieces.find((p) => p.id === ID.matrix)!.matrix!.cols
+    w.run([{ op: 'update_matrix', args: { id: ID.matrix, cols: { also: ['Substitute'] } } }])
+    expect(axis().also).toEqual(['ct-substitute'])
+    w.run([{ op: 'update_matrix', args: { id: ID.matrix, cols: { type: 'problem' } } }])
+    expect(axis().also).toBeUndefined()
+    expect(refusal(() => w.run([{ op: 'update_matrix', args: { id: ID.matrix, cols: { also: ['idea'] } } }])).message).toMatch(/own types/)
   })
 })

@@ -130,6 +130,7 @@ const axisSpec = (side: string) =>
   obj(
     {
       type: { anyOf: [{ type: 'string', enum: TYPES5 }, s('one of the workspace\'s own')], description: 'every card of this type joins by itself (new ones too)' },
+      also: { type: 'array', items: s(), description: "the workspace's own types that join too (a Substitute beside competitor)" },
       plane: s('only the type\'s cards on this plane (id or name)'),
       cards: ids('cards added by hand (any type)'),
       names: { type: 'array', items: s(), description: 'typed names' },
@@ -194,6 +195,7 @@ const axisPatch = (side: string) =>
   obj(
     {
       type: { anyOf: [{ type: 'string', enum: TYPES5 }, s('an own type'), { type: 'null' }], description: 'null: only what was added by hand' },
+      also: { anyOf: [{ type: 'array', items: s() }, { type: 'null' }], description: 'own types that join too; null: none' },
       plane: orNull('narrow the type to one plane (id or name); null: every plane'),
       noun: orNull(`what one of the ${side} is called`),
       unfold: b('cards open into their criteria or their list\'s rows'),

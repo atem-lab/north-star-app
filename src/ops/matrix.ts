@@ -87,6 +87,8 @@ export function stepsFrom(op: string, v: unknown): Step[] {
 export type AxisSpec = {
   // Every card of this type joins by itself (one plane's with `plane`).
   type?: AnyType | string
+  // Every card of these too: the workspace's own types like it (D-525).
+  also?: string[]
   plane?: string
   // Cards added by hand (any type), and typed names.
   cards?: string[]
@@ -105,6 +107,15 @@ function axisType(op: string, side: string, v: unknown): AnyType {
 }
 // A package holds what stands on an axis and stands on none itself; an own type that holds cards is a card like any.
 const isPackage = (type: AnyType | string) => typeCan(type, 'holds') && typeDef(type as AnyType).fixed
+// The types an axis takes beside its first: the workspace's own, each once.
+function alsoTypes(op: string, side: string, type: AnyType | undefined, v: unknown): AnyType[] {
+  if (!Array.isArray(v)) refuse(op, `${side}: also is a list of types`, 'give also: [the ids of the other types]')
+  const also = [...new Set(v.map((x) => axisType(op, side, x)))].filter((t) => t !== type)
+  if (also.length && !type) refuse(op, `${side}: also adds types to a type`, 'give type first')
+  const six = also.find((t) => typeDef(t).fixed)
+  if (six) refuse(op, `${side}: also takes the workspace's own types, not ${six}`, 'put the one of the six as type, the own ones in also')
+  return also
+}
 const NO_UNFOLD = ["its cards have nothing to unfold into: only features (what they're judged on) and a type with a list inside do", 'say type: feature or a type with a list first, or leave unfold out'] as const
 
 function axisFrom(ctx: OpCtx, op: string, spec: unknown, which: 'rows' | 'cols'): Axis {
@@ -112,6 +123,7 @@ function axisFrom(ctx: OpCtx, op: string, spec: unknown, which: 'rows' | 'cols')
   if (!spec || typeof spec !== 'object' || Array.isArray(spec)) refuse(op, `${side} is an object`, 'give { type, plane, cards, names, noun, unfold }')
   const s = spec as AxisSpec
   const type = s.type === undefined ? undefined : axisType(op, side, s.type)
+  const also = s.also === undefined ? [] : alsoTypes(op, side, type, s.also)
   if (s.plane !== undefined && !s.type) refuse(op, `${side}: a plane narrows a type's cards`, 'give type too, or leave plane out')
   const items: AxisItem[] = []
   for (const c of s.cards ?? []) {
@@ -119,7 +131,7 @@ function axisFrom(ctx: OpCtx, op: string, spec: unknown, which: 'rows' | 'cols')
     if (!card) refuse(op, `${side}: there is no card ${String(c)}`, 'use the id of an existing card (search for it)')
     if (isPackage(card.type)) refuse(op, `${side}: ${a(card.type)} can't be a row or column`, 'add its cards instead')
     // One its type brings already (on any plane, or on the plane given).
-    if (card.type === type && (s.plane === undefined || isOnPlane(card, planeRef(ctx, op, s.plane)))) continue
+    if ((card.type === type || also.includes(card.type)) && (s.plane === undefined || isOnPlane(card, planeRef(ctx, op, s.plane)))) continue
     items.push({ id: shortId(ctx), cardType: card.type, cardId: card.id })
   }
   for (const n of s.names ?? []) {
@@ -131,6 +143,7 @@ function axisFrom(ctx: OpCtx, op: string, spec: unknown, which: 'rows' | 'cols')
   if (s.unfold && !unfoldOf(type)) refuse(op, `${side}: ${NO_UNFOLD[0]}`, NO_UNFOLD[1])
   return {
     ...(type ? { type } : {}),
+    ...(also.length ? { also } : {}),
     ...(s.plane !== undefined ? { plane: planeRef(ctx, op, s.plane) } : {}),
     items,
     ...(typeof s.noun === 'string' && s.noun.trim() ? { noun: s.noun.trim().slice(0, AXIS_NOUN_MAX) } : {}),
@@ -220,6 +233,7 @@ export function matrixSetupFrom(ctx: OpCtx, op: string, spec: unknown): MatrixSe
 
 export type AxisPatch = {
   type?: AnyType | string | null
+  also?: string[] | null
   plane?: string | null
   noun?: string | null
   unfold?: boolean
@@ -254,9 +268,13 @@ function axisPatch(ctx: OpCtx, op: string, a: Axis, p: AxisPatch, which: 'rows' 
     type = p.type === null || p.type === undefined ? undefined : axisType(op, which, p.type)
     out[at('type')] = type ?? DELETE
     // The UI drops what was taken out with the type.
-    if (type !== a.type) out[at('hide')] = DELETE
+    if (type !== a.type) ((out[at('hide')] = DELETE), (out[at('also')] = DELETE))
     if (!type) out[at('plane')] = DELETE
     if (a.unfold && unfoldOf(type) !== a.unfold) ((out[at('unfold')] = DELETE), (out[at('open')] = DELETE))
+  }
+  if (p.also !== undefined) {
+    const also = p.also === null ? [] : alsoTypes(op, which, type, p.also)
+    out[at('also')] = also.length ? also : DELETE
   }
   if ('plane' in p && p.plane !== undefined) {
     if (p.plane !== null && !type) refuse(op, `${which}: a plane narrows a type's cards`, 'give the axis a type first')

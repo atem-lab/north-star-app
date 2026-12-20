@@ -11,7 +11,7 @@ import type { Cell, Step } from './matrix'
 import { newId, SCALES } from './scales'
 import { statusOf, type Row, type Rule, type Source } from './source'
 import type { Card } from './cards'
-import { typeOfRole, typeWord } from './cardTypes'
+import { andLike, typeOfRole, typeWord } from './cardTypes'
 import { fieldFullName, fieldName, isOwnRef, ownSortKey, ownValue, type OwnRef } from './cardFields'
 
 export { FIELDS, OWN_KINDS, COL_W } from './shapes'
@@ -86,7 +86,7 @@ export const TEMPLATES: { key: string; name: string; hint: string; setup: (id?: 
     name: 'competitors',
     hint: 'competitors by region, price and threat',
     setup: (id = newId) => ({
-      rows: { rules: [rule({ field: 'type', values: [typeOfRole('rival')!.id] })], items: [] },
+      rows: { rules: [rule({ field: 'type', values: andLike(typeOfRole('rival')!.id) })], items: [] },
       cols: [field(id, 'regions'), field(id, 'tags'), own(id, 'price', 'text'), own(id, 'threat', 'scale', { steps: SCALES[2].steps })],
     }),
   },

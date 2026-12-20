@@ -5,7 +5,7 @@
 // worked out from the snapshot (R5, R7): the cells an entry takes with it, a hidden card brought back, a column's sort.
 import { typeCan } from '../model/cardTypes'
 import { a } from '../model/words'
-import { SUB, cellKey, subKey, type Axis, type AxisItem, type Cell, type Entry, type MatrixSetup } from '../model/matrix'
+import { SUB, axisTypes, cellKey, subKey, type Axis, type AxisItem, type Cell, type Entry, type MatrixSetup } from '../model/matrix'
 import { CHECKED, COL_NAME_MAX, MAX_COLS, NAME_COL, colName, DEFAULT_STEPS, type Column, type TableSetup } from '../model/table'
 import { MAX_ITEMS, type Row, type Source } from '../model/source'
 import { COL_W, CONFIDENCES } from '../model/shapes'
@@ -94,7 +94,7 @@ export function axisAdd(ctx: OpCtx, args: AxisAddArgs): Plan {
     if (!card) refuse(op, `there is no card ${String(args.card)}`, 'use the id of an existing card (search for it)')
     if (typeCan(card.type, 'holds')) refuse(op, `${a(card.type)} can't be a row or column`, 'add its cards instead')
     // A card taken out comes back instead (a matrix: one its type brings; a table: one its rules bring).
-    if (src.hide?.includes(card.id) && (!isMatrix || (src as Axis).type === card.type)) {
+    if (src.hide?.includes(card.id) && (!isMatrix || axisTypes(src as Axis).includes(card.type))) {
       const hide = src.hide.filter((h) => h !== card.id)
       return plan(op, label, p, [{ coll: 'pieces', id: p.id, patch: { [`${path}.hide`]: hide.length ? hide : DELETE, updatedAt: now } }])
     }

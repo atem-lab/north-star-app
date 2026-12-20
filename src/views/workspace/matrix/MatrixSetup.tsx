@@ -57,8 +57,9 @@ import { AXIS_NOUN_MAX, UNIT_MAX } from '../../../model/limits'
 import { cardName } from '../../../model/cardName'
 import { CloseIcon } from '../../../ui/primitives/hudIcons'
 import { axisKey, useAxisAdd, type AxisOption } from './axisAdd'
-import { addableTypes, typeDef, typeWord } from '../../../model/cardTypes'
 import { inText } from '../../../model/ownTypes'
+import { addableTypes, andLike, typeDef, typeWord } from '../../../model/cardTypes'
+import { axisTypes, nounOf } from '../../../model/matrix'
 
 const ANY = 'any'
 const TAB_NAME: Record<SetupTab, string> = { rows: 'rows', cols: 'columns', cells: 'cells', options: 'options' }
@@ -112,6 +113,8 @@ export function AxisEditor({ which, axis, onChange, onRemoveItem }: AxisProps) {
   const byId = new Map(cards.map((c) => [c.id, c]))
   const on = new Set([...entriesOf(axis, cards, listRows).map((e) => e.key)])
   const ofType = (t: string) => cards.filter((c) => c.type === t && (!axis.plane || isOnPlane(c, axis.plane))).length
+  // The workspace's own types like the one picked, and any that joins already: they can come in beside it (D-525).
+  const beside = axis.type ? [...new Set([...andLike(axis.type).slice(1), ...axisTypes(axis).slice(1)])] : []
   const drop = (item: AxisItem) => (onRemoveItem ? onRemoveItem(item) : onChange({ ...axis, items: axis.items.filter((i) => i !== item) }))
   return (
     <>
@@ -122,9 +125,20 @@ export function AxisEditor({ which, axis, onChange, onRemoveItem }: AxisProps) {
           label={`${which}: every card of a type`}
           value={axis.type}
           options={addableTypes().map((t) => ({ value: t.id, label: inText(t.plural), swatch: t.tone, count: ofType(t.id), title: axis.type === t.id ? 'click again for none' : `every ${inText(t.name)}` }))}
-          onChange={(t) => onChange({ ...axis, type: t, hide: undefined, ...(axis.unfold && axis.unfold !== unfoldOf(t) ? { unfold: undefined, open: undefined } : {}) })}
+          onChange={(t) => onChange({ ...axis, type: t, also: undefined, hide: undefined, ...(axis.unfold && axis.unfold !== unfoldOf(t) ? { unfold: undefined, open: undefined } : {}) })}
         />
       </Row>
+      {beside.length > 0 && (
+        <Row label="and" hint="your own types that are like it">
+          <Options
+            pick="many"
+            label={`${which}: and every card of`}
+            values={axisTypes(axis).slice(1)}
+            options={beside.map((t) => ({ value: t, label: inText(typeDef(t).plural), swatch: typeDef(t).tone, count: ofType(t) }))}
+            onChange={(also) => onChange({ ...axis, also: also.length ? also : undefined, hide: undefined })}
+          />
+        </Row>
+      )}
       {axis.type && (
         <Row label="on">
           <Select
@@ -165,7 +179,7 @@ export function AxisEditor({ which, axis, onChange, onRemoveItem }: AxisProps) {
       </Row>
       <Unfold axis={axis} onChange={onChange} />
       <Row label="called" hint="what one of them is, in the table's corner">
-        <AutosaveField well className={styles.pillField} label="called" placeholder={axis.type ? inText(typeDef(axis.type).plural) : 'names'} maxLength={AXIS_NOUN_MAX} value={axis.noun ?? ''} onSave={(n) => n.trim() !== (axis.noun ?? '') && onChange({ ...axis, noun: n.trim() || undefined }, 'noun')} />
+        <AutosaveField well className={styles.pillField} label="called" placeholder={nounOf({ ...axis, noun: undefined })} maxLength={AXIS_NOUN_MAX} value={axis.noun ?? ''} onSave={(n) => n.trim() !== (axis.noun ?? '') && onChange({ ...axis, noun: n.trim() || undefined }, 'noun')} />
       </Row>
     </>
   )

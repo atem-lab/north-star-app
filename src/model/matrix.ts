@@ -16,7 +16,7 @@
 // own cells then read from them (rollUp), folded as one small square each. Shown open or folded per card, shared. A
 // workspace's own type's cards unfold the same way into the rows of the list inside them (D-499 phase 8): `card~row`.
 import { isOnPlane, type AnyType, type Card, type CardType } from './cards'
-import { findType, typeDef } from './cardTypes'
+import { andLike, findType, typeDef } from './cardTypes'
 import { inText, OWN_LIST, rowName, type ListRow } from './ownTypes'
 import { newId, SCALES } from './scales'
 
@@ -25,6 +25,8 @@ export type AxisItem = { id: string; name?: string; cardType?: AnyType; cardId?:
 export type Axis = {
   // Every card of this type joins by itself; `plane`: only those on that plane.
   type?: AnyType
+  // Every card of these too (D-525: a workspace's own like it, a Substitute beside the competitors).
+  also?: AnyType[]
   plane?: string
   // Cards of `type` taken out.
   hide?: string[]
@@ -93,6 +95,8 @@ export { newId, SCALES } from './scales'
 
 const axis = (id: () => string, type?: CardType, noun?: string, names: string[] = []): Axis => ({
   ...(type ? { type } : {}),
+  // Those like it, when the workspace has any.
+  ...(type && andLike(type).length > 1 ? { also: andLike(type).slice(1) } : {}),
   ...(noun ? { noun } : {}),
   items: names.map((name) => ({ id: id(), name })),
 })
@@ -172,7 +176,8 @@ function rowsByCard(rows: readonly ListRow[] | undefined): Map<string, ListRow[]
 // `listRows`: every list's rows, for an axis that unfolds into them.
 export function entriesOf(a: Axis, cards: Card[], listRows: readonly ListRow[] | undefined): Entry[] {
   const hidden = new Set(a.hide ?? [])
-  const auto = a.type ? cards.filter((c) => c.type === a.type && (!a.plane || isOnPlane(c, a.plane)) && !hidden.has(c.id)).sort(byTitle) : []
+  const types = new Set<string>(axisTypes(a))
+  const auto = types.size ? cards.filter((c) => types.has(c.type) && (!a.plane || isOnPlane(c, a.plane)) && !hidden.has(c.id)).sort(byTitle) : []
   const seen = new Set(auto.map((c) => c.id))
   const byId = new Map(cards.map((c) => [c.id, c]))
   const out: Entry[] = auto.map((c) => ({ key: c.id, name: c.title, card: c, auto: true }))
@@ -201,8 +206,11 @@ export function entriesOf(a: Axis, cards: Card[], listRows: readonly ListRow[] |
 // The entries that stand for themselves in a total across them: not what a card unfolded into (it's in the card's).
 export const tops = (list: Entry[]) => list.filter((e) => !e.parent)
 
-// What one row or column is called in the corner: `features`, `criteria`.
-export const nounOf = (a: Axis) => a.noun || (a.type ? inText(typeDef(a.type).plural) : 'names')
+// The types an axis takes every card of, those still there.
+export const axisTypes = (a: Pick<Axis, 'type' | 'also'>): AnyType[] => (a.type ? [a.type, ...(a.also ?? []).filter((t) => t !== a.type && findType(t))] : [])
+
+// What one row or column is called in the corner: `features`, `criteria`, `competitors, substitutes`.
+export const nounOf = (a: Axis) => a.noun || axisTypes(a).map((t) => inText(typeDef(t).plural)).join(', ') || 'names'
 // One of them, on the `+` at the axis's end: `feature`, else `row` / `column`.
 export const oneOf = (a: Axis, which: 'rows' | 'cols') => (a.type ? inText(typeDef(a.type).name) : undefined) ?? (which === 'rows' ? 'row' : 'column')
 

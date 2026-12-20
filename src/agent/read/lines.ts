@@ -9,7 +9,7 @@ import { kindOf, type Label } from '../../model/labels'
 import { kindOfPiece, KIND_NAME } from '../../model/pieces'
 import type { Task, KanbanSetup } from '../../data/tasks'
 import type { MatrixSetup } from '../../model/matrix'
-import { entriesOf, nounOf } from '../../model/matrix'
+import { axisTypes, entriesOf, nounOf } from '../../model/matrix'
 import type { TableSetup } from '../../model/table'
 import { colName } from '../../model/table'
 import { tableRows } from '../../model/lens'
@@ -153,7 +153,7 @@ const axisWords = (ids: Ids, d: Derived, a: MatrixSetup['rows']) => {
   const typed = a.items.filter((i) => !i.cardId).length
   const picked = a.items.filter((i) => i.cardId).length
   const parts: string[] = []
-  if (a.type) parts.push(`every ${typeWord(a.type)}${a.plane && d.pieces.get(a.plane) ? ` on ${ids.short('piece', a.plane)}` : ''}${a.hide?.length ? ` (${a.hide.length} taken out)` : ''}`)
+  if (a.type) parts.push(`every ${axisTypes(a).map(typeWord).join(' and ')}${a.plane && d.pieces.get(a.plane) ? ` on ${ids.short('piece', a.plane)}` : ''}${a.hide?.length ? ` (${a.hide.length} taken out)` : ''}`)
   if (picked) parts.push(count(picked, 'card'))
   if (typed) parts.push(count(typed, 'typed name'))
   return `${nounOf(a)}: ${parts.join(' + ') || 'nothing yet'}${a.unfold ? `, ${a.unfold === 'list' ? 'list rows' : 'criteria'} unfolded` : ''}`

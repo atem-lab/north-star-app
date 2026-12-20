@@ -11,7 +11,7 @@ import { canvasOf } from '../../model/canvases'
 import { inRegions } from '../../model/regions'
 import { statusOf } from '../../model/source'
 import { confidenceFor } from '../../model/cardFacts'
-import { entriesOf, nounOf, type MatrixSetup } from '../../model/matrix'
+import { axisTypes, entriesOf, nounOf, type MatrixSetup } from '../../model/matrix'
 import { tableRows } from '../../model/lens'
 import { fieldFullName } from '../../model/cardFields'
 import { colFullName, colName, type TableSetup } from '../../model/table'
@@ -728,7 +728,7 @@ function pieceText(ws: ReadWs, ids: Ids, d: Derived, p: P, full: boolean): strin
     const m = p.matrix as MatrixSetup
     for (const [side, ax] of [['rows', m.rows], ['columns', m.cols]] as const) {
       const typed = ax.items.filter((i) => !i.cardId).map((i) => q(i.name, 30))
-      lines.push(`${side}: ${nounOf(ax)}${ax.type ? ` = every ${typeWord(ax.type)}${ax.plane ? ` on ${ids.short('piece', ax.plane)}` : ''}` : ''}${ax.items.some((i) => i.cardId) ? ` + cards ${ax.items.filter((i) => i.cardId).map((i) => ids.short('card', i.cardId!)).join(', ')}` : ''}${typed.length ? ` + typed ${typed.join(', ')}` : ''}${ax.hide?.length ? ` (taken out: ${ax.hide.map((h) => ids.short('card', h)).join(', ')})` : ''}${ax.unfold ? ` · unfolds cards into ${ax.unfold === 'list' ? "their list's rows" : 'their criteria'}` : ''}`)
+      lines.push(`${side}: ${nounOf(ax)}${ax.type ? ` = every ${axisTypes(ax).map(typeWord).join(' and ')}${ax.plane ? ` on ${ids.short('piece', ax.plane)}` : ''}` : ''}${ax.items.some((i) => i.cardId) ? ` + cards ${ax.items.filter((i) => i.cardId).map((i) => ids.short('card', i.cardId!)).join(', ')}` : ''}${typed.length ? ` + typed ${typed.join(', ')}` : ''}${ax.hide?.length ? ` (taken out: ${ax.hide.map((h) => ids.short('card', h)).join(', ')})` : ''}${ax.unfold ? ` · unfolds cards into ${ax.unfold === 'list' ? "their list's rows" : 'their criteria'}` : ''}`)
     }
     lines.push(`cells: ${m.cell}${m.cell === 'scale' ? ` (${m.steps.map((s) => `${s.glyph} ${s.label}`).join(', ')})` : ''}${m.unit ? ` in ${m.unit}` : ''}${m.notRelevant ? ' · may be not relevant (—)' : ''}${m.confidence ? ' · how sure (~ ?)' : ''}${m.reading ? ` · totals at ${m.totalsAt ?? 'head'}` : ''}`)
   }

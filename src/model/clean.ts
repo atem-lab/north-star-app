@@ -406,12 +406,19 @@ function steps(v: unknown) {
   })
 }
 
+// The other types an axis takes too: a workspace's own.
+function alsoTypes(v: unknown) {
+  const own = list(v, OWN_TYPES_MAX).filter((t) => typeof t === 'string' && isOwnTypeId(t))
+  return own.length ? own : undefined
+}
+
 function cleanAxis(v: unknown, ids: Ids) {
   const a = obj(v) ?? {}
   const plane = a.plane === undefined ? undefined : (ids.piece(a.plane) ?? str(a.plane, ID_MAX))
   return compact({
     // One of the six, or a workspace's own (D-499 phase 8).
     type: oneOf(a.type, CARD_TYPES) ?? (typeof a.type === 'string' && isOwnTypeId(a.type) ? a.type : undefined),
+    also: alsoTypes(a.also),
     plane,
     hide: hidden(a.hide, ids),
     items: items(a.items, ids),
