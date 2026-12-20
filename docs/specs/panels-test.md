@@ -106,3 +106,4 @@ src/onboarding/releases.ts) say what the app does now.
 |---|---|---|---|---|---|
 | 0 | 2026-12-20 | A clean copy of 4659d5e1 | ok | Build, bundle (a workspace 956.9 of 958 KB), 1901 unit tests, gallery live, 95 scenes: green. Flows and situations: each passed, but not all in one run; on a busy machine one flow and a few other situations fell each time, all of them green when run again on their own | Chrome not starting no longer ends a whole check (scripts/headless.mjs) |
 | 0 | 2026-12-20 | Gallery, dark and light | fault | The two `share it?` examples asked nothing: the made-up document was Lena's, and an unshared one is seen by its author alone. The app itself was right | DocumentPiece.gallery.tsx |
+| 1 | 2026-12-20 | Stage, 1440 × 900, dark and light (the agent alone) | fault | Step 4: with a place or a card’s panel open, ⌘F opened the finder under the columns, its field and list mostly hidden | 1bfd3c42, held by finder.situation.ts |
