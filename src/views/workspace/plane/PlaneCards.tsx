@@ -143,7 +143,8 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
     const typeOf = new Map(cards.map((c) => [c.id, c.type]))
     for (const r of listRows ?? []) {
       const list = faceList(typeOf.get(r.cardId) ?? '')
-      if (!list) continue
+      // Like a competitor, its features are its face; its own list's rows stay in its panel (D-525).
+      if (!list || list.matches) continue
       const v = (k: string) => (r.values[k] === undefined || r.values[k] === '' ? '' : String(r.values[k]))
       const row: FaceRow = { id: r.id, name: rowName(r), category: list.groupBy ? v(list.groupBy) || undefined : undefined, availability: (list.fields ?? []).filter((f) => f.key !== list.groupBy).map((f) => v(f.key)).filter(Boolean).join(' · ') || undefined, createdAt: r.createdAt ?? 0 }
       m.set(r.cardId, [...(m.get(r.cardId) ?? []), row])

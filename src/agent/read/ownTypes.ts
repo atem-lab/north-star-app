@@ -5,7 +5,7 @@
 import { aType, findType, inFlow, typeOfRole, type CardTypeDef, type TypeRelation } from '../../model/cardTypes'
 import type { Card } from '../../model/cards'
 import type { Edge } from '../../model/edges'
-import { isOwnTypeId, ownTypeDef } from '../../model/ownTypes'
+import { isOwnTypeId, OWN_LIST, ownTypeDef } from '../../model/ownTypes'
 import { a } from '../../model/words'
 import { estimateTokens, oneLine, q } from './text'
 import type { ReadWs } from './types'
@@ -27,7 +27,7 @@ const fieldWords = (f: CardTypeDef['fields'][number]) =>
 
 // Its list inside (phase 4.2): what a row is, its fields (create_list_row's values).
 const listWords = (t: CardTypeDef) => {
-  const l = t.lists[0]
+  const l = t.lists.find((x) => x.key === OWN_LIST)
   return l ? ` · a list of ${oneLine(l.many, 30)} inside (rows: name${(l.fields ?? []).map((f) => `, ${fieldWords(f)}`).join('')})` : ''
 }
 
@@ -37,7 +37,7 @@ const linkWords = (t: CardTypeDef) => (t.relations.length ? ` · links to: ${t.r
 const short = (t: CardTypeDef) => `${t.id} ${q(t.name, 30)}${t.meaning ? ` (${q(t.meaning, 120)})` : ''}`
 // Its own fields; those it is given are said as one thing.
 const own = (t: CardTypeDef) => t.fields.filter((f) => !f.given)
-export const typeText = (t: CardTypeDef) => `${short(t)}${t.role ? ` · like ${aType(typeOfRole(t.role)!.id)}${t.role === 'who' ? ': others are for it' : ''}` : ''}${own(t).length ? ` fields: ${own(t).map(fieldWords).join(', ')}` : ''}${t.abilities.plan ? ' · planned: priority P1|P2|P3, impact low|medium|high, effort S|M|L' : ''}${t.abilities.status ? ' · tested: fields.validation hypothesis|testing|validated|invalidated, evidence for and against' : ''}${t.abilities.holds ? ' · holds cards (fields.memberIds)' : ''}${listWords(t)}${linkWords(t)}`
+export const typeText = (t: CardTypeDef) => `${short(t)}${t.role ? ` · like ${aType(typeOfRole(t.role)!.id)}${t.role === 'who' ? ': others are for it' : ''}` : ''}${own(t).length ? ` fields: ${own(t).map(fieldWords).join(', ')}` : ''}${t.abilities.plan ? ' · planned: priority P1|P2|P3, impact low|medium|high, effort S|M|L' : ''}${t.abilities.status ? ' · tested: fields.validation hypothesis|testing|validated|invalidated, evidence for and against' : ''}${t.abilities.holds ? ' · holds cards (fields.memberIds)' : ''}${t.lists.some((l) => l.matches) ? ' · has features as a competitor does (create_competitor_feature)' : ''}${listWords(t)}${linkWords(t)}`
 
 // What the map says of them: each on a line, whole; past this many tokens only what each is and its links, and `get`
 // with a type's id says the rest.

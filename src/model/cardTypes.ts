@@ -3,7 +3,7 @@
 // package) are the Founder pack (packs/founder.ts), fixed, in this same format; a workspace's own types come in phase 3.
 // Phase 1 moves every `card.type === '…'` in the app onto these definitions, one step at a time (§9, steps 1.2–1.8).
 import { FOUNDER_PACK } from './packs/founder'
-import { inText, isOwnTypeId, OWN_CARDS } from './ownTypes'
+import { inText, isOwnTypeId, OWN_CARDS, OWN_LIST } from './ownTypes'
 import { a } from './words'
 import type { AnyType } from './cards'
 import { FOR, type Edge, type KnownKind } from './edges'
@@ -308,6 +308,11 @@ export const isTagged = (t: CardTypeDef): boolean => t.role === 'who' || !!kinOf
 export const plannedTypes = (): CardTypeDef[] => [...FOUNDER_PACK, ...inFlow(ownTypes())].filter((t) => t.abilities.plan)
 // The list a type shows on its face as it grows under the pointer (a competitor's features).
 export const faceList = (id: string | undefined): TypeList | undefined => findType(id)?.lists.find((l) => l.onFace)
+
+// The list whose rows are matched to cards of ours (a competitor's features, D-164; those of a type like one, D-525).
+export const matchedList = (id: string | undefined): TypeList | undefined => findType(id)?.lists.find((l) => l.matches)
+// Whether a type keeps a list of its own (phase 4.2).
+export const hasOwnList = (id: string | undefined) => !!findType(id)?.lists.some((l) => l.key === OWN_LIST)
 
 // A card's type: never throws; one not there is an `unknown type` (above).
 export const typeDef = (id: AnyType): CardTypeDef => anyType(id) ?? unknownType(id)

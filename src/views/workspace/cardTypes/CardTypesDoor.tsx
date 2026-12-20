@@ -16,7 +16,7 @@ import { useAuthStore } from '../../../data/auth'
 
 export function CardTypesDoor({ editor }: { editor: boolean }) {
   const open = useCanvasView((s) => s.typesOpen)
-  const { wid, cardTypes, cards, listRows, evidence, workspace } = useWs()
+  const { wid, cardTypes, cards, listRows, evidence, competitorFeatures, workspace } = useWs()
   useEffect(() => () => useCanvasView.setState({ typesOpen: null, retyping: null }), [wid])
   const uid = useAuthStore((s) => s.user?.id)
   if (!open) return null
@@ -51,6 +51,7 @@ export function CardTypesDoor({ editor }: { editor: boolean }) {
           cards={cards}
           rows={listRows}
           backed={new Set(evidence.map((e) => e.nodeId))}
+          featured={new Set(competitorFeatures.map((f) => f.competitorId))}
           current={open}
           onPick={pick}
           onClose={() => useCanvasView.setState({ typesOpen: null })}

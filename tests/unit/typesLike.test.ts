@@ -234,3 +234,49 @@ describe('starting points with types like the six', () => {
     expect(refusal(() => w.run([{ op: 'update_matrix', args: { id: ID.matrix, cols: { also: ['idea'] } } }])).message).toMatch(/own types/)
   })
 })
+
+describe('a type like a competitor lists its features', () => {
+  const SUB = { op: 'create_card_type', args: { name: 'Substitute', meaning: 'what they use instead', role: 'rival', list: { one: 'Price' } } }
+  const listed = () => {
+    const w = after([SUB], [card('ct-substitute', 'Pen and paper'), card('feature', 'Offline notes')])
+    w.run([{ op: 'create_competitor_feature', args: { competitor: w.at('Pen and paper').id, name: 'Works anywhere', category: 'Use', ours: w.at('Offline notes').id } }])
+    return w
+  }
+  const mine = (w: ReturnType<typeof after>) => ({ features: w.ws().competitorFeatures.filter((f) => f.competitorId === w.at('Pen and paper').id).map((f) => f.name), matches: w.ws().comparisons.filter((c) => c.competitorId === w.at('Pen and paper').id).length })
+
+  it('matched to ours, beside a list of its own', () => {
+    const w = listed()
+    expect(mine(w)).toEqual({ features: ['Works anywhere'], matches: 1 })
+    withTypesOf(w.ws(), () => {
+      const t = typeDef('ct-substitute')
+      expect(t.lists.map((l) => [l.key, l.onFace])).toEqual([['features', true], ['rows', false]])
+      expect(panelOf(t).filter((i) => typeof i === 'string')).toEqual(['list:features', 'list:rows'])
+      expect(factsOf(w.ws().cards, w.ws()).get(w.at('Pen and paper').id)!.meta).toBe('vs 0 · 1 feature')
+      expect(typeText(t)).toMatch(/create_competitor_feature.*a list of Prices inside/)
+    })
+  })
+
+  it('kept through a merge and a change to a competitor, refused to one that lists none', () => {
+    const w = listed()
+    w.run([card('ct-substitute', 'A notebook')])
+    w.run([{ op: 'create_list_row', args: { card: w.at('A notebook').id, name: 'Cheap' } }])
+    w.run([{ op: 'merge_cards', args: { keep: w.at('Pen and paper').id, merge: [w.at('A notebook').id] } }])
+    expect(w.ws().listRows!.filter((r) => r.cardId === w.at('Pen and paper').id)).toHaveLength(1)
+    expect(mine(w).features).toHaveLength(1)
+    expect(refusal(() => w.run([{ op: 'change_card_type', args: { card: w.at('Pen and paper').id, to: 'idea' } }])).message).toMatch(/feature/)
+    w.run([{ op: 'change_card_type', args: { card: w.at('Pen and paper').id, to: 'competitor' } }])
+    expect(mine(w)).toEqual({ features: ['Works anywhere'], matches: 1 })
+  })
+
+  it('no longer like one, its features and their matches go in the same step', () => {
+    const w = listed()
+    expect(w.run([{ op: 'update_card_type', args: { type: 'ct-substitute', role: null } }])).toHaveLength(1)
+    expect(mine(w)).toEqual({ features: [], matches: 0 })
+  })
+
+  it('a type that is not like one takes none', () => {
+    const w = after([{ op: 'create_card_type', args: { name: 'Deal', meaning: 'x' } }], [card('ct-deal', 'Rewe')])
+    const plan = { op: 'create_competitor_feature', args: { competitor: w.at('Rewe').id, name: 'x' } }
+    expect(refusal(() => w.run([plan])).message).toMatch(/not a competitor/)
+  })
+})

@@ -9,8 +9,8 @@
 // rewrite (a deck without columns, a step without an id, an untrimmed name). So each written doc is checked as it was
 // too: a reference already dangling before isn't the plan's, and a field's shape counts only when the plan changed it.
 import { CARD_COLLECTION, CARD_TYPES, type AnyType } from '../model/cards'
-import { typeDef, typeCan, typesInOrder } from '../model/cardTypes'
-import { isOwnTypeId, listOf, OWN_LIST, OWN_TONES, ROW_NAME, type CardTypeDoc } from '../model/ownTypes'
+import { matchedList, typeDef, typeCan, typesInOrder } from '../model/cardTypes'
+import { isOwnTypeId, listOf, matchedListOf, OWN_LIST, OWN_TONES, ROW_NAME, type CardTypeDoc } from '../model/ownTypes'
 import { CANVAS } from '../model/labels'
 import { MAIN } from '../model/canvases'
 import { TYPE_OF_COLLECTION, WS_COLLECTIONS, type RawDoc } from '../model/fromDocs'
@@ -90,12 +90,11 @@ const REF_FIELDS = new Set(['stuckTo', 'docId', 'matrix', 'table', 'kanban', 'ti
 
 // Read from the types, not named (check:kit's typeName): evidence backs a type with a status (D-137, D-525), a workspace's
 // own as it would be after the plans; a competitor's
-// features and their comparisons belong to the type holding the pack's matched list, and match the type it names.
+// features and their comparisons belong to the type holding the pack's matched list, or one like it, and match the type
+// it names.
 const tested = (type: AnyType, store: DocStore) => (isOwnTypeId(type) ? docAt(store, 'cardTypes', type)?.tested === true : typeCan(type, 'status'))
-const MATCHED = () => {
-  const holder = typesInOrder().find((t) => t.lists.some((l) => l.matches))!
-  return { holder: holder.id, matched: holder.lists.find((l) => l.matches)!.matches! }
-}
+const listed = (type: AnyType, store: DocStore) => (isOwnTypeId(type) ? matchedListOf(docAt(store, 'cardTypes', type)?.role) : matchedList(type))
+const OURS = () => typesInOrder().flatMap((t) => t.lists).find((l) => l.matches)!.matches!
 const titleOf = (coll: Coll) => (coll === 'workspace' ? 'the workspace' : `${coll}/`)
 
 export function validate(plans: Plan[], ws: WorkspaceCtx, actor: OpActor): Verdict {
@@ -375,6 +374,12 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
     if (type !== undefined && type !== t) ref(`${what} ${String(id)} is ${a(t)}, not ${a(String(type))}`, `say ${t}`)
     if (only && !only.includes(t)) ref(`${what} ${String(id)} is ${a(t)}; it must be ${a(only.join(' or '))}`, `use ${a(only.join(' or '))}`)
   }
+  // A card that lists features: a competitor, or one of a type like it.
+  const holder = (id: unknown) => {
+    card(id, undefined, 'its competitor')
+    const t = has.cardType(id)
+    if (t && !listed(t, store)) ref(`its competitor ${String(id)} is ${a(t)}, which lists no features`, 'use a competitor, or a card of a type like one')
+  }
   if (coll === 'cards') {
     plane(d.pieceId, 'its plane')
     if (Array.isArray(d.memberIds)) for (const m of d.memberIds) card(m, undefined, 'member')
@@ -408,10 +413,10 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
     const t = has.cardType(d.nodeId)
     if (t && !tested(t, store)) ref(`its card ${String(d.nodeId)} is of a type that isn't tested`, isOwnTypeId(t) ? 'switch on `tested` for its type first (update_card_type), or put it in its notes' : 'put evidence on a customer, problem or idea, or in its notes')
   }
-  else if (coll === 'competitorFeatures') card(d.competitorId, MATCHED().holder, 'its competitor')
+  else if (coll === 'competitorFeatures') holder(d.competitorId)
   else if (coll === 'comparisons') {
-    card(d.featureId, MATCHED().matched, 'its feature')
-    card(d.competitorId, MATCHED().holder, 'its competitor')
+    card(d.featureId, OURS(), 'its feature')
+    holder(d.competitorId)
     if (d.competitorFeatureId !== undefined && !docAt(store, 'competitorFeatures', String(d.competitorFeatureId)))
       ref(`competitor feature ${String(d.competitorFeatureId)} isn't in the workspace`, 'use an existing competitor feature id')
   } else if (coll === 'places') {

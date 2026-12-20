@@ -2,7 +2,7 @@
 //   c12 · problem · "Founders can't price" · testing +2 −1 · #pricing · for c3 · ⧉ also on p4 "Rivals"
 import { fieldFullName } from '../../model/cardFields'
 import { clock } from '../../model/words'
-import { faceList, hasField, typeCan, typeWord } from '../../model/cardTypes'
+import { matchedList, hasField, typeCan, typeWord } from '../../model/cardTypes'
 import type { Card } from '../../model/cards'
 import { FOR, READ_ORDER } from '../../model/edges'
 import { kindOf, type Label } from '../../model/labels'
@@ -41,7 +41,7 @@ function cardHead(c: Card, d: Derived): string[] {
   // A made type's fields on its face, by their labels (D-517).
   out.push(...fieldsSaid(c, d.ownTypes))
   if (typeCan(c.type, 'holds')) out.push(`holds ${f?.meta ?? 'nothing'}`)
-  const list = faceList(c.type)
+  const list = matchedList(c.type)
   if (list) {
     const n = d.featuresOf.get(c.id)?.length ?? 0
     if (n) out.push(count(n, list.one))

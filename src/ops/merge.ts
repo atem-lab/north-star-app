@@ -17,7 +17,7 @@
 //   added to the kept card's, its notes added under the kept card's.
 // Comments (threads) are not ops yet (validate refuses them): a merged card's threads stay where they were.
 import { titleField, TITLE_MAX, type Card } from '../model/cards'
-import { isOwnTypeId, GIVEN_KEYS } from '../model/ownTypes'
+import { isOwnTypeId, GIVEN_KEYS, OWN_LIST } from '../model/ownTypes'
 import { placeId } from '../model/placement'
 import { kindOfPiece } from '../model/pieces'
 import type { OpCtx, Plan, Write } from './types'
@@ -26,7 +26,7 @@ import { comparisonId } from '../model/shapes'
 import { OWN_LIST_ROWS_MAX, TAGS_MAX } from '../model/limits'
 import { cellIdOf, cellKey } from '../model/matrix'
 import { a, cut as cutTo } from '../model/words'
-import { faceList, typeCan, typeDef } from '../model/cardTypes'
+import { typeCan, typeDef } from '../model/cardTypes'
 
 export type MergeCardsArgs = {
   // The card that stays.
@@ -150,7 +150,7 @@ export function mergeCards(ctx: OpCtx, args: MergeCardsArgs): Plan {
   for (const t of ws.tasks) if (t.cardId && ids.has(t.cardId)) writes.push({ coll: 'tasks', id: t.id, patch: { cardId: keep.id, cardType: keep.type, updatedAt: now } })
   for (const f of ws.competitorFeatures) if (ids.has(f.competitorId)) writes.push({ coll: 'competitorFeatures', id: f.id, patch: { competitorId: keep.id, updatedAt: now } })
   // A made type's list rows; left by a list since switched off, they go as they would have then.
-  const inside = faceList(keep.type)
+  const inside = typeDef(keep.type).lists.find((l) => l.key === OWN_LIST)
   const rows = (ws.listRows ?? []).filter((r) => ids.has(r.cardId))
   const has = (ws.listRows ?? []).filter((r) => r.cardId === keep.id).length
   if (inside && rows.length && has + rows.length > OWN_LIST_ROWS_MAX) refuse(OP, `the kept card would have ${has + rows.length} ${inside.many}, and a card's list holds at most ${OWN_LIST_ROWS_MAX}`, 'merge fewer cards, or take some rows away first')

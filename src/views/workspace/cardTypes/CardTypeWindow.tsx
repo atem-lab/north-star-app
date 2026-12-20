@@ -11,11 +11,11 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { Window } from '../../../ui/patterns/Window'
 import { SideList } from '../../../ui/patterns/SideList'
 import { Note, Row, Section } from '../../../ui/patterns/SettingsForm'
-import { inFlow, typeWord, type CardTypeDef } from '../../../model/cardTypes'
+import { aType, inFlow, typeOfRole, typeWord, type CardTypeDef } from '../../../model/cardTypes'
 import { FIELD_KIND_SAID, sampleCard } from '../../../model/typeSample'
 import { PlaneCard } from '../cards/PlaneCard'
 import { CARD } from '../../../model/cards'
-import { FIELD_PLACES, fieldsMax, listOf, OWN_FIELD_KINDS, OWN_TONES, ownTypeDef, givenFields, PLAN_KEYS, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
+import { FIELD_PLACES, fieldsMax, listOf, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TESTED_ROLES, matchedListOf, ownTypeDef, givenFields, PLAN_KEYS, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
 import { TypeIcon } from '../../../ui/primitives/TypeIcon'
 import { TypeMark } from '../cards/TypeMark'
 import { TypeMap } from './TypeMap'
@@ -95,6 +95,8 @@ type Props = {
   rows?: OwnRows
   // The cards that have evidence, to say what no longer testing a type takes.
   backed?: ReadonlySet<string>
+  // Those that list features, to say what no longer being like a competitor takes.
+  featured?: ReadonlySet<string>
   current: string
   onPick: (id: string) => void
   onClose: () => void
@@ -105,7 +107,7 @@ const NEW = NEW_TYPE
 const KIND_OPTIONS: readonly OwnFieldKind[] = OWN_FIELD_KINDS
 const TONE_OF = Object.fromEntries(OWN_TONES.map((t) => [t, `var(--type-${t})`])) as Record<(typeof OWN_TONES)[number], string>
 
-export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [], backed = NONE, current, onPick, onClose, workspaceName }: Props) {
+export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [], backed = NONE, featured = NONE, current, onPick, onClose, workspaceName }: Props) {
   const naming = !!edit && current === NEW
   const mapped = current === TYPE_MAP
   const bringing = !!edit?.bring && current === BRING_TYPES
@@ -161,6 +163,7 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [],
             key={doc.id}
             doc={doc}
             backed={backed}
+            featured={featured}
             cards={cards}
             rows={rows}
             change={(c) => edit!.change(doc.id, c)}
@@ -261,6 +264,15 @@ function NewType({ full, onMade, describe }: { full: boolean; onMade: (name: str
 // What deleting asks first: its question, the line under it, and the change once it's confirmed.
 type Ask = { title: string; line: string; confirm: string; go: () => void }
 
+// What each choice of `what it is like` does with its cards (D-525).
+const LIKE_SAID: Record<string, string> = {
+  none: 'Like one of these, it links, counts and compares as that one does.',
+  who: 'Other cards can be for one of them, and a plane’s filter shows only those.',
+  pain: 'Ideas solve it, competitors compete for it, and its card counts both.',
+  rival: 'It competes for problems and ideas, and lists features, each matched to one of yours.',
+  bet: 'It solves problems, and features rest on it.',
+}
+
 const cardsWord = (n: number) => `${n} card${n === 1 ? '' : 's'}`
 
 // A choice's values typed anew, against what they were: added, taken away, and the ones written only differently
@@ -276,7 +288,7 @@ function valuesTyped(was: readonly string[], typed: string) {
   return { rename, lost, added }
 }
 
-function OwnTypeForm({ doc, cards, rows, backed, change, keep, remove }: { doc: CardTypeDoc; cards: OwnCards; rows: OwnRows; backed: ReadonlySet<string>; change: (c: TypeChange) => void; keep?: () => Promise<void>; remove: () => void }) {
+function OwnTypeForm({ doc, cards, rows, backed, featured, change, keep, remove }: { doc: CardTypeDoc; cards: OwnCards; rows: OwnRows; backed: ReadonlySet<string>; featured: ReadonlySet<string>; change: (c: TypeChange) => void; keep?: () => Promise<void>; remove: () => void }) {
   const [ask, setAsk] = useState<Ask | null>(null)
   const use = typeUse(cards, doc.id)
   const def = ownTypeDef(doc)
@@ -314,6 +326,15 @@ function OwnTypeForm({ doc, cards, rows, backed, change, keep, remove }: { doc: 
   }
   const noPlan = why(def.abilities.plan, { plan: true })
   const noTest = why(def.abilities.status, { tested: true })
+  // What it is like (D-525): like a problem or an idea it is tested too, when it can be. No longer like a competitor, the
+  // features its cards list go, asked first when any does.
+  const like = (to: string) => {
+    const role = to === 'none' ? null : to
+    const go = () => change({ role, ...(TESTED_ROLES.includes(to) && noTest ? { tested: false } : {}) })
+    const n = matchedListOf(def.role) && !matchedListOf(role) ? cards.filter((c) => c.type === doc.id && featured.has(c.id ?? '')).length : 0
+    if (!n) return go()
+    setAsk({ title: `Take the features off ${def.plural}?`, line: `${cardsWord(n)} ${n === 1 ? 'lists' : 'list'} features; those go with it.`, confirm: 'take them off', go })
+  }
   const onFace = fields.filter((f) => f.show === 'face').length
   const move = (i: number, by: number) => {
     const next = fields.map((f) => f.key)
@@ -396,6 +417,9 @@ function OwnTypeForm({ doc, cards, rows, backed, change, keep, remove }: { doc: 
       </Section>
       <ListForm doc={doc} cards={cards} rows={rows} change={change} ask={setAsk} />
       <Section label="what it can do">
+        <Row label="what it is like" hint={LIKE_SAID[def.role ?? 'none'] ?? LIKE_SAID.none}>
+          <Select ariaLabel={`What ${def.name} is like`} value={def.role ?? 'none'} options={[{ value: 'none', label: 'nothing' }, ...OWN_ROLES.map((r) => ({ value: r as string, label: aType(typeOfRole(r)!.id) }))]} onChange={like} />
+        </Row>
         <Row label="holds cards" hint="Picks cards as members, folded into it or laid out round it on the plane, as a package.">
           <Checkbox
             aria-label={`${def.name} holds cards`}
@@ -439,9 +463,6 @@ function OwnTypeForm({ doc, cards, rows, backed, change, keep, remove }: { doc: 
               setAsk({ title: `Stop testing ${def.plural}?`, line: `${cardsWord(n)} ${n === 1 ? 'has' : 'have'} a status or evidence; those go with it.`, confirm: 'take them off', go })
             }}
           />
-        </Row>
-        <Row label="others are for it" hint="Other cards can be for one of them, as for a customer, and a plane’s filter shows only those.">
-          <Checkbox aria-label={`Other cards are for ${def.plural}`} checked={def.role === 'who'} onChange={(on) => change({ role: on ? 'who' : null })} />
         </Row>
       </Section>
       {keep && <Keep name={def.plural} keep={keep} />}
@@ -513,7 +534,7 @@ function ListForm({ doc, cards, rows, change, ask }: { doc: CardTypeDoc; cards: 
     ask({ title: `Take ${lost.join(', ')} away?`, line: `${rowsWord(n)} ${n === 1 ? 'has' : 'have'} it as ${label}; ${n === 1 ? 'it goes' : 'those go'} with it.`, confirm: 'take it away', go })
   }
   return (
-    <Section label="list inside" count={list ? fields.length : undefined} note={list ? `Each ${list.one.toLowerCase()} has a name and at most ${OWN_LIST_FIELDS_MAX} fields, shown in the card's panel and on its face as it grows.` : undefined}>
+    <Section label="list inside" count={list ? fields.length : undefined} note={list ? `Each ${list.one.toLowerCase()} has a name and at most ${OWN_LIST_FIELDS_MAX} fields, shown in the card's panel${matchedListOf(doc.role) ? '' : ' and on its face as it grows'}.` : undefined}>
       <Row label="a list inside" hint={`Rows that live only in a ${name} card: products, people, steps.`}>
         <Checkbox
           aria-label={`${name} has a list inside`}

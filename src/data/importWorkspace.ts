@@ -29,7 +29,7 @@ import {
   type Ids,
 } from '../io/bundle'
 import { ALL_TYPES, CARD_COLLECTION, type AnyType } from './cards'
-import { faceList, typeCan } from '../model/cardTypes'
+import { matchedList, typeCan } from '../model/cardTypes'
 import { CANVAS } from './labels'
 import { MAIN } from './canvases'
 import { SUB, subKey } from './matrix'
@@ -203,6 +203,8 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
     writes.push([doc(col('places'), id), { planeId: plane, cardId: card.id, type: card.type, ...fields }])
   }
 
+  // What the rows of a type's list are matched to: a competitor's, or a type's like one (D-525); none for any other.
+  const matchedBy = (type: string) => (ownTypes.get(type)?.lists.find((l) => l.matches) ?? matchedList(type))?.matches
   // A competitor's feature with no name is left out (firestore.rules' validItem refuses a blank one), and nothing
   // matches it.
   for (const d of bundle.competitorFeatures) {
@@ -213,7 +215,7 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
       skipped++
       continue
     }
-    put(doc(col('competitorFeatures'), cardIds.get(d.id)!.id), owner && faceList(owner.type)?.matches ? { competitorId: owner.id, ...fields } : null)
+    put(doc(col('competitorFeatures'), cardIds.get(d.id)!.id), owner && matchedBy(owner.type) ? { competitorId: owner.id, ...fields } : null)
   }
 
   // One per feature of ours and competitor, its id fixed by the two.
@@ -223,7 +225,7 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
     const competitor = ids.card(d.competitorId)
     const id = comparisonId(feature?.id ?? '', competitor?.id ?? '')
     // Ours of a type another's list matches, theirs of a type whose list matches it (D-164).
-    if (!feature || !competitor || faceList(competitor.type)?.matches !== feature.type || compared.has(id)) {
+    if (!feature || !competitor || matchedBy(competitor.type) !== feature.type || compared.has(id)) {
       skipped++
       continue
     }

@@ -5,7 +5,8 @@
 // shown in its panel, and, switched on (phase 4), holding cards as a package does (`holds`, its members in
 // `memberIds`), being rated with a plan
 // (`plan`), being tested with evidence (`tested`) or being like one of the six (`role`); no parts. Pure: no Firebase.
-import type { CardTypeDef, TypeField, TypeRelation } from './cardTypes'
+import type { CardTypeDef, TypeField, TypeList, TypeRelation } from './cardTypes'
+import { FOUNDER_PACK } from './packs/founder'
 import { FEATURE_EFFORTS, FEATURE_IMPACTS, FEATURE_PRIORITIES, VALIDATIONS } from './cardValues'
 import { LINK_KINDS, linkLabel, type KnownKind } from './edges'
 import { flat, kept, norm } from './words'
@@ -49,6 +50,8 @@ export const givenFields = (d: { plan?: boolean; tested?: boolean }): readonly T
 export const OWN_ROLES = ['who', 'pain', 'rival', 'bet'] as const
 // Those whose six are tested: a type made like one is tested too, unless said otherwise.
 export const TESTED_ROLES: readonly string[] = ['pain', 'bet']
+// The list a type of a role keeps as the pack's does, its rows matched to cards of ours: a competitor's features (D-164).
+export const matchedListOf = (role: unknown): TypeList | undefined => FOUNDER_PACK.find((t) => t.role === role)?.lists.find((l) => l.matches)
 export type OwnRole = (typeof OWN_ROLES)[number]
 // How many fields of its own a type may have: a card's `values` hold those it is given beside them.
 export const fieldsMax = (d: { plan?: boolean; tested?: boolean }) => OWN_TYPE_FIELDS_MAX - givenFields(d).length
@@ -293,6 +296,8 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
   const mine = fieldsOf(d).filter((f) => !given.some((g) => g.key === f.key))
   const fields = [...mine, ...given]
   const list = listOf(d)
+  // Like a competitor, it lists its features as one does (D-525); its face shows those, its own list its panel alone.
+  const matched = matchedListOf(d.role)
   const plural = kept(d.plural, OWN_TYPE_NAME_MAX) || pluralOf(name)
   return {
     id: d.id as CardTypeDef['id'],
@@ -312,13 +317,13 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     placeholder: `Which ${inText(name)}?`,
     notesHint: 'What the source says, and where.',
     fields,
-    lists: list ? [{ key: OWN_LIST, label: list.many.toLowerCase(), one: list.one, many: list.many, fields: list.fields, ...(list.groupBy ? { groupBy: list.groupBy } : {}), onFace: true }] : [],
+    lists: [...(matched ? [matched] : []), ...(list ? [{ key: OWN_LIST, label: list.many.toLowerCase(), one: list.one, many: list.many, fields: list.fields, ...(list.groupBy ? { groupBy: list.groupBy } : {}), onFace: !matched }] : [])],
     abilities: { status: tested, parts: false, holds: d.holds === true, plan: planned, tags: true },
     // The status by the badge as a problem's, the plan where a feature's is: the priority there unless a status is, the
     // rest at the foot.
     face: { ...(tested ? { head: 'validation' } : planned ? { head: 'priority' } : {}), rows: faceRows(d).filter((k) => mine.some((f) => f.key === k)), foot: planned ? [...(tested ? ['priority'] : []), 'impact', 'effort'] : [], ...(planned && tested ? { looks: { priority: 'word' as const } } : {}) },
     // Its fields, then its list and what it holds (§4.3: the type's own, then the abilities').
-    panel: [...(tested ? (['status', 'evidence'] as const) : []), ...(planned ? [{ section: 'plan', fields: PLAN_KEYS }] : []), ...(mine.length ? [{ section: 'details', fields: mine.map((f) => f.key) }] : []), ...(list ? ([`list:${OWN_LIST}`] as const) : []), ...(d.holds === true ? (['holds'] as const) : [])],
+    panel: [...(tested ? (['status', 'evidence'] as const) : []), ...(planned ? [{ section: 'plan', fields: PLAN_KEYS }] : []), ...(mine.length ? [{ section: 'details', fields: mine.map((f) => f.key) }] : []), ...(matched ? ([`list:${matched.key}`] as const) : []), ...(list ? ([`list:${OWN_LIST}`] as const) : []), ...(d.holds === true ? (['holds'] as const) : [])],
     otherLinks: 'links',
     relations: linksOf(d, plural),
   }

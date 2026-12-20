@@ -2,7 +2,7 @@
 // one (a `cardTypes/` doc); what a card of one is written with is ownCards.ts'. A card of it later in the same batch is built on the projection, whose types hold it (registry.ts' build);
 // nothing here writes the registry. Pure: no Firebase.
 import { typesInOrder } from '../model/cardTypes'
-import { fieldKeyFor, FIELD_PLACES, fieldsMax, isOwnTypeId, isTypeIcon, listOf, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TESTED_ROLES, givenFields, ROW_NAME, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type LinkSteps, type OwnFieldKind, type StoredField, type StoredList } from '../model/ownTypes'
+import { fieldKeyFor, FIELD_PLACES, fieldsMax, isOwnTypeId, isTypeIcon, listOf, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TESTED_ROLES, givenFields, matchedListOf, ROW_NAME, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type LinkSteps, type OwnFieldKind, type StoredField, type StoredList } from '../model/ownTypes'
 import { OWN_FACE_ROWS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, TITLE_MAX } from '../model/limits'
 import { kept, norm } from '../model/words'
 import { isOwnRef } from '../model/cardFields'
@@ -251,7 +251,7 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
   }
   const onCards: Write[] = []
   const onLenses: Write[] = []
-  const onEvidence: Write[] = []
+  const onHeld: Write[] = []
   if (args.holds !== undefined) {
     if (typeof args.holds !== 'boolean') refuse(UPDATE, 'holds is yes or no', 'give holds as true or false')
     if (args.holds !== (had.holds === true)) patch.holds = args.holds || DELETE
@@ -261,6 +261,14 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
   if (args.role !== undefined) {
     const role = roleGiven(UPDATE, args.role)
     if (role !== (ownTypeDef(had).role ?? null)) patch.role = role ?? DELETE
+    // No longer like a competitor: the features its cards list go, and what they were matched to.
+    if (matchedListOf(had.role) && !matchedListOf(role)) {
+      const of = new Set(ctx.ws.cards.filter((c) => c.type === had.id).map((c) => c.id))
+      onHeld.push(
+        ...ctx.ws.competitorFeatures.filter((f) => of.has(f.competitorId)).map((f): Write => ({ coll: 'competitorFeatures', id: f.id, del: true })),
+        ...ctx.ws.comparisons.filter((c) => of.has(c.competitorId)).map((c): Write => ({ coll: 'comparisons', id: c.id, del: true })),
+      )
+    }
   }
   const could: Given = { plan: had.plan === true, tested: had.tested === true }
   const can = { ...could }
@@ -273,7 +281,7 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
   // No longer tested: what was learned of its cards goes with their status.
   if (could.tested && !can.tested) {
     const of = new Set(ctx.ws.cards.filter((c) => c.type === had.id).map((c) => c.id))
-    onEvidence.push(...ctx.ws.evidence.filter((e) => of.has(e.nodeId)).map((e): Write => ({ coll: 'evidence', id: e.id, del: true })))
+    onHeld.push(...ctx.ws.evidence.filter((e) => of.has(e.nodeId)).map((e): Write => ({ coll: 'evidence', id: e.id, del: true })))
   }
   onCards.push(...listChange(ctx, had, args, patch))
   if (args.links !== undefined) {
@@ -303,7 +311,7 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
   return {
     op: UPDATE,
     label: `change card type ${String(after.name)}${n ? ` (${what} ${n} card${n === 1 ? '' : 's'}${patch.holds === DELETE ? ' held' : ''})` : ''}`,
-    writes: [{ coll: 'cardTypes', id: had.id, patch: { ...patch, updatedAt: ctx.now } }, ...onCards, ...onEvidence, ...onLenses],
+    writes: [{ coll: 'cardTypes', id: had.id, patch: { ...patch, updatedAt: ctx.now } }, ...onCards, ...onHeld, ...onLenses],
     ids: {},
     meta: { kind: 'card type' },
   }

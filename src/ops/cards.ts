@@ -2,7 +2,7 @@
 // same writes data/cards.ts made before it wrapped them. Every cascade is read from the snapshot (R5), never passed in.
 import { CARD, CARD_TYPES, TITLE_MAX, type AnyType, type Card, type CardFields, type CardType } from '../model/cards'
 import { type Edge, type EdgeKind } from '../model/edges'
-import { faceList, isScored, linkKindFor, typeCan, typeDef } from '../model/cardTypes'
+import { hasOwnList, isScored, linkKindFor, typeCan, typeDef } from '../model/cardTypes'
 import { CANVAS, kindOf, type Label } from '../model/labels'
 import { labelBox } from '../model/labelBox'
 import { TEXT_NAMES } from './text'
@@ -451,7 +451,7 @@ export function duplicatePlan(ctx: OpCtx, args: DuplicateArgs): { plan: Plan; id
   }
   // Its list's rows come with it (phase 4.3), new rows on the copy: as they were copied, or as they are now; none when
   // its type has no list any more.
-  const listed = new Set(list.filter((c) => faceList(c.type)).map((c) => c.id))
+  const listed = new Set(list.filter((c) => hasOwnList(c.type)).map((c) => c.id))
   for (const row of (args.source?.rows ?? ws.listRows ?? []).filter((x) => listed.has(x.cardId)))
     writes.push({ coll: 'items', id: ctx.newId(), set: { cardId: made.get(row.cardId)!, list: row.list, values: { ...row.values }, createdAt: now, updatedAt: now } })
   const texts: string[] = []

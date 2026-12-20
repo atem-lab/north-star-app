@@ -78,7 +78,8 @@ export function retype(ws: RetypeWs, cardId: string, toId: string): Retype {
   if (ws.cards.some((c) => (c.memberIds as string[] | undefined)?.includes(card.id))) return { ok: false, why: 'it is in a package', fix: 'take it out of its package first' }
   if (ws.edges.some((e) => e.kind === 'part-of' && (e.fromId === card.id || e.toId === card.id))) return { ok: false, why: 'it has parts, or is a part of another card', fix: 'take the parts apart first' }
   const items = ws.competitorFeatures.filter((f) => f.competitorId === card.id).length
-  if (items) return { ok: false, why: `it has ${items} feature${items === 1 ? '' : 's'} listed`, fix: 'delete its features first, or keep it a competitor' }
+  // To a type that lists features too (a competitor and one like it, D-525) they stay with the card.
+  if (items && !to.lists.some((l) => l.matches)) return { ok: false, why: `it has ${items} feature${items === 1 ? '' : 's'} listed`, fix: 'delete its features first, or keep it a competitor' }
   const matched = ws.comparisons.filter((m) => m.featureId === card.id).length
   if (matched) return { ok: false, why: `it is matched to ${matched} competitor feature${matched === 1 ? '' : 's'}`, fix: 'unmatch them first' }
 

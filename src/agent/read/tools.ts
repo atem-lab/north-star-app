@@ -1,7 +1,7 @@
 // The read tools (agent.md §4.4): search, query, get, view, neighbours, read_document, whats_new, and where_am_i for the
 // context's last part. Each is `(ws, ids, args) → { text, more? }`, pure over the snapshot; text stays under ~8k tokens
 // (§7.2 point 4), paged, saying how to narrow. Workspace text is inside <workspace_content> wrappers.
-import { faceList, hasField, hasRole, isMatched, typeCan, typeDef, typeWord } from '../../model/cardTypes'
+import { matchedList, hasField, hasRole, isMatched, typeCan, typeDef, typeWord } from '../../model/cardTypes'
 import { FOR } from '../../model/edges'
 import { linkGraph } from '../../model/graph'
 import { isOnPlane, type Card, ALL_TYPES, ALL_STATUSES, PRIORITIES } from '../../model/cards'
@@ -679,7 +679,7 @@ function cardText(ws: ReadWs, ids: Ids, d: Derived, c: Card, full: boolean): str
     const tree = packageTree(c, ws.cards, ws.edges)
     lines.push(`holds (${tree.length}):`, ...tree.slice(0, full ? 60 : 10).map((r) => `${'  '.repeat(r.depth + 1)}- ${ids.short('card', r.card.id)} ${r.card.type} ${q(r.card.title, 50)}`))
   }
-  if (faceList(c.type)) {
+  if (matchedList(c.type)) {
     const feats = d.featuresOf.get(c.id) ?? []
     if (feats.length) {
       lines.push(`their features (${feats.length}):`)

@@ -120,7 +120,7 @@ describe('changing a card’s type', () => {
 })
 
 describe('the card types door', () => {
-  const ws = { wid: 'w1', workspace: { name: 'W' }, cardTypes: [], cards: [], evidence: [] } as unknown as WorkspaceCtx
+  const ws = { wid: 'w1', workspace: { name: 'W' }, cardTypes: [], cards: [], evidence: [], competitorFeatures: [] } as unknown as WorkspaceCtx
   const door = (editor = true) => h(WorkspaceContext.Provider, { value: makeStore(ws) }, h(CardTypesDoor, { editor }))
 
   it('shuts the window when the workspace is left (U1)', () => {
