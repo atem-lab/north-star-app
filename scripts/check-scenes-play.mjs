@@ -3,11 +3,17 @@
 // it. A scene's steps point at the real app by selector and by words, so a change to the UI can stop a lesson's demo
 // part way, saying nothing: eight had (a console's `done`, a wizard's tabs reading `02`, a chip's mark), found
 // 2026-11-17. About two minutes: by hand and in CI's own job, not in the write hook.
+// Played on the demo as it is built and shipped, not on the dev server: the build cuts the code into files that run in
+// another order, and every lesson stood black in the live app while the dev server's played (found 2026-12-20).
 //   npm run check:scenes -- wizard     only the scenes with `wizard` in their name
 // The long check (pictures of every scene in both themes, reduced motion, in a frame; about a quarter of an hour a
 // theme) is scripts/check-scenes.mjs: `npm run check:scenes:full`, which needs DEMO_URL and PUPPETEER_CORE.
-import { devServer, headless } from './headless.mjs'
-import { walk } from './lib.mjs'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { headless, previewServer } from './headless.mjs'
+import { root, walk } from './lib.mjs'
 
 const AT_ONCE = Number(process.env.CHECK_LIVE_AT_ONCE) || 4
 const READY_MS = 60000
@@ -18,7 +24,9 @@ const scenes = walk('src/demo/scenes', /\.tsx?$/)
   .sort()
 
 const { launch } = await headless('check:scenes')
-const server = await devServer()
+const dist = mkdtempSync(join(tmpdir(), 'north-star-demo-'))
+execFileSync('npx', ['vite', 'build', '-c', 'vite.demo.config.ts', '--outDir', dist, '--logLevel', 'error'], { cwd: root, env: { ...process.env, BASE_PATH: '/' }, stdio: ['ignore', 'ignore', 'inherit'] })
+const server = await previewServer(dist)
 const problems = []
 const browsers = []
 try {
@@ -56,6 +64,7 @@ try {
 } finally {
   await Promise.all(browsers.map((b) => b.close()))
   server.stop()
+  rmSync(dist, { recursive: true, force: true })
 }
 
 if (problems.length) {

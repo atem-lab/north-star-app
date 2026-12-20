@@ -29,6 +29,9 @@ export default defineConfig({
       input: { demo: 'demo.html' },
       output: {
         ...shared,
+        // In the order the source says, whatever file a module lands in: memory is started before Firestore's store is
+        // made (main.tsx), or every lesson stands black ("Firebase is not configured").
+        strictExecutionOrder: true,
         entryFileNames: 'assets/demo-[name]-[hash].js',
         chunkFileNames: (c) => (LIBS.includes(c.name) ? 'assets/[name]-[hash].js' : 'assets/demo-[name]-[hash].js'),
         assetFileNames: 'assets/demo-[name]-[hash][extname]',
