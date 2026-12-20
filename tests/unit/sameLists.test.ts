@@ -219,7 +219,7 @@ describe("own types, cards and items: the cleaners' fields are the rules' fields
   const itemValueKeys = words(rules.slice(rules.indexOf('function validItem(')).match(/d\.values\.keys\(\)\.hasOnly\(\[([^\]]*)\]\)/)?.[1] ?? '')
   const ownTypesSrc = read('src/model/ownTypes.ts')
   const opsSrc = read('src/ops/cardTypes.ts')
-  const rawType = { id: 'ct-partner', name: 'Partner', plural: 'Partners', tone: 'gold', icon: 'truck', meaning: 'Helps deliver it.', createdAt: 1, createdBy: 'u', updatedAt: 2, fields: [{ key: 'amount', label: 'Amount', kind: 'number', show: 'face' }, { key: 'size', label: 'Size', kind: 'choice', options: ['S', 'M'], show: 'panel' }] }
+  const rawType = { id: 'ct-partner', name: 'Partner', plural: 'Partners', tone: 'gold', icon: 'truck', meaning: 'Helps deliver it.', bundle: 'sales', createdAt: 1, createdBy: 'u', updatedAt: 2, fields: [{ key: 'amount', label: 'Amount', kind: 'number', show: 'face' }, { key: 'size', label: 'Size', kind: 'choice', options: ['S', 'M'], show: 'panel' }] }
 
   it('the rules list the keys', () => {
     expect(typeKeys.length).toBeGreaterThan(5)

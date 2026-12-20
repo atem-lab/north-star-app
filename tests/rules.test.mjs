@@ -1451,6 +1451,7 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   await deny("D-499 4.1: an own type's card holding more than 60", () => setDoc(at('cards', 'o5'), { type: 'ct-partner', title: 'x', pieceId: 'p1', x: 0, y: 0, memberIds: Array.from({ length: 61 }, (_, i) => `m${i}`), createdAt: 1, updatedAt: 1 }))
   await allow('D-523: a card type given a plan, and cards for it', () => updateDoc(at('cardTypes', 'ct-partner'), { plan: true, role: 'who', updatedAt: 6 }))
   await allow('D-525: a card type that can be tested, like a problem', () => updateDoc(at('cardTypes', 'ct-partner'), { tested: true, role: 'pain', updatedAt: 6 }))
+  await allow('D-530: a card type says the bundle it came with', () => updateDoc(at('cardTypes', 'ct-partner'), { bundle: 'sales', updatedAt: 7 }))
   await deny('D-523: a card type with a field nobody knows', () => updateDoc(at('cardTypes', 'ct-partner'), { pain: true, updatedAt: 6 }))
   await allow('D-499 4.1: a card type switched to hold cards', () => updateDoc(at('cardTypes', 'ct-partner'), { holds: true, updatedAt: 7 }))
   await allow('D-499 4.2: a card type given a list inside', () => updateDoc(at('cardTypes', 'ct-partner'), { list: { one: 'product', many: 'products', fields: [{ key: 'price', label: 'Price', kind: 'number' }, { key: 'kind', label: 'Kind', kind: 'choice', options: ['a', 'b'] }], groupBy: 'kind' }, updatedAt: 9 }))

@@ -65,6 +65,28 @@
   text-align: center;
 }
 
+/* A card type's square (D-530): a card's face in small, its tone a strip inside its left edge (as a card's, D-380), the
+   icon on top and the word at the foot, both on that left edge, so neither floats out of line with the other. */
+.row[data-face] {
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-2) var(--space-2) calc(var(--space-2) + var(--line-w-bold));
+  background: color-mix(in srgb, var(--tone) var(--mix-wash), var(--wash-2));
+  text-align: left;
+}
+
+.row[data-face]::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--line-w-bold);
+  background: var(--tone);
+}
+
+.row[data-face] .icon {
+  color: var(--tone);
+}
+
 .row[data-quick] .label {
   flex: none;
   min-width: 0;

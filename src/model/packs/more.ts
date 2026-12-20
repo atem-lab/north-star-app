@@ -7,7 +7,11 @@ import type { PackId } from './index'
 const choice = (key: string, label: string, options: string[], show: 'face' | 'panel' = 'panel'): StoredField => ({ key, label, kind: 'choice', options, show })
 const field = (kind: 'text' | 'long' | 'number', key: string, label: string, show: 'face' | 'panel' = 'panel'): StoredField => ({ key, label, kind, show })
 
-export const PACK_TYPES: Record<PackId, readonly CardTypeDoc[]> = {
+// Each with the bundle it is in (D-530), so a type brought from one says where it came from.
+const byBundle = (packs: Record<PackId, readonly CardTypeDoc[]>) =>
+  Object.fromEntries(Object.entries(packs).map(([id, types]) => [id, types.map((t) => ({ ...t, bundle: id }))])) as unknown as Record<PackId, readonly CardTypeDoc[]>
+
+export const PACK_TYPES: Record<PackId, readonly CardTypeDoc[]> = byBundle({
   product: [
     {
       id: 'ct-request',
@@ -113,4 +117,4 @@ export const PACK_TYPES: Record<PackId, readonly CardTypeDoc[]> = {
       links: [{ to: 'ct-deal', kind: 'relates' }],
     },
   ],
-}
+})

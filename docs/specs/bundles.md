@@ -40,7 +40,8 @@ always there; a bundle is not brought from a list of bundles but by a use case.
 - Unticked: that bundle's own types (by `bundle`) with no cards are deleted, with the links to them (D-517); those with
   cards stay and are said: `Bug stays: 4 cards`. The six with cards stay shown. Nothing is asked first: it is one step,
   undone by ⌘Z, and what stays is said in the page.
-- A type made here, or brought from my types or another workspace, is never taken by a use case.
+- A type made here is never taken by a use case. One brought from my types or another workspace keeps the bundle it
+  came with (its `bundle` travels with it), so it is that bundle's.
 
 ## 4. Where
 - **The card types window**, a page `What you do here` first under the side head: the use cases as boxes ticked in
@@ -72,8 +73,8 @@ Each its own commit, checked (tsc, unit, gallery, flows, situations, check:kit, 
 
 | Step | What |
 |---|---|
-| 1 | The signs into the catalog, in Çizgi (after D-528's catalog is committed). |
-| 2 | The `+` menu's faces and bundle heads; `bundle` on an own type (rules, test:rules), bringing sets it. |
+| 1 | **Done 2026-12-21.** The signs into the catalog, in Çizgi: src/ui/icons/types.tsx. |
+| 2 | **Done 2026-12-21.** The `+` menu's (and the right-click's `add here`) faces and bundle heads (the kit's `face` and `group` on a square); `TypeMark` a face too; `bundle` on an own type (rules, test:rules 1093/0), a bundle's types carry it. |
 | 3 | **Done 2026-12-21.** `uses` on the workspace (rules, test:rules 1092/0), the six shown by it (`shownSix`, `shownHolder`: the `+`, the right-click, the window's door, Settings, a card's retype, the agent's prompt, map and ops). |
 | 4 | The window's `What you do here` page, ticking and unticking (§3), Settings' row, the `+` door. |
 | 5 | The new workspace's tile (C2), the first visit's too. |

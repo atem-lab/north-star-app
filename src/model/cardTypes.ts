@@ -124,6 +124,9 @@ export type CardTypeDef = {
   meaning: string
   role?: TypeRole
   fixed: boolean
+  // The bundle a workspace's own type came with (D-530, a bundle's id: `product`); none, made here. The six's is
+  // Founder, being fixed (`bundleOf`).
+  bundle?: string
   // Where its cards are kept until phase 2 (one `cards` collection), and the fields its title and notes are stored in.
   collection: string
   titleKey: string

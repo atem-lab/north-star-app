@@ -5,6 +5,7 @@ import { Tabs } from '../primitives/Tabs'
 import type { PromptEntry } from '../foundation/promptModel'
 import { none } from '../../gallery/samples'
 import { MenuHead } from './MenuHead'
+import { TypeIcon } from '../icons/types'
 import { CommentIcon, CopyIcon, DeleteIcon, DuplicateIcon, EditIcon, FoldIcon, MoveIcon, OpenIcon } from '../icons/icons'
 
 const ADD: PromptEntry[] = [
@@ -18,6 +19,16 @@ const ADD: PromptEntry[] = [
   { key: 'sticky', label: 'sticky note', letter: 's', glyph: '▆', tone: 'var(--accent-yellow)', onSelect: none },
   { key: 'r', heading: '' },
   { key: 'existing', label: 'existing card…', letter: 'e', glyph: '⧉', hint: 'from another plane', onSelect: none },
+]
+
+// The `+` on a plane (D-530): card types as small faces under their bundles' names, a group three to a row.
+const TYPES: PromptEntry[] = [
+  ...([['customer', 'people'], ['problem', 'warn'], ['competitor', 'flag'], ['idea', 'bulb'], ['feature', 'box'], ['package', 'stack']] as const).map(([t, i]) => ({ key: t, label: t, quick: true, face: true, group: 'Founder', icon: <TypeIcon name={i} />, tone: `var(--type-${t})`, onSelect: none })),
+  { key: 'bug', label: 'Bug', quick: true, face: true, group: 'Product', icon: <TypeIcon name="bolt" />, tone: 'var(--type-fuchsia)', onSelect: none },
+  { key: 'release', label: 'Release', quick: true, face: true, group: 'Product', icon: <TypeIcon name="calendar" />, tone: 'var(--type-lime)', onSelect: none },
+  { key: 'supplier', label: 'Supplier', quick: true, face: true, group: 'Made here', icon: <TypeIcon name="truck" />, tone: 'var(--type-gold)', onSelect: none },
+  { key: 'h', heading: 'text' },
+  { key: 'heading', label: 'heading', glyph: 'T', onSelect: none },
 ]
 
 function Ticks() {
@@ -102,6 +113,7 @@ export default example({
       setup: (c) => c.click('[data-key="pick"]'),
       note: 'picked, the menu turns into its list where it is, the field ready to type in; Escape goes back to the squares',
     },
+    'card types as faces under their bundles (D-530)': { size: [480, 560], render: () => <div style={box('var(--size-md)')}><PromptPanel items={TYPES} ariaLabel="add" onClose={none} /></div> },
     'a short list: no field, letters jump': () => <div style={box()}><PromptPanel items={ADD} ariaLabel="add" onClose={none} /></div>,
     typed: {
       render: () => <div style={box()}><PromptPanel line items={ADD} ariaLabel="add" onClose={none} /></div>,

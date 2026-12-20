@@ -8,3 +8,8 @@ export const PACKS = [
   { id: 'sales', name: 'Sales', line: 'Accounts, deals and objections, beside the six.' },
 ] as const
 export type PackId = (typeof PACKS)[number]['id']
+export const isBundleId = (v: unknown): v is PackId => PACKS.some((p) => p.id === v)
+
+// The bundle a type is shown under (D-530: the `+` menu's heads): the six Founder, one brought from a bundle that
+// bundle, any other made here.
+export const bundleOf = (t: { fixed: boolean; bundle?: string }): string => (t.fixed ? 'Founder' : (PACKS.find((p) => p.id === t.bundle)?.name ?? 'Made here'))

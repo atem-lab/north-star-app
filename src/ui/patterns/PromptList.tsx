@@ -4,7 +4,7 @@
 // menus' panel (PromptPanel) is the `>` line over this; the finder and the guide hold it in their own shells.
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { PromptHead, PromptRow } from '../primitives/PromptRow'
-import { isHeading, pickable, squares, type How, type PromptEntry, type PromptItem } from '../foundation/promptModel'
+import { isHeading, pickable, squareGroups, squares, type How, type PromptEntry, type PromptItem } from '../foundation/promptModel'
 import styles from './PromptList.module.css'
 
 type Props = {
@@ -62,10 +62,20 @@ export function PromptList({ entries, picked, q, hitTone, role = 'menu', label, 
       onMouseDown={(e) => e.preventDefault()}
     >
       {pickable(entries).length === 0 && <p className={styles.empty}>{q ? 'no match' : (empty ?? 'Nothing here yet')}</p>}
-      {quick.length > 0 && (
-        <div className={styles.quick} role="none">
-          {quick.map(row)}
-        </div>
+      {squareGroups(quick).map((g) =>
+        g.name === undefined ? (
+          <div key="quick" className={styles.quick} role="none">
+            {g.items.map(row)}
+          </div>
+        ) : (
+          // Under its group's name (D-530: a bundle), three to a row whatever their number, so each group lines up.
+          <div key={`g:${g.name}`} role="none">
+            <PromptHead head={{ key: `g:${g.name}`, heading: g.name, count: g.items.length }} />
+            <div className={styles.quick} data-grouped role="none">
+              {g.items.map(row)}
+            </div>
+          </div>
+        ),
       )}
       {rest.map((e) => (isHeading(e) ? <PromptHead key={e.key} head={e} /> : row(e)))}
       {danger.length > 0 && (

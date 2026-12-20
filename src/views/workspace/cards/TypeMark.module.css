@@ -1,14 +1,23 @@
-/* A type's small card: a plane card's face in miniature (its tint over the raised ground, its round corner, its colour
-   as a line), the sign on it in the type's colour. Sized by the text it sits in. */
+/* A type's small card (D-530): a card's face in miniature as the `+` menu's squares are, its colour a strip inside the
+   left edge (as a card's, D-380) over its tint, the sign in the type's colour beside it. No frame round it. Sized by
+   the text it sits in. */
 .mark {
+  position: relative;
   display: inline-grid;
   place-items: center;
   width: 2.25em;
   height: 1.6em;
-  border: var(--line-w) solid color-mix(in srgb, var(--tone) var(--mix-soft), transparent);
-  border-radius: var(--space-1);
+  padding-left: var(--line-w-bold);
   background: color-mix(in srgb, var(--tone) var(--card-tint), var(--bg-raised));
   color: var(--tone);
+}
+
+.mark::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--line-w-bold);
+  background: var(--tone);
 }
 
 .mark > svg {

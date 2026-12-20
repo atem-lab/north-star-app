@@ -66,6 +66,7 @@ export const PromptRow = memo(function PromptRow({ item, id, picked, q, hitTone,
       data-faint={item.faint || undefined}
       data-sub={item.sub !== undefined || undefined}
       data-quick={item.quick || undefined}
+      data-face={(item.quick && item.face) || undefined}
       style={item.tone ? ({ '--tone': item.tone } as CSSProperties) : undefined}
       onPointerMove={() => !picked && onPoint(item.key)}
       onClick={(e) => onPick(item, { shift: e.shiftKey, alt: e.altKey })}

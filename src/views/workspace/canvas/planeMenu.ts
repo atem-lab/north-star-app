@@ -16,9 +16,9 @@ import { TEXT_ICON } from '../../../ui/icons/kinds'
 import { linkTone } from '../plane/PlaneLinks'
 import { clipboard, copyThese, deleteHere, onPlane, packageThese, pasteCopies, pasteSame, selectedIds, setSelection } from './selection'
 import { foldsOf } from '../../../model/cardInside'
+import { bundleOf } from '../../../model/packs'
 import { addableTypes, holderType, shownHolder, firstOwnType, isKnownType, typeCan, typeDef, typesInOrder, typeWord } from '../../../model/cardTypes'
 import { TypeIcon } from '../../../ui/icons/types'
-import { TypeMark } from '../cards/TypeMark'
 import { plural } from '../../../model/words'
 import { createElement } from 'react'
 
@@ -196,7 +196,7 @@ function emptyItems(c: Ctx): PromptEntry[] {
       ? [{ key: 'same', label: `the same ${clipboard.cards.length > 1 ? `${clipboard.cards.length} cards` : 'card'} here`, icon: icon(LinkIcon), onSelect: () => pasteSame(c.wid, c.plane, { cards: c.all, places: c.places, edges: c.edges }, [x, y]) }]
       : []),
     // A card of each type, side by side (D-482); the head says it goes where you pressed.
-    ...addableTypes().map((t) => ({ key: t.id, label: typeWord(t.id), quick: true, icon: createElement(TypeMark, { type: t.id }), letter: t.letter || undefined, tone: t.tone, onSelect: () => void card(t.id) })),
+    ...addableTypes().map((t) => ({ key: t.id, label: typeWord(t.id), quick: true, face: true, group: bundleOf(t), icon: createElement(TypeIcon, { name: t.icon }), letter: t.letter || undefined, tone: t.tone, onSelect: () => void card(t.id) })),
     { key: 'text', heading: 'text' },
     { key: 'heading', label: 'heading', icon: TEXT_ICON.heading, letter: 'h', onSelect: () => void text('heading') },
     { key: 'paragraph', label: 'paragraph', icon: TEXT_ICON.paragraph, letter: 'a', onSelect: () => void text('paragraph') },

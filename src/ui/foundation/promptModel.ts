@@ -34,6 +34,12 @@ export type PromptItem = {
   // What you do most (D-482, docs/specs/overlays.md §3): a square with its icon over its word, side by side with the
   // others at the top of the menu, before the rows.
   quick?: boolean
+  // A square drawn as a card's face (D-530): its tone a strip inside its left edge, the icon on top and the word at the
+  // foot, both on that one left edge (the `+` menu's card types).
+  face?: boolean
+  // The squares it lies with under one name (D-530: a card type's bundle, `Founder`): squares of a group side by side
+  // under its name and count, the groups in the order first met.
+  group?: string
   // Its key in the prompt: typed alone, it puts the item first (not shown, D-344).
   letter?: string
   // Red: something that can't be taken lightly.
@@ -69,6 +75,17 @@ export const labelText = (i: PromptItem) => text(i.label)
 export function squares(entries: PromptEntry[]): PromptItem[] {
   const quick = entries.filter((e): e is PromptItem => !isHeading(e) && !!e.quick && !e.danger)
   return quick.length > 1 ? quick : []
+}
+
+// The squares by their group (D-530), in the order first met; ungrouped ones are one group with no name.
+export function squareGroups(quick: PromptItem[]): { name?: string; items: PromptItem[] }[] {
+  const out: { name?: string; items: PromptItem[] }[] = []
+  for (const q of quick) {
+    const g = out.find((x) => x.name === q.group)
+    if (g) g.items.push(q)
+    else out.push({ name: q.group, items: [q] })
+  }
+  return out
 }
 
 // How a menu lays out what it shows (D-482): what you do most first (side by side), the rest as rows, deleting last

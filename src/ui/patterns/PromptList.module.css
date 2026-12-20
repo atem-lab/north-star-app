@@ -20,7 +20,8 @@
   margin-bottom: var(--space-2);
 }
 
-.quick:has(> :nth-child(5)) {
+.quick:has(> :nth-child(5)),
+.quick[data-grouped] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-flow: row;
 }

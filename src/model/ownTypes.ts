@@ -7,6 +7,7 @@
 // (`plan`), being tested with evidence (`tested`) or being like one of the six (`role`); no parts. Pure: no Firebase.
 import type { CardTypeDef, TypeField, TypeList, TypeRelation } from './cardTypes'
 import { FOUNDER_PACK } from './packs/founder'
+import { isBundleId } from './packs'
 import { FEATURE_EFFORTS, FEATURE_IMPACTS, FEATURE_PRIORITIES, VALIDATIONS } from './cardValues'
 import { LINK_KINDS, linkLabel, type KnownKind } from './edges'
 import { flat, kept, norm } from './words'
@@ -84,6 +85,8 @@ export type CardTypeDoc = {
   list?: StoredList
   // The links its cards are expected to have (phase 5, §4.4).
   links?: StoredLink[]
+  // The bundle it came with (D-530), a bundle's id; none, made here.
+  bundle?: string
   createdAt?: number
   createdBy?: string
   updatedAt?: number
@@ -311,6 +314,7 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     meaning: kept(d.meaning, OWN_TYPE_MEANING_MAX),
     ...((OWN_ROLES as readonly unknown[]).includes(d.role) ? { role: d.role as OwnRole } : {}),
     fixed: false,
+    ...(isBundleId(d.bundle) ? { bundle: d.bundle } : {}),
     collection: OWN_CARDS,
     titleKey: 'title',
     notesKey: 'body',
