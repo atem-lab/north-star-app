@@ -21,13 +21,23 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-20-type-like',
+    date: '2026-12-20',
+    title: 'Your own types, at work',
+    items: [
+      // D-525: a made type tested, and like one of the six.
+      { title: 'What it is like', tab: 'like', line: 'Make a type like a customer, a problem, a competitor or an idea: its cards link, count and compare as those do.', scene: 'card-type-like', lessons: ['card-types'] },
+      { title: 'Test your own types', tab: 'test', line: 'Tick `can be tested` on a type: its cards get a status, and evidence for and against.', scene: 'card-type-plan', lessons: ['card-types'] },
+    ],
+  },
+  {
     id: '2026-12-19-type-plan',
     date: '2026-12-19',
     title: 'Your own types, planned',
     items: [
       // D-523: the plan ability and the `who` role for a made type.
       { title: 'Rank cards of your own type', tab: 'plan', line: 'Tick `has a plan` on a type: its cards get a priority, an impact and an effort, and a new priorities deck takes them.', scene: 'card-type-plan', lessons: ['card-types'] },
-      { title: 'Cards for more than customers', tab: 'for', line: 'Tick `others are for it`: cards can be for a segment or a team, and a plane’s filter shows only theirs.', lessons: ['card-types'] },
+      { title: 'Cards for more than customers', tab: 'for', line: 'Make a type like a customer: cards can be for a segment or a team, and a plane’s filter shows only theirs.', lessons: ['card-types'] },
     ],
   },
   {

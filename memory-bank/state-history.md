@@ -2009,3 +2009,13 @@ ticked last.
   are for it` (`role: 'who'`: links to it are `for`, FOR lists it). Model, ops, agent, rules, window, lesson v6, two flows,
   a situation, gallery states. The rule (two more keys on a type) deployed and the app pushed the same day (the user's call).
 - test:rules was run from a copy on port 8180, since another program had 8080: 1057 passed, 0 failed.
+
+## Done (card types, phase 11: what a made type is like, D-525, 2026-12-20)
+- Commits 0f2501fb (11.1 tested), 527ef562 (11.2, 11.3 like a customer, a problem, a competitor, an idea), 1e9031e4 (11.4
+  starting points, `also`), b38b0f4c (11.5 features of a type like a competitor; the window's one choice), da4d32bc (11.6 the
+  agent), then 11.7 (examples, lesson v7 with its scene, what's new, a flow, a situation, docs). Not pushed, rules not deployed.
+- Checked: test:rules 1060/0, unit tests, all flows (86), all situations (138), the card type scenes, the live gallery, the
+  stub evals (149 tasks; types-18 to 21 new, on `medium-alike`); the window (dark, light), a problem-like and a competitor-like
+  card's panel and the matrix's setup looked at in the gallery.
+- The agent's prompt is at its 4k limit: what types like a problem are is said in the map and by `query`, not in the prompt.
+- Open: the two budgets (a workspace 958.6 of 958 KB, the card types window 11.4 of 11 KB).

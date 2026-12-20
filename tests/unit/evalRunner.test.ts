@@ -89,7 +89,7 @@ describe('every task', () => {
     for (const r of right.filter((x) => x.attempts[0].verdict === 'unjudged')) expect(TASKS.find((t) => t.id === r.id)!.graders.some((g) => /^(judge|pictureJudge)\(/.test(g.name)), r.id).toBe(true)
     const wrong = await runTasks(TASKS, { model: wrongModel })
     expect(wrong.filter((r) => r.attempts[0].pass).map((r) => r.id)).toEqual([])
-  }, 30_000)
+  }, 90_000)
 })
 
 describe('the stub model', () => {

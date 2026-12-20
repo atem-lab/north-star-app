@@ -227,25 +227,39 @@ const situations: Situation[] = [
     from: 'D-499',
   },
   {
-    name: 'card types: a type given a plan, and cards for it',
+    name: 'card types: a type given a plan and tested, like a problem',
     system: 'cards',
     page: 'workspace',
     path: '/workspaces/pazar?focus=p-lunch',
-    sees: 'The window on Supplier: `has a plan` and `others are for it` ticked, its card beside them rated; then in a problem’s panel, `supplier` among what it can be tied to.',
+    sees: 'The window on Supplier: `what it is like` says a problem, `can be tested` ticked with it, then `has a plan`, its card beside them rated and tested; then in an idea’s panel, what it solves picked from problems and suppliers.',
     steps: async (s) => {
       await openSupplier(s)
-      for (const label of ['Supplier has a plan', 'Other cards are for Suppliers']) {
-        const box = `[role=dialog] [aria-label="${label}"]`
-        await s.read(click, box)
-        await s.until(`${label} should be ticked`, () => s.read((sel) => document.querySelector(sel)?.getAttribute('aria-checked') === 'true', box))
-      }
+      const ticked = (label: string) => s.until(`${label} should be ticked`, () => s.read((sel) => document.querySelector(sel)?.getAttribute('aria-checked') === 'true', `[role=dialog] [aria-label="${label}"]`))
+      await s.read(click, '[role=dialog] [aria-label="What Supplier is like"]')
+      await s.until('a problem should be among what it can be like', () =>
+        s.read(() => {
+          const row = [...document.querySelectorAll<HTMLElement>('[role=option]')].find((e) => e.textContent?.includes('a problem'))
+          row?.click()
+          return !!row
+        }),
+      )
+      await ticked('Supplier can be tested')
+      await s.read(click, '[role=dialog] [aria-label="Supplier has a plan"]')
+      await ticked('Supplier has a plan')
       await s.key('Escape')
       await s.until('the window should close', () => s.read(() => !document.querySelector('[role=dialog]')))
-      await openCard(s, 'r-greasy', 'Delivery lunch is greasy')
-      await s.until('its panel should offer a supplier', () => s.read(() => [...document.querySelectorAll('aside[role=dialog] button')].some((b) => b.textContent?.trim().toLowerCase().replace(/^\+\s*/, '') === 'supplier')))
+      await openCard(s, 'i-preorder', 'Home cooks sell')
+      await s.until('its problem should be there to pick', () =>
+        s.read(() => {
+          const b = [...document.querySelectorAll<HTMLElement>('aside[role=dialog] button')].find((e) => e.textContent?.trim().toLowerCase().replace(/^\+\s*/, '') === 'problem')
+          b?.click()
+          return !!b
+        }),
+      )
+      await s.until('the list should take suppliers beside problems', () => s.read(() => [...document.querySelectorAll('input, textarea')].some((i) => /problems, suppliers/i.test(i.getAttribute('placeholder') ?? ''))))
     },
     covers: [],
-    from: 'D-523',
+    from: 'D-523, D-525',
   },
   {
     name: 'card types: a matrix of every card of one, its list unfolded into rows',

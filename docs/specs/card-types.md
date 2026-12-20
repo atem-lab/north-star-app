@@ -518,7 +518,7 @@ Left: the agent offering a pack, the product page's words.
 
 Not in this phase: the other roles; decks made before don't take a planned type by themselves (their setup adds it).
 
-**Phase 11: what a made type is like (D-525, planned 2026-12-20).** The six have a meaning the app works with (§4.5). A
+**Phase 11: what a made type is like (D-525, built 2026-12-20; its rules not deployed).** The six have a meaning the app works with (§4.5). A
 made type gets one by a single choice, `what it is like`: a customer, a problem, a competitor, an idea, or nothing. It
 takes the place of phase 10's `others are for it`. The app asks "which types are like this", never "which is the one".
 
@@ -531,6 +531,9 @@ takes the place of phase 10's `others are for it`. The app asks "which types are
 | 11.5 | **A type like a competitor keeps a competitor's features**, by category, each matched to one of ours. It may have a list of its own beside them; its face shows the features. | model/ownTypes.ts, ops/features.ts, panels/ |
 | 11.6 | **The agent**: says what each type is like and sets it, adds evidence, reads what's missing; its guides hold for types like a problem or an idea. Evals with it. | agent/, ops/registry.ts, evals/ |
 | 11.7 | **Lesson, what's new, flows, a situation, docs.** | onboarding/, tests/ |
+
+Built as planned, with two more things seen on the way: asked for problems, the agent is told of the types like one that its
+list left out; and no longer like a competitor, a type's listed features go, asked first.
 
 The six stay as they are: a test holds their links, panels and card lines to today's before anything moves.
 

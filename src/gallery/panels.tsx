@@ -126,6 +126,29 @@ export const DEALS_TABLE = dealsIn(P.table, {
 // segment, and the same on Pazar's deck as priorities.
 export const PROJECT: CardTypeDoc = { id: 'ct-project', name: 'Project', tone: 'lime', icon: 'target', meaning: 'Work we plan beside the product.', plan: true, createdAt: 1, fields: [{ key: 'owner', label: 'Owner', kind: 'text', show: 'face' }] }
 export const SEGMENT: CardTypeDoc = { id: 'ct-segment', name: 'Segment', tone: 'fuchsia', icon: 'people', meaning: 'A group of people we plan for.', role: 'who', createdAt: 2 }
+// Types like two of the six (D-525): a headache, like a problem, tested; a substitute, like a competitor, its features
+// listed beside a list of its own. On 02 Product, where ours are to match them to.
+export const HEADACHE: CardTypeDoc = { id: 'ct-headache', name: 'Headache', tone: 'slate', icon: 'flag', meaning: 'A problem our own staff have.', role: 'pain', tested: true, createdAt: 3 }
+export const SUBSTITUTE: CardTypeDoc = { id: 'ct-substitute', name: 'Substitute', tone: 'sand', icon: 'box', meaning: 'What people use instead of any app.', role: 'rival', createdAt: 4, list: { one: 'Cost' } }
+export const HEADACHE_CARD: Card = { id: 'o-ache', type: 'ct-headache' as Card['type'], pieceId: P.product, title: 'Paper orders get lost at noon', x: 0, y: 625, validation: 'testing', values: { validation: 'testing' } }
+export const SUBSTITUTE_CARD: Card = { id: 'o-phone', type: 'ct-substitute' as Card['type'], pieceId: P.product, title: 'Calling the restaurant', x: 225, y: 625 }
+export const withAlike = (ws: Ws): Ws => {
+  showOwnTypes([ownTypeDef(HEADACHE), ownTypeDef(SUBSTITUTE)])
+  const ours = ws.cards.find((c) => c.type === 'feature')!
+  return {
+    ...ws,
+    cardTypes: [HEADACHE, SUBSTITUTE],
+    cards: [...ws.cards, HEADACHE_CARD, SUBSTITUTE_CARD],
+    evidence: [...ws.evidence, { id: 'ev-ache', nodeId: HEADACHE_CARD.id, nodeType: HEADACHE_CARD.type, kind: 'observation', text: 'Two of nine orders gone on Tuesday', stance: 'supports', createdAt: 1 }],
+    competitorFeatures: [
+      ...ws.competitorFeatures,
+      { id: 'cf-talk', competitorId: SUBSTITUTE_CARD.id, name: 'Ask for anything', category: 'Ordering', createdAt: 1 },
+      { id: 'cf-later', competitorId: SUBSTITUTE_CARD.id, name: 'Pay when it comes', category: 'Paying', createdAt: 2 },
+    ],
+    comparisons: [...ws.comparisons, { id: `${ours.id}_${SUBSTITUTE_CARD.id}`, featureId: ours.id, competitorId: SUBSTITUTE_CARD.id, competitorFeatureId: 'cf-talk' }],
+    listRows: [...(ws.listRows ?? []), { id: 'row-call', cardId: SUBSTITUTE_CARD.id, list: 'rows', values: { name: 'Ten minutes on hold' }, createdAt: 1 }],
+  }
+}
 export const PROJECT_CARD: Card = { id: 'o-oven', type: 'ct-project' as Card['type'], pieceId: P.product, title: 'A second oven', x: 0, y: 450, priority: 'P1', impact: 'high', effort: 'S', values: { owner: 'Ana', priority: 'P1', impact: 'high', effort: 'S' } }
 export const SEGMENT_CARD: Card = { id: 'o-night', type: 'ct-segment' as Card['type'], pieceId: P.product, title: 'Night shift', x: 225, y: 450 }
 export const withPlanned = (ws: Ws): Ws => {

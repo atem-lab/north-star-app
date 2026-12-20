@@ -49,6 +49,12 @@ const PLANNED = {
     { id: 'k-first', kind: 'kanban', x: 0, y: 900, w: 1200, h: 700, name: '02 First', kanban: { cols: [{ id: 'todo', name: 'todo' }], holds: 'cards', colField: 'effort', rowField: 'impact', source: { rules: [{ field: 'type', values: ['feature', 'ct-project'] }], items: [] } } },
   ],
 }
+// D-525: a type like a competitor, with a card that lists no feature yet.
+const ALIKE = {
+  ...LUNCH,
+  cardTypes: [{ id: 'ct-substitute', name: 'Substitute', tone: 'sand', role: 'rival', createdAt: 1 }],
+  cards: [{ id: 's-phone', type: 'ct-substitute', pieceId: 'p-lunch', title: 'Calling the kitchen', x: 600, y: 100 }],
+}
 const PANEL = 'aside[role=dialog]'
 const panelSays = (f, words) => f.read((sel, w) => [...document.querySelectorAll(sel)].at(-1)?.textContent.includes(w) ?? false, PANEL, words)
 // A card's panel by a press on it; an unfolded holder only on its band, as a package.
@@ -401,6 +407,25 @@ export default [
       await f.click(row)
       const left = [f.ids.cards['A second oven'], f.ids.cards['Night shift']].sort().join()
       await f.until('only the oven and the night shift are left', async () => (await cardsShown(f)).sort().join() === left, 5000)
+    },
+  },
+  {
+    name: 'D-525 a type like a competitor: a feature typed in its card’s panel is listed, ⌘Z takes it away',
+    seed: ALIKE,
+    open: lunchFocus,
+    async run(f) {
+      seeded(f)
+      await openPanel(f, 'Calling the kitchen')
+      const n = await steps(f)
+      await f.click(`${PANEL} button::-p-text(+ feature)`)
+      await f.tick(300)
+      await f.page.keyboard.type('Ask for anything')
+      await f.key('Enter')
+      await f.until('it is listed, one undo step', async () => (await steps(f)) === n + 1 && (await panelSays(f, 'Ask for anything')), 5000)
+      await f.key('Escape')
+      await f.tick(300)
+      await undo(f)
+      await f.until('⌘Z: gone', async () => (await steps(f)) === n && !(await f.read(() => document.body.textContent.includes('Ask for anything'))), 5000)
     },
   },
   {

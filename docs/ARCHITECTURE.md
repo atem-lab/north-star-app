@@ -92,7 +92,7 @@ workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), m
                         canvas; w/h stay the window's, D-228), and its kind's setup: matrix?, table?, documents?, docId?,
                         kanban?, timeline?                                       (D-176, D-180, D-204, D-209, D-232, D-251, D-262)
                         matrix = {rows, cols, cell (scale|number|text), steps[{id, glyph, label, tone}], unit?, notRelevant?,
-                        confidence?, reading?}; an axis = {type?, plane?, hide?[], items[{id, name? | cardType, cardId}], noun?,
+                        confidence?, reading?}; an axis = {type?, also?[] (own types that join it, D-525), plane?, hide?[], items[{id, name? | cardType, cardId}], noun?,
                         unfold? ('criteria', or 'list': a made type's rows, its cells filed under `card~row`, D-499), open?[] (D-249)}
                         table = {rows: {rules[{field (plane|type|status|tag|title), not?, values[]}], hide?[], items[]},
                         manual?, cols[{id, field? | name, kind (scale|number|text|check), steps?, unit?}], sort?{col, desc?}} (D-209)
@@ -118,7 +118,7 @@ workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), m
   cardTypes/{ct-…}      name (≤ 30), plural?, tone (one of six own colours), icon?, meaning? (≤ 300), fields[{key, label,
                         kind (text|long|number|choice), options? (≤ 40), show? (face|panel)}] (≤ 24), holds? (its cards
                         hold others as a package, phase 4.1), plan? (its cards' priority, impact and effort, in their
-                        `values`, D-523), role? (`who`: others are for it, D-523), list? {one, many?, fields[] (≤ 6, a field's shape), groupBy?
+                        `values`, D-523), tested? (true: a status, kept in its cards' `values`, and evidence, D-525), role? (what it is like: `who` a customer, `pain` a problem, `rival` a competitor, `bet` an idea, D-525), list? {one, many?, fields[] (≤ 6, a field's shape), groupBy?
                         (a choice field's key)} (a list inside its cards, phase 4.2), createdAt, createdBy,
                         updatedAt: a workspace's own card type (D-502, D-499 phase 3), owners and editors write it
   items/{id}            cardId, list ('features' | 'rows'), values, createdAt, updatedAt: a list's rows kept apart from

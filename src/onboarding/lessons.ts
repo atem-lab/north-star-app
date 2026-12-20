@@ -341,14 +341,15 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'card-types', v: 6, format: 'lesson', roles: ALL, area: 'planes', since: 'D-499, D-517, D-522, D-523',
+    id: 'card-types', v: 7, format: 'lesson', roles: ALL, area: 'planes', since: 'D-499, D-517, D-522, D-523, D-525',
     trigger: [{ event: 'types-open' }],
     pages: [
       { title: 'Kinds of card', tab: 'types', body: "Each card is of a type: its name, colour, fields and what it can do. The Founder pack's six are here to read; your workspace's own sit under them.", scene: 'kind-types' },
       { roles: EDITORS, title: 'Make your own', tab: 'own', body: '`+ new type` names one, or `describe it` and the agent shows you one first. Give it a colour, a sign and fields, on the card or in its panel. A change reaches every card of it.', scene: 'card-type-make' },
       { roles: EDITORS, title: 'Bring some in', tab: 'bring in', body: "`+ bring types in` takes ready ones: a pack for product work, research or sales, types you kept, or another workspace's. `keep` at a type's foot puts it among yours.", scene: 'card-type-bring' },
       { roles: EDITORS, title: 'What it can do', tab: 'can do', body: '`holds cards` lets its cards hold others, as a package does. `a list inside` gives each card rows of its own, like products or people, with their own fields.', scene: 'card-type-abilities' },
-      { roles: EDITORS, title: 'Plan them, or plan for them', tab: 'plan', body: '`has a plan` gives its cards a priority, an impact and an effort, so a priorities deck ranks them. `others are for it` lets cards be for one, as for a customer, and the filter shows only those.', scene: 'card-type-plan' },
+      { roles: EDITORS, title: 'Plan and test them', tab: 'plan', body: '`has a plan` gives its cards a priority, an impact and an effort, so a priorities deck ranks them. `can be tested` gives them a status, and evidence for and against.', scene: 'card-type-plan' },
+      { roles: EDITORS, title: 'What it is like', tab: 'like', body: 'Say a type is like a customer, a problem, a competitor or an idea, and its cards link, count and compare as those do: ideas solve a complaint, features match a substitute’s.', scene: 'card-type-like' },
       { roles: EDITORS, title: 'How they link', tab: 'links', body: '`how they link` is a map of every type. Drag from a type of your own to another, then press the word on the line: its kind, and whether every card needs one. Cards made next follow it.', scene: 'card-type-map' },
       { roles: EDITORS, title: 'Taking things away', tab: 'delete', body: 'Deleting a field asks first when cards hold a value in it. A type goes only once no card is of it: `change type` moves them first.', scene: 'card-type-delete' },
     ],

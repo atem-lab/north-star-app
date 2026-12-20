@@ -1,5 +1,5 @@
 import { example } from '../../../gallery/example'
-import { knowOwnType, PROJECT, RELEASE, REVENUE, SEGMENT, SUPPLIER } from '../../../gallery/panels'
+import { HEADACHE, knowOwnType, PROJECT, RELEASE, REVENUE, SEGMENT, SUBSTITUTE, SUPPLIER } from '../../../gallery/panels'
 import { showOwnTypes } from '../../../model/cardTypes'
 import { ownTypeDef, type CardTypeDoc } from '../../../model/ownTypes'
 import { TypeSample } from './TypeSample'
@@ -22,6 +22,8 @@ export default example({
     'a list inside': () => <Shown type={SUPPLIER} />,
     'holds cards': () => <Shown type={RELEASE} />,
     'has a plan': () => <Shown type={PROJECT} />,
-    'others are for it': () => <Shown type={SEGMENT} />,
+    'like a customer: others are for it': () => <Shown type={SEGMENT} />,
+    'like a problem, tested': () => <Shown type={HEADACHE} />,
+    'like a competitor, its features listed': () => <Shown type={SUBSTITUTE} />,
   },
 })

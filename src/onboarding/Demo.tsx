@@ -34,7 +34,7 @@ BUILT.push('deck-filter', 'task-panel', 'task-learned', 'card-deck', 'priorities
 // O13: the side nav's pages, together, canvases.
 BUILT.push('sidenav-fit', 'peers-cursors', 'follow', 'thread', 'threads-panel', 'canvases')
 // Card types (D-499): the kind guide's row, a card made another type, the window and a made type's card.
-BUILT.push('kind-types', 'card-retype', 'card-type-make', 'card-type-bring', 'card-type-delete', 'card-type-abilities', 'card-type-plan', 'card-type-map', 'card-type-lens', 'own-card-made')
+BUILT.push('kind-types', 'card-retype', 'card-type-make', 'card-type-bring', 'card-type-delete', 'card-type-abilities', 'card-type-plan', 'card-type-like', 'card-type-map', 'card-type-lens', 'own-card-made')
 // Media (D-515).
 BUILT.push('media-place', 'media-use', 'media-video', 'media-recording', 'media-pins', 'media-part', 'media-words')
 const playable = (scene: string) => (BUILT.includes(scene) ? scene : 'plane-drag')

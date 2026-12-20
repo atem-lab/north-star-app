@@ -9552,3 +9552,30 @@ recordings' words went to 4.3 KB, their budget from 4 to 5 (the user's call): co
 **Seen on the way.** The fields of a made type were drawn as the browser's own white boxes in a card's panel since they were
 built; they are the kit's quiet fields now, as a competitor's are.
 **Not yet.** The paid runs on real models (with D-499's 6.5); the user to see it.
+
+### D-524 · 2026-12-19 · Media M5, a site's picture kept over time: another session's, its entry is on the branch `media-m5` and replaces this line when merged
+
+### D-525 · 2026-12-20 · Built, its rules not deployed (the user: "evet, phase 11'i planla ve yap, pushlamadan devam et"): what a person's own card type is like, and testing it (D-499's phase 11)
+**What.** One choice in the card types window, `what it is like`: nothing, a customer, a problem, a competitor or an idea. It
+takes the place of D-523's `others are for it`. And a tick, `can be tested`: a status, and evidence for and against.
+**Why.** D-523 held the other roles back because skills, templates and text were written for the six. The user: "bunu
+düzgün yapmanın nesi kötü peki?" So the app now asks "which types are like this", never "which is the one".
+**Rules.**
+- Four can be picked (`OWN_ROLES`: `who`, `pain`, `rival`, `bet`). None for a feature or a package: what was tied to those
+  two is an ability (`plan`, `holds`), and asks the ability.
+- A link between two types gets the kind the six have for those meanings: an experiment like an idea `solves` a complaint
+  like a problem. The types' own words come first. What one of the six needs is met by a type like it.
+- Like a problem or an idea, `can be tested` is switched on with it; it can be switched off.
+- The status is kept in the card's `values` (`validation`), as a plan is; evidence as a problem's. Switched off, both go in
+  the same step, asked first.
+- Like a competitor, its cards list features, by category, each matched to one of ours, with a competitor's own code and
+  data. It may have its own list too: the face shows the features, the panel both. No longer like one, the features and
+  their matches go, asked first. Changed into a competitor, a card keeps them.
+- A new competitors table, a compare, pain or score matrix and their axes take every type like those (`also` on an axis, the
+  workspace's own types only). Ones made before don't change.
+- The agent reads and sets all of it. Asked for problems alone, its list says which types like one it left out.
+- The six are held by a test to the links, panels, card lines and templates they had the day before.
+**Not chosen.** A role per meaning beyond the six's; one type taking two.
+**Checked.** test:rules 1060/0, unit tests (typesLike), four stub tasks (types-18 to 21) each with a wrong answer that fails, a
+flow, a situation, two lesson pages with their scenes.
+**Not yet.** The rules' deploy, the paid runs on real models (with D-499's 6.5), the user to see it.
