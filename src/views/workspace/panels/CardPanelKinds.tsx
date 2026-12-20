@@ -40,7 +40,7 @@ import { CommitField } from '../../../ui/primitives/CommitField'
 import { Label } from '../../../ui/primitives/Label'
 import { CATEGORY_MAX, FACT_MAX, CRITERION_MAX, LONG_TEXT_MAX, REGION_MAX, TITLE_MAX, URL_MAX } from '../../../model/limits'
 import { cardName } from '../../../model/cardName'
-import { typeDef } from '../../../model/cardTypes'
+import { andLike, isLike, typeDef } from '../../../model/cardTypes'
 
 // The cards a list's rows may be matched to (a competitor's feature ≈ one of ours, D-164): of the type its list
 // matches, on the plane it's looked at on, brought ones too (D-281).
@@ -421,9 +421,9 @@ export function RestsOn({ card, cards, editor }: P) {
   const { wid, edges, evidence } = useWs()
   const picker = usePicker()
   const byId = new Map(cards.map((c) => [c.id, c]))
-  // What it rests on is the type it's expected to link to (a feature's idea, D-499).
+  // What it rests on is the type it's expected to link to (a feature's idea, D-499), or one like it (D-525).
   const on = typeDef(card.type).relations.find((r) => r.expected)?.to
-  const ideaLinks = edges.filter((e) => !!on && e.kind !== FOR && e.kind !== 'part-of' && ((e.fromId === card.id && e.toType === on) || (e.toId === card.id && e.fromType === on)))
+  const ideaLinks = edges.filter((e) => !!on && e.kind !== FOR && e.kind !== 'part-of' && ((e.fromId === card.id && isLike(e.toType, on)) || (e.toId === card.id && isLike(e.fromType, on))))
   const ideas = ideaLinks.map((e) => ({ e, c: byId.get(e.fromId === card.id ? e.toId : e.fromId) })).filter((x): x is { e: typeof x.e; c: Card } => !!x.c)
   const sure = confidenceFor(card, cards, edges)
   const parent = edges.find((e) => e.kind === 'part-of' && e.fromId === card.id)
@@ -462,7 +462,7 @@ export function RestsOn({ card, cards, editor }: P) {
         <CardPicker
           card={card}
           cards={cards}
-          types={on ? [on] : []}
+          types={on ? andLike(on) : []}
           exclude={new Set([card.id, ...ideas.map((x) => x.c.id)])}
           onPick={picker.pick((c: Card) => createEdge(wid, card, c, 'inspired-by'))}
           onClose={picker.close}

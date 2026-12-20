@@ -2,7 +2,7 @@
 // one (a `cardTypes/` doc); what a card of one is written with is ownCards.ts'. A card of it later in the same batch is built on the projection, whose types hold it (registry.ts' build);
 // nothing here writes the registry. Pure: no Firebase.
 import { typesInOrder } from '../model/cardTypes'
-import { fieldKeyFor, FIELD_PLACES, fieldsMax, isOwnTypeId, isTypeIcon, listOf, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, givenFields, ROW_NAME, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type LinkSteps, type OwnFieldKind, type StoredField, type StoredList } from '../model/ownTypes'
+import { fieldKeyFor, FIELD_PLACES, fieldsMax, isOwnTypeId, isTypeIcon, listOf, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TESTED_ROLES, givenFields, ROW_NAME, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type LinkSteps, type OwnFieldKind, type StoredField, type StoredList } from '../model/ownTypes'
 import { OWN_FACE_ROWS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, TITLE_MAX } from '../model/limits'
 import { kept, norm } from '../model/words'
 import { isOwnRef } from '../model/cardFields'
@@ -28,7 +28,7 @@ export type CreateCardTypeArgs = {
   plan?: boolean
   // Its cards are tested: a status, evidence for and against (D-525).
   tested?: boolean
-  // `who`: its cards are who others are for, as a customer's are (D-523).
+  // What it is like (D-525): `who` a customer, `pain` a problem, `rival` a competitor, `bet` an idea.
   role?: string
   // A list inside its cards (phase 4.2): what a row is called, its fields besides its name, the choice it's grouped by
   // (by label).
@@ -83,10 +83,10 @@ function givenRoom(op: string, can: Given, fields: StoredField[]) {
   if (same) refuse(op, `its field ${same.label} stands where its ${words} ${given.length === 1 ? 'goes' : 'go'}`, 'delete that field first; what its cards held in it goes too')
 }
 
-// What a type is for, as given: one of OWN_ROLES, or null (nothing).
+// What a type is like, as given: one of OWN_ROLES, or null (nothing).
 function roleGiven(op: string, v: unknown): string | null {
   if (v === null || (OWN_ROLES as readonly unknown[]).includes(v)) return v as string | null
-  refuse(op, `${String(v)} isn't something a type can be for`, `${OWN_ROLES.join(', ')}, or null`)
+  refuse(op, `${String(v)} isn't something a type can be like`, `${OWN_ROLES.join(', ')}, or null`)
 }
 
 export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
@@ -104,8 +104,9 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
   const id = typeIdFor(name, mine.map((t) => t.id))
   const tone = (OWN_TONES as readonly string[]).includes(String(args.tone)) ? String(args.tone) : OWN_TONES[mine.length % OWN_TONES.length]
   const given = Array.isArray(args.fields) ? args.fields : []
-  const can = { plan: args.plan === true, tested: args.tested === true }
   const role = args.role === undefined ? null : roleGiven(OP, args.role)
+  // Made like a problem or an idea, it is tested too, unless told not to be (D-525).
+  const can = { plan: args.plan === true, tested: args.tested ?? TESTED_ROLES.includes(role ?? '') }
   const keys: string[] = []
   const fields = placed(
     given.flatMap((f) => {
@@ -257,21 +258,22 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
     // Switched off: each card of it lets go of what it held, in the same step (the cards it held stay where they are).
     if (!args.holds && had.holds) for (const c of ctx.ws.cards) if (c.type === had.id && c.memberIds?.length) onCards.push({ coll: 'cards', id: c.id, patch: { memberIds: DELETE, updatedAt: ctx.now } })
   }
+  if (args.role !== undefined) {
+    const role = roleGiven(UPDATE, args.role)
+    if (role !== (ownTypeDef(had).role ?? null)) patch.role = role ?? DELETE
+  }
   const could: Given = { plan: had.plan === true, tested: had.tested === true }
   const can = { ...could }
   for (const k of ['plan', 'tested'] as const) {
     if (args[k] !== undefined && typeof args[k] !== 'boolean') refuse(UPDATE, `${k} is yes or no`, `give ${k} as true or false`)
-    can[k] = args[k] ?? could[k]
+    // Made like a problem or an idea, it is tested too, unless told not to be (D-525).
+    can[k] = args[k] ?? (could[k] || (k === 'tested' && TESTED_ROLES.includes(String(patch.role))))
     if (can[k] !== could[k]) patch[k] = can[k] || DELETE
   }
   // No longer tested: what was learned of its cards goes with their status.
   if (could.tested && !can.tested) {
     const of = new Set(ctx.ws.cards.filter((c) => c.type === had.id).map((c) => c.id))
     onEvidence.push(...ctx.ws.evidence.filter((e) => of.has(e.nodeId)).map((e): Write => ({ coll: 'evidence', id: e.id, del: true })))
-  }
-  if (args.role !== undefined) {
-    const role = roleGiven(UPDATE, args.role)
-    if (role !== (ownTypeDef(had).role ?? null)) patch.role = role ?? DELETE
   }
   onCards.push(...listChange(ctx, had, args, patch))
   if (args.links !== undefined) {

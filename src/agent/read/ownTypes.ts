@@ -2,9 +2,9 @@
 // workspace read (`cardTypes`): never what the app keeps of another workspace or of a preview dropped. What each is for,
 // its fields, what it holds and how it links; a card's fields by their labels; the links a card's type needs and it lacks.
 // Pure: no React, no Firebase.
-import { aType, findType, inFlow, type CardTypeDef, type TypeRelation } from '../../model/cardTypes'
+import { aType, findType, inFlow, typeOfRole, type CardTypeDef, type TypeRelation } from '../../model/cardTypes'
 import type { Card } from '../../model/cards'
-import { FOR, type Edge } from '../../model/edges'
+import type { Edge } from '../../model/edges'
 import { isOwnTypeId, ownTypeDef } from '../../model/ownTypes'
 import { a } from '../../model/words'
 import { estimateTokens, oneLine, q } from './text'
@@ -37,7 +37,7 @@ const linkWords = (t: CardTypeDef) => (t.relations.length ? ` · links to: ${t.r
 const short = (t: CardTypeDef) => `${t.id} ${q(t.name, 30)}${t.meaning ? ` (${q(t.meaning, 120)})` : ''}`
 // Its own fields; those it is given are said as one thing.
 const own = (t: CardTypeDef) => t.fields.filter((f) => !f.given)
-export const typeText = (t: CardTypeDef) => `${short(t)}${t.role === 'who' ? ' · others are for it, as for a customer' : ''}${own(t).length ? ` fields: ${own(t).map(fieldWords).join(', ')}` : ''}${t.abilities.plan ? ' · planned: priority P1|P2|P3, impact low|medium|high, effort S|M|L' : ''}${t.abilities.status ? ' · tested: fields.validation hypothesis|testing|validated|invalidated, evidence for and against' : ''}${t.abilities.holds ? ' · holds cards (fields.memberIds)' : ''}${listWords(t)}${linkWords(t)}`
+export const typeText = (t: CardTypeDef) => `${short(t)}${t.role ? ` · like ${aType(typeOfRole(t.role)!.id)}${t.role === 'who' ? ': others are for it' : ''}` : ''}${own(t).length ? ` fields: ${own(t).map(fieldWords).join(', ')}` : ''}${t.abilities.plan ? ' · planned: priority P1|P2|P3, impact low|medium|high, effort S|M|L' : ''}${t.abilities.status ? ' · tested: fields.validation hypothesis|testing|validated|invalidated, evidence for and against' : ''}${t.abilities.holds ? ' · holds cards (fields.memberIds)' : ''}${listWords(t)}${linkWords(t)}`
 
 // What the map says of them: each on a line, whole; past this many tokens only what each is and its links, and `get`
 // with a type's id says the rest.
@@ -70,6 +70,9 @@ export function linksLacking(c: Card, links: readonly Edge[], cards: ReadonlyMap
     (r) => r.expected && (own.has(r.to) || (!isOwnTypeId(r.to) && !!findType(r.to))) && !links.some((e) => e.fromId === c.id && e.kind === r.kind && reaches(cards.get(e.toId)?.type, r, own)),
   )
 }
-// Whether a link goes where a type needs it: to that type, or, where the pack needs a customer, to any type cards are for.
-const reaches = (type: string | undefined, r: TypeRelation, own: ReadonlyMap<string, CardTypeDef>) => type === r.to || (!isOwnTypeId(r.from) && r.kind === FOR && own.get(type ?? '')?.role === 'who')
+// Whether a link goes where a type needs it: to that type, or to one of the workspace's own that is like it (D-525).
+const reaches = (type: string | undefined, r: TypeRelation, own: ReadonlyMap<string, CardTypeDef>) => {
+  const role = own.get(type ?? '')?.role
+  return type === r.to || (!!role && !isOwnTypeId(r.to) && typeOfRole(role)?.id === r.to)
+}
 export const lackWords = (r: TypeRelation, own: ReadonlyMap<string, CardTypeDef>) => `needs a ${r.kind} link to ${own.has(r.to) ? a(oneLine(own.get(r.to)!.name, 30)) : aType(r.to)}`

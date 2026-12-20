@@ -2,7 +2,7 @@
 // values, and under it each field with its kind (a choice's values), what it links to, what it can hold. Drawn while the
 // preview is open, whose own types the app then knows (agent/preview.ts).
 import { CARD } from '../../../model/cards'
-import { typeWord } from '../../../model/cardTypes'
+import { aType, typeOfRole, typeWord } from '../../../model/cardTypes'
 import { listOf, ownTypeDef, type CardTypeDoc } from '../../../model/ownTypes'
 import { FIELD_KIND_SAID, sampleCard } from '../../../model/typeSample'
 import { PlaneCard } from './PlaneCard'
@@ -18,7 +18,7 @@ export function TypeSample({ type }: { type: CardTypeDoc }) {
     ...t.relations.filter((r) => r.from === t.id).map((r): [string, string] => ['links to', `${typeWord(r.to)}${r.expected ? ', every one needs it' : ''}`]),
     ...(t.abilities.plan ? [['has a plan', 'priority, impact, effort'] as [string, string]] : []),
     ...(t.abilities.status ? [['can be tested', 'a status, evidence for and against'] as [string, string]] : []),
-    ...(t.role === 'who' ? [['others are for it', 'as for a customer'] as [string, string]] : []),
+    ...(t.role ? [['what it is like', aType(typeOfRole(t.role)!.id)] as [string, string]] : []),
     ...(list ? [['a list inside', list.many] as [string, string]] : []),
     ...(t.abilities.holds ? [['holds', 'other cards'] as [string, string]] : []),
   ]

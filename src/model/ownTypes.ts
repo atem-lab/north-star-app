@@ -44,8 +44,11 @@ const TEST_FIELD: TypeField = { key: 'validation', label: 'status', kind: 'choic
 // this type is given.
 export const GIVEN_KEYS: readonly string[] = [...PLAN_KEYS, TEST_FIELD.key]
 export const givenFields = (d: { plan?: boolean; tested?: boolean }): readonly TypeField[] => [...(d.plan === true ? PLAN_FIELDS : []), ...(d.tested === true ? [TEST_FIELD] : [])]
-// What a person's own type may be for (§4.5): who cards are for, as a customer is. The other roles stay the pack's.
-export const OWN_ROLES = ['who'] as const
+// What a person's own type may be like (§4.5, D-525): a customer, a problem, a competitor or an idea, and what the app
+// does with one of those it does with it. A feature and a package are their abilities (a plan, holding cards), no role.
+export const OWN_ROLES = ['who', 'pain', 'rival', 'bet'] as const
+// Those whose six are tested: a type made like one is tested too, unless said otherwise.
+export const TESTED_ROLES: readonly string[] = ['pain', 'bet']
 export type OwnRole = (typeof OWN_ROLES)[number]
 // How many fields of its own a type may have: a card's `values` hold those it is given beside them.
 export const fieldsMax = (d: { plan?: boolean; tested?: boolean }) => OWN_TYPE_FIELDS_MAX - givenFields(d).length
@@ -301,7 +304,7 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     // A canvas's picture draws it as a card with no letter of its own (summary.ts reads an unknown letter as an idea's).
     code: 'i',
     meaning: kept(d.meaning, OWN_TYPE_MEANING_MAX),
-    ...(d.role === 'who' ? { role: 'who' as const } : {}),
+    ...((OWN_ROLES as readonly unknown[]).includes(d.role) ? { role: d.role as OwnRole } : {}),
     fixed: false,
     collection: OWN_CARDS,
     titleKey: 'title',

@@ -1,10 +1,11 @@
 // What a made type is like (D-525, docs/specs/card-types.md §9 phase 11). First, what must not move: the six's links,
 // panels, card lines and starting points, as they were the day before the phase.
 import { afterEach, describe, expect, it } from 'vitest'
-import { typeText } from '../../src/agent/read/ownTypes'
-import { factsOf } from '../../src/model/cardFacts'
-import { ALL_TYPES } from '../../src/model/cards'
+import { linksLacking, readOwnTypes, typeText } from '../../src/agent/read/ownTypes'
+import { confidenceFor, factsOf } from '../../src/model/cardFacts'
+import { ALL_TYPES, type AnyType } from '../../src/model/cards'
 import { forgetOwnTypes, linkKindFor, panelOf, typeDef } from '../../src/model/cardTypes'
+import { linkWord } from '../../src/model/linkWord'
 import { withTypesOf } from '../../src/model/fromDocs'
 import { boxPatch, KANBAN_TEMPLATES, placeOf, columnsOf, typesOfField } from '../../src/model/kanbanCards'
 import { TEMPLATES as MATRICES } from '../../src/model/matrix'
@@ -114,5 +115,94 @@ describe('a type that can be tested', () => {
     const w = after([{ op: 'create_card_type', args: { name: 'Test', meaning: 'x', plan: true, tested: true } }])
     const t = withTypesOf(w.ws(), () => typeDef('ct-test'))
     expect([t.face.head, t.face.foot, t.fields.map((f) => f.key)]).toEqual(['validation', ['priority', 'impact', 'effort'], ['priority', 'impact', 'effort', 'validation']])
+  })
+})
+
+const LIKE = [
+  { op: 'create_card_type', args: { name: 'Complaint', meaning: 'what people tell us is wrong', role: 'pain' } },
+  { op: 'create_card_type', args: { name: 'Experiment', meaning: 'a thing we try', role: 'bet' } },
+  { op: 'create_card_type', args: { name: 'Substitute', meaning: 'what they use instead', role: 'rival' } },
+  { op: 'create_card_type', args: { name: 'Segment', meaning: 'who', role: 'who' } },
+  { op: 'create_card_type', args: { name: 'Deal', meaning: 'plain' } },
+]
+
+describe('a type like one of the six', () => {
+  it('like a problem or an idea it is tested too, unless told not to be', () => {
+    const w = after([...LIKE, { op: 'create_card_type', args: { name: 'Pain', meaning: 'x', role: 'pain', tested: false } }])
+    expect(w.ws().cardTypes!.map((t) => [t.id, t.role, t.tested])).toEqual([
+      ['ct-complaint', 'pain', true],
+      ['ct-deal', undefined, undefined],
+      ['ct-experiment', 'bet', true],
+      ['ct-pain', 'pain', undefined],
+      ['ct-segment', 'who', undefined],
+      ['ct-substitute', 'rival', undefined],
+    ])
+    w.run([{ op: 'update_card_type', args: { type: 'ct-deal', role: 'bet' } }])
+    expect(w.ws().cardTypes!.find((t) => t.id === 'ct-deal')).toMatchObject({ role: 'bet', tested: true })
+    // No longer like an idea, it stays tested: that is its own tick.
+    w.run([{ op: 'update_card_type', args: { type: 'ct-deal', role: null } }])
+    expect(w.ws().cardTypes!.find((t) => t.id === 'ct-deal')).toMatchObject({ tested: true })
+  })
+
+  it('links as the six do between what each is like', () => {
+    const w = after(LIKE)
+    withTypesOf(w.ws(), () => {
+      const kinds = [
+        ['ct-experiment', 'ct-complaint'],
+        ['ct-experiment', 'problem'],
+        ['idea', 'ct-complaint'],
+        ['ct-substitute', 'ct-experiment'],
+        ['feature', 'ct-experiment'],
+        ['ct-complaint', 'customer'],
+        ['ct-complaint', 'ct-segment'],
+        ['ct-deal', 'ct-complaint'],
+        ['ct-complaint', 'problem'],
+      ] as [AnyType, AnyType][]
+      expect(kinds.map(([a, b]) => linkKindFor(a, b))).toEqual(['solves', 'solves', 'solves', 'competes-with', 'inspired-by', 'for', 'for', 'relates', 'relates'])
+      const e = { fromId: 'x', fromType: 'feature', toId: 'y', toType: 'ct-experiment', kind: 'inspired-by' } as const
+      expect([linkWord(e, 'x'), linkWord(e, 'y')]).toEqual(['rests on', 'features'])
+    })
+  })
+
+  it('its own word for a link comes before what it is like', () => {
+    const w = after([...LIKE, { op: 'create_card_type', args: { name: 'Pilot', meaning: 'x', role: 'bet', links: [{ to: 'ct-complaint', kind: 'relates' }] } }])
+    withTypesOf(w.ws(), () => expect([linkKindFor('ct-pilot' as AnyType, 'ct-complaint' as AnyType), linkKindFor('ct-pilot' as AnyType, 'problem')]).toEqual(['relates', 'solves']))
+  })
+
+  it('both panels offer the link, and the card of the problem counts it', () => {
+    const w = after(LIKE, [card('ct-complaint', 'Cold bread'), card('ct-experiment', 'Warm boxes')], [])
+    w.run([{ op: 'link', args: { from: w.at('Warm boxes').id, to: w.at('Cold bread').id } }])
+    withTypesOf(w.ws(), () => {
+      const adds = (t: string) => panelOf(typeDef(t as AnyType)).flatMap((i) => (typeof i !== 'string' && 'links' in i ? [`${i.links}: ${i.add.types.join(' ')}`] : []))
+      expect(adds('ct-complaint')).toEqual(['for: customer', 'solved by · competed for: idea ct-experiment', 'for: ct-segment'])
+      expect(adds('ct-experiment')).toEqual(['solves: problem ct-complaint', 'features: feature', 'for: customer', 'for: ct-segment'])
+      expect(adds('problem')).toEqual(['for: ct-segment', 'for: customer', 'solved by · competed for: idea ct-experiment'])
+      expect(adds('competitor')).toContain('competes for: problem ct-complaint idea ct-experiment')
+      const facts = factsOf(w.ws().cards, w.ws())
+      expect([facts.get(w.at('Cold bread').id)!.meta, facts.get(w.at('Warm boxes').id)!.meta]).toEqual(['1 solve it · vs 0', 'solves 1 · 0 features'])
+    })
+  })
+
+  it('what one of the six needs is met by a type like it', () => {
+    const w = after(LIKE, [card('ct-complaint', 'Cold bread'), card('idea', 'Warm boxes')])
+    const lacks = () => linksLacking(w.at('Warm boxes'), w.ws().edges, new Map(w.ws().cards.map((c) => [c.id, c])), new Map(readOwnTypes(w.ws()).map((t) => [t.id, t]))).map((r) => r.to)
+    expect(lacks()).toEqual(['problem'])
+    w.run([{ op: 'link', args: { from: w.at('Warm boxes').id, to: w.at('Cold bread').id } }])
+    expect(lacks()).toEqual([])
+  })
+
+  it('a feature rests on one like an idea, as sure as it is', () => {
+    const w = after(LIKE, [card('feature', 'Box'), card('ct-experiment', 'Warm boxes', { fields: { validation: 'validated' }, evidence: [PROOF] })])
+    w.run([{ op: 'link', args: { from: w.at('Box').id, to: w.at('Warm boxes').id } }])
+    withTypesOf(w.ws(), () => expect(confidenceFor(w.at('Box'), w.ws().cards, w.ws().edges)?.level).toBe('high'))
+  })
+
+  it('a type that holds cards says what is in it', () => {
+    const w = after([{ op: 'create_card_type', args: { name: 'Round', meaning: 'x', holds: true } }], [card('problem', 'Cold'), card('ct-round', 'March'), card('ct-round', 'April')])
+    w.run([{ op: 'update_card', args: { card: w.at('March').id, fields: { memberIds: [w.at('Cold').id] } } }])
+    withTypesOf(w.ws(), () => {
+      const facts = factsOf(w.ws().cards, w.ws())
+      expect([facts.get(w.at('March').id)!.meta, facts.get(w.at('April').id)!.meta]).toEqual(['1 problem', 'nothing inside'])
+    })
   })
 })

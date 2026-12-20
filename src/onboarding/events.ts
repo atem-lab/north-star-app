@@ -15,8 +15,7 @@ import { canvasOf } from '../model/canvases'
 import { fromCardsDoc } from '../model/cardMove'
 import { TYPE_OF_COLLECTION } from '../model/fromDocs'
 import { isOwnTypeId, OWN_CARDS } from '../model/ownTypes'
-import { findType, typeCan, unknownType } from '../model/cardTypes'
-import { FOR } from '../model/edges'
+import { findType, isTagged, typeCan, unknownType } from '../model/cardTypes'
 import { CANS, type Can, type LessonEvent } from './lessons'
 import type { LearnEvent, Payload } from './queue'
 import { DEDUPE_MS, learn, setLearnClock } from './learn'
@@ -146,10 +145,10 @@ function asOwnCollection(col: string, data: Doc | null, before: Doc | null): { c
 const FILTER_KINDS: Record<string, string> = { hide: 'show', for: 'for', tags: 'tag', regions: 'region', links: 'links' }
 
 // What a card's type can do, as the lessons' pages ask it (lessons.ts' CANS): its abilities, and `for` when it is tagged
-// for a customer or is the customer (a `for` relation from it, or the `who` role). An unknown type can do what one does.
+// for a customer or is the customer (its own `for` link or its model's, or the `who` role). An unknown type can do what one does.
 function cansOf(type: string): Can[] {
   const t = findType(type) ?? unknownType(type)
-  const tagged = t.role === 'who' || t.relations.some((r) => r.kind === FOR && r.from === t.id)
+  const tagged = isTagged(t)
   return CANS.filter((c) => (c === 'for' ? tagged : t.abilities[c]))
 }
 

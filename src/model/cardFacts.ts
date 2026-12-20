@@ -3,7 +3,7 @@
 // from links (D-207): how many solve a problem, compete, are tagged for a customer; a card's customers by name. Its
 // tasks on any kanban, finished and all (D-254), kept apart so the line's cut never hides them.
 import { ALL_TYPES, type Card } from './cards'
-import { hasRole, typeCan, typeDef, typeOfRole, type CardTypeDef } from './cardTypes'
+import { hasRole, isLike, typeCan, typeDef, typeOfRole, type CardTypeDef } from './cardTypes'
 import type { WorkspaceData } from '../data/workspaceData'
 import { FOR, type Edge } from './edges'
 import { packageTree } from './cardInside'
@@ -62,6 +62,7 @@ export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'c
   const featureCount = new Map<string, number>()
   for (const f of data.competitorFeatures) featureCount.set(f.competitorId, (featureCount.get(f.competitorId) ?? 0) + 1)
   const n = plural
+  const inside = (c: Card) => packageTree(c, cards, edges).map((r) => r.card)
 
   const out = new Map<string, Facts>()
   for (const c of cards) {
@@ -91,34 +92,34 @@ export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'c
       }
       case 'rival': {
         const rivals = new Set(edges.filter((e) => e.kind === 'competes-with' && (e.fromId === c.id || e.toId === c.id)).map((e) => (e.fromId === c.id ? e.toId : e.fromId)))
-        out.set(c.id, { head, meta: line(foot, filling ? `vs ${rivals.size}` : `vs ${rivals.size} · ${n(featureCount.get(c.id) ?? 0, 'feature')}`, forOf(c.id)) })
+        // (one like it may be tested too, D-525)
+        out.set(c.id, { ...(def.abilities.status ? status : { head }), meta: line(foot, filling ? `vs ${rivals.size}` : `vs ${rivals.size} · ${n(featureCount.get(c.id) ?? 0, 'feature')}`, forOf(c.id)) })
         break
       }
       case 'build':
         out.set(c.id, { head, meta: line(foot, forOf(c.id)) })
         break
       case 'group': {
-        // What it holds by type, in chain order; its rating and how sure we are (D-239).
-        // Its members' parts are in it too.
-        const held = packageTree(c, cards, edges).map((r) => r.card)
-        const sure = confidenceOf(held).level
-        out.set(c.id, {
-          head: [c.impact && `impact ${c.impact}`, c.effort].filter(Boolean).join(' · ') || undefined,
-          clash: sure === 'broken',
-          meta:
-            // The six in chain order, then a workspace's own types as met (an `unknown type` too).
-            [...new Set<string>([...ALL_TYPES, ...held.map((k) => k.type)])]
-              .map((t) => [typeDef(t as Card['type']), held.filter((k) => k.type === t).length] as const)
-              .filter(([, k]) => k)
-              .map(([t, k]) => n(k, t.name, t.plural))
-              .join(' · ') || 'nothing inside',
-          // In its panel only: the card has no room.
-          sure: sure && `confidence ${sure}`,
-        })
+        // Its rating and how sure we are (D-239), with what it holds (below).
+        out.set(c.id, { head: [c.impact && `impact ${c.impact}`, c.effort].filter(Boolean).join(' · ') || undefined, clash: confidenceOf(inside(c)).level === 'broken', meta: '' })
         break
       }
       default:
         out.set(c.id, { ...status, meta: line(foot, forOf(c.id)) })
+    }
+    // What a card that holds others holds (D-239; any type that can, D-525): by type, the six in chain order, then a
+    // workspace's own as met (an `unknown type` too), its members' parts with them.
+    if (def.abilities.holds) {
+      const held = inside(c)
+      const f = out.get(c.id)!
+      const what = [...new Set<string>([...ALL_TYPES, ...held.map((k) => k.type)])]
+        .map((t) => [typeDef(t as Card['type']), held.filter((k) => k.type === t).length] as const)
+        .filter(([, k]) => k)
+        .map(([t, k]) => n(k, t.name, t.plural))
+        .join(' · ')
+      f.meta = line(what || (f.meta ? '' : 'nothing inside'), f.meta)
+      // In its panel only: the card has no room.
+      if (def.abilities.plan) f.sure = `confidence ${confidenceOf(held).level}`
     }
     const t2 = tasks?.get(c.id)
     if (t2) out.get(c.id)!.tasks = t2
@@ -158,7 +159,7 @@ function restsOn(c: Card, cards: Card[], edges: Edge[]): Card[] {
   // workspace's own planned type (D-523) on every tested card it's linked to, since it may link to any.
   const def = typeDef(c.type)
   const on = def.relations.find((r) => r.expected)?.to
-  const counts = (t: string) => (def.fixed ? t === on : typeCan(t, 'status'))
+  const counts = (t: string) => (def.fixed ? !!on && isLike(t, on) : typeCan(t, 'status'))
   const byId = new Map(cards.map((x) => [x.id, x]))
   const ideas = edges
     .filter((e) => e.kind !== FOR && e.kind !== 'part-of' && ((e.fromId === c.id && counts(e.toType)) || (e.toId === c.id && counts(e.fromType))))

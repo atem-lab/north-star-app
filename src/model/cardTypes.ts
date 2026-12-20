@@ -83,11 +83,11 @@ export type LinkSection = {
 export type FieldsSection = { section: string; fields: readonly string[] }
 
 // Whether a link of a card fits a section's rule: the card at its start (`out`) or end (`in`), its kind among `kinds`
-// and not among `not`, the card at the far end of the type `other`.
+// and not among `not`, the card at the far end of the type `other` or of one like it (D-525).
 export function linkFits(e: Pick<Edge, 'fromId' | 'toId' | 'fromType' | 'toType' | 'kind'>, cardId: string, m: LinkMatch): boolean {
   const out = e.fromId === cardId
   const kind = e.kind as KnownKind
-  return (!m.kinds || m.kinds.includes(kind)) && (!m.not || !m.not.includes(kind)) && (!m.dir || (m.dir === 'out') === out) && (!m.other || m.other === (out ? e.toType : e.fromType))
+  return (!m.kinds || m.kinds.includes(kind)) && (!m.not || !m.not.includes(kind)) && (!m.dir || (m.dir === 'out') === out) && (!m.other || isLike(out ? e.toType : e.fromType, m.other))
 }
 // The panel's sections in order (§4.3), as CardPanel draws them today: the abilities' and the type's own, its link
 // sections, and `take` (links a section shows elsewhere, kept out of `other links`: parts, what a feature rests on).
@@ -284,6 +284,26 @@ export const isScored = (id: string | null | undefined) => !!findType(id)?.lists
 export const typeOfRole = (role: TypeRole): CardTypeDef | undefined => FOUNDER_PACK.find((t) => t.role === role)
 // The workspace's own types that play it, in the flow's order (a person's Segment beside the pack's customer).
 const ownOfRole = (role: TypeRole): CardTypeDef[] => inFlow(ownTypes()).filter((t) => t.role === role)
+// The pack's type a workspace's own is like, by the role it was given (D-525: a Complaint like a problem); any other type
+// is itself.
+const kinOf = (t: CardTypeDef | undefined): CardTypeDef | undefined => (t && !t.fixed && t.role ? (typeOfRole(t.role) ?? t) : t)
+// Whether a type is `to`, or a workspace's own that is like it.
+export const isLike = (id: string | undefined, to: AnyType): boolean => id === to || (!!id && kinOf(findType(id))?.id === to)
+// A type and the workspace's own that are like it, in the flow's order: what a place that takes one of them takes.
+export function andLike(id: AnyType): AnyType[] {
+  const t = findType(id)
+  return [id, ...(t?.fixed && t.role ? ownOfRole(t.role).map((o) => o.id) : [])]
+}
+// How two types link, by their own words first, then by what each is like (an Experiment like an idea `solves` a
+// Complaint like a problem, as an idea does a problem).
+export function relationOf(from: string, to: string, kind?: string): TypeRelation | undefined {
+  const [f, t] = [findType(from), findType(to)]
+  const kin = kinOf(t)?.id
+  const fits = (r: TypeRelation) => !kind || r.kind === kind
+  return f?.relations.find((r) => r.to === to && fits(r)) ?? [...(f?.relations ?? []), ...(kinOf(f)?.relations ?? [])].find((r) => r.to === kin && fits(r))
+}
+// Whether cards of a type are tagged for a customer, or are who others are for.
+export const isTagged = (t: CardTypeDef): boolean => t.role === 'who' || !!kinOf(t)?.relations.some((r) => r.kind === FOR)
 // Every type with a plan (priority, impact, effort), the pack's first: what a priorities deck takes.
 export const plannedTypes = (): CardTypeDef[] => [...FOUNDER_PACK, ...inFlow(ownTypes())].filter((t) => t.abilities.plan)
 // The list a type shows on its face as it grows under the pointer (a competitor's features).
@@ -309,21 +329,33 @@ export const typeMap = <V>(pick: (t: CardTypeDef) => V) =>
 // Whether it is a workspace's own type that cards are for (`who`), as the pack's customer is.
 const ownWho = (t: CardTypeDef | undefined) => !!t && !t.fixed && t.role === 'who'
 
-// The kind a link gets when drawn from a card of one type to one of another (§4.4): the relation between them; to one
+// The kind a link gets when drawn from a card of one type to one of another (§4.4): the relation between them or
+// between those they are like; to one
 // of a type that cards are for, `for`; else `relates`.
 export const linkKindFor = (from: AnyType, to: AnyType): KnownKind =>
-  findType(from)?.relations.find((r) => r.to === to)?.kind ?? (ownWho(findType(to)) && !hasRole(from, 'who') ? FOR : 'relates')
+  relationOf(from, to)?.kind ?? (ownWho(findType(to)) && !hasRole(from, 'who') ? FOR : 'relates')
 
 // A type's name in a sentence, with its article: `an idea`, `a business case`.
 export const aType = (id: AnyType): string => a(inText(typeDef(id).name))
 
 // A type's panel with what the workspace's own types' links add to it (phase 5): a section for each link of its own, and
 // one for each own type that links to it, under the name that type gave it. They come before the pack's link sections,
-// which would take the same links first (a customer's `tagged for them` takes every `for`). A link to a type that is
+// which would take the same links first (a customer's `tagged for them` takes every `for`). A type like one of the pack's
+// has that one's link sections too (D-525), and every section takes the types like those it takes. A link to a type that is
 // gone adds nothing. The pack's own links have their sections in its panels already.
 export function panelOf(def: CardTypeDef): readonly PanelItem[] {
   const mine = def.fixed ? [] : def.relations.filter((r) => isKnownType(r.to))
   const word = (id: AnyType) => inText(typeDef(id).name)
+  // Its own link to the same kind of card says what its model's section would.
+  const kin = def.fixed || def.role === 'who' ? undefined : kinOf(def)
+  const said = (i: LinkSection) => mine.some((r) => r.kind === i.add.kind && i.add.from === 'me' && i.add.types.includes(r.to))
+  const model = kin && kin !== def ? kin.panel.filter((i): i is LinkSection => typeof i !== 'string' && 'links' in i && !said(i)) : []
+  const wide = (i: PanelItem): PanelItem => {
+    if (typeof i === 'string' || !('links' in i)) return i
+    const types = [...new Set(i.add.types.flatMap(andLike))]
+    // Whom it's for is asked by a section each (taggedFor).
+    return types.length === i.add.types.length || (i.add.kind === FOR && i.add.from === 'me') ? i : { ...i, add: { ...i.add, types } }
+  }
   const added: LinkSection[] = [
     ...mine.map((r): LinkSection => ({
       // Two links of one kind say where each goes.
@@ -340,11 +372,14 @@ export function panelOf(def: CardTypeDef): readonly PanelItem[] {
         count: true,
       })),
     ),
+    ...model,
     ...taggedFor(def),
   ]
-  if (!added.length) return def.panel
+  const panel = def.panel.map(wide)
+  if (!added.length) return panel
   const at = def.panel.findIndex((i) => typeof i !== 'string' && ('links' in i || 'take' in i))
-  return at < 0 ? [...def.panel, ...added] : [...def.panel.slice(0, at), ...added, ...def.panel.slice(at)]
+  const put = added.map(wide)
+  return at < 0 ? [...panel, ...put] : [...panel.slice(0, at), ...put, ...panel.slice(at)]
 }
 
 // What a type that cards are for adds (§4.5): on its own panel the cards tagged for it, on every other type's a way to tag

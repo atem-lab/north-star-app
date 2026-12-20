@@ -103,7 +103,7 @@ describe('a type with a plan', () => {
   })
 
   it('a crafted or imported one never has two fields under one key', () => {
-    const doc = { id: 'ct-x', name: 'X', tone: 'gold', plan: true, role: 'pain', fields: [{ key: 'impact', label: 'Impact', kind: 'text' }, { key: 'a', label: 'A', kind: 'text' }] } as CardTypeDoc
+    const doc = { id: 'ct-x', name: 'X', tone: 'gold', plan: true, role: 'build', fields: [{ key: 'impact', label: 'Impact', kind: 'text' }, { key: 'a', label: 'A', kind: 'text' }] } as CardTypeDoc
     expect(ownTypeDef(doc).fields.map((f) => f.key)).toEqual(['a', ...PLAN_KEYS])
     expect(ownTypeDef(doc).role).toBeUndefined()
     const clean = cleanCardType(doc, 1)!
@@ -156,8 +156,8 @@ describe('a type others are for', () => {
     expect(w.ws().cardTypes![0].role).toBeUndefined()
   })
 
-  it('only `who` can be given', () => {
-    expect(refusal(() => after([{ op: 'create_card_type', args: { name: 'Rival', meaning: 'x', role: 'rival' } }])).message).toMatch(/rival/)
+  it('only a customer, a problem, a competitor or an idea can be given', () => {
+    expect(refusal(() => after([{ op: 'create_card_type', args: { name: 'Part', meaning: 'x', role: 'build' } }])).message).toMatch(/build/)
   })
 })
 

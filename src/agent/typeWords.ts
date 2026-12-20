@@ -2,6 +2,7 @@
 // type does, part by part in names (`+ field Owner, − field Payback months; 5 cards are of it`), so a type with cards
 // is never changed without saying how many. Pure.
 import { listOf, ownTypeDef, type CardTypeDoc } from '../model/ownTypes'
+import { aType, typeOfRole } from '../model/cardTypes'
 import { cut, plural } from '../model/words'
 
 const q = (s: string) => `"${cut(s, 40)}"`
@@ -32,7 +33,7 @@ export function typeChangeSaid(was: CardTypeDoc, now: CardTypeDoc, cards: number
   fields(mine(a), mine(b), 'field')
   if (a.abilities.plan !== b.abilities.plan) out.push(b.abilities.plan ? 'rated by priority, impact and effort' : '− priority, impact and effort')
   if (a.abilities.status !== b.abilities.status) out.push(b.abilities.status ? 'tested: a status and evidence' : '− its status and evidence')
-  if (a.role !== b.role) out.push(b.role ? 'others are for it' : 'others are for it no more')
+  if (a.role !== b.role) out.push(b.role ? `like ${aType(typeOfRole(b.role)!.id)}` : `no longer like ${aType(typeOfRole(a.role!)!.id)}`)
   if (a.face.rows.join() !== b.face.rows.join() && b.face.rows.length) out.push(`shows ${b.face.rows.map((k) => b.fields.find((f) => f.key === k)?.label ?? k).join(' and ')}`)
   if (a.abilities.holds !== b.abilities.holds) out.push(b.abilities.holds ? 'holds cards' : 'holds no cards')
   const [la, lb] = [listOf(was), listOf(now)]
