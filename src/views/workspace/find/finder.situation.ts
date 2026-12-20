@@ -51,6 +51,45 @@ const situations: Situation[] = [
     covers: ['said:src/views/workspace/find/FindModal.tsx:Empty'],
     from: 'D-495',
   },
+  {
+    name: 'the finder over a place and a card’s panel',
+    system: 'finder',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch&place=docs',
+    sees: 'Docs open on the left, a card’s panel on the right, the compass pressed: the finder’s window whole over both, never under them.',
+    steps: async (s) => {
+      const columns = () => s.read(() => document.querySelectorAll('aside[role="dialog"]').length)
+      await s.until('Docs should be open', async () => (await columns()) === 1)
+      await s.until('the card should be there to press', () => s.read(() => !!document.querySelector('[data-target="card:i-shelf"]')))
+      // The card of the plane in focus: the last one drawn (the canvas's picture has one too).
+      const at = () =>
+        s.read(() => {
+          const r = [...document.querySelectorAll('[data-target="card:i-shelf"]')].pop()!.getBoundingClientRect()
+          return { x: r.x + r.width / 2, y: r.y + r.height / 2 }
+        })
+      let was = await at()
+      await s.until('the plane should come to rest', async () => {
+        const now = await at()
+        const still = now.x === was.x && now.y === was.y
+        was = now
+        return still
+      })
+      await (s.page as { mouse: { click: (x: number, y: number) => Promise<void> } }).mouse.click(was.x, was.y)
+      await s.until('the card’s panel should be open too', async () => (await columns()) === 2)
+      await s.press('Find and go to')
+      await s.until('the finder should open', () => s.read(() => !!document.querySelector('input[aria-label="Find"]')), 8000)
+      // Just inside each corner, what is on top is the finder's own.
+      await s.until('the finder should lie whole over the columns', () =>
+        s.read(() => {
+          const el = document.querySelector('[role="dialog"][aria-label="Find"]')
+          if (!el) return false
+          const r = el.getBoundingClientRect()
+          const spots = [r.left + 8, r.right - 8].flatMap((x) => [r.top + 8, r.bottom - 8].map((y) => [x, y]))
+          return spots.every(([x, y]) => el.contains(document.elementFromPoint(x, y)))
+        }), 5000)
+    },
+    from: 'D-516',
+  },
 ]
 
 export default situations

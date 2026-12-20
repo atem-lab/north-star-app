@@ -199,7 +199,6 @@ export function FindModal({ groups, going, searching, more, found, bad, query, o
       trap={false}
       look="bare"
       entrance="cells"
-      portal={false}
       focus={field as RefObject<HTMLElement | null>}
       scrimProps={{ className: styles.scrim, ...stopCanvas }}
       className={styles.modal}
