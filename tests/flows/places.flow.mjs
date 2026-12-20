@@ -245,4 +245,31 @@ export default [
       await f.until('its days take the deck’s place', () => f.read((s) => document.querySelector(s)?.getAttribute('aria-pressed') === 'true', tool('Days')))
     },
   },
+  {
+    name: 'places 6 a page’s list: its line dragged makes it that wide on Docs and Talk alike, never under its least; a double-click puts it back',
+    seed: DECK,
+    open: at('docs'),
+    async run(f) {
+      const LINE = '[aria-label="The list\'s width"]'
+      const wide = () => f.read((s) => Math.round(document.querySelector(s).parentElement.getBoundingClientRect().width), LINE)
+      const edge = () => f.read((s) => { const r = document.querySelector(s).parentElement.getBoundingClientRect(); return [r.right - 1, r.top + r.height / 2] }, LINE)
+      await whole(f, 'Docs')
+      const first = await wide()
+      let [x, y] = await edge()
+      await hold(f, [x, y], [x - 40, y])
+      await letGo(f)
+      await f.until('it is narrower by what it was dragged', async () => Math.abs((await wide()) - (first - 40)) <= 6)
+      const now = await wide()
+      await f.click('nav[aria-label="Workspace"] button[aria-label^="Talk"]')
+      await whole(f, 'Talk')
+      await f.until('Talk’s list is as wide', async () => (await wide()) === now)
+      ;[x, y] = await edge()
+      await hold(f, [x, y], [60, y])
+      await letGo(f)
+      await f.until('never under its least', async () => (await wide()) === 240)
+      ;[x, y] = await edge()
+      await f.page.mouse.click(x, y, { count: 2 })
+      await f.until('a double-click puts it back', async () => (await wide()) === first)
+    },
+  },
 ]

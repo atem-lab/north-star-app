@@ -1146,7 +1146,7 @@ export const READ_TOOLS: ReadTool[] = [
   },
   {
     name: 'read_document',
-    summary: "A document's text by lines or a section by its heading; with no range, the contents and the start.",
+    summary: "A document's text by lines or a section by its heading; with no range, the contents and the start. A link whose site had its picture taken: what the page said then, and what changed since the time before.",
     args: obj({ id: str('a document (id or title)'), range: str('lines "40-120", or "page 2"'), from: int('first line'), to: int('last line'), section: str('a heading') }, ['id']),
     run: readDocument as ReadTool['run'],
   },

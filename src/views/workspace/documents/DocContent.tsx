@@ -15,11 +15,12 @@ import { numText } from '../../../ui/primitives/Rule'
 import { Soft } from '../../../ui/primitives/Soft'
 import { clock, plural } from '../../../model/words'
 import { Sound } from './Sound'
-import { pdfReader, wordsPart } from './documents.parts'
+import { pdfReader, shotsPart, wordsPart } from './documents.parts'
 import { PartView } from '../../../ui/patterns/PartView'
 import { PinLayer } from './PinLayer'
 import { startPinning } from './pinning'
 import { canPin } from '../../../model/pins'
+import { isVideo } from '../../../model/embeds'
 
 // Each kind's mark (D-232): a square in its colour and a short name.
 const KIND_SHORT: Record<DocKind, string> = { markdown: 'md', image: 'img', pdf: 'pdf', report: 'rep', link: 'url', audio: 'rec' }
@@ -109,7 +110,7 @@ export const DocContent = memo(function DocContent({ d, body, loading = false, f
       ) : d.kind === 'report' ? (
         <Report body={body ?? {}} research={d.reportKind === 'research'} links={links} />
       ) : d.kind === 'link' ? (
-        <LinkPage d={d} />
+        <LinkPage d={d} links={links} />
       ) : !filesAvailable ? (
         <p className={styles.note}>Images and PDFs show here once files are stored (Storage, the paid plan).</p>
       ) : d.kind === 'image' ? (
@@ -128,7 +129,7 @@ export const DocContent = memo(function DocContent({ d, body, loading = false, f
 })
 
 // A link read as a page (D-515): its picture, what the site says of itself, and the way there.
-function LinkPage({ d }: { d: WithId<Doc> }) {
+function LinkPage({ d, links }: { d: WithId<Doc>; links: boolean }) {
   const url = useFileUrl(d.thumbPath)
   return (
     <>
@@ -141,6 +142,7 @@ function LinkPage({ d }: { d: WithId<Doc> }) {
           </a>
         </p>
       )}
+      {links && !isVideo(d.url) && <PartView of={shotsPart}>{(m) => <m.ShotPage d={d} />}</PartView>}
     </>
   )
 }

@@ -26,6 +26,9 @@ export const PIECE_FLAG = { w: 240, h: 110 }
 // How narrow and wide a right panel can be dragged (D-378); `dock`: what it keeps free right of the screen's middle, for
 // the dock at the foot's middle (≈ 360 px wide round it).
 export const PANEL_W = { min: 320, max: 800, dock: 180 }
+// How narrow and wide the list at the left of Talk, Tasks or Docs as the page can be dragged (D-459); never over half the
+// page (Places.module.css).
+export const LIST_W = { min: 240, max: 640 }
 
 
 // One wheel step's zoom: a pinch (ctrl, a trackpad) moves faster than a mouse wheel.

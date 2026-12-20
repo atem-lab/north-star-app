@@ -8157,7 +8157,9 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
 - *Then (2026-12-19):* a document or a folder is dragged into a folder in the tree, the list or the path (Escape puts it back, one undo step, never into itself), and a folder is renamed in the tree; held by tests/flows/places.flow.mjs and tests/unit/folderDrag.test.ts. Styles nothing used were taken out to stay within the 958 KB.
 - *Then (2026-12-19), a fault found on the way:* on a phone or a tablet a tap on a folder's row end deleted it, its tools being there but unseen until hovered. Nothing unseen can be pressed now: Docs' rows and a card panel's rows show their tools under a finger; a matrix's and a table's `×` and the cover's `+ canvas` can't be pressed until shown (a tapped head shows its own). `check:situations` holds it on every phone and tablet situation.
 - *Then (2026-12-19):* a row moves into a folder without dragging too, from `move` at its end (a menu of where it may go): a finger and the keyboard couldn't. Docs' list, page and tree are a part now (`docs`, D-458): a workspace downloads less.
-- *Not yet:* the tree's width, a folder moved by the keyboard or by touch (writing a document inside the page: D-460); touch, the real app with real data, the agent as the page.
+- The list's width on a page dragged (2026-12-20): the line between it and what's open, one for the three pages, kept in
+  the browser.
+- *Not yet:* a folder moved by the keyboard or by touch (writing a document inside the page: D-460); touch, the real app with real data, the agent as the page.
 
 ### D-460 · 2026-12-03 · Accepted (the user, of D-459's *Not yet*: "docs sayfasının içinde belge yazmayı yap")
 **A document is written on Docs' page, where it's read (follows D-459, D-373, D-374).**
@@ -9593,3 +9595,23 @@ düzgün yapmanın nesi kötü peki?" So the app now asks "which types are like 
 **Checked.** test:rules 1060/0, unit tests (typesLike), four stub tasks (types-18 to 21) each with a wrong answer that fails, a
 flow, a situation, two lesson pages with their scenes.
 **Not yet.** The paid runs on real models (with D-499's 6.5); the user to see it.
+
+### D-526 · 2026-12-19 · Built, deployed 2026-12-20, `drawSite` tried on Google first (the user: "evet, önerilerini kabul ediyorum, M5.1 ile başla ve durmadan devam et"): M5, a site's picture, kept over time
+docs/specs/media.md §8f. The three it asked, taken as recommended:
+- **A picture only when asked** (`take its picture`), never by a paste, a timer or the agent.
+- **Our own browser on Google**, not Cloudflare's: no other company sees the addresses.
+- **A cookie box's plain `reject` is pressed**, never `accept` nor a paid choice.
+**The browser apart:** `drawSite` is in a package and codebase of its own (`functions-browser/`), with an account that has no
+role in the project, since it runs strangers' code; every request of a page goes through a proxy in it with `lookLink`'s guard.
+Its own flags, not the package's list, which turns the browser's walls between sites off.
+**Found while building:** taking a long picture makes the page tall for a moment, and a page that sees it may build itself
+anew (HubSpot's menu came out bare): the page's code is stopped first. A frame kept shut never answers (40 s lost): asked
+for a moment only. A cookie box may come late: looked for again after the scrolling.
+**The agent:** `read_document` on a link gives the newest page's words and what changed since the one before (`linkBody`,
+model/shots.ts, one home for the app's loader and the server's), read anew once there is a newer picture; it can't take one.
+**Only the server writes a link's pictures**, a person's own too (`siteShot`: `take`, `own`, `drop`), so the limits (50 a day a
+workspace, 5 a minute a person, 24 a link) hold for both; deleting one asks, as undo doesn't bring it back.
+**Tried on Google** (2026-12-20, its account `site-browser` made by the user with no roles): five of the ten sites usable, which was
+the bar. It found two faults, fixed with tests: a site that never answered was kept as a white picture; and with its code
+stopped, a page showed its `noscript` text raw (spiegel.de).
+**Not yet:** a picture by a timer; a phone's width.

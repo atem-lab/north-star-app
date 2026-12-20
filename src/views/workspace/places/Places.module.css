@@ -55,11 +55,12 @@
   bottom: 25%;
 }
 
-/* Its list and the thing open (PlaceSpread). The list as wide as its column was by default, so it doesn't move. */
+/* Its list and the thing open (PlaceSpread). The list as wide as its column was by default, so it doesn't move, or as it
+   was dragged (`--list-w`). */
 .spread {
   display: grid;
   flex: 1;
-  grid-template-columns: min(var(--panel-w), 34cqw) minmax(0, 1fr);
+  grid-template-columns: min(var(--list-w, min(var(--panel-w), 34cqw)), 50cqw) minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
 }
@@ -99,6 +100,10 @@
 
   .side {
     border-right: 0;
+  }
+
+  .listLine {
+    display: none;
   }
 
   .spread[data-picked] > .side,

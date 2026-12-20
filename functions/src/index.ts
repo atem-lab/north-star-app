@@ -25,8 +25,10 @@ import { BUSY, confirmMail, CONFIRMS_A_DAY, CONTACT_FAILED, ContactError, contac
 import { BadRequest, cleanBody, MODEL_ID, modelsAllowed } from './request.js'
 import { scrub, seal, unseal } from './seal'
 import { KEY_ALLOWED_MAX, KEY_MODELS_MAX } from '../../src/model/limits'
+import { mayShoot, newestShot, SHOTS_MAX, type Shot } from '../../src/model/shots'
 import type { Deps as AgentDeps } from './agent/serve'
 import { lookAt, LookError, LOOKS_PER_DAY, mayLookNow, readAddress } from './link.js'
+import { readPicture, readShotAsk, refusalOf, ShotError, SHOTS_PER_DAY, SHOTS_PER_MINUTE, type ShotAsk, type ShotPicture } from './shots.js'
 import { mayResend, ownLink, readSignInAsk, SIGN_IN_A_DAY, SignInError, signInMail, type SignInMail } from './signInMail.js'
 import { type Lang, langOf, readWaitlistBody, WaitlistError, waitlistNotice, type WaitlistEntry } from './waitlist.js'
 
@@ -373,7 +375,11 @@ export const sweepDocumentFiles = onSchedule({ schedule: 'every day 04:00', time
   for (let i = 0; i < paths.length; i += 100) {
     const some = paths.slice(i, i + 100)
     const snaps = await db().getAll(...some.map((p) => db().doc(p)))
-    for (const snap of snaps) if (!snap.exists) await Promise.all(byDoc.get(snap.ref.path)!.map((f) => f.delete({ ignoreNotFound: true })))
+    for (const snap of snaps) if (!snap.exists) {
+      await Promise.all(byDoc.get(snap.ref.path)!.map((f) => f.delete({ ignoreNotFound: true })))
+      // A link's pictures over time (D-526): their records, left so an undo finds them, go with the files.
+      await db().recursiveDelete(snap.ref.collection('shots'))
+    }
   }
 })
 
@@ -650,6 +656,16 @@ export const sendSignInLink = onCall({ cors: ORIGINS, maxInstances: 4, secrets: 
 
 const MAY_ADD = ['owner', 'editor']
 
+// Whether a person may once more in this minute, counted under `what`.
+async function thisMinute(what: string, most?: number): Promise<boolean> {
+  const ref = db().doc(`limits/${what}`)
+  return db().runTransaction(async (tx) => {
+    const { ok, kept } = mayLookNow(((await tx.get(ref)).data()?.at as number[] | undefined) ?? [], Date.now(), most)
+    if (ok) tx.set(ref, { at: [...kept, Date.now()] })
+    return ok
+  })
+}
+
 export const lookLink = onCall({ cors: ORIGINS, maxInstances: 4, timeoutSeconds: 30 }, async (req) => {
   const uid = req.auth?.uid
   if (!uid) throw new HttpsError('unauthenticated', 'Sign in again.')
@@ -666,13 +682,7 @@ export const lookLink = onCall({ cors: ORIGINS, maxInstances: 4, timeoutSeconds:
   const existing = await db().doc(`workspaces/${wid}/documents/${docId}`).get()
   if (existing.exists && (existing.get('kind') !== 'link' || existing.get('uid') !== uid)) throw new HttpsError('permission-denied', 'Only its author can read a link again.')
   // A person's minute, then the workspace's day.
-  const minute = db().doc(`limits/linkmin_${uid}`)
-  const may = await db().runTransaction(async (tx) => {
-    const { ok, kept } = mayLookNow(((await tx.get(minute)).data()?.at as number[] | undefined) ?? [], Date.now())
-    if (ok) tx.set(minute, { at: [...kept, Date.now()] })
-    return ok
-  })
-  if (!may) throw new HttpsError('resource-exhausted', 'Too many links just now. Try again in a minute.')
+  if (!(await thisMinute(`linkmin_${uid}`))) throw new HttpsError('resource-exhausted', 'Too many links just now. Try again in a minute.')
   if (!(await underLimit(`link_${wid}`, LOOKS_PER_DAY))) throw new HttpsError('resource-exhausted', 'This workspace has read enough links today. Try again tomorrow.')
   const began = Date.now()
   try {
@@ -954,6 +964,108 @@ export const runAgent = onTaskDispatched(
     logger.info('run worked', { run, worked })
   },
 )
+
+// ---- A site's picture, kept over time (D-526, docs/specs/media.md §8f; shots.ts) ----
+// The page is drawn by `drawSite`, a function apart with no rights here (functions-browser/), which only this one may call.
+
+const DRAW_URL = process.env.FUNCTIONS_EMULATOR === 'true' ? `http://127.0.0.1:5001/${PROJECT}/europe-west1/drawSite` : `https://europe-west1-${PROJECT}.cloudfunctions.net/drawSite`
+
+// Who this function is, said to `drawSite` by Google's own word for it; nothing on the emulator.
+async function asOurselves(): Promise<Record<string, string>> {
+  if (process.env.FUNCTIONS_EMULATOR === 'true') return {}
+  const r = await fetch(`http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=${encodeURIComponent(DRAW_URL)}`, { headers: { 'Metadata-Flavor': 'Google' } })
+  if (!r.ok) throw new Error(`no identity: ${r.status}`)
+  return { authorization: `Bearer ${await r.text()}` }
+}
+
+async function drawn(url: string): Promise<ShotPicture> {
+  const r = await fetch(DRAW_URL, { method: 'POST', headers: { 'content-type': 'application/json', ...(await asOurselves()) }, body: JSON.stringify({ url }), signal: AbortSignal.timeout(58_000) })
+  const said = (await r.json().catch(() => ({}))) as { code?: unknown }
+  if (r.ok) return readPicture(said)
+  if (r.status !== 422) logger.error('the browser failed', { status: r.status })
+  throw new HttpsError('unavailable', refusalOf(said.code), { code: typeof said.code === 'string' ? said.code : 'internal' })
+}
+
+export const siteShot = onCall({ cors: ORIGINS, maxInstances: 4, timeoutSeconds: 65, memory: '512MiB' }, async (req) => {
+  const uid = req.auth?.uid
+  if (!uid) throw new HttpsError('unauthenticated', 'Sign in again.')
+  let ask: ShotAsk
+  try {
+    ask = readShotAsk(req.data)
+  } catch (e) {
+    throw new HttpsError('invalid-argument', e instanceof ShotError ? e.message : 'That can’t be done.')
+  }
+  const ws = await workspaceOf(ask.wid)
+  const ref = db().doc(`workspaces/${ask.wid}/documents/${ask.docId}`)
+  const link = await ref.get()
+  if (!link.exists || link.get('kind') !== 'link' || !ws.memberIds.includes(uid) || !mayShoot(uid, ws.roles?.[uid], link.data()!)) throw new HttpsError('permission-denied', 'Only its author, or an owner or editor once it’s shared, can change its pictures.')
+  const shots = ref.collection('shots')
+  const bucket = getStorage().bucket()
+
+  if (ask.do === 'drop') {
+    const { shot } = ask
+    const gone = await db().runTransaction(async (tx) => {
+      const all = (await tx.get(shots)).docs.map((d) => ({ ...(d.data() as Shot), id: d.id }))
+      const one = all.find((s) => s.id === shot)
+      if (!one) return null
+      const left = newestShot(all.filter((s) => s.id !== shot))
+      tx.delete(shots.doc(shot).collection('words').doc('body'))
+      tx.delete(shots.doc(shot))
+      tx.update(ref, { shot: left ?? FieldValue.delete(), updatedAt: Date.now() })
+      return one
+    })
+    if (gone) await Promise.all([gone.path, gone.thumb].map((p) => bucket.file(p).delete({ ignoreNotFound: true })))
+    return { ok: true }
+  }
+
+  const full = new HttpsError('failed-precondition', `A link keeps ${SHOTS_MAX} pictures. Delete one first.`, { code: 'full' })
+  if ((await shots.count().get()).data().count >= SHOTS_MAX) throw full
+  if (!(await thisMinute(`shotmin_${uid}`, SHOTS_PER_MINUTE))) throw new HttpsError('resource-exhausted', 'Too many pictures just now. Try again in a minute.')
+  if (!(await underLimit(`shot_${ask.wid}`, SHOTS_PER_DAY))) throw new HttpsError('resource-exhausted', 'This workspace has taken enough pictures today. Try again tomorrow.')
+  const began = Date.now()
+  let p: ShotPicture
+  if (ask.do === 'own') p = ask.picture
+  else {
+    let url: URL
+    try {
+      url = readAddress(link.get('url'))
+    } catch (e) {
+      throw new HttpsError('invalid-argument', e instanceof LookError ? e.message : 'That isn’t a web address.')
+    }
+    try {
+      p = await drawn(url.toString())
+    } catch (e) {
+      logger.info('site shot', { ok: false, ms: Date.now() - began })
+      if (e instanceof HttpsError) throw e
+      throw new HttpsError('unavailable', refusalOf((e as Error).name === 'TimeoutError' ? 'slow' : ''))
+    }
+  }
+  const one = shots.doc()
+  const at = `workspaces/${ask.wid}/documents/${ask.docId}/shot-${one.id}`
+  const [path, thumb] = [`${at}.${p.ext}`, `${at}-thumb.${p.thumbExt}`]
+  const drop = () => Promise.all([path, thumb].map((f) => bucket.file(f).delete({ ignoreNotFound: true }))).catch(() => {})
+  try {
+    await Promise.all([bucket.file(path).save(p.bytes, { contentType: p.type, resumable: false }), bucket.file(thumb).save(p.thumb, { contentType: p.thumbType, resumable: false })])
+    const name = await getAuth().getUser(uid).then((u) => u.displayName ?? u.email ?? '', () => '')
+    await db().runTransaction(async (tx) => {
+      const [now, count] = [await tx.get(ref), (await tx.get(shots.count())).data().count]
+      // Deleted or taken back while the page was drawn.
+      if (!now.exists || !mayShoot(uid, ws.roles?.[uid], now.data()!)) throw new HttpsError('not-found', 'The link is gone.')
+      if (count >= SHOTS_MAX) throw full
+      const shot: Shot = { at: Date.now(), uid, name: name.slice(0, 200), by: ask.do === 'own' ? 'person' : 'site', path, thumb, width: p.width, height: p.height, ...(p.covered && { covered: true }) }
+      tx.set(one, shot)
+      if (p.words) tx.set(one.collection('words').doc('body'), { text: p.words })
+      tx.update(ref, { shot: newestShot([{ ...shot, id: one.id }]), updatedAt: Date.now() })
+    })
+  } catch (e) {
+    await drop()
+    if (e instanceof HttpsError) throw e
+    logger.error('shot not kept', { name: (e as Error).name })
+    throw new HttpsError('internal', 'The picture couldn’t be kept. Try again.')
+  }
+  logger.info('site shot', { ok: true, own: ask.do === 'own', ms: Date.now() - began, bytes: p.bytes.length, covered: p.covered })
+  return { shot: one.id, covered: p.covered }
+})
 
 // ---- A recording written out (D-521, docs/specs/media.md §8e; writeOut.ts) ----
 

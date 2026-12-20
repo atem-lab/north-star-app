@@ -4,7 +4,8 @@
 // conversation is, however it was opened (the HUD's button, a chip on the canvas, the finder).
 import { create } from 'zustand'
 import { isPhone } from '../../../ui/foundation/phone'
-import { PANEL_W } from '../../../ui/foundation/feel'
+import { KEY, keepLocal, readLocal } from '../../../state/local'
+import { LIST_W, PANEL_W } from '../../../ui/foundation/feel'
 import { tokenPx } from '../../../styles/cssToken'
 import { useThreadView, toggleInbox } from '../threads/threadView'
 
@@ -17,6 +18,8 @@ type State = {
   page: boolean
   // A column's width, dragged at its right edge (null: the right panel's, `--panel-w`); this tab's.
   width: number | null
+  // As the page, its list's width, one for the three pages, dragged and kept in this browser (null: the column's).
+  list: number | null
   // As the page, a deck's days under its board (the spine's `days`).
   days: boolean
   // What Tasks shows (its tab: a deck's id, `mine`, `all`; with a deck's days beside it on the page); null: its own pick.
@@ -24,7 +27,19 @@ type State = {
   tasks: { tab: string; days: boolean; linked?: string | null } | null
 }
 
-export const usePlace = create<State>(() => ({ open: null, page: false, width: null, days: true, tasks: null }))
+const listAt = (w: number) => Math.round(Math.min(LIST_W.max, Math.max(LIST_W.min, w)))
+function listKept() {
+  const w = Number(readLocal(KEY.listWidth))
+  return w ? listAt(w) : null
+}
+// The page's list dragged to `w` (null: back as it came); kept once let go.
+export const dragList = (w: number | null) => usePlace.setState({ list: w === null ? null : listAt(w) })
+export const keepList = () => {
+  const w = usePlace.getState().list
+  keepLocal(KEY.listWidth, w === null ? null : String(w))
+}
+
+export const usePlace = create<State>(() => ({ open: null, page: false, width: null, list: listKept(), days: true, tasks: null }))
 
 const talking = (s: { inbox: boolean; openId: string | null; draft: unknown }) => s.inbox || !!s.openId || !!s.draft
 

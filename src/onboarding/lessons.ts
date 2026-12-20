@@ -44,7 +44,8 @@ export const PAYLOADS: Record<LessonEvent, readonly string[]> = {
   'workspaces-open': ['empty'],
   'ws-made': [],
   'join-requested': [],
-  'focus-in': ['kind', 'empty', 'holds'],
+  // `shows`: what a media piece in focus shows (a document's kind).
+  'focus-in': ['kind', 'empty', 'holds', 'shows'],
   'focus-out': ['kind'],
   'edit-on': ['kind'],
   'edit-off': ['kind'],
@@ -461,6 +462,14 @@ export const LESSONS: readonly Lesson[] = [
       { title: 'A document on the canvas', tab: 'document', body: 'A placed document is a window anyone here can read. Unframe it to read it on the canvas itself.', scene: 'doc-place' },
     ],
   },
+  {
+    id: 'site-days', v: 1, format: 'lesson', roles: EDITORS, area: 'documents', since: 'D-526',
+    trigger: [{ event: 'focus-in', when: { kind: 'media', shows: 'link' } }],
+    pages: [
+      { title: 'How a site looked', tab: 'picture', body: '`take its picture` keeps the whole page as it looks today, with its day. Some sites say no: `use my own` takes a screenshot you paste or choose. Right-click a spot on a picture and `comment` on it.', scene: 'media-days' },
+      { title: 'Two days beside each other', tab: 'two days', body: 'Take it again another day: each stays, up to 24. `two days` puts an earlier one beside it, scrolling together, and says which lines of the page changed.', scene: 'media-days' },
+    ],
+  },
 
   // 7. Decks and days
   {
@@ -495,7 +504,7 @@ export const LESSONS: readonly Lesson[] = [
     trigger: [{ event: 'docs-open' }],
     pages: [
       { title: 'Docs', tab: 'docs', body: 'Every document you may see, in folders. A row opens it here; `open ↗` gives it its window. What you do in Docs is on the left edge, under the canvas’s tools: write, upload or record.' },
-      { roles: EDITORS, title: 'Folders', tab: 'folders', body: "Press the arrows: Docs takes the whole window, folders at the left. Drag a document or a folder into another, or move it with its row's arrow. `New folder` on the left edge makes one." },
+      { roles: EDITORS, title: 'Folders', tab: 'folders', body: "Press the arrows: Docs takes the whole window, folders at the left; drag the line beside them to widen them. Drag a document or folder into another, or use its row's arrow. `New folder` is on the left edge." },
     ],
   },
   {

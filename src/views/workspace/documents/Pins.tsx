@@ -7,9 +7,11 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import type { WithId } from '../../../data/hooks'
 import type { Thread, ThreadPin } from '../../../data/model'
 import { useFileUrl, type Doc } from '../../../data/documents'
+import { useShot } from '../../../data/shots'
 import { useReads } from '../../../data/threads'
-import { pinsOn, share, SPOT_STEP, type Box } from '../../../model/pins'
+import { pinsOn, pinsShown, share, SPOT_STEP, type Box } from '../../../model/pins'
 import { inClip, partIn, type Clip, type Crop } from '../../../model/parts'
+import { shotDays, shotPicture } from '../../../model/shots'
 import { isNew } from '../../../model/talk'
 import { clock, plural } from '../../../model/words'
 import { useDismiss } from '../../../ui/foundation/useDismiss'
@@ -47,7 +49,7 @@ export function Pins({ d, length, crop, clip }: { d: WithId<Doc>; length?: numbe
       : at && (!crop || (pin.x >= crop.x && pin.x <= crop.x + crop.w && pin.y >= crop.y && pin.y <= crop.y + crop.h))
         ? { left: at.whole.x + pin.x * at.whole.w, top: at.whole.y + pin.y * at.whole.h }
         : null
-  const all = pinsOn(threads, d.id)
+  const all = pinsShown(pinsOn(threads, d.id), d.shot)
   const open = all.filter((p) => !p.t.resolved)
   const fresh = (t: WithId<Thread>) => isNew(t, seen, t.id, me)
   const press = (t: WithId<Thread>) => {
@@ -96,7 +98,7 @@ export function Pins({ d, length, crop, clip }: { d: WithId<Doc>; length?: numbe
           {open.length}
         </button>
       )}
-      {draft && place(draft) && <span className={styles.pin} data-screen-sized data-draft style={{ ...place(draft), '--who': colorOf(me) } as CSSProperties} aria-hidden />}
+      {draft && ('t' in draft || draft.shot === d.shot?.id) && place(draft) && <span className={styles.pin} data-screen-sized data-draft style={{ ...place(draft), '--who': colorOf(me) } as CSSProperties} aria-hidden />}
       {pinning && at && d.kind === 'image' && <Spot d={d} at={at.part} crop={crop} />}
     </span>
   )
@@ -104,12 +106,13 @@ export function Pins({ d, length, crop, clip }: { d: WithId<Doc>; length?: numbe
 
 // The picture waiting for its spot: a cross follows the pointer or the arrows.
 function Spot({ d, at, crop }: { d: WithId<Doc>; at: Box; crop?: Crop }) {
-  const [spot, setSpot] = useState({ x: 0.5, y: 0.5 })
+  // In the middle; on a page taller than the screen, where it's seen.
+  const [spot, setSpot] = useState(() => ({ x: 0.5, y: share(Math.min(0.5, at.w / at.h / 3)) }))
   const el = useRef<HTMLButtonElement>(null)
   useDismiss(el, stopPinning, { escape: true })
   useLayoutEffect(() => el.current?.focus({ preventScroll: true }), [])
   // The spot is a share of what's shown; the pin, of the whole picture.
-  const put = (s: { x: number; y: number }) => pinAt(d.id, crop ? { x: share(crop.x + s.x * crop.w), y: share(crop.y + s.y * crop.h) } : s)
+  const put = (s: { x: number; y: number }) => pinAt(d.id, { ...(crop ? { x: share(crop.x + s.x * crop.w), y: share(crop.y + s.y * crop.h) } : s), ...(d.shot && { shot: d.shot.id }) })
   const under = (e: React.MouseEvent) => {
     const r = e.currentTarget.getBoundingClientRect()
     return { x: share((e.clientX - r.x) / r.width), y: share((e.clientY - r.y) / r.height) }
@@ -146,11 +149,27 @@ export function PinAbout({ d, pin }: { d: WithId<Doc>; pin: ThreadPin }) {
         <Button onClick={() => playFrom(d, pin.t)}>
           <PiecePlayIcon /> play from {clock(pin.t)}
         </Button>
+      ) : pin.shot ? (
+        <OnShot d={d} pin={pin} shot={pin.shot} />
       ) : (
         <Round d={d} x={pin.x} y={pin.y} />
       )}
       {!d.shared && <p className={styles.aside}>Not shared now: only you see what it’s on.</p>}
     </div>
+  )
+}
+
+// On one of a link's pictures (D-526): that one, and its day, whichever is the newest now.
+function OnShot({ d, pin, shot }: { d: WithId<Doc>; pin: { x: number; y: number }; shot: string }) {
+  const { wid } = useWs()
+  const { data, isLoading } = useShot(wid, d.id, shot)
+  if (isLoading) return null
+  if (!data) return <p className={styles.aside}>The picture it was on is deleted.</p>
+  return (
+    <>
+      <Round d={shotPicture(d, { ...data, id: shot })} x={pin.x} y={pin.y} />
+      <p className={styles.aside}>As it looked on {shotDays([{ id: shot, at: data.at }]).get(shot)}</p>
+    </>
   )
 }
 

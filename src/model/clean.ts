@@ -1,5 +1,6 @@
 // Cleaning a workspace's docs into the shapes firestore.rules accepts (D-246), without Firebase (S3, D-312): moved out of
 // io/bundle.ts (which re-exports all of it) so the ops' validate can use it in node.
+import { SHOT_SIDE_MAX, SHOT_WORDS_MAX, SHOTS_MAX } from './shots'
 import { CARD_TYPES, PRIORITIES, VALIDATIONS, type AnyType } from './cards'
 import { AVAILABILITIES, CARD_FIELDS, CELL_KINDS, COL_W, CONFIDENCES, CRITERION_SCORES, DOC_COLS, DOC_KINDS, DOC_LIMITS, EVIDENCE_KINDS, FIELDS, OWN_KINDS, TONES, TOTALS_AS, TOTALS_AT, UNFOLDS, STANCES, HEADING_SIZES, TEXT_SCALES, DOC_VIEWS, TIMELINE_ROWS, KANBAN_ROWS, BOX_TONES } from './shapes'
 import { bytesOf as bytes } from './notes'
@@ -663,6 +664,16 @@ export function cleanFileDocument(d: BundleDocument, now: number, ids: Ids) {
 
 // A link (D-515): its address and what the site said of itself; its preview picture, when it had one, named in the
 // file (`thumb`) for the importer to upload. Null when it's broken.
+// One of its site's pictures over time (D-526), its files named in the .zip; null when it's broken.
+function cleanShot(v: unknown) {
+  const s = obj(v)
+  const [file, thumb] = [str(s?.file, 400), str(s?.thumb, 400)]
+  const [at, width, height] = [int(s?.at, 0, Number.MAX_SAFE_INTEGER), int(s?.width, 1, SHOT_SIDE_MAX), int(s?.height, 1, SHOT_SIDE_MAX)]
+  if (!file?.startsWith('files/') || !thumb?.startsWith('files/') || at === undefined || !width || !height) return null
+  const words = str(s?.words, SHOT_WORDS_MAX)
+  return { at, by: oneOf(s?.by, ['site', 'person'] as const) ?? ('site' as const), name: str(s?.name, AUTHOR_NAME_MAX) ?? '', width, height, file, thumb, ...(words && { words }), ...(s?.covered === true && { covered: true as const }) }
+}
+
 export function cleanLinkDocument(d: BundleDocument, now: number, ids: Ids) {
   const url = str(d.url, URL_MAX)?.trim()
   if (d.kind !== 'link' || !url || !/^https?:\/\/\S+$/.test(url)) return null
@@ -686,7 +697,7 @@ export function cleanLinkDocument(d: BundleDocument, now: number, ids: Ids) {
     ...times(d, now),
   })
   const thumb = str(d.thumb, 400)
-  return { summary, ...(thumb?.startsWith('files/') && { thumb }) }
+  return { summary, shots: list(d.shots, 200).flatMap((s) => cleanShot(s) ?? []).sort((a, b) => b.at - a.at).slice(0, SHOTS_MAX), ...(thumb?.startsWith('files/') && { thumb }) }
 }
 
 export function cleanDocument(d: BundleDocument, now: number, ids: Ids) {

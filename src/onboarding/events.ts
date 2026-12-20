@@ -58,7 +58,7 @@ export { learn, onLearn } from './learn'
 export type StoreLike<T> = { getState(): T; subscribe(fn: (s: T, prev: T) => void): () => void }
 
 type Id = { id: string }
-export type PieceLike = Id & { kind: string; stuckTo?: string; open?: boolean; canvasId?: string; canvases?: string[]; kanban?: { holds?: string; cols?: { id: string; done?: boolean }[] } }
+export type PieceLike = Id & { kind: string; docId?: string; stuckTo?: string; open?: boolean; canvasId?: string; canvases?: string[]; kanban?: { holds?: string; cols?: { id: string; done?: boolean }[] } }
 export type WsLike = {
   wid: string
   canvas: string
@@ -68,6 +68,7 @@ export type WsLike = {
   edges: (Id & { kind: string })[]
   tasks: (Id & { pieceId: string; assignee?: string; givenAt?: number; givenBy?: string })[]
   threads: (Id & { on: string })[]
+  documents?: (Id & { kind: string })[]
 }
 
 export type CanvasViewLike = {
@@ -377,7 +378,7 @@ export function attach(s: Sources): () => void {
       // A piece not there yet (still loading): looked at again next time.
       if (next.focus && !inn) return
       if (url.focus) learn('focus-out', { kind: pieceOf(w, url.focus)?.kind ?? 'plane' })
-      if (inn) learn('focus-in', { kind: inn.kind, empty: isEmpty(w, inn, s), ...(inn.kind === 'kanban' && { holds: inn.kanban?.holds ?? 'tasks' }) }, `plane:${inn.id}`)
+      if (inn) learn('focus-in', { kind: inn.kind, empty: isEmpty(w, inn, s), ...(inn.kind === 'kanban' && { holds: inn.kanban?.holds ?? 'tasks' }), ...(inn.kind === 'media' && { shows: w.documents?.find((d) => d.id === inn.docId)?.kind ?? '' }) }, `plane:${inn.id}`)
     }
     for (const b of next.beside) if (!url.beside.includes(b)) learn('beside-open', { kind: pieceOf(w, b)?.kind ?? 'table' })
     url = next

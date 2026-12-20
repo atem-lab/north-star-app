@@ -2010,6 +2010,20 @@ ticked last.
   a situation, gallery states. The rule (two more keys on a type) deployed and the app pushed the same day (the user's call).
 - test:rules was run from a copy on port 8180, since another program had 8080: 1057 passed, 0 failed.
 
+## Done (media M5: a site's picture, kept over time, D-526, 2026-12-19)
+- **The browser on the server** (`functions-browser/`, `drawSite`): its proxy, cookie boxes, scrolling and limits; tests/unit/siteDraw.test.ts
+  has a page that tries to reach inside, in real Chrome, and reaches nothing. Ten real sites on this Mac: 6 usable, 3 refused, 1
+  covered; it runs in Google's Linux image in Docker. On Google's servers (2026-12-20): 5 usable, 3 refused or too slow, 1 covered, 1
+  white (fixed: an empty page is never kept; `noscript` text out of the picture).
+- **`siteShot`** (`take`, `own`, `drop`), `shots/{sid}` with `words/body`, rules (1081/0), the sweep, export and import.
+- **The app:** `take its picture` on the piece and its page, waiting, refused, `use my own`, the days, `two days` with the lines
+  that changed, pins on a day's picture; the gallery's "A site's pictures" seen in dark, light and at a phone's width.
+- **The agent** reads a link's words and what changed (`linkBody`); it has no tool to take one.
+- **Its lesson** (`site-days`, scene `media-days`), what's new, nine situations, flow media 12.
+- **End to end on the emulators:** `siteShot` through `drawSite` with two real pages: kept with words and files; an inner address,
+  this computer and Google's metadata address refused, a viewer refused, dropped and the link naming none.
+- Found on the way: example.com has no heading any more; a made-up picture's files are planted before the link names them.
+
 ## Done (card types, phase 11: what a made type is like, D-525, 2026-12-20)
 - Commits 0f2501fb (11.1 tested), 527ef562 (11.2, 11.3 like a customer, a problem, a competitor, an idea), 1e9031e4 (11.4
   starting points, `also`), b38b0f4c (11.5 features of a type like a competitor; the window's one choice), da4d32bc (11.6 the

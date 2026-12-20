@@ -47,6 +47,7 @@ import { plainError, NO_KEY } from './errors'
 import { subscribeWs } from '../../data/wsStore'
 import { NOTES_ID, saveNotes as saveNotesData, watchNotes } from '../../data/agentNotes'
 import { readDocBody, type DocBody } from '../../data/documents'
+import { readLinkBody } from '../../data/shots'
 import { workspaceKeyFor } from '../../data/workspaceKey'
 import { agreeToLab, answerMove, labStatusOf, pendingOf, serverAgentOn, startRun, stopAfterStep, stopRun, tellRun, tellView, tellWords, watchAccountKeys, watchChatOnServer, watchRun, type Move as RunMove, type PaidBy, type RunEnd, type RunEvent, type Told } from '../../data/agentServer'
 import { startChangeLog, watchChanges, watchMembers, type ChangeEntry } from '../../data/changeLog'
@@ -273,7 +274,7 @@ function envOf(chat: Chat, rt: Runtime): AgentEnv {
     render: svgToPng,
     // A document's text, read once through src/data (the evals' emulator mode reads it the same way).
     loadBody: async (id) => {
-      const b = await readDocBody(wid, id)
+      const b = await (freshWs(wid)?.documents.find((d) => d.id === id)?.kind === 'link' ? readLinkBody : readDocBody)(wid, id)
       if (b && extra?.wid === wid) bump((x) => ({ bodies: { ...x.bodies, [id]: b } }))
     },
     get changes() {

@@ -141,7 +141,8 @@ nothing changed.
   to a pointer that hovers, so a tap on a row's end pressed a delete nobody saw.
 - **Moved without dragging (2026-12-19).** A row's end has `move` between rename and delete, beside the canvas, on the page
   and on a phone: a menu of the folders it may go into, for a finger and the keyboard.
-- Not yet: the tree's width.
+- **The tree's width (2026-12-20).** The line between a page's list and what's open is dragged, 240 to 640 px and never over
+  half the page: one width for Talk, Tasks and Docs, kept in this browser; a double-click puts it back.
 
 ## The address (D-423, 2026-11-20)
 
