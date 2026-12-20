@@ -48,3 +48,5 @@ export const pinsPart = part('pins', 'opened', () => import('./Pins'), { waits: 
 export const wordsPart = part('recording words', 'opened', () => import('./Words'), { waits: { as: 'nothing' }, fails: 'says' })
 // Choosing the part a piece shows (D-521): the spine's `crop`, or `part` on a recording.
 export const partsPart = part('crop and clip', 'opened', () => import('./Parts'), { waits: { as: 'nothing' }, fails: 'says' })
+// A link's pictures over time (D-526): its page open, or one being taken in its piece.
+export const shotsPart = part('site pictures', 'opened', () => import('./Shots'), { waits: { as: 'nothing' }, fails: 'says' })

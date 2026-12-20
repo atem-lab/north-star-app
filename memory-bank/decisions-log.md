@@ -9570,3 +9570,26 @@ pointed at, or reached by the keyboard, says its word on a tag beside the folded
 - The tag takes the place of the browser's own hover word, only folded (opened, the word is there), never for a finger.
   One part for both spines: `useSay`, under the kit's `Cells` too.
 **Not yet.** The user to see it in the real app.
+
+### D-525 · 2026-12-20 · Card types' phase 11 (what a person's own card type is like, and testing it)
+Its number only: the entry is written by the session that built it and takes this one's place when it lands.
+
+### D-526 · 2026-12-19 · Built, deployed 2026-12-20, `drawSite` tried on Google first (the user: "evet, önerilerini kabul ediyorum, M5.1 ile başla ve durmadan devam et"): M5, a site's picture, kept over time
+docs/specs/media.md §8f. The three it asked, taken as recommended:
+- **A picture only when asked** (`take its picture`), never by a paste, a timer or the agent.
+- **Our own browser on Google**, not Cloudflare's: no other company sees the addresses.
+- **A cookie box's plain `reject` is pressed**, never `accept` nor a paid choice.
+**The browser apart:** `drawSite` is in a package and codebase of its own (`functions-browser/`), with an account that has no
+role in the project, since it runs strangers' code; every request of a page goes through a proxy in it with `lookLink`'s guard.
+Its own flags, not the package's list, which turns the browser's walls between sites off.
+**Found while building:** taking a long picture makes the page tall for a moment, and a page that sees it may build itself
+anew (HubSpot's menu came out bare): the page's code is stopped first. A frame kept shut never answers (40 s lost): asked
+for a moment only. A cookie box may come late: looked for again after the scrolling.
+**The agent:** `read_document` on a link gives the newest page's words and what changed since the one before (`linkBody`,
+model/shots.ts, one home for the app's loader and the server's), read anew once there is a newer picture; it can't take one.
+**Only the server writes a link's pictures**, a person's own too (`siteShot`: `take`, `own`, `drop`), so the limits (50 a day a
+workspace, 5 a minute a person, 24 a link) hold for both; deleting one asks, as undo doesn't bring it back.
+**Tried on Google** (2026-12-20, its account `site-browser` made by the user with no roles): five of the ten sites usable, which was
+the bar. It found two faults, fixed with tests: a site that never answered was kept as a white picture; and with its code
+stopped, a page showed its `noscript` text raw (spiegel.de).
+**Not yet:** a picture by a timer; a phone's width.

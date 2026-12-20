@@ -10,7 +10,7 @@
 //
 // A listener that is open when its person is removed isn't told (P0's spike), so this snapshot never decides who may:
 // the run checks membership apart, before each step (membership.ts).
-import { collection, doc, getDoc, limit, onSnapshot, orderBy, query, where, type DocumentData, type Query, type Unsubscribe } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, where, type DocumentData, type Query, type Unsubscribe } from 'firebase/firestore'
 import type { AgentWs } from '../../../src/agent/contract'
 import type { DocBody } from '../../../src/data/documents'
 import { fromDocs, TYPE_OF_COLLECTION, WS_COLLECTIONS, type Docs, type RawDoc } from '../../../src/model/fromDocs'
@@ -24,6 +24,7 @@ import { fromChangeDoc, type ChangeEntry } from '../../../src/model/changeLog'
 import { MAIN } from '../../../src/model/canvases'
 import { CHANGES_READ, MEMBERS_READ } from '../../../src/model/limits'
 import { NOTES_ID } from '../../../src/model/notes'
+import { linkBody, type Shot } from '../../../src/model/shots'
 import type { Person } from './person'
 
 export type ServerWorkspace = {
@@ -132,10 +133,15 @@ export async function openWorkspace(person: Person, wid: string, o: { canvas?: s
     get,
     close,
     loadBody: async (id) => {
-      const body = await getDoc(doc(person.db, ...ws('documents', id, 'content', 'body'))).then(
+      const one = (...at: string[]) => getDoc(doc(person.db, ...ws('documents', id, ...at)))
+      const body: DocBody | null = await one('content', 'body').then(
         (d) => (d.exists() ? (d.data() as DocBody) : null),
         () => null,
-      )
+      ) ??
+        // A link has no text of its own: what its site said as its pictures were taken (D-526).
+        (await getDocs(collection(person.db, ...ws('documents', id, 'shots'))).then(
+          (s) => linkBody(s.docs.map((d) => ({ ...(d.data() as Shot), id: d.id })), async (sid) => ((await one('shots', sid, 'words', 'body')).data() as { text?: string } | undefined)?.text ?? ''),
+        ).catch(() => null))
       if (body) {
         bodies[id] = body
         dirty()

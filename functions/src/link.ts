@@ -339,7 +339,7 @@ export async function lookAt(url: URL, opts: { lookup?: Lookup; now?: () => numb
 }
 
 // A person's looks in the last minute, kept as times: the new list and whether one more may go.
-export function mayLookNow(times: number[], now: number): { ok: boolean; kept: number[] } {
+export function mayLookNow(times: number[], now: number, most = LOOKS_PER_MINUTE): { ok: boolean; kept: number[] } {
   const kept = times.filter((t) => now - t < 60_000)
-  return { ok: kept.length < LOOKS_PER_MINUTE, kept }
+  return { ok: kept.length < most, kept }
 }

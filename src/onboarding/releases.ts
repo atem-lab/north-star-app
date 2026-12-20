@@ -59,6 +59,15 @@ export const RELEASES: readonly Release[] = [
     ],
   },
   {
+    id: '2026-12-19-site-days',
+    date: '2026-12-19',
+    title: 'How a site looked',
+    items: [
+      // D-526, media M5: a site's picture, kept over time.
+      { title: 'A site’s picture, kept', tab: 'picture', line: '`take its picture` on a link keeps the page as it looks today. Take it again later: both days beside each other, and what changed.', scene: 'media-days', lessons: ['site-days'] },
+    ],
+  },
+  {
     id: '2026-12-19-media-words',
     date: '2026-12-19',
     title: 'Closer to pictures and recordings',

@@ -476,4 +476,42 @@ export default [
       await f.until('on the card, with its moment', () => f.read(() => /Yesterday I threw away ten loaves.*Twenty euros/s.test(document.body.innerText) && [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === '0:14')))
     },
   },
+  {
+    name: 'media 12 a site refuses its picture: a screenshot of one’s own pasted is kept, not made a piece; then a pin on a spot of it, and the picture deleted',
+    seed: SEED,
+    async run(f) {
+      await seeded(f)
+      const route = await f.read(() => location.pathname)
+      await paste(f, { text: 'https://refuses.example/prices' })
+      await f.until('its piece', async () => (await media(f)).length === 1)
+      const before = await past(f)
+      const id = await f.read(() => document.querySelector('[data-kind="media"]').dataset.target.slice('plane:'.length))
+      await f.go(`${route}?focus=${id}`)
+      const AT = 'section[aria-label="how it looked"]'
+      const press = async (name) => {
+        await f.until(`\`${name}\``, () => f.read((n, at) => [...document.querySelectorAll(`${at} button, [role="alertdialog"] button`)].some((b) => b.textContent.trim() === n && !b.disabled && (document.querySelectorAll('[data-press]').forEach((x) => x.removeAttribute('data-press')), b.setAttribute('data-press', ''), true)), name, AT))
+        await f.click('[data-press]')
+      }
+      await press('take its picture')
+      await f.until('it says no', () => f.read(() => /doesn’t let its picture be taken/.test(document.body.innerText)))
+      await press('use my own')
+      await f.until('its box has the keys', () => f.read(() => document.activeElement?.getAttribute('aria-label')?.startsWith('Paste a screenshot')))
+      await paste(f, { picture: true })
+      await f.until('kept as its day', () => f.read((at) => document.querySelectorAll(`${at} [aria-label="days"] button`).length === 1 && /put by you/.test(document.querySelector(at).innerText), AT))
+      if ((await past(f)) !== before) throw new Error('a picture of a site is no step of the workspace’s undo')
+      await f.until('drawn', () => f.read((at) => !!document.querySelector(`${at} img`)?.naturalWidth, AT))
+      await press('comment on a spot')
+      await f.until('the picture waits for the spot', () => f.read((at) => document.activeElement?.getAttribute('aria-label')?.startsWith('Where on') && !!document.activeElement.closest(at), AT))
+      await f.page.keyboard.press('Enter')
+      await f.until('its conversation', () => f.read(() => document.activeElement?.tagName === 'TEXTAREA'))
+      await f.page.keyboard.type('The price is gone')
+      await f.page.keyboard.press('Enter')
+      await f.until('its pin on that picture', () => f.read((at) => !!document.querySelector(`${at} button[aria-label^="Pin 1"]`), AT))
+      await press('delete this picture')
+      await press('delete it')
+      await f.until('gone, the link as before', () => f.read((at) => !document.querySelector(`${at} [aria-label="days"]`) && [...document.querySelectorAll(`${at} button`)].some((b) => b.textContent.trim() === 'take its picture'), AT))
+      await f.go(route)
+      await f.until('one piece, its card again', async () => { const m = await media(f); return m.length === 1 && m[0].includes('refuses.example') })
+    },
+  },
 ]

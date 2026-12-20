@@ -8,6 +8,7 @@ import { refreshGlances, type GlanceSource, type GlanceWs } from '../model/glanc
 import { isVideo } from '../model/embeds'
 import { wordsIn, type SpokenLine } from '../model/writeOut'
 import type { SummaryDoc } from '../model/summary'
+import { newestShot, SHOTS_MAX, type Shot } from '../model/shots'
 
 type Data = Record<string, unknown>
 
@@ -37,6 +38,17 @@ const memorySource: GlanceSource = {
   remove: (uid, wid) => void memory.docs.delete(`users/${uid}/glance/${wid}`),
   done: async () => memory.changed(),
 }
+
+// How long a page takes to be drawn here, and the page: long, as a real one, its price on it.
+const SHOT_MS = 900
+const SITE = { w: 1440, h: 4200 } // tokens-ok: a made-up page's size
+const drawnSite = (host: string, price: string) =>
+  new Blob(
+    [
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${SITE.w}" height="${SITE.h}" font-family="sans-serif"><rect width="100%" height="100%" fill="#f7f4ee"/><text x="90" y="150" font-size="54" fill="#222">${host}</text><text x="90" y="330" font-size="84" fill="#222">Lunch for your team</text><rect x="90" y="440" width="560" height="320" fill="#fff" stroke="#ccc"/><text x="130" y="540" font-size="44" fill="#222">Small</text><text x="130" y="640" font-size="60" fill="#222">${price}</text><rect x="730" y="440" width="560" height="320" fill="#d4572a"/><text x="770" y="620" font-size="44" fill="#fff">Ask us for an office</text>${[0, 1, 2, 3, 4].map((i) => `<rect x="90" y="${900 + i * 620}" width="1200" height="480" fill="${i % 2 ? '#e9e3d6' : '#dfe7e2'}"/>`).join('')}</svg>`, // tokens-ok: a made-up page's own colours, not the app's
+    ],
+    { type: 'image/svg+xml' },
+  )
 
 const SAID_MS = 500
 const SAID: SpokenLine[] = [
@@ -71,6 +83,41 @@ const STAND_INS: Record<string, (data: Data) => unknown> = {
     // A video (D-519): what its maker would say of it, without its picture.
     if (isVideo(String(data.url))) return { title: `A video on ${host}`, excerpt: 'Its maker', siteName: host, thumbPath: null, frameable: true, duration: 272, width: 1280, height: 720, lookedAt: memory.now() }
     return { title: `A page on ${host}`, excerpt: null, siteName: host, thumbPath: null, frameable: host === 'example.com', lookedAt: memory.now() }
+  },
+  // A site's picture (D-526, functions/src/shots.ts): no browser here, so a page is drawn from its address, its price and
+  // day its own each time; `refuses.example` says no as a real site may. One's own is kept as it was sent.
+  siteShot: async (data) => {
+    const link = `workspaces/${String(data.wid)}/documents/${String(data.docId)}`
+    const d = at(link)
+    if (d?.kind !== 'link') throw Object.assign(new Error('That link is gone.'), { code: 'functions/permission-denied' })
+    const all = () => under(`${link}/shots`).map((s) => ({ ...(s.data as Shot), id: s.id }))
+    const put = (path: string, v: Data | null) => void (v ? memory.docs.set(path, v) : memory.docs.delete(path))
+    if (data.do === 'drop') {
+      put(`${link}/shots/${String(data.shot)}`, null)
+      put(`${link}/shots/${String(data.shot)}/words/body`, null)
+      const { shot: _gone, ...rest } = d
+      const left = newestShot(all())
+      put(link, { ...rest, ...(left && { shot: left }) })
+      memory.changed()
+      return { ok: true }
+    }
+    if (all().length >= SHOTS_MAX) throw Object.assign(new Error(`A link keeps ${SHOTS_MAX} pictures. Delete one first.`), { code: 'functions/failed-precondition' })
+    const host = new URL(String(d.url)).hostname
+    if (data.do === 'take') await new Promise((done) => setTimeout(done, SHOT_MS))
+    if (data.do === 'take' && host === 'refuses.example') throw Object.assign(new Error('This site doesn’t let its picture be taken.'), { code: 'functions/unavailable' })
+    const id = `shot${all().length + 1}x${Math.round(memory.now())}`
+    const [path, thumb] = [`${link}/shot-${id}.webp`, `${link}/shot-${id}-thumb.webp`]
+    const own = data.do === 'own'
+    const price = `€${25 + 4 * all().length} a month`
+    const bytes = (v: unknown) => new Blob([Uint8Array.from(atob(String(v)), (c) => c.charCodeAt(0))], { type: 'image/webp' })
+    memory.files.set(path, own ? bytes(data.picture) : drawnSite(host, price))
+    memory.files.set(thumb, own ? bytes(data.thumb) : drawnSite(host, price))
+    const s: Shot = { at: memory.now(), uid: getAuth().currentUser?.uid ?? '', name: String(getAuth().currentUser?.displayName ?? ''), by: own ? 'person' : 'site', path, thumb, width: own ? Number(data.width) : SITE.w, height: own ? Number(data.height) : SITE.h }
+    put(`${link}/shots/${id}`, s)
+    if (!own) put(`${link}/shots/${id}/words/body`, { text: `${host}\nSmall\n${price}\nAsk us for an office` })
+    put(link, { ...d, shot: newestShot(all()) })
+    memory.changed()
+    return { shot: id, covered: false }
   },
   // Nobody has opened North Star's own key here (D-434).
   labStatus: () => ({ state: 'off', agreed: false, models: [], limitCents: 0, usedCents: 0, resets: '' }),

@@ -55,10 +55,10 @@ function tool(name) {
 // ---- copies: { "a <> b": lines } for every pair of files that shares a copied block (a file with itself too).
 function copies() {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'repeats-'))
-  const ignore = ['**/node_modules/**', '**/fixtures/**', '**/golden/**', 'evals/results/**', 'functions/lib/**', '**/*.gallery.tsx']
+  const ignore = ['**/node_modules/**', '**/fixtures/**', '**/golden/**', 'evals/results/**', 'functions/lib/**', 'functions-browser/lib/**', '**/*.gallery.tsx']
   spawnSync(
     tool('jscpd'),
-    ['src', 'functions/src', 'scripts', 'evals', '--format', 'typescript,tsx,css,javascript', '--min-tokens', '50', '--min-lines', '6', '--ignore', ignore.join(','), '--reporters', 'json', '--output', out, '--silent'],
+    ['src', 'functions/src', 'functions-browser/src', 'scripts', 'evals', '--format', 'typescript,tsx,css,javascript', '--min-tokens', '50', '--min-lines', '6', '--ignore', ignore.join(','), '--reporters', 'json', '--output', out, '--silent'],
     { cwd: root, stdio: 'ignore' },
   )
   const file = path.join(out, 'jscpd-report.json')

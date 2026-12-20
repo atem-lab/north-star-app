@@ -27,6 +27,7 @@ jobs:
       # Checks before the build; any of them failing stops the deploy. Lint only counts hook warnings (D-320).
       # The unit tests read the server's code too (functions/src): its packages first.
       - run: npm ci --prefix functions
+      - run: npm ci --prefix functions-browser
       - run: npm test
       - run: npm run check:lessons
       - run: npm run check:gallery

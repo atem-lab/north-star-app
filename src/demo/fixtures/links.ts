@@ -4,7 +4,9 @@ import { cursor, camera, onStage, run, wait, type Scene } from '../director'
 import { memory } from '../../memory/memory'
 import { PEOPLE, WID } from './pazar'
 import { thread } from './o13'
-import { pinsPart, wordsPart } from '../../views/workspace/documents/documents.parts'
+import { pinsPart, shotsPart, wordsPart } from '../../views/workspace/documents/documents.parts'
+import { page, SIZE, WORDS } from './site'
+import { newestShot, type Shot } from '../../model/shots'
 import { CLEAR, base, piece } from './kit'
 import { NO_HUD, pageStyle } from './o12'
 import type { Doc } from '../../data/documents'
@@ -80,5 +82,36 @@ export function wordsScene(id: string): Scene {
       }, 'written out'),
     ],
     steps: [{ at: 600, do: cursor.to('section[aria-label="what is said in it"] li:nth-child(2) p', 1000) }, { do: wait(500) }, { do: cursor.to('[role="checkbox"][aria-label^="the line at 0:28"]', 700) }, { do: cursor.press() }, { do: wait(1200) }],
+  }
+}
+
+// A site as it looked on two days, in its focus: the hand puts them side by side.
+export function daysScene(id: string): Scene {
+  const at = linkScene(id, 'Lunchpost', { title: 'Lunchpost: lunch for your team', url: 'https://lunchpost.example/pricing' }, 'open')
+  const link = `workspaces/${WID}/documents/doc-${id}`
+  const shots = [['a', 264], ['b', 0]].map(([sid, ago]): Shot & { id: string } => ({
+    id: String(sid), at: base.workspace.createdAt - Number(ago) * 24 * 3600 * 1000, uid: PEOPLE.ayla.uid, name: PEOPLE.ayla.name, by: 'site',
+    path: `${link}/shot-${id}-${sid}.webp`, thumb: `${link}/shot-${id}-${sid}-thumb.webp`, ...SIZE,
+  }))
+  return {
+    ...at,
+    parts: [shotsPart],
+    view: 'focus',
+    route: `/workspaces/${WID}?focus=${id}-link`,
+    length: 5200,
+    poster: 5100,
+    setup: [
+      pageStyle(id, NO_HUD),
+      run(() => {
+        for (const { id: sid, ...s } of shots) {
+          memory.files.set(s.path, page(sid === 'b'))
+          memory.docs.set(`${link}/shots/${sid}`, s)
+          memory.docs.set(`${link}/shots/${sid}/words/body`, { text: WORDS[sid] })
+        }
+        memory.docs.set(link, { ...(memory.docs.get(link) as object), shot: newestShot(shots) })
+        memory.changed()
+      }, 'its pictures'),
+    ],
+    steps: [{ at: 600, do: cursor.to('button[title^="an earlier day beside it"]', 1000) }, { do: cursor.press() }, { do: wait(900) }, { do: cursor.to('[aria-label="how it looked"] li:nth-child(2)', 800) }, { do: wait(1500) }],
   }
 }
