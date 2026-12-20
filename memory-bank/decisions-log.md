@@ -9634,3 +9634,20 @@ up).
 **User:** "Ben sağ panelde 3 kartı aynı anda görebiliyorum tablara bölünmüş olarak ancak buna gerek yok. Sağ panelde
 sadece açtığım kart olsun."
 **Verified:** flows agent-corner (its 2.11 now: a second card takes the first's place, no tab) and panels; situations agentBox.
+
+### D-529 · 2026-12-21 · Adding media: doors in the `+` menu; Office a file card; video by link for now
+**Context:** testing media in the real app (part 1) the user couldn't tell what media can do or how it gets onto the
+canvas: "Ben şu an cidden anlamıyorum bu ui dan neler mümkün olup olmadığını". The `+` menu offered only `recording`.
+Two previews: `.demo/media-add/` (the menu, A–D) and `.demo/media-add-2/` (doors by where a thing comes from, four
+layouts, options for Office files and video files, with their cost and work).
+**Decision:** W4: under a `Media` head in the `+` menu, `from your computer…`, `from the web…` (the menu turns into an
+address box saying what the address is), `record`, `write a page`; no window; pasting and dropping stay. Sorted by
+where it comes from, never asked by kind; on the canvas by behaviour (still, plays, live) with a badge naming the kind;
+all kept in Docs. Word, Excel and PowerPoint come in as a file card (open, download, comment; pages not shown). Video
+files stay refused, links only (D-514's D). Not built yet.
+**User:** "W4, Office dosya kartı, video şimdilik link. Ancak senden isteğim bu farklı formattaki dosyaların ve
+videoların workspace içinde gösterimini verdiğin opsyionalrla not alman … gelecekte bu opsiyonları unutmadan belki
+zamanla parça parça implemente ederiz".
+**Alternatives:** a window with three columns, one drop area, or tabs (W1–W3); a single `media…` square; Office's pages
+shown by a server conversion; video files as they are, or converted (Transcoder, Mux). All kept with their cost and
+work in docs/specs/media.md §10, to build piece by piece later.

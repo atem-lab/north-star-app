@@ -601,3 +601,44 @@ taking pictures.
 - **E. Site pictures on the server** (a cost per picture) or only the card. Recommendation: yes, with a daily limit.
 - **F. Recordings:** uploads only, or recorded in the app too; written out to text, and on whose key.
   Recommendation: both ways in at M3; the text in M4, asked for per recording, on the agent's key.
+
+## 10. Adding media, and file kinds for later (D-529, 2026-12-21)
+
+Found while testing in the real app: people couldn't see what media can do or how it reaches the canvas (the `+` menu
+offered only `recording`; pictures, links and videos came only by pasting or dropping). The previews:
+`.demo/media-add/` (the `+` menu, A–D) and `.demo/media-add-2/` (three doors by where a thing comes from, four
+layouts, Office and video options; port 5471, not in git).
+
+### Picked (not built yet)
+- **W4, the doors in the `+` menu, no window.** Under a `Media` head, rows: `from your computer…` (the Mac's own file
+  window; what it is, we see), `from the web…` (the menu turns into an address box that says what the address is: a
+  site, a video, a tool), `record`, `write a page`. Pasting and dropping on the canvas stay, the quicker way.
+- Things are sorted by where they come from, never asked by kind; on the canvas they read by how they behave (still,
+  plays, live, §1) with a badge naming the kind (picture, pdf, video, slides…). Everything is kept in Docs.
+- **Word, Excel, PowerPoint: a file card** (option O2 below).
+- **Video: links only for now** (option V1 below, as D-514's D).
+
+### Options kept for later, to build piece by piece
+Office files (`.docx`, `.xlsx`, `.pptx`, and `.odt`, `.pages`, `.numbers`, `.key`, `.csv`):
+- **O1. Not taken** (today): refused with why: save it as a PDF and bring that.
+- **O2. A file card** (picked): kept in Storage as it is; on the canvas its kind's icon, name, size; `open in its app`
+  (downloads it), `download`, comments; its pages not shown. About 1 day: storage.rules and `FILE_TYPES` take the
+  types, a size cap, the card in the media piece and in Docs. No server.
+- **O2+. Its words read in the browser**: Word's and Excel's text pulled out on upload (a library as a part,
+  when opened) and kept beside the file, so the finder and the agent read it. About 1 more day; PowerPoint's text too
+  with a little more.
+- **O3. Its pages shown**: the server turns it into a PDF (LibreOffice on Cloud Run), the first page the canvas's
+  picture, the pages read in today's PDF reader, the agent reading them. About a week; fonts and layout sometimes
+  differ from Office's; a small standing cost for the converter.
+
+Video files (`.mp4`, `.webm`, an iPhone's `.mov`):
+- **V1. Links only** (today, picked): a file is refused: put it on YouTube, Vimeo or Loom and paste its link.
+- **V2. The file as it is**: uploaded (resumable), its poster frame and length made in the browser, a cap near
+  200 MB. About 2–3 days. Open points: files are read whole through the rules today (`getBlob`, D-425), which a video
+  can't wait for; playing while it loads needs range reads, so a download link (against D-425's "never a download
+  link") or a function that passes the bytes on. An iPhone's HEVC `.mov` often plays only in Safari. Cost: Storage
+  about $0.023 a GB a month, sending it out about $0.12 a GB (20 videos of 100 MB ≈ $0.50 a month, plus watching).
+- **V3. The file, converted**: V2 plus a conversion on the server into what every browser plays (Google's Transcoder
+  API, about $0.015 a minute SD, $0.03 HD; or Mux, which also stores and sends it; or ffmpeg on Cloud Run), a
+  `getting it ready` state, failures said. A week or more; every video plays everywhere; clips (M4's `clip`) on it.
+  Prices from the providers' pages in 2026-12, to check again before building.
