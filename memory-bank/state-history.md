@@ -2033,3 +2033,16 @@ ticked last.
   card's panel and the matrix's setup looked at in the gallery.
 - The agent's prompt is at its 4k limit: what types like a problem are is said in the map and by `query`, not in the prompt.
 - The card types window's budget raised to 12 KB (the user's call); a workspace's stayed at 958 KB, 953.8 after the merge.
+
+## Done (no workspace opened in the live app: built files in a ring, 2026-12-20)
+- Found at the first step of testing media in the real app: every workspace said `Something went wrong drawing this page.`
+  (`hi is not a function`, or `Cannot read properties of undefined (reading 'plane')` after a reload). In every build from
+  c9e80c00 (media M4.2, 2026-12-19) on, so live from the first deploy after it.
+- Why: rolldown put files shared by several later parts into the coach's own file, which then waited for files waiting for it.
+  Nothing in our imports was wrong. CI was green: no check opens the build that is deployed; measure:loads' build has a part
+  more (`flow hooks`), so its files are cut elsewhere and had no ring; flows, scenes and situations run the dev server.
+- Fixed in vite.config.ts: shared files stay files of their own (`mergeCommonChunks: false`), the small ones gathered in `base`
+  and `workspace-base`; a workspace 956.9 of 958 KB, the first load 163.0 of 165.
+- Guarded: `check:bundle` refuses built files that wait for each other (before the deploy, in CI's build job); it refused the
+  old build. Checked: each of the 103 built files opened alone in headless Chrome, and a workspace's code straight and after
+  the workspaces page. measure:loads not run here (port 8080 taken), CI's does.

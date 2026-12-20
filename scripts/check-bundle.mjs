@@ -5,6 +5,9 @@
 //           one of them reached is refused, with the chain of imports that brings it. Fast: no build needed.
 //   size    the first load's files as dist/index.html names them (its script, modulepreloads and stylesheets), gzipped,
 //           against the budget. Needs a build (`npm run build`); without dist/ only `reach` runs, and says so.
+//   cycles  no built file waits for one that waits for it: which of them runs first then decides whether the page opens at
+//           all (2026-12-19, every workspace: "hi is not a function"), and no other check runs the build that is
+//           deployed (measure:loads' has a part more, so its files are cut elsewhere). Needs a build.
 //   npm run check:bundle                both (size only with a build there)
 //   npm run check:bundle -- --reach     only the reach
 //   npm run check:bundle -- --list      print the first load: every module reached, every file and its size
@@ -195,7 +198,30 @@ if (args.includes('--write')) {
   process.exit(0)
 }
 
+// ---- cycles: the built files that import each other in a ring, each ring's files.
+function builtCycles() {
+  const dir = path.join(root, 'dist/assets')
+  if (!fs.existsSync(dir)) return []
+  const to = new Map()
+  for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.js')))
+    to.set(f, [...fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/(?:\bfrom|\bimport)\s*["']\.\/([^"']+\.js)["']/g)].map((m) => m[1]))
+  const reaches = new Map([...to.keys()].map((f) => {
+    const seen = new Set()
+    const queue = [...to.get(f)]
+    for (let g = queue.pop(); g; g = queue.pop()) if (!seen.has(g)) seen.add(g) && queue.push(...(to.get(g) ?? []))
+    return [f, seen]
+  }))
+  const rings = new Map()
+  for (const [f, seen] of reaches) if (seen.has(f)) {
+    const ring = [...seen].filter((g) => reaches.get(g)?.has(f)).sort().join(', ')
+    rings.set(ring, ring)
+  }
+  return [...rings.keys()]
+}
+
 const refused = []
+for (const ring of builtCycles())
+  refused.push(`built files wait for each other: ${ring}\n      The page may not open, by which runs first. See vite.config.ts's \`chunkOptimization\` and \`codeSplitting\`.`)
 // The situations' faults (D-472, src/situations/faults.ts) are dev only: no built file may hold them (the words every
 // door's question reaches, said when faults are on).
 if (fs.existsSync(path.join(root, 'dist')))

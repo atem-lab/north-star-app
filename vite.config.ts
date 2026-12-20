@@ -113,6 +113,10 @@ export default defineConfig({
       input: {
         main: 'index.html',
       },
+      // Files shared by several later parts stay files of their own: rolldown otherwise puts them into one of those parts
+      // (the coach's), which then waits for files that wait for it, and no workspace opened (2026-12-19). The small ones
+      // this leaves are gathered by `base` and `workspace-base` below; check:bundle refuses built files in a ring.
+      experimental: { chunkOptimization: { mergeCommonChunks: false } },
       output: {
         codeSplitting: {
           groups: [
@@ -127,7 +131,10 @@ export default defineConfig({
             { name: 'firebase-functions', test: /node_modules[\\/]@?firebase[\\/]functions[\\/]/, priority: 3 },
             // The app's own base that the first load and a later part both use (state, tokens, motion, the spinner): one
             // file, not a small one each (a part shared with the landing splits those out of main, D-491).
-            { name: 'base', test: /src[\\/](state[\\/](local|part|loads|motion|theme|display|prefs|startPrefs)|styles[\\/]tokens|ui[\\/](foundation[\\/](feel|motionTokens|motion)|primitives[\\/]Spinner))\b/, priority: 0 },
+            { name: 'base', test: /src[\\/](state[\\/](local|part|loads|motion|theme|display|prefs|startPrefs|curtain)|styles[\\/]tokens|ui[\\/](foundation[\\/](feel|motionTokens|motion|arrived|usePart)|primitives[\\/](Spinner|Soft|Lamp|Loading|Button|ButtonGroup)|patterns[\\/]Failed))\b/, priority: 0 },
+            // The same for a workspace: a few hundred bytes each, used by it and by parts opened in it. Only modules that
+            // import nothing of the workspace's other files, or the two would wait for each other.
+            { name: 'workspace-base', test: /src[\\/](data[\\/](shots|workspaceKey)|(model|ops)[\\/]retype|model[\\/]base64|views[\\/]workspace[\\/]documents[\\/](parting|shooting|live|useRoom))\.ts$/, priority: -1, includeDependenciesRecursively: false },
             { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler|motion|motion-dom|motion-utils|framer-motion|zustand)[\\/]/, priority: 1 },
           ],
         },
