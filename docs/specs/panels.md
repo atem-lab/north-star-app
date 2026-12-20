@@ -1,7 +1,7 @@
 # Side panels, their pages and the agent's box (D-516)
 
 Status: agreed with the user 2026-12-18; all six steps built that day. The picture to build to: `.demo/panels4/` (port 5471; not in
-git), every pick on at once.
+git), every pick on at once. How it is tested: [panels-test.md](panels-test.md).
 
 ## What was picked
 
