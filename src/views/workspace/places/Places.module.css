@@ -170,6 +170,11 @@
   padding: var(--space-3) var(--space-4) var(--space-1);
 }
 
+/* Where a place's contents will be, while their code comes or if it couldn't. */
+.coming {
+  padding: var(--space-4);
+}
+
 /* A place's second row beside the canvas (Tasks' tabs): what it shows, under its head. */
 .subRow {
   display: flex;

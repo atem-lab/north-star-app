@@ -8156,6 +8156,7 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
 - *How it was made:* one subagent a page, each on its own files and port, looking at its own screenshots; checked again by hand in headless Chrome (sizes, light, a panel docked) and by tsc, tokens, kit, gallery, lessons, unit tests, flows (40), gallery live, the thread and side scenes.
 - *Then (2026-12-19):* a document or a folder is dragged into a folder in the tree, the list or the path (Escape puts it back, one undo step, never into itself), and a folder is renamed in the tree; held by tests/flows/places.flow.mjs and tests/unit/folderDrag.test.ts. Styles nothing used were taken out to stay within the 958 KB.
 - *Then (2026-12-19), a fault found on the way:* on a phone or a tablet a tap on a folder's row end deleted it, its tools being there but unseen until hovered. Nothing unseen can be pressed now: Docs' rows and a card panel's rows show their tools under a finger; a matrix's and a table's `×` and the cover's `+ canvas` can't be pressed until shown (a tapped head shows its own). `check:situations` holds it on every phone and tablet situation.
+- *Then (2026-12-19):* a row moves into a folder without dragging too, from `move` at its end (a menu of where it may go): a finger and the keyboard couldn't. Docs' list, page and tree are a part now (`docs`, D-458): a workspace downloads less.
 - *Not yet:* the tree's width, a folder moved by the keyboard or by touch (writing a document inside the page: D-460); touch, the real app with real data, the agent as the page.
 
 ### D-460 · 2026-12-03 · Accepted (the user, of D-459's *Not yet*: "docs sayfasının içinde belge yazmayı yap")
@@ -9553,9 +9554,22 @@ recordings' words went to 4.3 KB, their budget from 4 to 5 (the user's call): co
 built; they are the kit's quiet fields now, as a competitor's are.
 **Not yet.** The paid runs on real models (with D-499's 6.5); the user to see it.
 
-### D-524 · 2026-12-19 · Media M5, a site's picture kept over time: another session's, its entry is on the branch `media-m5` and replaces this line when merged
+### D-524 · 2026-12-20 · Built (the user: "bütün kontroller side nav barda olur. Canvas ve mesela deck yada docs yada talk olarak da kendi actionları altta sıralanır"; "componentin actionları üzerine gelince bir tooltip çıkıyor ya adı yazan, bunu side navbardaki acitonlara da geitrmek istiyorum"): every tool in the spine, beside the canvas too, its glyphs saying their word
+**What.** Talk, Tasks or Docs open beside the canvas: its tools stand in the spine under the canvas's own, under its name
+(`beside` in Spine.tsx, `PlaceTools` in SideNav.tsx). Until now only a place as the page had them there; beside the
+canvas they were words and icons in its head. The head keeps its name, what it shows, the arrows and `×`. And a glyph
+pointed at, or reached by the keyboard, says its word on a tag beside the folded spine, as a piece's tools do (D-513).
+**Rules.**
+- The canvas's tools don't move when a place opens. Only where the window is too low for both groups over the foot do
+  they go up, by what is missing; with no room over them either, the parts follow one another and the spine scrolls.
+- Docs: new folder, write, upload (beside the canvas it had none), record. Talk: new channel, and its find once something
+  is said (as the page the find is always over the list). Tasks: new task and, with a deck shown, its days; on yours or
+  every deck's days, `New task` brings the first deck of tasks up to type it in.
+- The tag takes the place of the browser's own hover word, only folded (opened, the word is there), never for a finger.
+  One part for both spines: `useSay`, under the kit's `Cells` too.
+**Not yet.** The user to see it in the real app.
 
-### D-525 · 2026-12-20 · Built, its rules not deployed (the user: "evet, phase 11'i planla ve yap, pushlamadan devam et"): what a person's own card type is like, and testing it (D-499's phase 11)
+### D-525 · 2026-12-20 · Built, its rules deployed (the user: "evet, phase 11'i planla ve yap, pushlamadan devam et"): what a person's own card type is like, and testing it (D-499's phase 11)
 **What.** One choice in the card types window, `what it is like`: nothing, a customer, a problem, a competitor or an idea. It
 takes the place of D-523's `others are for it`. And a tick, `can be tested`: a status, and evidence for and against.
 **Why.** D-523 held the other roles back because skills, templates and text were written for the six. The user: "bunu
@@ -9578,4 +9592,4 @@ düzgün yapmanın nesi kötü peki?" So the app now asks "which types are like 
 **Not chosen.** A role per meaning beyond the six's; one type taking two.
 **Checked.** test:rules 1060/0, unit tests (typesLike), four stub tasks (types-18 to 21) each with a wrong answer that fails, a
 flow, a situation, two lesson pages with their scenes.
-**Not yet.** The rules' deploy, the paid runs on real models (with D-499's 6.5), the user to see it.
+**Not yet.** The paid runs on real models (with D-499's 6.5); the user to see it.

@@ -2,15 +2,16 @@
 // paper column down the left edge, read top to bottom as where you are, what you can do here, where else you can go.
 // Top: North Star's mark (back to your workspaces), the canvas shown as a cover with the workspace's name (CanvasCover;
 // on a page, the workspace's name alone), the piece in focus's name under it (opened). Middle: what you do on what's shown (SideNav's tools;
-// a page's own on a page). Foot: the pages (Talk, Tasks, Docs; the canvas is the cover on top), who's
+// a page's own on a page, or under the canvas's while it's open beside it, D-524). Foot: the pages (Talk, Tasks, Docs; the canvas is the cover on top), who's
 // here, then apart from them you and settings, the fold.
 // Wide it says each tool's word (ButtonGroup `rows`); folded, the glyphs alone, as wide as the old rail. It is the
 // sheet's rail (`useSheetSpine`, `data-spine` on the root setting `--sheet-rail-w`): a column docks beside it and the
 // canvas keeps its middle in what's left. Folded by default; opened, kept so in this browser; a window under 1100 px folds it.
-import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useState, type ReactNode, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
 import { WORKSPACES } from '../../../app/paths'
 import { KEY, keepLocal, readLocal } from '../../../state/local'
+import { tokenPx } from '../../../styles/cssToken'
 import { useSheetSpine } from '../../../ui/foundation/sheet'
 import { SettingsButton, openSettingsAt, type WorkspaceSettings } from '../../../ui/patterns/SettingsButton'
 import { PartView } from '../../../ui/patterns/PartView'
@@ -20,6 +21,8 @@ import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Label } from '../../../ui/primitives/Label'
 import { BackIcon, GearIcon, PrevIcon } from '../../../ui/primitives/hudIcons'
+import { InSay } from '../../../ui/primitives/rows'
+import { useSay } from '../../../ui/primitives/useSay'
 import styles from './Spine.module.css'
 
 export type SpineProps = {
@@ -32,6 +35,8 @@ export type SpineProps = {
   // What you do here, and over it what it's done on ("On the canvas", "In focus", a page's name).
   doing: string
   actions: ReactNode
+  // A page open beside the canvas: its name and what you do in it, under the canvas's tools (D-524).
+  beside?: { name: string; actions: ReactNode }
   // The pages: Talk, Tasks, Docs.
   pages: ReactNode
   // Who's here now.
@@ -71,6 +76,34 @@ function useFolded(rail = true) {
   return { narrow, small, fold }
 }
 
+// The tools stand in the middle of the spine, those of a page open beside the canvas hung under them (D-524): where a low
+// window has no room for that over the foot, they go up by what's missing, and only by that; none over them either
+// (`data-tight`), the parts follow one another and the spine scrolls. `beside`: whose they are, measured again as that changes.
+function useRoom(spine: RefObject<HTMLElement | null>, on: boolean, beside: string | undefined) {
+  useLayoutEffect(() => {
+    const nav = spine.current
+    const doing = nav?.querySelector<HTMLElement>('[data-learn="sidenav"]')
+    if (!on || !nav || !doing) return
+    const [where, foot] = [nav.firstElementChild, nav.lastElementChild] as HTMLElement[]
+    const [cap, tools, hung] = doing.children as unknown as [HTMLElement, HTMLElement, HTMLElement?]
+    const fit = () => {
+      const gap = tokenPx('--space-4')
+      const own = cap.offsetHeight + tokenPx('--space-2') + tools.offsetHeight
+      const over = nav.clientHeight - gap - foot.offsetHeight - (hung?.offsetHeight ?? 0)
+      doing.style.setProperty('--lift', `${Math.max(0, (nav.clientHeight + own) / 2 - over)}px`)
+      nav.toggleAttribute('data-tight', gap + where.offsetHeight + own > over)
+    }
+    fit()
+    const seen = new ResizeObserver(fit)
+    for (const el of [nav, where, tools, hung, foot]) if (el) seen.observe(el)
+    return () => {
+      seen.disconnect()
+      doing.style.removeProperty('--lift')
+      nav.removeAttribute('data-tight')
+    }
+  }, [spine, on, beside])
+}
+
 export function Spine(props: SpineProps) {
   const phone = usePhone()
   // On a phone the spine is a bar at the foot, its code fetched only there (spine.parts.ts); nothing stands meanwhile.
@@ -78,18 +111,22 @@ export function Spine(props: SpineProps) {
 }
 
 // The spine down the left edge (folded or opened); `sheet`: the phone's, opened over the whole screen (PhoneSpine).
-export function Column({ name, canvas, focused, doing, actions, pages, people, settings, settingsBadge, sheet, onPicked }: SpineProps & { sheet?: boolean; onPicked?: () => void }) {
+export function Column({ name, canvas, focused, doing, actions, beside, pages, people, settings, settingsBadge, sheet, onPicked }: SpineProps & { sheet?: boolean; onPicked?: () => void }) {
   const folding = useFolded(!sheet)
   useSheetSpine(!sheet)
   const narrow = sheet ? false : folding.narrow
   const { small, fold } = folding
   const wide = !narrow
+  // Folded, a glyph says its word on a tag beside the spine, as a piece's does (D-524); opened, the word is there.
+  const { box, tag } = useSay<HTMLElement>(narrow, styles.tag)
+  useRoom(box.ref, !sheet, beside?.name)
   return (
-    <nav className={styles.spine} data-narrow={narrow || undefined} data-sheet={sheet || undefined} aria-label="Workspace">
+    <InSay.Provider value={narrow}>
+    <nav {...box} className={styles.spine} data-narrow={narrow || undefined} data-sheet={sheet || undefined} aria-label="Workspace">
       <div className={styles.where}>
         {/* The kit's name (D-486): North Star alone with the colour cursor still; folded, the cursor alone. Pointed at
             or reached by the keyboard, a back arrow takes its place (opened, with its words), so it reads as the way out. */}
-        <Link to={WORKSPACES} className={styles.home} aria-label="Back to your workspaces">
+        <Link to={WORKSPACES} className={styles.home} data-say={narrow ? 'Workspaces' : undefined} aria-label="Back to your workspaces">
           <span className={`name ${styles.mark}`} data-of="ns" data-bare="" data-plain="" data-cursor="colour">
             <span className="of" aria-hidden="true">
               {wide ? 'North Star' : ''}
@@ -129,6 +166,14 @@ export function Column({ name, canvas, focused, doing, actions, pages, people, s
           <ButtonGroup rows={wide} vertical label="Tools">
             {actions}
           </ButtonGroup>
+          {beside && (
+            <div className={styles.beside}>
+              <Label face="control" className={styles.caps}>{beside.name}</Label>
+              <ButtonGroup rows={wide} vertical label={`${beside.name}'s tools`}>
+                {beside.actions}
+              </ButtonGroup>
+            </div>
+          )}
         </div>
       )}
 
@@ -162,5 +207,7 @@ export function Column({ name, canvas, focused, doing, actions, pages, people, s
         </ButtonGroup>
       </div>
     </nav>
+    {tag}
+    </InSay.Provider>
   )
 }

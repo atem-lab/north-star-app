@@ -290,6 +290,7 @@ export default [
       // Docs' find field: a place's own field, typed in.
       await f.click(PLACES[2].button)
       await f.tick(OPEN)
+      await f.until("Docs' list is here (its code comes as it's opened, D-458)", async () => (await f.count('aside[role=dialog][aria-label="Docs"] input')) > 0)
       if (!(await focusOn(f, 'aside[role=dialog][aria-label="Docs"] input'))) throw new Error("Docs' find field took no focus")
       await f.key('t')
       await f.tick(OPEN)

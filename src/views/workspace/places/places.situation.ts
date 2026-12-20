@@ -49,6 +49,8 @@ const situations: Situation[] = [
     sees: 'The folders at the left, all files beside them; the arrows put Docs back beside the canvas.',
     steps: async (s) => {
       await s.until('Docs should be the whole window', () => s.read(whole, PAGE('Docs')))
+      // Its head is drawn again as its code comes (D-458): a press in that moment would land on the one that left.
+      await s.until('its folders', () => s.read(() => !!document.querySelector('[aria-label="Delete Pilot"]')))
       await s.press('beside the canvas')
       await s.until('Docs should be a column again', () => s.read((p) => !document.querySelector(p) && !!document.querySelector('aside[aria-label="Docs"]'), PAGE('Docs')))
     },
@@ -130,6 +132,86 @@ const situations: Situation[] = [
       await tapHead(s)
     },
     from: 'D-212',
+  },
+  {
+    name: 'Docs on a phone: a folder moved into another from its row',
+    system: 'documents',
+    page: 'workspace',
+    path: '/workspaces/pazar?place=docs',
+    given: { device: 'phone' },
+    sees: 'Over the list the folders it may go into, under its name; picked, it’s in there.',
+    steps: async (s) => {
+      const at = (sel: string, words = '') =>
+        s.read(([q, w]) => {
+          const r = [...document.querySelectorAll<HTMLElement>(q)].find((e) => e.innerText.includes(w))?.getBoundingClientRect()
+          return r ? [r.left + r.width / 2, r.top + r.height / 2] : null
+        }, [sel, words] as const)
+      const tap = async (what: string, sel: string, words?: string) => {
+        // Still, or the tap lands where it was (a menu on its way in).
+        let was = ''
+        await s.until(`${what} should be there, still`, async () => {
+          const now = String(await at(sel, words))
+          const still = now !== 'null' && now === was
+          was = now
+          return still && (await s.read(() => !document.getAnimations().some((a) => a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime))))
+        })
+        const [x, y] = (await at(sel, words))!
+        await (s.page as Touch).touchscreen.tap(x, y)
+      }
+      await tap('what moves Research', 'button[aria-label="Move Research into a folder"]')
+      await tap('Pilot among its folders', '[role^="menuitem"], [role="option"]', 'Pilot')
+      await s.until('Research should be gone from the top', () => s.read(() => !document.querySelector('[aria-label="Delete Research"]') && !!document.querySelector('[aria-label="Delete Pilot"]')))
+    },
+    from: 'D-459',
+  },
+  {
+    name: 'Docs beside the canvas in a low window: its tools under the canvas’s',
+    system: 'places',
+    page: 'workspace',
+    path: '/workspaces/pazar?place=docs',
+    sees: 'On the left edge the canvas’s tools, then Docs’ own, then the pages, none over another; Docs’ head has only its arrows and `×`.',
+    steps: async (s) => {
+      await s.until('Docs’ tools should be on the left edge', () => s.read(() => !!document.querySelector('nav[aria-label="Workspace"] button[aria-label="Write a document"]')))
+      await s.until('the canvas’s tools, Docs’ and the pages one after the other', () =>
+        s.read(() => {
+          const nav = document.querySelector('nav[aria-label="Workspace"]')!
+          const box = (name: string) => nav.querySelector(`[aria-label="${name}"]`)!.getBoundingClientRect()
+          return nav.firstElementChild!.getBoundingClientRect().bottom <= box('Tools').top && box('Tools').bottom <= box("Docs's tools").top && box("Docs's tools").bottom <= box('Pages').top
+        }),
+      )
+      s.check('its head has only its arrows and its close', await s.read(() => document.querySelectorAll('[data-learn="place-docs"] header button').length === 2))
+    },
+    from: 'D-524',
+  },
+  {
+    name: 'Docs as the page: its code comes slowly',
+    system: 'documents',
+    page: 'workspace',
+    path: '/workspaces/pazar?page=docs',
+    given: { faults: ['code:docs:slow:3000'] },
+    sees: 'Docs’ name with its arrows and `×`, its tools in the spine, soft lines where the folders will be; then the folders.',
+    steps: async (s) => {
+      await s.until('its head and what makes things should be there before its list', () =>
+        s.read(() => !!document.querySelector('[data-learn="page-docs"] button[aria-label="Close Docs"]') && !!document.querySelector('button[aria-label="Write a document"]') && !document.querySelector('[aria-label="Delete Pilot"]')),
+      )
+      await s.until('then its folders', () => s.read(() => !!document.querySelector('[aria-label="Delete Pilot"]')))
+    },
+    covers: ['part:docs:waits', 'said:src/views/workspace/places/Places.tsx:Soft'],
+    from: 'D-458',
+  },
+  {
+    name: 'Docs’ code can’t be fetched',
+    system: 'documents',
+    page: 'workspace',
+    path: '/workspaces/pazar?page=docs',
+    given: { faults: ['code:docs:fails'] },
+    sees: 'Under Docs’ name why, with `try again`; `×` still closes it.',
+    steps: async (s) => {
+      await s.sees('try again')
+      s.check('its way back', await s.read(() => !!document.querySelector('[data-learn="page-docs"] button[aria-label="Close Docs"]')))
+    },
+    covers: ['part:docs:fails'],
+    from: 'D-458',
   },
   {
     name: 'a folder dragged into another, refused',

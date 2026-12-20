@@ -10,7 +10,7 @@ import { themeAccent, useTheme } from '../../state/theme'
 import { useWork } from '../../state/work'
 import { useEnded } from '../foundation/ended'
 import { Avatar } from '../primitives/Avatar'
-import { InRows } from '../primitives/rows'
+import { InRows, InSay } from '../primitives/rows'
 import buttonStyles from '../primitives/Button.module.css'
 import { PartView } from './PartView'
 import { SettingsTool } from './SettingsTool'
@@ -86,10 +86,11 @@ export function SettingsButton({ workspace, workspaceName, badge = 0, gear = tru
   const ahead = () => settingsWindow.ahead()
   // In a group of rows (the spine's wide face, D-496) your square is a row with your name after it.
   const row = useContext(InRows)
+  const says = useContext(InSay) && !row
 
   return (
     <>
-      <button className={row ? `${buttonStyles.button} ${styles.accountRow}` : styles.account} data-row={row || undefined} data-size={row ? 'md' : undefined} data-filled={row ? undefined : ''} onClick={() => show('account')} onPointerEnter={ahead} onFocus={ahead} aria-haspopup="dialog" aria-label={`Account: ${who}`} title={who}>
+      <button className={row ? `${buttonStyles.button} ${styles.accountRow}` : styles.account} data-row={row || undefined} data-size={row ? 'md' : undefined} data-filled={row ? undefined : ''} onClick={() => show('account')} onPointerEnter={ahead} onFocus={ahead} aria-haspopup="dialog" aria-label={`Account: ${who}`} title={says ? undefined : who} data-say={says ? who : undefined}>
         {/* In a workspace, your square is in the colour the others see you in (D-067). */}
         <Avatar name={who} photo={safePhoto(user.photoURL)} color={myColor ? themeAccent(myColor, theme) : 'var(--accent-cyan)'} />
         {row && <span data-word>{user.name || 'You'}</span>}

@@ -10,7 +10,7 @@
 //   conversation's head would be. A new channel is named there too, then its first message said in the same place.
 // New (someone else wrote since you last read it): bright, a magenta lamp; the one you open from NEW stays there until
 // you open another. Find is behind its tool in the head.
-import { useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { create } from 'zustand'
 import type { WithId } from '../../../data/hooks'
 import type { Thread } from '../../../data/model'
@@ -41,9 +41,30 @@ import { CHANNEL_NAME_MAX } from '../../../model/limits'
 
 // The threads panel's scope for the canvas shown (D-302's session 4), beside a plane's id (D-193).
 const THIS_CANVAS = '#canvas'
-// A new channel's name while it's typed; `newChannel()` (Talk's page tool) opens the field.
-const useChannelNaming = create<{ name: string | null }>(() => ({ name: null }))
-export const newChannel = () => useChannelNaming.setState({ name: '' })
+// A new channel's name while it's typed, and the find asked for beside the canvas: the spine's tools open both (TalkTools).
+const useTalkTools = create<{ name: string | null; finding: boolean }>(() => ({ name: null, finding: false }))
+export const newChannel = () => useTalkTools.setState({ name: '' })
+// Put away with Escape, the keyboard goes back to the open conversation's prompt.
+const toPrompt = () => requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>('[data-learn="thread"] form textarea')?.focus({ preventScroll: true }))
+
+// Talk's actions in the spine (D-524): a new channel, and beside the canvas its find (as the page the find is always
+// over the list).
+export function TalkTools({ some }: { some: boolean }) {
+  const page = usePlace((s) => s.page)
+  const finding = useTalkTools((s) => s.finding)
+  return (
+    <>
+      <Button icon size="md" label="New channel" title="a new channel in Talk" onClick={newChannel}>
+        <PlusIcon />
+      </Button>
+      {some && !page && (
+        <Button icon size="md" pressed={finding} label="Find in Talk" title="find in Talk" onClick={() => (useTalkTools.setState({ finding: !finding }), finding && toPrompt())}>
+          <FindIcon />
+        </Button>
+      )}
+    </>
+  )
+}
 // A channel's space (D-416): Talk's own, no plane or canvas.
 const TALK = 'talk'
 // What's typed for a channel's name, as the rules take it: lowercase words joined by `-`, at most 40.
@@ -110,8 +131,8 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
   }
   const sorted = useMemo(() => threads.filter((t) => t.on !== 'channel').sort((a, b) => b.lastAt - a.lastAt), [threads])
   // A new channel's name being typed (D-416); Talk's page tool starts it too (D-419).
-  const naming = useChannelNaming((s) => s.name)
-  const setNaming = (name: string | null) => useChannelNaming.setState({ name })
+  const naming = useTalkTools((s) => s.name)
+  const setNaming = (name: string | null) => useTalkTools.setState({ name })
   const startNaming = () => setNaming('')
   const makeChannel = (typed: string) => {
     const name = channelName(typed)
@@ -134,11 +155,12 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
   const markAll = () => (setKept(null), newOnes.forEach((t) => void markSeen(wid, t.id, t.lastAt)))
   const doneShown = done ?? !!current?.resolved
   const nothing = !all.length && naming === null
-  // Find, behind its tool in the head; what's typed is dropped as it's put away.
-  const [finding, setFinding] = useState(false)
-  // Put away with Escape, the keyboard goes back to the open conversation's prompt.
-  const toPrompt = () => requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>('[data-learn="thread"] form textarea')?.focus({ preventScroll: true }))
-  const endFind = () => (setFinding(false), setQ(''), void toPrompt())
+  // Find, behind its tool in the spine; what's typed is dropped as it's put away.
+  const finding = useTalkTools((s) => s.finding)
+  const endFind = () => (useTalkTools.setState({ finding: false }), void toPrompt())
+  useEffect(() => {
+    if (!finding) setQ('')
+  }, [finding])
 
   // A conversation's row: its glyph; what it's on and when; who wrote last and what, a lamp when it's new.
   const rowOf = (t: WithId<Thread>) => {
@@ -194,18 +216,6 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
                     onChange={(v) => useThreadView.setState({ scope: v === 'all' ? null : v })}
                   />
                 ) : undefined
-              }
-              tools={
-                <>
-                  {!nothing && (
-                    <Button icon pressed={finding} aria-label="find in Talk" title="find in Talk" onClick={() => (finding ? endFind() : setFinding(true))}>
-                      <FindIcon />
-                    </Button>
-                  )}
-                  <Button icon aria-label="new channel" title="new channel" onClick={startNaming}>
-                    <PlusIcon />
-                  </Button>
-                </>
               }
             />
   )

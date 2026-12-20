@@ -36,7 +36,7 @@
 // A caller's class only places it (margin, flex, shown on hover); it never repaints, repads or resizes it (D-344).
 import { useContext, type ButtonHTMLAttributes, type ReactNode, type Ref } from 'react'
 import { CountBadge } from './CountBadge'
-import { InCells, InRows } from './rows'
+import { InCells, InRows, InSay } from './rows'
 import styles from './Button.module.css'
 
 export type ButtonTone = 'primary' | 'danger' | 'main' | 'hazard'
@@ -70,6 +70,9 @@ export function Button({ children, size = 'sm', tone, pressed, icon, label, word
   const cls = [styles.button, className].filter(Boolean).join(' ')
   const row = useContext(InRows) && icon && !look && !href
   const cell = useContext(InCells) && icon && !look && !href
+  // In the folded spine a tag beside the column says its word (useSay).
+  const tagged = useContext(InSay) && icon && !row && !look && !href
+  const says = cell || tagged
   const sized = size === 'sm' ? undefined : size
   if (href)
     return (
@@ -90,7 +93,7 @@ export function Button({ children, size = 'sm', tone, pressed, icon, label, word
       {...rest}
       // A glyph alone says what it does when pointed at (D-508): its `title`, else its `label`; in a column of cells the
       // tag beside it says it, in a group of rows its word.
-      title={rest.title ?? (icon && !cell && !row ? label : undefined)}
+      title={says && !cell ? undefined : (rest.title ?? (icon && !cell && !row ? label : undefined))}
       // At work it takes no second press: a submit button submits nothing meanwhile.
       type={working && type === 'submit' ? 'button' : type}
       className={cls}
@@ -100,7 +103,7 @@ export function Button({ children, size = 'sm', tone, pressed, icon, label, word
       data-link={link || undefined}
       data-row={row || undefined}
       data-cell={cell || undefined}
-      data-say={cell ? (word ?? label) : undefined}
+      data-say={says ? (word ?? label) : undefined}
       data-mark={mark ? '' : undefined}
       aria-pressed={pressed}
       aria-busy={working || undefined}

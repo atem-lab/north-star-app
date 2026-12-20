@@ -34,6 +34,8 @@
  "part:card types: the window:waits",
  "part:crop and clip:fails",
  "part:crop and clip:waits",
+ "part:docs:fails",
+ "part:docs:waits",
  "part:embed addresses:fails",
  "part:embed addresses:waits",
  "part:finder: the window:fails",
@@ -81,5 +83,6 @@
  "said:src/views/workspace/cardTypes/BringTypes.tsx:Soft",
  "said:src/views/workspace/documents/Words.tsx:Failed",
  "said:src/views/workspace/find/FindModal.tsx:Empty",
+ "said:src/views/workspace/places/Places.tsx:Soft",
  "said:src/views/workspaces/pieces.tsx:Soft"
 ]

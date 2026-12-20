@@ -31,6 +31,15 @@ export const RELEASES: readonly Release[] = [
     ],
   },
   {
+    id: '2026-12-20-left-edge',
+    date: '2026-12-20',
+    title: 'Every tool on the left edge',
+    items: [
+      // D-524: a place's tools under the canvas's, the glyphs' words on a tag.
+      { title: 'Talk, Tasks and Docs too', tab: 'tools', line: 'Open one beside the canvas: its tools stand on the left edge, under the canvas’s. Point at an icon to read its name.', lessons: ['docs', 'side-view'] },
+    ],
+  },
+  {
     id: '2026-12-19-type-plan',
     date: '2026-12-19',
     title: 'Your own types, planned',
@@ -46,7 +55,7 @@ export const RELEASES: readonly Release[] = [
     title: 'Folders you can drag',
     items: [
       // D-459's tree: dragged and renamed.
-      { title: 'Drag into a folder', tab: 'folders', line: 'With Docs as the whole window, drag a document or a folder into another. The pencil in the tree renames a folder.', lessons: ['docs'] },
+      { title: 'Drag into a folder', tab: 'folders', line: "As the whole window, drag a document or folder into another; on a phone, use its row's arrow. The tree's pencil renames a folder.", lessons: ['docs'] },
     ],
   },
   {

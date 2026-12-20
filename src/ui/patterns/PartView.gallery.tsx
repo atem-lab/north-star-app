@@ -2,6 +2,8 @@ import { useState, type CSSProperties, type ReactNode } from 'react'
 import { example, type GalleryCtx } from '../../gallery/example'
 import { PAZAR } from '../../gallery/canvas'
 import { none } from '../../gallery/samples'
+import { screen } from '../../gallery/screens'
+import { usePlace } from '../../views/workspace/places/placeStore'
 import { DOC_TEXTS } from '../../demo/fixtures/o12'
 import { Crash } from '../../app/Crash'
 import { backofficePage, workspacePage, workspacesPage } from '../../app/app.parts'
@@ -68,6 +70,9 @@ const writing = (how: 'waiting' | 'failed') => () => (
     <DocReaderView d={interviews} body={{ text: DOC_TEXTS[interviews.title] }} me="demo" editing onClose={none} onDownload={none} onPlace={none} onEdit={none} onSave={none} />
   </Held>
 )
+
+// Docs as the page: its head and what makes things are there, its list is the part.
+const docs = (how: 'waiting' | 'failed') => screen({ then: () => (holdPart('docs', how), usePlace.setState({ open: 'docs', page: true })) })
 
 // A page whose code is coming: the app's own curtain, held by the page's part.
 const page = (of: Part<unknown>) => ({
@@ -158,6 +163,8 @@ export default example({
     'settings, the agent’s page: failed': settings('failed'),
     'writing a document: the editor coming': writing('waiting'),
     'writing a document: the editor failed': writing('failed'),
+    'Docs as the page: its list coming': docs('waiting'),
+    'Docs as the page: its list failed': docs('failed'),
     'importing a workspace: its code coming': { ...foot([{ says: 'Importing lunchpost.zip' }]), note: 'the importer’s code comes on the click; the line at the foot is there from the click on' },
     'importing a workspace: failed': foot([{ says: 'lunchpost.zip wasn’t imported', ended: 'ill', why: NOT_FETCHED }]),
     'the bare part: waiting': () => <Shown make={() => never} />,

@@ -2013,9 +2013,9 @@ ticked last.
 ## Done (card types, phase 11: what a made type is like, D-525, 2026-12-20)
 - Commits 0f2501fb (11.1 tested), 527ef562 (11.2, 11.3 like a customer, a problem, a competitor, an idea), 1e9031e4 (11.4
   starting points, `also`), b38b0f4c (11.5 features of a type like a competitor; the window's one choice), da4d32bc (11.6 the
-  agent), then 11.7 (examples, lesson v7 with its scene, what's new, a flow, a situation, docs). Not pushed, rules not deployed.
+  agent), then 11.7 (examples, lesson v7 with its scene, what's new, a flow, a situation, docs). Rules deployed and pushed 2026-12-20, merged with D-524's spine.
 - Checked: test:rules 1060/0, unit tests, all flows (86), all situations (138), the card type scenes, the live gallery, the
   stub evals (149 tasks; types-18 to 21 new, on `medium-alike`); the window (dark, light), a problem-like and a competitor-like
   card's panel and the matrix's setup looked at in the gallery.
 - The agent's prompt is at its 4k limit: what types like a problem are is said in the map and by `query`, not in the prompt.
-- Open: the two budgets (a workspace 958.6 of 958 KB, the card types window 11.4 of 11 KB).
+- The card types window's budget raised to 12 KB (the user's call); a workspace's stayed at 958 KB, 953.8 after the merge.

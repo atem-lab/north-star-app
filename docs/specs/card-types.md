@@ -518,7 +518,7 @@ Left: the agent offering a pack, the product page's words.
 
 Not in this phase: the other roles; decks made before don't take a planned type by themselves (their setup adds it).
 
-**Phase 11: what a made type is like (D-525, built 2026-12-20; its rules not deployed).** The six have a meaning the app works with (§4.5). A
+**Phase 11: what a made type is like (D-525, built and deployed 2026-12-20).** The six have a meaning the app works with (§4.5). A
 made type gets one by a single choice, `what it is like`: a customer, a problem, a competitor, an idea, or nothing. It
 takes the place of phase 10's `others are for it`. The app asks "which types are like this", never "which is the one".
 

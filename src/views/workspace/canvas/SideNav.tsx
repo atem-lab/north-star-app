@@ -26,12 +26,11 @@ import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { addableTypes, holderType, firstOwnType, typesInOrder, typeWord } from '../../../model/cardTypes'
 import { TypeMark } from '../cards/TypeMark'
 import { TypeIcon } from '../../../ui/primitives/TypeIcon'
-import { usePlace } from '../places/placeStore'
-import { DocsTools } from '../documents/DocsPlace'
+import { usePlace, type Place } from '../places/placeStore'
+import { DocsTools } from '../documents/DocMakers'
 import { TasksTools } from '../deck/TasksPlace'
-import { newChannel } from '../threads/ThreadInbox'
-import { Button } from '../../../ui/primitives/Button'
-import { LinkIcon, MicIcon, PlusIcon } from '../../../ui/primitives/hudIcons'
+import { TalkTools } from '../threads/ThreadInbox'
+import { LinkIcon, MicIcon } from '../../../ui/primitives/hudIcons'
 import { PIECE_TONE } from '../../../ui/foundation/pieceTone'
 import { record } from '../documents/recording'
 import { PIECE_GLYPH, TEXT_GLYPH } from './glyphs'
@@ -51,13 +50,7 @@ export function SideNav({ wid, focused, editor }: { wid: string; focused?: WithI
   if (page)
     return (
       <>
-        {page === 'docs' && <DocsTools />}
-        {page === 'tasks' && <TasksTools editor={editor} />}
-        {page === 'talk' && (
-          <Button icon size="md" label="New channel" title="a new channel in Talk" onClick={newChannel}>
-            <PlusIcon />
-          </Button>
-        )}
+        <PlaceTools place={page} editor={editor} />
         <FinderTool />
         <GuideTool />
       </>
@@ -71,6 +64,13 @@ export function SideNav({ wid, focused, editor }: { wid: string; focused?: WithI
       <GuideTool />
     </>
   )
+}
+
+// What you do in Talk, Tasks or Docs: in the spine's middle in place of the canvas's while it is the page (above), under
+// them while it's open beside the canvas (Spine's `beside`, D-524).
+export function PlaceTools({ place, editor }: { place: Place; editor: boolean }) {
+  const some = useWs().threads.length > 0
+  return place === 'docs' ? <DocsTools /> : place === 'tasks' ? <TasksTools editor={editor} /> : <TalkTools some={some} />
 }
 
 // Each card type's letter in the `+` prompt (D-222): `+` then `c` Enter makes a customer.

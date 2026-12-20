@@ -19,7 +19,7 @@ import { usePresence } from '../data/presence'
 import { useHistory } from '../data/history'
 import { usePlace } from '../views/workspace/places/placeStore'
 import { KEY } from '../state/local'
-import { useDocsAt } from '../views/workspace/documents/DocsPlace'
+import { useDocsAt } from '../views/workspace/documents/docsAt'
 
 const stores = [useCanvasView, useKanbanUi, useMatrixUi, useTableUi, useSetup, useFind, usePlaneFilter, useThreadView, useDocUi, useShelf, useGoTo, useGuides, useOpenSize, useKanbanSizes, usePresence, usePlace, useDocsAt]
 const KEEP: string[] = [KEY.theme, KEY.motion]
