@@ -1,0 +1,77 @@
+# Bundles and use cases (D-530)
+
+Picked by the user 2026-12-21 from `.demo/bundles/` (port 5471): the `+` menu's types as small card faces under their
+bundles' names (A1 with A2's heads), bundles chosen by **use cases**, not from a shop (B2), the use cases on the new
+workspace's tile (C2), and the types' signs redrawn in "Çizgi" (D-503, D-528's catalog). Two answers with it: the
+Founder bundle's six are **chosen like any other**, no longer in every workspace; and a use case unticked takes away
+the types it brought that have no cards, those with cards staying.
+
+What D-499 and D-522 said about packs holds, but for these: "pack" is **bundle** on the screen; the six are no longer
+always there; a bundle is not brought from a list of bundles but by a use case.
+
+## 1. Words
+- A **bundle** is a set of card types that belong together: Founder (the six), Product, Research, Sales.
+- A **use case** is what a workspace is for, said by its people: `Test an idea` (Founder), `Build and ship` (Product),
+  `Learn from people` (Research), `Sell` (Sales). Several at once. None ticked is a workspace with no card types until
+  someone makes one (`Something else` says so).
+- On the screen: `bundle`, `use case` only where it explains (`what you do here` is the page's name). Code says
+  `bundle` in new code; `FOUNDER_PACK` and the comments rename when touched.
+
+## 2. Data
+- `workspaces/{wid}.uses`: the use cases ticked, a list of ids (`idea`, `build`, `learn`, `sell`), at most 8. The rules
+  take it from owners and editors (content), each id from the list.
+- A workspace's own type keeps the bundle it came with: `cardTypes/{ct}.bundle` (`product`, `research`, `sales`),
+  absent for one made here. The rules take it.
+- The six are shown in a workspace (in the `+` menu, the window, the agent's tools, Settings) when `idea` is ticked,
+  or, unticked, each one of them that still has cards there (a card is never left with no type). Nothing about them is
+  stored: they stay code (D-499), and their cards keep working, rules unchanged.
+- A package, the six's holder, follows the six: `package these` is offered when a type that holds is shown (any own
+  type with `holds` too), else not.
+- Live workspaces get `uses` once by a script run by hand (`scripts/set-uses.mjs`): `idea`, and each other use case
+  whose bundle's types are there by name. Run on the emulators, then live, asked first (D-322).
+
+## 3. Ticking and unticking (one undo step each)
+- Ticked: the bundle's types come in as the workspace's own (ops/bringTypes.ts, names met as today: a type of that
+  name already here is that type); Founder's need nothing brought.
+- Unticked: that bundle's own types (by `bundle`) with no cards are deleted, with the links to them (D-517); those with
+  cards stay and are said: `Bug stays: 4 cards`. The six with cards stay shown. Nothing is asked first: it is one step,
+  undone by ⌘Z, and what stays is said in the page.
+- A type made here, or brought from my types or another workspace, is never taken by a use case.
+
+## 4. Where
+- **The card types window**, a page `What you do here` first under the side head: the use cases as boxes ticked in
+  place (their bundle's signs on them), and at the right what this workspace has, by bundle, as it changes. It replaces
+  the `a pack` source of `bring types in`; `my types` and `a workspace` stay.
+- **Settings → workspace → card types**: a row `what you do here` with the ticked ones' names and `change`, opening
+  the window on that page.
+- **The `+` menu**: its foot `card types…` opens the window on that page when the workspace has no own type yet.
+- **A new workspace's tile** (workspaces page): under its name `What will you do here?`, the use cases as chips
+  (`Test an idea` ticked to start), the types they bring as small marks under them, `N card types to start. You can
+  add more, or make your own, any time.` A first visit's big tile the same.
+
+## 5. The `+` menu
+- On a plane, the card types under their bundles' names (`Founder 6`, `Product 4`, `Made here 1`), a small rule after
+  each. Founder first, then the bundles in the use cases' order, then made here (brought from my types or a workspace
+  counts as made here).
+- Each type a small card face, everything on one left edge: its colour a strip inside the left edge (as a card's,
+  D-380), the sign at the top, the name at the bottom. No box round the sign. The bundle isn't written in the square:
+  the head says it.
+- The kind guide beside the menu reads the same heads.
+
+## 6. The signs
+- The 22 signs redrawn in Çizgi (20 grid, 1.6, square ends, miter joins), drawn at `.demo/bundles/` §D, into the icon
+  catalog: `src/ui/icons/types.tsx`, a record by `TypeIconName`, its own file (the card types window is a part). A
+  sign that is a catalog icon by meaning (talk, flag, pin, star) is that icon. `TypeIcon.tsx` goes.
+
+## 7. Steps
+Each its own commit, checked (tsc, unit, gallery, flows, situations, check:kit, check:bundle) before the next.
+
+| Step | What |
+|---|---|
+| 1 | The signs into the catalog, in Çizgi (after D-528's catalog is committed). |
+| 2 | The `+` menu's faces and bundle heads; `bundle` on an own type (rules, test:rules), bringing sets it. |
+| 3 | `uses` on the workspace (rules), the six shown by it (`addableTypes`, `typesInOrder`, the window, Settings, the agent's type lists), `package these` by a shown holder; the move script. |
+| 4 | The window's `What you do here` page, ticking and unticking (§3), Settings' row, the `+` door. |
+| 5 | The new workspace's tile (C2), the first visit's too. |
+| 6 | Words (bundle), lessons (card-types v3, a page for use cases; the welcome when no card type is there), what's new, flows, situations, docs (PRODUCT.md, ARCHITECTURE.md, card-types.md). |
+| 7 | Deploys asked: the rules, then the script on live workspaces. |

@@ -9651,3 +9651,25 @@ zamanla parça parça implemente ederiz".
 **Alternatives:** a window with three columns, one drop area, or tabs (W1–W3); a single `media…` square; Office's pages
 shown by a server conversion; video files as they are, or converted (Transcoder, Mux). All kept with their cost and
 work in docs/specs/media.md §10, to build piece by piece later.
+
+### D-530 · 2026-12-21 · Bundles chosen by use cases; the six no longer always there
+**Decision:** what D-522 called packs are **bundles** on the screen (Founder, Product, Research, Sales). A workspace
+says what it is for by **use cases**, several at once (`Test an idea` → Founder, `Build and ship` → Product,
+`Learn from people` → Research, `Sell` → Sales), kept in `workspaces/{wid}.uses`; ticked, the bundle's types come in;
+unticked, its types with no cards go (links with them), those with cards stay and are said, one undo step. The six
+are a bundle like the others: shown only while `Test an idea` is ticked, or each while it has cards (they stay code,
+D-499; nothing stored). An own type keeps the bundle it came with (`bundle`). The `+` menu shows the types under their
+bundles' names, each a small card face on one left edge (its colour a strip inside the left edge, the sign on top, the
+name at the foot). The use cases live on a page of the card types window (`What you do here`, replacing `a pack` in
+`bring types in`), with doors from Settings and the `+`; a new workspace's tile asks them under its name (C2). The
+types' 22 signs are redrawn in Çizgi into the icon catalog (D-528). Spec and steps: docs/specs/bundles.md.
+**Why:** the user, seeing the `+` menu (2026-12-21): the sign in its box out of line with the word, the drawing poor,
+"hangi packten geliyor belli değil - ki bunlara pack de demesek daha iyi bundle demeyi tercih ederim"; bundles should
+be shown better, "kim ne use case(ler) ile devam etmek istiyorsa ordan mı seçse"; the workspace tile's pick "çok
+kötü. Sadece o an olanla sınırlandırıyor ve bir bundle ile sınırlandırıyor". Picked from `.demo/bundles/`: "A -> card
+face ile bundle başlıkları. B -> use cases. C -> use case'ler olsun. Çizgi önerini de beğendim". Asked, the six:
+"Seçilebilir olsun"; unticking: the types with no cards go.
+**Alternatives:** the menu as rows with the card's badge (A3) or the card drawn (A4); a shop of bundle covers (B1,
+recommended) or a second column from the `+` (B3); only the name at the door with a box on the canvas (C1), or two
+steps (C3); the six always there (recommended; the user chose otherwise).
+**Not yet:** a bundle made by people and shared; the agent suggesting a use case (D-499's to-do).
