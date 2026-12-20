@@ -84,7 +84,7 @@ const STAND_INS: Record<string, (data: Data) => unknown> = {
     if (isVideo(String(data.url))) return { title: `A video on ${host}`, excerpt: 'Its maker', siteName: host, thumbPath: null, frameable: true, duration: 272, width: 1280, height: 720, lookedAt: memory.now() }
     return { title: `A page on ${host}`, excerpt: null, siteName: host, thumbPath: null, frameable: host === 'example.com', lookedAt: memory.now() }
   },
-  // A site's picture (D-524, functions/src/shots.ts): no browser here, so a page is drawn from its address, its price and
+  // A site's picture (D-526, functions/src/shots.ts): no browser here, so a page is drawn from its address, its price and
   // day its own each time; `refuses.example` says no as a real site may. One's own is kept as it was sent.
   siteShot: async (data) => {
     const link = `workspaces/${String(data.wid)}/documents/${String(data.docId)}`

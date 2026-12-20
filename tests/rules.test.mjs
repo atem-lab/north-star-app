@@ -771,7 +771,7 @@ await allow('its author reads a link again', () => updateDoc(docDoc(bob.fs, 'l1'
 await allow('a video read again: its length and shape too (D-519)', () => updateDoc(docDoc(bob.fs, 'l1'), { duration: 62, width: 1280, height: 720, lookedAt: 3, updatedAt: 3 }))
 await deny('a length that is no number', () => updateDoc(docDoc(bob.fs, 'l1'), { duration: '1:02', updatedAt: 3 }))
 await deny('another member reads a link again', () => updateDoc(docDoc(alice.fs, 'l1'), { excerpt: 'Theirs', lookedAt: 3, updatedAt: 3 }))
-// A link's pictures over time (D-524): the server's to take, put and delete; read by whoever reads the link.
+// A link's pictures over time (D-526): the server's to take, put and delete; read by whoever reads the link.
 {
   const at = (id, sid, ext = 'webp') => `workspaces/${wid}/documents/${id}/shot-${sid}.${ext}`
   const shotOf = (who, id, extra = {}) => ({ at: 1, uid: who.uid, name: 'x', by: 'site', path: at(id, 's1'), thumb: at(id, 's1-thumb'), width: 1440, height: 8000, ...extra })
@@ -1066,7 +1066,7 @@ await deny('a thread on a card without its id', () => setDoc(thr(bob.fs, 't4'), 
   await deny('a pin half said', () => pin(bob, 'pn7', 'pin-img', { x: 0.5 }))
   await deny('a moment on a picture', () => pin(bob, 'pn8', 'pin-img', { t: 3 }))
   await deny('a spot on a recording', () => pin(bob, 'pn9', 'pin-rec', { x: 0.5, y: 0.5 }))
-  // On a link (D-524): one of its pictures, kept with the pin.
+  // On a link (D-526): one of its pictures, kept with the pin.
   await setDoc(docDoc(bob.fs, 'pin-link'), linkOf(bob))
   const file = (n) => `workspaces/${wid}/documents/pin-link/shot-${n}.webp`
   await setDoc(doc(docDoc(bob.fs, 'pin-link'), 'shots', 's1'), { at: 1, uid: bob.uid, name: 'b', by: 'site', path: file('s1'), thumb: file('s1-thumb'), width: 1440, height: 900 })

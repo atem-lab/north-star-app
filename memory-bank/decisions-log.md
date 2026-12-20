@@ -9554,7 +9554,25 @@ recordings' words went to 4.3 KB, their budget from 4 to 5 (the user's call): co
 built; they are the kit's quiet fields now, as a competitor's are.
 **Not yet.** The paid runs on real models (with D-499's 6.5); the user to see it.
 
-### D-524 · 2026-12-19 · Built, deployed 2026-12-20, `drawSite` tried on Google first (the user: "evet, önerilerini kabul ediyorum, M5.1 ile başla ve durmadan devam et"): M5, a site's picture, kept over time
+### D-524 · 2026-12-20 · Built (the user: "bütün kontroller side nav barda olur. Canvas ve mesela deck yada docs yada talk olarak da kendi actionları altta sıralanır"; "componentin actionları üzerine gelince bir tooltip çıkıyor ya adı yazan, bunu side navbardaki acitonlara da geitrmek istiyorum"): every tool in the spine, beside the canvas too, its glyphs saying their word
+**What.** Talk, Tasks or Docs open beside the canvas: its tools stand in the spine under the canvas's own, under its name
+(`beside` in Spine.tsx, `PlaceTools` in SideNav.tsx). Until now only a place as the page had them there; beside the
+canvas they were words and icons in its head. The head keeps its name, what it shows, the arrows and `×`. And a glyph
+pointed at, or reached by the keyboard, says its word on a tag beside the folded spine, as a piece's tools do (D-513).
+**Rules.**
+- The canvas's tools don't move when a place opens. Only where the window is too low for both groups over the foot do
+  they go up, by what is missing; with no room over them either, the parts follow one another and the spine scrolls.
+- Docs: new folder, write, upload (beside the canvas it had none), record. Talk: new channel, and its find once something
+  is said (as the page the find is always over the list). Tasks: new task and, with a deck shown, its days; on yours or
+  every deck's days, `New task` brings the first deck of tasks up to type it in.
+- The tag takes the place of the browser's own hover word, only folded (opened, the word is there), never for a finger.
+  One part for both spines: `useSay`, under the kit's `Cells` too.
+**Not yet.** The user to see it in the real app.
+
+### D-525 · 2026-12-20 · Card types' phase 11 (what a person's own card type is like, and testing it)
+Its number only: the entry is written by the session that built it and takes this one's place when it lands.
+
+### D-526 · 2026-12-19 · Built, deployed 2026-12-20, `drawSite` tried on Google first (the user: "evet, önerilerini kabul ediyorum, M5.1 ile başla ve durmadan devam et"): M5, a site's picture, kept over time
 docs/specs/media.md §8f. The three it asked, taken as recommended:
 - **A picture only when asked** (`take its picture`), never by a paste, a timer or the agent.
 - **Our own browser on Google**, not Cloudflare's: no other company sees the addresses.

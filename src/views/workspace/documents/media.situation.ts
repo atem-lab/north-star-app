@@ -172,7 +172,7 @@ const pinOnSound = async (s: Steps) => {
 // with nothing focused before it (gone, the next Tab leaves the page first, as from its end).
 const backOnPage = (s: Steps) => s.read(() => document.querySelector<HTMLElement>('button[aria-label="Add to the canvas"]')?.focus())
 const pin = () => !!document.querySelector('[data-kind="media"] button[aria-label^="Pin 1 at"]')
-// ---- A site's pictures (D-524)
+// ---- A site's pictures (D-526)
 
 // A link pasted, then its focus: its pictures there.
 const inSite = async (s: Steps, url = URL) => {
@@ -511,9 +511,9 @@ const situations: Situation[] = [
     page: 'workspace',
     path: '/workspaces/pazar?place=docs',
     given: { person: 'viewer' },
-    sees: 'A viewer presses `record` in Docs: the bar says only they can hear it; stopped, it is in the list and not on the canvas.',
+    sees: 'A viewer presses `Record`, Docs’ tool on the left edge: the bar says only they can hear it; stopped, it is in the list and not on the canvas.',
     steps: async (s) => {
-      await s.press('record')
+      await s.press('Record')
       await s.sees('only you can hear it')
       await twoSeconds(s)
       const before = await s.read(links)
@@ -659,7 +659,7 @@ const situations: Situation[] = [
   },
   {
     ...at,
-    from: 'D-524',
+    from: 'D-526',
     name: 'a site’s picture taken twice, two days beside each other',
     sees: 'A link’s page: its whole page as it looks, who took it; taken again, `two days` puts both beside each other with the line that changed.',
     steps: async (s) => {
@@ -674,7 +674,7 @@ const situations: Situation[] = [
   },
   {
     ...at,
-    from: 'D-524',
+    from: 'D-526',
     name: 'a site that doesn’t let its picture be taken',
     sees: 'It says so, and `use my own` takes a screenshot pasted or chosen instead; nothing is kept yet.',
     steps: async (s) => {
@@ -688,7 +688,7 @@ const situations: Situation[] = [
   },
   {
     ...at,
-    from: 'D-524',
+    from: 'D-526',
     name: 'a site’s picture that takes long',
     given: { faults: ['call:siteShot:slow:3000'] },
     sees: 'Pressed, the button works and the line under it says what is done; then the picture is there.',
@@ -702,7 +702,7 @@ const situations: Situation[] = [
   },
   {
     ...at,
-    from: 'D-524',
+    from: 'D-526',
     name: 'a site’s picture the server couldn’t take',
     given: { faults: ['call:siteShot:fails'] },
     sees: 'It says it couldn’t be taken, with the way to put one’s own.',
@@ -716,7 +716,7 @@ const situations: Situation[] = [
   },
   {
     ...at,
-    from: 'D-524',
+    from: 'D-526',
     name: 'a link’s pictures whose code is slow to come',
     given: { faults: ['code:site pictures:slow:2500'] },
     sees: 'The link’s page as it was, its name and words; then how it looked under them.',
@@ -730,7 +730,7 @@ const situations: Situation[] = [
   },
   {
     ...at,
-    from: 'D-524',
+    from: 'D-526',
     name: 'a link’s pictures whose code can’t come',
     given: { faults: ['code:site pictures:fails'] },
     sees: 'The link’s page with its name, words and address; where its pictures would be, that they couldn’t be fetched.',
@@ -743,7 +743,7 @@ const situations: Situation[] = [
   },
   {
     ...at,
-    from: 'D-524',
+    from: 'D-526',
     name: 'a link’s pictures slow to be read',
     given: { faults: ['listen:shots:slow:2500'] },
     sees: 'Taken, its place stays soft until its days are read; then the picture.',
@@ -756,7 +756,7 @@ const situations: Situation[] = [
   },
   {
     ...at,
-    from: 'D-524',
+    from: 'D-526',
     name: 'a link’s pictures that can’t be read',
     given: { faults: ['listen:shots:fails'] },
     sees: 'It says its pictures couldn’t be read.',
@@ -768,7 +768,7 @@ const situations: Situation[] = [
   },
   {
     ...at,
-    from: 'D-524',
+    from: 'D-526',
     name: 'what changed on a site that can’t be read',
     given: { faults: ['read:words:fails'] },
     sees: 'The two pictures beside each other; over them, that what the page said couldn’t be read.',

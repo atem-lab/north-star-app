@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-20-left-edge',
+    date: '2026-12-20',
+    title: 'Every tool on the left edge',
+    items: [
+      // D-524: a place's tools under the canvas's, the glyphs' words on a tag.
+      { title: 'Talk, Tasks and Docs too', tab: 'tools', line: 'Open one beside the canvas: its tools stand on the left edge, under the canvas’s. Point at an icon to read its name.', lessons: ['docs', 'side-view'] },
+    ],
+  },
+  {
     id: '2026-12-19-type-plan',
     date: '2026-12-19',
     title: 'Your own types, planned',
@@ -54,7 +63,7 @@ export const RELEASES: readonly Release[] = [
     date: '2026-12-19',
     title: 'How a site looked',
     items: [
-      // D-524, media M5: a site's picture, kept over time.
+      // D-526, media M5: a site's picture, kept over time.
       { title: 'A site’s picture, kept', tab: 'picture', line: '`take its picture` on a link keeps the page as it looks today. Take it again later: both days beside each other, and what changed.', scene: 'media-days', lessons: ['site-days'] },
     ],
   },

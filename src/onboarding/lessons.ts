@@ -462,7 +462,7 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'site-days', v: 1, format: 'lesson', roles: EDITORS, area: 'documents', since: 'D-524',
+    id: 'site-days', v: 1, format: 'lesson', roles: EDITORS, area: 'documents', since: 'D-526',
     trigger: [{ event: 'focus-in', when: { kind: 'media', shows: 'link' } }],
     pages: [
       { title: 'How a site looked', tab: 'picture', body: '`take its picture` keeps the whole page as it looks today, with its day. Some sites say no: `use my own` takes a screenshot you paste or choose. Right-click a spot on a picture and `comment` on it.', scene: 'media-days' },
@@ -499,18 +499,18 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'docs', v: 10, format: 'lesson', roles: ALL, area: 'decks', since: 'D-232, D-412, D-415, D-457, D-459, D-460, D-516, D-519',
+    id: 'docs', v: 11, format: 'lesson', roles: ALL, area: 'decks', since: 'D-232, D-412, D-415, D-457, D-459, D-460, D-516, D-519, D-524',
     trigger: [{ event: 'docs-open' }],
     pages: [
-      { title: 'Docs', tab: 'docs', body: 'Every document you may see, the shared ones and your own, in folders. A row opens it here; `open ↗` gives it its window, to write in, share or place.' },
-      { roles: EDITORS, title: 'Folders', tab: 'folders', body: "Press the arrows: Docs takes the whole window, folders at the left. Drag a document or a folder into another, or move it with its row's arrow. The left edge's tools make a folder, write, upload or record." },
+      { title: 'Docs', tab: 'docs', body: 'Every document you may see, in folders. A row opens it here; `open ↗` gives it its window. What you do in Docs is on the left edge, under the canvas’s tools: write, upload or record.' },
+      { roles: EDITORS, title: 'Folders', tab: 'folders', body: "Press the arrows: Docs takes the whole window, folders at the left. Drag a document or a folder into another, or move it with its row's arrow. `New folder` on the left edge makes one." },
     ],
   },
   {
-    id: 'side-view', v: 9, format: 'lesson', roles: ALL, area: 'decks', since: 'D-300, D-314, D-349, D-412, D-419, D-422, D-457, D-459, D-516',
+    id: 'side-view', v: 10, format: 'lesson', roles: ALL, area: 'decks', since: 'D-300, D-314, D-349, D-412, D-419, D-422, D-457, D-459, D-516, D-524',
     trigger: [{ event: 'side-view' }],
     pages: [
-      { title: 'Tasks, beside you', tab: 'tasks', body: "Tasks opens beside the canvas from anywhere, or with `t`. The tabs are its decks; a plane's `⇆ deck` opens its own here. Drag the edge past the middle: Tasks takes the whole window, a deck's days under it.", scene: 'side-view' },
+      { title: 'Tasks, beside you', tab: 'tasks', body: "Tasks opens beside the canvas from anywhere, or with `t`. The tabs are its decks. `New task` and a deck's days are on the left edge. Drag the column's edge past the middle: Tasks takes the whole window.", scene: 'side-view' },
       { title: 'Yours', tab: 'mine', body: '`mine` lists the tasks given to you, from every deck. The find narrows it, or a deck, to the tasks with your words.', scene: 'side-mine' },
       { title: 'Every deck on days', tab: 'days', body: '`all · days` puts the tasks of every deck on one strip of days.', scene: 'side-mine' },
     ],

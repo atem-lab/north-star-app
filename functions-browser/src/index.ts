@@ -1,4 +1,4 @@
-// The browser on the server (D-524, docs/specs/media.md §8f): one function, kept apart from the app's own (functions/),
+// The browser on the server (D-526, docs/specs/media.md §8f): one function, kept apart from the app's own (functions/),
 // which draws a page and gives back its picture and words. It knows nothing of the project: its own account with no
 // rights, no key, no data; only the app's functions may call it, and what it answers is stored by them (takeShot).
 import { onRequest } from 'firebase-functions/https'

@@ -1,4 +1,4 @@
-// A site's picture being taken (D-524, docs/specs/media.md §8f): which links are at it and why one couldn't. Apart from
+// A site's picture being taken (D-526, docs/specs/media.md §8f): which links are at it and why one couldn't. Apart from
 // what draws the pictures (Shots.tsx, a part), so the canvas's tools can start one and its piece can wait for it.
 import { create } from 'zustand'
 import { putShot, takeShot, type OwnShot } from '../../../data/shots'

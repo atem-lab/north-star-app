@@ -1900,7 +1900,7 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
     // A link (D-515): its site in a new tab; read again by its author. Its site first: it's what a link is for.
     link && { key: 'open', label: `open ${hostOf(link.url)}`, word: 'open', icon: <PieceOpenIcon />, onPress: () => void window.open(link.url, '_blank', 'noopener') },
     link && { key: 'address', label: 'copy the address', word: 'copy', icon: <PieceCopyIcon />, onPress: () => void copyAddress(link.url) },
-    // The page as it looks (D-524), by who may; seen at once, so not in the workspace's undo.
+    // The page as it looks (D-526), by who may; seen at once, so not in the workspace's undo.
     shootable && { key: 'shot', label: link.shot ? 'take its picture again' : 'take its picture', word: 'picture', icon: <PieceShotIcon />, on: shooting, onPress: () => void takePicture(wid, link.id) },
     link && link.uid === me && { key: 'again', label: 'read the link again', word: 'read again', icon: <PieceAgainIcon />, onPress: () => void readAgain(wid, link) },
     { key: 'focus', label: 'focus', icon: <PieceFocusIcon />, onPress: onFocus },

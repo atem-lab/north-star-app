@@ -12,7 +12,7 @@ import type { PromptEntry } from '../foundation/promptModel'
 import { PromptPanel } from './PromptPanel'
 import styles from './Menu.module.css'
 import buttonStyles from '../primitives/Button.module.css'
-import { InCells, InRows } from '../primitives/rows'
+import { InCells, InRows, InSay } from '../primitives/rows'
 
 type Props = {
   // Its word in a group of rows (D-496), after its glyph.
@@ -70,6 +70,8 @@ export function Menu({ word, label, summary, items, up, right, alignEnd, primary
   const id = useId()
   const row = useContext(InRows) && !!icon
   const cell = useContext(InCells) && !!icon
+  const tagged = useContext(InSay) && !!icon && !row
+  const says = cell || tagged
 
   const close = (refocus = true) => {
     setOpen(false)
@@ -105,7 +107,7 @@ export function Menu({ word, label, summary, items, up, right, alignEnd, primary
         className={row || cell ? buttonStyles.button : icon ? styles.icon : primary ? styles.primary : plain ? styles.plain : styles.trigger}
         data-row={row || undefined}
         data-cell={cell || undefined}
-        data-say={cell ? (word ?? ariaLabel) : undefined}
+        data-say={says ? (word ?? ariaLabel) : undefined}
         data-size={row || cell ? 'md' : undefined}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -117,7 +119,7 @@ export function Menu({ word, label, summary, items, up, right, alignEnd, primary
         aria-controls={open ? id : undefined}
         aria-label={ariaLabel}
         // A glyph alone says what it opens when pointed at, as a Button's does (D-508).
-        title={icon && !row && !cell ? ariaLabel : undefined}
+        title={icon && !row && !says ? ariaLabel : undefined}
         data-learn={learnAs}
         onClick={() => (open ? close(false) : setOpen(true))}
         onKeyDown={(e) => {

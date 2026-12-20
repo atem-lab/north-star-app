@@ -1,4 +1,4 @@
-// The only way out of the browser (D-524, docs/specs/media.md §8f): a proxy on this machine that every request of a page
+// The only way out of the browser (D-526, docs/specs/media.md §8f): a proxy on this machine that every request of a page
 // goes through, not only its address. A name is resolved here, at each connection, and refused when it points inside
 // (functions/src/link.ts's guard: private, loopback, the cloud's metadata); only ports 80 and 443. The browser itself
 // resolves nothing and has no other road (the flags in draw.ts).

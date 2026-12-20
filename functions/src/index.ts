@@ -377,7 +377,7 @@ export const sweepDocumentFiles = onSchedule({ schedule: 'every day 04:00', time
     const snaps = await db().getAll(...some.map((p) => db().doc(p)))
     for (const snap of snaps) if (!snap.exists) {
       await Promise.all(byDoc.get(snap.ref.path)!.map((f) => f.delete({ ignoreNotFound: true })))
-      // A link's pictures over time (D-524): their records, left so an undo finds them, go with the files.
+      // A link's pictures over time (D-526): their records, left so an undo finds them, go with the files.
       await db().recursiveDelete(snap.ref.collection('shots'))
     }
   }
@@ -965,7 +965,7 @@ export const runAgent = onTaskDispatched(
   },
 )
 
-// ---- A site's picture, kept over time (D-524, docs/specs/media.md §8f; shots.ts) ----
+// ---- A site's picture, kept over time (D-526, docs/specs/media.md §8f; shots.ts) ----
 // The page is drawn by `drawSite`, a function apart with no rights here (functions-browser/), which only this one may call.
 
 const DRAW_URL = process.env.FUNCTIONS_EMULATOR === 'true' ? `http://127.0.0.1:5001/${PROJECT}/europe-west1/drawSite` : `https://europe-west1-${PROJECT}.cloudfunctions.net/drawSite`

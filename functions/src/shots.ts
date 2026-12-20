@@ -1,4 +1,4 @@
-// A site's picture asked for (D-524, docs/specs/media.md §8f): what may be asked, by whom, and the keeping of it. The page is
+// A site's picture asked for (D-526, docs/specs/media.md §8f): what may be asked, by whom, and the keeping of it. The page is
 // drawn elsewhere (functions-browser/, which has no rights here); this side checks, stores and writes the record. Kept
 // apart from index.ts so it's tested without Firebase. Never logs the address, the words or the picture.
 import { SHOT_BYTES_MAX, SHOT_SIDE_MAX, SHOT_WORDS_MAX } from '../../src/model/shots'

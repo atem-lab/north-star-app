@@ -55,7 +55,7 @@ export default example({
   name: 'A site’s pictures',
   place: 'canvas/pieces',
   file: 'src/views/workspace/documents/Shots.tsx',
-  note: `a link's page as it looked, kept by day (D-524), in ${PAZAR.workspace.name}`,
+  note: `a link's page as it looked, kept by day (D-526), in ${PAZAR.workspace.name}`,
   states: {
     'in its piece': site({ shots: [MARCH, NOW], note: 'the newest picture’s top, whose site and how long ago; `take its picture again` on its spine' }),
     'a part of it': site({ shots: [NOW], crop: { x: 0.04, y: 0.08, w: 0.62, h: 0.17 }, note: '`crop` as on any picture' }),

@@ -2010,7 +2010,7 @@ ticked last.
   a situation, gallery states. The rule (two more keys on a type) deployed and the app pushed the same day (the user's call).
 - test:rules was run from a copy on port 8180, since another program had 8080: 1057 passed, 0 failed.
 
-## Done (media M5: a site's picture, kept over time, D-524, 2026-12-19)
+## Done (media M5: a site's picture, kept over time, D-526, 2026-12-19)
 - **The browser on the server** (`functions-browser/`, `drawSite`): its proxy, cookie boxes, scrolling and limits; tests/unit/siteDraw.test.ts
   has a page that tries to reach inside, in real Chrome, and reaches nothing. Ten real sites on this Mac: 6 usable, 3 refused, 1
   covered; it runs in Google's Linux image in Docker. On Google's servers (2026-12-20): 5 usable, 3 refused or too slow, 1 covered, 1

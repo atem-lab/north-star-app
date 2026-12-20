@@ -194,4 +194,55 @@ export default [
       await leave(f, 'Docs')
     },
   },
+  {
+    name: 'places 5 beside the canvas: what Docs, Talk and Tasks do is on the left edge under the canvas’s tools, each glyph saying its word when pointed at; a folder, a channel, its find and a task made from there',
+    seed: DECK,
+    open: (ids) => `/workspaces/${ids.wid}?place=docs`,
+    async run(f) {
+      const SPINE = 'nav[aria-label="Workspace"]'
+      const tool = (label) => `${SPINE} button[aria-label="${label}"]`
+      await f.until('both the canvas’s tools and Docs’ are there', async () => (await f.count(tool('Find and go to'))) === 1 && (await f.count(tool('New folder'))) === 1)
+      await f.page.hover(tool('New folder'))
+      await f.tick(0)
+      await f.until('the glyph says its word beside the spine', () => f.read(() => {
+        const tag = document.querySelector('[data-said]')
+        const r = tag?.getBoundingClientRect()
+        if (!r || tag.textContent !== 'New folder') return false
+        // Beside the spine and over the column docked there (the tag itself takes no pointer).
+        tag.style.pointerEvents = 'auto'
+        const top = tag.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+        tag.style.pointerEvents = ''
+        return top && r.left >= document.querySelector('nav[aria-label="Workspace"]').getBoundingClientRect().right
+      }))
+      await f.click(tool('New folder'))
+      await typing(f, 'Folder name')
+      await type(f, 'Permits')
+      await f.key('Enter')
+      await f.until('the folder is in the column', () => says(f, COLUMN('Docs'), 'Permits'))
+      await f.click(`${SPINE} [data-learn="talk"], ${SPINE} button[aria-label^="Talk"]`)
+      await f.until('Talk’s tools took the place of Docs’', async () => (await f.count(tool('New channel'))) === 1 && !(await f.count(tool('New folder'))))
+      await f.click(tool('New channel'))
+      await typing(f, "A new channel's name")
+      await type(f, 'launch')
+      await f.key('Enter')
+      await f.until('the channel is the conversation', () => f.read(() => !!document.querySelector('[aria-label="First message"]')))
+      await f.click('[aria-label="First message"]')
+      await type(f, 'Monday')
+      await f.key('Enter')
+      await f.until('its find is there once something is said', async () => (await f.count(tool('Find in Talk'))) === 1)
+      await f.click(tool('Find in Talk'))
+      await typing(f, 'Find in Talk')
+      await f.key('Escape')
+      await f.until('Escape puts the find away', async () => !(await f.count('input[aria-label="Find in Talk"]')))
+      await f.click(`${SPINE} button[aria-label^="Tasks"]`)
+      await f.click(tool('New task'))
+      await f.until('its name is typed on the deck', () => f.read((s) => !!document.activeElement?.closest(s) && document.activeElement.matches('input, textarea'), COLUMN('Tasks')))
+      await type(f, 'Rent the oven')
+      await f.key('Enter')
+      await f.until('the task is on the deck', () => says(f, `${COLUMN('Tasks')} [data-task]`, 'Rent the oven'))
+      await f.read(() => document.activeElement?.blur())
+      await f.click(tool('Days'))
+      await f.until('its days take the deck’s place', () => f.read((s) => document.querySelector(s)?.getAttribute('aria-pressed') === 'true', tool('Days')))
+    },
+  },
 ]

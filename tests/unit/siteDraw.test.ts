@@ -1,4 +1,4 @@
-// The browser on the server (D-524, functions-browser/): what a page can reach, and what comes out of it. A real Chrome
+// The browser on the server (D-526, functions-browser/): what a page can reach, and what comes out of it. A real Chrome
 // on pages made here; `[::1]` stands for what's inside (this test's pages are allowed on 127.0.0.1 only).
 import { createSocket } from 'node:dgram'
 import { existsSync } from 'node:fs'
@@ -106,7 +106,7 @@ describe.skipIf(!CHROME)('a page drawn', { timeout: 60_000 }, () => {
     const code = (path: string) => draw(path).then(() => 'drawn', (e: { code?: string }) => e.code)
     expect(await Promise.all(['/no', '/check', '/nowhere'].map(code))).toEqual(['refused', 'refused', 'unreachable'])
   })
-  // Seen on Google's servers (D-524): a site that never answered was kept as a white picture.
+  // Seen on Google's servers (D-526): a site that never answered was kept as a white picture.
   it('never keeps an empty page as its picture', async () => {
     const code = (path: string) => draw(path).then(() => 'drawn', (e: { code?: string }) => e.code)
     expect(await Promise.all(['/hang', '/empty'].map(code))).toEqual(['slow', 'unreachable'])

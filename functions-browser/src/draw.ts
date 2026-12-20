@@ -1,4 +1,4 @@
-// A page's picture (D-524, docs/specs/media.md §8f): opened in a browser of its own with nothing in it, its cookie box
+// A page's picture (D-526, docs/specs/media.md §8f): opened in a browser of its own with nothing in it, its cookie box
 // refused, scrolled through once so what draws late is there, taken from its top down to 8000 px, and its words read.
 // A stranger's code runs here: no project's rights, no way out but the guarded proxy, all of it gone with the browser.
 import { readdir, rm } from 'node:fs/promises'

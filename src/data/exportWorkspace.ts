@@ -8,7 +8,7 @@ import { BUNDLE_COLLECTIONS, makeBundle, type Bundle, type BundleCollection, typ
 import { bodyRef, filesAvailable, readFile, type DocBody } from './documents'
 import { db } from './store'
 
-// A link's pictures over time (D-524), each with its files and words; one whose file can't be read stays behind.
+// A link's pictures over time (D-526), each with its files and words; one whose file can't be read stays behind.
 async function shotsOut(wid: string, id: string, carry: (path: string) => Promise<string | undefined>) {
   const at = collection(db(), 'workspaces', wid, 'documents', id, 'shots')
   const out = await Promise.all(

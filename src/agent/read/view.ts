@@ -348,7 +348,7 @@ export function readDocument(ws: ReadWs, ids: Ids, a: ReadDocArgs): ToolResult {
   const s = ids.short('document', doc.id)
   const head = `# ${s} ${doc.kind} ${q(doc.title, 120)} · by ${doc.name}${doc.shared ? '' : ' · private'}${doc.words ? ` · ${doc.words} words` : ''}${doc.duration ? ` · ${clock(doc.duration)} long` : ''}`
   const body = ws.bodies?.[doc.id]
-  // A link's words are those of its newest picture (D-524): one taken since is read anew.
+  // A link's words are those of its newest picture (D-526): one taken since is read anew.
   const site = doc.kind === 'link'
   const anew = site && !!body && !!doc.shot && body.at !== doc.shot.at
   if (!body) {

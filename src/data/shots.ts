@@ -1,4 +1,4 @@
-// A link's pictures over time (D-524, docs/specs/media.md §8f): read while its page is open; taken, put and deleted by the
+// A link's pictures over time (D-526, docs/specs/media.md §8f): read while its page is open; taken, put and deleted by the
 // server (`siteShot`, functions/src/shots.ts), so none of it is in the workspace's undo. The newest is on the link itself.
 import { collection, doc } from './backend/firestore'
 import { linkBody, type Shot } from '../model/shots'

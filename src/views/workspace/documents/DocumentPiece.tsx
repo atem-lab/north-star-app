@@ -146,7 +146,7 @@ export function DocumentPieceView({ piece, view, live, onCanvas = false, onMore,
   const site = liveable(d)
   const parting = useParting((s) => s.piece === piece.id) && !still
   const siteLive = useLive((s) => s.live.includes(piece.id)) && !still
-  // A picture of its site being taken, or refused (D-524).
+  // A picture of its site being taken, or refused (D-526).
   const shooting = useShooting((s) => !!d && s.at[d.id] !== undefined) && !still
   return (
     <div ref={layer} className={styles.layer} data-live={live || undefined} data-cut={(!live && !onCanvas && !face) || undefined} data-on-canvas={onCanvas || undefined}>
@@ -245,7 +245,7 @@ function VideoFace({ d, onPlay }: { d: WithId<Doc>; onPlay?: () => void }) {
   )
 }
 
-// A link with a picture of its site (D-524): the top of the page as it looked, or the part a piece is cropped to, with
+// A link with a picture of its site (D-526): the top of the page as it looked, or the part a piece is cropped to, with
 // whose site it is and how long ago under it.
 function ShotFace({ d, shot, crop, still }: { d: WithId<Doc>; shot: LinkShot; crop?: Crop; still?: boolean }) {
   const box = useRef<HTMLDivElement>(null)
@@ -359,7 +359,7 @@ function DocPane({ id, list, box, first, focus }: PaneProps) {
   // A link that can be live is its site in its focus (D-518); its copy on the canvas goes still.
   const site = focus ? liveable(d) : null
   const pieceId = focus?.piece.id
-  // Its pictures over time instead (D-524): a site that can't be live with one, or one asked to show them, or a spot of
+  // Its pictures over time instead (D-526): a site that can't be live with one, or one asked to show them, or a spot of
   // one about to be pinned.
   const asked = useShooting((s) => s.seen[id])
   const pinning = usePinning((s) => s.doc === id)

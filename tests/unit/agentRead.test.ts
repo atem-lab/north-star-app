@@ -383,7 +383,7 @@ describe('a recording read', () => {
   })
 })
 
-// A link (D-524): what its site said when its picture was taken, read anew once there is a newer one.
+// A link (D-526): what its site said when its picture was taken, read anew once there is a newer one.
 describe('a site read', () => {
   const ws = smallWs()
   const link = { id: 'doc-site', kind: 'link' as const, title: 'Lunchpost', origin: 'link' as const, url: 'https://lunchpost.example/', uid: 'u1', name: 'Ayla', shared: true, size: 0, createdAt: 1, updatedAt: 1 }

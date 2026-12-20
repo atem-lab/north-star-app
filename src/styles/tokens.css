@@ -349,7 +349,7 @@
   --text-lead: calc(clamp(16px, 1.25vw, 20px) * var(--ui)); /* the line under the landing's name (D-477) */
   /* Reading width: the report screen and the reports list. */
   --measure: calc(760px * var(--ui));
-  --shot-page: calc(1200px * var(--ui)); /* a site's picture read in its focus (D-524) */
+  --shot-page: calc(1200px * var(--ui)); /* a site's picture read in its focus (D-526) */
   /* Spacing (D-319): one scale on screen and in the world (a 4 px rhythm in canvas px there). Off-scale values snap to it. */
   --space-half: calc(2px * var(--ui));
   --space-1: calc(4px * var(--ui));

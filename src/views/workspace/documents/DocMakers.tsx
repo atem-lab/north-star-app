@@ -1,5 +1,4 @@
-// What makes things in Docs (D-419): its head's words beside the canvas (DocsHeadTools) and the spine's tools while Docs is
-// the page or a phone's screen (DocsTools). Here with the workspace, not in DocsPlace's part (D-458): they are there the
+// What makes things in Docs (D-419): its tools in the spine (D-524), beside the canvas, as the page and on a phone's bar. Here with the workspace, not in DocsPlace's part (D-458): they are there the
 // moment Docs is opened, before its list's code is.
 import { useRef } from 'react'
 import { useAuth } from '../../../data/auth'
@@ -15,7 +14,7 @@ import { inTree, useDocsAt } from './docsAt'
 import { readDoc, uploadFiles } from './Documents'
 import { record } from './recording'
 
-// What makes things in Docs, for its head, its empty state and the HUD's middle: a document written into the folder
+// What makes things in Docs, for the spine and its empty state: a document written into the folder
 // open (opened to be written: on the page where it will be read, beside the canvas in the reader's window), and for
 // owners and editors a folder there (its name typed at once: in the list, or in the tree while a document or what was
 // found has the list's place).
@@ -30,21 +29,6 @@ export function useDocMakers() {
     record: () => user && record(wid, { uid: user.id, name: authorName(user) }, { to: 'docs', folder: useDocsAt.getState().folder }),
     folder: role === 'owner' || role === 'editor' ? () => user && void makeFolder(wid, useDocsAt.getState().folder, 'untitled folder', user.id).then((id) => useDocsAt.setState((s) => ({ renaming: usePlace.getState().page && (s.open || s.q) ? inTree(id) : id }))) : null,
   }
-}
-
-// Docs' own tools in its head beside the canvas (D-419; on the page they're the HUD's middle): a new folder, write.
-export function DocsHeadTools() {
-  const make = useDocMakers()
-  if (!make.user) return null
-  return (
-    <>
-      {make.folder && <Button onClick={make.folder}>+ folder</Button>}
-      <Button onClick={make.write}>write</Button>
-      <Button onClick={make.record} title={RECORD_HINT}>
-        record
-      </Button>
-    </>
-  )
 }
 
 // A document made while a folder is open goes into it.
@@ -78,7 +62,7 @@ export function useUpload() {
   return [() => input.current?.click(), picker] as const
 }
 
-// The page's actions (the HUD's middle while Docs is the page): what makes things: a folder here, a document written
+// Docs' actions in the spine (D-524), beside the canvas and as the page: what makes things: a folder here, a document written
 // (private until shared), files brought in.
 export function DocsTools() {
   const make = useDocMakers()
@@ -87,14 +71,14 @@ export function DocsTools() {
   return (
     <>
       {make.folder && (
-        <Button icon size="md" label="New folder" title="a new folder here" onClick={make.folder}>
+        <Button icon size="md" word="New folder" label="New folder" title="a new folder here" onClick={make.folder}>
           <FolderIcon />
         </Button>
       )}
-      <Button icon size="md" label="Write a document" title="write a new document (only you see it until you share it)" onClick={make.write}>
+      <Button icon size="md" word="Write" label="Write a document" title="write a new document (only you see it until you share it)" onClick={make.write}>
         <WriteIcon />
       </Button>
-      <Button icon size="md" label="Upload documents" title={UPLOAD_HINT} onClick={pick}>
+      <Button icon size="md" word="Upload" label="Upload documents" title={UPLOAD_HINT} onClick={pick}>
         <DownloadIcon />
       </Button>
       <Button icon size="md" label="Record" title={RECORD_HINT} onClick={make.record}>

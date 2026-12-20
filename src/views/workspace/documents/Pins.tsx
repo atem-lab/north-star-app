@@ -159,7 +159,7 @@ export function PinAbout({ d, pin }: { d: WithId<Doc>; pin: ThreadPin }) {
   )
 }
 
-// On one of a link's pictures (D-524): that one, and its day, whichever is the newest now.
+// On one of a link's pictures (D-526): that one, and its day, whichever is the newest now.
 function OnShot({ d, pin, shot }: { d: WithId<Doc>; pin: { x: number; y: number }; shot: string }) {
   const { wid } = useWs()
   const { data, isLoading } = useShot(wid, d.id, shot)

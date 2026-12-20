@@ -73,4 +73,4 @@ Five directions tried (clean chat, shown on the canvas, a page for every answer,
 user, 2026-12-19: the normal chat stays for now, these are kept to look at and talk over later. What each is, with its
 cost, and the preview: docs/specs/agent-inside.md. **Recommendation:** on the canvas in the box, a page in the whole window.
 
-_Q-045 (media M5: a site's picture, kept over time) was answered by D-524: the user took the recommendations._
+_Q-045 (media M5: a site's picture, kept over time) was answered by D-526: the user took the recommendations._

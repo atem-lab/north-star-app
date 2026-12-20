@@ -34,7 +34,7 @@ const everythingRead = () => setSeen(Object.fromEntries(THREADS.map((t) => [t.id
 // Find pressed on the page's row and a word typed, as a person would.
 const find = (word: string) => async () => {
   await wait(1200)
-  document.querySelector<HTMLButtonElement>('button[aria-label="find in Talk"]')?.click()
+  document.querySelector<HTMLButtonElement>('button[aria-label="Find in Talk"]')?.click()
   await wait(200)
   const field = document.querySelector<HTMLInputElement>('input[aria-label="Find in Talk"]')
   if (!field) return

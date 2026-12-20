@@ -1,4 +1,4 @@
-// A cookie box's plain `reject` (D-524): pressed when there is one, in the page itself. Never `accept`, never a paid
+// A cookie box's plain `reject` (D-526): pressed when there is one, in the page itself. Never `accept`, never a paid
 // choice: only a button whose whole word is on this list, inside something that speaks of cookies or consent.
 export const REJECT = [
   // English

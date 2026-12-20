@@ -1,4 +1,4 @@
-// A site as it looked (D-524, docs/specs/media.md §8f): a link's page with its pictures over time. A row of its days, the
+// A site as it looked (D-526, docs/specs/media.md §8f): a link's page with its pictures over time. A row of its days, the
 // one picked whole under it with its pins; `two days` puts an earlier one beside it, scrolling together (both are in
 // one scroller), with what changed in the page's words over them. Taking one, putting one of your own where the site
 // wouldn't let it be taken, deleting one (asked first: no undo). Also what a piece says while one is taken or refused

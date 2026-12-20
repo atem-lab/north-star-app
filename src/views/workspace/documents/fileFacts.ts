@@ -81,7 +81,7 @@ export async function fileFacts(file: File, type: string): Promise<FileFacts> {
   }
 }
 
-// A screenshot of one's own as a site's picture (D-524): no wider than the server's own pictures, cut at the tallest kept,
+// A screenshot of one's own as a site's picture (D-526): no wider than the server's own pictures, cut at the tallest kept,
 // and small enough to send. Safari writes no webp, so a jpeg then.
 const SHOT_W = 1440 // tokens-ok: the width a site is drawn at (functions-browser/src/draw.ts)
 const SHOT_THUMB = { w: 720, h: 450 } // tokens-ok: as the server's

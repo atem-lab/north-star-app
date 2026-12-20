@@ -138,7 +138,7 @@ export async function openWorkspace(person: Person, wid: string, o: { canvas?: s
         (d) => (d.exists() ? (d.data() as DocBody) : null),
         () => null,
       ) ??
-        // A link has no text of its own: what its site said as its pictures were taken (D-524).
+        // A link has no text of its own: what its site said as its pictures were taken (D-526).
         (await getDocs(collection(person.db, ...ws('documents', id, 'shots'))).then(
           (s) => linkBody(s.docs.map((d) => ({ ...(d.data() as Shot), id: d.id })), async (sid) => ((await one('shots', sid, 'words', 'body')).data() as { text?: string } | undefined)?.text ?? ''),
         ).catch(() => null))

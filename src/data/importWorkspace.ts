@@ -355,7 +355,7 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
       const path = `workspaces/${wid}/documents/${id}/preview.${ext === 'jpg' || ext === 'jpeg' || !ext ? 'jpg' : ext}`
       thumbPath = await putFile(path, bytes, type).then(() => path, () => undefined)
     }
-    // Its site's pictures over time (D-524): their files first, then the records with the summary, yours now as it is.
+    // Its site's pictures over time (D-526): their files first, then the records with the summary, yours now as it is.
     const link = doc(col('documents'), id)
     const shots: (Shot & { id: string })[] = []
     const words: Write[] = []

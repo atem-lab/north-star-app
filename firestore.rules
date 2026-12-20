@@ -668,7 +668,7 @@ service cloud.firestore {
             && ((d.kind == 'link') == ('url' in d))
             && (d.kind == 'link' ? (isText(d.url, 2000) && d.url.matches('https?://[^ ]+') && !('path' in d) && !('contentType' in d) && d.size == 0)
               : !d.keys().hasAny(['siteName', 'lookedAt', 'frameable', 'shot']))
-            // Its newest picture (D-524, shots/ below): the server's to write; here only so an undone delete or an import brings it back.
+            // Its newest picture (D-526, shots/ below): the server's to write; here only so an undone delete or an import brings it back.
             && (!('shot' in d) || (validShot(d.shot) && d.shot.keys().hasOnly(['id', 'at', 'path', 'thumb', 'width', 'height', 'covered']) && isText(d.shot.id, 128)))
             && optText(d, 'siteName', 200)
             && (!('lookedAt' in d) || d.lookedAt is number)
@@ -758,7 +758,7 @@ service cloud.firestore {
         // Writing together's packets and folded state (D-374) live in RTDB since D-425 (database.rules.json, `live/`):
         // no `edits` or `live` here any more; a function clears any left from before.
 
-        // A link's pictures over time (D-524): read by whoever reads the link. Taken, put and deleted by the server
+        // A link's pictures over time (D-526): read by whoever reads the link. Taken, put and deleted by the server
         // (`siteShot`); a person writes one only as they bring a workspace in, on a link of their own.
         match /shots/{sid} {
           allow read: if isMember(wid) && mayRead(summary());
@@ -954,7 +954,7 @@ service cloud.firestore {
         function pinOn(target, p, item) {
           return p is map && item.shared == true && (
             (item.kind == 'image' && p.keys().hasOnly(['x', 'y']) && p.keys().hasAll(['x', 'y']) && share(p.x) && share(p.y))
-            // On a link, one of its pictures (D-524): it keeps which one, as the next may look different.
+            // On a link, one of its pictures (D-526): it keeps which one, as the next may look different.
             || (item.kind == 'link' && p.keys().hasOnly(['x', 'y', 'shot']) && p.keys().hasAll(['x', 'y', 'shot']) && share(p.x) && share(p.y) && isText(p.shot, 128)
               && exists(/databases/$(database)/documents/workspaces/$(wid)/documents/$(target)/shots/$(p.shot)))
             || (item.kind == 'audio' && p.keys().hasOnly(['t']) && p.keys().hasAll(['t']) && p.t is number && p.t >= 0 && p.t <= 86400));

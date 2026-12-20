@@ -1,4 +1,4 @@
-// A site's pictures, kept over time (D-524, docs/specs/media.md §8f): what one is, and how many a link keeps. Shared with
+// A site's pictures, kept over time (D-526, docs/specs/media.md §8f): what one is, and how many a link keeps. Shared with
 // the server, which takes and keeps them (functions/src/shots.ts).
 
 // At most this many a link: then it says so and someone deletes one.

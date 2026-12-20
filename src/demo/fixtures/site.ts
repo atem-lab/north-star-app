@@ -1,4 +1,4 @@
-// A competitor's pricing page as it looked on two days (D-524): `a` in March, `b` now. Drawn, no network; the
+// A competitor's pricing page as it looked on two days (D-526): `a` in March, `b` now. Drawn, no network; the
 // `media-days` scene's and the gallery's (Shots.gallery.tsx).
 export const SIZE = { width: 1440, height: 3600 }
 // A made-up pricing page as it looked on a day: the price its own, a band more on top once.

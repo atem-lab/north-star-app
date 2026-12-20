@@ -1,4 +1,4 @@
-// A site's pictures (D-524): what may be asked of the server, by whom, and which picture a link shows.
+// A site's pictures (D-526): what may be asked of the server, by whom, and which picture a link shows.
 import { describe, expect, it } from 'vitest'
 import { readPicture, readShotAsk, refusalOf, ShotError } from '../../functions/src/shots'
 import { cleanLinkDocument } from '../../src/model/clean'

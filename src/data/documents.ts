@@ -78,7 +78,7 @@ export type Doc = {
   siteName?: string
   lookedAt?: number
   frameable?: boolean
-  // The newest picture of its site (D-524, model/shots.ts), the server's to write; the others in shots/.
+  // The newest picture of its site (D-526, model/shots.ts), the server's to write; the others in shots/.
   shot?: LinkShot
   createdAt: number
   updatedAt: number
