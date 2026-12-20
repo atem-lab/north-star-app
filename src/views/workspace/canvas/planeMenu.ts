@@ -9,7 +9,7 @@ import { deleteEdge, reverseEdge, updateEdge, type Edge } from '../../../data/ed
 import { LINK_KINDS } from '../../../model/edges'
 import { addLabel, deleteLabel, PARA_W, STICKY_W, type Label } from '../../../data/labels'
 import { snap, GRID } from '../../../data/grid'
-import { useCanvasView } from './viewStore'
+import { useCanvasView, USES_PAGE } from './viewStore'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { CopyIcon, DeleteIcon, DuplicateIcon, EditIcon, FoldIcon, LinkIcon, MinusIcon, MoveIcon, OpenIcon, TurnRightIcon } from '../../../ui/icons/icons'
 import { TEXT_ICON } from '../../../ui/icons/kinds'
@@ -17,7 +17,7 @@ import { linkTone } from '../plane/PlaneLinks'
 import { clipboard, copyThese, deleteHere, onPlane, packageThese, pasteCopies, pasteSame, selectedIds, setSelection } from './selection'
 import { foldsOf } from '../../../model/cardInside'
 import { bundleOf } from '../../../model/packs'
-import { addableTypes, holderType, shownHolder, firstOwnType, isKnownType, typeCan, typeDef, typesInOrder, typeWord } from '../../../model/cardTypes'
+import { addableTypes, holderType, shownHolder, firstOwnType, isKnownType, typeCan, typeDef, typeWord } from '../../../model/cardTypes'
 import { TypeIcon } from '../../../ui/icons/types'
 import { plural } from '../../../model/words'
 import { createElement } from 'react'
@@ -206,7 +206,7 @@ function emptyItems(c: Ctx): PromptEntry[] {
     { key: 'rule', heading: '' },
     { key: 'existing', label: 'existing card…', icon: icon(LinkIcon), letter: 'e', sub: 'one already on another plane', onSelect: () => useCanvasView.setState({ bringing: { plane: c.plane, at: c.at, screen: c.screen } }) },
     // The types themselves, as in the `+` (D-499 step 3.1).
-    { key: 'types', label: 'card types…', icon: createElement(TypeIcon, { name: 'star' }), sub: 'make one of your own', onSelect: () => useCanvasView.setState({ typesOpen: firstOwnType() ?? typesInOrder()[0].id }) },
+    { key: 'types', label: 'card types…', icon: createElement(TypeIcon, { name: 'star' }), sub: 'make one of your own', onSelect: () => useCanvasView.setState({ typesOpen: firstOwnType() ?? USES_PAGE }) },
   ]
 }
 

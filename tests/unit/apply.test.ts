@@ -165,8 +165,8 @@ describe('apply', () => {
     expect(step.after.map((s) => s.ref.path)).toEqual(refs)
     expect(step.before.map((s) => s.data === null)).toEqual([true, true, false, false, false])
     expect(step.after.map((s) => s.data === null)).toEqual([false, false, false, true, false])
-    // The workspace doc: only its name and description are tracked.
-    expect(step.before[4].data).toEqual({ name: 'Tablebook', description: WORKSPACE.description })
+    // The workspace doc: only its name, description and use cases are tracked.
+    expect(step.before[4].data).toEqual({ name: 'Tablebook', description: WORKSPACE.description, uses: ['idea'] })
 
     // onTracked heard it once, with the ops, the new ids and the actor.
     expect(heard).toEqual([
@@ -182,11 +182,13 @@ describe('apply', () => {
       },
     ])
 
-    // Undo puts every doc back as it was, in one go.
+    // Undo puts every doc back as it was, in one go; the workspace's use cases as they read (none kept reads as testing
+    // an idea, D-530), so a change of them is undone too.
     await undo()
     await Promise.resolve()
     expect(useHistory.getState().past).toHaveLength(0)
-    expect(new Map(fake.data)).toEqual(before)
+    const wsPath = `workspaces/${WID}`
+    expect(new Map(fake.data)).toEqual(new Map([...before].map(([k, v]) => [k, k === wsPath ? { ...v, uses: ['idea'] } : v])))
   })
 
   it('two applies are two steps (unique keys never merge), each write one batch', async () => {

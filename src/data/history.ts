@@ -54,11 +54,12 @@ async function read(ref: DocumentReference): Promise<DocumentData | null> {
     const snap = await fetchDoc(ref)
     data = snap.exists() ? snap.data() : null
   }
-  return data && isWorkspaceDoc(ref) ? { name: data.name, description: data.description ?? '' } : data
+  // Its use cases too (D-530): none kept reads as testing an idea (model/uses.ts), so that is what an undo puts back.
+  return data && isWorkspaceDoc(ref) ? { name: data.name, description: data.description ?? '', uses: Array.isArray(data.uses) ? data.uses : ['idea'] } : data
 }
 
-// The workspace document itself (the assistant's update_project, D-120): only its name and description are tracked, and
-// put back merged, so an undo never touches its people, roles or codes.
+// The workspace document itself (the assistant's update_project, D-120): only its name, description and use cases
+// (D-530) are tracked, and put back merged, so an undo never touches its people, roles or codes.
 const isWorkspaceDoc = (ref: DocumentReference) => ref.path.split('/').length === 2
 
 // Refs read as `snapshot` does, except those known not to exist yet.

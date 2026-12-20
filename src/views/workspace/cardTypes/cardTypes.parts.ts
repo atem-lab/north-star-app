@@ -12,11 +12,12 @@ export const cardTypeWindow = part('card types: the window', 'opened', async () 
   fails: 'says',
 })
 
-// Its page that brings types in, the packs' types with it, and keeping one in the person's own library (D-522): fetched
-// when that page is opened or `keep` is pressed.
+// Its pages that bring types in: what the workspace is for (D-530, the bundles' types with it) and from the person's
+// own library or another workspace (D-522), with keeping one in that library: fetched when one is opened or `keep` is
+// pressed.
 export const bringInPage = part('card types: bringing in', 'opened', async () => {
-  const [{ BringTypesLive }, { keepType }] = await Promise.all([import('./BringTypesLive'), import('../../../data/myTypes')])
-  return { BringTypesLive, keepType }
+  const [{ BringTypesLive }, { UsesLive }, { keepType }] = await Promise.all([import('./BringTypesLive'), import('./UsesLive'), import('../../../data/myTypes')])
+  return { BringTypesLive, UsesLive, keepType }
 }, {
   waits: { as: 'soft', says: 'Card types coming', lines: 3 },
   fails: 'says',

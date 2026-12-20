@@ -22,7 +22,7 @@ function Page({ own = [REVENUE], mine = [], others = OTHERS, there = [SUPPLIER, 
   )
 }
 const from = (word: string) => async (c: { click: (s: string) => void; wait: (ms: number) => Promise<void> }) => {
-  const at = ['a pack', 'my types', 'a workspace'].indexOf(word)
+  const at = ['my types', 'a workspace'].indexOf(word)
   c.click(`[aria-label="Where from"] > :nth-child(${at + 1})`)
   await c.wait(50)
 }
@@ -31,13 +31,12 @@ export default example({
   name: 'BringTypes',
   place: 'canvas/cards',
   file: 'src/views/workspace/cardTypes/BringTypes.tsx',
-  note: 'card types brought in (D-522), a page of the card types window: from a ready pack, from the types a person kept, or from another workspace of theirs; ticked, then one button, one undo step; a type whose name is here already says so',
+  note: 'card types brought in (D-522), a page of the card types window: from the types a person kept, or from another workspace of theirs (a bundle\'s by what the workspace is for, D-530); ticked, then one button, one undo step; a type whose name is here already says so',
   states: {
-    'a pack': () => <Page />,
-    'a pack, one of its names here already': () => <Page own={[REVENUE, RELEASE]} />,
-    'my types': { render: () => <Page mine={[SUPPLIER, RELEASE]} />, setup: from('my types'), note: 'each can be taken out of the library' },
-    'my types, none kept': { render: () => <Page />, setup: from('my types') },
-    'my types, not read': { render: () => <Page mine={new Error('refused')} />, setup: from('my types') },
+    'my types': { render: () => <Page mine={[SUPPLIER, RELEASE]} />, note: 'each can be taken out of the library' },
+    'my types, one of their names here already': () => <Page mine={[SUPPLIER, RELEASE]} own={[REVENUE, RELEASE]} />,
+    'my types, none kept': () => <Page />,
+    'my types, not read': () => <Page mine={new Error('refused')} />,
     'another workspace': { render: () => <Page />, setup: from('a workspace') },
     'another workspace, its types coming': { render: () => <Page there="coming" />, setup: from('a workspace') },
     'a workspace, the list of them coming': { render: () => <Page others={null} />, setup: from('a workspace') },

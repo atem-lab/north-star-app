@@ -10,7 +10,7 @@ import { addCard } from '../../../data/cards'
 import { cardsOn } from '../../../data/places'
 import { addLabel, CANVAS, PARA_W, STICKY_H, STICKY_W, TITLE_W } from '../../../data/labels'
 import { snap } from '../../../data/grid'
-import { bringIntoView, canvasCenter, planeMiddle, useCanvasView } from './viewStore'
+import { bringIntoView, canvasCenter, planeMiddle, useCanvasView, USES_PAGE } from './viewStore'
 import { Menu } from '../../../ui/patterns/Menu'
 import { learn } from '../../../onboarding/learn'
 import { GuideTool } from '../../../onboarding/GuideTool'
@@ -24,7 +24,7 @@ import { shownPieces } from './shownBox'
 import { useAuthor } from '../text/TextItems'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { bundleOf } from '../../../model/packs'
-import { addableTypes, holderType, shownHolder, firstOwnType, typesInOrder, typeWord } from '../../../model/cardTypes'
+import { addableTypes, holderType, shownHolder, firstOwnType, typeWord } from '../../../model/cardTypes'
 import { TypeIcon } from '../../../ui/icons/types'
 import { usePlace, type Place } from '../places/placeStore'
 import { DocsTools } from '../documents/DocMakers'
@@ -161,7 +161,7 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
                 { key: 'rule', heading: '' },
                 { key: 'existing', label: 'existing card…', icon: <LinkIcon />, letter: 'e', sub: 'one already on another plane', onSelect: () => bringHere() },
                 // The types themselves (D-499 step 3.1): the six to read, the workspace's own to make and change.
-                { key: 'types', label: 'card types…', icon: <TypeIcon name="star" />, sub: 'make one of your own', onSelect: () => useCanvasView.setState({ typesOpen: firstOwnType() ?? typesInOrder()[0].id }) },
+                { key: 'types', label: 'card types…', icon: <TypeIcon name="star" />, sub: 'make one of your own', onSelect: () => useCanvasView.setState({ typesOpen: firstOwnType() ?? USES_PAGE }) },
               ]
             : [
                 { key: 'plane', label: 'plane', quick: true, icon: KIND_ICON.plane, letter: 'p', onSelect: () => void add('plane') },

@@ -8,6 +8,7 @@
 // members, a matrix's hidden cards, a plane rule, a task's card, `stuckTo`), and old docs hold fields the cleaners would
 // rewrite (a deck without columns, a step without an id, an untrimmed name). So each written doc is checked as it was
 // too: a reference already dangling before isn't the plan's, and a field's shape counts only when the plan changed it.
+import { USE_IDS } from '../model/shapes'
 import { CARD_COLLECTION, CARD_TYPES, type AnyType } from '../model/cards'
 import { matchedList, typeDef, typeCan, typesInOrder } from '../model/cardTypes'
 import { isOwnTypeId, listOf, matchedListOf, OWN_LIST, OWN_TONES, ROW_NAME, type CardTypeDoc } from '../model/ownTypes'
@@ -192,8 +193,12 @@ function shapeOfWrite(w: Write, ws: WorkspaceCtx, store: DocStore, actor: OpActo
   if (w.coll === 'workspace') {
     if (w.id !== ws.wid) return { message: `the workspace doc is ${ws.wid}, not ${w.id}`, fix: `use id ${ws.wid}` }
     if (!w.patch) return { message: 'the workspace doc is only ever patched', fix: 'patch its name or description' }
-    const extra = Object.keys(w.patch).filter((k) => k !== 'name' && k !== 'description')
-    if (extra.length) return { message: `only the workspace's name and description can be changed, not ${extra.join(', ')}`, fix: 'patch only name or description' }
+    const extra = Object.keys(w.patch).filter((k) => k !== 'name' && k !== 'description' && k !== 'uses')
+    if (extra.length) return { message: `only the workspace's name, description and use cases can be changed, not ${extra.join(', ')}`, fix: 'patch only name, description or uses' }
+    // Its use cases (D-530): the known ids, as firestore.rules' validUses takes them.
+    const uses = w.patch.uses
+    if (uses !== undefined && (!Array.isArray(uses) || uses.length > USE_IDS.length || uses.some((u) => !(USE_IDS as readonly unknown[]).includes(u))))
+      return { message: `the use cases are a list of ${USE_IDS.join(', ')}`, fix: 'patch uses with those ids' }
   }
   const body = w.set ?? w.patch
   if (body) {

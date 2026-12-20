@@ -27,6 +27,7 @@ export function CardTypesDoor({ editor }: { editor: boolean }) {
       {(m) => (
         <m.CardTypeWindow
           pack={shownSix()}
+          uses={<PartView of={bringInPage}>{(b) => <b.UsesLive editor={editor} />}</PartView>}
           own={docs.map(ownTypeDef)}
           stored={docs}
           edit={

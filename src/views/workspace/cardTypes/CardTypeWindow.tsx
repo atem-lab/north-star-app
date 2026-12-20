@@ -32,7 +32,8 @@ import { HazardConfirm } from '../../../ui/patterns/HazardConfirm'
 import { Select } from '../../../ui/patterns/Select'
 import styles from './CardTypeWindow.module.css'
 import { norm } from '../../../model/words'
-import { BRING_TYPES, NEW_TYPE } from '../canvas/viewStore'
+import { BRING_TYPES, NEW_TYPE, USES_PAGE } from '../canvas/viewStore'
+import { FOUNDER_PACK } from '../../../model/packs/founder'
 import type { UpdateCardTypeArgs } from '../../../ops/cardTypes'
 
 // Where a field shows: on the card's face (its head, a row, its foot) or only in its panel.
@@ -85,9 +86,11 @@ type OwnCards = readonly { id?: string; type: string; values?: Record<string, un
 type OwnRows = readonly { cardId: string; values: Record<string, unknown> }[]
 
 type Props = {
-  // The Founder pack's six, then the workspace's own, in the flow's order.
+  // The Founder bundle's six the workspace shows (D-530; none, when it doesn't test an idea and has none of their cards).
   pack: readonly CardTypeDef[]
   own: readonly CardTypeDef[]
+  // What the workspace is for (D-530, UsesLive): its page, first, for an editor and a viewer alike.
+  uses?: ReactNode
   // The workspace's own as stored (their names as typed, where each field shows), to change them; with `edit`.
   stored?: readonly CardTypeDoc[]
   edit?: TypeEdit
@@ -107,7 +110,7 @@ const NEW = NEW_TYPE
 const KIND_OPTIONS: readonly OwnFieldKind[] = OWN_FIELD_KINDS
 const TONE_OF = Object.fromEntries(OWN_TONES.map((t) => [t, `var(--type-${t})`])) as Record<(typeof OWN_TONES)[number], string>
 
-export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [], backed = NONE, featured = NONE, current, onPick, onClose, workspaceName }: Props) {
+export function CardTypeWindow({ pack, own, uses, stored, edit, cards = [], rows = [], backed = NONE, featured = NONE, current, onPick, onClose, workspaceName }: Props) {
   const naming = !!edit && current === NEW
   const mapped = current === TYPE_MAP
   const bringing = !!edit?.bring && current === BRING_TYPES
@@ -116,7 +119,11 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [],
   const all = useMemo(() => [...pack, ...flow], [pack, flow])
   // As many of its own as a workspace may hold (the op refuses one more): `+ new type` says so instead of asking a name.
   const full = own.length >= OWN_TYPES_MAX
-  const t = [...pack, ...own].find((x) => x.id === current) ?? pack[0]
+  const found = [...pack, ...own].find((x) => x.id === current) ?? pack[0] ?? own[0]
+  // What the workspace is for: asked for, or nothing else to show (no type at all yet).
+  const using = !!uses && (current === USES_PAGE || (!found && !naming && !mapped && !bringing))
+  // With no type at all, one to work the sample from (never drawn: the page is what the workspace is for).
+  const t = found ?? FOUNDER_PACK[0]
   const card = useMemo(() => sampleCard(t), [t])
   const made = t.relations.filter((r) => r.from === t.id)
   const doc = edit && !t.fixed ? stored?.find((d) => d.id === t.id) : undefined
@@ -128,11 +135,11 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [],
         <SideList<string>
           label="Card types"
           on="paper"
-          current={naming ? NEW : mapped ? TYPE_MAP : bringing ? BRING_TYPES : t.id}
+          current={naming ? NEW : mapped ? TYPE_MAP : bringing ? BRING_TYPES : using ? USES_PAGE : t.id}
           onPick={onPick}
           groups={[
-            { name: 'together', items: [{ id: TYPE_MAP, label: 'how they link' }] },
-            { name: 'founder pack', items: pack.map((x) => ({ id: x.id, label: x.plural })) },
+            { name: 'together', items: [...(uses ? [{ id: USES_PAGE, label: 'what you do here' }] : []), { id: TYPE_MAP, label: 'how they link' }] },
+            ...(pack.length ? [{ name: 'founder', items: pack.map((x) => ({ id: x.id, label: x.plural })) }] : []),
             ...(own.length || edit ? [{ name: workspaceName ?? 'this workspace', items: [...flow.map((x) => ({ id: x.id, label: x.plural })), ...(edit ? [{ id: NEW, label: '+ new type', ...(full ? { note: `at most ${OWN_TYPES_MAX}` } : {}) }, ...(edit.bring ? [{ id: BRING_TYPES, label: '+ bring types in' }] : [])] : [])] }] : []),
           ]}
         />
@@ -141,8 +148,10 @@ export function CardTypeWindow({ pack, own, stored, edit, cards = [], rows = [],
       flush
       className={styles.window}
     >
-      <div className={styles.body} data-whole={mapped || bringing || undefined}>
-        {mapped ? (
+      <div className={styles.body} data-whole={mapped || bringing || using || undefined}>
+        {using ? (
+          uses
+        ) : mapped ? (
           <div className={styles.form}>
             <TypeMap types={all} change={edit && ((id, links) => edit.change(id, { links }))} />
           </div>

@@ -236,7 +236,7 @@ describe('validate', () => {
     expect(by('update_card')).toMatch(/priority isn't a field it can have, or its value is of the wrong type or not one it allows/)
     expect(by('update_card')).toMatch(/title is undefined/)
     expect(by('update_card')).toMatch(/isn't there to change/)
-    expect(by('rename')).toMatch(/only the workspace's name and description/)
+    expect(by('rename')).toMatch(/only the workspace's name, description and use cases/)
     expect(by('create')).toMatch(/no collection nope/)
     for (const e of v.errors) expect(e.fix.length).toBeGreaterThan(5)
   })
