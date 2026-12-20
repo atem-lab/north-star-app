@@ -5,13 +5,13 @@
 // in the workspace (a card's short id or title, a plane's name) that the ask points at.
 // Pure: no React, no Firebase.
 import { FOR } from '../../model/edges'
-import { isOnPlane, type Card } from '../../model/cards'
+import { isOnPlane, type AnyType, type Card } from '../../model/cards'
 import { heldCards, isPriorities, rowFieldOf } from '../../model/kanbanCards'
 import type { Changeset, Warning } from '../changeset'
 import type { AgentWs } from '../contract'
 import type { Ids } from '../read'
 import { cut, plural } from '../../model/words'
-import { hasRole } from '../../model/cardTypes'
+import { hasRole, typeCan, typeDef } from '../../model/cardTypes'
 
 export type CheckCtx = {
   // The workspace without the pending changes, and with them.
@@ -33,6 +33,8 @@ const madeOf = (cs: Changeset) => new Set(cs.items.flatMap((i) => i.made))
 // Whether a card (or a matrix axis's type) is of the type that plays a role (D-499): the checks ask the role, never a
 // type's name, so they hold for a pack's own words.
 const plays = hasRole
+// What a priorities deck ranks: features, and the cards of a workspace's own type with a plan (D-523).
+const planned = (type: string) => plays(type, 'build') || (typeCan(type, 'plan') && !typeDef(type as AnyType).fixed)
 const q = (s: string | undefined, n = 40) => `"${cut((s ?? ''), n)}"`
 const cardName = (c: CheckCtx, card: Card) => `${c.ids.short('card', card.id)} ${q(card.title)}`
 const names = (cards: Card[]) => `${cards.slice(0, 5).map((x) => q(x.title)).join(', ')}${cards.length > 5 ? ', …' : ''}`
@@ -112,14 +114,14 @@ const CHECKS: Record<string, Check> = {
     const planes = namedPlanes(c)
     const deck = c.after.pieces.find((x) => x.kind === 'kanban' && isPriorities(x.kanban))
     const asked = planes.length
-      ? c.after.cards.filter((x) => plays(x.type, 'build') && planes.some((pl) => isOnPlane(x, pl.id)))
+      ? c.after.cards.filter((x) => planned(x.type) && planes.some((pl) => isOnPlane(x, pl.id)))
       : deck
-        ? heldCards(deck, c.after.cards).filter((x) => plays(x.type, 'build'))
+        ? heldCards(deck, c.after.cards).filter((x) => planned(x.type))
         : []
     const where = planes.length ? planes.map(deckName).join(', ') : deck ? deckName(deck) : ''
     const whereNamed = planes.length ? planes.map((pl) => q(pl.name)).join(', ') : deck ? q(deck.name) : ''
     const lacking = asked.filter((x) => !x.impact || !x.effort)
-    const lack = `${plural(lacking.length, 'feature')} on`
+    const lack = `${plural(lacking.length, lacking.every((x) => plays(x.type, 'build')) ? 'feature' : 'card')} on`
     const lacks = `still lack${lacking.length === 1 ? 's' : ''} impact or effort`
     if (lacking.length)
       out.push({

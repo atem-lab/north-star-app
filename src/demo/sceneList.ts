@@ -46,6 +46,7 @@ import cardTypeMake from './scenes/card-type-make'
 import cardTypeBring from './scenes/card-type-bring'
 import cardTypeDelete from './scenes/card-type-delete'
 import cardTypeAbilities from './scenes/card-type-abilities'
+import cardTypePlan from './scenes/card-type-plan'
 import cardTypeMap from './scenes/card-type-map'
 import cardTypeLens from './scenes/card-type-lens'
 import evidence from './scenes/evidence'
@@ -103,7 +104,7 @@ export const SCENES: Record<string, Scene> = Object.fromEntries([planeDrag, canv
 // O9: the kind guide's rows and the `+` and pieces lessons.
 for (const s of [kindPlane, kindMatrix, kindTable, kindDocuments, kindHeading, kindParagraph, kindSticky, kindTitle, cardCustomer, cardProblem, cardCompetitor, cardIdea, cardFeature, kindPackage, kindExisting, kindTypes, kindDeck, kindTimeline, kindSection, editMoveResize, editDone, consoleAppear, focusInk, lensFocus, unframe, stick, beside, besidePick, planeInside, canvasesShare]) SCENES[s.id] = s
 // O10: planes and cards.
-for (const s of [linkDraw, cardMakeName, cardPanel, cardRetype, ownCardMade, cardTypeMake, cardTypeBring, cardTypeDelete, cardTypeAbilities, cardTypeMap, cardTypeLens, evidence, linkBar, forFilter, planeFilter, multiSelect, pkgScene, sharedCard, competitorFeatures, parts]) SCENES[s.id] = s
+for (const s of [linkDraw, cardMakeName, cardPanel, cardRetype, ownCardMade, cardTypeMake, cardTypeBring, cardTypeDelete, cardTypeAbilities, cardTypePlan, cardTypeMap, cardTypeLens, evidence, linkBar, forFilter, planeFilter, multiSelect, pkgScene, sharedCard, competitorFeatures, parts]) SCENES[s.id] = s
 // O11: text, matrix and table.
 for (const s of [matrixWizard, tableRules, matrixKeys, matrixSure, criteria, tableKeys, tableSetup, textEdit, sticky, section, finderHeading]) SCENES[s.id] = s
 // O12: documents, decks and days.

@@ -4,7 +4,7 @@
 // Pure: no React, no Firebase.
 import { aType, findType, inFlow, type CardTypeDef, type TypeRelation } from '../../model/cardTypes'
 import type { Card } from '../../model/cards'
-import type { Edge } from '../../model/edges'
+import { FOR, type Edge } from '../../model/edges'
 import { isOwnTypeId, ownTypeDef } from '../../model/ownTypes'
 import { a } from '../../model/words'
 import { estimateTokens, oneLine, q } from './text'
@@ -35,7 +35,9 @@ const listWords = (t: CardTypeDef) => {
 const linkWords = (t: CardTypeDef) => (t.relations.length ? ` · links to: ${t.relations.map((r) => `${r.to} (${r.kind}${r.expected ? ', needed' : ''})`).join(', ')}` : '')
 
 const short = (t: CardTypeDef) => `${t.id} ${q(t.name, 30)}${t.meaning ? ` (${q(t.meaning, 120)})` : ''}`
-export const typeText = (t: CardTypeDef) => `${short(t)}${t.fields.length ? ` fields: ${t.fields.map(fieldWords).join(', ')}` : ''}${t.abilities.holds ? ' · holds cards (fields.memberIds)' : ''}${listWords(t)}${linkWords(t)}`
+// Its own fields; a planned type's three are said as one thing.
+const own = (t: CardTypeDef) => t.fields.filter((f) => !f.plan)
+export const typeText = (t: CardTypeDef) => `${short(t)}${t.role === 'who' ? ' · others are for it, as for a customer' : ''}${own(t).length ? ` fields: ${own(t).map(fieldWords).join(', ')}` : ''}${t.abilities.plan ? ' · planned: priority P1|P2|P3, impact low|medium|high, effort S|M|L' : ''}${t.abilities.holds ? ' · holds cards (fields.memberIds)' : ''}${listWords(t)}${linkWords(t)}`
 
 // What the map says of them: each on a line, whole; past this many tokens only what each is and its links, and `get`
 // with a type's id says the rest.
@@ -53,7 +55,8 @@ export function fieldsSaid(c: Card, own: ReadonlyMap<string, CardTypeDef>, o: { 
   const t = own.get(c.type)
   if (!t) return []
   return t.fields
-    .filter((f) => o.all || t.face.rows.includes(f.key))
+    // A plan is said with the six's (lines.ts).
+    .filter((f) => !f.plan && (o.all || t.face.rows.includes(f.key)))
     .flatMap((f) => {
       const v = c.values?.[f.key]
       return v === undefined || v === null || v === '' ? [] : [`${oneLine(f.label, 30)} ${oneLine(String(v), o.max ?? 40)}`]
@@ -64,7 +67,9 @@ export function fieldsSaid(c: Card, own: ReadonlyMap<string, CardTypeDef>, o: { 
 export function linksLacking(c: Card, links: readonly Edge[], cards: ReadonlyMap<string, Card>, own: ReadonlyMap<string, CardTypeDef>): TypeRelation[] {
   const def = own.get(c.type) ?? (isOwnTypeId(c.type) ? undefined : findType(c.type))
   return (def?.relations ?? []).filter(
-    (r) => r.expected && (own.has(r.to) || (!isOwnTypeId(r.to) && !!findType(r.to))) && !links.some((e) => e.fromId === c.id && e.kind === r.kind && cards.get(e.toId)?.type === r.to),
+    (r) => r.expected && (own.has(r.to) || (!isOwnTypeId(r.to) && !!findType(r.to))) && !links.some((e) => e.fromId === c.id && e.kind === r.kind && reaches(cards.get(e.toId)?.type, r, own)),
   )
 }
+// Whether a link goes where a type needs it: to that type, or, where the pack needs a customer, to any type cards are for.
+const reaches = (type: string | undefined, r: TypeRelation, own: ReadonlyMap<string, CardTypeDef>) => type === r.to || (!isOwnTypeId(r.from) && r.kind === FOR && own.get(type ?? '')?.role === 'who')
 export const lackWords = (r: TypeRelation, own: ReadonlyMap<string, CardTypeDef>) => `needs a ${r.kind} link to ${own.has(r.to) ? a(oneLine(own.get(r.to)!.name, 30)) : aType(r.to)}`

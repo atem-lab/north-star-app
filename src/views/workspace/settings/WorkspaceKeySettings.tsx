@@ -4,7 +4,7 @@
 // (owners always, viewers never: D-098, D-318), which models it runs and its month's limits, and see this month's use by
 // person (D-434: every change through a function, in the audit log). Everyone else reads whether they may, and their own use.
 // Laid out as every settings page (D-404): numbered groups, a setting's control at its row's right edge.
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { useAuth } from '../../../data/auth'
 import type { Role } from '../../../data/model'
 import { roleOf, useMembers } from '../../../data/workspaces'
@@ -14,12 +14,12 @@ import { WRITE_OUT_MINUTE, WRITE_OUT_MODEL } from '../../../model/writeOut'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import { FIT_WORDS, KNOWN_MODELS, SUGGESTED } from '../../../agent/models'
 import { Button } from '../../../ui/primitives/Button'
-import { useEnded, type Ended } from '../../../ui/foundation/ended'
+import { useEnded } from '../../../ui/foundation/ended'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Checkbox } from '../../../ui/primitives/Checkbox'
 import { Choice } from '../../../ui/primitives/Choice'
-import { Field } from '../../../ui/primitives/Field'
 import { Note, Row, Section } from '../../../ui/patterns/SettingsForm'
+import { KeyForm } from './KeyForm'
 import type { WorkspaceCtx } from '../canvas/context'
 import styles from './WorkspaceKeySettings.module.css'
 
@@ -214,29 +214,5 @@ export function WorkspaceKeyView({ wid, workspace, me, config, names, spend = []
         </>
       )}
     </>
-  )
-}
-
-// The key's form: pasted, then saved (checked with OpenAI first); the backoffice's key too (D-434).
-export function KeyForm({ busy, ended, onSave, onCancel, label = "the workspace's OpenAI key" }: { busy: boolean; ended?: Ended; onSave: (key: string) => void; onCancel?: () => void; label?: string }) {
-  const [draft, setDraft] = useState('')
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    if (draft.trim()) onSave(draft.trim())
-  }
-  return (
-    <form className={styles.keyForm} onSubmit={submit}>
-      <Field className={styles.input} type="password" autoComplete="off" spellCheck={false} placeholder="sk-…" label={label} value={draft} onChange={setDraft} />
-      <ButtonGroup>
-        {onCancel && (
-          <Button type="button" onClick={onCancel}>
-            cancel
-          </Button>
-        )}
-        <Button tone="main" type="submit" disabled={!draft.trim()} working={busy} ended={ended}>
-          save
-        </Button>
-      </ButtonGroup>
-    </form>
   )
 }

@@ -494,7 +494,7 @@ watching together (M6).
 2. **A pin on the item**, so it shows in every piece of it, or only on the piece it was put on. Recommendation: the item.
 3. **The workspace's key pays for writing out only once the owners tick it.** Recommendation: yes.
 
-## 8f. M5, step by step (D-524, agreed 2026-12-19, built that day; not deployed, not yet tried on Google)
+## 8f. M5, step by step (D-524, agreed 2026-12-19, built that day; `drawSite` on Google and tried 2026-12-20, the rest not deployed)
 
 A link on the canvas can show **its page as it looks**, and keep how it looked: a competitor's pricing page in March beside
 today's, and what its words said then. For sites that can't be framed (10 of 12, §2) it is the only way to see them here.
@@ -560,6 +560,15 @@ then), and a yes to the try's deploy. The other deploys are asked once, at the e
 
 **Not in M5:** pictures taken on a timer, being told when a page changed, pages behind a sign-in, a phone's width, the agent
 taking pictures.
+
+### Tried on Google (2026-12-20, the same ten sites)
+- **Five came out usable** (Stripe, Notion, Linear, Hacker News, HubSpot's prices), 5 to 23 s each from asking to the answer.
+  Refused: axelspringer.com, Product Hunt. Too slow: Zalando. Covered by its consent window: Spiegel, said as covered.
+- **Datentreiber came out white and was taken as good:** it hadn't answered in time. Now a site with nothing there yet is `slow`,
+  and an empty page is never kept.
+- **Spiegel showed raw `<img …>` text:** with the page's code stopped for the picture, boxes laid out anew show what they keep for
+  browsers without code (`noscript`). It is taken out first.
+- The picture is asked for in light whatever the machine is, so two days compare.
 
 ### As built (where it differs from the plan above)
 - The function the app calls is `siteShot` (`take`, `own`, `drop`), the plan's `takeShot`. `use my own` goes through it too, so

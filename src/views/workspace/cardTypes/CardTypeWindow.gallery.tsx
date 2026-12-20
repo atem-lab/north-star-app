@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { example } from '../../../gallery/example'
 import { ownTypes, showOwnTypes, typesInOrder } from '../../../model/cardTypes'
-import { HOLDER, knowOwnType, OWN_CARD, RELEASE, REVENUE, SUPPLIER, SUPPLIER_CARD, SUPPLIER_ROWS } from '../../../gallery/panels'
+import { HOLDER, knowOwnType, OWN_CARD, PROJECT, PROJECT_CARD, RELEASE, REVENUE, SEGMENT, SUPPLIER, SUPPLIER_CARD, SUPPLIER_ROWS } from '../../../gallery/panels'
 import { ownTypeDef, type CardTypeDoc, type ListRow } from '../../../model/ownTypes'
 import { createCardType, deleteCardType, updateCardType } from '../../../ops/cardTypes'
 import { DELETE, type OpCtx } from '../../../ops/types'
@@ -92,6 +92,9 @@ export default example({
     'the pack’s six, beside one to change': () => <Editable first="idea" />,
     'one with a card: deleting a field asks, the type can’t go': () => <Editable first="ct-revenue" cards={[OWN_CARD]} />,
     'one that holds cards (phase 4): switching it off asks': () => <Editable first="ct-release" start={[REVENUE, RELEASE]} cards={[HOLDER]} />,
+    'one with a plan (D-523): switching it off asks': () => <Editable first="ct-project" start={[PROJECT, SEGMENT]} cards={[PROJECT_CARD]} />,
+    'one others are for (D-523)': () => <Editable first="ct-segment" start={[PROJECT, SEGMENT]} />,
+    'one with a field where the plan’s would stand': () => <Editable first="ct-revenue" start={[{ ...REVENUE, fields: [...(REVENUE.fields ?? []), { key: 'impact', label: 'Impact', kind: 'text' }] }]} />,
     'one with a list inside (phase 4.2): its row, its fields, grouped by': () => <Editable first="ct-supplier" start={[REVENUE, SUPPLIER]} cards={[SUPPLIER_CARD]} rows={SUPPLIER_ROWS} />,
     'as many types as it may hold: no new one': () => <Editable first="+new" start={MANY} />,
     'as many fields as a type may hold: no new one': () => <Editable first="ct-revenue" start={MANY} />,

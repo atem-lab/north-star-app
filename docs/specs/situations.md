@@ -137,7 +137,7 @@ Built (scripts/check-situations.mjs; each seen failing on a planted fault): erro
 console let go when the situation gives faults), a blank page, a waiting word written by hand, the theme, motion and
 size on `<html>` at the first paint (before any module runs) and once the page shows; under reduced motion two pictures
 1.2 s apart the same (the backdrop and entrances are drawn by script, so the page's animations can't tell); nothing to
-press out of the window sideways; Tab reaching something on screen. Not yet: a bare key on the curtain, the ASCII
+press out of the window sideways; on a phone or a tablet nothing that can be pressed but not seen; Tab reaching something on screen. Not yet: a bare key on the curtain, the ASCII
 effect, the keyboard reaching everything a pointer can (only the first Tab today).
 
 A named situation adds its own: what text is there, what is focused, the route, the stores (as flows' `f.state()`),

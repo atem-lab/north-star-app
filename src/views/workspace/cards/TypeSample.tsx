@@ -14,8 +14,10 @@ export function TypeSample({ type }: { type: CardTypeDoc }) {
   const t = ownTypeDef(type)
   const list = listOf(type)
   const rows: [string, string][] = [
-    ...t.fields.map((f): [string, string] => [f.label, f.kind === 'choice' && f.options?.length ? f.options.join(', ') : FIELD_KIND_SAID[f.kind]]),
+    ...t.fields.filter((f) => !f.plan).map((f): [string, string] => [f.label, f.kind === 'choice' && f.options?.length ? f.options.join(', ') : FIELD_KIND_SAID[f.kind]]),
     ...t.relations.filter((r) => r.from === t.id).map((r): [string, string] => ['links to', `${typeWord(r.to)}${r.expected ? ', every one needs it' : ''}`]),
+    ...(t.abilities.plan ? [['has a plan', 'priority, impact, effort'] as [string, string]] : []),
+    ...(t.role === 'who' ? [['others are for it', 'as for a customer'] as [string, string]] : []),
     ...(list ? [['a list inside', list.many] as [string, string]] : []),
     ...(t.abilities.holds ? [['holds', 'other cards'] as [string, string]] : []),
   ]

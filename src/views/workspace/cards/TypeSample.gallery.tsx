@@ -1,5 +1,5 @@
 import { example } from '../../../gallery/example'
-import { knowOwnType, RELEASE, REVENUE, SUPPLIER } from '../../../gallery/panels'
+import { knowOwnType, PROJECT, RELEASE, REVENUE, SEGMENT, SUPPLIER } from '../../../gallery/panels'
 import { showOwnTypes } from '../../../model/cardTypes'
 import { ownTypeDef, type CardTypeDoc } from '../../../model/ownTypes'
 import { TypeSample } from './TypeSample'
@@ -21,5 +21,7 @@ export default example({
     'fields and a link every one needs': () => <Shown type={LINKED} />,
     'a list inside': () => <Shown type={SUPPLIER} />,
     'holds cards': () => <Shown type={RELEASE} />,
+    'has a plan': () => <Shown type={PROJECT} />,
+    'others are for it': () => <Shown type={SEGMENT} />,
   },
 })

@@ -117,7 +117,8 @@ workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), m
   (a person's kept types, the same shape: users/{uid}/cardTypes/{ct-…}, theirs alone, D-522)
   cardTypes/{ct-…}      name (≤ 30), plural?, tone (one of six own colours), icon?, meaning? (≤ 300), fields[{key, label,
                         kind (text|long|number|choice), options? (≤ 40), show? (face|panel)}] (≤ 24), holds? (its cards
-                        hold others as a package, phase 4.1), list? {one, many?, fields[] (≤ 6, a field's shape), groupBy?
+                        hold others as a package, phase 4.1), plan? (its cards' priority, impact and effort, in their
+                        `values`, D-523), role? (`who`: others are for it, D-523), list? {one, many?, fields[] (≤ 6, a field's shape), groupBy?
                         (a choice field's key)} (a list inside its cards, phase 4.2), createdAt, createdBy,
                         updatedAt: a workspace's own card type (D-502, D-499 phase 3), owners and editors write it
   items/{id}            cardId, list ('features' | 'rows'), values, createdAt, updatedAt: a list's rows kept apart from

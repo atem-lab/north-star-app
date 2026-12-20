@@ -19,12 +19,17 @@ let secret = 0
 let hits: string[] = []
 const udp = createSocket('udp4')
 let packets = 0
+// A box laid out anew all the time, after the page's code is stopped too: then what is for browsers without code shows.
+const quiet = (more: string) => `<title>Quiet</title><style>@keyframes anew{0%,49%{display:block}50%,100%{display:flex}}#box{animation:anew 60ms infinite}</style><body><p>Our page</p><div id="box">${more}</div><div style="height:3000px"></div>`
 const PAGES: Record<string, () => string> = {
   '/plain': () => `<title>Prices</title><body style="margin:0"><h1>Plans</h1><p>€25 a month</p><div style="height:20000px"></div><p>The foot</p>`,
   '/box': () => `<title>Box</title><body><p>Our page</p><div id="c" style="position:fixed;inset:0;background:#fff">We use cookies. <button onclick="document.title='accepted'">Accept all</button><button onclick="document.getElementById('c').remove();document.title='rejected'">Reject all</button></div>`,
   '/late': () => `<title>Late</title><body><p>Our page</p><div style="height:4000px"></div><script>addEventListener('scroll',()=>{if(!window.c){c=document.createElement('div');c.innerHTML='Cookies <button>Decline</button>';document.body.append(c);c.lastChild.onclick=()=>{document.title='declined'}}})</script>`,
   '/paid': () => `<title>Paid</title><body><p>Decline your loan here</p><button onclick="document.title='pressed'">Decline</button>`,
   '/wall': () => `<title>Wall</title><body><p>News</p><div style="position:fixed;inset:0;background:#fff">Cookies: <button>Accept and continue</button><button>Subscribe and reject</button></div>`,
+  '/quiet': () => quiet(''),
+  '/noscript': () => quiet('<noscript><img class="photo" src="/x.png" alt=""></noscript>'),
+  '/empty': () => `<title>Empty</title><body></body>`,
   '/check': () => `<title>Just a moment</title><body>Verify you are human`,
   '/attack': () => `<title>Attack</title><body><p>hello</p><img src="http://[::1]:${secret}/img"><iframe src="http://[::1]:${secret}/frame"></iframe><iframe src="file:///etc/passwd"></iframe><img src="http://169.254.169.254/computeMetadata/v1/"><img src="http://metadata.google.internal/x">
     <script>fetch('http://[::1]:${secret}/fetch',{mode:'no-cors'}).catch(()=>{});fetch('http://localhost:${secret}/name',{mode:'no-cors'}).catch(()=>{});fetch('/hop',{mode:'no-cors'}).catch(()=>{});try{new WebSocket('ws://[::1]:${secret}/ws')}catch{}
@@ -42,6 +47,7 @@ beforeAll(async () => {
   site = createServer((req, res) => {
     const path = req.url ?? ''
     if (path === '/hop') return void res.writeHead(302, { location: `http://[::1]:${secret}/hop` }).end()
+    if (path === '/hang') return
     if (path === '/no') return void res.writeHead(403, { 'content-type': 'text/html' }).end('No')
     const page = PAGES[path]
     res.writeHead(page ? 200 : 404, { 'content-type': 'text/html; charset=utf-8' }).end(page?.() ?? '')
@@ -49,6 +55,7 @@ beforeAll(async () => {
   at = `http://127.0.0.1:${await listen(site, '127.0.0.1')}`
 })
 afterAll(() => {
+  site.closeAllConnections()
   site.close()
   inside.close()
   udp.close()
@@ -98,6 +105,16 @@ describe.skipIf(!CHROME)('a page drawn', { timeout: 60_000 }, () => {
   it('says so when the site doesn’t let it, or isn’t there', async () => {
     const code = (path: string) => draw(path).then(() => 'drawn', (e: { code?: string }) => e.code)
     expect(await Promise.all(['/no', '/check', '/nowhere'].map(code))).toEqual(['refused', 'refused', 'unreachable'])
+  })
+  // Seen on Google's servers (D-524): a site that never answered was kept as a white picture.
+  it('never keeps an empty page as its picture', async () => {
+    const code = (path: string) => draw(path).then(() => 'drawn', (e: { code?: string }) => e.code)
+    expect(await Promise.all(['/hang', '/empty'].map(code))).toEqual(['slow', 'unreachable'])
+  })
+  // Its code stopped for the picture, a page showed what it keeps for browsers with none, as raw text (spiegel.de).
+  it('keeps what is for browsers without code out of the picture', async () => {
+    const [quiet, noscript] = await Promise.all(['/quiet', '/noscript'].map(draw))
+    expect(Buffer.from(noscript.picture).equals(Buffer.from(quiet.picture))).toBe(true)
   })
   it('lets a page reach nothing inside, however it tries', async () => {
     // What it must not reach is really there.

@@ -2004,10 +2004,17 @@ ticked last.
 - Found by its situation and fixed: `a workspace` waited for ever when the workspaces' list came after the page opened.
 - firestore.rules: `users/{uid}/cardTypes` (test:rules 1019/0), not deployed.
 
+## Done (card types phase 10: a plan, and others being for a type, D-523, 2026-12-19)
+- The last two of D-499: `has a plan` (priority, impact, effort on a made type's cards, for priorities decks) and `others
+  are for it` (`role: 'who'`: links to it are `for`, FOR lists it). Model, ops, agent, rules, window, lesson v6, two flows,
+  a situation, gallery states. The rule (two more keys on a type) deployed and the app pushed the same day (the user's call).
+- test:rules was run from a copy on port 8180, since another program had 8080: 1057 passed, 0 failed.
+
 ## Done (media M5: a site's picture, kept over time, D-524, 2026-12-19)
 - **The browser on the server** (`functions-browser/`, `drawSite`): its proxy, cookie boxes, scrolling and limits; tests/unit/siteDraw.test.ts
   has a page that tries to reach inside, in real Chrome, and reaches nothing. Ten real sites on this Mac: 6 usable, 3 refused, 1
-  covered; it runs in Google's Linux image in Docker. **Not tried on Google's servers.**
+  covered; it runs in Google's Linux image in Docker. On Google's servers (2026-12-20): 5 usable, 3 refused or too slow, 1 covered, 1
+  white (fixed: an empty page is never kept; `noscript` text out of the picture).
 - **`siteShot`** (`take`, `own`, `drop`), `shots/{sid}` with `words/body`, rules (1081/0), the sweep, export and import.
 - **The app:** `take its picture` on the piece and its page, waiting, refused, `use my own`, the days, `two days` with the lines
   that changed, pins on a day's picture; the gallery's "A site's pictures" seen in dark, light and at a phone's width.
@@ -2016,4 +2023,3 @@ ticked last.
 - **End to end on the emulators:** `siteShot` through `drawSite` with two real pages: kept with words and files; an inner address,
   this computer and Google's metadata address refused, a viewer refused, dropped and the link naming none.
 - Found on the way: example.com has no heading any more; a made-up picture's files are planted before the link names them.
-

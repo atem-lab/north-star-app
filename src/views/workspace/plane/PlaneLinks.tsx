@@ -279,11 +279,11 @@ function LinkBar({ edge, zoom }: { edge: Edge; zoom: number }) {
           }}
         />
         <span className={styles.rule} />
-        {/* A customer tag always points item → customer (D-044). */}
+        {/* A `for` link always points item → who it's for (D-044). */}
         <ButtonGroup>
           <Button
             disabled={edge.kind === FOR}
-            title={edge.kind === FOR ? 'a customer tag always points at the customer' : 'turn the arrow round'}
+            title={edge.kind === FOR ? 'a for link always points at who it is for' : 'turn the arrow round'}
             onClick={() => void reverseEdge(wid, edge)}
           >
             turn it round

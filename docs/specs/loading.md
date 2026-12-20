@@ -93,6 +93,9 @@ and takes the mark away. Not checked: production's sign-in with Google, a phone,
   added part by part (it was begun for Settings alone and taken out the same day): it needs one plan first, with one
   shared way to say "fetch this ahead", which parts get it and on what sign (idle, near, both), what it costs on a
   slow or paid connection, and what each part shows if it is opened before its code is there.
+- **Docs, 2026-12-19.** Docs' list, its page and its tree are a part (`docs`, documents.parts.ts), fetched the first time
+  Docs is opened and asked for as its button is pointed at. Its head and what makes things there (DocMakers.tsx) stay
+  with the workspace: they are there at once, the list soft under them. A workspace 957.9 → 952.2 KB.
 - **L3, a workspace's data.** Opening a workspace starts 20 listeners (every canvas, card, task, thread, document
   summary, matrix cell) and the curtain holds for all of them (workspaceData.ts): so nothing pops in after the canvas
   shows, and a delete in its first moments sees what hangs off a card. Showing the canvas on what it draws and

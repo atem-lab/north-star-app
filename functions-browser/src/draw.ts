@@ -15,7 +15,7 @@ const SHOT_H_MAX = 8000
 const WORDS_MAX = 20_000
 // All of it together; what's still coming by then isn't waited for.
 const DRAW_MS = 40_000
-const OPEN_MS = 12_000
+const OPEN_MS = 15_000
 const BYTES_MAX = 3 * 1024 * 1024
 
 export type Drawn = { picture: Uint8Array; thumb: Uint8Array; width: number; height: number; title: string; words: string; covered: boolean }
@@ -64,11 +64,13 @@ async function refuse(page: Page, raw: string): Promise<boolean> {
 
 async function take(page: Page, raw: string): Promise<Drawn> {
   await page.setViewport({ width: SHOT_W, height: SCREEN_H })
-  // What a page builds up as it's scrolled to stands there at once.
-  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
+  // What a page builds up as it's scrolled to stands there at once; light every day, whatever the machine is.
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }, { name: 'prefers-color-scheme', value: 'light' }])
   page.on('dialog', (d) => void d.dismiss().catch(() => {}))
   const answer = await page.goto(raw, { waitUntil: 'load', timeout: OPEN_MS }).catch((e: Error) => {
-    if (e.name === 'TimeoutError') return null
+    // Something is there by then: taken as it stands. Nothing yet: not a picture of the site.
+    if (e.name === 'TimeoutError' && page.url() !== 'about:blank') return null
+    if (e.name === 'TimeoutError') throw new LookError('slow', 'The site took too long.')
     throw new LookError('unreachable', 'The site couldn’t be reached.')
   })
   const status = answer?.status() ?? 200
@@ -103,11 +105,14 @@ async function take(page: Page, raw: string): Promise<Drawn> {
         while (at && getComputedStyle(at).position !== 'fixed') at = at.parentElement
         if (at && (at.tagName === 'IFRAME' || /cookie|consent|einwilligung|zustimm/i.test((at as HTMLElement).innerText ?? '') || at.matches('[class*="overlay" i], [class*="backdrop" i], [class*="consent" i], [id*="consent" i], [id*="sp_message" i]'))) over++
       }
-    return { title: document.title.trim().slice(0, 200), words: words.slice(0, max), covered: over > 30 }
+    return { title: document.title.trim().slice(0, 200), words: words.slice(0, max), covered: over > 30, empty: !words && !document.querySelector('img, svg, canvas, video, iframe') }
   }, WORDS_MAX)
   if (said.words.length < 1500 && CHECK.test(`${said.title}\n${said.words}`)) throw new LookError('refused', 'This site doesn’t let its picture be taken.')
+  if (said.empty) throw new LookError('unreachable', 'The site couldn’t be read.')
   // Taking a long picture makes the page tall for a moment, and some pages build themselves anew when they see it
   // (HubSpot's menu came out bare): its code is stopped first, so it's taken as it stands.
+  // What a page keeps for browsers with no code would show then, as raw text.
+  await page.evaluate(() => document.querySelectorAll('noscript').forEach((n) => n.remove()))
   await page.setJavaScriptEnabled(false)
   const clip = { x: 0, y: 0, width: SHOT_W, height: Math.max(height, SCREEN_H) }
   const shot = (quality: number) => page.screenshot({ type: 'webp', quality, clip, captureBeyondViewport: true })
@@ -115,7 +120,7 @@ async function take(page: Page, raw: string): Promise<Drawn> {
   if (picture.length > BYTES_MAX) picture = await shot(40)
   if (picture.length > BYTES_MAX) throw new LookError('too-big', 'The page’s picture is too big to keep.')
   const thumb = await page.screenshot({ type: 'webp', quality: 75, clip: { x: 0, y: 0, width: SHOT_W, height: SCREEN_H, scale: 0.5 } })
-  return { picture, thumb, width: SHOT_W, height: clip.height, ...said }
+  return { picture, thumb, width: SHOT_W, height: clip.height, title: said.title, words: said.words, covered: said.covered }
 }
 
 // `chrome`: where the browser is and what its place needs; `allow` only for the tests' own server.

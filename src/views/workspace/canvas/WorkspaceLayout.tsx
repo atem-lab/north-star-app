@@ -31,13 +31,12 @@ import { AutosaveField } from '../../../ui/primitives/AutosaveField'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import type { WorkspacePage } from '../../../ui/patterns/SettingsButton'
 import { Note, Row, Section } from '../../../ui/patterns/SettingsForm'
-import { CardTypesSettings } from '../cardTypes/CardTypesSettings'
 import { previewCanvasName, previewHasCanvas, subscribePreview } from '../../../agent/preview'
 import type { WorkspaceCtx } from './context'
 import { OpenWorkspace, type Open } from './OpenWorkspace'
 import { WorkspaceScreen } from './WorkspaceScreen'
-import { PeopleSettings } from '../settings/PeopleSettings'
-import { WorkspaceKeySettings } from '../settings/WorkspaceKeySettings'
+import { workspacePages } from '../settings/settings.parts'
+import { PartView } from '../../../ui/patterns/PartView'
 import { exporting } from './workspace.parts'
 import { useEditKeys } from './useEditKeys'
 import { Coach } from '../../../onboarding/Coach'
@@ -135,10 +134,13 @@ function WorkspaceSettings({ page, wid, workspace, requests }: SettingsProps) {
   const { user } = useAuth()
   const editor = canEditIn(workspace, user?.id)
 
-  if (page === 'types') return <CardTypesSettings editor={editor} />
-  if (page === 'people') return <PeopleSettings wid={wid} workspace={workspace} requests={requests} />
   if (page === 'export') return <ExportSection wid={wid} workspace={workspace} />
-  if (page === 'key') return <WorkspaceKeySettings wid={wid} workspace={workspace} />
+  if (page === 'types' || page === 'people' || page === 'key')
+    return (
+      <PartView of={workspacePages}>
+        {(m) => (page === 'types' ? <m.CardTypesSettings editor={editor} /> : page === 'people' ? <m.PeopleSettings wid={wid} workspace={workspace} requests={requests} /> : <m.WorkspaceKeySettings wid={wid} workspace={workspace} />)}
+      </PartView>
+    )
 
   const run = (p: Promise<unknown>) => {
     setError(null)

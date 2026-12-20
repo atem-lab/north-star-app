@@ -157,10 +157,12 @@
   color: var(--fg-faint);
 }
 
-/* A head's `×` (a Button icon, tone danger), in its top-right corner, shown while the head is pointed at. */
+/* A head's `×` (a Button icon, tone danger), in its top-right corner, shown while the head is pointed at or tapped; unseen, it can't
+   be pressed. */
 .remove {
   flex-shrink: 0;
   opacity: 0;
+  pointer-events: none;
   transition: opacity var(--dur-fast) var(--ease-out);
 }
 
@@ -176,6 +178,7 @@
 .remove:focus-visible,
 .remove[data-shown] {
   opacity: 1;
+  pointer-events: auto;
 }
 
 /* The totals (D-212): squares, one per cell; a line of the steps' shares; or a number. */

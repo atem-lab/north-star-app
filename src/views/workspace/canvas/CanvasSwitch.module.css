@@ -182,11 +182,13 @@
   --fg-muted: var(--cover-ink);
   color: var(--cover-ink);
   opacity: 0;
+  pointer-events: none;
 }
 
 .cover:hover .add,
 .add:focus-visible {
   opacity: 1;
+  pointer-events: auto;
 }
 
 /* Folded: the workspace's name and the canvas's, written up the spine, read from its foot. */

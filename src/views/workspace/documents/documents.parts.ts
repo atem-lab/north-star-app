@@ -1,6 +1,11 @@
 // The documents' later code (D-458, docs/specs/loads.md): the editor, and what reads a PDF.
 import { part } from '../../../state/part'
 
+// Docs, beside the canvas and as the page (D-458): the first time it's opened, asked for as its button is pointed at.
+export const docsPlace = part('docs', 'opened', () => import('./DocsPlace'), {
+  waits: { as: 'shaped', says: 'the documents' },
+  fails: 'says',
+})
 // The editor (Tiptap, Yjs): when someone starts writing.
 export const docEditor = part('document editor', 'opened', () => import('./DocEditor'), {
   // Soft in the editor's shape (its tools' row, paragraphs and a heading), holding a page's room: the window doesn't

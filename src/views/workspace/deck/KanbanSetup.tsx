@@ -298,7 +298,7 @@ const option = (f: DeckField) => {
 
 const HINT: Record<(typeof CARD_FIELDS)[number], string> = {
   status: 'idea · planned · building · shipped for features; hypothesis → invalidated for customers, problems, ideas',
-  impact: 'low · medium · high; features and packages',
-  effort: 'S · M · L; features and packages',
-  priority: 'P1 · P2 · P3; features',
+  impact: 'low · medium · high; features, packages and types with a plan',
+  effort: 'S · M · L; features, packages and types with a plan',
+  priority: 'P1 · P2 · P3; features and types with a plan',
 }

@@ -3,8 +3,9 @@
 // same CardTypeDef the Founder pack's six are, so the app asks it one way (cardTypes.ts' `findType`). Its cards live in
 // the one `cards` collection (§5.2), their own fields in `values`. What it can do: a title, notes, tags, links, its fields
 // shown in its panel, and, switched on (phase 4), holding cards as a package does (`holds`, its members in
-// `memberIds`); no status or parts. Pure: no Firebase.
+// `memberIds`), being rated with a plan (`plan`) or being who cards are for (`role`); no status or parts. Pure: no Firebase.
 import type { CardTypeDef, TypeField, TypeRelation } from './cardTypes'
+import { FEATURE_EFFORTS, FEATURE_IMPACTS, FEATURE_PRIORITIES } from './cardValues'
 import { LINK_KINDS, linkLabel, type KnownKind } from './edges'
 import { flat, kept, norm } from './words'
 import { ID_MAX, OWN_FACE_ROWS_MAX, OWN_LINKS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_ID_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX } from './limits'
@@ -27,6 +28,21 @@ export const isTypeIcon = (v: unknown): v is TypeIconName => (TYPE_ICONS as read
 export const FIELD_PLACES = ['face', 'panel'] as const
 export type FieldPlace = (typeof FIELD_PLACES)[number]
 
+// What a planned type's cards are rated by (§3.3, D-523): a feature's own three, read from the same lists, so decks, the
+// priorities template and its suggested order take them alike. Kept in `values` under their keys like its other fields,
+// but the type's, not the person's: there while `plan` is on, gone from every card when it is switched off.
+export const PLAN_FIELDS: readonly TypeField[] = [
+  { key: 'priority', label: 'priority', kind: 'choice', options: FEATURE_PRIORITIES, plan: true },
+  { key: 'impact', label: 'impact', kind: 'choice', options: FEATURE_IMPACTS, plan: true },
+  { key: 'effort', label: 'effort', kind: 'choice', options: FEATURE_EFFORTS, plan: true },
+]
+export const PLAN_KEYS: readonly string[] = PLAN_FIELDS.map((f) => f.key)
+// What a person's own type may be for (§4.5): who cards are for, as a customer is. The other roles stay the pack's.
+export const OWN_ROLES = ['who'] as const
+export type OwnRole = (typeof OWN_ROLES)[number]
+// How many fields of its own a type may have: a card's `values` hold its plan's beside them.
+export const fieldsMax = (d: { plan?: boolean }) => OWN_TYPE_FIELDS_MAX - (d.plan === true ? PLAN_KEYS.length : 0)
+
 // Its id: `ct-` and its name in small letters (`ct-partner`), so a pack's id is never taken (firestore.rules holds it).
 const OWN_TYPE_ID = new RegExp(`^ct-[a-z0-9-]{1,${OWN_TYPE_ID_MAX}}$`)
 export const isOwnTypeId = (id: string | null | undefined) => !!id && OWN_TYPE_ID.test(id)
@@ -45,6 +61,10 @@ export type CardTypeDoc = {
   fields?: StoredField[]
   // It holds other cards as a package does (phase 4, §3.3): members picked in its panel, folded into it or laid out.
   holds?: boolean
+  // Its cards are rated by priority, impact and effort (D-523), for decks and priorities.
+  plan?: boolean
+  // What it is for (D-523): `who`, its cards are who others are for.
+  role?: string
   // A list inside it (phase 4.2, §3.3): rows that live only in its card, each a name and a few fields of its own.
   list?: StoredList
   // The links its cards are expected to have (phase 5, §4.4).
@@ -254,7 +274,10 @@ function linksOf(d: CardTypeDoc, plural: string): TypeRelation[] {
 export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
   // Its name as typed (`CRM`, `Partner`), compared by `norm` wherever names meet.
   const name = kept(d.name, OWN_TYPE_NAME_MAX) || 'card'
-  const fields = fieldsOf(d)
+  // A planned type's three come after its own; an own one under one of their keys (a crafted doc) gives way.
+  const planned = d.plan === true
+  const mine = planned ? fieldsOf(d).filter((f) => !PLAN_KEYS.includes(f.key)) : fieldsOf(d)
+  const fields = planned ? [...mine, ...PLAN_FIELDS] : mine
   const list = listOf(d)
   const plural = kept(d.plural, OWN_TYPE_NAME_MAX) || pluralOf(name)
   return {
@@ -267,6 +290,7 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     // A canvas's picture draws it as a card with no letter of its own (summary.ts reads an unknown letter as an idea's).
     code: 'i',
     meaning: kept(d.meaning, OWN_TYPE_MEANING_MAX),
+    ...(d.role === 'who' ? { role: 'who' as const } : {}),
     fixed: false,
     collection: OWN_CARDS,
     titleKey: 'title',
@@ -275,10 +299,11 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     notesHint: 'What the source says, and where.',
     fields,
     lists: list ? [{ key: OWN_LIST, label: list.many.toLowerCase(), one: list.one, many: list.many, fields: list.fields, ...(list.groupBy ? { groupBy: list.groupBy } : {}), onFace: true }] : [],
-    abilities: { status: false, parts: false, holds: d.holds === true, plan: false, tags: true },
-    face: { rows: faceRows(d).filter((k) => fields.some((f) => f.key === k)), foot: [] },
+    abilities: { status: false, parts: false, holds: d.holds === true, plan: planned, tags: true },
+    // The plan stands where a feature's does: the priority by the badge, the rest at the foot.
+    face: { ...(planned ? { head: 'priority' } : {}), rows: faceRows(d).filter((k) => mine.some((f) => f.key === k)), foot: planned ? ['impact', 'effort'] : [] },
     // Its fields, then its list and what it holds (§4.3: the type's own, then the abilities').
-    panel: [...(fields.length ? [{ section: 'details', fields: fields.map((f) => f.key) }] : []), ...(list ? ([`list:${OWN_LIST}`] as const) : []), ...(d.holds === true ? (['holds'] as const) : [])],
+    panel: [...(planned ? [{ section: 'plan', fields: PLAN_KEYS }] : []), ...(mine.length ? [{ section: 'details', fields: mine.map((f) => f.key) }] : []), ...(list ? ([`list:${OWN_LIST}`] as const) : []), ...(d.holds === true ? (['holds'] as const) : [])],
     otherLinks: 'links',
     relations: linksOf(d, plural),
   }
