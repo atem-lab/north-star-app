@@ -30,6 +30,8 @@ import type { AgentEnv, AgentWs } from './contract'
 import type { OpError } from '../ops/types'
 import { plural } from '../model/words'
 import { rowName } from '../model/ownTypes'
+import { withTypesOf } from '../model/fromDocs'
+import { typeHints } from './typeHints'
 
 // ---- No coordinates (agent.md §4.4, §7.1 rule 4): the args the UI uses to put things at exact spots stay out of the
 // agent's view of each op and are refused when sent: a card's x/y, a duplicate's or arrange's [dx, dy] (`by`, and `stick`,
@@ -325,7 +327,8 @@ function broughtAlong(cs: Changeset, added: ChangeItem[], ws: AgentWs, ids: Ids)
 }
 
 // The tool's answer: the items grouped by where, the new ids, warnings, the short view.
-function describeResult(o: { cs: Changeset; added: ChangeItem[]; handles: Record<string, string>; ws: AgentWs; ids: Ids; head: string }): string {
+const describeResult = (o: Parameters<typeof resultWords>[0]): string => withTypesOf(o.ws, () => resultWords(o))
+function resultWords(o: { cs: Changeset; added: ChangeItem[]; handles: Record<string, string>; ws: AgentWs; ids: Ids; head: string }): string {
   const { cs, added, handles, ws, ids } = o
   const lines: string[] = [o.head]
   const groups = byWhere(added)
@@ -345,6 +348,7 @@ function describeResult(o: { cs: Changeset; added: ChangeItem[]; handles: Record
   if (made.length) lines.push(`New: ${made.join(', ')}.`)
   lines.push(...broughtAlong(cs, added, ws, ids))
   if (cs.warnings.length) lines.push('Warnings:', ...cs.warnings.map((w) => `- ${w.model}`))
+  lines.push(...typeHints(ws, ids, added))
   const v = shortView(ws, ids, added)
   if (v) lines.push('After the change:', v)
   return lines.join('\n')
@@ -362,7 +366,7 @@ export async function runChange(env: AgentEnv, args: Record<string, unknown>): P
   const cs = env.changes ?? emptyChangeset()
   const seen = env.getWs()
   env.ids.sync(seen)
-  const parsed = parseChange(seen, env.ids, args, env.about)
+  const parsed = withTypesOf(seen, () => parseChange(seen, env.ids, args, env.about))
   if (!parsed.ok) return { ok: false, text: parsed.text }
   // A dry run names things with a copy of the short ids: nothing it would make gets a real short id in the chat.
   const ids = parsed.dryRun ? makeIds(env.ids.toJSON()) : env.ids

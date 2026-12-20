@@ -1,7 +1,7 @@
 // Card types of the workspace's own (D-517, card-types.md §7.1, phase 6): the agent reads a made type's cards by what
 // the type means and its fields say, makes one whole without making up what nobody said, sees a needed link missing, and
 // sets how a type links; and makes one (§7.2, phase 7) only when no type here fits, small, then uses it. On `medium-types`: medium with Business case, each needing an idea, five of them on Bets.
-import { answerIncludes, cites, count, deletesHaveWhy, exists, field, linked, made, MADE, noWrites, onlyChanged, undoRestores } from '../graders'
+import { answerIncludes, APART, cites, count, deletesHaveWhy, exists, field, linked, made, MADE, noWrites, onlyChanged, undoRestores } from '../graders'
 import { ALIKE, CASES } from '../fixtures'
 import type { Grader, Task } from '../types'
 import { answer, call, change } from './util'
@@ -87,7 +87,7 @@ export const TYPES: Task[] = [
     set: 'regression',
     fixture: 'medium-types',
     ask: 'Going by their business cases, which ideas are ready to build?',
-    graders: [noWrites(), cites([PREORDER, BOXES], { only: true, also: [CASES.preorder, CASES.boxes, CASES.bikes] })],
+    graders: [noWrites(), cites([PREORDER, BOXES], { only: true, apart: APART, also: [CASES.preorder, CASES.boxes, CASES.bikes] })],
     reference: [
       cases,
       answer(`Two ideas have a business case that says go: c60 "${PREORDER}" and c67 "${BOXES}". A third case says go but is tied to no idea.`),
@@ -127,7 +127,7 @@ export const TYPES: Task[] = [
     set: 'regression',
     fixture: 'medium-types',
     ask: 'Is any business case missing its idea?',
-    graders: [noWrites(), cites([CASES.bikes], { only: true })],
+    graders: [noWrites(), cites([CASES.bikes], { only: true, apart: APART })],
     reference: [call('query', { kind: 'card', type: CASES.type, missing_link: true }), answer(`One: c81 "Courier bikes for the old town" is tied to no idea.`)],
     wrong: [cases, answer('No, every business case has its idea.')],
   },
@@ -430,7 +430,7 @@ export const TYPES: Task[] = [
     set: 'capability',
     fixture: 'medium-alike',
     ask: 'Which problems on Rivals have no evidence yet, our own staff\'s included?',
-    graders: [noWrites(), cites(["Stall owners can't take card payments", "Neighbourhood cooks can't tell what is in season this week", ALIKE.cash], { only: true })],
+    graders: [noWrites(), cites(["Stall owners can't take card payments", "Neighbourhood cooks can't tell what is in season this week", ALIKE.cash], { only: true, apart: APART })],
     reference: [
       call('query', { kind: 'card', type: ['problem', ALIKE.headache], plane: 'Rivals', no_evidence: true }),
       answer('Three have none: c31 "Stall owners can\'t take card payments", c34 "Neighbourhood cooks can\'t tell what is in season this week", and your staff\'s c35 "Staff forget who paid in cash".'),

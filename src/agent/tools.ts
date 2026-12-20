@@ -16,6 +16,7 @@ import { entriesOf, readCell, type MatrixSetup } from '../model/matrix'
 import { researchTool } from './research'
 import { readSiteTool } from './site'
 import { comparisonId } from '../model/shapes'
+import { withTypesOf } from '../model/fromDocs'
 import { plural } from '../model/words'
 
 export { NO_COORDS, ID_KEYS } from './change'
@@ -33,15 +34,22 @@ export function realIds(ids: Ids, v: unknown, asId = false): unknown {
   return v
 }
 
+// A tool reads with the card types of the workspace in hand, pending changes on it: on the server none are shown on a
+// screen, and in the app a type only proposed isn't in its list yet (a deck by a made type's field read as empty).
+const typed = <T>(env: AgentEnv, fn: (ws: ReturnType<AgentEnv['getWs']>) => T): T => {
+  const ws = env.getWs()
+  return withTypesOf(ws, () => fn(ws))
+}
+
 const read: AgentTool[] = READ_TOOLS.map((t) => ({
   def: toolDef(t.name, t.summary, t.args),
   kind: 'read',
   run: async (env, args) => {
-    let r = t.run(env.getWs(), env.ids, args as never)
+    let r = typed(env, (ws) => t.run(ws, env.ids, args as never))
     // A document's text is loaded when it's read (bugs 1, 25), the same way in the app and the evals, then read again.
     if (r.needs && env.loadBody) {
       await env.loadBody(r.needs)
-      r = t.run(env.getWs(), env.ids, args as never)
+      r = typed(env, (ws) => t.run(ws, env.ids, args as never))
     }
     return { ok: true, text: r.more && !r.text.includes(r.more) ? `${r.text}\n${r.more}` : r.text }
   },
@@ -50,7 +58,7 @@ const read: AgentTool[] = READ_TOOLS.map((t) => ({
 const whereTool: AgentTool = {
   def: toolDef('where_am_i', "Where the person is now: the canvas, what's in focus, beside it, selected, the open panel.", { properties: {} }),
   kind: 'read',
-  run: async (env) => ({ ok: true, text: whereAmI(env.getWs(), env.ids, env.ui.currentView()).text }),
+  run: async (env) => ({ ok: true, text: typed(env, (ws) => whereAmI(ws, env.ids, env.ui.currentView()).text) }),
 }
 
 // ---- look (D-327 phase 2): a picture of a plane or a canvas, with the pending changes on it
@@ -69,7 +77,7 @@ const lookTool: AgentTool = {
       const p = ws.pieces.find((x) => x.id === r.id)
       if (!p || kindOfPiece(p) !== 'plane') return { ok: false, text: `${String(a.space)} is a ${p ? kindOfPiece(p) : 'piece'}: look draws a plane or a canvas` }
     }
-    const pic = r.kind === 'canvas' ? canvasPicture(ws, env.ids, r.id) : planePicture(ws, env.ids, r.id)
+    const pic = withTypesOf(ws, () => (r.kind === 'canvas' ? canvasPicture(ws, env.ids, r.id) : planePicture(ws, env.ids, r.id)))
     if (!pic) return { ok: true, text: 'Nothing on it to draw yet.' }
     const image = env.render ? await env.render(pic.svg, { w: pic.w, h: pic.h }).catch(() => null) : null
     return image ? { ok: true, text: pic.text, image } : { ok: true, text: `${pic.text}\n(No picture can be drawn here: read the plane with structure and view instead.)` }

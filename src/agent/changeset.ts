@@ -17,6 +17,7 @@
 // first, so "make the second one a problem instead" is one call: drop i2, add the new op. Nothing is ever replaced
 // silently.
 import { fieldFullName } from '../model/cardFields'
+import { withTypesOf } from '../model/fromDocs'
 import { overlaps, planeBoxes } from '../model/overlaps'
 import { buildBatch, REGISTRY } from '../ops/registry'
 import { project, projectLoose } from '../ops/project'
@@ -740,11 +741,12 @@ function without(groups: Group[], removed: Set<string>): Group[] {
 function settle(cs: Changeset, r: Rebuilt, c: BuildCtx & { ids?: Ids }, removed: Set<string>): Changeset {
   const plans = r.built.flatMap((b) => b.plans)
   const keep = new Map(cs.items.map((i) => [i.id, i]))
-  const items = itemsOf(r.groups, r.built, c.live, c.ids, keep)
   const after = plans.length ? project(c.live, plans) : c.live
+  // Said with the types the workspace has once they are on it.
+  const items = withTypesOf(after, () => itemsOf(r.groups, r.built, c.live, c.ids, keep))
   const lost = [...removed, ...r.dropped.map((d) => d.step.item)].flatMap((id) => (keep.has(id) ? [keep.get(id)!] : []))
   const warnings: Warning[] = [
-    ...warningsOf({ items }, c.live, after, c.ids),
+    ...withTypesOf(after, () => warningsOf({ items }, c.live, after, c.ids)),
     ...r.dropped.map((d) => {
       const what = `"${keep.get(d.step.item)?.line ?? d.step.op}" came off: it no longer works on the workspace as it is now (${inNames(d.error, c.live)})`
       return { model: `${d.step.item} ${what}`, person: what }

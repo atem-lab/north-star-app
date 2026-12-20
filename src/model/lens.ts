@@ -8,7 +8,7 @@ import { entriesOf, Axis, Entry, } from './matrix'
 import { rowsOf, type Row } from './source'
 import { colFullName, colName, NAME_COL, type Column, type TableSetup } from './table'
 import { norm } from './words'
-import { fieldFullName, fieldName } from './cardFields'
+import { fieldFullName, fieldName, ownKey } from './cardFields'
 
 // Lower case, single spaces, no quotes round it.
 
@@ -73,7 +73,7 @@ export const rowLine = (r: Row) => `${r.name || '(unnamed)'} [${r.key}]`
 // field's `impact (card field)`).
 function colNames(c: Column): string[] {
   const n = colName(c)
-  return [n, ...(c.unit ? [`${n} (${c.unit})`, `${n} ${c.unit}`] : []), ...(c.field ? [`${fieldName(c.field)} (card field)`, c.field, fieldFullName(c.field), fieldFullName(c.field).replace(' · ', ': ')] : [])]
+  return [n, ...(c.unit ? [`${n} (${c.unit})`, `${n} ${c.unit}`] : []), ...(c.field ? [`${fieldName(c.field)} (card field)`, c.field, ownKey(c.field) ?? '', fieldFullName(c.field), fieldFullName(c.field).replace(' · ', ': ')] : [])]
 }
 
 // A column by id or name; the name column as NAME_COL (`name`).

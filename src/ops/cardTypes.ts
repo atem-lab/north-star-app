@@ -83,6 +83,14 @@ function givenRoom(op: string, can: Given, fields: StoredField[]) {
   if (same) refuse(op, `its field ${same.label} stands where its ${words} ${given.length === 1 ? 'goes' : 'go'}`, 'delete that field first; what its cards held in it goes too')
 }
 
+// The agent adding a plan's fields by hand (two or more of priority, impact, effort): they would look like a plan and no
+// priorities deck would read them. A person may still make fields of those names.
+function planByHand(ctx: OpCtx, op: string, can: Given, added: { label?: unknown }[]) {
+  if (!ctx.actor.agent || can.plan) return
+  const theirs = givenFields({ plan: true }).filter((p) => added.some((f) => norm(kept(f?.label, OWN_TYPE_NAME_MAX)) === norm(p.label)))
+  if (theirs.length > 1) refuse(op, `${theirs.map((p) => p.label).join(', ')} as fields of its own are read by no priorities deck`, "give plan: true instead: its cards are then rated as features are (a card's fields.priority P1|P2|P3, impact low|medium|high, effort S|M|L)")
+}
+
 // What a type is like, as given: one of OWN_ROLES, or null (nothing).
 function roleGiven(op: string, v: unknown): string | null {
   if (v === null || (OWN_ROLES as readonly unknown[]).includes(v)) return v as string | null
@@ -107,6 +115,7 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
   const role = args.role === undefined ? null : roleGiven(OP, args.role)
   // Made like a problem or an idea, it is tested too, unless told not to be (D-525).
   const can = { plan: args.plan === true, tested: args.tested ?? TESTED_ROLES.includes(role ?? '') }
+  planByHand(ctx, OP, can, given)
   const keys: string[] = []
   const fields = placed(
     given.flatMap((f) => {
@@ -278,6 +287,7 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
     can[k] = args[k] ?? (could[k] || (k === 'tested' && TESTED_ROLES.includes(String(patch.role))))
     if (can[k] !== could[k]) patch[k] = can[k] || DELETE
   }
+  planByHand(ctx, UPDATE, can, Array.isArray(args.add) ? args.add : [])
   // No longer tested: what was learned of its cards goes with their status.
   if (could.tested && !can.tested) {
     const of = new Set(ctx.ws.cards.filter((c) => c.type === had.id).map((c) => c.id))

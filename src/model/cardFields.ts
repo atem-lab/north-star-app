@@ -66,8 +66,8 @@ export function ownSortKey(c: Card | undefined, ref: string): string | number {
 }
 
 // A field as the agent names it: the reference itself, `Type: Field` (or `Type · Field`), or the label alone when one
-// type has it. Several or none: the ones it could be.
-export function findOwnField(text: string, choices = false): { it: FieldAt } | { many: FieldAt[] } {
+// type has it, or one of `among` (the types the cards asked for are of). Several or none: the ones it could be.
+export function findOwnField(text: string, choices = false, among: readonly string[] = []): { it: FieldAt } | { many: FieldAt[] } {
   const all = ownFields(choices)
   const exact = all.find((f) => f.ref === text)
   if (exact) return { it: exact }
@@ -75,7 +75,10 @@ export function findOwnField(text: string, choices = false): { it: FieldAt } | {
   const full = all.filter((f) => [':', ' ·', ' ›', ' >', '.'].some((by) => norm(`${f.type.name}${by} ${f.field.label}`) === n || norm(`${f.type.name}${by}${f.field.label}`) === n))
   if (full.length === 1) return { it: full[0] }
   const label = all.filter((f) => norm(f.field.label) === n || f.field.key === text)
-  return label.length === 1 ? { it: label[0] } : { many: label }
+  const near = label.length > 1 ? label.filter((f) => among.includes(f.type.id)) : label
+  return near.length === 1 ? { it: near[0] } : { many: label }
 }
+// Its key alone (`gain`).
+export const ownKey = (ref: string): string | undefined => (isOwnRef(ref) ? partsOf(ref)[1] : undefined)
 // For a refusal: the fields there are, as the agent may name them.
 export const ownFieldsSaid = (choices = false): string => ownFields(choices).map((f) => `"${f.type.name}: ${f.field.label}"`).join(', ')

@@ -47,15 +47,18 @@ export function rulesFrom(ctx: OpCtx, op: string, v: unknown): Rule[] {
 }
 
 // A field as given: one of every card's (`known`), or a workspace's own type's by its reference, `Type: Field` or its label
-// (cardFields.ts); `choices`: only one with values to pick from.
-export function fieldGiven<T extends string>(op: string, v: unknown, known: readonly T[], what: string, choices = false): T | OwnRef {
+// (cardFields.ts); `choices`: only one with values to pick from; `among`: the types asked for, when several have it.
+export function fieldGiven<T extends string>(op: string, v: unknown, known: readonly T[], what: string, choices = false, among: readonly string[] = []): T | OwnRef {
   if ((known as readonly unknown[]).includes(v)) return v as T
-  const found = typeof v === 'string' ? findOwnField(v, choices) : { many: [] }
+  const found = typeof v === 'string' ? findOwnField(v, choices, among) : { many: [] }
   if ('it' in found) return found.it.ref
   if (found.many.length) return refuse(op, `several types have ${String(v)}`, `say which: ${found.many.map((f) => `"${f.type.name}: ${f.field.label}"`).join(', ')}`)
   const own = ownFieldsSaid(choices)
   return refuse(op, `${String(v)} isn't ${what}`, `use one of ${known.join(', ')}${own ? `, or a made type's ${choices ? 'choice' : 'field'}: ${own}` : ''}`)
 }
+
+// The types a list of cards is of: those its rules on types name, and its cards' by hand.
+export const typesIn = (s: Source): string[] => [...new Set([...s.rules.flatMap((r) => (r.field === 'type' && !r.not ? r.values : [])), ...s.items.flatMap((i) => i.cardType ?? [])])]
 
 // A card type as given: an id, or a workspace's own type's name.
 export function typeGiven(op: string, t: string): string {
@@ -70,13 +73,13 @@ export type ColumnSpec = { field?: FieldRef; name?: string; kind?: OwnKind; unit
 
 const clampW = (w: number) => Math.round(Math.min(COL_W.max, Math.max(COL_W.min, w)))
 
-export function columnFrom(ctx: OpCtx, op: string, v: unknown): Column {
+export function columnFrom(ctx: OpCtx, op: string, v: unknown, among: readonly string[] = []): Column {
   if (!v || typeof v !== 'object' || Array.isArray(v)) refuse(op, 'a column is an object', 'give { field } for a card field, or { name, kind } for its own')
   const c = v as ColumnSpec
   const id = typeof c.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(c.id) ? c.id : shortId(ctx)
   const width = c.width === undefined ? {} : typeof c.width === 'number' && Number.isFinite(c.width) ? { width: clampW(c.width) } : refuse(op, 'width is a number', `give px (${COL_W.min}–${COL_W.max})`)
   if (c.field !== undefined) {
-    const field = fieldGiven(op, c.field, FIELDS, 'a card field')
+    const field = fieldGiven(op, c.field, FIELDS, 'a card field', false, among)
     if (c.kind !== undefined) refuse(op, 'a card field column shows the field; it has no kind', 'leave kind out, or leave field out for a column of its own')
     return { id, field, ...(typeof c.name === 'string' && c.name.trim() ? { name: c.name.trim().slice(0, COL_NAME_MAX) } : {}), ...width }
   }
@@ -149,7 +152,7 @@ export function tableSetupFrom(ctx: OpCtx, op: string, spec: unknown): TableSetu
   if (s.columns !== undefined) {
     if (!Array.isArray(s.columns)) refuse(op, 'columns are a list', 'give [{ field } or { name, kind }]')
     if (s.columns.length > MAX_COLS) refuse(op, `at most ${MAX_COLS} columns`, 'use fewer columns')
-    setup.cols = s.columns.map((c) => columnFrom(ctx, op, c))
+    setup.cols = s.columns.map((c) => columnFrom(ctx, op, c, typesIn(setup.rows)))
   }
   if (s.sort !== undefined) setup.sort = sortFrom(op, setup, s.sort)
   if (s.page_size !== undefined) setup.pageSize = pageFrom(op, s.page_size)

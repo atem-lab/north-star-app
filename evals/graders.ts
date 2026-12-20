@@ -599,11 +599,16 @@ function itemOf(r: RunResult, id: string): { kind: ShortKind; title: string } | 
 // The answer names each wanted item (by its short id, any case, or its exact title as whole words), and every short id
 // it uses is real and exists (no made-up items, agent.md §7.1 rule 2). `only`: and it names no other item of the
 // kinds wanted, by short id or by title (titles of wanted items are taken out first, so a wanted title holding an
-// unwanted one doesn't count); `also`: items it may name besides (the subject of the question).
-export const cites = (want: Ref[], o: { only?: boolean; also?: Ref[] } = {}): Grader => ({
+// unwanted one doesn't count); `also`: items it may name besides (the subject of the question). `apart`: with `only`, a
+// right answer may end with a short note on the ones that don't fit, opened by these words (APART): every wanted item has
+// to be named before it, what stands before it names only those, and the note makes nothing up.
+export const APART = /(?:^|\n|[.!?:]\s)[^\p{L}\n]*(?:(?:the )?other\b|not ready\b)/iu
+const APART_MAX = 900
+export const cites = (want: Ref[], o: { only?: boolean; also?: Ref[]; apart?: RegExp } = {}): Grader => ({
   name: `cites(${want.map(showRef).join(', ')}${o.only ? ', only these' : ''})`,
   grade: (r) => {
-    const a = r.answer
+    const at = o.only && o.apart ? r.answer.search(o.apart) : -1
+    const a = at > 0 && r.answer.length - at <= APART_MAX ? r.answer.slice(0, at) : r.answer
     const missing: string[] = []
     const ids = (list: Ref[]) => new Set(list.map((w) => { const x = resolveRef(r, w); return ref1(r.start, x, [...SHORT_KINDS]) ?? ref1(r.end, x, [...SHORT_KINDS]) }).filter((x): x is string => !!x))
     const wantIds = ids(want)
@@ -626,11 +631,11 @@ export const cites = (want: Ref[], o: { only?: boolean; also?: Ref[] } = {}): Gr
     }
     const madeUp: string[] = []
     const extra: string[] = []
-    for (const m of a.matchAll(SHORT_IN_TEXT)) {
+    for (const m of r.answer.matchAll(SHORT_IN_TEXT)) {
       const s = m[3] ? `c${m[3]}` : m[0]
       const real = r.ids.real(s)
       if (!real || !(exists_(r.end, real.kind, real.id) || exists_(r.start, real.kind, real.id))) madeUp.push(m[0])
-      else if (o.only && kinds.has(sortOf(real.id) ?? real.kind) && !allowed.has(real.id)) extra.push(m[0])
+      else if (m.index < a.length && o.only && kinds.has(sortOf(real.id) ?? real.kind) && !allowed.has(real.id)) extra.push(m[0])
     }
     if (o.only) {
       // Titles of other items of the kinds wanted, as whole words, once the allowed titles are blanked out.

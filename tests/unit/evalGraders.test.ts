@@ -143,6 +143,19 @@ describe('graders on the end state', () => {
 })
 
 describe('graders on the answer and the transcript', () => {
+  it('cites, a note set apart: the ones that fit first and alone', async () => {
+    const g = G.cites(['Swap market maps in one tap'], { only: true, apart: G.APART })
+    const says = async (answer: string) => run([], { answer })
+    const right = 'One: "Swap market maps in one tap".'
+    await expectGrade(g, await says(right), true)
+    for (const note of ['The other ideas have a case: "Pre-order bread for pickup".', '**Not ready:**\n- "Pre-order bread for pickup"']) await expectGrade(g, await says(`${right}\n\n${note}`), true)
+    // Named among the right ones, the right one only in the note, a note longer than a note, something made up in it.
+    await expectGrade(g, await says(`"Pre-order bread for pickup" and ${right}`), false)
+    await expectGrade(g, await says(`"Pre-order bread for pickup".\nThe other: ${right}`), false)
+    await expectGrade(g, await says(`${right}\nThe other: "Pre-order bread for pickup". ${'And more. '.repeat(120)}`), false)
+    await expectGrade(g, await says(`${right}\nThe other is c999.`), false)
+  })
+
   it('cites: every wanted item named (short id or title), nothing made up, only these', async () => {
     const want = ['Rate cheese from the stall', 'Bundle leftover produce by WhatsApp', 'Swap market maps in one tap']
     const right = await run([], { answer: 'Three: c59, c65 "Bundle leftover produce by WhatsApp" and swap market maps in one tap.' })

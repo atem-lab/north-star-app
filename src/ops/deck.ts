@@ -5,8 +5,11 @@
 // one (R7: the components rewrote the whole array).
 //
 // The model sees `deck`; the data keeps `kanban` (D-301).
-import { KANBAN_TEMPLATES, fieldsMeet, sourceFor } from '../model/kanbanCards'
-import { fieldFullName, type DeckField } from '../model/cardFields'
+import { KANBAN_TEMPLATES, fieldsMeet, sourceFor, typesOfField } from '../model/kanbanCards'
+import { fieldFullName, ownFields, type DeckField } from '../model/cardFields'
+import type { AnyType } from '../model/cards'
+import { typeDef } from '../model/cardTypes'
+import { isOwnTypeId, PLAN_KEYS } from '../model/ownTypes'
 import { CARD_FIELDS, KANBAN_ROWS } from '../model/shapes'
 import { MAX_ITEMS } from '../model/source'
 import { candidates } from '../model/lens'
@@ -20,7 +23,7 @@ import type { Piece } from '../data/model'
 import type { BoxName, KanbanCol, KanbanSetup, Task, TimelineSetup } from '../data/tasks'
 import { DELETE, type OpCtx, type Plan, type Write } from './types'
 import { cardIn, find, handleOf, refuse } from './util'
-import { fieldGiven, rulesFrom, type RuleSpec } from './table'
+import { fieldGiven, rulesFrom, typesIn, type RuleSpec } from './table'
 import { shortId } from './matrix'
 import { colsOf, columnIn, deckIn, tasksOf } from './tasks'
 import { KANBAN_COLS_MAX, COL_NAME_MAX, LIMIT_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, COL_KEY_MAX } from '../model/limits'
@@ -55,7 +58,22 @@ const colName = (op: string, v: unknown): string => {
 // A column as the piece keeps it (setKanbanCols' cleaning).
 const cleanCol = (c: KanbanCol): KanbanCol => ({ id: c.id, name: c.name.slice(0, COL_NAME_MAX), ...(c.done ? { done: true } : {}), ...(c.limit ? { limit: Math.min(LIMIT_MAX, Math.max(1, Math.round(c.limit))) } : {}) })
 
-const fieldOf = (op: string, what: string, v: unknown): DeckField => fieldGiven(op, v, CARD_FIELDS, `a field ${what} can come from`, true)
+const fieldOf = (op: string, what: string, v: unknown, source?: KanbanSetup['source']): DeckField => fieldGiven(op, v, CARD_FIELDS, `a field ${what} can come from`, true, source ? typesIn(source) : [])
+
+// The agent's deck of a made type's cards by a field that type doesn't have would stand without them: refused with
+// what puts it right (the type given a plan or a status first, or a choice it has). A person sees it empty as they set it up.
+function checkHolds(ctx: OpCtx, op: string, source: KanbanSetup['source'], fields: (DeckField | null | undefined)[]) {
+  if (!ctx.actor.agent || !source) return
+  for (const type of typesIn(source).filter(isOwnTypeId))
+    for (const f of fields) {
+      if (!f || typesOfField(f).includes(type as AnyType)) continue
+      const name = typeDef(type as AnyType).name
+      const first = PLAN_KEYS.includes(f) ? ['plan: true', 'are rated by priority, impact and effort'] : f === 'status' ? ['tested: true', 'have a status'] : null
+      const has = ownFields(true).filter((x) => x.type.id === type).map((x) => `"${name}: ${x.field.label}"`)
+      const fixes = [...(first ? [`before it in the same change, update_card_type { type: '${type}', ${first[0]} }: its cards then ${first[1]}`] : []), ...(has.length ? [`take the field from its own choices: ${has.join(', ')}`] : [])]
+      refuse(op, `${name} has no ${fieldFullName(f)}, so none of its cards would be on this deck`, fixes.join('; or ') || 'give a field its cards have')
+    }
+}
 
 // A column field and a row field some card has both of (a made type's choices only together with its own).
 const checkMeet = (op: string, col: DeckField, row: DeckField) => {
@@ -146,8 +164,9 @@ export function deckSetupFrom(ctx: OpCtx, op: string, spec: unknown): KanbanSetu
   if (cards) {
     setup.holds = 'cards'
     setup.source = sourceFrom(ctx, op, s.rules, s.cards, setup.source)
-    setup.colField = s.col_field !== undefined ? fieldOf(op, 'its columns', s.col_field) : (setup.colField ?? CARDS_START.colField)
-    if (s.row_field !== undefined) setup.rowField = fieldOf(op, 'its rows', s.row_field)
+    setup.colField = s.col_field !== undefined ? fieldOf(op, 'its columns', s.col_field, setup.source) : (setup.colField ?? CARDS_START.colField)
+    if (s.row_field !== undefined) setup.rowField = fieldOf(op, 'its rows', s.row_field, setup.source)
+    if (s.rules !== undefined || s.cards !== undefined) checkHolds(ctx, op, setup.source, [setup.colField, setup.rowField])
     if (setup.rowField) checkMeet(op, setup.colField, setup.rowField)
     // Which cards, left unsaid: those the columns' field is of.
     if (s.rules === undefined && s.cards === undefined) setup.source = sourceFor(setup.colField, setup.source)
@@ -203,8 +222,10 @@ export function updateDeck(ctx: OpCtx, args: UpdateDeckArgs): Plan {
   if (args.holds === 'tasks' && wasCards) (set('holds', undefined), said.push('hold tasks on a deck'))
   const cardOnly = (['rules', 'cards', 'col_field', 'row_field', 'names'] as const).filter((k) => args[k] !== undefined)
   if (!cards && cardOnly.length) refuse(op, `${cardOnly.join(', ')} are for a deck holding cards`, "say holds: 'cards' too, or leave them out")
-  if (args.rules !== undefined || args.cards !== undefined) (set('source', sourceFrom(ctx, op, args.rules, args.cards, was.source)), said.push('choose a deck’s cards'))
-  const colNow = args.col_field !== undefined ? fieldOf(op, 'its columns', args.col_field) : (was.colField ?? CARDS_START.colField)
+  const given = args.rules !== undefined || args.cards !== undefined ? sourceFrom(ctx, op, args.rules, args.cards, was.source) : undefined
+  if (given) (set('source', given), said.push('choose a deck’s cards'))
+  const colNow = args.col_field !== undefined ? fieldOf(op, 'its columns', args.col_field, given ?? was.source) : (was.colField ?? CARDS_START.colField)
+  checkHolds(ctx, op, given, [colNow])
   if (args.col_field !== undefined) {
     set('colField', colNow)
     said.push('change a deck’s columns')
@@ -217,8 +238,8 @@ export function updateDeck(ctx: OpCtx, args: UpdateDeckArgs): Plan {
     }
   }
   if (args.row_field !== undefined) {
-    const f = args.row_field === null ? null : fieldOf(op, 'its rows', args.row_field)
-    if (f) checkMeet(op, colNow, f)
+    const f = args.row_field === null ? null : fieldOf(op, 'its rows', args.row_field, given ?? was.source)
+    if (f) (checkHolds(ctx, op, given, [f]), checkMeet(op, colNow, f))
     set('rowField', f)
     said.push(f ? 'a deck’s rows' : 'no rows on a deck')
   }
