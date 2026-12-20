@@ -9554,7 +9554,7 @@ recordings' words went to 4.3 KB, their budget from 4 to 5 (the user's call): co
 built; they are the kit's quiet fields now, as a competitor's are.
 **Not yet.** The paid runs on real models (with D-499's 6.5); the user to see it.
 
-### D-524 · 2026-12-19 · Built, `drawSite` deployed and tried 2026-12-20, the rest not deployed (the user: "evet, önerilerini kabul ediyorum, M5.1 ile başla ve durmadan devam et"): M5, a site's picture, kept over time
+### D-524 · 2026-12-19 · Built, deployed 2026-12-20, `drawSite` tried on Google first (the user: "evet, önerilerini kabul ediyorum, M5.1 ile başla ve durmadan devam et"): M5, a site's picture, kept over time
 docs/specs/media.md §8f. The three it asked, taken as recommended:
 - **A picture only when asked** (`take its picture`), never by a paste, a timer or the agent.
 - **Our own browser on Google**, not Cloudflare's: no other company sees the addresses.
