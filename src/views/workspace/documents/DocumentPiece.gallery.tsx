@@ -2,6 +2,7 @@ import { example } from '../../../gallery/example'
 import { docTexts, onCanvas, PAZAR } from '../../../gallery/canvas'
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
+import { useDocUi } from './Documents'
 import { memory } from '../../../memory/memory'
 import { WID } from '../../../demo/fixtures/pazar'
 import type { Doc } from '../../../data/documents'
@@ -12,6 +13,8 @@ import { soundPlayer } from './documents.parts'
 const AT = PAZAR.workspace.createdAt + 9 * 24 * 3600 * 1000
 const DOC: WithId<Piece> = { id: 'doc-piece', kind: 'media', docId: 'doc-interviews', x: 0, y: 0, w: 600, h: 375, name: '08 Interviews', createdAt: AT, updatedAt: AT }
 const add = (ws: typeof PAZAR) => ({ ...ws, pieces: [...ws.pieces, DOC] })
+// Placing a document only you see (DocPlace): it asks first, since the canvas shares it with everyone (D-232).
+const unshared = (ws: typeof PAZAR) => ({ ...ws, documents: ws.documents.map((d) => (d.id === 'doc-interviews' ? { ...d, shared: false } : d)) })
 
 // A link and a picture on their own (D-515, look A): the thing fills the piece. Their files planted in the in-memory
 // Storage (a drawn picture, no network).
@@ -67,5 +70,16 @@ export default example({
     'a recording with no wave': onCanvas({ only: ['p-doc-talk'], change: media('doc-talk', { ...TALK, peaks: undefined, duration: 5400 }, SOUND_BOX), note: 'longer than an hour: a line' }),
     'a recording in focus': onCanvas({ only: ['p-doc-talk'], change: media('doc-talk', TALK, SOUND_BOX), focus: 'p-doc-talk' }),
     'a picture': onCanvas({ only: ['p-doc-photo'], change: media('doc-photo', PHOTO, { w: 600, h: 400 }), then: plant, note: 'at its own shape, the piece round it' }),
+    'share it? from the list': onCanvas({
+      change: unshared,
+      then: () => useDocUi.setState({ placing: { docId: 'doc-interviews' } }),
+      note: 'place ↗ on a document only you see: the window asks before the canvas shares it',
+    }),
+    'share it? dropped on the canvas': onCanvas({
+      change: unshared,
+      zoom: 1,
+      then: () => useDocUi.setState({ placing: { docId: 'doc-interviews', at: [1750, 875] } }),
+      note: 'dragged from the list and let go: its ghost where it lands, the question inside it',
+    }),
   },
 })
