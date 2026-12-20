@@ -26,6 +26,8 @@ export const KEY = {
   settingsAt: 'north-star.settings-at',
   askAgent: 'north-star.ask-agent',
   panelWidth: 'north-star.panel.width',
+  // The list at the left of a place as the page, dragged (views/workspace/places/placeStore.ts).
+  listWidth: 'north-star.list.width',
   docsView: 'north-star.docs.view',
   pdfDark: 'north-star.pdf.dark',
   // Recordings whose sound this browser still holds (state/kept.ts), and whether the line about asking people first was

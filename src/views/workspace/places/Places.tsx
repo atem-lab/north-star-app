@@ -8,7 +8,7 @@
 // - PlaceSpread: what a page is made of, its list and the thing open.
 // - Places: what WorkspaceScreen mounts: Tasks' and Docs' column or page (Talk draws its own, ThreadInbox, into the
 //   page's host).
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { EdgeColumn } from '../../../ui/patterns/EdgeColumn'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Field } from '../../../ui/primitives/Field'
@@ -23,7 +23,7 @@ import { DUR } from '../../../ui/foundation/motion'
 import { isReducedMotion } from '../../../state/motion'
 import { create } from 'zustand'
 import { AnimatePresence } from 'motion/react'
-import { closePlace, dragPlace, dropPlace, PLACE_NAME, placeEdge, setPage, staysPage, usePlace, type Place } from './placeStore'
+import { closePlace, dragList, dragPlace, dropPlace, keepList, PLACE_NAME, placeEdge, setPage, staysPage, usePlace, type Place } from './placeStore'
 import { TasksPlace } from '../deck/TasksPlace'
 import { docsPlace } from '../documents/documents.parts'
 import { PartView } from '../../../ui/patterns/PartView'
@@ -96,12 +96,27 @@ export function PlaceHead({ place, after }: { place: Place; after?: ReactNode })
 
 // A place as the page (D-516): what its column held stays where it was, at the left (`side`: the head, the find, the
 // list), and beside it the one thing that's open, under its name (`title`). Their two heads are one line across the
-// page, and the line between them runs from top to foot. Too narrow for two, it shows the open thing (`picked`, which
+// page, and the line between them runs from top to foot: dragged, the list is that wide on every page (a double-click: as
+// it came). Too narrow for two, it shows the open thing (`picked`, which
 // then brings its own way back) or the list.
 export function PlaceSpread({ side, title, picked = true, children }: { side: ReactNode; title?: ReactNode; picked?: boolean; children: ReactNode }) {
+  const list = usePlace((s) => s.list)
+  const was = useRef<number | null>(null)
+  const box = useRef<HTMLDivElement>(null)
   return (
-    <div className={styles.spread} data-picked={picked || undefined}>
-      <div className={styles.side} data-ground>{side}</div>
+    <div className={styles.spread} data-picked={picked || undefined} style={list ? ({ '--list-w': `${list}px` } as CSSProperties) : undefined}>
+      <div ref={box} className={styles.side} data-ground>
+        {side}
+        <DragLine
+          at="right"
+          className={styles.listLine}
+          label="The list's width"
+          onStart={() => (was.current = usePlace.getState().list)}
+          onDrag={(e) => box.current && dragList(e.clientX - box.current.getBoundingClientRect().left)}
+          onEnd={(e) => (e.type === 'pointercancel' ? dragList(was.current) : keepList())}
+          onDoubleClick={() => (dragList(null), keepList())}
+        />
+      </div>
       <div className={styles.main}>
         {/* With no title the thing open draws its own head there, as tall (a conversation's): the line is the page's. */}
         <header className={styles.mainHead}>{title}</header>

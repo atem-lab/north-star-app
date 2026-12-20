@@ -353,6 +353,7 @@
 /* Folded on a page (no canvas): the workspace's name up the spine, as CanvasCover's folded names. */
 .up {
   display: flex;
+  align-items: center;
   justify-content: center;
   width: var(--spine-narrow-w);
   max-height: calc(var(--spine-w) * 1.05);

@@ -494,7 +494,7 @@ export const LESSONS: readonly Lesson[] = [
     trigger: [{ event: 'docs-open' }],
     pages: [
       { title: 'Docs', tab: 'docs', body: 'Every document you may see, in folders. A row opens it here; `open ↗` gives it its window. What you do in Docs is on the left edge, under the canvas’s tools: write, upload or record.' },
-      { roles: EDITORS, title: 'Folders', tab: 'folders', body: "Press the arrows: Docs takes the whole window, folders at the left. Drag a document or a folder into another, or move it with its row's arrow. `New folder` on the left edge makes one." },
+      { roles: EDITORS, title: 'Folders', tab: 'folders', body: "Press the arrows: Docs takes the whole window, folders at the left; drag the line beside them to widen them. Drag a document or folder into another, or use its row's arrow. `New folder` is on the left edge." },
     ],
   },
   {

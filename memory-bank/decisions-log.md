@@ -8157,7 +8157,9 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
 - *Then (2026-12-19):* a document or a folder is dragged into a folder in the tree, the list or the path (Escape puts it back, one undo step, never into itself), and a folder is renamed in the tree; held by tests/flows/places.flow.mjs and tests/unit/folderDrag.test.ts. Styles nothing used were taken out to stay within the 958 KB.
 - *Then (2026-12-19), a fault found on the way:* on a phone or a tablet a tap on a folder's row end deleted it, its tools being there but unseen until hovered. Nothing unseen can be pressed now: Docs' rows and a card panel's rows show their tools under a finger; a matrix's and a table's `×` and the cover's `+ canvas` can't be pressed until shown (a tapped head shows its own). `check:situations` holds it on every phone and tablet situation.
 - *Then (2026-12-19):* a row moves into a folder without dragging too, from `move` at its end (a menu of where it may go): a finger and the keyboard couldn't. Docs' list, page and tree are a part now (`docs`, D-458): a workspace downloads less.
-- *Not yet:* the tree's width, a folder moved by the keyboard or by touch (writing a document inside the page: D-460); touch, the real app with real data, the agent as the page.
+- The list's width on a page dragged (2026-12-20): the line between it and what's open, one for the three pages, kept in
+  the browser.
+- *Not yet:* a folder moved by the keyboard or by touch (writing a document inside the page: D-460); touch, the real app with real data, the agent as the page.
 
 ### D-460 · 2026-12-03 · Accepted (the user, of D-459's *Not yet*: "docs sayfasının içinde belge yazmayı yap")
 **A document is written on Docs' page, where it's read (follows D-459, D-373, D-374).**
