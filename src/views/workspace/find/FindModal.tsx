@@ -8,7 +8,11 @@
 // the pages beside the canvas. ↑ ↓ pick, Enter goes, Tab steps what to look through, alt C W X the switches.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { CANVAS } from '../../../data/labels'
-import { useMessages } from '../../../data/threads'
+import { useMessages, useReads } from '../../../data/threads'
+import { myUid } from '../threads/Threads'
+import { isNew } from '../../../model/talk'
+import { doneCols, isFinished } from '../../../model/tasks'
+import { ago } from '../../../ui/foundation/ago'
 import { KIND_NAME, kindOfPiece } from '../../../data/pieces'
 import { useWs } from '../canvas/context'
 import { PIECE_GLYPH } from '../canvas/glyphs'
@@ -348,7 +352,7 @@ function Preview({ row, found, onGo }: { row: FoundRow | null; found: RegExp | n
                 <Demo scene={row.note.scene} width={Math.min(size.w - 96, 720)} bare />
               </div>
             ) : (
-              <div className={styles.blank}>{row.icon}</div>
+              <PageInside place={row.id.slice('page:'.length) as Place} />
             )}
           </div>
           <div className={styles.over} style={{ '--tone': row.tint } as CSSProperties}>
@@ -374,6 +378,50 @@ function Preview({ row, found, onGo }: { row: FoundRow | null; found: RegExp | n
           </div>
         </>
       )}
+    </div>
+  )
+}
+
+// A page beside the canvas, nothing typed: what's newest in it, as its own rows (Talk's last conversations, the tasks
+// due soonest, the documents last changed), so its preview shows what's in it as every other preview does.
+const INSIDE_MOST = 5
+function PageInside({ place }: { place: Place }) {
+  const ws = useWs()
+  const me = myUid()
+  const seen = useReads(ws.wid, me || null).data?.seen
+  const nameOf = (id: string) => ws.cards.find((c) => c.id === id)?.title ?? ws.pieces.find((p) => p.id === id)?.name ?? ws.tasks.find((t) => t.id === id)?.title ?? ws.documents.find((d) => d.id === id)?.title ?? 'something'
+  type Line = { id: string; name: string; line?: string; when: string; fresh?: boolean }
+  let lines: Line[]
+  let count: string
+  if (place === 'talk') {
+    const open = ws.threads.filter((t) => !t.resolved).sort((a, b) => b.lastAt - a.lastAt)
+    count = `${open.length} ${open.length === 1 ? 'conversation' : 'conversations'}`
+    lines = open.slice(0, INSIDE_MOST).map((t) => ({ id: t.id, name: t.on === 'channel' ? `#${t.targetId}` : `on ${nameOf(t.targetId)}`, line: t.lastText ? `${t.lastName ?? ''}: ${t.lastText}` : undefined, when: ago(t.lastAt), fresh: isNew(t, seen, t.id, me) }))
+  } else if (place === 'tasks') {
+    const done = doneCols(ws.pieces)
+    const open = ws.tasks.filter((t) => !isFinished(t, done)).sort((a, b) => (a.due ?? '~').localeCompare(b.due ?? '~') || b.createdAt - a.createdAt)
+    count = `${open.length} open ${open.length === 1 ? 'task' : 'tasks'}`
+    lines = open.slice(0, INSIDE_MOST).map((t) => ({ id: t.id, name: t.title || 'untitled', line: t.assigneeName, when: t.due ? `due ${t.due.slice(5)}` : ago(t.createdAt) }))
+  } else {
+    const docs = [...ws.documents].sort((a, b) => b.updatedAt - a.updatedAt)
+    count = `${docs.length} ${docs.length === 1 ? 'document' : 'documents'}`
+    lines = docs.slice(0, INSIDE_MOST).map((d) => ({ id: d.id, name: d.title || 'untitled', line: d.excerpt, when: ago(d.updatedAt) }))
+  }
+  return (
+    <div className={styles.inside}>
+      <Label face="control" className={styles.insideCount}>{lines.length ? count : `nothing in ${PLACE_NAME[place]} yet`}</Label>
+      {lines.map((l) => (
+        <div key={l.id} className={styles.insideRow}>
+          <span className={styles.rowText}>
+            <span className={styles.rowTitle}>
+              {l.name}
+              {l.fresh && <span className={styles.insideNew} aria-label="new" />}
+            </span>
+            {l.line && <span className={styles.rowLine}>{l.line}</span>}
+          </span>
+          <span className={styles.insideWhen}>{l.when}</span>
+        </div>
+      ))}
     </div>
   )
 }

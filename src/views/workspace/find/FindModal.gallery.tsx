@@ -26,6 +26,10 @@ export default example({
   note: 'D-495: a slim head, kinds as tabs, the list by where things live, the preview filling the right side',
   states: {
     'nothing typed': screen({ then: find() }),
+    'a page picked': {
+      ...screen({ then: async (c) => (openFinder(), await c.wait(800), await down(9)(c)) }),
+      note: 'nothing typed, a page beside the canvas picked: what is newest in it, as rows (Tasks: the open tasks due soonest)',
+    },
     typed: { ...screen({ then: find('shelf') }), note: 'grouped by piece, Talk and notes; the preview close on the first match' },
     'a task picked': { ...screen({ then: find('shelf', down(5)) }) },
     'a note': { ...screen({ then: find('deck', tab('notes')) }), note: 'its words over its demo, `watch`' },

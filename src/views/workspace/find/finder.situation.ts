@@ -52,6 +52,22 @@ const situations: Situation[] = [
     from: 'D-495',
   },
   {
+    name: 'the finder, nothing typed, shows what is in a page',
+    system: 'finder',
+    page: 'workspace',
+    path: '/workspaces/pazar',
+    sees: 'The compass pressed, Tasks picked under “beside the canvas”: the preview lists the open tasks due soonest, no big icon.',
+    steps: async (s) => {
+      await s.sees('01 Lunch')
+      await s.press('Find and go to')
+      await s.until('the finder should open', () => s.read(() => !!document.querySelector('input[aria-label="Find"]')), 8000)
+      for (let i = 0; i < 20 && !(await s.read(() => !!document.querySelector('[role="option"][aria-selected="true"]')?.textContent?.startsWith('Tasks'))); i++) await s.key('ArrowDown')
+      await s.sees('9 open tasks')
+      s.check('the preview should hold rows, not an icon', await s.read(() => !document.querySelector('[class*="preview"] [class*="stage"] > div > svg') && document.querySelectorAll('[class*="insideRow"]').length > 0))
+    },
+    from: 'D-495',
+  },
+  {
     name: 'the finder over a place and a card’s panel',
     system: 'finder',
     page: 'workspace',
