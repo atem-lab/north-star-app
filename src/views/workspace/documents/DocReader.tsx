@@ -23,7 +23,6 @@ import { CommitField } from '../../../ui/primitives/CommitField'
 import { Window } from '../../../ui/patterns/Window'
 import { EdgeColumn } from '../../../ui/patterns/EdgeColumn'
 import { PanelHead } from '../../../ui/patterns/PanelHead'
-import { RightTabs } from '../../../ui/patterns/RightTabs'
 import { closeOpened, useBehind, useOpened } from '../../../ui/foundation/rightColumn'
 import { useWs } from '../canvas/context'
 import { DocContent, splitTitle } from './DocContent'
@@ -195,7 +194,6 @@ function Docked({ id, title, draft, working, onClose, children }: { id: string; 
   useOpened({ id, kind, name: title }, present)
   return (
     <EdgeColumn label={title} onClose={onClose} behind={useBehind(id)} width="var(--doc-beside-w)" className={styles.beside} working={working} data-sheet data-doc-beside>
-      <RightTabs />
       <PanelHead className={styles.besideHead} kind={kind} tone={draft ? 'var(--accent-cyan)' : undefined} onClose={() => closeOpened(id, onClose)} />
       {children}
     </EdgeColumn>

@@ -11,7 +11,6 @@ import { DragLine } from '../primitives/DragLine'
 import { Label } from '../primitives/Label'
 import { EdgeColumn } from './EdgeColumn'
 import { PanelHead } from './PanelHead'
-import { RightTabs } from './RightTabs'
 import { clearOpened, closeOpened, useBehind, useOpened } from '../foundation/rightColumn'
 import { useIsPresent } from 'motion/react'
 import { dragPanelWidth, keepPanelWidth } from './panelWidth'
@@ -75,7 +74,6 @@ export function SidePanel({ kind, tone, title, under, label, of, name, reopen, o
           onEnd={keepPanelWidth}
         />
       )}
-      <RightTabs />
       <PanelHead className={tone ? styles.toned : undefined} kind={kind} tools={tools} onClose={() => closeOpened(id, onClose)} />
       <div className={[styles.title, tone ? styles.toned : ''].filter(Boolean).join(' ')}>{title}</div>
       <div className={styles.body}>

@@ -95,8 +95,8 @@ export default [
     },
   },
   {
-    // docs/specs/flows.md 2.11: the right holds what you opened, by tabs, and the agent's box is none of it (D-516).
-    name: "the agent's box stays open beside a card's panel; a second card is a tab, its × brings the first back, Escape lets go of both",
+    // docs/specs/flows.md 2.11: the right holds the thing you opened, no tabs (D-527), and the agent's box is none of it (D-516).
+    name: "the agent's box stays open beside a card's panel; a second card takes the first's place, no tab, its × closes it",
     stage: 'plane-focus-agent',
     // The agent answers from its dev stub: no model, no key.
     query: 'agentStub=1',
@@ -115,12 +115,7 @@ export default [
       await f.read((id) => window.__demoStores.useCanvasView.setState({ cardSelected: id }), OTHER)
       await f.tick(OPEN)
       r = await right(f)
-      if (r.things.length !== 2 || r.front !== OTHER) throw new Error(`the second card isn't a tab in front: ${JSON.stringify(r)}`)
-      await f.click(`${SHOWN} button[aria-label="close"]`)
-      await f.tick(LEAVE)
-      r = await right(f)
-      if (r.things.length !== 1 || r.front !== 'r-greasy') throw new Error(`the first card didn't come forward: ${JSON.stringify(r)}`)
-      await f.expect('its panel is up', (s) => s.cardSelected === 'r-greasy')
+      if (r.things.length !== 1 || r.front !== OTHER || (await f.count(TABS))) throw new Error(`the second card isn't alone in the right column: ${JSON.stringify(r)}`)
       await f.click(`${SHOWN} button[aria-label="close"]`)
       await f.tick(LEAVE)
       if ((await right(f)).things.length) throw new Error('something is left in the right column')

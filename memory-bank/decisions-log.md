@@ -9622,3 +9622,15 @@ workspace, 5 a minute a person, 24 a link) hold for both; deleting one asks, as 
 the bar. It found two faults, fixed with tests: a site that never answered was kept as a white picture; and with its code
 stopped, a page showed its `noscript` text raw (spiegel.de).
 **Not yet:** a picture by a timer; a phone's width.
+
+### D-527 · 2026-12-20 · The right column holds only the thing you opened, no tabs
+**Context:** D-516 gave the right column a tab for each thing opened, three at most (`RightTabs`), written in
+docs/specs/panels.md as an assumption the user hadn't picked. Testing panels (docs/specs/panels-test.md, part 1) the
+user saw three cards there as tabs.
+**Decision:** only the thing opened last is in the right column; one opened after another lets the first go, no tab
+stays. Two panels may still be up at once for a moment (a card to a task in its deck, a document beside the agent and a
+card): the last in front, the other behind until the front one closes. `RightTabs` deleted (rightColumn.ts keeps what's
+up).
+**User:** "Ben sağ panelde 3 kartı aynı anda görebiliyorum tablara bölünmüş olarak ancak buna gerek yok. Sağ panelde
+sadece açtığım kart olsun."
+**Verified:** flows agent-corner (its 2.11 now: a second card takes the first's place, no tab) and panels; situations agentBox.

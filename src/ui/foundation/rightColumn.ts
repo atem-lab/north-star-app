@@ -1,8 +1,7 @@
-// The right side is one column holding the things you opened (D-516): a card's or a task's panel (SidePanel), a document
-// read beside the agent (DocReader). With more than one there are tabs over the panel's head (RightTabs), the last
-// opened in front, three at most. A thing is there while its panel is up, and after it too when it can be opened again
-// (`open`): a card picked after another leaves the first as a tab. Its `×` closes the one in front and the one before
-// comes forward; Escape, or letting go of it on the canvas, closes them all.
+// The right side is one column holding the thing you opened (D-516, D-527): a card's or a task's panel (SidePanel), a
+// document read beside the agent (DocReader). Only that one, no tabs (D-527, the user: only the card I opened): a thing
+// opened after another lets the first go. Two can be up at once for a moment (a card to a task in its deck, a document
+// beside the agent and a card): the last in front, the other behind it until the front one closes.
 import { useLayoutEffect } from 'react'
 import { create } from 'zustand'
 
@@ -10,7 +9,6 @@ export type Opened = { id: string; kind: string; name: string; open?: () => void
 type State = { things: Opened[]; front: string | null }
 export const useRightColumn = create<State>(() => ({ things: [], front: null }))
 
-const TABS_MAX = 3
 // The panels up now, and the wait before what was opened is let go of once none is: one thing leading to another (a
 // card to a task in its deck) leaves the column empty while the view travels.
 const up = new Set<string>()
@@ -18,7 +16,7 @@ const KEEP_MS = 1500
 let letGo: ReturnType<typeof setTimeout> | undefined
 const set = (things: Opened[], front: string | null) => useRightColumn.setState({ things, front })
 
-export function bringFront(id: string) {
+function bringFront(id: string) {
   const { things } = useRightColumn.getState()
   const t = things.find((x) => x.id === id)
   if (!t) return
@@ -64,12 +62,8 @@ export function useOpened({ id, kind, name, open }: Opened, on: boolean) {
     const { things } = useRightColumn.getState()
     const me: Opened = { id, kind, name, ...(open ? { open } : {}) }
     const there = things.some((t) => t.id === id)
-    let next = there ? things.map((t) => (t.id === id ? me : t)) : [...things, me]
-    // One too many: the oldest that isn't up goes.
-    while (next.length > TABS_MAX) {
-      const old = next.find((t) => t.id !== id && !up.has(t.id)) ?? next[0]
-      next = next.filter((t) => t !== old)
-    }
+    // What was opened before and isn't up any more goes: nothing waits as a tab.
+    const next = (there ? things.map((t) => (t.id === id ? me : t)) : [...things, me]).filter((t) => t.id === id || up.has(t.id))
     set(next, id)
     return () => {
       up.delete(id)

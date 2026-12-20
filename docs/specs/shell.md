@@ -12,9 +12,8 @@ to keep documents; the agent beside all of it. This is where each opens.
   the sheet (EdgeColumn, D-387, D-395), exactly as a right panel lies on the right. `full` turns it into **the page**:
   the whole window, as the canvas is (D-457, below); `beside the canvas` or Escape puts it back; the column's `×`
   closes it. One place open at a time.
-- **The right is one column** (D-435): the thing selected (a card's, a task's panel, D-219) and **the agent** (D-312, its
-  orb in the corner while closed, D-407, D-408) share it by tabs, what came last in front. Its column has `full` too (D-424): the agent as the page, its chats
-  beside the conversation, the canvas still beside it; it works alongside a place, never as one.
+- **The right is one column** (D-435): the thing opened last (a card's, a task's panel, D-219; a document beside the
+  agent), only that one, no tabs (D-527). The agent is a box of its own at the foot (D-516), not in this column.
 - **The HUD is the spine (D-496):** what follows stands in one paper column on the left (DESIGN.md §HUD): the page's
   actions in its middle, the places at its foot as rows with words (no `Canvas` row: the canvas is the cover on top;
   from a page, back by its own `beside the canvas` or Escape). Where the lines below say bare buttons on the ground, or no

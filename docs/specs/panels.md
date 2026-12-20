@@ -17,8 +17,8 @@ git), every pick on at once. How it is tested: [panels-test.md](panels-test.md).
 **A card's panel**
 - Only the sections that hold something, in plain words (what backs it, tied to, to do, said about it, written about
   in), no numbers and no rules with numbers; links grouped by what they mean. What's empty is one `Add` row at the end.
-- The right column keeps its tabs. The agent leaves it, so the tabs are the things you opened (three at most in the
-  preview; **an assumption, the user hasn't picked it**).
+- The right column holds only the thing you opened, no tabs (D-527, the user, 2026-12-20: "sağ panelde sadece açtığım
+  kart olsun"): a card picked after another takes its place. The agent is none of it.
 
 **A place (Talk, Tasks, Docs) and its page**
 - The column's list stays where it is; its right edge moves across and pushes the canvas off, and the page fills the
@@ -73,8 +73,8 @@ Each one is shipped whole: gallery, lesson, flow and situation with it, checked 
 4. **The agent out of the right column.** The box, its places and the orb's words, over the same conversation code;
    `rightColumn.ts` and RightTabs for the opened things; the agent's previews, the document it docks beside its column
    (D-381) and `?agent=open|full` (D-437) each get their place.
-   Built (`src/agent/ui/boxPlace.ts` where the box stands, `AgentCorner.tsx` the orb). The right column holds at most
-   three opened things, a tab each by its name; a panel's `×` closes that one, Escape lets go of them all. A document
+   Built (`src/agent/ui/boxPlace.ts` where the box stands, `AgentCorner.tsx` the orb). The right column holds the
+   one thing opened (D-527: no tabs, `RightTabs` deleted); its `×` closes it, Escape too. A document
    the agent wrote opens there too. What you open lands clear of the box, whether it's at the foot or at a side.
 5. **A place's page.** The edge pushing, the dragged edge, the actions moved into the spine (it already has a place for
    a page's own tools); the address as today (D-423).

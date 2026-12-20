@@ -111,4 +111,4 @@ src/onboarding/releases.ts) say what the app does now.
 | 1 | 2026-12-20 | Stage (the user) | fault | A card pressed with no panel open went the wrong way first (up to 150 px) and only reached the middle once the panel had docked; with the panel already open it was right. The view's glide and the canvas drawing back ran on two clocks and curves; now the glide keeps to the canvas's own transition frame by frame. Closing a card's panel with Docs open no longer overshoots either | this commit, held by openedMiddle.situation.ts |
 | 1 | 2026-12-20 | Stage (the user) | taste | ⌘F with nothing typed: a page's preview (Talk) is its icon drawn huge. Options to show |  |
 | 1 | 2026-12-20 | Stage (the user) | taste | The spine's and the finder's icons to follow the new outline set the pieces use (D-503 "Çizgi") |  |
-| 1 | 2026-12-20 | Stage (the user) | taste | The right column holds up to three cards as tabs: only the card opened should be there |  |
+| 1 | 2026-12-20 | Stage (the user) | taste | The right column holds up to three cards as tabs: only the card opened should be there. The user's call, so no options: done (D-527) | this commit |
