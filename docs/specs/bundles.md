@@ -27,8 +27,12 @@ always there; a bundle is not brought from a list of bundles but by a use case.
   stored: they stay code (D-499), and their cards keep working, rules unchanged.
 - A package, the six's holder, follows the six: `package these` is offered when a type that holds is shown (any own
   type with `holds` too), else not.
-- Live workspaces get `uses` once by a script run by hand (`scripts/set-uses.mjs`): `idea`, and each other use case
-  whose bundle's types are there by name. Run on the emulators, then live, asked first (D-322).
+- A workspace with no `uses` (every one made before D-530) tests an idea: `usesOf` reads it as `['idea']`, so nothing
+  moves and no script runs. A workspace made with none ticked keeps `uses: []`.
+- Where it is read: `data/workspaceData.ts` tells the registry which of the six are shown (`showOwnTypes`' `six`);
+  `shownSix()` and `shownHolder()` in model/cardTypes.ts are what the `+`, the right-click's `package these`,
+  Settings, the window's door, a card's `change its type`, the agent's prompt and map read; `create_card` and
+  `create_package` refuse one of the six not shown. `findType` still reads every card's type.
 
 ## 3. Ticking and unticking (one undo step each)
 - Ticked: the bundle's types come in as the workspace's own (ops/bringTypes.ts, names met as today: a type of that
@@ -70,8 +74,8 @@ Each its own commit, checked (tsc, unit, gallery, flows, situations, check:kit, 
 |---|---|
 | 1 | The signs into the catalog, in Çizgi (after D-528's catalog is committed). |
 | 2 | The `+` menu's faces and bundle heads; `bundle` on an own type (rules, test:rules), bringing sets it. |
-| 3 | `uses` on the workspace (rules), the six shown by it (`addableTypes`, `typesInOrder`, the window, Settings, the agent's type lists), `package these` by a shown holder; the move script. |
+| 3 | **Done 2026-12-21.** `uses` on the workspace (rules, test:rules 1092/0), the six shown by it (`shownSix`, `shownHolder`: the `+`, the right-click, the window's door, Settings, a card's retype, the agent's prompt, map and ops). |
 | 4 | The window's `What you do here` page, ticking and unticking (§3), Settings' row, the `+` door. |
 | 5 | The new workspace's tile (C2), the first visit's too. |
 | 6 | Words (bundle), lessons (card-types v3, a page for use cases; the welcome when no card type is there), what's new, flows, situations, docs (PRODUCT.md, ARCHITECTURE.md, card-types.md). |
-| 7 | Deploys asked: the rules, then the script on live workspaces. |
+| 7 | The rules' deploy, asked first. |

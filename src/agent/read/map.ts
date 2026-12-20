@@ -4,7 +4,7 @@
 // ones list their tasks. When it would pass its budget (≤ 15k tokens, estimated), it says less, level by level: first
 // the notes' words and task lines go, then big planes are summed up (counts by type and status, the first few titles,
 // "use view/query for the rest"), then every plane.
-import { hasField, typesInOrder } from '../../model/cardTypes'
+import { hasField, shownSix } from '../../model/cardTypes'
 import { kindOf } from '../../model/labels'
 import { kindOfPiece } from '../../model/pieces'
 import type { Card } from '../../model/cards'
@@ -126,7 +126,7 @@ function planeBlock(ws: ReadWs, ids: Ids, d: Derived, p: P, depth: number, L: Le
     const at = pad(depth)
     const home = all.filter((c) => !c.on)
     // The pack's types by their ids (`customer`), the workspace's own by their names (`partner`), in that order.
-    const types = [...typesInOrder().map((t) => ({ id: t.id as string, one: t.id as string, many: `${t.id}s` })), ...[...d.ownTypes.values()].map((t) => ({ id: t.id as string, one: oneLine(t.name, 30), many: oneLine(t.plural, 30) }))]
+    const types = [...shownSix().map((t) => ({ id: t.id as string, one: t.id as string, many: `${t.id}s` })), ...[...d.ownTypes.values()].map((t) => ({ id: t.id as string, one: oneLine(t.name, 30), many: oneLine(t.plural, 30) }))]
     const byType = types.map((t) => [t, home.filter((c) => c.type === t.id)] as const).filter(([, l]) => l.length)
     out.push(`${at}summed up: ${byType.map(([t, l]) => `${t.one} ${l.length}${statusCounts(l)}`).join(' · ')}${all.length > home.length ? ` · ${all.length - home.length} from other planes` : ''}`)
     const heads = flatten(nodes).filter(({ node }) => node.kind === 'section' || (node.kind === 'text' && kindOf(node.label) === 'heading'))

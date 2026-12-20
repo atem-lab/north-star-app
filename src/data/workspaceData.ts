@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { type AnyType, type Card, type CardFields } from './cards'
 import type { Folder } from './folders'
 import type { WithId } from './hooks'
-import { useRanged, useWorkspaceCollection } from './hooks'
+import { useDoc, useRanged, useWorkspaceCollection } from './hooks'
 import { collection, documentId, endBefore, orderBy, query, startAt } from './backend/firestore'
 import { db } from './store'
 import { fetchCount } from './reads'
@@ -15,7 +15,7 @@ import type { Cell } from './matrix'
 import type { Edge } from './edges'
 import type { Evidence } from './evidence'
 import type { Comparison, CompetitorFeature } from './competitorFeatures'
-import type { Piece, Thread } from './model'
+import type { Piece, Thread, Workspace } from './model'
 import { useAuth } from './auth'
 import { useDocuments, type Doc } from './documents'
 import type { Task } from './tasks'
@@ -23,6 +23,8 @@ import type { Place } from './places'
 import type { Canvas, Spot } from './canvases'
 import { OWN_CARDS, type CardTypeDoc, type ListRow } from '../model/ownTypes'
 import { forgetOwnTypes, showOwnTypes, type CardTypeDef } from '../model/cardTypes'
+import { FOUNDER_PACK } from '../model/packs/founder'
+import { sixShown, usesOf } from '../model/uses'
 import { ITEMS } from '../model/cardMove'
 import { canvasesFrom, cardsFrom, featureRowsFrom, labelsFrom, listRowsFrom, ownTypesFrom, piecesFrom, placedFrom, placesFrom, spotsFrom, threadsFrom, type RawDoc } from '../model/fromDocs'
 
@@ -76,12 +78,16 @@ function useSame<T>(list: T[]): T[] {
 // The workspace's own types are what the screen asks (cardTypes.ts' registry): this workspace's whole list, told
 // before anything under it draws (a type renamed is drawn renamed in the same pass), replacing what it told before;
 // forgotten when it closes, so the next workspace never sees them. Told again after a mount (dev mounts twice).
-function useShownTypes(defs: readonly CardTypeDef[]) {
+// With them, which of the Founder bundle's six it shows (D-530): by its use cases, and each that still has cards.
+function useShownTypes(defs: readonly CardTypeDef[], uses: unknown, cards: readonly { type?: unknown }[]) {
   const me = useRef({}).current
-  showOwnTypes(defs, me)
+  const key = [...usesOf({ uses }), '|', ...new Set(cards.map((c) => String(c.type)))].sort().join(' ')
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the key says all the set is made from
+  const six = useMemo(() => sixShown(usesOf({ uses }), new Set(cards.map((c) => String(c.type))), FOUNDER_PACK), [key])
+  showOwnTypes(defs, me, six)
   useLayoutEffect(() => {
-    showOwnTypes(defs, me)
-  }, [defs, me])
+    showOwnTypes(defs, me, six)
+  }, [defs, me, six])
   useLayoutEffect(() => () => forgetOwnTypes(me), [me])
 }
 
@@ -155,7 +161,8 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
   const typeDocs = useWorkspaceCollection<Record<string, unknown>>(wid, 'cardTypes')
   const ownCards = useWorkspaceCollection<CardDoc>(wid, OWN_CARDS)
   const ownTypes = ownTypesFrom(typeDocs.data as RawDoc[])
-  useShownTypes(ownTypes)
+  const wsDoc = useDoc<Workspace>(`workspaces/${wid}`)
+  useShownTypes(ownTypes, wsDoc.data?.uses, ownCards.data as { type?: unknown }[])
   const labelDocs = useWorkspaceCollection<Omit<Label, 'id'>>(wid, 'labels')
   const labels = useSame(useMemo(() => labelsFrom(labelDocs.data as RawDoc[]), [labelDocs.data]))
   const edges = useWorkspaceCollection<Omit<Edge, 'id'>>(wid, 'edges')

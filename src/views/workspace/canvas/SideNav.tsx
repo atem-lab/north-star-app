@@ -23,7 +23,7 @@ import { useTableUi } from '../table/Table'
 import { shownPieces } from './shownBox'
 import { useAuthor } from '../text/TextItems'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
-import { addableTypes, holderType, firstOwnType, typesInOrder, typeWord } from '../../../model/cardTypes'
+import { addableTypes, holderType, shownHolder, firstOwnType, typesInOrder, typeWord } from '../../../model/cardTypes'
 import { TypeMark } from '../cards/TypeMark'
 import { TypeIcon } from '../../../ui/primitives/TypeIcon'
 import { usePlace, type Place } from '../places/placeStore'
@@ -154,7 +154,7 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
                 // colour with its sign (D-499 step 3.1), then a package, side by side (D-482).
                 ...addableTypes().map((t) => ({ key: t.id, label: typeWord(t.id), quick: true, icon: <TypeMark type={t.id} />, letter: t.letter || undefined, tone: t.tone, onSelect: () => void addHere(t.id) })),
                 // A package (D-240): picked from the plane's cards, as a section is drawn.
-                { key: 'package', label: 'package', quick: true, icon: <TypeMark type={holderType().id} />, letter: holderType().letter, tone: CARD_TONE[holderType().id], onSelect: () => useCanvasView.setState({ packing: plane, drawing: null }) },
+                ...(shownHolder() ? [{ key: 'package', label: 'package', quick: true, icon: <TypeMark type={holderType().id} />, letter: holderType().letter, tone: CARD_TONE[holderType().id], onSelect: () => useCanvasView.setState({ packing: plane, drawing: null }) } ] : []),
                 ...text,
                 // One already on another plane (D-281), last under a rule (D-291): the menu turns into the list of them,
                 // opening where it did.

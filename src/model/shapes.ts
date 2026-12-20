@@ -43,6 +43,9 @@ export const TOTALS_AT = ['head', 'end', 'both'] as const
 export type TotalsAt = (typeof TOTALS_AT)[number]
 export const TOTALS_AS = ['squares', 'number', 'bar'] as const
 export type TotalsAs = (typeof TOTALS_AS)[number]
+// What a workspace is for (D-530): its use cases' ids, as firestore.rules' validUses takes them; their words in model/uses.ts.
+export const USE_IDS = ['idea', 'build', 'learn', 'sell'] as const
+export type UseId = (typeof USE_IDS)[number]
 export const CONFIDENCES = ['documented', 'inferred', 'guess'] as const
 export type Confidence = (typeof CONFIDENCES)[number]
 

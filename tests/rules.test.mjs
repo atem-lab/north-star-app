@@ -264,6 +264,11 @@ await allow('member renames workspace', () => join(bob, { name: 'Acme 2' }))
 await allow('member describes workspace', () => join(bob, { description: 'Shift scheduling for small restaurants' }))
 await deny('workspace description too long', () => join(bob, { description: 'x'.repeat(1001) }))
 await deny('workspace description not text', () => join(bob, { description: 5 }))
+await allow('member says what the workspace is for (D-530)', () => join(bob, { uses: ['idea', 'sell'] }))
+await allow('none of the use cases', () => join(bob, { uses: [] }))
+await deny('a use case not in the list', () => join(bob, { uses: ['idea', 'cook'] }))
+await deny('use cases not a list', () => join(bob, { uses: 'idea' }))
+await deny('more use cases than there are', () => join(bob, { uses: ['idea', 'build', 'learn', 'sell', 'idea'] }))
 
 // Content shapes (D-036 to D-038).
 const sub = (fs, name) => collection(fs, 'workspaces', wid, name)

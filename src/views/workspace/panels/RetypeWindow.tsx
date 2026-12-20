@@ -8,7 +8,7 @@ import { useState } from 'react'
 import { Window } from '../../../ui/patterns/Window'
 import { Tabs } from '../../../ui/primitives/Tabs'
 import { Button } from '../../../ui/primitives/Button'
-import { typesInOrder, typeWord } from '../../../model/cardTypes'
+import { shownSix, typeWord } from '../../../model/cardTypes'
 import { ownTypesFrom, type RawDoc } from '../../../model/fromDocs'
 import { retype, type RetypeWs } from '../../../model/retype'
 import { a } from '../../../model/words'
@@ -27,7 +27,7 @@ type Props = {
 const listed = (labels: string[]) => labels.join(', ')
 
 export function RetypeWindow({ card, ws, onGo, onClose, picked }: Props) {
-  const types = [...typesInOrder(), ...ownTypesFrom((ws.cardTypes ?? []) as unknown as RawDoc[])].filter((t) => !t.abilities.holds && t.id !== card.type)
+  const types = [...shownSix(), ...ownTypesFrom((ws.cardTypes ?? []) as unknown as RawDoc[])].filter((t) => !t.abilities.holds && t.id !== card.type)
   const [to, setTo] = useState<string | undefined>(picked)
   const r = to ? retype(ws, card.id, to) : null
   return (

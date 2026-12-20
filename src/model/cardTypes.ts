@@ -155,17 +155,18 @@ const BY_ID = new Map<string, CardTypeDef>(FOUNDER_PACK.map((t) => [t.id, t]))
 type OwnList = ReadonlyMap<string, CardTypeDef>
 const listOf = (defs: readonly CardTypeDef[]): OwnList => new Map(defs.filter((d) => !BY_ID.has(d.id)).map((d) => [d.id, d]))
 const ALONE = {}
-const shown = new Map<object, { from: readonly CardTypeDef[]; list: OwnList }>()
+const shown = new Map<object, { from: readonly CardTypeDef[]; list: OwnList; six?: ReadonlySet<string> }>()
 let overlay: OwnList | null = null
 let scope: OwnList | null = null
 
 // A workspace shown's own types, in the order made: the whole list, replacing the one `from` told before (the same
-// list again changes nothing). `from`: who shows it (one per open workspace); left out, the only one.
-export function showOwnTypes(defs: readonly CardTypeDef[], from: object = ALONE) {
+// list again changes nothing). `from`: who shows it (one per open workspace); left out, the only one. `six`: which of
+// the Founder bundle's six it shows (D-530, model/uses.ts `sixShown`); left out, all six.
+export function showOwnTypes(defs: readonly CardTypeDef[], from: object = ALONE, six?: ReadonlySet<string>) {
   const was = shown.get(from)
-  if (was?.from === defs) return
+  if (was?.from === defs && was.six === six) return
   shown.delete(from)
-  shown.set(from, { from: defs, list: listOf(defs) })
+  shown.set(from, { from: defs, list: listOf(defs), six })
 }
 // A workspace closed: its types are no longer asked.
 export const forgetOwnTypes = (from: object = ALONE) => void shown.delete(from)
@@ -196,6 +197,15 @@ function ownOf(id: string): CardTypeDef | undefined {
   return undefined
 }
 
+// The Founder bundle's six this workspace shows (D-530): all of them in a scope, with no workspace shown, or where the
+// one shown didn't say; else the ones its use cases bring or its cards still are. Offered in the `+`, the card types
+// window and Settings, and to the agent; a card of one not shown is still read as its type (`findType`).
+export function shownSix(): readonly CardTypeDef[] {
+  if (scope) return FOUNDER_PACK
+  const six = [...shown.values()].reverse()[0]?.six
+  return six ? FOUNDER_PACK.filter((t) => six.has(t.id)) : FOUNDER_PACK
+}
+
 // The workspace's own types as stored, in the order made (in a scope, the scope's).
 export function ownTypes(): CardTypeDef[] {
   if (scope) return [...scope.values()]
@@ -223,10 +233,12 @@ export function inFlow(own: readonly CardTypeDef[]): CardTypeDef[] {
 }
 // The types a card can be made of, in the `+` menu's order (D-499 step 3.1): the pack's (never a package, made from a
 // selection), then the workspace's own in the flow's order.
-export const addableTypes = (): CardTypeDef[] => [...FOUNDER_PACK.filter((t) => !t.abilities.holds), ...inFlow(ownTypes())]
+export const addableTypes = (): CardTypeDef[] => [...shownSix().filter((t) => !t.abilities.holds), ...inFlow(ownTypes())]
 // The pack's type that holds others (a package): what `package these` and the `+`'s package make, asked by its
 // ability, never by its name (check:kit's typeName).
 export const holderType = (): CardTypeDef => FOUNDER_PACK.find((t) => t.abilities.holds)!
+// That holder while the workspace shows it (D-530): `package these` and the `+`'s package only then.
+export const shownHolder = (): CardTypeDef | undefined => shownSix().find((t) => t.abilities.holds)
 // The word a type is said by on the screen: a workspace's own type its name (`Revenue`), never its id; one no longer
 // there `unknown type`; the six their id (`customer`), as ever (D-502).
 export const typeWord = (id: string): string => ownOf(id)?.name ?? (BY_ID.has(id) ? id : UNKNOWN_WORD)

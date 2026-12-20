@@ -33,6 +33,8 @@ export type Workspace = {
   name: string
   // What the team is building (D-082), for people and the assistant.
   description?: string
+  // What it is for (D-530): its use cases' ids (model/shapes.ts USE_IDS); none kept, testing an idea (model/uses.ts).
+  uses?: string[]
   // Who created it. Authority comes from `roles` (D-098); this never changes.
   ownerId: string
   memberIds: string[]

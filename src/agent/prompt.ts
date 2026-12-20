@@ -8,7 +8,7 @@
 // app); and `npm run eval:quick` passes.
 import { oneLine } from './read/text'
 import { SKILL_LINES } from './skills'
-import { typesInOrder } from '../model/cardTypes'
+import { shownSix } from '../model/cardTypes'
 
 // The card types as the pack gives them (D-499): those made from `+` in the flow's order, the ones tested with
 // evidence, the one with regions and a list of its own; then what holds cards. Written to read as the six did.
@@ -16,7 +16,7 @@ const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eig
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const and = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`)
 function cardTypesLine(): string {
-  const made = typesInOrder().filter((t) => !t.abilities.holds)
+  const made = shownSix().filter((t) => !t.abilities.holds)
   const tested = made.filter((t) => t.abilities.status).map((t) => t.plural)
   const listed = made.flatMap((t) => {
     const list = t.lists.find((l) => l.onFace)
@@ -28,7 +28,7 @@ function cardTypesLine(): string {
     ...listed,
   ].filter(Boolean).join(' ')
 }
-const holdsLine = () => typesInOrder().filter((t) => t.abilities.holds).map((t) => `A ${t.name} groups cards. `).join('')
+const holdsLine = () => shownSix().filter((t) => t.abilities.holds).map((t) => `A ${t.name} groups cards. `).join('')
 
 export type PromptSection = { title: string; body: string }
 

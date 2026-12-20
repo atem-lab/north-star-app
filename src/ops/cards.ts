@@ -2,7 +2,7 @@
 // same writes data/cards.ts made before it wrapped them. Every cascade is read from the snapshot (R5), never passed in.
 import { CARD, CARD_TYPES, TITLE_MAX, type AnyType, type Card, type CardFields, type CardType } from '../model/cards'
 import { type Edge, type EdgeKind } from '../model/edges'
-import { hasOwnList, isScored, linkKindFor, typeCan, typeDef } from '../model/cardTypes'
+import { hasOwnList, isScored, linkKindFor, typeCan, typeDef, shownHolder, shownSix } from '../model/cardTypes'
 import { CANVAS, kindOf, type Label } from '../model/labels'
 import { labelBox } from '../model/labelBox'
 import { TEXT_NAMES } from './text'
@@ -69,6 +69,9 @@ export function createCard(ctx: OpCtx, args: CreateCardArgs): Plan {
   const own = isOwnTypeId(args.type)
   if (!CARD_TYPES.includes(args.type as CardType) && !own)
     refuse(OP, `${String(args.type)} isn't a card type`, `use one of ${CARD_TYPES.join(', ')}, a workspace type's id (ct-…), or make one with create_card_type (a package: create_package)`)
+  // One of the six this workspace doesn't use (D-530): its use cases don't bring it and none of its cards are left.
+  if (!own && !shownSix().some((t) => t.id === args.type))
+    refuse(OP, `this workspace has no ${String(args.type)}s`, `its use cases don't bring them: use a type the map lists, or make one with create_card_type`)
   if (own && !ctx.ws.cardTypes?.some((t) => t.id === args.type))
     refuse(OP, `${String(args.type)} isn't a card type of this workspace`, 'make it first with create_card_type (earlier in this batch), or use a type the map lists')
   const h = handleOf(args)
@@ -223,6 +226,7 @@ export type CreatePackageArgs = { cards: string[]; plane?: string; name?: string
 
 export function createPackage(ctx: OpCtx, args: CreatePackageArgs): Plan {
   const op = 'create_package'
+  if (!shownHolder()) refuse(op, 'this workspace has no packages', 'its use cases don\'t bring them: a type of its own that holds cards (create_card_type with holds) groups them')
   const members = args.cards.map((id) => cardIn(ctx, op, id))
   if (!members.length) refuse(op, 'a package needs cards', 'name the cards it holds')
   const plane = args.plane ?? members[0].pieceId

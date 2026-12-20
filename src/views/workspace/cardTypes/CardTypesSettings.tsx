@@ -2,7 +2,7 @@
 // Founder pack's six then the workspace's own after those they link to (D-517), each with its sign and how many cards are of it (what it's for is in the window); `open`
 // shows it in the card types window over Settings (Escape back here). An owner or editor names a new one from here too.
 import { useWs } from '../canvas/context'
-import { inFlow, typesInOrder } from '../../../model/cardTypes'
+import { inFlow, shownSix } from '../../../model/cardTypes'
 import { ownTypeDef } from '../../../model/ownTypes'
 import type { CardTypeDef } from '../../../model/cardTypes'
 import { plural } from '../../../model/words'
@@ -39,7 +39,7 @@ export function CardTypesSettings({ editor }: { editor: boolean }) {
   )
   return (
     <>
-      <Section label="Founder pack">{typesInOrder().map(row)}</Section>
+      {shownSix().length > 0 && <Section label="Founder">{shownSix().map(row)}</Section>}
       <Section
         label="made here"
         count={own.length}

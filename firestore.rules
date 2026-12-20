@@ -550,6 +550,11 @@ service cloud.firestore {
       return d.name is string && d.name.size() > 0 && d.name.size() <= 200;
     }
 
+    // What a workspace is for (D-530, docs/specs/bundles.md): its use cases, each bringing a bundle of card types.
+    function validUses(d) {
+      return !('uses' in d) || (d.uses is list && d.uses.size() <= 4 && d.uses.hasOnly(['idea', 'build', 'learn', 'sell']));
+    }
+
     match /workspaces/{wid} {
       // Members only. Invited people read their invite (`invites/` below: the name and member count), never this doc,
       // which holds the invite code and the roles (D-323; invited addresses only in invites/, D13).
@@ -563,16 +568,18 @@ service cloud.firestore {
         && request.resource.data.roles[request.auth.uid] == 'owner'
         && request.resource.data.inviteCode is string
         && !('invitedEmails' in request.resource.data)
+        && validUses(request.resource.data)
         && optText(request.resource.data, 'description', 1000);
 
       allow update: if editing() || joiningByInvite() || leaving() || ownerManaging();
 
       allow delete: if roleIn(resource.data) == 'owner';
 
-      // Owners and editors rename it and say what it's building.
+      // Owners and editors rename it, say what it's building and what it is for (D-530).
       function editing() {
         return roleIn(resource.data) in ['owner', 'editor']
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'description'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'description', 'uses'])
+          && validUses(request.resource.data)
           && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['name']) || validName(request.resource.data))
           && optText(request.resource.data, 'description', 1000);
       }
@@ -583,6 +590,7 @@ service cloud.firestore {
         return roleIn(resource.data) == 'owner'
           && request.resource.data.ownerId == resource.data.ownerId
           && validRoles(request.resource.data)
+          && validUses(request.resource.data)
           && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['name']) || validName(request.resource.data))
           && optText(request.resource.data, 'description', 1000)
           // Invited addresses aren't kept here any more (D13): an old list may only stay as it was, or go.

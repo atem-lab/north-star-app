@@ -16,7 +16,7 @@ import { TEXT_ICON } from '../../../ui/icons/kinds'
 import { linkTone } from '../plane/PlaneLinks'
 import { clipboard, copyThese, deleteHere, onPlane, packageThese, pasteCopies, pasteSame, selectedIds, setSelection } from './selection'
 import { foldsOf } from '../../../model/cardInside'
-import { addableTypes, holderType, firstOwnType, isKnownType, typeCan, typeDef, typesInOrder, typeWord } from '../../../model/cardTypes'
+import { addableTypes, holderType, shownHolder, firstOwnType, isKnownType, typeCan, typeDef, typesInOrder, typeWord } from '../../../model/cardTypes'
 import { TypeIcon } from '../../../ui/primitives/TypeIcon'
 import { TypeMark } from '../cards/TypeMark'
 import { plural } from '../../../model/words'
@@ -71,7 +71,7 @@ function several(c: Ctx, n: number): PromptEntry[] {
     { key: 'copy', label: 'copy them', quick: true, icon: icon(CopyIcon), onSelect: () => copyThese(picked, texts, c.edges) },
     ...(c.editor
       ? [
-          ...(packable.length
+          ...(packable.length && shownHolder()
             ? [{ key: 'pkg', label: `package ${packable.length === picked.length ? 'these' : `the ${packable.length} cards`}`, icon: createElement(TypeIcon, { name: holderType().icon }), letter: 'p', tone: holderType().tone, onSelect: () => setSelection([packageThese(c.wid, packable, c.all)]) }]
             : []),
           { key: 'dup', label: 'duplicate them', quick: true, icon: icon(DuplicateIcon), letter: 'd', onSelect: () => setSelection(copyCards(c.wid, c.plane, picked, c.edges, by2(), texts)) },

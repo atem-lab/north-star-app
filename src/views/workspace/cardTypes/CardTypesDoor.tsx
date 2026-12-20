@@ -6,7 +6,7 @@
 import { useEffect } from 'react'
 import { useCanvasView, NEW_TYPE } from '../canvas/viewStore'
 import { useWs } from '../canvas/context'
-import { typesInOrder } from '../../../model/cardTypes'
+import { shownSix } from '../../../model/cardTypes'
 import { ownTypeDef } from '../../../model/ownTypes'
 import { bringInPage, cardTypeWindow } from './cardTypes.parts'
 import { PartView } from '../../../ui/patterns/PartView'
@@ -26,7 +26,7 @@ export function CardTypesDoor({ editor }: { editor: boolean }) {
     <PartView of={cardTypeWindow}>
       {(m) => (
         <m.CardTypeWindow
-          pack={typesInOrder()}
+          pack={shownSix()}
           own={docs.map(ownTypeDef)}
           stored={docs}
           edit={
