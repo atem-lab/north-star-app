@@ -62,6 +62,7 @@ export function SidePanel({ kind, tone, title, under, label, of, name, reopen, o
       behind={useBehind(id)}
       label={label}
       onClose={letGo}
+      givesWay
       data-learn="card-panel"
       style={{ ['--tone' as string]: tone ?? 'var(--accent-magenta)' }}
     >

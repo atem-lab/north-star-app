@@ -19,6 +19,9 @@ git), every pick on at once. How it is tested: [panels-test.md](panels-test.md).
   in), no numbers and no rules with numbers; links grouped by what they mean. What's empty is one `Add` row at the end.
 - The right column holds only the thing you opened, no tabs (D-527, the user, 2026-12-20: "sağ panelde sadece açtığım
   kart olsun"): a card picked after another takes its place. The agent is none of it.
+- In a narrow window (D-533, the user, 2026-12-22: "dar pencerede ilk sütun kapansın"): a column opened on one side that
+  would leave less canvas between the two than a panel is wide closes the one on the other side; a place as the page
+  never gives way.
 
 **A place (Talk, Tasks, Docs) and its page**
 - The column's list stays where it is; its right edge moves across and pushes the canvas off, and the page fills the

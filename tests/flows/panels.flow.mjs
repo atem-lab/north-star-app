@@ -152,26 +152,21 @@ export default [
     },
   },
   {
-    name: "2.6 Tasks and a card's panel together, each closed",
+    name: "2.6 Tasks and a card's panel in a narrow window: Tasks gives way to the panel, which closes back to the canvas",
     stage: 'plane-focus',
     async run(f) {
+      // 960 px: both would leave less canvas than a panel is wide, so the column there first gives way (D-533); both
+      // together in a wide window: narrowColumns.situation.ts.
       await f.click(PLACES[1].button)
       await f.tick(OPEN)
-      // With a column on the left only, the sheet's right edge is the window's.
-      const alone = await sheet(f)
+      await f.expect('Tasks open', (s) => s.place === 'tasks' && s.columns.length === 1 && s.columns[0] === 'Tasks')
       await f.click(CARD)
       await f.tick(OPEN)
-      await f.expect('both columns', (s) => s.place === 'tasks' && s.cardSelected === 'r-greasy' && s.columns.length === 2 && s.columns.every((c) => !c.endsWith('(leaving)')))
-      const both = await sheet(f)
-      if (!(both.x0 === alone.x0 && both.x1 > alone.x1)) throw new Error(`the sheet isn't drawn back from both sides ${JSON.stringify(both)}`)
+      await f.tick(LEAVE)
+      await f.expect("the card's panel alone, Tasks gone", (s) => !s.place && s.cardSelected === 'r-greasy' && s.columns.length === 1 && s.columns[0] !== 'Tasks')
       await f.click('aside[role=dialog] button[aria-label="close"]')
       await f.tick(LEAVE)
-      await f.expect("the card's panel gone, Tasks still there", (s) => !s.cardSelected && s.place === 'tasks' && s.columns.length === 1 && s.columns[0] === 'Tasks')
-      const back = await sheet(f)
-      if (back.x0 !== alone.x0 || back.x1 !== alone.x1) throw new Error(`the sheet isn't back to Tasks' alone ${JSON.stringify({ alone, back })}`)
-      await f.click(PLACES[1].close)
-      await f.tick(LEAVE)
-      await f.expect('Tasks gone too, still in focus', (s) => !s.place && s.columns.length === 0 && s.focused)
+      await f.expect('nothing docked, still in focus', (s) => !s.cardSelected && s.columns.length === 0 && s.focused)
       await sheetHome(f, 'after both')
     },
   },

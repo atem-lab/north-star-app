@@ -14,7 +14,7 @@
 // even with no column, so the canvas keeps its middle in what's left of the window (D-435) and nothing lands under it.
 // The layers outlive the columns: when the last one leaves, the sheet still has to travel back.
 // Who reads them says so with `data-sheet`, and they are a rule for those, never on the root (pageValues.ts).
-import { useLayoutEffect, type RefObject } from 'react'
+import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { isReducedMotion } from '../../state/motion'
 import { DUR } from './motionTokens'
 import { forgetTokens, tokenPx } from '../../styles/cssToken'
@@ -23,7 +23,8 @@ import styles from './Sheet.module.css'
 
 type Side = 'right' | 'left'
 
-const columns = new Map<HTMLElement, Side>()
+// Each docked column by its side, and what closes it when it gives way to one opened on the other side.
+const columns = new Map<HTMLElement, { side: Side; way: { current?: () => void } }>()
 let rails = 0
 let spines = 0
 let layers: HTMLElement[] | null = null
@@ -92,7 +93,7 @@ function measure() {
   // the window's edge covers them, as it always did.
   const railW = tokenPx('--sheet-rail-w')
   let covered = false
-  for (const [el, side] of columns) {
+  for (const [el, { side }] of columns) {
     const r = el.getBoundingClientRect()
     if (side === 'right') right = Math.max(right, window.innerWidth - r.left)
     else {
@@ -158,15 +159,25 @@ if (typeof MutationObserver !== 'undefined')
     if (columns.size || spines) measure()
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-spine'] })
 
+// Less canvas left between a left and a right column than a panel is wide (a narrow window): the column on the other
+// side gives way to the one just opened, if it may (the user, 2026-12-22: "dar pencerede ilk sütun kapansın").
+function makeRoom(side: Side) {
+  if (window.innerWidth - edges.x0 - edges.x1 >= tokenPx('--panel-w')) return
+  for (const c of columns.values()) if (c.side !== side && c.way.current) queueMicrotask(c.way.current)
+}
+
 // A docked column is on the ground while `present` (false as soon as it starts leaving, so the sheet comes back as it
-// breaks apart, not after).
-export function useSheetColumn(ref: RefObject<HTMLElement | null>, side: Side, present = true) {
+// breaks apart, not after). `givesWay`: how it closes when one opened on the other side leaves too little canvas.
+export function useSheetColumn(ref: RefObject<HTMLElement | null>, side: Side, present = true, givesWay?: () => void) {
+  const way = useRef(givesWay)
+  way.current = givesWay
   useLayoutEffect(() => {
     const el = ref.current
     if (!el || !present) return
-    columns.set(el, side)
+    columns.set(el, { side, way })
     watch?.observe(el)
     measure()
+    makeRoom(side)
     return () => {
       columns.delete(el)
       watch?.unobserve(el)

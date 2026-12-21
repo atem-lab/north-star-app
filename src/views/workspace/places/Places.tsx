@@ -153,6 +153,8 @@ export function PlaceEdge({ place }: { place: Place }) {
 
 function PlaceColumn({ place, head = true, children }: { place: Place; head?: boolean; children: ReactNode }) {
   const width = usePlace((s) => s.width)
+  // Beside the canvas it gives way in a narrow window; as the page (the canvas pushed off on purpose) it never does.
+  const page = usePlace((s) => s.page)
   return (
     <EdgeColumn
       side="left"
@@ -160,6 +162,7 @@ function PlaceColumn({ place, head = true, children }: { place: Place; head?: bo
       width={width ? `${width}px` : undefined}
       label={PLACE_NAME[place]}
       onClose={closePlace}
+      givesWay={!page}
       className={styles.column}
       data-learn={`place-${place}`}
       data-off-space
