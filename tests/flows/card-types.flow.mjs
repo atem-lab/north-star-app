@@ -496,7 +496,7 @@ export default [
     },
   },
   {
-    name: '9 card types brought in: a pack in one undo step, one kept among yours and brought back once deleted',
+    name: '9 card types brought in: selling ticked in one undo step (D-530), one kept among yours and brought back once deleted',
     seed: ABLE,
     open: lunchFocus,
     async run(f) {
@@ -506,13 +506,13 @@ export default [
       await openPlus(f)
       await f.click(`${MENU} [data-key="types"]`)
       await f.until('the card types window is open', () => lists('+ bring types in'), 10000)
-      await press(f, '+ bring types in')
-      await f.until('it offers the packs', () => lists('sales'))
-      await press(f, 'sales')
+      await press(f, 'what you do here')
+      await f.until('it offers the use cases', () => f.read(() => !!document.querySelector('[role=dialog] [data-value="sell"]')))
       const n = await steps(f)
-      await f.until('it offers the sales pack', () => lists('bring in 3 types'))
-      await press(f, 'bring in 3 types')
-      await f.until('the three are here, shown, one undo step', async () => (await view(f)).typesOpen === 'ct-account' && (await lists('deals')) && (await lists('objections')) && (await steps(f)) === n + 1, 5000)
+      // The page comes cell by cell on the flow's clock: whole before it is pressed.
+      await f.tick(600)
+      await f.click('[role=dialog] [data-value="sell"]')
+      await f.until('the three are here, listed, one undo step', async () => (await view(f)).typesOpen === '+uses' && (await lists('deals')) && (await lists('objections')) && (await steps(f)) === n + 1, 5000)
 
       // Crew has a card: its page keeps a copy; Deals has none, so it can be kept, deleted and brought back.
       await press(f, 'deals')
@@ -526,7 +526,7 @@ export default [
       await f.until('the window closed', async () => !(await view(f)).typesOpen && (await f.count(WINDOW)) === 0)
       await undo(f)
       await openPlus(f)
-      await f.until('⌘Z took the pack back', async () => (await f.count(`${MENU} [data-key="ct-crew"]`)) > 0 && (await f.count(`${MENU} [data-key="ct-deal"]`)) === 0, 5000)
+      await f.until('⌘Z took selling back', async () => (await f.count(`${MENU} [data-key="ct-crew"]`)) > 0 && (await f.count(`${MENU} [data-key="ct-deal"]`)) === 0, 5000)
       await f.click(`${MENU} [data-key="types"]`)
       await f.until('the window again', () => lists('+ bring types in'), 5000)
       await press(f, '+ bring types in')

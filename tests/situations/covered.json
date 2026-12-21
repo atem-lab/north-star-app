@@ -9,6 +9,7 @@
  "action:make * *:refused",
  "action:move a folder:refused",
  "action:remove a row:refused",
+ "action:what this workspace is for: *:refused",
  "call:glanceMe:fails",
  "call:glanceMe:slow",
  "call:lookLink:fails",

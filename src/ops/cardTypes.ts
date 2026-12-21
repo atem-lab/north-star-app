@@ -231,7 +231,7 @@ export type UpdateCardTypeArgs = FieldSteps & {
 // every card in the same step, by path. One undo step; nothing written when nothing changes.
 export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
   const had = (ctx.ws.cardTypes ?? []).find((t) => t.id === args.type)
-  if (!had) refuse(UPDATE, `${String(args.type)} isn't a card type of this workspace`, isOwnTypeId(args.type) ? 'make it first with create_card_type' : "the Founder pack's six can't be changed; a workspace's own type's id starts with ct-")
+  if (!had) refuse(UPDATE, `${String(args.type)} isn't a card type of this workspace`, isOwnTypeId(args.type) ? 'make it first with create_card_type' : "the Founder bundle's six can't be changed; a workspace's own type's id starts with ct-")
   if ('fields' in (args as Record<string, unknown>)) refuse(UPDATE, 'fields are changed by steps, not as a list', 'name each field by its key: add, rename, drop, turn, place, choices, order')
   const patch: Record<string, unknown> = {}
   if (args.name !== undefined) {
@@ -533,7 +533,7 @@ const DROP = 'delete_card_type'
 // deleted first. One undo step.
 export function deleteCardType(ctx: OpCtx, args: { type: string }): Plan {
   const had = (ctx.ws.cardTypes ?? []).find((t) => t.id === args.type)
-  if (!had) refuse(DROP, `${String(args.type)} isn't a card type of this workspace`, "the Founder pack's six stay; a workspace's own type's id starts with ct-")
+  if (!had) refuse(DROP, `${String(args.type)} isn't a card type of this workspace`, "the Founder bundle's six stay; a workspace's own type's id starts with ct-")
   const n = ctx.ws.cards.filter((c) => c.type === had.id).length
   if (n) refuse(DROP, `${n} card${n === 1 ? ' is' : 's are'} ${had.name}`, 'delete them first, or give them another type')
   // The other types' links to it go with it, so undo brings both back.
