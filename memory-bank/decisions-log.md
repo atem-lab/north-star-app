@@ -9714,3 +9714,16 @@ süper olur".
 **Alternatives.** B: pick cards first (today's package); C: a collecting card cards are dropped on.
 **Plan.** docs/specs/holders.md, six steps; step 1 (the data, `create_package` any holder type, drawn or empty) built
 2026-12-21, test:rules 1097/0.
+
+### D-532 · 2026-12-22 · A site kept live; a link's card says it works here
+**Context:** testing media M2 in the real app the user asked why a site that works on the canvas is a card until `use it`
+("belki ben bütün siteyi canvasa açmak istiyorum"), and couldn't tell which links work there at all. Preview
+`.demo/sites-live/` (port 5471): how a card says it (A, B, C), tools with no picture, sizes; then K1–K3 for staying live.
+**Decision:** K1: `keep live` on a usable site's spine and band keeps it live whenever it's on the screen, in this
+browser (localStorage, up to 30 remembered), not in use until pressed; off the screen still, back when seen; a new tab
+too; only into room (three live), never sending another still; `still` lets it go; not for videos. For the card: A, a
+`live` tag in its corner and `use it here` at its foot on a site that works here, `open ↗` alone on one that doesn't; a
+tool with no picture shows its name big with what it does; every link's card the same size.
+**User:** "A seçeneği, araç adı büyük, hepsi aynı boy" · "keep it live seçeneğini yap".
+**Alternatives:** live by itself whenever on the screen (K2: heavy, visits every site unasked); a shared setting so
+everyone gets it live (K3, kept for later); B (a big button over the picture), C (a line at the foot).
