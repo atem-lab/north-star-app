@@ -50,6 +50,9 @@ function lift(a: Area, left: number, right: number): number {
   return Math.max(a.foot, ...docks.map((d) => a.H - d.top))
 }
 
+// How far up from the window's foot the orb's corner reaches: the orb stands over the docks under it (`--orb-lift`).
+const orbTop = (a: Area) => lift(a, a.x1 - a.orb, a.x1) + a.orb
+
 function rectFor(dock: Dock, a: Area): Rect {
   const least = tokenPx('--size-sm')
   const wide = tokenPx('--agent-w')
@@ -58,7 +61,7 @@ function rectFor(dock: Dock, a: Area): Rect {
     const width = Math.min(tokenPx('--agent-side-w'), room - 2 * a.gap)
     const left = dock === 'left' ? a.x0 + a.gap : a.x1 - a.gap - width
     const up = lift(a, left, left + width) + a.gap
-    return { left, width, top: a.gap, bottom: dock === 'right' ? Math.max(up, a.foot + a.orb) : up }
+    return { left, width, top: a.gap, bottom: dock === 'right' ? Math.max(up, orbTop(a)) : up }
   }
   const lo = a.x0 + a.gap
   const beside = a.x1 - a.orb - lo
@@ -67,13 +70,13 @@ function rectFor(dock: Dock, a: Area): Rect {
   const width = over ? room - 2 * a.gap : Math.min(wide, beside)
   const left = over ? lo : Math.max(lo, Math.min(a.x1 - a.orb - width, a.x0 + room / 2 - width / 2))
   const up = lift(a, left, left + width) + a.gap
-  const home = { left, width, top: null, bottom: over ? Math.max(up, a.foot + a.orb) : up }
+  const home = { left, width, top: null, bottom: over ? Math.max(up, orbTop(a)) : up }
   if (dock === 'home') return home
   const { x, y } = useBoxPlace.getState()
   const bottom = Math.max(a.foot + a.gap, Math.min(a.H - a.gap - least, y))
   // Low enough to reach the orb's corner, it stops beside it.
-  const right = bottom < a.foot + a.orb && !over ? a.x1 - a.orb : a.x1 - a.gap
-  return { ...home, left: Math.max(lo, Math.min(right - width, x)), bottom: over ? Math.max(bottom, a.foot + a.orb) : bottom }
+  const right = bottom < orbTop(a) && !over ? a.x1 - a.orb : a.x1 - a.gap
+  return { ...home, left: Math.max(lo, Math.min(right - width, x)), bottom: over ? Math.max(bottom, orbTop(a)) : bottom }
 }
 
 function write(el: HTMLElement, dock: Dock, r: Rect, a: Area) {
