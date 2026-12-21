@@ -241,6 +241,59 @@ export default [
     },
   },
   {
+    name: 'a made type that holds cards, folded by its band, lays them out again from its card (the user, 2026-12-21)',
+    seed: { ...ABLE, cards: [{ ...ABLE.cards[0], memberIds: ['c-office', 'i-preorder'] }, ABLE.cards[1]] },
+    open: lunchFocus,
+    async run(f) {
+      seeded(f)
+      const crew = `[data-target="card:${f.ids.cards['Kitchen crew']}"]`
+      await f.until('its band is drawn', async () => (await f.count(`${crew} [data-learn="package-band"]`)) > 0)
+      await f.tick(600)
+      await f.click(`${crew} button[title="fold its members into it"]`)
+      await f.until('folded', () => f.read((sel) => !document.querySelector(`${sel} [data-learn="package-band"]`), crew))
+      await f.tick(600)
+      const out = `${crew} button[title="lay what it holds out on the plane"]`
+      await f.until('its card offers + 2 inside', async () => (await f.count(out)) > 0, 3000)
+      await f.click(out)
+      await f.until('laid out again, its band back', async () => (await f.count(`${crew} [data-learn="package-band"]`)) > 0, 3000)
+    },
+  },
+  {
+    name: 'a made type that holds cards, folded while empty: a card picked into it from its panel can be laid out (the user, 2026-12-21)',
+    seed: {
+      ...ABLE,
+      cardTypes: [{ ...CREW, fields: [{ key: 'when', label: 'When', kind: 'text', show: 'face' }, { key: 'state', label: 'State', kind: 'choice', options: ['planned', 'out'], show: 'face' }] }, SUPPLIER],
+      cards: [{ ...ABLE.cards[0], folded: true, values: { when: 'March', state: 'planned' } }, ABLE.cards[1]],
+    },
+    open: lunchFocus,
+    async run(f) {
+      seeded(f)
+      const crew = `[data-target="card:${f.ids.cards['Kitchen crew']}"]`
+      await openPanel(f, 'Kitchen crew')
+      await f.click(`${PANEL} button::-p-text(+ card)`)
+      await f.tick(400)
+      await f.page.keyboard.type('Office workers')
+      await f.tick(300)
+      await f.key('Enter')
+      await f.until('Office workers is in what it holds', () => panelSays(f, 'Office workers'), 5000)
+      await f.tick(600)
+      const band = `${crew} [data-learn="package-band"]`
+      const out = `${crew} button[title="lay what it holds out on the plane"]`
+      // Its `+ 1 inside` seen on its face, not pushed under it by the face's own rows (the user found it gone).
+      const seen = (sel) =>
+        f.read((sel) => {
+          const b = [...document.querySelectorAll(sel)].at(-1)
+          if (!b) return false
+          const r = b.getBoundingClientRect()
+          const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+          return !!at && b.contains(at)
+        }, sel)
+      await f.until('its card shows + 1 inside', () => seen(out), 3000)
+      await f.click(out)
+      await f.until('laid out, its band drawn', async () => (await f.count(band)) > 0, 3000)
+    },
+  },
+  {
     name: "4.4 a type that holds cards: its card's panel picks two, each one undo step",
     seed: ABLE,
     open: lunchFocus,

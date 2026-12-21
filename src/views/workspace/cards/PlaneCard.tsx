@@ -150,10 +150,12 @@ function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, 
         )}
         {filling && typeCan(card.type, 'status') ? <SoftValue ch={5} /> : facts?.proof && <ProofCells proof={facts.proof} />}
       </span>
-      <p className={styles.title} data-empty={!card.title || undefined} data-lines={shown.length > 1 ? 1 : inside || tags.length || shown.length ? 2 : 3} data-inside={inside || undefined}>
+      <p className={styles.title} data-empty={!card.title || undefined} data-lines={shown.length > 1 && !inside ? 1 : inside || tags.length || shown.length ? 2 : 3} data-inside={inside || undefined}>
         {title || cardPlaceholder(card.type)}
       </p>
-      {shown.length > 0 && (
+      {/* Folded, or its list open, it shows what's inside in their place: the rows inside are laid from the card's top
+          (cardInside.ts), and the face's rows would push its foot (`+ N inside`) off the card. */}
+      {shown.length > 0 && !inside && (
         <span className={styles.values}>
           {shown.map((r) => (
             <span key={r.key} className={styles.value}>
