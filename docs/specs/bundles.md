@@ -76,7 +76,7 @@ Each its own commit, checked (tsc, unit, gallery, flows, situations, check:kit, 
 | 1 | **Done 2026-12-21.** The signs into the catalog, in Çizgi: src/ui/icons/types.tsx. |
 | 2 | **Done 2026-12-21.** The `+` menu's (and the right-click's `add here`) faces and bundle heads (the kit's `face` and `group` on a square); `TypeMark` a face too; `bundle` on an own type (rules, test:rules 1093/0), a bundle's types carry it. |
 | 3 | **Done 2026-12-21.** `uses` on the workspace (rules, test:rules 1092/0), the six shown by it (`shownSix`, `shownHolder`: the `+`, the right-click, the window's door, Settings, a card's retype, the agent's prompt, map and ops). |
-| 4 | The window's `What you do here` page, ticking and unticking (§3), Settings' row, the `+` door. |
-| 5 | The new workspace's tile (C2), the first visit's too. |
-| 6 | Words (bundle), lessons (card-types v3, a page for use cases; the welcome when no card type is there), what's new, flows, situations, docs (PRODUCT.md, ARCHITECTURE.md, card-types.md). |
-| 7 | The rules' deploy, asked first. |
+| 4 | **Done 2026-12-21.** The window's `What you do here` page (UsesPage, UsesLive), ticking and unticking (`set_use_cases`, src/ops/uses.ts, one undo step; the workspace doc's `uses` tracked in history and taken by validate), Settings' row and lists by bundle, the `+` door; `bring types in` keeps only mine and another workspace. |
+| 5 | **Done 2026-12-21.** The new workspace's tile (C2), the first visit's too: StartWith in the `packs` part (soft while it comes; failed, the workspace is still made, testing an idea), `createWorkspace(…, uses)`, `startWith` the bundles in one batch. |
+| 6 | **Done 2026-12-21.** Words (bundle), the card-types lesson v8 (`What you do here` in place of `Bring some in`), what's new `2026-12-21-uses`, the bring-in flow, eight situations (check:situations 156/0, check:flows 90/0), docs. Left: the welcome when no card type is there (not needed while a new workspace starts testing an idea). |
+| 7 | The rules' deploy (validUses, `bundle` on a type), asked first. Then the budgets: a workspace ~965 of 959 KB, right after ~680 of 678, `card types: bringing in` 7.3 of 6, `packs` 3.9 of 3 (most from chunks split for code now shared), the user's call. |

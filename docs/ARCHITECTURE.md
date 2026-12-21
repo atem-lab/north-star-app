@@ -106,12 +106,15 @@ workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), m
                         an own type's that holds cards, D-499 phase 4.1),
                         criteria?[{id, text}] (≤ 8, a feature's, D-133), values {key: value} (≤ 24: the type's own fields,
                         a competitor's name, pricing, regions…, by key), createdAt, updatedAt     (D-499 §5.2, D-502)
-                        A card's type is data (D-499, docs/specs/card-types.md): the six are the Founder pack
+                        A card's type is data (D-499, docs/specs/card-types.md): the six are the Founder bundle
                         (src/model/packs/founder.ts), each a `CardTypeDef` (src/model/cardTypes.ts) with its fields, lists,
                         abilities, face, panel, role and relations; a workspace's own types are `cardTypes` docs read into
                         the same shape (src/model/ownTypes.ts), that workspace's alone. Code asks the type (`typeDef`,
                         `typeCan`, `hasRole`, `hasField`, `faceList`, `linkKindFor`), never its name; check:kit's `typeName`
                         refuses a name test. A card whose type isn't there reads as `unknown type`, never thrown on.
+                        What a workspace is for is its doc's `uses` (D-530, docs/specs/bundles.md): each use case brings a
+                        bundle; the six shown while it tests an idea or has their cards (`shownSix`), the others its own types
+                        with `bundle` (src/ops/uses.ts ticks and unticks them in one undo step).
                         Written through one door (`apply`, ops/firestore.ts), the six's fields renamed by the move
                         (src/model/cardMove.ts); read back through it (fromDocs.ts), so code sees one shape either way.
   (a person's kept types, the same shape: users/{uid}/cardTypes/{ct-…}, theirs alone, D-522)

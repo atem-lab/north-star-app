@@ -21,6 +21,16 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-21-uses',
+    date: '2026-12-21',
+    title: 'Say what a workspace is for',
+    items: [
+      // D-530: use cases bring bundles of card types; the + menu by bundle.
+      { title: 'What you do here', tab: 'uses', line: 'Tick what a workspace is for: test an idea, build, learn from people, sell. Each brings its card types; a new one asks too.', scene: 'kind-types', lessons: ['card-types'] },
+      { title: 'Types by bundle', tab: 'bundles', line: 'The + menu shows card types as small cards under their bundles’ names, in new signs.', scene: 'kind-types', lessons: [] },
+    ],
+  },
+  {
     id: '2026-12-20-type-like',
     date: '2026-12-20',
     title: 'Your own types, at work',

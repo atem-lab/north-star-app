@@ -9695,4 +9695,6 @@ face ile bundle başlıkları. B -> use cases. C -> use case'ler olsun. Çizgi �
 **Alternatives:** the menu as rows with the card's badge (A3) or the card drawn (A4); a shop of bundle covers (B1,
 recommended) or a second column from the `+` (B3); only the name at the door with a box on the canvas (C1), or two
 steps (C3); the six always there (recommended; the user chose otherwise).
+**Built 2026-12-21 (steps 1–6, not pushed):** the signs, the `+` menu's faces under bundles, `uses` and the six shown by it, the window's `what you do here` (one undo step), the new workspace's tile, words, the lesson v8, what's new, situations and flows. Step 7, the rules' deploy, and the budgets (a workspace ~965 of 959 KB, right after ~680 of 678) wait for the user.
+
 **Not yet:** a bundle made by people and shared; the agent suggesting a use case (D-499's to-do).
