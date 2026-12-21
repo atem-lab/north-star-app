@@ -9727,3 +9727,15 @@ tool with no picture shows its name big with what it does; every link's card the
 **User:** "A seçeneği, araç adı büyük, hepsi aynı boy" · "keep it live seçeneğini yap".
 **Alternatives:** live by itself whenever on the screen (K2: heavy, visits every site unasked); a shared setting so
 everyone gets it live (K3, kept for later); B (a big button over the picture), C (a line at the foot).
+
+### D-533 · 2026-12-22 · Built (the user, panels test part 8: "dar pencerede ilk sütun kapansın"): in a narrow window the first column gives way
+**What.** A place beside the canvas (Talk, Tasks, Docs) and the right column (a card's or a task's panel) open together
+in a narrow window left almost no canvas between them: at 720 px none at all, the agent's box over the panel and its orb
+in Docs. Now a column opened on one side that would leave less canvas between the two than a panel is wide
+(`--panel-w`, 400 at 100 %) closes the column on the other side, the one there first.
+**Rules.**
+- Only when a column opens (never as the window is narrowed later: nothing closes under the hand).
+- A column says it may give way (`EdgeColumn`'s `givesWay`, through `useSheetColumn`, sheet.ts' `makeRoom`): the right
+  column and a place beside the canvas; a place as the page never does (its canvas is pushed off on purpose).
+**Alternatives.** The box in the middle of the window over both columns; leaving it as it was (rare).
+**Held by.** narrowColumns.situation.ts (1100 px: Docs gives way; 1440: both stay).
