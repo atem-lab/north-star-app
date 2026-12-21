@@ -9,5 +9,6 @@ import { useRightColumn } from '../ui/foundation/rightColumn'
 import { usePlace } from '../views/workspace/places/placeStore'
 import { useThreadView } from '../views/workspace/threads/threadView'
 import { holdRest, isWhole } from '../state/whole'
+import { useLive } from '../views/workspace/documents/live'
 
-;(window as unknown as { __flow: unknown }).__flow = { signIn, seed, stores: { useCanvasView, usePlace, useThreadView, useRightColumn, useHistory }, whole: isWhole, holdRest: () => holdRest(true), letRest: () => holdRest(false) }
+;(window as unknown as { __flow: unknown }).__flow = { signIn, seed, stores: { useCanvasView, usePlace, useThreadView, useRightColumn, useHistory, useLive }, whole: isWhole, holdRest: () => holdRest(true), letRest: () => holdRest(false) }

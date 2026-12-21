@@ -291,6 +291,11 @@ going still; one off the screen goes still by itself. Too small on the screen to
 opens its focus.
 - **In focus** the site fills the page over its dock (`open`, `unfocus` last), in use at once.
 - Live is yours alone, in this tab: never written, never shown to others, gone with a reload. Viewers may use one.
+- **Kept live** (D-532, found testing in the real app: "belki bütün siteyi canvasa açmak istiyorum"): `keep live` on the
+  spine (and in the band) keeps a site live whenever it's on the screen, in this browser alone (`north-star.live-kept`),
+  the pointer still the canvas's until it is used. Off the screen it goes still and comes back when seen again; a new
+  tab or a reload brings it back live. Kept ones come only into room (three live at most) and never send another still;
+  `still` lets it go. Not a video (it would play). Not shared: each person keeps their own (a shared setting, K3, later).
 
 **Safety.** The frame is sandboxed: scripts, forms, pop-ups and its own origin's storage, never our page's address, no
 modals or downloads; only our site's name goes to it, never the workspace's path (`strict-origin-when-cross-origin`).

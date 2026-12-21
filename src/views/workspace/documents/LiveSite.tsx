@@ -11,7 +11,7 @@ import { useDismiss } from '../../../ui/foundation/useDismiss'
 import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Spinner } from '../../../ui/primitives/Spinner'
-import { goStill, letGo, putInUse, useLive } from './live'
+import { goStill, keepLive, letGo, offScreen, putInUse, useLive } from './live'
 import { pauseSound, useSound } from './playing'
 import styles from './LiveSite.module.css'
 
@@ -70,6 +70,7 @@ function useOneSound(d: Doc & { url: string }, quiet: () => void) {
 
 export function LiveSite({ id, d }: { id: string; d: Doc & { url: string } }) {
   const inUse = useLive((s) => s.inUse === id)
+  const kept = useLive((s) => s.kept.includes(id))
   const root = useRef<HTMLDivElement>(null)
   useOneSound(d, () => goStill(id))
   // A press anywhere else, or Escape while the keys are still ours (clicked into, the site has them: `done`).
@@ -78,7 +79,7 @@ export function LiveSite({ id, d }: { id: string; d: Doc & { url: string } }) {
   useEffect(() => {
     const el = root.current
     if (!el) return
-    const io = new IntersectionObserver(([e]) => !e.isIntersecting && goStill(id))
+    const io = new IntersectionObserver(([e]) => !e.isIntersecting && offScreen(id))
     io.observe(el)
     return () => io.disconnect()
   }, [id])
@@ -97,6 +98,9 @@ export function LiveSite({ id, d }: { id: string; d: Doc & { url: string } }) {
               use it
             </Button>
           )}
+          <Button pressed={kept} onClick={() => keepLive(id, !kept)} title={kept ? 'live only when asked' : 'live whenever it’s on the screen, in this browser'}>
+            keep live
+          </Button>
           <Button onClick={() => goStill(id)} title="back to its card">
             still
           </Button>

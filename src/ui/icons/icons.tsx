@@ -108,6 +108,8 @@ export const UnframeIcon = () => draw('M2.5 2.5h3M8.5 2.5h3M14.5 2.5h3v3M17.5 8.
 export const FrameIcon = () => draw('M2.5 2.5h15v15h-15zM6 7.5h8M6 10.5h8M6 13.5h4.5')
 // Use a site in place: a window with a pointer on it.
 export const UseIcon = () => draw('M17.5 8V3.5h-15v11H8M2.5 6.5h15', 'M10 9.5l7.5 3-3.2 1.2-1.3 3.3z')
+// A site kept live (D-532): its window with a lamp that stays on.
+export const KeepLiveIcon = () => draw('M17.5 9V3.5h-15v11H9M2.5 6.5h15', 'M14 11.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z')
 export const PlayIcon = () => draw('M5.5 3.5v13l11-6.5z')
 export const PauseIcon = () => draw('M5 3.5h3.5v13H5zM11.5 3.5H15v13h-3.5z')
 export const MicIcon = () => draw('M7.5 2.5h5v8.5h-5zM4.5 9v5h11V9M10 14v3M6.5 17.5h7')

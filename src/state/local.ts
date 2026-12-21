@@ -34,6 +34,8 @@ export const KEY = {
   // read once (views/workspace/documents/recording.ts, D-519).
   recordingsKept: 'north-star.recordings-kept',
   recordAsked: 'north-star.record-asked',
+  // The sites kept live here, by their pieces (views/workspace/documents/live.ts, D-532).
+  liveKept: 'north-star.live-kept',
   changeLogOff: 'north-star.change-log.off',
   // How many times the workspaces page was opened here and the greeting shown (views/workspaces/greetings.ts, D-484).
   greeting: 'north-star.greeting',

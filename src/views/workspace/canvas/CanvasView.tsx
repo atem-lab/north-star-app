@@ -45,7 +45,7 @@ import { cardsByPlane, elsewhere } from '../../../data/places'
 import { runCells } from '../../../ui/primitives/Appear'
 import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { TypeBadge } from '../cards/TypeBadge'
-import { AgainIcon, AlsoIcon, CheckIcon, ClipIcon, CommentIcon, CopyIcon, CropIcon, DeleteIcon, DownloadIcon, EditIcon, FocusIcon, FrameIcon, LinkPiecesIcon, MinusIcon, MoveIcon, OpenAwayIcon, OpenIcon, PauseIcon, PlaceIcon, PlayIcon, SetupIcon, ShareIcon, ShotIcon, SpeedIcon, ToolsIcon, UnframeIcon, UnlinkPiecesIcon, UseIcon, WhereIcon, WriteIcon } from '../../../ui/icons/icons'
+import { AgainIcon, AlsoIcon, CheckIcon, ClipIcon, CommentIcon, CopyIcon, CropIcon, DeleteIcon, DownloadIcon, EditIcon, FocusIcon, FrameIcon, KeepLiveIcon, LinkPiecesIcon, MinusIcon, MoveIcon, OpenAwayIcon, OpenIcon, PauseIcon, PlaceIcon, PlayIcon, SetupIcon, ShareIcon, ShotIcon, SpeedIcon, ToolsIcon, UnframeIcon, UnlinkPiecesIcon, UseIcon, WhereIcon, WriteIcon  } from '../../../ui/icons/icons'
 import { KIND_ICON } from '../../../ui/icons/kinds'
 import { Button } from '../../../ui/primitives/Button'
 import { Cells } from '../../../ui/primitives/Cells'
@@ -76,7 +76,7 @@ import { addLinkHere, placeShared } from '../../../data/pieces'
 import { URL_MAX } from '../../../model/limits'
 import { PIECE_SIZE, isMedia, pieceWord } from '../../../model/pieces'
 import { canBeLive, isVideo } from '../../../model/embeds'
-import { letGo, useLive, openLive } from '../documents/live'
+import { keepLive, letGo, useLive, openLive } from '../documents/live'
 import { useHistory } from '../../../data/history'
 import { goToMoment, nextSpeed, playOrPause, speedWord, useSound } from '../documents/playing'
 import { momentOf, pinAt, pinUnder, startPinning } from '../documents/pinning'
@@ -1858,6 +1858,7 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
   // Whether its site can be used in it (D-518), and is now.
   const usable = !!link && canBeLive(link)
   const inUse = useLive((s) => s.inUse === piece.id)
+  const kept = useLive((s) => s.kept.includes(piece.id))
   // The same one each time, so the contents drawn in its window aren't drawn again for it.
   const focusNow = useRef(onFocus)
   focusNow.current = onFocus
@@ -1893,6 +1894,8 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
     partable && { key: 'part', label: `show only a part of the ${sound ? 'recording' : 'picture'}`, word: sound ? 'part' : 'crop', icon: sound ? <ClipIcon /> : <CropIcon />, on: parting, onPress: () => startParting(piece.id) },
     // Used in place, or in its focus when it's too small on the screen to use.
     usable && { key: 'use', label: inUse ? 'done using it' : plays ? 'play it here' : 'use it here', word: inUse ? 'done' : plays ? 'play' : 'use it', icon: plays ? <PlayIcon /> : <UseIcon />, on: inUse, onPress: () => (inUse ? letGo(piece.id) : openLive(piece.id, box.w * zoom, onFocus)) },
+    // Live whenever it's on the screen, in this browser (D-532); a video plays only when asked.
+    usable && !isVideo(link.url) && { key: 'keep', label: kept ? 'live only when asked' : 'keep it live', word: kept ? 'kept live' : 'keep live', icon: <KeepLiveIcon />, on: kept, onPress: () => keepLive(piece.id, !kept) },
     // A link (D-515): its site in a new tab; read again by its author. Its site first: it's what a link is for.
     link && { key: 'open', label: `open ${hostOf(link.url)}`, word: 'open', icon: <OpenAwayIcon />, onPress: () => void window.open(link.url, '_blank', 'noopener') },
     link && { key: 'address', label: 'copy the address', word: 'copy', icon: <CopyIcon />, onPress: () => void copyAddress(link.url) },

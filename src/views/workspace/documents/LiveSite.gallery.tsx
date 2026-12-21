@@ -1,7 +1,7 @@
 import { example } from '../../../gallery/example'
 import { onCanvas, PAZAR } from '../../../gallery/canvas'
 import type { Doc } from '../../../data/documents'
-import { letGo, putInUse } from './live'
+import { keepLive, letGo, putInUse } from './live'
 
 const AT = PAZAR.workspace.createdAt + 9 * 24 * 3600 * 1000
 // example.com lets itself be framed and never changes; with no network the frame stays empty under its band.
@@ -21,6 +21,7 @@ export default example({
   states: {
     'in use': onCanvas({ only: [ID], change: site, then: () => putInUse(ID), note: 'the pointer and the keys are the site’s; a press outside or `done` gives them back' }),
     'live, not in use': onCanvas({ only: [ID], change: site, then: () => (putInUse(ID), letGo(ID)), note: 'still drawn; the piece drags and the canvas pans through it' }),
+    'kept live': onCanvas({ only: [ID], change: site, then: () => (keepLive(ID, true), letGo(ID)), note: 'live whenever it’s on the screen, in this browser (D-532): `keep live` lit; `still` lets it go' }),
     'in focus': onCanvas({ only: [ID], change: site, focus: ID }),
   },
 })

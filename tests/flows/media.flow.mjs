@@ -564,4 +564,32 @@ export default [
       await f.until('no failure said', () => f.read(() => !/didn’t let us read it/.test(document.body.innerText)))
     },
   },
+  {
+    name: 'media 15 a site kept live: live without asking each time, in a new tab too, the pointer still the canvas’s; `still` lets it go',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      await paste(f, { text: 'https://example.com/' })
+      await f.until('its card', async () => (await media(f)).some((t) => t.includes('A page on example.com')))
+      const site = () => f.read(() => { const e = document.querySelector('[data-kind="media"] iframe'); return e ? { takes: getComputedStyle(e).pointerEvents === 'auto' } : null })
+      const kept = () => f.read(() => localStorage.getItem('north-star.live-kept') ?? '')
+      await f.page.keyboard.press('0')
+      await f.tick(1500)
+      const at = await f.read(() => { const r = document.querySelector('[data-kind="media"]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })
+      await f.page.mouse.click(at.x, at.y, { button: 'right' })
+      await f.until('its menu', () => f.read(() => !!document.querySelector('[data-key="keep"]')))
+      await f.tick(400)
+      await f.click('[data-key="keep"]')
+      await f.until('live, the pointer the canvas’s', async () => (await site())?.takes === false)
+      await f.until('kept in this browser', async () => JSON.parse((await kept()) || '[]').length === 1)
+      // A new tab: nothing live in it yet.
+      await f.read(() => window.__flow.stores.useLive.setState({ live: [], inUse: null }))
+      await f.until('live again by itself', async () => (await site())?.takes === false)
+      await f.click('[data-kind="media"] button[title="back to its card"]')
+      await f.until('its card again', async () => !(await site()))
+      await f.tick(1000)
+      if (await site()) throw new Error('`still` didn’t let it go')
+      if (JSON.parse((await kept()) || '[]').length) throw new Error('still kept after `still`')
+    },
+  },
 ]

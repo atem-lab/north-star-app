@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-22-sites',
+    date: '2026-12-22',
+    title: 'Sites kept live',
+    items: [
+      // D-532: a site that works on the canvas can be kept live, in this browser.
+      { title: 'Keep a site live', tab: 'keep live', line: 'A site that works on the canvas can stay live: `keep live` on its left edge, and it’s there whenever you look, in this browser.', scene: 'media-use', lessons: ['doc-place'] },
+    ],
+  },
+  {
     id: '2026-12-21-uses',
     date: '2026-12-21',
     title: 'Say what a workspace is for',

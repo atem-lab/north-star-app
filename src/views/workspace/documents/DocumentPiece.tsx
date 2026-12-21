@@ -24,7 +24,7 @@ import { ago } from '../../../ui/foundation/ago'
 import { Sound } from './Sound'
 import { PinLayer } from './PinLayer'
 import { zsIn } from '../../../ui/primitives/Marks'
-import { goStill, useLive, openLive } from './live'
+import { goStill, useLive, openLive, wake } from './live'
 import { placeDocument, pieceRef } from '../../../data/pieces'
 import { useAuth } from '../../../data/auth'
 import { sheetEdges } from '../../../ui/foundation/sheet'
@@ -146,6 +146,23 @@ export function DocumentPieceView({ piece, view, live, onCanvas = false, onMore,
   const site = liveable(d)
   const parting = useParting((s) => s.piece === piece.id) && !still
   const siteLive = useLive((s) => s.live.includes(piece.id)) && !still
+  // Kept live (D-532): live by itself whenever it's on the screen.
+  const kept = useLive((s) => s.kept.includes(piece.id)) && !!site && !still && !onCanvas
+  const onScreen = useRef(false)
+  useEffect(() => {
+    const el = layer.current
+    if (!kept || !el) return
+    const io = new IntersectionObserver(([e]) => {
+      onScreen.current = e.isIntersecting
+      if (e.isIntersecting) wake(piece.id)
+    })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [kept, piece.id])
+  // Let go while it's on the screen (the oldest of too many, a tab begun anew): back when there's room.
+  useEffect(() => {
+    if (kept && !siteLive && onScreen.current) wake(piece.id)
+  }, [kept, siteLive, piece.id])
   // A picture of its site being taken, or refused (D-526).
   const shooting = useShooting((s) => !!d && s.at[d.id] !== undefined) && !still
   return (
