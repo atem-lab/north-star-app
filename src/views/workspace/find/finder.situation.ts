@@ -1,6 +1,6 @@
 // The finder's window (D-495): its code coming slowly or not at all, and a search that finds nothing, as situations
 // (D-472, docs/specs/situations.md).
-import type { Situation } from '../../../situations/situation'
+import { restingAt, type Situation } from '../../../situations/situation'
 
 const situations: Situation[] = [
   {
@@ -77,19 +77,7 @@ const situations: Situation[] = [
       const columns = () => s.read(() => document.querySelectorAll('aside[role="dialog"]').length)
       await s.until('Docs should be open', async () => (await columns()) === 1)
       await s.until('the card should be there to press', () => s.read(() => !!document.querySelector('[data-target="card:i-shelf"]')))
-      // The card of the plane in focus: the last one drawn (the canvas's picture has one too).
-      const at = () =>
-        s.read(() => {
-          const r = [...document.querySelectorAll('[data-target="card:i-shelf"]')].pop()!.getBoundingClientRect()
-          return { x: r.x + r.width / 2, y: r.y + r.height / 2 }
-        })
-      let was = await at()
-      await s.until('the plane should come to rest', async () => {
-        const now = await at()
-        const still = now.x === was.x && now.y === was.y
-        was = now
-        return still
-      })
+      const was = await restingAt(s, '[data-target="card:i-shelf"]')
       await (s.page as { mouse: { click: (x: number, y: number) => Promise<void> } }).mouse.click(was.x, was.y)
       await s.until('the card’s panel should be open too', async () => (await columns()) === 2)
       await s.press('Find and go to')

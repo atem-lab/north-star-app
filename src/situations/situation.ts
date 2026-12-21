@@ -58,6 +58,24 @@ export type Steps = {
   offline: (on: boolean) => Promise<void>
 }
 
+// The middle of the last thing `sel` finds (a plane's cards are drawn twice, the focus's last), on the screen.
+export const middleOf = (s: Steps, sel: string) =>
+  s.read((q) => {
+    const r = [...document.querySelectorAll(q)].pop()!.getBoundingClientRect()
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 }
+  }, sel)
+// The same once it has stopped moving (a plane fitting, a view gliding).
+export async function restingAt(s: Steps, sel: string) {
+  let was = await middleOf(s, sel)
+  await s.until(`${sel} should come to rest`, async () => {
+    const now = await middleOf(s, sel)
+    const still = now.x === was.x && now.y === was.y
+    was = now
+    return still
+  })
+  return was
+}
+
 export type Situation = {
   name: string
   // Where it belongs on the dev page (§7): a system, and the page it's on.

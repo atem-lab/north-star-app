@@ -35,7 +35,7 @@ only type-checked. A red one is settled before the user starts.
 
 ## Part 2 · What you open comes to the middle (held: panels 2.1–2.3, 2.2b)
 1. In a plane's focus press a card: it glides to the middle; it and what it's tied to stay lit, the rest dims.
-2. Open a second card, then a third and a fourth: at most three tabs on the right; `×` closes one, Escape all of them.
+2. Open a second card, then a third: each takes the last one's place on the right, no tabs (D-527); `×` closes it, and so does Escape.
 3. Closed, the view is where it was.
 4. On the biggest real workspace: does dimming or gliding stutter?
 
@@ -112,3 +112,4 @@ src/onboarding/releases.ts) say what the app does now.
 | 1 | 2026-12-20 | Stage (the user) | taste | ⌘F with nothing typed: a page's preview (Talk) is its icon drawn huge. Four shown at `.demo/panels-icons/`; the user picked B: what's newest in the page, as its rows | this commit |
 | 1 | 2026-12-20 | Stage (the user) | taste | The spine's and the finder's icons to follow the new outline set the pieces use (D-503 "Çizgi"). Shown at `.demo/panels-icons/`, the user: "simgeler olur", and every icon from one place: the icon catalog (D-528) | this commit |
 | 1 | 2026-12-20 | Stage (the user) | taste | The right column holds up to three cards as tabs: only the card opened should be there. The user's call, so no options: done (D-527) | this commit |
+| 2 | 2026-12-21 | Stage (the user) | fault | A card pressed with no panel open still came to the middle by a step the wrong way and back, as the canvas drew back for the panel: a288f3b3's fix held only in what the page's script measures. What the screen paints (the compositor's frames) showed it (232 → 200 → 254 → 303 → 282 → 266 → 434 on a slow machine): the canvas's CSS transition runs on while the page is busy, the view's glide waits. Now the glide takes the canvas's ride: its transition stops, the canvas held by its `translate` and let go in the glide's own frames, one curve, so the two never part | this commit, held by openedMiddle.situation.ts (now read from the painted frames, on a computer 4 × slower) |

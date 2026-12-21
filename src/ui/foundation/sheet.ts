@@ -16,7 +16,7 @@
 // Who reads them says so with `data-sheet`, and they are a rule for those, never on the root (pageValues.ts).
 import { useLayoutEffect, type RefObject } from 'react'
 import { isReducedMotion } from '../../state/motion'
-import { DUR, easeOut } from './motionTokens'
+import { DUR } from './motionTokens'
 import { forgetTokens, tokenPx } from '../../styles/cssToken'
 import { setPageValue } from './pageValues'
 import styles from './Sheet.module.css'
@@ -33,32 +33,40 @@ let cut = 0
 // canvas keeps its middle in the sheet's (D-435), the agent's box stands in it (D-516).
 type Edges = { x0: number; x1: number }
 let edges: Edges = { x0: 0, x1: 0 }
-// When they last changed: the sheet and what rides it travel there in DUR.slow on `--ease-out` (Sheet.module.css).
-let movedAt = -Infinity
 const heard = new Set<(e: Edges) => void>()
 export function onSheetEdges(fn: (e: Edges) => void) {
   heard.add(fn)
   return () => void heard.delete(fn)
 }
 export const sheetEdges = () => edges
-// How long the sheet still travels, in ms (0 at rest): what moves with it then keeps to its curve, so the two together
-// go one way (openedMiddle.ts).
-export const sheetTravelLeft = () => (isReducedMotion() ? 0 : Math.max(0, DUR.slow - (performance.now() - movedAt)))
-// What rides the sheet by a CSS transition of its transform (the canvas, D-435) says so, and how far that transition
-// has gone, eased, is read from it frame by frame: a move in script then keeps to the very frames the page draws
-// (null while it isn't moving).
+// What rides the sheet by a CSS transition of its transform (the canvas, D-435) says so. A move in script inside it (a
+// view gliding) falls behind that transition whenever the page is busy, as a CSS transition runs on in the
+// compositor: the two then go opposite ways by turns. So such a move takes the ride: the transition stops, the rider
+// is held where it was by its `translate` (its transform already where it goes), and the move lets that go frame by
+// frame on its own curve, `hold(k)` from 0 to 1, in the frames it moves in, so the two always go together
+// (openedMiddle.ts). Null when the rider isn't on its way anywhere.
 let rider: HTMLElement | null = null
+let owed = 0
+let letGo: ReturnType<typeof setTimeout> | undefined
 export const rideSheet = (el: HTMLElement | null) => void (rider = el)
-export function sheetProgress(): number | null {
-  const a = rider?.getAnimations().find((x) => (x as CSSTransition).transitionProperty === 'transform')
-  const k = a?.effect?.getComputedTiming().progress
-  return typeof k === 'number' ? k : null
-}
-// An ease that keeps to the sheet: its progress while it moves, `easeOut` on time (the sheet's own curve) before its
-// transition starts and after it ends, never back.
-export function withTheSheet(): (p: number) => number {
-  let last = 0
-  return (p) => (p >= 1 ? 1 : (last = Math.max(last, sheetProgress() ?? easeOut(p))))
+const shiftOf = (el: HTMLElement) => new DOMMatrix(getComputedStyle(el).transform).m41
+export function takeTheRide(ms: number): ((k: number) => void) | null {
+  const el = rider
+  if (!el) return null
+  const now = shiftOf(el)
+  el.style.transition = 'none'
+  const from = owed + now - shiftOf(el)
+  el.style.transition = ''
+  if (!from) return null
+  clearTimeout(letGo)
+  const hold = (k: number) => {
+    owed = Math.round(from * (1 - k))
+    el.style.translate = owed ? `${owed}px` : ''
+  }
+  hold(0)
+  // Stopped halfway (a hand on the canvas, another glide that doesn't take it): what is left goes at once.
+  letGo = setTimeout(() => hold(1), ms + DUR.fast)
+  return hold
 }
 
 function make(): HTMLElement[] {
@@ -128,7 +136,6 @@ function measure() {
 function tell(e: Edges) {
   if (e.x0 === edges.x0 && e.x1 === edges.x1) return
   edges = e
-  movedAt = performance.now()
   for (const fn of heard) fn(edges)
 }
 

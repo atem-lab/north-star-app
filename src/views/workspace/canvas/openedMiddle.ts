@@ -7,8 +7,8 @@ import { useSearchParams } from 'react-router-dom'
 import { CARD, type Card } from '../../../data/cards'
 import { planeOf } from '../../../data/places'
 import { usePresence } from '../../../data/presence'
-import { DUR } from '../../../ui/foundation/motion'
-import { onSheetEdges, sheetTravelLeft, withTheSheet } from '../../../ui/foundation/sheet'
+import { DUR, easeInOut } from '../../../ui/foundation/motion'
+import { onSheetEdges, takeTheRide } from '../../../ui/foundation/sheet'
 import { onPlane } from './selection'
 import { glide, headedTo, planeArea, useCanvasView, type PlaneCam } from './viewStore'
 
@@ -38,14 +38,14 @@ export function useOpenedInMiddle(card: Card | undefined) {
       const last = was.current
       // The view is where this left it (or on its way there).
       const ours = !!last && near(go, last.at)
-      // While the canvas draws back for a column docking or leaving, the view keeps to the sheet's frames: the two add up
-      // to one way there, never first the other way as the sheet outruns it.
+      // While the canvas draws back for a column docking or leaving, the view takes its ride: the two move in the same
+      // frames on one curve, so they add up to one way even on a busy page (where the canvas's CSS transition would run
+      // on while the view's glide waits, and the card step back and forth).
       const to = (cam: PlaneCam) => {
         if (!s.planeCam) return
-        const left = sheetTravelLeft()
-        const apply = (v: PlaneCam) => useCanvasView.setState({ planeCam: v })
-        if (left > 0) glide(s.planeCam, cam, left, apply, withTheSheet())
-        else glide(s.planeCam, cam, DUR.glide, apply)
+        const hold = takeTheRide(DUR.glide)
+        const ease = hold ? (p: number) => (hold(easeInOut(p)), easeInOut(p)) : undefined
+        glide(s.planeCam, cam, DUR.glide, (v) => useCanvasView.setState({ planeCam: v }), ease)
       }
       if (!card) {
         was.current = null
