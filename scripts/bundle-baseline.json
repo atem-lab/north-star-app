@@ -2,8 +2,8 @@
   "reach": [],
   "firstLoadKb": 165,
   "momentsKb": {
-    "after": 678,
-    "workspace": 959
+    "after": 681,
+    "workspace": 966
   },
   "partsKb": {
     "document editor": 198,
@@ -19,7 +19,7 @@
     "settings: the workspace": 9,
     "settings": 7,
     "recorder": 7,
-    "card types: bringing in": 6,
+    "card types: bringing in": 8,
     "recording words": 5,
     "settings: the agent": 5,
     "onboarding: the player": 5,
@@ -31,7 +31,7 @@
     "sound player": 4,
     "onboarding: the guide": 4,
     "pins": 3,
-    "packs": 3,
+    "packs": 4,
     "the ATEM mark": 3,
     "sign-in ways": 3,
     "card types: changing a card’s type": 3,
