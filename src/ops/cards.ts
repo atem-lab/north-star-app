@@ -2,7 +2,7 @@
 // same writes data/cards.ts made before it wrapped them. Every cascade is read from the snapshot (R5), never passed in.
 import { CARD, CARD_TYPES, TITLE_MAX, type AnyType, type Card, type CardFields, type CardType } from '../model/cards'
 import { type Edge, type EdgeKind } from '../model/edges'
-import { hasOwnList, isScored, linkKindFor, typeCan, typeDef, shownHolder, shownSix } from '../model/cardTypes'
+import { hasOwnList, isScored, linkKindFor, typeCan, typeDef, typeWord, holderType, shownHolder, shownSix } from '../model/cardTypes'
 import { CANVAS, kindOf, type Label } from '../model/labels'
 import { labelBox } from '../model/labelBox'
 import { TEXT_NAMES } from './text'
@@ -151,6 +151,9 @@ export type UpdateCardArgs = {
   x?: number
   y?: number
   folded?: boolean
+  // A holder's frame (D-531): its size while open, `x`, `y` its top-left. One size on every plane it's on.
+  w?: number
+  h?: number
 }
 
 // What a card is newly given to hold is neither itself nor a card that holds it, however deep (the panel's picker offers
@@ -182,6 +185,13 @@ export function updateCard(ctx: OpCtx, args: UpdateCardArgs): Plan {
     : { ...cardData(card.type, args.fields as Record<string, unknown>, true) }
   if (args.title !== undefined) own[titleField(card.type)] = String(args.title).slice(0, TITLE_MAX)
   if (Array.isArray(own.memberIds)) noLoops(ctx, op, card, own.memberIds as string[])
+  for (const k of ['w', 'h'] as const) {
+    const v = args[k]
+    if (v === undefined) continue
+    if (!typeCan(card.type, 'holds')) refuse(op, `a ${typeWord(card.type)} has no frame`, 'only a card that holds cards has one')
+    if (!(typeof v === 'number' && v > 0 && v <= 100000)) refuse(op, `${k} is the frame's size, a number above 0`, 'give its size in plane px')
+    own[k] = Math.round(v)
+  }
   const spot: Record<string, unknown> = {}
   if (args.x !== undefined) spot.x = args.x
   if (args.y !== undefined) spot.y = args.y
@@ -222,23 +232,58 @@ export function updateCard(ctx: OpCtx, args: UpdateCardArgs): Plan {
 
 // ---- create_package (agent-actions.md §6; data/cards.ts' addPackage)
 
-export type CreatePackageArgs = { cards: string[]; plane?: string; name?: string; x?: number; y?: number; handle?: string }
+export type CreatePackageArgs = {
+  cards: string[]
+  plane?: string
+  name?: string
+  x?: number
+  y?: number
+  handle?: string
+  // Any type that holds cards (D-531): the package, or a workspace's own with holds on (a release, a crew).
+  type?: string
+  // Its frame as drawn (D-531): its size, `x`, `y` its top-left; with one it may hold nothing yet, and it stays where
+  // it was drawn.
+  w?: number
+  h?: number
+}
 
 export function createPackage(ctx: OpCtx, args: CreatePackageArgs): Plan {
   const op = 'create_package'
-  if (!shownHolder()) refuse(op, 'this workspace has no packages', 'its use cases don\'t bring them: a type of its own that holds cards (create_card_type with holds) groups them')
+  const type = (args.type ?? holderType().id) as AnyType
+  const own = isOwnTypeId(type)
+  // Its name, a capital first: `Package 3`, `Release 2`.
+  const word = typeWord(type).replace(/^./, (c) => c.toUpperCase())
+  if (own ? !ctx.ws.cardTypes?.some((t) => t.id === type) : type !== holderType().id) refuse(op, `${String(type)} isn't a type of this workspace that holds cards`, 'use package, or a type of its own with holds on')
+  if (!typeCan(type, 'holds')) refuse(op, `${typeWord(type)} doesn't hold cards`, 'switch on holds cards for its type first (update_card_type), or use package')
+  if (!own && !shownHolder()) refuse(op, 'this workspace has no packages', 'its use cases don\'t bring them: a type of its own that holds cards (create_card_type with holds) groups them')
   const members = args.cards.map((id) => cardIn(ctx, op, id))
-  if (!members.length) refuse(op, 'a package needs cards', 'name the cards it holds')
+  const drawn = typeof args.w === 'number' && typeof args.h === 'number' && args.w > 0 && args.h > 0
+  if (!members.length && !drawn) refuse(op, `a ${typeWord(type).toLowerCase()} needs cards`, 'name the cards it holds')
+  if (!members.length && (args.plane === undefined || args.x === undefined || args.y === undefined)) refuse(op, 'an empty one needs its plane and its spot', 'give plane, x and y')
   const plane = args.plane ?? members[0].pieceId
   const shown = new Map(cardsOn(ctx.ws.cards, ctx.ws.places, plane).map((c) => [c.id, c]))
   const spots = members.map((m) => shown.get(m.id) ?? m)
   const x = args.x ?? Math.min(...spots.map((s) => s.x))
   const y = args.y ?? Math.min(...spots.map((s) => s.y))
-  const n = ctx.ws.cards.filter((c) => typeCan(c.type, 'holds')).length + 1
+  const n = ctx.ws.cards.filter((c) => c.type === type).length + 1
   const id = ctx.newId()
   const now = ctx.now
-  const set: Record<string, unknown> = { title: (args.name ?? `Package ${n}`).slice(0, TITLE_MAX), pieceId: plane, memberIds: members.map((m) => m.id).slice(0, PACKAGE_MEMBERS_MAX), x: snap(x), y: snap(y), createdAt: now, updatedAt: now }
-  const writes: Write[] = [{ coll: 'packages', id, set }]
+  const coll = cardColl(type)
+  const set: Record<string, unknown> = {
+    [titleField(type)]: (args.name ?? `${word} ${n}`).slice(0, TITLE_MAX),
+    pieceId: plane,
+    ...(own ? ownCardSet(op, type, {}, undefined) : {}),
+    memberIds: members.map((m) => m.id).slice(0, PACKAGE_MEMBERS_MAX),
+    x: snap(x),
+    y: snap(y),
+    ...(drawn ? { w: Math.round(args.w!), h: Math.round(args.h!) } : {}),
+    createdAt: now,
+    updatedAt: now,
+  }
+  const writes: Write[] = [{ coll, id, set }]
+  const label = members.length ? (type === holderType().id ? 'package these' : `group as ${typeWord(type).toLowerCase()}`) : `draw ${one(type)}`
+  // Drawn where the person drew it: it stays there.
+  if (drawn) return { op, label, writes, ids: { [handleOf(args)]: id }, meta: { kind: type } }
   // Its frame (padding and the band on top, packageBox) mustn't cut what's round its members (agent.md §2 point 4,
   // §4.4): when it would, the package moves clear as one, its members with it, in this same plan (one undo step).
   // This is the UI's `package these` too (data/cards.ts' addPackage builds this op): that's meant, it never overlaps.
@@ -254,11 +299,11 @@ export function createPackage(ctx: OpCtx, args: CreatePackageArgs): Plan {
     }
     for (const m of moved) {
       // Its own move goes into the doc it makes.
-      if (m.coll === 'packages' && m.id === id && m.patch) Object.assign(set, m.patch, { updatedAt: now })
+      if (m.coll === coll && m.id === id && m.patch) Object.assign(set, m.patch, { updatedAt: now })
       else writes.push(m)
     }
   }
-  return { op, label: 'package these', writes, ids: { [handleOf(args)]: id }, meta: { kind: 'package' } }
+  return { op, label, writes, ids: { [handleOf(args)]: id }, meta: { kind: type } }
 }
 
 // ---- delete (cards and what hangs off them; links, evidence, competitor features, matches, text)

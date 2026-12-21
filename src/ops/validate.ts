@@ -297,9 +297,11 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
     if (d.values !== undefined && (typeof d.values !== 'object' || Array.isArray(d.values) || Object.keys(d.values as object).length > OWN_TYPE_FIELDS_MAX)) problems.push({ field: 'values', message: 'values is a map of the type\'s fields', fix: 'name each field by its label' })
     // A type that holds cards (phase 4) keeps its members as a package does: a list of cards of the workspace.
     const holds = docAt(store, 'cardTypes', d.type as string)?.holds === true
-    const extra = Object.keys(d).filter((k) => !['id', 'type', 'pieceId', 'title', 'body', 'x', 'y', 'tags', 'folded', 'values', 'createdAt', 'updatedAt', ...(holds ? ['memberIds'] : [])].includes(k))
+    const extra = Object.keys(d).filter((k) => !['id', 'type', 'pieceId', 'title', 'body', 'x', 'y', 'tags', 'folded', 'values', 'createdAt', 'updatedAt', ...(holds ? ['memberIds', 'w', 'h'] : [])].includes(k))
     if (extra.length) problems.push({ field: extra[0], message: `a card of the workspace's own type has no ${extra.join(', ')}`, fix: extra.includes('memberIds') ? 'switch on holds cards for its type first' : 'put its fields in values' })
     if (holds && d.memberIds !== undefined && (!Array.isArray(d.memberIds) || d.memberIds.length > PACKAGE_MEMBERS_MAX)) problems.push({ field: 'memberIds', message: `memberIds is a list of at most ${PACKAGE_MEMBERS_MAX} card ids`, fix: 'hold fewer cards' })
+    // Its frame (D-531): a size the rules take.
+    for (const k of ['w', 'h']) if (holds && d[k] !== undefined && !(typeof d[k] === 'number' && (d[k] as number) > 0 && (d[k] as number) <= 100000)) problems.push({ field: k, message: `${k} is the frame's size, a number above 0`, fix: 'draw it again' })
   } else if (coll === 'items') {
     // A row of a list inside a workspace's own type's card (phase 4.2): its card one of a type with a list, a name.
     const v = d.values as Record<string, unknown> | undefined

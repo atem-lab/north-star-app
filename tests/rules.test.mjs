@@ -290,6 +290,11 @@ await allow('feature with its parts folded', () => addDoc(cards(bob.fs), { ...fe
 await deny('feature folded with a non-bool', () => addDoc(cards(bob.fs), { ...feature, folded: 'yes' }))
 // Packages (D-239); one with its members, and one without, are in step 2.2's cases below.
 await deny('a package with members that are not a list', () => addDoc(cards(bob.fs), { ...card, type: 'package', memberIds: 'a' }))
+// A holder's frame as drawn or resized (D-531): a package's size, never on a card that holds nothing, never 0.
+await allow('a package drawn empty, its frame its own size', () => addDoc(cards(bob.fs), { ...card, type: 'package', memberIds: [], w: 300, h: 200 }))
+await deny('a package frame of no size', () => addDoc(cards(bob.fs), { ...card, type: 'package', memberIds: [], w: 0, h: 200 }))
+await deny('a package frame with a size that is no number', () => addDoc(cards(bob.fs), { ...card, type: 'package', memberIds: [], w: '300', h: 200 }))
+await deny('a customer with a frame', () => addDoc(cards(bob.fs), { ...card, type: 'customer', w: 300, h: 200 }))
 await deny('the old board\'s planes (D-248)', () => addDoc(sub(bob.fs, 'planes'), { name: 'Competitors', order: 1, createdAt: 1 }))
 await deny('the old board\'s placements (D-248)', () => setDoc(doc(sub(bob.fs, 'placements'), 'p1_c1'), { planeId: 'p1', itemId: 'c1', itemType: 'idea', x: 1, y: 2 }))
 // The canvas (D-176): planes placed on it (D-180).

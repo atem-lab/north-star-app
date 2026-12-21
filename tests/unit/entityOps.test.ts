@@ -326,6 +326,22 @@ describe('create_package', () => {
     expect(p.label).toBe('package these')
     expect(run(ctx, [p]).cards.find((c) => c.id === p.ids.$new)).toMatchObject({ title: 'Package 2', x: 50, y: 50, memberIds: [ID.anna, ID.barista], pieceId: ID.planeA })
   })
+  // D-531: drawn, it keeps its frame where it was drawn and may hold nothing yet; resized by update_card.
+  it('drawn empty: its frame where it was drawn, its own size', () => {
+    const ctx = ctxOf()
+    const p = createPackage(ctx, { cards: [], plane: ID.planeA, x: 600, y: 300, w: 300, h: 200 })
+    expect(p.label).toBe('draw a package')
+    const ws = run(ctx, [p])
+    expect(ws.cards.find((c) => c.id === p.ids.$new)).toMatchObject({ x: 600, y: 300, w: 300, h: 200, memberIds: [] })
+    const r = updateCard({ ...ctx, ws }, { card: p.ids.$new, w: 400, h: 250 })
+    expect(r.writes[0].patch).toMatchObject({ w: 400, h: 250 })
+  })
+  it('a frame only on a card that holds cards, of a size', () => {
+    const ctx = ctxOf()
+    throwsRefused(() => updateCard(ctx, { card: ID.anna, w: 300 }), /has no frame/)
+    throwsRefused(() => createPackage(ctx, { cards: [], plane: ID.planeA }), /needs cards/)
+    throwsRefused(() => createPackage(ctx, { cards: [ID.anna], type: 'customer' }), /isn't a type of this workspace that holds cards/)
+  })
 })
 
 describe('refused with a fix', () => {

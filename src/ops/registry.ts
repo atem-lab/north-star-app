@@ -382,14 +382,14 @@ export const OPS: OpDef[] = [
     name: 'update_card',
     kind: 'card',
     summary: "Change a card: its title, fields, or its spot and fold on a plane it's on.",
-    args: obj({ card: s(), plane: s("the plane for x, y and folded (its home when left out)"), title: s(), fields: cardFields, values: { type: 'object', description: "a workspace type's own fields, by label" }, x: n(), y: n(), folded: b() }, ['card']),
+    args: obj({ card: s(), plane: s("the plane for x, y and folded (its home when left out)"), title: s(), fields: cardFields, values: { type: 'object', description: "a workspace type's own fields, by label" }, x: n(), y: n(), folded: b(), w: n("a card that holds cards: its frame's width while open"), h: n("its frame's height") }, ['card']),
     build: updateCard,
   },
   {
     name: 'create_package',
     kind: 'package',
-    summary: 'Package cards on their plane (named "Package N" unless named).',
-    args: obj({ cards: ids('the cards it holds'), plane: s(), name: s(), handle }, ['cards']),
+    summary: 'Group cards on their plane in a card that holds cards: a package, or a type of the workspace with holds on (named "Package N", "Release N"… unless named).',
+    args: obj({ cards: ids('the cards it holds'), plane: s(), name: s(), type: s('package (the default) or a workspace type that holds cards (ct-…)'), handle }, ['cards']),
     build: createPackage,
   },
   {

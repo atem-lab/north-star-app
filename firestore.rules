@@ -471,7 +471,9 @@ service cloud.firestore {
             && (d.type == 'feature' ? !('criteria' in d) || (d.criteria is list && d.criteria.size() <= 8) : !('criteria' in d))))
         // An own type has no status (ownTypes.ts) and no must-haves; one that holds cards (phase 4) keeps its members as
         // a package does. Whether its type holds is the app's to read (a rule reading the type would cost a read a card).
-        && (ownType(d.type) ? (!('memberIds' in d) || (d.memberIds is list && d.memberIds.size() <= 60)) && !('criteria' in d) && !('validation' in d) : true);
+        && (ownType(d.type) ? (!('memberIds' in d) || (d.memberIds is list && d.memberIds.size() <= 60)) && !('criteria' in d) && !('validation' in d) : true)
+        // A holder's frame as drawn or resized (D-531): a package's or an own type's (the app reads whether it holds).
+        && ((!('w' in d) && !('h' in d)) || ((d.type == 'package' || ownType(d.type)) && optSize(d, 'w') && optSize(d, 'h')));
     }
 
     // An own type's card is made, or turned into one, only where its type is (the card types' fix plan, decision 3):
@@ -522,7 +524,7 @@ service cloud.firestore {
           && onlyKeys(d, ['pieceId', 'canvasId', 'text', 'x', 'y', 'kind', 'size', 'color', 'bold', 'italic', 'caps', 'rotate', 'kicker', 'side', 'scale', 'uid', 'author', 'folded', 'w', 'h', 'createdAt', 'updatedAt']))
         || (collection == 'items' && validItem(d) && onlyKeys(d, ['cardId', 'list', 'values', 'createdAt', 'updatedAt']))
         || (collection == 'comparisons' && validComparison(id, d) && onlyKeys(d, ['featureId', 'competitorId', 'competitorFeatureId', 'criteria', 'updatedAt']))
-        || (collection == 'cards' && validCardsDoc(d) && onlyKeys(d, cardKeys().concat(['type', 'values', 'memberIds', 'criteria'])))
+        || (collection == 'cards' && validCardsDoc(d) && onlyKeys(d, cardKeys().concat(['type', 'values', 'memberIds', 'criteria', 'w', 'h'])))
         || (collection == 'edges' && validEdge(d) && onlyKeys(d, ['fromId', 'fromType', 'toId', 'toType', 'kind', 'label']))
         || (collection == 'evidence' && validEvidence(d)
           && onlyKeys(d, ['nodeId', 'nodeType', 'kind', 'text', 'stance', 'source', 'url', 'date', 'docId', 't', 'createdAt', 'updatedAt']))

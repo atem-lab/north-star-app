@@ -94,6 +94,8 @@ export function cleanCard(type: AnyType, d: Raw, now: number) {
     y,
     tags: tags(d.tags),
     folded: yes(d.folded),
+    // A holder's frame as drawn or resized (D-531): its size, its top-left its x and y.
+    ...(t.abilities.holds ? { w: size(d.w), h: size(d.h) } : {}),
     [t.notesKey]: str(d[t.notesKey], LONG_TEXT_MAX),
     ...(t.abilities.status || t.abilities.plan ? { validation: oneOf(d.validation, VALIDATIONS) } : {}),
     ...Object.fromEntries(t.fields.filter((f) => f.key !== 'validation').map((f) => [f.key, fieldValue(f, d[f.key])])),
@@ -224,6 +226,9 @@ export function cleanOwnCard(d: Raw, now: number, own?: CardTypeDef) {
     values: values.length ? Object.fromEntries(values) : undefined,
     // A type that holds cards keeps its members (their ids; import maps them, importWorkspace.ts).
     memberIds: own.abilities.holds && Array.isArray(d.memberIds) ? strings(d.memberIds, PACKAGE_MEMBERS_MAX, ID_MAX) : undefined,
+    // Its frame as drawn or resized (D-531).
+    w: own.abilities.holds ? size(d.w) : undefined,
+    h: own.abilities.holds ? size(d.h) : undefined,
     ...times(d, now),
   })
 }

@@ -50,6 +50,10 @@ export type CardFields = {
   folded?: boolean
   // A package's members (D-239): cards on its plane, by id; ones gone are skipped, never cleaned up (D-141).
   memberIds?: string[]
+  // A holder's frame as drawn or resized (D-531, docs/specs/holders.md): its size while open, its top-left `x`, `y`.
+  // None (one made before): drawn round its members.
+  w?: number
+  h?: number
   // A workspace's own type's fields, by key (ownTypes.ts, card-types.md §5.2).
   values?: Record<string, string | number>
 }
@@ -115,6 +119,7 @@ export function toCards(type: AnyType, docs: CardDoc[]): Card[] {
             criteria: d.criteria,
             folded: d.folded,
             memberIds: d.memberIds,
+            ...(typeof d.w === 'number' && typeof d.h === 'number' ? { w: d.w, h: d.h } : {}),
             ...(d.values && typeof d.values === 'object' ? { values: d.values } : {}),
             ...(typeof d.createdAt === 'number' ? { createdAt: d.createdAt } : {}),
             ...(typeof d.updatedAt === 'number' ? { updatedAt: d.updatedAt } : {}),
@@ -134,7 +139,7 @@ export function cardDoc(c: Card): CardDoc {
   // What an own type is given is in its `values`, never beside them.
   const own = isOwnTypeId(c.type)
   if (own) d.type = c.type
-  for (const k of ['tags', 'validation', 'regions', 'priority', 'status', 'impact', 'effort', 'description', 'audience', 'pricing', 'url', 'criteria', 'folded', 'memberIds', 'values', 'createdAt', 'updatedAt'] as const)
+  for (const k of ['tags', 'validation', 'regions', 'priority', 'status', 'impact', 'effort', 'description', 'audience', 'pricing', 'url', 'criteria', 'folded', 'memberIds', 'w', 'h', 'values', 'createdAt', 'updatedAt'] as const)
     if (c[k] !== undefined && !(own && GIVEN_KEYS.includes(k))) d[k] = c[k]
   if (c.notes !== undefined) d[notesField(c.type)] = c.notes
   // Read back unchanged, the doc gives this very card (toCards' memo), so a copy of the workspace keeps its objects.
