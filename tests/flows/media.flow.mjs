@@ -9,6 +9,18 @@ const SEED = {
 
 const media = (f) => f.read(() => [...document.querySelectorAll('[data-kind="media"]')].map((e) => e.innerText.replace(/\s+/g, ' ').trim()))
 const past = (f) => f.read(() => window.__flow.stores.useHistory.getState().past.length)
+// A link's card big enough on the screen to be used where it is (under 320 px, `use it` opens its focus): the wheel
+// over it zooms in round it.
+const bigEnough = async (f, which = 0) => {
+  for (let i = 0; i < 20; i++) {
+    const r = await f.read((n) => { const e = document.querySelectorAll('[data-kind="media"]')[n].getBoundingClientRect(); return { x: e.x + e.width / 2, y: e.y + e.height / 2, w: e.width } }, which)
+    if (r.w >= 340) return
+    await f.page.mouse.move(r.x, r.y)
+    await f.page.mouse.wheel({ deltaY: -120 })
+    await f.tick(300)
+  }
+  throw new Error('the card stays too small on the screen')
+}
 const seeded = (f) => f.until('the plane is drawn', async () => f.read(() => !!document.querySelector('[data-kind="plane"]')))
 
 // A paste as the browser sends it: text, or a file, on whatever has the focus.
@@ -109,6 +121,7 @@ export default [
       if (await site()) throw new Error('live before anyone asked')
       await f.page.keyboard.press('0')
       await f.tick(1500)
+      await bigEnough(f)
       const at = await f.read(() => {
         const r = document.querySelector('[data-kind="media"]').getBoundingClientRect()
         return { x: r.x + r.width / 2, y: r.y + r.height / 2 }
@@ -590,6 +603,29 @@ export default [
       await f.tick(1000)
       if (await site()) throw new Error('`still` didn’t let it go')
       if (JSON.parse((await kept()) || '[]').length) throw new Error('still kept after `still`')
+    },
+  },
+  {
+    name: 'media 16 a link’s card says whether it works here: `live` and `use it here` on one that can be, `open` alone on one that can’t, one size',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      await paste(f, { text: 'https://example.org/' })
+      await f.until('a site that can’t be used here', async () => (await media(f)).some((t) => t.includes('A page on example.org')))
+      await paste(f, { text: 'https://example.com/' })
+      await f.until('one that can', async () => (await media(f)).length === 2)
+      const cards = () => f.read(() => [...document.querySelectorAll('[data-kind="media"]')].map((e) => ({ text: e.innerText.replace(/\s+/g, ' '), w: Math.round(e.getBoundingClientRect().width), h: Math.round(e.getBoundingClientRect().height) })))
+      const [no, yes] = ['example.org', 'example.com'].map(async (h) => (await cards()).find((c) => c.text.includes(`A page on ${h}`)))
+      const [a, b] = [await no, await yes]
+      if (!/\blive\b/i.test(b.text) || !/use it here/i.test(b.text)) throw new Error(`the one that works: ${b.text}`)
+      if (/use it here/i.test(a.text) || !/open/i.test(a.text)) throw new Error(`the one that doesn’t: ${a.text}`)
+      if (a.w !== b.w || a.h !== b.h) throw new Error(`sizes ${a.w}×${a.h} and ${b.w}×${b.h}`)
+      await f.page.keyboard.press('0')
+      await f.tick(1500)
+      const n = await f.read(() => [...document.querySelectorAll('[data-kind="media"]')].findIndex((e) => /use it here/i.test(e.innerText)))
+      await bigEnough(f, n)
+      await f.read(() => [...document.querySelectorAll('[data-kind="media"] button')].find((x) => /use it here/i.test(x.innerText)).click())
+      await f.until('in use', () => f.read(() => { const e = document.querySelector('[data-kind="media"] iframe'); return !!e && getComputedStyle(e).pointerEvents === 'auto' }))
     },
   },
 ]

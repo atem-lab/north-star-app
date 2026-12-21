@@ -11,7 +11,7 @@ import { fetchDoc } from './reads'
 import { emptyKanban, type KanbanSetup } from './tasks'
 import { db } from './store'
 import { GRID, snap } from '../model/grid'
-import { isEmbed, isVideo } from '../model/embeds'
+import { isVideo } from '../model/embeds'
 import { absent, tracked } from './history'
 import type { Piece, PieceKind } from './model'
 import { canvasField, canvasHere, onCanvas, shownHere, type Spot } from './canvases'
@@ -125,8 +125,8 @@ export function openPiece(wid: string, piece: Piece & { id: string }, open: bool
 // with no picture of its site; anything read as a page the page's window.
 const PICTURE_W = 640
 const PICTURE_TALL = 1200
-const LINK = { w: 420, h: 440, bare: 200 }
-const EMBED = { w: 800, h: 600 }
+// Every link's card one size (D-532), a tool's too: used, it grows.
+const LINK = { w: 420, h: 440 }
 const VIDEO = { w: 650, tall: 375 }
 // A recording: its play, its wave and its time, no taller than a piece must be.
 const SOUND = { w: 475, h: PIECE_MIN.h }
@@ -138,9 +138,7 @@ function mediaSize(d: Omit<Placed, 'id' | 'shared'>) {
     const w = shape > 1 ? VIDEO.tall : VIDEO.w
     return { w, h: snap(Math.max(PIECE_MIN.h, w * Math.min(2, shape))) }
   }
-  // An embed is made to be used in place (D-518): room for it from the start.
-  if (isEmbed(d.url)) return EMBED
-  if (d.kind === 'link') return { w: LINK.w, h: d.thumbPath ? LINK.h : LINK.bare }
+  if (d.kind === 'link') return LINK
   if (d.kind === 'audio') return SOUND
   if (d.kind === 'image' && d.width && d.height) {
     // The picture's own shape beside the spine, as resizing keeps it (model/parts.ts), so no band is left round it: off

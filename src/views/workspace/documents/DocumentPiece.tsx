@@ -12,7 +12,7 @@ import type { Piece } from '../../../data/model'
 import { filesAvailable, linkHost, useDocBody, useFileUrl, type Doc } from '../../../data/documents'
 import { Soft } from '../../../ui/primitives/Soft'
 import { PartView } from '../../../ui/patterns/PartView'
-import { canBeLive, isVideo } from '../../../model/embeds'
+import { canBeLive, isVideo, toolName } from '../../../model/embeds'
 import { liveSite, partsPart, shotsPart } from './documents.parts'
 import { useParting } from './parting'
 import { partSize, type Crop } from '../../../model/parts'
@@ -45,7 +45,7 @@ import { Label } from '../../../ui/primitives/Label'
 import { Window } from '../../../ui/patterns/Window'
 import { DragLine } from '../../../ui/primitives/DragLine'
 import { clock, people as peopleWord, cut, plural } from '../../../model/words'
-import { MinusIcon, PlayIcon, PlusIcon } from '../../../ui/icons/icons'
+import { MinusIcon, OpenAwayIcon, PlayIcon, PlusIcon, UseIcon } from '../../../ui/icons/icons'
 
 // The margin round its text, in its px.
 const PAD = WORLD.docPad
@@ -175,7 +175,7 @@ export function DocumentPieceView({ piece, view, live, onCanvas = false, onMore,
         ) : face ? (
           // A picture, a link or a recording (D-515, look A): the thing itself fills the piece, no page round it.
           <div ref={content} className={styles.face} style={room ?? { width: piece.w - 2, height: piece.h - 2 }}>
-            {parting && (d.kind !== 'link' || d.shot) ? <PartView of={partsPart}>{(m) => (d.kind === 'audio' ? <m.Clipper d={d} piece={piece} /> : <m.Cropper d={d.shot ? shotPicture(d, d.shot) : d} piece={piece} />)}</PartView> : d.kind === 'image' ? <ImageFace d={d} crop={piece.crop} still={still} /> : d.kind === 'audio' ? <Sound d={d} me={user?.id} face clip={piece.clip} still={still} /> : isVideo(d.url) ? <VideoFace d={d} onPlay={still || !onMore ? undefined : () => openLive(piece.id, layer.current?.getBoundingClientRect().width ?? 0, onMore)} /> : d.shot ? <ShotFace d={d} shot={d.shot} crop={piece.crop} still={still} /> : <LinkFace d={d} />}
+            {parting && (d.kind !== 'link' || d.shot) ? <PartView of={partsPart}>{(m) => (d.kind === 'audio' ? <m.Clipper d={d} piece={piece} /> : <m.Cropper d={d.shot ? shotPicture(d, d.shot) : d} piece={piece} />)}</PartView> : d.kind === 'image' ? <ImageFace d={d} crop={piece.crop} still={still} /> : d.kind === 'audio' ? <Sound d={d} me={user?.id} face clip={piece.clip} still={still} /> : isVideo(d.url) ? <VideoFace d={d} onPlay={still || !onMore ? undefined : () => openLive(piece.id, layer.current?.getBoundingClientRect().width ?? 0, onMore)} /> : d.shot ? <ShotFace d={d} shot={d.shot} crop={piece.crop} still={still} /> : <LinkFace d={d} onUse={still || !onMore || !site ? undefined : () => openLive(piece.id, layer.current?.getBoundingClientRect().width ?? 0, onMore)} still={still} />}
             {site && siteLive && (
               <div className={styles.site}>
                 <PartView of={liveSite}>{(m) => <m.LiveSite id={piece.id} d={site} />}</PartView>
@@ -282,17 +282,52 @@ function ShotFace({ d, shot, crop, still }: { d: WithId<Doc>; shot: LinkShot; cr
 
 // A link (D-515): the site's picture on top at 1200 : 630, then the site's name, its title and what it says of itself;
 // the address last. Opened from the spine's `open`.
-function LinkFace({ d }: { d: WithId<Doc> }) {
+// A link's card (D-515). Whether it works here is said on its face (D-532, look A): a site that can be live has `live`
+// in its corner and `use it here` at its foot; one that can't, `open` alone. A tool whose page gave no picture shows
+// its name big with what it does, so no card is an empty box. `still` (the finder's preview): no buttons.
+function LinkFace({ d, onUse, still }: { d: WithId<Doc>; onUse?: () => void; still: boolean }) {
   const url = useFileUrl(d.thumbPath)
   const host = linkHost(d.url)
+  const works = !!d.url && canBeLive(d)
+  const tool = toolName(d.url)
+  const stop = (e: { stopPropagation: () => void }) => e.stopPropagation()
   return (
     <div className={styles.link}>
-      {d.thumbPath && <div className={styles.linkPicture}>{url ? <img src={url} alt="" draggable={false} /> : url === null && <Soft label="the site's picture" lines={0} />}</div>}
+      {works && (
+        <Label className={styles.linkLive} face="control">
+          live
+        </Label>
+      )}
+      {d.thumbPath ? (
+        <div className={styles.linkPicture}>{url ? <img src={url} alt="" draggable={false} /> : url === null && <Soft label="the site's picture" lines={0} />}</div>
+      ) : (
+        works && (
+          <div className={styles.linkTool}>
+            <UseIcon />
+            <p className={styles.linkToolName}>{tool ?? d.siteName ?? host}</p>
+            <p className={styles.linkToolDoes}>works here when you use it</p>
+          </div>
+        )
+      )}
       <div className={styles.linkWords}>
         <p className={styles.linkSite}>{d.siteName ?? host}</p>
         <p className={styles.linkTitle}>{d.title}</p>
         {d.excerpt && <p className={styles.linkExcerpt}>{d.excerpt}</p>}
-        <p className={styles.linkHost}>{host}</p>
+        <div className={styles.linkFoot}>
+          <p className={styles.linkHost}>{host}</p>
+          {!still &&
+            (works && onUse ? (
+              <Button tone="main" onPointerDown={stop} onClick={onUse} title="use the site here">
+                <UseIcon /> use it here
+              </Button>
+            ) : (
+              d.url && (
+                <Button href={d.url} away onPointerDown={stop} title={`open ${host} in a new tab`}>
+                  open <OpenAwayIcon />
+                </Button>
+              )
+            ))}
+        </div>
       </div>
     </div>
   )

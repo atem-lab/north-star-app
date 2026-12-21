@@ -13,6 +13,19 @@ const VIDEO =
 export const isVideo = (url: string | undefined) => !!url && VIDEO.test(url)
 export const isEmbed = (url: string | undefined) => !!url && (KNOWN.test(url) || VIDEO.test(url))
 
+// What a known tool is called on its card when its page gave no picture (D-532): its maker's word for the thing.
+const TOOLS: [RegExp, string][] = [
+  [/^https:\/\/(www\.)?figma\.com\//i, 'Figma'],
+  [/^https:\/\/miro\.com\//i, 'Miro board'],
+  [/^https:\/\/docs\.google\.com\/document\//i, 'Google Doc'],
+  [/^https:\/\/docs\.google\.com\/spreadsheets\//i, 'Google Sheet'],
+  [/^https:\/\/docs\.google\.com\/presentation\//i, 'Google Slides'],
+  [/^https:\/\/codepen\.io\//i, 'CodePen'],
+  [/^https:\/\/my\.spline\.design\//i, 'Spline'],
+  [/^https:\/\/[\w-]+\.typeform\.com\//i, 'Typeform'],
+]
+export const toolName = (url: string | undefined) => (url && KNOWN.test(url) ? (TOOLS.find(([re]) => re.test(url))?.[1] ?? null) : null)
+
 const OURS = /^https:\/\/north-star\.atem-lab\.com([:/?#]|$)/i
 export function canBeLive(d: Pick<Doc, 'kind' | 'url' | 'frameable'>, own = typeof location === 'undefined' ? '' : location.origin) {
   if (d.kind !== 'link' || !d.url || !/^https:\/\//i.test(d.url) || OURS.test(d.url)) return false

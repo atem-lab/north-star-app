@@ -350,8 +350,61 @@
   white-space: nowrap;
 }
 
-.linkHost {
+.linkFoot {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
   margin-top: auto;
+}
+
+.linkFoot > .linkHost {
+  flex: 1;
+  min-width: 0;
+}
+
+/* It works here (D-532): a tag in its corner, over the picture. */
+.link {
+  position: relative;
+}
+
+.linkLive {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: var(--z-1);
+  padding: var(--space-1) var(--space-2);
+  background: var(--kind-media);
+  color: var(--on-accent);
+}
+
+/* A tool with no picture: its name big, with what it does. */
+.linkTool {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1200 / 630;
+  background: var(--piece-card);
+  color: var(--kind-media);
+  font-size: var(--w-text-2xl);
+}
+
+.linkToolName {
+  margin: 0;
+  color: var(--fg-strong);
+  font-size: var(--w-text-2xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--lh-tight);
+  text-align: center;
+}
+
+.linkToolDoes {
+  margin: 0;
+  color: var(--fg-dim);
+  font-size: var(--w-text-sm);
 }
 
 .linkTitle {
