@@ -197,6 +197,8 @@ function emptyItems(c: Ctx): PromptEntry[] {
       : []),
     // A card of each type, side by side (D-482); the head says it goes where you pressed.
     ...addableTypes().map((t) => ({ key: t.id, label: typeWord(t.id), quick: true, face: true, group: bundleOf(t), icon: createElement(TypeIcon, { name: t.icon }), letter: t.letter || undefined, tone: t.tone, onSelect: () => void card(t.id) })),
+    // A package (D-240), as in the `+`: picked from the plane's cards, so not where you pressed.
+    ...(shownHolder() ? [{ key: 'package', label: 'package', quick: true, face: true, group: bundleOf(holderType()), icon: createElement(TypeIcon, { name: holderType().icon }), letter: holderType().letter || undefined, tone: holderType().tone, onSelect: () => useCanvasView.setState({ packing: c.plane, drawing: null }) }] : []),
     { key: 'text', heading: 'text' },
     { key: 'heading', label: 'heading', icon: TEXT_ICON.heading, letter: 'h', onSelect: () => void text('heading') },
     { key: 'paragraph', label: 'paragraph', icon: TEXT_ICON.paragraph, letter: 'a', onSelect: () => void text('paragraph') },

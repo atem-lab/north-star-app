@@ -186,6 +186,30 @@ export default [
     },
   },
   {
+    name: "D-530 the plane's right-click offers what the + does: the types and a package, under their bundles",
+    seed: LUNCH,
+    open: lunchFocus,
+    async run(f) {
+      seeded(f)
+      await openPlus(f)
+      const plus = await f.read((m) => [...document.querySelectorAll(`${m} [data-key]`)].map((e) => e.dataset.key), MENU)
+      await f.key('Escape')
+      await f.tick(400)
+      const card = `[data-target="card:${f.ids.cards['Office workers']}"]`
+      await f.until('the card is drawn', async () => (await f.count(card)) > 0)
+      const b = await (await f.page.$$(card)).at(-1).boundingBox()
+      // An empty spot of the plane, well right of the cards (they stand at x 100, the plane is 1200 wide).
+      await f.page.mouse.click(b.x + b.width * 3, b.y + b.height / 2, { button: 'right' })
+      await f.tick(400)
+      await f.until("the plane's menu", async () => (await f.count('[role=menu] [data-key="heading"]')) > 0)
+      const here = await f.read(() => [...document.querySelectorAll('[role=menu] [data-key]')].map((e) => e.dataset.key))
+      const faces = plus.filter((k) => k === 'package' || k.startsWith('ct-') || ['customer', 'problem', 'competitor', 'idea', 'feature'].includes(k))
+      const missing = faces.filter((k) => !here.includes(k))
+      if (!faces.includes('package')) throw new Error(`the + has no package: ${plus.join(', ')}`)
+      if (missing.length) throw new Error(`the right-click lacks what the + has: ${missing.join(', ')}`)
+    },
+  },
+  {
     name: "3.5 a card's right-click → change type…, idea: the problem is an idea in one undo step, ⌘Z makes it a problem again",
     seed: LUNCH,
     open: lunchFocus,
