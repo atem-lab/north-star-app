@@ -9698,3 +9698,19 @@ steps (C3); the six always there (recommended; the user chose otherwise).
 **Built 2026-12-21 (steps 1–6, not pushed):** the signs, the `+` menu's faces under bundles, `uses` and the six shown by it, the window's `what you do here` (one undo step), the new workspace's tile, words, the lesson v8, what's new, situations and flows. Step 7, the rules' deploy, and the budgets (a workspace ~965 of 959 KB, right after ~680 of 678) wait for the user.
 
 **Not yet:** a bundle made by people and shared; the agent suggesting a use case (D-499's to-do).
+
+### D-531 · 2026-12-21 · Cards that hold cards: drawn as a frame, one way for every holder type
+**What.** A package, a release or an own type with `holds` on is made by drawing a frame on the plane (the `+` or the
+right-click turns the pointer into a crosshair; the cards wholly inside go in; over nothing an empty frame), or from a
+selection's `group as…`. Cards go in by being dragged over an open frame (it lights cyan) and out by being dragged wholly
+outside it, the move and the change one undo step. The frame keeps its own size (`w`, `h` on the holder's card, its
+top-left its spot), always round its members, resized from every corner and edge as a section; an empty one says `drop
+cards here` and can't fold. The panel's `holds` list stays.
+**Why.** The user, 2026-12-21, testing card types: a package was drawn, a release born as a card and filled only from
+its panel, "bir kere içini kapadıktan sonra bir daha açamıyorum" (a release's face rows pushed its `+ N inside` off the
+card, fixed apart in 0e5fade7); "içinde card bulunduran cardların oluşturulması ve controlü daha iyi bir UI/UX e
+geçmeli"; picked A of three at `.demo/holders/` ("çerçeve çizerek olsun") and "alanı köşelerden falan büyütülebilirse
+süper olur".
+**Alternatives.** B: pick cards first (today's package); C: a collecting card cards are dropped on.
+**Plan.** docs/specs/holders.md, six steps; step 1 (the data, `create_package` any holder type, drawn or empty) built
+2026-12-21, test:rules 1097/0.
