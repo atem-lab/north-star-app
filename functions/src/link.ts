@@ -118,7 +118,7 @@ function fetchOnce(url: URL, accept: string, max: number, deadline: number, look
     if (left <= 0) return reject(new LookError('slow', 'The site took too long.'))
     const req = (url.protocol === 'https:' ? httpsRequest : httpRequest)(
       url,
-      { method: 'GET', lookup, agent: false, headers: { 'user-agent': USER_AGENT, accept, 'accept-language': 'en;q=0.9, *;q=0.5' }, timeout: left },
+      { method: 'GET', lookup, agent: false, headers: { 'user-agent': USER_AGENT, accept, 'accept-language': 'en-US,en;q=0.9,*;q=0.5' }, timeout: left },
       (res) => {
         const status = res.statusCode ?? 0
         const type = String(res.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase()

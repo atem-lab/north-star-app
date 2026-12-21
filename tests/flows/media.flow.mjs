@@ -545,13 +545,23 @@ export default [
       await paste(f, { text: 'https://www.example.org/menu' })
       await f.until('the link', async () => (await media(f)).some((t) => t.includes('A page on example.org')))
       await menuOf(/link A page on example.org/i)
-      await paste(f, { text: 'https://refused.example/' })
-      await f.until('why, with no code', () => f.read(() => /The site didn’t let us read it\.(?! ?\[)/.test(document.body.innerText)))
+      await paste(f, { text: 'https://gone.example/' })
+      await f.until('why, with no code', () => f.read(() => /There is no page at that address\.(?! ?\[)/.test(document.body.innerText)))
       // A failure stands at the foot until sent away; what is done meanwhile is still said.
       await f.page.keyboard.down('Meta')
       await f.page.keyboard.press('z')
       await f.page.keyboard.up('Meta')
-      await f.until('the undo said beside the failure', () => f.read(() => /let us read it[^]*add a link/.test(document.querySelector('[data-learn="toast"]')?.innerText ?? '')))
+      await f.until('the undo said beside the failure', () => f.read(() => /no page at that address[^]*add a link/.test(document.querySelector('[data-learn="toast"]')?.innerText ?? '')))
+    },
+  },
+  {
+    name: 'media 14 found in the real app: a page that turns our reader away still comes, a card named from its address that says it wasn’t read',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      await paste(f, { text: 'https://refused.example/community/file/123/wireframe-kit' })
+      await f.until('a card named from its address', async () => (await media(f)).some((t) => /wireframe kit/i.test(t) && /couldn’t read this page/i.test(t)))
+      await f.until('no failure said', () => f.read(() => !/didn’t let us read it/.test(document.body.innerText)))
     },
   },
 ]

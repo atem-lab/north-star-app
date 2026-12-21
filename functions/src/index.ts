@@ -701,7 +701,8 @@ export const lookLink = onCall({ cors: ORIGINS, maxInstances: 4, timeoutSeconds:
   } catch (e) {
     const code = e instanceof LookError ? e.code : 'internal'
     logger.info('link read', { ok: false, code, ms: Date.now() - began })
-    if (e instanceof LookError) throw new HttpsError(e.code === 'inside' || e.code === 'address' ? 'invalid-argument' : 'unavailable', e.message)
+    // Why, as a word the app can act on: a page that turns our reader away is still placed, named from its address.
+    if (e instanceof LookError) throw new HttpsError(e.code === 'inside' || e.code === 'address' ? 'invalid-argument' : 'unavailable', e.message, { why: e.code })
     throw new HttpsError('internal', 'The site couldn’t be read. Try again.')
   }
 })

@@ -270,12 +270,32 @@ export function linkHost(url: string | undefined) {
 }
 
 // A known embed's page that wouldn't be read (Figma's and CodePen's refuse our reader) is still a link (D-518): named from
-// its address. Any other reason (not allowed, the day's limit, offline) stands.
+// its address. So is any page that turns our reader away (found in the real app: Figma's community pages), saying it
+// wasn't read. Any other reason (no page there, not allowed, the day's limit, offline) stands.
 async function embedUnread(url: string, e: unknown): Promise<LinkLook> {
-  const unread = ((e as Error)?.cause as { code?: string } | undefined)?.code === 'functions/unavailable'
+  const cause = (e as Error)?.cause as { code?: string; details?: { why?: string } } | undefined
+  const unread = cause?.code === 'functions/unavailable'
   const embed = unread && isEmbed(url) ? (await embedAddress.load()).embedOf(url) : null
-  if (!embed) throw e
-  return { title: embed.title, excerpt: null, siteName: null, thumbPath: null, frameable: false, lookedAt: Date.now() }
+  if (embed) return { title: embed.title, excerpt: null, siteName: null, thumbPath: null, frameable: false, lookedAt: Date.now() }
+  if (!unread || cause?.details?.why !== 'refused') throw e
+  return { title: addressName(url), excerpt: UNREAD, siteName: null, thumbPath: null, frameable: false, lookedAt: Date.now() }
+}
+const UNREAD = 'We couldn’t read this page: open it to see it.'
+// What an address names: its last part as words, else its site.
+function addressName(url: string) {
+  try {
+    const u = new URL(url)
+    const last = u.pathname.split('/').filter(Boolean).reverse().find((p) => /[a-z]{3}/i.test(p))
+    let words = ''
+    try {
+      words = decodeURIComponent(last ?? '').replace(/\.[a-z0-9]+$/i, '').replace(/[-_+]+/g, ' ').trim()
+    } catch {
+      words = ''
+    }
+    return words || u.hostname.replace(/^www\./, '')
+  } catch {
+    return url
+  }
 }
 
 // A link read before it's written (D-515): its new document and summary, for a caller that writes them with more (a

@@ -79,7 +79,8 @@ const STAND_INS: Record<string, (data: Data) => unknown> = {
     }
     if (!host) throw Object.assign(new Error('That address can’t be read.'), { code: 'functions/invalid-argument' })
     // A site that turns our reader away; the SDK puts the HTTP status after a refusal's words, so here too.
-    if (host === 'refused.example') throw Object.assign(new Error('The site didn’t let us read it. [503]'), { code: 'functions/unavailable' })
+    if (host === 'refused.example') throw Object.assign(new Error('The site didn’t let us read it. [503]'), { code: 'functions/unavailable', details: { why: 'refused' } })
+    if (host === 'gone.example') throw Object.assign(new Error('There is no page at that address. [503]'), { code: 'functions/unavailable', details: { why: 'unreachable' } })
     // As Figma answers our reader at times: an embed is named from its address then (D-518).
     if (host === 'figma.com') throw Object.assign(new Error('The site didn’t answer.'), { code: 'functions/unavailable' })
     // A video (D-519): what its maker would say of it, without its picture.
