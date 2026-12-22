@@ -16,7 +16,7 @@
     "writes": 0
   },
   "workspace: small": {
-    "sources": 24,
+    "sources": 25,
     "docs": 141,
     "waitedDocs": 57,
     "reads": 6,
@@ -24,7 +24,7 @@
     "writes": 1
   },
   "workspace: big": {
-    "sources": 43,
+    "sources": 44,
     "docs": 5313,
     "waitedDocs": 470,
     "reads": 8,

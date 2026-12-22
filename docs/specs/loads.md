@@ -354,3 +354,6 @@ Things seen on the way that are a choice of look or of words, left as they are:
   views' files): to do when no other session is in the views.
 - **The board** (`loads.html`) and **the measure in CI**: not built.
 
+
+**2026-12-23 (D-535):** a workspace opens with one listener more, your own newest agent chats (at most 20 summaries): the
+eyes on cards and what the agent wrote while you were away are seen with nothing opened.
