@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-22-media-add',
+    date: '2026-12-22',
+    title: 'Media from the +',
+    items: [
+      // D-529 (W4): the `+` menu's media by where it comes from.
+      { title: 'Media from the +', tab: 'media', line: 'The `+` adds media by where it comes from: your computer, the web, a recording, or a page you write.', scene: 'media-place', lessons: ['kind-guide'] },
+    ],
+  },
+  {
     id: '2026-12-22-island',
     date: '2026-12-22',
     title: 'Tools that step back',

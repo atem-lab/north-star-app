@@ -268,7 +268,7 @@ export const LESSONS: readonly Lesson[] = [
 
   // 2. The `+` and the pieces
   {
-    id: 'kind-guide', v: 1, format: 'guide', roles: EDITORS, area: 'canvas', since: 'D-176, D-301',
+    id: 'kind-guide', v: 1, format: 'guide', roles: EDITORS, area: 'canvas', since: 'D-176, D-301, D-529',
     trigger: [{ event: 'plus-open' }], anchor: 'plus-menu', within: 'menu',
     rows: [
       { key: 'plane', label: 'plane', v: 1, where: 'canvas', scene: 'kind-plane', lines: ['A space for cards.', 'Customers, problems, competitors, ideas and features live here, linked.'] },
@@ -277,7 +277,10 @@ export const LESSONS: readonly Lesson[] = [
       { key: 'documents', label: 'documents', v: 1, where: 'canvas', scene: 'kind-documents', lines: ['Your files: notes, research, reports.', 'Private until you share them.'] },
       { key: 'kanban', label: 'deck…', v: 1, where: 'canvas', scene: 'kind-deck', lines: ['Columns of tasks, or cards sorted by a field.', 'Drag between columns; give tasks to people and days.'] },
       { key: 'timeline', label: 'timeline', v: 1, where: 'canvas', scene: 'kind-timeline', lines: ['Tasks on a strip of days.', 'Drag to move them; draw to plan a new one.'] },
-      { key: 'record', label: 'recording', v: 1, where: 'canvas', scene: 'media-recording', lines: ['Record what is said here; ask everyone first.', 'Stopped, it goes on the canvas, for everyone to hear.'] },
+      { key: 'computer', label: 'from your computer…', v: 1, where: 'canvas', scene: 'media-place', lines: ['Pictures, PDFs, recordings and notes from this computer.', 'Pasting or dropping them on the canvas works too.'] },
+      { key: 'web', label: 'from the web…', v: 1, where: 'canvas', scene: 'media-use', lines: ['An address: a site, a video or a tool.', 'It says which before it goes on the canvas.'] },
+      { key: 'record', label: 'record', v: 2, where: 'canvas', scene: 'media-recording', lines: ['Record what is said here; ask everyone first.', 'Stopped, it goes on the canvas, for everyone to hear.'] },
+      { key: 'page', label: 'write a page', v: 1, where: 'canvas', scene: 'media-place', lines: ['A page written here, on the canvas for everyone.', 'Others can write in it with you.'] },
       { key: 'heading', label: 'heading', v: 1, where: 'both', scene: 'kind-heading', lines: ['A big title on the canvas.', 'Headings are places: the finder takes you to them.'] },
       { key: 'paragraph', label: 'paragraph', v: 1, where: 'both', scene: 'kind-paragraph', lines: ['A block of text, light Markdown.', 'For notes that belong next to the work.'] },
       { key: 'sticky', label: 'sticky note', v: 1, where: 'both', scene: 'kind-sticky', lines: ['A quick paper note in a colour.', 'It shows who wrote it and when.'] },

@@ -1,0 +1,17 @@
+/* The address box (D-529): the field over a line that says what the address is. */
+.box {
+  display: grid;
+  gap: var(--space-2);
+  width: var(--panel-w);
+  padding: var(--space-3);
+}
+
+.said {
+  margin: 0;
+  color: var(--fg-dim);
+  font-size: var(--text-sm);
+}
+
+.said[data-not] {
+  color: var(--danger);
+}

@@ -614,7 +614,7 @@ offered only `recording`; pictures, links and videos came only by pasting or dro
 `.demo/media-add/` (the `+` menu, A–D) and `.demo/media-add-2/` (three doors by where a thing comes from, four
 layouts, Office and video options; port 5471, not in git).
 
-### Picked (not built yet)
+### Picked (W4 built 2026-12-22: `MediaAdd.tsx`, the `+` menu's `media` rows, flow media 20; the Office file card not yet)
 - **W4, the doors in the `+` menu, no window.** Under a `Media` head, rows: `from your computer…` (the Mac's own file
   window; what it is, we see), `from the web…` (the menu turns into an address box that says what the address is: a
   site, a video, a tool), `record`, `write a page`. Pasting and dropping on the canvas stay, the quicker way.

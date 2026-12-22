@@ -89,6 +89,7 @@ import { useWork } from '../../../state/work'
 import { closeDocs, shareOrAsk, openDoc, pinnedView, readDoc, readerLeft, uploadFiles, useDocUi } from '../documents/Documents'
 import { DocPlace, DocReaders, MediaSide, documentHome, membersOf, piecesOfDoc } from '../documents/DocumentPiece'
 import { closeSide, openSide } from '../documents/mediaSide'
+import { MediaAdd } from '../documents/MediaAdd'
 import { clearFound, useFind } from '../find/find'
 import { selectTask, useKanbanSizes, useKanbanUi } from '../deck/Kanban'
 import { learn } from '../../../onboarding/learn'
@@ -718,6 +719,20 @@ export function CanvasView() {
     if (at && editor && ids[0]) useDocUi.setState({ placing: { docId: ids[0], at: whole.length ? [at[0], at[1] + PIECE_SIZE.media.h] : at } })
   }
 
+  // Chosen from the computer by the \`+\` menu (D-529): pictures and recordings on the canvas at the view's middle, shared;
+  // a PDF or a .md placed there asked first, as a drop does.
+  const addFiles = async (files: File[]) => {
+    if (!user) return
+    const who = { uid: user.id, name: authorName(user) }
+    const at = canvasCenter(wid)
+    const whole = files.filter(goesOnCanvas)
+    const rest = files.filter((f) => !whole.includes(f))
+    if (whole.length) void uploadFiles(wid, who, whole).then((ids) => placeShared(wid, ids, at, shownRef.current))
+    if (!rest.length) return
+    const ids = await uploadFiles(wid, who, rest)
+    if (ids[0]) useDocUi.setState({ placing: { docId: ids[0], at: whole.length ? [at[0], at[1] + PIECE_SIZE.media.h] : at } })
+  }
+
   // Pasted on the canvas (D-515), not while typing and not in a focus (cards are pasted there): pictures and recordings go on it at
   // the view's middle, shared; one web address alone becomes a link, read by the server. Anything else is left to the
   // keys' own paste.
@@ -1278,6 +1293,13 @@ export function CanvasView() {
       )}
       <ThreadInbox wid={wid} threads={threads} inside={insideOf} titleOf={titleOf} thingOf={thingOf} onGo={(t) => openThread(t.id)} onShow={goTo} isOwner={isOwnerOf(workspace, user?.id)} whereOf={whereOf} scopeName={(id) => `"${everyPiece.find((p) => p.id === id)?.name || 'plane'}"`} canvasScope={canvases.length > 1 ? { id: canvas, name: canvases.find((c) => c.id === canvas)?.name ?? '', has: (t) => threadCanvas(t) === canvas } : undefined} />
       <Follow focusId={focusId} focusTo={focusTo} />
+      {/* The \`+\` menu's media (D-529): what it brings goes the way a paste or a drop does. */}
+      {user && editor && (
+        <MediaAdd
+          onFiles={(files) => void addFiles(files)}
+          onLink={(url) => void pasteLink(wid, { uid: user.id, name: authorName(user) }, url, canvasCenter(wid), shownRef.current)}
+        />
+      )}
       {!focusId && <MediaSide onWhole={(p) => focusRef.current(p, true)} />}
       {deletingCards && (
         <HazardConfirm

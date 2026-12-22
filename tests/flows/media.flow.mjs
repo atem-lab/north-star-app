@@ -754,4 +754,42 @@ export default [
       if (await f.read(() => !!document.querySelector('[data-media-side]'))) throw new Error('opened beside the canvas instead')
     },
   },
+  {
+    name: 'media 20 the `+` menu’s Media: from your computer, from the web (an address box that says what it is), record, write a page (D-529)',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      const open = async () => {
+        await f.click('[aria-label="Add to the canvas"]')
+        await f.until('the menu', () => f.read(() => !!document.querySelector('[data-key="web"]')))
+        await f.tick(400)
+      }
+      await open()
+      const rows = await f.read(() => ['computer', 'web', 'record', 'page'].map((k) => document.querySelector(`[data-key="${k}"]`)?.innerText.replace(/\s+/g, ' ').trim() ?? null))
+      if (rows.some((r) => !r)) throw new Error(`its rows: ${JSON.stringify(rows)}`)
+      // From the web: the menu turns into an address box that says what's typed is.
+      await f.click('[data-key="web"]')
+      await f.until('an address box', () => f.read(() => document.activeElement?.getAttribute('aria-label') === 'An address on the web'))
+      await f.page.keyboard.type('https://youtu.be/dQw4w9WgXcQ')
+      await f.until('it says a video', () => f.read(() => /a video/i.test(document.querySelector('[data-web-box]')?.innerText ?? '')))
+      await f.page.keyboard.press('Enter')
+      await f.until('the video on the canvas', async () => (await media(f)).some((t) => t.includes('4:32')))
+      // From your computer: the browser's own file window; a picture chosen goes on the canvas.
+      await f.until('the video read and placed', () => f.read(() => !document.querySelector('[data-foot] [data-working]')))
+      await f.tick(1500)
+      await open()
+      await f.tick(800)
+      const [chooser] = await Promise.all([f.page.waitForFileChooser(), f.click('[data-key="computer"]')])
+      const file = (await import('node:path')).join((await import('node:os')).tmpdir(), 'ns-flow-stall.png')
+      const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAEklEQVR4nGP4z8AARwwMDA0MAAZlD/H7f6HuAAAAAElFTkSuQmCC', 'base64')
+      ;(await import('node:fs')).writeFileSync(file, png)
+      await chooser.accept([file])
+      await f.tick(800)
+      await f.until('the picture on the canvas', () => f.read(() => !!document.querySelector('[data-kind="media"] img')), 20000)
+      // Write a page: a document made, on the canvas, open to be written.
+      await open()
+      await f.click('[data-key="page"]')
+      await f.until('open to be written', () => f.read(() => !!document.querySelector('[contenteditable="true"]')), 20000)
+    },
+  },
 ]

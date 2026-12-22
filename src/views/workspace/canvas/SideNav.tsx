@@ -30,10 +30,14 @@ import { usePlace, type Place } from '../places/placeStore'
 import { DocsTools } from '../documents/DocMakers'
 import { TasksTools } from '../deck/TasksPlace'
 import { TalkTools } from '../threads/ThreadInbox'
-import { LinkIcon, MicIcon, PlusIcon } from '../../../ui/icons/icons'
+import { LinkIcon, MicIcon, PlusIcon, UploadIcon, WriteIcon } from '../../../ui/icons/icons'
 import { KIND_ICON, TEXT_ICON } from '../../../ui/icons/kinds'
 import { PIECE_TONE } from '../../../ui/foundation/pieceTone'
 import { record } from '../documents/recording'
+import { askWeb, pickFiles } from '../documents/MediaAdd'
+import { newDocument } from '../../../data/documents'
+import { placeShared } from '../../../data/pieces'
+import { useDocUi } from '../documents/Documents'
 import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { useWs } from './context'
 import { nearClearIn } from '../../../model/pieceMoves'
@@ -124,6 +128,13 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
     if (plane && r) useCanvasView.setState({ bringing: { plane, at: null, screen: [r.right + 8, r.top] } })
   }
   const phone = usePhone()
+  // A page written here (D-529): shared on the canvas at the screen's middle, then open to be written.
+  const writePage = async () => {
+    if (!me.uid) return
+    const id = await newDocument(wid, { uid: me.uid, name: me.author })
+    await placeShared(wid, [id], canvasCenter(wid), pieces.map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h })))
+    useDocUi.setState({ reading: id, editing: true })
+  }
   const addHere = async (type: string) => {
     const at = planeMiddle()
     if (!plane || !at) return
@@ -175,8 +186,14 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
                 { key: 'kanban', label: 'deck…', quick: true, icon: KIND_ICON.kanban, letter: 'k', onSelect: () => useKanbanUi.setState({ wizard: true }) },
                 // A timeline (D-262): the kanbans' tasks on a row of days.
                 { key: 'timeline', label: 'timeline', quick: true, icon: KIND_ICON.timeline, letter: 'l', onSelect: () => void add('timeline') },
-                // A recording (D-519): made here, on the canvas once it's stopped.
-                { key: 'record', label: 'recording', quick: true, icon: <MicIcon />, letter: 'r', tone: PIECE_TONE.media, onSelect: () => me.uid && record(wid, { uid: me.uid, name: me.author }, { to: 'canvas' }) },
+                // Media by where it comes from (D-529, W4): the computer's own file window, an address box that says
+                // what it is, a recording (D-519, on the canvas once it's stopped), a page written here. Pasting and
+                // dropping on the canvas stay the quicker way.
+                { key: 'media', heading: 'media' },
+                { key: 'computer', label: 'from your computer…', sub: 'pictures, PDFs, recordings, notes', icon: <UploadIcon />, letter: 'f', tone: PIECE_TONE.media, onSelect: pickFiles },
+                { key: 'web', label: 'from the web…', sub: 'a site, a video, a tool', icon: <LinkIcon />, letter: 'w', tone: PIECE_TONE.media, onSelect: askWeb },
+                { key: 'record', label: 'record', icon: <MicIcon />, letter: 'r', tone: PIECE_TONE.media, onSelect: () => me.uid && record(wid, { uid: me.uid, name: me.author }, { to: 'canvas' }) },
+                { key: 'page', label: 'write a page', icon: <WriteIcon />, letter: 'g', tone: PIECE_TONE.media, onSelect: () => void writePage() },
                 ...text,
               ]
         }
