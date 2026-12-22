@@ -9,6 +9,8 @@
 import { Fragment, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import type { WithId } from '../../../data/hooks'
 import { firebase } from '../../../data/firebase'
+import { TALK_BEFORE_MAX } from '../../../model/limits'
+import { askAgentInTalk } from '../../../state/askAgent'
 import { MESSAGE_MAX, type Member, type Thread, type ThreadMessage } from '../../../data/model'
 import {
   deleteMessage,
@@ -161,6 +163,9 @@ function ChipOf({ wid, thread, zoom }: { wid: string; thread: WithId<Thread>; zo
 
 // `@` in a field (D-166): the word being typed after it, if the caret is right after it.
 const MENTION_AT = /(^|\s)@([\p{L}\p{N}._ -]{0,30})$/u
+// Your agent, among the people `@` offers (D-535): it is asked in your browser and never written down as mentioned.
+const AGENT = { id: 'agent', name: 'agent', email: 'yours: answers you first' } as WithId<Member>
+const AGENT_AT = /(^|\s)@agent\b/i
 // `#` in a field (D-436): a card's name being typed after it.
 // A message split round its cards: text, id, name, text… (CARD_REF's two groups).
 const CARD_SPLIT = /\[\[([A-Za-z0-9_-]{1,40})\|([^\]\n]{0,200})\]\]/
@@ -267,7 +272,8 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
   const matches = useMemo(() => {
     if (!suggest || suggest.card) return []
     const q = suggest.q.trim().toLowerCase()
-    return members.filter((m) => m.id !== me && (!q || m.name.toLowerCase().split(/\s+/).some((w) => w.startsWith(q)) || m.name.toLowerCase().startsWith(q))).slice(0, 6)
+    const agent = 'agent'.startsWith(q) ? [AGENT] : []
+    return [...agent, ...members].filter((m) => m.id !== me && (!q || m.name.toLowerCase().split(/\s+/).some((w) => w.startsWith(q)) || m.name.toLowerCase().startsWith(q))).slice(0, 6)
   }, [suggest, members, me])
   // The workspace's cards whose name has what's typed after `#` (D-436), the ones starting with it first.
   const { cards, pieces, documents } = useWs()
@@ -286,8 +292,12 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
     try {
       const mentions = pickedIn(body, picked.current)
       const said = withCardRefs(body, pickedCards.current)
-      if (thread) await reply(wid, thread.id, said, mentions)
-      else if (draft) openThread(await startThread(wid, draft, said, mentions))
+      const before = messages.data.map((m) => `${m.name}: ${m.text}`).join('\n').slice(-TALK_BEFORE_MAX)
+      const at = thread ? (await reply(wid, thread.id, said, mentions), thread.id) : draft ? await startThread(wid, draft, said, mentions) : null
+      if (!thread && at) openThread(at)
+      // `@agent` (D-535): your own agent answers you, and you send its answer here or not.
+      const asked = AGENT_AT.test(body) && said.replace(AGENT_AT, ' ').trim()
+      if (asked && at) askAgentInTalk({ thread: at, name: channel ? `#${thing.name.replace(/^#\s*/, '')}` : thing.name || 'this conversation', text: asked, before, ...((thread ?? draft)!.on === 'card' ? { card: (thread ?? draft)!.targetId } : {}) })
       setText('')
       stick.toBottom()
       picked.current.clear()
@@ -343,7 +353,7 @@ export function ThreadPanel({ wid, thread, draft, title, thing, isOwner, where, 
     if (!suggest) return
     const caret = field.current?.selectionStart ?? text.length
     const next = `${text.slice(0, suggest.at)}@${m.name} ${text.slice(caret)}`
-    picked.current.set(m.id, m.name)
+    if (m !== AGENT) picked.current.set(m.id, m.name)
     setText(next)
     setSuggest(null)
     requestAnimationFrame(() => {

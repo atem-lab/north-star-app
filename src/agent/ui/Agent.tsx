@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../data/auth'
+import { setPresenceAgent } from '../../data/presence'
 import { whenWhole } from '../../state/whole'
 import { onAskAgent } from '../../state/askAgent'
 import { DUR } from '../../ui/foundation/motionTokens'
@@ -20,6 +21,7 @@ import { agentPanel } from '../agent.parts'
 import { numbered } from '../answer'
 import { agentActions, namedOfShort, useAgent, type Entry } from './agentStore'
 import { AgentCorner } from './AgentCorner'
+import { CardEyes } from './CardEyes'
 import { AgentGhost } from './AgentGhost'
 import { closeAgent, openAgent } from './agentKeys'
 import { useAgentPlace, useAgentPlaced } from './agentPlace'
@@ -128,6 +130,7 @@ export function Agent() {
     () =>
       onAskAgent((a) => {
         if ('text' in a) return agentActions.send(a.text)
+        if ('talk' in a) return agentActions.askInTalk(a.talk)
         agentActions.askAt(a.spot)
       }),
     [],
@@ -169,6 +172,12 @@ export function Agent() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
   usePointing(mode === 'box')
+
+  // The others see on which card it is at work for this person (D-535).
+  const at = useAgent((s) => (s.chat.wf.phase !== 'running' ? null : s.touch && s.touch.kind !== 'ui' ? s.touch.id : s.by && 'cards' in s.by ? s.by.cards[0] : '-'))
+  const cards = useWs().cards
+  const card = at && at !== '-' && !cards.some((c) => c.id === at) ? '-' : at
+  useEffect(() => setPresenceAgent(card ?? null), [card])
 
   // Another job was queued: it starts once nothing runs, waits for a yes or is left halfway.
   const free = useAgent((s) => s.queue.length > 0 && ['idle', 'applied', 'discarded'].includes(s.chat.wf.phase) && (!s.chat.job || s.chat.job.status === 'done'))
@@ -219,8 +228,9 @@ function Stand() {
   return (
     <>
       {mode === 'full' && code && <code.AgentPage />}
-      <div ref={layer} className={styles.layer} data-skin="agent" data-over={mode === 'full' || undefined}>
+      <div ref={layer} className={styles.layer} data-skin="agent" data-agent-layer data-over={mode === 'full' || undefined}>
         <Spot />
+        <CardEyes />
         <Numbers />
         <div ref={beside} className={styles.beside}>
           {mode === 'box' && code && (line ? <code.AgentSays key="says" /> : <code.AgentPanel key="panel" orb={orb} />)}

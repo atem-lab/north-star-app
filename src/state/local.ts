@@ -51,6 +51,9 @@ export const KEY = {
   agentPay: 'north-star.agent.pay',
   // Where the agent's orb stands when it is by nothing (D-535), from the corner: `dx,dy`; none, the corner.
   agentHome: 'north-star.agent.home',
+  // The days its morning note was read, and what it noticed that was answered or put off here (D-535), by workspace.
+  agentMorning: 'north-star.agent.morning',
+  agentHushed: 'north-star.agent.hushed',
   agentServer: 'north-star.agent.server',
   agentUsage: 'north-star.agent.usage.v1',
   // Dev only: the agent's scripted stub without a key.

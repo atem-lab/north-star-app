@@ -6,13 +6,14 @@
 //
 // Not content: no undo step, no change log (chats are nobody's work on the canvas). Never the key, never a tool's raw
 // result: what's saved is what src/agent/chats.ts' chatDocs gives.
-import { collection, doc, limit, orderBy, query, where, type QueryConstraint } from './backend/firestore'
+import { collection, deleteField, doc, limit, orderBy, query, where, type QueryConstraint } from './backend/firestore'
 import { newBatch, patchDoc } from './writes'
-import { fetchDoc, fetchDocs } from './reads'
+import { fetchDoc, fetchDocs, watchQuery } from './reads'
 import { firebase } from './firebase'
 import { db } from './store'
 import { chatTitle, FIRST_PAGE, pageChats, type ChatBody, type ChatCursor, type ChatSummary } from '../agent/chats'
 
+const CHATS_KEPT = 20
 export type ChatListItem = ChatSummary & { id: string }
 
 const chatsOf = (wid: string) => collection(db(), 'workspaces', wid, 'agentChats')
@@ -42,6 +43,20 @@ export async function listChats(wid: string, uid: string, o: { size?: number; cu
   }
   return pageChats(fetchBy('uid', uid), fetchBy('shared', true), o.cursor ?? FIRST_PAGE, o.size ?? 20)
 }
+
+// Your newest ones, live (D-535): the eyes on the cards they were about, where you left off, what it has to tell you.
+export function watchOwnChats(wid: string, uid: string, cb: (list: ChatListItem[]) => void): () => void {
+  if (!chatsAvailable()) return () => {}
+  return watchQuery(
+    query(chatsOf(wid), where('uid', '==', uid), orderBy('updatedAt', 'desc'), limit(CHATS_KEPT)),
+    `${wid}/agentChats/yours`,
+    (snap) => cb(snap.docs.map((d) => ({ ...(d.data() as ChatSummary), id: d.id }))),
+    () => cb([]),
+  )
+}
+
+// What it told you has been read.
+export const heardChat = (wid: string, id: string) => patchDoc(chatRef(wid, id), { told: deleteField() })
 
 // A chat to reopen: its summary and body; null when it's gone or not yours to read.
 export async function openChat(wid: string, id: string): Promise<{ summary: ChatSummary; body: ChatBody } | null> {

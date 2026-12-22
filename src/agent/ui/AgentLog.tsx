@@ -10,6 +10,9 @@ import { TypeSample } from '../../views/workspace/cards/TypeSample'
 import { openSettingsAt } from '../../ui/patterns/SettingsButton'
 import { useWs } from '../../views/workspace/canvas/context'
 import { documentsOf, listed, useDocUi } from '../../views/workspace/documents/Documents'
+import { MESSAGE_MAX } from '../../model/limits'
+import { reply } from '../../data/threads'
+import { openThread } from '../../views/workspace/threads/Threads'
 import { addPiece } from '../../data/pieces'
 import { canvasHere, piecesOn } from '../../data/canvases'
 import { canvasCenter } from '../../views/workspace/canvas/viewStore'
@@ -32,11 +35,11 @@ import { ButtonGroup } from '../../ui/primitives/ButtonGroup'
 import { Loading } from '../../ui/primitives/Loading'
 import { Spinner } from '../../ui/primitives/Spinner'
 import { CheckIcon, CloseIcon, EditIcon, FoldIcon, MinusIcon, NextIcon, PlusIcon, PrevIcon, TurnLeftIcon } from '../../ui/icons/icons'
-import { plural } from '../../model/words'
+import { cut, plural } from '../../model/words'
 import { CardChip } from './CardChip'
 import { Teach } from './Teach'
 import { Field } from '../../ui/primitives/Field'
-import { cardRefsAsText } from '../../model/cardRefs'
+import { cardRefsAsText, cardRefText } from '../../model/cardRefs'
 import { NUMBERED, partsOf, howSureOf, type How } from '../answer'
 import { withKnown } from '../recipes'
 
@@ -326,6 +329,7 @@ function AgentAnswer({ entry, last }: { entry: Extract<Entry, { kind: 'agent' }>
           ))}
         </div>
       )}
+      {last && !entry.running && !!body && <ToTalk text={body} />}
       {last && !entry.running && learned && <Learned fact={unshort(learned)} />}
       {entry.end === 'stopped' && <p className={styles.meta}>Stopped</p>}
       {entry.end === 'budget' && <p className={styles.meta}>It ran out of steps for this turn: ask it to go on</p>}
@@ -345,6 +349,43 @@ function AgentAnswer({ entry, last }: { entry: Extract<Entry, { kind: 'agent' }>
     </div>
   )
 }
+
+// Asked in Talk (D-535): its answer goes there only when its person sends it, in their name and saying whose it is.
+function ToTalk({ text }: { text: string }) {
+  const talk = useAgent((s) => s.chat.talk)
+  const wid = useAgent((s) => s.wid)
+  const [at, setAt] = useState<'here' | 'going' | 'sent' | 'failed'>('here')
+  if (!talk || !wid) return null
+  const send = () => {
+    setAt('going')
+    reply(wid, talk.thread, cut(`From my agent: ${forTalk(text)}`, MESSAGE_MAX)).then(
+      () => (setAt('sent'), openThread(talk.thread)),
+      () => setAt('failed'),
+    )
+  }
+  return at === 'sent' ? (
+    <p className={styles.meta}>Sent to {talk.name}</p>
+  ) : (
+    <div className={styles.choices}>
+      <Button tone="primary" working={at === 'going'} ended={at === 'failed' ? 'ill' : undefined} onClick={send}>
+        Send it to {talk.name}
+      </Button>
+      {at === 'failed' && <span className={styles.meta}>It didn’t go. Try again.</span>}
+    </div>
+  )
+}
+// As a message reads: cards as Talk names them, no marks of its own.
+const forTalk = (text: string) =>
+  plainCites(
+    text
+      .split('\n')
+      .map((l) => howSureOf(l).text.replace(/\*\*|`/g, ''))
+      .join('\n')
+      .replace(/\b(c\d+)\b(?:\s+"[^"\n]{1,90}")?/g, (all, id: string) => {
+        const c = namedOfShort(id)
+        return c?.go ? cardRefText(c.go, bare(c.name)) : all
+      }),
+  )
 
 // The pages the answer's searches read (D-360): the cited ones first, each its site and title, opening in a new tab;
 // past SOURCES_SHOWN the rest folded.
@@ -691,7 +732,7 @@ function Changes({ entry }: { entry: Extract<Entry, { kind: 'changes' }> }) {
 
 // A change's words without the model's short ids: gone before the name they come with, else the name in their place. What
 // is in quotes is someone's own words, left as written.
-const unshort = (text: string) =>
+export const unshort = (text: string) =>
   text
     .split(/("[^"]*")/)
     .map((part, i, all) => (i % 2 ? part : part.replace(/\b[cptxkevfdmu]\d+\b(\s*$)?/g, (id, end?: string) => (end !== undefined && all[i + 1] ? '' : (namedOfShort(id.trim())?.name ?? id)))))

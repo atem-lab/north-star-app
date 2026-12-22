@@ -83,3 +83,83 @@
   font-size: var(--ag-small);
   white-space: nowrap;
 }
+
+/* Two eyes on a card's top right corner: light and open, it has something to say; dark and half closed, a talk you had. */
+.eye {
+  display: grid;
+  place-items: center;
+  height: var(--ag-eyes);
+  margin: calc(-0.8 * var(--ag-eyes)) 0 0 calc(-0.75 * var(--ag-eyes));
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--ag-pill);
+  background: var(--ag-ink);
+  box-shadow: 0 0 0 var(--line-w) var(--ag-edge), var(--ag-shadow-near);
+  color: var(--ag-on);
+  cursor: pointer;
+  pointer-events: auto;
+  animation: land var(--dur-spring) var(--ease-pop);
+  transition: transform var(--dur-fast) var(--ease-pop);
+}
+
+.eye[data-look='past'] {
+  background: var(--ag-p);
+  color: var(--ag-dim);
+}
+
+.eye:hover,
+.eye:focus-visible {
+  outline: none;
+  transform: scale(1.2);
+}
+
+.eye:focus-visible {
+  box-shadow: 0 0 0 var(--line-w-bold) var(--ag-ink), 0 0 0 calc(2 * var(--line-w-bold)) var(--ag-p);
+}
+
+.eyes {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.eyes i {
+  width: var(--space-1);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+.eyes[data-look='open'] i {
+  animation: blink calc(5 * var(--dur-blink)) infinite;
+}
+
+.eyes[data-look='past'] i {
+  height: var(--space-half);
+}
+
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.15);
+  }
+}
+
+/* A teammate's agent, on the card it is on. */
+.helper {
+  composes: chip;
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: calc(-0.8 * var(--ag-eyes)) 0 0 calc(-0.75 * var(--ag-eyes));
+  padding: var(--space-half) var(--space-3);
+}
+
+:global(html[data-motion='reduced']) :is(.eye, .eyes i) {
+  transition: none;
+  animation: none;
+}

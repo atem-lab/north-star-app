@@ -2,16 +2,14 @@
 // noticed and can do for you, what came of the conversations before, and everything it knows, each line forgotten with a
 // press.
 import { useMemo, type ReactNode } from 'react'
-import { useAuth } from '../../data/auth'
-import { ago } from '../../ui/foundation/ago'
 import { Button } from '../../ui/primitives/Button'
 import { DeleteIcon } from '../../ui/icons/icons'
 import { useWs } from '../../views/workspace/canvas/context'
-import { noticed } from '../notice'
 import { knownOf, without } from '../recipes'
 import { agentActions, canRun, isViewer, useAgent } from './agentStore'
 import { KeyNeeded } from './AgentLog'
-import { Noticed, Recipes, AskRow } from './AgentOpening'
+import { useNoticed } from './unprompted'
+import { Noticed, PastRow, Recipes, AskRow } from './AgentOpening'
 import { firstAsks } from './suggest'
 import styles from './AgentPanel.module.css'
 
@@ -28,12 +26,11 @@ const COUNT = ['Nothing', 'One thing', 'Two things', 'Three things', 'Four thing
 
 export function AgentHome({ field, write }: { field: ReactNode; write: (t: string) => void }) {
   const ws = useWs()
-  const { user } = useAuth()
   const wid = useAgent((s) => s.wid)
-  const chats = useAgent((s) => s.chats)
-  const seen = useMemo(() => noticed(ws), [ws])
+  const own = useAgent((s) => s.own)
+  const seen = useNoticed()
   const asks = useMemo(() => firstAsks(ws), [ws])
-  const past = (chats ?? []).filter((c) => c.uid === user?.id).slice(0, MADE)
+  const past = (own ?? []).slice(0, MADE)
   return (
     <div className={styles.home} data-agent-log>
       <h1 className={styles.hero}>
@@ -62,9 +59,7 @@ export function AgentHome({ field, write }: { field: ReactNode; write: (t: strin
           {past.length ? (
             <div className={styles.rows}>
               {past.map((c) => (
-                <AskRow key={c.id} sub={ago(c.updatedAt)} onClick={() => void agentActions.openChat(c.id)}>
-                  {c.title}
-                </AskRow>
+                <PastRow key={c.id} c={c} />
               ))}
               <Button link onClick={() => agentActions.show('chats')}>
                 All of them

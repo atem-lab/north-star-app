@@ -2064,3 +2064,12 @@ ticked last.
   words (`callFunction`); a failure standing at the foot hid what was done after it (`Toast`: a line under it).
 - media 12 failed now and then (CI too): it pressed the confirm while it was still coming in cell by cell, so the press went
   behind it. The test waits for it now; 12 of 12 with the machine loaded.
+
+## Done (the agent beside its panels, D-535, steps a–h, 2026-12-22 to 2026-12-23)
+docs/specs/agent-live.md. a–d: 70dbfd52. e–h: what waits starts by itself, the watched panel lists what it has so far; a
+chat's `about`, `made`, `told`; two eyes on cards (CardEyes.tsx); `@agent` in Talk, whose answer its person sends or not;
+the message in Talk when it ends with the tab hidden; whom it works for (presence `agent`); the objection, the morning
+note and "not now" (unprompted.ts, morning.ts). Checked on the dev stub: agentAlive.situation.ts (6), agentBox, agentChat,
+agent-corner's flow, unit 1744, test:rules 1107/0 (run in a copy with Firestore on 8089: another program had 8080). Not
+tried: a real model, two people in the real app. Found on the way: the demo's matrix and table cells
+(src/demo/fixtures/pazar.ts) have no `id`, so in memory they all land on one document and the matrix looks empty.

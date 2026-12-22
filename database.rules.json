@@ -56,6 +56,9 @@
           "tasks": {
             ".validate": "newData.isString() && newData.val().length <= 140"
           },
+          "agent": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
           "away": {
             ".validate": "newData.val() === true"
           },

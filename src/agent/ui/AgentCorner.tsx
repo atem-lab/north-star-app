@@ -6,15 +6,22 @@ import { useDisplay } from '../../state/display'
 import { tokenPx } from '../../styles/cssToken'
 import { AgentOrb, type OrbCue, type OrbMood } from './AgentOrb'
 import { pickUpOrb, useAgentPlace, useStroll } from './agentPlace'
-import { useAgent, type Entry } from './agentStore'
+import { agentActions, useAgent, type Entry } from './agentStore'
+import { agentUi } from '../ui'
+import { usePresence } from '../../data/presence'
+import { Button } from '../../ui/primitives/Button'
+import { firstName, inWords } from '../../model/words'
+import { hush, morningRead, useMorning, useObjection } from './unprompted'
 import styles from './AgentCorner.module.css'
 
-// `ring`: how much of a job is done, 0 to 1; `low`: it waits (no credit, paused). `pill`: over it; `tag`: under it.
+// `ring`: how much of a job is done, 0 to 1; `low`: it waits (no credit, paused). `pill`: over it; `tag`: whom it works for, said there too.
 type Props = {
   open: boolean
   mood: OrbMood
   label: string
   says?: string
+  // What can be answered to it, under its words.
+  acts?: { label: string; onPress: () => void }[]
   pill?: string
   tag?: string
   ring?: number
@@ -28,7 +35,7 @@ type Props = {
 }
 
 // Pure: what it shows is given (the gallery's).
-export function CornerOrb({ open, mood, label, says, pill, tag, ring, low, held, peek, cue, onPress, onPick, elRef }: Props) {
+export function CornerOrb({ open, mood, label, says, acts, pill, tag, ring, low, held, peek, cue, onPress, onPick, elRef }: Props) {
   const [hover, setHover] = useState(false)
   const [focused, setFocused] = useState(false)
   const lit = (hover || focused) && mood === 'idle'
@@ -61,10 +68,18 @@ export function CornerOrb({ open, mood, label, says, pill, tag, ring, low, held,
           <AgentOrb size={tokenPx('--orb')} mood={lit ? 'hover' : mood} cue={cue} peek={peek} ground />
         </div>
       </div>
-      {pill && <span className={styles.pill}>{pill}</span>}
-      {tag && <span className={styles.tag}>{tag}</span>}
+      {(pill || tag) && <span className={styles.pill}>{[pill, tag].filter(Boolean).join(' · ')}</span>}
       <p className={styles.says} data-on={!!says || undefined} role="status">
         {says}
+        {says && acts && (
+          <span className={styles.acts}>
+            {acts.map((a, i) => (
+              <Button key={a.label} tone={i ? undefined : 'primary'} onClick={a.onPress}>
+                {a.label}
+              </Button>
+            ))}
+          </span>
+        )}
       </p>
     </div>
   )
@@ -104,10 +119,29 @@ export function AgentCorner({ elRef, failed, onPress }: { elRef: RefObject<HTMLD
     const t = setTimeout(() => setCue({ kind: 'free', n: ++n.current }), 90) // tokens-ok: just after its mood changes, or the cue is lost
     return () => clearTimeout(t)
   }, [open])
-  useStroll(!open && !working && !waiting && !ready && !held)
+  // What it says without being asked: only with nothing else going on.
+  const quiet = !open && !working && !waiting && !ready && !held
+  const objection = useObjection()
+  const morning = useMorning()
+  const own = !quiet
+    ? null
+    : objection
+      ? { says: objection.says, acts: [{ label: 'Plan a test', onPress: () => (hush(objection.id), agentActions.askThis(objection)) }, { label: 'Keep it', onPress: () => hush(objection.id) }] }
+      : morning
+        ? {
+            says: morning.says,
+            acts: [
+              { label: 'Show me', onPress: () => (morningRead(), morning.cards[0] ? void agentUi.goTo(morning.cards[0]).then(() => agentActions.askAbout(morning.cards)).catch(() => {}) : agentActions.open()) },
+              { label: 'Later', onPress: morningRead },
+            ],
+          }
+        : null
+  useStroll(quiet && !own)
+  // Whom it works for, when it isn't only you (D-535).
+  const others = usePresence((s) => inWords(s.peers.flatMap((p) => (p.agent ? [firstName(p.name)] : []))))
   const live = job && job.status !== 'done' && job.status !== 'planned' ? job : null
   const done = live ? live.steps.filter((x) => x.state === 'done' || x.state === 'skipped').length : 0
-  const says = held ? (over ? (over > 1 ? `Ask about these ${over}` : 'Ask about this') : undefined) : open ? (failed ? "I couldn't come. Press me again." : undefined) : waiting ? 'Changes to look at' : ready ? 'Your answer is here' : undefined
+  const says = held ? (over ? (over > 1 ? `Ask about these ${over}` : 'Ask about this') : undefined) : open ? (failed ? "I couldn't come. Press me again." : undefined) : waiting ? 'Changes to look at' : ready ? 'Your answer is here' : own?.says
   return (
     <CornerOrb
       elRef={elRef}
@@ -116,6 +150,8 @@ export function AgentCorner({ elRef, failed, onPress }: { elRef: RefObject<HTMLD
       cue={cue}
       held={held}
       says={says}
+      acts={own?.acts}
+      tag={others ? `${working ? 'for you and ' : 'for '}${others}` : undefined}
       {...(live ? { ring: done / live.steps.length, low: live.status === 'paused', pill: [live.status === 'paused' ? `Waiting at ${done} of ${live.steps.length}` : `${done} of ${live.steps.length}`, ...(queue ? [`${queue} next`] : [])].join(' · ') } : {})}
       label={open ? 'Close the agent' : working ? 'The agent, working' : waiting ? 'The agent, changes waiting' : 'Ask the agent'}
       onPress={onPress}

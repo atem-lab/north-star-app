@@ -436,7 +436,7 @@ feature comes back as a piece, and check them with the user then.
 
 ## Agent (planned, docs/specs/agent.md)
 - Catalyst (D-502): `/business-model <website>` reads a company's site (`read_site`, readers held to its domain, Catalyst's evidence rules) and lays its business model out as Datentreiber's canvas, making the card types the six lack; only what the site says.
-- The agent lives beside its panels (D-535, docs/specs/agent-live.md; steps a–d built 2026-12-22; where an older line here
+- The agent lives beside its panels (D-535, docs/specs/agent-live.md; built 2026-12-23, its rules not deployed; where an older line here
   says otherwise, this holds): the orb as it is drawn, never inside, under or replaced by a panel, the two moving
   together and standing beside what is asked about; round, near-black, Figtree, the same in both themes
   (`data-skin="agent"`, the one exception to D-479); no agent buttons on cards: the orb is taken to them, an empty spot

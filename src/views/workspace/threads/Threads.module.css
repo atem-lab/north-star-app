@@ -536,6 +536,23 @@
   color: var(--fg-muted);
 }
 
+/* The agent's two eyes (D-535), as on the canvas. */
+.glyph[data-agent-glyph] {
+  display: flex;
+  gap: var(--space-1);
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--ag-ink);
+  color: var(--ag-on);
+}
+
+.glyph[data-agent-glyph] i {
+  width: var(--space-1);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
 /* Nothing said yet: what Talk is for and its one go. */
 .empty {
   display: grid;

@@ -12,6 +12,7 @@ import type { IdsState } from './read/ids'
 import type { AgentTurn, ModelMessage, Transcript } from './contract'
 import { withOutcome } from './workflow'
 import { cut } from '../model/words'
+import { CHAT_ABOUT_MAX, CHAT_MADE_MAX, CHAT_TOLD_MAX } from '../model/limits'
 
 export const CHAT_TURNS_MAX = 200
 export const CHAT_BYTES_MAX = 450_000
@@ -53,6 +54,12 @@ export type ChatSummary = {
   turns: number
   // A short summary for search_chats (written by the agent at a chat's end, later).
   summary?: string
+  // The cards it was about, asked or changed: its eyes are on them (D-535).
+  about?: string[]
+  // What came of it, in a few words (`3 changes on 01 Lunch`).
+  made?: string
+  // It ended while its person was away: what it says to them in Talk, until they open it.
+  told?: string
 }
 // `job`: the chat's big job (D-328), when it has one; saved as plain values (no `undefined`, which Firestore refuses).
 export type ChatBody = { turns: SavedTurn[]; ids: IdsState; job?: Job }
@@ -76,7 +83,9 @@ export type SavedChat = { id: string; summary: ChatSummary; body: ChatBody }
 const bytes = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).length
 
 // The title: the first thing the person asked, on one line.
-export const chatTitle = (ask: string) => cut(cardRefsAsText(ask).replace(/\s+/g, ' ').trim(), CHAT_TITLE_MAX) || 'untitled chat'
+// What the words are about follows them on a line of its own (agentStore's withAbout, D-535), no part of a title.
+export const ABOUT = '\nAbout: '
+export const chatTitle = (ask: string) => cut(cardRefsAsText(ask.includes(ABOUT + '[[') ? ask.slice(0, ask.lastIndexOf(ABOUT)) : ask).replace(/\s+/g, ' ').trim(), CHAT_TITLE_MAX) || 'untitled chat'
 
 // A turn as kept: texts cut, at most CHAT_STEPS_MAX steps (labels only), no empty fields.
 export function keptTurn(t: SavedTurn): SavedTurn {
@@ -111,9 +120,12 @@ export function capTurns(turns: SavedTurn[], ids: IdsState): SavedTurn[] {
 }
 
 // The summary and body to save (the first ask as the title unless it was renamed).
-export function chatDocs(o: { uid: string; model: string; turns: SavedTurn[]; ids: IdsState; was?: ChatSummary | null; now: number; job?: Job | null }): { summary: ChatSummary; body: ChatBody } {
+export function chatDocs(o: { uid: string; model: string; turns: SavedTurn[]; ids: IdsState; was?: ChatSummary | null; now: number; job?: Job | null; about?: string[]; made?: string; told?: string }): { summary: ChatSummary; body: ChatBody } {
   const turns = capTurns(o.turns, o.ids)
   const first = o.turns.find((t) => t.role === 'user')
+  const about = [...new Set([...(o.about ?? []), ...(o.was?.about ?? [])])].slice(0, CHAT_ABOUT_MAX)
+  const made = o.made ?? o.was?.made
+  const told = o.told ?? o.was?.told
   const summary: ChatSummary = {
     uid: o.was?.uid ?? o.uid,
     title: o.was?.title ?? chatTitle(first?.text ?? ''),
@@ -123,6 +135,9 @@ export function chatDocs(o: { uid: string; model: string; turns: SavedTurn[]; id
     model: cut(o.model || 'unknown', 100),
     turns: o.turns.filter((t) => t.role === 'user').length,
     ...(o.was?.summary ? { summary: o.was.summary } : {}),
+    ...(about.length ? { about } : {}),
+    ...(made ? { made: cut(made, CHAT_MADE_MAX) } : {}),
+    ...(told ? { told: cut(told, CHAT_TOLD_MAX) } : {}),
   }
   const job = savedJob(o.job)
   return { summary, body: { turns, ids: o.ids, ...(job ? { job } : {}) } }
@@ -131,7 +146,7 @@ export function chatDocs(o: { uid: string; model: string; turns: SavedTurn[]; id
 // What's wrong with a chat's docs as firestore.rules sees them (keys, types, sizes); empty = fine.
 export function chatProblems(summary: Record<string, unknown>, body?: Record<string, unknown>): string[] {
   const out: string[] = []
-  const SUMMARY_KEYS = ['uid', 'title', 'createdAt', 'updatedAt', 'shared', 'model', 'turns', 'summary']
+  const SUMMARY_KEYS = ['uid', 'title', 'createdAt', 'updatedAt', 'shared', 'model', 'turns', 'summary', 'about', 'made', 'told']
   for (const k of Object.keys(summary)) if (!SUMMARY_KEYS.includes(k)) out.push(`summary: ${k} isn't a field a chat has`)
   if (typeof summary.uid !== 'string' || !summary.uid) out.push('summary: uid')
   if (typeof summary.title !== 'string' || !summary.title || summary.title.length > CHAT_TITLE_MAX) out.push('summary: title (1–120)')
@@ -140,6 +155,9 @@ export function chatProblems(summary: Record<string, unknown>, body?: Record<str
   if (typeof summary.model !== 'string' || summary.model.length > 100) out.push('summary: model')
   if (!Number.isInteger(summary.turns) || (summary.turns as number) < 0) out.push('summary: turns')
   if (summary.summary !== undefined && (typeof summary.summary !== 'string' || summary.summary.length > CHAT_SUMMARY_MAX)) out.push('summary: summary')
+  if (summary.about !== undefined && (!Array.isArray(summary.about) || summary.about.length > CHAT_ABOUT_MAX)) out.push('summary: about')
+  if (summary.made !== undefined && (typeof summary.made !== 'string' || summary.made.length > CHAT_MADE_MAX)) out.push('summary: made')
+  if (summary.told !== undefined && (typeof summary.told !== 'string' || summary.told.length > CHAT_TOLD_MAX)) out.push('summary: told')
   if (body) {
     for (const k of Object.keys(body)) if (k !== 'turns' && k !== 'ids' && k !== 'job') out.push(`body: ${k} isn't a field a chat's body has`)
     const j = body.job as Job | undefined

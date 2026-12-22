@@ -315,6 +315,33 @@
   gap: var(--space-1);
 }
 
+.sofar ol {
+  display: grid;
+  gap: var(--space-half);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  font-size: var(--ag-small);
+  list-style: none;
+}
+
+.sofar li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: sofar var(--dur-med) var(--ease-out);
+}
+
+@keyframes sofar {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-3));
+  }
+}
+
+:global(html[data-motion='reduced']) .sofar li {
+  animation: none;
+}
+
 .queued {
   display: flex;
   align-items: center;

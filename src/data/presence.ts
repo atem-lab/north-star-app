@@ -43,6 +43,8 @@ export type Presence = {
   // stays on its letter as others type), none while the keyboard is elsewhere. In `usePresence`'s peers only `id` is
   // kept: the caret comes from `caretsIn` (it moves with every key, and redrawing every view for it would be waste).
   doc?: PresenceDoc
+  // Their agent is at work (D-535): the card it is on now, or `-` with none.
+  agent?: string
   // Away (D-331): their tab is hidden or they haven't touched it for AWAY_AFTER_MS. Still here, drawn faint; no cursor,
   // their selection and drag not shown, not to be followed. Absent = here.
   away?: true
@@ -269,6 +271,10 @@ export function setPresenceDrag(d: { id: string; x: number; y: number; n: number
 // The tasks side view (D-300): its tab while open, null once closed.
 export function setPresenceTasks(tab: string | null) {
   patch({ tasks: tab ?? undefined })
+}
+// Their agent at work, on a card or on none (`-`); null once it's done (D-535).
+export function setPresenceAgent(on: string | null) {
+  patch({ agent: on ?? undefined })
 }
 export function dragOf(p: Pick<Presence, 'drag'>): { id: string; x: number; y: number; n: number } | null {
   const [id, x, y, n] = (p.drag ?? '').split(' ')

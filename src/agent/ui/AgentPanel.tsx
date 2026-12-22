@@ -23,7 +23,7 @@ import { ChatsView, NotesView } from './AgentMemory'
 import { AgentHome } from './AgentHome'
 import { AgentOpening } from './AgentOpening'
 import { CardChip } from './CardChip'
-import { EntryView, JobPanel, ModelSwitch, PaySwitch } from './AgentLog'
+import { EntryView, JobPanel, ModelSwitch, PaySwitch, unshort } from './AgentLog'
 import { doing } from './AgentCorner'
 import { dragPanel } from './agentPlace'
 import { closeAgent, remember } from './agentKeys'
@@ -150,6 +150,24 @@ function Queue() {
   )
 }
 
+// What it has put down so far, line by line as it works: the newest few, the whole of it in the preview.
+const SOFAR = 5
+function SoFar() {
+  const lines = useAgent((s) => s.sofar)
+  const running = useAgent((s) => s.chat.wf.phase === 'running')
+  if (!running || !lines.length) return null
+  return (
+    <section className={styles.sofar} aria-label="What it has so far">
+      <p className={styles.quiet}>{plural(lines.length, 'change')} so far, nothing is kept until you say so</p>
+      <ol>
+        {lines.slice(-SOFAR).map((l) => (
+          <li key={l.id}>{unshort(l.line)}</li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
 function Conversation({ log, onScroll }: { log: RefObject<HTMLDivElement | null>; onScroll: (e: UIEvent<HTMLElement>) => void }) {
   const view = useAgent((s) => s.view)
   const entries = useAgent((s) => s.chat.entries)
@@ -167,6 +185,7 @@ const Foot = ({ children }: { children: React.ReactNode }) => {
     <footer className={styles.foot}>
       {isViewer(chat.wid) && <p className={styles.quiet}>You're a viewer here: it reads and answers, it changes nothing.</p>}
       {chat.job && view === 'chat' && !(chat.wf.phase === 'previewing' && chat.job.steps.every((x) => x.state === 'done')) && <JobPanel job={chat.job} phase={chat.wf.phase} />}
+      <SoFar />
       <Queue />
       {children}
     </footer>

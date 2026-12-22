@@ -119,6 +119,12 @@ export const MENTIONS_MAX = 20
 
 // The agent's notes (D-312): their text goes into every prompt.
 export const AGENT_NOTES_MAX = 8000
+// The agent's saved chats (D-535): the cards one was about, what came of it, what it tells whoever was away.
+export const CHAT_ABOUT_MAX = 40
+export const CHAT_MADE_MAX = 160
+export const CHAT_TOLD_MAX = 240
+// What was said before in a conversation of Talk the agent is asked in, as it hears it.
+export const TALK_BEFORE_MAX = 4000
 // Why a job paused, as its checklist says it.
 export const JOB_PAUSE_MAX = 200
 // A card's name as a message or the agent's words name it (`[[id|name]]`, model/cardRefs.ts).

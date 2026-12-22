@@ -15,6 +15,7 @@ import { create } from 'zustand'
 import type { WithId } from '../../../data/hooks'
 import type { Thread } from '../../../data/model'
 import { markSeen, useReads } from '../../../data/threads'
+import { useAgentSaid } from '../../../state/agentSaid'
 import { isNew } from '../../../model/talk'
 import { ago } from '../../../ui/foundation/ago'
 import { goneWords, closeThread, openThread, startComment, myUid, ThreadGlyph, ThreadPanel, toggleInbox, useThreadView, type ThreadThing } from './Threads'
@@ -154,7 +155,9 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
   const newOnes = [...shownChannels, ...shownThings].filter(inNew).sort((a, b) => b.lastAt - a.lastAt)
   const markAll = () => (setKept(null), newOnes.forEach((t) => void markSeen(wid, t.id, t.lastAt)))
   const doneShown = done ?? !!current?.resolved
-  const nothing = !all.length && naming === null
+  // Your agent's messages to you (D-535), as a conversation's row is: only you see them, until they are opened.
+  const { said, open: hear } = useAgentSaid()
+  const nothing = !all.length && !said.length && naming === null
   // Find, behind its tool in the spine; what's typed is dropped as it's put away.
   const finding = useTalkTools((s) => s.finding)
   const endFind = () => (useTalkTools.setState({ finding: false }), void toPrompt())
@@ -192,6 +195,21 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
       </li>
     )
   }
+
+  const saidRow = (m: (typeof said)[number]) => (
+    <li key={m.id}>
+      <button /* kit-ok: the agent's message as a whole row that opens what it is about */ className={styles.row} data-new title="only you see this" onClick={() => (setPage(false), hear(m.id))}>
+        <span className={styles.glyph} data-agent-glyph aria-hidden>
+          <i />
+          <i />
+        </span>
+        <span className={styles.rowTitle}>Your agent</span>
+        <span className={styles.when}>{ago(m.at)}</span>
+        <span className={styles.rowText}>{m.text}</span>
+        <span className={styles.rowLamp} aria-label="new" />
+      </button>
+    </li>
+  )
 
   // What the list shows (D-195): the whole workspace, this canvas (with several, D-302), or what's inside the plane whose
   // console opened it. One picker beside the title; plain words (`everywhere`) while there's nothing to pick.
@@ -244,20 +262,23 @@ export function ThreadInbox({ wid, threads: all, inside, titleOf, thingOf, onGo,
         </div>
       )}
       {naming !== null && !page && <div className={styles.naming}>{nameField()}</div>}
-      {page && !all.length ? null : nothing ? (
+      {page && !all.length && !said.length ? null : nothing ? (
         <div className={styles.empty}>
           {nothingYet(styles.emptyTitle)}
         </div>
       ) : (
         <ol className={styles.rows}>
           {q.trim() !== '' && !newOnes.length && !shownChannels.length && !shownThings.length && !resolvedOnes.length && <li className={styles.lead}>Nothing found.</li>}
-          {newOnes.length > 0 && (
+          {(newOnes.length > 0 || said.length > 0) && (
             <li>
               <div className={styles.newHead}>
                 <Rule as="div" className={styles.fresh} name="NEW" />
-                <Button onClick={markAll}>mark all read</Button>
+                {newOnes.length > 0 && <Button onClick={markAll}>mark all read</Button>}
               </div>
-              <ol className={styles.group}>{newOnes.map(rowOf)}</ol>
+              <ol className={styles.group}>
+                {said.map(saidRow)}
+                {newOnes.map(rowOf)}
+              </ol>
             </li>
           )}
           {(shownChannels.some((t) => !inNew(t)) || (!channels.length && !q)) && (

@@ -1,23 +1,23 @@
 // What the agent's panel shows before anything is said (D-535, docs/specs/agent-live.md §4). By a card, or several, or an
 // empty spot: what could be asked of that. At home: where you left off, what it noticed, what it can do, as tabs.
 import { useMemo, useState, type ReactNode } from 'react'
-import { useAuth } from '../../data/auth'
 import { ago } from '../../ui/foundation/ago'
 import { Button } from '../../ui/primitives/Button'
 import { Tabs } from '../../ui/primitives/Tabs'
-import { DeleteIcon, PlusIcon } from '../../ui/icons/icons'
+import { CloseIcon, DeleteIcon, PlusIcon } from '../../ui/icons/icons'
 import { cardName } from '../../model/cardName'
 import { hasRole, typeWord } from '../../model/cardTypes'
 import { cut } from '../../model/words'
 import { cardRefText } from '../../model/cardRefs'
 import { useWs } from '../../views/workspace/canvas/context'
-import { noticed, type Notice } from '../notice'
+import type { Notice } from '../notice'
 import { recipeLine, recipesOf, without, type Recipe } from '../recipes'
 import { SKILLS, type Skill, type SkillGroup } from '../skills'
 import { agentActions, canRun, isViewer, useAgent } from './agentStore'
 import { KeyNeeded } from './AgentLog'
 import { Teach } from './Teach'
 import { firstAsks } from './suggest'
+import { hush, useNoticed } from './unprompted'
 import styles from './AgentPanel.module.css'
 
 // `write`: into the field, for what needs a word more before it goes.
@@ -48,7 +48,7 @@ function About({ ids }: { ids: string[] }) {
   const ws = useWs()
   const cards = ws.cards.filter((c) => ids.includes(c.id))
   const one = cards.length === 1 ? cards[0] : null
-  const said = useMemo(() => noticed(ws).find((n) => n.cards.length === 1 && n.cards[0] === one?.id), [ws, one?.id])
+  const said = useNoticed().find((n) => n.cards.length === 1 && n.cards[0] === one?.id)
   const pain = !!one && hasRole(one.type, 'pain')
   const asks = one
     ? ['How could we test this?', pain ? 'Who else has solved this?' : 'What does this rest on?', 'What are we missing here?']
@@ -102,18 +102,20 @@ function AtSpot({ write }: Give) {
 
 function Said({ n }: { n: Notice }) {
   return (
-    <AskRow data="said" sub={n.ask} onClick={() => agentActions.askThis(n)}>
-      {n.says}
-    </AskRow>
+    <span className={styles.kept}>
+      <AskRow data="said" sub={n.ask} onClick={() => (hush(n.id), agentActions.askThis(n))}>
+        {n.says}
+      </AskRow>
+      <Button icon className={styles.forget} label="not now" onClick={() => hush(n.id)}>
+        <CloseIcon />
+      </Button>
+    </span>
   )
 }
 
 function AtHome({ focus, ask, write }: Give & { focus: string | null; ask: string }) {
-  const ws = useWs()
-  const seen = useMemo(() => noticed(ws), [ws])
-  const chats = useAgent((s) => s.chats)
-  const { user } = useAuth()
-  const last = (chats ?? []).filter((c) => c.uid === user?.id).slice(0, LAST)
+  const seen = useNoticed()
+  const last = (useAgent((s) => s.own) ?? []).slice(0, LAST)
   const [picked, setTab] = useState<Tab | null>(null)
   const tab = picked ?? (last.length ? 'on' : seen.length ? 'saw' : 'can')
   return (
@@ -137,16 +139,22 @@ function AtHome({ focus, ask, write }: Give & { focus: string | null; ask: strin
   )
 }
 
+type Past = { id: string; title: string; made?: string; updatedAt: number }
+// A conversation before, by what came of it, then what was asked.
+export const PastRow = ({ c }: { c: Past }) => (
+  <AskRow data="past" sub={[...(c.made ? [c.title] : []), ago(c.updatedAt)].join(', ')} onClick={() => void agentActions.openChat(c.id)}>
+    {c.made ?? c.title}
+  </AskRow>
+)
+
 const LAST = 3
-function GoOn({ focus, ask, last }: { focus: string | null; ask: string; last: { id: string; title: string; updatedAt: number }[] }) {
+function GoOn({ focus, ask, last }: { focus: string | null; ask: string; last: Past[] }) {
   const ws = useWs()
   const asks = useMemo(() => firstAsks(ws, focus), [ws, focus])
   return (
     <div className={styles.rows}>
       {last.map((c) => (
-        <AskRow key={c.id} sub={ago(c.updatedAt)} onClick={() => void agentActions.openChat(c.id)}>
-          {c.title}
-        </AskRow>
+        <PastRow key={c.id} c={c} />
       ))}
       {asks.slice(0, last.length ? 2 : 4).map((a) => (
         <AskRow key={a} data="ask" onClick={() => agentActions.send(a)}>

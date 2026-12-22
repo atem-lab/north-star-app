@@ -833,7 +833,7 @@ service cloud.firestore {
       // the shapes leave no room for them (a step is a label and a time).
       match /agentChats/{cid} {
         function validChat(d) {
-          return d.keys().hasOnly(['uid', 'title', 'createdAt', 'updatedAt', 'shared', 'model', 'turns', 'summary'])
+          return d.keys().hasOnly(['uid', 'title', 'createdAt', 'updatedAt', 'shared', 'model', 'turns', 'summary', 'about', 'made', 'told'])
             && d.keys().hasAll(['uid', 'title', 'createdAt', 'updatedAt', 'shared', 'model', 'turns'])
             && isText(d.uid, 128)
             && isText(d.title, 120) && d.title.size() > 0
@@ -841,7 +841,10 @@ service cloud.firestore {
             && d.shared is bool
             && isText(d.model, 100)
             && d.turns is int && d.turns >= 0 && d.turns <= 100000
-            && optText(d, 'summary', 2000);
+            && optText(d, 'summary', 2000)
+            // D-535: the cards it was about (its eyes on them), what came of it, and what it has to tell its writer.
+            && (!('about' in d) || (d.about is list && d.about.size() <= 40))
+            && optText(d, 'made', 160) && optText(d, 'told', 240);
         }
         function mayReadChat(d) {
           return isMember(wid) && (d.uid == request.auth.uid || d.shared == true);

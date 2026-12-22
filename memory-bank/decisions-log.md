@@ -9778,4 +9778,7 @@ anlayabilelim". (7) A job that ends while its person is away writes to them in T
 **Changes.** D-516's box at the foot's middle that sticks to an edge, D-520's chat layout, D-408's orb fixed in its
 corner. Kept: space sees through it, `full`, Escape in steps, the preview before anything is written.
 **Alternatives.** Listed as turned down in the spec's §3.
-**Not yet.** Steps (e)–(h) of the spec's §6; a pass over the looks alone, with the user, after them.
+**Built.** Steps (a)–(d) 2026-12-22, (e)–(h) 2026-12-23 (state-history). An answer asked for in Talk goes there only when
+its person sends it, in their name as "From my agent: …"; the message about a finished job is seen by them alone.
+**Not yet.** Its Firestore rule (`about`, `made`, `told` on a chat) and RTDB rule (`agent` in presence) deployed; a pass
+over the looks alone, with the user. "Away" is a hidden tab until the server's agent is on (D-434).

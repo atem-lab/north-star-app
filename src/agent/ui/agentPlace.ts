@@ -60,6 +60,13 @@ function cardBox(id: string): Box | null {
   }
   return null
 }
+// Whether a card is really what is seen where it is (a focus may be drawn over it).
+function onTop(id: string, b: Box) {
+  const hit = document.elementsFromPoint(b.x + b.w / 2, b.y + b.h / 2).find((e) => !e.closest('[data-agent-layer]'))
+  if (!hit) return false
+  const all = document.querySelectorAll(`[data-app] [data-target="card:${CSS.escape(id)}"]`)
+  return [...all].some((c) => c.contains(hit) || hit.contains(c))
+}
 function spotBox(): Box | null {
   const { by } = useAgent.getState()
   if (!by || !('spot' in by)) return null
@@ -183,7 +190,7 @@ export function useAgentPlaced({ layer, orb, beside }: Refs) {
       if (layers)
         for (const pin of layers.querySelectorAll<HTMLElement>('[data-pin]')) {
           const r = cardBox(pin.dataset.pin!)
-          const seen = !!r && mode !== 'full' && r.x < room.r && r.x + r.w > room.l && r.y < room.b && r.y + r.h > 0
+          const seen = !!r && mode !== 'full' && r.x < room.r && r.x + r.w > room.l && r.y < room.b && r.y + r.h > 0 && (pin.dataset.pinSeen === undefined || (r.w > size && r.x + r.w < room.r && onTop(pin.dataset.pin!, r)))
           pin.style.visibility = seen ? '' : 'hidden'
           if (r) pin.style.transform = pin.dataset.pinAt === 'end' ? `translate(${r.x + r.w}px, ${r.y}px)` : `translate(${r.x}px, ${r.y}px)`
         }

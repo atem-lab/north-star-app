@@ -62,10 +62,10 @@
   background: conic-gradient(var(--ag-low) calc(var(--done) * 1turn), var(--ag-p3) 0);
 }
 
-.pill,
-.tag {
+.pill {
   composes: chip from './AgentLayer.module.css';
   position: absolute;
+  bottom: calc(100% + var(--space-3));
   left: 50%;
   padding: var(--space-1) var(--space-3);
   font-weight: var(--weight-bold);
@@ -74,23 +74,14 @@
   transform: translateX(-50%);
 }
 
-.pill {
-  bottom: calc(100% + var(--space-3));
-}
-
-.tag {
-  top: calc(100% + var(--space-2));
-  color: var(--ag-dim);
-}
-
 /* At an edge of the window they grow inwards. */
-.orbit[data-side='left'] :is(.pill, .tag) {
+.orbit[data-side='left'] .pill {
   right: 0;
   left: auto;
   transform: none;
 }
 
-.orbit[data-side='right'] :is(.pill, .tag) {
+.orbit[data-side='right'] .pill {
   left: 0;
   transform: none;
 }
@@ -133,6 +124,16 @@
   visibility: visible;
   transform: translateY(-50%);
   transition-delay: 0s;
+}
+
+.says[data-on]:has(.acts) {
+  pointer-events: auto;
+}
+
+.acts {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }
 
 :global(html[data-motion='reduced']) .says {

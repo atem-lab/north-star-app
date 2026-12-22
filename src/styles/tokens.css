@@ -434,6 +434,7 @@
   --ag-lead: calc(22px * var(--ui));
   --ag-hero: calc(42px * var(--ui));
   --ag-num: calc(32px * var(--ui));
+  --ag-eyes: calc(22px * var(--ui)); /* its two eyes on a card (D-535) */
   --ag-ring: calc(4px * var(--ui)); /* the job's ring round the orb */
   /* The agent's mascot, the orb (D-407): its sphere's size; its canvas bleeds past it for what floats round it. */
   --orb: calc(72px * var(--ui));

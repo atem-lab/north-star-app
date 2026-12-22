@@ -49,8 +49,14 @@ everyone's agent has them and Docs shows them.
 ## 6. Steps
 - (a) reach, place, panel, page · (b) chips, tabs, recipes · (c) line, steer, numbers, sure, choices, learn ·
   (d) round previews, setup, a broken turn keeps what it had · built 2026-12-22.
-- (e) the queue across jobs, watching a job fill.
-- (f) old chats by result and the eyes on cards: the chat's summary grows (`about`, `made`, `told`), a rules change.
-- (g) Talk: `@agent`, whom it's for (presence), the message when it's done and you were away. "Away" is a hidden tab
-  while the agent runs in the browser; gone for good needs the server's agent (D-434).
-- (h) by itself: the eyes that speak, the objection, the morning note.
+- Built 2026-12-23, its rules not deployed:
+  - (e) what waits starts by itself once the work before it is done; the watched panel lists what it has so far.
+  - (f) a chat's summary keeps `about` (at most 40 cards), `made` (what came of it) and `told`; "Go on" and "What we made"
+    say what came of a chat. Two eyes on a card (CardEyes.tsx): light and open, it has something to say; dark and half
+    closed, you talked about this. Only on cards wide enough and really in view; at most two noticed and twelve past.
+  - (g) `@agent` in Talk asks your own agent, with what was said there before; its answer goes there only when you send
+    it, as "From my agent: …". Ended while your tab was hidden, it writes to you under Talk's NEW (only you see it),
+    and opening it goes to the card. Presence says whose agent is on which card (`agent`), and the orb says "for Ayla".
+    "Away" is a hidden tab; a closed one needs the server's agent (D-434).
+  - (h) by plain code, never a model (unprompted.ts): the objection as a card is called validated with nothing behind it,
+    the note on a day's first opening, "not now" on what it noticed, all kept in this browser.
