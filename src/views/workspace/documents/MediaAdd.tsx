@@ -12,7 +12,7 @@ import { MenuHead } from '../../../ui/patterns/MenuHead'
 import styles from './MediaAdd.module.css'
 
 // Where the address box stands (by the `+` that asked for it), null while it's shut.
-export const useMediaAdd = create<{ web: readonly [number, number] | null }>(() => ({ web: null }))
+const useMediaAdd = create<{ web: readonly [number, number] | null }>(() => ({ web: null }))
 
 export function askWeb() {
   const r = document.querySelector('[aria-label="Add to the canvas"]')?.getBoundingClientRect()
@@ -25,7 +25,7 @@ export const pickFiles = () => input?.click()
 
 // What an address is, before the server reads it: a video plays where it stands, a known tool works on the canvas, any
 // other site shows its picture and what it says. Not an address yet: null.
-export function whatAddress(text: string): string | null {
+function whatAddress(text: string): string | null {
   if (text.length > URL_MAX || !/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(text)) return null
   if (isVideo(text)) return 'a video: it plays where it stands'
   const tool = toolName(text)
