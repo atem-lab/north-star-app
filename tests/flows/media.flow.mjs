@@ -575,6 +575,13 @@ export default [
       await paste(f, { text: 'https://refused.example/community/file/123/wireframe-kit' })
       await f.until('a card named from its address', async () => (await media(f)).some((t) => /wireframe kit/i.test(t) && /couldn’t read this page/i.test(t)))
       await f.until('no failure said', () => f.read(() => !/didn’t let us read it/.test(document.body.innerText)))
+      // Found in the real app: an address with no name in it (a Figma community file by its number) is named by its
+      // site, never by a word of its route ("file").
+      await paste(f, { text: 'https://refused.example/community/file/1182244925103410000' })
+      await f.until('a second card', async () => (await media(f)).length === 2)
+      const titles = await f.read(() => [...document.querySelectorAll('[data-kind="media"] p:nth-of-type(2)')].map((e) => e.innerText.trim()))
+      if (titles.some((t) => /^file$/i.test(t))) throw new Error(`named by its route: ${titles.join(' | ')}`)
+      if (!titles.includes('refused.example')) throw new Error(`not named by its site: ${titles.join(' | ')}`)
     },
   },
   {

@@ -281,11 +281,13 @@ async function embedUnread(url: string, e: unknown): Promise<LinkLook> {
   return { title: addressName(url), excerpt: UNREAD, siteName: null, thumbPath: null, frameable: false, lookedAt: Date.now() }
 }
 const UNREAD = 'We couldn’t read this page: open it to see it.'
-// What an address names: its last part as words, else its site.
+// What an address names: its last part as words, else its site. A word of a site's route (`file`, `view`, `edit`) names
+// nothing: a Figma community file by its number alone is named by its site.
+const ROUTE = /^(file|files|view|edit|share|embed|community|design|board|page|pages|index|home|preview|open|post|pen|watch)$/i
 function addressName(url: string) {
   try {
     const u = new URL(url)
-    const last = u.pathname.split('/').filter(Boolean).reverse().find((p) => /[a-z]{3}/i.test(p))
+    const last = u.pathname.split('/').filter(Boolean).reverse().find((p) => /[a-z]{3}/i.test(p) && !ROUTE.test(p))
     let words = ''
     try {
       words = decodeURIComponent(last ?? '').replace(/\.[a-z0-9]+$/i, '').replace(/[-_+]+/g, ' ').trim()
