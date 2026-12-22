@@ -4,7 +4,7 @@
 import { create } from 'zustand'
 import { KEY, keepLocal, readLocal } from '../../../state/local'
 
-export const SIDE_SHARE = { min: 0.25, max: 0.75, start: 0.5 }
+const SIDE_SHARE = { min: 0.25, max: 0.75, start: 0.5 }
 const kept = Number(readLocal(KEY.mediaSide))
 const clamp = (x: number) => Math.min(SIDE_SHARE.max, Math.max(SIDE_SHARE.min, x))
 
