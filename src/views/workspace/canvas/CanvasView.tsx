@@ -1901,7 +1901,7 @@ function PieceBoxOf({ piece, shown, live, zoom, selected, editing, editor, onFoc
     pinnable && { key: 'pin', label: pinnable.kind === 'audio' ? 'comment at this moment' : 'comment on a spot', word: 'comment', icon: <CommentIcon />, onPress: putPin },
     partable && { key: 'part', label: `show only a part of the ${sound ? 'recording' : 'picture'}`, word: sound ? 'part' : 'crop', icon: sound ? <ClipIcon /> : <CropIcon />, on: parting, onPress: () => startParting(piece.id) },
     // Used in place, or in its focus when it's too small on the screen to use.
-    usable && { key: 'use', label: inUse ? 'done using it' : plays ? 'play it here' : 'use it here', word: inUse ? 'done' : plays ? 'play' : 'use it', icon: plays ? <PlayIcon /> : <UseIcon />, on: inUse, onPress: () => (inUse ? letGo(piece.id) : openLive(piece.id, box.w * zoom, onFocus)) },
+    usable && { key: 'use', label: inUse ? 'done using it' : plays ? 'play it here' : 'use it here', word: inUse ? 'done' : plays ? 'play' : 'use it', icon: plays ? <PlayIcon /> : <UseIcon />, on: inUse, onPress: () => (inUse ? letGo(piece.id) : openLive(piece.id, box.w * zoom, onFocus, plays)) },
     // Live whenever it's on the screen, in this browser (D-532); a video plays only when asked.
     usable && !isVideo(link.url) && { key: 'keep', label: kept ? 'live only when asked' : 'keep it live', word: kept ? 'kept live' : 'keep live', icon: <KeepLiveIcon />, on: kept, onPress: () => keepLive(piece.id, !kept) },
     // A link (D-515): its site in a new tab; read again by its author. Its site first: it's what a link is for.

@@ -11,13 +11,15 @@ const KEPT_MAX = 30
 
 export const useLive = create<{ live: string[]; inUse: string | null; kept: string[] }>(() => ({ live: [], inUse: null, kept: readLocalJson<string[]>(KEY.liveKept, []) }))
 
-// Under this many px wide on the screen it's too small to use where it is.
+// Under this many px wide on the screen it's too small to use where it is: a site's page; a video's player, which a
+// short a column wide is (YouTube's own player asks 200).
 const USE_MIN = 320
+const PLAY_MIN = 200
 
 const withLive = (live: string[], id: string) => [...live.filter((x) => x !== id), id].slice(-LIVE_MAX)
 export const putInUse = (id: string) => useLive.setState((s) => ({ live: withLive(s.live, id), inUse: id }))
-// Used where it stands, or in its focus when it's too small there.
-export const openLive = (id: string, shownW: number, focus: () => void) => (shownW < USE_MIN ? focus() : putInUse(id))
+// Used where it stands, or opened beside the canvas when it's too small there (D-534).
+export const openLive = (id: string, shownW: number, focus: () => void, video = false) => (shownW < (video ? PLAY_MIN : USE_MIN) ? focus() : putInUse(id))
 // The pointer and the keys back to the canvas; it stays live.
 export const letGo = (id: string) => useLive.setState((s) => (s.inUse === id ? { inUse: null } : s))
 const keepKept = (kept: string[]) => (keepLocal(KEY.liveKept, kept.length ? JSON.stringify(kept) : null), kept)

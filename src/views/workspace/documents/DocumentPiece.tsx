@@ -178,7 +178,7 @@ export function DocumentPieceView({ piece, view, live, onCanvas = false, onMore,
         ) : face ? (
           // A picture, a link or a recording (D-515, look A): the thing itself fills the piece, no page round it.
           <div ref={content} className={styles.face} style={room ?? { width: piece.w - 2, height: piece.h - 2 }}>
-            {parting && (d.kind !== 'link' || d.shot) ? <PartView of={partsPart}>{(m) => (d.kind === 'audio' ? <m.Clipper d={d} piece={piece} /> : <m.Cropper d={d.shot ? shotPicture(d, d.shot) : d} piece={piece} />)}</PartView> : d.kind === 'image' ? <ImageFace d={d} crop={piece.crop} still={still} /> : d.kind === 'audio' ? <Sound d={d} me={user?.id} face clip={piece.clip} still={still} /> : isVideo(d.url) ? <VideoFace d={d} onPlay={still || !onMore ? undefined : () => openLive(piece.id, layer.current?.getBoundingClientRect().width ?? 0, onMore)} /> : d.shot ? <ShotFace d={d} shot={d.shot} crop={piece.crop} still={still} /> : <LinkFace d={d} onUse={still || !onMore || !site ? undefined : () => openLive(piece.id, layer.current?.getBoundingClientRect().width ?? 0, onMore)} still={still} />}
+            {parting && (d.kind !== 'link' || d.shot) ? <PartView of={partsPart}>{(m) => (d.kind === 'audio' ? <m.Clipper d={d} piece={piece} /> : <m.Cropper d={d.shot ? shotPicture(d, d.shot) : d} piece={piece} />)}</PartView> : d.kind === 'image' ? <ImageFace d={d} crop={piece.crop} still={still} /> : d.kind === 'audio' ? <Sound d={d} me={user?.id} face clip={piece.clip} still={still} /> : isVideo(d.url) ? <VideoFace d={d} onPlay={still || !onMore ? undefined : () => openLive(piece.id, layer.current?.getBoundingClientRect().width ?? 0, onMore, true)} /> : d.shot ? <ShotFace d={d} shot={d.shot} crop={piece.crop} still={still} /> : <LinkFace d={d} onUse={still || !onMore || !site ? undefined : () => openLive(piece.id, layer.current?.getBoundingClientRect().width ?? 0, onMore)} still={still} />}
             {site && siteLive && (
               <div className={styles.site}>
                 <PartView of={liveSite}>{(m) => <m.LiveSite id={piece.id} d={site} />}</PartView>
@@ -449,6 +449,14 @@ function DocPane({ id, list, box, first, focus }: PaneProps) {
       {pictures ? (
         <div ref={el} className={styles.readerScroll} data-scrolls>
           <PartView of={shotsPart}>{(m) => <m.ShotPage d={d} wide />}</PartView>
+        </div>
+      ) : d.kind === 'image' && d.width && d.height && !(list && !focus) ? (
+        // A picture opened (D-534 step 4): the whole of it, as big as its pane lets it be, in the middle; never a page
+        // with a band round it and its foot under the window's edge.
+        <div className={styles.fill}>
+          <div className={styles.fillPicture} style={{ ['--ratio' as string]: `${d.width} / ${d.height}` }}>
+            <ImageFace d={d} />
+          </div>
         </div>
       ) : site ? (
         <div ref={takeKeys} className={styles.site} tabIndex={-1}>

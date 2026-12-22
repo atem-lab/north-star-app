@@ -237,6 +237,23 @@
   position: relative;
 }
 
+/* A picture opened beside the canvas or in its focus (D-534): whole, as big as its pane lets it, in the middle, at its
+   own shape (\`--ratio\`), so its pins sit on it. The pane's size is the container's. */
+.fill {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  container-type: size;
+}
+
+.fillPicture {
+  position: relative;
+  width: min(100cqw, 100cqh * (var(--ratio)));
+  aspect-ratio: var(--ratio);
+}
+
 /* Where a site stands live (D-518): over its card, or the whole focus. Its code not come: that, said over the card. */
 .site {
   position: absolute;

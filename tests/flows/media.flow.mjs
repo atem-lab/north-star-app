@@ -681,4 +681,77 @@ export default [
       await f.until('closed', async () => !(await side()))
     },
   },
+  {
+    name: 'media 18 a picture fills its piece: no band on its left or top, nothing cut on its right or bottom, on the canvas and in edit',
+    seed: SEED,
+    async run(f) {
+      await seeded(f)
+      await paste(f, { picture: true })
+      await f.until('a picture piece showing it', async () => f.read(() => !!document.querySelector('[data-kind="media"] img')))
+      await f.page.keyboard.press('0')
+      await f.tick(1500)
+      // The picture's box against the piece's own, in screen px, the spine (its left edge) left out of the piece.
+      const fit = () =>
+        f.read(() => {
+          const piece = document.querySelector('[data-kind="media"]')
+          const img = piece.querySelector('img')
+          const p = piece.getBoundingClientRect()
+          const i = img.getBoundingClientRect()
+          return { left: i.left - p.left, top: i.top - p.top, right: p.right - i.right, bottom: p.bottom - i.bottom, w: p.width, h: p.height }
+        })
+      const m = await fit()
+      const off = Math.max(m.left, m.top, -m.right, -m.bottom)
+      const band = m.top > 2 || m.left > m.w * 0.12
+      const cut = m.right < -1 || m.bottom < -1
+      if (band || cut) throw new Error(`the picture doesn't sit in its piece (${off.toFixed(1)} px): ${JSON.stringify(m)}`)
+      // Opened beside the canvas, and the whole window: the picture whole in its pane, as big as fits, nothing cut.
+      const whole = (where) =>
+        f.read((w) => {
+          const pane = w === 'side' ? document.querySelector('[data-media-side]') : document.querySelector('[data-alone]')
+          const img = [...pane.querySelectorAll('img')].pop()
+          const p = pane.getBoundingClientRect()
+          const i = img.getBoundingClientRect()
+          return { inside: i.left >= p.left - 1 && i.top >= p.top - 1 && i.right <= p.right + 1 && i.bottom <= Math.min(p.bottom, innerHeight) + 1, big: i.width >= p.width * 0.85 || i.height >= p.height * 0.8, i: [i.left, i.top, i.width, i.height].map(Math.round), p: [p.left, p.top, p.width, p.height].map(Math.round) }
+        }, where)
+      const at = await f.read(() => { const r = document.querySelector('[data-kind="media"]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })
+      await f.page.mouse.click(at.x, at.y, { button: 'right' })
+      await f.until('its menu', () => f.read(() => !!document.querySelector('[data-key="focus"]')))
+      await f.tick(400)
+      await f.click('[data-key="focus"]')
+      await f.until('beside the canvas', () => f.read(() => !!document.querySelector('[data-media-side] img')))
+      await f.tick(1000)
+      const side = await whole('side')
+      if (!side.inside || !side.big) throw new Error(`beside the canvas the picture isn't whole in its pane: ${JSON.stringify(side)}`)
+      await f.click('[data-media-side] button[aria-label="whole window"]')
+      await f.until('in its focus', () => f.read(() => location.search.includes('focus=')))
+      await f.tick(2500)
+      const all = await whole('focus')
+      if (!all.inside || !all.big) throw new Error(`in its focus the picture isn't whole in the window: ${JSON.stringify(all)}`)
+    },
+  },
+  {
+    name: 'media 19 a video plays where it stands while a person can see it, smaller than a site needs (a short a column wide)',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      await paste(f, { text: 'https://youtu.be/dQw4w9WgXcQ' })
+      await f.until('its length', async () => (await media(f)).some((t) => t.includes('4:32')))
+      await f.page.keyboard.press('0')
+      await f.tick(1500)
+      const width = () => f.read(() => document.querySelector('[data-kind="media"]').getBoundingClientRect().width)
+      // Out until it is between what a player needs and what a site needs on the screen.
+      for (let i = 0; i < 40 && (await width()) > 290; i++) {
+        const at = await f.read(() => { const r = document.querySelector('[data-kind="media"]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })
+        await f.page.mouse.move(at.x, at.y)
+        await f.page.mouse.wheel({ deltaY: 40 })
+        await f.tick(200)
+      }
+      const w = await width()
+      if (w > 300 || w < 220) throw new Error(`not between: ${w}`)
+      await f.tick(400)
+      await f.click('[data-kind="media"] button[aria-label="play it here"]')
+      await f.until('its player where it stands', () => f.read(() => !!document.querySelector('[data-kind="media"] iframe')))
+      if (await f.read(() => !!document.querySelector('[data-media-side]'))) throw new Error('opened beside the canvas instead')
+    },
+  },
 ]
