@@ -260,6 +260,32 @@ export default [
     },
   },
   {
+    name: 'a holder right-clicked offers its type and another: a crew made a package keeps its two, in one undo step (the user, 2026-12-22)',
+    seed: { ...ABLE, cards: [{ ...ABLE.cards[0], memberIds: ['c-office', 'i-preorder'] }, ABLE.cards[1]] },
+    open: lunchFocus,
+    async run(f) {
+      seeded(f)
+      const crew = `[data-target="card:${f.ids.cards['Kitchen crew']}"]`
+      const band = `${crew} [data-learn="package-band"]`
+      const says = () => f.read((sel) => [...document.querySelectorAll(sel)].at(-1)?.textContent.toLowerCase() ?? '', band)
+      await f.until('its band is drawn', async () => (await f.count(band)) > 0)
+      await f.tick(600)
+      await (await f.page.$$(band)).at(-1).click({ button: 'right' })
+      await f.tick(400)
+      await f.until('its menu offers edit its type… and change type…', async () => (await f.count('[role=menu] [data-key="type"]')) > 0 && (await f.count('[role=menu] [data-key="retype"]')) > 0)
+      const n = await steps(f)
+      await f.click('[role=menu] [data-key="retype"]')
+      await f.until('the window asks first', async () => (await f.count(WINDOW)) > 0, 10000)
+      await f.tick(400)
+      const offered = await f.read((w) => [...document.querySelectorAll(`${w} button, ${w} [role=tab], ${w} [role=radio]`)].map((e) => e.textContent.trim().toLowerCase()), WINDOW)
+      if (!offered.includes('package') || offered.includes('idea')) throw new Error(`a holder should be offered only holders: ${offered.join(', ')}`)
+      await press(f, 'package')
+      await press(f, 'make it a package')
+      await f.until('a package still holding the two', async () => (await says()).includes('package') && (await says()).includes('2 inside'), 5000)
+      if ((await steps(f)) !== n + 1) throw new Error(`its type changed should be one undo step: ${n} → ${await steps(f)}`)
+    },
+  },
+  {
     name: 'a made type that holds cards, folded by its band, lays them out again from its card (the user, 2026-12-21)',
     seed: { ...ABLE, cards: [{ ...ABLE.cards[0], memberIds: ['c-office', 'i-preorder'] }, ABLE.cards[1]] },
     open: lunchFocus,

@@ -26,6 +26,9 @@ export function changeCardType(ctx: OpCtx, args: { card: string; to: string }): 
     y: card.y,
     ...(card.tags?.length && to.abilities.tags ? { tags: card.tags } : {}),
     ...(card.folded ? { folded: true } : {}),
+    // A holder made another holder (a package a release): its members and its frame's size go with it.
+    ...(to.abilities.holds && Array.isArray(card.memberIds) ? { memberIds: card.memberIds } : {}),
+    ...(to.abilities.holds && typeof card.w === 'number' && typeof card.h === 'number' ? { w: card.w, h: card.h } : {}),
     ...(r.notes ? { [to.notesKey]: r.notes } : {}),
     ...fields,
     createdAt: card.createdAt ?? now,

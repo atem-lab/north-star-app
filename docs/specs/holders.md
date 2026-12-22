@@ -46,6 +46,11 @@ resized (Marks' handles, `resizeHolder`, never smaller than its members' box) an
 an `in & out` page, the kind guide's row v2, what's new `2026-12-22-holders`). Flows in tests/flows/card-types.flow.mjs
 (`D-531 …`). Left: the agent's `move_into` was not needed (`update_card`'s `memberIds` and `w`/`h` do it).
 
+Then (the user's test, 2026-12-22): a holder's right-click has `edit its type…` (`see its type…` on the package) and
+`change type…` as every card has, and so does its panel. A holder becomes only another holder (a package a release),
+its members and frame going with it in one undo step; a card that holds nothing can't become one, nor one that holds
+cards a type that doesn't (model/retype.ts says why and what to do instead).
+
 ## Steps (each committed when its checks pass)
 1. **Data.** A holder's `w`, `h` (card docs, the rules, `validate.ts`, the cleaner, export/import, limits
    `HOLDER_MIN`/`HOLDER_MAX` in world.ts); `create_package` becomes any holder type's (`type`, default the

@@ -168,7 +168,7 @@ export function CardPanel({ cards, labels = [], editor, selected, onClose }: Pan
                   else startComment({ on: 'card', targetId: card.id, planeId: planeOf(card), at: [card.x + CARD.w, card.y + CARD.h] })
                 }}
               />
-              {editor && !typeDef(card.type).abilities.holds && <PanelAction label="change type" onClick={() => useCanvasView.setState({ retyping: card.id })} />}
+              {editor && <PanelAction label="change type" onClick={() => useCanvasView.setState({ retyping: card.id })} />}
               {editor &&
                 // One also on other planes is deleted from all of them only through the hazard confirm (D-281).
                 (elsewhere(card, places, planeOf(card)).length ? (

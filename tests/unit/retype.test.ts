@@ -82,6 +82,22 @@ describe('change_card_type', () => {
     expect(c.notes).toBe('status: hypothesis')
   })
 
+  it('a package made a workspace\'s own type that holds cards: its members and frame go with it; never one that holds none (D-531)', () => {
+    const ctx = ctxOf()
+    const d = fixtureDocs()
+    d.packages = d.packages.map((p) => ({ ...p, w: 600, h: 400 })) as never
+    let ws = wsFrom(d)
+    ws = project(ws, buildBatch({ ...ctx, ws }, [{ op: 'create_card_type', args: { name: 'Release', meaning: 'What ships together.', holds: true } }]))
+    const plans = buildBatch({ ...ctx, ws }, [{ op: 'change_card_type', args: { card: ID.pkg, to: 'ct-release' } }])
+    expect(validate(plans, ws, ctx.actor)).toEqual({ ok: true })
+    ws = project(ws, plans)
+    expect(ws.cards.find((c) => c.id === ID.pkg)).toMatchObject({ type: 'ct-release', memberIds: [ID.qr, ID.loyalty], w: 600, h: 400 })
+    const r = retype(ws, ID.pkg, 'idea')
+    expect(!r.ok && r.why).toMatch(/can't/)
+    const back = retype(ws, ID.anna, 'ct-release')
+    expect(!back.ok && back.why).toMatch(/drawn round cards/)
+  })
+
   it('refuses what would lose more than a value: a package, a card in one, a competitor with features, a matched feature, the same type', () => {
     const ctx = ctxOf()
     const why = (card: string, to: string) => {

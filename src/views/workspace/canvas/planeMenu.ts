@@ -122,16 +122,14 @@ function cardItems(c: Ctx, id: string): PromptEntry[] {
     { key: 'copy', label: 'copy', quick: true, icon: icon(CopyIcon), onSelect: () => copyThese([card], [], c.edges) },
     // Its type itself, in the card types window (D-499 step 3.1): `edit` only where it can be changed (an editor, the
     // workspace's own type), `see` otherwise; a card whose type is gone has none to open (another type is offered below).
-    ...(typeCan(card.type, 'holds') || !isKnownType(card.type)
+    ...(!isKnownType(card.type)
       ? []
       : [{ key: 'type', label: c.editor && !typeDef(card.type).fixed ? 'edit its type…' : 'see its type…', icon: createElement(TypeIcon, { name: typeDef(card.type).icon }), tone: typeDef(card.type).tone, onSelect: () => useCanvasView.setState({ typesOpen: card.type }) }]),
     ...(c.editor
       ? [
           { key: 'dup', label: 'duplicate', quick: true, icon: icon(DuplicateIcon), letter: 'd', onSelect: () => setSelection(copyCards(c.wid, c.plane, [card], c.edges, by2())) },
-          // Another type (D-499 step 3.5): its panel opens and asks first.
-          ...(typeCan(card.type, 'holds')
-            ? []
-            : [{ key: 'retype', label: 'change type…', icon: icon(MoveIcon), onSelect: () => (setSelection([id]), useCanvasView.setState({ retyping: id })) }]),
+          // Another type (D-499 step 3.5): its panel opens and asks first; a holder only another holder (model/retype.ts).
+          { key: 'retype', label: 'change type…', icon: icon(MoveIcon), onSelect: () => (setSelection([id]), useCanvasView.setState({ retyping: id })) },
           ...(elsewhere(card, c.places, c.plane).length
             ? [
                 { key: 'off', label: 'take it off this plane', icon: icon(MinusIcon), onSelect: () => deleteHere(c.wid, c.plane, [card], c) },

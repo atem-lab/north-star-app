@@ -71,10 +71,10 @@ export function retype(ws: RetypeWs, cardId: string, toId: string): Retype {
   const to = typeIn(ws, toId)
   if (!to) return { ok: false, why: `${toId} isn't a card type here`, fix: "use one of the six, or one of the workspace's own (ct-…)" }
   if (from.id === to.id) return { ok: false, why: `${card.title || 'it'} is already a ${to.name}`, fix: 'pick another type' }
-  if (from.abilities.holds || to.abilities.holds) {
-    const holder = from.abilities.holds ? from : to
-    return { ok: false, why: `${a(holder.name)} holds cards and is made from them`, fix: `draw ${a(holder.name)} round the cards with the +, or select them and group them as one` }
-  }
+  // One that holds cards becomes another that does, its members and frame with it (a package made a release);
+  // between holding and not, the cards held would have nowhere to go, or the frame nothing to stand round.
+  if (from.abilities.holds && !to.abilities.holds) return { ok: false, why: `${a(from.name)} holds cards and ${a(to.name)} can't`, fix: 'pick a type that holds cards' }
+  if (to.abilities.holds && !from.abilities.holds) return { ok: false, why: `${a(to.name)} is drawn round cards`, fix: `draw ${a(to.name)} round them with the +, or select them and group them as one` }
   if (ws.cards.some((c) => (c.memberIds as string[] | undefined)?.includes(card.id))) return { ok: false, why: 'it is in a package', fix: 'take it out of its package first' }
   if (ws.edges.some((e) => e.kind === 'part-of' && (e.fromId === card.id || e.toId === card.id))) return { ok: false, why: 'it has parts, or is a part of another card', fix: 'take the parts apart first' }
   const items = ws.competitorFeatures.filter((f) => f.competitorId === card.id).length
