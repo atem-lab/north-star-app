@@ -35,8 +35,10 @@ been one the user wanted to redo; and a site or a document had to take the whole
   their focus as today: they are places of their own.
 - Built (step 3): `useMediaSide` (documents/mediaSide.ts, its share kept as `north-star.media.side`), drawn by
   `MediaSide` beside the canvas; the dock's ⤢ is `whole window` there and `beside the canvas` in the focus, its go
-  `close`. Not yet: it isn't in the address (a reload closes it, `?focus=` still opens the whole window), and the
-  canvas isn't moved so its middle is the left part's: what's under the column stays under it.
+  `close`. Then (2026-12-23): it is in the address, `?side=<piece>` (placeAddress.ts: written as it opens and closes,
+  opened again on arriving, never with a `focus`), and it is a right column on the kit's `EdgeColumn`: standing still
+  at the window's edge, the sheet drawing back from it and the canvas moving by half of it (D-435), so what was opened
+  is in the middle of what's left, never under it. Flows media 22 and 23.
 
 ## 3. The spine
 

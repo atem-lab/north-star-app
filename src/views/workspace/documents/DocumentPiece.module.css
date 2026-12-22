@@ -506,3 +506,9 @@
   font-size: var(--w-text-sm);
   font-variant-numeric: tabular-nums;
 }
+
+/* A piece beside the canvas (D-534): a column standing still at the window's right edge, as a card's panel does, over
+   the canvas that moves aside for it. */
+.sideLayer {
+  overflow: hidden;
+}

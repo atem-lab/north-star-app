@@ -831,4 +831,69 @@ export default [
       if (!m.img || m.head || !m.pages || m.top > 2 || m.left > 60 || m.right < -1 || m.bottom < -1 || m.right > 3 || m.bottom > 3) throw new Error(`the PDF doesn't sit in its piece as its first page: ${JSON.stringify(m)}`)
     },
   },
+  {
+    name: 'media 22 a piece beside the canvas is in the address: written as it opens and closes, and opened again on arriving',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      await paste(f, { text: 'https://example.com/' })
+      await f.until('its card', async () => (await media(f)).some((t) => t.includes('A page on example.com')))
+      await f.page.keyboard.press('0')
+      await f.tick(1500)
+      const at = await f.read(() => { const r = document.querySelector('[data-kind="media"]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })
+      await f.page.mouse.click(at.x, at.y, { button: 'right' })
+      await f.until('its menu', () => f.read(() => !!document.querySelector('[data-key="focus"]')))
+      await f.tick(400)
+      await f.click('[data-key="focus"]')
+      await f.until('beside the canvas', () => f.read(() => !!document.querySelector('[data-media-side]')))
+      const route = () => f.read(() => location.search)
+      await f.until('in the address', async () => /[?&]side=\w+/.test(await route()))
+      const here = await f.read(() => location.pathname + location.search)
+      // Gone from the workspace and back by that address: open beside it again.
+      await f.go('/workspaces')
+      await f.tick(1500)
+      await f.go(here)
+      await f.until('opened again on arriving', () => f.read(() => !!document.querySelector('[data-media-side]')), 20000)
+      // Closed: out of the address.
+      await f.page.keyboard.press('Escape')
+      await f.until('let go of the address', async () => !(await route()).includes('side='))
+    },
+  },
+  {
+name: 'media 23 a piece beside the canvas stands still at the window’s right edge and the canvas moves aside for it: what was opened is wholly left of it, in the middle of what is left; back as it closes',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      await paste(f, { text: 'https://example.com/' })
+      await f.until('its card', async () => (await media(f)).some((t) => t.includes('A page on example.com')))
+      await f.page.keyboard.press('0')
+      await f.tick(1500)
+      const plane = () => f.read(() => document.querySelector('[data-kind="plane"]').getBoundingClientRect().x)
+      const was = await plane()
+      const at = await f.read(() => { const r = document.querySelector('[data-kind="media"]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })
+      await f.page.mouse.click(at.x, at.y, { button: 'right' })
+      await f.until('its menu', () => f.read(() => !!document.querySelector('[data-key="focus"]')))
+      await f.tick(400)
+      await f.click('[data-key="focus"]')
+      await f.until('beside the canvas', () => f.read(() => !!document.querySelector('[data-media-side]')))
+      // At once at the window's edge, not gliding in from past it.
+      const first = await f.read(() => innerWidth - document.querySelector('[data-media-side]').getBoundingClientRect().right)
+      if (Math.abs(first) > 1) throw new Error(`the pane came in ${first} px from the window's right edge`)
+      await f.tick(1500)
+      const m = await f.read(() => {
+        const pane = document.querySelector('[data-media-side]').getBoundingClientRect()
+        const piece = document.querySelector('[data-kind="media"]').getBoundingClientRect()
+        const x0 = parseFloat(getComputedStyle(document.querySelector('[data-sheet]')).getPropertyValue('--sheet-x0')) || 0
+        return { paneLeft: pane.left, right: innerWidth - pane.right, pieceLeft: piece.left, pieceRight: piece.right, middle: (piece.left + piece.right) / 2, want: (x0 + pane.left) / 2 }
+      })
+      if (Math.abs(m.right) > 1) throw new Error(`the pane is not at the window's right edge: ${JSON.stringify(m)}`)
+      if (m.pieceRight > m.paneLeft) throw new Error(`what was opened is under the pane: ${JSON.stringify(m)}`)
+      if (Math.abs(m.middle - m.want) > 24) throw new Error(`what was opened is not in the middle of what is left: ${JSON.stringify(m)}`)
+      await f.page.keyboard.press('Escape')
+      await f.until('closed', () => f.read(() => !document.querySelector('[data-media-side]')))
+      await f.tick(1500)
+      const back = await f.read(() => { const r = document.querySelector('[data-kind="media"]').getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - (parseFloat(getComputedStyle(document.querySelector('[data-sheet]')).getPropertyValue('--sheet-x0')) + innerWidth) / 2) })
+      if (back > 24) throw new Error(`the canvas did not come back: what was opened is ${back} px off the middle`)
+    },
+  },
 ]

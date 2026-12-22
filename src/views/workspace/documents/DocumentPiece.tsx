@@ -26,11 +26,13 @@ import { PinLayer } from './PinLayer'
 import { zsIn } from '../../../ui/primitives/Marks'
 import { goStill, useLive, openLive, wake } from './live'
 import { closeSide, dragSide, keepSide, openSide, useMediaSide } from './mediaSide'
-import { useEscapeCloses } from '../../../ui/patterns/Console'
 import { useOpened, useRightColumn } from '../../../ui/foundation/rightColumn'
 import { placeDocument, pieceRef } from '../../../data/pieces'
 import { useAuth } from '../../../data/auth'
 import { sheetEdges } from '../../../ui/foundation/sheet'
+import { EdgeColumn } from '../../../ui/patterns/EdgeColumn'
+import { AnimatePresence } from 'motion/react'
+import { useWhole } from '../../../state/whole'
 import { canvasCenter, useCanvasArea, useCanvasView, type Bounds, type PlaneCam, type ScreenRect } from '../canvas/viewStore'
 import { isReducedMotion } from '../../../state/motion'
 import { WORLD } from '../../../model/world'
@@ -551,29 +553,31 @@ export function DocFocus({ piece, onUnfocus }: { piece: WithId<Piece>; onUnfocus
 export function MediaSide({ onWhole }: { onWhole: (piece: WithId<Piece>) => void }) {
   const id = useMediaSide((s) => s.id)
   const { pieces, documents } = useWs()
+  const whole = useWhole()
   const piece = id ? pieces.find((p) => p.id === id) : undefined
   const d = piece ? documents.find((x) => x.id === piece.docId) : undefined
+  // Gone, once the workspace is whole (an address opening it waits for the piece to come).
   useEffect(() => {
-    if (id && !d) closeSide()
-  }, [id, d])
-  return piece && d ? <Side key={piece.id} piece={piece} d={d} onWhole={onWhole} /> : null
+    if (id && whole && !d) closeSide()
+  }, [id, d, whole])
+  return <AnimatePresence>{piece && d && <Side key={piece.id} piece={piece} d={d} onWhole={onWhole} />}</AnimatePresence>
 }
 
 function Side({ piece, d, onWhole }: { piece: WithId<Piece>; d: WithId<Doc>; onWhole: (piece: WithId<Piece>) => void }) {
   const share = useMediaSide((s) => s.share)
   const area = useCanvasArea()
-  const right = area.x + area.w
   const w = Math.round(window.innerWidth * share)
-  useEscapeCloses(true, closeSide)
+  // A column on the right as a card's panel is (D-435): standing still at the window's edge, the sheet drawing back from
+  // it and the canvas moving by half of it, so what was in the middle stays in the middle of what's left; Escape closes it.
   // One thing on the right (D-527): opened over what was there, let go when something else is opened there.
   const me = `media-${piece.id}`
   useOpened({ id: me, kind: 'media', name: d.title }, true)
   useEffect(() => useRightColumn.subscribe((s) => void (s.front && s.front !== me && closeSide())), [me])
   return (
-    <>
-      <DocPane id={d.id} focus={{ piece, onUnfocus: closeSide, onWhole: () => (closeSide(), onWhole(piece)) }} box={{ x: right - w, y: 0, w, h: area.h }} first={false} />
-      <DragLine at="x" style={{ left: right - w }} onDrag={(ev) => dragSide((right - ev.clientX) / window.innerWidth)} onEnd={keepSide} onDoubleClick={() => (dragSide(0.5), keepSide())} label="Canvas and what is beside it" />
-    </>
+    <EdgeColumn side="right" width={w} label={d.title} onClose={closeSide} className={styles.sideLayer}>
+      <DocPane id={d.id} focus={{ piece, onUnfocus: closeSide, onWhole: () => (closeSide(), onWhole(piece)) }} box={{ x: 0, y: 0, w, h: area.h }} first={false} />
+      <DragLine at="x" style={{ left: 0 }} onDrag={(ev) => dragSide((window.innerWidth - ev.clientX) / window.innerWidth)} onEnd={keepSide} onDoubleClick={() => (dragSide(0.5), keepSide())} label="Canvas and what is beside it" />
+    </EdgeColumn>
   )
 }
 // Right of the side nav, as with the list put away.
