@@ -9743,3 +9743,21 @@ in Docs. Now a column opened on one side that would leave less canvas between th
   column and a place beside the canvas; a place as the page never does (its canvas is pushed off on purpose).
 **Alternatives.** The box in the middle of the window over both columns; leaving it as it was (rare).
 **Held by.** narrowColumns.situation.ts (1100 px: Docs gives way; 1440: both stay).
+
+### D-534 · 2026-12-22 · Agreed (the user, from `.demo/console/`: "R3, I, bugünkü: üstüne genişler"): the console an island, media opened beside the canvas
+**Context.** Testing media in the real app (media.md part 2) the user found the focus of a site wasteful (a band at the
+foot in the site's own colour, often blue, the console in its middle, room taken for nothing), wanted a site or a
+document opened beside the canvas rather than as the whole window, and had long wanted the consoles redone ("tasarım,
+ui ve ux olarak çok iyi bir iş çıkardıklarını söyleyemem"). Six consoles (today's, S the spine kept, T a head, I an
+island, K one button, B a browser row), four ways to open (full, R1 a column, R2 a stack, R3 split) and three spines
+(today's, tools outside, always wide) were drawn at full size on `.demo/console/`.
+**Decision.** docs/specs/island.md. (1) Every focus dock is an island: a small bar floating over what's open at the
+foot's middle, nothing behind it across the foot; glyph cells from the catalog with their words when pointed at; it
+steps back (fades, sinks) while the pointer works over the content away from the foot and comes back when it rests,
+nears the foot or the keyboard reaches it; a drawer opens over it as today. The selection bars take its cells and look.
+(2) A media piece opened (focus, a double-click, `use it here` too small) opens beside the canvas in the right column,
+the canvas level (not lifted), the line between dragged 25–75 %, kept in the browser; ⤢ makes it the whole window and
+back; one at a time (D-527); planes and lenses keep their focus. (3) The piece's spine stays as it is.
+**Alternatives.** S, T, K, B; R1 (one column of fixed width), R2 (a stack with spines as tabs: it would undo D-527's
+one thing), full page as today; the spine's tools outside the piece, or always wide (the content never covered).
+**Not yet.** Built in four steps (island.md §4).
