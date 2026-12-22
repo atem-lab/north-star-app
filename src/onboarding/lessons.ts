@@ -288,7 +288,7 @@ export const LESSONS: readonly Lesson[] = [
       { key: 'competitor', label: 'competitor', v: 1, where: 'plane', scene: 'card-competitor', lines: ['Who else solves it.', 'Their features sit inside the card.'] },
       { key: 'idea', label: 'idea', v: 1, where: 'plane', scene: 'card-idea', lines: ['How you might solve it.', 'Test it; log what you learn.'] },
       { key: 'feature', label: 'feature', v: 1, where: 'plane', scene: 'card-feature', lines: ["What you'd build.", 'Parts, must-haves, and what it rests on.'] },
-      { key: 'package', label: 'package', v: 1, where: 'plane', scene: 'kind-package', lines: ['Group cards into one bundle.', 'It has a name and a rating.'] },
+      { key: 'package', label: 'package', v: 2, where: 'plane', scene: 'kind-package', lines: ['Draw a frame round cards to group them.', 'Drag cards in and out; pull its edges.'] },
       { key: 'existing', label: 'existing card…', v: 1, where: 'plane', scene: 'kind-existing', lines: ['Bring a card from another plane.', "It's the same card, in two places."] },
       { key: 'types', label: 'card types…', v: 1, where: 'plane', scene: 'kind-types', lines: ['The kinds of card, and your own.', 'Name one, give it fields: it joins this menu.'] },
     ],
@@ -371,10 +371,11 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'package-made', v: 2, format: 'lesson', roles: EDITORS, area: 'planes', since: 'D-239, D-245, D-349',
+    id: 'package-made', v: 3, format: 'lesson', roles: EDITORS, area: 'planes', since: 'D-239, D-245, D-349, D-531',
     trigger: [{ event: 'package-made' }],
     pages: [
-      { title: 'A package', tab: 'package', body: 'A package bundles cards under one name and a rating. Drag its band to move them all; `−` folds it into one card listing what it holds, `+` opens it again.', scene: 'package' },
+      { title: 'A package', tab: 'package', body: 'Draw a package round cards from the + or a right-click: the cards inside go in. Or select cards and group them as one. Drag its band to move them all; `−` folds it, `+` opens it again.', scene: 'package' },
+      { title: 'In and out', tab: 'in & out', body: 'Drag a card wholly into its frame and it goes in; drag it wholly out and it comes out. Select it and pull a corner or an edge for room. Any type that holds cards works so.', scene: 'package' },
       { title: 'Packages nest', tab: 'nest', body: 'A package can hold other packages. Its confidence comes from what it holds, so it rises as its cards are tested and validated.', scene: 'package' },
       { title: 'Ranked with features', tab: 'rank', body: 'A priorities deck ranks features and packages side by side, by impact, effort and confidence, and suggests which come first.', scene: 'priorities' },
     ],

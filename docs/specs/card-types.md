@@ -65,7 +65,7 @@ These are today's special behaviours, made general:
 |---|---|---|
 | **Status with evidence** | customer, problem, idea | hypothesis → testing → validated / invalidated, evidence for and against, the `!` when they disagree, the confidence rule (cardFacts.ts). |
 | **List inside** | competitor (its features), feature (its criteria) | small rows that live only inside this card, each with its own few fields (name + up to 6), grouped by one of them (a competitor's features by category), shown on the face as it grows and in the panel. Optionally *matched* to cards of another type (a competitor's feature ≈ our feature). Optionally *scored* in a matrix (criteria, D-249). |
-| **Holds cards** | package | picks cards as members, folds them into rows or unfolds a frame round them on the plane, moves them together, nests, a rating from what it holds. |
+| **Holds cards** | package | drawn as a frame round its cards (D-531, holders.md), cards dragged in and out, the frame resized; folds them into rows or opens round them on the plane, moves them together, nests, a rating from what it holds. |
 | **Plan fields** | feature, package | priority, impact, effort: what decks and the priorities template read. Kept as an ability (not plain fields) because the priorities order and the deck's columns are written for them. |
 
 A type can have **any mix** of these. "A card with fields listed on it *and* cards inside it" is just *fields on the

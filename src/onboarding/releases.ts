@@ -21,6 +21,16 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-22-holders',
+    date: '2026-12-22',
+    title: 'Cards that hold cards, drawn',
+    items: [
+      // D-531: every type that holds cards is drawn as a frame; cards dragged in and out; the frame resized.
+      { title: 'Draw a frame', tab: 'draw', line: 'A package, a release or any type that holds cards is drawn as a frame round its cards, from the + or a right-click.', scene: 'kind-package', lessons: ['package-made'] },
+      { title: 'In, out, and bigger', tab: 'in & out', line: 'Drag a card into a frame to put it in, out to take it out; pull its corners and edges for room.', scene: 'package', lessons: ['package-made'] },
+    ],
+  },
+  {
     id: '2026-12-22-sites',
     date: '2026-12-22',
     title: 'Sites kept live',

@@ -37,6 +37,15 @@ package's alone, and an empty one folded could not be opened (fixed apart, 0e5fa
 - Touch: drawing and resizing work with a finger as a section's do; nothing more.
 - A frame's size per plane: one size for a card on several planes (its spot's `x`, `y` are per plane, as today).
 
+## Built (2026-12-22)
+All six steps, each committed: data (`w`, `h`; rules not deployed yet), drawn (`frameOf`, `holderOpen`), made by
+drawing (`packing` = `{ plane, type }`, DrawSection's `holder`, `holderEntries` for the `+` and the right-click,
+`group as` on a selection and in its panel, PackPick gone), in and out (`onPlane.regroup`, each frame as it stood
+before the drag, the frame it would go into lit by `dropInto`, written in the move's step by `regroupPlans`),
+resized (Marks' handles, `resizeHolder`, never smaller than its members' box) and taught (the package lesson v3 with
+an `in & out` page, the kind guide's row v2, what's new `2026-12-22-holders`). Flows in tests/flows/card-types.flow.mjs
+(`D-531 …`). Left: the agent's `move_into` was not needed (`update_card`'s `memberIds` and `w`/`h` do it).
+
 ## Steps (each committed when its checks pass)
 1. **Data.** A holder's `w`, `h` (card docs, the rules, `validate.ts`, the cleaner, export/import, limits
    `HOLDER_MIN`/`HOLDER_MAX` in world.ts); `create_package` becomes any holder type's (`type`, default the

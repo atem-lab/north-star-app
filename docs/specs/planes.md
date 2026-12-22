@@ -59,7 +59,7 @@ The recommended answer to Q-017 is a new kind of card, `package`:
 - **Open it** from its panel: it lists the members, and `open its plane` goes to its home plane.
 - **Priorities and matrix:** a package can be rated like a feature (impact, effort; confidence from its members); this
   is where slice 7's "bets" go. The matrix keeps features only.
-- **Made from a selection:** `package these` in the N-selected panel. It makes the package and a home plane holding them.
+- **Made from a selection:** `group as` in the N-selected panel or its right-click; or drawn as a frame round cards from the `+` (D-531). It makes the package and a home plane holding them.
 
 ## 5. Data
 

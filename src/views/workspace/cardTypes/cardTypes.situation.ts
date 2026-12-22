@@ -194,7 +194,7 @@ const situations: Situation[] = [
     system: 'cards',
     page: 'workspace',
     path: '/workspaces/pazar?focus=p-lunch',
-    sees: "The window on Supplier: `holds cards` and `a list inside` ticked (its rows called `item`, the list's name and fields under it); then a Supplier made from the + and named Lenz, and `+ item` in its panel adds Eggs.",
+    sees: "The window on Supplier: `holds cards` and `a list inside` ticked (its rows called `item`, the list's name and fields under it); then a Supplier drawn as a frame from the + (D-531), its panel open, and `+ item` there adds Eggs.",
     steps: async (s) => {
       await openSupplier(s)
       const box = (label: string) => `[role=dialog] [aria-label="${label}"]`
@@ -209,9 +209,19 @@ const situations: Situation[] = [
       await s.press('Add to the plane')
       await s.until('Supplier should be in the +', () => s.read(() => !!document.querySelector('[data-learn="plus-menu"] [data-key="ct-supplier"]')))
       await s.read(click, '[data-learn="plus-menu"] [data-key="ct-supplier"]')
-      await s.until('its title field should have the keyboard', () => s.read(() => document.activeElement?.getAttribute('aria-label') === 'Title'))
-      await s.type('Lenz\n')
-      await s.sees('Lenz')
+      // A type that holds cards is drawn (D-531): a frame dragged on the plane, then it's selected with its panel open.
+      await s.until('the pointer should draw a supplier', () => s.read(() => !!document.querySelector('[aria-label="Draw a supplier"]')))
+      const area = await s.read(() => {
+        const r = document.querySelector('[aria-label="Draw a supplier"]')!.getBoundingClientRect()
+        return { x: r.left + r.width * 0.7, y: r.top + r.height * 0.7 }
+      })
+      const mouse = (s.page as { mouse: { move: (x: number, y: number, o?: object) => Promise<void>; down: () => Promise<void>; up: () => Promise<void> } }).mouse
+      await mouse.move(area.x, area.y)
+      await mouse.down()
+      await mouse.move(area.x + 80, area.y + 60, { steps: 4 })
+      await mouse.move(area.x + 160, area.y + 120, { steps: 4 })
+      await mouse.up()
+      await s.sees('Supplier 1')
       // The section's add: `+` and its word, no space between them in the page.
       await s.until("its panel's + item should be pressed", () =>
         s.read(() => {

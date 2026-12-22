@@ -9702,7 +9702,7 @@ steps (C3); the six always there (recommended; the user chose otherwise).
 ### D-531 · 2026-12-21 · Cards that hold cards: drawn as a frame, one way for every holder type
 **What.** A package, a release or an own type with `holds` on is made by drawing a frame on the plane (the `+` or the
 right-click turns the pointer into a crosshair; the cards wholly inside go in; over nothing an empty frame), or from a
-selection's `group as…`. Cards go in by being dragged over an open frame (it lights cyan) and out by being dragged wholly
+selection's `group as…`. Cards go in by being dragged over an open frame (it lights in its colour) and out by being dragged wholly
 outside it, the move and the change one undo step. The frame keeps its own size (`w`, `h` on the holder's card, its
 top-left its spot), always round its members, resized from every corner and edge as a section; an empty one says `drop
 cards here` and can't fold. The panel's `holds` list stays.
@@ -9714,6 +9714,10 @@ süper olur".
 **Alternatives.** B: pick cards first (today's package); C: a collecting card cards are dropped on.
 **Plan.** docs/specs/holders.md, six steps; step 1 (the data, `create_package` any holder type, drawn or empty) built
 2026-12-21, test:rules 1097/0.
+**Built.** 2026-12-22, all six steps (holders.md's Built): drawn from the `+` and the right-click, `group as` on a
+selection, dragged in and out (each frame as it stood before the drag), resized from every handle, the package lesson
+v3 and what's new. Flows 25/25 in card-types, situations 159/159. **Not yet:** the Firestore rules for `w`, `h` deployed
+(asked first); seen by the user in the real app.
 
 ### D-532 · 2026-12-22 · A site kept live; a link's card says it works here
 **Context:** testing media M2 in the real app the user asked why a site that works on the canvas is a card until `use it`

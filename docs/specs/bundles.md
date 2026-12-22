@@ -25,12 +25,12 @@ always there; a bundle is not brought from a list of bundles but by a use case.
 - The six are shown in a workspace (in the `+` menu, the window, the agent's tools, Settings) when `idea` is ticked,
   or, unticked, each one of them that still has cards there (a card is never left with no type). Nothing about them is
   stored: they stay code (D-499), and their cards keep working, rules unchanged.
-- A package, the six's holder, follows the six: `package these` is offered when a type that holds is shown (any own
-  type with `holds` too), else not.
+- A package, the six's holder, follows the six: it is drawn from the `+` and offered by `group as` only while shown;
+  an own type with `holds` beside it (D-531, holders.md).
 - A workspace with no `uses` (every one made before D-530) tests an idea: `usesOf` reads it as `['idea']`, so nothing
   moves and no script runs. A workspace made with none ticked keeps `uses: []`.
 - Where it is read: `data/workspaceData.ts` tells the registry which of the six are shown (`showOwnTypes`' `six`);
-  `shownSix()` and `shownHolder()` in model/cardTypes.ts are what the `+`, the right-click's `package these`,
+  `shownSix()` and `shownHolder()` in model/cardTypes.ts are what the `+`, the right-click's `group as`,
   Settings, the window's door, a card's `change its type`, the agent's prompt and map read; `create_card` and
   `create_package` refuse one of the six not shown. `findType` still reads every card's type.
 
