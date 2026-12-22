@@ -39,7 +39,8 @@ async function pdfFacts(file: File): Promise<FileFacts> {
   try {
     const { canvas } = await drawPage(pdf, 1, THUMB_W / (window.devicePixelRatio || 1))
     const thumb = await toBlob(canvas)
-    return { pages: pdf.numPages, ...(thumb && { thumb }) }
+    // Its first page's shape (D-534 step 4): the piece on the canvas takes it, as a picture's does.
+    return { pages: pdf.numPages, width: canvas.width, height: canvas.height, ...(thumb && { thumb }) }
   } finally {
     void pdf.loadingTask.destroy()
   }

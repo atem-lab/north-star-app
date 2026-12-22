@@ -237,6 +237,15 @@
   position: relative;
 }
 
+/* A PDF's count of pages, over its first page's corner (D-534). */
+.pages {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: var(--bg);
+}
+
 /* A picture opened beside the canvas or in its focus (D-534): whole, as big as its pane lets it, in the middle, at its
    own shape (\`--ratio\`), so its pins sit on it. The pane's size is the container's. */
 .fill {

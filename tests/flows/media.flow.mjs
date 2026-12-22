@@ -792,4 +792,43 @@ export default [
       await f.until('open to be written', () => f.read(() => !!document.querySelector('[contenteditable="true"]')), 20000)
     },
   },
+  {
+    name: 'media 21 a PDF on the canvas is its first page filling the piece at its shape: no head over it, no band, nothing cut',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      // Two slides, 960 × 540, each filled orange with a white rim.
+      const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Contents 4 0 R >>']
+      const ink = '1 1 1 rg 0 0 960 540 re f 0.75 0.32 0.17 rg 20 20 920 500 re f'
+      objs.push(`<< /Length ${ink.length} >>\nstream\n${ink}\nendstream`, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Contents 4 0 R >>')
+      let pdf = '%PDF-1.4\n'
+      const at = []
+      objs.forEach((o, i) => ((at.push(pdf.length), (pdf += `${i + 1} 0 obj\n${o}\nendobj\n`))))
+      const xref = pdf.length
+      pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${at.map((n) => `${String(n).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`
+      const file = (await import('node:path')).join((await import('node:os')).tmpdir(), 'ns-flow-slides.pdf')
+      ;(await import('node:fs')).writeFileSync(file, pdf)
+      await f.click('[aria-label="Add to the canvas"]')
+      await f.until('the menu', () => f.read(() => !!document.querySelector('[data-key="computer"]')))
+      await f.tick(600)
+      const [chooser] = await Promise.all([f.page.waitForFileChooser(), f.click('[data-key="computer"]')])
+      await chooser.accept([file])
+      await f.tick(800)
+      // A PDF is asked about first (it's private): shared and placed.
+      await f.until('asked to place it', () => f.read(() => [...document.querySelectorAll('button')].some((b) => /share and place/i.test(b.innerText))), 20000)
+      await f.read(() => [...document.querySelectorAll('button')].find((b) => /share and place/i.test(b.innerText)).click())
+      await f.until('its piece', () => f.read(() => !!document.querySelector('[data-kind="media"]')), 20000)
+      await f.page.keyboard.press('Escape')
+      await f.page.keyboard.press('0')
+      await f.tick(2500)
+      const m = await f.read(() => {
+        const piece = document.querySelector('[data-kind="media"]')
+        const img = piece.querySelector('img')
+        const p = piece.getBoundingClientRect()
+        const i = img?.getBoundingClientRect()
+        return { img: !!img, head: /dark pages/i.test(piece.innerText) || !!piece.querySelector('[data-heading="title"]'), pages: /2 pages/i.test(piece.innerText), left: i && i.left - p.left, top: i && i.top - p.top, right: i && p.right - i.right, bottom: i && p.bottom - i.bottom, shape: p.height / p.width }
+      })
+      if (!m.img || m.head || !m.pages || m.top > 2 || m.left > 60 || m.right < -1 || m.bottom < -1 || m.right > 3 || m.bottom > 3) throw new Error(`the PDF doesn't sit in its piece as its first page: ${JSON.stringify(m)}`)
+    },
+  },
 ]

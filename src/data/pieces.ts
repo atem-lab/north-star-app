@@ -140,7 +140,7 @@ function mediaSize(d: Omit<Placed, 'id' | 'shared'>) {
   }
   if (d.kind === 'link') return LINK
   if (d.kind === 'audio') return SOUND
-  if (d.kind === 'image' && d.width && d.height) {
+  if ((d.kind === 'image' || (d.kind === 'pdf' && d.thumbPath)) && d.width && d.height) {
     // The picture's own shape beside the spine, as resizing keeps it (model/parts.ts), so no band is left round it: off
     // the grid, and wider when its height would be too small.
     const spine = worldPx('--piece-spine')
