@@ -49,7 +49,7 @@ everyone's agent has them and Docs shows them.
 ## 6. Steps
 - (a) reach, place, panel, page · (b) chips, tabs, recipes · (c) line, steer, numbers, sure, choices, learn ·
   (d) round previews, setup, a broken turn keeps what it had · built 2026-12-22.
-- Built 2026-12-23, its rules not deployed:
+- Built 2026-12-23, its rules deployed that day:
   - (e) what waits starts by itself once the work before it is done; the watched panel lists what it has so far.
   - (f) a chat's summary keeps `about` (at most 40 cards), `made` (what came of it) and `told`; "Go on" and "What we made"
     say what came of a chat. Two eyes on a card (CardEyes.tsx): light and open, it has something to say; dark and half

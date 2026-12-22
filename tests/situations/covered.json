@@ -31,6 +31,8 @@
  "generated:/workspaces@person=new",
  "generated:/workspaces@person=owner",
  "generated:/workspaces@theme=light",
+ "part:agent panel:fails",
+ "part:agent panel:waits",
  "part:card types: bringing in:fails",
  "part:card types: bringing in:waits",
  "part:card types: changing a card’s type:fails",

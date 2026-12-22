@@ -2,8 +2,8 @@
   "reach": [],
   "firstLoadKb": 165,
   "momentsKb": {
-    "after": 683,
-    "workspace": 971
+    "after": 687,
+    "workspace": 977
   },
   "partsKb": {
     "document editor": 198,
@@ -11,6 +11,7 @@
     "anthropic": 79,
     "card types: the window": 12,
     "backoffice": 11,
+    "agent panel": 21,
     "docs": 10,
     "importing": 11,
     "finder: the window": 10,

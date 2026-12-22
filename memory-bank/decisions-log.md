@@ -9780,5 +9780,6 @@ corner. Kept: space sees through it, `full`, Escape in steps, the preview before
 **Alternatives.** Listed as turned down in the spec's §3.
 **Built.** Steps (a)–(d) 2026-12-22, (e)–(h) 2026-12-23 (state-history). An answer asked for in Talk goes there only when
 its person sends it, in their name as "From my agent: …"; the message about a finished job is seen by them alone.
-**Not yet.** Its Firestore rule (`about`, `made`, `told` on a chat) and RTDB rule (`agent` in presence) deployed; a pass
+Its Firestore rule (`about`, `made`, `told` on a chat) and RTDB rule (`agent` in presence) deployed 2026-12-23.
+**Not yet.** A pass
 over the looks alone, with the user. "Away" is a hidden tab until the server's agent is on (D-434).
