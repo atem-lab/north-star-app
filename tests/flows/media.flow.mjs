@@ -635,4 +635,50 @@ export default [
       await f.until('in use', () => f.read(() => { const e = document.querySelector('[data-kind="media"] iframe'); return !!e && getComputedStyle(e).pointerEvents === 'auto' }))
     },
   },
+  {
+    name: 'media 17 a link opened beside the canvas, the canvas level; ⤢ the whole window and back; Escape closes it',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      await paste(f, { text: 'https://example.com/' })
+      await f.until('its card', async () => (await media(f)).some((t) => t.includes('A page on example.com')))
+      await f.page.keyboard.press('0')
+      await f.tick(1500)
+      const at = await f.read(() => {
+        const r = document.querySelector('[data-kind="media"]').getBoundingClientRect()
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2 }
+      })
+      const pick = async (key) => {
+        await f.page.mouse.click(at.x, at.y, { button: 'right' })
+        await f.until('its menu', () => f.read((k) => !!document.querySelector(`[data-key="${k}"]`), key))
+        await f.tick(400)
+        await f.click(`[data-key="${key}"]`)
+      }
+      const route = () => f.read(() => location.search)
+      const side = () =>
+        f.read(() => {
+          const e = document.querySelector('[data-media-side]')
+          if (!e) return null
+          const r = e.getBoundingClientRect()
+          return { x: r.x, w: r.width, right: innerWidth - r.right }
+        })
+      await pick('focus')
+      await f.until('beside the canvas', async () => !!(await side()))
+      if ((await route()).includes('focus=')) throw new Error('it went into a focus, not beside the canvas')
+      const s = await side()
+      if (s.right > 1 || Math.abs(s.w - (await f.read(() => innerWidth)) / 2) > 2) throw new Error(`not the right half of the window: ${JSON.stringify(s)}`)
+      if (!(await f.read(() => !!document.querySelector('[data-kind="plane"]')))) throw new Error('the canvas went')
+      // The site reaches the foot: no band under it where the dock was (the island floats over it, D-534).
+      const gap = await f.read(() => { const p = document.querySelector('[data-media-side]'); const fr = p.querySelector('iframe'); return p.getBoundingClientRect().bottom - fr.getBoundingClientRect().bottom })
+      if (gap > 1) throw new Error(`a band of ${gap} px under the site`)
+      // ⤢: the whole window, today's focus; and back beside it.
+      await f.click('[data-media-side] button[aria-label="whole window"]')
+      await f.until('in its focus', async () => (await route()).includes('focus='))
+      await f.tick(1500)
+      await f.click('button[aria-label="beside the canvas"]')
+      await f.until('beside again', async () => !(await route()).includes('focus=') && !!(await side()))
+      await f.page.keyboard.press('Escape')
+      await f.until('closed', async () => !(await side()))
+    },
+  },
 ]

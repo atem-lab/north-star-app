@@ -25,6 +25,9 @@ import { Sound } from './Sound'
 import { PinLayer } from './PinLayer'
 import { zsIn } from '../../../ui/primitives/Marks'
 import { goStill, useLive, openLive, wake } from './live'
+import { closeSide, dragSide, keepSide, openSide, useMediaSide } from './mediaSide'
+import { useEscapeCloses } from '../../../ui/patterns/Console'
+import { useOpened, useRightColumn } from '../../../ui/foundation/rightColumn'
 import { placeDocument, pieceRef } from '../../../data/pieces'
 import { useAuth } from '../../../data/auth'
 import { sheetEdges } from '../../../ui/foundation/sheet'
@@ -45,7 +48,7 @@ import { Label } from '../../../ui/primitives/Label'
 import { Window } from '../../../ui/patterns/Window'
 import { DragLine } from '../../../ui/primitives/DragLine'
 import { clock, people as peopleWord, cut, plural } from '../../../model/words'
-import { CloseIcon, DeleteIcon, DownloadIcon, ListIcon, MinusIcon, OpenAwayIcon, PlaceIcon, PlayIcon, PlusIcon, ShareIcon, ShotIcon, UseIcon, WriteIcon } from '../../../ui/icons/icons'
+import { CloseIcon, DeleteIcon, GrowIcon, SideBySideIcon, DownloadIcon, ListIcon, MinusIcon, OpenAwayIcon, PlaceIcon, PlayIcon, PlusIcon, ShareIcon, ShotIcon, UseIcon, WriteIcon } from '../../../ui/icons/icons'
 
 // The margin round its text, in its px.
 const PAD = WORLD.docPad
@@ -400,7 +403,9 @@ const PANE_MIN = 280
 
 // `focus`: the page is a document piece's own focus (D-232), the whole screen right of the side nav: the same page, dock
 // and "on this page" as beside the list (one look for both), its close the focus's `unfocus`, nothing to place.
-type PaneProps = { id: string; box: Bounds; first: boolean } & ({ list: WithId<Piece>; focus?: undefined } | { list?: undefined; focus: { piece: WithId<Piece>; onUnfocus: () => void } })
+// `onWhole`: it's beside the canvas (D-534), ⤢ its focus; `onSide`: it's the focus, ⤢ back beside the canvas.
+type PaneFocus = { piece: WithId<Piece>; onUnfocus: () => void; onWhole?: () => void; onSide?: () => void }
+type PaneProps = { id: string; box: Bounds; first: boolean } & ({ list: WithId<Piece>; focus?: undefined } | { list?: undefined; focus: PaneFocus })
 
 function DocPane({ id, list, box, first, focus }: PaneProps) {
   const { documents } = useWs()
@@ -440,7 +445,7 @@ function DocPane({ id, list, box, first, focus }: PaneProps) {
   }, [id])
 
   return (
-    <div className={`${beside.pane} ${styles.reader}`} data-alone={((hidden || focus) && first) || undefined} style={{ left: box.x, top: 0, width: box.w, height: box.h }} onPointerDown={(e) => e.stopPropagation()} aria-label={focus ? d.title : `${d.title}, beside the list`}>
+    <div className={`${beside.pane} ${styles.reader}`} data-alone={((hidden || focus) && first) || undefined} data-media-side={focus?.onWhole ? '' : undefined} style={{ left: box.x, top: 0, width: box.w, height: box.h }} onPointerDown={(e) => e.stopPropagation()} aria-label={focus ? d.title : `${d.title}, beside the list`}>
       {pictures ? (
         <div ref={el} className={styles.readerScroll} data-scrolls>
           <PartView of={shotsPart}>{(m) => <m.ShotPage d={d} wide />}</PartView>
@@ -468,7 +473,11 @@ function DocPane({ id, list, box, first, focus }: PaneProps) {
         {site && !isVideo(d.url) && <DockAction icon={pictures ? <UseIcon /> : <ShotIcon />} label={pictures ? 'live' : 'how it looked'} title={pictures ? 'the site itself' : 'its pictures over time'} onClick={() => showPictures(id, !pictures)} />}
         {!site && !pictures && d.kind !== 'audio' && <DocZoom reader={id} />}
         {/* With the list put away Escape goes straight to the canvas: no `esc` on a close then. */}
-        {focus ? (
+        {focus?.onWhole && <DockAction label="whole window" icon={<GrowIcon />} title="the whole window" onClick={focus.onWhole} />}
+        {focus?.onSide && <DockAction label="beside the canvas" icon={<SideBySideIcon />} title="beside the canvas, the canvas level" onClick={focus.onSide} />}
+        {focus?.onWhole ? (
+          <DockAction label="close" main icon={<CloseIcon />} title="close it" onClick={focus.onUnfocus} />
+        ) : focus ? (
           <DockAction label="unfocus" main icon={<CloseIcon />} title="back to the canvas" onClick={focus.onUnfocus} />
         ) : (
           <DockAction label="close" main icon={<CloseIcon />} title="close it" onClick={() => closeDoc(id)} />
@@ -510,7 +519,41 @@ export function DocFocus({ piece, onUnfocus }: { piece: WithId<Piece>; onUnfocus
         This document is gone, or only its author sees it now.
       </p>
     )
-  return <DocPane id={d.id} focus={{ piece, onUnfocus }} box={{ x: area.x || SIDE_GAP, y: 0, w: area.w - (area.x ? 0 : SIDE_GAP), h: area.h }} first />
+  // ⤢ back: beside the canvas again (D-534), as the focus leaves.
+  const onSide = () => (onUnfocus(), openSide(piece.id))
+  return <DocPane id={d.id} focus={{ piece, onUnfocus, onSide }} box={{ x: area.x || SIDE_GAP, y: 0, w: area.w - (area.x ? 0 : SIDE_GAP), h: area.h }} first />
+}
+
+// A media piece opened beside the canvas (D-534, island.md §2): the right of the window, the canvas level beside it with
+// a line between that drags (25 to 75 %); ⤢ its focus, the whole window; Escape or something else opened on the right
+// closes it.
+export function MediaSide({ onWhole }: { onWhole: (piece: WithId<Piece>) => void }) {
+  const id = useMediaSide((s) => s.id)
+  const { pieces, documents } = useWs()
+  const piece = id ? pieces.find((p) => p.id === id) : undefined
+  const d = piece ? documents.find((x) => x.id === piece.docId) : undefined
+  useEffect(() => {
+    if (id && !d) closeSide()
+  }, [id, d])
+  return piece && d ? <Side key={piece.id} piece={piece} d={d} onWhole={onWhole} /> : null
+}
+
+function Side({ piece, d, onWhole }: { piece: WithId<Piece>; d: WithId<Doc>; onWhole: (piece: WithId<Piece>) => void }) {
+  const share = useMediaSide((s) => s.share)
+  const area = useCanvasArea()
+  const right = area.x + area.w
+  const w = Math.round(window.innerWidth * share)
+  useEscapeCloses(true, closeSide)
+  // One thing on the right (D-527): opened over what was there, let go when something else is opened there.
+  const me = `media-${piece.id}`
+  useOpened({ id: me, kind: 'media', name: d.title }, true)
+  useEffect(() => useRightColumn.subscribe((s) => void (s.front && s.front !== me && closeSide())), [me])
+  return (
+    <>
+      <DocPane id={d.id} focus={{ piece, onUnfocus: closeSide, onWhole: () => (closeSide(), onWhole(piece)) }} box={{ x: right - w, y: 0, w, h: area.h }} first={false} />
+      <DragLine at="x" style={{ left: right - w }} onDrag={(ev) => dragSide((right - ev.clientX) / window.innerWidth)} onEnd={keepSide} onDoubleClick={() => (dragSide(0.5), keepSide())} label="Canvas and what is beside it" />
+    </>
+  )
 }
 // Right of the side nav, as with the list put away.
 const SIDE_GAP = 56

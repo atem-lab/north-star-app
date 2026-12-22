@@ -27,6 +27,7 @@ export const RELEASES: readonly Release[] = [
     items: [
       // D-534: a focus's dock an island of signs that steps back while you work.
       { title: 'Tools that step back', tab: 'tools', line: 'In a focus the tools float at the foot and step back while you work; move the pointer and they come back.', scene: 'plane-inside', lessons: ['focus-plane'] },
+      { title: 'Beside the canvas', tab: 'beside', line: 'A picture, a link or a recording opens beside the canvas; drag the line between them, or make it the whole window.', scene: 'media-use', lessons: ['doc-place'] },
     ],
   },
   {

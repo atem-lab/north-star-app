@@ -16,10 +16,10 @@ been one the user wanted to redo; and a site or a document had to take the whole
 - Its cells are glyphs from the icon catalog (D-528), each saying its word when pointed at (D-508); its kind's glyph
   first in the kind's colour; what's made of words today (`filter 2`, `linked · 2`) keeps its count on its glyph; go
   last (`unfocus`, `close`, ⤢).
-- It steps back while you work: after the pointer has moved over the content, away from the foot, for 1.6 s it fades
-  and sinks 12 px, and takes no presses. It comes back when the pointer rests, comes within 120 px of the foot, or
-  the keyboard reaches it; it stays while a drawer or setup of it is open, while it is pointed at, and on touch until
-  the content is tapped (a tap on the content brings it back too). Reduced motion: it fades only.
+- It steps back while you work (built, step 1): every move of the pointer brings it up; once the pointer has stayed
+  still away from the foot for 1.6 s it fades and sinks 12 px and takes no presses. Within 120 px of the foot, pointed
+  at, reached by the keyboard, with a drawer or setup of it open, in edit, or the pointer gone into a live site, it
+  stays (`ISLAND` in feel.ts, foundation/stepBack.ts). Reduced motion: it fades only.
 - A drawer (filter, linked, lanes, view) opens over it, its upper floor, as today.
 - The bars under a selection (a heading's, a link's, a matrix cell's) take the same cells and look, at the selection,
   never stepping back (they are the selection's).
@@ -33,6 +33,10 @@ been one the user wanted to redo; and a site or a document had to take the whole
 - The island's ⤢ makes it the whole window (today's focus) and back; Escape closes it.
 - One at a time: something else opened there lets it go (D-527). Planes, matrices, tables, decks and timelines keep
   their focus as today: they are places of their own.
+- Built (step 3): `useMediaSide` (documents/mediaSide.ts, its share kept as `north-star.media.side`), drawn by
+  `MediaSide` beside the canvas; the dock's ⤢ is `whole window` there and `beside the canvas` in the focus, its go
+  `close`. Not yet: it isn't in the address (a reload closes it, `?focus=` still opens the whole window), and the
+  canvas isn't moved so its middle is the left part's: what's under the column stays under it.
 
 ## 3. The spine
 

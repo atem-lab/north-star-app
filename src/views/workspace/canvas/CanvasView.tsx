@@ -87,7 +87,8 @@ import { inClip, keepShape, partSize } from '../../../model/parts'
 import { startParting, useParting } from '../documents/parting'
 import { useWork } from '../../../state/work'
 import { closeDocs, shareOrAsk, openDoc, pinnedView, readDoc, readerLeft, uploadFiles, useDocUi } from '../documents/Documents'
-import { DocPlace, DocReaders, documentHome, membersOf, piecesOfDoc } from '../documents/DocumentPiece'
+import { DocPlace, DocReaders, MediaSide, documentHome, membersOf, piecesOfDoc } from '../documents/DocumentPiece'
+import { closeSide, openSide } from '../documents/mediaSide'
 import { clearFound, useFind } from '../find/find'
 import { selectTask, useKanbanSizes, useKanbanUi } from '../deck/Kanban'
 import { learn } from '../../../onboarding/learn'
@@ -817,8 +818,11 @@ export function CanvasView() {
     return { x: onPixel(w / 2 + c.x) + p.x * c.zoom, y: onPixel(h / 2 + c.y) + p.y * c.zoom, w: p.w * c.zoom, h: p.h * c.zoom, zoom: c.zoom }
   }
   // Read when a piece asks: the pieces are memoised on what they show and keep the handler they were drawn with.
-  const focusRef = useRef((_: WithId<Piece>) => {})
-  const focus = (p: WithId<Piece>) => {
+  const focusRef = useRef((_: WithId<Piece>, _whole?: boolean) => {})
+  const focus = (p: WithId<Piece>, whole = false) => {
+    // A media piece opens beside the canvas, the canvas level (D-534); its ⤢ makes it the whole window, its focus.
+    if (p.kind === 'media' && !whole) return openSide(p.id)
+    closeSide()
     // A cell or a setup of something open on the canvas (D-228) lets go: focus is a view of its own.
     useCanvasView.setState({ focusSpread: true, focusArrived: false, focusLeaving: false, selected: null, cardSelected: null })
     // A task picked (D-251, D-254) stays in the space it was picked in; a thread's go there picks after (`pending`).
@@ -1274,6 +1278,7 @@ export function CanvasView() {
       )}
       <ThreadInbox wid={wid} threads={threads} inside={insideOf} titleOf={titleOf} thingOf={thingOf} onGo={(t) => openThread(t.id)} onShow={goTo} isOwner={isOwnerOf(workspace, user?.id)} whereOf={whereOf} scopeName={(id) => `"${everyPiece.find((p) => p.id === id)?.name || 'plane'}"`} canvasScope={canvases.length > 1 ? { id: canvas, name: canvases.find((c) => c.id === canvas)?.name ?? '', has: (t) => threadCanvas(t) === canvas } : undefined} />
       <Follow focusId={focusId} focusTo={focusTo} />
+      {!focusId && <MediaSide onWhole={(p) => focusRef.current(p, true)} />}
       {deletingCards && (
         <HazardConfirm
           title={deletingCards.ids.length > 1 ? `delete ${deletingCards.ids.length} cards everywhere?` : `delete "${cards.find((c) => c.id === deletingCards.ids[0])?.title || 'this card'}" everywhere?`}

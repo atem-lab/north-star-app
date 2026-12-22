@@ -44,7 +44,7 @@ const useSite = async (s: Steps) => {
     }, row),
   )
   await (s.page as { click: (sel: string) => Promise<void> }).click(row)
-  await s.sees('unfocus')
+  await s.sees('whole window')
 }
 
 // Pasted, the foot says it couldn't be added, and nothing is placed.
@@ -271,11 +271,11 @@ const situations: Situation[] = [
     from: 'D-515',
   },
   {
-    name: 'a site that may be framed, too small to use where it is, opens in its focus',
+    name: 'a site that may be framed, too small to use where it is, opens beside the canvas',
     system: 'canvas',
     page: 'workspace',
     path: '/workspaces/pazar',
-    sees: 'A link to a site that allows it: small on the screen, `use it` in its menu opens its focus, the site filling the page.',
+    sees: 'A link to a site that allows it: small on the screen, `use it` in its menu opens it beside the canvas (D-534), the site filling the right of the window, the canvas level on the left.',
     steps: async (s) => {
       await useSite(s)
       await s.until('its site, sandboxed', () => s.read(framed))

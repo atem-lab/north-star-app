@@ -68,5 +68,6 @@
 /* In focus, over its dock. */
 .page {
   position: absolute;
-  inset: 0 0 calc(var(--space-12) + var(--space-2));
+  /* Edge to edge: the dock is an island over it that steps back (D-534), no band left for it. */
+  inset: 0;
 }

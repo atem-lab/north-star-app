@@ -450,11 +450,11 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'doc-place', v: 8, format: 'lesson', roles: EDITORS, area: 'documents', since: 'D-234, D-349, D-515, D-518, D-519, D-521, D-532',
+    id: 'doc-place', v: 9, format: 'lesson', roles: EDITORS, area: 'documents', since: 'D-234, D-349, D-515, D-518, D-519, D-521, D-532, D-534',
     trigger: [{ event: 'piece-made', when: { kind: 'media' } }], after: ['piece-made'],
     pages: [
       { title: 'Pictures and links', tab: 'paste', body: 'Paste a picture, or a web address on its own, on the canvas: it goes where you look, for everyone here. Drop pictures in too. A link shows what its site says; `open` on its left edge goes there.', scene: 'media-place' },
-      { title: 'A site, used in place', tab: 'use', body: 'Some sites, and Figma, Miro or Google files, work on the canvas: their card says `live`: `use it here`. `done` gives the pointer back, `still` the card. `keep live` keeps it live on the screen. Only you see it.', scene: 'media-use' },
+      { title: 'A site, used in place', tab: 'use', body: 'Sites, and Figma, Miro or Google files, with `live` on their card work here: `use it here`, `done` to give the pointer back, `keep live` to keep it so. `focus` opens a piece beside the canvas. Only you see it.', scene: 'media-use' },
       { title: 'Video by its link', tab: 'video', body: 'A YouTube, Vimeo or Loom address stands as its picture. `play` starts it right there, with its own controls; `still` brings the picture back. Only you see it playing.', scene: 'media-video' },
       { title: 'A recording', tab: 'recording', body: "Drop a sound file, or record one from the `+`. Its wave jumps where you press; it plays on while you move, with a bar at the foot. Ask everyone first; recording without their yes is often a crime.", scene: 'media-recording' },
       { title: 'Talk about one spot', tab: 'pins', body: 'Right-click a picture where you mean, or a wave at its moment: `comment` puts a pin there. Press a pin to open what was said; on a recording, `play from` takes you to its moment.', scene: 'media-pins' },
