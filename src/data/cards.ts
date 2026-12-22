@@ -55,6 +55,11 @@ export async function moveCard(wid: string, card: Card, to: [number, number], re
   return runUi(wid, (ctx) => [updateCardOp(ctx, { card: card.id, plane: card.on, x: to[0], y: to[1] }), ...regroupPlans(ctx, regroup)], { label: `move ${one(card.type)}` })
 }
 
+// A holder's frame resized (D-531): its top-left on this plane and its size, one undo step.
+export async function resizeHolder(wid: string, card: Card, box: { x: number; y: number; w: number; h: number }) {
+  return runUi(wid, (ctx) => [updateCardOp(ctx, { card: card.id, plane: card.on, ...box })], { label: `resize ${typeWord(card.type).toLowerCase()}` })
+}
+
 // Several at once, one undo step: a folded feature carries its parts (D-164).
 export async function moveCards(wid: string, moves: { card: Card; to: [number, number] }[], regroup: Regroup[] = []) {
   const label = `move ${moves.length > 1 ? `${moves.length} cards` : one(moves[0].card.type)}`

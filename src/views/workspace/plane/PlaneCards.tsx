@@ -14,7 +14,10 @@
 // The selected card's right panel (D-219, D-221) opens at the right of the plane's part of the screen.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { faceList, typeCan } from '../../../model/cardTypes'
-import { CARD, copyCards, foldCard, foldPackage, moveCard, moveCards, spotRef, type Card } from '../../../data/cards'
+import { CARD, copyCards, foldCard, foldPackage, moveCard, moveCards, resizeHolder, spotRef, type Card } from '../../../data/cards'
+import { resizedBox } from '../../../model/resizeBox'
+import { boundsOf } from '../../../model/layout'
+import { HOLDER_PX } from '../../../model/world'
 import { planeOf } from '../../../data/places'
 import { clipboard, copyThese, deleteHere, heldAt, onPlane, pasteCopies, pasteSame, selectedIds, setSelection, startGroupDrag, startMove, toggleSelected, useLanding } from '../canvas/selection'
 import { toggleGuides, toggleSnap, useGuides } from '../canvas/guides'
@@ -27,7 +30,7 @@ import { rowName } from '../../../model/ownTypes'
 import type { Label } from '../../../data/labels'
 import { labelBox, TextItems } from '../text/TextItems'
 import { usePeersOn } from '../canvas/collab'
-import { BoxSelect, carriedStyle, Landing, Marks, useSettledZoom } from '../../../ui/primitives/Marks'
+import { BoxSelect, carriedStyle, EVERY_HANDLE, Landing, Marks, useSettledZoom, type Handle } from '../../../ui/primitives/Marks'
 import { ThreadChip, useThreadOn } from '../threads/Threads'
 import { CardPanel } from '../panels/CardPanel'
 import { GRID, snap } from '../../../data/grid'
@@ -558,8 +561,38 @@ function PackageFrame({ card, facts, zoom, live, editor, place, tied, members = 
   const hovered = useCanvasView((s) => live && s.cardHovered === card.id)
   const peers = usePeersOn(card.id, planeOf(card))
   const [pressed, setPressed] = useState(false)
+  // Resized from its handles (D-531): where it's held meanwhile.
+  const [held, setHeld] = useState<Box | null>(null)
+  const [sizing, setSizing] = useState<Handle | null>(null)
+  const frame = held ?? place
   // Its members carry it: `place` already follows them while they're dragged.
-  const [x, y] = [place.x, place.y]
+  const [x, y] = [frame.x, frame.y]
+  // From any corner or edge while selected, in edit: snapped, alt free; never smaller than what it holds nor than the
+  // least a frame is. One undo step.
+  const resize = (handle: Handle, e: ReactPointerEvent<HTMLElement>) => {
+    if (!live || !editor || e.button !== 0) return
+    e.stopPropagation()
+    setSizing(handle)
+    const [sx, sy] = [e.clientX, e.clientY]
+    const from = { ...place }
+    const ids = new Set(members.map((m) => m.id))
+    const inside = onPlane.boxes().filter((b) => ids.has(b.id)).map((b) => b.box)
+    const round = inside.length ? boundsOf(inside) : null
+    let to: Box | null = null
+    pressDrag(
+      (ev) => {
+        const at = (v: number) => (ev.altKey || !useGuides.getState().snap ? Math.round(v) : snap(v))
+        const b = resizedBox(from, handle, (ev.clientX - sx) / zoom, (ev.clientY - sy) / zoom, at, { w: HOLDER_PX.minW, h: HOLDER_PX.minH })
+        to = round ? boundsOf([b, round]) : b
+        setHeld(to)
+      },
+      () => {
+        setSizing(null)
+        if (!to) return
+        void resizeHolder(wid, card, to).finally(() => setHeld(null))
+      },
+    )
+  }
   const press = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!live || e.button !== 0) return
     e.stopPropagation()
@@ -594,7 +627,7 @@ function PackageFrame({ card, facts, zoom, live, editor, place, tied, members = 
       <div
         className={styles.pkg}
         data-over={over || undefined}
-        style={{ left: x, top: y, width: place.w, height: place.h, ['--type' as string]: CARD_TONE[card.type], ...carried }}
+        style={{ left: x, top: y, width: frame.w, height: frame.h, ['--type' as string]: CARD_TONE[card.type], ...carried }}
         data-selected={selected || undefined}
         data-pressed={pressed || undefined}
         data-dragging={!!carried || undefined}
@@ -617,7 +650,21 @@ function PackageFrame({ card, facts, zoom, live, editor, place, tied, members = 
           {live && editor && !carried && (hovered || linkingFrom) && <LinkHandle linking={linkingFrom} onPointerDown={(e) => linkFrom(e, wid, card, [x, y], zoom, now)} />}
         </PackageBand>
         <div className={styles.frame}>{!members.length && <span className={styles.dropHere}>drop cards here</span>}</div>
-        {live && <Marks zoom={zoom} tier="l" short={Math.min(place.w, place.h)} hover={hovered} selected={selected} pressed={pressed} dragging={!!carried} peers={peers} />}
+        {live && (
+          <Marks
+            zoom={zoom}
+            tier="l"
+            short={Math.min(frame.w, frame.h)}
+            hover={hovered}
+            selected={selected}
+            pressed={pressed}
+            dragging={!!carried}
+            peers={peers}
+            handles={selected && editor && !carried ? EVERY_HANDLE : undefined}
+            onHandle={resize}
+            resizing={sizing}
+          />
+        )}
         {live && <ThreadChip wid={wid} thread={thread} zoom={zoom} />}
       </div>
       {carried && lead && <Landing x={x} y={y} w={place.w} h={place.h} zoom={zoom} tier="l" tone={CARD_TONE[card.type]} />}

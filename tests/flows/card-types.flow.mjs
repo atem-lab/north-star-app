@@ -381,6 +381,53 @@ export default [
     },
   },
   {
+    name: 'D-531 a selected holder resizes from its corner: one undo step, never smaller than the cards it holds',
+    seed: { ...ABLE, cards: [{ ...ABLE.cards[0], memberIds: ['w-lenz'], w: 300, h: 200, x: 575, y: 375 }, ABLE.cards[1]] },
+    open: lunchFocus,
+    async run(f) {
+      seeded(f)
+      const crew = `[data-target="card:${f.ids.cards['Kitchen crew']}"]`
+      const lenz = `[data-target="card:${f.ids.cards['Bakery Lenz']}"]`
+      await f.until('its frame is drawn', async () => (await f.count(`${crew} [data-learn="package-band"]`)) > 0)
+      await (await f.page.$$(`${crew} [data-learn="package-band"]`)).at(-1).click()
+      await f.tick(1200)
+      const handle = `${crew} [data-h="se"]`
+      await f.until('its handles show', async () => (await f.count(handle)) > 0)
+      const size = async () => {
+        const [a, l] = [await (await f.page.$$(crew)).at(-1).boundingBox(), await (await f.page.$$(lenz)).at(-1).boundingBox()]
+        return { w: a.width / l.width, h: a.height / l.width, right: (a.x + a.width - l.x - l.width) / l.width }
+      }
+      const was = await size()
+      const pull = async (by) => {
+        const h = await (await f.page.$$(handle)).at(-1).boundingBox()
+        const [x, y] = [h.x + h.width / 2, h.y + h.height / 2]
+        await f.page.mouse.move(x, y)
+        await f.page.mouse.down()
+        await f.page.mouse.move(x + by[0] / 2, y + by[1] / 2, { steps: 4 })
+        await f.page.mouse.move(x + by[0], y + by[1], { steps: 4 })
+        await f.page.mouse.up()
+      }
+      const n = await steps(f)
+      const k = (await (await f.page.$$(lenz)).at(-1).boundingBox()).width / 200
+      await pull([100 * k, 75 * k])
+      await f.until('resized, one undo step', async () => (await steps(f)) === n + 1, 3000)
+      await f.tick(400)
+      const big = await size()
+      if (!(big.w > was.w + 0.3 && big.h > was.h + 0.2)) throw new Error(`it didn't grow: ${JSON.stringify([was, big])}`)
+      // Pulled in past Bakery Lenz: it stops round it.
+      await pull([-600 * k, -400 * k])
+      await f.until('resized again', async () => (await steps(f)) === n + 2, 3000)
+      await f.tick(400)
+      const small = await size()
+      if (small.right < -0.01) throw new Error(`it shrank past the card it holds: ${JSON.stringify(small)}`)
+      await undo(f)
+      await undo(f)
+      await f.tick(400)
+      const back = await size()
+      if (Math.abs(back.w - was.w) > 0.05 || Math.abs(back.h - was.h) > 0.05) throw new Error(`⌘Z didn't put its size back: ${JSON.stringify([was, back])}`)
+    },
+  },
+  {
     name: 'D-531 + → package draws its frame: the cards wholly inside go in, one undo step, ⌘Z takes it away',
     seed: LUNCH,
     open: lunchFocus,
