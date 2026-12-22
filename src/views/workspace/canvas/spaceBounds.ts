@@ -8,19 +8,15 @@ import type { Edge } from '../../../data/edges'
 import type { Label } from '../../../data/labels'
 import type { Bounds } from './viewStore'
 import { keep, filterOf } from './planeFilter'
-import { foldedHeight, foldsOf, packageBox, type Box } from '../../../model/cardInside'
+import { foldedHeight, foldsOf, frameOf, holderOpen, type Box } from '../../../model/cardInside'
 import { labelBox } from '../text/TextItems'
 import { boundsOf } from '../../../model/layout'
-import { typeCan } from '../../../model/cardTypes'
 
 function cardBoxes(cards: Card[], edges: Edge[], kept: Set<string> | null): Box[] {
   const folds = foldsOf(cards, edges)
   const shows = (c: Card) => !folds.hidden.has(c.id) && (!kept || kept.has(c.id))
   const boxOf = (c: Card, depth = 0): Box | null => {
-    if (typeCan(c.type, 'holds') && !c.folded && depth < 8) {
-      const framed = packageBox((folds.members.get(c.id) ?? []).filter(shows).flatMap((m) => boxOf(m, depth + 1) ?? []))
-      if (framed) return framed
-    }
+    if (holderOpen(c, folds) && depth < 8) return frameOf(c, [c.x, c.y], (folds.members.get(c.id) ?? []).filter(shows).flatMap((m) => boxOf(m, depth + 1) ?? []))
     const rows = folds.rows.get(c.id)
     return { x: c.x, y: c.y, w: CARD.w, h: rows ? foldedHeight(rows.length) : CARD.h }
   }

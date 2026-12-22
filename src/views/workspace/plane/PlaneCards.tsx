@@ -22,7 +22,7 @@ import { keep, useFilter } from '../canvas/planeFilter'
 import { useSearchParams } from 'react-router-dom'
 import { useHistory } from '../../../data/history'
 import { labelRef, moveMany } from '../../../data/labels'
-import { byCategory, foldedHeight, foldsOf, openHeight, packageBox, partRowBox, type Box, type FaceRow } from '../../../model/cardInside'
+import { byCategory, foldedHeight, foldsOf, frameOf, holderOpen, openHeight, partRowBox, type Box, type FaceRow } from '../../../model/cardInside'
 import { rowName } from '../../../model/ownTypes'
 import type { Label } from '../../../data/labels'
 import { labelBox, TextItems } from '../text/TextItems'
@@ -180,11 +180,9 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
       const i = rows.findIndex((r) => r.card.id === c.id)
       return detail === 'full' ? partRowBox({ x: px, y: py, w: CARD.w, h: heightOf(parent) }, i, rows[i].depth) : { x: px, y: py, w: CARD.w, h: CARD.h }
     }
-    // An unfolded package (D-239): its band and the frame round its members.
-    if (typeCan(c.type, 'holds') && !c.folded && depth < 8) {
-      const framed = packageBox((folds.members.get(c.id) ?? []).filter((m) => !folds.hidden.has(m.id) && kept.has(m.id)).map((m) => boxOf(m, depth + 1)))
-      if (framed) return framed
-    }
+    // An open holder (D-239, D-531): its band and its frame, its own size and round its members.
+    if (holderOpen(c, folds) && depth < 8)
+      return frameOf(c, at(c), (folds.members.get(c.id) ?? []).filter((m) => !folds.hidden.has(m.id) && kept.has(m.id)).map((m) => boxOf(m, depth + 1)))
     const [x, y] = at(c)
     return { x, y, w: CARD.w, h: heightOf(c) }
   }
@@ -231,11 +229,11 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
   // Cards inside an unfolded package's frame that aren't in it (D-242): drawn faint, so the frame says who's in.
   const outsiders = new Set<string>()
   for (const p of shown) {
-    if (!typeCan(p.type, 'holds') || p.folded || folds.hidden.has(p.id)) continue
+    if (!holderOpen(p, folds) || folds.hidden.has(p.id)) continue
     const f = boxOf(p)
     const inside = new Set([p.id, ...(folds.members.get(p.id) ?? []).map((m) => m.id)])
     for (const c of shown) {
-      if (inside.has(c.id) || folds.hidden.has(c.id) || (typeCan(c.type, 'holds') && !c.folded)) continue
+      if (inside.has(c.id) || folds.hidden.has(c.id) || holderOpen(c, folds)) continue
       const b = boxOf(c)
       if (b.x < f.x + f.w && b.x + b.w > f.x && b.y < f.y + f.h && b.y + b.h > f.y) outsiders.add(c.id)
     }
@@ -278,7 +276,7 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
     const touches = (q: { x: number; y: number; w: number; h: number }) => q.x < rr && q.x + q.w > l && q.y < b && q.y + q.h > t
     const inside = (q: { x: number; y: number; w: number; h: number }) => q.x >= l && q.x + q.w <= rr && q.y >= t && q.y + q.h <= b
     return [
-      ...shown.filter((c) => !folds.hidden.has(c.id) && (typeCan(c.type, 'holds') && !c.folded ? inside(boxOf(c)) : touches(boxOf(c)))).map((c) => c.id),
+      ...shown.filter((c) => !folds.hidden.has(c.id) && (holderOpen(c, folds) ? inside(boxOf(c)) : touches(boxOf(c)))).map((c) => c.id),
       ...(picking ? [] : labels.filter((x) => touches(labelBox(x))).map((x) => x.id)),
     ]
   }
@@ -304,7 +302,7 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
           parts={folds.count.get(c.id) ?? 0}
           rows={folds.rows.get(c.id)}
           carries={carriedBy(c.id)}
-          place={typeCan(c.type, 'holds') && !c.folded ? boxOf(c) : undefined}
+          place={holderOpen(c, folds) ? boxOf(c) : undefined}
           members={typeCan(c.type, 'holds') ? folds.members.get(c.id) : undefined}
           counts={typeCan(c.type, 'holds') ? folds.count : undefined}
           features={!!faceList(c.type) ? featuresOf.get(c.id) : undefined}
@@ -450,7 +448,7 @@ type BoxProps = {
 }
 
 function CardBoxOf(props: BoxProps) {
-  if (props.place && typeCan(props.card.type, 'holds') && !props.card.folded) return <PackageFrame {...props} place={props.place} />
+  if (props.place && typeCan(props.card.type, 'holds')) return <PackageFrame {...props} place={props.place} />
   return <CardBody {...props} />
 }
 
@@ -527,12 +525,12 @@ function PackageFrame({ card, facts, zoom, live, editor, place, tied, members = 
     // Picking a new package's cards: a package can be one of them (D-240).
     if (e.shiftKey || useCanvasView.getState().packing) return toggleSelected(card.id)
     setSelection([card.id])
-    if (!editor || !members.length) return
+    if (!editor) return
     holdCard(card.id)
     setPressed(true)
-    // Its members and what they carry; the package itself has no place of its own while unfolded.
+    // Itself (its frame's top-left, D-531), its members and what they carry; an empty one alone.
     const ids = members.map((m) => m.id)
-    startGroupDrag(e, zoom, members[0], () => (setPressed(false), dropCard(card.id)), [...ids, ...onPlane.carried(ids)], heldAt(e, place.x, place.y, zoom), card.id)
+    startGroupDrag(e, zoom, members[0] ?? card, () => (setPressed(false), dropCard(card.id)), [card.id, ...ids, ...onPlane.carried(ids)], heldAt(e, place.x, place.y, zoom), card.id)
   }
   // Dragged by its band, or carried whole by what holds it (a package it's in, D-291): the frame and band go 0.8 round
   // the point held with its members, as one; its marks where it lands only when it's the one dragged. A package inside
@@ -575,7 +573,7 @@ function PackageFrame({ card, facts, zoom, live, editor, place, tied, members = 
           {/* Its `›`, as a card's (D-508): from the band, which starts where the frame does. */}
           {live && editor && !carried && (hovered || linkingFrom) && <LinkHandle linking={linkingFrom} onPointerDown={(e) => linkFrom(e, wid, card, [x, y], zoom, now)} />}
         </PackageBand>
-        <div className={styles.frame} />
+        <div className={styles.frame}>{!members.length && <span className={styles.dropHere}>drop cards here</span>}</div>
         {live && <Marks zoom={zoom} tier="l" short={Math.min(place.w, place.h)} hover={hovered} selected={selected} pressed={pressed} dragging={!!carried} peers={peers} />}
         {live && <ThreadChip wid={wid} thread={thread} zoom={zoom} />}
       </div>

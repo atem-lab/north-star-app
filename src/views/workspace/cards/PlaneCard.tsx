@@ -99,8 +99,9 @@ export function PackageBand({ card, facts, members, editor, onFold, className, o
         ))}
       </span>
       {/* As a card's `+ N parts`: there for everyone, pressed only by an editor, its words the folded one's (D-508). */}
-      <button /* kit-ok: on the package's band at the world's size: the Button's cell drawn in world units (D-344) */ className={styles.fold} disabled={!editor} onPointerDown={(e) => e.stopPropagation()} onClick={onFold} title="fold its members into it">
-        − {members.length} inside
+      {/* Empty, nothing to fold (D-531): it says so and stays open. */}
+      <button /* kit-ok: on the package's band at the world's size: the Button's cell drawn in world units (D-344) */ className={styles.fold} disabled={!editor || !members.length} onPointerDown={(e) => e.stopPropagation()} onClick={onFold} title={members.length ? 'fold its members into it' : 'nothing to fold yet'}>
+        {members.length ? `− ${members.length} inside` : 'empty'}
       </button>
       {children}
     </CardFace>

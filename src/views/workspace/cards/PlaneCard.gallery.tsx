@@ -108,6 +108,12 @@ export default example({
         <PackageBand card={of('package')} facts={FACTS.package} members={members} editor onFold={() => {}} />
       </div>
     ),
+    // D-531: empty, nothing to fold, it says so.
+    'a package, empty (its band)': () => (
+      <div style={{ position: 'relative', width: 3 * CARD.w, height: GRID }}>
+        <PackageBand card={of('package')} facts={FACTS.package} members={[]} editor onFold={() => {}} />
+      </div>
+    ),
     'viewer (no fold button press)': () => grid(card(of('feature'), { parts: 3, editor: false })),
   },
 })

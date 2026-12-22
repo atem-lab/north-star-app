@@ -62,3 +62,7 @@ export const BLOCKS_GRID = { pad: 1, head: 2, gap: 1, between: 2, margin: 2 }
 // How far a change may take something already there (a card, text, a piece, in its own space's px) before the agent is
 // told and the preview says so (agent-bugs 44): five cards' widths.
 export const FAR_MOVE = 1000
+
+// A holder's frame (D-531, docs/specs/holders.md): an empty one drawn with no box of its own (a click, an old one), and
+// the least a drawn one is.
+export const HOLDER_PX = { emptyW: 300, emptyH: 200, minW: 200, minH: 125 }

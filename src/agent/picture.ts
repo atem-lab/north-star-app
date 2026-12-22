@@ -6,11 +6,10 @@
 //
 // Pure (no DOM, no Firebase), but outside src/agent/read because it reads tokens.ts' palette: the SVG goes to env.render (the browser's canvas, or resvg in the evals) to become a PNG. The colours
 // are tokens.ts' dark palette (WebGL's mirror of tokens.css), never raw values here.
-import { typeCan } from '../model/cardTypes'
 import { colors } from '../styles/tokens'
 import { CARD, type Card } from '../model/cards'
 import { cardsOn } from '../model/placement'
-import { foldsOf, packageBox } from '../model/cardInside'
+import { foldsOf, frameOf, holderOpen } from '../model/cardInside'
 import { labelBox } from '../model/labelBox'
 import { kindOf } from '../model/labels'
 import { kindOfPiece } from '../model/pieces'
@@ -60,9 +59,8 @@ export function planePicture(ws: ReadWs, ids: Ids, planeId: string): Picture | n
   const frames: { id: string; box: Box; name: string }[] = []
   const boxes: { c: Card; box: Box }[] = []
   for (const c of shown) {
-    if (typeCan(c.type, 'holds') && !c.folded) {
-      const f = packageBox((folds.members.get(c.id) ?? []).map((m: Card) => ({ x: m.x, y: m.y, w: CARD.w, h: CARD.h })))
-      if (f) frames.push({ id: c.id, box: f, name: c.title ?? '' })
+    if (holderOpen(c, folds)) {
+      frames.push({ id: c.id, box: frameOf(c, [c.x, c.y], (folds.members.get(c.id) ?? []).map((m: Card) => ({ x: m.x, y: m.y, w: CARD.w, h: CARD.h }))), name: c.title ?? '' })
       continue
     }
     boxes.push({ c, box: { x: c.x, y: c.y, w: CARD.w, h: CARD.h } })

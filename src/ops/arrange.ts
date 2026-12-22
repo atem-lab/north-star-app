@@ -17,8 +17,8 @@
 import { chainRank, linkGraph } from '../model/graph'
 import { cardsOn } from '../model/placement'
 import { ALL_TYPES, CARD, type Card } from '../model/cards'
-import { typeCan, typeMap } from '../model/cardTypes'
-import { carriedWith, foldedHeight, foldsOf, packageBox, type Folds } from '../model/cardInside'
+import { typeMap } from '../model/cardTypes'
+import { carriedWith, foldedHeight, foldsOf, frameOf, holderOpen, type Folds } from '../model/cardInside'
 import { CANVAS, kindOf, type Label } from '../model/labels'
 import { labelBox } from '../model/labelBox'
 import { canvasOf, MAIN } from '../model/canvases'
@@ -401,7 +401,7 @@ export function sceneOf(ctx: OpCtx, s: Space): Scene {
     const others: TBoxed[] = cardBoxes(cards)
     const holder = new Map<string, string>()
     for (const c of cards)
-      if (typeCan(c.type, 'holds') && !c.folded && !folds.hidden.has(c.id)) for (const m of folds.members.get(c.id) ?? []) if (m.id !== c.id && !holder.has(m.id)) holder.set(m.id, c.id)
+      if (holderOpen(c, folds) && !folds.hidden.has(c.id)) for (const m of folds.members.get(c.id) ?? []) if (m.id !== c.id && !holder.has(m.id)) holder.set(m.id, c.id)
     return {
       things,
       packageHolding: (id) => holder.get(id),
@@ -416,10 +416,9 @@ export function sceneOf(ctx: OpCtx, s: Space): Scene {
         for (const t of things) {
           if (moving.has(t.id) || t.id === except || !t.shown) continue
           // An unfolded package that stays, some of its members moving away: its frame round those that stay.
-          if (t.card && typeCan(t.card.type, 'holds') && !t.card.folded && (folds.members.get(t.id) ?? []).some((m) => moving.has(m.id))) {
+          if (t.card && holderOpen(t.card, folds) && (folds.members.get(t.id) ?? []).some((m) => moving.has(m.id))) {
             const kept = (folds.members.get(t.id) ?? []).filter((m) => !moving.has(m.id)).flatMap((m) => shownOf.get(m.id) ?? [])
-            const frame = packageBox(kept)
-            if (frame) out.push(frame)
+            out.push(frameOf(t.card, [t.card.x, t.card.y], kept))
             continue
           }
           out.push(t.kind === 'section' ? { ...t.shown, frame: true } : t.shown)
@@ -456,10 +455,9 @@ function shownCards(cards: Card[], folds: Folds): Map<string, Box> {
     let b: Box = { x: c.x, y: c.y, w: CARD.w, h: CARD.h }
     const rows = folds.rows.get(c.id)
     if (rows) b = { ...b, h: foldedHeight(rows.length) }
-    else if (typeCan(c.type, 'holds') && !c.folded && depth < 8) {
+    else if (holderOpen(c, folds) && depth < 8) {
       const here = (folds.members.get(c.id) ?? []).filter((m) => m.id !== c.id && cards.some((k) => k.id === m.id))
-      const frame = packageBox(here.flatMap((m) => of(m, depth + 1) ?? []))
-      if (frame) b = frame
+      b = frameOf(c, [c.x, c.y], here.flatMap((m) => of(m, depth + 1) ?? []))
     }
     out.set(c.id, b)
     return b

@@ -2,12 +2,11 @@
 // (changeset.ts) and the evals' noOverlaps grader, so they never disagree. Pure: no Firebase.
 import { CARD, type Card } from './cards'
 import { cardsOn } from './placement'
-import { foldsOf, packageBox } from './cardInside'
+import { foldsOf, frameOf, holderOpen } from './cardInside'
 import { labelBox } from './labelBox'
 import type { Box } from './layout'
 import type { Label } from './labels'
 import type { Edge } from './edges'
-import { typeCan } from './cardTypes'
 
 // `frame`: a section or an unfolded package's frame, which holds things (only cutting through one counts).
 export type Boxed = Box & { id: string; frame?: boolean }
@@ -21,9 +20,8 @@ export function planeBoxes(ws: PlaneWs, plane: string): Boxed[] {
   const out: Boxed[] = []
   for (const c of cards) {
     if (folds.hidden.has(c.id)) continue
-    if (typeCan(c.type, 'holds') && !c.folded) {
-      const f = packageBox((folds.members.get(c.id) ?? []).map((m: Card) => ({ x: m.x, y: m.y, w: CARD.w, h: CARD.h })))
-      if (f) out.push({ id: c.id, ...f, frame: true })
+    if (holderOpen(c, folds)) {
+      out.push({ id: c.id, ...frameOf(c, [c.x, c.y], (folds.members.get(c.id) ?? []).map((m: Card) => ({ x: m.x, y: m.y, w: CARD.w, h: CARD.h }))), frame: true })
       continue
     }
     out.push({ id: c.id, x: c.x, y: c.y, w: CARD.w, h: CARD.h })

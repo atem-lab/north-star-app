@@ -3,7 +3,7 @@
 // links and corner marks, and where a folded part's card tucks into its row.
 import { CARD, type Card } from './cards'
 import { GRID } from './grid'
-import { WORLD } from './world'
+import { HOLDER_PX, WORLD } from './world'
 import type { Edge } from './edges'
 import { boundsOf } from './layout'
 import { typeCan } from './cardTypes'
@@ -171,6 +171,19 @@ export function packageBox(members: Box[]): Box | null {
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
 }
 
+// A holder's frame (D-531): the box drawn or resized for it (its `x`, `y`, `w`, `h`; `at` where it's drawn now, a drag
+// counted) and its members' frame as one, so they always fit; an old one with no size its members' frame; an empty one
+// with none a small frame where it is.
+export function frameOf(card: Card, at: [number, number], members: Box[]): Box {
+  const own = card.w && card.h ? { x: at[0], y: at[1], w: card.w, h: card.h } : null
+  const round = packageBox(members)
+  if (own && round) return boundsOf([own, round])
+  return own ?? round ?? { x: at[0], y: at[1], w: HOLDER_PX.emptyW, h: HOLDER_PX.emptyH }
+}
+
+// Open: a holder unfolded, or one with nothing to fold (folded while empty, before D-531): drawn as its frame.
+export const holderOpen = (card: Card, folds: Pick<Folds, 'members'>) => typeCan(card.type, 'holds') && (!card.folded || !folds.members.get(card.id)?.length)
+
 // A package's cards (D-239, D-240): what it holds as a tree (its named cards and packages and what's under them), each
 // with how deep it sits and whether it was named.
 export function packageTree(pkg: Card, cards: Card[], edges: Edge[]): Entry[] {
@@ -188,7 +201,7 @@ export function carriedWith(folds: Folds, cards: Card[], id: string): string[] {
     for (const r of folds.rows.get(i) ?? []) if (depth < 8 && r.card.id !== id && !out.has(r.card.id)) (out.add(r.card.id), walk(r.card.id, depth + 1))
   }
   const card = cards.find((c) => c.id === id)
-  if (card && typeCan(card.type, 'holds') && !card.folded && !folds.hidden.has(id)) {
+  if (card && holderOpen(card, folds) && !folds.hidden.has(id)) {
     const here = new Set(cards.map((c) => c.id))
     for (const m of folds.members.get(id) ?? []) {
       if (m.id === id || !here.has(m.id) || folds.hidden.has(m.id)) continue

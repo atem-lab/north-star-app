@@ -269,7 +269,8 @@ export default [
     async run(f) {
       seeded(f)
       const crew = `[data-target="card:${f.ids.cards['Kitchen crew']}"]`
-      await openPanel(f, 'Kitchen crew')
+      // Folded while empty, it's drawn open (D-531): its panel from its band.
+      await openPanel(f, 'Kitchen crew', ' [data-learn="package-band"]')
       await f.click(`${PANEL} button::-p-text(+ card)`)
       await f.tick(400)
       await f.page.keyboard.type('Office workers')
@@ -291,6 +292,38 @@ export default [
       await f.until('its card shows + 1 inside', () => seen(out), 3000)
       await f.click(out)
       await f.until('laid out, its band drawn', async () => (await f.count(band)) > 0, 3000)
+    },
+  },
+  {
+    name: 'D-531 an empty holder drawn is a frame of its own size: it says drop cards here, its fold off, its band drags it alone',
+    seed: { ...ABLE, cards: [{ ...ABLE.cards[0], memberIds: [], w: 300, h: 200, x: 650, y: 75 }, ABLE.cards[1]] },
+    open: lunchFocus,
+    async run(f) {
+      seeded(f)
+      const crew = `[data-target="card:${f.ids.cards['Kitchen crew']}"]`
+      const band = `${crew} [data-learn="package-band"]`
+      await f.until('its frame and band are drawn', async () => (await f.count(band)) > 0)
+      await f.until('it says drop cards here', () => f.read((sel) => document.querySelector(sel)?.textContent.includes('drop cards here'), crew))
+      const off = await f.read((sel) => [...document.querySelectorAll(`${sel} button`)].find((b) => b.title === 'nothing to fold yet')?.disabled ?? null, crew)
+      if (off !== true) throw new Error(`its fold should be off while empty: ${off}`)
+      // Against Bakery Lenz, which stays: the view glides to what's selected (D-516).
+      const lenz = `[data-target="card:${f.ids.cards['Bakery Lenz']}"]`
+      const box = async () => {
+        const [a, l] = [await (await f.page.$$(crew)).at(-1).boundingBox(), await (await f.page.$$(lenz)).at(-1).boundingBox()]
+        return { x: a.x - l.x, y: a.y - l.y, width: a.width, height: a.height }
+      }
+      const was = await box()
+      const n = await steps(f)
+      const b = await (await f.page.$$(band)).at(-1).boundingBox()
+      await f.page.mouse.move(b.x + 40, b.y + b.height / 2)
+      await f.page.mouse.down()
+      await f.page.mouse.move(b.x + 120, b.y + b.height / 2 + 60, { steps: 6 })
+      await f.page.mouse.up()
+      await f.until('moved, one undo step', async () => (await steps(f)) === n + 1, 3000)
+      await f.tick(600)
+      const now = await box()
+      if (!(now.x > was.x + 20 && now.y > was.y + 20)) throw new Error(`its frame didn't move: ${JSON.stringify([was, now])}`)
+      if (Math.abs(now.width - was.width) > 2 || Math.abs(now.height - was.height) > 2) throw new Error(`its frame changed size: ${JSON.stringify([was, now])}`)
     },
   },
   {
