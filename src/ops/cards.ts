@@ -530,3 +530,7 @@ export function duplicatePlan(ctx: OpCtx, args: DuplicateArgs): { plan: Plan; id
 export const duplicate = (ctx: OpCtx, args: DuplicateArgs): Plan => duplicatePlan(ctx, args).plan
 
 export type { AnyType, Place }
+
+// A card moved into or out of what holds it (D-531): each holder's members after the move, written with it.
+export type Regroup = { holder: string; memberIds: string[] }
+export const regroupPlans = (ctx: OpCtx, regroup: Regroup[]) => regroup.map((r) => updateCard(ctx, { card: r.holder, fields: { memberIds: r.memberIds } }))

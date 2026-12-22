@@ -5,6 +5,7 @@
 import { useEffect } from 'react'
 import { planeMiddle, useCanvasView } from './viewStore'
 import { addHolder, copyCards, type Card } from '../../../data/cards'
+import type { Regroup } from '../../../ops/cards'
 import { bringIn, elsewhere, planeOf, removeHere, type Place } from '../../../data/places'
 import { useHistory } from '../../../data/history'
 import type { Edge } from '../../../data/edges'
@@ -31,12 +32,16 @@ export const onPlane: {
   // What a box drawn on it (left, top, right, bottom in its px) touches; `whole`, a holder's frame drawn (D-531): the
   // cards wholly inside it, no text.
   hit: (box: { l: number; t: number; r: number; b: number }, whole?: boolean) => string[]
+  // What these, moved by dx, dy, go into or come out of (D-531): a card let go wholly inside an open holder's frame goes
+  // in, one let go wholly outside the frame of what holds it comes out.
+  regroup: (ids: string[], dx: number, dy: number) => (Regroup & { into?: boolean })[]
 } = {
   labels: new Set(),
   items: () => [],
   boxes: () => [],
   carried: () => [],
   hit: () => [],
+  regroup: () => [],
 }
 
 // What lines things up against: everything on the plane but these.
@@ -115,7 +120,7 @@ type MoveOpts = {
   onEnd?: () => void
   // How it's written, when not by the items' docs (a card by itself: its op, which needs no doc refs, so the gallery's
   // and demo's stores, which have no Firestore, move it too). Rejects: each goes back.
-  commit?: (dx: number, dy: number) => Promise<unknown>
+  commit?: (dx: number, dy: number, regroup: Regroup[]) => Promise<unknown>
 }
 
 // One move for everything on a plane (D-229, D-265, D-358): a card, a text or a section with what it holds, a package
@@ -146,19 +151,24 @@ export function startMove(e: { clientX: number; clientY: number; currentTarget: 
       showGuides(g.lines)
     }
     d = [to[0] - from.x, to[1] - from.y]
-    useCanvasView.setState({ dragShift: { ids: items.map((i) => i.id), dx: d[0], dy: d[1], shrink: true, free: [dx / zoom, dy / zoom], at, lead } })
+    // The frame it would go into, lit (D-531).
+    const into = onPlane.regroup(items.map((i) => i.id), d[0], d[1]).find((r) => r.into)?.holder ?? null
+    useCanvasView.setState({ dragShift: { ids: items.map((i) => i.id), dx: d[0], dy: d[1], shrink: true, free: [dx / zoom, dy / zoom], at, lead }, dropInto: into })
   }
   const up = (ev: PointerEvent) => {
     onEnd?.()
     clearGuides()
     // A cancel (the browser took the gesture) puts them back: only a release moves anything.
-    if (!d || (!d[0] && !d[1]) || ev.type === 'pointercancel') return useCanvasView.setState({ dragShift: null })
+    if (!d || (!d[0] && !d[1]) || ev.type === 'pointercancel') return useCanvasView.setState({ dragShift: null, dropInto: null })
     const [dx, dy] = d
+    // Into or out of what holds them (D-531), read before they land; written in the move's step.
+    const regroup = onPlane.regroup(items.map((i) => i.id), dx, dy).map(({ holder, memberIds }) => ({ holder, memberIds }))
+    useCanvasView.setState({ dropInto: null })
     const moves = items.map((i) => ({ id: i.id, to: [i.x + dx, i.y + dy] as [number, number] }))
     land(moves)
     // Let go once the write is settled, whatever came of it: a write refused (read only while the agent works, a
     // preview, the demo) resolves with nothing written, and the thing would stay drawn where it was dropped.
-    void (commit ? commit(dx, dy) : moveMany(what, items.map((i) => ({ get ref() { return i.ref }, from: { x: i.x, y: i.y }, to: { x: i.x + dx, y: i.y + dy } }))))
+    void (commit ? commit(dx, dy, regroup) : moveMany(what, items.map((i) => ({ get ref() { return i.ref }, from: { x: i.x, y: i.y }, to: { x: i.x + dx, y: i.y + dy } })), regroup))
       .catch(() => {})
       .finally(() => moves.forEach((m) => landed(m.id, m.to)))
   }

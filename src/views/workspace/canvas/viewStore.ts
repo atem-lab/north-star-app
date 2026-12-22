@@ -83,6 +83,8 @@ type State = {
   // px) and follows the pointer (`free`, how far it's gone unsnapped), its marks where it lands (D-265). `lead`: what
   // holds the rest (a section, an unfolded package): only its marks show where it lands (D-291).
   dragShift: { ids: string[]; dx: number; dy: number; shrink?: boolean; free?: [number, number]; at?: [number, number]; lead?: string } | null
+  // The holder whose frame what's dragged would go into, let go now (D-531): its frame lit.
+  dropInto: string | null
   // A matrix or table being moved near a plane's edge (D-210): the plane, lit, and where it would stick.
   stickHint: { plane: string; box: { x: number; y: number; w: number; h: number } } | null
   // Pieces stuck to a plane being moved or resized (D-210): where each is meanwhile.
@@ -156,7 +158,7 @@ export const BRING_TYPES = '+bring'
 // Its page saying what the workspace is for (D-530): the use cases that bring its card types.
 export const USES_PAGE = '+uses'
 
-export const useCanvasView = create<State>(() => ({ cams: {}, size: { w: 0, h: 0 }, pad: 0, selected: null, editing: [], confirming: null, deleting: null, retyping: null, typesOpen: null, bringing: null, toCanvas: null, focusSpread: false, focusArrived: false, focusLeaving: false, planeCam: null, planeHome: null, cardSelected: null, cardHeld: null, cardCarried: null, cardEditing: null, labelSelected: null, labelEditing: null, fresh: null, panelShut: null, drawing: null, packing: null, dragShift: null, linkSelected: null, cardHovered: null, linkHovered: null, linking: null, linkLabelling: false, cfOpen: null, cardMulti: [], landing: {}, stickHint: null, following: {}, bondHover: null, beside: 0, split: savedSplit() }))
+export const useCanvasView = create<State>(() => ({ cams: {}, size: { w: 0, h: 0 }, pad: 0, selected: null, editing: [], confirming: null, deleting: null, retyping: null, typesOpen: null, bringing: null, toCanvas: null, focusSpread: false, focusArrived: false, focusLeaving: false, planeCam: null, planeHome: null, cardSelected: null, cardHeld: null, cardCarried: null, cardEditing: null, labelSelected: null, labelEditing: null, fresh: null, panelShut: null, drawing: null, packing: null, dragShift: null, dropInto: null, linkSelected: null, cardHovered: null, linkHovered: null, linking: null, linkLabelling: false, cfOpen: null, cardMulti: [], landing: {}, stickHint: null, following: {}, bondHover: null, beside: 0, split: savedSplit() }))
 
 // A panel Enter shut opens again once the card is let go or another is picked.
 useCanvasView.subscribe((s, was) => {

@@ -346,6 +346,41 @@ export default [
     },
   },
   {
+    name: 'D-531 a card dragged wholly into a frame goes in (the frame lit on the way), one undo step; dragged wholly out it comes out',
+    seed: { ...ABLE, cards: [{ ...ABLE.cards[0], memberIds: [], w: 300, h: 200, x: 650, y: 75 }, ABLE.cards[1]] },
+    open: lunchFocus,
+    async run(f) {
+      seeded(f)
+      const crew = `[data-target="card:${f.ids.cards['Kitchen crew']}"]`
+      const lenz = `[data-target="card:${f.ids.cards['Bakery Lenz']}"]`
+      const drag = async (by, check) => {
+        const toScreen = await planeToScreen(f, 'Bakery Lenz', [600, 400])
+        const from = toScreen([700, 440])
+        const to = toScreen([700 + by[0], 440 + by[1]])
+        await f.page.mouse.move(...from)
+        await f.page.mouse.down()
+        await f.page.mouse.move((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, { steps: 4 })
+        await f.page.mouse.move(...to, { steps: 4 })
+        await check?.()
+        await f.page.mouse.up()
+      }
+      await f.until('both drawn', async () => (await f.count(crew)) > 0 && (await f.count(lenz)) > 0)
+      const n = await steps(f)
+      await drag([125, -275], async () => {
+        await f.until('the frame is lit while it would go in', async () => (await f.count(`${crew}[data-over]`)) > 0)
+      })
+      await f.until('it went in', () => bandSays(f, '− 1 inside'), 5000)
+      if ((await steps(f)) !== n + 1) throw new Error(`moving it in should be one undo step: ${n} → ${await steps(f)}`)
+      if ((await f.count(`${crew}[data-over]`)) > 0) throw new Error('the frame stayed lit after the drop')
+      await f.key('Escape')
+      await f.tick(1200)
+      await drag([-125, 400])
+      await f.until('it came out', () => bandSays(f, 'empty'), 5000)
+      await undo(f)
+      await f.until('⌘Z put it back in', () => bandSays(f, '− 1 inside'), 5000)
+    },
+  },
+  {
     name: 'D-531 + → package draws its frame: the cards wholly inside go in, one undo step, ⌘Z takes it away',
     seed: LUNCH,
     open: lunchFocus,

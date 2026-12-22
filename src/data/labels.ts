@@ -7,7 +7,7 @@ import { } from '../model/grid'
 import { discardNew } from './history'
 import { forgetRecent, present, runUi, runUiWith } from '../ops/firestore'
 import { arrange, createText, TEXT_NAMES, updateText, type CreateTextArgs, type UpdateTextArgs } from '../ops/text'
-import { deleteThings } from '../ops/cards'
+import { deleteThings, regroupPlans, type Regroup } from '../ops/cards'
 
 // What text is lives in src/model/labels.ts, without Firebase (S3).
 export { CANVAS, LABEL_COLORS, kindOf, HEADING_PX, PARA_PX, STICKY_PX, PARA_W, STICKY_W, STICKY_H, TITLE_W, SECTION_MIN, KICKER_MAX, textMax } from '../model/labels'
@@ -65,7 +65,8 @@ export function deleteLabel(wid: string, l: Label) {
 // from where each started. The refs say what moves (text, a card's doc or place, a piece's doc or spot); the caller has
 // worked out what goes along, so the op carries nothing more. `extra`: more fields for that doc.
 export type Move = { ref: DocumentReference; from: { x: number; y: number }; to: { x: number; y: number }; extra?: object }
-export async function moveMany(label: string, moves: Move[]) {
+// `regroup`: cards it took into or out of what holds them (D-531), in the same step.
+export async function moveMany(label: string, moves: Move[], regroup: Regroup[] = []) {
   if (!moves.length) return
   // workspaces/<wid>/<collection>/<id>
   const wid = moves[0].ref.path.split('/')[1]
@@ -95,7 +96,7 @@ export async function moveMany(label: string, moves: Move[]) {
       const plan = arrange(ctx, { to: kept.map((k) => k.to), carry: false })
       // `extra` fields ride on their doc's write.
       kept.forEach(({ m }, i) => m.extra && plan.writes[i].patch && Object.assign(plan.writes[i].patch!, m.extra))
-      return [{ ...plan, label }]
+      return [{ ...plan, label }, ...regroupPlans(ctx, regroup)]
     },
     { label },
   )

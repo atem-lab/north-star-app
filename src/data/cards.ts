@@ -9,7 +9,7 @@ import { db } from './store'
 import { discardNew } from './history'
 import type { Edge } from './edges'
 import { forgetRecent, present, runUi as runUiRaw, runUiWith, settledWrite, startUiWith } from '../ops/firestore'
-import { createCard, createPackage, deleteThings, duplicatePlan, updateCard as updateCardOp } from '../ops/cards'
+import { createCard, createPackage, deleteThings, duplicatePlan, regroupPlans, updateCard as updateCardOp, type Regroup } from '../ops/cards'
 import { createListRow, updateListRow } from '../ops/listRows'
 
 // What a card is (its types, fields, the doc → card conversion) lives in src/model/cards.ts, without Firebase (S3).
@@ -50,14 +50,15 @@ export function addCard(wid: string, pieceId: string, type: string, at: [number,
 }
 
 // The end of a drag: one undo step from where it started.
-export async function moveCard(wid: string, card: Card, to: [number, number]) {
-  return runUi(wid, (ctx) => [updateCardOp(ctx, { card: card.id, plane: card.on, x: to[0], y: to[1] })], { label: `move ${one(card.type)}` })
+// `regroup`: what it went into or came out of on the way (D-531), in the same step.
+export async function moveCard(wid: string, card: Card, to: [number, number], regroup: Regroup[] = []) {
+  return runUi(wid, (ctx) => [updateCardOp(ctx, { card: card.id, plane: card.on, x: to[0], y: to[1] }), ...regroupPlans(ctx, regroup)], { label: `move ${one(card.type)}` })
 }
 
 // Several at once, one undo step: a folded feature carries its parts (D-164).
-export async function moveCards(wid: string, moves: { card: Card; to: [number, number] }[]) {
+export async function moveCards(wid: string, moves: { card: Card; to: [number, number] }[], regroup: Regroup[] = []) {
   const label = `move ${moves.length > 1 ? `${moves.length} cards` : one(moves[0].card.type)}`
-  return runUi(wid, (ctx) => moves.map((m) => updateCardOp(ctx, { card: m.card.id, plane: m.card.on, x: m.to[0], y: m.to[1] })), { label })
+  return runUi(wid, (ctx) => [...moves.map((m) => updateCardOp(ctx, { card: m.card.id, plane: m.card.on, x: m.to[0], y: m.to[1] })), ...regroupPlans(ctx, regroup)], { label })
 }
 
 // Typing merges into one undo step.

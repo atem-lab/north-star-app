@@ -260,6 +260,46 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
       ...labels.filter((l) => all.has(l.id)).map((l) => ({ id: l.id, get ref() { return labelRef(wid, l.id) }, x: l.x, y: l.y })),
     ]
   }
+  // Into or out of a holder by a drag (D-531). Each frame as it stood before the drag; what's let go is where the drag
+  // leaves it. A card goes into the smallest open frame it lies wholly inside, and comes out of its holder's frame once
+  // wholly outside it; what moves with its holder, or is folded into something, stays as it is.
+  if (live) onPlane.regroup = (ids, dx, dy) => {
+    const moving = new Set(ids)
+    const holderOf = new Map<string, Card>()
+    for (const p of shown) for (const m of folds.members.get(p.id) ?? []) holderOf.set(m.id, p)
+    // A box as drawn before the drag (the shift drawn taken off what moves).
+    const drawn = (c: Card) => (shift?.ids.includes(c.id) ? [shift.dx, shift.dy] : [0, 0])
+    const still = (c: Card): Box => {
+      const b = boxOf(c)
+      const [sx, sy] = drawn(c)
+      return { ...b, x: b.x - sx, y: b.y - sy }
+    }
+    const frameBefore = (p: Card) => frameOf(p, [p.x, p.y], (folds.members.get(p.id) ?? []).filter((m) => !folds.hidden.has(m.id) && kept.has(m.id)).map(still))
+    const open = shown.filter((p) => holderOpen(p, folds) && !folds.hidden.has(p.id) && !moving.has(p.id))
+    const frames = new Map(open.map((p) => [p.id, frameBefore(p)]))
+    const next = new Map<string, string[]>()
+    const members = (p: Card) => next.get(p.id) ?? [...((p.memberIds as string[] | undefined) ?? [])]
+    const into = new Set<string>()
+    for (const c of shown) {
+      if (!moving.has(c.id) || folds.hidden.has(c.id)) continue
+      const was = holderOf.get(c.id)
+      if (was && moving.has(was.id)) continue
+      // Where it's let go: its box before the drag, moved by the step given.
+      const b = still(c)
+      const l = { x: b.x + dx, y: b.y + dy, w: b.w, h: b.h }
+      const holds = (f: Box) => l.x >= f.x && l.y >= f.y && l.x + l.w <= f.x + f.w && l.y + l.h <= f.y + f.h
+      const apart = (f: Box) => l.x >= f.x + f.w || l.x + l.w <= f.x || l.y >= f.y + f.h || l.y + l.h <= f.y
+      const to = open
+        .filter((p) => p.id !== c.id && holds(frames.get(p.id)!) && !carriedBy(c.id).some((k) => k.id === p.id))
+        .sort((a, z) => frames.get(a.id)!.w * frames.get(a.id)!.h - frames.get(z.id)!.w * frames.get(z.id)!.h)[0]
+      if (to && to.id !== was?.id) {
+        if (was) next.set(was.id, members(was).filter((m) => m !== c.id))
+        next.set(to.id, [...members(to), c.id])
+        into.add(to.id)
+      } else if (!to && was && frames.has(was.id) && apart(frames.get(was.id)!)) next.set(was.id, members(was).filter((m) => m !== c.id))
+    }
+    return [...next].map(([holder, memberIds]) => ({ holder, memberIds, into: into.has(holder) }))
+  }
   if (live) onPlane.boxes = () => [
     ...shown.filter((c) => !folds.hidden.has(c.id)).map((c) => ({ id: c.id, box: boxOf(c) })),
     ...labels.map((l) => ({ id: l.id, box: labelBox(l) })),
@@ -547,10 +587,13 @@ function PackageFrame({ card, facts, zoom, live, editor, place, tied, members = 
   const fold = () => void foldPackage(wid, card, [snap(place.x), snap(place.y)])
   const now = useWsNow()
   const linkingFrom = useCanvasView((s) => live && s.linking?.from === card.id)
+  // What's dragged goes into it if let go now (D-531).
+  const over = useCanvasView((s) => live && s.dropInto === card.id)
   return (
     <>
       <div
         className={styles.pkg}
+        data-over={over || undefined}
         style={{ left: x, top: y, width: place.w, height: place.h, ['--type' as string]: CARD_TONE[card.type], ...carried }}
         data-selected={selected || undefined}
         data-pressed={pressed || undefined}
@@ -637,7 +680,7 @@ function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, pa
       lead: card.id,
       what: 'move a card',
       // Its own op (moveCard, moveCards: their undo words), as before the one move.
-      commit: (dx, dy) => (carries.length ? moveCards(wid, [card, ...carries].map((c) => ({ card: c, to: [c.x + dx, c.y + dy] as [number, number] }))) : moveCard(wid, card, [card.x + dx, card.y + dy])),
+      commit: (dx, dy, regroup) => (carries.length ? moveCards(wid, [card, ...carries].map((c) => ({ card: c, to: [c.x + dx, c.y + dy] as [number, number] })), regroup) : moveCard(wid, card, [card.x + dx, card.y + dy], regroup)),
       onEnd: () => (setPressed(false), dropCard(card.id)),
     })
   }
