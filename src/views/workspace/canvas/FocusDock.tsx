@@ -47,8 +47,11 @@ export function FocusDock({ children, part, name, label = 'Focus' }: { children:
 }
 
 // One action, a Button cell. `main` is the strong one (unfocus).
-export function DockAction({ label, title, main, pressed, tone, onClick }: {
+export function DockAction({ label, title, main, pressed, tone, icon, onClick }: {
   label: string
+  // Its glyph (D-534): the island's cells are glyphs, each saying its word when pointed at. A name (`⇆ TABLE · costs`)
+  // keeps its words.
+  icon?: ReactNode
   title?: string
   main?: boolean
   // A switch (what's open beside the plane, D-211): lit while on.
@@ -57,6 +60,12 @@ export function DockAction({ label, title, main, pressed, tone, onClick }: {
   tone?: string
   onClick: () => void
 }) {
+  if (icon)
+    return (
+      <Button icon label={label} title={title} tone={main ? 'main' : undefined} pressed={pressed} style={tone ? { color: tone } : undefined} onClick={onClick}>
+        {icon}
+      </Button>
+    )
   return (
     <Button tone={main ? 'main' : undefined} pressed={pressed} title={title} style={tone ? { color: tone } : undefined} onClick={onClick}>
       {label}

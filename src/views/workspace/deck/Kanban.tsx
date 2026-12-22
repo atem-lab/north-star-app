@@ -75,7 +75,7 @@ import { Rule } from '../../../ui/primitives/Rule'
 import styles from './Kanban.module.css'
 import { DECK_PX } from '../../../model/world'
 import { keysTaken } from '../../../ui/foundation/focus'
-import { CheckIcon, DeleteIcon, LimitIcon, NextIcon, PrevIcon } from '../../../ui/icons/icons'
+import { CheckIcon, DeleteIcon, LimitIcon, NextIcon, OrderIcon, PrevIcon } from '../../../ui/icons/icons'
 import { plural } from '../../../model/words'
 import { PieceLayer } from '../canvas/PieceLayer'
 import { focusNow } from '../../../state/address'
@@ -853,7 +853,7 @@ export function KanbanDockTools({ piece, editor }: { piece: WithId<Piece>; edito
   // Set up as priorities (D-271): `[order]` shows the suggested order beside the grid (yours).
   const orderOn = useOrderOn(piece.id)
   const order = isPriorities(kanbanOf(piece)) && (
-    <DockAction label="order" pressed={orderOn} title={orderOn ? 'hide the suggested order' : 'the suggested order beside it: impact × confidence ÷ effort'} onClick={() => toggleOrder(piece.id)} />
+    <DockAction label="order" icon={<OrderIcon />} pressed={orderOn} title={orderOn ? 'hide the suggested order' : 'the suggested order beside it: impact × confidence ÷ effort'} onClick={() => toggleOrder(piece.id)} />
   )
   return (
     <>

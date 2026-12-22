@@ -49,7 +49,7 @@ import { Empty } from '../../../ui/primitives/Empty'
 import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { cardName } from '../../../model/cardName'
-import { CheckIcon, NextIcon, PrevIcon } from '../../../ui/icons/icons'
+import { CheckIcon, NextIcon, PrevIcon, TodayIcon } from '../../../ui/icons/icons'
 import { PieceLayer } from '../canvas/PieceLayer'
 
 // A press that only picks (a viewer's, a finished task's): on its release, never on a cancel.
@@ -1005,7 +1005,7 @@ export function WeekTools({ piece, compact }: { piece: Pick<Piece, 'kind'> & { i
       <Button icon label="a week back" onClick={() => step(-1)}>
         <PrevIcon />
       </Button>
-      <DockAction label="today" pressed={onToday} title="back to today" onClick={() => toToday(piece.id)} />
+      <DockAction label="today" icon={<TodayIcon />} pressed={onToday} title="back to today" onClick={() => toToday(piece.id)} />
       <Button icon label="a week on" onClick={() => step(1)}>
         <NextIcon />
       </Button>

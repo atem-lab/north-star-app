@@ -17,6 +17,10 @@ import { Appear } from '../primitives/Appear'
 import { AnimatePresence } from 'motion/react'
 import styles from './Console.module.css'
 import { useEscapeLayer } from '../foundation/useEscapeLayer'
+import { useStepBack } from '../foundation/stepBack'
+
+// It stays up while its drawer is open, a setup stands on it, or it's in edit (D-534).
+const stays = (el: HTMLElement) => !!el.querySelector(`.${CSS.escape(styles.floor)}:not(:empty)`) || 'setupOpen' in document.documentElement.dataset || el.hasAttribute('data-editing')
 
 type Props = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
   at: 'under' | 'foot'
@@ -64,6 +68,8 @@ export function Console({ at, children, name, info, editing, floor, room, fill =
     mo.observe(el, { childList: true, subtree: true, characterData: true })
     return () => (ro.disconnect(), self.disconnect(), mo.disconnect(), cancelAnimationFrame(frame))
   }, [room, fill])
+  // On the foot it's an island that steps back while you work (D-534).
+  useStepBack(own, at === 'foot', stays)
   return (
     <div
       {...rest}
@@ -99,7 +105,14 @@ export function ConsoleFloor({ children }: { children: ReactNode }) {
 
 // A noun of the rail: a tab opening its drawer as the floor (`▴`), lit while open; `n` what's on in it (magenta when
 // it narrows what's shown).
-export function ConsoleTab({ label, open, n, title, learn, onClick }: { label: string; open: boolean; n?: number; title?: string; learn?: string; onClick: () => void }) {
+export function ConsoleTab({ label, open, n, title, learn, icon, onClick }: { label: string; open: boolean; n?: number; title?: string; learn?: string; icon?: ReactNode; onClick: () => void }) {
+  // On the island a glyph with its word when pointed at, what's on in it its count (D-534).
+  if (icon)
+    return (
+      <Button icon label={label} title={title} pressed={open} aria-expanded={open} data-learn={learn} badge={n || undefined} onClick={onClick}>
+        {icon}
+      </Button>
+    )
   return (
     <Button pressed={open} title={title} aria-expanded={open} data-learn={learn} onClick={onClick}>
       {label}

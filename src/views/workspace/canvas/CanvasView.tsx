@@ -45,7 +45,7 @@ import { cardsByPlane, elsewhere } from '../../../data/places'
 import { runCells } from '../../../ui/primitives/Appear'
 import { MenuHead } from '../../../ui/patterns/MenuHead'
 import { TypeBadge } from '../cards/TypeBadge'
-import { AgainIcon, AlsoIcon, CheckIcon, ClipIcon, CommentIcon, CopyIcon, CropIcon, DeleteIcon, DownloadIcon, EditIcon, FocusIcon, FrameIcon, KeepLiveIcon, LinkPiecesIcon, MinusIcon, MoveIcon, OpenAwayIcon, OpenIcon, PauseIcon, PlaceIcon, PlayIcon, SetupIcon, ShareIcon, ShotIcon, SpeedIcon, ToolsIcon, UnframeIcon, UnlinkPiecesIcon, UseIcon, WhereIcon, WriteIcon  } from '../../../ui/icons/icons'
+import { AgainIcon, AlsoIcon, CheckIcon, ClipIcon, CloseIcon, CommentIcon, CopyIcon, CropIcon, DeleteIcon, DownloadIcon, EditIcon, FocusIcon, FrameIcon, KeepLiveIcon, LinkPiecesIcon, MinusIcon, MoveIcon, OpenAwayIcon, OpenIcon, PauseIcon, PlaceIcon, PlayIcon, SetupIcon, ShareIcon, ShotIcon, SpeedIcon, ToolsIcon, UnframeIcon, UnlinkPiecesIcon, UseIcon, WhereIcon, WriteIcon } from '../../../ui/icons/icons'
 import { KIND_ICON } from '../../../ui/icons/kinds'
 import { Button } from '../../../ui/primitives/Button'
 import { Cells } from '../../../ui/primitives/Cells'
@@ -1218,7 +1218,7 @@ export function CanvasView() {
               )}
               {!isBare(focused) && <ViewMenu editor={editor} />}
               {/* Always here, last (Escape does it once nothing beside or open is left, D-211). */}
-              <DockAction label="unfocus" title="back to the canvas" main onClick={unfocus} />
+              <DockAction label="unfocus" title="back to the canvas" main icon={<CloseIcon />} onClick={unfocus} />
             </FocusDock>
           )}
         </FocusedPlane>

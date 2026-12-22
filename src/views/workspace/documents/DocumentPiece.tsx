@@ -45,7 +45,7 @@ import { Label } from '../../../ui/primitives/Label'
 import { Window } from '../../../ui/patterns/Window'
 import { DragLine } from '../../../ui/primitives/DragLine'
 import { clock, people as peopleWord, cut, plural } from '../../../model/words'
-import { MinusIcon, OpenAwayIcon, PlayIcon, PlusIcon, UseIcon } from '../../../ui/icons/icons'
+import { CloseIcon, DeleteIcon, DownloadIcon, ListIcon, MinusIcon, OpenAwayIcon, PlaceIcon, PlayIcon, PlusIcon, ShareIcon, ShotIcon, UseIcon, WriteIcon } from '../../../ui/icons/icons'
 
 // The margin round its text, in its px.
 const PAD = WORLD.docPad
@@ -457,21 +457,21 @@ function DocPane({ id, list, box, first, focus }: PaneProps) {
       {/* Its title is on the page already: the dock only says what it is, so it fits a narrow part. */}
       <FocusDock label={focus ? 'Focus' : 'document beside'} name={<span className={beside.kind}>{isVideo(d.url) ? 'video' : d.kind === 'link' ? 'link' : d.kind === 'audio' ? 'recording' : 'document'}</span>}>
         {/* The list put away: its button here, in the first one's dock (D-232). */}
-        {!focus && hidden && first && <DockAction label="≡ list" title="show the documents list beside them" onClick={() => useDocUi.setState({ listHidden: false })} />}
+        {!focus && hidden && first && <DockAction label="list" icon={<ListIcon />} title="show the documents list beside them" onClick={() => useDocUi.setState({ listHidden: false })} />}
         {/* What this person may do with it (useDocActions): the same as in its row, but renaming (its title is typed there). */}
-        {acts.open && <DockAction label={acts.open.label} title={acts.open.title} onClick={acts.open.run} />}
-        {acts.share && <DockAction label={acts.share.label} title={acts.share.title} onClick={acts.share.run} />}
-        {acts.write && <DockAction label={acts.write.label} title={acts.write.title} onClick={acts.write.run} />}
-        {acts.place && list && <DockAction label={acts.place.label} title={acts.place.title} onClick={acts.place.run} />}
-        {acts.download && <DockAction label={acts.download.label} title={acts.download.title} onClick={acts.download.run} />}
-        {acts.remove && <DockAction label={acts.remove.label} title={acts.remove.title} onClick={acts.remove.run} />}
-        {site && !isVideo(d.url) && <DockAction label={pictures ? 'live' : 'how it looked'} title={pictures ? 'the site itself' : 'its pictures over time'} onClick={() => showPictures(id, !pictures)} />}
+        {acts.open && <DockAction icon={<OpenAwayIcon />} label={acts.open.label} title={acts.open.title} onClick={acts.open.run} />}
+        {acts.share && <DockAction icon={<ShareIcon />} label={acts.share.label} title={acts.share.title} onClick={acts.share.run} />}
+        {acts.write && <DockAction icon={<WriteIcon />} label={acts.write.label} title={acts.write.title} onClick={acts.write.run} />}
+        {acts.place && list && <DockAction icon={<PlaceIcon />} label={acts.place.label} title={acts.place.title} onClick={acts.place.run} />}
+        {acts.download && <DockAction icon={<DownloadIcon />} label={acts.download.label} title={acts.download.title} onClick={acts.download.run} />}
+        {acts.remove && <DockAction icon={<DeleteIcon />} tone="var(--danger)" label={acts.remove.label} title={acts.remove.title} onClick={acts.remove.run} />}
+        {site && !isVideo(d.url) && <DockAction icon={pictures ? <UseIcon /> : <ShotIcon />} label={pictures ? 'live' : 'how it looked'} title={pictures ? 'the site itself' : 'its pictures over time'} onClick={() => showPictures(id, !pictures)} />}
         {!site && !pictures && d.kind !== 'audio' && <DocZoom reader={id} />}
         {/* With the list put away Escape goes straight to the canvas: no `esc` on a close then. */}
         {focus ? (
-          <DockAction label="unfocus" main title="back to the canvas" onClick={focus.onUnfocus} />
+          <DockAction label="unfocus" main icon={<CloseIcon />} title="back to the canvas" onClick={focus.onUnfocus} />
         ) : (
-          <DockAction label="close" main title="close it" onClick={() => closeDoc(id)} />
+          <DockAction label="close" main icon={<CloseIcon />} title="close it" onClick={() => closeDoc(id)} />
         )}
       </FocusDock>
     </div>

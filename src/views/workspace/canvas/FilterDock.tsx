@@ -4,6 +4,7 @@
 // columns of tick rows side by side (D-364): SHOW (card types, the workspace's own that are here too), FOR (the plane's customers), TAG (its tags),
 // REGION (where its competitors are), one for each choice its own types' cards have set (D-499 phase 8), LINKS (kinds of link, each in its colour); `reset` in its title. Builds and breaks cell
 // by cell (D-034). The filter lasts while the focus is open (D-308).
+import { FilterIcon, LinkPiecesIcon } from '../../../ui/icons/icons'
 import { AnimatePresence } from 'motion/react'
 import { useEffect, type ReactNode } from 'react'
 import { create } from 'zustand'
@@ -40,9 +41,9 @@ export function PlaneDockExtras({ plane, cards, stuck }: { plane: string; cards:
   useEffect(() => () => useShelf.setState(SHUT), [])
   return (
     <>
-      <ConsoleTab label="filter" n={n} open={filter} title={filter ? 'close the filters' : 'what this plane shows'} onClick={() => useShelf.setState({ ...SHUT, filter: !filter })} />
+      <ConsoleTab label="filter" icon={<FilterIcon />} n={n} open={filter} title={filter ? 'close the filters' : 'what this plane shows'} onClick={() => useShelf.setState({ ...SHUT, filter: !filter })} />
       {stuck && stuck.count > 0 && (
-        <ConsoleTab label="linked" n={stuck.count} open={linked} title={linked ? 'close what is linked' : 'what is linked to this plane: open it beside'} onClick={() => useShelf.setState({ ...SHUT, linked: !linked })} />
+        <ConsoleTab label="linked" icon={<LinkPiecesIcon />} n={stuck.count} open={linked} title={linked ? 'close what is linked' : 'what is linked to this plane: open it beside'} onClick={() => useShelf.setState({ ...SHUT, linked: !linked })} />
       )}
       <ConsoleFloor>
         <AnimatePresence>

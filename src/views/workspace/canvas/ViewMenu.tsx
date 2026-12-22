@@ -1,6 +1,7 @@
 // The focus dock's `view` on a plane (D-231, D-347): how it's shown and handled, a tab of the rail whose drawer opens
 // as the dock's upper floor (one at a time with the filter and what's linked). ARRANGE (editors): snapping to the grid
 // (g) and the alignment guides (a). SHOW: the comments' chips (c, D-159). More switches go here, not in the dock.
+import { ViewIcon } from '../../../ui/icons/icons'
 import { AnimatePresence } from 'motion/react'
 import { ConsoleFloor, ConsoleTab, FloorRow, FloorTitle } from '../../../ui/patterns/Console'
 import { Appear } from '../../../ui/primitives/Appear'
@@ -17,7 +18,7 @@ export function ViewMenu({ editor = true }: { editor?: boolean }) {
   const comments = useThreadView((s) => s.show)
   return (
     <>
-      <ConsoleTab label="view" open={open} learn="dock-view" title={open ? 'close' : 'how this plane is shown'} onClick={() => useShelf.setState({ ...SHUT, view: !open })} />
+      <ConsoleTab label="view" icon={<ViewIcon />} open={open} learn="dock-view" title={open ? 'close' : 'how this plane is shown'} onClick={() => useShelf.setState({ ...SHUT, view: !open })} />
       <ConsoleFloor>
         <AnimatePresence>
           {open && (

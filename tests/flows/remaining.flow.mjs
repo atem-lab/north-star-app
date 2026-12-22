@@ -21,7 +21,7 @@ const view = (f) => f.read(() => window.__demoStores.useCanvasView.getState())
 const pressWord = async (f, text, within = '') => {
   const all = await f.page.$$(`${within} button`)
   const hits = []
-  for (const b of all) if ((await b.evaluate((el) => el.textContent.trim() || el.getAttribute('aria-label'))) === text) hits.push(b)
+  for (const b of all) if ((await b.evaluate((el) => el.getAttribute('aria-label') || el.textContent.trim())) === text) hits.push(b)
   // Not on a short spine: in its `⋯` (O2, D-500), its row named by the tool's key.
   if (!hits.length && (await f.count(`${within} button[aria-label="more"]`))) {
     await f.click(`${within} button[aria-label="more"]`)
@@ -76,7 +76,7 @@ export default [
     async run(f) {
       await f.expect('starts in focus', inFocus)
       // The dock's `linked · 1`, then the table's `⇆` in its drawer.
-      await f.read(() => [...document.querySelectorAll('button')].filter((b) => b.textContent.trim().startsWith('linked')).pop()?.click())
+      await f.read(() => [...document.querySelectorAll('button')].filter((b) => (b.getAttribute('aria-label') || b.textContent.trim()).startsWith('linked')).pop()?.click())
       await f.tick(OPEN)
       await f.click('button[title="open it beside the plane"]')
       await f.tick(OPEN)

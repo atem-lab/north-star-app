@@ -6,6 +6,9 @@
 export const DRAG_PX = 5
 // A list counts as read to its bottom this close to it (useStickToBottom): new things keep it there.
 export const STICK_PX = 40
+// The island (D-534, docs/specs/island.md §1): how long a still pointer away from the foot leaves it up, and how near
+// the foot (px) keeps it up.
+export const ISLAND = { stayMs: 1600, nearPx: 120 }
 
 // The zoom's range, on the canvas, in a focus and beside it (D-186). On a window narrower than ZOOM_WIDE (a phone) the
 // least zoom shrinks with it, so as much of the canvas fits on it as on a wide one (the touch pass, 2026-11-20: Fit

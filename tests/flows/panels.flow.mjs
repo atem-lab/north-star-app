@@ -20,11 +20,11 @@ const sheetHome = async (f, what) => {
   const s = await sheet(f)
   if (s.x0 !== s.spine || s.x1 !== 0) throw new Error(`${what}: the sheet is still drawn back ${JSON.stringify(s)}`)
 }
-// A press on the last button whose words are `text` (the focus dock's `unfocus` has no label of its own).
+// A press on the last button whose words are `text`, or a glyph's word (the island's, D-534).
 const pressWord = async (f, text) => {
   const all = await f.page.$$('button')
   const hits = []
-  for (const b of all) if ((await b.evaluate((el) => el.textContent.trim())) === text) hits.push(b)
+  for (const b of all) if ((await b.evaluate((el) => el.getAttribute('aria-label') || el.textContent.trim())) === text) hits.push(b)
   if (!hits.length) throw new Error(`no button says ${text}`)
   await hits[hits.length - 1].click()
   await f.tick(0)

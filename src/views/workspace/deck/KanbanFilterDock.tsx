@@ -2,6 +2,7 @@
 // its drawer as the dock's upper floor (D-347): GIVEN TO, DUE, FOR, LABEL, each a column of tick rows (D-364), `reset` in its title. Escape
 // closes it. In the kanban's focus and in its pane beside a plane; a timeline's too (D-262), over its kanbans' tasks
 // (`pool`). The filter lasts while one of these is open (D-308).
+import { FilterIcon } from '../../../ui/icons/icons'
 import { AnimatePresence } from 'motion/react'
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
@@ -42,7 +43,7 @@ function TaskFilterDock({ piece, pool }: { piece: WithId<Piece>; pool?: Task[] }
   const n = narrowing(f)
   return (
     <>
-      <ConsoleTab label="filter" n={n} open={open} title={open ? 'close the filters' : 'which tasks it shows'} onClick={() => (toggle(), !open && learn('filter-open', { kind: 'kanban' }))} />
+      <ConsoleTab label="filter" icon={<FilterIcon />} n={n} open={open} title={open ? 'close the filters' : 'which tasks it shows'} onClick={() => (toggle(), !open && learn('filter-open', { kind: 'kanban' }))} />
       <ConsoleFloor>
         <AnimatePresence>{open && <Strip key="filter" piece={piece} f={f} pool={pool} />}</AnimatePresence>
       </ConsoleFloor>

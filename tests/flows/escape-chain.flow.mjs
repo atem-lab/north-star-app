@@ -14,7 +14,7 @@ const OPEN = 800
 // A press on the last button whose words are `text`.
 const pressWord = async (f, text) => {
   const hits = []
-  for (const b of await f.page.$$("button")) if ((await b.evaluate((el) => el.textContent.trim())) === text) hits.push(b)
+  for (const b of await f.page.$$("button")) if ((await b.evaluate((el) => el.getAttribute('aria-label') || el.textContent.trim())) === text) hits.push(b)
   if (!hits.length) throw new Error(`no button says ${text}`)
   await hits[hits.length - 1].click()
   await f.tick(0)

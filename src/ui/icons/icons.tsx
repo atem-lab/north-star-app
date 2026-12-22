@@ -122,5 +122,12 @@ export const CropIcon = () => draw('M5.5 2.5v12h12M2.5 5.5h12v12')
 export const ClipIcon = () => draw('M4 3.5v13M16 3.5v13M7.5 8v4M10 6v8M12.5 8v4')
 // A setup: sliders.
 export const SetupIcon = () => draw('M2.5 5.5h3M8.5 5.5h9M5.5 4h3v3h-3zM2.5 10h9M14.5 10h3M11.5 8.5h3v3h-3zM2.5 14.5h5M10.5 14.5h7M7.5 13h3v3h-3z')
+// The island's (D-534): what a plane or a deck shows, a funnel; how it's shown, an eye; the suggested order, bars
+// shortest first; two side by side; today, a day on a calendar.
+export const FilterIcon = () => draw('M2.5 3.5h15l-6 7.5v5.5l-3-1.5v-4z')
+export const ViewIcon = () => draw('M1.5 10s3-5.5 8.5-5.5 8.5 5.5 8.5 5.5-3 5.5-8.5 5.5S1.5 10 1.5 10z', 'M10 7.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z')
+export const OrderIcon = () => draw('M3 4.5h5M3 10h9M3 15.5h14')
+export const SideBySideIcon = () => draw('M2.5 3.5h15v13h-15zM10 3.5v13')
+export const TodayIcon = () => draw('M3 4.5h14v12.5H3zM3 8h14M6.5 2.5v3.5M13.5 2.5v3.5', 'M8.5 11h3v3h-3z')
 // Its tools: four squares.
 export const ToolsIcon = () => draw('M3 3h5.5v5.5H3zM11.5 3H17v5.5h-5.5zM3 11.5h5.5V17H3zM11.5 11.5H17V17h-5.5z')

@@ -3,6 +3,7 @@
 // its tools in the focus dock and on its console. CanvasView, Beside and the decks side view read the record (its dock
 // through `LensTools`, its setup through `LensSetup`); a new kind is one more entry here, and TypeScript refuses it
 // until every part is given. check:kit's `kindSwitch` refuses a view naming a kind by hand outside its own folder (R4.7). A plane is the canvas's own (its cards and text), not here.
+import { FoldIcon, SetupIcon, SideBySideIcon } from '../../../ui/icons/icons'
 import { memo, type ComponentType, type ReactNode } from 'react'
 import type { WithId } from '../../../data/hooks'
 import type { Piece, PieceKind } from '../../../data/model'
@@ -89,8 +90,8 @@ function DocumentsDock({ piece, editor }: PieceProps) {
   return (
     <>
       <DocumentsTools piece={piece} editor={editor} />
-      <DockAction label="⧉ side by side" pressed={sideBySide} title={sideBySide ? 'a click opens a document in place of the one open' : 'a click opens a document next to the ones open'} onClick={() => useDocUi.setState((s) => ({ sideBySide: !s.sideBySide }))} />
-      {readerOpen && <DockAction label="hide list" title="put the list away: the documents take the whole screen" onClick={() => useDocUi.setState({ listHidden: true })} />}
+      <DockAction label="side by side" icon={<SideBySideIcon />} pressed={sideBySide} title={sideBySide ? 'a click opens a document in place of the one open' : 'a click opens a document next to the ones open'} onClick={() => useDocUi.setState((s) => ({ sideBySide: !s.sideBySide }))} />
+      {readerOpen && <DockAction label="hide list" icon={<FoldIcon />} title="put the list away: the documents take the whole screen" onClick={() => useDocUi.setState({ listHidden: true })} />}
     </>
   )
 }
@@ -189,7 +190,7 @@ export function LensTools({ piece, editor }: PieceProps) {
   return (
     <>
       {Tools && <Tools piece={piece} editor={editor} />}
-      {setup && editor && <DockAction label="setup" pressed={on} title={setup.title} onClick={() => toggleSetup(piece.id)} />}
+      {setup && editor && <DockAction label="setup" icon={<SetupIcon />} pressed={on} title={setup.title} onClick={() => toggleSetup(piece.id)} />}
     </>
   )
 }

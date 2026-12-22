@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-22-island',
+    date: '2026-12-22',
+    title: 'Tools that step back',
+    items: [
+      // D-534: a focus's dock an island of signs that steps back while you work.
+      { title: 'Tools that step back', tab: 'tools', line: 'In a focus the tools float at the foot and step back while you work; move the pointer and they come back.', scene: 'plane-inside', lessons: ['focus-plane'] },
+    ],
+  },
+  {
     id: '2026-12-22-holders',
     date: '2026-12-22',
     title: 'Cards that hold cards, drawn',

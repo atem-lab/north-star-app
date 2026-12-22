@@ -6,6 +6,7 @@
 // opening inside it. The line between the plane and the panes drags (kept per browser). A card's row in a table clicked
 // takes the plane to that card; a card selected on the plane lights its row. Matrices and tables only: decks and
 // timelines open in the tasks side view (D-300, D-314).
+import { CloseIcon } from '../../../ui/icons/icons'
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
@@ -186,7 +187,7 @@ function Pane({ piece, plane, box, editor, first, onClose }: PaneProps) {
         }
       >
         <LensTools piece={piece} editor={editor} />
-        <DockAction label="close" main title="close it; it stays stuck to the plane" onClick={onClose} />
+        <DockAction label="close" main icon={<CloseIcon />} title="close it; it stays stuck to the plane" onClick={onClose} />
       </FocusDock>
     </div>
   )

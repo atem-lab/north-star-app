@@ -85,7 +85,9 @@ async function run(s) {
   page.on('console', (m) => m.type() === 'error' && !failing && said.push(`console: ${m.text().replace(/\s+/g, ' ').slice(0, 260)}`))
   page.on('framenavigated', (f) => f === page.mainFrame() && debug('    (at ' + f.url().replace(/^https?:\/\/[^/]+/, '') + ')'))
 
-  const text = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').trim())
+  // What it says, and the words of its glyphs (the island's, D-534: a glyph says its word when pointed at).
+  const text = () =>
+    page.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll('button[aria-label]')].filter((b) => !b.innerText.includes(b.getAttribute('aria-label'))).map((b) => b.getAttribute('aria-label'))].join(' ').replace(/\s+/g, ' ').trim())
   // A page going to another while asked (a step that follows a link) is not yet: asked again.
   const moving = (e) => /context was destroyed|Cannot find context|detached/i.test(String(e?.message))
   const until = async (what, ok, ms = READY_MS) => {

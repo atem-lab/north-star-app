@@ -316,10 +316,10 @@ export const LESSONS: readonly Lesson[] = [
 
   // 3. Planes and cards
   {
-    id: 'focus-plane', v: 3, format: 'lesson', roles: ALL, area: 'planes', since: 'D-184, D-185, D-187, D-207, D-227, D-233, D-349, D-499',
+    id: 'focus-plane', v: 4, format: 'lesson', roles: ALL, area: 'planes', since: 'D-184, D-185, D-187, D-207, D-227, D-233, D-349, D-499, D-534',
     trigger: [{ event: 'focus-in', when: { kind: 'plane' } }],
     pages: [
-      { title: "You're inside a plane", tab: 'plane', body: 'A plane is a space for cards. Drag to look around, scroll to zoom, `0` fits it all. The dock at the bottom holds its tools; `esc` goes back to the canvas.', scene: 'plane-inside' },
+      { title: "You're inside a plane", tab: 'plane', body: 'A plane is a space for cards. Drag to look around, scroll to zoom, `0` fits it all. Its tools float at the foot and step back while you work; move the pointer and they come back. `esc` goes back.', scene: 'plane-inside' },
       { roles: EDITORS, title: 'Five kinds of card', tab: 'kinds', body: 'Customers have problems. Competitors solve them today; your ideas solve them better; features build the ideas. Each kind has its own colour, on the card and on its edge.', scene: 'kind-plane' },
       { roles: EDITORS, title: 'Make a card', tab: 'make', body: 'Press `+`, or right-click the plane, and pick a type: the card appears with its panel open. Type its name; Enter keeps it, Tab starts the next of its type, `esc` takes it away.', scene: 'card-make-name' },
       { roles: EDITORS, title: 'Link cards', tab: 'links', body: "Point at a card and drag its `›` onto another. The link's kind says what it means: solves, for, competes, depends on. Links make the chain from customer to feature.", scene: 'link-draw' },
