@@ -487,7 +487,7 @@ feature comes back as a piece, and check them with the user then.
   in `?` and lessons, as this computer writes them (`Ctrl+F` off a Mac, D-355). The demo frame and its first look (D-316).
 
 ## The shell (D-412, docs/specs/shell.md)
-- The island and things opened beside the canvas (D-534, docs/specs/island.md; agreed, not built): every focus dock a floating island with glyph cells that steps back while you work; a media piece opened beside the canvas in the right column, the canvas level, the line dragged 25–75 %, ⤢ the whole window; the piece's spine as it is.
+- The island and things opened beside the canvas (D-534, docs/specs/island.md; built and live 2026-12-22: the island, the bars, a media piece beside the canvas, a picture whole, a PDF by its first page; not yet in the address): every focus dock a floating island with glyph cells that steps back while you work; a media piece opened beside the canvas in the right column, the canvas level, the line dragged 25–75 %, ⤢ the whole window; the piece's spine as it is.
 - Side panels, their pages, the agent's box (D-516, docs/specs/panels.md; built 2026-12-18; where an older line here or
   above says otherwise, this holds): the canvas between docked columns raised but flat, its shadow on them, lines end to
   end; what's opened comes to its middle and stays lit with what it's tied to; a card's panel only what it holds, the rest
