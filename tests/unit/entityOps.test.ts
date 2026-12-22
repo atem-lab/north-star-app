@@ -323,7 +323,7 @@ describe('create_package', () => {
   it('named Package N at its members’ top-left', () => {
     const ctx = ctxOf()
     const p = createPackage(ctx, { cards: [ID.anna, ID.barista] })
-    expect(p.label).toBe('package these')
+    expect(p.label).toBe('group as package')
     expect(run(ctx, [p]).cards.find((c) => c.id === p.ids.$new)).toMatchObject({ title: 'Package 2', x: 50, y: 50, memberIds: [ID.anna, ID.barista], pieceId: ID.planeA })
   })
   // D-531: drawn, it keeps its frame where it was drawn and may hold nothing yet; resized by update_card.

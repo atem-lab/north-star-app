@@ -29,7 +29,6 @@ import { labelBox, TextItems } from '../text/TextItems'
 import { usePeersOn } from '../canvas/collab'
 import { BoxSelect, carriedStyle, Landing, Marks, useSettledZoom } from '../../../ui/primitives/Marks'
 import { ThreadChip, useThreadOn } from '../threads/Threads'
-import { PackPick } from './PackPick'
 import { CardPanel } from '../panels/CardPanel'
 import { GRID, snap } from '../../../data/grid'
 import { useRevealed } from '../../../state/curtain'
@@ -88,28 +87,24 @@ export function PlaneCards({ cards, labels, view, live, editor }: Props) {
   const settled = useSettledZoom(view.zoom, live)
   const detail = useCanvasView((s) => detailAt(view.zoom * (live || still ? 1 : (s.cams[wid]?.zoom ?? 1)), was.current))
   was.current = detail
-  const [params] = useSearchParams()
   const [box, setBox] = useState<DragBox | null>(null)
   // Alt+drag on the plane draws a box: the cards and text it touches are selected (with shift, added).
-  // Picking a package's cards (D-240): a drag on the plane draws the box without alt, adding to what's picked.
-  const packing = useCanvasView((s) => live && !!s.packing && s.packing === params.get('focus'))
   const boxSelect = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!live || !(e.altKey || packing) || e.button !== 0) return
+    if (!live || !e.altKey || e.button !== 0) return
     e.stopPropagation()
     const r = e.currentTarget.getBoundingClientRect()
     const at = (ev: { clientX: number; clientY: number }) => toPlane(view, ev.clientX - r.left, ev.clientY - r.top)
-    const keep = e.shiftKey || packing ? selectedIds() : []
-    boxDrag(e, at, setBox, (box) => setSelection([...new Set([...keep, ...onPlane.hit(box, packing)])]))
+    const keep = e.shiftKey ? selectedIds() : []
+    boxDrag(e, at, setBox, (box) => setSelection([...new Set([...keep, ...onPlane.hit(box)])]))
   }
   // A card's panel open: it and what it's tied to stay lit, the rest dims (D-516).
   const opened = useCanvasView((s) => live && !!openedCard(s) && cards.some((c) => c.id === s.cardSelected))
   return (
-    <div className={styles.layer} data-live={live || undefined} data-opened={opened || undefined} data-packing={packing || undefined} onPointerDown={boxSelect}>
+    <div className={styles.layer} data-live={live || undefined} data-opened={opened || undefined} onPointerDown={boxSelect}>
       <div className={styles.world} data-world data-zooming={view.zoom !== settled || undefined} style={{ transform: `translate(${view.ox}px, ${view.oy}px) scale(${view.zoom})` }}>
         <Inside cards={cards} labels={labels} zoom={settled} detail={detail} live={live} editor={editor} still={still} box={box} />
       </div>
-      {live && !packing && <Panel cards={cards} labels={labels} editor={editor} />}
-      {packing && <PackPick cards={cards} />}
+      {live && <Panel cards={cards} labels={labels} editor={editor} />}
     </div>
   )
 }
@@ -270,14 +265,20 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
     ...labels.map((l) => ({ id: l.id, box: labelBox(l) })),
   ]
   usePlaneKeys(live, editor, cards, labels, edges)
-  // What a box drawn on the plane touches (PlaneCards' boxSelect): an unfolded package only when all of it is in the box
-  // (its frame round the cards would take it every time); picking a package's cards, no text.
-  if (live) onPlane.hit = ({ l, t, r: rr, b }, picking) => {
+  // What a box drawn on the plane touches (PlaneCards' boxSelect): an open holder only when all of it is in the box
+  // (its frame round the cards would take it every time). `whole`, a holder's frame drawn (D-531): the cards wholly
+  // inside, no text, none that a holder also inside holds.
+  if (live) onPlane.hit = ({ l, t, r: rr, b }, whole) => {
     const touches = (q: { x: number; y: number; w: number; h: number }) => q.x < rr && q.x + q.w > l && q.y < b && q.y + q.h > t
     const inside = (q: { x: number; y: number; w: number; h: number }) => q.x >= l && q.x + q.w <= rr && q.y >= t && q.y + q.h <= b
+    if (whole) {
+      const ids = shown.filter((c) => !folds.hidden.has(c.id) && inside(boxOf(c))).map((c) => c.id)
+      const held = new Set(ids.flatMap((id) => (folds.members.get(id) ?? []).map((m) => m.id)))
+      return ids.filter((id) => !held.has(id))
+    }
     return [
       ...shown.filter((c) => !folds.hidden.has(c.id) && (holderOpen(c, folds) ? inside(boxOf(c)) : touches(boxOf(c)))).map((c) => c.id),
-      ...(picking ? [] : labels.filter((x) => touches(labelBox(x))).map((x) => x.id)),
+      ...labels.filter((x) => touches(labelBox(x))).map((x) => x.id),
     ]
   }
   return (
@@ -522,8 +523,7 @@ function PackageFrame({ card, facts, zoom, live, editor, place, tied, members = 
   const press = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!live || e.button !== 0) return
     e.stopPropagation()
-    // Picking a new package's cards: a package can be one of them (D-240).
-    if (e.shiftKey || useCanvasView.getState().packing) return toggleSelected(card.id)
+    if (e.shiftKey) return toggleSelected(card.id)
     setSelection([card.id])
     if (!editor) return
     holdCard(card.id)
@@ -616,8 +616,8 @@ function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, pa
     if (!live || e.button !== 0) return
     // The plane would pan.
     e.stopPropagation()
-    // Shift, or picking a package's cards (D-240): in or out of the selection, no drag (D-227).
-    if (e.shiftKey || useCanvasView.getState().packing) return toggleSelected(card.id)
+    // Shift: in or out of the selection, no drag (D-227).
+    if (e.shiftKey) return toggleSelected(card.id)
     // Pressed inside a selection, the whole of it moves (D-229); otherwise this card alone is picked.
     if (useCanvasView.getState().cardMulti.includes(card.id)) {
       if (!editor) return

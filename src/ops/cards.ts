@@ -281,7 +281,7 @@ export function createPackage(ctx: OpCtx, args: CreatePackageArgs): Plan {
     updatedAt: now,
   }
   const writes: Write[] = [{ coll, id, set }]
-  const label = members.length ? (type === holderType().id ? 'package these' : `group as ${typeWord(type).toLowerCase()}`) : `draw ${one(type)}`
+  const label = members.length ? `group as ${typeWord(type).toLowerCase()}` : `draw ${one(type)}`
   // Drawn where the person drew it: it stays there.
   if (drawn) return { op, label, writes, ids: { [handleOf(args)]: id }, meta: { kind: type } }
   // Its frame (padding and the band on top, packageBox) mustn't cut what's round its members (agent.md §2 point 4,

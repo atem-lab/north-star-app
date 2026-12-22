@@ -87,20 +87,15 @@ export function updateCardValues(wid: string, card: Card, values: Record<string,
   return runUi(wid, (ctx) => [updateCardOp(ctx, { card: card.id, values })], { label, key: `card:${card.id}:values:${Object.keys(values).sort().join(',')}` })
 }
 
-// A package of these cards (D-239, the old board's D-141), on their plane: named `Package N`, its top-left at `at`,
-// shown unfolded (a frame round them). One undo step; returns its id.
-export function addPackage(wid: string, plane: string, members: Card[], at: [number, number], n: number) {
-  return addPackageOp(wid, plane, members, at, n).id
-}
-
-// As addPackage, with the write to wait for (R4): `applied` resolves once it's recorded and issued locally.
-function addPackageOp(wid: string, plane: string, members: Card[], at: [number, number], n: number) {
-  // Nothing made (no workspace shown, or refused): id ''.
-  const { value: id, applied } = startUiWith(wid, 'package these', (ctx) => {
-    const plan = createPackage(ctx, { cards: members.map((m) => m.id), plane, x: at[0], y: at[1], name: `Package ${n}` })
+// A card that holds cards (D-239, D-531): a package or a type of the workspace with holds on, holding these cards on
+// `plane`, its top-left at `at`; `size`, its frame as drawn (it may hold nothing then, and stays where drawn). Named
+// `Package N`, `Release N`… One undo step; returns its id ('' when nothing was made).
+export function addHolder(wid: string, plane: string, type: string, members: Card[], at: [number, number], size?: { w: number; h: number }) {
+  const { value } = startUiWith(wid, `group as ${typeWord(type).toLowerCase()}`, (ctx) => {
+    const plan = createPackage(ctx, { type, cards: members.map((m) => m.id), plane, x: at[0], y: at[1], ...size })
     return { plans: [plan], value: plan.ids.$new }
   }, '')
-  return { id, applied }
+  return value
 }
 
 // A package folds its members in (`at`: where its card goes, where its band was) or lays them out again (`null`):

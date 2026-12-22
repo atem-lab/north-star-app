@@ -73,7 +73,7 @@ export function retype(ws: RetypeWs, cardId: string, toId: string): Retype {
   if (from.id === to.id) return { ok: false, why: `${card.title || 'it'} is already a ${to.name}`, fix: 'pick another type' }
   if (from.abilities.holds || to.abilities.holds) {
     const holder = from.abilities.holds ? from : to
-    return { ok: false, why: `${a(holder.name)} holds cards and is made from them`, fix: holder.fixed ? 'make a package from cards with `package these`, or take this one apart' : `make ${a(holder.name)} with the +, then pick what it holds in its panel` }
+    return { ok: false, why: `${a(holder.name)} holds cards and is made from them`, fix: `draw ${a(holder.name)} round the cards with the +, or select them and group them as one` }
   }
   if (ws.cards.some((c) => (c.memberIds as string[] | undefined)?.includes(card.id))) return { ok: false, why: 'it is in a package', fix: 'take it out of its package first' }
   if (ws.edges.some((e) => e.kind === 'part-of' && (e.fromId === card.id || e.toId === card.id))) return { ok: false, why: 'it has parts, or is a part of another card', fix: 'take the parts apart first' }

@@ -151,9 +151,6 @@
   "src/views/workspace/panels/CardTasks.tsx": {
     "kindSwitch": 1
   },
-  "src/views/workspace/plane/PackPick.tsx": {
-    "windowKeys": 1
-  },
   "src/views/workspace/plane/PlaneCards.tsx": {
     "windowKeys": 1
   },

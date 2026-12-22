@@ -4,7 +4,7 @@
 // the same cards instead, D-290), deletes with Delete, lets go with Escape.
 import { useEffect } from 'react'
 import { planeMiddle, useCanvasView } from './viewStore'
-import { addPackage, copyCards, type Card } from '../../../data/cards'
+import { addHolder, copyCards, type Card } from '../../../data/cards'
 import { bringIn, elsewhere, planeOf, removeHere, type Place } from '../../../data/places'
 import { useHistory } from '../../../data/history'
 import type { Edge } from '../../../data/edges'
@@ -16,7 +16,6 @@ import { clearGuides, guide, showGuides, useGuides, type Box } from './guides'
 import { DRAG_PX } from '../../../ui/foundation/feel'
 import { pressDrag } from '../../../ui/foundation/dragPointer'
 import { boundsOf } from '../../../model/layout'
-import { typeCan } from '../../../model/cardTypes'
 import type { ListRow } from '../../../model/ownTypes'
 import { getWs } from '../../../data/wsStore'
 
@@ -29,8 +28,9 @@ export const onPlane: {
   boxes: () => { id: string; box: Box }[]
   // What these carry: what's folded into them, all the way down (D-225, D-239).
   carried: (ids: string[]) => string[]
-  // What a box drawn on it (left, top, right, bottom in its px) touches; `picking` a package's cards, no text (D-240).
-  hit: (box: { l: number; t: number; r: number; b: number }, picking: boolean) => string[]
+  // What a box drawn on it (left, top, right, bottom in its px) touches; `whole`, a holder's frame drawn (D-531): the
+  // cards wholly inside it, no text.
+  hit: (box: { l: number; t: number; r: number; b: number }, whole?: boolean) => string[]
 } = {
   labels: new Set(),
   items: () => [],
@@ -191,12 +191,11 @@ export function copyThese(cards: Card[], labels: Label[], edges: Edge[]) {
 // Copies of what was copied, moved by `by`; their ids.
 export const pasteCopies = (wid: string, plane: string, by: [number, number]) => copyCards(wid, plane, clipboard.cards, clipboard.edges, by, clipboard.labels, clipboard.rows)
 
-// A package of these cards on their plane (D-239), named after how many the workspace has; it shows unfolded, a frame
-// round them. Returns its id, to select it.
+// These cards grouped in a card of `type` that holds cards (D-239, D-531) on their plane, named after how many of it
+// the workspace has; it shows open, a frame round them. Returns its id, to select it.
 // At home on the plane it's made on, whichever planes its members are on (D-281).
-export function packageThese(wid: string, members: Card[], all: Card[]) {
-  const n = all.filter((c) => typeCan(c.type, 'holds')).length + 1
-  return addPackage(wid, members[0].on ?? members[0].pieceId, members, [Math.min(...members.map((m) => m.x)), Math.min(...members.map((m) => m.y))], n)
+export function groupThese(wid: string, type: string, members: Card[]) {
+  return addHolder(wid, members[0].on ?? members[0].pieceId, type, members, [Math.min(...members.map((m) => m.x)), Math.min(...members.map((m) => m.y))])
 }
 
 // Delete on a plane (D-281): what's also on another plane comes off this one, saying where it still is; the rest is

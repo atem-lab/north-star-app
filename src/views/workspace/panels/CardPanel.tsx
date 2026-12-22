@@ -46,7 +46,7 @@ import { factsOf } from '../plane/cardFacts'
 import { byCategory, packageTree } from '../../../model/cardInside'
 import { labelBox } from '../text/TextItems'
 import { kindOf, labelRef, moveMany, type Label } from '../../../data/labels'
-import { copyThese, deleteHere, onPlane, packageThese, setSelection } from '../canvas/selection'
+import { copyThese, deleteHere, groupThese, onPlane, setSelection } from '../canvas/selection'
 import { bringIn, cardsOn, elsewhere, onPlane as isOn, planeOf, planesOf, takeOff, type Place } from '../../../data/places'
 import { planeTitle } from '../../../data/canvases'
 import { useGoTo } from '../canvas/goTo'
@@ -69,7 +69,7 @@ import { Field } from '../../../ui/primitives/Field'
 import { Label as UiLabel } from '../../../ui/primitives/Label'
 import { EVIDENCE_TEXT_MAX, LONG_TEXT_MAX, SOURCE_MAX, TAG_MAX, URL_MAX } from '../../../model/limits'
 import { CARD_PLACEHOLDER } from '../../../model/cardName'
-import { aType, hasField, linkFits, ownTypes, panelOf, typeCan, typeDef, typeMap, typeWord, type PanelItem, type TypeField } from '../../../model/cardTypes'
+import { aType, hasField, holderTypes, linkFits, ownTypes, panelOf, typeCan, typeDef, typeMap, typeWord, type PanelItem, type TypeField } from '../../../model/cardTypes'
 import { ALIGNS, alignTo, spreadTo } from '../../../model/layout'
 import { playFrom } from '../documents/playing'
 import { clock, firstName, plural, leadingNumber } from '../../../model/words'
@@ -246,7 +246,7 @@ const typeRank = (t: string) => {
   return at < 0 ? Infinity : at
 }
 function ManyInside({ cards, texts, editor }: { cards: Card[]; texts: Label[]; editor: boolean }) {
-  const { wid, cards: every } = useWs()
+  const { wid } = useWs()
   const packable = cards
   const textKinds = texts.reduce((m, x) => m.set(kindOf(x), (m.get(kindOf(x)) ?? 0) + 1), new Map<string, number>())
   const kinds = [
@@ -310,12 +310,15 @@ function ManyInside({ cards, texts, editor }: { cards: Card[]; texts: Label[]; e
       >
         <TagList items={all} editor={editor} word="tag" max={TAG_MAX} removeLabel="Take it off all of them" draft={adding} onDraft={setAdding} onAdd={(t) => retag(t, true)} onRemove={(t) => retag(t, false)} />
       </PanelSection>
-      {editor && packable.length > 0 && (
-        <PanelSection name="package">
+      {/* Grouped in any type that holds cards (D-531). */}
+      {editor && packable.length > 0 && holderTypes().length > 0 && (
+        <PanelSection name="group as">
           <ButtonGroup>
-            <Button onClick={() => setSelection([packageThese(wid, packable, every)])} title="one thing to rate and rank, holding these cards">
-              package these {packable.length}
-            </Button>
+            {holderTypes().map((t) => (
+              <Button key={t.id} onClick={() => setSelection([groupThese(wid, t.id, packable)])} title={`one ${typeWord(t.id).toLowerCase()} holding these ${packable.length} cards`}>
+                {typeWord(t.id).toLowerCase()}
+              </Button>
+            ))}
           </ButtonGroup>
         </PanelSection>
       )}

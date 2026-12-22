@@ -10,7 +10,7 @@ import { stage } from '../fixtures/o10'
 
 const members = [moved('f-pickup', PLANE_K, 0, 75), moved('f-qr', PLANE_K, 0, 200), moved('f-counter', PLANE_K, 0, 325)]
 const pkg: Card = { id: 'pk-launch', type: 'package', pieceId: PLANE_K, title: 'Launch at Factory', x: 0, y: 0, memberIds: members.map((m) => m.id) }
-const PACK = byText('[data-learn="card-panel"] button', 'package these')
+const PACK = byText('[data-learn="card-panel"] button', 'package')
 const FOLD = aim('[data-learn="package-band"] button', 0.5, 0.5)
 
 const scene: Scene = {

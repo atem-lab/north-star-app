@@ -60,8 +60,9 @@ type State = {
   fresh: string | null
   panelShut: string | null
   drawing: string | null
-  // A package being picked in a plane (D-240): its id while clicks and boxes pick cards for it.
-  packing: string | null
+  // A card that holds cards being drawn on a plane (D-531, replacing D-240's picking): the plane and the holder's type,
+  // while the pointer draws its frame.
+  packing: { plane: string; type: string } | null
   // Links on the focused plane (D-207): the one selected, the card hovered (its links light up), a link being drawn
   // from a card's `›` (its end follows the pointer, in plane px) and whether the selected link's label takes the cursor.
   linkSelected: string | null

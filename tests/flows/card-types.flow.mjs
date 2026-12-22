@@ -92,6 +92,25 @@ const openPlus = async (f) => {
   // The menu comes cell by cell (Appear): pressed once it's there, as a person would.
   await f.tick(400)
 }
+// A plane's px to the screen, from a card drawn on it (its plane spot `at`, 200 wide).
+const planeToScreen = async (f, title, at) => {
+  const card = `[data-target="card:${f.ids.cards[title]}"]`
+  await f.until(`${title} is drawn`, async () => (await f.count(card)) > 0)
+  const b = await (await f.page.$$(card)).at(-1).boundingBox()
+  const k = b.width / 200
+  return ([x, y]) => [b.x + (x - at[0]) * k, b.y + (y - at[1]) * k]
+}
+// A frame drawn on the plane with the pointer, between two of its points.
+const drawFrom = async (f, toScreen, from, to) => {
+  const [a, b] = [toScreen(from), toScreen(to)]
+  await f.page.mouse.move(...a)
+  await f.page.mouse.down()
+  await f.page.mouse.move((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, { steps: 4 })
+  await f.page.mouse.move(...b, { steps: 4 })
+  await f.page.mouse.up()
+}
+const bandSays = (f, words) => f.read((w) => [...document.querySelectorAll('[data-learn="package-band"]')].some((b) => b.textContent.includes(w)), words)
+
 const seeded = (f) => {
   if (f.ids.skipped) throw new Error(`the import dropped ${f.ids.skipped} of the seed's docs`)
 }
@@ -324,6 +343,69 @@ export default [
       const now = await box()
       if (!(now.x > was.x + 20 && now.y > was.y + 20)) throw new Error(`its frame didn't move: ${JSON.stringify([was, now])}`)
       if (Math.abs(now.width - was.width) > 2 || Math.abs(now.height - was.height) > 2) throw new Error(`its frame changed size: ${JSON.stringify([was, now])}`)
+    },
+  },
+  {
+    name: 'D-531 + → package draws its frame: the cards wholly inside go in, one undo step, ⌘Z takes it away',
+    seed: LUNCH,
+    open: lunchFocus,
+    async run(f) {
+      seeded(f)
+      const toScreen = await planeToScreen(f, 'Office workers', [100, 100])
+      await openPlus(f)
+      await f.click(`${MENU} [data-key="package"]`)
+      await f.until('the pointer draws a package', async () => (await f.count('[aria-label="Draw a package"]')) > 0)
+      const n = await steps(f)
+      // Round Office workers and the problem under it, not the idea further down.
+      await drawFrom(f, toScreen, [75, 75], [350, 425])
+      await f.until('a package holding the two', () => bandSays(f, '− 2 inside'), 5000)
+      if ((await steps(f)) !== n + 1) throw new Error(`drawing a package should be one undo step: ${n} → ${await steps(f)}`)
+      await undo(f)
+      await f.until('⌘Z took it away', async () => !(await bandSays(f, 'inside')))
+    },
+  },
+  {
+    name: 'D-531 + → a made type that holds cards draws an empty frame over nothing; Escape stops drawing',
+    seed: ABLE,
+    open: lunchFocus,
+    async run(f) {
+      seeded(f)
+      const toScreen = await planeToScreen(f, 'Bakery Lenz', [600, 400])
+      await openPlus(f)
+      await f.click(`${MENU} [data-key="ct-crew"]`)
+      await f.until('the pointer draws a crew', async () => (await f.count('[aria-label="Draw a crew"]')) > 0)
+      await f.key('Escape')
+      await f.until('Escape stopped it', async () => (await f.count('[aria-label="Draw a crew"]')) === 0)
+      await f.tick(600)
+      await openPlus(f)
+      await f.click(`${MENU} [data-key="ct-crew"]`)
+      await f.until('drawing again', async () => (await f.count('[aria-label="Draw a crew"]')) > 0)
+      await drawFrom(f, toScreen, [850, 525], [1150, 700])
+      await f.until('an empty crew, its frame saying drop cards here', () => f.read(() => [...document.querySelectorAll('[data-learn="package-band"]')].some((b) => b.textContent.includes('empty') && b.closest('[data-target]')?.textContent.includes('drop cards here'))), 5000)
+    },
+  },
+  {
+    name: 'D-531 two cards selected, right-click → group as a made type: a crew round them',
+    seed: ABLE,
+    open: lunchFocus,
+    async run(f) {
+      seeded(f)
+      const one = `[data-target="card:${f.ids.cards['Office workers']}"]`
+      const two = `[data-target="card:${f.ids.cards['Lunch is greasy and dear']}"]`
+      await f.until('both drawn', async () => (await f.count(one)) > 0 && (await f.count(two)) > 0)
+      await (await f.page.$$(one)).at(-1).click()
+      await f.page.keyboard.down('Shift')
+      await (await f.page.$$(two)).at(-1).click()
+      await f.page.keyboard.up('Shift')
+      await f.until('two selected', async () => (await view(f)).cardMulti.length === 2)
+      await (await f.page.$$(two)).at(-1).click({ button: 'right' })
+      await f.tick(400)
+      await f.until('its menu offers group as crew', async () => (await f.count('[role=menu] [data-key="group-ct-crew"]')) > 0)
+      await f.click('[role=menu] [data-key="group-ct-crew"]')
+      await f.until('a crew holding the two', async () => {
+        const bands = await f.read(() => [...document.querySelectorAll('[data-learn="package-band"]')].map((b) => b.textContent))
+        return bands.some((t) => t.includes('Crew 2') && t.includes('− 2 inside'))
+      }, 5000)
     },
   },
   {

@@ -242,6 +242,9 @@ export const addableTypes = (): CardTypeDef[] => [...shownSix().filter((t) => !t
 export const holderType = (): CardTypeDef => FOUNDER_PACK.find((t) => t.abilities.holds)!
 // That holder while the workspace shows it (D-530): `package these` and the `+`'s package only then.
 export const shownHolder = (): CardTypeDef | undefined => shownSix().find((t) => t.abilities.holds)
+// Every type here that holds cards (D-531): the package while shown, then the workspace's own with holds on, in the
+// flow's order. Each is drawn as a frame, never made as a card.
+export const holderTypes = (): CardTypeDef[] => [...shownSix().filter((t) => t.abilities.holds), ...inFlow(ownTypes()).filter((t) => t.abilities.holds)]
 // The word a type is said by on the screen: a workspace's own type its name (`Revenue`), never its id; one no longer
 // there `unknown type`; the six their id (`customer`), as ever (D-502).
 export const typeWord = (id: string): string => ownOf(id)?.name ?? (BY_ID.has(id) ? id : UNKNOWN_WORD)

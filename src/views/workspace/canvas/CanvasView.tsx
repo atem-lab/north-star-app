@@ -389,6 +389,8 @@ export function CanvasView() {
   const focusedCardsRef = useRef(focusedCards)
   focusedCardsRef.current = focusedCards
   const drawing = useCanvasView((s) => s.drawing)
+  // A card that holds cards being drawn (D-531).
+  const packing = useCanvasView((s) => s.packing)
   // What a canvas section carries besides text: the planes inside it.
   // A section carries the pieces it holds; one here through a spot moves its spot (D-302's session 3).
   // Built only when a section is dragged (a ref per piece), so drawing makes none.
@@ -970,8 +972,8 @@ export function CanvasView() {
         return
       }
       // Text anywhere (D-188): Delete takes the selected one away, Escape lets go of it (or stops drawing a section).
-      const { labelSelected, drawing } = useCanvasView.getState()
-      if (drawing && e.key === 'Escape') return useCanvasView.setState({ drawing: null })
+      const { labelSelected, drawing, packing } = useCanvasView.getState()
+      if ((drawing || packing) && e.key === 'Escape') return useCanvasView.setState({ drawing: null, packing: null })
       const label = allLabelsRef.current.find((l) => l.id === labelSelected)
       if (label) {
         if (e.key === 'Escape') return useCanvasView.setState({ labelSelected: null })
@@ -1158,6 +1160,7 @@ export function CanvasView() {
             <FocusedCards cards={focusedCards} labels={focusedLabels} editor={editor} />
           )}
           {drawing === focused.id && <DrawSection space={focused.id} toSpace={planeToSpace} />}
+          {packing?.plane === focused.id && <DrawSection space={focused.id} toSpace={planeToSpace} holder={packing.type} />}
           {focusArrived && !focusLeaving && (
             <Beside plane={focused} open={besideOpen} editor={editor} onClose={(id) => setBeside(besideIds.filter((x) => x !== id))} />
           )}

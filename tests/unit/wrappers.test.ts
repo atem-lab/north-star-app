@@ -82,7 +82,7 @@ import { onTracked, undo, useHistory } from '../../src/data/history'
 import { WS_COLLECTIONS, type Docs, type RawDoc } from '../../src/model/fromDocs'
 import { stored } from './fixtures/stored'
 import { makeStore, registerStore } from '../../src/data/wsStore'
-import { addCard, addPackage, deleteCard, deleteCards, discardCard, moveCard, retitleCard, updateCard, copyCards } from '../../src/data/cards'
+import { addCard, addHolder, deleteCard, deleteCards, discardCard, moveCard, retitleCard, updateCard, copyCards } from '../../src/data/cards'
 import { createEdge, deleteEdge, reverseEdge, updateEdge } from '../../src/data/edges'
 import { addEvidence, removeEvidence, updateEvidence } from '../../src/data/evidence'
 import { addCompetitorFeature, matchOurs, removeCompetitorFeature } from '../../src/data/competitorFeatures'
@@ -159,20 +159,20 @@ describe('data/ functions as ops', () => {
     expect(useHistory.getState().past).toEqual([])
   })
 
-  it("addPackage (the UI's `package these`) next to a tight neighbour moves its members clear as one; one ⌘Z undoes it all", async () => {
+  it("addHolder (the UI's `group as` a package) next to a tight neighbour moves its members clear as one; one ⌘Z undoes it all", async () => {
     const docs = fixtureDocs()
     docs.problems = docs.problems.map((p) => (p.id === ID.menu ? { ...p, x: 275 } : p))
     seed(docs)
     const before = new Map(fake.data)
     const q = card(ID.queue)
-    const id = addPackage(WID, ID.planeA, [q], [q.x, q.y], 2)
+    const id = addHolder(WID, ID.planeA, 'package', [q], [q.x, q.y])
     await settle()
     expect(fake.commits.n).toBe(1)
     const moved = fake.data.get(path('cards', ID.queue))!
     expect([moved.x, moved.y]).not.toEqual([50, 225])
     expect(fake.data.get(path('cards', id))).toMatchObject({ type: 'package', x: moved.x, y: moved.y, memberIds: [ID.queue] })
     expect(fake.data.get(path('cards', ID.menu))).toMatchObject({ x: 275, y: 225 })
-    expect(useHistory.getState().past.map((s) => s.label)).toEqual(['package these'])
+    expect(useHistory.getState().past.map((s) => s.label)).toEqual(['group as package'])
     await undo()
     await settle()
     expect(new Map(fake.data)).toEqual(before)

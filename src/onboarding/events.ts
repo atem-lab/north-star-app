@@ -85,7 +85,7 @@ export type CanvasViewLike = {
   linking: unknown | null
   drawing: string | null
   typesOpen?: string | null
-  packing: string | null
+  packing: { plane: string; type: string } | null
 }
 
 type Doc = Record<string, unknown>
