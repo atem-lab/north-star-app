@@ -161,7 +161,7 @@ export const lensFixture = (stuck: boolean, extra: Partial<WithId<Piece>> = {}) 
 
 // The last element matching `selector` whose text starts with `words`, at (ax, ay) inside it: a button known by its words.
 export const byText = (selector: string, words: string, ax = 0.5, ay = 0.5) => () => {
-  const el = [...document.querySelectorAll(selector)].filter((e) => (e.getAttribute('aria-label') || (e.textContent ?? '').trim()).startsWith(words)).at(-1)
+  const el = [...document.querySelectorAll(selector)].filter((e) => [(e.textContent ?? '').trim(), e.getAttribute('aria-label') ?? ''].some((w) => w.startsWith(words))).at(-1)
   if (!el) return null
   const r = el.getBoundingClientRect()
   return { x: r.left + r.width * ax, y: r.top + r.height * ay }

@@ -67,7 +67,7 @@ import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Console } from '../../../ui/patterns/Console'
 import { pressDrag } from '../../../ui/foundation/dragPointer'
-import { TurnLeftIcon, TurnRightIcon } from '../../../ui/icons/icons'
+import { DeleteIcon, EditIcon, TurnLeftIcon, TurnRightIcon } from '../../../ui/icons/icons'
 import { leadingNumber, authorName } from '../../../model/words'
 export { labelBox } from '../../../model/labelBox'
 
@@ -955,11 +955,11 @@ function LabelBar({ l, zoom }: { l: Label; zoom: number }) {
       ))}
       <span className={styles.rule2} />
       <ButtonGroup>
-        <Button title={kind === 'section' ? 'rename it, or double-click it' : 'write in it, or double-click it'} onClick={() => useCanvasView.setState({ labelEditing: l.id })}>
-          {kind === 'section' ? 'rename' : 'edit'}
+        <Button icon label={kind === 'section' ? 'rename' : 'edit'} title={kind === 'section' ? 'rename it, or double-click it' : 'write in it, or double-click it'} onClick={() => useCanvasView.setState({ labelEditing: l.id })}>
+          <EditIcon />
         </Button>
-        <Button tone="danger" title={kind === 'section' ? 'delete it; what it holds stays' : 'delete it'} onClick={() => void deleteLabel(wid, l)}>
-          delete
+        <Button icon tone="danger" label="delete" title={kind === 'section' ? 'delete it; what it holds stays' : 'delete it'} onClick={() => void deleteLabel(wid, l)}>
+          <DeleteIcon />
         </Button>
       </ButtonGroup>
     </Console>

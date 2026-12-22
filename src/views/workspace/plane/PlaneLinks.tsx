@@ -5,6 +5,7 @@
 // lights its links (a hovered link shows its own label) and the rest dim. Right-click → comment (D-193): its
 // conversation's chip under the link's chip. A link is drawn from a card's `›` onto another card (PlaneCards). Always
 // straight: no bend points (D-292).
+import { DeleteIcon, TurnRightIcon } from '../../../ui/icons/icons'
 import { useEffect, useRef, useState } from 'react'
 import { CARD, type Card } from '../../../data/cards'
 import { LINK_KINDS, linkGroup, linkLabel } from '../../../model/edges'
@@ -282,13 +283,17 @@ function LinkBar({ edge, zoom }: { edge: Edge; zoom: number }) {
         {/* A `for` link always points item → who it's for (D-044). */}
         <ButtonGroup>
           <Button
+            icon
+            label="turn it round"
             disabled={edge.kind === FOR}
             title={edge.kind === FOR ? 'a for link always points at who it is for' : 'turn the arrow round'}
             onClick={() => void reverseEdge(wid, edge)}
           >
-            turn it round
+            <TurnRightIcon />
           </Button>
           <Button
+            icon
+            label="delete"
             tone="danger"
             title="delete this link"
             onClick={() => {
@@ -296,7 +301,7 @@ function LinkBar({ edge, zoom }: { edge: Edge; zoom: number }) {
               void deleteEdge(wid, edge.id)
             }}
           >
-            delete
+            <DeleteIcon />
           </Button>
         </ButtonGroup>
       </Console>

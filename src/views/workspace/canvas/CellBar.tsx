@@ -2,6 +2,7 @@
 // screen: where it is (its row × its column), then what can be done to its value, the same parts in both. A matrix's
 // adds `doesn't apply`, how sure and a note (Matrix.tsx); a table's own column gets its steps, `type`/`clear` or its
 // tick. On the canvas (an unframed one, D-228) it's counter-scaled and not kept in: the canvas pans.
+import { CloseIcon, EditIcon } from '../../../ui/icons/icons'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../../../ui/primitives/Button'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
@@ -71,12 +72,12 @@ export function CellSteps({ steps, current, editor, face, toolClass, onPick }: {
 export function CellTyped({ has, onType, onClear }: { has: boolean; onType: () => void; onClear: () => void }) {
   return (
     <ButtonGroup>
-      <Button onClick={onType} title="type it">
-        {has ? 'change' : 'type'}
+      <Button icon label={has ? 'change' : 'type'} onClick={onType} title="type it">
+        <EditIcon />
       </Button>
       {has && (
-        <Button onClick={onClear} title="clear it">
-          clear
+        <Button icon label="clear" onClick={onClear} title="clear it">
+          <CloseIcon />
         </Button>
       )}
     </ButtonGroup>
