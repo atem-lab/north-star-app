@@ -9,12 +9,13 @@
 // the screen while the page fills in behind it cell by cell in random order (D-034's cells), and back the same way. A
 // framed one is cut by its window's edge on the canvas: that cut opens out to the screen as it glides in and closes
 // round it again as it glides back, so a long table never shows past its window on the way.
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react'
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
 import { GRID } from '../../../data/pieces'
-import { glide, stopGlide, useCanvasView, type PlaneCam, type ScreenRect } from './viewStore'
+import { glide, stopGlide, toPlane, useCanvasView, type PlaneCam, type ScreenRect } from './viewStore'
 import { stopFollowing } from './collab'
+import { askAgentAt } from '../../../state/askAgent'
 import { isReducedMotion } from '../../../state/motion'
 import { isOpen } from './shownBox'
 import { ink, RAGGED } from '../../../ui/foundation/ink'
@@ -166,6 +167,15 @@ export function FocusedPlane({ piece, at, home, spread, leaving, lens, onArrived
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [leaving])
 
+  // An empty spot double-clicked: the agent comes and asks what goes there (D-535).
+  const ask = (e: MouseEvent<HTMLDivElement>) => {
+    const hit = document.elementFromPoint(e.clientX, e.clientY)
+    const r = e.currentTarget.getBoundingClientRect()
+    if (bare || !hit || !e.currentTarget.contains(hit) || hit.closest('[data-target], [data-id], [data-task], button, a, input, textarea, [contenteditable]')) return
+    const [x, y] = toPlane(cam, e.clientX - r.left, e.clientY - r.top)
+    askAgentAt({ space: piece.id, x, y })
+  }
+
   // The plane's own marks on its own view: every GRID plane px, from its (0, 0).
   const step = GRID * cam.zoom
   const marks = { '--mark': `${step}px`, '--mx': `${cam.ox - step / 2}px`, '--my': `${cam.oy - step / 2}px` } as CSSProperties
@@ -178,6 +188,8 @@ export function FocusedPlane({ piece, at, home, spread, leaving, lens, onArrived
       data-shade={shade ?? undefined}
       style={{ '--shade-ms': `${bare ? BARE_MS : leaving ? OUT_MS : IN_MS}ms` } as CSSProperties}
       onPointerDown={pan}
+      onDoubleClick={ask}
+      data-focused-plane={piece.id}
       aria-label={piece.name || 'plane'}
     >
       {bare ? <div ref={page} className={styles.page} aria-hidden /> : <div className={styles.focusMarks} style={marks} aria-hidden />}

@@ -1,6 +1,5 @@
 // The agent in presence, LOCAL ONLY (S14, D-312, D-317; agent.md §4.6): while a turn runs, what it reads or changes
-// (a card, a plane, a task, text) gets the agent's marks the way others' selections are drawn (D-272): cyan L's round
-// it (magenta while changing) and a name tag outside its top edge, gliding from thing to thing. Only a thing truly on
+// (a card, a plane, a task, text) is outlined round, as the agent is (D-535), gliding from thing to thing. Only a thing truly on
 // screen gets them: the point at its middle must hit it (not the HUD, the side nav, a panel, nor the canvas picture
 // behind a focus). They go a moment after the turn ends. Nothing is sent: others don't see it yet. Showing it to them
 // needs a presence field under the person's own node (`agent: {state, at}`) and a rule for it in database.rules.json
@@ -56,13 +55,5 @@ export function AgentGhost() {
   // The preview's own marks say where things change; the agent's look-marks would only cover them.
   const previewing = useAgent((s) => s.chat.wf.phase === 'previewing')
   if (!touch || !at || previewing) return null
-  return (
-    <div className={styles.ghost} style={{ left: at.x, top: at.y, width: at.w, height: at.h }} data-kind={touch.kind} aria-hidden>
-      <i />
-      <i />
-      <i />
-      <i />
-      <span className={styles.ghostTag}>agent · {touch.kind === 'change' ? 'changing' : touch.kind === 'ui' ? 'showing' : 'reading'}</span>
-    </div>
-  )
+  return <div className={styles.ghost} data-skin="agent" style={{ left: at.x, top: at.y, width: at.w, height: at.h }} data-kind={touch.kind} aria-hidden />
 }

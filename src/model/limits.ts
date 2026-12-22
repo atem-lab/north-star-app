@@ -119,6 +119,13 @@ export const MENTIONS_MAX = 20
 
 // The agent's notes (D-312): their text goes into every prompt.
 export const AGENT_NOTES_MAX = 8000
+// Why a job paused, as its checklist says it.
+export const JOB_PAUSE_MAX = 200
+// A card's name as a message or the agent's words name it (`[[id|name]]`, model/cardRefs.ts).
+export const CARD_REF_NAME_MAX = 200
+// A recipe the agent was taught, a line of its notes (D-535).
+export const RECIPE_NAME_MAX = 60
+export const RECIPE_STEPS_MAX = 400
 
 // The change log (D-312): kinds and ids in one entry.
 export const CHANGE_IDS_MAX = 100

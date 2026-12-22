@@ -6,6 +6,7 @@
 // reads: uid, title, times, shared, model, turns, summary?) and `…/{id}/content/body` (the turns and the chat's short
 // ids, read when it's opened). Never the key; never a tool's raw result (a step keeps only its label and time); the
 // usage log stays counts only (usage.ts).
+import { cardRefsAsText } from '../model/cardRefs'
 import { JOB_PAUSED_MAX, JOB_TITLE_MAX, MAX_STEPS, type Job } from './job'
 import type { IdsState } from './read/ids'
 import type { AgentTurn, ModelMessage, Transcript } from './contract'
@@ -75,7 +76,7 @@ export type SavedChat = { id: string; summary: ChatSummary; body: ChatBody }
 const bytes = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).length
 
 // The title: the first thing the person asked, on one line.
-export const chatTitle = (ask: string) => cut(ask.replace(/\s+/g, ' ').trim(), CHAT_TITLE_MAX) || 'untitled chat'
+export const chatTitle = (ask: string) => cut(cardRefsAsText(ask).replace(/\s+/g, ' ').trim(), CHAT_TITLE_MAX) || 'untitled chat'
 
 // A turn as kept: texts cut, at most CHAT_STEPS_MAX steps (labels only), no empty fields.
 export function keptTurn(t: SavedTurn): SavedTurn {

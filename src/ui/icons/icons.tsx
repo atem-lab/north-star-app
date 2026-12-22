@@ -46,6 +46,8 @@ export const GuideIcon = () => draw('M6.5 7V4.5L8 3h4l1.5 1.5V8L10 10.5v2', 'M9 
 export const TalkIcon = () => draw('M2.5 3h11v8H8l-3.5 3v-3h-2zM15.5 7h2v7.5H16V17l-3-2.5H8.5')
 // A comment on something (D-167): one bubble, three dots in it.
 export const CommentIcon = () => draw('M2.5 3.5h15v10H9.5L5.5 17v-3.5h-3z', 'M5.5 7.5h2v2h-2zM9 7.5h2v2H9zM12.5 7.5h2v2h-2z')
+// The agent: its orb, two eyes.
+export const AgentIcon = () => draw('M10 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 1 0 0-15z', 'M6.75 8h1.75v4H6.75zM11.5 8h1.75v4H11.5z')
 // A deck (D-251) and Tasks, which shows the decks: columns of cards.
 export const DeckIcon = () => draw('M2.5 2.5h4v3.5h-4zM2.5 8.5h4V12h-4zM8 2.5h4v3.5H8zM8 8.5h4V12H8zM8 14.5h4V18H8zM13.5 2.5h4v3.5h-4z')
 // A timeline (D-262) and a deck's days: tasks along the days from a line.

@@ -17,102 +17,41 @@
   overflow: visible;
 }
 
+/* Each changed thing outlined round (D-535): the agent's shape, so what is only proposed never looks like what is there.
+   Accepted, the thing is the app's own again, square. */
 .mark {
   position: absolute;
   --c: var(--accent-cyan);
-  --len: var(--mark-m-len);
-  --th: var(--mark-m-th);
-  --out: var(--mark-m-sel);
+  --w: var(--line-w-bold);
+  border-radius: var(--ag-round-2);
+  box-shadow: 0 0 0 var(--w) var(--c);
 }
 
 .mark[data-tier='s'] {
-  --len: var(--mark-s-len);
-  --th: var(--mark-s-th);
-  --out: var(--mark-s-sel);
+  border-radius: var(--space-2);
 }
 
 .mark[data-tier='l'] {
-  --len: var(--mark-l-len);
-  --th: var(--mark-l-th);
-  --out: var(--mark-l-sel);
+  border-radius: var(--ag-round);
 }
 
 .mark[data-change='changed'] {
   --c: var(--accent-yellow);
-  /* Lit: a thin wash of the colour over its face, never over its text's contrast (8 %). */
-  background: color-mix(in srgb, var(--accent-yellow) var(--mix-wash), transparent);
-  outline: var(--line-w) solid color-mix(in srgb, var(--accent-yellow) var(--mix-soft), transparent);
-  outline-offset: var(--out);
 }
 
 .mark[data-change='removed'] {
-  --c: var(--accent-magenta);
-}
-
-.mark[data-change='moved'] {
-  --c: var(--accent-cyan);
-}
-
-/* A plane's changes folded into one mark while it's only a picture (agent-bugs 7): its L's and chip, no wash over the
-   whole plane. */
-.mark[data-folded] {
-  background: none;
-  outline: none;
+  --c: var(--danger);
 }
 
 /* A thing gone to another canvas: only a dashed box where it was. */
 .mark[data-change='away'] {
-  --c: var(--accent-cyan);
   border: var(--line-w) dashed color-mix(in srgb, var(--accent-cyan) var(--mix-strong), transparent);
+  box-shadow: none;
 }
 
-.mark[data-change='away'] i {
-  display: none;
-}
-
-.mark i {
-  position: absolute;
-  width: var(--len);
-  height: var(--len);
-  border: 0 solid var(--c);
-}
-
-.mark i:nth-child(1) {
-  top: calc(-1 * var(--out) - var(--th));
-  left: calc(-1 * var(--out) - var(--th));
-  border-width: var(--th) 0 0 var(--th);
-}
-
-.mark i:nth-child(2) {
-  top: calc(-1 * var(--out) - var(--th));
-  right: calc(-1 * var(--out) - var(--th));
-  border-width: var(--th) var(--th) 0 0;
-}
-
-.mark i:nth-child(3) {
-  bottom: calc(-1 * var(--out) - var(--th));
-  right: calc(-1 * var(--out) - var(--th));
-  border-width: 0 var(--th) var(--th) 0;
-}
-
-.mark i:nth-child(4) {
-  bottom: calc(-1 * var(--out) - var(--th));
-  left: calc(-1 * var(--out) - var(--th));
-  border-width: 0 0 var(--th) var(--th);
-}
-
-/* The stepper's item: its L's further out and thicker. */
+/* The stepper's item stands out. */
 .mark[data-current] {
-  --th: calc(var(--mark-m-th) + var(--line-w));
-  --out: var(--mark-m-hover);
-}
-
-.mark[data-current][data-tier='s'] {
-  --out: var(--mark-s-hover);
-}
-
-.mark[data-current][data-tier='l'] {
-  --out: var(--mark-l-hover);
+  --w: var(--space-1);
 }
 
 /* While the stepper is on an item, everything else goes quiet (agent-bugs 3): faint, so the item stands out. */
@@ -137,21 +76,17 @@
   right: 0;
   top: 50%;
   height: 0;
-  border-top: var(--line-w-bold) solid var(--accent-magenta);
+  border-top: var(--line-w-bold) solid var(--danger);
 }
 
-/* The chips, placed by PreviewMarks (outside the top edge at the right end, stacked up when two would meet): the
-   page's colour with a band in the mark's. */
+/* The chips, placed by PreviewMarks (outside the top edge at the right end, stacked up when two would meet): pills, a
+   dot in the mark's colour before the words. */
 .tag,
 .badge,
 .linkTag {
+  composes: chip from './AgentLayer.module.css';
   position: absolute;
   --c: var(--accent-cyan);
-  background: var(--bg);
-  color: var(--fg-strong);
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  white-space: nowrap;
 }
 
 .tag[data-change='changed'],
@@ -164,28 +99,53 @@
 .tag[data-change='removed'],
 .badge[data-change='removed'],
 .linkTag[data-change='removed'] {
-  --c: var(--accent-magenta);
+  --c: var(--danger);
 }
 
-.tag {
+.tag,
+.linkTag {
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  max-width: var(--size-sm);
-  height: var(--control-xs);
-  padding: 0 var(--space-1) 0 0;
-  border: var(--line-w) solid var(--c);
-  line-height: calc(var(--control-xs) - var(--line-w));
-  overflow: hidden;
-  text-overflow: ellipsis;
+  height: var(--control-sm);
+  padding: 0 var(--space-2);
 }
 
-.tag::before {
+.tag::before,
+.linkTag::before {
   content: '';
-  align-self: stretch;
   flex: none;
   width: var(--dot);
+  height: var(--dot);
+  border-radius: var(--radius-full);
   background: var(--c);
+}
+
+.tag s {
+  color: var(--ag-dim);
+}
+
+/* Left out, from the thing itself: the one part of the layer that takes a press. */
+.drop {
+  display: grid;
+  place-items: center;
+  width: var(--space-4);
+  height: var(--space-4);
+  margin-right: calc(-1 * var(--space-1));
+  border-radius: var(--radius-full);
+  color: var(--ag-dim);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.drop:hover {
+  background: var(--ag-p3);
+  color: var(--ag-ink);
+}
+
+.drop svg {
+  width: var(--space-3);
+  height: var(--space-3);
 }
 
 /* A small thing's glyph, inside its own top-right corner (its words on hover). */
@@ -210,7 +170,7 @@
 .ghost {
   position: absolute;
   border: var(--line-w) dashed color-mix(in srgb, var(--accent-cyan) var(--mix-soft), transparent);
-  background: var(--wash-cyan);
+  border-radius: var(--ag-round-2);
 }
 
 .trail {
@@ -229,7 +189,7 @@
 }
 
 .link[data-change='removed'] {
-  stroke: var(--accent-magenta);
+  stroke: var(--danger);
   stroke-dasharray: 6 5;
 }
 
@@ -242,23 +202,16 @@
   stroke-width: 5;
 }
 
-.linkTag {
-  height: var(--control-xs);
-  padding: 0 var(--space-1);
-  border: var(--line-w) solid var(--c);
-  line-height: calc(var(--control-xs) - var(--line-w));
-}
-
 /* `was …` on hover: a small box by the pointer. */
 .was {
   position: absolute;
   max-width: var(--size-md);
-  padding: var(--space-1) var(--space-2);
-  border: var(--line-w) solid var(--line);
-  background: var(--menu);
-  color: var(--fg);
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--ag-round-2);
+  background: var(--ag-p);
+  box-shadow: 0 0 0 var(--line-w) var(--ag-edge), var(--ag-shadow-near);
+  color: var(--ag-ink);
+  font-size: var(--ag-small);
   line-height: var(--lh-body);
 }
 
@@ -267,7 +220,7 @@
 }
 
 .wasHead {
-  composes: label from '../../ui/primitives/Label.module.css';
+  color: var(--ag-dim);
 }
 
 .why {
@@ -275,10 +228,19 @@
 }
 
 .wasMark {
-  color: var(--accent-magenta);
+  color: var(--danger);
 }
 
 /* On the elements themselves (set once per element while the preview is open): removed ones faint. */
 :global([data-preview='removed']) {
   opacity: var(--o-faint);
+}
+
+/* A card proposed is round like the agent; accepted, it turns the app's own shape. */
+:global([data-target^='card:']) {
+  transition: border-radius var(--dur-slow) var(--ease-out);
+}
+
+:global([data-preview='added'][data-target^='card:']) {
+  border-radius: var(--ag-round-2);
 }

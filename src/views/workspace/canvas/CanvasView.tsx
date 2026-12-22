@@ -18,6 +18,7 @@ import { useCommit } from '../../../ui/foundation/useCommit'
 import { canEditIn } from '../../../data/workspaces'
 import { camOf, canvasCenter, fitCanvas, fitInto, fitPlane, setCam, setEditing, setFitter, useCanvasView, type Bounds, type PlaneCam, type ScreenRect } from './viewStore'
 import { useWs, useWsNow } from './context'
+import { askAgentAt } from '../../../state/askAgent'
 import { useBackdropPieces } from '../../../state/backdrop'
 import { FocusedPlane } from './FocusedPlane'
 import { ViewMenu } from './ViewMenu'
@@ -1066,6 +1067,11 @@ export function CanvasView() {
     // Nor through what's live on it, opened onto the canvas (D-228): a double-click there types in a cell.
     if (!hit || hit.closest('button, input, textarea, a, [data-live]')) return
     const id = hit.closest<HTMLElement>('[data-target]')?.dataset.target?.match(/^plane:(.+)$/)?.[1]
+    // Nothing there: the agent comes and asks what goes there (D-535).
+    if (!hit.closest('[data-target], [data-id], [data-task]') && hit.closest('[data-canvas]')) {
+      const [x, y] = canvasToSpace(e.clientX, e.clientY)
+      return askAgentAt({ space: CANVAS, x, y })
+    }
     const p = id && pieces.find((x) => x.id === id)
     if (!p || useCanvasView.getState().editing.includes(p.id)) return
     stopFollowing()

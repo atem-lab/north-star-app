@@ -436,6 +436,12 @@ feature comes back as a piece, and check them with the user then.
 
 ## Agent (planned, docs/specs/agent.md)
 - Catalyst (D-502): `/business-model <website>` reads a company's site (`read_site`, readers held to its domain, Catalyst's evidence rules) and lays its business model out as Datentreiber's canvas, making the card types the six lack; only what the site says.
+- The agent lives beside its panels (D-535, docs/specs/agent-live.md; steps a–d built 2026-12-22; where an older line here
+  says otherwise, this holds): the orb as it is drawn, never inside, under or replaced by a panel, the two moving
+  together and standing beside what is asked about; round, near-black, Figtree, the same in both themes
+  (`data-skin="agent"`, the one exception to D-479); no agent buttons on cards: the orb is taken to them, an empty spot
+  double-clicked; numbers on the cards an answer names, dots for how sure; changes come round and turn square once
+  accepted; two eyes as the one mark for an old conversation (half closed) and for something to say (open).
 - Its mascot (D-407, D-408): 1.0's orb (`AgentOrb`: ASCII sphere, eyes, moods, antics, the `nar` pomegranate), 72 px (`--orb`); always alone in the bottom-right corner, the box closed or open (a press, ⌘J or `/` opens and closes it); the box's `full` has the chats beside the conversation (D-424), the rest D-516's. In light its dots are inked darker and two glyphs heavier at 800 (`--orb-*` tokens), dark as the kit draws it (D-501).
 - The agent (D-312, not started): browser loop as the signed-in person over a shared `src/ops/` layer; map + read
   tools, no vector DB; OpenAI first, the person picks the model, their own keys first, else the workspace's OpenAI key when the owners let them (D-427); every change previewed on
@@ -487,9 +493,7 @@ feature comes back as a piece, and check them with the user then.
   end; what's opened comes to its middle and stays lit with what it's tied to; a card's panel only what it holds, the rest
   in one `Add` row; the right column only the thing you opened, no tabs (D-527). A place's edge, dragged past the
   middle or by its arrows, pushes the canvas off and it is the page: its list stays at the left, what's open beside it,
-  heads on one line, its actions in the spine, how a thing is shown on its dock. The agent is a plain box at the foot's
-  middle (half the window at most, dragged it sticks to a side edge, space sees through it, `full` grows it), the orb
-  always on its own in the corner, saying what it does. On a phone one thing at a time over the HUD's bar, a place's
+  heads on one line, its actions in the spine, how a thing is shown on its dock. The agent is D-535's. On a phone one thing at a time over the HUD's bar, a place's
   tools on it.
 - A place as the page is the whole window but the spine (D-457, D-516); Escape back beside the canvas first; the canvas hidden once covered. Focus's ink is a piece's alone now.
 - Inside each page (D-459): Docs a file explorer (the folder tree always on the left, the path over a list with sorting heads, a document read in the list's place and written there too, `edit` to `done`, D-460; what's dragged onto a folder goes into it and a folder is renamed in the tree; a foot dock); Talk the conversation in the middle with the list and what it's about in its margins, no lines, the prompt a tab on the foot; Tasks a deck's board fitted in the middle with its days under it, one dock, tabs and the find on the breadcrumb's row.
@@ -529,6 +533,7 @@ feature comes back as a piece, and check them with the user then.
 
 ## Rejected: don't propose again
 Tried or asked for and turned down by the user. Details in the log under the D-number.
+- For the agent (D-535): other mascots; an Ask button on or under cards; voice; a sentence built from picks; walking to each card; letting it write without asking.
 - For side panels and the agent (D-516): whole other layouts (book, in place, trail, map, tiles), paper heads everywhere, the canvas kept as a thin strip beside a page, one top bar on every page; the canvas shrinking back while a panel is open; the box folding when the canvas is pressed.
 - On the workspaces page (D-506): a pressed `+ new`/`join` turning into its own field; nudging the field when pressed empty; `join` as a panel under its button; the steps after joining as a row of stages.
 - For a piece (D-503): icon sets solid or two-tone; a lens's link as a hinge, a pin, the family's colour, a ribbon or a tab.

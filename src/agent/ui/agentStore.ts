@@ -52,13 +52,17 @@ import { workspaceKeyFor } from '../../data/workspaceKey'
 import { agreeToLab, answerMove, labStatusOf, pendingOf, serverAgentOn, startRun, stopAfterStep, stopRun, tellRun, tellView, tellWords, watchAccountKeys, watchChatOnServer, watchRun, type Move as RunMove, type PaidBy, type RunEnd, type RunEvent, type Told } from '../../data/agentServer'
 import { startChangeLog, watchChanges, watchMembers, type ChangeEntry } from '../../data/changeLog'
 import { chatsAvailable, deleteChat, listChats, newChatId, openChat as openChatData, renameChat as renameChatData, saveChat, shareChat as shareChatData, type ChatListItem } from '../../data/agentChats'
-import { chatDocs, historyOf, reopenedJob, type ChatCursor, type ChatSummary } from '../chats'
+import { chatDocs, historyOf, reopenedJob, type ChatCursor, type ChatSummary, type SavedTurn } from '../chats'
 import { entriesOf, turnsOf } from './chatEntries'
 
 import type { MemberInfo } from '../read'
 import type { DiffLine } from '../../model/notes'
 import { useDocUi } from '../../views/workspace/documents/Documents'
 import { cut } from '../../model/words'
+import { JOB_PAUSE_MAX } from '../../model/limits'
+import { cardRefText, cardRefsAs, cardRefsAsText } from '../../model/cardRefs'
+import { cardName } from '../../model/cardName'
+import type { Spot } from '../../state/askAgent'
 import { whenWhole } from '../../state/whole'
 import type { CardTypeDoc } from '../../model/ownTypes'
 
@@ -90,7 +94,7 @@ export type Entry =
 // `pay`: who pays for this chat, when the person picked it here (D-434); left out, Settings' choice.
 export type Chat = { id: string; wid: string; model: string; entries: Entry[]; wf: WorkflowState; saved?: ChatSummary | null; from?: string; job?: Job | null; pay?: Pay }
 
-// `box`: over the canvas, where it stands (boxPlace.ts); `full`: the whole window (D-516).
+// `box`: its panel beside the orb (agentPlace.ts, D-535); `full`: its page, the whole window (D-516).
 export type Mode = 'closed' | 'box' | 'full'
 // Asked or opened something: up, as large as it is.
 const shown = (mode: Mode): Mode => (mode === 'closed' ? 'box' : mode)
@@ -103,12 +107,22 @@ export type Touch = { id: string; kind: 'read' | 'change' | 'ui'; at: number }
 
 type Me = { uid: string; name?: string }
 
+// What it stands by (D-535): the cards it's asked about, or the empty spot that was double-clicked; null, its home.
+export type By = { cards: string[] } | { spot: Spot } | null
+
 type AgentState = {
   mode: Mode
   view: View
   wid: string | null
   chat: Chat
   touch: Touch | null
+  by: By
+  // The cards the next words are about, shown as chips over the field.
+  about: string[]
+  // While it works: the whole conversation asked for, not only the line it says.
+  watch: boolean
+  // Said while a job ran, to do once it's over.
+  queue: string[]
   // The saved chats as last listed (null: not listed yet), and whether there are more.
   chats: ChatListItem[] | null
   chatsMore: boolean
@@ -116,6 +130,9 @@ type AgentState = {
   notes: string | null
 }
 
+
+// The cards one message can be about.
+const ABOUT_MAX = 12
 
 // ---- Per chat, outside React: the model's history, the chat's ids, the pending changes, the running turn's abort.
 
@@ -147,7 +164,7 @@ const rtOf = (c: Chat): Runtime => {
   return r
 }
 
-export const useAgent = create<AgentState>(() => ({ mode: 'closed', view: 'chat', wid: null, chat: newChat(''), touch: null, chats: null, chatsMore: false, notes: null }))
+export const useAgent = create<AgentState>(() => ({ mode: 'closed', view: 'chat', wid: null, chat: newChat(''), touch: null, by: null, about: [], watch: false, queue: [], chats: null, chatsMore: false, notes: null }))
 
 const get = () => useAgent.getState()
 const setChat = (f: (c: Chat) => Chat) => {
@@ -157,6 +174,24 @@ const setChat = (f: (c: Chat) => Chat) => {
 }
 const patchEntry = (id: string, f: (e: Entry) => Entry) => setChat((c) => ({ ...c, entries: c.entries.map((e) => (e.id === id ? f(e) : e)) }))
 const push = (e: Entry) => setChat((c) => ({ ...c, entries: [...c.entries, e] }))
+
+// ---- What the words are about (D-535): the cards named after them, `[[id|name]]`, so the saved chat can show and find
+// them; the model hears each by its short id.
+
+const ABOUT = '\nAbout: '
+export function splitAbout(text: string): { words: string; about: { id: string; name: string }[] } {
+  const at = text.lastIndexOf(ABOUT)
+  if (at < 0) return { words: text, about: [] }
+  const about: { id: string; name: string }[] = []
+  cardRefsAs(text.slice(at), (id, name) => (about.push({ id, name }), ''))
+  return about.length ? { words: text.slice(0, at), about } : { words: text, about: [] }
+}
+function withAbout(text: string, ids: string[], wid: string | null) {
+  const cards = wid ? (freshWs(wid)?.cards ?? []) : []
+  const refs = ids.flatMap((id) => cards.filter((c) => c.id === id).map((c) => cardRefText(c.id, cardName(c))))
+  return refs.length ? `${text}${ABOUT}${refs.join(', ')}` : text
+}
+const forModel = (text: string, ids: Ids) => cardRefsAs(text, (id, name) => `${ids.short('card', id)} "${name}"`)
 
 // ---- The model the chat uses
 
@@ -485,7 +520,7 @@ function run(chatId: string, e: Effect) {
     case 'run':
       return void turn(chat, e.text, e.turn)
     case 'steer':
-      if (rt.run && me) return void tellWords(me.uid, rt.run, e.text).catch(() => {})
+      if (rt.run && me) return void tellWords(me.uid, rt.run, cardRefsAsText(e.text)).catch(() => {})
       rt.steer.push(e.text)
       return
     case 'abort':
@@ -578,7 +613,7 @@ async function turn(chat: Chat, text: string, n: number) {
     const m = await makeModel({ model, key, ...(via ? { via } : {}), env, stub, effort: useAgentSettings.getState().effort })
     // A viewer's agent gets no write tool and the read-only note: the loop does it from the actor's role (agent-bugs 18,
     // the evals run the same loop).
-    const r = await runTurn(m, env, TOOLS, rt.history, text, { signal: controller.signal, onEvent: on, turnId: `${chat.id}:${n}`, steer: () => rt.steer.splice(0) })
+    const r = await runTurn(m, env, TOOLS, rt.history, forModel(text, rt.ids), { signal: controller.signal, onEvent: on, turnId: `${chat.id}:${n}`, steer: () => rt.steer.splice(0).map((x) => forModel(x, rt.ids)) })
     rt.history = r.history
     // What the job used (D-328): its budget counts every token of its turns, in and out.
     if (rt.job && rt.job.status !== 'done') jobHost(chat.id, rt).set({ ...rt.job, tokens: rt.job.tokens + r.turn.usage.input + r.turn.usage.output })
@@ -597,7 +632,7 @@ async function turn(chat: Chat, text: string, n: number) {
     rt.steer.splice(0)
     const err = plainError((e as Error)?.message ?? String(e))
     patchEntry(id, (x) => (x.kind === 'agent' ? { ...x, running: false, live: '', error: err.text, ...(err.settings ? { errorSettings: true } : {}), end: 'error' } : x))
-    if (mine()) dispatch({ type: 'fail', error: err.text })
+    if (mine()) failed(chat, err.text)
   } finally {
     rt.abort = null
     // A turn never leaves the person locked out, unless it ended in a preview (which holds its own lock on purpose).
@@ -698,7 +733,7 @@ async function serverTurn(chat: Chat, text: string) {
       const off = [...rt.off]
       const payer = await payerOf(chat, model)
       if (payer.paidBy === 'lab' && !useAgentSettings.getState().lab?.agreed) throw Object.assign(new Error(LAB_FIRST), { settings: true })
-      run = (await startRun({ wid: chat.wid, chatId: chat.id, text, view: viewNow(), model, effort: useAgentSettings.getState().effort, ...payer, ...(off.length ? { off } : {}) })).run
+      run = (await startRun({ wid: chat.wid, chatId: chat.id, text: cardRefsAsText(text), view: viewNow(), model, effort: useAgentSettings.getState().effort, ...payer, ...(off.length ? { off } : {}) })).run
     }
     rt.run = run
     // Joined: the message the run was asked goes in before its answer, as if this tab had sent it.
@@ -838,12 +873,26 @@ function joinServerChat(chat: Chat) {
   })
 }
 
+// A turn that broke (no credit left, no answer): what it had proposed by then still waits in the preview, and its job is
+// paused where it stands, to go on from (D-535), never lost.
+function failed(chat: Chat, why: string) {
+  const rt = rtOf(chat)
+  const pending = pendingCount(rt.changes)
+  dispatch(pending ? { type: 'turn_end', answer: '', pending, end: 'error' } : { type: 'fail', error: why })
+  if (rt.job?.status === 'running') moveJob(chat, { pause: cut(why, JOB_PAUSE_MAX) })
+}
+
 // After a turn (D-328): words the person sent too late for its last step start the next turn; else, with no preview
 // open, a job goes on with its next step or pauses (a preview's job move comes after its apply).
 function afterTurn(chat: Chat, end: TurnEnd) {
   const rt = rtOf(chat)
   const left = rt.steer.splice(0).filter((x) => x.trim())
   const phase = get().chat.wf.phase
+  if (end === 'error') {
+    const last = [...get().chat.entries].reverse().find((e) => e.kind === 'agent')
+    if (rt.job?.status === 'running') moveJob(chat, { pause: cut((last?.kind === 'agent' && last.error) || 'it stopped', JOB_PAUSE_MAX) })
+    return
+  }
   if (left.length) {
     setTimeout(() => get().chat.id === chat.id && dispatch({ type: 'send', text: left.join('\n\n') }), 0)
     return
@@ -923,7 +972,7 @@ export const agentActions = {
     if (s.wid) leave()
     const chat = chats.get(wid) ?? newChat(wid)
     chats.set(wid, chat)
-    useAgent.setState({ wid, chat, mode: 'closed', view: 'chat', touch: null, chats: null, chatsMore: false, notes: null })
+    useAgent.setState({ wid, chat, mode: 'closed', view: 'chat', touch: null, by: null, about: [], watch: false, queue: [], chats: null, chatsMore: false, notes: null })
     watchExtra(wid)
     joinServerChat(chat)
     if (onServer()) refreshLab()
@@ -933,7 +982,7 @@ export const agentActions = {
     void saveNow()
     leave()
     stopExtra()
-    useAgent.setState({ wid: null, mode: 'closed', view: 'chat', touch: null })
+    useAgent.setState({ wid: null, mode: 'closed', view: 'chat', touch: null, by: null, about: [], watch: false, queue: [] })
   },
   open() {
     useAgent.setState({ mode: shown(get().mode) })
@@ -941,19 +990,63 @@ export const agentActions = {
   // The whole window, or the box again (D-516). The saved chats stand beside the conversation there, so the box's own
   // view of them goes back to it.
   full(on: boolean) {
-    useAgent.setState({ mode: on ? 'full' : 'box', ...(on && get().view === 'chats' ? { view: 'chat' as const } : {}) })
+    useAgent.setState({ mode: on ? 'full' : 'box', ...(on ? { by: null } : {}), ...(on && get().view === 'chats' ? { view: 'chat' as const } : {}) })
     if (on) void agentActions.listChats()
   },
+  // Closed, it goes home; what's typed about next starts over.
   close() {
-    useAgent.setState({ mode: 'closed' })
+    useAgent.setState({ mode: 'closed', by: null, about: [], watch: false })
   },
-  send(text: string) {
+  // Taken to a card, or several (D-535): it stands by them and the next words are about them. A finished conversation is
+  // kept and a new one begins; one under way goes on, the cards added to what's said next.
+  askAbout(cards: string[]) {
+    freshStart()
+    useAgent.setState({ mode: 'box', view: 'chat', by: { cards }, about: cards })
+  },
+  askAt(spot: Spot) {
+    freshStart()
+    useAgent.setState({ mode: 'box', view: 'chat', by: { spot }, about: [] })
+  },
+  // Something it noticed, asked about with one press: by its cards, or on its page.
+  askThis(n: { cards: string[]; ask: string }) {
+    if (get().mode !== 'full' && n.cards.length) agentActions.askAbout(n.cards.slice(0, ABOUT_MAX))
+    else useAgent.setState({ about: n.cards.slice(0, ABOUT_MAX) })
+    agentActions.send(n.ask)
+  },
+  standBy(by: By) {
+    useAgent.setState({ by })
+  },
+  // A card pressed while the person writes to it: added to what the words are about, or taken off.
+  point(id: string) {
+    const { about } = get()
+    useAgent.setState({ about: about.includes(id) ? about.filter((x) => x !== id) : [...about, id].slice(-ABOUT_MAX) })
+  },
+  watch(on: boolean) {
+    useAgent.setState({ watch: on })
+  },
+  // Said while a job runs, but for after it.
+  later(text: string) {
     const t = text.trim()
-    if (!t) return
+    if (t) useAgent.setState({ queue: [...get().queue, withAbout(t, get().about, get().wid)], about: [] })
+  },
+  // What waited for the work before it, once that is done.
+  nextInLine() {
+    const { queue, about } = get()
+    if (!queue.length) return
+    useAgent.setState({ queue: queue.slice(1), about: [] })
+    agentActions.send(queue[0])
+    useAgent.setState({ about })
+  },
+  notLater(at: number) {
+    useAgent.setState({ queue: get().queue.filter((_, i) => i !== at) })
+  },
+  send(words: string) {
     const s = get()
+    const t = words.trim() && withAbout(words.trim(), s.about, s.wid)
+    if (!t) return
     const phase = s.chat.wf.phase
     if (phase === 'applying') return
-    useAgent.setState({ mode: shown(s.mode) })
+    useAgent.setState({ mode: shown(s.mode), about: [], view: 'chat' })
     // While it works: steering, handed to the model at its next step (D-328).
     if (phase === 'running') {
       push({ id: uid('you'), kind: 'user', text: t, steer: true })
@@ -1059,7 +1152,7 @@ export const agentActions = {
     leave()
     const chat = newChat(s.wid ?? '')
     chats.set(chat.wid, chat)
-    useAgent.setState({ chat, mode: shown(s.mode), view: 'chat', touch: null })
+    useAgent.setState({ chat, mode: shown(s.mode), view: 'chat', touch: null, watch: false })
   },
   // ---- Saved chats (S16)
   show(view: View) {
@@ -1094,7 +1187,7 @@ export const agentActions = {
     // The job comes back with the chat (D-328); one that was under way waits for the person.
     const job = reopenedJob(got.body.job)
     const chat: Chat = { id: mine ? id : newChatId(s.wid), wid: s.wid, model: got.summary.model, entries: entriesOf(got.body.turns), wf: initialWorkflow(), saved: mine ? got.summary : null, ...(mine ? {} : { from: got.summary.uid }), job }
-    runtimes.set(chat.id, runtime({ history: historyOf(got.body.turns), ids: makeIds(got.body.ids), job }))
+    runtimes.set(chat.id, runtimeOf(got.body.turns, makeIds(got.body.ids), job))
     chats.set(chat.wid, chat)
     useAgent.setState({ chat, view: 'chat', mode: shown(s.mode), touch: null })
     joinServerChat(chat)
@@ -1143,6 +1236,15 @@ export const agentActions = {
     await agreeToLab()
     refreshLab()
   },
+}
+
+const runtimeOf = (turns: SavedTurn[], ids: Ids, job: Job | null) => runtime({ history: historyOf(turns.map((t) => (t.role === 'user' ? { ...t, text: forModel(t.text, ids) } : t))), ids, job })
+
+// A conversation that is over is kept, and the next words begin a new one; one under way, or waiting for an answer, goes on.
+function freshStart() {
+  const { chat } = get()
+  const over = chat.wf.phase === 'idle' || chat.wf.phase === 'applied'
+  if (over && chat.entries.length && (!chat.job || chat.job.status === 'done')) agentActions.newChat()
 }
 
 // Stops the current chat's turn, drops what it had pending and releases every lock (a workspace change, an unmount, a

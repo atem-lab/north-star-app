@@ -1,68 +1,93 @@
-// The agent's orb, always on its own in the bottom-right corner of what's seen of the canvas (D-516; its mascot D-407):
-// with the box closed, open or the whole window. A press (or Enter) opens and closes the box, as ⌘J does. While the
-// agent works the orb says what it is doing; the answer comes in the box. Closed, it goes on saying it, and then that
-// there's something to read. It says nothing that wasn't asked for.
-import { useEffect, useRef, useState, type RefObject } from 'react'
+// The agent's orb (its mascot, D-407), always there and never inside or under anything (D-535; agentPlace.ts moves it).
+// Pressed, or ⌘J, it opens and closes; picked up, it goes where it's put, or is asked about the card it's let go on. A
+// long job is a ring round it with how far it is; it says a word of its own only when something waits for you.
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
 import { useDisplay } from '../../state/display'
-import { usePhone } from '../../ui/foundation/phone'
-import { usePlace } from '../../views/workspace/places/placeStore'
 import { tokenPx } from '../../styles/cssToken'
 import { AgentOrb, type OrbCue, type OrbMood } from './AgentOrb'
+import { pickUpOrb, useAgentPlace, useStroll } from './agentPlace'
 import { useAgent, type Entry } from './agentStore'
 import styles from './AgentCorner.module.css'
 
-type Props = { open: boolean; mood: OrbMood; says?: string; label: string; cue?: OrbCue; ground?: boolean; onPress?: () => void; elRef?: RefObject<HTMLDivElement | null> }
+// `ring`: how much of a job is done, 0 to 1; `low`: it waits (no credit, paused). `pill`: over it; `tag`: under it.
+type Props = {
+  open: boolean
+  mood: OrbMood
+  label: string
+  says?: string
+  pill?: string
+  tag?: string
+  ring?: number
+  low?: boolean
+  held?: boolean
+  peek?: 'top'
+  cue?: OrbCue
+  onPress?: () => void
+  onPick?: (e: ReactPointerEvent<HTMLElement>) => void
+  elRef?: RefObject<HTMLDivElement | null>
+}
 
-// Pure: what it shows is given (the gallery's). `ground`: it stands on the ground, not on the canvas.
-export function CornerOrb({ open, mood, says, label, cue, ground, onPress, elRef }: Props) {
+// Pure: what it shows is given (the gallery's).
+export function CornerOrb({ open, mood, label, says, pill, tag, ring, low, held, peek, cue, onPress, onPick, elRef }: Props) {
   const [hover, setHover] = useState(false)
   const [focused, setFocused] = useState(false)
   const lit = (hover || focused) && mood === 'idle'
   // Drawn again when the interface's size changes (D-417): the orb's canvas is sized in px.
   useDisplay((s) => s.size)
   return (
-    <div ref={elRef} className={styles.corner} data-agent data-sheet data-ground={ground || undefined}>
-      <p className={styles.says} data-on={!!says || undefined} data-narrow={open || undefined} role="status">
+    <div ref={elRef} className={styles.orbit} data-agent data-skin="agent" data-ground data-held={held || undefined}>
+      <span className={styles.floor} aria-hidden />
+      <div className={styles.ball}>
+        {ring !== undefined && <span className={styles.ring} data-low={low || undefined} style={{ ['--done' as string]: ring }} aria-hidden />}
+        <div
+          className={styles.orb}
+          data-learn="agent-orb"
+          role="button"
+          tabIndex={0}
+          aria-label={label}
+          aria-expanded={open}
+          onPointerEnter={() => setHover(true)}
+          onPointerLeave={() => setHover(false)}
+          onPointerDown={onPick}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onClick={onPress}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return
+            e.preventDefault()
+            onPress?.()
+          }}
+        >
+          <AgentOrb size={tokenPx('--orb')} mood={lit ? 'hover' : mood} cue={cue} peek={peek} ground />
+        </div>
+      </div>
+      {pill && <span className={styles.pill}>{pill}</span>}
+      {tag && <span className={styles.tag}>{tag}</span>}
+      <p className={styles.says} data-on={!!says || undefined} role="status">
         {says}
       </p>
-      <div
-        className={styles.orb}
-        data-learn="agent-orb"
-        role="button"
-        tabIndex={0}
-        aria-label={label}
-        aria-expanded={open}
-        onPointerEnter={() => setHover(true)}
-        onPointerLeave={() => setHover(false)}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        onClick={onPress}
-        onKeyDown={(e) => {
-          if (e.key !== 'Enter' && e.key !== ' ') return
-          e.preventDefault()
-          onPress?.()
-        }}
-      >
-        <AgentOrb size={tokenPx('--orb')} mood={lit ? 'hover' : mood} cue={cue} ground={ground} />
-      </div>
     </div>
   )
 }
 
-// What it is doing, from the step under way.
-function doing(entries: Entry[]): string {
+// What it is doing, from the step under way, as one sentence.
+export function doing(entries: Entry[]): string {
   const now = [...entries].reverse().find((e): e is Extract<Entry, { kind: 'agent' }> => e.kind === 'agent' && e.running)
-  if (!now) return ''
+  if (!now) return 'Reading what you have…' // kit-ok: the orb's own words (D-516), its light is the orb's
   const step = [...now.steps].reverse().find((s) => s.running && s.label)
-  return step ? `${step.label}…` : now.live ? 'writing…' : 'thinking…' // kit-ok: the orb's own words (D-516), its light is the orb's and the box's
+  const words = step ? `${step.label}…` : now.live ? 'Writing it down…' : 'Thinking it over…' // kit-ok: the orb's own words (D-516), its light is the orb's
+  return words[0].toUpperCase() + words.slice(1)
 }
 
-export function AgentCorner({ elRef, onPress }: { elRef: RefObject<HTMLDivElement | null>; onPress: () => void }) {
+export function AgentCorner({ elRef, failed, onPress }: { elRef: RefObject<HTMLDivElement | null>; failed?: boolean; onPress: () => void }) {
   const open = useAgent((s) => s.mode !== 'closed')
   const working = useAgent((s) => s.chat.wf.phase === 'running' || s.chat.wf.phase === 'applying')
   const waiting = useAgent((s) => s.chat.wf.phase === 'previewing')
-  const now = useAgent((s) => doing(s.chat.entries))
-  // It finished with the box closed: said until it's opened.
+  const job = useAgent((s) => s.chat.job)
+  const queue = useAgent((s) => s.queue.length)
+  const held = useAgentPlace((s) => !!s.held)
+  const over = useAgentPlace((s) => s.over.length)
+  // It finished with its panel closed: said until it's opened.
   const [ready, setReady] = useState(false)
   const worked = useRef(false)
   useEffect(() => {
@@ -70,23 +95,31 @@ export function AgentCorner({ elRef, onPress }: { elRef: RefObject<HTMLDivElemen
     else if (worked.current && !working) setReady(true)
     worked.current = working
   }, [working, open])
-  // The box opening startles it (1.0's cue, D-095).
-  const [rose, setRose] = useState(0)
-  useEffect(() => void (open && setRose((n) => n + 1)), [open])
-  // On a phone a place open is the whole screen, the ground under the orb.
-  const phone = usePhone()
-  const placed = usePlace((s) => !!s.open)
-  const says = working ? now || 'working…' : open ? undefined : waiting ? 'changes to look at' : ready ? 'your answer is here' : undefined
+  // Opening startles it; let go of, it pulls itself together at once rather than being sad (1.0's cues, D-095).
+  const [cue, setCue] = useState<OrbCue>()
+  const n = useRef(0)
+  useEffect(() => {
+    if (open) return setCue({ kind: 'startled', n: ++n.current })
+    if (!n.current) return
+    const t = setTimeout(() => setCue({ kind: 'free', n: ++n.current }), 90) // tokens-ok: just after its mood changes, or the cue is lost
+    return () => clearTimeout(t)
+  }, [open])
+  useStroll(!open && !working && !waiting && !ready && !held)
+  const live = job && job.status !== 'done' && job.status !== 'planned' ? job : null
+  const done = live ? live.steps.filter((x) => x.state === 'done' || x.state === 'skipped').length : 0
+  const says = held ? (over ? (over > 1 ? `Ask about these ${over}` : 'Ask about this') : undefined) : open ? (failed ? "I couldn't come. Press me again." : undefined) : waiting ? 'Changes to look at' : ready ? 'Your answer is here' : undefined
   return (
     <CornerOrb
       elRef={elRef}
       open={open}
-      mood={working ? 'thinking' : waiting ? 'talking' : open ? 'open' : 'idle'}
-      cue={rose ? { kind: 'startled', n: rose } : undefined}
+      mood={working ? 'thinking' : waiting ? 'talking' : open || held ? 'open' : 'idle'}
+      cue={cue}
+      held={held}
       says={says}
+      {...(live ? { ring: done / live.steps.length, low: live.status === 'paused', pill: [live.status === 'paused' ? `Waiting at ${done} of ${live.steps.length}` : `${done} of ${live.steps.length}`, ...(queue ? [`${queue} next`] : [])].join(' · ') } : {})}
       label={open ? 'Close the agent' : working ? 'The agent, working' : waiting ? 'The agent, changes waiting' : 'Ask the agent'}
-      ground={phone && placed}
       onPress={onPress}
+      onPick={pickUpOrb}
     />
   )
 }

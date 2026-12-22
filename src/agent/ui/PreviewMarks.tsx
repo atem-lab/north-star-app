@@ -29,6 +29,8 @@ import { isReducedMotion } from '../../state/motion'
 import { runCells } from '../../ui/primitives/Appear'
 import { previewState, setBeforeOpen, subscribePreview, type MarkChange, type PreviewState, type Target } from '../preview'
 import styles from './PreviewMarks.module.css'
+import { CloseIcon } from '../../ui/icons/icons'
+import { agentActions } from './agentStore'
 import { tokenPx } from '../../styles/cssToken'
 import { plural } from '../../model/words'
 import { addressNow } from '../../state/address'
@@ -48,7 +50,16 @@ export function stepperMarks(drawn: Drawn[], current: string | null) {
 }
 
 export type Drawn = { key: string; t: Target; r: Rect; ghost?: Rect; line?: [number, number, number, number]; away?: boolean; was: string[]; tag: string; inside?: string[] }
-type Chip = { key: string; d: Drawn; x: number; y: number; text: string; inside: boolean }
+type Chip = { key: string; d: Drawn; x: number; y: number; text: string; inside: boolean; swap?: Swap; drop?: string }
+
+// One thing changed, said as it was and as it is (`testing → validated`, D-535): read off the mark's own words.
+type Swap = { was: string; now: string }
+function swapOf(d: Pick<Drawn, 't' | 'was'>): Swap | undefined {
+  if (d.t.change !== 'changed' || d.was.length !== 1) return undefined
+  const m = /^[^:]+: (.+) → (.+)$/.exec(d.was[0])
+  return m && m[1].length + m[2].length <= SWAP_MAX ? { was: m[1], now: m[2] } : undefined
+}
+const SWAP_MAX = 44 // tokens-ok: longer is read by pointing at it
 
 // Where an element was drawn when the preview opened, relative to the transformed world holding it (so it follows the
 // camera): for tasks moved to another column, bars to other days.
@@ -181,8 +192,9 @@ const same = (a: Drawn[], b: Drawn[]) =>
 
 // The chips placed: a small thing's glyph inside its top-right corner; the rest outside the top edge at the right end,
 // moved up a row while it would meet one already placed.
-const CHIP_H = 17
-const chipW = (text: string) => text.length * 6.6 + 14
+const CHIP_H = 24
+const DROP_W = 18
+const chipW = (text: string, drop?: string) => text.length * 7 + 20 + (drop ? DROP_W : 0)
 const hits = (r: Rect, list: Rect[]) => list.some((p) => r.x < p.x + p.w && r.x + r.w > p.x && r.y < p.y + p.h && r.y + r.h > p.y)
 // `cards`: the boxes of the cards on screen, kept clear by a link's chip (it goes in a gap along its line).
 function placeChips(drawn: Drawn[], cards: Rect[]): Chip[] {
@@ -219,8 +231,11 @@ function placeChips(drawn: Drawn[], cards: Rect[]): Chip[] {
     }
     // Above its top edge at the right end; flipped below when text is there (a heading, the card above); else inside
     // its own top edge. Never on another thing's text, never on another chip.
-    const text = d.tag
-    const w = chipW(text)
+    const swap = swapOf(d)
+    const text = swap ? `${swap.was} → ${swap.now}` : d.tag
+    // Taken out of what's proposed from the thing itself (not from a plane's folded mark: that is many).
+    const drop = d.inside ? undefined : d.t.item
+    const w = chipW(text, drop)
     const x = d.r.x + d.r.w - w
     const others = cards.filter((b) => !(Math.abs(b.x - d.r.x) < 1 && Math.abs(b.y - d.r.y) < 1))
     const tries = [
@@ -230,7 +245,7 @@ function placeChips(drawn: Drawn[], cards: Rect[]): Chip[] {
     const r = tries.find((t) => !hits(t, others) && !meets(t))
     if (r) {
       placed.push(r)
-      out.push({ key: d.key, d, x: r.x, y: r.y, text, inside: false })
+      out.push({ key: d.key, d, x: r.x, y: r.y, text, inside: false, swap, drop })
     } else {
       // No room round it (a dense plane): its glyph on its top-right corner, half in the gap, half in the card's padding,
       // clear of its title; words on hover.
@@ -457,7 +472,7 @@ export function PreviewMarks() {
   const chips = placeChips(drawn, boxes.all)
   const o = (x: number, y: number) => [x - app.x, y - app.y]
   return (
-    <div className={styles.layer} style={{ left: app.x, top: app.y, width: app.w, height: app.h, ...(around ? { clipPath: `path(evenodd, '${around}')` } : {}) }} aria-hidden data-preview-marks>
+    <div className={styles.layer} style={{ left: app.x, top: app.y, width: app.w, height: app.h, ...(around ? { clipPath: `path(evenodd, '${around}')` } : {}) }} aria-hidden data-preview-marks data-skin="agent">
       <svg /* kit-ok: a picture, not an icon: the proposal's lines */ className={styles.lines} width={app.w} height={app.h}>
         {/* A link's stroke never runs over a card's text: masked out where it crosses a card's box. */}
         <defs>
@@ -489,10 +504,6 @@ export function PreviewMarks() {
           <div key={d.key}>
             {d.ghost && <div className={styles.ghost} data-quiet={quiet(d)} style={{ left: d.ghost.x - app.x, top: d.ghost.y - app.y, width: d.ghost.w, height: d.ghost.h }} />}
             <div className={styles.mark} data-change={d.away ? 'away' : d.t.change} data-tier={d.t.tier} data-current={lit} data-quiet={quiet(d)} data-folded={d.inside ? true : undefined} style={{ left: d.r.x - app.x, top: d.r.y - app.y, width: d.r.w, height: d.r.h }}>
-              <i />
-              <i />
-              <i />
-              <i />
               {d.t.change === 'removed' && !d.away && <b className={styles.strike} />}
             </div>
           </div>
@@ -507,7 +518,18 @@ export function PreviewMarks() {
           data-quiet={quiet(c.d)}
           style={{ left: c.x - app.x, top: c.y - app.y }}
         >
-          {c.text}
+          {c.swap ? (
+            <>
+              <s>{c.swap.was}</s> → {c.swap.now}
+            </>
+          ) : (
+            c.text
+          )}
+          {c.drop && (
+            <span className={styles.drop} data-drop title="leave this one out" onPointerDown={(e) => e.stopPropagation()} onClick={() => agentActions.tick(c.drop!, false)}>
+              <CloseIcon />
+            </span>
+          )}
         </span>
       ))}
       {hover && (

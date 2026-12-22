@@ -69,6 +69,22 @@
   --orb-weight: var(--weight-bold);
   --orb-heavier: 0;
 
+  /* The agent's own look, "Gece" (D-535, docs/specs/agent-live.md §3): near-black and one white ink in both themes, round
+     where the app is square, its own letters. Everything it draws reads these through `[data-skin='agent']` (below), so
+     the kit's parts inside it take the look with no look of their own. */
+  --ag-p: #17181c;
+  --ag-p2: #25272d;
+  --ag-p3: #33363e;
+  --ag-ink: #f6f5f2;
+  --ag-dim: #b3b3b8;
+  --ag-on: #111214;
+  --ag-edge: rgba(255, 255, 255, 0.12);
+  --ag-low: #ffab4a; /* its ring while a job waits for something (no credit, a key) */
+  --ag-shadow: 0 18px 50px rgba(0, 0, 0, 0.47);
+  --ag-shadow-near: 0 10px 30px rgba(0, 0, 0, 0.38);
+  --ag-floor: rgba(0, 0, 0, 0.5); /* the orb's shadow on the ground */
+  --ag-font: 'Figtree Variable', var(--font-display);
+
   /* Each card type's colour (D-045, D-326, D-498): src/ui/foundation/cardTone.ts reads these. Light's are the base (D-368,
      made livelier by D-498); dark's are the same hues bright, so a type is one colour in both (idea violet in both). */
   --type-customer: #00eeae;
@@ -249,6 +265,7 @@
 
   /* Motion (D-034, D-035, D-319): every duration has a name. Script reads them from src/ui/foundation/motion.ts (DUR, EASE_POINTS, D-326), held to these by tests/unit/motion.test.ts. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-pop: cubic-bezier(0.2, 0.9, 0.3, 1.15); /* the agent's: out of its orb, a little past and back (D-535) */
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* folding and resizing */
   --ease-wipe: cubic-bezier(0.7, 0, 0.2, 1); /* a button's rule or fill drawn in from the left (D-477, atem-lab.com's) */
   --dur-run: 900ms; /* a working button's rule running once across (D-477) */
@@ -404,6 +421,20 @@
   --control-lg: calc(36px * var(--ui));
   --control-xl: calc(48px * var(--ui));
   --landing-ways: calc(360px * var(--ui)); /* the landing's column of ways in (D-477) */
+  /* The agent's panel and what it says (D-535): how wide, how round, its text. */
+  --ag-w: calc(404px * var(--ui));
+  --ag-w-wide: calc(600px * var(--ui));
+  --ag-says-w: calc(330px * var(--ui));
+  --ag-round: calc(28px * var(--ui));
+  --ag-round-2: calc(17px * var(--ui));
+  --ag-pill: calc(99px * var(--ui));
+  --ag-text: calc(15px * var(--ui));
+  --ag-small: calc(13.5px * var(--ui));
+  --ag-title: calc(18px * var(--ui));
+  --ag-lead: calc(22px * var(--ui));
+  --ag-hero: calc(42px * var(--ui));
+  --ag-num: calc(32px * var(--ui));
+  --ag-ring: calc(4px * var(--ui)); /* the job's ring round the orb */
   /* The agent's mascot, the orb (D-407): its sphere's size; its canvas bleeds past it for what floats round it. */
   --orb: calc(72px * var(--ui));
   --agent-w: calc(680px * var(--ui)); /* the agent's box at the foot's middle (D-516) */
@@ -461,6 +492,53 @@
   --piece-name-far: calc(18px * var(--ui));
   /* A section's name on a canvas is never smaller on the screen than this, always a step over the pieces' it holds (D-379). */
   --section-name-far: calc(24px * var(--ui));
+}
+
+/* The agent's skin (D-535): the app's tokens take the agent's values inside it, so a Button, a Field or a list there is
+   the kit's, drawn in the agent's look. */
+[data-skin='agent'] {
+  color-scheme: dark;
+  --bg: var(--ag-p);
+  --bg-raised: var(--ag-p2);
+  --line: var(--ag-edge);
+  --line-hover: var(--ag-p3);
+  --fg: var(--ag-ink);
+  --fg-strong: var(--ag-ink);
+  --fg-muted: var(--ag-dim);
+  --fg-dim: var(--ag-dim);
+  --fg-faint: var(--ag-dim);
+  --placeholder: var(--ag-dim);
+  --accent-cyan: var(--ag-ink);
+  --on-accent: var(--ag-on);
+  --state-hover: var(--ag-p3);
+  --state-press: var(--ag-p3);
+  --state-row: var(--ag-p2);
+  --state-pick: var(--ag-p2);
+  --state-focus: var(--ag-p3);
+  --button-go: var(--ag-ink);
+  --button-go-ink: var(--ag-on);
+  --button-rest: var(--ag-p2);
+  --button-rule: 0px;
+  --button-case: none;
+  --button-text: var(--ag-text);
+  --button-h: calc(36px * var(--ui));
+  --button-pad: var(--space-4);
+  --font-display: var(--ag-font);
+  --font-control: var(--ag-font);
+  --weight-control: 600;
+  --weight-control-go: 600;
+  --stretch-control: normal;
+  --stretch-control-go: normal;
+  --track-control: 0;
+  --radius-chip: var(--ag-pill);
+  --radius-control: var(--ag-pill);
+  --radius-box: var(--ag-round-2);
+  --radius-menu: var(--ag-round-2);
+  --radius-window: var(--ag-round);
+  font-family: var(--ag-font);
+  font-size: var(--ag-text);
+  line-height: var(--lh-body);
+  color: var(--ag-ink);
 }
 
 /* Light theme (D-069), set on <html> by src/state/theme.ts. Mirror a change to what WebGL also draws (bg, accents, night)

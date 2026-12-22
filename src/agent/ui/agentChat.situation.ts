@@ -12,7 +12,7 @@ async function ask(s: Steps, words: string) {
 }
 const button = (s: Steps, words: string) => s.read((w) => [...document.querySelectorAll('button')].some((b) => b.textContent?.trim() === w), words)
 
-// The card of the job's step `n` whole over the box, the box not the whole window, its arrows and `apply` in sight.
+// The card of the job's step `n` whole clear of the panel, the panel not the whole window, its arrows and `apply` in sight.
 function clear(n: number) {
   const box = document.querySelector('[data-learn=agent-box]')!.getBoundingClientRect()
   const inSight = (e?: Element | null) => {
@@ -23,7 +23,7 @@ function clear(n: number) {
   const apply = [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'apply')
   const cards = [...document.querySelectorAll('[data-target^="card:"]')].filter((c) => c.textContent?.includes(`Idea ${n} from the job`))
   const card = cards[cards.length - 1]?.getBoundingClientRect()
-  return box.top > 0 && inSight(document.querySelector('[aria-label="The next change"]')) && inSight(apply) && !!card && card.width > 1 && card.top >= 0 && card.bottom <= box.top
+  return box.top > 0 && inSight(document.querySelector('[aria-label="The next change"]')) && inSight(apply) && !!card && card.width > 1 && card.top >= 0 && (card.bottom <= box.top || card.right <= box.left || card.left >= box.right)
 }
 
 // The same on a desk and a phone.

@@ -25,6 +25,8 @@
 //             after the apply the app goes on with the next step by itself.
 //   web       "web demo" (D-360) → searches the web twice (made-up pages) and answers with linked sources, so the
 //             search lines and the sources list can be seen without a key.
+//   answer    "answer demo" (D-535) → three numbered findings on cards of the first plane, how sure each is, choices to
+//             press and something it learned.
 //   demo      "preview demo: <kind>" (S15's screenshots) → one `change` with a batch that touches that kind on the
 //             "Pazar" fixture (cards, links, text, matrix, table, deck, timeline, pieces, canvases, places, or flow:
 //             a bit of everything), then says what's in the preview.
@@ -59,7 +61,7 @@ const TYPES = ['customer', 'problem', 'competitor', 'idea', 'feature'] as const
 
 const STOP = new Set('a an the and or of to in on for with is are was were be do does did what which who whom how many much our we us my me i you it its this that these those there any all have has had about from by as at show tell list give find please can could would should will'.split(' '))
 
-export type Script = 'refuse' | 'plan' | 'go' | 'edit' | 'question' | 'demo' | 'remember' | 'skill' | 'job' | 'web'
+export type Script = 'refuse' | 'plan' | 'go' | 'edit' | 'question' | 'demo' | 'remember' | 'skill' | 'job' | 'web' | 'answer'
 
 const PLAN_MARK = 'Say go, or tell me what to change in the plan.'
 const JOB_MARK = 'Say go and I will do it step by step: each step waits in the preview for you.'
@@ -70,6 +72,7 @@ export function pickScript(ask: string, before = ''): Script {
   const a = ask.toLowerCase()
   if (/^\s*preview demo\b/.test(a)) return 'demo'
   if (/^\s*web demo\b/.test(a)) return 'web'
+  if (/^\s*answer demo\b/.test(a)) return 'answer'
   if (/^\s*job demo\b/.test(a) || /^(the changes were applied \(\d+\)\. |the preview holds the steps so far and waits until every step is done\. )?go on with step \d+/.test(a)) return 'job'
   if (before.includes(JOB_MARK) && /^\s*(go|yes|ok|okay|do it|go ahead|sure)\b/.test(a)) return 'job'
   // S17: a `/` command, or "go"/"yes" after a skill's plan (devStubSkills.ts).
@@ -156,6 +159,21 @@ function nextStep(env: Env, ask: string, step: number, results: { name: string; 
   const kind = pickScript(ask, before)
   // A refusal's first line, with the one under it when that says the reason.
   const why = (t: string) => t.split('\n').slice(0, /:\s*$/.test(t.split('\n')[0]) ? 2 : 1).join(' ').replace(/[.\s]+$/, '')
+  if (kind === 'answer') {
+    const ws = clean(env.getWs())
+    const on = ws.cards.filter((c) => hasRole(c.type, 'pain')).slice(0, 3).map((c) => env.ids.short('card', c.id))
+    const sure = ['{data: none of its evidence is from a buyer}', '{links: no idea solves it}', '{guess: nobody wrote it down}']
+    return {
+      answer: [
+        'Three problems are weaker than they look:',
+        on.map((id, i) => `${i + 1}. ${id} rests on what one person said ${sure[i]}`).join('\n'),
+        'Which should we test first?',
+        ...on.slice(0, 2).map((id) => `> ${titleOf(env, id).replace(/"/g, '')}`),
+        '> All of them',
+        'remember: we test with office workers before anyone else',
+      ].join('\n\n'),
+    }
+  }
   if (kind === 'web')
     return {
       answer: [

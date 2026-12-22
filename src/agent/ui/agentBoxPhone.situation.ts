@@ -15,13 +15,13 @@ const situations: Situation[] = [
     page: 'workspace',
     path: '/workspaces/pazar?agentStub=1&agent=open',
     given: { device: 'phone' },
-    sees: 'The box at the foot, over the paper bar and beside the orb; neither covers the bar or the other.',
+    sees: 'The panel at the foot, over the paper bar, the orb on top of it; none covers another.',
     steps: async (s) => {
       await s.until('the bar should come', () => s.read(() => !!document.querySelector('[data-phone-bar]')))
-      await s.until('the box should stand over the bar, beside the orb', async () => {
+      await s.until('the box should stand over the bar, under the orb', async () => {
         const b = await s.read(box)
-        const at = await s.read((sel) => ({ bar: document.querySelector('[data-phone-bar]')!.getBoundingClientRect().top, orb: document.querySelector(sel)!.getBoundingClientRect().left }), ORB)
-        return !!b && b.bottom <= at.bar && b.right <= at.orb && b.left >= 0
+        const at = await s.read((sel) => ({ bar: document.querySelector('[data-phone-bar]')!.getBoundingClientRect().top, orb: document.querySelector(sel)!.getBoundingClientRect().bottom }), ORB)
+        return !!b && b.bottom <= at.bar && at.orb <= b.top && b.left >= 0
       })
     },
     from: 'D-516',

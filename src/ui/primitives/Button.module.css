@@ -24,17 +24,17 @@
   height: var(--_h);
   padding: 0 var(--_pad);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-control);
   background: none;
   color: var(--fg-dim);
   font: inherit;
   font-family: var(--font-control);
-  font-size: calc(0.875 * var(--text-xs));
+  font-size: var(--button-text, calc(0.875 * var(--text-xs)));
   font-weight: var(--weight-control);
   font-stretch: var(--stretch-control);
   line-height: var(--lh-none);
   letter-spacing: var(--track-control);
-  text-transform: uppercase;
+  text-transform: var(--button-case, uppercase);
   text-decoration: none; /* drawn as a link (`href`) too */
   /* One verb, one line: a narrow row never breaks a button in two. */
   white-space: nowrap;
@@ -43,6 +43,11 @@
     color var(--dur-spring) var(--ease-wipe),
     background-color var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease-out);
+}
+
+/* In a skin that fills its plain buttons (the agent's, D-535) this is the fill at rest; none everywhere else. */
+:where(.button:not([data-icon], [data-link], [data-tone], [data-tick], [data-cell], [data-row], [role], [aria-pressed])) {
+  background: var(--button-rest, none);
 }
 
 /* The rule under the words: from one side padding to the other, drawn in from the left. */
@@ -198,6 +203,7 @@
   flex: none;
   width: var(--tick-box);
   height: var(--tick-box);
+  border-radius: var(--radius-chip);
   box-shadow: inset 0 0 0 var(--line-w-bold) currentColor;
   opacity: var(--o-dim);
 }

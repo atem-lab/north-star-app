@@ -9761,3 +9761,21 @@ back; one at a time (D-527); planes and lenses keep their focus. (3) The piece's
 **Alternatives.** S, T, K, B; R1 (one column of fixed width), R2 (a stack with spines as tabs: it would undo D-527's
 one thing), full page as today; the spine's tools outside the piece, or always wide (the content never covered).
 **Not yet.** Built in four steps (island.md §4).
+
+### D-535 · 2026-12-22 · Agreed (the user's picks from `.demo/agent-live/`): the agent a character living beside its panels, round and dark
+**Context.** The user wanted every part of the agent looked at again: "bambaşka bir experience sunduğu da belli olsun".
+A first page of 46 separate options was turned down (one pick a heading, no way to see picks together, new mascots: "şu
+anki benim hoşuma gidiyor"); a second, one working agent over the real app with every feature a switch, was picked
+from with comments. Answers Q-044.
+**Decision.** docs/specs/agent-live.md. (1) The orb as it is drawn, always there, never inside, under or replaced by a
+panel; the pair moves together and stands beside what it's asked about. (2) Its own look, "Gece": near-black, round,
+Figtree, a white main button, the same in both themes, set by `data-skin="agent"` and `--ag-*`; the one exception to
+D-479's square screen. (3) No agent buttons on cards ("her yeri ai buttonları ile doldurmak istemiyorum"): the orb is
+taken to a card or to the picked ones, an empty spot is double-clicked, a card pressed while writing joins. (4) Numbers
+on the canvas for the cards an answer names, three dots for how sure. (5) Changes come round and turn square once
+accepted. (6) One mark, two eyes, for an old conversation (half closed) and for something to say (open): "aradaki farkı
+anlayabilelim". (7) A job that ends while its person is away writes to them in Talk and leaves the eyes on the card.
+**Changes.** D-516's box at the foot's middle that sticks to an edge, D-520's chat layout, D-408's orb fixed in its
+corner. Kept: space sees through it, `full`, Escape in steps, the preview before anything is written.
+**Alternatives.** Listed as turned down in the spec's §3.
+**Not yet.** Steps (e)–(h) of the spec's §6; a pass over the looks alone, with the user, after them.

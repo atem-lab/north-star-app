@@ -9,3 +9,9 @@ export const anthropicCode = part('anthropic', 'opened', () => import('./anthrop
 // Dev only: the stub that answers without a model. Declared only in dev, so the app's build has no file of it
 // (tests/unit/devStub.test.ts holds that).
 export const devStubCode = import.meta.env.DEV ? part('agent dev stub', 'opened', () => import('./devStub'), { waits: { as: 'caller', says: 'nothing: dev only' }, fails: { as: 'caller', says: 'nothing: dev only' } }) : null
+
+// What stands beside the orb and its page (D-535): asked for ahead once the workspace is whole, so opening it is at once.
+export const agentPanel = part('agent panel', 'opened', () => import('./ui/AgentPanel'), {
+  waits: { as: 'caller', says: 'the orb, awake, until its panel comes' },
+  fails: { as: 'caller', says: 'the orb says it couldn’t come, and pressed again it tries again' },
+})

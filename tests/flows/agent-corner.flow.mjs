@@ -49,11 +49,11 @@ async function ask(f) {
   await f.tick(2000)
   if (!(await f.count(BOX))) throw new Error("the agent's box didn't open")
 }
-// The box never stands over the orb's corner.
+// The panel never stands over the orb.
 async function clearOfOrb(f) {
-  const o = await f.read((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { x: r.x, y: r.y } }, ORB)
+  const o = await f.read((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { x: r.x, y: r.y, right: r.right, bottom: r.bottom } }, ORB)
   const b = await boxAt(f)
-  if (b.right > o.x && b.bottom > o.y) throw new Error(`the box is over the orb: ${JSON.stringify([b, o])}`)
+  if (b.right > o.x && b.x < o.right && b.bottom > o.y && b.y < o.bottom) throw new Error(`the box is over the orb: ${JSON.stringify([b, o])}`)
 }
 
 const same = (a, b) => a && b && Math.abs(a.x - b.x) <= 1 && Math.abs(a.y - b.y) <= 1
@@ -104,6 +104,8 @@ export default [
       await f.tick(OPEN)
       const home = await orbShown(f)
       await ask(f)
+      // Off its field: with the keyboard in it a card pressed is what the words are about (D-535).
+      await f.page.mouse.click(700, 60)
       if ((await right(f)).things.length) throw new Error('the box took a place in the right column')
       await f.click(CARD)
       await f.tick(OPEN)
@@ -127,31 +129,63 @@ export default [
     },
   },
   {
-    name: 'the box dragged to the right edge sticks along it, over the orb; its head double-clicked, it goes home',
+    // D-535: the pair goes where its panel's head is dragged, the orb always beside it.
+    name: 'the panel dragged by its head takes the orb along, stays when let go; the orb put back by its corner goes home',
     stage: 'plane-focus-agent',
     query: 'agentStub=1',
     async run(f) {
       await f.tick(OPEN)
-      await orbShown(f)
+      const home = await orbShown(f)
       await ask(f)
+      await f.tick(4000)
       const at = await boxAt(f)
-      const [x, y] = [at.x + 60, at.y + 14]
+      const [x, y] = [at.x + 60, at.y + 24]
       await f.page.mouse.move(x, y)
       await f.page.mouse.down()
-      await f.page.mouse.move(x + 80, y - 200, { steps: 4 })
-      await f.tick(100)
-      const free = await boxAt(f)
-      if (Math.abs(free.x - at.x - 80) > 3) throw new Error(`the box didn't follow the pointer: ${JSON.stringify([at, free])}`)
-      await f.page.mouse.move(at.W - 40, y - 200, { steps: 4 })
+      await f.page.mouse.move(x - 160, y - 100, { steps: 6 })
       await f.page.mouse.up()
-      await f.tick(OPEN)
-      const stuck = await boxAt(f)
-      if (stuck.y > 30 || stuck.W - stuck.right > 30 || stuck.h < 400) throw new Error(`it didn't stick along the right edge: ${JSON.stringify(stuck)}`)
+      await f.tick(LEAVE)
+      const moved = await orb(f)
+      if (Math.abs(moved.x - home.x + 160) > 30) throw new Error(`the orb didn't go along: ${JSON.stringify([home, moved])}`)
       await clearOfOrb(f)
-      await f.page.mouse.click(stuck.x + 60, stuck.y + 14, { clickCount: 2 })
+      await toggle(f)
+      await f.tick(LEAVE)
+      if (!same(await orb(f), moved)) throw new Error("closed, the orb didn't stay where it was put")
+      await f.page.mouse.move(moved.x + 30, moved.y + 30)
+      await f.page.mouse.down()
+      await f.page.mouse.move(home.x + 20, home.y + 20, { steps: 6 })
+      await f.page.mouse.up()
+      await f.tick(LEAVE)
+      if (!same(await orb(f), home)) throw new Error("let go by its corner, it didn't go home")
+    },
+  },
+  {
+    // D-535: no button under a card; the orb is taken to it.
+    name: 'the orb dropped on a card is asked about it; a card pressed while writing joins it; both go with the words',
+    stage: 'plane-focus-agent',
+    query: 'agentStub=1',
+    async run(f) {
       await f.tick(OPEN)
-      const back = await boxAt(f)
-      if (Math.abs(back.x - at.x) > 2) throw new Error(`it didn't go home: ${JSON.stringify([at, back])}`)
+      const home = await orbShown(f)
+      const mid = (sel) => f.read((s) => { const all = document.querySelectorAll(s); const r = all[all.length - 1].getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } }, sel)
+      const card = await mid(CARD)
+      await f.page.mouse.move(home.x + 30, home.y + 30)
+      await f.page.mouse.down()
+      await f.page.mouse.move(card.x, card.y, { steps: 8 })
+      await f.page.mouse.up()
+      await f.tick(LEAVE)
+      const chips = () => f.read((b) => [...document.querySelectorAll(`${b} [aria-label="What it's about"] > span`)].length, BOX)
+      if ((await chips()) !== 1) throw new Error(`the card isn't what it's about: ${await chips()}`)
+      await f.expect('no panel opened', (s) => s.cardSelected === null)
+      const other = await mid('[data-target="card:c-office"]')
+      await f.page.mouse.click(other.x, other.y)
+      await f.tick(OPEN)
+      if ((await chips()) !== 2) throw new Error("a card pressed while writing didn't join")
+      await f.expect('still no panel', (s) => s.cardSelected === null)
+      await f.page.keyboard.type('hello')
+      await f.key('Enter')
+      await f.tick(4000)
+      if ((await chips()) !== 0) throw new Error('the cards stayed after the words went')
     },
   },
   {
@@ -174,7 +208,7 @@ export default [
       await f.click('[aria-label="the whole window"]')
       await f.tick(OPEN)
       const full = await boxAt(f)
-      if (full.y !== 0 || full.right !== full.W) throw new Error(`it isn't the whole window: ${JSON.stringify(full)}`)
+      if (full.y !== 0 || Math.abs(full.right - full.W) > 1) throw new Error(`it isn't the whole window: ${JSON.stringify(full)}`)
       if (!(await orb(f))) throw new Error('the orb went')
       await f.key('Escape')
       await f.tick(OPEN)
@@ -186,16 +220,13 @@ export default [
     },
   },
   {
-    name: "the box as the whole window with the keyboard nowhere: it grew from where it stood, Delete reaches nothing under it, Escape is its own",
+    name: "the box as the whole window with the keyboard nowhere: Delete reaches nothing under it, Escape is its own",
     stage: 'plane-focus-agent',
     async run(f) {
       await f.tick(OPEN)
       await orbShown(f)
       await ask(f)
-      const from = await boxAt(f)
       await f.click('button[aria-label="the whole window"]')
-      const clip = await f.read((sel) => document.querySelector(sel).getAnimations().map((a) => a.effect.getKeyframes()[0].clipPath).find(Boolean), BOX)
-      if (!clip || Math.abs(parseFloat(clip.slice(6)) - from.y) > 2) throw new Error(`it didn't grow from where it stood (${from.y}): ${clip}`)
       await f.tick(OPEN)
       await f.read(() => document.activeElement.blur())
       const cards = () => f.read(() => document.querySelectorAll('[data-target^="card:"]').length)

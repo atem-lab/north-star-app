@@ -1,6 +1,6 @@
 # The agent's inner screen: five directions, to be talked over later
 
-Status: parked by the user, 2026-12-19 ("şimdilik normal chat ui ı kalsın"). The chat stays as it is; nothing here is
+Status: answered by D-535 ([agent-live.md](agent-live.md)), 2026-12-22; kept for what was tried. Before: parked by the user, 2026-12-19 ("şimdilik normal chat ui ı kalsın"). The chat stays as it is; nothing here is
 agreed or built. Open question Q-044; on the to-do list in memory-bank/state.md since 2026-12-20. The box, its places, the orb and the whole window are settled (D-516,
 [panels.md](panels.md)); this is only what is drawn inside them.
 

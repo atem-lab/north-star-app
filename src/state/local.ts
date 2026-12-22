@@ -49,8 +49,8 @@ export const KEY = {
   agentEffort: 'north-star.agent.effort',
   agentModels: 'north-star.agent.models',
   agentPay: 'north-star.agent.pay',
-  // Where the agent's box was last stuck (D-516): `left` or `right`; none, the middle of the foot.
-  agentDock: 'north-star.agent.dock',
+  // Where the agent's orb stands when it is by nothing (D-535), from the corner: `dx,dy`; none, the corner.
+  agentHome: 'north-star.agent.home',
   agentServer: 'north-star.agent.server',
   agentUsage: 'north-star.agent.usage.v1',
   // Dev only: the agent's scripted stub without a key.

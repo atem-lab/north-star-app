@@ -1,217 +1,9 @@
-/* The agent's box (D-516, docs/specs/panels.md): plain, dark, square, a thin edge. Where it stands is written on it by
-   boxPlace.ts (`--box-left`…); grown to the whole window it is this file's alone. The orb is AgentCorner's. Inter throughout,
-   no mono (D-495). Tokens only; light under [data-theme='light']. */
-
-.box {
-  position: fixed;
-  left: var(--box-left, 0px);
-  top: var(--box-top, auto);
-  bottom: var(--box-foot, 0px);
-  z-index: calc(var(--z-panel) + 1);
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  width: var(--box-w, var(--agent-w));
-  max-height: var(--box-max, none);
-  border: var(--line-w) solid var(--line-hover);
-  background: linear-gradient(var(--wash-2), var(--wash-2)), var(--bg-raised);
-  box-shadow: var(--piece-shadow);
-  color: var(--fg);
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  line-height: var(--space-4);
-  transition:
-    left var(--dur-slow) var(--ease-out),
-    width var(--dur-slow) var(--ease-out),
-    bottom var(--dur-slow) var(--ease-out),
-    opacity var(--dur-fast) var(--ease-out);
-}
-
-.box:focus-within {
-  border-color: var(--fg-dim);
-}
-
-.box[data-moving] {
-  transition: none;
-  user-select: none;
-}
-
-/* Space held: what's behind it is seen, and pressed. */
-.box[data-through] {
-  opacity: var(--o-through);
-  pointer-events: none;
-}
-
-/* A job's steps over the prompt take from the conversation's room, never more of the canvas. */
-.box:is([data-dock='home'], [data-dock='free']):not([data-full]) {
-  max-height: min(var(--box-max, 100vh), 58vh);
-}
-
-.box:is([data-dock='home'], [data-dock='free']):not([data-full]) .job {
-  max-height: 24vh;
-}
-
-/* The whole window but the spine (a phone's bar at the foot). */
-.box[data-full] {
-  left: var(--sheet-rail-w);
-  top: 0;
-  right: 0;
-  bottom: var(--foot-bar);
-  width: auto;
-  max-height: none;
-  border: 0;
-  background: var(--bg);
-  box-shadow: none;
-  transition: none;
-}
-
-/* On a phone a panel on the right is the whole screen: the box waits under it, as it was. */
-@media (max-width: 640px) {
-  :global(html:has([data-sheet][data-side='right']:not([data-leaving]))) .box {
-    visibility: hidden;
-  }
-}
-
-:global(html[data-motion='reduced']) .box {
-  transition: none;
-}
-
-/* Where it would stick, while it's dragged there. */
-.landing {
-  position: fixed;
-  z-index: var(--z-panel);
-  box-sizing: border-box;
-  height: auto;
-  min-height: var(--size-xs);
-  border: var(--line-w) solid var(--accent-cyan);
-  background: var(--wash-cyan);
-  pointer-events: none;
-}
-
-/* Its head: what the chat is about, the model, the tools; dragged by it. */
-.head {
-  position: relative;
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-2) var(--space-1) var(--space-4);
-  touch-action: none;
-}
-
-.box:not([data-full]) .head {
-  cursor: grab;
-}
-
-.box[data-moving] .head {
-  cursor: grabbing;
-}
-
-.grip {
-  position: absolute;
-  top: var(--space-1);
-  left: calc(50% - var(--space-4));
-  width: var(--space-8);
-  height: var(--line-w-bold);
-  background: var(--line-hover);
-}
-
-.head:hover .grip,
-.box[data-moving] .grip {
-  background: var(--fg-dim);
-}
-
-.title {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--fg-muted);
-  font-size: var(--text-xs);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.tools {
-  flex: none;
-}
-
-.model {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--fg-dim);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+/* The agent's conversation (AgentLog.tsx) and its marks on the canvas (AgentGhost.tsx). In its skin (tokens.css, D-535):
+   round, its own letters, its own ink. Tokens only. */
 
 /* `apply · 2 deletes`: the deletes said strongest (the cell is the go's cyan, D-344). */
 .applyDeletes {
   font-weight: var(--weight-bold);
-}
-
-/* The conversation; in the whole window the saved chats on its left, and the conversation as wide as it reads well. */
-.page {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-}
-
-.box[data-full] .head {
-  border-bottom: var(--line-w) solid var(--line);
-}
-
-.pageChats {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  width: var(--size-sm);
-  min-height: 0;
-  padding: var(--space-4) var(--space-4) var(--space-3);
-  border-right: var(--line-w) solid var(--line);
-  overflow: hidden;
-}
-
-/* No room for the two side by side. */
-@media (max-width: 760px) {
-  .pageChats {
-    display: none;
-  }
-}
-
-.pageTalk {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-}
-
-.box[data-full] .pageTalk > * {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: calc(var(--size-xl) + 2 * var(--space-12));
-  margin-inline: auto;
-}
-
-/* ---- The log */
-
-.log {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--space-4);
-  min-height: 0;
-  padding: var(--space-2) var(--space-4) var(--space-4);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-/* At the foot's middle (and let go free) a long conversation stops here and scrolls, so the canvas stays seen. */
-.box:is([data-dock='home'], [data-dock='free']):not([data-full]) .log {
-  max-height: 46vh;
-}
-
-.box[data-full] .log {
-  padding-top: var(--space-8);
 }
 
 /* The person's message, at the right. */
@@ -219,8 +11,9 @@
   align-self: flex-end;
   max-width: 80%;
   margin-top: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  background: var(--wash-3);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--ag-round-2);
+  background: var(--ag-p2);
 }
 
 .you:first-child {
@@ -314,7 +107,7 @@
 
 /* What the model said between its steps (`Adding the idea to p3.`). */
 .say {
-  padding: var(--space-half) 0 var(--space-half) var(--space-5);
+  padding: var(--space-half) 0 var(--space-half) var(--space-6);
   color: var(--fg-muted);
   font-family: var(--font-display);
   font-size: var(--text-xs);
@@ -431,63 +224,6 @@
   color: var(--fg-muted);
 }
 
-/* ---- The empty chat */
-
-.empty {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.emptyLead {
-  margin: 0;
-  color: var(--fg-strong);
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-medium);
-  line-height: var(--lh-snug);
-  letter-spacing: var(--track-title);
-}
-
-/* What to ask first, a row each. */
-.asks {
-  display: flex;
-  flex-direction: column;
-}
-
-.ask {
-  padding: var(--space-2) var(--space-3);
-  margin: 0 calc(-1 * var(--space-3));
-  border: 0;
-  background: none;
-  color: var(--fg);
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  line-height: var(--lh-body);
-  text-align: left;
-  cursor: pointer;
-}
-
-.ask:hover,
-.ask:focus-visible {
-  background: var(--state-row);
-  color: var(--fg-strong);
-  outline: none;
-}
-
-.skills {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1);
-  margin: 0 calc(-1 * var(--space-3));
-}
-
-.skillMore {
-  padding-inline: var(--space-3);
-  color: var(--fg-dim);
-}
-
 .changes {
   display: flex;
   flex-direction: column;
@@ -503,7 +239,6 @@
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
 }
-
 
 
 .changesState {
@@ -531,17 +266,14 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
-  padding: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--ag-round-2);
 }
 
 /* A notes change (S16): its diff on a line of its own under the row, the tick beside the row's words. */
 .item[data-diff] {
   flex-wrap: wrap;
   align-items: baseline;
-}
-
-.item + .item {
-  border-top: var(--line-w) solid var(--line);
 }
 
 /* The drawn signs beside words, a capital's height as on a button. */
@@ -647,11 +379,9 @@
   color: var(--fg-strong);
 }
 
-/* The stepper's change: a cyan bar on its left, as a prompt row's. */
+/* The stepper's change: filled. */
 .item[data-current] {
-  box-shadow: inset var(--line-w-bold) 0 0 var(--accent-cyan);
-  padding-left: var(--space-1);
-  background: var(--wash-2);
+  background: var(--ag-p2);
 }
 
 .changesNote {
@@ -676,8 +406,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-  padding-top: var(--space-2);
-  border-top: var(--line-w) solid var(--line);
 }
 
 .changesHint {
@@ -732,56 +460,18 @@
   color: var(--accent-yellow);
 }
 
-/* ---- The foot: the prompt and the scope line */
-
-.foot {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4) var(--space-3);
-  border-top: var(--line-w) solid var(--line);
-}
-
-.prompt {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  padding: var(--space-1) 0;
-  color: var(--fg-strong);
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  line-height: var(--lh-body);
-  cursor: text;
-}
-
-/* No sign before what's typed. */
-.prompt > span:empty {
-  display: none;
-}
-
-/* The prompt grows with its text up to here, then scrolls. */
-.prompt textarea {
-  max-height: 30vh;
-  font: inherit;
-}
-
 /* The apply button's box: the preview finds the button in it to focus (Button takes no ref). */
 .applyBox {
   display: contents;
 }
 
 
-
+/* Who pays, and what's left (PaySwitch). */
 .scopeRow {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
-}
-
-.scopeRow > :last-child {
-  flex: none;
 }
 
 .scope {
@@ -794,90 +484,22 @@
   white-space: nowrap;
 }
 
-.scopeLabel {
-  margin-right: 1ch;
-}
-
-.scopeHere {
-  color: var(--accent-cyan);
-}
-
-/* The agent's local presence, drawn like others' selections (D-272): cyan L's round what it looks at, its name on a tag
-   outside the top edge at the right end (a piece's name is cut into the left of its top edge), gliding there. */
+/* What it looks at while it works, outlined round, gliding from thing to thing (AgentGhost.tsx). */
 .ghost {
   position: fixed;
-  z-index: calc(var(--z-panel) + 1);
+  z-index: var(--z-panel);
+  border-radius: var(--ag-round-2);
+  box-shadow: 0 0 0 var(--line-w-bold) var(--ag-ink);
   pointer-events: none;
   transition:
     left var(--dur-glide) var(--ease-out),
     top var(--dur-glide) var(--ease-out),
     width var(--dur-glide) var(--ease-out),
     height var(--dur-glide) var(--ease-out);
-  --ghost: var(--accent-cyan);
-}
-
-.ghost[data-kind='change'] {
-  --ghost: var(--accent-magenta);
 }
 
 :global(html[data-motion='reduced']) .ghost {
   transition: none;
-}
-
-.ghost i {
-  position: absolute;
-  width: var(--mark-m-len);
-  height: var(--mark-m-len);
-  border: 0 solid var(--ghost);
-}
-
-.ghost i:nth-child(1) {
-  top: calc(-1 * var(--space-1));
-  left: calc(-1 * var(--space-1));
-  border-width: var(--line-w-bold) 0 0 var(--line-w-bold);
-}
-
-.ghost i:nth-child(2) {
-  top: calc(-1 * var(--space-1));
-  right: calc(-1 * var(--space-1));
-  border-width: var(--line-w-bold) var(--line-w-bold) 0 0;
-}
-
-.ghost i:nth-child(3) {
-  bottom: calc(-1 * var(--space-1));
-  right: calc(-1 * var(--space-1));
-  border-width: 0 var(--line-w-bold) var(--line-w-bold) 0;
-}
-
-.ghost i:nth-child(4) {
-  bottom: calc(-1 * var(--space-1));
-  left: calc(-1 * var(--space-1));
-  border-width: 0 0 var(--line-w-bold) var(--line-w-bold);
-}
-
-/* The tag: the page's colour with a band in the agent's, so it reads in both themes. */
-.ghostTag {
-  position: absolute;
-  right: calc(-1 * var(--space-1));
-  bottom: calc(100% + var(--space-2));
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: 0 var(--space-1) 0 0;
-  border: var(--line-w) solid var(--ghost);
-  background: var(--bg);
-  color: var(--fg-strong);
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  line-height: var(--lh-snug);
-  white-space: nowrap;
-}
-
-.ghostTag::before {
-  content: '';
-  align-self: stretch;
-  width: var(--dot);
-  background: var(--ghost);
 }
 
 /* ---- The `/` menu (S17): the skills in the prompt look (D-222), right above the prompt it narrows. */
@@ -900,26 +522,112 @@
   font-size: var(--text-sm);
 }
 
-/* The menu takes its room in the foot (the log above shrinks), so it never lies over a half row. */
-.foot .skillAnchor {
-  height: auto;
-}
-
-.foot .skillMenu {
-  position: relative;
-  max-height: min(40vh, var(--menu-h));
-}
-
 /* In the person's message: the skill they started with, as a chip. */
 .skillChip {
   display: inline-block;
   margin-right: var(--space-half);
   padding: 0 var(--space-2);
+  border-radius: var(--ag-pill);
   background: var(--wash-3);
   color: var(--fg-strong);
   font-size: var(--text-xs);
   line-height: var(--lh-body);
   vertical-align: var(--line-w);
+}
+
+/* What the message was about: its cards, under the words. */
+.aboutSent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+/* How sure a line is: quiet, after it. */
+.sure {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: var(--space-2);
+  color: var(--fg-dim);
+  font-size: var(--text-xs);
+}
+
+.bullet .sure {
+  display: flex;
+  margin: var(--space-half) 0 0;
+}
+
+.sureDots {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-half);
+}
+
+.sureDots i {
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: var(--radius-full);
+  background: var(--ag-p3);
+}
+
+.sureDots i[data-on] {
+  background: var(--ag-ink);
+}
+
+/* A finding's number, as it stands on its card. */
+.bullet[data-num] {
+  gap: var(--space-2);
+}
+
+.bullet[data-num] + .bullet[data-num] {
+  margin-top: var(--space-2);
+}
+
+.bullet[data-num] .num {
+  display: grid;
+  place-items: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border-radius: var(--radius-full);
+  background: var(--ag-ink);
+  color: var(--ag-on);
+  font-size: var(--ag-small);
+  font-weight: var(--weight-bold);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.learned {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--ag-round-2);
+  background: var(--ag-p2);
+}
+
+.learned p {
+  margin: 0;
+}
+
+.learned span {
+  color: var(--fg-dim);
+}
+
+.whyNot,
+.keepWay {
+  display: flex;
+  flex-basis: 100%;
+  gap: var(--space-2);
+}
+
+.keepWay > * {
+  flex: 1;
 }
 
 /* ---- The job (D-328): a big job's plan as a live checklist above the prompt */
@@ -929,9 +637,10 @@
   flex-direction: column;
   gap: var(--space-2);
   max-height: var(--menu-h);
-  padding: var(--space-1) 0 var(--space-3);
+  padding: var(--space-3) var(--space-4);
   overflow-y: auto;
-  border-bottom: var(--line-w) solid var(--line);
+  border-radius: var(--ag-round-2);
+  background: var(--ag-p2);
   font-family: var(--font-display);
   font-size: var(--text-xs);
 }

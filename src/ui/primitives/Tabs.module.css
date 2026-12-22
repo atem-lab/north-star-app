@@ -78,6 +78,7 @@
 .row[data-boxed] {
   gap: 0;
   border: var(--line-w) solid var(--line-hover);
+  border-radius: var(--radius-control);
 }
 
 .row[data-boxed] .option {

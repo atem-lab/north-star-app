@@ -68,9 +68,6 @@ _Q-042 (card types made by people) was answered by D-499._
 
 _Q-043 (media: pictures, video, sites and embeds) was answered by D-514: the user took the recommendations._
 
-### Q-044 · later · The agent's inner screen
-Five directions tried (clean chat, shown on the canvas, a page for every answer, the bench, the work you gave it). The
-user, 2026-12-19: the normal chat stays for now, these are kept to look at and talk over later. What each is, with its
-cost, and the preview: docs/specs/agent-inside.md. **Recommendation:** on the canvas in the box, a page in the whole window.
+_Q-044 (the agent's inner screen) was answered by D-535: the user's own picks from `.demo/agent-live/`._
 
 _Q-045 (media M5: a site's picture, kept over time) was answered by D-526: the user took the recommendations._
