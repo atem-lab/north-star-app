@@ -17,7 +17,7 @@ import { linkTone } from '../plane/PlaneLinks'
 import { clipboard, copyThese, deleteHere, onPlane, groupThese, pasteCopies, pasteSame, selectedIds, setSelection } from './selection'
 import { foldsOf } from '../../../model/cardInside'
 import { bundleOf } from '../../../model/packs'
-import { addableTypes, holderType, holderTypes, firstOwnType, isKnownType, typeCan, typeDef, typeWord } from '../../../model/cardTypes'
+import { addableTypes, type CardTypeDef, holderType, holderTypes, firstOwnType, isKnownType, typeCan, typeDef, typeWord } from '../../../model/cardTypes'
 import { TypeIcon } from '../../../ui/icons/types'
 import { plural } from '../../../model/words'
 import { createElement } from 'react'
@@ -75,7 +75,7 @@ function several(c: Ctx, n: number): PromptEntry[] {
           ...(packable.length && holderTypes().length
             ? [
                 { key: 'group', heading: 'group as' },
-                ...holderTypes().map((t) => ({ key: t.id === holderType().id ? 'pkg' : `group-${t.id}`, label: typeWord(t.id), quick: true, face: true, icon: createElement(TypeIcon, { name: t.icon }), letter: t.letter || undefined, tone: t.tone, onSelect: () => setSelection([groupThese(c.wid, t.id, packable)]) })),
+                ...holderTypes().map((t) => ({ ...typeFace(t), group: undefined, key: t.id === holderType().id ? 'pkg' : `group-${t.id}`, onSelect: () => setSelection([groupThese(c.wid, t.id, packable)]) })),
                 { key: 'acts', heading: '' },
               ]
             : []),
@@ -201,7 +201,7 @@ function emptyItems(c: Ctx): PromptEntry[] {
       ? [{ key: 'same', label: `the same ${clipboard.cards.length > 1 ? `${clipboard.cards.length} cards` : 'card'} here`, icon: icon(LinkIcon), onSelect: () => pasteSame(c.wid, c.plane, { cards: c.all, places: c.places, edges: c.edges }, [x, y]) }]
       : []),
     // A card of each type, side by side (D-482); the head says it goes where you pressed.
-    ...addableTypes().filter((t) => !t.abilities.holds).map((t) => ({ key: t.id, label: typeWord(t.id), quick: true, face: true, group: bundleOf(t), icon: createElement(TypeIcon, { name: t.icon }), letter: t.letter || undefined, tone: t.tone, onSelect: () => void card(t.id) })),
+    ...addableTypes().filter((t) => !t.abilities.holds).map((t) => ({ ...typeFace(t), key: t.id, onSelect: () => void card(t.id) })),
     // What holds cards, as in the `+` (D-531): its frame drawn, so not where you pressed.
     ...holderEntries(c.plane),
     { key: 'text', heading: 'text' },
@@ -217,18 +217,15 @@ function emptyItems(c: Ctx): PromptEntry[] {
   ]
 }
 
+// A type as a menu shows it: a small card face in its colour under its bundle's name (D-482, D-530).
+const typeFace = (t: CardTypeDef) => ({ label: typeWord(t.id), quick: true, face: true, group: bundleOf(t), icon: createElement(TypeIcon, { name: t.icon }), letter: t.letter || undefined, tone: t.tone })
+
 // The types that hold cards (D-531), as the `+` and the plane's right-click offer them: each draws its frame on the
 // plane, the cards wholly inside going in (DrawSection).
 export const holderEntries = (plane: string): PromptEntry[] =>
   holderTypes().map((t) => ({
+    ...typeFace(t),
     key: t.id === holderType().id ? 'package' : t.id,
-    label: typeWord(t.id),
-    quick: true,
-    face: true,
-    group: bundleOf(t),
-    icon: createElement(TypeIcon, { name: t.icon }),
-    letter: t.letter || undefined,
-    tone: t.tone,
     hint: 'draw',
     onSelect: () => useCanvasView.setState({ packing: { plane, type: t.id }, drawing: null }),
   }))
