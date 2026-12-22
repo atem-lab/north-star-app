@@ -148,7 +148,8 @@ export function CardTypeWindow({ pack, own, uses, stored, edit, cards = [], rows
       flush
       className={styles.window}
     >
-      <div className={styles.body} data-whole={mapped || bringing || using || undefined}>
+      {/* Each change here is one of the workspace's undo steps: ⌘Z takes it back without closing (useEditKeys). */}
+      <div className={styles.body} data-whole={mapped || bringing || using || undefined} data-undo={edit ? true : undefined}>
         {using ? (
           uses
         ) : mapped ? (
