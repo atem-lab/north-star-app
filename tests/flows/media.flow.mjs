@@ -923,4 +923,69 @@ name: 'media 23 a piece beside the canvas stands still at the window’s right e
       if (!card.card || !/Pricing plan/.test(card.text) || !/Word document/i.test(card.text) || !/\d+ B/.test(card.text) || !card.download) throw new Error(`no file card: ${JSON.stringify(card)}`)
     },
   },
+  {
+    name: 'media 25 a link card’s `use it here` takes a real click on the canvas: nothing over it, the site used',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      await paste(f, { text: 'https://example.com/' })
+      await f.until('its card', async () => (await media(f)).some((t) => t.includes('A page on example.com')))
+      await f.page.keyboard.press('Escape')
+      await f.page.keyboard.press('0')
+      await f.tick(1500)
+      const hit = (word) =>
+        f.read((w) => {
+          const b = [...document.querySelectorAll('[data-kind="media"] button, [data-kind="media"] a')].find((x) => new RegExp(w, 'i').test(x.innerText))
+          if (!b) return null
+          const r = b.getBoundingClientRect()
+          const x = r.x + r.width / 2
+          const y = r.y + r.height / 2
+          const top = document.elementFromPoint(x, y)
+          return { x, y, on: b.contains(top), top: `${top?.tagName}.${String(top?.className).slice(0, 40)}` }
+        }, word)
+      const use = await hit('use it here')
+      if (!use?.on) throw new Error(`something is over \`use it here\`: ${JSON.stringify(use)}`)
+      await f.page.mouse.click(use.x, use.y)
+      // Used where it stands, or beside the canvas while it's too small on the screen to be used there (D-534).
+      await f.until('used', () => f.read(() => !!document.querySelector('[data-kind="media"] iframe, [data-media-side] iframe')), 10000)
+    },
+  },
+  {
+    name: 'media 26 with one piece beside the canvas, another opened takes its place at once; the cursor over it is no hand',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      await paste(f, { text: 'https://example.com/' })
+      await f.until('its card', async () => (await media(f)).some((t) => t.includes('A page on example.com')))
+      await f.page.keyboard.press('Escape')
+      await f.tick(1200)
+      await paste(f, { text: 'https://example.org/' })
+      await f.until('the second card', async () => (await media(f)).length === 2)
+      await f.page.keyboard.press('Escape')
+      await f.page.keyboard.press('0')
+      await f.tick(1500)
+      const open = async (n) => {
+        const at = await f.read((i) => { const r = document.querySelectorAll('[data-kind="media"]')[i].getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 3 } }, n)
+        await f.page.mouse.click(at.x, at.y, { button: 'right' })
+        await f.until('its menu', () => f.read(() => !!document.querySelector('[data-key="focus"]')))
+        await f.tick(400)
+        await f.click('[data-key="focus"]')
+      }
+      const shown = () => f.read(() => [...document.querySelectorAll('[data-media-side]')].map((e) => e.getAttribute('aria-label')))
+      await open(0)
+      await f.until('the first beside', async () => (await shown()).length === 1)
+      const first = (await shown())[0]
+      const cursor = await f.read(() => getComputedStyle(document.querySelector('[data-media-side]')).cursor)
+      if (cursor === 'grab' || cursor === 'grabbing') throw new Error(`the pointer over the pane is a hand (${cursor}): nothing there is dragged`)
+      // The canvas casts no shadow on it (found in testing, light theme): the sheet's shadow is cut at its right edge.
+      await f.tick(800)
+      const rim = await f.read(() => getComputedStyle(document.querySelector('body > [data-sheet][aria-hidden]:last-of-type')).clipPath)
+      if (/-/.test(rim)) throw new Error(`the canvas's shadow falls on the pane (the rim's clip ${rim})`)
+      await f.tick(1500)
+      const other = await f.read((t) => [...document.querySelectorAll('[data-kind="media"]')].findIndex((e) => !e.innerText.includes(t)), first)
+      await open(other)
+      await f.tick(300)
+      await f.until('the other in its place', async () => { const s = await shown(); return s.length === 1 && s[0] !== first })
+    },
+  },
 ]

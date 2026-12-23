@@ -41,18 +41,20 @@ type Props = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
   working?: boolean
   // Closes (`onClose`) when a column opened on the other side would leave less canvas between them than a panel is wide.
   givesWay?: boolean
+  // Level with the canvas: no shadow cast on it (D-534, a media piece beside the canvas).
+  level?: boolean
   children: ReactNode
   'data-learn'?: string
 }
 
-export function EdgeColumn({ side = 'right', offset = '0px', width, label, onClose, givesWay, escape = true, portal = true, elRef, behind, working, className, style, children, ...rest }: Props) {
+export function EdgeColumn({ side = 'right', offset = '0px', width, label, onClose, givesWay, level, escape = true, portal = true, elRef, behind, working, className, style, children, ...rest }: Props) {
   const own = useRef<HTMLElement>(null)
   const root = elRef ?? own
   const [present, safeToRemove] = usePresence()
   // Leaving, it hears Escape no more: the next one is for what's under it (a plane's focus).
   useEscapeLayer(() => onClose?.(), { on: escape && !!onClose && !behind && present, root })
   // One behind another takes no room of its own: the one in front says how wide the column is.
-  useSheetColumn(root, side, present && !behind, givesWay ? onClose : undefined)
+  useSheetColumn(root, side, present && !behind, givesWay ? onClose : undefined, level)
   // Leaving: the sheet travels back over it first (Sheet.module.css's time), then it goes. The clock starts once, when it
   // starts leaving: `safeToRemove` is a new function on every draw of what holds it, and a holder that draws more often
   // than that time (a card's panel while the view glides home) kept it from ever going (tests/unit/edgeColumnLeaves).

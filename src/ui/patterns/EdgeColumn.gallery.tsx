@@ -29,6 +29,15 @@ export default example({
         </EdgeColumn>
       ),
     },
+    'level (D-534)': {
+      size: 'full',
+      render: () => (
+        <EdgeColumn label="a level column" onClose={none} level>
+          <PanelHead kind="right" onClose={none} />
+          <p style={body}>Level with the canvas: no shadow falls on it, as a media piece opened beside the canvas.</p>
+        </EdgeColumn>
+      ),
+    },
     'left, narrower': {
       size: 'full',
       render: () => (

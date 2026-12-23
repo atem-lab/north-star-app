@@ -560,7 +560,8 @@ export function MediaSide({ onWhole }: { onWhole: (piece: WithId<Piece>) => void
   useEffect(() => {
     if (id && whole && !d) closeSide()
   }, [id, d, whole])
-  return <AnimatePresence>{piece && d && <Side key={piece.id} piece={piece} d={d} onWhole={onWhole} />}</AnimatePresence>
+  // One column whatever it shows: another piece opened takes this one's place in it at once (found in testing).
+  return <AnimatePresence>{piece && d && <Side key="side" piece={piece} d={d} onWhole={onWhole} />}</AnimatePresence>
 }
 
 function Side({ piece, d, onWhole }: { piece: WithId<Piece>; d: WithId<Doc>; onWhole: (piece: WithId<Piece>) => void }) {
@@ -574,8 +575,8 @@ function Side({ piece, d, onWhole }: { piece: WithId<Piece>; d: WithId<Doc>; onW
   useOpened({ id: me, kind: 'media', name: d.title }, true)
   useEffect(() => useRightColumn.subscribe((s) => void (s.front && s.front !== me && closeSide())), [me])
   return (
-    <EdgeColumn side="right" width={w} label={d.title} onClose={closeSide} className={styles.sideLayer}>
-      <DocPane id={d.id} focus={{ piece, onUnfocus: closeSide, onWhole: () => (closeSide(), onWhole(piece)) }} box={{ x: 0, y: 0, w, h: area.h }} first={false} />
+    <EdgeColumn side="right" width={w} label={d.title} onClose={closeSide} className={styles.sideLayer} level>
+      <DocPane key={d.id} id={d.id} focus={{ piece, onUnfocus: closeSide, onWhole: () => (closeSide(), onWhole(piece)) }} box={{ x: 0, y: 0, w, h: area.h }} first={false} />
       <DragLine at="x" style={{ left: 0 }} onDrag={(ev) => dragSide((window.innerWidth - ev.clientX) / window.innerWidth)} onEnd={keepSide} onDoubleClick={() => (dragSide(0.5), keepSide())} label="Canvas and what is beside it" />
     </EdgeColumn>
   )

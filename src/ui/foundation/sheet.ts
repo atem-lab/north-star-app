@@ -24,7 +24,7 @@ import styles from './Sheet.module.css'
 type Side = 'right' | 'left'
 
 // Each docked column by its side, and what closes it when it gives way to one opened on the other side.
-const columns = new Map<HTMLElement, { side: Side; way: { current?: () => void } }>()
+const columns = new Map<HTMLElement, { side: Side; way: { current?: () => void }; level: boolean }>()
 let rails = 0
 let spines = 0
 let layers: HTMLElement[] | null = null
@@ -93,7 +93,10 @@ function measure() {
   // the window's edge covers them, as it always did.
   const railW = tokenPx('--sheet-rail-w')
   let covered = false
-  for (const [el, { side }] of columns) {
+  // A level column on the right (D-534: a media piece beside the canvas) has no shadow cast on it.
+  let level = false
+  for (const [el, { side, level: flat }] of columns) {
+    if (side === 'right' && flat) level = true
     const r = el.getBoundingClientRect()
     if (side === 'right') right = Math.max(right, window.innerWidth - r.left)
     else {
@@ -126,6 +129,7 @@ function measure() {
   setPageValue('--sheet-x1', `${x1}px`)
   tell({ x0, x1 })
   setPageValue('--sheet-rail', `${rail}px`)
+  setPageValue('--sheet-rim-right', level ? '0px' : '-100vmax')
   setPageValue('--sheet-cut', `${cut}px`)
   railGround(rail > 0)
   for (const el of layers) {
@@ -168,13 +172,14 @@ function makeRoom(side: Side) {
 
 // A docked column is on the ground while `present` (false as soon as it starts leaving, so the sheet comes back as it
 // breaks apart, not after). `givesWay`: how it closes when one opened on the other side leaves too little canvas.
-export function useSheetColumn(ref: RefObject<HTMLElement | null>, side: Side, present = true, givesWay?: () => void) {
+// `level`: the canvas beside it casts no shadow on it (D-534).
+export function useSheetColumn(ref: RefObject<HTMLElement | null>, side: Side, present = true, givesWay?: () => void, level = false) {
   const way = useRef(givesWay)
   way.current = givesWay
   useLayoutEffect(() => {
     const el = ref.current
     if (!el || !present) return
-    columns.set(el, { side, way })
+    columns.set(el, { side, way, level })
     watch?.observe(el)
     measure()
     makeRoom(side)
@@ -183,7 +188,7 @@ export function useSheetColumn(ref: RefObject<HTMLElement | null>, side: Side, p
       watch?.unobserve(el)
       measure()
     }
-  }, [ref, side, present])
+  }, [ref, side, present, level])
 }
 
 // The workspace's spine (D-496): a rail that is always there, its width the sheet's left edge even with no column.

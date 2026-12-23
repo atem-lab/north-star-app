@@ -384,6 +384,12 @@
   margin-top: auto;
 }
 
+/* Its `use it here` and `open` take the pointer while the rest of the piece is still the canvas's (D-532; found in
+   testing: a click went to the piece under them). */
+.linkFoot :is(a, button) {
+  pointer-events: auto;
+}
+
 .linkFoot > .linkHost {
   flex: 1;
   min-width: 0;
@@ -511,4 +517,9 @@
    the canvas that moves aside for it. */
 .sideLayer {
   overflow: hidden;
+}
+
+/* Nothing in it is dragged: the pointer is the page's, never the canvas's hand (found in testing). */
+.sideLayer [data-media-side] {
+  cursor: auto;
 }

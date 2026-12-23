@@ -54,7 +54,8 @@
   bottom: var(--foot-bar);
   z-index: calc(var(--z-panel) + 1);
   /* Its shadow falls on a column, never on the rail's tools: cut at the rail's edge. */
-  clip-path: inset(0 -100vmax 0 calc(var(--sheet-rail, 0px) - var(--sheet-x0, 0px)));
+  /* Nor on a level column on the right (D-534): cut at the sheet's right edge. */
+  clip-path: inset(0 var(--sheet-rim-right, -100vmax) 0 calc(var(--sheet-rail, 0px) - var(--sheet-x0, 0px)));
   box-shadow: var(--sheet-cast) var(--sheet-shade);
   opacity: 0;
 }
