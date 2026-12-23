@@ -4,6 +4,7 @@ import type { Situation, Steps } from '../../situations/situation'
 
 const AT = '/workspaces/pazar?agentStub=1'
 const INPUT = '[data-agent-input]'
+const DUE = /(is|tasks are) due\./
 
 const askIt = async (s: Steps, words: string) => {
   await s.until('its field should have the keyboard', () => s.read((q) => (document.querySelector<HTMLElement>(q)?.focus(), !!document.activeElement?.closest(q)), INPUT))
@@ -26,9 +27,10 @@ const situations: Situation[] = [
     given: { kept: { 'north-star.agent.morning:pazar': JSON.stringify({ day: '2026-01-01', at: 1 }) } },
     sees: 'By the orb, what of yours is due since you were last here, with "Show me" and "Later".',
     steps: async (s) => {
-      await s.sees('tasks are due')
+      // One task or two, by the computer's time zone.
+      await s.until('it should say what is due', async () => DUE.test(await s.text()))
       await s.press('Later')
-      await s.until('the note should go', async () => !(await s.text()).includes('tasks are due'))
+      await s.until('the note should go', async () => !DUE.test(await s.text()))
       s.check('it should be kept as read today', await s.read(() => !localStorage.getItem('north-star.agent.morning:pazar')?.includes('2026-01-01'))) // kit-ok: what the browser kept, read by the check
     },
     from: 'D-535',

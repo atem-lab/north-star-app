@@ -163,6 +163,8 @@ export function useAgentPlaced({ layer, orb, beside }: Refs) {
       goalWas = goal
       const [k, c] = held ? HAND : FREE
       at = stepSpring(at, goal, dt, k, c)
+      // A window made narrower takes it along at once: never out of it while it springs back.
+      if (!held) at.x = Math.min(at.x, window.innerWidth - size)
       const t = hop.t0 < 0 ? 1 : (now - hop.t0) / HOP_MS
       const up = t < 1 ? Math.sin(Math.PI * t) * Math.min(HOP_AT, hop.far * 0.16) : 0
       // Stretched along its way as it hurries.
