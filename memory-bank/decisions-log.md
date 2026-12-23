@@ -9783,3 +9783,25 @@ its person sends it, in their name as "From my agent: …"; the message about a 
 Its Firestore rule (`about`, `made`, `told` on a chat) and RTDB rule (`agent` in presence) deployed 2026-12-23.
 **Not yet.** A pass
 over the looks alone, with the user. "Away" is a hidden tab until the server's agent is on (D-434).
+
+### D-536 · 2026-12-23 · Agreed (the user: "önerdiğin yönde ilerleyelim", from `.demo/card-depth/`): cards that contain and count
+**What.** Card types get depth from abilities any type can switch on, not from more types: a card *contains* (parts,
+members, a list, progress from what is inside) and *counts* (facts worked out from what is linked to it or inside it, a
+number opening the cards behind it), and knows its *stage* and for how long. Every ability is open to anyone making a
+type or a bundle (an accelerator gets every switch our bundles use); none ships without its stored form, window switch,
+agent words and lesson. One truth: every value is set, worked out or suggested, never two at once; a count never
+overwrites a set value; only an offer on entering a stage writes other cards (previewed, one undo step); links flag,
+constraints warn. No formulas, rule builders, status-writing rules, blocking validators, outside sync or free faces.
+**Why.** The user, 2026-12-23: cards barely differ, a bundle's type is a name and fields; "cardlara 3. boyutu ve depthi
+kazandırıp cidden fonksiyonaliteyi ileri taşıyacak şeyler", encapsulation and abstraction as the difference from Miro;
+features like holding cards or parts rather than more types; a connected system ("bir ontoloji kurmayalım mı?"); as
+configurable as possible ("bir accelarator kendi bundle'ını oluşturacak ve ona bütün kabiliyetleri sunmak istiyorum").
+Two rounds of research (docs/specs/card-depth.md).
+**Alternatives.** A the card counts, B the card proves, C the card contains (picked C with A's counts, the
+recommendation); bundle types first and own types later (the first round, turned down by the user's configurability).
+**Open questions settled** (the recommendations): offers always previewed; person fields after their privacy rule; one
+currency per workspace; bundles shared by link first; an accelerator sees its founders' workspaces only by their
+owners' opt-in, its own decision later; the server works out only stage times and dates at first.
+**Plan.** docs/specs/card-abilities.md: eight steps (a stage with meanings, date and money, counted facts, contains for
+every type, the bundles' own, the agent, parity, taught); then offers, targets, saved questions, person fields, scores,
+a page inside, each its own plan.

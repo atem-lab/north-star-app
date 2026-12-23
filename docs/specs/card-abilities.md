@@ -1,0 +1,70 @@
+# Cards that contain and count (D-536)
+
+_Agreed 2026-12-23 (the user: "önerdiğin yönde ilerleyelim", after `.demo/card-depth/`). The research behind it, two
+rounds of eight agents: [card-depth.md](card-depth.md). This page is what we build and in what order._
+
+## What holds after this
+
+- **Depth comes from abilities, not from more types.** A card *contains* (parts, members, a list, progress from what
+  is inside) and *counts* (facts worked out from what is linked to it or inside it, each number opening the cards
+  behind it), and knows its **stage** and for how long.
+- **Every ability is open to anyone making a type or a bundle.** An accelerator making its own bundle gets every switch
+  our Product, Research and Sales bundles use; nothing is ours alone. No ability ships without four things: how it is
+  stored on a type, its switch in the card types window, the agent's words for it, and its lesson (a parity test holds
+  this). The Founder six move onto the same abilities later; until then a test keeps them from drifting further.
+- **One truth: every value is set, worked out or suggested, never two at once.**
+  - *Set*: stored once on the card, shown in every view. A deck drop, a panel edit and an accepted agent proposal are
+    sets. A count never overwrites a set value.
+  - *Worked out*: computed when read, from links, members, parts, evidence or rows. Never stored, always current
+    everywhere, follows undo. A deck refuses a drop on a worked-out value and says why.
+  - *Suggested*: shown beside a set value when a worked-out one disagrees; one press sets it.
+- **What may write other cards:** only an *offer* on entering a stage (later, its own step): always previewed, each card
+  untickable, one batch and one undo step, never starting another. Along links a change *flags* (a lamp), it never changes
+  another card's status. Constraints warn, never block.
+- **No** formulas or rule builders, no rule that writes a status, no blocking validators, no two-way sync with outside
+  tools, no free face layouts, no values the AI sets by itself.
+- **The user's answers to the open questions (taking the recommendations):** offers always previewed; person fields
+  after their privacy rule; one currency per workspace; bundles shared by a link first, a public gallery later; an
+  accelerator sees nothing of its founders' workspaces unless their owners opt in, decided on its own later; the
+  server works out only stage times and dates for "Waiting for you" at first.
+
+## The first part, step by step (each committed when its checks pass)
+
+1. **A stage with meanings.** On any own type, one choice field may be *its stage*; each of its values has a meaning:
+   `todo` (not started), `going`, `done` (done well) or `stopped`. When a card's stage value changes, `stageAt` is kept
+   on the card (a rules change). The face says the stage and how long (`proposal · 12d`); counts, a deck's finished
+   column and the agent read meanings, whatever the bundle calls them. The six's own stages (a feature's status, a
+   problem's validation) get their meanings in code. Window: a field's `its stage` switch and a meaning per value.
+2. **Date and money fields.** Two field kinds for own types: a date (kept as `YYYY-MM-DD`, said as `in 3 wks` / `2d ago`
+   on the face) and money (a number in the workspace's one currency, set in Settings → general, `€` by default; summed by
+   decks). Rules: none new for the type (kinds are read by the app); values stay loose.
+3. **Counted facts.** A type says up to three facts, each a closed sentence from menus: *count*, *sum of a money or
+   number field*, or *done of all*, over the cards *linked to it by a kind* (and of a type), *its members*, *its parts*
+   or *its list's rows*, optionally *not done* (by stage meaning). Worked out when read (with `factsOf`), nothing stored.
+   On the face as a line of numbers; a press on a number lists the cards behind it. Window: a `what it says` section
+   with the live card answering. Stored on the type as `facts` (named, not checked by the rules, as `holds` is).
+4. **Contains, for every type.** Parts (`part-of`, a tree folded inside, D-226) become a switch for own types as holding
+   is (D-531); progress worked out from what is inside (members, parts or rows, by stage meaning): `3/5 done` and a thin
+   bar on the face, said as a fact.
+5. **The bundles ship theirs.** Product, Research and Sales types get stage meanings and facts filled in (a feature's
+   requests and their accounts, an account's open deals and their worth, a release's done of all and open bugs, an
+   objection's deals and their worth, a finding's sources); their typed `asked by`/`heard` fields hidden where a count
+   now says it. Brought-in copies update only when brought in again.
+6. **The agent.** `get` and the map show facts and stages labelled *worked out*; `create_card_type` and
+   `update_card_type` take a stage, facts, parts and the new kinds; its prompt says what each means.
+7. **Parity and the six.** A test that every ability has its stored form, switch, agent words and lesson; a round-trip
+   test that a bundle type written as a stored doc reads back with every ability.
+8. **Taught and recorded.** Lessons (the card types window's pages, a card's face), what's new, flows, situations in
+   Pazar's world, docs (card-types.md, bundles.md, PRODUCT.md), D-536 built; measure:loads before and after (facts over
+   links read an edges-by-card index, memoised, D-287).
+
+## Next, after the first part is in use (each its own plan, asked first)
+
+- Offers on entering a stage (lost → why? → an objection; a release out → mark its features shipped), previewed.
+- A target and readings over time, compared with last time.
+- A saved question as a card ("deals stalled 14 days"), at most three conditions, all must hold.
+- Owner and person fields (members only), after their privacy rule.
+- Scored by several (a rubric, each alone, average and spread).
+- A page inside a card.
+- Later: check-ins and repeats (a clock on the server), sign-off, expiry, contents as a lens, mirrors to a program,
+  forms, votes and timers, a kind of (inheritance, replacing `role`), the Founder six rebuilt on the abilities.
