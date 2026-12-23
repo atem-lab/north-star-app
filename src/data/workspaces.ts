@@ -1,3 +1,4 @@
+import type { Currency } from '../model/values'
 import type { UseId } from '../model/shapes'
 import { arrayRemove, arrayUnion, collection, deleteField, doc, query, where } from './backend/firestore'
 import { noted } from '../state/loads'
@@ -261,6 +262,11 @@ export function renameWorkspace(wid: string, name: string) {
 // apart from the app.
 export function describeWorkspace(wid: string, description: string) {
   return patchDoc(doc(db(), 'workspaces', wid), { description: description.trim().slice(0, DESCRIPTION_MAX) })
+}
+
+// What its money fields count in (D-536): one currency for the whole workspace.
+export function setCurrency(wid: string, currency: Currency) {
+  return patchDoc(doc(db(), 'workspaces', wid), { currency })
 }
 
 // Owners only, by the server (`deleteWorkspace`, REFACTOR-PLAN D2): it leaves every list at once, then everything in

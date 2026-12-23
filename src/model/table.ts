@@ -12,7 +12,8 @@ import { newId, SCALES } from './scales'
 import { statusOf, type Row, type Rule, type Source } from './source'
 import type { Card } from './cards'
 import { andLike, typeOfRole, typeWord } from './cardTypes'
-import { fieldFullName, fieldName, isOwnRef, ownSortKey, ownValue, type OwnRef } from './cardFields'
+import { fieldAt, fieldFullName, fieldName, isOwnRef, ownSortKey, ownValue, type OwnRef } from './cardFields'
+import { valueText } from './values'
 
 export { FIELDS, OWN_KINDS, COL_W } from './shapes'
 export type { Field, OwnKind } from './shapes'
@@ -142,7 +143,7 @@ export type FieldCtx = {
 // A card's field as its column shows it.
 export function fieldText(ctx: FieldCtx, c: Card | undefined, field: FieldRef): string {
   if (!c) return ''
-  if (isOwnRef(field)) return String(ownValue(c, field) ?? '')
+  if (isOwnRef(field)) return valueText(fieldAt(field)?.field.kind ?? 'text', ownValue(c, field))
   switch (field) {
     case 'type':
       return typeWord(c.type)

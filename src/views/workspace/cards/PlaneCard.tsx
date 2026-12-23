@@ -23,6 +23,7 @@ import { SoftValue } from '../../../ui/primitives/Soft'
 import { TypeBadge } from './TypeBadge'
 import styles from './PlaneCard.module.css'
 import { plural } from '../../../model/words'
+import { valueText } from '../../../model/values'
 
 // How much of it shows, by its size on screen (PlaneCards.tsx picks it, D-111, D-153).
 export type Detail = 'full' | 'compact' | 'far'
@@ -138,7 +139,7 @@ function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, 
   const shown = def.face.rows.flatMap((key) => {
     const f = def.fields.find((x) => x.key === key)
     const v = card.values?.[key]
-    return f && v !== undefined && v !== '' ? [{ key, label: f.label, value: String(v) }] : []
+    return f && v !== undefined && v !== '' ? [{ key, label: f.label, value: valueText(f.kind, v) }] : []
   })
   return (
     <>

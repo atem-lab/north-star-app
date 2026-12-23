@@ -269,6 +269,8 @@ await allow('none of the use cases', () => join(bob, { uses: [] }))
 await deny('a use case not in the list', () => join(bob, { uses: ['idea', 'cook'] }))
 await deny('use cases not a list', () => join(bob, { uses: 'idea' }))
 await deny('more use cases than there are', () => join(bob, { uses: ['idea', 'build', 'learn', 'sell', 'idea'] }))
+await allow('member says what money is counted in (D-536)', () => join(bob, { currency: 'USD' }))
+await deny('a currency not in the list', () => join(bob, { currency: 'BTC' }))
 
 // Content shapes (D-036 to D-038).
 const sub = (fs, name) => collection(fs, 'workspaces', wid, name)

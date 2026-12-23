@@ -73,6 +73,7 @@ import { aType, hasField, holderTypes, linkFits, ownTypes, panelOf, typeCan, typ
 import { ALIGNS, alignTo, spreadTo } from '../../../model/layout'
 import { playFrom } from '../documents/playing'
 import { clock, firstName, plural, leadingNumber } from '../../../model/words'
+import { currencyNow } from '../../../model/values'
 import { ago } from '../../../ui/foundation/ago'
 import { cardRefsAsText } from '../../../model/cardRefs'
 import { TagList } from './TagList'
@@ -439,7 +440,7 @@ function OwnValue({ f, now, editor, fresh, onSave }: { f: TypeField; now: string
   if (f.options?.length) return <Choice bare clearable options={[...f.options]} value={now === undefined ? undefined : String(now)} disabled={!editor} label={f.label} onChange={(v) => onSave(v ?? '')} />
   // Long text keeps its line breaks and grows with them, up to what the op keeps (LONG_TEXT_MAX).
   if (f.kind === 'long') return <CommitField quiet size="sm" className={styles.field} autoFocus={fresh} enter="shift" rows={2} value={now === undefined ? '' : String(now)} onSave={onSave} label={f.label} readOnly={!editor} maxLength={LONG_TEXT_MAX} />
-  return <CommitField quiet size="sm" className={styles.field} autoFocus={fresh} line value={now === undefined ? '' : String(now)} onSave={onSave} label={f.label} readOnly={!editor} maxLength={VALUE_MAX} inputMode={f.kind === 'number' ? 'decimal' : undefined} />
+  return <CommitField quiet size="sm" className={styles.field} autoFocus={fresh} line value={now === undefined ? '' : String(now)} onSave={onSave} label={f.label} readOnly={!editor} maxLength={VALUE_MAX} inputMode={f.kind === 'number' || f.kind === 'money' ? 'decimal' : undefined} placeholder={f.kind === 'date' ? 'a day, as 2027-03-15' : f.kind === 'money' ? `an amount in ${currencyNow()}` : undefined} />
 }
 
 // The list inside a workspace's own type's card (D-499 phase 4.2): its rows under the list's name, grouped by its

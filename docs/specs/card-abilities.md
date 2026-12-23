@@ -68,6 +68,14 @@ rounds of eight agents: [card-depth.md](card-depth.md). This page is what we bui
   its field); copies, kept types and imports carry it (`cleanCardType`); rules: `stage` on a type, `stageAt` a number
   on a card (test:rules 1118/0; **not deployed**). Not yet: a deck's finished column by meaning (with counts, step 3).
 
+- **Step 2** (2026-12-23): `src/model/values.ts`; own types' `date` (kept `YYYY-MM-DD`, typed that way or as
+  `15.3.2027`, said `today`, `in 5d`, `3w ago`, then its day) and `money` (a number, typed with or without its sign or
+  code, said `€1,200`, `€18K` in the workspace's currency) on faces, tables and the panel; turns number ↔ money, date →
+  text; the workspace's `currency` (ten, `EUR` until set) in Settings → general, its rule held to the app's list
+  (sameLists); a stage by the badge takes no face row's room; the window's live card says its facts. test:rules
+  1120/0, **not deployed**. Not yet: a date picked from a calendar (typed for now, the kit has no date field); the
+  currency in an export.
+
 ## Next, after the first part is in use (each its own plan, asked first)
 
 - Offers on entering a stage (lost → why? → an objection; a release out → mark its features shipped), previewed.

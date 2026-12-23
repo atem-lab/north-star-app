@@ -72,16 +72,18 @@ const MANY: CardTypeDoc[] = [
   { ...REVENUE, fields: Array.from({ length: OWN_TYPE_FIELDS_MAX }, (_, i) => ({ key: `f${i + 1}`, label: `Field ${i + 1}`, kind: 'text' })) },
   ...Array.from({ length: OWN_TYPES_MAX - 1 }, (_, i) => ({ id: `ct-t${i + 1}`, name: `Type ${i + 1}`, tone: 'sand' }) as CardTypeDoc),
 ]
-// A deal with a stage (D-536): its stage field ticked, each value's meaning beside it; one card in it for 12 days.
+// A deal with a stage (D-536): its stage field ticked, each value's meaning beside it; its worth money, when it closes a
+// date (step 2); one card in it for 12 days.
 const DEAL: CardTypeDoc = {
   id: 'ct-deal', name: 'Deal', tone: 'gold', createdAt: 1,
   fields: [
     { key: 'stage', label: 'Stage', kind: 'choice', options: ['lead', 'proposal', 'won', 'lost'], show: 'face' },
-    { key: 'worth', label: 'Worth', kind: 'number', show: 'face' },
+    { key: 'worth', label: 'Worth', kind: 'money', show: 'face' },
+    { key: 'closes', label: 'Closes', kind: 'date', show: 'face' },
   ],
   stage: { key: 'stage', means: { won: 'done', lost: 'stopped' } },
 }
-const DEAL_CARD = { id: 'deal-1', type: 'ct-deal', title: 'Acme lunch for 40', pieceId: 'p', x: 0, y: 0, values: { stage: 'proposal', worth: 1800 }, stageAt: Date.now() - 12 * 86_400_000 } as unknown as Card // tokens-ok: twelve days back, the example's age
+const DEAL_CARD = { id: 'deal-1', type: 'ct-deal', title: 'Acme lunch for 40', pieceId: 'p', x: 0, y: 0, values: { stage: 'proposal', worth: 18000, closes: '2027-03-15' }, stageAt: Date.now() - 12 * 86_400_000 } as unknown as Card // tokens-ok: twelve days back, the example's age
 
 // A type written by hand outside the app: a field that is nothing, a choice whose values are one string, an unknown kind.
 const CRAFTED = { ...REVENUE, fields: [null, { key: 'kind', label: 'Kind', kind: 'choice', options: 'sales,ads' }, { key: 'size', label: 'Size', kind: 'weird' }] } as unknown as CardTypeDoc

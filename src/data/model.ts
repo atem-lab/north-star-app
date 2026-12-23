@@ -35,6 +35,8 @@ export type Workspace = {
   description?: string
   // What it is for (D-530): its use cases' ids (model/shapes.ts USE_IDS); none kept, testing an idea (model/uses.ts).
   uses?: string[]
+  // What its money fields count in (D-536, model/values.ts: `EUR` until set).
+  currency?: string
   // Who created it. Authority comes from `roles` (D-098); this never changes.
   ownerId: string
   memberIds: string[]

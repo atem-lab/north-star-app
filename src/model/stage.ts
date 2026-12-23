@@ -2,6 +2,7 @@
 // each of that field's values means one of four things whatever a bundle calls it (`won`, `shipped`, `graduated`), so
 // counts, decks and the agent read every bundle alike. The card keeps when it last moved (`stageAt`), so its face says
 // how long it has stood there. Pure: no Firebase.
+import { DAY } from './values'
 
 // What a stage's value means: not started, under way, done well, or stopped (lost, dropped, invalidated).
 export const MEANINGS = ['todo', 'going', 'done', 'stopped'] as const
@@ -42,7 +43,6 @@ export function storedStage(key: string, values: readonly { value: string; means
 export const meaningOf = (stage: Stage | undefined, value: unknown): Meaning | undefined => stage?.values.find((v) => v.value === value)?.means
 
 // How long a card has stood where it is, in whole days, from when it last moved (`stageAt`); none before it ever moved.
-const DAY = 86_400_000
 export const daysSince = (at: number | undefined, now: number) => (typeof at === 'number' && at > 0 && now >= at ? Math.floor((now - at) / DAY) : undefined)
 // Said short on a face: `12d`, `3w`, `5mo`.
 export function ageWord(days: number): string {

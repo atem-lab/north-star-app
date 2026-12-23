@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { ALL_TYPES, FEATURE_EFFORTS, FEATURE_IMPACTS, FEATURE_STATUSES, PRIORITIES, VALIDATIONS } from '../../src/model/cards'
+import { CURRENCIES } from '../../src/model/values'
 import { USE_IDS, AVAILABILITIES, CELL_KINDS, CONFIDENCES, DOC_COLS, DOC_KINDS, EVIDENCE_KINDS, TOTALS_AS, TOTALS_AT } from '../../src/model/shapes'
 import { TYPE_OF_COLLECTION, WS_COLLECTIONS } from '../../src/model/fromDocs'
 import { typeDef } from '../../src/model/cardTypes'
@@ -48,6 +49,7 @@ const VALUES: [string, readonly string[], string[][]][] = [
   ['OWN_TONES', OWN_TONES, matchesOneOf('d.tone')],
   ['TYPE_ICONS', TYPE_ICONS, matchesOneOf('d.icon')],
   ['USE_IDS', USE_IDS, [words(rules.match(/d\.uses\.hasOnly\(\[([^\]]*)\]\)/)?.[1] ?? '')]],
+  ['CURRENCIES', CURRENCIES, isIn('d.currency')],
 ]
 
 describe('value lists match firestore.rules', () => {

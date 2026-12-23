@@ -55,10 +55,13 @@ describe('a stage read from a type', () => {
     const read = ownTypeDef(DEAL).stage!
     expect(storedStage(read.key, read.values)).toEqual({ key: 'stage', means: { won: 'done', lost: 'stopped' } })
   })
-  it('stands by the badge, not again as a row', () => {
+  it('stands by the badge, not again as a row, nor taking a row’s room', () => {
     const t = ownTypeDef(DEAL)
     expect(t.face.head).toBe('stage')
     expect(t.face.rows).toEqual(['price'])
+    const two = ownTypeDef({ ...DEAL, fields: [...DEAL.fields!, { key: 'closes', label: 'Closes', kind: 'date', show: 'face' }] })
+    expect(two.face.rows).toEqual(['price', 'closes'])
+    expect(() => updateCardType(ctxOf(), { type: 'ct-deal', add: [{ label: 'Closes', kind: 'date', show: 'face' }] })).not.toThrow()
   })
   it('the six have theirs in code: a feature’s status, a tested card’s validation', () => {
     expect(meaningOf(typeDef('feature').stage, 'building')).toBe('going')

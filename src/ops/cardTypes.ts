@@ -42,7 +42,8 @@ export type CreateCardTypeArgs = {
 }
 
 const placeOf = (v: unknown): FieldPlace | undefined => ((FIELD_PLACES as readonly string[]).includes(String(v)) ? (v as FieldPlace) : undefined)
-const faceCount = (fields: StoredField[]) => fields.filter((f) => f.show === 'face').length
+// The fields on the face as rows; a stage by the badge (D-536, `badge`) isn't one.
+const faceCount = (fields: StoredField[], badge?: string) => fields.filter((f) => f.show === 'face' && f.key !== badge).length
 const kindOf = (v: unknown): OwnFieldKind => ((OWN_FIELD_KINDS as readonly string[]).includes(String(v)) ? (v as OwnFieldKind) : 'text')
 
 // A choice's values as given: on one line within OWN_TYPE_OPTION_MAX each, at most OWN_TYPE_OPTIONS_MAX; one given twice (as
@@ -61,8 +62,8 @@ function labelsOnce(op: string, fields: StoredField[]) {
   if (twice) refuse(op, `two fields are called "${twice.label}"`, 'give each field its own label')
 }
 
-function faceRoom(op: string, fields: StoredField[]) {
-  if (faceCount(fields) > OWN_FACE_ROWS_MAX) refuse(op, `a card's face shows at most ${OWN_FACE_ROWS_MAX} fields`, 'show the others in its panel')
+function faceRoom(op: string, fields: StoredField[], badge?: string) {
+  if (faceCount(fields, badge) > OWN_FACE_ROWS_MAX) refuse(op, `a card's face shows at most ${OWN_FACE_ROWS_MAX} fields`, 'show the others in its panel')
 }
 
 // Where every field shows, said: as given, and one not said on the face while it has room, else in the panel.
@@ -308,7 +309,9 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
   let stepsDone: { fields: StoredField[]; now: ValuesNow } = { fields: storedOf(had), now: new Map() }
   if (stepped || 'plan' in patch || 'tested' in patch) {
     const was = storedOf(had)
-    const { fields, off, cut, now } = fieldsAfter(was, args, givenFields(can).map((f) => f.key))
+    // A stage stands by the badge when nothing else does (D-536): its field takes no row on the face.
+    const badge = can.plan || can.tested ? undefined : (args.stage === undefined ? had.stage?.key : args.stage?.key)
+    const { fields, off, cut, now } = fieldsAfter(was, args, givenFields(can).map((f) => f.key), badge)
     stepsDone = { fields, now }
     givenRoom(UPDATE, can, fields)
     // What it was given and isn't any more goes from its cards with it, in the same write as a field's values.
@@ -392,7 +395,7 @@ type ValuesNow = Map<string, Map<string, string | null>>
 
 // The fields after the steps, the whole fields dropped (`off`), what a choice's values became (`now`) and which fields'
 // values are cut to TITLE_MAX (long turned into text).
-function fieldsAfter(was: StoredField[], s: FieldSteps, reserved: readonly string[] = []): { fields: StoredField[]; off: Set<string>; cut: Set<string>; now: ValuesNow } {
+function fieldsAfter(was: StoredField[], s: FieldSteps, reserved: readonly string[] = [], badge?: string): { fields: StoredField[]; off: Set<string>; cut: Set<string>; now: ValuesNow } {
   const have = new Map(was.map((f) => [f.key, { ...f }]))
   const now: ValuesNow = new Map()
   const cut = new Set<string>()
@@ -463,11 +466,11 @@ function fieldsAfter(was: StoredField[], s: FieldSteps, reserved: readonly strin
     const options = kind === 'choice' ? choicesGiven(UPDATE, label, a.options) : undefined
     const key = fieldKeyFor(label, taken)
     taken.push(key)
-    const show = placeOf(a.show) ?? (faceCount(fields) < OWN_FACE_ROWS_MAX ? 'face' : 'panel')
+    const show = placeOf(a.show) ?? (faceCount(fields, badge) < OWN_FACE_ROWS_MAX ? 'face' : 'panel')
     fields.push({ key, label, kind, ...(options ? { options } : {}), show })
   }
   labelsOnce(UPDATE, fields)
-  faceRoom(UPDATE, fields)
+  faceRoom(UPDATE, fields, badge)
   return { fields, off: new Set(drop), cut, now }
 }
 

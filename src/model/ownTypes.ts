@@ -18,8 +18,9 @@ import { ID_MAX, OWN_FACE_ROWS_MAX, OWN_LINKS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE
 export const OWN_TONES = ['gold', 'lime', 'fuchsia', 'sand', 'slate', 'chalk'] as const
 export type OwnTone = (typeof OWN_TONES)[number]
 
-// A field of a workspace's type: text, long text, a number, or a choice of a few values (§4.1's first kinds).
-export const OWN_FIELD_KINDS = ['text', 'long', 'number', 'choice'] as const
+// A field of a workspace's type: text, long text, a number, a choice of a few values (§4.1's first kinds), a date or
+// money (D-536: kept as `YYYY-MM-DD` and as a number in the workspace's currency, values.ts).
+export const OWN_FIELD_KINDS = ['text', 'long', 'number', 'choice', 'date', 'money'] as const
 export type OwnFieldKind = (typeof OWN_FIELD_KINDS)[number]
 
 // The signs a type takes (D-499: one drawn set, shown only on its small card in the `+` menu); drawn by
@@ -251,16 +252,18 @@ export function listOf(d: Pick<CardTypeDoc, 'list'>): { one: string; many: strin
   return { one, many, fields, ...(groupBy ? { groupBy } : {}) }
 }
 
-// The fields its card's face shows as rows: those said to (`show: 'face'`), else its first ones.
-function faceRows(d: CardTypeDoc): string[] {
-  const fields = storedFields(d).filter((f) => isFieldKey(f.key))
+// The fields its card's face shows as rows: those said to (`show: 'face'`), else its first ones; never `except`, the stage
+// standing by the badge (D-536).
+function faceRows(d: CardTypeDoc, except?: string): string[] {
+  const fields = storedFields(d).filter((f) => isFieldKey(f.key) && f.key !== except)
   const said = fields.some((f) => f.show)
   return (said ? fields.filter((f) => f.show === 'face') : fields).slice(0, OWN_FACE_ROWS_MAX).map((f) => f.key)
 }
 
 // A field's kind may turn only where every value it holds still reads (card-types.md §5.3, step 3.4): text and long
-// text either way; a number or a choice into text. Any other change is a new field.
-export const SAFE_TURNS: Record<OwnFieldKind, readonly OwnFieldKind[]> = { text: ['long'], long: ['text'], number: ['text', 'long'], choice: ['text', 'long'] }
+// text either way; a number, a choice or a date into text; a number and money either way (D-536). Any other change is
+// a new field.
+export const SAFE_TURNS: Record<OwnFieldKind, readonly OwnFieldKind[]> = { text: ['long'], long: ['text'], number: ['money', 'text', 'long'], choice: ['text', 'long'], date: ['text', 'long'], money: ['number', 'text', 'long'] }
 
 // How much a type is used: its cards, and how many of them hold a value in each field (what deleting one asks about).
 export function typeUse(cards: readonly { type: string; values?: Record<string, unknown> }[], id: string): { cards: number; values: Record<string, number> } {
@@ -332,7 +335,7 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     // The status by the badge as a problem's, the plan where a feature's is: the priority there unless a status is, the
     // rest at the foot.
     // A stage with nothing else by the badge stands there itself (D-536), and not again as a row.
-    face: { ...(tested ? { head: 'validation' } : planned ? { head: 'priority' } : stage ? { head: stage.key } : {}), rows: faceRows(d).filter((k) => mine.some((f) => f.key === k) && (tested || planned || k !== stage?.key)), foot: planned ? [...(tested ? ['priority'] : []), 'impact', 'effort'] : [], ...(planned && tested ? { looks: { priority: 'word' as const } } : {}) },
+    face: { ...(tested ? { head: 'validation' } : planned ? { head: 'priority' } : stage ? { head: stage.key } : {}), rows: faceRows(d, tested || planned ? undefined : stage?.key).filter((k) => mine.some((f) => f.key === k)), foot: planned ? [...(tested ? ['priority'] : []), 'impact', 'effort'] : [], ...(planned && tested ? { looks: { priority: 'word' as const } } : {}) },
     // Its fields, then its list and what it holds (§4.3: the type's own, then the abilities').
     panel: [...(tested ? (['status', 'evidence'] as const) : []), ...(planned ? [{ section: 'plan', fields: PLAN_KEYS }] : []), ...(mine.length ? [{ section: 'details', fields: mine.map((f) => f.key) }] : []), ...(matched ? ([`list:${matched.key}`] as const) : []), ...(list ? ([`list:${OWN_LIST}`] as const) : []), ...(d.holds === true ? (['holds'] as const) : [])],
     otherLinks: 'links',

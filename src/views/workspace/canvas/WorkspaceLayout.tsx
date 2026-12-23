@@ -1,5 +1,6 @@
 // /workspaces/:wid: loads one workspace and its canvas (D-036, D-174). There are no pages: the old views are archived
 // (src/archive/, D-177) and come back as pieces on the canvas.
+import { CURRENCIES, DEFAULT_CURRENCY, isCurrency, type Currency } from '../../../model/values'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useParams } from 'react-router-dom'
 import { useAuth } from '../../../data/auth'
@@ -16,6 +17,7 @@ import {
   canEditIn,
   roleOf,
   describeWorkspace,
+  setCurrency,
   DESCRIPTION_MAX,
   ensureMemberEntry,
   isOwnerOf,
@@ -37,6 +39,7 @@ import { OpenWorkspace, type Open } from './OpenWorkspace'
 import { WorkspaceScreen } from './WorkspaceScreen'
 import { workspacePages } from '../settings/settings.parts'
 import { PartView } from '../../../ui/patterns/PartView'
+import { Select } from '../../../ui/patterns/Select'
 import { exporting } from './workspace.parts'
 import { useEditKeys } from './useEditKeys'
 import { Coach } from '../../../onboarding/Coach'
@@ -167,6 +170,13 @@ function WorkspaceSettings({ page, wid, workspace, requests }: SettingsProps) {
             />
           ) : (
             <p>{workspace.description || 'not written yet'}</p>
+          )}
+        </Row>
+        <Row label="money in" hint="What every money field here counts in.">
+          {editor ? (
+            <Select<Currency> ariaLabel="What money is counted in" value={isCurrency(workspace.currency) ? workspace.currency : DEFAULT_CURRENCY} options={CURRENCIES.map((c) => ({ value: c, label: c }))} onChange={(c) => run(setCurrency(wid, c))} />
+          ) : (
+            <p>{isCurrency(workspace.currency) ? workspace.currency : DEFAULT_CURRENCY}</p>
           )}
         </Row>
       </Section>

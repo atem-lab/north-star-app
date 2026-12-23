@@ -3,11 +3,15 @@
 // and changes the types: every card write needs this, only the card types window and the agent need that. Pure.
 import { findType, type CardTypeDef, type TypeField } from '../model/cardTypes'
 import { isOwnTypeId, readNumber } from '../model/ownTypes'
+import { CURRENCIES, readDate } from '../model/values'
 import { LONG_TEXT_MAX, PACKAGE_MEMBERS_MAX, TAG_MAX, TAGS_MAX, TITLE_MAX } from '../model/limits'
 import { kept, norm } from '../model/words'
 import type { AnyType } from '../model/cards'
 import { DELETE, isDelete, type Delete } from './types'
 import { refuse } from './util'
+
+// A currency's sign or code typed beside an amount.
+const MONEY_SIGNS = new RegExp(`[€$£₺¥]|\\b(?:${CURRENCIES.join('|')})\\b`, 'gi')
 
 // A workspace's own type's fields as given (by label or key) read into `values.<key>` changes: a value as its field
 // holds it, or DELETE for one cleared ('' or null). A field the type hasn't, a label two fields share, a number that
@@ -25,8 +29,15 @@ export function ownValues(op: string, def: Pick<CardTypeDef, 'name' | 'fields'>,
       out[field.key] = DELETE
       continue
     }
-    if (field.kind === 'number') {
-      const n = readNumber(v)
+    if (field.kind === 'date') {
+      const d = readDate(v)
+      if (d === null) refuse(op, `"${String(v)}" isn't a date for ${field.label}`, 'a day as 2027-03-15 or 15.3.2027; leave it empty to clear it')
+      out[field.key] = d
+      continue
+    }
+    if (field.kind === 'number' || field.kind === 'money') {
+      // Money as typed with its sign or code (`€1200`, `1200 EUR`): the number alone.
+      const n = readNumber(field.kind === 'money' && typeof v === 'string' ? v.replace(MONEY_SIGNS, '').trim() : v)
       if (n === null) refuse(op, `"${String(v)}" isn't a number for ${field.label}`, 'one number, as 1200 or 1,5 (1,000 or 1.500 could be either: write 1000 or 1.0); leave it empty to clear it; words go in a text field or the notes')
       out[field.key] = n
     } else if (field.kind === 'choice') {

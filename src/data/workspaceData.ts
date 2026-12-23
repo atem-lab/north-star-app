@@ -25,6 +25,7 @@ import { OWN_CARDS, type CardTypeDoc, type ListRow } from '../model/ownTypes'
 import { forgetOwnTypes, showOwnTypes, type CardTypeDef } from '../model/cardTypes'
 import { FOUNDER_PACK } from '../model/packs/founder'
 import { sixShown, usesOf } from '../model/uses'
+import { showCurrency } from '../model/values'
 import { ITEMS } from '../model/cardMove'
 import { canvasesFrom, cardsFrom, featureRowsFrom, labelsFrom, listRowsFrom, ownTypesFrom, piecesFrom, placedFrom, placesFrom, spotsFrom, threadsFrom, type RawDoc } from '../model/fromDocs'
 
@@ -163,6 +164,8 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
   const ownTypes = ownTypesFrom(typeDocs.data as RawDoc[])
   const wsDoc = useDoc<Workspace>(`workspaces/${wid}`)
   useShownTypes(ownTypes, wsDoc.data?.uses, ownCards.data as { type?: unknown }[])
+  // What its money fields count in (D-536), told before anything under it draws, as its types are.
+  showCurrency(wsDoc.data?.currency)
   const labelDocs = useWorkspaceCollection<Omit<Label, 'id'>>(wid, 'labels')
   const labels = useSame(useMemo(() => labelsFrom(labelDocs.data as RawDoc[]), [labelDocs.data]))
   const edges = useWorkspaceCollection<Omit<Edge, 'id'>>(wid, 'edges')

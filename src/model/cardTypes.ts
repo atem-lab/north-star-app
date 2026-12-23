@@ -15,7 +15,7 @@ export const TYPE_ROLES = ['who', 'pain', 'rival', 'bet', 'build', 'group'] as c
 export type TypeRole = (typeof TYPE_ROLES)[number]
 
 // A field's kind (§4.1). The six's fields are stored under their own keys until phase 2 puts every type's in `values`.
-export type FieldKind = 'text' | 'long' | 'number' | 'choice' | 'choices' | 'scale' | 'date' | 'link' | 'check' | 'person'
+export type FieldKind = 'text' | 'long' | 'number' | 'money' | 'choice' | 'choices' | 'scale' | 'date' | 'link' | 'check' | 'person'
 export type TypeField = {
   key: string
   label: string

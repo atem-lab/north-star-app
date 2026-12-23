@@ -14,6 +14,7 @@ import { Note, Row, Section } from '../../../ui/patterns/SettingsForm'
 import { aType, inFlow, typeOfRole, typeWord, type CardTypeDef } from '../../../model/cardTypes'
 import { FIELD_KIND_SAID, sampleCard } from '../../../model/typeSample'
 import { PlaneCard } from '../cards/PlaneCard'
+import { factsOf } from '../../../model/cardFacts'
 import { CARD } from '../../../model/cards'
 import { FIELD_PLACES, fieldsMax, listOf, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TESTED_ROLES, matchedListOf, ownTypeDef, givenFields, PLAN_KEYS, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
 import { TypeIcon } from '../../../ui/icons/types'
@@ -65,6 +66,9 @@ const NONE = new Set<string>()
 type FieldShown = { key: string; label: string; kind: OwnFieldKind; options?: readonly string[]; show: FieldPlace }
 // What the window changes: the type's words, and its fields by steps naming each by its key (ops/cardTypes.ts), so
 // only a field or value it drops loses what cards hold.
+// A live card's facts read from nothing else: no evidence, features or links.
+const NO_DATA = { evidence: [], competitorFeatures: [], edges: [] }
+
 export type TypeChange = Omit<UpdateCardTypeArgs, 'type'>
 
 // Writing a workspace's own type (step 3.3): the caller's (the app's ops, the gallery's made-up store). `create` gives
@@ -126,6 +130,8 @@ export function CardTypeWindow({ pack, own, uses, stored, edit, cards = [], rows
   // With no type at all, one to work the sample from (never drawn: the page is what the workspace is for).
   const t = found ?? FOUNDER_PACK[0]
   const card = useMemo(() => sampleCard(t), [t])
+  // What its face says beside the badge and on its facts line, as on a plane (D-536: its stage there), with nothing linked.
+  const facts = useMemo(() => factsOf([card], NO_DATA).get(card.id), [card])
   const made = t.relations.filter((r) => r.from === t.id)
   const doc = edit && !t.fixed ? stored?.find((d) => d.id === t.id) : undefined
   return (
@@ -229,7 +235,7 @@ export function CardTypeWindow({ pack, own, uses, stored, edit, cards = [], rows
         {!naming && !mapped && !bringing && <div className={styles.live} aria-label={`A ${t.name.toLowerCase()} as it shows on a plane`}>
           {(['full', 'compact', 'far'] as const).map((detail) => (
             <div key={detail} className={styles.card} style={{ width: CARD.w, height: CARD.h }}>
-              <PlaneCard card={card} detail={detail} editor={false} parts={0} matched={NONE} open={false} className={styles.placed} />
+              <PlaneCard card={card} facts={facts} detail={detail} editor={false} parts={0} matched={NONE} open={false} className={styles.placed} />
             </div>
           ))}
         </div>}
@@ -346,7 +352,8 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, keep, remove 
     if (!n) return go()
     setAsk({ title: `Take the features off ${def.plural}?`, line: `${cardsWord(n)} ${n === 1 ? 'lists' : 'list'} features; those go with it.`, confirm: 'take them off', go })
   }
-  const onFace = fields.filter((f) => f.show === 'face').length
+  // A stage by the badge (D-536) takes no row on the face.
+  const onFace = fields.filter((f) => f.show === 'face' && !(def.stage?.key === f.key && def.face.head === f.key)).length
   const move = (i: number, by: number) => {
     const next = fields.map((f) => f.key)
     const [k] = next.splice(i, 1)

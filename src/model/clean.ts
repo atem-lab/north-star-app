@@ -1,6 +1,7 @@
 // Cleaning a workspace's docs into the shapes firestore.rules accepts (D-246), without Firebase (S3, D-312): moved out of
 // io/bundle.ts (which re-exports all of it) so the ops' validate can use it in node.
 import { stageOf, storedStage } from './stage'
+import { readDate } from './values'
 import { isBundleId } from './packs'
 import { SHOT_SIDE_MAX, SHOT_WORDS_MAX, SHOTS_MAX } from './shots'
 import { CARD_TYPES, PRIORITIES, VALIDATIONS, type AnyType } from './cards'
@@ -199,7 +200,8 @@ export function cleanCardTypes(list: readonly Raw[], now: number) {
 // read as one); a choice one of its options; text and long text a string, or a number kept from when the field was
 // one (ownTypes.ts' SAFE_TURNS).
 function ownValue(f: TypeField, v: unknown): string | number | undefined {
-  if (f.kind === 'number') {
+  if (f.kind === 'date') return readDate(v) ?? undefined
+  if (f.kind === 'number' || f.kind === 'money') {
     const n = typeof v === 'string' && v.trim() ? Number(v) : v
     return num(n)
   }
