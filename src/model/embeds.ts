@@ -6,7 +6,7 @@ import type { Doc } from '../data/documents'
 // The known embeds, by their pages' addresses; the address each is framed by is embedAddress.ts' (it comes with the
 // live frame, later). tests/unit/embeds.test.ts holds the two together.
 const KNOWN =
-  /^https:\/\/((www\.)?figma\.com\/(file|design|board|proto|slides|deck)\/|miro\.com\/app\/board\/|docs\.google\.com\/(document|spreadsheets|presentation)\/d\/|codepen\.io\/[^/]+\/pen\/|my\.spline\.design\/|[\w-]+\.typeform\.com\/to\/)[^/?#]/i
+  /^https:\/\/((www\.)?figma\.com\/(file|design|board|proto|slides|deck)\/|miro\.com\/app\/board\/|docs\.google\.com\/(document|spreadsheets|presentation)\/d\/|codepen\.io\/(team\/)?[^/]+\/pen\/|my\.spline\.design\/|[\w-]+\.typeform\.com\/to\/)[^/?#]/i
 // A video by its link (D-519, §8d): YouTube, Vimeo and Loom, in their own players.
 const VIDEO =
   /^https:\/\/(((www|m)\.)?youtube\.com\/(watch\?([^#]*&)?v=|shorts\/|live\/|embed\/)[\w-]{6}|youtu\.be\/[\w-]{6}|(www\.)?vimeo\.com\/\d|player\.vimeo\.com\/video\/\d|(www\.)?loom\.com\/(share|embed)\/[\w-]*[0-9a-f]{32})/i

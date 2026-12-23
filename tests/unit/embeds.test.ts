@@ -10,6 +10,8 @@ const KNOWN: [url: string, src: string, title: string][] = [
   ['https://docs.google.com/spreadsheets/d/e/2PA/pubhtml', 'https://docs.google.com/spreadsheets/d/e/2PA/pubhtml?widget=true', 'Google Sheet'],
   ['https://docs.google.com/presentation/d/1EA/edit', 'https://docs.google.com/presentation/d/1EA/embed', 'Google Slides'],
   ['https://codepen.io/team/pen/PNa', 'https://codepen.io/team/embed/PNa?default-tab=result', 'CodePen pen'],
+  // A team's pen (found in testing, 2026-12-23): one part more in its address.
+  ['https://codepen.io/team/codepen/pen/PNaGbb', 'https://codepen.io/team/codepen/embed/PNaGbb?default-tab=result', 'CodePen pen'],
   ['https://my.spline.design/blue-room-0123456789abcdef01234567/', 'https://my.spline.design/blue-room-0123456789abcdef01234567/', 'blue room'],
   ['https://form.typeform.com/to/abc?x=1', 'https://form.typeform.com/to/abc?x=1', 'Typeform'],
 ]

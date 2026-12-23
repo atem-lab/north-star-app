@@ -90,6 +90,8 @@ export function embedOf(url: string): Embed | null {
     if (c === 'e') return d ? { title, src: `https://docs.google.com/${a}/d/e/${d}/${published}` } : null
     return { title, src: `https://docs.google.com/${a}/d/${c}/${page}` }
   }
+  // A team's pen has one part more: `/team/{name}/pen/{id}`.
+  if (host === 'codepen.io' && a === 'team' && b && c === 'pen' && d) return { title: 'CodePen pen', src: `https://codepen.io/team/${b}/embed/${d}?default-tab=result` }
   if (host === 'codepen.io' && a && b === 'pen' && c) return { title: 'CodePen pen', src: `https://codepen.io/${a}/embed/${c}?default-tab=result` }
   if (host === 'my.spline.design' && a) return { title: named(a.replace(/-[0-9a-f]{16,}$/i, ''), 'Spline scene'), src: `https://my.spline.design/${a}/` }
   if (host.endsWith('.typeform.com') && a === 'to' && b) return { title: 'Typeform', src: `https://${host}/to/${b}${u.search}` }
