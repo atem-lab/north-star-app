@@ -120,7 +120,11 @@ const Panel = memo(CardPanel)
 
 function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: InsideProps) {
   const ws = useWs()
-  const { wid, evidence, competitorFeatures, listRows, comparisons, edges, places } = ws
+  const { wid, evidence, competitorFeatures, listRows, comparisons, edges, places, cardTypes } = ws
+  // What every card's face is read through besides itself (D-536): the workspace's types (a count added, a stage
+  // ticked) and its currency. A change to either draws every card again and works their facts out anew.
+  const currency = ws.workspace?.currency
+  const look = useMemo(() => `${currency ?? ''}|${(cardTypes ?? []).map((t) => `${t.id}:${t.updatedAt ?? t.createdAt ?? 0}`).join(',')}`, [currency, cardTypes])
   // Every card of the workspace, read (and listened to, D-287) only while a type here counts what is linked to its cards
   // or works out its progress from what is inside it (D-536): a request on another plane counts too.
   const all = cards.some((c) => {
@@ -138,7 +142,8 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
   }, [places])
   // What the fill brings (evidence, a competitor's features) stands soft on the cards until it's here (D-466).
   const filling = !useWhole()
-  const facts = useMemo(() => factsOf(cards, { evidence, competitorFeatures, edges, listRows, all }, tally, spread, filling), [cards, evidence, competitorFeatures, edges, listRows, all, tally, spread, filling])
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `look` says the types and currency the facts are read through
+  const facts = useMemo(() => factsOf(cards, { evidence, competitorFeatures, edges, listRows, all }, tally, spread, filling), [cards, evidence, competitorFeatures, edges, listRows, all, tally, spread, filling, look])
   // Links follow what's moving (dragged, with a selection, carried by a section: `dragShift`, D-358's one move).
   const shift = useCanvasView((s) => (live ? s.dragShift : null))
   const folds = useMemo(() => foldsOf(cards, edges), [cards, edges])
@@ -343,6 +348,7 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
           key={c.id}
           card={c}
           facts={facts.get(c.id)}
+          look={look}
           detail={detail}
           zoom={zoom}
           live={live}
@@ -473,6 +479,8 @@ function usePlaneKeys(live: boolean, editor: boolean, cards: Card[], labels: Lab
 type BoxProps = {
   card: Card
   facts?: Facts
+  // The types and currency its face is read through (D-536): changed, it draws again.
+  look?: string
   detail: Detail
   zoom: number
   live: boolean

@@ -2,14 +2,14 @@
 // one (a `cardTypes/` doc); what a card of one is written with is ownCards.ts'. A card of it later in the same batch is built on the projection, whose types hold it (registry.ts' build);
 // nothing here writes the registry. Pure: no Firebase.
 import { isMeaning, MEANINGS, stageOf, storedStage, type Meaning, type StoredStage } from '../model/stage'
-import { COUNT_OVER, COUNT_WHAT, countsOf, type CountSpec } from '../model/counts'
+import { COUNT_OVER, COUNT_WHAT, countFault, countsOf, type CountSpec } from '../model/counts'
 import { typesInOrder, type CardTypeDef } from '../model/cardTypes'
 import { fieldKeyFor, FIELD_PLACES, fieldsMax, isOwnTypeId, isTypeIcon, listOf, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TESTED_ROLES, givenFields, matchedListOf, ROW_NAME, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type LinkSteps, type OwnFieldKind, type StoredField, type StoredList } from '../model/ownTypes'
 import { OWN_COUNTS_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, TITLE_MAX } from '../model/limits'
 import { kept, norm } from '../model/words'
 import { isOwnRef } from '../model/cardFields'
 import type { Source } from '../model/source'
-import { DELETE, type OpCtx, type Plan, type Write } from './types'
+import { DELETE, isDelete, type OpCtx, type Plan, type Write } from './types'
 import { handleOf, refuse } from './util'
 import { linksAfter, linksWithout } from './typeLinks'
 import { rowsGone } from './lens'
@@ -351,10 +351,20 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
     const next = stageAfter(UPDATE, had, args.stage, stepsDone.fields, stepsDone.now)
     if (JSON.stringify(next ?? null) !== JSON.stringify(had.stage ?? null)) patch.stage = next ?? DELETE
   }
-  if (args.counts !== undefined) {
-    const next = countsAfter(UPDATE, ctx, had, args.counts)
-    if (JSON.stringify(next) !== JSON.stringify(countsOf(had.counts))) patch.counts = next.length ? next : DELETE
+  // The type as it will be, for its counts and the others' (D-536).
+  const become = (): CardTypeDoc => {
+    const d = { ...had, ...patch, fields: stepped ? stepsDone.fields : had.fields } as Record<string, unknown>
+    for (const [k, v] of Object.entries(patch)) if (isDelete(v)) delete d[k]
+    return d as CardTypeDoc
   }
+  {
+    const before = countsOf(had.counts)
+    // Not given: the ones it had, those no longer holding (a field dropped, holding switched off) let go quietly.
+    const next = args.counts === undefined ? (before.length ? countsAfter(UPDATE, ctx, become(), before, before) : before) : countsAfter(UPDATE, ctx, become(), args.counts, before)
+    if (JSON.stringify(next) !== JSON.stringify(before)) patch.counts = next.length ? next : DELETE
+  }
+  // Others counting this one's fields: a sum of one dropped or turned goes with it.
+  if (stepped) onLenses.push(...countsFollow(ctx, typesThere(ctx, become()), (ctx.ws.cardTypes ?? []).filter((t) => t.id !== had.id)))
   if (!Object.keys(patch).length) return { op: UPDATE, label: `change card type ${had.name}`, writes: [], ids: {}, meta: { kind: 'card type' } }
   const after = { ...had, ...patch } as Record<string, unknown>
   for (const [k, v] of Object.entries(patch)) if (v === DELETE) delete after[k]
@@ -376,7 +386,7 @@ const STEP_NAMES = ['add', 'rename', 'drop', 'turn', 'place', 'choices', 'order'
 // What a type counts after a change (D-536): each as given, checked as it reads (counts.ts), against the workspace's
 // types and fields: a count of a type names one there, a sum one of its number or money fields; a crafted one refused,
 // saying why.
-function countsAfter(op: string, ctx: OpCtx, had: CardTypeDoc, given: CountSpec[] | null): CountSpec[] {
+function countsAfter(op: string, ctx: OpCtx, after: CardTypeDoc, given: CountSpec[] | null, was: readonly CountSpec[] = []): CountSpec[] {
   if (given === null) return []
   if (!Array.isArray(given)) refuse(op, 'counts is a list', 'give every count it should have, or [] for none')
   if (given.length > OWN_COUNTS_MAX) refuse(op, `a card counts at most ${OWN_COUNTS_MAX} things`, 'keep the ones that say most')
@@ -385,18 +395,33 @@ function countsAfter(op: string, ctx: OpCtx, had: CardTypeDoc, given: CountSpec[
     const bad = given.find((g) => countsOf([g]).length === 0)
     refuse(op, `${JSON.stringify(bad)} isn't a count a card can make`, `what: ${COUNT_WHAT.join(' | ')}; over: ${COUNT_OVER.join(' | ')}; a sum names its field; done isn't over rows`)
   }
-  const types = new Map<string, CardTypeDef>([...typesInOrder(), ...(ctx.ws.cardTypes ?? []).map(ownTypeDef), ownTypeDef(had)].map((t) => [t.id, t]))
-  for (const c of read) {
-    if (c.of && !types.has(c.of)) refuse(op, `${c.of} isn't a card type here`, 'count a type of this workspace, by its id')
-    if (c.over === 'members' && !had.holds) refuse(op, `${had.name} holds no cards`, 'switch holding on first, or count what is linked to it')
-    if (c.over === 'rows' && !had.list) refuse(op, `${had.name} has no list inside`, 'switch its list on first')
-    if (c.what === 'sum') {
-      const among = c.over === 'rows' ? (had.list?.fields ?? []) : c.of ? (types.get(c.of)?.fields ?? []) : []
-      const f = among.find((x) => x.key === c.field)
-      if (!f || (f.kind !== 'number' && f.kind !== 'money')) refuse(op, `${c.field} isn't a number or money field of ${c.over === 'rows' ? 'its list' : (types.get(c.of ?? '')?.name ?? 'the cards counted')}`, c.of || c.over === 'rows' ? 'a sum adds up a number or money field' : 'name the type summed (of) first')
-    }
-  }
-  return read
+  // Checked against the type as it will be (an ability switched on in the same call counts) and every type there.
+  const self = ownTypeDef(after)
+  const types = typesThere(ctx, after)
+  return read.filter((c) => {
+    const fault = countFault(c, self, types)
+    if (!fault) return true
+    // One it already had that no longer holds (its type deleted, its field dropped) goes quietly; a new one is refused.
+    if (was.some((w) => JSON.stringify(w) === JSON.stringify(c))) return false
+    refuse(op, fault, c.of && !types.has(c.of) ? 'count a type of this workspace, by its id' : c.over === 'members' ? 'switch holding on first, or count what is linked to it' : c.over === 'rows' ? 'switch its list on first' : 'a sum adds up a number or money field')
+  })
+}
+
+// Every type there by id, `after` (the one changed or made) as it will be.
+function typesThere(ctx: OpCtx, after?: CardTypeDoc, without?: string): Map<string, CardTypeDef> {
+  return new Map<string, CardTypeDef>([...typesInOrder(), ...(ctx.ws.cardTypes ?? []).filter((t) => t.id !== without).map(ownTypeDef), ...(after ? [ownTypeDef(after)] : [])].map((t) => [t.id, t]))
+}
+
+// The other types' counts that no longer hold once a type changed or went (D-536): each its own patch in the same step,
+// as their links to a deleted type are.
+function countsFollow(ctx: OpCtx, types: Map<string, CardTypeDef>, docs: readonly CardTypeDoc[]): Write[] {
+  return docs.flatMap((d) => {
+    const had = countsOf(d.counts)
+    if (!had.length) return []
+    const self = types.get(d.id) ?? ownTypeDef(d)
+    const kept = had.filter((c) => !countFault(c, self, types))
+    return kept.length === had.length ? [] : [{ coll: 'cardTypes' as const, id: d.id, patch: { counts: kept.length ? kept : DELETE, updatedAt: ctx.now } }]
+  })
 }
 
 // A type's stage after a change (D-536): the one given, checked against its fields now, or the one it had, following its
@@ -420,9 +445,11 @@ function stageAfter(op: string, had: CardTypeDoc, given: UpdateCardTypeArgs['sta
   }
   const was = had.stage
   if (!was || typeof was !== 'object') return undefined
-  // Its meanings by the word each value is now.
+  // Every value's meaning as it was (stored or from its place), carried by the word each value is now: a value added
+  // or taken away never changes what the others mean; a new one takes its place's.
+  const old = stageOf(was, storedOf(had))
   const moved = now?.get(was.key)
-  const means = Object.fromEntries(Object.entries(was.means ?? {}).flatMap(([v, m]) => { const to = moved?.has(v) ? moved.get(v) : v; return to ? [[to, m]] : [] }))
+  const means = Object.fromEntries((old?.values ?? []).flatMap(({ value: v, means: m }) => { const to = moved?.has(v) ? moved.get(v) : v; return to ? [[to, m]] : [] }))
   const read = stageOf({ key: was.key, means }, fields)
   return read && storedStage(read.key, read.values)
 }
@@ -430,7 +457,8 @@ function stageAfter(op: string, had: CardTypeDoc, given: UpdateCardTypeArgs['sta
 // The type's fields as stored, read as fieldsOf reads them (a crafted entry left out), each one's place said.
 function storedOf(d: CardTypeDoc): StoredField[] {
   const def = ownTypeDef(d)
-  const face = new Set(def.face.rows)
+  // A stage by the badge is on the face too (D-536), though it takes no row there.
+  const face = new Set([...def.face.rows, ...(d.stage?.key && def.face.head === d.stage.key ? [d.stage.key] : [])])
   return def.fields.filter((f) => !f.given).map((f) => ({ key: f.key, label: f.label, kind: f.kind, ...(f.options ? { options: [...f.options] } : {}), show: face.has(f.key) ? 'face' : 'panel' }))
 }
 
@@ -635,6 +663,12 @@ export function deleteCardType(ctx: OpCtx, args: { type: string }): Plan {
   const n = ctx.ws.cards.filter((c) => c.type === had.id).length
   if (n) refuse(DROP, `${n} card${n === 1 ? ' is' : 's are'} ${had.name}`, 'delete them first, or give them another type')
   // The other types' links to it go with it, so undo brings both back.
-  const others: Write[] = linksWithout(ctx.ws.cardTypes ?? [], had.id).map((o) => ({ coll: 'cardTypes', id: o.id, patch: { links: o.links.length ? o.links : DELETE, updatedAt: ctx.now } }))
+  const linked = linksWithout(ctx.ws.cardTypes ?? [], had.id)
+  // What the others count of it goes too (D-536), in the same patch as their links where both change.
+  const counting = countsFollow(ctx, typesThere(ctx, undefined, had.id), (ctx.ws.cardTypes ?? []).filter((t) => t.id !== had.id))
+  const others: Write[] = [
+    ...linked.map((o): Write => ({ coll: 'cardTypes', id: o.id, patch: { links: o.links.length ? o.links : DELETE, ...(counting.find((w) => w.id === o.id)?.patch ?? {}), updatedAt: ctx.now } })),
+    ...counting.filter((w) => !linked.some((o) => o.id === w.id)),
+  ]
   return { op: DROP, label: `delete card type ${had.name}`, writes: [{ coll: 'cardTypes', id: had.id, del: true }, ...others], ids: {}, meta: { kind: 'card type' } }
 }

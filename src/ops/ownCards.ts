@@ -11,7 +11,8 @@ import { DELETE, isDelete, type Delete } from './types'
 import { refuse } from './util'
 
 // A currency's sign or code typed beside an amount.
-const MONEY_SIGNS = new RegExp(`[€$£₺¥]|\\b(?:${CURRENCIES.join('|')})\\b`, 'gi')
+// A code may touch the number (`1200EUR`), never another letter (`EURO`).
+const MONEY_SIGNS = new RegExp(`[€$£₺¥]|(?<![A-Za-z])(?:${CURRENCIES.join('|')})(?![A-Za-z])`, 'gi')
 
 // A workspace's own type's fields as given (by label or key) read into `values.<key>` changes: a value as its field
 // holds it, or DELETE for one cleared ('' or null). A field the type hasn't, a label two fields share, a number that

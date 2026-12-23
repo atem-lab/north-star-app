@@ -196,6 +196,10 @@ export function cleanCardTypes(list: readonly Raw[], now: number) {
     const links = fields.links?.filter((k) => findType(k.to)?.fixed || types.some((t) => t.id === k.to))
     if (links?.length) fields.links = links
     else delete fields.links
+    // So does a count of one (D-536).
+    const counts = (fields.counts as { of?: string }[] | undefined)?.filter((c) => !c.of || findType(c.of)?.fixed || types.some((t) => t.id === c.of))
+    if (counts?.length) fields.counts = counts as typeof fields.counts
+    else delete fields.counts
   }
   return { types, skipped }
 }

@@ -46,6 +46,30 @@ const cardSel = (f, title) => `[data-target="card:${f.ids.cards[title]}"]`
 const cardSays = (f, title) => f.read((sel) => ([...document.querySelectorAll(sel)].at(-1)?.textContent ?? '').replace(/\s+/g, ' '), cardSel(f, title))
 const view = (f) => f.read(() => window.__flow.stores.useCanvasView.getState())
 
+
+const steps = (f) => f.read(() => window.__flow.stores.useHistory.getState().past.length)
+// A button, a choice's option or a menu row by its words, the last one drawn.
+const press = async (f, words) => {
+  const ok = await f.read((w) => {
+    const b = [...document.querySelectorAll('button, [role=option], [role=tab], [role=radio], [role=menuitem]')].filter((e) => e.textContent.trim().toLowerCase() === w).at(-1)
+    b?.click()
+    return !!b
+  }, words)
+  if (!ok) throw new Error(`no "${words}" to press`)
+  await f.tick(0)
+}
+const select = async (f, title) => {
+  await (await f.page.$$(cardSel(f, title))).at(-1).click()
+  await f.until(`${title} is open`, async () => (await view(f)).cardSelected === f.ids.cards[title], 5000)
+  await f.tick(400)
+}
+const undo = async (f) => {
+  await f.page.keyboard.down('Meta')
+  await f.page.keyboard.press('z')
+  await f.page.keyboard.up('Meta')
+}
+const acmeSays = (f, re, what) => f.until(`Acme says ${what}`, async () => re.test(await cardSays(f, 'Acme')), 5000)
+
 export default [
   {
     name: 'an account counts the open deals linked to it and their worth; a number lists them, one opens',
@@ -70,6 +94,81 @@ export default [
       if (listed.length !== 2 || listed.some((t) => /Old catering/.test(t))) throw new Error(`it should list the two open deals: ${listed.join(' | ')}`)
       await f.read(() => [...document.querySelectorAll('[role=menuitem], [role=option]')].find((e) => /Friday breakfast/.test(e.textContent))?.click())
       await f.until('Friday breakfast opened', async () => (await view(f)).cardSelected === f.ids.cards['Friday breakfast'], 5000)
+    },
+  },
+  {
+    name: 'a deal won in its panel leaves the open ones at once, one undo step back; money typed with its sign; the currency changed in Settings',
+    seed: SEED,
+    open: lunchFocus,
+    async run(f) {
+      if (f.ids.skipped) throw new Error(`the import dropped ${f.ids.skipped} of the seed's docs`)
+      await f.until('Acme is drawn', async () => (await f.count(cardSel(f, 'Acme'))) > 0, 10000)
+      await acmeSays(f, /2 open deals.*€20K in play/, '2 open deals, €20K in play')
+      // Won in its panel: the count and the sum follow, nothing written on Acme.
+      await select(f, 'Friday breakfast')
+      const before = await steps(f)
+      await press(f, 'won')
+      await acmeSays(f, /1 open deals.*€18K in play/, '1 open deals, €18K in play')
+      if ((await steps(f)) !== before + 1) throw new Error(`winning a deal should be one undo step, it took ${(await steps(f)) - before}`)
+      const face = await cardSays(f, 'Friday breakfast')
+      if (!/won/.test(face) || /\d+d/.test(face)) throw new Error(`a won deal says its stage and no age: ${face}`)
+      await undo(f)
+      await acmeSays(f, /2 open deals.*€20K in play/, '2 open deals again')
+      // Money typed with its sign, in the panel of the other deal.
+      await select(f, 'Lunch for 40')
+      const worth = (await f.page.$$('[aria-label="Worth"]')).at(-1)
+      if (!worth) throw new Error('Lunch for 40 has no Worth field in its panel')
+      await worth.click({ clickCount: 3 })
+      await f.page.keyboard.type('3500 €')
+      await f.key('Enter')
+      await acmeSays(f, /€5,500 in play/, '€5,500 in play')
+      // The workspace's currency changed in Settings: every money field says it.
+      await f.key('Escape')
+      await (await f.page.$$('[aria-label="Settings"]')).at(-1).click()
+      await f.until('Settings is open', async () => (await f.count('[role=dialog]')) > 0, 10000)
+      await f.tick(400)
+      await press(f, 'general')
+      await f.until('its currency', async () => (await f.count('[aria-label="What money is counted in"]')) > 0, 5000)
+      await (await f.page.$$('[aria-label="What money is counted in"]')).at(-1).click()
+      await f.tick(200)
+      await press(f, 'usd')
+      await f.key('Escape')
+      await f.tick(300)
+      await acmeSays(f, /\$5,500 in play/, '$5,500 in play')
+    },
+  },
+  {
+    name: 'a count added in the card types window shows on the card at once; its stage ticked puts it by the badge with how long',
+    seed: { ...SEED, cardTypes: [{ ...DEAL, stage: undefined }, { ...ACCOUNT, counts: [] }] },
+    open: lunchFocus,
+    async run(f) {
+      if (f.ids.skipped) throw new Error(`the import dropped ${f.ids.skipped} of the seed's docs`)
+      await f.until('Acme is drawn', async () => (await f.count(cardSel(f, 'Acme'))) > 0, 10000)
+      if (/deals/.test(await cardSays(f, 'Acme'))) throw new Error('Acme counts nothing yet')
+      await f.read(() => window.__flow.stores.useCanvasView.setState({ typesOpen: 'ct-account' }))
+      await f.until('the window is open on Account', async () => (await f.count('[role=dialog] [data-count-add]')) > 0, 10000)
+      await f.read(() => [...document.querySelectorAll('[role=dialog] [data-count-add]')].at(-1).click())
+      await f.tick(400)
+      await acmeSays(f, /3 cards/, '3 cards (any linked card)')
+      // Of deals only, the open ones.
+      await (await f.page.$$('[aria-label="The type count 1 counts"]')).at(-1).click()
+      await f.tick(200)
+      await press(f, 'deals')
+      await (await f.page.$$('[aria-label="Count 1 only open ones"]')).at(-1).click()
+      // Deals have no stage yet, so none is closed: all three are open.
+      await acmeSays(f, /3 open deals/, '3 open deals')
+      // A deal's stage ticked: by its badge, each value meaning its place's (lost, the last, done), so Acme counts one fewer at once.
+      await f.read(() => window.__flow.stores.useCanvasView.setState({ typesOpen: 'ct-deal' }))
+      await f.until('the window is open on Deal', async () => (await f.count('[aria-label="Stage is where deals are"]')) > 0, 10000)
+      await (await f.page.$$('[aria-label="Stage is where deals are"]')).at(-1).click()
+      await f.tick(400)
+      const means = await f.read(() => [...document.querySelectorAll('[aria-label^="What "][aria-label$=" means"]')].filter((e) => e.getAttribute('aria-label') !== 'What it means').map((e) => `${e.getAttribute('aria-label')}=${e.textContent.trim()}`))
+      if (means.length !== 4) throw new Error(`each of its four values has a meaning: ${means.join(' | ')}`)
+      await acmeSays(f, /2 open deals/, '2 open deals once lost means stopped')
+      await f.key('Escape')
+      await f.tick(400)
+      const face = await cardSays(f, 'Lunch for 40')
+      if (!/^Deal\s*proposal/i.test(face)) throw new Error(`its stage stands by the badge: ${face}`)
     },
   },
 ]

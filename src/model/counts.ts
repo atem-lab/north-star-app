@@ -110,7 +110,8 @@ export function countFor(card: Card, c: CountSpec, world: CountWorld, def: Pick<
   if (c.open) cards = cards.filter((k) => !['done', 'stopped'].includes(stageMeaning(k) ?? ''))
   if (c.what === 'count') return { value: String(cards.length), words, n: cards.length, cards, rows: [], spec: c }
   if (c.what === 'done') {
-    const all = cards.filter((k) => stageMeaning(k) !== 'stopped')
+    // Only cards that have a stage can be done: one of a type with none is left out, not counted as never done.
+    const all = cards.filter((k) => typeDef(k.type).stage && stageMeaning(k) !== 'stopped')
     const done = all.filter((k) => stageMeaning(k) === 'done')
     return { value: `${done.length}/${all.length}`, words, n: done.length, cards: all, rows: [], spec: c }
   }
@@ -125,3 +126,19 @@ export function countFor(card: Card, c: CountSpec, world: CountWorld, def: Pick<
 // Said in words for a sentence (the agent, a tip): `14 requests`, `€60K worth`, `3/5 done`.
 export const countSaid = (k: Counted) => `${k.value} ${k.words}`
 
+// Why a count doesn't hold against the types there are (D-536), or nothing when it does: the type it counts gone, a
+// sum's field gone or no longer a number or money, members on a type that holds none, rows with no list. `self` is the
+// counting type as it is now; `types` every type there, by id.
+type Holding = Pick<CardTypeDef, 'name' | 'lists' | 'abilities'>
+export function countFault(c: CountSpec, self: Holding, types: ReadonlyMap<string, Pick<CardTypeDef, 'name' | 'fields'>>): string | undefined {
+  if (c.of && !types.has(c.of)) return `${c.of} isn't a card type here`
+  if (c.over === 'members' && !self.abilities.holds) return `${self.name} holds no cards`
+  const list = self.lists.find((l) => !l.matches)
+  if (c.over === 'rows' && !list) return `${self.name} has no list inside`
+  if (c.what === 'sum') {
+    const among = c.over === 'rows' ? (list?.fields ?? []) : c.of ? (types.get(c.of)?.fields ?? []) : []
+    const f = among.find((x) => x.key === c.field)
+    if (!f || (f.kind !== 'number' && f.kind !== 'money')) return `${c.field} isn't a number or money field of ${c.over === 'rows' ? 'its list' : (types.get(c.of ?? '')?.name ?? 'the cards counted')}`
+  }
+  return undefined
+}

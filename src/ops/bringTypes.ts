@@ -1,3 +1,4 @@
+import { countsOf } from '../model/counts'
 // Card types brought into a workspace from somewhere else (D-522, card-types.md §9 phase 9): a pack, the person's own
 // library, another workspace. Each becomes a type of this workspace's own, whole (its fields, list, abilities), one undo
 // step for all of them; what it was brought from is never touched, nor follows. A name already here is that type, not a
@@ -59,9 +60,15 @@ export function bringTypes(ctx: Pick<OpCtx, 'now' | 'actor'> & { ws: Pick<OpCtx[
       seen.add(to)
       return [{ ...l, to }]
     })
-    const { links: _links, createdAt: _at, ...rest } = doc
+    // What it counts follows the types as links do (D-536); one counting a type that didn't come goes.
+    const counts = countsOf(doc.counts).flatMap((c) => {
+      if (!c.of) return [c]
+      const of = now.get(c.of) ?? (six.has(c.of) ? c.of : undefined)
+      return of ? [{ ...c, of }] : []
+    })
+    const { links: _links, counts: _counts, createdAt: _at, ...rest } = doc
     // A moment apart, so they keep the order they were in.
-    return { coll: 'cardTypes', id, set: { ...rest, ...(links.length ? { links } : {}), createdAt: ctx.now + i, createdBy: ctx.actor.uid } }
+    return { coll: 'cardTypes', id, set: { ...rest, ...(links.length ? { links } : {}), ...(counts.length ? { counts } : {}), createdAt: ctx.now + i, createdBy: ctx.actor.uid } }
   })
   return { op: OP, label: fresh.length === 1 ? `bring in the card type ${fresh[0].doc.name}` : `bring in ${plural(fresh.length, 'card type')}`, writes, ids: {}, meta: { kind: 'card type' } }
 }
