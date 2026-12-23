@@ -1,7 +1,7 @@
 // What stands beside the agent's orb (D-535, docs/specs/agent-live.md): its panel (the opening, the conversation, the
 // field), the one line it says while it works, and its page, the whole window. Fetched when it's first opened
 // (agent.parts.ts); where it stands is agentPlace.ts'. Its look is its own, round and near-black in both themes: the kit's
-// parts under `data-skin='agent'` (tokens.css). It's a dialog to the onboarding: lessons treat it as an obstacle.
+// parts under `data-skin='agent'` (agentSkin.css). It's a dialog to the onboarding: lessons treat it as an obstacle.
 import '@fontsource-variable/figtree'
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject, type UIEvent } from 'react'
 import { create } from 'zustand'
@@ -29,6 +29,7 @@ import { dragPanel } from './agentPlace'
 import { closeAgent, remember } from './agentKeys'
 import { agentActions, isViewer, splitAbout, stubOn, useAgent, type Entry } from './agentStore'
 import { useSkillMenu } from './SkillMenu'
+import '../../styles/agentSkin.css'
 import styles from './AgentPanel.module.css'
 
 // What's being typed to it, kept as the panel folds to its line and back, or closes. `left`: whether what went had the

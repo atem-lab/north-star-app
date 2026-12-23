@@ -1,0 +1,46 @@
+/* The agent's skin (D-535): the app's tokens take the agent's values inside it, so a Button, a Field or a list there is
+   the kit's, drawn in the agent's look. Apart from tokens.css so it comes with the agent, not with the landing. */
+[data-skin='agent'] {
+  color-scheme: dark;
+  --bg: var(--ag-p);
+  --bg-raised: var(--ag-p2);
+  --line: var(--ag-edge);
+  --line-hover: var(--ag-p3);
+  --fg: var(--ag-ink);
+  --fg-strong: var(--ag-ink);
+  --fg-muted: var(--ag-dim);
+  --fg-dim: var(--ag-dim);
+  --fg-faint: var(--ag-dim);
+  --placeholder: var(--ag-dim);
+  --accent-cyan: var(--ag-ink);
+  --on-accent: var(--ag-on);
+  --state-hover: var(--ag-p3);
+  --state-press: var(--ag-p3);
+  --state-row: var(--ag-p2);
+  --state-pick: var(--ag-p2);
+  --state-focus: var(--ag-p3);
+  --button-go: var(--ag-ink);
+  --button-go-ink: var(--ag-on);
+  --button-rest: var(--ag-p2);
+  --button-rule: 0px;
+  --button-case: none;
+  --button-text: var(--ag-text);
+  --button-h: var(--ag-button-h);
+  --button-pad: var(--space-4);
+  --font-display: var(--ag-font);
+  --font-control: var(--ag-font);
+  --weight-control: 600;
+  --weight-control-go: 600;
+  --stretch-control: normal;
+  --stretch-control-go: normal;
+  --track-control: 0;
+  --radius-chip: var(--ag-pill);
+  --radius-control: var(--ag-pill);
+  --radius-box: var(--ag-round-2);
+  --radius-menu: var(--ag-round-2);
+  --radius-window: var(--ag-round);
+  font-family: var(--ag-font);
+  font-size: var(--ag-text);
+  line-height: var(--lh-body);
+  color: var(--ag-ink);
+}

@@ -12,6 +12,7 @@ import { usePresence } from '../../data/presence'
 import { Button } from '../../ui/primitives/Button'
 import { firstName, inWords } from '../../model/words'
 import { hush, morningRead, useMorning, useObjection } from './unprompted'
+import '../../styles/agentSkin.css'
 import styles from './AgentCorner.module.css'
 
 // `ring`: how much of a job is done, 0 to 1; `low`: it waits (no credit, paused). `pill`: over it; `tag`: whom it works for, said there too.

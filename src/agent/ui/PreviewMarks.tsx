@@ -28,6 +28,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { isReducedMotion } from '../../state/motion'
 import { runCells } from '../../ui/primitives/Appear'
 import { previewState, setBeforeOpen, subscribePreview, type MarkChange, type PreviewState, type Target } from '../preview'
+import '../../styles/agentSkin.css'
 import styles from './PreviewMarks.module.css'
 import { CloseIcon } from '../../ui/icons/icons'
 import { agentActions } from './agentStore'

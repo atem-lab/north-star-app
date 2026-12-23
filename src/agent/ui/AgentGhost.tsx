@@ -6,6 +6,7 @@
 // with a test (agent-run.md, "For the user"); a fake uid can't be used (presence peers are filtered to members, D-317).
 import { useEffect, useState } from 'react'
 import { useAgent } from './agentStore'
+import '../../styles/agentSkin.css'
 import styles from './Agent.module.css'
 
 const LINGER_MS = 2500
