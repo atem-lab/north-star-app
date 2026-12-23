@@ -514,6 +514,12 @@ function CardBoxOf(props: BoxProps) {
   return <CardBody {...props} />
 }
 
+// A card pointed at, and no longer (the one hovered, D-225).
+const hoverOf = (live: boolean, id: string) =>
+  live ? { onPointerEnter: () => useCanvasView.setState({ cardHovered: id }), onPointerLeave: () => useCanvasView.getState().cardHovered === id && useCanvasView.setState({ cardHovered: null }) } : {}
+// One card picked alone, its panel open.
+const selectOne = (id: string) => useCanvasView.setState({ cardSelected: id, cardMulti: [], labelSelected: null, linkSelected: null })
+
 // The same value: the same thing, or lists and plain objects holding the same (two levels down: a card's facts hold its
 // tasks' counts). The plane builds its cards' props again on every change; a card whose props hold the same doesn't draw.
 function same(a: unknown, b: unknown, depth = 2): boolean {
@@ -661,8 +667,7 @@ function PackageFrame({ card, facts, zoom, live, editor, place, tied, members = 
           editor={editor}
           onFold={fold}
           onPointerDown={press}
-          onPointerEnter={live ? () => useCanvasView.setState({ cardHovered: card.id }) : undefined}
-          onPointerLeave={live ? () => useCanvasView.getState().cardHovered === card.id && useCanvasView.setState({ cardHovered: null }) : undefined}
+          {...hoverOf(live, card.id)}
         >
           {/* Its `›`, as a card's (D-508): from the band, which starts where the frame does. */}
           {live && editor && !carried && (hovered || linkingFrom) && <LinkHandle linking={linkingFrom} onPointerDown={(e) => linkFrom(e, wid, card, [x, y], zoom, now)} />}
@@ -782,8 +787,7 @@ function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, pa
         data-link-target={target || undefined}
         data-target={`card:${card.id}`}
         onPointerDown={press}
-        onPointerEnter={live ? () => useCanvasView.setState({ cardHovered: card.id }) : undefined}
-        onPointerLeave={live ? () => useCanvasView.getState().cardHovered === card.id && useCanvasView.setState({ cardHovered: null }) : undefined}
+        {...hoverOf(live, card.id)}
       >
         <PlaneCard
           ref={face}
@@ -812,8 +816,8 @@ function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, pa
           <CountList
             counted={counted}
             at={counting.at}
-            onPick={(c) => useCanvasView.setState({ cardSelected: c.id, cardMulti: [], labelSelected: null, linkSelected: null })}
-            onRows={() => useCanvasView.setState({ cardSelected: card.id, cardMulti: [], labelSelected: null, linkSelected: null })}
+            onPick={(c) => selectOne(c.id)}
+            onRows={() => selectOne(card.id)}
             onClose={() => setCounting(null)}
           />
         )}

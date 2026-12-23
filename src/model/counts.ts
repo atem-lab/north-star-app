@@ -123,9 +123,6 @@ export function countFor(card: Card, c: CountSpec, world: CountWorld, def: Pick<
   return { value: valueText(f?.kind ?? 'number', sum), words, n: sum, cards, rows: [], spec: c }
 }
 
-// Said in words for a sentence (the agent, a tip): `14 requests`, `€60K worth`, `3/5 done`.
-export const countSaid = (k: Counted) => `${k.value} ${k.words}`
-
 // Why a count doesn't hold against the types there are (D-536), or nothing when it does: the type it counts gone, a
 // sum's field gone or no longer a number or money, members on a type that holds none, rows with no list. `self` is the
 // counting type as it is now; `types` every type there, by id.
