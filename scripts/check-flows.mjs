@@ -189,7 +189,8 @@ try {
             // `holdRest`: the second tier held back from the start, as `?holdRest` does as a page loads (main.tsx).
             if (open.includes('holdRest')) await page.evaluate(() => window.__flow.holdRest())
             await f.go(open.replace(/[?&]holdRest=1/, ''))
-            await f.until('the workspace is drawn', () => page.evaluate((wid) => !!window.__flow.stores.useCanvasView.getState().cams[wid], ids.wid), READY_MS)
+            // Drawn, when the flow opens it (one may start on another page, the workspaces page).
+            if (open.startsWith(`/workspaces/${ids.wid}`)) await f.until('the workspace is drawn', () => page.evaluate((wid) => !!window.__flow.stores.useCanvasView.getState().cams[wid], ids.wid), READY_MS)
             // A focus asked for in the address: once it has arrived.
             if (open.includes('focus=')) await f.until('the focus arrived', () => page.evaluate(() => window.__flow.stores.useCanvasView.getState().focusArrived))
             await f.tick(300)

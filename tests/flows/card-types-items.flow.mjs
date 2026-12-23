@@ -108,8 +108,9 @@ export default [
       await f.tick(400)
       await press(f, 'card types')
       await f.until('its card types page', async () => /made here/i.test(await windowSays(f)), 5000)
-      const said = (await windowSays(f)).replace(/\s+/g, ' ')
-      for (const want of [/customers1 card/i, /Deals3 cards/, /Leads0 cards/, /Crews1 card/]) if (!want.test(said)) throw new Error(`the list should say ${want}: ${said}`)
+      // Each count once the cards are read (under load the list can come a moment before them).
+      const wants = [/customers1 card/i, /Deals3 cards/, /Leads0 cards/, /Crews1 card/]
+      await f.until('the list says each count', async () => { const said = (await windowSays(f)).replace(/\s+/g, ' '); return wants.every((w) => w.test(said)) }, 8000)
       // The six open, a made one edits.
       const deal = await f.read(() => {
         const b = [...document.querySelectorAll('[role=dialog] button')].find((x) => x.textContent.trim() === 'edit' && x.closest('[class*=row], li, div')?.parentElement?.textContent.includes('Deals'))
