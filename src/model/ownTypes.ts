@@ -8,6 +8,7 @@
 import type { CardTypeDef, TypeField, TypeList, TypeRelation } from './cardTypes'
 import { FOUNDER_PACK, TESTED_STAGE } from './packs/founder'
 import { stageOf, type StoredStage } from './stage'
+import { countsOf, type CountSpec } from './counts'
 import { isBundleId } from './packs'
 import { FEATURE_EFFORTS, FEATURE_IMPACTS, FEATURE_PRIORITIES, VALIDATIONS } from './cardValues'
 import { LINK_KINDS, linkLabel, type KnownKind } from './edges'
@@ -91,6 +92,8 @@ export type CardTypeDoc = {
   bundle?: string
   // Where its cards are (D-536): one of its choice fields, and what each value means (stage.ts).
   stage?: StoredStage
+  // What its cards' faces count (D-536, counts.ts).
+  counts?: CountSpec[]
   createdAt?: number
   createdBy?: string
   updatedAt?: number
@@ -309,6 +312,7 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
   const matched = matchedListOf(d.role)
   const plural = kept(d.plural, OWN_TYPE_NAME_MAX) || pluralOf(name)
   const stage = stageOf(d.stage, fields) ?? (tested ? TESTED_STAGE : undefined)
+  const counts = countsOf(d.counts)
   return {
     id: d.id as CardTypeDef['id'],
     name,
@@ -332,6 +336,8 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     abilities: { status: tested, parts: false, holds: d.holds === true, plan: planned, tags: true },
     // Its stage, the field said (D-536); a tested one with none said is where its status is, as the six's are.
     ...(stage ? { stage } : {}),
+    // What its faces count (D-536).
+    ...(counts.length ? { counts } : {}),
     // The status by the badge as a problem's, the plan where a feature's is: the priority there unless a status is, the
     // rest at the foot.
     // A stage with nothing else by the badge stands there itself (D-536), and not again as a row.

@@ -3,6 +3,8 @@
 // from links (D-207): how many solve a problem, compete, are tagged for a customer; a card's customers by name. Its
 // tasks on any kanban, finished and all (D-254), kept apart so the line's cut never hides them.
 import { ageWord, daysSince, meaningOf } from './stage'
+import { countFor, countWorld, type Counted, type CountWorld } from './counts'
+import type { ListRow } from './ownTypes'
 import { ALL_TYPES, type Card } from './cards'
 import { hasRole, isLike, typeCan, typeDef, typeOfRole, type CardTypeDef } from './cardTypes'
 import type { WorkspaceData } from '../data/workspaceData'
@@ -13,7 +15,8 @@ import { plural } from './words'
 export type Proof = { supports: number; contradicts: number; clash: boolean }
 // `clash`: the status and the evidence disagree (also with no evidence at all), the head in magenta.
 // `planes`: how many planes it's on, when more than one (D-281).
-export type Facts = { head?: string; clash?: boolean; proof?: Proof; meta: string; sure?: string; tasks?: { done: number; all: number }; planes?: number }
+// `counted`: what its type counts (D-536), each with the cards behind it.
+export type Facts = { head?: string; clash?: boolean; proof?: Proof; meta: string; sure?: string; tasks?: { done: number; all: number }; planes?: number; counted?: Counted[] }
 
 // Where it operates: `US · Germany +1` (D-145).
 const regionText = (regions: string[] | undefined) =>
@@ -50,8 +53,10 @@ function ageOf(c: Card, def: CardTypeDef): string | undefined {
   return days ? ageWord(days) : undefined
 }
 
-export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'competitorFeatures' | 'edges'>, tasks?: Map<string, { done: number; all: number }>, planes?: Map<string, number>, filling = false): Map<string, Facts> {
+export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'competitorFeatures' | 'edges'> & { listRows?: readonly ListRow[]; all?: readonly Card[] }, tasks?: Map<string, { done: number; all: number }>, planes?: Map<string, number>, filling = false): Map<string, Facts> {
   const { edges } = data
+  // What types count (D-536) reads every card's links and rows: made once, only when a type here counts.
+  let world: CountWorld | undefined
   const count = (id: string, kind: string, dir: 'from' | 'to') => edges.filter((e) => e.kind === kind && (dir === 'from' ? e.fromId : e.toId) === id).length
   const linkedTo = (id: string, other: string) =>
     edges.filter((e) => e.kind !== FOR && ((e.fromId === id && e.toType === other) || (e.toId === id && e.fromType === other))).length
@@ -133,6 +138,12 @@ export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'c
       f.meta = line(what || (f.meta ? '' : 'nothing inside'), f.meta)
       // In its panel only: the card has no room.
       if (def.abilities.plan) f.sure = `confidence ${confidenceOf(held).level}`
+    }
+    // What its type counts (D-536): worked out now, from what is linked to it, held or listed in it.
+    if (def.counts?.length) {
+      // Over every card of the workspace (`all`), not only those drawn here: a request on another plane counts too.
+      world ??= countWorld(data.all ?? cards, edges, data.listRows)
+      out.get(c.id)!.counted = def.counts.map((k) => countFor(c, k, world!, def))
     }
     const t2 = tasks?.get(c.id)
     if (t2) out.get(c.id)!.tasks = t2

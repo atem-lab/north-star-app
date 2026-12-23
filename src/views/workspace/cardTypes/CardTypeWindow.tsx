@@ -11,7 +11,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { Window } from '../../../ui/patterns/Window'
 import { SideList } from '../../../ui/patterns/SideList'
 import { Note, Row, Section } from '../../../ui/patterns/SettingsForm'
-import { aType, inFlow, typeOfRole, typeWord, type CardTypeDef } from '../../../model/cardTypes'
+import { aType, inFlow, ownTypes, typeOfRole, typesInOrder, typeWord, type CardTypeDef } from '../../../model/cardTypes'
 import { FIELD_KIND_SAID, sampleCard } from '../../../model/typeSample'
 import { PlaneCard } from '../cards/PlaneCard'
 import { factsOf } from '../../../model/cardFacts'
@@ -21,7 +21,7 @@ import { TypeIcon } from '../../../ui/icons/types'
 import { TypeMark } from '../cards/TypeMark'
 import { TypeMap } from './TypeMap'
 import { TYPE_MAP } from './typeMapLayout'
-import { OWN_FACE_ROWS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPES_MAX } from '../../../model/limits'
+import { COUNT_WORDS_MAX, OWN_COUNTS_MAX, OWN_FACE_ROWS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPES_MAX } from '../../../model/limits'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import { Choice } from '../../../ui/primitives/Choice'
 import { Field } from '../../../ui/primitives/Field'
@@ -37,6 +37,8 @@ import { BRING_TYPES, NEW_TYPE, USES_PAGE } from '../canvas/viewStore'
 import { FOUNDER_PACK } from '../../../model/packs/founder'
 import type { UpdateCardTypeArgs } from '../../../ops/cardTypes'
 import { MEANINGS, MEANING_WORDS, type Meaning, type Stage } from '../../../model/stage'
+import { COUNT_OVER, COUNT_WHAT, countsOf, countWords, type CountOver, type CountSpec, type CountWhat } from '../../../model/counts'
+import { LINK_KINDS } from '../../../model/edges'
 
 // Where a field shows: on the card's face (its head, a row, its foot) or only in its panel.
 function whereShown(t: CardTypeDef, key: string): string {
@@ -435,6 +437,7 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, keep, remove 
         )}
       </Section>
       <ListForm doc={doc} cards={cards} rows={rows} change={change} ask={setAsk} />
+      <CountsForm doc={doc} change={change} />
       <Section label="what it can do">
         <Row label="what it is like" hint={LIKE_SAID[def.role ?? 'none'] ?? LIKE_SAID.none}>
           <Select ariaLabel={`What ${def.name} is like`} value={def.role ?? 'none'} options={[{ value: 'none', label: 'nothing' }, ...OWN_ROLES.map((r) => ({ value: r as string, label: aType(typeOfRole(r)!.id) }))]} onChange={like} />
@@ -524,6 +527,75 @@ function StageRows({ name, field, stage, change }: { name: string; field: FieldS
         </Row>
       ))}
     </>
+  )
+}
+
+// What its cards count (D-536, counts.ts): at most three sentences picked from menus, never a formula; each sent whole.
+// The live card beside answers each. A sum asks for the type it adds up and one of its number or money fields.
+const WHAT_SAID: Record<CountWhat, string> = { count: 'how many', sum: 'the sum of a field', done: 'how many are done of all' }
+const OVER_SAID: Record<CountOver, string> = { linked: 'the cards linked to it', members: 'the cards it holds', parts: 'its parts', rows: 'its list’s rows' }
+const ANY = ''
+function CountsForm({ doc, change }: { doc: CardTypeDoc; change: (c: TypeChange) => void }) {
+  const counts = countsOf(doc.counts)
+  const def = ownTypeDef(doc)
+  const types = [...typesInOrder(), ...ownTypes()]
+  const set = (i: number, patch: Partial<CountSpec>) => change({ counts: counts.map((c, j) => (j === i ? (countsOf([{ ...c, ...patch }])[0] ?? c) : c)) })
+  const overs = COUNT_OVER.filter((o) => (o !== 'members' || doc.holds) && (o !== 'rows' || doc.list))
+  return (
+    <Section label="what it counts" count={counts.length || undefined} note={`Worked out from other cards, never typed in; on the card’s foot, each a press that lists them. At most ${OWN_COUNTS_MAX}.`}>
+      {counts.map((c, i) => {
+        const counted = c.of ? types.find((t) => t.id === c.of) : undefined
+        const sums = c.over === 'rows' ? (listOf(doc)?.fields ?? []) : (counted?.fields ?? [])
+        const numbers = sums.filter((f) => f.kind === 'number' || f.kind === 'money')
+        return (
+          <div key={i} className={styles.field}>
+            <Row
+              wide
+              label={
+                <span className={styles.fieldName}>
+                  <CommitField line look="bare" empty="undo" label={`What count ${i + 1} says`} placeholder={countWords({ ...c, words: undefined }, def)} maxLength={COUNT_WORDS_MAX} value={c.words ?? ''} onSave={(v) => set(i, { words: v.trim() || undefined })} />
+                  <Button icon size="sm" tone="danger" label={`Delete count ${i + 1}`} onClick={() => change({ counts: counts.filter((_, j) => j !== i) })}>
+                    <DeleteIcon />
+                  </Button>
+                </span>
+              }
+            >
+              <Select<CountWhat> ariaLabel={`What count ${i + 1} works out`} value={c.what} options={COUNT_WHAT.filter((w) => w !== 'done' || c.over !== 'rows').map((w) => ({ value: w, label: WHAT_SAID[w] }))} onChange={(what) => set(i, { what, field: what === 'sum' ? (numbers[0]?.key ?? c.field) : undefined })} />
+            </Row>
+            <Row label="over">
+              <Select<CountOver> ariaLabel={`What count ${i + 1} is over`} value={c.over} options={overs.map((o) => ({ value: o, label: OVER_SAID[o] }))} onChange={(over) => set(i, { over, kind: undefined, ...(over === 'rows' ? { of: undefined, open: undefined } : {}) })} />
+            </Row>
+            {c.over === 'linked' && (
+              <Row label="by the link">
+                <Select<string> ariaLabel={`The link count ${i + 1} follows`} value={c.kind ?? ANY} options={[{ value: ANY, label: 'any link' }, ...LINK_KINDS.map((k) => ({ value: k.kind, label: k.label }))]} onChange={(kind) => set(i, { kind: (kind || undefined) as CountSpec['kind'] })} />
+              </Row>
+            )}
+            {c.over !== 'rows' && (
+              <Row label="of the type">
+                <Select<string> ariaLabel={`The type count ${i + 1} counts`} value={c.of ?? ANY} options={[{ value: ANY, label: 'any type' }, ...types.filter((t) => t.id !== doc.id || c.over === 'parts').map((t) => ({ value: t.id, label: t.plural }))]} onChange={(of) => set(i, { of: of || undefined, field: undefined, ...(c.what === 'sum' ? { what: 'count' as const } : {}) })} />
+              </Row>
+            )}
+            {c.what === 'sum' && (
+              <Row label="adds up" hint={numbers.length ? undefined : c.over === 'rows' ? 'Its list has no number or money field.' : 'Pick a type with a number or money field.'}>
+                {numbers.length > 0 && <Select<string> ariaLabel={`The field count ${i + 1} adds up`} value={c.field ?? numbers[0].key} options={numbers.map((f) => ({ value: f.key, label: f.label }))} onChange={(field) => set(i, { field })} />}
+              </Row>
+            )}
+            {c.over !== 'rows' && (
+              <Row label="only open ones" hint="Leaves out those done or stopped, by their stage.">
+                <Checkbox aria-label={`Count ${i + 1} only open ones`} checked={!!c.open} onChange={(open) => set(i, { open: open || undefined })} />
+              </Row>
+            )}
+          </div>
+        )
+      })}
+      {counts.length < OWN_COUNTS_MAX && (
+        <Row label="a new count" hint="How many cards are linked to it, held or listed in it, or the sum of their numbers.">
+          <Button size="sm" onClick={() => change({ counts: [...counts, { what: 'count', over: doc.holds ? 'members' : 'linked' }] })}>
+            add
+          </Button>
+        </Row>
+      )}
+    </Section>
   )
 }
 

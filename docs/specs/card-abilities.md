@@ -41,8 +41,8 @@ rounds of eight agents: [card-depth.md](card-depth.md). This page is what we bui
 3. **Counted facts.** A type says up to three facts, each a closed sentence from menus: *count*, *sum of a money or
    number field*, or *done of all*, over the cards *linked to it by a kind* (and of a type), *its members*, *its parts*
    or *its list's rows*, optionally *not done* (by stage meaning). Worked out when read (with `factsOf`), nothing stored.
-   On the face as a line of numbers; a press on a number lists the cards behind it. Window: a `what it says` section
-   with the live card answering. Stored on the type as `facts` (named, not checked by the rules, as `holds` is).
+   On the face as a line of numbers; a press on a number lists the cards behind it. Window: a `what it counts` section
+   with the live card answering. Stored on the type as `counts` (named, not checked by the rules, as `holds` is).
 4. **Contains, for every type.** Parts (`part-of`, a tree folded inside, D-226) become a switch for own types as holding
    is (D-531); progress worked out from what is inside (members, parts or rows, by stage meaning): `3/5 done` and a thin
    bar on the face, said as a fact.
@@ -75,6 +75,15 @@ rounds of eight agents: [card-depth.md](card-depth.md). This page is what we bui
   (sameLists); a stage by the badge takes no face row's room; the window's live card says its facts. test:rules
   1120/0, **not deployed**. Not yet: a date picked from a calendar (typed for now, the kit has no date field); the
   currency in an export.
+
+- **Step 3** (2026-12-23): `src/model/counts.ts`; a type's `counts` (at most three: `count`, `sum` of a number or money
+  field, `done` of all; over `linked` (by a kind, of a type), `members`, `parts` or `rows`; `open` leaves out done and
+  stopped by stage; `words` or made from the rest), worked out in `factsOf` over every card of the workspace (read only
+  while a type here counts), on the card's foot (`2 open deals  €20K in play`), a number pressed lists the cards
+  behind it (`CountList`, the right-click's look) and one picked opens; the window's `what it counts` (a sentence from
+  menus, its words typed over); `update_card_type`'s `counts`, checked against the workspace's types and fields;
+  copies carry it; rules: `counts` named on a type (test:rules 1121/0, **not deployed**); tests/flows/card-depth.flow.mjs.
+  Not yet: a sum whose field is later dropped says 0 until the count is changed; a deck's finished column by meaning.
 
 ## Next, after the first part is in use (each its own plan, asked first)
 

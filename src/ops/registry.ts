@@ -325,6 +325,27 @@ export const OPS: OpDef[] = [
           anyOf: [obj({ key: s('a choice field, by key'), means: { type: 'object', description: 'what each value means, by value: todo (not started), going (under way), done, stopped (lost, dropped); a value left out means what its place does (first todo, last done, the rest going)' } }, ['key']), { type: 'null' }],
           description: 'where its cards are: one choice field, shown by the badge with how long each card has stood there, its values read alike in every bundle; null: none',
         },
+        counts: {
+          anyOf: [
+            {
+              type: 'array',
+              items: obj(
+                {
+                  what: { type: 'string', enum: ['count', 'sum', 'done'], description: 'how many, the sum of a number or money field, or how many are done of all (by their stage)' },
+                  over: { type: 'string', enum: ['linked', 'members', 'parts', 'rows'], description: 'the cards linked to it, those it holds, its parts, or its list’s rows' },
+                  kind: s('linked only: the link’s kind (solves, part-of, competes-with, for, relates…); none: any'),
+                  of: s('the type counted, by id; none: any'),
+                  field: s('a sum: the number or money field added up, by key (of `of`, or of its list)'),
+                  open: { type: 'boolean', description: 'only those not done or stopped yet' },
+                  words: s('what is said after the number (`requests`, `worth`); none: made from the rest'),
+                },
+                ['what', 'over'],
+              ),
+            },
+            { type: 'null' },
+          ],
+          description: 'what its cards’ faces count, worked out when read, never stored or set: the whole list, at most three; null: none',
+        },
       },
       ['type'],
     ),

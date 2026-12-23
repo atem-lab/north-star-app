@@ -13,7 +13,7 @@
 // (`[−] 3 parts`), their cards shrinking into its rows, and grows back out on `[+]`.
 // The selected card's right panel (D-219, D-221) opens at the right of the plane's part of the screen.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
-import { faceList, typeCan } from '../../../model/cardTypes'
+import { faceList, typeCan, typeDef } from '../../../model/cardTypes'
 import { CARD, copyCards, foldCard, foldPackage, moveCard, moveCards, resizeHolder, spotRef, type Card } from '../../../data/cards'
 import { resizedBox } from '../../../model/resizeBox'
 import { boundsOf } from '../../../model/layout'
@@ -51,6 +51,7 @@ import styles from './PlaneCards.module.css'
 import { CELLS_SHUT } from '../../../ui/foundation/cellReveal'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { PackageBand, PlaneCard, type Detail } from '../cards/PlaneCard'
+import { CountList } from './CountList'
 import { keysTaken } from '../../../ui/foundation/focus'
 import { boxDrag, pressDrag, type DragBox } from '../../../ui/foundation/dragPointer'
 import { focusNow } from '../../../state/address'
@@ -118,7 +119,11 @@ const Inside = memo(PlaneInside)
 const Panel = memo(CardPanel)
 
 function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: InsideProps) {
-  const { wid, evidence, competitorFeatures, listRows, comparisons, edges, places } = useWs()
+  const ws = useWs()
+  const { wid, evidence, competitorFeatures, listRows, comparisons, edges, places } = ws
+  // Every card of the workspace, read (and listened to, D-287) only while a type here counts what is linked to its cards
+  // (D-536): a request on another plane counts too.
+  const all = cards.some((c) => typeDef(c.type).counts?.length) ? ws.cards : undefined
   const tally = useTaskTally()
   // How many planes each card is on (D-281): its home and its places.
   const spread = useMemo(() => {
@@ -128,7 +133,7 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
   }, [places])
   // What the fill brings (evidence, a competitor's features) stands soft on the cards until it's here (D-466).
   const filling = !useWhole()
-  const facts = useMemo(() => factsOf(cards, { evidence, competitorFeatures, edges }, tally, spread, filling), [cards, evidence, competitorFeatures, edges, tally, spread, filling])
+  const facts = useMemo(() => factsOf(cards, { evidence, competitorFeatures, edges, listRows, all }, tally, spread, filling), [cards, evidence, competitorFeatures, edges, listRows, all, tally, spread, filling])
   // Links follow what's moving (dragged, with a selection, carried by a section: `dragShift`, D-358's one move).
   const shift = useCanvasView((s) => (live ? s.dragShift : null))
   const folds = useMemo(() => foldsOf(cards, edges), [cards, edges])
@@ -691,6 +696,9 @@ function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, pa
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [revealed])
   const [pressed, setPressed] = useState(false)
+  // A number its type counts, pressed (D-536): which, and where its list opens.
+  const [counting, setCounting] = useState<{ i: number; at: readonly [number, number] } | null>(null)
+  const counted = counting ? facts?.counted?.[counting.i] : undefined
   const selected = useCanvasView((s) => live && (s.cardSelected === card.id || s.cardMulti.includes(card.id)))
   // Moved (by itself, with a selection, or carried by what holds it: a section, a package, D-188, D-229): where it lands.
   const shift = useCanvasView((s) => (s.dragShift && s.dragShift.ids.includes(card.id) ? s.dragShift : null))
@@ -781,8 +789,21 @@ function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, pa
           filling={filling}
           onFeature={(f) => useCanvasView.setState({ cardSelected: card.id, cfOpen: f.id, labelSelected: null, linkSelected: null })}
           onMember={(c) => useCanvasView.setState({ cardSelected: c.id, labelSelected: null, linkSelected: null })}
+          onCount={live ? (i, at) => {
+            const r = at.getBoundingClientRect()
+            setCounting({ i, at: [r.left, r.bottom] })
+          } : undefined}
           onFold={() => void (typeCan(card.type, 'holds') ? foldPackage(wid, card, null) : foldCard(wid, card, !card.folded))}
         />
+        {counted && counting && (
+          <CountList
+            counted={counted}
+            at={counting.at}
+            onPick={(c) => useCanvasView.setState({ cardSelected: c.id, cardMulti: [], labelSelected: null, linkSelected: null })}
+            onRows={() => useCanvasView.setState({ cardSelected: card.id, cardMulti: [], labelSelected: null, linkSelected: null })}
+            onClose={() => setCounting(null)}
+          />
+        )}
         {live && <Marks zoom={zoom} short={Math.min(CARD.w, h)} tone="var(--type)" corner="var(--w-card-radius)" selected={selected} pressed={pressed} dragging={moving} target={target} peers={peers} />}
         {live && editor && !lifted && (hovered || linkingFrom) && (
           <LinkHandle linking={linkingFrom} onPointerDown={startLink} />

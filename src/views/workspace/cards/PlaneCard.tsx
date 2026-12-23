@@ -34,6 +34,8 @@ const TITLE_SHOWN = 80
 
 // What its insides do (the plane says what): a competitor's feature opened, a member's row picked, its parts folded.
 type Acts = {
+  // A number its type counts pressed (D-536): which, and the button, so what's behind it opens beside it.
+  onCount?: (i: number, at: HTMLElement) => void
   onFeature?: (f: FaceRow) => void
   onMember?: (c: Card) => void
   onFold?: () => void
@@ -58,11 +60,11 @@ type Props = {
   ref?: Ref<HTMLDivElement>
 } & Acts
 
-export function PlaneCard({ card, facts, detail, editor, parts, rows, inPkg, features, matched, open, filling, className, style, ref, onFeature, onMember, onFold }: Props) {
+export function PlaneCard({ card, facts, detail, editor, parts, rows, inPkg, features, matched, open, filling, className, style, ref, onCount, onFeature, onMember, onFold }: Props) {
   return (
     <CardFace ref={ref} className={[styles.card, className].filter(Boolean).join(' ')} style={style} tone={CARD_TONE[card.type]} tint bare data-detail={detail} data-type={card.type} data-validation={card.validation}>
       {detail === 'full' ? (
-        <FullCard card={card} facts={facts} editor={editor} parts={parts} rows={rows} inPkg={inPkg} features={features} matched={matched} open={open} filling={filling} onFeature={onFeature} onMember={onMember} onFold={onFold} />
+        <FullCard card={card} facts={facts} editor={editor} parts={parts} rows={rows} inPkg={inPkg} features={features} matched={matched} open={open} filling={filling} onCount={onCount} onFeature={onFeature} onMember={onMember} onFold={onFold} />
       ) : (
         <CompactTitle text={card.title || cardPlaceholder(card.type)} empty={!card.title} bars={detail === 'far'} />
       )}
@@ -122,7 +124,7 @@ type FullProps = {
   filling?: boolean
 } & Acts
 
-function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, open, filling, onFeature, onMember, onFold }: FullProps) {
+function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, open, filling, onCount, onFeature, onMember, onFold }: FullProps) {
   const tags = card.tags ?? []
   const inside = !!rows || open
   // Its list on the face (a competitor's features, an own type's rows, phase 4.2): its word and its groups' order.
@@ -236,6 +238,21 @@ function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, 
         </span>
       )}
       <span className={styles.foot}>
+        {facts?.counted && facts.counted.length > 0 && (
+          <span className={styles.counts}>
+            {facts.counted.map((k, i) => (
+              <button /* kit-ok: a number on a card's face at the world's size, a press listing the cards behind it (D-536) */
+                key={i}
+                className={styles.count}
+                title={`${k.value} ${k.words}: show them`}
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => onCount?.(i, e.currentTarget)}
+              >
+                <b>{k.value}</b> {k.words}
+              </button>
+            ))}
+          </span>
+        )}
         {facts?.meta && <span className={styles.facts}>{facts.meta}</span>}
         {facts?.tasks && <Progress className={styles.tasks} look="box" done={facts.tasks.done} all={facts.tasks.all} title={`${facts.tasks.done} of ${facts.tasks.all} tasks finished`} />}
         {/* On other planes too (D-281): what's changed here changes there. */}

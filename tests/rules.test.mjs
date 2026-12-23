@@ -1484,6 +1484,7 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   await allow('D-530: a card type says the bundle it came with', () => updateDoc(at('cardTypes', 'ct-partner'), { bundle: 'sales', updatedAt: 7 }))
   await allow('D-536: a card type says which field is its stage', () => updateDoc(at('cardTypes', 'ct-partner'), { stage: { key: 'kind', means: { b: 'stopped' } }, updatedAt: 7 }))
   await allow("D-536: an own type's card keeps when it moved", () => updateDoc(at('cards', 'o1'), { stageAt: 8, updatedAt: 8 }))
+  await allow('D-536: a card type says what its cards count', () => updateDoc(at('cardTypes', 'ct-partner'), { counts: [{ what: 'count', over: 'linked' }], updatedAt: 9 }))
   await deny('D-523: a card type with a field nobody knows', () => updateDoc(at('cardTypes', 'ct-partner'), { pain: true, updatedAt: 6 }))
   await allow('D-499 4.1: a card type switched to hold cards', () => updateDoc(at('cardTypes', 'ct-partner'), { holds: true, updatedAt: 7 }))
   await allow('D-499 4.2: a card type given a list inside', () => updateDoc(at('cardTypes', 'ct-partner'), { list: { one: 'product', many: 'products', fields: [{ key: 'price', label: 'Price', kind: 'number' }, { key: 'kind', label: 'Kind', kind: 'choice', options: ['a', 'b'] }], groupBy: 'kind' }, updatedAt: 9 }))

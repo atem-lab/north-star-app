@@ -130,6 +130,8 @@ const CLIENT_ONLY: Partial<Record<keyof typeof L, string>> = {
   OWN_TYPE_OPTION_MAX: "one of a choice's values, inside the fields list: the app cleans it (ownTypes.ts)",
   OWN_FACE_ROWS_MAX: "a field's place, inside the fields list: the app keeps it (ownTypes.ts)",
   OWN_LINKS_MAX: "a type's links: no room in what its rule may cost (validCardType); the app's reader holds it (ownTypes.ts' linksOf)",
+  OWN_COUNTS_MAX: "what a type counts (D-536) is named, not checked, as `holds` is: the app's reader holds it (counts.ts' countsOf)",
+  COUNT_WORDS_MAX: "a count's words: read by counts.ts' countsOf, as the rest of a count",
   OWN_LIST_ROWS_MAX: "rows in one card's list: counting docs is beyond a rule (create_list_row holds it)",
   OWN_TYPES_MAX: 'how many types the agent may make in a workspace: counting docs is beyond a rule',
   TALK_BEFORE_MAX: 'what the agent hears of a conversation: never written',

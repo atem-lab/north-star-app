@@ -2,9 +2,10 @@
 // one (a `cardTypes/` doc); what a card of one is written with is ownCards.ts'. A card of it later in the same batch is built on the projection, whose types hold it (registry.ts' build);
 // nothing here writes the registry. Pure: no Firebase.
 import { isMeaning, MEANINGS, stageOf, storedStage, type Meaning, type StoredStage } from '../model/stage'
-import { typesInOrder } from '../model/cardTypes'
+import { COUNT_OVER, COUNT_WHAT, countsOf, type CountSpec } from '../model/counts'
+import { typesInOrder, type CardTypeDef } from '../model/cardTypes'
 import { fieldKeyFor, FIELD_PLACES, fieldsMax, isOwnTypeId, isTypeIcon, listOf, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TESTED_ROLES, givenFields, matchedListOf, ROW_NAME, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type LinkSteps, type OwnFieldKind, type StoredField, type StoredList } from '../model/ownTypes'
-import { OWN_FACE_ROWS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, TITLE_MAX } from '../model/limits'
+import { OWN_COUNTS_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, TITLE_MAX } from '../model/limits'
 import { kept, norm } from '../model/words'
 import { isOwnRef } from '../model/cardFields'
 import type { Source } from '../model/source'
@@ -229,6 +230,8 @@ export type UpdateCardTypeArgs = FieldSteps & {
   // Where its cards are (D-536): one of its choice fields by key, and what each of its values means (todo, going, done,
   // stopped; a value not said means what its place does); null, none.
   stage?: { key: string; means?: Record<string, string> } | null
+  // What its cards' faces count (D-536, counts.ts): the whole list, at most three; [] or null, none.
+  counts?: CountSpec[] | null
 }
 
 // Changes a workspace's own type (card-types.md §5.3: renaming anything, a field added, placed, moved, turned or
@@ -324,6 +327,10 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
     const next = stageAfter(had, args.stage, stepsDone.fields, stepsDone.now)
     if (JSON.stringify(next ?? null) !== JSON.stringify(had.stage ?? null)) patch.stage = next ?? DELETE
   }
+  if (args.counts !== undefined) {
+    const next = countsAfter(ctx, had, args.counts)
+    if (JSON.stringify(next) !== JSON.stringify(countsOf(had.counts))) patch.counts = next.length ? next : DELETE
+  }
   if (!Object.keys(patch).length) return { op: UPDATE, label: `change card type ${had.name}`, writes: [], ids: {}, meta: { kind: 'card type' } }
   const after = { ...had, ...patch } as Record<string, unknown>
   for (const [k, v] of Object.entries(patch)) if (v === DELETE) delete after[k]
@@ -341,6 +348,32 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
 }
 
 const STEP_NAMES = ['add', 'rename', 'drop', 'turn', 'place', 'choices', 'order'] as const
+
+// What a type counts after a change (D-536): each as given, checked as it reads (counts.ts), against the workspace's
+// types and fields: a count of a type names one there, a sum one of its number or money fields; a crafted one refused,
+// saying why.
+function countsAfter(ctx: OpCtx, had: CardTypeDoc, given: CountSpec[] | null): CountSpec[] {
+  if (given === null) return []
+  if (!Array.isArray(given)) refuse(UPDATE, 'counts is a list', 'give every count it should have, or [] for none')
+  if (given.length > OWN_COUNTS_MAX) refuse(UPDATE, `a card counts at most ${OWN_COUNTS_MAX} things`, 'keep the ones that say most')
+  const read = countsOf(given)
+  if (read.length !== given.length) {
+    const bad = given.find((g) => countsOf([g]).length === 0)
+    refuse(UPDATE, `${JSON.stringify(bad)} isn't a count a card can make`, `what: ${COUNT_WHAT.join(' | ')}; over: ${COUNT_OVER.join(' | ')}; a sum names its field; done isn't over rows`)
+  }
+  const types = new Map<string, CardTypeDef>([...typesInOrder(), ...(ctx.ws.cardTypes ?? []).map(ownTypeDef)].map((t) => [t.id, t]))
+  for (const c of read) {
+    if (c.of && !types.has(c.of)) refuse(UPDATE, `${c.of} isn't a card type here`, 'count a type of this workspace, by its id')
+    if (c.over === 'members' && !had.holds) refuse(UPDATE, `${had.name} holds no cards`, 'switch holding on first, or count what is linked to it')
+    if (c.over === 'rows' && !had.list) refuse(UPDATE, `${had.name} has no list inside`, 'switch its list on first')
+    if (c.what === 'sum') {
+      const among = c.over === 'rows' ? (had.list?.fields ?? []) : c.of ? (types.get(c.of)?.fields ?? []) : []
+      const f = among.find((x) => x.key === c.field)
+      if (!f || (f.kind !== 'number' && f.kind !== 'money')) refuse(UPDATE, `${c.field} isn't a number or money field of ${c.over === 'rows' ? 'its list' : (types.get(c.of ?? '')?.name ?? 'the cards counted')}`, c.of || c.over === 'rows' ? 'a sum adds up a number or money field' : 'name the type summed (of) first')
+    }
+  }
+  return read
+}
 
 // A type's stage after a change (D-536): the one given, checked against its fields now, or the one it had, following its
 // field (a value renamed keeps its meaning, one taken away or the field dropped takes it, a field no longer a choice

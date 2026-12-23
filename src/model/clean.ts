@@ -1,6 +1,7 @@
 // Cleaning a workspace's docs into the shapes firestore.rules accepts (D-246), without Firebase (S3, D-312): moved out of
 // io/bundle.ts (which re-exports all of it) so the ops' validate can use it in node.
 import { stageOf, storedStage } from './stage'
+import { countsOf } from './counts'
 import { readDate } from './values'
 import { isBundleId } from './packs'
 import { SHOT_SIDE_MAX, SHOT_WORDS_MAX, SHOTS_MAX } from './shots'
@@ -168,6 +169,8 @@ export function cleanCardType(d: Raw, now: number) {
     bundle: isBundleId(d.bundle) ? d.bundle : undefined,
     // Its stage (D-536): read as the app reads it, against the fields kept, stored as it stores it.
     stage: stageClean(d.stage, fields),
+    // What its faces count (D-536), as the app reads them; whether a type counted came over is cleanCardTypes'.
+    counts: countsOf(d.counts).length ? countsOf(d.counts) : undefined,
     createdAt: num(d.createdAt) ?? now,
   })
 }

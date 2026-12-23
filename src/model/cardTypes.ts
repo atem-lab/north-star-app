@@ -3,6 +3,7 @@
 // package) are the Founder pack (packs/founder.ts), fixed, in this same format; a workspace's own types come in phase 3.
 // Phase 1 moves every `card.type === '…'` in the app onto these definitions, one step at a time (§9, steps 1.2–1.8).
 import type { Stage } from './stage'
+import type { CountSpec } from './counts'
 import { FOUNDER_PACK } from './packs/founder'
 import { inText, isOwnTypeId, OWN_CARDS, OWN_LIST } from './ownTypes'
 import { a } from './words'
@@ -145,6 +146,8 @@ export type CardTypeDef = {
   relations: readonly TypeRelation[]
   // Where its cards are (D-536): one choice field and what each of its values means (stage.ts).
   stage?: Stage
+  // What its cards' faces count (D-536, counts.ts): at most three numbers, worked out when read.
+  counts?: readonly CountSpec[]
 }
 
 const BY_ID = new Map<string, CardTypeDef>(FOUNDER_PACK.map((t) => [t.id, t]))
