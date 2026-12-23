@@ -2,14 +2,14 @@
   "reach": [],
   "firstLoadKb": 165,
   "momentsKb": {
-    "after": 689,
-    "workspace": 978
+    "after": 692,
+    "workspace": 985
   },
   "partsKb": {
     "document editor": 198,
     "pdf.js": 132,
     "anthropic": 79,
-    "card types: the window": 12,
+    "card types: the window": 14,
     "backoffice": 11,
     "agent panel": 21,
     "docs": 10,
@@ -32,7 +32,7 @@
     "sound player": 4,
     "onboarding: the guide": 4,
     "pins": 3,
-    "packs": 4,
+    "packs": 5,
     "the ATEM mark": 3,
     "sign-in ways": 3,
     "card types: changing a card’s type": 3,
