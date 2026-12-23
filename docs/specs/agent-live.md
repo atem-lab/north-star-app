@@ -60,3 +60,14 @@ everyone's agent has them and Docs shows them.
     "Away" is a hidden tab; a closed one needs the server's agent (D-434).
   - (h) by plain code, never a model (unprompted.ts): the objection as a card is called validated with nothing behind it,
     the note on a day's first opening, "not now" on what it noticed, all kept in this browser.
+
+## 7. For the pass over its looks (the user, 2026-12-23: another session does it)
+The look stands on `data-skin="agent"` (round, near-black, Figtree, the same in both themes) and its `--ag-*` tokens. Kept as they are (the
+user's picks): the orb as drawn, no agent buttons on cards, one mark (two eyes), the panel beside the orb.
+Seen while building, not mended:
+- the rows of what it noticed are narrower than the others (room for `not now`);
+- buttons in lowercase and in sentence case side by side (the job's, apply, discard, drop);
+- the tick dots stand slightly high; a big gap before an answer's first line.
+See it: `?agentStub=1` on the situations' stage (`npm run situations`), the situations in `src/agent/ui/*.situation.ts`, the gallery's agent
+pages. Not yet seen: a real model's answers (longer, less tidy), two people at once. On the demo world the matrix looks
+empty: its cells in `src/demo/fixtures/pazar.ts` have no `id`.
