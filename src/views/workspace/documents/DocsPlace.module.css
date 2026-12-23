@@ -15,7 +15,7 @@
   min-height: var(--control-lg);
 }
 
-/* One width for every kind's word (`md`, `image`, `report`), so the names after it start in one line. */
+/* One width for every kind's word (`md`, `image`, `report`, `audio`), so the names after it start in one line; a longer word ran into the name (found in testing). */
 .kind {
   flex: none;
   width: 7ch;

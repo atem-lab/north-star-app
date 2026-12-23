@@ -988,4 +988,25 @@ name: 'media 23 a piece beside the canvas stands still at the window’s right e
       await f.until('the other in its place', async () => { const s = await shown(); return s.length === 1 && s[0] !== first })
     },
   },
+  {
+    name: 'media 27 in Docs every kind’s word fits before the name: a recording’s, a link’s, a file’s',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      await paste(f, { sound: 20 })
+      await f.until('the recording', async () => (await media(f)).some((t) => t.includes('interview')))
+      await f.page.keyboard.press('Escape')
+      await f.click('button[aria-label="Docs"]')
+      // The kinds' words in Docs' list: leaves saying a kind, outside the canvas's pieces.
+      const words = () =>
+        f.read(() =>
+          [...document.querySelectorAll('body *')]
+            .filter((e) => e.children.length === 0 && !e.closest('[data-kind="media"]') && /^(recording|audio|link|file|md|image|pdf|report)$/i.test(e.textContent.trim()))
+            .map((e) => ({ t: e.textContent.trim(), over: e.scrollWidth > e.clientWidth + 1, w: `${e.scrollWidth}>${e.clientWidth}` })),
+        )
+      await f.until('its row in Docs', async () => (await words()).length > 0)
+      const over = (await words()).filter((w) => w.over).map((w) => `${w.t} ${w.w}`)
+      if (over.length) throw new Error(`a kind’s word runs into the name: ${over.join(', ')}`)
+    },
+  },
 ]

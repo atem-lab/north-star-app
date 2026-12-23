@@ -44,7 +44,7 @@ import { inTree, setView, useDocsAt } from './docsAt'
 import { UPLOAD_HINT, useDocMakers, useUpload } from './DocMakers'
 import { DUR } from '../../../ui/foundation/motion'
 
-const KIND_WORD: Record<Doc['kind'], string> = { markdown: 'md', report: 'report', image: 'image', pdf: 'pdf', link: 'link', audio: 'recording', file: 'file' }
+const KIND_WORD: Record<Doc['kind'], string> = { markdown: 'md', report: 'report', image: 'image', pdf: 'pdf', link: 'link', audio: 'audio', file: 'file' }
 
 function Reading({ d }: { d: WithId<Doc> }) {
   const { wid } = useWs()
