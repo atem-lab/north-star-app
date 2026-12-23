@@ -26,6 +26,8 @@ export type CreateCardTypeArgs = {
   fields?: { label: string; kind?: string; options?: string[]; show?: string }[]
   // Its cards hold other cards, as a package does (phase 4).
   holds?: boolean
+  // Its cards have parts of their own type (D-536 step 4): `part of` links, folded inside.
+  parts?: boolean
   // Its cards are rated by priority, impact and effort, for decks and priorities (D-523).
   plan?: boolean
   // Its cards are tested: a status, evidence for and against (D-525).
@@ -144,6 +146,7 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
     ...(meaning ? { meaning } : {}),
     ...(fields.length ? { fields } : {}),
     ...(args.holds === true ? { holds: true } : {}),
+    ...(args.parts === true ? { parts: true } : {}),
     ...(can.plan ? { plan: true } : {}),
     ...(can.tested ? { tested: true } : {}),
     ...(role ? { role } : {}),
@@ -213,6 +216,8 @@ export type UpdateCardTypeArgs = FieldSteps & {
   meaning?: string
   // Its cards hold other cards (phase 4); switched off, what each held lets go (the cards stay).
   holds?: boolean
+  // Its cards have parts (D-536 step 4); switched off, the `part of` links stay as links, no longer folded inside.
+  parts?: boolean
   // Its cards are rated with a plan (D-523); switched off, each card's priority, impact and effort go.
   plan?: boolean
   // Its cards are tested (D-525); switched off, each card's status and evidence go.
@@ -274,6 +279,10 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
     if (args.holds !== (had.holds === true)) patch.holds = args.holds || DELETE
     // Switched off: each card of it lets go of what it held, in the same step (the cards it held stay where they are).
     if (!args.holds && had.holds) for (const c of ctx.ws.cards) if (c.type === had.id && c.memberIds?.length) onCards.push({ coll: 'cards', id: c.id, patch: { memberIds: DELETE, updatedAt: ctx.now } })
+  }
+  if (args.parts !== undefined) {
+    if (typeof args.parts !== 'boolean') refuse(UPDATE, 'parts is yes or no', 'give parts as true or false')
+    if (args.parts !== (had.parts === true)) patch.parts = args.parts || DELETE
   }
   if (args.role !== undefined) {
     const role = roleGiven(UPDATE, args.role)

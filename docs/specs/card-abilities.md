@@ -85,6 +85,13 @@ rounds of eight agents: [card-depth.md](card-depth.md). This page is what we bui
   copies carry it; rules: `counts` named on a type (test:rules 1121/0, **not deployed**); tests/flows/card-depth.flow.mjs.
   Not yet: a sum whose field is later dropped says 0 until the count is changed; a deck's finished column by meaning.
 
+- **Step 4** (2026-12-23): own types' `parts` (`has parts` in the window, `create_card_type`/`update_card_type`'s
+  `parts`): `part of` links between cards of the type fold inside as a tree, as the six's parts do (D-226), and the
+  panel offers `part of a …`; progress worked out from what a card holds or its parts, done of all by their stage
+  (stopped left out), as cells on the face's foot (`▮▯ 1/2`), only when they have a stage and no count says it. A
+  workspace's own types only for now: the six's packages keep their rating until they move onto the same abilities.
+  Rules: `parts` named on a type (test:rules 1122/0, **not deployed**).
+
 ## Next, after the first part is in use (each its own plan, asked first)
 
 - Offers on entering a stage (lost → why? → an objection; a release out → mark its features shipped), previewed.

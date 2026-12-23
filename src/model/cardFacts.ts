@@ -15,8 +15,9 @@ import { plural } from './words'
 export type Proof = { supports: number; contradicts: number; clash: boolean }
 // `clash`: the status and the evidence disagree (also with no evidence at all), the head in magenta.
 // `planes`: how many planes it's on, when more than one (D-281).
-// `counted`: what its type counts (D-536), each with the cards behind it.
-export type Facts = { head?: string; clash?: boolean; proof?: Proof; meta: string; sure?: string; tasks?: { done: number; all: number }; planes?: number; counted?: Counted[] }
+// `counted`: what its type counts (D-536), each with the cards behind it; `progress`: done of all of what it holds or its
+// parts (step 4).
+export type Facts = { head?: string; clash?: boolean; proof?: Proof; meta: string; sure?: string; tasks?: { done: number; all: number }; planes?: number; counted?: Counted[]; progress?: { done: number; all: number; cards: Counted } }
 
 // Where it operates: `US · Germany +1` (D-145).
 const regionText = (regions: string[] | undefined) =>
@@ -144,6 +145,15 @@ export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'c
       // Over every card of the workspace (`all`), not only those drawn here: a request on another plane counts too.
       world ??= countWorld(data.all ?? cards, edges, data.listRows)
       out.get(c.id)!.counted = def.counts.map((k) => countFor(c, k, world!, def))
+    }
+    // How far along what is inside it is (D-536 step 4): done of all, by the stage of the cards it holds or its parts,
+    // when they have one and no count of its own says it. A workspace's own types only for now: the six's packages keep
+    // their rating until they move onto the same abilities.
+    const within = def.fixed ? undefined : def.abilities.holds ? ('members' as const) : def.abilities.parts ? ('parts' as const) : undefined
+    if (within && !def.counts?.some((k) => k.what === 'done' && k.over === within)) {
+      world ??= countWorld(data.all ?? cards, edges, data.listRows)
+      const p = countFor(c, { what: 'done', over: within }, world, def)
+      if (p.cards.some((k) => typeDef(k.type).stage)) out.get(c.id)!.progress = { done: p.n, all: p.cards.length, cards: p }
     }
     const t2 = tasks?.get(c.id)
     if (t2) out.get(c.id)!.tasks = t2

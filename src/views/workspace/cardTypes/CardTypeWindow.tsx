@@ -442,6 +442,9 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, keep, remove 
         <Row label="what it is like" hint={LIKE_SAID[def.role ?? 'none'] ?? LIKE_SAID.none}>
           <Select ariaLabel={`What ${def.name} is like`} value={def.role ?? 'none'} options={[{ value: 'none', label: 'nothing' }, ...OWN_ROLES.map((r) => ({ value: r as string, label: aType(typeOfRole(r)!.id) }))]} onChange={like} />
         </Row>
+        <Row label="has parts" hint={`A ${def.name.toLowerCase()} made of smaller ${def.plural.toLowerCase()}, by part of links: folded inside it as a tree, its progress from theirs.`}>
+          <Checkbox aria-label={`${def.name} has parts`} checked={def.abilities.parts} onChange={(on) => change({ parts: on })} />
+        </Row>
         <Row label="holds cards" hint="Picks cards as members, folded into it or laid out round it on the plane, as a package.">
           <Checkbox
             aria-label={`${def.name} holds cards`}

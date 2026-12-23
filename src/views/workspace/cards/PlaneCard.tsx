@@ -254,6 +254,8 @@ function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, 
           </span>
         )}
         {facts?.meta && <span className={styles.facts}>{facts.meta}</span>}
+        {/* How far along what is inside it is (D-536 step 4): done of all, as cells. */}
+        {facts?.progress && <Progress className={styles.tasks} look="cells" done={facts.progress.done} all={facts.progress.all} title={`${facts.progress.done} of ${facts.progress.all} inside done`} />}
         {facts?.tasks && <Progress className={styles.tasks} look="box" done={facts.tasks.done} all={facts.tasks.all} title={`${facts.tasks.done} of ${facts.tasks.all} tasks finished`} />}
         {/* On other planes too (D-281): what's changed here changes there. */}
         {facts?.planes && (

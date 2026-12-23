@@ -6,6 +6,7 @@
 // `memberIds`), being rated with a plan
 // (`plan`), being tested with evidence (`tested`) or being like one of the six (`role`); no parts. Pure: no Firebase.
 import type { CardTypeDef, TypeField, TypeList, TypeRelation } from './cardTypes'
+import type { AnyType } from './cards'
 import { FOUNDER_PACK, TESTED_STAGE } from './packs/founder'
 import { stageOf, type StoredStage } from './stage'
 import { countsOf, type CountSpec } from './counts'
@@ -78,6 +79,8 @@ export type CardTypeDoc = {
   fields?: StoredField[]
   // It holds other cards as a package does (phase 4, §3.3): members picked in its panel, folded into it or laid out.
   holds?: boolean
+  // Its cards have parts of their own type (D-536 step 4, as the six's do, D-226): `part of` links, a tree folded inside.
+  parts?: boolean
   // Its cards are rated by priority, impact and effort (D-523), for decks and priorities.
   plan?: boolean
   // Its cards are tested: a status, and evidence for and against (D-525).
@@ -333,7 +336,7 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     notesHint: 'What the source says, and where.',
     fields,
     lists: [...(matched ? [matched] : []), ...(list ? [{ key: OWN_LIST, label: list.many.toLowerCase(), one: list.one, many: list.many, fields: list.fields, ...(list.groupBy ? { groupBy: list.groupBy } : {}), onFace: !matched }] : [])],
-    abilities: { status: tested, parts: false, holds: d.holds === true, plan: planned, tags: true },
+    abilities: { status: tested, parts: d.parts === true, holds: d.holds === true, plan: planned, tags: true },
     // Its stage, the field said (D-536); a tested one with none said is where its status is, as the six's are.
     ...(stage ? { stage } : {}),
     // What its faces count (D-536).
@@ -343,7 +346,7 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     // A stage with nothing else by the badge stands there itself (D-536), and not again as a row.
     face: { ...(tested ? { head: 'validation' } : planned ? { head: 'priority' } : stage ? { head: stage.key } : {}), rows: faceRows(d, tested || planned ? undefined : stage?.key).filter((k) => mine.some((f) => f.key === k)), foot: planned ? [...(tested ? ['priority'] : []), 'impact', 'effort'] : [], ...(planned && tested ? { looks: { priority: 'word' as const } } : {}) },
     // Its fields, then its list and what it holds (§4.3: the type's own, then the abilities').
-    panel: [...(tested ? (['status', 'evidence'] as const) : []), ...(planned ? [{ section: 'plan', fields: PLAN_KEYS }] : []), ...(mine.length ? [{ section: 'details', fields: mine.map((f) => f.key) }] : []), ...(matched ? ([`list:${matched.key}`] as const) : []), ...(list ? ([`list:${OWN_LIST}`] as const) : []), ...(d.holds === true ? (['holds'] as const) : [])],
+    panel: [...(tested ? (['status', 'evidence'] as const) : []), ...(planned ? [{ section: 'plan', fields: PLAN_KEYS }] : []), ...(mine.length ? [{ section: 'details', fields: mine.map((f) => f.key) }] : []), ...(matched ? ([`list:${matched.key}`] as const) : []), ...(list ? ([`list:${OWN_LIST}`] as const) : []), ...(d.holds === true ? (['holds'] as const) : []), ...(d.parts === true ? ([{ take: [{ kinds: ['part-of'], other: d.id as AnyType }] }, 'parts'] as const) : [])],
     otherLinks: 'links',
     relations: linksOf(d, plural),
   }

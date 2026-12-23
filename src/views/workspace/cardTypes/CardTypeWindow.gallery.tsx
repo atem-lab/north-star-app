@@ -124,6 +124,7 @@ export default example({
     'as many fields as a type may hold: no new one': () => <Editable first="ct-revenue" start={MANY} />,
     'one with a stage (D-536): its field ticked, each value’s meaning': () => <Editable first="ct-deal" start={[DEAL]} cards={[DEAL_CARD]} />,
     'one that counts (D-536): open deals and their worth, worked out': () => <Editable first="ct-account" start={[DEAL, ACCOUNT]} />,
+    'one with parts (D-536 step 4): made of smaller ones': () => <Editable first="ct-deal" start={[{ ...DEAL, parts: true }, ACCOUNT]} />,
     'a type written by hand, read safely': () => <Editable first="ct-revenue" start={[CRAFTED]} />,
   },
 })

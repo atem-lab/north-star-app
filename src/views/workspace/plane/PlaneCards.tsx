@@ -122,8 +122,13 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
   const ws = useWs()
   const { wid, evidence, competitorFeatures, listRows, comparisons, edges, places } = ws
   // Every card of the workspace, read (and listened to, D-287) only while a type here counts what is linked to its cards
-  // (D-536): a request on another plane counts too.
-  const all = cards.some((c) => typeDef(c.type).counts?.length) ? ws.cards : undefined
+  // or works out its progress from what is inside it (D-536): a request on another plane counts too.
+  const all = cards.some((c) => {
+    const t = typeDef(c.type)
+    return t.counts?.length || (!t.fixed && (t.abilities.holds || t.abilities.parts))
+  })
+    ? ws.cards
+    : undefined
   const tally = useTaskTally()
   // How many planes each card is on (D-281): its home and its places.
   const spread = useMemo(() => {

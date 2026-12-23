@@ -161,6 +161,7 @@ export function cleanCardType(d: Raw, now: number) {
     meaning: str(d.meaning, OWN_TYPE_MEANING_MAX),
     fields: fields.length ? fields : undefined,
     holds: yes(d.holds),
+    parts: yes(d.parts),
     plan,
     tested,
     role: oneOf(d.role, OWN_ROLES),

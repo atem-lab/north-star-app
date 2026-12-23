@@ -95,3 +95,35 @@ describe('a type’s counts changed', () => {
     expect(cleanCardType({ ...ACCOUNT, counts: [...ACCOUNT.counts!, { what: 'sum', over: 'linked' }] }, 1)?.counts).toEqual(countsOf(ACCOUNT.counts))
   })
 })
+
+// Contains (D-536 step 4): parts for any type, and progress worked out from what is inside.
+describe('what is inside a card', () => {
+  const STEP: CardTypeDoc = { ...DEAL, id: 'ct-step', name: 'Step', parts: true, createdAt: 3 }
+  const CREW: CardTypeDoc = { id: 'ct-crew', name: 'Crew', tone: 'sand', holds: true, createdAt: 4 }
+  beforeAll(() => showOwnTypes([DEAL, ACCOUNT, STEP, CREW].map(ownTypeDef)))
+  it('any type may have parts: switched on, its panel adds them and they fold inside', () => {
+    const t = ownTypeDef(STEP)
+    expect(t.abilities.parts).toBe(true)
+    expect(t.panel).toContain('parts')
+    expect(ownTypeDef(DEAL).abilities.parts).toBe(false)
+    expect(cleanCardType(STEP, 1)?.parts).toBe(true)
+  })
+  it('is how far along: done of all by their stage, the stopped left out', () => {
+    const top = card('top', 'ct-step', { stage: 'proposal' })
+    const parts = [card('p1', 'ct-step', { stage: 'won' }), card('p2', 'ct-step', { stage: 'lead' }), card('p3', 'ct-step', { stage: 'lost' })]
+    const facts = factsOf([top, ...parts], { evidence: [], competitorFeatures: [], edges: parts.map((p) => edge(p.id, 'top', 'part-of')) as never })
+    expect(facts.get('top')?.progress).toMatchObject({ done: 1, all: 2 })
+    const crew = { ...card('crew', 'ct-crew'), memberIds: ['p1', 'p2'] } as Card
+    expect(factsOf([crew, ...parts], { evidence: [], competitorFeatures: [], edges: [] }).get('crew')?.progress).toMatchObject({ done: 1, all: 2 })
+    // Nothing inside with a stage: no progress said.
+    const plain = { ...card('plain', 'ct-crew'), memberIds: ['acme'] } as Card
+    expect(factsOf([plain, ACME], { evidence: [], competitorFeatures: [], edges: [] }).get('plain')?.progress).toBeUndefined()
+  })
+  it('is switched on and off by update_card_type, one step', () => {
+    const d = fixtureDocs()
+    d.cardTypes = [DEAL as never]
+    const ctx: OpCtx = { ws: wsFrom(d), actor: ALICE, now: T, newId: () => 'n' }
+    expect(updateCardType(ctx, { type: 'ct-deal', parts: true }).writes[0].patch?.parts).toBe(true)
+    expect(updateCardType(ctx, { type: 'ct-deal', parts: false }).writes).toHaveLength(0)
+  })
+})
