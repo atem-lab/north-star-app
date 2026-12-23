@@ -9807,10 +9807,12 @@ every type, the bundles' own, the agent, parity, taught); then offers, targets, 
 a page inside, each its own plan.
 **Built 2026-12-23** (e1d5f35a, 604d3d75, c4bad1d7, 03a009a6, 4a2c1abf, 6b6c5f20 and step 7–8's commit; card-abilities.md
 §Built): the eight steps. Checked: vitest, test:rules 1122/0 in a worktree (port 8080 the user's), check:flows
-card-depth, check:scenes card-type, check:lessons, the gallery's states seen in headless Chrome. **Not yet:** the
-rules (stage, stageAt, currency, counts, parts) not deployed; check:bundle over (the workspaces page 691 of 681 KB, a
-workspace 984 of 967, the card types window 13.3 of 12, packs 4.1 of 4; the agent panel's part had no budget, another
-session's), the user's call; measure:loads not run (needs the emulators on 8080); a deck's finished column by meaning;
+card-depth, check:scenes card-type, check:lessons, the gallery's states seen in headless Chrome. Then a review (a subagent, read only) found: a stage's values changing meaning when one was
+added, counts of a type or field gone blocking later changes, brought types' counts not following, an ability switched
+on in the same change refused, the stage's field moved off the face, `1200EUR`, done of all over stage-less cards, and
+(by two new flows) a card's face not redrawn when types or the currency changed: all fixed with tests
+(tests/unit/abilityFaults.test.ts, card-depth's flows), rules deployed and pushed 2026-12-23 (898bcae1), budgets 692,
+985, the card types window 14, packs 5 KB (the user's call). **Not yet:** measure:loads not run (needs the emulators on 8080); a deck's finished column by meaning;
 the six's packages' progress and a feature counting its requests (when the six move onto the abilities); the agent on
 the server reading the workspace's currency; a date picked from a calendar; the currency in an export; no situation
 yet (a flow covers it).
