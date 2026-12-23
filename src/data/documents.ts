@@ -32,7 +32,7 @@ import { bytesOf, excerptOf, markdownSummary, NOTES_ID, wordsOf } from '../model
 export type DocOrigin = 'upload' | 'assistant' | 'link'
 
 // The file types a document may be; the same list is in firestore.rules (and storage.rules for files).
-const DOC_TYPES = ['text/markdown', ...FILE_TYPES.image, ...FILE_TYPES.pdf, ...FILE_TYPES.audio] as const
+const DOC_TYPES = ['text/markdown', ...FILE_TYPES.image, ...FILE_TYPES.pdf, ...FILE_TYPES.audio, ...FILE_TYPES.file] as const
 export type DocType = (typeof DOC_TYPES)[number]
 
 // A research report's own kind (D-090, D-091), kept on a moved one.
@@ -169,6 +169,20 @@ const BY_EXTENSION: Record<string, DocType> = {
   ogg: 'audio/ogg',
   oga: 'audio/ogg',
   opus: 'audio/ogg',
+  // Office documents (D-529), whatever type the browser gives them (often none).
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  doc: 'application/msword',
+  xls: 'application/vnd.ms-excel',
+  ppt: 'application/vnd.ms-powerpoint',
+  odt: 'application/vnd.oasis.opendocument.text',
+  ods: 'application/vnd.oasis.opendocument.spreadsheet',
+  odp: 'application/vnd.oasis.opendocument.presentation',
+  pages: 'application/vnd.apple.pages',
+  numbers: 'application/vnd.apple.numbers',
+  key: 'application/vnd.apple.keynote',
+  csv: 'text/csv',
 }
 
 // What a file would be as a document, by its extension first (browsers give .md no type, or text/plain), then its type.
@@ -182,7 +196,7 @@ export function typeOfFile(file: { name: string; type: string }): DocType | null
 const isAudio = (type: string | null | undefined) => !!type?.startsWith('audio/')
 
 // What a file picker offers (`.m4a`'s type has many names).
-export const FILES_TAKEN = '.md,.markdown,text/markdown,image/*,application/pdf,.m4a,.mp3,.wav,.ogg,.opus,audio/mp4,audio/mpeg,audio/wav,audio/ogg,audio/webm'
+export const FILES_TAKEN = '.md,.markdown,text/markdown,image/*,application/pdf,.m4a,.mp3,.wav,.ogg,.opus,audio/mp4,audio/mpeg,audio/wav,audio/ogg,audio/webm,.docx,.xlsx,.pptx,.doc,.xls,.ppt,.odt,.ods,.odp,.pages,.numbers,.key,.csv'
 
 // What an upload of these files would refuse, in plain words, before anything is sent; null = fine.
 export function refusal(file: File): string | null {
@@ -219,7 +233,7 @@ export async function uploadFile(wid: string, who: { uid: string; name: string }
   if (facts.thumb && thumbPath) await sendFile(thumbPath, facts.thumb, 'image/webp')
   const now = Date.now()
   const summary: Doc = {
-    kind: type === 'application/pdf' ? 'pdf' : isAudio(type) ? 'audio' : 'image',
+    kind: type === 'application/pdf' ? 'pdf' : isAudio(type) ? 'audio' : (FILE_TYPES.file as readonly string[]).includes(type) ? 'file' : 'image',
     title: as.title?.trim().slice(0, DOC_LIMITS.title) || fileTitle(file.name),
     origin: 'upload',
     uid: who.uid,

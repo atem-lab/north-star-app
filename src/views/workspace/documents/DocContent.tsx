@@ -7,7 +7,8 @@ import { KEY, keepLocal, readLocal } from '../../../state/local'
 import { Button } from '../../../ui/primitives/Button'
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { WithId } from '../../../data/hooks'
-import { filesAvailable, linkHost, readFile, useFileUrl, type Doc, type DocBody, type DocKind } from '../../../data/documents'
+import { downloadDocument, filesAvailable, linkHost, readFile, useFileUrl, type Doc, type DocBody, type DocKind } from '../../../data/documents'
+import { DownloadIcon, FileSheetIcon, FileSlidesIcon, FileTextIcon } from '../../../ui/icons/icons'
 import { ago } from '../../../ui/foundation/ago'
 import { Markdown } from '../../../ui/primitives/Markdown'
 import styles from './DocContent.module.css'
@@ -23,7 +24,7 @@ import { canPin } from '../../../model/pins'
 import { isVideo } from '../../../model/embeds'
 
 // Each kind's mark (D-232): a square in its colour and a short name.
-const KIND_SHORT: Record<DocKind, string> = { markdown: 'md', image: 'img', pdf: 'pdf', report: 'rep', link: 'url', audio: 'rec' }
+const KIND_SHORT: Record<DocKind, string> = { markdown: 'md', image: 'img', pdf: 'pdf', report: 'rep', link: 'url', audio: 'rec', file: 'file' }
 
 export function KindMark({ kind }: { kind: DocKind }) {
   return (
@@ -111,6 +112,8 @@ export const DocContent = memo(function DocContent({ d, body, loading = false, f
         <Report body={body ?? {}} research={d.reportKind === 'research'} links={links} />
       ) : d.kind === 'link' ? (
         <LinkPage d={d} links={links} />
+      ) : d.kind === 'file' ? (
+        <FileCard d={d} />
       ) : !filesAvailable ? (
         <p className={styles.note}>Images and PDFs show here once files are stored (Storage, the paid plan).</p>
       ) : d.kind === 'image' ? (
@@ -127,6 +130,45 @@ export const DocContent = memo(function DocContent({ d, body, loading = false, f
     </article>
   )
 })
+
+// What an Office document is (D-529, media.md §10 O2), by its type: its kind's word and what it holds.
+const FILE_KINDS: { word: string; holds: 'text' | 'sheet' | 'slides'; types: string[] }[] = [
+  { word: 'Word document', holds: 'text', types: ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/msword'] },
+  { word: 'Excel sheet', holds: 'sheet', types: ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel'] },
+  { word: 'PowerPoint deck', holds: 'slides', types: ['application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/vnd.ms-powerpoint'] },
+  { word: 'OpenDocument text', holds: 'text', types: ['application/vnd.oasis.opendocument.text'] },
+  { word: 'OpenDocument sheet', holds: 'sheet', types: ['application/vnd.oasis.opendocument.spreadsheet'] },
+  { word: 'OpenDocument slides', holds: 'slides', types: ['application/vnd.oasis.opendocument.presentation'] },
+  { word: 'Pages document', holds: 'text', types: ['application/vnd.apple.pages'] },
+  { word: 'Numbers sheet', holds: 'sheet', types: ['application/vnd.apple.numbers'] },
+  { word: 'Keynote deck', holds: 'slides', types: ['application/vnd.apple.keynote'] },
+  { word: 'CSV table', holds: 'sheet', types: ['text/csv'] },
+]
+const HOLDS_ICON = { text: FileTextIcon, sheet: FileSheetIcon, slides: FileSlidesIcon }
+export const fileKind = (d: Pick<Doc, 'contentType'>) => FILE_KINDS.find((k) => d.contentType && k.types.includes(d.contentType)) ?? { word: 'file', holds: 'text' as const }
+
+// An Office document as a card (D-529): kept as it was brought, its pages never shown here; its kind, name and size,
+// and `download` to open it in its own app.
+export function FileCard({ d }: { d: WithId<Doc> }) {
+  // Its file is under its workspace (`workspaces/<wid>/documents/…`), which a download needs.
+  const wid = d.path?.split('/')[1] ?? ''
+  const kind = fileKind(d)
+  const Icon = HOLDS_ICON[kind.holds]
+  return (
+    <div className={styles.fileCard} data-file-card={kind.holds}>
+      <span className={styles.fileIcon} aria-hidden>
+        <Icon />
+      </span>
+      <p className={styles.fileName}>{d.title}</p>
+      <p className={styles.fileKind}>
+        {kind.word} · {formatSize(d.size)}
+      </p>
+      <Button size="sm" title="download: open it in its own app" onClick={() => void downloadDocument(wid, d)}>
+        <DownloadIcon /> download
+      </Button>
+    </div>
+  )
+}
 
 // A link read as a page (D-515): its picture, what the site says of itself, and the way there.
 function LinkPage({ d, links }: { d: WithId<Doc>; links: boolean }) {

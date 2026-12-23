@@ -130,6 +130,8 @@ const LINK = { w: 420, h: 440 }
 const VIDEO = { w: 650, tall: 375 }
 // A recording: its play, its wave and its time, no taller than a piece must be.
 const SOUND = { w: 475, h: PIECE_MIN.h }
+// An Office document's card (D-529): its sign, name, kind and `download`, the smallest a piece is.
+const FILE = { w: PIECE_MIN.w, h: PIECE_MIN.h }
 type Placed = Pick<Doc, 'shared' | 'kind' | 'width' | 'height' | 'thumbPath' | 'url'> & { id: string }
 function mediaSize(d: Omit<Placed, 'id' | 'shared'>) {
   // A video at its own shape (D-519), standing or lying.
@@ -140,6 +142,7 @@ function mediaSize(d: Omit<Placed, 'id' | 'shared'>) {
   }
   if (d.kind === 'link') return LINK
   if (d.kind === 'audio') return SOUND
+  if (d.kind === 'file') return FILE
   if ((d.kind === 'image' || (d.kind === 'pdf' && d.thumbPath)) && d.width && d.height) {
     // The picture's own shape beside the spine, as resizing keeps it (model/parts.ts), so no band is left round it: off
     // the grid, and wider when its height would be too small.

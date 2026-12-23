@@ -277,7 +277,7 @@ export const LESSONS: readonly Lesson[] = [
       { key: 'documents', label: 'documents', v: 1, where: 'canvas', scene: 'kind-documents', lines: ['Your files: notes, research, reports.', 'Private until you share them.'] },
       { key: 'kanban', label: 'deck…', v: 1, where: 'canvas', scene: 'kind-deck', lines: ['Columns of tasks, or cards sorted by a field.', 'Drag between columns; give tasks to people and days.'] },
       { key: 'timeline', label: 'timeline', v: 1, where: 'canvas', scene: 'kind-timeline', lines: ['Tasks on a strip of days.', 'Drag to move them; draw to plan a new one.'] },
-      { key: 'computer', label: 'from your computer…', v: 1, where: 'canvas', scene: 'media-place', lines: ['Pictures, PDFs, recordings and notes from this computer.', 'Pasting or dropping them on the canvas works too.'] },
+      { key: 'computer', label: 'from your computer…', v: 2, where: 'canvas', scene: 'media-place', lines: ['Pictures, PDFs, recordings, notes and Office files from this computer.', 'An Office file is a card you download; pasting or dropping works too.'] },
       { key: 'web', label: 'from the web…', v: 1, where: 'canvas', scene: 'media-use', lines: ['An address: a site, a video or a tool.', 'It says which before it goes on the canvas.'] },
       { key: 'record', label: 'record', v: 2, where: 'canvas', scene: 'media-recording', lines: ['Record what is said here; ask everyone first.', 'Stopped, it goes on the canvas, for everyone to hear.'] },
       { key: 'page', label: 'write a page', v: 1, where: 'canvas', scene: 'media-place', lines: ['A page written here, on the canvas for everyone.', 'Others can write in it with you.'] },

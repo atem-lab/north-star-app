@@ -86,6 +86,11 @@ export const DeleteIcon = () => draw('M3 5.5h14M7.5 5.5V3h5v2.5M4.75 5.5l.9 12h8
 export const DownloadIcon = () => draw('M10 2.5v10M5.5 8.5 10 13l4.5-4.5M3.5 16.5h13')
 // From this computer onto the canvas (D-529): download turned up.
 export const UploadIcon = () => draw('M10 13.5v-10M5.5 7.5 10 3l4.5 4.5M3.5 16.5h13')
+// An Office document kept as it is (D-529): a page with its corner turned, and what it holds: lines of text, a sheet's
+// cells, a slide.
+export const FileTextIcon = () => draw('M4.5 2.5h7.5l3.5 3.5v11.5h-11zM12 2.5V6h3.5M7 10h6M7 12.5h6M7 15h3.5')
+export const FileSheetIcon = () => draw('M4.5 2.5h7.5l3.5 3.5v11.5h-11zM12 2.5V6h3.5M7 9.5h6v6H7zM7 12.5h6M10 9.5v6')
+export const FileSlidesIcon = () => draw('M4.5 2.5h7.5l3.5 3.5v11.5h-11zM12 2.5V6h3.5M7 9.5h6v4.5H7zM10 14v1.5')
 export const SendIcon = () => draw('M10 17.5v-14M4 9.5l6-6 6 6')
 export const TurnLeftIcon = () => draw('M4 11a6.5 6.5 0 1 0 2-5.5L3.5 8M3.5 3v5h5')
 export const TurnRightIcon = () => draw('M16 11a6.5 6.5 0 1 1-2-5.5L16.5 8M16.5 3v5h-5')

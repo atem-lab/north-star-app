@@ -35,7 +35,11 @@ service firebase.storage {
       allow create: if isMember() && resource == null
         && (!firestore.exists(summaryPath()) || summary().uid == request.auth.uid)
         && ((request.resource.size <= 10 * 1024 * 1024
-            && request.resource.contentType.matches('image/(png|jpeg|webp|gif|svg[+]xml)|application/pdf'))
+            && request.resource.contentType.matches('image/(png|jpeg|webp|gif|svg[+]xml)|application/pdf'
+              // An Office document (D-529).
+              + '|application/vnd[.]openxmlformats-officedocument[.](wordprocessingml[.]document|spreadsheetml[.]sheet|presentationml[.]presentation)'
+              + '|application/(msword|vnd[.]ms-excel|vnd[.]ms-powerpoint)'
+              + '|application/vnd[.]oasis[.]opendocument[.](text|spreadsheet|presentation)|application/vnd[.]apple[.](pages|numbers|keynote)|text/csv'))
           // A recording (D-519): up to 50 MB.
           || (request.resource.size <= 50 * 1024 * 1024
             && request.resource.contentType.matches('audio/(mp4|mpeg|wav|webm|ogg)')));

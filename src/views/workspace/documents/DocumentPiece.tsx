@@ -37,7 +37,7 @@ import { canvasCenter, useCanvasArea, useCanvasView, type Bounds, type PlaneCam,
 import { isReducedMotion } from '../../../state/motion'
 import { WORLD } from '../../../model/world'
 import { useWs } from '../canvas/context'
-import { DocContent } from './DocContent'
+import { DocContent, FileCard } from './DocContent'
 import { closeDoc, documentsBounds, documentsOf, listed, readerLeft, useDocActions, useDocUi } from './Documents'
 import { DockAction, FocusDock } from '../canvas/FocusDock'
 import { useOpenSize } from '../canvas/sizes'
@@ -147,7 +147,7 @@ export function DocumentPieceView({ piece, view, live, onCanvas = false, onMore,
   const style: CSSProperties = { ...zsIn(view.zoom, true), transform: `translate(${view.ox}px, ${view.oy}px) scale(${view.zoom})` }
   // A picture or a link fills the piece whole: no page cut under it (D-515).
   // A PDF too, by its first page (D-534 step 4), while it's a window; unframed it is all its pages.
-  const face = d?.kind === 'image' || d?.kind === 'link' || d?.kind === 'audio' || (d?.kind === 'pdf' && !!d.thumbPath && !onCanvas)
+  const face = d?.kind === 'image' || d?.kind === 'link' || d?.kind === 'audio' || d?.kind === 'file' || (d?.kind === 'pdf' && !!d.thumbPath && !onCanvas)
   const room = useRoom(layer, face && !onCanvas, view)
   const site = liveable(d)
   const parting = useParting((s) => s.piece === piece.id) && !still
@@ -181,7 +181,7 @@ export function DocumentPieceView({ piece, view, live, onCanvas = false, onMore,
         ) : face ? (
           // A picture, a link or a recording (D-515, look A): the thing itself fills the piece, no page round it.
           <div ref={content} className={styles.face} style={room ?? { width: piece.w - 2, height: piece.h - 2 }}>
-            {parting && (d.kind !== 'link' || d.shot) ? <PartView of={partsPart}>{(m) => (d.kind === 'audio' ? <m.Clipper d={d} piece={piece} /> : <m.Cropper d={d.shot ? shotPicture(d, d.shot) : d} piece={piece} />)}</PartView> : d.kind === 'image' ? <ImageFace d={d} crop={piece.crop} still={still} /> : d.kind === 'pdf' ? <PdfFace d={d} /> : d.kind === 'audio' ? <Sound d={d} me={user?.id} face clip={piece.clip} still={still} /> : isVideo(d.url) ? <VideoFace d={d} onPlay={still || !onMore ? undefined : () => openLive(piece.id, layer.current?.getBoundingClientRect().width ?? 0, onMore, true)} /> : d.shot ? <ShotFace d={d} shot={d.shot} crop={piece.crop} still={still} /> : <LinkFace d={d} onUse={still || !onMore || !site ? undefined : () => openLive(piece.id, layer.current?.getBoundingClientRect().width ?? 0, onMore)} still={still} />}
+            {parting && (d.kind !== 'link' || d.shot) ? <PartView of={partsPart}>{(m) => (d.kind === 'audio' ? <m.Clipper d={d} piece={piece} /> : <m.Cropper d={d.shot ? shotPicture(d, d.shot) : d} piece={piece} />)}</PartView> : d.kind === 'image' ? <ImageFace d={d} crop={piece.crop} still={still} /> : d.kind === 'pdf' ? <PdfFace d={d} /> : d.kind === 'file' ? <FileCard d={d} /> : d.kind === 'audio' ? <Sound d={d} me={user?.id} face clip={piece.clip} still={still} /> : isVideo(d.url) ? <VideoFace d={d} onPlay={still || !onMore ? undefined : () => openLive(piece.id, layer.current?.getBoundingClientRect().width ?? 0, onMore, true)} /> : d.shot ? <ShotFace d={d} shot={d.shot} crop={piece.crop} still={still} /> : <LinkFace d={d} onUse={still || !onMore || !site ? undefined : () => openLive(piece.id, layer.current?.getBoundingClientRect().width ?? 0, onMore)} still={still} />}
             {site && siteLive && (
               <div className={styles.site}>
                 <PartView of={liveSite}>{(m) => <m.LiveSite id={piece.id} d={site} />}</PartView>

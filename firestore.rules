@@ -213,7 +213,7 @@ service cloud.firestore {
       return t is map
         && t.keys().hasOnly(['view', 'kinds', 'sort', 'pageSize'])
         && t.view in ['table', 'shelf']
-        && (!('kinds' in t) || (t.kinds is list && t.kinds.size() <= 6 && t.kinds.toSet().hasOnly(['markdown', 'image', 'pdf', 'report', 'link', 'audio'].toSet())))
+        && (!('kinds' in t) || (t.kinds is list && t.kinds.size() <= 6 && t.kinds.toSet().hasOnly(['markdown', 'image', 'pdf', 'report', 'link', 'audio', 'file'].toSet())))
         && (!('sort' in t) || (t.sort is map && t.sort.col in ['kind', 'title', 'by', 'size', 'added'] && optBool(t.sort, 'desc')))
         && (!('pageSize' in t) || (t.pageSize is int && t.pageSize > 0 && t.pageSize <= 100));
     }
@@ -670,7 +670,7 @@ service cloud.firestore {
             // The agent notes (S16): one per workspace, under its fixed id (and only it), always a shared markdown document.
             && ((id == 'agent-notes') == ('role' in d))
             && (!('role' in d) || (d.role == 'agent-notes' && d.kind == 'markdown' && d.shared == true))
-            && d.kind in ['markdown', 'image', 'pdf', 'report', 'link', 'audio']
+            && d.kind in ['markdown', 'image', 'pdf', 'report', 'link', 'audio', 'file']
             && isText(d.title, 300) && d.title.size() > 0
             && optText(d, 'excerpt', 400)
             && d.origin in ['upload', 'assistant', 'link']
@@ -687,7 +687,23 @@ service cloud.firestore {
             && isText(d.uid, 128) && isText(d.name, 200)
             && d.shared is bool
             && optIn(d, 'contentType', ['text/markdown', 'image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/svg+xml', 'application/pdf',
-              'audio/mp4', 'audio/mpeg', 'audio/wav', 'audio/webm', 'audio/ogg'])
+              'audio/mp4', 'audio/mpeg', 'audio/wav', 'audio/webm', 'audio/ogg',
+              'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+              'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+              'application/msword',
+              'application/vnd.ms-excel',
+              'application/vnd.ms-powerpoint',
+              'application/vnd.oasis.opendocument.text',
+              'application/vnd.oasis.opendocument.spreadsheet',
+              'application/vnd.oasis.opendocument.presentation',
+              'application/vnd.apple.pages',
+              'application/vnd.apple.numbers',
+              'application/vnd.apple.keynote',
+              'text/csv'])
+            // An Office document (D-529): one of those types, its file in Storage.
+            && ((d.kind == 'file') == (d.get('contentType', '') in ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/msword', 'application/vnd.ms-excel', 'application/vnd.ms-powerpoint', 'application/vnd.oasis.opendocument.text', 'application/vnd.oasis.opendocument.spreadsheet', 'application/vnd.oasis.opendocument.presentation', 'application/vnd.apple.pages', 'application/vnd.apple.numbers', 'application/vnd.apple.keynote', 'text/csv']))
+            && (d.kind != 'file' || 'path' in d)
             // A recording (D-519): its file, up to 50 MB, and its wave as a few numbers; nothing else is audio.
             && ((d.kind == 'audio') == d.get('contentType', '').matches('audio/.*'))
             && (d.kind == 'audio' ? ('path' in d) : !('peaks' in d))

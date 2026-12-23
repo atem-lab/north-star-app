@@ -44,7 +44,7 @@ import { inTree, setView, useDocsAt } from './docsAt'
 import { UPLOAD_HINT, useDocMakers, useUpload } from './DocMakers'
 import { DUR } from '../../../ui/foundation/motion'
 
-const KIND_WORD: Record<Doc['kind'], string> = { markdown: 'md', report: 'report', image: 'image', pdf: 'pdf', link: 'link', audio: 'recording' }
+const KIND_WORD: Record<Doc['kind'], string> = { markdown: 'md', report: 'report', image: 'image', pdf: 'pdf', link: 'link', audio: 'recording', file: 'file' }
 
 function Reading({ d }: { d: WithId<Doc> }) {
   const { wid } = useWs()
@@ -306,7 +306,7 @@ export function DocsPlace({ page = false }: { page?: boolean }) {
 // name and a line under it goes back. On the foot a dock, as a piece in focus has: how the list is shown, or what can
 // be done with the document read. What makes things (a folder, a document, an upload) is the HUD's middle on the left.
 
-const KIND_NAME: Record<Doc['kind'], string> = { markdown: 'md', report: 'reports', image: 'images', pdf: 'pdfs', link: 'links', audio: 'recordings' }
+const KIND_NAME: Record<Doc['kind'], string> = { markdown: 'md', report: 'reports', image: 'images', pdf: 'pdfs', link: 'links', audio: 'recordings', file: 'files' }
 const ALL_KINDS = 'all'
 const VIEWS = ['list', 'shelf'] as const
 

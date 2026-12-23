@@ -710,6 +710,16 @@ await deny('a recording of a type that is no sound', () => sound(bob, 's3', { co
 await deny('a sound said to be an image', () => setDoc(docDoc(bob.fs, 's3'), { ...docOf(bob, { kind: 'image', contentType: 'audio/mp4' }) }))
 await deny('a wave of more bars than kept', () => sound(bob, 's3', { peaks: Array(201).fill(1) }))
 await deny('a wave on a .md', () => saveDoc(bob, 's4', { peaks: [1] }))
+// An Office document (D-529): its own types, a file card, its file in Storage.
+const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+const officeDoc = (who, id, extra = {}) => { const { words: _w, excerpt: _e, ...d } = docOf(who, { kind: 'file', contentType: DOCX, size: 2048, path: `workspaces/${wid}/documents/${id}/plan.docx`, ...extra }); return setDoc(docDoc(who.fs, id), d) }
+await allow('a Word file uploaded', () => uploadBytes(file(bob, 'o1', 'plan.docx'), pdf, { contentType: DOCX }))
+await allow('a CSV uploaded', () => uploadBytes(file(bob, 'o2', 'rows.csv'), pdf, { contentType: 'text/csv' }))
+await deny('an Office file over 10 MB', () => uploadBytes(file(bob, 'o3', 'big.docx'), new Uint8Array(10 * 1024 * 1024 + 1), { contentType: DOCX }))
+await allow('its summary, a file card', () => officeDoc(bob, 'o1'))
+await deny('a file card of a type that is no Office document', () => officeDoc(bob, 'o4', { contentType: 'application/pdf' }))
+await deny('an Office document said to be a picture', () => setDoc(docDoc(bob.fs, 'o4'), { ...docOf(bob, { kind: 'image', contentType: DOCX }) }))
+await deny('a file card without its file', () => { const { path: _p, words: _w, excerpt: _e, ...d } = docOf(bob, { kind: 'file', contentType: DOCX }); return setDoc(docDoc(bob.fs, 'o5'), d) })
 // Evidence from a recording keeps it and the moment.
 const heard = (extra) => setDoc(doc(bob.fs, 'workspaces', wid, 'evidence', 'ev-heard'), { nodeId: 'i1', nodeType: 'idea', kind: 'interview', text: 'Ten loaves.', stance: 'supports', createdAt: 1, ...extra })
 await allow('evidence with its recording and moment', () => heard({ docId: 's1', t: 84.5 }))

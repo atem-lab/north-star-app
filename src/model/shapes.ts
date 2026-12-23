@@ -11,7 +11,8 @@ export const CRITERION_SCORES: CriterionScore[] = ['met', 'part', 'no']
 
 // documents.ts
 // `link` (D-515): an address with what the site says of itself, read by the server (`lookLink`).
-export const DOC_KINDS = ['markdown', 'image', 'pdf', 'report', 'link', 'audio'] as const
+// `file` (D-529, media.md §10 O2): an Office document (Word, Excel, PowerPoint and the like), kept as it is, never shown.
+export const DOC_KINDS = ['markdown', 'image', 'pdf', 'report', 'link', 'audio', 'file'] as const
 export type DocKind = (typeof DOC_KINDS)[number]
 export const DOC_COLS = ['kind', 'title', 'by', 'size', 'added'] as const
 export type DocCol = (typeof DOC_COLS)[number]
@@ -22,6 +23,22 @@ export const FILE_TYPES = {
   pdf: ['application/pdf'],
   // A recording (D-519).
   audio: ['audio/mp4', 'audio/mpeg', 'audio/wav', 'audio/webm', 'audio/ogg'],
+  // An Office document (D-529): Word, Excel, PowerPoint, their open and Apple twins, and a CSV.
+  file: [
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'application/msword',
+    'application/vnd.ms-excel',
+    'application/vnd.ms-powerpoint',
+    'application/vnd.oasis.opendocument.text',
+    'application/vnd.oasis.opendocument.spreadsheet',
+    'application/vnd.oasis.opendocument.presentation',
+    'application/vnd.apple.pages',
+    'application/vnd.apple.numbers',
+    'application/vnd.apple.keynote',
+    'text/csv',
+  ],
 } as const
 export type FileKind = keyof typeof FILE_TYPES
 export const isFileKind = (kind: unknown): kind is FileKind => typeof kind === 'string' && Object.hasOwn(FILE_TYPES, kind)

@@ -896,4 +896,31 @@ name: 'media 23 a piece beside the canvas stands still at the window’s right e
       if (back > 24) throw new Error(`the canvas did not come back: what was opened is ${back} px off the middle`)
     },
   },
+  {
+    name: 'media 24 an Office file is a file card: its kind, name and size, `download`; its pages never shown (D-529, media.md §10 O2)',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      const file = (await import('node:path')).join((await import('node:os')).tmpdir(), 'Pricing plan.docx')
+      // Any bytes: a file card never reads them.
+      ;(await import('node:fs')).writeFileSync(file, Buffer.from('PK\u0003\u0004 a word document'))
+      await f.click('[aria-label="Add to the canvas"]')
+      await f.until('the menu', () => f.read(() => !!document.querySelector('[data-key="computer"]')))
+      await f.tick(600)
+      const [chooser] = await Promise.all([f.page.waitForFileChooser(), f.click('[data-key="computer"]')])
+      await chooser.accept([file])
+      await f.tick(800)
+      await f.until('asked to place it', () => f.read(() => [...document.querySelectorAll('button')].some((b) => /share and place/i.test(b.innerText))), 20000)
+      await f.read(() => [...document.querySelectorAll('button')].find((b) => /share and place/i.test(b.innerText)).click())
+      await f.until('its piece', () => f.read(() => !!document.querySelector('[data-kind="media"]')), 20000)
+      await f.page.keyboard.press('Escape')
+      await f.page.keyboard.press('0')
+      await f.tick(2500)
+      const card = await f.read(() => {
+        const p = document.querySelector('[data-kind="media"]')
+        return { text: p.innerText.replace(/\s+/g, ' '), card: !!p.querySelector('[data-file-card]'), download: !!p.querySelector('[data-file-card] button[aria-label="download"], [data-file-card] a[download]') || [...p.querySelectorAll('[data-file-card] button')].some((b) => /download/i.test(b.innerText + (b.getAttribute('aria-label') ?? ''))) }
+      })
+      if (!card.card || !/Pricing plan/.test(card.text) || !/Word document/i.test(card.text) || !/\d+ B/.test(card.text) || !card.download) throw new Error(`no file card: ${JSON.stringify(card)}`)
+    },
+  },
 ]

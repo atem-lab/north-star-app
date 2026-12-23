@@ -614,7 +614,7 @@ offered only `recording`; pictures, links and videos came only by pasting or dro
 `.demo/media-add/` (the `+` menu, A–D) and `.demo/media-add-2/` (three doors by where a thing comes from, four
 layouts, Office and video options; port 5471, not in git).
 
-### Picked (W4 built 2026-12-22: `MediaAdd.tsx`, the `+` menu's `media` rows, flow media 20; the Office file card not yet)
+### Picked (W4 built 2026-12-22: `MediaAdd.tsx`, the `+` menu's `media` rows, flow media 20; the Office file card built 2026-12-23: the `file` kind, `FileCard`, flow media 24, its Firestore and Storage rules not deployed)
 - **W4, the doors in the `+` menu, no window.** Under a `Media` head, rows: `from your computer…` (the Mac's own file
   window; what it is, we see), `from the web…` (the menu turns into an address box that says what the address is: a
   site, a video, a tool), `record`, `write a page`. Pasting and dropping on the canvas stay, the quicker way.
@@ -626,7 +626,7 @@ layouts, Office and video options; port 5471, not in git).
 ### Options kept for later, to build piece by piece
 Office files (`.docx`, `.xlsx`, `.pptx`, and `.odt`, `.pages`, `.numbers`, `.key`, `.csv`):
 - **O1. Not taken** (today): refused with why: save it as a PDF and bring that.
-- **O2. A file card** (picked): kept in Storage as it is; on the canvas its kind's icon, name, size; `open in its app`
+- **O2. A file card** (picked, built 2026-12-23: a document of kind `file`, its types in `FILE_TYPES.file` and both rules, the card `FileCard` in DocContent.tsx on the canvas, beside it and in Docs, a piece the smallest a piece is; `download` only, as `open in its app` would download it too): kept in Storage as it is; on the canvas its kind's icon, name, size; `open in its app`
   (downloads it), `download`, comments; its pages not shown. About 1 day: storage.rules and `FILE_TYPES` take the
   types, a size cap, the card in the media piece and in Docs. No server.
 - **O2+. Its words read in the browser**: Word's and Excel's text pulled out on upload (a library as a part,

@@ -585,6 +585,7 @@ const KIND_FILTER: { value: string; label: string; kinds?: DocKind[] }[] = [
   { value: 'image', label: 'images', kinds: ['image'] },
   { value: 'pdf', label: 'pdfs', kinds: ['pdf'] },
   { value: 'audio', label: 'recordings', kinds: ['audio'] },
+  { value: 'file', label: 'office files', kinds: ['file'] },
 ]
 
 // The list's tools, in its focus dock and in its console once unframed (D-234): its pages, which kinds, how many a

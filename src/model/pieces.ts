@@ -22,7 +22,7 @@ export const PIECE_MIN = { w: 325, h: 200 }
 export const KIND_NAME: Record<PieceKind, string> = { plane: 'plane', matrix: 'matrix', table: 'table', documents: 'documents', media: 'document', kanban: 'deck', timeline: 'timeline' }
 
 // What one thing out of Docs or from outside is called wherever it is named (a menu's head, its spine, Talk).
-const MEDIA_WORD: Record<DocKind, string> = { markdown: 'document', report: 'report', image: 'picture', pdf: 'pdf', link: 'link', audio: 'recording' }
+const MEDIA_WORD: Record<DocKind, string> = { markdown: 'document', report: 'report', image: 'picture', pdf: 'pdf', link: 'link', audio: 'recording', file: 'file' }
 export const pieceWord = (p: Pick<Piece, 'kind'>, d?: { kind: DocKind }) => (isMedia(p) && d ? MEDIA_WORD[d.kind] : KIND_NAME[kindOfPiece(p)])
 
 // What a piece is.

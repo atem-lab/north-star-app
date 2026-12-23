@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-23-office-files',
+    date: '2026-12-23',
+    title: 'Office files',
+    items: [
+      // D-529 (O2): Word, Excel, PowerPoint and the like kept as a file card.
+      { title: 'Office files', tab: 'files', line: 'Word, Excel and PowerPoint files go on the canvas and in Docs as a card: its name, kind and size, and `download`.', scene: 'media-place', lessons: ['kind-guide'] },
+    ],
+  },
+  {
     id: '2026-12-22-media-add',
     date: '2026-12-22',
     title: 'Media from the +',
