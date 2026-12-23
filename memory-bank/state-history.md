@@ -2065,6 +2065,18 @@ ticked last.
 - media 12 failed now and then (CI too): it pressed the confirm while it was still coming in cell by cell, so the press went
   behind it. The test waits for it now; 12 of 12 with the machine loaded.
 
+## Done (side panels, their pages and the agent's box tested with the user, D-516, 2026-12-20 to 2026-12-22)
+docs/specs/panels-test.md, parts 0–11, every result in its table. Found and fixed, each with its failing situation or flow
+first: the finder under the columns (1bfd3c42); a card pressed with no panel open stepping the wrong way, first in what the
+page measured (a288f3b3), then in what the screen paints (a947fba4: the view's glide takes the canvas's ride,
+`takeTheRide` in sheet.ts; openedMiddle.situation.ts reads CDP screencast frames on a CPU 4 × slower); the orb over the
+agent's box between two columns (78f70754, `orbTop` in boxPlace.ts). Picked by the user: the finder's page preview as its
+newest rows (c3c698df), one icon catalog (D-528, 4bf36e81), the right column only what was opened (D-527), in a narrow
+window the first column gives way (D-533, d6ed91e3, narrowColumns.situation.ts). CI's repeats mended (the situations'
+`restingAt`, the icon catalog an entry for knip). Left: the glide still not one move on the user's screen though every
+painted frame headless goes one way (the user: "önemli değil"); a real model's long job (step 7.4, not now). All pushed,
+origin/main 6f9baa98 (2026-12-22).
+
 ## Done (the agent beside its panels, D-535, steps a–h, 2026-12-22 to 2026-12-23)
 docs/specs/agent-live.md. a–d: 70dbfd52. e–h: what waits starts by itself, the watched panel lists what it has so far; a
 chat's `about`, `made`, `told`; two eyes on cards (CardEyes.tsx); `@agent` in Talk, whose answer its person sends or not;
