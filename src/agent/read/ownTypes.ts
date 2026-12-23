@@ -7,6 +7,8 @@ import type { Card } from '../../model/cards'
 import type { Edge } from '../../model/edges'
 import { isOwnTypeId, OWN_LIST, ownTypeDef } from '../../model/ownTypes'
 import { a } from '../../model/words'
+import { countWords as countSaidOf } from '../../model/counts'
+import { currencyNow } from '../../model/values'
 import { estimateTokens, oneLine, q } from './text'
 import type { ReadWs } from './types'
 
@@ -34,10 +36,14 @@ const listWords = (t: CardTypeDef) => {
 // The types it links to, by id, with the kind of link; `needed` when every card of it needs one.
 const linkWords = (t: CardTypeDef) => (t.relations.length ? ` · links to: ${t.relations.map((r) => `${r.to} (${r.kind}${r.expected ? ', needed' : ''})`).join(', ')}` : '')
 
+// Where its cards are (D-536): its stage field, each value's meaning.
+const stageWords = (t: CardTypeDef) => (t.stage && !t.fixed ? ` · stage: ${t.stage.key} (${t.stage.values.map((v) => `${oneLine(v.value, 30)} ${v.means}`).join(', ')})` : '')
+// What its cards count (D-536): worked out when read, never set.
+const countWords = (t: CardTypeDef) => (t.counts?.length ? ` · counts, worked out, never set: ${t.counts.map((c) => `${countSaidOf(c, t)} (${c.what} over ${c.over}${c.kind ? ` ${c.kind}` : ''}${c.of ? ` of ${c.of}` : ''}${c.field ? ` ${c.field}` : ''}${c.open ? ', open only' : ''})`).join(', ')}` : '')
 const short = (t: CardTypeDef) => `${t.id} ${q(t.name, 30)}${t.meaning ? ` (${q(t.meaning, 120)})` : ''}`
 // Its own fields; those it is given are said as one thing.
 const own = (t: CardTypeDef) => t.fields.filter((f) => !f.given)
-export const typeText = (t: CardTypeDef) => `${short(t)}${t.role ? ` · like ${aType(typeOfRole(t.role)!.id)}${t.role === 'who' ? ': others are for it' : ''}` : ''}${own(t).length ? ` fields: ${own(t).map(fieldWords).join(', ')}` : ''}${t.abilities.plan ? ' · planned: priority P1|P2|P3, impact low|medium|high, effort S|M|L' : ''}${t.abilities.status ? ' · tested: fields.validation hypothesis|testing|validated|invalidated, evidence for and against' : ''}${t.abilities.holds ? ' · holds cards (fields.memberIds)' : ''}${t.lists.some((l) => l.matches) ? ' · has features as a competitor does (create_competitor_feature)' : ''}${listWords(t)}${linkWords(t)}`
+export const typeText = (t: CardTypeDef) => `${short(t)}${t.role ? ` · like ${aType(typeOfRole(t.role)!.id)}${t.role === 'who' ? ': others are for it' : ''}` : ''}${own(t).length ? ` fields: ${own(t).map(fieldWords).join(', ')}` : ''}${t.abilities.plan ? ' · planned: priority P1|P2|P3, impact low|medium|high, effort S|M|L' : ''}${t.abilities.status ? ' · tested: fields.validation hypothesis|testing|validated|invalidated, evidence for and against' : ''}${t.abilities.holds ? ' · holds cards (fields.memberIds)' : ''}${t.abilities.parts && !t.fixed ? ' · has parts (part-of links to its own type)' : ''}${stageWords(t)}${countWords(t)}${t.lists.some((l) => l.matches) ? ' · has features as a competitor does (create_competitor_feature)' : ''}${listWords(t)}${linkWords(t)}`
 
 // What the map says of them: each on a line, whole; past this many tokens only what each is and its links, and `get`
 // with a type's id says the rest.
@@ -59,7 +65,8 @@ export function fieldsSaid(c: Card, own: ReadonlyMap<string, CardTypeDef>, o: { 
     .filter((f) => !f.given && (o.all || t.face.rows.includes(f.key)))
     .flatMap((f) => {
       const v = c.values?.[f.key]
-      return v === undefined || v === null || v === '' ? [] : [`${oneLine(f.label, 30)} ${oneLine(String(v), o.max ?? 40)}`]
+      // Money exact, with the workspace's currency (D-536): the agent compares and adds, never reads `€18K`.
+      return v === undefined || v === null || v === '' ? [] : [`${oneLine(f.label, 30)} ${oneLine(String(v), o.max ?? 40)}${f.kind === 'money' && typeof v === 'number' ? ` ${currencyNow()}` : ''}`]
     })
 }
 

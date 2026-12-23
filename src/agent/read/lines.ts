@@ -20,14 +20,27 @@ import { count, q, oneLine } from './text'
 import { fieldsSaid } from './ownTypes'
 import type { ReadWs } from './types'
 import { isFinished, overdue } from '../../model/tasks'
+import { ageWord, daysSince, meaningOf, MEANING_WORDS } from '../../model/stage'
 
 // Link kinds in the chain's order, then the rest; to it after from it.
 const linkRank = (k: string) => (k.startsWith('←') ? 100 : 0) + ((READ_ORDER as readonly string[]).indexOf(k.replace('←', '')) + 1 || 50)
 
 export type CardLineOpts = { links?: boolean; tags?: boolean; planes?: boolean; except?: string; max?: number }
 
+// A made type's stage (D-536): its value, what it means and for how long, when nothing else stands by its badge.
+function stageSaid(c: Card, d: Derived, now: number): string | undefined {
+  const t = d.ownTypes.get(c.type)
+  const stage = t?.stage
+  if (!t || !stage || t.face.head !== stage.key) return undefined
+  const v = c.values?.[stage.key]
+  const means = meaningOf(stage, v)
+  if (typeof v !== 'string' || !means) return undefined
+  const days = means === 'going' ? daysSince(c.stageAt, now) : undefined
+  return `${oneLine(v, 30)} (${MEANING_WORDS[means]}${days !== undefined ? `, ${ageWord(days)}` : ''})`
+}
+
 // What a card says after its type: status and evidence, a competitor's regions, a feature's plan, a package's contents.
-function cardHead(c: Card, d: Derived): string[] {
+function cardHead(c: Card, d: Derived, now: number): string[] {
   const f = d.facts.get(c.id)
   const out: string[] = []
   if (c.validation) {
@@ -39,7 +52,12 @@ function cardHead(c: Card, d: Derived): string[] {
   if (own('regions') && c.regions?.length) out.push(c.regions.join(', '))
   for (const x of [own('priority') && c.priority, own('status') && c.status, own('impact') && c.impact && `impact ${c.impact}`, own('effort') && c.effort && `effort ${c.effort}`]) if (x) out.push(x)
   // A made type's fields on its face, by their labels (D-517).
+  const stage = stageSaid(c, d, now)
+  if (stage) out.push(stage)
   out.push(...fieldsSaid(c, d.ownTypes))
+  // What its type counts and how far along what is inside it is (D-536): worked out, never set, so never written back.
+  const worked = [...(f?.counted ?? []).map((k) => `${k.value} ${k.words}`), ...(f?.progress ? [`${f.progress.done}/${f.progress.all} inside done`] : [])]
+  if (worked.length) out.push(`worked out, never set: ${worked.join(', ')}`)
   if (typeCan(c.type, 'holds')) out.push(`holds ${f?.meta ?? 'nothing'}`)
   const list = matchedList(c.type)
   if (list) {
@@ -55,7 +73,7 @@ function cardHead(c: Card, d: Derived): string[] {
 
 export function cardLine(ws: ReadWs, ids: Ids, c: Card, o: CardLineOpts = {}): string {
   const d = derive(ws)
-  const parts = [ids.short('card', c.id), c.type, q(c.title, o.max ?? 80), ...cardHead(c, d)]
+  const parts = [ids.short('card', c.id), c.type, q(c.title, o.max ?? 80), ...cardHead(c, d, ws.now ?? Date.now())]
   if (o.tags !== false && c.tags?.length) parts.push(c.tags.map((t) => `#${t}`).join(' '))
   if (o.links !== false) {
     const links = d.linksOf.get(c.id) ?? []

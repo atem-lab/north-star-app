@@ -39,6 +39,10 @@ export type CreateCardTypeArgs = {
   list?: { one: string; many?: string; fields?: { label: string; kind?: string; options?: string[] }[]; groupBy?: string }
   // The types its cards link to (D-517).
   links?: LinkSteps['set']
+  // Where its cards are (D-536): one of its choice fields by its label, and what each value means.
+  stage?: { field: string; means?: Record<string, string> }
+  // What its cards count (D-536), as update_card_type takes them.
+  counts?: CountSpec[]
   handle?: string
   // A person making one in the card types window names it first and says what it means after; the agent always says.
   meaningLater?: boolean
@@ -136,7 +140,10 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
   )
   givenRoom(OP, can, fields)
   labelsOnce(OP, fields)
-  faceRoom(OP, fields)
+  // Its stage named by its field's label (D-536), checked as a change is; by the badge it takes no row's room.
+  const stageField = args.stage === undefined ? undefined : fields.find((f) => norm(f.label) === norm(String(args.stage?.field ?? '')))
+  if (args.stage !== undefined && !stageField) refuse(OP, `${String(args.stage?.field)} isn't one of its fields`, 'name its stage by one of its choice fields\' labels')
+  faceRoom(OP, fields, stageField && !can.plan && !can.tested ? stageField.key : undefined)
   const doc: CardTypeDoc = {
     id,
     name,
@@ -153,6 +160,14 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
     ...(args.list ? { list: newList(OP, args.list) } : {}),
     createdAt: ctx.now,
     createdBy: ctx.actor.uid,
+  }
+  if (stageField) {
+    const stage = stageAfter(OP, doc, { key: stageField.key, means: args.stage?.means }, fields)
+    if (stage) doc.stage = stage
+  }
+  if (args.counts !== undefined) {
+    const counts = countsAfter(OP, ctx, doc, args.counts)
+    if (counts.length) doc.counts = counts
   }
   if (args.links !== undefined) {
     const links = linksAfter(OP, doc, { set: args.links }, new Set(here.map((t) => t.id)))
@@ -333,11 +348,11 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
     onLenses.push(...lensesFollow(ctx, had.id, now))
   }
   if (args.stage !== undefined || stepped) {
-    const next = stageAfter(had, args.stage, stepsDone.fields, stepsDone.now)
+    const next = stageAfter(UPDATE, had, args.stage, stepsDone.fields, stepsDone.now)
     if (JSON.stringify(next ?? null) !== JSON.stringify(had.stage ?? null)) patch.stage = next ?? DELETE
   }
   if (args.counts !== undefined) {
-    const next = countsAfter(ctx, had, args.counts)
+    const next = countsAfter(UPDATE, ctx, had, args.counts)
     if (JSON.stringify(next) !== JSON.stringify(countsOf(had.counts))) patch.counts = next.length ? next : DELETE
   }
   if (!Object.keys(patch).length) return { op: UPDATE, label: `change card type ${had.name}`, writes: [], ids: {}, meta: { kind: 'card type' } }
@@ -361,24 +376,24 @@ const STEP_NAMES = ['add', 'rename', 'drop', 'turn', 'place', 'choices', 'order'
 // What a type counts after a change (D-536): each as given, checked as it reads (counts.ts), against the workspace's
 // types and fields: a count of a type names one there, a sum one of its number or money fields; a crafted one refused,
 // saying why.
-function countsAfter(ctx: OpCtx, had: CardTypeDoc, given: CountSpec[] | null): CountSpec[] {
+function countsAfter(op: string, ctx: OpCtx, had: CardTypeDoc, given: CountSpec[] | null): CountSpec[] {
   if (given === null) return []
-  if (!Array.isArray(given)) refuse(UPDATE, 'counts is a list', 'give every count it should have, or [] for none')
-  if (given.length > OWN_COUNTS_MAX) refuse(UPDATE, `a card counts at most ${OWN_COUNTS_MAX} things`, 'keep the ones that say most')
+  if (!Array.isArray(given)) refuse(op, 'counts is a list', 'give every count it should have, or [] for none')
+  if (given.length > OWN_COUNTS_MAX) refuse(op, `a card counts at most ${OWN_COUNTS_MAX} things`, 'keep the ones that say most')
   const read = countsOf(given)
   if (read.length !== given.length) {
     const bad = given.find((g) => countsOf([g]).length === 0)
-    refuse(UPDATE, `${JSON.stringify(bad)} isn't a count a card can make`, `what: ${COUNT_WHAT.join(' | ')}; over: ${COUNT_OVER.join(' | ')}; a sum names its field; done isn't over rows`)
+    refuse(op, `${JSON.stringify(bad)} isn't a count a card can make`, `what: ${COUNT_WHAT.join(' | ')}; over: ${COUNT_OVER.join(' | ')}; a sum names its field; done isn't over rows`)
   }
-  const types = new Map<string, CardTypeDef>([...typesInOrder(), ...(ctx.ws.cardTypes ?? []).map(ownTypeDef)].map((t) => [t.id, t]))
+  const types = new Map<string, CardTypeDef>([...typesInOrder(), ...(ctx.ws.cardTypes ?? []).map(ownTypeDef), ownTypeDef(had)].map((t) => [t.id, t]))
   for (const c of read) {
-    if (c.of && !types.has(c.of)) refuse(UPDATE, `${c.of} isn't a card type here`, 'count a type of this workspace, by its id')
-    if (c.over === 'members' && !had.holds) refuse(UPDATE, `${had.name} holds no cards`, 'switch holding on first, or count what is linked to it')
-    if (c.over === 'rows' && !had.list) refuse(UPDATE, `${had.name} has no list inside`, 'switch its list on first')
+    if (c.of && !types.has(c.of)) refuse(op, `${c.of} isn't a card type here`, 'count a type of this workspace, by its id')
+    if (c.over === 'members' && !had.holds) refuse(op, `${had.name} holds no cards`, 'switch holding on first, or count what is linked to it')
+    if (c.over === 'rows' && !had.list) refuse(op, `${had.name} has no list inside`, 'switch its list on first')
     if (c.what === 'sum') {
       const among = c.over === 'rows' ? (had.list?.fields ?? []) : c.of ? (types.get(c.of)?.fields ?? []) : []
       const f = among.find((x) => x.key === c.field)
-      if (!f || (f.kind !== 'number' && f.kind !== 'money')) refuse(UPDATE, `${c.field} isn't a number or money field of ${c.over === 'rows' ? 'its list' : (types.get(c.of ?? '')?.name ?? 'the cards counted')}`, c.of || c.over === 'rows' ? 'a sum adds up a number or money field' : 'name the type summed (of) first')
+      if (!f || (f.kind !== 'number' && f.kind !== 'money')) refuse(op, `${c.field} isn't a number or money field of ${c.over === 'rows' ? 'its list' : (types.get(c.of ?? '')?.name ?? 'the cards counted')}`, c.of || c.over === 'rows' ? 'a sum adds up a number or money field' : 'name the type summed (of) first')
     }
   }
   return read
@@ -387,17 +402,17 @@ function countsAfter(ctx: OpCtx, had: CardTypeDoc, given: CountSpec[] | null): C
 // A type's stage after a change (D-536): the one given, checked against its fields now, or the one it had, following its
 // field (a value renamed keeps its meaning, one taken away or the field dropped takes it, a field no longer a choice
 // ends it); stored only where a meaning differs from its place's.
-function stageAfter(had: CardTypeDoc, given: UpdateCardTypeArgs['stage'], fields: StoredField[], now: ValuesNow): StoredStage | undefined {
+function stageAfter(op: string, had: CardTypeDoc, given: UpdateCardTypeArgs['stage'], fields: StoredField[], now?: ValuesNow): StoredStage | undefined {
   if (given === null) return undefined
   if (given !== undefined) {
-    if (!given || typeof given !== 'object' || typeof given.key !== 'string') refuse(UPDATE, 'stage names one of its choice fields by key', 'give stage as { key, means }, or null for none')
+    if (!given || typeof given !== 'object' || typeof given.key !== 'string') refuse(op, 'stage names one of its choice fields by key', 'give stage as { key, means }, or null for none')
     const f = fields.find((x) => x.key === given.key)
-    if (!f || f.kind !== 'choice') refuse(UPDATE, `${given.key} isn't a choice field of ${had.name}`, `a stage is one of its choices: ${fields.filter((x) => x.kind === 'choice').map((x) => x.key).join(', ') || 'it has none; add one first'}`)
+    if (!f || f.kind !== 'choice') refuse(op, `${given.key} isn't a choice field of ${had.name}`, `a stage is one of its choices: ${fields.filter((x) => x.kind === 'choice').map((x) => x.key).join(', ') || 'it has none; add one first'}`)
     const means: Record<string, Meaning> = {}
     for (const [v, m] of Object.entries(given.means ?? {})) {
       const value = f.options?.find((o) => norm(o) === norm(v))
-      if (!value) refuse(UPDATE, `"${v}" isn't one of ${f.label}'s values`, `its values: ${(f.options ?? []).join(', ')}`)
-      if (!isMeaning(m)) refuse(UPDATE, `"${String(m)}" isn't what a stage's value can mean`, `one of ${MEANINGS.join(', ')}`)
+      if (!value) refuse(op, `"${v}" isn't one of ${f.label}'s values`, `its values: ${(f.options ?? []).join(', ')}`)
+      if (!isMeaning(m)) refuse(op, `"${String(m)}" isn't what a stage's value can mean`, `one of ${MEANINGS.join(', ')}`)
       means[value] = m
     }
     const read = stageOf({ key: f.key, means }, fields)
@@ -406,7 +421,7 @@ function stageAfter(had: CardTypeDoc, given: UpdateCardTypeArgs['stage'], fields
   const was = had.stage
   if (!was || typeof was !== 'object') return undefined
   // Its meanings by the word each value is now.
-  const moved = now.get(was.key)
+  const moved = now?.get(was.key)
   const means = Object.fromEntries(Object.entries(was.means ?? {}).flatMap(([v, m]) => { const to = moved?.has(v) ? moved.get(v) : v; return to ? [[to, m]] : [] }))
   const read = stageOf({ key: was.key, means }, fields)
   return read && storedStage(read.key, read.values)

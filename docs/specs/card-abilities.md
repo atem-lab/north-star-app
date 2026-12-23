@@ -100,6 +100,14 @@ rounds of eight agents: [card-depth.md](card-depth.md). This page is what we bui
   whole. A copy brought in before keeps what it had until brought in again. Not yet: a feature counting its requests
   (the six move onto the abilities later).
 
+- **Step 6** (2026-12-23): the map says a made type's stage (each value's meaning), what it counts (`counts, worked
+  out, never set: open deals (count over linked of ct-deal, open only)`) and its parts; a card's line its stage, what it
+  means and for how long (`proposal (under way, 12d)`), money exact with its currency (`Worth 18000 EUR`) and `worked
+  out, never set: 2 open deals, 1/3 inside done`; `create_card_type` takes `stage` (by its field's label), `counts` and
+  `parts`, `update_card_type` `counts` and `parts`, checked as the window's are; the preview says `has parts`, `its stage
+  …`, `counts …`. The system prompt is at its 4k budget, so the words live in the map's lines and the tools' args, not
+  in it. Not yet: the agent on the server reads the workspace's currency (EUR until then); runs on a real model.
+
 ## Next, after the first part is in use (each its own plan, asked first)
 
 - Offers on entering a stage (lost → why? → an objection; a release out → mark its features shipped), previewed.

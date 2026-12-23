@@ -242,6 +242,23 @@ const deckSpec = obj(
 )
 const featureFields = { name: s(), description: s(), category: s(), availability: { type: 'string', enum: AVAILABILITIES }, url: s() }
 
+// What a type's cards count (D-536, counts.ts), as create_card_type and update_card_type take it.
+const COUNTS_ARG = {
+  type: 'array',
+  items: obj(
+    {
+      what: { type: 'string', enum: ['count', 'sum', 'done'], description: 'how many, the sum of a number or money field, or how many are done of all (by their stage)' },
+      over: { type: 'string', enum: ['linked', 'members', 'parts', 'rows'], description: 'the cards linked to it, those it holds, its parts, or its list’s rows' },
+      kind: s('linked only: the link’s kind (solves, part-of, competes-with, for, relates…); none: any'),
+      of: s('the type counted, by id; none: any'),
+      field: s('a sum: the number or money field added up, by key (of `of`, or of its list)'),
+      open: { type: 'boolean', description: 'only those not done or stopped yet' },
+      words: s('what is said after the number (`requests`, `worth`); none: made from the rest'),
+    },
+    ['what', 'over'],
+  ),
+}
+
 export const OPS: OpDef[] = [
   {
     name: 'create_card',
@@ -280,6 +297,11 @@ export const OPS: OpDef[] = [
         links: { type: 'array', description: 'the types its cards link to', items: typeLink },
         holds: { type: 'boolean', description: "its cards hold other cards, as a package does (their ids in a card's fields.memberIds)" },
         parts: { type: 'boolean', description: 'its cards have parts of their own type, by part-of links, folded inside as a tree (a sub-deal, a smaller step)' },
+        stage: {
+          ...obj({ field: s('one of its choice fields, by its label'), means: { type: 'object', description: 'what each value means, by value: todo, going, done, stopped; a value left out means what its place does (first todo, last done, the rest going)' } }, ['field']),
+          description: 'where its cards are: one choice field, shown by the badge with how long each card has stood there',
+        },
+        counts: { ...COUNTS_ARG, description: 'what its cards’ faces count, worked out when read, never stored or set: at most three' },
         plan: { type: 'boolean', description: PLAN_SAID },
         tested: { type: 'boolean', description: TESTED_SAID },
         role: { type: 'string', enum: [...OWN_ROLES], description: ROLE_SAID },
@@ -328,24 +350,7 @@ export const OPS: OpDef[] = [
           description: 'where its cards are: one choice field, shown by the badge with how long each card has stood there, its values read alike in every bundle; null: none',
         },
         counts: {
-          anyOf: [
-            {
-              type: 'array',
-              items: obj(
-                {
-                  what: { type: 'string', enum: ['count', 'sum', 'done'], description: 'how many, the sum of a number or money field, or how many are done of all (by their stage)' },
-                  over: { type: 'string', enum: ['linked', 'members', 'parts', 'rows'], description: 'the cards linked to it, those it holds, its parts, or its list’s rows' },
-                  kind: s('linked only: the link’s kind (solves, part-of, competes-with, for, relates…); none: any'),
-                  of: s('the type counted, by id; none: any'),
-                  field: s('a sum: the number or money field added up, by key (of `of`, or of its list)'),
-                  open: { type: 'boolean', description: 'only those not done or stopped yet' },
-                  words: s('what is said after the number (`requests`, `worth`); none: made from the rest'),
-                },
-                ['what', 'over'],
-              ),
-            },
-            { type: 'null' },
-          ],
+          anyOf: [COUNTS_ARG, { type: 'null' }],
           description: 'what its cards’ faces count, worked out when read, never stored or set: the whole list, at most three; null: none',
         },
       },
