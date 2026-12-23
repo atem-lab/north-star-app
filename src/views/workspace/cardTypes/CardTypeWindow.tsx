@@ -35,6 +35,7 @@ import { norm } from '../../../model/words'
 import { BRING_TYPES, NEW_TYPE, USES_PAGE } from '../canvas/viewStore'
 import { FOUNDER_PACK } from '../../../model/packs/founder'
 import type { UpdateCardTypeArgs } from '../../../ops/cardTypes'
+import { MEANINGS, MEANING_WORDS, type Meaning, type Stage } from '../../../model/stage'
 
 // Where a field shows: on the card's face (its head, a row, its foot) or only in its panel.
 function whereShown(t: CardTypeDef, key: string): string {
@@ -303,7 +304,7 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, keep, remove 
   const use = typeUse(cards, doc.id)
   const def = ownTypeDef(doc)
   // What it is given (a plan's three, a status) comes with its ticks (below), not among the ones it names.
-  const fields: FieldShown[] = def.fields.filter((f) => !f.given).map((f) => ({ key: f.key, label: f.label, kind: f.kind as OwnFieldKind, show: def.face.rows.includes(f.key) ? 'face' : 'panel', ...(f.kind === 'choice' ? { options: f.options ?? [] } : {}) }))
+  const fields: FieldShown[] = def.fields.filter((f) => !f.given).map((f) => ({ key: f.key, label: f.label, kind: f.kind as OwnFieldKind, show: def.face.rows.includes(f.key) || (def.stage?.key === f.key && def.face.head === f.key) ? 'face' : 'panel', ...(f.kind === 'choice' ? { options: f.options ?? [] } : {}) }))
   // What's typed in it as stored, read safely (a crafted write may hold anything).
   const plural = typeof doc.plural === 'string' ? doc.plural : ''
   const tone = (OWN_TONES as readonly string[]).includes(doc.tone) ? (doc.tone as (typeof OWN_TONES)[number]) : undefined
@@ -415,6 +416,7 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, keep, remove 
                   <CommitField line label={`${f.label}'s values`} value={(f.options ?? []).join(', ')} onSave={(v) => values(i, v)} />
                 </Row>
               )}
+              {kind === 'choice' && <StageRows name={def.plural} field={f} stage={def.stage?.key === f.key ? def.stage : undefined} change={change} />}
             </div>
           )
         })}
@@ -497,6 +499,24 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, keep, remove 
         />
       )}
     </div>
+  )
+}
+
+// A choice field as the type's stage (D-536): ticked, it is where a card is, shown by the badge with how long it has stood
+// there; each value then says what it means, so counts and the agent read any bundle's words alike.
+function StageRows({ name, field, stage, change }: { name: string; field: FieldShown; stage?: Stage; change: (c: TypeChange) => void }) {
+  const set = (value: string, means: Meaning) => change({ stage: { key: field.key, means: Object.fromEntries(stage!.values.map((v) => [v.value, v.value === value ? means : v.means])) } })
+  return (
+    <>
+      <Row label="its stage" hint={`Where ${name.toLowerCase()} are: shown by the badge with how long each has been there. One field at most.`}>
+        <Checkbox aria-label={`${field.label} is where ${name.toLowerCase()} are`} checked={!!stage} onChange={(on) => change({ stage: on ? { key: field.key } : null })} />
+      </Row>
+      {stage?.values.map((v) => (
+        <Row key={v.value} label={v.value} hint="What it means, whatever it is called.">
+          <Select<Meaning> ariaLabel={`What ${v.value} means`} value={v.means} options={MEANINGS.map((m) => ({ value: m, label: MEANING_WORDS[m] }))} onChange={(m) => set(v.value, m)} />
+        </Row>
+      ))}
+    </>
   )
 }
 

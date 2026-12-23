@@ -1,6 +1,7 @@
 // A workspace's own card types as ops (D-502, docs/specs/card-types.md §7.2's first slice): `create_card_type` makes
 // one (a `cardTypes/` doc); what a card of one is written with is ownCards.ts'. A card of it later in the same batch is built on the projection, whose types hold it (registry.ts' build);
 // nothing here writes the registry. Pure: no Firebase.
+import { isMeaning, MEANINGS, stageOf, storedStage, type Meaning, type StoredStage } from '../model/stage'
 import { typesInOrder } from '../model/cardTypes'
 import { fieldKeyFor, FIELD_PLACES, fieldsMax, isOwnTypeId, isTypeIcon, listOf, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TESTED_ROLES, givenFields, matchedListOf, ROW_NAME, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type LinkSteps, type OwnFieldKind, type StoredField, type StoredList } from '../model/ownTypes'
 import { OWN_FACE_ROWS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, TITLE_MAX } from '../model/limits'
@@ -224,6 +225,9 @@ export type UpdateCardTypeArgs = FieldSteps & {
   // The links its cards are expected to have (D-517), by the type each goes to (typeLinks.ts). Links already drawn
   // between cards stay as they are.
   links?: LinkSteps
+  // Where its cards are (D-536): one of its choice fields by key, and what each of its values means (todo, going, done,
+  // stopped; a value not said means what its place does); null, none.
+  stage?: { key: string; means?: Record<string, string> } | null
 }
 
 // Changes a workspace's own type (card-types.md §5.3: renaming anything, a field added, placed, moved, turned or
@@ -301,15 +305,21 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
   }
   const stepped = STEP_NAMES.some((k) => args[k] !== undefined)
   const gone = givenFields(could).filter((f) => !givenFields(can).includes(f)).map((f) => f.key)
+  let stepsDone: { fields: StoredField[]; now: ValuesNow } = { fields: storedOf(had), now: new Map() }
   if (stepped || 'plan' in patch || 'tested' in patch) {
     const was = storedOf(had)
     const { fields, off, cut, now } = fieldsAfter(was, args, givenFields(can).map((f) => f.key))
+    stepsDone = { fields, now }
     givenRoom(UPDATE, can, fields)
     // What it was given and isn't any more goes from its cards with it, in the same write as a field's values.
     for (const k of gone) off.add(k)
     if (stepped && JSON.stringify(fields) !== JSON.stringify(had.fields ?? [])) patch.fields = fields.length ? fields : DELETE
     onCards.push(...valuesOff(ctx, had.id, off, cut, now))
     onLenses.push(...lensesFollow(ctx, had.id, now))
+  }
+  if (args.stage !== undefined || stepped) {
+    const next = stageAfter(had, args.stage, stepsDone.fields, stepsDone.now)
+    if (JSON.stringify(next ?? null) !== JSON.stringify(had.stage ?? null)) patch.stage = next ?? DELETE
   }
   if (!Object.keys(patch).length) return { op: UPDATE, label: `change card type ${had.name}`, writes: [], ids: {}, meta: { kind: 'card type' } }
   const after = { ...had, ...patch } as Record<string, unknown>
@@ -328,6 +338,34 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
 }
 
 const STEP_NAMES = ['add', 'rename', 'drop', 'turn', 'place', 'choices', 'order'] as const
+
+// A type's stage after a change (D-536): the one given, checked against its fields now, or the one it had, following its
+// field (a value renamed keeps its meaning, one taken away or the field dropped takes it, a field no longer a choice
+// ends it); stored only where a meaning differs from its place's.
+function stageAfter(had: CardTypeDoc, given: UpdateCardTypeArgs['stage'], fields: StoredField[], now: ValuesNow): StoredStage | undefined {
+  if (given === null) return undefined
+  if (given !== undefined) {
+    if (!given || typeof given !== 'object' || typeof given.key !== 'string') refuse(UPDATE, 'stage names one of its choice fields by key', 'give stage as { key, means }, or null for none')
+    const f = fields.find((x) => x.key === given.key)
+    if (!f || f.kind !== 'choice') refuse(UPDATE, `${given.key} isn't a choice field of ${had.name}`, `a stage is one of its choices: ${fields.filter((x) => x.kind === 'choice').map((x) => x.key).join(', ') || 'it has none; add one first'}`)
+    const means: Record<string, Meaning> = {}
+    for (const [v, m] of Object.entries(given.means ?? {})) {
+      const value = f.options?.find((o) => norm(o) === norm(v))
+      if (!value) refuse(UPDATE, `"${v}" isn't one of ${f.label}'s values`, `its values: ${(f.options ?? []).join(', ')}`)
+      if (!isMeaning(m)) refuse(UPDATE, `"${String(m)}" isn't what a stage's value can mean`, `one of ${MEANINGS.join(', ')}`)
+      means[value] = m
+    }
+    const read = stageOf({ key: f.key, means }, fields)
+    return read && storedStage(read.key, read.values)
+  }
+  const was = had.stage
+  if (!was || typeof was !== 'object') return undefined
+  // Its meanings by the word each value is now.
+  const moved = now.get(was.key)
+  const means = Object.fromEntries(Object.entries(was.means ?? {}).flatMap(([v, m]) => { const to = moved?.has(v) ? moved.get(v) : v; return to ? [[to, m]] : [] }))
+  const read = stageOf({ key: was.key, means }, fields)
+  return read && storedStage(read.key, read.values)
+}
 
 // The type's fields as stored, read as fieldsOf reads them (a crafted entry left out), each one's place said.
 function storedOf(d: CardTypeDoc): StoredField[] {

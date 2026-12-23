@@ -380,7 +380,7 @@ service cloud.firestore {
         && (!('icon' in d) || (d.icon is string && d.icon.matches('star|coin|scale|flag|warn|box|truck|people|building|chart|target|beaker|calendar|bolt|leaf|key|shield|pin|chat|puzzle|bulb|stack')))
         && d.get('meaning', '') is string && d.get('meaning', '').size() <= 300
         && (!('fields' in d) || validTypeFields(d.fields))
-        // `holds`, `list` (phase 4), `plan`, `role` (D-523), `tested` (D-525), `links` (D-517, linksOf) and `bundle` (D-530) are named by the keys below and not checked here: a type of 24 full fields leaves
+        // `holds`, `list` (phase 4), `plan`, `role` (D-523), `tested` (D-525), `links` (D-517, linksOf), `bundle` (D-530) and `stage` (D-536, stageOf) are named by the keys below and not checked here: a type of 24 full fields leaves
         // no room in what a rule may cost (tests/rules.test.mjs R2). The app reads them through its cleaner
         // (ownTypes.ts: `holds`, `plan` and `tested` only when true, `role` one it knows; `listOf`, what a row is called, at most OWN_LIST_FIELDS_MAX fields, a
         // choice it's grouped by), and a row's own rule (validRow) caps what a row holds.
@@ -473,7 +473,9 @@ service cloud.firestore {
         // a package does. Whether its type holds is the app's to read (a rule reading the type would cost a read a card).
         && (ownType(d.type) ? (!('memberIds' in d) || (d.memberIds is list && d.memberIds.size() <= 60)) && !('criteria' in d) && !('validation' in d) : true)
         // A holder's frame as drawn or resized (D-531): a package's or an own type's (the app reads whether it holds).
-        && ((!('w' in d) && !('h' in d)) || ((d.type == 'package' || ownType(d.type)) && optSize(d, 'w') && optSize(d, 'h')));
+        && ((!('w' in d) && !('h' in d)) || ((d.type == 'package' || ownType(d.type)) && optSize(d, 'w') && optSize(d, 'h')))
+        // When it last moved to another stage (D-536, src/model/stage.ts).
+        && (!('stageAt' in d) || d.stageAt is number);
     }
 
     // An own type's card is made, or turned into one, only where its type is (the card types' fix plan, decision 3):
@@ -524,7 +526,7 @@ service cloud.firestore {
           && onlyKeys(d, ['pieceId', 'canvasId', 'text', 'x', 'y', 'kind', 'size', 'color', 'bold', 'italic', 'caps', 'rotate', 'kicker', 'side', 'scale', 'uid', 'author', 'folded', 'w', 'h', 'createdAt', 'updatedAt']))
         || (collection == 'items' && validItem(d) && onlyKeys(d, ['cardId', 'list', 'values', 'createdAt', 'updatedAt']))
         || (collection == 'comparisons' && validComparison(id, d) && onlyKeys(d, ['featureId', 'competitorId', 'competitorFeatureId', 'criteria', 'updatedAt']))
-        || (collection == 'cards' && validCardsDoc(d) && onlyKeys(d, cardKeys().concat(['type', 'values', 'memberIds', 'criteria', 'w', 'h'])))
+        || (collection == 'cards' && validCardsDoc(d) && onlyKeys(d, cardKeys().concat(['type', 'values', 'memberIds', 'criteria', 'w', 'h', 'stageAt'])))
         || (collection == 'edges' && validEdge(d) && onlyKeys(d, ['fromId', 'fromType', 'toId', 'toType', 'kind', 'label']))
         || (collection == 'evidence' && validEvidence(d)
           && onlyKeys(d, ['nodeId', 'nodeType', 'kind', 'text', 'stance', 'source', 'url', 'date', 'docId', 't', 'createdAt', 'updatedAt']))
@@ -1110,11 +1112,11 @@ service cloud.firestore {
       // the shape is read.
       match /cardTypes/{tid} {
         allow create: if canEdit(wid) && validCardType(tid, request.resource.data)
-          && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'plan', 'tested', 'role', 'list', 'links', 'bundle', 'createdAt', 'createdBy', 'updatedAt']);
+          && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'plan', 'tested', 'role', 'list', 'links', 'bundle', 'stage', 'createdAt', 'createdBy', 'updatedAt']);
         allow update: if request.resource.data.createdAt == resource.data.createdAt
             && request.resource.data.get('createdBy', null) == resource.data.get('createdBy', null)
           ? canEdit(wid) && validCardType(tid, request.resource.data)
-            && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'plan', 'tested', 'role', 'list', 'links', 'bundle', 'createdAt', 'createdBy', 'updatedAt'])
+            && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'plan', 'tested', 'role', 'list', 'links', 'bundle', 'stage', 'createdAt', 'createdBy', 'updatedAt'])
           : false;
       }
 
@@ -1288,7 +1290,7 @@ service cloud.firestore {
     match /users/{uid}/cardTypes/{tid} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid && validCardType(tid, request.resource.data)
-        && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'plan', 'tested', 'role', 'list', 'links', 'bundle', 'createdAt', 'createdBy', 'updatedAt']);
+        && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'plan', 'tested', 'role', 'list', 'links', 'bundle', 'stage', 'createdAt', 'createdBy', 'updatedAt']);
     }
 
     match /users/{uid}/private/onboarding {

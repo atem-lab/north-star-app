@@ -15,11 +15,14 @@ const ownParts = (t: CardTypeDef['id']) => ({ take: [{ kinds: ['part-of'], other
 // What every one of the six shares: kept in its own collection (its plural), titled and noted in `title` and `body`.
 const base = (id: CardTypeDef['id'], plural: string) =>
   ({ id, name: id, plural, tone: `var(--type-${id})`, fixed: true, collection: plural, titleKey: 'title', notesKey: 'body', lists: [], otherLinks: 'other links' }) as const
+// Where a tested card is (D-536): a hypothesis not started, being tested under way, validated done, invalidated stopped.
+export const TESTED_STAGE = { key: 'validation', values: [{ value: 'hypothesis', means: 'todo' }, { value: 'testing', means: 'going' }, { value: 'validated', means: 'done' }, { value: 'invalidated', means: 'stopped' }] } as const
 // A type tested with evidence (D-137): customers, problems, ideas. Its status on top, then evidence and its parts.
 const tested = {
   fields: [status],
   abilities: { ...none, status: true, parts: true },
   face: { head: 'validation', rows: [], foot: [] },
+  stage: TESTED_STAGE,
 } as const
 const testedPanel = (id: CardTypeDef['id']) => [ownParts(id), 'status', 'evidence', 'parts'] as const
 // Tagged for a customer (D-044): the link a card draws to one, and its section.
@@ -136,6 +139,8 @@ export const FOUNDER_PACK: readonly CardTypeDef[] = [
     lists: [{ key: 'criteria', label: 'judged on', one: 'must-have', many: 'must-haves', scored: true, onFace: false }],
     abilities: { ...none, parts: true, plan: true },
     face: { head: 'priority', rows: [], foot: ['status', 'impact', 'effort'], looks: { status: 'word' } },
+    // Where a feature is (D-536): an idea or planned not started, building under way, shipped done.
+    stage: { key: 'status', values: [{ value: 'idea', means: 'todo' }, { value: 'planned', means: 'todo' }, { value: 'building', means: 'going' }, { value: 'shipped', means: 'done' }] },
     panel: [
       ownParts('feature'),
       { section: 'plan', fields: ['priority', 'status', 'impact', 'effort'] },

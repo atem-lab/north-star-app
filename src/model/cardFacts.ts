@@ -2,6 +2,7 @@
 // (a status, a competitor's regions, a feature's priority), its evidence as cells, and the facts line. Counts that come
 // from links (D-207): how many solve a problem, compete, are tagged for a customer; a card's customers by name. Its
 // tasks on any kanban, finished and all (D-254), kept apart so the line's cut never hides them.
+import { ageWord, daysSince, meaningOf } from './stage'
 import { ALL_TYPES, type Card } from './cards'
 import { hasRole, isLike, typeCan, typeDef, typeOfRole, type CardTypeDef } from './cardTypes'
 import type { WorkspaceData } from '../data/workspaceData'
@@ -40,6 +41,15 @@ function footOf(c: Card, def: CardTypeDef): string {
     .join(' · ')
 }
 
+// How long a card has stood in a stage that is under way (D-536), from when it moved there; none before it ever moved,
+// under a day, or in a stage not started, done or stopped.
+function ageOf(c: Card, def: CardTypeDef): string | undefined {
+  const value = def.stage!.key === 'validation' ? c.validation : valueOf(c, def, def.stage!.key)
+  if (meaningOf(def.stage, value) !== 'going') return undefined
+  const days = daysSince(c.stageAt, Date.now())
+  return days ? ageWord(days) : undefined
+}
+
 export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'competitorFeatures' | 'edges'>, tasks?: Map<string, { done: number; all: number }>, planes?: Map<string, number>, filling = false): Map<string, Facts> {
   const { edges } = data
   const count = (id: string, kind: string, dir: 'from' | 'to') => edges.filter((e) => e.kind === kind && (dir === 'from' ? e.fromId : e.toId) === id).length
@@ -72,7 +82,10 @@ export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'c
     // While the fill comes (D-466) the evidence isn't here: no `!` for what can't be read yet.
     const clash = !filling && !!v && ((v === 'validated' && (!t || t.supports === 0 || t.contradicts > t.supports)) || (v === 'invalidated' && (!t || t.contradicts === 0)))
     const def = typeDef(c.type)
-    const head = def.face.head === 'validation' ? (v ? `${v}${clash ? ' !' : ''}` : undefined) : headOf(c, def)
+    const said = def.face.head === 'validation' ? (v ? `${v}${clash ? ' !' : ''}` : undefined) : headOf(c, def)
+    // How long it has been under way where the badge says it is (D-536): `proposal · 12d`.
+    const age = def.stage && def.face.head === def.stage.key ? ageOf(c, def) : undefined
+    const head = said && age ? `${said} · ${age}` : said
     const status = { head, clash, proof: t ? { ...t, clash } : undefined }
     const foot = footOf(c, def)
     // The line is written for what the type is for (D-499, §4.5); a type with none has only its customers.

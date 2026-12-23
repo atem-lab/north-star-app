@@ -58,6 +58,16 @@ rounds of eight agents: [card-depth.md](card-depth.md). This page is what we bui
    Pazar's world, docs (card-types.md, bundles.md, PRODUCT.md), D-536 built; measure:loads before and after (facts over
    links read an edges-by-card index, memoised, D-287).
 
+## Built
+
+- **Step 1** (2026-12-23): `src/model/stage.ts`; a type's `stage` (`{ key, means }`, only meanings that differ from their
+  place's), the six's in code (a feature's status, a tested card's validation), an own tested type with none said reads
+  its status; `stageAt` on a card written by `update_card` when its stage value changes; the face's head the stage with
+  `· 12d` while under way (a stage with nothing else by the badge stands there, not again as a row); the window's `its
+  stage` tick under a choice field and a meaning per value; `update_card_type`'s `stage` (kept through renames and drops of
+  its field); copies, kept types and imports carry it (`cleanCardType`); rules: `stage` on a type, `stageAt` a number
+  on a card (test:rules 1118/0; **not deployed**). Not yet: a deck's finished column by meaning (with counts, step 3).
+
 ## Next, after the first part is in use (each its own plan, asked first)
 
 - Offers on entering a stage (lost → why? → an objection; a release out → mark its features shipped), previewed.

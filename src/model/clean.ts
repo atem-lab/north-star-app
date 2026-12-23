@@ -1,5 +1,6 @@
 // Cleaning a workspace's docs into the shapes firestore.rules accepts (D-246), without Firebase (S3, D-312): moved out of
 // io/bundle.ts (which re-exports all of it) so the ops' validate can use it in node.
+import { stageOf, storedStage } from './stage'
 import { isBundleId } from './packs'
 import { SHOT_SIDE_MAX, SHOT_WORDS_MAX, SHOTS_MAX } from './shots'
 import { CARD_TYPES, PRIORITIES, VALIDATIONS, type AnyType } from './cards'
@@ -96,6 +97,8 @@ export function cleanCard(type: AnyType, d: Raw, now: number) {
     folded: yes(d.folded),
     // A holder's frame as drawn or resized (D-531): its size, its top-left its x and y.
     ...(t.abilities.holds ? { w: size(d.w), h: size(d.h) } : {}),
+    // When it last moved to another stage (D-536).
+    ...(t.stage ? { stageAt: num(d.stageAt) } : {}),
     [t.notesKey]: str(d[t.notesKey], LONG_TEXT_MAX),
     ...(t.abilities.status || t.abilities.plan ? { validation: oneOf(d.validation, VALIDATIONS) } : {}),
     ...Object.fromEntries(t.fields.filter((f) => f.key !== 'validation').map((f) => [f.key, fieldValue(f, d[f.key])])),
@@ -162,8 +165,15 @@ export function cleanCardType(d: Raw, now: number) {
     list: one ? compact({ one, many: str(l!.many, OWN_TYPE_NAME_MAX)?.trim() || undefined, fields: listFields.length ? listFields : undefined, groupBy: group }) : undefined,
     links: links.length ? links : undefined,
     bundle: isBundleId(d.bundle) ? d.bundle : undefined,
+    // Its stage (D-536): read as the app reads it, against the fields kept, stored as it stores it.
+    stage: stageClean(d.stage, fields),
     createdAt: num(d.createdAt) ?? now,
   })
+}
+
+function stageClean(v: unknown, fields: readonly { key?: string; kind?: string; options?: readonly string[] }[]) {
+  const stage = stageOf(v, fields.map((f) => ({ key: f.key ?? '', kind: f.kind ?? '', options: f.options })))
+  return stage ? storedStage(stage.key, stage.values) : undefined
 }
 
 // A file's own types as they come over: each id once (the first), at most OWN_TYPES_MAX (as create_card_type holds),

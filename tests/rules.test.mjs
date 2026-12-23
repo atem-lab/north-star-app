@@ -295,6 +295,9 @@ await allow('a package drawn empty, its frame its own size', () => addDoc(cards(
 await deny('a package frame of no size', () => addDoc(cards(bob.fs), { ...card, type: 'package', memberIds: [], w: 0, h: 200 }))
 await deny('a package frame with a size that is no number', () => addDoc(cards(bob.fs), { ...card, type: 'package', memberIds: [], w: '300', h: 200 }))
 await deny('a customer with a frame', () => addDoc(cards(bob.fs), { ...card, type: 'customer', w: 300, h: 200 }))
+// When a card last moved to another stage (D-536): a number.
+await allow('a feature that moved to building, and when', () => addDoc(cards(bob.fs), { ...feature, values: { status: 'building' }, stageAt: 5 }))
+await deny('a card whose stage time is no number', () => addDoc(cards(bob.fs), { ...feature, stageAt: 'today' }))
 await deny('the old board\'s planes (D-248)', () => addDoc(sub(bob.fs, 'planes'), { name: 'Competitors', order: 1, createdAt: 1 }))
 await deny('the old board\'s placements (D-248)', () => setDoc(doc(sub(bob.fs, 'placements'), 'p1_c1'), { planeId: 'p1', itemId: 'c1', itemType: 'idea', x: 1, y: 2 }))
 // The canvas (D-176): planes placed on it (D-180).
@@ -1477,6 +1480,8 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   await allow('D-523: a card type given a plan, and cards for it', () => updateDoc(at('cardTypes', 'ct-partner'), { plan: true, role: 'who', updatedAt: 6 }))
   await allow('D-525: a card type that can be tested, like a problem', () => updateDoc(at('cardTypes', 'ct-partner'), { tested: true, role: 'pain', updatedAt: 6 }))
   await allow('D-530: a card type says the bundle it came with', () => updateDoc(at('cardTypes', 'ct-partner'), { bundle: 'sales', updatedAt: 7 }))
+  await allow('D-536: a card type says which field is its stage', () => updateDoc(at('cardTypes', 'ct-partner'), { stage: { key: 'kind', means: { b: 'stopped' } }, updatedAt: 7 }))
+  await allow("D-536: an own type's card keeps when it moved", () => updateDoc(at('cards', 'o1'), { stageAt: 8, updatedAt: 8 }))
   await deny('D-523: a card type with a field nobody knows', () => updateDoc(at('cardTypes', 'ct-partner'), { pain: true, updatedAt: 6 }))
   await allow('D-499 4.1: a card type switched to hold cards', () => updateDoc(at('cardTypes', 'ct-partner'), { holds: true, updatedAt: 7 }))
   await allow('D-499 4.2: a card type given a list inside', () => updateDoc(at('cardTypes', 'ct-partner'), { list: { one: 'product', many: 'products', fields: [{ key: 'price', label: 'Price', kind: 'number' }, { key: 'kind', label: 'Kind', kind: 'choice', options: ['a', 'b'] }], groupBy: 'kind' }, updatedAt: 9 }))

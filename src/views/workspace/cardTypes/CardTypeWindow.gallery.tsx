@@ -72,6 +72,17 @@ const MANY: CardTypeDoc[] = [
   { ...REVENUE, fields: Array.from({ length: OWN_TYPE_FIELDS_MAX }, (_, i) => ({ key: `f${i + 1}`, label: `Field ${i + 1}`, kind: 'text' })) },
   ...Array.from({ length: OWN_TYPES_MAX - 1 }, (_, i) => ({ id: `ct-t${i + 1}`, name: `Type ${i + 1}`, tone: 'sand' }) as CardTypeDoc),
 ]
+// A deal with a stage (D-536): its stage field ticked, each value's meaning beside it; one card in it for 12 days.
+const DEAL: CardTypeDoc = {
+  id: 'ct-deal', name: 'Deal', tone: 'gold', createdAt: 1,
+  fields: [
+    { key: 'stage', label: 'Stage', kind: 'choice', options: ['lead', 'proposal', 'won', 'lost'], show: 'face' },
+    { key: 'worth', label: 'Worth', kind: 'number', show: 'face' },
+  ],
+  stage: { key: 'stage', means: { won: 'done', lost: 'stopped' } },
+}
+const DEAL_CARD = { id: 'deal-1', type: 'ct-deal', title: 'Acme lunch for 40', pieceId: 'p', x: 0, y: 0, values: { stage: 'proposal', worth: 1800 }, stageAt: Date.now() - 12 * 86_400_000 } as unknown as Card // tokens-ok: twelve days back, the example's age
+
 // A type written by hand outside the app: a field that is nothing, a choice whose values are one string, an unknown kind.
 const CRAFTED = { ...REVENUE, fields: [null, { key: 'kind', label: 'Kind', kind: 'choice', options: 'sales,ads' }, { key: 'size', label: 'Size', kind: 'weird' }] } as unknown as CardTypeDoc
 
@@ -79,7 +90,7 @@ export default example({
   name: 'CardTypeWindow',
   place: 'canvas/cards',
   file: 'src/views/workspace/cardTypes/CardTypeWindow.tsx',
-  note: 'the card types window (D-499 phase 3, direction A "Workshop"): the types on the paper side, the one picked as aligned rows, a live card of it full, compact and far; a workspace\'s own type changed where it\'s shown (step 3.3: name, colour, meaning, fields added, renamed, moved, on the face or in the panel), `+ new type` named first; taking away (step 3.4): a field or a choice\'s value deleted asks when cards hold it, a kind turns only safely, a type with no cards deleted; the six stay as they are',
+  note: 'the card types window (D-499 phase 3, direction A "Workshop"): the types on the paper side, the one picked as aligned rows, a live card of it full, compact and far; a workspace\'s own type changed where it\'s shown (step 3.3: name, colour, meaning, fields added, renamed, moved, on the face or in the panel), `+ new type` named first; taking away (step 3.4): a field or a choice\'s value deleted asks when cards hold it, a kind turns only safely, a type with no cards deleted; a choice field ticked as its stage, each value saying what it means (D-536); the six stay as they are',
   states: {
     'a feature (the pack’s, fixed)': () => <Open first="feature" />,
     'a competitor (a list inside)': () => <Open first="competitor" />,
@@ -100,6 +111,7 @@ export default example({
     'one with a list inside (phase 4.2): its row, its fields, grouped by': () => <Editable first="ct-supplier" start={[REVENUE, SUPPLIER]} cards={[SUPPLIER_CARD]} rows={SUPPLIER_ROWS} />,
     'as many types as it may hold: no new one': () => <Editable first="+new" start={MANY} />,
     'as many fields as a type may hold: no new one': () => <Editable first="ct-revenue" start={MANY} />,
+    'one with a stage (D-536): its field ticked, each value’s meaning': () => <Editable first="ct-deal" start={[DEAL]} cards={[DEAL_CARD]} />,
     'a type written by hand, read safely': () => <Editable first="ct-revenue" start={[CRAFTED]} />,
   },
 })

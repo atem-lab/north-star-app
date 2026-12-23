@@ -6,7 +6,8 @@
 // `memberIds`), being rated with a plan
 // (`plan`), being tested with evidence (`tested`) or being like one of the six (`role`); no parts. Pure: no Firebase.
 import type { CardTypeDef, TypeField, TypeList, TypeRelation } from './cardTypes'
-import { FOUNDER_PACK } from './packs/founder'
+import { FOUNDER_PACK, TESTED_STAGE } from './packs/founder'
+import { stageOf, type StoredStage } from './stage'
 import { isBundleId } from './packs'
 import { FEATURE_EFFORTS, FEATURE_IMPACTS, FEATURE_PRIORITIES, VALIDATIONS } from './cardValues'
 import { LINK_KINDS, linkLabel, type KnownKind } from './edges'
@@ -87,6 +88,8 @@ export type CardTypeDoc = {
   links?: StoredLink[]
   // The bundle it came with (D-530), a bundle's id; none, made here.
   bundle?: string
+  // Where its cards are (D-536): one of its choice fields, and what each value means (stage.ts).
+  stage?: StoredStage
   createdAt?: number
   createdBy?: string
   updatedAt?: number
@@ -302,6 +305,7 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
   // Like a competitor, it lists its features as one does (D-525); its face shows those, its own list its panel alone.
   const matched = matchedListOf(d.role)
   const plural = kept(d.plural, OWN_TYPE_NAME_MAX) || pluralOf(name)
+  const stage = stageOf(d.stage, fields) ?? (tested ? TESTED_STAGE : undefined)
   return {
     id: d.id as CardTypeDef['id'],
     name,
@@ -323,9 +327,12 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     fields,
     lists: [...(matched ? [matched] : []), ...(list ? [{ key: OWN_LIST, label: list.many.toLowerCase(), one: list.one, many: list.many, fields: list.fields, ...(list.groupBy ? { groupBy: list.groupBy } : {}), onFace: !matched }] : [])],
     abilities: { status: tested, parts: false, holds: d.holds === true, plan: planned, tags: true },
+    // Its stage, the field said (D-536); a tested one with none said is where its status is, as the six's are.
+    ...(stage ? { stage } : {}),
     // The status by the badge as a problem's, the plan where a feature's is: the priority there unless a status is, the
     // rest at the foot.
-    face: { ...(tested ? { head: 'validation' } : planned ? { head: 'priority' } : {}), rows: faceRows(d).filter((k) => mine.some((f) => f.key === k)), foot: planned ? [...(tested ? ['priority'] : []), 'impact', 'effort'] : [], ...(planned && tested ? { looks: { priority: 'word' as const } } : {}) },
+    // A stage with nothing else by the badge stands there itself (D-536), and not again as a row.
+    face: { ...(tested ? { head: 'validation' } : planned ? { head: 'priority' } : stage ? { head: stage.key } : {}), rows: faceRows(d).filter((k) => mine.some((f) => f.key === k) && (tested || planned || k !== stage?.key)), foot: planned ? [...(tested ? ['priority'] : []), 'impact', 'effort'] : [], ...(planned && tested ? { looks: { priority: 'word' as const } } : {}) },
     // Its fields, then its list and what it holds (§4.3: the type's own, then the abilities').
     panel: [...(tested ? (['status', 'evidence'] as const) : []), ...(planned ? [{ section: 'plan', fields: PLAN_KEYS }] : []), ...(mine.length ? [{ section: 'details', fields: mine.map((f) => f.key) }] : []), ...(matched ? ([`list:${matched.key}`] as const) : []), ...(list ? ([`list:${OWN_LIST}`] as const) : []), ...(d.holds === true ? (['holds'] as const) : [])],
     otherLinks: 'links',

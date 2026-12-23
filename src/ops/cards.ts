@@ -14,7 +14,7 @@ import { kindOfPiece } from '../model/pieces'
 import { arrangeAny, sceneOf, type Scene } from './arrange'
 import { project } from './project'
 import { criterionCascade, rowsGone } from './lens'
-import { DELETE, OpsRefused, type OpCtx, type Plan, type Write } from './types'
+import { DELETE, isDelete, OpsRefused, type OpCtx, type Plan, type Write } from './types'
 import { cardColl, cardData, cardIn, checkCardFields, handleOf, once, one, plural, refuse, titleField } from './util'
 import { evidenceData, type EvidenceInput } from './evidence'
 import { ownCardPatch, ownCardSet } from './ownCards'
@@ -168,6 +168,18 @@ function noLoops(ctx: OpCtx, op: string, card: Card, memberIds: string[]) {
   }
 }
 
+// Whether a card's change moves it to another stage (D-536): its type's stage field written with another value (a
+// workspace's own type's by its `values.` path, the six's by its own).
+export function movesStage(card: Card, patch: Record<string, unknown>): boolean {
+  const stage = typeDef(card.type).stage
+  if (!stage) return false
+  const path = isOwnTypeId(card.type) ? `values.${stage.key}` : stage.key
+  if (!(path in patch)) return false
+  const was = isOwnTypeId(card.type) ? card.values?.[stage.key] : (card as unknown as Record<string, unknown>)[stage.key]
+  const next = patch[path]
+  return isDelete(next) ? was !== undefined : next !== was
+}
+
 export function updateCard(ctx: OpCtx, args: UpdateCardArgs): Plan {
   const op = 'update_card'
   const card = cardIn(ctx, op, args.card)
@@ -184,6 +196,8 @@ export function updateCard(ctx: OpCtx, args: UpdateCardArgs): Plan {
       : {}
     : { ...cardData(card.type, args.fields as Record<string, unknown>, true) }
   if (args.title !== undefined) own[titleField(card.type)] = String(args.title).slice(0, TITLE_MAX)
+  // Moved to another stage (D-536): when, so its face says how long it has stood there.
+  if (movesStage(card, own)) own.stageAt = now
   if (Array.isArray(own.memberIds)) noLoops(ctx, op, card, own.memberIds as string[])
   for (const k of ['w', 'h'] as const) {
     const v = args[k]

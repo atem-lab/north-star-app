@@ -321,6 +321,10 @@ export const OPS: OpDef[] = [
           description: 'how its cards link to other types: new or changed, and taken away. Links already drawn stay',
         },
         listFields: { type: 'object', description: "its list's fields by the same steps as the type's (add, rename, drop, turn, choices, order), by key" },
+        stage: {
+          anyOf: [obj({ key: s('a choice field, by key'), means: { type: 'object', description: 'what each value means, by value: todo (not started), going (under way), done, stopped (lost, dropped); a value left out means what its place does (first todo, last done, the rest going)' } }, ['key']), { type: 'null' }],
+          description: 'where its cards are: one choice field, shown by the badge with how long each card has stood there, its values read alike in every bundle; null: none',
+        },
       },
       ['type'],
     ),

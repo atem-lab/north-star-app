@@ -56,6 +56,8 @@ export type CardFields = {
   h?: number
   // A workspace's own type's fields, by key (ownTypes.ts, card-types.md §5.2).
   values?: Record<string, string | number>
+  // When it last moved to another stage (D-536, stage.ts): its face says how long it has stood there.
+  stageAt?: number
 }
 
 // The value lists a card's fields take (cardValues.ts, so the Founder pack can read them without reading this file).
@@ -121,6 +123,7 @@ export function toCards(type: AnyType, docs: CardDoc[]): Card[] {
             memberIds: d.memberIds,
             ...(typeof d.w === 'number' && typeof d.h === 'number' ? { w: d.w, h: d.h } : {}),
             ...(d.values && typeof d.values === 'object' ? { values: d.values } : {}),
+            ...(typeof d.stageAt === 'number' ? { stageAt: d.stageAt } : {}),
             ...(typeof d.createdAt === 'number' ? { createdAt: d.createdAt } : {}),
             ...(typeof d.updatedAt === 'number' ? { updatedAt: d.updatedAt } : {}),
           },
@@ -139,7 +142,7 @@ export function cardDoc(c: Card): CardDoc {
   // What an own type is given is in its `values`, never beside them.
   const own = isOwnTypeId(c.type)
   if (own) d.type = c.type
-  for (const k of ['tags', 'validation', 'regions', 'priority', 'status', 'impact', 'effort', 'description', 'audience', 'pricing', 'url', 'criteria', 'folded', 'memberIds', 'w', 'h', 'values', 'createdAt', 'updatedAt'] as const)
+  for (const k of ['tags', 'validation', 'regions', 'priority', 'status', 'impact', 'effort', 'description', 'audience', 'pricing', 'url', 'criteria', 'folded', 'memberIds', 'w', 'h', 'values', 'stageAt', 'createdAt', 'updatedAt'] as const)
     if (c[k] !== undefined && !(own && GIVEN_KEYS.includes(k))) d[k] = c[k]
   if (c.notes !== undefined) d[notesField(c.type)] = c.notes
   // Read back unchanged, the doc gives this very card (toCards' memo), so a copy of the workspace keeps its objects.

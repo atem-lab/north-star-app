@@ -15,7 +15,7 @@ export type StoredCard = Record<string, unknown>
 
 // What every card has, top-level in both shapes (firestore.rules' `cardKeys`, less the title and notes, which each
 // type names; `memberIds` for a type that holds cards).
-const EVERY = ['pieceId', 'x', 'y', 'tags', 'folded', 'validation', 'memberIds', 'w', 'h', 'createdAt', 'updatedAt'] as const
+const EVERY = ['pieceId', 'x', 'y', 'tags', 'folded', 'validation', 'memberIds', 'w', 'h', 'stageAt', 'createdAt', 'updatedAt'] as const
 
 const given = (v: unknown) => v !== undefined
 
