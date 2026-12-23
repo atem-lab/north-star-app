@@ -92,6 +92,14 @@ rounds of eight agents: [card-depth.md](card-depth.md). This page is what we bui
   workspace's own types only for now: the six's packages keep their rating until they move onto the same abilities.
   Rules: `parts` named on a type (test:rules 1122/0, **not deployed**).
 
+- **Step 5** (2026-12-23): the bundles' types say their stage and counts (src/model/packs/more.ts): a bug's, a
+  release's and a question's `state`, a deal's `stage` (won done, lost stopped) and its worth as money; a request counts
+  the customers asking (its typed `asked by` moved to the panel), a release its open bugs (and its progress from what it
+  holds), a question its findings, a finding its sources, an account its open deals and what they're worth, an
+  objection its deals and what is at stake (its typed `heard` moved to the panel). A test holds every count and stage
+  whole. A copy brought in before keeps what it had until brought in again. Not yet: a feature counting its requests
+  (the six move onto the abilities later).
+
 ## Next, after the first part is in use (each its own plan, asked first)
 
 - Offers on entering a stage (lost → why? → an objection; a release out → mark its features shipped), previewed.

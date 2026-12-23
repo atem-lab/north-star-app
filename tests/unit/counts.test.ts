@@ -127,3 +127,24 @@ describe('what is inside a card', () => {
     expect(updateCardType(ctx, { type: 'ct-deal', parts: false }).writes).toHaveLength(0)
   })
 })
+
+// The bundles ship theirs (D-536 step 5): each count reads whole, names a type its bundle or the six has, and a sum one
+// of that type's number or money fields; each stage one of its choice fields.
+describe('the bundles’ stages and counts', async () => {
+  const { PACK_TYPES } = await import('../../src/model/packs/more')
+  const { FOUNDER_PACK } = await import('../../src/model/packs/founder')
+  for (const [bundle, types] of Object.entries(PACK_TYPES))
+    it(`${bundle}: every count and stage is whole`, () => {
+      const known = new Map([...FOUNDER_PACK.map((t) => [t.id, t.fields] as const), ...types.map((t) => [t.id, ownTypeDef(t).fields] as const)])
+      for (const t of types) {
+        expect(countsOf(t.counts)).toEqual(t.counts ?? [])
+        expect(cleanCardType(t, 1)?.counts).toEqual(t.counts?.length ? t.counts : undefined)
+        for (const c of t.counts ?? []) {
+          if (c.of) expect(known.has(c.of), `${t.id} counts ${c.of}`).toBe(true)
+          if (c.what === 'sum') expect(['number', 'money']).toContain(known.get(c.of!)?.find((f) => f.key === c.field)?.kind)
+          if (c.over === 'members') expect(t.holds).toBe(true)
+        }
+        if (t.stage) expect(ownTypeDef(t).stage?.key).toBe(t.stage.key)
+      }
+    })
+})
