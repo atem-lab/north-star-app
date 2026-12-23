@@ -593,7 +593,7 @@ function CountsForm({ doc, change }: { doc: CardTypeDoc; change: (c: TypeChange)
       })}
       {counts.length < OWN_COUNTS_MAX && (
         <Row label="a new count" hint="How many cards are linked to it, held or listed in it, or the sum of their numbers.">
-          <Button size="sm" onClick={() => change({ counts: [...counts, { what: 'count', over: doc.holds ? 'members' : 'linked' }] })}>
+          <Button size="sm" data-count-add onClick={() => change({ counts: [...counts, { what: 'count', over: doc.holds ? 'members' : 'linked' }] })}>
             add
           </Button>
         </Row>

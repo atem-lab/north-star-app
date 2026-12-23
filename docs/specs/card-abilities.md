@@ -1,6 +1,6 @@
 # Cards that contain and count (D-536)
 
-_Agreed 2026-12-23 (the user: "önerdiğin yönde ilerleyelim", after `.demo/card-depth/`). The research behind it, two
+_Agreed and built 2026-12-23 (the user: "önerdiğin yönde ilerleyelim", after `.demo/card-depth/`). The research behind it, two
 rounds of eight agents: [card-depth.md](card-depth.md). This page is what we build and in what order._
 
 ## What holds after this
@@ -107,6 +107,15 @@ rounds of eight agents: [card-depth.md](card-depth.md). This page is what we bui
   `parts`, `update_card_type` `counts` and `parts`, checked as the window's are; the preview says `has parts`, `its stage
   …`, `counts …`. The system prompt is at its 4k budget, so the words live in the map's lines and the tools' args, not
   in it. Not yet: the agent on the server reads the workspace's currency (EUR until then); runs on a real model.
+
+- **Step 7** (2026-12-23): tests/unit/abilityParity.test.ts: every ability (holds, parts, plan, tested, role, list,
+  stage, counts, links) has its stored form (kept by the cleaner), its switch in the card types window, the agent's
+  args and its lesson's words; every bundle type written as a stored doc reads back with the same abilities, fields,
+  stage, counts, lists, links and face.
+- **Step 8** (2026-12-23): `card-types` lesson v9 (a page `Where they are, what they count`, its scene
+  `card-type-count`; `Plan, test, compare` one page, so it stays at eight); what's new `Cards that count`; the flow
+  card-depth; card-types.md §3.3 and §4.1, bundles.md, PRODUCT.md; D-536 built. Not run: measure:loads (the emulators'
+  port is taken); a situation of its own.
 
 ## Next, after the first part is in use (each its own plan, asked first)
 

@@ -21,6 +21,17 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-23-card-depth',
+    date: '2026-12-23',
+    title: 'Cards that count',
+    items: [
+      // D-536: a type's stage, dates and money, counts worked out from other cards, parts and progress.
+      { title: 'Where a card is, and for how long', tab: 'stage', line: 'Tick `its stage` on a choice field of a type you made: the card shows its stage and how long it has been there.', scene: 'card-type-count', lessons: ['card-types'] },
+      { title: 'Numbers worked out', tab: 'counts', line: '`what it counts` puts numbers on a card from cards linked to it or inside it: open deals, their worth. Press one to list them.', scene: 'card-type-count', lessons: ['card-types'] },
+      { title: 'Dates and money', tab: 'money', line: 'Fields can be a date or money now; the workspace counts in one currency, set in Settings.', scene: 'card-type-make', lessons: ['card-types'] },
+    ],
+  },
+  {
     id: '2026-12-23-office-files',
     date: '2026-12-23',
     title: 'Office files',

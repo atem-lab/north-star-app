@@ -67,6 +67,9 @@ These are today's special behaviours, made general:
 | **List inside** | competitor (its features), feature (its criteria) | small rows that live only inside this card, each with its own few fields (name + up to 6), grouped by one of them (a competitor's features by category), shown on the face as it grows and in the panel. Optionally *matched* to cards of another type (a competitor's feature ≈ our feature). Optionally *scored* in a matrix (criteria, D-249). |
 | **Holds cards** | package | drawn as a frame round its cards (D-531, holders.md), cards dragged in and out, the frame resized; folds them into rows or opens round them on the plane, moves them together, nests, a rating from what it holds. |
 | **Plan fields** | feature, package | priority, impact, effort: what decks and the priorities template read. Kept as an ability (not plain fields) because the priorities order and the deck's columns are written for them. |
+| **Parts** (D-536) | customer, problem, idea, feature; any own type | `part of` links to cards of its own type, folded inside as a tree (D-226); a card's progress from them. |
+| **A stage** (D-536, card-abilities.md) | a tested type's status, a feature's status; any own type's choice field | each value means not started, under way, done or stopped; the card keeps when it moved (`stageAt`) and says `proposal · 12d`; counts and progress read meanings. |
+| **Counts** (D-536) | any own type | up to three numbers worked out from cards linked to it (by a kind, of a type), held, its parts or its list's rows: how many, a sum of a number or money field, done of all, optionally only open ones; never stored; a number pressed lists the cards behind it. |
 
 A type can have **any mix** of these. "A card with fields listed on it *and* cards inside it" is just *fields on the
 face + holds cards*. This answers the user's question "some fixed kinds of card, or free?": **free, built from
@@ -93,7 +96,8 @@ Field kinds, first set:
 | choice | one of a list | each option may have a tone (a lamp on the face) |
 | choices | some of a list | as chips; regions are this, with their known names (D-145) as a special list |
 | scale | a step 1..N with named steps | as the matrix's scale |
-| date | a day | |
+| date | a day (`YYYY-MM-DD`) | built (D-536): said `in 5d`, `3w ago`, then its day |
+| money | a number in the workspace's currency | built (D-536): `€1,200`, `€18K`; the currency in Settings → general |
 | link | a URL | |
 | check | yes / no | |
 | person | a member | as a task's "given to" |

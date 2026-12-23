@@ -34,6 +34,10 @@ always there; a bundle is not brought from a list of bundles but by a use case.
   Settings, the window's door, a card's `change its type`, the agent's prompt and map read; `create_card` and
   `create_package` refuse one of the six not shown. `findType` still reads every card's type.
 
+Each bundle's types say where their cards are and what they count (D-536 step 5, `src/model/packs/more.ts`): a bug's, a
+release's and a question's state, a deal's stage; a request's customers asking, a release's open bugs, a question's
+findings, a finding's sources, an account's open deals and their worth, an objection's deals and what is at stake.
+
 ## 3. Ticking and unticking (one undo step each)
 - Ticked: the bundle's types come in as the workspace's own (ops/bringTypes.ts, names met as today: a type of that
   name already here is that type); Founder's need nothing brought.

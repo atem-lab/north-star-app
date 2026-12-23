@@ -9805,3 +9805,12 @@ owners' opt-in, its own decision later; the server works out only stage times an
 **Plan.** docs/specs/card-abilities.md: eight steps (a stage with meanings, date and money, counted facts, contains for
 every type, the bundles' own, the agent, parity, taught); then offers, targets, saved questions, person fields, scores,
 a page inside, each its own plan.
+**Built 2026-12-23** (e1d5f35a, 604d3d75, c4bad1d7, 03a009a6, 4a2c1abf, 6b6c5f20 and step 7–8's commit; card-abilities.md
+§Built): the eight steps. Checked: vitest, test:rules 1122/0 in a worktree (port 8080 the user's), check:flows
+card-depth, check:scenes card-type, check:lessons, the gallery's states seen in headless Chrome. **Not yet:** the
+rules (stage, stageAt, currency, counts, parts) not deployed; check:bundle over (the workspaces page 691 of 681 KB, a
+workspace 984 of 967, the card types window 13.3 of 12, packs 4.1 of 4; the agent panel's part had no budget, another
+session's), the user's call; measure:loads not run (needs the emulators on 8080); a deck's finished column by meaning;
+the six's packages' progress and a feature counting its requests (when the six move onto the abilities); the agent on
+the server reading the workspace's currency; a date picked from a calendar; the currency in an export; no situation
+yet (a flow covers it).
