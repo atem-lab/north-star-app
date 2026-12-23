@@ -145,7 +145,7 @@ const FILE_KINDS: { word: string; holds: 'text' | 'sheet' | 'slides'; types: str
   { word: 'CSV table', holds: 'sheet', types: ['text/csv'] },
 ]
 const HOLDS_ICON = { text: FileTextIcon, sheet: FileSheetIcon, slides: FileSlidesIcon }
-export const fileKind = (d: Pick<Doc, 'contentType'>) => FILE_KINDS.find((k) => d.contentType && k.types.includes(d.contentType)) ?? { word: 'file', holds: 'text' as const }
+const fileKind = (d: Pick<Doc, 'contentType'>) => FILE_KINDS.find((k) => d.contentType && k.types.includes(d.contentType)) ?? { word: 'file', holds: 'text' as const }
 
 // An Office document as a card (D-529): kept as it was brought, its pages never shown here; its kind, name and size,
 // and `download` to open it in its own app.
