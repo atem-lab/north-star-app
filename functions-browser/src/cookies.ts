@@ -5,6 +5,8 @@ export const REJECT = [
   'reject', 'reject all', 'reject all cookies', 'reject cookies', 'decline', 'decline all', 'decline all cookies', 'decline cookies', 'deny', 'deny all', 'refuse', 'refuse all',
   'only necessary', 'necessary only', 'only necessary cookies', 'necessary cookies only', 'use necessary cookies only', 'accept only necessary', 'accept necessary only', 'only essential', 'essential only',
   'only essential cookies', 'essential cookies only', 'reject non-essential', 'reject non-essential cookies', 'reject optional cookies', 'reject additional cookies', 'continue without accepting',
+  // BBC's (found in testing, 2026-12-25), and the like
+  'i do not agree', 'i don\'t agree', 'i don’t agree', 'do not agree', 'disagree', 'i disagree',
   // German
   'ablehnen', 'alle ablehnen', 'alles ablehnen', 'cookies ablehnen', 'alle cookies ablehnen', 'nur notwendige', 'nur notwendige cookies', 'nur erforderliche', 'nur erforderliche cookies', 'nur essenzielle cookies',
   'nur essenzielle cookies akzeptieren', 'nur notwendige cookies verwenden', 'optionale cookies ablehnen', 'weiter ohne einwilligung',
