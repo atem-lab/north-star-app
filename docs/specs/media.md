@@ -504,7 +504,10 @@ Three things to do with what's on the canvas: **say something about one point of
   recording). The piece should keep its height and narrow, or take room the way a new piece does.
 - **A private item offers no comment and doesn't say why:** its menu could say `comment (share it first)` instead of
   nothing.
-- Comments as one capability, and `c` taught and given a switch: docs/specs/comments.md.
+- Comments as one capability: docs/specs/comments.md (`c` stays a key in `?`, no switch).
+- **On a phone** the foot's sound player runs under the agent's orb, its speed and close hidden: for the phone pass.
+- Part 7 (2026-12-25): light, reduced motion, far and near zoom, export and import (flow media 29) fine; a viewer,
+  Safari, a real phone and being offline are the user's (Firebase in memory has no network to lose).
 
 ### Steps
 | Step | What | Deploy |
