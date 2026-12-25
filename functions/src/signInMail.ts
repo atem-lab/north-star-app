@@ -10,7 +10,8 @@ export type SignInMail = { from: string; to: string[]; subject: string; html: st
 export const SIGN_IN_FROM = 'North Star <north-star@atem-lab.com>'
 // The same cap as src/model/limits.ts' EMAIL_MAX.
 export const SIGN_IN_EMAIL_MAX = 320
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+// A plain address and nothing else: no name, brackets, commas or look-alike letters a mail would be sent or read by.
+const EMAIL = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z0-9-]{2,}$/
 
 // How often one address may get a link: not twice within a minute, at most five an hour; all addresses together at most
 // a thousand a day. A flood stops here instead of becoming mail to strangers.
@@ -18,9 +19,30 @@ export const SIGN_IN_GAP_MS = 60 * 1000
 export const SIGN_IN_AN_HOUR = 5
 export const SIGN_IN_A_DAY = 1000
 
-// Where a link may come back to: the app, and local dev servers. Anything else would let someone use our mail to send
-// a link that leads off our site.
-const BACK_TO = [/^https:\/\/north-star\.atem-lab\.com(\/|$)/, /^http:\/\/(localhost|127\.0\.0\.1):\d+(\/|$)/]
+// Where a link may come back to: the app, and a dev server only when this runs on the emulators.
+const APP = /^https:\/\/north-star\.atem-lab\.com$/
+const DEV = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/
+// The address is printed in the mail, so a stranger asking could write in it: only the app's own pages (src/app/paths.ts)
+// and what they say after `?`, by name and with ids for values, are kept. The rest is let go, the link still works.
+const PAGES = /^\/(workspaces(\/[A-Za-z0-9]{1,40})?|backoffice)?\/?$/
+const SAID = ['canvas', 'focus', 'beside', 'side', 'place', 'page', 'thread', 'deck', 'doc', 'folder', 'agent']
+const ID = /^[A-Za-z0-9_-]{1,40}$/
+
+export function backTo(url: string, dev: boolean): string | null {
+  let to: URL
+  try {
+    to = new URL(url)
+  } catch {
+    return null
+  }
+  if (to.username || to.password || !(APP.test(to.origin) || (dev && DEV.test(to.origin)))) return null
+  const own = new URL(PAGES.test(to.pathname) ? to.pathname : '/workspaces', to.origin)
+  for (const k of SAID) {
+    const v = to.searchParams.get(k)
+    if (v && ID.test(v)) own.searchParams.set(k, v)
+  }
+  return own.href
+}
 
 export class SignInError extends Error {}
 
@@ -29,13 +51,14 @@ export type SignInAsk = { email: string; url: string; lang: Lang; own: boolean }
 
 export const isAddress = (email: string) => email.trim().length <= SIGN_IN_EMAIL_MAX && EMAIL.test(email.trim())
 
-export function readSignInAsk(body: unknown): SignInAsk {
+export function readSignInAsk(body: unknown, dev = false): SignInAsk {
   const { email, url, lang, own } = (body ?? {}) as Record<string, unknown>
   if (typeof email !== 'string') throw new SignInError('Type your email address.')
   const clean = email.trim()
   if (!isAddress(clean)) throw new SignInError('That address doesn’t look right.')
-  if (typeof url !== 'string' || url.length > 2000 || !BACK_TO.some((r) => r.test(url))) throw new SignInError('The link can’t lead there.')
-  return { email: clean, url, lang: lang === 'de' ? 'de' : 'en', own: own === true }
+  const back = typeof url === 'string' && url.length <= 2000 ? backTo(url, dev) : null
+  if (!back) throw new SignInError('The link can’t lead there.')
+  return { email: clean, url: back, lang: lang === 'de' ? 'de' : 'en', own: own === true }
 }
 
 // The way back with our own code on it (signInLink.ts).

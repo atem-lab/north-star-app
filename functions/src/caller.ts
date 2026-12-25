@@ -22,7 +22,12 @@ export function lineOf(address: string): string {
   return full.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, '')).join(':')
 }
 
-export const callerKey = (req: Asked, secret: string) => createHmac('sha256', secret).update(lineOf(addressOf(req))).digest('hex').slice(0, 32)
+const keyed = (text: string, secret: string) => createHmac('sha256', secret).update(text).digest('hex').slice(0, 32)
+// What a caller is counted under: their line and, for IPv6, the /48 a network is handed (65,536 lines) as well.
+export function callerKeys(req: Asked, secret: string): { line: string; net: string | null } {
+  const line = lineOf(addressOf(req))
+  return { line: keyed(line, secret), net: line.includes(':') ? keyed(`${line.split(':').slice(0, 3).join(':')}/48`, secret) : null }
+}
 
 const HOUR = 60 * 60 * 1000
 // Whether one more may go now, given when the last ones went, and those still worth keeping.
@@ -32,4 +37,8 @@ export function mayAsk(times: number[], now: number, most: { hour: number; day: 
 }
 
 // `sam+anything@` is Sam's one inbox: counted as one address.
-export const inboxOf = (email: string) => email.trim().toLowerCase().replace(/\+[^@]*(?=@)/, '')
+// Gmail reads no dots in a name, and googlemail.com is it too.
+export function inboxOf(email: string): string {
+  const [name, host] = email.trim().toLowerCase().replace(/\+[^@]*(?=@)/, '').split('@')
+  return host === 'gmail.com' || host === 'googlemail.com' ? `${name.replace(/\./g, '')}@gmail.com` : `${name}@${host}`
+}

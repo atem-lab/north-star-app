@@ -176,9 +176,11 @@ the link's code is ours:
 3. An account under that address that nobody ever confirmed and that has only a password is not the person's: it is
    deleted and theirs made new. One made by another provider and not confirmed is sent to that way.
 
-An account made so has no provider of Firebase's: the app reads that as `a link by email` (`waysOf`, auth.ts). The limits:
-one address as before (`sam+x@` counts as `sam@`), one caller 20 an hour and 60 a day (a keyed hash of their address,
-gone after two days), all together 1,000 a day. Dev, the emulators and memory keep Firebase's own link. A built app on localhost
+An account made so has no provider of Firebase's: the app reads that as `a link by email` (`waysOf`, auth.ts). A link leads only to the app's own pages, with ids alone after `?` (`backTo`), and an address is plain ASCII: nothing a
+stranger writes is read in the mail. The limits:
+one address as before (`sam+x@` counts as `sam@`), one caller 20 an hour and 60 a day, and opens at most 60 an hour and
+200 a day (a keyed hash of their address, gone after two days; an IPv6 network,
+a /48, three times that; Gmail's dots don't make another address), all together 1,000 a day. Dev, the emulators and memory keep Firebase's own link. A built app on localhost
 (`vite preview`) opens our link, but Google's way doesn't come back there (§8).
 
 **Going live, in this order:** the functions (old pages still get Firebase's link, they don't ask with `own`) → a real link

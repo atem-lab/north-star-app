@@ -9826,4 +9826,6 @@ form, the waitlist) is limited by caller too, by a keyed hash. A workspace's id 
 **Why.** The user, 2026-12-25: "şifre ile hesap oluşturma neden var veya açık?", then "A yapalım".
 **Alternatives.** Google only for a while; a blocking function (needs Identity Platform, and leaves the reset mails).
 **Deployed 2026-12-25** (functions, Firestore's rules and index), a real link tried by the user on the built app.
-**Not yet:** Email/Password off in the console, an hour after the app is live (§9).
+**Then** a separate review of the link: opening is limited by caller too, an IPv6 network counted whole, a link leads only
+to the app's own pages, addresses plain ASCII, Gmail's spellings one inbox.
+**Not yet:** that deployed; Email/Password off in the console (§9).

@@ -29,7 +29,7 @@ import { mayShoot, newestShot, SHOTS_MAX, type Shot } from '../../src/model/shot
 import type { Deps as AgentDeps } from './agent/serve'
 import { lookAt, LookError, LOOKS_PER_DAY, mayLookNow, readAddress } from './link.js'
 import { readPicture, readShotAsk, refusalOf, ShotError, SHOTS_PER_DAY, SHOTS_PER_MINUTE, type ShotAsk, type ShotPicture } from './shots.js'
-import { callerKey, inboxOf, mayAsk } from './caller.js'
+import { callerKeys, inboxOf, mayAsk } from './caller.js'
 import { accountOf, LINK_KEPT_MS, makeCode, OtherWay, takeCode } from './signInLink.js'
 import { mayResend, codeLink, isAddress, ownLink, readSignInAsk, SIGN_IN_A_DAY, SignInError, signInMail, type SignInMail } from './signInMail.js'
 import { type Lang, langOf, readWaitlistBody, WaitlistError, waitlistNotice, type WaitlistEntry } from './waitlist.js'
@@ -606,12 +606,17 @@ async function underLimit(what: string, max: number): Promise<boolean> {
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex')
 
 // What one caller may ask without signing in: counted by a keyed hash of their address, gone with the day counters.
-async function underCaller(what: string, req: Parameters<typeof callerKey>[0], most: { hour: number; day: number }): Promise<boolean> {
-  const ref = db().doc(`limits/from_${what}_${callerKey(req, RESEND_API_KEY.value())}`)
+async function underCaller(what: string, req: Parameters<typeof callerKeys>[0], most: { hour: number; day: number }): Promise<boolean> {
+  const { line, net } = callerKeys(req, RESEND_API_KEY.value())
+  // A whole network: three lines' worth.
+  const counted = [{ ref: db().doc(`limits/from_${what}_${line}`), most }, ...(net ? [{ ref: db().doc(`limits/from_${what}_${net}`), most: { hour: most.hour * 3, day: most.day * 3 } }] : [])]
   return db().runTransaction(async (tx) => {
-    const { ok, kept } = mayAsk(((await tx.get(ref)).data()?.times as number[] | undefined) ?? [], Date.now(), most)
-    if (ok) tx.set(ref, { times: [...kept, Date.now()], at: Date.now() })
-    return ok
+    const was = await tx.getAll(...counted.map((c) => c.ref))
+    const now = Date.now()
+    const asked = counted.map((c, i) => mayAsk((was[i].data()?.times as number[] | undefined) ?? [], now, c.most))
+    if (!asked.every((a) => a.ok)) return false
+    counted.forEach((c, i) => tx.set(c.ref, { times: [...asked[i].kept, now], at: now }))
+    return true
   })
 }
 const FORMS_FROM_ONE = { hour: 5, day: 10 }
@@ -649,7 +654,7 @@ const LINKS_FROM_ONE = { hour: 20, day: 60 }
 export const sendSignInLink = onCall({ cors: ORIGINS, maxInstances: 4, secrets: [RESEND_API_KEY] }, async (req) => {
   let ask
   try {
-    ask = readSignInAsk(req.data)
+    ask = readSignInAsk(req.data, process.env.FUNCTIONS_EMULATOR === 'true')
   } catch (e) {
     if (e instanceof SignInError) throw new HttpsError('invalid-argument', e.message)
     throw e
@@ -678,9 +683,12 @@ export const sendSignInLink = onCall({ cors: ORIGINS, maxInstances: 4, secrets: 
 
 // The link opened: its code used up, the address's account found or made, and a token the browser signs in with. Runs as the
 // one service account that may sign such tokens.
-export const useSignInLink = onCall({ cors: ORIGINS, maxInstances: 4, serviceAccount: `firebase-adminsdk-fbsvc@${PROJECT}.iam.gserviceaccount.com` }, async (req) => {
+// More than an office opens; a code can't be guessed anyway, this only keeps the asking cheap.
+const OPENED_FROM_ONE = { hour: 60, day: 200 }
+export const useSignInLink = onCall({ cors: ORIGINS, maxInstances: 4, secrets: [RESEND_API_KEY], serviceAccount: `firebase-adminsdk-fbsvc@${PROJECT}.iam.gserviceaccount.com` }, async (req) => {
   const { code, email } = (req.data ?? {}) as { code?: unknown; email?: unknown }
   if (typeof email !== 'string' || !isAddress(email)) throw new HttpsError('invalid-argument', 'That address doesn’t look right.', { why: 'wrong' })
+  if (!(await underCaller('open', req.rawRequest, OPENED_FROM_ONE))) throw new HttpsError('resource-exhausted', 'Too many tries just now. Try again later.')
   const took = await takeCode(db(), code, email)
   if (took === 'wrong') throw new HttpsError('invalid-argument', 'That’s not the address the link was sent to.', { why: 'wrong' })
   if (took === 'old') throw new HttpsError('failed-precondition', 'This link has been used or is too old. Send a new one.')
