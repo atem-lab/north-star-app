@@ -9847,4 +9847,13 @@ windows' UI pass; Settings' `card types` page becomes `bundles`; a preview on a 
 and the marketplace later, the format made for them from the start.
 **Alternatives.** New ids for the six (`ct-customer`, every stored id rewritten: a risky live move, nothing gained for
 the user); a patch document over code (two paths kept).
-**Not yet.** Everything; the preview first.
+**Scope and the place (the user, 2026-12-25, later that day):** bundles get a place of their own, opened when asked,
+where they are seen and changed ("ayrı bir panelde hem düzenlenebilir hem de view edilebilir"); use cases and the card
+types window fold into it. Later people and organisations make bundles and share them in their own projects, in the
+projects they are in, with people they pick or with everyone; **not now**: "şimdilik sadece bizim sunduğumuz 4 bundle
+olsun ve kişinin o workspace'de kendi oluşturdukları, aktarım ya da share olayı hiç olmasın. Farklı workspace'ler
+arasında bile". So D-522's kept types (`users/{uid}/cardTypes`) and bringing from another workspace leave the screen
+in phase 2, their data kept and unread; the format carries `owner` and the installed `version` from the start so
+sharing adds no rewrite (founder-bundle.md §2, §6). Still the user's: the place beside or as the page first, the
+overview's look.
+**Not yet.** Everything.

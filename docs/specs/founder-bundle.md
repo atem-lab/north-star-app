@@ -1,26 +1,43 @@
 # Bundles as data, Founder one of them (a plan, 2026-12-25)
 
-_The user, 2026-12-23: why is Founder fixed? 2026-12-25: no feature may belong to Founder alone. Any bundle may use
-any of them, and a bundle brings more than card types: what its words mean, ready-made setups, and one day the
-agent's skills. People will make their own bundles and, later, share them in a marketplace. Agreed 2026-12-25 (D-538): the
-user took §8's recommendations. (This replaces the first version of this file, which kept Founder's own parts
-as code.)_
+_The user, 2026-12-23: why is Founder fixed? 2026-12-25: no feature may belong to Founder alone; any bundle may use
+any of them; a bundle brings more than card types (what its words mean, setups, one day the agent's skills); bundles
+get their own place, opened when asked, where they are seen and changed. Later, people and organisations make their
+own and share them: in their own projects, with chosen people, or with everyone. **Not now:** for now there are only
+North Star's four bundles and what a workspace makes for itself; nothing moves between workspaces. Agreed
+2026-12-25 (D-538), §9's two questions still open._
 
 ## 1. The idea
 
 A **bundle** is a set of things that belong together, written as data and installed into a workspace:
 
-- **Card types**, each with its fields and its abilities (what a card of it can do).
+- **Card types**, each with its fields, how its card shows them, and its abilities (what a card of it can do).
 - **Setups:** ready-made matrices, tables, decks and filters ("features × competitors", "priorities").
 - **Words:** what the bundle is for, and what its terms mean (the meanings a lesson's cyan words show).
 - **Skills:** guides the agent follows for a job ("compare competitors", "a SWOT"), in phase 3.
-- Later: its lessons, and a canvas to start from.
 
 The app's code knows only **abilities**: what a type can do. It never knows a bundle or a type by name. Founder
-becomes the bundle `Test an idea` brings, written in the same format as Product, Research and Sales. Anyone can then
-make a bundle that does everything Founder does, and more.
+becomes the bundle `Test an idea`, written in the same format as the others.
 
-## 2. What is hard-coded today
+There is one idea on the screen, the bundle. Use cases (D-530's ticks, "what you do here") are bundles picked, so
+they go; the card types window goes too, since a type is seen and changed in Bundles (§4).
+
+## 2. What is in scope now, and what is not
+
+| Now (phases 1–4) | Later (phase 5, its own plan) |
+|---|---|
+| North Star's four bundles: Test an idea, Build and ship, Learn from people, Sell | Bundles made by people and organisations |
+| A workspace's own types and setups ("Made here"), kept in that workspace | A workspace's own types made into a bundle |
+| Installing and taking out one of the four | Sharing: my projects, chosen people, my organisation, everyone |
+| | A marketplace, reviews, versions offered as updates |
+
+**Nothing moves between workspaces now.** Today two features do, both from D-522: a person's kept types ("my types",
+`users/{uid}/cardTypes`) and bringing types from another workspace of theirs. Both leave the screen when Bundles is
+built (phase 2). The types people kept stay stored, read by nothing, until phase 5 decides what they become (most
+likely a person's first bundle). A workspace's export and import as a `.zip` stays as it is: it is a copy of the whole
+workspace, not sharing.
+
+## 3. What is hard-coded today
 
 **Founder's own parts.** Code that works only for the six (src/model/packs/founder.ts, `fixed: true`, about 40
 places):
@@ -36,129 +53,163 @@ places):
 | Confidence and progress by `fixed` | one rule for every type, by its abilities |
 | Colours, letters, icons only the six have | a type's look from its data, like any type |
 
+**A card's face, half done (D-499's step 3.6).** A type's face has its places: the head, rows, the foot. A field can
+look like a row (`impact high`) or a word (`planned`). The window only offers "on the face" or "in the panel". Still
+missing: choosing the place yourself, the looks chip, lamp, text and bar, and a wide card.
+
 **Setups and words that name the six.**
-- The matrix templates (src/model/matrix.ts), table templates (table.ts) and deck templates (kanbanCards.ts) each
-  name `feature`, `competitor`, `customer`…
-- The agent's 22 skills (src/agent/skills/index.ts) assume the six, and so do its prompt and its checks.
+- Matrix templates (src/model/matrix.ts), table templates (table.ts) and deck templates (kanbanCards.ts) name
+  `feature`, `competitor`, `customer`…
+- The agent's 22 skills (src/agent/skills/index.ts), its prompt and its checks.
 - The onboarding's glossary and the lessons' demo.
 
 **Bundles themselves.**
 - They live in code: src/model/packs/more.ts and founder.ts.
-- What a workspace installed isn't recorded; only each type's `bundle` is.
+- A workspace doesn't record what it installed, only each type's `bundle`.
 
-## 3. The bundle format
+## 4. Bundles, its own place
 
-One plain object, the same in the code, in a workspace, in a person's library and, later, in a marketplace:
+A place like Talk, Tasks and Docs, its glyph at the spine's foot (preview: `.demo/bundles-place/`, port 5471).
+
+- **Opening it:** beside the canvas as a column (the list on top, what's picked under it, the canvas moved aside
+  and still in use), or as the page (`⤢`); Escape back. Settings' card types page goes, Settings links here.
+- **As the page, three parts, as Docs:**
+  - On the left, the list: `All, and how they link`; then the bundles in this workspace, with `Made here` last; then
+    the bundles you could add.
+  - In the middle:
+    - Nothing picked: all of them and how their types link, lines within a bundle and dashes across bundles
+      (Sell's account to Founder's customer). Three looks in the preview: map, columns, ledger.
+    - A bundle picked: its page, with its types as their cards, setups as small pictures, its words, and its skills
+      with their limits.
+  - On the right, a type picked: its fields, where each sits on its card and how it looks (the card changes as you
+    pick: the missing half of 3.6), what it can do, its links.
+- **Seeing and changing:** read first; `edit` changes it in place, `done` ends it, as in Docs. Owners and editors
+  change; viewers see. A change to one of the four bundles' types stays in this workspace, says `changed here`, and
+  can go back.
+- **The ways in:**
+  - The spine's glyph.
+  - The `+` menu's last row, `more types…`, opens what you could add.
+  - A card's `edit its type…` opens the page with that type picked.
+  - A new workspace's tile picks bundles where it ticked use cases. `Create` opens Bundles beside the canvas,
+    showing what came in.
+- **Adding one:** its page laid out in dashes, `already here` saying what it links to that's here, `add` one undo
+  step. **Taking one out:** types with cards stay, the rest go (today's rule).
+- **Not in it now:** a library of your own, `keep as mine`, `make it a bundle`, anything shared (§2).
+- **Changing a card's type** (`change type…`) stays a small window on the card: that's about the card, not the type.
+
+## 5. The bundle format
+
+One plain object, the same in the code now, and later in a person's, an organisation's or the marketplace's
+collection:
 
 ```
 bundle
-  id, name, line (what it's for), version, made by
-  uses        the use case it belongs to (test an idea, build and ship…), if any
-  needs       other bundles it builds on (Sales on Founder's customer, say)
-  types       card types by a key of their own: fields, abilities, stage, counts, links to other keys
+  id, version
+  owner       who made it: North Star now; later a person or an organisation
+  name, line  what it's for
+  needs       other bundles it builds on (Sell on Founder's customer, say)
+  types       card types by keys of their own: fields, face, abilities, stage, counts, links to other keys
   setups      matrices, tables, decks, filters, written with the types' keys
   words       terms and what they mean
   skills      (phase 3) a guide: what it's for, steps, the tools it may use
 ```
 
 Inside a bundle everything refers to its types by their keys, never by a workspace's ids. Installing gives each key
-its id there, as bringing types does today (`now` in ops/bringTypes.ts). A key already there by name stays that type.
-So one file works in any workspace.
+its id there, as bringing types does today. A key already there by name stays that type. So one bundle works in
+any workspace.
 
-**Where each lives:**
+**Where each lives now:**
+- The four: data files in the repo (`src/bundles/`).
+- What a workspace installed: `bundles/{id}` there (which bundle, its version, the ids its keys got); its types in
+  `cardTypes/`, its setups with its pieces.
+- `Made here`: the workspace's own types, as today.
 
-| What | Where |
-|---|---|
-| Built-in bundles | data files in the repo (`src/bundles/`), the code reading them like any other |
-| What a workspace installed | `bundles/{id}` there (which bundle, its version, the ids its keys got); its types in `cardTypes/`, its setups in `setups/` |
-| A person's own bundles | `users/{uid}/bundles` (`my types` grows into this) |
-| Later | a marketplace collection, with its own review and rules |
+Two fields are there from the start so phase 5 adds no rewrite: `owner` (only `northstar` now) and, on what a
+workspace installed, the `version` it came from.
 
-## 4. Skills from others are instructions: their limits
+## 6. Later: making and sharing (phase 5, written down, not built)
 
-A skill is text the agent follows, so one from someone else could try to make it do harm. From the start:
+How it should work, so nothing now stands in its way:
 
-- A skill runs only in the workspace it's installed in. It only proposes, never writes unasked (D-312's previews).
+- **Who makes one:**
+  - A person, from a workspace's `Made here` types and its setups (`make it a bundle…`).
+  - An organisation, a group with its own members and roles. North Star has no organisations yet; they would be
+    their own plan, and the lab's admins (D-434) are not them.
+- **Who it reaches, picked by its maker:**
+  - only them, in any project of theirs;
+  - the projects they are in;
+  - people they pick;
+  - their organisation;
+  - everyone, through a marketplace.
+
+  A reach can be widened or narrowed later.
+- **Installing is a copy of one version.** A workspace that has it keeps it even if the maker changes it, narrows
+  who it reaches or deletes it. A new version is offered, never applied by itself. Its changes are shown type by type
+  beside what this workspace changed (`changed here`), and the person picks.
+- **Skills from others** follow §7's limits; a marketplace adds review, a maker's name and reporting.
+- **Open then:** whether bundles can be paid for, a licence for what's shared, and what a person's kept types (§2)
+  become.
+- **Rules:** a bundle is read only by those it reaches, written only by its maker. A workspace never reads another
+  workspace.
+
+## 7. Skills from others are instructions: their limits
+
+A skill is text the agent follows, so one from someone else could try to make it do harm. North Star's own follow
+these limits from phase 3, so others' can't do more later:
+
+- A skill runs only in the workspace it's installed in and only proposes, never writes unasked (D-312's previews).
 - It names the tools it may use, and it can't use others.
 - It never sees keys, other workspaces or the person's account.
-- Its words are read as a guide for the job, never as rules above the app's own. The agent's prompt says so, as it
-  does for web pages (D-360).
-- It is shown to the person before it is installed.
-- A marketplace (later) adds review and a maker's name you can trust.
+- Its words are a guide for the job, never rules above the app's own (the prompt says so, as for web pages, D-360).
+- It is shown before it's installed.
 
-## 5. The plan, in phases
+## 8. The plan, in phases
 
 Each step is committed alone and checked before the next. Deploys and pushes are asked first.
 
 **Phase 1: abilities for every type** (nothing about Founder changes yet; each step is useful to every type):
-1. The `choices` and `link` field kinds, and a plane's filter by any choice or choices field (REGION becomes one of
-   these).
+1. The `choices` and `link` field kinds, and a plane's filter by any choice or choices field (REGION one of them).
 2. Field groups in a type's panel.
-3. **Judged on:** any type lists criteria, a matrix unfolds them as rows, cells read from them (what the feature does
-   today).
-4. **Compared with:** any type's list matched to cards of a type it names, with `≈ ours` on both sides (what a
-   competitor's features do today).
-5. One rule for confidence and progress for every type. The six's own code paths read through the abilities, so they
-   look and work the same.
+3. **Judged on:** any type lists criteria, a matrix unfolds them, cells read from them.
+4. **Compared with:** any type's list matched to another type's cards, with `≈ ours` on both sides.
+5. A card's face finished: the place of each field, the looks chip, lamp, text and bar, a wide card.
+6. One rule for confidence and progress for every type. The six's own code paths read through the abilities, so
+   they look and work the same.
 
-Each step: its unit tests, a flow, the window's switch, the agent's words and a lesson line (D-536's parity test grows
-to hold it).
+Each step: its unit tests, a flow, the agent's words and a lesson line (D-536's parity test grows to hold it). The
+window's switch is drawn in phase 2's place, not in the card types window.
 
-**Phase 2: the bundle format, setups and words:**
-1. The format and its check (a cleaner, as card types have). The four built-in bundles written in it as data files.
-   Founder's types are written but not yet used from the file.
-2. Installing and taking out as one op (`install_bundle`, `remove_bundle`) in place of bringing types and ticking use
-   cases. Each is one undo step. The workspace records it in `bundles/{id}`.
-3. **Setups:**
-   - The matrix, table and deck menus offer the setups of what's installed, in place of today's templates.
-   - "features × competitors" moves into Founder; "priorities" into a bundle; the blank ones stay the app's.
-4. **Words:** the bundle's terms in the lessons' and the agent's glossary.
-5. Export and import carry what's installed. A person's library of bundles (`my types` grown).
+**Phase 2: the format, and Bundles' place:**
+1. The format and its check (a cleaner, as card types have). The four bundles written in it as data files.
+2. Installing and taking out as one op (`install_bundle`, `remove_bundle`), each one undo step, recorded in
+   `bundles/{id}`.
+3. The place (§4): the list, the overview, a bundle's page, a type's pane with edit and done. Its lesson.
+4. The ways in: the spine, the `+` menu's `more types…`, a card's `edit its type…`, a new workspace picking bundles.
+5. Use cases, the card types window, Settings' card types page, "my types" and bringing from another workspace leave
+   the screen. Their flows and situations move to the place.
+6. **Setups:** the matrix, table and deck menus offer what's installed; today's templates move into their bundles;
+   the blank ones stay the app's.
+7. **Words:** a bundle's terms in the lessons' and the agent's glossary.
+8. Export and import carry what's installed.
 
 **Phase 3: skills in bundles:**
-1. The skill format and its limits (§4). The agent reads the skills of what's installed.
+1. The skill format and its limits (§7). The agent reads the skills of what's installed.
 2. The 22 skills split: the app's own (ask, gaps, organize…) and the ones that belong to a bundle (compare, test,
    prioritize, swot, pitch…), which move into it.
 3. Evals for the moved skills, the same results as before.
 
 **Phase 4: Founder as data:**
-1. The six are installed into a workspace like any bundle's types. Their ids stay `customer`, `problem`…, so no card,
-   link, evidence or matrix changes (§7).
-2. The rules: the six's own lines go. One check, `a type is known` (an own type, or one of these six ids from before),
-   is all that's left.
-3. The live move, late and reversible:
-   - A script installs Founder into every workspace that tests an idea or has cards of the six, and moves `validation`
-     and `criteria` into `values`.
-   - Order: a dry run that counts first, then the emulators, then live. Until the next step, the app still reads the
-     six from the code if a workspace has no documents.
+1. The six are installed like any bundle's types. Their ids stay `customer`, `problem`…, so no card, link, evidence
+   or matrix changes.
+2. The rules: the six's own lines go; one check stays, `a type is known` (a workspace's own, or one of these ids).
+3. The live move, late and reversible: a script installs Founder where a workspace tests an idea or has the six's
+   cards, and moves `validation` and `criteria` into `values`. First a dry run that counts, then the emulators, then
+   live.
 4. The code's Founder paths are deleted; `fixed` is gone.
 
-**Phase 5, later, its own plan:** a bundle made in the app (from a workspace's types and setups), shared, a
-marketplace.
+**Phase 5, later, its own plan:** §6.
 
-## 6. What the user sees on the way
+## 9. Still open (the user's)
 
-- After phase 1: any type can be judged on criteria, compared with another, have regions-like fields, groups in its
-  panel.
-- After phase 2: Settings → card types becomes **bundles**, each showing what it brings (types, setups, words). The
-  matrix menu offers the setups of what's installed.
-- After phase 3: a bundle's skills show in the `/` menu under its name.
-- After phase 4: Founder's types can be edited like any other. Unticking `Test an idea` takes Founder out like any
-  bundle.
-
-## 7. Why the six keep their ids
-
-Cards, links, places, tasks, evidence, matrix axes, deck sources and other bundles' links all say `customer`. A new
-id (`ct-customer`) would rewrite all of them in the live data, with nothing gained for the user. Kept, the id is
-only a name inside. The type itself is then as editable as any.
-
-## 8. Questions for the user
-
-1. **Skills:** in this plan as phase 3 (recommended: the format has room for them from phase 2, built after setups
-   and words), or a plan of their own later?
-2. **The order:** phases 1 to 4 before the two windows' UI pass (recommended: the pass then draws bundles, types and
-   abilities once, as they will stay), or the UI pass first?
-3. **Settings' name:** `card types` becomes `bundles` once bundles bring more than types (recommended), or both
-   pages?
-4. **A preview first?** The bundle format on screen (what a bundle shows before it's installed, and Settings'
-   bundles page) as options on a local port before phase 2, as with card depth.
+1. Bundles' place: beside the canvas first and `⤢` to the page (recommended), or the page at once.
+2. The overview's look: map (recommended), columns or ledger.
