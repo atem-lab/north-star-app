@@ -95,8 +95,15 @@ export const signInWithPopup = signIn
 export const signInWithRedirect = signIn
 export const getRedirectResult = async () => null
 export const signInWithCredential = signIn
-// Our own link's token (D-537): memory keeps Firebase's way of a link, so none is ever made here.
-export const signInWithCustomToken = signIn
+// Our own link's token (D-537), as memory's useSignInLink makes it: the address. The account has no way of Firebase's.
+export async function signInWithCustomToken(_a: typeof auth, email: string) {
+  await memory.answer()
+  keepPerson(`email:${email}`)
+  keepWays({ ways: [], confirmed: true })
+  become(userOf(byEmail(email)))
+  signedInNow(auth.currentUser)
+  return { user: auth.currentUser }
+}
 export const reauthenticateWithPopup = async () => (await memory.answer(), signedInNow(auth.currentUser))
 export async function linkWithPopup(_u: User, provider: { providerId: string }) {
   await memory.answer()

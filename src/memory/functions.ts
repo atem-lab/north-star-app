@@ -65,6 +65,8 @@ const STAND_INS: Record<string, (data: Data) => unknown> = {
     if (d) await set(ref(undefined, `docAccess/${wid}/${doc}`), { uid: d.uid, shared: d.shared === true, kind: d.kind })
     return { ok: true }
   },
+  // Our own sign-in link opened (D-537): memory made no code to check, so any opens; its token names the address.
+  useSignInLink: ({ email }) => ({ token: String(email) }),
   // Deleting the account (D-432): memory only says it went; signing out follows in the app.
   deleteAccount: () => ({ ok: true }),
   // A link read by the server (D-515, functions/src/link.ts): memory reads no site, so it says what the address

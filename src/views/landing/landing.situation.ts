@@ -5,6 +5,9 @@ const at = () => location.pathname + location.search
 // The email way's field is open under the other ways (D-477): typing starts there.
 const focusMail = () => void (document.querySelector('input[type=email]') as HTMLInputElement).focus()
 
+// The address our mail's link was sent to, kept in this browser (D-537).
+const SENT_TO_SAM = { 'north-star.sign-in-email': JSON.stringify({ email: 'sam@example.com', at: 9e12 }) }
+
 const situations: Situation[] = [
   {
     name: 'a link opened signed out goes on after signing in, a reload between',
@@ -261,6 +264,38 @@ const situations: Situation[] = [
     },
     covers: ['part:the ATEM mark:fails'],
     from: 'D-477',
+  },
+  {
+    name: 'our mail’s link opened, the server answering late',
+    system: 'sign-in',
+    page: 'landing',
+    path: '/workspaces?signin=ns_made-up',
+    given: { person: 'signed-out', kept: SENT_TO_SAM, faults: ['call:useSignInLink:slow:3000'] },
+    sees: 'Never the ways in while the link is being used; then the workspaces page, the code gone from the address.',
+    early: true,
+    steps: async (s) => {
+      await new Promise((r) => setTimeout(r, 1500))
+      s.check('the ways in should not show meanwhile', !(await s.text()).toLowerCase().includes('sign in with google'))
+      await s.sees('Your workspaces', 10000)
+      s.check('the address should lose the code', !(await s.read(() => location.search.includes('signin'))))
+    },
+    covers: ['call:useSignInLink:slow'],
+    from: 'D-537',
+  },
+  {
+    name: 'our mail’s link opened, the server failing',
+    system: 'sign-in',
+    page: 'landing',
+    path: '/workspaces?signin=ns_made-up',
+    given: { person: 'signed-out', kept: SENT_TO_SAM, faults: ['call:useSignInLink:fails'] },
+    sees: 'The landing saying the link didn’t sign you in and to send a new one, the ways in as ever.',
+    steps: async (s) => {
+      await s.sees('The link didn’t sign you in. Send a new one.')
+      await s.sees('sign in with Google')
+      await s.sees('send link')
+    },
+    covers: ['call:useSignInLink:fails'],
+    from: 'D-537',
   },
 ]
 export default situations

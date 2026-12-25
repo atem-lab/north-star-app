@@ -16,6 +16,8 @@
  "call:lookLink:slow",
  "call:siteShot:fails",
  "call:siteShot:slow",
+ "call:useSignInLink:fails",
+ "call:useSignInLink:slow",
  "call:writeOut:fails",
  "call:writeOut:slow",
  "data:cardTypes:read-fails",
