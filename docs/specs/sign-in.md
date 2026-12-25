@@ -178,7 +178,8 @@ the link's code is ours:
 
 An account made so has no provider of Firebase's: the app reads that as `a link by email` (`waysOf`, auth.ts). The limits:
 one address as before (`sam+x@` counts as `sam@`), one caller 20 an hour and 60 a day (a keyed hash of their address,
-gone after two days), all together 1,000 a day. Dev, the emulators and memory keep Firebase's own link.
+gone after two days), all together 1,000 a day. Dev, the emulators and memory keep Firebase's own link. A built app on localhost
+(`vite preview`) opens our link, but Google's way doesn't come back there (§8).
 
 **Going live, in this order:** the functions (old pages still get Firebase's link, they don't ask with `own`) → a real link
 tried → the app → an hour later, with no old link left to open, Email/Password off in the Firebase console

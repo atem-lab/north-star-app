@@ -9825,4 +9825,5 @@ form, the waitlist) is limited by caller too, by a keyed hash. A workspace's id 
 200 people; a glance is made on asking only when there is none; an SVG's local address is a `data:` one.
 **Why.** The user, 2026-12-25: "şifre ile hesap oluşturma neden var veya açık?", then "A yapalım".
 **Alternatives.** Google only for a while; a blocking function (needs Identity Platform, and leaves the reset mails).
-**Not yet:** deployed, and Email/Password off in the console (the order is in §9).
+**Deployed 2026-12-25** (functions, Firestore's rules and index), a real link tried by the user on the built app.
+**Not yet:** Email/Password off in the console, an hour after the app is live (§9).
