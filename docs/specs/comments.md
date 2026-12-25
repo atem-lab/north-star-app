@@ -1,4 +1,4 @@
-# Comments as one capability (planned, the user 2026-12-25; not built)
+# Comments as one capability (planned, the user 2026-12-25; after media's test, not built)
 
 The user, testing media's pins: "ortak yorum yapmadan sapmamak lazım … bir yorum yapma özelliği her şeye plugin gibi
 eklenebilir olmalı, her component kendi yorum mantığını getirir ise olmaz." And: nothing says where `c` hides comments.
@@ -50,14 +50,9 @@ const comments = useCommentable(kind, id, ref)   // → { chip, pins, menuEntry,
 - **A check holds it:** check:kit refuses `ThreadChip`, `startComment` or a pin layer used outside the comments layer
   (a `comments` rule, baseline 0 once moved), as `kindSwitch` does for piece kinds.
 
-## 3. `c` said where it is used
-Keys are shown only in `?` and lessons (D-344), so:
-- the comment lesson gets a page: "`c` hides every comment on the canvas and shows them again" (and the pins on a
-  picture or recording, which the lesson doesn't teach yet: a page for `comment here` / `comment at …`); its version
-  bumped, a line in releases;
-- a visible switch beside the key, so it isn't only a key: `comments` as a tick row in the canvas's `view` (the focus
-  dock already has it in its `view` drawer, D-231; the canvas has no such place yet: to pick with the user, the spine's
-  middle or the island).
+## 3. `c` (settled, the user 2026-12-25)
+No visible switch and no lesson page: `c` listed in `?`'s keys is enough ("düğme ekleme, guide da tuş listesinde
+geçiyorsa ok"). It stays one switch for chips and pins alike, from the layer.
 
 ## 4. Steps (each its own commit, flows first)
 1. The record and `useCommentable`, the chip moved under it for cards (the most used); a flow that comments on a card,
@@ -65,8 +60,9 @@ Keys are shown only in `?` and lessons (D-344), so:
 2. The other five chip places and media's pins moved onto it; `threadsByTarget`'s `media` exception goes (the anchor
    says it); check:kit's `comments` rule at 0.
 3. Menus take `comment` from the record; Talk reads names and places from it.
-4. `c`: the lesson's pages, the visible switch (after the user picks where), what's new.
+4. The comment lesson says pins on a picture and a recording (`comment here`, `comment at …`), its version bumped, a
+   line in what's new.
 
-## 5. To ask the user before building
-- Where the canvas's visible `comments` switch lives (spine, island, Settings no).
-- Whether cards and planes get pins too (`point`) once it's one layer, or stay one conversation each.
+## 5. When, and what's still open
+- Started once media's test in the real app is done (the user, 2026-12-25).
+- Open: whether cards and planes get pins too (`point`) once it's one layer, or stay one conversation each.

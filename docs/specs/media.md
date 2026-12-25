@@ -496,6 +496,16 @@ Three things to do with what's on the canvas: **say something about one point of
   everyone will read those words, and that only you can play the sound.
 - **Deploys:** functions (two new, the task and its start), Firestore rules (evidence's two keys).
 
+### Found testing in the real app (2026-12-25; not built)
+- **A recording's `part` could be clearer** (the user: "UI biraz daha improve edilebilir"). Seen: two thin handles at
+  the wave's ends, the times in small text in the foot. To do: what's left out dimmed; each handle bigger with its time
+  on it; `play the part` while choosing; in a small piece the choosing opens at the width of its focus.
+- **A crop that makes the piece taller covers what's below it** (the picture cut to its left half grew down over a
+  recording). The piece should keep its height and narrow, or take room the way a new piece does.
+- **A private item offers no comment and doesn't say why:** its menu could say `comment (share it first)` instead of
+  nothing.
+- Comments as one capability, and `c` taught and given a switch: docs/specs/comments.md.
+
 ### Steps
 | Step | What | Deploy |
 |---|---|---|
