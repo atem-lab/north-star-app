@@ -169,7 +169,7 @@ Each step is committed alone and checked before the next. Deploys and pushes are
 
 **Phase 1: abilities for every type** (nothing about Founder changes yet; each step is useful to every type):
 1. The `choices` and `link` field kinds, and a plane's filter by any choice or choices field (REGION one of them). **Built 2026-12-25** (card-types.md's field table; REGION keeps its own column, with its places counting inside bigger ones, until phase 4 moves the six into data).
-2. Field groups in a type's panel.
+2. Field groups in a type's panel. **Built 2026-12-25:** a field's group kept on the type as one map, `groups` (a field's key → its head; on each field the rules would check it 24 times, past what a rule may cost; the cleaner keeps it); the panel a section for each group in the order each first comes, the rest under `details`; a group typed in another case joins the one there; `create_card_type`'s `group` and `update_card_type`'s `group` step set it; a list's rows have none. Set by hand in Bundles' place (phase 2).
 3. **Judged on:** any type lists criteria, a matrix unfolds them, cells read from them.
 4. **Compared with:** any type's list matched to another type's cards, with `≈ ours` on both sides.
 5. A card's face finished: the place of each field, the looks chip, lamp, text and bar, a wide card.

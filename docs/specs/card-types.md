@@ -102,6 +102,8 @@ Field kinds, first set:
 | check | yes / no | |
 | person | a member | as a task's "given to" |
 
+A made type's fields may stand under groups in its card's panel (D-538 step 1.2): `groups` on the type, a field's key → its head; a section for each group in the order each first comes, those in none under `details`.
+
 Each field has a **stable id** (`f_k3x9`), a label, a hint, and is optional. The stored value is keyed by the id, never
 the label, so renaming never loses data.
 

@@ -23,9 +23,11 @@ export const RELEASES: readonly Release[] = [
   {
     id: '2026-12-25-several-values',
     date: '2026-12-25',
-    title: 'Several values and links',
+    title: 'Several values, links and groups',
     items: [
       // D-538 step 1.1: a made type's field may hold several values, or a web address; a plane's filter narrows by them.
+      // D-538 step 1.2: a made type's fields under small heads in its card's panel.
+      { title: 'Fields under heads', tab: 'groups', line: 'A type you made can put its fields under small heads in its card’s panel: ask the agent to group them.', scene: 'card-panel', lessons: ['card-panel'] },
       { title: 'Several values, and a link', tab: 'fields', line: 'A field of a type you made can hold several values, picked or typed freely, or a web address. The plane’s filter narrows by them.', scene: 'card-type-make', lessons: ['card-types'] },
     ],
   },

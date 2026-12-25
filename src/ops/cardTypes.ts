@@ -4,7 +4,7 @@
 import { isMeaning, MEANINGS, stageOf, storedStage, type Meaning, type StoredStage } from '../model/stage'
 import { COUNT_OVER, COUNT_WHAT, countFault, countsOf, type CountSpec } from '../model/counts'
 import { typesInOrder, type CardTypeDef } from '../model/cardTypes'
-import { fieldKeyFor, pickedFrom, FIELD_PLACES, fieldsMax, isOwnTypeId, isTypeIcon, listOf, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TESTED_ROLES, givenFields, matchedListOf, ROW_NAME, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type LinkSteps, type OwnFieldKind, type StoredField, type StoredList } from '../model/ownTypes'
+import { fieldKeyFor, pickedFrom, storedGroups, FIELD_PLACES, fieldsMax, isOwnTypeId, isTypeIcon, listOf, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TESTED_ROLES, givenFields, matchedListOf, ROW_NAME, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type LinkSteps, type OwnFieldKind, type StoredField, type HeldField, type StoredList } from '../model/ownTypes'
 import { OWN_COUNTS_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, TITLE_MAX } from '../model/limits'
 import { kept, norm } from '../model/words'
 import { isOwnRef } from '../model/cardFields'
@@ -23,7 +23,7 @@ export type CreateCardTypeArgs = {
   // Its sign on its small card in the `+` menu (TYPE_ICONS); none: a star.
   icon?: string
   meaning?: string
-  fields?: { label: string; kind?: string; options?: string[]; show?: string }[]
+  fields?: { label: string; kind?: string; options?: string[]; show?: string; group?: string }[]
   // Its cards hold other cards, as a package does (phase 4).
   holds?: boolean
   // Its cards have parts of their own type (D-536 step 4): `part of` links, folded inside.
@@ -51,6 +51,12 @@ export type CreateCardTypeArgs = {
 const placeOf = (v: unknown): FieldPlace | undefined => ((FIELD_PLACES as readonly string[]).includes(String(v)) ? (v as FieldPlace) : undefined)
 // The fields on the face as rows; a stage by the badge (D-536, `badge`) isn't one.
 const faceCount = (fields: StoredField[], badge?: string) => fields.filter((f) => f.show === 'face' && f.key !== badge).length
+// A field's group as given (D-538): within OWN_TYPE_NAME_MAX, spelt as one of the others' already is (`contact` joins
+// `Contact`), none when blank.
+const groupGiven = (v: unknown, others: readonly { group?: string }[]): string | undefined => {
+  const g = kept(v, OWN_TYPE_NAME_MAX)
+  return g ? (others.find((f) => f.group && norm(f.group) === norm(g))?.group ?? g) : undefined
+}
 const kindOf = (v: unknown): OwnFieldKind => ((OWN_FIELD_KINDS as readonly string[]).includes(String(v)) ? (v as OwnFieldKind) : 'text')
 // A field's values to pick from as given: a choice's always (D-499), several values' only when some are given (D-538:
 // none, they're typed freely, as regions are).
@@ -82,7 +88,7 @@ function faceRoom(op: string, fields: StoredField[], badge?: string) {
 
 // Where every field shows, said: as given, and one not said on the face while it has room, else in the panel.
 // Written so, a later change to one never moves another (faceRows reads a type with none said as its first ones).
-function placed(fields: StoredField[]): StoredField[] {
+function placed(fields: HeldField[]): HeldField[] {
   let room = OWN_FACE_ROWS_MAX - faceCount(fields)
   return fields.map((f) => ({ ...f, show: f.show ?? (room-- > 0 ? 'face' : 'panel') }))
 }
@@ -133,6 +139,7 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
   const can = { plan: args.plan === true, tested: args.tested ?? TESTED_ROLES.includes(role ?? '') }
   planByHand(ctx, OP, can, given)
   const keys: string[] = []
+  const grouped: { group?: string }[] = []
   const fields = placed(
     given.flatMap((f) => {
       const label = kept(f?.label, OWN_TYPE_NAME_MAX)
@@ -140,9 +147,11 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
       const kind = kindOf(f.kind)
       const options = valuesGiven(OP, label, kind, f.options)
       const show = placeOf(f.show)
+      const group = groupGiven(f.group, grouped)
+      grouped.push({ group })
       const key = fieldKeyFor(label, keys)
       keys.push(key)
-      return [{ key, label, kind, ...(options ? { options } : {}), ...(show ? { show } : {}) }]
+      return [{ key, label, kind, ...(options ? { options } : {}), ...(show ? { show } : {}), ...(group ? { group } : {}) }]
     }),
   )
   givenRoom(OP, can, fields)
@@ -158,7 +167,7 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
     tone,
     ...(isTypeIcon(args.icon) ? { icon: args.icon } : {}),
     ...(meaning ? { meaning } : {}),
-    ...(fields.length ? { fields } : {}),
+    ...(fields.length ? storedGroups(fields) : {}),
     ...(args.holds === true ? { holds: true } : {}),
     ...(args.parts === true ? { parts: true } : {}),
     ...(can.plan ? { plan: true } : {}),
@@ -215,7 +224,7 @@ const UPDATE = 'update_card_type'
 // `choices` step's `drop`) loses its values.
 export type FieldSteps = {
   // New fields, after the others; left out `show`, on the face while it has room.
-  add?: { label: string; kind?: string; options?: string[]; show?: string }[]
+  add?: { label: string; kind?: string; options?: string[]; show?: string; group?: string }[]
   rename?: { key: string; label: string }[]
   // Deleted, with what every card held in them.
   drop?: string[]
@@ -223,6 +232,8 @@ export type FieldSteps = {
   turn?: { key: string; kind: string }[]
   // Where it shows: a row on the card's face (at most OWN_FACE_ROWS_MAX) or only in its panel.
   place?: { key: string; show: string }[]
+  // The head it stands under in the panel (D-538); null or '', none (under `details`).
+  group?: { key: string; group: string | null }[]
   // A choice's values added (after the others), taken away (with what cards held of them), or written anew
   // (`rename`: in place, and every card holding it follows, so `high` → `High` loses nothing).
   choices?: { key: string; add?: string[]; drop?: string[]; rename?: { from: string; to: string }[] }[]
@@ -341,7 +352,7 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
   }
   const stepped = STEP_NAMES.some((k) => args[k] !== undefined)
   const gone = givenFields(could).filter((f) => !givenFields(can).includes(f)).map((f) => f.key)
-  let stepsDone: { fields: StoredField[]; now: ValuesNow } = { fields: storedOf(had), now: new Map() }
+  let stepsDone: { fields: HeldField[]; now: ValuesNow } = { fields: storedOf(had), now: new Map() }
   if (stepped || 'plan' in patch || 'tested' in patch) {
     const was = storedOf(had)
     // A stage stands by the badge when nothing else does (D-536): its field takes no row on the face.
@@ -351,7 +362,10 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
     givenRoom(UPDATE, can, fields)
     // What it was given and isn't any more goes from its cards with it, in the same write as a field's values.
     for (const k of gone) off.add(k)
-    if (stepped && JSON.stringify(fields) !== JSON.stringify(had.fields ?? [])) patch.fields = fields.length ? fields : DELETE
+    // Their groups (D-538) are kept on the type beside them.
+    const stored = storedGroups(fields)
+    if (stepped && JSON.stringify(stored.fields) !== JSON.stringify(had.fields ?? [])) patch.fields = stored.fields.length ? stored.fields : DELETE
+    if (stepped && JSON.stringify(stored.groups ?? {}) !== JSON.stringify(had.groups ?? {})) patch.groups = stored.groups ?? DELETE
     onCards.push(...valuesOff(ctx, had.id, off, cut, now))
     onLenses.push(...lensesFollow(ctx, had.id, now))
   }
@@ -389,7 +403,7 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
   }
 }
 
-const STEP_NAMES = ['add', 'rename', 'drop', 'turn', 'place', 'choices', 'order'] as const
+const STEP_NAMES = ['add', 'rename', 'drop', 'turn', 'place', 'group', 'choices', 'order'] as const
 
 // What a type counts after a change (D-536): each as given, checked as it reads (counts.ts), against the workspace's
 // types and fields: a count of a type names one there, a sum one of its number or money fields; a crafted one refused,
@@ -463,15 +477,15 @@ function stageAfter(op: string, had: CardTypeDoc, given: UpdateCardTypeArgs['sta
 }
 
 // The type's fields as stored, read as fieldsOf reads them (a crafted entry left out), each one's place said.
-function storedOf(d: CardTypeDoc): StoredField[] {
+function storedOf(d: CardTypeDoc): HeldField[] {
   const def = ownTypeDef(d)
   // A stage by the badge is on the face too (D-536), though it takes no row there.
   const face = new Set([...def.face.rows, ...(d.stage?.key && def.face.head === d.stage.key ? [d.stage.key] : [])])
-  return def.fields.filter((f) => !f.given).map((f) => ({ key: f.key, label: f.label, kind: f.kind, ...(f.options ? { options: [...f.options] } : {}), show: face.has(f.key) ? 'face' : 'panel' }))
+  return def.fields.filter((f) => !f.given).map((f) => ({ key: f.key, label: f.label, kind: f.kind, ...(f.options ? { options: [...f.options] } : {}), show: face.has(f.key) ? 'face' : 'panel', ...(f.group ? { group: f.group } : {}) }))
 }
 
 // What a step's list names, each key once and of a field the type has.
-function keysIn(step: string, list: unknown, have: Map<string, StoredField>, key: (x: never) => unknown = (x) => x): string[] {
+function keysIn(step: string, list: unknown, have: Map<string, HeldField>, key: (x: never) => unknown = (x) => x): string[] {
   if (list === undefined) return []
   if (!Array.isArray(list)) refuse(UPDATE, `${step} is a list`, `give ${step} as a list, each naming a field by its key`)
   const keys = list.map((x) => String(key(x as never)))
@@ -488,13 +502,13 @@ type ValuesNow = Map<string, Map<string, string | null>>
 
 // The fields after the steps, the whole fields dropped (`off`), what a choice's values became (`now`) and which fields'
 // values are cut to TITLE_MAX (long turned into text).
-function fieldsAfter(was: StoredField[], s: FieldSteps, reserved: readonly string[] = [], badge?: string): { fields: StoredField[]; off: Set<string>; cut: Set<string>; now: ValuesNow } {
+function fieldsAfter(was: HeldField[], s: FieldSteps, reserved: readonly string[] = [], badge?: string): { fields: HeldField[]; off: Set<string>; cut: Set<string>; now: ValuesNow } {
   const have = new Map(was.map((f) => [f.key, { ...f }]))
   const now: ValuesNow = new Map()
   const cut = new Set<string>()
   const drop = keysIn('drop', s.drop, have)
   const named = (step: string, list: unknown) => keysIn(step, list, have, (x: { key?: unknown }) => x?.key)
-  for (const step of ['rename', 'turn', 'place', 'choices'] as const) {
+  for (const step of ['rename', 'turn', 'place', 'group', 'choices'] as const) {
     const twice = named(step, s[step]).find((k) => drop.includes(k))
     if (twice) refuse(UPDATE, `${twice} is dropped and changed at once`, 'drop it, or change it')
   }
@@ -517,6 +531,12 @@ function fieldsAfter(was: StoredField[], s: FieldSteps, reserved: readonly strin
     const show = placeOf(p.show)
     if (!show) refuse(UPDATE, `${String(p.show)} isn't where a field shows`, `one of ${FIELD_PLACES.join(', ')}`)
     have.get(p.key)!.show = show
+  }
+  for (const g of s.group ?? []) {
+    const f = have.get(g.key)!
+    const group = groupGiven(g.group, [...have.values()].filter((x) => x !== f))
+    if (group) f.group = group
+    else delete f.group
   }
   for (const c of s.choices ?? []) {
     const f = have.get(c.key)!
@@ -561,7 +581,8 @@ function fieldsAfter(was: StoredField[], s: FieldSteps, reserved: readonly strin
     const key = fieldKeyFor(label, taken)
     taken.push(key)
     const show = placeOf(a.show) ?? (faceCount(fields, badge) < OWN_FACE_ROWS_MAX ? 'face' : 'panel')
-    fields.push({ key, label, kind, ...(options ? { options } : {}), show })
+    const group = groupGiven(a.group, fields)
+    fields.push({ key, label, kind, ...(options ? { options } : {}), show, ...(group ? { group } : {}) })
   }
   labelsOnce(UPDATE, fields)
   faceRoom(UPDATE, fields, badge)
@@ -616,6 +637,7 @@ function listChange(ctx: OpCtx, had: CardTypeDoc, args: UpdateCardTypeArgs, patc
   const out: Write[] = []
   if (args.listFields) {
     if ('place' in args.listFields) refuse(UPDATE, "a list's fields show whole in its rows", 'leave place out of listFields')
+    if ('group' in args.listFields) refuse(UPDATE, "a list's rows have no groups", 'leave group out of listFields')
     const { fields, off, cut, now } = fieldsAfter((next.fields ?? []).map((f) => ({ ...f, show: 'panel' })), args.listFields, [ROW_NAME])
     if (fields.length > OWN_LIST_FIELDS_MAX) refuse(UPDATE, `a list's rows have at most ${OWN_LIST_FIELDS_MAX} fields besides their name`, 'keep the ones that matter')
     const several = fields.find((f) => f.kind === 'choices')

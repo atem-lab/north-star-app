@@ -23,6 +23,8 @@ export type TypeField = {
   kind: FieldKind
   // A choice's or choices' values, in their order.
   options?: readonly string[]
+  // The head it stands under in its card's panel (D-538); none, under `details`. A workspace's own types' only for now.
+  group?: string
   // One its type is given by what it can do (`givenFields`, ownTypes.ts: a plan's three, a tested one's status): there
   // while that is on, never renamed, moved or dropped alone.
   given?: true

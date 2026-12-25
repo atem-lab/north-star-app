@@ -83,6 +83,9 @@ export type CardTypeDoc = {
   icon?: string
   meaning?: string
   fields?: StoredField[]
+  // The head each field stands under in its card's panel (D-538), a field's key → its group; one map on the type, since
+  // on each field the rules would check it 24 times, past what a rule may cost.
+  groups?: Record<string, string>
   // It holds other cards as a package does (phase 4, §3.3): members picked in its panel, folded into it or laid out.
   holds?: boolean
   // Its cards have parts of their own type (D-536 step 4, as the six's do, D-226): `part of` links, a tree folded inside.
@@ -111,6 +114,9 @@ export type CardTypeDoc = {
 // A field as stored: `show` says where it shows; a type with none said shows its first fields on the face (as D-502's
 // types were made).
 export type StoredField = { key: string; label: string; kind: string; options?: string[]; show?: FieldPlace }
+// A field as the ops hold it while they change a type: with its group (D-538), which is stored on the type, `groups`
+// (storedGroups), never on the field.
+export type HeldField = StoredField & { group?: string }
 
 // A type's list inside as stored (phase 4.2): what a row is called (one, many), its fields besides its name (the kinds a
 // type's fields have; no `show`, a row shows in its card's panel and face whole), the choice field it is grouped by.
@@ -230,7 +236,8 @@ function fieldsOf(d: CardTypeDoc): TypeField[] {
     seen.add(f.key)
     const kind = (OWN_FIELD_KINDS as readonly string[]).includes(f.kind) ? (f.kind as OwnFieldKind) : 'text'
     const options = pickedFrom(kind) ? optionsOf(f.options) : undefined
-    return [{ key: f.key, label, kind, ...(options?.length || kind === 'choice' ? { options } : {}) }]
+    const group = kept(d.groups && typeof d.groups === 'object' ? (d.groups as Record<string, unknown>)[f.key] : undefined, OWN_TYPE_NAME_MAX)
+    return [{ key: f.key, label, kind, ...(options?.length || kind === 'choice' ? { options } : {}), ...(group ? { group } : {}) }]
   })
 }
 
@@ -246,6 +253,25 @@ export function optionsOf(v: unknown): string[] {
 
 // The stored fields that are fields at all: a list's entries that are objects, at most OWN_TYPE_FIELDS_MAX.
 const storedFields = (d: CardTypeDoc): StoredField[] => (Array.isArray(d.fields) ? d.fields : []).filter((f): f is StoredField => !!f && typeof f === 'object').slice(0, OWN_TYPE_FIELDS_MAX)
+
+// Fields as the ops hold them, written as stored (D-538): their groups taken off them into the type's `groups`.
+export function storedGroups(fields: readonly HeldField[]): { fields: StoredField[]; groups?: Record<string, string> } {
+  const groups = Object.fromEntries(fields.flatMap((f) => (f.group ? [[f.key, f.group]] : [])))
+  return { fields: fields.map(({ group: _group, ...f }) => f), ...(Object.keys(groups).length ? { groups } : {}) }
+}
+
+// Its fields as its panel's sections (D-538): under their groups' heads in the order each group first comes (the same
+// word in another case is the same group), those in none under `details` where the first of them is.
+export function fieldSections(fields: readonly TypeField[]): { section: string; fields: string[] }[] {
+  const out: { section: string; fields: string[] }[] = []
+  for (const f of fields) {
+    const name = f.group ?? 'details'
+    const at = out.find((s) => norm(s.section) === norm(name))
+    if (at) at.fields.push(f.key)
+    else out.push({ section: name, fields: [f.key] })
+  }
+  return out
+}
 
 // A list's fields as read, as a type's are (fieldsOf), at most OWN_LIST_FIELDS_MAX, never one keyed as the row's name.
 function listFieldsOf(l: StoredList): TypeField[] {
@@ -353,7 +379,7 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     // A stage with nothing else by the badge stands there itself (D-536), and not again as a row.
     face: { ...(tested ? { head: 'validation' } : planned ? { head: 'priority' } : stage ? { head: stage.key } : {}), rows: faceRows(d, tested || planned ? undefined : stage?.key).filter((k) => mine.some((f) => f.key === k)), foot: planned ? [...(tested ? ['priority'] : []), 'impact', 'effort'] : [], ...(planned && tested ? { looks: { priority: 'word' as const } } : {}) },
     // Its fields, then its list and what it holds (§4.3: the type's own, then the abilities').
-    panel: [...(tested ? (['status', 'evidence'] as const) : []), ...(planned ? [{ section: 'plan', fields: PLAN_KEYS }] : []), ...(mine.length ? [{ section: 'details', fields: mine.map((f) => f.key) }] : []), ...(matched ? ([`list:${matched.key}`] as const) : []), ...(list ? ([`list:${OWN_LIST}`] as const) : []), ...(d.holds === true ? (['holds'] as const) : []), ...(d.parts === true ? ([{ take: [{ kinds: ['part-of'], other: d.id as AnyType }] }, 'parts'] as const) : [])],
+    panel: [...(tested ? (['status', 'evidence'] as const) : []), ...(planned ? [{ section: 'plan', fields: PLAN_KEYS }] : []), ...fieldSections(mine), ...(matched ? ([`list:${matched.key}`] as const) : []), ...(list ? ([`list:${OWN_LIST}`] as const) : []), ...(d.holds === true ? (['holds'] as const) : []), ...(d.parts === true ? ([{ take: [{ kinds: ['part-of'], other: d.id as AnyType }] }, 'parts'] as const) : [])],
     otherLinks: 'links',
     relations: linksOf(d, plural),
   }

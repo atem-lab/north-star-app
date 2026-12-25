@@ -164,6 +164,8 @@ export function cleanCardType(d: Raw, now: number) {
     icon: oneOf(d.icon, TYPE_ICONS),
     meaning: str(d.meaning, OWN_TYPE_MEANING_MAX),
     fields: fields.length ? fields : undefined,
+    // Each field's head in the panel (D-538), only for its fields, within OWN_TYPE_NAME_MAX.
+    groups: groupsClean(d.groups, fields),
     holds: yes(d.holds),
     parts: yes(d.parts),
     plan,
@@ -178,6 +180,13 @@ export function cleanCardType(d: Raw, now: number) {
     counts: countsOf(d.counts).length ? countsOf(d.counts) : undefined,
     createdAt: num(d.createdAt) ?? now,
   })
+}
+
+function groupsClean(v: unknown, fields: readonly { key?: string }[]) {
+  const given = obj(v)
+  if (!given) return undefined
+  const out = Object.fromEntries(fields.flatMap((f) => { const g = f.key ? str(given[f.key], OWN_TYPE_NAME_MAX)?.trim() : undefined; return g ? [[f.key!, g]] : [] }))
+  return Object.keys(out).length ? out : undefined
 }
 
 function stageClean(v: unknown, fields: readonly { key?: string; kind?: string; options?: readonly string[] }[]) {

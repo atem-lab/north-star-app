@@ -22,10 +22,11 @@ export function readOwnTypes(ws: Pick<ReadWs, 'cardTypes'>): CardTypeDef[] {
   )
 }
 
-// A field: its label, and a choice's values or its kind, each on one line and cut; then its key (`=amount`), which
-// update_card_type's steps name it by.
+// A field: its label, and a choice's values or its kind, each on one line and cut (several values given to pick from:
+// `(choices of a|b)`, D-538); its group when it has one; then its key (`=amount`), which update_card_type's steps name it by.
+const valuesSaid = (f: CardTypeDef['fields'][number]) => (f.options ?? []).slice(0, 12).map((o) => oneLine(o, 30)).join('|')
 const fieldWords = (f: CardTypeDef['fields'][number]) =>
-  `${f.kind === 'choice' ? `${oneLine(f.label, 30)} [${(f.options ?? []).slice(0, 12).map((o) => oneLine(o, 30)).join('|')}]` : `${oneLine(f.label, 30)} (${f.kind})`} =${oneLine(f.key, 30)}`
+  `${f.kind === 'choice' ? `${oneLine(f.label, 30)} [${valuesSaid(f)}]` : f.kind === 'choices' && f.options?.length ? `${oneLine(f.label, 30)} (choices of ${valuesSaid(f)})` : `${oneLine(f.label, 30)} (${f.kind})`}${f.group ? ` in "${oneLine(f.group, 30)}"` : ''} =${oneLine(f.key, 30)}`
 
 // Its list inside (phase 4.2): what a row is, its fields (create_list_row's values).
 const listWords = (t: CardTypeDef) => {
