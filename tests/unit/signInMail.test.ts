@@ -1,6 +1,6 @@
 // The sign-in link's own mail (D-504, functions/src/signInMail.ts).
 import { describe, expect, it } from 'vitest'
-import { codeLink, mayResend, ownLink, readSignInAsk, SIGN_IN_AN_HOUR, SIGN_IN_EMAIL_MAX, SIGN_IN_FROM, SIGN_IN_GAP_MS, SignInError, signInMail } from '../../functions/src/signInMail'
+import { codeLink, mayResend, readSignInAsk, SIGN_IN_AN_HOUR, SIGN_IN_EMAIL_MAX, SIGN_IN_FROM, SIGN_IN_GAP_MS, SignInError, signInMail } from '../../functions/src/signInMail'
 import { EMAIL_MAX } from '../../src/model/limits'
 
 const link = 'https://north-star-db.firebaseapp.com/__/auth/links?link=https%3A%2F%2Fnorth-star.atem-lab.com%2F%3FoobCode%3Dabc&x=1'
@@ -30,8 +30,7 @@ describe('the mail', () => {
 describe('what is asked', () => {
   const ok = { email: ' ada@example.com ', url: 'https://north-star.atem-lab.com/workspaces', lang: 'de' }
   it('takes an address, a way back to the app and a language', () => {
-    expect(readSignInAsk(ok)).toEqual({ email: 'ada@example.com', url: 'https://north-star.atem-lab.com/workspaces', lang: 'de', own: false })
-    expect(readSignInAsk({ ...ok, own: true }).own).toBe(true)
+    expect(readSignInAsk(ok)).toEqual({ email: 'ada@example.com', url: 'https://north-star.atem-lab.com/workspaces', lang: 'de' })
     expect(readSignInAsk({ ...ok, lang: 'fr' }).lang).toBe('en')
     expect(readSignInAsk({ ...ok, url: 'http://localhost:5288/' }, true).url).toBe('http://localhost:5288/')
     expect(() => readSignInAsk({ ...ok, url: 'http://localhost:5288/' })).toThrow(SignInError)
@@ -74,21 +73,5 @@ describe('the link with our own code', () => {
   it('keeps the way back and adds the code alone', () => {
     const u = new URL(codeLink('ns_abc', 'https://north-star.atem-lab.com/workspaces?focus=p1'))
     expect(Object.fromEntries(u.searchParams)).toEqual({ focus: 'p1', signin: 'ns_abc' })
-  })
-})
-
-describe('the link on our own address', () => {
-  const inner = 'https://north-star-db.firebaseapp.com/__/auth/action?apiKey=AIzaX&mode=signIn&oobCode=CODE1&continueUrl=https://north-star.atem-lab.com/workspaces&lang=en'
-  const firebase = `https://north-star-db.firebaseapp.com/__/auth/links?link=${encodeURIComponent(inner)}`
-  it('leads straight to the way back with the code alone', () => {
-    const u = new URL(ownLink(firebase, 'https://north-star.atem-lab.com/workspaces?focus=p1'))
-    expect(u.origin + u.pathname).toBe('https://north-star.atem-lab.com/workspaces')
-    expect(Object.fromEntries(u.searchParams)).toEqual({ focus: 'p1', signin: 'CODE1' })
-  })
-  it('reads the action link itself too', () => {
-    expect(new URL(ownLink(inner, 'https://north-star.atem-lab.com/')).searchParams.get('signin')).toBe('CODE1')
-  })
-  it('leaves anything else as it was', () => {
-    for (const l of ['not a url', 'https://north-star-db.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=x&apiKey=k']) expect(ownLink(l, 'https://north-star.atem-lab.com/')).toBe(l)
   })
 })

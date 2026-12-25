@@ -31,7 +31,7 @@ import { lookAt, LookError, LOOKS_PER_DAY, mayLookNow, readAddress } from './lin
 import { readPicture, readShotAsk, refusalOf, ShotError, SHOTS_PER_DAY, SHOTS_PER_MINUTE, type ShotAsk, type ShotPicture } from './shots.js'
 import { callerKeys, inboxOf, mayAsk } from './caller.js'
 import { accountOf, LINK_KEPT_MS, makeCode, OtherWay, takeCode } from './signInLink.js'
-import { mayResend, codeLink, isAddress, ownLink, readSignInAsk, SIGN_IN_A_DAY, SignInError, signInMail, type SignInMail } from './signInMail.js'
+import { mayResend, codeLink, isAddress, readSignInAsk, SIGN_IN_A_DAY, SignInError, signInMail, type SignInMail } from './signInMail.js'
 import { type Lang, langOf, readWaitlistBody, WaitlistError, waitlistNotice, type WaitlistEntry } from './waitlist.js'
 
 initializeApp()
@@ -41,8 +41,7 @@ const AI_KEY_SECRET = defineSecret('AI_KEY_SECRET')
 // OPENAI_API_BASE is set only in functions/.env.local, for emulator tests against a fake OpenAI; never deployed.
 const OPENAI = process.env.OPENAI_API_BASE ?? 'https://api.openai.com/v1'
 // The app (north-star.atem-lab.com, D-430), the site (atem-lab.com: the waitlist) and local dev servers.
-// atahankilc.github.io only until the repo's move to the atem-lab org is live.
-const ORIGINS = [/^https:\/\/(www\.|north-star\.)?atem-lab\.com$/, /^https:\/\/atahankilc\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1):\d+$/]
+const ORIGINS = [/^https:\/\/(www\.|north-star\.)?atem-lab\.com$/, /^http:\/\/(localhost|127\.0\.0\.1):\d+$/]
 
 type AiConfig = { hasKey?: boolean; keyHint?: string; access?: Access; allowed?: string[]; allowedModels?: string[]; limits?: { person?: number; total?: number } }
 
@@ -671,8 +670,7 @@ export const sendSignInLink = onCall({ cors: ORIGINS, maxInstances: 4, secrets: 
   if (!may || !(await underLimit('signin', SIGN_IN_A_DAY))) throw new HttpsError('resource-exhausted', BUSY_NOW)
   let link: string
   try {
-    // A page from before D-537 can only use Firebase's code; it asks without `own`.
-    link = ask.own ? codeLink(await makeCode(db(), ask.email), ask.url) : ownLink(await getAuth().generateSignInWithEmailLink(ask.email, { url: ask.url, handleCodeInApp: true }), ask.url)
+    link = codeLink(await makeCode(db(), ask.email), ask.url)
   } catch (e) {
     logger.error('sign-in link not made', { code: (e as { code?: string }).code })
     throw new HttpsError('internal', LINK_NOT_SENT)

@@ -62,7 +62,7 @@ export function refreshUser() {
 // (docs/specs/sign-in.md §6), named in `VITE_SIGN_IN_WAYS` (`google,microsoft,email`).
 export const WAYS = new Set((import.meta.env.VITE_SIGN_IN_WAYS ?? 'google').split(','))
 
-// The address opened is a sign-in link: Firebase's own parameters on it, or our mail's `?signin=<code>` alone (D-504).
+// The address opened is a sign-in link: Firebase's own parameters on it, or our mail's `?signin=<code>` alone (D-537).
 const linkHere = () => {
   if (typeof location === 'undefined') return false
   const q = new URLSearchParams(location.search)
@@ -72,18 +72,6 @@ const linkHere = () => {
 export const ownCode = (href: string): string | null => {
   const code = new URL(href).searchParams.get('signin')
   return code?.startsWith('ns_') ? code : null
-}
-// Our mail's short link made whole again as Firebase's: its public key and the mode put back beside the code.
-function wholeLink(href: string): string {
-  const url = new URL(href)
-  const code = url.searchParams.get('signin')
-  const apiKey = firebase?.app.options.apiKey
-  if (!code || !apiKey || ownCode(href)) return href
-  url.searchParams.delete('signin')
-  url.searchParams.set('apiKey', apiKey)
-  url.searchParams.set('oobCode', code)
-  url.searchParams.set('mode', 'signIn')
-  return url.href
 }
 // While a link is being used, the listener's first "nobody" is not the answer: sign-in stays loading until it's done.
 let finishing = false
@@ -114,7 +102,7 @@ export function startAuth() {
   if (started || !firebase) return
   started = true
   if (linkHere()) {
-    linkHref = wholeLink(location.href)
+    linkHref = location.href
     void finishLinkSignIn()
   }
   // Back from a sign-in page: what went wrong, if it did, is read by the sign-in ways' code (signInWays.ts).

@@ -133,7 +133,7 @@ export const keptAddress = (now = Date.now()): string | null => {
 }
 
 // Sends the link. It comes back to `next` (the page to go on to after signing in: D-473), on this site. The built app
-// asks our server (`sendSignInLink`, D-504): Firebase makes the link there and our own mail carries it, from atem-lab.com
+// asks our server (`sendSignInLink`, D-504, D-537): it makes the link and our own mail carries it, from atem-lab.com
 // in North Star's words (German to a browser in German). Dev, the emulators and Firebase in memory keep Firebase's own
 // mail, which they write down instead of sending (signInDev.ts).
 const ownMail = () => import.meta.env.PROD && !useEmulators && !backendChosen()
@@ -146,7 +146,7 @@ export async function sendLink(email: string, next = '/') {
     // A refusal comes back in the server's own words (an address that looks wrong, too many links just now).
     const lang = navigator.language.toLowerCase().startsWith('de') ? 'de' : 'en'
     try {
-      await callFunction('sendSignInLink', { email: address, url, lang, own: true }, 'The link couldn’t be sent. Try again.')
+      await callFunction('sendSignInLink', { email: address, url, lang }, 'The link couldn’t be sent. Try again.')
     } catch (e) {
       throw new ServerSaid((e as Error).message)
     }

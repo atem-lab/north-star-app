@@ -1,5 +1,5 @@
-// The sign-in link's mail (D-504, docs/specs/sign-in.md §2): Firebase makes the link (the admin SDK's
-// generateSignInWithEmailLink), we write the mail and Resend sends it from atem-lab.com, so it says North Star and
+// The sign-in link's mail (D-504, docs/specs/sign-in.md §2): the link is our own
+// (signInLink.ts, D-537), we write the mail and Resend sends it from atem-lab.com, so it says North Star and
 // ATEM in our own words and look instead of Firebase's default sender. The look is "Paper" (picked from
 // `.demo/signin-mail/`): white, black ink, a black square button, the name with North Star's colour cursor. Built here
 // without Firebase so it's tested (tests/unit/signInMail.test.ts); index.ts checks, counts and sends.
@@ -46,19 +46,18 @@ export function backTo(url: string, dev: boolean): string | null {
 
 export class SignInError extends Error {}
 
-// `own`: the page asking can use our own code (D-537).
-export type SignInAsk = { email: string; url: string; lang: Lang; own: boolean }
+export type SignInAsk = { email: string; url: string; lang: Lang }
 
 export const isAddress = (email: string) => email.trim().length <= SIGN_IN_EMAIL_MAX && EMAIL.test(email.trim())
 
 export function readSignInAsk(body: unknown, dev = false): SignInAsk {
-  const { email, url, lang, own } = (body ?? {}) as Record<string, unknown>
+  const { email, url, lang } = (body ?? {}) as Record<string, unknown>
   if (typeof email !== 'string') throw new SignInError('Type your email address.')
   const clean = email.trim()
   if (!isAddress(clean)) throw new SignInError('That address doesn’t look right.')
   const back = typeof url === 'string' && url.length <= 2000 ? backTo(url, dev) : null
   if (!back) throw new SignInError('The link can’t lead there.')
-  return { email: clean, url: back, lang: lang === 'de' ? 'de' : 'en', own: own === true }
+  return { email: clean, url: back, lang: lang === 'de' ? 'de' : 'en' }
 }
 
 // The way back with our own code on it (signInLink.ts).
@@ -74,27 +73,6 @@ export function mayResend(sentAt: number[], now: number): { ok: boolean; kept: n
   const last = kept.at(-1)
   const ok = kept.length < SIGN_IN_AN_HOUR && (last === undefined || now - last >= SIGN_IN_GAP_MS)
   return { ok, kept }
-}
-
-// The link on our own address (D-504, after Microsoft 365 quarantined Firebase's as phishing: a mail from atem-lab.com
-// leading to firebaseapp.com looks spoofed). Firebase's link only passes through its page to the way back with
-// `apiKey`, `oobCode`, `mode` and `lang` added; we write that address ourselves, so the mail leads straight to the app,
-// which reads those (finishLink, signInWays.ts). A link that isn't Firebase's sign-in link stays as it was.
-export function ownLink(firebaseLink: string, backTo: string): string {
-  try {
-    const outer = new URL(firebaseLink)
-    const inner = new URL(outer.searchParams.get('link') ?? firebaseLink)
-    const q = inner.searchParams
-    const [apiKey, oobCode, mode] = [q.get('apiKey'), q.get('oobCode'), q.get('mode')]
-    if (!apiKey || !oobCode || mode !== 'signIn' || q.get('tenantId')) return firebaseLink
-    // Only the code: the app puts back what Firebase's own link carries (its public key, the mode), so the mail holds
-    // one short link with nothing in it that reads as a key (Outlook.com junked the long one, D-504).
-    const own = new URL(backTo)
-    own.searchParams.set('signin', oobCode)
-    return own.href
-  } catch {
-    return firebaseLink
-  }
 }
 
 const WORDS = {
