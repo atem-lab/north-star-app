@@ -72,10 +72,11 @@ _Q-044 (the agent's inner screen) was answered by D-535: the user's own picks fr
 
 _Q-045 (media M5: a site's picture, kept over time) was answered by D-526: the user took the recommendations._
 
-### Q-046 · soon · Founder like the other bundles: how
-The user, 2026-12-23: why are Founder's six fixed, shouldn't it behave like the other bundles? The plan,
-docs/specs/founder-bundle.md: (A) the six keep their ids and become the workspace's type documents
-(`cardTypes/{customer}`), the code's built-in parts under them, no card or link touched, the live move six small
-documents a workspace; (B) new `ct-` ids with everything rewritten; (C) a patch document. **Recommendation:** A, the
-built-in parts (evidence, `≈ our`, criteria, regions, profile, templates) shown as built in and not removable, the six
-written into every workspace that tests an idea or has their cards, before the two windows' UI pass. Its §6 asks.
+### Q-046 · soon · Bundles as data, Founder one of them
+The user, 2026-12-23/25: Founder fixed is wrong; no feature may be Founder's alone, any bundle may use any; a bundle
+brings card types, setups, words and one day skills; people will make their own and later share them (a marketplace;
+sharing later). The plan, docs/specs/founder-bundle.md: phase 1 abilities for every type (choices and link fields,
+field groups, judged on, compared with, one confidence rule), phase 2 the bundle format with setups and words
+(installed by one op, recorded in `bundles/{id}`), phase 3 skills in bundles with their limits, phase 4 Founder as
+data (ids kept, a reversible live move), phase 5 sharing later. **Recommendation:** skills as phase 3, all before the
+two windows' UI pass, Settings' page called bundles, a preview on a port before phase 2. Its §8 asks.
