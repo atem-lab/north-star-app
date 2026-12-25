@@ -1009,4 +1009,47 @@ name: 'media 23 a piece beside the canvas stands still at the window’s right e
       if (over.length) throw new Error(`a kind’s word runs into the name: ${over.join(', ')}`)
     },
   },
+  {
+    name: 'media 28 a recording made in the app holds the sound the microphone gave: its wave moves while it records, and the file is not silent',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      await f.click('[aria-label="Add to the canvas"]')
+      await f.until('the menu', () => f.read(() => !!document.querySelector('[data-key="record"]')))
+      await f.tick(400)
+      await f.click('[data-key="record"]')
+      const bar = () => f.read(() => document.querySelector('[data-foot-bar]')?.innerText.replace(/\s+/g, ' ') ?? null)
+      const secs = async () => Number(/0:(\d\d)/.exec((await bar()) ?? '')?.[1] ?? -1)
+      await f.until('three seconds of it', async () => (await secs()) >= 3, 15000)
+      // The wave's path (Wave.tsx): a flat one has one height all along.
+      const wave = await f.read(() => (document.querySelector('[data-foot-bar] [data-live] path')?.getAttribute('d') ?? '').match(/-?\d+(\.\d+)?/g) ?? [])
+      if (new Set(wave.filter((_, i) => i % 2 === 1)).size < 3) throw new Error(`the wave is flat while it records: ${wave.slice(0, 16).join(' ')}`)
+      await f.read(() => [...document.querySelectorAll('[data-foot-bar] button')].find((b) => b.textContent === 'stop').setAttribute('data-stop', ''))
+      await f.click('[data-foot-bar] [data-stop]')
+      await f.until('its name to be typed', () => f.read(() => document.activeElement?.getAttribute('aria-label') === 'The recording’s name'))
+      await f.page.keyboard.press('Enter')
+      await f.until('on the canvas', async () => (await media(f)).length === 1)
+      await f.page.keyboard.press('0')
+      await f.tick(1500)
+      // The one player is out of the page (soundPlayer.ts): what it is given to play is heard as it plays.
+      await f.read(() => {
+        const play = HTMLMediaElement.prototype.play
+        HTMLMediaElement.prototype.play = function () {
+          window.__played = this.src
+          return play.call(this)
+        }
+      })
+      await f.click('[data-kind="media"] button[aria-label="play"]')
+      await f.until('it plays', async () => /0:0[1-9] \/ 0:0/.test((await bar()) ?? ''))
+      const loud = await f.read(async () => {
+        if (!window.__played) return 'nothing given to the player'
+        const sound = await (await fetch(window.__played)).arrayBuffer()
+        const data = (await new OfflineAudioContext(1, 1, 44100).decodeAudioData(sound)).getChannelData(0)
+        let most = 0
+        for (const v of data) most = Math.max(most, Math.abs(v))
+        return most
+      })
+      if (typeof loud !== 'number' || loud < 0.01) throw new Error(`the recording is silent: ${loud}`)
+    },
+  },
 ]
