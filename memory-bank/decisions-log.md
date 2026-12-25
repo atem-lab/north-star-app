@@ -9828,4 +9828,5 @@ form, the waitlist) is limited by caller too, by a keyed hash. A workspace's id 
 **Deployed 2026-12-25** (functions, Firestore's rules and index), a real link tried by the user on the built app.
 **Then** a separate review of the link: opening is limited by caller too, an IPv6 network counted whole, a link leads only
 to the app's own pages, addresses plain ASCII, Gmail's spellings one inbox.
-**Not yet:** that deployed; Email/Password off in the console (§9).
+**Deployed 2026-12-25**, and Email/Password switched off in the console that day (checked from outside: refused).
+**Not yet:** `sendSignInLink`'s old half (Firebase's own link, which no longer works) taken out.
