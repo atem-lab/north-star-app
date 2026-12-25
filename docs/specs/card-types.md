@@ -94,11 +94,11 @@ Field kinds, first set:
 | long text | text ≤ 20000 | the panel only, or the face cut to N lines |
 | number | number + a unit word | € / months / users |
 | choice | one of a list | each option may have a tone (a lamp on the face) |
-| choices | some of a list | as chips; regions are this, with their known names (D-145) as a special list |
+| choices | some of a list, ≤ 20 | built for made types (D-538 step 1.1): ticked among its values when it has some, else typed freely as tags (≤ 60 each), the words other cards hold offered; on the face one after another; a plane's filter has a column for it, a card staying when any of its values is picked; never in a list's rows; never turns. Regions are this, with their known names (D-145), and keep their own REGION column until D-538's phase 4 |
 | scale | a step 1..N with named steps | as the matrix's scale |
 | date | a day (`YYYY-MM-DD`) | built (D-536): said `in 5d`, `3w ago`, then its day |
 | money | a number in the workspace's currency | built (D-536): `€1,200`, `€18K`; the currency in Settings → general |
-| link | a URL | |
+| link | a URL | built for made types (D-538 step 1.1): only http or https, `acme.com` kept as `https://acme.com/`; the face says the site's name, the panel `open` in a new tab; turns into text |
 | check | yes / no | |
 | person | a member | as a task's "given to" |
 

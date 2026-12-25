@@ -14,6 +14,10 @@ export const OWN_TYPE_OPTIONS_MAX = 40
 // One of a choice's values (its own limit, not a tag's, though the same length today).
 export const OWN_TYPE_OPTION_MAX = 40
 export const OWN_TYPES_MAX = 30
+// A field of several values (D-538, `choices`): how many one card holds, and one of them typed freely (with given
+// values, OWN_TYPE_OPTION_MAX).
+export const CHOICES_MAX = 20
+export const CHOICE_MAX = 60
 // How many of a type's fields its card's face shows as rows (card-types.md §4.2), the rest in its panel.
 export const OWN_FACE_ROWS_MAX = 2
 // A type's list inside (phase 4.2, card-types.md §3.3): a row's fields besides its name, and the rows one card holds.

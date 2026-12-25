@@ -3,8 +3,8 @@
 // and changes the types: every card write needs this, only the card types window and the agent need that. Pure.
 import { findType, type CardTypeDef, type TypeField } from '../model/cardTypes'
 import { isOwnTypeId, readNumber } from '../model/ownTypes'
-import { CURRENCIES, readDate } from '../model/values'
-import { LONG_TEXT_MAX, PACKAGE_MEMBERS_MAX, TAG_MAX, TAGS_MAX, TITLE_MAX } from '../model/limits'
+import { CURRENCIES, readDate, webAddress } from '../model/values'
+import { CHOICE_MAX, CHOICES_MAX, LONG_TEXT_MAX, PACKAGE_MEMBERS_MAX, TAG_MAX, TAGS_MAX, TITLE_MAX } from '../model/limits'
 import { kept, norm } from '../model/words'
 import type { AnyType } from '../model/cards'
 import { DELETE, isDelete, type Delete } from './types'
@@ -16,18 +16,29 @@ const MONEY_SIGNS = new RegExp(`[€$£₺¥]|(?<![A-Za-z])(?:${CURRENCIES.join(
 
 // A workspace's own type's fields as given (by label or key) read into `values.<key>` changes: a value as its field
 // holds it, or DELETE for one cleared ('' or null). A field the type hasn't, a label two fields share, a number that
-// isn't one or a value a choice hasn't, refused with why.
-export function ownValues(op: string, def: Pick<CardTypeDef, 'name' | 'fields'>, given: Record<string, unknown>): Record<string, string | number | Delete> {
+// isn't one, a value a choice hasn't or an address that isn't one, refused with why. Several values (D-538) come as a
+// list or as words between commas, the whole list each time.
+export function ownValues(op: string, def: Pick<CardTypeDef, 'name' | 'fields'>, given: Record<string, unknown>): Record<string, string | number | string[] | Delete> {
   const byKey = new Map(def.fields.map((x) => [x.key, x]))
   const byLabel = new Map<string, TypeField | null>()
   for (const x of def.fields) byLabel.set(norm(x.label), byLabel.has(norm(x.label)) ? null : x)
-  const out: Record<string, string | number | Delete> = {}
+  const out: Record<string, string | number | string[] | Delete> = {}
   for (const [k, v] of Object.entries(given)) {
     const field = byKey.get(k) ?? byLabel.get(norm(k))
     if (field === null) refuse(op, `${def.name} has two fields called "${k}"`, `name it by its key: ${def.fields.filter((x) => norm(x.label) === norm(k)).map((x) => x.key).join(' or ')}`)
     if (!field) refuse(op, `${def.name} has no field "${k}"`, def.fields.length ? `its fields: ${def.fields.map((x) => x.label).join(', ')}; anything else goes in notes` : 'it has no fields: put it in notes')
-    if (v === null || v === undefined || (typeof v === 'string' && !v.trim())) {
+    if (v === null || v === undefined || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length)) {
       out[field.key] = DELETE
+      continue
+    }
+    if (field.kind === 'choices') {
+      out[field.key] = severalOf(op, def.name, field, v)
+      continue
+    }
+    if (field.kind === 'link') {
+      const href = webAddress(v)
+      if (href === null) refuse(op, `"${String(v)}" isn't a web address for ${field.label}`, 'an address as acme.com or https://acme.com/pricing; leave it empty to clear it')
+      out[field.key] = href
       continue
     }
     if (field.kind === 'date') {
@@ -47,6 +58,20 @@ export function ownValues(op: string, def: Pick<CardTypeDef, 'name' | 'fields'>,
       out[field.key] = pick
     } else out[field.key] = String(v).slice(0, field.kind === 'long' ? LONG_TEXT_MAX : TITLE_MAX)
   }
+  return out
+}
+
+// Several values as given: a list, or words between commas; each once (as typed, `norm`), at most CHOICES_MAX. With given
+// values each must be one of them, spelt as the type spells it; else each is a word of its own within CHOICE_MAX.
+function severalOf(op: string, typeName: string, field: TypeField, v: unknown): string[] {
+  const words = (Array.isArray(v) ? v.map(String) : String(v).split(',')).map((w) => w.trim()).filter(Boolean)
+  const out: string[] = []
+  for (const w of words) {
+    const word = field.options?.length ? field.options.find((o) => norm(o) === norm(w)) : kept(w, CHOICE_MAX)
+    if (!word) refuse(op, `"${w}" isn't one of ${typeName}'s ${field.label}`, `any of: ${(field.options ?? []).join(', ')}`)
+    if (!out.some((x) => norm(x) === norm(word))) out.push(word)
+  }
+  if (out.length > CHOICES_MAX) refuse(op, `${field.label} holds at most ${CHOICES_MAX} values`, 'keep the ones that matter')
   return out
 }
 

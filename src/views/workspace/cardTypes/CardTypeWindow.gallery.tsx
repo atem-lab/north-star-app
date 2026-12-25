@@ -94,6 +94,17 @@ const ACCOUNT: CardTypeDoc = {
   ],
 }
 
+// A lead with several values given to tick, several typed freely and a site (D-538, founder-bundle.md §8 step 1.1).
+const LEAD: CardTypeDoc = {
+  id: 'ct-lead', name: 'Lead', tone: 'fuchsia', createdAt: 4,
+  fields: [
+    { key: 'channels', label: 'Channels', kind: 'choices', options: ['email', 'phone', 'events'], show: 'face' },
+    { key: 'markets', label: 'Markets', kind: 'choices', show: 'face' },
+    { key: 'site', label: 'Site', kind: 'link', show: 'panel' },
+  ],
+}
+const LEAD_CARD = { id: 'lead-1', type: 'ct-lead', title: 'Bakery Lenz', pieceId: 'p', x: 0, y: 0, values: { channels: ['email', 'events'], markets: ['Germany'], site: 'https://www.example.com' } } as unknown as Card
+
 // A type written by hand outside the app: a field that is nothing, a choice whose values are one string, an unknown kind.
 const CRAFTED = { ...REVENUE, fields: [null, { key: 'kind', label: 'Kind', kind: 'choice', options: 'sales,ads' }, { key: 'size', label: 'Size', kind: 'weird' }] } as unknown as CardTypeDoc
 
@@ -125,6 +136,7 @@ export default example({
     'one with a stage (D-536): its field ticked, each value’s meaning': () => <Editable first="ct-deal" start={[DEAL]} cards={[DEAL_CARD]} />,
     'one that counts (D-536): open deals and their worth, worked out': () => <Editable first="ct-account" start={[DEAL, ACCOUNT]} />,
     'one with parts (D-536 step 4): made of smaller ones': () => <Editable first="ct-deal" start={[{ ...DEAL, parts: true }, ACCOUNT]} />,
+    'one with several values and a site (D-538)': () => <Editable first="ct-lead" start={[LEAD]} cards={[LEAD_CARD]} />,
     'a type written by hand, read safely': () => <Editable first="ct-revenue" start={[CRAFTED]} />,
   },
 })

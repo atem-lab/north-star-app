@@ -62,7 +62,7 @@ import { Button } from '../../../ui/primitives/Button'
 import { Choice } from '../../../ui/primitives/Choice'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import { isOwnTypeId, OWN_LIST, rowName, type ListRow } from '../../../model/ownTypes'
-import { OWN_LIST_ROWS_MAX, PACKAGE_MEMBERS_MAX, VALUE_MAX } from '../../../model/limits'
+import { CHOICE_MAX, CHOICES_MAX, OWN_LIST_ROWS_MAX, PACKAGE_MEMBERS_MAX, VALUE_MAX } from '../../../model/limits'
 import { AddField } from '../../../ui/primitives/AddField'
 import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { Field } from '../../../ui/primitives/Field'
@@ -73,7 +73,9 @@ import { aType, hasField, holderTypes, linkFits, ownTypes, panelOf, typeCan, typ
 import { ALIGNS, alignTo, spreadTo } from '../../../model/layout'
 import { playFrom } from '../documents/playing'
 import { clock, firstName, plural, leadingNumber } from '../../../model/words'
-import { currencyNow } from '../../../model/values'
+import { currencyNow, siteWord } from '../../../model/values'
+import { Options } from '../../../ui/patterns/Options'
+import type { CardValue } from '../../../model/cards'
 import { ago } from '../../../ui/foundation/ago'
 import { cardRefsAsText } from '../../../model/cardRefs'
 import { TagList } from './TagList'
@@ -410,7 +412,7 @@ function Holds({ card, cards, editor }: P) {
 // A section of the type's own choice fields, a row each (a feature's plan D-138, a package's rating D-239): its values
 // from the field, picked or cleared in place.
 function FieldsSection({ name, fields, card, editor }: P & { name: string; fields: readonly string[] }) {
-  const { wid } = useWs()
+  const { wid, cards } = useWs()
   const own = typeDef(card.type).fields
   return (
     <FieldRows
@@ -423,7 +425,9 @@ function FieldsSection({ name, fields, card, editor }: P & { name: string; field
         // A workspace's own type (D-502): its values by key in `values`; a choice picked, the rest typed in place.
         if (isOwnTypeId(card.type)) {
           const now = card.values?.[key]
-          return [{ key, word, has: now !== undefined && now !== '', value: (fresh: boolean) => <OwnValue f={f} now={now} editor={editor} fresh={fresh} onSave={(v) => updateCardValues(wid, card, { [key]: v }, `${f.label} of`)} /> }]
+          // Several words typed freely (D-538) are offered the words other cards of the type hold.
+          const suggest = f.kind === 'choices' && !f.options?.length ? [...new Set(cards.flatMap((c) => (c.type === card.type && Array.isArray(c.values?.[key]) ? (c.values![key] as string[]) : [])))] : undefined
+          return [{ key, word, has: now !== undefined && now !== '' && !(Array.isArray(now) && !now.length), value: (fresh: boolean) => <OwnValue f={f} now={now} editor={editor} fresh={fresh} suggest={suggest} onSave={(v) => updateCardValues(wid, card, { [key]: v }, `${f.label} of`)} /> }]
         }
         const now = (card as Record<string, unknown>)[key] as string | undefined
         return [{ key, word, has: !!now, value: () => <Choice bare clearable options={[...(f.options ?? [])]} value={now} disabled={!editor} label={f.label} onChange={(v) => void updateCard(wid, card, { [key]: v }, `${f.label} of`)} /> }]
@@ -434,9 +438,28 @@ function FieldsSection({ name, fields, card, editor }: P & { name: string; field
 
 // One value of a workspace's own type's field, a card's or a list row's (D-502, phase 4.2): a choice picked, the rest
 // typed in place; '' clears it. `onSave` gives back its write: a value refused (not a number) goes back to what is kept.
-function OwnValue({ f, now, editor, fresh, onSave }: { f: TypeField; now: string | number | undefined; editor: boolean; fresh?: boolean; onSave: (v: string) => unknown }) {
+// Several values (D-538): ticked among the type's given values, else words added and taken off as tags are; an address
+// typed, and opened in a new tab from beside it (a viewer: its site's name, opening it).
+function OwnValue({ f, now, editor, fresh, suggest, onSave }: { f: TypeField; now: CardValue | undefined; editor: boolean; fresh?: boolean; suggest?: string[]; onSave: (v: string | string[]) => unknown }) {
+  const [draft, setDraft] = useState<string | null>(null)
   // A choice whose values aren't given yet: nothing to pick until its type has some.
   if (f.kind === 'choice' && !f.options?.length) return <span className={styles.noValues}>no values yet: give them in its type</span>
+  if (f.kind === 'choices') {
+    const held = Array.isArray(now) ? now : typeof now === 'string' && now ? [now] : []
+    if (f.options?.length) return <Options pick="many" label={f.label} options={f.options.map((o) => ({ value: o, label: o, disabled: !editor }))} values={held.filter((h) => f.options!.includes(h))} onChange={(next) => onSave(f.options!.filter((o) => next.includes(o)))} />
+    return <TagList items={held} editor={editor} word={f.label.toLowerCase()} hash={false} max={CHOICE_MAX} room={CHOICES_MAX} suggest={suggest?.filter((s) => !held.includes(s))} inlineAdd draft={draft} onDraft={setDraft} onAdd={(w) => onSave([...held, w])} onRemove={(w) => onSave(held.filter((x) => x !== w))} />
+  }
+  if (f.kind === 'link') {
+    const href = typeof now === 'string' && now ? now : undefined
+    if (!editor) return href ? <Button link href={href} away>{siteWord(href)}</Button> : <span className={styles.noValues}>—</span>
+    return (
+      <span className={styles.linkValue}>
+        <CommitField quiet size="sm" className={styles.field} autoFocus={fresh} line value={href ?? ''} onSave={onSave} label={f.label} maxLength={URL_MAX} placeholder="an address, as acme.com" />
+        {href && <Button href={href} away>open</Button>}
+      </span>
+    )
+  }
+  if (Array.isArray(now)) return <span className={styles.noValues}>{now.join(', ')}</span>
   if (f.options?.length) return <Choice bare clearable options={[...f.options]} value={now === undefined ? undefined : String(now)} disabled={!editor} label={f.label} onChange={(v) => onSave(v ?? '')} />
   // Long text keeps its line breaks and grows with them, up to what the op keeps (LONG_TEXT_MAX).
   if (f.kind === 'long') return <CommitField quiet size="sm" className={styles.field} autoFocus={fresh} enter="shift" rows={2} value={now === undefined ? '' : String(now)} onSave={onSave} label={f.label} readOnly={!editor} maxLength={LONG_TEXT_MAX} />
@@ -481,7 +504,7 @@ function OwnList({ card, editor }: P) {
                     {fields.map((f) => (
                       <Fragment key={f.key}>
                         <span className={styles.word}>{f.label.toLowerCase()}</span>
-                        <OwnValue f={f} now={r.values[f.key]} editor={editor} onSave={(v) => updateListRowValues(wid, r.id, { values: { [f.key]: v } })} />
+                        <OwnValue f={f} now={r.values[f.key]} editor={editor} onSave={(v) => updateListRowValues(wid, r.id, { values: { [f.key]: Array.isArray(v) ? v.join(', ') : v } })} />
                       </Fragment>
                     ))}
                   </div>

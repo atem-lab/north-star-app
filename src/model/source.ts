@@ -7,7 +7,7 @@ import { OWN_TYPE_NAME_MAX } from './limits'
 import { isOwnTypeId } from './ownTypes'
 import { kept } from './words'
 import { typesInOrder } from './cardTypes'
-import { fieldAt, isOwnRef, ownValue, type OwnRef } from './cardFields'
+import { fieldAt, isOwnRef, ownList, type OwnRef } from './cardFields'
 
 export const RULE_FIELDS = ['plane', 'type', 'status', 'tag', 'title'] as const
 // One of those, or a choice of a workspace's own type (`ct-revenue:decision`, card-types.md §8).
@@ -67,8 +67,11 @@ function meets(c: Card, r: Rule) {
       hit = !words || c.title.toLowerCase().includes(words)
       break
     }
-    default:
-      hit = v.includes(String(ownValue(c, r.field) ?? ''))
+    default: {
+      // Several values (D-538) match when any of them is named; none held is ''.
+      const held = ownList(c, r.field)
+      hit = held.length ? held.some((x) => v.includes(x)) : v.includes('')
+    }
   }
   return r.not ? !hit : hit
 }

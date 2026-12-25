@@ -168,7 +168,7 @@ these limits from phase 3, so others' can't do more later:
 Each step is committed alone and checked before the next. Deploys and pushes are asked first.
 
 **Phase 1: abilities for every type** (nothing about Founder changes yet; each step is useful to every type):
-1. The `choices` and `link` field kinds, and a plane's filter by any choice or choices field (REGION one of them).
+1. The `choices` and `link` field kinds, and a plane's filter by any choice or choices field (REGION one of them). **Built 2026-12-25** (card-types.md's field table; REGION keeps its own column, with its places counting inside bigger ones, until phase 4 moves the six into data).
 2. Field groups in a type's panel.
 3. **Judged on:** any type lists criteria, a matrix unfolds them, cells read from them.
 4. **Compared with:** any type's list matched to another type's cards, with `≈ ours` on both sides.

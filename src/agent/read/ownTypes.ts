@@ -66,7 +66,8 @@ export function fieldsSaid(c: Card, own: ReadonlyMap<string, CardTypeDef>, o: { 
     .flatMap((f) => {
       const v = c.values?.[f.key]
       // Money exact, with the workspace's currency (D-536): the agent compares and adds, never reads `€18K`.
-      return v === undefined || v === null || v === '' ? [] : [`${oneLine(f.label, 30)} ${oneLine(String(v), o.max ?? 40)}${f.kind === 'money' && typeof v === 'number' ? ` ${currencyNow()}` : ''}`]
+      // Several values one after another (D-538).
+      return v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length) ? [] : [`${oneLine(f.label, 30)} ${oneLine(Array.isArray(v) ? v.join(', ') : String(v), o.max ?? 40)}${f.kind === 'money' && typeof v === 'number' ? ` ${currencyNow()}` : ''}`]
     })
 }
 

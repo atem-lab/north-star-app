@@ -36,6 +36,12 @@ export function ownFields(choices = false): FieldAt[] {
   return inFlow(ownTypes()).flatMap((type) => type.fields.filter((f) => !f.given && (!choices || (f.kind === 'choice' && !!f.options?.length))).map((field) => ({ ref: ownRef(type.id, field.key), type, field })))
 }
 
+// What a plane's filter narrows by (D-538): a choice with values to pick from, and any field of several values (its
+// given values, or those its cards hold).
+export function filterFields(): FieldAt[] {
+  return ownFields().filter((at) => (at.field.kind === 'choice' && !!at.field.options?.length) || at.field.kind === 'choices')
+}
+
 export const GONE_FIELD = 'a field that is gone'
 // What a field is called where it's used: its label (`Price`), or with its type (`Revenue · Price`) where several
 // types' fields stand together.
@@ -45,12 +51,21 @@ export const fieldFullName = (ref: string): string => {
   return at ? `${at.type.name} · ${at.field.label}` : fieldName(ref)
 }
 
-// What a card holds in an own type's field: only a card of that type holds anything in it.
+// What a card holds in an own type's field: only a card of that type holds anything in it. Several values (D-538) read
+// as their words one after another, as a table's cell or a sort takes them; `ownList` gives them apart.
 export function ownValue(c: Card | undefined, ref: string): string | number | undefined {
   if (!c || !isOwnRef(ref)) return undefined
   const [id, key] = partsOf(ref)
   const v = c.type === id ? c.values?.[key] : undefined
+  if (Array.isArray(v)) return v.length ? v.join(', ') : undefined
   return typeof v === 'number' || (typeof v === 'string' && v) ? v : undefined
+}
+// Its values one by one: several as they are, one as a list of it, none empty.
+export function ownList(c: Card | undefined, ref: string): string[] {
+  if (!c || !isOwnRef(ref)) return []
+  const [id, key] = partsOf(ref)
+  const v = c.type === id ? c.values?.[key] : undefined
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : typeof v === 'string' && v ? [v] : typeof v === 'number' ? [String(v)] : []
 }
 
 // What it sorts by: a number by its size, a choice by its place among its values, words in lower case; '' is empty.

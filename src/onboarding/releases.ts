@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-25-several-values',
+    date: '2026-12-25',
+    title: 'Several values and links',
+    items: [
+      // D-538 step 1.1: a made type's field may hold several values, or a web address; a plane's filter narrows by them.
+      { title: 'Several values, and a link', tab: 'fields', line: 'A field of a type you made can hold several values, picked or typed freely, or a web address. The plane’s filter narrows by them.', scene: 'card-type-make', lessons: ['card-types'] },
+    ],
+  },
+  {
     id: '2026-12-23-card-depth',
     date: '2026-12-23',
     title: 'Cards that count',

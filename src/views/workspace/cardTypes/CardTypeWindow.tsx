@@ -16,7 +16,7 @@ import { FIELD_KIND_SAID, sampleCard } from '../../../model/typeSample'
 import { PlaneCard } from '../cards/PlaneCard'
 import { factsOf } from '../../../model/cardFacts'
 import { CARD } from '../../../model/cards'
-import { FIELD_PLACES, fieldsMax, listOf, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TESTED_ROLES, matchedListOf, ownTypeDef, givenFields, PLAN_KEYS, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
+import { FIELD_PLACES, ROW_FIELD_KINDS, fieldsMax, listOf, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TESTED_ROLES, matchedListOf, ownTypeDef, givenFields, PLAN_KEYS, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
 import { TypeIcon } from '../../../ui/icons/types'
 import { TypeMark } from '../cards/TypeMark'
 import { TypeMap } from './TypeMap'
@@ -312,7 +312,7 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, keep, remove 
   const use = typeUse(cards, doc.id)
   const def = ownTypeDef(doc)
   // What it is given (a plan's three, a status) comes with its ticks (below), not among the ones it names.
-  const fields: FieldShown[] = def.fields.filter((f) => !f.given).map((f) => ({ key: f.key, label: f.label, kind: f.kind as OwnFieldKind, show: def.face.rows.includes(f.key) || (def.stage?.key === f.key && def.face.head === f.key) ? 'face' : 'panel', ...(f.kind === 'choice' ? { options: f.options ?? [] } : {}) }))
+  const fields: FieldShown[] = def.fields.filter((f) => !f.given).map((f) => ({ key: f.key, label: f.label, kind: f.kind as OwnFieldKind, show: def.face.rows.includes(f.key) || (def.stage?.key === f.key && def.face.head === f.key) ? 'face' : 'panel', ...(f.kind === 'choice' || f.kind === 'choices' ? { options: f.options ?? [] } : {}) }))
   // What's typed in it as stored, read safely (a crafted write may hold anything).
   const plural = typeof doc.plural === 'string' ? doc.plural : ''
   const tone = (OWN_TONES as readonly string[]).includes(doc.tone) ? (doc.tone as (typeof OWN_TONES)[number]) : undefined
@@ -420,11 +420,12 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, keep, remove 
               >
                 <Choice label={`Where ${f.label} shows`} bare boxed options={FIELD_PLACES} value={f.show} onChange={(show) => change({ place: [{ key: f.key, show }] })} disabled={f.show === 'panel' && onFace >= OWN_FACE_ROWS_MAX} />
               </Row>
-              {kind === 'choice' && (
-                <Row wide label="its values" hint="Commas between them.">
+              {(kind === 'choice' || (kind === 'choices' && !!f.options?.length)) && (
+                <Row wide label="its values" hint={kind === 'choices' ? 'Commas between them; a card ticks any of them.' : 'Commas between them.'}>
                   <CommitField line label={`${f.label}'s values`} value={(f.options ?? []).join(', ')} onSave={(v) => values(i, v)} />
                 </Row>
               )}
+              {kind === 'choices' && !f.options?.length && <Note>Its words are typed on each card, as tags are; the plane's filter lists the ones in use.</Note>}
               {kind === 'choice' && <StageRows name={def.plural} field={f} stage={def.stage?.key === f.key ? def.stage : undefined} change={change} />}
             </div>
           )
@@ -706,8 +707,10 @@ function ListForm({ doc, cards, rows, change, ask }: { doc: CardTypeDoc; cards: 
 }
 
 // A new field: its name and its kind (which stays: a field's kind changes later, step 3.4); a choice its values too,
-// so it never stands with nothing to pick.
+// so it never stands with nothing to pick; several values may have some (D-538), else their words are typed on each
+// card. A list's row holds one value a field, so never several.
 function AddRow({ what = 'the type', onAdd }: { what?: string; onAdd: (label: string, kind: OwnFieldKind, options: string[]) => void }) {
+  const kinds = what === 'the type' ? KIND_OPTIONS : ROW_FIELD_KINDS
   const [label, setLabel] = useState('')
   const [kind, setKind] = useState<OwnFieldKind>('text')
   const [values, setValues] = useState('')
@@ -715,7 +718,7 @@ function AddRow({ what = 'the type', onAdd }: { what?: string; onAdd: (label: st
   const ready = !!label.trim() && (kind !== 'choice' || options.length > 0)
   const add = () => {
     if (!ready) return
-    onAdd(label.trim(), kind, kind === 'choice' ? options : [])
+    onAdd(label.trim(), kind, kind === 'choice' || kind === 'choices' ? options : [])
     setLabel('')
     setValues('')
   }
@@ -733,11 +736,11 @@ function AddRow({ what = 'the type', onAdd }: { what?: string; onAdd: (label: st
         }
         hint={FIELD_KIND_SAID[kind]}
       >
-        <Choice label={what === 'the type' ? "The new field's kind" : `The new field's kind for ${what}`} bare boxed options={KIND_OPTIONS} value={kind} onChange={setKind} />
+        <Choice label={what === 'the type' ? "The new field's kind" : `The new field's kind for ${what}`} bare boxed options={kinds} value={kind} onChange={setKind} />
       </Row>
-      {kind === 'choice' && (
-        <Row wide label="its values" hint="Commas between them.">
-          <Field look="bare" label={what === 'the type' ? "The new field's values" : `The new field's values for ${what}`} placeholder="low, medium, high" value={values} onChange={setValues} onEnter={add} />
+      {(kind === 'choice' || kind === 'choices') && (
+        <Row wide label="its values" hint={kind === 'choices' ? 'Commas between them; left empty, words are typed on each card.' : 'Commas between them.'}>
+          <Field look="bare" label={what === 'the type' ? "The new field's values" : `The new field's values for ${what}`} placeholder={kind === 'choices' ? 'email, phone, events' : 'low, medium, high'} value={values} onChange={setValues} onEnter={add} />
         </Row>
       )}
     </>

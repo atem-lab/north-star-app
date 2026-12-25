@@ -412,6 +412,19 @@
   margin-left: auto;
 }
 
+/* An address typed in place, `open` beside it (an own type's link field, D-538). */
+.linkValue {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.linkValue > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
 /* A choice field with no values given yet (an own type's, D-499): said, nothing to pick. */
 .noValues {
   color: var(--fg-dim);

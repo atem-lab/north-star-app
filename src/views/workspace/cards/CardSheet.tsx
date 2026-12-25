@@ -1,6 +1,7 @@
 // A card on a deck (D-252, D-268, D-358, D-409): a sheet as a task's, on the bare card face lightly tinted in its type. Its
 // type a badge and its priority on top, its title (Inter, up to three lines), then how sure we are (`◆ high`, `! broken`
 // magenta) and the values it has other than the columns' own.
+import { valueText } from '../../../model/values'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import type { Card } from '../../../data/cards'
 import { typeCan, typeDef, typeWord } from '../../../model/cardTypes'
@@ -35,7 +36,8 @@ function ownShown(card: Card, shown: (f: string) => boolean): string[] {
   return def.face.rows
     .flatMap((k) => {
       const v = shown(ownRef(def.id, k)) ? ownValue(card, ownRef(def.id, k)) : undefined
-      return v === undefined ? [] : [`${def.fields.find((f) => f.key === k)!.label.toLowerCase()} ${v}`]
+      const f = def.fields.find((x) => x.key === k)!
+      return v === undefined ? [] : [`${f.label.toLowerCase()} ${valueText(f.kind, v)}`]
     })
     .slice(0, 2)
 }

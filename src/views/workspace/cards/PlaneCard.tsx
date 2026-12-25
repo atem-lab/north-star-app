@@ -141,7 +141,7 @@ function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, 
   const shown = def.face.rows.flatMap((key) => {
     const f = def.fields.find((x) => x.key === key)
     const v = card.values?.[key]
-    return f && v !== undefined && v !== '' ? [{ key, label: f.label, value: valueText(f.kind, v) }] : []
+    return f && v !== undefined && v !== '' && !(Array.isArray(v) && !v.length) ? [{ key, label: f.label, value: valueText(f.kind, v) }] : []
   })
   return (
     <>

@@ -153,7 +153,7 @@ describe('a type changed by steps (decision 5, #10, K2)', () => {
     expect(r({ drop: ['amount'], rename: [{ key: 'amount', label: 'Sum' }] }).message).toMatch(/dropped and changed/)
     expect(r({ drop: ['price'] }).message).toMatch(/no field price/)
     expect(r({ fields: [{ key: 'amount', label: 'Amount' }] }).message).toMatch(/by steps/)
-    expect(r({ choices: [{ key: 'amount', add: ['x'] }] }).message).toMatch(/isn't a choice/)
+    expect(r({ choices: [{ key: 'amount', add: ['x'] }] }).message).toMatch(/has no values to pick from/)
     expect(r({ choices: [{ key: 'stage', drop: ['maybe'] }] }).message).toMatch(/isn't one of/)
   })
 })

@@ -2,16 +2,17 @@
 // io/bundle.ts (which re-exports all of it) so the ops' validate can use it in node.
 import { stageOf, storedStage } from './stage'
 import { countsOf } from './counts'
-import { readDate } from './values'
+import { readDate, webAddress } from './values'
 import { isBundleId } from './packs'
 import { SHOT_SIDE_MAX, SHOT_WORDS_MAX, SHOTS_MAX } from './shots'
 import { CARD_TYPES, PRIORITIES, VALIDATIONS, type AnyType } from './cards'
 import { AVAILABILITIES, CARD_FIELDS, CELL_KINDS, COL_W, CONFIDENCES, CRITERION_SCORES, DOC_COLS, DOC_KINDS, DOC_LIMITS, EVIDENCE_KINDS, FIELDS, OWN_KINDS, TONES, TOTALS_AS, TOTALS_AT, UNFOLDS, STANCES, HEADING_SIZES, TEXT_SCALES, DOC_VIEWS, TIMELINE_ROWS, KANBAN_ROWS, BOX_TONES } from './shapes'
 import { bytesOf as bytes } from './notes'
 import { findType, typeDef, type CardTypeDef, type TypeField } from './cardTypes'
+import { norm } from './words'
 import { fromCardsDoc, toCardsDoc } from './cardMove'
-import { fieldsMax, isOwnTypeId, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, FIELD_PLACES, OWN_LIST, givenFields, ROW_NAME, storedLinks, TYPE_ICONS, type CardTypeDoc } from './ownTypes'
-import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX } from './limits'
+import { fieldsMax, isOwnTypeId, OWN_FIELD_KINDS, ROW_FIELD_KINDS, pickedFrom, OWN_ROLES, OWN_TONES, FIELD_PLACES, OWN_LIST, givenFields, ROW_NAME, storedLinks, TYPE_ICONS, type CardTypeDoc } from './ownTypes'
+import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX, CHOICES_MAX, CHOICE_MAX } from './limits'
 import { AUDIO_BYTES_MAX, FILE_BYTES_MAX, PEAKS_MAX, SITE_NAME_MAX, SPOKEN_LINES_MAX, SPOKEN_TEXT_MAX } from './limits'
 import { wordsIn, type SpokenLine } from './writeOut'
 import { FILE_TYPES, isFileKind } from './shapes'
@@ -131,7 +132,9 @@ export function cleanCardType(d: Raw, now: number) {
       if (!f || !key || !label || keys.has(key)) return []
       keys.add(key)
       const kind = oneOf(f.kind, OWN_FIELD_KINDS) ?? 'text'
-      return [compact({ key, label, kind, options: kind === 'choice' ? [...new Set(strings(f.options, OWN_TYPE_OPTIONS_MAX, OWN_TYPE_OPTION_MAX))] : undefined, show: oneOf(f.show, FIELD_PLACES) })]
+      // Several values may be given values to pick from, as a choice must be (D-538); none given, they're typed freely.
+      const options = pickedFrom(kind) ? [...new Set(strings(f.options, OWN_TYPE_OPTIONS_MAX, OWN_TYPE_OPTION_MAX))] : undefined
+      return [compact({ key, label, kind, options: kind === 'choice' || options?.length ? options : undefined, show: oneOf(f.show, FIELD_PLACES) })]
     })
   // Its list inside (phase 4.2): read as the app reads it (listOf), its fields as a type's are, never one keyed `name`.
   const l = obj(d.list)
@@ -144,7 +147,8 @@ export function cleanCardType(d: Raw, now: number) {
           const label = f && str(f.label, OWN_TYPE_NAME_MAX)?.trim()
           if (!f || !key || !label || lk.has(key)) return []
           lk.add(key)
-          const kind = oneOf(f.kind, OWN_FIELD_KINDS) ?? 'text'
+          // A row holds one value a field: never several (D-538).
+          const kind = oneOf(f.kind, ROW_FIELD_KINDS) ?? 'text'
           return [compact({ key, label, kind, options: kind === 'choice' ? [...new Set(strings(f.options, OWN_TYPE_OPTIONS_MAX, OWN_TYPE_OPTION_MAX))] : undefined })]
         })
         .slice(0, OWN_LIST_FIELDS_MAX)
@@ -206,8 +210,18 @@ export function cleanCardTypes(list: readonly Raw[], now: number) {
 
 // One value of a workspace's own type's field, by its kind (D-502): a number a finite one (a number written as text
 // read as one); a choice one of its options; text and long text a string, or a number kept from when the field was
-// one (ownTypes.ts' SAFE_TURNS).
-function ownValue(f: TypeField, v: unknown): string | number | undefined {
+// one (ownTypes.ts' SAFE_TURNS); several values a list of words, of its given values when it has them, each once (D-538);
+// an address only an http or https one.
+function ownValue(f: TypeField, v: unknown): string | number | string[] | undefined {
+  if (f.kind === 'choices') {
+    const out: string[] = []
+    for (const w of strings(v, CHOICES_MAX, CHOICE_MAX)) {
+      const word = f.options?.length ? f.options.find((o) => norm(o) === norm(w)) : w.trim()
+      if (word && !out.some((x) => norm(x) === norm(word))) out.push(word)
+    }
+    return out.length ? out : undefined
+  }
+  if (f.kind === 'link') return webAddress(v) ?? undefined
   if (f.kind === 'date') return readDate(v) ?? undefined
   if (f.kind === 'number' || f.kind === 'money') {
     const n = typeof v === 'string' && v.trim() ? Number(v) : v

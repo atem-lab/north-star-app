@@ -128,6 +128,8 @@ const CLIENT_ONLY: Partial<Record<keyof typeof L, string>> = {
   SUMMARY_CARDS_MAX: 'cards in a workspace summary: the rules cap the joined string (SUMMARY_CARDS_CHARS), not the count',
   OWN_TYPE_OPTIONS_MAX: "a choice's values, inside the fields list: the rules check they are a list, their count is past what a rule may cost (the app cleans them, ownTypes.ts)",
   OWN_TYPE_OPTION_MAX: "one of a choice's values, inside the fields list: the app cleans it (ownTypes.ts)",
+  CHOICES_MAX: "a card's values in a field of several, inside its values map: rules can't loop over a map (the app cleans them, ops/ownCards.ts, model/clean.ts)",
+  CHOICE_MAX: "one of a card's values in a field of several, inside its values map (the app cleans them)",
   OWN_FACE_ROWS_MAX: "a field's place, inside the fields list: the app keeps it (ownTypes.ts)",
   OWN_LINKS_MAX: "a type's links: no room in what its rule may cost (validCardType); the app's reader holds it (ownTypes.ts' linksOf)",
   OWN_COUNTS_MAX: "what a type counts (D-536) is named, not checked, as `holds` is: the app's reader holds it (counts.ts' countsOf)",

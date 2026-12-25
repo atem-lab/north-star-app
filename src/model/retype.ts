@@ -4,6 +4,7 @@
 // value (text and long text alike; a choice's value only if the new choice offers it); any other value becomes a
 // line in its notes (`Amount: €1bn`). Evidence follows to a type that is tested; else its lines go into the notes too.
 // What can't change yet is said, with what to do first. Pure: no Firebase.
+import { webAddress } from './values'
 import { typesInOrder, unknownType, type CardTypeDef, type TypeField } from './cardTypes'
 import { OWN_LIST, ROW_NAME, rowName, type CardTypeDoc } from './ownTypes'
 import { ownTypesFrom, type RawDoc } from './fromDocs'
@@ -53,9 +54,13 @@ const said = (v: unknown): string => (Array.isArray(v) ? v.map((x) => (x && type
 function landing(to: CardTypeDef, f: TypeField, v: unknown): TypeField | undefined {
   const same = to.fields.find((t) => norm(t.label) === norm(f.label))
   if (!same) return undefined
+  // An address only lands where it still reads as one (D-538).
+  if (same.kind === 'link') return webAddress(v) === null ? undefined : same
   if (texts.has(same.kind) && texts.has(f.kind)) return same
   if (same.kind !== f.kind) return undefined
   if (same.kind === 'choice') return same.options?.includes(String(v)) ? same : undefined
+  // Several values land whole, or not at all, where the new field has its own values to pick from.
+  if (same.kind === 'choices' && same.options?.length) return Array.isArray(v) && v.every((x) => same.options!.includes(String(x))) ? same : undefined
   return same
 }
 

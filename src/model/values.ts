@@ -59,10 +59,35 @@ export function dateWord(iso: string, now: number = Date.now()): string {
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${d.getUTCFullYear() === today.getFullYear() ? '' : ` ${d.getUTCFullYear()}`}`
 }
 
-// A field's value as a card's face, a table's cell or the agent says it, by its kind.
-export function valueText(kind: string, v: string | number | undefined, now?: number): string {
+// A web address as typed into a field (D-538): with its scheme, or given one (`acme.com` reads `https://acme.com`), only
+// http or https and a host with a dot; null for anything else (`javascript:`, a word).
+export function webAddress(v: unknown): string | null {
+  if (typeof v !== 'string') return null
+  const s = v.trim()
+  if (!s || /\s/.test(s)) return null
+  const typed = /^[a-z][a-z0-9+.-]*:/i.test(s) ? s : `https://${s}`
+  try {
+    const u = new URL(typed)
+    return (u.protocol === 'https:' || u.protocol === 'http:') && u.hostname.includes('.') ? u.href : null
+  } catch {
+    return null
+  }
+}
+// An address as a card says it: its site's name (`acme.com`), without `www.`.
+export function siteWord(href: string): string {
+  try {
+    return new URL(href).hostname.replace(/^www\./, '')
+  } catch {
+    return href
+  }
+}
+
+// A field's value as a card's face, a table's cell or the agent says it, by its kind; several values one after another.
+export function valueText(kind: string, v: string | number | readonly string[] | undefined, now?: number): string {
   if (v === undefined || v === '') return ''
+  if (Array.isArray(v)) return v.join(', ')
   if (kind === 'money' && typeof v === 'number') return moneyText(v)
   if (kind === 'date' && typeof v === 'string') return dateWord(v, now)
+  if (kind === 'link' && typeof v === 'string') return siteWord(v)
   return String(v)
 }

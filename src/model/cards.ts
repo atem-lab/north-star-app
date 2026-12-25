@@ -6,6 +6,9 @@ import { typeDef, typeMap, typesInOrder } from './cardTypes'
 import { GIVEN_KEYS, OWN_CARDS, isOwnTypeId } from './ownTypes'
 export { TITLE_MAX }
 
+// One value of a card's field: text, a number, or several words (D-538's `choices`).
+export type CardValue = string | number | string[]
+
 export const CARD_TYPES = ['customer', 'problem', 'competitor', 'idea', 'feature'] as const
 export type CardType = (typeof CARD_TYPES)[number]
 // A package (D-239, the old board's D-141): a slice of the chain as one card, made from a selection, never from `+`.
@@ -55,7 +58,7 @@ export type CardFields = {
   w?: number
   h?: number
   // A workspace's own type's fields, by key (ownTypes.ts, card-types.md §5.2).
-  values?: Record<string, string | number>
+  values?: Record<string, CardValue>
   // When it last moved to another stage (D-536, stage.ts): its face says how long it has stood there.
   stageAt?: number
 }

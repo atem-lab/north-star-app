@@ -9,7 +9,7 @@ export const FIELD_KIND_SAID: Record<TypeField['kind'], string> = {
   number: 'a number',
   money: 'money',
   choice: 'one of a few',
-  choices: 'several words',
+  choices: 'several values',
   scale: 'a scale',
   date: 'a date',
   link: 'a link',
@@ -19,10 +19,12 @@ export const FIELD_KIND_SAID: Record<TypeField['kind'], string> = {
 
 // A date field's example (D-536): a day as a date is kept.
 const SAMPLE_DATE = '2027-03-15'
+// An address field's (D-538).
+const SAMPLE_LINK = 'https://example.com'
 // A planned type's, as a card reads them from its values.
 const PLANNED = { priority: 'P1', impact: 'high', effort: 'S' } as const
 
 export function sampleCard(t: CardTypeDef): Card {
-  const values = Object.fromEntries(t.fields.filter((f) => f.kind !== 'choices').map((f) => [f.key, f.options?.[0] ?? (f.kind === 'number' ? 12 : f.kind === 'money' ? 1200 : f.kind === 'date' ? SAMPLE_DATE : 'example')])) as Card['values']
+  const values = Object.fromEntries(t.fields.map((f) => [f.key, f.kind === 'choices' ? (f.options?.slice(0, 2) ?? ['example']) : f.kind === 'link' ? SAMPLE_LINK : (f.options?.[0] ?? (f.kind === 'number' ? 12 : f.kind === 'money' ? 1200 : f.kind === 'date' ? SAMPLE_DATE : 'example'))])) as Card['values']
   return { id: `sample-${t.id}`, type: t.id as Card['type'], pieceId: 'p', title: t.placeholder || `A ${t.name.toLowerCase()}`, x: 0, y: 0, ...(t.fixed ? {} : { values, ...(t.abilities.plan ? PLANNED : {}), ...(t.abilities.status ? { validation: 'testing' as const } : {}) }) }
 }

@@ -15,7 +15,7 @@ import { createListRow, updateListRow } from '../ops/listRows'
 // What a card is (its types, fields, the doc → card conversion) lives in src/model/cards.ts, without Firebase (S3).
 export { ALL_TYPES, CARD_COLLECTION, CARD, TITLE_MAX, VALIDATIONS, isOnPlane } from '../model/cards'
 export type { CardType, AnyType, Validation, CardFields, Card } from '../model/cards'
-import { CARD, type AnyType, type Card, type CardFields, type CardType } from '../model/cards'
+import { CARD, type AnyType, type Card, type CardFields, type CardType, type CardValue } from '../model/cards'
 import { placeId } from '../model/placement'
 import { boundsOf } from '../model/layout'
 import { OWN_CARDS, type ListRow } from '../model/ownTypes'
@@ -88,7 +88,7 @@ export function updateCard(wid: string, card: Card, fields: Partial<CardFields>,
 }
 
 // A workspace's own type's fields (D-502), kept in the card's `values` by key: merged with the ones there, '' clears one.
-export function updateCardValues(wid: string, card: Card, values: Record<string, string | number>, what = 'edit') {
+export function updateCardValues(wid: string, card: Card, values: Record<string, CardValue>, what = 'edit') {
   const label = `${what} ${one(card.type)}`
   return runUi(wid, (ctx) => [updateCardOp(ctx, { card: card.id, values })], { label, key: `card:${card.id}:values:${Object.keys(values).sort().join(',')}` })
 }

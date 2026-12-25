@@ -4,7 +4,7 @@
 import { isMeaning, MEANINGS, stageOf, storedStage, type Meaning, type StoredStage } from '../model/stage'
 import { COUNT_OVER, COUNT_WHAT, countFault, countsOf, type CountSpec } from '../model/counts'
 import { typesInOrder, type CardTypeDef } from '../model/cardTypes'
-import { fieldKeyFor, FIELD_PLACES, fieldsMax, isOwnTypeId, isTypeIcon, listOf, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TESTED_ROLES, givenFields, matchedListOf, ROW_NAME, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type LinkSteps, type OwnFieldKind, type StoredField, type StoredList } from '../model/ownTypes'
+import { fieldKeyFor, pickedFrom, FIELD_PLACES, fieldsMax, isOwnTypeId, isTypeIcon, listOf, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TESTED_ROLES, givenFields, matchedListOf, ROW_NAME, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type LinkSteps, type OwnFieldKind, type StoredField, type StoredList } from '../model/ownTypes'
 import { OWN_COUNTS_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, TITLE_MAX } from '../model/limits'
 import { kept, norm } from '../model/words'
 import { isOwnRef } from '../model/cardFields'
@@ -52,6 +52,13 @@ const placeOf = (v: unknown): FieldPlace | undefined => ((FIELD_PLACES as readon
 // The fields on the face as rows; a stage by the badge (D-536, `badge`) isn't one.
 const faceCount = (fields: StoredField[], badge?: string) => fields.filter((f) => f.show === 'face' && f.key !== badge).length
 const kindOf = (v: unknown): OwnFieldKind => ((OWN_FIELD_KINDS as readonly string[]).includes(String(v)) ? (v as OwnFieldKind) : 'text')
+// A field's values to pick from as given: a choice's always (D-499), several values' only when some are given (D-538:
+// none, they're typed freely, as regions are).
+const valuesGiven = (op: string, label: string, kind: OwnFieldKind, v: unknown): string[] | undefined => {
+  if (!pickedFrom(kind)) return undefined
+  const list = choicesGiven(op, label, v)
+  return kind === 'choice' || list.length ? list : undefined
+}
 
 // A choice's values as given: on one line within OWN_TYPE_OPTION_MAX each, at most OWN_TYPE_OPTIONS_MAX; one given twice (as
 // typed, `norm`) refused, since a card holding it couldn't say which.
@@ -131,7 +138,7 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
       const label = kept(f?.label, OWN_TYPE_NAME_MAX)
       if (!label) return []
       const kind = kindOf(f.kind)
-      const options = kind === 'choice' ? choicesGiven(OP, label, f.options) : undefined
+      const options = valuesGiven(OP, label, kind, f.options)
       const show = placeOf(f.show)
       const key = fieldKeyFor(label, keys)
       keys.push(key)
@@ -189,6 +196,7 @@ function newList(op: string, l: NonNullable<CreateCardTypeArgs['list']>): Stored
     const label = kept(f?.label, OWN_TYPE_NAME_MAX)
     if (!label) return []
     const kind = kindOf(f.kind)
+    if (kind === 'choices') refuse(op, `a ${l.one ?? 'row'} holds one value a field, so ${label} can't hold several`, 'make it a choice, or put the rows\' words in text')
     const key = fieldKeyFor(label, keys)
     keys.push(key)
     return [{ key, label, kind, ...(kind === 'choice' ? { options: choicesGiven(op, label, f.options) } : {}) }]
@@ -512,7 +520,8 @@ function fieldsAfter(was: StoredField[], s: FieldSteps, reserved: readonly strin
   }
   for (const c of s.choices ?? []) {
     const f = have.get(c.key)!
-    if (f.kind !== 'choice') refuse(UPDATE, `${f.label} isn't a choice`, 'only a choice has values to add or take away')
+    // Several values with given values change them as a choice does (D-538); typed freely, they have none to change.
+    if (f.kind !== 'choice' && !(f.kind === 'choices' && f.options?.length)) refuse(UPDATE, `${f.label} has no values to pick from`, f.kind === 'choices' ? 'its words are typed freely on each card; to have values to pick from, make a new field of several with them' : 'only a choice, or several values given to pick from, has values to add or take away')
     // Written anew first, in place: the cards holding it follow (valuesOff), each from the word they hold.
     const became = new Map<string, string | null>((f.options ?? []).map((o) => [o, o]))
     const follow = (was: string, is: string | null) => [...became].forEach(([o, w]) => w === was && became.set(o, is))
@@ -548,7 +557,7 @@ function fieldsAfter(was: StoredField[], s: FieldSteps, reserved: readonly strin
     const label = kept(a?.label, OWN_TYPE_NAME_MAX)
     if (!label) refuse(UPDATE, 'a field needs a label', 'name it as it reads on the card')
     const kind = kindOf(a.kind)
-    const options = kind === 'choice' ? choicesGiven(UPDATE, label, a.options) : undefined
+    const options = valuesGiven(UPDATE, label, kind, a.options)
     const key = fieldKeyFor(label, taken)
     taken.push(key)
     const show = placeOf(a.show) ?? (faceCount(fields, badge) < OWN_FACE_ROWS_MAX ? 'face' : 'panel')
@@ -564,6 +573,13 @@ function fieldsAfter(was: StoredField[], s: FieldSteps, reserved: readonly strin
 function valuesAfter(values: Record<string, unknown>, off: Set<string>, cut: Set<string>, now: ValuesNow): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   for (const [k, v] of Object.entries(values)) {
+    // Several values (D-538) follow word by word: a renamed one its new word, a taken away one gone, the list kept.
+    if (Array.isArray(v) && !off.has(k)) {
+      const map = now.get(k)
+      const next = map ? v.flatMap((w) => (map.has(String(w)) ? (map.get(String(w)) === null ? [] : [map.get(String(w))!]) : [w])) : v
+      if (next.length !== v.length || next.some((w, i) => w !== v[i])) out[`values.${k}`] = next.length ? next : DELETE
+      continue
+    }
     const to = now.get(k)?.get(String(v))
     if (off.has(k) || to === null) out[`values.${k}`] = DELETE
     else if (to !== undefined) out[`values.${k}`] = to
@@ -602,6 +618,8 @@ function listChange(ctx: OpCtx, had: CardTypeDoc, args: UpdateCardTypeArgs, patc
     if ('place' in args.listFields) refuse(UPDATE, "a list's fields show whole in its rows", 'leave place out of listFields')
     const { fields, off, cut, now } = fieldsAfter((next.fields ?? []).map((f) => ({ ...f, show: 'panel' })), args.listFields, [ROW_NAME])
     if (fields.length > OWN_LIST_FIELDS_MAX) refuse(UPDATE, `a list's rows have at most ${OWN_LIST_FIELDS_MAX} fields besides their name`, 'keep the ones that matter')
+    const several = fields.find((f) => f.kind === 'choices')
+    if (several) refuse(UPDATE, `a ${next.one || 'row'} holds one value a field, so ${several.label} can't hold several`, "make it a choice, or put the rows' words in text")
     const plain = fields.map(({ show: _show, ...f }) => f)
     if (plain.length) next.fields = plain
     else delete next.fields

@@ -21,9 +21,15 @@ export const OWN_TONES = ['gold', 'lime', 'fuchsia', 'sand', 'slate', 'chalk'] a
 export type OwnTone = (typeof OWN_TONES)[number]
 
 // A field of a workspace's type: text, long text, a number, a choice of a few values (§4.1's first kinds), a date or
-// money (D-536: kept as `YYYY-MM-DD` and as a number in the workspace's currency, values.ts).
-export const OWN_FIELD_KINDS = ['text', 'long', 'number', 'choice', 'date', 'money'] as const
+// money (D-536: kept as `YYYY-MM-DD` and as a number in the workspace's currency, values.ts), several values and a web
+// address (D-538, founder-bundle.md §8 step 1.1: `choices` a list, of its given values or typed freely as regions are;
+// `link` an http or https address).
+export const OWN_FIELD_KINDS = ['text', 'long', 'number', 'choice', 'date', 'money', 'choices', 'link'] as const
 export type OwnFieldKind = (typeof OWN_FIELD_KINDS)[number]
+// A list's rows hold one value a field (data/cards.ts' rows), so never several.
+export const ROW_FIELD_KINDS: readonly OwnFieldKind[] = OWN_FIELD_KINDS.filter((k) => k !== 'choices')
+// The kinds that may be given values to pick from: a choice must have them, several values may.
+export const pickedFrom = (kind: unknown): boolean => kind === 'choice' || kind === 'choices'
 
 // The signs a type takes (D-499: one drawn set, shown only on its small card in the `+` menu); drawn by
 // ui/icons/types.tsx. The Founder pack's six use some of them (people, warn, flag, bulb, box, stack).
@@ -223,8 +229,8 @@ function fieldsOf(d: CardTypeDoc): TypeField[] {
     if (!isFieldKey(f.key) || !label || seen.has(f.key)) return []
     seen.add(f.key)
     const kind = (OWN_FIELD_KINDS as readonly string[]).includes(f.kind) ? (f.kind as OwnFieldKind) : 'text'
-    const options = kind === 'choice' ? optionsOf(f.options) : undefined
-    return [{ key: f.key, label, kind, ...(options ? { options } : {}) }]
+    const options = pickedFrom(kind) ? optionsOf(f.options) : undefined
+    return [{ key: f.key, label, kind, ...(options?.length || kind === 'choice' ? { options } : {}) }]
   })
 }
 
@@ -243,7 +249,8 @@ const storedFields = (d: CardTypeDoc): StoredField[] => (Array.isArray(d.fields)
 
 // A list's fields as read, as a type's are (fieldsOf), at most OWN_LIST_FIELDS_MAX, never one keyed as the row's name.
 function listFieldsOf(l: StoredList): TypeField[] {
-  return fieldsOf({ fields: (Array.isArray(l.fields) ? l.fields : []).filter((f) => !!f && typeof f === 'object' && f.key !== ROW_NAME).slice(0, OWN_LIST_FIELDS_MAX) } as CardTypeDoc)
+  // A row holds one value a field: one stored as several (a crafted write) reads as text.
+  return fieldsOf({ fields: (Array.isArray(l.fields) ? l.fields : []).filter((f) => !!f && typeof f === 'object' && f.key !== ROW_NAME).slice(0, OWN_LIST_FIELDS_MAX) } as CardTypeDoc).map((f) => (f.kind === 'choices' ? { key: f.key, label: f.label, kind: 'text' as const } : f))
 }
 
 // Its list as the app reads it: one with a name for one and many, else none.
@@ -267,9 +274,9 @@ function faceRows(d: CardTypeDoc, except?: string): string[] {
 }
 
 // A field's kind may turn only where every value it holds still reads (card-types.md §5.3, step 3.4): text and long
-// text either way; a number, a choice or a date into text; a number and money either way (D-536). Any other change is
-// a new field.
-export const SAFE_TURNS: Record<OwnFieldKind, readonly OwnFieldKind[]> = { text: ['long'], long: ['text'], number: ['money', 'text', 'long'], choice: ['text', 'long'], date: ['text', 'long'], money: ['number', 'text', 'long'] }
+// text either way; a number, a choice or a date into text; a number and money either way (D-536); an address into text
+// (D-538). Several values hold a list, which no other kind reads. Any other change is a new field.
+export const SAFE_TURNS: Record<OwnFieldKind, readonly OwnFieldKind[]> = { text: ['long'], long: ['text'], number: ['money', 'text', 'long'], choice: ['text', 'long'], date: ['text', 'long'], money: ['number', 'text', 'long'], choices: [], link: ['text', 'long'] }
 
 // How much a type is used: its cards, and how many of them hold a value in each field (what deleting one asks about).
 export function typeUse(cards: readonly { type: string; values?: Record<string, unknown> }[], id: string): { cards: number; values: Record<string, number> } {
