@@ -2,8 +2,8 @@
 
 _The user, 2026-12-23: why is Founder fixed? 2026-12-25: no feature may belong to Founder alone. Any bundle may use
 any of them, and a bundle brings more than card types: what its words mean, ready-made setups, and one day the
-agent's skills. People will make their own bundles and, later, share them in a marketplace. Not agreed yet: the
-questions in §8 are the user's. Q-046. (This replaces the first version of this file, which kept Founder's own parts
+agent's skills. People will make their own bundles and, later, share them in a marketplace. Agreed 2026-12-25 (D-538): the
+user took §8's recommendations. (This replaces the first version of this file, which kept Founder's own parts
 as code.)_
 
 ## 1. The idea

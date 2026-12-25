@@ -9827,3 +9827,24 @@ form, the waitlist) is limited by caller too, by a keyed hash. A workspace's id 
 **Alternatives.** Google only for a while; a blocking function (needs Identity Platform, and leaves the reset mails).
 **Deployed 2026-12-25** (functions, Firestore's rules and index), a real link tried by the user on the built app.
 **Not yet:** Email/Password off in the console, an hour after the app is live (§9).
+
+### D-538 · 2026-12-25 · Accepted (the user answered Q-046): bundles as data, Founder one of them
+**Decision.** No feature belongs to Founder alone: everything the six do becomes an ability any type may switch on
+(choices and link fields, field groups, judged on, compared with, one confidence and progress rule). A **bundle** is
+data that brings card types with their abilities, setups (matrices, tables, decks, filters), words, and later the
+agent's skills; the four built-in bundles are written in that format as files, installed into a workspace by one op
+(`bundles/{id}` records it), a person's own in `users/{uid}/bundles`. Founder becomes one of them: its six installed
+as the workspace's types, their ids kept (`customer`…) so no card or link changes, the code's Founder paths deleted.
+Phases (docs/specs/founder-bundle.md §5): 1 abilities, 2 the format with setups and words, 3 skills with their limits
+(§4: only proposes, only its own tools, no keys or other workspaces, shown before it's installed), 4 Founder as data
+(a reversible live move), 5 later: made in the app, shared, a marketplace.
+**Why.** The user, 2026-12-25: "O featurelar herhangi bir bundle da da çalışabiliyor olmalı … bundle'lar bir tek card
+typeları ile gelmicek … gelecekte insanlar skilleri ile birlikte card typelar ve farklı presetler tanımlayabilir olsun
+… marketplace gibi bir yerde paylaşabilir olacak"; "önerilerine katılıyorum". A first plan kept Founder's parts as
+code; the user turned it down.
+**Picked with it (the user took the recommendations):** skills as phase 3 in this plan; phases 1–4 before the two
+windows' UI pass; Settings' `card types` page becomes `bundles`; a preview on a local port before phase 2; sharing
+and the marketplace later, the format made for them from the start.
+**Alternatives.** New ids for the six (`ct-customer`, every stored id rewritten: a risky live move, nothing gained for
+the user); a patch document over code (two paths kept).
+**Not yet.** Everything; the preview first.

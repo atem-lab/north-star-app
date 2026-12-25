@@ -72,11 +72,4 @@ _Q-044 (the agent's inner screen) was answered by D-535: the user's own picks fr
 
 _Q-045 (media M5: a site's picture, kept over time) was answered by D-526: the user took the recommendations._
 
-### Q-046 · soon · Bundles as data, Founder one of them
-The user, 2026-12-23/25: Founder fixed is wrong; no feature may be Founder's alone, any bundle may use any; a bundle
-brings card types, setups, words and one day skills; people will make their own and later share them (a marketplace;
-sharing later). The plan, docs/specs/founder-bundle.md: phase 1 abilities for every type (choices and link fields,
-field groups, judged on, compared with, one confidence rule), phase 2 the bundle format with setups and words
-(installed by one op, recorded in `bundles/{id}`), phase 3 skills in bundles with their limits, phase 4 Founder as
-data (ids kept, a reversible live move), phase 5 sharing later. **Recommendation:** skills as phase 3, all before the
-two windows' UI pass, Settings' page called bundles, a preview on a port before phase 2. Its §8 asks.
+_Q-046 (bundles as data, Founder one of them) was answered by D-538: the user took the recommendations._
