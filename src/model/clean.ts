@@ -371,8 +371,7 @@ function cleanClip(v: unknown): Clip | undefined {
 }
 
 export function cleanPiece(d: Raw, now: number, ids: Ids) {
-  // A file's `document` piece is a media piece (D-515).
-  const kind = d.kind === 'document' ? 'media' : oneOf(d.kind, PIECE_KINDS)
+  const kind = oneOf(d.kind, PIECE_KINDS)
   const x = num(d.x)
   const y = num(d.y)
   const w = size(d.w)

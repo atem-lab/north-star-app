@@ -773,13 +773,14 @@ await allow('editor deletes a folder', () => deleteDoc(folderDoc(alice.fs, 'f2')
 await deny('viewer deletes a folder', () => deleteDoc(folderDoc(dave.fs, 'f1')))
 
 await allow('author deletes their document', () => { const w = writeBatch(bob.fs); w.delete(docBody(bob.fs, 'd10')); w.delete(docDoc(bob.fs, 'd10')); return w.commit() })
-await deny('viewer puts a document on the canvas', () => addDoc(sub(dave.fs, 'pieces'), { kind: 'document', docId: 'd1', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
-await allow('editor puts a document on the canvas', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'document', docId: 'd1', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
-await deny('a document piece without its document', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'document', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
+await deny('viewer puts a document on the canvas', () => addDoc(sub(dave.fs, 'pieces'), { kind: 'media', docId: 'd1', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
+await allow('editor puts a document on the canvas', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'media', docId: 'd1', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
+await deny('a document piece without its document', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'media', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
+await deny('the old `document` piece kind, moved to `media` (D-515)', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'document', docId: 'd1', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
 await allow('editor puts a documents list on the canvas', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'documents', documents: { view: 'shelf', kinds: ['markdown', 'report'], sort: { col: 'added', desc: true }, pageSize: 10 }, x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
 await deny('a documents list of an unknown view', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'documents', documents: { view: 'grid' }, x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
 await allow('a documents list opened onto the canvas (D-234)', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'documents', documents: { view: 'table' }, open: true, x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
-await allow('a document opened onto the canvas (D-234)', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'document', docId: 'd1', open: true, x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
+await allow('a document opened onto the canvas (D-234)', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'media', docId: 'd1', open: true, x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
 await deny('a plane holding a docId', () => addDoc(sub(alice.fs, 'pieces'), { kind: 'plane', docId: 'd1', x: 0, y: 0, w: 1, h: 1, createdAt: 1, updatedAt: 1 }))
 
 // Media (D-515): a link is a document of its own kind; one document on the canvas is a `media` piece (`document` its old

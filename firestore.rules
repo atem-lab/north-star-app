@@ -152,7 +152,7 @@ service cloud.firestore {
         && c.start is number && c.end is number && c.start >= 0 && c.end >= c.start + 1 && c.end <= 86400;
     }
     function validPiece(d) {
-      return d.kind in ['plane', 'matrix', 'table', 'documents', 'document', 'media', 'kanban', 'timeline']
+      return d.kind in ['plane', 'matrix', 'table', 'documents', 'media', 'kanban', 'timeline']
         && d.x is number && d.y is number
         && d.w is number && d.w > 0 && d.w <= 100000
         && d.h is number && d.h > 0 && d.h <= 100000
@@ -163,8 +163,8 @@ service cloud.firestore {
         && (!('table' in d) || (d.kind == 'table' && validTable(d.table)))
         // The documents list's setup (D-232), on documents lists only; the document a document piece shows.
         && (!('documents' in d) || (d.kind == 'documents' && validDocuments(d.documents)))
-        && (!(d.kind in ['document', 'media']) || isText(d.docId, 128))
-        && (!('docId' in d) || d.kind in ['document', 'media'])
+        && (d.kind != 'media' || isText(d.docId, 128))
+        && (!('docId' in d) || d.kind == 'media')
         // The part of a picture or a recording a media piece shows (D-521).
         && (!('crop' in d) || (d.kind == 'media' && validCrop(d.crop)))
         && (!('clip' in d) || (d.kind == 'media' && validClip(d.clip)))
@@ -175,7 +175,7 @@ service cloud.firestore {
         // Stuck to a plane's edge (D-210): a matrix or a table.
         && (!('stuckTo' in d) || (d.kind in ['matrix', 'table', 'kanban', 'timeline'] && isText(d.stuckTo, 128)))
         // Opened onto the canvas (D-228): a matrix or a table; a documents list or a document (D-234), a kanban (D-251), a timeline (D-289).
-        && (!('open' in d) || (d.kind in ['matrix', 'table', 'documents', 'document', 'media', 'kanban', 'timeline'] && d.open is bool))
+        && (!('open' in d) || (d.kind in ['matrix', 'table', 'documents', 'media', 'kanban', 'timeline'] && d.open is bool))
         // The canvas it's on (D-302); missing: the first.
         && optText(d, 'canvasId', 128)
         && d.createdAt is number
