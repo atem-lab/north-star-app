@@ -1052,4 +1052,73 @@ name: 'media 23 a piece beside the canvas stands still at the window’s right e
       if (typeof loud !== 'number' || loud < 0.01) throw new Error(`the recording is silent: ${loud}`)
     },
   },
+  {
+    name: 'media 29 a workspace exported and imported keeps its link, picture and recording, the recording still playing',
+    seed: { ...SEED, pieces: [{ ...SEED.pieces[0], w: 325, h: 200 }] },
+    async run(f) {
+      await seeded(f)
+      await paste(f, { text: 'https://example.com/' })
+      await f.until('the link', async () => (await media(f)).length === 1)
+      await f.key('Escape')
+      await f.tick(600)
+      await paste(f, { picture: true })
+      await f.until('the picture', async () => (await media(f)).length === 2)
+      await f.key('Escape')
+      await f.tick(600)
+      await paste(f, { sound: 3 })
+      await f.until('the recording', async () => (await media(f)).length === 3)
+      await f.key('Escape')
+      await f.tick(1500)
+      const before = (await media(f)).map((t) => t.split(' ')[0]).sort()
+      // The .zip the export would download, kept in the page instead.
+      await f.read(() => {
+        const click = HTMLAnchorElement.prototype.click
+        HTMLAnchorElement.prototype.click = function () {
+          if (!this.download) return click.call(this)
+          window.__zip = fetch(this.href).then((r) => r.blob())
+        }
+      })
+      await (await f.page.$$('[aria-label="Settings"]')).at(-1).click()
+      await f.until('Settings is open', async () => (await f.count('[role=dialog]')) > 0, 10000)
+      await f.tick(400)
+      await f.read(() => [...document.querySelectorAll('button')].filter((b) => b.textContent.trim().toLowerCase() === 'export').at(-1)?.click())
+      await f.until('the export page', () => f.read(() => [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'download .zip')), 8000)
+      await f.read(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'download .zip').click())
+      await f.until('packed', () => f.read(() => /Packed /.test(document.body.innerText)), 20000)
+      const packed = await f.read(() => document.body.innerText.match(/Packed [^\n]*/)[0])
+      if (/stayed behind/.test(packed)) throw new Error(`files stayed behind: ${packed}`)
+      await f.key('Escape')
+      await f.tick(400)
+      // Back to the workspaces page in the app (a reload would empty Firebase in memory), the .zip picked to import.
+      await f.click('[aria-label="Back to your workspaces"]')
+      await f.until('the workspaces page', () => f.read(() => location.pathname === '/workspaces' && !!document.querySelector('#ws-import')), 15000)
+      const from = await f.read(() => location.href)
+      await f.read(async () => {
+        const blob = await window.__zip
+        const dt = new DataTransfer()
+        dt.items.add(new File([blob], 'media.zip', { type: 'application/zip' }))
+        const input = document.querySelector('#ws-import')
+        input.files = dt.files
+        input.dispatchEvent(new Event('change', { bubbles: true }))
+      })
+      await f.until('the imported workspace opens', () => f.read((was) => /^\/workspaces\/[^/]+/.test(location.pathname) && location.href !== was, from), 30000)
+      await f.until('its media drawn', async () => (await media(f)).length === 3, 20000)
+      await f.tick(1500)
+      const after = (await media(f)).map((t) => t.split(' ')[0]).sort()
+      if (JSON.stringify(after) !== JSON.stringify(before)) throw new Error(`before ${JSON.stringify(before)}, after ${JSON.stringify(after)}`)
+      const pic = await f.read(() => [...document.querySelectorAll('[data-kind="media"] img')].some((i) => i.complete && i.naturalWidth > 0))
+      if (!pic) throw new Error('no picture drawn in the imported workspace')
+      await f.read(() => {
+        const play = HTMLMediaElement.prototype.play
+        HTMLMediaElement.prototype.play = function () {
+          window.__played = this.src
+          return play.call(this)
+        }
+      })
+      await f.click('[data-kind="media"] button[aria-label="play"]')
+      await f.until('it plays', () => f.read(() => !!window.__played), 10000)
+      const bytes = await f.read(async () => (await (await fetch(window.__played)).arrayBuffer()).byteLength)
+      if (!(bytes > 1000)) throw new Error(`the imported recording has ${bytes} bytes`)
+    },
+  },
 ]
