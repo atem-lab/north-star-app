@@ -9854,6 +9854,6 @@ projects they are in, with people they pick or with everyone; **not now**: "şim
 olsun ve kişinin o workspace'de kendi oluşturdukları, aktarım ya da share olayı hiç olmasın. Farklı workspace'ler
 arasında bile". So D-522's kept types (`users/{uid}/cardTypes`) and bringing from another workspace leave the screen
 in phase 2, their data kept and unread; the format carries `owner` and the installed `version` from the start so
-sharing adds no rewrite (founder-bundle.md §2, §6). Still the user's: the place beside or as the page first, the
-overview's look.
+sharing adds no rewrite (founder-bundle.md §2, §6). The user's picks ("yanında açılsın, map olsun, 1. aşamaya başla"):
+Bundles opens beside the canvas first, `⤢` makes it the page; the overview is the map.
 **Not yet.** Everything.

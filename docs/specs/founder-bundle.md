@@ -5,7 +5,7 @@ any of them; a bundle brings more than card types (what its words mean, setups, 
 get their own place, opened when asked, where they are seen and changed. Later, people and organisations make their
 own and share them: in their own projects, with chosen people, or with everyone. **Not now:** for now there are only
 North Star's four bundles and what a workspace makes for itself; nothing moves between workspaces. Agreed
-2026-12-25 (D-538), §9's two questions still open._
+2026-12-25 (D-538), with §9's picks._
 
 ## 1. The idea
 
@@ -209,7 +209,7 @@ window's switch is drawn in phase 2's place, not in the card types window.
 
 **Phase 5, later, its own plan:** §6.
 
-## 9. Still open (the user's)
+## 9. Picked (the user, 2026-12-25)
 
-1. Bundles' place: beside the canvas first and `⤢` to the page (recommended), or the page at once.
-2. The overview's look: map (recommended), columns or ledger.
+1. Bundles opens beside the canvas first; `⤢` makes it the page.
+2. The overview is the map.
