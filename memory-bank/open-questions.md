@@ -72,7 +72,7 @@ _Q-044 (the agent's inner screen) was answered by D-535: the user's own picks fr
 
 _Q-045 (media M5: a site's picture, kept over time) was answered by D-526: the user took the recommendations._
 
-### Q-046 · later · Plans, payments and what each plan holds
+### Q-047 · later · Plans, payments and what each plan holds
 The user, 2026-12-25: first roles and subscriptions (not paid, paid, and which paid plan, e.g. business, pro), then the
 space for files by plan, per person or per workspace. Its own plan, later. **To decide then:** who pays (a person or a
 workspace), the plans and their prices, what each holds (files, people, workspaces, the agent on North Star's key), what
