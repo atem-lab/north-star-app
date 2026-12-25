@@ -2085,3 +2085,19 @@ note and "not now" (unprompted.ts, morning.ts). Checked on the dev stub: agentAl
 agent-corner's flow, unit 1744, test:rules 1107/0 (run in a copy with Firestore on 8089: another program had 8080). Not
 tried: a real model, two people in the real app. Found on the way: the demo's matrix and table cells
 (src/demo/fixtures/pazar.ts) have no `id`, so in memory they all land on one document and the matrix looks empty.
+
+## Done (media tested in the real app, parts 2–3 and most of 4, 2026-12-23 to 2026-12-25)
+- Part 1's leftovers live 2026-12-22/23: D-534's island and media beside the canvas, D-529's W4 and Office files as a card
+  (rules deployed), the side column in the address; budgets 689 and 978 KB (the user's call).
+- Part 2 (sites, workspace `Sites, part 2`): found and fixed, each with its failing test first: a CodePen team's pen not
+  a known embed (a779f90e); the canvas's shadow on the side column (EdgeColumn's `level`), another piece focused not
+  swapping the column, the canvas's hand over it, a link card's `use it here`/`open` taking no click (1435f6ef, media 25
+  and 26; live, CI green). Figma community pages aren't embeds (only design files); the user's own link not tried.
+- Part 3 (video and sound, workspace `Video & audio, part 3`): links play in place, uploads, one player, one sound at a
+  time, stops on leaving; Docs' `recording` word ran into the name, now `audio` (6a075b8c, media 27); flat recordings
+  were the wrong microphone in Chrome, media 28 now checks a recording made in the app isn't silent; a recording left
+  behind is offered again (the user asked for `go on`: planned, media.md §8d, way A). Safari and a phone not tried.
+- Part 4: pins on a picture and at a recording's moment, `c`, none on a private item, crop and part, undo: all work.
+  Writing out reached OpenAI, which refused the user's saved key (`invalid_api_key`, revoked); nothing spent. Found:
+  comments attached per component in six places (docs/specs/comments.md, to build after the test), a crop that makes a
+  piece taller covers its neighbour, a private item doesn't say why it has no comment, the part tool's look (media.md §8e).
