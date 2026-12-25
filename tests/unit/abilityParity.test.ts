@@ -19,6 +19,7 @@ const argsOf = (op: string) => Object.keys(REGISTRY.get(op)!.args.properties ?? 
 const ABILITIES: { key: keyof CardTypeDoc; doc: Partial<CardTypeDoc>; window: string; lesson: string }[] = [
   { key: 'holds', doc: { holds: true }, window: 'label="holds cards"', lesson: '`holds cards`' },
   { key: 'parts', doc: { parts: true }, window: 'label="has parts"', lesson: '`has parts`' },
+  { key: 'judged', doc: { judged: true }, window: 'label="judged on"', lesson: '`judged on`' },
   { key: 'plan', doc: { plan: true }, window: 'label="has a plan"', lesson: '`has a plan`' },
   { key: 'tested', doc: { tested: true }, window: 'label="can be tested"', lesson: '`can be tested`' },
   { key: 'role', doc: { role: 'pain' }, window: 'label="what it is like"', lesson: 'Like a customer, a problem, a competitor or an idea' },

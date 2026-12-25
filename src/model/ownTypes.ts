@@ -94,6 +94,9 @@ export type CardTypeDoc = {
   plan?: boolean
   // Its cards are tested: a status, and evidence for and against (D-525).
   tested?: boolean
+  // Its cards list what they are judged on (D-538 step 1.3, a feature's must-haves, D-133): a matrix unfolds them into
+  // rows, the card's cell reading from them.
+  judged?: boolean
   // What it is for (D-523): `who`, its cards are who others are for.
   role?: string
   // A list inside it (phase 4.2, §3.3): rows that live only in its card, each a name and a few fields of its own.
@@ -260,6 +263,10 @@ export function storedGroups(fields: readonly HeldField[]): { fields: StoredFiel
   return { fields: fields.map(({ group: _group, ...f }) => f), ...(Object.keys(groups).length ? { groups } : {}) }
 }
 
+// What a judged type's cards are judged on (D-538 step 1.3): a feature's must-haves (D-133), the same list on any type,
+// kept on the card as `criteria`, at most 8 (as the rules say), scored as a matrix's rows (D-249).
+export const JUDGED_LIST = { key: 'criteria', label: 'judged on', one: 'must-have', many: 'must-haves', scored: true, onFace: false } as const
+
 // Its fields as its panel's sections (D-538): under their groups' heads in the order each group first comes (the same
 // word in another case is the same group), those in none under `details` where the first of them is.
 export function fieldSections(fields: readonly TypeField[]): { section: string; fields: string[] }[] {
@@ -340,6 +347,7 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
   // Those it is given come after its own; an own one under one of their keys (a crafted doc) gives way.
   const planned = d.plan === true
   const tested = d.tested === true
+  const judged = d.judged === true
   const given = givenFields(d)
   const mine = fieldsOf(d).filter((f) => !given.some((g) => g.key === f.key))
   const fields = [...mine, ...given]
@@ -368,7 +376,7 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     placeholder: `Which ${inText(name)}?`,
     notesHint: 'What the source says, and where.',
     fields,
-    lists: [...(matched ? [matched] : []), ...(list ? [{ key: OWN_LIST, label: list.many.toLowerCase(), one: list.one, many: list.many, fields: list.fields, ...(list.groupBy ? { groupBy: list.groupBy } : {}), onFace: !matched }] : [])],
+    lists: [...(matched ? [matched] : []), ...(list ? [{ key: OWN_LIST, label: list.many.toLowerCase(), one: list.one, many: list.many, fields: list.fields, ...(list.groupBy ? { groupBy: list.groupBy } : {}), onFace: !matched }] : []), ...(judged ? [JUDGED_LIST] : [])],
     abilities: { status: tested, parts: d.parts === true, holds: d.holds === true, plan: planned, tags: true },
     // Its stage, the field said (D-536); a tested one with none said is where its status is, as the six's are.
     ...(stage ? { stage } : {}),
@@ -379,7 +387,7 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     // A stage with nothing else by the badge stands there itself (D-536), and not again as a row.
     face: { ...(tested ? { head: 'validation' } : planned ? { head: 'priority' } : stage ? { head: stage.key } : {}), rows: faceRows(d, tested || planned ? undefined : stage?.key).filter((k) => mine.some((f) => f.key === k)), foot: planned ? [...(tested ? ['priority'] : []), 'impact', 'effort'] : [], ...(planned && tested ? { looks: { priority: 'word' as const } } : {}) },
     // Its fields, then its list and what it holds (§4.3: the type's own, then the abilities').
-    panel: [...(tested ? (['status', 'evidence'] as const) : []), ...(planned ? [{ section: 'plan', fields: PLAN_KEYS }] : []), ...fieldSections(mine), ...(matched ? ([`list:${matched.key}`] as const) : []), ...(list ? ([`list:${OWN_LIST}`] as const) : []), ...(d.holds === true ? (['holds'] as const) : []), ...(d.parts === true ? ([{ take: [{ kinds: ['part-of'], other: d.id as AnyType }] }, 'parts'] as const) : [])],
+    panel: [...(tested ? (['status', 'evidence'] as const) : []), ...(planned ? [{ section: 'plan', fields: PLAN_KEYS }] : []), ...fieldSections(mine), ...(matched ? ([`list:${matched.key}`] as const) : []), ...(list ? ([`list:${OWN_LIST}`] as const) : []), ...(judged ? ([`list:${JUDGED_LIST.key}`] as const) : []), ...(d.holds === true ? (['holds'] as const) : []), ...(d.parts === true ? ([{ take: [{ kinds: ['part-of'], other: d.id as AnyType }] }, 'parts'] as const) : [])],
     otherLinks: 'links',
     relations: linksOf(d, plural),
   }

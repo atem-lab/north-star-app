@@ -1622,6 +1622,13 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   // R5, R6.
   await deny("R5: an own type's card with a status", () => setDoc(inMoved('cards', 'st1'), card('ct-partner', { validation: 'testing' })))
   await deny("R5: an own type's card given a status later", () => updateDoc(inMoved('cards', 'big-0'), { validation: 'testing' }))
+  // A judged type (D-538): its cards keep must-haves as a feature does, at most 8; the type says so with `judged`.
+  await deny("a type's tone not text", () => setDoc(inMoved('cardTypes', 'ct-tone1'), type({ name: 'Tone', tone: 5 })))
+  await deny("a type's icon not text", () => setDoc(inMoved('cardTypes', 'ct-icon1'), type({ name: 'Icon', icon: ['star'] })))
+  await allow("an own type judged on must-haves", () => setDoc(inMoved('cardTypes', 'ct-judged'), type({ name: 'Judged', judged: true })))
+  await allow("an own type's card with must-haves", () => setDoc(inMoved('cards', 'jc1'), card('ct-partner', { criteria: crit(3) })))
+  await deny("an own type's card with 9 must-haves", () => setDoc(inMoved('cards', 'jc2'), card('ct-partner', { criteria: crit(9) })))
+  await deny("an own type's card with must-haves not a list", () => setDoc(inMoved('cards', 'jc3'), card('ct-partner', { criteria: 'all' })))
   await deny('R6: a type whose name is only spaces', () => setDoc(inMoved('cardTypes', 'ct-blank'), type({ name: '   ' })))
   await deny('R6: a type renamed to spaces', () => updateDoc(inMoved('cardTypes', 'ct-wide'), { name: ' ', updatedAt: 3 }))
   await deny("R6: a type's plural only spaces", () => setDoc(inMoved('cardTypes', 'ct-blank2'), type({ name: 'Blank', plural: '  ' })))

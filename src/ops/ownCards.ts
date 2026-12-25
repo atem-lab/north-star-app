@@ -4,7 +4,7 @@
 import { findType, type CardTypeDef, type TypeField } from '../model/cardTypes'
 import { isOwnTypeId, readNumber } from '../model/ownTypes'
 import { CURRENCIES, readDate, webAddress } from '../model/values'
-import { CHOICE_MAX, CHOICES_MAX, LONG_TEXT_MAX, PACKAGE_MEMBERS_MAX, TAG_MAX, TAGS_MAX, TITLE_MAX } from '../model/limits'
+import { CHOICE_MAX, CHOICES_MAX, CRITERION_MAX, LONG_TEXT_MAX, PACKAGE_MEMBERS_MAX, TAG_MAX, TAGS_MAX, TITLE_MAX } from '../model/limits'
 import { kept, norm } from '../model/words'
 import type { AnyType } from '../model/cards'
 import { DELETE, isDelete, type Delete } from './types'
@@ -85,7 +85,7 @@ function ownDef(op: string, type: AnyType): CardTypeDef {
 // What's given for a card beside its title: notes, tags, and the type's fields (named in `fields` or `values`).
 function givenOf(fields: Record<string, unknown> | undefined, values: Record<string, unknown> | undefined) {
   const f = fields ?? {}
-  const other = Object.keys(f).filter((k) => !['notes', 'tags', 'title', 'name', 'memberIds'].includes(k))
+  const other = Object.keys(f).filter((k) => !['notes', 'tags', 'title', 'name', 'memberIds', 'criteria'].includes(k))
   return { f, values: { ...Object.fromEntries(other.map((k) => [k, f[k]])), ...(values ?? {}) } }
 }
 // What a card of a type that holds cards holds (phase 4): ids, at most PACKAGE_MEMBERS_MAX, each once; null or [] lets
@@ -96,6 +96,25 @@ function membersOf(op: string, def: CardTypeDef, f: Record<string, unknown>, pat
   const ids = f.memberIds == null ? [] : Array.isArray(f.memberIds) ? [...new Set(f.memberIds.map(String))] : refuse(op, 'memberIds is a list of card ids', 'give the ids of the cards it holds')
   if (ids.length > PACKAGE_MEMBERS_MAX) refuse(op, `a ${def.name} holds at most ${PACKAGE_MEMBERS_MAX} cards`, 'hold fewer')
   return ids.length ? { memberIds: ids } : patch ? { memberIds: DELETE } : {}
+}
+
+// What a judged type's card is judged on (D-538, a feature's must-haves, D-133): each with an id (a–z 0–9, at most 16, the
+// cells' scores name it) and its words, at most 8; null or [] none. A type not judged refuses it.
+const CRITERION_ID = /^[a-z0-9]{1,16}$/
+function criteriaOf(op: string, def: CardTypeDef, f: Record<string, unknown>, patch: boolean): Record<string, unknown> {
+  if (!('criteria' in f)) return {}
+  if (!def.lists.some((l) => l.scored)) refuse(op, `a ${def.name} isn't judged on must-haves`, `switch it on for ${def.name} first (update_card_type judged: true)`)
+  const given = f.criteria == null ? [] : Array.isArray(f.criteria) ? f.criteria : refuse(op, 'criteria is a list of { id, text }', 'give what it is judged on as a list')
+  if (given.length > 8) refuse(op, `a ${def.name} is judged on at most 8 must-haves`, 'keep the ones that matter')
+  const out = given.map((c) => {
+    const id = String((c as { id?: unknown })?.id ?? '')
+    const text = kept((c as { text?: unknown })?.text, CRITERION_MAX)
+    if (!CRITERION_ID.test(id)) refuse(op, `"${id}" isn't a must-have's id`, 'a–z and 0–9, at most 16; keep the ids it has, so their scores stay')
+    if (!text) refuse(op, `must-have ${id} needs words`, 'say what it is judged on')
+    return { id, text }
+  })
+  if (new Set(out.map((c) => c.id)).size !== out.length) refuse(op, 'a must-have id is given twice', 'give each its own id')
+  return out.length ? { criteria: out } : patch ? { criteria: DELETE } : {}
 }
 
 const notesTags = (f: Record<string, unknown>) => ({
@@ -109,7 +128,7 @@ export function ownCardSet(op: string, type: AnyType, fields: Record<string, unk
   const def = ownDef(op, type)
   const g = givenOf(fields, values)
   const kept_ = Object.fromEntries(Object.entries(ownValues(op, def, g.values)).filter(([, v]) => !isDelete(v)))
-  return { type, ...notesTags(g.f), ...membersOf(op, def, g.f, false), ...(Object.keys(kept_).length ? { values: kept_ } : {}) }
+  return { type, ...notesTags(g.f), ...membersOf(op, def, g.f, false), ...criteriaOf(op, def, g.f, false), ...(Object.keys(kept_).length ? { values: kept_ } : {}) }
 }
 
 // A change to a card of a workspace's own type: its notes and tags, each field by its own path (`values.<key>`, DELETE
@@ -117,5 +136,5 @@ export function ownCardSet(op: string, type: AnyType, fields: Record<string, unk
 export function ownCardPatch(op: string, type: AnyType, fields: Record<string, unknown> | undefined, values: Record<string, unknown> | undefined): Record<string, unknown> {
   const def = ownDef(op, type)
   const g = givenOf(fields, values)
-  return { ...notesTags(g.f), ...membersOf(op, def, g.f, true), ...Object.fromEntries(Object.entries(ownValues(op, def, g.values)).map(([k, v]) => [`values.${k}`, v])) }
+  return { ...notesTags(g.f), ...membersOf(op, def, g.f, true), ...criteriaOf(op, def, g.f, true), ...Object.fromEntries(Object.entries(ownValues(op, def, g.values)).map(([k, v]) => [`values.${k}`, v])) }
 }

@@ -12,7 +12,7 @@ import type { Source } from '../model/source'
 import { DELETE, isDelete, type OpCtx, type Plan, type Write } from './types'
 import { handleOf, refuse } from './util'
 import { linksAfter, linksWithout } from './typeLinks'
-import { rowsGone } from './lens'
+import { criterionCascade, rowsGone } from './lens'
 
 const OP = 'create_card_type'
 
@@ -26,6 +26,8 @@ export type CreateCardTypeArgs = {
   fields?: { label: string; kind?: string; options?: string[]; show?: string; group?: string }[]
   // Its cards hold other cards, as a package does (phase 4).
   holds?: boolean
+  // Its cards list what they are judged on (D-538), as a feature's must-haves.
+  judged?: boolean
   // Its cards have parts of their own type (D-536 step 4): `part of` links, folded inside.
   parts?: boolean
   // Its cards are rated by priority, impact and effort, for decks and priorities (D-523).
@@ -169,6 +171,7 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
     ...(meaning ? { meaning } : {}),
     ...(fields.length ? storedGroups(fields) : {}),
     ...(args.holds === true ? { holds: true } : {}),
+    ...(args.judged === true ? { judged: true } : {}),
     ...(args.parts === true ? { parts: true } : {}),
     ...(can.plan ? { plan: true } : {}),
     ...(can.tested ? { tested: true } : {}),
@@ -250,6 +253,8 @@ export type UpdateCardTypeArgs = FieldSteps & {
   meaning?: string
   // Its cards hold other cards (phase 4); switched off, what each held lets go (the cards stay).
   holds?: boolean
+  // Its cards list what they are judged on (D-538), as a feature's must-haves.
+  judged?: boolean
   // Its cards have parts (D-536 step 4); switched off, the `part of` links stay as links, no longer folded inside.
   parts?: boolean
   // Its cards are rated with a plan (D-523); switched off, each card's priority, impact and effort go.
@@ -313,6 +318,17 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
     if (args.holds !== (had.holds === true)) patch.holds = args.holds || DELETE
     // Switched off: each card of it lets go of what it held, in the same step (the cards it held stay where they are).
     if (!args.holds && had.holds) for (const c of ctx.ws.cards) if (c.type === had.id && c.memberIds?.length) onCards.push({ coll: 'cards', id: c.id, patch: { memberIds: DELETE, updatedAt: ctx.now } })
+  }
+  if (args.judged !== undefined) {
+    if (typeof args.judged !== 'boolean') refuse(UPDATE, 'judged is yes or no', 'give judged as true or false')
+    if (args.judged !== (had.judged === true)) patch.judged = args.judged || DELETE
+    // Switched off: each card's must-haves go, with their scores in matrices, in the same step.
+    if (!args.judged && had.judged)
+      for (const c of ctx.ws.cards)
+        if (c.type === had.id && c.criteria?.length) {
+          onCards.push({ coll: 'cards', id: c.id, patch: { criteria: DELETE, updatedAt: ctx.now } })
+          onLenses.push(...criterionCascade(ctx, c.id, c.criteria.map((x) => x.id)))
+        }
   }
   if (args.parts !== undefined) {
     if (typeof args.parts !== 'boolean') refuse(UPDATE, 'parts is yes or no', 'give parts as true or false')

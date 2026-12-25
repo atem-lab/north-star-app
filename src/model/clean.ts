@@ -170,6 +170,7 @@ export function cleanCardType(d: Raw, now: number) {
     parts: yes(d.parts),
     plan,
     tested,
+    judged: yes(d.judged),
     role: oneOf(d.role, OWN_ROLES),
     list: one ? compact({ one, many: str(l!.many, OWN_TYPE_NAME_MAX)?.trim() || undefined, fields: listFields.length ? listFields : undefined, groupBy: group }) : undefined,
     links: links.length ? links : undefined,
@@ -268,6 +269,8 @@ export function cleanOwnCard(d: Raw, now: number, own?: CardTypeDef) {
     body: str(d.body, LONG_TEXT_MAX),
     values: values.length ? Object.fromEntries(values) : undefined,
     // A type that holds cards keeps its members (their ids; import maps them, importWorkspace.ts).
+    // A judged type's must-haves (D-538), as a feature's are.
+    criteria: own.lists.some((l) => l.scored) ? criteria(d.criteria) : undefined,
     memberIds: own.abilities.holds && Array.isArray(d.memberIds) ? strings(d.memberIds, PACKAGE_MEMBERS_MAX, ID_MAX) : undefined,
     // Its frame as drawn or resized (D-531).
     w: own.abilities.holds ? size(d.w) : undefined,

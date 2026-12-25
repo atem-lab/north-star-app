@@ -23,9 +23,11 @@ export const RELEASES: readonly Release[] = [
   {
     id: '2026-12-25-several-values',
     date: '2026-12-25',
-    title: 'Several values, links and groups',
+    title: 'Fields and must-haves for any type',
     items: [
       // D-538 step 1.1: a made type's field may hold several values, or a web address; a plane's filter narrows by them.
+      // D-538 step 1.3: any made type judged on must-haves, as a feature is.
+      { title: 'Judged on, for any type', tab: 'judged', line: 'Tick `judged on` for a type you made: its cards list must-haves, and a matrix unfolds them into rows to score.', scene: 'card-type-abilities', lessons: ['card-types'] },
       // D-538 step 1.2: a made type's fields under small heads in its card's panel.
       { title: 'Fields under heads', tab: 'groups', line: 'A type you made can put its fields under small heads in its card’s panel: ask the agent to group them.', scene: 'card-panel', lessons: ['card-panel'] },
       { title: 'Several values, and a link', tab: 'fields', line: 'A field of a type you made can hold several values, picked or typed freely, or a web address. The plane’s filter narrows by them.', scene: 'card-type-make', lessons: ['card-types'] },

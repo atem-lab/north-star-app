@@ -28,6 +28,14 @@ const withGroups: typeof withOwnType = (ws) => {
   return { ...out, cardTypes: [GROUPED], cards: out.cards.map((c) => (c.id === OWN_CARD.id ? { ...c, values: { ...c.values, site: 'https://example.com/report', year: 2025 } } : c)) }
 }
 
+// D-538 step 1.3: the same type judged on must-haves, its card listing two.
+const withJudged: typeof withOwnType = (ws) => {
+  const out = withGroups(ws)
+  const judged = { ...GROUPED, judged: true }
+  showOwnTypes([ownTypeDef(judged)])
+  return { ...out, cardTypes: [judged], cards: out.cards.map((c) => (c.id === OWN_CARD.id ? { ...c, criteria: [{ id: 'noon', text: 'Ready by noon' }, { id: 'cheap', text: 'Under €10' }] } : c)) }
+}
+
 const lunch = (card: string, note?: string) => onCanvas({ only: [P.lunch], focus: P.lunch, card, note })
 const product = (card: string, note?: string) => onCanvas({ only: [P.product], focus: P.product, card, note })
 
@@ -47,6 +55,7 @@ export default example({
     'a workspace’s own type (D-502)': onCanvas({ only: [P.lunch], focus: P.lunch, change: withOwnType, card: OWN_CARD.id, note: 'its fields from `values`: a choice picked, text typed in place' }),
     'an own type’s several values and a site (D-538)': onCanvas({ only: [P.lunch], focus: P.lunch, change: withSeveral, card: OWN_CARD.id, note: 'channels ticked among its values, markets typed freely as tags, the site typed with `open` beside it' }),
     'an own type’s fields under groups (D-538)': onCanvas({ only: [P.lunch], focus: P.lunch, change: withGroups, card: OWN_CARD.id, note: 'a section for each group, in the order each first comes; a field in none under details' }),
+    'an own type judged on must-haves (D-538)': onCanvas({ only: [P.lunch], focus: P.lunch, change: withJudged, card: OWN_CARD.id, note: '`judged on`, its two must-haves as a feature’s, each to be scored where a matrix unfolds it' }),
     'an own type’s choice with no values yet': onCanvas({ only: [P.lunch], focus: P.lunch, change: withUnsetChoice, card: OWN_CARD.id, note: '`no values yet`, nothing to pick until its type gives some' }),
     'an own type that holds cards (phase 4)': onCanvas({ only: [P.product], focus: P.product, change: withHolder, card: HOLDER.id, note: 'its field, then what it holds, picked as a package’s are' }),
     'an own type with a list inside (phase 4.2)': onCanvas({ only: [P.lunch], focus: P.lunch, change: withSupplier, card: SUPPLIER_CARD.id, note: 'its products under their kind (none first), each row its other values; the card open on the plane with the same rows' }),

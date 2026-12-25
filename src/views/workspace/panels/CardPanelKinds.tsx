@@ -337,7 +337,7 @@ export function Parts({ card, cards, editor }: P) {
   )
 }
 
-// What it's judged on (D-133, D-249): up to eight, typed in place; the criteria a matrix unfolds the feature into and
+// What it's judged on (D-133, D-249; any type judged, D-538): up to eight, typed in place; the criteria a matrix unfolds the card into and
 // scores against the other axis (competitors, mostly). Each says how it does there, across every matrix that scores it:
 // `met by N` (cells in the scale's upper half), `◇ open` (scored, nobody meets it: white space), or nothing yet. `×`
 // takes one away with its cells.
@@ -396,7 +396,7 @@ export function Criteria({ card, editor }: P) {
           </div>
         )
       })}
-      {list.length > 0 && !unfolding && <p className={styles.quiet}>scored in a matrix whose features unfold (its setup → rows)</p>}
+      {list.length > 0 && !unfolding && <p className={styles.quiet}>{`scored in a matrix whose ${typeDef(card.type).plural.toLowerCase()} unfold (its setup → rows)`}</p>}
       {adding !== null && (
         <AddField
           label="A criterion"

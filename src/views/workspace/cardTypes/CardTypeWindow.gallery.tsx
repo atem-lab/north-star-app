@@ -137,6 +137,7 @@ export default example({
     'one that counts (D-536): open deals and their worth, worked out': () => <Editable first="ct-account" start={[DEAL, ACCOUNT]} />,
     'one with parts (D-536 step 4): made of smaller ones': () => <Editable first="ct-deal" start={[{ ...DEAL, parts: true }, ACCOUNT]} />,
     'one with several values and a site (D-538)': () => <Editable first="ct-lead" start={[LEAD]} cards={[LEAD_CARD]} />,
+    'one judged on must-haves (D-538)': () => <Editable first="ct-lead" start={[{ ...LEAD, judged: true }]} cards={[{ ...LEAD_CARD, criteria: [{ id: 'noon', text: 'Ready by noon' }] } as unknown as Card]} />,
     'a type written by hand, read safely': () => <Editable first="ct-revenue" start={[CRAFTED]} />,
   },
 })

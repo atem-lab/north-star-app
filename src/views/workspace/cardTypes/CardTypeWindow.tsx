@@ -88,7 +88,7 @@ export type TypeEdit = {
 }
 
 // The workspace's cards of its own types, to say what deleting holds (`34 cards have a value`).
-type OwnCards = readonly { id?: string; type: string; values?: Record<string, unknown>; memberIds?: readonly string[] }[]
+type OwnCards = readonly { id?: string; type: string; values?: Record<string, unknown>; memberIds?: readonly string[]; criteria?: readonly unknown[] }[]
 // The rows of its cards' lists (phase 4.2), to say what switching a list off or dropping a field of it takes.
 type OwnRows = readonly { cardId: string; values: Record<string, unknown> }[]
 
@@ -445,6 +445,20 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, keep, remove 
         </Row>
         <Row label="has parts" hint={`A ${def.name.toLowerCase()} made of smaller ${def.plural.toLowerCase()}, by part of links: folded inside it as a tree, its progress from theirs.`}>
           <Checkbox aria-label={`${def.name} has parts`} checked={def.abilities.parts} onChange={(on) => change({ parts: on })} />
+        </Row>
+        <Row label="judged on" hint={`Each ${def.name.toLowerCase()} lists up to eight must-haves; a matrix unfolds them into rows to score, its cell reading from them.`}>
+          <Checkbox
+            aria-label={`${def.name} judged on must-haves`}
+            checked={def.lists.some((l) => l.scored)}
+            onChange={(on) => {
+              if (on) return change({ judged: true })
+              // Switched off: every card's must-haves go with their scores, asked first when any has some.
+              const n = cards.filter((c) => c.type === doc.id && c.criteria?.length).length
+              const go = () => change({ judged: false })
+              if (!n) return go()
+              setAsk({ title: `Stop judging ${def.plural}?`, line: `${cardsWord(n)} ${n === 1 ? 'lists' : 'list'} what ${n === 1 ? 'it is' : 'they are'} judged on; those go, with their scores in matrices.`, confirm: 'stop judging', go })
+            }}
+          />
         </Row>
         <Row label="holds cards" hint="Picks cards as members, folded into it or laid out round it on the plane, as a package.">
           <Checkbox
