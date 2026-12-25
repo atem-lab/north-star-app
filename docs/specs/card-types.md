@@ -102,6 +102,8 @@ Field kinds, first set:
 | check | yes / no | |
 | person | a member | as a task's "given to" |
 
+A made type's list may be compared with another type (D-538 step 1.4): `compares` on the list, each row's match `ours` on its `items` doc; the card matched lists the rows matched to it.
+
 A made type may be judged on must-haves (D-538 step 1.3): `judged` on the type, its cards' `criteria` as a feature's (at most 8), unfolded by a matrix into rows its cell reads from.
 
 A made type's fields may stand under groups in its card's panel (D-538 step 1.2): `groups` on the type, a field's key → its head; a section for each group in the order each first comes, those in none under `details`.

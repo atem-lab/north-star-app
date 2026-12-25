@@ -168,6 +168,10 @@ export function addListRow(wid: string, card: Card, name: string, values: Record
 export function updateListRowValues(wid: string, row: string, change: { name?: string; values?: Record<string, string | number> }) {
   return runUi(wid, (ctx) => [updateListRow(ctx, { row, ...change })], { label: 'edit a row', key: `row:${row}:${Object.keys(change.values ?? {}).sort().join(',')}${change.name !== undefined ? ':name' : ''}` })
 }
+// Which card a row is matched to (D-538), when its list is compared with a type; null none. One undo step.
+export function matchListRow(wid: string, row: string, ours: string | null) {
+  return runUi(wid, (ctx) => [updateListRow(ctx, { row, ours })], { label: 'match a row' })
+}
 export function removeListRow(wid: string, row: string) {
   return runUi(wid, (ctx) => [deleteThings(ctx, { ids: [row] })], { label: 'remove a row' })
 }

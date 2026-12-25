@@ -424,6 +424,13 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
     if (t && !tested(t, store)) ref(`its card ${String(d.nodeId)} is of a type that isn't tested`, isOwnTypeId(t) ? 'switch on `tested` for its type first (update_card_type), or put it in its notes' : 'put evidence on a customer, problem or idea, or in its notes')
   }
   else if (coll === 'competitorFeatures') holder(d.competitorId)
+  else if (coll === 'items' && d.ours !== undefined) {
+    // A row's match (D-538): a card there, of the type its list is compared with.
+    const type = docAt(store, 'cardTypes', String(has.cardType(d.cardId))) as CardTypeDoc | undefined
+    const to = type && listOf(type)?.compares
+    if (!to) ref("its list isn't compared with a type", 'set what its list is compared with first (update_card_type list.compares)')
+    else card(d.ours, to, 'the card it is matched to')
+  }
   else if (coll === 'comparisons') {
     card(d.featureId, OURS(), 'its feature')
     holder(d.competitorId)

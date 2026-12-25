@@ -31,7 +31,8 @@ const fieldWords = (f: CardTypeDef['fields'][number]) =>
 // Its list inside (phase 4.2): what a row is, its fields (create_list_row's values).
 const listWords = (t: CardTypeDef) => {
   const l = t.lists.find((x) => x.key === OWN_LIST)
-  return l ? ` · a list of ${oneLine(l.many, 30)} inside (rows: name${(l.fields ?? []).map((f) => `, ${fieldWords(f)}`).join('')})` : ''
+  const to = l?.compares && findType(l.compares)
+  return l ? ` · a list of ${oneLine(l.many, 30)} inside (rows: name${(l.fields ?? []).map((f) => `, ${fieldWords(f)}`).join('')})${to ? `, each compared with a ${oneLine(to.name, 30)} card (a row's ours)` : ''}` : ''
 }
 
 // The types it links to, by id, with the kind of link; `needed` when every card of it needs one.

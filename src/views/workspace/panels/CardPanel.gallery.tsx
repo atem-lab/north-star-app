@@ -1,6 +1,6 @@
 import { example } from '../../../gallery/example'
-import { onCanvas, P } from '../../../gallery/canvas'
-import { HEADACHE_CARD, HOLDER, OWN_CARD, PACKAGE, PROJECT_CARD, REVENUE, SEGMENT_CARD, SUBSTITUTE_CARD, SUPPLIER_CARD, withAlike, withDeadKind, withHolder, withOwnType, withPackage, withPlanned, withSupplier } from '../../../gallery/panels'
+import { PAZAR, onCanvas, P } from '../../../gallery/canvas'
+import { HEADACHE_CARD, HOLDER, OWN_CARD, PACKAGE, PROJECT_CARD, REVENUE, SEGMENT_CARD, SUBSTITUTE_CARD, SUPPLIER, SUPPLIER_CARD, withAlike, withDeadKind, withHolder, withOwnType, withPackage, withPlanned, withSupplier } from '../../../gallery/panels'
 import { showOwnTypes } from '../../../model/cardTypes'
 import { ownTypeDef, type CardTypeDoc } from '../../../model/ownTypes'
 
@@ -36,6 +36,15 @@ const withJudged: typeof withOwnType = (ws) => {
   return { ...out, cardTypes: [judged], cards: out.cards.map((c) => (c.id === OWN_CARD.id ? { ...c, criteria: [{ id: 'noon', text: 'Ready by noon' }, { id: 'cheap', text: 'Under €10' }] } : c)) }
 }
 
+// D-538 step 1.4: the supplier's products compared with ideas, the croissant matched to the first idea on 01 Lunch.
+const comparedIdea = (ws: Parameters<typeof withSupplier>[0]) => ws.cards.find((c) => c.type === 'idea' && c.pieceId === P.lunch)!
+const withCompared: typeof withSupplier = (ws) => {
+  const out = withSupplier(ws)
+  const compared = { ...SUPPLIER, list: { ...SUPPLIER.list!, compares: 'idea' } }
+  showOwnTypes([ownTypeDef(compared)])
+  return { ...out, cardTypes: [compared], listRows: (out.listRows ?? []).map((r) => (r.id === 'row-croissant' ? { ...r, ours: comparedIdea(out).id } : r)) }
+}
+
 const lunch = (card: string, note?: string) => onCanvas({ only: [P.lunch], focus: P.lunch, card, note })
 const product = (card: string, note?: string) => onCanvas({ only: [P.product], focus: P.product, card, note })
 
@@ -59,6 +68,8 @@ export default example({
     'an own type’s choice with no values yet': onCanvas({ only: [P.lunch], focus: P.lunch, change: withUnsetChoice, card: OWN_CARD.id, note: '`no values yet`, nothing to pick until its type gives some' }),
     'an own type that holds cards (phase 4)': onCanvas({ only: [P.product], focus: P.product, change: withHolder, card: HOLDER.id, note: 'its field, then what it holds, picked as a package’s are' }),
     'an own type with a list inside (phase 4.2)': onCanvas({ only: [P.lunch], focus: P.lunch, change: withSupplier, card: SUPPLIER_CARD.id, note: 'its products under their kind (none first), each row its other values; the card open on the plane with the same rows' }),
+    'an own type’s list compared with ideas (D-538)': onCanvas({ only: [P.lunch], focus: P.lunch, change: withCompared, card: SUPPLIER_CARD.id, note: 'Croissant says `≈` the idea it matches; open, a row picks one of the ideas on its plane' }),
+    'a card a list’s row is matched to (D-538)': onCanvas({ only: [P.lunch], focus: P.lunch, change: withCompared, card: comparedIdea(PAZAR).id, note: '`matched by`: Bakery Lenz · Croissant under tied to, `×` unmatches it' }),
     'a list’s row of a kind no longer offered': onCanvas({ only: [P.lunch], focus: P.lunch, change: withDeadKind, card: SUPPLIER_CARD.id, note: 'Gouda under DAIRY, a kind its type dropped: still listed, opened and deleted' }),
     'an own type with a plan (D-523)': onCanvas({ only: [P.product], focus: P.product, change: withPlanned, card: PROJECT_CARD.id, note: 'its plan as a feature’s, then its own fields; who it is for' }),
     'an own type like a problem (D-525)': onCanvas({ only: [P.product], focus: P.product, change: withAlike, card: HEADACHE_CARD.id, note: 'its status and evidence as a problem’s; ideas that solve it, in the Add row' }),

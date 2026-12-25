@@ -29,7 +29,7 @@ export function PanelRow({ kind, tone, depth = 0, faint, name, onGo, goTitle, ty
       <Button link className={styles.to} onClick={onGo} title={goTitle}>
         {name}
       </Button>
-      {type !== undefined && type !== '' && <span className={styles.type}>{type}</span>}
+      {type !== undefined && type !== '' && <span className={styles.type} title={typeof type === 'string' ? type : undefined}>{type}</span>}
       {onRemove && (
         <Button icon tone="danger" className={styles.x} title={removeTitle} onClick={onRemove}>
           <CloseIcon />

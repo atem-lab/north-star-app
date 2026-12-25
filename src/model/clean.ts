@@ -11,7 +11,7 @@ import { bytesOf as bytes } from './notes'
 import { findType, typeDef, type CardTypeDef, type TypeField } from './cardTypes'
 import { norm } from './words'
 import { fromCardsDoc, toCardsDoc } from './cardMove'
-import { fieldsMax, isOwnTypeId, OWN_FIELD_KINDS, ROW_FIELD_KINDS, pickedFrom, OWN_ROLES, OWN_TONES, FIELD_PLACES, OWN_LIST, givenFields, ROW_NAME, storedLinks, TYPE_ICONS, type CardTypeDoc } from './ownTypes'
+import { comparesOf, fieldsMax, isOwnTypeId, OWN_FIELD_KINDS, ROW_FIELD_KINDS, pickedFrom, OWN_ROLES, OWN_TONES, FIELD_PLACES, OWN_LIST, givenFields, ROW_NAME, storedLinks, TYPE_ICONS, type CardTypeDoc } from './ownTypes'
 import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX, CHOICES_MAX, CHOICE_MAX } from './limits'
 import { AUDIO_BYTES_MAX, FILE_BYTES_MAX, PEAKS_MAX, SITE_NAME_MAX, SPOKEN_LINES_MAX, SPOKEN_TEXT_MAX } from './limits'
 import { wordsIn, type SpokenLine } from './writeOut'
@@ -172,7 +172,7 @@ export function cleanCardType(d: Raw, now: number) {
     tested,
     judged: yes(d.judged),
     role: oneOf(d.role, OWN_ROLES),
-    list: one ? compact({ one, many: str(l!.many, OWN_TYPE_NAME_MAX)?.trim() || undefined, fields: listFields.length ? listFields : undefined, groupBy: group }) : undefined,
+    list: one ? compact({ one, many: str(l!.many, OWN_TYPE_NAME_MAX)?.trim() || undefined, fields: listFields.length ? listFields : undefined, groupBy: group, compares: comparesOf(l!.compares) }) : undefined,
     links: links.length ? links : undefined,
     bundle: isBundleId(d.bundle) ? d.bundle : undefined,
     // Its stage (D-536): read as the app reads it, against the fields kept, stored as it stores it.
@@ -292,6 +292,8 @@ export function cleanListRow(d: Raw, now: number, list?: { fields?: readonly Typ
   })
   return { list: OWN_LIST, values: { ...Object.fromEntries(values), [ROW_NAME]: name }, ...times(d, now) }
 }
+// Which card a row is matched to (D-538), an id as the rules take it; the caller maps it to its new id.
+export const rowOurs = (d: Raw) => (typeof d.ours === 'string' && d.ours.length <= ID_MAX ? d.ours : undefined)
 
 // A feature's must-haves (D-133): ids kept as they are (the cells' scores refer to them), only safe ones.
 const CRITERION_ID = /^[a-z0-9]{1,16}$/

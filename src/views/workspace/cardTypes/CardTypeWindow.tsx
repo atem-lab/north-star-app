@@ -90,7 +90,7 @@ export type TypeEdit = {
 // The workspace's cards of its own types, to say what deleting holds (`34 cards have a value`).
 type OwnCards = readonly { id?: string; type: string; values?: Record<string, unknown>; memberIds?: readonly string[]; criteria?: readonly unknown[] }[]
 // The rows of its cards' lists (phase 4.2), to say what switching a list off or dropping a field of it takes.
-type OwnRows = readonly { cardId: string; values: Record<string, unknown> }[]
+type OwnRows = readonly { cardId: string; values: Record<string, unknown>; ours?: string }[]
 
 type Props = {
   // The Founder bundle's six the workspace shows (D-530; none, when it doesn't test an idea and has none of their cards).
@@ -709,6 +709,19 @@ function ListForm({ doc, cards, rows, change, ask }: { doc: CardTypeDoc; cards: 
           ) : (
             <AddRow what="the list" onAdd={(label, kind, options) => change({ listFields: { add: [{ label, kind, ...(options.length ? { options } : {}) }] } })} />
           )}
+          <Row label="compared with" hint={`Each ${list.one.toLowerCase()} matched to one card of this type, as a competitor's features to ours; that card lists the rows matched to it.`}>
+            <Select<string>
+              ariaLabel={`What ${name}'s ${list.many.toLowerCase()} are compared with`}
+              value={list.compares ?? ''}
+              options={[{ value: '', label: 'nothing' }, ...[...typesInOrder(), ...ownTypes()].filter((t) => t.id !== doc.id).map((t) => ({ value: t.id as string, label: t.plural }))]}
+              onChange={(to) => {
+                const go = () => change({ list: { compares: to || null } })
+                const n = mine.filter((r) => r.ours).length
+                if (!n) return go()
+                ask({ title: to ? 'Compare with another type?' : 'Compare with nothing?', line: `${rowsWord(n)} ${n === 1 ? 'is' : 'are'} matched to a card; ${n === 1 ? 'that match goes' : 'those matches go'}.`, confirm: 'change it', go })
+              }}
+            />
+          </Row>
           {choices.length > 0 && (
             <Row label="grouped by" hint="Its rows under each of the choice's values.">
               <Select<string> ariaLabel="What the rows are grouped by" value={list.groupBy ?? ''} options={[{ value: '', label: 'nothing' }, ...choices.map((f) => ({ value: f.key, label: f.label }))]} onChange={(k) => change({ list: { groupBy: k || null } })} />

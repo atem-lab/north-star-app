@@ -123,7 +123,12 @@ export type HeldField = StoredField & { group?: string }
 
 // A type's list inside as stored (phase 4.2): what a row is called (one, many), its fields besides its name (the kinds a
 // type's fields have; no `show`, a row shows in its card's panel and face whole), the choice field it is grouped by.
-export type StoredList = { one: string; many?: string; fields?: StoredField[]; groupBy?: string }
+export type StoredList = { one: string; many?: string; fields?: StoredField[]; groupBy?: string; compares?: string }
+
+// A type a list may be compared with (D-538): a pack's or a workspace's own, by its id as stored; whether it is there is
+// read where it is used (findType), so a type gone compares with nothing.
+const COMPARES_ID = /^[a-z][a-z0-9-]{0,44}$/
+export const comparesOf = (v: unknown): string | undefined => (typeof v === 'string' && COMPARES_ID.test(v) ? v : undefined)
 
 // A link a type's cards have, as stored (phase 5): the type it goes to (a pack's or a workspace's own), its kind, what its
 // section is called on that type's panel (none: many of this type), and whether a card without one is said to need it.
@@ -139,7 +144,8 @@ export const OWN_LIST = 'rows'
 
 // A row of a list inside a card (phase 4.2), as kept in `items/{id}`: its card, its name and its fields' values by key
 // in `values` (the name at `values.name`, so a field is never called `name`).
-export type ListRow = { id: string; cardId: string; list: typeof OWN_LIST; values: Record<string, string | number>; createdAt?: number; updatedAt?: number }
+// `ours`: the card it is matched to, when its list is compared with a type (D-538).
+export type ListRow = { id: string; cardId: string; list: typeof OWN_LIST; values: Record<string, string | number>; ours?: string; createdAt?: number; updatedAt?: number }
 export const ROW_NAME = 'name'
 // Its name, as read.
 export const rowName = (r: { values: Record<string, unknown> }) => (typeof r.values?.[ROW_NAME] === 'string' ? (r.values[ROW_NAME] as string) : '')
@@ -287,7 +293,7 @@ function listFieldsOf(l: StoredList): TypeField[] {
 }
 
 // Its list as the app reads it: one with a name for one and many, else none.
-export function listOf(d: Pick<CardTypeDoc, 'list'>): { one: string; many: string; fields: TypeField[]; groupBy?: string } | null {
+export function listOf(d: Pick<CardTypeDoc, 'list'>): { one: string; many: string; fields: TypeField[]; groupBy?: string; compares?: string } | null {
   const l = d.list
   if (!l || typeof l !== 'object') return null
   const one = kept(l.one, OWN_TYPE_NAME_MAX)
@@ -295,7 +301,8 @@ export function listOf(d: Pick<CardTypeDoc, 'list'>): { one: string; many: strin
   if (!one) return null
   const fields = listFieldsOf(l)
   const groupBy = fields.find((f) => f.key === l.groupBy && f.kind === 'choice')?.key
-  return { one, many, fields, ...(groupBy ? { groupBy } : {}) }
+  const compares = comparesOf(l.compares)
+  return { one, many, fields, ...(groupBy ? { groupBy } : {}), ...(compares ? { compares } : {}) }
 }
 
 // The fields its card's face shows as rows: those said to (`show: 'face'`), else its first ones; never `except`, the stage
@@ -376,7 +383,7 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     placeholder: `Which ${inText(name)}?`,
     notesHint: 'What the source says, and where.',
     fields,
-    lists: [...(matched ? [matched] : []), ...(list ? [{ key: OWN_LIST, label: list.many.toLowerCase(), one: list.one, many: list.many, fields: list.fields, ...(list.groupBy ? { groupBy: list.groupBy } : {}), onFace: !matched }] : []), ...(judged ? [JUDGED_LIST] : [])],
+    lists: [...(matched ? [matched] : []), ...(list ? [{ key: OWN_LIST, label: list.many.toLowerCase(), one: list.one, many: list.many, fields: list.fields, ...(list.groupBy ? { groupBy: list.groupBy } : {}), ...(list.compares ? { compares: list.compares as AnyType } : {}), onFace: !matched }] : []), ...(judged ? [JUDGED_LIST] : [])],
     abilities: { status: tested, parts: d.parts === true, holds: d.holds === true, plan: planned, tags: true },
     // Its stage, the field said (D-536); a tested one with none said is where its status is, as the six's are.
     ...(stage ? { stage } : {}),

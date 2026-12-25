@@ -26,6 +26,8 @@ export const RELEASES: readonly Release[] = [
     title: 'Fields and must-haves for any type',
     items: [
       // D-538 step 1.1: a made type's field may hold several values, or a web address; a plane's filter narrows by them.
+      // D-538 step 1.4: a made type's list compared with another type, each row ≈ one of its cards.
+      { title: 'Compared with, for any list', tab: 'compared', line: 'A list inside a type you made can be `compared with` another type: each row matches one of its cards, and that card lists them.', scene: 'card-type-abilities', lessons: ['card-types'] },
       // D-538 step 1.3: any made type judged on must-haves, as a feature is.
       { title: 'Judged on, for any type', tab: 'judged', line: 'Tick `judged on` for a type you made: its cards list must-haves, and a matrix unfolds them into rows to score.', scene: 'card-type-abilities', lessons: ['card-types'] },
       // D-538 step 1.2: a made type's fields under small heads in its card's panel.

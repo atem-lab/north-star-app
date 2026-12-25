@@ -38,7 +38,7 @@ export type CreateCardTypeArgs = {
   role?: string
   // A list inside its cards (phase 4.2): what a row is called, its fields besides its name, the choice it's grouped by
   // (by label).
-  list?: { one: string; many?: string; fields?: { label: string; kind?: string; options?: string[] }[]; groupBy?: string }
+  list?: { one: string; many?: string; fields?: { label: string; kind?: string; options?: string[] }[]; groupBy?: string; compares?: string }
   // The types its cards link to (D-517).
   links?: LinkSteps['set']
   // Where its cards are (D-536): one of its choice fields by its label, and what each value means.
@@ -176,7 +176,7 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
     ...(can.plan ? { plan: true } : {}),
     ...(can.tested ? { tested: true } : {}),
     ...(role ? { role } : {}),
-    ...(args.list ? { list: newList(OP, args.list) } : {}),
+    ...(args.list ? { list: { ...newList(OP, args.list), ...comparedWith(OP, args.list.compares, here, id) } } : {}),
     createdAt: ctx.now,
     createdBy: ctx.actor.uid,
   }
@@ -218,6 +218,16 @@ function newList(op: string, l: NonNullable<CreateCardTypeArgs['list']>): Stored
   const group = l.groupBy === undefined ? undefined : fields.find((f) => norm(f.label) === norm(String(l.groupBy)) && f.kind === 'choice')
   if (l.groupBy !== undefined && !group) refuse(op, `${String(l.groupBy)} isn't a choice of the list`, 'group the rows by one of its choice fields, or leave groupBy out')
   return { one, ...(many ? { many } : {}), ...(fields.length ? { fields } : {}), ...(group ? { groupBy: group.key } : {}) }
+}
+
+// What a list is compared with (D-538): a type there, the pack's or the workspace's own, by its id or its name; never its
+// own type (its rows would match its own cards: parts do that).
+function comparedWith(op: string, v: unknown, here: readonly { id: string; name: string; plural: string }[], self: string): { compares?: string } {
+  if (v === undefined || v === null || v === '') return {}
+  const t = here.find((x) => x.id === v) ?? here.find((x) => norm(x.name) === norm(String(v)) || norm(x.plural) === norm(String(v)))
+  if (!t) refuse(op, `there is no card type ${String(v)} to compare with`, `one of ${here.filter((x) => x.id !== self).map((x) => x.id).join(', ')}`)
+  if (t.id === self) refuse(op, "a list can't be compared with its own type", 'name another type; a card made of its own kind has parts')
+  return { compares: t.id }
 }
 
 const UPDATE = 'update_card_type'
@@ -265,7 +275,7 @@ export type UpdateCardTypeArgs = FieldSteps & {
   role?: string | null
   // Its list inside (phase 4.2): switched on with what a row is called (`{ one }`), renamed, grouped by one of its
   // choice fields by key (`groupBy`, null for none), or switched off (`null`: every card's rows deleted with it).
-  list?: { one?: string; many?: string; groupBy?: string | null } | null
+  list?: { one?: string; many?: string; groupBy?: string | null; compares?: string | null } | null
   // Its list's fields, by the same steps as the type's (add, rename, drop, turn, choices, order; no place).
   listFields?: Omit<FieldSteps, 'place'>
   // The links its cards are expected to have (D-517), by the type each goes to (typeLinks.ts). Links already drawn
@@ -639,7 +649,7 @@ function listChange(ctx: OpCtx, had: CardTypeDoc, args: UpdateCardTypeArgs, patc
   }
   if (!was && !args.list?.one) refuse(UPDATE, `${had.name} has no list yet`, 'switch one on with list: { one: "what a row is called" }')
   const read = was ? listOf(had)! : undefined
-  const next: StoredList = { one: read?.one ?? '', ...(was?.many ? { many: was.many } : {}), ...(read?.fields.length ? { fields: read.fields.map((f) => ({ key: f.key, label: f.label, kind: f.kind, ...(f.options ? { options: [...f.options] } : {}) })) } : {}), ...(read?.groupBy ? { groupBy: read.groupBy } : {}) }
+  const next: StoredList = { one: read?.one ?? '', ...(was?.many ? { many: was.many } : {}), ...(read?.fields.length ? { fields: read.fields.map((f) => ({ key: f.key, label: f.label, kind: f.kind, ...(f.options ? { options: [...f.options] } : {}) })) } : {}), ...(read?.groupBy ? { groupBy: read.groupBy } : {}), ...(read?.compares ? { compares: read.compares } : {}) }
   if (args.list?.one !== undefined) {
     const one = kept(args.list.one, OWN_TYPE_NAME_MAX)
     if (!one) refuse(UPDATE, "a list needs a name for one of its rows", 'say what a row is called: "product"')
@@ -673,6 +683,14 @@ function listChange(ctx: OpCtx, had: CardTypeDoc, args: UpdateCardTypeArgs, patc
       if (!f || f.kind !== 'choice') refuse(UPDATE, `${String(args.list.groupBy)} isn't a choice of the list`, 'group the rows by one of its choice fields, by its key')
       next.groupBy = f.key
     }
+  }
+  // Compared with another type, or with none (D-538): every row's match to the old one goes in the same step.
+  if (args.list?.compares !== undefined) {
+    const here = [...typesInOrder(), ...(ctx.ws.cardTypes ?? []).map((d) => ownTypeDef(d as CardTypeDoc))]
+    const to = comparedWith(UPDATE, args.list.compares, here, had.id).compares
+    if (to) next.compares = to
+    else delete next.compares
+    if (to !== read?.compares) for (const r of rows) if (r.ours) out.push({ coll: 'items', id: r.id, patch: { ours: DELETE, updatedAt: ctx.now } })
   }
   // A group by a field that went, or that is no choice any more, goes too.
   if (next.groupBy && !(next.fields ?? []).some((f) => f.key === next.groupBy && f.kind === 'choice')) delete next.groupBy

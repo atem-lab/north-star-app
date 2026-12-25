@@ -139,8 +139,15 @@
   min-width: 0;
 }
 
+/* Its quiet words after the name: at most half the row, cut with … (all of them on hover), so a long one (a row's `≈`
+   match, D-538) never runs over the name. */
 .type {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--fg-dim);
   font-size: var(--text-xs);
 }

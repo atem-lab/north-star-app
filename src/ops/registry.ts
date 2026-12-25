@@ -306,7 +306,7 @@ export const OPS: OpDef[] = [
         plan: { type: 'boolean', description: PLAN_SAID },
         tested: { type: 'boolean', description: TESTED_SAID },
         role: { type: 'string', enum: [...OWN_ROLES], description: ROLE_SAID },
-        list: obj({ one: s('what a row is called: product'), many: s('left out: one + s'), fields: { type: 'array', description: 'at most 6 besides its name', items: obj({ label: s(), kind: { type: 'string', enum: [...OWN_FIELD_KINDS] }, options: { type: 'array', items: s() } }, ['label']) }, groupBy: s('the label of a choice field its rows are grouped by') }, ['one']),
+        list: obj({ one: s('what a row is called: product'), many: s('left out: one + s'), fields: { type: 'array', description: 'at most 6 besides its name', items: obj({ label: s(), kind: { type: 'string', enum: [...OWN_FIELD_KINDS] }, options: { type: 'array', items: s() } }, ['label']) }, groupBy: s('the label of a choice field its rows are grouped by'), compares: s('a type its rows are compared with, by id or name: each row ≈ one card of it (as a competitor’s features ≈ ours)') }, ['one']),
         handle,
       },
       ['name', 'meaning'],
@@ -339,7 +339,7 @@ export const OPS: OpDef[] = [
         plan: { type: 'boolean', description: `${PLAN_SAID}; false: what its cards hold of them goes (a delete: give a why)` },
         tested: { type: 'boolean', description: `${TESTED_SAID}; false: their statuses and evidence go (a delete: give a why)` },
         role: { anyOf: [{ type: 'string', enum: [...OWN_ROLES] }, { type: 'null' }], description: ROLE_SAID },
-        list: { ...obj({ one: s(), many: s(), groupBy: s('a choice field of the list, by key; null: none') }), description: 'its list inside: switched on with one (what a row is called), renamed, grouped; null switches it off and deletes every row (a delete: give a why)' },
+        list: { ...obj({ one: s(), many: s(), groupBy: s('a choice field of the list, by key; null: none'), compares: s('a type its rows are compared with, each ≈ one card of it (as a competitor’s features ≈ ours); null: none, every row unmatched') }), description: 'its list inside: switched on with one (what a row is called), renamed, grouped; null switches it off and deletes every row (a delete: give a why)' },
         links: {
           ...obj({
             set: { type: 'array', items: typeLink },
@@ -499,14 +499,14 @@ export const OPS: OpDef[] = [
     name: 'create_list_row',
     kind: 'card',
     summary: "Add a row to the list inside a card of a workspace's own type (one whose type has a list): its name and its list's fields by label.",
-    args: obj({ card: s(), name: s(), values: { type: 'object', description: "the list's fields by label or key" }, handle }, ['card', 'name']),
+    args: obj({ card: s(), name: s(), values: { type: 'object', description: "the list's fields by label or key" }, ours: s('the card it matches (≈), when its list is compared with a type: a card of that type'), handle }, ['card', 'name']),
     build: createListRow,
   },
   {
     name: 'update_list_row',
     kind: 'card',
     summary: "Change a row of a card's list: its name, or its fields by label or key ('' clears one). A row is deleted with delete.",
-    args: obj({ row: s(), name: s(), values: { type: 'object', description: "the list's fields by label or key" } }, ['row']),
+    args: obj({ row: s(), name: s(), values: { type: 'object', description: "the list's fields by label or key" }, ours: orNull('the card it matches (≈), of the type its list is compared with; null: none') }, ['row']),
     build: updateListRow,
   },
   {

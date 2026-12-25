@@ -45,7 +45,7 @@ import { ID_MAX, OWN_LIST_ROWS_MAX, OWN_TYPES_PER_BATCH, PACKAGE_MEMBERS_MAX } f
 import { COMPETITOR_FEATURES, ITEMS, toCardsDoc, toItemDoc } from '../model/cardMove'
 import { TYPE_OF_COLLECTION } from '../model/fromDocs'
 import { isOwnTypeId, OWN_CARDS, OWN_LIST, ownTypeDef, type CardTypeDoc } from '../model/ownTypes'
-import { cleanListRow, type Raw } from '../model/clean'
+import { cleanListRow, rowOurs, type Raw } from '../model/clean'
 import { newestShot, shotType, type Shot } from '../model/shots'
 
 // A document's content rule reads its summary (getAfter), and a batch's rules may read at most 20 documents.
@@ -185,7 +185,9 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
     listed.set(card.id, held + 1)
     const to = doc(col('items'))
     if (typeof d.id === 'string') rowIds.set(d.id, to.id)
-    writes.push([to, { cardId: card.id, ...fields }])
+    // Its match (D-538), by the card's new id; one to a card that didn't come over is let go.
+    const ours = rowOurs(d) && ids.card(rowOurs(d))?.id
+    writes.push([to, { cardId: card.id, ...fields, ...(ours ? { ours } : {}) }])
   }
 
   // The other planes a card is on (D-281): a plane that came over, not its home; once per plane. The id is fixed by the two.

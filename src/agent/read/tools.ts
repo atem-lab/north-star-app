@@ -635,7 +635,9 @@ const listOfCard = (ws: ReadWs, c: Card | undefined) => (c && derive(ws).listsOf
 function rowSays(ws: ReadWs, ids: Ids, c: Card | undefined, r: ListRow): string {
   const fields = listOfCard(ws, c)?.fields ?? []
   const more = fields.filter((f) => r.values[f.key] !== undefined && r.values[f.key] !== '').map((f) => `${f.label} ${q(String(r.values[f.key]), 60)}`)
-  return [`${ids.short('row', r.id)} row ${q(rowName(r), 60)}`, ...more].join(' · ')
+  // Its match (D-538): the card it is compared with, by its short id.
+  const ours = r.ours && derive(ws).cards.get(r.ours)
+  return [`${ids.short('row', r.id)} row ${q(rowName(r), 60)}`, ...more, ...(ours ? [`≈ ${ids.short('card', ours.id)} ${q(ours.title, 50)}`] : [])].join(' · ')
 }
 
 function cardText(ws: ReadWs, ids: Ids, d: Derived, c: Card, full: boolean): string {

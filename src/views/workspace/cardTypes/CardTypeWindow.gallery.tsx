@@ -130,6 +130,7 @@ export default example({
     'one like a problem, tested (D-525)': () => <Editable first="ct-headache" start={[HEADACHE, SUBSTITUTE]} cards={[HEADACHE_CARD]} />,
     'one like a competitor: changing it asks when a card lists features': () => <Editable first="ct-substitute" start={[HEADACHE, SUBSTITUTE]} cards={[SUBSTITUTE_CARD]} featured={new Set([SUBSTITUTE_CARD.id])} />,
     'one with a field where the plan’s would stand': () => <Editable first="ct-revenue" start={[{ ...REVENUE, fields: [...(REVENUE.fields ?? []), { key: 'impact', label: 'Impact', kind: 'text' }] }]} />,
+    'one whose list is compared with features (D-538)': () => <Editable first="ct-supplier" start={[REVENUE, { ...SUPPLIER, list: { ...SUPPLIER.list!, compares: 'feature' } }]} cards={[SUPPLIER_CARD]} rows={SUPPLIER_ROWS.map((r, i) => (i ? r : { ...r, ours: 'f-pickup' }))} />,
     'one with a list inside (phase 4.2): its row, its fields, grouped by': () => <Editable first="ct-supplier" start={[REVENUE, SUPPLIER]} cards={[SUPPLIER_CARD]} rows={SUPPLIER_ROWS} />,
     'as many types as it may hold: no new one': () => <Editable first="+new" start={MANY} />,
     'as many fields as a type may hold: no new one': () => <Editable first="ct-revenue" start={MANY} />,

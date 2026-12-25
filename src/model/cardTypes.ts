@@ -42,6 +42,9 @@ export type TypeList = {
   groupBy?: string
   // Its rows matched to cards of this type (a competitor's feature ≈ our feature).
   matches?: AnyType
+  // A workspace's own type's list compared with (D-538 step 1.4): each row ≈ one card of this type, kept on the row
+  // (`ours`); the card's panel lists the rows matched to it. Any type, the six's too.
+  compares?: AnyType
   // Its rows scored as a matrix's rows (a feature's criteria, D-249).
   scored?: boolean
   // Shown on the face as the card grows under the pointer (a competitor's features), or only in the panel.

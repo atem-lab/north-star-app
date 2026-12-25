@@ -23,12 +23,15 @@ import {
   addListRow,
   updateListRowValues,
   removeListRow,
+  matchListRow,
   VALIDATIONS,
   type AnyType,
   type Card,
   type CardType,
 } from '../../../data/cards'
-import { CompetitorProfile, CompetitorFeatures, Criteria, hasMatches, holdersOf, MatchedBy, partOfCard, Parts, partsBelow, RestsOn } from './CardPanelKinds'
+import { Select } from '../../../ui/patterns/Select'
+import { cardName } from '../../../model/cardName'
+import { CompetitorProfile, CompetitorFeatures, Criteria, hasMatches, holdersOf, MatchedBy, partOfCard, Parts, partsBelow, RestsOn, RowsMatched } from './CardPanelKinds'
 import { FieldRows } from './FieldRows'
 import { createEdge, linkKindFor, deleteEdge, type Edge, type EdgeKind } from '../../../data/edges'
 import { linkWord } from '../../../model/linkWord'
@@ -69,7 +72,7 @@ import { Field } from '../../../ui/primitives/Field'
 import { Label as UiLabel } from '../../../ui/primitives/Label'
 import { EVIDENCE_TEXT_MAX, LONG_TEXT_MAX, SOURCE_MAX, TAG_MAX, URL_MAX } from '../../../model/limits'
 import { CARD_PLACEHOLDER } from '../../../model/cardName'
-import { aType, hasField, holderTypes, linkFits, ownTypes, panelOf, typeCan, typeDef, typeMap, typeWord, type PanelItem, type TypeField } from '../../../model/cardTypes'
+import { aType, findType, hasField, holderTypes, linkFits, ownTypes, panelOf, typeCan, typeDef, typeMap, typeWord, type PanelItem, type TypeField } from '../../../model/cardTypes'
 import { ALIGNS, alignTo, spreadTo } from '../../../model/layout'
 import { playFrom } from '../documents/playing'
 import { clock, firstName, plural, leadingNumber } from '../../../model/words'
@@ -469,7 +472,7 @@ function OwnValue({ f, now, editor, fresh, suggest, onSave }: { f: TypeField; no
 // The list inside a workspace's own type's card (D-499 phase 4.2): its rows under the list's name, grouped by its
 // choice field (in the order of its values, the ones with none first), each a row that opens to its name and fields
 // typed in place; `+ <one>` names a new one where it will stand.
-function OwnList({ card, editor }: P) {
+function OwnList({ card, cards, editor }: P) {
   const { wid, listRows } = useWs()
   const list = typeDef(card.type).lists.find((l) => l.key === OWN_LIST)
   // One open at a time; a row pressed on the card's face opens here, as a competitor's feature does (D-225).
@@ -487,6 +490,11 @@ function OwnList({ card, editor }: P) {
   const tone = CARD_TONE[card.type]
   // What a closed row says after its name: its fields' values but the one it is grouped under.
   const after = (r: ListRow) => fields.filter((f) => f.key !== group?.key && r.values[f.key] !== undefined && r.values[f.key] !== '').map((f) => String(r.values[f.key])).join(' · ')
+  // Compared with a type (D-538): each row ≈ one card of it, picked among those on the card's plane, brought ones too.
+  const to = list.compares && findType(list.compares) ? list.compares : undefined
+  const choices = to ? cards.filter((c) => c.type === to && isOnPlane(c, planeOf(card))) : []
+  const oursOf = (r: ListRow) => (r.ours ? cards.find((c) => c.id === r.ours) : undefined)
+  const said = (r: ListRow) => [after(r), oursOf(r) && `≈ ${cardName(oursOf(r)!)}`].filter(Boolean).join(' · ')
   return (
     <PanelSection name={list.many.toLowerCase()} count={rows.length || undefined} add={editor && !full ? { label: list.one.toLowerCase(), onClick: () => setAdding(true) } : undefined} empty={!rows.length && !adding}>
       {groups.map(({ cat: g, items }) => (
@@ -509,6 +517,16 @@ function OwnList({ card, editor }: P) {
                     ))}
                   </div>
                 )}
+                {to && (
+                  <div className={styles.details}>
+                    <span className={styles.word}>≈ {typeWord(to).toLowerCase()}</span>
+                    {editor ? (
+                      <Select value={r.ours ?? ''} ariaLabel={`The ${typeWord(to).toLowerCase()} ${rowName(r)} matches`} options={[{ value: '', label: 'none' }, ...choices.map((c) => ({ value: c.id, label: cardName(c) }))]} onChange={(v) => void matchListRow(wid, r.id, v || null)} />
+                    ) : (
+                      <span className={styles.noValues}>{oursOf(r) ? cardName(oursOf(r)!) : '—'}</span>
+                    )}
+                  </div>
+                )}
                 {editor && (
                   <div className={styles.formActions}>
                     <Button
@@ -524,7 +542,7 @@ function OwnList({ card, editor }: P) {
                 )}
               </div>
             ) : (
-              <PanelRow key={r.id} tone={tone} name={rowName(r)} onGo={() => setOpen(r.id)} goTitle={`Open ${rowName(r)}`} type={after(r)} onRemove={editor ? () => void removeListRow(wid, r.id) : undefined} removeTitle={`Remove ${rowName(r)}`} />
+              <PanelRow key={r.id} tone={tone} name={rowName(r)} onGo={() => setOpen(r.id)} goTitle={`Open ${rowName(r)}`} type={said(r)} onRemove={editor ? () => void removeListRow(wid, r.id) : undefined} removeTitle={`Remove ${rowName(r)}`} />
             ),
           )}
         </div>
@@ -830,7 +848,7 @@ type Picking = LinkAdd & { exclude?: Set<string> }
 const ANY_LINK: LinkAdd = { label: 'link', types: null, kind: null, from: 'me' }
 
 function Tied({ card, cards, editor, items }: P & { items: LinkItem[] }) {
-  const { wid, edges, comparisons } = useWs()
+  const { wid, edges, comparisons, listRows } = useWs()
   const [adding, setAdding] = useState<Picking | null>(null)
   const byId = new Map(cards.map((c) => [c.id, c]))
   const otherOf = (e: Edge) => (e.fromId === card.id ? e.toId : e.fromId)
@@ -851,6 +869,8 @@ function Tied({ card, cards, editor, items }: P & { items: LinkItem[] }) {
   const up = canPart ? partOfCard(card, cards, edges) : null
   const holders = holdersOf(card, cards, edges)
   const matched = items.some((i) => 'links' in i && i.matched) && hasMatches(card, comparisons)
+  // Rows of other cards' lists compared with this one's type and matched to it (D-538).
+  const rowsMatched = (listRows ?? []).some((r) => r.ours === card.id)
   const pick = (to: Card) => {
     if (!adding) return
     setAdding(null)
@@ -870,7 +890,7 @@ function Tied({ card, cards, editor, items }: P & { items: LinkItem[] }) {
   }, [adding])
   return (
     <>
-      <PanelSection name="tied to" empty={!links.length && !up && !holders.length && !matched && !needs.length && !adding} data-learn="panel-for">
+      <PanelSection name="tied to" empty={!links.length && !up && !holders.length && !matched && !rowsMatched && !needs.length && !adding} data-learn="panel-for">
         {needs.map((w) => (
           <p key={w} className={styles.needs}>
             needs {w}
@@ -899,6 +919,7 @@ function Tied({ card, cards, editor, items }: P & { items: LinkItem[] }) {
           }),
         )}
         {matched && <MatchedBy card={card} cards={cards} editor={editor} />}
+        {rowsMatched && <RowsMatched card={card} cards={cards} editor={editor} />}
         {adding && (
           <div ref={section}>
             <CardPicker

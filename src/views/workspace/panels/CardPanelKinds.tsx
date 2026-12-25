@@ -2,7 +2,8 @@
 // inside it, by category, a row opening in place), a feature's parent, parts (a tree of `part of`), what it's judged on, what it
 // rests on (and how sure that makes it) and the features of theirs that match it.
 import { useState } from 'react'
-import { cardRef, isOnPlane, updateCard, type Card } from '../../../data/cards'
+import { cardRef, isOnPlane, matchListRow, updateCard, type Card } from '../../../data/cards'
+import { rowName, type ListRow } from '../../../model/ownTypes'
 import { planeOf } from '../../../data/places'
 import {
   addCompetitorFeature,
@@ -491,6 +492,31 @@ export function MatchedBy({ card, cards, editor }: { card: Card; cards: Card[]; 
           onGo={() => goToCard(who)}
           type={f.availability}
           onRemove={editor ? () => void matchOurs(wid, f, null, comparisons) : undefined}
+          removeTitle="Not a match"
+        />
+      ))}
+    </>
+  )
+}
+
+// The rows of other cards' lists matched to it (D-538: a list compared with its type), as `MatchedBy` lists a
+// competitor's features: `≈ in <card>`, the card and its row; the row goes to that card, `×` unmatches.
+export function RowsMatched({ card, cards, editor }: { card: Card; cards: Card[]; editor: boolean }) {
+  const { wid, listRows } = useWs()
+  const rows = (listRows ?? [])
+    .filter((r) => r.ours === card.id)
+    .map((r) => ({ r, who: cards.find((k) => k.id === r.cardId) }))
+    .filter((x): x is { r: ListRow; who: Card } => !!x.who)
+  return (
+    <>
+      {rows.map(({ r, who }, i) => (
+        <PanelRow
+          key={r.id}
+          kind={i ? '' : 'matched by'}
+          tone={CARD_TONE[who.type]}
+          name={`${cardName(who)} · ${rowName(r)}`}
+          onGo={() => goToCard(who)}
+          onRemove={editor ? () => void matchListRow(wid, r.id, null) : undefined}
           removeTitle="Not a match"
         />
       ))}

@@ -35,7 +35,7 @@ function exported() {
   const data = Object.fromEntries(BUNDLE_COLLECTIONS.map((c) => [c, []])) as unknown as Parameters<typeof makeBundle>[1]
   data.pieces = [{ id: 'p1', kind: 'plane', x: 0, y: 0, w: 2000, h: 2000, name: '01 Deals', createdAt: T, updatedAt: T }]
   data.cardTypes = [
-    { id: 'ct-deal', name: 'Deal', tone: 'gold', createdBy: 'uid-1', createdAt: T, fields: [{ key: 'stage', label: 'Stage', kind: 'choice', options: ['new', 'signed'] }, { key: 'price', label: 'Price', kind: 'number' }, { key: 'city', label: 'City', kind: 'text' }], list: { one: 'need', fields: [{ key: 'hours', label: 'Hours', kind: 'number' }] } },
+    { id: 'ct-deal', name: 'Deal', tone: 'gold', createdBy: 'uid-1', createdAt: T, fields: [{ key: 'stage', label: 'Stage', kind: 'choice', options: ['new', 'signed'] }, { key: 'price', label: 'Price', kind: 'number' }, { key: 'city', label: 'City', kind: 'text' }], list: { one: 'need', fields: [{ key: 'hours', label: 'Hours', kind: 'number' }], compares: 'ct-deal' } },
     { id: 'ct-crew', name: 'Crew', tone: 'lime', holds: true, createdAt: T },
   ]
   data.cards = [
@@ -43,7 +43,8 @@ function exported() {
     { id: 'd-globex', type: 'ct-deal', title: 'Globex', values: { stage: 'new' }, ...at },
     { id: 'w-crew', type: 'ct-crew', title: 'Kitchen', memberIds: ['d-acme', 'd-globex'], ...at },
   ]
-  data.items = [{ id: 'n-1', cardId: 'd-acme', list: 'rows', values: { name: 'Invoices', hours: 3 }, createdAt: T, updatedAt: T }]
+  // D-538: the row matched to Globex, its list compared with deals.
+  data.items = [{ id: 'n-1', cardId: 'd-acme', list: 'rows', values: { name: 'Invoices', hours: 3 }, ours: 'd-globex', createdAt: T, updatedAt: T }]
   data.edges = [{ id: 'e-1', fromId: 'd-acme', fromType: 'ct-deal', toId: 'd-globex', toType: 'ct-deal', kind: 'relates', createdAt: T, updatedAt: T }]
   return makeBundle({ name: 'Deals' }, data, [])
 }
@@ -68,7 +69,7 @@ describe("a made type's cards exported and imported", () => {
     await importWorkspace(exported(), 'u2', 'Bo')
     const types = sets.filter((s) => /\/cardTypes\/[^/]+$/.test(s.path))
     expect(types.map(idOf)).toEqual(['ct-deal', 'ct-crew'])
-    expect(types[0].data).toMatchObject({ name: 'Deal', fields: [{ key: 'stage' }, { key: 'price' }, { key: 'city' }], list: { one: 'need' } })
+    expect(types[0].data).toMatchObject({ name: 'Deal', fields: [{ key: 'stage' }, { key: 'price' }, { key: 'city' }], list: { one: 'need', compares: 'ct-deal' } })
     const card = (title: string) => sets.find((s) => /\/cards\/[^/]+$/.test(s.path) && s.data.title === title)!
     const [acme, globex, crew] = ['Acme', 'Globex', 'Kitchen'].map(card)
     for (const c of [acme, globex, crew]) expect(['d-acme', 'd-globex', 'w-crew']).not.toContain(idOf(c))
@@ -80,7 +81,7 @@ describe("a made type's cards exported and imported", () => {
     const rows = sets.filter((s) => /\/items\/[^/]+$/.test(s.path) && s.data.list === 'rows')
     expect(rows).toHaveLength(1)
     expect(idOf(rows[0])).not.toBe('n-1')
-    expect(rows[0].data).toMatchObject({ cardId: idOf(acme), values: { name: 'Invoices', hours: 3 } })
+    expect(rows[0].data).toMatchObject({ cardId: idOf(acme), values: { name: 'Invoices', hours: 3 }, ours: idOf(globex) })
     const edges = sets.filter((s) => /\/edges\/[^/]+$/.test(s.path))
     expect(edges.map((s) => s.data)).toEqual([expect.objectContaining({ fromId: idOf(acme), toId: idOf(globex), kind: 'relates' })])
   })

@@ -366,6 +366,8 @@ export function cardCascade(ctx: OpCtx, gone: Card[]): Write[] {
     ...comparisons.filter((c) => ids.has(c.featureId) || ids.has(c.competitorId)).map((c): Write => ({ coll: 'comparisons', id: c.id, del: true })),
     // A list's rows live only in their card (phase 4.2): they go with it.
     ...(ctx.ws.listRows ?? []).filter((r) => ids.has(r.cardId)).map((r): Write => ({ coll: 'items', id: r.id, del: true })),
+    // Rows of other cards matched to one that goes (D-538) stay, unmatched.
+    ...(ctx.ws.listRows ?? []).filter((r) => r.ours && ids.has(r.ours) && !ids.has(r.cardId)).map((r): Write => ({ coll: 'items', id: r.id, patch: { ours: DELETE, updatedAt: ctx.now } })),
   ]
 }
 

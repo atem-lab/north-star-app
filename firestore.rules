@@ -499,8 +499,10 @@ service cloud.firestore {
 
     // A list's row kept apart from its card (card-types.md §9): a competitor's features (step 2.5) or a workspace's
     // own type's list (phase 4.2).
+    // A row of a list compared with a type (D-538) keeps the card it is matched to, `ours` (the app reads its type).
     function validItem(d) {
-      return isText(d.cardId, 128) && (validRow(d) || validFeatureRow(d));
+      return isText(d.cardId, 128) && (validRow(d) || validFeatureRow(d))
+        && (!('ours' in d) || (d.list == 'rows' && isText(d.ours, 128)));
     }
 
     // A row of a workspace's own type's list (phase 4.2, ownTypes.ts): its name and at most six fields, the values
@@ -528,7 +530,7 @@ service cloud.firestore {
     function valid(collection, id, d) {
       return (collection == 'labels' && validLabel(d)
           && onlyKeys(d, ['pieceId', 'canvasId', 'text', 'x', 'y', 'kind', 'size', 'color', 'bold', 'italic', 'caps', 'rotate', 'kicker', 'side', 'scale', 'uid', 'author', 'folded', 'w', 'h', 'createdAt', 'updatedAt']))
-        || (collection == 'items' && validItem(d) && onlyKeys(d, ['cardId', 'list', 'values', 'createdAt', 'updatedAt']))
+        || (collection == 'items' && validItem(d) && onlyKeys(d, ['cardId', 'list', 'values', 'ours', 'createdAt', 'updatedAt']))
         || (collection == 'comparisons' && validComparison(id, d) && onlyKeys(d, ['featureId', 'competitorId', 'competitorFeatureId', 'criteria', 'updatedAt']))
         || (collection == 'cards' && validCardsDoc(d) && onlyKeys(d, cardKeys().concat(['type', 'values', 'memberIds', 'criteria', 'w', 'h', 'stageAt'])))
         || (collection == 'edges' && validEdge(d) && onlyKeys(d, ['fromId', 'fromType', 'toId', 'toType', 'kind', 'label']))
