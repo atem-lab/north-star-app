@@ -71,3 +71,12 @@ _Q-043 (media: pictures, video, sites and embeds) was answered by D-514: the use
 _Q-044 (the agent's inner screen) was answered by D-535: the user's own picks from `.demo/agent-live/`._
 
 _Q-045 (media M5: a site's picture, kept over time) was answered by D-526: the user took the recommendations._
+
+### Q-046 · later · Plans, payments and what each plan holds
+The user, 2026-12-25: first roles and subscriptions (not paid, paid, and which paid plan, e.g. business, pro), then the
+space for files by plan, per person or per workspace. Its own plan, later. **To decide then:** who pays (a person or a
+workspace), the plans and their prices, what each holds (files, people, workspaces, the agent on North Star's key), what
+happens over a limit and when a plan ends (read, never deleted at once), who takes the payments and VAT (a merchant of
+record such as Paddle, or Stripe). **Recommendation:** the workspace pays; the plan is one field only the server writes, and
+every limit is read from it in one place. Costs to plan by (2026-12-25): our Frankfurt bucket has no free part; a download
+costs about $0.12 a GB; the Realtime Database gives 360 MB of downloads a day free, then $1 a GB.
