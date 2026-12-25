@@ -576,7 +576,7 @@ function generate(s: Spec): ReadWs {
   documents.sort((a, b) => b.createdAt - a.createdAt)
   if (s.documents) {
     d.pieces.push({ id: fid('dlst', ++n.piece), kind: 'documents', name: 'Research', ...place(0, 800, 450), documents: { view: 'table' }, ...times() })
-    d.pieces.push({ id: fid('dpie', ++n.piece), kind: 'document', ...place(0, 650, 500), docId: documents[documents.length - 1].id, ...times() })
+    d.pieces.push({ id: fid('dpie', ++n.piece), kind: 'media', ...place(0, 650, 500), docId: documents[documents.length - 1].id, ...times() })
   }
 
   // Comment threads with their messages.
@@ -716,7 +716,7 @@ export function smallWs(): ReadWs {
   d.pieceSpots.push({ id: `${SEC.canvas2}_${ID.planeB}`, canvasId: SEC.canvas2, pieceId: ID.planeB, x: 0, y: 0, createdAt: T })
   d.pieces.push(
     { id: 'dlst0000000000000008', kind: 'documents', x: 2200, y: 600, w: 800, h: 450, name: 'Research', documents: { view: 'table' }, createdAt: T + 3, updatedAt: T + 3 },
-    { id: 'dpie0000000000000009', kind: 'document', x: 3100, y: 600, w: 650, h: 500, docId: 'docu0000000000000001', createdAt: T + 4, updatedAt: T + 4 },
+    { id: 'dpie0000000000000009', kind: 'media', x: 3100, y: 600, w: 650, h: 500, docId: 'docu0000000000000001', createdAt: T + 4, updatedAt: T + 4 },
   )
   d.threads.push({ id: 'thrd0000000000000001', on: 'card', targetId: ID.queue, planeId: ID.planeA, x: 0, y: 0, uid: 'u-bob', name: 'Bob', count: 2, lastAt: T + 600_000, lastUid: 'u-alice', lastName: 'Alice', lastText: 'Yes, three cafés said so.', createdAt: T + 300_000, updatedAt: T + 600_000 })
   for (const c of WS_COLLECTIONS) d[c].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))

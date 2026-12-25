@@ -28,7 +28,7 @@ export const pieceWord = (p: Pick<Piece, 'kind'>, d?: { kind: DocKind }) => (isM
 // What a piece is.
 const KINDS: PieceKind[] = ['matrix', 'table', 'documents', 'media', 'kanban', 'timeline']
 // A piece stored `document` is a media piece (D-515), until the move turns every one over.
-export const kindOfPiece = (p: Pick<Piece, 'kind'>): PieceKind => ((p.kind as string) === 'document' ? 'media' : KINDS.includes(p.kind) ? p.kind : 'plane')
+export const kindOfPiece = (p: Pick<Piece, 'kind'>): PieceKind => (KINDS.includes(p.kind) ? p.kind : 'plane')
 export const isMedia = (p: Pick<Piece, 'kind'>) => kindOfPiece(p) === 'media'
 
 // Not a plane (D-206, D-209, D-232): just its contents on the canvas, at their own size, with a focus of its own (no

@@ -16,7 +16,7 @@ describe('aloneGroups', () => {
   })
   it('leaves one a list takes, or a piece shows, to where it is', () => {
     expect(aloneGroups([doc('d1')], [piece({ kind: 'documents', documents: { view: 'table' } })], bodies, re, 'me')).toEqual([])
-    expect(aloneGroups([doc('d1')], [piece({ kind: 'document', docId: 'd1' })], bodies, re, 'me')).toEqual([])
+    expect(aloneGroups([doc('d1')], [piece({ kind: 'media', docId: 'd1' })], bodies, re, 'me')).toEqual([])
   })
   it('counts it as alone when the only list leaves its kind out', () => {
     expect(aloneGroups([doc('d1')], [piece({ kind: 'documents', documents: { view: 'table', kinds: ['pdf'] } })], bodies, re, 'me')).toHaveLength(1)

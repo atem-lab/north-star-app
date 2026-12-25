@@ -163,8 +163,8 @@ M1, on the same item); the agent placing a link (later, an op).
 - **The `document` piece moved into it:** `scripts/move-media.mjs` (every workspace; only the
   `kind` field changes, each piece only if unchanged since it was read; nobody needs to leave, as the app reads both)
   turns every `kind: 'document'` piece into `kind: 'media'` with the same id, `docId`, place, size, `open` and
-  canvases; an export's `document` piece is read as `media` on import; then the rules refuse `document` (no backwards compatibility, D-335) and its code goes. The app is
-  pushed reading both before the move, and only `media` after.
+  canvases. **Done 2026-12-25:** the live move turned the 6 left (0 left after), the rules refuse `document`, the app
+  and import read only `media` (no backwards compatibility, D-335), the script deleted.
 - Pasted or dropped on the canvas it is **shared at once** (D-514 B): the summary is written `shared: true` by its
   author (the rules already allow it). Uploaded in Docs it stays private, and placing a private one still asks
   (DocPlace).
