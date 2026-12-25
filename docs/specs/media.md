@@ -398,6 +398,28 @@ a real microphone, by the user.
 **Not in M3:** recordings written out as text, pins at a moment (M4); uploaded video, streaming, listening together
 (M6); recording the screen or another tab's sound; media on planes, in a document, in Talk.
 
+### Planned: going on with a recording left behind (the user, 2026-12-25, found testing: not built)
+Today a recording cut off (a closed tab, a crash) is offered again with `keep` or `throw away`; the user wants a third
+answer, **`go on`**: the microphone again, and what is said next added to the end of the same recording.
+
+Why it isn't one line: the parts kept in the browser come from one `MediaRecorder`; a new one starts a new file (its own
+header and clock), so its parts can't simply be put after the old ones. Three ways:
+- **A. Decode and write anew (recommended):** `go on` records into a second run of parts as today; at `stop` both runs
+  are decoded in the browser (`decodeAudioData`), laid end to end and written again as one file (WAV is too big for
+  50 MB past ~5 minutes, so encoded again through `MediaRecorder` from an `AudioContext` stream, at play speed, or
+  with WebCodecs' `AudioEncoder` where there is one: Chrome, Safari 17+). One file, one item, the wave whole. Costs:
+  a wait at `stop` about a tenth of the recording on WebCodecs, as long as it on the fallback; Firefox's fallback only.
+- **B. Two files, played as one:** the item keeps `parts: [path, path]` and the player moves to the next at the end.
+  No wait, but every place that reads a recording (the player, a clip, the write-out, the export, the agent) learns
+  parts: much more to change, rules too.
+- **C. Same recorder, same format, joined by bytes:** only for WebM/Opus, whose clusters can follow another file's after
+  its header is dropped; fragile (timestamps start at 0 again) and not for Safari's MP4. Not recommended.
+
+With A: the offer at the foot reads `go on · keep · throw away`; `go on` asks the microphone (refused: `keep` stays),
+the bar's time starts at the old length, the wave goes on from the old levels, the browser keeps both runs until it is
+up, and a second crash offers it again the same way. A flow on headless Chrome's fake microphone: cut, offered, `go
+on`, stopped, one recording as long as both, not silent where the second run is (media 28's check).
+
 ### Settled (the user, 2026-12-19: all three as recommended)
 1. **Video with the maker's own controls**, not ours. Recommendation: yes (above).
 2. **50 MB a recording and no streaming yet.** Recommendation: yes.
