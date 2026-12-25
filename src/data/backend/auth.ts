@@ -5,7 +5,7 @@
 export {
   GoogleAuthProvider, OAuthProvider, connectAuthEmulator, getAuth, getRedirectResult, isSignInWithEmailLink,
   linkWithPopup, onAuthStateChanged, reauthenticateWithPopup, sendEmailVerification, sendSignInLinkToEmail,
-  signInWithCredential, signInWithEmailLink, signInWithPopup, signInWithRedirect, signOut,
+  signInWithCredential, signInWithCustomToken, signInWithEmailLink, signInWithPopup, signInWithRedirect, signOut,
 } from 'firebase/auth'
 export type {
   Auth, AuthProvider, User,

@@ -162,3 +162,25 @@ Settings' `add a way` and signing in again stay windows (a press there must not 
 - **Not chosen:** Google's own in-page account box (FedCM, One Tap): it works reliably only with Google's own drawn
   button, in Chrome and Edge, and is held back for hours, then days after a person closes it; never Safari or Firefox.
   Google's page inside ours (a frame) is refused by Google itself.
+
+## 9. The link's own code (D-537, 2026-12-25)
+
+Firebase's email link is part of its password sign-in: one can't be on without the other, and the app has no passwords. So
+the link's code is ours:
+
+1. `sendSignInLink` makes a random code (32 bytes, `ns_…`), keeps only its hash with the hash of the address
+   (`signInLinks/`, no client reads it) and mails `/…?signin=<code>`. The person sees nothing different.
+2. Opened, the app sends the code and the address (kept in this browser, or asked for as before) to `useSignInLink`. It
+   uses the code up (once, within the hour; five wrong addresses and it's gone), finds or makes the account with its
+   address confirmed, and answers with a custom token the browser signs in with.
+3. An account under that address that nobody ever confirmed and that has only a password is not the person's: it is
+   deleted and theirs made new. One made by another provider and not confirmed is sent to that way.
+
+An account made so has no provider of Firebase's: the app reads that as `a link by email` (`waysOf`, auth.ts). The limits:
+one address as before (`sam+x@` counts as `sam@`), one caller 20 an hour and 60 a day (a keyed hash of their address,
+gone after two days), all together 1,000 a day. Dev, the emulators and memory keep Firebase's own link.
+
+**Going live, in this order:** the functions (old pages still get Firebase's link, they don't ask with `own`) → a real link
+tried → the app → an hour later, with no old link left to open, Email/Password off in the Firebase console
+(Authentication → Sign-in method) → a real link tried again. Then `sendSignInLink`'s old half can go.
+Checked by `npm run test:signin`, tests/unit/ownLink.test.ts, caller.test.ts.

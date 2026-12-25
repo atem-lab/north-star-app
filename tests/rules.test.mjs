@@ -1517,7 +1517,7 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   await deny('2.2: a card with an unknown field', () => setDoc(inMoved('cards', 'c5'), card('customer', { junk: 1 })))
   // Step 2.8: `cardsIn` is no longer asked: a workspace born with it (as the app made them until now) or without it
   // (the Q-029 workspace above) is fine, and one keeps it through a rename.
-  await allow('2.8: a workspace born with cardsIn', () => setDoc(doc(alice.fs, 'workspaces', 'born-moved'), { name: 'New', ownerId: alice.uid, memberIds: [alice.uid], roles: { [alice.uid]: 'owner' }, inviteCode: 'BORN0001', cardsIn: 'cards', createdAt: 1 }))
+  await allow('2.8: a workspace born with cardsIn', () => setDoc(doc(alice.fs, 'workspaces', 'bornMoved'), { name: 'New', ownerId: alice.uid, memberIds: [alice.uid], roles: { [alice.uid]: 'owner' }, inviteCode: 'BORN0001', cardsIn: 'cards', createdAt: 1 }))
   await allow('2.8: an owner renames a workspace with cardsIn', () => updateDoc(doc(alice.fs, 'workspaces', mv), { name: 'Moved, renamed' }))
   // The six's own collections and a competitor's features' are gone (step 2.8): no read or write there, even an owner's.
   for (const coll of ['customers', 'problems', 'competitors', 'ideas', 'features', 'packages', 'competitorFeatures']) {
@@ -1729,6 +1729,18 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   await allow("a lab admin reads the lab's audit entries", () => getDoc(doc(alice.fs, 'audit', '000000000002')))
   await deny('a carried spend, anyone', () => getDoc(doc(alice.fs, 'labGone', 'x')))
   await deny("the lab's alerts sent, anyone", () => getDoc(doc(alice.fs, 'labAlerts', '2026-11')))
+}
+
+// ---- A workspace's id and how many are in it (D-537) ----
+{
+  const mine = { name: 'x', ownerId: bob.uid, memberIds: [bob.uid], roles: { [bob.uid]: 'owner' }, inviteCode: 'X', createdAt: 1 }
+  for (const id of ['_lab', `user_${carol.uid}_openai`, 'run_abc', 'a.b', 'a-b']) await deny(`a workspace named ${id.split('_')[0] || id}…`, () => setDoc(doc(bob.fs, 'workspaces', id), mine))
+  await allow('one with letters and digits', () => setDoc(doc(bob.fs, 'workspaces', 'Crowd0Crowd0Crowd0Cr'), mine))
+  const crowd = (n) => [bob.uid, ...Array.from({ length: n - 1 }, (_, i) => `made${i}`)]
+  const of = (n) => ({ memberIds: crowd(n), roles: Object.fromEntries(crowd(n).map((u) => [u, u === bob.uid ? 'owner' : 'editor'])) })
+  await deny('201 people in one', () => updateDoc(doc(bob.fs, 'workspaces', 'Crowd0Crowd0Crowd0Cr'), of(201)))
+  await allow('200 are fine', () => updateDoc(doc(bob.fs, 'workspaces', 'Crowd0Crowd0Crowd0Cr'), of(200)))
+  await deny('a sign-in link is read by no one', () => getDoc(doc(bob.fs, 'signInLinks', 'x')))
 }
 
 console.log(`\n${passed} passed, ${failed} failed`)

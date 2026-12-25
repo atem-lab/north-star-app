@@ -351,6 +351,19 @@ export function readFile(path: string): Promise<Blob> {
 // A recording's bytes (D-519), read the same way but never kept here: the player holds the one it plays.
 export const readRecording = (path: string): Promise<Blob> => fetchFile(path)
 
+// What a browser only draws, never runs. Anything else gets no address of this site's: an SVG opened by itself is a page
+// with scripts, and at a blob: address it would be one of ours; at a data: address it is nobody's.
+const DRAWN = /^(image\/(png|jpeg|webp|gif|avif)|application\/pdf|audio\/[\w.+-]+)$/
+export async function fileAddress(b: Blob): Promise<string> {
+  const type = b.type.split(';')[0].trim().toLowerCase()
+  if (DRAWN.test(type)) return URL.createObjectURL(b)
+  if (type !== 'image/svg+xml') return URL.createObjectURL(b.slice(0, b.size, 'application/octet-stream'))
+  const bytes = new Uint8Array(await b.arrayBuffer())
+  let text = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return `data:image/svg+xml;base64,${btoa(text)}`
+}
+
 // A file as a local address while it's shown: null while it loads, `false` when it can't be read (no Storage yet, or the
 // rules refuse it).
 export function useFileUrl(path: string | undefined): string | null | false {
@@ -360,10 +373,12 @@ export function useFileUrl(path: string | undefined): string | null | false {
     let gone = false
     let made: string | null = null
     setUrl(null)
-    readFile(path).then(
-      (b) => !gone && setUrl((made = URL.createObjectURL(b))),
-      () => !gone && setUrl(false),
-    )
+    readFile(path)
+      .then(fileAddress)
+      .then(
+        (u) => (gone ? URL.revokeObjectURL(u) : setUrl((made = u))),
+        () => !gone && setUrl(false),
+      )
     return () => {
       gone = true
       if (made) URL.revokeObjectURL(made)

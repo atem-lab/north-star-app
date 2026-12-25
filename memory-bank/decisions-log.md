@@ -9816,3 +9816,13 @@ on in the same change refused, the stage's field moved off the face, `1200EUR`, 
 the six's packages' progress and a feature counting its requests (when the six move onto the abilities); the agent on
 the server reading the workspace's currency; a date picked from a calendar; the currency in an export; no situation
 yet (a flow covers it).
+
+### D-537 · 2026-12-25 · Agreed (the user: "A yapalım"): the sign-in link's code is our own; limits by caller
+**Decision.** The email link no longer uses Firebase's, which needs password sign-in switched on: `sendSignInLink` makes the
+code, `useSignInLink` takes it once and answers with a custom token (docs/specs/sign-in.md §9). An account nobody confirmed,
+made with a password, is never handed to the address's owner. What anyone may ask without signing in (a link, the contact
+form, the waitlist) is limited by caller too, by a keyed hash. A workspace's id is letters and digits and holds at most
+200 people; a glance is made on asking only when there is none; an SVG's local address is a `data:` one.
+**Why.** The user, 2026-12-25: "şifre ile hesap oluşturma neden var veya açık?", then "A yapalım".
+**Alternatives.** Google only for a while; a blocking function (needs Identity Platform, and leaves the reset mails).
+**Not yet:** deployed, and Email/Password off in the console (the order is in §9).

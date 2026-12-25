@@ -24,6 +24,10 @@ export function refreshId(wid: string, now: number, uids?: readonly string[]): s
 // When a window's refresh runs: at its end, so it sees every write made in it.
 export const refreshAt = (now: number) => new Date((Math.floor(now / (GLANCE_WINDOW_S * 1000)) + 1) * GLANCE_WINDOW_S * 1000)
 
+// The tasks read for thirty people at most, and of each only what a glance shows (glanceRefresh.ts' taskOf).
+const TASKS_MAX = 1000
+const TASK_READ = ['title', 'pieceId', 'col', 'assignee', 'due', 'givenAt', 'givenBy']
+
 const chunks = <T,>(list: readonly T[], n: number) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n))
 
 type Snap = { id: string; data: () => Record<string, unknown> | undefined }
@@ -40,7 +44,7 @@ function firestoreSource(db: Firestore): GlanceSource {
     asking: async (wid) => (await db.collection('joinRequests').where('workspaceId', '==', wid).count().get()).data().count,
     changesSince: async (wid, after, max) => (await root(wid).collection('changes').where('at', '>', after).orderBy('at', 'desc').limit(max).get()).docs.map(raw),
     threadsSince: async (wid, after, max) => (await root(wid).collection('threads').where('lastAt', '>', after).orderBy('lastAt', 'desc').limit(max).get()).docs.map(raw),
-    tasksOf: async (wid, uids) => (await Promise.all(chunks(uids, IN_MAX).map((part) => root(wid).collection('tasks').where('assignee', 'in', part).get()))).flatMap((s) => s.docs.map(raw)),
+    tasksOf: async (wid, uids) => (await Promise.all(chunks(uids, IN_MAX).map((part) => root(wid).collection('tasks').where('assignee', 'in', part).select(...TASK_READ).limit(TASKS_MAX).get()))).flatMap((s) => s.docs.map(raw)),
     pieces: async (wid, ids) => (await db.getAll(...ids.map((p) => root(wid).collection('pieces').doc(p)))).filter((d) => d.exists).map(raw),
     members: async (wid, uids) => (await db.getAll(...uids.map((u) => root(wid).collection('members').doc(u)))).filter((d) => d.exists).map(raw),
     hash: (text) => createHash('sha256').update(text).digest('base64url').slice(0, 22),

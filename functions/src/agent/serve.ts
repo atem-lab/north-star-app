@@ -171,7 +171,8 @@ export async function closeStale(d: Deps, now = Date.now()): Promise<{ queued: n
     out.live++
   }
   if (out.keys) d.log('own keys left behind were deleted', { keys: out.keys })
-  const calls = await closeOpen(d.db, now)
+  // One part failing must not stop the rest: said, and tried again in five minutes.
+  const calls = await closeOpen(d.db, now).catch((e) => (d.log('open calls not closed', { error: (e as Error).message }), 0))
   // Last month's carried spends (lab.ts' labGone) go.
   const old = await d.db.collection('labGone').where('month', '<', monthOf(now)).limit(300).get()
   await Promise.all(old.docs.map((x) => x.ref.delete()))

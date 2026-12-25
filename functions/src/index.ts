@@ -18,7 +18,7 @@ import { getFunctions } from 'firebase-admin/functions'
 import { onTaskDispatched } from 'firebase-functions/tasks'
 import { fateOf, GONE_NAME, isFresh } from './account.js'
 import { holdsAddresses, inviteChange } from './invites.js'
-import { GLANCE_WINDOW_S, refreshAt, refreshGlances, refreshId } from './glance.js'
+import { GLANCE_WINDOW_S, glanceRef, refreshAt, refreshGlances, refreshId } from './glance.js'
 import { isOwner, mayUseKey, type Access, type Workspace } from './access.js'
 import { accessOf, docAccessOf, sameAccess, sameDocAccess } from './mirror.js'
 import { BUSY, confirmMail, CONFIRMS_A_DAY, CONTACT_FAILED, ContactError, contactMail, CONTACTS_A_DAY, inLang, LINK_USED, type Mail, MAIL_FAILED, PENDING_KEPT_MS, POST_ONLY, readConfirmBody, readContactBody, RESEND_AFTER_MS } from './mail.js'
@@ -29,7 +29,9 @@ import { mayShoot, newestShot, SHOTS_MAX, type Shot } from '../../src/model/shot
 import type { Deps as AgentDeps } from './agent/serve'
 import { lookAt, LookError, LOOKS_PER_DAY, mayLookNow, readAddress } from './link.js'
 import { readPicture, readShotAsk, refusalOf, ShotError, SHOTS_PER_DAY, SHOTS_PER_MINUTE, type ShotAsk, type ShotPicture } from './shots.js'
-import { mayResend, ownLink, readSignInAsk, SIGN_IN_A_DAY, SignInError, signInMail, type SignInMail } from './signInMail.js'
+import { callerKey, inboxOf, mayAsk } from './caller.js'
+import { accountOf, LINK_KEPT_MS, makeCode, OtherWay, takeCode } from './signInLink.js'
+import { mayResend, codeLink, isAddress, ownLink, readSignInAsk, SIGN_IN_A_DAY, SignInError, signInMail, type SignInMail } from './signInMail.js'
 import { type Lang, langOf, readWaitlistBody, WaitlistError, waitlistNotice, type WaitlistEntry } from './waitlist.js'
 
 initializeApp()
@@ -63,8 +65,11 @@ const secretRef = (wid: string) => db().doc(`aiSecrets/${wid}`)
 const encrypt = (text: string) => seal(text, AI_KEY_SECRET.value())
 const decrypt = (box: { data: string; iv: string; tag: string }) => unseal(box, AI_KEY_SECRET.value())
 
+// What a workspace's id is made of, as firestore.rules says; `aiSecrets/` keeps other keys under names that aren't one.
+const okWid = (w: unknown): w is string => typeof w === 'string' && /^[A-Za-z0-9]{1,128}$/.test(w)
+
 async function workspaceOf(wid: unknown): Promise<Workspace> {
-  if (typeof wid !== 'string' || !/^[A-Za-z0-9]{1,128}$/.test(wid)) throw new HttpsError('invalid-argument', 'No such workspace.')
+  if (!okWid(wid)) throw new HttpsError('invalid-argument', 'No such workspace.')
   const snap = await db().doc(`workspaces/${wid}`).get()
   if (!snap.exists) throw new HttpsError('not-found', 'No such workspace.')
   return snap.data() as Workspace
@@ -341,7 +346,7 @@ export const deleteWorkspace = onCall({ cors: ORIGINS, timeoutSeconds: 540 }, as
 
 export const cleanUpWorkspaceAi = onDocumentDeleted({ document: 'workspaces/{wid}', region: FIRESTORE_REGION }, async (event) => {
   const wid = event.params.wid
-  await secretRef(wid).delete()
+  if (okWid(wid)) await secretRef(wid).delete()
   // Everything under it (deleteWorkspace and deleteAccount take it too; this is for one that stopped half way, or a
   // workspace deleted some other way): the AI records, members' private reports, documents and chats with their bodies.
   await db().recursiveDelete(db().doc(`workspaces/${wid}`))
@@ -412,6 +417,7 @@ async function mirrorDocument(wid: string, id: string) {
 // ---- Email invites (REFACTOR-PLAN D12, D13; invites.ts): the server keeps them as the workspace is ----
 // Renamed, or someone joined or left: every invite to it says so (the browsers don't, and editors can't read them).
 // A workspace doc still holding the addresses it invited (before D13) has them taken off: each has its invite.
+const INVITES_KEPT = 500
 export const keepInvites = onDocumentUpdated({ document: 'workspaces/{wid}', region: FIRESTORE_REGION }, async (event) => {
   const wid = event.params.wid
   const before = event.data?.before.data()
@@ -420,7 +426,7 @@ export const keepInvites = onDocumentUpdated({ document: 'workspaces/{wid}', reg
   const change = inviteChange(before, after)
   if (!change) return
   const w = db().bulkWriter()
-  for (const d of (await db().collection('invites').where('workspaceId', '==', wid).get()).docs) void w.update(d.ref, change)
+  for (const d of (await db().collection('invites').where('workspaceId', '==', wid).limit(INVITES_KEPT).get()).docs) void w.update(d.ref, change)
   await w.close()
 })
 
@@ -445,7 +451,6 @@ async function askRefresh(wid: string, only?: readonly string[]) {
     if ((e as { code?: string }).code !== 'functions/task-already-exists') throw e
   }
 }
-const okWid = (w: unknown): w is string => typeof w === 'string' && /^[A-Za-z0-9]{1,128}$/.test(w)
 const okUids = (u: unknown): u is string[] => Array.isArray(u) && u.length <= 100 && u.every((x) => typeof x === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(x))
 
 export const refreshGlance = onTaskDispatched(
@@ -493,10 +498,13 @@ export const glanceOnRequest = onDocumentWritten({ document: 'joinRequests/{id}'
   if (owners.length) await askRefresh(wid, owners)
 })
 // Your visit, or your look at your tasks: yours, at once (it is you who'll go back to the page).
+const VISITS_A_MINUTE = 20
 export const glanceOnVisit = onDocumentWritten({ document: 'workspaces/{wid}/threadReads/{uid}', region: FIRESTORE_REGION }, async (event) => {
   const before = event.data?.before.data()
   const after = event.data?.after.data()
   if (before?.visited === after?.visited && before?.tasks === after?.tasks) return
+  // More often than a person comes and goes: with the window's refresh, like anyone else's change.
+  if (!(await thisMinute(`visit_${event.params.uid}`, VISITS_A_MINUTE))) return askRefresh(event.params.wid, [event.params.uid])
   await refreshGlances(db(), event.params.wid, { only: [event.params.uid] })
 })
 // Who's in it: a glance made for who came in, taken from who left; the workspace deleted, from everyone in it.
@@ -522,7 +530,10 @@ export const glanceMe = onCall({ cors: ORIGINS, timeoutSeconds: 120 }, async (re
   const { wids } = (req.data ?? {}) as { wids?: unknown }
   if (!Array.isArray(wids) || wids.length > 200 || !wids.every(okWid)) throw new HttpsError('invalid-argument', 'No such workspaces.')
   const mine = (await db().collection('workspaces').where('memberIds', 'array-contains', uid).get()).docs.map((d) => d.id)
-  const asked = wids.filter((w) => mine.includes(w))
+  const wanted = [...new Set(wids)].filter((w) => mine.includes(w))
+  // Only those not there yet: one that is, is kept up by the triggers.
+  const there = wanted.length ? await db().getAll(...wanted.map((w) => glanceRef(db(), uid, w))) : []
+  const asked = wanted.filter((_, i) => !there[i].exists)
   for (let i = 0; i < asked.length; i += 5) await Promise.all(asked.slice(i, i + 5).map((w) => refreshGlances(db(), w, { only: [uid] })))
   return { made: asked.length }
 })
@@ -594,6 +605,17 @@ async function underLimit(what: string, max: number): Promise<boolean> {
 
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex')
 
+// What one caller may ask without signing in: counted by a keyed hash of their address, gone with the day counters.
+async function underCaller(what: string, req: Parameters<typeof callerKey>[0], most: { hour: number; day: number }): Promise<boolean> {
+  const ref = db().doc(`limits/from_${what}_${callerKey(req, RESEND_API_KEY.value())}`)
+  return db().runTransaction(async (tx) => {
+    const { ok, kept } = mayAsk(((await tx.get(ref)).data()?.times as number[] | undefined) ?? [], Date.now(), most)
+    if (ok) tx.set(ref, { times: [...kept, Date.now()], at: Date.now() })
+    return ok
+  })
+}
+const FORMS_FROM_ONE = { hour: 5, day: 10 }
+
 // What the site's three forms share (D-446): POST only, the language of the page that sent it, a refusal answered in that
 // language, and a bot's request dropped quietly. Gives the checked body and the language, or null once it has answered.
 type FormAnswer = { status(code: number): { json(body: unknown): unknown }; json(body: unknown): unknown }
@@ -618,9 +640,11 @@ function siteForm<T>(req: { method: string; body: unknown }, res: FormAnswer, re
   return { lang, said }
 }
 
-// ---- The sign-in link's mail (D-504): Firebase makes the link, we write the mail, Resend sends it from atem-lab.com ----
+// ---- The sign-in link (D-504, D-537): we make its code, write the mail and take it back; Resend sends it from atem-lab.com ----
 
 const LINK_NOT_SENT = 'The link couldn’t be sent. Try again.'
+// Several people may share one address (an office): enough for them, not for a flood.
+const LINKS_FROM_ONE = { hour: 20, day: 60 }
 
 export const sendSignInLink = onCall({ cors: ORIGINS, maxInstances: 4, secrets: [RESEND_API_KEY] }, async (req) => {
   let ask
@@ -630,23 +654,43 @@ export const sendSignInLink = onCall({ cors: ORIGINS, maxInstances: 4, secrets: 
     if (e instanceof SignInError) throw new HttpsError('invalid-argument', e.message)
     throw e
   }
+  const BUSY_NOW = 'Too many links were sent just now. Try again later.'
+  if (!(await underCaller('signin', req.rawRequest, LINKS_FROM_ONE))) throw new HttpsError('resource-exhausted', BUSY_NOW)
   // One address's sends, by its hash only: not twice within a minute, five an hour (signInMail.ts).
-  const ref = db().doc(`limits/signin_${sha256(ask.email.toLowerCase())}`)
+  const ref = db().doc(`limits/signin_${sha256(inboxOf(ask.email))}`)
   const may = await db().runTransaction(async (tx) => {
     const { ok, kept } = mayResend(((await tx.get(ref)).data()?.sentAt as number[] | undefined) ?? [], Date.now())
-    if (ok) tx.set(ref, { sentAt: [...kept, Date.now()] })
+    if (ok) tx.set(ref, { sentAt: [...kept, Date.now()], at: Date.now() })
     return ok
   })
-  if (!may || !(await underLimit('signin', SIGN_IN_A_DAY))) throw new HttpsError('resource-exhausted', 'Too many links were sent just now. Try again later.')
+  if (!may || !(await underLimit('signin', SIGN_IN_A_DAY))) throw new HttpsError('resource-exhausted', BUSY_NOW)
   let link: string
   try {
-    link = await getAuth().generateSignInWithEmailLink(ask.email, { url: ask.url, handleCodeInApp: true })
+    // A page from before D-537 can only use Firebase's code; it asks without `own`.
+    link = ask.own ? codeLink(await makeCode(db(), ask.email), ask.url) : ownLink(await getAuth().generateSignInWithEmailLink(ask.email, { url: ask.url, handleCodeInApp: true }), ask.url)
   } catch (e) {
     logger.error('sign-in link not made', { code: (e as { code?: string }).code })
     throw new HttpsError('internal', LINK_NOT_SENT)
   }
-  if (!(await sendMail(signInMail(ask.email, ownLink(link, ask.url), ask.lang)))) throw new HttpsError('unavailable', LINK_NOT_SENT)
+  if (!(await sendMail(signInMail(ask.email, link, ask.lang)))) throw new HttpsError('unavailable', LINK_NOT_SENT)
   return { ok: true }
+})
+
+// The link opened: its code used up, the address's account found or made, and a token the browser signs in with. Runs as the
+// one service account that may sign such tokens.
+export const useSignInLink = onCall({ cors: ORIGINS, maxInstances: 4, serviceAccount: `firebase-adminsdk-fbsvc@${PROJECT}.iam.gserviceaccount.com` }, async (req) => {
+  const { code, email } = (req.data ?? {}) as { code?: unknown; email?: unknown }
+  if (typeof email !== 'string' || !isAddress(email)) throw new HttpsError('invalid-argument', 'That address doesn’t look right.', { why: 'wrong' })
+  const took = await takeCode(db(), code, email)
+  if (took === 'wrong') throw new HttpsError('invalid-argument', 'That’s not the address the link was sent to.', { why: 'wrong' })
+  if (took === 'old') throw new HttpsError('failed-precondition', 'This link has been used or is too old. Send a new one.')
+  try {
+    return { token: await getAuth().createCustomToken(await accountOf(getAuth(), email.trim())) }
+  } catch (e) {
+    if (e instanceof OtherWay) throw new HttpsError('failed-precondition', e.message)
+    logger.error('sign-in link not used', { code: (e as { code?: string }).code })
+    throw new HttpsError('internal', 'The link didn’t sign you in. Send a new one.')
+  }
 })
 
 // ---- Reading a link (D-515, link.ts): what a site says of itself, its preview picture kept beside its document ----
@@ -660,8 +704,8 @@ const MAY_ADD = ['owner', 'editor']
 async function thisMinute(what: string, most?: number): Promise<boolean> {
   const ref = db().doc(`limits/${what}`)
   return db().runTransaction(async (tx) => {
-    const { ok, kept } = mayLookNow(((await tx.get(ref)).data()?.at as number[] | undefined) ?? [], Date.now(), most)
-    if (ok) tx.set(ref, { at: [...kept, Date.now()] })
+    const { ok, kept } = mayLookNow(((await tx.get(ref)).data()?.times as number[] | undefined) ?? [], Date.now(), most)
+    if (ok) tx.set(ref, { times: [...kept, Date.now()], at: Date.now() })
     return ok
   })
 }
@@ -721,7 +765,7 @@ export const joinWaitlist = onRequest({ cors: ORIGINS, maxInstances: 2, secrets:
     res.json({ ok: true })
     return
   }
-  if (!(await underLimit('confirm', CONFIRMS_A_DAY))) {
+  if (!(await underCaller('waitlist', req, FORMS_FROM_ONE)) || !(await underLimit('confirm', CONFIRMS_A_DAY))) {
     res.status(429).json({ error: inLang(BUSY, lang) })
     return
   }
@@ -759,10 +803,14 @@ export const confirmWaitlist = onRequest({ cors: ORIGINS, maxInstances: 2 }, asy
 
 // Unconfirmed addresses go after 7 days, and the day counters with them.
 export const sweepPending = onSchedule({ schedule: 'every day 04:30', timeZone: 'Europe/Berlin', region: FIRESTORE_REGION }, async () => {
-  const before = Date.now() - PENDING_KEPT_MS
-  for (const [path, field] of [['waitlistPending', 'sentAt'], ['limits', 'at']] as const) {
-    const old = await db().collection(path).where(field, '<', before).limit(400).get()
-    await Promise.all(old.docs.map((d) => d.ref.delete()))
+  const DAY = 24 * 60 * 60 * 1000
+  for (const [path, field, kept] of [['waitlistPending', 'sentAt', PENDING_KEPT_MS], ['limits', 'at', 2 * DAY], ['signInLinks', 'at', LINK_KEPT_MS]] as const) {
+    // In pieces, and an end to them: what's left goes the next day.
+    for (let i = 0; i < 25; i++) {
+      const old = await db().collection(path).where(field, '<', Date.now() - kept).limit(400).get()
+      await Promise.all(old.docs.map((d) => d.ref.delete()))
+      if (old.size < 400) break
+    }
   }
 })
 
@@ -785,7 +833,7 @@ export const contact = onRequest({ cors: ORIGINS, maxInstances: 2, secrets: [RES
   const form = siteForm(req, res, readContactBody, ContactError)
   if (!form) return
   const { lang, said } = form
-  if (!(await underLimit('contact', CONTACTS_A_DAY))) {
+  if (!(await underCaller('contact', req, FORMS_FROM_ONE)) || !(await underLimit('contact', CONTACTS_A_DAY))) {
     res.status(429).json({ error: inLang(BUSY, lang) })
     return
   }

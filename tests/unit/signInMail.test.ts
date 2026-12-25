@@ -1,6 +1,6 @@
 // The sign-in link's own mail (D-504, functions/src/signInMail.ts).
 import { describe, expect, it } from 'vitest'
-import { mayResend, ownLink, readSignInAsk, SIGN_IN_AN_HOUR, SIGN_IN_EMAIL_MAX, SIGN_IN_FROM, SIGN_IN_GAP_MS, SignInError, signInMail } from '../../functions/src/signInMail'
+import { codeLink, mayResend, ownLink, readSignInAsk, SIGN_IN_AN_HOUR, SIGN_IN_EMAIL_MAX, SIGN_IN_FROM, SIGN_IN_GAP_MS, SignInError, signInMail } from '../../functions/src/signInMail'
 import { EMAIL_MAX } from '../../src/model/limits'
 
 const link = 'https://north-star-db.firebaseapp.com/__/auth/links?link=https%3A%2F%2Fnorth-star.atem-lab.com%2F%3FoobCode%3Dabc&x=1'
@@ -30,7 +30,8 @@ describe('the mail', () => {
 describe('what is asked', () => {
   const ok = { email: ' ada@example.com ', url: 'https://north-star.atem-lab.com/workspaces', lang: 'de' }
   it('takes an address, a way back to the app and a language', () => {
-    expect(readSignInAsk(ok)).toEqual({ email: 'ada@example.com', url: 'https://north-star.atem-lab.com/workspaces', lang: 'de' })
+    expect(readSignInAsk(ok)).toEqual({ email: 'ada@example.com', url: 'https://north-star.atem-lab.com/workspaces', lang: 'de', own: false })
+    expect(readSignInAsk({ ...ok, own: true }).own).toBe(true)
     expect(readSignInAsk({ ...ok, lang: 'fr' }).lang).toBe('en')
     expect(readSignInAsk({ ...ok, url: 'http://localhost:5288/' }).url).toBe('http://localhost:5288/')
   })
@@ -54,6 +55,13 @@ describe('how often', () => {
     const { ok, kept } = mayResend([now - 61 * 60 * 1000, now - 2 * 60 * 1000], now)
     expect(ok).toBe(true)
     expect(kept).toEqual([now - 2 * 60 * 1000])
+  })
+})
+
+describe('the link with our own code', () => {
+  it('keeps the way back and adds the code alone', () => {
+    const u = new URL(codeLink('ns_abc', 'https://north-star.atem-lab.com/workspaces?focus=p1'))
+    expect(Object.fromEntries(u.searchParams)).toEqual({ focus: 'p1', signin: 'ns_abc' })
   })
 })
 

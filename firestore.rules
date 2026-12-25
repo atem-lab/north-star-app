@@ -39,7 +39,8 @@ service cloud.firestore {
 
     // Every member has one known role, and at least one of them owns it.
     function validRoles(d) {
-      return d.roles.keys().hasOnly(d.memberIds)
+      return d.memberIds.size() <= 200
+        && d.roles.keys().hasOnly(d.memberIds)
         && d.memberIds.toSet().hasOnly(d.roles.keys().toSet())
         && d.roles.values().hasOnly(['owner', 'editor', 'viewer'])
         && d.roles.values().hasAny(['owner']);
@@ -569,7 +570,9 @@ service cloud.firestore {
       // which holds the invite code and the roles (D-323; invited addresses only in invites/, D13).
       allow read: if signedIn() && request.auth.uid in resource.data.memberIds;
 
+      // Its id is letters and digits, as the app makes them: other names mean other things to the functions.
       allow create: if signedIn()
+        && wid.matches('^[A-Za-z0-9]{1,128}$')
         && validName(request.resource.data)
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.memberIds == [request.auth.uid]
@@ -617,6 +620,7 @@ service cloud.firestore {
         return invited(wid)
           && !existsAfter(inviteOf(wid))
           && !(request.auth.uid in resource.data.memberIds)
+          && resource.data.memberIds.size() < 200
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds', 'roles'])
           && request.resource.data.memberIds == resource.data.memberIds.concat([request.auth.uid])
           && request.resource.data.roles.diff(resource.data.roles).affectedKeys().hasOnly([request.auth.uid])

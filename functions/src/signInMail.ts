@@ -24,15 +24,25 @@ const BACK_TO = [/^https:\/\/north-star\.atem-lab\.com(\/|$)/, /^http:\/\/(local
 
 export class SignInError extends Error {}
 
-export type SignInAsk = { email: string; url: string; lang: Lang }
+// `own`: the page asking can use our own code (D-537).
+export type SignInAsk = { email: string; url: string; lang: Lang; own: boolean }
+
+export const isAddress = (email: string) => email.trim().length <= SIGN_IN_EMAIL_MAX && EMAIL.test(email.trim())
 
 export function readSignInAsk(body: unknown): SignInAsk {
-  const { email, url, lang } = (body ?? {}) as Record<string, unknown>
+  const { email, url, lang, own } = (body ?? {}) as Record<string, unknown>
   if (typeof email !== 'string') throw new SignInError('Type your email address.')
   const clean = email.trim()
-  if (clean.length > SIGN_IN_EMAIL_MAX || !EMAIL.test(clean)) throw new SignInError('That address doesn’t look right.')
+  if (!isAddress(clean)) throw new SignInError('That address doesn’t look right.')
   if (typeof url !== 'string' || url.length > 2000 || !BACK_TO.some((r) => r.test(url))) throw new SignInError('The link can’t lead there.')
-  return { email: clean, url, lang: lang === 'de' ? 'de' : 'en' }
+  return { email: clean, url, lang: lang === 'de' ? 'de' : 'en', own: own === true }
+}
+
+// The way back with our own code on it (signInLink.ts).
+export function codeLink(code: string, backTo: string): string {
+  const own = new URL(backTo)
+  own.searchParams.set('signin', code)
+  return own.href
 }
 
 // Which hour-old sends still count, and whether one more may go now.

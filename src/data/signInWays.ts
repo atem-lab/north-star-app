@@ -10,6 +10,7 @@ import {
   reauthenticateWithPopup,
   sendEmailVerification,
   sendSignInLinkToEmail,
+  signInWithCustomToken,
   signInWithEmailLink,
   signInWithPopup,
   signInWithRedirect,
@@ -19,7 +20,7 @@ import { callFunction, firebase, useEmulators } from './firebase'
 import { backendChosen } from './backend/choose'
 import { noted } from '../state/loads'
 import { KEY, SESSION_KEY, keepSession, readLocalJson, keepLocal, readSession } from '../state/local'
-import { refreshUser, useAuthStore, type Way } from './auth'
+import { ownCode, refreshUser, useAuthStore, type Way } from './auth'
 import { SIGN_IN_AGAIN_POLL_MS, SIGN_IN_LINK_KEPT_MS } from '../ui/foundation/feel'
 
 // What a failed sign-in says, in plain words. Going back from Google's page yourself is no error: nothing is said.
@@ -145,7 +146,7 @@ export async function sendLink(email: string, next = '/') {
     // A refusal comes back in the server's own words (an address that looks wrong, too many links just now).
     const lang = navigator.language.toLowerCase().startsWith('de') ? 'de' : 'en'
     try {
-      await callFunction('sendSignInLink', { email: address, url, lang }, 'The link couldn’t be sent. Try again.')
+      await callFunction('sendSignInLink', { email: address, url, lang, own: true }, 'The link couldn’t be sent. Try again.')
     } catch (e) {
       throw new ServerSaid((e as Error).message)
     }
@@ -186,19 +187,37 @@ export function withoutLink(href: string): string {
   return url.pathname + url.search + url.hash
 }
 
+// Our own code (D-537): the server checks it against the address and answers with a token to sign in with.
+async function finishOwn(code: string, address: string, typed: boolean) {
+  let token: string
+  try {
+    ;({ token } = await callFunction<{ token: string }>('useSignInLink', { code, email: address }, 'The link didn’t sign you in. Send a new one.'))
+  } catch (e) {
+    const why = ((e as Error).cause as { details?: { why?: string } } | undefined)?.details?.why
+    // The address kept here is another link's: which was it? One typed wrong is asked again, saying so.
+    if (why === 'wrong') throw typed ? new WrongAddress() : new NeedsAddress()
+    throw new ServerSaid((e as Error).message)
+  }
+  await signInWithCustomToken(firebase!.auth, token)
+}
+
 // Signs in with the link `href`, by the address given or kept. True: signed in; false: `href` is no sign-in link.
 // The address loses the link's parameters as soon as it's read: never left to be copied or shared.
 export async function finishLink(href: string, email?: string): Promise<boolean> {
   history.replaceState(history.state, '', withoutLink(location.href))
-  if (!firebase || !isSignInWithEmailLink(firebase.auth, href)) return false
+  const own = ownCode(href)
+  if (!firebase || (!own && !isSignInWithEmailLink(firebase.auth, href))) return false
   const address = email?.trim() || keptAddress()
   if (!address) throw new NeedsAddress()
-  try {
-    await signInWithEmailLink(firebase.auth, address, href)
-  } catch (e) {
-    // A typed address the link wasn't sent to: asked again, in those words.
-    if ((e as { code?: string }).code === 'auth/invalid-email' && email) throw new WrongAddress()
-    fail(e, 'The link didn’t sign you in. Send a new one.')
+  if (own) await finishOwn(own, address, !!email)
+  else {
+    try {
+      await signInWithEmailLink(firebase.auth, address, href)
+    } catch (e) {
+      // A typed address the link wasn't sent to: asked again, in those words.
+      if ((e as { code?: string }).code === 'auth/invalid-email' && email) throw new WrongAddress()
+      fail(e, 'The link didn’t sign you in. Send a new one.')
+    }
   }
   keepLocal(KEY.signInEmail, null)
   return true

@@ -36,13 +36,19 @@ type Auth = {
   linkNeedsAddress?: boolean
 }
 
+// An account made by our own link has no provider of Firebase's (D-537): the link is its way.
+const waysOf = (u: User): Way[] => {
+  const ways = [...new Set((u.providerData ?? []).map((p) => WAY_OF[p.providerId]).filter((w): w is Way => !!w))]
+  return ways.length || !u.email ? ways : ['email']
+}
+
 const userOf = (u: User | null): AuthUser | null =>
   u && {
     id: u.uid,
     email: u.email,
     name: u.displayName,
     photoURL: u.photoURL,
-    ways: [...new Set((u.providerData ?? []).map((p) => WAY_OF[p.providerId]).filter((w): w is Way => !!w))],
+    ways: waysOf(u),
     confirmed: u.emailVerified,
   }
 
@@ -62,12 +68,17 @@ const linkHere = () => {
   const q = new URLSearchParams(location.search)
   return (q.get('mode') === 'signIn' && q.has('oobCode')) || q.has('signin')
 }
+// The code of our own link (D-537), which our server takes; null for one of Firebase's.
+export const ownCode = (href: string): string | null => {
+  const code = new URL(href).searchParams.get('signin')
+  return code?.startsWith('ns_') ? code : null
+}
 // Our mail's short link made whole again as Firebase's: its public key and the mode put back beside the code.
 function wholeLink(href: string): string {
   const url = new URL(href)
   const code = url.searchParams.get('signin')
   const apiKey = firebase?.app.options.apiKey
-  if (!code || !apiKey) return href
+  if (!code || !apiKey || ownCode(href)) return href
   url.searchParams.delete('signin')
   url.searchParams.set('apiKey', apiKey)
   url.searchParams.set('oobCode', code)
