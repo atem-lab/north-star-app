@@ -117,6 +117,7 @@ Requirement: **nothing in the backdrop may depend on per-canvas state** (own clo
 **The background flows by itself, like a fluid. No mouse influence.** Two levels of time-varying domain warp in `AmbientField`. Dimming on the board is an ASCII-pass uniform, not CSS opacity.
 
 ### D-027 · 2026-10-17 · Accepted
+**Changed since (2026-12-27):** In a workspace the HUD is the spine (D-496); the bottom-left tools stay only on the workspaces page.
 **One HUD on every page** (`src/ui/patterns/Hud.tsx`): a fixed-height top bar (`--hud-h`) with a breadcrumb on the left
 (`# north-star / workspaces / <name>`; earlier segments link back, the current one is bright; the name is plain text, D-055)
 and page actions on the right. Every screen-edge element (canvas toolbar, detail panel, loading status) uses `--hud-x` / `--hud-y`,
@@ -649,6 +650,7 @@ pick from the roadmap. The model never deals in coordinates: it decides what bel
   a label renamed, one removed, a bad label row off; 22 cards moved, no two overlapping; one Ctrl+Z restores every position.
 
 ### D-083 · 2026-10-17 · Accepted (Phase 5; answers Q-004 and Q-009; revisits D-015)
+**Changed since (2026-12-27):** No `Loading` line: what isn't there yet is `Soft` (D-453, D-466).
 *D-248:* removed with 1.0: no `attachments` collection in the rules or the code, `storage.rules` allow nothing; files return as documents' (D-232).
 **Attachments: images, SVGs and PDFs on any card, in Firebase Storage, shown only where Storage is live.** The user's decisions.
 - *Storage now, flag for the live site:* built on Firebase Storage although the project isn't on Blaze yet; developed and
@@ -828,6 +830,7 @@ save reports rather than whole chats (chats stay in the tab, D-073); every repor
 - Never under reduced motion (no antics there, no `nar` listener). Dev hook: `__orbPom()` does what `nar` does.
 
 ### D-093 · 2026-10-18 · Accepted (refines D-024, D-027; DESIGN.md §4, §6)
+**Changed since (2026-12-27):** Button words are Mona Sans capitals (D-477); only hover words stay lowercase (D-508).
 _The `[verb]` / `[ create ]` button look here was replaced by D-344 (buttons are cells, no brackets)._
 **One page system: shared tokens, two labels, two button sizes, every view from the same left edge.** User: the pages looked
 inconsistent with each other. Audited with screenshots (dark 1440, light 1440, dark 390) of board + panel, flow, table, reports,
@@ -979,6 +982,7 @@ replaced; the board glided to the first change and left the rest off screen. The
   rename (card framed with its `was` strip) and the delete (title struck); Esc → the real workspace; apply writes everything.
 
 ### D-098 · 2026-10-18 · Accepted (extends D-021, D-090, D-079)
+**Changed since (2026-12-27):** "Paged with a `Loading` line": what isn't there yet is `Soft` (D-453, D-466).
 **Viewers and several owners; a people list owners edit; nothing beyond the workspace's items loads until it's shown.**
 The user's asks: don't load usage, the people list or reports when a workspace opens; a people section where owners edit
 roles; loading screens for the report list and for opening a report; paging for people, usage and reports. Their picks:
@@ -2654,7 +2658,8 @@ categories shown like B, not in a card, and the features under them not indented
   button'u gibi yapabiliriz, sadece icon'un kendisi pembe olur", then "daha büyük bir + kullan".
 - *Verified* headless: the `+` centred on the left edge at y = 450 of 900, its menu opening to the right with the bar under it; build.
 
-### D-179 · 2026-10-20 · Accepted (builds on D-176)
+### D-179 · 2026-10-20 · Superseded by D-263, D-500 (2026-12-27; was: Accepted (builds on D-176))
+**Superseded (2026-12-27)** by D-263, D-500: what still holds is said there and in decisions.md. The text below is the record.
 - *Decision* (renaming changed by D-180: in edit mode only, the name always a field): boards have their own names: a double-click on the name in the top edge turns it into a field (as wide as
   the text, cyan underline), Enter or a click elsewhere keeps it, Escape doesn't; empty takes the name away and it reads
   `board` again (grey). `renamePiece` in pieces.ts, one undo step, ≤ 80 characters (the rule already allowed `name`).
@@ -2686,7 +2691,8 @@ categories shown like B, not in a card, and the features under them not indented
   resized from the bottom-right (−200, −100) and the top-left (x/y +50/+30, size −50/−30), renamed, still in edit after a
   click on empty canvas, edit off shows the name, ⌘Z undoes the rename. `npm run test:rules` 353/353; Firestore rules deployed.
 
-### D-181 · 2026-10-20 · Accepted (changes D-179's console and D-180's edit look)
+### D-181 · 2026-10-20 · Superseded by D-263, D-500 (2026-12-27; was: Accepted (changes D-179's console and D-180's edit look))
+**Superseded (2026-12-27)** by D-263, D-500: what still holds is said there and in decisions.md. The text below is the record.
 - *Decision:* chosen from four variants shown side by side on a local preview (A corner marks, B tab and dock, C terminal,
   D quiet): the terminal look (C) with A's edit mode. At rest a plane has a thin `--line-hover` frame with its name set
   into the top edge; its console, outside under the bottom-right corner, is a terminal line: the plane's name, a magenta
@@ -2851,6 +2857,7 @@ categories shown like B, not in a card, and the features under them not indented
   focused plane; all still there after a reload. Rules 360/360, deployed 2026-10-21; build.
 
 ### D-189 · 2026-10-21 · Accepted (changes D-181's console place and D-185's console in focus)
+**Changed since (2026-12-27):** The focus bar is the island (D-534); the console in the bottom edge is gone (D-500).
 - *Decision:* in focus, `unfocus` moves from the bottom left to the **focus dock**: a tab standing on the screen's
   bottom edge, in the middle (no bottom border, magenta marks on its top corners), `[unfocus] esc`. It's the place for
   whatever else can be done in focus later: more actions go in before `unfocus`. No plane name in it: the breadcrumb has
@@ -3018,6 +3025,7 @@ categories shown like B, not in a card, and the features under them not indented
   block never taller than when it started. Typecheck. No rules change (`kicker`, `rotate`, `side` were already allowed).
 
 ### D-195 · 2026-10-21 · Accepted (changes D-193's plane console count and the panel's scope)
+**Changed since (2026-12-27):** The plane's `[💬 N inside]` sat on its console, which is gone (D-500, D-534).
 - *Decision:* a comment on a plane and the comments inside it are different things, kept apart. The plane's own
   conversation (`on: 'plane'`) gets a chip under the plane's bottom-right corner like any component's, and opens there.
   The plane's console counts only what's inside it (`planeId` = the plane), labelled `[💬 N inside]`, and opens the
@@ -3340,6 +3348,7 @@ categories shown like B, not in a card, and the features under them not indented
   typecheck.
 
 ### D-211 · 2026-10-22 · Accepted (D-209's *Next*, second half; narrows D-185's "keep the right of the screen free")
+**Changed since (2026-12-27):** `[⇆ kind · name]` became `linked · N` (D-235) on the island (D-534).
 - *Decision:* in a plane's focus, the focus dock lists what's stuck to it (D-210), one switch each before `[unfocus]`:
   `[⇆ table · name]`, `[⇆ matrix · name]`, cyan while open. A switch opens that piece **beside** the plane: the screen
   splits, the plane keeps the left part, what's open takes the right, stacked top to bottom when there are more. What's
@@ -3559,7 +3568,8 @@ categories shown like B, not in a card, and the features under them not indented
   (`‹ 1 / 1 › 10 a page` in the dock); no console errors; typecheck.
 
 
-### D-219 · 2026-10-22 · Accepted (the right panel's look and place, for every panel that opens on the right; first use: a plane's cards, D-187's "side panel" now back as a shell)
+### D-219 · 2026-10-22 · Superseded by D-516, D-527 (2026-12-27; was: Accepted (the right panel's look and place, for every panel that opens on the right; first use: a plane's cards, D-187's "side panel" now back as a shell))
+**Superseded (2026-12-27)** by D-516, D-527: what still holds is said there and in decisions.md. The text below is the record.
 - *Decision:* one right panel for everything that opens on the right, whatever fills it (`src/ui/patterns/SidePanel.tsx`:
   `SidePanel`, `PanelSection`, `PanelAction`). Picked from four on a scratch preview (port 5196; A terminal column, B the
   card opened as a floating sheet, C a tab hanging from the top edge, D a terminal log with a `>` prompt): A.
@@ -3601,6 +3611,7 @@ categories shown like B, not in a card, and the features under them not indented
   typecheck.
 
 ### D-221 · 2026-10-22 · Accepted (what fills a plane card's right panel, D-219's shell; brings back the old side panel's content)
+**Changed since (2026-12-27):** The pickers have no `#` heads (D-482); the panel shows only what it holds, the rest in one `Add` row (D-516).
 - *Decision:* every card type reads in one order: what it is (status / profile / plan) → what backs it (evidence /
   parts) → what it touches (links by meaning, then the rest) → tags → notes; `[comment] [delete]` at the foot. Under
   the title, the card's quick facts (D-205's head and facts line). Planned on a scratch preview (port 5196,
@@ -3646,6 +3657,7 @@ categories shown like B, not in a card, and the features under them not indented
   must-haves, `≈ theirs` showing; the part's panel with its parent; no console errors; build.
 
 ### D-222 · 2026-10-22 · Accepted (every dropdown, picker and right-click menu in the prompt look; changes D-053's and D-093's lists)
+**Changed since (2026-12-27):** Menus have no `>` line and no `#` heads, one square paper panel (D-479, D-482).
 - *What:* the lists that open from a click (the side nav's `+` and go to, `start over from` in a matrix's or table's
   setup, the right-click menu, every `Select`) share one look, the **prompt**: page black, a `--line-hover` edge, built cell
   by cell. A `>` line on top has focus on open (`add…`, `find a place…`, `a template…`, `do with this customer…`): typing
@@ -3671,7 +3683,8 @@ categories shown like B, not in a card, and the features under them not indented
   bubbling), so it took two clicks. Menu and Select now hear an outside press on the way down (capture). Checked: `+` and
   go to close on one click on the canvas and on a plane.
 
-### D-223 · 2026-10-22 · Accepted (a piece's name readable at any zoom; changes D-180's name field)
+### D-223 · 2026-10-22 · Superseded by D-500 (2026-12-27; was: Accepted (a piece's name readable at any zoom; changes D-180's name field))
+**Superseded (2026-12-27)** by D-500: what still holds is said there and in decisions.md. The text below is the record.
 - *What:* the name in the top edge of a plane, matrix or table stays where it was but is held at a size on the **screen**:
   18 px close, 24 px far (D-365; `--z` on the piece, the font size divided by it). `--fg`, weight
   500, caps, tracked; its kind a tab before it (D-365). When it doesn't fit in the piece, the name is cut with `…`, then
@@ -3842,6 +3855,7 @@ categories shown like B, not in a card, and the features under them not indented
   no console errors; build.
 
 ### D-232 · 2026-10-22 · Accepted (documents: replaces "reports" as a word and a collection, D-090/D-091/D-098's data moved over)
+**Changed since (2026-12-27):** The `document` piece is gone into `media` (D-515, rules deployed 2026-12-27).
 - *Decision:* everything the workspace keeps as a file is a **document** (`documents/{id}` summary +
   `content/body`): kinds `markdown | image | pdf | report`. Private until shared (only the author shares, unshares,
   renames; deletes, or an owner a shared one). Two canvas pieces: `documents`, a list shown as a **table** or a
@@ -4610,6 +4624,7 @@ columns), picked "B: a new piece".
   the kanban; the soon band; rules 406 pass; build.
 
 ### D-263 · 2026-10-27 · Accepted (changes D-176's, D-180's and D-208's piece background; plan, docs/specs/consistency.md)
+**Changed since (2026-12-27):** The band on top is replaced by the spine for framed pieces (D-500).
 **Pieces get a surface of their own: graphite layers over the black page, and a 2 px band in their kind's colour on the
 top edge.**
 Feedback the user got: the components' background shouldn't be black. Every piece used `--bg` (the page's #000), so on
@@ -4627,6 +4642,7 @@ the full-strength backdrop they read as holes, and cards (#0b0b0b) barely stood 
 - *Not yet built:* session 4 of the spec.
 
 ### D-264 · 2026-10-27 · Accepted (changes D-179/D-181's always-open console; plan, docs/specs/consistency.md)
+**Changed since (2026-12-27):** The console pill is replaced by the spine's tools (D-500) and, in focus, the island (D-534).
 **The console stays where it is, shows only while the pointer is on the piece, and grows as the canvas zooms out.**
 Feedback: the focus button is hard to find. Shown four ways on the preview (today; the console in the corner nearest the
 pointer, with a dead zone and cell moves; the top edge as a window title bar, `[⤢ focus]` at its right end; title bar +
@@ -4660,6 +4676,7 @@ and the right / down / both resizes to show the same way.
 - *Not yet built:* sessions 1–3 of the spec.
 
 ### D-266 · 2026-10-27 · Accepted (adds to D-093, D-157, D-194, D-223; plan, docs/specs/consistency.md)
+**Changed since (2026-12-27):** No mono in new UI (D-495); the small `04 ── NAME` lines stay only where they are.
 **One language for names and lines: two voices, magenta numbers, two edges, two bands.**
 On the preview the user: "tek dil güzel duruyo".
 - *Two voices:* the system's in Geist Mono caps (piece names, type labels, column heads, panel sections, headings' small
@@ -5376,6 +5393,7 @@ cards, as now.
   kanban, picked; one of another kanban went to that kanban; from the canvas, to the kanban. `npm run build`.
 
 ### D-299 · 2026-10-29 · Accepted (the user: "for kısmında package ekliyeceğimde sadece bikaç tane gösterliyor, ne scroll var ne öneri var. Benim adını önceden bilip yazmam gerekiyor"; then "1 ve 2'yi yap, başla. 3 ü de not düş")
+**Changed since (2026-12-27):** `# suggested` heads gone (D-482); suggested cards still come first.
 **Picking a card in a panel is the prompt: every card, scrolling, suggestions first.**
 - *Why:* `CardPicker` (every picker in a card's or a task's panel: `for`, solves, parts, part of, holds, rests on, a
   task's card) showed the first 8 titles, unsorted, no scroll, no plane; you had to know the name. It said "nothing on
@@ -6458,7 +6476,8 @@ Done by the user the same day: `git config core.hooksPath .githooks` (the agent'
 the Claude Code hook takes effect once Claude Code reloads its settings (`/hooks` or a new session). TS constants that
 duplicate another module's (a regex of an alphabet) are still a reviewer's catch.
 
-### D-340 · 2026-11-01 · Accepted (the user: "the background ascii character animation is cut off closed to bottom edge… I want the animation to be on full face"; "the North Star text do not look that good, maybe we can use the mono font here"; "we dont need #north-star at top left in this page"; "use [Button] instead of ascii button… deletion is another task for future")
+### D-340 · 2026-11-01 · Superseded by D-477 (2026-12-27; was: Accepted (the user: "the background ascii character animation is cut off closed to bottom edge… I want the animation to be on full face"; "the North Star text do not look that good, maybe we can use the mono font here"; "we dont need #north-star at top left in this page"; "use [Button] instead of ascii button… deletion is another task for future"))
+**Superseded (2026-12-27)** by D-477: what still holds is said there and in decisions.md. The text below is the record.
 **The landing: the backdrop on the whole screen, the name in mono, no breadcrumb, the kit's Button.**
 - **No scrim:** the hero's `::before` (a band fading to `--bg`, faded in at 9.4 s of the intro) is gone; the welcome and the
   flow reach every edge, behind the title and the sign-in too. The text is DOM over the backdrop, never under the effect.
@@ -6511,7 +6530,8 @@ Verified: headless Chrome, light, dpr 1 and 2, before/after crops; typecheck, ch
 Not yet: dark theme faint on some screens (Q-033, closed by D-348's background strength).
 
 
-### D-343 · 2026-11-01 · Accepted (the user: "şu an 5 farklı buttonumuz var: AsciiButton, Button, ToolButton, TasksButton ve GuideButton… bunların bu kadar farklı olmasının nedenini anlamadım"; "hudda toplam 7 icon var… settings iconu neden diğerlerinden daha küçük. Herekiyosa hud button diye bişi yapalım ama hepsi consisten olsun")
+### D-343 · 2026-11-01 · Superseded by D-454, D-528 (2026-12-27; was: Accepted (the user: "şu an 5 farklı buttonumuz var: AsciiButton, Button, ToolButton, TasksButton ve GuideButton… bunların bu kadar farklı olmasının nedenini anlamadım"; "hudda toplam 7 icon var… settings iconu neden diğerlerinden daha küçük. Herekiyosa hud button diye bişi yapalım ama hepsi consisten olsun"))
+**Superseded (2026-12-27)** by D-454, D-528: what still holds is said there and in decisions.md. The text below is the record.
 _The HUD tools' unframed look here was replaced by D-344 (ToolButton is a cell like every Button)._
 Two buttons only: `Button` (a `[verb]`, sm/md/icon/link) and `ToolButton` (the HUD's icon square). Everything else
 that read like a button kind was a feature wrapping one of them, and is now named so:
@@ -6658,7 +6678,8 @@ too (`DrawerPick`, `useDrawer`: one drawer open on the screen at a time, Escape 
 documents dock keeps its words when narrow (no marks for words); a setup (matrix, table, deck) sits on the dock as
 its floor, faint L's on its top, a line under it, the dock's own top L's gone meanwhile; checked in both themes (gallery, headless). Closed by the user 2026-11-01 ("ilk üç decisionı kapa").
 
-### D-348 · 2026-11-01 · Accepted (the user: "hud ın büyüklüğünü ayarlara geçirmek istiyorum, display ayarlarına geçebilir. Eğer başka önerilerin varsa da dinlemek isterim"; picked "small / normal / large" and, of the other ideas, "Arka plan yoğunluğu")
+### D-348 · 2026-11-01 · Superseded by D-385, D-417 (2026-12-27; was: Accepted (the user: "hud ın büyüklüğünü ayarlara geçirmek istiyorum, display ayarlarına geçebilir. Eğer başka önerilerin varsa da dinlemek isterim"; picked "small / normal / large" and, of the other ideas, "Arka plan yoğunluğu"))
+**Superseded (2026-12-27)** by D-385, D-417: what still holds is said there and in decisions.md. The text below is the record.
 Settings → display gets two rows, saved in this browser like theme, motion and background:
 - **hud size** (replaced by D-417's interface size, a slider for everything) `small | normal | large` (default normal, today's size): the HUD's tools (every ToolButton), the side
   nav's `+` (Menu's new `hud` prop), people's squares and `+N`, your square, and the breadcrumb's text, through
@@ -6718,6 +6739,7 @@ are refused (they then stop writing for the session, as with any refusal). onboa
 pointers (the first draft: `git show bddf074:docs/specs/onboarding-lessons.md`); scene headers name their lessons.
 
 ### D-350 · 2026-11-02 · Accepted (the user: "menu, inplace menu, select, right click menu, canvas select, plane filter, side nav, existing card, finder and geriye ne kaldıysa… hepsi aynı paneli kullanıyor … bu componentleri nasıl daha iyi parçalara böleriz, primitivelerden construct ederiz … düzgünce refactor etmek burayı"; picked look B, "ilk satır evet, workspaces kart kalsın"; "aşşağıda gereksiz yazı istemiyorum, 11 things falandır bunlara gerek yok"; "select ve for da solda çok gereksiz boş bir alan var. Acaba tick boxları geri mi getirsek")
+**Changed since (2026-12-27):** Its parts stay; the look (`>` line, `#` heads, round) is D-482's and D-479's now.
 The prompt family (D-222) rebuilt from one set of parts; proposal and live comparison shown on a local port first.
 - **Parts**: `src/ui/foundation/promptModel.ts` (the entry shape: label, glyph, tone, hint, letter, checked, `current`,
   danger, indent, fold, folded, words, browse; headings with a `count`; `narrow()`), `usePromptNav.ts` (↑ ↓ Home End,
@@ -7088,7 +7110,8 @@ tone made dim (a tone with no meaning).
 sticky's text 1 px lower), panels in both themes; tsc, unit tests 1041/0 (an eval test timed out once under load,
 passed alone), check:tokens, check:kit, check:gallery, check:lessons.
 
-### D-365 · 2026-11-04 · Accepted (the user: told the components' headings are too small and it's hard to see which component is which; from options on a port, "lets do B + 3"; then "headers should get bigger including section headers"; changes D-223, D-263's band as the only sign of a kind)
+### D-365 · 2026-11-04 · Superseded by D-379, D-500 (2026-12-27; was: Accepted (the user: told the components' headings are too small and it's hard to see which component is which; from options on a port, "lets do B + 3"; then "headers should get bigger including section headers"; changes D-223, D-263's band as the only sign of a kind))
+**Superseded (2026-12-27)** by D-379, D-500: what still holds is said there and in decisions.md. The text below is the record.
 **Decision:** a piece's name grows as you zoom out (`--piece-name-near`, `--piece-name-far`; its sizes D-379's), mono caps as before. Its kind is a solid tab first in the name (`▦ PLANE 01 LUNCH`): a cell in the kind's colour, a drawn icon and the word; the faint `· PLANE` is gone; unnamed, the tab alone. When it doesn't fit the name is cut first, then the tab's word goes. The name sits 75 % over the edge, so it covers no more of what's inside than before. Unframed pieces get the same. `PIECE_GLYPH` is a drawn set (`glyphs.tsx`; `▦ ▥ ▤` read as one when small), in the `+`, finder and kind guide too. A section's name on a canvas has a least size on the screen (`--section-name-far`, D-379).
 **Why:** the old size was 14 px × zoom, smallest exactly when zoomed out; the word was the faintest grey and the 2 px band half hidden by the name.
 **Alternatives:** preview docs/specs/piece-heads-preview/: Inter names, names above the edge, a stronger band, icon alone, edges drawn like the contents, a filled head; D with a smaller word was tried and needs the gap above a piece.
@@ -7170,6 +7193,7 @@ paths, none when there's no list). *Checked:* headless, on emulators and the stu
 place (asks, shares, a document piece), undo takes the button away. *Not yet:* the saved chat's `open`; real keys.
 
 ### D-372 · 2026-11-05 · Accepted (the user: "uzak zoomda bazen headerlar birbiri üstüne çıkıyor özellikle component ve section iç içeyse, belki headerlar büyürken yukarı ve aşşağıya eşit büyümez ama daha çok aşşağıya, kendi componenti üzerine büyür"; changes D-365's place of the name): names grow away from each other
+**Changed since (2026-12-27):** Pieces' names growing down is replaced by the spine's flag (D-500); the sections' part stands.
 Zoomed out a name keeps its size on the screen while the gap between things shrinks, so a section's name (on its edge's middle) and a piece's (75 % over its edge) ran into each other: 31 px at 17 % with a section 50 px round a plane. Now what's over a piece's edge stays what it is at 100 % in canvas px and the rest grows down onto the piece (framed: `min(75%, …)`; unframed: its top stays, it grows over its contents). A section's name does the opposite, out of the section (`--sec-grow`; up the left edge, leftwards). Only growing both down wouldn't part them: they'd move together. So names clear of each other at 100 % stay clear at every zoom. Close up nothing changes.
 Checked headless (gallery `pieces in a section`, framed and unframed): overlap 0 from 10 % to 54 % where it was 13–31 px; left edge too.
 *Not yet:* pieces stacked with a small gap at about 10 % (a 200 px piece is 20 px on the screen, its name's row 36), and a section tight inside a section (both grow up), can still touch.
@@ -7213,7 +7237,8 @@ own body. Checked: rules 696/0, unit 1075/1075, headless three Chromes 23/23 (do
 in its 2 s leaves the Markdown behind until someone types again; Tiptap writes `>` at a line's start as `&gt;` in the
 Markdown (D-373's serializer, reads the same).
 
-### D-375 · 2026-11-05 · Accepted (the user: "component console u bir süre sonra tam alan alıyor ya, Başlıkları da öyle tam sola mı yaslasak Console kısmı tam alan kaplamaya başlıyınca componentte, başlıklarda üstte tam alan kaplasın gibi")
+### D-375 · 2026-11-05 · Superseded by D-500 (2026-12-27; was: Accepted (the user: "component console u bir süre sonra tam alan alıyor ya, Başlıkları da öyle tam sola mı yaslasak Console kısmı tam alan kaplamaya başlıyınca componentte, başlıklarda üstte tam alan kaplasın gibi"))
+**Superseded (2026-12-27)** by D-500: what still holds is said there and in decisions.md. The text below is the record.
 **Decision:** a framed piece's name past 70 % of its piece's width (`CONSOLE_FILL`) takes the whole top edge: flush left, as wide as the piece, a line under it as the console has one over it; hovered it still grows to its full length. Unframed pieces keep their name as it was (no edge to fill).
 The user, after seeing it: no space left of the kind's tab, on any piece's name, full or not ("remove the left emptyness"): the tab touches the edge's lead, 8 px clear only after the name.
 **Why its own width, not the console's state:** a console exists only while pointed at, so a name tied to it would jump on every hover. Names and consoles both take more of a piece as you zoom out, so the two go full at about the same zoom, not at exactly the same one.
@@ -7300,6 +7325,7 @@ the button makes one documents list, the note goes, the list shows the document;
 there, no note. Unit 1082/1082.
 
 ### D-384 · 2026-11-06 · Accepted (the user: "şimdi bu uyguladığımızın aynısını buttonlara ve başka şeylere uygulasak", "şu an her buttonun arkasında bir bg olması gibi. Bunu nasıl değiştirebiliriz", then of four mixes on a port "1 -> boş + yarı ışık, 2 -> ışık güzel baya beğendim", "icon buttonlarda direkt icon o ışık renginde yanabilir", "'seçili karışım, bütün küçük parçalarda' olan kısıma okay verdiğimi düşün"; replaces D-344's cells, built 2026-11-15): controls are empty, a lamp says what's on
+**Changed since (2026-12-27):** Round shades, pills and rings are replaced by D-477's square buttons and D-479's fills; deleting is signal red (D-482).
 Built from docs/specs/controls.md, 2026-11-15, eight steps. Nothing behind a control at rest, a shade only under the pointer; only `primary` and `hazard` filled; what's on has a small round lamp beside its word, the others a hollow ring; an icon lights up itself (colour and glow), since a dot beside it is as big as the icon; every tick box is a lamp, filters in their own colours; fully round, pills and circles; Field a round well. A state is never a line on one side, which bends up at a round corner: the line under a pressed button goes. Cards stay squircle, pieces square.
 Why: a row of grey cells has no order; a small radius beside round modals looked wrong ("daha az yuvarlak bişi kullanmamız hiç doğru gelmedi").
 Alternatives shown: grey cells kept and rounded; a tray holding a group (kept apart here); hairline rings; keys with depth; the lamp under the word; a switch for a checkbox.
@@ -7358,7 +7384,8 @@ Seen by the user in the real app after the shader fix (2026-11-07): "oldu". Comm
 - *Not yet:* the strength and the share of white are first numbers, to tune once seen live; the preview's other looks
   (the whole field coloured, and a calmer one) were not taken. No lesson: the backdrop isn't taught (as D-385).
 
-### D-387 · 2026-11-16 · Accepted (the user, piece by piece on a port, answering Q-035: "Modal lar için yuvarlak ve çizgili güzel ancak silme için mesela yuvarlağın arkasında \"/\" karakterleri çok güzel durmuyor", "\"L\" şekilleri seviyorum her yerde çıkan ancak ui ı yumuşatmak için courved componentlere geçtiğimize göre artık \"L\" yerine daha çok bir eğik çizgi kullanabiliriz", "yan paneller için aklımdaki fikir daha çok \"Only Panels\" da yaptığımız gibi … Ana ekran yukarı kalkar ve altından side paneller belirir"; then "1 yuvarlağı izleyen", "köşesi dik olana L kullanalım, köşeli yumuşak olanlarlada da o köşeyi takip etksin. Kısacası köşe uyumlu indicator gibi kurgula", "1 kısa yay, 2 altından çıkan", "1 yuvarlak çizgili, 2 sekme çizgili", "1 yuvarlak çizgi, … 3 sekme çizgili", "hap olsun, kararı yaz ve adımlara böl"; changes D-359's and D-347's looks, D-265's L's on round things, D-183's tape): surfaces are round with a line, marks take the corner, a panel lies under the screen
+### D-387 · 2026-11-16 · Superseded by D-479, D-482, D-496, D-516 (2026-12-27; was: Accepted (the user, piece by piece on a port, answering Q-035: "Modal lar için yuvarlak ve çizgili güzel ancak silme için mesela yuvarlağın arkasında \"/\" karakterleri çok güzel durmuyor", "\"L\" şekilleri seviyorum her yerde çıkan ancak ui ı yumuşatmak için courved componentlere geçtiğimize göre artık \"L\" yerine daha çok bir eğik çizgi kullanabiliriz", "yan paneller için aklımdaki fikir daha çok \"Only Panels\" da yaptığımız gibi … Ana ekran yukarı kalkar ve altından side paneller belirir"; then "1 yuvarlağı izleyen", "köşesi dik olana L kullanalım, köşeli yumuşak olanlarlada da o köşeyi takip etksin. Kısacası köşe uyumlu indicator gibi kurgula", "1 kısa yay, 2 altından çıkan", "1 yuvarlak çizgili, 2 sekme çizgili", "1 yuvarlak çizgi, … 3 sekme çizgili", "hap olsun, kararı yaz ve adımlara böl"; changes D-359's and D-347's looks, D-265's L's on round things, D-183's tape): surfaces are round with a line, marks take the corner, a panel lies under the screen)
+**Superseded (2026-12-27)** by D-479, D-482, D-496, D-516: what still holds is said there and in decisions.md. The text below is the record.
 - The spec and the eight build steps: docs/specs/surfaces.md. **Built 2026-11-16**, one commit a step (c7dcbb8 … the sweep); what each step did is written under it in the spec.
 - **Round, with a line.** A modal (Window: Dialog, WizardShell, Settings, PromptOverlay) is round (24) and keeps its line on the page's black: no shadow, no lighter ground (shown and not taken: round with a shadow, one corner cut). A menu (PromptFrame: Menu, Select, right-click, the finder; Popover) is round (16) with a line, cyan while the keyboard is in it, its L's gone; a picked row is a filled pill, no band. Settings' sections and Frame's boxes keep the line and go round (14); its side list's current item is a filled pill. The toast is a pill with a line, its action without brackets; the tip round (14).
 - **A tab from the floor.** The foot dock and its drawer, and the threads dock: top corners round (14), a line, no L's. A console on a piece is unchanged (a piece is square).
@@ -7383,7 +7410,8 @@ Seen by the user in the real app after the shader fix (2026-11-07): "oldu". Comm
 - *Not yet:* not seen in the real app (a drawer under a side panel opened after it; a document written together on a hidden tab); no paid eval run (the driver's pause shows only there); the rest of round 2 (R1.5–R1.16, R2–R4) not started; not committed. No lesson: nothing a person is taught changes.
 
 
-### D-389 · 2026-11-16 · Accepted (the user, of D-387's sheet: "altta açılan side panelleri daha iyi uygulmaya yedirmemiz lazım … Ya hud elemanları da altta kalsın yada onlar da içeri girsin. Ayrıca agent kutusu ve panelini de iyileştirmemiz lazım"; of three ways on a port, their own fourth: "zeminde yaşarı sadece side panel açıkken yapsak? normalde canvas tam alanken hud da canvas üstünde olsa ama bir panel açıldığında canvas yukarı yükseldiğinde hud aşşağıda kalsa"; then "HUD için D, ajan için sekme"; adds to D-387): the HUD's tools stay on the ground while a panel is docked; the agent closed is a tab
+### D-389 · 2026-11-16 · Superseded by D-496, D-516 (2026-12-27; was: Accepted (the user, of D-387's sheet: "altta açılan side panelleri daha iyi uygulmaya yedirmemiz lazım … Ya hud elemanları da altta kalsın yada onlar da içeri girsin. Ayrıca agent kutusu ve panelini de iyileştirmemiz lazım"; of three ways on a port, their own fourth: "zeminde yaşarı sadece side panel açıkken yapsak? normalde canvas tam alanken hud da canvas üstünde olsa ama bir panel açıldığında canvas yukarı yükseldiğinde hud aşşağıda kalsa"; then "HUD için D, ajan için sekme"; adds to D-387): the HUD's tools stay on the ground while a panel is docked; the agent closed is a tab)
+**Superseded (2026-12-27)** by D-496, D-516: what still holds is said there and in decisions.md. The text below is the record.
 - The spec: docs/specs/surfaces.md, "The HUD while a column is docked".
 - **The HUD.** With no column docked nothing changes: the canvas fills the window, the HUD is on it. While one is docked the sheet draws back from the left too (`--sheet-rail-w`, 60 px), off the tools on the left edge (the side nav, who's here, the threads button, you, the gear): they don't move, and are left on a rail of ground beside the sheet. The breadcrumb rides the sheet. Shown and not taken: the HUD riding the sheet whole (A); a rail kept always, the canvas always a sheet (B, my first recommendation); the people on a rail and the canvas's tools on the sheet (C, dropped before it was shown again); the bar staying too, the sheet drawing down off it (D2).
 - **The agent.** Closed, a tab rising from the sheet's foot at the bottom right, the threads dock's twin (not the square box); shown and not taken: the box as it is, an icon among the left tools. Opened small it's the same tab grown; as a column it lies on the ground (D-387), beside a card's panel when both are open. (Closed, the agent is now the orb alone, no tab: D-408.)
@@ -7423,7 +7451,8 @@ Seen by the user in the real app after the shader fix (2026-11-07): "oldu". Comm
 - **Verified** 2026-11-17: typecheck; unit tests (new: tests/unit/commitField.test.ts, 7; onboarding's setup-open by kind); check:tokens, kit, gallery (SetupShell's example; CommitField's two `line` states; the reader's `its author`), lessons, names 0. Old and new each from a frozen worktree at the same commit, headless Chrome on the gallery: the three setup panels' own box in all 11 states, dark and light, 21 of 22 identical and one pixel in the last; tabs switch, `done` closes, the dock's `setup` reopens on the first tab, the same in both; a column's name opens selected, a limit takes only digits, a step's field opens with the keyboard; CommitField's example saves on Enter and on a press away, not on Escape, and puts an emptied name back; the page beside the list and a document's focus show `edit`, the row, the window and a viewer's window as before. The other surfaces touched (deck, task panel, documents, document, reader, finder's preview; 29 states, dark, old shot twice for noise): the only difference that isn't the canvas's first fit behind them is the dock's new `edit`.
 - *Not yet:* the gallery's made-up workspace takes no writes (old and new alike), so a rename landing was checked in the unit test and CommitField's own example, not in a deck; not seen in the real app: two setups in two panes (the second now closes the first), deleting a document from its window, `edit` beside the list. `Toggle` and `Choices` in MatrixSetup still only rename Checkbox and Options (R2). The rest of round 2 (R1.8–R1.16, R2, R3, R4.5–R4.7) not started.
 
-### D-393 · 2026-11-17 · Accepted (the user, of the page's consoles and the threads panel: "bu sayfa console larını ve thread panelini de iyileştirmek istiyorum. acaba yeni design a nasıl entegre olabilirler bi kapsamlı düşün", then of three on a port: "1- ayrı hap. 2- üç sekme tek aile. 3-liste solda zeminde,konuşma sağ panelde"; adds to D-387 and D-389, changes D-347's console on a piece, D-193's threads button and D-197's/D-199's threads tab): a piece's console is a pill, the foot has three tabs, the threads lie on the ground
+### D-393 · 2026-11-17 · Superseded by D-435, D-500, D-534 (2026-12-27; was: Accepted (the user, of the page's consoles and the threads panel: "bu sayfa console larını ve thread panelini de iyileştirmek istiyorum. acaba yeni design a nasıl entegre olabilirler bi kapsamlı düşün", then of three on a port: "1- ayrı hap. 2- üç sekme tek aile. 3-liste solda zeminde,konuşma sağ panelde"; adds to D-387 and D-389, changes D-347's console on a piece, D-193's threads button and D-197's/D-199's threads tab): a piece's console is a pill, the foot has three tabs, the threads lie on the ground)
+**Superseded (2026-12-27)** by D-435, D-500, D-534: what still holds is said there and in decisions.md. The text below is the record.
 - The spec: docs/specs/surfaces.md, "Consoles and threads (D-393)".
 - **A piece's console is a pill.** Under the piece's bottom edge, a small gap off it, all round, a line (faint, cyan in use); a selection's bar (text, a link) the same; its drawer a round box over it. The last corner L's are gone: `--corner-mark` is deleted and `check:kit`'s `cornerMark` has no exception. Shown and not taken: a tab hanging from the piece's edge (my recommendation); as it was.
 - **The foot's tabs are one family:** the dock in the middle, the agent on the right; the same height, line and top corners. (The threads were a third tab on the left; their button went back to the HUD's corner, D-402.) (Closed, the agent is now the orb alone, no tab: D-408.)
@@ -7502,7 +7531,8 @@ Seen by the user in the real app after the shader fix (2026-11-07): "oldu". Comm
 - **scripts/headless.mjs:** puppeteer-core in its cache, the machine's Chrome and a dev server on a free port, shared by the two browser checks.
 - Checked: all 76 scenes pass; one broken on purpose fails the check and says which step; tsc, vitest, every check, both builds, check:gallery:live.
 
-### D-402 · 2026-11-17 · Accepted (the user: "threads düğmesini hud a taşır mısın?"; changes D-393's third foot tab): the threads' button is a tool in the HUD's corner again
+### D-402 · 2026-11-17 · Superseded by D-496 (2026-12-27; was: Accepted (the user: "threads düğmesini hud a taşır mısın?"; changes D-393's third foot tab): the threads' button is a tool in the HUD's corner again)
+**Superseded (2026-12-27)** by D-496: what still holds is said there and in decisions.md. The text below is the record.
 - `ThreadsTool` is a `ToolButton` in the bottom-left corner, under who's here and above your square and the gear, as D-193 had it: the comment mark, lit while the list is open, a magenta dot while something is new, a count with a mention. The foot keeps two tabs, the dock and the agent.
 - Everything else of D-393 stays: the list a column on the left ground beside the HUD's rail (now right beside its button), a conversation on the right.
 - The `comment` lesson (v 5) and the 2026-11-16 release's line say where the button is; DESIGN.md §6 and docs/specs/surfaces.md follow.
@@ -7518,7 +7548,8 @@ Seen by the user in the real app after the shader fix (2026-11-07): "oldu". Comm
 - **Not built, and why:** the agent's answer on `LightMarkdown` (it draws cited things and web links in its own markup; one renderer would restyle every answer: a look decision, for the agent's redesign); `PeopleHere` on the kit's Menu (another session is in it, D-402); the in-place fields from five to two (`InlineEdit` and `AutosaveField` are in the Settings being laid out anew, D-404); the made-up threads in the demo and the gallery (another session's files until its commit).
 - Checked: tsc, vitest, every check, both builds, check:scenes (76), check:gallery:live; the DOM of 50 more gallery states (the floating things, the matrix, its setup, the decks) against the old tree: 44 the same, 6 differ only in a link's hit width behind the menu (the canvas's first fit, either way between runs); the arrow keys tried headless in the matrix's dashed card. *Not yet:* seen in the real app.
 
-### D-404 · 2026-11-17 · Accepted (the user: "ayarlar modalına baştan sonra çeki düzen vermek istiyorum… Düğmeler falan hemen textlerin yanında ya da kapatma x tuşu karakterlerin üstüne çıkıyor"; of the three choices on the port preview: "yan menü, numaralı, sağda"; changes D-097's and D-387's look of Settings): Settings laid out anew
+### D-404 · 2026-11-17 · Superseded by D-491 (2026-12-27; was: Accepted (the user: "ayarlar modalına baştan sonra çeki düzen vermek istiyorum… Düğmeler falan hemen textlerin yanında ya da kapatma x tuşu karakterlerin üstüne çıkıyor"; of the three choices on the port preview: "yan menü, numaralı, sağda"; changes D-097's and D-387's look of Settings): Settings laid out anew)
+**Superseded (2026-12-27)** by D-491: what still holds is said there and in decisions.md. The text below is the record.
 - **Its layout superseded by D-491** (2026-12-15: a side head, plain group heads, an aligned form); what follows is the history.
 - **What was wrong** (read from the gallery's shots): the close floated over the scrolling page, so rows passed under it; a control sat right after a 260 px column of words with the row's right half empty; hints wrapped to five lines in that column; buttons of two sizes and three fills on one page; the model's name cut; boxes with a label cut into the line and a washed foot.
 - **The head never scrolls:** the page's title, its one line and the close are a head with a line under it; only the page under it scrolls.
@@ -7532,7 +7563,8 @@ Seen by the user in the real app after the shader fix (2026-11-07): "oldu". Comm
 - A look, not a feature: the settings lessons' words still hold, so no lesson changes; the release has a line.
 - *Not yet:* seen only in the gallery (made-up people, no saved key); the real app with real members, a saved key and a viewer. A tall page on a short window was not tried by hand.
 
-### D-405 · 2026-11-18 · Accepted (the user, of the talk preview's three looks on port 5193: "cesur güzel"; "CEsur threadi beğendim belki ilk onu implemente edip sonra bunları düşünürüz"; "evet 1. adımla başla"; changes D-398's list and conversation): the threads, new first
+### D-405 · 2026-11-18 · Superseded by D-435, D-482 (2026-12-27; was: Accepted (the user, of the talk preview's three looks on port 5193: "cesur güzel"; "CEsur threadi beğendim belki ilk onu implemente edip sonra bunları düşünürüz"; "evet 1. adımla başla"; changes D-398's list and conversation): the threads, new first)
+**Superseded (2026-12-27)** by D-435, D-482: what still holds is said there and in decisions.md. The text below is the record.
 - **Picked on a port preview** (scratch copy of the real components, `bugünkü` / `sade` / `cesur`), its first step only: the look that doesn't depend on where things live. Channels, cards named in a message, the conversation in the list's place, the whole page and the HUD as an island wait for the app's shell (Q-036).
 - **The list has no views:** `all new @you done` are gone. What's new to you stands on top under a magenta `NEW ── 3` rule, each row with who wrote last and how it began (`@` when it names you); under it the read ones, one line each (the thing and when), under the place they're on (D-398's rule); the resolved ones behind `resolved · 1` at the foot (`‹ open threads` back). The head has a line under it. A row's kind is quiet: its bar carries the thing's colour.
 - **A conversation's head is the thing itself:** its `CardFace` in its colour (tinted when it has one), its kind, its name big, `on 02 Product ↗ · 4 messages`; a press or Enter goes there (D-220). The tools (`all threads`, `resolve`, `delete`, `×`) are a row above it. `thread · 4` is gone.
@@ -7575,6 +7607,7 @@ unchanged). None of 1.0's chat around it came back: where and how the agent's ch
 - *Not yet:* the user to see it live; where it goes when the chat's place is decided (Q-036); touch.
 
 ### D-408 · 2026-11-18 · Accepted (the user, of D-407's orb on the closed tab: "orb varken sağ alttaki panele gerek var mı? tıklayınca bişi açılcak o doğru ama sadece orb yeterli"; changes D-389's and D-393's closed agent tab): closed, the agent is the orb alone
+**Changed since (2026-12-27):** The fixed corner is replaced: the orb moves with its box to what it's asked about (D-535).
 **No tab at the bottom right any more: closed, the agent is the orb alone in that corner.** A press (or Enter on it, ⌘J,
 `/`) opens what the tab opened: the small box rising from the sheet's foot, the orb riding its top edge at its right
 end (D-407), startled as it rises (1.0's cue). Escape folds the box away and the orb is alone again (sad, then fine).
@@ -8109,7 +8142,8 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
 - *All of docs/specs/flows.md built (2026-12-03), 39 flows:* undo and writes (§4: make and name, Escape while naming, drag, a plane deleted through the hazard confirm, a task across columns, each one undo step), remaining (a label, a setup, beside, documents beside, the canvas's selection, the hazard confirm, a card at the edge, `?place=` in the address, `0`, ⌥2). None found a fault in the app.
 - *Not yet:* flows for new faults as they're found. CardPanel reads the focus from the router's address now, not the window's (on a demo stage a card's panel never moved the view; 2.4 runs on a stage and in the app). Then the rest: code outside a component reads the router's address through `state/address.ts` (`addressNow`, `focusNow`; the window's in the app, a demo stage's own router says its address with `useOwnAddress`): PlaneCards' keys, Kanban's `goToTask`, KanbanSetup, TasksPlace, PreviewMarks. Left on the window's on purpose: the agent's ui.ts (it writes the window's history), placeAddress and the coach (the app's only), and the gallery (many routers on one page).
 
-### D-456 · 2026-12-03 · Accepted (the user, of the three corners for controls: "B iyi gibi"; then "bu çok yüzeysel olmuş … chipler hala nerdeyse full rounded … modal, panel veya canvas köşe radiuslarının hiçbiri birbirine uymuyor … farklı boyutlarda olması … bunların hepsini gözden geçirmek")
+### D-456 · 2026-12-03 · Superseded by D-479 (2026-12-27; was: Accepted (the user, of the three corners for controls: "B iyi gibi"; then "bu çok yüzeysel olmuş … chipler hala nerdeyse full rounded … modal, panel veya canvas köşe radiuslarının hiçbiri birbirine uymuyor … farklı boyutlarda olması … bunların hepsini gözden geçirmek"))
+**Superseded (2026-12-27)** by D-479: what still holds is said there and in decisions.md. The text below is the record.
 **Corners are one scale, picked by size** (docs/specs/corners.md). A corner comes from how big a thing is, never from what kind it is; a thing inside another is a step or two smaller; only a dot is a circle.
 - *The ladder:* `--radius-chip` 4 (chips, a type's badge, tags on canvas cards) · `--radius-control` 8 (a field, a picked row, a piece's console) and a button a third of its height (`--control-round`: 8, 10, 12 at its three sizes) · `--radius-box` 12 (a textarea, a message, an option card, a tip, the notice, a dock's top corners; was 14) · `--radius-menu` 16 · `--radius-window` 24 · `--radius-full` only for dots (lamps, marks, counts, people, a knob). `--radius-well` gone.
 - *Went through:* all ~110 corners in the CSS; 30 moved (the list is in corners.md).
@@ -8296,7 +8330,7 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
   check:scenes, gallery, PartView's live examples, measure:loads within its baseline; headless Chrome on the build:
   the landing with no errors, the first paint and old keys as in D-470.
 
-### D-472 · 2026-12-11 · Accepted, planned (the user: "situationların her şeyi kapsamasını istiyorum ama her şeyi. Mesela bunlar conf ya da farklı path'ler olarak define edilir ve seçilen durum ve path'e göre ne göreceğimizi, nasıl göreceğimizi anlayabiliriz ... planı oluşturup specleri yazmaya başlayabilirsin")
+### D-472 · 2026-12-11 · Accepted, built (steps 2–5; the user: "situationların her şeyi kapsamasını istiyorum ama her şeyi. Mesela bunlar conf ya da farklı path'ler olarak define edilir ve seçilen durum ve path'e göre ne göreceğimizi, nasıl göreceğimizi anlayabiliriz ... planı oluşturup specleri yazmaya başlayabilirsin")
 **Situations: every state the app can be in, opened, looked at and checked (docs/specs/situations.md).**
 - *Why:* a fix should never stay words, and one broken later should never go unseen; the user wants to see what a
   person sees in each case, by component, by system, by page, or all.
@@ -8337,7 +8371,7 @@ Pushed (8833714, deploy ok); the user, live at 150 %: "paneller taşmıyor, iyi"
 - *C4* was done by letter B (account.ts). Situations: src/views/landing/landing.situation.ts (four), unit tests
   authStore and keptAnywhere. The first load is at 193.0 of 193 KB.
 
-### D-474 · 2026-12-11 · Accepted, planned (the user: "email link planını yaz, sonra da implementasyona başla. email üzerinden giriş, google ya da microsoft olsun. GitHub'ı ve Apple'ı boşver")
+### D-474 · 2026-12-11 · Accepted, built (Google and the email link; Microsoft waits, T-015; the user: "email link planını yaz, sonra da implementasyona başla. email üzerinden giriş, google ya da microsoft olsun. GitHub'ı ve Apple'ı boşver")
 **Signing in: Google, Microsoft, or a link by email (docs/specs/sign-in.md).** Replaces D-011's "Google sign-in only".
 - *Why:* people without a Google account (Outlook, iCloud, a company's mail) couldn't sign in at all.
 - *The ways:* Google's popup as today; Microsoft's popup (Firebase's `microsoft.com`); a sign-in link sent by Firebase to
@@ -8582,7 +8616,8 @@ already faint, and it all but vanished. Now one token, `--backdrop-veil` (tokens
   tests/unit/greetings.test.ts, docs/specs/workspaces-page.md.
 - **Not yet:** the user to read the pool and take out or add lines.
 
-### D-485 · 2026-12-15 · Accepted (the user, after seven looks for the workspaces page's right column at the `ns-sidelook` worktree, `?side=`: "bu kadar renkli olmasına gerek yok gibime geliyor"; then "kağıt başlık olsun ama başlıklarda gereksiz iki yazı var. Onlardan ana başlık olanı tut üstündeki küçük yazıyı kaldır")
+### D-485 · 2026-12-15 · Superseded by D-510 (2026-12-27; was: Accepted (the user, after seven looks for the workspaces page's right column at the `ns-sidelook` worktree, `?side=`: "bu kadar renkli olmasına gerek yok gibime geliyor"; then "kağıt başlık olsun ama başlıklarda gereksiz iki yazı var. Onlardan ana başlık olanı tut üstündeki küçük yazıyı kaldır"))
+**Superseded (2026-12-27)** by D-510: what still holds is said there and in decisions.md. The text below is the record.
 **Superseded by D-510:** the cards, their paper heads and blocks are gone; the right column is a margin note with no box. Kept as history.
 **The workspaces page's two right cards titled on paper, their colour taken down.** Changes D-480's look of `Waiting
 for you` and `While you were away` (ForYou.tsx, Workspaces.module.css, docs/specs/workspaces-page.md).
@@ -9143,7 +9178,8 @@ address check); Resend's SMTP inside Firebase (the same fixed words).
 **Not yet:** the function deployed (asked first); tried live with an Outlook address; `limits/signin_*` documents are
 never swept (one small document per address that asked).
 
-### D-505 · 2026-12-17 · Accepted (the user: "bir behavior tanımlandıysa bir düğme için, bu ordaki bütün düğmeler için de geçerli olmalı"): every tool in a column of cells acts alike
+### D-505 · 2026-12-17 · Superseded by D-513 (2026-12-27; was: Accepted (the user: "bir behavior tanımlandıysa bir düğme için, bu ordaki bütün düğmeler için de geçerli olmalı"): every tool in a column of cells acts alike)
+**Superseded (2026-12-27)** by D-513: what still holds is said there and in decisions.md. The text below is the record.
 **Context:** on a piece's spine (D-500, D-503) a tool's word showed on a tag beside it at rest but not in edit (E3 kept
 everything off the piece); `done` was filled in the piece's colour at rest (`primary`, the only filled one, and the same
 fill the others get only when pointed at); `delete` was red but never filled when pointed at. The user asked for one
@@ -9279,7 +9315,7 @@ settings still overlap the tiles on a phone (as before).
 - **Not yet:** a workspace itself on a phone (the spine; the user's next step); windows full-screen on a phone everywhere
   (offered, to plan); the toast at the foot may sit under the bar.
 
-### D-512 · 2026-12-18 · Built, committed, not pushed (the user, after a review of D-499 and D-502's work: "Açık bulduğun her şeyi düzeltmek istiyorum"): card types made safe to read, write and move
+### D-512 · 2026-12-18 · Accepted, built and pushed (the user, after a review of D-499 and D-502's work: "Açık bulduğun her şeyi düzeltmek istiyorum"): card types made safe to read, write and move
 **Context:** A review of the card types work (D-499 phases 1–3, D-502) by parallel reviewers, each finding checked
 again by a second pass, found a type read from one shared list that was never emptied (a workspace's own types
 staying after you left it), a card whose type was gone stopping its workspace from opening, a type's fields taken
@@ -9326,7 +9362,7 @@ pushed, functions and rules deployed that day; a type's field kind, place, key a
 left to the app: 24 full fields go past the 1000 expressions a request may cost). `cardsIn` deleted from the 11 live
 workspace docs the same day (step 5, the user: "cardsIn'i temizle"; read back, 0 left). **Not yet:** a refused rename leaves the typed name in the window's field until it is reopened (CommitField).
 
-### D-513 · 2026-12-18 · Built, the user to see it in the real app (the user, from `.demo/spine-colors/`: "4 e bayıldımmmm … hem renkleri koruyoruz hemde gözü yormadan"; then "şu anki edit modu kalsın … sadece normal ve edit mode da buttonların davranışı ve görüntüsünün birbirleri ile alakalı olmasını isterim. Link için de grafit köprü olsun … bir kablo ile birbirine bağlı olanlarda linkin üzerine gelince de keşke unlink buttonu görsem"; then "edit modunda … her kenar ve köşeden olcak şekilde yap" and "Sağ tıklayınca çıkan paneldeki buttonlar gibi yapsak? … Ayrıca tool tip de buna göre güncellenmeli"): a quieter piece spine, its tools as a menu's squares, a graphite seam, unlink on the line
+### D-513 · 2026-12-18 · Accepted, built and pushed (the user, from `.demo/spine-colors/`: "4 e bayıldımmmm … hem renkleri koruyoruz hemde gözü yormadan"; then "şu anki edit modu kalsın … sadece normal ve edit mode da buttonların davranışı ve görüntüsünün birbirleri ile alakalı olmasını isterim. Link için de grafit köprü olsun … bir kablo ile birbirine bağlı olanlarda linkin üzerine gelince de keşke unlink buttonu görsem"; then "edit modunda … her kenar ve köşeden olcak şekilde yap" and "Sağ tıklayınca çıkan paneldeki buttonlar gibi yapsak? … Ayrıca tool tip de buna göre güncellenmeli"): a quieter piece spine, its tools as a menu's squares, a graphite seam, unlink on the line
 **What:** (1) **At rest** a piece's spine is graphite (`--piece-card`), its kind's colour only in a strip along its
 outer edge (`--piece-spine-strip`, 3 px) and in its glyph; its name in the page's ink. The flag the same (graphite,
 the strip), its thin line still the kind's colour. (2) **Edit stays E3** (black, its glyph and name in the kind's
@@ -9352,7 +9388,7 @@ check:flows seam and spine; in headless Chrome on the situations' stage, dark an
 at in both, the tag, the seam's and the line's `unlink`, the left edge dragged (the box grew left). **Not yet:** the
 user to see it in the real app; touch.
 
-### D-514 · 2026-12-18 · Agreed, not built (the user: "önerilerine katılıyorum, M0'ın önizleme sayfasını yap"; before: "img falan da koyabiliyorum app e documents üzerinden belki daha genel düşünüp düzgün bir plan çıkaraibliriz … interactionlı şeyler … static ve static olmayan olarak"; "ses kaydı yükleme de canvasa koyma özelliği de istiyorum"): media, pictures, video, recordings, sites and embeds as one family
+### D-514 · 2026-12-18 · Accepted, built as M1–M5 (the user: "önerilerine katılıyorum, M0'ın önizleme sayfasını yap"; before: "img falan da koyabiliyorum app e documents üzerinden belki daha genel düşünüp düzgün bir plan çıkaraibliriz … interactionlı şeyler … static ve static olmayan olarak"; "ses kaydı yükleme de canvasa koyma özelliği de istiyorum"): media, pictures, video, recordings, sites and embeds as one family
 **What:** docs/specs/media.md, its §9 taken as recommended. Media by how it behaves: still (an image, a PDF's page, a
 site's picture, a link's card), plays (video, a GIF, a recording), live (a site that allows a frame, a known embed);
 at rest everything is still, it plays or goes live only when asked (focus or `use it`, Escape back). (A) Items kept
@@ -9367,7 +9403,7 @@ still-at-rest rule keeps pan, zoom and speed; one library keeps folders, sharing
 **Alternatives:** a separate `media` collection; video uploads now; only a link's card, no picture.
 **Next:** M0, a preview page of the looks (`.demo/media/`, port 5471), then M1. **Not yet:** everything.
 
-### D-515 · 2026-12-18 · Planned, not built (the user, from `.demo/media/`: "Çerçeve görünümü olsun, M1'i planla"; then "Documents'ten dışarı çıkan ya da dışarıyla erişimi olan her şey bu yeni componentlerle ifade edilir … docuemtnsten bir şeyi canvasa aktarınca document olarak geçiyor ama her türlü şey bu altın rengi component altına girse güzel olur"): media pieces in look A, one gold piece for every single thing, and M1's plan
+### D-515 · 2026-12-18 · Accepted, built (the user, from `.demo/media/`: "Çerçeve görünümü olsun, M1'i planla"; then "Documents'ten dışarı çıkan ya da dışarıyla erişimi olan her şey bu yeni componentlerle ifade edilir … docuemtnsten bir şeyi canvasa aktarınca document olarak geçiyor ama her türlü şey bu altın rengi component altına girse güzel olur"): media pieces in look A, one gold piece for every single thing, and M1's plan
 **What:** a media piece is framed like the other pieces: the graphite spine (D-500, D-513) with a strip and glyph in
 media's own colour (`--kind-media`, yellow, a seventh kind tone), its name up it, its tools on it when pointed at,
 `⋯` for what doesn't fit; small, a 6 px line and a flag; the thing edge to edge beside it. M1 (docs/specs/media.md
@@ -9744,7 +9780,7 @@ in Docs. Now a column opened on one side that would leave less canvas between th
 **Alternatives.** The box in the middle of the window over both columns; leaving it as it was (rare).
 **Held by.** narrowColumns.situation.ts (1100 px: Docs gives way; 1440: both stay).
 
-### D-534 · 2026-12-22 · Agreed (the user, from `.demo/console/`: "R3, I, bugünkü: üstüne genişler"): the console an island, media opened beside the canvas
+### D-534 · 2026-12-22 · Accepted, built (the user, from `.demo/console/`: "R3, I, bugünkü: üstüne genişler"): the console an island, media opened beside the canvas
 **Context.** Testing media in the real app (media.md part 2) the user found the focus of a site wasteful (a band at the
 foot in the site's own colour, often blue, the console in its middle, room taken for nothing), wanted a site or a
 document opened beside the canvas rather than as the whole window, and had long wanted the consoles redone ("tasarım,
@@ -9762,7 +9798,7 @@ back; one at a time (D-527); planes and lenses keep their focus. (3) The piece's
 one thing), full page as today; the spine's tools outside the piece, or always wide (the content never covered).
 **Not yet.** Built in four steps (island.md §4).
 
-### D-535 · 2026-12-22 · Agreed (the user's picks from `.demo/agent-live/`): the agent a character living beside its panels, round and dark
+### D-535 · 2026-12-22 · Accepted, built (the user's picks from `.demo/agent-live/`): the agent a character living beside its panels, round and dark
 **Context.** The user wanted every part of the agent looked at again: "bambaşka bir experience sunduğu da belli olsun".
 A first page of 46 separate options was turned down (one pick a heading, no way to see picks together, new mascots: "şu
 anki benim hoşuma gidiyor"); a second, one working agent over the real app with every feature a switch, was picked
@@ -9784,7 +9820,7 @@ Its Firestore rule (`about`, `made`, `told` on a chat) and RTDB rule (`agent` in
 **Not yet.** A pass
 over the looks alone, with the user. "Away" is a hidden tab until the server's agent is on (D-434).
 
-### D-536 · 2026-12-23 · Agreed (the user: "önerdiğin yönde ilerleyelim", from `.demo/card-depth/`): cards that contain and count
+### D-536 · 2026-12-23 · Accepted, built (the user: "önerdiğin yönde ilerleyelim", from `.demo/card-depth/`): cards that contain and count
 **What.** Card types get depth from abilities any type can switch on, not from more types: a card *contains* (parts,
 members, a list, progress from what is inside) and *counts* (facts worked out from what is linked to it or inside it, a
 number opening the cards behind it), and knows its *stage* and for how long. Every ability is open to anyone making a
@@ -9860,3 +9896,27 @@ in phase 2, their data kept and unread; the format carries `owner` and the insta
 sharing adds no rewrite (founder-bundle.md §2, §6). The user's picks ("yanında açılsın, map olsun, 1. aşamaya başla"):
 Bundles opens beside the canvas first, `⤢` makes it the page; the overview is the map.
 **Not yet.** Everything.
+
+### D-539 · 2026-12-27 · Accepted (the user: "şu an memory bank baya her sesison başı 150k char total limiti aşıyor … nasıl daha iyi bir structure buluruz?"; then "Biçok todo muz yada yarıda kalan işler var ve bunların kaybolmasını istemiyorum … yanda çalışan iki session daha var ve onların bilgilendirilmesi lazım"; "evet, devam et"): the memory bank kept small, open work in one register
+**Decision.** What loads at a session's start (CLAUDE.md, state.md, todo.md, decisions.md, open-questions.md) stays
+small, held by `npm run check:memory`: state.md ≤ 15k chars, todo.md ≤ 15k, decisions.md ≤ 50k, open-questions.md
+≤ 10k, no line over 600 (decisions.md 900), no build status in decisions.md, no D-ranges, T-numbers unique. Each thing
+has one home: finished work in state-history.md, open work as a `T-xxx` line in todo.md (small faults, later ideas and
+unsure leftovers in todo-later.md, read on demand), rules in decisions.md, detail in /docs. A fully replaced decision
+gets `Superseded by` in its header with its text kept below; a partly changed one a `Changed since` line. Git: push
+only from `main` in the main folder; after a push from another worktree, merge origin back into `main` at once.
+**Why.** The files had grown from ~65k to ~170k chars in two months: state.md had become a diary (lines of 3–8k chars
+dodging its 120-line check), decisions.md's lines carried change histories and build status, ~25 lines contradicted
+later decisions (menus, buttons, surfaces, the HUD, pieces' names, the right panel, the agent "planned"), and ~140
+open leftovers sat in the log's *Not yet* parts, never read. Local `main` was 25 ahead and 15 behind origin because
+the security session pushed copied commits from its own worktree.
+**Done with it (2026-12-27).** Origin merged into main (35a510a2, test:rules 1147/0); every *Not yet*, state.md,
+state-history.md and the specs checked against git, code and later decisions by subagents, the open ones written as
+T-001–T-038 (todo.md) and T-101–T-196 (todo-later.md); state-history got the 45 D-numbers and 9 builds recorded only
+in state.md; state.md 50k → ~6k, decisions.md 100k → ~43k (the rest of "Rejected" moved word for word to
+decisions-1.0.md); 18 entries marked superseded, 18 given a `Changed since` line, 11 stale headers fixed. The audits
+and the plan are kept outside the repo (~/Documents/memory-audit-2026-12-27/).
+**Alternatives.** @imports of smaller files (Claude Code loads them at start too, nothing saved); `.claude/rules/`
+files with `paths:` per topic (they load only when a matching file is read, so a design talk with no file read would
+miss them: kept for later if the files grow again); deleting old entries (code and docs cite their numbers).
+

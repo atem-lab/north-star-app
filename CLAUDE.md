@@ -8,9 +8,11 @@ Functions in `functions/` for the assistant's shared workspace key (D-079).
 ## Session start: always
 1. The memory bank is auto-loaded into context via these imports (no need to read them manually):
    - @memory-bank/state.md
+   - @memory-bank/todo.md (everything still open, one T-line each)
    - @memory-bank/open-questions.md
    - @memory-bank/decisions.md (current rules by topic; the full entries are in `decisions-log.md`)
-   Not auto-loaded, read on demand: `memory-bank/decisions-log.md` (every D-xxx in full: why, alternatives, user quotes),
+   Not auto-loaded, read on demand: `memory-bank/todo-later.md` (small faults, later ideas, unsure items),
+   `memory-bank/decisions-log.md` (every D-xxx in full: why, alternatives, user quotes),
    `memory-bank/state-history.md` (what was done and verified, session by session) and `memory-bank/decisions-1.0.md`
    (1.0's rules, for when a deleted feature comes back). Grep them by D-number.
 2. Consult `/docs` as needed:
@@ -20,8 +22,10 @@ Functions in `functions/` for the assistant's shared workspace key (D-079).
    - `docs/ROADMAP.md`: phases
 
 ## Session end, or after meaningful progress: always
-- Update `memory-bank/state.md` (in progress / next / blockers, plus the date). It is a snapshot under ~100 lines: finished
-  work gets a `## Done (…)` section in `state-history.md`, and at most one line stays in state.md.
+- Each thing has one home (D-539): finished work → a `## Done (…)` section in `state-history.md` (state.md keeps at most
+  one line); open work → a `T-xxx` line in `todo.md` (small or later ones in `todo-later.md`), deleted there once done;
+  a rule → `decisions.md`; detail → `/docs`. `state.md` is only the snapshot (date, live, now, blockers, notes), under
+  15k chars with no line over 600. Never write a build history or a "the user to see it" into decisions.md or state.md.
 - A new decision gets its full `### D-xxx` entry appended to `decisions-log.md`, plus one line in the right topic of
   `decisions.md` (edit the line it replaces; a rejected idea goes under "Rejected"). Older log entries it contradicts
   get fixed in place, or shrink to a `Superseded by D-xxx` stub: no two entries may disagree. An answered question moves out of
@@ -80,6 +84,8 @@ Functions in `functions/` for the assistant's shared workspace key (D-079).
 - `npm run build`: typecheck + production build; `npm run build:functions`, `npm run deploy:functions` (needs the Blaze plan)
 
 ## Hard rules
+- Git (D-539): push only from `main` in this folder. A push from another worktree is followed at once by merging
+  `origin/main` back into local `main` (never copied commits left behind, never a rebase of shared history).
 - The rules below are enforced, not asked for (D-339): after every Write/Edit under `src/`, `.claude/settings.json` runs
   `scripts/ui-rules-hook.mjs` (tokens, kit, gallery, lessons, a name declared twice, memory bank) and a refusal comes back as the tool's
   feedback: fix it before going on, never work round it. Commits run `scripts/commit-rules.mjs` (`.githooks/`, set by

@@ -2101,3 +2101,105 @@ tried: a real model, two people in the real app. Found on the way: the demo's ma
   Writing out reached OpenAI, which refused the user's saved key (`invalid_api_key`, revoked); nothing spent. Found:
   comments attached per component in six places (docs/specs/comments.md, to build after the test), a crop that makes a
   piece taller covers its neighbour, a private item doesn't say why it has no comment, the part tool's look (media.md §8e).
+
+## Done, recorded when state.md was cut (2026-12-27)
+Facts from state.md (HEAD), decisions-log.md and git, kept here before state.md was cut. "Pushed" = on origin/main.
+Local main was merged with origin on 2026-12-27 and is 27 commits ahead, not pushed. What the user still has to see
+is in memory-bank/todo.md (T-xxx).
+
+**One line per decision**
+- D-301 (2026-10-29): the kanban called a deck on screen; c8054feb, pushed.
+- D-303 (2026-10-29): a deck stuck to a plane filters to it, says nothing; 83e26745, 6810e26d, pushed.
+- D-308 (2026-10-29): filters last only while their view is open; 6693f784, pushed.
+- D-310 (2026-10-29): pieces drawn oldest first, newest on top; 44be99ac, checked headless (efa9b35b), pushed.
+- D-332 (2026-11-01): a plane's grid marks are dots; f57e1a5d, pushed; RTDB rules deployed then (with D-331).
+- D-342 (2026-11-01): light theme `#f3f3f3`, bolder glyphs in light; 3e3be683, pushed.
+- D-348 (2026-11-01): HUD size and background strength in Settings → display (later replaced by D-417, D-385); 80832878, user checked it (8e25171b), pushed.
+- D-357 (2026-11-02): canvases taught in the welcome and piece-made pages; 315482b0, pushed, live.
+- D-363, D-365 (2026-11-04): few cards fill a plane; bigger piece names with a kind tab; 3c52b8e2, pushed. Left: T-035 (D-363's numbers), T-186.
+- D-367 (2026-11-04): hiding a piece's inside by zoom: built and taken out the same day; nothing left in the code.
+- D-372 (2026-11-05): names grow apart zoomed out; f0ff2ddd, pushed. Left: T-186.
+- D-399 (2026-11-16/17): the logic group's twins one home each (agent/provider.ts, shapes.ts); 10bf386f, pushed.
+- D-412 (2026-11-19): the shell: Talk, Tasks, Docs beside the canvas, full as the page; f3bc0247, 9f5c9bec, 360e07b1, pushed, deploy ok.
+- D-421 (2026-11-19): light's ground dark, what stands on it in dark's colours; 534b48c2 … f793dbd2, pushed. Left: T-035.
+- D-423 (2026-11-20): a place in the address; 1f1cb6c2, b5f953ce, pushed. Left: T-150.
+- D-436 (2026-11-26): a card named in a Talk message; 40edc8fd, pushed, live. Left: T-190.
+- D-437 (2026-11-26): a PDF read dark, the agent in the address; e9576d72, pushed, live.
+- D-448 (2026-12-01): the app is noindex; ab11737d, robots.txt e09756af (2026-12-10), pushed.
+- D-449 (2026-12-01): kit v0.5.6, the backdrop gives way on a slow machine; b7e621f4, pushed.
+- D-450 (2026-12-01): kit v0.5.7, the favicon the colour cursor alone; 248d56bf, pushed.
+- D-454, D-456 (2026-12-03): one button in three sizes; corners on one scale (D-456 later replaced by D-479); 8d703127, pushed; the user approved the before/after.
+- D-457 (2026-12-03): a place as the page is the whole window; c5315d13 (with D-459), pushed, live.
+- D-463 (2026-12-08): kit v0.16.0, first load 184.6 of 185 KB; in 0db2daae (with v0.17.0), pushed.
+- D-481 (2026-12-15): workspaces page fixes, first visit "Ayna", no window for a new workspace, list in the middle; 03c3ed41, 557c78bf, 32fd5d24, 2a4fb9c8, pushed. Left: T-034.
+- D-483 (2026-12-15): backdrop veil even in dark, none in light; no New workspace tile; e6f5b1a0, pushed.
+- D-484 (2026-12-15): the greeting a light line every third opening; f3b7ed0b, pushed. Left: T-034 (read the lines).
+- D-485 (2026-12-15): the right cards titled on paper; bbc2b0e2, pushed (later replaced by D-510's note).
+- D-486 (2026-12-15): North Star's mark the kit's name, kit v0.18.5; 80d0ef05, pushed. Left: T-121.
+- D-496 (2026-12-16): the workspace's HUD one paper column, the spine; a5c75fcf, a5f45791, a527b3f6, pushed and live 2026-12-17, CI green. Left: T-029, T-123.
+- D-500 (2026-12-17): a piece's spine, steps 1–7 (124df0a7 … b3fa2777, bc268848, step 7 bb723180), pushed; budget 922 KB (user's call). Left: step 8, the user sees it: T-029.
+- D-501 (2026-12-17): the mascot inked darker and heavier in light; 6ec7fc57, pushed. Left: T-035.
+- D-507 (2026-12-17): the spine's North Star shows a back arrow; f44175e4, pushed. Left: T-029.
+- D-509 (2026-12-18): Escape while typing one rule, a table cell's bar, a package's link handle; 7a81dfad, f519ff56, pushed.
+- D-510 (2026-12-18): workspaces page's right column a margin note, North Star folds to its cursor; 5e5b6cd6, pushed (budget 689 KB, user's call). Left: T-034.
+- D-511 (2026-12-18): on a phone a paper bar at the foot; Settings a page there; a workspace on a phone (a3ad153f, 2bc87a13); 61480f1c … d5a3e024, pushed. Left: the rest of the phone view, T-011.
+- D-513 (2026-12-18): the piece spine graphite with a strip of colour, tools as squares, no fill; 81f78410, f335bdd2, 758720f0, pushed. Left: T-029.
+- D-519 (2026-12-19): media M3, see below.
+- D-520 (2026-12-19): the agent's chat without the terminal's leftovers, a plan said once; fe94989b, 9955073f, 2c3336e4, pushed, live. Left: a real model's plan not listed twice, T-030.
+
+**Card types made by people, D-499 phases 1–4 (2026-12-17 to 2026-12-18).** Phase 1, the six as the Founder pack in
+data (steps 1.1–1.8: 5afc41cd … 1fcca382); code asks the type, never its name. Phase 2, one `cards` collection: 2.1–2.4
+(fed1371d … 87ee6333), the move script 2.7 run live by the user (9 workspaces, 240 cards), 2.5 a competitor's features
+as `items` and new workspaces born moved (895507be; 245 rows moved live), 2.8 the old per-type path deleted (c86607bb,
+44c6ec49, 6039eec6; functions and rules deployed 2026-12-18, `cardsIn` cleared from 11 live workspace docs). Phase 3,
+the card types window and changing types: 3.2 window, 3.3 (9c1a8da9), 3.4, 3.5, 3.6, 3.1 (48de75ab), 3.7 (f0d0042b),
+Settings → card types (f683137e); rules deployed 2026-12-17. Phase 4, holding cards: 4.1 (9f5f2280), 4.2 (a0dfa955),
+4.3 (1d1c9833), 4.4 (0cfb80d5); rules deployed 2026-12-18; its review's fixes are above. All pushed. Budgets raised
+along the way (the user's call). Left: T-012 (the windows' UI pass, renaming a choice), T-013, T-014.
+
+**Catalyst, D-502 (2026-12-17).** `/business-model <site>` reads a company's site and lays out its business model,
+making missing card types (93f5707b, 36d99912); `/business-ideas` (f5f94d8f); a workspace's own types' values in the
+card panel (38e0d423); runbook docs/specs/catalyst-demo.md (04d2bf36). Pushed and live, rules deployed 2026-12-17.
+Left: the user's runs on a Claude and an OpenAI model, T-027.
+
+**Media M1, D-515 (2026-12-18).** M1.1 the `link` kind and the `media` piece (78ff01b5); M1.2 `lookLink` on the server
+(274c7c79); M1.3 a link and a picture fill their piece, in part (7ed613e5); M1.4 paste and drop on the canvas
+(f1a60ccb); M1.5 Docs, the lesson, the agent, situations (3d0a10ce). Rules and `lookLink` deployed 2026-12-18
+(a8e0a25b), pushed. `scripts/move-media.mjs` run live 2026-12-25 (6 → 0); the old `document` piece gone (f68b9423),
+pushed, Firestore rules deployed 2026-12-27.
+
+**Media M2, D-518 (2026-12-18).** Sites and known embeds used in place, `use it`, the page in focus (a67aee70,
+dad2097c, 7992ba92; a CodePen team's pen a779f90e, 2026-12-23). No deploy needed; pushed. Left: the user's own Figma
+link, T-032.
+
+**Media M3, D-519 (2026-12-19).** A video by its link plays where it stands (c5dcd617), recordings kept as documents,
+played and made in the app (75e0a7ae, 9adc9e56, 183f8af5), situations (8fd3b4f4). Functions, Firestore and Storage rules
+deployed 2026-12-19 (5d89d598), budgets 666 and 943 KB (the user's call), pushed. Left: Safari, Firefox and a phone's
+microphone, T-032.
+
+**Bundles and use cases, D-530 (2026-12-21).** Steps 1–6: types' signs in Çizgi (d2bcd940), the `+` menu's types as small
+faces under their bundles (6ca029b7), a workspace says what it is for and shows only the six it uses (1bc4183e), use
+cases in the card types window (47b8e611), on a new workspace's tile (37fe56b8), "bundle" on screen, lesson and
+what's new (8c690953, 1a81cdc4). Rules deployed and pushed 2026-12-21 (47063bcd). Left: the user sees it; T-143, T-144.
+
+**Cards that hold cards, D-531 (2026-12-22).** Steps 1–6: a holder's frame its own size, drawn or empty, `group as…`,
+cards dragged in and out, resized from every side, the package lesson v3 (a26542e8 … d1f7705b). Rules deployed and
+pushed 2026-12-22; budgets 682 and 968 KB (e355d31b, the user's call). Left: T-031, T-012.
+
+**Cards that contain and count, D-536 (2026-12-23).** Steps 1–8: a type's stage, date and money fields, up to three
+counts from other cards, parts and progress for any type, bundles saying where their cards are, the agent reading and
+making them, every ability taught (46aed864 … dc918c3b); a review's faults fixed (up to 9811d12c, pushed). Rules deployed,
+test:rules 1122/0, pushed 2026-12-23 (898bcae1); budgets 692, 985, card types window 14, packs 5 KB (the user's call).
+Left: T-031 (seed in tests/flows/card-depth.flow.mjs).
+
+**Bundles as data, D-538 phase 1 steps 1–5 (2026-12-25 to 2026-12-27), not pushed.** Step 1 `choices` and `link` fields,
+a filter by several (95b8c621); step 2 field groups (941029ce); step 3 any made type judged on must-haves (8512642e);
+step 4 a list compared with another type (1a868c20); step 5 a made type's face finished, places, looks, wide cards
+(e584dfe4). Steps 2–4 change the rules (test:rules 1147/0), not deployed: T-002. Merged with origin's D-537 on
+2026-12-27 (35a510a2). Left: step 6 and phases 2–5, T-001.
+
+**Superseded on 2026-12-27, recorded here as built and pushed:** D-340 (the landing's layout; e1b86de5), D-343 (two
+buttons and one HUD icon set; ce27990a), D-389 (the HUD on the rail while a panel docks; 7f33f357), D-393 (a piece's
+console a pill, the threads two columns), D-405 (the threads new first, a HUD menu over a docked column; d3ac2435).
+Their log entries say what replaced them.
+

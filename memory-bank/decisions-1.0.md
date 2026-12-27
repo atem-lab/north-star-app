@@ -146,3 +146,52 @@ feature comes back, its line moves to decisions.md (rewritten for the canvas) an
 - Deep research: plan → pick → ≤3 web researchers → `write_report` report on the stage (D-088, D-089); back as the agent's `/research`, a document (D-360). Chat write-ups via
   `make_report`, saved on request (D-090). The chat's report on a `StageBox` with a section stepper (D-101); reports from the
   tab open in the tab, not on the stage (D-100).
+
+---
+
+## Rejected, the full list (moved here from decisions.md on 2026-12-27; decisions.md keeps the recent and broad ones)
+Tried or asked for and turned down by the user. Details in the log under the D-number.
+- For the agent (D-535): other mascots; an Ask button on or under cards; voice; a sentence built from picks; walking to each card; letting it write without asking.
+- For side panels and the agent (D-516): whole other layouts (book, in place, trail, map, tiles), paper heads everywhere, the canvas kept as a thin strip beside a page, one top bar on every page; the canvas shrinking back while a panel is open; the box folding when the canvas is pressed.
+- On the workspaces page (D-506): a pressed `+ new`/`join` turning into its own field; nudging the field when pressed empty; `join` as a panel under its button; the steps after joining as a row of stages.
+- For a piece (D-503): icon sets solid or two-tone; a lens's link as a hinge, a pin, the family's colour, a ribbon or a tab.
+- Google's own in-page account box (FedCM, One Tap) for signing in: only reliable on Google's drawn button, Chrome and Edge only, held back after closes (D-493).
+- Docs as the page as one centred reading column with folders as tiles and no tree (D-459): nobody knows where they are.
+- Places as: the place on the ground with the canvas a strip, a sheet of its own over the canvas's, every column a sheet, `full` as its piece in focus or a canvas of its own, a window, a drawer from the foot; a tab strip on the right column (D-457).
+- Hiding what's in a piece by zoom or by its size on the screen, its name in its middle instead (D-367): built, then taken out.
+- InstantDB (shutting down), Convex, Supabase as backend (D-010, D-014).
+- Coloured tile waves for entrances, the blur "rise", a magenta edge on the page reveal, staggered/diagonal reveals (D-029, D-031, D-033, D-035).
+- Floating post-its / 3D objects in the backdrop (D-028). Slowing the backdrop (D-061).
+- Per-type 3D card silhouettes; per-card colour picker; notes on cards; "To feature" button (D-051, D-055, D-057).
+- Domains (D-048); the old `groups` collection (D-049, frames are now sections, D-130). Double-click to create (D-061). Card lift on hover/drag (D-061).
+- Cursor trail; typing indicator (D-067, D-071).
+- Copy/paste across tabs and workspaces via the system clipboard; a minimap for big boards (D-116).
+- A motion/theme control on the landing or outside Settings (D-069). Warm off-white light background (D-069).
+- The welcome intro (stars, sunrise, north star, the light landing's night sky): built, then taken out (D-072, D-386); its variants too: galaxy, nebula, Milky Way, shooting stars, Little Dipper lines, aurora.
+- Orb: glossy anime eyes, eyes with pupils, pink blush on hover, kaomoji faces, glyph-cell faces; pomegranate as a "red
+  queen with a crown"; `/nar` in the chat (D-078, D-092).
+- The threads panel sliding up from the edge, its halves sliding their width (D-199).
+- A docked panel building cell by cell while the screen draws back from it (D-395): two movements at once.
+- The workspaces page at full width with an activity column (D-338): too much to look over.
+- For the threads (D-398): rows led by the writer's circle with the thing as a small tag under; each thread as a small card in its thing's colour; a conversation as a flat list with circles.
+- On the workspaces page (D-390): the last workspace's name as the page's big text with a small title; the prompt in a round well; lined pills for a row's buttons; a strip of cells for when things changed; pictures dim until pointed at; an empty one's picture as a window onto the backdrop; live cursors over the pictures.
+- Chat window sliding in from the right (D-081). Saving whole chats (reports instead) (D-090).
+- OpenAI deep-research models (need stored answers) (D-088). MCP for tools (no server) (D-074).
+- Comma CSV for the matrix (D-080). A copy button for the TSV (D-080).
+- Accordion-style dropdown look (D-093). An ASCII-glyph scroll bar component (D-105).
+- Reports as a centred column; `show more` paging; a report opening by itself (D-093, D-102, D-106).
+- Links routed by the app as right-angle elbows with lanes: lines shifted as others showed and hid, shape not the user's (D-155).
+- Bend points on links, the user's own (1.0's D-155): not wanted, links stay straight (D-292).
+- Links to a competitor's features; dropping a link on a small card (D-207/D-225's *Not yet*): not wanted (D-296).
+- The table's paging and spacing leftovers (last page's height, arrows onto the next page, a viewer's `+` column, the
+  faint `untitled`): not important (D-296).
+- Competitor features as squares, spines or a strip beside the card; parts as nested dots, a tree or a frame; a separate competitor page (D-164).
+- A real blur behind the open feature list (drew the board twice a frame and lagged) (D-173).
+- Melting drips (ASCII running down the screen and from under the box) in the delete confirm: too much (D-182).
+- A `!! FAULT 0x…` line on the confirm: not needed (D-183).
+- Focus that zooms: the plane scaling up with its marks, the canvas behind scaling and fading, warp streaks; the marks slid
+  about and it looked bad (D-185). Nothing on the right of the screen during or in focus (kept free for something else),
+  except what's stuck to the plane, opened beside it (D-211).
+- Piece surfaces tinted by kind, an ASCII texture, smoked glass, light paper (D-263). A scale readout on framed pieces (D-267).
+- The console in the corner (or on the edge) nearest the pointer; focus in the top edge as a window title bar (D-264).
+- Framed as a 3D block with a hatched thickness and unframed in a clearing of cells; unframed printed on a light sheet (D-267).
