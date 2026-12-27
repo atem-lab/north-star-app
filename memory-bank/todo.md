@@ -10,7 +10,6 @@ _Last checked against the code and git: 2026-12-27._
 
 ## In progress
 - T-001 · Bundles as data: phase 1 step 6 (one rule for confidence and progress, the six read through the abilities), then phases 2–5 · us · D-538, founder-bundle.md §5
-- T-002 · Deploy the Firestore rules of D-538 phase 1 steps 2–4 (test:rules 1147/0, not deployed) · user says when · D-538
 - T-003 · Media's test in the real app, part 7: a viewer, Safari, a real phone, offline · user · media.md "Found testing"
 - T-004 · After media's test: comments as one capability, first · us · comments.md §5
 - T-005 · After media's test: a recording's `part` clearer; a crop that makes a piece taller must not cover its neighbour; a private item's menu says `comment (share it first)` · us · media.md §8e

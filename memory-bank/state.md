@@ -17,8 +17,8 @@ is a T-line in todo.md, never a paragraph here.
 - https://north-star.atem-lab.com/ (D-430); every push to `main` deploys (repo `atem-lab/north-star-app`). The product
   page and legal pages are on atem-lab.com (repo `atem-lab.github.io`, its own session; D-429, D-433).
 - On Blaze since 2026-11-23; all functions deployed (D-537's sign-in functions 2026-12-27).
-- Rules: Firestore last deployed 2026-12-27 (media part 8, `document` refused); RTDB, Storage and indexes 2026-12-20
-  (D-525). D-538 steps 2–4's Firestore rules are not deployed (T-002). `deploy:rules` leaves Storage out.
+- Rules: Firestore, its indexes and RTDB last deployed 2026-12-27 evening (D-538 phase 1 steps 2–4, test:rules
+  1147/0); Storage 2026-12-20 (D-525). `deploy:rules` leaves Storage out.
 - Git: local `main` is 27 ahead of origin after the merge of 2026-12-27 (35a510a2), not pushed. Push only from `main`
   in this folder; after a push from another worktree, merge origin back into `main` at once.
 

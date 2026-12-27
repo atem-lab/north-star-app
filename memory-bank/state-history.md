@@ -2203,3 +2203,7 @@ buttons and one HUD icon set; ce27990a), D-389 (the HUD on the rail while a pane
 console a pill, the threads two columns), D-405 (the threads new first, a HUD menu over a docked column; d3ac2435).
 Their log entries say what replaced them.
 
+**Deployed 2026-12-27 evening:** Firestore rules, indexes and RTDB rules with D-538 phase 1 steps 2–4 (`deploy:rules`,
+from the merged main, test:rules 1147/0; Firebase's own 10 indexes kept). Budgets raised to 699 / 992 / 15 KB with
+D-538's steps 1–5 (the user's call).
+
