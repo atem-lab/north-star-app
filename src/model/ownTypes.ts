@@ -278,14 +278,14 @@ export function storedGroups(fields: readonly HeldField[]): { fields: StoredFiel
   return { fields: fields.map(({ group: _group, look: _look, ...f }) => f), ...(Object.keys(groups).length ? { groups } : {}), ...(Object.keys(looks).length ? { looks } : {}) }
 }
 // A field's look as stored (D-538 step 1.5), if it is one.
-export const lookOf = (d: Pick<CardTypeDoc, 'face'>, key: string): FaceLook | undefined => {
+const lookOf = (d: Pick<CardTypeDoc, 'face'>, key: string): FaceLook | undefined => {
   const v = d.face && typeof d.face === 'object' && d.face.looks && typeof d.face.looks === 'object' ? (d.face.looks as Record<string, unknown>)[key] : undefined
   return (FACE_LOOKS as readonly unknown[]).includes(v) ? (v as FaceLook) : undefined
 }
 
 // What a judged type's cards are judged on (D-538 step 1.3): a feature's must-haves (D-133), the same list on any type,
 // kept on the card as `criteria`, at most 8 (as the rules say), scored as a matrix's rows (D-249).
-export const JUDGED_LIST = { key: 'criteria', label: 'judged on', one: 'must-have', many: 'must-haves', scored: true, onFace: false } as const
+const JUDGED_LIST = { key: 'criteria', label: 'judged on', one: 'must-have', many: 'must-haves', scored: true, onFace: false } as const
 
 // Its fields as its panel's sections (D-538): under their groups' heads in the order each group first comes (the same
 // word in another case is the same group), those in none under `details` where the first of them is.

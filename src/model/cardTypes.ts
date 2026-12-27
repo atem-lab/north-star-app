@@ -317,7 +317,7 @@ const ownOfRole = (role: TypeRole): CardTypeDef[] => inFlow(ownTypes()).filter((
 // is itself.
 const kinOf = (t: CardTypeDef | undefined): CardTypeDef | undefined => (t && !t.fixed && t.role ? (typeOfRole(t.role) ?? t) : t)
 // Whether a type is `to`, or a workspace's own that is like it.
-export const isLike = (id: string | undefined, to: AnyType): boolean => id === to || (!!id && kinOf(findType(id))?.id === to)
+const isLike = (id: string | undefined, to: AnyType): boolean => id === to || (!!id && kinOf(findType(id))?.id === to)
 // A type and the workspace's own that are like it, in the flow's order: what a place that takes one of them takes.
 export function andLike(id: AnyType): AnyType[] {
   const t = findType(id)

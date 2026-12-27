@@ -61,6 +61,14 @@ const situations: Situation[] = [
       await s.key('Enter')
       await s.sees('weaker than they look')
       await s.until('the chat should be kept, its eyes left once a new one starts', () => s.read(() => { document.querySelector<HTMLElement>('[aria-label^="a new chat"]')?.click(); return !!document.querySelector('[data-pin] [data-look=past]') }))
+      // The new chat in place first: pressed while it is still being made, it would take the place of the one opened.
+      // (the page's own words: the eyes' labels say it too)
+      await s.until('the new chat should be empty', async () =>
+        await s.read(async () => {
+          const at = (path: string) => import(/* @vite-ignore */ path) // kit-ok: the check's own step, in the dev stage
+          return (await at('/src/agent/ui/agentStore.ts')).useAgent.getState().chat.entries.length === 0
+        }),
+      )
       await pressOne(s, '[data-pin] [data-look=past]')
       await s.sees('weaker than they look')
     },
