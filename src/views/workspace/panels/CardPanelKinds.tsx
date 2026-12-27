@@ -18,7 +18,7 @@ import {
 import { cellKey, cellRef, meets, readCell, relevant, subKey } from '../../../data/matrix'
 import { kindOfPiece } from '../../../data/pieces'
 import { deleteField } from '../../../data/backend/firestore'
-import { deleteEdge, FOR, type Edge } from '../../../data/edges'
+import { deleteEdge, type Edge } from '../../../data/edges'
 import { linkWord } from '../../../model/linkWord'
 import { mismatch } from '../../../data/evidence'
 import { PanelSection } from '../../../ui/patterns/SidePanel'
@@ -30,7 +30,7 @@ import { useWs } from '../canvas/context'
 import { useCanvasView } from '../canvas/viewStore'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
 import { packageTree } from '../../../model/cardInside'
-import { confidenceFor } from '../plane/cardFacts'
+import { backing, confidenceFor } from '../plane/cardFacts'
 import styles from './CardPanel.module.css'
 import { Button } from '../../../ui/primitives/Button'
 import { Choice } from '../../../ui/primitives/Choice'
@@ -41,7 +41,8 @@ import { CommitField } from '../../../ui/primitives/CommitField'
 import { Label } from '../../../ui/primitives/Label'
 import { CATEGORY_MAX, FACT_MAX, CRITERION_MAX, LONG_TEXT_MAX, REGION_MAX, TITLE_MAX, URL_MAX } from '../../../model/limits'
 import { cardName } from '../../../model/cardName'
-import { andLike, isLike, typeDef } from '../../../model/cardTypes'
+import { andLike, ownTypes, typeDef, typesInOrder } from '../../../model/cardTypes'
+import type { AnyType } from '../../../model/cards'
 
 // The cards a list's rows may be matched to (a competitor's feature ≈ one of ours, D-164): of the type its list
 // matches, on the plane it's looked at on, brought ones too (D-281).
@@ -416,23 +417,26 @@ export function Criteria({ card, editor }: P) {
   )
 }
 
-// What it rests on (D-138): the ideas linked to it, and the problems they solve, with their status; how sure that makes
-// it is the one rule (D-271, cardFacts.ts: the share of validated and testing; anything invalidated: `broken`).
+// What it rests on (D-138): the tested cards linked to it (a feature's ideas), and the tested cards they solve, with
+// their status; how sure that makes it is the one rule (D-271, cardFacts.ts: the share of validated and testing;
+// anything invalidated: `broken`), every planned type's alike (D-538 step 1.6).
 export function RestsOn({ card, cards, editor }: P) {
   const { wid, edges, evidence } = useWs()
   const picker = usePicker()
   const byId = new Map(cards.map((c) => [c.id, c]))
-  // What it rests on is the type it's expected to link to (a feature's idea, D-499), or one like it (D-525).
-  const on = typeDef(card.type).relations.find((r) => r.expected)?.to
-  const ideaLinks = edges.filter((e) => !!on && e.kind !== FOR && e.kind !== 'part-of' && ((e.fromId === card.id && isLike(e.toType, on)) || (e.toId === card.id && isLike(e.fromType, on))))
-  const ideas = ideaLinks.map((e) => ({ e, c: byId.get(e.fromId === card.id ? e.toId : e.fromId) })).filter((x): x is { e: typeof x.e; c: Card } => !!x.c)
+  // Picked from the type it's expected to link to and those like it (a feature's idea, D-499, D-525), else from every
+  // type that is tested, linked as that relation says or `relates`.
+  const expected = typeDef(card.type).relations.find((r) => r.expected)
+  const on = expected?.to
+  const kinds = on ? andLike(on) : [...typesInOrder(), ...ownTypes()].filter((t) => t.abilities.status).map((t) => t.id as AnyType)
+  const ideas = backing(card, cards, edges).map((b) => ({ e: b.edge, c: b.on, solves: b.solves }))
   const sure = confidenceFor(card, cards, edges)
   const parent = edges.find((e) => e.kind === 'part-of' && e.fromId === card.id)
   const parentCard = parent && byId.get(parent.toId)
   const status = (c: Card) => `${c.validation ?? 'no status'}${mismatch(c.validation, evidence.filter((e) => e.nodeId === c.id)) ? ' !' : ''}`
   return (
-    <PanelSection name="what backs it" add={picker.add(on ? typeDef(on).name : '', editor && !!on)} empty={!ideas.length && !parentCard && !picker.picking}>
-      {ideas.map(({ e, c }) => (
+    <PanelSection name="what backs it" add={picker.add(on ? typeDef(on).name : 'card', editor && kinds.length > 0)} empty={!ideas.length && !parentCard && !picker.picking}>
+      {ideas.map(({ e, c, solves }) => (
         <div key={e.id}>
           <PanelRow
             kind={linkWord(e, card.id)}
@@ -443,12 +447,9 @@ export function RestsOn({ card, cards, editor }: P) {
             onRemove={editor ? () => void deleteEdge(wid, e.id) : undefined}
             removeTitle="Unlink"
           />
-          {edges
-            .filter((s) => s.kind === 'solves' && s.fromId === c.id && byId.has(s.toId))
-            .map((s) => {
-              const p = byId.get(s.toId)!
-              return <PanelRow key={s.id} kind="which solves" tone={CARD_TONE[p.type]} faint name={p.title || PLACEHOLDER[p.type]} onGo={() => goToCard(p)} type={status(p)} />
-            })}
+          {solves.map((p) => (
+            <PanelRow key={p.id} kind="which solves" tone={CARD_TONE[p.type]} faint name={p.title || PLACEHOLDER[p.type]} onGo={() => goToCard(p)} type={status(p)} />
+          ))}
         </div>
       ))}
       {!ideas.length && parentCard && <p className={styles.quiet}>what its parent rests on: {parentCard.title || PLACEHOLDER[parentCard.type]}</p>}
@@ -463,9 +464,9 @@ export function RestsOn({ card, cards, editor }: P) {
         <CardPicker
           card={card}
           cards={cards}
-          types={on ? andLike(on) : []}
+          types={kinds}
           exclude={new Set([card.id, ...ideas.map((x) => x.c.id)])}
-          onPick={picker.pick((c: Card) => createEdge(wid, card, c, 'inspired-by'))}
+          onPick={picker.pick((c: Card) => createEdge(wid, card, c, expected?.kind ?? 'relates'))}
           onClose={picker.close}
         />
       )}

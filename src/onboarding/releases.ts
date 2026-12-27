@@ -26,6 +26,8 @@ export const RELEASES: readonly Release[] = [
     title: 'Fields, must-haves and faces for any type',
     items: [
       // D-538 step 1.1: a made type's field may hold several values, or a web address; a plane's filter narrows by them.
+      // D-538 step 1.6: one rule for confidence and progress, the six's and every type's.
+      { title: 'One rule for how sure', tab: 'sure', line: 'A type with a plan is as sure as the tested cards linked to it. Features and packages show how much inside is done.', scene: 'priorities', lessons: ['card-types'] },
       // D-538 step 1.5: a made type's face: each field by the badge, a row or the foot, in a look; wide cards.
       { title: 'A face of your own', tab: 'face', line: 'Your types show each field by the badge, as a row or at the foot: a word, box, lamp or bar. And `wide cards`.', scene: 'card-type-make', lessons: ['card-types'] },
       // D-538 step 1.4: a made type's list compared with another type, each row ≈ one of its cards.

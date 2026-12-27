@@ -2192,11 +2192,13 @@ making them, every ability taught (46aed864 … dc918c3b); a review's faults fix
 test:rules 1122/0, pushed 2026-12-23 (898bcae1); budgets 692, 985, card types window 14, packs 5 KB (the user's call).
 Left: T-031 (seed in tests/flows/card-depth.flow.mjs).
 
-**Bundles as data, D-538 phase 1 steps 1–5 (2026-12-25 to 2026-12-27), not pushed.** Step 1 `choices` and `link` fields,
+**Bundles as data, D-538 phase 1 steps 1–6 (2026-12-25 to 2026-12-27).** Step 1 `choices` and `link` fields,
 a filter by several (95b8c621); step 2 field groups (941029ce); step 3 any made type judged on must-haves (8512642e);
 step 4 a list compared with another type (1a868c20); step 5 a made type's face finished, places, looks, wide cards
-(e584dfe4). Steps 2–4 change the rules (test:rules 1147/0), not deployed: T-002. Merged with origin's D-537 on
-2026-12-27 (35a510a2). Left: step 6 and phases 2–5, T-001.
+(e584dfe4); step 6 one rule for confidence and progress for every type (a planned card rests on the tested cards
+linked to it and what they solve; the six's features and packages show how far along their parts and members are;
+`what backs it` in every planned type's panel; no rule changes; unit tests, card-sure flow). Steps 2–5's rules
+deployed 2026-12-27 (below). Merged with origin's D-537 on 2026-12-27 (35a510a2). Left: phases 2–5, T-001.
 
 **Superseded on 2026-12-27, recorded here as built and pushed:** D-340 (the landing's layout; e1b86de5), D-343 (two
 buttons and one HUD icon set; ce27990a), D-389 (the HUD on the rail while a panel docks; 7f33f357), D-393 (a piece's

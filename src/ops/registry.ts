@@ -74,7 +74,7 @@ const handle = s('a name for the new thing ($a, $b…) that later ops in the sam
 // A card type's link to another type (D-517).
 const typeLink = obj({ to: s('the type it goes to: one of the six, or a ct-… id'), kind: kindArg('relates when left out'), must: { type: 'boolean', description: 'every card of this type needs one' }, there: s("what the other card's panel calls them; left out: this type's plural") }, ['to'])
 
-const PLAN_SAID = 'its cards are rated by priority, impact and effort (card fields), for priorities decks'
+const PLAN_SAID = 'its cards are rated by priority, impact and effort (card fields), for priorities decks; how sure each is comes from the tested cards linked to it and what those solve, as a feature’s'
 const TESTED_SAID = 'its cards are tested: a status (card fields.validation) and evidence for and against, as a problem is'
 const ROLE_SAID =
   'what its cards are like, so they link, count and compare as those do. who: a customer (others are for it, the FOR filter). pain: a problem (ideas solve it). rival: a competitor (competes-with, features matched to ours). bet: an idea (it solves problems, features rest on it). pain and bet are tested too. Only when its meaning is one of these'

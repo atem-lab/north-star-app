@@ -6,7 +6,7 @@ import { ageWord, daysSince, meaningOf } from './stage'
 import { countFor, countWorld, type Counted, type CountWorld } from './counts'
 import type { ListRow } from './ownTypes'
 import { ALL_TYPES, type Card } from './cards'
-import { hasRole, isLike, typeCan, typeDef, typeOfRole, type CardTypeDef } from './cardTypes'
+import { hasRole, typeCan, typeDef, typeOfRole, type CardTypeDef } from './cardTypes'
 import type { WorkspaceData } from '../data/workspaceData'
 import { FOR, type Edge } from './edges'
 import { packageTree } from './cardInside'
@@ -124,7 +124,7 @@ export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'c
         break
       case 'group': {
         // Its rating and how sure we are (D-239), with what it holds (below).
-        out.set(c.id, { head: [c.impact && `impact ${c.impact}`, c.effort].filter(Boolean).join(' · ') || undefined, clash: confidenceOf(inside(c)).level === 'broken', meta: '' })
+        out.set(c.id, { head: [c.impact && `impact ${c.impact}`, c.effort].filter(Boolean).join(' · ') || undefined, meta: '' })
         break
       }
       default:
@@ -141,8 +141,13 @@ export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'c
         .map(([t, k]) => n(k, t.name, t.plural))
         .join(' · ')
       f.meta = line(what || (f.meta ? '' : 'nothing inside'), f.meta)
-      // In its panel only: the card has no room.
-      if (def.abilities.plan) f.sure = `confidence ${confidenceOf(held).level}`
+      // In its panel only: the card has no room; `!` on it when something it holds is invalidated (D-239; any type that
+      // holds and plans, D-538 step 1.6).
+      if (def.abilities.plan) {
+        const sure = confidenceOf(held)
+        f.sure = `confidence ${sure.level}`
+        f.clash = f.clash || sure.level === 'broken'
+      }
     }
     // What its type counts (D-536): worked out now, from what is linked to it, held or listed in it.
     if (def.counts?.length) {
@@ -151,9 +156,9 @@ export function factsOf(cards: Card[], data: Pick<WorkspaceData, 'evidence' | 'c
       out.get(c.id)!.counted = def.counts.map((k) => countFor(c, k, world!, def))
     }
     // How far along what is inside it is (D-536 step 4): done of all, by the stage of the cards it holds or its parts,
-    // when they have one and no count of its own says it. A workspace's own types only for now: the six's packages keep
-    // their rating until they move onto the same abilities.
-    const within = def.fixed ? undefined : def.abilities.holds ? ('members' as const) : def.abilities.parts ? ('parts' as const) : undefined
+    // when they have one and no count of its own says it; every type alike (D-538 step 1.6: a package of features, a
+    // feature of parts).
+    const within = def.abilities.holds ? ('members' as const) : def.abilities.parts ? ('parts' as const) : undefined
     if (within && !def.counts?.some((k) => k.what === 'done' && k.over === within)) {
       world ??= countWorld(data.all ?? cards, edges, data.listRows)
       const p = countFor(c, { what: 'done', over: within }, world, def)
@@ -189,30 +194,36 @@ export function confidenceOf(held: Card[]): Confidence {
   return { level: share >= 0.75 ? 'high' : share >= 0.34 ? 'medium' : 'low', why: rated.length === 1 ? why.replace('of the 1 it rests on', 'what it rests on') : why }
 }
 
-// What a feature or a package rests on (see confidenceOf). Others rest on nothing here.
+// What a planned card rests on (see confidenceOf), one rule for every type by what it can do (D-538 step 1.6): a card
+// that holds others on what it holds; one with a plan on the tested cards linked to it (by any link but `for` and `part
+// of`: a feature's ideas, D-499) and the tested cards those solve. Others rest on nothing here.
+export function backing(c: Card, cards: Card[], edges: Edge[]): { on: Card; edge: Edge; solves: Card[] }[] {
+  const tested = (t: string) => typeCan(t, 'status')
+  const byId = new Map(cards.map((x) => [x.id, x]))
+  return edges
+    .filter((e) => e.kind !== FOR && e.kind !== 'part-of' && ((e.fromId === c.id && tested(e.toType)) || (e.toId === c.id && tested(e.fromType))))
+    .flatMap((edge) => {
+      const on = byId.get(edge.fromId === c.id ? edge.toId : edge.fromId)
+      if (!on) return []
+      const solves = edges.filter((s) => s.kind === 'solves' && s.fromId === on.id && tested(s.toType)).flatMap((s) => byId.get(s.toId) ?? [])
+      return [{ on, edge, solves }]
+    })
+}
 function restsOn(c: Card, cards: Card[], edges: Edge[]): Card[] {
   if (typeCan(c.type, 'holds')) return packageTree(c, cards, edges).map((r) => r.card)
   if (!typeCan(c.type, 'plan')) return []
-  // A feature rests on the cards of the type it's expected to link to (its ideas, D-499), and what they solve; a card of a
-  // workspace's own planned type (D-523) on every tested card it's linked to, since it may link to any.
-  const def = typeDef(c.type)
-  const on = def.relations.find((r) => r.expected)?.to
-  const counts = (t: string) => (def.fixed ? !!on && isLike(t, on) : typeCan(t, 'status'))
   const byId = new Map(cards.map((x) => [x.id, x]))
-  const ideas = edges
-    .filter((e) => e.kind !== FOR && e.kind !== 'part-of' && ((e.fromId === c.id && counts(e.toType)) || (e.toId === c.id && counts(e.fromType))))
-    .flatMap((e) => byId.get(e.fromId === c.id ? e.toId : e.fromId) ?? [])
+  const ideas = backing(c, cards, edges)
   if (!ideas.length) {
     // A part with nothing of its own rests on what its parent rests on (D-221's "what its parent rests on").
     const parent = edges.find((e) => e.kind === 'part-of' && e.fromId === c.id)
     const p = parent && byId.get(parent.toId)
     return p && p.type === c.type ? restsOn(p, cards, edges.filter((e) => e !== parent)) : []
   }
-  const problems = ideas.flatMap((i) => edges.filter((e) => e.kind === 'solves' && e.fromId === i.id).flatMap((e) => byId.get(e.toId) ?? []))
-  return [...ideas, ...problems]
+  return ideas.flatMap((i) => [i.on, ...i.solves])
 }
 
-// A feature's or a package's confidence; others have none.
+// A planned card's confidence (a feature's, a package's, any type's with a plan); others have none.
 export const confidenceFor = (c: Card, cards: Card[], edges: Edge[]): Confidence | undefined =>
   typeCan(c.type, 'plan') ? confidenceOf(restsOn(c, cards, edges)) : undefined
 

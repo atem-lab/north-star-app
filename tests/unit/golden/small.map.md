@@ -26,7 +26,7 @@ x1 heading H1 "Who we beat" (02)
   c9 · feature · "Loyalty stamps" · impact medium · effort S
   c7 · competitor · "Orderly"
   c1 · customer · "Anna, café owner" · ⧉ its home is p5
-  c10 · package · "Package 1" · holds 2 features
+  c10 · package · "Package 1" · worked out, never set: 0/2 inside done · holds 2 features
 - p7 table "Backlog" · 3 rows (rows where type is feature + 1 added) · columns: name, status, cost (€), done, risk
 - p9 documents "Research" · 1 document
 - p10 document "Interview notes — Anna" · shows d1 (markdown, 50 words)

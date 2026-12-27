@@ -23,21 +23,21 @@ x3 heading H2 "What hurts"
 c15 · problem · "Restaurant buyers never know prices before they arrive" · hypothesis · part of c24
 c16 · problem · "Bakers carry heavy bags home on foot" · hypothesis · ←solves c60 c133 · ←competes-with c35
 c17 · problem · "Young parents can't take card payments" · testing · part of c29 · ←solves c135 · ←contradicts c97
-c18 · problem · "Students throw away unsold greens every evening" · hypothesis · for c4 · part of c20 · ←competes-with c43 · ←part-of c19
-c19 · problem · "Restaurant buyers pay too much at the supermarket instead" · hypothesis · part of c18 · relates c133 · ←solves c64 c58 · ←part-of c28
-c20 · problem · "Bakers never know prices before they arrive" · hypothesis · #b2c · for c81 · ←solves c61 c71 · ←part-of c18
-c98 · feature · "Pickup slots pickup slots" · P3 · planned · effort L · #b2c #istanbul · ←part-of c97 · ☐ 0/1 · ⧉ its home is p9
+c18 · problem · "Students throw away unsold greens every evening" · hypothesis · worked out, never set: 0/1 inside done · for c4 · part of c20 · ←competes-with c43 · ←part-of c19
+c19 · problem · "Restaurant buyers pay too much at the supermarket instead" · hypothesis · worked out, never set: 0/1 inside done · part of c18 · relates c133 · ←solves c64 c58 · ←part-of c28
+c20 · problem · "Bakers never know prices before they arrive" · hypothesis · worked out, never set: 0/1 inside done · #b2c · for c81 · ←solves c61 c71 · ←part-of c18
+c98 · feature · "Pickup slots pickup slots" · P3 · planned · effort L · worked out, never set: 0/1 inside done · #b2c #istanbul · ←part-of c97 · ☐ 0/1 · ⧉ its home is p9
 c21 · problem · "Retired regulars can't tell what is in season this week" · hypothesis · for c5 · ←solves c56
 c22 · problem · "Organic farmers have no way to reserve the last loaves" · validated +1 −1 · for c3 · ←solves c137 c59 c67 c57 · ←competes-with c47
 c23 · problem · "Office lunch groups sell out by 10am and turn people away" · validated +2 −1 · for c6
-c24 · problem · "Weekend shoppers sell out by 10am and turn people away" · testing +2 −0 · links: ←solves 3, ←competes-with 1, ←part-of 2, ←relates 2
+c24 · problem · "Weekend shoppers sell out by 10am and turn people away" · testing +2 −0 · worked out, never set: 0/1 inside done · links: ←solves 3, ←competes-with 1, ←part-of 2, ←relates 2
 c25 · problem · "Organic farmers throw away unsold greens every evening" · hypothesis · ←solves c140 c72 · ←competes-with c47
-c26 · problem · "Students carry heavy bags home on foot" · invalidated ! · part of c24 · ←solves c58 c135 c57 c64 · ←competes-with c48 · ←part-of c28
+c26 · problem · "Students carry heavy bags home on foot" · invalidated ! · worked out, never set: 0/1 inside done · part of c24 · ←solves c58 c135 c57 c64 · ←competes-with c48 · ←part-of c28
 c119 · feature · "Stall reviews price list" · P3 · planned · effort L · #pricing #trust · for c131 · part of c110 · inspired-by c69 · part-of c103 · depends-on c124 c145 c102 · ⧉ its home is p9
 c126 · feature · "Loyalty stamps chat" · P3 · shipped · impact medium · effort M · #supply · for c79 · inspired-by c68 · depends-on c147 · ←contradicts c121 · ☐ 0/1 · ⧉ its home is p9
 c27 · problem · "Retired regulars throw away unsold greens every evening" · hypothesis · for c78 · ←solves c61 c133 · ←competes-with c46 c41
 c28 · problem · "Organic farmers can't take card payments" · testing · part of c19 · part-of c26 · ←solves c138
-c29 · problem · "Restaurant buyers miss the market when it rains" · hypothesis · for c79 · ←solves c140 · ←part-of c17
+c29 · problem · "Restaurant buyers miss the market when it rains" · hypothesis · worked out, never set: 0/1 inside done · for c79 · ←solves c140 · ←part-of c17
 c30 · problem · "Students wait in long queues at the cheese stall" · hypothesis · #supply · ←solves c58 · ←competes-with c47
 
 ## Links (11)
@@ -204,22 +204,22 @@ Rows 1–25 of 39 (page 1/2). Next: page 2.
 <workspace_content author="workspace">
 ## effort no value × impact no value (3)
 - c107 · feature · "The weekly basket onboarding" · P2 · shipped
-- c127 · package · "Cheese bundle" · holds 4 features
-- c128 · package · "Loyalty stamps bundle" · holds 6 features
+- c127 · package · "Cheese bundle" · worked out, never set: 1/4 inside done · holds 4 features
+- c128 · package · "Loyalty stamps bundle" · worked out, never set: 1/4 inside done · holds 6 features
 ## effort S × impact no value (1)
 - c117 · feature · "Leftover produce map" · effort S · ☐ 0/1
 ## effort M × impact no value (1)
 - c108 · feature · "Market maps map" · P1 · idea · effort M
 ## effort L × impact no value (3)
-- c98 · feature · "Pickup slots pickup slots" · P3 · planned · effort L · ☐ 0/1
+- c98 · feature · "Pickup slots pickup slots" · P3 · planned · effort L · worked out, never set: 0/1 inside done · ☐ 0/1
 - c120 · feature · "Stall opening hours reminder" · P2 · idea · effort L
 - c119 · feature · "Stall reviews price list" · P3 · planned · effort L
 ## effort no value × impact high (1)
-- c101 · feature · "Stall reviews pickup slots" · building · impact high
+- c101 · feature · "Stall reviews pickup slots" · building · impact high · worked out, never set: 1/2 inside done
 ## effort S × impact high "quick wins" (1)
 - c113 · feature · "Stall opening hours pickup slots" · P3 · building · impact high · effort S · ☐ 0/1
 ## effort M × impact high (2)
-- c109 · feature · "Cheese map" · P1 · building · impact high · effort M
+- c109 · feature · "Cheese map" · P1 · building · impact high · effort M · worked out, never set: 1/1 inside done
 - c102 · feature · "Seasonal boxes dashboard" · shipped · impact high · effort M · ☐ 0/1
 ## effort L × impact high "big bets" (1)
 - c114 · feature · "Seasonal boxes push alerts" · P1 · planned · impact high · effort L
@@ -236,17 +236,17 @@ Rows 1–25 of 39 (page 1/2). Next: page 2.
 - c105 · feature · "Bread chat" · P1 · impact medium · effort M · ☐ 0/1
 - c112 · feature · "Market maps chat" · P3 · impact medium · effort M
 ## effort L × impact medium (1)
-- c110 · feature · "Recipes QR codes" · building · impact medium · effort L · ☐ 1/3
+- c110 · feature · "Recipes QR codes" · building · impact medium · effort L · worked out, never set: 0/2 inside done · ☐ 1/3
 ## effort no value × impact low (3)
 - c104 · feature · "Prices push alerts" · P1 · impact low
 - c111 · feature · "Recipes reminder" · P2 · idea · impact low
-- c103 · feature · "The weekly basket catalogue" · impact low
+- c103 · feature · "The weekly basket catalogue" · impact low · worked out, never set: 0/1 inside done
 ## effort S × impact low "fill-ins" (1)
 - c100 · feature · "Stall opening hours price list" · P1 · impact low · effort S · ☐ 1/2
 ## effort M × impact low (3)
+- c124 · feature · "Stall reviews reminder" · P2 · idea · impact low · effort M · ☐ 0/2
 - c121 · feature · "Stall opening hours catalogue" · building · impact low · effort M
 - c118 · feature · "Stall reviews checkout" · shipped · impact low · effort M · ☐ 0/1
-- c124 · feature · "Stall reviews reminder" · P2 · idea · impact low · effort M · ☐ 0/2
 ## effort L × impact low "money pits" (2)
 - c116 · feature · "Leftover produce dashboard" · impact low · effort L · ☐ 1/4
 - c106 · feature · "Market maps ratings" · P1 · building · impact low · effort L · ☐ 0/1
@@ -377,7 +377,7 @@ search "cash": 20 matches
 ## in p10 plane "Pricing"
 - c129 · customer · "Restaurant buyers who pay cash (core)" · hypothesis
 - c134 · idea · "Map recipes at a discount" · testing +1 −1 — Most stalls run on cash and WhatsApp; anything we build has to fit that before it replaces it.
-- c143 · feature · "Cheese ratings" · impact low · effort M · #berlin — Most stalls run on cash and WhatsApp; anything we build has to fit that before it replaces it.
+- c143 · feature · "Cheese ratings" · impact low · effort M · worked out, never set: 1/2 inside done · #berlin — Most stalls run on cash and WhatsApp; anything we build has to fit that before it replaces it.
 ## in p2 plane "Rivals"
 - x8 sticky "Cash only is a big deal" by Ayşe Demir
 - x9 sticky "Cash only is a big deal" by Jonas Weber
@@ -420,10 +420,10 @@ c1 · customer · "Retired regulars near the tram" · invalidated +0 −1 · ⧉
 ## depth 2 (13)
 - c107 → inspired-by: c71 · idea · "Share market maps the night before" · testing
 - c107 → inspired-by: c63 · idea · "Bundle the weekly basket the night before" · invalidated !
-- c107 → part-of: c101 · feature · "Stall reviews pickup slots" · building · impact high
+- c107 → part-of: c101 · feature · "Stall reviews pickup slots" · building · impact high · worked out, never set: 1/2 inside done
 - c107 → inspired-by: c137 · idea · "Swap stall reviews in one tap" · testing
 - c107 → inspired-by: c62 · idea · "Deliver bread at a discount" · invalidated +0 −1
-- c107 in package: c128 · package · "Loyalty stamps bundle" · holds 6 features
+- c107 in package: c128 · package · "Loyalty stamps bundle" · worked out, never set: 1/4 inside done · holds 6 features
 - c106 → inspired-by: c66 · idea · "Bundle market maps for pickup" · hypothesis
 - c106 → for: c10 · customer · "Young parents without a car" · invalidated +1 −0 !
 - c106 → inspired-by: c76 · idea · "Remind about cheese from the stall" · invalidated !

@@ -78,9 +78,9 @@ x12 sticky "GoBD before launch" by Tobias Braun
 x3 heading H2 "Segments"
 x13 sticky "Who pays: freelancer or accountant?" by Lena Fischer
 c61 · problem · "Developers on contract get fined for late filing" · validated +1 −0 · part of c64 · links: ←solves 7, ←competes-with 1
-c62 · problem · "Craftspeople forget to bill for expenses" · hypothesis · #mobile · for c224 · ←solves c864 c769 c1484 · ←part-of c71 · ⧉ also on p24 "Mobile"
+c62 · problem · "Craftspeople forget to bill for expenses" · hypothesis · worked out, never set: 1/1 inside done · #mobile · for c224 · ←solves c864 c769 c1484 · ←part-of c71 · ⧉ also on p24 "Mobile"
 c63 · problem · "Solo consultants struggle with reverse-charge invoices" · testing · ←competes-with c458 c453
-c64 · problem · "Tax advisors miss the advance tax deadline" · testing · #trust · ←solves c956 c656 · ←part-of c61 c74
+c64 · problem · "Tax advisors miss the advance tax deadline" · testing · worked out, never set: 1/1 inside done · #trust · ←solves c956 c656 · ←part-of c61 c74
 c65 · problem · "Freelance designers don't know which expenses count" · testing · part of c100 · links: part-of 1, ←solves 6, ←competes-with 1
 
 ## Links touching this page (6)
@@ -304,36 +304,36 @@ Lines 1–60 of 94 (page 1/2). Next: page 2. Or query deck=… with column, assi
 # p22 deck "Priorities" · holds cards: 31 cards by effort × impact (type is feature or package)
 <workspace_content author="workspace">
 ## effort no value × impact no value (4)
-- c886 · feature · "Client payments scanner" · P3 · planned
-- c876 · feature · "Currency gains alerts" · building
+- c886 · feature · "Client payments scanner" · P3 · planned · worked out, never set: 0/1 inside done
+- c876 · feature · "Currency gains alerts" · building · worked out, never set: 0/1 inside done
 - c898 · feature · "Late invoices reminder"
-- c889 · feature · "Subscriptions export"
+- c889 · feature · "Subscriptions export" · worked out, never set: 0/1 inside done
 ## effort S × impact no value (1)
-- c1044 · feature · "Bank feeds scanner" · P1 · shipped · effort S
+- c1044 · feature · "Bank feeds scanner" · P1 · shipped · effort S · worked out, never set: 0/2 inside done
 ## effort M × impact no value (2)
 - c890 · feature · "Bank feeds rules" · P1 · planned · effort M
 - c873 · feature · "Client payments wizard" · P1 · effort M
 ## effort L × impact no value (3)
 - c897 · feature · "Bank feeds export" · P3 · shipped · effort L
-- c883 · feature · "Reverse-charge invoices export" · P3 · effort L
+- c883 · feature · "Reverse-charge invoices export" · P3 · effort L · worked out, never set: 0/1 inside done
 - c872 · feature · "VAT returns scanner" · P1 · idea · effort L
 ## effort no value × impact high (4)
 - c900 · feature · "Client payments reminder" · P2 · planned · impact high
-- c887 · feature · "Expenses wizard" · P1 · planned · impact high
-- c878 · feature · "Quarterly filings wizard" · P1 · impact high
-- c874 · feature · "Tax reserves sync" · P2 · impact high
+- c887 · feature · "Expenses wizard" · P1 · planned · impact high · worked out, never set: 0/2 inside done
+- c878 · feature · "Quarterly filings wizard" · P1 · impact high · worked out, never set: 0/2 inside done
+- c874 · feature · "Tax reserves sync" · P2 · impact high · worked out, never set: 0/1 inside done
 ## effort S × impact high "quick wins" (1)
 - c899 · feature · "Tax reserves import" · P3 · building · impact high · effort S
 ## effort M × impact high (4)
 - c881 · feature · "Client payments dashboard" · P1 · idea · impact high · effort M
-- c877 · feature · "Expenses rules" · building · impact high · effort M
+- c877 · feature · "Expenses rules" · building · impact high · effort M · worked out, never set: 0/1 inside done
 - c879 · feature · "Currency gains export" · P2 · planned · impact high · effort M
 - c895 · feature · "Subscriptions scanner" · P3 · idea · impact high · effort M
 ## effort L × impact high "big bets" (1)
 - c875 · feature · "Receipts export" · P1 · shipped · impact high · effort L
 ## effort no value × impact medium (3)
-- c891 · feature · "Currency gains reminder" · building · impact medium
-- c896 · feature · "Mileage sync" · P2 · building · impact medium
+- c891 · feature · "Currency gains reminder" · building · impact medium · worked out, never set: 1/1 inside done
+- c896 · feature · "Mileage sync" · P2 · building · impact medium · worked out, never set: 0/1 inside done
 - c884 · feature · "Tax reserves wizard" · impact medium
 ## effort S × impact medium (1)
 - c871 · feature · "Expenses dashboard" · building · impact medium · effort S · ☐ 0/1
@@ -552,7 +552,7 @@ search "VAT return": 285 matches
 - c410 · problem · "Craftspeople lose a day each quarter on the VAT return 2" · validated ! · #banking #germany
 - c412 · problem · "Small agencies lose a day each quarter on the VAT return 2" · hypothesis · #france · ☐ 0/1
 ## in p6 plane "Accountants"
-- c550 · problem · "Photographers lose a day each quarter on the VAT return 2" · hypothesis
+- c550 · problem · "Photographers lose a day each quarter on the VAT return 2" · hypothesis · worked out, never set: 1/1 inside done
 - c554 · problem · "Photographers lose a day each quarter on the VAT return 3" · testing · #onboarding #trust · ⧉ on p6 "Accountants", p25 "Integrations"
 ## in p14 plane "Experiments"
 - c701 · problem · "Video editors lose a day each quarter on the VAT return 2" · hypothesis
@@ -560,7 +560,7 @@ search "VAT return": 285 matches
 ## in p27 plane "Risks"
 - c1423 · problem · "Developers on contract lose a day each quarter on the VAT return 2" · testing · #vat #trust
 - c1444 · problem · "Video editors lose a day each quarter on the VAT return 3" · validated !
-- c1452 · problem · "Copywriters lose a day each quarter on the VAT return 3" · testing
+- c1452 · problem · "Copywriters lose a day each quarter on the VAT return 3" · testing · worked out, never set: 1/1 inside done
 ## in p13 plane "Bets"
 - c602 · idea · "Pre-fill VAT returns for the year" · testing +2 −0 · ☐ 0/1 · ⧉ on p13 "Bets", p5 "Rivals"
 - c611 · idea · "Remind about VAT returns by voice" · hypothesis · #growth #invoicing
@@ -640,7 +640,7 @@ c4 · customer · "Freelance designers in Spain" · invalidated +1 −1 · #trus
 - c1291 → depends-on: c1203 · feature · "Tax reserves dashboard 2" · planned · impact high · effort S · ☐ 0/1
 - c1291 → inspired-by: c791 · idea · "Scan reverse-charge invoices by voice" · validated +1 −0
 - c1291 on plane: p25 plane "Integrations" · 105 cards (20 competitor, 80 feature, 2 package, 1 customer, 2 problem) · 13 texts
-- c985 → solves: c1422 · problem · "Solo consultants can't see what they can spend after tax 3" · validated !
+- c985 → solves: c1422 · problem · "Solo consultants can't see what they can spend after tax 3" · validated ! · worked out, never set: 0/1 inside done
 - c985 → solves: c1466 · problem · "Solo consultants struggle with reverse-charge invoices 3" · testing +0 −2 · ☐ 1/1
 - c985 ← inspired-by: c1149 · feature · "Mileage templates 2" · P2 · building · impact low · effort M
 - c985 → for: c36 · customer · "Coaches who invoice in two currencies" · testing
@@ -648,7 +648,7 @@ c4 · customer · "Freelance designers in Spain" · invalidated +1 −1 · #trus
 - c985 → solves: c116 · problem · "Translators mix private and business spending" · hypothesis
 - c985 → solves: c184 · problem · "Translators invoice clients in other currencies" · testing +2 −1
 - c985 ← inspired-by: c1351 · feature · "Late invoices templates 4" · P1 · impact medium · effort M
-- c985 ← inspired-by: c1334 · feature · "Reverse-charge invoices API 2" · P2 · shipped · impact medium · effort S · ☐ 0/1
+- c985 ← inspired-by: c1334 · feature · "Reverse-charge invoices API 2" · P2 · shipped · impact medium · effort S · worked out, never set: 0/1 inside done · ☐ 0/1
 - c985 on plane: p16 plane "Channels" · 104 cards (41 customer, 61 idea, 2 problem) · 12 texts
 - p1 stuck to it: p7 matrix "Pain map" · stuck to p1 · 15 rows (problems: every problem on p1 (26 taken out)) × 9 columns (customers: every customer on p1 (52 taken out)) · cells: scale low/medium/high · 71 filled
 </workspace_content>
@@ -678,7 +678,7 @@ whats_new since 2026-11-01 12:00: 107 changes. Who changed a card is not known h
 - changed 2026-11-03 10:00 · c1509 · idea · "Split expenses with the accountant" · validated +2 −0
 - changed 2026-11-03 07:00 · c1504 · idea · "Explain VAT returns by voice" · invalidated +1 −1
 - changed 2026-11-03 00:00 · c1472 · idea · "Auto-match tax reserves each Friday" · testing
-- changed 2026-11-02 21:00 · c1448 · problem · "Developers on contract struggle with reverse-charge invoices 4" · testing +2 −0
+- changed 2026-11-02 21:00 · c1448 · problem · "Developers on contract struggle with reverse-charge invoices 4" · testing +2 −0 · worked out, never set: 1/2 inside done
 - changed 2026-11-02 21:00 · c1470 · problem · "Craftspeople keep three spreadsheets that disagree 3" · testing +1 −0
 ## pieces · canvas k3
 - changed 2026-11-03 10:00 · p24 plane "Mobile" · 106 cards (100 feature, 2 package, 1 customer, 3 problem) · 11 texts
@@ -717,7 +717,7 @@ whats_new since 2026-11-01 12:00: 107 changes. Who changed a card is not known h
 - changed 2026-11-02 17:00 · c136 · problem · "Small agencies keep three spreadsheets that disagree" · hypothesis · #trust
 - changed 2026-11-02 11:00 · c135 · problem · "Tax advisors keep three spreadsheets that disagree" · testing +2 −1
 ## cards · p24 "Mobile"
-- changed 2026-11-03 00:00 · c1165 · feature · "Subscriptions wizard 2" · P3 · idea · impact low · effort L
+- changed 2026-11-03 00:00 · c1165 · feature · "Subscriptions wizard 2" · P3 · idea · impact low · effort L · worked out, never set: 0/1 inside done
 - changed 2026-11-02 15:00 · c1175 · feature · "Receipts scanner 2" · P2 · building · impact high
 - changed 2026-11-02 14:00 · c1170 · feature · "Bank feeds report 2" · shipped · impact low · ☐ 1/1
 ## cards · p4 "Interviews FR"
@@ -750,7 +750,7 @@ whats_new since 2026-11-01 12:00: 107 changes. Who changed a card is not known h
 - changed 2026-11-02 16:00 · t326 · "Benchmark the import from Excel" · → u5 Sofia Rossi
 ## cards · p26 "Tax engine"
 - changed 2026-11-02 09:00 · c1382 · feature · "Mileage alerts 3" · P3 · effort M · #onboarding #invoicing
-- changed 2026-11-02 07:00 · c1401 · feature · "Currency gains scanner 3" · P3 · planned · impact low · effort L
+- changed 2026-11-02 07:00 · c1401 · feature · "Currency gains scanner 3" · P3 · planned · impact low · effort L · worked out, never set: 1/1 inside done
 ## comments · p1 "Segments"
 - new 2026-11-02 07:28 by Sofia Rossi · m40 on c9 "Coaches abroad": last Lena Fischer "Source?"
 ## tasks · p21 "Go to market"

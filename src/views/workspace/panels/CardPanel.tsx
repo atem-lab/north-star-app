@@ -45,7 +45,7 @@ import { PanelAction, PanelAdd, PanelSection, SidePanel } from '../../../ui/patt
 import { retypeWindow } from '../cardTypes/cardTypes.parts'
 import { PartView } from '../../../ui/patterns/PartView'
 import { closeOpened } from '../../../ui/foundation/rightColumn'
-import { factsOf } from '../plane/cardFacts'
+import { backing, factsOf } from '../plane/cardFacts'
 import { byCategory, packageTree } from '../../../model/cardInside'
 import { labelBox } from '../text/TextItems'
 import { kindOf, labelRef, moveMany, type Label } from '../../../data/labels'
@@ -354,7 +354,7 @@ function Inside({ card, cards, editor }: { card: Card; cards: Card[]; editor: bo
     <>
       {sure && <div className={styles.under}>{sure}</div>}
       {sections}
-      <Tied {...p} items={links} />
+      <Tied {...p} items={links} backed={panelOf(def).includes('restsOn')} />
       <TasksSection card={card} editor={editor} />
       <CardTalk {...p} />
       <PlanesSection {...p} />
@@ -848,15 +848,17 @@ type LinkItem = Extract<PanelItem, { links: string } | { take: unknown }>
 type Picking = LinkAdd & { exclude?: Set<string> }
 const ANY_LINK: LinkAdd = { label: 'link', types: null, kind: null, from: 'me' }
 
-function Tied({ card, cards, editor, items }: P & { items: LinkItem[] }) {
+function Tied({ card, cards, editor, items, backed }: P & { items: LinkItem[]; backed?: boolean }) {
   const { wid, edges, comparisons, listRows } = useWs()
   const [adding, setAdding] = useState<Picking | null>(null)
   const byId = new Map(cards.map((c) => [c.id, c]))
   const otherOf = (e: Edge) => (e.fromId === card.id ? e.toId : e.fromId)
   const mine = edges.filter((e) => (e.fromId === card.id || e.toId === card.id) && byId.has(otherOf(e)))
   // Links shown by a section of their own (its parts, what a feature rests on) aren't said twice.
+  // What backs a planned card is said in its own section (D-538 step 1.6), whatever links it.
   const elsewhere = items.flatMap((i) => ('take' in i ? i.take : []))
-  const links = mine.filter((e) => !elsewhere.some((m) => linkFits(e, card.id, m)))
+  const backs = backed ? new Set(backing(card, cards, edges).map((b) => b.edge.id)) : null
+  const links = mine.filter((e) => !elsewhere.some((m) => linkFits(e, card.id, m)) && !backs?.has(e.id))
   const groups = new Map<string, Edge[]>()
   for (const item of items) if ('links' in item) for (const e of links) if (item.match.some((m) => linkFits(e, card.id, m))) add(e)
   for (const e of links) add(e)

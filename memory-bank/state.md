@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-27 (origin merged into main, 27 ahead and not pushed; D-538 phase 1 steps 1–5 committed; the
+_Last updated: 2026-12-27 (main pushed to 10958236; D-538 phase 1 done, step 6 not pushed; the
 memory bank slimmed, open work in todo.md)._
 
 A snapshot, not a history. Open work is in [todo.md](todo.md) (and [todo-later.md](todo-later.md)); what was done and
@@ -19,11 +19,11 @@ is a T-line in todo.md, never a paragraph here.
 - On Blaze since 2026-11-23; all functions deployed (D-537's sign-in functions 2026-12-27).
 - Rules: Firestore, its indexes and RTDB last deployed 2026-12-27 evening (D-538 phase 1 steps 2–4, test:rules
   1147/0); Storage 2026-12-20 (D-525). `deploy:rules` leaves Storage out.
-- Git: local `main` is 27 ahead of origin after the merge of 2026-12-27 (35a510a2), not pushed. Push only from `main`
-  in this folder; after a push from another worktree, merge origin back into `main` at once.
+- Git: `main` pushed 2026-12-27 to 10958236 (D-538 phase 1 steps 1–5); step 6 committed after it, not pushed. Push
+  only from `main` in this folder; after a push from another worktree, merge origin back into `main` at once.
 
 ## Now
-- Bundles as data (D-538): phase 1 steps 1–5 done; next step 6 (T-001).
+- Bundles as data (D-538): phase 1 done (steps 1–6); next phase 2, the format and Bundles' place (T-001).
 - Media's test in the real app: part 7 left (T-003), then comments and the media leftovers (T-004–T-006).
 - Security (D-537) deployed and pushed, its old half out; what's next is private (T-007).
 - Paused: the agent on the server (T-021), the refactor's letters after D (T-009).
