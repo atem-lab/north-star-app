@@ -2,7 +2,7 @@
 // all of it under the same names and keeps the writes.
 import { GRID } from './grid'
 import { TITLE_MAX } from './limits'
-import { typeDef, typeMap, typesInOrder } from './cardTypes'
+import { findType, typeDef, typeMap, typesInOrder } from './cardTypes'
 import { GIVEN_KEYS, OWN_CARDS, isOwnTypeId } from './ownTypes'
 export { TITLE_MAX }
 
@@ -26,6 +26,12 @@ export const isCardCollection = (c: string) => CARD_COLLECTIONS.includes(c)
 
 // Every card is the same rectangle (D-055): 8 × 4 grid steps, so a snapped card has a mark on each corner.
 export const CARD = { w: 8 * GRID, h: 4 * GRID }
+// A wide card (D-538 step 1.5, card-types.md §4.2): a type that says so, 12 grid steps across; as tall.
+export const CARD_WIDE_W = 12 * GRID
+// How wide a card of a type is on a plane (D-538 step 1.5): 12 grid steps for a type that says so, else 8; and the box
+// a card takes there, before it grows (a list open, parts folded), where it is.
+export const cardWidth = (type: string | null | undefined): number => (findType(type)?.face.wide ? CARD_WIDE_W : CARD.w)
+export const cardBoxOf = (c: { x: number; y: number; type: string }) => ({ x: c.x, y: c.y, w: cardWidth(c.type), h: CARD.h })
 
 // What the card shows besides its title (D-152, D-205): set from the side panel, which isn't back yet, so for now only
 // read. A customer, problem or idea has a status (D-137); a competitor its regions (D-145); a feature its priority,

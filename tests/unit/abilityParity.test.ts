@@ -20,6 +20,7 @@ const ABILITIES: { key: keyof CardTypeDoc; doc: Partial<CardTypeDoc>; window: st
   { key: 'holds', doc: { holds: true }, window: 'label="holds cards"', lesson: '`holds cards`' },
   { key: 'parts', doc: { parts: true }, window: 'label="has parts"', lesson: '`has parts`' },
   { key: 'judged', doc: { judged: true }, window: 'label="judged on"', lesson: '`judged on`' },
+  { key: 'face', doc: { face: { wide: true } }, window: 'label="wide cards"', lesson: '`wide cards`' },
   { key: 'plan', doc: { plan: true }, window: 'label="has a plan"', lesson: '`has a plan`' },
   { key: 'tested', doc: { tested: true }, window: 'label="can be tested"', lesson: '`can be tested`' },
   { key: 'role', doc: { role: 'pain' }, window: 'label="what it is like"', lesson: 'Like a customer, a problem, a competitor or an idea' },
@@ -35,7 +36,7 @@ describe('every ability is open to anyone making a type', () => {
       const doc = { id: 'ct-x', name: 'X', tone: 'gold', createdAt: 1, ...a.doc } as CardTypeDoc
       expect(cleanCardType(doc, 1)?.[a.key], 'kept by the cleaner').toBeTruthy()
       expect(WINDOW, 'its switch in the card types window').toContain(a.window)
-      expect([...argsOf('create_card_type'), ...argsOf('update_card_type')], "the agent's words for it").toContain(a.key === 'links' ? 'links' : a.key)
+      expect([...argsOf('create_card_type'), ...argsOf('update_card_type')], "the agent's words for it").toContain(a.key === 'face' ? 'wide' : a.key)
       expect(taught, 'its lesson').toContain(a.lesson)
     })
 })

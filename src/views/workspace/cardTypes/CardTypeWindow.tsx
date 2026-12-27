@@ -12,16 +12,17 @@ import { Window } from '../../../ui/patterns/Window'
 import { SideList } from '../../../ui/patterns/SideList'
 import { Note, Row, Section } from '../../../ui/patterns/SettingsForm'
 import { aType, inFlow, ownTypes, typeOfRole, typesInOrder, typeWord, type CardTypeDef } from '../../../model/cardTypes'
+import { looksFor, type FaceLook } from '../../../model/faceLooks'
 import { FIELD_KIND_SAID, sampleCard } from '../../../model/typeSample'
 import { PlaneCard } from '../cards/PlaneCard'
 import { factsOf } from '../../../model/cardFacts'
-import { CARD } from '../../../model/cards'
+import { CARD, CARD_WIDE_W } from '../../../model/cards'
 import { FIELD_PLACES, ROW_FIELD_KINDS, fieldsMax, listOf, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TESTED_ROLES, matchedListOf, ownTypeDef, givenFields, PLAN_KEYS, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
 import { TypeIcon } from '../../../ui/icons/types'
 import { TypeMark } from '../cards/TypeMark'
 import { TypeMap } from './TypeMap'
 import { TYPE_MAP } from './typeMapLayout'
-import { COUNT_WORDS_MAX, OWN_COUNTS_MAX, OWN_FACE_ROWS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPES_MAX } from '../../../model/limits'
+import { COUNT_WORDS_MAX, OWN_COUNTS_MAX, OWN_FACE_FOOT_MAX, OWN_FACE_ROWS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPES_MAX } from '../../../model/limits'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import { Choice } from '../../../ui/primitives/Choice'
 import { Field } from '../../../ui/primitives/Field'
@@ -65,7 +66,10 @@ const NONE = new Set<string>()
 
 // A field as the window shows it: read through the type's cleaner (ownTypeDef), so a stored one that isn't a field (a
 // crafted write, a choice whose values aren't a list) is left out or read safely, never drawn as it lies.
-type FieldShown = { key: string; label: string; kind: OwnFieldKind; options?: readonly string[]; show: FieldPlace }
+type FieldShown = { key: string; label: string; kind: OwnFieldKind; options?: readonly string[]; show: FieldPlace; look?: FaceLook }
+// Where a field shows and how it looks there, in words (D-538 step 1.5, card-types.md §4.2).
+const PLACE_SAID: Record<FieldPlace, string> = { head: 'by the badge', face: 'on the face', foot: 'at the foot', panel: 'in the panel' }
+const LOOK_SAID: Record<FaceLook, string> = { row: 'label and value', word: 'value alone', chip: 'in a box', lamp: 'with a lamp', text: 'two lines', bar: 'as a bar' }
 // What the window changes: the type's words, and its fields by steps naming each by its key (ops/cardTypes.ts), so
 // only a field or value it drops loses what cards hold.
 // A live card's facts read from nothing else: no evidence, features or links.
@@ -134,6 +138,8 @@ export function CardTypeWindow({ pack, own, uses, stored, edit, cards = [], rows
   const card = useMemo(() => sampleCard(t), [t])
   // What its face says beside the badge and on its facts line, as on a plane (D-536: its stage there), with nothing linked.
   const facts = useMemo(() => factsOf([card], NO_DATA).get(card.id), [card])
+  // How wide its cards are drawn (D-538 step 1.5).
+  const cardW = t.face.wide ? CARD_WIDE_W : CARD.w
   const made = t.relations.filter((r) => r.from === t.id)
   const doc = edit && !t.fixed ? stored?.find((d) => d.id === t.id) : undefined
   return (
@@ -236,8 +242,9 @@ export function CardTypeWindow({ pack, own, uses, stored, edit, cards = [], rows
         )}
         {!naming && !mapped && !bringing && <div className={styles.live} aria-label={`A ${t.name.toLowerCase()} as it shows on a plane`}>
           {(['full', 'compact', 'far'] as const).map((detail) => (
-            <div key={detail} className={styles.card} style={{ width: CARD.w, height: CARD.h }}>
-              <PlaneCard card={card} facts={facts} detail={detail} editor={false} parts={0} matched={NONE} open={false} className={styles.placed} />
+            // A wide one (D-538 step 1.5) drawn at its width and shown at a card's, so the column keeps its room.
+            <div key={detail} className={styles.card} style={{ width: CARD.w, height: CARD.h * (CARD.w / cardW) }}>
+              <PlaneCard card={card} facts={facts} detail={detail} editor={false} parts={0} matched={NONE} open={false} className={styles.placed} style={cardW === CARD.w ? undefined : { right: 'auto', bottom: 'auto', width: cardW, height: CARD.h, transform: `scale(${CARD.w / cardW})`, transformOrigin: 'top left' }} />
             </div>
           ))}
         </div>}
@@ -312,7 +319,10 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, keep, remove 
   const use = typeUse(cards, doc.id)
   const def = ownTypeDef(doc)
   // What it is given (a plan's three, a status) comes with its ticks (below), not among the ones it names.
-  const fields: FieldShown[] = def.fields.filter((f) => !f.given).map((f) => ({ key: f.key, label: f.label, kind: f.kind as OwnFieldKind, show: def.face.rows.includes(f.key) || (def.stage?.key === f.key && def.face.head === f.key) ? 'face' : 'panel', ...(f.kind === 'choice' || f.kind === 'choices' ? { options: f.options ?? [] } : {}) }))
+  // One said to stand by the badge (D-538 step 1.5) is there; a stage standing there by itself is on the face.
+  const saidHead = (Array.isArray(doc.fields) ? doc.fields : []).find((x) => x?.show === 'head' && x.key === def.face.head)?.key
+  const placeOf = (key: string): FieldPlace => (key === saidHead ? 'head' : def.face.rows.includes(key) || (def.stage?.key === key && def.face.head === key) ? 'face' : def.face.foot.includes(key) ? 'foot' : 'panel')
+  const fields: FieldShown[] = def.fields.filter((f) => !f.given).map((f) => ({ key: f.key, label: f.label, kind: f.kind as OwnFieldKind, show: placeOf(f.key), ...(def.face.looks?.[f.key] ? { look: def.face.looks[f.key] } : {}), ...(f.kind === 'choice' || f.kind === 'choices' ? { options: f.options ?? [] } : {}) }))
   // What's typed in it as stored, read safely (a crafted write may hold anything).
   const plural = typeof doc.plural === 'string' ? doc.plural : ''
   const tone = (OWN_TONES as readonly string[]).includes(doc.tone) ? (doc.tone as (typeof OWN_TONES)[number]) : undefined
@@ -356,6 +366,12 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, keep, remove 
   }
   // A stage by the badge (D-536) takes no row on the face.
   const onFace = fields.filter((f) => f.show === 'face' && !(def.stage?.key === f.key && def.face.head === f.key)).length
+  // Where a field may go now (D-538 step 1.5): by the badge when nothing it is given stands there and its kind can, a
+  // row or the foot while there is room; where it is, always.
+  const atFoot = fields.filter((f) => f.show === 'foot').length
+  const footRoom = OWN_FACE_FOOT_MAX - (def.abilities.plan ? (def.abilities.status ? 3 : 2) : 0)
+  const placesFor = (f: FieldShown): FieldPlace[] =>
+    FIELD_PLACES.filter((p) => p === f.show || p === 'panel' || (p === 'head' ? !def.abilities.plan && !def.abilities.status && !saidHead && looksFor(f.kind, 'head').length > 0 : p === 'face' ? onFace < OWN_FACE_ROWS_MAX : atFoot < footRoom))
   const move = (i: number, by: number) => {
     const next = fields.map((f) => f.key)
     const [k] = next.splice(i, 1)
@@ -386,8 +402,11 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, keep, remove 
             ))}
           </span>
         </Row>
+        <Row label="wide cards" hint={`Each ${def.name.toLowerCase()} half as wide again on a plane: room for longer values.`}>
+          <Checkbox aria-label={`${def.name} cards wide`} checked={!!def.face.wide} onChange={(on) => change({ wide: on })} />
+        </Row>
       </Section>
-      <Section label="fields" count={fields.length} note={`At most ${OWN_FACE_ROWS_MAX} show on the card's face; every one shows in its panel.`}>
+      <Section label="fields" count={fields.length} note={`On the face: one by the badge, ${OWN_FACE_ROWS_MAX} rows, ${footRoom} at the foot. Every one shows in its panel.`}>
         {fields.map((f, i) => {
           const kind = f.kind
           return (
@@ -418,7 +437,12 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, keep, remove 
                   )
                 }
               >
-                <Choice label={`Where ${f.label} shows`} bare boxed options={FIELD_PLACES} value={f.show} onChange={(show) => change({ place: [{ key: f.key, show }] })} disabled={f.show === 'panel' && onFace >= OWN_FACE_ROWS_MAX} />
+                <span className={styles.placeLook}>
+                  <Select<FieldPlace> ariaLabel={`Where ${f.label} shows`} value={f.show} options={placesFor(f).map((p) => ({ value: p, label: PLACE_SAID[p] }))} onChange={(show) => change({ place: [{ key: f.key, show }] })} />
+                  {looksFor(kind, f.show).length > 1 && (
+                    <Select<FaceLook> ariaLabel={`How ${f.label} looks`} value={f.look ?? looksFor(kind, f.show)[0]} options={looksFor(kind, f.show).map((l) => ({ value: l, label: LOOK_SAID[l] }))} onChange={(look) => change({ place: [{ key: f.key, look }] })} />
+                  )}
+                </span>
               </Row>
               {(kind === 'choice' || (kind === 'choices' && !!f.options?.length)) && (
                 <Row wide label="its values" hint={kind === 'choices' ? 'Commas between them; a card ticks any of them.' : 'Commas between them.'}>

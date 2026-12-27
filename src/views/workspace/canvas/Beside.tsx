@@ -26,6 +26,7 @@ import styles from './Beside.module.css'
 import { DUR } from '../../../ui/foundation/motion'
 import { wheelStep, zoomAt } from '../../../ui/foundation/feel'
 import { panPointer, pinchView } from '../../../ui/foundation/dragPointer'
+import { cardWidth } from '../../../model/cards'
 
 const PAD = 48
 
@@ -143,7 +144,7 @@ export function glidePlaneTo(picked: Pick<Card, 'id'>, plane: string, cards: Car
   const c = useCanvasView.getState().planeCam
   if (!c) return
   const a = planeArea()
-  const to = { ...c, ox: a.x + a.w / 2 - (card.x + CARD.w / 2) * c.zoom, oy: a.h / 2 - (card.y + CARD.h / 2) * c.zoom }
+  const to = { ...c, ox: a.x + a.w / 2 - (card.x + cardWidth(card.type) / 2) * c.zoom, oy: a.h / 2 - (card.y + CARD.h / 2) * c.zoom }
   stopGlide()
   if (isReducedMotion()) useCanvasView.setState({ planeCam: to })
   else glide(c, to, DUR.glide, (v) => useCanvasView.setState({ planeCam: v }))

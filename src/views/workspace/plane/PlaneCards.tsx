@@ -14,6 +14,7 @@
 // The selected card's right panel (D-219, D-221) opens at the right of the plane's part of the screen.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { faceList, typeCan, typeDef } from '../../../model/cardTypes'
+import { cardBoxOf, cardWidth } from '../../../model/cards'
 import { CARD, copyCards, foldCard, foldPackage, moveCard, moveCards, resizeHolder, spotRef, type Card } from '../../../data/cards'
 import { resizedBox } from '../../../model/resizeBox'
 import { boundsOf } from '../../../model/layout'
@@ -191,13 +192,13 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
       const [px, py] = at(parent)
       const rows = folds.rows.get(parent.id)!
       const i = rows.findIndex((r) => r.card.id === c.id)
-      return detail === 'full' ? partRowBox({ x: px, y: py, w: CARD.w, h: heightOf(parent) }, i, rows[i].depth) : { x: px, y: py, w: CARD.w, h: CARD.h }
+      return detail === 'full' ? partRowBox({ x: px, y: py, w: cardWidth(parent.type), h: heightOf(parent) }, i, rows[i].depth) : { x: px, y: py, w: cardWidth(c.type), h: CARD.h }
     }
     // An open holder (D-239, D-531): its band and its frame, its own size and round its members.
     if (holderOpen(c, folds) && depth < 8)
       return frameOf(c, at(c), (folds.members.get(c.id) ?? []).filter((m) => !folds.hidden.has(m.id) && kept.has(m.id)).map((m) => boxOf(m, depth + 1)))
     const [x, y] = at(c)
-    return { x, y, w: CARD.w, h: heightOf(c) }
+    return { x, y, w: cardWidth(c.type), h: heightOf(c) }
   }
   // The link being drawn from a `›`, from where its card is drawn (an unfolded package's band and frame too).
   const ghost = linking && !linking.over ? ghostOf(cards, linking, boxOf) : null
@@ -252,7 +253,7 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
     }
   }
   // What a section here carries, built only when one is dragged (each card's spot ref).
-  const carry = () => cards.map((c) => ({ id: c.id, ref: spotRef(wid, c), x: c.x, y: c.y, w: CARD.w, h: CARD.h }))
+  const carry = () => cards.map((c) => ({ id: c.id, ref: spotRef(wid, c), ...cardBoxOf(c) }))
   // The cards there when this opened are just there in focus (the plane's own picture was already showing them); on the
   // canvas they build up with the page. Any card after that builds up as it arrives.
   const [first] = useState(() => new Set(cards.map((c) => c.id)))
@@ -749,7 +750,7 @@ function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, pa
     startMove(e, zoom, {
       from: card,
       items: editor ? [spot(card), ...carries.map(spot)] : [],
-      box: { x: card.x, y: card.y, w: CARD.w, h },
+      box: { x: card.x, y: card.y, w: cardWidth(card.type), h },
       lead: card.id,
       what: 'move a card',
       // Its own op (moveCard, moveCards: their undo words), as before the one move.
@@ -767,14 +768,14 @@ function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, pa
   const moving = !!carried
   const lifted = moving && shift?.lead === card.id
   // A folded part shrinks into its row in the feature that holds it, and grows back out of it.
-  const tucked = tuck ? { transform: `translate(${tuck.x - x}px, ${tuck.y - y}px) scale(${tuck.w / CARD.w}, ${tuck.h / CARD.h})` } : undefined
+  const tucked = tuck ? { transform: `translate(${tuck.x - x}px, ${tuck.y - y}px) scale(${tuck.w / cardWidth(card.type)}, ${tuck.h / CARD.h})` } : undefined
 
   return (
     <>
       <div
         className={styles.box}
         data-learn="card"
-        style={{ left: x, top: y, width: CARD.w, height: h, ['--type' as string]: CARD_TONE[card.type], ...tucked }}
+        style={{ left: x, top: y, width: cardWidth(card.type), height: h, ['--type' as string]: CARD_TONE[card.type], ...tucked }}
         data-type={card.type}
         data-tucked={tuck ? true : undefined}
         data-open={open && !lifted ? true : undefined}
@@ -821,14 +822,14 @@ function CardBody({ card, facts, detail, zoom, live, editor, arrive, h, tuck, pa
             onClose={() => setCounting(null)}
           />
         )}
-        {live && <Marks zoom={zoom} short={Math.min(CARD.w, h)} tone="var(--type)" corner="var(--w-card-radius)" selected={selected} pressed={pressed} dragging={moving} target={target} peers={peers} />}
+        {live && <Marks zoom={zoom} short={Math.min(cardWidth(card.type), h)} tone="var(--type)" corner="var(--w-card-radius)" selected={selected} pressed={pressed} dragging={moving} target={target} peers={peers} />}
         {live && editor && !lifted && (hovered || linkingFrom) && (
           <LinkHandle linking={linkingFrom} onPointerDown={startLink} />
         )}
         {live && <ThreadChip wid={wid} thread={thread} zoom={zoom} />}
       </div>
       {/* Carried by what holds it (a section, a package), only that one's marks show where they land (D-291). */}
-      {live && moving && (!shift?.lead || lifted) && <Landing x={x} y={y} w={CARD.w} h={h} zoom={zoom} tone={CARD_TONE[card.type]} corner="var(--w-card-radius)" />}
+      {live && moving && (!shift?.lead || lifted) && <Landing x={x} y={y} w={cardWidth(card.type)} h={h} zoom={zoom} tone={CARD_TONE[card.type]} corner="var(--w-card-radius)" />}
     </>
   )
 }

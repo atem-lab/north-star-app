@@ -1,7 +1,7 @@
 // Where text goes and what a section holds, without Firebase (S5, D-312, R7): the pure part of TextItems.tsx' section
 // drag (what it carries: the text, cards and pieces wholly inside it) and where the ops' create_text puts new text
 // when it's told by meaning (near a thing, in a section, round things) rather than by x/y.
-import { CARD, type Card } from './cards'
+import { cardBoxOf, type Card } from './cards'
 import { canvasOf, type Spot } from './canvases'
 import { GRID, snap } from './grid'
 import { labelBox } from './labelBox'
@@ -26,8 +26,8 @@ export function sectionHolds(section: Label, labels: Label[], others: Boxed[], b
   return out
 }
 
-// A plane's cards as boxes (each card's spot there; a card is CARD.w × CARD.h, as TextItems counts them).
-export const cardBoxes = (cards: Pick<Card, 'id' | 'x' | 'y'>[]): Boxed[] => cards.map((c) => ({ id: c.id, x: c.x, y: c.y, w: CARD.w, h: CARD.h }))
+// A plane's cards as boxes (each card's spot there; a card is its type's width (cardWidth) × CARD.h, as TextItems counts them).
+export const cardBoxes = (cards: Pick<Card, 'id' | 'x' | 'y' | 'type'>[]): Boxed[] => cards.map((c) => ({ id: c.id, ...cardBoxOf(c) }))
 
 // The pieces on `canvas`, each at its spot there (data/canvases.ts' piecesOn, without its memo).
 export function piecesShown<P extends { id: string; canvasId?: string; x: number; y: number; w: number; h: number }>(canvas: string, pieces: P[], spots: Spot[]): P[] {

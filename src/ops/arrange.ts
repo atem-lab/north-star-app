@@ -16,7 +16,7 @@
 // block never lands in one or on its name. A member of an unfolded package isn't moved without its package.
 import { chainRank, linkGraph } from '../model/graph'
 import { cardsOn } from '../model/placement'
-import { ALL_TYPES, CARD, type Card } from '../model/cards'
+import { cardBoxOf, ALL_TYPES, type Card } from '../model/cards'
 import { typeMap } from '../model/cardTypes'
 import { carriedWith, foldedHeight, foldsOf, frameOf, holderOpen, type Folds } from '../model/cardInside'
 import { CANVAS, kindOf, type Label } from '../model/labels'
@@ -397,7 +397,7 @@ export function sceneOf(ctx: OpCtx, s: Space): Scene {
     const cards = cardsOn(ws.cards, ws.places, s.plane)
     const folds = foldsOf(cards, ws.edges)
     const shownOf = shownCards(cards, folds)
-    for (const c of cards) things.push({ id: c.id, kind: 'card', at: { x: c.x, y: c.y }, box: { x: c.x, y: c.y, w: CARD.w, h: CARD.h }, shown: shownOf.get(c.id) ?? null, card: c })
+    for (const c of cards) things.push({ id: c.id, kind: 'card', at: { x: c.x, y: c.y }, box: cardBoxOf(c), shown: shownOf.get(c.id) ?? null, card: c })
     const others: TBoxed[] = cardBoxes(cards)
     const holder = new Map<string, string>()
     for (const c of cards)
@@ -452,7 +452,7 @@ function shownCards(cards: Card[], folds: Folds): Map<string, Box> {
   const of = (c: Card, depth = 0): Box | null => {
     if (out.has(c.id)) return out.get(c.id)!
     if (folds.hidden.has(c.id)) return null
-    let b: Box = { x: c.x, y: c.y, w: CARD.w, h: CARD.h }
+    let b: Box = cardBoxOf(c)
     const rows = folds.rows.get(c.id)
     if (rows) b = { ...b, h: foldedHeight(rows.length) }
     else if (holderOpen(c, folds) && depth < 8) {

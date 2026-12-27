@@ -171,9 +171,14 @@ export default [
         await oneStep(f, n, `${label} added`)
       }
       if ((await fieldLabels(f)).join() !== 'Region,Size,Tier') throw new Error(`the fields in order: ${await fieldLabels(f)}`)
-      // Two on the face (the first two added); the third can't join them.
-      const third = await f.read(() => [...document.querySelectorAll('[aria-label="Where Tier shows"] button, [aria-label="Where Tier shows"] [role=radio]')].some((b) => b.disabled || b.getAttribute('aria-disabled') === 'true'))
-      if (!third) throw new Error('a third field should not be put on the face')
+      // Two on the face (the first two added); the third can't join them: its places offer the badge, the foot and the
+      // panel, not the face (D-538 step 1.5).
+      await f.click('[aria-label="Where Tier shows"]')
+      await f.until('its places are listed', async () => (await f.count('[role=option]')) > 0, 3000)
+      const places = await f.read(() => [...document.querySelectorAll('[role=option]')].map((o) => o.textContent.trim()))
+      await f.key('Escape')
+      await f.tick(200)
+      if (places.includes('on the face') || !places.includes('at the foot')) throw new Error(`a third field should not be put on the face: ${places.join(', ')}`)
       // The live card on the right reads the type: its plural nowhere, its name in its badge.
       if (!(await f.read(() => !!document.querySelector('[aria-label="A partner as it shows on a plane"]')))) throw new Error('no live card of Partner')
 

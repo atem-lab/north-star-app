@@ -1,6 +1,6 @@
 // Where cards are and where new ones land, without Firebase (S4, D-312): moved out of data/places.ts and data/cards.ts so
 // the ops (src/ops/) place cards exactly as the UI does. data/places.ts re-exports all of it.
-import { CARD, type AnyType, type Card } from './cards'
+import { cardBoxOf, cardWidth, CARD, type AnyType, type Card } from './cards'
 import { GRID, snap } from './grid'
 import type { Edge } from './edges'
 import { boundsOf } from './layout'
@@ -10,15 +10,19 @@ export type Place = { id: string; planeId: string; cardId: string; type: AnyType
 // A place's id: fixed by the plane and the card, so a card is on a plane once (D-281).
 export const placeId = (plane: string, cardId: string) => `${plane}_${cardId}`
 
+// A spot a card takes: its type's width when it says (a wide one, D-538 step 1.5), else a card's.
+type Spot = { x: number; y: number; type?: string }
+const widthAt = (s: Spot) => (s.type ? cardWidth(s.type) : CARD.w)
 // Two cards' boxes (a grid step apart counts as touching).
-export const overlaps = (a: { x: number; y: number }, b: { x: number; y: number }) =>
-  a.x < b.x + CARD.w + GRID && b.x < a.x + CARD.w + GRID && a.y < b.y + CARD.h + GRID && b.y < a.y + CARD.h + GRID
+export const overlaps = (a: Spot, b: Spot) =>
+  a.x < b.x + widthAt(b) + GRID && b.x < a.x + widthAt(a) + GRID && a.y < b.y + CARD.h + GRID && b.y < a.y + CARD.h + GRID
 
-// A new card centred on `at` (plane px), on the grid, moved right past any card it would cover (cards.ts' addCard).
-export function clearSpot(at: [number, number], others: { x: number; y: number }[]): { x: number; y: number } {
-  const spot = { x: snap(at[0] - CARD.w / 2), y: snap(at[1] - CARD.h / 2) }
-  for (let hit = others.find((o) => overlaps(spot, o)); hit; hit = others.find((o) => overlaps(spot, o))) spot.x = hit.x + CARD.w + GRID
-  return spot
+// A new card of `type` centred on `at` (plane px), on the grid, moved right past any card it would cover (cards.ts'
+// addCard).
+export function clearSpot(at: [number, number], others: Spot[], type?: string): { x: number; y: number } {
+  const spot = { x: snap(at[0] - widthAt({ x: 0, y: 0, type }) / 2), y: snap(at[1] - CARD.h / 2), type }
+  for (let hit = others.find((o) => overlaps(spot, o)); hit; hit = others.find((o) => overlaps(spot, o))) spot.x = hit.x + widthAt(hit) + GRID
+  return { x: spot.x, y: spot.y }
 }
 
 // The cards on a plane, each with its spot there (`on` set for those not at home). A card shown through a place is kept
@@ -118,7 +122,7 @@ export function landing(list: Card[], cards: Card[], places: Place[], plane: str
   const { x: x0, y: y0, w, h } = boxOf(all)
   let dx = snap(at[0] - w / 2) - x0
   const dy = snap(at[1] - h / 2) - y0
-  const others = [...cardsOn(cards, places, plane).filter((c) => !spots.has(c.id)).map((c) => ({ x: c.x, y: c.y, w: CARD.w, h: CARD.h })), ...boxes]
+  const others = [...cardsOn(cards, places, plane).filter((c) => !spots.has(c.id)).map((c) => (cardBoxOf(c))), ...boxes]
   const hits = (s: { x: number; y: number }, o: { x: number; y: number; w: number; h: number }) =>
     s.x < o.x + o.w + GRID && o.x < s.x + CARD.w + GRID && s.y < o.y + o.h + GRID && o.y < s.y + CARD.h + GRID
   for (let hit = true; hit; ) {

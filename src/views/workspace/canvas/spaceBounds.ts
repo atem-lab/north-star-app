@@ -11,6 +11,7 @@ import { keep, filterOf } from './planeFilter'
 import { foldedHeight, foldsOf, frameOf, holderOpen, type Box } from '../../../model/cardInside'
 import { labelBox } from '../text/TextItems'
 import { boundsOf } from '../../../model/layout'
+import { cardWidth } from '../../../model/cards'
 
 function cardBoxes(cards: Card[], edges: Edge[], kept: Set<string> | null): Box[] {
   const folds = foldsOf(cards, edges)
@@ -18,7 +19,7 @@ function cardBoxes(cards: Card[], edges: Edge[], kept: Set<string> | null): Box[
   const boxOf = (c: Card, depth = 0): Box | null => {
     if (holderOpen(c, folds) && depth < 8) return frameOf(c, [c.x, c.y], (folds.members.get(c.id) ?? []).filter(shows).flatMap((m) => boxOf(m, depth + 1) ?? []))
     const rows = folds.rows.get(c.id)
-    return { x: c.x, y: c.y, w: CARD.w, h: rows ? foldedHeight(rows.length) : CARD.h }
+    return { x: c.x, y: c.y, w: cardWidth(c.type), h: rows ? foldedHeight(rows.length) : CARD.h }
   }
   return cards.filter(shows).flatMap((c) => boxOf(c) ?? [])
 }

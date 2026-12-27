@@ -8,6 +8,7 @@ import { FOUNDER_PACK } from './packs/founder'
 import { inText, isOwnTypeId, OWN_CARDS, OWN_LIST } from './ownTypes'
 import { a } from './words'
 import type { AnyType } from './cards'
+import type { FaceLook } from './faceLooks'
 import { FOR, type Edge, type KnownKind } from './edges'
 
 // What a type is for (§4.5): app features written for one meaning (the FOR filter, the confidence rule, the
@@ -66,10 +67,9 @@ export type TypeAbilities = {
   tags: boolean
 }
 
-// The face's slots (§4.2): one field beside the badge, rows under the title, small facts at the foot; by key. A field's
-// look on the face (§4.2): `row` its label and value (`impact high`, the default), `word` its value alone (`planned`).
-export type FaceLook = 'row' | 'word'
-export type FaceSlots = { head?: string; rows: readonly string[]; foot: readonly string[]; looks?: Readonly<Record<string, FaceLook>> }
+// The face's slots (§4.2): one field beside the badge, rows under the title, small facts at the foot; by key, each
+// field's look (faceLooks.ts); `wide` a card 12 grid steps across, not 8 (D-538 step 1.5).
+export type FaceSlots = { head?: string; rows: readonly string[]; foot: readonly string[]; looks?: Readonly<Record<string, FaceLook>>; wide?: boolean }
 
 // Which of a card's links a panel section lists (§4.3): any rule that fits; `out` the card is the link's start, `in`
 // its end; `other` the card at the far end is of this type.

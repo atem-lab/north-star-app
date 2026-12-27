@@ -108,6 +108,7 @@ import { keysTaken } from '../../../ui/foundation/focus'
 import { stuckChain } from '../../../model/pieceMoves'
 import { resizedBox } from '../../../model/resizeBox'
 import { clock, cut, plural, leadingNumber, authorName } from '../../../model/words'
+import { cardWidth } from '../../../model/cards'
 
 
 // A link's site by name, for words (D-515).
@@ -445,7 +446,7 @@ export function CanvasView() {
     if (t.on === 'card') {
       // Its spot on the plane in focus when it's there (brought or not, D-281), else where the thread was made.
       const c = [focusId, t.planeId].flatMap((sp) => (sp ? (cardsOf(sp).find((x) => x.id === t.targetId) ?? []) : []))[0] ?? cards.find((x) => x.id === t.targetId)
-      return c ? { at: [c.x + CARD.w, c.y + CARD.h], gone: false } : { at: [t.x, t.y], gone: true }
+      return c ? { at: [c.x + cardWidth(c.type), c.y + CARD.h], gone: false } : { at: [t.x, t.y], gone: true }
     }
     if (t.on === 'label') {
       // On another canvas too (D-302): not gone.
@@ -462,7 +463,7 @@ export function CanvasView() {
     if (t.on === 'link') {
       const e = edges.find((x) => x.id === t.targetId)
       const [a, b] = [cards.find((c) => c.id === e?.fromId), cards.find((c) => c.id === e?.toId)]
-      return a && b ? { at: [(a.x + b.x + CARD.w) / 2, (a.y + b.y + CARD.h) / 2], gone: false } : { at: [t.x, t.y], gone: true }
+      return a && b ? { at: [(a.x + cardWidth(a.type) / 2 + b.x + cardWidth(b.type) / 2) / 2, (a.y + b.y + CARD.h) / 2], gone: false } : { at: [t.x, t.y], gone: true }
     }
     // A task (D-260): it has no place in its kanban's px worth keeping; only whether it's still there.
     if (t.on === 'task') return { at: [t.x, t.y], gone: !tasks.some((x) => x.id === t.targetId) }

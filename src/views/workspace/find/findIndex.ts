@@ -4,7 +4,7 @@
 // tasks (D-261) by their title, notes and checklist steps, one row a task.
 import type { WithId } from '../../../data/hooks'
 import type { Piece, Workspace } from '../../../data/model'
-import { CARD, type Card } from '../../../data/cards'
+import { type Card } from '../../../data/cards'
 import type { Cell } from '../../../data/matrix'
 import type { Bounds } from '../canvas/viewStore'
 import type { Doc, DocBody } from '../../../data/documents'
@@ -24,6 +24,7 @@ import type { ListRow } from '../../../model/ownTypes'
 import type { Place } from '../canvas/goTo'
 import { cardsOn, type Place as CardPlace } from '../../../data/places'
 import { typeWord } from '../../../model/cardTypes'
+import { cardBoxOf } from '../../../model/cards'
 import { cardName, cardTexts } from '../../../model/cardName'
 
 // A text cut round a match, a document's text as read: src/model/findIndex.ts (R8).
@@ -129,7 +130,7 @@ export function findGroups(data: Data, re: RegExp, here: string): Group[] {
           // Its title first, then its fields and notes (card-types.md §8): the first that matches says where.
           const hit = cardTexts(c, listRows).find(([, text]) => matchesIn(text, re, 1).length)
           if (!hit) return []
-          const box = { x: c.x, y: c.y, w: CARD.w, h: CARD.h }
+          const box = cardBoxOf(c)
           const place: Place = { id: c.id, space: p.id, label: cardName(c), glyph: CARD_ICON, box, whole: true }
           const text = hit[0] ? `${cardName(c)} — ${hit[0]}: ${snippet(hit[1], re)}` : snippet(c.title, re)
           return [{ id: `card:${c.id}`, glyph: CARD_ICON, text, hint: typeWord(c.type), tone: c.type, dest: { kind: 'place', place, target: { kind: 'space', space: p.id, key: `card:${c.id}`, k: 0 } } }]

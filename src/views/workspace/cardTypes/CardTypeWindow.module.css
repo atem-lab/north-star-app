@@ -71,6 +71,14 @@
   gap: var(--space-2);
 }
 
+/* Where a field shows and how it looks there, side by side (D-538 step 1.5). */
+.placeLook {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
 /* A type's sign: the whole set as small buttons, the one it has pressed; wraps in its row. */
 .icons {
   display: flex;

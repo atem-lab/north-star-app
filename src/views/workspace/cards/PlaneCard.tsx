@@ -9,8 +9,11 @@
 // Also the unfolded package's band (D-239): the same face, a line tall, its name, rating, a cell per member, `− N`.
 import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from 'react'
 import { WORLD } from '../../../model/world'
-import { CARD, type Card } from '../../../data/cards'
+import type { Card } from '../../../data/cards'
 import { faceList, typeCan, typeDef } from '../../../model/cardTypes'
+import { cardWidth } from '../../../model/cards'
+import { type FaceLook } from '../../../model/faceLooks'
+import { meaningOf } from '../../../model/stage'
 import { byCategory, INDENT, type FaceRow } from '../../../model/cardInside'
 import type { Facts, Proof } from '../plane/cardFacts'
 import { CARD_TONE } from '../../../ui/foundation/cardTone'
@@ -138,23 +141,34 @@ function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, 
   // The type's face rows (D-502): its own fields that hold a value, as `label value` lines under the title. The six
   // have none, so their faces are as before.
   const def = typeDef(card.type)
-  const shown = def.face.rows.flatMap((key) => {
+  const shown = def.face.rows.flatMap((key): Shown[] => {
     const f = def.fields.find((x) => x.key === key)
     const v = card.values?.[key]
-    return f && v !== undefined && v !== '' && !(Array.isArray(v) && !v.length) ? [{ key, label: f.label, value: valueText(f.kind, v) }] : []
+    return f && v !== undefined && v !== '' && !(Array.isArray(v) && !v.length) ? [{ key, label: f.label, value: valueText(f.kind, v), raw: v, look: def.face.looks?.[key] ?? 'row', options: f.options, meaning: def.stage?.key === key ? meaningOf(def.stage, v) : undefined }] : []
   })
+  // How many lines its rows take (a field as text up to two), so the title gives way.
+  const lines = shown.reduce((n, r) => n + (r.look === 'text' ? 2 : 1), 0)
+  // The field by the badge in its look (D-538 step 1.5): a lamp lit by where its stage means it is, else lit.
+  const headKey = def.face.head
+  const headLook = headKey ? def.face.looks?.[headKey] : undefined
+  const headMeaning = headLook === 'lamp' && def.stage?.key === headKey ? meaningOf(def.stage, card.values?.[headKey!]) : undefined
   return (
     <>
       <span className={styles.head}>
         <TypeBadge type={card.type} className={styles.kind} />
-        {head && (
-          <span className={styles.status} data-clash={facts?.clash || undefined}>
-            {head}
-          </span>
-        )}
+        {head &&
+          (headLook === 'chip' ? (
+            <Chip className={styles.status} variant="kind" voice="user" scale="world" tone={CARD_TONE[card.type]}>
+              {head}
+            </Chip>
+          ) : (
+            <span className={headLook === 'lamp' ? `${styles.status} ${styles.lamp}` : styles.status} data-clash={facts?.clash || undefined} data-meaning={headLook === 'lamp' ? (headMeaning ?? 'set') : undefined}>
+              {head}
+            </span>
+          ))}
         {filling && typeCan(card.type, 'status') ? <SoftValue ch={5} /> : facts?.proof && <ProofCells proof={facts.proof} />}
       </span>
-      <p className={styles.title} data-empty={!card.title || undefined} data-lines={shown.length > 1 && !inside ? 1 : inside || tags.length || shown.length ? 2 : 3} data-inside={inside || undefined}>
+      <p className={styles.title} data-empty={!card.title || undefined} data-lines={lines > 1 && !inside ? 1 : inside || tags.length || lines ? 2 : 3} data-inside={inside || undefined}>
         {title || cardPlaceholder(card.type)}
       </p>
       {/* Folded, or its list open, it shows what's inside in their place: the rows inside are laid from the card's top
@@ -162,10 +176,7 @@ function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, 
       {shown.length > 0 && !inside && (
         <span className={styles.values}>
           {shown.map((r) => (
-            <span key={r.key} className={styles.value}>
-              <span>{r.label}</span>
-              <b>{r.value}</b>
-            </span>
+            <FaceValue key={r.key} row={r} tone={CARD_TONE[card.type]} />
           ))}
         </span>
       )}
@@ -275,7 +286,7 @@ function FullCard({ card, facts, editor, parts, rows, inPkg, features, matched, 
           </button>
         )}
       </span>
-      {tags.length > 0 && !inside && <TagChips tags={tags} />}
+      {tags.length > 0 && !inside && <TagChips tags={tags} room={cardWidth(card.type) - 3 * WORLD.cardPad - WORLD.cardEdge} />}
     </>
   )
 }
@@ -294,22 +305,84 @@ function ProofCells({ proof }: { proof: Proof }) {
   )
 }
 
+// A field on the face as its look says (card-types.md §4.2, D-538 step 1.5): `row` its label and value, `word` its value
+// alone, `chip` its value or each of several in a small box of the type's colour (three, then `+N`), `lamp` a dot before
+// it (lit by where a stage means it is: a ring not started, half under way, full done, a cross stopped), `text` its value
+// over up to two lines, `bar` a choice's places as cells, lit up to its own.
+type Shown = { key: string; label: string; value: string; raw: unknown; look: FaceLook; options?: readonly string[]; meaning?: string }
+const CHIPS_SHOWN = 3
+function FaceValue({ row, tone }: { row: Shown; tone: string }) {
+  switch (row.look) {
+    case 'word':
+      return (
+        <span className={styles.value}>
+          <b>{row.value}</b>
+        </span>
+      )
+    case 'chip': {
+      const words = Array.isArray(row.raw) ? row.raw.map(String) : [row.value]
+      return (
+        <span className={styles.chips} title={words.join(', ')}>
+          {words.slice(0, CHIPS_SHOWN).map((w) => (
+            <Chip key={w} variant="kind" voice="user" scale="world" tone={tone}>
+              {w}
+            </Chip>
+          ))}
+          {words.length > CHIPS_SHOWN && (
+            <Chip variant="kind" voice="user" scale="world" tone={tone}>
+              +{words.length - CHIPS_SHOWN}
+            </Chip>
+          )}
+        </span>
+      )
+    }
+    case 'lamp':
+      return (
+        <span className={`${styles.value} ${styles.lamp}`} data-meaning={row.meaning ?? 'set'}>
+          <b>{row.value}</b>
+        </span>
+      )
+    case 'text':
+      return <span className={styles.valueText}>{row.value}</span>
+    case 'bar': {
+      const places = row.options ?? []
+      const at = places.indexOf(String(row.raw))
+      return (
+        <span className={styles.value}>
+          <span>{row.label}</span>
+          <span className={styles.bar} role="img" aria-label={`${row.value}, ${at + 1} of ${places.length}`}>
+            {places.map((p, i) => (
+              <i key={p} data-on={i <= at || undefined} />
+            ))}
+          </span>
+        </span>
+      )
+    }
+    default:
+      return (
+        <span className={styles.value}>
+          <span>{row.label}</span>
+          <b>{row.value}</b>
+        </span>
+      )
+  }
+}
+
 // Tags as framed chips in a row (the kit's Chip at the world's size, D-326); what doesn't fit becomes `+N`. Mono is
 // 0.6 em a character. The same sizes as the CSS (D-325): --w-text-2xs (WORLD.smallText), --space-1, and the world's chip gap and card
 // padding (model/world.ts).
 const CHIP_TEXT = WORLD.smallText
 const CHIP_PAD = 4
 const CHIP_GAP = WORLD.chipGap
-const CHIP_ROOM = CARD.w - 3 * WORLD.cardPad - WORLD.cardEdge
 const chipWidth = (text: string) => text.length * CHIP_TEXT * 0.6 + CHIP_PAD * 2
-function TagChips({ tags }: { tags: string[] }) {
+function TagChips({ tags, room }: { tags: string[]; room: number }) {
   const shown: string[] = []
   let x = 0
   for (let i = 0; i < tags.length; i++) {
     const text = `#${tags[i]}`
     // Room for the `+N` chip unless this is the last tag.
     const need = chipWidth(text) + (i < tags.length - 1 ? CHIP_GAP + chipWidth(`+${tags.length - i - 1}`) : 0)
-    if (x + need > CHIP_ROOM) {
+    if (x + need > room) {
       shown.push(`+${tags.length - i}`)
       break
     }

@@ -1,6 +1,6 @@
 // Card ops (S4, D-312; docs/specs/agent-actions.md §1, §6's create_package): pure builders `(ctx, args) => Plan`, the
 // same writes data/cards.ts made before it wrapped them. Every cascade is read from the snapshot (R5), never passed in.
-import { CARD, CARD_TYPES, TITLE_MAX, type AnyType, type Card, type CardFields, type CardType } from '../model/cards'
+import { cardBoxOf, cardWidth, CARD, CARD_TYPES, TITLE_MAX, type AnyType, type Card, type CardFields, type CardType } from '../model/cards'
 import { type Edge, type EdgeKind } from '../model/edges'
 import { hasOwnList, isScored, linkKindFor, typeCan, typeDef, typeWord, holderType, shownHolder, shownSix } from '../model/cardTypes'
 import { CANVAS, kindOf, type Label } from '../model/labels'
@@ -89,8 +89,10 @@ export function createCard(ctx: OpCtx, args: CreateCardArgs): Plan {
   // may sit wholly inside one, never across its edge or name strip). The UI's own drops (`x`/`y`, `at`) stay as they were.
   const room = !w || 'near' in w || args.parts?.length ? roomOn(ctx, args.plane) : undefined
   let spot: { x: number; y: number }
+  // As wide as its type says (D-538 step 1.5).
+  const size = { w: cardWidth(type), h: CARD.h }
   if (w && 'x' in w) spot = { x: w.x, y: w.y }
-  else if (w && 'at' in w) spot = clearSpot(w.at, w.avoid ?? here)
+  else if (w && 'at' in w) spot = clearSpot(w.at, w.avoid ?? here, type)
   else if (w && 'near' in w) {
     // Right of a card, or under a heading or paragraph on the plane: a heading's cards go under it (build-06 was refused
     // for its heading). Not a sticky: a section drawn round a card tucked under one cuts it (agent-bugs 32).
@@ -98,9 +100,9 @@ export function createCard(ctx: OpCtx, args: CreateCardArgs): Plan {
     const l = c ? undefined : ctx.ws.labels.find((x) => x.id === w.near && x.pieceId === args.plane && kindOf(x) !== 'sticky' && kindOf(x) !== 'section')
     if (!c && !l) refuse(OP, `${String(w.near)} isn't a card, heading or paragraph on plane ${args.plane}`, 'name a card, heading or paragraph on that plane, or leave `where` out for the first clear spot')
     const id = (c ?? l)!.id
-    const anchor = room!.scene.things.find((t) => t.id === id)?.shown ?? (c ? { x: c.x, y: c.y, w: CARD.w, h: CARD.h } : labelBox(l!))
-    spot = nudged(besideSpot(anchor, CARD, c ? 'right' : 'below'), room!)
-  } else spot = firstClear(CARD, room!.obstacles, room!.bounds)
+    const anchor = room!.scene.things.find((t) => t.id === id)?.shown ?? (c ? cardBoxOf(c) : labelBox(l!))
+    spot = nudged(besideSpot(anchor, size, c ? 'right' : 'below'), room!)
+  } else spot = firstClear(size, room!.obstacles, room!.bounds)
   const now = ctx.now
   const ids: Record<string, string> = { [h]: id }
   const writes: Write[] = [
@@ -117,12 +119,12 @@ export function createCard(ctx: OpCtx, args: CreateCardArgs): Plan {
     ids[`${h}.link${i + 1}`] = eid
     writes.push({ coll: 'edges', id: eid, set: { fromId: from.id, fromType: from.type, toId: to.id, toType: to.type, kind: l.kind ?? linkKindFor(from.type, to.type), ...(l.label ? { label: l.label } : {}) } })
   })
-  if (room) room.obstacles.push({ ...spot, ...CARD })
+  if (room) room.obstacles.push({ ...spot, ...size })
   ;(args.parts ?? []).forEach((p, i) => {
     const part = typeof p === 'string' ? { title: p } : p
     const pid = ctx.newId()
-    const s = nudged({ x: spot.x + i * (CARD.w + GRID), y: spot.y + CARD.h + 2 * GRID }, room!)
-    room!.obstacles.push({ ...s, ...CARD })
+    const s = nudged({ x: spot.x + i * (size.w + GRID), y: spot.y + CARD.h + 2 * GRID }, room!)
+    room!.obstacles.push({ ...s, ...size })
     ids[`${h}.part${i + 1}`] = pid
     writes.push({ coll: cardColl(type), id: pid, set: { [titleField(type)]: part.title.slice(0, TITLE_MAX), pieceId: args.plane, ...s, ...data(part.fields), createdAt: now, updatedAt: now } })
     const eid = ctx.newId()

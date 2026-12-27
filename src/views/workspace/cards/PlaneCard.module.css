@@ -151,6 +151,81 @@
   text-overflow: ellipsis;
 }
 
+/* A field's looks on the face (D-538 step 1.5, card-types.md §4.2). A lamp: a dot before its word, as a status's is,
+   lit by where a stage means it is (a ring not started, half under way, full done or just set, a cross stopped). */
+.lamp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.lamp::before {
+  content: '';
+  flex: none;
+  box-sizing: border-box;
+  width: var(--dot);
+  height: var(--dot);
+  border: var(--line-w) solid var(--type-ink);
+  border-radius: var(--radius-full);
+}
+
+.lamp[data-meaning='going']::before {
+  background: linear-gradient(90deg, var(--type-ink) 50%, transparent 50%);
+}
+
+.lamp[data-meaning='done']::before,
+.lamp[data-meaning='set']::before {
+  background: var(--type-ink);
+}
+
+.lamp[data-meaning='stopped']::before {
+  content: '×';
+  width: auto;
+  height: auto;
+  border: 0;
+  color: var(--clash-ink);
+  line-height: var(--lh-none);
+}
+
+/* Its value or values in small boxes of the type's colour, on one line. */
+.chips {
+  display: flex;
+  gap: var(--w-chip-gap);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Its value alone over up to two lines. */
+.valueText {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: var(--small);
+  line-height: var(--lh-snug);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* A choice's places as cells, lit up to its own. */
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-half);
+}
+
+.bar > i {
+  box-sizing: border-box;
+  width: var(--dot);
+  height: var(--dot);
+  border: var(--line-w) solid var(--type-ink);
+}
+
+.bar > i[data-on='true'] {
+  background: var(--type-ink);
+}
+
 .title[data-lines='1'] {
   -webkit-line-clamp: 1;
 }

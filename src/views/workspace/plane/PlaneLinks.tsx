@@ -23,6 +23,7 @@ import { Console } from '../../../ui/patterns/Console'
 import { Field } from '../../../ui/primitives/Field'
 import { LINK_LABEL_MAX } from '../../../model/limits'
 import { WORLD } from '../../../model/world'
+import { cardBoxOf } from '../../../model/cards'
 
 // Each kind its own colour, all solid (D-146, D-147).
 export const linkTone = (kind: string) => `var(--link-${linkGroup(kind)})`
@@ -58,7 +59,7 @@ function exit(p: V, d: V, box: { x: number; y: number; w?: number; h?: number })
 // Each link whose two cards are both here, from edge to edge. Links between the same pair are spread square to their
 // line round the centres, the side taken from the pair (not the direction), within 80 % of a card's shorter side (D-113).
 // `boxOf` is where a card is drawn: a grown card's whole box, a folded part's row (D-225); `skip` leaves a link out.
-export function drawLinks(cards: Card[], edges: Edge[], boxOf: (c: Card) => B = (c) => ({ x: c.x, y: c.y, w: CARD.w, h: CARD.h }), skip?: (e: Edge) => boolean): Drawn[] {
+export function drawLinks(cards: Card[], edges: Edge[], boxOf: (c: Card) => B = (c) => (cardBoxOf(c)), skip?: (e: Edge) => boolean): Drawn[] {
   const byId = new Map(cards.map((c) => [c.id, c]))
   const pairs = new Map<string, Edge[]>()
   for (const e of edges) {
@@ -314,7 +315,7 @@ function LinkBar({ edge, zoom }: { edge: Edge; zoom: number }) {
 export function ghostOf(cards: Card[], linking: { from: string; to: V } | null, boxOf?: (c: Card) => B): { a: V; b: V } | null {
   const k = linking && cards.find((x) => x.id === linking.from)
   if (!k || !linking) return null
-  const c: B = boxOf ? boxOf(k) : { x: k.x, y: k.y, w: CARD.w, h: CARD.h }
+  const c: B = boxOf ? boxOf(k) : cardBoxOf(k)
   const p: V = [c.x + c.w / 2, c.y + c.h / 2]
   const len = Math.hypot(linking.to[0] - p[0], linking.to[1] - p[1])
   if (len < 1) return null

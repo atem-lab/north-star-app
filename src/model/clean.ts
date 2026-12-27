@@ -9,6 +9,7 @@ import { CARD_TYPES, PRIORITIES, VALIDATIONS, type AnyType } from './cards'
 import { AVAILABILITIES, CARD_FIELDS, CELL_KINDS, COL_W, CONFIDENCES, CRITERION_SCORES, DOC_COLS, DOC_KINDS, DOC_LIMITS, EVIDENCE_KINDS, FIELDS, OWN_KINDS, TONES, TOTALS_AS, TOTALS_AT, UNFOLDS, STANCES, HEADING_SIZES, TEXT_SCALES, DOC_VIEWS, TIMELINE_ROWS, KANBAN_ROWS, BOX_TONES } from './shapes'
 import { bytesOf as bytes } from './notes'
 import { findType, typeDef, type CardTypeDef, type TypeField } from './cardTypes'
+import { FACE_LOOKS } from './faceLooks'
 import { norm } from './words'
 import { fromCardsDoc, toCardsDoc } from './cardMove'
 import { comparesOf, fieldsMax, isOwnTypeId, OWN_FIELD_KINDS, ROW_FIELD_KINDS, pickedFrom, OWN_ROLES, OWN_TONES, FIELD_PLACES, OWN_LIST, givenFields, ROW_NAME, storedLinks, TYPE_ICONS, type CardTypeDoc } from './ownTypes'
@@ -166,6 +167,8 @@ export function cleanCardType(d: Raw, now: number) {
     fields: fields.length ? fields : undefined,
     // Each field's head in the panel (D-538), only for its fields, within OWN_TYPE_NAME_MAX.
     groups: groupsClean(d.groups, fields),
+    // Its face (D-538 step 1.5): each kept field's look, as the app reads it, and a wide card.
+    face: faceClean(d.face, fields),
     holds: yes(d.holds),
     parts: yes(d.parts),
     plan,
@@ -188,6 +191,15 @@ function groupsClean(v: unknown, fields: readonly { key?: string }[]) {
   if (!given) return undefined
   const out = Object.fromEntries(fields.flatMap((f) => { const g = f.key ? str(given[f.key], OWN_TYPE_NAME_MAX)?.trim() : undefined; return g ? [[f.key!, g]] : [] }))
   return Object.keys(out).length ? out : undefined
+}
+
+function faceClean(v: unknown, fields: readonly { key?: string }[]) {
+  const given = obj(v)
+  if (!given) return undefined
+  const looks = obj(given.looks)
+  const kept = looks ? Object.fromEntries(fields.flatMap((f) => (f.key && oneOf(looks[f.key], FACE_LOOKS) ? [[f.key, looks[f.key] as string]] : []))) : {}
+  const face = compact({ looks: Object.keys(kept).length ? kept : undefined, wide: yes(given.wide) })
+  return Object.keys(face).length ? face : undefined
 }
 
 function stageClean(v: unknown, fields: readonly { key?: string; kind?: string; options?: readonly string[] }[]) {

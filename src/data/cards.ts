@@ -4,6 +4,7 @@
 // step 2.8).
 import { a } from '../model/words'
 import { typeWord } from '../model/cardTypes'
+import { cardBoxOf } from '../model/cards'
 import { collection, doc } from './backend/firestore'
 import { db } from './store'
 import { discardNew } from './history'
@@ -15,7 +16,7 @@ import { createListRow, updateListRow } from '../ops/listRows'
 // What a card is (its types, fields, the doc → card conversion) lives in src/model/cards.ts, without Firebase (S3).
 export { ALL_TYPES, CARD_COLLECTION, CARD, TITLE_MAX, VALIDATIONS, isOnPlane } from '../model/cards'
 export type { CardType, AnyType, Validation, CardFields, Card } from '../model/cards'
-import { CARD, type AnyType, type Card, type CardFields, type CardType, type CardValue } from '../model/cards'
+import { type AnyType, type Card, type CardFields, type CardType, type CardValue } from '../model/cards'
 import { placeId } from '../model/placement'
 import { boundsOf } from '../model/layout'
 import { OWN_CARDS, type ListRow } from '../model/ownTypes'
@@ -157,7 +158,7 @@ export const cardRef = ref
 // The box round a plane's cards, in its px; null when it has none.
 export function cardBounds(cards: Card[]) {
   if (!cards.length) return null
-  return boundsOf(cards.map((c) => ({ x: c.x, y: c.y, w: CARD.w, h: CARD.h })))
+  return boundsOf(cards.map((c) => (cardBoxOf(c))))
 }
 
 // A row of a list inside a card of a workspace's own type (D-499 phase 4.2): added with its name, changed field by field,

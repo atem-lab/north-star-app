@@ -27,7 +27,7 @@ import { labelBox } from '../model/labelBox'
 import { canvasOf, MAIN } from '../model/canvases'
 import { piecesShown } from '../model/textPlace'
 import { cardsOn } from '../model/placement'
-import { CARD, isOnPlane } from '../model/cards'
+import { cardBoxOf, isOnPlane } from '../model/cards'
 import { kindOfPiece, sticks } from '../model/pieces'
 import type { WorkspaceCtx } from '../data/wsStore'
 import { agentDriving, queued } from './driving'
@@ -300,7 +300,7 @@ async function showNow(id: string, o: { plane?: string; canvas?: string; focus?:
     const v = useCanvasView.getState().planeCam
     if (!v) return
     const area = planeArea()
-    const b = { x: shown.x, y: shown.y, w: CARD.w, h: CARD.h }
+    const b = cardBoxOf(shown)
     const [sx0, sy0] = [v.ox + b.x * v.zoom, v.oy + b.y * v.zoom]
     if (sx0 >= area.x + 48 && sx0 + b.w * v.zoom <= area.x + area.w - 48 && sy0 >= 56 && sy0 + b.h * v.zoom <= area.h - 56) return
     glide(v, { ...v, ox: area.x + area.w / 2 - (b.x + b.w / 2) * v.zoom, oy: area.h / 2 - (b.y + b.h / 2) * v.zoom }, DUR.glide, (to) => useCanvasView.setState({ planeCam: to }))

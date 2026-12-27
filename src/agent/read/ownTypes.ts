@@ -43,9 +43,24 @@ const stageWords = (t: CardTypeDef) => (t.stage && !t.fixed ? ` · stage: ${t.st
 // What its cards count (D-536): worked out when read, never set.
 const countWords = (t: CardTypeDef) => (t.counts?.length ? ` · counts, worked out, never set: ${t.counts.map((c) => `${countSaidOf(c, t)} (${c.what} over ${c.over}${c.kind ? ` ${c.kind}` : ''}${c.of ? ` of ${c.of}` : ''}${c.field ? ` ${c.field}` : ''}${c.open ? ', open only' : ''})`).join(', ')}` : '')
 const short = (t: CardTypeDef) => `${t.id} ${q(t.name, 30)}${t.meaning ? ` (${q(t.meaning, 120)})` : ''}`
+// Its face (D-538 step 1.5): what stands by the badge, the rows, the foot, each with its look when not the first, and a
+// wide card; only what its own fields put there.
+function faceWords(t: CardTypeDef): string {
+  if (t.fixed) return ''
+  const label = (k: string) => t.fields.find((f) => f.key === k && !f.given)
+  const said = (k: string) => {
+    const f = label(k)
+    return f ? `${oneLine(f.label, 30)}${t.face.looks?.[k] ? ` (${t.face.looks[k]})` : ''}` : ''
+  }
+  const head = t.face.head && t.face.head !== t.stage?.key ? said(t.face.head) : ''
+  const rows = t.face.rows.map(said).filter(Boolean)
+  const foot = t.face.foot.map(said).filter(Boolean)
+  const parts = [head && `by the badge ${head}`, rows.length && `rows ${rows.join(', ')}`, foot.length && `foot ${foot.join(', ')}`, t.face.wide && 'wide'].filter(Boolean)
+  return parts.length ? ` · face: ${parts.join('; ')}` : ''
+}
 // Its own fields; those it is given are said as one thing.
 const own = (t: CardTypeDef) => t.fields.filter((f) => !f.given)
-export const typeText = (t: CardTypeDef) => `${short(t)}${t.role ? ` · like ${aType(typeOfRole(t.role)!.id)}${t.role === 'who' ? ': others are for it' : ''}` : ''}${own(t).length ? ` fields: ${own(t).map(fieldWords).join(', ')}` : ''}${t.abilities.plan ? ' · planned: priority P1|P2|P3, impact low|medium|high, effort S|M|L' : ''}${t.abilities.status ? ' · tested: fields.validation hypothesis|testing|validated|invalidated, evidence for and against' : ''}${t.abilities.holds ? ' · holds cards (fields.memberIds)' : ''}${!t.fixed && t.lists.some((l) => l.scored) ? ' · judged on must-haves (fields.criteria, at most 8; a matrix unfolds them)' : ''}${t.abilities.parts && !t.fixed ? ' · has parts (part-of links to its own type)' : ''}${stageWords(t)}${countWords(t)}${t.lists.some((l) => l.matches) ? ' · has features as a competitor does (create_competitor_feature)' : ''}${listWords(t)}${linkWords(t)}`
+export const typeText = (t: CardTypeDef) => `${short(t)}${t.role ? ` · like ${aType(typeOfRole(t.role)!.id)}${t.role === 'who' ? ': others are for it' : ''}` : ''}${own(t).length ? ` fields: ${own(t).map(fieldWords).join(', ')}` : ''}${t.abilities.plan ? ' · planned: priority P1|P2|P3, impact low|medium|high, effort S|M|L' : ''}${t.abilities.status ? ' · tested: fields.validation hypothesis|testing|validated|invalidated, evidence for and against' : ''}${t.abilities.holds ? ' · holds cards (fields.memberIds)' : ''}${!t.fixed && t.lists.some((l) => l.scored) ? ' · judged on must-haves (fields.criteria, at most 8; a matrix unfolds them)' : ''}${t.abilities.parts && !t.fixed ? ' · has parts (part-of links to its own type)' : ''}${faceWords(t)}${stageWords(t)}${countWords(t)}${t.lists.some((l) => l.matches) ? ' · has features as a competitor does (create_competitor_feature)' : ''}${listWords(t)}${linkWords(t)}`
 
 // What the map says of them: each on a line, whole; past this many tokens only what each is and its links, and `get`
 // with a type's id says the rest.
@@ -64,7 +79,8 @@ export function fieldsSaid(c: Card, own: ReadonlyMap<string, CardTypeDef>, o: { 
   if (!t) return []
   return t.fields
     // A plan or a status is said with the six's (lines.ts).
-    .filter((f) => !f.given && (o.all || t.face.rows.includes(f.key)))
+    // On its face (D-538 step 1.5): by the badge (its stage said with the six's), a row, the foot.
+    .filter((f) => !f.given && (o.all || t.face.rows.includes(f.key) || t.face.foot.includes(f.key) || (t.face.head === f.key && f.key !== t.stage?.key)))
     .flatMap((f) => {
       const v = c.values?.[f.key]
       // Money exact, with the workspace's currency (D-536): the agent compares and adds, never reads `€18K`.

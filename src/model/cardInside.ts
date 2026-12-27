@@ -153,7 +153,7 @@ export const INDENT = 10
 // A folded part's row inside its feature: where links to it end and its card tucks into.
 export function partRowBox(parent: Box, index: number, depth: number): Box {
   const left = 11 + depth * INDENT
-  return { x: parent.x + left, y: parent.y + INNER_TOP + index * PART_ROW, w: CARD.w - left - 7, h: PART_ROW }
+  return { x: parent.x + left, y: parent.y + INNER_TOP + index * PART_ROW, w: parent.w - left - 7, h: PART_ROW }
 }
 
 // An unfolded package (D-239): a frame round its members, the band that is the package over it. The whole box, band and

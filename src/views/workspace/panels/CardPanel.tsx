@@ -73,6 +73,7 @@ import { Label as UiLabel } from '../../../ui/primitives/Label'
 import { EVIDENCE_TEXT_MAX, LONG_TEXT_MAX, SOURCE_MAX, TAG_MAX, URL_MAX } from '../../../model/limits'
 import { CARD_PLACEHOLDER } from '../../../model/cardName'
 import { aType, findType, hasField, holderTypes, linkFits, ownTypes, panelOf, typeCan, typeDef, typeMap, typeWord, type PanelItem, type TypeField } from '../../../model/cardTypes'
+import { cardBoxOf, cardWidth } from '../../../model/cards'
 import { ALIGNS, alignTo, spreadTo } from '../../../model/layout'
 import { playFrom } from '../documents/playing'
 import { clock, firstName, plural, leadingNumber } from '../../../model/words'
@@ -171,7 +172,7 @@ export function CardPanel({ cards, labels = [], editor, selected, onClose }: Pan
                 onClick={() => {
                   const t = threadOn(threads, card.id)
                   if (t) openThread(t.id)
-                  else startComment({ on: 'card', targetId: card.id, planeId: planeOf(card), at: [card.x + CARD.w, card.y + CARD.h] })
+                  else startComment({ on: 'card', targetId: card.id, planeId: planeOf(card), at: [card.x + cardWidth(card.type), card.y + CARD.h] })
                 }}
               />
               {editor && <PanelAction label="change type" onClick={() => useCanvasView.setState({ retyping: card.id })} />}
@@ -266,7 +267,7 @@ function ManyInside({ cards, texts, editor }: { cards: Card[]; texts: Label[]; e
   // Everything selected with its box: cards their size, text as it's laid out (D-229). Each one's document only when
   // it's moved (drawn in the onboarding's demo, which has no Firestore, D-315).
   const items = [
-    ...cards.map((c) => ({ id: c.id, get ref() { return spotRef(wid, c) }, x: c.x, y: c.y, w: CARD.w, h: CARD.h })),
+    ...cards.map((c) => ({ id: c.id, get ref() { return spotRef(wid, c) }, ...cardBoxOf(c) })),
     ...texts.map((x) => ({ id: x.id, get ref() { return labelRef(wid, x.id) }, ...labelBox(x) })),
   ]
   // Line up and space out: model/layout.ts' maths, the same the agent's ops use (D-361).
@@ -618,7 +619,7 @@ function Title({ card, editor }: { card: Card; editor: boolean }) {
     setTyping(false)
     useCanvasView.setState({ fresh: null })
     void discardCard(wid, card)
-    bringIn(wid, plane, [c], { cards: cards.filter((x) => x.id !== card.id), places, edges }, [card.x + CARD.w / 2, card.y + CARD.h / 2])
+    bringIn(wid, plane, [c], { cards: cards.filter((x) => x.id !== card.id), places, edges }, [card.x + cardWidth(card.type) / 2, card.y + CARD.h / 2])
     useCanvasView.setState({ cardSelected: c.id, cardMulti: [] })
   }
   const done = (keep: boolean, then?: 'shut' | 'next') => {
@@ -696,7 +697,7 @@ function Title({ card, editor }: { card: Card; editor: boolean }) {
 
 // The next card of its type, a grid step right of this one (or the first clear spot past it), its title ready.
 async function makeNext(wid: string, card: Card, cards: Card[], places: Place[]) {
-  const at: [number, number] = [card.x + CARD.w + GRID + CARD.w / 2, card.y + CARD.h / 2]
+  const at: [number, number] = [card.x + cardWidth(card.type) + GRID + CARD.w / 2, card.y + CARD.h / 2]
   const id = await addCard(wid, planeOf(card), card.type as CardType, at, cardsOn(cards, places, planeOf(card)))
   useCanvasView.setState({ cardSelected: id, cardEditing: id, fresh: id, cardMulti: [] })
 }
@@ -979,7 +980,7 @@ export function CardPicker({
   const make = async (title: string) => {
     if (!makeType || !title) return
     // On the plane it's looked at on, under its spot there (D-281).
-    const id = await addCard(wid, planeOf(card), makeType, [card.x + CARD.w / 2, card.y + CARD.h * 2], cards)
+    const id = await addCard(wid, planeOf(card), makeType, [card.x + cardWidth(card.type) / 2, card.y + CARD.h * 2], cards)
     // Refused (said at the foot): nothing to pick.
     if (!id) return
     const made: Card = { id, type: makeType, pieceId: planeOf(card), title, x: 0, y: 0 }
@@ -1048,7 +1049,7 @@ export function goToCard(c: Card) {
   const v = useCanvasView.getState().planeCam
   if (!v) return
   // Where it's drawn (an unfolded package is its frame).
-  const b = onPlane.boxes().find((x) => x.id === c.id)?.box ?? { x: c.x, y: c.y, w: CARD.w, h: CARD.h }
+  const b = onPlane.boxes().find((x) => x.id === c.id)?.box ?? cardBoxOf(c)
   const a = planeArea()
   const [sx0, sy0] = [v.ox + b.x * v.zoom, v.oy + b.y * v.zoom]
   const [sx1, sy1] = [sx0 + b.w * v.zoom, sy0 + b.h * v.zoom]
@@ -1083,7 +1084,7 @@ function PlanesSection({ card, editor }: P) {
     const there = cardsOn(cards, places, plane).find((c) => c.id === card.id)
     if (!there) return
     if (plane === focus) return goToCard(there)
-    useGoTo.setState({ asked: { id: card.id, space: plane, label: card.title, glyph: '', box: { x: there.x, y: there.y, w: CARD.w, h: CARD.h }, whole: true } })
+    useGoTo.setState({ asked: { id: card.id, space: plane, label: card.title, glyph: '', box: cardBoxOf(there), whole: true } })
   }
   const off = (plane: string) => {
     if (plane === focus) useCanvasView.setState({ cardSelected: null })

@@ -20,6 +20,8 @@ export const CHOICES_MAX = 20
 export const CHOICE_MAX = 60
 // How many of a type's fields its card's face shows as rows (card-types.md §4.2), the rest in its panel.
 export const OWN_FACE_ROWS_MAX = 2
+// How many small facts its foot shows (§4.2, D-538 step 1.5): a plan's, then the fields said to stand there.
+export const OWN_FACE_FOOT_MAX = 3
 // A type's list inside (phase 4.2, card-types.md §3.3): a row's fields besides its name, and the rows one card holds.
 export const OWN_LIST_FIELDS_MAX = 6
 export const OWN_LIST_ROWS_MAX = 200

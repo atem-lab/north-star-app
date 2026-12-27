@@ -11,6 +11,7 @@ import type { WorkspaceData } from '../data/workspaceData'
 import { FOR, type Edge } from './edges'
 import { packageTree } from './cardInside'
 import { plural } from './words'
+import { valueText } from './values'
 
 export type Proof = { supports: number; contradicts: number; clash: boolean }
 // `clash`: the status and the evidence disagree (also with no evidence at all), the head in magenta.
@@ -28,7 +29,10 @@ const regionText = (regions: string[] | undefined) =>
 function valueOf(c: Card, def: CardTypeDef, key: string): string | undefined {
   const v = def.fixed ? (c as unknown as Record<string, unknown>)[key] : c.values?.[key]
   if (Array.isArray(v)) return regionText(v.map(String))
-  return v === undefined || v === null || v === '' ? undefined : String(v)
+  if (v === undefined || v === null || v === '') return undefined
+  // An own type's money and dates as its rows say them (D-538 step 1.5: by the badge or at the foot too).
+  const kind = def.fixed ? undefined : def.fields.find((f) => f.key === key)?.kind
+  return kind === 'money' || kind === 'date' ? valueText(kind, v as string | number) : String(v)
 }
 const headOf = (c: Card, def: CardTypeDef) => (def.face.head ? valueOf(c, def, def.face.head) : undefined)
 

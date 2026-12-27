@@ -1,6 +1,6 @@
 // What a plane draws, as boxes, and what lands on what (agent-bugs 6, 12): one definition for the agent's warnings
 // (changeset.ts) and the evals' noOverlaps grader, so they never disagree. Pure: no Firebase.
-import { CARD, type Card } from './cards'
+import { cardBoxOf, type Card } from './cards'
 import { cardsOn } from './placement'
 import { foldsOf, frameOf, holderOpen } from './cardInside'
 import { labelBox } from './labelBox'
@@ -21,10 +21,10 @@ export function planeBoxes(ws: PlaneWs, plane: string): Boxed[] {
   for (const c of cards) {
     if (folds.hidden.has(c.id)) continue
     if (holderOpen(c, folds)) {
-      out.push({ id: c.id, ...frameOf(c, [c.x, c.y], (folds.members.get(c.id) ?? []).map((m: Card) => ({ x: m.x, y: m.y, w: CARD.w, h: CARD.h }))), frame: true })
+      out.push({ id: c.id, ...frameOf(c, [c.x, c.y], (folds.members.get(c.id) ?? []).map((m: Card) => (cardBoxOf(m)))), frame: true })
       continue
     }
-    out.push({ id: c.id, x: c.x, y: c.y, w: CARD.w, h: CARD.h })
+    out.push({ id: c.id, ...cardBoxOf(c) })
   }
   for (const l of ws.labels.filter((x) => x.pieceId === plane)) out.push({ id: l.id, ...labelBox(l), ...(l.kind === 'section' ? { frame: true } : {}) })
   return out

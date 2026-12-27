@@ -12,6 +12,9 @@ import { OWN_CARD, SUPPLIER, SUPPLIER_CARD, knowOwnType } from '../../../gallery
 import { showOwnTypes } from '../../../model/cardTypes'
 import { ownTypeDef } from '../../../model/ownTypes'
 import type { FaceRow } from '../../../model/cardInside'
+import type { CardTypeDoc } from '../../../model/ownTypes'
+import { CARD_WIDE_W } from '../../../model/cards'
+import { factsOf } from '../../../model/cardFacts'
 
 // Cards at their plane size (200 × 100, taller when they hold something), as in a focused plane at 100 %.
 // A status for the three that have one, so each lamp shows (D-409).
@@ -56,6 +59,34 @@ const parts = [
 ]
 const members = [of('customer'), of('problem'), of('feature')]
 
+// A deal whose face is its own (D-538 step 1.5): its health a lamp by the badge, its size a bar and its notes two lines
+// as rows, its value and owner at the foot; wide, and the same type at a card's width with its looks the plainest.
+const FACED: CardTypeDoc = {
+  id: 'ct-faced', name: 'Deal', tone: 'gold', createdAt: 1,
+  fields: [
+    { key: 'health', label: 'Health', kind: 'choice', options: ['on track', 'at risk', 'lost'], show: 'head' },
+    { key: 'size', label: 'Size', kind: 'choice', options: ['S', 'M', 'L', 'XL'], show: 'face' },
+    { key: 'notes', label: 'Notes', kind: 'long', show: 'face' },
+    { key: 'value', label: 'Value', kind: 'money', show: 'foot' },
+    { key: 'owner', label: 'Owner', kind: 'text', show: 'foot' },
+  ],
+  stage: { key: 'health', means: { 'on track': 'going', lost: 'stopped' } },
+  face: { looks: { health: 'lamp', size: 'bar', notes: 'text', value: 'word' }, wide: true },
+}
+const TAGGED: CardTypeDoc = {
+  id: 'ct-tagged', name: 'Lead', tone: 'fuchsia', createdAt: 2,
+  fields: [
+    { key: 'tier', label: 'Tier', kind: 'choice', options: ['gold', 'silver'], show: 'head' },
+    { key: 'channels', label: 'Channels', kind: 'choices', options: ['email', 'phone', 'events', 'ads'], show: 'face' },
+    { key: 'city', label: 'City', kind: 'text', show: 'face' },
+  ],
+  face: { looks: { tier: 'chip', channels: 'chip', city: 'word' } },
+}
+const FACED_CARDS = [
+  { id: 'fd-1', type: 'ct-faced', title: 'Acme lunch for 40', pieceId: 'p', x: 0, y: 0, values: { health: 'on track', size: 'L', notes: 'Wants a trial week first, then a monthly order for the whole floor.', value: 18000, owner: 'Ada' } },
+  { id: 'fd-2', type: 'ct-tagged', title: 'Bakery Lenz', pieceId: 'p', x: 0, y: 0, values: { tier: 'gold', channels: ['email', 'events', 'ads', 'phone'], city: 'Köln' } },
+] as unknown as Card[]
+
 export default example({
   name: 'PlaneCard',
   place: 'canvas/cards',
@@ -99,6 +130,17 @@ export default example({
         card({ ...SUPPLIER_CARD, x: 0, y: 0 }, { facts: undefined, features: products }),
         card({ ...SUPPLIER_CARD, id: 'o-lenz-open', x: 0, y: 0 }, { facts: undefined, features: products, open: true }, openHeight(byCategory(products, order))),
       ])
+    },
+    'an own type’s face: by the badge, rows and foot in their looks, wide (D-538)': () => {
+      showOwnTypes([ownTypeDef(FACED), ownTypeDef(TAGGED)])
+      const facts = factsOf(FACED_CARDS, { evidence: [], competitorFeatures: [], edges: [] })
+      return grid(
+        FACED_CARDS.map((c) => (
+          <div key={c.id} style={{ ...at(), width: c.id === 'fd-1' ? CARD_WIDE_W : CARD.w }}>
+            <PlaneCard card={c} facts={facts.get(c.id)} detail="full" editor parts={0} matched={NONE} open={false} style={{ position: 'absolute', inset: 0 }} />
+          </div>
+        )),
+      )
     },
     'a feature, folded': () => grid(card(of('feature', { folded: true }), { parts: 3, rows: parts }, foldedHeight(parts.length))),
     'a feature with parts, out': () => grid(card(of('feature'), { parts: 3 })),

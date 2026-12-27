@@ -345,11 +345,11 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'card-types', v: 12, format: 'lesson', roles: ALL, area: 'planes', since: 'D-499, D-517, D-522, D-523, D-525, D-530, D-536, D-538',
+    id: 'card-types', v: 13, format: 'lesson', roles: ALL, area: 'planes', since: 'D-499, D-517, D-522, D-523, D-525, D-530, D-536, D-538',
     trigger: [{ event: 'types-open' }],
     pages: [
       { title: 'Kinds of card', tab: 'types', body: "Each card is of a type: its name, colour, fields and what it can do. They come in bundles, and the ones made here sit under them.", scene: 'kind-types' },
-      { roles: EDITORS, title: 'Make your own', tab: 'own', body: '`+ new type` names one, or `describe it` and the agent shows you one first. Give it a colour, a sign and fields: words, numbers, money, dates, a link, one choice or several. A change reaches every card of it.', scene: 'card-type-make' },
+      { roles: EDITORS, title: 'Make your own', tab: 'own', body: '`+ new type` names one, or `describe it` and the agent shows one. Give it a colour, a sign and fields; each shows by the badge, as a row, at the foot or in its panel. `wide cards` give room.', scene: 'card-type-make' },
       { roles: EDITORS, title: 'What you do here', tab: 'uses', body: "Tick what the workspace is for: test an idea, build and ship, learn from people, sell. Each brings its bundle; unticked, its types with no cards go. `+ bring types in` takes ones you kept.", scene: 'card-type-bring' },
       { roles: EDITORS, title: 'What it can do', tab: 'can do', body: '`holds cards` lets its cards hold others, as a package does; `has parts` makes them of smaller ones. `a list inside` gives each card rows, each `compared with` a card of another type; `judged on`, must-haves a matrix scores.', scene: 'card-type-abilities' },
       { roles: EDITORS, title: 'Where they are, what they count', tab: 'count', body: 'Tick `its stage` under a choice field: its card shows where it is and for how long. `what it counts` works numbers out from linked, held or listed cards, open ones, sums of money; press one to see them.', scene: 'card-type-count' },

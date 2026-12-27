@@ -139,6 +139,7 @@ export default example({
     'one with parts (D-536 step 4): made of smaller ones': () => <Editable first="ct-deal" start={[{ ...DEAL, parts: true }, ACCOUNT]} />,
     'one with several values and a site (D-538)': () => <Editable first="ct-lead" start={[LEAD]} cards={[LEAD_CARD]} />,
     'one judged on must-haves (D-538)': () => <Editable first="ct-lead" start={[{ ...LEAD, judged: true }]} cards={[{ ...LEAD_CARD, criteria: [{ id: 'noon', text: 'Ready by noon' }] } as unknown as Card]} />,
+    'one whose face is its own: places, looks, wide (D-538)': () => <Editable first="ct-deal" start={[{ ...DEAL, fields: DEAL.fields!.map((f) => (f.key === 'worth' ? { ...f, show: 'foot' as const } : f.key === 'closes' ? { ...f, show: 'head' as const } : f)), face: { looks: { stage: 'bar', closes: 'word', worth: 'word' }, wide: true } }]} cards={[DEAL_CARD]} />,
     'a type written by hand, read safely': () => <Editable first="ct-revenue" start={[CRAFTED]} />,
   },
 })

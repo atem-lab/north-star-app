@@ -5,7 +5,8 @@
 // shown in its panel, and, switched on (phase 4), holding cards as a package does (`holds`, its members in
 // `memberIds`), being rated with a plan
 // (`plan`), being tested with evidence (`tested`) or being like one of the six (`role`); no parts. Pure: no Firebase.
-import type { CardTypeDef, TypeField, TypeList, TypeRelation } from './cardTypes'
+import { type CardTypeDef, type TypeField, type TypeList, type TypeRelation } from './cardTypes'
+import { FACE_LOOKS, looksFor, type FaceLook } from './faceLooks'
 import type { AnyType } from './cards'
 import { FOUNDER_PACK, TESTED_STAGE } from './packs/founder'
 import { stageOf, type StoredStage } from './stage'
@@ -14,7 +15,7 @@ import { isBundleId } from './packs'
 import { FEATURE_EFFORTS, FEATURE_IMPACTS, FEATURE_PRIORITIES, VALIDATIONS } from './cardValues'
 import { LINK_KINDS, linkLabel, type KnownKind } from './edges'
 import { flat, kept, norm } from './words'
-import { ID_MAX, OWN_FACE_ROWS_MAX, OWN_LINKS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_ID_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX } from './limits'
+import { ID_MAX, OWN_FACE_FOOT_MAX, OWN_FACE_ROWS_MAX, OWN_LINKS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_ID_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX } from './limits'
 
 // The colours a workspace's types take (D-499: six of their own, the six's stay theirs), as tokens (`--type-<tone>`).
 export const OWN_TONES = ['gold', 'lime', 'fuchsia', 'sand', 'slate', 'chalk'] as const
@@ -37,8 +38,9 @@ export const TYPE_ICONS = ['star', 'coin', 'scale', 'flag', 'warn', 'box', 'truc
 export type TypeIconName = (typeof TYPE_ICONS)[number]
 export const isTypeIcon = (v: unknown): v is TypeIconName => (TYPE_ICONS as readonly unknown[]).includes(v)
 
-// Where a field shows (§4.2): as a row on the card's face, or only in its panel.
-export const FIELD_PLACES = ['face', 'panel'] as const
+// Where a field shows (§4.2, D-538 step 1.5): beside the badge (`head`, one field), as a row on the card's face, as a
+// small fact at its foot, or only in its panel.
+export const FIELD_PLACES = ['head', 'face', 'foot', 'panel'] as const
 export type FieldPlace = (typeof FIELD_PLACES)[number]
 
 // What a planned type's cards are rated by (§3.3, D-523): a feature's own three, read from the same lists, so decks, the
@@ -86,6 +88,9 @@ export type CardTypeDoc = {
   // The head each field stands under in its card's panel (D-538), a field's key → its group; one map on the type, since
   // on each field the rules would check it 24 times, past what a rule may cost.
   groups?: Record<string, string>
+  // Its card's face (D-538 step 1.5): each shown field's look, a field's key → its look (looksFor), and a wide card; one
+  // map on the type, as `groups`.
+  face?: StoredFace
   // It holds other cards as a package does (phase 4, §3.3): members picked in its panel, folded into it or laid out.
   holds?: boolean
   // Its cards have parts of their own type (D-536 step 4, as the six's do, D-226): `part of` links, a tree folded inside.
@@ -119,7 +124,9 @@ export type CardTypeDoc = {
 export type StoredField = { key: string; label: string; kind: string; options?: string[]; show?: FieldPlace }
 // A field as the ops hold it while they change a type: with its group (D-538), which is stored on the type, `groups`
 // (storedGroups), never on the field.
-export type HeldField = StoredField & { group?: string }
+export type HeldField = StoredField & { group?: string; look?: FaceLook }
+// A type's face as stored (D-538 step 1.5): looks by a field's key, and whether its cards are wide.
+export type StoredFace = { looks?: Record<string, string>; wide?: boolean }
 
 // A type's list inside as stored (phase 4.2): what a row is called (one, many), its fields besides its name (the kinds a
 // type's fields have; no `show`, a row shows in its card's panel and face whole), the choice field it is grouped by.
@@ -264,9 +271,16 @@ export function optionsOf(v: unknown): string[] {
 const storedFields = (d: CardTypeDoc): StoredField[] => (Array.isArray(d.fields) ? d.fields : []).filter((f): f is StoredField => !!f && typeof f === 'object').slice(0, OWN_TYPE_FIELDS_MAX)
 
 // Fields as the ops hold them, written as stored (D-538): their groups taken off them into the type's `groups`.
-export function storedGroups(fields: readonly HeldField[]): { fields: StoredField[]; groups?: Record<string, string> } {
+// Their looks (D-538 step 1.5) likewise into `looks`, the face's map, kept only where the field shows in that look.
+export function storedGroups(fields: readonly HeldField[]): { fields: StoredField[]; groups?: Record<string, string>; looks?: Record<string, FaceLook> } {
   const groups = Object.fromEntries(fields.flatMap((f) => (f.group ? [[f.key, f.group]] : [])))
-  return { fields: fields.map(({ group: _group, ...f }) => f), ...(Object.keys(groups).length ? { groups } : {}) }
+  const looks = Object.fromEntries(fields.flatMap((f) => (f.look && looksFor(f.kind, f.show ?? 'panel').includes(f.look) ? [[f.key, f.look]] : [])))
+  return { fields: fields.map(({ group: _group, look: _look, ...f }) => f), ...(Object.keys(groups).length ? { groups } : {}), ...(Object.keys(looks).length ? { looks } : {}) }
+}
+// A field's look as stored (D-538 step 1.5), if it is one.
+export const lookOf = (d: Pick<CardTypeDoc, 'face'>, key: string): FaceLook | undefined => {
+  const v = d.face && typeof d.face === 'object' && d.face.looks && typeof d.face.looks === 'object' ? (d.face.looks as Record<string, unknown>)[key] : undefined
+  return (FACE_LOOKS as readonly unknown[]).includes(v) ? (v as FaceLook) : undefined
 }
 
 // What a judged type's cards are judged on (D-538 step 1.3): a feature's must-haves (D-133), the same list on any type,
@@ -311,6 +325,19 @@ function faceRows(d: CardTypeDoc, except?: string): string[] {
   const fields = storedFields(d).filter((f) => isFieldKey(f.key) && f.key !== except)
   const said = fields.some((f) => f.show)
   return (said ? fields.filter((f) => f.show === 'face') : fields).slice(0, OWN_FACE_ROWS_MAX).map((f) => f.key)
+}
+
+// The fields its card's face shows at its foot (D-538 step 1.5), those said to, after what its plan puts there, all of
+// them at most OWN_FACE_FOOT_MAX; and the one said to stand by the badge, when nothing it is given stands there and its
+// kind can (looksFor).
+function footFields(d: CardTypeDoc, mine: readonly TypeField[], taken: number): string[] {
+  const said = new Set(storedFields(d).filter((f) => f.show === 'foot').map((f) => f.key))
+  return mine.filter((f) => said.has(f.key)).slice(0, Math.max(0, OWN_FACE_FOOT_MAX - taken)).map((f) => f.key)
+}
+function headField(d: CardTypeDoc, mine: readonly TypeField[]): string | undefined {
+  const said = storedFields(d).find((f) => f.show === 'head')?.key
+  const f = mine.find((x) => x.key === said)
+  return f && looksFor(f.kind, 'head').length ? f.key : undefined
 }
 
 // A field's kind may turn only where every value it holds still reads (card-types.md §5.3, step 3.4): text and long
@@ -392,12 +419,33 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     // The status by the badge as a problem's, the plan where a feature's is: the priority there unless a status is, the
     // rest at the foot.
     // A stage with nothing else by the badge stands there itself (D-536), and not again as a row.
-    face: { ...(tested ? { head: 'validation' } : planned ? { head: 'priority' } : stage ? { head: stage.key } : {}), rows: faceRows(d, tested || planned ? undefined : stage?.key).filter((k) => mine.some((f) => f.key === k)), foot: planned ? [...(tested ? ['priority'] : []), 'impact', 'effort'] : [], ...(planned && tested ? { looks: { priority: 'word' as const } } : {}) },
+    // A field said to stand there (D-538 step 1.5) takes the stage's place, the stage then where it is said to show.
+    face: faceOf(d, mine, tested, planned, stage?.key),
     // Its fields, then its list and what it holds (§4.3: the type's own, then the abilities').
     panel: [...(tested ? (['status', 'evidence'] as const) : []), ...(planned ? [{ section: 'plan', fields: PLAN_KEYS }] : []), ...fieldSections(mine), ...(matched ? ([`list:${matched.key}`] as const) : []), ...(list ? ([`list:${OWN_LIST}`] as const) : []), ...(judged ? ([`list:${JUDGED_LIST.key}`] as const) : []), ...(d.holds === true ? (['holds'] as const) : []), ...(d.parts === true ? ([{ take: [{ kinds: ['part-of'], other: d.id as AnyType }] }, 'parts'] as const) : [])],
     otherLinks: 'links',
     relations: linksOf(d, plural),
   }
+}
+
+// Its face (§4.2): by the badge the status as a problem's, the plan's priority where a feature's is, else the field said,
+// else its stage; rows; the foot the plan's, then the fields said; each shown field's look where it fits (looksFor), the
+// plan's priority a word beside a status; wide when said (D-538 step 1.5).
+function faceOf(d: CardTypeDoc, mine: readonly TypeField[], tested: boolean, planned: boolean, stage: string | undefined): CardTypeDef['face'] {
+  const said = tested || planned ? undefined : headField(d, mine)
+  const head = tested ? 'validation' : planned ? 'priority' : (said ?? stage)
+  const rows = faceRows(d, head).filter((k) => mine.some((f) => f.key === k))
+  const given = planned ? [...(tested ? ['priority'] : []), 'impact', 'effort'] : []
+  const foot = [...given, ...footFields(d, mine, given.length)]
+  const looks: Record<string, FaceLook> = planned && tested ? { priority: 'word' } : {}
+  const at = (key: string) => (key === said ? 'head' : rows.includes(key) ? 'face' : foot.includes(key) ? 'foot' : undefined)
+  for (const f of mine) {
+    const look = lookOf(d, f.key)
+    const place = at(f.key)
+    if (look && place && looksFor(f.kind, place).includes(look)) looks[f.key] = look
+  }
+  const wide = !!d.face && typeof d.face === 'object' && d.face.wide === true
+  return { ...(head ? { head } : {}), rows, foot, ...(Object.keys(looks).length ? { looks } : {}), ...(wide ? { wide } : {}) }
 }
 
 // A type's links as stored, read as the app reads them (linksOf: a crafted entry left out): what its changes start from,

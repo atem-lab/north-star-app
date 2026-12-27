@@ -7,7 +7,7 @@
 // Pure (no DOM, no Firebase), but outside src/agent/read because it reads tokens.ts' palette: the SVG goes to env.render (the browser's canvas, or resvg in the evals) to become a PNG. The colours
 // are tokens.ts' dark palette (WebGL's mirror of tokens.css), never raw values here.
 import { colors } from '../styles/tokens'
-import { CARD, type Card } from '../model/cards'
+import { cardBoxOf, type Card } from '../model/cards'
 import { cardsOn } from '../model/placement'
 import { foldsOf, frameOf, holderOpen } from '../model/cardInside'
 import { labelBox } from '../model/labelBox'
@@ -60,10 +60,10 @@ export function planePicture(ws: ReadWs, ids: Ids, planeId: string): Picture | n
   const boxes: { c: Card; box: Box }[] = []
   for (const c of shown) {
     if (holderOpen(c, folds)) {
-      frames.push({ id: c.id, box: frameOf(c, [c.x, c.y], (folds.members.get(c.id) ?? []).map((m: Card) => ({ x: m.x, y: m.y, w: CARD.w, h: CARD.h }))), name: c.title ?? '' })
+      frames.push({ id: c.id, box: frameOf(c, [c.x, c.y], (folds.members.get(c.id) ?? []).map((m: Card) => (cardBoxOf(m)))), name: c.title ?? '' })
       continue
     }
-    boxes.push({ c, box: { x: c.x, y: c.y, w: CARD.w, h: CARD.h } })
+    boxes.push({ c, box: cardBoxOf(c) })
   }
   const labels = ws.labels.filter((l) => l.pieceId === plane.id)
   // A plane has no edge for its content: the app fits whatever is on it into the plane's window, on the canvas and in

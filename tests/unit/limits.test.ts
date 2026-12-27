@@ -131,6 +131,7 @@ const CLIENT_ONLY: Partial<Record<keyof typeof L, string>> = {
   CHOICES_MAX: "a card's values in a field of several, inside its values map: rules can't loop over a map (the app cleans them, ops/ownCards.ts, model/clean.ts)",
   CHOICE_MAX: "one of a card's values in a field of several, inside its values map (the app cleans them)",
   OWN_FACE_ROWS_MAX: "a field's place, inside the fields list: the app keeps it (ownTypes.ts)",
+  OWN_FACE_FOOT_MAX: "a field's place, inside the fields list: the app keeps it (ownTypes.ts)",
   OWN_LINKS_MAX: "a type's links: no room in what its rule may cost (validCardType); the app's reader holds it (ownTypes.ts' linksOf)",
   OWN_COUNTS_MAX: "what a type counts (D-536) is named, not checked, as `holds` is: the app's reader holds it (counts.ts' countsOf)",
   COUNT_WORDS_MAX: "a count's words: read by counts.ts' countsOf, as the rest of a count",

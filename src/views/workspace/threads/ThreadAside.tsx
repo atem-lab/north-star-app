@@ -24,6 +24,7 @@ import { CardFace } from '../cards/CardFace'
 import { useWs } from '../canvas/context'
 import { myUid, usePersonColor, type ThreadThing } from './Threads'
 import styles from './ThreadAside.module.css'
+import { cardBoxOf, cardWidth } from '../../../model/cards'
 
 // How much of the plane the picture of a card's neighbourhood shows, in cards.
 const VIEW = { w: 2.3, h: 3.4 }
@@ -49,12 +50,12 @@ export function ThreadAside({ wid, thread, draft, thing, where, channel, onShow 
     const h = CARD.h * VIEW.h
     // Round the card, but never further out than the plane's cards go (by a margin): a card in a corner of its plane
     // has its neighbours beside it, not an empty half.
-    const all = boundsOf(here.map((c) => ({ x: c.x, y: c.y, w: CARD.w, h: CARD.h })))
+    const all = boundsOf(here.map((c) => (cardBoxOf(c))))
     const edge = CARD.h / 2
     const within = (at: number, size: number, from: number, len: number) => (len + 2 * edge <= size ? from + len / 2 - size / 2 : Math.min(Math.max(at, from - edge), from + len + edge - size))
-    const x = within(it.x + CARD.w / 2 - w / 2, w, all.x, all.w)
+    const x = within(it.x + cardWidth(it.type) / 2 - w / 2, w, all.x, all.w)
     const y = within(it.y + CARD.h / 2 - h / 2, h, all.y, all.h)
-    return { it, x, y, w, h, cards: here.filter((c) => c.x < x + w && c.x + CARD.w > x && c.y < y + h && c.y + CARD.h > y) }
+    return { it, x, y, w, h, cards: here.filter((c) => c.x < x + w && c.x + cardWidth(c.type) > x && c.y < y + h && c.y + CARD.h > y) }
   }, [on, cards, places])
   const boxes = useMemo(() => (on?.on === 'plane' ? pieces.map((p) => ({ id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, tone: PIECE_TONE[kindOfPiece(p)] })) : []), [on, pieces])
   const b = boxes.length ? boundsOf(boxes) : null
@@ -74,13 +75,13 @@ export function ThreadAside({ wid, thread, draft, thing, where, channel, onShow 
             <button /* kit-ok: a picture of where the thing is that goes there */ {...mapProps} data-near>
               <svg /* kit-ok: a picture, not an icon: what a conversation is about, small */ viewBox={`${near.x} ${near.y} ${near.w} ${near.h}`} style={{ aspectRatio: `${near.w} / ${near.h}` }} aria-hidden>
                 {near.cards.map((c) => (
-                  <foreignObject key={c.id} x={c.x} y={c.y} width={CARD.w} height={CARD.h}>
+                  <foreignObject key={c.id} x={c.x} y={c.y} width={cardWidth(c.type)} height={CARD.h}>
                     <CardFace tone={CARD_TONE[c.type]} tint bare dim={c !== near.it} className={styles.mini}>
                       {c.title || c.type}
                     </CardFace>
                   </foreignObject>
                 ))}
-                <rect className={styles.ring} x={near.it.x - ring} y={near.it.y - ring} width={CARD.w + 2 * ring} height={CARD.h + 2 * ring} rx={2 * ring} style={{ '--tone': CARD_TONE[near.it.type] } as CSSProperties} />
+                <rect className={styles.ring} x={near.it.x - ring} y={near.it.y - ring} width={cardWidth(near.it.type) + 2 * ring} height={CARD.h + 2 * ring} rx={2 * ring} style={{ '--tone': CARD_TONE[near.it.type] } as CSSProperties} />
               </svg>
             </button>
           ) : (

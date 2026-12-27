@@ -4,13 +4,14 @@
 // While you follow someone their view leads (D-193).
 import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CARD, type Card } from '../../../data/cards'
+import { type Card } from '../../../data/cards'
 import { planeOf } from '../../../data/places'
 import { usePresence } from '../../../data/presence'
 import { DUR, easeInOut } from '../../../ui/foundation/motion'
 import { onSheetEdges, takeTheRide } from '../../../ui/foundation/sheet'
 import { onPlane } from './selection'
 import { glide, headedTo, planeArea, useCanvasView, type PlaneCam } from './viewStore'
+import { cardBoxOf } from '../../../model/cards'
 
 const near = (a: PlaneCam, b: PlaneCam) => Math.abs(a.ox - b.ox) < 1 && Math.abs(a.oy - b.oy) < 1 && a.zoom === b.zoom
 
@@ -56,7 +57,7 @@ export function useOpenedInMiddle(card: Card | undefined) {
       if (last?.id === card.id && !ours) return
       // Gone to by something else (the finder, a place): that's where the view is now, nothing to go back to.
       const home = ours ? last.home : way ? null : go
-      const b = onPlane.boxes().find((x) => x.id === card.id)?.box ?? { x: card.x, y: card.y, w: CARD.w, h: CARD.h }
+      const b = onPlane.boxes().find((x) => x.id === card.id)?.box ?? cardBoxOf(card)
       const a = planeArea()
       const at = { zoom: go.zoom, ox: Math.round(a.x + a.w / 2 - (b.x + b.w / 2) * go.zoom), oy: Math.round(a.h / 2 - (b.y + b.h / 2) * go.zoom) }
       // Put down by a drag: it stays where it was put, only clear of what docked over it.

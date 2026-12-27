@@ -23,9 +23,11 @@ export const RELEASES: readonly Release[] = [
   {
     id: '2026-12-25-several-values',
     date: '2026-12-25',
-    title: 'Fields and must-haves for any type',
+    title: 'Fields, must-haves and faces for any type',
     items: [
       // D-538 step 1.1: a made type's field may hold several values, or a web address; a plane's filter narrows by them.
+      // D-538 step 1.5: a made type's face: each field by the badge, a row or the foot, in a look; wide cards.
+      { title: 'A face of your own', tab: 'face', line: 'Your types show each field by the badge, as a row or at the foot: a word, box, lamp or bar. And `wide cards`.', scene: 'card-type-make', lessons: ['card-types'] },
       // D-538 step 1.4: a made type's list compared with another type, each row ≈ one of its cards.
       { title: 'Compared with, for any list', tab: 'compared', line: 'A list inside a type you made can be `compared with` another type: each row matches one of its cards, and that card lists them.', scene: 'card-type-abilities', lessons: ['card-types'] },
       // D-538 step 1.3: any made type judged on must-haves, as a feature is.

@@ -1,6 +1,6 @@
 // A space (the canvas or a plane) as the person reads it: its sections, each holding what lies wholly inside it, and
 // everything in reading order (top to bottom, then left to right). The map and `view` both list a space this way.
-import { CARD, type Card } from '../../model/cards'
+import { cardBoxOf, type Card } from '../../model/cards'
 import { CANVAS, kindOf, type Label } from '../../model/labels'
 import { labelBox } from '../../model/labelBox'
 import { inside, piecesShown, type Box } from '../../model/textPlace'
@@ -35,7 +35,7 @@ export function planeNodes(ws: ReadWs, plane: string): Node[] {
   const d = derive(ws)
   const cards = (d.onPlane.get(plane) ?? []).filter((c) => !d.folds.hidden.has(c.id))
   const items: Node[] = [
-    ...cards.map((c): Node => ({ kind: 'card', card: c, box: { x: c.x, y: c.y, w: CARD.w, h: CARD.h } })),
+    ...cards.map((c): Node => ({ kind: 'card', card: c, box: cardBoxOf(c) })),
     ...ws.labels.filter((l) => l.pieceId === plane).map((l): Node => (kindOf(l) === 'section' ? { kind: 'section', label: l, box: labelBox(l), children: [] } : { kind: 'text', label: l, box: labelBox(l) })),
   ]
   return tree(items)
