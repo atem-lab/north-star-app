@@ -29,9 +29,9 @@ import { mayShoot, newestShot, SHOTS_MAX, type Shot } from '../../src/model/shot
 import type { Deps as AgentDeps } from './agent/serve'
 import { lookAt, LookError, LOOKS_PER_DAY, mayLookNow, readAddress } from './link.js'
 import { readPicture, readShotAsk, refusalOf, ShotError, SHOTS_PER_DAY, SHOTS_PER_MINUTE, type ShotAsk, type ShotPicture } from './shots.js'
-import { callerKey, inboxOf, mayAsk } from './caller.js'
+import { callerKeys, inboxOf, mayAsk } from './caller.js'
 import { accountOf, LINK_KEPT_MS, makeCode, OtherWay, takeCode } from './signInLink.js'
-import { mayResend, codeLink, isAddress, ownLink, readSignInAsk, SIGN_IN_A_DAY, SignInError, signInMail, type SignInMail } from './signInMail.js'
+import { mayResend, codeLink, isAddress, readSignInAsk, SIGN_IN_A_DAY, SignInError, signInMail, type SignInMail } from './signInMail.js'
 import { type Lang, langOf, readWaitlistBody, WaitlistError, waitlistNotice, type WaitlistEntry } from './waitlist.js'
 
 initializeApp()
@@ -41,8 +41,7 @@ const AI_KEY_SECRET = defineSecret('AI_KEY_SECRET')
 // OPENAI_API_BASE is set only in functions/.env.local, for emulator tests against a fake OpenAI; never deployed.
 const OPENAI = process.env.OPENAI_API_BASE ?? 'https://api.openai.com/v1'
 // The app (north-star.atem-lab.com, D-430), the site (atem-lab.com: the waitlist) and local dev servers.
-// atahankilc.github.io only until the repo's move to the atem-lab org is live.
-const ORIGINS = [/^https:\/\/(www\.|north-star\.)?atem-lab\.com$/, /^https:\/\/atahankilc\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1):\d+$/]
+const ORIGINS = [/^https:\/\/(www\.|north-star\.)?atem-lab\.com$/, /^http:\/\/(localhost|127\.0\.0\.1):\d+$/]
 
 type AiConfig = { hasKey?: boolean; keyHint?: string; access?: Access; allowed?: string[]; allowedModels?: string[]; limits?: { person?: number; total?: number } }
 
@@ -606,12 +605,17 @@ async function underLimit(what: string, max: number): Promise<boolean> {
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex')
 
 // What one caller may ask without signing in: counted by a keyed hash of their address, gone with the day counters.
-async function underCaller(what: string, req: Parameters<typeof callerKey>[0], most: { hour: number; day: number }): Promise<boolean> {
-  const ref = db().doc(`limits/from_${what}_${callerKey(req, RESEND_API_KEY.value())}`)
+async function underCaller(what: string, req: Parameters<typeof callerKeys>[0], most: { hour: number; day: number }): Promise<boolean> {
+  const { line, net } = callerKeys(req, RESEND_API_KEY.value())
+  // A whole network: three lines' worth.
+  const counted = [{ ref: db().doc(`limits/from_${what}_${line}`), most }, ...(net ? [{ ref: db().doc(`limits/from_${what}_${net}`), most: { hour: most.hour * 3, day: most.day * 3 } }] : [])]
   return db().runTransaction(async (tx) => {
-    const { ok, kept } = mayAsk(((await tx.get(ref)).data()?.times as number[] | undefined) ?? [], Date.now(), most)
-    if (ok) tx.set(ref, { times: [...kept, Date.now()], at: Date.now() })
-    return ok
+    const was = await tx.getAll(...counted.map((c) => c.ref))
+    const now = Date.now()
+    const asked = counted.map((c, i) => mayAsk((was[i].data()?.times as number[] | undefined) ?? [], now, c.most))
+    if (!asked.every((a) => a.ok)) return false
+    counted.forEach((c, i) => tx.set(c.ref, { times: [...asked[i].kept, now], at: now }))
+    return true
   })
 }
 const FORMS_FROM_ONE = { hour: 5, day: 10 }
@@ -649,7 +653,7 @@ const LINKS_FROM_ONE = { hour: 20, day: 60 }
 export const sendSignInLink = onCall({ cors: ORIGINS, maxInstances: 4, secrets: [RESEND_API_KEY] }, async (req) => {
   let ask
   try {
-    ask = readSignInAsk(req.data)
+    ask = readSignInAsk(req.data, process.env.FUNCTIONS_EMULATOR === 'true')
   } catch (e) {
     if (e instanceof SignInError) throw new HttpsError('invalid-argument', e.message)
     throw e
@@ -666,8 +670,7 @@ export const sendSignInLink = onCall({ cors: ORIGINS, maxInstances: 4, secrets: 
   if (!may || !(await underLimit('signin', SIGN_IN_A_DAY))) throw new HttpsError('resource-exhausted', BUSY_NOW)
   let link: string
   try {
-    // A page from before D-537 can only use Firebase's code; it asks without `own`.
-    link = ask.own ? codeLink(await makeCode(db(), ask.email), ask.url) : ownLink(await getAuth().generateSignInWithEmailLink(ask.email, { url: ask.url, handleCodeInApp: true }), ask.url)
+    link = codeLink(await makeCode(db(), ask.email), ask.url)
   } catch (e) {
     logger.error('sign-in link not made', { code: (e as { code?: string }).code })
     throw new HttpsError('internal', LINK_NOT_SENT)
@@ -678,9 +681,12 @@ export const sendSignInLink = onCall({ cors: ORIGINS, maxInstances: 4, secrets: 
 
 // The link opened: its code used up, the address's account found or made, and a token the browser signs in with. Runs as the
 // one service account that may sign such tokens.
-export const useSignInLink = onCall({ cors: ORIGINS, maxInstances: 4, serviceAccount: `firebase-adminsdk-fbsvc@${PROJECT}.iam.gserviceaccount.com` }, async (req) => {
+// More than an office opens; a code can't be guessed anyway, this only keeps the asking cheap.
+const OPENED_FROM_ONE = { hour: 60, day: 200 }
+export const useSignInLink = onCall({ cors: ORIGINS, maxInstances: 4, secrets: [RESEND_API_KEY], serviceAccount: `firebase-adminsdk-fbsvc@${PROJECT}.iam.gserviceaccount.com` }, async (req) => {
   const { code, email } = (req.data ?? {}) as { code?: unknown; email?: unknown }
   if (typeof email !== 'string' || !isAddress(email)) throw new HttpsError('invalid-argument', 'That address doesn’t look right.', { why: 'wrong' })
+  if (!(await underCaller('open', req.rawRequest, OPENED_FROM_ONE))) throw new HttpsError('resource-exhausted', 'Too many tries just now. Try again later.')
   const took = await takeCode(db(), code, email)
   if (took === 'wrong') throw new HttpsError('invalid-argument', 'That’s not the address the link was sent to.', { why: 'wrong' })
   if (took === 'old') throw new HttpsError('failed-precondition', 'This link has been used or is too old. Send a new one.')

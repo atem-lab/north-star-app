@@ -49,13 +49,21 @@ const found = (auth: Auth, email: string): Promise<UserRecord | null> =>
 
 // The account of whoever holds this address, which opening the link has just proved. One nobody ever proved is not
 // theirs: made with a password (the app has none), it goes; made by another way in, that way stays the one to use.
-export async function accountOf(auth: Auth, email: string): Promise<string> {
+export async function accountOf(auth: Auth, email: string, again = true): Promise<string> {
   const was = await found(auth, email)
   if (was?.disabled) throw new OtherWay('This account is switched off.')
   if (was?.emailVerified) return was.uid
   if (was) {
     if (was.providerData.some((p) => p.providerId !== 'password')) throw new OtherWay('You’ve signed in with this address another way before. Use that way.')
+    // Looked at once more right before: signed in another way this very moment, it is a person's now.
+    if ((await found(auth, email))?.emailVerified) return accountOf(auth, email, false)
     await auth.deleteUser(was.uid)
   }
-  return (await auth.createUser({ email, emailVerified: true })).uid
+  try {
+    return (await auth.createUser({ email, emailVerified: true })).uid
+  } catch (e) {
+    // Made by someone else in between: looked at again, once, so the link used isn't lost.
+    if (again && (e as { code?: string }).code === 'auth/email-already-exists') return accountOf(auth, email, false)
+    throw e
+  }
 }

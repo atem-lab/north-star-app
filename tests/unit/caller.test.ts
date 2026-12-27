@@ -1,6 +1,6 @@
 // Who is calling (D-537, functions/src/caller.ts).
 import { describe, expect, it } from 'vitest'
-import { addressOf, callerKey, inboxOf, lineOf, mayAsk } from '../../functions/src/caller'
+import { addressOf, callerKeys, inboxOf, lineOf, mayAsk } from '../../functions/src/caller'
 
 describe('the caller', () => {
   it('is the last address in the header, never one the caller wrote', () => {
@@ -14,9 +14,17 @@ describe('the caller', () => {
     expect(lineOf('::ffff:203.0.113.9')).toBe('203.0.113.9')
   })
   it('is kept as a keyed hash', () => {
-    const key = callerKey({ headers: { 'x-forwarded-for': '203.0.113.9' } }, 's')
-    expect(key).toMatch(/^[0-9a-f]{32}$/)
-    expect(callerKey({ headers: { 'x-forwarded-for': '203.0.113.9' } }, 'other')).not.toBe(key)
+    const { line, net } = callerKeys({ headers: { 'x-forwarded-for': '203.0.113.9' } }, 's')
+    expect(line).toMatch(/^[0-9a-f]{32}$/)
+    expect(net).toBeNull()
+    expect(callerKeys({ headers: { 'x-forwarded-for': '203.0.113.9' } }, 'other').line).not.toBe(line)
+  })
+  it('is counted by their whole IPv6 network too', () => {
+    const of = (ip: string) => callerKeys({ headers: { 'x-forwarded-for': ip } }, 's')
+    const [a, b, c] = [of('2001:db8:1:1::1'), of('2001:db8:1:2::1'), of('2001:db8:2:1::1')]
+    expect(a.line).not.toBe(b.line)
+    expect(a.net).toBe(b.net)
+    expect(a.net).not.toBe(c.net)
   })
 })
 
@@ -31,4 +39,8 @@ describe('how much one may ask', () => {
     expect(mayAsk([now - 25 * H, now - 2 * H], now, most)).toEqual({ ok: true, kept: [now - 2 * H] })
   })
   it('counts sam+x@ as sam@', () => expect(inboxOf(' Sam+news@Example.com ')).toBe('sam@example.com'))
+  it('knows one Gmail inbox by its many spellings', () => {
+    for (const e of ['sam.kaya@gmail.com', 'S.a.m.kaya+x@googlemail.com']) expect(inboxOf(e)).toBe('samkaya@gmail.com')
+    expect(inboxOf('sam.kaya@example.com')).toBe('sam.kaya@example.com')
+  })
 })

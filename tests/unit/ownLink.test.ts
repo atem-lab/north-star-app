@@ -41,7 +41,7 @@ it('says the server’s own words for a link used or too old', async () => {
   await expect(finishLink(LINK, 'sam@example.com')).rejects.toThrow(/used or is too old/)
   expect(signInWithCustomToken).not.toHaveBeenCalled()
 })
-it('still opens a link mailed before, by Firebase', async () => {
+it('still opens Firebase’s own link (dev and the emulators)', async () => {
   expect(ownCode('https://x.test/?signin=AbC123')).toBeNull()
   expect(await finishLink('https://x.test/?oobCode=AbC123&mode=signIn&apiKey=k', 'sam@example.com')).toBe(true)
   expect(signInWithEmailLink).toHaveBeenCalled()

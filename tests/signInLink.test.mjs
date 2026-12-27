@@ -24,7 +24,7 @@ const post = async (url, body, headers = {}) => {
   const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) })
   return { status: r.status, body: await r.json() }
 }
-const call = (name, data) => post(`http://127.0.0.1:5001/demo-north-star/europe-west1/${name}`, { data })
+const call = (name, data, from) => post(`http://127.0.0.1:5001/demo-north-star/europe-west1/${name}`, { data }, from ? { 'x-forwarded-for': from } : {})
 const claims = (token) => JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString())
 const enter = async (email, code) => {
   const got = await call('useSignInLink', { email, code })
@@ -94,6 +94,38 @@ await it('a confirmed account stays the same one; one of another way, not confir
   await assert.rejects(accountOf(auth, other), OtherWay)
   await auth.updateUser(u.uid, { disabled: true })
   await assert.rejects(accountOf(auth, email), OtherWay)
+})
+
+await it('someone made in between: the link still ends in one account, and a person’s is never deleted', async () => {
+  const email = fresh('between')
+  // An account planted; in the moment before it would go, its person signs in with Google (it is confirmed).
+  const planted = await auth.createUser({ email, password: 'theirs-not-yours' })
+  let looks = 0
+  const turning = Object.assign(Object.create(auth), { getUserByEmail: async (e) => (++looks === 2 && (await auth.updateUser(planted.uid, { emailVerified: true })), auth.getUserByEmail(e)), createUser: (u) => auth.createUser(u), deleteUser: (u) => auth.deleteUser(u) })
+  assert.equal(await accountOf(turning, email), planted.uid)
+  // Nobody there, then someone, just before it is made.
+  const late = fresh('late')
+  let made
+  const raced = Object.assign(Object.create(auth), { getUserByEmail: (e) => auth.getUserByEmail(e), deleteUser: (u) => auth.deleteUser(u), createUser: async (u) => (made ??= await auth.createUser({ email: late, emailVerified: true }), auth.createUser(u)) })
+  assert.equal(await accountOf(raced, late), made.uid)
+})
+
+await it('one network of many IPv6 lines is held too', async () => {
+  const net = `2001:db8:${Math.floor(Math.random() * 60000).toString(16)}`
+  const bad = { email: 'x@example.com', code: `ns_${'c'.repeat(43)}` }
+  // One at a time: they all write the same count. 45 from each of four lines (60 allowed) fill the network's 180.
+  const got = []
+  for (let i = 0; i < 181; i++) got.push((await call('useSignInLink', bad, `${net}:${(i % 4) + 1}::1`)).status)
+  assert.deepEqual([got.filter((s) => s === 400).length, got[180]], [180, 429])
+})
+
+await it('one caller may try only so often, another still can', async () => {
+  const net = `198.51.${Math.floor(Math.random() * 250)}`
+  const bad = { email: 'x@example.com', code: `ns_${'b'.repeat(43)}` }
+  const got = []
+  for (let i = 0; i < 61; i++) got.push((await call('useSignInLink', bad, `${net}.1`)).status)
+  assert.deepEqual([got.filter((s) => s === 400).length, got[60]], [60, 429])
+  assert.equal((await call('useSignInLink', bad, `${net}.2`)).status, 400)
 })
 
 console.log(`\n${n} passed`)

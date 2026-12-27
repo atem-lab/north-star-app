@@ -27,8 +27,8 @@ Sent: the field's place says **"Check your inbox. We sent a link to sam@example.
 `send again` (after 30 s) and `use another address`. The address is kept in this browser (`state/local.ts`, a new
 key) until the link is used or a day has passed, so the link opened here needs nothing typed.
 
-**The mail (D-504):** the built app asks our server for it (`sendSignInLink`, functions/src/signInMail.ts): Firebase
-makes the link there (the admin SDK's `generateSignInWithEmailLink`), and our own mail carries it through Resend, from
+**The mail (D-504):** the built app asks our server for it (`sendSignInLink`, functions/src/signInMail.ts): it
+makes the link (its own code, §9), and our own mail carries it through Resend, from
 `North Star <north-star@atem-lab.com>`, in the "Paper" look picked from `.demo/signin-mail/` (white, black ink, a black
 square button, the name with North Star's colour cursor drawn as text and a coloured box, never a picture). Its words:
 "Sign in to North Star" / "Here's your link to sign in." / the button / "It works once, for the next hour. Open it in
@@ -37,8 +37,7 @@ the browser where you asked for it, and you're in." / "This link signs in sam@ex
 atem-lab.com, Impressum, Privacy; in German to a browser in German. The server takes a way back only to the app or
 localhost, one address at most once a minute and five an hour (by its hash in `limits/`), a thousand a day in all;
 a refusal is said in its words. The link in the mail is our own address, not Firebase's
-(`ownLink`: the way back with `?signin=<code>` alone; the app puts Firebase's public key and the mode back beside the
-code, `wholeLink` in auth.ts), since Microsoft 365 quarantined Firebase's mail as phishing for a sender and a link on
+(the way back with `?signin=<code>` alone), since Microsoft 365 quarantined Firebase's mail as phishing for a sender and a link on
 different domains, and Outlook.com junked ours while its link carried `apiKey=AIza…` (2026-12-17; SPF, DKIM and DMARC
 all passed, SCL 5). Dev, the emulators and Firebase in memory keep Firebase's own mail, which they write
 down instead of sending (signInDev.ts). Firebase's templates still send the address check (`confirmAddress`): its
@@ -176,12 +175,14 @@ the link's code is ours:
 3. An account under that address that nobody ever confirmed and that has only a password is not the person's: it is
    deleted and theirs made new. One made by another provider and not confirmed is sent to that way.
 
-An account made so has no provider of Firebase's: the app reads that as `a link by email` (`waysOf`, auth.ts). The limits:
-one address as before (`sam+x@` counts as `sam@`), one caller 20 an hour and 60 a day (a keyed hash of their address,
-gone after two days), all together 1,000 a day. Dev, the emulators and memory keep Firebase's own link. A built app on localhost
+An account made so has no provider of Firebase's: the app reads that as `a link by email` (`waysOf`, auth.ts). A link leads only to the app's own pages, with ids alone after `?` (`backTo`), and an address is plain ASCII: nothing a
+stranger writes is read in the mail. The limits:
+one address as before (`sam+x@` counts as `sam@`), one caller 20 an hour and 60 a day, and opens at most 60 an hour and
+200 a day (a keyed hash of their address, gone after two days; an IPv6 network,
+a /48, three times that; Gmail's dots don't make another address), all together 1,000 a day. Dev, the emulators and memory keep Firebase's own link. A built app on localhost
 (`vite preview`) opens our link, but Google's way doesn't come back there (§8).
 
-**Going live, in this order:** the functions (old pages still get Firebase's link, they don't ask with `own`) → a real link
+**Going live, in this order:** the functions (old pages still got Firebase's link) → a real link
 tried → the app → an hour later, with no old link left to open, Email/Password off in the Firebase console
-(Authentication → Sign-in method) → a real link tried again. Then `sendSignInLink`'s old half can go.
+(Authentication → Sign-in method) → a real link tried again. `sendSignInLink`'s old half is taken out.
 Checked by `npm run test:signin`, tests/unit/ownLink.test.ts, caller.test.ts.
