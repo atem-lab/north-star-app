@@ -7,6 +7,7 @@
  "action:edit * *:refused",
  "action:edit a row:refused",
  "action:make * *:refused",
+ "action:match a row:refused",
  "action:move a folder:refused",
  "action:remove a row:refused",
  "action:what this workspace is for: *:refused",

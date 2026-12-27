@@ -56,8 +56,8 @@ const typeOf = (s: S) =>
   })
 
 // The + menu's `card types…` pressed on 01 Lunch.
-const openTypes = async (s: S) => {
-  await s.sees('Office workers')
+const openTypes = async (s: S, ready = 'Office workers') => {
+  await s.sees(ready)
   await s.press('Add to the plane')
   await s.until('the + menu should offer card types…', () => s.read(() => !!document.querySelector('[data-learn="plus-menu"] [data-key="types"]')))
   await s.read(click, '[data-learn="plus-menu"] [data-key="types"]')
@@ -676,6 +676,45 @@ const situations: Situation[] = [
     },
     covers: ['action:remove a row:refused'],
     from: 'D-499',
+  },
+  {
+    name: "card types: a list's row's match refused",
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-product',
+    given: { faults: ['write:items:refused'] },
+    sees: 'Grocer’s products compared with features in the window; Croissant opened in Bakery Lenz’s panel and matched to a feature: the rules refuse it, the foot says so, and the row matches nothing (D-538).',
+    steps: async (s) => {
+      await openTypes(s, 'Bakery Lenz')
+      await s.until('the window should show Grocer', () =>
+        s.read(() => {
+          if (document.querySelector(`[aria-label="What Grocer's products are compared with"]`)) return true
+          ;[...document.querySelectorAll<HTMLElement>('[role=dialog] button, [role=dialog] [role=option], [role=dialog] a')].filter((e) => e.textContent?.trim().toLowerCase() === 'grocers').at(-1)?.click()
+          return false
+        }),
+      )
+      await s.read(click, `[aria-label="What Grocer's products are compared with"]`)
+      await s.until('features should be offered', () =>
+        s.read(() => {
+          const o = [...document.querySelectorAll<HTMLElement>('[role=option]')].find((e) => e.textContent?.trim().toLowerCase() === 'features')
+          o?.click()
+          return !!o
+        }),
+      )
+      await s.until('the list should be compared with features', () => s.read(() => document.querySelector(`[aria-label="What Grocer's products are compared with"]`)?.textContent?.toLowerCase().includes('features') ?? false))
+      await s.key('Escape')
+      await openLenz(s)
+      await pressTitled(s, 'Open Croissant')
+      await s.until('the row should offer a feature to match', () => s.read(click, '[aria-label="The feature Croissant matches"]'))
+      // A real press on a feature (the first row is `none`).
+      await s.until('a feature should be offered', () => s.read(() => document.querySelectorAll('[role=option]').length > 1))
+      const page = s.page as { $$: (sel: string) => Promise<{ click: () => Promise<void> }[]> }
+      await (await page.$$('[role=option]'))[1].click()
+      await s.sees('the server refused it')
+      await s.until('the row should match nothing again', () => s.read(() => document.querySelector('[aria-label="The feature Croissant matches"]')?.textContent?.trim().toLowerCase().startsWith('none') ?? false))
+    },
+    covers: ['action:match a row:refused'],
+    from: 'D-538',
   },
   {
     name: "card types: a list's row of a kind that is no choice any more",
