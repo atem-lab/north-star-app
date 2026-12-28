@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-27 (main pushed to 10958236; D-538 phase 1 done, step 6 not pushed; the
+_Last updated: 2026-12-29 (main pushed to b426b1a9; D-538 phase 1 done and pushed; the
 memory bank slimmed, open work in todo.md)._
 
 A snapshot, not a history. Open work is in [todo.md](todo.md) (and [todo-later.md](todo-later.md)); what was done and
@@ -19,7 +19,7 @@ is a T-line in todo.md, never a paragraph here.
 - On Blaze since 2026-11-23; all functions deployed (D-537's sign-in functions 2026-12-27).
 - Rules: Firestore, its indexes and RTDB last deployed 2026-12-27 evening (D-538 phase 1 steps 2–4, test:rules
   1147/0); Storage 2026-12-20 (D-525). `deploy:rules` leaves Storage out.
-- Git: `main` pushed 2026-12-27 to 10958236 (D-538 phase 1 steps 1–5); step 6 committed after it, not pushed. Push
+- Git: `main` pushed 2026-12-29 to b426b1a9 (D-538 phase 1, steps 1–6). Push
   only from `main` in this folder; after a push from another worktree, merge origin back into `main` at once.
 
 ## Now
