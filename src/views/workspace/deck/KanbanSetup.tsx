@@ -20,7 +20,7 @@ import { SetupRow as Row, SetupShell } from '../canvas/SetupShell'
 import { openSetup } from '../canvas/setupStore'
 import { RowsEditor } from '../table/TableSetup'
 import { kanbanOf, KANBAN_TABS, type KanbanTab } from './Kanban'
-import { columnsOf, deckFields, fieldsMeet, heldCards, KANBAN_TEMPLATES, NO_VALUE, rowFieldOf, rowFields, rowsOfField, sourceFor } from '../../../model/kanbanCards'
+import { columnsOf, deckFields, fieldsMeet, heldCards, cardsStart, NO_VALUE, rowFieldOf, rowFields, rowsOfField, sourceFor } from '../../../model/kanbanCards'
 import { AutosaveField } from '../../../ui/primitives/AutosaveField'
 import styles from './Kanban.module.css'
 import { useWs } from '../canvas/context'
@@ -37,7 +37,7 @@ export type KanbanPatch = Partial<Pick<KanbanSetup, 'holds' | 'source' | 'colFie
 export type SetKanban = (patch: KanbanPatch, what: string, key?: string) => void
 
 // What a kanban holding cards starts with when switched to it: features by status (the template's).
-const CARDS_START = KANBAN_TEMPLATES[1].setup() as Required<Pick<KanbanPatch, 'colField' | 'source'>>
+const CARDS_START = cardsStart()
 
 export function KanbanSetupPanel({ piece }: { piece: WithId<Piece> }) {
   const { wid, cards, tasks } = useWs()

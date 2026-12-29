@@ -2,13 +2,16 @@ import { example } from '../../../gallery/example'
 import { onCanvas, PAZAR } from '../../../gallery/canvas'
 import { withDeals, withPlanned } from '../../../gallery/panels'
 import { emptyKanban } from '../../../data/tasks'
-import { KANBAN_TEMPLATES } from '../../../model/kanbanCards'
+import { everyTemplate } from '../../../bundles/setups'
+
+// Every deck template, as if every bundle were installed.
+const DECKS = everyTemplate('deck')
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
 
 const AT = PAZAR.workspace.createdAt + 9 * 24 * 3600 * 1000
-const deck = (id: string, name: string, t: number): WithId<Piece> => ({ id, kind: 'kanban', x: 0, y: 1550, w: 1500, h: 700, name, kanban: { ...emptyKanban(), ...KANBAN_TEMPLATES[t].setup() }, createdAt: AT, updatedAt: AT })
-const PRIORITIES = deck('k-priorities', '08 Priorities', KANBAN_TEMPLATES.findIndex((t) => t.key === 'priorities'))
+const deck = (id: string, name: string, t: number): WithId<Piece> => ({ id, kind: 'kanban', x: 0, y: 1550, w: 1500, h: 700, name, kanban: { ...emptyKanban(), ...DECKS[t].setup() }, createdAt: AT, updatedAt: AT })
+const PRIORITIES = deck('k-priorities', '08 Priorities', DECKS.findIndex((t) => t.key === 'priorities'))
 const with_ = (p: WithId<Piece>) => (ws: typeof PAZAR) => ({ ...ws, pieces: [...ws.pieces, p] })
 
 // Decks by a made type's choices (D-499 phase 8): the deals by stage, × size; and one whose field is gone.
@@ -31,13 +34,13 @@ export default example({
       only: [PRIORITIES.id],
       change: (ws) => {
         const w = withPlanned(ws)
-        return with_(deck(PRIORITIES.id, '08 Priorities', KANBAN_TEMPLATES.findIndex((t) => t.key === 'priorities')))(w)
+        return with_(deck(PRIORITIES.id, '08 Priorities', DECKS.findIndex((t) => t.key === 'priorities')))(w)
       },
       focus: PRIORITIES.id,
       note: 'the lime projects ranked beside the features',
     }),
     ...Object.fromEntries(
-      KANBAN_TEMPLATES.flatMap((tpl, i) => {
+      DECKS.flatMap((tpl, i) => {
         if (tpl.key === 'tasks' || tpl.key === 'priorities') return []
         const d = deck(`k-${tpl.key}`, `09 ${tpl.name}`, i)
         return [[tpl.name, onCanvas({ only: [d.id], change: with_(d), focus: d.id, note: tpl.hint })]]

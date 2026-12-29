@@ -3,7 +3,7 @@
 // the dock's `[order]`: the order builds beside the grid and the view glides to it, best first, each with its score and the P1–P3 it suggests (`P2 → P1` in yellow where
 // the card's own priority differs). All real: the order is only read, never written.
 import { emptyKanban } from '../../data/tasks'
-import { KANBAN_TEMPLATES } from '../../model/kanbanCards'
+import { prioritiesSetup } from '../../model/kanbanCards'
 import { orderShown, toggleOrder } from '../../views/workspace/deck/CardKanban'
 import { aim, camera, cursor, onStage, run, wait, type Scene } from '../director'
 import { base, frameTo, piece } from '../fixtures/kit'
@@ -11,7 +11,7 @@ import { NO_HUD, pageStyle } from '../fixtures/o12'
 import { WID } from '../fixtures/pazar'
 
 const DECK = 'k-priorities'
-const deck = piece(DECK, { kind: 'kanban', x: 0, y: 1550, w: 1500, h: 700, name: '08 Priorities', kanban: { ...emptyKanban(), ...KANBAN_TEMPLATES[2].setup() } })
+const deck = piece(DECK, { kind: 'kanban', x: 0, y: 1550, w: 1500, h: 700, name: '08 Priorities', kanban: { ...emptyKanban(), ...prioritiesSetup() } })
 // The first row of the order where the card's own priority differs from the one suggested (`P2 → P1`, in yellow): its
 // chip, at the row's right end. Found by what it says: the chip is the kit's PriorityChip and carries no mark of its own.
 const DIFFERS = () => {

@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { ALL_TYPES, CARD_COLLECTION, CARD_TYPES, titleField, type AnyType } from '../../src/model/cards'
 import { CARD_PLACEHOLDER } from '../../src/model/cardName'
 import { LINK_KINDS } from '../../src/model/edges'
-import { columnsOf, KANBAN_TEMPLATES } from '../../src/model/kanbanCards'
+import { columnsOf } from '../../src/model/kanbanCards'
+import { templatesFor } from '../../src/bundles/setups'
 import { WS_COLLECTIONS } from '../../src/model/fromDocs'
 import { BUNDLE_COLLECTIONS } from '../../src/io/bundle'
 import { CARD_TONE } from '../../src/ui/foundation/cardTone'
@@ -114,7 +115,7 @@ describe('the Founder pack', () => {
     expect(cols('impact')).toEqual(['-:feature,package', 'low:feature,package', 'medium:feature,package', 'high:feature,package'])
     expect(cols('effort')).toEqual(['-:feature,package', 'S:feature,package', 'M:feature,package', 'L:feature,package'])
     expect(cols('priority')).toEqual(['-:feature', 'P1:feature', 'P2:feature', 'P3:feature'])
-    expect(KANBAN_TEMPLATES.map((t) => JSON.stringify(t.setup().source?.rules ?? []))).toEqual(['[]', '[{"field":"type","values":["feature"]}]', '[{"field":"type","values":["feature","package"]}]'])
+    expect(templatesFor('deck', new Set(['founder'])).map((t) => JSON.stringify(t.setup().source?.rules ?? []))).toEqual(['[]', '[{"field":"type","values":["feature"]}]', '[{"field":"type","values":["feature","package"]}]'])
   })
 
   it("lists every type's collection where the workspace is read and exported (written out until phase 2)", () => {

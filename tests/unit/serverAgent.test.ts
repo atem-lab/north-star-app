@@ -36,9 +36,11 @@ function reach(entry: string) {
         continue
       }
       const base = resolve(dirname(file), spec)
-      const hit = [base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`].find((p) => existsSync(p) && /\.tsx?$/.test(p))
+      const hit = [base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`].find((p) => existsSync(p) && /\.(tsx?|json)$/.test(p))
       if (!hit) throw new Error(`${relative(ROOT, file)} imports ${spec}: not found`)
-      walk(hit)
+      // A bundle's file (D-538): data, nothing it imports.
+      if (hit.endsWith('.json')) files.add(hit)
+      else walk(hit)
     }
   }
   walk(entry)
@@ -47,8 +49,9 @@ function reach(entry: string) {
 
 describe("what the server's agent is made of", () => {
   const { files, packages } = reach(ENTRY)
-  it('only the agent, the ops, the model and the palette: no component, store, listener or page', () => {
-    const ok = /^(functions\/src\/agent\/|src\/agent\/(?!ui\/|ui\.ts|browser\.ts|preview\.ts|driving\.ts|devStub)|src\/ops\/(?!firestore\.ts|index\.ts)|src\/model\/|src\/styles\/tokens\.ts$)/
+  // North Star's bundles too (D-538 step 6: a matrix's, table's or deck's templates are their setups), pure data.
+  it('only the agent, the ops, the model, the bundles and the palette: no component, store, listener or page', () => {
+    const ok = /^(functions\/src\/agent\/|src\/agent\/(?!ui\/|ui\.ts|browser\.ts|preview\.ts|driving\.ts|devStub)|src\/ops\/(?!firestore\.ts|index\.ts)|src\/model\/|src\/bundles\/(?!.*\.gallery)|src\/styles\/tokens\.ts$)/
     expect(files.filter((f) => !ok.test(f))).toEqual([])
     expect(files).toContain('src/agent/loop.ts')
     expect(files.length).toBeGreaterThan(40)

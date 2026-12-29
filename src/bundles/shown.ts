@@ -8,6 +8,7 @@ import type { CardTypeDef } from '../model/cardTypes'
 import type { InstalledBundle } from '../model/installed'
 import { ownTypeDef, type CardTypeDoc } from '../model/ownTypes'
 import { FOUNDER_PACK } from '../model/packs/founder'
+import type { SetupKind } from './setups'
 
 // `Made here`'s id in the list and the address.
 export const MADE_HERE = 'made-here'
@@ -21,6 +22,8 @@ export type ShownBundle = {
   by: string
   types: readonly CardTypeDef[]
   words: readonly BundleWord[]
+  // Its ready-made matrices, tables and decks (step 6): offered where those are made while it is installed.
+  setups: readonly { kind: SetupKind; key: string; name: string; hint: string }[]
   installed: boolean
   // Those it builds on (Sell on Test an idea's customer), by name.
   needs: readonly string[]
@@ -35,6 +38,7 @@ const shownOf = (b: BundleData, types: readonly CardTypeDef[], installed: boolea
   by: 'North Star',
   types,
   words: b.words ?? [],
+  setups: (b.setups ?? []).map(({ kind, key, name, hint }) => ({ kind, key, name, hint })),
   installed,
   needs: (b.needs ?? []).map(nameOf),
 })
@@ -47,7 +51,7 @@ export function bundlesShown(o: { installed: ReadonlySet<string>; own: readonly 
   const could = NORTH_STAR_BUNDLES.filter((b) => !isHere(b.id)).map((b) => shownOf(b, fileTypes(b), false))
   // A type of a bundle taken out stays while it has cards: it is this workspace's now.
   const mine = o.own.filter((t) => !t.bundle || !isHere(t.bundle)).map(ownTypeDef)
-  const made: ShownBundle = { id: MADE_HERE, name: 'Made here', line: 'Card types made in this workspace, in no bundle.', version: '', by: 'this workspace', types: mine, words: [], installed: true, needs: [] }
+  const made: ShownBundle = { id: MADE_HERE, name: 'Made here', line: 'Card types made in this workspace, in no bundle.', version: '', by: 'this workspace', types: mine, words: [], setups: [], installed: true, needs: [] }
   return { here, made, could }
 }
 

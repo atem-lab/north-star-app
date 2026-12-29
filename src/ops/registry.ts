@@ -176,7 +176,7 @@ const columnSpec = obj(
 )
 const tableSpec = obj(
   {
-    template: { type: 'string', enum: TABLE_TEMPLATES, description: 'cards: every card; features; competitors; blank: rows you name' },
+    template: { type: 'string', enum: TABLE_TEMPLATES, description: 'cards: every card; blank: rows you name; with Test an idea installed also features, competitors' },
     rules: { type: 'array', items: ruleSpec, description: 'every rule must hold; none: every card' },
     manual: b('only the rows added by hand (a list of names)'),
     cards: ids('cards added by hand'),
@@ -189,7 +189,7 @@ const tableSpec = obj(
   'table only: its setup, typed',
 )
 const matrixSpec = obj(
-  { template: { type: 'string', enum: MATRIX_TEMPLATES, description: 'compare: features × competitors; pain: problems × customers; score: ideas × criteria; blank' }, rows: axisSpec('rows'), cols: axisSpec('columns'), ...matrixOptions(false) },
+  { template: { type: 'string', enum: MATRIX_TEMPLATES, description: 'blank; with Test an idea installed also compare: features × competitors, pain: problems × customers, score: ideas × criteria' }, rows: axisSpec('rows'), cols: axisSpec('columns'), ...matrixOptions(false) },
   [],
   'matrix only: its setup, typed (left out: blank)',
 )
@@ -227,7 +227,7 @@ const taskFields = (nullable: boolean): Record<string, ArgSchema> => {
 }
 const deckSpec = obj(
   {
-    template: { type: 'string', enum: DECK_TEMPLATES, description: 'tasks: todo · doing · done; features: features by status; priorities: features, packages and types with a plan, effort × impact, corners named' },
+    template: { type: 'string', enum: DECK_TEMPLATES, description: 'tasks: todo · doing · done; features (with Test an idea installed): features by status; priorities: features, packages and types with a plan, effort × impact, corners named' },
     holds: { type: 'string', enum: ['tasks', 'cards'], description: 'tasks (default) or cards from the planes' },
     columns: { type: 'array', items: { anyOf: [s('its name'), obj({ name: s(), limit: n('most tasks it should hold'), done: b('the finished column') }, ['name'])] }, description: 'tasks: its columns, left to right (left out: todo · doing · done)' },
     finished: s('tasks: the finished column, by name'),

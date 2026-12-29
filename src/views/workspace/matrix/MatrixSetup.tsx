@@ -23,7 +23,6 @@ import {
   SCALES,
   setPart,
   setSetup,
-  TEMPLATES,
   TONE_VAR,
   TONES,
   TOTALS_AS,
@@ -60,6 +59,7 @@ import { axisKey, useAxisAdd, type AxisOption } from './axisAdd'
 import { inText } from '../../../model/ownTypes'
 import { addableTypes, andLike, typeDef, typeWord } from '../../../model/cardTypes'
 import { axisTypes, nounOf } from '../../../model/matrix'
+import { useTemplates } from '../bundles/useTemplates'
 
 const ANY = 'any'
 const TAB_NAME: Record<SetupTab, string> = { rows: 'rows', cols: 'columns', cells: 'cells', options: 'options' }
@@ -79,7 +79,8 @@ export function MatrixSetupPanel({ piece }: { piece: WithId<Piece> }) {
   // Taking a typed entry out takes its cells too, as its `×` on the table does.
   const removeItem = (which: 'rows' | 'cols', item: AxisItem) =>
     void removeEntry(wid, piece.id, setup, which, { key: item.cardId ?? item.id, name: item.name ?? '', item, auto: false }, cells)
-  const restart: PromptEntry[] = TEMPLATES.map((t) => ({ key: t.key, label: t.name, hint: t.hint, onSelect: () => void setSetup(wid, piece.id, t.setup(), piece.name ? undefined : t.name) }))
+  const templates = useTemplates('matrix')
+  const restart: PromptEntry[] = templates.map((t) => ({ key: t.key, label: t.name, hint: t.hint, onSelect: () => void setSetup(wid, piece.id, t.setup(), piece.name ? undefined : t.name) }))
   return (
     <SetupShell label="Set up the matrix" tabs={SETUP_TABS} names={TAB_NAME} count={count} startOver={{ what: 'rows, columns and cells', items: restart }}>
       {(tab) =>

@@ -37,6 +37,10 @@ import { closePlace } from '../places/placeStore'
 import { pickBundle, pickType, useBundlesAt } from './bundlesAt'
 import { typeLinks } from './bundles.parts'
 import styles from './BundlesPlace.module.css'
+import { KIND_ICON } from '../../../ui/icons/kinds'
+
+// A setup's kind as the piece it makes.
+const SETUP_PIECE = { matrix: 'matrix', table: 'table', deck: 'kanban' } as const
 
 // What the place reads, for both its forms.
 function useBundles() {
@@ -203,6 +207,23 @@ function BundlePage({ s, b, narrow }: { s: Shown; b: ShownBundle; narrow?: boole
         {b.types.length === 0 && <Empty>None.</Empty>}
       </div>
       {made && s.editor && <MakeType s={s} />}
+      {b.setups.length > 0 && (
+        <>
+          <Label as="h3" tone="faint" className={styles.group}>
+            ready-made · {b.setups.length}
+          </Label>
+          <ul className={styles.setups}>
+            {b.setups.map((x) => (
+              <li key={`${x.kind}/${x.key}`}>
+                <span className={styles.setupIcon}>{KIND_ICON[SETUP_PIECE[x.kind]]}</span>
+                <span className={styles.setupName}>{x.name}</span>
+                {!narrow && <span className={styles.meaning}>{x.hint}</span>}
+              </li>
+            ))}
+          </ul>
+          <p className={styles.meta}>{b.installed ? 'In the + menu’s matrix, table and deck.' : 'In the + menu’s matrix, table and deck once it is added.'}</p>
+        </>
+      )}
       {b.words.length > 0 && (
         <>
           <Label as="h3" tone="faint" className={styles.group}>

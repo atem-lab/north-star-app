@@ -8,17 +8,20 @@ import { fieldAt, findOwnField, ownFieldsSaid, type OwnRef } from '../model/card
 import { a } from '../model/words'
 import { FIELDS, OWN_KINDS, COL_W, type OwnKind } from '../model/shapes'
 import { MAX_ITEMS, MAX_RULES, MAX_VALUES, RULE_FIELDS, STATUSES, type Rule, type RuleField, type Source, type SourceItem } from '../model/source'
-import { COL_NAME_MAX, MAX_COLS, NAME_COL, TEMPLATES, colName, type Column, type FieldRef, type TableSetup } from '../model/table'
+import { COL_NAME_MAX, MAX_COLS, NAME_COL, colName, type Column, type FieldRef, type TableSetup } from '../model/table'
 import { candidates, findCol } from '../model/lens'
 import type { Piece } from '../data/model'
 import { DELETE, type OpCtx, type Plan } from './types'
 import { find, refuse, pieceName } from './util'
 import { MATRIX_NAME_MAX, UNIT_MAX, VALUE_MAX } from '../model/limits'
 import { planeRef, shortId, stepsFrom, tidy, type StepSpec } from './matrix'
+import { templateKeys } from '../bundles/setups'
+import { templateAt } from './setupTemplate'
 
 type P = Piece & { id: string }
 
-export const TABLE_TEMPLATES = TEMPLATES.map((t) => t.key)
+// Every table template's key, the agent's words (one of a bundle not here is refused when used: setupTemplate.ts).
+export const TABLE_TEMPLATES = templateKeys('table')
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T
 
 // ---- Rules
@@ -131,8 +134,7 @@ function pageFrom(op: string, v: unknown): number {
 export function tableSetupFrom(ctx: OpCtx, op: string, spec: unknown): TableSetup {
   if (!spec || typeof spec !== 'object' || Array.isArray(spec)) refuse(op, 'table is an object', 'give { template, rules, cards, names, columns, … }')
   const s = spec as TableSpec
-  if (s.template !== undefined && !TABLE_TEMPLATES.includes(s.template)) refuse(op, `there is no table template ${String(s.template)}`, `use one of ${TABLE_TEMPLATES.join(', ')}`)
-  const t = TEMPLATES.find((x) => x.key === (s.template ?? 'cards'))!
+  const t = templateAt(ctx, op, 'table', s.template ?? 'cards')
   const setup: TableSetup = clone(t.setup(() => shortId(ctx)))
   if (s.rules !== undefined) setup.rows.rules = rulesFrom(ctx, op, s.rules)
   const items: SourceItem[] = []
@@ -192,9 +194,7 @@ export function updateTable(ctx: OpCtx, args: UpdateTableArgs): Plan {
     if (args.setup !== undefined && args.template !== undefined) refuse(op, 'setup and template both replace the setup', 'give one of them')
     let whole: TableSetup
     if (args.template !== undefined) {
-      const t = TEMPLATES.find((x) => x.key === args.template)
-      if (!t) refuse(op, `there is no table template ${String(args.template)}`, `use one of ${TABLE_TEMPLATES.join(', ')}`)
-      whole = t.setup(() => shortId(ctx))
+      whole = templateAt(ctx, op, 'table', args.template).setup(() => shortId(ctx))
     } else whole = args.setup!
     patch.table = tidy(whole)
     label = args.label ?? 'set up a table'

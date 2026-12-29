@@ -6,7 +6,7 @@ import { ownFields } from '../../src/model/cardFields'
 import { factsOf, suggestedOrder } from '../../src/model/cardFacts'
 import { findType, forgetOwnTypes, linkKindFor, panelOf, plannedTypes, showOwnTypes, typeDef } from '../../src/model/cardTypes'
 import { cleanCardType } from '../../src/model/clean'
-import { boxPatch, columnsOf, heldCards, KANBAN_TEMPLATES, placeOf, typesOfField } from '../../src/model/kanbanCards'
+import { boxPatch, columnsOf, heldCards, placeOf, prioritiesSetup, typesOfField } from '../../src/model/kanbanCards'
 import { OWN_TYPE_FIELDS_MAX } from '../../src/model/limits'
 import { ownTypeDef, PLAN_KEYS, type CardTypeDoc } from '../../src/model/ownTypes'
 import { withTypesOf } from '../../src/model/fromDocs'
@@ -65,7 +65,7 @@ describe('a type with a plan', () => {
     withTypesOf(w.ws(), () => {
       expect(typesOfField('impact')).toContain('ct-project')
       expect(typesOfField('status')).not.toContain('ct-project')
-      const deck = { kind: 'kanban', kanban: KANBAN_TEMPLATES.find((t) => t.key === 'priorities')!.setup() } as unknown as Parameters<typeof heldCards>[0]
+      const deck = { kind: 'kanban', kanban: prioritiesSetup() } as unknown as Parameters<typeof heldCards>[0]
       const held = heldCards(deck, w.ws().cards)
       const c = held.find((x) => x.title === 'New oven')!
       expect(c).toBeTruthy()

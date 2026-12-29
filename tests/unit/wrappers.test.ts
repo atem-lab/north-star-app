@@ -95,7 +95,8 @@ import { apply, recentCount, uiCtx } from '../../src/ops/firestore'
 import { buildBatch } from '../../src/ops/registry'
 import { counterIds } from '../../src/ops/newId'
 import { ALICE, fixtureDocs, ID, LENS, lensDocs, SEC, T, WID, WORKSPACE, wsFrom } from './fixtures/ws'
-import { addCardEntry, addNamed, removeEntry, renameEntry, setCell, setOpen, setPart, setSetup, TEMPLATES as MATRIX_TEMPLATES, type MatrixSetup } from '../../src/data/matrix'
+import { addCardEntry, addNamed, removeEntry, renameEntry, setCell, setOpen, setPart, setSetup, type MatrixSetup } from '../../src/data/matrix'
+import { templatesFor } from '../../src/bundles/setups'
 import { addNamedRow, moveColumn, removeColumn, removeRow, renameRow, setColumnWidth, setTable, setTablePart, type TableSetup } from '../../src/data/table'
 import { dropCriterionScores } from '../../src/data/competitorFeatures'
 import { addTask, deleteColumn, deleteTask, deleteTasks, logLearned, moveTask, moveTasks, moveTasksAway, setChecks, setKanbanCols, setKanbanRows, setKanbanSetup, setTimeline, updateTask, updateTasks, type KanbanSetup } from '../../src/data/tasks'
@@ -741,7 +742,7 @@ describe('matrices, tables and criteria as ops (S7)', () => {
     await setOpen(WID, ID.matrix, mx(), 'cols', [ID.qr], false)
     echo()
     expect(mx().cols.open).toBeUndefined()
-    await setSetup(WID, ID.matrix, MATRIX_TEMPLATES[1].setup())
+    await setSetup(WID, ID.matrix, templatesFor('matrix', new Set(['founder']))[1].setup())
     expect(mx()).toBeDefined()
     expect((fake.data.get(path('pieces', ID.matrix))!.matrix as MatrixSetup).rows.type).toBe('problem')
     expect(labels()).toEqual(['change a matrix', 'change a matrix', 'change a matrix', 'change a matrix', 'change a matrix', 'set up a matrix'])

@@ -4,6 +4,145 @@
   "owner": "northstar",
   "name": "Test an idea",
   "line": "Who has the problem, what they use today, what to build.",
-  "app": ["customer", "problem", "competitor", "idea", "feature", "package"],
-  "types": []
+  "app": [
+    "customer",
+    "problem",
+    "competitor",
+    "idea",
+    "feature",
+    "package"
+  ],
+  "types": [],
+  "setups": [
+    {
+      "key": "compare",
+      "kind": "matrix",
+      "name": "features × competitors",
+      "hint": "how well each competitor covers each feature",
+      "matrix": {
+        "rows": {
+          "type": "feature",
+          "unfold": "criteria"
+        },
+        "cols": {
+          "type": "competitor"
+        },
+        "cell": "scale",
+        "scale": "coverage",
+        "notRelevant": true,
+        "confidence": true,
+        "reading": true
+      }
+    },
+    {
+      "key": "pain",
+      "kind": "matrix",
+      "name": "problems × customers",
+      "hint": "how much each problem hurts each customer",
+      "matrix": {
+        "rows": {
+          "type": "problem"
+        },
+        "cols": {
+          "type": "customer"
+        },
+        "cell": "scale",
+        "scale": "level",
+        "notRelevant": true,
+        "reading": true
+      }
+    },
+    {
+      "key": "score",
+      "kind": "matrix",
+      "name": "ideas × criteria",
+      "hint": "each idea scored 1–5 on what matters",
+      "matrix": {
+        "rows": {
+          "type": "idea"
+        },
+        "cols": {
+          "noun": "criteria",
+          "names": [
+            "impact",
+            "effort",
+            "confidence"
+          ]
+        },
+        "cell": "scale",
+        "scale": "five",
+        "reading": true
+      }
+    },
+    {
+      "key": "features",
+      "kind": "table",
+      "name": "features",
+      "hint": "features by priority, impact and effort",
+      "table": {
+        "types": [
+          "feature"
+        ],
+        "cols": [
+          {
+            "field": "status"
+          },
+          {
+            "field": "priority"
+          },
+          {
+            "field": "impact"
+          },
+          {
+            "field": "effort"
+          },
+          {
+            "name": "cost",
+            "kind": "number"
+          }
+        ]
+      }
+    },
+    {
+      "key": "competitors",
+      "kind": "table",
+      "name": "competitors",
+      "hint": "competitors by region, price and threat",
+      "table": {
+        "types": [
+          "competitor"
+        ],
+        "like": true,
+        "cols": [
+          {
+            "field": "regions"
+          },
+          {
+            "field": "tags"
+          },
+          {
+            "name": "price",
+            "kind": "text"
+          },
+          {
+            "name": "threat",
+            "kind": "scale",
+            "scale": "level"
+          }
+        ]
+      }
+    },
+    {
+      "key": "features",
+      "kind": "deck",
+      "name": "features by status",
+      "hint": "idea · planned · building · shipped; drag to move one on",
+      "deck": {
+        "types": [
+          "feature"
+        ],
+        "colField": "status"
+      }
+    }
+  ]
 }

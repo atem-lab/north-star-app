@@ -10,9 +10,14 @@ import { ALL_TYPES, type AnyType } from '../../src/model/cards'
 import { forgetOwnTypes, linkKindFor, panelOf, typeDef } from '../../src/model/cardTypes'
 import { linkWord } from '../../src/model/linkWord'
 import { withTypesOf } from '../../src/model/fromDocs'
-import { boxPatch, KANBAN_TEMPLATES, placeOf, columnsOf, typesOfField } from '../../src/model/kanbanCards'
-import { entriesOf, nounOf, TEMPLATES as MATRICES } from '../../src/model/matrix'
-import { TEMPLATES as TABLES } from '../../src/model/table'
+import { boxPatch, placeOf, columnsOf, typesOfField } from '../../src/model/kanbanCards'
+import { templatesFor } from '../../src/bundles/setups'
+import { entriesOf, nounOf } from '../../src/model/matrix'
+// The templates with Founder installed: the app's own and its setups (D-538 step 6), as they were before.
+const FOUNDER = new Set(['founder'])
+const TABLES = templatesFor('table', FOUNDER)
+const MATRICES = templatesFor('matrix', FOUNDER)
+const KANBAN_TEMPLATES = templatesFor('deck', FOUNDER)
 import { untested } from '../../src/model/tasks'
 import { counterIds } from '../../src/ops/newId'
 import { project } from '../../src/ops/project'

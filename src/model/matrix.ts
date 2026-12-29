@@ -19,6 +19,7 @@ import { isOnPlane, type AnyType, type Card, type CardType } from './cards'
 import { andLike, findType, typeDef } from './cardTypes'
 import { inText, OWN_LIST, rowName, type ListRow } from './ownTypes'
 import { newId, SCALES } from './scales'
+import type { Template } from '../bundles/setups'
 
 export type AxisItem = { id: string; name?: string; cardType?: AnyType; cardId?: string }
 
@@ -101,35 +102,17 @@ const axis = (id: () => string, type?: CardType, noun?: string, names: string[] 
   items: names.map((name) => ({ id: id(), name })),
 })
 
-// Setups to start from (D-204). The first is the old matrix (D-133, D-136); the last a blank table of names.
-export const TEMPLATES: { key: string; name: string; hint: string; setup: (id?: () => string) => MatrixSetup }[] = [
-  {
-    key: 'compare',
-    name: 'features × competitors',
-    hint: 'how well each competitor covers each feature',
-    setup: (id = newId) => ({ rows: { ...axis(id, 'feature'), unfold: 'criteria' }, cols: axis(id, 'competitor'), cell: 'scale', steps: SCALES[0].steps, notRelevant: true, confidence: true, reading: true }),
-  },
-  {
-    key: 'pain',
-    name: 'problems × customers',
-    hint: 'how much each problem hurts each customer',
-    setup: (id = newId) => ({ rows: axis(id, 'problem'), cols: axis(id, 'customer'), cell: 'scale', steps: SCALES[2].steps, notRelevant: true, reading: true }),
-  },
-  {
-    key: 'score',
-    name: 'ideas × criteria',
-    hint: 'each idea scored 1–5 on what matters',
-    setup: (id = newId) => ({ rows: axis(id, 'idea'), cols: axis(id, undefined, 'criteria', ['impact', 'effort', 'confidence']), cell: 'scale', steps: SCALES[3].steps, reading: true }),
-  },
-  {
-    key: 'blank',
-    name: 'blank',
-    hint: 'rows and columns you name',
-    setup: (id = newId) => ({ rows: axis(id, undefined, 'rows', ['row 1', 'row 2']), cols: axis(id, undefined, 'columns', ['column 1', 'column 2']), cell: 'scale', steps: SCALES[1].steps, reading: true }),
-  },
-]
+// The app's own setup to start from (D-204): a blank table of names, last in the list; the bundles' setups (the old
+// matrix, D-133, D-136, and the rest) come before it while their bundle is installed (bundles/setups.ts, D-538 step 6).
+const BLANK: Template<MatrixSetup> = {
+  key: 'blank',
+  name: 'blank',
+  hint: 'rows and columns you name',
+  setup: (id = newId) => ({ rows: axis(id, undefined, 'rows', ['row 1', 'row 2']), cols: axis(id, undefined, 'columns', ['column 1', 'column 2']), cell: 'scale', steps: SCALES[1].steps, reading: true }),
+}
+export const MATRIX_APP: { first: Template<MatrixSetup>[]; last: Template<MatrixSetup>[] } = { first: [], last: [BLANK] }
 
-export const emptySetup = (): MatrixSetup => TEMPLATES[TEMPLATES.length - 1].setup()
+export const emptySetup = (id?: () => string): MatrixSetup => BLANK.setup(id)
 
 // One row or column as shown: its key (the card's id or the entry's), its name, and the card or entry behind it. An
 // unfolding card's `subs` are the keys of what it unfolds into (shown or not); one of those has its `parent` (the card's

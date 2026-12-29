@@ -27,7 +27,6 @@ import {
   removeRow,
   setTable,
   setTablePart,
-  TEMPLATES,
   type Column,
   type FieldRef,
   type OwnKind,
@@ -53,6 +52,7 @@ import { UNIT_MAX, VALUE_MAX } from '../../../model/limits'
 import { cardName } from '../../../model/cardName'
 import { pageSizesWith } from '../../../model/paging'
 import { CloseIcon, NextIcon, PrevIcon } from '../../../ui/icons/icons'
+import { useTemplates } from '../bundles/useTemplates'
 
 const TAB_NAME: Record<TableTab, string> = { rows: 'rows', cols: 'columns', view: 'view' }
 
@@ -70,7 +70,8 @@ export function TableSetupPanel({ piece }: { piece: WithId<Piece> }) {
     void setTablePart(wid, piece.id, k, v, key)
   }
   const count = { rows: rowsOf(setup.rows, cards, !setup.manual).length, cols: setup.cols.length + 1 }
-  const restart: PromptEntry[] = TEMPLATES.map((t) => ({ key: t.key, label: t.name, hint: t.hint, onSelect: () => void setTable(wid, piece.id, t.setup(), piece.name ? undefined : t.name) }))
+  const templates = useTemplates('table')
+  const restart: PromptEntry[] = templates.map((t) => ({ key: t.key, label: t.name, hint: t.hint, onSelect: () => void setTable(wid, piece.id, t.setup(), piece.name ? undefined : t.name) }))
   return (
     <SetupShell label="Set up the table" tabs={TABLE_TABS} names={TAB_NAME} count={count} startOver={{ what: 'rows and columns', items: restart }}>
       {(tab) =>

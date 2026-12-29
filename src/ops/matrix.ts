@@ -6,17 +6,20 @@ import { isOnPlane, type AnyType } from '../model/cards'
 import { typeCan, typeDef } from '../model/cardTypes'
 import { SCALES } from '../model/scales'
 import { CELL_KINDS, TONES, TOTALS_AS, TOTALS_AT, type Tone } from '../model/shapes'
-import { GLYPH_MAX, LABEL_MAX, MAX_ENTRIES, MAX_STEPS, NAME_MAX, TEMPLATES, entriesOf, unfoldOf, type Axis, type AxisItem, type MatrixSetup, type Step } from '../model/matrix'
+import { GLYPH_MAX, LABEL_MAX, MAX_ENTRIES, MAX_STEPS, NAME_MAX, entriesOf, unfoldOf, type Axis, type AxisItem, type MatrixSetup, type Step } from '../model/matrix'
 import { candidates, findNamed } from '../model/lens'
 import { typeGiven } from './table'
 import type { Piece } from '../data/model'
 import { DELETE, type OpCtx, type Plan } from './types'
 import { a, find, refuse, pieceName } from './util'
 import { AXIS_NOUN_MAX, UNIT_MAX } from '../model/limits'
+import { templateKeys } from '../bundles/setups'
+import { templateAt } from './setupTemplate'
 
 type P = Piece & { id: string }
 
-export const MATRIX_TEMPLATES = TEMPLATES.map((t) => t.key)
+// Every matrix template's key, the agent's words (one of a bundle not here is refused when used: setupTemplate.ts).
+export const MATRIX_TEMPLATES = templateKeys('matrix')
 export const SCALE_KEYS = SCALES.map((s) => s.key)
 
 // An entry's short id (as the setup's own, matrix.ts' newId: 6–8 characters).
@@ -219,8 +222,7 @@ const settled = (o: Record<string, unknown>) => Object.fromEntries(Object.entrie
 export function matrixSetupFrom(ctx: OpCtx, op: string, spec: unknown): MatrixSetup {
   if (!spec || typeof spec !== 'object' || Array.isArray(spec)) refuse(op, 'matrix is an object', 'give { template, rows, cols, cell, scale, … }')
   const s = spec as MatrixSpec
-  const t = TEMPLATES.find((x) => x.key === (s.template ?? 'blank'))
-  if (!t) refuse(op, `there is no matrix template ${String(s.template)}`, `use one of ${MATRIX_TEMPLATES.join(', ')}, or leave it out and give rows and cols`)
+  const t = templateAt(ctx, op, 'matrix', s.template ?? 'blank')
   const base = clone(t.setup(() => shortId(ctx)))
   const setup: MatrixSetup = { ...base, ...settled(optionsFrom(op, s as MatrixOptions & Record<string, unknown>)) } as MatrixSetup
   if (s.rows !== undefined) setup.rows = axisFrom(ctx, op, s.rows, 'rows')
@@ -313,9 +315,7 @@ export function updateMatrix(ctx: OpCtx, args: UpdateMatrixArgs): Plan {
     if (args.setup !== undefined && args.template !== undefined) refuse(op, 'setup and template both replace the setup', 'give one of them')
     let whole: MatrixSetup
     if (args.template !== undefined) {
-      const t = TEMPLATES.find((x) => x.key === args.template)
-      if (!t) refuse(op, `there is no matrix template ${String(args.template)}`, `use one of ${MATRIX_TEMPLATES.join(', ')}`)
-      whole = t.setup(() => shortId(ctx))
+      whole = templateAt(ctx, op, 'matrix', args.template).setup(() => shortId(ctx))
     } else whole = args.setup!
     patch.matrix = tidy(whole)
     label = args.label ?? 'set up a matrix'

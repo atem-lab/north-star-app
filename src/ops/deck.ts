@@ -5,7 +5,7 @@
 // one (R7: the components rewrote the whole array).
 //
 // The model sees `deck`; the data keeps `kanban` (D-301).
-import { KANBAN_TEMPLATES, fieldsMeet, sourceFor, typesOfField } from '../model/kanbanCards'
+import { cardsStart, fieldsMeet, sourceFor, typesOfField } from '../model/kanbanCards'
 import { fieldFullName, ownFields, type DeckField } from '../model/cardFields'
 import type { AnyType } from '../model/cards'
 import { typeDef } from '../model/cardTypes'
@@ -20,6 +20,8 @@ import { GRID, snap } from '../model/grid'
 import { piecesShown } from '../model/textPlace'
 import { nearClearIn } from '../model/pieceMoves'
 import type { Piece } from '../data/model'
+import { templateKeys } from '../bundles/setups'
+import { templateAt } from './setupTemplate'
 import type { BoxName, KanbanCol, KanbanSetup, Task, TimelineSetup } from '../data/tasks'
 import { DELETE, type OpCtx, type Plan, type Write } from './types'
 import { cardIn, find, handleOf, refuse } from './util'
@@ -31,7 +33,8 @@ import { plural } from '../model/words'
 
 type P = Piece & { id: string }
 
-export const DECK_TEMPLATES = KANBAN_TEMPLATES.map((t) => t.key)
+// Every deck template's key, the agent's words (one of a bundle not here is refused when used: setupTemplate.ts).
+export const DECK_TEMPLATES = templateKeys('deck')
 export const LANES = KANBAN_ROWS
 // A timeline's rows as the model says them: by deck (stored as none), by who, by card.
 export const TIMELINE_ROWS_SAID = ['deck', 'assignee', 'card'] as const
@@ -39,8 +42,8 @@ export const TIMELINE_ROWS_SAID = ['deck', 'assignee', 'card'] as const
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T
 const deckName = (d: P) => d.name || d.id
 const setupOf = (d: P): KanbanSetup => (d.kanban as KanbanSetup | undefined) ?? { cols: [] }
-// Holding cards with nothing said: the features-by-status template's (KanbanSetup.tsx' CARDS_START).
-const CARDS_START = KANBAN_TEMPLATES.find((t) => t.key === 'features')!.setup() as Required<Pick<KanbanSetup, 'colField' | 'source'>>
+// Holding cards with nothing said: features by status (kanbanCards.ts' cardsStart, as KanbanSetup.tsx starts one).
+const CARDS_START = cardsStart()
 
 // ---- Pieces of a setup, checked
 
@@ -135,9 +138,7 @@ export function deckSetupFrom(ctx: OpCtx, op: string, spec: unknown): KanbanSetu
   const id = () => shortId(ctx)
   let t: Partial<KanbanSetup> = {}
   if (s.template !== undefined) {
-    const tpl = KANBAN_TEMPLATES.find((x) => x.key === s.template)
-    if (!tpl) refuse(op, `there is no deck template ${String(s.template)}`, `use one of ${DECK_TEMPLATES.join(', ')}`)
-    t = clone(tpl.setup())
+    t = clone(templateAt(ctx, op, 'deck', s.template).setup())
   }
   const setup: KanbanSetup = { cols: [{ id: id(), name: 'todo' }, { id: id(), name: 'doing' }, { id: id(), name: 'done', done: true }], ...t }
   if (s.holds !== undefined && s.holds !== 'tasks' && s.holds !== 'cards') refuse(op, `a deck holds tasks or cards, not ${String(s.holds)}`, "say holds: 'tasks' or 'cards'")

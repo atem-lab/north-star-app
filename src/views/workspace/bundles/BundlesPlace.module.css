@@ -133,6 +133,34 @@
   color: var(--fg-dim);
 }
 
+/* Its ready-made setups: the kind's icon, the name, what it shows. */
+.setups {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setups li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control);
+  padding: 0 var(--space-1);
+}
+
+.setupIcon {
+  display: inline-flex;
+  flex: none;
+  color: var(--fg-dim);
+}
+
+.setupName {
+  flex: none;
+  color: var(--fg);
+}
+
 /* Adding it or taking it out: at its foot, a line apart. */
 .bar {
   display: flex;

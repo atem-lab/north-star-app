@@ -5,6 +5,7 @@
 //
 // Rows (D-269): another field across the columns, `no value` on top, so the kanban becomes a grid of boxes (a column ×
 // a row), dropping into one setting both fields. A card shows only when both fields apply to it.
+import type { Template } from '../bundles/setups'
 import { isOnPlane, type AnyType, type Card, type CardFields } from './cards'
 import { ownTypes, plannedTypes, typeCan, typeDef, typeOfRole, typesInOrder } from './cardTypes'
 import type { Edge } from './edges'
@@ -193,36 +194,33 @@ export function boxPatch(c: Card, colField: DeckField, col: string, rowField: De
 // How sure we are of it, on its sheet: the one rule (D-271, cardFacts.ts); customers, problems, ideas: nothing.
 export const sureOf = (c: Card, cards: Card[], edges: Edge[]) => confidenceFor(c, cards, edges)?.level
 
-// Templates for a new kanban (D-268): today's tasks, features by status, priorities (D-271).
-export type KanbanTemplate = { key: string; name: string; hint: string; setup: () => Partial<KanbanSetup> }
-export const KANBAN_TEMPLATES: KanbanTemplate[] = [
-  { key: 'tasks', name: 'tasks', hint: 'todo · doing · done; the team’s work', setup: () => ({}) },
-  {
-    key: 'features',
-    name: 'features by status',
-    hint: 'idea · planned · building · shipped; drag to move one on',
-    setup: () => ({ holds: 'cards', colField: 'status', source: { rules: [{ field: 'type', values: [typeOfRole('build')!.id] }], items: [] } }),
-  },
-  // Priorities (D-138, D-271): features and packages, effort across, impact down, the four corners named.
-  {
-    key: 'priorities',
-    name: 'priorities',
-    hint: 'effort × impact; quick wins, big bets, fill-ins, money pits; a suggested order beside',
-    setup: () => ({
-      holds: 'cards',
-      colField: 'effort',
-      rowField: 'impact',
-      // What's planned: the types with plan fields (features, packages and the workspace's own with a plan).
-      source: { rules: [{ field: 'type', values: plannedTypes().map((t) => t.id) }], items: [] },
-      names: [
-        { col: 'S', row: 'high', name: 'quick wins', tone: 'good' },
-        { col: 'L', row: 'high', name: 'big bets' },
-        { col: 'S', row: 'low', name: 'fill-ins' },
-        { col: 'L', row: 'low', name: 'money pits', tone: 'bad' },
-      ],
-    }),
-  },
-]
+// The app's own setups for a new kanban (D-268): today's tasks first, priorities (D-271) last; a bundle's (features by
+// status…) between them while it is installed (bundles/setups.ts, D-538 step 6).
+export type KanbanTemplate = Template<Partial<KanbanSetup>>
+const TASKS: KanbanTemplate = { key: 'tasks', name: 'tasks', hint: 'todo · doing · done; the team’s work', setup: () => ({}) }
+// Priorities (D-138, D-271): what has a plan, effort across, impact down, the four corners named.
+const PRIORITIES: KanbanTemplate = {
+  key: 'priorities',
+  name: 'priorities',
+  hint: 'effort × impact; quick wins, big bets, fill-ins, money pits; a suggested order beside',
+  setup: () => ({
+    holds: 'cards',
+    colField: 'effort',
+    rowField: 'impact',
+    // What's planned: the types with plan fields (features, packages and the workspace's own with a plan).
+    source: { rules: [{ field: 'type', values: plannedTypes().map((t) => t.id) }], items: [] },
+    names: [
+      { col: 'S', row: 'high', name: 'quick wins', tone: 'good' },
+      { col: 'L', row: 'high', name: 'big bets' },
+      { col: 'S', row: 'low', name: 'fill-ins' },
+      { col: 'L', row: 'low', name: 'money pits', tone: 'bad' },
+    ],
+  }),
+}
+export const DECK_APP: { first: KanbanTemplate[]; last: KanbanTemplate[] } = { first: [TASKS], last: [PRIORITIES] }
+export const prioritiesSetup = PRIORITIES.setup
+// Where a deck switched to cards starts (D-268): the features by their status, as it always did.
+export const cardsStart = (): Required<Pick<KanbanSetup, 'holds' | 'colField' | 'source'>> => ({ holds: 'cards', colField: 'status', source: { rules: [{ field: 'type', values: [typeOfRole('build')!.id] }], items: [] } })
 
 // Whether a kanban is set up as priorities (effort across, impact down): then its suggested order can show beside it.
 export const isPriorities = (k: KanbanSetup | undefined) => k?.holds === 'cards' && (k.colField ?? 'status') === 'effort' && rowFieldOf(k) === 'impact'

@@ -7,8 +7,8 @@
 import { KIND_NAME, PIECE_MIN, PIECE_NAME_MAX, PIECE_SIZE, canOpen, hostKinds, kindOfPiece, sticks } from '../model/pieces'
 import { CANVAS_NAME_MAX, MAIN, MAIN_NAME, canvasGoes, canvasOf, canvasTextOn, canvasesOf, withStuck, spotId } from '../model/canvases'
 import { GRID, snap } from '../model/grid'
-import { TEMPLATES as MATRIX_TEMPLATES_ALL, cellIdOf } from '../model/matrix'
-import { TEMPLATES as TABLE_TEMPLATES_ALL } from '../model/table'
+import { cellIdOf, emptySetup } from '../model/matrix'
+import { emptyTable } from '../model/table'
 import { matrixSetupFrom, type MatrixSpec } from './matrix'
 import { tableSetupFrom, type TableSpec } from './table'
 import { deckSetupFrom, type DeckSpec } from './deck'
@@ -80,8 +80,8 @@ function moveTo(ctx: OpCtx, op: string, out: Writes, p: P, canvas: string, x: nu
 function startSetup(ctx: OpCtx, kind: PieceKind): Record<string, unknown> | undefined {
   const id = () => ctx.newId().slice(-8)
   // A matrix starts blank (D-204), a table with every card (D-209): the templates in src/model/matrix.ts and table.ts.
-  if (kind === 'matrix') return JSON.parse(JSON.stringify(MATRIX_TEMPLATES_ALL.find((t) => t.key === 'blank')!.setup(id)))
-  if (kind === 'table') return JSON.parse(JSON.stringify(TABLE_TEMPLATES_ALL[0].setup(id)))
+  if (kind === 'matrix') return JSON.parse(JSON.stringify(emptySetup(id)))
+  if (kind === 'table') return JSON.parse(JSON.stringify(emptyTable(id)))
   if (kind === 'kanban') return { cols: [{ id: id(), name: 'todo' }, { id: id(), name: 'doing' }, { id: id(), name: 'done', done: true }] }
   if (kind === 'documents') return { view: 'table', pageSize: 10 }
   return undefined

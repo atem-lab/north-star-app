@@ -9,9 +9,10 @@
 // (D-204, `matrixId` holding the table's id), so deleting the table or a column takes them along.
 import type { Cell, Step } from './matrix'
 import { newId, SCALES } from './scales'
-import { statusOf, type Row, type Rule, type Source } from './source'
+import type { Template } from '../bundles/setups'
+import { statusOf, type Row, type Source } from './source'
 import type { Card } from './cards'
-import { andLike, typeOfRole, typeWord } from './cardTypes'
+import { typeWord } from './cardTypes'
 import { fieldAt, fieldFullName, fieldName, isOwnRef, ownSortKey, ownValue, type OwnRef } from './cardFields'
 import { valueText } from './values'
 
@@ -63,47 +64,28 @@ export const colFullName = (c: Column) => (c.field && !c.name ? fieldFullName(c.
 
 const own = (id: () => string, name: string, kind: OwnKind, extra: Partial<Column> = {}): Column => ({ id: id(), name, kind, ...extra })
 const field = (id: () => string, f: FieldRef): Column => ({ id: id(), field: f })
-const rule = (r: Rule) => r
 
-// Setups to start from; the setup changes any of it after.
-export const TEMPLATES: { key: string; name: string; hint: string; setup: (id?: () => string) => TableSetup }[] = [
-  {
-    key: 'cards',
-    name: 'every card',
-    hint: 'every card, its type, plane and status',
-    setup: (id = newId) => ({ rows: { rules: [], items: [] }, cols: [field(id, 'type'), field(id, 'plane'), field(id, 'status'), field(id, 'tags')] }),
-  },
-  {
-    key: 'features',
-    name: 'features',
-    hint: 'features by priority, impact and effort',
-    setup: (id = newId) => ({
-      rows: { rules: [rule({ field: 'type', values: [typeOfRole('build')!.id] })], items: [] },
-      cols: [field(id, 'status'), field(id, 'priority'), field(id, 'impact'), field(id, 'effort'), own(id, 'cost', 'number')],
-    }),
-  },
-  {
-    key: 'competitors',
-    name: 'competitors',
-    hint: 'competitors by region, price and threat',
-    setup: (id = newId) => ({
-      rows: { rules: [rule({ field: 'type', values: andLike(typeOfRole('rival')!.id) })], items: [] },
-      cols: [field(id, 'regions'), field(id, 'tags'), own(id, 'price', 'text'), own(id, 'threat', 'scale', { steps: SCALES[2].steps })],
-    }),
-  },
-  {
-    key: 'blank',
-    name: 'blank',
-    hint: 'rows you name, columns you make',
-    setup: (id = newId) => ({
-      rows: { rules: [], items: [{ id: id(), name: 'row 1' }, { id: id(), name: 'row 2' }] },
-      manual: true,
-      cols: [own(id, 'notes', 'text'), own(id, 'done', 'check')],
-    }),
-  },
-]
+// The app's own setups to start from (the setup changes any of it after): every card first, a blank one last; the
+// bundles' (features, competitors…) between them while their bundle is installed (bundles/setups.ts, D-538 step 6).
+const EVERY_CARD: Template<TableSetup> = {
+  key: 'cards',
+  name: 'every card',
+  hint: 'every card, its type, plane and status',
+  setup: (id = newId) => ({ rows: { rules: [], items: [] }, cols: [field(id, 'type'), field(id, 'plane'), field(id, 'status'), field(id, 'tags')] }),
+}
+const BLANK: Template<TableSetup> = {
+  key: 'blank',
+  name: 'blank',
+  hint: 'rows you name, columns you make',
+  setup: (id = newId) => ({
+    rows: { rules: [], items: [{ id: id(), name: 'row 1' }, { id: id(), name: 'row 2' }] },
+    manual: true,
+    cols: [own(id, 'notes', 'text'), own(id, 'done', 'check')],
+  }),
+}
+export const TABLE_APP: { first: Template<TableSetup>[]; last: Template<TableSetup>[] } = { first: [EVERY_CARD], last: [BLANK] }
 
-export const emptyTable = (): TableSetup => TEMPLATES[0].setup()
+export const emptyTable = (id?: () => string): TableSetup => EVERY_CARD.setup(id)
 
 // The steps a new scale column starts with.
 export const DEFAULT_STEPS = SCALES[2].steps

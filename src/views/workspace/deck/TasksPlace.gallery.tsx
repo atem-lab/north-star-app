@@ -3,7 +3,7 @@ import { screen } from '../../../gallery/screens'
 import { P, PAZAR } from '../../../gallery/canvas'
 import { MAIN, setCanvasHere } from '../../../data/canvases'
 import { emptyKanban } from '../../../data/tasks'
-import { KANBAN_TEMPLATES } from '../../../model/kanbanCards'
+import { prioritiesSetup } from '../../../model/kanbanCards'
 import type { WithId } from '../../../data/hooks'
 import type { Piece } from '../../../data/model'
 import { WorkspaceScreen } from '../canvas/WorkspaceScreen'
@@ -23,7 +23,7 @@ const deck = (id: string, name: string, n: number, more: Partial<Piece> = {}): W
 const MANY = ['06 Hiring the first three cooks', '07 Press', '08 Pilot at Factory Berlin, second floor', '09 Legal', '10 Pricing tests', '11 App store', '12 Partners and lobbies'].map((name, i) => deck(`k-more-${i}`, name, i + 1))
 const many = (ws: Ws): Ws => ({ ...ws, pieces: [...ws.pieces, ...MANY] })
 // A deck of cards (D-268).
-const CARDS = deck('k-priorities', '08 Priorities', 1, { kanban: { ...emptyKanban(), ...KANBAN_TEMPLATES.find((t) => t.key === 'priorities')!.setup() } })
+const CARDS = deck('k-priorities', '08 Priorities', 1, { kanban: { ...emptyKanban(), ...prioritiesSetup() } })
 const cards = (ws: Ws): Ws => ({ ...ws, pieces: [...ws.pieces, CARDS] })
 // A long column: the board is taller than its part.
 const tall = (ws: Ws): Ws => ({

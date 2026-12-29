@@ -2227,3 +2227,12 @@ Scenes, flows (new helpers tests/flows/bundles.mjs) and situations moved to Bund
 situations 175, inventory, kit, tokens, repeats, gallery, lessons, build, check:bundle (a workspace 990.1/993;
 `bundles` 20, the window's 15 and bringing in's 9.1 gone). Left: the plane menu scrolls its last row into view ~1.2 s
 late (kind-more's press missed); Bundles' map of links needs more than 960×600.
+Step 6 (setups): a matrix's, table's or deck's template that names the six is Test an idea's setup, data in
+founder.json (`setups`, src/bundles/setups.ts, held by checkBundle); the app keeps blank, every card, tasks,
+priorities. The wizards, `start over` and the agent's `template` read `templatesFor` (installed bundles only; one of a
+bundle not here refused, naming it: ops/setupTemplate.ts); a bundle's page lists `ready-made`. Only files with setups
+are read where the ops load (SETUP_BUNDLES: all four had cost the workspaces page 2.3 KB); the server's agent carries
+them (serverAgent test, functions' tsconfig reads JSON). Snapshots of every template unchanged with Test an idea.
+Checked: vitest 2120, flows 148 (card-types-start: the + menu's matrix with and without it), situations 175, scenes
+card-deck and priorities, inventory, kit, tokens, repeats (lowered), gallery, lessons, memory, build, build:functions,
+check:bundle (right after 697.9/699, a workspace 991.3/993).

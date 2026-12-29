@@ -6,10 +6,73 @@ import { OWN_TYPE_ID_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPES_PER
 import { BUNDLE_ID, BUNDLE_VERSION_FORM } from '../model/installed'
 import type { CardTypeDoc } from '../model/ownTypes'
 import { appTypes, BUNDLE_OWNERS, typeDocsOf, type BundleData } from './format'
+import { SETUP_KINDS } from './setups'
+import { SCALES } from '../model/scales'
+import { CELL_KINDS, OWN_KINDS, UNFOLDS } from '../model/shapes'
+
+// As many setups as a bundle may bring.
+const SETUPS_MAX = 12
 
 const KEY = new RegExp(`^[a-z][a-z0-9-]{0,${OWN_TYPE_ID_MAX - 'ct-'.length - 1}}$`)
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const text = (v: unknown, max: number) => typeof v === 'string' && v.trim() !== '' && v.length <= max
+
+// Its setups (step 6, setups.ts): each a key, a kind, a name and a hint, and its shape, every type it names one the
+// bundle reaches; nothing else.
+function checkSetups(raw: unknown, named: (k: unknown, where: string) => unknown, said: (ok: boolean, what: string) => unknown) {
+  if (raw === undefined) return
+  if (!Array.isArray(raw) || raw.length > SETUPS_MAX) return void said(false, `setups is a list of at most ${SETUPS_MAX}`)
+  const seen = new Set<string>()
+  const scale = (v: unknown, where: string) => said(SCALES.some((x) => x.key === v), `${where}'s scale is one of ${SCALES.map((x) => x.key).join(', ')}`)
+  const names = (v: unknown) => v === undefined || (Array.isArray(v) && v.length <= 12 && v.every((n) => text(n, OWN_TYPE_NAME_MAX)))
+  raw.forEach((x, i) => {
+    const where = `setup ${i + 1}`
+    if (!isObj(x)) return void said(false, `${where} is an object`)
+    const kind = x.kind as string
+    said(typeof x.key === 'string' && KEY.test(x.key), `${where}'s key is a short name in small letters, digits and dashes`)
+    said((SETUP_KINDS as readonly string[]).includes(kind), `${where}'s kind is one of ${SETUP_KINDS.join(', ')}`)
+    said(text(x.name, OWN_TYPE_NAME_MAX) && text(x.hint, OWN_TYPE_MEANING_MAX), `${where} has a name and a hint`)
+    said(!seen.has(`${kind}/${String(x.key)}`), `${where}'s key is another ${kind}'s too`)
+    seen.add(`${kind}/${String(x.key)}`)
+    for (const k of Object.keys(x)) said(['key', 'kind', 'name', 'hint', kind].includes(k), `${where}: "${k}" is not part of a ${kind}`)
+    const d = x[kind]
+    if (!isObj(d)) return void said(false, `${where} has its ${kind}`)
+    if (kind === 'matrix') {
+      for (const side of ['rows', 'cols'] as const) {
+        const a = d[side]
+        if (!isObj(a)) {
+          said(false, `${where}'s ${side} is an axis`)
+          continue
+        }
+        if (a.type !== undefined) named(a.type, `${where}'s ${side}`)
+        said(a.type !== undefined || (Array.isArray(a.names) && a.names.length > 0), `${where}'s ${side} is a type or names`)
+        said(names(a.names) && (a.noun === undefined || text(a.noun, OWN_TYPE_NAME_MAX)) && (a.unfold === undefined || (UNFOLDS as readonly unknown[]).includes(a.unfold)), `${where}'s ${side} names, noun or unfold`)
+      }
+      said((CELL_KINDS as readonly unknown[]).includes(d.cell), `${where}'s cells are one of ${CELL_KINDS.join(', ')}`)
+      scale(d.scale, where)
+    } else if (kind === 'table') {
+      const types = Array.isArray(d.types) ? d.types : []
+      said(types.length > 0, `${where} lists the types of its rows`)
+      for (const t of types) named(t, where)
+      const cols = Array.isArray(d.cols) ? d.cols : []
+      said(cols.length > 0 && cols.length <= 12, `${where} has 1–12 columns`)
+      for (const c of cols) {
+        if (!isObj(c)) {
+          said(false, `${where}'s columns are objects`)
+          continue
+        }
+        if (typeof c.field === 'string' && c.field.includes(':')) named(c.field.split(':')[0], `${where}'s column`)
+        said(typeof c.field === 'string' || (text(c.name, OWN_TYPE_NAME_MAX) && (OWN_KINDS as readonly unknown[]).includes(c.kind)), `${where}'s column is a field, or a name and a kind`)
+        if (c.scale !== undefined) scale(c.scale, where)
+      }
+    } else if (kind === 'deck') {
+      const types = Array.isArray(d.types) ? d.types : []
+      said(types.length > 0, `${where} lists the types of its cards`)
+      for (const t of types) named(t, where)
+      said(typeof d.colField === 'string' && (d.rowField === undefined || typeof d.rowField === 'string'), `${where} names the field of its columns`)
+    }
+  })
+}
 
 // What is wrong with a bundle, said plainly; none, it is whole. `others`: the bundles it may need, by id, with their
 // keys. A type is held to the card types' cleaner: anything the cleaner would drop or change is a problem, never
@@ -18,7 +81,7 @@ export function checkBundle(raw: unknown, others: ReadonlyMap<string, readonly s
   const problems: string[] = []
   if (!isObj(raw)) return { bundle: null, problems: ['a bundle is an object'] }
   const said = (ok: boolean, what: string) => ok || problems.push(what)
-  const known = new Set(['id', 'version', 'owner', 'name', 'line', 'needs', 'app', 'types', 'words'])
+  const known = new Set(['id', 'version', 'owner', 'name', 'line', 'needs', 'app', 'types', 'words', 'setups'])
   for (const k of Object.keys(raw)) said(known.has(k), `"${k}" is not part of a bundle`)
   said(typeof raw.id === 'string' && BUNDLE_ID.test(raw.id), 'its id is a short name in small letters, digits and dashes')
   said(typeof raw.version === 'string' && BUNDLE_VERSION_FORM.test(raw.version), 'its version is two numbers, as 1.0')
@@ -63,6 +126,7 @@ export function checkBundle(raw: unknown, others: ReadonlyMap<string, readonly s
     if (isObj(t.list) && t.list.compares !== undefined) named(t.list.compares, `${t.key}'s list`)
     if (isObj(t) && 'id' in t) problems.push(`${t.key} has an id: a bundle's types have keys`)
   }
+  checkSetups(raw.setups, named, said)
   if (problems.length) return { bundle: null, problems }
 
   const bundle = raw as unknown as BundleData

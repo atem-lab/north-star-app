@@ -6,9 +6,10 @@
 // Inside a bundle a type is named by its key, never by a workspace's id: a link's `to`, a count's `of` and a list's
 // `compares` name a key of this bundle, of a bundle it `needs`, or one of the app's six (until phase 4 makes them data).
 // Installed, a key becomes the type id `ct-<key>`, which bringing types (ops/bringTypes.ts) gives an id of its own there.
-// Setups (step 6) and skills (phase 3) join the format with their steps.
+// Setups (step 6, setups.ts): ready-made matrices, tables and decks, naming types by key too. Skills join in phase 3.
 import { typesInOrder } from '../model/cardTypes'
 import type { CardTypeDoc } from '../model/ownTypes'
+import type { BundleSetup } from './setups'
 
 // Who made it: only North Star now; a person or an organisation in phase 5.
 export const BUNDLE_OWNERS = ['northstar'] as const
@@ -30,6 +31,8 @@ export type BundleData = {
   app?: string[]
   types: BundleType[]
   words?: BundleWord[]
+  // Ready-made matrices, tables and decks (step 6), offered where those are made while it is installed.
+  setups?: BundleSetup[]
 }
 
 // The id a key gets as a type: one of the app's six stays itself.

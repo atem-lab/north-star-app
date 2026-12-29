@@ -4,7 +4,7 @@
 // canvas, selected. Escape or a click outside leaves it; Enter goes to the next step, ⌘Enter makes it (D-250). It
 // works on a draft: nothing is written until it's made.
 import { rowsOf } from '../../../data/source'
-import { colName, TEMPLATES, type TableSetup } from '../../../data/table'
+import { colName, type TableSetup } from '../../../data/table'
 import { useWs } from '../canvas/context'
 import { WizardShell } from '../../../ui/patterns/WizardShell'
 import { useFieldText, useTableUi } from './Table'
@@ -12,6 +12,7 @@ import { ColumnsEditor, RowsEditor, type SetTable } from './TableSetup'
 import m from '../matrix/Matrix.module.css'
 import { firstFew, makeFromWizard, useDraftWizard } from '../canvas/useDraftWizard'
 import { StartFrom } from '../canvas/StartFrom'
+import { useTemplates } from '../bundles/useTemplates'
 
 const STEPS = ['start from', 'rows', 'columns'] as const
 const QUESTION = ['Start from', 'Which rows?', 'Which columns?']
@@ -26,7 +27,8 @@ const close = () => useTableUi.setState({ wizard: false })
 function Wizard() {
   const { wid, pieces, cards } = useWs()
   const fieldText = useFieldText()
-  const { step, setStep, template, draft, patch, start, templateName } = useDraftWizard<TableSetup>(TEMPLATES, (s) => s)
+  const templates = useTemplates('table')
+  const { step, setStep, template, draft, patch, start, templateName } = useDraftWizard<TableSetup>(templates, (s) => s)
   const change: SetTable = (k, v) => patch({ [k]: v } as Partial<TableSetup>)
   const rows = rowsOf(draft.rows, cards, !draft.manual)
   const cols = draft.cols.slice(0, 3)
@@ -74,7 +76,7 @@ function Wizard() {
         </>
       }
     >
-      {step === 0 && <StartFrom templates={TEMPLATES} value={template} onPick={start} own="answer the next two" />}
+      {step === 0 && <StartFrom templates={templates} value={template} onPick={start} own="answer the next two" />}
       {step === 1 && <RowsEditor setup={draft} onChange={change} />}
       {step === 2 && <ColumnsEditor setup={draft} onChange={change} />}
     </WizardShell>

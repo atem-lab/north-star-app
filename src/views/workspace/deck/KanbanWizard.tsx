@@ -9,10 +9,11 @@ import { useWs } from '../canvas/context'
 import { WizardShell } from '../../../ui/patterns/WizardShell'
 import { useKanbanUi, type KanbanTab } from './Kanban'
 import { KanbanEditor, type SetKanban } from './KanbanSetup'
-import { boxKey, byBox, byColumn, columnsOf, heldCards, KANBAN_TEMPLATES, NO_VALUE, rowFieldOf, rowsOfField, type CardCol } from '../../../model/kanbanCards'
+import { boxKey, byBox, byColumn, columnsOf, heldCards, NO_VALUE, rowFieldOf, rowsOfField, type CardCol } from '../../../model/kanbanCards'
 import m from '../matrix/Matrix.module.css'
 import { firstFew, makeFromWizard, useDraftWizard } from '../canvas/useDraftWizard'
 import { StartFrom } from '../canvas/StartFrom'
+import { useTemplates } from '../bundles/useTemplates'
 
 const STEPS = ['start from', 'holds', 'columns · rows'] as const
 const QUESTION = ['Start from', 'What does it hold?', 'Its columns and rows']
@@ -27,7 +28,8 @@ const close = () => useKanbanUi.setState({ wizard: false })
 function Wizard() {
   const { wid, pieces, cards } = useWs()
   // A template gives only what it changes; the rest is an empty deck's.
-  const { step, setStep, template, draft, patch, start } = useDraftWizard<KanbanSetup, Partial<KanbanSetup>>(KANBAN_TEMPLATES, (s) => ({ ...emptyKanban(), ...s }))
+  const templates = useTemplates('deck')
+  const { step, setStep, template, draft, patch, start } = useDraftWizard<KanbanSetup, Partial<KanbanSetup>>(templates, (s) => ({ ...emptyKanban(), ...s }))
   const change: SetKanban = (p) => patch(p as Partial<KanbanSetup>)
   const cardsHere = draft.holds === 'cards'
   const field = draft.colField ?? 'status'
@@ -40,7 +42,7 @@ function Wizard() {
   const boxes = rowField ? byBox(field, cols as CardCol[], rowField, rows, held) : null
 
   const make = () => {
-    const t = KANBAN_TEMPLATES.find((x) => x.key === template)
+    const t = templates.find((x) => x.key === template)
     const name = t && t.key !== 'tasks' ? t.name : cardsHere ? `cards by ${fieldName(field)}` : undefined
     return makeFromWizard(close, wid, 'kanban', pieces, draft, name)
   }
@@ -96,7 +98,7 @@ function Wizard() {
         </>
       }
     >
-      {step === 0 && <StartFrom templates={KANBAN_TEMPLATES} value={template} onPick={start} own="answer the next two" />}
+      {step === 0 && <StartFrom templates={templates} value={template} onPick={start} own="answer the next two" />}
       {step === 1 && (
         <>
           <KanbanEditor tab="holds" setup={draft} onChange={change} />

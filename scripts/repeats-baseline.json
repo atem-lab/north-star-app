@@ -104,10 +104,6 @@
       "src/data/places.ts",
       "src/ops/places.ts"
     ],
-    "TEMPLATES": [
-      "src/model/matrix.ts",
-      "src/model/table.ts"
-    ],
     "unmount": [
       "src/onboarding/devGuides.tsx",
       "src/onboarding/devMount.tsx"

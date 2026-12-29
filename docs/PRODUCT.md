@@ -55,8 +55,9 @@ resized, renamed or deleted. A matrix, table or documents piece can be **unframe
    card everywhere (D-281): Delete on a plane takes it off that one while it's on another; delete everywhere asks first.
 2. **Matrix** (D-204). Rows and columns are every card of a type (one plane or all), typed names or single cards;
    cells a scale of your own steps, a number or a text, with notes, `not relevant` and how sure; a reading for each
-   row and column. Features × competitors is one of its templates; problems × customers, ideas × criteria and a blank
-   one are the others. An axis can unfold its features into what they're judged on (their criteria, D-249): each a row
+   row and column. A blank one is the app's own template; features × competitors, problems × customers and ideas ×
+   criteria are Test an idea's (offered while it is installed, D-538 step 6; a table's features and competitors and a
+   deck's features by status too). An axis can unfold its features into what they're judged on (their criteria, D-249): each a row
    under the feature, scored like any cell; a criterion nobody meets is `◇ open` (the white space). A made type's cards
    unfold into their list's rows the same way (D-499). Made in a short
    wizard (start from, rows, columns, cells, with a preview); its heads look like the cards they are (D-212).

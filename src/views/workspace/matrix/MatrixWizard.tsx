@@ -4,7 +4,7 @@
 // `make the matrix` puts it at the middle of the canvas, named after what it crosses, selected. Escape or a click
 // outside leaves it; Enter goes to the next step, ⌘Enter makes it (D-250). It works on a draft: nothing is written
 // until it's made.
-import { entriesOf, nounOf, TEMPLATES, TONE_VAR, type MatrixSetup } from '../../../data/matrix'
+import { entriesOf, nounOf, TONE_VAR, type MatrixSetup } from '../../../data/matrix'
 import { useWs } from '../canvas/context'
 import { WizardShell } from '../../../ui/patterns/WizardShell'
 import { StepSquare, useMatrixUi } from './Matrix'
@@ -12,6 +12,7 @@ import { AxisEditor, CellsEditor, type SetPart } from './MatrixSetup'
 import styles from './Matrix.module.css'
 import { firstFew, makeFromWizard, useDraftWizard } from '../canvas/useDraftWizard'
 import { StartFrom } from '../canvas/StartFrom'
+import { useTemplates } from '../bundles/useTemplates'
 
 const STEPS = ['start from', 'rows', 'columns', 'cells'] as const
 const QUESTION = ['Start from', 'What goes down the side?', 'What goes across the top?', 'What goes in a cell?']
@@ -25,7 +26,8 @@ const close = () => useMatrixUi.setState({ wizard: false })
 
 function Wizard() {
   const { wid, pieces, cards, listRows } = useWs()
-  const { step, setStep, template, draft, edit, start } = useDraftWizard<MatrixSetup>(TEMPLATES, (s) => s)
+  const templates = useTemplates('matrix')
+  const { step, setStep, template, draft, edit, start } = useDraftWizard<MatrixSetup>(templates, (s) => s)
   const change: SetPart = (k, v) => edit((d) => ({ ...d, [k]: v }))
   const rows = entriesOf(draft.rows, cards, listRows)
   const cols = entriesOf(draft.cols, cards, listRows)
@@ -81,7 +83,7 @@ function Wizard() {
         </>
       }
     >
-      {step === 0 && <StartFrom templates={TEMPLATES} value={template} onPick={start} own="answer the next three" />}
+      {step === 0 && <StartFrom templates={templates} value={template} onPick={start} own="answer the next three" />}
       {step === 1 && <AxisEditor which="rows" axis={draft.rows} onChange={(a) => edit({ ...draft, rows: a })} />}
       {step === 2 && <AxisEditor which="cols" axis={draft.cols} onChange={(a) => edit({ ...draft, cols: a })} />}
       {step === 3 && (
