@@ -38,6 +38,7 @@ const CASES: [keyof typeof L, () => number][] = [
   ['OWN_TYPE_FIELDS_MAX', () => num(body('validTypeFields'), list('fs'))],
   ['OWN_LIST_FIELDS_MAX', () => num(body('validRow'), /d\.values\.size\(\) <= (\d+)/) - 1],
   ['OWN_TYPE_ID_MAX', () => num(body('ownType'), /\[a-z0-9-\]\{1,(\d+)\}/)],
+  ['BUNDLE_KEYS_MAX', () => num(body('validInstalled'), list('d.ids'))],
   ['CHANNEL_NAME_MAX', () => num(rules, /\[a-z0-9\]\[a-z0-9-\]\{0,(\d+)\}/) + 1],
   ['FOLDER_NAME_MAX', () => num(rules.slice(rules.indexOf('function validFolder(')), text('name'))],
   ['LONG_TEXT_MAX', () => num(body('validCard'), opt('d', 'body'))],

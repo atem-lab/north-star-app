@@ -124,6 +124,8 @@ workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), m
                         `values`, D-523), tested? (true: a status, kept in its cards' `values`, and evidence, D-525), role? (what it is like: `who` a customer, `pain` a problem, `rival` a competitor, `bet` an idea, D-525), list? {one, many?, fields[] (≤ 6, a field's shape), groupBy?
                         (a choice field's key)} (a list inside its cards, phase 4.2), createdAt, createdBy,
                         updatedAt: a workspace's own card type (D-502, D-499 phase 3), owners and editors write it
+  bundles/{bundle id}   version ('1.0'), owner ('northstar'), ids {a key → the type id it got here, ≤ 24}, at, by: a
+                        bundle installed (D-538 phase 2, src/model/installed.ts, ops/bundles.ts), loaded with the rest
   items/{id}            cardId, list ('features' | 'rows'), values, createdAt, updatedAt: a list's rows kept apart from
                         their card: a competitor's features (`features`, values {name, description?, category?,
                         availability?, url?}; step 2.5, the same ids as the `competitorFeatures` they were, so
@@ -287,7 +289,8 @@ must be in Firebase Auth → Settings → Authorized domains. Workspaces are sha
   north-star.workspace`, `version: 2`) with every content collection read fresh (`BUNDLE_COLLECTIONS` in
   `src/io/bundle.ts`: pieces, the cards of every type and packages, competitor features, comparisons, edges, evidence,
   labels, cells, tasks, the workspace's own card types (`cardTypes`, without who made them), their cards and their
-  lists' rows (`items` with `list: 'rows'`, D-499 phase 4.3); cards and
+  lists' rows (`items` with `list: 'rows'`, D-499 phase 4.3), the bundles installed (`bundles`, D-538, naming only the
+  types that came over); cards and
   text without a space stay out, D-248), plus the documents you can see (`.md` and
   reports) with their content, without the author's uid. Still version 2 whichever way a workspace keeps its cards (D-499 step 2.6): the
   six go in their own collections and a competitor's features as `competitorFeatures` (`sixInOwnCollections`), so a

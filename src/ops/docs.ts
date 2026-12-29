@@ -62,6 +62,7 @@ export function toDocs(ws: WorkspaceCtx): DocStore {
   for (const c of ws.cards) put(CARD_COLLECTION[c.type] as WsCollection, docOfCard(c))
   for (const l of ws.labels) put('labels', l as unknown as RawDoc)
   for (const t of ws.cardTypes ?? []) put('cardTypes', t as unknown as RawDoc)
+  for (const b of ws.bundles ?? []) put('bundles', b as unknown as RawDoc)
   // A workspace's own types' list rows (phase 4.2) are `items` as they are kept.
   for (const r of ws.listRows ?? []) put('items', r as unknown as RawDoc)
   for (const k of ['cells', 'evidence', 'competitorFeatures', 'comparisons', 'edges', 'threads', 'tasks', 'places', 'folders'] as const)

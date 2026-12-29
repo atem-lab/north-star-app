@@ -3,11 +3,10 @@
 // and anything that brings a bundle from outside (phase 5) runs it first.
 import { cleanCardType } from '../model/clean'
 import { OWN_TYPE_ID_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPES_PER_BATCH } from '../model/limits'
+import { BUNDLE_ID, BUNDLE_VERSION_FORM } from '../model/installed'
 import type { CardTypeDoc } from '../model/ownTypes'
 import { appTypes, BUNDLE_OWNERS, typeDocsOf, type BundleData } from './format'
 
-const ID = /^[a-z][a-z0-9-]{0,39}$/
-const VERSION = /^\d{1,4}\.\d{1,4}$/
 const KEY = new RegExp(`^[a-z][a-z0-9-]{0,${OWN_TYPE_ID_MAX - 'ct-'.length - 1}}$`)
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const text = (v: unknown, max: number) => typeof v === 'string' && v.trim() !== '' && v.length <= max
@@ -21,8 +20,8 @@ export function checkBundle(raw: unknown, others: ReadonlyMap<string, readonly s
   const said = (ok: boolean, what: string) => ok || problems.push(what)
   const known = new Set(['id', 'version', 'owner', 'name', 'line', 'needs', 'app', 'types', 'words'])
   for (const k of Object.keys(raw)) said(known.has(k), `"${k}" is not part of a bundle`)
-  said(typeof raw.id === 'string' && ID.test(raw.id), 'its id is a short name in small letters, digits and dashes')
-  said(typeof raw.version === 'string' && VERSION.test(raw.version), 'its version is two numbers, as 1.0')
+  said(typeof raw.id === 'string' && BUNDLE_ID.test(raw.id), 'its id is a short name in small letters, digits and dashes')
+  said(typeof raw.version === 'string' && BUNDLE_VERSION_FORM.test(raw.version), 'its version is two numbers, as 1.0')
   said((BUNDLE_OWNERS as readonly unknown[]).includes(raw.owner), `its owner is one of ${BUNDLE_OWNERS.join(', ')}`)
   said(text(raw.name, OWN_TYPE_NAME_MAX), `its name is 1–${OWN_TYPE_NAME_MAX} letters`)
   said(text(raw.line, OWN_TYPE_MEANING_MAX), `its line is 1–${OWN_TYPE_MEANING_MAX} letters`)

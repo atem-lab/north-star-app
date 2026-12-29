@@ -546,6 +546,7 @@ export function listIn(ws: WorkspaceCtx, kind: string): { id: string }[] {
   const lists: Record<string, { id: string }[] | undefined> = {
     labels: ws.labels,
     cardTypes: ws.cardTypes,
+    bundles: ws.bundles,
     tasks: ws.tasks,
     pieces: ws.pieces,
     cells: ws.cells as unknown as { id: string }[],

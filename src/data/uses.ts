@@ -1,7 +1,7 @@
 // What a workspace is for, written (D-530, docs/specs/bundles.md §3). Apart from myTypes.ts so the workspaces page's
 // `packs` part doesn't carry the op.
 import { runUiWith, settledWrite } from '../ops/firestore'
-import { setUses, type Stays } from '../ops/uses'
+import { setUses, type Stays } from '../ops/bundles'
 import type { UseId } from '../model/shapes'
 
 // What a workspace is for, changed (D-530): its use cases, the types they bring in and take away, one undo step;

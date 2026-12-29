@@ -45,7 +45,7 @@ import { ID_MAX, OWN_LIST_ROWS_MAX, OWN_TYPES_PER_BATCH, PACKAGE_MEMBERS_MAX } f
 import { COMPETITOR_FEATURES, ITEMS, toCardsDoc, toItemDoc } from '../model/cardMove'
 import { TYPE_OF_COLLECTION } from '../model/fromDocs'
 import { isOwnTypeId, OWN_CARDS, OWN_LIST, ownTypeDef, type CardTypeDoc } from '../model/ownTypes'
-import { cleanListRow, rowOurs, type Raw } from '../model/clean'
+import { cleanInstalled, cleanListRow, rowOurs, type Raw } from '../model/clean'
 import { newestShot, shotType, type Shot } from '../model/shots'
 
 // A document's content rule reads its summary (getAfter), and a batch's rules may read at most 20 documents.
@@ -83,6 +83,12 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
     return type && pieceIds.has(d.pieceId as string) ? cleanOwnCard(d, now, type) : null
   }
   for (const d of bundle.cards ?? []) if (ownCard(d)) cardIds.set(d.id, { id: doc(col('cards')).id, type: d.type as AnyType })
+  // The bundles installed (D-538) keep their ids, naming only the types that came over (or the app's own).
+  for (const d of bundle.bundles ?? []) {
+    const record = cleanInstalled(d, now, uid, (t) => ownTypes.has(t) || !isOwnTypeId(t))
+    if (record) writes.push([doc(col('bundles'), String(d.id)), record])
+    else skipped++
+  }
   const docIds = new Map(bundle.documents.map((d) => [d.id, doc(col('documents')).id]))
   // Folders (D-415): a file from before them has none.
   const folderIds = new Map((bundle.folders ?? []).map((d) => [d.id, doc(col('folders')).id]))

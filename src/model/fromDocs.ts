@@ -12,6 +12,7 @@ import { canvasList, canvasOf, type Canvas, type Spot } from './canvases'
 import type { WithId } from '../data/hooks'
 import type { Piece, Thread } from '../data/model'
 import type { Label } from './labels'
+import type { InstalledBundle } from './installed'
 import type { Place } from '../data/places'
 import type { WorkspaceData } from '../data/workspaceData'
 
@@ -46,6 +47,8 @@ export const WS_COLLECTIONS = [
   'cards',
   // A list's rows kept apart from their card, once its workspace is moved (D-499 step 2.5): a competitor's features.
   'items',
+  // The bundles installed here (D-538, model/installed.ts).
+  'bundles',
 ] as const
 export type WsCollection = (typeof WS_COLLECTIONS)[number]
 export type Docs = Record<WsCollection, RawDoc[]>
@@ -203,6 +206,7 @@ export function fromDocs(docs: Docs, documents: WorkspaceData['documents'] = [])
     pieces,
     cards: placedFrom(cards, places),
     cardTypes: (docs.cardTypes ?? []) as unknown as CardTypeDoc[],
+    bundles: (docs.bundles ?? []) as unknown as InstalledBundle[],
     labels: labelsFrom(docs.labels),
     threads: threadsFrom(docs.threads),
     cells: docs.cells as unknown as WorkspaceData['cells'],

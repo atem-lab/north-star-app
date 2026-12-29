@@ -12,6 +12,7 @@ import { findType, typeDef, type CardTypeDef, type TypeField } from './cardTypes
 import { FACE_LOOKS } from './faceLooks'
 import { norm } from './words'
 import { fromCardsDoc, toCardsDoc } from './cardMove'
+import { BUNDLE_ID, isInstalled } from './installed'
 import { comparesOf, fieldsMax, isOwnTypeId, OWN_FIELD_KINDS, ROW_FIELD_KINDS, pickedFrom, OWN_ROLES, OWN_TONES, FIELD_PLACES, OWN_LIST, givenFields, ROW_NAME, storedLinks, TYPE_ICONS, type CardTypeDoc } from './ownTypes'
 import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX, CHOICES_MAX, CHOICE_MAX } from './limits'
 import { AUDIO_BYTES_MAX, FILE_BYTES_MAX, PEAKS_MAX, SITE_NAME_MAX, SPOKEN_LINES_MAX, SPOKEN_TEXT_MAX } from './limits'
@@ -205,6 +206,14 @@ function faceClean(v: unknown, fields: readonly { key?: string }[]) {
 function stageClean(v: unknown, fields: readonly { key?: string; kind?: string; options?: readonly string[] }[]) {
   const stage = stageOf(v, fields.map((f) => ({ key: f.key ?? '', kind: f.kind ?? '', options: f.options })))
   return stage ? storedStage(stage.key, stage.values) : undefined
+}
+
+// A bundle installed, as a file brings it (D-538): its record as the rules take it, its ids only those that came over
+// (`kept`: an id of a type there); who installed it is whoever brings the file in.
+export function cleanInstalled(d: Raw, now: number, by: string, kept: (typeId: string) => boolean) {
+  const ids = Object.fromEntries(Object.entries(obj(d.ids) ?? {}).filter(([k, v]) => typeof v === 'string' && FIELD_KEY.test(k) && kept(v)))
+  const record = { version: d.version, owner: d.owner, ids, at: num(d.at) ?? now, by }
+  return isInstalled(record) && BUNDLE_ID.test(String(d.id)) ? record : null
 }
 
 // A file's own types as they come over: each id once (the first), at most OWN_TYPES_MAX (as create_card_type holds),

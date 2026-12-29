@@ -25,6 +25,7 @@ import { OWN_CARDS, type CardTypeDoc, type ListRow } from '../model/ownTypes'
 import { forgetOwnTypes, showOwnTypes, type CardTypeDef } from '../model/cardTypes'
 import { FOUNDER_PACK } from '../model/packs/founder'
 import { sixShown, usesOf } from '../model/uses'
+import type { InstalledBundle } from '../model/installed'
 import { showCurrency } from '../model/values'
 import { ITEMS } from '../model/cardMove'
 import { canvasesFrom, cardsFrom, featureRowsFrom, labelsFrom, listRowsFrom, ownTypesFrom, piecesFrom, placedFrom, placesFrom, spotsFrom, threadsFrom, type RawDoc } from '../model/fromDocs'
@@ -40,6 +41,8 @@ export type WorkspaceData = {
   cards: Card[]
   // The workspace's own card types as stored (`cardTypes/`, D-502); the registry holds the shown workspace's as types.
   cardTypes?: CardTypeDoc[]
+  // The bundles installed here (D-538, model/installed.ts), with the rest: nothing on the canvas waits for them.
+  bundles?: InstalledBundle[]
   // Text always has a space (`pieceId`); a doc without one isn't the app's and is skipped.
   labels: Label[]
   // Comment threads (D-192), each in a space (`planeId`); one without is skipped.
@@ -191,7 +194,8 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
   const listRows = useMemo(() => listRowsFrom(rowDocs.data as RawDoc[]), [rowDocs.data])
   const comparisons = useRanged<Omit<Comparison, 'id'>>(wid, 'comparisons', cuts?.comparisons ?? NO_CUTS, cut)
   const folders = useRanged<Folder>(wid, 'folders', NO_CUTS, rest)
-  const fill = [cells, evidence, competitorFeatures, comparisons, folders]
+  const bundles = useRanged<Omit<InstalledBundle, 'id'>>(wid, 'bundles', NO_CUTS, rest)
+  const fill = [cells, evidence, competitorFeatures, comparisons, folders, bundles]
   const threads = useSame(useMemo(() => threadsFrom(threadDocs.data as unknown as RawDoc[]), [threadDocs.data]))
   const cards = useMemo(
     () =>
@@ -208,8 +212,8 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
   const all = [...frame, ...fill]
   // The same object while nothing in it changed (the workspace's context is built from it).
   const data = useMemo(
-    () => ({ canvases, spots, pieces: shared, cards: placed, cardTypes: typeDocs.data as unknown as CardTypeDoc[], labels, threads, cells: cells.data, evidence: evidence.data, competitorFeatures: competitorFeatures.data, listRows, comparisons: comparisons.data, edges: edges.data, documents: documents.data, tasks: tasks.data, places, folders: folders.data }),
-    [folders.data, canvases, spots, shared, placed, typeDocs.data, labels, threads, cells.data, evidence.data, competitorFeatures.data, listRows, comparisons.data, edges.data, documents.data, tasks.data, places],
+    () => ({ canvases, spots, pieces: shared, cards: placed, cardTypes: typeDocs.data as unknown as CardTypeDoc[], labels, threads, cells: cells.data, evidence: evidence.data, competitorFeatures: competitorFeatures.data, listRows, comparisons: comparisons.data, edges: edges.data, documents: documents.data, tasks: tasks.data, places, folders: folders.data, bundles: bundles.data as InstalledBundle[] }),
+    [folders.data, bundles.data, canvases, spots, shared, placed, typeDocs.data, labels, threads, cells.data, evidence.data, competitorFeatures.data, listRows, comparisons.data, edges.data, documents.data, tasks.data, places],
   )
   return {
     data,

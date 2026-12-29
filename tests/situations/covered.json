@@ -21,6 +21,8 @@
  "call:useSignInLink:slow",
  "call:writeOut:fails",
  "call:writeOut:slow",
+ "data:bundles:read-fails",
+ "data:bundles:write-refused",
  "data:cardTypes:read-fails",
  "data:cardTypes:write-refused",
  "data:folders:write-refused",

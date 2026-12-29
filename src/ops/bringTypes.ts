@@ -23,6 +23,14 @@ export function sameHere(d: CardTypeDoc, here: readonly { id: string; name: stri
 }
 
 export function bringTypes(ctx: Pick<OpCtx, 'now' | 'actor'> & { ws: Pick<OpCtx['ws'], 'cardTypes'> }, given: readonly CardTypeDoc[], there: readonly CardTypeDoc[] = given): Plan {
+  const { plan, fresh } = brought(ctx, given, there)
+  if (!fresh) refuse(OP, 'those card types are already here', 'use the ones in this workspace')
+  return plan
+}
+
+// The same, and where each type went: its id there → its id here, a new one or the one here by its name (a bundle
+// installed records them, ops/bundles.ts). Nothing new is no refusal here: `fresh` says how many came.
+export function brought(ctx: Pick<OpCtx, 'now' | 'actor'> & { ws: Pick<OpCtx['ws'], 'cardTypes'> }, given: readonly CardTypeDoc[], there: readonly CardTypeDoc[] = given): { plan: Plan; ids: Map<string, string>; fresh: number } {
   const mine = ctx.ws.cardTypes ?? []
   const here: { id: string; name: string; plural: string }[] = [...typesInOrder(), ...mine.map(ownTypeDef)]
   const taken = mine.map((t) => t.id)
@@ -44,7 +52,6 @@ export function bringTypes(ctx: Pick<OpCtx, 'now' | 'actor'> & { ws: Pick<OpCtx[
     here.push({ id, name: def.name, plural: def.plural })
     fresh.push({ id, doc })
   }
-  if (!fresh.length) refuse(OP, 'those card types are already here', 'use the ones in this workspace')
   if (mine.length + fresh.length > OWN_TYPES_MAX) refuse(OP, `a workspace holds at most ${OWN_TYPES_MAX} card types of its own`, 'bring fewer, or delete one first')
   // Not brought, but its name is here.
   for (const d of there) {
@@ -70,5 +77,6 @@ export function bringTypes(ctx: Pick<OpCtx, 'now' | 'actor'> & { ws: Pick<OpCtx[
     // A moment apart, so they keep the order they were in.
     return { coll: 'cardTypes', id, set: { ...rest, ...(links.length ? { links } : {}), ...(counts.length ? { counts } : {}), createdAt: ctx.now + i, createdBy: ctx.actor.uid } }
   })
-  return { op: OP, label: fresh.length === 1 ? `bring in the card type ${fresh[0].doc.name}` : `bring in ${plural(fresh.length, 'card type')}`, writes, ids: {}, meta: { kind: 'card type' } }
+  const plan: Plan = { op: OP, label: fresh.length === 1 ? `bring in the card type ${fresh[0].doc.name}` : `bring in ${plural(fresh.length, 'card type')}`, writes, ids: {}, made: fresh.map((f) => f.id), meta: { kind: 'card type' } }
+  return { plan, ids: now, fresh: fresh.length }
 }

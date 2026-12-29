@@ -543,7 +543,19 @@ service cloud.firestore {
         || (collection == 'places' && validPlace(id, d))
         || (collection == 'canvases' && validCanvas(d))
         || (collection == 'pieceSpots' && validSpot(id, d))
-        || (collection == 'folders' && validFolder(id, d));
+        || (collection == 'folders' && validFolder(id, d))
+        || (collection == 'bundles' && validInstalled(id, d));
+    }
+
+    // A bundle installed in a workspace (D-538, src/model/installed.ts): its id the bundle's, the version it came from,
+    // who made it, the id each of its keys got here (a map of names to ids, BUNDLE_KEYS_MAX), when and by whom.
+    function validInstalled(id, d) {
+      return onlyKeys(d, ['version', 'owner', 'ids', 'at', 'by'])
+        && id.matches('[a-z][a-z0-9-]{0,39}')
+        && d.version is string && d.version.matches('[0-9]{1,4}[.][0-9]{1,4}')
+        && d.owner == 'northstar'
+        && d.ids is map && d.ids.size() <= 24
+        && d.at is number && isText(d.by, 128);
     }
 
     // A folder of documents (D-415, src/data/folders.ts): a name and the folder it's in, never itself; who made it.
@@ -943,7 +955,7 @@ service cloud.firestore {
             && d.kinds is list && d.kinds.size() > 0 && d.kinds.size() <= 20
             && d.kinds.hasOnly(['canvases', 'pieceSpots', 'pieces', 'customers', 'problems', 'competitors', 'ideas', 'features',
               'packages', 'labels', 'cells', 'evidence', 'competitorFeatures', 'comparisons', 'edges', 'tasks', 'places',
-              'documents', 'folders', 'workspace', 'cards', 'items', 'cardTypes'])
+              'documents', 'folders', 'workspace', 'cards', 'items', 'cardTypes', 'bundles'])
             && d.ids is string && d.ids.size() <= 6600
             && (d.ids == '' || d.ids.matches('[A-Za-z0-9_:.-]{1,64}(,[A-Za-z0-9_:.-]{1,64}){0,99}'))
             && (!('op' in d) || (d.op is string && d.op.matches('[a-z_,]{0,200}')))
@@ -1141,7 +1153,7 @@ service cloud.firestore {
       // Shapes mirror src/data/model.ts; change both together.
       match /{collection}/{docId} {
         function known() {
-          return collection in ['labels', 'comparisons', 'edges', 'evidence', 'pieces', 'cells', 'tasks', 'places', 'canvases', 'pieceSpots', 'folders', 'cardTypes', 'cards', 'items'];
+          return collection in ['labels', 'comparisons', 'edges', 'evidence', 'pieces', 'cells', 'tasks', 'places', 'canvases', 'pieceSpots', 'folders', 'cardTypes', 'cards', 'items', 'bundles'];
         }
         allow read: if isMember(wid) && known();
         allow delete: if canEdit(wid) && known();

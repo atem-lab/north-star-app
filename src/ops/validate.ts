@@ -12,6 +12,7 @@ import { USE_IDS } from '../model/shapes'
 import { CARD_COLLECTION, CARD_TYPES, type AnyType } from '../model/cards'
 import { matchedList, typeDef, typeCan, typesInOrder } from '../model/cardTypes'
 import { isOwnTypeId, listOf, matchedListOf, OWN_LIST, OWN_TONES, ROW_NAME, type CardTypeDoc } from '../model/ownTypes'
+import { isInstalled } from '../model/installed'
 import { CANVAS } from '../model/labels'
 import { MAIN } from '../model/canvases'
 import { TYPE_OF_COLLECTION, WS_COLLECTIONS, type RawDoc } from '../model/fromDocs'
@@ -320,6 +321,8 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
     }
   } else if (coll === 'cardTypes') {
     if (!isOwnTypeId(d.id) || typeof d.name !== 'string' || !(OWN_TONES as readonly string[]).includes(String(d.tone))) problems.push({ message: 'a card type needs a ct- id, a name and one of the own colours', fix: 'use create_card_type' })
+  } else if (coll === 'bundles') {
+    if (!isInstalled(d)) problems.push({ message: 'a bundle installed says its version, its owner, the ids its types got, when and by whom', fix: 'use install_bundle' })
   }
   else if (coll === 'documents' && d.id !== NOTES_ID) {
     // S17: a markdown document an op made (create_document): the shape the app writes for an uploaded .md.

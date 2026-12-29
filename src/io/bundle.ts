@@ -43,6 +43,8 @@ export const BUNDLE_COLLECTIONS = [
   // A moved workspace's list rows (D-499 step 2.5): a competitor's features go back to theirs, so only a workspace's own
   // types' rows (phase 4.2) are here.
   'items',
+  // The bundles installed (D-538): which, from what version, the ids their keys got; a file without them has none.
+  'bundles',
 ] as const
 export type BundleCollection = (typeof BUNDLE_COLLECTIONS)[number]
 

@@ -7,7 +7,7 @@ import { changeUses } from '../../../data/uses'
 import { shownSix } from '../../../model/cardTypes'
 import { ownTypeDef } from '../../../model/ownTypes'
 import { usesOf } from '../../../model/uses'
-import type { Stays } from '../../../ops/uses'
+import type { Stays } from '../../../ops/bundles'
 import { UsesPage } from './UsesPage'
 
 export function UsesLive({ editor }: { editor: boolean }) {

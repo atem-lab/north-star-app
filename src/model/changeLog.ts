@@ -15,6 +15,8 @@ export const CHANGE_KINDS = [
   'evidence', 'competitorFeatures', 'comparisons', 'edges', 'tasks', 'places', 'documents', 'folders', 'workspace',
   // Where a moved workspace keeps its cards and their list rows, and its own card types (D-499 phase 2, D-502).
   'cards', 'items', 'cardTypes',
+  // The bundles installed (D-538).
+  'bundles',
 ] as const
 export type ChangeKind = (typeof CHANGE_KINDS)[number]
 

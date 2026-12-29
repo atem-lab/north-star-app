@@ -63,6 +63,17 @@ const openTypes = async (s: S, ready = 'Office workers') => {
   await s.read(click, '[data-learn="plus-menu"] [data-key="types"]')
 }
 
+// `Sell` ticked on `what you do here` with a write refused: the foot says so, nothing ticked, nothing brought.
+async function sellRefused(s: S) {
+  await openTypes(s)
+  await s.press('what you do here')
+  await s.sees('Tick all that fit')
+  await s.read(() => (document.querySelector('[role=dialog] [data-value="sell"]') as HTMLElement | null)?.click())
+  await s.sees('the server refused it')
+  await s.until('Sell should not stay ticked', () => s.read(() => document.querySelector('[role=dialog] [data-value="sell"]')?.getAttribute('aria-checked') === 'false'))
+  s.check('no Accounts brought', !(await s.read(() => document.querySelector('[role=dialog]')?.textContent?.includes('Accounts'))))
+}
+
 // The card types window on Pazar's own type, Supplier (the stage's seed).
 const openSupplier = async (s: S) => {
   await openTypes(s)
@@ -897,17 +908,34 @@ const situations: Situation[] = [
     path: '/workspaces/pazar?focus=p-lunch',
     given: { faults: ['write:cardTypes:refused'] },
     sees: '`Sell` ticked on `what you do here`: the rules refuse its types, the foot says so, and nothing is ticked or brought: no Accounts in the list.',
-    steps: async (s) => {
-      await openTypes(s)
-      await s.press('what you do here')
-      await s.sees('Tick all that fit')
-      await s.read(() => (document.querySelector('[role=dialog] [data-value="sell"]') as HTMLElement | null)?.click())
-      await s.sees('the server refused it')
-      await s.until('Sell should not stay ticked', () => s.read(() => document.querySelector('[role=dialog] [data-value="sell"]')?.getAttribute('aria-checked') === 'false'))
-      s.check('no Accounts brought', !(await s.read(() => document.querySelector('[role=dialog]')?.textContent?.includes('Accounts'))))
-    },
+    steps: (s) => sellRefused(s),
     covers: ['action:what this workspace is for: *:refused'],
     from: 'D-530',
+  },
+  {
+    name: 'card types: what you do here, its record refused',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    given: { faults: ['write:bundles:refused'] },
+    sees: '`Sell` ticked on `what you do here`: its types would come, but the record of the bundle installed (D-538) is refused, so the whole step is: the foot says so, nothing is ticked or brought.',
+    steps: (s) => sellRefused(s),
+    covers: ['data:bundles:write-refused'],
+    from: 'D-538',
+  },
+  {
+    name: "card types: the bundles installed can't be read",
+    system: 'data',
+    page: 'workspace',
+    path: '/workspaces/pazar',
+    given: { faults: ['listen:bundles:fails'] },
+    sees: "What's installed is part of the workspace (D-538): Part of this workspace couldn't be read, with reload and the way back.",
+    steps: async (s) => {
+      await s.sees('Part of this workspace couldn’t be read')
+      await s.sees('back to workspaces')
+    },
+    covers: ['data:bundles:read-fails'],
+    from: 'D-538',
   },
 ]
 

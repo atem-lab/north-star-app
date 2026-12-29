@@ -178,6 +178,8 @@ export const ATOMIC_WRITE_BYTES = 4_000_000
 // hold (tests/rules.test.mjs, R1). 15 leaves 4 for what else a batch may read (a document's summary, a thread). The
 // import cuts its batches by it; the ops, whose plans land as one batch with their undo, refuse past it.
 export const OWN_TYPES_PER_BATCH = 15
+// The ids a bundle installed records (D-538, model/installed.ts): one a type, its own and the app's it is.
+export const BUNDLE_KEYS_MAX = 24
 
 // Writing a document together (D-374, docs/specs/live-writing.md): a packet of changes (`edits/{eid}.u`, a Yjs update)
 // and everything folded so far (`state.s`), in bytes; past the packet's cap a change is folded straight in. In RTDB

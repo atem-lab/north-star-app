@@ -189,7 +189,7 @@ window's switch is drawn in phase 2's place, not in the card types window.
 **Phase 2: the format, and Bundles' place:**
 1. The format and its check (a cleaner, as card types have). The four bundles written in it as data files. **Built 2026-12-29:** the format in src/bundles/format.ts (`BundleData`: id, version, owner, name, line, needs, the app's own types it is as `app` until phase 4, types by key, words), its check apart in check.ts (`checkBundle`: anything in, what is wrong said plainly, never mended; a type held to the card types' cleaner, a link, count or list naming a key of its own, of a bundle it needs or of the six); the four as JSON files (founder, product, research, sales; ids as stored on a type's `bundle`, names the use cases'); a key becomes the type id `ct-<key>` (`typeDocsOf`), so `PACK_TYPES` is read from the files and nothing stored changes. Setups join the format with step 6, skills with phase 3.
 2. Installing and taking out as one op (`install_bundle`, `remove_bundle`), each one undo step, recorded in
-   `bundles/{id}`.
+   `bundles/{id}`. **Built 2026-12-29:** ops/bundles.ts: `installBundle` brings the bundle's types (bringTypes: a name here is that type) and writes `bundles/{id}` = {version, owner, ids (each key → its type id here; the app's six to themselves), at, by}; `removeBundle` takes the record and its types with no cards (and the links to them), saying those with cards; each ticks or unticks its use case while use cases show the six; `set_use_cases` is the two together (ops/uses.ts gone). A bundle installed is one its record says, or one a use case ticked before records were kept: nothing moves. `bundles/` loads with the workspace's rest (one listener more, the user's call); the rules' `validInstalled` (test:rules 1157/0), the change log's kinds, export and import (step 8's part for the record: the ids only of the types that came over). Not yet for the agent: its tools come with T-013.
 3. The place (§4): the list, the overview, a bundle's page, a type's pane with edit and done. Its lesson.
 4. The ways in: the spine, the `+` menu's `more types…`, a card's `edit its type…`, a new workspace picking bundles.
 5. Use cases, the card types window, Settings' card types page, "my types" and bringing from another workspace leave
@@ -197,7 +197,7 @@ window's switch is drawn in phase 2's place, not in the card types window.
 6. **Setups:** the matrix, table and deck menus offer what's installed; today's templates move into their bundles;
    the blank ones stay the app's.
 7. **Words:** a bundle's terms in the lessons' and the agent's glossary.
-8. Export and import carry what's installed.
+8. Export and import carry what's installed. **The record built with step 2;** setups with step 6.
 
 **Phase 3: skills in bundles:**
 1. The skill format and its limits (§7). The agent reads the skills of what's installed.
