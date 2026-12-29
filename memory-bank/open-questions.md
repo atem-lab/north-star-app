@@ -23,17 +23,13 @@ would refuse undoing a change to someone else's assignment (undo writes the old 
 leave open until undo can skip those fields; low risk (members only).
 
 ### Q-031 · later · Other model providers: Claude's API, subscriptions, a local harness
-The user, 2026-10-31: could the agent use a Claude API key, a Claude or ChatGPT subscription, or a local harness
-(Claude Code), and how do we know it stays as smart and informed? D-312 already says OpenAI first "behind a thin
-adapter, other providers later". The loop talks to `AgentModel` (src/agent/contract.ts), but `providerItems`
-(OpenAI's reasoning items) and `KnownModel.provider: 'openai'` are OpenAI's shape.
-_(1) is answered by D-329 (docs/specs/agent-claude.md); left open: (2) ChatGPT's sign-in and (3) the local harness._
-**Recommendation:** (1) an Anthropic adapter behind `AgentModel`, the person's own key as today (Anthropic allows
-browser calls with its direct-browser header), its reasoning blocks replayed as OpenAI's are, `models.ts` per
-provider; (2) subscriptions, checked 2026-10-31: Claude's sign-in is not allowed in our app (Anthropic's Claude Code legal page: no third party may offer Claude.ai login or route requests through Free/Pro/Max/Ultra credentials; only the unmodified Claude Code binary signed in by the person). But the plan can still pay: since 2026-10-07 Max, Ultra and Team include monthly API credits covering the Claude API when used with an API key from a linked Claude Console organisation (support.claude.com/en/articles/15036540; the June 15 credit pool that herdl.com and others reported was paused that day and never started). So a Max person makes a key in that organisation and pastes it as their own key, today's flow, spent from their plan's credits; no OAuth, nothing against the terms. Pro gets no credits. ChatGPT's plan can be used, through OpenAI's official "Sign in with ChatGPT" (DevDay 2026-09-29; developers.openai.com/siwc/quickstart: commercial partners by an interest form in a limited trial; "ChatGPT plan usage is available to all open-source partners", aimed at plugin and CLI authors; Plus and Pro users; Responses API scopes the person grants; the quickstart's code exchange is on a backend, which we lack until Blaze, PKCE without one not confirmed). Our repo is public with no licence, so not open source yet: a licence would be the user's call, then apply; never an unofficial Codex/Claude OAuth route (blocked or may break); (3) a local harness: Claude Code driving the open tab through a small local bridge (an MCP server on localhost speaking to the tab), the same `src/ops/` tools; it is also the one way a Claude subscription can drive the agent, since the person signs in to Claude Code itself; this reverses D-074's "not MCP, no server". The user, 2026-10-31: kept as an idea for the future, not now; one day it would let people connect their own local agents or harnesses (Claude Code, Codex, any MCP client). Smart and informed is held by
-the evals, not by the provider: every provider and model runs the same suite (`--model anthropic:<id>`), three
-times, with `fit` in models.ts written from it; nothing ships as `works well` without that run. After 25 and the
-baseline.
+(1) Claude's API on the person's own key is answered by D-329. Left open: (2) a subscription paying, (3) a local
+harness. **Recommendation:** (2) never Claude's own sign-in (Anthropic's terms forbid it); a Max/Ultra/Team plan pays
+through a key from its linked Console organisation, today's own-key flow; ChatGPT only through OpenAI's official
+"Sign in with ChatGPT", once we have a backend and, for open-source use, a licence (the user's call). (3) Claude Code
+driving the open tab through a small local MCP bridge over `src/ops/`: kept as an idea for later (the user,
+2026-10-31). Every provider is held by the same evals, never `works well` without its run. The full research
+(2026-10-31): docs/specs/agent-claude.md, "Q-031's research".
 
 _Q-032 (the kit's rules repeated in the live CSS) was answered by D-334._
 

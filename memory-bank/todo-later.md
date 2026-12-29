@@ -1,8 +1,7 @@
 # To do, later and small
 
 Not auto-loaded: read it when picking work or touching the area. Same format and T-numbers as [todo.md](todo.md).
-An item moves to todo.md when it's picked. The **Unsure** items were not found done or dropped: check one before
-building it.
+An item moves to todo.md when it's picked. The **Questions** need the user's answer before any work.
 
 _Built 2026-12-27 from every *Not yet* in decisions-log.md, state.md, state-history.md and docs/specs, each checked
 against later decisions, git and the code._
@@ -37,6 +36,12 @@ against later decisions, git and the code._
 - T-127 · Shared code's small leftovers: the checklist's add field vs AddField on blur, Matrix.tsx's two cell maps, `TitleFields`' own `saved` ref, `Toggle`/`Choices`, others marked "Left:" · shared-code.md
 - T-128 · Panels: on Docs opened from its address, a press while its code arrives may be lost · panels-test.md part 5 item 8
 - T-129 · Two live workspaces hold reports with made-up `createdAt` and sort wrong (data, not code) · state.md Known issues
+- T-187 · Light theme: a competitor's feature rows in its panel untinted (`.cf` rows, CardPanel.module.css, no `--panel-tint`); light's cyan, green and yellow accents read 3.2–3.8:1 as text on white and #f3f3f3, under 4.5 · D-368
+- T-189 · Someone with no key of their own is offered every model in the chat's picker (`pickable()`, src/agent/ui/settings.ts); with the workspace key usable it should offer only its `allowedModels` · D-427
+- T-191 · A document's title field (DocReader.tsx, `CommitField` in the `well` look) starts a step right of the title as read · D-460
+- T-192 · A conversation still "mentions you" after you've read it, since mentions are only ever added (model/talk.ts `freshTalk`, threads.ts `reply()`); count a mention only after your last read · D-492
+- T-194 · Documents: insert, paste or drop an image while writing (today `[alt]` only, DocEditor.tsx); comments on a document from its row or reader (`THREAD_TARGETS` has none) · documents.md, comments.md
+- T-195 · The agent's preview: removed (struck) items still count in totals, column limits and row counts (preview.ts); a task's old span ghost only when its bar was on screen (PreviewMarks.tsx `takeSnaps`) · agent-run.md S15
 
 ## Later and ideas (ask the user first)
 - T-140 · Timeline previews B (month calendar), C (load per person), D (roadmap by card); dependencies between tasks · D-304, kanban.md, card-depth.md item 32
@@ -60,22 +65,13 @@ against later decisions, git and the code._
 - T-158 · The agent working alongside (questions as comments, jobs that keep running) past D-535 · agent.md Phase 10
 - T-159 · Agent bugs: the open ones in their table · agent-bugs.md
 - T-160 · Spam guard on atem-lab.com's forms beyond the hidden field (App Check), if spam comes · D-429
+- T-180 · Others' moves of cards, text and pieces glide into place instead of jumping (1.0 had it) · D-194
 
-## Unsure (check before building; may be done or no longer wanted)
-- T-180 · Remote moves gliding on planes; cards as places in the finder · D-194, D-196
-- T-181 · Beside: pieces not stuck opened beside (only media now, D-534); a matrix's rows and columns lighting across; following not opening panes beside · D-211
-- T-182 · A table page's controls on the canvas console (the console became the spine) · D-213
-- T-183 · "go there" from a task lands on the deck, not the timeline · D-262
-- T-184 · A deck's size open on the canvas is the window's, not measured · D-251
-- T-185 · `CheckField` as a CommitField option · D-361
-- T-186 · H1–H3 headings stay in canvas px, only sections hold a screen minimum; a section inside a section touching at ~10 % · D-365, D-372
-- T-187 · A competitor's feature rows untinted in light; cyan, green and yellow text ~3.6:1 on white, after D-498's colours · D-368
-- T-188 · A card's panel and the agent's draft page open together (after D-535) · D-382
-- T-189 · The chat's model picker showing only the workspace key's models to someone with no key · D-427
-- T-190 · The agent's input and `[[id|name]]` card references · D-436
-- T-191 · A flow for writing on Docs' page; the title field a step right of the title · D-460
-- T-192 · A mention kept on its conversation once made; the 300-conversation cap · D-492
-- T-193 · The lesson chip's pager with two lessons due · D-495
-- T-194 · documents.md's *Not yet*: images by upload in the writer, viewers uploading, comments on a document in a list
-- T-195 · agent-run.md's old "left" lines (S6, S9, S15, the eval emulator mode)
-- T-196 · Catalyst's card face not showing a type's own fields (D-538 step 5 may have closed it) · catalyst-demo.md
+## Questions for the user (each decides whether there's work)
+- T-181 · In a plane's focus, open beside it a table or matrix that isn't stuck to it (and how to pick it)? Following someone: open what they have beside their plane too, or stay on the plane? · D-211
+- T-186 · Far out (~10 %), should H1–H3 headings keep a smallest size on screen as section names do; does a section drawn tight inside another touching its name matter? · D-365, D-372
+- T-190 · In the agent's prompt, `#` and a card's name to name a card, as in Talk, or is taking the orb to the card enough? · D-436
+- T-193 · The lesson chip's pager with two lessons due is built (D-495), never looked at: see it in the real app · D-495
+- T-197 · Past 300 conversations written in since someone's visit, a tile undercounts the oldest (`GLANCE_THREADS_READ`); fine, or raise it (more reads)? · D-492
+
+_The unsure list was checked against the code on 2026-12-27: T-182, T-183, T-184, T-185, T-188 and the rest of T-180, T-181, T-191, T-194, T-195 and the old T-196 (a type's fields on the card face, D-538 step 5) were found done or gone._

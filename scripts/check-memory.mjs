@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs'
 
 const STATE_MAX_LINES = 120
 // Chars, measured as the file's length. CLAUDE.md imports state.md, todo.md, decisions.md and open-questions.md.
-const MAX_CHARS = { 'state.md': 15000, 'todo.md': 15000, 'decisions.md': 50000, 'open-questions.md': 10000 }
+const MAX_CHARS = { 'state.md': 15000, 'todo.md': 15000, 'decisions.md': 42000, 'open-questions.md': 10000 }
 const LINE_MAX = { 'state.md': 600, 'todo.md': 600, 'decisions.md': 900 }
 const dir = new URL('../memory-bank/', import.meta.url)
 const read = (name) => readFileSync(new URL(name, dir), 'utf8')

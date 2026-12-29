@@ -26,8 +26,8 @@ pieces/{id}  kind 'document'   docId
 ```
 
 - **Private until shared.** A new document is its author's alone. Only the author shares, unshares or renames it;
-  the author deletes it, an owner a shared one. Any member adds their own (the rules allow viewers too, but the client
-  is read-only for viewers today, so they can't upload yet).
+  the author deletes it, an owner a shared one. Any member adds their own, viewers too (their own documents pass the
+  viewer's lock since D-519).
 - Summaries load with the workspace (two live queries: shared, yours); a body only where it's read.
 - **Files** (images, PDFs) need Storage, so the Blaze plan. Until then only `.md` uploads (`filesAvailable` =
   emulators or `FILES_LIVE`, the pattern of D-079/D-083); an image or PDF says "files come with Storage".
@@ -150,7 +150,7 @@ there is measured as drawn.
 
 ## Not yet
 
-- Images and PDFs: `[◐ dark]` (a PDF's pages inverted in the dark theme); a PDF's pages drawn as they scroll into view rather than all at once.
-- Writing: images by upload once Storage is live; the shared text's channel on RTDB once Blaze is on (D-374).
-- Viewers uploading (the client's read-only mode refuses it).
-- Comments on a document in a list. (Documents are in the export since D-246: .md and reports; files once Storage is live.)
+(Checked 2026-12-27: a PDF read dark and drawn as it comes near are built (D-437); the shared text's channel is on
+RTDB (D-374, D-426); viewers upload their own (D-519). What's left is in memory-bank/todo-later.md T-194.)
+- Writing: images inserted, pasted or dropped while writing (Storage is live; today an image shows only as `[alt]`).
+- Comments on a document in a list or its reader (`THREAD_TARGETS` has no document; comments.md's one capability). (Documents are in the export since D-246: .md and reports; files once Storage is live.)

@@ -9899,7 +9899,7 @@ Bundles opens beside the canvas first, `⤢` makes it the page; the overview is 
 
 ### D-539 · 2026-12-27 · Accepted (the user: "şu an memory bank baya her sesison başı 150k char total limiti aşıyor … nasıl daha iyi bir structure buluruz?"; then "Biçok todo muz yada yarıda kalan işler var ve bunların kaybolmasını istemiyorum … yanda çalışan iki session daha var ve onların bilgilendirilmesi lazım"; "evet, devam et"): the memory bank kept small, open work in one register
 **Decision.** What loads at a session's start (CLAUDE.md, state.md, todo.md, decisions.md, open-questions.md) stays
-small, held by `npm run check:memory`: state.md ≤ 15k chars, todo.md ≤ 15k, decisions.md ≤ 50k, open-questions.md
+small, held by `npm run check:memory`: state.md ≤ 15k chars, todo.md ≤ 15k, decisions.md ≤ 42k (50k at first, lowered once it was 37k), open-questions.md
 ≤ 10k, no line over 600 (decisions.md 900), no build status in decisions.md, no D-ranges, T-numbers unique. Each thing
 has one home: finished work in state-history.md, open work as a `T-xxx` line in todo.md (small faults, later ideas and
 unsure leftovers in todo-later.md, read on demand), rules in decisions.md, detail in /docs. A fully replaced decision

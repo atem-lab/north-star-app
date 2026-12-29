@@ -37,4 +37,3 @@ mechanics, never real facts about the company.
 ## Not yet
 
 - A run on a real key, timed, on axelspringer.com and two other sites (their pages decide how full the canvas is).
-- A card's face doesn't show its type's own fields yet (D-499 phase 2's face slots); the panel does.
