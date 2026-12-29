@@ -9,7 +9,7 @@ the repo is public, so never copy its contents here.
 _Last checked against the code and git: 2026-12-27._
 
 ## In progress
-- T-001 · Bundles as data: phases 2–5 (phase 2 step 1 built; next: step 2, installing and taking out as one op recorded in `bundles/{id}`) · us · D-538, founder-bundle.md §8
+- T-001 · Bundles as data: phases 2–5 (phase 2 steps 1–2 built; next: step 3, Bundles' place; step 2's `bundles/` rules not deployed, so main isn't pushed past 141edab9 until they are) · us · D-538, founder-bundle.md §8
 - T-003 · Media's test in the real app, part 7: a viewer, Safari, a real phone, offline · user · media.md "Found testing"
 - T-004 · After media's test: comments as one capability, first · us · comments.md §5
 - T-005 · After media's test: a recording's `part` clearer; a crop that makes a piece taller must not cover its neighbour; a private item's menu says `comment (share it first)` · us · media.md §8e
