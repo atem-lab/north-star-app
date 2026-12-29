@@ -56,6 +56,8 @@ export const TimelineIcon = () => draw('M2.5 2v16M5.5 3.5h7v3h-7zM9 8.5h8.5v3H9z
 export const DocumentsIcon = () => draw('M6.5 2.5h7l3.5 3.5V15M3 5.5h7.5L14 9v8.5H3zM10.5 5.5V9H14')
 // A folder (D-415): its tab on the left.
 export const FolderIcon = () => draw('M2.5 4.5h5.5l1.5 2h8v10h-15z')
+// Bundles (D-538): sets of card types, three squares and a fourth to add.
+export const BundlesIcon = () => draw('M3 3h5.5v5.5H3zM11.5 3H17v5.5h-5.5zM3 11.5h5.5V17H3zM14.25 11.5V17M11.5 14.25H17')
 // Settings: a ring with a square in it, eight teeth.
 export const GearIcon = () => (
   <Icon>

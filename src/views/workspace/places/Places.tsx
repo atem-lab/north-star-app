@@ -26,6 +26,7 @@ import { AnimatePresence } from 'motion/react'
 import { closePlace, dragList, dragPlace, dropPlace, keepList, PLACE_NAME, placeEdge, setPage, staysPage, usePlace, type Place } from './placeStore'
 import { TasksPlace } from '../deck/TasksPlace'
 import { docsPlace } from '../documents/documents.parts'
+import { bundlesPlace } from '../bundles/bundles.parts'
 import { PartView } from '../../../ui/patterns/PartView'
 import { Soft } from '../../../ui/primitives/Soft'
 import { usePageHost } from './pageHost'
@@ -253,22 +254,31 @@ function TalkHost() {
   return <div ref={(el) => usePageHost.setState({ el })} className={styles.talkHost} />
 }
 
-// Docs' code comes when Docs is opened (D-458). As the page its head, with the way back, is there before it, and if it
-// can't be fetched; beside the canvas the column has it.
-function Docs({ page }: { page?: boolean }) {
-  const around = (what: ReactNode) => {
+// Docs' and Bundles' code comes when it's opened (D-458). As the page its head, with the way back, is there before it,
+// and if it can't be fetched; beside the canvas the column has it.
+function comingIn(place: Place, page?: boolean) {
+  return (what: ReactNode) => {
     const room = <div className={styles.coming}>{what}</div>
     return page ? (
-      <PlaceSpread side={<><PlaceHead place="docs" />{room}</>} picked={false}>
+      <PlaceSpread side={<><PlaceHead place={place} />{room}</>} picked={false}>
         {null}
       </PlaceSpread>
     ) : (
       room
     )
   }
+}
+function Docs({ page }: { page?: boolean }) {
   return (
-    <PartView of={docsPlace} shape={<Soft lines={6} />} around={around}>
+    <PartView of={docsPlace} shape={<Soft lines={6} />} around={comingIn('docs', page)}>
       {(m) => <m.DocsPlace page={page} />}
+    </PartView>
+  )
+}
+function Bundles({ page }: { page?: boolean }) {
+  return (
+    <PartView of={bundlesPlace} shape={<Soft lines={6} />} around={comingIn('bundles', page)}>
+      {(m) => <m.BundlesPlace page={page} />}
     </PartView>
   )
 }
@@ -290,7 +300,7 @@ export function Places({ editor }: { editor: boolean }) {
     <>
       {shown && (
         <PlacePage place={shown}>
-          {shown === 'talk' ? <TalkHost /> : shown === 'tasks' ? <TasksPlace page editor={editor} head={() => null} /> : <Docs page />}
+          {shown === 'talk' ? <TalkHost /> : shown === 'tasks' ? <TasksPlace page editor={editor} head={() => null} /> : shown === 'bundles' ? <Bundles page /> : <Docs page />}
         </PlacePage>
       )}
       <AnimatePresence>
@@ -311,6 +321,11 @@ export function Places({ editor }: { editor: boolean }) {
         {open === 'docs' && !page && (
           <PlaceColumn key="docs" place="docs">
             <Docs />
+          </PlaceColumn>
+        )}
+        {open === 'bundles' && !page && (
+          <PlaceColumn key="bundles" place="bundles">
+            <Bundles />
           </PlaceColumn>
         )}
       </AnimatePresence>

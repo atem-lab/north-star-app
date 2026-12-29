@@ -1,0 +1,229 @@
+/* Bundles as a place (BundlesPlace.tsx, D-538 phase 2 step 3): the list, a bundle's page, a type's pane, the map. */
+
+.column {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.list {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+}
+
+.row {
+  align-items: center;
+  min-height: var(--control-lg);
+}
+
+.group {
+  margin: var(--space-4) var(--space-1) var(--space-1);
+}
+
+.none {
+  padding: var(--space-2) var(--space-1);
+}
+
+.meta {
+  flex: none;
+  color: var(--fg-dim);
+  font-size: var(--text-xs);
+}
+
+/* A bundle's colours: a stripe a type, side by side. */
+.strip {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-half);
+  height: var(--space-3);
+}
+
+.strip > span {
+  width: var(--space-2);
+  background: var(--tone);
+}
+
+/* The page's head: All bundles / Sell / Deal. */
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 0 var(--space-6);
+  color: var(--fg-dim);
+}
+
+.title > span:last-child {
+  color: var(--fg);
+}
+
+.main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.back {
+  margin: var(--space-3) var(--space-4) 0;
+}
+
+.said {
+  margin: 0 var(--space-6) var(--space-6);
+  color: var(--fg-dim);
+  font-size: var(--text-sm);
+}
+
+/* A bundle's page. */
+.bundle {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  max-width: var(--modal-w);
+  padding: var(--space-6);
+}
+
+.name {
+  margin: 0;
+  color: var(--fg-strong);
+  font-size: var(--text-title);
+  font-weight: var(--weight-medium);
+  line-height: var(--lh-tight);
+}
+
+.line {
+  margin: 0;
+  color: var(--fg-muted);
+  line-height: var(--lh-body);
+}
+
+.types {
+  display: grid;
+  gap: var(--space-1);
+  justify-self: stretch;
+}
+
+.typeRow {
+  align-items: center;
+  min-height: var(--control-lg);
+}
+
+.meaning {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-dim);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.words {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.words dt {
+  color: var(--fg);
+}
+
+.words dd {
+  margin: 0;
+  color: var(--fg-dim);
+}
+
+/* Adding it or taking it out: at its foot, a line apart. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  justify-self: stretch;
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: var(--line-w) solid var(--line);
+}
+
+/* A type's pane. */
+.type {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-6) 0;
+}
+
+.typeHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.typeTools {
+  margin-left: auto;
+}
+
+/* The map: frames that wrap with the room there is, the links over them. */
+.map {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: var(--space-6);
+  padding: var(--space-6);
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.lines line {
+  stroke: var(--fg-dim);
+  stroke-width: var(--line-w-bold);
+}
+
+.lines line[data-across] {
+  stroke-dasharray: var(--space-1);
+}
+
+.lines line[data-lit] {
+  stroke: var(--accent-cyan);
+}
+
+.lines line[data-back] {
+  opacity: var(--o-faint);
+}
+
+.frame {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: var(--space-2);
+  width: calc(var(--modal-w) / 2);
+  max-width: 100%;
+  padding: var(--space-3);
+  border: var(--line-w) dashed var(--line);
+}
+
+.frame[data-here] {
+  border-style: solid;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: var(--space-2) var(--space-4);
+}
+
+/* As wide as its name, so a line meets it at its middle; over the lines, which pass under them. */
+.chip {
+  position: relative;
+  align-items: center;
+  width: max-content;
+  padding-right: var(--space-3);
+  background: var(--bg);
+}

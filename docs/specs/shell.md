@@ -8,7 +8,7 @@ to keep documents; the agent beside all of it. This is where each opens.
 
 - **The canvas is home.** With nothing docked it fills the window, square (D-387's sheet closed). It lifts and floats
   as a sheet only while something is docked beside it.
-- **Places:** Talk, Tasks, Docs. Each opens first **beside the canvas**, as a column on the left, on the ground under
+- **Places:** Talk, Tasks, Docs and Bundles (D-538, docs/specs/founder-bundle.md §4). Each opens first **beside the canvas**, as a column on the left, on the ground under
   the sheet (EdgeColumn, D-387, D-395), exactly as a right panel lies on the right. `full` turns it into **the page**:
   the whole window, as the canvas is (D-457, below); `beside the canvas` or Escape puts it back; the column's `×`
   closes it. One place open at a time.

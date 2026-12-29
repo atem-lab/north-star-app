@@ -135,12 +135,6 @@ export function CardTypeWindow({ pack, own, uses, stored, edit, cards = [], rows
   const using = !!uses && (current === USES_PAGE || (!found && !naming && !mapped && !bringing))
   // With no type at all, one to work the sample from (never drawn: the page is what the workspace is for).
   const t = found ?? FOUNDER_PACK[0]
-  const card = useMemo(() => sampleCard(t), [t])
-  // What its face says beside the badge and on its facts line, as on a plane (D-536: its stage there), with nothing linked.
-  const facts = useMemo(() => factsOf([card], NO_DATA).get(card.id), [card])
-  // How wide its cards are drawn (D-538 step 1.5).
-  const cardW = t.face.wide ? CARD_WIDE_W : CARD.w
-  const made = t.relations.filter((r) => r.from === t.id)
   const doc = edit && !t.fixed ? stored?.find((d) => d.id === t.id) : undefined
   return (
     <Window
@@ -182,24 +176,78 @@ export function CardTypeWindow({ pack, own, uses, stored, edit, cards = [], rows
               if (id) onPick(id)
             }}
           />
-        ) : doc ? (
-          <OwnTypeForm
-            // A type picked next is a new form: nothing asked or typed about the last one stays.
-            key={doc.id}
+        ) : (
+          <TypeBody
+            t={t}
             doc={doc}
-            backed={backed}
-            featured={featured}
             cards={cards}
             rows={rows}
-            change={(c) => edit!.change(doc.id, c)}
-            keep={edit!.keep && (() => edit!.keep!(doc))}
-            remove={() => {
-              edit!.remove(doc.id)
-              onPick(own.find((x) => x.id !== doc.id)?.id ?? pack[0].id)
-            }}
+            backed={backed}
+            featured={featured}
+            change={doc && ((c) => edit!.change(doc.id, c))}
+            keep={doc && edit!.keep && (() => edit!.keep!(doc))}
+            remove={
+              doc &&
+              (() => {
+                edit!.remove(doc.id)
+                onPick(own.find((x) => x.id !== doc.id)?.id ?? pack[0].id)
+              })
+            }
           />
-        ) : (
-          <div className={styles.form}>
+        )}
+      </div>
+    </Window>
+  )
+}
+
+// A type shown (D-538 step 3: here and in Bundles' place, BundlesPlace.tsx's type pane): read, or, given its stored doc
+// and `change`, changed in place, one undo step each; a live card of it beside (under it when `stacked`).
+export function TypeBody({
+  t,
+  doc,
+  cards = [],
+  rows = [],
+  backed = NONE,
+  featured = NONE,
+  change,
+  keep,
+  remove,
+  stacked,
+}: {
+  t: CardTypeDef
+  doc?: CardTypeDoc
+  cards?: OwnCards
+  rows?: OwnRows
+  backed?: ReadonlySet<string>
+  featured?: ReadonlySet<string>
+  change?: (c: TypeChange) => void
+  keep?: () => Promise<void>
+  remove?: () => void
+  stacked?: boolean
+}) {
+  const card = useMemo(() => sampleCard(t), [t])
+  // What its face says beside the badge and on its facts line, as on a plane (D-536: its stage there), with nothing linked.
+  const facts = useMemo(() => factsOf([card], NO_DATA).get(card.id), [card])
+  // How wide its cards are drawn (D-538 step 1.5).
+  const cardW = t.face.wide ? CARD_WIDE_W : CARD.w
+  const made = t.relations.filter((r) => r.from === t.id)
+  const body = (
+    <>
+      {doc && change ? (
+        <OwnTypeForm
+          // A type picked next is a new form: nothing asked or typed about the last one stays.
+          key={doc.id}
+          doc={doc}
+          backed={backed}
+          featured={featured}
+          cards={cards}
+          rows={rows}
+          change={change}
+          keep={keep}
+          remove={remove!}
+        />
+      ) : (
+        <div className={styles.form}>
           <Section label={t.name}>
             <Row wide label="what it means" hint="Shown in the + menu and read by the agent.">
               <span className={styles.value}>{t.meaning}</span>
@@ -239,17 +287,37 @@ export function CardTypeWindow({ pack, own, uses, stored, edit, cards = [], rows
           </Section>
           {t.fixed && <Note>The Founder pack’s six stay as they are for now.</Note>}
         </div>
-        )}
-        {!naming && !mapped && !bringing && <div className={styles.live} aria-label={`A ${t.name.toLowerCase()} as it shows on a plane`}>
-          {(['full', 'compact', 'far'] as const).map((detail) => (
-            // A wide one (D-538 step 1.5) drawn at its width and shown at a card's, so the column keeps its room.
-            <div key={detail} className={styles.card} style={{ width: CARD.w, height: CARD.h * (CARD.w / cardW) }}>
-              <PlaneCard card={card} facts={facts} detail={detail} editor={false} parts={0} matched={NONE} open={false} className={styles.placed} style={cardW === CARD.w ? undefined : { right: 'auto', bottom: 'auto', width: cardW, height: CARD.h, transform: `scale(${CARD.w / cardW})`, transformOrigin: 'top left' }} />
-            </div>
-          ))}
-        </div>}
+      )}
+      <div className={styles.live} aria-label={`A ${t.name.toLowerCase()} as it shows on a plane`}>
+        {(['full', 'compact', 'far'] as const).map((detail) => (
+          // A wide one (D-538 step 1.5) drawn at its width and shown at a card's, so the column keeps its room.
+          <div key={detail} className={styles.card} style={{ width: CARD.w, height: CARD.h * (CARD.w / cardW) }}>
+            <PlaneCard
+              card={card}
+              facts={facts}
+              detail={detail}
+              editor={false}
+              parts={0}
+              matched={NONE}
+              open={false}
+              className={styles.placed}
+              style={
+                cardW === CARD.w
+                  ? undefined
+                  : { right: 'auto', bottom: 'auto', width: cardW, height: CARD.h, transform: `scale(${CARD.w / cardW})`, transformOrigin: 'top left' }
+              }
+            />
+          </div>
+        ))}
       </div>
-    </Window>
+    </>
+  )
+  return stacked ? (
+    <div className={styles.body} data-stacked>
+      {body}
+    </div>
+  ) : (
+    body
   )
 }
 

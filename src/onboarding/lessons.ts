@@ -28,7 +28,7 @@ export const EVENTS = [
   'framed', 'brought', 'canvas-made', 'moved-canvas', 'evidence-added', 'status-set', 'doc-uploaded', 'undo', 'deleted',
   'task-for-card', 'task-moved',
   // Other stores.
-  'wizard', 'setup-open', 'finder-open', 'threads-open', 'thread-open', 'side-view', 'docs-open', 'following', 'filter-open',
+  'wizard', 'setup-open', 'finder-open', 'threads-open', 'thread-open', 'side-view', 'docs-open', 'bundles-open', 'following', 'filter-open',
   'filter-set', 'doc-reader', 'settings-open', 'task-given', 'peer-joined', 'edit-refused', 'types-open',
   // The URL.
   'canvas-switch',
@@ -95,6 +95,8 @@ export const PAYLOADS: Record<LessonEvent, readonly string[]> = {
   'side-view': [],
   // Docs opened, beside the canvas or as the page (D-412).
   'docs-open': [],
+  // Bundles opened, beside the canvas or as the page (D-538).
+  'bundles-open': [],
   following: [],
   'filter-open': ['kind'],
   'filter-set': ['kind'],
@@ -509,6 +511,14 @@ export const LESSONS: readonly Lesson[] = [
     pages: [
       { title: 'Docs', tab: 'docs', body: 'Every document you may see, in folders. A row opens it here; `open ↗` gives it its window. What you do in Docs is on the left edge, under the canvas’s tools: write, upload or record.' },
       { roles: EDITORS, title: 'Folders', tab: 'folders', body: "Press the arrows: Docs takes the whole window, folders at the left; drag the line beside them to widen them. Drag a document or folder into another, or use its row's arrow. `New folder` is on the left edge." },
+    ],
+  },
+  {
+    id: 'bundles', v: 1, format: 'lesson', roles: ALL, area: 'planes', since: 'D-530, D-538',
+    trigger: [{ event: 'bundles-open' }],
+    pages: [
+      { title: 'Bundles', tab: 'bundles', body: 'Card types come in bundles. The map shows every bundle here and to add, and how their types link. Point at a type to light its links.' },
+      { roles: EDITORS, title: 'Add one, change one', tab: 'add', body: "A bundle's page adds it to this workspace, or takes it out; types with cards stay. A type's `edit` changes it here only." },
     ],
   },
   {

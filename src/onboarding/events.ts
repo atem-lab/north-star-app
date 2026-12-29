@@ -43,6 +43,8 @@ export const EMITS = [
   'workspaces-open', 'ws-made', 'join-requested', 'sidenav-rest', 'guide-open',
   // Docs opened (DocsPlace, D-412).
   'docs-open',
+  // Bundles opened (BundlesPlace, D-538).
+  'bundles-open',
 ] as const satisfies readonly LessonEvent[]
 
 // Events emitted for some kinds only: check:lessons wants each other kind a lesson listens for listed in

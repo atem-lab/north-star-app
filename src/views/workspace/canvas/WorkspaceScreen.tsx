@@ -16,6 +16,7 @@ import { Finder } from '../find/Finder'
 import { ThreadsTool } from '../threads/ThreadsTool'
 import { TasksTool } from '../deck/TasksTool'
 import { DocsTool } from '../documents/DocsTool'
+import { BundlesTool } from '../bundles/BundlesTool'
 import { AgentTool } from '../../../agent/ui/AgentTool'
 import { PartView } from '../../../ui/patterns/PartView'
 import { useAuth } from '../../../data/auth'
@@ -106,6 +107,7 @@ export function WorkspaceScreen({ shown, loading = false, editor, settings, sett
             <ThreadsTool wid={wid} threads={threads} />
             <TasksTool />
             <DocsTool />
+            <BundlesTool />
             <AgentTool />
           </>
         }

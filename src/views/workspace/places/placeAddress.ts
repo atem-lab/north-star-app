@@ -5,6 +5,7 @@
 //   &thread=<id>                   Talk: the conversation open
 //   &deck=<tab>&days&linked=<id>   Tasks: its tab (a deck's id, `mine`, `all`), its days, the plane it's linked to
 //   &doc=<id>&folder=<id>          Docs: the document open, the folder shown
+//   &bundle=<id>&type=<id>         Bundles: the bundle picked, the type picked in it (D-538)
 //   ?side=<piece>                  a media piece open beside the canvas (D-534), the right column
 // The address is read once, on arriving at a workspace; after that the stores lead and the address follows, always in
 // place (a place is never a step back), and put back when something else writes the address (a focus, a canvas).
@@ -14,10 +15,11 @@ import { useSearchParams } from 'react-router-dom'
 import { usePlace, type Place } from './placeStore'
 import { useThreadView } from '../threads/threadView'
 import { useDocsAt } from '../documents/docsAt'
+import { useBundlesAt } from '../bundles/bundlesAt'
 import { closeSide, openSide, useMediaSide } from '../documents/mediaSide'
 
-const KEYS = ['place', 'page', 'thread', 'deck', 'days', 'linked', 'doc', 'folder', 'side'] as const
-const PLACES: readonly Place[] = ['talk', 'tasks', 'docs']
+const KEYS = ['place', 'page', 'thread', 'deck', 'days', 'linked', 'doc', 'folder', 'bundle', 'type', 'side'] as const
+const PLACES: readonly Place[] = ['talk', 'tasks', 'docs', 'bundles']
 
 // What the stores say now, as the address's keys.
 function placeAddress(): Record<string, string> {
@@ -40,6 +42,11 @@ function placeAddress(): Record<string, string> {
     if (doc) out.doc = doc
     if (folder) out.folder = folder
   }
+  if (open === 'bundles') {
+    const { bundle, type } = useBundlesAt.getState()
+    if (bundle) out.bundle = bundle
+    if (type) out.type = type
+  }
   return out
 }
 
@@ -61,6 +68,7 @@ function openFromAddress(q: URLSearchParams) {
   })
   if (place === 'talk') useThreadView.setState({ inbox: true, scope: null, openId: q.get('thread'), draft: null })
   if (place === 'docs') useDocsAt.setState({ open: q.get('doc'), folder: q.get('folder') })
+  if (place === 'bundles') useBundlesAt.setState({ bundle: q.get('bundle'), type: q.get('bundle') && q.get('type'), editing: false, stays: null })
 }
 
 const same = (q: URLSearchParams, want: Record<string, string>) =>
@@ -90,7 +98,7 @@ export function usePlaceAddress(wid: string) {
       const want = placeAddress()
       if (!same(q, want)) setParams(written(q, want), { replace: true })
     }
-    const offs = [usePlace.subscribe(write), useThreadView.subscribe(write), useDocsAt.subscribe(write), useMediaSide.subscribe(write)]
+    const offs = [usePlace.subscribe(write), useThreadView.subscribe(write), useDocsAt.subscribe(write), useBundlesAt.subscribe(write), useMediaSide.subscribe(write)]
     return () => offs.forEach((off) => off())
   }, [setParams])
   // Something else wrote the address (a focus, another canvas) and left the place's keys out: put them back.

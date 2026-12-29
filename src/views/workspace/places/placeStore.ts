@@ -1,4 +1,4 @@
-// The places (D-412, docs/specs/shell.md): Talk, Tasks and Docs. One open at a time, first beside the canvas (a column
+// The places (D-412, docs/specs/shell.md): Talk, Tasks, Docs and Bundles (D-538). One open at a time, first beside the canvas (a column
 // on the left ground, as a right panel lies on the right), and with `full` as the page, in the canvas's place in the
 // main sheet. Talk is the threads' own store (useThreadView, D-197): it's open while the threads' list or a
 // conversation is, however it was opened (the HUD's button, a chip on the canvas, the finder).
@@ -9,8 +9,8 @@ import { LIST_W, PANEL_W } from '../../../ui/foundation/feel'
 import { tokenPx } from '../../../styles/cssToken'
 import { useThreadView, toggleInbox } from '../threads/threadView'
 
-export type Place = 'talk' | 'tasks' | 'docs'
-export const PLACE_NAME: Record<Place, string> = { talk: 'Talk', tasks: 'Tasks', docs: 'Docs' }
+export type Place = 'talk' | 'tasks' | 'docs' | 'bundles'
+export const PLACE_NAME: Record<Place, string> = { talk: 'Talk', tasks: 'Tasks', docs: 'Docs', bundles: 'Bundles' }
 
 type State = {
   open: Place | null

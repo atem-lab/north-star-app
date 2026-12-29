@@ -15,7 +15,7 @@ import { doneCols, isFinished } from '../../../model/tasks'
 import { ago } from '../../../ui/foundation/ago'
 import { KIND_NAME, kindOfPiece } from '../../../data/pieces'
 import { useWs } from '../canvas/context'
-import { DeckIcon, DocumentsIcon, FindIcon, GuideIcon, MinusIcon, OpenIcon, PlusIcon, TalkIcon } from '../../../ui/icons/icons'
+import { BundlesIcon, DeckIcon, DocumentsIcon, FindIcon, GuideIcon, MinusIcon, OpenIcon, PlusIcon, TalkIcon } from '../../../ui/icons/icons'
 import { KIND_ICON } from '../../../ui/icons/kinds'
 import { closeFinder, matchesIn, setQuery, toggleOpt, type FindOpts, type FindScope } from './find'
 import type { Dest, Group, Row } from './findIndex'
@@ -111,8 +111,8 @@ export function FindModal({ groups, going, searching, more, found, bad, query, o
   const notes = useNotesFound(found)
   const pages = useMemo(
     () =>
-      (['talk', 'tasks', 'docs'] as Place[]).map(
-        (p): FoundRow => ({ id: `page:${p}`, cat: 'go', text: PLACE_NAME[p], icon: p === 'talk' ? <TalkIcon /> : p === 'tasks' ? <DeckIcon /> : <DocumentsIcon />, kind: 'page', tint: 'var(--fg-dim)', line: 'beside the canvas', where: 'beside the canvas', piece: null, go: () => (closeFinder(), openPlace(p)) }),
+      (['talk', 'tasks', 'docs', 'bundles'] as Place[]).map(
+        (p): FoundRow => ({ id: `page:${p}`, cat: 'go', text: PLACE_NAME[p], icon: p === 'talk' ? <TalkIcon /> : p === 'tasks' ? <DeckIcon /> : p === 'bundles' ? <BundlesIcon /> : <DocumentsIcon />, kind: 'page', tint: 'var(--fg-dim)', line: 'beside the canvas', where: 'beside the canvas', piece: null, go: () => (closeFinder(), openPlace(p)) }),
       ),
     [],
   )

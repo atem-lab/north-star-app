@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-29-bundles',
+    date: '2026-12-29',
+    title: 'Bundles, beside the canvas',
+    items: [
+      // D-538 phase 2 step 3: Bundles as a place, its map, a bundle's page, a type's pane.
+      { title: 'A place for bundles', tab: 'bundles', line: 'Bundles opens from the left edge: a map of the card types here and to add. Add a bundle, take one out, change a type.', lessons: ['bundles'] },
+    ],
+  },
+  {
     id: '2026-12-25-several-values',
     date: '2026-12-25',
     title: 'Fields, must-haves and faces for any type',

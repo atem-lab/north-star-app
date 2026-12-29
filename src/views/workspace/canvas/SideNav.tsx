@@ -74,7 +74,8 @@ export function SideNav({ wid, focused, editor }: { wid: string; focused?: WithI
 // them while it's open beside the canvas (Spine's `beside`, D-524).
 export function PlaceTools({ place, editor }: { place: Place; editor: boolean }) {
   const some = useWs().threads.length > 0
-  return place === 'docs' ? <DocsTools /> : place === 'tasks' ? <TasksTools editor={editor} /> : <TalkTools some={some} />
+  // Bundles has none of its own: what it does is on its page (D-538).
+  return place === 'docs' ? <DocsTools /> : place === 'tasks' ? <TasksTools editor={editor} /> : place === 'bundles' ? null : <TalkTools some={some} />
 }
 
 // Each card type's letter in the `+` prompt (D-222): `+` then `c` Enter makes a customer.
