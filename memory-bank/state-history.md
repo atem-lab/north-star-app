@@ -2219,3 +2219,11 @@ refuses three budgets until the user says: the workspace 992.5/992, `bundles` ne
 Budgets raised (the user's call): a workspace 993 KB, `bundles` 25 KB, bringing in 9.1 KB (da73d328). Step 4: the ways
 in (a card's `edit its type…`, the `+`'s `more types…`, a new workspace opening beside Bundles); 9 flows and 4
 situations moved from the window to Bundles' type pane; flows 147, situations 181, vitest 2108, check:bundle ok.
+Step 5 (101f0081): the card types window, its door and parts, Settings' card types page (now `open Bundles`), the
+use cases page, `keep` and bringing in gone; Made here's `+ new type`, the map's `edit links` (part `bundles: how
+types link`, 6 KB), ⌘Z in Bundles, `back to Sell's` (put_type_back, bundles/back.ts; tests/unit/bundleBack.test.ts);
+a new workspace writes its `bundles/` records (data/startWith.ts; a founder-only one opens even if that fails).
+Scenes, flows (new helpers tests/flows/bundles.mjs) and situations moved to Bundles. Checked: vitest 2113, flows 147,
+situations 175, inventory, kit, tokens, repeats, gallery, lessons, build, check:bundle (a workspace 990.1/993;
+`bundles` 20, the window's 15 and bringing in's 9.1 gone). Left: the plane menu scrolls its last row into view ~1.2 s
+late (kind-more's press missed); Bundles' map of links needs more than 960×600.

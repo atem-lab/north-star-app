@@ -9,7 +9,7 @@ the repo is public, so never copy its contents here.
 _Last checked against the code and git: 2026-12-27._
 
 ## In progress
-- T-001 · Bundles as data: phases 2–5 (phase 2 steps 1–4 built; next: step 5, use cases and the card types window leave; with it `back to X's` and a new workspace's bundles recorded as it's made; step 2's `bundles/` rules not deployed, so main isn't pushed past 141edab9 until they are) · us · D-538, founder-bundle.md §8
+- T-001 · Bundles as data: phases 2–5 (phase 2 steps 1–5 built; next: step 6, setups; step 2's `bundles/` rules not deployed, so main isn't pushed past 141edab9 until they are) · us · D-538, founder-bundle.md §8
 - T-003 · Media's test in the real app, part 7: a viewer, Safari, a real phone, offline · user · media.md "Found testing"
 - T-004 · After media's test: comments as one capability, first · us · comments.md §5
 - T-005 · After media's test: a recording's `part` clearer; a crop that makes a piece taller must not cover its neighbour; a private item's menu says `comment (share it first)` · us · media.md §8e
@@ -21,7 +21,7 @@ _Last checked against the code and git: 2026-12-27._
 ## Next (not started; ask the user which first)
 - T-010 · The agent's looks pass, in its own session; its own inner screen (five directions parked) · us, the user picks · D-535, agent-live.md §7, agent-inside.md
 - T-011 · The phone pass, planned with the user first: the workspace's pages, panels, focus, consoles, the agent's column, windows full screen everywhere, the toast under the foot bar, the settings dot, North Star's place, the sound player under the orb; new phone code in a phone-only part · us + user · D-511, memory mobile-view-todo.md
-- T-012 · The card types window and the change-type window: a clear UI refactor; renaming a choice's value (`signed` → `won`) without losing it · us + user · D-499, D-531
+- T-012 · A type's pane in Bundles and the change-type window: a clear UI refactor; renaming a choice's value (`signed` → `won`) without losing it · us + user · D-499, D-531
 - T-013 · The agent suggests a bundle (and a use case) when a workspace needs one, evals first · us · D-522, D-530
 - T-014 · atem-lab.com's product page: words about card types (not only founders), English and German · us, atem-lab.github.io's session · D-522
 - T-015 · Sign-in by Microsoft: the user's console steps first · user, then us · D-474, sign-in.md §6
