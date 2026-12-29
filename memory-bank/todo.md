@@ -9,7 +9,7 @@ the repo is public, so never copy its contents here.
 _Last checked against the code and git: 2026-12-27._
 
 ## In progress
-- T-001 · Bundles as data: phases 2–5 (phase 2 steps 1–3 built; next: step 4, the ways in; `back to X's` waits for step 5; two part budgets wait on the user: the workspace 992 → 993 KB, `bundles` new at 23.4 KB, and `bringing in` 9.0 KB; step 2's `bundles/` rules not deployed, so main isn't pushed past 141edab9 until they are) · us · D-538, founder-bundle.md §8
+- T-001 · Bundles as data: phases 2–5 (phase 2 steps 1–4 built; next: step 5, use cases and the card types window leave; with it `back to X's` and a new workspace's bundles recorded as it's made; step 2's `bundles/` rules not deployed, so main isn't pushed past 141edab9 until they are) · us · D-538, founder-bundle.md §8
 - T-003 · Media's test in the real app, part 7: a viewer, Safari, a real phone, offline · user · media.md "Found testing"
 - T-004 · After media's test: comments as one capability, first · us · comments.md §5
 - T-005 · After media's test: a recording's `part` clearer; a crop that makes a piece taller must not cover its neighbour; a private item's menu says `comment (share it first)` · us · media.md §8e

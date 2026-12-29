@@ -2216,3 +2216,6 @@ recorded in `bundles/{id}` (rules written, test:rules 1157/0, not deployed). Ste
 map, a bundle's page, a type's pane sharing the card types window's body), lesson `bundles`. Checked: vitest 2108,
 check:flows 147, check:situations 180, inventory, kit, tokens, repeats, gallery, lessons, measure:loads. check:bundle
 refuses three budgets until the user says: the workspace 992.5/992, `bundles` new (23.4 KB), `bringing in` 9.0/8.
+Budgets raised (the user's call): a workspace 993 KB, `bundles` 25 KB, bringing in 9.1 KB (da73d328). Step 4: the ways
+in (a card's `edit its type…`, the `+`'s `more types…`, a new workspace opening beside Bundles); 9 flows and 4
+situations moved from the window to Bundles' type pane; flows 147, situations 181, vitest 2108, check:bundle ok.
