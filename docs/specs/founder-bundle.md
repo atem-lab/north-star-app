@@ -187,7 +187,7 @@ Each step: its unit tests, a flow, the agent's words and a lesson line (D-536's 
 window's switch is drawn in phase 2's place, not in the card types window.
 
 **Phase 2: the format, and Bundles' place:**
-1. The format and its check (a cleaner, as card types have). The four bundles written in it as data files.
+1. The format and its check (a cleaner, as card types have). The four bundles written in it as data files. **Built 2026-12-29:** the format in src/bundles/format.ts (`BundleData`: id, version, owner, name, line, needs, the app's own types it is as `app` until phase 4, types by key, words), its check apart in check.ts (`checkBundle`: anything in, what is wrong said plainly, never mended; a type held to the card types' cleaner, a link, count or list naming a key of its own, of a bundle it needs or of the six); the four as JSON files (founder, product, research, sales; ids as stored on a type's `bundle`, names the use cases'); a key becomes the type id `ct-<key>` (`typeDocsOf`), so `PACK_TYPES` is read from the files and nothing stored changes. Setups join the format with step 6, skills with phase 3.
 2. Installing and taking out as one op (`install_bundle`, `remove_bundle`), each one undo step, recorded in
    `bundles/{id}`.
 3. The place (§4): the list, the overview, a bundle's page, a type's pane with edit and done. Its lesson.

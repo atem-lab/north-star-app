@@ -1,0 +1,147 @@
+{
+  "id": "research",
+  "version": "1.0",
+  "owner": "northstar",
+  "name": "Learn from people",
+  "line": "Questions, interviews and what they taught you.",
+  "types": [
+    {
+      "key": "question",
+      "name": "Question",
+      "tone": "gold",
+      "icon": "target",
+      "meaning": "What we want to find out, one question a card, and whether we know the answer yet.",
+      "fields": [
+        {
+          "key": "state",
+          "label": "State",
+          "kind": "choice",
+          "options": ["open", "partly answered", "answered"],
+          "show": "face"
+        },
+        {
+          "key": "why",
+          "label": "Why it matters",
+          "kind": "long",
+          "show": "panel"
+        }
+      ],
+      "stage": {
+        "key": "state"
+      },
+      "counts": [
+        {
+          "what": "count",
+          "over": "linked",
+          "of": "finding",
+          "words": "findings"
+        }
+      ]
+    },
+    {
+      "key": "interview",
+      "name": "Interview",
+      "tone": "sand",
+      "icon": "chat",
+      "meaning": "One conversation with one person: who, when, and what they said. What it taught us is a finding.",
+      "fields": [
+        {
+          "key": "who",
+          "label": "Who",
+          "kind": "text",
+          "show": "face"
+        },
+        {
+          "key": "when",
+          "label": "When",
+          "kind": "text",
+          "show": "face"
+        }
+      ],
+      "list": {
+        "one": "Quote",
+        "many": "Quotes",
+        "fields": [
+          {
+            "key": "about",
+            "label": "About",
+            "kind": "text"
+          }
+        ]
+      },
+      "links": [
+        {
+          "to": "question",
+          "kind": "relates"
+        }
+      ]
+    },
+    {
+      "key": "finding",
+      "name": "Finding",
+      "tone": "lime",
+      "icon": "beaker",
+      "meaning": "One thing we learned, said in a sentence, with how sure we are. It answers a question.",
+      "fields": [
+        {
+          "key": "sure",
+          "label": "How sure",
+          "kind": "choice",
+          "options": ["a hint", "seen more than once", "solid"],
+          "show": "face"
+        }
+      ],
+      "links": [
+        {
+          "to": "question",
+          "kind": "relates",
+          "must": true
+        },
+        {
+          "to": "interview",
+          "kind": "depends-on"
+        },
+        {
+          "to": "source",
+          "kind": "depends-on"
+        }
+      ],
+      "counts": [
+        {
+          "what": "count",
+          "over": "linked",
+          "kind": "depends-on",
+          "words": "sources"
+        }
+      ]
+    },
+    {
+      "key": "source",
+      "name": "Source",
+      "tone": "slate",
+      "icon": "key",
+      "meaning": "Something written that we lean on: a report, a paper, a page, a data set.",
+      "fields": [
+        {
+          "key": "kind",
+          "label": "Kind",
+          "kind": "choice",
+          "options": ["report", "paper", "page", "data"],
+          "show": "face"
+        },
+        {
+          "key": "address",
+          "label": "Address",
+          "kind": "text",
+          "show": "panel"
+        },
+        {
+          "key": "year",
+          "label": "Year",
+          "kind": "text",
+          "show": "face"
+        }
+      ]
+    }
+  ]
+}

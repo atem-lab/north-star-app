@@ -1,0 +1,163 @@
+{
+  "id": "product",
+  "version": "1.0",
+  "owner": "northstar",
+  "name": "Build and ship",
+  "line": "What people ask for, what breaks, what goes out when.",
+  "needs": ["founder"],
+  "types": [
+    {
+      "key": "request",
+      "name": "Request",
+      "tone": "sand",
+      "icon": "chat",
+      "meaning": "Something users or colleagues asked for, in their words, before it is decided. What is built for it is a feature.",
+      "fields": [
+        {
+          "key": "from",
+          "label": "From",
+          "kind": "choice",
+          "options": ["support", "sales", "interview", "our own"],
+          "show": "face"
+        },
+        {
+          "key": "asked-by",
+          "label": "Asked by, how many",
+          "kind": "number",
+          "show": "panel"
+        },
+        {
+          "key": "words",
+          "label": "Their words",
+          "kind": "long",
+          "show": "panel"
+        }
+      ],
+      "links": [
+        {
+          "to": "feature",
+          "kind": "relates"
+        },
+        {
+          "to": "customer",
+          "kind": "for"
+        }
+      ],
+      "counts": [
+        {
+          "what": "count",
+          "over": "linked",
+          "kind": "for",
+          "of": "customer",
+          "words": "customers asking"
+        }
+      ]
+    },
+    {
+      "key": "bug",
+      "name": "Bug",
+      "tone": "fuchsia",
+      "icon": "bolt",
+      "meaning": "Something built that does not work as it should: what happens, and how to see it happen.",
+      "fields": [
+        {
+          "key": "severity",
+          "label": "Severity",
+          "kind": "choice",
+          "options": ["low", "medium", "high", "blocking"],
+          "show": "face"
+        },
+        {
+          "key": "state",
+          "label": "State",
+          "kind": "choice",
+          "options": ["open", "being fixed", "fixed"],
+          "show": "face"
+        },
+        {
+          "key": "steps",
+          "label": "How to see it",
+          "kind": "long",
+          "show": "panel"
+        }
+      ],
+      "stage": {
+        "key": "state"
+      },
+      "links": [
+        {
+          "to": "feature",
+          "kind": "relates"
+        }
+      ]
+    },
+    {
+      "key": "release",
+      "name": "Release",
+      "tone": "lime",
+      "icon": "calendar",
+      "meaning": "What goes out together, and when. It holds the features and bugs that are in it.",
+      "holds": true,
+      "fields": [
+        {
+          "key": "when",
+          "label": "When",
+          "kind": "text",
+          "show": "face"
+        },
+        {
+          "key": "state",
+          "label": "State",
+          "kind": "choice",
+          "options": ["planned", "in test", "out"],
+          "show": "face"
+        }
+      ],
+      "stage": {
+        "key": "state"
+      },
+      "counts": [
+        {
+          "what": "count",
+          "over": "members",
+          "of": "bug",
+          "open": true,
+          "words": "open bugs"
+        }
+      ]
+    },
+    {
+      "key": "metric",
+      "name": "Metric",
+      "tone": "slate",
+      "icon": "chart",
+      "meaning": "A number that says whether it works: where it is now and where it should be.",
+      "fields": [
+        {
+          "key": "now",
+          "label": "Now",
+          "kind": "number",
+          "show": "face"
+        },
+        {
+          "key": "target",
+          "label": "Target",
+          "kind": "number",
+          "show": "face"
+        },
+        {
+          "key": "unit",
+          "label": "Unit",
+          "kind": "text",
+          "show": "panel"
+        }
+      ],
+      "links": [
+        {
+          "to": "feature",
+          "kind": "relates"
+        }
+      ]
+    }
+  ]
+}

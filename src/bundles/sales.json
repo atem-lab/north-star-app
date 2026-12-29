@@ -1,0 +1,158 @@
+{
+  "id": "sales",
+  "version": "1.0",
+  "owner": "northstar",
+  "name": "Sell",
+  "line": "Companies, deals, and why they say no.",
+  "needs": ["founder"],
+  "types": [
+    {
+      "key": "account",
+      "name": "Account",
+      "tone": "gold",
+      "icon": "building",
+      "meaning": "One company we sell to or want to: who they are and the people we know there. The group it belongs to is a customer.",
+      "fields": [
+        {
+          "key": "size",
+          "label": "People",
+          "kind": "number",
+          "show": "face"
+        },
+        {
+          "key": "place",
+          "label": "Where",
+          "kind": "text",
+          "show": "face"
+        }
+      ],
+      "list": {
+        "one": "Contact",
+        "many": "Contacts",
+        "fields": [
+          {
+            "key": "role",
+            "label": "Role",
+            "kind": "text"
+          },
+          {
+            "key": "reach",
+            "label": "How to reach",
+            "kind": "text"
+          }
+        ]
+      },
+      "links": [
+        {
+          "to": "customer",
+          "kind": "for"
+        }
+      ],
+      "counts": [
+        {
+          "what": "count",
+          "over": "linked",
+          "kind": "part-of",
+          "of": "deal",
+          "open": true,
+          "words": "open deals"
+        },
+        {
+          "what": "sum",
+          "over": "linked",
+          "kind": "part-of",
+          "of": "deal",
+          "field": "worth",
+          "open": true,
+          "words": "in play"
+        }
+      ]
+    },
+    {
+      "key": "deal",
+      "name": "Deal",
+      "tone": "lime",
+      "icon": "coin",
+      "meaning": "One sale we are working on with one account: what it is worth and how far it is.",
+      "fields": [
+        {
+          "key": "stage",
+          "label": "Stage",
+          "kind": "choice",
+          "options": ["first call", "offer", "deciding", "won", "lost"],
+          "show": "face"
+        },
+        {
+          "key": "worth",
+          "label": "Worth",
+          "kind": "money",
+          "show": "face"
+        },
+        {
+          "key": "next",
+          "label": "Next step",
+          "kind": "text",
+          "show": "panel"
+        }
+      ],
+      "stage": {
+        "key": "stage",
+        "means": {
+          "won": "done",
+          "lost": "stopped"
+        }
+      },
+      "links": [
+        {
+          "to": "account",
+          "kind": "part-of",
+          "must": true
+        }
+      ]
+    },
+    {
+      "key": "objection",
+      "name": "Objection",
+      "tone": "fuchsia",
+      "icon": "shield",
+      "meaning": "A reason people give for not buying, and what we answer.",
+      "fields": [
+        {
+          "key": "heard",
+          "label": "Heard",
+          "kind": "choice",
+          "options": ["once", "often", "almost always"],
+          "show": "panel"
+        },
+        {
+          "key": "answer",
+          "label": "Our answer",
+          "kind": "long",
+          "show": "panel"
+        }
+      ],
+      "links": [
+        {
+          "to": "deal",
+          "kind": "relates"
+        }
+      ],
+      "counts": [
+        {
+          "what": "count",
+          "over": "linked",
+          "of": "deal",
+          "words": "deals"
+        },
+        {
+          "what": "sum",
+          "over": "linked",
+          "of": "deal",
+          "field": "worth",
+          "open": true,
+          "words": "at stake"
+        }
+      ]
+    }
+  ]
+}

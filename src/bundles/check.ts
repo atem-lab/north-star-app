@@ -1,0 +1,81 @@
+// A bundle checked (D-538, founder-bundle.md §5): what is wrong with one, said plainly, never mended quietly. Apart from
+// format.ts so what reads a bundle at run time doesn't bring the cleaner with it; the tests run it on North Star's four,
+// and anything that brings a bundle from outside (phase 5) runs it first.
+import { cleanCardType } from '../model/clean'
+import { OWN_TYPE_ID_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPES_PER_BATCH } from '../model/limits'
+import type { CardTypeDoc } from '../model/ownTypes'
+import { appTypes, BUNDLE_OWNERS, typeDocsOf, type BundleData } from './format'
+
+const ID = /^[a-z][a-z0-9-]{0,39}$/
+const VERSION = /^\d{1,4}\.\d{1,4}$/
+const KEY = new RegExp(`^[a-z][a-z0-9-]{0,${OWN_TYPE_ID_MAX - 'ct-'.length - 1}}$`)
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+const text = (v: unknown, max: number) => typeof v === 'string' && v.trim() !== '' && v.length <= max
+
+// What is wrong with a bundle, said plainly; none, it is whole. `others`: the bundles it may need, by id, with their
+// keys. A type is held to the card types' cleaner: anything the cleaner would drop or change is a problem, never
+// fixed quietly.
+export function checkBundle(raw: unknown, others: ReadonlyMap<string, readonly string[]> = new Map()): { bundle: BundleData | null; problems: string[] } {
+  const problems: string[] = []
+  if (!isObj(raw)) return { bundle: null, problems: ['a bundle is an object'] }
+  const said = (ok: boolean, what: string) => ok || problems.push(what)
+  const known = new Set(['id', 'version', 'owner', 'name', 'line', 'needs', 'app', 'types', 'words'])
+  for (const k of Object.keys(raw)) said(known.has(k), `"${k}" is not part of a bundle`)
+  said(typeof raw.id === 'string' && ID.test(raw.id), 'its id is a short name in small letters, digits and dashes')
+  said(typeof raw.version === 'string' && VERSION.test(raw.version), 'its version is two numbers, as 1.0')
+  said((BUNDLE_OWNERS as readonly unknown[]).includes(raw.owner), `its owner is one of ${BUNDLE_OWNERS.join(', ')}`)
+  said(text(raw.name, OWN_TYPE_NAME_MAX), `its name is 1–${OWN_TYPE_NAME_MAX} letters`)
+  said(text(raw.line, OWN_TYPE_MEANING_MAX), `its line is 1–${OWN_TYPE_MEANING_MAX} letters`)
+  const needs = raw.needs === undefined ? [] : raw.needs
+  if (!Array.isArray(needs) || needs.some((n) => typeof n !== 'string' || n === raw.id)) problems.push('needs lists other bundles by id')
+  const needed = Array.isArray(needs) ? needs.filter((n): n is string => typeof n === 'string') : []
+  for (const n of needed) said(others.has(n), `it needs ${n}, which isn't a bundle here`)
+  const app = raw.app === undefined ? [] : raw.app
+  if (!Array.isArray(app) || app.some((a) => !appTypes().includes(a as string)) || new Set(app).size !== app.length)
+    problems.push(`app lists the app's own types, each once: ${appTypes().join(', ')}`)
+  const types = Array.isArray(raw.types) ? raw.types : null
+  if (!types) problems.push('types is a list')
+  else said(types.length + (Array.isArray(app) ? app.length : 0) > 0 && types.length <= OWN_TYPES_PER_BATCH, `a bundle has 1–${OWN_TYPES_PER_BATCH} types`)
+  const words = raw.words === undefined ? [] : raw.words
+  if (
+    !Array.isArray(words) ||
+    words.some((w) => !isObj(w) || !text(w.term, OWN_TYPE_NAME_MAX) || !text(w.means, OWN_TYPE_MEANING_MAX) || Object.keys(w).length !== 2)
+  )
+    problems.push(`each word is a term (1–${OWN_TYPE_NAME_MAX}) and what it means (1–${OWN_TYPE_MEANING_MAX})`)
+  if (!types) return { bundle: null, problems }
+
+  // The keys a type here may name: its own, the app's six it is, and those of what it needs (with the six they are).
+  const keys = types.map((t) => (isObj(t) ? t.key : undefined))
+  const own = keys.filter((k): k is string => typeof k === 'string')
+  keys.forEach((k, i) =>
+    said(
+      typeof k === 'string' && KEY.test(k) && !appTypes().includes(k as string),
+      `type ${i + 1}'s key is a short name in small letters, digits and dashes, not one of the app's types`,
+    ),
+  )
+  said(new Set(own).size === own.length, 'each type has a key of its own')
+  const reach = new Set<string>([...own, ...(Array.isArray(app) ? app : []), ...needed.flatMap((n) => others.get(n) ?? [])])
+  const named = (k: unknown, where: string) =>
+    said(typeof k === 'string' && reach.has(k), `${where} names ${String(k)}, which is not a type of this bundle or of one it needs`)
+  for (const t of types) {
+    if (!isObj(t) || typeof t.key !== 'string') continue
+    for (const l of Array.isArray(t.links) ? t.links : []) named(isObj(l) ? l.to : l, `${t.key}'s link`)
+    for (const c of Array.isArray(t.counts) ? t.counts : []) if (isObj(c) && c.of !== undefined) named(c.of, `${t.key}'s count`)
+    if (isObj(t.list) && t.list.compares !== undefined) named(t.list.compares, `${t.key}'s list`)
+    if (isObj(t) && 'id' in t) problems.push(`${t.key} has an id: a bundle's types have keys`)
+  }
+  if (problems.length) return { bundle: null, problems }
+
+  const bundle = raw as unknown as BundleData
+  // Each type as the cleaner keeps it: what it drops or changes is wrong in the bundle.
+  for (const doc of typeDocsOf(bundle)) {
+    const kept = cleanCardType(doc, 0)
+    const { createdAt: _at, ...clean } = kept ?? {}
+    if (!kept) problems.push(`${doc.name ?? doc.id} is not a card type: a name, one of the colours, an id`)
+    else
+      for (const k of new Set([...Object.keys(doc), ...Object.keys(clean)]))
+        if (k !== 'id' && k !== 'bundle' && JSON.stringify(doc[k as keyof CardTypeDoc]) !== JSON.stringify(clean[k as keyof typeof clean]))
+          problems.push(`${doc.name}'s ${k} is not as a card type keeps it`)
+  }
+  return problems.length ? { bundle: null, problems } : { bundle, problems }
+}
