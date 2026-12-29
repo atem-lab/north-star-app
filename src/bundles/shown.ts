@@ -53,7 +53,7 @@ export function bundlesShown(o: { installed: ReadonlySet<string>; own: readonly 
 
 // The bundle's file's type that a stored one came from, its links named by the ids its keys got here (the record's, or
 // the ids a key gets when nothing was recorded).
-function fileDocOf(doc: CardTypeDoc, record?: InstalledBundle): CardTypeDoc | undefined {
+export function fileDocOf(doc: CardTypeDoc, record?: InstalledBundle): CardTypeDoc | undefined {
   const b = NORTH_STAR_BUNDLES.find((x) => x.id === doc.bundle)
   if (!b) return undefined
   const files = typeDocsOf(b)

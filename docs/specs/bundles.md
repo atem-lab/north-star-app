@@ -1,5 +1,10 @@
 # Bundles and use cases (D-530)
 
+_Since D-538 phase 2 step 5 (2026-12-29): the use cases page (`What you do here`), the card types window and Settings'
+card types page are gone; a bundle is added and taken out in Bundles' place, and a new workspace's tile picks its
+bundles (founder-bundle.md §4, §8). What this page says of `uses` still holds for the six until phase 4: Test an idea
+installed is `uses` holding `idea`._
+
 Picked by the user 2026-12-21 from `.demo/bundles/` (port 5471): the `+` menu's types as small card faces under their
 bundles' names (A1 with A2's heads), bundles chosen by **use cases**, not from a shop (B2), the use cases on the new
 workspace's tile (C2), and the types' signs redrawn in "Çizgi" (D-503, D-528's catalog). Two answers with it: the

@@ -9,7 +9,7 @@ import { deleteEdge, reverseEdge, updateEdge, type Edge } from '../../../data/ed
 import { LINK_KINDS } from '../../../model/edges'
 import { addLabel, deleteLabel, PARA_W, STICKY_W, type Label } from '../../../data/labels'
 import { snap, GRID } from '../../../data/grid'
-import { useCanvasView, USES_PAGE } from './viewStore'
+import { useCanvasView } from './viewStore'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
 import { BundlesIcon, CopyIcon, DeleteIcon, DuplicateIcon, EditIcon, FoldIcon, LinkIcon, MinusIcon, MoveIcon, OpenIcon, TurnRightIcon } from '../../../ui/icons/icons'
 import { openBundles, openType } from '../bundles/bundlesAt'
@@ -18,7 +18,7 @@ import { linkTone } from '../plane/PlaneLinks'
 import { clipboard, copyThese, deleteHere, onPlane, groupThese, pasteCopies, pasteSame, selectedIds, setSelection } from './selection'
 import { foldsOf } from '../../../model/cardInside'
 import { bundleOf } from '../../../model/packs'
-import { addableTypes, type CardTypeDef, holderType, holderTypes, firstOwnType, isKnownType, typeCan, typeDef, typeWord } from '../../../model/cardTypes'
+import { addableTypes, type CardTypeDef, holderType, holderTypes, isKnownType, typeCan, typeDef, typeWord } from '../../../model/cardTypes'
 import { TypeIcon } from '../../../ui/icons/types'
 import { plural } from '../../../model/words'
 import { createElement } from 'react'
@@ -211,8 +211,6 @@ function emptyItems(c: Ctx): PromptEntry[] {
     // them, where it was.
     { key: 'rule', heading: '' },
     { key: 'existing', label: 'existing card…', icon: icon(LinkIcon), letter: 'e', sub: 'one already on another plane', onSelect: () => useCanvasView.setState({ bringing: { plane: c.plane, at: c.at, screen: c.screen } }) },
-    // The types themselves, as in the `+` (D-499 step 3.1).
-    { key: 'types', label: 'card types…', icon: createElement(TypeIcon, { name: 'star' }), sub: 'make one of your own', onSelect: () => useCanvasView.setState({ typesOpen: firstOwnType() ?? USES_PAGE }) },
     // The bundles to add, in Bundles beside the canvas (D-538 phase 2 step 4).
     { key: 'more', label: 'more types…', icon: icon(BundlesIcon), sub: 'bundles to add', onSelect: openBundles },
   ]

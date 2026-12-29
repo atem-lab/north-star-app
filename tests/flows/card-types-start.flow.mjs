@@ -1,6 +1,6 @@
 // Card types, item 37 of the user's test list (2026-12-23): a new workspace's tile asks what it is for (D-530); what is
 // ticked there brings its bundle's types, shown on the tile before it is made, and only those are the new workspace's
-// (Settings → card types). Checked in the real app on the situations' stage, from the workspaces page.
+// (Bundles, beside the canvas as it opens). Checked in the real app on the situations' stage, from the workspaces page.
 import { LUNCH } from './seeds/lunch.mjs'
 
 const useCase = (f, name) =>

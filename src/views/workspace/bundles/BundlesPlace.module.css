@@ -227,3 +227,39 @@
   padding-right: var(--space-3);
   background: var(--bg);
 }
+
+/* Nothing picked: `edit links` over the map, the map or D-517's map of links under it. */
+.overview {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.mapHead {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-4) var(--space-6) 0;
+}
+
+.overview[data-editing] > :last-child {
+  padding: var(--space-6);
+}
+
+/* `Changed in this workspace.` and `back to Sell's`, with what putting it back takes, asked. */
+.changed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* `+ new type` pressed: its form under the types, the page's width. */
+.naming {
+  justify-self: stretch;
+  margin-top: var(--space-6);
+}
+
+.strip > span[data-empty] {
+  background: none;
+  box-shadow: inset 0 0 0 var(--line-w) var(--line);
+}

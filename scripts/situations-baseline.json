@@ -59,6 +59,7 @@
  "action:unlink:refused",
  "action:unshare a document:refused",
  "action:upload a file:refused",
+ "action:what this workspace is for: *:refused",
  "action:write the document \"*\":refused",
  "call:agentChanges:fails",
  "call:agentChanges:slow",

@@ -3,7 +3,7 @@
 // those here), and `bundles/{id}` records the version it came from and the id each of its keys got. Taken out: its
 // types with no cards go, with the other types' links to them; those with cards stay and are said. The use case it
 // is ticks or unticks with it, while use cases are still what shows the six (model/uses.ts; step 5 folds them in).
-// Apart from the ops every card write loads: only the card types window, Bundles' place and a new workspace need it.
+// Apart from the ops every card write loads: only Bundles' place and a new workspace need it.
 import { NORTH_STAR_BUNDLES } from '../bundles'
 import { typeDocsOf, type BundleData } from '../bundles/format'
 import { installedOf } from '../model/installed'
@@ -21,7 +21,7 @@ const REMOVE = 'remove_bundle'
 // What stays of a bundle taken out: a type of it that cards are of, and how many.
 export type Stays = { name: string; cards: number }[]
 
-const bundleNamed = (op: string, id: string): BundleData => NORTH_STAR_BUNDLES.find((b) => b.id === id) ?? refuse(op, `there is no bundle ${id}`, `pick one of ${NORTH_STAR_BUNDLES.map((b) => b.id).join(', ')}`)
+export const bundleNamed = (op: string, id: string): BundleData => NORTH_STAR_BUNDLES.find((b) => b.id === id) ?? refuse(op, `there is no bundle ${id}`, `pick one of ${NORTH_STAR_BUNDLES.map((b) => b.id).join(', ')}`)
 
 // The writes that bring bundles in: their types (all at once, so one may link to another's), a record each.
 function installWrites(ctx: OpCtx, bundles: readonly BundleData[]): { writes: Write[]; made: string[] } {
@@ -110,4 +110,3 @@ export function setUses(ctx: OpCtx, args: { from: readonly UseId[]; to: readonly
   const writes: Write[] = [{ coll: 'workspace', id: ctx.ws.wid, patch: { uses: to } }, ...out.writes, ...into.writes]
   return { plan: { op: 'set_use_cases', label: `what this workspace is for: ${said}`, writes, ids: {}, made: into.made, meta: { kind: 'card type' } }, stays: out.stays }
 }
-

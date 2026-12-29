@@ -295,7 +295,6 @@ export const LESSONS: readonly Lesson[] = [
       { key: 'feature', label: 'feature', v: 1, where: 'plane', scene: 'card-feature', lines: ["What you'd build.", 'Parts, must-haves, and what it rests on.'] },
       { key: 'package', label: 'package', v: 2, where: 'plane', scene: 'kind-package', lines: ['Draw a frame round cards to group them.', 'Drag cards in and out; pull its edges.'] },
       { key: 'existing', label: 'existing card…', v: 1, where: 'plane', scene: 'kind-existing', lines: ['Bring a card from another plane.', "It's the same card, in two places."] },
-      { key: 'types', label: 'card types…', v: 1, where: 'plane', scene: 'kind-types', lines: ['The kinds of card, and your own.', 'Name one, give it fields: it joins this menu.'] },
       { key: 'more', label: 'more types…', v: 1, where: 'plane', scene: 'kind-more', lines: ['Bundles of card types you could add.', 'Bundles opens beside the canvas with them.'] },
     ],
   },
@@ -348,16 +347,16 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'card-types', v: 14, format: 'lesson', roles: ALL, area: 'planes', since: 'D-499, D-517, D-522, D-523, D-525, D-530, D-536, D-538',
+    id: 'card-types', v: 15, format: 'lesson', roles: ALL, area: 'planes', since: 'D-499, D-517, D-522, D-523, D-525, D-530, D-536, D-538',
     trigger: [{ event: 'types-open' }],
     pages: [
-      { title: 'Kinds of card', tab: 'types', body: "Each card is of a type: its name, colour, fields and what it can do. They come in bundles, and the ones made here sit under them.", scene: 'kind-types' },
-      { roles: EDITORS, title: 'Make your own', tab: 'own', body: '`+ new type` names one, or `describe it` and the agent shows one. Give it a colour, a sign and fields; each shows by the badge, as a row, at the foot or in its panel. `wide cards` give room.', scene: 'card-type-make' },
-      { roles: EDITORS, title: 'What you do here', tab: 'uses', body: "Tick what the workspace is for: test an idea, build and ship, learn from people, sell. Each brings its bundle; unticked, its types with no cards go. `+ bring types in` takes ones you kept.", scene: 'card-type-bring' },
+      { title: 'Kinds of card', tab: 'types', body: "Each card is of a type: its name, colour, fields and what it can do. They come in bundles, and the ones made here are under `Made here`, in Bundles.", scene: 'kind-types' },
+      { roles: EDITORS, title: 'Make your own', tab: 'own', body: "`Made here`'s `+ new type` names one, or `describe it` and the agent shows one. `edit` gives it a colour, a sign and fields: by the badge, a row, at the foot or in its panel. `wide cards` give room.", scene: 'card-type-make' },
+      { roles: EDITORS, title: 'Back to its bundle', tab: 'back', body: "A bundle's type changed here says so. `back to Sell's` puts it back as Sell has it; what that takes from cards is said first.", scene: 'card-type-bring' },
       { roles: EDITORS, title: 'What it can do', tab: 'can do', body: '`holds cards` lets its cards hold others, as a package does; `has parts` makes them of smaller ones. `a list inside` gives each card rows, each `compared with` a card of another type; `judged on`, must-haves a matrix scores.', scene: 'card-type-abilities' },
       { roles: EDITORS, title: 'Where they are, what they count', tab: 'count', body: 'Tick `its stage` under a choice field: its card shows where it is and for how long. `what it counts` works numbers out from linked, held or listed cards, open ones, sums of money; press one to see them.', scene: 'card-type-count' },
       { roles: EDITORS, title: 'Plan, test, compare', tab: 'plan', body: '`has a plan` gives a priority, impact, effort and confidence; `can be tested`, a status and evidence. Like a customer, a problem, a competitor or an idea, they link and compare as those do.', scene: 'card-type-plan' },
-      { roles: EDITORS, title: 'How they link', tab: 'links', body: '`how they link` is a map of every type. Drag from a type of your own to another, then press the word on the line: its kind, and whether every card needs one. Cards made next follow it.', scene: 'card-type-map' },
+      { roles: EDITORS, title: 'How they link', tab: 'links', body: "Bundles' map, `edit links`: every type here. Drag from a type of your own to another, then press the word on the line: its kind, and whether every card needs one. Cards made next follow it.", scene: 'card-type-map' },
       { roles: EDITORS, title: 'Taking things away', tab: 'delete', body: 'Deleting a field asks first when cards hold a value in it. A type goes only once no card is of it: `change type` moves them first.', scene: 'card-type-delete' },
     ],
   },
@@ -515,11 +514,11 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'bundles', v: 2, format: 'lesson', roles: ALL, area: 'planes', since: 'D-530, D-538',
+    id: 'bundles', v: 3, format: 'lesson', roles: ALL, area: 'planes', since: 'D-530, D-538',
     trigger: [{ event: 'bundles-open' }],
     pages: [
       { title: 'Bundles', tab: 'bundles', body: "Card types come in bundles. The map shows every bundle here and to add, and how their types link. A card's `edit its type…` opens its type here; the `+`'s `more types…`, what you could add." },
-      { roles: EDITORS, title: 'Add one, change one', tab: 'add', body: "A bundle's page adds it to this workspace, or takes it out; types with cards stay. A type's `edit` changes it here only." },
+      { roles: EDITORS, title: 'Add one, change one', tab: 'add', body: "A bundle's page adds it to this workspace, or takes it out; types with cards stay. A type's `edit` changes it here only. Settings' card types and the card types window are here now." },
     ],
   },
   {

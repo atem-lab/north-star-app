@@ -230,6 +230,11 @@ cards/{id}: { type, pieceId, title, x, y, tags?, folded?, body?, values: { f_k3x
 
 ## 6. Making a type (the screen)
 
+_Since D-538 phase 2 step 5 (2026-12-29) the card types window is gone: a type is read and changed in Bundles' type
+pane (the same body, TypeBody.tsx), made from `Made here`'s `+ new type`, linked on Bundles' map (`edit links`, the
+same map, TypeMap.tsx); Settings' card types page is a way there; `keep` and bringing in from another workspace left the
+screen (founder-bundle.md §2). What follows is how it was built._
+
 A window (the kit's `Window`, a part fetched when opened, D-451), from three doors: the `+` menu's last row
 `new card type…`, a card's right-click `edit its type…`, Settings → workspace → card types (the list).
 

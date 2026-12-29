@@ -1,8 +1,9 @@
 // Card types, items 4 to 18 of the user's test list (2026-12-23): what each does, checked in the real app on the
-// situations' stage, not how it looks (the two windows' look waits for its own pass). Settings' list, a type made and
-// changed in its window with each change one undo step, the six read only, a field taken away or turned, a type
+// situations' stage, not how it looks. Settings' way to Bundles, a type made and changed in Bundles (D-538 phase 2 step
+// 5: the card types window is gone) with each change one undo step, the six read only, a field taken away or turned, a type
 // deleted, a made type's cards made, shown, copied and given another type, and one held refusing it.
 import { LUNCH, lunchFocus } from './seeds/lunch.mjs'
+import { bundlesSays, closeBundles, newType, openBundles } from './bundles.mjs'
 
 const CREW = { id: 'ct-crew', name: 'Crew', tone: 'lime', holds: true, fields: [], createdAt: 1 }
 const DEAL = {
@@ -98,7 +99,7 @@ const oneStep = async (f, n, what) => {
 
 export default [
   {
-    name: 'item 4 Settings → card types: the bundles and the ones made here, each with its count; edit opens it, Escape back to Settings',
+    name: "item 4 Settings → card types: one way to Bundles; pressed, Settings goes and Bundles lists the bundles here and Made here's three",
     seed: DEALS,
     open: lunchFocus,
     async run(f) {
@@ -108,39 +109,25 @@ export default [
       await f.until('Settings is open', async () => (await f.count(WINDOW)) > 0, 10000)
       await f.tick(400)
       await press(f, 'card types')
-      await f.until('its card types page', async () => /made here/i.test(await windowSays(f)), 5000)
-      // Each count once the cards are read (under load the list can come a moment before them).
-      const wants = [/customers1 card/i, /Deals3 cards/, /Leads0 cards/, /Crews1 card/]
-      await f.until('the list says each count', async () => { const said = (await windowSays(f)).replace(/\s+/g, ' '); return wants.every((w) => w.test(said)) }, 8000)
-      // The six open, a made one edits.
-      const deal = await f.read(() => {
-        const b = [...document.querySelectorAll('[role=dialog] button')].find((x) => x.textContent.trim() === 'edit' && x.closest('[class*=row], li, div')?.parentElement?.textContent.includes('Deals'))
-        b?.click()
-        return !!b
-      })
-      if (!deal) throw new Error('Deals has no edit')
-      await f.until('the window is open on Deal', async () => (await view(f)).typesOpen === 'ct-deal', 10000)
-      await f.tick(400)
-      await f.key('Escape')
-      await f.until('back to Settings, its card types page', async () => !(await view(f)).typesOpen && /made here/i.test(await windowSays(f)), 5000)
+      await f.until('its card types page: a way to Bundles', async () => /in Bundles/.test(await windowSays(f)), 5000)
+      await press(f, 'open bundles')
+      await f.until('Settings closed, Bundles open', async () => (await f.count('[aria-label="Close Bundles"]')) > 0 && !(await f.read(() => document.body.textContent.includes('The bundles here, the types made here'))), 5000)
+      await f.until('it lists Test an idea and Made here with its three', async () => {
+        const said = (await bundlesSays(f)).replace(/\s+/g, ' ')
+        return /Test an idea/.test(said) && /Made here ?3 types/.test(said)
+      }, 8000)
     },
   },
   {
-    name: 'items 5–8, 10, 13 a new type: named, meant, coloured, signed, three fields added, one renamed and moved, each one undo step, ⌘Z in the window; a third on the face refused; deleted, gone from the +',
+    name: 'items 5–8, 10, 13 a new type: named, meant, coloured, signed, three fields added, one renamed and moved, each one undo step, ⌘Z in Bundles; a third on the face refused; deleted, gone from the +',
     seed: DEALS,
     open: lunchFocus,
     async run(f) {
       seeded(f)
-      await openPlus(f)
-      await f.click(`${MENU} [data-key="types"]`)
-      await f.until('the card types window is open', async () => (await view(f)).typesOpen && (await f.count(WINDOW)) > 0, 10000)
-      await f.tick(400)
-      await press(f, '+ new type')
-      await f.until('its name field', async () => (await f.count(`[aria-label="The new type's name"]`)) > 0)
-      await f.click(`[aria-label="The new type's name"]`)
-      await f.page.keyboard.type('Partner')
-      await f.key('Enter')
-      await f.until('Partner is made and open', async () => (await view(f)).typesOpen === 'ct-partner' && (await f.count('[aria-label="Its name"]')) > 0, 5000)
+      // Made here's `+ new type` (D-538 phase 2 step 5): named, its pane opens in edit.
+      await openBundles(f)
+      await newType(f, 'Partner', 'ct-partner')
+      await f.until('Partner can be changed', async () => (await f.count('[data-type-pane="ct-partner"] [aria-label="Its name"]')) > 0, 5000)
       await f.tick(400)
 
       let n = await steps(f)
@@ -192,7 +179,7 @@ export default [
       await f.until('moved down', async () => (await fieldLabels(f)).join() === 'Size,Area,Tier')
       await oneStep(f, n, 'moved')
       await undo(f)
-      await f.until('⌘Z in the window moves it back', async () => (await fieldLabels(f)).join() === 'Area,Size,Tier', 5000)
+      await f.until('⌘Z in Bundles moves it back', async () => (await fieldLabels(f)).join() === 'Area,Size,Tier', 5000)
 
       // No card of it: deleted after asking; ⌘Z, then deleted for good.
       await press(f, 'delete')
@@ -200,9 +187,8 @@ export default [
       n = await steps(f)
       await press(f, 'delete the type')
       await oneStep(f, n, 'the type deleted')
-      await f.until('the window left it', async () => (await view(f)).typesOpen !== 'ct-partner', 5000)
-      await f.key('Escape')
-      await f.until('the window closed', async () => !(await view(f)).typesOpen)
+      await f.until('Bundles left it', async () => (await f.count('[data-type-pane="ct-partner"]')) === 0, 5000)
+      await closeBundles(f)
       await f.tick(600)
       await openPlus(f)
       await f.until('the + is open', async () => (await f.count(`${MENU} [data-key="ct-deal"]`)) > 0)
@@ -254,8 +240,7 @@ export default [
       const off = await f.read(() => [...document.querySelectorAll('[role=dialog] button')].find((b) => b.textContent.trim() === 'delete')?.disabled)
       if (!off) throw new Error('a type with cards should not be deletable')
       void del
-      await f.key('Escape')
-      await f.until('the window closed', async () => !(await view(f)).typesOpen)
+      await closeBundles(f)
       await f.until("Acme's face no longer shows the price", async () => !/1,?200/.test(await cardSays(f, 'Acme deal')), 5000)
     },
   },

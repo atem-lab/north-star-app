@@ -1,9 +1,10 @@
 // Card types, the user's test list (2026-12-23), what each does where a made type's cards are used across the app, not
 // how it looks: a table of a made type (item 28), a deck of cards by its choice when that choice's value is renamed (29),
-// the finder finding a made card by a field's value or a list row (32), and types brought in from another workspace of
-// yours (35). In the real app on the situations' stage, as card-types-items.flow.mjs. A viewer (38) is a situation
+// the finder finding a made card by a field's value or a list row (32); types brought in from another workspace of yours
+// (35) left the screen with the card types window (D-538 phase 2 step 5). In the real app on the situations' stage, as card-types-items.flow.mjs. A viewer (38) is a situation
 // (cardTypesViewer.situation.ts: a flow is signed in as the owner); export and import (33) are unit tests.
 import { LUNCH } from './seeds/lunch.mjs'
+import { closeBundles, editType, openBundles, openTypeIn } from './bundles.mjs'
 
 // Deal's stage values on purpose not in a → z order (`signed`, `new`, `met`), so sorting by the values' order and by
 // their words differ; its prices so sorting by size and by text differ.
@@ -37,17 +38,6 @@ const DECKED = {
     { id: 'k-deals', kind: 'kanban', x: 0, y: 900, w: 900, h: 500, name: '02 Deals', kanban: { cols: [{ id: 'todo', name: 'todo' }], holds: 'cards', colField: 'ct-deal:stage', source: { rules: [{ field: 'type', values: ['ct-deal'] }], items: [] } } },
   ],
 }
-// Another workspace of yours with types of its own: one named as one here (Deal), one not (Venue, with a field).
-const ELSEWHERE = {
-  name: 'Catering',
-  pieces: [{ id: 'p-cater', kind: 'plane', x: 0, y: 0, w: 1200, h: 725, name: '01 Catering' }],
-  cardTypes: [
-    { id: 'ct-deal', name: 'Deal', tone: 'lime', createdAt: 1 },
-    { id: 'ct-venue', name: 'Venue', tone: 'fuchsia', meaning: 'A hall we cook in.', fields: [{ key: 'seats', label: 'Seats', kind: 'number', show: 'face' }], createdAt: 2 },
-  ],
-  cards: [{ id: 'v-hall', type: 'ct-venue', pieceId: 'p-cater', title: 'Town hall', x: 100, y: 100, values: { seats: 200 } }],
-}
-
 const WINDOW = '[role=dialog]'
 const MENU = '[data-learn="plus-menu"]'
 const steps = (f) => f.read(() => window.__flow.stores.useHistory.getState().past.length)
@@ -161,7 +151,7 @@ export default [
     },
   },
   {
-    name: "item 29 a deck by a made type's choice: that value renamed in the card types window (signed → Signed), its column says the new word and its card stays in it; one undo step, ⌘Z back",
+    name: "item 29 a deck by a made type's choice: that value renamed in Bundles (signed → Signed), its column says the new word and its card stays in it; one undo step, ⌘Z back",
     seed: DECKED,
     open: (ids) => `/workspaces/${ids.wid}?focus=${ids.pieces['01 Lunch']}`,
     async run(f) {
@@ -170,20 +160,18 @@ export default [
       const deck = `/workspaces/${f.ids.wid}?focus=${f.ids.pieces['02 Deals']}`
       const inCol = (col) => f.read((c, card) => !!document.querySelector(`[data-ccol="${c}"] [data-ccard="${card}"]`), col, acme)
       const colSays = (col) => f.read((c) => document.querySelector(`[data-ccol="${c}"]`)?.getAttribute('aria-label') ?? '', col)
-      await f.until('the + is there', async () => (await f.count('[aria-label="Add to the plane"]')) > 0)
-      await f.click('[aria-label="Add to the plane"]')
-      await f.tick(400)
-      await f.click(`${MENU} [data-key="types"]`)
-      await f.until('the window is open on Deal', async () => (await view(f)).typesOpen === 'ct-deal' && (await f.count(`[aria-label="Stage's values"]`)) > 0, 10000)
-      await f.tick(400)
+      // Bundles' Made here, Deal, in edit (D-538 phase 2 step 5).
+      await openBundles(f)
+      await openTypeIn(f, 'Made here', 'Deal', 'ct-deal')
+      await editType(f, 'ct-deal')
+      await f.until("Deal's stage values", async () => (await f.count(`[aria-label="Stage's values"]`)) > 0, 5000)
       const n = await steps(f)
       await (await f.page.$$(`[aria-label="Stage's values"]`)).at(-1).click({ clickCount: 3 })
       await f.page.keyboard.type('Signed, new, met')
       await f.key('Enter')
       await f.until('renamed in one undo step', async () => (await steps(f)) === n + 1, 5000)
       if (/Take .* away\?/.test(await f.read(() => document.body.textContent))) throw new Error('a value written only differently should be renamed, not asked about')
-      await f.key('Escape')
-      await f.until('the window closed', async () => !(await view(f)).typesOpen)
+      await closeBundles(f)
       await f.tick(400)
       await f.go(deck)
       await f.until('the deck is in focus', () => f.read(() => window.__flow.stores.useCanvasView.getState().focusArrived), 10000)
@@ -223,51 +211,6 @@ export default [
       await f.until('Globex found again', async () => /Globex deal/.test(await found()), 5000)
       await f.key('Enter')
       await f.until('Enter closed the finder to go there', async () => (await f.count('#find-list')) === 0, 10000)
-    },
-  },
-  {
-    name: 'item 35 + bring types in, from a workspace: another of yours lists its own types, one named as one here already here, the other brought in with its field in one undo step; ⌘Z takes it away',
-    seed: DEALS,
-    open: (ids) => `/workspaces/${ids.wid}?focus=${ids.pieces['01 Lunch']}`,
-    async run(f) {
-      seeded(f)
-      // A second workspace of the same person, made the way the first was.
-      const other = await f.read((s) => window.__flow.seed(s), ELSEWHERE)
-      if (other.skipped) throw new Error(`the second workspace's import dropped ${other.skipped}`)
-      await f.until('the + is there', async () => (await f.count('[aria-label="Add to the plane"]')) > 0)
-      await f.click('[aria-label="Add to the plane"]')
-      await f.tick(400)
-      await f.click(`${MENU} [data-key="types"]`)
-      await f.until('the window is open', async () => !!(await view(f)).typesOpen && (await f.count(WINDOW)) > 0, 10000)
-      await f.tick(400)
-      await press(f, '+ bring types in')
-      await f.tick(400)
-      await press(f, 'a workspace')
-      await f.until('Catering is the workspace offered', async () => /Catering/.test(await f.read(() => document.querySelector('[aria-label="Which workspace"]')?.textContent ?? '')), 10000)
-      await f.until('its types are listed: Deals already here, Venues to bring', async () => {
-        const said = (await windowSays(f)).replace(/\s+/g, ' ')
-        return /Deals ?Already here/.test(said) && /Venues ?A hall we cook in/.test(said)
-      }, 10000)
-      if (await f.read(() => !!document.querySelector('[aria-label="Take Venues out of my types"]'))) throw new Error("another workspace's types are not yours to forget")
-      const n = await steps(f)
-      await press(f, 'bring in 1 type')
-      await f.until('Venue is here, open, one undo step', async () => (await view(f)).typesOpen === 'ct-venue' && (await steps(f)) === n + 1, 10000)
-      await f.until('with its field', () => f.read(() => !!document.querySelector('[aria-label="The field Seats"]')), 5000)
-      // Deal here kept its own fields (the one there has none).
-      await press(f, 'deals')
-      await f.until("Deal here still has its Stage", () => f.read(() => !!document.querySelector('[aria-label="The field Stage"]')), 5000)
-      await f.key('Escape')
-      await f.until('the window closed', async () => !(await view(f)).typesOpen)
-      await f.tick(600)
-      await f.click('[aria-label="Add to the plane"]')
-      await f.tick(400)
-      await f.until('Venue is in the +', async () => (await f.count(`${MENU} [data-key="ct-venue"]`)) > 0, 5000)
-      await f.key('Escape')
-      await f.tick(400)
-      await undo(f)
-      await f.click('[aria-label="Add to the plane"]')
-      await f.tick(400)
-      await f.until('⌘Z took Venue away', async () => (await f.count(`${MENU} [data-key="ct-deal"]`)) > 0 && (await f.count(`${MENU} [data-key="ct-venue"]`)) === 0, 5000)
     },
   },
 ]

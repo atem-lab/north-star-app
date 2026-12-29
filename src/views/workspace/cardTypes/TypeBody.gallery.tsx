@@ -1,42 +1,43 @@
 import { useState } from 'react'
 import { example } from '../../../gallery/example'
-import { ownTypes, showOwnTypes, typesInOrder } from '../../../model/cardTypes'
+import { showOwnTypes, typeDef } from '../../../model/cardTypes'
 import { HEADACHE, HEADACHE_CARD, HOLDER, knowOwnType, OWN_CARD, PROJECT, PROJECT_CARD, RELEASE, REVENUE, SEGMENT, SUBSTITUTE, SUBSTITUTE_CARD, SUPPLIER, SUPPLIER_CARD, SUPPLIER_ROWS } from '../../../gallery/panels'
 import { ownTypeDef, type CardTypeDoc, type ListRow } from '../../../model/ownTypes'
-import { createCardType, deleteCardType, updateCardType } from '../../../ops/cardTypes'
+import { deleteCardType, updateCardType } from '../../../ops/cardTypes'
 import { DELETE, type OpCtx } from '../../../ops/types'
 import { counterIds } from '../../../ops/newId'
 import { OWN_TYPE_FIELDS_MAX, OWN_TYPES_MAX } from '../../../model/limits'
 
 import type { Card } from '../../../model/cards'
-import { CardTypeWindow, type TypeEdit } from './CardTypeWindow'
-import { TYPE_MAP } from './typeMapLayout'
+import { NewType, TypeBody, type TypeChange } from './TypeBody'
 
-// The window as it opens, on the pack's six and one of the workspace's own (D-502's Revenue); a type picked in its list.
+// A type read, as Bundles' pane shows one of the six or a bundle's not added (D-538 step 3); D-502's Revenue known.
 function Open({ first }: { first: string }) {
   knowOwnType()
-  const [current, setCurrent] = useState(first)
-  return <CardTypeWindow pack={typesInOrder()} own={ownTypes()} current={current} onPick={setCurrent} onClose={() => {}} workspaceName="Pazar" />
+  return (
+    <div style={{ maxWidth: 'var(--modal-w)' }}>
+      <TypeBody stacked t={typeDef(first as never)} />
+    </div>
+  )
+}
+
+// `+ new type` on Made here's page: its name, or described to the agent.
+function Naming({ full = false, describe = false }: { full?: boolean; describe?: boolean }) {
+  return (
+    <div style={{ maxWidth: 'var(--modal-w)' }}>
+      <NewType full={full} onMade={() => {}} describe={describe ? () => {} : undefined} />
+    </div>
+  )
 }
 
 // Changed where it's shown (step 3.3): the real ops on a made-up store, so a refusal, a new field's key and the card
 // on the right are the app's.
 // With `cards`, the workspace holds Advertising, a Revenue with an amount and a kind: deleting either asks first.
-function Editable({ first, cards = [], rows = [], start = [REVENUE], describe, featured }: { describe?: boolean; featured?: ReadonlySet<string>; first: string; cards?: Card[]; rows?: ListRow[]; start?: CardTypeDoc[] }) {
+function Editable({ first, cards = [], rows = [], start = [REVENUE], featured }: { featured?: ReadonlySet<string>; first: string; cards?: Card[]; rows?: ListRow[]; start?: CardTypeDoc[] }) {
   const [docs, setDocs] = useState<CardTypeDoc[]>(() => (knowOwnType(), start))
-  const [current, setCurrent] = useState(first)
   const ctx = (): OpCtx => ({ ws: { cardTypes: docs, cards, listRows: rows } as unknown as OpCtx['ws'], actor: { uid: 'alice', name: 'Alice' } as OpCtx['actor'], now: Date.now(), newId: counterIds('g') })
-  const edit: TypeEdit = {
-    create: (name) => {
-      try {
-        const w = createCardType(ctx(), { name, meaningLater: true }).writes[0]
-        setDocs((d) => [...d, { id: w.id, ...w.set } as CardTypeDoc])
-        return w.id
-      } catch {
-        return null
-      }
-    },
-    change: (id, change) => {
+  const edit = {
+    change: (id: string, change: TypeChange) => {
       try {
         const w = updateCardType(ctx(), { type: id, ...change }).writes[0]
         if (!w?.patch) return
@@ -52,7 +53,7 @@ function Editable({ first, cards = [], rows = [], start = [REVENUE], describe, f
         // Refused: the app says why in its toast; here nothing changes.
       }
     },
-    remove: (id) => {
+    remove: (id: string) => {
       try {
         deleteCardType(ctx(), { type: id })
         setDocs((all) => all.filter((d) => d.id !== id))
@@ -61,10 +62,15 @@ function Editable({ first, cards = [], rows = [], start = [REVENUE], describe, f
       }
     },
   }
-  if (describe) edit.describe = () => {}
   // Every type it holds known to the registry, as a workspace's listener does, so the live card reads its own.
   showOwnTypes(docs.map(ownTypeDef))
-  return <CardTypeWindow pack={typesInOrder()} own={docs.map(ownTypeDef)} stored={docs} edit={edit} cards={cards} rows={rows} featured={featured} current={current} onPick={setCurrent} onClose={() => {}} workspaceName="Pazar" />
+  const doc = docs.find((d) => d.id === first)
+  if (!doc) return <Open first={first} />
+  return (
+    <div style={{ maxWidth: 'var(--modal-w)' }}>
+      <TypeBody stacked t={ownTypeDef(doc)} doc={doc} cards={cards} rows={rows} featured={featured} change={(c) => edit.change(doc.id, c)} remove={() => edit.remove(doc.id)} />
+    </div>
+  )
 }
 
 // As many own types as a workspace may hold, one with as many fields as a type may hold: nothing more is offered.
@@ -109,20 +115,18 @@ const LEAD_CARD = { id: 'lead-1', type: 'ct-lead', title: 'Bakery Lenz', pieceId
 const CRAFTED = { ...REVENUE, fields: [null, { key: 'kind', label: 'Kind', kind: 'choice', options: 'sales,ads' }, { key: 'size', label: 'Size', kind: 'weird' }] } as unknown as CardTypeDoc
 
 export default example({
-  name: 'CardTypeWindow',
+  name: 'TypeBody',
   place: 'canvas/cards',
-  file: 'src/views/workspace/cardTypes/CardTypeWindow.tsx',
-  note: 'the card types window (D-499 phase 3, direction A "Workshop"): the types on the paper side, the one picked as aligned rows, a live card of it full, compact and far; a workspace\'s own type changed where it\'s shown (step 3.3: name, colour, meaning, fields added, renamed, moved, on the face or in the panel), `+ new type` named first; taking away (step 3.4): a field or a choice\'s value deleted asks when cards hold it, a kind turns only safely, a type with no cards deleted; a choice field ticked as its stage, each value saying what it means, and what its cards count (D-536); the six stay as they are',
+  file: 'src/views/workspace/cardTypes/TypeBody.tsx',
+  note: 'a card type shown and changed, as Bundles\' type pane holds it (D-499 phase 3; the card types window gone with D-538 phase 2 step 5): the type as aligned rows, a live card of it full, compact and far; a workspace\'s own type changed where it\'s shown (step 3.3: name, colour, meaning, fields added, renamed, moved, on the face or in the panel), `+ new type` named first; taking away (step 3.4): a field or a choice\'s value deleted asks when cards hold it, a kind turns only safely, a type with no cards deleted; a choice field ticked as its stage, each value saying what it means, and what its cards count (D-536); the six stay as they are',
   states: {
     'a feature (the pack’s, fixed)': () => <Open first="feature" />,
     'a competitor (a list inside)': () => <Open first="competitor" />,
     'a package (holds cards)': () => <Open first="package" />,
-    'how the types link, the map': () => <Open first={TYPE_MAP} />,
     'the workspace’s own type': () => <Open first="ct-revenue" />,
     'the workspace’s own type, to change': () => <Editable first="ct-revenue" />,
-    'a new type, named first': () => <Editable first="+new" />,
-    'a new type, named or described to the agent': () => <Editable first="+new" describe />,
-    'the pack’s six, beside one to change': () => <Editable first="idea" />,
+    'a new type, named first': () => <Naming />,
+    'a new type, named or described to the agent': () => <Naming describe />,
     'one with a card: deleting a field asks, the type can’t go': () => <Editable first="ct-revenue" cards={[OWN_CARD]} />,
     'one that holds cards (phase 4): switching it off asks': () => <Editable first="ct-release" start={[REVENUE, RELEASE]} cards={[HOLDER]} />,
     'one with a plan (D-523): switching it off asks': () => <Editable first="ct-project" start={[PROJECT, SEGMENT]} cards={[PROJECT_CARD]} />,
@@ -132,7 +136,7 @@ export default example({
     'one with a field where the plan’s would stand': () => <Editable first="ct-revenue" start={[{ ...REVENUE, fields: [...(REVENUE.fields ?? []), { key: 'impact', label: 'Impact', kind: 'text' }] }]} />,
     'one whose list is compared with features (D-538)': () => <Editable first="ct-supplier" start={[REVENUE, { ...SUPPLIER, list: { ...SUPPLIER.list!, compares: 'feature' } }]} cards={[SUPPLIER_CARD]} rows={SUPPLIER_ROWS.map((r, i) => (i ? r : { ...r, ours: 'f-pickup' }))} />,
     'one with a list inside (phase 4.2): its row, its fields, grouped by': () => <Editable first="ct-supplier" start={[REVENUE, SUPPLIER]} cards={[SUPPLIER_CARD]} rows={SUPPLIER_ROWS} />,
-    'as many types as it may hold: no new one': () => <Editable first="+new" start={MANY} />,
+    'as many types as it may hold: no new one': () => <Naming full describe />,
     'as many fields as a type may hold: no new one': () => <Editable first="ct-revenue" start={MANY} />,
     'one with a stage (D-536): its field ticked, each value’s meaning': () => <Editable first="ct-deal" start={[DEAL]} cards={[DEAL_CARD]} />,
     'one that counts (D-536): open deals and their worth, worked out': () => <Editable first="ct-account" start={[DEAL, ACCOUNT]} />,

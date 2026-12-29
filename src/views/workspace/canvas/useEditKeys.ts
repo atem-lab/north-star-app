@@ -11,7 +11,7 @@ export function useEditKeys(wid: string) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // Typing, or a menu or Settings has the keys: the workspace's shortcuts stay out of the way. A window whose changes
-      // are the workspace's own steps (the card types window, `data-undo`) lets ⌘Z through, but not from a field in it.
+      // are the workspace's own steps (Bundles' place, `data-undo`) lets ⌘Z through, but not from a field in it.
       const here = e.target instanceof Element && !!e.target.closest('[data-undo]') && !isTyping(e.target)
       if (keysTaken(e.target) && !here) return
       const mod = e.metaKey || e.ctrlKey

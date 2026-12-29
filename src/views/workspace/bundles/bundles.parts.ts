@@ -7,3 +7,9 @@ export const bundlesPlace = part('bundles', 'opened', () => import('./BundlesPla
   waits: { as: 'shaped', says: 'the bundles' },
   fails: 'says',
 })
+
+// How the types link, changed (D-517's map, TypeMap.tsx): fetched when `edit links` is pressed on Bundles' map.
+export const typeLinks = part('bundles: how types link', 'opened', () => import('../cardTypes/TypeMap'), {
+  waits: { as: 'soft', says: 'The map of links coming', lines: 3 },
+  fails: 'says',
+})

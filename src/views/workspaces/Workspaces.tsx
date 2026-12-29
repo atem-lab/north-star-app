@@ -144,14 +144,19 @@ export function Workspaces({ user }: { user: AuthUser }) {
     try {
       const id = await createWorkspace(name, user.id, undefined, uses)
       learn('ws-made')
-      const bundles = USES.filter((u) => uses?.includes(u.id) && u.bundle !== 'founder').map((u) => u.bundle as Exclude<(typeof u)['bundle'], 'founder'>)
+      // Its bundles, Test an idea's too (its six are the app's: only its record is written).
+      const bundles = USES.filter((u) => (uses ?? ['idea']).includes(u.id)).map((u) => u.bundle)
       if (bundles.length) {
         try {
           await (await packs.load()).startWith(id, user.id, authorName(user), bundles)
         } catch {
-          setDraft(null)
-          setBusy(false)
-          return setNote({ text: `${name} is made, but its card types couldn’t be added. Open it and add them from Bundles.`, tone: 'warn' })
+          // Test an idea alone brings no types (its six are the app's): its record missing, it still counts as installed
+          // by its use case, so the workspace opens as it is.
+          if (bundles.some((b) => b !== 'founder')) {
+            setDraft(null)
+            setBusy(false)
+            return setNote({ text: `${name} is made, but its card types couldn’t be added. Open it and add them from Bundles.`, tone: 'warn' })
+          }
         }
       }
       // Into it with Bundles beside the canvas, saying what came in (D-538 phase 2 step 4).

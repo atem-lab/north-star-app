@@ -4,7 +4,7 @@ import { countsOf } from '../model/counts'
 // step for all of them; what it was brought from is never touched, nor follows. A name already here is that type, not a
 // second one: what's brought links to the one here. `there`: every type of the place they come from, so a link to one
 // that isn't brought, but is here by name, is kept. A link to a type neither here nor brought is left out.
-// Apart from ops/cardTypes.ts, which every card write loads: only the card types window and a new workspace need this.
+// Apart from ops/cardTypes.ts, which every card write loads: only Bundles' place and a new workspace need this.
 import { typesInOrder } from '../model/cardTypes'
 import { cleanCardType } from '../model/clean'
 import { OWN_TYPES_MAX } from '../model/limits'
@@ -16,7 +16,7 @@ import { refuse } from './util'
 const OP = 'bring_card_types'
 
 // The type here that one goes by the name of (one or many, as create_card_type asks), if any.
-export function sameHere(d: CardTypeDoc, here: readonly { id: string; name: string; plural: string }[]) {
+function sameHere(d: CardTypeDoc, here: readonly { id: string; name: string; plural: string }[]) {
   const def = ownTypeDef(d)
   const names = [norm(def.name), norm(def.plural)]
   return here.find((t) => names.includes(norm(t.name)) || names.includes(norm(t.plural)))

@@ -86,7 +86,6 @@ export type CanvasViewLike = {
   linkSelected: string | null
   linking: unknown | null
   drawing: string | null
-  typesOpen?: string | null
   packing: { plane: string; type: string } | null
 }
 
@@ -411,8 +410,6 @@ export function attach(s: Sources): () => void {
       if (n.linkSelected && n.linkSelected !== p.linkSelected) learn('link-selected', { kind: w?.edges.find((e) => e.id === n.linkSelected)?.kind ?? 'relates' })
       if (n.linking && !p.linking) learn('linking')
       if (n.drawing && !p.drawing) learn('drawing-section')
-      // The card types window (D-499 step 3.1), on any type or on one being made: the lesson is the same.
-      if (n.typesOpen && !p.typesOpen) learn('types-open')
       if (n.packing && !p.packing) learn('packing')
       if (n.bringing && !p.bringing) learn('bringing')
       if (n.toCanvas && !p.toCanvas) learn('to-canvas', { share: !!n.toCanvas.share })

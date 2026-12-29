@@ -226,14 +226,3 @@ export const withPartner = () => ({ ...smallPlane([moved('c-office', PLANE_K, 0,
 // A Partner under the customer, its stage `talking` (a card's type is the pack's in TS; an own one's id is a string the
 // type list knows).
 export const kiosk = (title: string): Card => ({ id: 'k-kiosk', type: PARTNER.id as AnyType, pieceId: PLANE_K, title, x: 0, y: 175, values: { stage: 'talking' } })
-// The card types window from a right-click at `spot` on the plane: `types` typed into the menu's find brings its last
-// row up first and lit, in sight on any stage, and Enter takes it.
-export const toTypesWindow = (spot: Target): Step[] => [
-  { at: 200, do: cursor.to(spot, 600) },
-  { do: wait(300) },
-  { do: rightClick(spot) },
-  { do: wait(500) },
-  ...type('types', 60),
-  { do: wait(500) },
-  { do: key('↵') },
-]

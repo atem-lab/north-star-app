@@ -2,6 +2,7 @@
 // real app on the situations' stage. An account counts the deals linked to it: how many are open, what they're worth;
 // a press on a number lists them, a press on one opens it (a deal lost isn't open).
 import { LUNCH, lunchFocus } from './seeds/lunch.mjs'
+import { closeBundles, editType, openBundles, openTypeIn } from './bundles.mjs'
 
 const DEAL = {
   id: 'ct-deal',
@@ -138,16 +139,19 @@ export default [
     },
   },
   {
-    name: 'a count added in the card types window shows on the card at once; its stage ticked puts it by the badge with how long',
+    name: "a count added in Bundles' type pane shows on the card at once; its stage ticked puts it by the badge with how long",
     seed: { ...SEED, cardTypes: [{ ...DEAL, stage: undefined }, { ...ACCOUNT, counts: [] }] },
     open: lunchFocus,
     async run(f) {
       if (f.ids.skipped) throw new Error(`the import dropped ${f.ids.skipped} of the seed's docs`)
       await f.until('Acme is drawn', async () => (await f.count(cardSel(f, 'Acme'))) > 0, 10000)
       if (/deals/.test(await cardSays(f, 'Acme'))) throw new Error('Acme counts nothing yet')
-      await f.read(() => window.__flow.stores.useCanvasView.setState({ typesOpen: 'ct-account' }))
-      await f.until('the window is open on Account', async () => (await f.count('[role=dialog] [data-count-add]')) > 0, 10000)
-      await f.read(() => [...document.querySelectorAll('[role=dialog] [data-count-add]')].at(-1).click())
+      // Bundles beside the canvas (D-538 phase 2 step 5), so the card is in sight: Made here, Account, in edit.
+      await openBundles(f, false)
+      await openTypeIn(f, 'Made here', 'Account', 'ct-account')
+      await editType(f, 'ct-account')
+      await f.until('Account can count', async () => (await f.count('[data-type-pane="ct-account"] [data-count-add]')) > 0, 5000)
+      await f.read(() => [...document.querySelectorAll('[data-type-pane="ct-account"] [data-count-add]')].at(-1).click())
       await f.tick(400)
       await acmeSays(f, /3 cards/, '3 cards (any linked card)')
       // Of deals only, the open ones.
@@ -158,14 +162,20 @@ export default [
       // Deals have no stage yet, so none is closed: all three are open.
       await acmeSays(f, /3 open deals/, '3 open deals')
       // A deal's stage ticked: by its badge, each value meaning its place's (lost, the last, done), so Acme counts one fewer at once.
-      await f.read(() => window.__flow.stores.useCanvasView.setState({ typesOpen: 'ct-deal' }))
-      await f.until('the window is open on Deal', async () => (await f.count('[aria-label="Stage is where deals are"]')) > 0, 10000)
+      // Back to them all (‹ twice), then Deal.
+      await f.read(() => [...document.querySelectorAll('[data-learn="place-bundles"] button')].find((b) => b.textContent.trim().startsWith('‹'))?.click())
+      await f.tick(200)
+      await f.read(() => [...document.querySelectorAll('[data-learn="place-bundles"] button')].find((b) => b.textContent.trim().startsWith('‹'))?.click())
+      await f.tick(200)
+      await openTypeIn(f, 'Made here', 'Deal', 'ct-deal')
+      await editType(f, 'ct-deal')
+      await f.until('Deal in edit', async () => (await f.count('[aria-label="Stage is where deals are"]')) > 0, 10000)
       await (await f.page.$$('[aria-label="Stage is where deals are"]')).at(-1).click()
       await f.tick(400)
       const means = await f.read(() => [...document.querySelectorAll('[aria-label^="What "][aria-label$=" means"]')].filter((e) => e.getAttribute('aria-label') !== 'What it means').map((e) => `${e.getAttribute('aria-label')}=${e.textContent.trim()}`))
       if (means.length !== 4) throw new Error(`each of its four values has a meaning: ${means.join(' | ')}`)
       await acmeSays(f, /2 open deals/, '2 open deals once lost means stopped')
-      await f.key('Escape')
+      await closeBundles(f)
       await f.tick(400)
       const face = await cardSays(f, 'Lunch for 40')
       if (!/^Deal\s*proposal/i.test(face)) throw new Error(`its stage stands by the badge: ${face}`)

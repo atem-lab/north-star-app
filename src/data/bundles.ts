@@ -2,6 +2,7 @@
 // (views/workspace/bundles) is the only caller; its part brings this with it.
 import { runUiWith, settledWrite } from '../ops/firestore'
 import { installBundle, removeBundle, type Stays } from '../ops/bundles'
+import { putTypeBack } from '../ops/typeBack'
 
 // Resolves true once it's written, false when it was refused (said in the toast).
 export function addBundle(wid: string, bundle: string): Promise<boolean> {
@@ -20,4 +21,9 @@ export function takeOutBundle(wid: string, bundle: string): Promise<Stays | null
     }, null),
     null,
   )
+}
+
+// A bundle's type put back as its file has it (step 5): one undo step; resolves true once written.
+export function putBack(wid: string, type: string): Promise<boolean> {
+  return settledWrite(runUiWith<boolean>(wid, 'put the type back', (ctx) => ({ plans: [putTypeBack(ctx, { type })], value: true }), false), false)
 }

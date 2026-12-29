@@ -361,16 +361,5 @@ describe('events, card types', () => {
       { kind: 'ct-gone', can: ['tags'] },
     ])
   })
-  it('types-open once, with no payload, for a type of the pack, one of its own or one being made', () => {
-    const f = started()
-    const view = f.canvasView as unknown as { set: (p: Record<string, unknown>) => void }
-    for (const t of ['customer', 'ct-partner', '+new']) {
-      view.set({ typesOpen: t })
-      view.set({ typesOpen: t })
-      view.set({ typesOpen: null })
-      f.advance(DEDUPE_MS + 1)
-    }
-    expect(f.log).toEqual([{ event: 'types-open' }, { event: 'types-open' }, { event: 'types-open' }])
-  })
 })
 

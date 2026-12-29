@@ -31,7 +31,8 @@ import { useEnded } from '../../../ui/foundation/ended'
 import { Button } from '../../../ui/primitives/Button'
 import { AutosaveField } from '../../../ui/primitives/AutosaveField'
 import { CommitField } from '../../../ui/primitives/CommitField'
-import type { WorkspacePage } from '../../../ui/patterns/SettingsButton'
+import { closeSettings, type WorkspacePage } from '../../../ui/patterns/SettingsButton'
+import { openBundles } from '../bundles/bundlesAt'
 import { Note, Row, Section } from '../../../ui/patterns/SettingsForm'
 import { previewCanvasName, previewHasCanvas, subscribePreview } from '../../../agent/preview'
 import type { WorkspaceCtx } from './context'
@@ -115,7 +116,7 @@ function Page({ wid, workspace, data, isLoading, shown }: Open) {
 }
 
 // The workspace's pages in the settings modal (D-054, D-064, D-097): general (name, what we're building), card types
-// (CardTypesSettings.tsx, D-499) and people
+// (a way to Bundles, where they are since D-538 phase 2 step 5) and people
 // (PeopleSettings.tsx: members and roles, requests, invites, the code; D-062, D-098), the agent key (WorkspaceKeySettings.tsx,
 // D-427) and export (D-080, D-246).
 type SettingsProps = { page: WorkspacePage; wid: string; workspace: WorkspaceCtx['workspace']; requests: WithId<JoinRequest>[] }
@@ -138,10 +139,20 @@ function WorkspaceSettings({ page, wid, workspace, requests }: SettingsProps) {
   const editor = canEditIn(workspace, user?.id)
 
   if (page === 'export') return <ExportSection wid={wid} workspace={workspace} />
-  if (page === 'types' || page === 'people' || page === 'key')
+  if (page === 'types')
+    return (
+      <Section>
+        <Row label="in Bundles" hint="The bundles here, the types made here and how they link: seen and changed in Bundles, beside the canvas.">
+          <Button size="sm" onClick={() => (closeSettings(), openBundles())}>
+            open Bundles
+          </Button>
+        </Row>
+      </Section>
+    )
+  if (page === 'people' || page === 'key')
     return (
       <PartView of={workspacePages}>
-        {(m) => (page === 'types' ? <m.CardTypesSettings editor={editor} /> : page === 'people' ? <m.PeopleSettings wid={wid} workspace={workspace} requests={requests} /> : <m.WorkspaceKeySettings wid={wid} workspace={workspace} />)}
+        {(m) => (page === 'people' ? <m.PeopleSettings wid={wid} workspace={workspace} requests={requests} /> : <m.WorkspaceKeySettings wid={wid} workspace={workspace} />)}
       </PartView>
     )
 

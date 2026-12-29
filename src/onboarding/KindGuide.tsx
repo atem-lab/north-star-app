@@ -62,7 +62,7 @@ function madeRow(key: string | null): GuideRow | null {
   if (!isOwnTypeId(key)) return null
   const t = findType(key)
   if (!t) return null
-  return { key: t.id, label: t.name, v: 1, lines: [t.meaning || `A card type made in this workspace.`, 'Made here: `card types…` at the foot of this menu changes it.'], scene: '', where: 'plane' }
+  return { key: t.id, label: t.name, v: 1, lines: [t.meaning || `A card type made in this workspace.`, 'Made here: its `edit its type…` opens it in Bundles.'], scene: '', where: 'plane' }
 }
 
 // The menu's panel: the outermost element round its list whose box is `menu`.

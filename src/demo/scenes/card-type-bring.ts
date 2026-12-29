@@ -1,36 +1,33 @@
-// `card-types` "What you do here" (lessons.ts, D-522, D-530): 01 Lunch in focus, no HUD. A right-click on empty plane,
-// `types` typed, Enter: the window; `what you do here` in its side list, `Learn from people` ticked: the research bundle's
-// four types stand in the workspace's list (shown with set(), what the window's write would have made: the stage writes
-// nothing). Held there.
-import { cursor, inFocus, set, wait } from '../director'
-import { byText, toTypesWindow } from '../fixtures/kit'
-import { onTypesWindow } from '../fixtures/cardTypes'
+// `card-types` "Back to its bundle" (lessons.ts, D-538 phase 2 step 5): 01 Lunch in focus, no HUD; the workspace sells
+// (Sell's three, recorded), its Deal renamed Order here. Bundles as the page on it: `Changed in this workspace.`; the
+// hand presses `back to Sell's` and it reads as Sell has it again (shown with set(), what putting it back would have
+// written: the stage writes nothing). Held there.
+import { cursor, set, wait } from '../director'
+import { PLANE_K, byText, moved, smallPlane } from '../fixtures/kit'
+import { onBundles } from '../fixtures/cardTypes'
+import { PEOPLE } from '../fixtures/pazar'
 import { PACK_TYPES } from '../../model/packs/more'
-import { bringInPage } from '../../views/workspace/cardTypes/cardTypes.parts'
+import type { CardTypeDoc } from '../../model/ownTypes'
 
-const button = (words: string) => byText('[role="dialog"] button, [role="dialog"] [role="radio"]', words)
+const plane = smallPlane([moved('c-office', PLANE_K, 0, 0)])
+const AT = plane.workspace.createdAt ?? 0
+const sales: CardTypeDoc[] = PACK_TYPES.sales.map((t, i) => ({ ...t, createdAt: AT + i }))
+const fixture = {
+  ...plane,
+  workspace: { ...plane.workspace, uses: ['idea', 'sell'] },
+  cardTypes: sales.map((t) => (t.id === 'ct-deal' ? { ...t, name: 'Order' } : t)),
+  bundles: [{ id: 'sales', version: '1.0', owner: 'northstar', ids: { account: 'ct-account', deal: 'ct-deal', objection: 'ct-objection' }, at: AT, by: PEOPLE.you.uid }],
+} as typeof plane
 
-const scene = onTypesWindow('card-type-bring', [
-  ...toTypesWindow(inFocus(420, 200)),
-  // The window comes in cell by cell first.
-  { do: wait(600) },
-  { do: cursor.to(button('what you do here'), 600) },
-  { do: wait(200) },
-  { do: cursor.press() },
-  { do: wait(600) },
-  { do: cursor.to(button('Learn from people'), 700) },
-  { do: wait(250) },
-  {
-    do: set(
-      (ws) => ({
-        ...ws,
-        workspace: ws.workspace && { ...ws.workspace, uses: ['idea', 'learn'] },
-        cardTypes: [...(ws.cardTypes ?? []), ...PACK_TYPES.research.map((t, i) => ({ ...t, createdAt: (ws.workspace?.createdAt ?? 0) + i }))],
-      }),
-      'learning from people is ticked: the research bundle comes in',
-    ),
-  },
-  { do: wait(900) },
-])
-// Its page's code here before the first frame too.
-export default { ...scene, parts: [...(scene.parts ?? []), bringInPage] }
+export default onBundles(
+  'card-type-bring',
+  [
+    // The page comes in cell by cell first.
+    { at: 1100, do: cursor.to(byText('[data-type-pane="ct-deal"] button', 'back to'), 800) },
+    { do: wait(300) },
+    { do: cursor.press() },
+    { do: set((ws) => ({ ...ws, cardTypes: (ws.cardTypes ?? []).map((t) => (t.id === 'ct-deal' ? { ...t, name: 'Deal' } : t)) }), 'Deal as Sell has it') },
+    { do: wait(1600) },
+  ],
+  { fixture, at: { bundle: 'sales', type: 'ct-deal' } },
+)

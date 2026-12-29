@@ -5,6 +5,7 @@
 // by the keyboard. Each change one undo step. (Drawing frames, dragging in and out, and the map's drag are in
 // card-types.flow.mjs.)
 import { LUNCH, lunchFocus } from './seeds/lunch.mjs'
+import { openBundles } from './bundles.mjs'
 
 const CREW = { id: 'ct-crew', name: 'Crew', tone: 'lime', holds: true, fields: [], createdAt: 1 }
 const SUPPLIER = { id: 'ct-supplier', name: 'Supplier', tone: 'sand', fields: [], list: { one: 'Product', many: 'Products', fields: [{ key: 'price', label: 'Price', kind: 'number' }] }, createdAt: 2 }
@@ -41,10 +42,7 @@ const MAPPED = { ...LUNCH, cardTypes: [CREW], cards: [] }
 
 const WINDOW = '[role=dialog]'
 const PANEL = 'aside[role=dialog]'
-const PLUS = '[aria-label="Add to the plane"]'
-const MENU = '[data-learn="plus-menu"]'
 const steps = (f) => f.read(() => window.__flow.stores.useHistory.getState().past.length)
-const view = (f) => f.read(() => window.__flow.stores.useCanvasView.getState())
 const seeded = (f) => {
   if (f.ids.skipped) throw new Error(`the import dropped ${f.ids.skipped} of the seed's docs`)
 }
@@ -297,12 +295,9 @@ export default [
     open: lunchFocus,
     async run(f) {
       seeded(f)
-      await f.click(PLUS)
-      await f.tick(400)
-      await f.click(`${MENU} [data-key="types"]`)
-      await f.until('the card types window is open', async () => (await view(f)).typesOpen && (await f.count(WINDOW)) > 0, 10000)
-      await f.tick(400)
-      await press(f, 'how they link')
+      // Bundles' map, `edit links` (D-538 phase 2 step 5).
+      await openBundles(f)
+      await press(f, 'edit links')
       const CREW_BLOCK = '[data-type-map] [data-type="ct-crew"]'
       await f.until('the map is drawn', async () => (await f.count(CREW_BLOCK)) > 0)
       await f.tick(400)

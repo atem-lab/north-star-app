@@ -1,8 +1,9 @@
-// Card types made by people (D-499 step 3.1, docs/specs/card-types.md) as situations (D-472, docs/specs/situations.md):
-// the window opened from a plane's `+`, a type named in it, and that type's card in the `+`; a viewer reads the types,
-// and an editor reads the Founder pack's (`see its type…`, never `edit`); Settings' page of them, opening one over itself;
-// on Pazar, kept as every moved workspace (D-499's move), a card's type changed, and each write of the window and of a
-// card's type refused by the rules; the window's code slow and failing.
+// Card types made by people (D-499 step 3.1, docs/specs/card-types.md) as situations (D-472, docs/specs/situations.md),
+// made and changed in Bundles since the card types window went (D-538 phase 2 step 5): a type named on Made here's page
+// and its card in the `+`; one changed in its pane (`edit`), linked on the map (`edit links`); a viewer reads the types,
+// and an editor reads the Founder pack's (`see its type…`, never `edit`); Settings' card types a way to Bundles; on
+// Pazar, kept as every moved workspace (D-499's move), a card's type changed, and each write of a type and of a card's
+// type refused by the rules; the map of links' code slow and failing.
 import type { Situation } from '../../../situations/situation'
 
 // Pressed in the page by its selector: the menu's rows and the side list's item say their words in capitals.
@@ -55,46 +56,29 @@ const typeOf = (s: S) =>
     return (at?.matches('[data-type]') ? at : at?.querySelector('[data-type]'))?.getAttribute('data-type') ?? null
   })
 
-// The + menu's `card types…` pressed on 01 Lunch.
-const openTypes = async (s: S, ready = 'Office workers') => {
-  await s.sees(ready)
-  await s.press('Add to the plane')
-  await s.until('the + menu should offer card types…', () => s.read(() => !!document.querySelector('[data-learn="plus-menu"] [data-key="types"]')))
-  await s.read(click, '[data-learn="plus-menu"] [data-key="types"]')
+// Bundles as the page on one of Pazar's own types (in Made here; the stage's seed), over 01 Lunch in focus, or another
+// plane: the address that opens it there.
+const typeAt = (id: string, plane = 'p-lunch') => `/workspaces/pazar?focus=${plane}&page=bundles&bundle=made-here&type=${id}`
+const PANE = (id: string) => `[data-type-pane="${id}"]`
+// Its `edit` pressed: its rows can be changed (`done` ends it).
+const editType = async (s: S, id: string) => {
+  await s.until(`Bundles should show ${id}`, () => s.read((sel) => !!document.querySelector(sel), PANE(id)))
+  await s.press('edit')
+  await s.until('its rows should be there to change', () => s.read((sel) => !!document.querySelector(sel)?.hasAttribute('data-editing') && !!document.querySelector('[aria-label="Its name"]'), PANE(id)))
+}
+// Bundles' `×`: back to the canvas.
+const closeBundles = async (s: S) => {
+  await s.read(() => [...document.querySelectorAll<HTMLElement>('[aria-label="Close Bundles"]')].at(-1)?.click())
+  await s.until('Bundles should close', () => s.read(() => !document.querySelector('[data-learn="page-bundles"], [data-type-pane]')))
 }
 
-// `Sell` ticked on `what you do here` with a write refused: the foot says so, nothing ticked, nothing brought.
-async function sellRefused(s: S) {
-  await openTypes(s)
-  await s.press('what you do here')
-  await s.sees('Tick all that fit')
-  await s.read(() => (document.querySelector('[role=dialog] [data-value="sell"]') as HTMLElement | null)?.click())
-  await s.sees('the server refused it')
-  await s.until('Sell should not stay ticked', () => s.read(() => document.querySelector('[role=dialog] [data-value="sell"]')?.getAttribute('aria-checked') === 'false'))
-  s.check('no Accounts brought', !(await s.read(() => document.querySelector('[role=dialog]')?.textContent?.includes('Accounts'))))
-}
-
-// The card types window on Pazar's own type, Supplier (the stage's seed).
-const openSupplier = async (s: S) => {
-  await openTypes(s)
-  await s.sees('how they link')
-  await s.until('the window should list Suppliers', () =>
-    s.read(() => {
-      const b = [...document.querySelectorAll<HTMLElement>('[role=dialog] button, [role=dialog] [role=option], [role=dialog] a')].filter((e) => e.textContent?.trim().toLowerCase() === 'suppliers').at(-1)
-      b?.click()
-      return !!b
-    }),
-  )
-  await s.until('the window should show Supplier', () => s.read(() => !!document.querySelector('[aria-label="Its name"]')))
-}
-
-// The window's map of how the types link (D-517), Supplier picked on it and linked to the idea from the list under it (the
-// keyboard's way; the drag is tests/flows/card-types.flow.mjs').
+// Bundles' map, `edit links`: how the types link (D-517), Supplier picked on it and linked to the idea from the list
+// under it (the keyboard's way; the drag is tests/flows/card-types.flow.mjs').
 const LINK = '[data-link="ct-supplier>idea"]'
+const MAP_AT = '/workspaces/pazar?focus=p-lunch&page=bundles'
 const openMap = async (s: S) => {
-  await openTypes(s)
-  await s.sees('how they link')
-  await s.press('how they link')
+  await s.sees('All bundles, and how they link')
+  await s.press('edit links')
   await s.until('the map should show Supplier', () => s.read(() => !!document.querySelector('[data-type-map] [data-type="ct-supplier"]')))
 }
 const linkSupplier = async (s: S) => {
@@ -134,7 +118,7 @@ const inPanel = (words: string) => !!document.querySelector('aside[role=dialog]'
 // A row's buttons in the panel say what they do on hover (`title`), not in words.
 const pressTitled = (s: S, title: string) => s.until(`${title} should be pressed`, () => s.read(click, `aside[role=dialog] [title="${title}"]`))
 
-// `+ new type` in the window, described to the agent (its dev stub): the windows go, its preview holds a card of the type.
+// Made here's `+ new type`, described to the agent (its dev stub): Bundles goes, its preview holds a card of the type.
 const describeFarm = async (s: S) => {
   await s.until('a new type should be describable', async () => {
     if (await s.read(() => !!document.querySelector('[aria-label="What the new type is for"]'))) return true
@@ -143,29 +127,32 @@ const describeFarm = async (s: S) => {
   })
   await s.read(() => document.querySelector<HTMLElement>('[aria-label="What the new type is for"]')!.focus())
   await s.type('Farms: price per box, boxes a week')
-  await s.press('describe it')
+  await s.until('describe it should be pressed', () =>
+    s.read(() => {
+      const b = [...document.querySelectorAll<HTMLButtonElement>('button')].find((e) => e.textContent?.trim().toLowerCase() === 'describe it' && !e.disabled)
+      b?.click()
+      return !!b
+    }),
+  )
   await s.until('the agent should show a card of it', () => s.read(() => !!document.querySelector('[data-type-sample="ct-farm"] [data-type]')))
-  await s.until('no window should be left over it', () => s.read(() => !document.querySelector('[role=dialog][aria-modal=true]')))
+  await s.until('Bundles should give way to it', () => s.read(() => !document.querySelector('[data-learn="page-bundles"]')))
 }
 
 const situations: Situation[] = [
   {
-    name: 'card types: a type made from the + joins the +',
+    name: 'card types: a type made in Bundles joins the +',
     system: 'cards',
     page: 'workspace',
-    path: '/workspaces/pazar?focus=p-lunch',
-    sees: "01 Lunch in focus; the + menu's `card types…` opens the window on the customer, `+ new type` named Partner makes it, and Partner joins the + as a small card in its colour.",
+    path: '/workspaces/pazar?focus=p-lunch&page=bundles&bundle=made-here',
+    sees: "Bundles as the page on Made here over 01 Lunch: `+ new type` named Partner makes it and opens its pane in edit (D-538 phase 2 step 5); closed, Partner is in the + as a small card in its colour.",
     steps: async (s) => {
-      await s.sees('Office workers')
-      await s.press('Add to the plane')
-      await s.until('the + menu should offer card types…', () => s.read(() => !!document.querySelector('[data-learn="plus-menu"] [data-key="types"]')))
-      await s.read(click, '[data-learn="plus-menu"] [data-key="types"]')
-      await s.sees('how they link')
+      await s.sees('Card types made in this workspace')
       await s.press('+ new type')
+      await s.until("its name should have the keyboard", () => s.read(() => document.activeElement?.getAttribute('aria-label') === "The new type's name"))
       await s.type('Partner\n')
-      await s.until('the window should show Partner', () => s.read(() => !!document.querySelector('[aria-label="Its name"]')))
-      await s.key('Escape')
-      await s.until('the window should close', () => s.read(() => !document.querySelector('[role=dialog]')))
+      await s.until('Partner should open in edit', () => s.read(() => !!document.querySelector('[data-type-pane="ct-partner"][data-editing]')))
+      await closeBundles(s)
+      await s.sees('Office workers')
       await s.press('Add to the plane')
       await s.until('Partner should be in the +', () => s.read(() => !!document.querySelector('[data-learn="plus-menu"] [data-key="ct-partner"]')))
     },
@@ -175,27 +162,10 @@ const situations: Situation[] = [
     name: 'card types: one described, the agent shows it before it is made',
     system: 'cards',
     page: 'workspace',
-    path: '/workspaces/pazar?focus=p-lunch&agentStub=1',
-    sees: "01 Lunch in focus, the agent's box open over it: a new card type, Farm, as a card of it with its two fields, waiting to be applied.",
+    path: '/workspaces/pazar?focus=p-lunch&agentStub=1&page=bundles&bundle=made-here',
+    sees: "Made here's `+ new type`, described: Bundles gives way, 01 Lunch in focus, the agent's box open over it: a new card type, Farm, as a card of it with its two fields, waiting to be applied.",
     steps: async (s) => {
-      await openTypes(s)
-      await s.sees('how they link')
-      await describeFarm(s)
-    },
-    from: 'D-517',
-  },
-  {
-    name: 'card types: one described from Settings, which gives way to the agent',
-    system: 'cards',
-    page: 'workspace',
-    path: '/workspaces/pazar?agentStub=1',
-    sees: "Settings and the card types window over it closed, the agent's box open with the type it proposes.",
-    steps: async (s) => {
-      await s.until('the settings button should be there', () => s.read(() => !!document.querySelector('button[aria-label^="Settings"]')))
-      await s.read(click, 'button[aria-label^="Settings"]')
-      await s.press('card types')
-      await s.sees('made here')
-      await s.press('+ new type')
+      await s.sees('Card types made in this workspace')
       await describeFarm(s)
     },
     from: 'D-517',
@@ -204,19 +174,18 @@ const situations: Situation[] = [
     name: 'card types: a type made to hold cards and to keep a list, a card of it given a row',
     system: 'cards',
     page: 'workspace',
-    path: '/workspaces/pazar?focus=p-lunch',
-    sees: "The window on Supplier: `holds cards` and `a list inside` ticked (its rows called `item`, the list's name and fields under it); then a Supplier drawn as a frame from the + (D-531), its panel open, and `+ item` there adds Eggs.",
+    path: typeAt('ct-supplier'),
+    sees: "Bundles on Supplier, in edit: `holds cards` and `a list inside` ticked (its rows called `item`, the list's name and fields under it); then a Supplier drawn as a frame from the + (D-531), its panel open, and `+ item` there adds Eggs.",
     steps: async (s) => {
-      await openSupplier(s)
-      const box = (label: string) => `[role=dialog] [aria-label="${label}"]`
+      await editType(s, 'ct-supplier')
+      const box = (label: string) => `[data-type-pane] [aria-label="${label}"]`
       const ticked = (label: string) => s.read((sel) => document.querySelector(sel)?.getAttribute('aria-checked') === 'true', box(label))
       await s.read(click, box('Supplier holds cards'))
       await s.until('holds cards should be ticked', () => ticked('Supplier holds cards'))
       await s.read(click, box('Supplier has a list inside'))
       await s.until('a list inside should be ticked', () => ticked('Supplier has a list inside'))
       await s.until("the list's row name should show", () => s.read(() => !!document.querySelector('[aria-label="What one row is called"]')))
-      await s.key('Escape')
-      await s.until('the window should close', () => s.read(() => !document.querySelector('[role=dialog]')))
+      await closeBundles(s)
       await s.press('Add to the plane')
       await s.until('Supplier should be in the +', () => s.read(() => !!document.querySelector('[data-learn="plus-menu"] [data-key="ct-supplier"]')))
       await s.read(click, '[data-learn="plus-menu"] [data-key="ct-supplier"]')
@@ -251,12 +220,12 @@ const situations: Situation[] = [
     name: 'card types: a type given a plan and tested, like a problem',
     system: 'cards',
     page: 'workspace',
-    path: '/workspaces/pazar?focus=p-lunch',
-    sees: 'The window on Supplier: `what it is like` says a problem, `can be tested` ticked with it, then `has a plan`, its card beside them rated and tested; then in an idea’s panel, what it solves picked from problems and suppliers.',
+    path: typeAt('ct-supplier'),
+    sees: 'Bundles on Supplier, in edit: `what it is like` says a problem, `can be tested` ticked with it, then `has a plan`, its card beside them rated and tested; then in an idea’s panel, what it solves picked from problems and suppliers.',
     steps: async (s) => {
-      await openSupplier(s)
-      const ticked = (label: string) => s.until(`${label} should be ticked`, () => s.read((sel) => document.querySelector(sel)?.getAttribute('aria-checked') === 'true', `[role=dialog] [aria-label="${label}"]`))
-      await s.read(click, '[role=dialog] [aria-label="What Supplier is like"]')
+      await editType(s, 'ct-supplier')
+      const ticked = (label: string) => s.until(`${label} should be ticked`, () => s.read((sel) => document.querySelector(sel)?.getAttribute('aria-checked') === 'true', `[data-type-pane] [aria-label="${label}"]`))
+      await s.read(click, '[data-type-pane] [aria-label="What Supplier is like"]')
       await s.until('a problem should be among what it can be like', () =>
         s.read(() => {
           const row = [...document.querySelectorAll<HTMLElement>('[role=option]')].find((e) => e.textContent?.includes('a problem'))
@@ -265,10 +234,9 @@ const situations: Situation[] = [
         }),
       )
       await ticked('Supplier can be tested')
-      await s.read(click, '[role=dialog] [aria-label="Supplier has a plan"]')
+      await s.read(click, '[data-type-pane] [aria-label="Supplier has a plan"]')
       await ticked('Supplier has a plan')
-      await s.key('Escape')
-      await s.until('the window should close', () => s.read(() => !document.querySelector('[role=dialog]')))
+      await closeBundles(s)
       await openCard(s, 'i-preorder', 'Home cooks sell')
       await s.until('its problem should be there to pick', () =>
         s.read(() => {
@@ -323,11 +291,11 @@ const situations: Situation[] = [
     from: 'D-499',
   },
   {
-    name: 'card types: a workspace made to learn from people too, then Pazar’s own brought in',
+    name: 'card types: a workspace made to learn from people too',
     system: 'cards',
     page: 'workspaces',
     path: '/workspaces',
-    sees: 'A new workspace named with `Learn from people` ticked under its name beside `Test an idea` (D-530), its types shown as marks; opened, Settings → card types lists its four beside the six; `bring types in`, `a workspace`, lists Pazar’s own, and brought, its Supplier is shown.',
+    sees: 'A new workspace named with `Learn from people` ticked under its name beside `Test an idea` (D-530), its types shown as marks; it opens with Bundles beside the canvas, both bundles in this workspace, recorded as it was made (D-538 phase 2 step 5): Learn from people’s page offers `take it out`.',
     steps: async (s) => {
       await s.sees('Your workspaces')
       await s.press('+ new')
@@ -335,19 +303,17 @@ const situations: Situation[] = [
       await s.press('Learn from people')
       await s.sees('10 card types to start')
       await s.press('create Kitchen robots')
-      await s.until('the workspace should open', () => s.read(() => /^\/workspaces\/.+/.test(location.pathname) && !!document.querySelector('button[aria-label^="Settings"]')), 10000)
-      // The new page's gear, once the curtain is off it (the page left has one too).
-      await s.until('the new workspace should be shown', () => s.read(() => !document.body.textContent?.includes('Your workspaces') && !!document.querySelector('button[aria-label^="Settings"]') && !!(window as unknown as { __curtain?: { getState: () => { revealed: boolean } } }).__curtain?.getState().revealed))
-      await s.read(() => (document.querySelector('button[aria-label^="Settings"]') as HTMLElement).click())
-      await s.press('card types')
-      await s.sees('Interviews')
-      await s.sees('Findings')
-      await s.press('bring types in')
-      await s.sees('my types')
-      await s.press('a workspace')
-      await s.sees('Suppliers')
-      await s.press('bring in 3 types')
-      await s.until('Pazar’s first should be shown', () => s.read(() => (document.querySelector('[aria-label="Its name"]') as HTMLInputElement | null)?.value === 'Supplier'))
+      await s.until('the workspace should open', () => s.read(() => /^\/workspaces\/.+/.test(location.pathname)), 10000)
+      // Bundles beside its canvas, once the curtain is off it.
+      await s.until('Bundles should be beside the new canvas', () => s.read(() => !document.body.textContent?.includes('Your workspaces') && !!document.body.textContent?.includes('All, and how they link') && !!(window as unknown as { __curtain?: { getState: () => { revealed: boolean } } }).__curtain?.getState().revealed), 10000)
+      await s.sees('Test an idea')
+      // Its row in the list (its words and its count of types).
+      await s.until('Learn from people should open', async () => {
+        if (await s.read(() => !!document.querySelector('article[aria-label="Learn from people"]'))) return true
+        await s.read(() => [...document.querySelectorAll<HTMLElement>('button, [role=button]')].find((e) => e.textContent?.trim().startsWith('Learn from people'))?.click())
+        return false
+      })
+      await s.sees('take it out')
     },
     from: 'D-522',
   },
@@ -390,92 +356,21 @@ const situations: Situation[] = [
     from: 'D-530',
   },
   {
-    name: 'card types: the ones you kept, still coming',
-    system: 'cards',
-    page: 'workspace',
-    path: '/workspaces/pazar?focus=p-lunch',
-    given: { faults: ['listen:my card types:hangs'] },
-    sees: '`bring types in`, `my types`: soft lines where the types will stand, another workspace still there to pick.',
-    steps: async (s) => {
-      await openTypes(s)
-      await s.sees('how they link')
-      await s.press('+ bring types in')
-      await s.press('my types')
-      await s.until('soft lines should stand there', () => s.read(() => !!document.querySelector('[role=dialog] [aria-label="Card types coming"]')))
-      await s.press('a workspace')
-      await s.until('another workspace should be offered', () => s.read(() => /which workspace|no other workspace/i.test(document.querySelector('[role=dialog]')?.textContent ?? '')))
-    },
-    covers: ['said:src/views/workspace/cardTypes/BringTypes.tsx:Soft'],
-    from: 'D-522',
-  },
-  {
-    name: 'card types: the ones you kept can’t be read',
-    system: 'cards',
-    page: 'workspace',
-    path: '/workspaces/pazar?focus=p-lunch',
-    given: { faults: ['listen:my card types:fails'] },
-    sees: '`bring types in`, `my types`: the red lamp and that they couldn’t be read; another workspace still there to pick.',
-    steps: async (s) => {
-      await openTypes(s)
-      await s.sees('how they link')
-      await s.press('+ bring types in')
-      await s.press('my types')
-      await s.sees('couldn’t be read')
-      await s.press('a workspace')
-      await s.until('another workspace should be offered', () => s.read(() => /which workspace|no other workspace/i.test(document.querySelector('[role=dialog]')?.textContent ?? '')))
-    },
-    covers: ['said:src/views/workspace/cardTypes/BringTypes.tsx:Failed'],
-    from: 'D-522',
-  },
-  {
-    name: 'card types: bringing in, its page slow to come',
-    system: 'cards',
-    page: 'workspace',
-    path: '/workspaces/pazar?focus=p-lunch',
-    given: { faults: ['code:bringing in:slow:3000'] },
-    sees: '`+ bring types in` picked: soft lines in the window, then where to bring them from.',
-    steps: async (s) => {
-      await openTypes(s)
-      await s.sees('how they link')
-      await s.press('+ bring types in')
-      await s.until('soft lines should stand there', () => s.read(() => !!document.querySelector('[role=dialog] [aria-label="Card types coming"]')))
-      await s.sees('my types')
-    },
-    covers: ['part:card types: bringing in:waits'],
-    from: 'D-522',
-  },
-  {
-    name: 'card types: bringing in, its page can’t come',
-    system: 'cards',
-    page: 'workspace',
-    path: '/workspaces/pazar?focus=p-lunch',
-    given: { faults: ['code:bringing in:fails'] },
-    sees: '`+ bring types in` picked: the red lamp, why, and `try again`; the types in the list still open.',
-    steps: async (s) => {
-      await openTypes(s)
-      await s.sees('how they link')
-      await s.press('+ bring types in')
-      await s.sees('try again')
-      await s.press('problems')
-      await s.until('a type should still open', () => s.read(() => !document.querySelector('[role=dialog]')?.textContent?.includes('try again')))
-    },
-    covers: ['part:card types: bringing in:fails'],
-    from: 'D-522',
-  },
-  {
     name: 'card types: a viewer reads them and changes nothing',
     system: 'cards',
     page: 'workspace',
     path: '/workspaces/pazar?focus=p-lunch',
     given: { person: 'viewer' },
-    sees: "A viewer's right-click on a card offers `see its type…`; the window reads the card's type, with no `+ new type` and nothing to type in.",
+    sees: "A viewer's right-click on a card offers `see its type…`; Bundles reads the card's type, with no `edit`, no `+ new type` and nothing to type in.",
     steps: async (s) => {
       await s.sees('Office workers')
       await s.read(rightClickLastCard)
       await s.until('its menu should offer its type', () => s.read((sel) => !!document.querySelector(sel), TYPE_ROW))
       s.check('a viewer should be offered see its type…', (await s.read(rowWords, TYPE_ROW)) === 'see its type…')
       await s.read(click, TYPE_ROW)
-      await s.sees('how they link')
+      await s.until('Bundles should show the type', () => s.read(() => !!document.querySelector('[data-type-pane]')))
+      s.check('a viewer should get no edit', !(await s.read(() => [...document.querySelectorAll('[data-type-pane] button')].some((b) => b.textContent?.trim().toLowerCase() === 'edit'))))
+      s.check('nothing to type in', !(await s.read(() => !!document.querySelector('[data-type-pane] input, [data-type-pane] textarea'))))
       s.check('a viewer should get no + new type', !(await s.read(() => document.body.textContent?.toLowerCase().includes('+ new type'))))
     },
     from: 'D-499',
@@ -499,31 +394,21 @@ const situations: Situation[] = [
     from: 'D-499',
   },
   {
-    name: 'card types: Settings lists them and opens one over itself',
+    name: 'card types: Settings opens Bundles',
     system: 'settings',
     page: 'workspace',
     path: '/workspaces/pazar',
-    sees: 'Settings → card types: what the workspace is for with `change` (D-530), the Founder bundle with each type’s count, `made here` with `+ new type`; a type’s `open` shows it in the card types window over Settings, and Escape comes back to the list.',
+    sees: 'Settings → card types: one row, `in Bundles`, with `open Bundles` (D-538 phase 2 step 5); pressed, Settings closes and Bundles opens beside the canvas.',
     steps: async (s) => {
       await s.sees('01 Lunch')
       // The gear says who waits to join after its name (`Settings, 1 waiting`).
       await s.until('the gear should be there', () => s.read(() => !!document.querySelector('button[aria-label^="Settings"]')))
       await s.read(() => (document.querySelector('button[aria-label^="Settings"]') as HTMLElement).click())
       await s.press('card types')
-      await s.sees('What you do here')
-      await s.sees('+ new type')
-      const dialogs = () => s.read(() => document.querySelectorAll('[role=dialog]').length)
-      const settings = await dialogs()
-      // The customers' row's `open`.
-      await s.read(() => {
-        const rows = [...document.querySelectorAll('[role=dialog] button')].filter((b) => b.textContent?.trim().toLowerCase() === 'open')
-        ;(rows[0] as HTMLElement | undefined)?.click()
-      })
-      await s.until('the card types window should open over Settings', async () => (await dialogs()) > settings)
-      await s.sees('a group of people')
-      await s.key('Escape')
-      await s.until('Escape should close only the card types window', async () => (await dialogs()) === settings)
-      await s.sees('What you do here')
+      await s.sees('in Bundles')
+      await s.press('open Bundles')
+      await s.sees('All, and how they link')
+      s.check('Settings should be gone', !(await s.read(() => document.body.textContent?.includes('open Bundles'))))
     },
     covers: ['path:settings/types'],
     from: 'D-499',
@@ -561,11 +446,11 @@ const situations: Situation[] = [
     name: 'card types: a type’s change refused',
     system: 'cards',
     page: 'workspace',
-    path: '/workspaces/pazar?focus=p-lunch',
+    path: typeAt('ct-supplier'),
     given: { faults: ['write:cardTypes:refused'] },
-    sees: 'Supplier renamed Grower in the window: the rules refuse it, the foot says so, and the type is still Supplier (its list says Suppliers).',
+    sees: 'Supplier renamed Grower in its pane: the rules refuse it, the foot says so, and the type is still Supplier (its pane says so).',
     steps: async (s) => {
-      await openSupplier(s)
+      await editType(s, 'ct-supplier')
       await s.read(() => {
         const f = document.querySelector<HTMLInputElement | HTMLTextAreaElement>('[aria-label="Its name"]')
         f?.focus()
@@ -574,7 +459,7 @@ const situations: Situation[] = [
       await s.type('Grower')
       await s.key('Enter')
       await s.sees('the server refused it')
-      s.check('its list should still say Suppliers', await s.read(() => [...document.querySelectorAll('[role=dialog] button, [role=dialog] [role=option], [role=dialog] a')].some((e) => e.textContent?.trim().toLowerCase() === 'suppliers')))
+      await s.until('its pane should still say Supplier', () => s.read(() => document.querySelector('[data-type-pane="ct-supplier"] h2')?.textContent?.trim() === 'Supplier'))
     },
     covers: ['action:change the card type *:refused', 'data:cardTypes:write-refused'],
     from: 'D-499',
@@ -583,8 +468,8 @@ const situations: Situation[] = [
     name: 'card types: two types linked on the map',
     system: 'cards',
     page: 'workspace',
-    path: '/workspaces/pazar?focus=p-lunch',
-    sees: 'The window’s `how they link`: Supplier pressed and linked to the idea from the list under the map; the new link is picked, its kind, `every supplier needs one` and its name on the idea under it.',
+    path: MAP_AT,
+    sees: 'Bundles’ map, `edit links`: Supplier pressed and linked to the idea from the list under the map; the new link is picked, its kind, `every supplier needs one` and its name on the idea under it.',
     steps: async (s) => {
       await linkSupplier(s)
       await s.until('the new link should be picked', () => s.read((sel) => document.querySelector(sel)?.getAttribute('aria-pressed') === 'true', LINK))
@@ -596,9 +481,9 @@ const situations: Situation[] = [
     name: 'card types: a link between types refused',
     system: 'cards',
     page: 'workspace',
-    path: '/workspaces/pazar?focus=p-lunch',
+    path: MAP_AT,
     given: { faults: ['write:cardTypes:refused'] },
-    sees: 'Supplier linked to the idea on the map: the rules refuse it, the foot says so, and the map has no such link.',
+    sees: 'Supplier linked to the idea on Bundles’ map of links: the rules refuse it, the foot says so, and the map has no such link.',
     steps: async (s) => {
       await linkSupplier(s)
       await s.sees('the server refused it')
@@ -694,18 +579,12 @@ const situations: Situation[] = [
     name: "card types: a list's row's match refused",
     system: 'cards',
     page: 'workspace',
-    path: '/workspaces/pazar?focus=p-product',
+    path: typeAt('ct-grocer', 'p-product'),
     given: { faults: ['write:items:refused'] },
-    sees: 'Grocer’s products compared with features in the window; Croissant opened in Bakery Lenz’s panel and matched to a feature: the rules refuse it, the foot says so, and the row matches nothing (D-538).',
+    sees: 'Grocer’s products compared with features in its pane in Bundles; Croissant opened in Bakery Lenz’s panel and matched to a feature: the rules refuse it, the foot says so, and the row matches nothing (D-538).',
     steps: async (s) => {
-      await openTypes(s, 'Bakery Lenz')
-      await s.until('the window should show Grocer', () =>
-        s.read(() => {
-          if (document.querySelector(`[aria-label="What Grocer's products are compared with"]`)) return true
-          ;[...document.querySelectorAll<HTMLElement>('[role=dialog] button, [role=dialog] [role=option], [role=dialog] a')].filter((e) => e.textContent?.trim().toLowerCase() === 'grocers').at(-1)?.click()
-          return false
-        }),
-      )
+      await editType(s, 'ct-grocer')
+      await s.until("its list's comparing should be there", () => s.read(() => !!document.querySelector(`[aria-label="What Grocer's products are compared with"]`)))
       await s.read(click, `[aria-label="What Grocer's products are compared with"]`)
       await s.until('features should be offered', () =>
         s.read(() => {
@@ -715,7 +594,7 @@ const situations: Situation[] = [
         }),
       )
       await s.until('the list should be compared with features', () => s.read(() => document.querySelector(`[aria-label="What Grocer's products are compared with"]`)?.textContent?.toLowerCase().includes('features') ?? false))
-      await s.key('Escape')
+      await closeBundles(s)
       await openLenz(s)
       await pressTitled(s, 'Open Croissant')
       await s.until('the row should offer a feature to match', () => s.read(click, '[aria-label="The feature Croissant matches"]'))
@@ -794,16 +673,15 @@ const situations: Situation[] = [
     name: 'card types: a type’s delete refused',
     system: 'cards',
     page: 'workspace',
-    path: '/workspaces/pazar?focus=p-lunch',
+    path: typeAt('ct-supplier'),
     given: { faults: ['write:cardTypes:refused'] },
-    sees: 'Supplier’s `delete`, asked and confirmed: the rules refuse it, the foot says so, and Supplier is still in the +.',
+    sees: 'Supplier’s `delete` in its pane, asked and confirmed: the rules refuse it, the foot says so, and Supplier is still in the +.',
     steps: async (s) => {
-      await openSupplier(s)
+      await editType(s, 'ct-supplier')
       await s.press('delete')
       await s.press('delete the type')
       await s.sees('the server refused it')
-      await s.key('Escape')
-      await s.until('the window should close', () => s.read(() => !document.querySelector('[role=dialog]')))
+      await closeBundles(s)
       await s.press('Add to the plane')
       await s.until('Supplier should still be in the +', () => s.read(() => !!document.querySelector('[data-learn="plus-menu"] [data-key="ct-supplier"]')))
     },
@@ -854,75 +732,37 @@ const situations: Situation[] = [
     from: 'D-499',
   },
   {
-    name: 'card types: the window comes slowly',
+    name: 'card types: the map of links comes slowly',
     system: 'cards',
     page: 'workspace',
-    path: '/workspaces/pazar?focus=p-lunch',
-    given: { faults: ['code:card types: the window:slow:2500'] },
-    sees: '`card types…` pressed: nothing stands in its place while its code comes, then the window on Pazar’s first own type.',
+    path: MAP_AT,
+    given: { faults: ['code:how types link:slow:2500'] },
+    sees: '`edit links` pressed on Bundles’ map: soft lines where the map of links will stand while its code comes, then the map with Supplier on it.',
     steps: async (s) => {
-      await openTypes(s)
-      s.check('no window yet while its code comes', !(await s.read(() => document.body.textContent?.includes('how they link'))))
-      await s.sees('how they link')
+      await s.sees('All bundles, and how they link')
+      await s.press('edit links')
+      await s.until('soft lines should stand there', () => s.read(() => !!document.querySelector('[aria-label="The map of links coming"]')))
+      await s.until('the map should show Supplier', () => s.read(() => !!document.querySelector('[data-type-map] [data-type="ct-supplier"]')))
     },
-    covers: ['part:card types: the window:waits'],
-    from: 'D-499',
+    covers: ['part:bundles: how types link:waits'],
+    from: 'D-538',
   },
   {
-    name: 'card types: the window can’t come',
+    name: 'card types: the map of links can’t come',
     system: 'cards',
     page: 'workspace',
-    path: '/workspaces/pazar?focus=p-lunch',
-    given: { faults: ['code:card types: the window:fails'] },
-    sees: '`card types…` pressed: it says the window couldn’t be fetched, with `try again`; the plane goes on.',
+    path: MAP_AT,
+    given: { faults: ['code:how types link:fails'] },
+    sees: '`edit links` pressed: it says the map couldn’t be fetched, with `try again`; `done` goes back to the map of bundles.',
     steps: async (s) => {
-      await openTypes(s)
+      await s.sees('All bundles, and how they link')
+      await s.press('edit links')
       await s.sees('couldn’t be fetched')
-      await s.sees('Office workers')
+      await s.sees('try again')
+      await s.press('done')
+      await s.until('the map of bundles should be back', () => s.read(() => !!document.querySelector('section[aria-label="Made here"] [data-type-at]')))
     },
-    covers: ['part:card types: the window:fails'],
-    from: 'D-499',
-  },
-  {
-    name: 'card types: what you do here, selling ticked and unticked',
-    system: 'cards',
-    page: 'workspace',
-    path: '/workspaces/pazar?focus=p-lunch',
-    sees: 'The window’s `what you do here` (D-530): `Sell` ticked brings Accounts, Deals and Objections into the list; unticked, they go again (none has cards), the six and Pazar’s own still there.',
-    steps: async (s) => {
-      await openTypes(s)
-      await s.press('what you do here')
-      await s.sees('Tick all that fit')
-      const sell = () => s.read(() => (document.querySelector('[role=dialog] [data-value="sell"]') as HTMLElement | null)?.click())
-      await sell()
-      await s.sees('Objections')
-      await sell()
-      await s.until('the sales types should go', () => s.read(() => !document.querySelector('[role=dialog]')?.textContent?.includes('Objections')))
-      await s.sees('Suppliers')
-      await s.sees('Customers')
-    },
-    from: 'D-530',
-  },
-  {
-    name: 'card types: what you do here, refused',
-    system: 'cards',
-    page: 'workspace',
-    path: '/workspaces/pazar?focus=p-lunch',
-    given: { faults: ['write:cardTypes:refused'] },
-    sees: '`Sell` ticked on `what you do here`: the rules refuse its types, the foot says so, and nothing is ticked or brought: no Accounts in the list.',
-    steps: (s) => sellRefused(s),
-    covers: ['action:what this workspace is for: *:refused'],
-    from: 'D-530',
-  },
-  {
-    name: 'card types: what you do here, its record refused',
-    system: 'cards',
-    page: 'workspace',
-    path: '/workspaces/pazar?focus=p-lunch',
-    given: { faults: ['write:bundles:refused'] },
-    sees: '`Sell` ticked on `what you do here`: its types would come, but the record of the bundle installed (D-538) is refused, so the whole step is: the foot says so, nothing is ticked or brought.',
-    steps: (s) => sellRefused(s),
-    covers: ['data:bundles:write-refused'],
+    covers: ['part:bundles: how types link:fails'],
     from: 'D-538',
   },
   {

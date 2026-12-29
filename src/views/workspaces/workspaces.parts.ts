@@ -6,7 +6,7 @@ export const coach = part('coach', 'after', () => import('../../onboarding/Coach
 // What a new workspace starts with (D-530): the tile's use cases with the bundles' types, fetched when the tile opens,
 // and putting those types into the workspace just made.
 export const packs = part('packs', 'opened', async () => {
-  const [{ StartWith }, { startWith }] = await Promise.all([import('./StartWith'), import('../../data/myTypes')])
+  const [{ StartWith }, { startWith }] = await Promise.all([import('./StartWith'), import('../../data/startWith')])
   return { StartWith, startWith }
 }, {
   waits: { as: 'soft', says: 'What it can start with, coming', lines: 2 },

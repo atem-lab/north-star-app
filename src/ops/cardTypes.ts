@@ -272,7 +272,7 @@ const UPDATE = 'update_card_type'
 // `choices` step's `drop`) loses its values.
 export type FieldSteps = {
   // New fields, after the others; left out `show`, on the face while it has room.
-  add?: { label: string; kind?: string; options?: string[]; show?: string; group?: string; look?: string }[]
+  add?: { label: string; kind?: string; options?: string[]; show?: string; group?: string; look?: string; key?: string }[]
   rename?: { key: string; label: string }[]
   // Deleted, with what every card held in them.
   drop?: string[]
@@ -286,7 +286,7 @@ export type FieldSteps = {
   group?: { key: string; group: string | null }[]
   // A choice's values added (after the others), taken away (with what cards held of them), or written anew
   // (`rename`: in place, and every card holding it follows, so `high` → `High` loses nothing).
-  choices?: { key: string; add?: string[]; drop?: string[]; rename?: { from: string; to: string }[] }[]
+  choices?: { key: string; add?: string[]; drop?: string[]; rename?: { from: string; to: string }[]; order?: string[] }[]
   // The fields in this order; any not named keep theirs after.
   order?: string[]
 }
@@ -662,15 +662,16 @@ function fieldsAfter(was: HeldField[], s: FieldSteps, reserved: readonly string[
     const left = (f.options ?? []).filter((x) => !off.some((o) => norm(o) === norm(x)))
     for (const o of f.options ?? []) if (!left.includes(o)) follow(o, null)
     f.options = choicesGiven(UPDATE, f.label, [...left, ...on])
+    // Its values in this order (a bundle's type put back as its file has it), when they are the same values.
+    const order = Array.isArray(c.order) ? c.order.map(String) : undefined
+    if (order && order.length === f.options.length && f.options.every((o) => order.includes(o))) f.options = order
     now.set(f.key, new Map([...became].filter(([o, w]) => o !== w)))
   }
   for (const k of drop) {
     have.delete(k)
     cut.delete(k)
   }
-  // The order: those named first as named, the rest after as they were.
-  const order = s.order === undefined ? [] : keysIn('order', s.order, new Map([...have].filter(([k]) => !drop.includes(k))))
-  const fields = [...order.map((k) => have.get(k)!), ...[...have.values()].filter((f) => !order.includes(f.key))]
+  const fields = [...have.values()]
   const added = Array.isArray(s.add) ? s.add : s.add === undefined ? [] : refuse(UPDATE, 'add is a list', 'give add as a list of new fields')
   const taken = [...reserved, ...was.map((f) => f.key)]
   for (const a of added) {
@@ -678,16 +679,20 @@ function fieldsAfter(was: HeldField[], s: FieldSteps, reserved: readonly string[
     if (!label) refuse(UPDATE, 'a field needs a label', 'name it as it reads on the card')
     const kind = kindOf(a.kind)
     const options = valuesGiven(UPDATE, label, kind, a.options)
-    const key = fieldKeyFor(label, taken)
+    // Its key given (a bundle's type put back as its file has it) when it is one and free; else made from its label.
+    const key = typeof a.key === 'string' && fieldKeyFor(a.key, taken) === a.key ? a.key : fieldKeyFor(label, taken)
     taken.push(key)
     const show = placeOf(a.show) ?? (faceCount(fields, badge) < OWN_FACE_ROWS_MAX ? 'face' : 'panel')
     const group = groupGiven(a.group, fields)
     const look = lookGiven(UPDATE, a.look)
     fields.push({ key, label, kind, ...(options ? { options } : {}), show, ...(group ? { group } : {}), ...(look ? { look } : {}) })
   }
-  labelsOnce(UPDATE, fields)
-  faceRoom(UPDATE, fields, badge, can)
-  return { fields, off: new Set(drop), cut, now }
+  // The order: those named first as named, the rest after as they were (a new field among them by its key).
+  const order = s.order === undefined ? [] : keysIn('order', s.order, new Map(fields.map((f) => [f.key, f])))
+  const ordered = [...order.map((k) => fields.find((f) => f.key === k)!), ...fields.filter((f) => !order.includes(f.key))]
+  labelsOnce(UPDATE, ordered)
+  faceRoom(UPDATE, ordered, badge, can)
+  return { fields: ordered, off: new Set(drop), cut, now }
 }
 
 // What changes in a card's or a row's `values` after the steps, by path: a dropped field's or a taken away choice's value

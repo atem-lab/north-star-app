@@ -227,8 +227,6 @@ export function ownTypes(): CardTypeDef[] {
   for (const l of shownLists()) for (const [id, t] of l) if (!out.has(id)) out.set(id, t)
   return [...out.values()]
 }
-// Where the card types window opens from the `+`: the workspace's first own type, else none (the caller's customer).
-export const firstOwnType = (): string | undefined => ownTypes()[0]?.id
 // The flow (phase 5, §4.4): nobody sets it, it's read from the links. A type comes after those it links to, and keeps the
 // order it was made in where its links don't say; types that link round in a circle keep that order too. The pack links
 // to none of a workspace's own, so it stays first, in its own order (D-045).

@@ -1,17 +1,14 @@
-// The card types window (D-499 phase 3, step 3.2; docs/specs/card-types.md §6, direction A "Workshop", picked in phase
-// 0): the workspace's types on the paper side (the Founder pack's six, then its own), the type picked as aligned rows in
-// the middle, a live card of it on the right. A workspace's own type is changed where it's shown (step 3.3): its name,
-// colour, meaning and fields (added, renamed, moved, on the face or in the panel), each change one undo step, the card
-// on the right changing at once; `+ new type` names one first. Taking things away (step 3.4): a field or a choice's
-// value deleted asks when cards hold it, a field's kind turns only safely, a type with no cards deleted after asking.
-// The six stay as they are. How the types link is a page of its own, a map of them all (D-517, TypeMap.tsx).
-// Types are brought in from a pack, the person's own library or another workspace on a page the caller gives (`bring`,
-// D-522), and one is kept in that library from its own page's foot. Everything is read from the type's definition (cardTypes.ts), never its name; writing is the caller's (`edit`).
-import { useMemo, useState, type ReactNode } from 'react'
-import { Window } from '../../../ui/patterns/Window'
-import { SideList } from '../../../ui/patterns/SideList'
+// A card type shown and changed (D-499 phase 3, docs/specs/card-types.md §6; since D-538 phase 2 step 5 in Bundles'
+// place, BundlesPlace.tsx, the card types window gone): the type as aligned rows, a live card of it beside or above. A
+// workspace's own type is changed where it's shown (step 3.3): its name, colour, meaning and fields (added, renamed,
+// moved, by the badge, on the face, at the foot or in the panel), each change one undo step, the card changing at once.
+// Taking things away (step 3.4): a field or a choice's value deleted asks when cards hold it, a field's kind turns only
+// safely, a type with no cards deleted after asking. The six stay as they are. `+ new type` (NewType) names one first,
+// or describes it to the agent. Everything is read from the type's definition (cardTypes.ts), never its name; writing
+// is the caller's.
+import { useMemo, useState } from 'react'
 import { Note, Row, Section } from '../../../ui/patterns/SettingsForm'
-import { aType, inFlow, ownTypes, typeOfRole, typesInOrder, typeWord, type CardTypeDef } from '../../../model/cardTypes'
+import { aType, ownTypes, typeOfRole, typesInOrder, typeWord, type CardTypeDef } from '../../../model/cardTypes'
 import { looksFor, type FaceLook } from '../../../model/faceLooks'
 import { FIELD_KIND_SAID, sampleCard } from '../../../model/typeSample'
 import { PlaneCard } from '../cards/PlaneCard'
@@ -20,8 +17,6 @@ import { CARD, CARD_WIDE_W } from '../../../model/cards'
 import { FIELD_PLACES, ROW_FIELD_KINDS, fieldsMax, listOf, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TESTED_ROLES, matchedListOf, ownTypeDef, givenFields, PLAN_KEYS, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
 import { TypeIcon } from '../../../ui/icons/types'
 import { TypeMark } from '../cards/TypeMark'
-import { TypeMap } from './TypeMap'
-import { TYPE_MAP } from './typeMapLayout'
 import { COUNT_WORDS_MAX, OWN_COUNTS_MAX, OWN_FACE_FOOT_MAX, OWN_FACE_ROWS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPES_MAX } from '../../../model/limits'
 import { CommitField } from '../../../ui/primitives/CommitField'
 import { Choice } from '../../../ui/primitives/Choice'
@@ -32,10 +27,8 @@ import { ButtonGroup } from '../../../ui/primitives/ButtonGroup'
 import { DeleteIcon, FoldIcon, PlusIcon, UpIcon } from '../../../ui/icons/icons'
 import { HazardConfirm } from '../../../ui/patterns/HazardConfirm'
 import { Select } from '../../../ui/patterns/Select'
-import styles from './CardTypeWindow.module.css'
+import styles from './TypeBody.module.css'
 import { norm } from '../../../model/words'
-import { BRING_TYPES, NEW_TYPE, USES_PAGE } from '../canvas/viewStore'
-import { FOUNDER_PACK } from '../../../model/packs/founder'
 import type { UpdateCardTypeArgs } from '../../../ops/cardTypes'
 import { MEANINGS, MEANING_WORDS, type Meaning, type Stage } from '../../../model/stage'
 import { COUNT_OVER, COUNT_WHAT, countsOf, countWords, type CountOver, type CountSpec, type CountWhat } from '../../../model/counts'
@@ -77,128 +70,13 @@ const NO_DATA = { evidence: [], competitorFeatures: [], edges: [] }
 
 export type TypeChange = Omit<UpdateCardTypeArgs, 'type'>
 
-// Writing a workspace's own type (step 3.3): the caller's (the app's ops, the gallery's made-up store). `create` gives
-// the new type's id, or null when it was refused (said by the caller).
-export type TypeEdit = {
-  create: (name: string) => string | null
-  change: (id: string, change: TypeChange) => void
-  remove: (id: string) => void
-  // `describe it` (phase 7): the agent makes the type from these words, in its preview.
-  describe?: (words: string) => void
-  // Kept in the person's own library (D-522), to bring into any workspace of theirs.
-  keep?: (doc: CardTypeDoc) => Promise<void>
-  // The page that brings types in.
-  bring?: ReactNode
-}
-
 // The workspace's cards of its own types, to say what deleting holds (`34 cards have a value`).
 type OwnCards = readonly { id?: string; type: string; values?: Record<string, unknown>; memberIds?: readonly string[]; criteria?: readonly unknown[] }[]
 // The rows of its cards' lists (phase 4.2), to say what switching a list off or dropping a field of it takes.
 type OwnRows = readonly { cardId: string; values: Record<string, unknown>; ours?: string }[]
 
-type Props = {
-  // The Founder bundle's six the workspace shows (D-530; none, when it doesn't test an idea and has none of their cards).
-  pack: readonly CardTypeDef[]
-  own: readonly CardTypeDef[]
-  // What the workspace is for (D-530, UsesLive): its page, first, for an editor and a viewer alike.
-  uses?: ReactNode
-  // The workspace's own as stored (their names as typed, where each field shows), to change them; with `edit`.
-  stored?: readonly CardTypeDoc[]
-  edit?: TypeEdit
-  cards?: OwnCards
-  rows?: OwnRows
-  // The cards that have evidence, to say what no longer testing a type takes.
-  backed?: ReadonlySet<string>
-  // Those that list features, to say what no longer being like a competitor takes.
-  featured?: ReadonlySet<string>
-  current: string
-  onPick: (id: string) => void
-  onClose: () => void
-  workspaceName?: string
-}
-
-const NEW = NEW_TYPE
 const KIND_OPTIONS: readonly OwnFieldKind[] = OWN_FIELD_KINDS
 const TONE_OF = Object.fromEntries(OWN_TONES.map((t) => [t, `var(--type-${t})`])) as Record<(typeof OWN_TONES)[number], string>
-
-export function CardTypeWindow({ pack, own, uses, stored, edit, cards = [], rows = [], backed = NONE, featured = NONE, current, onPick, onClose, workspaceName }: Props) {
-  const naming = !!edit && current === NEW
-  const mapped = current === TYPE_MAP
-  const bringing = !!edit?.bring && current === BRING_TYPES
-  // The workspace's own after those they link to (D-517).
-  const flow = useMemo(() => inFlow(own), [own])
-  const all = useMemo(() => [...pack, ...flow], [pack, flow])
-  // As many of its own as a workspace may hold (the op refuses one more): `+ new type` says so instead of asking a name.
-  const full = own.length >= OWN_TYPES_MAX
-  const found = [...pack, ...own].find((x) => x.id === current) ?? pack[0] ?? own[0]
-  // What the workspace is for: asked for, or nothing else to show (no type at all yet).
-  const using = !!uses && (current === USES_PAGE || (!found && !naming && !mapped && !bringing))
-  // With no type at all, one to work the sample from (never drawn: the page is what the workspace is for).
-  const t = found ?? FOUNDER_PACK[0]
-  const doc = edit && !t.fixed ? stored?.find((d) => d.id === t.id) : undefined
-  return (
-    <Window
-      title="Card types"
-      head="side"
-      nav={
-        <SideList<string>
-          label="Card types"
-          on="paper"
-          current={naming ? NEW : mapped ? TYPE_MAP : bringing ? BRING_TYPES : using ? USES_PAGE : t.id}
-          onPick={onPick}
-          groups={[
-            { name: 'together', items: [...(uses ? [{ id: USES_PAGE, label: 'what you do here' }] : []), { id: TYPE_MAP, label: 'how they link' }] },
-            ...(pack.length ? [{ name: 'founder', items: pack.map((x) => ({ id: x.id, label: x.plural })) }] : []),
-            ...(own.length || edit ? [{ name: workspaceName ?? 'this workspace', items: [...flow.map((x) => ({ id: x.id, label: x.plural })), ...(edit ? [{ id: NEW, label: '+ new type', ...(full ? { note: `at most ${OWN_TYPES_MAX}` } : {}) }, ...(edit.bring ? [{ id: BRING_TYPES, label: '+ bring types in' }] : [])] : [])] }] : []),
-          ]}
-        />
-      }
-      onClose={onClose}
-      flush
-      className={styles.window}
-    >
-      {/* Each change here is one of the workspace's undo steps: ⌘Z takes it back without closing (useEditKeys). */}
-      <div className={styles.body} data-whole={mapped || bringing || using || undefined} data-undo={edit ? true : undefined}>
-        {using ? (
-          uses
-        ) : mapped ? (
-          <div className={styles.form}>
-            <TypeMap types={all} change={edit && ((id, links) => edit.change(id, { links }))} />
-          </div>
-        ) : bringing ? (
-          edit!.bring
-        ) : naming ? (
-          <NewType
-            full={full}
-            describe={edit!.describe}
-            onMade={(name) => {
-              const id = edit!.create(name)
-              if (id) onPick(id)
-            }}
-          />
-        ) : (
-          <TypeBody
-            t={t}
-            doc={doc}
-            cards={cards}
-            rows={rows}
-            backed={backed}
-            featured={featured}
-            change={doc && ((c) => edit!.change(doc.id, c))}
-            keep={doc && edit!.keep && (() => edit!.keep!(doc))}
-            remove={
-              doc &&
-              (() => {
-                edit!.remove(doc.id)
-                onPick(own.find((x) => x.id !== doc.id)?.id ?? pack[0].id)
-              })
-            }
-          />
-        )}
-      </div>
-    </Window>
-  )
-}
 
 // A type shown (D-538 step 3: here and in Bundles' place, BundlesPlace.tsx's type pane): read, or, given its stored doc
 // and `change`, changed in place, one undo step each; a live card of it beside (under it when `stacked`).
@@ -210,7 +88,6 @@ export function TypeBody({
   backed = NONE,
   featured = NONE,
   change,
-  keep,
   remove,
   stacked,
 }: {
@@ -221,7 +98,6 @@ export function TypeBody({
   backed?: ReadonlySet<string>
   featured?: ReadonlySet<string>
   change?: (c: TypeChange) => void
-  keep?: () => Promise<void>
   remove?: () => void
   stacked?: boolean
 }) {
@@ -243,7 +119,6 @@ export function TypeBody({
           cards={cards}
           rows={rows}
           change={change}
-          keep={keep}
           remove={remove!}
         />
       ) : (
@@ -323,7 +198,7 @@ export function TypeBody({
 
 // `+ new type`: its name first, made as typed (Enter or leaving); what it means after, in its rows.
 // Past OWN_TYPES_MAX it says so: one has to go first.
-function NewType({ full, onMade, describe }: { full: boolean; onMade: (name: string) => void; describe?: (words: string) => void }) {
+export function NewType({ full, onMade, describe }: { full: boolean; onMade: (name: string) => void; describe?: (words: string) => void }) {
   const [words, setWords] = useState('')
   const said = words.trim()
   const go = () => said && describe?.(said)
@@ -382,7 +257,7 @@ function valuesTyped(was: readonly string[], typed: string) {
   return { rename, lost, added }
 }
 
-function OwnTypeForm({ doc, cards, rows, backed, featured, change, keep, remove }: { doc: CardTypeDoc; cards: OwnCards; rows: OwnRows; backed: ReadonlySet<string>; featured: ReadonlySet<string>; change: (c: TypeChange) => void; keep?: () => Promise<void>; remove: () => void }) {
+function OwnTypeForm({ doc, cards, rows, backed, featured, change, remove }: { doc: CardTypeDoc; cards: OwnCards; rows: OwnRows; backed: ReadonlySet<string>; featured: ReadonlySet<string>; change: (c: TypeChange) => void; remove: () => void }) {
   const [ask, setAsk] = useState<Ask | null>(null)
   const use = typeUse(cards, doc.id)
   const def = ownTypeDef(doc)
@@ -597,7 +472,6 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, keep, remove 
           />
         </Row>
       </Section>
-      {keep && <Keep name={def.plural} keep={keep} />}
       <Section label="delete">
         <Row label={`delete ${def.name}`} hint={use.cards ? `${cardsWord(use.cards)} ${use.cards === 1 ? 'is' : 'are'} ${def.name}: delete ${use.cards === 1 ? 'it' : 'them'} first.` : 'No card is of it.'}>
           <Button tone="danger" size="sm" disabled={use.cards > 0} onClick={() => setAsk({ title: `Delete ${def.name}?`, line: 'The type goes from the + menu and the agent’s list.', confirm: 'delete the type', go: remove })}>
@@ -705,24 +579,6 @@ function CountsForm({ doc, change }: { doc: CardTypeDoc; change: (c: TypeChange)
           </Button>
         </Row>
       )}
-    </Section>
-  )
-}
-
-// Kept in the person's own library (D-522): the button's light says it is, or why it isn't. Kept again, the new copy takes
-// the older one's place.
-function Keep({ name, keep }: { name: string; keep: () => Promise<void> }) {
-  const [state, setState] = useState<'working' | 'well' | 'ill' | null>(null)
-  return (
-    <Section label="my types">
-      <Row
-        label={`keep ${name}`}
-        hint={state === 'ill' ? 'It couldn’t be kept. Try again.' : state === 'well' ? 'Kept. Bring it into another workspace from its card types.' : 'A copy of your own, to bring into any workspace of yours. Later changes here don’t reach it.'}
-      >
-        <Button size="sm" working={state === 'working'} ended={state === 'well' || state === 'ill' ? state : undefined} onClick={() => (setState('working'), void keep().then(() => setState('well'), () => setState('ill')))}>
-          keep
-        </Button>
-      </Row>
     </Section>
   )
 }

@@ -1,9 +1,10 @@
 // Card types made by people (D-499 step 3.1; docs/specs/card-types.md §9, step 3.7) in the real app, on the situations'
-// stage (Firebase in memory): the `+`'s `card types…` opens the window, a type is named there and joins the `+`, a card
-// of it is made and named as the six's are and ⌘Z takes it away; a card's right-click `edit its type…` opens the window
-// on its type; a card's type changed on a workspace kept in `cards` (as every live one is, D-499's move), one undo step
+// stage (Firebase in memory): Bundles' `Made here` names a new type (D-538 phase 2 step 5: the card types window is
+// gone), it joins the `+`, a card of it is made and named as the six's are and ⌘Z takes it away; a card's right-click
+// `edit its type…` opens Bundles on its type; a card's type changed on a workspace kept in `cards` (as every live one is, D-499's move), one undo step
 // that ⌘Z takes back.
 import { LUNCH, lunchFocus } from './seeds/lunch.mjs'
+import { bundlesSays, closeBundles, editType, newType, openBundle, openBundles, openTypeIn, pressIn } from './bundles.mjs'
 
 // Phase 4 (card-types.md §9, 4.4): Lunch with a made type that holds cards (Crew) and one with a list inside
 // (Supplier), a card of each on 01 Lunch.
@@ -117,22 +118,15 @@ const seeded = (f) => {
 
 export default [
   {
-    name: '3.7 + → card types…, a new type named: it joins the +, a card of it made and named, ⌘Z takes the card away',
+    name: "3.7 Bundles → Made here's + new type, named: it joins the +, a card of it made and named, ⌘Z takes the card away",
     seed: LUNCH,
     open: lunchFocus,
     async run(f) {
       seeded(f)
-      await openPlus(f)
-      await f.click(`${MENU} [data-key="types"]`)
-      await f.until('the card types window is open', async () => (await view(f)).typesOpen && (await f.count(WINDOW)) > 0, 10000)
-      await f.tick(400)
-      await press(f, '+ new type')
-      await f.until('its name field has the keyboard', () => f.read(() => document.activeElement?.getAttribute('aria-label') === "The new type's name"))
-      await f.page.keyboard.type('Partner')
-      await f.key('Enter')
-      await f.until('the type is made and shown', async () => (await view(f)).typesOpen === 'ct-partner' && (await f.count('[aria-label="Its name"]')) > 0, 5000)
-      await f.key('Escape')
-      await f.until('the window closed', async () => !(await view(f)).typesOpen && (await f.count(WINDOW)) === 0)
+      await openBundles(f)
+      await newType(f, 'Partner', 'ct-partner')
+      await f.until('its pane has its name to change', async () => (await f.count('[data-type-pane="ct-partner"] [aria-label="Its name"]')) > 0, 5000)
+      await closeBundles(f)
 
       await openPlus(f)
       await f.until('Partner is in the +', async () => (await f.count(`${MENU} [data-key="ct-partner"]`)) > 0)
@@ -159,23 +153,21 @@ export default [
     },
   },
   {
-    name: '7.4 + new type → describe it: the agent shows the type and a card of it, nothing made until apply; then it is in the +',
+    name: "7.4 Made here's + new type → describe it: Bundles gives way, the agent shows the type and a card of it, nothing made until apply; then it is in the +",
     seed: LUNCH,
     // The agent answers from its dev stub: no model, no key.
     open: (ids) => `${lunchFocus(ids)}&agentStub=1`,
     async run(f) {
       seeded(f)
-      await openPlus(f)
-      await f.click(`${MENU} [data-key="types"]`)
-      await f.until('the card types window is open', async () => (await view(f)).typesOpen && (await f.count(WINDOW)) > 0, 10000)
-      await f.tick(400)
-      await press(f, '+ new type')
+      await openBundles(f)
+      await openBundle(f, 'Made here')
+      await pressIn(f, '+ new type', true)
       await f.until('it can be described', () => f.read(() => !!document.querySelector('[aria-label="What the new type is for"]')))
       await f.click('[aria-label="What the new type is for"]')
       await f.page.keyboard.type('Suppliers: price per box, boxes a week')
       const n = await steps(f)
       await press(f, 'describe it')
-      await f.until('the window gave way to the agent', async () => !(await view(f)).typesOpen)
+      await f.until('Bundles gave way to the agent', async () => (await f.count('[aria-label="Close Bundles"]')) === 0, 5000)
       await f.until('the type is shown as a card with its fields', () => f.read(() => {
         const t = document.querySelector('[data-type-sample="ct-supplier"]')
         return !!t && /price per box/i.test(t.textContent) && /supplier/i.test(t.textContent)
@@ -591,17 +583,19 @@ export default [
     },
   },
   {
-    name: 'D-517 the map of types: a type dragged to another links them, needed by every card, ⌘Z takes it back',
+    name: "D-517 Bundles' map, edit links: a type dragged to another links them, needed by every card, ⌘Z takes it back",
     seed: ABLE,
     open: lunchFocus,
     async run(f) {
       seeded(f)
-      await openPlus(f)
-      await f.click(`${MENU} [data-key="types"]`)
-      await f.until('the card types window is open', async () => (await view(f)).typesOpen && (await f.count(WINDOW)) > 0, 10000)
-      await f.tick(400)
-      await press(f, 'how they link')
+      // Room for the whole map of types under Bundles' head, so both blocks are under the pointer.
+      await f.page.setViewport({ width: 1400, height: 1000 })
+      await openBundles(f)
+      await pressIn(f, 'edit links', true)
       await f.until('the map is drawn', async () => (await f.count('[data-type-map] [data-type="ct-crew"]')) > 0)
+      await f.tick(600)
+      await f.read((sel) => document.querySelector(sel)?.scrollIntoView({ block: 'center' }), '[data-type-map]')
+      await f.tick(300)
       const LINK = '[data-link="ct-crew>idea"]'
       const middle = async (type) => {
         const b = await (await f.page.$(`[data-type-map] [data-type="${type}"]`)).boundingBox()
@@ -620,18 +614,16 @@ export default [
       const NEEDS = '[aria-label="Every crew needs an idea"]'
       await f.click(NEEDS)
       await f.until('every crew needs one', () => f.read((sel) => document.querySelector(sel)?.getAttribute('aria-checked') === 'true' || !!document.querySelector(sel)?.checked, NEEDS))
-      await f.key('Escape')
-      await f.until('the window is shut', async () => !(await view(f)).typesOpen)
+      await pressIn(f, 'done', true)
+      await f.until('the map of bundles again', async () => (await f.count('[data-type-map]')) === 0, 5000)
+      await closeBundles(f)
       while ((await steps(f)) > was) {
         const n = await steps(f)
         await undo(f)
         await f.until('⌘Z takes a step back', async () => (await steps(f)) < n)
       }
-      await openPlus(f)
-      await f.click(`${MENU} [data-key="types"]`)
-      await f.until('the window is open again', async () => (await f.count(WINDOW)) > 0)
-      await f.tick(400)
-      await press(f, 'how they link')
+      await openBundles(f)
+      await pressIn(f, 'edit links', true)
       await f.until('the map is drawn again', async () => (await f.count('[data-type-map] [data-type="ct-crew"]')) > 0)
       await f.until('the link is gone', async () => (await f.count(LINK)) === 0)
     },
@@ -797,44 +789,65 @@ export default [
     },
   },
   {
-    name: '9 card types brought in: selling ticked in one undo step (D-530), one kept among yours and brought back once deleted',
+    name: "9 a bundle added from Bundles (D-538): Sell's three here in one undo step; taken out, they go (no cards); ⌘Z brings them",
     seed: ABLE,
     open: lunchFocus,
     async run(f) {
       seeded(f)
-      const own = () => f.read(() => [...document.querySelectorAll('[role=dialog] nav button, [role=dialog] button')].map((b) => b.textContent.trim().toLowerCase()))
-      const lists = async (w) => (await own()).includes(w)
-      await openPlus(f)
-      await f.click(`${MENU} [data-key="types"]`)
-      await f.until('the card types window is open', () => lists('+ bring types in'), 10000)
-      await press(f, 'what you do here')
-      await f.until('it offers the use cases', () => f.read(() => !!document.querySelector('[role=dialog] [data-value="sell"]')))
+      const here = async () => {
+        const said = (await bundlesSays(f)).replace(/\s+/g, ' ')
+        return said.slice(said.search(/in this workspace/i), said.search(/you could add/i) < 0 ? undefined : said.search(/you could add/i))
+      }
+      await openBundles(f)
+      await openBundle(f, 'Sell')
       const n = await steps(f)
-      // The page comes cell by cell on the flow's clock: whole before it is pressed.
-      await f.tick(600)
-      await f.click('[role=dialog] [data-value="sell"]')
-      await f.until('the three are here, listed, one undo step', async () => (await view(f)).typesOpen === '+uses' && (await lists('deals')) && (await lists('objections')) && (await steps(f)) === n + 1, 5000)
-
-      // Crew has a card: its page keeps a copy; Deals has none, so it can be kept, deleted and brought back.
-      await press(f, 'deals')
-      await f.until('its page is shown', () => lists('keep'))
-      await press(f, 'keep')
-      await f.until('kept', () => f.read(() => document.querySelector('[role=dialog]').textContent.includes('Kept.')), 5000)
-      await press(f, '+ bring types in')
-      await press(f, 'my types')
-      await f.until('it is among mine, and already here', () => f.read(() => /Deals\s*Already here/.test(document.querySelector('[role=dialog]').textContent)), 5000)
+      await pressIn(f, 'add to this workspace', true)
+      await f.until('Sell is here, one undo step', async () => /Sell/.test(await here()) && (await steps(f)) === n + 1, 8000)
+      await closeBundles(f)
+      await openPlus(f)
+      await f.until('its three are in the +', async () => (await f.count(`${MENU} [data-key="ct-account"]`)) > 0 && (await f.count(`${MENU} [data-key="ct-deal"]`)) > 0 && (await f.count(`${MENU} [data-key="ct-objection"]`)) > 0, 5000)
       await f.key('Escape')
-      await f.until('the window closed', async () => !(await view(f)).typesOpen && (await f.count(WINDOW)) === 0)
+      await f.tick(400)
+      await openBundles(f)
+      await openBundle(f, 'Sell')
+      await pressIn(f, 'take it out', true)
+      await f.until('Sell is out, one undo step', async () => !/Sell/.test(await here()) && (await steps(f)) === n + 2, 8000)
+      await closeBundles(f)
+      await openPlus(f)
+      await f.until('its types left the +', async () => (await f.count(`${MENU} [data-key="ct-deal"]`)) === 0, 5000)
+      await f.key('Escape')
+      await f.tick(400)
       await undo(f)
       await openPlus(f)
-      await f.until('⌘Z took selling back', async () => (await f.count(`${MENU} [data-key="ct-crew"]`)) > 0 && (await f.count(`${MENU} [data-key="ct-deal"]`)) === 0, 5000)
-      await f.click(`${MENU} [data-key="types"]`)
-      await f.until('the window again', () => lists('+ bring types in'), 5000)
-      await press(f, '+ bring types in')
-      await press(f, 'my types')
-      await f.until('mine still has it', () => lists('bring in 1 type'), 5000)
-      await press(f, 'bring in 1 type')
-      await f.until('Deals is here again', async () => (await view(f)).typesOpen === 'ct-deal' && (await lists('deals')), 5000)
+      await f.until('⌘Z brought them back', async () => (await f.count(`${MENU} [data-key="ct-deal"]`)) > 0, 5000)
+    },
+  },
+  {
+    name: "D-538 back to Sell's: a Sell type renamed here says so; put back it is Sell's again in one undo step, ⌘Z the rename again",
+    seed: ABLE,
+    open: lunchFocus,
+    async run(f) {
+      seeded(f)
+      await openBundles(f)
+      await openBundle(f, 'Sell')
+      await pressIn(f, 'add to this workspace', true)
+      await f.until('Sell is here', () => f.read(() => /take it out/i.test(document.body.textContent)), 8000)
+      await openTypeIn(f, 'Sell', 'Deal', 'ct-deal')
+      await editType(f, 'ct-deal')
+      const NAME = '[data-type-pane="ct-deal"] [aria-label="Its name"]'
+      const n = await steps(f)
+      await (await f.page.$(NAME)).click({ clickCount: 3 })
+      await f.page.keyboard.type('Order')
+      await f.key('Enter')
+      await f.until('renamed, one undo step, changed here', async () => (await steps(f)) === n + 1 && /Changed in this workspace/.test(await bundlesSays(f)), 5000)
+      await pressIn(f, 'done', true)
+      await pressIn(f, "back to sell's", true)
+      const name = () => f.read((sel) => document.querySelector(sel)?.querySelector('h2')?.textContent ?? '', '[data-type-pane="ct-deal"]')
+      await f.until("put back: Deal, as Sell's, one undo step", async () => (await name()) === 'Deal' && (await steps(f)) === n + 2 && !/Changed in this workspace/.test(await bundlesSays(f)), 5000)
+      // ⌘Z inside Bundles (its `data-undo`): the rename again.
+      await (await f.page.$('[data-type-pane="ct-deal"] h2')).click()
+      await undo(f)
+      await f.until('⌘Z: Order again, changed here', async () => (await name()) === 'Order' && /Changed in this workspace/.test(await bundlesSays(f)), 5000)
     },
   },
 ]

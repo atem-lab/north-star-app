@@ -4,7 +4,7 @@ import { runUi, runUiWith, settledWrite } from '../ops/firestore'
 import { createCardType, deleteCardType, updateCardType, type UpdateCardTypeArgs } from '../ops/cardTypes'
 import { typeWord } from '../model/cardTypes'
 
-// The card types window's writes (D-499 step 3.1): a type made by its name (its meaning said after), changed where it's
+// A type's writes from Bundles' place (D-499 step 3.1; the card types window's until D-538 phase 2 step 5): a type made by its name (its meaning said after), changed where it's
 // shown, deleted; one undo step each. A refusal (a taken name, cards still of it) is said in the toast.
 export function createType(wid: string, name: string): Promise<string | null> {
   return settledWrite(

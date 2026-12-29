@@ -10,7 +10,8 @@ import { PACK_TYPES } from '../../src/model/packs/more'
 import { REGISTRY } from '../../src/ops/registry'
 import { LESSONS } from '../../src/onboarding/lessons'
 
-const WINDOW = readFileSync('src/views/workspace/cardTypes/CardTypeWindow.tsx', 'utf8')
+// Where a type is changed since the card types window went (D-538 phase 2 step 5): its pane, and Bundles' map of links.
+const WINDOW = readFileSync('src/views/workspace/cardTypes/TypeBody.tsx', 'utf8') + readFileSync('src/views/workspace/bundles/BundlesPlace.tsx', 'utf8')
 const lesson = LESSONS.find((l) => l.id === 'card-types')!
 const taught = lesson.pages.map((p) => p.body).join(' ')
 const argsOf = (op: string) => Object.keys(REGISTRY.get(op)!.args.properties ?? {})
@@ -27,7 +28,7 @@ const ABILITIES: { key: keyof CardTypeDoc; doc: Partial<CardTypeDoc>; window: st
   { key: 'list', doc: { list: { one: 'Product', many: 'Products', fields: [] } }, window: 'label="list inside"', lesson: '`a list inside`' },
   { key: 'stage', doc: { fields: [{ key: 'step', label: 'Step', kind: 'choice', options: ['a', 'b'] }], stage: { key: 'step' } }, window: 'label="its stage"', lesson: '`its stage`' },
   { key: 'counts', doc: { counts: [{ what: 'count', over: 'linked' }] }, window: 'label="what it counts"', lesson: '`what it counts`' },
-  { key: 'links', doc: { links: [{ to: 'customer', kind: 'for' }] }, window: '<TypeMap', lesson: '`how they link`' },
+  { key: 'links', doc: { links: [{ to: 'customer', kind: 'for' }] }, window: 'm.TypeMap', lesson: '`edit links`' },
 ]
 
 describe('every ability is open to anyone making a type', () => {

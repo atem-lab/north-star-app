@@ -10,7 +10,7 @@ import { addCard } from '../../../data/cards'
 import { cardsOn } from '../../../data/places'
 import { addLabel, CANVAS, PARA_W, STICKY_H, STICKY_W, TITLE_W } from '../../../data/labels'
 import { snap } from '../../../data/grid'
-import { bringIntoView, canvasCenter, planeMiddle, useCanvasView, USES_PAGE } from './viewStore'
+import { bringIntoView, canvasCenter, planeMiddle, useCanvasView } from './viewStore'
 import { Menu } from '../../../ui/patterns/Menu'
 import { learn } from '../../../onboarding/learn'
 import { GuideTool } from '../../../onboarding/GuideTool'
@@ -23,7 +23,7 @@ import { useTableUi } from '../table/Table'
 import { shownPieces } from './shownBox'
 import { useAuthor } from '../text/TextItems'
 import { bundleOf } from '../../../model/packs'
-import { addableTypes, firstOwnType, typeWord } from '../../../model/cardTypes'
+import { addableTypes, typeWord } from '../../../model/cardTypes'
 import { holderEntries } from './planeMenu'
 import { TypeIcon } from '../../../ui/icons/types'
 import { usePlace, type Place } from '../places/placeStore'
@@ -173,8 +173,6 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
                 // opening where it did.
                 { key: 'rule', heading: '' },
                 { key: 'existing', label: 'existing card…', icon: <LinkIcon />, letter: 'e', sub: 'one already on another plane', onSelect: () => bringHere() },
-                // The types themselves (D-499 step 3.1): the six to read, the workspace's own to make and change.
-                { key: 'types', label: 'card types…', icon: <TypeIcon name="star" />, sub: 'make one of your own', onSelect: () => useCanvasView.setState({ typesOpen: firstOwnType() ?? USES_PAGE }) },
                 // The bundles to add, in Bundles beside the canvas (D-538 phase 2 step 4).
                 { key: 'more', label: 'more types…', icon: <BundlesIcon />, sub: 'bundles to add', onSelect: openBundles },
               ]

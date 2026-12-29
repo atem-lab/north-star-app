@@ -10,7 +10,7 @@ rounds of eight agents: [card-depth.md](card-depth.md). This page is what we bui
   behind it), and knows its **stage** and for how long.
 - **Every ability is open to anyone making a type or a bundle.** An accelerator making its own bundle gets every switch
   our Product, Research and Sales bundles use; nothing is ours alone. No ability ships without four things: how it is
-  stored on a type, its switch in the card types window, the agent's words for it, and its lesson (a parity test holds
+  stored on a type, its switch in a type's pane (Bundles, since the card types window went), the agent's words for it, and its lesson (a parity test holds
   this). The Founder six move onto the same abilities later; until then a test keeps them from drifting further.
 - **One truth: every value is set, worked out or suggested, never two at once.**
   - *Set*: stored once on the card, shown in every view. A deck drop, a panel edit and an accepted agent proposal are
@@ -109,7 +109,7 @@ rounds of eight agents: [card-depth.md](card-depth.md). This page is what we bui
   in it. Not yet: the agent on the server reads the workspace's currency (EUR until then); runs on a real model.
 
 - **Step 7** (2026-12-23): tests/unit/abilityParity.test.ts: every ability (holds, parts, plan, tested, role, list,
-  stage, counts, links) has its stored form (kept by the cleaner), its switch in the card types window, the agent's
+  stage, counts, links) has its stored form (kept by the cleaner), its switch in a type's pane (Bundles, since the card types window went), the agent's
   args and its lesson's words; every bundle type written as a stored doc reads back with the same abilities, fields,
   stage, counts, lists, links and face.
 - **Step 8** (2026-12-23): `card-types` lesson v9 (a page `Where they are, what they count`, its scene

@@ -26,7 +26,8 @@ export const RELEASES: readonly Release[] = [
     title: 'Bundles, beside the canvas',
     items: [
       // D-538 phase 2 step 3: Bundles as a place, its map, a bundle's page, a type's pane.
-      // D-538 phase 2 step 4: the ways in.
+      // D-538 phase 2 step 4: the ways in. Step 5: the card types window, Settings' page and use cases gone into it.
+      { title: 'All in Bundles', tab: 'all here', line: "Card types are made, changed and linked in Bundles now; `back to Sell's` puts a changed one back. The card types window is gone.", lessons: ['bundles', 'card-types'] },
       { title: 'Ways in', tab: 'ways in', line: "A card's `edit its type…` opens its type in Bundles; the `+`'s `more types…` shows what to add. A new workspace opens beside Bundles.", lessons: ['bundles'] },
       { title: 'A place for bundles', tab: 'bundles', line: 'Bundles opens from the left edge: a map of the card types here and to add. Add a bundle, take one out, change a type.', lessons: ['bundles'] },
     ],

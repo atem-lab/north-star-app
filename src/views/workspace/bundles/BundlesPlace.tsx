@@ -11,12 +11,18 @@ import { learn } from '../../../onboarding/events'
 import { useWs } from '../canvas/context'
 import { useAuth } from '../../../data/auth'
 import { roleOf } from '../../../data/workspaces'
-import { addBundle, takeOutBundle } from '../../../data/bundles'
-import { changeTypeDoc, removeType } from '../../../data/cardTypes'
-import { bundlesShown, changedHere, MADE_HERE, type ShownBundle } from '../../../bundles/shown'
+import { addBundle, putBack, takeOutBundle } from '../../../data/bundles'
+import { changeTypeDoc, createType, removeType } from '../../../data/cardTypes'
+import { bundlesShown, changedHere, fileDocOf, MADE_HERE, type ShownBundle } from '../../../bundles/shown'
+import { stepsBack } from '../../../bundles/back'
 import { installedOf } from '../../../model/installed'
 import { usesOf } from '../../../model/uses'
-import { shownSix, type CardTypeDef } from '../../../model/cardTypes'
+import { inFlow, shownSix, type CardTypeDef } from '../../../model/cardTypes'
+import { ownTypeDef, type CardTypeDoc } from '../../../model/ownTypes'
+import type { InstalledBundle } from '../../../model/installed'
+import { OWN_TYPES_MAX } from '../../../model/limits'
+import { askAgent } from '../../../state/askAgent'
+import { PartView } from '../../../ui/patterns/PartView'
 import { plural } from '../../../model/words'
 import { useEscapeLayer } from '../../../ui/foundation/useEscapeLayer'
 import { Button } from '../../../ui/primitives/Button'
@@ -25,9 +31,11 @@ import { Empty } from '../../../ui/primitives/Empty'
 import { Label } from '../../../ui/primitives/Label'
 import { CardRow } from '../cards/CardRow'
 import { TypeMark } from '../cards/TypeMark'
-import { TypeBody } from '../cardTypes/CardTypeWindow'
+import { NewType, TypeBody } from '../cardTypes/TypeBody'
 import { PlaceHead, PlaceSpread } from '../places/Places'
+import { closePlace } from '../places/placeStore'
 import { pickBundle, pickType, useBundlesAt } from './bundlesAt'
+import { typeLinks } from './bundles.parts'
 import styles from './BundlesPlace.module.css'
 
 // What the place reads, for both its forms.
@@ -58,13 +66,14 @@ export function BundlesPlace({ page = false }: { page?: boolean }) {
   if (page)
     return (
       <PlaceSpread side={<><PlaceHead place="bundles" /><List s={s} /></>} title={<Title s={s} />}>
-        <div className={styles.main} data-scrolls>
+        {/* Each change here is one of the workspace's undo steps: ⌘Z takes it back (useEditKeys' `data-undo`). */}
+        <div className={styles.main} data-scrolls data-undo={s.editor || undefined}>
           <Picked s={s} />
         </div>
       </PlaceSpread>
     )
   return (
-    <div className={styles.column} data-scrolls>
+    <div className={styles.column} data-scrolls data-undo={s.editor || undefined}>
       {s.bundle ? <Picked s={s} narrow /> : <List s={s} />}
     </div>
   )
@@ -110,8 +119,8 @@ function List({ s }: { s: Shown }) {
         in this workspace
       </Label>
       {s.here.map(row)}
-      {s.made.types.length > 0 && row(s.made)}
-      {s.here.length === 0 && s.made.types.length === 0 && <Empty className={styles.none}>No card types yet.</Empty>}
+      {(s.made.types.length > 0 || s.editor) && row(s.made)}
+      {s.here.length === 0 && s.made.types.length === 0 && !s.editor && <Empty className={styles.none}>No card types yet.</Empty>}
       {s.could.length > 0 && (
         <Label as="h3" tone="faint" className={styles.group}>
           you could add
@@ -129,6 +138,8 @@ function Strip({ types }: { types: readonly CardTypeDef[] }) {
       {types.map((t) => (
         <span key={t.id} style={{ '--tone': t.tone } as CSSProperties} />
       ))}
+      {/* None yet (Made here, for an owner or editor): an empty stripe, so its name stands in line with the others'. */}
+      {types.length === 0 && <span data-empty />}
     </span>
   )
 }
@@ -136,7 +147,7 @@ function Strip({ types }: { types: readonly CardTypeDef[] }) {
 // What's picked: a type's pane, a bundle's page or the map. `narrow`: beside the canvas, with a way back on top.
 function Picked({ s, narrow }: { s: Shown; narrow?: boolean }) {
   const stays = useBundlesAt((x) => x.stays)
-  if (!s.bundle) return <BundleMap s={s} />
+  if (!s.bundle) return <Overview s={s} />
   const back = narrow && (
     <Button className={styles.back} onClick={() => (s.type ? pickBundle(s.bundle!.id) : pickBundle(null))}>
       ‹ {s.type ? s.bundle.name : 'All bundles'}
@@ -191,6 +202,7 @@ function BundlePage({ s, b, narrow }: { s: Shown; b: ShownBundle; narrow?: boole
         ))}
         {b.types.length === 0 && <Empty>None.</Empty>}
       </div>
+      {made && s.editor && <MakeType s={s} />}
       {b.words.length > 0 && (
         <>
           <Label as="h3" tone="faint" className={styles.group}>
@@ -229,6 +241,43 @@ function BundlePage({ s, b, narrow }: { s: Shown; b: ShownBundle; narrow?: boole
   )
 }
 
+// `+ new type` on `Made here`'s page (it was the card types window's): its name, made as typed, then its pane in edit;
+// or described, and the agent shows one (Bundles gives way to it, so its preview is in sight).
+function MakeType({ s }: { s: Shown }) {
+  const { wid } = useWs()
+  const naming = useBundlesAt((x) => x.naming)
+  const setNaming = (naming: boolean) => useBundlesAt.setState({ naming })
+  const full = s.own.length >= OWN_TYPES_MAX
+  if (!naming)
+    return (
+      <div className={styles.bar}>
+        <Button disabled={full} onClick={() => setNaming(true)}>
+          + new type
+        </Button>
+        {full && <span className={styles.meta}>At most {OWN_TYPES_MAX} here: delete one to make another.</span>}
+      </div>
+    )
+  return (
+    <div className={styles.naming}>
+      <NewType
+      full={full}
+      onMade={(name) =>
+        void createType(wid, name).then((id) => {
+          if (!id) return
+          setNaming(false)
+          pickType(MADE_HERE, id)
+          useBundlesAt.setState({ editing: true })
+        })
+      }
+      describe={(words) => {
+        closePlace()
+        askAgent(`Make a card type for this: ${words}`)
+      }}
+      />
+    </div>
+  )
+}
+
 // A type's pane: read, or this workspace's own changed in place (`edit` … `done`). The six and a type of a bundle not
 // added only read.
 function TypePane({ s, b, t }: { s: Shown; b: ShownBundle; t: CardTypeDef }) {
@@ -240,6 +289,8 @@ function TypePane({ s, b, t }: { s: Shown; b: ShownBundle; t: CardTypeDef }) {
   const mayEdit = s.editor && !!doc
   const backed = useMemo(() => new Set(evidence.map((e) => e.nodeId)), [evidence])
   const featured = useMemo(() => new Set(competitorFeatures.map((f) => f.competitorId)), [competitorFeatures])
+  // The card types' lesson (onboarding: `card-types`), the first time a type is opened.
+  useEffect(() => learn('types-open'), [])
   return (
     <article className={styles.type} aria-label={t.name} data-type-pane={t.id} data-editing={(editing && !!doc) || undefined}>
       <div className={styles.typeHead}>
@@ -253,7 +304,7 @@ function TypePane({ s, b, t }: { s: Shown; b: ShownBundle; t: CardTypeDef }) {
           </ButtonGroup>
         )}
       </div>
-      {changed && <p className={styles.meta}>Changed in this workspace.</p>}
+      {changed && <Changed s={s} b={b} doc={doc!} record={record} />}
       {!b.installed && <p className={styles.meta}>Comes with {b.name}, once it's added.</p>}
       <TypeBody
         stacked
@@ -267,6 +318,66 @@ function TypePane({ s, b, t }: { s: Shown; b: ShownBundle; t: CardTypeDef }) {
         remove={doc && (() => (void removeType(wid, doc.id), pickBundle(b.id)))}
       />
     </article>
+  )
+}
+
+// `Changed in this workspace.`, and for an owner or editor `back to Sell's`: the type as its bundle's file has it, one
+// undo step. What that takes away (a field made here and what cards hold in it, a status switched on here) is said
+// first, and it goes only once that is pressed.
+function Changed({ s, b, doc, record }: { s: Shown; b: ShownBundle; doc: CardTypeDoc; record?: InstalledBundle }) {
+  const { wid } = useWs()
+  const [asking, setAsking] = useState(false)
+  const [working, setWorking] = useState(false)
+  const file = fileDocOf(doc, record)
+  const back = file && stepsBack(doc, file)
+  const loses = back ? [...back.drops, ...back.off] : []
+  const go = () => (setWorking(true), void putBack(wid, doc.id).finally(() => (setWorking(false), setAsking(false))))
+  return (
+    <div className={styles.changed}>
+      <p className={styles.meta}>Changed in this workspace.</p>
+      {s.editor && back && !asking && (
+        <Button size="sm" working={working} onClick={() => (loses.length ? setAsking(true) : go())}>
+          back to {b.name}'s
+        </Button>
+      )}
+      {asking && (
+        <>
+          <p className={styles.meta}>As {b.name} has it, these go from every card: {loses.join(', ')}.</p>
+          <ButtonGroup>
+            <Button size="sm" tone="danger" working={working} onClick={go}>
+              put it back
+            </Button>
+            <Button size="sm" onClick={() => setAsking(false)}>
+              keep mine
+            </Button>
+          </ButtonGroup>
+        </>
+      )}
+    </div>
+  )
+}
+
+// Nothing picked: the map, and for an owner or editor `edit links` … `done`, the types here on D-517's map, where a link
+// is drawn from a type of this workspace's own to another and changed by its word (TypeMap.tsx, fetched then).
+function Overview({ s }: { s: Shown }) {
+  const { wid } = useWs()
+  const editing = useBundlesAt((x) => x.editing)
+  const types = useMemo(() => [...(s.here.find((b) => b.id === 'founder')?.types ?? []), ...inFlow(s.own.map(ownTypeDef))], [s.here, s.own])
+  return (
+    <div className={styles.overview} data-editing={(editing && s.editor) || undefined}>
+      {s.editor && (
+        <div className={styles.mapHead}>
+          <Button tone={editing ? 'main' : undefined} onClick={() => useBundlesAt.setState({ editing: !editing })}>
+            {editing ? 'done' : 'edit links'}
+          </Button>
+        </div>
+      )}
+      {editing && s.editor ? (
+        <PartView of={typeLinks}>{(m) => <m.TypeMap types={types} change={(id, links) => void changeTypeDoc(wid, id, { links })} />}</PartView>
+      ) : (
+        <BundleMap s={s} />
+      )}
+    </div>
   )
 }
 

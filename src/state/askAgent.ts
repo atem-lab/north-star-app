@@ -1,5 +1,5 @@
 // Said to the agent from elsewhere in the app, with no import of its code; heard by the mounted agent.
-//   askAgent       words, taken as the person's own message (the card types window's `describe it`, card-types.md §7.2)
+//   askAgent       words, taken as the person's own message (Made here's `describe it` in Bundles, card-types.md §7.2)
 //   askAgentInTalk `@agent` written in a conversation (D-535): it answers its writer, who sends the answer there or not
 //   askAgentAt     an empty spot double-clicked (D-535): it comes there and asks what goes there
 import { KEY } from './local'

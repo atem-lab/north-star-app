@@ -3,8 +3,6 @@
 // and cross as few other lines as they can (every other column half a row lower, so a line between two columns seldom runs
 // through the one between them); a type with no link at all stands in the rows at the foot. The same types
 // and links always give the same map. Pure: places are fractions of the map, 0 to 1.
-// The map's page in the card types window's list, beside the types' ids (as viewStore's NEW_TYPE is).
-export const TYPE_MAP = '+map'
 
 type Link = { from: string; to: string }
 type At = { x: number; y: number }
