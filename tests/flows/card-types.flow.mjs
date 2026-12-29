@@ -200,8 +200,9 @@ export default [
       await f.tick(400)
       await f.until('its menu offers edit its type…', async () => (await f.count('[role=menu] [data-key="type"]')) > 0)
       await f.click('[role=menu] [data-key="type"]')
-      await f.until('the window is open on customers', async () => (await view(f)).typesOpen === 'customer' && (await f.count(WINDOW)) > 0, 10000)
-      await f.until('it reads the customer', () => f.read(() => [...document.querySelectorAll('[role=dialog]')].at(-1)?.textContent.toLowerCase().includes('a group of people')))
+      // Bundles as the page, the customer picked (D-538 phase 2 step 4).
+      await f.until('Bundles is open on customer', async () => (await f.count('[data-type-pane="customer"]')) > 0, 10000)
+      await f.until('it reads the customer', () => f.read(() => document.querySelector('[data-type-pane="customer"]')?.textContent.toLowerCase().includes('a group of people')))
     },
   },
   {
@@ -574,8 +575,8 @@ export default [
       await f.tick(400)
       await f.click('[role=menu] [data-key="type"]')
       const box = '[role=dialog] [aria-label="Supplier has a list inside"]'
-      await f.until('the window is open on Supplier', async () => (await f.count(box)) > 0, 10000)
-      await f.tick(400)
+      await f.until('Bundles is open on Supplier', async () => (await f.count(box)) > 0, 10000)
+      await f.tick(1500)
       await f.click(box)
       await f.tick(400)
       await f.until('it asks, saying how many go', () => f.read(() => [...document.querySelectorAll('[role=dialog], [role=alertdialog]')].some((d) => d.textContent.includes('2 products go with it'))))

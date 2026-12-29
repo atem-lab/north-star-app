@@ -11,7 +11,8 @@ import { addLabel, deleteLabel, PARA_W, STICKY_W, type Label } from '../../../da
 import { snap, GRID } from '../../../data/grid'
 import { useCanvasView, USES_PAGE } from './viewStore'
 import type { PromptEntry } from '../../../ui/foundation/promptModel'
-import { CopyIcon, DeleteIcon, DuplicateIcon, EditIcon, FoldIcon, LinkIcon, MinusIcon, MoveIcon, OpenIcon, TurnRightIcon } from '../../../ui/icons/icons'
+import { BundlesIcon, CopyIcon, DeleteIcon, DuplicateIcon, EditIcon, FoldIcon, LinkIcon, MinusIcon, MoveIcon, OpenIcon, TurnRightIcon } from '../../../ui/icons/icons'
+import { openBundles, openType } from '../bundles/bundlesAt'
 import { TEXT_ICON } from '../../../ui/icons/kinds'
 import { linkTone } from '../plane/PlaneLinks'
 import { clipboard, copyThese, deleteHere, onPlane, groupThese, pasteCopies, pasteSame, selectedIds, setSelection } from './selection'
@@ -120,11 +121,11 @@ function cardItems(c: Ctx, id: string): PromptEntry[] {
       ? [{ key: 'fold', label: `${card.folded ? 'unfold' : 'fold'} ${plural(parts, 'part')}`, icon: icon(FoldIcon), onSelect: () => void foldCard(c.wid, card, !card.folded) }]
       : []),
     { key: 'copy', label: 'copy', quick: true, icon: icon(CopyIcon), onSelect: () => copyThese([card], [], c.edges) },
-    // Its type itself, in the card types window (D-499 step 3.1): `edit` only where it can be changed (an editor, the
-    // workspace's own type), `see` otherwise; a card whose type is gone has none to open (another type is offered below).
+    // Its type itself, in Bundles as the page with it picked (D-538 phase 2 step 4): `edit` only where it can be changed
+    // (an editor, the workspace's own type), `see` otherwise; a card whose type is gone has none to open (another type is offered below).
     ...(!isKnownType(card.type)
       ? []
-      : [{ key: 'type', label: c.editor && !typeDef(card.type).fixed ? 'edit its type…' : 'see its type…', icon: createElement(TypeIcon, { name: typeDef(card.type).icon }), tone: typeDef(card.type).tone, onSelect: () => useCanvasView.setState({ typesOpen: card.type }) }]),
+      : [{ key: 'type', label: c.editor && !typeDef(card.type).fixed ? 'edit its type…' : 'see its type…', icon: createElement(TypeIcon, { name: typeDef(card.type).icon }), tone: typeDef(card.type).tone, onSelect: () => openType(card.type, c.editor && !typeDef(card.type).fixed) }]),
     ...(c.editor
       ? [
           { key: 'dup', label: 'duplicate', quick: true, icon: icon(DuplicateIcon), letter: 'd', onSelect: () => setSelection(copyCards(c.wid, c.plane, [card], c.edges, by2())) },
@@ -212,6 +213,8 @@ function emptyItems(c: Ctx): PromptEntry[] {
     { key: 'existing', label: 'existing card…', icon: icon(LinkIcon), letter: 'e', sub: 'one already on another plane', onSelect: () => useCanvasView.setState({ bringing: { plane: c.plane, at: c.at, screen: c.screen } }) },
     // The types themselves, as in the `+` (D-499 step 3.1).
     { key: 'types', label: 'card types…', icon: createElement(TypeIcon, { name: 'star' }), sub: 'make one of your own', onSelect: () => useCanvasView.setState({ typesOpen: firstOwnType() ?? USES_PAGE }) },
+    // The bundles to add, in Bundles beside the canvas (D-538 phase 2 step 4).
+    { key: 'more', label: 'more types…', icon: icon(BundlesIcon), sub: 'bundles to add', onSelect: openBundles },
   ]
 }
 

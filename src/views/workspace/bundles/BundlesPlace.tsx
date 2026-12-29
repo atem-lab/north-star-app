@@ -40,7 +40,8 @@ function useBundles() {
   const shown = useMemo(() => bundlesShown({ installed, own, six: shownSix() }), [installed, own])
   const all = useMemo(() => [...shown.here, shown.made, ...shown.could], [shown])
   const at = useBundlesAt()
-  const bundle = all.find((b) => b.id === at.bundle) ?? null
+  // A type opened from elsewhere names no bundle: the one here that holds it, else the first that does.
+  const bundle = all.find((b) => b.id === at.bundle) ?? (at.type ? (all.find((b) => b.installed && b.types.some((t) => t.id === at.type)) ?? all.find((b) => b.types.some((t) => t.id === at.type))) : undefined) ?? null
   const type = bundle?.types.find((t) => t.id === at.type) ?? null
   // What's here by name: a type a bundle would bring that is here already is that type (D-522).
   const names = useMemo(() => new Set([...shownSix(), ...own].map((t) => t.name.toLowerCase())), [own])
@@ -240,7 +241,7 @@ function TypePane({ s, b, t }: { s: Shown; b: ShownBundle; t: CardTypeDef }) {
   const backed = useMemo(() => new Set(evidence.map((e) => e.nodeId)), [evidence])
   const featured = useMemo(() => new Set(competitorFeatures.map((f) => f.competitorId)), [competitorFeatures])
   return (
-    <article className={styles.type} aria-label={t.name}>
+    <article className={styles.type} aria-label={t.name} data-type-pane={t.id} data-editing={(editing && !!doc) || undefined}>
       <div className={styles.typeHead}>
         <TypeMark def={t} />
         <h2 className={styles.name}>{t.name}</h2>

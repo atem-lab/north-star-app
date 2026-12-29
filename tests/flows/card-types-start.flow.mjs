@@ -31,16 +31,15 @@ export default [
       await (await f.page.$('[aria-label="The new workspace’s name"]')).type('Shop sales')
       await f.key('Enter')
       await f.until('the new workspace opens', () => f.read(() => /^\/workspaces\/[^/]+/.test(location.pathname) && document.querySelectorAll('[aria-label="Settings"]').length > 0), 20000)
-      await f.tick(600)
-      // What it has, in Settings → card types: Sales' bundle, none of the six (no card of them, Test an idea unticked).
-      await (await f.page.$$('[aria-label="Settings"]')).at(-1).click()
-      await f.until('Settings is open', async () => (await f.count('[role=dialog]')) > 0, 10000)
-      await f.tick(400)
-      await f.read(() => [...document.querySelectorAll('[role=dialog] button')].find((b) => b.textContent.trim().toLowerCase() === 'card types')?.click())
-      await f.until('its card types page', () => f.read(() => /Deals/.test(document.querySelector('[role=dialog]')?.textContent ?? '')), 8000)
-      const said = (await f.read(() => document.querySelector('[role=dialog]').textContent)).replace(/\s+/g, ' ')
-      if (!/Accounts/.test(said)) throw new Error(`Sales' types are here: ${said.slice(0, 400)}`)
-      if (/Customers/.test(said)) throw new Error(`none of the six without Test an idea: ${said.slice(0, 400)}`)
+      // Bundles beside the canvas, saying what came in (D-538 phase 2 step 4): Sell here, Test an idea to add.
+      await f.until('Bundles is open beside the canvas', () => f.read(() => /in this workspace/i.test(document.body.textContent) && /you could add/i.test(document.body.textContent)), 15000)
+      const said = (await f.read(() => document.body.textContent)).replace(/\s+/g, ' ')
+      const here = said.slice(said.search(/in this workspace/i), said.search(/you could add/i))
+      if (!/Sell/.test(here)) throw new Error(`Sell came in: ${here.slice(0, 300)}`)
+      if (/Test an idea/.test(here)) throw new Error(`Test an idea unticked is not here: ${here.slice(0, 300)}`)
+      // Its types are here: Sell's page names them.
+      await f.read(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith('Sell') && /types?$/.test(b.textContent.trim()))?.click())
+      await f.until('Sell’s page lists Account and Deal', () => f.read(() => /take it out/i.test(document.body.textContent) && /Account/.test(document.body.textContent) && /Deal/.test(document.body.textContent)), 8000)
     },
   },
 ]

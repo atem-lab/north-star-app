@@ -78,8 +78,9 @@ const menuPick = async (f, key) => {
 const openTypeOf = async (f, title, type) => {
   await rightClick(f, title)
   await menuPick(f, 'type')
-  await f.until(`the window is open on ${type}`, async () => (await view(f)).typesOpen === type && (await f.count(WINDOW)) > 0, 10000)
-  await f.tick(400)
+await f.until(`Bundles is open on ${type}`, async () => (await f.count(`[data-type-pane="${type}"]`)) > 0, 10000)
+  // Bundles as the page with it picked (D-538 phase 2 step 4); the page arrives before what's on it is used.
+  await f.tick(1500)
 }
 // A field typed in and kept (CommitField keeps it on Enter).
 const typeInto = async (f, label, text) => {
@@ -218,8 +219,8 @@ export default [
       const word = await f.read(() => document.querySelector('[role=menu] [data-key="type"]')?.textContent.trim())
       if (!/see its type/.test(word ?? '')) throw new Error(`a Founder card should say see its type…: ${word}`)
       await menuPick(f, 'type')
-      await f.until('the window is open on customers', async () => (await view(f)).typesOpen === 'customer', 10000)
-      await f.tick(400)
+      await f.until('Bundles is open on customer', async () => (await f.count('[data-type-pane="customer"]')) > 0, 10000)
+      await f.tick(1500)
       const can = await f.read(() => ({
         name: !!document.querySelector('[aria-label="Its name"]'),
         add: !!document.querySelector(`[aria-label="A new field's name"]`),

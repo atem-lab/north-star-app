@@ -40,7 +40,7 @@ const ratio = (f) =>
 // What the card's head says beside its badge, lit as a lamp or not.
 const lamp = (f) => f.read((s) => [...document.querySelectorAll(`${s} [data-meaning]`)].at(-1)?.textContent.trim() ?? '', cardSel(f, 'Acme lunch'))
 const pick = async (f, select, option) => {
-  await f.click(`[aria-label="${select}"]`)
+  await (await f.page.$$(`[aria-label="${select}"]`)).at(-1).click()
   await f.until(`${select} lists its options`, async () => (await f.count('[role=option]')) > 0, 3000)
   const found = await f.read((o) => {
     const el = [...document.querySelectorAll('[role=option]')].find((e) => e.textContent.trim() === o)
@@ -65,13 +65,15 @@ export default [
       await f.tick(400)
       await f.until('its menu offers edit its type…', async () => (await f.count('[role=menu] [data-key="type"]')) > 0)
       await f.click('[role=menu] [data-key="type"]')
-      await f.until('the window is open on Deal', async () => (await view(f)).typesOpen === 'ct-deal' && (await f.count('[aria-label="Where Health shows"]')) > 0, 10000)
-      await f.tick(400)
+      // Bundles as the page, Deal picked, being changed (D-538 phase 2 step 4).
+      await f.until('Bundles is open on Deal, in edit', async () => (await f.count('[data-type-pane="ct-deal"][data-editing] [aria-label="Where Health shows"]')) > 0, 10000)
+      // The page arrives (its edge travels to the window's) before what's on it is used: a menu opened sooner shuts.
+      await f.tick(1500)
 
       let n = await steps(f)
       await pick(f, 'Where Health shows', 'by the badge')
       await f.until('Health is by the badge, with a look to pick', async () => (await f.count('[aria-label="How Health looks"]')) > 0, 5000)
-      if ((await steps(f)) !== n + 1) throw new Error('putting it by the badge should be one undo step')
+      await f.until('putting it by the badge is one undo step', async () => (await steps(f)) === n + 1, 5000)
       n = await steps(f)
       await pick(f, 'How Health looks', 'with a lamp')
       await f.until('its look is one more step', async () => (await steps(f)) === n + 1, 5000)
@@ -79,8 +81,8 @@ export default [
       await f.click('[aria-label="Deal cards wide"]')
       await f.until('wide is one more step', async () => (await steps(f)) === n + 1, 5000)
 
-      await f.key('Escape')
-      await f.until('the window closed', async () => !(await view(f)).typesOpen, 5000)
+      await (await f.page.$$('[aria-label="Close Bundles"]')).at(-1).click()
+      await f.until('Bundles closed', async () => (await f.count('[data-type-pane]')) === 0, 5000)
       await f.until('the card has a lamp by its badge', async () => (await lamp(f)) === 'at risk', 5000)
       await f.until('the card is half as wide again', async () => Math.abs((await ratio(f)) - 1.5) < 0.05, 5000)
       await undo(f)

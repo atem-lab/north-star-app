@@ -30,7 +30,8 @@ import { usePlace, type Place } from '../places/placeStore'
 import { DocsTools } from '../documents/DocMakers'
 import { TasksTools } from '../deck/TasksPlace'
 import { TalkTools } from '../threads/ThreadInbox'
-import { LinkIcon, MicIcon, PlusIcon, UploadIcon, WriteIcon } from '../../../ui/icons/icons'
+import { BundlesIcon, LinkIcon, MicIcon, PlusIcon, UploadIcon, WriteIcon } from '../../../ui/icons/icons'
+import { openBundles } from '../bundles/bundlesAt'
 import { KIND_ICON, TEXT_ICON } from '../../../ui/icons/kinds'
 import { PIECE_TONE } from '../../../ui/foundation/pieceTone'
 import { record } from '../documents/recording'
@@ -174,6 +175,8 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
                 { key: 'existing', label: 'existing card…', icon: <LinkIcon />, letter: 'e', sub: 'one already on another plane', onSelect: () => bringHere() },
                 // The types themselves (D-499 step 3.1): the six to read, the workspace's own to make and change.
                 { key: 'types', label: 'card types…', icon: <TypeIcon name="star" />, sub: 'make one of your own', onSelect: () => useCanvasView.setState({ typesOpen: firstOwnType() ?? USES_PAGE }) },
+                // The bundles to add, in Bundles beside the canvas (D-538 phase 2 step 4).
+                { key: 'more', label: 'more types…', icon: <BundlesIcon />, sub: 'bundles to add', onSelect: openBundles },
               ]
             : [
                 { key: 'plane', label: 'plane', quick: true, icon: KIND_ICON.plane, letter: 'p', onSelect: () => void add('plane') },

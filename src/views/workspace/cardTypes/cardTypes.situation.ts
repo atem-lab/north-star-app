@@ -485,15 +485,16 @@ const situations: Situation[] = [
     system: 'cards',
     page: 'workspace',
     path: '/workspaces/pazar?focus=p-lunch',
-    sees: "An editor's right-click on a card of the Founder pack offers `see its type…` (only a workspace's own type offers `edit its type…`); the window reads it, with `+ new type` in its list.",
+    sees: "An editor's right-click on a card of the Founder pack offers `see its type…` (only a workspace's own type offers `edit its type…`); Bundles opens as the page with it picked in Test an idea, read, with no `edit` (D-538 phase 2 step 4).",
     steps: async (s) => {
       await s.sees('Office workers')
       await s.read(rightClickLastCard)
       await s.until('its menu should offer its type', () => s.read((sel) => !!document.querySelector(sel), TYPE_ROW))
       s.check("an editor should be offered see its type… on a Founder pack's card", (await s.read(rowWords, TYPE_ROW)) === 'see its type…')
       await s.read(click, TYPE_ROW)
-      await s.sees('how they link')
-      await s.sees('+ new type')
+      await s.until('Bundles should show the type', () => s.read(() => !!document.querySelector('[data-type-pane]')))
+      await s.sees('Test an idea')
+      s.check('the six offer no edit', !(await s.read(() => [...document.querySelectorAll('[data-type-pane] button')].some((b) => b.textContent?.trim().toLowerCase() === 'edit'))))
     },
     from: 'D-499',
   },
@@ -611,16 +612,17 @@ const situations: Situation[] = [
     page: 'workspace',
     path: '/workspaces/pazar?focus=p-lunch',
     given: { person: 'viewer' },
-    sees: 'A viewer’s `how they link`: every type and link there, a type pressed says what it means, and nothing offers to link or change.',
+    sees: 'A viewer’s `see its type…` opens Bundles; `All bundles` shows the map, every bundle a frame of its types; Made here’s page offers nothing to add, take out or change (D-538 phase 2 step 4).',
     steps: async (s) => {
       await s.sees('Office workers')
       await s.read(rightClickLastCard)
       await s.until('its type should be pressed', () => s.read(click, TYPE_ROW))
-      await s.sees('how they link')
-      await s.press('how they link')
-      await s.until('a link should be there', () => s.read(() => !!document.querySelector('[data-link="idea>problem"]')))
-      await s.read(click, '[data-type-map] [data-type="ct-supplier"]')
-      s.check('a viewer should not be offered a link', !(await s.read(() => document.body.textContent?.toLowerCase().includes('link it to'))))
+      await s.until('Bundles should show the type', () => s.read(() => !!document.querySelector('[data-type-pane]')))
+      await s.press('All bundles')
+      await s.until('the map should hold Made here’s Supplier', () => s.read(() => !!document.querySelector('section[aria-label="Made here"] [data-type-at="ct-supplier"]')))
+      await s.read(() => [...document.querySelectorAll<HTMLElement>('section[aria-label="Test an idea"] button')][0]?.click())
+      await s.sees('A group of people with the same need')
+      s.check('a viewer should not be offered to take it out', !(await s.read(() => document.body.textContent?.toLowerCase().includes('take it out'))))
     },
     from: 'D-517',
   },

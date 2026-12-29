@@ -296,6 +296,7 @@ export const LESSONS: readonly Lesson[] = [
       { key: 'package', label: 'package', v: 2, where: 'plane', scene: 'kind-package', lines: ['Draw a frame round cards to group them.', 'Drag cards in and out; pull its edges.'] },
       { key: 'existing', label: 'existing card…', v: 1, where: 'plane', scene: 'kind-existing', lines: ['Bring a card from another plane.', "It's the same card, in two places."] },
       { key: 'types', label: 'card types…', v: 1, where: 'plane', scene: 'kind-types', lines: ['The kinds of card, and your own.', 'Name one, give it fields: it joins this menu.'] },
+      { key: 'more', label: 'more types…', v: 1, where: 'plane', scene: 'kind-more', lines: ['Bundles of card types you could add.', 'Bundles opens beside the canvas with them.'] },
     ],
   },
   {
@@ -514,10 +515,10 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'bundles', v: 1, format: 'lesson', roles: ALL, area: 'planes', since: 'D-530, D-538',
+    id: 'bundles', v: 2, format: 'lesson', roles: ALL, area: 'planes', since: 'D-530, D-538',
     trigger: [{ event: 'bundles-open' }],
     pages: [
-      { title: 'Bundles', tab: 'bundles', body: 'Card types come in bundles. The map shows every bundle here and to add, and how their types link. Point at a type to light its links.' },
+      { title: 'Bundles', tab: 'bundles', body: "Card types come in bundles. The map shows every bundle here and to add, and how their types link. A card's `edit its type…` opens its type here; the `+`'s `more types…`, what you could add." },
       { roles: EDITORS, title: 'Add one, change one', tab: 'add', body: "A bundle's page adds it to this workspace, or takes it out; types with cards stay. A type's `edit` changes it here only." },
     ],
   },

@@ -83,12 +83,13 @@ const openTypeOf = async (f, title, type, part = '') => {
   await f.tick(400)
   await f.until('the menu offers its type', async () => (await f.count('[role=menu] [data-key="type"]')) > 0)
   await f.click('[role=menu] [data-key="type"]')
-  await f.until(`the window is open on ${type}`, async () => (await view(f)).typesOpen === type && (await f.count(WINDOW)) > 0, 10000)
-  await f.tick(400)
+await f.until(`Bundles is open on ${type}`, async () => (await f.count(`[data-type-pane="${type}"]`)) > 0, 10000)
+  // Bundles as the page with it picked (D-538 phase 2 step 4); the page arrives before what's on it is used.
+  await f.tick(1500)
 }
 const closeWindow = async (f) => {
-  await f.key('Escape')
-  await f.until('the window closed', async () => !(await view(f)).typesOpen && (await f.count(WINDOW)) === 0, 5000)
+  await (await f.page.$$('[aria-label="Close Bundles"]')).at(-1).click()
+  await f.until('Bundles closed', async () => (await f.count('[data-type-pane]')) === 0, 5000)
   await f.tick(400)
 }
 // A switch in the type's window, by its words.

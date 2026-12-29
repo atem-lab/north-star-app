@@ -19,6 +19,21 @@ const situations: Situation[] = [
     from: 'D-538',
   },
   {
+    name: 'bundles: the + menu’s more types…',
+    system: 'cards',
+    page: 'workspace',
+    path: '/workspaces/pazar?focus=p-lunch',
+    sees: 'In a plane’s `+`, `more types…` under `card types…`: Bundles opens beside the canvas with the bundles you could add (D-538 phase 2 step 4).',
+    steps: async (s) => {
+      await s.press('Add to the plane')
+      await s.until('the + should offer more types…', () => s.read(() => !!document.querySelector('[role=menu] [data-key="more"]')))
+      await s.read(() => [...document.querySelectorAll<HTMLElement>('[role=menu] [data-key="more"]')].at(-1)?.click())
+      await s.sees('you could add')
+      await s.sees('Build and ship')
+    },
+    from: 'D-538',
+  },
+  {
     name: 'bundles: as the page, the map',
     system: 'cards',
     page: 'workspace',

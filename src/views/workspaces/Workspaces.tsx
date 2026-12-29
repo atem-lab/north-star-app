@@ -151,10 +151,11 @@ export function Workspaces({ user }: { user: AuthUser }) {
         } catch {
           setDraft(null)
           setBusy(false)
-          return setNote({ text: `${name} is made, but its card types couldn’t be added. Open it and bring them in from its card types.`, tone: 'warn' })
+          return setNote({ text: `${name} is made, but its card types couldn’t be added. Open it and add them from Bundles.`, tone: 'warn' })
         }
       }
-      go(id)
+      // Into it with Bundles beside the canvas, saying what came in (D-538 phase 2 step 4).
+      navigate(`${workspacePath(id)}?place=bundles`)
     } catch (e) {
       setNote({ text: (e as Error).message, tone: 'warn' })
       setBusy(false)
