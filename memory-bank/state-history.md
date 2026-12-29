@@ -2209,3 +2209,10 @@ Their log entries say what replaced them.
 from the merged main, test:rules 1147/0; Firebase's own 10 indexes kept). Budgets raised to 699 / 992 / 15 KB with
 D-538's steps 1–5 (the user's call).
 
+
+## Done (D-538 phase 2 steps 1–3, 2026-12-29)
+Step 1 (3a06f9ed): the bundle format, its check, the four as JSON. Step 2 (82c386a6): installing and taking out,
+recorded in `bundles/{id}` (rules written, test:rules 1157/0, not deployed). Step 3 (e9949434): Bundles' place (list,
+map, a bundle's page, a type's pane sharing the card types window's body), lesson `bundles`. Checked: vitest 2108,
+check:flows 147, check:situations 180, inventory, kit, tokens, repeats, gallery, lessons, measure:loads. check:bundle
+refuses three budgets until the user says: the workspace 992.5/992, `bundles` new (23.4 KB), `bringing in` 9.0/8.
