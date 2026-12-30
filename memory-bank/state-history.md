@@ -2322,3 +2322,12 @@ The six change their words and look in Bundles (the user's pick; fields and abil
 takes a six's id, refuses the rest, writes a six without its doc whole on its first change; TypeBody's read part one
 `TypeRead`. The six's writes moved to ops/appTypes.ts (packs part back under 5 KB). Budgets raised by the user:
 bundles 20.4, a workspace 993.5 (measured 20.3, 993.3). Clean copy: tests 2162, every check passes.
+CI on 93c6f017: `situations` red (the situation still said the six offer no edit); fixed in dd853f58. Lesson: run
+`check:situations` before a push that changes what a screen offers; the clean-copy list didn't hold it.
+
+## Done (D-538 phase 4 step 4.4, 2026-12-31, not pushed)
+A competitor's feature row keeps its match itself (`ours`), as any list's row; an old comparison's match is read into
+it (featureRowsFrom) until the move; matching takes the old one off, scores kept; several rows may match one card
+(featureMatches counts a pair once). Delete, merge, import, export, the agent's reads, retype and the evals follow.
+A `matched by` row lost with 4.1 (a flag only the code six had) is back for any type. Rules: `ours` on a feature row
+(test:rules 1171/0), to deploy before the push. Clean copy: tests 2166, every check passes.

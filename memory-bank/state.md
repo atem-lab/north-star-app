@@ -22,7 +22,7 @@ is a T-line in todo.md, never a paragraph here.
   only from `main` in this folder; after a push from another worktree, merge origin back into `main` at once.
 
 ## Now
-- Bundles as data (D-538): phases 1–3 done and pushed; phase 4 (Founder as data) steps 1–3 pushed and deployed; steps 4.1–4.3 pushed (T-001); next 4.4.
+- Bundles as data (D-538): phases 1–3 done and pushed; phase 4 (Founder as data) steps 1–3 pushed and deployed; steps 4.1–4.3 pushed (T-001); 4.4 built, its rules to deploy before the push.
 - Media's test in the real app: part 7 left (T-003), then comments and the media leftovers (T-004–T-006).
 - Security (D-537) deployed and pushed, its old half out; what's next is private (T-007).
 - Paused: the agent on the server (T-021), the refactor's letters after D (T-009).
