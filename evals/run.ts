@@ -51,6 +51,10 @@ import type { Role } from '../src/data/model'
 import type { DocBody } from '../src/data/documents'
 import { makeIds } from '../src/agent/read'
 import { NOTES_HEAD } from '../src/agent/loop'
+import { SKILLED } from '../src/agent/skills/bundled'
+import { skillsHere } from '../src/agent/skills'
+import { installedOf } from '../src/model/installed'
+import { usesOf } from '../src/model/uses'
 import { chatDocs, turnsOfTranscript } from '../src/agent/chats'
 
 // An attempt's verdict: `pass` (every grader passed), `fail` (one failed, or the attempt itself failed), `unjudged` (none
@@ -210,13 +214,14 @@ export async function attempt(task: Task, model: AgentModel, o: { backend?: Back
       }
       seenThisTurn = null
       if (o.pick) {
-        role = roleOf({ message: ask, job: env.job?.get() ?? null })
+        const ws = env.getWs()
+        role = roleOf({ message: ask, job: env.job?.get() ?? null, skills: skillsHere(SKILLED, installedOf(ws, usesOf(ws.workspace))).here })
         current = o.pick(role)
       }
       // A message on a planned job takes the preview the model suggested, as the app's send does (D-328).
       const planned = env.job?.get()
       if (planned?.status === 'planned' && !planned.preview) env.job!.set(chooseAt(planned))
-      const r = await (em?.run ?? (o.cut ? runCut : runTurn))(watched, env, EVAL_TOOLS, history, ask, { transcript, turnId: `${turns.length + 1}`, ...(mapBudget ? { mapBudget } : {}) })
+      const r = await (em?.run ?? (o.cut ? runCut : runTurn))(watched, env, EVAL_TOOLS, history, ask, { transcript, turnId: `${turns.length + 1}`, skillsOf: (installed) => skillsHere(SKILLED, installed), ...(mapBudget ? { mapBudget } : {}) })
       notesSeen.push(seenThisTurn ?? '')
       history = r.history
       turns.push(o.pick ? Object.assign(r.turn, { model: current.name, role }) : r.turn)

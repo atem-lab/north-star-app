@@ -38,6 +38,9 @@ import { pickBundle, pickType, useBundlesAt } from './bundlesAt'
 import { typeLinks } from './bundles.parts'
 import styles from './BundlesPlace.module.css'
 import { KIND_ICON } from '../../../ui/icons/kinds'
+import { usePart } from '../../../ui/foundation/usePart'
+import { bundleSkills } from '../../../agent/agent.parts'
+import { reachWords } from '../../../bundles/skills'
 
 // A setup's kind as the piece it makes.
 const SETUP_PIECE = { matrix: 'matrix', table: 'table', deck: 'kanban' } as const
@@ -239,6 +242,7 @@ function BundlePage({ s, b, narrow }: { s: Shown; b: ShownBundle; narrow?: boole
           </dl>
         </>
       )}
+      {!made && <Skills id={b.id} installed={b.installed} narrow={narrow} />}
       {s.editor && !made && (
         <div className={styles.bar}>
           {b.installed ? (
@@ -259,6 +263,35 @@ function BundlePage({ s, b, narrow }: { s: Shown; b: ShownBundle; narrow?: boole
         </div>
       )}
     </article>
+  )
+}
+
+// Its skills (D-538 phase 3, founder-bundle.md §7), shown before it is added: each `/name` and what it is for, then
+// what they may do beyond reading this workspace, those alike together. Read from their part; until it comes, none.
+function Skills({ id, installed, narrow }: { id: string; installed: boolean; narrow?: boolean }) {
+  const book = usePart(bundleSkills).here
+  const list = book?.SKILLED.find((x) => x.id === id)?.file.skills ?? []
+  if (!list.length) return null
+  const byReach = new Map<string, string[]>()
+  for (const x of list) byReach.set(reachWords(x.tools), [...(byReach.get(reachWords(x.tools)) ?? []), `/${x.name}`])
+  return (
+    <>
+      <Label as="h3" tone="faint" className={styles.group}>
+        skills · {list.length}
+      </Label>
+      <ul className={styles.setups} data-bundle-skills={id}>
+        {list.map((x) => (
+          <li key={x.name}>
+            <span className={styles.setupName}>/{x.name}</span>
+            {!narrow && <span className={styles.meaning}>{x.summary}</span>}
+          </li>
+        ))}
+      </ul>
+      <p className={styles.meta}>
+        {installed ? 'Ask the agent with one: type / in its box. ' : 'The agent’s once it is added. '}
+        Each reads this workspace{[...byReach].map(([reach, names]) => (reach ? `; ${names.join(', ')} may also ${reach}` : '')).join('')}. They only propose: nothing changes until you accept it.
+      </p>
+    </>
   )
 }
 

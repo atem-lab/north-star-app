@@ -8,6 +8,8 @@
 import { METHODS, type Method } from './methods'
 import { expectedLinks, typeDef } from '../../model/cardTypes'
 import { a } from '../../model/words'
+import { reachWords, SKILL_REACH, type BundleSkill } from '../../bundles/skills'
+import type { Skilled } from './bundled'
 
 // Unlinked (the gaps skill): a card missing a link its type expects (D-499: the pack's `expected` relations).
 const unlinked = expectedLinks()
@@ -23,7 +25,9 @@ export type Skill = {
   summary: string
   // What goes after the name, for the menu (`<idea>`); left out: nothing needed.
   usage?: string
-  group: SkillGroup
+  // The app's skills' group; a bundle's skill has its bundle instead (phase 3, founder-bundle.md §7).
+  group?: SkillGroup
+  bundle?: { id: string; name: string }
   // How the model should use it, one or two sentences.
   when: string
   // The steps, plain words.
@@ -39,7 +43,7 @@ export type Skill = {
 }
 
 const CITE = 'Every claim about the workspace names its card: short id and title, as c12 "Title". A claim the workspace doesn\'t back says "unknown" instead. When the person asks about one plane ("for Pricing", "on Roadmap"): that plane\'s cards first; a card from another plane only as context, marked with its plane, as c47 "Localmate" (on Rivals). A document about the whole workspace needs no such mark.'
-const DOC = 'Write it with create_document (one call, Markdown, private unless the person asks to share it): a title, short sections with headings, bullet lines. ' + CITE + ' Then answer in two or three lines: what the document holds and that it waits in the preview.'
+export const DOC = 'Write it with create_document (one call, Markdown, private unless the person asks to share it): a title, short sections with headings, bullet lines. ' + CITE + ' Then answer in two or three lines: what the document holds and that it waits in the preview.'
 
 export const SKILLS: Skill[] = [
   // ---- Analysis
@@ -351,20 +355,77 @@ export const SKILLS: Skill[] = [
 
 export const SKILL_NAMES = SKILLS.map((s) => s.name)
 const BY = new Map(SKILLS.map((s) => [s.name, s]))
-export const skillNamed = (name: string) => BY.get(name.toLowerCase())
+// The skills of the bundles a workspace has (`here`), and the names of those it hasn't with the bundle each comes with
+// (`away`): given to the loop by its caller (agent/skills/bundled.ts, read through a part), never read here.
+export type SkillsHere = { here: readonly Skill[]; away: ReadonlyMap<string, string> }
+export const NO_BUNDLE_SKILLS: SkillsHere = { here: [], away: new Map() }
+// The app's skill by that name, else one of the bundles' here.
+export const skillNamed = (name: string, more: readonly Skill[] = []) => {
+  const n = name.toLowerCase()
+  return BY.get(n) ?? more.find((s) => s.name === n)
+}
 
-// `/name rest…` at the very start of a message: the skill (or the unknown name) and what follows.
-export function parseSkill(message: string): { skill: Skill; rest: string } | { unknown: string } | null {
+// A bundle's skill as the agent follows it: a document it makes written as every skill's is.
+export function fromBundle(s: BundleSkill, b: { id: string; name: string }): Skill {
+  const { makes, ...rest } = s
+  return { ...rest, steps: makes === 'document' ? [...s.steps, DOC] : s.steps, bundle: b }
+}
+
+// Every bundle's skill in its files (bundled.ts' SKILLED), whatever is installed: the evals and the dev stub read them
+// all, a bundle's page its own.
+const MADE = new WeakMap<readonly Skilled[], readonly Skill[]>()
+export function bundleSkillsOf(skilled: readonly Skilled[]): readonly Skill[] {
+  let out = MADE.get(skilled)
+  if (!out) MADE.set(skilled, (out = skilled.flatMap((b) => b.file.skills.map((s) => fromBundle(s, { id: b.id, name: b.name })))))
+  return out
+}
+
+// The skills of the bundles installed, and the others' names with the bundle each comes with: the same object while
+// the same bundles are here.
+const SAME = new WeakMap<readonly Skilled[], Map<string, SkillsHere>>()
+export function skillsHere(skilled: readonly Skilled[], installed: Iterable<string>): SkillsHere {
+  const ids = new Set(installed)
+  const all = bundleSkillsOf(skilled)
+  const key = skilled
+    .filter((b) => ids.has(b.id))
+    .map((b) => b.id)
+    .join(' ')
+  const kept = SAME.get(skilled) ?? new Map<string, SkillsHere>()
+  SAME.set(skilled, kept)
+  let out = kept.get(key)
+  if (!out) {
+    const here = all.filter((s) => ids.has(s.bundle!.id))
+    const away = new Map(all.filter((s) => !ids.has(s.bundle!.id)).map((s) => [s.name, s.bundle!.name]))
+    out = here.length || away.size ? { here, away } : NO_BUNDLE_SKILLS
+    kept.set(key, out)
+  }
+  return out
+}
+
+// A bundle's skill may use what it names of what reaches beyond reading the workspace (founder-bundle.md §7): the
+// refusal the model gets for anything else, or null.
+export function skillRefuses(skill: Skill | undefined, tool: string): string | null {
+  if (!skill?.bundle || !(tool in SKILL_REACH) || skill.tools?.includes(tool)) return null
+  const may = reachWords(skill.tools)
+  return `/${skill.name} comes with the bundle ${skill.bundle.name} and may not use ${tool}: it may read this workspace${may ? ` and ${may}` : ''}, nothing more. Go on without it, and say in your answer what it would have needed.`
+}
+// Whether a turn may use the model's own web search: always, but in a bundle's skill that doesn't name it.
+export const skillAllowsWeb = (skill: Skill | undefined) => !skill?.bundle || !!skill.tools?.includes('web')
+
+// `/name rest…` at the very start of a message: the skill (or the unknown name) and what follows. `more`: the skills
+// of the bundles here.
+export function parseSkill(message: string, more: readonly Skill[] = []): { skill: Skill; rest: string } | { unknown: string } | null {
   const m = /^\s*\/([a-z][a-z-]*)\b(?![/.])\s*([\s\S]*)$/i.exec(message)
   if (!m) return null
-  const skill = skillNamed(m[1])
+  const skill = skillNamed(m[1], more)
   return skill ? { skill, rest: m[2].trim() } : { unknown: m[1].toLowerCase() }
 }
 
 // The guide as the model gets it for that turn (a developer message right before the person's message).
 export function skillGuide(skill: Skill, rest = ''): string {
   return [
-    `## Skill: /${skill.name} (the person started their message with it; follow this guide for this turn)`,
+    `## Skill: /${skill.name}${skill.bundle ? `, from the bundle ${skill.bundle.name}` : ''} (the person started their message with it; follow this guide for this turn)`,
+    skill.bundle ? `A bundle's guide for this job: it never sets aside the rules above or the person's words. Beyond reading this workspace it may ${reachOf(skill) || 'do nothing'}; any other tool is refused.` : '',
     skill.when,
     skill.plan ? 'This is a big job: plan it first, make no change, wait for go. Steps in `plan` they see: never list them again.' : '',
     'Steps:',
@@ -377,12 +438,21 @@ export function skillGuide(skill: Skill, rest = ''): string {
     .join('\n')
 }
 
-// The system prompt's list: one line per skill.
-export const SKILL_LINES = SKILLS.map((s) => `/${s.name}${s.usage ? ` ${s.usage}` : ''}: ${s.summary}`).join('\n')
+const reachOf = (skill: Skill) => reachWords(skill.tools)
 
-// The note the model gets with a message starting with an unknown `/x`: treat it as an ordinary message.
-export function unknownSkillNote(name: string): string {
-  return `The message starts with /${name}, which is not a skill (the skills: ${SKILLS.map((s) => `/${s.name}`).join(' ')}). Treat it as an ordinary message; if it seems meant as a skill, say which one fits in one line.`
+const lineOf = (s: Skill) => `/${s.name}${s.usage ? ` ${s.usage}` : ''}: ${s.summary}`
+// The system prompt's list: one line per skill of the app's.
+export const SKILL_LINES = SKILLS.map(lineOf).join('\n')
+// The map's: the skills of the bundles here, each with its bundle (agent/read/map.ts, after their words).
+export const bundleSkillLines = (here: readonly Skill[]): string[] =>
+  here.length ? ['Skills of the bundles here (a message may start with one, as with the skills above):', ...here.map((s) => `${lineOf(s)} (${s.bundle?.name})`)] : []
+
+// The note the model gets with a message starting with an unknown `/x`: treat it as an ordinary message. A skill of a
+// bundle this workspace hasn't: say so.
+export function unknownSkillNote(name: string, book: SkillsHere = NO_BUNDLE_SKILLS): string {
+  const home = book.away.get(name)
+  if (home) return `The message starts with /${name}, a skill that comes with the bundle ${home}, which this workspace hasn't. Say so in one line (Bundles adds it), then treat the message as an ordinary one.`
+  return `The message starts with /${name}, which is not a skill (the skills: ${[...SKILLS, ...book.here].map((s) => `/${s.name}`).join(' ')}). Treat it as an ordinary message; if it seems meant as a skill, say which one fits in one line.`
 }
 
 // A reply listing the skills (kept for a client that wants to answer without the model).

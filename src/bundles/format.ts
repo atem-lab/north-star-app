@@ -6,7 +6,8 @@
 // Inside a bundle a type is named by its key, never by a workspace's id: a link's `to`, a count's `of` and a list's
 // `compares` name a key of this bundle, of a bundle it `needs`, or one of the app's six (until phase 4 makes them data).
 // Installed, a key becomes the type id `ct-<key>`, which bringing types (ops/bringTypes.ts) gives an id of its own there.
-// Setups (step 6, setups.ts): ready-made matrices, tables and decks, naming types by key too. Skills join in phase 3.
+// Setups (step 6, setups.ts): ready-made matrices, tables and decks, naming types by key too. Skills (phase 3) are in a
+// file of their own beside it, `<id>.skills.json` (skills.ts' `BundleSkills`), read only when they are used.
 import { typesInOrder } from '../model/cardTypes'
 import type { CardTypeDoc } from '../model/ownTypes'
 import type { BundleSetup } from './setups'
@@ -51,3 +52,4 @@ export function typeDocsOf(b: Pick<BundleData, 'id' | 'types'>): CardTypeDoc[] {
     ...(t.list?.compares ? { list: { ...t.list, compares: typeIdOf(t.list.compares) } } : {}),
   }))
 }
+

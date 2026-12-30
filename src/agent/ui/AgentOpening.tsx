@@ -13,6 +13,7 @@ import { useWs } from '../../views/workspace/canvas/context'
 import type { Notice } from '../notice'
 import { recipeLine, recipesOf, without, type Recipe } from '../recipes'
 import { SKILLS, type Skill, type SkillGroup } from '../skills'
+import { useBundleSkills } from './useBundleSkills'
 import { agentActions, canRun, isViewer, useAgent } from './agentStore'
 import { KeyNeeded } from './AgentLog'
 import { Teach } from './Teach'
@@ -182,6 +183,14 @@ const named = (s: Skill) => s.summary[0].toUpperCase() + s.summary.slice(1)
 
 function Shelf({ write }: Give) {
   const wid = useAgent((s) => s.wid)
+  // The bundles' skills here after the app's, a group for each bundle (D-538 phase 3).
+  const more = useBundleSkills()
+  const bundles = [...new Map(more.map((s) => [s.bundle!.id, s.bundle!.name])).entries()]
+  const row = (s: Skill) => (
+    <AskRow key={s.name} data="skill" sub={`/${s.name}`} onClick={() => (s.usage ? write(`/${s.name} `) : agentActions.send(`/${s.name}`))}>
+      {named(s)}
+    </AskRow>
+  )
   return (
     <div className={styles.shelf}>
       <Recipes canTeach={!isViewer(wid)} />
@@ -189,12 +198,14 @@ function Shelf({ write }: Give) {
         <section key={g} className={styles.group}>
           <h3 className={styles.groupName}>{GROUP[g]}</h3>
           <div className={styles.rows}>
-            {SKILLS.filter((s) => s.group === g).map((s) => (
-              <AskRow key={s.name} data="skill" sub={`/${s.name}`} onClick={() => (s.usage ? write(`/${s.name} `) : agentActions.send(`/${s.name}`))}>
-                {named(s)}
-              </AskRow>
-            ))}
+            {SKILLS.filter((s) => s.group === g).map(row)}
           </div>
+        </section>
+      ))}
+      {bundles.map(([id, name]) => (
+        <section key={id} className={styles.group} data-bundle-skills={id}>
+          <h3 className={styles.groupName}>{name}</h3>
+          <div className={styles.rows}>{more.filter((s) => s.bundle!.id === id).map(row)}</div>
         </section>
       ))}
     </div>

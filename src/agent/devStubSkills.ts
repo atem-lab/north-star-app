@@ -9,7 +9,8 @@ import { clean, derive } from './read/derive'
 import { kindOfPiece } from '../model/pieces'
 import { canvasOf } from '../model/canvases'
 import { viewOf } from './changeset'
-import { parseSkill } from './skills'
+import { bundleSkillsOf, parseSkill } from './skills'
+import { SKILLED } from './skills/bundled'
 import type { Card } from '../model/cards'
 import { kindOf } from '../model/labels'
 import { a, plural, cut } from '../model/words'
@@ -69,7 +70,7 @@ export const skillOfPlan = (before: string) => planOf(before)?.name ?? null
 // The step of a skill's script: `go` = the person said go after its plan.
 export function skillStep(env: Env, ask: string, step: number, results: Result[], before = '', canWrite = true): SkillStep {
   const was = planOf(before)
-  const parsed = parseSkill(ask)
+  const parsed = parseSkill(ask, bundleSkillsOf(SKILLED))
   const go = !!was && !(parsed && 'skill' in parsed) && /^\s*(go|yes|ok|okay|do it|go ahead|sure)\b/i.test(ask)
   const name = go ? was!.name : parsed && 'skill' in parsed ? parsed.skill.name : 'ask'
   const rest = go ? was!.rest : parsed && 'skill' in parsed ? parsed.rest : ''

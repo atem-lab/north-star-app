@@ -15,3 +15,10 @@ export const agentPanel = part('agent panel', 'opened', () => import('./ui/Agent
   waits: { as: 'caller', says: 'the orb, awake, until its panel comes' },
   fails: { as: 'caller', says: 'the orb says it couldn’t come, and pressed again it tries again' },
 })
+
+// The skills of the bundles (D-538 phase 3, skills/bundled.ts): a turn takes them as it starts, the `/` menu and the
+// opening as they're drawn, so their text stays out of the workspace's code.
+export const bundleSkills = part('bundles: their skills', 'opened', () => import('./skills/bundled'), {
+  waits: { as: 'caller', says: 'the menu lists the app’s skills until the bundles’ come; a turn waits for them a moment' },
+  fails: { as: 'caller', says: 'only the app’s skills: a bundle’s /name is read as a plain message' },
+})

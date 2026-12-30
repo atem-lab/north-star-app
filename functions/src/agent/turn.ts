@@ -7,6 +7,8 @@ import type { AgentEnv, AgentModel, ModelMessage, UiFacade } from '../../../src/
 import { emptyChangeset, untick } from '../../../src/agent/changeset'
 import { AGENT_TOOLS } from '../../../src/agent/tools'
 import { wordsBlock } from '../../../src/bundles/words'
+import { SKILLED } from '../../../src/agent/skills/bundled'
+import { skillsHere } from '../../../src/agent/skills'
 import { serverEnv, type EnvState } from './env'
 import { roleNow, type Role } from './membership'
 import { openAsPerson, type WebConfig } from './person'
@@ -75,6 +77,7 @@ export async function runServerTurn(job: TurnJob, deps: TurnDeps): Promise<Done>
         ...deps.loop,
         // The bundles' words in the map (D-538 step 7), as the app gives them.
         wordsOf: wordsBlock,
+        skillsOf: (installed) => skillsHere(SKILLED, installed),
         turnId: job.turnId,
         ...(deps.signal ? { signal: deps.signal } : {}),
         ...(deps.steer ? { steer: deps.steer } : {}),

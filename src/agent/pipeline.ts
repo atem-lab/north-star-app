@@ -6,21 +6,22 @@
 // writes the plan), `executor` (a big job's steps, once a plan is under way). `reviewer` is named for the later stage
 // (one look at a finished job's result) and has no turn of its own yet. Pure: no React, no Firebase.
 import type { Job } from './job'
-import { parseSkill } from './skills'
+import { parseSkill, type Skill } from './skills'
 import type { Effort } from './openai'
 
 export type Role = 'chat' | 'planner' | 'executor' | 'reviewer'
 const ROLES: Role[] = ['chat', 'planner', 'executor', 'reviewer']
 
 // What is known before a turn runs: the message (a `/skill` is a fact, not a reading of words), the chat's job.
-export type TurnSignals = { message: string; job: Job | null }
+// `skills`: the skills of the bundles here (a plan skill of one plans as the app's do).
+export type TurnSignals = { message: string; job: Job | null; skills?: readonly Skill[] }
 
 // The role of a turn: a job planned or running → its steps (executor); a message starting a plan skill → planner;
 // anything else → chat. A big job asked in plain words starts as chat; once the model calls `plan`, its next turns are
 // the executor's.
 export function roleOf(s: TurnSignals): Role {
   if (s.job && (s.job.status === 'planned' || s.job.status === 'running' || s.job.status === 'paused')) return 'executor'
-  const skill = parseSkill(s.message)
+  const skill = parseSkill(s.message, s.skills)
   if (skill && 'skill' in skill && skill.skill.plan) return 'planner'
   return 'chat'
 }

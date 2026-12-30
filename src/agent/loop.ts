@@ -54,7 +54,9 @@ import { viewOf, type Warning } from './changeset'
 import { notesOf } from '../model/notes'
 import { wrap } from './read/text'
 import { aboutPlanes, markOtherPlanes } from './read/names'
-import { parseSkill, skillGuide, skillNamed, unknownSkillNote, type Skill } from './skills'
+import { bundleSkillLines, NO_BUNDLE_SKILLS, parseSkill, skillAllowsWeb, skillGuide, skillNamed, skillRefuses, unknownSkillNote, type Skill, type SkillsHere } from './skills'
+import { installedOf } from '../model/installed'
+import { usesOf } from '../model/uses'
 import { skillChecks } from './skills/checks'
 import { jobText } from './job'
 import { plural, cut as cutTo } from '../model/words'
@@ -99,6 +101,9 @@ export type TurnOpts = {
   mapBudget?: number
   // The words of the bundles installed, for the map (bundles/words.ts' wordsBlock; the app loads it as a part).
   wordsOf?: MapOpts['wordsOf']
+  // The skills of the bundles installed, and the names of the others' (agent/skills/bundled.ts' skillsHere; the app
+  // loads it as a part). Left out: only the app's skills.
+  skillsOf?: (installed: ReadonlySet<string>) => SkillsHere
   signal?: AbortSignal
   onEvent?: (e: LoopEvent) => void
   // The system prompt (left out: prompt.ts' for the workspace's name).
@@ -398,7 +403,10 @@ export async function runTurn(model: AgentModel, env: AgentEnv, tools: AgentTool
   const viewer = env.actor.role === 'viewer'
   if (viewer) tools = tools.filter((t) => t.kind !== 'write')
   const system = resume?.system ?? opts.system ?? systemPrompt({ workspaceName: ws.workspace?.name, viewer })
-  const map = resume?.map ?? workspaceMap(ws, env.ids, { ...(opts.mapBudget ? { budget: opts.mapBudget } : {}), ...(opts.wordsOf ? { wordsOf: opts.wordsOf } : {}) })
+  // The bundles' skills here (phase 3, founder-bundle.md §7): followed as the app's are, with their limits.
+  const book = opts.skillsOf?.(installedOf(ws, usesOf(ws.workspace))) ?? NO_BUNDLE_SKILLS
+  const skillLines = bundleSkillLines(book.here)
+  const map = resume?.map ?? workspaceMap(ws, env.ids, { ...(opts.mapBudget ? { budget: opts.mapBudget } : {}), ...(opts.wordsOf ? { wordsOf: opts.wordsOf } : {}), ...(skillLines.length ? { skillLines } : {}) })
   // The job (D-328), when there is one, read with where the person is: the model sees its plan every turn.
   const job = resume ? null : env.job?.get()
   const where = resume?.where ?? `${whereAmI(ws, env.ids, env.ui.currentView()).text}${job ? `\n\n${jobText(job)}` : ''}`
@@ -421,10 +429,10 @@ export async function runTurn(model: AgentModel, env: AgentEnv, tools: AgentTool
   // in the history). An unknown `/x` goes to the model as an ordinary message, with a one-line note listing the skills.
   // A plan skill's guide comes again on the turn after its plan (agent-bugs 21: its "on go" steps are for that turn),
   // unless an append-only history still holds it.
-  const skill = parseSkill(userMessage)
-  const kept = resume?.skill ? skillNamed(resume.skill.name) : undefined
-  const active = resume ? (kept ? { skill: kept, rest: resume.skill!.rest } : null) : skill && 'skill' in skill ? skill : !skill ? planSkillBefore(past) : null
-  const guideText = active ? skillGuide(active.skill, active.rest) : skill && 'unknown' in skill ? unknownSkillNote(skill.unknown) : ''
+  const skill = parseSkill(userMessage, book.here)
+  const kept = resume?.skill ? skillNamed(resume.skill.name, book.here) : undefined
+  const active = resume ? (kept ? { skill: kept, rest: resume.skill!.rest } : null) : skill && 'skill' in skill ? skill : !skill ? planSkillBefore(past, book.here) : null
+  const guideText = active ? skillGuide(active.skill, active.rest) : skill && 'unknown' in skill ? unknownSkillNote(skill.unknown, book) : ''
   if (active) {
     agentEnv.skill = active.skill.name
     agentEnv.skillInput = active.rest
@@ -548,7 +556,7 @@ export async function runTurn(model: AgentModel, env: AgentEnv, tools: AgentTool
     try {
       res = await callModel(
         model,
-        { messages, tools: defs, signal, ...(opts.web !== false ? { web: true } : {}), ...(final ? { toolChoice: 'none' as const } : {}) },
+        { messages, tools: defs, signal, ...(opts.web !== false && skillAllowsWeb(active?.skill) ? { web: true } : {}), ...(final ? { toolChoice: 'none' as const } : {}) },
         (delta) => emit({ type: 'text', n, delta }),
         (query) => emit({ type: 'search', n, query }),
       )
@@ -609,6 +617,7 @@ export async function runTurn(model: AgentModel, env: AgentEnv, tools: AgentTool
       let out: { ok: boolean; text: string; usage?: Usage; web?: WebUse }
       if (c.argsError) out = { ok: false, text: `the arguments for ${c.name} didn't parse: ${c.argsError}. Send them again as a JSON object.` }
       else if (!tool) out = { ok: false, text: `there is no tool ${c.name}; the tools are ${[...byName.keys()].join(', ')}` }
+      else if (skillRefuses(active?.skill, c.name)) out = { ok: false, text: skillRefuses(active?.skill, c.name)! }
       else {
         try {
           const r = await tool.run(agentEnv, c.args ?? {})
@@ -725,11 +734,11 @@ const CHECKS_NOTE = (name: string, found: Warning[]) =>
 
 // The plan skill (or one that `follows`) the person's last message started, when this message isn't a skill of its own: its `go` (or a note
 // on its plan) is the turn its "on go" steps are for.
-function planSkillBefore(past: ModelMessage[]): { skill: Skill; rest: string } | null {
+function planSkillBefore(past: ModelMessage[], more: readonly Skill[]): { skill: Skill; rest: string } | null {
   for (let i = past.length - 1; i >= 0; i--) {
     const m = past[i]
     if (m.role !== 'user' || m.content.startsWith(STEER_HEAD)) continue
-    const s = parseSkill(m.content)
+    const s = parseSkill(m.content, more)
     return s && 'skill' in s && (s.skill.plan || s.skill.follows) ? s : null
   }
   return null

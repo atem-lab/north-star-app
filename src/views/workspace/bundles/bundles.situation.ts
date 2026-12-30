@@ -33,6 +33,33 @@ const paneName = (s: S) => s.read(() => document.querySelector('[data-type-pane]
 
 const situations: Situation[] = [
   {
+    name: 'a bundle’s skills come slowly to its page',
+    system: 'bundles',
+    page: 'workspace',
+    path: '/workspaces/pazar?page=bundles&bundle=founder',
+    given: { faults: ['code:their skills:slow:3000'] },
+    sees: 'Test an idea’s page whole at once, its types and words; its skills join under them when they come.',
+    steps: async (s) => {
+      await s.sees('segment', 2500)
+    },
+    covers: ['part:bundles: their skills:waits'],
+    from: 'D-538',
+  },
+  {
+    name: 'a bundle’s skills can’t come to its page',
+    system: 'bundles',
+    page: 'workspace',
+    path: '/workspaces/pazar?page=bundles&bundle=founder',
+    given: { faults: ['code:their skills:fails'] },
+    sees: 'Test an idea’s page as ever, with no skills; nothing says so. The agent reads a skill of it as a plain message.',
+    steps: async (s) => {
+      await s.sees('segment', 8000)
+      s.check('nothing should say the skills failed', !(await s.read(() => /didn’t (come|open)|couldn’t/.test(document.body.innerText))))
+    },
+    covers: ['part:bundles: their skills:fails'],
+    from: 'D-538',
+  },
+  {
     name: 'bundles: beside the canvas, the list',
     system: 'cards',
     page: 'workspace',

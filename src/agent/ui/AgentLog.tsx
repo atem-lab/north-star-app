@@ -29,6 +29,7 @@ import { agentUi } from '../ui'
 import { NotesDiff } from './AgentMemory'
 import styles from './Agent.module.css'
 import { skillChip } from './SkillMenu'
+import { useBundleSkills } from './useBundleSkills'
 import { Checkbox } from '../../ui/primitives/Checkbox'
 import { Button } from '../../ui/primitives/Button'
 import { ButtonGroup } from '../../ui/primitives/ButtonGroup'
@@ -93,7 +94,7 @@ export function PaySwitch() {
 // The person's message, a skill named at its start shown as a chip (`/gaps`), the rest in their words.
 function YouText({ text }: { text: string }) {
   const { words, about } = splitAbout(text)
-  const chip = skillChip(words)
+  const chip = skillChip(words, useBundleSkills())
   const cards = about.length > 0 && (
     <span className={styles.aboutSent}>
       {about.map((c) => (

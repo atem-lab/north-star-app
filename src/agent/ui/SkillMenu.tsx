@@ -7,6 +7,7 @@ import { PromptList } from '../../ui/patterns/PromptList'
 import type { PromptEntry } from '../../ui/foundation/promptModel'
 import { usePromptPick } from '../../ui/foundation/usePromptPick'
 import { SKILLS, type Skill } from '../skills'
+import { useBundleSkills } from './useBundleSkills'
 import styles from './Agent.module.css'
 
 const GROUPS: [Skill['group'], string][] = [
@@ -22,22 +23,27 @@ const typedName = (text: string): string | null => {
   return m ? m[1].toLowerCase() : null
 }
 
-// Nothing typed: in the order the list draws them, group by group, so ↑↓ step down the rows as seen (agent-bugs 9).
+// Nothing typed: in the order the list draws them, group by group, so ↑↓ step down the rows as seen (agent-bugs 9);
+// the skills of the bundles here after the app's, each bundle a group (D-538 phase 3).
 const GROUPED = GROUPS.flatMap(([g]) => SKILLS.filter((s) => s.group === g))
+// The heading a skill sits under: its group, or its bundle's name.
+const headOf = (s: Skill) => s.group ?? s.bundle?.name ?? ''
 
-export function matchSkills(q: string): Skill[] {
-  if (!q) return GROUPED
-  const starts = SKILLS.filter((s) => s.name.startsWith(q))
+export function matchSkills(q: string, more: readonly Skill[] = []): Skill[] {
+  if (!q) return more.length ? [...GROUPED, ...more] : GROUPED
+  const all = [...SKILLS, ...more]
+  const starts = all.filter((s) => s.name.startsWith(q))
   // One letter puts the names it starts first (D-222), the rest after; more letters narrow, by names, then (from three
   // letters) by summaries.
-  if (q.length === 1) return [...starts, ...SKILLS.filter((s) => !starts.includes(s))]
-  return [...starts, ...SKILLS.filter((s) => !starts.includes(s) && (s.name.includes(q) || (q.length >= 3 && s.summary.toLowerCase().includes(q))))]
+  if (q.length === 1) return [...starts, ...all.filter((s) => !starts.includes(s))]
+  return [...starts, ...all.filter((s) => !starts.includes(s) && (s.name.includes(q) || (q.length >= 3 && s.summary.toLowerCase().includes(q))))]
 }
 
 export function useSkillMenu(text: string, setText: (t: string) => void) {
   const q = typedName(text)
   const [closed, setClosed] = useState<string | null>(null)
-  const list = useMemo(() => (q === null ? [] : matchSkills(q)), [q])
+  const more = useBundleSkills()
+  const list = useMemo(() => (q === null ? [] : matchSkills(q, more)), [q, more])
   const open = q !== null && closed !== text && list.length > 0
   const pick = useCallback(
     (s: Skill | undefined) => {
@@ -60,7 +66,7 @@ function SkillList({ q, list, at, onPick, onHover }: { q: string; list: Skill[];
     const out: PromptEntry[] = []
     let group = ''
     for (const s of list) {
-      if (!q && s.group !== group) out.push({ key: `#${(group = s.group)}`, heading: s.group })
+      if (!q && headOf(s) !== group) out.push({ key: `#${(group = headOf(s))}`, heading: group })
       out.push({ key: s.name, label: s.name, glyph: '/', tone: 'var(--accent-cyan)', meta: s.usage, sub: s.summary, onSelect: () => onPick(s) })
     }
     return out
@@ -82,9 +88,9 @@ function SkillList({ q, list, at, onPick, onHover }: { q: string; list: Skill[];
   )
 }
 
-// A skill named at the start of a message, for the chip in the person's message.
-export function skillChip(text: string): { name: string; rest: string } | null {
+// A skill named at the start of a message, for the chip in the person's message. `more`: the bundles' here.
+export function skillChip(text: string, more: readonly Skill[] = []): { name: string; rest: string } | null {
   const m = /^\s*\/([a-z][a-z-]*)\b(?![/.])\s*([\s\S]*)$/i.exec(text)
-  if (!m || !SKILLS.some((s) => s.name === m[1].toLowerCase())) return null
+  if (!m || ![...SKILLS, ...more].some((s) => s.name === m[1].toLowerCase())) return null
   return { name: m[1].toLowerCase(), rest: m[2] }
 }

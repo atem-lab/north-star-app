@@ -36,8 +36,9 @@ const SYMBOL_LEGEND =
 const ID_LEGEND =
   'Ids (stable in this chat; a title works too): c card · p piece · x text · t task · d document · k canvas · u person · e link · v evidence · f competitor feature · r row of a list inside a card · m comment thread'
 
-// `wordsOf`: the words of the bundles installed, as lines (bundles/words.ts' wordsBlock).
-export type MapOpts = { budget?: number; wordsOf?: (installed: ReadonlySet<string>) => string[] }
+// `wordsOf`: the words of the bundles installed, as lines (bundles/words.ts' wordsBlock). `skillLines`: their skills,
+// as lines (agent/skills' bundleSkillLines; the loop has them already).
+export type MapOpts = { budget?: number; wordsOf?: (installed: ReadonlySet<string>) => string[]; skillLines?: readonly string[] }
 
 export function workspaceMap(ws: ReadWs, ids: Ids, o: MapOpts = {}): string {
   ws = clean(ws)
@@ -65,6 +66,7 @@ function render(ws: ReadWs, ids: Ids, L: Level, o: MapOpts): string {
   // What the bundles installed here mean by their own words (D-538 step 7): a person's `segment` read as the team's.
   // Given by the caller (bundles/words.ts' wordsBlock): the bundles' files stay out of the workspace's code.
   if (o.wordsOf) out.push(...o.wordsOf(installedOf(ws, usesOf(ws.workspace))))
+  if (o.skillLines) out.push(...o.skillLines)
   if (people.length) out.push(`People: ${people.map((u) => `${ids.short('person', u)} ${d.names.get(u) ?? u}${roles[u] ? ` (${roles[u]})` : ''}`).join(' · ')}`)
   out.push(
     `Holds: ${[count(ws.canvases.length, 'canvas', 'canvases'), count(ws.pieces.length, 'piece'), count(ws.cards.length, 'card'), count(ws.edges.length, 'link'), count(tasksShown, 'task'), count(ws.labels.length, 'text'), count(ws.documents.length, 'document'), count(ws.threads.length, 'comment thread')].join(' · ')}`,

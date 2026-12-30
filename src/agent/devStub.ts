@@ -38,7 +38,8 @@ import { clean, derive } from './read/derive'
 import { kindOfPiece } from '../model/pieces'
 import { canvasOf } from '../model/canvases'
 import { viewOf } from './changeset'
-import { parseSkill } from './skills'
+import { bundleSkillsOf, parseSkill } from './skills'
+import { SKILLED } from './skills/bundled'
 import { skillOfPlan, skillStep } from './devStubSkills'
 import { STEER_HEAD } from './loop'
 import { isResearcher } from './stubModel'
@@ -76,7 +77,7 @@ export function pickScript(ask: string, before = ''): Script {
   if (/^\s*job demo\b/.test(a) || /^(the changes were applied \(\d+\)\. |the preview holds the steps so far and waits until every step is done\. )?go on with step \d+/.test(a)) return 'job'
   if (before.includes(JOB_MARK) && /^\s*(go|yes|ok|okay|do it|go ahead|sure)\b/.test(a)) return 'job'
   // S17: a `/` command, or "go"/"yes" after a skill's plan (devStubSkills.ts).
-  const sk = parseSkill(ask)
+  const sk = parseSkill(ask, bundleSkillsOf(SKILLED))
   if (sk && 'skill' in sk) return 'skill'
   if (skillOfPlan(before) && /^\s*(go|yes|ok|okay|do it|go ahead|sure)\b/.test(a)) return 'skill'
   if (before.includes(PLAN_MARK) && /^\s*(go|yes|ok|okay|do it|go ahead|sure)\b/.test(a)) return 'go'
@@ -205,7 +206,7 @@ function nextStep(env: Env, ask: string, step: number, results: { name: string; 
     return { answer: `Step ${n} of ${JOB_STEPS.length} is in the preview${made ? `: ${made} ${titleOf(env, made)}` : ''}. ${oneAtEnd ? (n < JOB_STEPS.length ? 'I go on with the next step; the preview waits till every step is in.' : 'Every step is in: apply it as one undo step.') : 'Apply it and I go on with the next step.'}` }
   }
   if (kind === 'skill') {
-    const p = parseSkill(ask)
+    const p = parseSkill(ask, bundleSkillsOf(SKILLED))
     // /ask is the question script on what follows it.
     if (p && 'skill' in p && p.skill.name === 'ask') return nextStep(env, p.rest || 'what is here', step, results, before, canWrite)
     return skillStep(env, ask, step, results, before, canWrite)

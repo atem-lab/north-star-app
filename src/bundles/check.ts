@@ -6,6 +6,7 @@ import { OWN_TYPE_ID_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPES_PER
 import { BUNDLE_ID, BUNDLE_VERSION_FORM } from '../model/installed'
 import type { CardTypeDoc } from '../model/ownTypes'
 import { appTypes, BUNDLE_OWNERS, typeDocsOf, type BundleData } from './format'
+import { SKILL_METHODS, SKILL_REACH, SKILL_READS, type BundleSkills } from './skills'
 import { SETUP_KINDS } from './setups'
 import { SCALES } from '../model/scales'
 import { CELL_KINDS, OWN_KINDS, UNFOLDS } from '../model/shapes'
@@ -163,4 +164,42 @@ export function checkBundle(raw: unknown, others: ReadonlyMap<string, readonly s
           problems.push(`${doc.name}'s ${k} is not as a card type keeps it`)
   }
   return problems.length ? { bundle: null, problems } : { bundle, problems }
+}
+
+// A bundle's skills (phase 3, its `<id>.skills.json`): each a name of its own (never one of `taken`: the app's and
+// other bundles'), what it is for, its steps, the app's methods it loads and the tools it names, nothing else. A guide
+// is text the agent follows, so its size is held as a type's is.
+const SKILLS_MAX = 12
+const SKILL_STEPS_MAX = 8
+const SKILL_STEP_MAX = 700
+const SKILL_NAME = /^[a-z][a-z-]{1,23}$/
+const SKILL_KEYS = ['name', 'summary', 'usage', 'when', 'steps', 'methods', 'tools', 'plan', 'follows', 'makes']
+const SKILL_TOOLS = new Set<string>([...Object.keys(SKILL_REACH), ...SKILL_READS])
+export function checkSkills(raw: unknown, bundle: string, taken: ReadonlySet<string> = new Set()): { skills: BundleSkills | null; problems: string[] } {
+  const problems: string[] = []
+  const said = (ok: boolean, what: string) => ok || problems.push(what)
+  if (!isObj(raw)) return { skills: null, problems: ['a bundle\'s skills are an object'] }
+  for (const k of Object.keys(raw)) said(k === 'bundle' || k === 'skills', `"${k}" is not part of a bundle's skills`)
+  said(raw.bundle === bundle, `its skills say they are ${String(raw.bundle)}'s, not ${bundle}'s`)
+  const list = raw.skills
+  if (!Array.isArray(list) || list.length > SKILLS_MAX) return { skills: null, problems: [...problems, `skills is a list of at most ${SKILLS_MAX}`] }
+  const seen = new Set<string>()
+  list.forEach((s, i) => {
+    const where = isObj(s) && typeof s.name === 'string' ? `/${s.name}` : `skill ${i + 1}`
+    if (!isObj(s)) return void said(false, `${where} is an object`)
+    for (const k of Object.keys(s)) said(SKILL_KEYS.includes(k), `${where} has "${k}", which a skill hasn't`)
+    const name = typeof s.name === 'string' ? s.name : ''
+    said(SKILL_NAME.test(name), `${where}'s name is 2–24 small letters and dashes`)
+    said(!taken.has(name) && !seen.has(name), `${where} is a skill's name already`)
+    seen.add(name)
+    said(text(s.summary, 100), `${where}'s summary is one line of at most 100 letters`)
+    said(s.usage === undefined || text(s.usage, 40), `${where}'s usage is at most 40 letters`)
+    said(text(s.when, 400), `${where}'s when is at most 400 letters`)
+    said(Array.isArray(s.steps) && s.steps.length > 0 && s.steps.length <= SKILL_STEPS_MAX && s.steps.every((x) => text(x, SKILL_STEP_MAX)), `${where} has 1–${SKILL_STEPS_MAX} steps of at most ${SKILL_STEP_MAX} letters`)
+    said(s.methods === undefined || (Array.isArray(s.methods) && s.methods.every((m) => (SKILL_METHODS as readonly unknown[]).includes(m))), `${where}'s methods are the app's: ${SKILL_METHODS.join(', ')}`)
+    said(s.tools === undefined || (Array.isArray(s.tools) && s.tools.every((t) => typeof t === 'string' && SKILL_TOOLS.has(t)) && new Set(s.tools).size === s.tools.length), `${where} names tools of the agent's, each once`)
+    for (const k of ['plan', 'follows'] as const) said(s[k] === undefined || s[k] === true, `${where}'s ${k} is true or left out`)
+    said(s.makes === undefined || s.makes === 'document', `${where} makes a document or nothing`)
+  })
+  return problems.length ? { skills: null, problems } : { skills: raw as unknown as BundleSkills, problems }
 }
