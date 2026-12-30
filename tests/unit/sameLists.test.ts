@@ -8,7 +8,7 @@ import { CURRENCIES } from '../../src/model/values'
 import { USE_IDS, AVAILABILITIES, CELL_KINDS, CONFIDENCES, DOC_COLS, DOC_KINDS, EVIDENCE_KINDS, TOTALS_AS, TOTALS_AT } from '../../src/model/shapes'
 import { TYPE_OF_COLLECTION, WS_COLLECTIONS } from '../../src/model/fromDocs'
 import { typeDef } from '../../src/model/cardTypes'
-import { OWN_TONES, TYPE_ICONS, ownTypeDef, type CardTypeDoc } from '../../src/model/ownTypes'
+import { TYPE_TONES, TYPE_ICONS, ownTypeDef, type CardTypeDoc } from '../../src/model/ownTypes'
 import { cleanCanvas, cleanCard, cleanCardType, cleanCell, cleanComparison, cleanCompetitorFeature, cleanEdge, cleanEvidence, cleanLabel, cleanOwnCard, cleanPiece, cleanPlace, cleanSpot, cleanTask, type Ids, type Raw } from '../../src/model/clean'
 import { toCardsDoc, toItemDoc } from '../../src/model/cardMove'
 import { KEPT } from '../../src/ops/validate'
@@ -46,7 +46,7 @@ const VALUES: [string, readonly string[], string[][]][] = [
   ['DOC_KINDS', DOC_KINDS, [words(rules.match(/d\.kind in \[([^\]]*)\]\s*&& isText\(d\.title/)?.[1] ?? ''), words(rules.match(/t\.kinds\.toSet\(\)\.hasOnly\(\[([^\]]*)\]/)?.[1] ?? '')]],
   ['DOC_COLS', DOC_COLS, isIn('t.sort.col')],
   ['ALL_TYPES', ALL_TYPES, isIn('d.type')],
-  ['OWN_TONES', OWN_TONES, matchesOneOf('d.tone')],
+  ['TYPE_TONES', TYPE_TONES, matchesOneOf('d.tone')],
   ['TYPE_ICONS', TYPE_ICONS, matchesOneOf('d.icon')],
   ['USE_IDS', USE_IDS, [words(rules.match(/d\.uses\.hasOnly\(\[([^\]]*)\]\)/)?.[1] ?? '')]],
   ['CURRENCIES', CURRENCIES, isIn('d.currency')],

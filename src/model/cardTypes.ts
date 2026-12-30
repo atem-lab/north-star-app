@@ -125,8 +125,6 @@ export type CardTypeDef = {
   icon: string
   // The `+` menu's letter (a package's starts picking the cards it will hold, D-239).
   letter: string
-  // Its letter in a canvas's summary string (model/summary.ts, firestore.rules `validSummary`).
-  code: string
   // What it is and when to make one: the `+` menu's guide, the lessons, the agent (§7.1).
   meaning: string
   role?: TypeRole
@@ -273,7 +271,6 @@ export function unknownType(id: string): CardTypeDef {
       tone: 'var(--fg-dim)',
       icon: 'star',
       letter: '',
-      code: 'i',
       meaning: 'A card whose type is no longer in this workspace: give it another type, or delete it.',
       fixed: false,
       collection: OWN_CARDS,

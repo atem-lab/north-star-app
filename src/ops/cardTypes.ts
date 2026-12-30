@@ -348,7 +348,8 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
     if (plural !== (had.plural ?? '')) patch.plural = plural || DELETE
   }
   if (args.tone !== undefined) {
-    if (!(OWN_TONES as readonly string[]).includes(String(args.tone))) refuse(UPDATE, `${String(args.tone)} isn't one of the own colours`, `one of ${OWN_TONES.join(', ')}`)
+    // A bundle's colour a type has is kept; never given to one that hasn't it.
+    if (!(OWN_TONES as readonly string[]).includes(String(args.tone)) && args.tone !== had.tone) refuse(UPDATE, `${String(args.tone)} isn't one of the own colours`, `one of ${OWN_TONES.join(', ')}`)
     if (args.tone !== had.tone) patch.tone = args.tone
   }
   if (args.icon !== undefined) {

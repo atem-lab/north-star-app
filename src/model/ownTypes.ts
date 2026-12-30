@@ -20,6 +20,11 @@ import { ID_MAX, OWN_FACE_FOOT_MAX, OWN_FACE_ROWS_MAX, OWN_LINKS_MAX, OWN_LIST_F
 // The colours a workspace's types take (D-499: six of their own, the six's stay theirs), as tokens (`--type-<tone>`).
 export const OWN_TONES = ['gold', 'lime', 'fuchsia', 'sand', 'slate', 'chalk'] as const
 export type OwnTone = (typeof OWN_TONES)[number]
+// The colours of Test an idea's first types (D-498, `--type-customer`…), which a bundle's file may give its types (D-538
+// phase 4): kept on a type once given, never offered for one being made.
+export const BUNDLE_TONES = ['customer', 'problem', 'competitor', 'idea', 'feature', 'package'] as const // kit-ok: colours' names (--type-*), not types
+// Every colour a type may have as stored.
+export const TYPE_TONES: readonly string[] = [...OWN_TONES, ...BUNDLE_TONES]
 
 // A field of a workspace's type: text, long text, a number, a choice of a few values (§4.1's first kinds), a date or
 // money (D-536: kept as `YYYY-MM-DD` and as a number in the workspace's currency, values.ts), several values and a web
@@ -240,7 +245,7 @@ export function pluralOf(name: string): string {
   return `${name}${end('s')}`
 }
 
-const toneOf = (t: string): OwnTone => ((OWN_TONES as readonly string[]).includes(t) ? (t as OwnTone) : 'chalk')
+const toneOf = (t: string): string => (TYPE_TONES.includes(t) ? t : 'chalk')
 
 // Its fields as read: only from a list, each with a key the app could have made (once) and a label, the label and a
 // choice's values held to their limits on one line, a choice's value once. Anything else (a crafted write) is left out.
@@ -398,8 +403,6 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     tone: `var(--type-${toneOf(d.tone)})`,
     icon: isTypeIcon(d.icon) ? d.icon : 'star',
     letter: '',
-    // A canvas's picture draws it as a card with no letter of its own (summary.ts reads an unknown letter as an idea's).
-    code: 'i',
     meaning: kept(d.meaning, OWN_TYPE_MEANING_MAX),
     ...((OWN_ROLES as readonly unknown[]).includes(d.role) ? { role: d.role as OwnRole } : {}),
     fixed: false,

@@ -8,7 +8,6 @@ import { useEffect, useRef } from 'react'
 import { CARD_UNITS, type Summary } from '../../model/summary'
 import { tokenPx, tokenText } from '../../styles/cssToken'
 import { useTheme } from '../../state/theme'
-import { CARD_TONE } from '../../ui/foundation/cardTone'
 import { PIECE_TONE } from '../../ui/foundation/pieceTone'
 import { DUR } from '../../ui/foundation/motionTokens'
 import styles from './WorkspacePicture.module.css'
@@ -25,13 +24,13 @@ const SAMPLE: Summary = {
     { kind: 'table', x: 620, y: 380, w: 380, h: 180 },
   ],
   cards: [
-    { piece: 0, type: 'idea', x: 0, y: 0 },
-    { piece: 0, type: 'idea', x: 13, y: 0 },
-    { piece: 0, type: 'idea', x: 26, y: 0 },
-    { piece: 0, type: 'idea', x: 0, y: 8 },
-    { piece: 0, type: 'idea', x: 13, y: 8 },
-    { piece: 0, type: 'idea', x: 0, y: 16 },
-    { piece: 0, type: 'idea', x: 26, y: 12 },
+    { piece: 0, tone: 'var(--type-idea)', x: 0, y: 0 },
+    { piece: 0, tone: 'var(--type-idea)', x: 13, y: 0 },
+    { piece: 0, tone: 'var(--type-idea)', x: 26, y: 0 },
+    { piece: 0, tone: 'var(--type-idea)', x: 0, y: 8 },
+    { piece: 0, tone: 'var(--type-idea)', x: 13, y: 8 },
+    { piece: 0, tone: 'var(--type-idea)', x: 0, y: 16 },
+    { piece: 0, tone: 'var(--type-idea)', x: 26, y: 12 },
   ],
 }
 
@@ -143,7 +142,7 @@ function paint(cv: HTMLCanvasElement, summary: Summary | null, wantSample: boole
             g.fillRect(cx, cy, cw, ch)
             continue
           }
-          g.fillStyle = tokenText(varName(CARD_TONE[c.type]))
+          g.fillStyle = tokenText(varName(c.tone))
           g.globalAlpha = base * 0.28
           g.fillRect(cx, cy, cw, ch)
           g.globalAlpha = base

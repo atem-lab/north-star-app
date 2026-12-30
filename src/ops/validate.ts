@@ -11,7 +11,7 @@
 import { USE_IDS } from '../model/shapes'
 import { CARD_COLLECTION, CARD_TYPES, type AnyType } from '../model/cards'
 import { matchedList, typeDef, typeCan, typesInOrder } from '../model/cardTypes'
-import { isOwnTypeId, listOf, matchedListOf, OWN_LIST, OWN_TONES, ROW_NAME, type CardTypeDoc } from '../model/ownTypes'
+import { isOwnTypeId, listOf, matchedListOf, OWN_LIST, TYPE_TONES, ROW_NAME, type CardTypeDoc } from '../model/ownTypes'
 import { isInstalled } from '../model/installed'
 import { CANVAS } from '../model/labels'
 import { MAIN } from '../model/canvases'
@@ -320,7 +320,7 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
       if (!type || !listOf(type)) ref(`its card ${String(d.cardId)} is of a type with no list inside`, 'switch on a list for its type first (update_card_type list)')
     }
   } else if (coll === 'cardTypes') {
-    if (!isOwnTypeId(d.id) || typeof d.name !== 'string' || !(OWN_TONES as readonly string[]).includes(String(d.tone))) problems.push({ message: 'a card type needs a ct- id, a name and one of the own colours', fix: 'use create_card_type' })
+    if (!isOwnTypeId(d.id) || typeof d.name !== 'string' || !TYPE_TONES.includes(String(d.tone))) problems.push({ message: 'a card type needs a ct- id, a name and one of the own colours', fix: 'use create_card_type' })
   } else if (coll === 'bundles') {
     if (!isInstalled(d)) problems.push({ message: 'a bundle installed says its version, its owner, the ids its types got, when and by whom', fix: 'use install_bundle' })
   }

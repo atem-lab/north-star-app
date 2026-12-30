@@ -14,7 +14,7 @@ import { FIELD_KIND_SAID, sampleCard } from '../../../model/typeSample'
 import { PlaneCard } from '../cards/PlaneCard'
 import { factsOf } from '../../../model/cardFacts'
 import { CARD, CARD_WIDE_W } from '../../../model/cards'
-import { FIELD_PLACES, ROW_FIELD_KINDS, fieldsMax, listOf, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TESTED_ROLES, matchedListOf, ownTypeDef, givenFields, PLAN_KEYS, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
+import { FIELD_PLACES, ROW_FIELD_KINDS, fieldsMax, listOf, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TYPE_TONES, TESTED_ROLES, matchedListOf, ownTypeDef, givenFields, PLAN_KEYS, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
 import { TypeIcon } from '../../../ui/icons/types'
 import { TypeMark } from '../cards/TypeMark'
 import { COUNT_WORDS_MAX, OWN_COUNTS_MAX, OWN_FACE_FOOT_MAX, OWN_FACE_ROWS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPES_MAX } from '../../../model/limits'
@@ -76,7 +76,7 @@ type OwnCards = readonly { id?: string; type: string; values?: Record<string, un
 type OwnRows = readonly { cardId: string; values: Record<string, unknown>; ours?: string }[]
 
 const KIND_OPTIONS: readonly OwnFieldKind[] = OWN_FIELD_KINDS
-const TONE_OF = Object.fromEntries(OWN_TONES.map((t) => [t, `var(--type-${t})`])) as Record<(typeof OWN_TONES)[number], string>
+const TONE_OF = Object.fromEntries(TYPE_TONES.map((t) => [t, `var(--type-${t})`])) as Record<string, string>
 
 // A type shown (D-538 step 3: here and in Bundles' place, BundlesPlace.tsx's type pane): read, or, given its stored doc
 // and `change`, changed in place, one undo step each; a live card of it beside (under it when `stacked`).
@@ -268,7 +268,9 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, remove }: { d
   const fields: FieldShown[] = def.fields.filter((f) => !f.given).map((f) => ({ key: f.key, label: f.label, kind: f.kind as OwnFieldKind, show: placeOf(f.key), ...(def.face.looks?.[f.key] ? { look: def.face.looks[f.key] } : {}), ...(f.kind === 'choice' || f.kind === 'choices' ? { options: f.options ?? [] } : {}) }))
   // What's typed in it as stored, read safely (a crafted write may hold anything).
   const plural = typeof doc.plural === 'string' ? doc.plural : ''
-  const tone = (OWN_TONES as readonly string[]).includes(doc.tone) ? (doc.tone as (typeof OWN_TONES)[number]) : undefined
+  const tone = TYPE_TONES.includes(doc.tone) ? doc.tone : undefined
+  // The own colours, and a bundle's this type has (D-538 phase 4: Test an idea's customer keeps its own).
+  const tones: readonly string[] = tone && !(OWN_TONES as readonly string[]).includes(tone) ? [tone, ...OWN_TONES] : OWN_TONES
   // A field deleted: at once when no card holds a value in it (undo brings it back), else asked first.
   const drop = (i: number) => {
     const f = fields[i]
@@ -334,7 +336,7 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, remove }: { d
           <CommitField line label="Its name for many" placeholder={def.plural} maxLength={OWN_TYPE_NAME_MAX} value={plural} onSave={(v) => change({ plural: v })} />
         </Row>
         <Row label="colour">
-          <Choice label="Its colour" bare boxed options={OWN_TONES} tones={TONE_OF} value={tone} onChange={(tone) => change({ tone })} />
+          <Choice label="Its colour" bare boxed options={tones} tones={TONE_OF} value={tone} onChange={(tone) => change({ tone })} />
         </Row>
         <Row wide label="sign" hint="On its small card in the + menu, nowhere else.">
           <span className={styles.icons} role="group" aria-label="Its sign">

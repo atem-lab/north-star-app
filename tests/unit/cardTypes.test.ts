@@ -24,25 +24,25 @@ describe('the Founder pack', () => {
 
   it('keeps where each type is stored, named and coloured as before the pack', () => {
     // What the app had written out per type before phase 1 (cards.ts, cardTone.ts, cardName.ts, CardPanel.tsx,
-    // summary.ts); the app reads all of them from the pack now.
-    const was: Record<AnyType, [string, string, string, string, string, string]> = {
-      customer: ['customers', 'title', 'body', 'Who are they?', 'What do they do all day?', 'c'],
-      problem: ['problems', 'title', 'body', 'What hurts?', 'How often, and what does it cost them?', 'p'],
-      competitor: ['competitors', 'name', 'notes', 'Who else does it?', 'What stands out about them?', 'r'],
-      idea: ['ideas', 'title', 'body', "What's the thought?", "What's the thought behind it?", 'i'],
-      feature: ['features', 'title', 'body', 'What does it do?', 'What does it do, and for whom?', 'f'],
-      package: ['packages', 'title', 'body', 'What does this piece deliver?', 'What it delivers, and what it bets on.', 'k'],
+    // summary.ts, which draws a card by its colour since D-538 phase 4); the app reads all of them from the pack now.
+    const was: Record<AnyType, [string, string, string, string, string]> = {
+      customer: ['customers', 'title', 'body', 'Who are they?', 'What do they do all day?'],
+      problem: ['problems', 'title', 'body', 'What hurts?', 'How often, and what does it cost them?'],
+      competitor: ['competitors', 'name', 'notes', 'Who else does it?', 'What stands out about them?'],
+      idea: ['ideas', 'title', 'body', "What's the thought?", "What's the thought behind it?"],
+      feature: ['features', 'title', 'body', 'What does it do?', 'What does it do, and for whom?'],
+      package: ['packages', 'title', 'body', 'What does this piece deliver?', 'What it delivers, and what it bets on.'],
     }
     for (const id of ALL_TYPES) {
       const t = typeDef(id)
-      expect([t.collection, t.titleKey, t.notesKey, t.placeholder, t.notesHint, t.code], id).toEqual(was[id])
+      expect([t.collection, t.titleKey, t.notesKey, t.placeholder, t.notesHint], id).toEqual(was[id])
       expect(t.tone).toBe(`var(--type-${id})`)
       expect(t.plural).toBe(`${id}s`)
       expect([CARD_COLLECTION[id], titleField(id), CARD_TONE[id], CARD_PLACEHOLDER[id]]).toEqual([t.collection, t.titleKey, t.tone, t.placeholder])
     }
   })
 
-  it('has one letter and one code each, and a role from the list', () => {
+  it('has one letter each, and a role from the list', () => {
     // The `+` menu's letters as they were (c, r, o, i, f; k for a package).
     expect(typesInOrder().map((t) => t.letter).join('')).toBe('croifk')
     for (const t of typesInOrder()) expect(TYPE_ROLES).toContain(t.role)

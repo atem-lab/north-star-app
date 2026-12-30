@@ -369,7 +369,8 @@ service cloud.firestore {
     }
 
     // A workspace's own card type (D-502, src/model/ownTypes.ts, docs/specs/card-types.md §5.1): its name, colour (one of
-    // the six own tones, D-499), meaning and fields; the id is the type's (`ct-…`).
+    // the six own tones, D-499, or one of Test an idea's six a bundle gives, D-538 phase 4), meaning and fields; the id is
+    // the type's (`ct-…`).
     // Written for what a rule may cost (Firestore evaluates at most 1000 expressions a request, and a type with 24
     // fields comes close): one regex where a list of words would be one expression each, no helper calls. Its name
     // and plural never blank (only spaces neither); its id the path's.
@@ -379,7 +380,7 @@ service cloud.firestore {
         && (!('plural' in d) || (d.plural is string && d.plural.size() <= 30 && d.plural.trim().size() > 0))
         // `matches` on anything but text is an error, and an error refuses: no `is string` before it (room in what a rule
         // may cost, R2).
-        && d.tone.matches('gold|lime|fuchsia|sand|slate|chalk')
+        && d.tone.matches('gold|lime|fuchsia|sand|slate|chalk|customer|problem|competitor|idea|feature|package')
         && (!('icon' in d) || (d.icon.matches('star|coin|scale|flag|warn|box|truck|people|building|chart|target|beaker|calendar|bolt|leaf|key|shield|pin|chat|puzzle|bulb|stack')))
         && d.get('meaning', '') is string && d.get('meaning', '').size() <= 300
         && (!('fields' in d) || validTypeFields(d.fields))

@@ -11,14 +11,18 @@ export type SummaryDoc = { by: string; at: number; n: number; pieces: string; ca
 // Drawn: boxes in 0–1000 of the pieces' bounding box; cards from their plane's first card, in tenths of a card's width
 // (a card is 10 × 5 of them).
 export type SummaryPiece = { kind: PieceKind; x: number; y: number; w: number; h: number }
-export type SummaryCard = { piece: number; type: AnyType; x: number; y: number }
+// A card by its colour (a token, `var(--type-idea)`), never its type: the workspaces page knows no workspace's types.
+export type SummaryCard = { piece: number; tone: string; x: number; y: number }
 export type Summary = { pieces: SummaryPiece[]; cards: SummaryCard[]; n: number; at: number }
 
 const KIND: Record<PieceKind, string> = { plane: 'p', matrix: 'm', table: 't', documents: 'd', media: 'o', kanban: 'k', timeline: 'l' }
-// A type's letter in the string, from its definition (D-499).
-const TYPE = typeMap((t) => t.code)
+// A card's letter in the string is its colour's (D-538 phase 4): every type's tone has one, the six's as they were
+// written before (c p r i f k), the six own tones after; one with none, or a type not there, an idea's.
+const TONE_LETTER: Record<string, string> = { customer: 'c', problem: 'p', competitor: 'r', idea: 'i', feature: 'f', package: 'k', gold: 'g', lime: 'l', fuchsia: 'u', sand: 's', slate: 't', chalk: 'h' } // kit-ok: colours' names (--type-*), not types
+const TONE = typeMap((t) => t.tone)
+const letterOf = (type: AnyType) => TONE_LETTER[/--type-([a-z]+)/.exec(TONE[type] ?? '')?.[1] ?? ''] ?? 'i'
 const KIND_OF = Object.fromEntries(Object.entries(KIND).map(([k, v]) => [v, k])) as Record<string, PieceKind>
-const TYPE_OF = Object.fromEntries(Object.entries(TYPE).map(([k, v]) => [v, k])) as Record<string, AnyType>
+const TONE_OF = Object.fromEntries(Object.entries(TONE_LETTER).map(([k, v]) => [v, `var(--type-${k})`])) as Record<string, string>
 
 // What the rules allow in either string (firestore.rules `validSummary`).
 export const SUMMARY_CHARS = /^[a-z0-9 ;]*$/
@@ -51,7 +55,7 @@ export function makeSummary(pieces: Box[], cards: Pick<Card, 'type' | 'pieceId' 
   for (const [i, list] of [...byPlane].sort((a, b) => a[0] - b[0])) {
     const cx0 = Math.min(...list.map((s) => s.x)), cy0 = Math.min(...list.map((s) => s.y))
     const q = (v: number) => Math.max(0, Math.min(999, Math.round(v / unit)))
-    for (const s of list) out.push(`${i} ${TYPE[s.type] ?? 'i'} ${q(s.x - cx0)} ${q(s.y - cy0)}`)
+    for (const s of list) out.push(`${i} ${letterOf(s.type)} ${q(s.x - cx0)} ${q(s.y - cy0)}`)
   }
   let cardStr = out.slice(0, SUMMARY_CARDS_MAX).join(';')
   while (cardStr.length > SUMMARY_CARDS_CHARS) cardStr = cardStr.slice(0, cardStr.lastIndexOf(';'))
@@ -72,7 +76,7 @@ export function readSummary(d: Partial<SummaryDoc> | null | undefined): Summary 
   for (const part of d.cards ? d.cards.split(';') : []) {
     const [i, t, x, y] = part.split(' ')
     const [pi, px, py] = nums(`${i} ${x} ${y}`)
-    if (TYPE_OF[t] && pieces[pi] && Number.isFinite(px) && Number.isFinite(py)) cards.push({ piece: pi, type: TYPE_OF[t], x: px, y: py })
+    if (TONE_OF[t] && pieces[pi] && Number.isFinite(px) && Number.isFinite(py)) cards.push({ piece: pi, tone: TONE_OF[t], x: px, y: py })
   }
   return { pieces, cards, n: typeof d.n === 'number' ? d.n : cards.length, at: typeof d.at === 'number' ? d.at : 0 }
 }
