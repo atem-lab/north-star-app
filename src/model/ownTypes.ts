@@ -5,7 +5,7 @@
 // shown in its panel, and, switched on (phase 4), holding cards as a package does (`holds`, its members in
 // `memberIds`), being rated with a plan
 // (`plan`), being tested with evidence (`tested`) or being like one of the six (`role`); no parts. Pure: no Firebase.
-import { TYPE_ROLES, type CardTypeDef, type TypeField, type TypeList, type TypeRelation, type TypeRole } from './cardTypes'
+import type { CardTypeDef, TypeField, TypeList, TypeRelation } from './cardTypes'
 import { FACE_LOOKS, looksFor, type FaceLook } from './faceLooks'
 import type { AnyType } from './cards'
 import { FOUNDER_PACK, TESTED_STAGE } from './packs/founder'
@@ -18,11 +18,16 @@ import { flat, kept, norm } from './words'
 import { ID_MAX, OWN_FACE_FOOT_MAX, OWN_FACE_ROWS_MAX, OWN_LINKS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_ID_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPE_ASK_MAX } from './limits'
 
 // The colours a workspace's types take (D-499: six of their own, the six's stay theirs), as tokens (`--type-<tone>`).
+// What a type is for (card-types.md §4.5): app features written for one meaning (the FOR filter, the confidence rule, the
+// priorities, the agent's skills) find their types by role, never by name. A type with no role is left out of them.
+export const TYPE_ROLES = ['who', 'pain', 'rival', 'bet', 'build', 'group'] as const
+export type TypeRole = (typeof TYPE_ROLES)[number]
+
 export const OWN_TONES = ['gold', 'lime', 'fuchsia', 'sand', 'slate', 'chalk'] as const
 export type OwnTone = (typeof OWN_TONES)[number]
 // The colours of Test an idea's first types (D-498, `--type-customer`…), which a bundle's file may give its types (D-538
 // phase 4): kept on a type once given, never offered for one being made.
-export const BUNDLE_TONES = ['customer', 'problem', 'competitor', 'idea', 'feature', 'package'] as const // kit-ok: colours' names (--type-*), not types
+const BUNDLE_TONES = ['customer', 'problem', 'competitor', 'idea', 'feature', 'package'] as const // kit-ok: colours' names (--type-*), not types
 // Every colour a type may have as stored.
 export const TYPE_TONES: readonly string[] = [...OWN_TONES, ...BUNDLE_TONES]
 

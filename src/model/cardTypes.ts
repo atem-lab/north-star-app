@@ -11,10 +11,9 @@ import type { AnyType } from './cards'
 import type { FaceLook } from './faceLooks'
 import { FOR, type Edge, type KnownKind } from './edges'
 
-// What a type is for (§4.5): app features written for one meaning (the FOR filter, the confidence rule, the
-// priorities, the agent's skills) find their types by role, never by name. A type with no role is left out of them.
-export const TYPE_ROLES = ['who', 'pain', 'rival', 'bet', 'build', 'group'] as const
-export type TypeRole = (typeof TYPE_ROLES)[number]
+// What a type is for (ownTypes.ts, where a type's doc is read without importing this file).
+import { TYPE_ROLES, type TypeRole } from './ownTypes'
+export { TYPE_ROLES, type TypeRole }
 
 // A field's kind (§4.1). The six's fields are stored under their own keys until phase 2 puts every type's in `values`.
 export type FieldKind = 'text' | 'long' | 'number' | 'money' | 'choice' | 'choices' | 'scale' | 'date' | 'link' | 'check' | 'person'
