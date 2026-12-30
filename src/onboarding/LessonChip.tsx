@@ -14,6 +14,7 @@ import enter from '../ui/foundation/Enter.module.css'
 import { Demo } from './Demo'
 import styles from './LessonChip.module.css'
 import { lessonPlayer } from './onboarding.parts'
+import { bundleWords } from '../views/workspace/bundles/words.parts'
 
 export type ChipData = { seen: boolean; area: string; title: string; pages: number; scene?: string }
 
@@ -36,8 +37,11 @@ const hueOf = (area: string) => HUES[[...area].reduce((k, c) => k + c.charCodeAt
 export const thumbW = () => tokenPx('--control-xl') * 2
 
 export function LessonChip({ chip, onWatch, onLater, pager, still, elRef, onPointerLeave }: Props) {
-  // The player `watch` opens, asked for as soon as a chip shows.
-  useEffect(() => lessonPlayer.ahead(), [])
+  // The player `watch` opens, and the bundles' words it colours, asked for as soon as a chip shows.
+  useEffect(() => {
+    lessonPlayer.ahead()
+    bundleWords.ahead()
+  }, [])
   return (
     <Paper as="aside" elRef={elRef} className={[styles.chip, enter.rise].join(' ')} aria-label={`A lesson: ${chip.title}`} data-coach {...stopCanvas} onPointerLeave={onPointerLeave}>
       <div className={styles.thumb} data-hue={hueOf(chip.area)}>

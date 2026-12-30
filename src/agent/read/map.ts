@@ -12,6 +12,8 @@ import { derive, type Derived, type P, clean } from './derive'
 import type { Ids } from './ids'
 import { cardLine, deckCounts, pieceLine, taskLine, textLine } from './lines'
 import { typesBlock } from './ownTypes'
+import { installedOf } from '../../model/installed'
+import { usesOf } from '../../model/uses'
 import { canvasNodes, planeNodes, flatten, type Node } from './space'
 import { count, estimateTokens, MAP_BUDGET, oneLine, q, wrap } from './text'
 import type { ReadWs } from './types'
@@ -34,19 +36,22 @@ const SYMBOL_LEGEND =
 const ID_LEGEND =
   'Ids (stable in this chat; a title works too): c card · p piece · x text · t task · d document · k canvas · u person · e link · v evidence · f competitor feature · r row of a list inside a card · m comment thread'
 
-export function workspaceMap(ws: ReadWs, ids: Ids, o: { budget?: number } = {}): string {
+// `wordsOf`: the words of the bundles installed, as lines (bundles/words.ts' wordsBlock).
+export type MapOpts = { budget?: number; wordsOf?: (installed: ReadonlySet<string>) => string[] }
+
+export function workspaceMap(ws: ReadWs, ids: Ids, o: MapOpts = {}): string {
   ws = clean(ws)
   ids.sync(ws)
   const budget = o.budget ?? MAP_BUDGET
   let text = ''
   for (const level of LEVELS) {
-    text = render(ws, ids, level)
+    text = render(ws, ids, level, o)
     if (estimateTokens(text) <= budget) break
   }
   return text
 }
 
-function render(ws: ReadWs, ids: Ids, L: Level): string {
+function render(ws: ReadWs, ids: Ids, L: Level, o: MapOpts): string {
   const d = derive(ws)
   const out: string[] = []
   const head: string[] = ['# Workspace map', ID_LEGEND, SYMBOL_LEGEND]
@@ -57,6 +62,9 @@ function render(ws: ReadWs, ids: Ids, L: Level): string {
   out.push(`Project: ${q(ws.workspace?.name, 120)}${ws.workspace?.description ? ` — building ${q(ws.workspace.description, 300)}` : ''}`)
   // The workspace's own card types (D-502): their ids are what create_card takes and what their cards' lines say.
   out.push(...typesBlock([...d.ownTypes.values()]))
+  // What the bundles installed here mean by their own words (D-538 step 7): a person's `segment` read as the team's.
+  // Given by the caller (bundles/words.ts' wordsBlock): the bundles' files stay out of the workspace's code.
+  if (o.wordsOf) out.push(...o.wordsOf(installedOf(ws, usesOf(ws.workspace))))
   if (people.length) out.push(`People: ${people.map((u) => `${ids.short('person', u)} ${d.names.get(u) ?? u}${roles[u] ? ` (${roles[u]})` : ''}`).join(' · ')}`)
   out.push(
     `Holds: ${[count(ws.canvases.length, 'canvas', 'canvases'), count(ws.pieces.length, 'piece'), count(ws.cards.length, 'card'), count(ws.edges.length, 'link'), count(tasksShown, 'task'), count(ws.labels.length, 'text'), count(ws.documents.length, 'document'), count(ws.threads.length, 'comment thread')].join(' · ')}`,

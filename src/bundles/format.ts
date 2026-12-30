@@ -18,8 +18,9 @@ export const appTypes = (): readonly string[] => typesInOrder().map((t) => t.id)
 
 // A type as a bundle writes it: a card type with a key where a workspace's type has its id.
 export type BundleType = Omit<CardTypeDoc, 'id' | 'bundle' | 'createdAt' | 'createdBy' | 'updatedAt'> & { key: string }
-// A term the bundle uses and what it means here (the lessons' and the agent's glossary, step 7).
-export type BundleWord = { term: string; means: string }
+// A term the bundle uses, its other forms (`must-haves`), and what it means here: the lessons' cyan words while it is
+// installed, the agent's map, its page (step 7, words.ts).
+export type BundleWord = { term: string; forms?: string[]; means: string }
 export type BundleData = {
   id: string
   version: string

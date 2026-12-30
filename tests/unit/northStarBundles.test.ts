@@ -107,6 +107,9 @@ describe('a bundle that is wrong', () => {
         words: [{ term: 'venue', means: 'where it happens' }],
       }),
     ).toEqual([])
-    expect(problems({ ...good, words: [{ term: 'venue' }] })[0]).toMatch(/each word/)
+    expect(problems({ ...good, words: [{ term: 'venue' }] })[0]).toMatch(/venue means something/)
+    expect(problems({ ...good, words: [{ term: 'venue', forms: ['venues', 'Venue'], means: 'where it happens' }] })).toEqual(['Venue is said twice in its words'])
+    expect(problems({ ...good, words: [{ term: 'venue', means: 'where', also: 1 }] })[0]).toMatch(/"also"/)
+    expect(problems({ ...good, words: [{ term: 'venue?', means: 'where' }] })[0]).toMatch(/whole words/)
   })
 })

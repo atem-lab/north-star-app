@@ -42,6 +42,8 @@
  "part:agent panel:waits",
  "part:bundles: how types link:fails",
  "part:bundles: how types link:waits",
+ "part:bundles: their words:fails",
+ "part:bundles: their words:waits",
  "part:bundles:fails",
  "part:bundles:waits",
  "part:card types: changing a card’s type:fails",

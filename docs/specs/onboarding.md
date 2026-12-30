@@ -87,7 +87,8 @@ lessons is large (~60): a person meets them over days, one at a time, as they di
    written as the app writes them (`⌘F`, `esc`, `0`) and shown as this computer writes them: off a Mac `Ctrl+F`,
    `Ctrl+Shift+Z`, `Alt drag` (src/ui/foundation/keyGlyphs.ts, D-355). The app's own words (glossary.ts: card,
    plane, piece, deck…) are marked by themselves the first time each comes up in a page's text: cyan, dotted, their
-   meaning in a small box on hover or keyboard focus (the kit's `Tip`); lesson text is written plain, no markup. Lowercase actions, uppercase labels, the app's two voices.
+   meaning in a small box on hover or keyboard focus (the kit's `Tip`); lesson text is written plain, no markup. The
+   bundles installed add their own words the same way (a bundle's `words`, D-538 step 7); the app's stay the app's. Lowercase actions, uppercase labels, the app's two voices.
 4. **Next to what it explains, never over it.** An anchored lesson sits beside its anchor (`src/ui/foundation/floating.ts`), and
    never covers the anchor, the piece being taught, or the right panel. When there's no room, it goes to the middle
    bottom as a card.

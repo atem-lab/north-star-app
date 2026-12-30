@@ -6,6 +6,7 @@ import { runTurn, type LoopEvent, type TurnOpts, type TurnResult, type TurnState
 import type { AgentEnv, AgentModel, ModelMessage, UiFacade } from '../../../src/agent/contract'
 import { emptyChangeset, untick } from '../../../src/agent/changeset'
 import { AGENT_TOOLS } from '../../../src/agent/tools'
+import { wordsBlock } from '../../../src/bundles/words'
 import { serverEnv, type EnvState } from './env'
 import { roleNow, type Role } from './membership'
 import { openAsPerson, type WebConfig } from './person'
@@ -72,6 +73,8 @@ export async function runServerTurn(job: TurnJob, deps: TurnDeps): Promise<Done>
         for (const item of job.off ?? []) env.changes = untick(env.changes ?? emptyChangeset(), item, { live: env.getWs(), actor: env.actor, now: env.now(), ids: env.ids, newId: env.newId }).cs
       const r = await runTurn(deps.model, env, AGENT_TOOLS, job.history, job.ask, {
         ...deps.loop,
+        // The bundles' words in the map (D-538 step 7), as the app gives them.
+        wordsOf: wordsBlock,
         turnId: job.turnId,
         ...(deps.signal ? { signal: deps.signal } : {}),
         ...(deps.steer ? { steer: deps.steer } : {}),

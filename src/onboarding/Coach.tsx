@@ -40,6 +40,8 @@ import { useGuideRole, useGuideShown } from './guideState'
 import { AREA_NAME } from './guideModel'
 import { isTyping } from '../ui/foundation/focus'
 import { firstName } from '../model/words'
+import { installedOf } from '../model/installed'
+import { usesOf } from '../model/uses'
 import { SESSION_KEY, keepSession, readSession } from '../state/local'
 import { guideBook, lessonPlayer, sampleReleases } from './onboarding.parts'
 import { useNotes } from './teach'
@@ -111,6 +113,9 @@ export function Coach() {
   const uid = user?.id ?? null
   const noop = () => () => {}
   const workspace = useSyncExternalStore(store?.subscribe ?? noop, () => store?.get().workspace ?? null)
+  // The bundles installed here, their ids in one string (the same while they are): a lesson colours their words too.
+  const installedKey = useSyncExternalStore(store?.subscribe ?? noop, () => (store ? [...installedOf(store.get(), usesOf(store.get().workspace))].join(' ') : ''))
+  const installed = useMemo(() => (installedKey ? installedKey.split(' ') : []), [installedKey])
   const peers = usePresence((s) => s.peers)
 
   // Who this person is to the onboarding, as decided at the first canvas-open (else what the seen-state says).
@@ -598,6 +603,7 @@ export function Coach() {
           name={docked.shown ? AREA_NAME[docked.shown.lesson.area] : undefined}
           pages={docked.news ? newsPages(docked.news, (a) => a !== 'side-view' || hasDecks(store)) : welcomePages(docked.shown!.pages, role, fillFor(docked.shown!))}
           onEnd={endDocked}
+          bundles={installed}
         />
           )}
         </PartView>

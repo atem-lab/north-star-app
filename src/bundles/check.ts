@@ -74,6 +74,33 @@ function checkSetups(raw: unknown, named: (k: unknown, where: string) => unknown
   })
 }
 
+// Its words (step 7): a term, its other forms, and what it means in one short line, as the lessons' glossary
+// (onboarding/glossary.ts) shows it on hover. A form is whole words, found in any case; each once in the bundle.
+const WORDS_MAX = 12
+const WORD_FORMS_MAX = 4
+const MEANS_WORDS_MAX = 20
+const FORM = /^[\p{L}\p{N}][\p{L}\p{N} '’-]*$/u
+function checkWords(raw: unknown, said: (ok: boolean, what: string) => unknown) {
+  if (raw === undefined) return
+  if (!Array.isArray(raw) || raw.length > WORDS_MAX) return void said(false, `words is a list of at most ${WORDS_MAX}`)
+  const seen = new Set<string>()
+  raw.forEach((w, i) => {
+    const where = isObj(w) && typeof w.term === 'string' ? `the word ${w.term}` : `word ${i + 1}`
+    if (!isObj(w)) return void said(false, `${where} is an object`)
+    for (const k of Object.keys(w)) said(['term', 'forms', 'means'].includes(k), `${where} has "${k}", which a word hasn't`)
+    const forms = [w.term, ...(w.forms === undefined ? [] : Array.isArray(w.forms) && w.forms.length <= WORD_FORMS_MAX ? w.forms : [null])]
+    for (const f of forms) {
+      const ok = text(f, OWN_TYPE_NAME_MAX) && FORM.test(f as string)
+      said(ok, `${where}'s forms are 1–${OWN_TYPE_NAME_MAX} letters of whole words, at most ${WORD_FORMS_MAX} besides the term`)
+      if (!ok) continue
+      const low = (f as string).toLowerCase()
+      said(!seen.has(low), `${f} is said twice in its words`)
+      seen.add(low)
+    }
+    said(text(w.means, OWN_TYPE_MEANING_MAX) && (w.means as string).trim().split(/\s+/).length <= MEANS_WORDS_MAX, `${where} means something in one line of at most ${MEANS_WORDS_MAX} words`)
+  })
+}
+
 // What is wrong with a bundle, said plainly; none, it is whole. `others`: the bundles it may need, by id, with their
 // keys. A type is held to the card types' cleaner: anything the cleaner would drop or change is a problem, never
 // fixed quietly.
@@ -98,12 +125,7 @@ export function checkBundle(raw: unknown, others: ReadonlyMap<string, readonly s
   const types = Array.isArray(raw.types) ? raw.types : null
   if (!types) problems.push('types is a list')
   else said(types.length + (Array.isArray(app) ? app.length : 0) > 0 && types.length <= OWN_TYPES_PER_BATCH, `a bundle has 1–${OWN_TYPES_PER_BATCH} types`)
-  const words = raw.words === undefined ? [] : raw.words
-  if (
-    !Array.isArray(words) ||
-    words.some((w) => !isObj(w) || !text(w.term, OWN_TYPE_NAME_MAX) || !text(w.means, OWN_TYPE_MEANING_MAX) || Object.keys(w).length !== 2)
-  )
-    problems.push(`each word is a term (1–${OWN_TYPE_NAME_MAX}) and what it means (1–${OWN_TYPE_MEANING_MAX})`)
+  checkWords(raw.words, said)
   if (!types) return { bundle: null, problems }
 
   // The keys a type here may name: its own, the app's six it is, and those of what it needs (with the six they are).

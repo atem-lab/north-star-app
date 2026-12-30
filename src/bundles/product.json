@@ -159,5 +159,11 @@
         }
       ]
     }
+  ],
+  "words": [
+    {"term": "ship", "forms": ["ships", "shipped", "shipping"], "means": "To put a release out to the people who use it."},
+    {"term": "blocking", "means": "A bug so bad that nothing goes out until it is fixed."},
+    {"term": "in test", "means": "A release being tried before it goes out to everyone."},
+    {"term": "target", "forms": ["targets"], "means": "Where a metric should get to: the number to reach."}
   ]
 }

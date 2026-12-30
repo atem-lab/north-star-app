@@ -13,7 +13,8 @@ export type MessageInfo = { uid: string; name: string; text: string; createdAt: 
 
 export type ReadWs = WorkspaceData & {
   wid?: string
-  workspace?: { name: string; description?: string; memberIds?: string[]; roles?: Record<string, string> }
+  // `uses`: what the six's switch says (model/uses.ts), with `bundles` which bundles are installed (their words in the map).
+  workspace?: { name: string; description?: string; memberIds?: string[]; roles?: Record<string, string>; uses?: unknown }
   // The canvas shown.
   canvas?: string
   // The people list (members/{uid}), when loaded; else names are read off what people wrote (tasks, notes, threads).

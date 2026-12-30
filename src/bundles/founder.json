@@ -144,5 +144,12 @@
         "colField": "status"
       }
     }
+  ],
+  "words": [
+    {"term": "segment", "forms": ["segments"], "means": "A group of people who share a problem. Here each customer card is one segment."},
+    {"term": "pain", "means": "How much a problem hurts the people who have it: low, medium or high."},
+    {"term": "alternative", "forms": ["alternatives", "workaround", "workarounds"], "means": "What people do today instead, a product or a habit. A competitor card holds it."},
+    {"term": "coverage", "means": "How much of a feature a competitor has: none, partial, full, or better than ours."},
+    {"term": "MVP", "forms": ["minimum viable product"], "means": "The fewest features that test whether the idea works for its customer."}
   ]
 }

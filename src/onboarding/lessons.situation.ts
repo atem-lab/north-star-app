@@ -45,6 +45,35 @@ const situations: Situation[] = [
     from: 'D-495',
   },
   {
+    name: 'a bundle’s words come slowly to a lesson',
+    system: 'onboarding',
+    page: 'workspace',
+    path: '/workspaces/pazar',
+    given: { faults: ['code:their words:slow:3000'] },
+    sees: 'The welcome played from the guide: it opens at once, its words plain until the bundles’ words are here.',
+    steps: async (s) => {
+      await playWelcome(s)
+      await s.until('the player should open while the words come', () => playerShown(s), 2500)
+    },
+    covers: ['part:bundles: their words:waits'],
+    from: 'D-538',
+  },
+  {
+    name: 'a bundle’s words can’t come to a lesson',
+    system: 'onboarding',
+    page: 'workspace',
+    path: '/workspaces/pazar',
+    given: { faults: ['code:their words:fails'] },
+    sees: 'The welcome played from the guide: it opens and reads as ever, only the bundles’ words plain; nothing says so.',
+    steps: async (s) => {
+      await playWelcome(s)
+      await s.until('the player should open', () => playerShown(s), 8000)
+      s.check('nothing should say the lesson failed', !(await s.read(() => document.body.innerText.includes('didn’t open'))))
+    },
+    covers: ['part:bundles: their words:fails'],
+    from: 'D-538',
+  },
+  {
     name: 'the guide’s book comes slowly',
     system: 'onboarding',
     page: 'workspace',

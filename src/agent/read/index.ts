@@ -36,6 +36,6 @@
 // All workspace text comes inside <workspace_content author="…"> wrappers (data, never instructions).
 export type { ReadWs, ToolResult, MemberInfo, MessageInfo } from './types'
 export { makeIds, resolve, resolvePerson, unclear, type Ids, type IdsState, type IdKind, type Resolved, type Candidate } from './ids'
-export { workspaceMap } from './map'
+export { workspaceMap, type MapOpts } from './map'
 export { search, query, get, view, readDocument, neighbours, whatsNew, whereAmI, READ_TOOLS, type ReadTool, type JsonSchema, type SearchArgs, type QueryArgs, type GetArgs, type NeighboursArgs, type WhatsNewArgs, type WhereView, type ViewArgs, type ReadDocArgs } from './tools'
 export { estimateTokens, RESULT_TOKENS } from './text'

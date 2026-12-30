@@ -27,6 +27,7 @@
 import { create } from 'zustand'
 import { AGENT_TOOLS } from '../tools'
 import { runTurn, type LoopEvent } from '../loop'
+import { bundleWords } from '../../views/workspace/bundles/words.parts'
 import { devStubWanted, makeModel, providerOf } from '../models'
 import { initialWorkflow, reportOf, step as wfStep, withOutcome, type Effect, type Outcome, type Report, type WorkflowEvent, type WorkflowState } from '../workflow'
 import { browserApply, lockPreview, lockTurn, releaseAgentLocks, undoAgentStep, unlockPreview, unlockTurn } from '../browser'
@@ -689,7 +690,9 @@ async function turn(chat: Chat, text: string, n: number) {
     const m = await makeModel({ model, key, ...(via ? { via } : {}), env, stub, effort: useAgentSettings.getState().effort })
     // A viewer's agent gets no write tool and the read-only note: the loop does it from the actor's role (agent-bugs 18,
     // the evals run the same loop).
-    const r = await runTurn(m, env, TOOLS, rt.history, forModel(fromTalk(chat, text), rt.ids), { signal: controller.signal, onEvent: on, turnId: `${chat.id}:${n}`, steer: () => rt.steer.splice(0).map((x) => forModel(x, rt.ids)) })
+    // The bundles' words for the map (D-538 step 7); a turn runs without them when they don't come.
+    const wordsOf = await bundleWords.load().then((w) => w.wordsBlock, () => undefined)
+    const r = await runTurn(m, env, TOOLS, rt.history, forModel(fromTalk(chat, text), rt.ids), { signal: controller.signal, onEvent: on, turnId: `${chat.id}:${n}`, steer: () => rt.steer.splice(0).map((x) => forModel(x, rt.ids)), ...(wordsOf ? { wordsOf } : {}) })
     rt.history = r.history
     // What the job used (D-328): its budget counts every token of its turns, in and out.
     if (rt.job && rt.job.status !== 'done') jobHost(chat.id, rt).set({ ...rt.job, tokens: rt.job.tokens + r.turn.usage.input + r.turn.usage.output })

@@ -46,7 +46,7 @@
 //
 // EVENTS (for the UI): turn and step start/finish, each call with a short label (`reading "Pazar"…`), its args in brief
 // and how long it took, text deltas when the model streams, usage per step. The usage log (usage.ts) keeps only counts.
-import { workspaceMap, whereAmI, resolve, estimateTokens, RESULT_TOKENS, type Ids } from './read'
+import { workspaceMap, whereAmI, resolve, estimateTokens, RESULT_TOKENS, type Ids, type MapOpts } from './read'
 import { clean, derive } from './read/derive'
 import { addUsage, joinSources, NO_USAGE, toolsHash, type AgentEnv, type AgentModel, type AgentStep, type AgentTool, type AgentTurn, type AgentWs, type ImagePart, type ModelMessage, type ModelRequest, type ModelResponse, type ToolCall, type ToolResult, type Transcript, type Usage, type WebUse } from './contract'
 import { systemPrompt } from './prompt'
@@ -97,6 +97,8 @@ export type TurnOpts = {
   stepBudget?: number
   // The map's token budget (read/map.ts MAP_BUDGET when left out): the evals try smaller maps (agent-pipeline.md §6).
   mapBudget?: number
+  // The words of the bundles installed, for the map (bundles/words.ts' wordsBlock; the app loads it as a part).
+  wordsOf?: MapOpts['wordsOf']
   signal?: AbortSignal
   onEvent?: (e: LoopEvent) => void
   // The system prompt (left out: prompt.ts' for the workspace's name).
@@ -396,7 +398,7 @@ export async function runTurn(model: AgentModel, env: AgentEnv, tools: AgentTool
   const viewer = env.actor.role === 'viewer'
   if (viewer) tools = tools.filter((t) => t.kind !== 'write')
   const system = resume?.system ?? opts.system ?? systemPrompt({ workspaceName: ws.workspace?.name, viewer })
-  const map = resume?.map ?? workspaceMap(ws, env.ids, opts.mapBudget ? { budget: opts.mapBudget } : {})
+  const map = resume?.map ?? workspaceMap(ws, env.ids, { ...(opts.mapBudget ? { budget: opts.mapBudget } : {}), ...(opts.wordsOf ? { wordsOf: opts.wordsOf } : {}) })
   // The job (D-328), when there is one, read with where the person is: the model sees its plan every turn.
   const job = resume ? null : env.job?.get()
   const where = resume?.where ?? `${whereAmI(ws, env.ids, env.ui.currentView()).text}${job ? `\n\n${jobText(job)}` : ''}`

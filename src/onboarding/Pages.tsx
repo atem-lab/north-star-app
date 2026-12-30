@@ -17,13 +17,16 @@ import styles from './Pages.module.css'
 import { Button } from '../ui/primitives/Button'
 import { Tip } from '../ui/patterns/Tip'
 import { keyGlyphs } from '../ui/foundation/keyGlyphs'
-import { terms } from './glossary'
+import { terms, type Term } from './glossary'
+import { bundleWords } from '../views/workspace/bundles/words.parts'
+import { usePart } from '../ui/foundation/usePart'
 
 export type PagesEnd = { how: 'done' | 'skipped'; go?: NonNullable<ReleaseItem['go']>['action'] }
 
 // A line with its key chips (backticks), written as this computer writes keys (Ctrl off a Mac, D-355), and the app's
-// own words coloured with their meaning on hover, each only the first time it comes up in the line (glossary.ts).
-function Words({ text }: { text: string }) {
+// own words coloured with their meaning on hover, each only the first time it comes up in the line (glossary.ts), and
+// the words of the bundles installed here (`more`, bundles/words.ts).
+function Words({ text, more }: { text: string; more: readonly Term[] }) {
   const seen = new Set<string>()
   return (
     <>
@@ -34,7 +37,7 @@ function Words({ text }: { text: string }) {
           </kbd>
         ) : (
           <span key={i}>
-            {terms(b.text, seen).map((t, j) =>
+            {terms(b.text, seen, more).map((t, j) =>
               t.term ? (
                 <Tip key={j} tip={t.term.meaning}>
                   {t.text}
@@ -56,9 +59,17 @@ type Props = {
   pages: PageModel[]
   onEnd: (end: PagesEnd) => void
   name?: string
+  // The bundles installed in this workspace, by id: their words join the app's (none on the workspaces page).
+  bundles?: readonly string[]
 }
 
-export function Pages({ kind, pages, onEnd, name: called }: Props) {
+const NONE: readonly string[] = []
+const NO_TERMS: readonly Term[] = []
+
+export function Pages({ kind, pages, onEnd, name: called, bundles = NONE }: Props) {
+  // Their words plain until the part is here (a moment: LessonChip asks for it ahead).
+  const words = usePart(bundleWords).here
+  const more = words && bundles.length ? words.bundleTerms(bundles) : NO_TERMS
   const [i, setI] = useState(0)
   const n = pages.length
   const page = pages[Math.min(i, n - 1)]
@@ -123,14 +134,14 @@ export function Pages({ kind, pages, onEnd, name: called }: Props) {
           </div>
         )}
         {/* Over the demo's place (kept, hidden), so the player keeps its height on this page too. */}
-        {!page.scene && <NewsList page={page} over={!!scene} />}
+        {!page.scene && <NewsList page={page} over={!!scene} more={more} />}
       </div>
-      <Body page={page} className={styles.body} />
+      <Body page={page} className={styles.body} more={more} />
     </Window>
   )
 }
 
-function NewsList({ page, over }: { page: PageModel; over: boolean }) {
+function NewsList({ page, over, more }: { page: PageModel; over: boolean; more: readonly Term[] }) {
   if (!page.list) return null
   return (
     <div className={styles.newsList} data-over={over || undefined}>
@@ -141,7 +152,7 @@ function NewsList({ page, over }: { page: PageModel; over: boolean }) {
           <div>
             <div className={styles.nt}>{it.title}</div>
             <div className={styles.nb}>
-              <Words text={it.line} />
+              <Words text={it.line} more={more} />
             </div>
           </div>
         </div>
@@ -154,10 +165,10 @@ function NewsList({ page, over }: { page: PageModel; over: boolean }) {
   )
 }
 
-const Body = ({ page, className }: { page: PageModel; className: string }) =>
+const Body = ({ page, className, more }: { page: PageModel; className: string; more: readonly Term[] }) =>
   page.body || page.extra ? (
     <p className={className}>
-      <Words text={page.body} />
+      <Words text={page.body} more={more} />
       {page.extra && (
         <>
           {' '}

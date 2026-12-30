@@ -143,5 +143,10 @@
         }
       ]
     }
+  ],
+  "words": [
+    {"term": "a hint", "means": "A finding heard once: worth noting, not yet something to build on."},
+    {"term": "solid", "means": "A finding seen often, from different people: safe to build on."},
+    {"term": "partly answered", "means": "A question some findings speak to, with more still to find out."}
   ]
 }

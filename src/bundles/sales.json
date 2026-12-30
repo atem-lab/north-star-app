@@ -154,5 +154,10 @@
         }
       ]
     }
+  ],
+  "words": [
+    {"term": "pipeline", "forms": ["pipelines"], "means": "Every deal being worked on, by how far it has got: first call, offer, deciding."},
+    {"term": "worth", "means": "What a deal brings in if it is won, in one currency."},
+    {"term": "next step", "forms": ["next steps"], "means": "The one thing that moves a deal on, and by when."}
   ]
 }

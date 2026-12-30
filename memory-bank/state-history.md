@@ -2236,3 +2236,13 @@ them (serverAgent test, functions' tsconfig reads JSON). Snapshots of every temp
 Checked: vitest 2120, flows 148 (card-types-start: the + menu's matrix with and without it), situations 175, scenes
 card-deck and priorities, inventory, kit, tokens, repeats (lowered), gallery, lessons, memory, build, build:functions,
 check:bundle (right after 697.9/699, a workspace 991.3/993).
+Step 7 (words): each bundle's `words` written (Test an idea: segment, pain, alternative, coverage, MVP; the others
+three or four), checked by checkBundle; the app's glossary keeps the app's words (`card`, `matrix` no longer name the
+six). Installed, they colour lessons (Pages, `terms`' `more`) and join the agent's map (`wordsOf`, given by the app's
+and the server's turn), both through the part `bundles: their words` (4 KB): read from the map directly the files had
+cost a workspace 3 KB (named JSON imports didn't help: Rollup keeps a module whole). Lesson `bundles` v5, release
+`Words`, gallery `Pages: a bundle’s word`, flow bundle-words, two situations. The part lives in
+views/workspace/bundles/words.parts.ts (src/bundles is pure; bundles.parts.ts would load with the lesson chip).
+Checked: vitest 2129 (8 failed only under the full run's load, each passing alone), flows 149, situations 177,
+inventory, kit, tokens, repeats, gallery, lessons, memory, build, build:functions, check:bundle (right after
+698.7/699, a workspace 992.2/993, the part 4 KB), the gallery state in dark and light.
