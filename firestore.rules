@@ -375,7 +375,8 @@ service cloud.firestore {
     // fields comes close): one regex where a list of words would be one expression each, no helper calls. Its name
     // and plural never blank (only spaces neither); its id the path's.
     function validCardType(id, d) {
-      return id.matches('ct-[a-z0-9-]{1,40}')
+      // Or one of Test an idea's six, written as its types once the app reads them so (D-538 phase 4).
+      return (id.matches('ct-[a-z0-9-]{1,40}') || id.matches('customer|problem|competitor|idea|feature|package'))
         && d.name is string && d.name.size() <= 30 && d.name.trim().size() > 0
         && (!('plural' in d) || (d.plural is string && d.plural.size() <= 30 && d.plural.trim().size() > 0))
         // `matches` on anything but text is an error, and an error refuses: no `is string` before it (room in what a rule
@@ -445,7 +446,8 @@ service cloud.firestore {
     // its keys and nothing else, each value of its kind. A workspace's own type's
     // values are checked loosely (rules can't loop over a map; the app cleans them against the type; D-499 §10).
     function packValues(t, v) {
-      return (t in ['customer', 'problem', 'idea'] && v.keys().size() == 0)
+      // A tested one's status in `values` too, as any tested type's (D-538 phase 4: moved there from the top).
+      return (t in ['customer', 'problem', 'idea'] && v.keys().hasOnly(['validation']) && optIn(v, 'validation', ['hypothesis', 'testing', 'validated', 'invalidated']))
         || (t == 'feature' && v.keys().hasOnly(['priority', 'status', 'impact', 'effort'])
           && optIn(v, 'priority', ['P1', 'P2', 'P3'])
           && optIn(v, 'status', ['idea', 'planned', 'building', 'shipped'])
@@ -1319,7 +1321,8 @@ service cloud.firestore {
     // A person's own library of card types (D-522): copies kept to bring into any workspace of theirs; theirs alone.
     match /users/{uid}/cardTypes/{tid} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
-      allow create, update: if signedIn() && request.auth.uid == uid && validCardType(tid, request.resource.data)
+      // A person's own types are only ever `ct-…` (the six are a bundle's, written into a workspace).
+      allow create, update: if signedIn() && request.auth.uid == uid && tid.matches('ct-[a-z0-9-]{1,40}') && validCardType(tid, request.resource.data)
         && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'plan', 'tested', 'role', 'letter', 'question', 'hint', 'places', 'list', 'links', 'bundle', 'stage', 'counts', 'parts', 'groups', 'judged', 'face', 'createdAt', 'createdBy', 'updatedAt']);
     }
 

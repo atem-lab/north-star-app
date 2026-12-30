@@ -261,16 +261,22 @@ The steps, each committed alone, the rules tested and the deploy and the live mo
    sixAsData.test.ts: the fields alike; what differs named with its step: the panel's link sections (worked out from
    links), a link's own word (`competes for`, `rests on`: step 3), `other links` called `links`, a feature's status at
    the foot after impact and effort, a package's impact and effort at its foot.
-3. **Reading them from the workspace** (rules first): installing Test an idea writes the six as `cardTypes/{customer…}`
-   like any bundle's; the app reads a workspace's six from there, and from the file where they are not written yet (so
-   nothing breaks before the move). The rules: a type doc's id `ct-…` or one of the six; a card's type known. test:rules,
-   then the deploy, asked.
-4. **The move** (scripts/move-six.mjs, admin SDK): per workspace, Test an idea's record and the six's type docs where
-   it tests an idea or has their cards; a tested card's `validation` into `values`; a competitor's rows' matches from
-   `comparisons` to `ours`. A dry run that counts, the emulators, a copy, then live, each asked; undone by the same
-   script's `--back`.
-5. **Founder's paths deleted:** FOUNDER_PACK, `fixed`, `app`, `packType`/`packValues` in the rules, `uses` as the six's
-   switch, the file fallback of step 3, the comparisons' match. check:bundle and measure:loads before and after.
+3. **The rules, ahead of the app** (re-ordered 2026-12-30: the live app must read whatever is stored at every moment,
+   so what is new is taken beside what is old, the app then writes the new, and the move comes last). **Built
+   2026-12-30:** a type doc's id `ct-…` or one of the six (a person's library stays `ct-…`); a tested one of the six's
+   status in `values` as well as on top; with step 1's keys and colours. test:rules 1163/0; the deploy asked.
+4. **The app reads the six as data, and Founder's paths go** (after step 3's deploy): installing Test an idea writes the
+   six as `cardTypes/{customer…}` like any bundle's (from founder.types.json, through a part where it is installed); the
+   app reads a workspace's six from there, from the file where they are not written yet; a tested card's status read
+   from `values`, else from the top, and written to `values` (the top one taken away in the same write); a competitor's
+   rows' matches read from `ours`, else from `comparisons`. Then FOUNDER_PACK, `fixed`, `app`, `uses` as the six's
+   switch go; what sixAsData.test.ts names as different is settled on the screen. check:bundle and measure:loads before
+   and after.
+5. **The move** (scripts/move-six.mjs, admin SDK), after step 4 is live: per workspace, Test an idea's record and the
+   six's type docs where it tests an idea or has their cards; a tested card's top `validation` into `values`; a
+   competitor's rows' matches from `comparisons` to `ours`. Idempotent; a dry run that counts, the emulators, a copy,
+   then live, each asked; `--back` undoes it. Then the rules' old halves go (`packType`/`packValues`, a status on top,
+   the comparisons' match), and the file fallback of step 4.
 
 **Phase 5, later, its own plan:** §6.
 

@@ -1476,9 +1476,15 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   // A field of another kind is unknown too: a customer has no priority, a competitor no `name` (its title is its name).
   await deny('Q-029: a customer with a feature\'s priority', () => updateDoc(at('cards', 'c1'), { 'values.priority': 'P1' }))
   await deny('Q-029: a competitor with a name, as its old collection kept it', () => updateDoc(at('cards', 'r1'), { name: 'Wolt' }))
+  // D-538 phase 4: a tested one of the six keeps its status in `values`, the top one taken away in the same write.
+  await allow('D-538 phase 4: a customer\'s status moved into values', () => updateDoc(at('cards', 'c1'), { 'values.validation': 'testing', validation: deleteField() }))
+  await deny('D-538 phase 4: a customer\'s status in values not one of the four', () => updateDoc(at('cards', 'c1'), { 'values.validation': 'sure' }))
+  await deny('D-538 phase 4: a competitor\'s status in values', () => updateDoc(at('cards', 'r1'), { 'values.validation': 'testing' }))
   await deny('Q-029: a link with bend points (D-292)', () => updateDoc(at('edges', 'e1'), { bends: [] }))
   // D-502: a workspace's own card types and their cards.
-  await deny('D-502: a card type whose id is not ct-…', () => setDoc(at('cardTypes', 'customer'), { name: 'Customer', tone: 'gold', createdAt: 1 }))
+  await deny('D-502: a card type whose id is not ct-… nor one of the six', () => setDoc(at('cardTypes', 'buyer'), { name: 'Buyer', tone: 'gold', createdAt: 1 }))
+  await deny('D-502: a card type whose id holds one of the six', () => setDoc(at('cardTypes', 'customers'), { name: 'Customers', tone: 'gold', createdAt: 1 }))
+  await allow('D-538 phase 4: one of the six written as Test an idea\'s type', () => setDoc(at('cardTypes', 'customer'), { name: 'customer', plural: 'customers', tone: 'customer', icon: 'people', letter: 'c', question: 'Who are they?', hint: 'What do they do all day?', role: 'who', tested: true, parts: true, bundle: 'founder', createdAt: 1, createdBy: 'x' }))
   await deny('D-502: a card type in a colour not its own six', () => setDoc(at('cardTypes', 'ct-x'), { name: 'X', tone: 'red', createdAt: 1 }))
   await allow('D-538 phase 4: a card type in one of Test an idea\'s colours, with its letter, question and hint, as a bundle gives it', () => setDoc(at('cardTypes', 'ct-segment'), { name: 'Segment', tone: 'customer', letter: 'c', question: 'Who are they?', hint: 'What do they do all day?', role: 'who', plan: ['impact', 'effort'], createdAt: 1 }))
   await deny('D-502: a card type with no name', () => setDoc(at('cardTypes', 'ct-y'), { name: '', tone: 'lime', createdAt: 1 }))
