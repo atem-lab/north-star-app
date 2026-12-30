@@ -216,7 +216,7 @@ feature comes back as a piece, and check them with the user then.
 - The workspace's agent key (D-427): owners set an OpenAI key, sealed on the server; who may use it (owners, chosen editors, never viewers) and which models; used through `ai`, which checks again and logs each call without messages.
 
 ## Export and import
-- Export (D-080, D-246): a `.zip` (`north-star.workspace` v2) of all content and the documents you can see, with their files; never members, codes, threads or AI. Import makes a new workspace with new ids; 1.0 files refused (D-248). 1.0's attachments (D-083) are documents now (D-232).
+- Export (D-080, D-246): a `.zip` (`north-star.workspace` v2) of all content and the documents you can see, with their files, and what is installed (`bundles/`, the workspace's `uses`, D-538); never members, codes, threads or AI. Import makes a new workspace with new ids; 1.0 files refused (D-248). 1.0's attachments (D-083) are documents now (D-232).
 
 ---
 

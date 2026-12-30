@@ -29,6 +29,8 @@ export const RELEASES: readonly Release[] = [
       // D-538 phase 2 step 4: the ways in. Step 5: the card types window, Settings' page and use cases gone into it.
       // Step 6: the matrix, table and deck templates that name Test an idea's types are its setups.
       // Step 7: a bundle's words in the lessons' glossary and the agent's map while it is installed.
+      // Step 8: what is installed travels with a workspace's file.
+      { title: 'Brought in whole', tab: 'brought in', line: 'A workspace brought in from its file keeps the bundles it had: one without Test an idea comes in without it.', lessons: ['bundles'] },
       { title: 'Words', tab: 'words', line: "A bundle's own words, like segment or pipeline, show their meaning in lessons while it's here; the agent reads them too.", lessons: ['bundles'] },
       { title: 'Ready-made', tab: 'ready-made', line: "Matrices, tables and decks made for a bundle's types come with it: listed on its page, offered while it's here.", lessons: ['bundles'] },
       { title: 'All in Bundles', tab: 'all here', line: "Card types are made, changed and linked in Bundles now; `back to Sell's` puts a changed one back. The card types window is gone.", lessons: ['bundles', 'card-types'] },

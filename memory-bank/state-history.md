@@ -2246,3 +2246,10 @@ views/workspace/bundles/words.parts.ts (src/bundles is pure; bundles.parts.ts wo
 Checked: vitest 2129 (8 failed only under the full run's load, each passing alone), flows 149, situations 177,
 inventory, kit, tokens, repeats, gallery, lessons, memory, build, build:functions, check:bundle (right after
 698.7/699, a workspace 992.2/993, the part 4 KB), the gallery state in dark and light.
+Step 8 (export and import): the file keeps the workspace's `uses` beside its name; the import makes the new workspace
+with it. Before, every import came in testing an idea (createWorkspace without `uses`), Test an idea installed even
+where it was taken out. The record already travelled (step 2); setups and words live in the files. Flow
+bundle-words' import (fails with Test an idea on, checked), exportUses.test.ts, release `Brought in whole`. The part
+`importing` is ~50 bytes over its 11 KB (it was just under): the user's call. Checked: vitest 2129, flows 149 (two
+media flows timed out under the full run, all 29 media flows pass alone), build, check:bundle (but `importing`),
+kit, tokens, repeats, gallery, lessons, memory.

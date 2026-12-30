@@ -52,7 +52,9 @@ export type Bundle = {
   format: typeof BUNDLE_FORMAT
   version: number
   exportedAt: string
-  workspace: { name: string; description?: string }
+  // `uses`: what the six's switch said (D-530, model/uses.ts), carried since D-538 step 8 as written; the import keeps
+  // only use cases (usesOf); a file without it reads as testing an idea.
+  workspace: { name: string; description?: string; uses?: string[] }
   documents: BundleDocument[]
   // Files' bytes (D-425), by their names in the .zip (`files/<id>/<name>`): never in workspace.json.
   files?: Record<string, Uint8Array>
@@ -60,12 +62,12 @@ export type Bundle = {
 
 class BundleError extends Error {}
 
-export function makeBundle(workspace: { name: string; description?: string }, data: Record<BundleCollection, Raw[]>, documents: BundleDocument[]): Bundle {
+export function makeBundle(workspace: { name: string; description?: string; uses?: unknown }, data: Record<BundleCollection, Raw[]>, documents: BundleDocument[]): Bundle {
   const bundle = {
     format: BUNDLE_FORMAT,
     version: BUNDLE_VERSION,
     exportedAt: new Date().toISOString(),
-    workspace: { name: workspace.name, ...(workspace.description && { description: workspace.description }) },
+    workspace: { name: workspace.name, ...(workspace.description && { description: workspace.description }), ...(Array.isArray(workspace.uses) && { uses: workspace.uses as string[] }) },
     documents,
   } as Bundle
   for (const c of BUNDLE_COLLECTIONS) bundle[c] = data[c]
@@ -148,7 +150,7 @@ export async function readBundle(file: File): Promise<Bundle> {
     format: BUNDLE_FORMAT,
     version: b.version,
     exportedAt: typeof b.exportedAt === 'string' ? b.exportedAt : '',
-    workspace: { name: str(b.workspace?.name, 200)?.trim() || 'Imported workspace', ...(description && { description }) },
+    workspace: { name: str(b.workspace?.name, 200)?.trim() || 'Imported workspace', ...(description && { description }), ...(Array.isArray(b.workspace?.uses) && { uses: b.workspace.uses }) },
     documents: docs(b.documents),
     files,
   } as Bundle

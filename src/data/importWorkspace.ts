@@ -3,6 +3,7 @@
 // matrix or a table its planes, cards and cells, a document piece its document, a card's other planes (D-281). Anything pointing at something that isn't
 // in the file is left out (a card on a plane that didn't come over, a link to a card that didn't). Not undoable: it's a
 // new workspace; if a write fails, the half-made workspace is deleted.
+import { usesOf } from '../model/uses'
 import { collection, doc, type DocumentReference } from './backend/firestore'
 import { noted } from '../state/loads'
 import { sendFile } from './writes'
@@ -57,7 +58,10 @@ export type ImportResult = { workspaceId: string; written: number; skipped: numb
 type Write = [DocumentReference, object]
 
 export async function importWorkspace(bundle: Bundle, uid: string, name: string): Promise<ImportResult> {
-  const wid = await createWorkspace(bundle.workspace.name, uid, bundle.workspace.description)
+  // What it is for, as the file kept it (D-538 step 8), so what was installed stays so; a file without it (made before
+  // bundles were recorded, none of which carried a record) tested an idea, and nothing is written.
+  const uses = bundle.workspace.uses
+  const wid = await createWorkspace(bundle.workspace.name, uid, bundle.workspace.description, uses && usesOf({ uses }))
   const col = (c: string) => collection(db(), 'workspaces', wid, c)
   const now = Date.now()
   const writes: Write[] = []

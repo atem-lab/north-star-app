@@ -290,7 +290,8 @@ must be in Firebase Auth → Settings → Authorized domains. Workspaces are sha
   `src/io/bundle.ts`: pieces, the cards of every type and packages, competitor features, comparisons, edges, evidence,
   labels, cells, tasks, the workspace's own card types (`cardTypes`, without who made them), their cards and their
   lists' rows (`items` with `list: 'rows'`, D-499 phase 4.3), the bundles installed (`bundles`, D-538, naming only the
-  types that came over); cards and
+  types that came over), and the workspace's `uses` beside its name (the six's switch, D-538 step 8: imported, the new
+  workspace is made with it, so Test an idea taken out stays out; a file without it tests an idea); cards and
   text without a space stay out, D-248), plus the documents you can see (`.md` and
   reports) with their content, without the author's uid. Still version 2 whichever way a workspace keeps its cards (D-499 step 2.6): the
   six go in their own collections and a competitor's features as `competitorFeatures` (`sixInOwnCollections`), so a

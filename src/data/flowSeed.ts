@@ -14,7 +14,8 @@ import { db } from './store'
 import { importWorkspace } from './importWorkspace'
 import { OWN_CARDS } from '../model/ownTypes'
 
-type Seed = { name?: string } & Partial<Record<(typeof BUNDLE_COLLECTIONS)[number], Record<string, unknown>[]>>
+// `uses`: what the workspace is for, as a file keeps it (left out: as an old file, testing an idea).
+type Seed = { name?: string; uses?: string[] } & Partial<Record<(typeof BUNDLE_COLLECTIONS)[number], Record<string, unknown>[]>>
 
 // On the emulators a test person by name; on the stage whoever the address signed in already.
 export async function signIn(name = 'Alice') {
@@ -30,7 +31,7 @@ export async function signIn(name = 'Alice') {
 export async function seed(s: Seed) {
   const uid = firebase?.auth.currentUser?.uid
   if (!uid) throw new Error('sign in first (__flow.signIn)')
-  const bundle = { format: BUNDLE_FORMAT, version: BUNDLE_VERSION, exportedAt: new Date().toISOString(), workspace: { name: s.name ?? 'Flow' }, documents: [] } as unknown as Bundle
+  const bundle = { format: BUNDLE_FORMAT, version: BUNDLE_VERSION, exportedAt: new Date().toISOString(), workspace: { name: s.name ?? 'Flow', ...(s.uses && { uses: s.uses }) }, documents: [] } as unknown as Bundle
   for (const c of BUNDLE_COLLECTIONS) (bundle as unknown as Record<string, unknown>)[c] = s[c] ?? []
   const { workspaceId: wid, skipped } = await importWorkspace(bundle, uid, s.name ?? 'Flow')
   const col = (c: string) => fetchDocs(collection(db(), 'workspaces', wid, c))

@@ -24,7 +24,7 @@ async function shotsOut(wid: string, id: string, carry: (path: string) => Promis
 
 // `leftOut`: documents that are files (images, PDFs) that stayed behind: before Storage is live (D-083), or one that
 // couldn't be read. With it, a file travels in the .zip under files/<id>/ with its thumbnail (D-425).
-export async function exportWorkspace(wid: string, uid: string, workspace: { name: string; description?: string }): Promise<{ bundle: Bundle; leftOut: number }> {
+export async function exportWorkspace(wid: string, uid: string, workspace: { name: string; description?: string; uses?: unknown }): Promise<{ bundle: Bundle; leftOut: number }> {
   const col = (name: string) => collection(db(), 'workspaces', wid, name)
   const snaps = await Promise.all(BUNDLE_COLLECTIONS.map((c) => fetchDocs(col(c))))
   const data = Object.fromEntries(
