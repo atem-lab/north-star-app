@@ -243,7 +243,15 @@ The steps, each committed alone, the rules tested and the deploy and the live mo
 
 1. **What any type can do, grown to hold the six** (pure code, nothing stored changes): the table's first three rows
    and the last two (tone, letter, roles, a plan's chosen fields, places, a question). Each useful to any type, with its
-   tests, its words for the agent and the type pane's control.
+   tests, its words for the agent and the type pane's control. **Built 2026-12-30:** a workspace's picture draws a card
+   by its colour (the summary's letter is the tone's: the six's as written before, c p r i f k, and the own six), so a
+   type has no `code`; a stored type may have one of Test an idea's six colours (`BUNDLE_TONES`), kept once given, never
+   offered for a new one; a type's plan is `true` or the fields it chose (`planKeysOf`: a package's impact and effort; the
+   pane's `rated by`, the agent's `plan` a list; lesson card-types v16, release `Rated by`); a type's `letter`,
+   `question` (an empty card's) and `hint` (its notes'), the roles `build` and `group`, and `places` (its several-values
+   fields read as places: Europe keeps Germany in a plane's filter) are read from the doc and kept by the cleaner, given
+   only by a bundle's file for now. The rules take the new keys unchecked (a check, or a key on each field, passes what a
+   24-field type's rule may cost, R2) and the six's colours; test:rules 1158/0, deployed with step 3.
 2. **The six written in founder.json** as its types (`app` gone): a parity test reads each through `typeDocsOf` and
    the own-type path and compares it with FOUNDER_PACK: fields, face, panel, relations, stage, abilities. Nothing reads
    them yet.

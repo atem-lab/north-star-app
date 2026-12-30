@@ -1,7 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-30 (main pushed to e85bdeaf; D-538 phase 2 done, its rules deployed and pushed; the
-memory bank slimmed, open work in todo.md)._
+_Last updated: 2026-12-30 (main pushed to 0c6ae3d9; D-538 phase 3 pushed, phase 4 step 1 built locally)._
 
 A snapshot, not a history. Open work is in [todo.md](todo.md) (and [todo-later.md](todo-later.md)); what was done and
 how it was checked is in [state-history.md](state-history.md) (grep by D-number); standing rules are in decisions.md.
@@ -19,11 +18,11 @@ is a T-line in todo.md, never a paragraph here.
 - On Blaze since 2026-11-23; all functions deployed (D-537's sign-in functions 2026-12-27).
 - Rules: Firestore, its indexes and RTDB last deployed 2026-12-30 (D-538 phase 2, `bundles/`; test:rules 1157/0; before that 2026-12-27, test:rules
   1147/0); Storage 2026-12-20 (D-525). `deploy:rules` leaves Storage out.
-- Git: `main` pushed 2026-12-30 to e85bdeaf (D-538 phase 2, steps 1–8). Push
+- Git: `main` pushed 2026-12-30 to 0c6ae3d9 (D-538 phase 3; CI red only on repeats, an unused export, fixed in 87cfaf07, not pushed). Push
   only from `main` in this folder; after a push from another worktree, merge origin back into `main` at once.
 
 ## Now
-- Bundles as data (D-538): phases 1 and 2 done and pushed; phase 3 (skills in bundles) built 2026-12-30, not pushed (T-001).
+- Bundles as data (D-538): phases 1–3 done and pushed; phase 4 (Founder as data) step 1 built 2026-12-30, not pushed (T-001).
 - Media's test in the real app: part 7 left (T-003), then comments and the media leftovers (T-004–T-006).
 - Security (D-537) deployed and pushed, its old half out; what's next is private (T-007).
 - Paused: the agent on the server (T-021), the refactor's letters after D (T-009).

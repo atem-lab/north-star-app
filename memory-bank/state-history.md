@@ -2270,3 +2270,15 @@ steps), `--wrong` all failing; a real model waits for credit (T-025). Checked: v
 flows pass alone), bundle-skills failing with installed ignored (checked), situations 179, situations for the part, gallery screenshots dark and light. Budgets: workspace
 992.3/993; the part 1.7/2 KB; `agent panel` 21 → 21.2 KB (the menu, the opening and the chip read the bundles'
 skills; the user's call).
+Pushed 2026-12-30 (e85bdeaf..0c6ae3d9, the clean-copy checks first): CI's nine jobs passed but repeats (`DOC` exported
+and used nowhere else), fixed in 87cfaf07 (not pushed).
+
+## Done (D-538 phase 4 step 1, 2026-12-30)
+Phase 4 planned in five steps (founder-bundle.md §8, "Phase 4 in detail": what the six still do that a type as data
+can't). The user, 2026-12-30: a type's plan chooses its fields (not a package given a priority); start with step 1.
+Step 1, each part its own commit: the workspace's picture by colour (c6846a86: no `code` on a type; Test an idea's six
+colours open to a stored type, kept, never offered new), a plan of some fields (25b4a974: `rated by` in the pane, the
+agent's `plan` a list, lesson card-types v16, release `Rated by`), a type's letter, question, hint and the roles build
+and group (683f5aa2), several values read as places (b43afb38). Rules: the new keys taken unchecked (a check, or a key
+per field, failed R2's cost), the six's colours; test:rules 1158/0, not deployed (nothing writes them before step 3).
+Checked: vitest 2147, tsc, tokens, kit, gallery, lessons, repeats; the pane's `rated by` in the gallery, dark.
