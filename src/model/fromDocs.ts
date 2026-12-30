@@ -6,6 +6,7 @@
 // label or thread without its space, a canvas without a name, a place or spot whose two ends aren't both there).
 import { ALL_TYPES, CARD_COLLECTION, toCards, type AnyType, type Card, type CardDoc } from './cards'
 import { withOwnTypes, type CardTypeDef } from './cardTypes'
+import { isSixId, sixDef } from './packs/founder'
 import { FEATURE_LIST, fromCardsDoc, fromItemDoc } from './cardMove'
 import { isOwnTypeId, ownTypeDef, OWN_LIST, type CardTypeDoc, type ListRow } from './ownTypes'
 import { canvasList, canvasOf, type Canvas, type Spot } from './canvases'
@@ -120,11 +121,12 @@ export function ownTypesFrom(docs: readonly RawDoc[]): CardTypeDef[] {
   const was = defsMade.get(docs)
   if (was) return was
   const defs = (docs as unknown as CardTypeDoc[])
-    .filter((d) => d && isOwnTypeId(d.id) && typeof d.name === 'string')
+    .filter((d) => d && (isOwnTypeId(d.id) || isSixId(d.id)) && typeof d.name === 'string')
     .sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0))
     .flatMap((d) => {
       try {
-        return [ownTypeDef(d)]
+        // One of Test an idea's six as the workspace writes it (D-538 phase 4 step 4.3).
+        return [isSixId(d.id) ? sixDef(d) : ownTypeDef(d)]
       } catch {
         return []
       }

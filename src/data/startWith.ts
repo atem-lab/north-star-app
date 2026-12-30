@@ -6,6 +6,7 @@ import { doc } from './backend/firestore'
 import { db } from './store'
 import { newBatch } from './writes'
 import { brought } from '../ops/bringTypes'
+import { appTypeWrites } from '../ops/bundles'
 import { NORTH_STAR_BUNDLES } from '../bundles'
 import { typeDocsOf } from '../bundles/format'
 
@@ -19,7 +20,7 @@ export async function startWith(wid: string, uid: string, name: string, ids: rea
   const offered = bundles.flatMap(typeDocsOf)
   const { plan, ids: went } = brought({ ws: { cardTypes: [] }, now, actor: { uid, name } as Parameters<typeof brought>[0]['actor'] }, offered, offered)
   const batch = newBatch()
-  for (const w of plan.writes) batch.set(doc(db(), 'workspaces', wid, 'cardTypes', w.id), w.set!)
+  for (const w of [...plan.writes, ...appTypeWrites([], bundles, now, uid)]) batch.set(doc(db(), 'workspaces', wid, 'cardTypes', w.id), w.set!)
   for (const b of bundles)
     batch.set(doc(db(), 'workspaces', wid, 'bundles', b.id), {
       version: b.version,

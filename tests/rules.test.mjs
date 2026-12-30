@@ -23,6 +23,7 @@ import {
   writeBatch,
 } from 'firebase/firestore'
 import { connectStorageEmulator, deleteObject, getBytes, getStorage, ref as fileRef, uploadBytes } from 'firebase/storage'
+import { readFileSync } from 'node:fs'
 
 const PROJECT = 'demo-north-star'
 const config = { apiKey: 'demo-key', projectId: PROJECT, databaseURL: `http://127.0.0.1:9010?ns=${PROJECT}-default-rtdb`, storageBucket: `${PROJECT}.appspot.com` }
@@ -1485,6 +1486,9 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   await deny('D-502: a card type whose id is not ct-… nor one of the six', () => setDoc(at('cardTypes', 'buyer'), { name: 'Buyer', tone: 'gold', createdAt: 1 }))
   await deny('D-502: a card type whose id holds one of the six', () => setDoc(at('cardTypes', 'customers'), { name: 'Customers', tone: 'gold', createdAt: 1 }))
   await allow('D-538 phase 4: one of the six written as Test an idea\'s type', () => setDoc(at('cardTypes', 'customer'), { name: 'customer', plural: 'customers', tone: 'customer', icon: 'people', letter: 'c', question: 'Who are they?', hint: 'What do they do all day?', role: 'who', tested: true, parts: true, bundle: 'founder', createdAt: 1, createdBy: 'x' }))
+  // D-538 phase 4 step 4.3: installing Test an idea writes each of its six whole, as its file has them.
+  for (const { key, ...t } of JSON.parse(readFileSync(new URL('../src/bundles/founder.types.json', import.meta.url), 'utf8')).types)
+    await allow(`D-538 phase 4 step 4.3: Test an idea's ${key} written as installing writes it`, () => setDoc(at('cardTypes', key), { ...t, bundle: 'founder', createdAt: 1, createdBy: 'x' }))
   await deny('D-502: a card type in a colour not its own six', () => setDoc(at('cardTypes', 'ct-x'), { name: 'X', tone: 'red', createdAt: 1 }))
   await allow('D-538 phase 4: a card type in one of Test an idea\'s colours, with its letter, question and hint, as a bundle gives it', () => setDoc(at('cardTypes', 'ct-segment'), { name: 'Segment', tone: 'customer', letter: 'c', question: 'Who are they?', hint: 'What do they do all day?', role: 'who', plan: ['impact', 'effort'], createdAt: 1 }))
   await deny('D-502: a card type with no name', () => setDoc(at('cardTypes', 'ct-y'), { name: '', tone: 'lime', createdAt: 1 }))

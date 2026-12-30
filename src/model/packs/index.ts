@@ -8,7 +8,8 @@ export const PACKS = [
   { id: 'sales', name: 'Sales', line: 'Accounts, deals and objections, beside the six.' },
 ] as const
 export type PackId = (typeof PACKS)[number]['id']
-export const isBundleId = (v: unknown): v is PackId => PACKS.some((p) => p.id === v)
+// A bundle a type can have come with: Test an idea (its six, D-538 phase 4 step 4.3) or one of the packs.
+export const isBundleId = (v: unknown): v is string => v === 'founder' || PACKS.some((p) => p.id === v)
 
 // The bundle a type is shown under (D-530: the `+` menu's heads): the six Founder, one brought from a bundle that
 // bundle, any other made here.

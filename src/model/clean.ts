@@ -1,5 +1,6 @@
 // Cleaning a workspace's docs into the shapes firestore.rules accepts (D-246), without Firebase (S3, D-312): moved out of
 // io/bundle.ts (which re-exports all of it) so the ops' validate can use it in node.
+import { isSixId } from './packs/founder'
 import { stageOf, storedStage } from './stage'
 import { countsOf } from './counts'
 import { readDate, webAddress } from './values'
@@ -127,7 +128,8 @@ function placesClean(v: unknown, fields: readonly { key?: string; kind?: string 
 // A workspace's own card type (D-502, ownTypes.ts): its id kept (`ct-…`, a name, never a pack's), the rest by its limits;
 // a field with no usable key, or one whose key came before, left out.
 export function cleanCardType(d: Raw, now: number) {
-  if (!isOwnTypeId(d.id as string) || !str(d.name, OWN_TYPE_NAME_MAX)?.trim() || !oneOf(d.tone, TYPE_TONES)) return null
+  // An own type's id, or one of Test an idea's six as a workspace writes it (D-538 phase 4 step 4.3).
+  if (!(isOwnTypeId(d.id as string) || isSixId(d.id)) || !str(d.name, OWN_TYPE_NAME_MAX)?.trim() || !oneOf(d.tone, TYPE_TONES)) return null
   // What it is given (a plan's three, a status) is the type's: no field takes their keys.
   const plan = storedPlan(d.plan)
   const tested = yes(d.tested)

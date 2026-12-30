@@ -275,9 +275,13 @@ The steps, each committed alone, the rules tested and the deploy and the live mo
       top (a workspace not moved yet), written to `values` with the top one taken away in the same write (ops/firestore's
       door). Only what step 5's move needs: the six's cards still pass through the old collections' shape in ops
       (cardMove.ts), which 4.5 takes away with `fixed`, `collection` and the title and notes keys.
-   3. **From the workspace:** installing Test an idea writes the six as `cardTypes/{customer…}` (from the file, through
-      a part); the registry reads a workspace's six from there, from the file where they are not written yet; Bundles
-      changes them as any type.
+   3. **From the workspace**, in two:
+      - a. (**built 2026-12-31**) installing Test an idea (in Bundles, a new workspace's tile, the ticks) writes the six
+        as `cardTypes/{customer…}` as their file has them, `bundle: 'founder'`, where the workspace hasn't them
+        (`appTypeWrites`); the registry asks a workspace's list first for each of the six (`sixHere`), else the file,
+        and never counts them among its own (`ownTypes()`, `ownOnly`: the type limit, the names taken, the retype list).
+        The rules took all six whole as they stand (test:rules 1169/0, nothing to deploy).
+      - b. Bundles changes them as any type (a six without its doc written whole on its first change).
    4. **A competitor's rows' matches** read from `ours`, else from `comparisons`, and written to `ours`.
    5. **What is left goes:** the six's cards written and read as any card's (no old collections' shape in ops), `fixed`,
       `collection`, the title and notes keys, `app`, `uses` as the six's switch, the Founder-only words in Bundles and the map.

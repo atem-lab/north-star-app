@@ -8,6 +8,8 @@ import { NORTH_STAR_BUNDLES } from '../bundles'
 import { typeDocsOf, type BundleData } from '../bundles/format'
 import { installedOf } from '../model/installed'
 import { ownTypeDef } from '../model/ownTypes'
+import { sixDocs } from '../model/packs/founder'
+import { cleanCardType } from '../model/clean'
 import type { UseId } from '../model/shapes'
 import { USES, usesOf } from '../model/uses'
 import { brought } from './bringTypes'
@@ -22,6 +24,20 @@ const REMOVE = 'remove_bundle'
 export type Stays = { name: string; cards: number }[]
 
 export const bundleNamed = (op: string, id: string): BundleData => NORTH_STAR_BUNDLES.find((b) => b.id === id) ?? refuse(op, `there is no bundle ${id}`, `pick one of ${NORTH_STAR_BUNDLES.map((b) => b.id).join(', ')}`)
+
+// The app's six a bundle is (Test an idea's, D-538 phase 4 step 4.3), written as its file has them where the
+// workspace hasn't them yet: from then on the workspace's are read (a new workspace's too, data/startWith.ts).
+export function appTypeWrites(had: readonly { id: string }[], bundles: readonly BundleData[], now: number, uid: string): Write[] {
+  const here = new Set(had.map((t) => t.id))
+  return bundles.flatMap((b) =>
+    sixDocs()
+      .filter((d) => b.app?.includes(d.id) && !here.has(d.id))
+      .flatMap((d): Write[] => {
+        const doc = cleanCardType({ ...d, bundle: b.id }, now)
+        return doc ? [{ coll: 'cardTypes', id: d.id, set: { ...doc, createdBy: uid } }] : []
+      }),
+  )
+}
 
 // The writes that bring bundles in: their types (all at once, so one may link to another's), a record each.
 function installWrites(ctx: OpCtx, bundles: readonly BundleData[]): { writes: Write[]; made: string[] } {
@@ -40,7 +56,8 @@ function installWrites(ctx: OpCtx, bundles: readonly BundleData[]): { writes: Wr
       },
     }),
   )
-  return { writes: [...plan.writes, ...records], made: [...(plan.made ?? []), ...bundles.map((b) => b.id)] }
+  const six = appTypeWrites(ctx.ws.cardTypes ?? [], bundles, ctx.now, ctx.actor.uid)
+  return { writes: [...plan.writes, ...six, ...records], made: [...(plan.made ?? []), ...bundles.map((b) => b.id)] }
 }
 
 // The writes that take bundles out: their record, their types with no cards and the links to those.

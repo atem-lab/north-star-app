@@ -4,6 +4,7 @@
 // and its right-click; the go names the type. Fetched when opened (cardTypes.parts.ts' `retypeWindow`). The types it
 // offers are the pack's and the workspace's own as `ws` holds them, the same retype() checks against, never a list
 // another workspace shown left behind.
+import { ownOnly } from '../../../model/packs/founder'
 import { useState } from 'react'
 import { Window } from '../../../ui/patterns/Window'
 import { Tabs } from '../../../ui/primitives/Tabs'
@@ -29,7 +30,7 @@ const listed = (labels: string[]) => labels.join(', ')
 export function RetypeWindow({ card, ws, onGo, onClose, picked }: Props) {
   // Only types alike in holding cards: a package may become a release, never a feature (model/retype.ts).
   const holds = typeCan(card.type, 'holds')
-  const types = [...shownSix(), ...ownTypesFrom((ws.cardTypes ?? []) as unknown as RawDoc[])].filter((t) => t.abilities.holds === holds && t.id !== card.type)
+  const types = [...shownSix(), ...ownOnly(ownTypesFrom((ws.cardTypes ?? []) as unknown as RawDoc[]))].filter((t) => t.abilities.holds === holds && t.id !== card.type)
   const [to, setTo] = useState<string | undefined>(picked)
   const r = to ? retype(ws, card.id, to) : null
   return (

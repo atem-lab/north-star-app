@@ -27,10 +27,15 @@ describe('install_bundle', () => {
     expect(p.writes.some((w) => w.coll === 'cardTypes' && w.id === 'ct-question')).toBe(false)
     expect((p.writes.find((w) => w.coll === 'bundles')!.set as { ids: Record<string, string> }).ids.question).toBe('ct-q')
   })
-  it("Test an idea records the app's own six and brings nothing", () => {
+  it("Test an idea writes the app's own six as its file has them (D-538 phase 4 step 4.3), and records them", () => {
+    const six = ['customer', 'problem', 'competitor', 'idea', 'feature', 'package']
     const p = installBundle(ctx({ uses: [] }), { bundle: 'founder' })
-    expect(p.writes.map((w) => `${w.coll}/${w.id}`)).toEqual(['bundles/founder', 'workspace/w1'])
-    expect((p.writes[0].set as { ids: Record<string, string> }).ids).toEqual({ customer: 'customer', problem: 'problem', competitor: 'competitor', idea: 'idea', feature: 'feature', package: 'package' })
+    expect(p.writes.map((w) => `${w.coll}/${w.id}`)).toEqual([...six.map((k) => `cardTypes/${k}`), 'bundles/founder', 'workspace/w1'])
+    expect(p.writes[0].set).toMatchObject({ name: 'customer', bundle: 'founder', role: 'who', tested: true, createdBy: expect.any(String) })
+    // One the workspace has already is kept as it is.
+    const again = installBundle(ctx({ uses: [], cardTypes: [{ id: 'customer', name: 'client', tone: 'customer', bundle: 'founder' }] }), { bundle: 'founder' })
+    expect(again.writes.filter((w) => w.coll === 'cardTypes').map((w) => w.id)).toEqual(six.slice(1))
+    expect((p.writes.find((w) => w.coll === 'bundles')!.set as { ids: Record<string, string> }).ids).toEqual({ customer: 'customer', problem: 'problem', competitor: 'competitor', idea: 'idea', feature: 'feature', package: 'package' })
   })
   it('refuses one already here, recorded or ticked before the record, and one unknown', () => {
     expect(() => installBundle(ctx({ bundles: [record('research')] }), { bundle: 'research' })).toThrow(/already here/)

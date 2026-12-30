@@ -168,7 +168,8 @@ const byId = () => (byIdMade ??= new Map<string, CardTypeDef>(founderPack().map(
 //   asked in turn, the one told last first.
 // Each list is replaced whole, never added to: a type deleted, previewed and dropped, or another workspace's is gone.
 type OwnList = ReadonlyMap<string, CardTypeDef>
-const listOf = (defs: readonly CardTypeDef[]): OwnList => new Map(defs.filter((d) => !BY_ID.has(d.id)).map((d) => [d.id, d]))
+// A list keeps Test an idea's six as the workspace writes them too (D-538 phase 4 step 4.3): asked before their file's.
+const listOf = (defs: readonly CardTypeDef[]): OwnList => new Map(defs.map((d) => [d.id, d]))
 const ALONE = {}
 const shown = new Map<object, { from: readonly CardTypeDef[]; list: OwnList; six?: ReadonlySet<string> }>()
 let overlay: OwnList | null = null
@@ -200,6 +201,8 @@ export function withOwnTypes<T>(defs: readonly CardTypeDef[], fn: () => T): T {
     scope = was
   }
 }
+// Test an idea's six, each as the workspace in hand writes it (its `cardTypes/{customer…}`), else as its file has it.
+const sixHere = (): readonly CardTypeDef[] => founderPack().map((t) => ownOf(t.id) ?? t)
 const shownLists = (): OwnList[] => [...shown.values()].reverse().map((s) => s.list)
 function ownOf(id: string): CardTypeDef | undefined {
   if (scope) return scope.get(id)
@@ -216,16 +219,16 @@ function ownOf(id: string): CardTypeDef | undefined {
 // one shown didn't say; else the ones its use cases bring or its cards still are. Offered in the `+`, the card types
 // window and Settings, and to the agent; a card of one not shown is still read as its type (`findType`).
 export function shownSix(): readonly CardTypeDef[] {
-  if (scope) return founderPack()
+  if (scope) return sixHere()
   const six = [...shown.values()].reverse()[0]?.six
-  return six ? founderPack().filter((t) => six.has(t.id)) : founderPack()
+  return six ? sixHere().filter((t) => six.has(t.id)) : sixHere()
 }
 
 // The workspace's own types as stored, in the order made (in a scope, the scope's).
 export function ownTypes(): CardTypeDef[] {
-  if (scope) return [...scope.values()]
+  if (scope) return [...scope.values()].filter((t) => !BY_ID.has(t.id))
   const out = new Map<string, CardTypeDef>()
-  for (const l of shownLists()) for (const [id, t] of l) if (!out.has(id)) out.set(id, t)
+  for (const l of shownLists()) for (const [id, t] of l) if (!out.has(id) && !BY_ID.has(id)) out.set(id, t)
   return [...out.values()]
 }
 // The flow (phase 5, §4.4): nobody sets it, it's read from the links. A type comes after those it links to, and keeps the
@@ -249,7 +252,7 @@ export function inFlow(own: readonly CardTypeDef[]): CardTypeDef[] {
 export const addableTypes = (): CardTypeDef[] => [...shownSix().filter((t) => !t.abilities.holds), ...inFlow(ownTypes())]
 // The pack's type that holds others (a package): what `package these` and the `+`'s package make, asked by its
 // ability, never by its name (check:kit's typeName).
-export const holderType = (): CardTypeDef => founderPack().find((t) => t.abilities.holds)!
+export const holderType = (): CardTypeDef => sixHere().find((t) => t.abilities.holds)!
 // That holder while the workspace shows it (D-530): `package these` and the `+`'s package only then.
 export const shownHolder = (): CardTypeDef | undefined => shownSix().find((t) => t.abilities.holds)
 // Every type here that holds cards (D-531): the package while shown, then the workspace's own with holds on, in the
@@ -258,7 +261,7 @@ export const holderTypes = (): CardTypeDef[] => [...shownSix().filter((t) => t.a
 // The word a type is said by on the screen: a workspace's own type its name (`Revenue`), never its id; one no longer
 // there `unknown type`; the six their id (`customer`), as ever (D-502).
 export const typeWord = (id: string): string => ownOf(id)?.name ?? (BY_ID.has(id) ? id : UNKNOWN_WORD)
-const anyType = (id: string) => BY_ID.get(id) ?? ownOf(id)
+const anyType = (id: string) => ownOf(id) ?? BY_ID.get(id)
 
 // A card whose type isn't there (deleted while cards were of it, another tab's undo, a crafted write): drawn as a plain
 // card that says so, never thrown on; it can be given another type or deleted (the fix plan's decision 1).
@@ -304,11 +307,11 @@ export const typeCan = (id: string | undefined, ability: keyof TypeAbilities) =>
 export const hasRole = (id: string | undefined, role: TypeRole) => findType(id)?.role === role
 export const hasField = (id: string | undefined, key: string) => !!findType(id)?.fields.some((f) => f.key === key)
 // Whether another type's list matches its rows to cards of this one (our feature ≈ a competitor's, D-164).
-export const isMatched = (id: string | undefined) => !!id && founderPack().some((t) => t.lists.some((l) => l.matches === id))
+export const isMatched = (id: string | undefined) => !!id && sixHere().some((t) => t.lists.some((l) => l.matches === id))
 // Whether a type has a list scored as a matrix's rows (a feature's must-haves, D-249), so a matrix axis unfolds it.
 export const isScored = (id: string | null | undefined) => !!findType(id)?.lists.some((l) => l.scored)
 // The type that plays a role (the six have one each).
-export const typeOfRole = (role: TypeRole): CardTypeDef | undefined => founderPack().find((t) => t.role === role)
+export const typeOfRole = (role: TypeRole): CardTypeDef | undefined => sixHere().find((t) => t.role === role)
 // The workspace's own types that play it, in the flow's order (a person's Segment beside the pack's customer).
 const ownOfRole = (role: TypeRole): CardTypeDef[] => [...shownSix(), ...inFlow(ownTypes())].filter((t) => t.role === role)
 // The pack's type a workspace's own is like, by the role it was given (D-525: a Complaint like a problem); any other type
@@ -332,7 +335,7 @@ export function relationOf(from: string, to: string, kind?: string): TypeRelatio
 // Whether cards of a type are tagged for a customer, or are who others are for.
 export const isTagged = (t: CardTypeDef): boolean => t.role === 'who' || !!kinOf(t)?.relations.some((r) => r.kind === FOR)
 // Every type with a plan (priority, impact, effort), the pack's first: what a priorities deck takes.
-export const plannedTypes = (): CardTypeDef[] => [...founderPack(), ...inFlow(ownTypes())].filter((t) => t.abilities.plan)
+export const plannedTypes = (): CardTypeDef[] => [...sixHere(), ...inFlow(ownTypes())].filter((t) => t.abilities.plan)
 // The list a type shows on its face as it grows under the pointer (a competitor's features).
 export const faceList = (id: string | undefined): TypeList | undefined => findType(id)?.lists.find((l) => l.onFace)
 
@@ -345,12 +348,12 @@ export const hasOwnList = (id: string | undefined) => !!findType(id)?.lists.some
 export const typeDef = (id: AnyType): CardTypeDef => anyType(id) ?? unknownType(id)
 
 // Every type in the flow's order (D-045: customers → problems → competitors → ideas → features, then packages).
-export const typesInOrder = (): readonly CardTypeDef[] => founderPack()
+export const typesInOrder = (): readonly CardTypeDef[] => sixHere()
 
 // One thing of every type, by its id: its colour, its plural, its question (what the app kept as a map per type).
 // Its keys are the pack's; a workspace's own type is answered too when asked by its id (`map[type]`).
 export const typeMap = <V>(pick: (t: CardTypeDef) => V) =>
-  new Proxy(Object.fromEntries(founderPack().map((t) => [t.id, pick(t)])) as Record<AnyType, V>, {
+  new Proxy(Object.fromEntries(sixHere().map((t) => [t.id, pick(t)])) as Record<AnyType, V>, {
     get: (base, k) => {
       if (typeof k !== 'string' || k in base) return Reflect.get(base, k)
       const own = ownOf(k) ?? (isOwnTypeId(k) ? unknownType(k) : undefined)
@@ -430,4 +433,4 @@ function taggedFor(def: CardTypeDef): LinkSection[] {
 }
 
 // The links a card of one of the pack's types is expected to have (`expected` relations): one with none is unlinked (the agent's gaps).
-export const expectedLinks = (): TypeRelation[] => founderPack().flatMap((t) => t.relations.filter((r) => r.expected))
+export const expectedLinks = (): TypeRelation[] => sixHere().flatMap((t) => t.relations.filter((r) => r.expected))

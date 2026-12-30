@@ -7,13 +7,26 @@ import type { CardTypeDef } from '../cardTypes'
 import { ownTypeDef, type CardTypeDoc } from '../ownTypes'
 import six from '../../bundles/founder.types.json'
 
-let made: readonly CardTypeDef[] | null = null
-export const founderPack = (): readonly CardTypeDef[] =>
-  (made ??= (six.types as unknown as (CardTypeDoc & { key: string })[]).map(({ key, ...d }) => ({
-    ...ownTypeDef({ ...d, id: key } as CardTypeDoc),
+// Which of them an id is: a workspace's `cardTypes/{customer…}` (step 4.3) is one of the six, read as the file's are.
+const SIX_IDS: readonly string[] = six.types.map((t) => t.key)
+export const isSixId = (id: unknown): boolean => typeof id === 'string' && SIX_IDS.includes(id)
+// A workspace's own types alone, without the six it writes (they are read as the six, never as its own).
+export const ownOnly = <T extends { id: string }>(docs: readonly T[]): T[] => docs.filter((d) => !isSixId(d.id))
+
+// One of the six as read from a doc (its file's, or the workspace's), with where its cards keep their values until 4.5.
+export function sixDef(d: CardTypeDoc): CardTypeDef {
+  const def = ownTypeDef(d)
+  return {
+    ...def,
     fixed: true,
-    collection: d.plural ?? key,
+    collection: def.plural,
     // A competitor was kept titled and noted in `name` and `notes` in its own collection (D-499).
-    titleKey: key === 'competitor' ? 'name' : 'title', // kit-ok: the six's old storage, gone in step 4.2
-    notesKey: key === 'competitor' ? 'notes' : 'body',
-  })))
+    titleKey: d.id === 'competitor' ? 'name' : 'title', // kit-ok: the six's old storage, gone in step 4.5
+    notesKey: d.id === 'competitor' ? 'notes' : 'body',
+  }
+}
+
+// The six as their file has them, as docs (what installing Test an idea writes, step 4.3) and as types.
+export const sixDocs = (): CardTypeDoc[] => (six.types as unknown as (CardTypeDoc & { key: string })[]).map(({ key, ...d }) => ({ ...d, id: key }) as CardTypeDoc)
+let made: readonly CardTypeDef[] | null = null
+export const founderPack = (): readonly CardTypeDef[] => (made ??= sixDocs().map(sixDef))

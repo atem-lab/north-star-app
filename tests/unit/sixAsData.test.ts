@@ -7,7 +7,9 @@ import founder from '../../src/bundles/founder.json'
 import six from '../../src/bundles/founder.types.json'
 import { checkAppTypes } from '../../src/bundles/check'
 import { ownTypeDef, type CardTypeDoc } from '../../src/model/ownTypes'
-import { typeDef, typesInOrder, type CardTypeDef } from '../../src/model/cardTypes'
+import { ownTypes, typeDef, typesInOrder, type CardTypeDef } from '../../src/model/cardTypes'
+import { withTypesOf } from '../../src/model/fromDocs'
+import { sixDocs } from '../../src/model/packs/founder'
 import type { BundleType } from '../../src/bundles/format'
 
 const files = six.types as unknown as BundleType[]
@@ -37,6 +39,17 @@ describe("Test an idea's six as data", () => {
       "package's link names a type that is not one of them",
     ])
     expect(checkAppTypes({ bundle: 'founder', types: [{ ...first, tone: 'red' }, ...rest] }, founder as never)).toEqual(['customer is not a card type: a name, one of the colours'])
+  })
+  it('are read as the workspace writes them, else as their file has them (step 4.3)', () => {
+    const doc = { ...sixDocs()[0], meaning: 'The people we sell to.', bundle: 'founder' } as CardTypeDoc
+    withTypesOf({ cardTypes: [doc] }, () => {
+      expect(typeDef('customer').meaning).toBe('The people we sell to.')
+      expect(typeDef('customer').fixed).toBe(true)
+      expect(typesInOrder()[0].meaning).toBe('The people we sell to.')
+      expect(typeDef('problem').meaning).toBe(asData('problem').meaning)
+      expect(ownTypes().map((t) => t.id)).toEqual([])
+    })
+    expect(typeDef('customer').meaning).toBe(asData('customer').meaning)
   })
   for (const t of typesInOrder()) {
     it(`${t.id}: read as any type is, its fields as they were`, () => {

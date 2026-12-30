@@ -5,6 +5,7 @@ import { countsOf } from '../model/counts'
 // second one: what's brought links to the one here. `there`: every type of the place they come from, so a link to one
 // that isn't brought, but is here by name, is kept. A link to a type neither here nor brought is left out.
 // Apart from ops/cardTypes.ts, which every card write loads: only Bundles' place and a new workspace need this.
+import { ownOnly } from '../model/packs/founder'
 import { typesInOrder } from '../model/cardTypes'
 import { cleanCardType } from '../model/clean'
 import { OWN_TYPES_MAX } from '../model/limits'
@@ -31,7 +32,7 @@ export function bringTypes(ctx: Pick<OpCtx, 'now' | 'actor'> & { ws: Pick<OpCtx[
 // The same, and where each type went: its id there → its id here, a new one or the one here by its name (a bundle
 // installed records them, ops/bundles.ts). Nothing new is no refusal here: `fresh` says how many came.
 export function brought(ctx: Pick<OpCtx, 'now' | 'actor'> & { ws: Pick<OpCtx['ws'], 'cardTypes'> }, given: readonly CardTypeDoc[], there: readonly CardTypeDoc[] = given): { plan: Plan; ids: Map<string, string>; fresh: number } {
-  const mine = ctx.ws.cardTypes ?? []
+  const mine = ownOnly(ctx.ws.cardTypes ?? [])
   const here: { id: string; name: string; plural: string }[] = [...typesInOrder(), ...mine.map(ownTypeDef)]
   const taken = mine.map((t) => t.id)
   // Where each brought type went: its id there → its id here.

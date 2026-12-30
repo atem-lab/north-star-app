@@ -1,6 +1,7 @@
 // A workspace's own card types as ops (D-502, docs/specs/card-types.md §7.2's first slice): `create_card_type` makes
 // one (a `cardTypes/` doc); what a card of one is written with is ownCards.ts'. A card of it later in the same batch is built on the projection, whose types hold it (registry.ts' build);
 // nothing here writes the registry. Pure: no Firebase.
+import { ownOnly } from '../model/packs/founder'
 import { isMeaning, MEANINGS, stageOf, storedStage, type Meaning, type StoredStage } from '../model/stage'
 import { COUNT_OVER, COUNT_WHAT, countFault, countsOf, type CountSpec } from '../model/counts'
 import { typesInOrder, type CardTypeDef } from '../model/cardTypes'
@@ -171,7 +172,7 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
   if (!meaning && !args.meaningLater) refuse(OP, 'a card type needs its meaning', 'say in one or two sentences what one is and when to make one')
   // The workspace's as it stands in this batch (a type only previewed and dropped is not one), and the pack's: only a
   // name is ever taken, never an id (decision 2; a renamed type's id is passed by `-2`).
-  const mine = ctx.ws.cardTypes ?? []
+  const mine = ownOnly(ctx.ws.cardTypes ?? [])
   const here = [...typesInOrder(), ...mine.map(ownTypeDef)]
   const same = here.find((t) => norm(t.name) === norm(name) || norm(t.plural) === norm(name))
   if (same) refuse(OP, `there is already a card type "${same.name}" (${same.id})`, `use it: create_card with type ${same.id}`)
@@ -348,7 +349,7 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
   if (args.name !== undefined) {
     const name = kept(args.name, OWN_TYPE_NAME_MAX)
     if (!name) refuse(UPDATE, 'a card type needs a name', 'name it in a word or two')
-    const others = [...typesInOrder(), ...(ctx.ws.cardTypes ?? []).filter((t) => t.id !== had.id).map(ownTypeDef)]
+    const others = [...typesInOrder(), ...ownOnly(ctx.ws.cardTypes ?? []).filter((t) => t.id !== had.id).map(ownTypeDef)]
     const same = others.find((t) => norm(t.name) === norm(name) || norm(t.plural) === norm(name))
     if (same) refuse(UPDATE, `there is already a card type "${same.name}" (${same.id})`, 'pick another name')
     if (name !== had.name) patch.name = name
@@ -517,7 +518,7 @@ function countsAfter(op: string, ctx: OpCtx, after: CardTypeDoc, given: CountSpe
 
 // Every type there by id, `after` (the one changed or made) as it will be.
 function typesThere(ctx: OpCtx, after?: CardTypeDoc, without?: string): Map<string, CardTypeDef> {
-  return new Map<string, CardTypeDef>([...typesInOrder(), ...(ctx.ws.cardTypes ?? []).filter((t) => t.id !== without).map(ownTypeDef), ...(after ? [ownTypeDef(after)] : [])].map((t) => [t.id, t]))
+  return new Map<string, CardTypeDef>([...typesInOrder(), ...ownOnly(ctx.ws.cardTypes ?? []).filter((t) => t.id !== without).map(ownTypeDef), ...(after ? [ownTypeDef(after)] : [])].map((t) => [t.id, t]))
 }
 
 // The other types' counts that no longer hold once a type changed or went (D-536): each its own patch in the same step,
@@ -777,7 +778,7 @@ function listChange(ctx: OpCtx, had: CardTypeDoc, args: UpdateCardTypeArgs, patc
   }
   // Compared with another type, or with none (D-538): every row's match to the old one goes in the same step.
   if (args.list?.compares !== undefined) {
-    const here = [...typesInOrder(), ...(ctx.ws.cardTypes ?? []).map((d) => ownTypeDef(d as CardTypeDoc))]
+    const here = [...typesInOrder(), ...ownOnly(ctx.ws.cardTypes ?? []).map((d) => ownTypeDef(d as CardTypeDoc))]
     const to = comparedWith(UPDATE, args.list.compares, here, had.id).compares
     if (to) next.compares = to
     else delete next.compares
