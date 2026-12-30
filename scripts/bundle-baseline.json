@@ -2,15 +2,15 @@
   "reach": [],
   "firstLoadKb": 165,
   "momentsKb": {
-    "after": 699,
-    "workspace": 993
+    "after": 699.4,
+    "workspace": 993.2
   },
   "partsKb": {
     "document editor": 198,
     "pdf.js": 132,
     "anthropic": 79,
     "agent panel": 21.2,
-    "bundles": 20,
+    "bundles": 20.2,
     "importing": 11.1,
     "backoffice": 11,
     "docs": 10.1,
