@@ -38,7 +38,9 @@ export default example({
     'as the page, a bundle here': screen({ ...on, change: selling, then: open(true, { bundle: 'sales' }) }),
     'as the page, one taken out, its types with cards stay': screen({ ...on, then: open(true, { bundle: 'sales', stays: { bundle: 'sales', said: "Account stays: it has cards. It is this workspace's now." } }) }),
     'as the page, one to add': screen({ ...on, change: selling, then: open(true, { bundle: 'research' }) }),
+    // Its skills (D-538 phase 3) under its words, and what they may do.
     'as the page, Test an idea': screen({ ...on, change: selling, then: open(true, { bundle: 'founder' }) }),
+    'beside the canvas, Test an idea, its skills narrow': screen({ ...on, change: selling, then: open(false, { bundle: 'founder' }) }),
     'as the page, made here': screen({ ...on, change: selling, then: open(true, { bundle: 'made-here' }) }),
     'as the page, made here, a new type named or described': screen({ ...on, change: selling, then: open(true, { bundle: 'made-here', naming: true }) }),
     'as the page, the map’s links in edit': screen({ ...on, change: selling, then: open(true, { editing: true }) }),

@@ -274,6 +274,8 @@ function Skills({ id, installed, narrow }: { id: string; installed: boolean; nar
   if (!list.length) return null
   const byReach = new Map<string, string[]>()
   for (const x of list) byReach.set(reachWords(x.tools), [...(byReach.get(reachWords(x.tools)) ?? []), `/${x.name}`])
+  // All alike: said once for all of them.
+  const alike = byReach.size === 1 ? [...byReach.keys()][0] : null
   return (
     <>
       <Label as="h3" tone="faint" className={styles.group}>
@@ -289,7 +291,7 @@ function Skills({ id, installed, narrow }: { id: string; installed: boolean; nar
       </ul>
       <p className={styles.meta}>
         {installed ? 'Ask the agent with one: type / in its box. ' : 'The agent’s once it is added. '}
-        Each reads this workspace{[...byReach].map(([reach, names]) => (reach ? `; ${names.join(', ')} may also ${reach}` : '')).join('')}. They only propose: nothing changes until you accept it.
+        Each reads this workspace{alike !== null ? (alike ? ` and may ${alike}` : '') : [...byReach].map(([reach, names]) => (reach ? `; ${names.join(', ')} may also ${reach}` : '')).join('')}. They only propose: nothing changes until you accept it.
       </p>
     </>
   )

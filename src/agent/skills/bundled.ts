@@ -5,7 +5,9 @@
 // given them (`skillsOf`): in the app through a part (agent.parts.ts' `bundleSkills`), on the server and in the evals
 // at once.
 import type { BundleSkills } from '../../bundles/skills'
+import { id as founderId, name as founderName } from '../../bundles/founder.json'
+import founderSkills from '../../bundles/founder.skills.json'
 
 // Each bundle that has skills, its id and name (as its file says them) with its skills' file.
 export type Skilled = { id: string; name: string; file: BundleSkills }
-export const SKILLED: readonly Skilled[] = []
+export const SKILLED: readonly Skilled[] = [{ id: founderId, name: founderName, file: founderSkills as BundleSkills }]

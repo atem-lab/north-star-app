@@ -4,6 +4,8 @@
 // `/name`, the loop adds that skill's guide as a developer message for that turn only (loop.ts), so the prompt stays
 // ≤ 4k tokens and a guide costs only when it's used. An unknown `/x` goes to the model as an ordinary message, with a
 // one-line note listing the skills.
+// These are the app's own, for any workspace; a bundle's (D-538 phase 3: /test, /compare, /swot… are Test an idea's) are in
+// its file, src/bundles/<id>.skills.json, and come to the loop only where it is installed (bundled.ts, `skillsHere`).
 // Pure: no React, no Firebase. `/research` (D-360 step 2) runs its questions through the `research` tool (research.ts).
 import { METHODS, type Method } from './methods'
 import { expectedLinks, typeDef } from '../../model/cardTypes'
@@ -115,35 +117,6 @@ export const SKILLS: Skill[] = [
   },
   // ---- Building
   {
-    name: 'test',
-    summary: 'an experiment for an idea: hypothesis, signal, dated tasks',
-    usage: '<idea>',
-    group: 'building',
-    plan: true,
-    when: 'Turning a belief into an experiment.',
-    steps: [
-      'get the idea (and the problem and customer it is for).',
-      'Plan, then wait for go: the hypothesis, the signal with its bar, the smallest test, and 3–5 tasks with days over one or two weeks.',
-      'On go, in one change: create_piece a deck named "Test: <idea>" on the idea\'s canvas, create_task each task with card: the idea, start and due days; update_card the idea\'s validation to testing if it was a hypothesis.',
-    ],
-    methods: ['experiment'],
-    tools: ['get', 'neighbours', 'change'],
-  },
-  {
-    name: 'compare',
-    summary: 'our features against competitors as a matrix, filled from what we know',
-    group: 'building',
-    plan: true,
-    when: 'A features × competitors matrix.',
-    steps: [
-      'Read our features (a plane the person names, else every feature), the competitors (cards of a type like one too) and their features (get).',
-      'Plan, then wait for go.',
-      'On go, in one change: create_piece a matrix (template compare, rows: type feature on that plane, cols: type competitor, also: the types here like one), then update_cell only where a competitor feature matches ours (none, partial, full, better), with confidence documented for a match and guess otherwise; leave a cell empty when the workspace says nothing (that is the gap: say it as ?).',
-      'Answer: how many cells filled, where the gaps are (cited).',
-    ],
-    tools: ['query', 'get', 'view', 'change'],
-  },
-  {
     name: 'prioritize',
     summary: 'the priorities deck filled and explained (impact × effort, confidence)',
     group: 'building',
@@ -207,21 +180,6 @@ export const SKILLS: Skill[] = [
     tools: ['query', 'search', 'change'],
   },
   {
-    name: 'learn',
-    summary: 'pasted interview notes turned into evidence on the right cards',
-    usage: '<notes>',
-    group: 'building',
-    when: 'The person pastes notes (or names a document): each fact becomes evidence on the card it is about.',
-    steps: [
-      'Read the notes (the message, or read_document). Pull out facts and quotes, not opinions.',
-      'Match each to a customer, problem or idea (search); create_evidence on it: kind interview or quote, the fact in their words, stance supports or contradicts, source (who and when).',
-      'A fact with no card: propose one new card (create_card) only if it is clearly a new problem or customer.',
-      'Suggest status changes (testing → validated, or invalidated) as words, citing the evidence; change status only if the person says so.',
-    ],
-    methods: ['momTest'],
-    tools: ['search', 'get', 'read_document', 'change'],
-  },
-  {
     name: 'dedupe',
     summary: 'near-duplicate cards merged, keeping links, evidence and places',
     group: 'building',
@@ -248,51 +206,6 @@ export const SKILLS: Skill[] = [
     tools: ['search', 'query', 'change'],
   },
   // ---- Documents
-  {
-    name: 'interview',
-    summary: 'a Mom Test interview script, as a document',
-    usage: '<customer or problem>',
-    group: 'documents',
-    when: 'Getting ready to talk to customers.',
-    steps: [
-      'get the customer or problem and what links to it (its problems, ideas, evidence).',
-      'Script: who to talk to and why (cited), 3 warm-up questions about their week, 6–8 questions about the past and the specific (one per belief to test, each naming the card it tests), what to listen for, the next step to ask for.',
-      DOC,
-    ],
-    methods: ['momTest'],
-    tools: ['get', 'neighbours', 'change'],
-  },
-  {
-    name: 'swot',
-    summary: 'a SWOT of the project from its cards, as a document',
-    group: 'documents',
-    when: 'A one-page strategic read.',
-    steps: ['Read validated and invalidated cards, competitors and their regions, contradicting evidence (query).', 'Four sections, three to five lines each, then "So what".', DOC],
-    methods: ['swot'],
-    tools: ['query', 'get', 'change'],
-  },
-  {
-    name: 'one-pager',
-    summary: 'a one-page summary of the project, as a document',
-    group: 'documents',
-    when: 'Something to send an advisor or a new teammate.',
-    steps: [
-      'Read the project title, customers, top problems, ideas, features in progress, competitors, open questions.',
-      'Sections: what we do (one sentence), for whom, the problem, our approach, where we are (validated vs open), competitors, next steps.',
-      DOC,
-    ],
-    methods: ['positioning'],
-    tools: ['query', 'get', 'change'],
-  },
-  {
-    name: 'pitch',
-    summary: 'a pitch outline from the workspace, as a document',
-    group: 'documents',
-    when: 'A talk track for investors or partners.',
-    steps: ['Read as for a one-pager, plus evidence with numbers.', 'Sections in pitch order (the positioning guide below), each two to four lines, the positioning sentence at the top.', DOC],
-    methods: ['positioning'],
-    tools: ['query', 'get', 'change'],
-  },
   {
     name: 'research',
     summary: 'a topic researched on the web, as a cited document',
@@ -341,15 +254,6 @@ export const SKILLS: Skill[] = [
       'Answer: each idea in one line with the card it comes from; the preview waits.',
     ],
     tools: ['view', 'get', 'change'],
-  },
-  {
-    name: 'lean-canvas',
-    summary: 'a lean canvas filled from the cards, as a document',
-    group: 'documents',
-    when: 'The business on one page, box by box.',
-    steps: ['Read customers, problems, ideas, features, competitors, evidence.', 'The nine boxes in order, each from the cards, unknowns said as unknown.', DOC],
-    methods: ['leanCanvas'],
-    tools: ['query', 'get', 'change'],
   },
 ]
 

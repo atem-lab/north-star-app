@@ -3,6 +3,8 @@
 // ran each turn; a model's own items never go to another model; the run record sums cost by model and role.
 import { describe, expect, it } from 'vitest'
 import { modelFor, pipelineProblems, roleOf, routed, single, planThenCheap } from '../../src/agent/pipeline'
+import { bundleSkillsOf } from '../../src/agent/skills'
+import { SKILLED } from '../../src/agent/skills/bundled'
 import { planJob, progressJob, type Job } from '../../src/agent/job'
 import { stubModel } from '../../src/agent/stubModel'
 import { runTurn } from '../../src/agent/loop'
@@ -19,7 +21,10 @@ const plan = () => planJob({ title: 'T', steps: [{ title: 'a' }, { title: 'b' }]
 describe('roles and models', () => {
   it('a turn\'s role: a job under way → executor, a plan skill → planner, else chat (never the words)', () => {
     expect(roleOf({ message: 'how many problems?', job: null })).toBe('chat')
-    expect(roleOf({ message: '/compare our Pricing features', job: null })).toBe('planner')
+    expect(roleOf({ message: '/organize Pricing', job: null })).toBe('planner')
+    // A bundle's plan skill plans where its bundle is (D-538 phase 3); elsewhere it is a plain message.
+    expect(roleOf({ message: '/compare our Pricing features', job: null, skills: bundleSkillsOf(SKILLED) })).toBe('planner')
+    expect(roleOf({ message: '/compare our Pricing features', job: null })).toBe('chat')
     expect(roleOf({ message: '/gaps', job: null })).toBe('chat')
     expect(roleOf({ message: 'go', job: plan() })).toBe('executor')
     expect(roleOf({ message: 'go on', job: progressJob(plan(), { step: 1, state: 'doing' }) as Job })).toBe('executor')

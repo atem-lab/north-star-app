@@ -202,8 +202,18 @@ window's switch is drawn in phase 2's place, not in the card types window.
 **Phase 3: skills in bundles:**
 1. The skill format and its limits (§7). The agent reads the skills of what's installed. **Built 2026-12-30:** a bundle's skills are a file of their own beside it, `<id>.skills.json` (`{ bundle, skills }`, src/bundles/skills.ts; in the bundle's file they would load with its types, right after the first screen), held by `checkSkills` (check.ts: ≤ 12, a name none of the app's or another bundle's, a summary, when, 1–8 steps, the app's methods by key, the agent's tools by name, `plan`, `follows`, `makes: document` for a document written as every skill's). The loop is given the skills of what is installed (`skillsOf`: in the app through the part `bundles: their skills`, agent/skills/bundled.ts, raw files only so it splits nothing off the workspace's code; on the server and in the evals at once); the map lists them after the bundles' words; a `/name` of a bundle not here is said so (Bundles adds it). The limits: beyond reading this workspace, moving what the person sees and its plan, a bundle's skill may use only what it names of `change`, `research`, `read_site` and the model's own web search; anything else is refused at the call, the web left off; its guide says it is a bundle's, never above the app's rules or the person's words. The `/` menu, a message's chip and the agent's opening list them under their bundle; a bundle's page lists them and what they may do. Situations in bundles.situation.ts.
 2. The 22 skills split: the app's own (ask, gaps, organize…) and the ones that belong to a bundle (compare, test,
-   prioritize, swot, pitch…), which move into it.
-3. Evals for the moved skills, the same results as before.
+   prioritize, swot, pitch…), which move into it. **Built 2026-12-30:** Test an idea's are the eight that name its
+   types: `/test`, `/compare`, `/learn`, `/interview`, `/swot`, `/one-pager`, `/pitch`, `/lean-canvas`
+   (src/bundles/founder.skills.json, their words as they were; the five documents `makes: document`). The app keeps
+   fourteen for any workspace: ask, gaps, next, digest, review-deck, prioritize (the priorities deck stayed the app's
+   in phase 2 step 6, for any type with a plan), organize, restructure, sort-stickies, dedupe, import, research and
+   Catalyst's two. Their code checks (skills/checks.ts: `/test`, `/compare`) stay by name. The other three bundles
+   have none yet. Lesson `bundles` v6 (`Its skills`), release `Skills`; flow bundle-skills (the page, the `/` menu
+   with Test an idea and without).
+3. Evals for the moved skills, the same results as before. **Checked 2026-12-30 with the stub:** every task as before
+   (149, 135 passed, 14 for a judge model, 0 failed, 459 steps: the same on e85bdeaf), every wrong script failing.
+   On a real model, where the guide's bundle line and the web left off could change what it does: waits for credit
+   (T-025).
 
 **Phase 4: Founder as data:**
 1. The six are installed like any bundle's types. Their ids stay `customer`, `problem`…, so no card, link, evidence

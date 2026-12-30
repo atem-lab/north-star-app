@@ -41,6 +41,7 @@ const situations: Situation[] = [
     sees: 'Test an idea’s page whole at once, its types and words; its skills join under them when they come.',
     steps: async (s) => {
       await s.sees('segment', 2500)
+      await s.sees('/compare', 10_000)
     },
     covers: ['part:bundles: their skills:waits'],
     from: 'D-538',

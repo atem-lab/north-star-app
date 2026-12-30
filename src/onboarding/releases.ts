@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-30-bundle-skills',
+    date: '2026-12-30',
+    title: 'Skills in bundles',
+    items: [
+      // D-538 phase 3 steps 1–2: a bundle's skills, their limits, and Test an idea's eight moved into its file.
+      { title: 'Skills', tab: 'skills', line: "Test an idea's agent skills, like /compare and /swot, come with it: on its page, and in the agent's / menu while it's here.", lessons: ['bundles'] },
+    ],
+  },
+  {
     id: '2026-12-29-bundles',
     date: '2026-12-29',
     title: 'Bundles, beside the canvas',

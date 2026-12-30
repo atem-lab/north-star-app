@@ -2257,3 +2257,16 @@ kit, tokens, repeats, gallery, lessons, memory.
 **Phase 2's end (2026-12-30):** `importing` 11 → 11.1 KB (the user's call, e85bdeaf); test:rules 1157/0; Firestore
 rules, indexes and RTDB deployed with `bundles/`; CI's build job on a clean `git archive` of HEAD passed (vitest 2129,
 build, check:bundle); main pushed b426b1a9..e85bdeaf, the peer's e20a9ca1, 141edab9, 549fcecb with it.
+
+## Done (D-538 phase 3, 2026-12-30)
+**Skills in bundles, steps 1–3.** Step 1 (253865f9): a bundle's skills a file of their own (`<id>.skills.json`,
+src/bundles/skills.ts, `checkSkills`); the loop given those of what's installed (`skillsOf`; the part `bundles: their
+skills`, raw files only, so nothing splits off the workspace's code: a first try importing the agent's skills module
+from it split 9 KB out of agentKeys and cost the workspace 2.7 KB); the map lists them; a bundle skill's tools beyond
+reading limited to what it names (change, research, read_site, the web), refused at the call; the `/` menu, chip,
+opening and a bundle's page list them. Step 2: Test an idea's eight moved into founder.skills.json, the app keeps
+fourteen (prioritize with them). Step 3: stub evals the same as on e85bdeaf (149, 135, 14 unjudged, 0 failed, 459
+steps), `--wrong` all failing; a real model waits for credit (T-025). Checked: vitest 2140, flows 150/151 (media 5 timed out in the full run; all 29 media
+flows pass alone), bundle-skills failing with installed ignored (checked), situations 179, situations for the part, gallery screenshots dark and light. Budgets: workspace
+992.3/993; the part 1.7/2 KB; `agent panel` 21 → 21.2 KB (the menu, the opening and the chip read the bundles'
+skills; the user's call).

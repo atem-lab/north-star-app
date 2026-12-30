@@ -2,6 +2,8 @@
 // alone (evals/cut.ts), it sends the model the same requests and gives the same turn, history and changes as one never
 // cut; for a model that replays the whole chat and for one whose history only grows (Claude's).
 import { describe, expect, it } from 'vitest'
+import { skillsHere } from '../../src/agent/skills'
+import { SKILLED } from '../../src/agent/skills/bundled'
 import { runTurn, type TurnState } from '../../src/agent/loop'
 import { stubModel, type Script, type StubModel } from '../../src/agent/stubModel'
 import { AGENT_TOOLS } from '../../src/agent/tools'
@@ -26,6 +28,8 @@ const add: Script = [
 ]
 
 describe('a turn resumed from JSON before every step', () => {
+  // Test an idea's skills (D-538 phase 3), as the app gives them where it is installed.
+  const BOOK = (installed: ReadonlySet<string>) => skillsHere(SKILLED, installed)
   for (const appendOnly of [false, true])
     it(`${appendOnly ? 'append-only' : 'replayed'}: the same requests, turn, history and changes`, async () => {
       const make = () => Object.assign(stubModel(add), appendOnly ? { appendOnly: true, provider: 'anthropic' as const } : {})
@@ -66,6 +70,7 @@ describe('a turn resumed from JSON before every step', () => {
       const first = make(script)
       const e1 = env()
       await runTurn(first, e1, AGENT_TOOLS, [], '/compare our features with the rivals', {
+        skillsOf: BOOK,
         onStep: (x) => {
           if (x.n < 3) return
           state = JSON.parse(JSON.stringify(x))
@@ -80,7 +85,7 @@ describe('a turn resumed from JSON before every step', () => {
       later.ids = makeIds(e1.ids.toJSON())
       const second = make([{ answer: 'ok' }])
       let again: TurnState | null = null
-      await runTurn(second, later, AGENT_TOOLS, [], '', { resume: kept, onStep: (x) => void (again ??= plain(x)) })
+      await runTurn(second, later, AGENT_TOOLS, [], '', { resume: kept, skillsOf: BOOK, onStep: (x) => void (again ??= plain(x)) })
       expect(again).toEqual(plain(kept))
       const before = plain(first.seen[1].messages) as unknown[]
       const after = plain(second.seen[0].messages) as unknown[]
@@ -89,7 +94,7 @@ describe('a turn resumed from JSON before every step', () => {
       const old = (tag: 'map' | 'guide' | 'where'): ModelMessage => ({ role: 'system', tag, content: `as it was: ${tag}` })
       const words: TurnState = { ...kept, guide: [old('guide')], lead: [old('map')], context: [old('where')], notesText: 'as it was: notes' }
       let same: TurnState | null = null
-      await runTurn(make([{ answer: 'ok' }]), later, AGENT_TOOLS, [], '', { resume: words, onStep: (x) => void (same ??= plain(x)) })
+      await runTurn(make([{ answer: 'ok' }]), later, AGENT_TOOLS, [], '', { resume: words, skillsOf: BOOK, onStep: (x) => void (same ??= plain(x)) })
       expect(same).toEqual(plain(words))
     })
 

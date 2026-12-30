@@ -288,6 +288,10 @@ Workflows run in the open tab (no server, D-312); closing the tab stops them, an
 
 **Extra tools that make it worth using** (each one a skill: a short guide + the tools it needs; each with eval tasks):
 
+Where each lives (D-538 phase 3, founder-bundle.md §7): `/test`, `/compare`, `/learn`, `/interview`, `/swot`,
+`/one-pager`, `/pitch` and `/lean-canvas` are Test an idea's, in src/bundles/founder.skills.json, offered only where
+it is installed and held to a bundle skill's limits; the rest are the app's (src/agent/skills/index.ts).
+
 | Tool / skill | What it does for the person |
 |---|---|
 | `/research <competitor or market>` | web research → a cited document → competitor cards, their features, regions, matrix cells (previewed) |

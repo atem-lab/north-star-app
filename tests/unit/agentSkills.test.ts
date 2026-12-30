@@ -3,7 +3,12 @@
 // the loop adding a guide for that turn only (never kept in the history), an unknown `/x` sent on as an ordinary
 // message with a note listing the skills.
 import { describe, expect, it } from 'vitest'
-import { parseSkill, skillGuide, SKILLS, SKILL_NAMES, unknownSkillReply } from '../../src/agent/skills'
+import { bundleSkillsOf, parseSkill, skillGuide, SKILLS, SKILL_NAMES, unknownSkillReply } from '../../src/agent/skills'
+import { SKILLED } from '../../src/agent/skills/bundled'
+
+// The app's skills and Test an idea's (D-538 phase 3).
+const BUNDLED = bundleSkillsOf(SKILLED)
+const ALL = [...SKILLS, ...BUNDLED]
 import { METHODS } from '../../src/agent/skills/methods'
 import { systemPrompt } from '../../src/agent/prompt'
 import { estimateTokens } from '../../src/agent/read'
@@ -16,12 +21,13 @@ import { loadFixture } from '../../evals/fixtures'
 import { TASKS } from '../../evals/tasks'
 
 describe('skills', () => {
-  it('ships the §4.10 table, /research with it (D-360 step 2)', () => {
-    expect(SKILL_NAMES.sort()).toEqual(['ask', 'business-ideas', 'business-model', 'compare', 'dedupe', 'digest', 'gaps', 'import', 'interview', 'lean-canvas', 'learn', 'next', 'one-pager', 'organize', 'pitch', 'prioritize', 'research', 'restructure', 'review-deck', 'sort-stickies', 'swot', 'test'].sort())
+  it('ships the §4.10 table, /research with it (D-360 step 2): the app’s own, and Test an idea’s in its file (D-538 phase 3)', () => {
+    expect([...SKILL_NAMES].sort()).toEqual(['ask', 'business-ideas', 'business-model', 'dedupe', 'digest', 'gaps', 'import', 'next', 'organize', 'prioritize', 'research', 'restructure', 'review-deck', 'sort-stickies'].sort())
+    expect(BUNDLED.map((s) => `${s.bundle?.id}:${s.name}`).sort()).toEqual(['compare', 'interview', 'lean-canvas', 'learn', 'one-pager', 'pitch', 'swot', 'test'].map((n) => `founder:${n}`).sort())
   })
 
   it('every skill has at least three eval tasks (agent.md §6 Phase 9), each starting with its command', () => {
-    for (const s of SKILLS) {
+    for (const s of ALL) {
       const mine = TASKS.filter((t) => t.id.startsWith(`skill-${s.name}-`))
       expect(mine.length, s.name).toBeGreaterThanOrEqual(3)
       for (const t of mine) expect(t.ask.startsWith(`/${s.name}`), t.id).toBe(true)
@@ -33,7 +39,7 @@ describe('skills', () => {
 
   it('parses /name at the very start, case-insensitive, with what follows; not paths or mid-message slashes', () => {
     expect(parseSkill('/gaps')).toMatchObject({ skill: { name: 'gaps' }, rest: '' })
-    expect(parseSkill('  /Test "Pre-order bread"')).toMatchObject({ skill: { name: 'test' }, rest: '"Pre-order bread"' })
+    expect(parseSkill('  /Test "Pre-order bread"', BUNDLED)).toMatchObject({ skill: { name: 'test' }, rest: '"Pre-order bread"' })
     expect(parseSkill('/sort-stickies on Bets')).toMatchObject({ skill: { name: 'sort-stickies' }, rest: 'on Bets' })
     expect(parseSkill('/gapz')).toEqual({ unknown: 'gapz' })
     expect(parseSkill('what about /gaps')).toBeNull()
@@ -43,9 +49,10 @@ describe('skills', () => {
 
   it('each guide is short (≤ 600 estimated tokens with its methods), says plan-first for big jobs, names only real tools and ops', () => {
     const real = new Set([...TOOL_NAMES, ...REGISTRY.keys()])
-    for (const s of SKILLS) {
+    for (const s of ALL) {
       const g = skillGuide(s, 'x')
-      expect(estimateTokens(g), s.name).toBeLessThanOrEqual(600)
+      // A bundle's guide says so in a line of its own (D-538 phase 3).
+      expect(estimateTokens(g), s.name).toBeLessThanOrEqual(s.bundle ? 670 : 600)
       expect(g.includes('big job'), s.name).toBe(!!s.plan)
       for (const t of s.tools ?? []) expect(real.has(t), `${s.name}: ${t}`).toBe(true)
       for (const w of g.match(/\b[a-z]+_[a-z_]+\b/g) ?? []) expect(real.has(w) || ['no_evidence', 'missing_link'].includes(w), `${s.name}: ${w}`).toBe(true)
@@ -57,6 +64,8 @@ describe('skills', () => {
   it('the system prompt lists every skill by name and one-liner, but no guide; still ≤ 4k', () => {
     const P = systemPrompt({ workspaceName: 'Pazar' })
     for (const s of SKILLS) expect(P).toContain(`/${s.name}`)
+    // A bundle's are in the map, only where it is installed.
+    for (const s of BUNDLED) expect(P).not.toContain(`/${s.name}:`)
     expect(P).not.toContain('people are kind about the future')
     expect(P).not.toContain('Steps:')
     expect(estimateTokens(P)).toBeLessThanOrEqual(4000)
@@ -88,7 +97,7 @@ describe('skills', () => {
     expect(req[at - 1].content.split('\n')).toHaveLength(1)
     expect(turn.answer).toBe('Did you mean /gaps?')
     expect(history.some((x) => x.content.startsWith('The message starts with'))).toBe(false)
-    expect(unknownSkillReply('zzz')).toContain('/swot')
+    expect(unknownSkillReply('zzz')).toContain('/gaps')
   })
 })
 

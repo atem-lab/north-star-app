@@ -9,7 +9,7 @@ the repo is public, so never copy its contents here.
 _Last checked against the code and git: 2026-12-27._
 
 ## In progress
-- T-001 · Bundles as data: phases 3–5 (phase 2 done, its rules deployed and pushed 2026-12-30; next phase 3, skills in bundles) · us · D-538, founder-bundle.md §8
+- T-001 · Bundles as data: phases 3–5 (phase 3 built 2026-12-30, steps 1–3 with the stub; next phase 4, Founder as data, asked first; the moved skills on a real model wait in T-025) · us · D-538, founder-bundle.md §8
 - T-003 · Media's test in the real app, part 7: a viewer, Safari, a real phone, offline · user · media.md "Found testing"
 - T-004 · After media's test: comments as one capability, first · us · comments.md §5
 - T-005 · After media's test: a recording's `part` clearer; a crop that makes a piece taller must not cover its neighbour; a private item's menu says `comment (share it first)` · us · media.md §8e
@@ -36,7 +36,7 @@ _Last checked against the code and git: 2026-12-27._
 ## Waiting on money or keys
 - T-023 · A new OpenAI key in Settings → agent (the saved one is revoked); then a recording's write-out (D-521) and the workspace key (D-427) with a real key · user (key), then try · media part 4
 - T-024 · Media part 6, the agent and media (never takes a picture, opens a site live or starts a write-out by itself, ignores a page's instructions), on a Claude key · user pays · D-518
-- T-025 · Agent evals on OpenAI credit (≈ $16): routed on skills, plan-strong, terra single, the map at 3000; then P3 routing in the app (a cheap and a strong model, a job's cost, a budget per chat) and the map's default · user pays, us · D-341, agent-pipeline.md §7
+- T-025 · Agent evals on OpenAI credit (≈ $16): Test an idea's eight skills now a bundle's (D-538 phase 3: its guide line, the web off), routed on skills, plan-strong, terra single, the map at 3000; then P3 routing in the app (a cheap and a strong model, a job's cost, a budget per chat) and the map's default · user pays, us · D-341, agent-pipeline.md §7
 - T-026 · Agent runs on real models: `/restructure`; organising (look/structure, D-327); big jobs' evals (D-328); deletes edit-10/14 (D-333); edit-17 (bug 43), bug 44 measured; the web and `/research` on a real key, its search count, page age of a source (D-360, D-362); the job driver's pause (D-388); D-499's types on an OpenAI model, if wanted · user pays · agent-bugs.md
 - T-027 · Catalyst: `/business-model www.axelspringer.com/en/` on a Claude and an OpenAI model, then `/business-ideas`; a timed run on two other sites · user pays · D-502, catalyst-demo.md
 - T-028 · Plans, payments and what each plan holds; file space by plan waits for it · user decides · Q-047

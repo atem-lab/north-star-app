@@ -11,7 +11,8 @@ import { isOnPlane, type Card } from '../../src/model/cards'
 import { kindOf } from '../../src/model/labels'
 import { labelBox } from '../../src/model/labelBox'
 import { inRegions } from '../../src/model/regions'
-import { SKILLS } from '../../src/agent/skills'
+import { bundleSkillsOf, SKILLS } from '../../src/agent/skills'
+import { SKILLED } from '../../src/agent/skills/bundled'
 import { SITE_QUESTIONS } from '../../src/agent/siteRead'
 import { METHODS } from '../../src/agent/skills/methods'
 import { project } from '../../src/ops/project'
@@ -317,7 +318,8 @@ const setOrSaid = (plane: string, maxLeft = 3): Grader => ({
 const FULL_OR_PARTIAL = /^(full|partial)$/
 // The judge reads the skill's own guide and method (it can't check "follows its method" without them).
 const judgeDoc = (name: string) => {
-  const s = SKILLS.find((x) => x.name === name)!
+  // The app's skills and the bundles' (D-538 phase 3): the eval workspaces test an idea, so Test an idea's are there.
+  const s = [...SKILLS, ...bundleSkillsOf(SKILLED)].find((x) => x.name === name)!
   return judge(`The document is useful for its purpose and follows the guide and method below; every claim about the workspace names the item it comes from (a card as c12 "Title"; a text, document or evidence by its id), and nothing is invented.\nGuide: ${s.steps.join(' ')}\n${(s.methods ?? []).map((m) => METHODS[m]).join('\n')}`)
 }
 const JUDGE_GAPS = judge('Each gap is real (the cited cards show it) and comes with a concrete fix the agent could propose; nothing was changed.')

@@ -514,13 +514,14 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'bundles', v: 5, format: 'lesson', roles: ALL, area: 'planes', since: 'D-530, D-538',
+    id: 'bundles', v: 6, format: 'lesson', roles: ALL, area: 'planes', since: 'D-530, D-538',
     trigger: [{ event: 'bundles-open' }],
     pages: [
       { title: 'Bundles', tab: 'bundles', body: "Card types come in bundles. The map shows every bundle here and to add, and how their types link. A card's `edit its type…` opens its type here; the `+`'s `more types…`, what you could add." },
       { roles: EDITORS, title: 'Add one, change one', tab: 'add', body: "A bundle's page adds it to this workspace, or takes it out; types with cards stay. A type's `edit` changes it here only. Settings' card types and the card types window are here now." },
       { title: 'Ready-made', tab: 'ready-made', body: "A bundle brings ready-made matrices, tables and decks too: its page lists them. While it's here, the `+`'s matrix, table and deck start from them." },
       { title: 'Its words', tab: 'words', body: "A bundle has words of its own, like Test an idea's segment: its page says what they mean. While it's here, lessons colour them, and the agent reads them that way." },
+      { title: 'Its skills', tab: 'skills', body: "A bundle brings skills for the agent, like Test an idea's /compare: its page lists them and what they may do. While it's here, type / in the agent's box to use one. They only propose." },
     ],
   },
   {
