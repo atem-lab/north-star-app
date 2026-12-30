@@ -2282,3 +2282,13 @@ agent's `plan` a list, lesson card-types v16, release `Rated by`), a type's lett
 and group (683f5aa2), several values read as places (b43afb38). Rules: the new keys taken unchecked (a check, or a key
 per field, failed R2's cost), the six's colours; test:rules 1158/0, not deployed (nothing writes them before step 3).
 Checked: vitest 2147, tsc, tokens, kit, gallery, lessons, repeats; the pane's `rated by` in the gallery, dark.
+Pushed 2026-12-30 (0c6ae3d9..1a747fcc): the clean copy first refused an unused export (BUNDLE_TONES) and three budgets
+a few hundred bytes over; the roles' list moved into ownTypes.ts, budgets right after 699 → 699.4, a workspace 993 →
+993.2, the bundles part 20 → 20.2 KB (the user's call).
+
+## Done (D-538 phase 4 step 2, 2026-12-30)
+Test an idea's six as data in src/bundles/founder.types.json (in founder.json they cost right after +1 KB: the setups,
+the packs and the ops read the whole file there), held by `checkAppTypes`; sixAsData.test.ts reads them through
+ownTypeDef beside the code, the fields alike and every other difference named (panel, `other links`, a link's own
+word, a feature's and a package's foot). Nothing reads the file yet. Checked: vitest 2155, tsc, the checks; clean-copy
+check:bundle right after 699.3/699.4, a workspace 993.1/993.2.

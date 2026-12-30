@@ -254,7 +254,13 @@ The steps, each committed alone, the rules tested and the deploy and the live mo
    24-field type's rule may cost, R2) and the six's colours; test:rules 1158/0, deployed with step 3.
 2. **The six written in founder.json** as its types (`app` gone): a parity test reads each through `typeDocsOf` and
    the own-type path and compares it with FOUNDER_PACK: fields, face, panel, relations, stage, abilities. Nothing reads
-   them yet.
+   them yet. **Built 2026-12-30:** in a file of their own, `founder.types.json` (`{ bundle, types }`, `app` stays until
+   step 3): in founder.json they would load right after the first screen (+1 KB there), and since the code stands for
+   them until step 5, the file is read only where a bundle is installed or shown. `checkAppTypes` (check.ts) holds it
+   as a bundle's types are held (the cleaner, one for each of the six it is, in order, links among them).
+   sixAsData.test.ts: the fields alike; what differs named with its step: the panel's link sections (worked out from
+   links), a link's own word (`competes for`, `rests on`: step 3), `other links` called `links`, a feature's status at
+   the foot after impact and effort, a package's impact and effort at its foot.
 3. **Reading them from the workspace** (rules first): installing Test an idea writes the six as `cardTypes/{customer…}`
    like any bundle's; the app reads a workspace's six from there, and from the file where they are not written yet (so
    nothing breaks before the move). The rules: a type doc's id `ct-…` or one of the six; a card's type known. test:rules,
