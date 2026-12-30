@@ -9,7 +9,7 @@ the repo is public, so never copy its contents here.
 _Last checked against the code and git: 2026-12-27._
 
 ## In progress
-- T-001 · Bundles as data: phases 4–5 (phase 3 pushed 2026-12-30; phase 4 planned in five steps, steps 1–2 pushed 2026-12-30, step 3's rules deployed and pushed; step 4 in five parts (founder-bundle.md §8), 4.1 built (D-540), next 4.2 the six's cards as any card; then step 5 the move;  the moved skills on a real model wait in T-025) · us · D-538, founder-bundle.md §8
+- T-001 · Bundles as data: phases 4–5 (phase 3 pushed 2026-12-30; phase 4 planned in five steps, steps 1–2 pushed 2026-12-30, step 3's rules deployed and pushed; step 4 in five parts (founder-bundle.md §8), 4.1 (D-540) and 4.2 (a status in values) built, not pushed; next 4.3 the six from the workspace, Bundles changes them; then step 5 the move;  the moved skills on a real model wait in T-025) · us · D-538, founder-bundle.md §8
 - T-003 · Media's test in the real app, part 7: a viewer, Safari, a real phone, offline · user · media.md "Found testing"
 - T-004 · After media's test: comments as one capability, first · us · comments.md §5
 - T-005 · After media's test: a recording's `part` clearer; a crop that makes a piece taller must not cover its neighbour; a private item's menu says `comment (share it first)` · us · media.md §8e

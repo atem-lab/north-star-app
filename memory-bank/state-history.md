@@ -2306,3 +2306,7 @@ The six's panels shown side by side on a port (.demo/six-panels: old from a work
 switch on 5179); the user took every difference. Then the six built from founder.types.json through ownTypeDef
 (packs/founder.ts `founderPack()`), the panel's fields one way (a competitor's profile was blank), no second `+ idea`.
 Checked: vitest 2155 (panels, feature foot, the six's fields snapshots), the checks, check:bundle first 164.1/165.
+
+## Done (D-538 phase 4 step 4.2, 2026-12-30)
+A tested card's status a field in values: written there by the door with the top one deleted, read from values else
+the top. Shrunk to what step 5 needs (the old collections' shape in ops goes in 4.5). vitest 2156 (a new apply test).
