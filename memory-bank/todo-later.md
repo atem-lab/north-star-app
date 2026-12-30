@@ -42,6 +42,8 @@ against later decisions, git and the code._
 - T-192 · A conversation still "mentions you" after you've read it, since mentions are only ever added (model/talk.ts `freshTalk`, threads.ts `reply()`); count a mention only after your last read · D-492
 - T-194 · Documents: insert, paste or drop an image while writing (today `[alt]` only, DocEditor.tsx); comments on a document from its row or reader (`THREAD_TARGETS` has none) · documents.md, comments.md
 - T-195 · The agent's preview: removed (struck) items still count in totals, column limits and row counts (preview.ts); a task's old span ghost only when its bar was on screen (PreviewMarks.tsx `takeSnaps`) · agent-run.md S15
+- T-198 · A plane's right-click menu scrolls its last row into view ~1.2 s after it opens, so a press aimed early misses (seen by kind-more's scene, 2026-12-29) · us · D-538 phase 2 step 5
+- T-199 · Bundles' map of links (`edit links`) needs more than 960×600: a type block falls off screen there · us · D-538 phase 2 step 5
 
 ## Later and ideas (ask the user first)
 - T-140 · Timeline previews B (month calendar), C (load per person), D (roadmap by card); dependencies between tasks · D-304, kanban.md, card-depth.md item 32
@@ -73,7 +75,5 @@ against later decisions, git and the code._
 - T-190 · In the agent's prompt, `#` and a card's name to name a card, as in Talk, or is taking the orb to the card enough? · D-436
 - T-193 · The lesson chip's pager with two lessons due is built (D-495), never looked at: see it in the real app · D-495
 - T-197 · Past 300 conversations written in since someone's visit, a tile undercounts the oldest (`GLANCE_THREADS_READ`); fine, or raise it (more reads)? · D-492
-- T-198 · A plane's right-click menu scrolls its last row into view ~1.2 s after it opens, so a press aimed early misses (seen by kind-more's scene, 2026-12-29) · us · D-538 phase 2 step 5
-- T-199 · Bundles' map of links (`edit links`) needs more than 960×600: a type block falls off screen there · us · D-538 phase 2 step 5
 
 _The unsure list was checked against the code on 2026-12-27: T-182, T-183, T-184, T-185, T-188 and the rest of T-180, T-181, T-191, T-194, T-195 and the old T-196 (a type's fields on the card face, D-538 step 5) were found done or gone._
