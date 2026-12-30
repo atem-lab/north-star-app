@@ -166,6 +166,33 @@ export function checkBundle(raw: unknown, others: ReadonlyMap<string, readonly s
   return problems.length ? { bundle: null, problems } : { bundle, problems }
 }
 
+// The app's six a bundle is, written as its types in a file of their own (D-538 phase 4 step 2, `<id>.types.json`:
+// Test an idea's), kept out of the bundle's file, which loads right after the first screen: each held to the card
+// types' cleaner as a bundle's type is (with an id of its own until step 3 lets them keep theirs), one for each of the
+// six the bundle is (`app`), in its order, each link to another of them.
+export function checkAppTypes(raw: unknown, bundle: Pick<BundleData, 'id' | 'app'>): string[] {
+  const problems: string[] = []
+  const said = (ok: boolean, what: string) => ok || problems.push(what)
+  if (!isObj(raw)) return ['its types are an object']
+  for (const k of Object.keys(raw)) said(k === 'bundle' || k === 'types', `"${k}" is not part of a bundle's types`)
+  said(raw.bundle === bundle.id, `its types say they are ${String(raw.bundle)}'s, not ${bundle.id}'s`)
+  const types = Array.isArray(raw.types) ? raw.types.filter(isObj) : []
+  const keys = types.map((t) => t.key)
+  said(JSON.stringify(keys) === JSON.stringify(bundle.app ?? []), `its types are the app's six it is, in order: ${(bundle.app ?? []).join(', ')}`)
+  for (const t of types) {
+    const { key, ...rest } = t
+    for (const l of Array.isArray(t.links) ? t.links : []) said(isObj(l) && keys.includes(l.to), `${String(key)}'s link names a type that is not one of them`)
+    const doc = { ...rest, id: `ct-${String(key)}`, bundle: bundle.id } as unknown as CardTypeDoc
+    const kept = cleanCardType(doc, 0)
+    const { createdAt: _at, ...clean } = kept ?? {}
+    if (!kept) problems.push(`${String(key)} is not a card type: a name, one of the colours`)
+    else
+      for (const k of new Set([...Object.keys(doc), ...Object.keys(clean)]))
+        if (k !== 'id' && k !== 'bundle' && JSON.stringify(doc[k as keyof CardTypeDoc]) !== JSON.stringify(clean[k as keyof typeof clean])) problems.push(`${String(key)}'s ${k} is not as a card type keeps it`)
+  }
+  return problems
+}
+
 // A bundle's skills (phase 3, its `<id>.skills.json`): each a name of its own (never one of `taken`: the app's and
 // other bundles'), what it is for, its steps, the app's methods it loads and the tools it names, nothing else. A guide
 // is text the agent follows, so its size is held as a type's is.

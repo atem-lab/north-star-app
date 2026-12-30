@@ -1,0 +1,214 @@
+{
+  "bundle": "founder",
+  "types": [
+    {
+      "key": "customer",
+      "name": "customer",
+      "plural": "customers",
+      "tone": "customer",
+      "icon": "people",
+      "letter": "c",
+      "meaning": "A group of people with the same need: who we build for. Problems, ideas, features and competitors are tagged for them with a `for` link.",
+      "question": "Who are they?",
+      "hint": "What do they do all day?",
+      "role": "who",
+      "tested": true,
+      "parts": true
+    },
+    {
+      "key": "problem",
+      "name": "problem",
+      "plural": "problems",
+      "tone": "problem",
+      "icon": "warn",
+      "letter": "r",
+      "meaning": "Something that hurts a customer, often enough that they would pay to make it stop.",
+      "question": "What hurts?",
+      "hint": "How often, and what does it cost them?",
+      "role": "pain",
+      "tested": true,
+      "parts": true,
+      "links": [
+        {
+          "to": "customer",
+          "kind": "for",
+          "there": "tagged for them",
+          "must": true
+        }
+      ]
+    },
+    {
+      "key": "competitor",
+      "name": "competitor",
+      "plural": "competitors",
+      "tone": "competitor",
+      "icon": "flag",
+      "letter": "o",
+      "meaning": "Someone else who solves the same problem today, a company or a workaround, with the features they offer and where they sell.",
+      "question": "Who else does it?",
+      "hint": "What stands out about them?",
+      "role": "rival",
+      "fields": [
+        {
+          "key": "regions",
+          "label": "regions",
+          "kind": "choices",
+          "show": "head"
+        },
+        {
+          "key": "description",
+          "label": "what they do",
+          "kind": "long",
+          "show": "panel"
+        },
+        {
+          "key": "audience",
+          "label": "for whom",
+          "kind": "text",
+          "show": "panel"
+        },
+        {
+          "key": "pricing",
+          "label": "price",
+          "kind": "text",
+          "show": "panel"
+        },
+        {
+          "key": "url",
+          "label": "site",
+          "kind": "link",
+          "show": "panel"
+        }
+      ],
+      "groups": {
+        "description": "profile",
+        "audience": "profile",
+        "pricing": "profile",
+        "url": "profile"
+      },
+      "places": [
+        "regions"
+      ],
+      "links": [
+        {
+          "to": "problem",
+          "kind": "competes-with",
+          "there": "competed for"
+        },
+        {
+          "to": "idea",
+          "kind": "competes-with",
+          "there": "competed for"
+        },
+        {
+          "to": "customer",
+          "kind": "for",
+          "there": "tagged for them"
+        }
+      ]
+    },
+    {
+      "key": "idea",
+      "name": "idea",
+      "plural": "ideas",
+      "tone": "idea",
+      "icon": "bulb",
+      "letter": "i",
+      "meaning": "A way we could solve a problem: a bet until evidence backs it.",
+      "question": "What's the thought?",
+      "hint": "What's the thought behind it?",
+      "role": "bet",
+      "tested": true,
+      "parts": true,
+      "links": [
+        {
+          "to": "problem",
+          "kind": "solves",
+          "there": "solved by",
+          "must": true
+        },
+        {
+          "to": "customer",
+          "kind": "for",
+          "there": "tagged for them"
+        }
+      ]
+    },
+    {
+      "key": "feature",
+      "name": "feature",
+      "plural": "features",
+      "tone": "feature",
+      "icon": "box",
+      "letter": "f",
+      "meaning": "One thing we would build, resting on an idea, with its priority, status, impact and effort, and the must-haves it is judged on.",
+      "question": "What does it do?",
+      "hint": "What does it do, and for whom?",
+      "role": "build",
+      "fields": [
+        {
+          "key": "status",
+          "label": "status",
+          "kind": "choice",
+          "options": [
+            "idea",
+            "planned",
+            "building",
+            "shipped"
+          ],
+          "show": "foot"
+        }
+      ],
+      "face": {
+        "looks": {
+          "status": "word"
+        }
+      },
+      "plan": true,
+      "judged": true,
+      "parts": true,
+      "stage": {
+        "key": "status",
+        "means": {
+          "planned": "todo"
+        }
+      },
+      "links": [
+        {
+          "to": "idea",
+          "kind": "inspired-by",
+          "must": true
+        },
+        {
+          "to": "customer",
+          "kind": "for",
+          "there": "tagged for them"
+        }
+      ]
+    },
+    {
+      "key": "package",
+      "name": "package",
+      "plural": "packages",
+      "tone": "package",
+      "icon": "stack",
+      "letter": "k",
+      "meaning": "Cards gathered into one bet or one piece of work, judged together: made from a selection, never from `+`.",
+      "question": "What does this piece deliver?",
+      "hint": "What it delivers, and what it bets on.",
+      "role": "group",
+      "holds": true,
+      "plan": [
+        "impact",
+        "effort"
+      ],
+      "links": [
+        {
+          "to": "customer",
+          "kind": "for",
+          "there": "tagged for them"
+        }
+      ]
+    }
+  ]
+}
