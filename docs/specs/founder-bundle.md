@@ -281,7 +281,10 @@ The steps, each committed alone, the rules tested and the deploy and the live mo
         (`appTypeWrites`); the registry asks a workspace's list first for each of the six (`sixHere`), else the file,
         and never counts them among its own (`ownTypes()`, `ownOnly`: the type limit, the names taken, the retype list).
         The rules took all six whole as they stand (test:rules 1169/0, nothing to deploy).
-      - b. Bundles changes them as any type (a six without its doc written whole on its first change).
+      - b. (**built 2026-12-31**, the user's pick) Bundles changes their words and look (name, plural, meaning,
+        colour, sign, wide cards; update_card_type refuses the rest for them until 4.5); one a workspace hasn't written
+        yet is written whole from its file on its first change. Their fields and what they can do read below, said to
+        change later; no `put back` for them yet (their file is not a bundle file's `types`).
    4. **A competitor's rows' matches** read from `ours`, else from `comparisons`, and written to `ours`.
    5. **What is left goes:** the six's cards written and read as any card's (no old collections' shape in ops), `fixed`,
       `collection`, the title and notes keys, `app`, `uses` as the six's switch, the Founder-only words in Bundles and the map.

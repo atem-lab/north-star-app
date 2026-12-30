@@ -178,7 +178,8 @@ describe('own card types', () => {
     }
     expect(refusal({ type: 'ct-revenue', turn: [{ key: 'amount', kind: 'number' }] }).fix).toMatch(/long; else make a new field/)
     expect(refusal({ type: 'ct-revenue', add: [{ label: 'Year', show: 'face' }] }).message).toMatch(/at most 2/)
-    expect(refusal({ type: 'customer', name: 'Client' }).message).toMatch(/isn't a card type of this workspace/)
+    // Test an idea's six change only their words and look for now (D-538 phase 4 step 4.3b).
+    expect(refusal({ type: 'customer', tested: false }).message).toMatch(/only its words and look/)
     expect(refusal({ type: 'ct-revenue', name: 'Customer' }).message).toMatch(/already/)
   })
 

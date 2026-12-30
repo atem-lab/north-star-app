@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-31-six-words',
+    date: '2026-12-31',
+    title: 'Test an idea, in your words',
+    items: [
+      // D-538 phase 4 step 4.3b (the user, 2026-12-30): the six change their words and look; fields later.
+      { title: 'Rename the six', tab: 'bundles', line: 'In Bundles, `edit` on a customer, problem or any of Test an idea’s types changes its name, meaning, colour and sign.', lessons: ['card-types'] },
+    ],
+  },
+  {
     id: '2026-12-30-six-as-data',
     date: '2026-12-30',
     title: 'Test an idea, as any bundle',

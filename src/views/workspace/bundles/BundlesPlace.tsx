@@ -6,6 +6,7 @@
 // its types as small cards, and adding it or taking it out (owners and editors); a type's pane: the type as the card
 // types window shows it (TypeBody), changed in place with `edit` … `done` when it's this workspace's own.
 // A part (bundles.parts.ts, D-458): fetched when Bundles is opened. Where it is is bundlesAt.ts.
+import { isSixId, sixDocs } from '../../../model/packs/founder'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { learn } from '../../../onboarding/events'
 import { useWs } from '../canvas/context'
@@ -334,14 +335,16 @@ function MakeType({ s }: { s: Shown }) {
   )
 }
 
-// A type's pane: read, or this workspace's own changed in place (`edit` … `done`). The six and a type of a bundle not
-// added only read.
+// A type's pane: read, or this workspace's own changed in place (`edit` … `done`). Test an idea's six change their words
+// and look (D-538 phase 4 step 4.3b; as their file has them where the workspace hasn't written them); a type of a
+// bundle not added only reads.
 function TypePane({ s, b, t }: { s: Shown; b: ShownBundle; t: CardTypeDef }) {
   const { wid, listRows, evidence, competitorFeatures } = useWs()
   const editing = useBundlesAt((x) => x.editing)
-  const doc = b.installed ? s.own.find((d) => d.id === t.id) : undefined
+  const stored = b.installed ? s.own.find((d) => d.id === t.id) : undefined
+  const doc = stored ?? (b.installed && isSixId(t.id) ? sixDocs().find((d) => d.id === t.id) : undefined)
   const record = s.bundles?.find((r) => r.id === b.id)
-  const changed = !!doc && b.id !== MADE_HERE && changedHere(doc, record)
+  const changed = !!stored && b.id !== MADE_HERE && !isSixId(t.id) && changedHere(stored, record)
   const mayEdit = s.editor && !!doc
   const backed = useMemo(() => new Set(evidence.map((e) => e.nodeId)), [evidence])
   const featured = useMemo(() => new Set(competitorFeatures.map((f) => f.competitorId)), [competitorFeatures])
@@ -371,7 +374,7 @@ function TypePane({ s, b, t }: { s: Shown; b: ShownBundle; t: CardTypeDef }) {
         backed={backed}
         featured={featured}
         change={editing && doc ? (c) => void changeTypeDoc(wid, doc.id, c) : undefined}
-        remove={doc && (() => (void removeType(wid, doc.id), pickBundle(b.id)))}
+        remove={stored && !isSixId(stored.id) ? () => (void removeType(wid, stored.id), pickBundle(b.id)) : undefined}
       />
     </article>
   )

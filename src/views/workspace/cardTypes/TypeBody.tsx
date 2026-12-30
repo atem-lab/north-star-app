@@ -15,6 +15,7 @@ import { PlaneCard } from '../cards/PlaneCard'
 import { factsOf } from '../../../model/cardFacts'
 import { CARD, CARD_WIDE_W } from '../../../model/cards'
 import { FIELD_PLACES, ROW_FIELD_KINDS, fieldsMax, listOf, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TYPE_TONES, TESTED_ROLES, matchedListOf, ownTypeDef, givenFields, PLAN_KEYS, planKeysOf, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
+import { isSixId, sixDef } from '../../../model/packs/founder'
 import { TypeIcon } from '../../../ui/icons/types'
 import { TypeMark } from '../cards/TypeMark'
 import { COUNT_WORDS_MAX, OWN_COUNTS_MAX, OWN_FACE_FOOT_MAX, OWN_FACE_ROWS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPES_MAX } from '../../../model/limits'
@@ -106,7 +107,6 @@ export function TypeBody({
   const facts = useMemo(() => factsOf([card], NO_DATA).get(card.id), [card])
   // How wide its cards are drawn (D-538 step 1.5).
   const cardW = t.face.wide ? CARD_WIDE_W : CARD.w
-  const made = t.relations.filter((r) => r.from === t.id)
   const body = (
     <>
       {doc && change ? (
@@ -139,28 +139,7 @@ export function TypeBody({
               <TypeMark type={t.id} />
             </Row>
           </Section>
-          <Section label="fields" count={t.fields.length}>
-            {t.fields.length ? (
-              t.fields.map((f) => (
-                <Row key={f.key} label={f.label} hint={whereShown(t, f.key)}>
-                  <span className={styles.value}>{FIELD_KIND_SAID[f.kind]}</span>
-                </Row>
-              ))
-            ) : (
-              <Note>A title and notes, nothing more.</Note>
-            )}
-          </Section>
-          <Section label="what it can do">
-            <Row label="can">
-              <span className={styles.value}>{abilities(t).join(', ') || 'a title, notes and links'}</span>
-            </Row>
-            {made.map((r) => (
-              <Row key={`${r.kind}-${r.to}`} label={r.here} hint={r.expected ? 'Expected: the agent notices one without it.' : undefined}>
-                <span className={styles.value}>{typeWord(r.to)}</span>
-              </Row>
-            ))}
-          </Section>
-          {t.fixed && <Note>The Founder pack’s six stay as they are for now.</Note>}
+          <TypeRead t={t} />
         </div>
       )}
       <div className={styles.live} aria-label={`A ${t.name.toLowerCase()} as it shows on a plane`}>
@@ -193,6 +172,37 @@ export function TypeBody({
     </div>
   ) : (
     body
+  )
+}
+
+// A type's fields and what it can do, read (Test an idea's six change only their words and look until step 4.5).
+function TypeRead({ t }: { t: CardTypeDef }) {
+  const made = t.relations.filter((r) => r.from === t.id)
+  return (
+    <>
+    <Section label="fields" count={t.fields.length}>
+      {t.fields.length ? (
+        t.fields.map((f) => (
+          <Row key={f.key} label={f.label} hint={whereShown(t, f.key)}>
+            <span className={styles.value}>{FIELD_KIND_SAID[f.kind]}</span>
+          </Row>
+        ))
+      ) : (
+        <Note>A title and notes, nothing more.</Note>
+      )}
+    </Section>
+    <Section label="what it can do">
+      <Row label="can">
+        <span className={styles.value}>{abilities(t).join(', ') || 'a title, notes and links'}</span>
+      </Row>
+      {made.map((r) => (
+        <Row key={`${r.kind}-${r.to}`} label={r.here} hint={r.expected ? 'Expected: the agent notices one without it.' : undefined}>
+          <span className={styles.value}>{typeWord(r.to)}</span>
+        </Row>
+      ))}
+    </Section>
+      {t.fixed && <Note>Its fields and what it can do change later; its words and look change now.</Note>}
+    </>
   )
 }
 
@@ -257,10 +267,12 @@ function valuesTyped(was: readonly string[], typed: string) {
   return { rename, lost, added }
 }
 
-function OwnTypeForm({ doc, cards, rows, backed, featured, change, remove }: { doc: CardTypeDoc; cards: OwnCards; rows: OwnRows; backed: ReadonlySet<string>; featured: ReadonlySet<string>; change: (c: TypeChange) => void; remove: () => void }) {
+function OwnTypeForm({ doc, cards, rows, backed, featured, change, remove }: { doc: CardTypeDoc; cards: OwnCards; rows: OwnRows; backed: ReadonlySet<string>; featured: ReadonlySet<string>; change: (c: TypeChange) => void; remove?: () => void }) {
   const [ask, setAsk] = useState<Ask | null>(null)
   const use = typeUse(cards, doc.id)
-  const def = ownTypeDef(doc)
+  // One of Test an idea's six (D-538 phase 4 step 4.3b): its words and look only, the rest read.
+  const six = isSixId(doc.id)
+  const def = six ? sixDef(doc) : ownTypeDef(doc)
   // What it is given (a plan's three, a status) comes with its ticks (below), not among the ones it names.
   // One said to stand by the badge (D-538 step 1.5) is there; a stage standing there by itself is on the face.
   const saidHead = (Array.isArray(doc.fields) ? doc.fields : []).find((x) => x?.show === 'head' && x.key === def.face.head)?.key
@@ -323,8 +335,7 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, remove }: { d
     next.splice(i + by, 0, k)
     change({ order: next })
   }
-  return (
-    <div className={styles.form}>
+  const words = (
       <Section label={def.name}>
         <Row wide label="what it means" hint="Shown in the + menu and read by the agent.">
           <CommitField label="What it means" placeholder="What one is, and when to make one." rows={2} maxLength={OWN_TYPE_MEANING_MAX} value={def.meaning} onSave={(v) => change({ meaning: v })} />
@@ -351,6 +362,17 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, remove }: { d
           <Checkbox aria-label={`${def.name} cards wide`} checked={!!def.face.wide} onChange={(on) => change({ wide: on })} />
         </Row>
       </Section>
+  )
+  if (six)
+    return (
+      <div className={styles.form}>
+        {words}
+        <TypeRead t={def} />
+      </div>
+    )
+  return (
+    <div className={styles.form}>
+      {words}
       <Section label="fields" count={fields.length} note={`On the face: one by the badge, ${OWN_FACE_ROWS_MAX} rows, ${footRoom} at the foot. Every one shows in its panel.`}>
         {fields.map((f, i) => {
           const kind = f.kind
@@ -503,7 +525,7 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, remove }: { d
       </Section>
       <Section label="delete">
         <Row label={`delete ${def.name}`} hint={use.cards ? `${cardsWord(use.cards)} ${use.cards === 1 ? 'is' : 'are'} ${def.name}: delete ${use.cards === 1 ? 'it' : 'them'} first.` : 'No card is of it.'}>
-          <Button tone="danger" size="sm" disabled={use.cards > 0} onClick={() => setAsk({ title: `Delete ${def.name}?`, line: 'The type goes from the + menu and the agent’s list.', confirm: 'delete the type', go: remove })}>
+          <Button tone="danger" size="sm" disabled={use.cards > 0} onClick={() => setAsk({ title: `Delete ${def.name}?`, line: 'The type goes from the + menu and the agent’s list.', confirm: 'delete the type', go: remove! })}>
             delete
           </Button>
         </Row>

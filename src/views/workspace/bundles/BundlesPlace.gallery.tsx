@@ -47,6 +47,7 @@ export default example({
     'as the page, a type changed here': screen({ ...on, change: selling, then: open(true, { bundle: 'sales', type: 'ct-deal' }) }),
     'as the page, a type in edit': screen({ ...on, change: selling, then: open(true, { bundle: 'sales', type: 'ct-account', editing: true }) }),
     'as the page, one of the six': screen({ ...on, change: selling, then: open(true, { bundle: 'founder', type: 'problem' }) }),
+    'as the page, one of the six in edit: its words and look (D-538 4.3b)': screen({ ...on, change: selling, then: open(true, { bundle: 'founder', type: 'problem', editing: true }) }),
     'as the page, a type of one to add': screen({ ...on, change: selling, then: open(true, { bundle: 'product', type: 'ct-bug' }) }),
     'as the page, a viewer': screen({ ...on, change: viewer, then: open(true, { bundle: 'sales' }) }),
   },

@@ -1,7 +1,7 @@
 // A workspace's own card types as ops (D-502, docs/specs/card-types.md §7.2's first slice): `create_card_type` makes
 // one (a `cardTypes/` doc); what a card of one is written with is ownCards.ts'. A card of it later in the same batch is built on the projection, whose types hold it (registry.ts' build);
 // nothing here writes the registry. Pure: no Firebase.
-import { ownOnly } from '../model/packs/founder'
+import { isSixId, ownOnly, sixDocs } from '../model/packs/founder'
 import { isMeaning, MEANINGS, stageOf, storedStage, type Meaning, type StoredStage } from '../model/stage'
 import { COUNT_OVER, COUNT_WHAT, countFault, countsOf, type CountSpec } from '../model/counts'
 import { typesInOrder, type CardTypeDef } from '../model/cardTypes'
@@ -341,15 +341,31 @@ export type UpdateCardTypeArgs = FieldSteps & {
 // Changes a workspace's own type (card-types.md §5.3: renaming anything, a field added, placed, moved, turned or
 // deleted), the cards of it following at once since they read it; what a dropped field or value held is taken off
 // every card in the same step, by path. One undo step; nothing written when nothing changes.
+// What one of the six may change for now (step 4.3b).
+const SIX_CHANGES: readonly string[] = ['type', 'handle', 'name', 'plural', 'tone', 'icon', 'meaning', 'wide']
+// One of the six written whole, as installing writes it, with its change.
+function sixWhole(ctx: OpCtx, after: Record<string, unknown>): Write {
+  const { id, ...doc } = after
+  return { coll: 'cardTypes', id: String(id), set: { ...doc, bundle: 'founder', createdAt: ctx.now, createdBy: ctx.actor.uid, updatedAt: ctx.now } }
+}
+
 export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
-  const had = (ctx.ws.cardTypes ?? []).find((t) => t.id === args.type)
+  // One of Test an idea's six (D-538 phase 4 step 4.3b): its words and look only, until step 4.5; one the workspace
+  // hasn't written yet (a workspace not moved) is written whole from its file on its first change.
+  const stored = (ctx.ws.cardTypes ?? []).find((t) => t.id === args.type)
+  const six = isSixId(args.type)
+  const had = stored ?? (six ? sixDocs().find((d) => d.id === args.type) : undefined)
+  if (six && had) {
+    const later = Object.keys(args).filter((k) => !SIX_CHANGES.includes(k))
+    if (later.length) refuse(UPDATE, `${had.name} is one of Test an idea's six: only its words and look change for now (not ${later.join(', ')})`, 'change its name, plural, meaning, colour, sign or wide cards')
+  }
   if (!had) refuse(UPDATE, `${String(args.type)} isn't a card type of this workspace`, isOwnTypeId(args.type) ? 'make it first with create_card_type' : "the Founder bundle's six can't be changed; a workspace's own type's id starts with ct-")
   if ('fields' in (args as Record<string, unknown>)) refuse(UPDATE, 'fields are changed by steps, not as a list', 'name each field by its key: add, rename, drop, turn, place, choices, order')
   const patch: Record<string, unknown> = {}
   if (args.name !== undefined) {
     const name = kept(args.name, OWN_TYPE_NAME_MAX)
     if (!name) refuse(UPDATE, 'a card type needs a name', 'name it in a word or two')
-    const others = [...typesInOrder(), ...ownOnly(ctx.ws.cardTypes ?? []).filter((t) => t.id !== had.id).map(ownTypeDef)]
+    const others = [...typesInOrder().filter((t) => t.id !== had.id), ...ownOnly(ctx.ws.cardTypes ?? []).filter((t) => t.id !== had.id).map(ownTypeDef)]
     const same = others.find((t) => norm(t.name) === norm(name) || norm(t.plural) === norm(name))
     if (same) refuse(UPDATE, `there is already a card type "${same.name}" (${same.id})`, 'pick another name')
     if (name !== had.name) patch.name = name
@@ -484,7 +500,7 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
   return {
     op: UPDATE,
     label: `change card type ${String(after.name)}${n ? ` (${what} ${n} card${n === 1 ? '' : 's'}${patch.holds === DELETE ? ' held' : ''})` : ''}`,
-    writes: [{ coll: 'cardTypes', id: had.id, patch: { ...patch, updatedAt: ctx.now } }, ...onCards, ...onHeld, ...onLenses],
+    writes: [stored ? { coll: 'cardTypes', id: had.id, patch: { ...patch, updatedAt: ctx.now } } : sixWhole(ctx, after), ...onCards, ...onHeld, ...onLenses],
     ids: {},
     meta: { kind: 'card type' },
   }

@@ -347,7 +347,7 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'card-types', v: 16, format: 'lesson', roles: ALL, area: 'planes', since: 'D-499, D-517, D-522, D-523, D-525, D-530, D-536, D-538',
+    id: 'card-types', v: 17, format: 'lesson', roles: ALL, area: 'planes', since: 'D-499, D-517, D-522, D-523, D-525, D-530, D-536, D-538',
     trigger: [{ event: 'types-open' }],
     pages: [
       { title: 'Kinds of card', tab: 'types', body: "Each card is of a type: its name, colour, fields and what it can do. They come in bundles, and the ones made here are under `Made here`, in Bundles.", scene: 'kind-types' },
