@@ -2253,3 +2253,7 @@ bundle-words' import (fails with Test an idea on, checked), exportUses.test.ts, 
 `importing` is ~50 bytes over its 11 KB (it was just under): the user's call. Checked: vitest 2129, flows 149 (two
 media flows timed out under the full run, all 29 media flows pass alone), build, check:bundle (but `importing`),
 kit, tokens, repeats, gallery, lessons, memory.
+
+**Phase 2's end (2026-12-30):** `importing` 11 → 11.1 KB (the user's call, e85bdeaf); test:rules 1157/0; Firestore
+rules, indexes and RTDB deployed with `bundles/`; CI's build job on a clean `git archive` of HEAD passed (vitest 2129,
+build, check:bundle); main pushed b426b1a9..e85bdeaf, the peer's e20a9ca1, 141edab9, 549fcecb with it.
