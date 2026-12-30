@@ -26,7 +26,7 @@ import { createListRow, updateListRow } from './listRows'
 import { changeCardType } from './retype'
 import { createBlockCanvas } from './blockCanvas'
 import { FACE_LOOKS } from '../model/faceLooks'
-import { FIELD_PLACES, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TYPE_ICONS } from '../model/ownTypes'
+import { FIELD_PLACES, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, PLAN_KEYS, TYPE_ICONS } from '../model/ownTypes'
 import { EDGE_KINDS, link, unlink, updateLink } from './edges'
 import { createEvidence, updateEvidence } from './evidence'
 import { createCompetitorFeature, updateCompetitorFeature } from './features'
@@ -75,6 +75,8 @@ const handle = s('a name for the new thing ($a, $b…) that later ops in the sam
 const typeLink = obj({ to: s('the type it goes to: one of the six, or a ct-… id'), kind: kindArg('relates when left out'), must: { type: 'boolean', description: 'every card of this type needs one' }, there: s("what the other card's panel calls them; left out: this type's plural") }, ['to'])
 
 const PLAN_SAID = 'its cards are rated by priority, impact and effort (card fields), for priorities decks; how sure each is comes from the tested cards linked to it and what those solve, as a feature’s'
+// A plan of some of its fields (D-538 phase 4: a package rated by impact and effort).
+const PLAN_SOME: ArgSchema = { type: 'array', items: { type: 'string', enum: PLAN_KEYS } }
 const TESTED_SAID = 'its cards are tested: a status (card fields.validation) and evidence for and against, as a problem is'
 const ROLE_SAID =
   'what its cards are like, so they link, count and compare as those do. who: a customer (others are for it, the FOR filter). pain: a problem (ideas solve it). rival: a competitor (competes-with, features matched to ours). bet: an idea (it solves problems, features rest on it). pain and bet are tested too. Only when its meaning is one of these'
@@ -305,7 +307,7 @@ export const OPS: OpDef[] = [
           description: 'where its cards are: one choice field, shown by the badge with how long each card has stood there',
         },
         counts: { ...COUNTS_ARG, description: 'what its cards’ faces count, worked out when read, never stored or set: at most three' },
-        plan: { type: 'boolean', description: PLAN_SAID },
+        plan: { anyOf: [{ type: 'boolean' }, PLAN_SOME], description: `${PLAN_SAID}; or only some of them` },
         tested: { type: 'boolean', description: TESTED_SAID },
         role: { type: 'string', enum: [...OWN_ROLES], description: ROLE_SAID },
         list: obj({ one: s('what a row is called: product'), many: s('left out: one + s'), fields: { type: 'array', description: 'at most 6 besides its name', items: obj({ label: s(), kind: { type: 'string', enum: [...OWN_FIELD_KINDS] }, options: { type: 'array', items: s() } }, ['label']) }, groupBy: s('the label of a choice field its rows are grouped by'), compares: s('a type its rows are compared with, by id or name: each row ≈ one card of it (as a competitor’s features ≈ ours)') }, ['one']),
@@ -339,7 +341,7 @@ export const OPS: OpDef[] = [
         judged: { type: 'boolean', description: "its cards list what they are judged on; false: every card's must-haves go, with their scores in matrices (a delete: give a why)" },
         wide: { type: 'boolean', description: 'its cards half as wide again on a plane (12 grid steps, not 8), or back to 8' },
         parts: { type: 'boolean', description: 'its cards have parts of their own type; false: their part-of links stay, no longer folded inside' },
-        plan: { type: 'boolean', description: `${PLAN_SAID}; false: what its cards hold of them goes (a delete: give a why)` },
+        plan: { anyOf: [{ type: 'boolean' }, PLAN_SOME], description: `${PLAN_SAID}; or only some of them; false, or one left out: what its cards hold of it goes (a delete: give a why)` },
         tested: { type: 'boolean', description: `${TESTED_SAID}; false: their statuses and evidence go (a delete: give a why)` },
         role: { anyOf: [{ type: 'string', enum: [...OWN_ROLES] }, { type: 'null' }], description: ROLE_SAID },
         list: { ...obj({ one: s(), many: s(), groupBy: s('a choice field of the list, by key; null: none'), compares: s('a type its rows are compared with, each ≈ one card of it (as a competitor’s features ≈ ours); null: none, every row unmatched') }), description: 'its list inside: switched on with one (what a row is called), renamed, grouped; null switches it off and deletes every row (a delete: give a why)' },

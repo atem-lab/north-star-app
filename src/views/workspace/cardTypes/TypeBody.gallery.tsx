@@ -130,6 +130,7 @@ export default example({
     'one with a card: deleting a field asks, the type can’t go': () => <Editable first="ct-revenue" cards={[OWN_CARD]} />,
     'one that holds cards (phase 4): switching it off asks': () => <Editable first="ct-release" start={[REVENUE, RELEASE]} cards={[HOLDER]} />,
     'one with a plan (D-523): switching it off asks': () => <Editable first="ct-project" start={[PROJECT, SEGMENT]} cards={[PROJECT_CARD]} />,
+    'one with a plan of some fields (D-538 phase 4): rated by impact and effort, priority off asks': () => <Editable first="ct-project" start={[{ ...PROJECT, plan: ['impact', 'effort'] }, SEGMENT]} cards={[PROJECT_CARD]} />,
     'one like a customer (D-523)': () => <Editable first="ct-segment" start={[PROJECT, SEGMENT]} />,
     'one like a problem, tested (D-525)': () => <Editable first="ct-headache" start={[HEADACHE, SUBSTITUTE]} cards={[HEADACHE_CARD]} />,
     'one like a competitor: changing it asks when a card lists features': () => <Editable first="ct-substitute" start={[HEADACHE, SUBSTITUTE]} cards={[SUBSTITUTE_CARD]} featured={new Set([SUBSTITUTE_CARD.id])} />,

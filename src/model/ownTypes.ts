@@ -62,7 +62,24 @@ const TEST_FIELD: TypeField = { key: 'validation', label: 'status', kind: 'choic
 // Every field a type may be given by what it can do, kept in its cards' `values` and read as every card's own; and those
 // this type is given.
 export const GIVEN_KEYS: readonly string[] = [...PLAN_KEYS, TEST_FIELD.key]
-export const givenFields = (d: { plan?: boolean; tested?: boolean }): readonly TypeField[] => [...(d.plan === true ? PLAN_FIELDS : []), ...(d.tested === true ? [TEST_FIELD] : [])]
+// A type's plan as stored (D-538 phase 4, the user 2026-12-30: a type's plan chooses its fields): `true`, all three; or
+// the ones it chose, in their order (a package's impact and effort).
+export type StoredPlan = true | string[]
+// The plan's fields a type has, in their order; none when it has no plan.
+export const planKeysOf = (v: unknown): string[] => (v === true ? [...PLAN_KEYS] : Array.isArray(v) ? PLAN_KEYS.filter((k) => v.includes(k)) : [])
+// Its plan as stored: all three `true`, some their list, none nothing.
+export function storedPlan(v: unknown): StoredPlan | undefined {
+  const keys = planKeysOf(v)
+  return keys.length === PLAN_KEYS.length ? true : keys.length ? keys : undefined
+}
+// What a plan puts on the face (D-523): its priority by the badge, or beside a status a word at the foot; the rest at the
+// foot.
+export function planOnFace(plan: unknown, tested: boolean): { head?: string; foot: string[] } {
+  const keys = planKeysOf(plan)
+  const first = PLAN_KEYS[0]
+  return { ...(keys.includes(first) && !tested ? { head: first } : {}), foot: keys.filter((k) => k !== first || tested) }
+}
+export const givenFields = (d: { plan?: unknown; tested?: boolean }): readonly TypeField[] => [...PLAN_FIELDS.filter((f) => planKeysOf(d.plan).includes(f.key)), ...(d.tested === true ? [TEST_FIELD] : [])]
 // What a person's own type may be like (§4.5, D-525): a customer, a problem, a competitor or an idea, and what the app
 // does with one of those it does with it. A feature and a package are their abilities (a plan, holding cards), no role.
 export const OWN_ROLES = ['who', 'pain', 'rival', 'bet'] as const
@@ -72,7 +89,7 @@ export const TESTED_ROLES: readonly string[] = ['pain', 'bet']
 export const matchedListOf = (role: unknown): TypeList | undefined => FOUNDER_PACK.find((t) => t.role === role)?.lists.find((l) => l.matches)
 export type OwnRole = (typeof OWN_ROLES)[number]
 // How many fields of its own a type may have: a card's `values` hold those it is given beside them.
-export const fieldsMax = (d: { plan?: boolean; tested?: boolean }) => OWN_TYPE_FIELDS_MAX - givenFields(d).length
+export const fieldsMax = (d: { plan?: unknown; tested?: boolean }) => OWN_TYPE_FIELDS_MAX - givenFields(d).length
 
 // Its id: `ct-` and its name in small letters (`ct-partner`), so a pack's id is never taken (firestore.rules holds it).
 const OWN_TYPE_ID = new RegExp(`^ct-[a-z0-9-]{1,${OWN_TYPE_ID_MAX}}$`)
@@ -100,8 +117,9 @@ export type CardTypeDoc = {
   holds?: boolean
   // Its cards have parts of their own type (D-536 step 4, as the six's do, D-226): `part of` links, a tree folded inside.
   parts?: boolean
-  // Its cards are rated by priority, impact and effort (D-523), for decks and priorities.
-  plan?: boolean
+  // Its cards are rated by priority, impact and effort (D-523), for decks and priorities; or by the ones it chose (D-538
+  // phase 4: a package by impact and effort).
+  plan?: StoredPlan
   // Its cards are tested: a status, and evidence for and against (D-525).
   tested?: boolean
   // Its cards list what they are judged on (D-538 step 1.3, a feature's must-haves, D-133): a matrix unfolds them into
@@ -384,7 +402,8 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
   // Its name as typed (`CRM`, `Partner`), compared by `norm` wherever names meet.
   const name = kept(d.name, OWN_TYPE_NAME_MAX) || 'card'
   // Those it is given come after its own; an own one under one of their keys (a crafted doc) gives way.
-  const planned = d.plan === true
+  const plan = planKeysOf(d.plan)
+  const planned = plan.length > 0
   const tested = d.tested === true
   const judged = d.judged === true
   const given = givenFields(d)
@@ -423,9 +442,9 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     // rest at the foot.
     // A stage with nothing else by the badge stands there itself (D-536), and not again as a row.
     // A field said to stand there (D-538 step 1.5) takes the stage's place, the stage then where it is said to show.
-    face: faceOf(d, mine, tested, planned, stage?.key),
+    face: faceOf(d, mine, tested, stage?.key),
     // Its fields, then its list and what it holds (§4.3: the type's own, then the abilities').
-    panel: [...(tested ? (['status', 'evidence'] as const) : []), ...(planned ? [{ section: 'plan', fields: PLAN_KEYS }] : []), ...(planned && d.holds !== true ? (['restsOn'] as const) : []), ...fieldSections(mine), ...(matched ? ([`list:${matched.key}`] as const) : []), ...(list ? ([`list:${OWN_LIST}`] as const) : []), ...(judged ? ([`list:${JUDGED_LIST.key}`] as const) : []), ...(d.holds === true ? (['holds'] as const) : []), ...(d.parts === true ? ([{ take: [{ kinds: ['part-of'], other: d.id as AnyType }] }, 'parts'] as const) : [])],
+    panel: [...(tested ? (['status', 'evidence'] as const) : []), ...(planned ? [{ section: 'plan', fields: plan }] : []), ...(planned && d.holds !== true ? (['restsOn'] as const) : []), ...fieldSections(mine), ...(matched ? ([`list:${matched.key}`] as const) : []), ...(list ? ([`list:${OWN_LIST}`] as const) : []), ...(judged ? ([`list:${JUDGED_LIST.key}`] as const) : []), ...(d.holds === true ? (['holds'] as const) : []), ...(d.parts === true ? ([{ take: [{ kinds: ['part-of'], other: d.id as AnyType }] }, 'parts'] as const) : [])],
     otherLinks: 'links',
     relations: linksOf(d, plural),
   }
@@ -434,13 +453,14 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
 // Its face (§4.2): by the badge the status as a problem's, the plan's priority where a feature's is, else the field said,
 // else its stage; rows; the foot the plan's, then the fields said; each shown field's look where it fits (looksFor), the
 // plan's priority a word beside a status; wide when said (D-538 step 1.5).
-function faceOf(d: CardTypeDoc, mine: readonly TypeField[], tested: boolean, planned: boolean, stage: string | undefined): CardTypeDef['face'] {
-  const said = tested || planned ? undefined : headField(d, mine)
-  const head = tested ? 'validation' : planned ? 'priority' : (said ?? stage)
+function faceOf(d: CardTypeDoc, mine: readonly TypeField[], tested: boolean, stage: string | undefined): CardTypeDef['face'] {
+  const plan = planOnFace(d.plan, tested)
+  const said = tested || plan.head ? undefined : headField(d, mine)
+  const head = tested ? 'validation' : (plan.head ?? said ?? stage)
   const rows = faceRows(d, head).filter((k) => mine.some((f) => f.key === k))
-  const given = planned ? [...(tested ? ['priority'] : []), 'impact', 'effort'] : []
+  const given = plan.foot
   const foot = [...given, ...footFields(d, mine, given.length)]
-  const looks: Record<string, FaceLook> = planned && tested ? { priority: 'word' } : {}
+  const looks: Record<string, FaceLook> = tested && given.includes(PLAN_KEYS[0]) ? { [PLAN_KEYS[0]]: 'word' } : {}
   const at = (key: string) => (key === said ? 'head' : rows.includes(key) ? 'face' : foot.includes(key) ? 'foot' : undefined)
   for (const f of mine) {
     const look = lookOf(d, f.key)

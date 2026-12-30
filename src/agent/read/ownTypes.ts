@@ -5,7 +5,7 @@
 import { aType, findType, inFlow, typeOfRole, type CardTypeDef, type TypeRelation } from '../../model/cardTypes'
 import type { Card } from '../../model/cards'
 import type { Edge } from '../../model/edges'
-import { isOwnTypeId, OWN_LIST, ownTypeDef } from '../../model/ownTypes'
+import { isOwnTypeId, OWN_LIST, ownTypeDef, PLAN_KEYS } from '../../model/ownTypes'
 import { a } from '../../model/words'
 import { countWords as countSaidOf } from '../../model/counts'
 import { currencyNow } from '../../model/values'
@@ -60,7 +60,13 @@ function faceWords(t: CardTypeDef): string {
 }
 // Its own fields; those it is given are said as one thing.
 const own = (t: CardTypeDef) => t.fields.filter((f) => !f.given)
-export const typeText = (t: CardTypeDef) => `${short(t)}${t.role ? ` · like ${aType(typeOfRole(t.role)!.id)}${t.role === 'who' ? ': others are for it' : ''}` : ''}${own(t).length ? ` fields: ${own(t).map(fieldWords).join(', ')}` : ''}${t.abilities.plan ? ' · planned: priority P1|P2|P3, impact low|medium|high, effort S|M|L' : ''}${t.abilities.status ? ' · tested: fields.validation hypothesis|testing|validated|invalidated, evidence for and against' : ''}${t.abilities.holds ? ' · holds cards (fields.memberIds)' : ''}${!t.fixed && t.lists.some((l) => l.scored) ? ' · judged on must-haves (fields.criteria, at most 8; a matrix unfolds them)' : ''}${t.abilities.parts && !t.fixed ? ' · has parts (part-of links to its own type)' : ''}${faceWords(t)}${stageWords(t)}${countWords(t)}${t.lists.some((l) => l.matches) ? ' · has features as a competitor does (create_competitor_feature)' : ''}${listWords(t)}${linkWords(t)}`
+// What a planned type is rated by (D-523; D-538 phase 4: the fields its plan chose), each with its values.
+const planWords = (t: CardTypeDef) =>
+  PLAN_KEYS.flatMap((k) => {
+    const f = t.fields.find((x) => x.key === k)
+    return f ? [`${k} ${(f.options ?? []).join('|')}`] : []
+  }).join(', ')
+export const typeText = (t: CardTypeDef) => `${short(t)}${t.role ? ` · like ${aType(typeOfRole(t.role)!.id)}${t.role === 'who' ? ': others are for it' : ''}` : ''}${own(t).length ? ` fields: ${own(t).map(fieldWords).join(', ')}` : ''}${t.abilities.plan ? ` · planned: ${planWords(t)}` : ''}${t.abilities.status ? ' · tested: fields.validation hypothesis|testing|validated|invalidated, evidence for and against' : ''}${t.abilities.holds ? ' · holds cards (fields.memberIds)' : ''}${!t.fixed && t.lists.some((l) => l.scored) ? ' · judged on must-haves (fields.criteria, at most 8; a matrix unfolds them)' : ''}${t.abilities.parts && !t.fixed ? ' · has parts (part-of links to its own type)' : ''}${faceWords(t)}${stageWords(t)}${countWords(t)}${t.lists.some((l) => l.matches) ? ' · has features as a competitor does (create_competitor_feature)' : ''}${listWords(t)}${linkWords(t)}`
 
 // What the map says of them: each on a line, whole; past this many tokens only what each is and its links, and `get`
 // with a type's id says the rest.

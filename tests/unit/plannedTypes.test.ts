@@ -182,3 +182,36 @@ describe('what the agent reads of them', () => {
     expect(lacks([link])).not.toContain('customer')
   })
 })
+
+// D-538 phase 4 (the user, 2026-12-30): a type's plan chooses its fields, as Test an idea's package is rated by impact
+// and effort alone.
+describe('a plan of some of its fields', () => {
+  const ROUND = { op: 'create_card_type', args: { name: 'Round', meaning: 'a bet', plan: ['impact', 'effort'] } }
+  it('keeps only those, on the type, its face, its panel and its cards', () => {
+    const w = after([ROUND], [card('ct-round', 'Spring', { impact: 'high', effort: 'M' })])
+    const doc = w.ws().cardTypes!.find((t) => t.id === 'ct-round')!
+    expect(doc.plan).toEqual(['impact', 'effort'])
+    const def = ownTypeDef(doc)
+    expect(def.fields.filter((f) => f.given).map((f) => f.key)).toEqual(['impact', 'effort'])
+    expect(def.face).toMatchObject({ foot: ['impact', 'effort'] })
+    expect(def.face.head).toBeUndefined()
+    expect(def.panel).toContainEqual({ section: 'plan', fields: ['impact', 'effort'] })
+    expect(titled(w.ws(), 'Spring').values).toEqual({ impact: 'high', effort: 'M' })
+    expect(typeText(def)).toContain('planned: impact low|medium|high, effort S|M|L')
+    expect(typeText(def)).not.toContain('priority')
+  })
+  it('all three stored as yes; one taken off goes from every card', () => {
+    const w = after([PROJECT], [card('ct-project', 'Oven', { impact: 'high', effort: 'S', priority: 'P2' })])
+    expect(w.ws().cardTypes!.find((t) => t.id === 'ct-project')!.plan).toBe(true)
+    w.run([{ op: 'update_card_type', args: { type: 'ct-project', plan: ['impact', 'effort'] } }])
+    expect(w.ws().cardTypes!.find((t) => t.id === 'ct-project')!.plan).toEqual(['impact', 'effort'])
+    expect(titled(w.ws(), 'Oven').values).toEqual({ impact: 'high', effort: 'S' })
+    w.run([{ op: 'update_card_type', args: { type: 'ct-project', plan: ['effort', 'priority', 'impact'] } }])
+    expect(w.ws().cardTypes!.find((t) => t.id === 'ct-project')!.plan).toBe(true)
+  })
+  it('refuses a plan of fields it has not, and the cleaner keeps only the three', () => {
+    expect(refusal(() => after([{ op: 'create_card_type', args: { name: 'X', meaning: 'x', plan: ['size'] } }])).fix).toMatch(/priority, impact, effort/)
+    expect(cleanCardType({ id: 'ct-r', name: 'R', tone: 'gold', plan: ['effort', 'size', 'impact'] }, T)?.plan).toEqual(['impact', 'effort'])
+    expect(cleanCardType({ id: 'ct-r', name: 'R', tone: 'gold', plan: [] }, T)?.plan).toBeUndefined()
+  })
+})

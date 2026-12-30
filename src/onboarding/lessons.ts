@@ -347,7 +347,7 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'card-types', v: 15, format: 'lesson', roles: ALL, area: 'planes', since: 'D-499, D-517, D-522, D-523, D-525, D-530, D-536, D-538',
+    id: 'card-types', v: 16, format: 'lesson', roles: ALL, area: 'planes', since: 'D-499, D-517, D-522, D-523, D-525, D-530, D-536, D-538',
     trigger: [{ event: 'types-open' }],
     pages: [
       { title: 'Kinds of card', tab: 'types', body: "Each card is of a type: its name, colour, fields and what it can do. They come in bundles, and the ones made here are under `Made here`, in Bundles.", scene: 'kind-types' },
@@ -355,7 +355,7 @@ export const LESSONS: readonly Lesson[] = [
       { roles: EDITORS, title: 'Back to its bundle', tab: 'back', body: "A bundle's type changed here says so. `back to Sell's` puts it back as Sell has it; what that takes from cards is said first.", scene: 'card-type-bring' },
       { roles: EDITORS, title: 'What it can do', tab: 'can do', body: '`holds cards` lets its cards hold others, as a package does; `has parts` makes them of smaller ones. `a list inside` gives each card rows, each `compared with` a card of another type; `judged on`, must-haves a matrix scores.', scene: 'card-type-abilities' },
       { roles: EDITORS, title: 'Where they are, what they count', tab: 'count', body: 'Tick `its stage` under a choice field: its card shows where it is and for how long. `what it counts` works numbers out from linked, held or listed cards, open ones, sums of money; press one to see them.', scene: 'card-type-count' },
-      { roles: EDITORS, title: 'Plan, test, compare', tab: 'plan', body: '`has a plan` gives a priority, impact, effort and confidence; `can be tested`, a status and evidence. Like a customer, a problem, a competitor or an idea, they link and compare as those do.', scene: 'card-type-plan' },
+      { roles: EDITORS, title: 'Plan, test, compare', tab: 'plan', body: '`has a plan` gives a priority, impact, effort and confidence; `rated by` keeps some. `can be tested`, a status and evidence. Like a customer, a problem, a competitor or an idea, they link and compare as those do.', scene: 'card-type-plan' },
       { roles: EDITORS, title: 'How they link', tab: 'links', body: "Bundles' map, `edit links`: every type here. Drag from a type of your own to another, then press the word on the line: its kind, and whether every card needs one. Cards made next follow it.", scene: 'card-type-map' },
       { roles: EDITORS, title: 'Taking things away', tab: 'delete', body: 'Deleting a field asks first when cards hold a value in it. A type goes only once no card is of it: `change type` moves them first.', scene: 'card-type-delete' },
     ],

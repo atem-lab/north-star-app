@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-30-rated-by',
+    date: '2026-12-30',
+    title: 'A plan of your choosing',
+    items: [
+      // D-538 phase 4 step 1 (the user, 2026-12-30): a type's plan chooses its fields, as a package's impact and effort.
+      { title: 'Rated by', tab: 'rated by', line: 'A type with a plan can keep only some of priority, impact and effort: tick them under `rated by`.', lessons: ['card-types'] },
+    ],
+  },
+  {
     id: '2026-12-30-bundle-skills',
     date: '2026-12-30',
     title: 'Skills in bundles',

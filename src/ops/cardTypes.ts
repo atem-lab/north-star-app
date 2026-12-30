@@ -5,7 +5,7 @@ import { isMeaning, MEANINGS, stageOf, storedStage, type Meaning, type StoredSta
 import { COUNT_OVER, COUNT_WHAT, countFault, countsOf, type CountSpec } from '../model/counts'
 import { typesInOrder, type CardTypeDef } from '../model/cardTypes'
 import { FACE_LOOKS, looksFor, type FaceLook } from '../model/faceLooks'
-import { fieldKeyFor, pickedFrom, storedGroups, FIELD_PLACES, fieldsMax, isOwnTypeId, isTypeIcon, listOf, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TESTED_ROLES, givenFields, matchedListOf, ROW_NAME, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type LinkSteps, type OwnFieldKind, type StoredField, type HeldField, type StoredList } from '../model/ownTypes'
+import { fieldKeyFor, pickedFrom, storedGroups, FIELD_PLACES, fieldsMax, isOwnTypeId, isTypeIcon, listOf, TYPE_ICONS, ownTypeDef, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TESTED_ROLES, givenFields, planKeysOf, planOnFace, PLAN_KEYS, storedPlan, matchedListOf, ROW_NAME, SAFE_TURNS, typeIdFor, type CardTypeDoc, type FieldPlace, type StoredPlan, type LinkSteps, type OwnFieldKind, type StoredField, type HeldField, type StoredList } from '../model/ownTypes'
 import { OWN_COUNTS_MAX, OWN_FACE_FOOT_MAX, OWN_FACE_ROWS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, TITLE_MAX } from '../model/limits'
 import { kept, norm } from '../model/words'
 import { isOwnRef } from '../model/cardFields'
@@ -34,7 +34,7 @@ export type CreateCardTypeArgs = {
   // Its cards have parts of their own type (D-536 step 4): `part of` links, folded inside.
   parts?: boolean
   // Its cards are rated by priority, impact and effort, for decks and priorities (D-523).
-  plan?: boolean
+  plan?: boolean | string[]
   // Its cards are tested: a status, evidence for and against (D-525).
   tested?: boolean
   // What it is like (D-525): `who` a customer, `pain` a problem, `rival` a competitor, `bet` an idea.
@@ -90,7 +90,7 @@ function labelsOnce(op: string, fields: StoredField[]) {
 // Where a place is, in words (D-538 step 1.5).
 const PLACE_WORDS: Record<string, string> = { head: 'by the badge', face: 'on the face', foot: 'at the foot', panel: 'in the panel' }
 // What its plan puts at the foot (D-523): impact and effort, and its priority beside a status.
-const planFoot = (can?: Given) => (can?.plan ? (can.tested ? 3 : 2) : 0)
+const planFoot = (can?: Given) => (can ? planOnFace(can.plan, can.tested).foot.length : 0)
 
 // The face has room for what is said to show there (D-538 step 1.5): one field by the badge, when nothing it is given
 // stands there and its kind can; OWN_FACE_ROWS_MAX rows; OWN_FACE_FOOT_MAX small facts at the foot with its plan's; each
@@ -99,7 +99,7 @@ function faceRoom(op: string, fields: HeldField[], badge?: string, can?: Given) 
   const heads = fields.filter((f) => f.show === 'head')
   if (faceCount(fields, heads.length ? undefined : badge) > OWN_FACE_ROWS_MAX) refuse(op, `a card's face shows at most ${OWN_FACE_ROWS_MAX} fields`, 'show the others in its panel')
   if (heads.length > 1) refuse(op, 'only one field stands by the badge', 'show the others on the face, at its foot or in its panel')
-  if (heads.length && (can?.plan || can?.tested)) refuse(op, `${heads[0].label} can't stand by the badge`, `its ${can.tested ? 'status' : 'priority'} stands there; show it on the face or at its foot`)
+  if (heads.length && (can?.tested || planOnFace(can?.plan, false).head)) refuse(op, `${heads[0].label} can't stand by the badge`, `its ${can?.tested ? 'status' : 'priority'} stands there; show it on the face or at its foot`)
   for (const f of heads) if (!looksFor(f.kind, 'head').length) refuse(op, `${f.label} is too long to stand by the badge`, 'show it on the face')
   const room = OWN_FACE_FOOT_MAX - planFoot(can)
   if (fields.filter((f) => f.show === 'foot').length > room) refuse(op, `a card's foot shows at most ${room} fields${can?.plan ? ' beside its plan' : ''}`, 'show the others on the face or in its panel')
@@ -130,7 +130,17 @@ function placed(fields: HeldField[]): HeldField[] {
 
 // The fields a type may have beside those it is given (a plan's three, D-523; a status, D-525): none by their names, and
 // room for them in what a card's `values` hold.
-type Given = { plan: boolean; tested: boolean }
+type Given = { plan: StoredPlan | false; tested: boolean }
+// A plan as given (D-538 phase 4): yes, no, or the fields it chose of priority, impact and effort.
+function planGiven(op: string, v: unknown): StoredPlan | false {
+  if (v === undefined || v === false) return false
+  if (v === true) return true
+  const keys = Array.isArray(v) && v.every((k) => PLAN_KEYS.includes(String(k))) ? storedPlan(v) : undefined
+  if (!keys) refuse(op, `${JSON.stringify(v)} isn't a plan`, `true for all of ${PLAN_KEYS.join(', ')}, or a list of some of them`)
+  return keys
+}
+// Whether something it is given stands by the badge: a status, or its plan's priority.
+const badgeTaken = (can: Given) => can.tested || !!planOnFace(can.plan, false).head
 function givenRoom(op: string, can: Given, fields: StoredField[]) {
   const given = givenFields(can)
   const words = given.map((p) => p.label).join(', ')
@@ -143,7 +153,7 @@ function givenRoom(op: string, can: Given, fields: StoredField[]) {
 // The agent adding a plan's fields by hand (two or more of priority, impact, effort): they would look like a plan and no
 // priorities deck would read them. A person may still make fields of those names.
 function planByHand(ctx: OpCtx, op: string, can: Given, added: { label?: unknown }[]) {
-  if (!ctx.actor.agent || can.plan) return
+  if (!ctx.actor.agent || planKeysOf(can.plan).length) return
   const theirs = givenFields({ plan: true }).filter((p) => added.some((f) => norm(kept(f?.label, OWN_TYPE_NAME_MAX)) === norm(p.label)))
   if (theirs.length > 1) refuse(op, `${theirs.map((p) => p.label).join(', ')} as fields of its own are read by no priorities deck`, "give plan: true instead: its cards are then rated as features are (a card's fields.priority P1|P2|P3, impact low|medium|high, effort S|M|L)")
 }
@@ -171,7 +181,7 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
   const given = Array.isArray(args.fields) ? args.fields : []
   const role = args.role === undefined ? null : roleGiven(OP, args.role)
   // Made like a problem or an idea, it is tested too, unless told not to be (D-525).
-  const can = { plan: args.plan === true, tested: args.tested ?? TESTED_ROLES.includes(role ?? '') }
+  const can: Given = { plan: planGiven(OP, args.plan), tested: args.tested ?? TESTED_ROLES.includes(role ?? '') }
   planByHand(ctx, OP, can, given)
   const keys: string[] = []
   const grouped: { group?: string }[] = []
@@ -196,7 +206,7 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
   const stageField = args.stage === undefined ? undefined : fields.find((f) => norm(f.label) === norm(String(args.stage?.field ?? '')))
   if (args.stage !== undefined && !stageField) refuse(OP, `${String(args.stage?.field)} isn't one of its fields`, 'name its stage by one of its choice fields\' labels')
   if (args.wide !== undefined && typeof args.wide !== 'boolean') refuse(OP, 'wide is yes or no', 'give wide as true or false')
-  faceRoom(OP, fields, stageField && !can.plan && !can.tested ? stageField.key : undefined, can)
+  faceRoom(OP, fields, stageField && !badgeTaken(can) ? stageField.key : undefined, can)
   const doc: CardTypeDoc = {
     id,
     name,
@@ -208,7 +218,7 @@ export function createCardType(ctx: OpCtx, args: CreateCardTypeArgs): Plan {
     ...(args.holds === true ? { holds: true } : {}),
     ...(args.judged === true ? { judged: true } : {}),
     ...(args.parts === true ? { parts: true } : {}),
-    ...(can.plan ? { plan: true } : {}),
+    ...(can.plan ? { plan: can.plan } : {}),
     ...(can.tested ? { tested: true } : {}),
     ...(role ? { role } : {}),
     ...(args.list ? { list: { ...newList(OP, args.list), ...comparedWith(OP, args.list.compares, here, id) } } : {}),
@@ -307,7 +317,7 @@ export type UpdateCardTypeArgs = FieldSteps & {
   // Its cards have parts (D-536 step 4); switched off, the `part of` links stay as links, no longer folded inside.
   parts?: boolean
   // Its cards are rated with a plan (D-523); switched off, each card's priority, impact and effort go.
-  plan?: boolean
+  plan?: boolean | string[]
   // Its cards are tested (D-525); switched off, each card's status and evidence go.
   tested?: boolean
   // What it is for (D-523): `who`, or null for nothing. Links already drawn stay.
@@ -396,14 +406,14 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
       )
     }
   }
-  const could: Given = { plan: had.plan === true, tested: had.tested === true }
+  const could: Given = { plan: storedPlan(had.plan) ?? false, tested: had.tested === true }
   const can = { ...could }
-  for (const k of ['plan', 'tested'] as const) {
-    if (args[k] !== undefined && typeof args[k] !== 'boolean') refuse(UPDATE, `${k} is yes or no`, `give ${k} as true or false`)
-    // Made like a problem or an idea, it is tested too, unless told not to be (D-525).
-    can[k] = args[k] ?? (could[k] || (k === 'tested' && TESTED_ROLES.includes(String(patch.role))))
-    if (can[k] !== could[k]) patch[k] = can[k] || DELETE
-  }
+  if (args.tested !== undefined && typeof args.tested !== 'boolean') refuse(UPDATE, 'tested is yes or no', 'give tested as true or false')
+  // Made like a problem or an idea, it is tested too, unless told not to be (D-525).
+  can.tested = args.tested ?? (could.tested || TESTED_ROLES.includes(String(patch.role)))
+  if (can.tested !== could.tested) patch.tested = can.tested || DELETE
+  if (args.plan !== undefined) can.plan = planGiven(UPDATE, args.plan)
+  if (JSON.stringify(can.plan) !== JSON.stringify(could.plan)) patch.plan = can.plan || DELETE
   planByHand(ctx, UPDATE, can, Array.isArray(args.add) ? args.add : [])
   // No longer tested: what was learned of its cards goes with their status.
   if (could.tested && !can.tested) {
@@ -425,7 +435,7 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
   if (stepped || 'plan' in patch || 'tested' in patch) {
     const was = storedOf(had)
     // A stage stands by the badge when nothing else does (D-536): its field takes no row on the face.
-    const badge = can.plan || can.tested ? undefined : (args.stage === undefined ? had.stage?.key : args.stage?.key)
+    const badge = badgeTaken(can) ? undefined : (args.stage === undefined ? had.stage?.key : args.stage?.key)
     const { fields, off, cut, now } = fieldsAfter(was, args, givenFields(can).map((f) => f.key), badge, can)
     stepsDone = { fields, now }
     givenRoom(UPDATE, can, fields)

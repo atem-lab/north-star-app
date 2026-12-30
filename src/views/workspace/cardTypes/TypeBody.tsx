@@ -14,7 +14,7 @@ import { FIELD_KIND_SAID, sampleCard } from '../../../model/typeSample'
 import { PlaneCard } from '../cards/PlaneCard'
 import { factsOf } from '../../../model/cardFacts'
 import { CARD, CARD_WIDE_W } from '../../../model/cards'
-import { FIELD_PLACES, ROW_FIELD_KINDS, fieldsMax, listOf, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TYPE_TONES, TESTED_ROLES, matchedListOf, ownTypeDef, givenFields, PLAN_KEYS, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
+import { FIELD_PLACES, ROW_FIELD_KINDS, fieldsMax, listOf, OWN_FIELD_KINDS, OWN_ROLES, OWN_TONES, TYPE_TONES, TESTED_ROLES, matchedListOf, ownTypeDef, givenFields, PLAN_KEYS, planKeysOf, SAFE_TURNS, TYPE_ICONS, typeUse, type CardTypeDoc, type FieldPlace, type OwnFieldKind } from '../../../model/ownTypes'
 import { TypeIcon } from '../../../ui/icons/types'
 import { TypeMark } from '../cards/TypeMark'
 import { COUNT_WORDS_MAX, OWN_COUNTS_MAX, OWN_FACE_FOOT_MAX, OWN_FACE_ROWS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPES_MAX } from '../../../model/limits'
@@ -458,6 +458,33 @@ function OwnTypeForm({ doc, cards, rows, backed, featured, change, remove }: { d
             }}
           />
         </Row>
+        {def.abilities.plan && (
+          // The fields its plan rates by (D-538 phase 4, the user 2026-12-30: a package by impact and effort alone): at
+          // least one; one taken off with values on its cards asked first.
+          <Row label="rated by" hint="Which of the three each card has. A priorities deck needs impact and effort.">
+            <ButtonGroup label={`What ${def.plural} are rated by`}>
+              {PLAN_KEYS.map((k) => {
+                const keys = planKeysOf(doc.plan)
+                const on = keys.includes(k)
+                return (
+                  <Checkbox
+                    key={k}
+                    label={k}
+                    checked={on}
+                    disabled={on && keys.length === 1}
+                    onChange={(tick) => {
+                      const next = tick ? [...keys, k] : keys.filter((x) => x !== k)
+                      const go = () => change({ plan: next })
+                      const n = tick ? 0 : cards.filter((c) => c.type === doc.id && c.values?.[k] !== undefined).length
+                      if (!n) return go()
+                      setAsk({ title: `Take ${k} off ${def.plural}?`, line: `${cardsWord(n)} ${n === 1 ? 'has' : 'have'} one; it goes with it.`, confirm: `take ${k} off`, go })
+                    }}
+                  />
+                )
+              })}
+            </ButtonGroup>
+          </Row>
+        )}
         <Row label="can be tested" hint={noTest ?? 'A status, from hypothesis to validated, and evidence for and against, as a problem has.'}>
           <Checkbox
             aria-label={`${def.name} can be tested`}

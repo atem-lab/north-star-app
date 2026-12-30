@@ -13,7 +13,7 @@ import { FACE_LOOKS } from './faceLooks'
 import { norm } from './words'
 import { fromCardsDoc, toCardsDoc } from './cardMove'
 import { BUNDLE_ID, isInstalled } from './installed'
-import { comparesOf, fieldsMax, isOwnTypeId, OWN_FIELD_KINDS, ROW_FIELD_KINDS, pickedFrom, OWN_ROLES, TYPE_TONES, FIELD_PLACES, OWN_LIST, givenFields, ROW_NAME, storedLinks, TYPE_ICONS, type CardTypeDoc } from './ownTypes'
+import { comparesOf, fieldsMax, isOwnTypeId, OWN_FIELD_KINDS, ROW_FIELD_KINDS, pickedFrom, OWN_ROLES, TYPE_TONES, FIELD_PLACES, OWN_LIST, givenFields, storedPlan, ROW_NAME, storedLinks, TYPE_ICONS, type CardTypeDoc } from './ownTypes'
 import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX, CHOICES_MAX, CHOICE_MAX } from './limits'
 import { AUDIO_BYTES_MAX, FILE_BYTES_MAX, PEAKS_MAX, SITE_NAME_MAX, SPOKEN_LINES_MAX, SPOKEN_TEXT_MAX } from './limits'
 import { wordsIn, type SpokenLine } from './writeOut'
@@ -123,7 +123,7 @@ const fieldKey = (v: unknown) => (typeof v === 'string' && v.length <= ID_MAX &&
 export function cleanCardType(d: Raw, now: number) {
   if (!isOwnTypeId(d.id as string) || !str(d.name, OWN_TYPE_NAME_MAX)?.trim() || !oneOf(d.tone, TYPE_TONES)) return null
   // What it is given (a plan's three, a status) is the type's: no field takes their keys.
-  const plan = yes(d.plan)
+  const plan = storedPlan(d.plan)
   const tested = yes(d.tested)
   const keys = new Set<string>(givenFields({ plan, tested }).map((f) => f.key))
   const fields = list(d.fields, fieldsMax({ plan, tested }))
