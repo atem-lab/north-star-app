@@ -96,6 +96,7 @@ const BASE64_CASES: [keyof typeof L, () => number][] = [
 // Limits the rules can't hold, each with why: they bound an item inside a list or map (Firestore rules can't loop over
 // one), or Firestore itself. The client and the ops enforce them.
 const CLIENT_ONLY: Partial<Record<keyof typeof L, string>> = {
+  OWN_TYPE_ASK_MAX: "a type's question and hint: a rule checking them would pass what a type's rule may cost (R2)",
   TAG_MAX: "a card's #tag, inside the tags list",
   REGION_MAX: "a competitor's region, inside the regions list",
   CRITERION_MAX: "a feature's criterion, inside the criteria list",

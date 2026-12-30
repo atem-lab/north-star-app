@@ -5,7 +5,7 @@
 // shown in its panel, and, switched on (phase 4), holding cards as a package does (`holds`, its members in
 // `memberIds`), being rated with a plan
 // (`plan`), being tested with evidence (`tested`) or being like one of the six (`role`); no parts. Pure: no Firebase.
-import { type CardTypeDef, type TypeField, type TypeList, type TypeRelation } from './cardTypes'
+import { TYPE_ROLES, type CardTypeDef, type TypeField, type TypeList, type TypeRelation, type TypeRole } from './cardTypes'
 import { FACE_LOOKS, looksFor, type FaceLook } from './faceLooks'
 import type { AnyType } from './cards'
 import { FOUNDER_PACK, TESTED_STAGE } from './packs/founder'
@@ -15,7 +15,7 @@ import { isBundleId } from './packs'
 import { FEATURE_EFFORTS, FEATURE_IMPACTS, FEATURE_PRIORITIES, VALIDATIONS } from './cardValues'
 import { LINK_KINDS, linkLabel, type KnownKind } from './edges'
 import { flat, kept, norm } from './words'
-import { ID_MAX, OWN_FACE_FOOT_MAX, OWN_FACE_ROWS_MAX, OWN_LINKS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_ID_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX } from './limits'
+import { ID_MAX, OWN_FACE_FOOT_MAX, OWN_FACE_ROWS_MAX, OWN_LINKS_MAX, OWN_LIST_FIELDS_MAX, OWN_TYPE_ID_MAX, OWN_TYPE_FIELDS_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPE_ASK_MAX } from './limits'
 
 // The colours a workspace's types take (D-499: six of their own, the six's stay theirs), as tokens (`--type-<tone>`).
 export const OWN_TONES = ['gold', 'lime', 'fuchsia', 'sand', 'slate', 'chalk'] as const
@@ -127,6 +127,11 @@ export type CardTypeDoc = {
   judged?: boolean
   // What it is for (D-523): `who`, its cards are who others are for.
   role?: string
+  // Its letter in the `+` menu, the question an empty card of it asks and its notes' hint (D-538 phase 4: Test an idea's
+  // customer `c`, `Who are they?`, `What do they do all day?`): given by a bundle's file, kept as the type changes.
+  letter?: string
+  question?: string
+  hint?: string
   // A list inside it (phase 4.2, §3.3): rows that live only in its card, each a name and a few fields of its own.
   list?: StoredList
   // The links its cards are expected to have (phase 5, §4.4).
@@ -263,6 +268,8 @@ export function pluralOf(name: string): string {
   return `${name}${end('s')}`
 }
 
+// A type's `+` menu letter as stored: one small letter, else none.
+export const letterOf = (v: unknown): string => (typeof v === 'string' && /^[a-z]$/.test(v) ? v : '')
 const toneOf = (t: string): string => (TYPE_TONES.includes(t) ? t : 'chalk')
 
 // Its fields as read: only from a list, each with a key the app could have made (once) and a label, the label and a
@@ -421,16 +428,16 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     plural,
     tone: `var(--type-${toneOf(d.tone)})`,
     icon: isTypeIcon(d.icon) ? d.icon : 'star',
-    letter: '',
+    letter: letterOf(d.letter),
     meaning: kept(d.meaning, OWN_TYPE_MEANING_MAX),
-    ...((OWN_ROLES as readonly unknown[]).includes(d.role) ? { role: d.role as OwnRole } : {}),
+    ...((TYPE_ROLES as readonly unknown[]).includes(d.role) ? { role: d.role as TypeRole } : {}),
     fixed: false,
     ...(isBundleId(d.bundle) ? { bundle: d.bundle } : {}),
     collection: OWN_CARDS,
     titleKey: 'title',
     notesKey: 'body',
-    placeholder: `Which ${inText(name)}?`,
-    notesHint: 'What the source says, and where.',
+    placeholder: kept(d.question, OWN_TYPE_ASK_MAX) || `Which ${inText(name)}?`,
+    notesHint: kept(d.hint, OWN_TYPE_ASK_MAX) || 'What the source says, and where.',
     fields,
     lists: [...(matched ? [matched] : []), ...(list ? [{ key: OWN_LIST, label: list.many.toLowerCase(), one: list.one, many: list.many, fields: list.fields, ...(list.groupBy ? { groupBy: list.groupBy } : {}), ...(list.compares ? { compares: list.compares as AnyType } : {}), onFace: !matched }] : []), ...(judged ? [JUDGED_LIST] : [])],
     abilities: { status: tested, parts: d.parts === true, holds: d.holds === true, plan: planned, tags: true },

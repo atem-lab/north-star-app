@@ -1480,7 +1480,7 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   // D-502: a workspace's own card types and their cards.
   await deny('D-502: a card type whose id is not ct-…', () => setDoc(at('cardTypes', 'customer'), { name: 'Customer', tone: 'gold', createdAt: 1 }))
   await deny('D-502: a card type in a colour not its own six', () => setDoc(at('cardTypes', 'ct-x'), { name: 'X', tone: 'red', createdAt: 1 }))
-  await allow('D-538 phase 4: a card type in one of Test an idea\'s colours, as a bundle gives it', () => setDoc(at('cardTypes', 'ct-segment'), { name: 'Segment', tone: 'customer', createdAt: 1 }))
+  await allow('D-538 phase 4: a card type in one of Test an idea\'s colours, with its letter, question and hint, as a bundle gives it', () => setDoc(at('cardTypes', 'ct-segment'), { name: 'Segment', tone: 'customer', letter: 'c', question: 'Who are they?', hint: 'What do they do all day?', role: 'who', plan: ['impact', 'effort'], createdAt: 1 }))
   await deny('D-502: a card type with no name', () => setDoc(at('cardTypes', 'ct-y'), { name: '', tone: 'lime', createdAt: 1 }))
   // D-499 step 3.3: a type changed in the card types window or by update_card_type: renamed, recoloured, its fields with
   // where each shows, its meaning taken away; the change's time kept; still never a colour not its own.

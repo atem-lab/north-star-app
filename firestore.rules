@@ -384,7 +384,7 @@ service cloud.firestore {
         && (!('icon' in d) || (d.icon.matches('star|coin|scale|flag|warn|box|truck|people|building|chart|target|beaker|calendar|bolt|leaf|key|shield|pin|chat|puzzle|bulb|stack')))
         && d.get('meaning', '') is string && d.get('meaning', '').size() <= 300
         && (!('fields' in d) || validTypeFields(d.fields))
-        // `holds`, `list` (phase 4), `plan`, `role` (D-523), `tested` (D-525), `links` (D-517, linksOf), `bundle` (D-530), `stage`, `counts` and `parts` (D-536, stageOf, countsOf), `judged` (D-538), `face` (D-538 step 1.5, each field's look and a wide card, as `groups`), `groups` (D-538, a field's key → the head it stands under in the panel; on a field it would be checked 24 times, past what a rule may cost) are named by the keys below and not checked here: a type of 24 full fields leaves
+        // `holds`, `list` (phase 4), `plan`, `role` (D-523), `tested` (D-525), `links` (D-517, linksOf), `bundle` (D-530), `stage`, `counts` and `parts` (D-536, stageOf, countsOf), `judged` (D-538), `face` (D-538 step 1.5, each field's look and a wide card, as `groups`), `letter`, `question` and `hint` (D-538 phase 4, letterOf and OWN_TYPE_ASK_MAX), `groups` (D-538, a field's key → the head it stands under in the panel; on a field it would be checked 24 times, past what a rule may cost) are named by the keys below and not checked here: a type of 24 full fields leaves
         // no room in what a rule may cost (tests/rules.test.mjs R2). The app reads them through its cleaner
         // (ownTypes.ts: `holds`, `plan` and `tested` only when true, `role` one it knows; `listOf`, what a row is called, at most OWN_LIST_FIELDS_MAX fields, a
         // choice it's grouped by), and a row's own rule (validRow) caps what a row holds.
@@ -1142,11 +1142,11 @@ service cloud.firestore {
       // the shape is read.
       match /cardTypes/{tid} {
         allow create: if canEdit(wid) && validCardType(tid, request.resource.data)
-          && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'plan', 'tested', 'role', 'list', 'links', 'bundle', 'stage', 'counts', 'parts', 'groups', 'judged', 'face', 'createdAt', 'createdBy', 'updatedAt']);
+          && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'plan', 'tested', 'role', 'letter', 'question', 'hint', 'list', 'links', 'bundle', 'stage', 'counts', 'parts', 'groups', 'judged', 'face', 'createdAt', 'createdBy', 'updatedAt']);
         allow update: if request.resource.data.createdAt == resource.data.createdAt
             && request.resource.data.get('createdBy', null) == resource.data.get('createdBy', null)
           ? canEdit(wid) && validCardType(tid, request.resource.data)
-            && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'plan', 'tested', 'role', 'list', 'links', 'bundle', 'stage', 'counts', 'parts', 'groups', 'judged', 'face', 'createdAt', 'createdBy', 'updatedAt'])
+            && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'plan', 'tested', 'role', 'letter', 'question', 'hint', 'list', 'links', 'bundle', 'stage', 'counts', 'parts', 'groups', 'judged', 'face', 'createdAt', 'createdBy', 'updatedAt'])
           : false;
       }
 
@@ -1320,7 +1320,7 @@ service cloud.firestore {
     match /users/{uid}/cardTypes/{tid} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid && validCardType(tid, request.resource.data)
-        && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'plan', 'tested', 'role', 'list', 'links', 'bundle', 'stage', 'counts', 'parts', 'groups', 'judged', 'face', 'createdAt', 'createdBy', 'updatedAt']);
+        && request.resource.data.keys().hasOnly(['name', 'plural', 'tone', 'icon', 'meaning', 'fields', 'holds', 'plan', 'tested', 'role', 'letter', 'question', 'hint', 'list', 'links', 'bundle', 'stage', 'counts', 'parts', 'groups', 'judged', 'face', 'createdAt', 'createdBy', 'updatedAt']);
     }
 
     match /users/{uid}/private/onboarding {

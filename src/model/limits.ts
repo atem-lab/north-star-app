@@ -9,6 +9,9 @@ export const TITLE_MAX = 200
 export const OWN_TYPE_ID_MAX = 40
 export const OWN_TYPE_NAME_MAX = 30
 export const OWN_TYPE_MEANING_MAX = 300
+// A type's question on an empty card and its notes' hint (D-538 phase 4: `Who are they?`), as a bundle's file gives them;
+// the app's only (a rule checking them would pass what a type's rule may cost, tests/rules.test.mjs R2).
+export const OWN_TYPE_ASK_MAX = 60
 export const OWN_TYPE_FIELDS_MAX = 24
 export const OWN_TYPE_OPTIONS_MAX = 40
 // One of a choice's values (its own limit, not a tag's, though the same length today).

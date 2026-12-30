@@ -103,7 +103,7 @@ describe('a type with a plan', () => {
   })
 
   it('a crafted or imported one never has two fields under one key', () => {
-    const doc = { id: 'ct-x', name: 'X', tone: 'gold', plan: true, role: 'build', fields: [{ key: 'impact', label: 'Impact', kind: 'text' }, { key: 'a', label: 'A', kind: 'text' }] } as CardTypeDoc
+    const doc = { id: 'ct-x', name: 'X', tone: 'gold', plan: true, role: 'boss', fields: [{ key: 'impact', label: 'Impact', kind: 'text' }, { key: 'a', label: 'A', kind: 'text' }] } as CardTypeDoc
     expect(ownTypeDef(doc).fields.map((f) => f.key)).toEqual(['a', ...PLAN_KEYS])
     expect(ownTypeDef(doc).role).toBeUndefined()
     const clean = cleanCardType(doc, 1)!

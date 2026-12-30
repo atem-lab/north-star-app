@@ -8,13 +8,13 @@ import { SHOT_SIDE_MAX, SHOT_WORDS_MAX, SHOTS_MAX } from './shots'
 import { CARD_TYPES, PRIORITIES, VALIDATIONS, type AnyType } from './cards'
 import { AVAILABILITIES, CARD_FIELDS, CELL_KINDS, COL_W, CONFIDENCES, CRITERION_SCORES, DOC_COLS, DOC_KINDS, DOC_LIMITS, EVIDENCE_KINDS, FIELDS, OWN_KINDS, TONES, TOTALS_AS, TOTALS_AT, UNFOLDS, STANCES, HEADING_SIZES, TEXT_SCALES, DOC_VIEWS, TIMELINE_ROWS, KANBAN_ROWS, BOX_TONES } from './shapes'
 import { bytesOf as bytes } from './notes'
-import { findType, typeDef, type CardTypeDef, type TypeField } from './cardTypes'
+import { findType, typeDef, TYPE_ROLES, type CardTypeDef, type TypeField } from './cardTypes'
 import { FACE_LOOKS } from './faceLooks'
 import { norm } from './words'
 import { fromCardsDoc, toCardsDoc } from './cardMove'
 import { BUNDLE_ID, isInstalled } from './installed'
-import { comparesOf, fieldsMax, isOwnTypeId, OWN_FIELD_KINDS, ROW_FIELD_KINDS, pickedFrom, OWN_ROLES, TYPE_TONES, FIELD_PLACES, OWN_LIST, givenFields, storedPlan, ROW_NAME, storedLinks, TYPE_ICONS, type CardTypeDoc } from './ownTypes'
-import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX, CHOICES_MAX, CHOICE_MAX } from './limits'
+import { comparesOf, fieldsMax, isOwnTypeId, OWN_FIELD_KINDS, ROW_FIELD_KINDS, pickedFrom, TYPE_TONES, FIELD_PLACES, OWN_LIST, givenFields, storedPlan, letterOf, ROW_NAME, storedLinks, TYPE_ICONS, type CardTypeDoc } from './ownTypes'
+import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_ASK_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX, CHOICES_MAX, CHOICE_MAX } from './limits'
 import { AUDIO_BYTES_MAX, FILE_BYTES_MAX, PEAKS_MAX, SITE_NAME_MAX, SPOKEN_LINES_MAX, SPOKEN_TEXT_MAX } from './limits'
 import { wordsIn, type SpokenLine } from './writeOut'
 import { FILE_TYPES, isFileKind } from './shapes'
@@ -175,7 +175,11 @@ export function cleanCardType(d: Raw, now: number) {
     plan,
     tested,
     judged: yes(d.judged),
-    role: oneOf(d.role, OWN_ROLES),
+    role: oneOf(d.role, TYPE_ROLES),
+    // Its letter, question and notes' hint (D-538 phase 4), as a bundle's file gives them.
+    letter: letterOf(d.letter) || undefined,
+    question: str(d.question, OWN_TYPE_ASK_MAX)?.trim() || undefined,
+    hint: str(d.hint, OWN_TYPE_ASK_MAX)?.trim() || undefined,
     list: one ? compact({ one, many: str(l!.many, OWN_TYPE_NAME_MAX)?.trim() || undefined, fields: listFields.length ? listFields : undefined, groupBy: group, compares: comparesOf(l!.compares) }) : undefined,
     links: links.length ? links : undefined,
     bundle: isBundleId(d.bundle) ? d.bundle : undefined,
