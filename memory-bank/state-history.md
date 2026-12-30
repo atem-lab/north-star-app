@@ -2316,3 +2316,9 @@ Steps 4.1–4.2 pushed 2026-12-31 (9e2d9822..f1f5d9df, after an unused export th
 Installing Test an idea writes the six as cardTypes/{customer…} from their file (appTypeWrites, also a new
 workspace's); the registry reads a workspace's six first (sixHere), never as its own (ownOnly). A real bug the test
 caught: the cleaner dropped `bundle: 'founder'` (isBundleId now takes it). test:rules 1169/0 (each of the six whole).
+
+## Done (D-538 phase 4 step 4.3b, 2026-12-31)
+The six change their words and look in Bundles (the user's pick; fields and abilities after 4.5): update_card_type
+takes a six's id, refuses the rest, writes a six without its doc whole on its first change; TypeBody's read part one
+`TypeRead`. The six's writes moved to ops/appTypes.ts (packs part back under 5 KB). Budgets raised by the user:
+bundles 20.4, a workspace 993.5 (measured 20.3, 993.3). Clean copy: tests 2162, every check passes.
