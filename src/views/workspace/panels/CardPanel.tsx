@@ -849,7 +849,7 @@ type Picking = LinkAdd & { exclude?: Set<string> }
 const ANY_LINK: LinkAdd = { label: 'link', types: null, kind: null, from: 'me' }
 
 function Tied({ card, cards, editor, items, backed }: P & { items: LinkItem[]; backed?: boolean }) {
-  const { wid, edges, comparisons, listRows } = useWs()
+  const { wid, edges, competitorFeatures, listRows } = useWs()
   const [adding, setAdding] = useState<Picking | null>(null)
   const byId = new Map(cards.map((c) => [c.id, c]))
   const otherOf = (e: Edge) => (e.fromId === card.id ? e.toId : e.fromId)
@@ -871,7 +871,8 @@ function Tied({ card, cards, editor, items, backed }: P & { items: LinkItem[]; b
   const canPart = typeCan(card.type, 'parts')
   const up = canPart ? partOfCard(card, cards, edges) : null
   const holders = holdersOf(card, cards, edges)
-  const matched = items.some((i) => 'links' in i && i.matched) && hasMatches(card, comparisons)
+  // A competitor's features matched to it (any type a competitor's list matches; D-538 phase 4 step 4.4).
+  const matched = hasMatches(card, competitorFeatures)
   // Rows of other cards' lists compared with this one's type and matched to it (D-538).
   const rowsMatched = (listRows ?? []).some((r) => r.ours === card.id)
   const pick = (to: Card) => {

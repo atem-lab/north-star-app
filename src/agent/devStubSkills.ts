@@ -3,6 +3,7 @@
 // screenshotted without a key. Dev only: imported by devStub.ts, which models.ts loads only in a dev build.
 // A big job answers a plan first whose first line carries `(/name)`; the "go" (or "yes") after it runs that skill's
 // change (devStub.ts' pickScript sends it here).
+import { featureMatches } from '../model/shapes'
 import { hasRole } from '../model/cardTypes'
 import type { AgentEnv, ModelMessage } from './contract'
 import { clean, derive } from './read/derive'
@@ -187,7 +188,7 @@ export function skillStep(env: Env, ask: string, step: number, results: Result[]
       const plane = (rest && k.named(rest)) || k.planes.sort((a, b) => k.onPlane(b).filter((c) => hasRole(c.type, 'build')).length - k.onPlane(a).filter((c) => hasRole(c.type, 'build')).length)[0]
       if (!plane) return { answer: 'There is no plane with features yet.' }
       const feats = new Set(k.onPlane(plane).filter((c) => hasRole(c.type, 'build')).map((c) => c.id))
-      const matches = k.ws.comparisons.filter((c) => c.competitorFeatureId && feats.has(c.featureId))
+      const matches = featureMatches(k.ws.competitorFeatures).filter((c) => feats.has(c.featureId))
       if (!go) {
         if (step === 0) return { calls: [{ name: 'view', args: { piece: k.P(plane) } }, { name: 'query', args: { kind: 'card', type: 'competitor', limit: 20 } }] }
         return plan('compare', rest, [`A matrix on ${k.canvasShort(plane)}: the features on ${k.P(plane)} ${q(plane.name)} as rows, every competitor as columns (none / partial / full / better).`, `Fill only the ${plural(matches.length, 'cell')} where a competitor feature matches ours; every other cell stays ? (unknown).`])

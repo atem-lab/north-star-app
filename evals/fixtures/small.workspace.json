@@ -432,7 +432,8 @@
    "category": "ordering",
    "availability": "paid",
    "createdAt": 1790000000000,
-   "updatedAt": 1790000000000
+   "updatedAt": 1790000000000,
+   "ours": "feat0000000000000001"
   }
  ],
  "comparisons": [

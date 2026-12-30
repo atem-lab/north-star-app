@@ -2454,7 +2454,8 @@
    "name": "Seasonal boxes catalogue",
    "category": "discovery",
    "availability": "paid",
-   "createdAt": 1783903080000
+   "createdAt": 1783903080000,
+   "ours": "feat0000000000000091"
   },
   {
    "id": "cfea0000000000000002",
@@ -2462,7 +2463,8 @@
    "name": "Prices price list",
    "category": "discovery",
    "availability": "paid",
-   "createdAt": 1783907520000
+   "createdAt": 1783907520000,
+   "ours": "feat0000000000000092"
   },
   {
    "id": "cfea0000000000000003",
@@ -2510,7 +2512,8 @@
    "name": "Market maps push alerts",
    "category": "payments",
    "availability": "paid",
-   "createdAt": 1783923060000
+   "createdAt": 1783923060000,
+   "ours": "feat0000000000000077"
   },
   {
    "id": "cfea0000000000000009",
@@ -2526,7 +2529,8 @@
    "name": "The weekly basket reminder",
    "category": "delivery",
    "availability": "paid",
-   "createdAt": 1783929720000
+   "createdAt": 1783929720000,
+   "ours": "feat0000000000000126"
   },
   {
    "id": "cfea0000000000000011",
@@ -2542,7 +2546,8 @@
    "name": "Leftover produce QR codes",
    "category": "loyalty",
    "availability": "paid",
-   "createdAt": 1783936380000
+   "createdAt": 1783936380000,
+   "ours": "feat0000000000000103"
   },
   {
    "id": "cfea0000000000000013",
@@ -2566,7 +2571,8 @@
    "name": "The weekly basket push alerts",
    "category": "discovery",
    "availability": "enterprise",
-   "createdAt": 1783945260000
+   "createdAt": 1783945260000,
+   "ours": "feat0000000000000077"
   },
   {
    "id": "cfea0000000000000016",
@@ -2574,7 +2580,8 @@
    "name": "The weekly basket dashboard",
    "category": "payments",
    "availability": "paid",
-   "createdAt": 1783949700000
+   "createdAt": 1783949700000,
+   "ours": "feat0000000000000126"
   },
   {
    "id": "cfea0000000000000017",
@@ -2582,7 +2589,8 @@
    "name": "Cheese chat",
    "category": "payments",
    "availability": "enterprise",
-   "createdAt": 1783954140000
+   "createdAt": 1783954140000,
+   "ours": "feat0000000000000127"
   },
   {
    "id": "cfea0000000000000018",
@@ -2590,7 +2598,8 @@
    "name": "Market maps chat",
    "category": "payments",
    "availability": "paid",
-   "createdAt": 1783958580000
+   "createdAt": 1783958580000,
+   "ours": "feat0000000000000093"
   },
   {
    "id": "cfea0000000000000019",
@@ -2598,7 +2607,8 @@
    "name": "Cheese map",
    "category": "loyalty",
    "availability": "beta",
-   "createdAt": 1783963020000
+   "createdAt": 1783963020000,
+   "ours": "feat0000000000000077"
   },
   {
    "id": "cfea0000000000000020",

@@ -228,7 +228,10 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
       skipped++
       continue
     }
-    put(doc(col('competitorFeatures'), cardIds.get(d.id)!.id), owner && matchedBy(owner.type) ? { competitorId: owner.id, ...fields } : null)
+    // Its match (D-538 phase 4 step 4.4), by the card's new id, of the type its competitor's list matches; else let go.
+    const ours = rowOurs(d) && ids.card(rowOurs(d))
+    const matches = owner && matchedBy(owner.type)
+    put(doc(col('competitorFeatures'), cardIds.get(d.id)!.id), owner && matches ? { competitorId: owner.id, ...fields, ...(ours && ours.type === matches && { ours: ours.id }) } : null)
   }
 
   // One per feature of ours and competitor, its id fixed by the two.

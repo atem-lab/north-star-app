@@ -263,15 +263,19 @@ describe('competitor features', () => {
     const ctx = ctxOf()
     const c = createCompetitorFeature(ctx, { competitor: ID.orderly, name: 'Stamps', availability: 'free', ours: ID.loyalty, handle: '$f' })
     let ws = run(ctx, [c])
-    expect(ws.competitorFeatures.find((f) => f.id === c.ids.$f)).toMatchObject({ name: 'Stamps', competitorId: ID.orderly })
-    expect(ws.comparisons.find((x) => x.id === `${ID.loyalty}_${ID.orderly}`)?.competitorFeatureId).toBe(c.ids.$f)
-    // cf1 matched to loyalty instead of qr: qr's comparison is unmatched (its criteria kept).
+    // Its match on the row itself (D-538 phase 4 step 4.4), no comparison made.
+    expect(ws.competitorFeatures.find((f) => f.id === c.ids.$f)).toMatchObject({ name: 'Stamps', competitorId: ID.orderly, ours: ID.loyalty })
+    expect(ws.comparisons.find((x) => x.id === `${ID.loyalty}_${ID.orderly}`)).toBeUndefined()
+    // cf1, matched to qr by an old comparison, matched to loyalty: on the row, the old comparison's match off (its
+    // criteria kept); both of theirs may match loyalty.
+    expect(ctx.ws.competitorFeatures.find((f) => f.id === ID.cf1)?.ours).toBe(ID.qr)
     const m = updateCompetitorFeature(ctx, { feature: ID.cf1, ours: ID.loyalty })
     expect(m.label).toBe('match a feature')
     ws = run(ctx, [m])
     expect(ws.comparisons.find((x) => x.id === `${ID.qr}_${ID.orderly}`)).toMatchObject({ criteria: { c1: 'part' } })
     expect(ws.comparisons.find((x) => x.id === `${ID.qr}_${ID.orderly}`)?.competitorFeatureId).toBeUndefined()
-    expect(ws.comparisons.find((x) => x.id === `${ID.loyalty}_${ID.orderly}`)?.competitorFeatureId).toBe(ID.cf1)
+    expect(ws.competitorFeatures.find((f) => f.id === ID.cf1)?.ours).toBe(ID.loyalty)
+    expect(updateCompetitorFeature({ ...ctx, ws }, { feature: ID.cf1, ours: null }).writes).toEqual([{ coll: 'competitorFeatures', id: ID.cf1, patch: { ours: { $delete: true }, updatedAt: ctx.now } }])
     const u = updateCompetitorFeature(ctx, { feature: ID.cf1, fields: { category: '', name: 'Table QR codes' } })
     expect(u.label).toBe('edit a competitor feature')
     const f = run(ctx, [u]).competitorFeatures[0]

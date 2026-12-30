@@ -249,9 +249,10 @@ describe('data/ functions as ops', () => {
     await addCompetitorFeature(WID, ID.orderly, { name: 'Stamps' }, ID.loyalty)
     echo()
     const f = ws().competitorFeatures.find((x) => x.name === 'Stamps')!
-    expect(fake.data.get(path('comparisons', `${ID.loyalty}_${ID.orderly}`))).toMatchObject({ competitorFeatureId: f.id })
+    // Its match kept on its row (D-538 phase 4 step 4.4).
+    expect(fake.data.get(path('items', f.id))).toMatchObject({ list: 'features', ours: ID.loyalty })
     await matchOurs(WID, f, null, [])
-    expect(fake.data.get(path('comparisons', `${ID.loyalty}_${ID.orderly}`))).not.toHaveProperty('competitorFeatureId')
+    expect(fake.data.get(path('items', f.id))).not.toHaveProperty('ours')
     echo()
     await removeCompetitorFeature(WID, f, [])
     expect(fake.data.has(path('items', f.id))).toBe(false)

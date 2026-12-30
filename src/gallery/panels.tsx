@@ -18,7 +18,8 @@ export const PACKAGE: Card = { id: 'pk-launch', type: 'package', pieceId: P.prod
 export const withPackage = (ws: Ws): Ws => ({ ...ws, cards: [...ws.cards, PACKAGE] })
 
 // A competitor's feature matched to ours (D-133's `≈ our`), so a feature's panel has a `matched by` row.
-export const withMatch = (ws: Ws): Ws => ({ ...ws, comparisons: [{ id: 'cmp-1', featureId: 'f-pickup', competitorId: 'k-shef', competitorFeatureId: 's-1' }] })
+// Kept on the row (D-538 phase 4 step 4.4).
+export const withMatch = (ws: Ws): Ws => ({ ...ws, competitorFeatures: ws.competitorFeatures.map((f) => (f.id === 's-1' ? { ...f, ours: 'f-pickup' } : f)) })
 
 // Two parts under the pre-order feature (D-225).
 export const withParts = (ws: Ws): Ws => ({
@@ -142,10 +143,9 @@ export const withAlike = (ws: Ws): Ws => {
     evidence: [...ws.evidence, { id: 'ev-ache', nodeId: HEADACHE_CARD.id, nodeType: HEADACHE_CARD.type, kind: 'observation', text: 'Two of nine orders gone on Tuesday', stance: 'supports', createdAt: 1 }],
     competitorFeatures: [
       ...ws.competitorFeatures,
-      { id: 'cf-talk', competitorId: SUBSTITUTE_CARD.id, name: 'Ask for anything', category: 'Ordering', createdAt: 1 },
+      { id: 'cf-talk', competitorId: SUBSTITUTE_CARD.id, name: 'Ask for anything', category: 'Ordering', ours: ours.id, createdAt: 1 },
       { id: 'cf-later', competitorId: SUBSTITUTE_CARD.id, name: 'Pay when it comes', category: 'Paying', createdAt: 2 },
     ],
-    comparisons: [...ws.comparisons, { id: `${ours.id}_${SUBSTITUTE_CARD.id}`, featureId: ours.id, competitorId: SUBSTITUTE_CARD.id, competitorFeatureId: 'cf-talk' }],
     listRows: [...(ws.listRows ?? []), { id: 'row-call', cardId: SUBSTITUTE_CARD.id, list: 'rows', values: { name: 'Ten minutes on hold' }, createdAt: 1 }],
   }
 }

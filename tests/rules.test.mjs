@@ -1519,7 +1519,10 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   await allow("D-499 4.2: a row of a card's list", () => setDoc(at('items', 'row1'), { cardId: 'o1', list: 'rows', values: { name: 'Croissant', price: 3 }, createdAt: 1, updatedAt: 1 }))
   await allow("D-538: a row matched to a card (its list compared with a type)", () => setDoc(at('items', 'row-m1'), { cardId: 'o1', list: 'rows', values: { name: 'Rolls' }, ours: 'f1', createdAt: 1, updatedAt: 1 }))
   await deny("D-538: a row's match not text", () => setDoc(at('items', 'row-m2'), { cardId: 'o1', list: 'rows', values: { name: 'Rolls' }, ours: 5, createdAt: 1, updatedAt: 1 }))
-  await deny("D-538: a competitor's feature row with a match of its own", () => setDoc(at('items', 'row-m3'), { cardId: 'o1', list: 'features', values: { name: 'Rolls' }, ours: 'f1', createdAt: 1, updatedAt: 1 }))
+  // Phase 4 step 4.4: a competitor's feature row keeps its match itself, as any list's row.
+  await allow("D-538 phase 4 step 4.4: a competitor's feature row with a match of its own", () => setDoc(at('items', 'row-m3'), { cardId: 'o1', list: 'features', values: { name: 'Rolls' }, ours: 'f1', createdAt: 1, updatedAt: 1 }))
+  await allow("D-538 phase 4 step 4.4: a competitor's feature row matched later", () => updateDoc(at('items', 'row-m3'), { ours: 'f2', updatedAt: 2 }))
+  await deny("D-538 phase 4 step 4.4: a competitor's feature row's match not text", () => updateDoc(at('items', 'row-m3'), { ours: 5, updatedAt: 3 }))
   await deny("D-499 4.2: a row with no name", () => setDoc(at('items', 'row2'), { cardId: 'o1', list: 'rows', values: { price: 3 }, createdAt: 1, updatedAt: 1 }))
   await deny("D-499 4.2: a row with a blank name", () => setDoc(at('items', 'row3'), { cardId: 'o1', list: 'rows', values: { name: '  ' }, createdAt: 1, updatedAt: 1 }))
   await deny("D-499 4.2: a row with eight values", () => setDoc(at('items', 'row4'), { cardId: 'o1', list: 'rows', values: Object.fromEntries([['name', 'x'], ...Array.from({ length: 7 }, (_, i) => [`f${i}`, 1])]), createdAt: 1, updatedAt: 1 }))

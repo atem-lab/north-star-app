@@ -189,10 +189,11 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
   const cells = useRanged<Cell>(wid, 'cells', cuts?.cells ?? NO_CUTS, cut)
   const evidence = useRanged<Omit<Evidence, 'id'>>(wid, 'evidence', cuts?.evidence ?? NO_CUTS, cut)
   const rowDocs = useRanged<Record<string, unknown>>(wid, ITEMS, cuts?.competitorFeatures ?? NO_CUTS, cut)
-  const rows = useMemo(() => featureRowsFrom([], rowDocs.data as RawDoc[]) as unknown as WithId<Omit<CompetitorFeature, 'id'>>[], [rowDocs.data])
+  const comparisons = useRanged<Omit<Comparison, 'id'>>(wid, 'comparisons', cuts?.comparisons ?? NO_CUTS, cut)
+  // Each with the card of ours it matches, its own or an old comparison's (D-538 phase 4 step 4.4).
+  const rows = useMemo(() => featureRowsFrom([], rowDocs.data as RawDoc[], comparisons.data as unknown as RawDoc[]) as unknown as WithId<Omit<CompetitorFeature, 'id'>>[], [rowDocs.data, comparisons.data])
   const competitorFeatures = { ...rowDocs, data: rows }
   const listRows = useMemo(() => listRowsFrom(rowDocs.data as RawDoc[]), [rowDocs.data])
-  const comparisons = useRanged<Omit<Comparison, 'id'>>(wid, 'comparisons', cuts?.comparisons ?? NO_CUTS, cut)
   const folders = useRanged<Folder>(wid, 'folders', NO_CUTS, rest)
   const bundles = useRanged<Omit<InstalledBundle, 'id'>>(wid, 'bundles', NO_CUTS, rest)
   const fill = [cells, evidence, competitorFeatures, comparisons, folders, bundles]

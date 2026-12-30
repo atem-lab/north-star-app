@@ -55,7 +55,7 @@ export const KEPT: Record<string, Record<string, 'string' | 'number' | 'strings'
   pieces: { canvasId: 'string' },
   edges: { fromId: 'string', fromType: 'string', toId: 'string', toType: 'string' },
   evidence: { nodeId: 'string', nodeType: 'string' },
-  competitorFeatures: { competitorId: 'string' },
+  competitorFeatures: { competitorId: 'string', ours: 'string' },
   comparisons: { featureId: 'string', competitorId: 'string', competitorFeatureId: 'string' },
   places: { planeId: 'string', cardId: 'string', type: 'string' },
   tasks: { pieceId: 'string', col: 'string', cardId: 'string', cardType: 'string', uid: 'string', assignee: 'string', assigneeName: 'string', givenAt: 'number', givenBy: 'string', learned: 'string', updatedAt: 'number' },
@@ -426,7 +426,11 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
     const t = has.cardType(d.nodeId)
     if (t && !tested(t, store)) ref(`its card ${String(d.nodeId)} is of a type that isn't tested`, isOwnTypeId(t) ? 'switch on `tested` for its type first (update_card_type), or put it in its notes' : 'put evidence on a customer, problem or idea, or in its notes')
   }
-  else if (coll === 'competitorFeatures') holder(d.competitorId)
+  else if (coll === 'competitorFeatures') {
+    holder(d.competitorId)
+    // Its match (D-538 phase 4 step 4.4): a card of ours there.
+    if (d.ours !== undefined) card(d.ours, OURS(), 'the feature of ours it matches')
+  }
   else if (coll === 'items' && d.ours !== undefined) {
     // A row's match (D-538): a card there, of the type its list is compared with.
     const type = docAt(store, 'cardTypes', String(has.cardType(d.cardId))) as CardTypeDoc | undefined

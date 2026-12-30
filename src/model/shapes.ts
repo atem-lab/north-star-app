@@ -4,6 +4,18 @@
 // competitorFeatures.ts
 // A feature matched to a competitor (D-164): one per pair.
 export const comparisonId = (featureId: string, competitorId: string) => `${featureId}_${competitorId}`
+// Every match of a competitor's feature row to a card of ours (D-538 phase 4 step 4.4: each row's `ours`, an old
+// comparison's read into it): the feature of ours, the competitor and their row.
+export type FeatureMatch = { featureId: string; competitorId: string; rowId: string }
+// Several rows of one competitor may match one of ours: the pair once (the first row), for what a pair is (a cell).
+export function featureMatches(rows: readonly { id: string; competitorId: string; ours?: string }[]): FeatureMatch[] {
+  const seen = new Set<string>()
+  return rows.flatMap((f) => {
+    if (!f.ours || seen.has(comparisonId(f.ours, f.competitorId))) return []
+    seen.add(comparisonId(f.ours, f.competitorId))
+    return [{ featureId: f.ours, competitorId: f.competitorId, rowId: f.id }]
+  })
+}
 export const AVAILABILITIES = ['free', 'paid', 'enterprise', 'beta'] as const
 export type Availability = (typeof AVAILABILITIES)[number]
 export type CriterionScore = 'met' | 'part' | 'no'

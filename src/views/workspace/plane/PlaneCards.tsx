@@ -121,7 +121,7 @@ const Panel = memo(CardPanel)
 
 function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: InsideProps) {
   const ws = useWs()
-  const { wid, evidence, competitorFeatures, listRows, comparisons, edges, places, cardTypes } = ws
+  const { wid, evidence, competitorFeatures, listRows, edges, places, cardTypes } = ws
   // What every card's face is read through besides itself (D-536): the workspace's types (a count added, a stage
   // ticked) and its currency. A change to either draws every card again and works their facts out anew.
   const currency = ws.workspace?.currency
@@ -165,7 +165,7 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
     }
     return m
   }, [competitorFeatures, listRows, cards])
-  const matched = useMemo(() => new Set(comparisons.filter((c) => c.competitorFeatureId).map((c) => c.competitorFeatureId!)), [comparisons])
+  const matched = useMemo(() => new Set(competitorFeatures.filter((f) => f.ours).map((f) => f.id)), [competitorFeatures])
   const hoverId = useCanvasView((s) => (live ? s.cardHovered : null))
   // A competitor is open while hovered and while it's selected (the user).
   const selId = useCanvasView((s) => (live ? s.cardSelected : null))

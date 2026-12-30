@@ -452,11 +452,12 @@ export const TYPES: Task[] = [
         grade: (r) => {
           const f = r.end.competitorFeatures.find((x) => x.competitorId === ALIKE.book)
           const ours = r.end.cards.find((c) => c.title === 'Seasonal boxes dashboard')
-          const pass = !!f && r.end.comparisons.some((m) => m.competitorFeatureId === f.id && m.featureId === ours?.id)
+          // Its match on its row (D-538 phase 4 step 4.4).
+          const pass = !!f && !!ours && f.ours === ours.id
           return { pass, why: pass ? 'matched' : 'no match' }
         },
       },
-      onlyChanged({ add: { competitorFeatures: 1, comparisons: 1 } }),
+      onlyChanged({ add: { competitorFeatures: 1 } }),
       undoRestores(),
     ],
     reference: [

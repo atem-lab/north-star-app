@@ -18,8 +18,7 @@ export type RetypeWs = {
   cards: readonly CardLike[]
   edges: readonly { fromId: string; toId: string; kind: string }[]
   evidence: readonly { nodeId: string; text: string; stance: string; source?: string }[]
-  competitorFeatures: readonly { competitorId: string }[]
-  comparisons: readonly { featureId: string }[]
+  competitorFeatures: readonly { competitorId: string; ours?: string }[]
   // A workspace's own types' list rows (phase 4.2).
   listRows?: readonly { id: string; cardId: string; values: Record<string, unknown>; createdAt?: number }[]
 }
@@ -85,7 +84,7 @@ export function retype(ws: RetypeWs, cardId: string, toId: string): Retype {
   const items = ws.competitorFeatures.filter((f) => f.competitorId === card.id).length
   // To a type that lists features too (a competitor and one like it, D-525) they stay with the card.
   if (items && !to.lists.some((l) => l.matches)) return { ok: false, why: `it has ${items} feature${items === 1 ? '' : 's'} listed`, fix: 'delete its features first, or keep it a competitor' }
-  const matched = ws.comparisons.filter((m) => m.featureId === card.id).length
+  const matched = ws.competitorFeatures.filter((f) => f.ours === card.id).length
   if (matched) return { ok: false, why: `it is matched to ${matched} competitor feature${matched === 1 ? '' : 's'}`, fix: 'unmatch them first' }
 
   const values: Record<string, unknown> = {}

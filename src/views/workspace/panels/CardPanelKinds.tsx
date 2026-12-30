@@ -118,16 +118,14 @@ export function CompetitorProfile({ card, editor }: P) {
 // Its features, the basic cards inside it (D-164): by category (grey caps), each row its name and how it's offered, and
 // `≈ our …` in cyan when it matches one of ours. A row opens in place for its details, one at a time.
 export function CompetitorFeatures({ card, cards, editor }: P) {
-  const { wid, competitorFeatures, comparisons } = useWs()
+  const { wid, competitorFeatures } = useWs()
   const list = competitorFeatures.filter((f) => f.competitorId === card.id).sort((a, b) => a.createdAt - b.createdAt)
   // One open at a time; a small card inside the competitor on the plane opens its own here (D-225).
   const open = useCanvasView((s) => s.cfOpen)
   const setOpen = (id: string | null) => useCanvasView.setState({ cfOpen: id })
   const [adding, setAdding] = useState(false)
-  const ours = (f: CompetitorFeature) => {
-    const c = comparisons.find((x) => x.competitorFeatureId === f.id)
-    return c ? cards.find((k) => k.id === c.featureId) : undefined
-  }
+  // The card of ours it matches (D-538 phase 4 step 4.4: the row's own, or an old comparison's as read).
+  const ours = (f: CompetitorFeature) => (f.ours ? cards.find((k) => k.id === f.ours) : undefined)
   const groups = new Map<string, CompetitorFeature[]>()
   for (const f of list) groups.set(f.category ?? '', [...(groups.get(f.category ?? '') ?? []), f])
   const order = [...groups.keys()].sort((a, b) => (a === '' ? -1 : b === '' ? 1 : a.localeCompare(b)))
@@ -478,15 +476,15 @@ export function RestsOn({ card, cards, editor }: P) {
 // it's offered; the row goes to the competitor, `×` unmatches.
 export function MatchedBy({ card, cards, editor }: { card: Card; cards: Card[]; editor: boolean }) {
   const { wid, comparisons, competitorFeatures } = useWs()
-  const rows = comparisons
-    .filter((c) => c.featureId === card.id && c.competitorFeatureId)
-    .map((c) => ({ c, f: competitorFeatures.find((f) => f.id === c.competitorFeatureId), who: cards.find((k) => k.id === c.competitorId) }))
-    .filter((r): r is { c: (typeof r)['c']; f: CompetitorFeature; who: Card } => !!r.f && !!r.who)
+  const rows = competitorFeatures
+    .filter((f) => f.ours === card.id)
+    .map((f) => ({ f, who: cards.find((k) => k.id === f.competitorId) }))
+    .filter((r): r is { f: CompetitorFeature; who: Card } => !!r.who)
   return (
     <>
-      {rows.map(({ c, f, who }, i) => (
+      {rows.map(({ f, who }, i) => (
         <PanelRow
-          key={c.id}
+          key={f.id}
           kind={i ? '' : 'matched by'}
           tone={CARD_TONE[who.type]}
           name={`${who.title} · ${f.name}`}
@@ -525,8 +523,7 @@ export function RowsMatched({ card, cards, editor }: { card: Card; cards: Card[]
   )
 }
 
-export const hasMatches = (card: Card, comparisons: { featureId: string; competitorFeatureId?: string }[]) =>
-  comparisons.some((c) => c.featureId === card.id && c.competitorFeatureId)
+export const hasMatches = (card: Card, features: readonly { ours?: string }[]) => features.some((f) => f.ours === card.id)
 
 // The packages a card is in (D-240) and any other card that holds it (phase 4.1), nearest first: rows of `tied to`.
 export const holdersOf = (card: Card, cards: Card[], edges: Edge[]) =>

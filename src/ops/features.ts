@@ -1,11 +1,10 @@
 // Competitor feature ops (S4, D-312; agent-actions.md §4): a competitor's features (D-164) and which of ours each
+// matches: the row's own `ours`, as any list's row (D-538 phase 4 step 4.4), so several of theirs may match one of ours.
+// An old comparison doc's match on the row (`competitorFeatureId`, read until the move) goes when the row's is set.
 import { isMatched, matchedList } from '../model/cardTypes'
-// matches (the comparison doc `<featureId>_<competitorId>`, its `competitorFeatureId`: one of theirs per feature of ours
-// and competitor).
 import type { Availability } from '../model/shapes'
 import { DELETE, type OpCtx, type Plan, type Write } from './types'
 import { a, cardIn, find, handleOf, refuse } from './util'
-import { comparisonId } from '../model/shapes'
 
 export type FeatureFields = { name: string; description?: string; category?: string; availability?: Availability; url?: string }
 
@@ -21,9 +20,9 @@ function nameOk(op: string, name: unknown) {
   if (typeof name !== 'string' || !name.trim()) refuse(op, "a competitor's feature needs a name, and this one is blank", 'give it a name (a few words saying what the feature is)')
 }
 
-const cmpId = comparisonId
-// The matches a plan sets that aren't there yet (Plan.made).
-const newMatches = (ctx: OpCtx, writes: Write[]) => writes.filter((w) => w.coll === 'comparisons' && w.set && !ctx.ws.comparisons.some((c) => c.id === w.id)).map((w) => w.id)
+// An old comparison's match on a row taken off (its scores stay), so it isn't read again under the row's own.
+const oldMatchOff = (ctx: OpCtx, row: string): Write[] =>
+  ctx.ws.comparisons.filter((c) => c.competitorFeatureId === row).map((c) => ({ coll: 'comparisons', id: c.id, patch: { competitorFeatureId: DELETE } }))
 
 export type CreateFeatureArgs = FeatureFields & { competitor: string; ours?: string | null; handle?: string }
 
@@ -35,11 +34,10 @@ export function createCompetitorFeature(ctx: OpCtx, args: CreateFeatureArgs): Pl
   nameOk(op, fields.name)
   oursOk(ctx, op, ours)
   const id = ctx.newId()
-  const data: Record<string, unknown> = { competitorId: comp.id, ...fields, createdAt: ctx.now, updatedAt: ctx.now }
+  const data: Record<string, unknown> = { competitorId: comp.id, ...fields, ours: ours ?? undefined, createdAt: ctx.now, updatedAt: ctx.now }
   for (const k of Object.keys(data)) if (data[k] === undefined || data[k] === '') delete data[k]
   const writes: Write[] = [{ coll: 'competitorFeatures', id, set: data }]
-  if (ours) writes.push({ coll: 'comparisons', id: cmpId(ours, comp.id), merge: true, set: { featureId: ours, competitorId: comp.id, competitorFeatureId: id } })
-  return { op, label: 'add a competitor feature', writes, ids: { [handleOf(args)]: id }, made: newMatches(ctx, writes), meta: { kind: 'feature' } }
+  return { op, label: 'add a competitor feature', writes, ids: { [handleOf(args)]: id }, meta: { kind: 'feature' } }
 }
 
 // `fields`: `undefined`, `null` or `''` takes an optional field away (never the name). `ours`: which of our features it
@@ -52,16 +50,15 @@ export function updateCompetitorFeature(ctx: OpCtx, args: UpdateFeatureArgs): Pl
   oursOk(ctx, op, args.ours)
   if (args.fields && 'name' in args.fields) nameOk(op, args.fields.name)
   const writes: Write[] = []
-  if (args.fields && Object.keys(args.fields).length) {
-    const patch: Record<string, unknown> = { updatedAt: ctx.now }
-    for (const [k, v] of Object.entries(args.fields)) patch[k] = k !== 'name' && (v === undefined || v === null || v === '') ? DELETE : v
-    writes.push({ coll: 'competitorFeatures', id: f.id, patch })
+  const patch: Record<string, unknown> = {}
+  if (args.fields) for (const [k, v] of Object.entries(args.fields)) patch[k] = k !== 'name' && (v === undefined || v === null || v === '') ? DELETE : v
+  // Its match: the row's own (as read, an old comparison's too); the old one goes with any change of it.
+  const matching = args.ours !== undefined && (args.ours ?? undefined) !== f.ours
+  if (matching) {
+    if (args.ours || f.ours) patch.ours = args.ours || DELETE
+    writes.push(...oldMatchOff(ctx, f.id))
   }
-  if (args.ours !== undefined) {
-    const was = ctx.ws.comparisons.find((c) => c.competitorFeatureId === f.id)
-    if (was && was.featureId !== args.ours) writes.push({ coll: 'comparisons', id: cmpId(was.featureId, was.competitorId), patch: { competitorFeatureId: DELETE } })
-    if (args.ours) writes.push({ coll: 'comparisons', id: cmpId(args.ours, f.competitorId), merge: true, set: { featureId: args.ours, competitorId: f.competitorId, competitorFeatureId: f.id } })
-  }
-  const label = args.ours !== undefined && !writes.some((w) => w.coll === 'competitorFeatures') ? 'match a feature' : 'edit a competitor feature'
-  return { op, label, writes, ids: {}, made: newMatches(ctx, writes), meta: { kind: 'feature' } }
+  if (Object.keys(patch).length) writes.unshift({ coll: 'competitorFeatures', id: f.id, patch: { ...patch, updatedAt: ctx.now } })
+  const label = matching && !args.fields ? 'match a feature' : 'edit a competitor feature'
+  return { op, label, writes, ids: {}, meta: { kind: 'feature' } }
 }

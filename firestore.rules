@@ -502,10 +502,11 @@ service cloud.firestore {
 
     // A list's row kept apart from its card (card-types.md §9): a competitor's features (step 2.5) or a workspace's
     // own type's list (phase 4.2).
-    // A row of a list compared with a type (D-538) keeps the card it is matched to, `ours` (the app reads its type).
+    // A row of a list compared with a type (D-538), a competitor's feature too (phase 4 step 4.4), keeps the card it is
+    // matched to, `ours` (the app reads its type).
     function validItem(d) {
       return isText(d.cardId, 128) && (validRow(d) || validFeatureRow(d))
-        && (!('ours' in d) || (d.list == 'rows' && isText(d.ours, 128)));
+        && (!('ours' in d) || isText(d.ours, 128));
     }
 
     // A row of a workspace's own type's list (phase 4.2, ownTypes.ts): its name and at most six fields, the values

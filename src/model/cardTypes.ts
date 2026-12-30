@@ -76,14 +76,13 @@ export type FaceSlots = { head?: string; rows: readonly string[]; foot: readonly
 // its end; `other` the card at the far end is of this type.
 export type LinkMatch = { kinds?: readonly KnownKind[]; not?: readonly KnownKind[]; dir?: 'out' | 'in'; other?: AnyType }
 // A section of links with a name, and what its `+` adds: a link of `kind` to a card of `types`, drawn from this card
-// (`me`) or from the one picked (`other`); `count`, how many in its head; `matched`, the rows of others' lists matched
-// to this card under it (our feature ≈ a competitor's, D-164).
+// (`me`) or from the one picked (`other`); `count`, how many in its head. The rows of others' lists matched to a card
+// are listed under its links whatever its type (CardPanel's `matched by`).
 export type LinkSection = {
   links: string
   match: readonly LinkMatch[]
   add: { label: string; types: readonly AnyType[]; kind: KnownKind; from: 'me' | 'other' }
   count?: boolean
-  matched?: boolean
   // What a card with no link here is said to need (phase 5: `an idea`).
   needs?: string
 }

@@ -589,7 +589,7 @@ function describe(ws: ReadWs, ids: Ids, kind: IdKind, id: string, full: boolean)
     case 'feature': { // kit-ok: an id's kind (a competitor's feature row), not a card type
       const f = d.featuresById.get(id)!
       const c = d.cards.get(f.competitorId)
-      const ours = ws.comparisons.filter((m) => m.competitorFeatureId === f.id).map((m) => (d.cards.get(m.featureId) ? `${ids.short('card', m.featureId)} ${q(d.cards.get(m.featureId)!.title, 40)}` : null)).filter(Boolean)
+      const ours = [f.ours].flatMap((o) => (o && d.cards.get(o) ? [`${ids.short('card', o)} ${q(d.cards.get(o)!.title, 40)}`] : []))
       return { author: 'workspace', text: [`## ${ids.short('feature', f.id)} competitor feature ${q(f.name)} of ${c ? `${ids.short('card', c.id)} ${q(c.title, 40)}` : '?'}`, [f.category && `category ${f.category}`, f.availability].filter(Boolean).join(' · '), ...(f.description ? [f.description] : []), ...(f.url ? [`seen at ${f.url}`] : []), ...(ours.length ? [`≈ our ${ours.join(', ')}`] : [])].filter(Boolean).join('\n') }
     }
     case 'row': {
@@ -690,7 +690,7 @@ function cardText(ws: ReadWs, ids: Ids, d: Derived, c: Card, full: boolean): str
       lines.push(`their features (${feats.length}):`)
       for (const g of byCategory(feats))
         for (const f of g.items) {
-          const ours = ws.comparisons.filter((m) => m.competitorFeatureId === f.id).map((m) => ids.short('card', m.featureId))
+          const ours = f.ours ? [ids.short('card', f.ours)] : []
           lines.push(`- ${ids.short('feature', f.id)} ${q(f.name, 50)}${g.cat ? ` · ${g.cat}` : ''}${f.availability ? ` · ${f.availability}` : ''}${ours.length ? ` · ≈ our ${ours.join(', ')}` : ''}`)
         }
     }
@@ -704,11 +704,14 @@ function cardText(ws: ReadWs, ids: Ids, d: Derived, c: Card, full: boolean): str
     if (!full && rows.length > 12) lines.push(`… ${rows.length - 12} more: get(${ids.short('card', c.id)})`)
   }
   if (isMatched(c.type)) {
-    const theirs = ws.comparisons.filter((m) => m.featureId === c.id)
-    for (const m of theirs) {
-      const f = m.competitorFeatureId ? d.featuresById.get(m.competitorFeatureId) : undefined
-      const scores = m.criteria ? Object.entries(m.criteria).map(([k, v]) => `${c.criteria?.find((x) => x.id === k)?.text ?? k}: ${v}`).join(', ') : ''
-      lines.push(`vs ${ids.short('card', m.competitorId)} ${q(d.cards.get(m.competitorId)?.title, 30)}: ${f ? `≈ theirs ${ids.short('feature', f.id)} ${q(f.name, 40)}` : 'no match'}${scores ? ` · ${scores}` : ''}`)
+    // Each competitor it is matched in or scored against: their rows matched to it, and the old comparison's scores.
+    const matched = ws.competitorFeatures.filter((f) => f.ours === c.id)
+    const scored = ws.comparisons.filter((m) => m.featureId === c.id)
+    for (const who of [...new Set([...matched.map((f) => f.competitorId), ...scored.map((m) => m.competitorId)])]) {
+      const fs = matched.filter((f) => f.competitorId === who)
+      const m = scored.find((x) => x.competitorId === who)
+      const scores = m?.criteria ? Object.entries(m.criteria).map(([k, v]) => `${c.criteria?.find((x) => x.id === k)?.text ?? k}: ${v}`).join(', ') : ''
+      lines.push(`vs ${ids.short('card', who)} ${q(d.cards.get(who)?.title, 30)}: ${fs.length ? fs.map((f) => `≈ theirs ${ids.short('feature', f.id)} ${q(f.name, 40)}`).join(', ') : 'no match'}${scores ? ` · ${scores}` : ''}`)
     }
   }
   const tasks = d.tasksOf.get(c.id) ?? []

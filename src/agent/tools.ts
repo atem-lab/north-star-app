@@ -15,7 +15,7 @@ import { previewDiff, viewOf, type Changeset } from './changeset'
 import { entriesOf, readCell, type MatrixSetup } from '../model/matrix'
 import { researchTool } from './research'
 import { readSiteTool } from './site'
-import { comparisonId } from '../model/shapes'
+import { comparisonId, featureMatches } from '../model/shapes'
 import { withTypesOf } from '../model/fromDocs'
 import { plural } from '../model/words'
 
@@ -273,15 +273,15 @@ function matchNotes(env: AgentEnv): string[] {
     if (had.has(p.id) || kindOfPiece(p) !== 'matrix' || !m || m.cell !== 'scale') continue
     const rows = new Set(entriesOf(m.rows, ws.cards, ws.listRows).map((e) => e.key))
     const cols = new Set(entriesOf(m.cols, ws.cards, ws.listRows).map((e) => e.key))
-    const matches = ws.comparisons.filter((x) => x.competitorFeatureId && rows.has(x.featureId) && cols.has(x.competitorId))
+    const matches = featureMatches(ws.competitorFeatures).filter((x) => rows.has(x.featureId) && cols.has(x.competitorId))
     if (!matches.length) continue
     const cells = ws.cells.filter((c) => c.matrixId === p.id && c.value !== undefined)
     const filled = (row: string, col: string) => cells.some((c) => c.row === row && c.col === col && (readCell(m, c).step?.label ?? 'none') !== 'none')
     const empty = matches.filter((x) => !filled(x.featureId, x.competitorId))
-    const theirs = (id?: string) => ws.competitorFeatures.find((f) => f.id === id)?.name ?? '?'
+    const theirs = (id: string) => ws.competitorFeatures.find((f) => f.id === id)?.name ?? '?'
     const keys = new Set(matches.map((x) => comparisonId(x.featureId, x.competitorId)))
     const stated = cells.filter((c) => !keys.has(comparisonId(c.row, c.col)) && (c.confidence ?? 'documented') === 'documented')
-    if (empty.length) out.push(`"${p.name}" holds ${matches.length} match${matches.length > 1 ? 'es' : ''} the workspace records, ${empty.length} still empty: ${empty.slice(0, 20).map((x) => `"${title(x.featureId)}" × "${title(x.competitorId)}" (their "${theirs(x.competitorFeatureId)}")`).join('; ')}. Fill each from what the two features do (none, partial, full or better), confidence documented.`)
+    if (empty.length) out.push(`"${p.name}" holds ${matches.length} match${matches.length > 1 ? 'es' : ''} the workspace records, ${empty.length} still empty: ${empty.slice(0, 20).map((x) => `"${title(x.featureId)}" × "${title(x.competitorId)}" (their "${theirs(x.rowId)}")`).join('; ')}. Fill each from what the two features do (none, partial, full or better), confidence documented.`)
     if (stated.length) out.push(`"${p.name}": ${plural(stated.length, 'cell')} with no recorded match stated as documented (${stated.slice(0, 8).map((c) => `"${title(c.row)}" × "${title(c.col)}"`).join('; ')}): a cell the workspace doesn't record is a guess (confidence guess), or left empty.`)
   }
   return out

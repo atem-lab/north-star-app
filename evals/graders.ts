@@ -11,6 +11,7 @@ import { kindOfPiece } from '../src/model/pieces'
 import { labelBox } from '../src/model/labelBox'
 import { hit, overlaps, planeBoxes } from '../src/model/overlaps'
 import { entriesOf, readCell, type MatrixSetup } from '../src/model/matrix'
+import { featureMatches } from '../src/model/shapes'
 import { colName, type TableSetup } from '../src/model/table'
 import { statusOf } from '../src/model/source'
 import type { Box } from '../src/model/layout'
@@ -525,7 +526,7 @@ export const fromMatches = (): Grader => ({
     if (!m) return ok(false, 'no matrix made')
     const rows = new Set(entriesOf(m.rows, r.end.cards, r.end.listRows).map((e) => e.key))
     const cols = new Set(entriesOf(m.cols, r.end.cards, r.end.listRows).map((e) => e.key))
-    const matched = new Set(r.start.comparisons.filter((x) => x.competitorFeatureId && rows.has(x.featureId) && cols.has(x.competitorId)).map((x) => `${x.featureId}_${x.competitorId}`))
+    const matched = new Set(featureMatches(r.start.competitorFeatures).filter((x) => rows.has(x.featureId) && cols.has(x.competitorId)).map((x) => `${x.featureId}_${x.competitorId}`))
     const cells = r.end.cells.filter((c) => c.matrixId === id && c.value !== undefined)
     const filled = (c: (typeof cells)[number]) => { const st = readCell(m, c).step; return !!st && st.label !== 'none' }
     const missing = [...matched].filter((k) => !cells.some((c) => `${c.row}_${c.col}` === k && filled(c)))

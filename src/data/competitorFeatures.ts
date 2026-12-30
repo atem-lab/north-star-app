@@ -1,6 +1,6 @@
 // A competitor's features (D-038, D-164): the basic cards inside a competitor, listed by category in its panel (D-221).
-// Which of ours one matches is the old matrix's comparison doc (`<featureId>_<competitorId>`, its `competitorFeatureId`):
-// one of theirs per feature of ours and competitor. Every write is one undo step; typing in one field merges.
+// Which of ours one matches is kept on the row itself, `ours` (D-538 phase 4 step 4.4; an old comparison doc's
+// `competitorFeatureId` is read into it until the move). Every write is one undo step; typing in one field merges.
 import type { DocumentReference, WriteBatch } from './backend/firestore'
 import { present, runUi } from '../ops/firestore'
 import { createCompetitorFeature, updateCompetitorFeature as updateFeatureOp } from '../ops/features'
@@ -20,6 +20,8 @@ export type CompetitorFeature = {
   availability?: Availability
   // Where it was seen.
   url?: string
+  // The card of ours it matches (D-538 phase 4 step 4.4): its own, or read from an old comparison until the move.
+  ours?: string
   createdAt: number
 }
 

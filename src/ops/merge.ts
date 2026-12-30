@@ -148,7 +148,11 @@ export function mergeCards(ctx: OpCtx, args: MergeCardsArgs): Plan {
   // Evidence, tasks, a competitor's features, matches.
   for (const v of ws.evidence) if (ids.has(v.nodeId)) writes.push({ coll: 'evidence', id: v.id, patch: { nodeId: keep.id, nodeType: keep.type, updatedAt: now } })
   for (const t of ws.tasks) if (t.cardId && ids.has(t.cardId)) writes.push({ coll: 'tasks', id: t.id, patch: { cardId: keep.id, cardType: keep.type, updatedAt: now } })
-  for (const f of ws.competitorFeatures) if (ids.has(f.competitorId)) writes.push({ coll: 'competitorFeatures', id: f.id, patch: { competitorId: keep.id, updatedAt: now } })
+  // A competitor's rows go with their competitor, and a row matched to a card merged matches the kept one (D-538 4.4).
+  for (const f of ws.competitorFeatures) {
+    const patch = { ...(ids.has(f.competitorId) && { competitorId: keep.id }), ...(f.ours && ids.has(f.ours) && { ours: keep.id }) }
+    if (Object.keys(patch).length) writes.push({ coll: 'competitorFeatures', id: f.id, patch: { ...patch, updatedAt: now } })
+  }
   // A made type's list rows; left by a list since switched off, they go as they would have then.
   const inside = typeDef(keep.type).lists.find((l) => l.key === OWN_LIST)
   const rows = (ws.listRows ?? []).filter((r) => ids.has(r.cardId))

@@ -187,10 +187,13 @@ export function listRowsFrom(items: RawDoc[]): ListRow[] {
 }
 
 // A competitor's features (D-499 step 2.5): those kept as before, then a moved workspace's `items` of that list, read
-// back into the same shape. The same list when there are no items.
-export function featureRowsFrom(docs: RawDoc[], items: RawDoc[]): RawDoc[] {
+// back into the same shape. Each says the card of ours it matches (D-538 phase 4 step 4.4): its own `ours`, else the
+// old comparison doc's `competitorFeatureId` pointing at it, until the move (step 5) brings those over.
+export function featureRowsFrom(docs: RawDoc[], items: RawDoc[], comparisons: readonly RawDoc[] = []): RawDoc[] {
   const rows = items.filter((d) => d.list === FEATURE_LIST)
-  return rows.length ? [...docs, ...rows.map((d) => ({ ...fromItemDoc(d), id: d.id }) as RawDoc)] : docs
+  const all = rows.length ? [...docs, ...rows.map((d) => ({ ...fromItemDoc(d), id: d.id }) as RawDoc)] : docs
+  const old = new Map(comparisons.filter((c) => typeof c.competitorFeatureId === 'string').map((c) => [c.competitorFeatureId as string, c.featureId]))
+  return old.size ? all.map((r) => (typeof r.ours === 'string' || !old.has(r.id) ? r : { ...r, ours: old.get(r.id) })) : all
 }
 
 // ---- All at once (the ops' project, tests): the same steps in the hook's order. `documents` pass through as given.
@@ -213,7 +216,7 @@ export function fromDocs(docs: Docs, documents: WorkspaceData['documents'] = [])
     threads: threadsFrom(docs.threads),
     cells: docs.cells as unknown as WorkspaceData['cells'],
     evidence: docs.evidence as unknown as WorkspaceData['evidence'],
-    competitorFeatures: featureRowsFrom(docs.competitorFeatures, docs.items ?? []) as unknown as WorkspaceData['competitorFeatures'],
+    competitorFeatures: featureRowsFrom(docs.competitorFeatures, docs.items ?? [], docs.comparisons ?? []) as unknown as WorkspaceData['competitorFeatures'],
     listRows: listRowsFrom(docs.items ?? []),
     comparisons: docs.comparisons as unknown as WorkspaceData['comparisons'],
     edges: docs.edges as unknown as WorkspaceData['edges'],

@@ -250,7 +250,7 @@ describe('a type like a competitor lists its features', () => {
     w.run([{ op: 'create_competitor_feature', args: { competitor: w.at('Pen and paper').id, name: 'Works anywhere', category: 'Use', ours: w.at('Offline notes').id } }])
     return w
   }
-  const mine = (w: ReturnType<typeof after>) => ({ features: w.ws().competitorFeatures.filter((f) => f.competitorId === w.at('Pen and paper').id).map((f) => f.name), matches: w.ws().comparisons.filter((c) => c.competitorId === w.at('Pen and paper').id).length })
+  const mine = (w: ReturnType<typeof after>) => ({ features: w.ws().competitorFeatures.filter((f) => f.competitorId === w.at('Pen and paper').id).map((f) => f.name), matches: w.ws().competitorFeatures.filter((f) => f.competitorId === w.at('Pen and paper').id && f.ours).length })
 
   it('matched to ours, beside a list of its own', () => {
     const w = listed()

@@ -285,7 +285,11 @@ The steps, each committed alone, the rules tested and the deploy and the live mo
         colour, sign, wide cards; update_card_type refuses the rest for them until 4.5); one a workspace hasn't written
         yet is written whole from its file on its first change. Their fields and what they can do read below, said to
         change later; no `put back` for them yet (their file is not a bundle file's `types`).
-   4. **A competitor's rows' matches** read from `ours`, else from `comparisons`, and written to `ours`.
+   4. **A competitor's rows' matches** read from `ours`, else from `comparisons`, and written to `ours`. (**Built
+      2026-12-31**: each row says its match as read (`featureRowsFrom`), the readers ask it; matching writes the row and
+      takes an old comparison's match off, its scores kept; several of theirs may match one of ours; a card deleted or
+      merged takes its rows' matches with it; import and export carry it; the rules take `ours` on a feature row, which
+      needs a deploy before the push. A `matched by` row lost with 4.1 is back, for any type.)
    5. **What is left goes:** the six's cards written and read as any card's (no old collections' shape in ops), `fixed`,
       `collection`, the title and notes keys, `app`, `uses` as the six's switch, the Founder-only words in Bundles and the map.
       check:bundle and measure:loads before and after.
