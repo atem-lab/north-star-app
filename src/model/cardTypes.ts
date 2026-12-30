@@ -26,6 +26,8 @@ export type TypeField = {
   options?: readonly string[]
   // The head it stands under in its card's panel (D-538); none, under `details`. A workspace's own types' only for now.
   group?: string
+  // Several values read as places (D-538 phase 4, a competitor's regions): a filter by `Europe` keeps `Germany` too.
+  places?: true
   // One its type is given by what it can do (`givenFields`, ownTypes.ts: a plan's three, a tested one's status): there
   // while that is on, never renamed, moved or dropped alone.
   given?: true

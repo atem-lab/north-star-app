@@ -132,6 +132,9 @@ export type CardTypeDoc = {
   letter?: string
   question?: string
   hint?: string
+  // Its several-values fields read as places, by key (a competitor's regions: `Europe` holds `Germany`); one list on the
+  // type, as `groups`, since on each field the rules would pay for it 24 times.
+  places?: string[]
   // A list inside it (phase 4.2, §3.3): rows that live only in its card, each a name and a few fields of its own.
   list?: StoredList
   // The links its cards are expected to have (phase 5, §4.4).
@@ -283,7 +286,7 @@ function fieldsOf(d: CardTypeDoc): TypeField[] {
     const kind = (OWN_FIELD_KINDS as readonly string[]).includes(f.kind) ? (f.kind as OwnFieldKind) : 'text'
     const options = pickedFrom(kind) ? optionsOf(f.options) : undefined
     const group = kept(d.groups && typeof d.groups === 'object' ? (d.groups as Record<string, unknown>)[f.key] : undefined, OWN_TYPE_NAME_MAX)
-    return [{ key: f.key, label, kind, ...(options?.length || kind === 'choice' ? { options } : {}), ...(group ? { group } : {}) }]
+    return [{ key: f.key, label, kind, ...(options?.length || kind === 'choice' ? { options } : {}), ...(group ? { group } : {}), ...(kind === 'choices' && Array.isArray(d.places) && d.places.includes(f.key) ? { places: true as const } : {}) }]
   })
 }
 

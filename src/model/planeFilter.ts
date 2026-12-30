@@ -39,15 +39,16 @@ export function narrowing(f: Filter) {
 export function keep(cards: Card[], edges: Edge[], f: Filter): Set<string> {
   const forOf = new Map<string, Set<string>>()
   for (const e of edges) if (e.kind === FOR) forOf.set(e.fromId, new Set([...(forOf.get(e.fromId) ?? []), e.toId]))
-  const choices = picked(f).map(([ref, values]) => ({ ref, values, type: fieldAt(ref)!.type.id }))
+  const choices = picked(f).map(([ref, values]) => ({ ref, values, type: fieldAt(ref)!.type.id, places: fieldAt(ref)!.field.places === true }))
   const out = new Set<string>()
   for (const c of cards) {
     if (f.hide.includes(c.type)) continue
     if (f.for.length && !(hasRole(c.type, 'who') ? f.for.includes(c.id) : [...(forOf.get(c.id) ?? [])].some((id) => f.for.includes(id)))) continue
     if (f.tags.length && !(c.tags ?? []).some((t) => f.tags.includes(t))) continue
     if (f.regions.length && findType(c.type)?.fields.some((x) => x.key === 'regions') && !inRegions(c.regions, f.regions)) continue
-    // A card stays when one of its values is picked: a choice's one, or any of several.
-    if (choices.some((x) => x.type === c.type && !ownList(c, x.ref).some((v) => x.values.includes(v)))) continue
+    // A card stays when one of its values is picked: a choice's one, or any of several; read as places, one inside a
+    // picked one too (D-538 phase 4).
+    if (choices.some((x) => x.type === c.type && !(x.places ? inRegions(ownList(c, x.ref), x.values) : ownList(c, x.ref).some((v) => x.values.includes(v))))) continue
     out.add(c.id)
   }
   return out

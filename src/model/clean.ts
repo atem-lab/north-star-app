@@ -118,6 +118,12 @@ export function cleanCard(type: AnyType, d: Raw, now: number) {
 const FIELD_KEY = /^[a-z0-9-]+$/
 const fieldKey = (v: unknown) => (typeof v === 'string' && v.length <= ID_MAX && FIELD_KEY.test(v) ? v : undefined)
 
+// Its fields read as places (D-538 phase 4): keys of its several-values fields, each once.
+function placesClean(v: unknown, fields: readonly { key?: string; kind?: string }[]): string[] | undefined {
+  const keys = fields.flatMap((f) => (f.key && f.kind === 'choices' && Array.isArray(v) && v.includes(f.key) ? [f.key] : []))
+  return keys.length ? keys : undefined
+}
+
 // A workspace's own card type (D-502, ownTypes.ts): its id kept (`ct-…`, a name, never a pack's), the rest by its limits;
 // a field with no usable key, or one whose key came before, left out.
 export function cleanCardType(d: Raw, now: number) {
@@ -178,6 +184,7 @@ export function cleanCardType(d: Raw, now: number) {
     role: oneOf(d.role, TYPE_ROLES),
     // Its letter, question and notes' hint (D-538 phase 4), as a bundle's file gives them.
     letter: letterOf(d.letter) || undefined,
+    places: placesClean(d.places, fields),
     question: str(d.question, OWN_TYPE_ASK_MAX)?.trim() || undefined,
     hint: str(d.hint, OWN_TYPE_ASK_MAX)?.trim() || undefined,
     list: one ? compact({ one, many: str(l!.many, OWN_TYPE_NAME_MAX)?.trim() || undefined, fields: listFields.length ? listFields : undefined, groupBy: group, compares: comparesOf(l!.compares) }) : undefined,
