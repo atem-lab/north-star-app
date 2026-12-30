@@ -16,13 +16,13 @@ is a T-line in todo.md, never a paragraph here.
 - https://north-star.atem-lab.com/ (D-430); every push to `main` deploys (repo `atem-lab/north-star-app`). The product
   page and legal pages are on atem-lab.com (repo `atem-lab.github.io`, its own session; D-429, D-433).
 - On Blaze since 2026-11-23; all functions deployed (D-537's sign-in functions 2026-12-27).
-- Rules: Firestore, its indexes and RTDB last deployed 2026-12-30 (D-538 phase 2, `bundles/`; test:rules 1157/0; before that 2026-12-27, test:rules
+- Rules: Firestore, its indexes and RTDB last deployed 2026-12-30 (D-538 phase 4 step 3; test:rules 1163/0; before that phase 2, `bundles/`, 1157/0; before that 2026-12-27, test:rules
   1147/0); Storage 2026-12-20 (D-525). `deploy:rules` leaves Storage out.
-- Git: `main` pushed 2026-12-30 to 1a747fcc (D-538 phase 4 step 1). Push
+- Git: `main` pushed 2026-12-30 to 9e2d9822 (D-538 phase 4 step 3). Push
   only from `main` in this folder; after a push from another worktree, merge origin back into `main` at once.
 
 ## Now
-- Bundles as data (D-538): phases 1–3 done and pushed; phase 4 (Founder as data) steps 1–2 pushed, step 3's rules built, their deploy asked (T-001).
+- Bundles as data (D-538): phases 1–3 done and pushed; phase 4 (Founder as data) steps 1–3 pushed and deployed; step 4.1 built (the six from their file, D-540) (T-001).
 - Media's test in the real app: part 7 left (T-003), then comments and the media leftovers (T-004–T-006).
 - Security (D-537) deployed and pushed, its old half out; what's next is private (T-007).
 - Paused: the agent on the server (T-021), the refactor's letters after D (T-009).
