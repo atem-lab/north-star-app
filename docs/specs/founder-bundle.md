@@ -224,6 +224,40 @@ window's switch is drawn in phase 2's place, not in the card types window.
    live.
 4. The code's Founder paths are deleted; `fixed` is gone.
 
+**Phase 4 in detail (2026-12-30, before any of it is built).** What the six still do that a type written as data
+can't, found in the code (FOUNDER_PACK in model/packs/founder.ts, read in about 40 files):
+
+| The six today | A type as data today | What closes it |
+|---|---|---|
+| Their own colours (`--type-customer`…), letters (`+` menu, the canvas summary) | six own tones; no letter | a type's tone may be a bundle's own colour; a letter and code on any type |
+| Roles `build` (feature) and `group` (package) | `who`, `pain`, `rival`, `bet` | the two roles open to any type, or dropped (they only name what `plan` and `holds` say) |
+| A package's plan is impact and effort | `plan` gives priority, impact, effort | a type's plan chooses its fields (the user, 2026-12-30): any of priority, impact and effort |
+| A tested card's status top-level (`validation`) | `values.validation` | the move (step 4.4) |
+| A competitor's features: list `features`, rows by `category`, each ≈ one of our features in `comparisons/{feature_competitor}` with the must-haves' scores | one list, `rows`; ≈ kept on the row (`ours`, step 1.4) | the rows' list key kept as the type says; a comparison's match moved to `ours`; the scores stay a comparison's (they are a pair's, not a row's) |
+| REGION: places inside bigger ones (`Germany` in `Europe`) | a `choices` filter, exact values | `places` on a choices field: its values read as places |
+| Panels written by hand (a customer's `tagged for them`, a problem's `solved by · competed for`) | panels worked out from links | a parity test: each of the six's panels from its links reads the same; what differs is written as links say it |
+| Placeholders (`Who are they?`) | none | a type's question and notes' hint, optional |
+| Always known: a card of one is read as its type with Test an idea gone | known only while its doc is there | the move installs Test an idea wherever there are cards of the six |
+
+The steps, each committed alone, the rules tested and the deploy and the live move asked first:
+
+1. **What any type can do, grown to hold the six** (pure code, nothing stored changes): the table's first three rows
+   and the last two (tone, letter, roles, a plan's chosen fields, places, a question). Each useful to any type, with its
+   tests, its words for the agent and the type pane's control.
+2. **The six written in founder.json** as its types (`app` gone): a parity test reads each through `typeDocsOf` and
+   the own-type path and compares it with FOUNDER_PACK: fields, face, panel, relations, stage, abilities. Nothing reads
+   them yet.
+3. **Reading them from the workspace** (rules first): installing Test an idea writes the six as `cardTypes/{customer…}`
+   like any bundle's; the app reads a workspace's six from there, and from the file where they are not written yet (so
+   nothing breaks before the move). The rules: a type doc's id `ct-…` or one of the six; a card's type known. test:rules,
+   then the deploy, asked.
+4. **The move** (scripts/move-six.mjs, admin SDK): per workspace, Test an idea's record and the six's type docs where
+   it tests an idea or has their cards; a tested card's `validation` into `values`; a competitor's rows' matches from
+   `comparisons` to `ours`. A dry run that counts, the emulators, a copy, then live, each asked; undone by the same
+   script's `--back`.
+5. **Founder's paths deleted:** FOUNDER_PACK, `fixed`, `app`, `packType`/`packValues` in the rules, `uses` as the six's
+   switch, the file fallback of step 3, the comparisons' match. check:bundle and measure:loads before and after.
+
 **Phase 5, later, its own plan:** §6.
 
 ## 9. Picked (the user, 2026-12-25)
