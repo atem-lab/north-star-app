@@ -6,7 +6,7 @@ import { doc } from './backend/firestore'
 import { db } from './store'
 import { newBatch } from './writes'
 import { brought } from '../ops/bringTypes'
-import { appTypeWrites } from '../ops/bundles'
+import { appTypeWrites } from '../ops/appTypes'
 import { NORTH_STAR_BUNDLES } from '../bundles'
 import { typeDocsOf } from '../bundles/format'
 
