@@ -376,11 +376,11 @@ const situations: Situation[] = [
     from: 'D-499',
   },
   {
-    name: "card types: an editor reads the Founder pack's types, never edits them",
+    name: "card types: an editor changes a Founder pack type's words, never its fields",
     system: 'cards',
     page: 'workspace',
     path: '/workspaces/pazar?focus=p-lunch',
-    sees: "An editor's right-click on a card of the Founder pack offers `see its type…` (only a workspace's own type offers `edit its type…`); Bundles opens as the page with it picked in Test an idea, read, with no `edit` (D-538 phase 2 step 4).",
+    sees: "An editor's right-click on a card of the Founder pack offers `see its type…` (only a workspace's own type offers `edit its type…`); Bundles opens as the page with it picked in Test an idea; its `edit` opens its words and look, its fields read below, said to change later (D-538 phase 4 step 4.3b).",
     steps: async (s) => {
       await s.sees('Office workers')
       await s.read(rightClickLastCard)
@@ -389,7 +389,10 @@ const situations: Situation[] = [
       await s.read(click, TYPE_ROW)
       await s.until('Bundles should show the type', () => s.read(() => !!document.querySelector('[data-type-pane]')))
       await s.sees('Test an idea')
-      s.check('the six offer no edit', !(await s.read(() => [...document.querySelectorAll('[data-type-pane] button')].some((b) => b.textContent?.trim().toLowerCase() === 'edit'))))
+      await s.press('edit')
+      await s.sees('its words and look change now')
+      s.check('its name should be there to type in', await s.read(() => !!document.querySelector('[data-type-pane] input')))
+      s.check('the six offer no delete', !(await s.read(() => [...document.querySelectorAll('[data-type-pane] button')].some((b) => b.textContent?.trim().toLowerCase().startsWith('delete')))))
     },
     from: 'D-499',
   },
