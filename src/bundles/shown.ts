@@ -7,7 +7,7 @@ import { cleanCardType } from '../model/clean'
 import type { CardTypeDef } from '../model/cardTypes'
 import type { InstalledBundle } from '../model/installed'
 import { ownTypeDef, type CardTypeDoc } from '../model/ownTypes'
-import { FOUNDER_PACK } from '../model/packs/founder'
+import { founderPack } from '../model/packs/founder'
 import type { SetupKind } from './setups'
 
 // `Made here`'s id in the list and the address.
@@ -43,7 +43,7 @@ const shownOf = (b: BundleData, types: readonly CardTypeDef[], installed: boolea
   needs: (b.needs ?? []).map(nameOf),
 })
 // A bundle's types as its file writes them: the six for Test an idea.
-const fileTypes = (b: BundleData): CardTypeDef[] => (b.app?.length ? FOUNDER_PACK.filter((t) => b.app!.includes(t.id)) : typeDocsOf(b).map(ownTypeDef))
+const fileTypes = (b: BundleData): CardTypeDef[] => (b.app?.length ? founderPack().filter((t) => b.app!.includes(t.id)) : typeDocsOf(b).map(ownTypeDef))
 
 export function bundlesShown(o: { installed: ReadonlySet<string>; own: readonly CardTypeDoc[]; six: readonly CardTypeDef[] }): { here: ShownBundle[]; made: ShownBundle; could: ShownBundle[] } {
   const isHere = (id: string) => o.installed.has(id)

@@ -1,8 +1,7 @@
-// D-538 phase 4 step 2 (founder-bundle.md §8): Test an idea's six written as data in a file of their own
-// (founder.types.json, out of what loads right after the first screen), read through the path every workspace type
-// takes (ownTypeDef), side by side with the code that still stands for them (packs/founder.ts). What is the same must
-// stay the same; what differs is named here, with the step that closes it, so nothing differs unseen when step 3 reads
-// them from the workspace and step 5 deletes the code.
+// D-538 phase 4 (founder-bundle.md §8): Test an idea's six are data, in a file of their own (founder.types.json, out of
+// what loads right after the first screen), read as every workspace type is (ownTypeDef, D-540: they look as any type
+// made from data). Until step 4.2 only where their cards keep their values is theirs (`fixed`, `collection`, the title
+// and notes keys); their fields are held to what they were (the snapshot, taken when the code still stood for them).
 import { describe, expect, it } from 'vitest'
 import founder from '../../src/bundles/founder.json'
 import six from '../../src/bundles/founder.types.json'
@@ -16,25 +15,9 @@ const asData = (key: string) => {
   const { key: _k, ...t } = files.find((x) => x.key === key)!
   return ownTypeDef({ ...t, id: key } as CardTypeDoc)
 }
-// A field as both read it: what a person sees of it (data's `given`, `group` and `places` are more than the code says).
 const fieldsOf = (t: CardTypeDef) => [...t.fields].map(({ key, label, kind, options }) => ({ key, label, kind, options })).sort((a, b) => a.key.localeCompare(b.key))
-// Always apart until step 5 deletes them: where the code kept the six's cards before the move, and `fixed`.
-const GONE_IN_5 = new Set(['fixed', 'collection', 'titleKey', 'notesKey'])
-// What differs, by type, and when it closes.
-const KNOWN: Record<string, string[]> = {
-  // The panel's link sections: the code writes them by hand; a type as data has them worked out from its links and the
-  // links to it (panelOf), which step 3 compares on the screen. `other links` is `links` on a type as data.
-  customer: ['panel'],
-  problem: ['panel', 'otherLinks'],
-  idea: ['panel', 'otherLinks'],
-  // Its link's own word (`competes for`, `rests on`): a type as data says the link kind's (`competes`, `inspired by`);
-  // a link's word on its own side is step 3's.
-  competitor: ['panel', 'otherLinks', 'relations'],
-  // Its status at the foot after its plan's impact and effort, not before them; in its panel under details, not its plan.
-  feature: ['face', 'panel', 'otherLinks', 'relations'],
-  // Its impact and effort at its foot (the code showed none; a package is drawn as a frame or a folded card).
-  package: ['face', 'panel', 'otherLinks'],
-}
+// Where their cards keep their values until step 4.2: all that is theirs alone.
+const STORAGE = new Set(['fixed', 'collection', 'titleKey', 'notesKey'])
 
 describe("Test an idea's six as data", () => {
   it('are whole, all six, in the order of the code', () => {
@@ -55,14 +38,12 @@ describe("Test an idea's six as data", () => {
     ])
     expect(checkAppTypes({ bundle: 'founder', types: [{ ...first, tone: 'red' }, ...rest] }, founder as never)).toEqual(['customer is not a card type: a name, one of the colours'])
   })
-  for (const code of typesInOrder()) {
-    it(`${code.id}: the same as the code, but what is named`, () => {
-      const data = asData(code.id)
-      expect(fieldsOf(data)).toEqual(fieldsOf(code))
-      const a = data as unknown as Record<string, unknown>
-      const b = typeDef(code.id) as unknown as Record<string, unknown>
-      const differ = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => !GONE_IN_5.has(k) && k !== 'fields' && JSON.stringify(a[k]) !== JSON.stringify(b[k]))
-      expect(differ).toEqual(KNOWN[code.id])
+  for (const t of typesInOrder()) {
+    it(`${t.id}: read as any type is, its fields as they were`, () => {
+      const data = asData(t.id) as unknown as Record<string, unknown>
+      const read = t as unknown as Record<string, unknown>
+      expect([...new Set([...Object.keys(data), ...Object.keys(read)])].filter((k) => !STORAGE.has(k) && JSON.stringify(data[k]) !== JSON.stringify(read[k]))).toEqual([])
+      expect(fieldsOf(t)).toMatchSnapshot()
     })
   }
 })

@@ -4,7 +4,7 @@
 // Phase 1 moves every `card.type === '…'` in the app onto these definitions, one step at a time (§9, steps 1.2–1.8).
 import type { Stage } from './stage'
 import type { CountSpec } from './counts'
-import { FOUNDER_PACK } from './packs/founder'
+import { founderPack } from './packs/founder'
 import { inText, isOwnTypeId, OWN_CARDS, OWN_LIST } from './ownTypes'
 import { a } from './words'
 import type { AnyType } from './cards'
@@ -154,7 +154,9 @@ export type CardTypeDef = {
   counts?: readonly CountSpec[]
 }
 
-const BY_ID = new Map<string, CardTypeDef>(FOUNDER_PACK.map((t) => [t.id, t]))
+let byIdMade: Map<string, CardTypeDef> | null = null
+const BY_ID = { has: (id: string) => byId().has(id), get: (id: string) => byId().get(id) }
+const byId = () => (byIdMade ??= new Map<string, CardTypeDef>(founderPack().map((t) => [t.id, t])))
 
 // A workspace's own types (ownTypes.ts, `cardTypes/`), asked after the pack, whose ids they can never take (`ct-…`).
 // Where they come from, first that holds:
@@ -214,9 +216,9 @@ function ownOf(id: string): CardTypeDef | undefined {
 // one shown didn't say; else the ones its use cases bring or its cards still are. Offered in the `+`, the card types
 // window and Settings, and to the agent; a card of one not shown is still read as its type (`findType`).
 export function shownSix(): readonly CardTypeDef[] {
-  if (scope) return FOUNDER_PACK
+  if (scope) return founderPack()
   const six = [...shown.values()].reverse()[0]?.six
-  return six ? FOUNDER_PACK.filter((t) => six.has(t.id)) : FOUNDER_PACK
+  return six ? founderPack().filter((t) => six.has(t.id)) : founderPack()
 }
 
 // The workspace's own types as stored, in the order made (in a scope, the scope's).
@@ -247,7 +249,7 @@ export function inFlow(own: readonly CardTypeDef[]): CardTypeDef[] {
 export const addableTypes = (): CardTypeDef[] => [...shownSix().filter((t) => !t.abilities.holds), ...inFlow(ownTypes())]
 // The pack's type that holds others (a package): what `package these` and the `+`'s package make, asked by its
 // ability, never by its name (check:kit's typeName).
-export const holderType = (): CardTypeDef => FOUNDER_PACK.find((t) => t.abilities.holds)!
+export const holderType = (): CardTypeDef => founderPack().find((t) => t.abilities.holds)!
 // That holder while the workspace shows it (D-530): `package these` and the `+`'s package only then.
 export const shownHolder = (): CardTypeDef | undefined => shownSix().find((t) => t.abilities.holds)
 // Every type here that holds cards (D-531): the package while shown, then the workspace's own with holds on, in the
@@ -302,22 +304,22 @@ export const typeCan = (id: string | undefined, ability: keyof TypeAbilities) =>
 export const hasRole = (id: string | undefined, role: TypeRole) => findType(id)?.role === role
 export const hasField = (id: string | undefined, key: string) => !!findType(id)?.fields.some((f) => f.key === key)
 // Whether another type's list matches its rows to cards of this one (our feature ≈ a competitor's, D-164).
-export const isMatched = (id: string | undefined) => !!id && FOUNDER_PACK.some((t) => t.lists.some((l) => l.matches === id))
+export const isMatched = (id: string | undefined) => !!id && founderPack().some((t) => t.lists.some((l) => l.matches === id))
 // Whether a type has a list scored as a matrix's rows (a feature's must-haves, D-249), so a matrix axis unfolds it.
 export const isScored = (id: string | null | undefined) => !!findType(id)?.lists.some((l) => l.scored)
 // The type that plays a role (the six have one each).
-export const typeOfRole = (role: TypeRole): CardTypeDef | undefined => FOUNDER_PACK.find((t) => t.role === role)
+export const typeOfRole = (role: TypeRole): CardTypeDef | undefined => founderPack().find((t) => t.role === role)
 // The workspace's own types that play it, in the flow's order (a person's Segment beside the pack's customer).
-const ownOfRole = (role: TypeRole): CardTypeDef[] => inFlow(ownTypes()).filter((t) => t.role === role)
+const ownOfRole = (role: TypeRole): CardTypeDef[] => [...shownSix(), ...inFlow(ownTypes())].filter((t) => t.role === role)
 // The pack's type a workspace's own is like, by the role it was given (D-525: a Complaint like a problem); any other type
 // is itself.
-const kinOf = (t: CardTypeDef | undefined): CardTypeDef | undefined => (t && !t.fixed && t.role ? (typeOfRole(t.role) ?? t) : t)
+const kinOf = (t: CardTypeDef | undefined): CardTypeDef | undefined => (t && t.role ? (typeOfRole(t.role) ?? t) : t)
 // Whether a type is `to`, or a workspace's own that is like it.
 const isLike = (id: string | undefined, to: AnyType): boolean => id === to || (!!id && kinOf(findType(id))?.id === to)
 // A type and the workspace's own that are like it, in the flow's order: what a place that takes one of them takes.
 export function andLike(id: AnyType): AnyType[] {
   const t = findType(id)
-  return [id, ...(t?.fixed && t.role ? ownOfRole(t.role).map((o) => o.id) : [])]
+  return [id, ...(t?.fixed && t.role ? ownOfRole(t.role).flatMap((o) => (o.id === id ? [] : [o.id])) : [])]
 }
 // How two types link, by their own words first, then by what each is like (an Experiment like an idea `solves` a
 // Complaint like a problem, as an idea does a problem).
@@ -330,7 +332,7 @@ export function relationOf(from: string, to: string, kind?: string): TypeRelatio
 // Whether cards of a type are tagged for a customer, or are who others are for.
 export const isTagged = (t: CardTypeDef): boolean => t.role === 'who' || !!kinOf(t)?.relations.some((r) => r.kind === FOR)
 // Every type with a plan (priority, impact, effort), the pack's first: what a priorities deck takes.
-export const plannedTypes = (): CardTypeDef[] => [...FOUNDER_PACK, ...inFlow(ownTypes())].filter((t) => t.abilities.plan)
+export const plannedTypes = (): CardTypeDef[] => [...founderPack(), ...inFlow(ownTypes())].filter((t) => t.abilities.plan)
 // The list a type shows on its face as it grows under the pointer (a competitor's features).
 export const faceList = (id: string | undefined): TypeList | undefined => findType(id)?.lists.find((l) => l.onFace)
 
@@ -343,12 +345,12 @@ export const hasOwnList = (id: string | undefined) => !!findType(id)?.lists.some
 export const typeDef = (id: AnyType): CardTypeDef => anyType(id) ?? unknownType(id)
 
 // Every type in the flow's order (D-045: customers → problems → competitors → ideas → features, then packages).
-export const typesInOrder = (): readonly CardTypeDef[] => FOUNDER_PACK
+export const typesInOrder = (): readonly CardTypeDef[] => founderPack()
 
 // One thing of every type, by its id: its colour, its plural, its question (what the app kept as a map per type).
 // Its keys are the pack's; a workspace's own type is answered too when asked by its id (`map[type]`).
 export const typeMap = <V>(pick: (t: CardTypeDef) => V) =>
-  new Proxy(Object.fromEntries(FOUNDER_PACK.map((t) => [t.id, pick(t)])) as Record<AnyType, V>, {
+  new Proxy(Object.fromEntries(founderPack().map((t) => [t.id, pick(t)])) as Record<AnyType, V>, {
     get: (base, k) => {
       if (typeof k !== 'string' || k in base) return Reflect.get(base, k)
       const own = ownOf(k) ?? (isOwnTypeId(k) ? unknownType(k) : undefined)
@@ -357,7 +359,7 @@ export const typeMap = <V>(pick: (t: CardTypeDef) => V) =>
   })
 
 // Whether it is a workspace's own type that cards are for (`who`), as the pack's customer is.
-const ownWho = (t: CardTypeDef | undefined) => !!t && !t.fixed && t.role === 'who'
+const ownWho = (t: CardTypeDef | undefined) => !!t && t.role === 'who'
 
 // The kind a link gets when drawn from a card of one type to one of another (§4.4): the relation between them or
 // between those they are like; to one
@@ -374,12 +376,14 @@ export const aType = (id: AnyType): string => a(inText(typeDef(id).name))
 // has that one's link sections too (D-525), and every section takes the types like those it takes. A link to a type that is
 // gone adds nothing. The pack's own links have their sections in its panels already.
 export function panelOf(def: CardTypeDef): readonly PanelItem[] {
-  const mine = def.fixed ? [] : def.relations.filter((r) => isKnownType(r.to))
+  const mine = def.relations.filter((r) => isKnownType(r.to))
   const word = (id: AnyType) => inText(typeDef(id).name)
   // Its own link to the same kind of card says what its model's section would.
-  const kin = def.fixed || def.role === 'who' ? undefined : kinOf(def)
+  const kin = def.role === 'who' ? undefined : kinOf(def)
   const said = (i: LinkSection) => mine.some((r) => r.kind === i.add.kind && i.add.from === 'me' && i.add.types.includes(r.to))
-  const model = kin && kin !== def ? kin.panel.filter((i): i is LinkSection => typeof i !== 'string' && 'links' in i && !said(i)) : []
+  // The model's link sections as its panel works them out (its own are its links, D-540), never its kin's again.
+  // Whom it is for it asks itself (its own links, taggedFor).
+  const model = kin && kin !== def ? panelOf(kin).filter((i): i is LinkSection => typeof i !== 'string' && 'links' in i && i.add.kind !== FOR && !said(i)) : []
   const wide = (i: PanelItem): PanelItem => {
     if (typeof i === 'string' || !('links' in i)) return i
     const types = [...new Set(i.add.types.flatMap(andLike))]
@@ -394,7 +398,7 @@ export function panelOf(def: CardTypeDef): readonly PanelItem[] {
       add: { label: word(r.to), types: [r.to], kind: r.kind, from: 'me' },
       ...(r.expected ? { needs: aType(r.to) } : {}),
     })),
-    ...inFlow(ownTypes()).flatMap((t) =>
+    ...[...shownSix(), ...inFlow(ownTypes())].flatMap((t) =>
       t.relations.filter((r) => r.to === def.id).map((r): LinkSection => ({
         links: inText(r.there),
         match: [{ kinds: [r.kind], dir: 'in', other: r.from }],
@@ -426,4 +430,4 @@ function taggedFor(def: CardTypeDef): LinkSection[] {
 }
 
 // The links a card of one of the pack's types is expected to have (`expected` relations): one with none is unlinked (the agent's gaps).
-export const expectedLinks = (): TypeRelation[] => FOUNDER_PACK.flatMap((t) => t.relations.filter((r) => r.expected))
+export const expectedLinks = (): TypeRelation[] => founderPack().flatMap((t) => t.relations.filter((r) => r.expected))

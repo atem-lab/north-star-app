@@ -62,7 +62,7 @@ exports[`the six, as before > link, show and say the same > lines 1`] = `
     "feat0000000000000001",
     {
       "head": "P1",
-      "meta": "planned · impact high · effort M",
+      "meta": "impact high · effort M · planned",
     },
   ],
   [
@@ -169,93 +169,57 @@ exports[`the six, as before > link, show and say the same > links 1`] = `
 exports[`the six, as before > link, show and say the same > panels 1`] = `
 {
   "competitor": [
-    "profile",
+    {
+      "fields": [
+        "regions",
+      ],
+      "section": "details",
+    },
+    {
+      "fields": [
+        "description",
+        "audience",
+        "pricing",
+        "url",
+      ],
+      "section": "profile",
+    },
     "list:features",
     {
       "add": {
         "from": "me",
         "kind": "competes-with",
-        "label": "problem or idea",
+        "label": "problem",
         "types": [
           "problem",
-          "idea",
         ],
       },
-      "links": "competes for",
+      "links": "competes · problems",
       "match": [
         {
+          "dir": "out",
           "kinds": [
             "competes-with",
           ],
+          "other": "problem",
         },
       ],
     },
-  ],
-  "customer": [
-    {
-      "take": [
-        {
-          "kinds": [
-            "part-of",
-          ],
-          "other": "customer",
-        },
-      ],
-    },
-    "status",
-    "evidence",
-    "parts",
     {
       "add": {
-        "from": "other",
-        "kind": "for",
-        "label": "tag a card",
+        "from": "me",
+        "kind": "competes-with",
+        "label": "idea",
         "types": [
-          "problem",
           "idea",
-          "feature",
-          "competitor",
         ],
       },
-      "links": "tagged for them",
+      "links": "competes · ideas",
       "match": [
         {
-          "dir": "in",
+          "dir": "out",
           "kinds": [
-            "for",
-          ],
-        },
-      ],
-    },
-  ],
-  "feature": [
-    {
-      "take": [
-        {
-          "kinds": [
-            "part-of",
-          ],
-          "other": "feature",
-        },
-      ],
-    },
-    {
-      "fields": [
-        "priority",
-        "status",
-        "impact",
-        "effort",
-      ],
-      "section": "plan",
-    },
-    "parts",
-    "list:criteria",
-    "restsOn",
-    {
-      "take": [
-        {
-          "not": [
-            "for",
+            "competes-with",
           ],
           "other": "idea",
         },
@@ -270,32 +234,233 @@ exports[`the six, as before > link, show and say the same > panels 1`] = `
           "customer",
         ],
       },
-      "links": "for · matched by",
+      "links": "for",
       "match": [
         {
           "dir": "out",
           "kinds": [
             "for",
           ],
+          "other": "customer",
         },
       ],
-      "matched": true,
     },
   ],
-  "idea": [
+  "customer": [
+    "status",
+    "evidence",
+    {
+      "add": {
+        "from": "other",
+        "kind": "for",
+        "label": "problem",
+        "types": [
+          "problem",
+        ],
+      },
+      "count": true,
+      "links": "tagged for them",
+      "match": [
+        {
+          "dir": "in",
+          "kinds": [
+            "for",
+          ],
+          "other": "problem",
+        },
+      ],
+    },
+    {
+      "add": {
+        "from": "other",
+        "kind": "for",
+        "label": "competitor",
+        "types": [
+          "competitor",
+        ],
+      },
+      "count": true,
+      "links": "tagged for them",
+      "match": [
+        {
+          "dir": "in",
+          "kinds": [
+            "for",
+          ],
+          "other": "competitor",
+        },
+      ],
+    },
+    {
+      "add": {
+        "from": "other",
+        "kind": "for",
+        "label": "idea",
+        "types": [
+          "idea",
+        ],
+      },
+      "count": true,
+      "links": "tagged for them",
+      "match": [
+        {
+          "dir": "in",
+          "kinds": [
+            "for",
+          ],
+          "other": "idea",
+        },
+      ],
+    },
+    {
+      "add": {
+        "from": "other",
+        "kind": "for",
+        "label": "feature",
+        "types": [
+          "feature",
+        ],
+      },
+      "count": true,
+      "links": "tagged for them",
+      "match": [
+        {
+          "dir": "in",
+          "kinds": [
+            "for",
+          ],
+          "other": "feature",
+        },
+      ],
+    },
+    {
+      "add": {
+        "from": "other",
+        "kind": "for",
+        "label": "package",
+        "types": [
+          "package",
+        ],
+      },
+      "count": true,
+      "links": "tagged for them",
+      "match": [
+        {
+          "dir": "in",
+          "kinds": [
+            "for",
+          ],
+          "other": "package",
+        },
+      ],
+    },
+    {
+      "add": {
+        "from": "other",
+        "kind": "for",
+        "label": "tag a card",
+        "types": [
+          "problem",
+          "competitor",
+          "idea",
+          "feature",
+        ],
+      },
+      "links": "tagged for them",
+      "match": [
+        {
+          "dir": "in",
+          "kinds": [
+            "for",
+          ],
+        },
+      ],
+    },
     {
       "take": [
         {
           "kinds": [
             "part-of",
           ],
-          "other": "idea",
+          "other": "customer",
         },
       ],
     },
+    "parts",
+  ],
+  "feature": [
+    {
+      "fields": [
+        "priority",
+        "impact",
+        "effort",
+      ],
+      "section": "plan",
+    },
+    "restsOn",
+    {
+      "fields": [
+        "status",
+      ],
+      "section": "details",
+    },
+    "list:criteria",
+    {
+      "add": {
+        "from": "me",
+        "kind": "inspired-by",
+        "label": "idea",
+        "types": [
+          "idea",
+        ],
+      },
+      "links": "inspired by",
+      "match": [
+        {
+          "dir": "out",
+          "kinds": [
+            "inspired-by",
+          ],
+          "other": "idea",
+        },
+      ],
+      "needs": "an idea",
+    },
+    {
+      "add": {
+        "from": "me",
+        "kind": "for",
+        "label": "customer",
+        "types": [
+          "customer",
+        ],
+      },
+      "links": "for",
+      "match": [
+        {
+          "dir": "out",
+          "kinds": [
+            "for",
+          ],
+          "other": "customer",
+        },
+      ],
+    },
+    {
+      "take": [
+        {
+          "kinds": [
+            "part-of",
+          ],
+          "other": "feature",
+        },
+      ],
+    },
+    "parts",
+  ],
+  "idea": [
     "status",
     "evidence",
-    "parts",
     {
       "add": {
         "from": "me",
@@ -312,6 +477,49 @@ exports[`the six, as before > link, show and say the same > panels 1`] = `
           "kinds": [
             "solves",
           ],
+          "other": "problem",
+        },
+      ],
+      "needs": "a problem",
+    },
+    {
+      "add": {
+        "from": "me",
+        "kind": "for",
+        "label": "customer",
+        "types": [
+          "customer",
+        ],
+      },
+      "links": "for",
+      "match": [
+        {
+          "dir": "out",
+          "kinds": [
+            "for",
+          ],
+          "other": "customer",
+        },
+      ],
+    },
+    {
+      "add": {
+        "from": "other",
+        "kind": "competes-with",
+        "label": "competitor",
+        "types": [
+          "competitor",
+        ],
+      },
+      "count": true,
+      "links": "competed for",
+      "match": [
+        {
+          "dir": "in",
+          "kinds": [
+            "competes-with",
+          ],
+          "other": "competitor",
         },
       ],
     },
@@ -328,13 +536,35 @@ exports[`the six, as before > link, show and say the same > panels 1`] = `
       "links": "features",
       "match": [
         {
-          "not": [
-            "for",
+          "dir": "in",
+          "kinds": [
+            "inspired-by",
           ],
           "other": "feature",
         },
       ],
     },
+    {
+      "take": [
+        {
+          "kinds": [
+            "part-of",
+          ],
+          "other": "idea",
+        },
+      ],
+    },
+    "parts",
+  ],
+  "package": [
+    {
+      "fields": [
+        "impact",
+        "effort",
+      ],
+      "section": "plan",
+    },
+    "holds",
     {
       "add": {
         "from": "me",
@@ -351,21 +581,77 @@ exports[`the six, as before > link, show and say the same > panels 1`] = `
           "kinds": [
             "for",
           ],
+          "other": "customer",
         },
       ],
     },
   ],
-  "package": [
-    {
-      "fields": [
-        "impact",
-        "effort",
-      ],
-      "section": "rating",
-    },
-    "holds",
-  ],
   "problem": [
+    "status",
+    "evidence",
+    {
+      "add": {
+        "from": "me",
+        "kind": "for",
+        "label": "customer",
+        "types": [
+          "customer",
+        ],
+      },
+      "links": "for",
+      "match": [
+        {
+          "dir": "out",
+          "kinds": [
+            "for",
+          ],
+          "other": "customer",
+        },
+      ],
+      "needs": "a customer",
+    },
+    {
+      "add": {
+        "from": "other",
+        "kind": "competes-with",
+        "label": "competitor",
+        "types": [
+          "competitor",
+        ],
+      },
+      "count": true,
+      "links": "competed for",
+      "match": [
+        {
+          "dir": "in",
+          "kinds": [
+            "competes-with",
+          ],
+          "other": "competitor",
+        },
+      ],
+    },
+    {
+      "add": {
+        "from": "other",
+        "kind": "solves",
+        "label": "idea",
+        "types": [
+          "idea",
+        ],
+      },
+      "count": true,
+      "links": "solved by",
+      "match": [
+        {
+          "dir": "in",
+          "kinds": [
+            "solves",
+          ],
+          "other": "idea",
+        },
+      ],
+    },
     {
       "take": [
         {
@@ -376,52 +662,7 @@ exports[`the six, as before > link, show and say the same > panels 1`] = `
         },
       ],
     },
-    "status",
-    "evidence",
     "parts",
-    {
-      "add": {
-        "from": "me",
-        "kind": "for",
-        "label": "customer",
-        "types": [
-          "customer",
-        ],
-      },
-      "links": "for",
-      "match": [
-        {
-          "dir": "out",
-          "kinds": [
-            "for",
-          ],
-        },
-      ],
-    },
-    {
-      "add": {
-        "from": "other",
-        "kind": "solves",
-        "label": "idea that solves it",
-        "types": [
-          "idea",
-        ],
-      },
-      "links": "solved by · competed for",
-      "match": [
-        {
-          "dir": "in",
-          "kinds": [
-            "solves",
-          ],
-        },
-        {
-          "kinds": [
-            "competes-with",
-          ],
-        },
-      ],
-    },
   ],
 }
 `;

@@ -168,7 +168,7 @@ describe('a type like one of the six', () => {
       ] as [AnyType, AnyType][]
       expect(kinds.map(([a, b]) => linkKindFor(a, b))).toEqual(['solves', 'solves', 'solves', 'competes-with', 'inspired-by', 'for', 'for', 'relates', 'relates'])
       const e = { fromId: 'x', fromType: 'feature', toId: 'y', toType: 'ct-experiment', kind: 'inspired-by' } as const
-      expect([linkWord(e, 'x'), linkWord(e, 'y')]).toEqual(['rests on', 'features'])
+      expect([linkWord(e, 'x'), linkWord(e, 'y')]).toEqual(['inspired by', 'features'])
     })
   })
 
@@ -182,10 +182,10 @@ describe('a type like one of the six', () => {
     w.run([{ op: 'link', args: { from: w.at('Warm boxes').id, to: w.at('Cold bread').id } }])
     withTypesOf(w.ws(), () => {
       const adds = (t: string) => panelOf(typeDef(t as AnyType)).flatMap((i) => (typeof i !== 'string' && 'links' in i ? [`${i.links}: ${i.add.types.join(' ')}`] : []))
-      expect(adds('ct-complaint')).toEqual(['for: customer', 'solved by · competed for: idea ct-experiment', 'for: ct-segment'])
-      expect(adds('ct-experiment')).toEqual(['solves: problem ct-complaint', 'features: feature', 'for: customer', 'for: ct-segment'])
-      expect(adds('problem')).toEqual(['for: ct-segment', 'for: customer', 'solved by · competed for: idea ct-experiment'])
-      expect(adds('competitor')).toContain('competes for: problem ct-complaint idea ct-experiment')
+      expect(adds('ct-complaint')).toEqual(['competed for: competitor ct-substitute', 'solved by: idea ct-experiment', 'for: customer', 'for: ct-segment'])
+      expect(adds('ct-experiment')).toEqual(['solves: problem ct-complaint', 'competed for: competitor ct-substitute', 'features: feature', 'for: customer', 'for: ct-segment'])
+      expect(adds('problem')).toEqual(['for: customer', 'competed for: competitor ct-substitute', 'solved by: idea ct-experiment', 'for: ct-segment'])
+      expect(adds('competitor')).toEqual(expect.arrayContaining(['competes · problems: problem ct-complaint', 'competes · ideas: idea ct-experiment']))
       const facts = factsOf(w.ws().cards, w.ws())
       expect([facts.get(w.at('Cold bread').id)!.meta, facts.get(w.at('Warm boxes').id)!.meta]).toEqual(['1 solve it · vs 0', 'solves 1 · 0 features'])
     })

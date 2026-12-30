@@ -46,8 +46,8 @@ describe('a card’s foot', () => {
   const metaOf = (c: Card) => factsOf([c], none).get(c.id)?.meta
   afterEach(() => forgetOwnTypes())
 
-  it('a feature reads as before: its status alone, impact and effort with their names', () => {
-    expect(metaOf(card('feature', { status: 'planned', impact: 'high', effort: 'low' }))).toBe('planned · impact high · effort low')
+  it('a feature reads its foot as its type gives it: impact and effort with their names, then its status alone (D-540)', () => {
+    expect(metaOf(card('feature', { status: 'planned', impact: 'high', effort: 'low' }))).toBe('impact high · effort low · planned')
     expect(metaOf(card('feature', { impact: 'high' }))).toBe('impact high')
     expect(metaOf(card('feature'))).toBe('')
   })

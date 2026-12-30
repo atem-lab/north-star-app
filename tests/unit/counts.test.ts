@@ -132,7 +132,7 @@ describe('what is inside a card', () => {
 // of that type's number or money fields; each stage one of its choice fields.
 describe('the bundles’ stages and counts', async () => {
   const { PACK_TYPES } = await import('../../src/model/packs/more')
-  const { FOUNDER_PACK } = await import('../../src/model/packs/founder')
+  const FOUNDER_PACK = (await import('../../src/model/packs/founder')).founderPack()
   for (const [bundle, types] of Object.entries(PACK_TYPES))
     it(`${bundle}: every count and stage is whole`, () => {
       const known = new Map([...FOUNDER_PACK.map((t) => [t.id, t.fields] as const), ...types.map((t) => [t.id, ownTypeDef(t).fields] as const)])

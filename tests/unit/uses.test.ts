@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { usesOf, sixShown } from '../../src/model/uses'
 import { addableTypes, forgetOwnTypes, shownHolder, shownSix, showOwnTypes } from '../../src/model/cardTypes'
-import { FOUNDER_PACK } from '../../src/model/packs/founder'
+import { founderPack } from '../../src/model/packs/founder'
 
 const ids = (ts: readonly { id: string }[]) => ts.map((t) => t.id)
 
@@ -14,8 +14,8 @@ describe('usesOf', () => {
 })
 
 describe('sixShown', () => {
-  it('all six while testing an idea', () => expect(sixShown(['idea'], new Set(), FOUNDER_PACK).size).toBe(6))
-  it('else only the ones with cards', () => expect([...sixShown(['sell'], new Set(['problem', 'ct-deal']), FOUNDER_PACK)]).toEqual(['problem']))
+  it('all six while testing an idea', () => expect(sixShown(['idea'], new Set(), founderPack()).size).toBe(6))
+  it('else only the ones with cards', () => expect([...sixShown(['sell'], new Set(['problem', 'ct-deal']), founderPack())]).toEqual(['problem']))
 })
 
 describe('the registry', () => {

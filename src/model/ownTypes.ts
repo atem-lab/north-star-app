@@ -8,7 +8,6 @@
 import type { CardTypeDef, TypeField, TypeList, TypeRelation } from './cardTypes'
 import { FACE_LOOKS, looksFor, type FaceLook } from './faceLooks'
 import type { AnyType } from './cards'
-import { FOUNDER_PACK, TESTED_STAGE } from './packs/founder'
 import { stageOf, type StoredStage } from './stage'
 import { countsOf, type CountSpec } from './counts'
 import { isBundleId } from './packs'
@@ -91,7 +90,10 @@ export const OWN_ROLES = ['who', 'pain', 'rival', 'bet'] as const
 // Those whose six are tested: a type made like one is tested too, unless said otherwise.
 export const TESTED_ROLES: readonly string[] = ['pain', 'bet']
 // The list a type of a role keeps as the pack's does, its rows matched to cards of ours: a competitor's features (D-164).
-export const matchedListOf = (role: unknown): TypeList | undefined => FOUNDER_PACK.find((t) => t.role === role)?.lists.find((l) => l.matches)
+export const matchedListOf = (role: unknown): TypeList | undefined => (role === 'rival' ? RIVAL_LIST : undefined)
+const RIVAL_LIST: TypeList = { key: 'features', label: 'features', one: 'feature', many: 'features', groupBy: 'category', matches: 'feature', onFace: true }
+// Where a tested card is (D-536): a hypothesis not started, being tested under way, validated done, invalidated stopped.
+export const TESTED_STAGE = { key: 'validation', values: [{ value: 'hypothesis', means: 'todo' }, { value: 'testing', means: 'going' }, { value: 'validated', means: 'done' }, { value: 'invalidated', means: 'stopped' }] } as const
 export type OwnRole = (typeof OWN_ROLES)[number]
 // How many fields of its own a type may have: a card's `values` hold those it is given beside them.
 export const fieldsMax = (d: { plan?: unknown; tested?: boolean }) => OWN_TYPE_FIELDS_MAX - givenFields(d).length

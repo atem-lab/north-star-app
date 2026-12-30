@@ -1,0 +1,155 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Test an idea's six as data > competitor: read as any type is, its fields as they were 1`] = `
+[
+  {
+    "key": "audience",
+    "kind": "text",
+    "label": "for whom",
+    "options": undefined,
+  },
+  {
+    "key": "description",
+    "kind": "long",
+    "label": "what they do",
+    "options": undefined,
+  },
+  {
+    "key": "pricing",
+    "kind": "text",
+    "label": "price",
+    "options": undefined,
+  },
+  {
+    "key": "regions",
+    "kind": "choices",
+    "label": "regions",
+    "options": undefined,
+  },
+  {
+    "key": "url",
+    "kind": "link",
+    "label": "site",
+    "options": undefined,
+  },
+]
+`;
+
+exports[`Test an idea's six as data > customer: read as any type is, its fields as they were 1`] = `
+[
+  {
+    "key": "validation",
+    "kind": "choice",
+    "label": "status",
+    "options": [
+      "hypothesis",
+      "testing",
+      "validated",
+      "invalidated",
+    ],
+  },
+]
+`;
+
+exports[`Test an idea's six as data > feature: read as any type is, its fields as they were 1`] = `
+[
+  {
+    "key": "effort",
+    "kind": "choice",
+    "label": "effort",
+    "options": [
+      "S",
+      "M",
+      "L",
+    ],
+  },
+  {
+    "key": "impact",
+    "kind": "choice",
+    "label": "impact",
+    "options": [
+      "low",
+      "medium",
+      "high",
+    ],
+  },
+  {
+    "key": "priority",
+    "kind": "choice",
+    "label": "priority",
+    "options": [
+      "P1",
+      "P2",
+      "P3",
+    ],
+  },
+  {
+    "key": "status",
+    "kind": "choice",
+    "label": "status",
+    "options": [
+      "idea",
+      "planned",
+      "building",
+      "shipped",
+    ],
+  },
+]
+`;
+
+exports[`Test an idea's six as data > idea: read as any type is, its fields as they were 1`] = `
+[
+  {
+    "key": "validation",
+    "kind": "choice",
+    "label": "status",
+    "options": [
+      "hypothesis",
+      "testing",
+      "validated",
+      "invalidated",
+    ],
+  },
+]
+`;
+
+exports[`Test an idea's six as data > package: read as any type is, its fields as they were 1`] = `
+[
+  {
+    "key": "effort",
+    "kind": "choice",
+    "label": "effort",
+    "options": [
+      "S",
+      "M",
+      "L",
+    ],
+  },
+  {
+    "key": "impact",
+    "kind": "choice",
+    "label": "impact",
+    "options": [
+      "low",
+      "medium",
+      "high",
+    ],
+  },
+]
+`;
+
+exports[`Test an idea's six as data > problem: read as any type is, its fields as they were 1`] = `
+[
+  {
+    "key": "validation",
+    "kind": "choice",
+    "label": "status",
+    "options": [
+      "hypothesis",
+      "testing",
+      "validated",
+      "invalidated",
+    ],
+  },
+]
+`;

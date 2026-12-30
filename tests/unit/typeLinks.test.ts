@@ -49,8 +49,8 @@ describe('the flow', () => {
 describe('the sections links add', () => {
   it("shows on both panels: what the card needs on its own, the type's name for it on the other", () => {
     withOwnTypes([type('Case', [{ to: 'idea', kind: 'for', there: 'Money', must: true }])], () => {
-      expect(links(CASE)).toEqual([{ links: 'for', match: [{ kinds: ['for'], dir: 'out', other: 'idea' }], add: { label: 'idea', types: ['idea'], kind: 'for', from: 'me' }, needs: 'an idea' }])
-      expect(links('idea')[0]).toMatchObject({ links: 'money', add: { label: 'case', types: ['ct-case'], kind: 'for', from: 'other' } })
+      expect(links(CASE)).toEqual([{ links: 'for', match: [{ kinds: ['for'], dir: 'out', other: 'idea' }], add: { label: 'idea', types: ['idea'], kind: 'for', from: 'me' }, needs: 'an idea' }, { links: 'for', match: [{ kinds: ['for'], dir: 'out', other: 'customer' }], add: { label: 'customer', types: ['customer'], kind: 'for', from: 'me' } }])
+      expect(links('idea').find((i) => i.links === 'money')).toMatchObject({ links: 'money', add: { label: 'case', types: ['ct-case'], kind: 'for', from: 'other' } })
     })
     expect(links('idea')[0].links).toBe('solves')
   })
@@ -61,6 +61,6 @@ describe('the sections links add', () => {
     })
   })
   it('says where each goes when two are of one kind, and adds nothing for a type that is gone', () => {
-    withOwnTypes([type('Case', [{ to: 'idea', kind: 'for' }, { to: 'problem', kind: 'for' }, { to: 'ct-gone', kind: 'relates' }])], () => expect(links(CASE).map((s) => s.links)).toEqual(['for · ideas', 'for · problems']))
+    withOwnTypes([type('Case', [{ to: 'idea', kind: 'for' }, { to: 'problem', kind: 'for' }, { to: 'ct-gone', kind: 'relates' }])], () => expect(links(CASE).map((s) => s.links)).toEqual(['for · ideas', 'for · problems', 'for']))
   })
 })

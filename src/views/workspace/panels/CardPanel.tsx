@@ -426,15 +426,15 @@ function FieldsSection({ name, fields, card, editor }: P & { name: string; field
         const f = own.find((x) => x.key === key)
         if (!f) return []
         const word = f.label.toLowerCase()
-        // A workspace's own type (D-502): its values by key in `values`; a choice picked, the rest typed in place.
-        if (isOwnTypeId(card.type)) {
-          const now = card.values?.[key]
-          // Several words typed freely (D-538) are offered the words other cards of the type hold.
-          const suggest = f.kind === 'choices' && !f.options?.length ? [...new Set(cards.flatMap((c) => (c.type === card.type && Array.isArray(c.values?.[key]) ? (c.values![key] as string[]) : [])))] : undefined
-          return [{ key, word, has: now !== undefined && now !== '' && !(Array.isArray(now) && !now.length), value: (fresh: boolean) => <OwnValue f={f} now={now} editor={editor} fresh={fresh} suggest={suggest} onSave={(v) => updateCardValues(wid, card, { [key]: v }, `${f.label} of`)} /> }]
-        }
-        const now = (card as Record<string, unknown>)[key] as string | undefined
-        return [{ key, word, has: !!now, value: () => <Choice bare clearable options={[...(f.options ?? [])]} value={now} disabled={!editor} label={f.label} onChange={(v) => void updateCard(wid, card, { [key]: v }, `${f.label} of`)} /> }]
+        // Every type's the same way (D-540): a choice picked, the rest typed in place. A workspace's own type keeps its
+        // values by key in `values` (D-502); Test an idea's six theirs on the card until step 4.2 moves them there.
+        const mine = isOwnTypeId(card.type)
+        const valueOf = (c: Card) => (mine ? c.values?.[key] : (c as unknown as Record<string, CardValue | undefined>)[key])
+        const now = valueOf(card)
+        // Several words typed freely (D-538) are offered the words other cards of the type hold.
+        const suggest = f.kind === 'choices' && !f.options?.length ? [...new Set(cards.flatMap((c) => { const v = c.type === card.type ? valueOf(c) : undefined; return Array.isArray(v) ? (v as string[]) : [] }))] : undefined
+        const save = (v: string | string[]) => (mine ? updateCardValues(wid, card, { [key]: v }, `${f.label} of`) : updateCard(wid, card, { [key]: v === '' ? null : v } as never, `${f.label} of`))
+        return [{ key, word, has: now !== undefined && now !== '' && !(Array.isArray(now) && !now.length), value: (fresh: boolean) => <OwnValue f={f} now={now} editor={editor} fresh={fresh} suggest={suggest} onSave={save} /> }]
       })}
     />
   )
@@ -882,8 +882,10 @@ function Tied({ card, cards, editor, items, backed }: P & { items: LinkItem[]; b
     // A plain link opens with its label ready, as one drawn on the plane does (D-154).
     if (!adding.kind) useCanvasView.setState({ linkSelected: id, linkLabelling: true, cardSelected: null })
   }
+  // What backs it is added in its own section (RestsOn): its expected link isn't offered twice.
+  const backsTo = backed ? typeDef(card.type).relations.find((r) => r.expected) : undefined
   const adds: Picking[] = [
-    ...items.flatMap((i) => ('links' in i ? [i.add as LinkAdd] : [])),
+    ...items.flatMap((i) => ('links' in i && !(backsTo && i.add.from === 'me' && i.add.kind === backsTo.kind && i.add.types.includes(backsTo.to)) ? [i.add as LinkAdd] : [])),
     ...(canPart && !up ? [{ label: `part of ${aType(card.type)}`, types: [card.type as AnyType], kind: 'part-of', from: 'me' as const, exclude: partsBelow(card, edges) }] : []),
     ANY_LINK,
   ]

@@ -9920,3 +9920,20 @@ and the plan are kept outside the repo (~/Documents/memory-audit-2026-12-27/).
 files with `paths:` per topic (they load only when a matching file is read, so a design talk with no file read would
 miss them: kept for later if the files grow again); deleting old entries (code and docs cite their numbers).
 
+
+### D-540 · 2026-12-30 · Accepted (the user, shown both side by side on a port: "hepsini kabul ediyorum, hataları düzelt ve 4. adıma geç"): Test an idea's six look as any type made from data
+**What.** D-538 phase 4 step 4.1: the six are read from their file (src/bundles/founder.types.json) through ownTypeDef,
+as every workspace type is; `packs/founder.ts` only builds them from it (`founderPack()`, made when first asked) and adds
+where their cards keep values until step 4.2. Their panels and faces are what a type as data gives: a link section per
+link (a customer's per type with `tag a card` beside; a problem's `solved by` and `competed for` apart; a competitor's
+`competes · problems` and `competes · ideas`), a needed link said (`needs an idea`), a feature's status under details and
+at its foot after impact and effort, a package's impact and effort at its foot, a competitor's regions a field
+(`details · regions`), the words of the file (`what they do`, `for whom`, `inspired by`). A type like one of the six
+takes that one's link sections as its panel works them out, never its `for`; while a customer is shown, every type
+that doesn't link to it is offered `for: customer`, as a type of your own that others are for already did. Every
+type's fields are drawn the one way in the panel (OwnValue). What backs a planned card is added only in its section.
+**Why.** "Nothing is Founder's alone" (D-538): the six change in Bundles as any type from step 4.3, so they must read
+and look as one does; keeping today's look would have needed new keys in a type's rules, already at their cost limit.
+**Alternatives.** Today's look kept by more data (a link's own word, joined sections): turned down, cost and rules.
+**Checked.** The six's panels in the gallery side by side (.demo/six-panels), vitest 2155 with the panels and feature
+foot snapshots taken anew and the six's fields held to what they were.

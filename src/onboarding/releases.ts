@@ -21,6 +21,15 @@ export type Release = { id: string; date: string; title: string; items: readonly
 
 export const RELEASES: readonly Release[] = [
   {
+    id: '2026-12-30-six-as-data',
+    date: '2026-12-30',
+    title: 'Test an idea, as any bundle',
+    items: [
+      // D-540 (the user, 2026-12-30): the six's panels as any type made from data.
+      { title: 'One kind of panel', tab: 'panels', line: 'Customers, problems, ideas, competitors, features and packages now show their links and fields as every other card type does.', scene: 'card-panel', lessons: ['card-panel'] },
+    ],
+  },
+  {
     id: '2026-12-30-rated-by',
     date: '2026-12-30',
     title: 'A plan of your choosing',

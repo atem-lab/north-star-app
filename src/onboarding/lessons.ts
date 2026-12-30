@@ -334,7 +334,7 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
-    id: 'card-panel', v: 6, format: 'lesson', roles: ALL, area: 'planes', since: 'D-221, D-137, D-044, D-225, D-226, D-254, D-349, D-378, D-499, D-516',
+    id: 'card-panel', v: 7, format: 'lesson', roles: ALL, area: 'planes', since: 'D-221, D-137, D-044, D-225, D-226, D-254, D-349, D-378, D-499, D-516, D-540',
     trigger: [{ event: 'card-selected' }],
     pages: [
       { title: 'Everything about a card', tab: 'panel', body: 'A card you open comes to the middle, and what it’s tied to stays lit. Its panel shows only what it holds; `Add`, at the end, has the rest. Drag its left edge to widen it; `esc` closes it.', scene: 'card-panel' },

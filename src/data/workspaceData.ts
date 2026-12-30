@@ -23,7 +23,7 @@ import type { Place } from './places'
 import type { Canvas, Spot } from './canvases'
 import { OWN_CARDS, type CardTypeDoc, type ListRow } from '../model/ownTypes'
 import { forgetOwnTypes, showOwnTypes, type CardTypeDef } from '../model/cardTypes'
-import { FOUNDER_PACK } from '../model/packs/founder'
+import { founderPack } from '../model/packs/founder'
 import { sixShown, usesOf } from '../model/uses'
 import type { InstalledBundle } from '../model/installed'
 import { showCurrency } from '../model/values'
@@ -87,7 +87,7 @@ function useShownTypes(defs: readonly CardTypeDef[], uses: unknown, cards: reado
   const me = useRef({}).current
   const key = [...usesOf({ uses }), '|', ...new Set(cards.map((c) => String(c.type)))].sort().join(' ')
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the key says all the set is made from
-  const six = useMemo(() => sixShown(usesOf({ uses }), new Set(cards.map((c) => String(c.type))), FOUNDER_PACK), [key])
+  const six = useMemo(() => sixShown(usesOf({ uses }), new Set(cards.map((c) => String(c.type))), founderPack()), [key])
   showOwnTypes(defs, me, six)
   useLayoutEffect(() => {
     showOwnTypes(defs, me, six)

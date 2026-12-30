@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { bundlesShown, changedHere } from '../../src/bundles/shown'
 import { PACK_TYPES } from '../../src/model/packs/more'
-import { FOUNDER_PACK } from '../../src/model/packs/founder'
+import { founderPack } from '../../src/model/packs/founder'
 import type { CardTypeDoc } from '../../src/model/ownTypes'
 
 const sales = PACK_TYPES.sales.map((t) => ({ ...t, createdAt: 1 })) as CardTypeDoc[]
@@ -10,14 +10,14 @@ const mine: CardTypeDoc = { id: 'ct-partner', name: 'Partner', tone: 'gold', cre
 
 describe('bundlesShown', () => {
   it('installed with their types here, made here, and the rest to add', () => {
-    const s = bundlesShown({ installed: new Set(['founder', 'sales']), own: [...sales, mine], six: FOUNDER_PACK })
+    const s = bundlesShown({ installed: new Set(['founder', 'sales']), own: [...sales, mine], six: founderPack() })
     expect(s.here.map((b) => [b.id, b.types.length])).toEqual([['founder', 6], ['sales', 3]])
     expect(s.made.types.map((t) => t.name)).toEqual(['Partner'])
     expect(s.could.map((b) => [b.id, b.types.map((t) => t.name)])).toEqual([['product', ['Request', 'Bug', 'Release', 'Metric']], ['research', ['Question', 'Interview', 'Finding', 'Source']]])
     expect(s.here[1]).toMatchObject({ name: 'Sell', by: 'North Star', version: '1.0', needs: ['Test an idea'] })
   })
   it("a type of a bundle taken out stays, as this workspace's", () => {
-    const s = bundlesShown({ installed: new Set(['founder']), own: [sales[0]], six: FOUNDER_PACK })
+    const s = bundlesShown({ installed: new Set(['founder']), own: [sales[0]], six: founderPack() })
     expect(s.made.types.map((t) => t.name)).toEqual(['Account'])
   })
 })

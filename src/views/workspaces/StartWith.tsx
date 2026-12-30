@@ -4,7 +4,7 @@
 // part), so the workspaces page doesn't carry the bundles.
 import { Options } from '../../ui/patterns/Options'
 import { TypeIcon } from '../../ui/icons/types'
-import { FOUNDER_PACK } from '../../model/packs/founder'
+import { founderPack } from '../../model/packs/founder'
 import { PACK_TYPES } from '../../model/packs/more'
 import { USES } from '../../model/uses'
 import type { UseId } from '../../model/shapes'
@@ -14,7 +14,7 @@ import styles from './StartWith.module.css'
 // The types a use case brings, as a name and a sign each.
 const brings = (u: UseId): readonly { name: string; icon: string }[] => {
   const b = USES.find((x) => x.id === u)!.bundle
-  return b === 'founder' ? FOUNDER_PACK.map((t) => ({ name: t.name, icon: t.icon })) : PACK_TYPES[b].map((t) => ({ name: t.name, icon: t.icon ?? 'star' }))
+  return b === 'founder' ? founderPack().map((t) => ({ name: t.name, icon: t.icon })) : PACK_TYPES[b].map((t) => ({ name: t.name, icon: t.icon ?? 'star' }))
 }
 
 export function StartWith({ uses, onChange }: { uses: readonly UseId[]; onChange: (uses: UseId[]) => void }) {
