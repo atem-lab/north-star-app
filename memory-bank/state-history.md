@@ -2292,3 +2292,10 @@ the packs and the ops read the whole file there), held by `checkAppTypes`; sixAs
 ownTypeDef beside the code, the fields alike and every other difference named (panel, `other links`, a link's own
 word, a feature's and a package's foot). Nothing reads the file yet. Checked: vitest 2155, tsc, the checks; clean-copy
 check:bundle right after 699.3/699.4, a workspace 993.1/993.2.
+Step 2 pushed 2026-12-30 (1a747fcc..c99e7e4c) after CI's build had refused right after at 699.5 KB (its Linux build
+~0.2 KB over a Mac's): right after 699.4 → 699.7 KB (the user's call).
+
+## Done (D-538 phase 4 step 3, 2026-12-30)
+Steps 3–5 re-ordered (founder-bundle.md §8): rules ahead, then the app (reads new, old as fallback; Founder's code
+goes), then the move, idempotent. Step 3: a cardTypes doc may be one of the six (a person's library stays ct-…), a
+tested one of the six's status may be in values. test:rules 1163/0, vitest 2155. Deploy asked.
