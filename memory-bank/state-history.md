@@ -2266,7 +2266,7 @@ from it split 9 KB out of agentKeys and cost the workspace 2.7 KB); the map list
 reading limited to what it names (change, research, read_site, the web), refused at the call; the `/` menu, chip,
 opening and a bundle's page list them. Step 2: Test an idea's eight moved into founder.skills.json, the app keeps
 fourteen (prioritize with them). Step 3: stub evals the same as on e85bdeaf (149, 135, 14 unjudged, 0 failed, 459
-steps), `--wrong` all failing; a real model waits for credit (T-025). Checked: vitest 2140, flows 150/151 (media 5 timed out in the full run; all 29 media
+steps), `--wrong` all failing; a real model waits for credit (T-025). Checked: vitest 2140, flows 151/152 (media 5 timed out in the full run; all 29 media
 flows pass alone), bundle-skills failing with installed ignored (checked), situations 179, situations for the part, gallery screenshots dark and light. Budgets: workspace
 992.3/993; the part 1.7/2 KB; `agent panel` 21 → 21.2 KB (the menu, the opening and the chip read the bundles'
 skills; the user's call).
