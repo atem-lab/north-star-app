@@ -2310,3 +2310,9 @@ Checked: vitest 2155 (panels, feature foot, the six's fields snapshots), the che
 ## Done (D-538 phase 4 step 4.2, 2026-12-30)
 A tested card's status a field in values: written there by the door with the top one deleted, read from values else
 the top. Shrunk to what step 5 needs (the old collections' shape in ops goes in 4.5). vitest 2156 (a new apply test).
+Steps 4.1–4.2 pushed 2026-12-31 (9e2d9822..f1f5d9df, after an unused export the clean copy found), CI green.
+
+## Done (D-538 phase 4 step 4.3a, 2026-12-31)
+Installing Test an idea writes the six as cardTypes/{customer…} from their file (appTypeWrites, also a new
+workspace's); the registry reads a workspace's six first (sixHere), never as its own (ownOnly). A real bug the test
+caught: the cleaner dropped `bundle: 'founder'` (isBundleId now takes it). test:rules 1169/0 (each of the six whole).
