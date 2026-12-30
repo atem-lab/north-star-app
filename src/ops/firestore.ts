@@ -9,7 +9,7 @@ import { validate } from './validate'
 import { projectLoose } from './project'
 import { docAt, toDocs, type DocStore } from './docs'
 import { autoId } from './newId'
-import { isDelete, OpsRefused, type OpActor, type OpCtx, type Plan, type Write } from './types'
+import { DELETE, isDelete, OpsRefused, type OpActor, type OpCtx, type Plan, type Write } from './types'
 import { docBytes, wholeBatches } from '../data/batches'
 import { COMPETITOR_FEATURES, FEATURE_LIST, ITEMS, toCardsDoc, toCardsFields, toItemDoc, toItemFields } from '../model/cardMove'
 import { TYPE_OF_COLLECTION } from '../model/fromDocs'
@@ -40,9 +40,11 @@ function inCards(w: Write): Write {
   const type = TYPE_OF_COLLECTION[w.coll]
   if (!type) return w
   if (w.del) return { ...w, coll: OWN_CARDS as Write['coll'] }
-  if (w.set && w.merge) return { ...w, coll: OWN_CARDS as Write['coll'], set: { type, ...toCardsFields(type, w.set, true) } }
+  // A status written goes to `values` and the one kept on top before goes with it (step 4.2).
+  const top = (f: Record<string, unknown>) => ('validation' in f ? { validation: DELETE } : {})
+  if (w.set && w.merge) return { ...w, coll: OWN_CARDS as Write['coll'], set: { type, ...toCardsFields(type, w.set, true), ...top(w.set) } }
   if (w.set) return { ...w, coll: OWN_CARDS as Write['coll'], set: toCardsDoc(type, w.set) }
-  if (w.patch) return { ...w, coll: OWN_CARDS as Write['coll'], patch: toCardsFields(type, w.patch) }
+  if (w.patch) return { ...w, coll: OWN_CARDS as Write['coll'], patch: { ...toCardsFields(type, w.patch), ...top(w.patch) } }
   return w
 }
 

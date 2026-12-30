@@ -271,13 +271,16 @@ The steps, each committed alone, the rules tested and the deploy and the live mo
       values today; their panels and faces as any type made from data (shown on a port, all taken by the user); the
       panel draws every type's fields one way; a like type takes its model's worked-out link sections. The code's six
       are gone; `matchedListOf` and `TESTED_STAGE` live in ownTypes.ts.
-   2. **Their cards as any card:** values read from `values` (a tested one's status from `values`, else the top) and
-      written there (the top one taken away in the same write); `fixed`, `collection` and the title and notes keys go.
+   2. **A tested card's status in `values`** (**built 2026-12-30**): one of its fields, read from `values`, else from the
+      top (a workspace not moved yet), written to `values` with the top one taken away in the same write (ops/firestore's
+      door). Only what step 5's move needs: the six's cards still pass through the old collections' shape in ops
+      (cardMove.ts), which 4.5 takes away with `fixed`, `collection` and the title and notes keys.
    3. **From the workspace:** installing Test an idea writes the six as `cardTypes/{customer…}` (from the file, through
       a part); the registry reads a workspace's six from there, from the file where they are not written yet; Bundles
       changes them as any type.
    4. **A competitor's rows' matches** read from `ours`, else from `comparisons`, and written to `ours`.
-   5. **What is left goes:** `fixed`, `app`, `uses` as the six's switch, the Founder-only words in Bundles and the map.
+   5. **What is left goes:** the six's cards written and read as any card's (no old collections' shape in ops), `fixed`,
+      `collection`, the title and notes keys, `app`, `uses` as the six's switch, the Founder-only words in Bundles and the map.
       check:bundle and measure:loads before and after.
 5. **The move** (scripts/move-six.mjs, admin SDK), after step 4 is live: per workspace, Test an idea's record and the
    six's type docs where it tests an idea or has their cards; a tested card's top `validation` into `values`; a

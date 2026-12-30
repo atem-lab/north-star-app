@@ -496,6 +496,19 @@ describe('apply with the six in cards', () => {
     await redo()
     expect(listened().cards).toEqual(project(fixtureWs(), [...plans(), ...more()]).cards)
   })
+  // D-538 phase 4 step 4.2: a status kept on top before (a workspace not moved yet) is read, and a status written goes
+  // to `values`, the top one taken away in the same write.
+  it("a tested card's status read from the top still, written to values", async () => {
+    const was = fake.data.get(path('cards', ID.anna)) as Record<string, unknown>
+    const { validation: _v, ...values } = (was.values ?? {}) as Record<string, unknown>
+    fake.data.set(path('cards', ID.anna), { ...was, values, validation: 'hypothesis' })
+    expect(listened().cards.find((c) => c.id === ID.anna)?.validation).toBe('hypothesis')
+    const res = await apply(WID, [{ op: 'update_card', label: 'a status', writes: [{ coll: 'customers', id: ID.anna, patch: { validation: 'validated', updatedAt: T + 7 } }], ids: {} }], { ws: listened(), by: ALICE })
+    await res.written
+    const now = fake.data.get(path('cards', ID.anna)) as Record<string, unknown>
+    expect([now.validation, (now.values as Record<string, unknown>).validation]).toEqual([undefined, 'validated'])
+    expect(listened().cards.find((c) => c.id === ID.anna)?.validation).toBe('validated')
+  })
   // Step 3.5: a card given another type is deleted from its old collection and set in the new one; both are cards/{id},
   // so the door writes it once, whole, and undo brings the old one back.
   it("a card's type changed is one doc written whole in cards, and undone", async () => {
@@ -504,7 +517,7 @@ describe('apply with the six in cards', () => {
     const plan = changeCardType({ ws, actor: ALICE, now: T + 9, newId: counterIds('n') }, { card: ID.anna, to: 'problem' })
     const res = await apply(WID, [plan], { ws, by: ALICE })
     await res.written
-    expect(fake.data.get(path('cards', ID.anna))).toMatchObject({ type: 'problem', title: 'Anna, café owner', validation: 'testing' })
+    expect(fake.data.get(path('cards', ID.anna))).toMatchObject({ type: 'problem', title: 'Anna, café owner', values: { validation: 'testing' } })
     expect(listened().cards.find((c) => c.id === ID.anna)?.type).toBe('problem')
     await undo()
     expect(fake.data.get(path('cards', ID.anna))).toEqual(before)

@@ -2,7 +2,7 @@
 // is the same doc, and the `cards` doc holds only what that shape takes.
 import { describe, expect, it } from 'vitest'
 import { fromCardsDoc, fromItemDoc, toCardsDoc, toCardsFields, toItemDoc, toItemFields } from '../../src/model/cardMove'
-import { typeDef, typesInOrder } from '../../src/model/cardTypes'
+import { hasField, typeDef, typesInOrder } from '../../src/model/cardTypes'
 import { fixtureDocs, lensDocs } from './fixtures/ws'
 import { cleanCard, cleanOwnCard } from '../../src/model/clean'
 import { fromDocs } from '../../src/model/fromDocs'
@@ -33,7 +33,10 @@ describe('the move to one cards collection', () => {
     it(`${type}: there and back is the same doc`, () => {
       const back = fromCardsDoc(toCardsDoc(type as never, doc))
       expect(back.type).toBe(type)
-      expect(back.doc).toEqual(doc)
+      // A status is kept only by a type that has one (D-538 phase 4 step 4.2: it is a field, in `values`).
+      const { validation, ...rest } = doc as Record<string, unknown>
+      expect(back.doc).toEqual(hasField(type, 'validation') ? doc : rest)
+      void validation
     })
 
   it("a cards doc holds what every card has, its type, `values` and its lists, nothing of its own collection's names", () => {

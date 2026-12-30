@@ -15,14 +15,16 @@ export type StoredCard = Record<string, unknown>
 
 // What every card has, top-level in both shapes (firestore.rules' `cardKeys`, less the title and notes, which each
 // type names; `memberIds` for a type that holds cards).
-const EVERY = ['pieceId', 'x', 'y', 'tags', 'folded', 'validation', 'memberIds', 'w', 'h', 'stageAt', 'createdAt', 'updatedAt'] as const
+// A tested card's status is one of its fields, in `values` (D-538 phase 4 step 4.2); one kept on top before is read
+// still, until step 5 moves it.
+const EVERY = ['pieceId', 'x', 'y', 'tags', 'folded', 'memberIds', 'w', 'h', 'stageAt', 'createdAt', 'updatedAt'] as const
 
 const given = (v: unknown) => v !== undefined
 
 // One of the six's docs, from its own collection, as a `cards` doc.
 export function toCardsDoc(type: AnyType, d: StoredCard): StoredCard {
   const t = typeDef(type)
-  const own = t.fields.filter((f) => f.key !== 'validation' && given(d[f.key]))
+  const own = t.fields.filter((f) => given(d[f.key]))
   const lists = t.lists.filter((l) => given(d[l.key]))
   return {
     type,
@@ -45,7 +47,8 @@ export function fromCardsDoc(d: StoredCard): { type: AnyType; doc: StoredCard } 
       ...Object.fromEntries(EVERY.filter((k) => given(d[k])).map((k) => [k, d[k]])),
       [t.titleKey]: d.title ?? '',
       ...(given(d.body) && { [t.notesKey]: d.body }),
-      ...Object.fromEntries(t.fields.filter((f) => f.key !== 'validation' && given(values[f.key])).map((f) => [f.key, values[f.key]])),
+      ...(given(d.validation) && { validation: d.validation }),
+      ...Object.fromEntries(t.fields.filter((f) => given(values[f.key])).map((f) => [f.key, values[f.key]])),
       ...Object.fromEntries(t.lists.filter((l) => given(d[l.key])).map((l) => [l.key, d[l.key]])),
     },
   }
@@ -56,7 +59,7 @@ export function fromCardsDoc(d: StoredCard): { type: AnyType; doc: StoredCard } 
 // merged set (its own fields in a `values` map, merged into what's there); else dot paths, as an update takes them.
 export function toCardsFields(type: AnyType, fields: StoredCard, nested = false): StoredCard {
   const t = typeDef(type)
-  const own = new Set(t.fields.filter((f) => f.key !== 'validation').map((f) => f.key))
+  const own = new Set(t.fields.map((f) => f.key))
   return renamed(fields, (k) => (k === t.titleKey ? 'title' : k === t.notesKey ? 'body' : own.has(k) ? IN_VALUES : k), nested)
 }
 
