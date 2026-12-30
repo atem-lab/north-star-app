@@ -93,7 +93,7 @@ export const TESTED_ROLES: readonly string[] = ['pain', 'bet']
 export const matchedListOf = (role: unknown): TypeList | undefined => (role === 'rival' ? RIVAL_LIST : undefined)
 const RIVAL_LIST: TypeList = { key: 'features', label: 'features', one: 'feature', many: 'features', groupBy: 'category', matches: 'feature', onFace: true }
 // Where a tested card is (D-536): a hypothesis not started, being tested under way, validated done, invalidated stopped.
-export const TESTED_STAGE = { key: 'validation', values: [{ value: 'hypothesis', means: 'todo' }, { value: 'testing', means: 'going' }, { value: 'validated', means: 'done' }, { value: 'invalidated', means: 'stopped' }] } as const
+const TESTED_STAGE = { key: 'validation', values: [{ value: 'hypothesis', means: 'todo' }, { value: 'testing', means: 'going' }, { value: 'validated', means: 'done' }, { value: 'invalidated', means: 'stopped' }] } as const
 export type OwnRole = (typeof OWN_ROLES)[number]
 // How many fields of its own a type may have: a card's `values` hold those it is given beside them.
 export const fieldsMax = (d: { plan?: unknown; tested?: boolean }) => OWN_TYPE_FIELDS_MAX - givenFields(d).length
