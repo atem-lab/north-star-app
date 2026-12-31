@@ -6,7 +6,7 @@
 import { collection, doc } from './backend/firestore'
 import { putDoc } from './writes'
 import { fetchDocs } from './reads'
-import { BUNDLE_COLLECTIONS, BUNDLE_FORMAT, BUNDLE_VERSION, type Bundle } from '../io/bundle'
+import { BUNDLE_COLLECTIONS, BUNDLE_FORMAT, BUNDLE_VERSION, sixInCards, type Bundle } from '../io/bundle'
 import { seenAll } from '../memory/world'
 import { signInAsTestUser } from './auth'
 import { firebase } from './firebase'
@@ -33,7 +33,9 @@ export async function seed(s: Seed) {
   if (!uid) throw new Error('sign in first (__flow.signIn)')
   const bundle = { format: BUNDLE_FORMAT, version: BUNDLE_VERSION, exportedAt: new Date().toISOString(), workspace: { name: s.name ?? 'Flow', ...(s.uses && { uses: s.uses }) }, documents: [] } as unknown as Bundle
   for (const c of BUNDLE_COLLECTIONS) (bundle as unknown as Record<string, unknown>)[c] = s[c] ?? []
-  const { workspaceId: wid, skipped } = await importWorkspace(bundle, uid, s.name ?? 'Flow')
+  // A seed may keep Test an idea's six in their old collections (`customers`…), as an older file does: read into
+  // `cards` the same way (D-538 phase 4 step 4.5).
+  const { workspaceId: wid, skipped } = await importWorkspace(sixInCards(bundle, s as Record<string, unknown>), uid, s.name ?? 'Flow')
   const col = (c: string) => fetchDocs(collection(db(), 'workspaces', wid, c))
   const pieces = Object.fromEntries((await col('pieces')).docs.map((d) => [String(d.data().name ?? d.id), d.id]))
   const cards: Record<string, string> = {}

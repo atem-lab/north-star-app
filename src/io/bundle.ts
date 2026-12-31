@@ -83,7 +83,7 @@ function rowsInOwnCollection<B extends Record<BundleCollection, Raw[]>>(bundle: 
 // Test an idea's six as files made before D-538 phase 4 step 4.5 keep them: each in its own collection, in its old
 // shape. Read, they join `cards` through the move (cardMove.ts' toCardsDoc), so an import reads one shape.
 const SIX_IN_FILES: Record<string, AnyType> = { customers: 'customer', problems: 'problem', competitors: 'competitor', ideas: 'idea', features: 'feature', packages: 'package' }
-function sixInCards(bundle: Bundle, b: Partial<Record<string, unknown>>): Bundle {
+export function sixInCards(bundle: Bundle, b: Partial<Record<string, unknown>>): Bundle {
   const old = Object.entries(SIX_IN_FILES).flatMap(([c, type]) => docs(b[c]).map(({ id, ...d }) => ({ ...toCardsDoc(type, d), id }) as Raw))
   return old.length ? { ...bundle, cards: [...old, ...bundle.cards] } : bundle
 }
