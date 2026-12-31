@@ -217,7 +217,7 @@ function ExportSection({ wid, workspace }: { wid: string; workspace: WorkspaceCt
       const { exportWorkspace, download, fileSlug, zipBundle } = await exporting.load()
       const { bundle, leftOut } = await exportWorkspace(wid, user.id, workspace)
       download(zipBundle(bundle), `${fileSlug(workspace.name)}-${new Date().toISOString().slice(0, 10)}.zip`)
-      const cards = bundle.customers.length + bundle.problems.length + bundle.competitors.length + bundle.ideas.length + bundle.features.length + bundle.packages.length
+      const cards = bundle.cards.length
       const n = plural
       setPacked(
         `Packed ${n(bundle.pieces.length, 'piece')}, ${n(cards, 'card')}, ${n(bundle.edges.length, 'link')}, ${n(bundle.labels.length, 'text item')}, ` +

@@ -1,90 +1,42 @@
-// Phase 2's move (D-499, docs/specs/card-types.md §5.2, step 2.1): one of the Founder pack's cards as kept today, in
-// its type's own collection (`customers/`, `competitors/`…), turned into the one `cards` collection's shape the
-// workspace's own types already use (D-502), and back. Read from the type, never its name: the title from its
-// `titleKey`, the notes from its `notesKey` into `body`, its own fields into `values` by key; what every card has stays
+// Phase 2's move (D-499, docs/specs/card-types.md §5.2, step 2.1): one of Test an idea's six's cards as files made
+// before D-538 phase 4 step 4.5 keep it, in its type's own collection (`customers/`, `competitors/`…), turned into the
+// one `cards` collection's shape every card is kept in: the title (a competitor's `name`) as `title`, the notes (a
+// competitor's `notes`, any other's `body`) as `body`, its own fields into `values` by key; what every card has stays
 // top-level. A list kept on the card (a feature's criteria) stays top-level under its key; a list kept apart (a
 // competitor's features) is `items` (step 2.5, below). The id is the same both ways, so links, places, threads, tasks
 // and evidence keep pointing at the card.
-// Pure: no Firebase. The door's writes (ops/firestore.ts) and import's v2 converter (step 2.6) use it; the move script
-// that used it once (step 2.7) is in git history (card-types.md step 2.8).
+// Pure: no Firebase. An older file's import reads through it (io/bundle.ts); the move script that used it once
+// (step 2.7) is in git history (card-types.md step 2.8).
 import { typeDef, typesInOrder } from './cardTypes'
-import { cardDoc, type AnyType, type Card, type CardDoc } from './cards'
-import { isOwnTypeId } from './ownTypes'
+import type { AnyType } from './cards'
 
 // A doc as stored, without its id.
 export type StoredCard = Record<string, unknown>
 
-// What every card has, top-level in both shapes (firestore.rules' `cardKeys`, less the title and notes, which each
-// type names; `memberIds` for a type that holds cards).
+// What every card has, top-level in both shapes (firestore.rules' `cardKeys`, less the title and notes; `memberIds` for
+// a type that holds cards).
 // A tested card's status is one of its fields, in `values` (D-538 phase 4 step 4.2); one kept on top before is read
 // still, until step 5 moves it.
 const EVERY = ['pieceId', 'x', 'y', 'tags', 'folded', 'memberIds', 'w', 'h', 'stageAt', 'createdAt', 'updatedAt'] as const
 
 const given = (v: unknown) => v !== undefined
+// Where the old shape kept a card's title and notes: a competitor its `name` and `notes`, the others `title` and `body`.
+const oldKeys = (type: AnyType) => (type === 'competitor' ? { title: 'name', notes: 'notes' } : { title: 'title', notes: 'body' }) // kit-ok: an older file's shape, which named its keys by the type
 
 // One of the six's docs, from its own collection, as a `cards` doc.
 export function toCardsDoc(type: AnyType, d: StoredCard): StoredCard {
   const t = typeDef(type)
+  const old = oldKeys(type)
   const own = t.fields.filter((f) => given(d[f.key]))
   const lists = t.lists.filter((l) => given(d[l.key]))
   return {
     type,
     ...Object.fromEntries(EVERY.filter((k) => given(d[k])).map((k) => [k, d[k]])),
-    title: d[t.titleKey] ?? '',
-    ...(given(d[t.notesKey]) && { body: d[t.notesKey] }),
+    title: d[old.title] ?? '',
+    ...(given(d[old.notes]) && { body: d[old.notes] }),
     ...(own.length > 0 && { values: Object.fromEntries(own.map((f) => [f.key, d[f.key]])) }),
     ...Object.fromEntries(lists.map((l) => [l.key, d[l.key]])),
   }
-}
-
-// A `cards` doc of one of the six, back in its own collection's shape: what the old rules take, and only that.
-export function fromCardsDoc(d: StoredCard): { type: AnyType; doc: StoredCard } {
-  const type = d.type as AnyType
-  const t = typeDef(type)
-  const values = (d.values ?? {}) as Record<string, unknown>
-  return {
-    type,
-    doc: {
-      ...Object.fromEntries(EVERY.filter((k) => given(d[k])).map((k) => [k, d[k]])),
-      [t.titleKey]: d.title ?? '',
-      ...(given(d.body) && { [t.notesKey]: d.body }),
-      ...(given(d.validation) && { validation: d.validation }),
-      ...Object.fromEntries(t.fields.filter((f) => given(values[f.key])).map((f) => [f.key, values[f.key]])),
-      ...Object.fromEntries(t.lists.filter((l) => given(d[l.key])).map((l) => [l.key, d[l.key]])),
-    },
-  }
-}
-
-// Any card as it is kept, in `cards` (D-538 phase 4 step 4.5): a workspace's own type's as cardDoc gives it, one of
-// the six's turned by its type. What the ops' doc store holds, so every op writes the six as it writes any card.
-export function storedCard(c: Card): CardDoc {
-  const d = cardDoc(c)
-  if (isOwnTypeId(c.type)) return d
-  const stored = { ...toCardsDoc(c.type, d), id: c.id } as CardDoc
-  // Read back, it gives this very card again (cardDoc's memo), so a copy of the workspace keeps its objects.
-  readBack.set(stored, d as StoredCard)
-  return stored
-}
-
-// One of the six's `cards` docs in the shape a card is read from (`fromCardsDoc`, with its id): the same object for the
-// same doc, so a card that didn't change stays the same object, and what's drawn from it stays memoised.
-const readBack = new WeakMap<object, StoredCard>()
-export function readShape(d: StoredCard & { id: string }): StoredCard {
-  let back = readBack.get(d)
-  if (!back) {
-    back = { ...fromCardsDoc(d).doc, id: d.id }
-    readBack.set(d, back)
-  }
-  return back
-}
-
-// A change to one of the six's fields, named as its own collection names them, renamed for its `cards` doc (step 2.4):
-// the title and notes to `title` and `body`, a field of its own to `values.<key>`, the rest as it is. `nested` for a
-// merged set (its own fields in a `values` map, merged into what's there); else dot paths, as an update takes them.
-export function toCardsFields(type: AnyType, fields: StoredCard, nested = false): StoredCard {
-  const t = typeDef(type)
-  const own = new Set(t.fields.map((f) => f.key))
-  return renamed(fields, (k) => (k === t.titleKey ? 'title' : k === t.notesKey ? 'body' : own.has(k) ? IN_VALUES : k), nested)
 }
 
 // Where a changed field goes in the new shape: a top-level name, or into `values`.

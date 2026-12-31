@@ -3,7 +3,8 @@
 // text, documents, comments) and big (3 canvases, 15 planes, ~1500 cards, ~3000 links, 4 matrices, 3 tables, 4 decks
 // with ~400 tasks, many texts and stickies, 20 documents). Generated, never exported from live data: a seeded generator
 // with startup words, so every run gives the same workspace (no randomness at test time).
-import { fromDocs, WS_COLLECTIONS, type Docs, type RawDoc } from '../../../src/model/fromDocs'
+import { fromDocs, type RawDoc } from '../../../src/model/fromDocs'
+import { FIXTURE_COLLECTIONS, kept, type FixtureDocs } from './sixDocs'
 import type { ReadWs, MemberInfo, MessageInfo } from '../../../src/agent/read'
 import type { DocBody } from '../../../src/data/documents'
 import { lensDocs, taskDocs, ID, LENS, TASKS, SEC, T, WORKSPACE, WID } from './ws'
@@ -212,7 +213,7 @@ const SECTION_NAME: Record<string, string> = { customer: 'Segments', problem: 'P
 function generate(s: Spec): ReadWs {
   const r: Rng = rng(s.seed)
   const W = s.theme
-  const d: Record<string, RawDoc[]> = Object.fromEntries(WS_COLLECTIONS.map((c) => [c, []]))
+  const d: Record<string, RawDoc[]> = Object.fromEntries(FIXTURE_COLLECTIONS.map((c) => [c, []]))
   let clock = NOW - 120 * DAY
   const tick = () => (clock += 37 * 60_000)
   const times = () => {
@@ -591,10 +592,10 @@ function generate(s: Spec): ReadWs {
     d.threads.push({ id, on: 'card', targetId: c.id, planeId: c.plane, x: 0, y: 0, uid: who[0].uid, name: who[0].name, count: list.length, lastAt: last.createdAt, lastUid: last.uid, lastName: last.name, lastText: last.text, ...(r.chance(0.2) ? { resolved: true } : {}), createdAt: list[0].createdAt, updatedAt: last.createdAt })
   }
 
-  for (const c of WS_COLLECTIONS) d[c].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  for (const c of FIXTURE_COLLECTIONS) d[c].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   const roles = Object.fromEntries(s.members.map((m) => [m.uid, m.role]))
   return {
-    ...fromDocs(d as Docs),
+    ...fromDocs(kept(d as Docs)),
     documents,
     wid: s.wid,
     workspace: { name: s.name, description: s.description, memberIds: s.members.map((m) => m.uid), roles },
@@ -719,10 +720,10 @@ export function smallWs(): ReadWs {
     { id: 'dpie0000000000000009', kind: 'media', x: 3100, y: 600, w: 650, h: 500, docId: 'docu0000000000000001', createdAt: T + 4, updatedAt: T + 4 },
   )
   d.threads.push({ id: 'thrd0000000000000001', on: 'card', targetId: ID.queue, planeId: ID.planeA, x: 0, y: 0, uid: 'u-bob', name: 'Bob', count: 2, lastAt: T + 600_000, lastUid: 'u-alice', lastName: 'Alice', lastText: 'Yes, three cafés said so.', createdAt: T + 300_000, updatedAt: T + 600_000 })
-  for (const c of WS_COLLECTIONS) d[c].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  for (const c of FIXTURE_COLLECTIONS) d[c].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   const text = '# Interview notes — Anna\n\n## Summary\n\nAnna runs two cafés and loses orders every morning.\n\n## Quotes\n\n- "People leave when the queue reaches the door."\n- "I would pay for pre-orders if it is not another tablet."\n\n## Next steps\n\nVisit on a Sunday.'
   return {
-    ...fromDocs(d),
+    ...fromDocs(kept(d)),
     documents: [{ id: 'docu0000000000000001', kind: 'markdown', title: 'Interview notes — Anna', excerpt: 'Anna runs two cafés and loses orders every morning.', origin: 'upload', uid: 'u-alice', name: 'Alice', shared: true, contentType: 'text/markdown', size: text.length, words: 50, createdAt: T + 5, updatedAt: T + 5 }],
     bodies: { docu0000000000000001: { text } },
     wid: WID,

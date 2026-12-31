@@ -294,12 +294,6 @@
    "updatedAt": 1790000000000
   }
  ],
- "customers": [],
- "problems": [],
- "competitors": [],
- "ideas": [],
- "features": [],
- "packages": [],
  "competitorFeatures": [
   {
    "id": "cfea0000000000000001",
@@ -577,35 +571,37 @@
  "cardTypes": [],
  "cards": [
   {
+   "id": "comp0000000000000001",
    "type": "competitor",
    "pieceId": "planeB00000000000002",
+   "title": "Orderly",
    "x": 50,
    "y": 50,
    "createdAt": 1790000000000,
    "updatedAt": 1790000000000,
-   "title": "Orderly",
-   "body": "Big in DACH.",
    "values": {
     "regions": [
      "Germany"
     ],
     "url": "https://orderly.example"
    },
-   "id": "comp0000000000000001"
+   "body": "Big in DACH."
   },
   {
+   "id": "comp0000000000000002",
    "type": "competitor",
    "pieceId": "planeB00000000000002",
+   "title": "Orderly",
    "x": 50,
    "y": 300,
    "createdAt": 1790000000000,
-   "updatedAt": 1790000000000,
-   "title": "Orderly",
-   "id": "comp0000000000000002"
+   "updatedAt": 1790000000000
   },
   {
+   "id": "cust0000000000000001",
    "type": "customer",
    "pieceId": "planeA00000000000001",
+   "title": "Anna, café owner",
    "x": 50,
    "y": 50,
    "tags": [
@@ -613,75 +609,75 @@
    ],
    "createdAt": 1790000000000,
    "updatedAt": 1790000000000,
-   "title": "Anna, café owner",
-   "body": "Runs two cafés in Berlin.",
    "values": {
     "validation": "testing"
    },
-   "id": "cust0000000000000001"
+   "body": "Runs two cafés in Berlin."
   },
   {
+   "id": "cust0000000000000002",
    "type": "customer",
    "pieceId": "planeA00000000000001",
+   "title": "Baristas at rush hour",
    "x": 300,
    "y": 50,
    "createdAt": 1790000000000,
-   "updatedAt": 1790000000000,
-   "title": "Baristas at rush hour",
-   "id": "cust0000000000000002"
+   "updatedAt": 1790000000000
   },
   {
+   "id": "feat0000000000000001",
    "type": "feature",
    "pieceId": "planeB00000000000002",
+   "title": "QR table ordering",
    "x": 300,
    "y": 50,
-   "createdAt": 1790000000000,
-   "updatedAt": 1790000000000,
-   "title": "QR table ordering",
-   "values": {
-    "status": "planned",
-    "priority": "P1",
-    "impact": "high",
-    "effort": "M"
-   },
    "criteria": [
     {
      "id": "c1",
      "text": "works offline"
     }
    ],
-   "id": "feat0000000000000001"
+   "createdAt": 1790000000000,
+   "updatedAt": 1790000000000,
+   "values": {
+    "status": "planned",
+    "priority": "P1",
+    "impact": "high",
+    "effort": "M"
+   }
   },
   {
+   "id": "feat0000000000000002",
    "type": "feature",
    "pieceId": "planeB00000000000002",
+   "title": "Loyalty stamps",
    "x": 550,
    "y": 50,
    "createdAt": 1790000000000,
    "updatedAt": 1790000000000,
-   "title": "Loyalty stamps",
    "values": {
     "impact": "medium",
     "effort": "S"
-   },
-   "id": "feat0000000000000002"
+   }
   },
   {
+   "id": "idea0000000000000001",
    "type": "idea",
    "pieceId": "planeA00000000000001",
+   "title": "Pre-order from the street",
    "x": 550,
    "y": 225,
    "createdAt": 1790000000000,
    "updatedAt": 1790000000000,
-   "title": "Pre-order from the street",
    "values": {
     "validation": "hypothesis"
-   },
-   "id": "idea0000000000000001"
+   }
   },
   {
+   "id": "pack0000000000000001",
    "type": "package",
    "pieceId": "planeB00000000000002",
+   "title": "Package 1",
    "x": 300,
    "y": 300,
    "memberIds": [
@@ -689,32 +685,30 @@
     "feat0000000000000002"
    ],
    "createdAt": 1790000000000,
-   "updatedAt": 1790000000000,
-   "title": "Package 1",
-   "id": "pack0000000000000001"
+   "updatedAt": 1790000000000
   },
   {
+   "id": "prob0000000000000001",
    "type": "problem",
    "pieceId": "planeA00000000000001",
+   "title": "Morning queues lose sales",
    "x": 50,
    "y": 225,
    "createdAt": 1790000000000,
    "updatedAt": 1790000000000,
-   "title": "Morning queues lose sales",
    "values": {
     "validation": "validated"
-   },
-   "id": "prob0000000000000001"
+   }
   },
   {
+   "id": "prob0000000000000002",
    "type": "problem",
    "pieceId": "planeA00000000000001",
+   "title": "Menus change daily",
    "x": 300,
    "y": 225,
    "createdAt": 1790000000000,
-   "updatedAt": 1790000000000,
-   "title": "Menus change daily",
-   "id": "prob0000000000000002"
+   "updatedAt": 1790000000000
   }
  ],
  "items": [],

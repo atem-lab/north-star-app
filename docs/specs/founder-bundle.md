@@ -293,7 +293,7 @@ The steps, each committed alone, the rules tested and the deploy and the live mo
    5. **What is left goes:** the six's cards written and read as any card's (no old collections' shape in ops), `fixed`,
       `collection`, the title and notes keys, `app`, `uses` as the six's switch, the Founder-only words in Bundles and the map.
       check:bundle and measure:loads before and after. In three (2026-12-31):
-      - a. **Ops write the six as any card:** every op writes `cards/{id}` with `title`, `body` and `values` (the own
+      - a. (**built 2026-12-31**) **Ops write the six as any card:** every op writes `cards/{id}` with `title`, `body` and `values` (the own
         types' path, `ownCardSet`), never `customers/`…; the ops' doc store (`toDocs`, what validate and project read)
         holds the six in `cards` as they are kept; the door converts nothing for them. In memory a card of the six
         keeps its fields at the top as read today (`fromCardsDoc`), so the screens don't change.

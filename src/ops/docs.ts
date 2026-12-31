@@ -3,7 +3,7 @@
 // The choice (documented as the S3 brief asks): project works on **docs**, not items. A WorkspaceCtx holds items (what
 // the listeners made from the docs), so `toDocs` turns each item back into the doc fields the listeners read: for most
 // collections the item *is* the doc (`{ ...data, id }`, hooks.ts), so it's used as it is; a card becomes its doc
-// again (`storedCard`: as it is kept in `cards`, the six's too, D-538 phase 4 step 4.5a), a piece loses the `canvases` its spots gave it,
+// again (`cardDoc`: as it is kept in `cards`, every type's, D-538 phase 4 step 4.5), a piece loses the `canvases` its spots gave it,
 // and the implied first canvas (no doc yet) has none. The writes are then played onto those docs with Firestore's
 // semantics (`set` replaces, `patch` merges fields and dotted paths, DELETE takes a field away, `del` removes), and the
 // result goes through the very converters the listeners run (src/model/fromDocs.ts). So "project equals what apply
@@ -14,10 +14,9 @@
 // items, so a write that would bring one back isn't shown. Fields the converters never read (a card's createdAt) aren't
 // in the items either, which changes nothing they make. Documents pass through unchanged (who may see one depends on
 // who's signed in; their writes come with S4+).
-import { storedCard } from '../model/cardMove'
 import { OWN_CARDS } from '../model/ownTypes'
 import { MAIN } from '../model/canvases'
-import type { Card } from '../model/cards'
+import { cardDoc, type Card } from '../model/cards'
 import { WS_COLLECTIONS, type Docs, type RawDoc, type WsCollection } from '../model/fromDocs'
 import type { WorkspaceCtx } from '../data/wsStore'
 import { DOC_COLLS, isDelete, type Coll, type Write } from './types'
@@ -41,7 +40,7 @@ const cardDocs = new WeakMap<Card, RawDoc>()
 function docOfCard(c: Card): RawDoc {
   let d = cardDocs.get(c)
   if (!d) {
-    d = storedCard(c) as unknown as RawDoc
+    d = cardDoc(c) as unknown as RawDoc
     cardDocs.set(c, d)
   }
   return d

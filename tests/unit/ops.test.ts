@@ -233,7 +233,7 @@ describe('validate', () => {
     if (v.ok) return
     const by = (op: string) => v.errors.filter((e) => e.op === op).map((e) => e.message).join('\n')
     expect(by('create_card')).toMatch(/isn't a valid feature/)
-    expect(by('create_card')).toMatch(/a feature has no colour/)
+    expect(by('create_card')).toMatch(/colour isn't a field/)
     expect(by('create_card')).toMatch(/DELETE \(tags\) only works in a patch or a set with merge/)
     expect(by('update_card')).toMatch(/priority isn't a field it can have, or its value is of the wrong type or not one it allows/)
     expect(by('update_card')).toMatch(/title is undefined/)

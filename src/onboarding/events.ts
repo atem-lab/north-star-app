@@ -12,9 +12,8 @@
 // passes it), so nothing waits for the workspace store. The agent's steps (`actor: 'agent'`) never teach. Undo from the
 // history store (its last step moving to `future`).
 import { canvasOf } from '../model/canvases'
-import { fromCardsDoc } from '../model/cardMove'
-import { TYPE_OF_COLLECTION } from '../model/fromDocs'
 import { isOwnTypeId, OWN_CARDS } from '../model/ownTypes'
+import { isSixId } from '../model/packs/founder'
 import { findType, isTagged, typeCan, unknownType } from '../model/cardTypes'
 import { CANS, type Can, type LessonEvent } from './lessons'
 import type { LearnEvent, Payload } from './queue'
@@ -133,16 +132,10 @@ export type Sources = {
 
 // ── Helpers ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-const CARD_COLLECTIONS: Record<string, string> = TYPE_OF_COLLECTION
-
-// A `cards` doc of one of the six, as its own collection held it (cardMove.ts); anything else as it is.
-function asOwnCollection(col: string, data: Doc | null, before: Doc | null): { col: string; data: Doc | null; before: Doc | null } {
-  const doc = data ?? before
-  const type = col === OWN_CARDS && doc ? findType(doc.type as string) : undefined
-  if (!type?.fixed) return { col, data, before }
-  const back = (d: Doc | null) => (d ? fromCardsDoc(d).doc : null)
-  return { col: type.collection, data: back(data), before: back(before) }
-}
+// A card's type, every type's card in `cards` (D-538 phase 4 step 4.5b): Test an idea's six or the workspace's own.
+const cardTypeOf = (d: Doc | null) => (typeof d?.type === 'string' && (isSixId(d.type) || isOwnTypeId(d.type)) ? d.type : undefined)
+// A field of a card, in its `values` as every type keeps them (a status kept on top before read too, D-538 4.2).
+const fieldOf = (d: Doc, k: string) => JSON.stringify((d.values as Record<string, unknown> | undefined)?.[k] ?? d[k])
 // The filters' fields as the dock names them (SHOW FOR TAG REGION LINKS).
 const FILTER_KINDS: Record<string, string> = { hide: 'show', for: 'for', tags: 'tag', regions: 'region', links: 'links' }
 
@@ -211,8 +204,9 @@ export function stepEvents(base: SnapLike, after: SnapLike, ctx: StepCtx): Learn
     const { ref } = snap
     const parts = ref.path.split('/')
     const id = parts[parts.length - 1]
-    // One of the six kept in `cards` (D-499 phase 2) is read as in its own collection, so its lessons come the same.
-    const { col, data, before } = asOwnCollection(parts[parts.length - 2], snap.data, was.get(ref.path) ?? null)
+    const col = parts[parts.length - 2]
+    const data = snap.data
+    const before = was.get(ref.path) ?? null
     const created = !!data && (!before || made.has(id))
     if (!data) {
       if (before) {
@@ -222,8 +216,8 @@ export function stepEvents(base: SnapLike, after: SnapLike, ctx: StepCtx): Learn
       continue
     }
     const changed = (k: string) => !created && !!before && JSON.stringify(before[k]) !== JSON.stringify(data[k])
-    // A workspace's own type's card (`cards`, D-502) by its doc's type.
-    const type = CARD_COLLECTIONS[col] ?? (col === OWN_CARDS && isOwnTypeId(data?.type as string) ? (data!.type as string) : undefined)
+    // A card (`cards`) by its doc's type.
+    const type = col === OWN_CARDS ? cardTypeOf(data) : undefined
     if (col === 'pieces') {
       const kind = String(data.kind)
       if (created) {
@@ -238,7 +232,7 @@ export function stepEvents(base: SnapLike, after: SnapLike, ctx: StepCtx): Learn
       // A type that holds cards has the package's lesson (D-239); any other, a card's.
       if (created) add(typeCan(type, 'holds') ? 'package-made' : 'card-made', typeCan(type, 'holds') ? undefined : { kind: type, ...(isOwnTypeId(type) && { own: true }) }, `card:${id}`)
       else {
-        if (changed('validation') || changed('status')) add('status-set')
+        if (before && (fieldOf(before, 'validation') !== fieldOf(data, 'validation') || fieldOf(before, 'status') !== fieldOf(data, 'status'))) add('status-set')
         if (changed('x') || changed('y')) add('card-moved', { focus: ctx.focus })
       }
     } else if (col === 'labels') {

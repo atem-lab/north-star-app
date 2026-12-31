@@ -34,8 +34,11 @@ function bundleWith(types: number, cardsPerType = 2): Bundle {
   const data = Object.fromEntries(BUNDLE_COLLECTIONS.map((c) => [c, []])) as unknown as Record<string, unknown[]>
   data.pieces = [{ id: 'p1', kind: 'plane', x: 0, y: 0, w: 2000, h: 2000, name: 'P', createdAt: T, updatedAt: T }]
   data.cardTypes = Array.from({ length: types }, (_, i) => ({ id: `ct-t${i}`, name: `T${i}`, tone: 'gold', createdAt: T }))
-  data.cards = Array.from({ length: types * cardsPerType }, (_, i) => ({ id: `c${i}`, type: `ct-t${i % types}`, title: `C${i}`, pieceId: 'p1', x: 0, y: 0, createdAt: T, updatedAt: T }))
-  data.competitors = [{ id: 'comp', title: 'Rival', pieceId: 'p1', x: 0, y: 0, createdAt: T, updatedAt: T }]
+  // Every card in `cards` as a file keeps it (D-538 phase 4 step 4.5), a competitor among them.
+  data.cards = [
+    { id: 'comp', type: 'competitor', title: 'Rival', pieceId: 'p1', x: 0, y: 0, createdAt: T, updatedAt: T },
+    ...Array.from({ length: types * cardsPerType }, (_, i) => ({ id: `c${i}`, type: `ct-t${i % types}`, title: `C${i}`, pieceId: 'p1', x: 0, y: 0, createdAt: T, updatedAt: T })),
+  ]
   data.competitorFeatures = [
     { id: 'f1', competitorId: 'comp', name: 'Fast', createdAt: T, updatedAt: T },
     { id: 'f2', competitorId: 'comp', name: '   ', createdAt: T, updatedAt: T },
@@ -90,6 +93,7 @@ describe("importing a made type's members and list rows", () => {
       { id: 'ct-supplier', name: 'Supplier', tone: 'sand', list: { one: 'product', fields: [{ key: 'price', label: 'Price', kind: 'number' }] }, createdAt: T },
     ]
     b.cards = [
+      ...b.cards,
       { id: 'r1', type: 'ct-release', title: 'Pilot', pieceId: 'p1', x: 0, y: 0, memberIds: ['comp', 'gone'], createdAt: T, updatedAt: T },
       { id: 's1', type: 'ct-supplier', title: 'Lenz', pieceId: 'p1', x: 0, y: 0, createdAt: T, updatedAt: T },
     ]
@@ -116,6 +120,7 @@ describe("importing a made type's members and list rows", () => {
     ]
     const at = { pieceId: 'p1', x: 0, y: 0, createdAt: T, updatedAt: T }
     b.cards = [
+      ...b.cards,
       { id: 'r1', type: 'ct-release', title: 'Pilot', ...at, memberIds: ['lost', 's1'] },
       { id: 'lost', type: 'ct-supplier', title: 'Lost', ...at, pieceId: 'nowhere' },
       { id: 's1', type: 'ct-supplier', title: 'Lenz', ...at },

@@ -2,7 +2,7 @@
 // cards on its planes (D-187), the text written anywhere (D-188), the matrices' cells (D-204), what hangs off the cards,
 // the comment threads and the documents you may see.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { type AnyType, type Card, type CardFields } from './cards'
+import { type Card, type CardFields } from './cards'
 import type { Folder } from './folders'
 import type { WithId } from './hooks'
 import { useDoc, useRanged, useWorkspaceCollection } from './hooks'
@@ -201,7 +201,7 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
   const cards = useMemo(
     () =>
       // Every card is in `cards` (D-499's move): the six's read back through the move, own types' as they are.
-      cardsFrom({} as Record<AnyType, RawDoc[]>, ownCards.data as RawDoc[], ownTypes),
+      cardsFrom(ownCards.data as RawDoc[], ownTypes),
     [ownCards.data, ownTypes],
   )
   const places = useSame(useMemo(() => placesFrom(placeDocs.data as RawDoc[], pieces.data, cards), [placeDocs.data, pieces.data, cards]))

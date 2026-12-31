@@ -9,11 +9,9 @@ import { validate } from './validate'
 import { projectLoose } from './project'
 import { docAt, toDocs, type DocStore } from './docs'
 import { autoId } from './newId'
-import { DELETE, isDelete, OpsRefused, type OpActor, type OpCtx, type Plan, type Write } from './types'
+import { isDelete, OpsRefused, type OpActor, type OpCtx, type Plan, type Write } from './types'
 import { docBytes, wholeBatches } from '../data/batches'
-import { COMPETITOR_FEATURES, FEATURE_LIST, ITEMS, toCardsDoc, toCardsFields, toItemDoc, toItemFields } from '../model/cardMove'
-import { TYPE_OF_COLLECTION } from '../model/fromDocs'
-import { OWN_CARDS } from '../model/ownTypes'
+import { COMPETITOR_FEATURES, FEATURE_LIST, ITEMS, toItemDoc, toItemFields } from '../model/cardMove'
 
 
 function refOf(wid: string, w: Pick<Write, 'coll' | 'id'>): DocumentReference {
@@ -23,12 +21,10 @@ function refOf(wid: string, w: Pick<Write, 'coll' | 'id'>): DocumentReference {
   return doc(db(), 'workspaces', wid, w.coll, w.id)
 }
 
-// A write to one of the six's own collections, as written in a workspace that keeps them in `cards` (D-499 phase 2,
-// card-types.md §9 step 2.4): the same id in `cards`, its fields renamed by the move (cardMove.ts). The ops and their
-// plans keep the six's own names; only here, at the door, do they change. Undo reads and restores the doc it touched,
-// so it follows.
-// A competitor's feature goes to `items` the same way (step 2.5).
-function inCards(w: Write): Write {
+// A competitor's feature, as the ops still name it (`competitorFeatures/`), goes to `items` (D-499 step 2.5), its
+// fields renamed by the move (cardMove.ts). Undo reads and restores the doc it touched, so it follows. Every card is
+// written to `cards` as it is kept (D-538 phase 4 step 4.5).
+function inItems(w: Write): Write {
   if (w.coll === COMPETITOR_FEATURES) {
     const coll = ITEMS as Write['coll']
     if (w.del) return { ...w, coll }
@@ -37,19 +33,10 @@ function inCards(w: Write): Write {
     if (w.patch) return { ...w, coll, patch: toItemFields(w.patch) }
     return w
   }
-  const type = TYPE_OF_COLLECTION[w.coll]
-  if (!type) return w
-  if (w.del) return { ...w, coll: OWN_CARDS as Write['coll'] }
-  // A status written goes to `values` and the one kept on top before goes with it (step 4.2).
-  const top = (f: Record<string, unknown>) => ('validation' in f ? { validation: DELETE } : {})
-  if (w.set && w.merge) return { ...w, coll: OWN_CARDS as Write['coll'], set: { type, ...toCardsFields(type, w.set, true), ...top(w.set) } }
-  if (w.set) return { ...w, coll: OWN_CARDS as Write['coll'], set: toCardsDoc(type, w.set) }
-  if (w.patch) return { ...w, coll: OWN_CARDS as Write['coll'], patch: { ...toCardsFields(type, w.patch), ...top(w.patch) } }
   return w
 }
 
-// A card whose type changes (change_card_type, step 3.5) is deleted from its old type's collection and written whole in
-// its new one's; in a moved workspace both are `cards/{id}`, so only the whole write is kept (it replaces the doc).
+// A doc deleted and written whole in one batch is only written (the whole write replaces it).
 function sameDocOnce(writes: Write[]): Write[] {
   const whole = new Set(writes.filter((w) => w.set && !w.merge).map((w) => `${w.coll}/${w.id}`))
   return writes.filter((w) => !(w.del && whole.has(`${w.coll}/${w.id}`)))
@@ -108,7 +95,7 @@ export async function apply(wid: string, plans: Plan[], opts: ApplyOpts = {}): P
   if (!writable()) return { ids, step: null, written: Promise.resolve() }
 
   // Each doc once, in the order first written; the six's written in `cards`, a competitor's features in `items`.
-  const writes = sameDocOnce(plans.flatMap((p) => p.writes).map(inCards))
+  const writes = sameDocOnce(plans.flatMap((p) => p.writes).map(inItems))
   // Nothing to write (an arrange where everything already is): no step, nothing to undo (S9).
   if (!writes.length) return { ids, step: null, written: Promise.resolve() }
   const refs = new Map<string, DocumentReference>()

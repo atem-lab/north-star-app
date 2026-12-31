@@ -191,9 +191,9 @@ describe('events', () => {
 
   it('a write step: what it made, once; a merged step only what it adds; the agent never', () => {
     const f = started()
-    const made: StepLike = { label: 'add a customer', before: [snap('workspaces/w1/customers/c1', null)], after: [snap('workspaces/w1/customers/c1', { title: '' })] }
+    const made: StepLike = { label: 'add a customer', before: [snap('workspaces/w1/cards/c1', null)], after: [snap('workspaces/w1/cards/c1', { type: 'customer', title: '' })] }
     f.write(made)
-    const named: StepLike = { ...made, after: [snap('workspaces/w1/customers/c1', { title: 'Shops' })] }
+    const named: StepLike = { ...made, after: [snap('workspaces/w1/cards/c1', { type: 'customer', title: 'Shops' })] }
     f.write(named, undefined, true)
     f.write({ label: 'add a deck', before: [snap('workspaces/w1/pieces/k1', null)], after: [snap('workspaces/w1/pieces/k1', { kind: 'kanban', kanban: { holds: 'cards' } })] }, { actor: 'agent' })
     f.write({ label: 'link', before: [snap('workspaces/w1/edges/e1', null)], after: [snap('workspaces/w1/edges/e1', { kind: 'for' })] })
@@ -256,16 +256,16 @@ describe('stepEvents', () => {
     expect(stepEvents([snap('a/w/pieces/q', { kind: 'plane' })], [snap('a/w/pieces/q', null)], { ...ctx, hazard: { ids: ['p'], shared: false } })).toEqual([{ event: 'deleted', payload: { confirmed: false, shared: false } }])
   })
   it('a card dragged is card-moved; cards moved as a package forms round them are not', () => {
-    const c = { title: 'x', x: 0, y: 0 }
-    expect(stepEvents([snap('a/w/features/f', c)], [snap('a/w/features/f', { ...c, x: 25 })], ctx)).toEqual([{ event: 'card-moved', payload: { focus: true } }])
-    expect(stepEvents([snap('a/w/features/f', c)], [snap('a/w/features/f', { ...c, x: 25 }), snap('a/w/packages/p', { title: 'p' })], ctx)).toEqual([{ event: 'package-made', target: 'card:p' }])
+    const c = { type: 'feature', title: 'x', x: 0, y: 0 }
+    expect(stepEvents([snap('a/w/cards/f', c)], [snap('a/w/cards/f', { ...c, x: 25 })], ctx)).toEqual([{ event: 'card-moved', payload: { focus: true } }])
+    expect(stepEvents([snap('a/w/cards/f', c)], [snap('a/w/cards/f', { ...c, x: 25 }), snap('a/w/cards/p', { type: 'package', title: 'p' })], ctx)).toEqual([{ event: 'package-made', target: 'card:p' }])
   })
   it("a card of the workspace's own type (`cards`, D-499 step 3.7): card-made, said to be its own", () => {
     const after = [snap('a/w/cards/k1', { type: 'ct-partner', pieceId: 'p', title: '', x: 0, y: 0 })]
     expect(stepEvents([], after, ctx)).toEqual([{ event: 'card-made', payload: { kind: 'ct-partner', own: true }, target: 'card:k1' }])
   })
   it('one event per kind per step (a paste of five)', () => {
-    const after = [1, 2, 3, 4, 5].map((i) => snap(`a/w/ideas/i${i}`, { title: 't' }))
+    const after = [1, 2, 3, 4, 5].map((i) => snap(`a/w/cards/i${i}`, { type: 'idea', title: 't' }))
     expect(stepEvents([], after, ctx)).toEqual([{ event: 'card-made', payload: { kind: 'idea' }, target: 'card:i1' }])
   })
   it('reads a task moved, and whether it landed in the finished column', () => {
@@ -277,9 +277,9 @@ describe('stepEvents', () => {
   })
   it('a merge whose before grew: an updated doc is not taken for a new one', () => {
     // The step first held idea i1; a merge then touched problem p1 (already there) and its before grew in place.
-    const seen = [snap('a/w/ideas/i1', { title: 'Cook-ahead' })]
-    const before = [snap('a/w/ideas/i1', null), snap('a/w/problems/p1', { title: 'Greasy', validation: 'hypothesis' })]
-    const after = [snap('a/w/ideas/i1', { title: 'Cook-ahead' }), snap('a/w/problems/p1', { title: 'Greasy', validation: 'testing' })]
+    const seen = [snap('a/w/cards/i1', { type: 'idea', title: 'Cook-ahead' })]
+    const before = [snap('a/w/cards/i1', null), snap('a/w/cards/p1', { type: 'problem', title: 'Greasy', values: { validation: 'hypothesis' } })]
+    const after = [snap('a/w/cards/i1', { type: 'idea', title: 'Cook-ahead' }), snap('a/w/cards/p1', { type: 'problem', title: 'Greasy', values: { validation: 'testing' } })]
     expect(stepEvents(withMissing(seen, before), after, ctx)).toEqual([{ event: 'status-set' }])
   })
 })
@@ -318,11 +318,11 @@ describe('events, fix round', () => {
 
   it('a merged step tells only what it added, even with another step in between', () => {
     const f = started()
-    const a: StepLike = { label: 'add a customer', before: [snap('workspaces/w1/customers/c1', null)], after: [snap('workspaces/w1/customers/c1', { title: '' })] }
+    const a: StepLike = { label: 'add a customer', before: [snap('workspaces/w1/cards/c1', null)], after: [snap('workspaces/w1/cards/c1', { type: 'customer', title: '' })] }
     f.write(a)
     f.write({ label: 'link', before: [snap('workspaces/w1/edges/e1', null)], after: [snap('workspaces/w1/edges/e1', { kind: 'relates' })] })
     // Merged into the first (same before), as history.ts does it.
-    f.write({ ...a, after: [snap('workspaces/w1/customers/c1', { title: 'Shops' })] }, undefined, true)
+    f.write({ ...a, after: [snap('workspaces/w1/cards/c1', { type: 'customer', title: 'Shops' })] }, undefined, true)
     expect(f.names()).toEqual(['card-made', 'link-made'])
   })
 

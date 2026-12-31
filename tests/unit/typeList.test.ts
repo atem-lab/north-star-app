@@ -9,7 +9,7 @@ import { project } from '../../src/ops/project'
 import { validate } from '../../src/ops/validate'
 import { OpsRefused, type OpCtx, type Plan } from '../../src/ops/types'
 import { addableTypes, findType, forgetOwnTypes, overlayOwnTypes, ownTypes, showOwnTypes, typeDef, typeWord, UNKNOWN_WORD, withOwnTypes } from '../../src/model/cardTypes'
-import { CARD_COLLECTION, titleField, type AnyType, type Card } from '../../src/model/cards'
+import { CARD_COLLECTION, type AnyType, type Card } from '../../src/model/cards'
 import { cardsFrom, fromDocs, ownTypesFrom, withTypesOf, WS_COLLECTIONS, type Docs, type RawDoc } from '../../src/model/fromDocs'
 import { ownTypeDef } from '../../src/model/ownTypes'
 import { factsOf } from '../../src/model/cardFacts'
@@ -46,7 +46,6 @@ describe('a card whose type is gone', () => {
     expect(typeDef(c.type)).toMatchObject({ id: 'ct-ghost', name: UNKNOWN_WORD, fields: [], fixed: false })
     expect(findType(c.type)).toBeUndefined()
     expect(typeWord(c.type)).toBe(UNKNOWN_WORD)
-    expect(titleField(c.type)).toBe('title')
     expect(CARD_COLLECTION[c.type]).toBe('cards')
     expect(factsOf(ws.cards, ws).get('c1')).toBeDefined()
   })
@@ -146,9 +145,9 @@ describe("a workspace's own types are its own", () => {
 })
 
 describe('reading the cards', () => {
-  it('M2: a card in its old collection and in `cards` (a move stopped half way) is read once, the copy in `cards`', () => {
-    const cards = cardsFrom({ customer: [{ id: 'c1', pieceId: 'p', title: 'Old', x: 0, y: 0 }] } as never, [{ id: 'c1', type: 'customer', pieceId: 'p', title: 'New', x: 0, y: 0 }])
-    expect(cards.map((c) => [c.id, c.title])).toEqual([['c1', 'New']])
+  it('M2: one of the six is read from `cards` as kept, its fields to the top of the card (D-538 phase 4 step 4.5)', () => {
+    const cards = cardsFrom([{ id: 'c1', type: 'competitor', pieceId: 'p', title: 'Wolt', body: 'n', x: 0, y: 0, values: { regions: ['US'] } }])
+    expect(cards.map((c) => [c.id, c.title, c.notes, c.regions, c.values])).toEqual([['c1', 'Wolt', 'n', ['US'], undefined]])
   })
 
   it("U4 (model): a package says how many of a workspace's own type it holds", () => {

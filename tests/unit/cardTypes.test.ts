@@ -1,7 +1,7 @@
 // The Founder pack (D-499, docs/specs/card-types.md, phase 1 step 1.1) says what the app does with the six today. Until
 // the later steps read the pack instead, the app's own constants are the truth: this holds the pack to each of them.
 import { describe, expect, it } from 'vitest'
-import { ALL_TYPES, CARD_COLLECTION, CARD_TYPES, titleField, type AnyType } from '../../src/model/cards'
+import { ALL_TYPES, CARD_COLLECTION, CARD_TYPES, type AnyType } from '../../src/model/cards'
 import { CARD_PLACEHOLDER } from '../../src/model/cardName'
 import { LINK_KINDS } from '../../src/model/edges'
 import { columnsOf } from '../../src/model/kanbanCards'
@@ -38,7 +38,7 @@ describe('the Founder pack', () => {
       expect([t.collection, t.titleKey, t.notesKey, t.placeholder, t.notesHint], id).toEqual(was[id])
       expect(t.tone).toBe(`var(--type-${id})`)
       expect(t.plural).toBe(`${id}s`)
-      expect([CARD_COLLECTION[id], titleField(id), CARD_TONE[id], CARD_PLACEHOLDER[id]]).toEqual([t.collection, t.titleKey, t.tone, t.placeholder])
+      expect([CARD_COLLECTION[id], CARD_TONE[id], CARD_PLACEHOLDER[id]]).toEqual([t.collection, t.tone, t.placeholder])
     }
   })
 
@@ -118,10 +118,12 @@ describe('the Founder pack', () => {
     expect(templatesFor('deck', new Set(['founder'])).map((t) => JSON.stringify(t.setup().source?.rules ?? []))).toEqual(['[]', '[{"field":"type","values":["feature"]}]', '[{"field":"type","values":["feature","package"]}]'])
   })
 
-  it("lists every type's collection where the workspace is read and exported (written out until phase 2)", () => {
-    const colls = typesInOrder().map((t) => t.collection)
-    expect(WS_COLLECTIONS.filter((c) => colls.includes(c))).toEqual(colls)
-    expect(BUNDLE_COLLECTIONS.filter((c) => colls.includes(c))).toEqual(colls)
+  it('reads and exports every card from `cards`, none from an old collection of its type (D-538 phase 4 step 4.5)', () => {
+    const colls: string[] = typesInOrder().map((t) => t.collection)
+    expect(WS_COLLECTIONS.filter((c) => colls.includes(c))).toEqual([])
+    expect(BUNDLE_COLLECTIONS.filter((c) => colls.includes(c))).toEqual([])
+    expect(WS_COLLECTIONS).toContain('cards')
+    expect(BUNDLE_COLLECTIONS).toContain('cards')
   })
 
   it('knows no type it does not know, and never throws on one (an `unknown type`)', () => {

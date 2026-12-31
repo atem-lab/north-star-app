@@ -23,7 +23,7 @@ import { OpsRefused, type OpError } from '../src/ops/types'
 import { docsOf, toDocs } from '../src/ops/docs'
 import { toChangeDoc } from '../src/model/changeLog'
 import { COMPETITOR_FEATURES } from '../src/model/cardMove'
-import { fromDocs, TYPE_OF_COLLECTION, WS_COLLECTIONS, type Docs, type RawDoc } from '../src/model/fromDocs'
+import { fromDocs, WS_COLLECTIONS, type Docs, type RawDoc } from '../src/model/fromDocs'
 import { stored } from '../tests/unit/fixtures/stored'
 import type { Role } from '../src/data/model'
 import type { AgentWs } from '../src/agent/contract'
@@ -35,9 +35,9 @@ export const PROJECT = 'demo-north-star'
 const FIRESTORE = 'http://127.0.0.1:8080'
 const BASE = `projects/${PROJECT}/databases/(default)/documents`
 
-// What Firestore keeps (functions/src/agent/workspace.ts' STORED): the six's cards are in `cards`, competitors' features in
-// `items`, and the rules refuse their old collections (card-types.md step 2.8).
-const STORED = WS_COLLECTIONS.filter((c) => !Object.hasOwn(TYPE_OF_COLLECTION, c) && c !== COMPETITOR_FEATURES)
+// What Firestore keeps (functions/src/agent/workspace.ts' STORED): every card in `cards`, competitors' features in
+// `items` (card-types.md step 2.8).
+const STORED = WS_COLLECTIONS.filter((c) => c !== COMPETITOR_FEATURES)
 
 export type Emulated = { start: AgentWs; write: Writer; undo: () => Promise<AgentWs>; close: () => void; wid: string; readBody: (id: string) => Promise<DocBody | null> }
 

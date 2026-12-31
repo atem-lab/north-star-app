@@ -12,7 +12,6 @@ import { bytesOf as bytes } from './notes'
 import { findType, typeDef, type CardTypeDef, type TypeField } from './cardTypes'
 import { FACE_LOOKS } from './faceLooks'
 import { norm } from './words'
-import { fromCardsDoc, toCardsDoc } from './cardMove'
 import { BUNDLE_ID, isInstalled } from './installed'
 import { comparesOf, fieldsMax, isOwnTypeId, OWN_FIELD_KINDS, ROW_FIELD_KINDS, pickedFrom, TYPE_TONES, FIELD_PLACES, OWN_LIST, givenFields, storedPlan, letterOf, TYPE_ROLES, ROW_NAME, storedLinks, TYPE_ICONS, type CardTypeDoc } from './ownTypes'
 import { AUTHOR_NAME_MAX, AXIS_NOUN_MAX, BOX_NAMES_MAX, BOX_NAME_MAX, CANVAS_NAME_MAX, FOLDER_NAME_MAX, CATEGORY_MAX, CELL_NOTES_MAX, CELL_TEXT_MAX, CHECKS_MAX, CHECK_MAX, COL_NAME_MAX, CRITERION_MAX, EVIDENCE_TEXT_MAX, FACT_MAX, GLYPH_MAX, KANBAN_COLS_MAX, KICKER_MAX, LABELS_MAX, LIMIT_MAX, REGIONS_MAX, REGION_MAX, TAGS_MAX, TAG_MAX, LABEL_MAX, LINK_LABEL_MAX, LONG_TEXT_MAX, MATRIX_NAME_MAX, PIECE_NAME_MAX, SOURCE_MAX, STEP_LABEL_MAX, TABLE_COL_NAME_MAX, TASK_NOTES_MAX, TASK_TITLE_MAX, TITLE_MAX, UNIT_MAX, URL_MAX, ID_MAX, COL_KEY_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_ASK_MAX, OWN_TYPE_NAME_MAX, OWN_TYPE_OPTION_MAX, OWN_TYPE_OPTIONS_MAX, OWN_TYPES_MAX, OWN_LIST_FIELDS_MAX, PACKAGE_MEMBERS_MAX, CHOICES_MAX, CHOICE_MAX } from './limits'
@@ -88,15 +87,19 @@ const fieldValue = (f: TypeField, v: unknown) =>
   : f.kind === 'long' ? str(v, LONG_TEXT_MAX)
   : str(v, FACT_MAX)
 
-// Read from the type (D-499): its title and notes under their keys; a validation where the rules take one (a type
-// tested with evidence, or one with plan fields); its own fields by kind; its scored list (a feature's criteria).
+// One of Test an idea's six's cards as it is kept in `cards` (D-538 phase 4 step 4.5b), read from its type (D-499):
+// its title, its notes as `body`, its own fields in `values` by kind; a status kept on top before where the rules take
+// one (a type tested with evidence, or one with plan fields), until the move; its scored list (a feature's criteria).
 export function cleanCard(type: AnyType, d: Raw, now: number) {
   const t = typeDef(type)
   const x = num(d.x)
   const y = num(d.y)
   if (x === undefined || y === undefined) return null
+  const given = obj(d.values) ?? {}
+  const values = compact(Object.fromEntries(t.fields.map((f) => [f.key, Object.hasOwn(given, f.key) ? (f.key === 'validation' ? oneOf(given[f.key], VALIDATIONS) : fieldValue(f, given[f.key])) : undefined])))
   return compact({
-    [t.titleKey]: str(d[t.titleKey], TITLE_MAX) ?? '',
+    type,
+    title: str(d.title, TITLE_MAX) ?? '',
     x,
     y,
     tags: tags(d.tags),
@@ -105,9 +108,9 @@ export function cleanCard(type: AnyType, d: Raw, now: number) {
     ...(t.abilities.holds ? { w: size(d.w), h: size(d.h) } : {}),
     // When it last moved to another stage (D-536).
     ...(t.stage ? { stageAt: num(d.stageAt) } : {}),
-    [t.notesKey]: str(d[t.notesKey], LONG_TEXT_MAX),
+    body: str(d.body, LONG_TEXT_MAX),
     ...(t.abilities.status || t.abilities.plan ? { validation: oneOf(d.validation, VALIDATIONS) } : {}),
-    ...Object.fromEntries(t.fields.filter((f) => f.key !== 'validation').map((f) => [f.key, fieldValue(f, d[f.key])])),
+    values: Object.keys(values).length ? values : undefined,
     ...Object.fromEntries(t.lists.filter((l) => l.scored).map((l) => [l.key, criteria(d[l.key])])),
     ...times(d, now),
   })
@@ -275,16 +278,11 @@ function ownValue(f: TypeField, v: unknown): string | number | string[] | undefi
   return num(v) ?? str(v, LONG_TEXT_MAX)
 }
 
-// A card in the one `cards` collection (card-types.md §5.2). One of the six (a moved workspace, step 2.2) is cleaned
-// as its own collection's card is, through the move (cardMove.ts): what cleanCard keeps, in the `cards` shape. A
+// A card in the one `cards` collection (card-types.md §5.2). One of the six by cleanCard, from its type. A
 // workspace's own type: what every card has, its type, and in `values` only its type's fields (`own`, ownTypeDef of
 // the type as it came over), each by its kind; with no such type, nothing.
 export function cleanOwnCard(d: Raw, now: number, own?: CardTypeDef) {
-  if (findType(d.type as string)?.fixed) {
-    const { type, doc } = fromCardsDoc(d)
-    const c = cleanCard(type, { ...doc, id: d.id }, now)
-    return c && toCardsDoc(type, c)
-  }
+  if (isSixId(d.type)) return cleanCard(d.type as AnyType, d, now)
   const x = num(d.x)
   const y = num(d.y)
   if (x === undefined || y === undefined || !isOwnTypeId(d.type as string) || !own || own.id !== d.type) return null

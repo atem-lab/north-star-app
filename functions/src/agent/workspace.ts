@@ -13,13 +13,13 @@
 import { collection, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, where, type DocumentData, type Query, type Unsubscribe } from 'firebase/firestore'
 import type { AgentWs } from '../../../src/agent/contract'
 import type { DocBody } from '../../../src/data/documents'
-import { fromDocs, TYPE_OF_COLLECTION, WS_COLLECTIONS, type Docs, type RawDoc } from '../../../src/model/fromDocs'
+import { fromDocs, WS_COLLECTIONS, type Docs, type RawDoc } from '../../../src/model/fromDocs'
 import { COMPETITOR_FEATURES } from '../../../src/model/cardMove'
 
-// What a workspace keeps in Firestore: all but the six's own collections and competitorFeatures, which live in `cards`
-// and `items` since D-499's move (checked live 2026-12-18, card-types.md step 2.8); the snapshot keeps their names
-// empty and reads the cards back through `cards` and `items`, as the app does (data/workspaceData.ts).
-const STORED = WS_COLLECTIONS.filter((c) => !Object.hasOwn(TYPE_OF_COLLECTION, c) && c !== COMPETITOR_FEATURES)
+// What a workspace keeps in Firestore: all but competitorFeatures, which live in `items` since D-499's move (checked
+// live 2026-12-18, card-types.md step 2.8); every card is in `cards`. The snapshot keeps its name empty and reads the
+// rows back through `items`, as the app does (data/workspaceData.ts).
+const STORED = WS_COLLECTIONS.filter((c) => c !== COMPETITOR_FEATURES)
 import { fromChangeDoc, type ChangeEntry } from '../../../src/model/changeLog'
 import { MAIN } from '../../../src/model/canvases'
 import { CHANGES_READ, MEMBERS_READ } from '../../../src/model/limits'

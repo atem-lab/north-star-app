@@ -3,7 +3,7 @@
 import { GRID } from './grid'
 import { TITLE_MAX } from './limits'
 import { findType, typeDef, typeMap, typesInOrder } from './cardTypes'
-import { GIVEN_KEYS, OWN_CARDS, isOwnTypeId } from './ownTypes'
+import { OWN_CARDS, isOwnTypeId } from './ownTypes'
 export { TITLE_MAX }
 
 // One value of a card's field: text, a number, or several words (D-538's `choices`).
@@ -81,12 +81,12 @@ export type Card = { id: string; type: AnyType; pieceId: string; title: string; 
 // Whether a card is on a plane: its home or one it was brought to (D-281).
 export const isOnPlane = (c: Pick<Card, 'pieceId' | 'planes'>, plane: string) => c.pieceId === plane || !!c.planes?.includes(plane)
 
-// The fields a card's title and notes are stored in (a competitor keeps them as `name` and `notes`): its type's.
-export const titleField = (type: AnyType) => typeDef(type).titleKey
-const notesField = (type: AnyType) => typeDef(type).notesKey
+// Docs of `cards`, every type's (D-538 phase 4 step 4.5b): its title, its notes as `body`, its fields in `values`; one
+// without a plane (`pieceId`) isn't the app's and is left out.
+export type CardDoc = { id: string; type?: string; pieceId?: string; title?: string; x?: number; y?: number; body?: string; createdAt?: number; updatedAt?: number } & CardFields
 
-// Docs from any of the card collections, as cards; one without a plane (`pieceId`) isn't the app's and is left out.
-export type CardDoc = { id: string; type?: string; pieceId?: string; title?: string; name?: string; x?: number; y?: number; body?: string; createdAt?: number; updatedAt?: number } & CardFields
+// One of Test an idea's six's fields (a status, a competitor's regions and profile, a feature's plan) are kept in its
+// `values` as any type's are, and read to the top of its card, where every screen reads them.
 
 // A doc that didn't change (the same object, hooks.ts) gives the same card, so what's drawn from it stays memoised.
 // A card of an own type also asks what its type was given then (`as`): the same doc reads otherwise once that is switched.
@@ -96,7 +96,11 @@ const asOf = (type: AnyType) => givenOf(type).map((f) => f.key).join()
 // Its plan (priority, impact, effort) and its validation, a workspace's own type's from its `values` while the type is
 // given them (D-523, D-525), so what reads a card's plan or status reads every type's alike.
 function ratedOf(type: AnyType, d: CardDoc): Pick<CardFields, 'priority' | 'status' | 'impact' | 'effort' | 'validation'> {
-  if (!isOwnTypeId(type)) return { priority: d.priority, status: d.status, impact: d.impact, effort: d.effort, validation: d.validation }
+  // One of the six's from its values; a status kept on top before (D-538 phase 4 step 4.2) read until the move.
+  if (!isOwnTypeId(type)) {
+    const v = (d.values ?? {}) as Record<string, unknown> as CardFields
+    return { priority: v.priority, status: v.status, impact: v.impact, effort: v.effort, validation: v.validation ?? d.validation }
+  }
   const given = givenOf(type)
   const held = (key: string) => {
     const v = d.values?.[key]
@@ -110,28 +114,30 @@ export function toCards(type: AnyType, docs: CardDoc[]): Card[] {
   return docs.flatMap((d) => {
     const kept = made.get(d)
     if (kept && kept.as === as) return [kept.card]
+    const lifted = (isOwnTypeId(type) ? {} : (d.values ?? {})) as CardFields
     const out: Card[] = d.pieceId
       ? [
           {
             id: d.id,
             type,
             pieceId: d.pieceId,
-            title: ((d as Record<string, unknown>)[titleField(type)] as string | undefined) ?? '',
+            title: d.title ?? '',
             x: d.x ?? 0,
             y: d.y ?? 0,
             tags: d.tags,
-            regions: d.regions,
+            regions: lifted.regions,
             ...ratedOf(type, d),
-            notes: (d as Record<string, unknown>)[notesField(type)] as string | undefined,
-            description: d.description,
-            audience: d.audience,
-            pricing: d.pricing,
-            url: d.url,
+            notes: d.body,
+            description: lifted.description,
+            audience: lifted.audience,
+            pricing: lifted.pricing,
+            url: lifted.url,
             criteria: d.criteria,
             folded: d.folded,
             memberIds: d.memberIds,
             ...(typeof d.w === 'number' && typeof d.h === 'number' ? { w: d.w, h: d.h } : {}),
-            ...(d.values && typeof d.values === 'object' ? { values: d.values } : {}),
+            // One of the six's fields are at the top (`lifted`), never in `values` too.
+            ...(isOwnTypeId(type) && d.values && typeof d.values === 'object' ? { values: d.values } : {}),
             ...(typeof d.stageAt === 'number' ? { stageAt: d.stageAt } : {}),
             ...(typeof d.createdAt === 'number' ? { createdAt: d.createdAt } : {}),
             ...(typeof d.updatedAt === 'number' ? { updatedAt: d.updatedAt } : {}),
@@ -147,13 +153,19 @@ export function toCards(type: AnyType, docs: CardDoc[]): Card[] {
 // toCards reads (`toCards(t, [cardDoc(c)])` gives `c` back, without `planes`/`on`, which come from places); its times
 // (createdAt, updatedAt) when it has them (a doc's server timestamps that aren't numbers yet are left out).
 export function cardDoc(c: Card): CardDoc {
-  const d: Record<string, unknown> = { id: c.id, pieceId: c.pieceId, [titleField(c.type)]: c.title, x: c.x, y: c.y }
-  // What an own type is given is in its `values`, never beside them.
+  const d: Record<string, unknown> = { id: c.id, type: c.type, pieceId: c.pieceId, title: c.title, x: c.x, y: c.y }
+  // What a type is given or has is in its `values`, never beside them: one of the six's from what its card shows.
   const own = isOwnTypeId(c.type)
-  if (own) d.type = c.type
-  for (const k of ['tags', 'validation', 'regions', 'priority', 'status', 'impact', 'effort', 'description', 'audience', 'pricing', 'url', 'criteria', 'folded', 'memberIds', 'w', 'h', 'values', 'stageAt', 'createdAt', 'updatedAt'] as const)
-    if (c[k] !== undefined && !(own && GIVEN_KEYS.includes(k))) d[k] = c[k]
-  if (c.notes !== undefined) d[notesField(c.type)] = c.notes
+  for (const k of ['tags', 'criteria', 'folded', 'memberIds', 'w', 'h', 'stageAt', 'createdAt', 'updatedAt'] as const) if (c[k] !== undefined) d[k] = c[k]
+  if (own && c.values !== undefined) d.values = c.values
+  if (!own) {
+    const values = Object.fromEntries(typeDef(c.type).fields.flatMap((f) => {
+      const v = (c as Record<string, unknown>)[f.key]
+      return v === undefined ? [] : [[f.key, v]]
+    }))
+    if (Object.keys(values).length) d.values = values
+  }
+  if (c.notes !== undefined) d.body = c.notes
   // Read back unchanged, the doc gives this very card (toCards' memo), so a copy of the workspace keeps its objects.
   if (!c.planes && !c.on) made.set(d as CardDoc, { card: c, as: asOf(c.type) })
   return d as CardDoc

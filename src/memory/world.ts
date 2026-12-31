@@ -6,9 +6,7 @@
 // every live one is since D-499's move (checked live 2026-12-18, card-types.md step 2.8): the six's cards in `cards`, a
 // competitor's features in `items`, through the move's own converters (model/cardMove.ts), its doc saying so.
 import { toDocs } from '../ops/docs'
-import { COMPETITOR_FEATURES, ITEMS, toCardsDoc, toItemDoc } from '../model/cardMove'
-import { OWN_CARDS } from '../model/ownTypes'
-import { TYPE_OF_COLLECTION } from '../model/fromDocs'
+import { COMPETITOR_FEATURES, ITEMS, toItemDoc } from '../model/cardMove'
 import type { WorkspaceCtx } from '../data/wsStore'
 import { LESSONS } from '../onboarding/lessons'
 import { RELEASES } from '../onboarding/releases'
@@ -50,11 +48,9 @@ export function docsOf(ws: Omit<WorkspaceCtx, 'canvas'>): Record<string, object>
   const docs: Record<string, object> = { [`workspaces/${wid}`]: without(workspace as unknown as Record<string, unknown>) }
   for (const [coll, byId] of toDocs({ ...ws, canvas: 'main' })) {
     if (coll === 'workspace') continue
-    const type = Object.hasOwn(TYPE_OF_COLLECTION, coll) ? TYPE_OF_COLLECTION[coll] : undefined
     const rows = coll === COMPETITOR_FEATURES
     for (const [id, d] of byId) {
-      if (type) docs[`workspaces/${wid}/${OWN_CARDS}/${id}`] = toCardsDoc(type, without(d))
-      else if (rows) docs[`workspaces/${wid}/${ITEMS}/${id}`] = toItemDoc(without(d))
+      if (rows) docs[`workspaces/${wid}/${ITEMS}/${id}`] = toItemDoc(without(d))
       else docs[coll === 'docBodies' ? `workspaces/${wid}/documents/${id}/content/body` : `workspaces/${wid}/${coll}/${id}`] = without(d)
     }
   }

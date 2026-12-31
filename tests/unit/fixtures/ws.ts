@@ -3,7 +3,8 @@
 // plane (a place), a matrix of competitors × features with cells, a deck stuck to the first plane with tasks, a
 // heading on the canvas, evidence, a competitor's feature and a match. Built as the listeners build it: raw docs
 // (`{ ...data, id }`) through src/model/fromDocs.ts. Every doc is in the shape firestore.rules (and clean.ts) accept.
-import { fromDocs, WS_COLLECTIONS, type Docs, type RawDoc } from '../../../src/model/fromDocs'
+import { fromDocs, type RawDoc } from '../../../src/model/fromDocs'
+import { FIXTURE_COLLECTIONS, kept, type FixtureDocs } from './sixDocs'
 import type { WorkspaceCtx } from '../../../src/data/wsStore'
 import type { OpActor } from '../../../src/ops/types'
 
@@ -60,7 +61,7 @@ export const WORKSPACE = {
 
 // Fresh raw docs every call (tests change them freely).
 export function fixtureDocs(): Docs {
-  const d: Record<string, RawDoc[]> = Object.fromEntries(WS_COLLECTIONS.map((c) => [c, []]))
+  const d: Record<string, RawDoc[]> = Object.fromEntries(FIXTURE_COLLECTIONS.map((c) => [c, []]))
   d.pieces = [
     { id: ID.planeA, kind: 'plane', x: 0, y: 0, w: 960, h: 600, name: 'Customers', ...times },
     { id: ID.planeB, kind: 'plane', x: 1100, y: 0, w: 960, h: 600, name: 'Market', ...times },
@@ -116,13 +117,13 @@ export function fixtureDocs(): Docs {
     { id: ID.task2, pieceId: ID.deck, col: 'doing', order: 1, title: 'Prototype the QR flow', uid: 'u-bob', assignee: 'u-bob', assigneeName: 'Bob', cardId: ID.qr, cardType: 'feature', ...times },
   ]
   // Sorted by id, as Firestore lists them.
-  for (const c of WS_COLLECTIONS) d[c].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  for (const c of FIXTURE_COLLECTIONS) d[c].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   return d as Docs
 }
 
 // The snapshot a workspace route would hold, made from docs (the fixture's unless given).
 export function wsFrom(docs: Docs, workspace: RawDoc = { ...WORKSPACE }): WorkspaceCtx {
-  return { ...fromDocs(docs), wid: WID, workspace: workspace as unknown as WorkspaceCtx['workspace'], canvas: 'main' }
+  return { ...fromDocs(kept(docs)), wid: WID, workspace: workspace as unknown as WorkspaceCtx['workspace'], canvas: 'main' }
 }
 
 export const fixtureWs = () => wsFrom(fixtureDocs())
@@ -200,7 +201,7 @@ export function lensDocs(): Docs {
     { id: `${LENS.table}_${LENS.backlog}_${LENS.cost}`, matrixId: LENS.table, row: LENS.backlog, col: LENS.cost, value: 300, updatedAt: T },
     { id: `${LENS.table}_${LENS.backlog}_${LENS.done}`, matrixId: LENS.table, row: LENS.backlog, col: LENS.done, value: 'yes', updatedAt: T },
   )
-  for (const c of WS_COLLECTIONS) d[c].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  for (const c of FIXTURE_COLLECTIONS) d[c].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   return d
 }
 
@@ -253,7 +254,7 @@ export function taskDocs(): Docs {
     },
     { id: TASKS.task4, pieceId: TASKS.ops, col: 'review', order: 1, title: 'Check the invoices', uid: 'u-bob', createdAt: T, updatedAt: T },
   )
-  for (const c of WS_COLLECTIONS) d[c].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  for (const c of FIXTURE_COLLECTIONS) d[c].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   return d
 }
 

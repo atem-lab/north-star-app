@@ -9,14 +9,13 @@
 // rewrite (a deck without columns, a step without an id, an untrimmed name). So each written doc is checked as it was
 // too: a reference already dangling before isn't the plan's, and a field's shape counts only when the plan changed it.
 import { USE_IDS } from '../model/shapes'
-import { CARD_COLLECTION, CARD_TYPES, type AnyType } from '../model/cards'
-import { matchedList, typeDef, typeCan, typesInOrder, typeWord } from '../model/cardTypes'
+import { CARD_TYPES, type AnyType } from '../model/cards'
+import { matchedList, typeDef, typeCan, typesInOrder } from '../model/cardTypes'
 import { isOwnTypeId, listOf, matchedListOf, OWN_LIST, TYPE_TONES, ROW_NAME, type CardTypeDoc } from '../model/ownTypes'
 import { isInstalled } from '../model/installed'
 import { CANVAS } from '../model/labels'
 import { MAIN } from '../model/canvases'
-import { TYPE_OF_COLLECTION, WS_COLLECTIONS, type RawDoc } from '../model/fromDocs'
-import { fromCardsDoc, toCardsDoc, type StoredCard } from '../model/cardMove'
+import { WS_COLLECTIONS, type RawDoc } from '../model/fromDocs'
 import { isSixId } from '../model/packs/founder'
 import { cleanCanvas, cleanCard, cleanCell, cleanComparison, cleanCompetitorFeature, cleanEdge, cleanEvidence, cleanLabel, cleanPiece, cleanPlace, cleanSpot, cleanTask, type Ids, type Raw } from '../model/clean'
 import type { WorkspaceCtx } from '../data/wsStore'
@@ -174,13 +173,19 @@ export function validate(plans: Plan[], ws: WorkspaceCtx, actor: OpActor): Verdi
   return errors.length ? { ok: false, errors } : { ok: true }
 }
 
-// A field of a doc as its problems name it: one of the six's cards in `cards` by the name its type's cleaner gives it
-// (D-538 phase 4 step 4.5a: `regions`, `priority`… read from its values), or by its path in `values`.
+// A field of a doc as its problems name it: a card's in its `values` by its path (`values.priority`).
 function fieldOf(coll: Coll, d: RawDoc, field: string): unknown {
-  if (coll !== 'cards' || !isSixId(d.type)) return d[field]
-  if (field.startsWith('values.')) return (d.values as Record<string, unknown> | undefined)?.[field.slice(7)]
-  return field in d ? d[field] : fromCardsDoc(d as StoredCard).doc[field]
+  if (coll !== 'cards' || !field.startsWith('values.')) return d[field]
+  return (d.values as Record<string, unknown> | undefined)?.[field.slice(7)]
 }
+
+// A card's doc with its `values` as `values.<key>` fields, so each is checked as a field of its own.
+function flat(d: Record<string, unknown>): Record<string, unknown> {
+  const { values, ...rest } = d
+  if (!values || typeof values !== 'object' || Array.isArray(values)) return d
+  return { ...rest, ...Object.fromEntries(Object.entries(values).map(([k, v]) => [`values.${k}`, v])) }
+}
+const flatOrNull = (d: Record<string, unknown> | null) => (d ? flat(d) : d)
 
 // `field`: the field it's about, when it's one field's.
 type Problem = { message: string; fix: string; field?: string }
@@ -233,8 +238,7 @@ function look(store: DocStore, ws: WorkspaceCtx) {
   const piece = (id: unknown) => (typeof id === 'string' ? docAt(store, 'pieces', id) : undefined)
   const cardType = (id: unknown): AnyType | undefined => {
     if (typeof id !== 'string') return undefined
-    for (const [coll, t] of Object.entries(TYPE_OF_COLLECTION)) if (store.get(coll as Coll)?.has(id)) return t
-    // A card of a workspace's own type (D-502) says its type.
+    // Every card says its type (D-538 phase 4 step 4.5: all in `cards`).
     const own = store.get('cards')?.get(id)
     return own && typeof own.type === 'string' ? (own.type as AnyType) : undefined
   }
@@ -249,16 +253,10 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
   const refs: Problem[] = []
   const has = look(store, ws)
   const ref = (message: string, fix: string) => refs.push({ message, fix })
-  // One of the six's cards as every card is kept (D-538 phase 4 step 4.5a): checked as its own collection's doc was, by
-  // its type's cleaner, what isn't a key it keeps (at the top or in `values`) refused first.
+  // One of the six's cards, kept in `cards` as every card is (D-538 phase 4 step 4.5): checked by its type's cleaner,
+  // field by field, its `values` too (`values.<key>`).
   const six = coll === 'cards' && isSixId(d.type)
-  const raw = (six ? { ...fromCardsDoc(d as StoredCard).doc, id: d.id } : d) as Raw
-  if (six) {
-    const back = toCardsDoc(d.type as AnyType, raw as StoredCard)
-    for (const k of Object.keys(d)) if (k !== 'id' && !(k in back)) problems.push({ field: k, message: `a ${typeWord(d.type as AnyType).toLowerCase()} has no ${k}`, fix: 'put its fields in values, its notes in body' })
-    const kept = (back.values ?? {}) as Record<string, unknown>
-    for (const k of Object.keys((d.values ?? {}) as object)) if (!(k in kept)) problems.push({ field: `values.${k}`, message: `a ${typeWord(d.type as AnyType).toLowerCase()} has no field ${k}`, fix: `its fields: ${typeDef(d.type as AnyType).fields.map((f) => f.key).join(', ') || 'none'}` })
-  }
+  const raw = (six ? flat(d) : d) as Raw
   // Ids a setup names that aren't there (cleanPiece asks through these).
   const missing: string[] = []
   const ids: Ids = {
@@ -281,11 +279,11 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
       return undefined
     },
   }
-  const cardColl = TYPE_OF_COLLECTION[coll] ?? (six ? (d.type as AnyType) : undefined)
+  const cardColl = six ? (d.type as AnyType) : undefined
   let cleaned: Record<string, unknown> | null | undefined
   let kept: Record<string, 'string' | 'number' | 'strings'> = {}
   const now = 0
-  if (cardColl) ((cleaned = cleanCard(cardColl, raw, now)), (kept = KEPT.card))
+  if (cardColl) ((cleaned = flatOrNull(cleanCard(cardColl, d, now))), (kept = KEPT.card))
   else if (coll === 'labels') ((cleaned = cleanLabel(raw, now)), (kept = KEPT.labels))
   else if (coll === 'pieces') ((cleaned = cleanPiece(raw, now, ids)), (kept = KEPT.pieces))
   else if (coll === 'edges') ((cleaned = cleanEdge(raw)), (kept = KEPT.edges))
@@ -416,11 +414,7 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
     plane(d.pieceId, 'its plane')
     if (Array.isArray(d.memberIds)) for (const m of d.memberIds) card(m, undefined, 'member')
   }
-  // (One of the six's in `cards` is checked just above, once.)
-  if (cardColl && coll !== 'cards') {
-    plane(d.pieceId, 'its plane')
-    if (Array.isArray(d.memberIds)) for (const m of d.memberIds) card(m, undefined, 'member')
-  } else if (coll === 'labels') {
+  if (coll === 'labels') {
     if (d.pieceId !== CANVAS) plane(d.pieceId, 'its plane')
     if (d.canvasId !== undefined && !has.canvas(d.canvasId)) ref(`canvas ${String(d.canvasId)} isn't in the workspace`, 'use an existing canvas id (or leave canvasId out for the first)')
     if (d.canvasId !== undefined && d.pieceId !== CANVAS) ref('only text on the canvas has a canvasId (text on a plane goes with its plane)', 'leave canvasId out')
@@ -467,7 +461,7 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
     plane(d.planeId, 'its plane')
     card(d.cardId, d.type, 'its card')
     if (d.id !== `${String(d.planeId)}_${String(d.cardId)}`) ref(`a place's id is <planeId>_<cardId>, not ${d.id}`, `use ${String(d.planeId)}_${String(d.cardId)}`)
-    const home = has.cardType(d.cardId) && (docAt(store, 'cards', String(d.cardId)) ?? docAt(store, CARD_COLLECTION[has.cardType(d.cardId)!] as Coll, String(d.cardId)))
+    const home = docAt(store, 'cards', String(d.cardId))
     if (home && home.pieceId === d.planeId) ref('the card is already at home on that plane', 'leave the place out')
   } else if (coll === 'tasks') {
     const p = has.piece(d.pieceId)
@@ -483,7 +477,7 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
 }
 
 function hintFor(coll: Coll, type?: AnyType): string {
-  if (type) return `a card needs x and y (numbers) and a ${typeDef(type).titleKey}; ${CARD_TYPES.join(', ')} and package each have their own fields`
+  if (type) return `a card needs x and y (numbers) and a title, its fields in values: ${typeDef(type).fields.map((f) => f.key).join(', ') || 'none'}; ${CARD_TYPES.join(', ')} and package each have their own`
   switch (coll) {
     case 'labels':
       return 'text needs x and y; a section also w and h'

@@ -29,7 +29,8 @@ import {
   type Bundle,
   type Ids,
 } from '../io/bundle'
-import { ALL_TYPES, CARD_COLLECTION, type AnyType } from './cards'
+import { type AnyType } from './cards'
+import { isSixId } from '../model/packs/founder'
 import { matchedList, typeCan } from '../model/cardTypes'
 import { CANVAS } from './labels'
 import { MAIN } from './canvases'
@@ -43,8 +44,7 @@ import { placeId } from '../model/placement'
 import { comparisonId, isFileKind } from '../model/shapes'
 import { cellKey } from '../model/matrix'
 import { ID_MAX, OWN_LIST_ROWS_MAX, OWN_TYPES_PER_BATCH, PACKAGE_MEMBERS_MAX } from '../model/limits'
-import { COMPETITOR_FEATURES, ITEMS, toCardsDoc, toItemDoc } from '../model/cardMove'
-import { TYPE_OF_COLLECTION } from '../model/fromDocs'
+import { COMPETITOR_FEATURES, ITEMS, toItemDoc } from '../model/cardMove'
 import { isOwnTypeId, OWN_CARDS, OWN_LIST, ownTypeDef, type CardTypeDoc } from '../model/ownTypes'
 import { cleanInstalled, cleanListRow, rowOurs, type Raw } from '../model/clean'
 import { newestShot, shotType, type Shot } from '../model/shots'
@@ -73,8 +73,9 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
   const cardIds = new Map<string, { id: string; type: AnyType | 'competitorFeature' }>()
   // A card comes over when it can be read and its plane is in the file (D-187); only then has it a new id, so nothing that
   // names it (a row, a member, a link, evidence) is written for a card that isn't.
-  for (const type of ALL_TYPES)
-    for (const d of bundle[CARD_COLLECTION[type] as 'customers']) if (pieceIds.has(d.pieceId as string) && cleanCard(type, d, now)) cardIds.set(d.id, { id: doc(col(CARD_COLLECTION[type])).id, type })
+  // Test an idea's six's first (in `cards`, as every card, D-538 phase 4 step 4.5; an older file's read into it).
+  const six = (bundle.cards ?? []).filter((d) => isSixId(d.type))
+  for (const d of six) if (pieceIds.has(d.pieceId as string) && cleanCard(d.type as AnyType, d, now)) cardIds.set(d.id, { id: doc(col('cards')).id, type: d.type as AnyType })
   for (const d of bundle.competitorFeatures) cardIds.set(d.id, { id: doc(col('competitorFeatures')).id, type: 'competitorFeature' })
   // A workspace's own types keep their ids (`ct-…`, their names), each once, at most as many as a workspace holds;
   // their cards get new ones and keep only their type's fields (D-502).
@@ -86,7 +87,8 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
     const type = ownTypes.get(String(d.type))
     return type && pieceIds.has(d.pieceId as string) ? cleanOwnCard(d, now, type) : null
   }
-  for (const d of bundle.cards ?? []) if (ownCard(d)) cardIds.set(d.id, { id: doc(col('cards')).id, type: d.type as AnyType })
+  const mine = (bundle.cards ?? []).filter((d) => !isSixId(d.type))
+  for (const d of mine) if (ownCard(d)) cardIds.set(d.id, { id: doc(col('cards')).id, type: d.type as AnyType })
   // The bundles installed (D-538) keep their ids, naming only the types that came over (or the app's own).
   for (const d of bundle.bundles ?? []) {
     const record = cleanInstalled(d, now, uid, (t) => ownTypes.has(t) || !isOwnTypeId(t))
@@ -150,22 +152,21 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
 
   // Cards written, with their home: a place needs its card here, on another plane than that.
   const homes = new Map<string, string>()
-  for (const type of ALL_TYPES) {
-    for (const d of bundle[CARD_COLLECTION[type] as 'customers']) {
-      const fields = cleanCard(type, d, now)
-      const on = ids.piece(d.pieceId)
-      if (!fields || !on) {
-        skipped++
-        continue
-      }
-      // A package's members (D-239) that came over: of a type that holds cards.
-      const members = typeCan(type, 'holds') && { memberIds: (Array.isArray(d.memberIds) ? d.memberIds : []).flatMap((m) => ids.card(m)?.id ?? []).slice(0, PACKAGE_MEMBERS_MAX) }
-      writes.push([doc(col(CARD_COLLECTION[type]), cardIds.get(d.id)!.id), { ...fields, pieceId: on, ...members }])
-      homes.set(cardIds.get(d.id)!.id, on)
+  for (const d of six) {
+    const type = d.type as AnyType
+    const fields = cleanCard(type, d, now)
+    const on = ids.piece(d.pieceId)
+    if (!fields || !on) {
+      skipped++
+      continue
     }
+    // A package's members (D-239) that came over: of a type that holds cards.
+    const members = typeCan(type, 'holds') && { memberIds: (Array.isArray(d.memberIds) ? (d.memberIds as unknown[]) : []).flatMap((m) => ids.card(m)?.id ?? []).slice(0, PACKAGE_MEMBERS_MAX) }
+    writes.push([doc(col('cards'), cardIds.get(d.id)!.id), { ...fields, pieceId: on, ...members }])
+    homes.set(cardIds.get(d.id)!.id, on)
   }
 
-  for (const d of bundle.cards ?? []) {
+  for (const d of mine) {
     const fields = ownCard(d)
     const on = ids.piece(d.pieceId)
     if (!fields || !on) {
@@ -462,8 +463,6 @@ function asMoved([ref, fields]: Write): Write {
   const coll = ref.parent.id
   const ws = ref.parent.parent
   if (!ws) return [ref, fields]
-  const type = TYPE_OF_COLLECTION[coll]
-  if (type) return [doc(collection(db(), ws.path, OWN_CARDS), ref.id), toCardsDoc(type, fields as Record<string, unknown>)]
   if (coll === COMPETITOR_FEATURES) return [doc(collection(db(), ws.path, ITEMS), ref.id), toItemDoc(fields as Record<string, unknown>)]
   return [ref, fields]
 }

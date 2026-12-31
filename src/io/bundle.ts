@@ -6,8 +6,8 @@
 // Version 2 (D-246); files from before it (version 1, North Star 1.0) are refused (D-248).
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { str } from '../model/clean'
-import { findType } from '../model/cardTypes'
-import { FEATURE_LIST, fromCardsDoc, fromItemDoc } from '../model/cardMove'
+import { FEATURE_LIST, fromItemDoc, toCardsDoc } from '../model/cardMove'
+import type { AnyType } from '../model/cards'
 import { OWN_LIST } from '../model/ownTypes'
 import type { BundleDocument, Raw } from '../model/clean'
 export type { BundleDocument, Raw } from '../model/clean'
@@ -18,12 +18,6 @@ export const BUNDLE_VERSION = 2
 // Every content collection, as stored.
 export const BUNDLE_COLLECTIONS = [
   'pieces',
-  'customers',
-  'problems',
-  'competitors',
-  'ideas',
-  'features',
-  'packages',
   'competitorFeatures',
   'comparisons',
   'edges',
@@ -37,7 +31,7 @@ export const BUNDLE_COLLECTIONS = [
   'pieceSpots',
   // Folders of documents (D-415); a file without them has its documents at the top.
   'folders',
-  // A workspace's own card types and their cards (D-502); a file without them has none.
+  // A workspace's own card types (D-502), and every card, Test an idea's six's too (D-538 phase 4 step 4.5).
   'cardTypes',
   'cards',
   // A moved workspace's list rows (D-499 step 2.5): a competitor's features go back to theirs, so only a workspace's own
@@ -73,34 +67,25 @@ export function makeBundle(workspace: { name: string; description?: string; uses
   for (const c of BUNDLE_COLLECTIONS) bundle[c] = data[c]
   // A type's maker is a person's id: it stays in the workspace (an import makes the type the importer's).
   bundle.cardTypes = (data.cardTypes ?? []).map(({ createdBy: _, ...d }) => d as Raw)
-  return sixInOwnCollections(bundle)
+  return rowsInOwnCollection(bundle)
 }
 
-// The file keeps the six in their own collections, and a competitor's features in theirs, whichever way the workspace
-// keeps them (D-499 phase 2, steps 2.4 and 2.5):
-// a `cards` doc of one of the six goes back to its type's collection through the move (cardMove.ts), so a moved
-// workspace exports the same file, and a file holding them in `cards` imports the same. A workspace's own types stay
-// in `cards`.
-function sixInOwnCollections<B extends Record<BundleCollection, Raw[]>>(bundle: B): B {
-  const own: Raw[] = []
-  const back: Partial<Record<BundleCollection, Raw[]>> = {}
-  for (const d of bundle.cards ?? []) {
-    const t = findType(d.type as string)
-    if (!t?.fixed) own.push(d)
-    else {
-      const coll = t.collection as BundleCollection
-      back[coll] = [...(back[coll] ?? []), { ...fromCardsDoc(d).doc, id: d.id } as Raw]
-    }
-  }
-  // A competitor's features kept as `items` go back to `competitorFeatures` the same way (step 2.5).
+// The file keeps a competitor's features in theirs, whichever way the workspace keeps them (D-499 step 2.5): kept as
+// `items`, they go back to `competitorFeatures` through the move (cardMove.ts). A workspace's own types' list rows
+// (phase 4.2) stay in `items`. Every card is in `cards`, as kept.
+function rowsInOwnCollection<B extends Record<BundleCollection, Raw[]>>(bundle: B): B {
   const rows = (bundle.items ?? []).filter((d) => d.list === FEATURE_LIST).map((d) => ({ ...fromItemDoc(d), id: d.id }) as Raw)
-  // A workspace's own types' list rows (phase 4.2) stay in `items`, as kept.
   const listRows = (bundle.items ?? []).filter((d) => d.list === OWN_LIST)
-  if (own.length === (bundle.cards ?? []).length && listRows.length === (bundle.items ?? []).length) return bundle
-  const out = { ...bundle, cards: own, items: listRows }
-  for (const [c, list] of Object.entries(back) as [BundleCollection, Raw[]][]) out[c] = [...(bundle[c] ?? []), ...list]
-  if (rows.length) out.competitorFeatures = [...(bundle.competitorFeatures ?? []), ...rows]
-  return out
+  if (listRows.length === (bundle.items ?? []).length) return bundle
+  return { ...bundle, items: listRows, competitorFeatures: [...(bundle.competitorFeatures ?? []), ...rows] }
+}
+
+// Test an idea's six as files made before D-538 phase 4 step 4.5 keep them: each in its own collection, in its old
+// shape. Read, they join `cards` through the move (cardMove.ts' toCardsDoc), so an import reads one shape.
+const SIX_IN_FILES: Record<string, AnyType> = { customers: 'customer', problems: 'problem', competitors: 'competitor', ideas: 'idea', features: 'feature', packages: 'package' }
+function sixInCards(bundle: Bundle, b: Partial<Record<string, unknown>>): Bundle {
+  const old = Object.entries(SIX_IN_FILES).flatMap(([c, type]) => docs(b[c]).map(({ id, ...d }) => ({ ...toCardsDoc(type, d), id }) as Raw))
+  return old.length ? { ...bundle, cards: [...old, ...bundle.cards] } : bundle
 }
 
 export function zipBundle(bundle: Bundle): Blob {
@@ -155,7 +140,7 @@ export async function readBundle(file: File): Promise<Bundle> {
     files,
   } as Bundle
   for (const c of BUNDLE_COLLECTIONS) bundle[c] = docs(b[c])
-  return sixInOwnCollections(bundle)
+  return rowsInOwnCollection(sixInCards(bundle, b as Partial<Record<string, unknown>>))
 }
 
 // ---- Cleaning (every clean* below) lives in src/model/clean.ts, without Firebase (S3); re-exported here.

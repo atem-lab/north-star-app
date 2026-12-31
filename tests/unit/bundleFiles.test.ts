@@ -18,6 +18,20 @@ describe('files in a bundle', () => {
     expect(JSON.stringify(back.documents)).not.toContain('137,80')
   })
 
+  // D-538 phase 4 step 4.5: a file made before keeps Test an idea's six in their own collections; read, they are in
+  // `cards` as kept, and an export keeps them there.
+  it("an older file's six come back in cards; an export keeps every card there", async () => {
+    const old = { ...makeBundle({ name: 'Old' }, empty, []), customers: [{ id: 'c1', pieceId: 'p', title: 'Shops', x: 0, y: 0, validation: 'testing' }], competitors: [{ id: 'k1', pieceId: 'p', name: 'Wolt', notes: 'n', regions: ['US'], x: 0, y: 0 }] }
+    const back = await readBundle(new File([await zipBundle(old as never).arrayBuffer()], 'old.zip'))
+    expect(back.cards).toEqual([
+      { id: 'c1', type: 'customer', pieceId: 'p', title: 'Shops', x: 0, y: 0, values: { validation: 'testing' } },
+      { id: 'k1', type: 'competitor', pieceId: 'p', title: 'Wolt', body: 'n', x: 0, y: 0, values: { regions: ['US'] } },
+    ])
+    expect(back).not.toHaveProperty('customers')
+    const again = makeBundle({ name: 'New' }, { ...empty, cards: back.cards }, [])
+    expect(again.cards).toEqual(back.cards)
+  })
+
   it("a file's document keeps what the rules take", () => {
     const clean = cleanFileDocument(
       { id: 'd1', kind: 'pdf', title: ' Plan ', contentType: 'application/pdf', size: 2048, pages: 3, uid: 'someone', path: 'workspaces/x/documents/d1/plan.pdf', file: 'files/d1/plan.pdf', thumb: 'files/d1/thumb.webp', folderId: 'f1', shared: true, createdAt: 1, updatedAt: 2 },
