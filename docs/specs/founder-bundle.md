@@ -312,7 +312,12 @@ The steps, each committed alone, the rules tested and the deploy and the live mo
    six's type docs where it tests an idea or has their cards; a tested card's top `validation` into `values`; a
    competitor's rows' matches from `comparisons` to `ours`. Idempotent; a dry run that counts, the emulators, a copy,
    then live, each asked; `--back` undoes it. Then the rules' old halves go (`packType`/`packValues`, a status on top,
-   the comparisons' match), and the file fallback of step 4.
+   the comparisons' match), and the file fallback of step 4. (**Script built 2026-12-31**, tested on the emulators,
+   `npm run test:move-six` 9/9: a workspace that tests an idea gets the record and all six, one that doesn't only the
+   types it has cards of; a status already in `values` wins over the top one, as the app reads it; a row's own `ours`
+   wins over its comparison's; a comparison's match to no row goes; each write only if its doc is as read; a journal
+   per run that `--back` undoes, leaving a doc changed since as it is. Next, each asked: a dry run on live, the move on
+   a copy of live on the emulators, then live.)
 
 **Phase 5, later, its own plan:** §6.
 

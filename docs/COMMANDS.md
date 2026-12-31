@@ -4,6 +4,10 @@ Every npm script worth knowing, in full: what it does, its flags, how long it ta
 CLAUDE.md lists them one line each and points here.
 
 - `npm run dev` (real Firebase, http://localhost:5288, set in `vite.config.ts`), `npm run dev:emu` + `npm run emulators` (local, test users; builds and runs the functions too)
+- `npm run test:move-six`: the move of D-538 phase 4 step 5 (scripts/move-six.mjs) on the Firestore and RTDB emulators
+  (about half a minute). The script itself: `node scripts/move-six.mjs --workspace <wid> | --all [--go] [--live]`, a
+  dry run unless `--go`, the emulators unless `--live` (asked first, D-322); a run that writes keeps a journal in
+  .demo/move-six/, which `--back <journal>` undoes.
 - `npm run test:rules`: run after any change to `firestore.rules` / `database.rules.json`, then ask the user before
   `npm run deploy:rules` (D-322; storage-less until Blaze, `deploy:storage` apart)
 - `npm run check:gallery`: every component in a covered folder has its `X.gallery.tsx`, and the gallery stays out of
