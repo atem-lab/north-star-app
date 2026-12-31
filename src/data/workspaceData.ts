@@ -82,12 +82,13 @@ function useSame<T>(list: T[]): T[] {
 // The workspace's own types are what the screen asks (cardTypes.ts' registry): this workspace's whole list, told
 // before anything under it draws (a type renamed is drawn renamed in the same pass), replacing what it told before;
 // forgotten when it closes, so the next workspace never sees them. Told again after a mount (dev mounts twice).
-// With them, which of the Founder bundle's six it shows (D-530): by its use cases, and each that still has cards.
-function useShownTypes(defs: readonly CardTypeDef[], uses: unknown, cards: readonly { type?: unknown }[]) {
+// With them, which of Test an idea's six it shows (model/uses.ts' sixShown): those it holds, those with cards.
+function useShownTypes(defs: readonly CardTypeDef[], docs: readonly { id: string }[], uses: unknown, cards: readonly { type?: unknown }[]) {
   const me = useRef({}).current
-  const key = [...usesOf({ uses }), '|', ...new Set(cards.map((c) => String(c.type)))].sort().join(' ')
+  const here = [...docs.map((d) => d.id), ...cards.map((c) => String(c.type))]
+  const key = [...usesOf({ uses }), '|', ...new Set(here)].sort().join(' ')
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the key says all the set is made from
-  const six = useMemo(() => sixShown(usesOf({ uses }), new Set(cards.map((c) => String(c.type))), founderPack()), [key])
+  const six = useMemo(() => sixShown(usesOf({ uses }), new Set(here), founderPack()), [key])
   showOwnTypes(defs, me, six)
   useLayoutEffect(() => {
     showOwnTypes(defs, me, six)
@@ -166,7 +167,7 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
   const ownCards = useWorkspaceCollection<CardDoc>(wid, OWN_CARDS)
   const ownTypes = ownTypesFrom(typeDocs.data as RawDoc[])
   const wsDoc = useDoc<Workspace>(`workspaces/${wid}`)
-  useShownTypes(ownTypes, wsDoc.data?.uses, ownCards.data as { type?: unknown }[])
+  useShownTypes(ownTypes, typeDocs.data as { id: string }[], wsDoc.data?.uses, ownCards.data as { type?: unknown }[])
   // What its money fields count in (D-536), told before anything under it draws, as its types are.
   showCurrency(wsDoc.data?.currency)
   const labelDocs = useWorkspaceCollection<Omit<Label, 'id'>>(wid, 'labels')

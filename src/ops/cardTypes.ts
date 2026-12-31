@@ -359,7 +359,7 @@ export function updateCardType(ctx: OpCtx, args: UpdateCardTypeArgs): Plan {
     const later = Object.keys(args).filter((k) => !SIX_CHANGES.includes(k))
     if (later.length) refuse(UPDATE, `${had.name} is one of Test an idea's six: only its words and look change for now (not ${later.join(', ')})`, 'change its name, plural, meaning, colour, sign or wide cards')
   }
-  if (!had) refuse(UPDATE, `${String(args.type)} isn't a card type of this workspace`, isOwnTypeId(args.type) ? 'make it first with create_card_type' : "the Founder bundle's six can't be changed; a workspace's own type's id starts with ct-")
+  if (!had) refuse(UPDATE, `${String(args.type)} isn't a card type of this workspace`, isOwnTypeId(args.type) ? 'make it first with create_card_type' : "a workspace's own type's id starts with ct-")
   if ('fields' in (args as Record<string, unknown>)) refuse(UPDATE, 'fields are changed by steps, not as a list', 'name each field by its key: add, rename, drop, turn, place, choices, order')
   const patch: Record<string, unknown> = {}
   if (args.name !== undefined) {
@@ -840,8 +840,10 @@ const DROP = 'delete_card_type'
 // Deletes a workspace's own type that no card is of (§5.3); one with cards is refused with how many, to be changed or
 // deleted first. One undo step.
 export function deleteCardType(ctx: OpCtx, args: { type: string }): Plan {
+  // Test an idea's six go only with their bundle, as Bundles offers (D-538 phase 4 step 4.5c).
+  if (isSixId(args.type)) refuse(DROP, `${String(args.type)} is one of Test an idea's six`, 'they go when Test an idea is taken out, each with no cards')
   const had = (ctx.ws.cardTypes ?? []).find((t) => t.id === args.type)
-  if (!had) refuse(DROP, `${String(args.type)} isn't a card type of this workspace`, "the Founder bundle's six stay; a workspace's own type's id starts with ct-")
+  if (!had) refuse(DROP, `${String(args.type)} isn't a card type of this workspace`, "a workspace's own type's id starts with ct-")
   const n = ctx.ws.cards.filter((c) => c.type === had.id).length
   if (n) refuse(DROP, `${n} card${n === 1 ? ' is' : 's are'} ${had.name}`, 'delete them first, or give them another type')
   // The other types' links to it go with it, so undo brings both back.

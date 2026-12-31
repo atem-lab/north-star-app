@@ -13,6 +13,10 @@ export const USES: readonly UseCase[] = [
   { id: 'sell', name: 'Sell', line: 'Companies, deals, and why they say no.', bundle: 'sales' },
 ]
 
+// The name a type's bundle (packs/index.ts' `bundleOf`) is shown by, as Bundles names it (D-530: the `+` menu's heads;
+// D-538 phase 4 step 4.5c); a type in none was made here.
+export const bundleName = (bundle: string | undefined): string => USES.find((u) => u.bundle === bundle)?.name ?? 'Made here'
+
 // A workspace's use cases as read: the known ones, each once, in the list's order. A workspace made before use cases
 // (no `uses`) was for testing an idea: the six were always there.
 export function usesOf(w: { uses?: unknown } | null | undefined): UseId[] {
@@ -21,8 +25,10 @@ export function usesOf(w: { uses?: unknown } | null | undefined): UseId[] {
   return USE_IDS.filter((id) => given.includes(id))
 }
 
-// Which of the Founder bundle's six a workspace shows: all while it tests an idea, else each that still has cards
-// there (a card is never left with no type to read).
-export function sixShown(uses: readonly UseId[], typesWithCards: ReadonlySet<string>, six: readonly { id: string }[]): Set<string> {
-  return new Set(six.filter((t) => uses.includes('idea') || typesWithCards.has(t.id)).map((t) => t.id))
+// Which of Test an idea's six a workspace shows (D-538 phase 4 step 4.5c): each it holds as a type of its own (what
+// installing it writes, read with the first things; taking it out deletes those with no cards), each that still has
+// cards there (a card is never left with no type to read), and all six where its use cases say it tests an idea and
+// nothing was written yet (a workspace from before step 4.3, until step 5's move writes them).
+export function sixShown(uses: readonly UseId[], here: ReadonlySet<string>, six: readonly { id: string }[]): Set<string> {
+  return new Set(six.filter((t) => here.has(t.id) || uses.includes('idea')).map((t) => t.id))
 }

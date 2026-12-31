@@ -302,7 +302,12 @@ The steps, each committed alone, the rules tested and the deploy and the live mo
         `CARD_COLLECTION`, `TYPE_OF_COLLECTION`, `fixed`, `collection`, `titleKey`, `notesKey`; a v1 import still
         converts through `toCardsDoc`.
       - c. **The switch and the words:** `uses` stops switching the six (the installed record does), `app` goes from the
-        bundle file, Bundles and the map say no Founder-only words.
+        bundle file, Bundles and the map say no Founder-only words. (**Built 2026-12-31:** a workspace shows each of
+        the six it holds as a type (what installing writes, read with the first things, not the record, which comes
+        after) or has cards of; `uses` only for a workspace not moved yet, until step 5. The six's own file says whose
+        they are (`sixOf`), so founder.json lists none. The `+` menu's heads and the map name a type's bundle as
+        Bundles does (`Test an idea`, `Build and ship`…, model/uses.ts' `bundleName`); `delete_card_type` refuses one
+        of the six, which go only with their bundle. check:bundle on a clean copy: nothing grew.)
 5. **The move** (scripts/move-six.mjs, admin SDK), after step 4 is live: per workspace, Test an idea's record and the
    six's type docs where it tests an idea or has their cards; a tested card's top `validation` into `values`; a
    competitor's rows' matches from `comparisons` to `ours`. Idempotent; a dry run that counts, the emulators, a copy,

@@ -2,7 +2,7 @@
 // workspace's start (data/startWith.ts, the workspaces page's `packs` part) brings only this.
 import type { BundleData } from '../bundles/format'
 import { cleanCardType } from '../model/clean'
-import { sixDocs } from '../model/packs/founder'
+import { sixDocs, sixOf } from '../model/packs/founder'
 import type { Write } from './types'
 
 // The app's six a bundle is (Test an idea's, D-538 phase 4 step 4.3), written as its file has them where the
@@ -11,7 +11,7 @@ export function appTypeWrites(had: readonly { id: string }[], bundles: readonly 
   const here = new Set(had.map((t) => t.id))
   return bundles.flatMap((b) =>
     sixDocs()
-      .filter((d) => b.app?.includes(d.id) && !here.has(d.id))
+      .filter((d) => sixOf(b.id).includes(d.id) && !here.has(d.id))
       .flatMap((d): Write[] => {
         const doc = cleanCardType({ ...d, bundle: b.id }, now)
         return doc ? [{ coll: 'cardTypes', id: d.id, set: { ...doc, createdBy: uid } }] : []

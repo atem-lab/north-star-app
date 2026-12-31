@@ -11,6 +11,7 @@ import { counterIds } from '../../src/ops/newId'
 import { buildBatch } from '../../src/ops/registry'
 import { OpsRefused, type OpCtx } from '../../src/ops/types'
 import { ALICE, fixtureDocs, T, wsFrom, WORKSPACE } from './fixtures/ws'
+import { keysOfBundle } from '../../src/model/packs/founder'
 
 const keys = (kind: 'matrix' | 'table' | 'deck', installed: string[]) => templatesFor(kind, new Set(installed)).map((t) => t.key)
 const ctxOf = (uses?: string[]): OpCtx => ({ ws: wsFrom(fixtureDocs(), { ...WORKSPACE, ...(uses ? { uses } : {}) }), actor: ALICE, now: T + 1000, newId: counterIds('new') })
@@ -85,7 +86,7 @@ describe("a bundle's setups", () => {
   })
 
   it('a setup that names a type the bundle can’t reach, or is not one, is said, never mended', () => {
-    const keysOf = new Map(NORTH_STAR_BUNDLES.map((b) => [b.id, [...b.types.map((t) => t.key), ...(b.app ?? [])]]))
+    const keysOf = new Map(NORTH_STAR_BUNDLES.map((b) => [b.id, keysOfBundle(b)]))
     const base = { id: 'events', version: '0.1', owner: 'northstar', name: 'Events', line: 'Venues and who comes.', types: [{ key: 'venue', name: 'Venue', tone: 'sand' }] }
     expect(checkBundle({ ...base, setups: [{ key: 'v', kind: 'deck', name: 'venues', hint: 'by stage', deck: { types: ['venue'], colField: 'status' } }] }, keysOf).problems).toEqual([])
     expect(

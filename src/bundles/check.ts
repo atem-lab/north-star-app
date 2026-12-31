@@ -6,6 +6,8 @@ import { OWN_TYPE_ID_MAX, OWN_TYPE_MEANING_MAX, OWN_TYPE_NAME_MAX, OWN_TYPES_PER
 import { BUNDLE_ID, BUNDLE_VERSION_FORM } from '../model/installed'
 import type { CardTypeDoc } from '../model/ownTypes'
 import { appTypes, BUNDLE_OWNERS, typeDocsOf, type BundleData } from './format'
+import { sixOf } from '../model/packs/founder'
+import { ALL_TYPES } from '../model/cards'
 import { SKILL_METHODS, SKILL_REACH, SKILL_READS, type BundleSkills } from './skills'
 import { SETUP_KINDS } from './setups'
 import { SCALES } from '../model/scales'
@@ -109,7 +111,7 @@ export function checkBundle(raw: unknown, others: ReadonlyMap<string, readonly s
   const problems: string[] = []
   if (!isObj(raw)) return { bundle: null, problems: ['a bundle is an object'] }
   const said = (ok: boolean, what: string) => ok || problems.push(what)
-  const known = new Set(['id', 'version', 'owner', 'name', 'line', 'needs', 'app', 'types', 'words', 'setups'])
+  const known = new Set(['id', 'version', 'owner', 'name', 'line', 'needs', 'types', 'words', 'setups'])
   for (const k of Object.keys(raw)) said(known.has(k), `"${k}" is not part of a bundle`)
   said(typeof raw.id === 'string' && BUNDLE_ID.test(raw.id), 'its id is a short name in small letters, digits and dashes')
   said(typeof raw.version === 'string' && BUNDLE_VERSION_FORM.test(raw.version), 'its version is two numbers, as 1.0')
@@ -120,12 +122,11 @@ export function checkBundle(raw: unknown, others: ReadonlyMap<string, readonly s
   if (!Array.isArray(needs) || needs.some((n) => typeof n !== 'string' || n === raw.id)) problems.push('needs lists other bundles by id')
   const needed = Array.isArray(needs) ? needs.filter((n): n is string => typeof n === 'string') : []
   for (const n of needed) said(others.has(n), `it needs ${n}, which isn't a bundle here`)
-  const app = raw.app === undefined ? [] : raw.app
-  if (!Array.isArray(app) || app.some((a) => !appTypes().includes(a as string)) || new Set(app).size !== app.length)
-    problems.push(`app lists the app's own types, each once: ${appTypes().join(', ')}`)
+  // The six it is, if any: their own file says whose they are.
+  const app = typeof raw.id === 'string' ? sixOf(raw.id) : []
   const types = Array.isArray(raw.types) ? raw.types : null
   if (!types) problems.push('types is a list')
-  else said(types.length + (Array.isArray(app) ? app.length : 0) > 0 && types.length <= OWN_TYPES_PER_BATCH, `a bundle has 1–${OWN_TYPES_PER_BATCH} types`)
+  else said(types.length + app.length > 0 && types.length <= OWN_TYPES_PER_BATCH, `a bundle has 1–${OWN_TYPES_PER_BATCH} types`)
   checkWords(raw.words, said)
   if (!types) return { bundle: null, problems }
 
@@ -139,7 +140,7 @@ export function checkBundle(raw: unknown, others: ReadonlyMap<string, readonly s
     ),
   )
   said(new Set(own).size === own.length, 'each type has a key of its own')
-  const reach = new Set<string>([...own, ...(Array.isArray(app) ? app : []), ...needed.flatMap((n) => others.get(n) ?? [])])
+  const reach = new Set<string>([...own, ...app, ...needed.flatMap((n) => others.get(n) ?? [])])
   const named = (k: unknown, where: string) =>
     said(typeof k === 'string' && reach.has(k), `${where} names ${String(k)}, which is not a type of this bundle or of one it needs`)
   for (const t of types) {
@@ -169,8 +170,8 @@ export function checkBundle(raw: unknown, others: ReadonlyMap<string, readonly s
 // The app's six a bundle is, written as its types in a file of their own (D-538 phase 4 step 2, `<id>.types.json`:
 // Test an idea's), kept out of the bundle's file, which loads right after the first screen: each held to the card
 // types' cleaner as a bundle's type is (with an id of its own until step 3 lets them keep theirs), one for each of the
-// six the bundle is (`app`), in its order, each link to another of them.
-export function checkAppTypes(raw: unknown, bundle: Pick<BundleData, 'id' | 'app'>): string[] {
+// six there are, in their order, each link to another of them.
+export function checkAppTypes(raw: unknown, bundle: Pick<BundleData, 'id'>): string[] {
   const problems: string[] = []
   const said = (ok: boolean, what: string) => ok || problems.push(what)
   if (!isObj(raw)) return ['its types are an object']
@@ -178,7 +179,7 @@ export function checkAppTypes(raw: unknown, bundle: Pick<BundleData, 'id' | 'app
   said(raw.bundle === bundle.id, `its types say they are ${String(raw.bundle)}'s, not ${bundle.id}'s`)
   const types = Array.isArray(raw.types) ? raw.types.filter(isObj) : []
   const keys = types.map((t) => t.key)
-  said(JSON.stringify(keys) === JSON.stringify(bundle.app ?? []), `its types are the app's six it is, in order: ${(bundle.app ?? []).join(', ')}`)
+  said(JSON.stringify(keys) === JSON.stringify(ALL_TYPES), `its types are the six, in order: ${ALL_TYPES.join(', ')}`)
   for (const t of types) {
     const { key, ...rest } = t
     for (const l of Array.isArray(t.links) ? t.links : []) said(isObj(l) && keys.includes(l.to), `${String(key)}'s link names a type that is not one of them`)

@@ -7,8 +7,9 @@ import { typeDocsOf } from '../../src/bundles/format'
 import { PACKS } from '../../src/model/packs'
 import { PACK_TYPES } from '../../src/model/packs/more'
 import { USES } from '../../src/model/uses'
+import { keysOfBundle } from '../../src/model/packs/founder'
 
-const keysOf = new Map(NORTH_STAR_BUNDLES.map((b) => [b.id, [...b.types.map((t) => t.key), ...(b.app ?? [])]]))
+const keysOf = new Map(NORTH_STAR_BUNDLES.map((b) => [b.id, keysOfBundle(b)]))
 const good = {
   id: 'events',
   version: '0.1',

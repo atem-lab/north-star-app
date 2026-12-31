@@ -23,6 +23,7 @@ import { useTableUi } from '../table/Table'
 import { shownPieces } from './shownBox'
 import { useAuthor } from '../text/TextItems'
 import { bundleOf } from '../../../model/packs'
+import { bundleName } from '../../../model/uses'
 import { addableTypes, typeWord } from '../../../model/cardTypes'
 import { holderEntries } from './planeMenu'
 import { TypeIcon } from '../../../ui/icons/types'
@@ -165,7 +166,7 @@ function AddToCanvas({ wid, plane }: { wid: string; plane: string | null }) {
             ? [
                 // What it's for: a card of each type, the workspace's own after the six's, each a small card in its
                 // colour with its sign (D-499 step 3.1), then a package, side by side (D-482).
-                ...addableTypes().filter((t) => !t.abilities.holds).map((t) => ({ key: t.id, label: typeWord(t.id), quick: true, face: true, group: bundleOf(t), icon: <TypeIcon name={t.icon} />, letter: t.letter || undefined, tone: t.tone, onSelect: () => void addHere(t.id) })),
+                ...addableTypes().filter((t) => !t.abilities.holds).map((t) => ({ key: t.id, label: typeWord(t.id), quick: true, face: true, group: bundleName(bundleOf(t)), icon: <TypeIcon name={t.icon} />, letter: t.letter || undefined, tone: t.tone, onSelect: () => void addHere(t.id) })),
                 // What holds cards (D-531): its frame drawn on the plane, as a section is.
                 ...holderEntries(plane),
                 ...text,

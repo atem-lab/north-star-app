@@ -10,6 +10,12 @@ import six from '../../bundles/founder.types.json'
 // Which of them an id is: a workspace's `cardTypes/{customer…}` (step 4.3) is one of the six, read as the file's are.
 const SIX_IDS: readonly string[] = six.types.map((t) => t.key)
 export const isSixId = (id: unknown): boolean => typeof id === 'string' && SIX_IDS.includes(id)
+// The six a bundle is, by its id: their file names it (`bundle`), so a bundle's file need not list them (D-538 phase 4
+// step 4.5c). Test an idea's six; any other bundle none.
+export const SIX_BUNDLE: string = six.bundle
+export const sixOf = (bundle: string): readonly string[] => (bundle === SIX_BUNDLE ? SIX_IDS : [])
+// A bundle's keys: its own types' and the six it is.
+export const keysOfBundle = (b: { id: string; types: readonly { key: string }[] }): string[] => [...b.types.map((t) => t.key), ...sixOf(b.id)]
 // A workspace's own types alone, without the six it writes (they are read as the six, never as its own).
 export const ownOnly = <T extends { id: string }>(docs: readonly T[]): T[] => docs.filter((d) => !isSixId(d.id))
 

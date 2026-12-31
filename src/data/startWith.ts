@@ -7,6 +7,7 @@ import { db } from './store'
 import { newBatch } from './writes'
 import { brought } from '../ops/bringTypes'
 import { appTypeWrites } from '../ops/appTypes'
+import { sixOf } from '../model/packs/founder'
 import { NORTH_STAR_BUNDLES } from '../bundles'
 import { typeDocsOf } from '../bundles/format'
 
@@ -25,7 +26,7 @@ export async function startWith(wid: string, uid: string, name: string, ids: rea
     batch.set(doc(db(), 'workspaces', wid, 'bundles', b.id), {
       version: b.version,
       owner: b.owner,
-      ids: Object.fromEntries([...b.types.map((t) => [t.key, went.get(`ct-${t.key}`) ?? `ct-${t.key}`]), ...(b.app ?? []).map((k) => [k, k])]),
+      ids: Object.fromEntries([...b.types.map((t) => [t.key, went.get(`ct-${t.key}`) ?? `ct-${t.key}`]), ...sixOf(b.id).map((k) => [k, k])]),
       at: now,
       by: uid,
     })

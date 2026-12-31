@@ -23,9 +23,9 @@ const ADD: PromptEntry[] = [
 
 // The `+` on a plane (D-530): card types as small faces under their bundles' names, a group three to a row.
 const TYPES: PromptEntry[] = [
-  ...([['customer', 'people'], ['problem', 'warn'], ['competitor', 'flag'], ['idea', 'bulb'], ['feature', 'box'], ['package', 'stack']] as const).map(([t, i]) => ({ key: t, label: t, quick: true, face: true, group: 'Founder', icon: <TypeIcon name={i} />, tone: `var(--type-${t})`, onSelect: none })),
-  { key: 'bug', label: 'Bug', quick: true, face: true, group: 'Product', icon: <TypeIcon name="bolt" />, tone: 'var(--type-fuchsia)', onSelect: none },
-  { key: 'release', label: 'Release', quick: true, face: true, group: 'Product', icon: <TypeIcon name="calendar" />, tone: 'var(--type-lime)', onSelect: none },
+  ...([['customer', 'people'], ['problem', 'warn'], ['competitor', 'flag'], ['idea', 'bulb'], ['feature', 'box'], ['package', 'stack']] as const).map(([t, i]) => ({ key: t, label: t, quick: true, face: true, group: 'Test an idea', icon: <TypeIcon name={i} />, tone: `var(--type-${t})`, onSelect: none })),
+  { key: 'bug', label: 'Bug', quick: true, face: true, group: 'Build and ship', icon: <TypeIcon name="bolt" />, tone: 'var(--type-fuchsia)', onSelect: none },
+  { key: 'release', label: 'Release', quick: true, face: true, group: 'Build and ship', icon: <TypeIcon name="calendar" />, tone: 'var(--type-lime)', onSelect: none },
   { key: 'supplier', label: 'Supplier', quick: true, face: true, group: 'Made here', icon: <TypeIcon name="truck" />, tone: 'var(--type-gold)', onSelect: none },
   { key: 'h', heading: 'text' },
   { key: 'heading', label: 'heading', glyph: 'T', onSelect: none },

@@ -4,7 +4,8 @@
 // says what is wrong with it, as the card types' cleaner does (model/clean.ts).
 //
 // Inside a bundle a type is named by its key, never by a workspace's id: a link's `to`, a count's `of` and a list's
-// `compares` name a key of this bundle, of a bundle it `needs`, or one of the app's six (until phase 4 makes them data).
+// `compares` name a key of this bundle, of a bundle it `needs`, or one of Test an idea's six (their own file says whose
+// they are, packs/founder.ts' `sixOf`).
 // Installed, a key becomes the type id `ct-<key>`, which bringing types (ops/bringTypes.ts) gives an id of its own there.
 // Setups (step 6, setups.ts): ready-made matrices, tables and decks, naming types by key too. Skills (phase 3) are in a
 // file of their own beside it, `<id>.skills.json` (skills.ts' `BundleSkills`), read only when they are used.
@@ -29,8 +30,6 @@ export type BundleData = {
   name: string
   line: string
   needs?: string[]
-  // The app's own types this bundle is, until phase 4 writes them here as types.
-  app?: string[]
   types: BundleType[]
   words?: BundleWord[]
   // Ready-made matrices, tables and decks (step 6), offered where those are made while it is installed.

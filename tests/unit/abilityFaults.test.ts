@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest'
 import { fixtureDocs, wsFrom, ALICE, T } from './fixtures/ws'
 import { deleteCardType, updateCardType } from '../../src/ops/cardTypes'
+import { sixDocs } from '../../src/model/packs/founder'
 import { bringTypes } from '../../src/ops/bringTypes'
 import { cleanCardTypes } from '../../src/model/clean'
 import { PACK_TYPES } from '../../src/model/packs/more'
@@ -44,6 +45,10 @@ describe('counts of something gone', () => {
   it('deleting a type takes the others’ counts of it, in the same step', () => {
     const p = deleteCardType(ctx([DEAL, ACCOUNT]), { type: 'ct-deal' })
     expect(patchOf(p, 'ct-account')?.counts).toEqual({ $delete: true })
+  })
+  it("one of Test an idea's six is never deleted alone, even held here (it goes with its bundle)", () => {
+    const six = { ...sixDocs().find((t) => t.id === 'idea')!, bundle: 'founder' } as CardTypeDoc
+    expect(() => deleteCardType(ctx([six]), { type: 'idea' })).toThrow(/one of Test an idea's six/)
   })
   it('dropping a summed field takes that sum from the others', () => {
     const p = updateCardType(ctx([DEAL, ACCOUNT]), { type: 'ct-deal', drop: ['worth'] })

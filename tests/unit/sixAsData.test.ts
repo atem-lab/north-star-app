@@ -9,7 +9,7 @@ import { checkAppTypes } from '../../src/bundles/check'
 import { ownTypeDef, type CardTypeDoc } from '../../src/model/ownTypes'
 import { ownTypes, typeDef, typesInOrder, type CardTypeDef } from '../../src/model/cardTypes'
 import { withTypesOf } from '../../src/model/fromDocs'
-import { isSixId, sixDocs } from '../../src/model/packs/founder'
+import { isSixId, sixDocs, sixOf } from '../../src/model/packs/founder'
 import type { BundleType } from '../../src/bundles/format'
 
 const files = six.types as unknown as BundleType[]
@@ -23,13 +23,13 @@ describe("Test an idea's six as data", () => {
   it('are whole, all six, in the order of the code', () => {
     expect(checkAppTypes(six, founder as never)).toEqual([])
     expect(files.map((t) => t.key)).toEqual(typesInOrder().map((t) => t.id))
-    expect(founder.app).toEqual(files.map((t) => t.key))
+    expect(sixOf(founder.id)).toEqual(files.map((t) => t.key))
   })
   it('a file that is wrong is told so, never mended', () => {
     const [first, ...rest] = files
     expect(checkAppTypes({ bundle: 'sales', types: rest }, founder as never)).toEqual([
       "its types say they are sales's, not founder's",
-      'its types are the app\'s six it is, in order: customer, problem, competitor, idea, feature, package',
+      'its types are the six, in order: customer, problem, competitor, idea, feature, package',
       "problem's link names a type that is not one of them",
       "competitor's link names a type that is not one of them",
       "idea's link names a type that is not one of them",

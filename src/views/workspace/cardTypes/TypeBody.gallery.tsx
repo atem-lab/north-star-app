@@ -120,7 +120,7 @@ export default example({
   file: 'src/views/workspace/cardTypes/TypeBody.tsx',
   note: 'a card type shown and changed, as Bundles\' type pane holds it (D-499 phase 3; the card types window gone with D-538 phase 2 step 5): the type as aligned rows, a live card of it full, compact and far; a workspace\'s own type changed where it\'s shown (step 3.3: name, colour, meaning, fields added, renamed, moved, on the face or in the panel), `+ new type` named first; taking away (step 3.4): a field or a choice\'s value deleted asks when cards hold it, a kind turns only safely, a type with no cards deleted; a choice field ticked as its stage, each value saying what it means, and what its cards count (D-536); the six stay as they are',
   states: {
-    'a feature (the pack’s, fixed)': () => <Open first="feature" />,
+    'a feature (Test an idea’s)': () => <Open first="feature" />,
     'a competitor (a list inside)': () => <Open first="competitor" />,
     'a package (holds cards)': () => <Open first="package" />,
     'the workspace’s own type': () => <Open first="ct-revenue" />,

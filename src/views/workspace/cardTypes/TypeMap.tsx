@@ -19,6 +19,8 @@ import { Note, Row, Section } from '../../../ui/patterns/SettingsForm'
 import { typeMapLayout } from './typeMapLayout'
 import styles from './TypeMap.module.css'
 import { isSixId } from '../../../model/packs/founder'
+import { bundleOf } from '../../../model/packs'
+import { bundleName } from '../../../model/uses'
 
 type Props = {
   // Every type, in the flow's order.
@@ -195,13 +197,13 @@ export function TypeMap({ types, change }: Props) {
           <LinkForm key={`${link.from}>${link.to}`} link={link} change={(steps) => change!(link.from, steps)} done={() => setPicked({ type: link.from })} />
         ) : (
           <Row label={`${capital(aType(link.from))} ${linkLabel(link.kind)} ${aType(link.to)}`} hint={link.expected ? `Every ${inText(typeDef(link.from).name)} needs one.` : undefined}>
-            {isSixId(link.from) && <span className={styles.said}>the Founder pack’s, it stays</span>}
+            {isSixId(link.from) && <span className={styles.said}>{`${bundleName(bundleOf(typeDef(link.from)))}’s, it stays`}</span>}
           </Row>
         )
       ) : type ? (
         <Row label={type.name} hint={type.meaning || undefined}>
           {!own(type.id) ? (
-            isSixId(type.id) && change && <span className={styles.said}>the Founder pack’s; a type of your own can link to it</span>
+            isSixId(type.id) && change && <span className={styles.said}>{`${bundleName(bundleOf(type))}’s; a type of your own can link to it`}</span>
           ) : full(type) ? (
             <span className={styles.said}>{`has ${OWN_LINKS_MAX} links, the most a type can have`}</span>
           ) : free.length ? (

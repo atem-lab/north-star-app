@@ -8,6 +8,7 @@ import { NORTH_STAR_BUNDLES } from '../bundles'
 import { typeDocsOf, type BundleData } from '../bundles/format'
 import { installedOf } from '../model/installed'
 import { ownTypeDef } from '../model/ownTypes'
+import { sixOf } from '../model/packs/founder'
 import { appTypeWrites } from './appTypes'
 import type { UseId } from '../model/shapes'
 import { USES, usesOf } from '../model/uses'
@@ -35,7 +36,7 @@ function installWrites(ctx: OpCtx, bundles: readonly BundleData[]): { writes: Wr
       set: {
         version: b.version,
         owner: b.owner,
-        ids: Object.fromEntries([...b.types.map((t) => [t.key, ids.get(typeDocsOf({ id: b.id, types: [t] })[0].id)!] as const), ...(b.app ?? []).map((k) => [k, k] as const)]),
+        ids: Object.fromEntries([...b.types.map((t) => [t.key, ids.get(typeDocsOf({ id: b.id, types: [t] })[0].id)!] as const), ...sixOf(b.id).map((k) => [k, k] as const)]),
         at: ctx.now,
         by: ctx.actor.uid,
       },

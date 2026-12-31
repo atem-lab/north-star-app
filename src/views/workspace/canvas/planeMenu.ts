@@ -18,6 +18,7 @@ import { linkTone } from '../plane/PlaneLinks'
 import { clipboard, copyThese, deleteHere, onPlane, groupThese, pasteCopies, pasteSame, selectedIds, setSelection } from './selection'
 import { foldsOf } from '../../../model/cardInside'
 import { bundleOf } from '../../../model/packs'
+import { bundleName } from '../../../model/uses'
 import { addableTypes, type CardTypeDef, holderType, holderTypes, isKnownType, typeCan, typeDef, typeWord } from '../../../model/cardTypes'
 import { TypeIcon } from '../../../ui/icons/types'
 import { plural } from '../../../model/words'
@@ -218,7 +219,7 @@ function emptyItems(c: Ctx): PromptEntry[] {
 }
 
 // A type as a menu shows it: a small card face in its colour under its bundle's name (D-482, D-530).
-const typeFace = (t: CardTypeDef) => ({ label: typeWord(t.id), quick: true, face: true, group: bundleOf(t), icon: createElement(TypeIcon, { name: t.icon }), letter: t.letter || undefined, tone: t.tone })
+const typeFace = (t: CardTypeDef) => ({ label: typeWord(t.id), quick: true, face: true, group: bundleName(bundleOf(t)), icon: createElement(TypeIcon, { name: t.icon }), letter: t.letter || undefined, tone: t.tone })
 
 // The types that hold cards (D-531), as the `+` and the plane's right-click offer them: each draws its frame on the
 // plane, the cards wholly inside going in (DrawSection).

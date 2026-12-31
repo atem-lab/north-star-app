@@ -4,14 +4,6 @@
   "owner": "northstar",
   "name": "Test an idea",
   "line": "Who has the problem, what they use today, what to build.",
-  "app": [
-    "customer",
-    "problem",
-    "competitor",
-    "idea",
-    "feature",
-    "package"
-  ],
   "types": [],
   "setups": [
     {

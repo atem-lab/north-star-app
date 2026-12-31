@@ -20,6 +20,7 @@ import type { BoxName, KanbanSetup } from '../data/tasks'
 import { MATRIX_APP } from '../model/matrix'
 import { TABLE_APP } from '../model/table'
 import { DECK_APP } from '../model/kanbanCards'
+import { sixOf } from '../model/packs/founder'
 
 export const SETUP_KINDS = ['matrix', 'table', 'deck'] as const
 export type SetupKind = (typeof SETUP_KINDS)[number]
@@ -74,7 +75,7 @@ export function madeSetup<K extends SetupKind>(given: BundleSetup, idOf: (k: str
 }
 
 // A key's id here: the record's (what installing gave it), else the id a key gets (one of the app's six stays itself).
-const idsOf = (b: BundleData, record?: InstalledBundle) => (k: string) => record?.ids[k] ?? (b.app?.includes(k) || !b.types.some((t) => t.key === k) ? k : `ct-${k}`)
+const idsOf = (b: BundleData, record?: InstalledBundle) => (k: string) => record?.ids[k] ?? (sixOf(b.id).includes(k) || !b.types.some((t) => t.key === k) ? k : `ct-${k}`)
 
 // A bundle's setups of one kind, as templates.
 export function bundleTemplates<K extends SetupKind>(kind: K, b: BundleData, record?: InstalledBundle): Template<SetupShape[K]>[] {
