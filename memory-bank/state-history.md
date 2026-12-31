@@ -2325,9 +2325,16 @@ bundles 20.4, a workspace 993.5 (measured 20.3, 993.3). Clean copy: tests 2162, 
 CI on 93c6f017: `situations` red (the situation still said the six offer no edit); fixed in dd853f58. Lesson: run
 `check:situations` before a push that changes what a screen offers; the clean-copy list didn't hold it.
 
-## Done (D-538 phase 4 step 4.4, 2026-12-31, not pushed)
+## Done (D-538 phase 4 step 4.4, 2026-12-31)
 A competitor's feature row keeps its match itself (`ours`), as any list's row; an old comparison's match is read into
 it (featureRowsFrom) until the move; matching takes the old one off, scores kept; several rows may match one card
 (featureMatches counts a pair once). Delete, merge, import, export, the agent's reads, retype and the evals follow.
 A `matched by` row lost with 4.1 (a flag only the code six had) is back for any type. Rules: `ours` on a feature row
-(test:rules 1171/0), to deploy before the push. Clean copy: tests 2166, every check passes.
+(test:rules 1171/0), deployed 2026-12-31, then pushed (ddc2746c; CI green on b9ec3832). Clean copy: tests 2166, every
+check passes.
+
+## Done (D-538 phase 4 step 4.5a, 2026-12-31, not pushed)
+The ops write the six as any card (`cards/{id}`: type, title, body, values); their doc store holds them in `cards`,
+read back through one memo (`readShape`) so an untouched card keeps its object. validate checks a six card in `cards`
+by its type's cleaner and refuses keys it doesn't keep; the preview puts a removed card back from `cards`; a written
+status takes the old top one away. The door (inCards) stays for the UI's writes until 4.5b. Tests 2166 pass.
