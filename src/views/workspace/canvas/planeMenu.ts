@@ -22,6 +22,7 @@ import { addableTypes, type CardTypeDef, holderType, holderTypes, isKnownType, t
 import { TypeIcon } from '../../../ui/icons/types'
 import { plural } from '../../../model/words'
 import { createElement } from 'react'
+import { isSixId } from '../../../model/packs/founder'
 
 // A menu row's drawn icon (D-482).
 const icon = (C: () => React.ReactElement) => createElement(C)
@@ -125,7 +126,7 @@ function cardItems(c: Ctx, id: string): PromptEntry[] {
     // (an editor, the workspace's own type), `see` otherwise; a card whose type is gone has none to open (another type is offered below).
     ...(!isKnownType(card.type)
       ? []
-      : [{ key: 'type', label: c.editor && !typeDef(card.type).fixed ? 'edit its type…' : 'see its type…', icon: createElement(TypeIcon, { name: typeDef(card.type).icon }), tone: typeDef(card.type).tone, onSelect: () => openType(card.type, c.editor && !typeDef(card.type).fixed) }]),
+      : [{ key: 'type', label: c.editor && !isSixId(card.type) ? 'edit its type…' : 'see its type…', icon: createElement(TypeIcon, { name: typeDef(card.type).icon }), tone: typeDef(card.type).tone, onSelect: () => openType(card.type, c.editor && !isSixId(card.type)) }]),
     ...(c.editor
       ? [
           { key: 'dup', label: 'duplicate', quick: true, icon: icon(DuplicateIcon), letter: 'd', onSelect: () => setSelection(copyCards(c.wid, c.plane, [card], c.edges, by2())) },

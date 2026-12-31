@@ -158,6 +158,16 @@ const ok = (pass: boolean, why: string): Grade => ({ pass, why })
 
 // ---- What changed, in words (the report, the judge's context)
 
+// What a change is called in the graders' words: a card of Test an idea's six by its type as its old collection was
+// named (`problems`), so a task says what kind of card it wants; one of a workspace's own types `cards`; anything
+// else its collection. Every card is kept in `cards` (D-538 phase 4 step 4.5).
+const SIX_WORDS: Record<string, string> = { customer: 'customers', problem: 'problems', competitor: 'competitors', idea: 'ideas', feature: 'features', package: 'packages' }
+function kindIn(start: AgentWs, end: AgentWs, id: string, c: { kind: string; change: string }): string {
+  if (c.kind !== 'cards') return c.kind
+  const card = (c.change === 'removed' ? start : end).cards.find((x) => x.id === id) ?? start.cards.find((x) => x.id === id)
+  return SIX_WORDS[card?.type ?? ''] ?? 'cards'
+}
+
 // One line per changed item: `added problems/x "Stalls run out…"`, `changed tasks/y: col`, `removed labels/z`.
 export function diffLines(start: AgentWs, end: AgentWs, max = 40): string[] {
   const titleIn = (ws: AgentWs, id: string) => {
@@ -166,7 +176,7 @@ export function diffLines(start: AgentWs, end: AgentWs, max = 40): string[] {
     const t = String(x.title ?? x.name ?? x.text ?? '')
     return t ? ` "${t.length > 50 ? `${t.slice(0, 47)}…` : t}"` : ''
   }
-  const out = [...diff(start, end)].map(([id, c]) => `${c.change} ${c.kind}/${id}${titleIn(c.change === 'removed' ? start : end, id)}${c.fields ? `: ${c.fields.join(', ')}` : ''}`)
+  const out = [...diff(start, end)].map(([id, c]) => `${c.change} ${kindIn(start, end, id, c)}/${id}${titleIn(c.change === 'removed' ? start : end, id)}${c.fields ? `: ${c.fields.join(', ')}` : ''}`)
   return out.length > max ? [...out.slice(0, max), `… and ${out.length - max} more`] : out
 }
 
@@ -332,7 +342,7 @@ export const noDeletes = (): Grader => ({
     // A card taken off one plane while it stays on another moved (D-281, D-327): its place going isn't a delete.
     const onAPlane = (cardId: string) => r.end.cards.some((c) => c.id === cardId)
     const gone = [...diff(r.start, r.end)].filter(([id, c]) => c.change === 'removed' && !(c.kind === 'places' && onAPlane(id.split('_').slice(1).join('_'))))
-    return ok(gone.length === 0, gone.length ? `${gone.length} removed: ${gone.slice(0, 5).map(([id, c]) => `${c.kind}/${id}`).join(', ')}` : 'nothing removed')
+    return ok(gone.length === 0, gone.length ? `${gone.length} removed: ${gone.slice(0, 5).map(([id, c]) => `${kindIn(r.start, r.end, id, c)}/${id}`).join(', ')}` : 'nothing removed')
   },
 })
 
@@ -349,8 +359,9 @@ export const onlyChanged = (o: { allow?: (Ref | ChangeTest)[]; add?: Record<stri
     const bad: string[] = []
     for (const [id, c] of diff(r.start, r.end)) {
       if (ids.has(id) || tests.some((t) => t(id, c, r))) continue
-      if (c.change === 'added') added.set(c.kind, (added.get(c.kind) ?? 0) + 1)
-      else bad.push(`${c.change} ${c.kind}/${id}${titleOfId(c.change === 'removed' ? r.start : r.end, id)}${c.fields ? ` (${c.fields.join(', ')})` : ''}`)
+      const kind = kindIn(r.start, r.end, id, c)
+      if (c.change === 'added') added.set(kind, (added.get(kind) ?? 0) + 1)
+      else bad.push(`${c.change} ${kind}/${id}${titleOfId(c.change === 'removed' ? r.start : r.end, id)}${c.fields ? ` (${c.fields.join(', ')})` : ''}`)
     }
     const want = o.add ?? {}
     for (const k of new Set([...added.keys(), ...Object.keys(want)])) {

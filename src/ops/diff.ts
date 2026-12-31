@@ -1,6 +1,5 @@
 // What changed between two snapshots of a workspace (S3, agent.md §4.5 point 3): the preview's marks read this map.
 // Keyed by id (Firestore ids, `main`, `<plane>_<card>`, `<matrix>_<row>_<col>` never meet across collections).
-import { CARD_COLLECTION } from '../model/cards'
 import type { WorkspaceCtx } from '../data/wsStore'
 import type { Coll } from './types'
 
@@ -40,7 +39,8 @@ function lists(ws: WorkspaceCtx): [Coll, Item[]][] {
     ['pieces', ws.pieces],
     ['cardTypes', (ws.cardTypes ?? []) as unknown as Item[]],
     ['bundles', (ws.bundles ?? []) as unknown as Item[]],
-    ...([...new Set(ws.cards.map((c) => c.type))].map((t) => [CARD_COLLECTION[t] as Coll, ws.cards.filter((c) => c.type === t)]) as [Coll, Item[]][]),
+    // Every card, of any type, in `cards` as kept (D-538 phase 4 step 4.5).
+    ['cards', ws.cards],
     ['labels', ws.labels],
     ['cells', ws.cells as unknown as Item[]],
     ['evidence', ws.evidence],

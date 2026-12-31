@@ -293,9 +293,9 @@ must be in Firebase Auth → Settings → Authorized domains. Workspaces are sha
   types that came over), and the workspace's `uses` beside its name (the six's switch, D-538 step 8: imported, the new
   workspace is made with it, so Test an idea taken out stays out; a file without it tests an idea); cards and
   text without a space stay out, D-248), plus the documents you can see (`.md` and
-  reports) with their content, without the author's uid. Still version 2 whichever way a workspace keeps its cards (D-499 step 2.6): the
-  six go in their own collections and a competitor's features as `competitorFeatures` (`sixInOwnCollections`), so a
-  file reads the same from a moved workspace and an old one. Never members, roles, codes, threads (D-159) or anything AI.
+  reports) with their content, without the author's uid. Still version 2: every card is in `cards` as kept (D-538
+  phase 4 step 4.5) and a competitor's features go as `competitorFeatures` (`rowsInOwnCollection`); a file made before
+  keeps the six in their own collections, which reading turns into `cards` (`sixInCards`, cardMove.ts' toCardsDoc). Never members, roles, codes, threads (D-159) or anything AI.
   Images and PDFs stay behind until Storage is live, and the page says how many.
 - **Import** ✅ (D-080, D-246; workspaces page, `src/data/importWorkspace.ts`): a bundle becomes a new workspace you own.
   Every doc is rebuilt from known fields in the shapes `firestore.rules` takes, with new ids, and everything that points

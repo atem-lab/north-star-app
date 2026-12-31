@@ -58,6 +58,7 @@ import { boxDrag, pressDrag, type DragBox } from '../../../ui/foundation/dragPoi
 import { focusNow } from '../../../state/address'
 import { useWhole } from '../../../state/whole'
 import { NextIcon } from '../../../ui/icons/icons'
+import { isSixId } from '../../../model/packs/founder'
 export type { Detail }
 
 // How a card is drawn by how big it is on screen (D-111, D-153): everything while its small text (8 px) is 4 px or more;
@@ -130,7 +131,7 @@ function PlaneInside({ cards, labels, zoom, detail, live, editor, still, box }: 
   // or works out its progress from what is inside it (D-536): a request on another plane counts too.
   const all = cards.some((c) => {
     const t = typeDef(c.type)
-    return t.counts?.length || (!t.fixed && (t.abilities.holds || t.abilities.parts))
+    return t.counts?.length || (!isSixId(t.id) && (t.abilities.holds || t.abilities.parts))
   })
     ? ws.cards
     : undefined

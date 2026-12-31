@@ -4,7 +4,7 @@
 //
 // Every doc here is `{ ...data, id }`, as hooks.ts' useQuery gives it. What a step leaves out is not the app's (a card,
 // label or thread without its space, a canvas without a name, a place or spot whose two ends aren't both there).
-import { ALL_TYPES, CARD_COLLECTION, toCards, type AnyType, type Card, type CardDoc } from './cards'
+import { ALL_TYPES, toCards, type AnyType, type Card, type CardDoc } from './cards'
 import { withOwnTypes, type CardTypeDef } from './cardTypes'
 import { isSixId, sixDef } from './packs/founder'
 import { FEATURE_LIST, fromItemDoc } from './cardMove'
@@ -47,9 +47,6 @@ export const WS_COLLECTIONS = [
 ] as const
 export type WsCollection = (typeof WS_COLLECTIONS)[number]
 export type Docs = Record<WsCollection, RawDoc[]>
-
-// The card type a card collection holds.
-export const TYPE_OF_COLLECTION = Object.fromEntries(ALL_TYPES.map((t) => [CARD_COLLECTION[t], t])) as Record<string, AnyType>
 
 // ---- One step each (the hook memoises them one by one).
 

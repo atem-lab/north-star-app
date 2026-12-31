@@ -9,7 +9,7 @@ import { project } from '../../src/ops/project'
 import { validate } from '../../src/ops/validate'
 import { OpsRefused, type OpCtx, type Plan } from '../../src/ops/types'
 import { addableTypes, findType, forgetOwnTypes, overlayOwnTypes, ownTypes, showOwnTypes, typeDef, typeWord, UNKNOWN_WORD, withOwnTypes } from '../../src/model/cardTypes'
-import { CARD_COLLECTION, type AnyType, type Card } from '../../src/model/cards'
+import { type AnyType, type Card } from '../../src/model/cards'
 import { cardsFrom, fromDocs, ownTypesFrom, withTypesOf, WS_COLLECTIONS, type Docs, type RawDoc } from '../../src/model/fromDocs'
 import { ownTypeDef } from '../../src/model/ownTypes'
 import { factsOf } from '../../src/model/cardFacts'
@@ -43,10 +43,9 @@ describe('a card whose type is gone', () => {
     const ws = fromDocs(docs)
     const c = ws.cards.find((x) => x.id === 'c1')!
     expect(c).toMatchObject({ type: 'ct-ghost', title: 'Orphan' })
-    expect(typeDef(c.type)).toMatchObject({ id: 'ct-ghost', name: UNKNOWN_WORD, fields: [], fixed: false })
+    expect(typeDef(c.type)).toMatchObject({ id: 'ct-ghost', name: UNKNOWN_WORD, fields: [] })
     expect(findType(c.type)).toBeUndefined()
     expect(typeWord(c.type)).toBe(UNKNOWN_WORD)
-    expect(CARD_COLLECTION[c.type]).toBe('cards')
     expect(factsOf(ws.cards, ws).get('c1')).toBeDefined()
   })
 

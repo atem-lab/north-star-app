@@ -18,6 +18,7 @@ import { Select } from '../../../ui/patterns/Select'
 import { Note, Row, Section } from '../../../ui/patterns/SettingsForm'
 import { typeMapLayout } from './typeMapLayout'
 import styles from './TypeMap.module.css'
+import { isSixId } from '../../../model/packs/founder'
 
 type Props = {
   // Every type, in the flow's order.
@@ -94,7 +95,7 @@ export function TypeMap({ types, change }: Props) {
   // With something picked the lines that aren't about it step back.
   const about = (l: TypeRelation) => (link ? l === link : !type || l.from === type.id || l.to === type.id)
   const crowded = links.length > WORDS_MAX
-  const own = (id: string) => !!change && !typeDef(id as TypeRelation['to']).fixed
+  const own = (id: string) => !!change && !isSixId(id)
   const full = (t: CardTypeDef) => t.relations.length >= OWN_LINKS_MAX
   // Two types have one link from one to the other: drawn again, the one there is picked.
   const join = (from: string, to: string) => {
@@ -194,13 +195,13 @@ export function TypeMap({ types, change }: Props) {
           <LinkForm key={`${link.from}>${link.to}`} link={link} change={(steps) => change!(link.from, steps)} done={() => setPicked({ type: link.from })} />
         ) : (
           <Row label={`${capital(aType(link.from))} ${linkLabel(link.kind)} ${aType(link.to)}`} hint={link.expected ? `Every ${inText(typeDef(link.from).name)} needs one.` : undefined}>
-            {typeDef(link.from).fixed && <span className={styles.said}>the Founder pack’s, it stays</span>}
+            {isSixId(link.from) && <span className={styles.said}>the Founder pack’s, it stays</span>}
           </Row>
         )
       ) : type ? (
         <Row label={type.name} hint={type.meaning || undefined}>
           {!own(type.id) ? (
-            type.fixed && change && <span className={styles.said}>the Founder pack’s; a type of your own can link to it</span>
+            isSixId(type.id) && change && <span className={styles.said}>the Founder pack’s; a type of your own can link to it</span>
           ) : full(type) ? (
             <span className={styles.said}>{`has ${OWN_LINKS_MAX} links, the most a type can have`}</span>
           ) : free.length ? (

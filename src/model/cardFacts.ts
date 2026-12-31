@@ -4,7 +4,7 @@
 // tasks on any kanban, finished and all (D-254), kept apart so the line's cut never hides them.
 import { ageWord, daysSince, meaningOf } from './stage'
 import { countFor, countWorld, type Counted, type CountWorld } from './counts'
-import type { ListRow } from './ownTypes'
+import { cardField, type ListRow } from './ownTypes'
 import { ALL_TYPES, type Card } from './cards'
 import { hasRole, typeCan, typeDef, typeOfRole, type CardTypeDef } from './cardTypes'
 import type { WorkspaceData } from '../data/workspaceData'
@@ -24,14 +24,13 @@ export type Facts = { head?: string; clash?: boolean; proof?: Proof; meta: strin
 const regionText = (regions: string[] | undefined) =>
   regions?.length ? regions.slice(0, 2).join(' · ') + (regions.length > 2 ? ` +${regions.length - 2}` : '') : undefined
 
-// The face's head (D-499 §4): the field its type puts there, as the card holds it (the six's on the card, a workspace's
-// own in `values`); a list as its first two and how many more. The status is the caller's: it has its evidence.
+// The face's head (D-499 §4): the field its type puts there, as the card holds it (ownTypes.ts' cardField); a list as its first two and how many more. The status is the caller's: it has its evidence.
 function valueOf(c: Card, def: CardTypeDef, key: string): string | undefined {
-  const v = def.fixed ? (c as unknown as Record<string, unknown>)[key] : c.values?.[key]
+  const v = cardField(c, key)
   if (Array.isArray(v)) return regionText(v.map(String))
   if (v === undefined || v === null || v === '') return undefined
   // An own type's money and dates as its rows say them (D-538 step 1.5: by the badge or at the foot too).
-  const kind = def.fixed ? undefined : def.fields.find((f) => f.key === key)?.kind
+  const kind = def.fields.find((f) => f.key === key)?.kind
   return kind === 'money' || kind === 'date' ? valueText(kind, v as string | number) : String(v)
 }
 const headOf = (c: Card, def: CardTypeDef) => (def.face.head ? valueOf(c, def, def.face.head) : undefined)

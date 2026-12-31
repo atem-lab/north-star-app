@@ -1,11 +1,11 @@
 // A card type as data (D-499, docs/specs/card-types.md §4): what a card of that type keeps, can do, shows on its face
 // and in its panel, which links it expects, and what it means. The six (customer, problem, competitor, idea, feature,
-// package) are the Founder pack (packs/founder.ts), fixed, in this same format; a workspace's own types come in phase 3.
+// package) are Test an idea's (packs/founder.ts), read from their file as a workspace's own types are (D-538).
 // Phase 1 moves every `card.type === '…'` in the app onto these definitions, one step at a time (§9, steps 1.2–1.8).
 import type { Stage } from './stage'
 import type { CountSpec } from './counts'
-import { founderPack } from './packs/founder'
-import { inText, isOwnTypeId, OWN_CARDS, OWN_LIST } from './ownTypes'
+import { founderPack, isSixId } from './packs/founder'
+import { inText, isOwnTypeId, OWN_LIST } from './ownTypes'
 import { a } from './words'
 import type { AnyType } from './cards'
 import type { FaceLook } from './faceLooks'
@@ -128,14 +128,9 @@ export type CardTypeDef = {
   // What it is and when to make one: the `+` menu's guide, the lessons, the agent (§7.1).
   meaning: string
   role?: TypeRole
-  fixed: boolean
   // The bundle a workspace's own type came with (D-530, a bundle's id: `product`); none, made here. The six's is
-  // Founder, being fixed (`bundleOf`).
+  // Test an idea's, by their ids (`bundleOf`).
   bundle?: string
-  // Where its cards are kept until phase 2 (one `cards` collection), and the fields its title and notes are stored in.
-  collection: string
-  titleKey: string
-  notesKey: string
   // The faint question an empty card asks (D-358), and its notes' hint.
   placeholder: string
   notesHint: string
@@ -277,10 +272,6 @@ export function unknownType(id: string): CardTypeDef {
       icon: 'star',
       letter: '',
       meaning: 'A card whose type is no longer in this workspace: give it another type, or delete it.',
-      fixed: false,
-      collection: OWN_CARDS,
-      titleKey: 'title',
-      notesKey: 'body',
       placeholder: 'Which card?',
       notesHint: '',
       fields: [],
@@ -321,7 +312,7 @@ const isLike = (id: string | undefined, to: AnyType): boolean => id === to || (!
 // A type and the workspace's own that are like it, in the flow's order: what a place that takes one of them takes.
 export function andLike(id: AnyType): AnyType[] {
   const t = findType(id)
-  return [id, ...(t?.fixed && t.role ? ownOfRole(t.role).flatMap((o) => (o.id === id ? [] : [o.id])) : [])]
+  return [id, ...(isSixId(id) && t?.role ? ownOfRole(t.role).flatMap((o) => (o.id === id ? [] : [o.id])) : [])]
 }
 // How two types link, by their own words first, then by what each is like (an Experiment like an idea `solves` a
 // Complaint like a problem, as an idea does a problem).

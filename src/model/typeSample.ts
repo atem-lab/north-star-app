@@ -2,6 +2,7 @@
 // types window's live card and the agent's preview of a type it makes or changes (docs/specs/card-types.md §6, §7.2).
 import type { CardTypeDef, TypeField } from './cardTypes'
 import type { Card } from './cards'
+import { isSixId } from './packs/founder'
 
 export const FIELD_KIND_SAID: Record<TypeField['kind'], string> = {
   text: 'text',
@@ -26,5 +27,5 @@ const PLANNED = { priority: 'P1', impact: 'high', effort: 'S' } as const
 
 export function sampleCard(t: CardTypeDef): Card {
   const values = Object.fromEntries(t.fields.map((f) => [f.key, f.kind === 'choices' ? (f.options?.slice(0, 2) ?? ['example']) : f.kind === 'link' ? SAMPLE_LINK : (f.options?.[0] ?? (f.kind === 'number' ? 12 : f.kind === 'money' ? 1200 : f.kind === 'date' ? SAMPLE_DATE : 'example'))])) as Card['values']
-  return { id: `sample-${t.id}`, type: t.id as Card['type'], pieceId: 'p', title: t.placeholder || `A ${t.name.toLowerCase()}`, x: 0, y: 0, ...(t.fixed ? {} : { values, ...(t.abilities.plan ? PLANNED : {}), ...(t.abilities.status ? { validation: 'testing' as const } : {}) }) }
+  return { id: `sample-${t.id}`, type: t.id as Card['type'], pieceId: 'p', title: t.placeholder || `A ${t.name.toLowerCase()}`, x: 0, y: 0, ...(isSixId(t.id) ? {} : { values, ...(t.abilities.plan ? PLANNED : {}), ...(t.abilities.status ? { validation: 'testing' as const } : {}) }) }
 }

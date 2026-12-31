@@ -297,7 +297,8 @@ The steps, each committed alone, the rules tested and the deploy and the live mo
         types' path, `ownCardSet`), never `customers/`…; the ops' doc store (`toDocs`, what validate and project read)
         holds the six in `cards` as they are kept; the door converts nothing for them. In memory a card of the six
         keeps its fields at the top as read today (`fromCardsDoc`), so the screens don't change.
-      - b. **Their old shape goes from the model:** reading the old collections (live is moved since D-499 step 2.8),
+      - b. (**built 2026-12-31**: an export keeps every card in `cards`, an older file's six read into it; what still asks
+        "one of Test an idea's six?" asks `isSixId`, a card's field is read through `cardField`) **Their old shape goes from the model:** reading the old collections (live is moved since D-499 step 2.8),
         `CARD_COLLECTION`, `TYPE_OF_COLLECTION`, `fixed`, `collection`, `titleKey`, `notesKey`; a v1 import still
         converts through `toCardsDoc`.
       - c. **The switch and the words:** `uses` stops switching the six (the installed record does), `app` goes from the

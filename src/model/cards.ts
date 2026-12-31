@@ -2,8 +2,8 @@
 // all of it under the same names and keeps the writes.
 import { GRID } from './grid'
 import { TITLE_MAX } from './limits'
-import { findType, typeDef, typeMap, typesInOrder } from './cardTypes'
-import { OWN_CARDS, isOwnTypeId } from './ownTypes'
+import { findType, typeDef, typesInOrder } from './cardTypes'
+import { isOwnTypeId } from './ownTypes'
 export { TITLE_MAX }
 
 // One value of a card's field: text, a number, or several words (D-538's `choices`).
@@ -18,11 +18,6 @@ export type AnyType = CardType | 'package'
 // The ids above stay written out while a type's id is a TypeScript union; a test holds them to the pack.
 export const ALL_TYPES: AnyType[] = typesInOrder().map((t) => t.id)
 
-// A workspace's own type answers too: its cards are in `cards` (ownTypes.ts).
-export const CARD_COLLECTION = typeMap((t) => t.collection)
-// Every collection a card is kept in: the pack's and the one for a workspace's own types.
-export const CARD_COLLECTIONS: readonly string[] = [...typesInOrder().map((t) => t.collection), OWN_CARDS]
-export const isCardCollection = (c: string) => CARD_COLLECTIONS.includes(c)
 
 // Every card is the same rectangle (D-055): 8 × 4 grid steps, so a snapped card has a mark on each corner.
 export const CARD = { w: 8 * GRID, h: 4 * GRID }

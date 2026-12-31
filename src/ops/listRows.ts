@@ -8,6 +8,7 @@ import { kept } from '../model/words'
 import { DELETE, isDelete, type OpCtx, type Plan } from './types'
 import { cardIn, handleOf, refuse } from './util'
 import { ownValues } from './ownCards'
+import { isSixId } from '../model/packs/founder'
 
 const MAKE = 'create_list_row'
 const CHANGE = 'update_list_row'
@@ -17,7 +18,7 @@ function listOfCard(ctx: OpCtx, op: string, cardId: unknown) {
   const card = cardIn(ctx, op, cardId)
   const t = findType(card.type) as CardTypeDef | undefined
   const list = t?.lists.find((l) => l.key === OWN_LIST)
-  if (!t || !list) refuse(op, `${card.title || card.id} has no list inside`, t && !t.fixed ? `switch on a list for ${t.name} first (update_card_type list)` : "only a workspace's own types keep a list this way; a competitor's features are create_competitor_feature")
+  if (!t || !list) refuse(op, `${card.title || card.id} has no list inside`, t && !isSixId(t.id) ? `switch on a list for ${t.name} first (update_card_type list)` : "only a workspace's own types keep a list this way; a competitor's features are create_competitor_feature")
   return { card, t, list }
 }
 

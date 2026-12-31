@@ -3,7 +3,7 @@
 // unit, options, totals, an axis's type, plane, name, unfolding and which cards are shown open). Entries and cells are
 // src/ops/lens.ts' (shared with tables). Every setup written is checked against what clean.ts (firestore.rules) takes.
 import { isOnPlane, type AnyType } from '../model/cards'
-import { typeCan, typeDef } from '../model/cardTypes'
+import { typeCan } from '../model/cardTypes'
 import { SCALES } from '../model/scales'
 import { CELL_KINDS, TONES, TOTALS_AS, TOTALS_AT, type Tone } from '../model/shapes'
 import { GLYPH_MAX, LABEL_MAX, MAX_ENTRIES, MAX_STEPS, NAME_MAX, entriesOf, unfoldOf, type Axis, type AxisItem, type MatrixSetup, type Step } from '../model/matrix'
@@ -15,6 +15,7 @@ import { a, find, refuse, pieceName } from './util'
 import { AXIS_NOUN_MAX, UNIT_MAX } from '../model/limits'
 import { templateKeys } from '../bundles/setups'
 import { templateAt } from './setupTemplate'
+import { isSixId } from '../model/packs/founder'
 
 type P = Piece & { id: string }
 
@@ -109,13 +110,13 @@ function axisType(op: string, side: string, v: unknown): AnyType {
   return type as AnyType
 }
 // A package holds what stands on an axis and stands on none itself; an own type that holds cards is a card like any.
-const isPackage = (type: AnyType | string) => typeCan(type, 'holds') && typeDef(type as AnyType).fixed
+const isPackage = (type: AnyType | string) => typeCan(type, 'holds') && isSixId(type)
 // The types an axis takes beside its first: the workspace's own, each once.
 function alsoTypes(op: string, side: string, type: AnyType | undefined, v: unknown): AnyType[] {
   if (!Array.isArray(v)) refuse(op, `${side}: also is a list of types`, 'give also: [the ids of the other types]')
   const also = [...new Set(v.map((x) => axisType(op, side, x)))].filter((t) => t !== type)
   if (also.length && !type) refuse(op, `${side}: also adds types to a type`, 'give type first')
-  const six = also.find((t) => typeDef(t).fixed)
+  const six = also.find((t) => isSixId(t))
   if (six) refuse(op, `${side}: also takes the workspace's own types, not ${six}`, 'put the one of the six as type, the own ones in also')
   return also
 }

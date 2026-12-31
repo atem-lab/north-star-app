@@ -99,8 +99,8 @@ describe('the preview: drawn copy and marks for every kind (agent.md §4.5 table
   }
 
   it('removed things stay in the drawn copy (to be struck) but not in the projection', async () => {
-    const { ws, view, d } = await targets('cards')
-    const gone = [...d].filter(([, c]) => c.change === 'removed' && c.kind === 'customers').map(([id]) => id)
+    const { ws, view, d, real } = await targets('cards')
+    const gone = [...d].filter(([id, c]) => c.change === 'removed' && c.kind === 'cards' && real.cards.find((x) => x.id === id)?.type === 'customer').map(([id]) => id)
     expect(gone.length).toBe(1)
     expect(ws.cards.some((c) => c.id === gone[0])).toBe(true)
     expect(view.cards.some((c) => c.id === gone[0])).toBe(false)

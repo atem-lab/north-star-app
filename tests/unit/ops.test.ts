@@ -304,10 +304,10 @@ describe('diff', () => {
       plan('move_card', [{ coll: 'cards', id: ID.preorder, patch: { pieceId: ID.planeB } }]),
     ])
     const d = diff(ws, next)
-    expect(d.get('i1')).toEqual({ kind: 'ideas', change: 'added' })
+    expect(d.get('i1')).toEqual({ kind: 'cards', change: 'added' })
     expect(d.get(ID.e2)).toMatchObject({ kind: 'edges', change: 'removed', was: { id: ID.e2 } })
-    expect(d.get(ID.menu)).toMatchObject({ kind: 'problems', change: 'changed', fields: ['title'], was: { title: 'Menus change daily' } })
-    expect(d.get(ID.queue)).toMatchObject({ kind: 'problems', change: 'moved', fields: ['x', 'y'] })
+    expect(d.get(ID.menu)).toMatchObject({ kind: 'cards', change: 'changed', fields: ['title'], was: { title: 'Menus change daily' } })
+    expect(d.get(ID.queue)).toMatchObject({ kind: 'cards', change: 'moved', fields: ['x', 'y'] })
     expect(d.get(ID.preorder)).toMatchObject({ change: 'moved', fields: ['pieceId'] })
     // Nothing else changed.
     expect([...d.keys()].sort()).toEqual(['i1', ID.e2, ID.menu, ID.preorder, ID.queue].sort())

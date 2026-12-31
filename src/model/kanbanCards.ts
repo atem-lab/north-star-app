@@ -7,7 +7,7 @@
 // a row), dropping into one setting both fields. A card shows only when both fields apply to it.
 import type { Template } from '../bundles/setups'
 import { isOnPlane, type AnyType, type Card, type CardFields } from './cards'
-import { ownTypes, plannedTypes, typeCan, typeDef, typeOfRole, typesInOrder } from './cardTypes'
+import { ownTypes, plannedTypes, typeCan, typeOfRole, typesInOrder } from './cardTypes'
 import type { Edge } from './edges'
 import { byType, rowsOf, type Source } from './source'
 import { fieldAt, isOwnRef, ownFields, ownValue, type DeckField } from './cardFields'
@@ -15,6 +15,7 @@ import { CARD_FIELDS } from './shapes'
 import type { CardField, KanbanSetup } from '../data/tasks'
 import type { Piece } from '../data/model'
 import { confidenceFor, scoreOf } from './cardFacts'
+import { isSixId } from './packs/founder'
 
 // The column of cards with the field unset.
 export const NO_VALUE = '-'
@@ -89,7 +90,8 @@ function patchFor(c: Card, field: DeckField, col: string): BoxPatch | null {
   if (value === valueOf(c, field)) return null
   if (isOwnRef(field)) return { values: { [fieldAt(field)!.field.key]: value ?? null } }
   const key = field === 'status' && isValidated(c.type) ? 'validation' : field
-  if (!typeDef(c.type).fixed) return { values: { [key]: value ?? null } }
+  // One of Test an idea's six's is written by its field's name, which the op keeps in its values.
+  if (!isSixId(c.type)) return { values: { [key]: value ?? null } }
   return { fields: { [key]: value } as Partial<CardFields> }
 }
 

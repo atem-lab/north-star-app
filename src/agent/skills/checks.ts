@@ -5,13 +5,14 @@
 // in the workspace (a card's short id or title, a plane's name) that the ask points at.
 // Pure: no React, no Firebase.
 import { FOR } from '../../model/edges'
-import { isOnPlane, type AnyType, type Card } from '../../model/cards'
+import { isOnPlane, type Card } from '../../model/cards'
 import { heldCards, isPriorities, rowFieldOf } from '../../model/kanbanCards'
 import type { Changeset, Warning } from '../changeset'
 import type { AgentWs } from '../contract'
 import type { Ids } from '../read'
 import { cut, plural } from '../../model/words'
-import { hasRole, typeCan, typeDef } from '../../model/cardTypes'
+import { hasRole, typeCan } from '../../model/cardTypes'
+import { isSixId } from '../../model/packs/founder'
 
 export type CheckCtx = {
   // The workspace without the pending changes, and with them.
@@ -34,7 +35,7 @@ const madeOf = (cs: Changeset) => new Set(cs.items.flatMap((i) => i.made))
 // type's name, so they hold for a pack's own words.
 const plays = hasRole
 // What a priorities deck ranks: features, and the cards of a workspace's own type with a plan (D-523).
-const planned = (type: string) => plays(type, 'build') || (typeCan(type, 'plan') && !typeDef(type as AnyType).fixed)
+const planned = (type: string) => plays(type, 'build') || (typeCan(type, 'plan') && !isSixId(type))
 const q = (s: string | undefined, n = 40) => `"${cut((s ?? ''), n)}"`
 const cardName = (c: CheckCtx, card: Card) => `${c.ids.short('card', card.id)} ${q(card.title)}`
 const names = (cards: Card[]) => `${cards.slice(0, 5).map((x) => q(x.title)).join(', ')}${cards.length > 5 ? ', …' : ''}`

@@ -11,6 +11,7 @@ import { countWords as countSaidOf } from '../../model/counts'
 import { currencyNow } from '../../model/values'
 import { estimateTokens, oneLine, q } from './text'
 import type { ReadWs } from './types'
+import { isSixId } from '../../model/packs/founder'
 
 // In the flow's order (D-517): each after those it links to, else as made.
 export function readOwnTypes(ws: Pick<ReadWs, 'cardTypes'>): CardTypeDef[] {
@@ -39,14 +40,14 @@ const listWords = (t: CardTypeDef) => {
 const linkWords = (t: CardTypeDef) => (t.relations.length ? ` · links to: ${t.relations.map((r) => `${r.to} (${r.kind}${r.expected ? ', needed' : ''})`).join(', ')}` : '')
 
 // Where its cards are (D-536): its stage field, each value's meaning.
-const stageWords = (t: CardTypeDef) => (t.stage && !t.fixed ? ` · stage: ${t.stage.key} (${t.stage.values.map((v) => `${oneLine(v.value, 30)} ${v.means}`).join(', ')})` : '')
+const stageWords = (t: CardTypeDef) => (t.stage && !isSixId(t.id) ? ` · stage: ${t.stage.key} (${t.stage.values.map((v) => `${oneLine(v.value, 30)} ${v.means}`).join(', ')})` : '')
 // What its cards count (D-536): worked out when read, never set.
 const countWords = (t: CardTypeDef) => (t.counts?.length ? ` · counts, worked out, never set: ${t.counts.map((c) => `${countSaidOf(c, t)} (${c.what} over ${c.over}${c.kind ? ` ${c.kind}` : ''}${c.of ? ` of ${c.of}` : ''}${c.field ? ` ${c.field}` : ''}${c.open ? ', open only' : ''})`).join(', ')}` : '')
 const short = (t: CardTypeDef) => `${t.id} ${q(t.name, 30)}${t.meaning ? ` (${q(t.meaning, 120)})` : ''}`
 // Its face (D-538 step 1.5): what stands by the badge, the rows, the foot, each with its look when not the first, and a
 // wide card; only what its own fields put there.
 function faceWords(t: CardTypeDef): string {
-  if (t.fixed) return ''
+  if (isSixId(t.id)) return ''
   const label = (k: string) => t.fields.find((f) => f.key === k && !f.given)
   const said = (k: string) => {
     const f = label(k)
@@ -66,7 +67,7 @@ const planWords = (t: CardTypeDef) =>
     const f = t.fields.find((x) => x.key === k)
     return f ? [`${k} ${(f.options ?? []).join('|')}`] : []
   }).join(', ')
-export const typeText = (t: CardTypeDef) => `${short(t)}${t.role ? ` · like ${aType(typeOfRole(t.role)!.id)}${t.role === 'who' ? ': others are for it' : ''}` : ''}${own(t).length ? ` fields: ${own(t).map(fieldWords).join(', ')}` : ''}${t.abilities.plan ? ` · planned: ${planWords(t)}` : ''}${t.abilities.status ? ' · tested: fields.validation hypothesis|testing|validated|invalidated, evidence for and against' : ''}${t.abilities.holds ? ' · holds cards (fields.memberIds)' : ''}${!t.fixed && t.lists.some((l) => l.scored) ? ' · judged on must-haves (fields.criteria, at most 8; a matrix unfolds them)' : ''}${t.abilities.parts && !t.fixed ? ' · has parts (part-of links to its own type)' : ''}${faceWords(t)}${stageWords(t)}${countWords(t)}${t.lists.some((l) => l.matches) ? ' · has features as a competitor does (create_competitor_feature)' : ''}${listWords(t)}${linkWords(t)}`
+export const typeText = (t: CardTypeDef) => `${short(t)}${t.role ? ` · like ${aType(typeOfRole(t.role)!.id)}${t.role === 'who' ? ': others are for it' : ''}` : ''}${own(t).length ? ` fields: ${own(t).map(fieldWords).join(', ')}` : ''}${t.abilities.plan ? ` · planned: ${planWords(t)}` : ''}${t.abilities.status ? ' · tested: fields.validation hypothesis|testing|validated|invalidated, evidence for and against' : ''}${t.abilities.holds ? ' · holds cards (fields.memberIds)' : ''}${!isSixId(t.id) && t.lists.some((l) => l.scored) ? ' · judged on must-haves (fields.criteria, at most 8; a matrix unfolds them)' : ''}${t.abilities.parts && !isSixId(t.id) ? ' · has parts (part-of links to its own type)' : ''}${faceWords(t)}${stageWords(t)}${countWords(t)}${t.lists.some((l) => l.matches) ? ' · has features as a competitor does (create_competitor_feature)' : ''}${listWords(t)}${linkWords(t)}`
 
 // What the map says of them: each on a line, whole; past this many tokens only what each is and its links, and `get`
 // with a type's id says the rest.

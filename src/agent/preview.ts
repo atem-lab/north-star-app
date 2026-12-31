@@ -25,8 +25,7 @@
 // reason, and where it was (a ghost: by x/y in its space, or from where its element was drawn when the preview opened).
 // Derived things get targets too: a matrix's new heads, a table's rows that join (by a rule or by hand) and new columns.
 import { activeStore, type Store, type WorkspaceCtx } from '../data/wsStore'
-import { CARD_COLLECTIONS, isCardCollection, type Card } from '../model/cards'
-import { OWN_CARDS } from '../model/ownTypes'
+import { type Card } from '../model/cards'
 import { canvasOf } from '../model/canvases'
 import { kindOfPiece, KIND_NAME } from '../model/pieces'
 import { entriesOf } from '../model/matrix'
@@ -80,8 +79,7 @@ export type Target = {
 // `focus`: into the piece's focus (a matrix's or table's cells and heads are drawn readable only there).
 export type Go = { id: string; plane?: string; canvas?: string; focus?: boolean }
 
-const CARD_COLLS = new Set<string>(CARD_COLLECTIONS)
-const isCardColl = (k: string) => CARD_COLLS.has(k)
+const isCardColl = (k: string) => k === 'cards'
 // Never named in `was` lines or chips.
 const QUIET = new Set(['updatedAt', 'createdAt', 'id', 'by', 'uid', 'givenAt', 'givenBy', 'order'])
 
@@ -96,10 +94,8 @@ export function drawnWs(real: WorkspaceCtx, cs: Changeset): { ws: WorkspaceCtx; 
   const store = toDocs(view)
   const was = toDocs(real)
   for (const [id, ch] of removed) {
-    // Every card's doc is in `cards` (D-538 phase 4 step 4.5a), whatever collection its kind names.
-    const coll = isCardCollection(ch.kind) ? OWN_CARDS : ch.kind
-    const doc = was.get(coll)?.get(id)
-    if (doc) store.get(coll)?.set(id, doc)
+    const doc = was.get(ch.kind)?.get(id)
+    if (doc) store.get(ch.kind)?.set(id, doc)
   }
   const data = fromDocs(docsOf(store), view.documents)
   return { ws: takenOutKept(kept({ ...view, ...data, workspace: view.workspace }, real, diff), real, diff), view, diff }

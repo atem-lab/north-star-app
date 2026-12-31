@@ -1,7 +1,8 @@
 // The Founder pack (D-499, docs/specs/card-types.md, phase 1 step 1.1) says what the app does with the six today. Until
 // the later steps read the pack instead, the app's own constants are the truth: this holds the pack to each of them.
 import { describe, expect, it } from 'vitest'
-import { ALL_TYPES, CARD_COLLECTION, CARD_TYPES, type AnyType } from '../../src/model/cards'
+import { ALL_TYPES, CARD_TYPES, type AnyType } from '../../src/model/cards'
+import { isSixId } from '../../src/model/packs/founder'
 import { CARD_PLACEHOLDER } from '../../src/model/cardName'
 import { LINK_KINDS } from '../../src/model/edges'
 import { columnsOf } from '../../src/model/kanbanCards'
@@ -15,30 +16,30 @@ const KINDS = new Set<string>(LINK_KINDS.map((k) => k.kind))
 const isLinks = (p: PanelItem): p is LinkSection => typeof p === 'object' && 'links' in p
 
 describe('the Founder pack', () => {
-  it('is the six, in the flow order, fixed', () => {
+  it('is the six, in the flow order, each one of Test an idea\'s', () => {
     expect(typesInOrder().map((t) => t.id)).toEqual(['customer', 'problem', 'competitor', 'idea', 'feature', 'package'])
     expect(ALL_TYPES).toEqual(typesInOrder().map((t) => t.id))
-    expect(typesInOrder().every((t) => t.fixed)).toBe(true)
+    expect(typesInOrder().every((t) => isSixId(t.id))).toBe(true)
     expect(typesInOrder().map((t) => t.id).slice(0, -1)).toEqual([...CARD_TYPES])
   })
 
-  it('keeps where each type is stored, named and coloured as before the pack', () => {
+  it('keeps how each type is named and coloured as before the pack', () => {
     // What the app had written out per type before phase 1 (cards.ts, cardTone.ts, cardName.ts, CardPanel.tsx,
     // summary.ts, which draws a card by its colour since D-538 phase 4); the app reads all of them from the pack now.
-    const was: Record<AnyType, [string, string, string, string, string]> = {
-      customer: ['customers', 'title', 'body', 'Who are they?', 'What do they do all day?'],
-      problem: ['problems', 'title', 'body', 'What hurts?', 'How often, and what does it cost them?'],
-      competitor: ['competitors', 'name', 'notes', 'Who else does it?', 'What stands out about them?'],
-      idea: ['ideas', 'title', 'body', "What's the thought?", "What's the thought behind it?"],
-      feature: ['features', 'title', 'body', 'What does it do?', 'What does it do, and for whom?'],
-      package: ['packages', 'title', 'body', 'What does this piece deliver?', 'What it delivers, and what it bets on.'],
+    const was: Record<AnyType, [string, string]> = {
+      customer: ['Who are they?', 'What do they do all day?'],
+      problem: ['What hurts?', 'How often, and what does it cost them?'],
+      competitor: ['Who else does it?', 'What stands out about them?'],
+      idea: ["What's the thought?", "What's the thought behind it?"],
+      feature: ['What does it do?', 'What does it do, and for whom?'],
+      package: ['What does this piece deliver?', 'What it delivers, and what it bets on.'],
     }
     for (const id of ALL_TYPES) {
       const t = typeDef(id)
-      expect([t.collection, t.titleKey, t.notesKey, t.placeholder, t.notesHint], id).toEqual(was[id])
+      expect([t.placeholder, t.notesHint], id).toEqual(was[id])
       expect(t.tone).toBe(`var(--type-${id})`)
       expect(t.plural).toBe(`${id}s`)
-      expect([CARD_COLLECTION[id], CARD_TONE[id], CARD_PLACEHOLDER[id]]).toEqual([t.collection, t.tone, t.placeholder])
+      expect([CARD_TONE[id], CARD_PLACEHOLDER[id]]).toEqual([t.tone, t.placeholder])
     }
   })
 
@@ -127,7 +128,7 @@ describe('the Founder pack', () => {
   })
 
   it('knows no type it does not know, and never throws on one (an `unknown type`)', () => {
-    expect(typeDef('board' as AnyType)).toMatchObject({ id: 'board', name: 'unknown type', fixed: false, fields: [] })
+    expect(typeDef('board' as AnyType)).toMatchObject({ id: 'board', name: 'unknown type', fields: [] })
     expect(findType('board')).toBeUndefined()
     expect(findType(undefined)).toBeUndefined()
     expect(findType('idea')?.role).toBe('bet')

@@ -26,7 +26,7 @@ import { diff, type Change } from '../ops/diff'
 import { toDocs, type DocStore } from '../ops/docs'
 import { OpsRefused, type OpActor, type OpError, type Plan, type Write } from '../ops/types'
 import { autoId } from '../ops/newId'
-import { CARD_COLLECTION, isCardCollection, type Card } from '../model/cards'
+import { type Card } from '../model/cards'
 import { canvasOf } from '../model/canvases'
 import { kindOf } from '../model/labels'
 import { kindOfPiece, KIND_NAME } from '../model/pieces'
@@ -269,7 +269,7 @@ const cardName = (n: Named, id: string | undefined) => {
 // Where a changed doc is, in the workspace that has it.
 function whereOf(n: Named, kind: Change['kind'], item: Record<string, unknown>): string {
   const s = (k: string) => (typeof item[k] === 'string' ? (item[k] as string) : undefined)
-  if (isCardCollection(kind)) return pieceWhere(n, s('pieceId'))
+  if (kind === 'cards') return pieceWhere(n, s('pieceId'))
   switch (kind) {
     case 'labels':
       return s('pieceId') === 'canvas' ? canvasWhere(n, s('canvasId') ?? 'main') : pieceWhere(n, s('pieceId'))
@@ -317,7 +317,7 @@ function wordsOf(n: Named, ids: Ids | undefined, id: string, ch: Change, item: R
   const said = [...new Set(fs.map((f) => (f === 'x' || f === 'y' ? 'moved' : f === 'w' || f === 'h' ? 'resized' : (FIELD[f] ?? f))).filter(Boolean))]
   const fields = ch.change === 'changed' && said.length ? `: ${said.slice(0, 5).join(', ')}` : ''
   const v = verb[ch.change]
-  if (isCardCollection(ch.kind)) {
+  if (ch.kind === 'cards') {
     const c = cardOf(n, id)
     return `${v} ${oneLine(typeWordIn(n.ws, c?.type), 30)} ${sid('card')}${q(c?.title ?? String(item.title ?? item.name ?? ''), 50)}${fields}`
   }
@@ -542,7 +542,7 @@ const namedOf = (ws: WorkspaceCtx) => {
 // The workspace's list of a collection, as the snapshot holds it (D-399: preview.ts had the same map); every card
 // collection is the one list of cards.
 export function listIn(ws: WorkspaceCtx, kind: string): { id: string }[] {
-  if (isCardCollection(kind)) return ws.cards
+  if (kind === 'cards') return ws.cards
   const lists: Record<string, { id: string }[] | undefined> = {
     labels: ws.labels,
     cardTypes: ws.cardTypes,
@@ -797,7 +797,7 @@ export function previewDiff(cs: Changeset, live: WorkspaceCtx): Map<string, Prev
     if (owner && !out.has(owner)) {
       const card = after.cards.find((c) => c.id === owner)
       const piece = after.pieces.find((p) => p.id === owner)
-      if (card) out.set(owner, { kind: CARD_COLLECTION[card.type] as Change['kind'], change: 'changed', fields: ['planes'], was: live.cards.find((c) => c.id === owner) ?? card, ...(byDoc.has(id) ? { item: byDoc.get(id) } : {}) })
+      if (card) out.set(owner, { kind: 'cards', change: 'changed', fields: ['planes'], was: live.cards.find((c) => c.id === owner) ?? card, ...(byDoc.has(id) ? { item: byDoc.get(id) } : {}) })
       else if (piece) out.set(owner, { kind: 'pieces', change: 'changed', fields: ['canvases'], was: live.pieces.find((p) => p.id === owner) ?? piece, ...(byDoc.has(id) ? { item: byDoc.get(id) } : {}) })
     }
   }

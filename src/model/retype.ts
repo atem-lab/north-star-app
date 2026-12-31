@@ -6,7 +6,7 @@
 // What can't change yet is said, with what to do first. Pure: no Firebase.
 import { webAddress } from './values'
 import { typesInOrder, unknownType, type CardTypeDef, type TypeField } from './cardTypes'
-import { OWN_LIST, ROW_NAME, rowName, type CardTypeDoc } from './ownTypes'
+import { cardField, OWN_LIST, ROW_NAME, rowName, type CardTypeDoc } from './ownTypes'
 import { ownTypesFrom, type RawDoc } from './fromDocs'
 import { LONG_TEXT_MAX } from './limits'
 import { a, norm } from './words'
@@ -42,8 +42,8 @@ export type Retype =
     }
   | { ok: false; why: string; fix: string }
 
-// A card's value in a field: one of the six's at the card's top level, a workspace's own type's in `values`.
-const fieldValue = (c: CardLike, t: CardTypeDef, f: TypeField): unknown => (t.fixed ? c[f.key] : c.values?.[f.key])
+// A card's value in a field, as it holds it (ownTypes.ts' cardField).
+const fieldValue = (c: CardLike, _t: CardTypeDef, f: TypeField): unknown => cardField(c as { type: string }, f.key)
 
 const present = (v: unknown) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length)
 const texts = new Set(['text', 'long', 'link'])

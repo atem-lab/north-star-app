@@ -3,10 +3,11 @@
 // copies equal, as limits.test.ts does for the numbers. A change to one side fails here until the other follows.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { ALL_TYPES, FEATURE_EFFORTS, FEATURE_IMPACTS, FEATURE_STATUSES, PRIORITIES, VALIDATIONS } from '../../src/model/cards'
+import { ALL_TYPES, type AnyType, FEATURE_EFFORTS, FEATURE_IMPACTS, FEATURE_STATUSES, PRIORITIES, VALIDATIONS } from '../../src/model/cards'
 import { CURRENCIES } from '../../src/model/values'
 import { USE_IDS, AVAILABILITIES, CELL_KINDS, CONFIDENCES, DOC_COLS, DOC_KINDS, EVIDENCE_KINDS, TOTALS_AS, TOTALS_AT } from '../../src/model/shapes'
-import { TYPE_OF_COLLECTION, WS_COLLECTIONS } from '../../src/model/fromDocs'
+import { WS_COLLECTIONS } from '../../src/model/fromDocs'
+import { SIX_COLLECTIONS } from './fixtures/sixDocs'
 import { typeDef } from '../../src/model/cardTypes'
 import { TYPE_TONES, TYPE_ICONS, ownTypeDef, type CardTypeDoc } from '../../src/model/ownTypes'
 import { cleanCanvas, cleanCard, cleanCardType, cleanCell, cleanComparison, cleanCompetitorFeature, cleanEdge, cleanEvidence, cleanLabel, cleanOwnCard, cleanPiece, cleanPlace, cleanSpot, cleanTask, type Ids, type Raw } from '../../src/model/clean'
@@ -61,8 +62,10 @@ describe('value lists match firestore.rules', () => {
 })
 
 // ---- Collections: what a workspace holds (fromDocs.ts) and what an export carries (io/bundle.ts) are one list, and
-// the rules take it as content as Firestore keeps it: the six's cards in `cards`, a competitor's features in `items`
-// (card-types.md step 2.8); threads are the listeners' only (never exported, their own rule).
+// the rules take it as content as Firestore keeps it: every card in `cards`, a competitor's features in `items`
+// (card-types.md step 2.8, D-538 phase 4 step 4.5); threads are the listeners' only (never exported, their own rule).
+// The fixtures write the six as their old collections held them (fixtures/sixDocs.ts).
+const TYPE_OF_COLLECTION: Record<string, AnyType | undefined> = SIX_COLLECTIONS
 const MOVED = (c: string) => !!TYPE_OF_COLLECTION[c] || c === 'competitorFeatures'
 const storedIn = (c: string) => (TYPE_OF_COLLECTION[c] ? 'cards' : c === 'competitorFeatures' ? 'items' : c)
 describe('collections', () => {
@@ -108,7 +111,7 @@ const ids: Ids = {
 }
 const clean = (coll: string, raw: Raw): Record<string, unknown> | null | undefined => {
   const type = TYPE_OF_COLLECTION[coll]
-  if (type) return cleanCard(type, raw, 0)
+  if (type) return cleanCard(type, toCardsDoc(type, raw), 0)
   if (coll === 'labels') return cleanLabel(raw, 0)
   if (coll === 'pieces') return cleanPiece(raw, 0, ids)
   if (coll === 'edges') return cleanEdge(raw)
@@ -137,7 +140,7 @@ function named(coll: string): Set<string> {
   const type = TYPE_OF_COLLECTION[coll]
   if (type) {
     const t = typeDef(type)
-    for (const k of [t.titleKey, t.notesKey, ...t.fields.map((f) => f.key), ...t.lists.filter((l) => l.scored).map((l) => l.key)]) out.add(k)
+    for (const k of ['title', 'body', ...t.fields.map((f) => f.key), ...t.lists.filter((l) => l.scored).map((l) => l.key)]) out.add(k)
     if (t.abilities.status || t.abilities.plan) out.add('validation')
   }
   return out
@@ -145,9 +148,10 @@ function named(coll: string): Set<string> {
 
 describe("a cleaner's fields are the rules' fields", () => {
   const emitted = new Map<string, Set<string>>()
-  // The six and a competitor's features as they are written: turned at the door (ops/firestore.ts), as model/cardMove.ts does.
+  // The six as kept (cleanCard gives the `cards` shape) and a competitor's features as they are written: turned at the
+  // door (ops/firestore.ts), as model/cardMove.ts does.
   const stored = (coll: string, d: Record<string, unknown> | null | undefined) =>
-    !d ? {} : TYPE_OF_COLLECTION[coll] ? toCardsDoc(TYPE_OF_COLLECTION[coll], d) : coll === 'competitorFeatures' ? toItemDoc(d) : d
+    !d ? {} : TYPE_OF_COLLECTION[coll] ? d : coll === 'competitorFeatures' ? toItemDoc(d) : d
   for (const docs of [fixtureDocs(), lensDocs(), taskDocs()])
     for (const [coll, list] of Object.entries(docs))
       for (const raw of list as Raw[]) for (const k of Object.keys(stored(coll, clean(coll, raw)))) emitted.set(coll, (emitted.get(coll) ?? new Set()).add(k))

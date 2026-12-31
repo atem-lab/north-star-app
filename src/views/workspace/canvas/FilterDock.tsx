@@ -23,6 +23,7 @@ import { inText } from '../../../model/ownTypes'
 import { Button } from '../../../ui/primitives/Button'
 import { cardName } from '../../../model/cardName'
 import { flip, pickRows } from './filterPick'
+import { isSixId } from '../../../model/packs/founder'
 
 // What's open over the focus dock (D-233, D-235, D-347): one drawer at a time; Escape closes it (once no menu in it is
 // open).
@@ -67,7 +68,7 @@ function Panel({ plane, cards, f }: { plane: string; cards: Card[]; f: Filter })
   // FOR lists the cards others are tagged for (the types whose role is `who`), REGION the regions of the types that have them.
   const customers = cards.filter((c) => typeDef(c.type).role === 'who')
   // Customers, or the workspace's own types others are for (D-523).
-  const anyone = customers.every((c) => typeDef(c.type).fixed) ? 'any customer' : 'anyone'
+  const anyone = customers.every((c) => isSixId(c.type)) ? 'any customer' : 'anyone'
   const tagCount = new Map<string, number>()
   for (const c of cards) for (const t of c.tags ?? []) tagCount.set(t, (tagCount.get(t) ?? 0) + 1)
   const tags = [...tagCount.keys()].sort()

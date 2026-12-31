@@ -9,7 +9,7 @@ import { SHOT_SIDE_MAX, SHOT_WORDS_MAX, SHOTS_MAX } from './shots'
 import { CARD_TYPES, PRIORITIES, VALIDATIONS, type AnyType } from './cards'
 import { AVAILABILITIES, CARD_FIELDS, CELL_KINDS, COL_W, CONFIDENCES, CRITERION_SCORES, DOC_COLS, DOC_KINDS, DOC_LIMITS, EVIDENCE_KINDS, FIELDS, OWN_KINDS, TONES, TOTALS_AS, TOTALS_AT, UNFOLDS, STANCES, HEADING_SIZES, TEXT_SCALES, DOC_VIEWS, TIMELINE_ROWS, KANBAN_ROWS, BOX_TONES } from './shapes'
 import { bytesOf as bytes } from './notes'
-import { findType, typeDef, type CardTypeDef, type TypeField } from './cardTypes'
+import { typeDef, type CardTypeDef, type TypeField } from './cardTypes'
 import { FACE_LOOKS } from './faceLooks'
 import { norm } from './words'
 import { BUNDLE_ID, isInstalled } from './installed'
@@ -244,11 +244,11 @@ export function cleanCardTypes(list: readonly Raw[], now: number) {
   }
   // A link to a type that isn't there goes: the pack's are, a workspace's own only if it came over too.
   for (const { fields } of types) {
-    const links = fields.links?.filter((k) => findType(k.to)?.fixed || types.some((t) => t.id === k.to))
+    const links = fields.links?.filter((k) => isSixId(k.to) || types.some((t) => t.id === k.to))
     if (links?.length) fields.links = links
     else delete fields.links
     // So does a count of one (D-536).
-    const counts = (fields.counts as { of?: string }[] | undefined)?.filter((c) => !c.of || findType(c.of)?.fixed || types.some((t) => t.id === c.of))
+    const counts = (fields.counts as { of?: string }[] | undefined)?.filter((c) => !c.of || isSixId(c.of) || types.some((t) => t.id === c.of))
     if (counts?.length) fields.counts = counts as typeof fields.counts
     else delete fields.counts
   }

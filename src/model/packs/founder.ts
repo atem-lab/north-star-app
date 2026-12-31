@@ -1,8 +1,8 @@
 // Test an idea's six (D-499, D-538 phase 4 step 4.1, founder-bundle.md §8): read from their file
 // (src/bundles/founder.types.json) as every workspace type is read (ownTypeDef), so nothing about them is the app's
-// alone; they look as any type made from data does (D-540). Until step 4.2 their cards keep their values on top, as
-// they are stored today (`fixed`, `collection`, `titleKey`, `notesKey`), and until 4.3 they come from the file, not the
-// workspace. Made when first asked, never on import (ownTypes.ts reaches the registry through counts.ts).
+// alone; they look as any type made from data does (D-540), and their cards are kept as any card (D-538 phase 4 step
+// 4.5). A workspace's own copy of them (step 4.3) is read first. Made when first asked, never on import (ownTypes.ts
+// reaches the registry through counts.ts).
 import type { CardTypeDef } from '../cardTypes'
 import { ownTypeDef, type CardTypeDoc } from '../ownTypes'
 import six from '../../bundles/founder.types.json'
@@ -13,18 +13,8 @@ export const isSixId = (id: unknown): boolean => typeof id === 'string' && SIX_I
 // A workspace's own types alone, without the six it writes (they are read as the six, never as its own).
 export const ownOnly = <T extends { id: string }>(docs: readonly T[]): T[] => docs.filter((d) => !isSixId(d.id))
 
-// One of the six as read from a doc (its file's, or the workspace's), with where its cards keep their values until 4.5.
-export function sixDef(d: CardTypeDoc): CardTypeDef {
-  const def = ownTypeDef(d)
-  return {
-    ...def,
-    fixed: true,
-    collection: def.plural,
-    // A competitor was kept titled and noted in `name` and `notes` in its own collection (D-499).
-    titleKey: d.id === 'competitor' ? 'name' : 'title', // kit-ok: the six's old storage, gone in step 4.5
-    notesKey: d.id === 'competitor' ? 'notes' : 'body',
-  }
-}
+// One of the six as read from a doc (its file's, or the workspace's), as any type is.
+export const sixDef = (d: CardTypeDoc): CardTypeDef => ownTypeDef(d)
 
 // The six as their file has them, as docs (what installing Test an idea writes, step 4.3) and as types.
 export const sixDocs = (): CardTypeDoc[] => (six.types as unknown as (CardTypeDoc & { key: string })[]).map(({ key, ...d }) => ({ ...d, id: key }) as CardTypeDoc)

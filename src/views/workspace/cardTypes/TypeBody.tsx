@@ -201,7 +201,7 @@ function TypeRead({ t }: { t: CardTypeDef }) {
         </Row>
       ))}
     </Section>
-      {t.fixed && <Note>Its fields and what it can do change later; its words and look change now.</Note>}
+      {isSixId(t.id) && <Note>Its fields and what it can do change later; its words and look change now.</Note>}
     </>
   )
 }

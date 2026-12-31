@@ -102,8 +102,12 @@ export const fieldsMax = (d: { plan?: unknown; tested?: boolean }) => OWN_TYPE_F
 const OWN_TYPE_ID = new RegExp(`^ct-[a-z0-9-]{1,${OWN_TYPE_ID_MAX}}$`)
 export const isOwnTypeId = (id: string | null | undefined) => !!id && OWN_TYPE_ID.test(id)
 
-// The collection every own type's cards are kept in (§5.2).
+// The collection every card is kept in (§5.2; Test an idea's six's too since D-538 phase 4 step 4.5).
 export const OWN_CARDS = 'cards'
+
+// A card's value in one of its type's fields, as a card holds it in memory: a workspace's own type's in `values`, one
+// of Test an idea's six's read to the top of the card (cards.ts' toCards), where every screen reads it.
+export const cardField = (c: { type: string; values?: Record<string, unknown> }, key: string): unknown => (isOwnTypeId(c.type) ? c.values?.[key] : (c as Record<string, unknown>)[key])
 
 // A `cardTypes/` doc as stored.
 export type CardTypeDoc = {
@@ -441,11 +445,7 @@ export function ownTypeDef(d: CardTypeDoc): CardTypeDef {
     letter: letterOf(d.letter),
     meaning: kept(d.meaning, OWN_TYPE_MEANING_MAX),
     ...((TYPE_ROLES as readonly unknown[]).includes(d.role) ? { role: d.role as TypeRole } : {}),
-    fixed: false,
     ...(isBundleId(d.bundle) ? { bundle: d.bundle } : {}),
-    collection: OWN_CARDS,
-    titleKey: 'title',
-    notesKey: 'body',
     placeholder: kept(d.question, OWN_TYPE_ASK_MAX) || `Which ${inText(name)}?`,
     notesHint: kept(d.hint, OWN_TYPE_ASK_MAX) || 'What the source says, and where.',
     fields,
