@@ -2349,3 +2349,11 @@ they are, `sixOf`); the `+` menu's heads and the map name bundles as Bundles doe
 delete_card_type refuses one of the six. Tests 2167 pass; on a clean copy tokens, kit, gallery, lessons, repeats,
 inventory, lint, functions and build pass; check:bundle: nothing grew in 4.5c, the agent panel 21.207 KB over its
 21.2 since 4.5a/b (7 bytes; the budget the user's call).
+
+## Done (D-538 phase 4 step 4.5 pushed, step 5's script, 2026-12-31)
+4.5 a–c pushed (b7892336); CI went red: the flows' seeds keep the six in old collections and flowSeed skipped
+readBundle, so the import dropped them (fixed 45352024: sixInCards; check:flows 152 ok, measure:loads within, its docs
+back to 141); check:bundle measured with CI's config over by ~0.2 KB (chunks split anew): budgets 699.8 and 993.7, the
+agent panel 21.3 (the user's calls). Step 5's move script (4019ae6a, scripts/move-six.mjs, npm run test:move-six 9/9):
+record and six per workspace that tests an idea, only types with cards elsewhere; a status into values; a row's match
+from comparisons; dry unless --go, emulators unless --live, nobody in it, preconditions, a journal --back undoes.

@@ -9,7 +9,7 @@ the repo is public, so never copy its contents here.
 _Last checked against the code and git: 2026-12-27._
 
 ## In progress
-- T-001 · Bundles as data: phases 4–5 (phase 3 pushed 2026-12-30; phase 4 planned in five steps, steps 1–2 pushed 2026-12-30, step 3's rules deployed and pushed; step 4 in five parts (founder-bundle.md §8), 4.1–4.4 pushed (4.3b: the six's words and look change in Bundles, fields after 4.5; 4.4's rules deployed); 4.5 a–c committed 2026-12-31 (push asked); then step 5 the move;  the moved skills on a real model wait in T-025) · us · D-538, founder-bundle.md §8
+- T-001 · Bundles as data: phase 4 step 5, the move (scripts/move-six.mjs, built and tested on the emulators 2026-12-31): a dry run on live, the move on a copy of live, then live, each asked (credentials from the user); then the rules' old halves and the file fallback go; then phase 5; the moved skills on a real model wait in T-025 · us + user · D-538, founder-bundle.md §8
 - T-003 · Media's test in the real app, part 7: a viewer, Safari, a real phone, offline · user · media.md "Found testing"
 - T-004 · After media's test: comments as one capability, first · us · comments.md §5
 - T-005 · After media's test: a recording's `part` clearer; a crop that makes a piece taller must not cover its neighbour; a private item's menu says `comment (share it first)` · us · media.md §8e
