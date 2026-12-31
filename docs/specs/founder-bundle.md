@@ -292,7 +292,16 @@ The steps, each committed alone, the rules tested and the deploy and the live mo
       needs a deploy before the push. A `matched by` row lost with 4.1 is back, for any type.)
    5. **What is left goes:** the six's cards written and read as any card's (no old collections' shape in ops), `fixed`,
       `collection`, the title and notes keys, `app`, `uses` as the six's switch, the Founder-only words in Bundles and the map.
-      check:bundle and measure:loads before and after.
+      check:bundle and measure:loads before and after. In three (2026-12-31):
+      - a. **Ops write the six as any card:** every op writes `cards/{id}` with `title`, `body` and `values` (the own
+        types' path, `ownCardSet`), never `customers/`…; the ops' doc store (`toDocs`, what validate and project read)
+        holds the six in `cards` as they are kept; the door converts nothing for them. In memory a card of the six
+        keeps its fields at the top as read today (`fromCardsDoc`), so the screens don't change.
+      - b. **Their old shape goes from the model:** reading the old collections (live is moved since D-499 step 2.8),
+        `CARD_COLLECTION`, `TYPE_OF_COLLECTION`, `fixed`, `collection`, `titleKey`, `notesKey`; a v1 import still
+        converts through `toCardsDoc`.
+      - c. **The switch and the words:** `uses` stops switching the six (the installed record does), `app` goes from the
+        bundle file, Bundles and the map say no Founder-only words.
 5. **The move** (scripts/move-six.mjs, admin SDK), after step 4 is live: per workspace, Test an idea's record and the
    six's type docs where it tests an idea or has their cards; a tested card's top `validation` into `values`; a
    competitor's rows' matches from `comparisons` to `ours`. Idempotent; a dry run that counts, the emulators, a copy,
