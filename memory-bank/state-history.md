@@ -2338,3 +2338,14 @@ The ops write the six as any card (`cards/{id}`: type, title, body, values); the
 read back through one memo (`readShape`) so an untouched card keeps its object. validate checks a six card in `cards`
 by its type's cleaner and refuses keys it doesn't keep; the preview puts a removed card back from `cards`; a written
 status takes the old top one away. The door (inCards) stays for the UI's writes until 4.5b. Tests 2166 pass.
+
+## Done (D-538 phase 4 step 4.5b and c, 2026-12-31, not pushed)
+b (52b21d21, ec56dc7c): every card read and written as kept (`cards`, values); the six's old storage names gone
+(CARD_COLLECTION, TYPE_OF_COLLECTION, a type's collection/titleKey/notesKey/fixed); an export keeps every card in
+`cards`, an older file's six read into it (toCardsDoc); isSixId and cardField where the six were asked apart; evals'
+graders still say `problems`… by a card's type. c (6041c5a1): a workspace shows each of the six it holds as a type
+or has cards of (`uses` only before step 4.3, until the move); founder.json lists no `app` (the six's file says whose
+they are, `sixOf`); the `+` menu's heads and the map name bundles as Bundles does (Test an idea, Build and ship…);
+delete_card_type refuses one of the six. Tests 2167 pass; on a clean copy tokens, kit, gallery, lessons, repeats,
+inventory, lint, functions and build pass; check:bundle: nothing grew in 4.5c, the agent panel 21.207 KB over its
+21.2 since 4.5a/b (7 bytes; the budget the user's call).
