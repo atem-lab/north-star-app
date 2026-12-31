@@ -322,10 +322,10 @@ describe('criteria (D-133, D-249)', () => {
   it('taking a criterion off a feature deletes its matrix cells and old comparison scores; adding one writes only the card', () => {
     const ctx = ctxOf()
     const add = updateCard(ctx, { card: ID.qr, fields: { criteria: [{ id: 'c1', text: 'works offline' }, { id: 'c2', text: 'tips' }] } })
-    expect(add.writes.map((w) => w.coll)).toEqual(['features'])
+    expect(add.writes.map((w) => w.coll)).toEqual(['cards'])
     const drop = updateCard(ctx, { card: ID.qr, fields: { criteria: null } })
     expect(drop.writes).toEqual([
-      { coll: 'features', id: ID.qr, patch: { criteria: DELETE, updatedAt: NOW } },
+      { coll: 'cards', id: ID.qr, patch: { criteria: DELETE, updatedAt: NOW } },
       { coll: 'cells', id: `${ID.matrix}_${ID.orderly}_${ID.qr}~c1`, del: true },
       { coll: 'comparisons', id: `${ID.qr}_${ID.orderly}`, patch: { criteria: DELETE } },
     ])

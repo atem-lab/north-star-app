@@ -523,1889 +523,12 @@
    "updatedAt": 1784808840000
   }
  ],
- "customers": [
-  {
-   "id": "cust0000000000000001",
-   "pieceId": "plan0000000000000001",
-   "title": "Retired regulars near the tram",
-   "x": 50,
-   "y": 75,
-   "validation": "invalidated",
-   "createdAt": 1783350300000,
-   "updatedAt": 1783350300000
-  },
-  {
-   "id": "cust0000000000000002",
-   "pieceId": "plan0000000000000001",
-   "title": "Organic farmers in Beşiktaş (early)",
-   "x": 275,
-   "y": 75,
-   "validation": "validated",
-   "createdAt": 1783352520000,
-   "updatedAt": 1783352520000
-  },
-  {
-   "id": "cust0000000000000003",
-   "pieceId": "plan0000000000000001",
-   "title": "Office lunch groups in Kreuzberg",
-   "x": 500,
-   "y": 75,
-   "tags": [
-    "b2c"
-   ],
-   "validation": "hypothesis",
-   "createdAt": 1783354740000,
-   "updatedAt": 1783354740000
-  },
-  {
-   "id": "cust0000000000000004",
-   "pieceId": "plan0000000000000001",
-   "title": "Restaurant buyers new to the city (early)",
-   "x": 725,
-   "y": 75,
-   "tags": [
-    "b2c"
-   ],
-   "validation": "invalidated",
-   "createdAt": 1783356960000,
-   "updatedAt": 1783356960000
-  },
-  {
-   "id": "cust0000000000000005",
-   "pieceId": "plan0000000000000001",
-   "title": "Stall owners new to the city",
-   "x": 950,
-   "y": 75,
-   "tags": [
-    "trust"
-   ],
-   "validation": "validated",
-   "createdAt": 1783359180000,
-   "updatedAt": 1783359180000,
-   "body": "Most stalls run on cash and WhatsApp; anything we build has to fit that before it replaces it."
-  },
-  {
-   "id": "cust0000000000000006",
-   "pieceId": "plan0000000000000001",
-   "title": "Young parents with big families",
-   "x": 1175,
-   "y": 75,
-   "validation": "testing",
-   "createdAt": 1783361400000,
-   "updatedAt": 1783361400000
-  },
-  {
-   "id": "cust0000000000000007",
-   "pieceId": "plan0000000000000001",
-   "title": "Organic farmers in Beşiktaş",
-   "x": 50,
-   "y": 200,
-   "tags": [
-    "b2b",
-    "pricing"
-   ],
-   "validation": "testing",
-   "createdAt": 1783363620000,
-   "updatedAt": 1783363620000
-  },
-  {
-   "id": "cust0000000000000008",
-   "pieceId": "plan0000000000000001",
-   "title": "Retired regulars on Saturdays (core)",
-   "x": 275,
-   "y": 200,
-   "validation": "hypothesis",
-   "createdAt": 1783365840000,
-   "updatedAt": 1783365840000
-  },
-  {
-   "id": "cust0000000000000009",
-   "pieceId": "plan0000000000000001",
-   "title": "Organic farmers who pay cash",
-   "x": 500,
-   "y": 200,
-   "validation": "validated",
-   "createdAt": 1783368060000,
-   "updatedAt": 1783368060000
-  },
-  {
-   "id": "cust0000000000000010",
-   "pieceId": "plan0000000000000001",
-   "title": "Young parents without a car",
-   "x": 725,
-   "y": 200,
-   "tags": [
-    "b2c"
-   ],
-   "validation": "invalidated",
-   "createdAt": 1783370280000,
-   "updatedAt": 1783370280000
-  },
-  {
-   "id": "cust0000000000000011",
-   "pieceId": "plan0000000000000001",
-   "title": "Bakers near the tram",
-   "x": 950,
-   "y": 200,
-   "validation": "testing",
-   "createdAt": 1783372500000,
-   "updatedAt": 1783372500000
-  },
-  {
-   "id": "cust0000000000000012",
-   "pieceId": "plan0000000000000001",
-   "title": "Young parents on Saturdays (core)",
-   "x": 1175,
-   "y": 200,
-   "tags": [
-    "b2c"
-   ],
-   "validation": "hypothesis",
-   "createdAt": 1783374720000,
-   "updatedAt": 1783374720000
-  },
-  {
-   "id": "cust0000000000000013",
-   "pieceId": "plan0000000000000001",
-   "title": "Office lunch groups new to the city",
-   "x": 50,
-   "y": 325,
-   "validation": "hypothesis",
-   "createdAt": 1783376940000,
-   "updatedAt": 1783376940000
-  },
-  {
-   "id": "cust0000000000000014",
-   "pieceId": "plan0000000000000001",
-   "title": "Students who pay cash (early)",
-   "x": 275,
-   "y": 325,
-   "validation": "testing",
-   "createdAt": 1783379160000,
-   "updatedAt": 1783379160000
-  },
-  {
-   "id": "cust0000000000000109",
-   "pieceId": "plan0000000000000005",
-   "title": "Restaurant buyers who pay cash (core)",
-   "x": 50,
-   "y": 75,
-   "validation": "hypothesis",
-   "createdAt": 1783634460000,
-   "updatedAt": 1783634460000,
-   "body": "The pilot showed that pre-orders cut waste more than they lift sales. Lead with waste."
-  },
-  {
-   "id": "cust0000000000000110",
-   "pieceId": "plan0000000000000005",
-   "title": "Office lunch groups in Beşiktaş",
-   "x": 275,
-   "y": 75,
-   "tags": [
-    "istanbul",
-    "supply"
-   ],
-   "validation": "validated",
-   "createdAt": 1783636680000,
-   "updatedAt": 1783636680000
-  },
-  {
-   "id": "cust0000000000000111",
-   "pieceId": "plan0000000000000005",
-   "title": "Students near the tram (core)",
-   "x": 500,
-   "y": 75,
-   "validation": "hypothesis",
-   "createdAt": 1783638900000,
-   "updatedAt": 1783638900000,
-   "body": "The pilot showed that pre-orders cut waste more than they lift sales. Lead with waste."
-  },
-  {
-   "id": "cust0000000000000112",
-   "pieceId": "plan0000000000000005",
-   "title": "Students in Neukölln",
-   "x": 725,
-   "y": 75,
-   "tags": [
-    "b2c",
-    "istanbul"
-   ],
-   "validation": "validated",
-   "createdAt": 1783641120000,
-   "updatedAt": 1783641120000
-  },
-  {
-   "id": "cust0000000000000129",
-   "pieceId": "plan0000000000000006",
-   "title": "Weekend shoppers with big families",
-   "x": 50,
-   "y": 75,
-   "tags": [
-    "retention",
-    "pricing"
-   ],
-   "validation": "validated",
-   "createdAt": 1783694400000,
-   "updatedAt": 1783694400000
-  },
-  {
-   "id": "cust0000000000000130",
-   "pieceId": "plan0000000000000006",
-   "title": "Retired regulars new to the city",
-   "x": 275,
-   "y": 75,
-   "tags": [
-    "b2c",
-    "b2b"
-   ],
-   "validation": "testing",
-   "createdAt": 1783696620000,
-   "updatedAt": 1783696620000
-  },
-  {
-   "id": "cust0000000000000131",
-   "pieceId": "plan0000000000000006",
-   "title": "Neighbourhood cooks near the tram (early)",
-   "x": 500,
-   "y": 75,
-   "validation": "hypothesis",
-   "createdAt": 1783698840000,
-   "updatedAt": 1783698840000,
-   "body": "Restaurants buy in bulk early in the morning; they are a different product from weekend shoppers."
-  },
-  {
-   "id": "cust0000000000000132",
-   "pieceId": "plan0000000000000006",
-   "title": "Restaurant buyers new to the city (core)",
-   "x": 725,
-   "y": 75,
-   "validation": "testing",
-   "createdAt": 1783701060000,
-   "updatedAt": 1783701060000
-  },
-  {
-   "id": "cust0000000000000133",
-   "pieceId": "plan0000000000000006",
-   "title": "Neighbourhood cooks with big families",
-   "x": 950,
-   "y": 75,
-   "validation": "testing",
-   "createdAt": 1783703280000,
-   "updatedAt": 1783703280000
-  },
-  {
-   "id": "cust0000000000000134",
-   "pieceId": "plan0000000000000006",
-   "title": "Restaurant buyers on Saturdays",
-   "x": 1175,
-   "y": 75,
-   "validation": "hypothesis",
-   "createdAt": 1783705500000,
-   "updatedAt": 1783705500000
-  },
-  {
-   "id": "cust0000000000000135",
-   "pieceId": "plan0000000000000006",
-   "title": "Weekend shoppers in Kreuzberg (early)",
-   "x": 50,
-   "y": 200,
-   "validation": "hypothesis",
-   "createdAt": 1783707720000,
-   "updatedAt": 1783707720000
-  },
-  {
-   "id": "cust0000000000000136",
-   "pieceId": "plan0000000000000006",
-   "title": "Young parents new to the city",
-   "x": 275,
-   "y": 200,
-   "tags": [
-    "b2c",
-    "trust"
-   ],
-   "validation": "testing",
-   "createdAt": 1783709940000,
-   "updatedAt": 1783709940000
-  },
-  {
-   "id": "cust0000000000000137",
-   "pieceId": "plan0000000000000006",
-   "title": "Office lunch groups near the tram",
-   "x": 500,
-   "y": 200,
-   "validation": "validated",
-   "createdAt": 1783712160000,
-   "updatedAt": 1783712160000
-  },
-  {
-   "id": "cust0000000000000138",
-   "pieceId": "plan0000000000000006",
-   "title": "Young parents in Kadıköy (core)",
-   "x": 725,
-   "y": 200,
-   "validation": "validated",
-   "createdAt": 1783714380000,
-   "updatedAt": 1783714380000
-  }
- ],
- "problems": [
-  {
-   "id": "prob0000000000000015",
-   "pieceId": "plan0000000000000001",
-   "title": "Restaurant buyers never know prices before they arrive",
-   "x": 50,
-   "y": 575,
-   "validation": "hypothesis",
-   "createdAt": 1783383600000,
-   "updatedAt": 1783383600000
-  },
-  {
-   "id": "prob0000000000000016",
-   "pieceId": "plan0000000000000001",
-   "title": "Bakers carry heavy bags home on foot",
-   "x": 275,
-   "y": 575,
-   "validation": "hypothesis",
-   "createdAt": 1783385820000,
-   "updatedAt": 1783385820000
-  },
-  {
-   "id": "prob0000000000000017",
-   "pieceId": "plan0000000000000001",
-   "title": "Young parents can't take card payments",
-   "x": 500,
-   "y": 575,
-   "validation": "testing",
-   "createdAt": 1783388040000,
-   "updatedAt": 1793444400000,
-   "body": "Most stalls run on cash and WhatsApp; anything we build has to fit that before it replaces it."
-  },
-  {
-   "id": "prob0000000000000018",
-   "pieceId": "plan0000000000000001",
-   "title": "Students throw away unsold greens every evening",
-   "x": 725,
-   "y": 575,
-   "validation": "hypothesis",
-   "createdAt": 1783390260000,
-   "updatedAt": 1783390260000
-  },
-  {
-   "id": "prob0000000000000019",
-   "pieceId": "plan0000000000000001",
-   "title": "Restaurant buyers pay too much at the supermarket instead",
-   "x": 950,
-   "y": 575,
-   "validation": "hypothesis",
-   "createdAt": 1783392480000,
-   "updatedAt": 1783392480000
-  },
-  {
-   "id": "prob0000000000000020",
-   "pieceId": "plan0000000000000001",
-   "title": "Bakers never know prices before they arrive",
-   "x": 1175,
-   "y": 575,
-   "tags": [
-    "b2c"
-   ],
-   "validation": "hypothesis",
-   "createdAt": 1783394700000,
-   "updatedAt": 1783394700000
-  },
-  {
-   "id": "prob0000000000000021",
-   "pieceId": "plan0000000000000001",
-   "title": "Retired regulars can't tell what is in season this week",
-   "x": 50,
-   "y": 700,
-   "validation": "hypothesis",
-   "createdAt": 1783396920000,
-   "updatedAt": 1783396920000
-  },
-  {
-   "id": "prob0000000000000022",
-   "pieceId": "plan0000000000000001",
-   "title": "Organic farmers have no way to reserve the last loaves",
-   "x": 275,
-   "y": 700,
-   "validation": "validated",
-   "createdAt": 1783399140000,
-   "updatedAt": 1783399140000
-  },
-  {
-   "id": "prob0000000000000023",
-   "pieceId": "plan0000000000000001",
-   "title": "Office lunch groups sell out by 10am and turn people away",
-   "x": 500,
-   "y": 700,
-   "validation": "validated",
-   "createdAt": 1783401360000,
-   "updatedAt": 1783401360000
-  },
-  {
-   "id": "prob0000000000000024",
-   "pieceId": "plan0000000000000001",
-   "title": "Weekend shoppers sell out by 10am and turn people away",
-   "x": 725,
-   "y": 700,
-   "validation": "testing",
-   "createdAt": 1783403580000,
-   "updatedAt": 1783403580000,
-   "body": "The pilot showed that pre-orders cut waste more than they lift sales. Lead with waste."
-  },
-  {
-   "id": "prob0000000000000025",
-   "pieceId": "plan0000000000000001",
-   "title": "Organic farmers throw away unsold greens every evening",
-   "x": 950,
-   "y": 700,
-   "validation": "hypothesis",
-   "createdAt": 1783405800000,
-   "updatedAt": 1783405800000
-  },
-  {
-   "id": "prob0000000000000026",
-   "pieceId": "plan0000000000000001",
-   "title": "Students carry heavy bags home on foot",
-   "x": 1175,
-   "y": 700,
-   "validation": "invalidated",
-   "createdAt": 1783408020000,
-   "updatedAt": 1783408020000
-  },
-  {
-   "id": "prob0000000000000027",
-   "pieceId": "plan0000000000000001",
-   "title": "Retired regulars throw away unsold greens every evening",
-   "x": 50,
-   "y": 825,
-   "validation": "hypothesis",
-   "createdAt": 1783410240000,
-   "updatedAt": 1783410240000
-  },
-  {
-   "id": "prob0000000000000028",
-   "pieceId": "plan0000000000000001",
-   "title": "Organic farmers can't take card payments",
-   "x": 275,
-   "y": 825,
-   "validation": "testing",
-   "createdAt": 1783412460000,
-   "updatedAt": 1783412460000
-  },
-  {
-   "id": "prob0000000000000029",
-   "pieceId": "plan0000000000000001",
-   "title": "Restaurant buyers miss the market when it rains",
-   "x": 500,
-   "y": 825,
-   "validation": "hypothesis",
-   "createdAt": 1783414680000,
-   "updatedAt": 1783414680000
-  },
-  {
-   "id": "prob0000000000000030",
-   "pieceId": "plan0000000000000001",
-   "title": "Students wait in long queues at the cheese stall",
-   "x": 725,
-   "y": 825,
-   "tags": [
-    "supply"
-   ],
-   "validation": "hypothesis",
-   "createdAt": 1783416900000,
-   "updatedAt": 1783416900000
-  },
-  {
-   "id": "prob0000000000000031",
-   "pieceId": "plan0000000000000002",
-   "title": "Stall owners can't take card payments",
-   "x": 50,
-   "y": 75,
-   "tags": [
-    "berlin",
-    "b2b"
-   ],
-   "validation": "hypothesis",
-   "createdAt": 1783428000000,
-   "updatedAt": 1783428000000
-  },
-  {
-   "id": "prob0000000000000032",
-   "pieceId": "plan0000000000000002",
-   "title": "Students pay too much at the supermarket instead",
-   "x": 275,
-   "y": 75,
-   "validation": "testing",
-   "createdAt": 1783430220000,
-   "updatedAt": 1783430220000
-  },
-  {
-   "id": "prob0000000000000033",
-   "pieceId": "plan0000000000000002",
-   "title": "Retired regulars never know prices before they arrive",
-   "x": 500,
-   "y": 75,
-   "validation": "validated",
-   "createdAt": 1783432440000,
-   "updatedAt": 1783432440000
-  },
-  {
-   "id": "prob0000000000000034",
-   "pieceId": "plan0000000000000002",
-   "title": "Neighbourhood cooks can't tell what is in season this week",
-   "x": 725,
-   "y": 75,
-   "validation": "hypothesis",
-   "createdAt": 1783434660000,
-   "updatedAt": 1783434660000
-  },
-  {
-   "id": "prob0000000000000049",
-   "pieceId": "plan0000000000000003",
-   "title": "Office lunch groups throw away unsold greens every evening",
-   "x": 50,
-   "y": 75,
-   "validation": "hypothesis",
-   "createdAt": 1783481280000,
-   "updatedAt": 1783481280000
-  },
-  {
-   "id": "prob0000000000000050",
-   "pieceId": "plan0000000000000003",
-   "title": "Bakers can't take card payments",
-   "x": 275,
-   "y": 75,
-   "validation": "testing",
-   "createdAt": 1783483500000,
-   "updatedAt": 1783483500000
-  },
-  {
-   "id": "prob0000000000000051",
-   "pieceId": "plan0000000000000003",
-   "title": "Restaurant buyers have no way to reserve the last loaves",
-   "x": 500,
-   "y": 75,
-   "validation": "testing",
-   "createdAt": 1783485720000,
-   "updatedAt": 1783485720000
-  },
-  {
-   "id": "prob0000000000000052",
-   "pieceId": "plan0000000000000003",
-   "title": "Neighbourhood cooks pay too much at the supermarket instead",
-   "x": 725,
-   "y": 75,
-   "validation": "testing",
-   "createdAt": 1783487940000,
-   "updatedAt": 1783487940000
-  },
-  {
-   "id": "prob0000000000000053",
-   "pieceId": "plan0000000000000003",
-   "title": "Stall owners carry heavy bags home on foot",
-   "x": 950,
-   "y": 75,
-   "validation": "invalidated",
-   "createdAt": 1783490160000,
-   "updatedAt": 1783490160000,
-   "body": "Restaurants buy in bulk early in the morning; they are a different product from weekend shoppers."
-  },
-  {
-   "id": "prob0000000000000054",
-   "pieceId": "plan0000000000000003",
-   "title": "Bakers pay too much at the supermarket instead",
-   "x": 1175,
-   "y": 75,
-   "validation": "testing",
-   "createdAt": 1783492380000,
-   "updatedAt": 1783492380000,
-   "body": "Restaurants buy in bulk early in the morning; they are a different product from weekend shoppers."
-  },
-  {
-   "id": "prob0000000000000139",
-   "pieceId": "plan0000000000000006",
-   "title": "Organic farmers pay too much at the supermarket instead",
-   "x": 50,
-   "y": 450,
-   "validation": "validated",
-   "createdAt": 1783718820000,
-   "updatedAt": 1783718820000
-  },
-  {
-   "id": "prob0000000000000140",
-   "pieceId": "plan0000000000000006",
-   "title": "Restaurant buyers lose regulars when they move away",
-   "x": 275,
-   "y": 450,
-   "tags": [
-    "b2c",
-    "retention"
-   ],
-   "validation": "hypothesis",
-   "createdAt": 1783721040000,
-   "updatedAt": 1783721040000
-  },
-  {
-   "id": "prob0000000000000141",
-   "pieceId": "plan0000000000000006",
-   "title": "Office lunch groups can't tell what is in season this week",
-   "x": 500,
-   "y": 450,
-   "validation": "invalidated",
-   "createdAt": 1783723260000,
-   "updatedAt": 1783723260000
-  },
-  {
-   "id": "prob0000000000000142",
-   "pieceId": "plan0000000000000006",
-   "title": "Office lunch groups pay too much at the supermarket instead",
-   "x": 725,
-   "y": 450,
-   "validation": "invalidated",
-   "createdAt": 1783725480000,
-   "updatedAt": 1783725480000
-  },
-  {
-   "id": "prob0000000000000143",
-   "pieceId": "plan0000000000000006",
-   "title": "Restaurant buyers wait in long queues at the cheese stall",
-   "x": 950,
-   "y": 450,
-   "tags": [
-    "b2b",
-    "b2c"
-   ],
-   "validation": "validated",
-   "createdAt": 1783727700000,
-   "updatedAt": 1783727700000
-  },
-  {
-   "id": "prob0000000000000144",
-   "pieceId": "plan0000000000000006",
-   "title": "Stall owners miss the market when it rains",
-   "x": 1175,
-   "y": 450,
-   "validation": "testing",
-   "createdAt": 1783729920000,
-   "updatedAt": 1783729920000
-  },
-  {
-   "id": "prob0000000000000145",
-   "pieceId": "plan0000000000000006",
-   "title": "Young parents can't tell what is in season this week",
-   "x": 50,
-   "y": 575,
-   "validation": "invalidated",
-   "createdAt": 1783732140000,
-   "updatedAt": 1783732140000
-  },
-  {
-   "id": "prob0000000000000146",
-   "pieceId": "plan0000000000000006",
-   "title": "Stall owners throw away unsold greens every evening",
-   "x": 275,
-   "y": 575,
-   "validation": "hypothesis",
-   "createdAt": 1783734360000,
-   "updatedAt": 1783734360000
-  },
-  {
-   "id": "prob0000000000000147",
-   "pieceId": "plan0000000000000006",
-   "title": "Neighbourhood cooks miss the market when it rains",
-   "x": 500,
-   "y": 575,
-   "validation": "hypothesis",
-   "createdAt": 1783736580000,
-   "updatedAt": 1783736580000
-  },
-  {
-   "id": "prob0000000000000148",
-   "pieceId": "plan0000000000000006",
-   "title": "Stall owners have no way to reserve the last loaves",
-   "x": 725,
-   "y": 575,
-   "validation": "hypothesis",
-   "createdAt": 1783738800000,
-   "updatedAt": 1793541600000
-  }
- ],
- "competitors": [
-  {
-   "id": "comp0000000000000035",
-   "pieceId": "plan0000000000000002",
-   "name": "Marketclub",
-   "x": 50,
-   "y": 325,
-   "regions": [
-    "Global"
-   ],
-   "pricing": "12 € a month",
-   "createdAt": 1783439100000,
-   "updatedAt": 1783439100000
-  },
-  {
-   "id": "comp0000000000000036",
-   "pieceId": "plan0000000000000002",
-   "name": "Freshgo",
-   "x": 275,
-   "y": 325,
-   "regions": [
-    "Germany",
-    "DACH"
-   ],
-   "description": "Map recipes for restaurant buyers",
-   "createdAt": 1783441320000,
-   "updatedAt": 1783441320000
-  },
-  {
-   "id": "comp0000000000000037",
-   "pieceId": "plan0000000000000002",
-   "name": "Bazaarcart",
-   "x": 500,
-   "y": 325,
-   "tags": [
-    "pricing",
-    "supply"
-   ],
-   "regions": [
-    "Turkey",
-    "Global"
-   ],
-   "description": "Rate bread for retired regulars",
-   "createdAt": 1783443540000,
-   "updatedAt": 1783443540000
-  },
-  {
-   "id": "comp0000000000000038",
-   "pieceId": "plan0000000000000002",
-   "name": "Bazaarmate",
-   "x": 725,
-   "y": 325,
-   "regions": [
-    "Turkey"
-   ],
-   "description": "Map prices for stall owners",
-   "url": "https://bazaarmate.example",
-   "createdAt": 1783445760000,
-   "updatedAt": 1783445760000
-  },
-  {
-   "id": "comp0000000000000039",
-   "pieceId": "plan0000000000000002",
-   "name": "Hasatclub",
-   "x": 950,
-   "y": 325,
-   "regions": [
-    "Europe",
-    "Global"
-   ],
-   "description": "Reserve seasonal boxes for weekend shoppers",
-   "createdAt": 1783447980000,
-   "updatedAt": 1783447980000
-  },
-  {
-   "id": "comp0000000000000040",
-   "pieceId": "plan0000000000000002",
-   "name": "Localrun",
-   "x": 1175,
-   "y": 325,
-   "tags": [
-    "istanbul"
-   ],
-   "regions": [
-    "Global"
-   ],
-   "createdAt": 1783450200000,
-   "updatedAt": 1783450200000
-  },
-  {
-   "id": "comp0000000000000041",
-   "pieceId": "plan0000000000000002",
-   "name": "Hasatdrop",
-   "x": 50,
-   "y": 450,
-   "regions": [
-    "DACH",
-    "Turkey"
-   ],
-   "createdAt": 1783452420000,
-   "updatedAt": 1783452420000,
-   "notes": "The pilot showed that pre-orders cut waste more than they lift sales. Lead with waste."
-  },
-  {
-   "id": "comp0000000000000042",
-   "pieceId": "plan0000000000000002",
-   "name": "Sepetbox",
-   "x": 275,
-   "y": 450,
-   "regions": [
-    "DACH"
-   ],
-   "description": "Swap seasonal boxes for young parents",
-   "createdAt": 1783454640000,
-   "updatedAt": 1783454640000
-  },
-  {
-   "id": "comp0000000000000043",
-   "pieceId": "plan0000000000000002",
-   "name": "Tarlamate",
-   "x": 500,
-   "y": 450,
-   "regions": [
-    "Europe",
-    "Germany"
-   ],
-   "pricing": "44 € a month",
-   "createdAt": 1783456860000,
-   "updatedAt": 1783456860000
-  },
-  {
-   "id": "comp0000000000000044",
-   "pieceId": "plan0000000000000002",
-   "name": "Bazaarrun",
-   "x": 725,
-   "y": 450,
-   "tags": [
-    "istanbul",
-    "berlin"
-   ],
-   "regions": [
-    "Global",
-    "Europe"
-   ],
-   "createdAt": 1783459080000,
-   "updatedAt": 1783459080000
-  },
-  {
-   "id": "comp0000000000000045",
-   "pieceId": "plan0000000000000002",
-   "name": "Sepetnow",
-   "x": 950,
-   "y": 450,
-   "regions": [
-    "DACH"
-   ],
-   "pricing": "36 € a month",
-   "createdAt": 1783461300000,
-   "updatedAt": 1783461300000
-  },
-  {
-   "id": "comp0000000000000046",
-   "pieceId": "plan0000000000000002",
-   "name": "Stallbox",
-   "x": 1175,
-   "y": 450,
-   "tags": [
-    "trust"
-   ],
-   "regions": [
-    "Europe",
-    "Turkey"
-   ],
-   "pricing": "39 € a month",
-   "url": "https://stallbox.example",
-   "createdAt": 1783463520000,
-   "updatedAt": 1783463520000
-  },
-  {
-   "id": "comp0000000000000047",
-   "pieceId": "plan0000000000000002",
-   "name": "Localmate",
-   "x": 50,
-   "y": 575,
-   "tags": [
-    "logistics",
-    "mvp"
-   ],
-   "regions": [
-    "Germany"
-   ],
-   "createdAt": 1783465740000,
-   "updatedAt": 1783465740000,
-   "notes": "The pilot showed that pre-orders cut waste more than they lift sales. Lead with waste."
-  },
-  {
-   "id": "comp0000000000000048",
-   "pieceId": "plan0000000000000002",
-   "name": "Kioskgo",
-   "x": 275,
-   "y": 575,
-   "regions": [
-    "Turkey"
-   ],
-   "createdAt": 1783467960000,
-   "updatedAt": 1783467960000
-  }
- ],
- "ideas": [
-  {
-   "id": "idea0000000000000055",
-   "pieceId": "plan0000000000000003",
-   "title": "Map prices by WhatsApp",
-   "x": 50,
-   "y": 325,
-   "validation": "testing",
-   "createdAt": 1783496820000,
-   "updatedAt": 1783496820000
-  },
-  {
-   "id": "idea0000000000000056",
-   "pieceId": "plan0000000000000003",
-   "title": "Swap bread the night before",
-   "x": 275,
-   "y": 325,
-   "tags": [
-    "trust",
-    "berlin"
-   ],
-   "validation": "invalidated",
-   "createdAt": 1783499040000,
-   "updatedAt": 1783499040000
-  },
-  {
-   "id": "idea0000000000000057",
-   "pieceId": "plan0000000000000003",
-   "title": "Pre-order market maps at a discount",
-   "x": 500,
-   "y": 325,
-   "validation": "hypothesis",
-   "createdAt": 1783501260000,
-   "updatedAt": 1793624400000
-  },
-  {
-   "id": "idea0000000000000058",
-   "pieceId": "plan0000000000000003",
-   "title": "Pre-order bread for pickup",
-   "x": 725,
-   "y": 325,
-   "validation": "hypothesis",
-   "createdAt": 1783503480000,
-   "updatedAt": 1783503480000,
-   "body": "Most stalls run on cash and WhatsApp; anything we build has to fit that before it replaces it."
-  },
-  {
-   "id": "idea0000000000000059",
-   "pieceId": "plan0000000000000003",
-   "title": "Rate cheese from the stall",
-   "x": 950,
-   "y": 325,
-   "tags": [
-    "pricing"
-   ],
-   "validation": "validated",
-   "createdAt": 1783505700000,
-   "updatedAt": 1783505700000
-  },
-  {
-   "id": "idea0000000000000060",
-   "pieceId": "plan0000000000000003",
-   "title": "Swap the weekly basket the night before",
-   "x": 1175,
-   "y": 325,
-   "tags": [
-    "istanbul"
-   ],
-   "validation": "hypothesis",
-   "createdAt": 1783507920000,
-   "updatedAt": 1783507920000
-  },
-  {
-   "id": "idea0000000000000061",
-   "pieceId": "plan0000000000000003",
-   "title": "Reserve stall opening hours with neighbours",
-   "x": 50,
-   "y": 450,
-   "validation": "hypothesis",
-   "createdAt": 1783510140000,
-   "updatedAt": 1783510140000
-  },
-  {
-   "id": "idea0000000000000062",
-   "pieceId": "plan0000000000000003",
-   "title": "Deliver bread at a discount",
-   "x": 275,
-   "y": 450,
-   "validation": "invalidated",
-   "createdAt": 1783512360000,
-   "updatedAt": 1783512360000
-  },
-  {
-   "id": "idea0000000000000063",
-   "pieceId": "plan0000000000000003",
-   "title": "Bundle the weekly basket the night before",
-   "x": 500,
-   "y": 450,
-   "validation": "invalidated",
-   "createdAt": 1783514580000,
-   "updatedAt": 1783514580000
-  },
-  {
-   "id": "idea0000000000000064",
-   "pieceId": "plan0000000000000003",
-   "title": "Subscribe to seasonal boxes every Friday",
-   "x": 725,
-   "y": 450,
-   "validation": "testing",
-   "createdAt": 1783516800000,
-   "updatedAt": 1783516800000,
-   "body": "The pilot showed that pre-orders cut waste more than they lift sales. Lead with waste."
-  },
-  {
-   "id": "idea0000000000000065",
-   "pieceId": "plan0000000000000003",
-   "title": "Bundle leftover produce by WhatsApp",
-   "x": 950,
-   "y": 450,
-   "tags": [
-    "trust"
-   ],
-   "validation": "validated",
-   "createdAt": 1783519020000,
-   "updatedAt": 1793383200000
-  },
-  {
-   "id": "idea0000000000000066",
-   "pieceId": "plan0000000000000003",
-   "title": "Bundle market maps for pickup",
-   "x": 1175,
-   "y": 450,
-   "tags": [
-    "b2b"
-   ],
-   "validation": "hypothesis",
-   "createdAt": 1783521240000,
-   "updatedAt": 1783521240000
-  },
-  {
-   "id": "idea0000000000000067",
-   "pieceId": "plan0000000000000003",
-   "title": "Share stall opening hours from the stall",
-   "x": 50,
-   "y": 575,
-   "validation": "invalidated",
-   "createdAt": 1783523460000,
-   "updatedAt": 1793667600000
-  },
-  {
-   "id": "idea0000000000000068",
-   "pieceId": "plan0000000000000003",
-   "title": "Bundle loyalty stamps for pickup",
-   "x": 275,
-   "y": 575,
-   "validation": "testing",
-   "createdAt": 1783525680000,
-   "updatedAt": 1783525680000
-  },
-  {
-   "id": "idea0000000000000069",
-   "pieceId": "plan0000000000000003",
-   "title": "Deliver stall opening hours for pickup",
-   "x": 500,
-   "y": 575,
-   "tags": [
-    "pricing",
-    "logistics"
-   ],
-   "validation": "testing",
-   "createdAt": 1783527900000,
-   "updatedAt": 1783527900000
-  },
-  {
-   "id": "idea0000000000000070",
-   "pieceId": "plan0000000000000003",
-   "title": "Remind about pickup slots in one tap",
-   "x": 725,
-   "y": 575,
-   "validation": "testing",
-   "createdAt": 1783530120000,
-   "updatedAt": 1783530120000
-  },
-  {
-   "id": "idea0000000000000071",
-   "pieceId": "plan0000000000000003",
-   "title": "Share market maps the night before",
-   "x": 950,
-   "y": 575,
-   "validation": "testing",
-   "createdAt": 1783532340000,
-   "updatedAt": 1783532340000
-  },
-  {
-   "id": "idea0000000000000072",
-   "pieceId": "plan0000000000000003",
-   "title": "Remind about market maps every Friday",
-   "x": 1175,
-   "y": 575,
-   "tags": [
-    "logistics",
-    "trust"
-   ],
-   "validation": "testing",
-   "createdAt": 1783534560000,
-   "updatedAt": 1783534560000,
-   "body": "Restaurants buy in bulk early in the morning; they are a different product from weekend shoppers."
-  },
-  {
-   "id": "idea0000000000000073",
-   "pieceId": "plan0000000000000003",
-   "title": "Swap pickup slots with neighbours",
-   "x": 50,
-   "y": 700,
-   "validation": "testing",
-   "createdAt": 1783536780000,
-   "updatedAt": 1783536780000
-  },
-  {
-   "id": "idea0000000000000074",
-   "pieceId": "plan0000000000000003",
-   "title": "Rate bread every Friday",
-   "x": 275,
-   "y": 700,
-   "tags": [
-    "retention"
-   ],
-   "validation": "hypothesis",
-   "createdAt": 1783539000000,
-   "updatedAt": 1783539000000
-  },
-  {
-   "id": "idea0000000000000075",
-   "pieceId": "plan0000000000000003",
-   "title": "Swap market maps in one tap",
-   "x": 500,
-   "y": 700,
-   "validation": "validated",
-   "createdAt": 1783541220000,
-   "updatedAt": 1783541220000
-  },
-  {
-   "id": "idea0000000000000076",
-   "pieceId": "plan0000000000000003",
-   "title": "Remind about cheese from the stall",
-   "x": 725,
-   "y": 700,
-   "validation": "invalidated",
-   "createdAt": 1783543440000,
-   "updatedAt": 1783543440000,
-   "body": "Most stalls run on cash and WhatsApp; anything we build has to fit that before it replaces it."
-  },
-  {
-   "id": "idea0000000000000113",
-   "pieceId": "plan0000000000000005",
-   "title": "Deliver loyalty stamps with neighbours",
-   "x": 50,
-   "y": 325,
-   "tags": [
-    "mvp",
-    "b2c"
-   ],
-   "validation": "hypothesis",
-   "createdAt": 1783645560000,
-   "updatedAt": 1783645560000,
-   "body": "Restaurants buy in bulk early in the morning; they are a different product from weekend shoppers."
-  },
-  {
-   "id": "idea0000000000000114",
-   "pieceId": "plan0000000000000005",
-   "title": "Map recipes at a discount",
-   "x": 275,
-   "y": 325,
-   "validation": "testing",
-   "createdAt": 1783647780000,
-   "updatedAt": 1783647780000,
-   "body": "Most stalls run on cash and WhatsApp; anything we build has to fit that before it replaces it."
-  },
-  {
-   "id": "idea0000000000000115",
-   "pieceId": "plan0000000000000005",
-   "title": "Map pickup slots for pickup",
-   "x": 500,
-   "y": 325,
-   "validation": "hypothesis",
-   "createdAt": 1783650000000,
-   "updatedAt": 1783650000000,
-   "body": "The pilot showed that pre-orders cut waste more than they lift sales. Lead with waste."
-  },
-  {
-   "id": "idea0000000000000116",
-   "pieceId": "plan0000000000000005",
-   "title": "Reserve market maps the night before",
-   "x": 725,
-   "y": 325,
-   "tags": [
-    "pricing",
-    "b2c"
-   ],
-   "validation": "hypothesis",
-   "createdAt": 1783652220000,
-   "updatedAt": 1783652220000
-  },
-  {
-   "id": "idea0000000000000117",
-   "pieceId": "plan0000000000000005",
-   "title": "Swap stall reviews in one tap",
-   "x": 950,
-   "y": 325,
-   "validation": "testing",
-   "createdAt": 1783654440000,
-   "updatedAt": 1783654440000
-  },
-  {
-   "id": "idea0000000000000118",
-   "pieceId": "plan0000000000000005",
-   "title": "Share stall opening hours every Friday",
-   "x": 1175,
-   "y": 325,
-   "validation": "invalidated",
-   "createdAt": 1783656660000,
-   "updatedAt": 1783656660000
-  },
-  {
-   "id": "idea0000000000000119",
-   "pieceId": "plan0000000000000005",
-   "title": "Remind about stall opening hours for pickup",
-   "x": 50,
-   "y": 450,
-   "tags": [
-    "trust"
-   ],
-   "validation": "testing",
-   "createdAt": 1783658880000,
-   "updatedAt": 1783658880000
-  },
-  {
-   "id": "idea0000000000000120",
-   "pieceId": "plan0000000000000005",
-   "title": "Reserve leftover produce from the stall",
-   "x": 275,
-   "y": 450,
-   "validation": "testing",
-   "createdAt": 1783661100000,
-   "updatedAt": 1783661100000
-  }
- ],
- "features": [
-  {
-   "id": "feat0000000000000077",
-   "pieceId": "plan0000000000000004",
-   "title": "Bread pickup slots",
-   "x": 50,
-   "y": 75,
-   "impact": "medium",
-   "criteria": [
-    {
-     "id": "k1",
-     "text": "stall can update it"
-    },
-    {
-     "id": "k2",
-     "text": "shows stock"
-    }
-   ],
-   "createdAt": 1783554540000,
-   "updatedAt": 1783554540000
-  },
-  {
-   "id": "feat0000000000000078",
-   "pieceId": "plan0000000000000004",
-   "title": "Pickup slots pickup slots",
-   "x": 275,
-   "y": 75,
-   "tags": [
-    "b2c",
-    "istanbul"
-   ],
-   "priority": "P3",
-   "status": "planned",
-   "effort": "L",
-   "createdAt": 1783556760000,
-   "updatedAt": 1783556760000
-  },
-  {
-   "id": "feat0000000000000079",
-   "pieceId": "plan0000000000000004",
-   "title": "Prices pickup slots",
-   "x": 500,
-   "y": 75,
-   "priority": "P2",
-   "status": "building",
-   "impact": "medium",
-   "criteria": [
-    {
-     "id": "k1",
-     "text": "no account needed"
-    },
-    {
-     "id": "k2",
-     "text": "works offline"
-    },
-    {
-     "id": "k3",
-     "text": "Turkish and German"
-    }
-   ],
-   "createdAt": 1783558980000,
-   "updatedAt": 1783558980000
-  },
-  {
-   "id": "feat0000000000000080",
-   "pieceId": "plan0000000000000004",
-   "title": "Stall opening hours price list",
-   "x": 725,
-   "y": 75,
-   "tags": [
-    "berlin",
-    "b2c"
-   ],
-   "priority": "P1",
-   "impact": "low",
-   "effort": "S",
-   "createdAt": 1783561200000,
-   "updatedAt": 1783561200000,
-   "body": "The pilot showed that pre-orders cut waste more than they lift sales. Lead with waste."
-  },
-  {
-   "id": "feat0000000000000081",
-   "pieceId": "plan0000000000000004",
-   "title": "Stall reviews pickup slots",
-   "x": 950,
-   "y": 75,
-   "status": "building",
-   "impact": "high",
-   "createdAt": 1783563420000,
-   "updatedAt": 1783563420000
-  },
-  {
-   "id": "feat0000000000000082",
-   "pieceId": "plan0000000000000004",
-   "title": "Seasonal boxes dashboard",
-   "x": 1175,
-   "y": 75,
-   "status": "shipped",
-   "impact": "high",
-   "effort": "M",
-   "createdAt": 1783565640000,
-   "updatedAt": 1783565640000
-  },
-  {
-   "id": "feat0000000000000083",
-   "pieceId": "plan0000000000000004",
-   "title": "The weekly basket catalogue",
-   "x": 50,
-   "y": 200,
-   "impact": "low",
-   "criteria": [
-    {
-     "id": "k1",
-     "text": "shows stock"
-    },
-    {
-     "id": "k2",
-     "text": "stall can update it"
-    }
-   ],
-   "createdAt": 1783567860000,
-   "updatedAt": 1783567860000
-  },
-  {
-   "id": "feat0000000000000084",
-   "pieceId": "plan0000000000000004",
-   "title": "Prices push alerts",
-   "x": 275,
-   "y": 200,
-   "priority": "P1",
-   "impact": "low",
-   "createdAt": 1783570080000,
-   "updatedAt": 1783570080000
-  },
-  {
-   "id": "feat0000000000000085",
-   "pieceId": "plan0000000000000004",
-   "title": "Bread chat",
-   "x": 500,
-   "y": 200,
-   "tags": [
-    "b2c",
-    "logistics"
-   ],
-   "priority": "P1",
-   "impact": "medium",
-   "effort": "M",
-   "createdAt": 1783572300000,
-   "updatedAt": 1783572300000
-  },
-  {
-   "id": "feat0000000000000086",
-   "pieceId": "plan0000000000000004",
-   "title": "Market maps ratings",
-   "x": 725,
-   "y": 200,
-   "priority": "P1",
-   "status": "building",
-   "impact": "low",
-   "effort": "L",
-   "createdAt": 1783574520000,
-   "updatedAt": 1783574520000
-  },
-  {
-   "id": "feat0000000000000087",
-   "pieceId": "plan0000000000000004",
-   "title": "The weekly basket onboarding",
-   "x": 950,
-   "y": 200,
-   "priority": "P2",
-   "status": "shipped",
-   "createdAt": 1783576740000,
-   "updatedAt": 1783576740000
-  },
-  {
-   "id": "feat0000000000000088",
-   "pieceId": "plan0000000000000004",
-   "title": "Market maps map",
-   "x": 1175,
-   "y": 200,
-   "priority": "P1",
-   "status": "idea",
-   "effort": "M",
-   "createdAt": 1783578960000,
-   "updatedAt": 1783578960000,
-   "body": "Most stalls run on cash and WhatsApp; anything we build has to fit that before it replaces it."
-  },
-  {
-   "id": "feat0000000000000089",
-   "pieceId": "plan0000000000000004",
-   "title": "Cheese map",
-   "x": 50,
-   "y": 325,
-   "priority": "P1",
-   "status": "building",
-   "impact": "high",
-   "effort": "M",
-   "createdAt": 1783581180000,
-   "updatedAt": 1783581180000
-  },
-  {
-   "id": "feat0000000000000090",
-   "pieceId": "plan0000000000000004",
-   "title": "Recipes QR codes",
-   "x": 275,
-   "y": 325,
-   "status": "building",
-   "impact": "medium",
-   "effort": "L",
-   "createdAt": 1783583400000,
-   "updatedAt": 1783583400000
-  },
-  {
-   "id": "feat0000000000000091",
-   "pieceId": "plan0000000000000004",
-   "title": "Recipes reminder",
-   "x": 500,
-   "y": 325,
-   "tags": [
-    "b2c"
-   ],
-   "priority": "P2",
-   "status": "idea",
-   "impact": "low",
-   "criteria": [
-    {
-     "id": "k1",
-     "text": "shows stock"
-    },
-    {
-     "id": "k2",
-     "text": "under 3 taps"
-    }
-   ],
-   "createdAt": 1783585620000,
-   "updatedAt": 1783585620000
-  },
-  {
-   "id": "feat0000000000000092",
-   "pieceId": "plan0000000000000004",
-   "title": "Market maps chat",
-   "x": 725,
-   "y": 325,
-   "priority": "P3",
-   "impact": "medium",
-   "effort": "M",
-   "criteria": [
-    {
-     "id": "k1",
-     "text": "stall can update it"
-    },
-    {
-     "id": "k2",
-     "text": "pay by card"
-    }
-   ],
-   "createdAt": 1783587840000,
-   "updatedAt": 1783587840000
-  },
-  {
-   "id": "feat0000000000000093",
-   "pieceId": "plan0000000000000004",
-   "title": "Stall opening hours pickup slots",
-   "x": 950,
-   "y": 325,
-   "tags": [
-    "berlin",
-    "logistics"
-   ],
-   "priority": "P3",
-   "status": "building",
-   "impact": "high",
-   "effort": "S",
-   "createdAt": 1783590060000,
-   "updatedAt": 1783590060000
-  },
-  {
-   "id": "feat0000000000000094",
-   "pieceId": "plan0000000000000004",
-   "title": "Seasonal boxes push alerts",
-   "x": 1175,
-   "y": 325,
-   "priority": "P1",
-   "status": "planned",
-   "impact": "high",
-   "effort": "L",
-   "createdAt": 1783592280000,
-   "updatedAt": 1783592280000
-  },
-  {
-   "id": "feat0000000000000095",
-   "pieceId": "plan0000000000000004",
-   "title": "Loyalty stamps price list",
-   "x": 50,
-   "y": 450,
-   "tags": [
-    "logistics"
-   ],
-   "priority": "P3",
-   "impact": "medium",
-   "createdAt": 1783594500000,
-   "updatedAt": 1783594500000
-  },
-  {
-   "id": "feat0000000000000096",
-   "pieceId": "plan0000000000000004",
-   "title": "Leftover produce dashboard",
-   "x": 275,
-   "y": 450,
-   "impact": "low",
-   "effort": "L",
-   "criteria": [
-    {
-     "id": "k1",
-     "text": "stall can update it"
-    }
-   ],
-   "createdAt": 1783596720000,
-   "updatedAt": 1783596720000
-  },
-  {
-   "id": "feat0000000000000097",
-   "pieceId": "plan0000000000000004",
-   "title": "Leftover produce map",
-   "x": 500,
-   "y": 450,
-   "effort": "S",
-   "createdAt": 1783598940000,
-   "updatedAt": 1783598940000
-  },
-  {
-   "id": "feat0000000000000098",
-   "pieceId": "plan0000000000000004",
-   "title": "Stall reviews checkout",
-   "x": 725,
-   "y": 450,
-   "status": "shipped",
-   "impact": "low",
-   "effort": "M",
-   "createdAt": 1783601160000,
-   "updatedAt": 1783601160000
-  },
-  {
-   "id": "feat0000000000000099",
-   "pieceId": "plan0000000000000004",
-   "title": "Stall reviews price list",
-   "x": 950,
-   "y": 450,
-   "tags": [
-    "pricing",
-    "trust"
-   ],
-   "priority": "P3",
-   "status": "planned",
-   "effort": "L",
-   "criteria": [
-    {
-     "id": "k1",
-     "text": "shows stock"
-    }
-   ],
-   "createdAt": 1783603380000,
-   "updatedAt": 1783603380000
-  },
-  {
-   "id": "feat0000000000000100",
-   "pieceId": "plan0000000000000004",
-   "title": "Stall opening hours reminder",
-   "x": 1175,
-   "y": 450,
-   "priority": "P2",
-   "status": "idea",
-   "effort": "L",
-   "createdAt": 1783605600000,
-   "updatedAt": 1783605600000
-  },
-  {
-   "id": "feat0000000000000101",
-   "pieceId": "plan0000000000000004",
-   "title": "Stall opening hours catalogue",
-   "x": 50,
-   "y": 575,
-   "status": "building",
-   "impact": "low",
-   "effort": "M",
-   "createdAt": 1783607820000,
-   "updatedAt": 1783607820000
-  },
-  {
-   "id": "feat0000000000000102",
-   "pieceId": "plan0000000000000004",
-   "title": "Leftover produce checkout",
-   "x": 275,
-   "y": 575,
-   "impact": "medium",
-   "createdAt": 1783610040000,
-   "updatedAt": 1783610040000
-  },
-  {
-   "id": "feat0000000000000103",
-   "pieceId": "plan0000000000000004",
-   "title": "Pickup slots checkout",
-   "x": 500,
-   "y": 575,
-   "priority": "P2",
-   "impact": "medium",
-   "effort": "M",
-   "createdAt": 1783612260000,
-   "updatedAt": 1783612260000
-  },
-  {
-   "id": "feat0000000000000104",
-   "pieceId": "plan0000000000000004",
-   "title": "Stall reviews reminder",
-   "x": 725,
-   "y": 575,
-   "priority": "P2",
-   "status": "idea",
-   "impact": "low",
-   "effort": "M",
-   "criteria": [
-    {
-     "id": "k1",
-     "text": "pay by card"
-    },
-    {
-     "id": "k2",
-     "text": "no account needed"
-    },
-    {
-     "id": "k3",
-     "text": "shows stock"
-    }
-   ],
-   "createdAt": 1783614480000,
-   "updatedAt": 1783614480000
-  },
-  {
-   "id": "feat0000000000000105",
-   "pieceId": "plan0000000000000004",
-   "title": "Cheese reminder",
-   "x": 950,
-   "y": 575,
-   "priority": "P2",
-   "status": "idea",
-   "impact": "medium",
-   "effort": "S",
-   "createdAt": 1783616700000,
-   "updatedAt": 1783616700000
-  },
-  {
-   "id": "feat0000000000000106",
-   "pieceId": "plan0000000000000004",
-   "title": "Loyalty stamps chat",
-   "x": 1175,
-   "y": 575,
-   "tags": [
-    "supply"
-   ],
-   "priority": "P3",
-   "status": "shipped",
-   "impact": "medium",
-   "effort": "M",
-   "createdAt": 1783618920000,
-   "updatedAt": 1783618920000
-  },
-  {
-   "id": "feat0000000000000121",
-   "pieceId": "plan0000000000000005",
-   "title": "Market maps reminder",
-   "x": 50,
-   "y": 700,
-   "priority": "P2",
-   "status": "shipped",
-   "impact": "low",
-   "effort": "S",
-   "createdAt": 1783665540000,
-   "updatedAt": 1783665540000,
-   "body": "The pilot showed that pre-orders cut waste more than they lift sales. Lead with waste."
-  },
-  {
-   "id": "feat0000000000000122",
-   "pieceId": "plan0000000000000005",
-   "title": "Recipes ratings",
-   "x": 275,
-   "y": 700,
-   "tags": [
-    "b2b",
-    "retention"
-   ],
-   "priority": "P1",
-   "status": "planned",
-   "effort": "L",
-   "criteria": [
-    {
-     "id": "k1",
-     "text": "Turkish and German"
-    }
-   ],
-   "createdAt": 1783667760000,
-   "updatedAt": 1793462400000
-  },
-  {
-   "id": "feat0000000000000123",
-   "pieceId": "plan0000000000000005",
-   "title": "Cheese ratings",
-   "x": 500,
-   "y": 700,
-   "tags": [
-    "berlin"
-   ],
-   "impact": "low",
-   "effort": "M",
-   "createdAt": 1783669980000,
-   "updatedAt": 1783669980000,
-   "body": "Most stalls run on cash and WhatsApp; anything we build has to fit that before it replaces it."
-  },
-  {
-   "id": "feat0000000000000124",
-   "pieceId": "plan0000000000000005",
-   "title": "Cheese catalogue",
-   "x": 725,
-   "y": 700,
-   "status": "shipped",
-   "impact": "low",
-   "effort": "S",
-   "createdAt": 1783672200000,
-   "updatedAt": 1783672200000
-  },
-  {
-   "id": "feat0000000000000125",
-   "pieceId": "plan0000000000000005",
-   "title": "Bread ratings",
-   "x": 950,
-   "y": 700,
-   "tags": [
-    "b2b",
-    "mvp"
-   ],
-   "impact": "medium",
-   "effort": "M",
-   "createdAt": 1783674420000,
-   "updatedAt": 1783674420000
-  },
-  {
-   "id": "feat0000000000000126",
-   "pieceId": "plan0000000000000005",
-   "title": "Seasonal boxes QR codes",
-   "x": 1175,
-   "y": 700,
-   "priority": "P2",
-   "status": "idea",
-   "impact": "high",
-   "createdAt": 1783676640000,
-   "updatedAt": 1783676640000
-  },
-  {
-   "id": "feat0000000000000127",
-   "pieceId": "plan0000000000000005",
-   "title": "The weekly basket map",
-   "x": 50,
-   "y": 825,
-   "tags": [
-    "supply"
-   ],
-   "priority": "P2",
-   "status": "building",
-   "impact": "high",
-   "createdAt": 1783678860000,
-   "updatedAt": 1783678860000
-  },
-  {
-   "id": "feat0000000000000128",
-   "pieceId": "plan0000000000000005",
-   "title": "Stall reviews catalogue",
-   "x": 275,
-   "y": 825,
-   "tags": [
-    "b2c"
-   ],
-   "status": "shipped",
-   "impact": "medium",
-   "effort": "S",
-   "createdAt": 1783681080000,
-   "updatedAt": 1783681080000
-  }
- ],
- "packages": [
-  {
-   "id": "pack0000000000000107",
-   "pieceId": "plan0000000000000004",
-   "title": "Cheese bundle",
-   "x": 1450,
-   "y": 400,
-   "memberIds": [
-    "feat0000000000000089",
-    "feat0000000000000098",
-    "feat0000000000000083",
-    "feat0000000000000100"
-   ],
-   "createdAt": 1783627800000,
-   "updatedAt": 1783627800000
-  },
-  {
-   "id": "pack0000000000000108",
-   "pieceId": "plan0000000000000004",
-   "title": "Loyalty stamps bundle",
-   "x": 1450,
-   "y": 600,
-   "memberIds": [
-    "feat0000000000000087",
-    "feat0000000000000089",
-    "feat0000000000000081",
-    "feat0000000000000084"
-   ],
-   "createdAt": 1783630020000,
-   "updatedAt": 1783630020000
-  }
- ],
+ "customers": [],
+ "problems": [],
+ "competitors": [],
+ "ideas": [],
+ "features": [],
+ "packages": [],
  "competitorFeatures": [
   {
    "id": "cfea0000000000000001",
@@ -9600,7 +7723,2319 @@
  ],
  "folders": [],
  "cardTypes": [],
- "cards": [],
+ "cards": [
+  {
+   "type": "competitor",
+   "pieceId": "plan0000000000000002",
+   "x": 50,
+   "y": 325,
+   "createdAt": 1783439100000,
+   "updatedAt": 1783439100000,
+   "title": "Marketclub",
+   "values": {
+    "regions": [
+     "Global"
+    ],
+    "pricing": "12 € a month"
+   },
+   "id": "comp0000000000000035"
+  },
+  {
+   "type": "competitor",
+   "pieceId": "plan0000000000000002",
+   "x": 275,
+   "y": 325,
+   "createdAt": 1783441320000,
+   "updatedAt": 1783441320000,
+   "title": "Freshgo",
+   "values": {
+    "regions": [
+     "Germany",
+     "DACH"
+    ],
+    "description": "Map recipes for restaurant buyers"
+   },
+   "id": "comp0000000000000036"
+  },
+  {
+   "type": "competitor",
+   "pieceId": "plan0000000000000002",
+   "x": 500,
+   "y": 325,
+   "tags": [
+    "pricing",
+    "supply"
+   ],
+   "createdAt": 1783443540000,
+   "updatedAt": 1783443540000,
+   "title": "Bazaarcart",
+   "values": {
+    "regions": [
+     "Turkey",
+     "Global"
+    ],
+    "description": "Rate bread for retired regulars"
+   },
+   "id": "comp0000000000000037"
+  },
+  {
+   "type": "competitor",
+   "pieceId": "plan0000000000000002",
+   "x": 725,
+   "y": 325,
+   "createdAt": 1783445760000,
+   "updatedAt": 1783445760000,
+   "title": "Bazaarmate",
+   "values": {
+    "regions": [
+     "Turkey"
+    ],
+    "description": "Map prices for stall owners",
+    "url": "https://bazaarmate.example"
+   },
+   "id": "comp0000000000000038"
+  },
+  {
+   "type": "competitor",
+   "pieceId": "plan0000000000000002",
+   "x": 950,
+   "y": 325,
+   "createdAt": 1783447980000,
+   "updatedAt": 1783447980000,
+   "title": "Hasatclub",
+   "values": {
+    "regions": [
+     "Europe",
+     "Global"
+    ],
+    "description": "Reserve seasonal boxes for weekend shoppers"
+   },
+   "id": "comp0000000000000039"
+  },
+  {
+   "type": "competitor",
+   "pieceId": "plan0000000000000002",
+   "x": 1175,
+   "y": 325,
+   "tags": [
+    "istanbul"
+   ],
+   "createdAt": 1783450200000,
+   "updatedAt": 1783450200000,
+   "title": "Localrun",
+   "values": {
+    "regions": [
+     "Global"
+    ]
+   },
+   "id": "comp0000000000000040"
+  },
+  {
+   "type": "competitor",
+   "pieceId": "plan0000000000000002",
+   "x": 50,
+   "y": 450,
+   "createdAt": 1783452420000,
+   "updatedAt": 1783452420000,
+   "title": "Hasatdrop",
+   "body": "The pilot showed that pre-orders cut waste more than they lift sales. Lead with waste.",
+   "values": {
+    "regions": [
+     "DACH",
+     "Turkey"
+    ]
+   },
+   "id": "comp0000000000000041"
+  },
+  {
+   "type": "competitor",
+   "pieceId": "plan0000000000000002",
+   "x": 275,
+   "y": 450,
+   "createdAt": 1783454640000,
+   "updatedAt": 1783454640000,
+   "title": "Sepetbox",
+   "values": {
+    "regions": [
+     "DACH"
+    ],
+    "description": "Swap seasonal boxes for young parents"
+   },
+   "id": "comp0000000000000042"
+  },
+  {
+   "type": "competitor",
+   "pieceId": "plan0000000000000002",
+   "x": 500,
+   "y": 450,
+   "createdAt": 1783456860000,
+   "updatedAt": 1783456860000,
+   "title": "Tarlamate",
+   "values": {
+    "regions": [
+     "Europe",
+     "Germany"
+    ],
+    "pricing": "44 € a month"
+   },
+   "id": "comp0000000000000043"
+  },
+  {
+   "type": "competitor",
+   "pieceId": "plan0000000000000002",
+   "x": 725,
+   "y": 450,
+   "tags": [
+    "istanbul",
+    "berlin"
+   ],
+   "createdAt": 1783459080000,
+   "updatedAt": 1783459080000,
+   "title": "Bazaarrun",
+   "values": {
+    "regions": [
+     "Global",
+     "Europe"
+    ]
+   },
+   "id": "comp0000000000000044"
+  },
+  {
+   "type": "competitor",
+   "pieceId": "plan0000000000000002",
+   "x": 950,
+   "y": 450,
+   "createdAt": 1783461300000,
+   "updatedAt": 1783461300000,
+   "title": "Sepetnow",
+   "values": {
+    "regions": [
+     "DACH"
+    ],
+    "pricing": "36 € a month"
+   },
+   "id": "comp0000000000000045"
+  },
+  {
+   "type": "competitor",
+   "pieceId": "plan0000000000000002",
+   "x": 1175,
+   "y": 450,
+   "tags": [
+    "trust"
+   ],
+   "createdAt": 1783463520000,
+   "updatedAt": 1783463520000,
+   "title": "Stallbox",
+   "values": {
+    "regions": [
+     "Europe",
+     "Turkey"
+    ],
+    "pricing": "39 € a month",
+    "url": "https://stallbox.example"
+   },
+   "id": "comp0000000000000046"
+  },
+  {
+   "type": "competitor",
+   "pieceId": "plan0000000000000002",
+   "x": 50,
+   "y": 575,
+   "tags": [
+    "logistics",
+    "mvp"
+   ],
+   "createdAt": 1783465740000,
+   "updatedAt": 1783465740000,
+   "title": "Localmate",
+   "body": "The pilot showed that pre-orders cut waste more than they lift sales. Lead with waste.",
+   "values": {
+    "regions": [
+     "Germany"
+    ]
+   },
+   "id": "comp0000000000000047"
+  },
+  {
+   "type": "competitor",
+   "pieceId": "plan0000000000000002",
+   "x": 275,
+   "y": 575,
+   "createdAt": 1783467960000,
+   "updatedAt": 1783467960000,
+   "title": "Kioskgo",
+   "values": {
+    "regions": [
+     "Turkey"
+    ]
+   },
+   "id": "comp0000000000000048"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000001",
+   "x": 50,
+   "y": 75,
+   "createdAt": 1783350300000,
+   "updatedAt": 1783350300000,
+   "title": "Retired regulars near the tram",
+   "values": {
+    "validation": "invalidated"
+   },
+   "id": "cust0000000000000001"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000001",
+   "x": 275,
+   "y": 75,
+   "createdAt": 1783352520000,
+   "updatedAt": 1783352520000,
+   "title": "Organic farmers in Beşiktaş (early)",
+   "values": {
+    "validation": "validated"
+   },
+   "id": "cust0000000000000002"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000001",
+   "x": 500,
+   "y": 75,
+   "tags": [
+    "b2c"
+   ],
+   "createdAt": 1783354740000,
+   "updatedAt": 1783354740000,
+   "title": "Office lunch groups in Kreuzberg",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "cust0000000000000003"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000001",
+   "x": 725,
+   "y": 75,
+   "tags": [
+    "b2c"
+   ],
+   "createdAt": 1783356960000,
+   "updatedAt": 1783356960000,
+   "title": "Restaurant buyers new to the city (early)",
+   "values": {
+    "validation": "invalidated"
+   },
+   "id": "cust0000000000000004"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000001",
+   "x": 950,
+   "y": 75,
+   "tags": [
+    "trust"
+   ],
+   "createdAt": 1783359180000,
+   "updatedAt": 1783359180000,
+   "title": "Stall owners new to the city",
+   "body": "Most stalls run on cash and WhatsApp; anything we build has to fit that before it replaces it.",
+   "values": {
+    "validation": "validated"
+   },
+   "id": "cust0000000000000005"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000001",
+   "x": 1175,
+   "y": 75,
+   "createdAt": 1783361400000,
+   "updatedAt": 1783361400000,
+   "title": "Young parents with big families",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "cust0000000000000006"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000001",
+   "x": 50,
+   "y": 200,
+   "tags": [
+    "b2b",
+    "pricing"
+   ],
+   "createdAt": 1783363620000,
+   "updatedAt": 1783363620000,
+   "title": "Organic farmers in Beşiktaş",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "cust0000000000000007"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000001",
+   "x": 275,
+   "y": 200,
+   "createdAt": 1783365840000,
+   "updatedAt": 1783365840000,
+   "title": "Retired regulars on Saturdays (core)",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "cust0000000000000008"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000001",
+   "x": 500,
+   "y": 200,
+   "createdAt": 1783368060000,
+   "updatedAt": 1783368060000,
+   "title": "Organic farmers who pay cash",
+   "values": {
+    "validation": "validated"
+   },
+   "id": "cust0000000000000009"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000001",
+   "x": 725,
+   "y": 200,
+   "tags": [
+    "b2c"
+   ],
+   "createdAt": 1783370280000,
+   "updatedAt": 1783370280000,
+   "title": "Young parents without a car",
+   "values": {
+    "validation": "invalidated"
+   },
+   "id": "cust0000000000000010"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000001",
+   "x": 950,
+   "y": 200,
+   "createdAt": 1783372500000,
+   "updatedAt": 1783372500000,
+   "title": "Bakers near the tram",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "cust0000000000000011"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000001",
+   "x": 1175,
+   "y": 200,
+   "tags": [
+    "b2c"
+   ],
+   "createdAt": 1783374720000,
+   "updatedAt": 1783374720000,
+   "title": "Young parents on Saturdays (core)",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "cust0000000000000012"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000001",
+   "x": 50,
+   "y": 325,
+   "createdAt": 1783376940000,
+   "updatedAt": 1783376940000,
+   "title": "Office lunch groups new to the city",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "cust0000000000000013"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000001",
+   "x": 275,
+   "y": 325,
+   "createdAt": 1783379160000,
+   "updatedAt": 1783379160000,
+   "title": "Students who pay cash (early)",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "cust0000000000000014"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000005",
+   "x": 50,
+   "y": 75,
+   "createdAt": 1783634460000,
+   "updatedAt": 1783634460000,
+   "title": "Restaurant buyers who pay cash (core)",
+   "body": "The pilot showed that pre-orders cut waste more than they lift sales. Lead with waste.",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "cust0000000000000109"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000005",
+   "x": 275,
+   "y": 75,
+   "tags": [
+    "istanbul",
+    "supply"
+   ],
+   "createdAt": 1783636680000,
+   "updatedAt": 1783636680000,
+   "title": "Office lunch groups in Beşiktaş",
+   "values": {
+    "validation": "validated"
+   },
+   "id": "cust0000000000000110"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000005",
+   "x": 500,
+   "y": 75,
+   "createdAt": 1783638900000,
+   "updatedAt": 1783638900000,
+   "title": "Students near the tram (core)",
+   "body": "The pilot showed that pre-orders cut waste more than they lift sales. Lead with waste.",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "cust0000000000000111"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000005",
+   "x": 725,
+   "y": 75,
+   "tags": [
+    "b2c",
+    "istanbul"
+   ],
+   "createdAt": 1783641120000,
+   "updatedAt": 1783641120000,
+   "title": "Students in Neukölln",
+   "values": {
+    "validation": "validated"
+   },
+   "id": "cust0000000000000112"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000006",
+   "x": 50,
+   "y": 75,
+   "tags": [
+    "retention",
+    "pricing"
+   ],
+   "createdAt": 1783694400000,
+   "updatedAt": 1783694400000,
+   "title": "Weekend shoppers with big families",
+   "values": {
+    "validation": "validated"
+   },
+   "id": "cust0000000000000129"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000006",
+   "x": 275,
+   "y": 75,
+   "tags": [
+    "b2c",
+    "b2b"
+   ],
+   "createdAt": 1783696620000,
+   "updatedAt": 1783696620000,
+   "title": "Retired regulars new to the city",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "cust0000000000000130"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000006",
+   "x": 500,
+   "y": 75,
+   "createdAt": 1783698840000,
+   "updatedAt": 1783698840000,
+   "title": "Neighbourhood cooks near the tram (early)",
+   "body": "Restaurants buy in bulk early in the morning; they are a different product from weekend shoppers.",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "cust0000000000000131"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000006",
+   "x": 725,
+   "y": 75,
+   "createdAt": 1783701060000,
+   "updatedAt": 1783701060000,
+   "title": "Restaurant buyers new to the city (core)",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "cust0000000000000132"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000006",
+   "x": 950,
+   "y": 75,
+   "createdAt": 1783703280000,
+   "updatedAt": 1783703280000,
+   "title": "Neighbourhood cooks with big families",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "cust0000000000000133"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000006",
+   "x": 1175,
+   "y": 75,
+   "createdAt": 1783705500000,
+   "updatedAt": 1783705500000,
+   "title": "Restaurant buyers on Saturdays",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "cust0000000000000134"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000006",
+   "x": 50,
+   "y": 200,
+   "createdAt": 1783707720000,
+   "updatedAt": 1783707720000,
+   "title": "Weekend shoppers in Kreuzberg (early)",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "cust0000000000000135"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000006",
+   "x": 275,
+   "y": 200,
+   "tags": [
+    "b2c",
+    "trust"
+   ],
+   "createdAt": 1783709940000,
+   "updatedAt": 1783709940000,
+   "title": "Young parents new to the city",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "cust0000000000000136"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000006",
+   "x": 500,
+   "y": 200,
+   "createdAt": 1783712160000,
+   "updatedAt": 1783712160000,
+   "title": "Office lunch groups near the tram",
+   "values": {
+    "validation": "validated"
+   },
+   "id": "cust0000000000000137"
+  },
+  {
+   "type": "customer",
+   "pieceId": "plan0000000000000006",
+   "x": 725,
+   "y": 200,
+   "createdAt": 1783714380000,
+   "updatedAt": 1783714380000,
+   "title": "Young parents in Kadıköy (core)",
+   "values": {
+    "validation": "validated"
+   },
+   "id": "cust0000000000000138"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 50,
+   "y": 75,
+   "createdAt": 1783554540000,
+   "updatedAt": 1783554540000,
+   "title": "Bread pickup slots",
+   "values": {
+    "impact": "medium"
+   },
+   "criteria": [
+    {
+     "id": "k1",
+     "text": "stall can update it"
+    },
+    {
+     "id": "k2",
+     "text": "shows stock"
+    }
+   ],
+   "id": "feat0000000000000077"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 275,
+   "y": 75,
+   "tags": [
+    "b2c",
+    "istanbul"
+   ],
+   "createdAt": 1783556760000,
+   "updatedAt": 1783556760000,
+   "title": "Pickup slots pickup slots",
+   "values": {
+    "status": "planned",
+    "priority": "P3",
+    "effort": "L"
+   },
+   "id": "feat0000000000000078"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 500,
+   "y": 75,
+   "createdAt": 1783558980000,
+   "updatedAt": 1783558980000,
+   "title": "Prices pickup slots",
+   "values": {
+    "status": "building",
+    "priority": "P2",
+    "impact": "medium"
+   },
+   "criteria": [
+    {
+     "id": "k1",
+     "text": "no account needed"
+    },
+    {
+     "id": "k2",
+     "text": "works offline"
+    },
+    {
+     "id": "k3",
+     "text": "Turkish and German"
+    }
+   ],
+   "id": "feat0000000000000079"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 725,
+   "y": 75,
+   "tags": [
+    "berlin",
+    "b2c"
+   ],
+   "createdAt": 1783561200000,
+   "updatedAt": 1783561200000,
+   "title": "Stall opening hours price list",
+   "body": "The pilot showed that pre-orders cut waste more than they lift sales. Lead with waste.",
+   "values": {
+    "priority": "P1",
+    "impact": "low",
+    "effort": "S"
+   },
+   "id": "feat0000000000000080"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 950,
+   "y": 75,
+   "createdAt": 1783563420000,
+   "updatedAt": 1783563420000,
+   "title": "Stall reviews pickup slots",
+   "values": {
+    "status": "building",
+    "impact": "high"
+   },
+   "id": "feat0000000000000081"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 1175,
+   "y": 75,
+   "createdAt": 1783565640000,
+   "updatedAt": 1783565640000,
+   "title": "Seasonal boxes dashboard",
+   "values": {
+    "status": "shipped",
+    "impact": "high",
+    "effort": "M"
+   },
+   "id": "feat0000000000000082"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 50,
+   "y": 200,
+   "createdAt": 1783567860000,
+   "updatedAt": 1783567860000,
+   "title": "The weekly basket catalogue",
+   "values": {
+    "impact": "low"
+   },
+   "criteria": [
+    {
+     "id": "k1",
+     "text": "shows stock"
+    },
+    {
+     "id": "k2",
+     "text": "stall can update it"
+    }
+   ],
+   "id": "feat0000000000000083"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 275,
+   "y": 200,
+   "createdAt": 1783570080000,
+   "updatedAt": 1783570080000,
+   "title": "Prices push alerts",
+   "values": {
+    "priority": "P1",
+    "impact": "low"
+   },
+   "id": "feat0000000000000084"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 500,
+   "y": 200,
+   "tags": [
+    "b2c",
+    "logistics"
+   ],
+   "createdAt": 1783572300000,
+   "updatedAt": 1783572300000,
+   "title": "Bread chat",
+   "values": {
+    "priority": "P1",
+    "impact": "medium",
+    "effort": "M"
+   },
+   "id": "feat0000000000000085"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 725,
+   "y": 200,
+   "createdAt": 1783574520000,
+   "updatedAt": 1783574520000,
+   "title": "Market maps ratings",
+   "values": {
+    "status": "building",
+    "priority": "P1",
+    "impact": "low",
+    "effort": "L"
+   },
+   "id": "feat0000000000000086"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 950,
+   "y": 200,
+   "createdAt": 1783576740000,
+   "updatedAt": 1783576740000,
+   "title": "The weekly basket onboarding",
+   "values": {
+    "status": "shipped",
+    "priority": "P2"
+   },
+   "id": "feat0000000000000087"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 1175,
+   "y": 200,
+   "createdAt": 1783578960000,
+   "updatedAt": 1783578960000,
+   "title": "Market maps map",
+   "body": "Most stalls run on cash and WhatsApp; anything we build has to fit that before it replaces it.",
+   "values": {
+    "status": "idea",
+    "priority": "P1",
+    "effort": "M"
+   },
+   "id": "feat0000000000000088"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 50,
+   "y": 325,
+   "createdAt": 1783581180000,
+   "updatedAt": 1783581180000,
+   "title": "Cheese map",
+   "values": {
+    "status": "building",
+    "priority": "P1",
+    "impact": "high",
+    "effort": "M"
+   },
+   "id": "feat0000000000000089"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 275,
+   "y": 325,
+   "createdAt": 1783583400000,
+   "updatedAt": 1783583400000,
+   "title": "Recipes QR codes",
+   "values": {
+    "status": "building",
+    "impact": "medium",
+    "effort": "L"
+   },
+   "id": "feat0000000000000090"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 500,
+   "y": 325,
+   "tags": [
+    "b2c"
+   ],
+   "createdAt": 1783585620000,
+   "updatedAt": 1783585620000,
+   "title": "Recipes reminder",
+   "values": {
+    "status": "idea",
+    "priority": "P2",
+    "impact": "low"
+   },
+   "criteria": [
+    {
+     "id": "k1",
+     "text": "shows stock"
+    },
+    {
+     "id": "k2",
+     "text": "under 3 taps"
+    }
+   ],
+   "id": "feat0000000000000091"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 725,
+   "y": 325,
+   "createdAt": 1783587840000,
+   "updatedAt": 1783587840000,
+   "title": "Market maps chat",
+   "values": {
+    "priority": "P3",
+    "impact": "medium",
+    "effort": "M"
+   },
+   "criteria": [
+    {
+     "id": "k1",
+     "text": "stall can update it"
+    },
+    {
+     "id": "k2",
+     "text": "pay by card"
+    }
+   ],
+   "id": "feat0000000000000092"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 950,
+   "y": 325,
+   "tags": [
+    "berlin",
+    "logistics"
+   ],
+   "createdAt": 1783590060000,
+   "updatedAt": 1783590060000,
+   "title": "Stall opening hours pickup slots",
+   "values": {
+    "status": "building",
+    "priority": "P3",
+    "impact": "high",
+    "effort": "S"
+   },
+   "id": "feat0000000000000093"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 1175,
+   "y": 325,
+   "createdAt": 1783592280000,
+   "updatedAt": 1783592280000,
+   "title": "Seasonal boxes push alerts",
+   "values": {
+    "status": "planned",
+    "priority": "P1",
+    "impact": "high",
+    "effort": "L"
+   },
+   "id": "feat0000000000000094"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 50,
+   "y": 450,
+   "tags": [
+    "logistics"
+   ],
+   "createdAt": 1783594500000,
+   "updatedAt": 1783594500000,
+   "title": "Loyalty stamps price list",
+   "values": {
+    "priority": "P3",
+    "impact": "medium"
+   },
+   "id": "feat0000000000000095"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 275,
+   "y": 450,
+   "createdAt": 1783596720000,
+   "updatedAt": 1783596720000,
+   "title": "Leftover produce dashboard",
+   "values": {
+    "impact": "low",
+    "effort": "L"
+   },
+   "criteria": [
+    {
+     "id": "k1",
+     "text": "stall can update it"
+    }
+   ],
+   "id": "feat0000000000000096"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 500,
+   "y": 450,
+   "createdAt": 1783598940000,
+   "updatedAt": 1783598940000,
+   "title": "Leftover produce map",
+   "values": {
+    "effort": "S"
+   },
+   "id": "feat0000000000000097"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 725,
+   "y": 450,
+   "createdAt": 1783601160000,
+   "updatedAt": 1783601160000,
+   "title": "Stall reviews checkout",
+   "values": {
+    "status": "shipped",
+    "impact": "low",
+    "effort": "M"
+   },
+   "id": "feat0000000000000098"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 950,
+   "y": 450,
+   "tags": [
+    "pricing",
+    "trust"
+   ],
+   "createdAt": 1783603380000,
+   "updatedAt": 1783603380000,
+   "title": "Stall reviews price list",
+   "values": {
+    "status": "planned",
+    "priority": "P3",
+    "effort": "L"
+   },
+   "criteria": [
+    {
+     "id": "k1",
+     "text": "shows stock"
+    }
+   ],
+   "id": "feat0000000000000099"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 1175,
+   "y": 450,
+   "createdAt": 1783605600000,
+   "updatedAt": 1783605600000,
+   "title": "Stall opening hours reminder",
+   "values": {
+    "status": "idea",
+    "priority": "P2",
+    "effort": "L"
+   },
+   "id": "feat0000000000000100"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 50,
+   "y": 575,
+   "createdAt": 1783607820000,
+   "updatedAt": 1783607820000,
+   "title": "Stall opening hours catalogue",
+   "values": {
+    "status": "building",
+    "impact": "low",
+    "effort": "M"
+   },
+   "id": "feat0000000000000101"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 275,
+   "y": 575,
+   "createdAt": 1783610040000,
+   "updatedAt": 1783610040000,
+   "title": "Leftover produce checkout",
+   "values": {
+    "impact": "medium"
+   },
+   "id": "feat0000000000000102"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 500,
+   "y": 575,
+   "createdAt": 1783612260000,
+   "updatedAt": 1783612260000,
+   "title": "Pickup slots checkout",
+   "values": {
+    "priority": "P2",
+    "impact": "medium",
+    "effort": "M"
+   },
+   "id": "feat0000000000000103"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 725,
+   "y": 575,
+   "createdAt": 1783614480000,
+   "updatedAt": 1783614480000,
+   "title": "Stall reviews reminder",
+   "values": {
+    "status": "idea",
+    "priority": "P2",
+    "impact": "low",
+    "effort": "M"
+   },
+   "criteria": [
+    {
+     "id": "k1",
+     "text": "pay by card"
+    },
+    {
+     "id": "k2",
+     "text": "no account needed"
+    },
+    {
+     "id": "k3",
+     "text": "shows stock"
+    }
+   ],
+   "id": "feat0000000000000104"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 950,
+   "y": 575,
+   "createdAt": 1783616700000,
+   "updatedAt": 1783616700000,
+   "title": "Cheese reminder",
+   "values": {
+    "status": "idea",
+    "priority": "P2",
+    "impact": "medium",
+    "effort": "S"
+   },
+   "id": "feat0000000000000105"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000004",
+   "x": 1175,
+   "y": 575,
+   "tags": [
+    "supply"
+   ],
+   "createdAt": 1783618920000,
+   "updatedAt": 1783618920000,
+   "title": "Loyalty stamps chat",
+   "values": {
+    "status": "shipped",
+    "priority": "P3",
+    "impact": "medium",
+    "effort": "M"
+   },
+   "id": "feat0000000000000106"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000005",
+   "x": 50,
+   "y": 700,
+   "createdAt": 1783665540000,
+   "updatedAt": 1783665540000,
+   "title": "Market maps reminder",
+   "body": "The pilot showed that pre-orders cut waste more than they lift sales. Lead with waste.",
+   "values": {
+    "status": "shipped",
+    "priority": "P2",
+    "impact": "low",
+    "effort": "S"
+   },
+   "id": "feat0000000000000121"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000005",
+   "x": 275,
+   "y": 700,
+   "tags": [
+    "b2b",
+    "retention"
+   ],
+   "createdAt": 1783667760000,
+   "updatedAt": 1793462400000,
+   "title": "Recipes ratings",
+   "values": {
+    "status": "planned",
+    "priority": "P1",
+    "effort": "L"
+   },
+   "criteria": [
+    {
+     "id": "k1",
+     "text": "Turkish and German"
+    }
+   ],
+   "id": "feat0000000000000122"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000005",
+   "x": 500,
+   "y": 700,
+   "tags": [
+    "berlin"
+   ],
+   "createdAt": 1783669980000,
+   "updatedAt": 1783669980000,
+   "title": "Cheese ratings",
+   "body": "Most stalls run on cash and WhatsApp; anything we build has to fit that before it replaces it.",
+   "values": {
+    "impact": "low",
+    "effort": "M"
+   },
+   "id": "feat0000000000000123"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000005",
+   "x": 725,
+   "y": 700,
+   "createdAt": 1783672200000,
+   "updatedAt": 1783672200000,
+   "title": "Cheese catalogue",
+   "values": {
+    "status": "shipped",
+    "impact": "low",
+    "effort": "S"
+   },
+   "id": "feat0000000000000124"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000005",
+   "x": 950,
+   "y": 700,
+   "tags": [
+    "b2b",
+    "mvp"
+   ],
+   "createdAt": 1783674420000,
+   "updatedAt": 1783674420000,
+   "title": "Bread ratings",
+   "values": {
+    "impact": "medium",
+    "effort": "M"
+   },
+   "id": "feat0000000000000125"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000005",
+   "x": 1175,
+   "y": 700,
+   "createdAt": 1783676640000,
+   "updatedAt": 1783676640000,
+   "title": "Seasonal boxes QR codes",
+   "values": {
+    "status": "idea",
+    "priority": "P2",
+    "impact": "high"
+   },
+   "id": "feat0000000000000126"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000005",
+   "x": 50,
+   "y": 825,
+   "tags": [
+    "supply"
+   ],
+   "createdAt": 1783678860000,
+   "updatedAt": 1783678860000,
+   "title": "The weekly basket map",
+   "values": {
+    "status": "building",
+    "priority": "P2",
+    "impact": "high"
+   },
+   "id": "feat0000000000000127"
+  },
+  {
+   "type": "feature",
+   "pieceId": "plan0000000000000005",
+   "x": 275,
+   "y": 825,
+   "tags": [
+    "b2c"
+   ],
+   "createdAt": 1783681080000,
+   "updatedAt": 1783681080000,
+   "title": "Stall reviews catalogue",
+   "values": {
+    "status": "shipped",
+    "impact": "medium",
+    "effort": "S"
+   },
+   "id": "feat0000000000000128"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 50,
+   "y": 325,
+   "createdAt": 1783496820000,
+   "updatedAt": 1783496820000,
+   "title": "Map prices by WhatsApp",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "idea0000000000000055"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 275,
+   "y": 325,
+   "tags": [
+    "trust",
+    "berlin"
+   ],
+   "createdAt": 1783499040000,
+   "updatedAt": 1783499040000,
+   "title": "Swap bread the night before",
+   "values": {
+    "validation": "invalidated"
+   },
+   "id": "idea0000000000000056"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 500,
+   "y": 325,
+   "createdAt": 1783501260000,
+   "updatedAt": 1793624400000,
+   "title": "Pre-order market maps at a discount",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "idea0000000000000057"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 725,
+   "y": 325,
+   "createdAt": 1783503480000,
+   "updatedAt": 1783503480000,
+   "title": "Pre-order bread for pickup",
+   "body": "Most stalls run on cash and WhatsApp; anything we build has to fit that before it replaces it.",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "idea0000000000000058"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 950,
+   "y": 325,
+   "tags": [
+    "pricing"
+   ],
+   "createdAt": 1783505700000,
+   "updatedAt": 1783505700000,
+   "title": "Rate cheese from the stall",
+   "values": {
+    "validation": "validated"
+   },
+   "id": "idea0000000000000059"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 1175,
+   "y": 325,
+   "tags": [
+    "istanbul"
+   ],
+   "createdAt": 1783507920000,
+   "updatedAt": 1783507920000,
+   "title": "Swap the weekly basket the night before",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "idea0000000000000060"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 50,
+   "y": 450,
+   "createdAt": 1783510140000,
+   "updatedAt": 1783510140000,
+   "title": "Reserve stall opening hours with neighbours",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "idea0000000000000061"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 275,
+   "y": 450,
+   "createdAt": 1783512360000,
+   "updatedAt": 1783512360000,
+   "title": "Deliver bread at a discount",
+   "values": {
+    "validation": "invalidated"
+   },
+   "id": "idea0000000000000062"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 500,
+   "y": 450,
+   "createdAt": 1783514580000,
+   "updatedAt": 1783514580000,
+   "title": "Bundle the weekly basket the night before",
+   "values": {
+    "validation": "invalidated"
+   },
+   "id": "idea0000000000000063"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 725,
+   "y": 450,
+   "createdAt": 1783516800000,
+   "updatedAt": 1783516800000,
+   "title": "Subscribe to seasonal boxes every Friday",
+   "body": "The pilot showed that pre-orders cut waste more than they lift sales. Lead with waste.",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "idea0000000000000064"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 950,
+   "y": 450,
+   "tags": [
+    "trust"
+   ],
+   "createdAt": 1783519020000,
+   "updatedAt": 1793383200000,
+   "title": "Bundle leftover produce by WhatsApp",
+   "values": {
+    "validation": "validated"
+   },
+   "id": "idea0000000000000065"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 1175,
+   "y": 450,
+   "tags": [
+    "b2b"
+   ],
+   "createdAt": 1783521240000,
+   "updatedAt": 1783521240000,
+   "title": "Bundle market maps for pickup",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "idea0000000000000066"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 50,
+   "y": 575,
+   "createdAt": 1783523460000,
+   "updatedAt": 1793667600000,
+   "title": "Share stall opening hours from the stall",
+   "values": {
+    "validation": "invalidated"
+   },
+   "id": "idea0000000000000067"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 275,
+   "y": 575,
+   "createdAt": 1783525680000,
+   "updatedAt": 1783525680000,
+   "title": "Bundle loyalty stamps for pickup",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "idea0000000000000068"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 500,
+   "y": 575,
+   "tags": [
+    "pricing",
+    "logistics"
+   ],
+   "createdAt": 1783527900000,
+   "updatedAt": 1783527900000,
+   "title": "Deliver stall opening hours for pickup",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "idea0000000000000069"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 725,
+   "y": 575,
+   "createdAt": 1783530120000,
+   "updatedAt": 1783530120000,
+   "title": "Remind about pickup slots in one tap",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "idea0000000000000070"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 950,
+   "y": 575,
+   "createdAt": 1783532340000,
+   "updatedAt": 1783532340000,
+   "title": "Share market maps the night before",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "idea0000000000000071"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 1175,
+   "y": 575,
+   "tags": [
+    "logistics",
+    "trust"
+   ],
+   "createdAt": 1783534560000,
+   "updatedAt": 1783534560000,
+   "title": "Remind about market maps every Friday",
+   "body": "Restaurants buy in bulk early in the morning; they are a different product from weekend shoppers.",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "idea0000000000000072"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 50,
+   "y": 700,
+   "createdAt": 1783536780000,
+   "updatedAt": 1783536780000,
+   "title": "Swap pickup slots with neighbours",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "idea0000000000000073"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 275,
+   "y": 700,
+   "tags": [
+    "retention"
+   ],
+   "createdAt": 1783539000000,
+   "updatedAt": 1783539000000,
+   "title": "Rate bread every Friday",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "idea0000000000000074"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 500,
+   "y": 700,
+   "createdAt": 1783541220000,
+   "updatedAt": 1783541220000,
+   "title": "Swap market maps in one tap",
+   "values": {
+    "validation": "validated"
+   },
+   "id": "idea0000000000000075"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000003",
+   "x": 725,
+   "y": 700,
+   "createdAt": 1783543440000,
+   "updatedAt": 1783543440000,
+   "title": "Remind about cheese from the stall",
+   "body": "Most stalls run on cash and WhatsApp; anything we build has to fit that before it replaces it.",
+   "values": {
+    "validation": "invalidated"
+   },
+   "id": "idea0000000000000076"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000005",
+   "x": 50,
+   "y": 325,
+   "tags": [
+    "mvp",
+    "b2c"
+   ],
+   "createdAt": 1783645560000,
+   "updatedAt": 1783645560000,
+   "title": "Deliver loyalty stamps with neighbours",
+   "body": "Restaurants buy in bulk early in the morning; they are a different product from weekend shoppers.",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "idea0000000000000113"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000005",
+   "x": 275,
+   "y": 325,
+   "createdAt": 1783647780000,
+   "updatedAt": 1783647780000,
+   "title": "Map recipes at a discount",
+   "body": "Most stalls run on cash and WhatsApp; anything we build has to fit that before it replaces it.",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "idea0000000000000114"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000005",
+   "x": 500,
+   "y": 325,
+   "createdAt": 1783650000000,
+   "updatedAt": 1783650000000,
+   "title": "Map pickup slots for pickup",
+   "body": "The pilot showed that pre-orders cut waste more than they lift sales. Lead with waste.",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "idea0000000000000115"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000005",
+   "x": 725,
+   "y": 325,
+   "tags": [
+    "pricing",
+    "b2c"
+   ],
+   "createdAt": 1783652220000,
+   "updatedAt": 1783652220000,
+   "title": "Reserve market maps the night before",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "idea0000000000000116"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000005",
+   "x": 950,
+   "y": 325,
+   "createdAt": 1783654440000,
+   "updatedAt": 1783654440000,
+   "title": "Swap stall reviews in one tap",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "idea0000000000000117"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000005",
+   "x": 1175,
+   "y": 325,
+   "createdAt": 1783656660000,
+   "updatedAt": 1783656660000,
+   "title": "Share stall opening hours every Friday",
+   "values": {
+    "validation": "invalidated"
+   },
+   "id": "idea0000000000000118"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000005",
+   "x": 50,
+   "y": 450,
+   "tags": [
+    "trust"
+   ],
+   "createdAt": 1783658880000,
+   "updatedAt": 1783658880000,
+   "title": "Remind about stall opening hours for pickup",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "idea0000000000000119"
+  },
+  {
+   "type": "idea",
+   "pieceId": "plan0000000000000005",
+   "x": 275,
+   "y": 450,
+   "createdAt": 1783661100000,
+   "updatedAt": 1783661100000,
+   "title": "Reserve leftover produce from the stall",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "idea0000000000000120"
+  },
+  {
+   "type": "package",
+   "pieceId": "plan0000000000000004",
+   "x": 1450,
+   "y": 400,
+   "memberIds": [
+    "feat0000000000000089",
+    "feat0000000000000098",
+    "feat0000000000000083",
+    "feat0000000000000100"
+   ],
+   "createdAt": 1783627800000,
+   "updatedAt": 1783627800000,
+   "title": "Cheese bundle",
+   "id": "pack0000000000000107"
+  },
+  {
+   "type": "package",
+   "pieceId": "plan0000000000000004",
+   "x": 1450,
+   "y": 600,
+   "memberIds": [
+    "feat0000000000000087",
+    "feat0000000000000089",
+    "feat0000000000000081",
+    "feat0000000000000084"
+   ],
+   "createdAt": 1783630020000,
+   "updatedAt": 1783630020000,
+   "title": "Loyalty stamps bundle",
+   "id": "pack0000000000000108"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000001",
+   "x": 50,
+   "y": 575,
+   "createdAt": 1783383600000,
+   "updatedAt": 1783383600000,
+   "title": "Restaurant buyers never know prices before they arrive",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "prob0000000000000015"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000001",
+   "x": 275,
+   "y": 575,
+   "createdAt": 1783385820000,
+   "updatedAt": 1783385820000,
+   "title": "Bakers carry heavy bags home on foot",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "prob0000000000000016"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000001",
+   "x": 500,
+   "y": 575,
+   "createdAt": 1783388040000,
+   "updatedAt": 1793444400000,
+   "title": "Young parents can't take card payments",
+   "body": "Most stalls run on cash and WhatsApp; anything we build has to fit that before it replaces it.",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "prob0000000000000017"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000001",
+   "x": 725,
+   "y": 575,
+   "createdAt": 1783390260000,
+   "updatedAt": 1783390260000,
+   "title": "Students throw away unsold greens every evening",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "prob0000000000000018"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000001",
+   "x": 950,
+   "y": 575,
+   "createdAt": 1783392480000,
+   "updatedAt": 1783392480000,
+   "title": "Restaurant buyers pay too much at the supermarket instead",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "prob0000000000000019"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000001",
+   "x": 1175,
+   "y": 575,
+   "tags": [
+    "b2c"
+   ],
+   "createdAt": 1783394700000,
+   "updatedAt": 1783394700000,
+   "title": "Bakers never know prices before they arrive",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "prob0000000000000020"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000001",
+   "x": 50,
+   "y": 700,
+   "createdAt": 1783396920000,
+   "updatedAt": 1783396920000,
+   "title": "Retired regulars can't tell what is in season this week",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "prob0000000000000021"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000001",
+   "x": 275,
+   "y": 700,
+   "createdAt": 1783399140000,
+   "updatedAt": 1783399140000,
+   "title": "Organic farmers have no way to reserve the last loaves",
+   "values": {
+    "validation": "validated"
+   },
+   "id": "prob0000000000000022"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000001",
+   "x": 500,
+   "y": 700,
+   "createdAt": 1783401360000,
+   "updatedAt": 1783401360000,
+   "title": "Office lunch groups sell out by 10am and turn people away",
+   "values": {
+    "validation": "validated"
+   },
+   "id": "prob0000000000000023"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000001",
+   "x": 725,
+   "y": 700,
+   "createdAt": 1783403580000,
+   "updatedAt": 1783403580000,
+   "title": "Weekend shoppers sell out by 10am and turn people away",
+   "body": "The pilot showed that pre-orders cut waste more than they lift sales. Lead with waste.",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "prob0000000000000024"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000001",
+   "x": 950,
+   "y": 700,
+   "createdAt": 1783405800000,
+   "updatedAt": 1783405800000,
+   "title": "Organic farmers throw away unsold greens every evening",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "prob0000000000000025"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000001",
+   "x": 1175,
+   "y": 700,
+   "createdAt": 1783408020000,
+   "updatedAt": 1783408020000,
+   "title": "Students carry heavy bags home on foot",
+   "values": {
+    "validation": "invalidated"
+   },
+   "id": "prob0000000000000026"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000001",
+   "x": 50,
+   "y": 825,
+   "createdAt": 1783410240000,
+   "updatedAt": 1783410240000,
+   "title": "Retired regulars throw away unsold greens every evening",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "prob0000000000000027"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000001",
+   "x": 275,
+   "y": 825,
+   "createdAt": 1783412460000,
+   "updatedAt": 1783412460000,
+   "title": "Organic farmers can't take card payments",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "prob0000000000000028"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000001",
+   "x": 500,
+   "y": 825,
+   "createdAt": 1783414680000,
+   "updatedAt": 1783414680000,
+   "title": "Restaurant buyers miss the market when it rains",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "prob0000000000000029"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000001",
+   "x": 725,
+   "y": 825,
+   "tags": [
+    "supply"
+   ],
+   "createdAt": 1783416900000,
+   "updatedAt": 1783416900000,
+   "title": "Students wait in long queues at the cheese stall",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "prob0000000000000030"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000002",
+   "x": 50,
+   "y": 75,
+   "tags": [
+    "berlin",
+    "b2b"
+   ],
+   "createdAt": 1783428000000,
+   "updatedAt": 1783428000000,
+   "title": "Stall owners can't take card payments",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "prob0000000000000031"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000002",
+   "x": 275,
+   "y": 75,
+   "createdAt": 1783430220000,
+   "updatedAt": 1783430220000,
+   "title": "Students pay too much at the supermarket instead",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "prob0000000000000032"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000002",
+   "x": 500,
+   "y": 75,
+   "createdAt": 1783432440000,
+   "updatedAt": 1783432440000,
+   "title": "Retired regulars never know prices before they arrive",
+   "values": {
+    "validation": "validated"
+   },
+   "id": "prob0000000000000033"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000002",
+   "x": 725,
+   "y": 75,
+   "createdAt": 1783434660000,
+   "updatedAt": 1783434660000,
+   "title": "Neighbourhood cooks can't tell what is in season this week",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "prob0000000000000034"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000003",
+   "x": 50,
+   "y": 75,
+   "createdAt": 1783481280000,
+   "updatedAt": 1783481280000,
+   "title": "Office lunch groups throw away unsold greens every evening",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "prob0000000000000049"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000003",
+   "x": 275,
+   "y": 75,
+   "createdAt": 1783483500000,
+   "updatedAt": 1783483500000,
+   "title": "Bakers can't take card payments",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "prob0000000000000050"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000003",
+   "x": 500,
+   "y": 75,
+   "createdAt": 1783485720000,
+   "updatedAt": 1783485720000,
+   "title": "Restaurant buyers have no way to reserve the last loaves",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "prob0000000000000051"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000003",
+   "x": 725,
+   "y": 75,
+   "createdAt": 1783487940000,
+   "updatedAt": 1783487940000,
+   "title": "Neighbourhood cooks pay too much at the supermarket instead",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "prob0000000000000052"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000003",
+   "x": 950,
+   "y": 75,
+   "createdAt": 1783490160000,
+   "updatedAt": 1783490160000,
+   "title": "Stall owners carry heavy bags home on foot",
+   "body": "Restaurants buy in bulk early in the morning; they are a different product from weekend shoppers.",
+   "values": {
+    "validation": "invalidated"
+   },
+   "id": "prob0000000000000053"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000003",
+   "x": 1175,
+   "y": 75,
+   "createdAt": 1783492380000,
+   "updatedAt": 1783492380000,
+   "title": "Bakers pay too much at the supermarket instead",
+   "body": "Restaurants buy in bulk early in the morning; they are a different product from weekend shoppers.",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "prob0000000000000054"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000006",
+   "x": 50,
+   "y": 450,
+   "createdAt": 1783718820000,
+   "updatedAt": 1783718820000,
+   "title": "Organic farmers pay too much at the supermarket instead",
+   "values": {
+    "validation": "validated"
+   },
+   "id": "prob0000000000000139"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000006",
+   "x": 275,
+   "y": 450,
+   "tags": [
+    "b2c",
+    "retention"
+   ],
+   "createdAt": 1783721040000,
+   "updatedAt": 1783721040000,
+   "title": "Restaurant buyers lose regulars when they move away",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "prob0000000000000140"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000006",
+   "x": 500,
+   "y": 450,
+   "createdAt": 1783723260000,
+   "updatedAt": 1783723260000,
+   "title": "Office lunch groups can't tell what is in season this week",
+   "values": {
+    "validation": "invalidated"
+   },
+   "id": "prob0000000000000141"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000006",
+   "x": 725,
+   "y": 450,
+   "createdAt": 1783725480000,
+   "updatedAt": 1783725480000,
+   "title": "Office lunch groups pay too much at the supermarket instead",
+   "values": {
+    "validation": "invalidated"
+   },
+   "id": "prob0000000000000142"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000006",
+   "x": 950,
+   "y": 450,
+   "tags": [
+    "b2b",
+    "b2c"
+   ],
+   "createdAt": 1783727700000,
+   "updatedAt": 1783727700000,
+   "title": "Restaurant buyers wait in long queues at the cheese stall",
+   "values": {
+    "validation": "validated"
+   },
+   "id": "prob0000000000000143"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000006",
+   "x": 1175,
+   "y": 450,
+   "createdAt": 1783729920000,
+   "updatedAt": 1783729920000,
+   "title": "Stall owners miss the market when it rains",
+   "values": {
+    "validation": "testing"
+   },
+   "id": "prob0000000000000144"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000006",
+   "x": 50,
+   "y": 575,
+   "createdAt": 1783732140000,
+   "updatedAt": 1783732140000,
+   "title": "Young parents can't tell what is in season this week",
+   "values": {
+    "validation": "invalidated"
+   },
+   "id": "prob0000000000000145"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000006",
+   "x": 275,
+   "y": 575,
+   "createdAt": 1783734360000,
+   "updatedAt": 1783734360000,
+   "title": "Stall owners throw away unsold greens every evening",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "prob0000000000000146"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000006",
+   "x": 500,
+   "y": 575,
+   "createdAt": 1783736580000,
+   "updatedAt": 1783736580000,
+   "title": "Neighbourhood cooks miss the market when it rains",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "prob0000000000000147"
+  },
+  {
+   "type": "problem",
+   "pieceId": "plan0000000000000006",
+   "x": 725,
+   "y": 575,
+   "createdAt": 1783738800000,
+   "updatedAt": 1793541600000,
+   "title": "Stall owners have no way to reserve the last loaves",
+   "values": {
+    "validation": "hypothesis"
+   },
+   "id": "prob0000000000000148"
+  }
+ ],
  "items": [],
  "bundles": []
 }

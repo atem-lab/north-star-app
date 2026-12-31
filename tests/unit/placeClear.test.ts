@@ -161,8 +161,8 @@ describe('create_package never cuts a neighbour', () => {
     const q = ws.cards.find((c) => c.id === ID.queue)!
     expect([q.x, q.y]).not.toEqual([50, 225])
     expect(ws.cards.find((c) => c.id === id)).toMatchObject({ x: q.x, y: q.y })
-    expect(p.writes.filter((w) => w.coll === 'packages')).toHaveLength(1)
-    expect(p.writes.map((w) => `${w.coll}/${w.id}`).sort()).toEqual([`packages/${id}`, `problems/${ID.queue}`].sort())
+    expect(p.writes.filter((w) => w.coll === 'cards' && w.set?.type === 'package')).toHaveLength(1)
+    expect(p.writes.map((w) => `${w.coll}/${w.id}`).sort()).toEqual([`cards/${id}`, `cards/${ID.queue}`].sort())
   })
 
   it('two members keep their places relative to each other', () => {

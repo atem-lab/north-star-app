@@ -207,7 +207,7 @@ describe('the agent in the browser', () => {
 
   it('a write the server refuses comes back as errors, never as applied (and leaves no undo step)', async () => {
     fake.net.refuse = true
-    const plans = [{ op: 'update_card', label: 'edit a problem', writes: [{ coll: 'problems' as const, id: ID.menu, patch: { title: 'x' } }], ids: {} }]
+    const plans = [{ op: 'update_card', label: 'edit a problem', writes: [{ coll: 'cards' as const, id: ID.menu, patch: { title: 'x' } }], ids: {} }]
     const r = await browserApply(WID, ALICE, fixtureWs)(plans, { actor: 'agent' })
     expect(r.ok).toBe(false)
     if (r.ok) return

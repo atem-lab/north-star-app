@@ -1,6 +1,7 @@
 // What the entity ops (S4+) share: looking things up in the snapshot (refusing, with a fix, what isn't there), the undo
 // labels' words, and turning a card's fields into its doc's.
-import { CARD_COLLECTION, titleField, type AnyType, type Card } from '../model/cards'
+import type { AnyType, Card } from '../model/cards'
+import { isOwnTypeId } from '../model/ownTypes'
 import { DELETE, OpsRefused, type Coll, type OpCtx, type Write } from './types'
 import { PIECE_NAME_MAX } from '../model/limits'
 
@@ -15,7 +16,8 @@ export { a }
 export const one = (type: AnyType) => a(typeWord(type))
 export const plural = (n: number) => (n === 1 ? 'a card' : `${n} cards`)
 
-export const cardColl = (type: AnyType) => CARD_COLLECTION[type] as Coll
+// Every card is kept in `cards` (D-538 phase 4 step 4.5a), the six's too.
+export const CARDS: Coll = 'cards'
 
 export function cardIn(ctx: OpCtx, op: string, id: unknown): Card {
   const c = typeof id === 'string' ? ctx.ws.cards.find((x) => x.id === id) : undefined
@@ -57,19 +59,29 @@ export function checkCardFields(op: string, type: AnyType, fields: Record<string
   refuse(op, `${a} ${type} has no ${wrong.join(', ')}${hint}`, `${a} ${type}'s fields: ${own.join(', ')}`)
 }
 
+// A card's fields as given (named as a card reads them: `notes`, `regions`…) as its `cards` doc keeps them (D-538 phase 4
+// step 4.5a): the notes in `body`, its type's own fields in `values` (each by its path in a patch, so two people changing
+// two fields both keep theirs), what every card has (tags, a list kept on the card, members) at the top. Null or
+// undefined clears a field in a patch.
 export function cardData(type: AnyType, fields: Record<string, unknown> | undefined, patch: boolean): Record<string, unknown> {
+  const own = new Set(typeDef(type).fields.map((f) => f.key))
   const out: Record<string, unknown> = {}
+  const values: Record<string, unknown> = {}
   for (const [k, v] of Object.entries(fields ?? {})) {
     if (k === 'title' || k === 'name') continue
-    const key = k === 'notes' ? typeDef(type).notesKey : k
-    if (v === undefined || v === null) {
-      if (patch) out[key] = DELETE
-    } else out[key] = v
+    const gone = v === undefined || v === null
+    if (gone && !patch) continue
+    const value = gone ? DELETE : v
+    if (k === 'notes') out.body = value
+    else if (!own.has(k)) out[k] = value
+    else if (patch) out[`values.${k}`] = value
+    else values[k] = value
+    // One of the six's status kept on top before (D-538 phase 4 step 4.2) goes when one is written, until the move.
+    if (patch && k === 'validation' && !isOwnTypeId(type)) out.validation = DELETE
   }
+  if (Object.keys(values).length) out.values = values
   return out
 }
-
-export { titleField }
 
 // Writes, each doc once (a doc deleted twice would be refused: it isn't there the second time).
 export function once(writes: Write[]): Write[] {

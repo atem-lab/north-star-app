@@ -3,6 +3,7 @@
 // the dev stub's demo batches (the screenshots' batches), and "applied equals previewed": for a batch touching each
 // kind, what the plans write into a fake Firestore (written apart from src/ops/docs.ts), read back by the listeners'
 // converters, equals the preview's projection field by field.
+import { stored } from './fixtures/stored'
 import { describe, expect, it, vi } from 'vitest'
 import { makeEnv } from '../../evals/env'
 import { loadFixture } from '../../evals/fixtures'
@@ -220,7 +221,8 @@ describe('the preview: drawn copy and marks for every kind (agent.md §4.5 table
 class FakeFirestore {
   data = new Map<string, Record<string, unknown>>()
   constructor(docs: Docs, workspace: RawDoc) {
-    for (const c of WS_COLLECTIONS) for (const d of docs[c]) this.data.set(`${c}/${d.id}`, strip(d))
+    // As Firestore keeps them since D-499's move: the six's cards in `cards` (the ops write them there, D-538 4.5a).
+    for (const [c, id, d] of stored(docs as unknown as Record<string, Record<string, unknown>[]>)) this.data.set(`${c}/${id}`, strip(d as RawDoc))
     this.data.set(`workspace/${workspace.id}`, strip(workspace))
   }
   run(w: Write) {

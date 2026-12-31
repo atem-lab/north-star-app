@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { stored } from './fixtures/stored'
 import { fromDocs, WS_COLLECTIONS, type Docs, type RawDoc } from '../../src/model/fromDocs'
 import { autoId, counterIds } from '../../src/ops/newId'
 import { project } from '../../src/ops/project'
@@ -15,7 +16,8 @@ const plan = (op: string, writes: Write[], ids: Record<string, string> = {}): Pl
 class FakeFirestore {
   data = new Map<string, Record<string, unknown>>()
   constructor(docs: Docs, workspace: RawDoc) {
-    for (const c of WS_COLLECTIONS) for (const d of docs[c]) this.data.set(`${c}/${d.id}`, strip(d))
+    // As Firestore keeps them since D-499's move: the six's cards in `cards` (the ops write them there, D-538 4.5a).
+    for (const [c, id, d] of stored(docs as unknown as Record<string, Record<string, unknown>[]>)) this.data.set(`${c}/${id}`, strip(d as RawDoc))
     this.data.set(`workspace/${workspace.id}`, strip(workspace))
   }
   run(w: Write) {
@@ -77,10 +79,10 @@ function bigBatch(): Plan[] {
   const canvas = id()
   return [
     plan('create_piece', [{ coll: 'pieces', id: plane, set: { kind: 'plane', x: 0, y: 1400, w: 960, h: 600, name: 'Pricing', createdAt: T, updatedAt: T } }], { $p: plane }),
-    plan('create_card', [{ coll: 'ideas', id: card, set: { title: 'Pay per order', pieceId: plane, x: 50, y: 50, validation: 'hypothesis', createdAt: T, updatedAt: T } }], { $c: card }),
+    plan('create_card', [{ coll: 'cards', id: card, set: { type: 'idea', title: 'Pay per order', pieceId: plane, x: 50, y: 50, values: { validation: 'hypothesis' }, createdAt: T, updatedAt: T } }], { $c: card }),
     plan('link', [{ coll: 'edges', id: link, set: { fromId: card, fromType: 'idea', toId: ID.queue, toType: 'problem', kind: 'solves' } }], { $l: link }),
     plan('place_on', [{ coll: 'places', id: `${ID.planeA}_${ID.qr}`, set: { planeId: ID.planeA, cardId: ID.qr, type: 'feature', x: 700, y: 400, createdAt: T + 1 } }]),
-    plan('update_card', [{ coll: 'customers', id: ID.anna, patch: { title: 'Anna, owner of two cafés', tags: DELETE, validation: 'validated', updatedAt: T + 2 } }]),
+    plan('update_card', [{ coll: 'cards', id: ID.anna, patch: { title: 'Anna, owner of two cafés', tags: DELETE, 'values.validation': 'validated', updatedAt: T + 2 } }]),
     plan('setup', [{ coll: 'pieces', id: ID.matrix, patch: { 'matrix.cell': 'number', 'matrix.unit': '€', updatedAt: T + 2 } }]),
     plan('move_task', [{ coll: 'tasks', id: ID.task1, patch: { col: 'doing', order: 2, updatedAt: T + 3 } }]),
     plan('unlink', [{ coll: 'edges', id: ID.e4, del: true }]),
@@ -154,7 +156,7 @@ describe('project', () => {
 
   it('project equals what apply writes, for a set over an existing doc and a delete then re-create', () => {
     const plans = [
-      plan('update_card', [{ coll: 'competitors', id: ID.orderly, set: { name: 'Orderly AG', pieceId: ID.planeB, x: 75, y: 75, createdAt: T, updatedAt: T } }]),
+      plan('update_card', [{ coll: 'cards', id: ID.orderly, set: { type: 'competitor', title: 'Orderly AG', pieceId: ID.planeB, x: 75, y: 75, createdAt: T, updatedAt: T } }]),
       plan('delete', [{ coll: 'labels', id: ID.note, del: true }]),
       plan('add_text', [{ coll: 'labels', id: ID.note, set: { pieceId: 'canvas', text: 'Back again', size: 'note', x: 0, y: 0, createdAt: T } }]),
     ]
@@ -168,7 +170,7 @@ describe('project', () => {
   })
 
   it('a patch on a doc that is not there throws, as Firestore refuses it', () => {
-    expect(() => project(fixtureWs(), [plan('update_card', [{ coll: 'ideas', id: 'nope', patch: { title: 'x' } }])])).toThrow(/doesn't exist/)
+    expect(() => project(fixtureWs(), [plan('update_card', [{ coll: 'cards', id: 'nope', patch: { title: 'x' } }])])).toThrow(/doesn't exist/)
   })
 })
 
@@ -190,8 +192,8 @@ describe('validate', () => {
     const v = validate(
       [
         plan('delete', [{ coll: 'pieces', id: ID.planeA, del: true }]),
-        plan('create_card', [{ coll: 'ideas', id: 'i9', set: { title: 'x', pieceId: ID.planeA, x: 0, y: 0 } }]),
-        plan('create_card', [{ coll: 'ideas', id: 'i8', set: { title: 'y', pieceId: ID.deck, x: 0, y: 0 } }]),
+        plan('create_card', [{ coll: 'cards', id: 'i9', set: { type: 'idea', title: 'x', pieceId: ID.planeA, x: 0, y: 0 } }]),
+        plan('create_card', [{ coll: 'cards', id: 'i8', set: { type: 'idea', title: 'y', pieceId: ID.deck, x: 0, y: 0 } }]),
         plan('link', [{ coll: 'edges', id: 'e8', set: { fromId: ID.anna, fromType: 'problem', toId: ID.queue, toType: 'problem', kind: 'for' } }]),
       ],
       fixtureWs(),
@@ -215,12 +217,12 @@ describe('validate', () => {
   it('catches bad shapes: a wrong type, a field it cannot have, undefined, DELETE in a set, a patch on nothing', () => {
     const v = validate(
       [
-        plan('create_card', [{ coll: 'features', id: 'f9', set: { title: 'x', pieceId: ID.planeB, x: '10', y: 0 } }]),
-        plan('create_card', [{ coll: 'features', id: 'f8', set: { title: 'x', pieceId: ID.planeB, x: 0, y: 0, colour: 'red' } }]),
-        plan('update_card', [{ coll: 'features', id: ID.qr, patch: { priority: 'P9' } }]),
-        plan('update_card', [{ coll: 'ideas', id: ID.preorder, patch: { title: undefined } }]),
-        plan('create_card', [{ coll: 'ideas', id: 'i7', set: { title: 'x', pieceId: ID.planeA, x: 0, y: 0, tags: DELETE } }]),
-        plan('update_card', [{ coll: 'ideas', id: 'nothing', patch: { title: 'x' } }]),
+        plan('create_card', [{ coll: 'cards', id: 'f9', set: { type: 'feature', title: 'x', pieceId: ID.planeB, x: '10', y: 0 } }]),
+        plan('create_card', [{ coll: 'cards', id: 'f8', set: { type: 'feature', title: 'x', pieceId: ID.planeB, x: 0, y: 0, colour: 'red' } }]),
+        plan('update_card', [{ coll: 'cards', id: ID.qr, patch: { 'values.priority': 'P9' } }]),
+        plan('update_card', [{ coll: 'cards', id: ID.preorder, patch: { title: undefined } }]),
+        plan('create_card', [{ coll: 'cards', id: 'i7', set: { type: 'idea', title: 'x', pieceId: ID.planeA, x: 0, y: 0, tags: DELETE } }]),
+        plan('update_card', [{ coll: 'cards', id: 'nothing', patch: { title: 'x' } }]),
         plan('rename', [{ coll: 'workspace', id: WID, patch: { roles: {} } }]),
         plan('create', [{ coll: 'nope' as never, id: 'x', set: {} }]),
       ],
@@ -231,7 +233,7 @@ describe('validate', () => {
     if (v.ok) return
     const by = (op: string) => v.errors.filter((e) => e.op === op).map((e) => e.message).join('\n')
     expect(by('create_card')).toMatch(/isn't a valid feature/)
-    expect(by('create_card')).toMatch(/colour isn't a field/)
+    expect(by('create_card')).toMatch(/a feature has no colour/)
     expect(by('create_card')).toMatch(/DELETE \(tags\) only works in a patch or a set with merge/)
     expect(by('update_card')).toMatch(/priority isn't a field it can have, or its value is of the wrong type or not one it allows/)
     expect(by('update_card')).toMatch(/title is undefined/)
@@ -245,12 +247,12 @@ describe('validate', () => {
     const docs = fixtureDocs()
     docs.features = docs.features.filter((f) => f.id !== ID.loyalty)
     const ws = wsFrom(docs)
-    expect(validate([plan('move', [{ coll: 'packages', id: ID.pkg, patch: { x: 325, y: 325 } }])], ws, ALICE)).toEqual({ ok: true })
+    expect(validate([plan('move', [{ coll: 'cards', id: ID.pkg, patch: { x: 325, y: 325 } }])], ws, ALICE)).toEqual({ ok: true })
     // A NEW dangling member is still refused, with one clear error.
-    const v = validate([plan('update_card', [{ coll: 'packages', id: ID.pkg, patch: { memberIds: [ID.qr, ID.loyalty, 'ghost'] } }])], ws, ALICE)
+    const v = validate([plan('update_card', [{ coll: 'cards', id: ID.pkg, patch: { memberIds: [ID.qr, ID.loyalty, 'ghost'] } }])], ws, ALICE)
     expect(v.ok).toBe(false)
     if (v.ok) return
-    expect(v.errors.map((e) => e.message)).toEqual([`packages/${ID.pkg}: member ghost isn't a card in the workspace`])
+    expect(v.errors.map((e) => e.message)).toEqual([`cards/${ID.pkg}: member ghost isn't a card in the workspace`])
   })
 
   it("a field the cleaner would rewrite doesn't fail an unrelated patch: a deck with no columns can be renamed", () => {
@@ -295,11 +297,11 @@ describe('diff', () => {
   it('classifies added, removed, changed and moved', () => {
     const ws = fixtureWs()
     const next = project(ws, [
-      plan('create_card', [{ coll: 'ideas', id: 'i1', set: { title: 'New', pieceId: ID.planeA, x: 0, y: 400 } }]),
+      plan('create_card', [{ coll: 'cards', id: 'i1', set: { type: 'idea', title: 'New', pieceId: ID.planeA, x: 0, y: 400 } }]),
       plan('delete', [{ coll: 'edges', id: ID.e2, del: true }]),
-      plan('update_card', [{ coll: 'problems', id: ID.menu, patch: { title: 'Menus change hourly' } }]),
-      plan('move', [{ coll: 'problems', id: ID.queue, patch: { x: 75, y: 250 } }]),
-      plan('move_card', [{ coll: 'ideas', id: ID.preorder, patch: { pieceId: ID.planeB } }]),
+      plan('update_card', [{ coll: 'cards', id: ID.menu, patch: { title: 'Menus change hourly' } }]),
+      plan('move', [{ coll: 'cards', id: ID.queue, patch: { x: 75, y: 250 } }]),
+      plan('move_card', [{ coll: 'cards', id: ID.preorder, patch: { pieceId: ID.planeB } }]),
     ])
     const d = diff(ws, next)
     expect(d.get('i1')).toEqual({ kind: 'ideas', change: 'added' })

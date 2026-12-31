@@ -92,6 +92,7 @@ import { project } from '../../src/ops/project'
 import { arrangeAny } from '../../src/ops/arrange'
 import { counterIds } from '../../src/ops/newId'
 import { changeCardType } from '../../src/ops/retype'
+import { updateCard } from '../../src/ops/cards'
 import type { Docs, RawDoc } from '../../src/model/fromDocs'
 import { ALICE, CAROL, fixtureDocs, fixtureWs, ID, T, WID, WORKSPACE } from './fixtures/ws'
 
@@ -125,9 +126,9 @@ function listened() {
 }
 
 const plans = (): Plan[] => [
-  { op: 'create_card', label: 'add an idea', writes: [{ coll: 'ideas', id: 'idNew000000000000001', set: { title: 'Tip jar', pieceId: ID.planeA, x: 50, y: 400, createdAt: T, updatedAt: T } }], ids: { $a: 'idNew000000000000001' }, meta: { kind: 'card' } },
+  { op: 'create_card', label: 'add an idea', writes: [{ coll: 'cards', id: 'idNew000000000000001', set: { type: 'idea', title: 'Tip jar', pieceId: ID.planeA, x: 50, y: 400, createdAt: T, updatedAt: T } }], ids: { $a: 'idNew000000000000001' }, meta: { kind: 'card' } },
   { op: 'link', label: 'link', writes: [{ coll: 'edges', id: 'edNew000000000000001', set: { fromId: 'idNew000000000000001', fromType: 'idea', toId: ID.queue, toType: 'problem', kind: 'solves' } }], ids: { $b: 'edNew000000000000001' } },
-  { op: 'update_card', label: 'edit a problem', writes: [{ coll: 'problems', id: ID.menu, patch: { title: 'Menus change hourly', updatedAt: T + 1 } }], ids: {} },
+  { op: 'update_card', label: 'edit a problem', writes: [{ coll: 'cards', id: ID.menu, patch: { title: 'Menus change hourly', updatedAt: T + 1 } }], ids: {} },
   { op: 'unlink', label: 'unlink', writes: [{ coll: 'edges', id: ID.e4, del: true }], ids: {} },
   { op: 'rename', label: 'rename the workspace', writes: [{ coll: 'workspace', id: WID, patch: { name: 'Tablebook GmbH' } }], ids: {} },
 ]
@@ -469,8 +470,8 @@ describe('apply with the six in cards', () => {
   const SIX = ['customers', 'problems', 'competitors', 'ideas', 'features', 'packages']
   const inOwn = () => [...fake.data.keys()].filter((p) => [...SIX, 'competitorFeatures'].some((c) => p.startsWith(`workspaces/${WID}/${c}/`)))
   const more = (): Plan[] => [
-    { op: 'update_card', label: 'a competitor', writes: [{ coll: 'competitors', id: ID.orderly, patch: { name: 'Orderly GmbH', regions: ['Germany'], notes: 'quick', updatedAt: T + 2 } }], ids: {} },
-    { op: 'update_card', label: 'a feature', writes: [{ coll: 'features', id: ID.qr, set: { priority: 'P2', impact: 'low', updatedAt: T + 3 }, merge: true }], ids: {} },
+    { op: 'update_card', label: 'a competitor', writes: [{ coll: 'cards', id: ID.orderly, patch: { title: 'Orderly GmbH', 'values.regions': ['Germany'], body: 'quick', updatedAt: T + 2 } }], ids: {} },
+    { op: 'update_card', label: 'a feature', writes: [{ coll: 'cards', id: ID.qr, set: { values: { priority: 'P2', impact: 'low' }, updatedAt: T + 3 }, merge: true }], ids: {} },
     // A competitor's feature row (step 2.5): one changed, one added.
     { op: 'update_competitor_feature', label: 'a row', writes: [{ coll: 'competitorFeatures', id: ID.cf1, patch: { name: 'Table QR codes', updatedAt: T + 4 } }], ids: {} },
     { op: 'add_competitor_feature', label: 'a new row', writes: [{ coll: 'competitorFeatures', id: 'cfNew000000000000001', set: { competitorId: ID.orderly, name: 'Group order', availability: 'free', createdAt: T + 5 } }], ids: {} },
@@ -503,7 +504,9 @@ describe('apply with the six in cards', () => {
     const { validation: _v, ...values } = (was.values ?? {}) as Record<string, unknown>
     fake.data.set(path('cards', ID.anna), { ...was, values, validation: 'hypothesis' })
     expect(listened().cards.find((c) => c.id === ID.anna)?.validation).toBe('hypothesis')
-    const res = await apply(WID, [{ op: 'update_card', label: 'a status', writes: [{ coll: 'customers', id: ID.anna, patch: { validation: 'validated', updatedAt: T + 7 } }], ids: {} }], { ws: listened(), by: ALICE })
+    // The op writes the status to values and takes the top one away (D-538 phase 4 step 4.5a: no door between).
+    const ws = listened()
+    const res = await apply(WID, [updateCard({ ws, actor: ALICE, now: T + 7, newId: counterIds('n') }, { card: ID.anna, fields: { validation: 'validated' } })], { ws, by: ALICE })
     await res.written
     const now = fake.data.get(path('cards', ID.anna)) as Record<string, unknown>
     expect([now.validation, (now.values as Record<string, unknown>).validation]).toEqual([undefined, 'validated'])

@@ -8,7 +8,8 @@
 // Pure: no Firebase. The door's writes (ops/firestore.ts) and import's v2 converter (step 2.6) use it; the move script
 // that used it once (step 2.7) is in git history (card-types.md step 2.8).
 import { typeDef, typesInOrder } from './cardTypes'
-import type { AnyType } from './cards'
+import { cardDoc, type AnyType, type Card, type CardDoc } from './cards'
+import { isOwnTypeId } from './ownTypes'
 
 // A doc as stored, without its id.
 export type StoredCard = Record<string, unknown>
@@ -52,6 +53,29 @@ export function fromCardsDoc(d: StoredCard): { type: AnyType; doc: StoredCard } 
       ...Object.fromEntries(t.lists.filter((l) => given(d[l.key])).map((l) => [l.key, d[l.key]])),
     },
   }
+}
+
+// Any card as it is kept, in `cards` (D-538 phase 4 step 4.5): a workspace's own type's as cardDoc gives it, one of
+// the six's turned by its type. What the ops' doc store holds, so every op writes the six as it writes any card.
+export function storedCard(c: Card): CardDoc {
+  const d = cardDoc(c)
+  if (isOwnTypeId(c.type)) return d
+  const stored = { ...toCardsDoc(c.type, d), id: c.id } as CardDoc
+  // Read back, it gives this very card again (cardDoc's memo), so a copy of the workspace keeps its objects.
+  readBack.set(stored, d as StoredCard)
+  return stored
+}
+
+// One of the six's `cards` docs in the shape a card is read from (`fromCardsDoc`, with its id): the same object for the
+// same doc, so a card that didn't change stays the same object, and what's drawn from it stays memoised.
+const readBack = new WeakMap<object, StoredCard>()
+export function readShape(d: StoredCard & { id: string }): StoredCard {
+  let back = readBack.get(d)
+  if (!back) {
+    back = { ...fromCardsDoc(d).doc, id: d.id }
+    readBack.set(d, back)
+  }
+  return back
 }
 
 // A change to one of the six's fields, named as its own collection names them, renamed for its `cards` doc (step 2.4):

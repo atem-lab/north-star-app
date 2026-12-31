@@ -5,7 +5,7 @@ import { labelBox } from '../model/labelBox'
 import type { Card } from '../model/cards'
 import { boxOf, landing, onPlane, placeId, withParts } from '../model/placement'
 import type { OpCtx, Plan, Write } from './types'
-import { cardColl, cardIn, plural } from './util'
+import { CARDS, cardIn, plural } from './util'
 import { offPlane } from './cards'
 
 export type PlaceOnArgs = {
@@ -36,7 +36,7 @@ export function placeOnPlan(ctx: OpCtx, args: PlaceOnArgs, among?: { cards: Card
   const ids: Record<string, string> = {}
   const writes: Write[] = list.map((c) => {
     const s = spots.get(c.id)!
-    if (args.move && c.pieceId === from) return { coll: cardColl(c.type), id: c.id, patch: { pieceId: args.plane, x: s.x, y: s.y, updatedAt: ctx.now } }
+    if (args.move && c.pieceId === from) return { coll: CARDS, id: c.id, patch: { pieceId: args.plane, x: s.x, y: s.y, updatedAt: ctx.now } }
     const id = placeId(args.plane, c.id)
     ids[`$place:${id}`] = id
     return { coll: 'places', id, set: { planeId: args.plane, cardId: c.id, type: c.type, x: s.x, y: s.y, ...(s.folded ? { folded: true } : {}), createdAt: ctx.now } }

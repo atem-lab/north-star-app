@@ -15,7 +15,7 @@ import { arrangeAny, sceneOf, type Scene } from './arrange'
 import { project } from './project'
 import { criterionCascade, rowsGone } from './lens'
 import { DELETE, isDelete, OpsRefused, type OpCtx, type Plan, type Write } from './types'
-import { cardColl, cardData, cardIn, checkCardFields, handleOf, once, one, plural, refuse, titleField } from './util'
+import { CARDS, cardData, cardIn, checkCardFields, handleOf, once, one, plural, refuse } from './util'
 import { evidenceData, type EvidenceInput } from './evidence'
 import { ownCardPatch, ownCardSet } from './ownCards'
 import { packageTree } from '../model/cardInside'
@@ -107,9 +107,9 @@ export function createCard(ctx: OpCtx, args: CreateCardArgs): Plan {
   const ids: Record<string, string> = { [h]: id }
   const writes: Write[] = [
     {
-      coll: cardColl(type),
+      coll: CARDS,
       id,
-      set: { [titleField(type)]: (args.title ?? '').slice(0, TITLE_MAX), pieceId: args.plane, ...spot, ...data(args.fields, args.values), createdAt: now, updatedAt: now },
+      set: { type, title: (args.title ?? '').slice(0, TITLE_MAX), pieceId: args.plane, ...spot, ...data(args.fields, args.values), createdAt: now, updatedAt: now },
     },
   ]
   ;(args.links ?? []).forEach((l, i) => {
@@ -126,7 +126,7 @@ export function createCard(ctx: OpCtx, args: CreateCardArgs): Plan {
     const s = nudged({ x: spot.x + i * (size.w + GRID), y: spot.y + CARD.h + 2 * GRID }, room!)
     room!.obstacles.push({ ...s, ...size })
     ids[`${h}.part${i + 1}`] = pid
-    writes.push({ coll: cardColl(type), id: pid, set: { [titleField(type)]: part.title.slice(0, TITLE_MAX), pieceId: args.plane, ...s, ...data(part.fields), createdAt: now, updatedAt: now } })
+    writes.push({ coll: CARDS, id: pid, set: { type, title: part.title.slice(0, TITLE_MAX), pieceId: args.plane, ...s, ...data(part.fields), createdAt: now, updatedAt: now } })
     const eid = ctx.newId()
     ids[`${h}.part${i + 1}.link`] = eid
     writes.push({ coll: 'edges', id: eid, set: { fromId: pid, fromType: type, toId: id, toType: type, kind: 'part-of' } })
@@ -197,7 +197,7 @@ export function updateCard(ctx: OpCtx, args: UpdateCardArgs): Plan {
       ? ownCardPatch(op, card.type, args.fields as Record<string, unknown>, args.values)
       : {}
     : { ...cardData(card.type, args.fields as Record<string, unknown>, true) }
-  if (args.title !== undefined) own[titleField(card.type)] = String(args.title).slice(0, TITLE_MAX)
+  if (args.title !== undefined) own.title = String(args.title).slice(0, TITLE_MAX)
   // Moved to another stage (D-536): when, so its face says how long it has stood there.
   if (movesStage(card, own)) own.stageAt = now
   if (Array.isArray(own.memberIds)) noLoops(ctx, op, card, own.memberIds as string[])
@@ -219,9 +219,9 @@ export function updateCard(ctx: OpCtx, args: UpdateCardArgs): Plan {
   if (away && Object.keys(spot).length) {
     // A place has no `updatedAt`.
     writes.push({ coll: 'places', id: placeId(args.plane!, card.id), patch: spot })
-    if (Object.keys(own).length) writes.unshift({ coll: cardColl(card.type), id: card.id, patch: { ...own, updatedAt: now } })
+    if (Object.keys(own).length) writes.unshift({ coll: CARDS, id: card.id, patch: { ...own, updatedAt: now } })
   } else if (Object.keys(own).length || Object.keys(spot).length) {
-    writes.push({ coll: cardColl(card.type), id: card.id, patch: { ...own, ...spot, updatedAt: now } })
+    writes.push({ coll: CARDS, id: card.id, patch: { ...own, ...spot, updatedAt: now } })
   }
   // Criteria taken off a feature take their scores with them (D-133, D-249): matrix cells and old comparisons' scores.
   if (args.fields && 'criteria' in args.fields && isScored(card.type)) {
@@ -284,9 +284,10 @@ export function createPackage(ctx: OpCtx, args: CreatePackageArgs): Plan {
   const n = ctx.ws.cards.filter((c) => c.type === type).length + 1
   const id = ctx.newId()
   const now = ctx.now
-  const coll = cardColl(type)
+  const coll = CARDS
   const set: Record<string, unknown> = {
-    [titleField(type)]: (args.name ?? `${word} ${n}`).slice(0, TITLE_MAX),
+    type,
+    title: (args.name ?? `${word} ${n}`).slice(0, TITLE_MAX),
     pieceId: plane,
     ...(own ? ownCardSet(op, type, {}, undefined) : {}),
     memberIds: members.map((m) => m.id).slice(0, PACKAGE_MEMBERS_MAX),
@@ -340,7 +341,7 @@ export function rehome(ctx: OpCtx, card: Card, except: string | Set<string>): Wr
   const p = ctx.ws.places.filter((x) => x.cardId === card.id && x.planeId !== card.pieceId && !out(x.planeId)).sort((a, b) => a.createdAt - b.createdAt)[0]
   if (!p) return null
   return [
-    { coll: cardColl(card.type), id: card.id, patch: { pieceId: p.planeId, x: p.x, y: p.y, folded: p.folded ? true : DELETE, updatedAt: ctx.now } },
+    { coll: CARDS, id: card.id, patch: { pieceId: p.planeId, x: p.x, y: p.y, folded: p.folded ? true : DELETE, updatedAt: ctx.now } },
     { coll: 'places', id: p.id, del: true },
   ]
 }
@@ -360,7 +361,7 @@ export function cardCascade(ctx: OpCtx, gone: Card[]): Write[] {
   const ids = new Set(gone.map((c) => c.id))
   const { edges, places, evidence, competitorFeatures, comparisons } = ctx.ws
   return [
-    ...gone.map((c): Write => ({ coll: cardColl(c.type), id: c.id, del: true })),
+    ...gone.map((c): Write => ({ coll: CARDS, id: c.id, del: true })),
     ...edges.filter((e) => ids.has(e.fromId) || ids.has(e.toId)).map((e): Write => ({ coll: 'edges', id: e.id, del: true })),
     ...places.filter((p) => ids.has(p.cardId)).map((p): Write => ({ coll: 'places', id: p.id, del: true })),
     ...evidence.filter((e) => ids.has(e.nodeId)).map((e): Write => ({ coll: 'evidence', id: e.id, del: true })),
@@ -502,20 +503,19 @@ export function duplicatePlan(ctx: OpCtx, args: DuplicateArgs): { plan: Plan; id
   const handles: Record<string, string> = {}
   const order: string[] = []
   for (const c of list) {
-    const d: Record<string, unknown> = { [titleField(c.type)]: c.title, pieceId: args.to, x: c.x + by[0], y: c.y + by[1], createdAt: now, updatedAt: now }
-    // (what an own type is given, a plan or a status, is in its values)
-    for (const k of COPIED) if (c[k] !== undefined && !(isOwnTypeId(c.type) && GIVEN_KEYS.includes(k))) d[k] = c[k]
-    // A workspace's own type's card: its type and its values (D-502).
+    const d: Record<string, unknown> = { type: c.type, title: c.title, pieceId: args.to, x: c.x + by[0], y: c.y + by[1], createdAt: now, updatedAt: now }
+    // A workspace's own type's card: its values (D-502), with what it is given (a plan, a status); one of the six's,
+    // its fields as a card reads them, into its values as every card keeps them (D-538 phase 4 step 4.5a).
     if (isOwnTypeId(c.type)) {
-      d.type = c.type
+      for (const k of COPIED) if (c[k] !== undefined && !GIVEN_KEYS.includes(k)) d[k] = c[k]
       if (c.values && Object.keys(c.values).length) d.values = { ...c.values }
-    }
+    } else Object.assign(d, cardData(c.type, Object.fromEntries(COPIED.filter((k) => c[k] !== undefined).map((k) => [k, c[k]])), false))
     // A package keeps its members: the copies when they were copied with it, else the same cards (D-239); members
     // since deleted are left out (a new doc may not point at what isn't there).
     if (typeCan(c.type, 'holds')) d.memberIds = (c.memberIds ?? []).map((m) => made.get(m) ?? m).filter((m) => exists.has(m) || [...made.values()].includes(m))
-    if (c.notes) d[typeDef(c.type).notesKey] = c.notes
+    if (c.notes) d.body = c.notes
     const id = made.get(c.id)!
-    writes.push({ coll: cardColl(c.type), id, set: d })
+    writes.push({ coll: CARDS, id, set: d })
     order.push(id)
   }
   // Its list's rows come with it (phase 4.3), new rows on the copy: as they were copied, or as they are now; none when

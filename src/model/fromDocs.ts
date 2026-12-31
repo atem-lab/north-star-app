@@ -7,7 +7,7 @@
 import { ALL_TYPES, CARD_COLLECTION, toCards, type AnyType, type Card, type CardDoc } from './cards'
 import { withOwnTypes, type CardTypeDef } from './cardTypes'
 import { isSixId, sixDef } from './packs/founder'
-import { FEATURE_LIST, fromCardsDoc, fromItemDoc } from './cardMove'
+import { FEATURE_LIST, fromItemDoc, readShape } from './cardMove'
 import { isOwnTypeId, ownTypeDef, OWN_LIST, type CardTypeDoc, type ListRow } from './ownTypes'
 import { canvasList, canvasOf, type Canvas, type Spot } from './canvases'
 import type { WithId } from '../data/hooks'
@@ -104,8 +104,8 @@ export function cardsFrom(byType: Record<AnyType, RawDoc[]>, inCards: RawDoc[] =
   for (const d of inCards) {
     if (!pack.has(d.type as string)) mine.push(d)
     else {
-      const { type, doc } = fromCardsDoc(d)
-      moved.set(type, [...(moved.get(type) ?? []), { ...doc, id: d.id }])
+      const type = d.type as AnyType
+      moved.set(type, [...(moved.get(type) ?? []), readShape(d) as RawDoc])
     }
   }
   const inOne = new Set(inCards.map((d) => d.id))

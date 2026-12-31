@@ -16,12 +16,12 @@
 //   `values` by key), its tags
 //   added to the kept card's, its notes added under the kept card's.
 // Comments (threads) are not ops yet (validate refuses them): a merged card's threads stay where they were.
-import { titleField, TITLE_MAX, type Card } from '../model/cards'
+import { TITLE_MAX, type Card } from '../model/cards'
 import { isOwnTypeId, GIVEN_KEYS, OWN_LIST } from '../model/ownTypes'
 import { placeId } from '../model/placement'
 import { kindOfPiece } from '../model/pieces'
 import type { OpCtx, Plan, Write } from './types'
-import { cardColl, cardData, cardIn, once, refuse } from './util'
+import { CARDS, cardData, cardIn, once, refuse } from './util'
 import { comparisonId } from '../model/shapes'
 import { OWN_LIST_ROWS_MAX, TAGS_MAX } from '../model/limits'
 import { cellIdOf, cellKey } from '../model/matrix'
@@ -118,7 +118,7 @@ export function mergeCards(ctx: OpCtx, args: MergeCardsArgs): Plan {
   if (args.title !== undefined) {
     const t = String(args.title).trim()
     if (!t) refuse(OP, 'the new title is empty', 'give a title, or leave title out to keep its own')
-    patch[titleField(keep.type)] = t.slice(0, TITLE_MAX)
+    patch.title = t.slice(0, TITLE_MAX)
   }
   // A made type's fields, by its path each, where the kept card holds none.
   const held = (v: unknown) => v !== undefined && v !== null && v !== ''
@@ -127,7 +127,7 @@ export function mergeCards(ctx: OpCtx, args: MergeCardsArgs): Plan {
     const from = gone.map((c) => c.values?.[f.key]).find(held)
     if (from !== undefined) patch[`values.${f.key}`] = from
   }
-  if (Object.keys(patch).length) writes.push({ coll: cardColl(keep.type), id: keep.id, patch: { ...patch, updatedAt: now } })
+  if (Object.keys(patch).length) writes.push({ coll: CARDS, id: keep.id, patch: { ...patch, updatedAt: now } })
 
   // Links: pointed at the kept card; self-links and repeats go.
   const pair = (a: string, b: string, kind: string) => `${a}|${b}|${kind}`
@@ -190,7 +190,7 @@ export function mergeCards(ctx: OpCtx, args: MergeCardsArgs): Plan {
   // Packages listing it.
   for (const p of ws.cards) {
     if (!typeCan(p.type, 'holds') || !p.memberIds?.some((m) => ids.has(m))) continue
-    writes.push({ coll: cardColl(p.type), id: p.id, patch: { memberIds: swapped(p.memberIds, ids, keep.id), updatedAt: now } })
+    writes.push({ coll: CARDS, id: p.id, patch: { memberIds: swapped(p.memberIds, ids, keep.id), updatedAt: now } })
   }
 
   // Matrices, tables and decks naming it in their setup; matrix cells keyed by it.
@@ -218,7 +218,7 @@ export function mergeCards(ctx: OpCtx, args: MergeCardsArgs): Plan {
   }
 
   // Last, the merged cards themselves.
-  for (const c of gone) writes.push({ coll: cardColl(c.type), id: c.id, del: true })
+  for (const c of gone) writes.push({ coll: CARDS, id: c.id, del: true })
 
   const n = gone.length
   // What it makes under worked-out ids (Plan.made): matches, places and cells that weren't there.

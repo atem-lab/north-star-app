@@ -10,12 +10,14 @@
 // too: a reference already dangling before isn't the plan's, and a field's shape counts only when the plan changed it.
 import { USE_IDS } from '../model/shapes'
 import { CARD_COLLECTION, CARD_TYPES, type AnyType } from '../model/cards'
-import { matchedList, typeDef, typeCan, typesInOrder } from '../model/cardTypes'
+import { matchedList, typeDef, typeCan, typesInOrder, typeWord } from '../model/cardTypes'
 import { isOwnTypeId, listOf, matchedListOf, OWN_LIST, TYPE_TONES, ROW_NAME, type CardTypeDoc } from '../model/ownTypes'
 import { isInstalled } from '../model/installed'
 import { CANVAS } from '../model/labels'
 import { MAIN } from '../model/canvases'
 import { TYPE_OF_COLLECTION, WS_COLLECTIONS, type RawDoc } from '../model/fromDocs'
+import { fromCardsDoc, toCardsDoc, type StoredCard } from '../model/cardMove'
+import { isSixId } from '../model/packs/founder'
 import { cleanCanvas, cleanCard, cleanCell, cleanComparison, cleanCompetitorFeature, cleanEdge, cleanEvidence, cleanLabel, cleanPiece, cleanPlace, cleanSpot, cleanTask, type Ids, type Raw } from '../model/clean'
 import type { WorkspaceCtx } from '../data/wsStore'
 import { docAt, toDocs, WriteError, writeTo, type DocStore } from './docs'
@@ -166,10 +168,18 @@ export function validate(plans: Plan[], ws: WorkspaceCtx, actor: OpActor): Verdi
     const old = new Set(before?.refs.map((m) => m.message))
     const oldShape = new Set(before?.problems.map((m) => m.message))
     // A field's shape: only when the plan changed it (every field of a new doc); the doc's as a whole, only when new.
-    for (const m of problems) if (!was || (m.field ? !same(was[m.field], d[m.field]) : !oldShape.has(m.message))) say(op, `${titleOf(coll)}${id}: ${m.message}`, m.fix)
+    for (const m of problems) if (!was || (m.field ? !same(fieldOf(coll, was, m.field), fieldOf(coll, d, m.field)) : !oldShape.has(m.message))) say(op, `${titleOf(coll)}${id}: ${m.message}`, m.fix)
     for (const m of refs) if (!old.has(m.message)) say(op, `${titleOf(coll)}${id}: ${m.message}`, m.fix)
   }
   return errors.length ? { ok: false, errors } : { ok: true }
+}
+
+// A field of a doc as its problems name it: one of the six's cards in `cards` by the name its type's cleaner gives it
+// (D-538 phase 4 step 4.5a: `regions`, `priority`… read from its values), or by its path in `values`.
+function fieldOf(coll: Coll, d: RawDoc, field: string): unknown {
+  if (coll !== 'cards' || !isSixId(d.type)) return d[field]
+  if (field.startsWith('values.')) return (d.values as Record<string, unknown> | undefined)?.[field.slice(7)]
+  return field in d ? d[field] : fromCardsDoc(d as StoredCard).doc[field]
 }
 
 // `field`: the field it's about, when it's one field's.
@@ -239,7 +249,16 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
   const refs: Problem[] = []
   const has = look(store, ws)
   const ref = (message: string, fix: string) => refs.push({ message, fix })
-  const raw = d as Raw
+  // One of the six's cards as every card is kept (D-538 phase 4 step 4.5a): checked as its own collection's doc was, by
+  // its type's cleaner, what isn't a key it keeps (at the top or in `values`) refused first.
+  const six = coll === 'cards' && isSixId(d.type)
+  const raw = (six ? { ...fromCardsDoc(d as StoredCard).doc, id: d.id } : d) as Raw
+  if (six) {
+    const back = toCardsDoc(d.type as AnyType, raw as StoredCard)
+    for (const k of Object.keys(d)) if (k !== 'id' && !(k in back)) problems.push({ field: k, message: `a ${typeWord(d.type as AnyType).toLowerCase()} has no ${k}`, fix: 'put its fields in values, its notes in body' })
+    const kept = (back.values ?? {}) as Record<string, unknown>
+    for (const k of Object.keys((d.values ?? {}) as object)) if (!(k in kept)) problems.push({ field: `values.${k}`, message: `a ${typeWord(d.type as AnyType).toLowerCase()} has no field ${k}`, fix: `its fields: ${typeDef(d.type as AnyType).fields.map((f) => f.key).join(', ') || 'none'}` })
+  }
   // Ids a setup names that aren't there (cleanPiece asks through these).
   const missing: string[] = []
   const ids: Ids = {
@@ -262,7 +281,7 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
       return undefined
     },
   }
-  const cardColl = TYPE_OF_COLLECTION[coll]
+  const cardColl = TYPE_OF_COLLECTION[coll] ?? (six ? (d.type as AnyType) : undefined)
   let cleaned: Record<string, unknown> | null | undefined
   let kept: Record<string, 'string' | 'number' | 'strings'> = {}
   const now = 0
@@ -361,7 +380,7 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
     // What it points at is missing: that's the error (below), not its shape.
   } else if (cleaned === null) problems.push({ message: `isn't a valid ${coll === 'pieces' ? 'piece' : coll === 'canvases' ? 'canvas' : coll === 'pieceSpots' ? 'spot' : cardColl ?? coll.replace(/s$/, '')}`, fix: hintFor(coll, cardColl) })
   else if (cleaned) {
-    for (const [k, v] of Object.entries(d)) {
+    for (const [k, v] of Object.entries(raw)) {
       if (k === 'id') continue
       if (k in kept) {
         if (!typeOk(v, kept[k])) problems.push({ field: k, message: `${k} must be ${kept[k] === 'strings' ? 'a list of strings' : `a ${kept[k]}`}`, fix: `set ${k} to the right type` })
@@ -397,7 +416,8 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
     plane(d.pieceId, 'its plane')
     if (Array.isArray(d.memberIds)) for (const m of d.memberIds) card(m, undefined, 'member')
   }
-  if (cardColl) {
+  // (One of the six's in `cards` is checked just above, once.)
+  if (cardColl && coll !== 'cards') {
     plane(d.pieceId, 'its plane')
     if (Array.isArray(d.memberIds)) for (const m of d.memberIds) card(m, undefined, 'member')
   } else if (coll === 'labels') {
@@ -447,7 +467,7 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
     plane(d.planeId, 'its plane')
     card(d.cardId, d.type, 'its card')
     if (d.id !== `${String(d.planeId)}_${String(d.cardId)}`) ref(`a place's id is <planeId>_<cardId>, not ${d.id}`, `use ${String(d.planeId)}_${String(d.cardId)}`)
-    const home = has.cardType(d.cardId) && docAt(store, CARD_COLLECTION[has.cardType(d.cardId)!] as Coll, String(d.cardId))
+    const home = has.cardType(d.cardId) && (docAt(store, 'cards', String(d.cardId)) ?? docAt(store, CARD_COLLECTION[has.cardType(d.cardId)!] as Coll, String(d.cardId)))
     if (home && home.pieceId === d.planeId) ref('the card is already at home on that plane', 'leave the place out')
   } else if (coll === 'tasks') {
     const p = has.piece(d.pieceId)

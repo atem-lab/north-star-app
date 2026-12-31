@@ -3,7 +3,7 @@
 // The choice (documented as the S3 brief asks): project works on **docs**, not items. A WorkspaceCtx holds items (what
 // the listeners made from the docs), so `toDocs` turns each item back into the doc fields the listeners read: for most
 // collections the item *is* the doc (`{ ...data, id }`, hooks.ts), so it's used as it is; a card becomes its doc
-// again (`cardDoc`: title ↔ `name` for a competitor, notes ↔ `body`), a piece loses the `canvases` its spots gave it,
+// again (`storedCard`: as it is kept in `cards`, the six's too, D-538 phase 4 step 4.5a), a piece loses the `canvases` its spots gave it,
 // and the implied first canvas (no doc yet) has none. The writes are then played onto those docs with Firestore's
 // semantics (`set` replaces, `patch` merges fields and dotted paths, DELETE takes a field away, `del` removes), and the
 // result goes through the very converters the listeners run (src/model/fromDocs.ts). So "project equals what apply
@@ -14,9 +14,10 @@
 // items, so a write that would bring one back isn't shown. Fields the converters never read (a card's createdAt) aren't
 // in the items either, which changes nothing they make. Documents pass through unchanged (who may see one depends on
 // who's signed in; their writes come with S4+).
-import { cardDoc } from '../model/cards'
+import { storedCard } from '../model/cardMove'
+import { OWN_CARDS } from '../model/ownTypes'
 import { MAIN } from '../model/canvases'
-import { CARD_COLLECTION, type Card } from '../model/cards'
+import type { Card } from '../model/cards'
 import { WS_COLLECTIONS, type Docs, type RawDoc, type WsCollection } from '../model/fromDocs'
 import type { WorkspaceCtx } from '../data/wsStore'
 import { DOC_COLLS, isDelete, type Coll, type Write } from './types'
@@ -40,7 +41,7 @@ const cardDocs = new WeakMap<Card, RawDoc>()
 function docOfCard(c: Card): RawDoc {
   let d = cardDocs.get(c)
   if (!d) {
-    d = cardDoc(c) as unknown as RawDoc
+    d = storedCard(c) as unknown as RawDoc
     cardDocs.set(c, d)
   }
   return d
@@ -59,7 +60,8 @@ export function toDocs(ws: WorkspaceCtx): DocStore {
   for (const c of ws.canvases) if (!(c.id === MAIN && !c.createdAt)) put('canvases', c as unknown as RawDoc)
   for (const s of ws.spots) put('pieceSpots', s as unknown as RawDoc)
   for (const p of ws.pieces) put('pieces', pieceDoc(p as unknown as RawDoc))
-  for (const c of ws.cards) put(CARD_COLLECTION[c.type] as WsCollection, docOfCard(c))
+  // Every card as it is kept, in `cards` (D-538 phase 4 step 4.5a), the six's too.
+  for (const c of ws.cards) put(OWN_CARDS as WsCollection, docOfCard(c))
   for (const l of ws.labels) put('labels', l as unknown as RawDoc)
   for (const t of ws.cardTypes ?? []) put('cardTypes', t as unknown as RawDoc)
   for (const b of ws.bundles ?? []) put('bundles', b as unknown as RawDoc)

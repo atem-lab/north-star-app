@@ -15,7 +15,7 @@ import { followerMoves, STICK_REACH, stickTarget, stuckChain } from '../model/pi
 import { hostKinds, KIND_NAME, kindOfPiece, sticks } from '../model/pieces'
 import { boundTo } from './stick'
 import { DELETE, type OpCtx, type Plan, type Write } from './types'
-import { a, cardColl, find, handleOf, refuse } from './util'
+import { a, CARDS, find, handleOf, refuse } from './util'
 import { AUTHOR_NAME_MAX, KICKER_MAX } from '../model/limits'
 import { HEADING_SIZES, TEXT_SCALES } from '../model/shapes'
 
@@ -310,7 +310,7 @@ function moveWrite(ctx: OpCtx, op: string, m: Move): { write: Write; from: { x: 
   const c = ws.cards.find((x) => x.id === m.id)
   if (c) {
     const plane = m.plane ?? c.pieceId
-    if (plane === c.pieceId) return { write: { coll: cardColl(c.type), id: c.id, patch: { x: m.x, y: m.y, updatedAt: ctx.now } }, from: c, space: { plane, canvas: '' } }
+    if (plane === c.pieceId) return { write: { coll: CARDS, id: c.id, patch: { x: m.x, y: m.y, updatedAt: ctx.now } }, from: c, space: { plane, canvas: '' } }
     const p = ws.places.find((x) => x.planeId === plane && x.cardId === c.id)
     if (!p) refuse(op, `card ${c.id} isn't on plane ${plane}`, 'give the plane it is shown on (its home, or one it was placed on)')
     return { write: { coll: 'places', id: p.id, patch: { x: m.x, y: m.y } }, from: p, space: { plane, canvas: '' } }
