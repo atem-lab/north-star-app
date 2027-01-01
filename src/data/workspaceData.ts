@@ -24,7 +24,7 @@ import type { Canvas, Spot } from './canvases'
 import { OWN_CARDS, type CardTypeDoc, type ListRow } from '../model/ownTypes'
 import { forgetOwnTypes, showOwnTypes, type CardTypeDef } from '../model/cardTypes'
 import { founderPack } from '../model/packs/founder'
-import { sixShown, usesOf } from '../model/uses'
+import { sixShown } from '../model/uses'
 import type { InstalledBundle } from '../model/installed'
 import { showCurrency } from '../model/values'
 import { ITEMS } from '../model/cardMove'
@@ -83,12 +83,12 @@ function useSame<T>(list: T[]): T[] {
 // before anything under it draws (a type renamed is drawn renamed in the same pass), replacing what it told before;
 // forgotten when it closes, so the next workspace never sees them. Told again after a mount (dev mounts twice).
 // With them, which of Test an idea's six it shows (model/uses.ts' sixShown): those it holds, those with cards.
-function useShownTypes(defs: readonly CardTypeDef[], docs: readonly { id: string }[], uses: unknown, cards: readonly { type?: unknown }[]) {
+function useShownTypes(defs: readonly CardTypeDef[], docs: readonly { id: string }[], cards: readonly { type?: unknown }[]) {
   const me = useRef({}).current
   const here = [...docs.map((d) => d.id), ...cards.map((c) => String(c.type))]
-  const key = [...usesOf({ uses }), '|', ...new Set(here)].sort().join(' ')
+  const key = [...new Set(here)].sort().join(' ')
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the key says all the set is made from
-  const six = useMemo(() => sixShown(usesOf({ uses }), new Set(here), founderPack()), [key])
+  const six = useMemo(() => sixShown(new Set(here), founderPack()), [key])
   showOwnTypes(defs, me, six)
   useLayoutEffect(() => {
     showOwnTypes(defs, me, six)
@@ -167,7 +167,7 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
   const ownCards = useWorkspaceCollection<CardDoc>(wid, OWN_CARDS)
   const ownTypes = ownTypesFrom(typeDocs.data as RawDoc[])
   const wsDoc = useDoc<Workspace>(`workspaces/${wid}`)
-  useShownTypes(ownTypes, typeDocs.data as { id: string }[], wsDoc.data?.uses, ownCards.data as { type?: unknown }[])
+  useShownTypes(ownTypes, typeDocs.data as { id: string }[], ownCards.data as { type?: unknown }[])
   // What its money fields count in (D-536), told before anything under it draws, as its types are.
   showCurrency(wsDoc.data?.currency)
   const labelDocs = useWorkspaceCollection<Omit<Label, 'id'>>(wid, 'labels')
@@ -192,7 +192,7 @@ export function useWorkspaceData(wid: string): { data: WorkspaceData; isLoading:
   const rowDocs = useRanged<Record<string, unknown>>(wid, ITEMS, cuts?.competitorFeatures ?? NO_CUTS, cut)
   const comparisons = useRanged<Omit<Comparison, 'id'>>(wid, 'comparisons', cuts?.comparisons ?? NO_CUTS, cut)
   // Each with the card of ours it matches, its own or an old comparison's (D-538 phase 4 step 4.4).
-  const rows = useMemo(() => featureRowsFrom([], rowDocs.data as RawDoc[], comparisons.data as unknown as RawDoc[]) as unknown as WithId<Omit<CompetitorFeature, 'id'>>[], [rowDocs.data, comparisons.data])
+  const rows = useMemo(() => featureRowsFrom([], rowDocs.data as RawDoc[]) as unknown as WithId<Omit<CompetitorFeature, 'id'>>[], [rowDocs.data, comparisons.data])
   const competitorFeatures = { ...rowDocs, data: rows }
   const listRows = useMemo(() => listRowsFrom(rowDocs.data as RawDoc[]), [rowDocs.data])
   const folders = useRanged<Folder>(wid, 'folders', NO_CUTS, rest)

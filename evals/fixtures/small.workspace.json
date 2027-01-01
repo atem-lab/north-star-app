@@ -301,9 +301,9 @@
    "name": "Table QR",
    "category": "ordering",
    "availability": "paid",
+   "ours": "feat0000000000000001",
    "createdAt": 1790000000000,
-   "updatedAt": 1790000000000,
-   "ours": "feat0000000000000001"
+   "updatedAt": 1790000000000
   }
  ],
  "comparisons": [
@@ -311,7 +311,6 @@
    "id": "feat0000000000000001_comp0000000000000001",
    "featureId": "feat0000000000000001",
    "competitorId": "comp0000000000000001",
-   "competitorFeatureId": "cfea0000000000000001",
    "criteria": {
     "c1": "part"
    },

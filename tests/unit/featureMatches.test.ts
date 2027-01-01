@@ -19,15 +19,14 @@ function run(ctx: OpCtx, plans: Plan[]) {
 }
 
 describe("a competitor's feature row's match", () => {
-  it('its own, else an old comparison pointing at it', () => {
+  it('its own (D-538 phase 4 step 5: an old comparison is read no more)', () => {
     const items = [
       { id: 'a', cardId: 'k', list: 'features', values: { name: 'A' }, ours: 'f1' },
       { id: 'b', cardId: 'k', list: 'features', values: { name: 'B' } },
       { id: 'c', cardId: 'k', list: 'features', values: { name: 'C' } },
     ]
-    const old = [{ id: 'f2_k', featureId: 'f2', competitorId: 'k', competitorFeatureId: 'a' }, { id: 'f3_k', featureId: 'f3', competitorId: 'k', competitorFeatureId: 'b' }]
-    const rows = featureRowsFrom([], items, old)
-    expect(rows.map((r) => [r.id, r.ours])).toEqual([['a', 'f1'], ['b', 'f3'], ['c', undefined]])
+    const rows = featureRowsFrom([], items)
+    expect(rows.map((r) => [r.id, r.ours])).toEqual([['a', 'f1'], ['b', undefined], ['c', undefined]])
   })
   it('a pair once, for what a pair is (a cell)', () => {
     const rows = [{ id: 'a', competitorId: 'k', ours: 'f1' }, { id: 'b', competitorId: 'k', ours: 'f1' }, { id: 'c', competitorId: 'j', ours: 'f1' }]

@@ -285,8 +285,9 @@ await deny('idea with a numeric title', () => addDoc(cards(bob.fs), { ...idea, t
 await deny('a card with no type', () => addDoc(cards(bob.fs), card))
 await allow('feature with priority, status, effort', () => addDoc(cards(bob.fs), { ...feature, values: { priority: 'P1', status: 'planned', effort: 'M' } }))
 await allow('feature with an impact', () => addDoc(cards(bob.fs), { ...feature, values: { impact: 'high' } }))
-await deny('feature with an unknown impact', () => addDoc(cards(bob.fs), { ...feature, values: { impact: 'huge' } }))
-await deny('feature with an unknown status', () => addDoc(cards(bob.fs), { ...feature, values: { status: 'someday' } }))
+// D-538 phase 4 step 5: Test an idea's six are kept as any type's, their values the app's to check (model/clean.ts).
+await allow("feature's values checked by the app, as any type's", () => addDoc(cards(bob.fs), { ...feature, values: { impact: 'huge' } }))
+await deny('a card with more values than a type has fields', () => addDoc(cards(bob.fs), { ...feature, values: Object.fromEntries(Array.from({ length: 25 }, (_, i) => [`k${i}`, 1])) }))
 await deny("feature with its priority beside its values, as its old collection kept it", () => addDoc(cards(bob.fs), { ...feature, priority: 'P1' }))
 // Parts folded into a feature (D-164): on All the feature's, on a plane the placement's.
 await allow('feature with its parts folded', () => addDoc(cards(bob.fs), { ...feature, folded: true }))
@@ -297,7 +298,8 @@ await deny('a package with members that are not a list', () => addDoc(cards(bob.
 await allow('a package drawn empty, its frame its own size', () => addDoc(cards(bob.fs), { ...card, type: 'package', memberIds: [], w: 300, h: 200 }))
 await deny('a package frame of no size', () => addDoc(cards(bob.fs), { ...card, type: 'package', memberIds: [], w: 0, h: 200 }))
 await deny('a package frame with a size that is no number', () => addDoc(cards(bob.fs), { ...card, type: 'package', memberIds: [], w: '300', h: 200 }))
-await deny('a customer with a frame', () => addDoc(cards(bob.fs), { ...card, type: 'customer', w: 300, h: 200 }))
+// Whether its type holds cards is the app's to read, for the six as for a workspace's own (D-538 phase 4 step 5).
+await allow('a customer with a frame', () => addDoc(cards(bob.fs), { ...card, type: 'customer', w: 300, h: 200 }))
 // When a card last moved to another stage (D-536): a number.
 await allow('a feature that moved to building, and when', () => addDoc(cards(bob.fs), { ...feature, values: { status: 'building' }, stageAt: 5 }))
 await deny('a card whose stage time is no number', () => addDoc(cards(bob.fs), { ...feature, stageAt: 'today' }))
@@ -447,8 +449,9 @@ await allow('a sticky note on a plane', () => addDoc(sub(bob.fs, 'labels'), { te
 await deny('text with a numeric space', () => addDoc(sub(bob.fs, 'labels'), { text: 'x', pieceId: 3, x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
 await allow('a link from a package', () => addDoc(sub(bob.fs, 'edges'), { fromId: 'k1', fromType: 'package', toId: 'p1', toType: 'problem', kind: 'solves' }))
 // Status and evidence (D-137).
-await allow('problem with a validation status', () => addDoc(cards(bob.fs), { ...card, type: 'problem', validation: 'testing' }))
-await deny('problem with an unknown validation status', () => addDoc(cards(bob.fs), { ...card, type: 'problem', validation: 'proven' }))
+// In its values since D-538 phase 4 step 5's move; on top no more.
+await allow('problem with a validation status', () => addDoc(cards(bob.fs), { ...card, type: 'problem', values: { validation: 'testing' } }))
+await deny('problem with its status on top, as kept before the move', () => addDoc(cards(bob.fs), { ...card, type: 'problem', validation: 'testing' }))
 const ev = { nodeId: 'p1', nodeType: 'problem', kind: 'interview', text: 'We lose three shifts a week', stance: 'supports', createdAt: 1, updatedAt: 1 }
 await allow('evidence on a problem', () => addDoc(sub(bob.fs, 'evidence'), { ...ev, source: 'Anna, café owner', date: '2026-10-12' }))
 await deny('evidence without text', () => addDoc(sub(bob.fs, 'evidence'), { ...ev, text: '' }))
@@ -462,7 +465,8 @@ const crit = (n) => Array.from({ length: n }, (_, i) => ({ id: `c${i}`, text: `m
 await allow('feature with criteria', () => addDoc(cards(bob.fs), { ...feature, criteria: crit(3) }))
 await deny('feature with more than 8 criteria', () => addDoc(cards(bob.fs), { ...feature, criteria: crit(9) }))
 await deny('feature with criteria that are not a list', () => addDoc(cards(bob.fs), { ...feature, criteria: 'trace' }))
-await deny('an idea with criteria (only a feature has them)', () => addDoc(cards(bob.fs), { ...idea, criteria: crit(1) }))
+// Whether its type is judged is the app's to read (D-538 phase 4 step 5).
+await allow('an idea with criteria, the app reading whether its type is judged', () => addDoc(cards(bob.fs), { ...idea, criteria: crit(1) }))
 const compRef = await addDoc(cards(alice.fs), { type: 'competitor', title: 'Rival', values: { url: 'https://rival.example' }, pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 })
 await allow('competitor', () => getDoc(compRef))
 await deny('competitor without a name', () => addDoc(cards(bob.fs), { type: 'competitor', values: { url: 'x' }, pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1 }))
@@ -474,7 +478,9 @@ await allow('competitor feature with availability and source', () => addDoc(sub(
 await deny('competitor feature without its competitor', () => addDoc(sub(bob.fs, 'items'), (({ cardId: _c, ...r }) => r)(featureRow())))
 await deny('competitor feature with a category past 100', () => addDoc(sub(bob.fs, 'items'), featureRow({ category: 'x'.repeat(101) })))
 const cell = (id, data) => writeBatch(bob.fs).set(doc(sub(bob.fs, 'comparisons'), id), data).commit()
-await allow('a match keyed by feature_competitor', () => cell(`f1_${compRef.id}`, { featureId: 'f1', competitorId: compRef.id, competitorFeatureId: 'cf1' }))
+await allow('a match keyed by feature_competitor', () => cell(`f1_${compRef.id}`, { featureId: 'f1', competitorId: compRef.id }))
+// Which of theirs one matches is on the row (`ours`, D-538 phase 4 step 4.4), no more on the comparison (step 5).
+await deny("a comparison naming a competitor's row", () => cell(`f2_${compRef.id}`, { featureId: 'f2', competitorId: compRef.id, competitorFeatureId: 'cf1' }))
 await deny('a match with a free id', () => cell('random', { featureId: 'f1', competitorId: compRef.id }))
 await allow('matrix cell with criterion scores', () => cell(`f3_${compRef.id}`, { featureId: 'f3', competitorId: compRef.id, criteria: { c0: 'met', c1: 'part', c2: 'no' }, updatedAt: 1 }))
 await deny('matrix cell with an unknown criterion score', () => cell(`f4_${compRef.id}`, { featureId: 'f4', competitorId: compRef.id, criteria: { c0: 'maybe' }, updatedAt: 1 }))
@@ -488,8 +494,6 @@ await deny('competitor with a text position', () => updateDoc(compRef, { x: 'lef
 await allow('competitor with tags (D-056)', () => updateDoc(compRef, { tags: ['direct', 'enterprise'] }))
 await deny('competitor with tags as a string', () => updateDoc(compRef, { tags: 'direct' }))
 await allow('competitor with regions (D-145)', () => updateDoc(compRef, { 'values.regions': ['US', 'Germany'] }))
-await deny('competitor with regions as a string', () => updateDoc(compRef, { 'values.regions': 'US' }))
-await deny('competitor with over 20 regions', () => updateDoc(compRef, { 'values.regions': Array.from({ length: 21 }, (_, i) => `r${i}`) }))
 await deny('competitor with regions beside its values, as its old collection kept them', () => updateDoc(compRef, { regions: ['US'] }))
 await allow('edge tagging an idea for a customer', () => addDoc(sub(bob.fs, 'edges'), { fromId: 'a', fromType: 'idea', toId: 'c', toType: 'customer', kind: 'for' }))
 await allow('edge from an idea to a problem', () => addDoc(sub(bob.fs, 'edges'), { fromId: 'a', fromType: 'idea', toId: 'p', toType: 'problem', kind: 'solves' }))
@@ -1456,12 +1460,12 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   const at = (coll, id) => doc(alice.fs, 'workspaces', q, coll, id)
   const kinds = [
     ['labels', 'l1', { pieceId: 'canvas', text: 'Hello', x: 0, y: 0, createdAt: 1, updatedAt: 1 }],
-    ['cards', 'c1', { type: 'customer', title: 'Office workers', body: 'notes', pieceId: 'p1', x: 0, y: 0, tags: ['b2c'], validation: 'testing', createdAt: 1, updatedAt: 1 }, 'a customer'],
+    ['cards', 'c1', { type: 'customer', title: 'Office workers', body: 'notes', pieceId: 'p1', x: 0, y: 0, tags: ['b2c'], values: { validation: 'testing' }, createdAt: 1, updatedAt: 1 }, 'a customer'],
     ['cards', 'f1', { type: 'feature', title: 'Pickup', pieceId: 'p1', x: 0, y: 0, values: { priority: 'P1', status: 'idea', impact: 'high', effort: 'S' }, criteria: [], createdAt: 1, updatedAt: 1 }, 'a feature'],
     ['cards', 'k1', { type: 'package', title: 'Launch', pieceId: 'p1', x: 0, y: 0, memberIds: [], values: { impact: 'low', effort: 'M' }, createdAt: 1, updatedAt: 1 }, 'a package'],
     ['cards', 'r1', { type: 'competitor', title: 'Wolt', body: 'n', pieceId: 'p1', x: 0, y: 0, values: { url: 'https://wolt.com', regions: ['Germany'] }, createdAt: 1, updatedAt: 1 }, 'a competitor'],
     ['items', 'cf1', { cardId: 'r1', list: 'features', values: { name: 'Order ahead', availability: 'free' }, createdAt: 1, updatedAt: 1 }, "a competitor's feature"],
-    ['comparisons', 'f1_r1', { featureId: 'f1', competitorId: 'r1', competitorFeatureId: 'cf1', criteria: {}, updatedAt: 1 }],
+    ['comparisons', 'f1_r1', { featureId: 'f1', competitorId: 'r1', criteria: {}, updatedAt: 1 }],
     ['edges', 'e1', { fromId: 'c1', fromType: 'customer', toId: 'f1', toType: 'feature', kind: 'for', label: 'x' }],
     ['evidence', 'v1', { nodeId: 'c1', nodeType: 'customer', kind: 'quote', text: 'Too dear', stance: 'supports', createdAt: 1, updatedAt: 1 }],
     ['pieces', 'p1', { kind: 'plane', name: 'Lunch', x: 0, y: 0, w: 960, h: 600, createdAt: 1, updatedAt: 1 }],
@@ -1475,12 +1479,12 @@ await allow('owner deletes children, invite code, then workspace', async () => {
     await deny(`Q-029: ${what} updated with an unknown field`, () => updateDoc(at(coll, id), { junk: 1 }))
   }
   // A field of another kind is unknown too: a customer has no priority, a competitor no `name` (its title is its name).
-  await deny('Q-029: a customer with a feature\'s priority', () => updateDoc(at('cards', 'c1'), { 'values.priority': 'P1' }))
+  // What a card's values hold is its type's, the app's to check (D-538 phase 4 step 5), for the six as for one's own.
+  await allow('Q-029: a customer with a feature\'s priority, the app cleaning it', () => updateDoc(at('cards', 'c1'), { 'values.priority': 'P1' }))
   await deny('Q-029: a competitor with a name, as its old collection kept it', () => updateDoc(at('cards', 'r1'), { name: 'Wolt' }))
-  // D-538 phase 4: a tested one of the six keeps its status in `values`, the top one taken away in the same write.
-  await allow('D-538 phase 4: a customer\'s status moved into values', () => updateDoc(at('cards', 'c1'), { 'values.validation': 'testing', validation: deleteField() }))
-  await deny('D-538 phase 4: a customer\'s status in values not one of the four', () => updateDoc(at('cards', 'c1'), { 'values.validation': 'sure' }))
-  await deny('D-538 phase 4: a competitor\'s status in values', () => updateDoc(at('cards', 'r1'), { 'values.validation': 'testing' }))
+  // D-538 phase 4 step 5: a tested one of the six keeps its status in `values` only.
+  await allow('D-538 phase 4: a customer\'s status written in values', () => updateDoc(at('cards', 'c1'), { 'values.validation': 'validated' }))
+  await deny('D-538 phase 4: a customer\'s status put back on top', () => updateDoc(at('cards', 'c1'), { validation: 'testing' }))
   await deny('Q-029: a link with bend points (D-292)', () => updateDoc(at('edges', 'e1'), { bends: [] }))
   // D-502: a workspace's own card types and their cards.
   await deny('D-502: a card type whose id is not ct-… nor one of the six', () => setDoc(at('cardTypes', 'buyer'), { name: 'Buyer', tone: 'gold', createdAt: 1 }))
@@ -1535,16 +1539,16 @@ await allow('owner deletes children, invite code, then workspace', async () => {
   // An own type's card is made only where its type is (decision 3 of the card types' fix plan).
   await seed(`workspaces/${mv}/cardTypes/ct-partner`, { name: 'Partner', tone: 'gold', createdAt: 1 })
   const card = (type, more = {}) => ({ type, title: 'x', pieceId: 'p1', x: 0, y: 0, createdAt: 1, updatedAt: 1, ...more })
-  await allow('2.2: a customer in cards', () => setDoc(inMoved('cards', 'c1'), card('customer', { validation: 'testing', tags: ['b2c'], body: 'n' })))
+  await allow('2.2: a customer in cards', () => setDoc(inMoved('cards', 'c1'), card('customer', { values: { validation: 'testing' }, tags: ['b2c'], body: 'n' })))
   await allow('2.2: a feature in cards with its plan and must-haves', () => setDoc(inMoved('cards', 'f1'), card('feature', { values: { priority: 'P1', status: 'idea', impact: 'high', effort: 'S' }, criteria: [] })))
   await allow('2.2: a package in cards with its members', () => setDoc(inMoved('cards', 'k1'), card('package', { memberIds: ['c1'], values: { impact: 'low' } })))
   await allow('2.2: a competitor in cards with its profile', () => setDoc(inMoved('cards', 'r1'), card('competitor', { body: 'n', values: { regions: ['Germany'], url: 'https://wolt.com', pricing: '9' } })))
   await allow("2.2: an own type's card in cards", () => setDoc(inMoved('cards', 'o1'), card('ct-partner', { values: { amount: '€1bn' } })))
-  await deny("2.2: a feature's priority not one of its own", () => setDoc(inMoved('cards', 'f2'), card('feature', { values: { priority: 'P9' } })))
-  await deny("2.2: a customer with a feature's field", () => setDoc(inMoved('cards', 'c3'), card('customer', { values: { priority: 'P1' } })))
-  await deny('2.2: a package without its members', () => setDoc(inMoved('cards', 'k2'), card('package')))
-  await deny('2.2: a customer with members', () => setDoc(inMoved('cards', 'c4'), card('customer', { memberIds: [] })))
-  await deny('2.2: a competitor with too many regions', () => setDoc(inMoved('cards', 'r2'), card('competitor', { values: { regions: Array(21).fill('US') } })))
+  // Since D-538 phase 4 step 5 the six's values, members and must-haves are read against their type by the app, as a
+  // workspace's own type's are (model/clean.ts); the rules hold the shape every card has.
+  await allow("2.2: a feature's values, the app's to check", () => setDoc(inMoved('cards', 'f2'), card('feature', { values: { priority: 'P9' } })))
+  await allow('2.2: a package drawn with no members yet', () => setDoc(inMoved('cards', 'k2'), card('package')))
+  await deny('2.2: a customer with members that are no list', () => setDoc(inMoved('cards', 'c4'), card('customer', { memberIds: 'a' })))
   await deny('2.2: a type that is neither the six nor own', () => setDoc(inMoved('cards', 'z1'), card('widget')))
   await deny('2.2: a card with an unknown field', () => setDoc(inMoved('cards', 'c5'), card('customer', { junk: 1 })))
   // Step 2.8: `cardsIn` is no longer asked: a workspace born with it (as the app made them until now) or without it

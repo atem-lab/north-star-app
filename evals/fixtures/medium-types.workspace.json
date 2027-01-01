@@ -724,70 +724,60 @@
    "id": "feat0000000000000077_comp0000000000000041",
    "featureId": "feat0000000000000077",
    "competitorId": "comp0000000000000041",
-   "competitorFeatureId": "cfea0000000000000008",
    "updatedAt": 1783925280000
   },
   {
    "id": "feat0000000000000077_comp0000000000000043",
    "featureId": "feat0000000000000077",
    "competitorId": "comp0000000000000043",
-   "competitorFeatureId": "cfea0000000000000015",
    "updatedAt": 1783947480000
   },
   {
    "id": "feat0000000000000077_comp0000000000000044",
    "featureId": "feat0000000000000077",
    "competitorId": "comp0000000000000044",
-   "competitorFeatureId": "cfea0000000000000019",
    "updatedAt": 1783965240000
   },
   {
    "id": "feat0000000000000091_comp0000000000000035",
    "featureId": "feat0000000000000091",
    "competitorId": "comp0000000000000035",
-   "competitorFeatureId": "cfea0000000000000001",
    "updatedAt": 1783905300000
   },
   {
    "id": "feat0000000000000092_comp0000000000000038",
    "featureId": "feat0000000000000092",
    "competitorId": "comp0000000000000038",
-   "competitorFeatureId": "cfea0000000000000002",
    "updatedAt": 1783909740000
   },
   {
    "id": "feat0000000000000093_comp0000000000000044",
    "featureId": "feat0000000000000093",
    "competitorId": "comp0000000000000044",
-   "competitorFeatureId": "cfea0000000000000018",
    "updatedAt": 1783960800000
   },
   {
    "id": "feat0000000000000103_comp0000000000000042",
    "featureId": "feat0000000000000103",
    "competitorId": "comp0000000000000042",
-   "competitorFeatureId": "cfea0000000000000012",
    "updatedAt": 1783938600000
   },
   {
    "id": "feat0000000000000126_comp0000000000000042",
    "featureId": "feat0000000000000126",
    "competitorId": "comp0000000000000042",
-   "competitorFeatureId": "cfea0000000000000010",
    "updatedAt": 1783931940000
   },
   {
    "id": "feat0000000000000126_comp0000000000000043",
    "featureId": "feat0000000000000126",
    "competitorId": "comp0000000000000043",
-   "competitorFeatureId": "cfea0000000000000016",
    "updatedAt": 1783951920000
   },
   {
    "id": "feat0000000000000127_comp0000000000000044",
    "featureId": "feat0000000000000127",
    "competitorId": "comp0000000000000044",
-   "competitorFeatureId": "cfea0000000000000017",
    "updatedAt": 1783956360000
   }
  ],

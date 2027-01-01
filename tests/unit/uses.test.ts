@@ -14,9 +14,9 @@ describe('usesOf', () => {
 })
 
 describe('sixShown', () => {
-  it('all six while testing an idea', () => expect(sixShown(['idea'], new Set(), founderPack()).size).toBe(6))
-  it('else only the ones held here or with cards', () => expect([...sixShown(['sell'], new Set(['problem', 'ct-deal']), founderPack())]).toEqual(['problem']))
-  it('those the workspace holds as its own, whatever its use cases say', () => expect([...sixShown([], new Set(['customer', 'idea']), founderPack())]).toEqual(['customer', 'idea']))
+  it('none with nothing held or no cards of them', () => expect(sixShown(new Set(), founderPack()).size).toBe(0))
+  it('only the ones held here or with cards', () => expect([...sixShown(new Set(['problem', 'ct-deal']), founderPack())]).toEqual(['problem']))
+  it('all six where the workspace holds them', () => expect(sixShown(new Set(founderPack().map((t) => t.id)), founderPack()).size).toBe(6))
 })
 
 describe('the registry', () => {

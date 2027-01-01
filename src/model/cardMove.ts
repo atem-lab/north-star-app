@@ -56,8 +56,7 @@ function renamed(fields: StoredCard, to: (key: string) => string | typeof IN_VAL
 
 // A list's rows kept apart from their card (step 2.5): a competitor's features, today `competitorFeatures/{id}` with
 // the competitor's id and their fields at the top, become `items/{id}` with the card's id, the list's key and their fields
-// in `values`, its match (`ours`) at the top. The same id both ways, so an old comparison's `competitorFeatureId` keeps
-// pointing at the row. Only the
+// in `values`, its match (`ours`) at the top. The same id both ways. Only the
 // lists kept apart move: a feature's criteria stay on its card (scored, a matrix's rows point at them, D-249).
 export const ITEMS = 'items'
 // The rows' collection before the move.

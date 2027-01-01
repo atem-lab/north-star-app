@@ -57,7 +57,7 @@ export const KEPT: Record<string, Record<string, 'string' | 'number' | 'strings'
   edges: { fromId: 'string', fromType: 'string', toId: 'string', toType: 'string' },
   evidence: { nodeId: 'string', nodeType: 'string' },
   competitorFeatures: { competitorId: 'string', ours: 'string' },
-  comparisons: { featureId: 'string', competitorId: 'string', competitorFeatureId: 'string' },
+  comparisons: { featureId: 'string', competitorId: 'string' },
   places: { planeId: 'string', cardId: 'string', type: 'string' },
   tasks: { pieceId: 'string', col: 'string', cardId: 'string', cardType: 'string', uid: 'string', assignee: 'string', assigneeName: 'string', givenAt: 'number', givenBy: 'string', learned: 'string', updatedAt: 'number' },
   cells: { matrixId: 'string', row: 'string', col: 'string' },
@@ -455,8 +455,6 @@ function checkDoc(coll: Coll, d: RawDoc, store: DocStore, ws: WorkspaceCtx): { p
   else if (coll === 'comparisons') {
     card(d.featureId, OURS(), 'its feature')
     holder(d.competitorId)
-    if (d.competitorFeatureId !== undefined && !docAt(store, 'competitorFeatures', String(d.competitorFeatureId)))
-      ref(`competitor feature ${String(d.competitorFeatureId)} isn't in the workspace`, 'use an existing competitor feature id')
   } else if (coll === 'places') {
     plane(d.planeId, 'its plane')
     card(d.cardId, d.type, 'its card')

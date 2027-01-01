@@ -43,7 +43,6 @@ const CASES: [keyof typeof L, () => number][] = [
   ['FOLDER_NAME_MAX', () => num(rules.slice(rules.indexOf('function validFolder(')), text('name'))],
   ['LONG_TEXT_MAX', () => num(body('validCard'), opt('d', 'body'))],
   ['TAGS_MAX', () => num(body('validCard'), list('d.tags'))],
-  ['REGIONS_MAX', () => num(body('packValues'), list('v.regions'))],
   ['FILE_BYTES_MAX', () => num(body('validDoc'), /d\.kind == 'audio' \? \d+ : (\d+)/)],
   ['SPOKEN_LINES_MAX', () => num(body('writtenOut'), /b\.lines\.size\(\) <= (\d+)/)],
   ['AUDIO_BYTES_MAX', () => num(body('validDoc'), /d\.kind == 'audio' \? (\d+) :/)],
@@ -54,8 +53,8 @@ const CASES: [keyof typeof L, () => number][] = [
   ['PHOTO_MAX', () => num(body('validMember'), opt('d', 'photo'))],
   ['COL_KEY_MAX', () => num(body('validTask'), /isText\(d\.col, (\d+)\)/)],
   ['WORKSPACE_NAME_KEPT_MAX', () => num(body('validName'), list('d.name'))],
-  ['FACT_MAX', () => num(body('packValues'), opt('v', 'pricing'))],
-  ['URL_MAX', () => num(body('packValues'), opt('v', 'url'))],
+  // A card's own fields are the app's to check since D-538 phase 4 step 5 (REGIONS_MAX, FACT_MAX); a row's address the rules'.
+  ['URL_MAX', () => num(body('validFeatureRow'), opt('d.values', 'url'))],
   ['CATEGORY_MAX', () => num(body('validFeatureRow'), opt('d.values', 'category'))],
   ['EVIDENCE_TEXT_MAX', () => num(body('validEvidence'), text('text'))],
   ['SOURCE_MAX', () => num(body('validEvidence'), opt('d', 'source'))],
@@ -99,6 +98,9 @@ const CLIENT_ONLY: Partial<Record<keyof typeof L, string>> = {
   OWN_TYPE_ASK_MAX: "a type's question and hint: a rule checking them would pass what a type's rule may cost (R2)",
   TAG_MAX: "a card's #tag, inside the tags list",
   REGION_MAX: "a competitor's region, inside the regions list",
+  // D-538 phase 4 step 5: a card's own fields in `values` are the app's to check, whatever its type.
+  REGIONS_MAX: "a competitor's regions, a field in a card's values",
+  FACT_MAX: "a competitor's short facts, fields in a card's values",
   CRITERION_MAX: "a feature's criterion, inside the criteria list",
   COL_NAME_MAX: "a deck column's name, inside the kanban's cols list",
   LIMIT_MAX: "a deck column's limit, inside the cols list",

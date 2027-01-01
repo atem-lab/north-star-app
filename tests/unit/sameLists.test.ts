@@ -3,7 +3,7 @@
 // copies equal, as limits.test.ts does for the numbers. A change to one side fails here until the other follows.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { ALL_TYPES, type AnyType, FEATURE_EFFORTS, FEATURE_IMPACTS, FEATURE_STATUSES, PRIORITIES, VALIDATIONS } from '../../src/model/cards'
+import { ALL_TYPES, type AnyType, PRIORITIES } from '../../src/model/cards'
 import { CURRENCIES } from '../../src/model/values'
 import { USE_IDS, AVAILABILITIES, CELL_KINDS, CONFIDENCES, DOC_COLS, DOC_KINDS, EVIDENCE_KINDS, TOTALS_AS, TOTALS_AT } from '../../src/model/shapes'
 import { WS_COLLECTIONS } from '../../src/model/fromDocs'
@@ -33,11 +33,8 @@ const isIn = (expr: string) => [...rules.matchAll(new RegExp(`${expr.replace(/\.
 const matchesOneOf = (expr: string) => [...rules.matchAll(new RegExp(`${expr.replace(/\./g, '\\.')}\\.matches\\('([^']*)'\\)`, 'g'))].map((m) => m[1].split('|'))
 
 const VALUES: [string, readonly string[], string[][]][] = [
-  ['VALIDATIONS', VALIDATIONS, optIn('validation')],
+  // A card's own values (a status, a feature's plan) are the app's to check since D-538 phase 4 step 5.
   ['PRIORITIES', PRIORITIES, optIn('priority')],
-  ['FEATURE_STATUSES', FEATURE_STATUSES, optIn('status')],
-  ['FEATURE_IMPACTS', FEATURE_IMPACTS, optIn('impact')],
-  ['FEATURE_EFFORTS', FEATURE_EFFORTS, optIn('effort')],
   ['AVAILABILITIES', AVAILABILITIES, optIn('availability')],
   ['CONFIDENCES', CONFIDENCES, optIn('confidence')],
   ['TOTALS_AT', TOTALS_AT, optIn('totalsAt')],

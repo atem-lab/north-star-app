@@ -30,7 +30,8 @@ import {
   type Ids,
 } from '../io/bundle'
 import { type AnyType } from './cards'
-import { isSixId } from '../model/packs/founder'
+import { isSixId, SIX_BUNDLE, sixDocs, sixOf } from '../model/packs/founder'
+import { version as founderVersion, owner as founderOwner } from '../bundles/founder.json'
 import { matchedList, typeCan } from '../model/cardTypes'
 import { CANVAS } from './labels'
 import { MAIN } from './canvases'
@@ -46,7 +47,7 @@ import { cellKey } from '../model/matrix'
 import { ID_MAX, OWN_LIST_ROWS_MAX, OWN_TYPES_PER_BATCH, PACKAGE_MEMBERS_MAX } from '../model/limits'
 import { COMPETITOR_FEATURES, ITEMS, toItemDoc } from '../model/cardMove'
 import { isOwnTypeId, OWN_CARDS, OWN_LIST, ownTypeDef, type CardTypeDoc } from '../model/ownTypes'
-import { cleanInstalled, cleanListRow, rowOurs, type Raw } from '../model/clean'
+import { cleanCardType, cleanInstalled, cleanListRow, rowOurs, type Raw } from '../model/clean'
 import { newestShot, shotType, type Shot } from '../model/shots'
 
 // A document's content rule reads its summary (getAfter), and a batch's rules may read at most 20 documents.
@@ -74,7 +75,8 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
   // A card comes over when it can be read and its plane is in the file (D-187); only then has it a new id, so nothing that
   // names it (a row, a member, a link, evidence) is written for a card that isn't.
   // Test an idea's six's first (in `cards`, as every card, D-538 phase 4 step 4.5; an older file's read into it).
-  const six = (bundle.cards ?? []).filter((d) => isSixId(d.type))
+  // An older file's status kept on top goes into its values, as step 5's move did (D-538 phase 4).
+  const six = (bundle.cards ?? []).filter((d) => isSixId(d.type)).map((d) => (typeof d.validation === 'string' ? { ...d, values: { validation: d.validation, ...(d.values as object) } } : d))
   for (const d of six) if (pieceIds.has(d.pieceId as string) && cleanCard(d.type as AnyType, d, now)) cardIds.set(d.id, { id: doc(col('cards')).id, type: d.type as AnyType })
   for (const d of bundle.competitorFeatures) cardIds.set(d.id, { id: doc(col('competitorFeatures')).id, type: 'competitorFeature' })
   // A workspace's own types keep their ids (`ct-…`, their names), each once, at most as many as a workspace holds;
@@ -94,6 +96,18 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
     const record = cleanInstalled(d, now, uid, (t) => ownTypes.has(t) || !isOwnTypeId(t))
     if (record) writes.push([doc(col('bundles'), String(d.id)), record])
     else skipped++
+  }
+  // Test an idea's six are kept as the workspace's own type docs (D-538 phase 4 step 5): those the file didn't carry
+  // are written where it tests an idea, as a bundle installed writes them (ops/appTypes.ts, kept out of this part: it
+  // would split the code it shares with the workspaces page), and its record where an older file (before bundles were
+  // recorded) has none.
+  const recorded = (bundle.bundles ?? []).some((d) => String(d.id) === SIX_BUNDLE)
+  if (recorded || (!bundle.bundles?.length && usesOf({ uses }).includes('idea'))) {
+    for (const d of sixDocs()) {
+      const fields = !own.types.some((t) => t.id === d.id) && cleanCardType({ ...d, bundle: SIX_BUNDLE }, now)
+      if (fields) writes.push([doc(col('cardTypes'), d.id), { ...fields, createdBy: uid }])
+    }
+    if (!recorded) writes.push([doc(col('bundles'), SIX_BUNDLE), { version: founderVersion, owner: founderOwner, ids: Object.fromEntries(sixOf(SIX_BUNDLE).map((k) => [k, k])), at: now, by: uid }])
   }
   const docIds = new Map(bundle.documents.map((d) => [d.id, doc(col('documents')).id]))
   // Folders (D-415): a file from before them has none.
@@ -221,6 +235,9 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
   const matchedBy = (type: string) => (ownTypes.get(type)?.lists.find((l) => l.matches) ?? matchedList(type))?.matches
   // A competitor's feature with no name is left out (firestore.rules' validItem refuses a blank one), and nothing
   // matches it.
+  const oldMatch = new Map<string, string>()
+  for (const c of [...bundle.comparisons].sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0)))
+    if (typeof c.competitorFeatureId === 'string' && typeof c.featureId === 'string') oldMatch.set(c.competitorFeatureId, c.featureId)
   for (const d of bundle.competitorFeatures) {
     const owner = ids.card(d.competitorId)
     const fields = cleanCompetitorFeature(d, now)
@@ -230,12 +247,14 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
       continue
     }
     // Its match (D-538 phase 4 step 4.4), by the card's new id, of the type its competitor's list matches; else let go.
-    const ours = rowOurs(d) && ids.card(rowOurs(d))
+    // An older file's, kept on a comparison, as the move brought them over: the last naming it, in id order.
+    const said = rowOurs(d) ?? oldMatch.get(d.id)
+    const ours = said && ids.card(said)
     const matches = owner && matchedBy(owner.type)
     put(doc(col('competitorFeatures'), cardIds.get(d.id)!.id), owner && matches ? { competitorId: owner.id, ...fields, ...(ours && ours.type === matches && { ours: ours.id }) } : null)
   }
 
-  // One per feature of ours and competitor, its id fixed by the two.
+  // One per feature of ours and competitor, its id fixed by the two; an older file's match is on the row now.
   const compared = new Set<string>()
   for (const d of bundle.comparisons) {
     const feature = ids.card(d.featureId)
@@ -247,10 +266,9 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
       continue
     }
     compared.add(id)
-    const theirs = ids.card(d.competitorFeatureId)
     writes.push([
       doc(col('comparisons'), id),
-      { featureId: feature.id, competitorId: competitor.id, ...cleanComparison(d, now), ...(theirs?.type === 'competitorFeature' && { competitorFeatureId: theirs.id }) },
+      { featureId: feature.id, competitorId: competitor.id, ...cleanComparison(d, now) },
     ])
   }
 

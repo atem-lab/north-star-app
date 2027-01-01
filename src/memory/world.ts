@@ -7,6 +7,11 @@
 // competitor's features in `items`, through the move's own converters (model/cardMove.ts), its doc saying so.
 import { toDocs } from '../ops/docs'
 import { COMPETITOR_FEATURES, ITEMS, toItemDoc } from '../model/cardMove'
+import { appTypeWrites } from '../ops/appTypes'
+import { SIX_BUNDLE, sixOf } from '../model/packs/founder'
+import { usesOf } from '../model/uses'
+import founderFile from '../bundles/founder.json'
+import type { BundleData } from '../bundles/format'
 import type { WorkspaceCtx } from '../data/wsStore'
 import { LESSONS } from '../onboarding/lessons'
 import { RELEASES } from '../onboarding/releases'
@@ -53,6 +58,13 @@ export function docsOf(ws: Omit<WorkspaceCtx, 'canvas'>): Record<string, object>
       if (rows) docs[`workspaces/${wid}/${ITEMS}/${id}`] = toItemDoc(without(d))
       else docs[coll === 'docBodies' ? `workspaces/${wid}/documents/${id}/content/body` : `workspaces/${wid}/${coll}/${id}`] = without(d)
     }
+  }
+  // One that tests an idea holds Test an idea's six and its record, as step 5's move left every live one (D-538 phase 4).
+  if (usesOf(workspace).includes('idea')) {
+    const founder = founderFile as unknown as BundleData
+    const had = (ws.cardTypes ?? []).map((t) => ({ id: t.id }))
+    for (const w of appTypeWrites(had, [founder], workspace.createdAt, workspace.ownerId)) docs[`workspaces/${wid}/cardTypes/${w.id}`] ??= w.set!
+    docs[`workspaces/${wid}/bundles/${SIX_BUNDLE}`] ??= { version: founder.version, owner: founder.owner, ids: Object.fromEntries(sixOf(SIX_BUNDLE).map((k) => [k, k])), at: workspace.createdAt, by: workspace.ownerId }
   }
   return docs
 }

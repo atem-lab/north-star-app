@@ -1,7 +1,6 @@
 // What the entity ops (S4+) share: looking things up in the snapshot (refusing, with a fix, what isn't there), the undo
 // labels' words, and turning a card's fields into its doc's.
 import type { AnyType, Card } from '../model/cards'
-import { isOwnTypeId } from '../model/ownTypes'
 import { DELETE, OpsRefused, type Coll, type OpCtx, type Write } from './types'
 import { PIECE_NAME_MAX } from '../model/limits'
 
@@ -36,15 +35,14 @@ export function find<T extends { id: string }>(list: T[], op: string, id: unknow
 // The fields each type of card takes (src/model/clean.ts' cleanCard, firestore.rules' lists). A field another type
 // takes is refused here with the right one named, before validate turns it into a rules-shaped refusal (mini, build-06:
 // an idea given `status`, told only that "hypothesis" isn't a feature status, then refused for having status at all).
-// Read from the type (D-499): every card's tags and notes; a validation where the rules take one (a type tested with
-// evidence, or one with plan fields); its own fields; its scored list (a feature's criteria); what it holds.
+// Read from the type (D-499): every card's tags and notes; its own fields (a tested type's status among them); its
+// scored list (a feature's criteria); what it holds.
 const ownFields = (type: AnyType): string[] => {
   const t = typeDef(type)
   return [
     'tags',
     'notes',
-    ...(t.abilities.status || t.abilities.plan ? ['validation'] : []),
-    ...t.fields.map((f) => f.key).filter((k) => k !== 'validation'),
+    ...t.fields.map((f) => f.key),
     ...t.lists.filter((l) => l.scored).map((l) => l.key),
     ...(t.abilities.holds ? ['memberIds'] : []),
   ]
@@ -76,8 +74,6 @@ export function cardData(type: AnyType, fields: Record<string, unknown> | undefi
     else if (!own.has(k)) out[k] = value
     else if (patch) out[`values.${k}`] = value
     else values[k] = value
-    // One of the six's status kept on top before (D-538 phase 4 step 4.2) goes when one is written, until the move.
-    if (patch && k === 'validation' && !isOwnTypeId(type)) out.validation = DELETE
   }
   if (Object.keys(values).length) out.values = values
   return out

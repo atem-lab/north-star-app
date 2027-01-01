@@ -110,8 +110,8 @@ export function fixtureDocs(): Docs {
     { id: `${ID.matrix}_${ID.orderly}_${ID.loyalty}`, matrixId: ID.matrix, row: ID.orderly, col: ID.loyalty, value: 'partial', confidence: 'guess', updatedAt: T },
   ]
   d.evidence = [{ id: ID.ev1, nodeId: ID.anna, nodeType: 'customer', kind: 'interview', text: 'Loses ~20 orders every morning', stance: 'supports', date: '2026-10-01', ...times }]
-  d.competitorFeatures = [{ id: ID.cf1, competitorId: ID.orderly, name: 'Table QR', category: 'ordering', availability: 'paid', ...times }]
-  d.comparisons = [{ id: `${ID.qr}_${ID.orderly}`, featureId: ID.qr, competitorId: ID.orderly, competitorFeatureId: ID.cf1, criteria: { c1: 'part' }, updatedAt: T }]
+  d.competitorFeatures = [{ id: ID.cf1, competitorId: ID.orderly, name: 'Table QR', category: 'ordering', availability: 'paid', ours: ID.qr, ...times }]
+  d.comparisons = [{ id: `${ID.qr}_${ID.orderly}`, featureId: ID.qr, competitorId: ID.orderly, criteria: { c1: 'part' }, updatedAt: T }]
   d.tasks = [
     { id: ID.task1, pieceId: ID.deck, col: 'todo', order: 1, title: 'Interview three more owners', uid: 'u-alice', cardId: ID.anna, cardType: 'customer', due: '2026-11-05', ...times },
     { id: ID.task2, pieceId: ID.deck, col: 'doing', order: 1, title: 'Prototype the QR flow', uid: 'u-bob', assignee: 'u-bob', assigneeName: 'Bob', cardId: ID.qr, cardType: 'feature', ...times },

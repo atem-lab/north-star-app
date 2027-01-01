@@ -395,7 +395,11 @@ function generate(s: Spec): ReadWs {
       if (features.length && r.chance(0.4)) {
         const f = r.pick(features)
         const cid = `${f.id}_${c.id}`
-        if (!d.comparisons.some((x) => x.id === cid)) d.comparisons.push({ id: cid, featureId: f.id, competitorId: c.id, competitorFeatureId: cf, updatedAt: tick() })
+        // The row says its match (D-538 phase 4 step 4.4), the first of theirs against one of ours as before.
+        if (!d.comparisons.some((x) => x.id === cid)) {
+          d.comparisons.push({ id: cid, featureId: f.id, competitorId: c.id, updatedAt: tick() })
+          d.competitorFeatures[d.competitorFeatures.length - 1].ours = f.id
+        }
       }
     }
 

@@ -136,7 +136,7 @@ workspaces/{wid}        name, description (≤1000, D-082), ownerId (creator), m
                         2026-12-18); no rule reads or writes them since card-types.md step 2.8 (D-335)
   places/{id}           planeId, cardId, type, x, y (its spot there), folded?, createdAt: a card on a plane besides its home
                         (`pieceId`); the same card, fields and links shared (id = planeId_cardId; D-281, D-282)
-  comparisons/{id}      featureId, competitorId, competitorFeatureId? (their feature matching ours, D-164),
+  comparisons/{id}      featureId, competitorId (which of theirs matches ours is the row's `ours`, D-538 phase 4),
                         criteria? {criterionId: met|part|no} (D-133) (id = featureId_competitorId)
   edges/{id}            fromId, fromType, toId, toType, kind, label? (always straight: bend points dropped, D-292)
   evidence/{id}         nodeId, nodeType (customer|problem|idea), kind, text, stance (supports|contradicts), docId? + t? (the recording it's from and its moment in seconds, D-521), source?, url?,

@@ -497,14 +497,8 @@ describe('apply with the six in cards', () => {
     await redo()
     expect(listened().cards).toEqual(project(fixtureWs(), [...plans(), ...more()]).cards)
   })
-  // D-538 phase 4 step 4.2: a status kept on top before (a workspace not moved yet) is read, and a status written goes
-  // to `values`, the top one taken away in the same write.
-  it("a tested card's status read from the top still, written to values", async () => {
-    const was = fake.data.get(path('cards', ID.anna)) as Record<string, unknown>
-    const { validation: _v, ...values } = (was.values ?? {}) as Record<string, unknown>
-    fake.data.set(path('cards', ID.anna), { ...was, values, validation: 'hypothesis' })
-    expect(listened().cards.find((c) => c.id === ID.anna)?.validation).toBe('hypothesis')
-    // The op writes the status to values and takes the top one away (D-538 phase 4 step 4.5a: no door between).
+  // D-538 phase 4 step 5: a tested card's status is in `values` only, written there.
+  it("a tested card's status written to values", async () => {
     const ws = listened()
     const res = await apply(WID, [updateCard({ ws, actor: ALICE, now: T + 7, newId: counterIds('n') }, { card: ID.anna, fields: { validation: 'validated' } })], { ws, by: ALICE })
     await res.written

@@ -421,7 +421,11 @@ function Changed({ s, b, doc, record }: { s: Shown; b: ShownBundle; doc: CardTyp
 function Overview({ s }: { s: Shown }) {
   const { wid } = useWs()
   const editing = useBundlesAt((x) => x.editing)
-  const types = useMemo(() => [...(s.here.find((b) => b.id === 'founder')?.types ?? []), ...inFlow(s.own.map(ownTypeDef))], [s.here, s.own])
+  // Test an idea's six once: as its bundle shows them, not again from the docs the workspace keeps them in (D-538 step 5).
+  const types = useMemo(() => {
+    const six = s.here.find((b) => b.id === 'founder')?.types ?? []
+    return [...six, ...inFlow(s.own.filter((d) => !six.some((t) => t.id === d.id)).map(ownTypeDef))]
+  }, [s.here, s.own])
   return (
     <div className={styles.overview} data-editing={(editing && s.editor) || undefined}>
       {s.editor && (

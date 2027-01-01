@@ -82,7 +82,6 @@ service cloud.firestore {
         && optText(d, 'body', 20000)
         && (!('tags' in d) || (d.tags is list && d.tags.size() <= 30))
         && d.x is number && d.y is number
-        && optIn(d, 'validation', ['hypothesis', 'testing', 'validated', 'invalidated'])
         && isText(d.pieceId, 128)
         // Its parts folded into it (D-164, D-226), a package's members (D-239).
         && optBool(d, 'folded');
@@ -308,7 +307,6 @@ service cloud.firestore {
       return isText(d.featureId, 128)
         && isText(d.competitorId, 128)
         && id == d.featureId + '_' + d.competitorId
-        && optText(d, 'competitorFeatureId', 128)
         // Criterion id → score.
         && (!('criteria' in d) || (d.criteria is map && d.criteria.size() <= 8
           && d.criteria.values().hasOnly(['met', 'part', 'no'])));
@@ -365,7 +363,7 @@ service cloud.firestore {
     // Each kind's fields, and no others (Q-029): the same lists src/model/clean.ts keeps. Old docs with other fields
     // aren't kept working (the user, 2026-11-01: no backwards compatibility).
     function cardKeys() {
-      return ['pieceId', 'title', 'body', 'x', 'y', 'tags', 'folded', 'validation', 'createdAt', 'updatedAt'];
+      return ['pieceId', 'title', 'body', 'x', 'y', 'tags', 'folded', 'createdAt', 'updatedAt'];
     }
 
     // A workspace's own card type (D-502, src/model/ownTypes.ts, docs/specs/card-types.md §5.1): its name, colour (one of
@@ -435,52 +433,24 @@ service cloud.firestore {
       return f.keys().hasOnly(['key', 'label', 'kind', 'options', 'show']) && f.label.matches('(?s).{1,30}') && f.get('options', []) is list;
     }
 
-    // The Founder pack's six (D-499, src/model/packs/founder.ts), kept in `cards` with every other card. Their own
-    // collections and `competitorFeatures` are gone, empty live since D-499's move (card-types.md step 2.8): no rule
-    // reads or writes them.
-    function packType(t) {
+    // Test an idea's six (D-499, src/model/packs/founder.ts): since step 5's move (D-538 phase 4) each is a type doc in
+    // the workspace, as a workspace's own, and its cards are kept as any type's: their fields in `values`, a status too.
+    function sixType(t) {
       return t in ['customer', 'problem', 'competitor', 'idea', 'feature', 'package'];
     }
 
-    // One of the six's own fields in `values`, checked as their own collections' rules checked them before the move:
-    // its keys and nothing else, each value of its kind. A workspace's own type's
-    // values are checked loosely (rules can't loop over a map; the app cleans them against the type; D-499 §10).
-    function packValues(t, v) {
-      // A tested one's status in `values` too, as any tested type's (D-538 phase 4: moved there from the top).
-      return (t in ['customer', 'problem', 'idea'] && v.keys().hasOnly(['validation']) && optIn(v, 'validation', ['hypothesis', 'testing', 'validated', 'invalidated']))
-        || (t == 'feature' && v.keys().hasOnly(['priority', 'status', 'impact', 'effort'])
-          && optIn(v, 'priority', ['P1', 'P2', 'P3'])
-          && optIn(v, 'status', ['idea', 'planned', 'building', 'shipped'])
-          && optIn(v, 'effort', ['S', 'M', 'L'])
-          && optIn(v, 'impact', ['low', 'medium', 'high']))
-        || (t == 'package' && v.keys().hasOnly(['impact', 'effort'])
-          && optIn(v, 'effort', ['S', 'M', 'L'])
-          && optIn(v, 'impact', ['low', 'medium', 'high']))
-        || (t == 'competitor' && v.keys().hasOnly(['regions', 'description', 'audience', 'pricing', 'url'])
-          && (!('regions' in v) || (v.regions is list && v.regions.size() <= 20))
-          && optText(v, 'description', 20000)
-          && optText(v, 'audience', 2000)
-          && optText(v, 'pricing', 2000)
-          && optText(v, 'url', 2000));
-    }
-
-    // A card in the one `cards` collection (card-types.md §5.2): what every card has, its type, its fields in
-    // `values`; a type that holds cards its `memberIds`, a feature its must-haves (`criteria`, D-133) until lists are
-    // `items` (step 2.5). A workspace's own type, or one of the six.
+    // A card in the one `cards` collection (card-types.md §5.2): what every card has, its type (one of the six or a
+    // workspace's own), its fields in `values`, checked loosely (rules can't loop over a map; the app cleans them against
+    // its type, D-499 §10); a type that holds cards its `memberIds`, one judged its must-haves (`criteria`, D-133). Whether
+    // its type holds or is judged is the app's to read (a rule reading the type would cost a read a card).
     function validCardsDoc(d) {
       return validCard(d)
+        && (sixType(d.type) || ownType(d.type))
         && (!('values' in d) || (d.values is map && d.values.size() <= 24))
-        && (ownType(d.type)
-          || (packType(d.type)
-            && packValues(d.type, d.get('values', {}))
-            && (d.type == 'package' ? d.memberIds is list && d.memberIds.size() <= 60 : !('memberIds' in d))
-            && (d.type == 'feature' ? !('criteria' in d) || (d.criteria is list && d.criteria.size() <= 8) : !('criteria' in d))))
-        // An own type has no status (ownTypes.ts); one that holds cards (phase 4) keeps its members as a package does, one
-        // judged (D-538) its must-haves as a feature does. Whether its type holds or is judged is the app's to read (a rule
-        // reading the type would cost a read a card).
-        && (ownType(d.type) ? (!('memberIds' in d) || (d.memberIds is list && d.memberIds.size() <= 60)) && (!('criteria' in d) || (d.criteria is list && d.criteria.size() <= 8)) && !('validation' in d) : true)
-        // A holder's frame as drawn or resized (D-531): a package's or an own type's (the app reads whether it holds).
-        && ((!('w' in d) && !('h' in d)) || ((d.type == 'package' || ownType(d.type)) && optSize(d, 'w') && optSize(d, 'h')))
+        && (!('memberIds' in d) || (d.memberIds is list && d.memberIds.size() <= 60))
+        && (!('criteria' in d) || (d.criteria is list && d.criteria.size() <= 8))
+        // A holder's frame as drawn or resized (D-531).
+        && optSize(d, 'w') && optSize(d, 'h')
         // When it last moved to another stage (D-536, src/model/stage.ts).
         && (!('stageAt' in d) || d.stageAt is number);
     }
@@ -535,7 +505,7 @@ service cloud.firestore {
       return (collection == 'labels' && validLabel(d)
           && onlyKeys(d, ['pieceId', 'canvasId', 'text', 'x', 'y', 'kind', 'size', 'color', 'bold', 'italic', 'caps', 'rotate', 'kicker', 'side', 'scale', 'uid', 'author', 'folded', 'w', 'h', 'createdAt', 'updatedAt']))
         || (collection == 'items' && validItem(d) && onlyKeys(d, ['cardId', 'list', 'values', 'ours', 'createdAt', 'updatedAt']))
-        || (collection == 'comparisons' && validComparison(id, d) && onlyKeys(d, ['featureId', 'competitorId', 'competitorFeatureId', 'criteria', 'updatedAt']))
+        || (collection == 'comparisons' && validComparison(id, d) && onlyKeys(d, ['featureId', 'competitorId', 'criteria', 'updatedAt']))
         || (collection == 'cards' && validCardsDoc(d) && onlyKeys(d, cardKeys().concat(['type', 'values', 'memberIds', 'criteria', 'w', 'h', 'stageAt'])))
         || (collection == 'edges' && validEdge(d) && onlyKeys(d, ['fromId', 'fromType', 'toId', 'toType', 'kind', 'label']))
         || (collection == 'evidence' && validEvidence(d)

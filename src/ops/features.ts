@@ -1,6 +1,5 @@
 // Competitor feature ops (S4, D-312; agent-actions.md §4): a competitor's features (D-164) and which of ours each
 // matches: the row's own `ours`, as any list's row (D-538 phase 4 step 4.4), so several of theirs may match one of ours.
-// An old comparison doc's match on the row (`competitorFeatureId`, read until the move) goes when the row's is set.
 import { isMatched, matchedList } from '../model/cardTypes'
 import type { Availability } from '../model/shapes'
 import { DELETE, type OpCtx, type Plan, type Write } from './types'
@@ -19,10 +18,6 @@ function oursOk(ctx: OpCtx, op: string, ours: string | null | undefined) {
 function nameOk(op: string, name: unknown) {
   if (typeof name !== 'string' || !name.trim()) refuse(op, "a competitor's feature needs a name, and this one is blank", 'give it a name (a few words saying what the feature is)')
 }
-
-// An old comparison's match on a row taken off (its scores stay), so it isn't read again under the row's own.
-const oldMatchOff = (ctx: OpCtx, row: string): Write[] =>
-  ctx.ws.comparisons.filter((c) => c.competitorFeatureId === row).map((c) => ({ coll: 'comparisons', id: c.id, patch: { competitorFeatureId: DELETE } }))
 
 export type CreateFeatureArgs = FeatureFields & { competitor: string; ours?: string | null; handle?: string }
 
@@ -52,12 +47,9 @@ export function updateCompetitorFeature(ctx: OpCtx, args: UpdateFeatureArgs): Pl
   const writes: Write[] = []
   const patch: Record<string, unknown> = {}
   if (args.fields) for (const [k, v] of Object.entries(args.fields)) patch[k] = k !== 'name' && (v === undefined || v === null || v === '') ? DELETE : v
-  // Its match: the row's own (as read, an old comparison's too); the old one goes with any change of it.
+  // Its match: the row's own.
   const matching = args.ours !== undefined && (args.ours ?? undefined) !== f.ours
-  if (matching) {
-    if (args.ours || f.ours) patch.ours = args.ours || DELETE
-    writes.push(...oldMatchOff(ctx, f.id))
-  }
+  if (matching && (args.ours || f.ours)) patch.ours = args.ours || DELETE
   if (Object.keys(patch).length) writes.unshift({ coll: 'competitorFeatures', id: f.id, patch: { ...patch, updatedAt: ctx.now } })
   const label = matching && !args.fields ? 'match a feature' : 'edit a competitor feature'
   return { op, label, writes, ids: {}, meta: { kind: 'feature' } }

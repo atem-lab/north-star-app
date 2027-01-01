@@ -411,9 +411,7 @@ export function deleteThings(ctx: OpCtx, args: DeleteArgs): Plan {
       continue
     }
     if (ws.competitorFeatures.some((f) => f.id === id)) {
-      // With the matches that pointed at it (they stay, unmatched).
       writes.push({ coll: 'competitorFeatures', id, del: true })
-      for (const c of ws.comparisons) if (c.competitorFeatureId === id) writes.push({ coll: 'comparisons', id: c.id, patch: { competitorFeatureId: DELETE } })
       kinds.add('feature')
       single = 'remove a competitor feature'
       continue

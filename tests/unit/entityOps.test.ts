@@ -174,14 +174,13 @@ describe('delete', () => {
     expect(deleteThings(ctx, { ids: [ID.anna], plane: ID.planeB }).label).toBe('take a card off this plane')
   })
 
-  it('links, evidence, competitor features (matches unmatched) and matches; refuses what it cannot find', () => {
+  it('links, evidence, competitor features (their comparisons kept) and matches; refuses what it cannot find', () => {
     const ctx = ctxOf()
     expect(deleteThings(ctx, { ids: [ID.e2] }).label).toBe('unlink')
     expect(deleteThings(ctx, { ids: [ID.ev1] }).label).toBe('remove evidence')
     const cf = deleteThings(ctx, { ids: [ID.cf1] })
     expect(cf.label).toBe('remove a competitor feature')
     const ws = run(ctx, [cf])
-    expect(ws.comparisons[0].competitorFeatureId).toBeUndefined()
     expect(ws.comparisons[0].criteria).toEqual({ c1: 'part' })
     expect(deleteThings(ctx, { ids: [`${ID.qr}_${ID.orderly}`] }).label).toBe('unmatch')
     throwsRefused(() => deleteThings(ctx, { ids: ['ghost'] }), /nothing with the id ghost/)
@@ -266,14 +265,12 @@ describe('competitor features', () => {
     // Its match on the row itself (D-538 phase 4 step 4.4), no comparison made.
     expect(ws.competitorFeatures.find((f) => f.id === c.ids.$f)).toMatchObject({ name: 'Stamps', competitorId: ID.orderly, ours: ID.loyalty })
     expect(ws.comparisons.find((x) => x.id === `${ID.loyalty}_${ID.orderly}`)).toBeUndefined()
-    // cf1, matched to qr by an old comparison, matched to loyalty: on the row, the old comparison's match off (its
-    // criteria kept); both of theirs may match loyalty.
+    // cf1, matched to qr, matched to loyalty: on the row, the comparison's scores kept; both of theirs may match loyalty.
     expect(ctx.ws.competitorFeatures.find((f) => f.id === ID.cf1)?.ours).toBe(ID.qr)
     const m = updateCompetitorFeature(ctx, { feature: ID.cf1, ours: ID.loyalty })
     expect(m.label).toBe('match a feature')
     ws = run(ctx, [m])
     expect(ws.comparisons.find((x) => x.id === `${ID.qr}_${ID.orderly}`)).toMatchObject({ criteria: { c1: 'part' } })
-    expect(ws.comparisons.find((x) => x.id === `${ID.qr}_${ID.orderly}`)?.competitorFeatureId).toBeUndefined()
     expect(ws.competitorFeatures.find((f) => f.id === ID.cf1)?.ours).toBe(ID.loyalty)
     expect(updateCompetitorFeature({ ...ctx, ws }, { feature: ID.cf1, ours: null }).writes).toEqual([{ coll: 'competitorFeatures', id: ID.cf1, patch: { ours: { $delete: true }, updatedAt: ctx.now } }])
     const u = updateCompetitorFeature(ctx, { feature: ID.cf1, fields: { category: '', name: 'Table QR codes' } })

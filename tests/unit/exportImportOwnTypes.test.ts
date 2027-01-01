@@ -68,7 +68,8 @@ describe("a made type's cards exported and imported", () => {
   it('come back with new ids, their type, values, rows, members and links following', async () => {
     await importWorkspace(exported(), 'u2', 'Bo')
     const types = sets.filter((s) => /\/cardTypes\/[^/]+$/.test(s.path))
-    expect(types.map(idOf)).toEqual(['ct-deal', 'ct-crew'])
+    // A file with no use cases tested an idea: Test an idea's six come in as the workspace's type docs (D-538 step 5).
+    expect(types.map(idOf)).toEqual(['ct-deal', 'ct-crew', 'customer', 'problem', 'competitor', 'idea', 'feature', 'package'])
     expect(types[0].data).toMatchObject({ name: 'Deal', fields: [{ key: 'stage' }, { key: 'price' }, { key: 'city' }], list: { one: 'need', compares: 'ct-deal' } })
     const card = (title: string) => sets.find((s) => /\/cards\/[^/]+$/.test(s.path) && s.data.title === title)!
     const [acme, globex, crew] = ['Acme', 'Globex', 'Kitchen'].map(card)
@@ -84,5 +85,39 @@ describe("a made type's cards exported and imported", () => {
     expect(rows[0].data).toMatchObject({ cardId: idOf(acme), values: { name: 'Invoices', hours: 3 }, ours: idOf(globex) })
     const edges = sets.filter((s) => /\/edges\/[^/]+$/.test(s.path))
     expect(edges.map((s) => s.data)).toEqual([expect.objectContaining({ fromId: idOf(acme), toId: idOf(globex), kind: 'relates' })])
+  })
+
+  // D-538 phase 4 step 5: a file from before the move comes in as the move left live: the six and Test an idea's
+  // record written, a status kept on top read into `values`, a comparison's match on its row.
+  it('an older file comes in as the move left a workspace', async () => {
+    const data = Object.fromEntries(BUNDLE_COLLECTIONS.map((c) => [c, []])) as unknown as Parameters<typeof makeBundle>[1]
+    data.pieces = [{ id: 'p1', kind: 'plane', x: 0, y: 0, w: 2000, h: 2000, name: '01 Test', createdAt: T, updatedAt: T }]
+    data.cards = [
+      { id: 'i1', type: 'idea', title: 'Pre-order', validation: 'testing', ...at },
+      { id: 'f1', type: 'feature', title: 'QR', ...at },
+      { id: 'f2', type: 'feature', title: 'Stamps', ...at },
+      { id: 'k1', type: 'competitor', title: 'Orderly', ...at },
+    ]
+    data.competitorFeatures = [{ id: 'r1', competitorId: 'k1', name: 'Table QR', createdAt: T }]
+    // Two of ours naming one row: the app showed the last in id order, as the move kept it.
+    data.comparisons = [
+      { id: 'f1_k1', featureId: 'f1', competitorId: 'k1', competitorFeatureId: 'r1', updatedAt: T },
+      { id: 'f2_k1', featureId: 'f2', competitorId: 'k1', competitorFeatureId: 'r1', criteria: {}, updatedAt: T },
+    ]
+    await importWorkspace(makeBundle({ name: 'Old' }, data, []), 'u2', 'Bo')
+    expect(sets.filter((s) => /\/cardTypes\/[^/]+$/.test(s.path)).map(idOf)).toEqual(['customer', 'problem', 'competitor', 'idea', 'feature', 'package'])
+    expect(sets.find((s) => s.path.endsWith('/bundles/founder'))?.data).toMatchObject({ ids: { idea: 'idea', feature: 'feature' }, by: 'u2' })
+    const card = (title: string) => sets.find((s) => /\/cards\/[^/]+$/.test(s.path) && s.data.title === title)!
+    expect(card('Pre-order').data).toMatchObject({ values: { validation: 'testing' } })
+    expect(card('Pre-order').data.validation).toBeUndefined()
+    const row = sets.find((s) => s.data.name === 'Table QR' || (s.data.values as { name?: string } | undefined)?.name === 'Table QR')!
+    expect(row.data.ours).toBe(idOf(card('Stamps')))
+    for (const c of sets.filter((s) => /\/comparisons\/[^/]+$/.test(s.path))) expect(c.data.competitorFeatureId).toBeUndefined()
+  })
+
+  it('a file for something else writes none of the six', async () => {
+    const data = Object.fromEntries(BUNDLE_COLLECTIONS.map((c) => [c, []])) as unknown as Parameters<typeof makeBundle>[1]
+    await importWorkspace(makeBundle({ name: 'Sales', uses: ['sell'] }, data, []), 'u2', 'Bo')
+    expect(sets.filter((s) => /\/(cardTypes|bundles)\//.test(s.path))).toEqual([])
   })
 })

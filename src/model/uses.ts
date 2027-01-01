@@ -25,10 +25,9 @@ export function usesOf(w: { uses?: unknown } | null | undefined): UseId[] {
   return USE_IDS.filter((id) => given.includes(id))
 }
 
-// Which of Test an idea's six a workspace shows (D-538 phase 4 step 4.5c): each it holds as a type of its own (what
-// installing it writes, read with the first things; taking it out deletes those with no cards), each that still has
-// cards there (a card is never left with no type to read), and all six where its use cases say it tests an idea and
-// nothing was written yet (a workspace from before step 4.3, until step 5's move writes them).
-export function sixShown(uses: readonly UseId[], here: ReadonlySet<string>, six: readonly { id: string }[]): Set<string> {
-  return new Set(six.filter((t) => here.has(t.id) || uses.includes('idea')).map((t) => t.id))
+// Which of Test an idea's six a workspace shows (D-538 phase 4 step 4.5c, step 5): each it holds as a type of its own
+// (what installing it writes, read with the first things; taking it out deletes those with no cards), and each that
+// still has cards there (a card is never left with no type to read).
+export function sixShown(here: ReadonlySet<string>, six: readonly { id: string }[]): Set<string> {
+  return new Set(six.filter((t) => here.has(t.id)).map((t) => t.id))
 }

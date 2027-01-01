@@ -91,10 +91,10 @@ const asOf = (type: AnyType) => givenOf(type).map((f) => f.key).join()
 // Its plan (priority, impact, effort) and its validation, a workspace's own type's from its `values` while the type is
 // given them (D-523, D-525), so what reads a card's plan or status reads every type's alike.
 function ratedOf(type: AnyType, d: CardDoc): Pick<CardFields, 'priority' | 'status' | 'impact' | 'effort' | 'validation'> {
-  // One of the six's from its values; a status kept on top before (D-538 phase 4 step 4.2) read until the move.
+  // One of the six's from its values.
   if (!isOwnTypeId(type)) {
     const v = (d.values ?? {}) as Record<string, unknown> as CardFields
-    return { priority: v.priority, status: v.status, impact: v.impact, effort: v.effort, validation: v.validation ?? d.validation }
+    return { priority: v.priority, status: v.status, impact: v.impact, effort: v.effort, validation: v.validation }
   }
   const given = givenOf(type)
   const held = (key: string) => {

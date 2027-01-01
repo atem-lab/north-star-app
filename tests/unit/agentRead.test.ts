@@ -341,7 +341,7 @@ describe('the read layer: dangling references never throw', () => {
       pieces: [...base.pieces, { ...base.pieces.find((p) => p.id === ID.deck)!, id: 'deck0000000000000077', name: 'Orphan deck', stuckTo: GONE }],
       labels: [...base.labels, { id: 'labl0000000000000077', pieceId: GONE, text: 'Orphan text', size: 'note', x: 0, y: 0, createdAt: 1 }],
       competitorFeatures: [...base.competitorFeatures, { ...base.competitorFeatures[0], id: 'cfea0000000000000077', competitorId: GONE }],
-      comparisons: [...base.comparisons, { id: 'x', featureId: GONE, competitorId: ID.orderly, competitorFeatureId: 'cfea0000000000000077' }],
+      comparisons: [...base.comparisons, { id: 'x', featureId: GONE, competitorId: ID.orderly }],
     }
     const ids = makeIds()
     ids.sync(ws)

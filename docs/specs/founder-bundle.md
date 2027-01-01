@@ -322,7 +322,14 @@ The steps, each committed alone, the rules tested and the deploy and the live mo
    them). **On a copy of live on the emulators** (7916 docs): moved, the app reads every card and row the same, a
    second run finds nothing, the journal undone gives every doc back. **Moved on live 2027-01-01** (run by the user,
    signed in as the Firebase CLI's login): 18 workspaces at once, the one someone was in a minute later; 19 done, 0
-   failed; journals in .demo/move-six/ (local, not in git). Next: the rules' old halves and the second read paths go.)
+   failed; journals in .demo/move-six/ (local, not in git). **Then the old halves went** (2027-01-01; a read-only count
+   on live first: no status on top anywhere, a feature's or package's either, no comparison's match, every card of the
+   six with its type doc): firestore.rules takes the six's cards as any type's (`sixType`, values loose and the app's
+   to check, D-499 §10's trade accepted; no status on top; a comparison names no row); the app reads a status only
+   from `values`, a row's match only from `ours`, and shows one of the six only where the workspace holds it or has
+   its cards (`sixShown`: no `uses` fallback). An import writes the six and their record where the file tests an idea
+   (an older file's status and matches read the new way); the made-up world plants them so. Left: the file fallback of
+   step 4 (the gallery and lessons reading the six from the file), and what still tells the six apart (asked).)
 
 **Phase 5, later, its own plan:** §6.
 

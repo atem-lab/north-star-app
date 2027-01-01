@@ -88,8 +88,7 @@ const fieldValue = (f: TypeField, v: unknown) =>
   : str(v, FACT_MAX)
 
 // One of Test an idea's six's cards as it is kept in `cards` (D-538 phase 4 step 4.5b), read from its type (D-499):
-// its title, its notes as `body`, its own fields in `values` by kind; a status kept on top before where the rules take
-// one (a type tested with evidence, or one with plan fields), until the move; its scored list (a feature's criteria).
+// its title, its notes as `body`, its own fields in `values` by kind; its scored list (a feature's criteria).
 export function cleanCard(type: AnyType, d: Raw, now: number) {
   const t = typeDef(type)
   const x = num(d.x)
@@ -109,7 +108,6 @@ export function cleanCard(type: AnyType, d: Raw, now: number) {
     // When it last moved to another stage (D-536).
     ...(t.stage ? { stageAt: num(d.stageAt) } : {}),
     body: str(d.body, LONG_TEXT_MAX),
-    ...(t.abilities.status || t.abilities.plan ? { validation: oneOf(d.validation, VALIDATIONS) } : {}),
     values: Object.keys(values).length ? values : undefined,
     ...Object.fromEntries(t.lists.filter((l) => l.scored).map((l) => [l.key, criteria(d[l.key])])),
     ...times(d, now),

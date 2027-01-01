@@ -12,6 +12,7 @@ import { newId, SCALES } from '../../../data/matrix'
 import { choicesOf, MAX_RULES, RULE_FIELDS, rowsOf, type Rule, type RuleField, type Source, type SourceItem } from '../../../data/source'
 import { useMemo } from 'react'
 import { inFlow } from '../../../model/cardTypes'
+import { ownOnly } from '../../../model/packs/founder'
 import { ownTypeDef } from '../../../model/ownTypes'
 import { fieldAt, fieldFullName, fieldName, isOwnRef, ownFields, ownRef } from '../../../model/cardFields'
 import {
@@ -235,9 +236,10 @@ export function ColumnsEditor({ setup, onChange, onRemoveCol }: EditorProps & { 
     if (off) drop(off)
     else if (on) set([...cols, { id: newId(), field: on }])
   }
-  // The workspace's own types that have fields, in the flow's order (D-499 phase 8).
+  // The workspace's own types that have fields, in the flow's order (D-499 phase 8); Test an idea's six, kept as the
+  // workspace's type docs too (D-538 step 5), have theirs among the card's.
   const { cardTypes } = useWs()
-  const own = useMemo(() => inFlow((cardTypes ?? []).map(ownTypeDef)).filter((t) => t.fields.length), [cardTypes])
+  const own = useMemo(() => inFlow(ownOnly(cardTypes ?? []).map(ownTypeDef)).filter((t) => t.fields.length), [cardTypes])
   return (
     <>
       <Row label="the card's" hint="shown as they are on the card; switch one on to add it, off to take it out">
