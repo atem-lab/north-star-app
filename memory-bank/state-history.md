@@ -2357,3 +2357,12 @@ back to 141); check:bundle measured with CI's config over by ~0.2 KB (chunks spl
 agent panel 21.3 (the user's calls). Step 5's move script (4019ae6a, scripts/move-six.mjs, npm run test:move-six 9/9):
 record and six per workspace that tests an idea, only types with cards elsewhere; a status into values; a row's match
 from comparisons; dry unless --go, emulators unless --live, nobody in it, preconditions, a journal --back undoes.
+
+## Done (D-538 phase 4 step 5: the move on live, 2027-01-01)
+Dry run on live (the user ran it, as the Firebase CLI's login: auto mode refused it to me): 19 workspaces, 0 failed;
+it showed the script kept the first of several comparisons on one row where the app shows the last (fixed 23a66beb,
+`other match` counted apart; 85 in one workspace, taken away: the user's call). On a copy of live in the emulators
+(7916 docs) the move read the same in the app, left nothing for a second run, and its journal undone gave every doc
+back. On live: 18 workspaces, then the one someone was in (96+6 types, 16+1 records, 50+45 statuses, 162+4 matches,
+85 other matches gone). Scripts for the user in .demo/scratch (move-six-dry-live, -copy-try, -live); journals in
+.demo/move-six/.

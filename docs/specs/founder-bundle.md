@@ -320,7 +320,9 @@ The steps, each committed alone, the rules tested and the deploy and the live mo
    failed: 17 get the record and the six (102 types), 95 statuses, 166 rows' matches; 85 comparisons in one workspace
    named a row the app shows matched to another of ours (`other match`, taken away: the user's call, the journal keeps
    them). **On a copy of live on the emulators** (7916 docs): moved, the app reads every card and row the same, a
-   second run finds nothing, the journal undone gives every doc back. Next: live, asked.)
+   second run finds nothing, the journal undone gives every doc back. **Moved on live 2027-01-01** (run by the user,
+   signed in as the Firebase CLI's login): 18 workspaces at once, the one someone was in a minute later; 19 done, 0
+   failed; journals in .demo/move-six/ (local, not in git). Next: the rules' old halves and the second read paths go.)
 
 **Phase 5, later, its own plan:** §6.
 
