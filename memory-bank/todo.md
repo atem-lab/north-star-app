@@ -9,7 +9,7 @@ the repo is public, so never copy its contents here.
 _Last checked against the code and git: 2026-12-27._
 
 ## In progress
-- T-001 · Bundles as data: phase 4 step 5's move done on live 2027-01-01 (19 workspaces, journals in .demo/move-six/); left: the rules' old halves (`packType`/`packValues`, a status on top, the comparisons' match) and the code's second read paths and file fallback, deploy asked; then what still tells the six apart (their fields editable?, asked); then phase 5; the moved skills on a real model wait in T-025 · us + user · D-538, founder-bundle.md §8
+- T-001 · Bundles as data: phase 4 step 5 done (the move on live 2027-01-01, then the rules' and code's old halves out, 842faa90, not pushed, rules not deployed: both asked); left: the file fallback of step 4 (gallery and lessons reading the six from the file), what still tells the six apart (their fields editable?, asked); then phase 5; the moved skills on a real model wait in T-025 · us + user · D-538, founder-bundle.md §8
 - T-003 · Media's test in the real app, part 7: a viewer, Safari, a real phone, offline · user · media.md "Found testing"
 - T-004 · After media's test: comments as one capability, first · us · comments.md §5
 - T-005 · After media's test: a recording's `part` clearer; a crop that makes a piece taller must not cover its neighbour; a private item's menu says `comment (share it first)` · us · media.md §8e

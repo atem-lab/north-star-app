@@ -2366,3 +2366,12 @@ it showed the script kept the first of several comparisons on one row where the 
 back. On live: 18 workspaces, then the one someone was in (96+6 types, 16+1 records, 50+45 statuses, 162+4 matches,
 85 other matches gone). Scripts for the user in .demo/scratch (move-six-dry-live, -copy-try, -live); journals in
 .demo/move-six/.
+
+## Done (D-538 phase 4 step 5: the old halves out, 2027-01-01, 842faa90)
+A read-only count on live after the move (the user ran it): no status on top, no comparison's match, every card of the
+six with its type doc. Then the rules take the six's cards as any type's (values loose, the app's), no status on top,
+no `competitorFeatureId`; the app reads status and matches one way, shows the six only where held or with cards; an
+import writes the six and Test an idea's record (an older file read the new way), the made-up world plants them. Found
+by check:flows: Bundles' map drew the six twice since the move (duplicate React keys), a table's setup listed their
+fields again; fixed. Checked: vitest 2163, test:rules 1170/0, check:flows, check:situations 179, build; check:bundle's
+`importing` 11.2 over 11.1 (asked).
