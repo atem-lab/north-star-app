@@ -316,8 +316,11 @@ The steps, each committed alone, the rules tested and the deploy and the live mo
    `npm run test:move-six` 9/9: a workspace that tests an idea gets the record and all six, one that doesn't only the
    types it has cards of; a status already in `values` wins over the top one, as the app reads it; a row's own `ours`
    wins over its comparison's; a comparison's match to no row goes; each write only if its doc is as read; a journal
-   per run that `--back` undoes, leaving a doc changed since as it is. Next, each asked: a dry run on live, the move on
-   a copy of live on the emulators, then live.)
+   per run that `--back` undoes, leaving a doc changed since as it is. **Dry run on live 2027-01-01:** 19 workspaces, 0
+   failed: 17 get the record and the six (102 types), 95 statuses, 166 rows' matches; 85 comparisons in one workspace
+   named a row the app shows matched to another of ours (`other match`, taken away: the user's call, the journal keeps
+   them). **On a copy of live on the emulators** (7916 docs): moved, the app reads every card and row the same, a
+   second run finds nothing, the journal undone gives every doc back. Next: live, asked.)
 
 **Phase 5, later, its own plan:** §6.
 
