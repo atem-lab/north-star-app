@@ -94,19 +94,26 @@ export function planFor(app, read, now) {
     if (values.validation === undefined && typeof validation === 'string') values.validation = validation
     out.push({ path: at(`cards/${c.id}`), kind: 'status', before: c.data, after: { ...rest, values }, read: c.read })
   }
-  // A row's match from the old comparison doc: the row's own wins; the comparison's goes either way.
+  // A row's match from the old comparison docs, the one the app shows (model/fromDocs.ts' featureRowsFrom: the row's own,
+  // else the last comparison naming it, in id order as they are read); the comparisons' go either way. One naming a
+  // row the app shows matched to another of ours is said apart (`other match`): the app never showed it.
   const byRow = new Map(rows.map((r) => [r.id, r]))
-  const matched = new Map()
+  const shown = new Map()
+  for (const c of [...comparisons].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)))
+    if (typeof c.data.competitorFeatureId === 'string') shown.set(c.data.competitorFeatureId, c.data.featureId)
+  for (const [rowId, featureId] of shown) {
+    const row = byRow.get(rowId)
+    if (row && typeof row.data.ours !== 'string' && typeof featureId === 'string')
+      out.push({ path: at(`${app.ITEMS}/${rowId}`), kind: 'match', before: row.data, after: { ...row.data, ours: featureId }, read: row.read })
+  }
   for (const c of comparisons) {
     const rowId = c.data.competitorFeatureId
     if (typeof rowId !== 'string') continue
     const row = byRow.get(rowId)
-    if (row && typeof row.data.ours !== 'string' && !matched.has(rowId) && typeof c.data.featureId === 'string') {
-      matched.set(rowId, c.data.featureId)
-      out.push({ path: at(`${app.ITEMS}/${rowId}`), kind: 'match', before: row.data, after: { ...row.data, ours: c.data.featureId }, read: row.read })
-    }
+    const ours = row && (typeof row.data.ours === 'string' ? row.data.ours : shown.get(rowId))
+    const kind = !row ? 'stray match' : ours === c.data.featureId ? 'comparison' : 'other match'
     const { competitorFeatureId: _gone, ...left } = c.data
-    out.push({ path: at(`comparisons/${c.id}`), kind: row ? 'comparison' : 'stray match', before: c.data, after: left, read: c.read })
+    out.push({ path: at(`comparisons/${c.id}`), kind, before: c.data, after: left, read: c.read })
   }
   return out
 }

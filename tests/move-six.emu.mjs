@@ -54,17 +54,25 @@ await seed('idea-1', {}, {
     cu: card('customer', { validation: 'testing' }),
     id: card('idea', { validation: 'hypothesis', values: { validation: 'validated' } }),
     fe: card('feature', { values: { status: 'planned' } }),
+    f2: card('feature'),
     co: card('competitor'),
   },
   items: { r1: { cardId: 'co', list: 'features', values: { name: 'Same-day' }, createdAt: 1 }, r2: { cardId: 'co', list: 'features', values: { name: 'Mine' }, ours: 'fe', createdAt: 1 } },
-  comparisons: { fe_co: { featureId: 'fe', competitorId: 'co', competitorFeatureId: 'r1', criteria: { k1: 'met' } }, gone_co: { featureId: 'fe', competitorId: 'co', competitorFeatureId: 'nowhere' } },
+  comparisons: {
+    // Two of ours naming the same row: the app shows the last in id order (fe_co), as the move keeps it.
+    f2_co: { featureId: 'f2', competitorId: 'co', competitorFeatureId: 'r1' },
+    fe_co: { featureId: 'fe', competitorId: 'co', competitorFeatureId: 'r1', criteria: { k1: 'met' } },
+    // Naming a row that says its own match already (r2: fe), as another of ours: the app shows the row's.
+    z2_co: { featureId: 'f2', competitorId: 'co', competitorFeatureId: 'r2' },
+    gone_co: { featureId: 'fe', competitorId: 'co', competitorFeatureId: 'nowhere' },
+  },
 })
 // One for selling, with a problem left.
 await seed('sell-1', { uses: ['sell'] }, { cards: { pr: card('problem', { validation: 'testing' }), de: card('ct-deal', { values: { stage: 'won' } }) } })
 
 const before = { idea: await read('idea-1'), sell: await read('sell-1') }
 const dry = await moveWorkspace(db, 'idea-1', { log: quiet })
-assert.deepEqual(dry, { type: 6, record: 1, status: 2, match: 1, comparison: 1, 'stray match': 1 })
+assert.deepEqual(dry, { type: 6, record: 1, status: 2, match: 1, comparison: 1, 'other match': 2, 'stray match': 1 })
 assert.ok(same(await read('idea-1'), before.idea))
 ok('a dry run counts and writes nothing')
 
