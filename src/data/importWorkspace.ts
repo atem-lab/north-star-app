@@ -76,7 +76,7 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
   // names it (a row, a member, a link, evidence) is written for a card that isn't.
   // Test an idea's six's first (in `cards`, as every card, D-538 phase 4 step 4.5; an older file's read into it).
   // An older file's status kept on top goes into its values, as step 5's move did (D-538 phase 4).
-  const six = (bundle.cards ?? []).filter((d) => isSixId(d.type)).map((d) => (typeof d.validation === 'string' ? { ...d, values: { validation: d.validation, ...(d.values as object) } } : d))
+  const six = (bundle.cards ?? []).filter((d) => isSixId(d.type)).map((d) => (d.validation ? { ...d, values: { validation: d.validation, ...(d.values as object) } } : d))
   for (const d of six) if (pieceIds.has(d.pieceId as string) && cleanCard(d.type as AnyType, d, now)) cardIds.set(d.id, { id: doc(col('cards')).id, type: d.type as AnyType })
   for (const d of bundle.competitorFeatures) cardIds.set(d.id, { id: doc(col('competitorFeatures')).id, type: 'competitorFeature' })
   // A workspace's own types keep their ids (`ct-…`, their names), each once, at most as many as a workspace holds;
@@ -233,11 +233,12 @@ export async function importWorkspace(bundle: Bundle, uid: string, name: string)
 
   // What the rows of a type's list are matched to: a competitor's, or a type's like one (D-525); none for any other.
   const matchedBy = (type: string) => (ownTypes.get(type)?.lists.find((l) => l.matches) ?? matchedList(type))?.matches
+  // An older file's matches, on its comparisons: in id order as the export read them (Firestore lists by id), so the
+  // last is the one the app showed. What isn't an id names no card (ids.card finds nothing for it).
+  const oldMatch = new Map<string, string>()
+  for (const c of bundle.comparisons) oldMatch.set(c.competitorFeatureId as string, c.featureId as string)
   // A competitor's feature with no name is left out (firestore.rules' validItem refuses a blank one), and nothing
   // matches it.
-  const oldMatch = new Map<string, string>()
-  for (const c of [...bundle.comparisons].sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0)))
-    if (typeof c.competitorFeatureId === 'string' && typeof c.featureId === 'string') oldMatch.set(c.competitorFeatureId, c.featureId)
   for (const d of bundle.competitorFeatures) {
     const owner = ids.card(d.competitorId)
     const fields = cleanCompetitorFeature(d, now)
